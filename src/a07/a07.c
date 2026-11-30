@@ -9813,7 +9813,85 @@ void func_8012F6EC(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a07/nonmatchings/a07", func_8012F938);
+typedef struct {
+    u32 tag;
+    u32 rgbc;
+    s16 x, y;
+    u8 u, v;
+    u16 clut;
+} T2Sprt16b;
+extern T2Sprt16b *D_800BF544_5a8b;
+
+void func_8012F938(u8 *a)
+{
+    s32 w2 = a[0x10] * 2;
+    s32 size = w2 * a[0x11];
+    u16 sx = U(a, 0x28);
+    u16 sy = U(a, 0x2A);
+    s16 x0 = sx - 0xB0;
+    s16 y0 = sy - 0x88;
+    s16 row, col, x, y, c;
+    T2Sprt16b *p, *start;
+    s16 t;
+    s16 yy;
+
+    row = y0 >> 4;
+    if (row < 0) {
+        do {
+            row += a[0x11];
+        } while (row < 0);
+    }
+    while (row >= a[0x11]) {
+        row -= a[0x11];
+    }
+    sx = -sx + 0x98;
+    sy = -sy + 0x70;
+    row *= w2;
+    x0 += 16;
+    y0 += 16;
+    col = x0 >> 4;
+    if (col < 0) {
+        do {
+            col += a[0x10];
+        } while (col < 0);
+    }
+    while (col >= a[0x10]) {
+        col -= a[0x10];
+    }
+    col <<= 1;
+    p = D_800BF544_5a8b;
+    start = p;
+    for (y = y0; y < y0 + 0x100; y += 16) {
+        c = col;
+        for (x = x0; x < x0 + 0x160;) {
+            t = *(u16 *)(*(u8 **)(a + 0x14) + (row + c));
+            c += 2;
+            if (c >= w2) {
+                c = 0;
+            }
+            p->y = sy + (y & ~0xF);
+            p->x = sx + (x & ~0xF);
+            p->u = (t << 4) & ~0xF;
+            p->v = t & ~0xF;
+            p->clut = U(a, 6) + ((t & 0xF00) >> 2);
+            p->rgbc = 0x7D808080;
+            x += 16;
+            ((u8 *)p)[3] = 3;
+            ((u8 *)p)[7] = 0x7C;
+            p->tag = (u32)(p + 1) | 0x03000000;
+            p++;
+        }
+        row += w2;
+        if (row >= size) {
+            row -= size;
+        }
+    }
+    p[-1].tag = D_800ED8C8[0x7FF] | 0x03000000;
+    func_80083DE0(p, 0, 0, U(a, 4), 0);
+    p->tag = (u32)start | 0x02000000;
+    *(T2Sprt16b **)&D_800ED8C8[0x7FF] = p;
+    { u32 *q = (u32 *)p + 3; D_800BF544_5a8b = (T2Sprt16b *)q; }
+}
 
 #define H16(p, o) (*(s16 *)((u8 *)(p) + (o)))
 #define U16_5dc5(p, o) (*(u16 *)((u8 *)(p) + (o)))
