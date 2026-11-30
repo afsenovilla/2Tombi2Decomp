@@ -3527,7 +3527,54 @@ u32 *func_801175FC(u32 *f, u32 *ot, s32 n)
 
 INCLUDE_ASM("asm/a04/nonmatchings/a04", func_801178A0);
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", func_80117C58);
+typedef struct { s16 x, y, w, h; } PalRect;
+extern void func_80081278();
+extern void func_80081218();
+extern s32 func_80080F6C();
+
+s32 func_80117C58(s32 x, s32 y, s32 dx, s32 dy, s32 s) {
+    PalRect rect;
+    u16 buf[16];
+    s32 i;
+    u16 c, r, g, b;
+    u16 stp;
+
+    rect.x = x;
+    rect.y = y;
+    rect.w = 16;
+    rect.h = 1;
+    func_80081278(&rect, buf);
+    func_80080F6C(0);
+    for (i = 0; i < 16; i++) {
+        c = buf[i];
+        stp = c & 0x8000;
+        if (c != 0) {
+            r = c & 0x1F;
+            g = (c >> 5) & 0x1F;
+            b = (c >> 10) & 0x1F;
+            if (stp) {
+                r = r * (32 - s);
+                g = g * (32 - s);
+                b = b * (32 - s);
+            } else {
+                r = r * (32 - s) + s * 18;
+                g = g * (32 - s) + s * 17;
+                b = b * (32 - s) + s * 23;
+            }
+            r >>= 5;
+            g >>= 5;
+            b >>= 5;
+            if (r >= 32) r = 31;
+            if (g >= 32) g = 31;
+            if (b >= 32) b = 31;
+            buf[i] = stp | (b << 10) | (g << 5) | r;
+        }
+    }
+    rect.x = dx;
+    rect.y = dy;
+    func_80081218(&rect, buf);
+    return func_80080F6C(0);
+}
 
 INCLUDE_ASM("asm/a04/nonmatchings/a04", func_80117E18);
 
