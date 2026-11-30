@@ -29208,7 +29208,66 @@ void func_80075A30(void)
     D_800BE1F8.mask = 0;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", func_80075A80);
+void func_80075A80(void)
+{
+    SpuAttrLite *attr = &D_800BE1F8;
+    u8 st[24];
+    s32 i;
+    SoundHandle *e;
+    u8 b;
+    s32 c;
+
+    SpuGetAllKeysStatus(st);
+    i = D_800BED78;
+    for (e = &D_800BE238[i]; i < 24; i++, e++) {
+        c = e->volume;
+        if (c != 0) {
+            if (c == 0xFF) {
+                b = e->pad1[2];
+                if (b & 0x80) {
+                    SsUtKeyOnV((s16)i, D_800A4F7E, e->pad1[1], b & 0xF, e->pad1[3], e->pad1[4], e->pad1[5], e->pad1[6]);
+                } else {
+                    SsUtKeyOnV((s16)i, D_800BED84, e->pad1[1], e->pad1[2], e->pad1[3], e->pad1[4], e->pad1[5], e->pad1[6]);
+                }
+                D_800BE358 &= ~(1 << i);
+                e->volume--;
+                continue;
+            }
+            if (e->pad1[7] == 4) {
+                e->volume = c - 1;
+                if (e->volume == 0) {
+                    { s32 m = 1; m <<= i; D_800BE358 |= m; }
+                    e->pad1[2] = 0;
+                    e->pad1[1] = 0;
+                }
+            } else {
+                e->volume = c - 1;
+            }
+        }
+        if (st[i] == 0 || st[i] == 3) {
+            e->pad1[0] = 0;
+        }
+    }
+    if (D_800BE358 != 0) {
+        SpuSetKey(0, D_800BE358);
+        D_800BE358 = 0;
+    }
+    func_80075824((u8 *)attr);
+    SpuSetCommonAttr(attr);
+    attr->mask = 0;
+    if (D_800BED80 != -1) {
+        if ((s16)SsIsEos(D_800BE368[D_800BED80].seq, 0) == 0) {
+            u8 *q = (u8 *)&D_800BE1F8;
+            if (q[0x32] != 0) {
+                D_800BED80 = 0;
+                f_PlaySequencedMusic(q[0x32]);
+                q[0x32] = 0;
+            } else {
+                f_StopSequencedMusic();
+            }
+        }
+    }
+}
 
 void f_SetStreamedAudioVolumeTarget(s32 x)
 {
