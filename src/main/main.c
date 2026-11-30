@@ -28800,7 +28800,39 @@ void func_8007483C(s32 arg0, s8 arg1, s8 arg2) {
 
 INCLUDE_ASM("asm/main/nonmatchings/main", func_8007486C);
 
-INCLUDE_ASM("asm/main/nonmatchings/main", func_8007496C);
+extern u8 D_800FB165;
+
+s32 func_8007496C(u32 h, s32 l, s32 r)
+{
+    s32 ch = h & 0xFF;
+    SoundHandle *e = &D_800BE238[ch];
+    u32 id;
+    s32 d;
+
+    id = *(u32 *)e;
+    h &= ~0xFF;
+    id &= ~0xFF;
+    d = (9 - D_800FB165) << 4;
+    if (id != h) {
+        return 0;
+    }
+    l -= d;
+    r -= d;
+    if (l < 0) {
+        l = 0;
+    } else if (l >= 0x80) {
+        l = 0x7F;
+    }
+    if (r < 0) {
+        r = 0;
+    } else if (r >= 0x80) {
+        r = 0x7F;
+    }
+    e->pad1[6] = r;
+    e->pad1[5] = l;
+    SsUtSetDetVVol(ch, (s16)(l << 7), (s16)(r << 7));
+    return 1;
+}
 
 void f_SetSoundEffectHandleVolume(u8 handle)
 {
@@ -28866,7 +28898,6 @@ void func_80074BC4(void) {
     f_StopSequencedMusic();
 }
 
-extern u8 D_800FB165;
 extern s8 D_800BE22A;
 char SsSetReservedVoice(char);
 void f_PlaySequencedMusic(s32 arg)
