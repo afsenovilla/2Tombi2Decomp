@@ -11778,7 +11778,37 @@ s32 func_80134814(T4814 *a)
     return 0;
 }
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_80134904);
+extern s16 D_800E7FFE;
+extern u16 D_1F800160_3621;
+extern u16 D_1F800164_7d8c;
+extern s32 func_80135388();
+
+s32 func_80134904(u8 *a)
+{
+    s16 dx, dz;
+    s16 d;
+
+    if (D_800E7FFE & 0x8200) {
+        return 0;
+    }
+    if (!func_80135388(a)) {
+        return 0;
+    }
+    dx = D_1F800160_3621 - *(u16 *)(a + 0x2E);
+    dz = D_1F800164_7d8c - *(u16 *)(a + 0x36);
+    d = func_80084080(dx * dx + dz * dz);
+    *(s16 *)(a + 0x70) = d;
+    if (d >= 0x5DD) {
+        return 0;
+    }
+    if (d >= 0x3E9) {
+        return 1;
+    }
+    if (d >= 0x191) {
+        return 2;
+    }
+    return 3;
+}
 
 INCLUDE_ASM("asm/a08/nonmatchings/a08", func_801349CC);
 
@@ -11857,7 +11887,7 @@ s32 func_80135158(void *a0)
 void func_80135194(void *arg0) {
     s16 temp_v0;
 
-    if (func_80134904() < 2) {
+    if (((s32 (*)())func_80134904)() < 2) {
         if (M2C_FIELD(arg0, s16 *, 0x70) < 0x47F) {
             M2C_FIELD(arg0, s16 *, 0x72) = 1;
         } else {
@@ -11887,7 +11917,6 @@ s32 func_80135230(u8 *a)
 
 extern s8 D_1F800164_6889[];
 extern s8 D_1F800164_6889[];
-extern s16 D_800E7FFE;
 extern s8 D_1F800160_d288[];
 s32 func_801352CC(u8 *a) {
     s16 dz, dx;
@@ -12063,8 +12092,6 @@ s32 func_80137410(T4814 *a)
     return 0;
 }
 
-extern u16 D_1F800160_3621;
-extern u16 D_1F800164_7d8c;
 s32 func_80137500(u8 *a)
 {
     s16 dx, dz;
@@ -12581,7 +12608,26 @@ s32 func_8013900C(void *a0)
     return func_8007778C(a0);
 }
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_80139040);
+extern u16 D_1F800162_b816;
+extern s32 func_8013910C();
+
+s32 func_80139040(u8 *a)
+{
+    s16 dx, dz;
+    s32 d;
+
+    if (D_800E7FFE & 0x8200) {
+        return 0;
+    }
+    if (func_8013910C(a) && (u16)(D_1F800162_b816 - *(u16 *)(a + 0x32) + 0xC8) < 0x191) {
+        dx = D_1F800160_3621 - *(u16 *)(a + 0x2E);
+        dz = D_1F800164_7d8c - *(u16 *)(a + 0x36);
+        d = func_80084080(dx * dx + dz * dz);
+        *(s16 *)(a + 0x70) = d;
+        return (s16)d < 0x5DD;
+    }
+    return 0;
+}
 
 s32 func_8013910C(u8 *a)
 {
