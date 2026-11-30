@@ -10918,7 +10918,44 @@ void f_LoadAreaPlaneDescriptor(u8 idx)
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_TransitionOrClampAreaPlaneEndpoint);
+void f_LoadAreaPlaneDescriptor(u8 idx);
+
+s32 f_TransitionOrClampAreaPlaneEndpoint(u8 *a, s32 m)
+{
+    u16 x0, z0, x1, z1;
+    s32 a0, b0, a1, b1;
+
+    x0 = D_1F8001B2;
+    a0 = (x0 - *(s16 *)D_1F8001BC) * (x0 - *(s16 *)D_1F8001BC);
+    z0 = D_1F8001B4;
+    b0 = (z0 - *(s16 *)D_1F8001C0) * (z0 - *(s16 *)D_1F8001C0);
+    x1 = D_1F8001B6;
+    a1 = (x1 - *(s16 *)D_1F8001BC) * (x1 - *(s16 *)D_1F8001BC);
+    z1 = D_1F8001B8;
+    b1 = (z1 - *(s16 *)D_1F8001C0) * (z1 - *(s16 *)D_1F8001C0);
+    if (a0 + b0 <= a1 + b1) {
+        if (D_1F8001FC != 0) {
+            if (m == 0) {
+                a[0x2A] = D_1F8001FC;
+            }
+            f_LoadAreaPlaneDescriptor(D_1F8001FC);
+            return 1;
+        }
+        *(u16 *)D_1F8001BC = x0;
+        *(u16 *)D_1F8001C0 = z0;
+        return -1;
+    }
+    if (D_1F8001FD != 0) {
+        if (m == 0) {
+            a[0x2A] = D_1F8001FD;
+        }
+        ((void (*)())f_LoadAreaPlaneDescriptor)(D_1F8001FD, m);
+        return 1;
+    }
+    *(u16 *)D_1F8001BC = x1;
+    *(u16 *)D_1F8001C0 = z1;
+    return -1;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/main", f_SelectAreaPlaneContainingPosition);
 
