@@ -3055,9 +3055,97 @@ void func_800275D4(u8 *a)
 
 INCLUDE_ASM("asm/main/nonmatchings/main", f_DrawPackedGouraudQuadStream);
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_DrawProjectedSpriteDefinitionStream);
-
+typedef struct {
+    u32 tag;
+    u32 rgb;
+    s16 x0, y0;
+    u8 u0, v0;
+    u16 clut;
+    s16 x1, y1;
+    u8 u1, v1;
+    u16 tpage;
+    s16 x2, y2;
+    u8 u2, v2;
+    u16 pad;
+    s16 x3, y3;
+    u8 u3, v3;
+    u16 pad2;
+} PdsPolyFT4;
+extern void *D_800BF544;
+extern s32 D_1F800090_e8ac;
 extern s8 D_1F80008C[];
+
+u32 *f_DrawProjectedSpriteDefinitionStream(u32 *def, u32 cb)
+{
+    PdsPolyFT4 *p = D_800BF544;
+    s32 *flg = &D_1F800080;
+    volatile s32 *sx = (s32 *)D_1F800084;
+    volatile s32 *sy = &D_1F800088;
+    u16 *org = (u16 *)D_1F80008C;
+    s32 *dq = &D_1F800090_e8ac;
+    u32 tp;
+    u32 w;
+    u8 u, v, uw, vh;
+    u32 d;
+    s32 m1, m2, m3, m4;
+    u32 *o;
+
+    gte_lddp(*dq);
+    tp = cb >> 16;
+    do {
+        w = def[1];
+        u = w & 0xF8;
+        uw = (w & 7) << 3;
+        w >>= 8;
+        v = w & 0xF8;
+        vh = (w & 7) << 3;
+        w >>= 8;
+        if (w & 0x2000) {
+            p->u0 = p->u2 = u + uw + 6;
+            p->u1 = p->u3 = u + 1;
+        } else {
+            p->u0 = p->u2 = u + 1;
+            p->u1 = p->u3 = u + uw + 7;
+        }
+        if (w & 0x1000) {
+            p->v0 = p->v1 = v + vh + 7;
+            p->v2 = p->v3 = v + 1;
+        } else {
+            p->v0 = p->v1 = v + 1;
+            p->v2 = p->v3 = v + vh + 7;
+        }
+        p->rgb = (((((w & 1) << 1) | 0x2C) << 8 | (w & 0xFF)) << 16) | (((w & 0xFF) << 8) | (w & 0xFF));
+        gte_ldrgb(&p->rgb);
+        gte_dpcs();
+        gte_strgb(&p->rgb);
+        p->tpage = tp | ((w & 6) << 4);
+        p->clut = cb + ((w & 0xF00) >> 2);
+        m1 = *(s8 *)def * *sx;
+        d = def[0];
+        d >>= 8;
+        m2 = (s8)d * *sx;
+        d >>= 8;
+        m3 = (s8)d * *sy;
+        m4 = (s8)(d >> 8) * *sy;
+        p->x0 = p->x2 = org[0] + (m1 >> 16);
+        p->x1 = p->x3 = org[0] + (m2 >> 16);
+        p->y0 = p->y1 = org[1] + (m3 >> 16);
+        p->y2 = p->y3 = org[1] + (m4 >> 16);
+        do {
+            o = D_800ED8C8 + *flg;
+            p->tag = *o | 0x09000000;
+            *o = (u32)p;
+        } while (0);
+        p++;
+        def += 2;
+    } while (!(w & 0xC000));
+    D_800BF544 = p;
+    if (w & 0x4000) {
+        def = 0;
+    }
+    return def;
+}
+
 void func_80031780(u8 *p);
 #define gte_ldv0_2C(r0) __asm__ volatile("lwc2 $0, 0x2C(%0); lwc2 $1, 0x30(%0)" : : "r"(r0))
 /* f_SetEffectProjectionTransform, inlined */
@@ -3215,8 +3303,6 @@ void func_800281EC(u8 *a0)
 }
 
 extern u16 D_1F80008C_3e5b[];
-extern s32 D_1F800090_e8ac;
-extern void *D_800BF544;
 void func_8002847C(u8 *s, s32 tp)
 {
     s32 *otz = &D_1F800080;
