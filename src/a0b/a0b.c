@@ -2614,7 +2614,101 @@ void func_80110800(u8 *a)
 
 INCLUDE_ASM("asm/a0b/nonmatchings/a0b", func_80110A98);
 
-INCLUDE_ASM("asm/a0b/nonmatchings/a0b", func_801110BC);
+typedef struct { s16 vx, vy, vz, pad; } T2SVec;
+typedef struct { u32 tag; u32 code; u16 x, y; u32 wh; } T2Tile;
+extern u8 D_1F8000D0_b839[];
+extern s32 D_1F800080;
+extern T2SVec D_1F8000C0_3e6c;
+extern s32 D_1F800014[];
+extern s32 D_8011C030;
+extern u32 *D_800ED8C8_065b;
+extern void *D_800BF544;
+#define T2_stflg_cad7(r) __asm__ volatile("cfc2	$12, $31;" "nop;" "sw	$12, %0" : "=m"(*(r)) : : "$12")
+
+void func_801110BC(u8 *a)
+{
+    s16 v[4];
+    u8 *c = D_1F8000D0_b839;
+    T2Tile *p = D_800BF544;
+    s32 seed = *(s32 *)(a + 0x50);
+    s32 dx, dy, dz;
+    s32 *sz;
+    s32 *m;
+    s32 i;
+    s32 *fl;
+
+    dx = *(s16 *)(c + 0x34);
+    dy = *(s16 *)(c + 0x36);
+    dz = *(s16 *)(c + 0x38);
+    dx <<= 11;
+    dy <<= 11;
+    dz <<= 11;
+    dx >>= 12;
+    dy >>= 12;
+    dz >>= 12;
+    v[0] = *(u16 *)(c + 2) - 0x400;
+    v[1] = *(u16 *)(c + 6) - 0x400;
+    v[2] = *(u16 *)(c + 0xA) - 0x400;
+    v[0] += dx;
+    v[2] += dz;
+    v[1] += dy;
+    dx = *(s16 *)(a + 0x2C) - v[0];
+    dy = *(s16 *)(a + 0x2E) - v[1];
+    dz = *(s16 *)(a + 0x30) - v[2];
+    sz = &D_1F800080;
+    func_80084660(c + 0x28);
+    func_80084220(v, D_1F800014);
+    m = D_1F800014;
+    m -= 5;
+    m[5] += *(s32 *)(c + 0x3C);
+    m[6] += *(s32 *)(c + 0x40);
+    m[7] += *(s32 *)(c + 0x44);
+    fl = sz;
+    func_80084690(m);
+    {
+        T2SVec *sv0 = &D_1F8000C0_3e6c;
+
+        D_1F8000C0_3e6c.vx = ((seed >> 16) + dx) & 0x7FF;
+        seed = seed * D_8011C030 + 1;
+        sv0->vy = ((seed >> 16) + dy) & 0x7FF;
+        seed = seed * D_8011C030 + 1;
+        sv0->vz = ((seed >> 16) + dz) & 0x7FF;
+        seed = seed * D_8011C030 + 1;
+        for (i = 0x200; i >= 0; i--) {
+            gte_ldv0(&D_1F8000C0_3e6c);
+            seed = seed * D_8011C030 + 1;
+            __asm__ volatile(".word 0x4A180001;" "nop");
+            {
+                T2SVec *sv = &D_1F8000C0_3e6c;
+
+                D_1F8000C0_3e6c.vx = ((seed >> 16) + dx) & 0x7FF;
+                seed = seed * D_8011C030 + 1;
+                sv->vy = ((seed >> 16) + dy) & 0x7FF;
+                seed = seed * D_8011C030 + 1;
+                sv->vz = ((seed >> 16) + dz) & 0x7FF;
+            }
+            T2_stflg_cad7(fl);
+            if (*fl >= 0) {
+                gte_stsxy(&p->x);
+                gte_stsz(sz);
+                if (p->x < 320) {
+                    if (*sz < 0x600) {
+                        p->wh = 0x20002;
+                    } else {
+                        p->wh = 0x10001;
+                    }
+                    p->code = 0x60FFFFFF;
+                    do {
+                        p->tag = D_800ED8C8_065b[0x100] | 0x03000000;
+                        D_800ED8C8_065b[0x100] = (u32)p;
+                    } while (0);
+                    p++;
+                }
+            }
+        }
+    }
+    D_800BF544 = p;
+}
 
 extern u8 *D_800ECF88;
 typedef struct { u8 a, b, c, d; } Ent;
@@ -3024,7 +3118,6 @@ typedef struct {
     u8 u3, v3;
     u16 pad2;
 } AreaPolyFT4;
-extern u32 *D_800ED8C8_065b;
 AreaPolyFT4 *func_801120AC(AreaPolyFT4 *p, s32 x, s32 y, s32 w, s32 h, s16 c, s16 cy) {
     u32 rgbc;
     u16 clut;
@@ -3197,7 +3290,6 @@ typedef struct {
 #define T2_stsz1(r0) __asm__ volatile("swc2 $17, 0( %0 )" : : "r"(r0) : "memory")
 #define T2_stsz2(r0) __asm__ volatile("swc2 $18, 0( %0 )" : : "r"(r0) : "memory")
 #define T2_stsz3(r0) __asm__ volatile("swc2 $19, 0( %0 )" : : "r"(r0) : "memory")
-extern void *D_800BF544;
 u32 *func_80112A24(u32 *f, u32 *ot, s32 n)
 {
     s32 sz[6];
