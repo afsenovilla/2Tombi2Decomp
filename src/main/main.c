@@ -32092,7 +32092,82 @@ INCLUDE_ASM("asm/main/nonmatchings/main", func_8007E110);
 
 INCLUDE_ASM("asm/main/nonmatchings/main", f_DrawPackedUiQuadFrame);
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_DrawPackedUiSpriteFrame);
+typedef struct { u8 flags; u8 otz; u16 clut; } UiAttr;
+
+void f_DrawPackedUiSpriteFrame(s32 *pos, s16 *idx, u8 *base, UiAttr *attr) {
+    ScrSprt *sp = (ScrSprt *)0x1F800000;
+    u8 bright0;
+    u8 bright;
+    u16 clut;
+    u16 craw;
+    s32 semi;
+    u8 bt;
+    s32 n;
+    u8 *e;
+    u32 *p;
+    u32 *ot;
+    u32 *ot_f;
+    u16 tpage;
+
+    bright0 = attr->flags & 0xF0;
+    craw = attr->clut;
+    bright = bright0;
+    semi = (s16)(craw & 0x8000);
+    bt = bright0;
+    attr->flags &= 0xF;
+    clut = craw & 0x7FFF;
+    {
+        s16 *t = (s16 *)base + *idx * 2;
+        n = t[0];
+        e = base + t[1];
+    }
+    tpage = *(u16 *)(e + 6);
+    do {
+        *(s32 *)&sp->x = *pos;
+        sp->x += (s8)e[0xE];
+        sp->y += (s8)e[0xF];
+        *(u32 *)&sp->u = *(u32 *)e;
+        sp->w = e[0xA];
+        sp->h = e[0xB];
+        sp->code = 0x64;
+        if (semi) sp->code = 0x66;
+        if (bt) {
+            do {
+                sp->b = bright;
+            } while (0);
+            sp->g = bright;
+            sp->r = bright;
+        } else {
+            sp->code |= 1;
+        }
+        if (clut) sp->clut = attr->clut;
+        p = D_800BF544;
+        do {
+            ot = D_800ED8C8 + attr->otz;
+        } while (0);
+        do {
+            *p = *ot | 0x4000000;
+        } while (0);
+        *ot = (u32)p;
+        p++;
+        *p++ = ((u32 *)sp)[1];
+        *p++ = ((u32 *)sp)[2];
+        *p++ = ((u32 *)sp)[3];
+        *p++ = ((u32 *)sp)[4];
+        e += 0x10;
+        D_800BF544 = p;
+    } while (--n != 0);
+    {
+        u32 *q = D_800BF544;
+        SetDrawMode(q, 0, 0, (s16)tpage, 0);
+        ot_f = D_800ED8C8 + attr->otz;
+        *q = *ot_f | 0x2000000;
+        do {
+            *ot_f = (u32)q;
+        } while (0);
+    }
+    D_800BF544 = (u8 *)D_800BF544 + 0xC;
+}
 
 void f_DrawUiQuadResource(s16 x, s16 y, s32 c, s32 idx)
 {
