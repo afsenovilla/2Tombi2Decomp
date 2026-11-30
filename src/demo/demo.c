@@ -62,7 +62,6 @@ INCLUDE_ASM("asm/demo/nonmatchings/demo", func_80106824);
 
 extern u8 *D_1F800138;
 extern u16 D_800E7E68;
-
 s32 func_8010696C(void)
 {
     u8 *p;

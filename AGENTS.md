@@ -585,6 +585,11 @@ struct-member form of a cast access, regswap `member` toggles every one)
 - Byte-aligned struct copy from an extern (`typedef struct { u8 v[0x30]; } T; T tbl = D_X;`): the lwl / lwr loop.
 - Target prototypes still apply at install: copy the callee's real narrow-parameter prototypes into the scratch.
 
+**Round 20 forms** (2026-11-30, two agents cut short by the usage limit)
+- The palette-fade pair (a05 func_80134F1C, a04 func_80117C58: retail's `mflo t5`) ends in `return DrawSync(0);`: a tail call's result is the function's return.
+- a07 func_8012F938 matched: use it as the template for a06 f_UpdatePotatoBugQuestNpcActor and a05 func_80136F28 (`sibling.py --from a07:func_8012F938 a05 a06`).
+- When agents stop on a usage limit, their commits still link (each was install_c-checked): integrate them as a round.
+
 **Round 19 forms** (2026-11-28, port-hot targets again; 20 functions, ~13 KB)
 - Pitfall (cost a failed integration): a ONE-LINE `static inline T f(...) { return ...; }` right above a C definition makes tools/sync_src.py swallow that definition (its item regex runs from the inline's `{` to the next column-0 `}`), so the clean build re-adds the INCLUDE_ASM and the link fails with `symbol ... is already defined`. Write static inlines with the braces on their own lines. `build.py --no-split` (the agents' check) does not run sync_src, so only the clean full build shows it.
 - a01 GTE builders with hard-coded $t4 are C: the file's T2_ldv3t / T2_ldv3p / T2_stflg macros clobber $12; scratchpad pointers in $a3/$s7 are ordinary choices. Do not mark them asm by design (func_8013000C, func_8012F8D8 matched).

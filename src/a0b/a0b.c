@@ -2624,7 +2624,6 @@ extern s32 D_8011C030;
 extern u32 *D_800ED8C8_065b;
 extern void *D_800BF544;
 #define T2_stflg_cad7(r) __asm__ volatile("cfc2	$12, $31;" "nop;" "sw	$12, %0" : "=m"(*(r)) : : "$12")
-
 void func_801110BC(u8 *a)
 {
     s16 v[4];

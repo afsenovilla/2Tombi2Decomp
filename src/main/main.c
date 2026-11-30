@@ -3074,7 +3074,6 @@ typedef struct {
 extern void *D_800BF544;
 extern s32 D_1F800090_e8ac;
 extern s8 D_1F80008C[];
-
 u32 *f_DrawProjectedSpriteDefinitionStream(u32 *def, u32 cb)
 {
     PdsPolyFT4 *p = D_800BF544;
@@ -10919,7 +10918,6 @@ void f_LoadAreaPlaneDescriptor(u8 idx)
 }
 
 void f_LoadAreaPlaneDescriptor(u8 idx);
-
 s32 f_TransitionOrClampAreaPlaneEndpoint(u8 *a, s32 m)
 {
     u16 x0, z0, x1, z1;
@@ -28801,7 +28799,6 @@ void func_8007483C(s32 arg0, s8 arg1, s8 arg2) {
 INCLUDE_ASM("asm/main/nonmatchings/main", func_8007486C);
 
 extern u8 D_800FB165;
-
 s32 func_8007496C(u32 h, s32 l, s32 r)
 {
     s32 ch = h & 0xFF;
@@ -32306,7 +32303,6 @@ INCLUDE_ASM("asm/main/nonmatchings/main", func_8007E110);
 INCLUDE_ASM("asm/main/nonmatchings/main", f_DrawPackedUiQuadFrame);
 
 typedef struct { u8 flags; u8 otz; u16 clut; } UiAttr;
-
 void f_DrawPackedUiSpriteFrame(s32 *pos, s16 *idx, u8 *base, UiAttr *attr) {
     ScrSprt *sp = (ScrSprt *)0x1F800000;
     u8 bright0;

@@ -3,6 +3,10 @@
 Update this file whenever something lands or a task is decided. Newest first.
 The step-by-step plan is docs/ROADMAP.md (tick its boxes as steps land).
 
+## 2026-11-30: twentieth round (two agents, the user's choice)
+
+Two agents (main; every other program), stopped early by the account's usage limit; what they committed links. 12 functions: main f_DrawPackedUiSpriteFrame (about 40 % of the port's pending interpreted work in the 2026-11-28 profile), f_DrawProjectedSpriteDefinitionStream, func_80075A80, f_TransitionOrClampAreaPlaneEndpoint, func_8007496C; a07 func_8012F938 (tile-map drawer), a0b func_801110BC, a05 func_80134F1C + a04 func_80117C58 (palette fades: `return DrawSync(0)`), demo func_8010696C, a08 func_80134904, func_80139040. No reports (the agents ended before writing them): recipes are in the commits only. Clean full build 29 / 29, 5379 / 7011 functions, 61.4 % of the bytes. Next: re-run tools/port_profile.sh; the other two tile-map drawers (a06, a05) from a07's C.
+
 ## 2026-11-28 (8): nineteenth round
 
 Five agents, port-hot targets (profile re-run after round 18: pending interpreted work 5.8 G -> 2.76 G instructions). 20 functions: main 1 (f_EvaluateTerrainVerticalSurface), a00-a01 3 (a01 func_8013000C, the hottest area function, func_8012F8D8, func_80133F38), a02-a03 1, a04-a08 10, a09+ 5. f_DrawPackedUiSpriteFrame (40 % of what is left) at 23 words. The integration failed once: one-line static inlines above a definition broke sync_src (AGENTS.md "Round 19 forms", pitfall); fixed by writing them on several lines (a01, a02, a0k). Clean full build 29 / 29. 61.2 % of all code bytes (5367 / 7011 functions). Next: f_DrawPackedUiSpriteFrame with a register-allocation tool (pseudo -> hard register order vs retail), the 1-2 word misses.

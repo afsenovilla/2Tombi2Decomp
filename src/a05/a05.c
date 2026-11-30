@@ -10210,7 +10210,6 @@ typedef struct { s16 x, y, w, h; } PalRect;
 extern void func_80081278();
 extern void func_80081218();
 extern s32 func_80080F6C();
-
 s32 func_80134F1C(s32 x, s32 y, s32 dx, s32 dy, s32 s) {
     PalRect rect;
     u16 buf[16];

@@ -11782,7 +11782,6 @@ extern s16 D_800E7FFE;
 extern u16 D_1F800160_3621;
 extern u16 D_1F800164_7d8c;
 extern s32 func_80135388();
-
 s32 func_80134904(u8 *a)
 {
     s16 dx, dz;
@@ -12610,7 +12609,6 @@ s32 func_8013900C(void *a0)
 
 extern u16 D_1F800162_b816;
 extern s32 func_8013910C();
-
 s32 func_80139040(u8 *a)
 {
     s16 dx, dz;
