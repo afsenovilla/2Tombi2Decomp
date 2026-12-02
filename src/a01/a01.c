@@ -4189,7 +4189,61 @@ s32 func_80116740(u8 *a, s32 k, s32 n) {
 
 INCLUDE_ASM("asm/a01/nonmatchings/a01", func_80116994);
 
-INCLUDE_ASM("asm/a01/nonmatchings/a01", func_80117188);
+/* func_80119D84, inlined */
+static inline s32 Side(s32 k, u8 *b)
+{
+    s32 v;
+    s32 w;
+
+    switch (k) {
+    case 0:
+        v = H(b, 2);
+        if (v < 0x377B) {
+            return 1;
+        }
+        if (v >= 0x3D7C) {
+            return -1;
+        }
+        break;
+    case 1:
+        v = H(b, 0xA);
+        if (v < 0x1C04) {
+            return -1;
+        }
+        if (v >= 0x2CED) {
+            return 1;
+        }
+        break;
+    case 2:
+        w = H(b, 0xA);
+        if (w < 0x2AF8) {
+            return -1;
+        }
+        if (w >= 0x36B1) {
+            return 1;
+        }
+        break;
+    }
+    return 0;
+}
+
+s32 func_80117188(u8 *a)
+{
+    u8 *e = a + 0x60;
+    s16 res = Side(a[3], a + 0x2C);
+
+    if (res != 0) {
+        if (res > 0) {
+            res = 0;
+            if (U(e, 6) & 1) {
+                res = 3;
+            }
+        } else {
+            res = ((U(e, 6) & 1) == 0) << 1;
+        }
+    }
+    return res;
+}
 
 #define FH(p, o) (*(s16 *)((u8 *)(p) + (o)))
 #define FU(p, o) (*(u16 *)((u8 *)(p) + (o)))
@@ -6604,7 +6658,52 @@ void f_CompleteAnemoneCapture(u8 *a) {
     a[4] = 3;
 }
 
-INCLUDE_ASM("asm/a01/nonmatchings/a01", func_8011E0C0);
+extern u8 D_80135724[];
+void func_8011E324(AreaPartsOwner *a);
+void func_8011EB00(u8 *a);
+void f_UpdatePipeAreaTrolleyNpcActor(u8 *a);
+
+void func_8011E0C0(u8 *a)
+{
+    s32 *g = D_800ECF58_a4fb;
+    s32 k;
+    s32 m;
+
+    W(a, 0x3C) = g[0xE];
+    k = 0xF;
+    if (a[3] & 0x20) {
+        k = 0x10;
+    }
+    if (a[3] & 0x40) {
+        m = func_800519E0(a, k, g[0x19], D_80135724);
+    } else {
+        m = func_800519E0(a, k, g[0x18], D_80135724);
+    }
+    if (m == 0) {
+        a[0xB] = 0x40;
+        a[0] = 9;
+        H(a, 0x80) = 0xAA;
+        H(a, 0x82) = 0x154;
+        H(a, 0x84) = 0xC0;
+        H(a, 0x58) = 0;
+        H(a, 0x54) = 0;
+        H(a, 0x86) = 0x160;
+        a[0x2B] = 0;
+        a[0x29] = 0;
+    }
+    H(a, 0x56) = 0;
+    switch (a[3] & 0x1F) {
+    case 0:
+        *(void **)(a + 0x1C) = func_8011E324;
+        break;
+    case 6:
+        *(void **)(a + 0x1C) = f_UpdatePipeAreaTrolleyNpcActor;
+        break;
+    case 10:
+        *(void **)(a + 0x1C) = func_8011EB00;
+        break;
+    }
+}
 
 extern M2C_UNK D_8013618C;
 extern M2C_UNK D_801361B4;
