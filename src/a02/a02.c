@@ -4824,7 +4824,60 @@ s32 func_8011518C(u8 *a, s32 r)
 
 INCLUDE_ASM("asm/a02/nonmatchings/a02", func_801152A8);
 
-INCLUDE_ASM("asm/a02/nonmatchings/a02", func_801154DC);
+void func_801167C4(u8 *a, s32 ang);
+extern u16 *D_80129B6C_0169[];
+
+void func_801154DC(void)
+{
+    u8 *t = D_800E7E80;
+    u8 *cam;
+    u16 *p;
+    u8 *g;
+    u16 k;
+    s32 i;
+    u16 rs_l6;
+
+    g = D_800BF808_1760;
+    t[0x16B] = 0;
+    g[0xE] = 0;
+    D_1F800184 = NULL;
+    {u16 *q; u32 j;
+    p = D_80129B6C_0169[g[0xF]];
+    j = U(t, 0x6A) & 0xF0;
+    q = p + 4;
+    p = (u16 *)((u8 *)q + (j >> 1));}
+    U(t, 0x2E) = p[0];
+    cam = D_800E8008;
+    if (S(t, 0x17E) < 0) {
+        U(t, 0x32) = p[1] + 0x46;
+    } else {
+        U(t, 0x32) = p[1];
+    }
+    k = p[2];
+    D_1F8001C6 = 0;
+    U(t, 0x36) = k;
+    __asm__ volatile("");
+    rs_l6 = p[3];
+    cam[2] = 3;
+    cam[3] = 0;
+    U(t, 0x56) = rs_l6;
+    if (D_800BF817 == 7) {
+        t[5] = 6;
+        t[6] = 4;
+        t[7] = 1;
+        U(t, 0x6A) = 0;
+        U(cam, 0x52) = U(t, 0x56);
+    } else {
+        func_80054198(t);
+        t[5] = 0x24;
+        t[6] = 0;
+        U(cam, 0x52) = U(t, 0x56) + 0x800;
+    }
+    *(s32 *)(cam + 0x58) = 0;
+    S(cam, 0xA) = 0x178;
+    func_801167C4(cam, (U(cam, 0x52) + 0x800) & 0xFFF);
+    func_8006E3B0(cam, t + 0x2C);
+}
 
 s32 func_80115620(s32 arg0, s32 arg1, s32 arg2) {
     s32 var_v0;
@@ -12700,9 +12753,109 @@ s32 func_801258A4(s32 *pos, s16 *off)
     return ret;
 }
 
-INCLUDE_ASM("asm/a02/nonmatchings/a02", func_80125C5C);
-
 extern u16 D_1F8001A6;
+
+s32 func_80125C5C(s32 *pos, s16 *off, s16 mode)
+{
+    s32 *v = D_1F8001C8;
+    ColTable *t;
+    u16 *list;
+    u16 *grid;
+    ColTri *tris;
+    ColTri *hit;
+    ColTri *tri;
+    u16 *q;
+    u16 cell;
+    s32 j, inside, d, y, x, z;
+    s32 c1, c2, c3;
+    s32 fl, hfl, wall;
+    s32 best;
+    s32 *o;
+    s16 *pl;
+    s32 w;
+    s32 m;
+
+    hfl = 0;
+    wall = hfl;
+    if (D_800BF808_1760[0xE] == 0) {
+        t = &D_801385B8;
+    } else if (D_800BF808_1760[0xF] == 7) {
+        t = &D_801385D0;
+    } else {
+        t = &D_801385C4;
+    }
+    list = t->list;
+    grid = t->grid;
+    tris = t->tris;
+    ((V3 *)v)->x = pos[0] + (off[0] << 16);
+    x = ((s16 *)v)[1];
+    v[1] = pos[1] + (off[1] << 16);
+    v[2] = pos[2] + (off[2] << 16);
+    z = ((s16 *)v)[5];
+    x /= 512;
+    z /= 512;
+    cell = grid[(z << 6) + x];
+    if (cell == 0xFFFF) {
+        D_1F8001A4 = 0;
+        return 0xFF;
+    }
+    best = 0;
+    hit = (ColTri *)best;
+    if (list[cell] != 0xFFFF) {
+        m = cell;
+        do {
+            tri = &tris[list[m]];
+            for (j = 0; j < 4; j++) {
+                d = (((s16 *)v)[1] - tri->e[j][0]) * tri->n[j][0] + (((s16 *)v)[5] - tri->e[j][1]) * tri->n[j][1];
+                D_801390F0[j] = d;
+                if (d > 0) {
+                    inside = 0;
+                    goto out;
+                }
+            }
+            inside = 1;
+        out:
+            if (inside) {
+                pl = &tri->a;
+                w = pl[3] << 12;
+                y = (tri->a * ((s16 *)v)[1] + pl[2] * ((s16 *)v)[5] + w) / -pl[1];
+                fl = tri->flags;
+                c1 = y <= best;
+                c2 = y <= ((s16 *)v)[3];
+                c3 = y > ((s16 *)v)[3] - 0x100;
+                if (fl & 0x8000) {
+                    do {
+                        if (c2 && c3) {
+                            wall = 1;
+                        }
+                    } while (0);
+                } else if (c1 && c2 && c3) {
+                    if (fl & 0x800) {
+                        wall = 1;
+                    } else if (!(hfl & 0x2000)) {
+                        hit = tri;
+                        hfl = fl;
+                        best = y;
+                    }
+                }
+            }
+        } while (list[++m] != 0xFFFF);
+    }
+    if (hit != NULL) {
+        if (mode != 0) {
+            D_1F8001A6 = hit->flags;
+            if (wall) {
+                D_1F8001A6 |= 0x800;
+            }
+        }
+        D_1F8001A4 = best;
+        ((s16 *)pos)[3] = best - off[1];
+        return 1;
+    }
+    D_1F8001A4 = 0;
+    return 0;
+}
+
 extern s16 D_1F800240;
 extern u16 D_1F800242;
 s32 func_80125F7C(s32 *pos, s16 *off)
