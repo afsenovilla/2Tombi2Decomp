@@ -926,6 +926,12 @@ struct-member form of a cast access, regswap `member` toggles every one)
 - The loop-hoisting compiler patch (2026-11-23) will be per-file set-ups like nocse, never a replacement.
 - gcc-2.8.1-nocse is a set-up of the library (made reproducibly by tools/setup_native.sh).
 - decomp.dev no longer accepts new projects (checked 2026-11-22).
+- The research Ghidra database (Tramontane, RiSNFoX and team; permission given 2026-12-02, docs/GHIDRA_RESEARCH.md)
+  is the source of the `// ghidra` names, include/t2research.h and docs/ghidra_comments.tsv. Use them as hints when
+  matching (grep the tsv for the function's address: its purpose, field meanings, confidence notes); the retail
+  bytes decide. Re-import with `tools/import_ghidra.py DUMPDIR --write`, then a clean full build; names that C or an
+  alias file already uses are skipped (library data `GEnv` broke the link otherwise). Their decompiler output is
+  never committed.
 - Tomba2Edit is a source of names and meanings only (no license, its Ghidra C export not shipped): release 0.5.0
   (2026-11-24) added globals and NPC field meanings (docs/TOMBA2EDIT.md, `T2E` comments in include/actor.h), no
   function names and nothing that matches. Re-check new releases for `decomp/` changes; `import_names.py` takes

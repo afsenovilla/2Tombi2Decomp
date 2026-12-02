@@ -19,10 +19,10 @@ extern u16 D_1F800162;
 extern u16 D_1F800164;
 extern u16 D_1F800168;
 extern u16 D_1F80016A;
-s32 func_8010E820(void *arg0);
-void func_80109BC8(u8 *a);
+s32 f_HasTrolleyPassedFinishTrackNode(void *arg0);
+void f_CollectTrolleySeedsOfStrength(u8 *a);
 s32 f_UpdateTrolleyRetryMenu(void);
-/* func_80109C48, inlined */
+/* f_SetTrolleyActorAnimation, inlined */
 static inline s32 inl_9C48(u8 *t, s32 anim, s32 blend)
 {
     if (t[0x46] == (u8)anim) {
@@ -132,14 +132,14 @@ void f_UpdateTombaTrolleyRaceActor(u8 *a) {
                 t[4] = 2;
                 t[5] = 0;
                 a[0x2B] = 0;
-            } else if ((s16)func_8010E820(t) != 0) {
+            } else if ((s16)f_HasTrolleyPassedFinishTrackNode(t) != 0) {
                 g[6] = 1;
                 D_800BF808[0] = 0;
                 a[4] = 2;
                 a[5] = 4;
                 rec = (u16 *)((u8 *)&D_800BF870 + 0x146);
                 rec[0] = U16(a, 0x40);
-                func_80109BC8(a);
+                f_CollectTrolleySeedsOfStrength(a);
                 gs = (u8 *)&D_800BF870;
                 if (gs[0x97] != 0xFF) {
                     if (H16(gs, 0x148) == 0) {
@@ -316,7 +316,7 @@ void f_UpdateTrolleyAttachedModelTransforms(u8 *a) {
     }
 }
 
-void func_80109BC8(u8 *a) {
+void f_CollectTrolleySeedsOfStrength(u8 *a) {
     s32 n = 0;
     s32 i;
 
@@ -382,7 +382,7 @@ typedef struct { u8 pad[0x18]; u8 isbg; u8 r0, g0, b0; } DrawEnvLite_E80A8;
 typedef struct Slot40c { u8 pad0[7]; u8 index; u8 pad8[4]; s16 scale; u8 padE[0x32]; } Slot40c;
 typedef struct Entry8w { u8 pad0[6]; u16 flags; } Entry8w;
 typedef struct { u8 on; u8 flags; u8 pad[10]; } SpuVoiceSlot_238;
-s32 func_80109C48(u8 *t, s32 anim, s32 blend)
+s32 f_SetTrolleyActorAnimation(u8 *t, s32 anim, s32 blend)
 {
     if (t[0x46] == (u8)anim) {
         return 0;
@@ -473,13 +473,13 @@ void f_SetTrolleyHudSegmentEnabled(s32 i, s32 on) {
 INCLUDE_ASM("asm/a03/nonmatchings/a03", f_DrawTrolleyRaceHud);
 
 extern M2C_UNK D_800F2418;
-void func_8010B328(void) {
+void f_DrawTrolleyRaceOverlayFrame(void) {
     func_8004FD30();
     func_80025D98();
     f_DrawTrolleyRaceHud();
     f_UpdateAndDrawTrolleyRiderModel();
     func_8003BCF4();
-    func_801109D4(&D_800F2418);
+    f_DrawVisibleTrolleyMeshCells(&D_800F2418);
     func_8003C048();
 }
 
@@ -492,7 +492,7 @@ extern u8 *D_8011BB34;
 extern s32 D_8011BB38[];
 extern u8 D_8011BB4C[];
 void f_InitializeTrolleyModelAndTrackState(u8 *a);
-void func_8010B738(void);
+void f_SpawnUncollectedTrolleySeeds(void);
 void f_UpdateTrolleyMovementAndCamera(u8 *a);
 void f_CollectNearbyTrolleySeeds(void);
 u8 *func_80072DDC();
@@ -505,7 +505,7 @@ void f_UpdatePlayerTrolleyActor(u8 *a) {
     switch (a[4]) {
     case 0:
         f_InitializeTrolleyModelAndTrackState(a);
-        func_8010B738();
+        f_SpawnUncollectedTrolleySeeds();
         D_8011BAE8 = -400;
         a[4] = 1;
         a[5] = 0;
@@ -603,7 +603,7 @@ extern TrkNode D_80111B48[];
 typedef struct { s32 obj; s32 idx; u8 pad8[8]; s32 a, b, c; s32 f1C; } TrkSeed_B738;
 extern TrkSeed_B738 D_8011BA48[];
 extern u8 D_800BF9F8;
-void func_8010B738(void) {
+void f_SpawnUncollectedTrolleySeeds(void) {
     CameraTarget2 c;
     TrkSeed_B738 *e;
     s32 i;
@@ -710,7 +710,7 @@ void f_CollectNearbyTrolleySeeds(void) {
 typedef struct TrkMat { s16 m[3][3]; s16 pad; s32 t[3]; } TrkMat;
 typedef struct { u8 pad0[0x12]; s16 h; s16 w; } TrkDims_BBB8;
 extern TrkDims_BBB8 D_8011BAEC;
-void func_8010BBB8(u8 *a, TrkMat *m, s32 ang) {
+void f_ApplyTrolleyBankingTransformAdjustment(u8 *a, TrkMat *m, s32 ang) {
     TrkDims_BBB8 *d = &D_8011BAEC;
     s32 w = abs(d->w) + 0x1D;
     s32 h = abs(d->h) + 0x17;
@@ -989,7 +989,7 @@ found:
 }
 
 u8 *func_800310F4();
-void func_8010C678(u8 *a, s32 k) {
+void f_SpawnTrolleyWheelSpark(u8 *a, s32 k) {
     s16 *m = (s16 *)(a + 0x98);
     s16 *n = (s16 *)(*(u8 **)(a + 0x60) + 0x10);
     u8 *e = func_800310F4(0x400, -0x28);
@@ -1179,7 +1179,7 @@ void f_UpdateUpgradedTrolleyPhysics(u8 *a) {
         func_80051794(&r);
         func_80084D10(ang, &r);
         func_80084250(&m, &r);
-        func_8010BBB8(a, &m, ang);
+        f_ApplyTrolleyBankingTransformAdjustment(a, &m, ang);
         if (F16(q, 0xE) > 0x1000) {
             F16(q, 0xE) = 0x1000;
         }
@@ -1237,7 +1237,7 @@ void f_UpdateUpgradedTrolleyPhysics(u8 *a) {
                 k = -0xA0;
                 q[0x12] |= 2;
             }
-            func_8010C678(a, k);
+            f_SpawnTrolleyWheelSpark(a, k);
             if (a[4] == 1) {
                 F16(q, 0x1A) += F16(q, 0xC) >> 4;
                 if (F16(q, 0x1A) > 0x4E2) {
@@ -1247,8 +1247,8 @@ void f_UpdateUpgradedTrolleyPhysics(u8 *a) {
             }
         }
         if (q[0x12] & 8) {
-            func_8010C678(a, 0xA0);
-            func_8010C678(a, -0xA0);
+            f_SpawnTrolleyWheelSpark(a, 0xA0);
+            f_SpawnTrolleyWheelSpark(a, -0xA0);
             q[0x12] |= 6;
             if (!(FU16(a, 0x40) & 3)) {
                 func_80074590(0x82, 0, -0x41);
@@ -1267,7 +1267,7 @@ void f_UpdateUpgradedTrolleyPhysics(u8 *a) {
             F16(q, 0x10) = 0;
             q[0x12] &= 0xFE;
             F16(a, 0x4A) = m.t[1] - ty;
-            func_8010BBB8(a, &m, 0);
+            f_ApplyTrolleyBankingTransformAdjustment(a, &m, 0);
             *(TrkMat *)(a + 0x98) = m;
             return;
         }
@@ -1343,7 +1343,7 @@ void f_UpdateStandardTrolleyPhysics(u8 *a) {
         func_80051794(&r);
         func_80084D10(ang, &r);
         func_80084250(&m, &r);
-        func_8010BBB8(a, &m, ang);
+        f_ApplyTrolleyBankingTransformAdjustment(a, &m, ang);
         if (F16(q, 0xE) > 0x1000) {
             F16(q, 0xE) = 0x1000;
         }
@@ -1404,8 +1404,8 @@ void f_UpdateStandardTrolleyPhysics(u8 *a) {
                 k = -0xA0;
                 q[0x12] |= 2;
             }
-            func_8010C678(a, k);
-            func_8010C678(a, k);
+            f_SpawnTrolleyWheelSpark(a, k);
+            f_SpawnTrolleyWheelSpark(a, k);
             if (a[4] == 1) {
                 F16(q, 0x1A) += F16(q, 0xC) >> 4;
                 if (F16(q, 0x1A) > 0x4E2) {
@@ -1415,10 +1415,10 @@ void f_UpdateStandardTrolleyPhysics(u8 *a) {
             }
         }
         if (q[0x12] & 8) {
-            func_8010C678(a, 0xA0);
-            func_8010C678(a, -0xA0);
-            func_8010C678(a, 0xA0);
-            func_8010C678(a, -0xA0);
+            f_SpawnTrolleyWheelSpark(a, 0xA0);
+            f_SpawnTrolleyWheelSpark(a, -0xA0);
+            f_SpawnTrolleyWheelSpark(a, 0xA0);
+            f_SpawnTrolleyWheelSpark(a, -0xA0);
             q[0x12] |= 6;
             if (!(FU16(a, 0x40) & 3)) {
                 func_80074590(0x82, 0, -0x41);
@@ -1437,7 +1437,7 @@ void f_UpdateStandardTrolleyPhysics(u8 *a) {
             F16(q, 0x10) = 0;
             q[0x12] &= 0xFE;
             F16(a, 0x4A) = m.t[1] - ty;
-            func_8010BBB8(a, &m, 0);
+            f_ApplyTrolleyBankingTransformAdjustment(a, &m, 0);
             *(TrkMat *)(a + 0x98) = m;
             return;
         }
@@ -1480,7 +1480,7 @@ void f_UpdateStandardTrolleyPhysics(u8 *a) {
 #define FU16(p, o) M2C_FIELD(p, u16 *, o)
 #define FP(p, o) M2C_FIELD(p, u8 **, o)
 extern u8 D_80111BA8[];
-/* func_8010E834, inlined */
+/* f_DetectTrolleyFinishRegion, inlined */
 static inline void inl_8010E834(u8 *a) {
     s8 *g = D_800BF808;
     u8 *q = a + 0x60;
@@ -1675,11 +1675,11 @@ void f_UpdateDetachedTrolleyActor(u8 *a) {
 }
 
 extern M2C_UNK D_8011B748;
-s32 func_8010E820(void *arg0) {
+s32 f_HasTrolleyPassedFinishTrackNode(void *arg0) {
     return (u32) &D_8011B748 < (u32) M2C_FIELD(arg0, u32 *, 0x60);
 }
 
-void func_8010E834(u8 *a) {
+void f_DetectTrolleyFinishRegion(u8 *a) {
     s8 *g = D_800BF808;
     u8 *q = a + 0x60;
     u8 b1[0x20];
@@ -1738,8 +1738,8 @@ void func_8010E92C(s32 arg0) {
 extern s32 D_800A3F90;
 extern s32 D_800A3F94;
 extern u8 D_1F8000D0[];
-void func_8010EC34(u8 *a, s32 *p0, s32 *p1, s32 *p2);
-void func_8010E964(u8 *a) {
+void f_CollectTrolleyMeshCellsInTriangle(u8 *a, s32 *p0, s32 *p1, s32 *p2);
+void f_BuildVisibleTrolleyMeshCellList(u8 *a) {
     u8 *s = D_1F8000D0;
     s32 p0[2];
     s32 p1[2];
@@ -1783,7 +1783,7 @@ void func_8010E964(u8 *a) {
     p2[0] /= 1024;
     p2[1] /= 1024;
     a[6] = 0;
-    func_8010EC34(a, p0, p1, p2);
+    f_CollectTrolleyMeshCellsInTriangle(a, p0, p1, p2);
 }
 
 extern s8 *D_800ECF58[];
@@ -1814,7 +1814,7 @@ static inline void tri_span_e610(u8 *a, s32 y, s32 l, s32 r) {
         }
     }
 }
-void func_8010EC34(u8 *a, s32 *p0, s32 *p1, s32 *p2) {
+void f_CollectTrolleyMeshCellsInTriangle(u8 *a, s32 *p0, s32 *p1, s32 *p2) {
     s32 x0 = p0[0], y0 = p0[1];
     s32 x1 = p1[0], y1 = p1[1];
     s32 x2 = p2[0], y2 = p2[1];
@@ -1864,9 +1864,9 @@ void func_8010F174(u8 *a)
     *(u16 *)(a + 0xA) = t;
 }
 
-INCLUDE_ASM("asm/a03/nonmatchings/a03", f_SubdivideProjectedTrolleyQuad);
-
 INCLUDE_ASM("asm/a03/nonmatchings/a03", f_DrawSubdividedTrolleyTexturedQuad);
+
+INCLUDE_ASM("asm/a03/nonmatchings/a03", f_SubdivideProjectedTrolleyQuad);
 
 typedef struct {
     u32 tag;
@@ -1977,7 +1977,7 @@ typedef struct {
     u32 *tbl;
     u16 list[1];
 } TrkPartList;
-void func_801109D4(TrkPartList *a)
+void f_DrawVisibleTrolleyMeshCells(TrkPartList *a)
 {
     u16 *p;
     u16 *end;
@@ -2007,7 +2007,7 @@ void func_801109D4(TrkPartList *a)
     }
 }
 
-INCLUDE_ASM("asm/a03/nonmatchings/a03", func_80110B00);
+INCLUDE_ASM("asm/a03/nonmatchings/a03", f_DrawTrolleyScreenTrail);
 
 extern s32 D_1F800080;
 void f_UpdateTrolleyTrailActor(u8 *a)
@@ -2086,7 +2086,7 @@ void f_UpdateTrolleyTrailActor(u8 *a)
 typedef struct { u16 a, b; } U16Pair_1158;
 extern U16Pair_1158 D_8011BC28;
 extern u8 D_8011BC2C[];
-void func_80111158(u8 *a) {
+void f_UpdateTrolleyAttachedEffectActor(u8 *a) {
     u8 *o = *(u8 **)(a + 0x10);
     u8 *t = o + 0x60;
     s32 k;
@@ -2137,8 +2137,8 @@ void func_80111158(u8 *a) {
     }
 }
 
-void func_801113B4(s32 arg0) {
-    func_80110B00(4, arg0 + 0x3C, 0x10);
+void f_DrawTrolleyTrailActor(s32 arg0) {
+    f_DrawTrolleyScreenTrail(4, arg0 + 0x3C, 0x10);
 }
 
 typedef struct {
@@ -2146,7 +2146,7 @@ typedef struct {
 } Pair16;
 extern Pair16 D_8011BB64;
 extern u8 D_8011BB68[];
-void func_801113DC(u8 *a) {
+void f_UpdateTrolleyCourseOverlayActor(u8 *a) {
     u8 *p;
     s16 x, y;
 
@@ -2290,7 +2290,7 @@ loop:
 extern u8 D_800BF808_1760[];
 extern u8 *D_1F800138;
 extern u8 D_1F800136;
-void f_UpdateTrolleyCourseOverlayActor(void) {
+void f_RunTrolleyFinishMenuWorker(void) {
     u8 *a = D_1F800138;
     s32 r;
     s32 two;

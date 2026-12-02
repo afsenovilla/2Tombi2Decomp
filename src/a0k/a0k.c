@@ -270,7 +270,7 @@ void func_80109DBC(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a0k/nonmatchings/a0k", func_80109F14);
+INCLUDE_ASM("asm/a0k/nonmatchings/a0k", f_TestBerryNutsFieldEntryCollision);
 
 extern u8 **D_1F800154;
 extern u8 D_1F80015C;
@@ -282,7 +282,7 @@ typedef struct {
     u32 pending;
     u32 done;
 } RewardSet;
-/* func_8010A550, inlined */
+/* f_CollectFirstCollidingBerryNutsFieldEntry, inlined */
 static inline void inl_8010A550(void *a, u8 *b)
 {
     RewardSet *r = (RewardSet *)(b + 0x60);
@@ -292,15 +292,15 @@ static inline void inl_8010A550(void *a, u8 *b)
 
     for (i = 0; i < r->count; i++, e += 0x10) {
         bit = 1 << i;
-        if ((r->pending & bit) && func_80109F14(a, e)) {
+        if ((r->pending & bit) && f_TestBerryNutsFieldEntryCollision(a, e)) {
             r->done |= bit;
             r->pending &= ~bit;
-            func_801100E4(b, e, 0);
+            f_ResolveBerryNutsFieldEntryContact(b, e, 0);
             return;
         }
     }
 }
-void func_8010A034(u8 *a)
+void f_ProcessBerryNutsPlayerActorContacts(u8 *a)
 {
     u8 **l;
     u8 *e;
@@ -431,7 +431,7 @@ void func_8010A1F8(void)
     case 4:
     case 5:
     case 7:
-        func_8010A034(g);
+        f_ProcessBerryNutsPlayerActorContacts(g);
         inl_8010A62C(g);
         inl_list148_8010A1F8(g);
         break;
@@ -468,7 +468,7 @@ void func_8010A4A0(void)
     }
 }
 
-void func_8010A550(void *a, u8 *b)
+void f_CollectFirstCollidingBerryNutsFieldEntry(void *a, u8 *b)
 {
     RewardSet *r = (RewardSet *)(b + 0x60);
     u8 *e = r->entries;
@@ -477,10 +477,10 @@ void func_8010A550(void *a, u8 *b)
 
     for (i = 0; i < r->count; i++, e += 0x10) {
         bit = 1 << i;
-        if ((r->pending & bit) && func_80109F14(a, e)) {
+        if ((r->pending & bit) && f_TestBerryNutsFieldEntryCollision(a, e)) {
             r->done |= bit;
             r->pending &= ~bit;
-            func_801100E4(b, e, 0);
+            f_ResolveBerryNutsFieldEntryContact(b, e, 0);
             return;
         }
     }
@@ -1779,7 +1779,7 @@ INCLUDE_ASM("asm/a0k/nonmatchings/a0k", func_8010EF80);
 extern s16 D_1F800240;
 void func_8010DE18(u8 *a);
 u8 *func_80109788(void);
-void func_8010F544(u8 *a)
+void f_InitializeTinyTombaVillagePlayer(u8 *a)
 {
     u8 *g;
     u8 *q;
@@ -1810,7 +1810,7 @@ void func_8010F544(u8 *a)
             g[0x1E3] = 2;
         }
         *(s16 *)(a + 0x15E) = 0x3C00;
-        *(void **)(a + 0x10) = func_80112F34(a);
+        *(void **)(a + 0x10) = f_SpawnTinyTombaVillageAvatarActor(a);
         a[5] = 2;
         a[6] = 0;
         a[7] = 0;
@@ -1823,7 +1823,7 @@ void func_8010F544(u8 *a)
 extern u16 D_800E7E68;
 extern u16 D_1F800166;
 extern u16 D_1F800190;
-void func_8010F654(u8 *a) {
+void f_UpdateTinyTombaVillagePlayer(u8 *a) {
     u16 held;
     u16 pad;
 
@@ -1908,13 +1908,13 @@ void func_8010F830(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a0k/nonmatchings/a0k", func_8010F8CC);
+INCLUDE_ASM("asm/a0k/nonmatchings/a0k", f_DrawBerryNutsTimerAndScoreHud);
 
-INCLUDE_ASM("asm/a0k/nonmatchings/a0k", func_8010FC70);
+INCLUDE_ASM("asm/a0k/nonmatchings/a0k", f_DrawActiveBerryNutsFieldEntries);
 
-INCLUDE_ASM("asm/a0k/nonmatchings/a0k", func_8010FDD8);
+INCLUDE_ASM("asm/a0k/nonmatchings/a0k", f_IsBerryNutsFieldEntryInViewCone);
 
-INCLUDE_ASM("asm/a0k/nonmatchings/a0k", func_8010FF0C);
+INCLUDE_ASM("asm/a0k/nonmatchings/a0k", f_UpdateBerryNutsFieldActor);
 
 s32 func_801100B4(u8 *a, u8 *b, s32 bit)
 {
@@ -1934,7 +1934,7 @@ typedef struct {
     s16 pad8;
     s16 z;
 } HiPos;
-void func_801100E4(void *a, u8 *b)
+void f_ResolveBerryNutsFieldEntryContact(void *a, u8 *b)
 {
     HiPos p;
 
@@ -2085,7 +2085,7 @@ extern s8 D_800BF808_c1f7[];
 typedef struct { u8 pad[0x104]; u8 *s[6]; } TrolleyMenuText;
 extern TrolleyMenuText D_800A2854;
 typedef struct { s16 x, y, w, h; } TrolleyMenuRect;
-s32 menu(void) {
+s32 f_UpdateBerryNutsPauseMenu(void) {
     u8 *strs[4];
     s32 ys[4];
     s32 xs[4];
@@ -2211,7 +2211,7 @@ void func_80110938(void)
         D_800BF808[0] = 0;
         break;
     case 1:
-        r = menu();
+        r = f_UpdateBerryNutsPauseMenu();
         if (r == 0) {
             break;
         }
@@ -2239,8 +2239,8 @@ void func_80110938(void)
 }
 
 extern u8 D_800BF871;
-void func_80112884();
-void func_80110A34(void)
+void f_UpdateTinyTombaVillageAvatarActor();
+void f_RestartBerryNutsMinigame(void)
 {
     u8 *s;
 
@@ -2252,7 +2252,7 @@ void func_80110A34(void)
     D_800BF871 = 5;
 }
 
-void func_80110A68(void)
+void f_ExitBerryNutsMinigame(void)
 {
     u8 *s;
 
@@ -2338,7 +2338,7 @@ void f_SpawnTinyMouseVillageActorsFromPlacementTable(u8 *a, s32 mode)
 }
 
 extern u8 D_800BF8F9;
-void func_80110C80(u8 *a)
+void f_UpdateTinyMouseVillageSceneController(u8 *a)
 {
     switch (a[4]) {
     case 0:
@@ -2387,7 +2387,7 @@ extern s16 D_800ED098;
 extern u16 D_801003F8;
 extern s16 *D_8011CB1C[];
 extern u8 D_8011CB30[][2];
-void func_8011133C(PartActor *a)
+void f_InitializeTinyMouseRewardMultipartActor(PartActor *a)
 {
     s16 *src;
     s32 i;
@@ -2497,7 +2497,7 @@ static inline void inl_80111FE8(u8 *a)
     func_800517F8(a);
     a[1] = 1;
 }
-void func_801114A0(u8 *a)
+void f_UpdateTinyMouseRewardHintPresentation(u8 *a)
 {
     switch (a[0x5E]) {
     case 0:
@@ -2519,7 +2519,7 @@ void func_801114A0(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a0k/nonmatchings/a0k", func_80111658);
+INCLUDE_ASM("asm/a0k/nonmatchings/a0k", f_UpdateTinyMouseLinkedCutsceneProp);
 
 extern u8 D_800BFA28;
 extern void *D_800ECF80;
@@ -2736,7 +2736,7 @@ void f_UpdateTinyMouseVillageRewardActor(u8 *a)
         a[4] = 1;
         switch (a[3]) {
         case 0:
-            func_8011133C(a);
+            f_InitializeTinyMouseRewardMultipartActor(a);
             break;
         case 1:
             inl_801120BC(a);
@@ -2764,7 +2764,7 @@ void f_UpdateTinyMouseVillageRewardActor(u8 *a)
     case 1:
         switch (a[3]) {
         case 0:
-            func_801114A0(a);
+            f_UpdateTinyMouseRewardHintPresentation(a);
             break;
         case 1:
             inl_80112120(a);
@@ -2782,7 +2782,7 @@ void f_UpdateTinyMouseVillageRewardActor(u8 *a)
             inl_801125FC(a);
             break;
         case 6:
-            func_80111658(a);
+            f_UpdateTinyMouseLinkedCutsceneProp(a);
             break;
         case 7:
             inl_80112810(a);
@@ -2797,7 +2797,7 @@ void f_UpdateTinyMouseVillageRewardActor(u8 *a)
     }
 }
 
-u8 *func_80111E0C(void *a, u8 b)
+u8 *f_SpawnBerryNutsResultPresentationActor(void *a, u8 b)
 {
     u8 *r = func_80072DDC(0, 3, 3, 0x10);
 
@@ -2961,7 +2961,7 @@ void func_80112268(u8 *a)
 }
 
 void f_UpdateTinyMouseVillageRewardActor();
-u8 *func_80112350(void *a)
+u8 *f_SpawnTinyMouseNpcLinkedPresentationProp(void *a)
 {
     u8 *r = func_80072DDC(a, 0, 3, 0x10);
 
@@ -2992,7 +2992,7 @@ void func_801123E4(u8 *a)
     *(s16 *)(a + 0x36) += 0x10;
 }
 
-s32 func_8011243C(void *a)
+s32 f_SpawnMinittaMushroomRewardActor(void *a)
 {
     u8 *r = func_80072DDC(a, 0, 3, 0x10);
 
@@ -3028,7 +3028,7 @@ void func_801124D8(void *arg0) {
     M2C_FIELD(arg0, s8 *, 1) = 1;
 }
 
-s32 func_8011254C(void *a)
+s32 f_SpawnTinyMouseFixedCutsceneProp(void *a)
 {
     u8 *r = func_80072DDC(a, 1, 3, 0x10);
 
@@ -3091,7 +3091,7 @@ block_8:
     func_800517F8(arg0);
 }
 
-s32 func_801126E0(void *a)
+s32 f_ConsumeSpoonAndSpawnTinyMousePresentation(void *a)
 {
     u8 *r = func_80072DDC(a, 1, 3, 0x10);
 
@@ -3112,7 +3112,7 @@ void func_8011273C(u8 *a)
     *(s16 *)(a + 0x58) = 0;
 }
 
-s32 func_80112774(void *a)
+s32 f_SpawnGoldenStarRewardActor(void *a)
 {
     u8 *r = func_80072DDC(a, 0, 3, 0x10);
 
@@ -3165,9 +3165,9 @@ extern s32 D_800BF858;
 extern u8 D_800BFA53;
 extern u8 D_800E800D;
 extern u8 D_8011CB3C[];
-void func_80112D80();
+void f_UpdateTinyMouseVillageLinkedShadow();
 u8 *func_8003315C();
-void func_80112884(u8 *a)
+void f_UpdateTinyTombaVillageAvatarActor(u8 *a)
 {
     u8 *p = D_800E7E80;
     u8 *g;
@@ -3194,7 +3194,7 @@ void func_80112884(u8 *a)
         a[4]++;
         q = func_8003315C(a);
         if (q != NULL) {
-            *(void **)(q + 0x1C) = func_80112D80;
+            *(void **)(q + 0x1C) = f_UpdateTinyMouseVillageLinkedShadow;
         }
         H(a, 0x84) = 0x5A;
         a[0xBF] = 0;
@@ -3310,7 +3310,7 @@ static inline s32 Sub620(s32 m)
 {
     return m - 0x620;
 }
-void func_80112D80(u8 *a)
+void f_UpdateTinyMouseVillageLinkedShadow(u8 *a)
 {
     u8 *b = *(u8 **)(a + 0x10);
     s16 v;
@@ -3362,12 +3362,12 @@ void func_80112D80(u8 *a)
     }
 }
 
-u8 *func_80112F34(void *a)
+u8 *f_SpawnTinyTombaVillageAvatarActor(void *a)
 {
     u8 *r = func_80072DDC(a, 3, 3, 0x23);
 
     if (r != NULL) {
-        *(void **)(r + 0x1C) = func_80112884;
+        *(void **)(r + 0x1C) = f_UpdateTinyTombaVillageAvatarActor;
     }
     return r;
 }
@@ -3385,9 +3385,9 @@ void func_80112F78(u8 *a)
     func_8003116C(0x35, v, -0x5A);
 }
 
-INCLUDE_ASM("asm/a0k/nonmatchings/a0k", func_80112FF8);
+INCLUDE_ASM("asm/a0k/nonmatchings/a0k", f_DrawBerryNutsScorePopup);
 
-void func_80113338(u8 *a)
+void f_UpdateBerryNutsScorePopupActor(u8 *a)
 {
     s32 s = a[4];
 
@@ -3397,7 +3397,7 @@ void func_80113338(u8 *a)
         *(s16 *)(a + 0x40) = 0x20;
         break;
     case 1:
-        func_80112FF8(a);
+        f_DrawBerryNutsScorePopup(a);
         a[1] = s;
         break;
     case 2:
@@ -3408,7 +3408,7 @@ void func_80113338(u8 *a)
     }
 }
 
-void func_80113338();
+void f_UpdateBerryNutsScorePopupActor();
 void f_SpawnBerryNutsScorePopup(u8 *p, s32 n)
 {
     u8 *r;
@@ -3416,7 +3416,7 @@ void f_SpawnBerryNutsScorePopup(u8 *p, s32 n)
     if (n % 10 == 0) {
         r = func_80072DDC(0, 0, 3, 0x2A);
         if (r != NULL) {
-            *(void **)(r + 0x1C) = func_80113338;
+            *(void **)(r + 0x1C) = f_UpdateBerryNutsScorePopupActor;
             *(s16 *)(r + 0x5C) = 0x7C7E;
             *(s16 *)(r + 0xE) = func_80079634(n, r + 0x44);
             *(s16 *)(r + 0x54) = *(s16 *)(p + 2);
@@ -3428,7 +3428,7 @@ void f_SpawnBerryNutsScorePopup(u8 *p, s32 n)
 
 #define U(p, o) (*(u16 *)((u8 *)(p) + (o)))
 extern u8 D_8011CC2C[];
-void func_80113488(u8 *a)
+void f_RunTinyMouseNpcMode1DialogueAndArrival(u8 *a)
 {
     u8 *g;
 
@@ -3532,12 +3532,12 @@ static inline s32 inl_talk(u8 *a)
     }
     return 0;
 }
-void func_801136F0(u8 *a)
+void f_RunTinyMouseNpcMode2Dialogue(u8 *a)
 {
     switch (a[5]) {
     case 0:
         a[5] = 1;
-        func_80112350(a);
+        f_SpawnTinyMouseNpcLinkedPresentationProp(a);
     case 1:
         if (a[0x2B] == 3) {
             func_80042354(1, 3);
@@ -3554,11 +3554,11 @@ void func_801136F0(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a0k/nonmatchings/a0k", func_80113854);
+INCLUDE_ASM("asm/a0k/nonmatchings/a0k", f_MoveTombaToTinyMouseNpcForScript);
 
 extern u8 D_8011CCB4[];
 extern u8 D_8011CCF4[];
-void func_80113A7C(u8 *a)
+void f_RunTinyMouseNpcMode4Dialogue(u8 *a)
 {
     u8 *g;
 
@@ -3626,7 +3626,7 @@ extern u8 D_800BF8FA;
 extern u8 *D_1F800138;
 extern u16 D_800E7FEE;
 extern u16 D_1F800194;
-s32 func_80113C50(u8 *a)
+s32 f_BeginBerryNutsMinigameTransition(u8 *a)
 {
     u8 *g;
     u8 *p;
@@ -3681,7 +3681,7 @@ extern u8 D_8011CFA0[];
 extern u8 D_8011D0E0[];
 extern u8 D_8011D190[];
 extern u8 D_800BFB07;
-void func_80114170(u8 *a)
+void f_RunBerryNutsHostPreGameDialogue(u8 *a)
 {
     switch (a[6]) {
     case 0:
@@ -3723,7 +3723,7 @@ void func_80114170(u8 *a)
 
 extern u8 D_8011D140[];
 extern u8 D_8011D168[];
-void func_801142C0(u8 *a)
+void f_RunBerryNutsHostSpoonHandoffDialogue(u8 *a)
 {
     switch (a[6]) {
     case 0:
@@ -3764,11 +3764,11 @@ void func_801142C0(u8 *a)
 
 INCLUDE_ASM("asm/a0k/nonmatchings/a0k", f_UpdateBerryNutsHostDialogue);
 
-INCLUDE_ASM("asm/a0k/nonmatchings/a0k", func_801147D0);
+INCLUDE_ASM("asm/a0k/nonmatchings/a0k", f_RunTinyMouseNpcMode6Dialogue);
 
 extern u8 D_8011CBB4[];
 extern u8 D_8011CC9C[];
-void func_80112D80();
+void f_UpdateTinyMouseVillageLinkedShadow();
 void f_UpdateTinyMouseVillageNpcActor(u8 *a)
 {
     s8 **g;
@@ -3794,7 +3794,7 @@ void f_UpdateTinyMouseVillageNpcActor(u8 *a)
         a[4]++;
         p = func_8003315C(a);
         if (p != NULL) {
-            *(void **)(p + 0x1C) = func_80112D80;
+            *(void **)(p + 0x1C) = f_UpdateTinyMouseVillageLinkedShadow;
         }
         switch (a[3]) {
         case 1:
@@ -3889,10 +3889,10 @@ void f_UpdateTinyMouseVillageNpcActor(u8 *a)
         func_8007778C(a);
         switch (a[3]) {
         case 1:
-            func_80113488(a);
+            f_RunTinyMouseNpcMode1DialogueAndArrival(a);
             break;
         case 2:
-            func_801136F0(a);
+            f_RunTinyMouseNpcMode2Dialogue(a);
             break;
         case 3:
             switch (a[6]) {
@@ -3917,7 +3917,7 @@ void f_UpdateTinyMouseVillageNpcActor(u8 *a)
             }
             break;
         case 4:
-            func_80113A7C(a);
+            f_RunTinyMouseNpcMode4Dialogue(a);
             break;
         case 5:
             f_UpdateBerryNutsHostDialogue(a);
@@ -3931,7 +3931,7 @@ void f_UpdateTinyMouseVillageNpcActor(u8 *a)
             }
             break;
         case 6:
-            func_801147D0(a);
+            f_RunTinyMouseNpcMode6Dialogue(a);
             break;
         }
         func_8004190C(a);

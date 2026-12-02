@@ -106,7 +106,7 @@ static inline s32 cyl_test(u8 *a, u8 *b)
     }
     return (u16)((*(u16 *)(a + 0x32) - *(u16 *)(b + 0x32)) + ((*(u16 *)(b + 0x84) + *(u16 *)(a + 0x86)) - *(u16 *)(a + 0x84))) <= *(s16 *)(a + 0x86) + *(s16 *)(b + 0x86);
 }
-u8 *func_8010A83C(u8 *a)
+u8 *f_FindOverlappingActiveType1Class0Actor(u8 *a)
 {
     u8 **l = D_1F800158;
     u8 *p;
@@ -312,7 +312,7 @@ void func_8010B328(u8 *a) {
 
 extern s32 D_1F80009C_baed;
 extern s32 D_1F800098;
-s32 func_8010B598(u8 *a, u8 *b, u8 *c) {
+s32 f_ResolveTombaInteractiveCylinderContact(u8 *a, u8 *b, u8 *c) {
     s16 dx, dz, dy, e, f, v;
     u16 h, bh, ah;
     u16 r;
@@ -938,12 +938,12 @@ void func_8010F35C(u8 *a, u8 *b)
 }
 
 s32 func_8010F3D8(s32 arg0, s32 arg1) {
-    return func_8010B598(arg0, arg1, M2C_FIELD(arg1, s32 *, 0xC0));
+    return f_ResolveTombaInteractiveCylinderContact(arg0, arg1, M2C_FIELD(arg1, s32 *, 0xC0));
 }
 
 extern u8 D_1F800182;
 extern u8 D_1F800182;
-void func_8010F3FC(u8 *a, u8 *b)
+void f_ResolveActorPairImpactContact(u8 *a, u8 *b)
 {
     s32 v;
 
@@ -1071,7 +1071,7 @@ s32 func_8010F8D4(u8 *a)
     return D_1F800080;
 }
 
-s32 func_8010F98C(u8 *a) {
+s32 f_TryStartWaterTempleSwimPlaneChange(u8 *a) {
     u16 k;
 
     if (D_1F800137 != 0) {
@@ -1123,7 +1123,7 @@ s32 func_8010F98C(u8 *a) {
 
 #define W_d1fb(p, o) (*(s32 *)((u8 *)(p) + (o)))
 extern u16 D_1F80017C_0fe7;
-void func_8010FB44(u8 *a, s32 b) {
+void f_UpdateWaterTempleTombaWaterSurfaceMotion(u8 *a, s32 b) {
     s32 d;
     s16 t;
     s16 v[6];
@@ -1235,7 +1235,7 @@ void func_8010FB44(u8 *a, s32 b) {
 }
 
 extern u16 D_800BFE56;
-void func_8010FF9C(u8 *a) {
+void f_UpdateWaterTempleTombaSwimDepthVelocity(u8 *a) {
     s32 m;
     s32 n;
     s32 k;
@@ -1331,7 +1331,7 @@ static inline void swim_inl(u8 *a, s32 b) {
     s16 v;
 
     func_80056B48(a, 0);
-    func_8010FF9C(a);
+    f_UpdateWaterTempleTombaSwimDepthVelocity(a);
     W_d1fb(a, 0x2C) += H(a, 0x48) * H(a, 0x182);
     W_d1fb(a, 0x34) += H(a, 0x4C) * H(a, 0x182);
     W_d1fb(a, 0x30) += H(a, 0x4A) * H(a, 0x182);
@@ -1340,7 +1340,7 @@ static inline void swim_inl(u8 *a, s32 b) {
     } else {
         a[0x5F] &= 0xFB;
     }
-    func_8010FB44(a, b);
+    f_UpdateWaterTempleTombaWaterSurfaceMotion(a, b);
     func_80055D5C(a);
     func_80055284(a);
     if (snap_inl(a) == 0) {
@@ -1354,7 +1354,7 @@ static inline void swim_inl(u8 *a, s32 b) {
             k = 0;
         }
         if (k == 0) {
-            func_8010F98C(a);
+            f_TryStartWaterTempleSwimPlaneChange(a);
         }
     } else if (a[5] == 6 || a[5] == 2) {
         v = U(a, 0x44) + U(a, 0x182);
@@ -1368,7 +1368,7 @@ static inline void swim_inl(u8 *a, s32 b) {
         H(a, 0x44) = v;
     }
 }
-void func_801100F4(u8 *a) {
+void f_UpdateWaterTempleTombaSwimming(u8 *a) {
     func_80076D68(a);
     switch (a[6]) {
     case 0:
@@ -1383,7 +1383,7 @@ void func_801100F4(u8 *a) {
         a[0x146] = 0;
         a[7] = 0;
         a[6]++;
-        func_8010FB44(a, 0);
+        f_UpdateWaterTempleTombaWaterSurfaceMotion(a, 0);
         func_80054D14(a, 0xDC, 4);
         H(a, 0x4A) = 0;
     case 1:
@@ -1448,11 +1448,11 @@ void func_801100F4(u8 *a) {
     }
 }
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_80110AA0);
+INCLUDE_ASM("asm/a08/nonmatchings/a08", f_UpdateWaterTempleTombaSwimPlaneSwitcherAction);
 
 extern s32 D_1F800084;
 extern u16 D_800ECF54;
-void func_801114B8(u8 *a) {
+void f_UpdateWaterTempleTombaSwimPlaneTransitionAction(u8 *a) {
     s32 s;
 
     switch (a[6]) {
@@ -1488,7 +1488,7 @@ void func_801114B8(u8 *a) {
         }
         func_80076D68(a);
         func_80056B48(a, 0);
-        func_8010FB44(a, 0);
+        f_UpdateWaterTempleTombaWaterSurfaceMotion(a, 0);
         func_80055D5C(a);
         snap_inl(a);
         if ((H(a, 0x16C) & 0xC000) == 0xC000) {
@@ -1515,7 +1515,7 @@ void func_801114B8(u8 *a) {
             D_1F800194 = D_1F800196;
         }
         func_80054198(a);
-        func_8010FB44(a, 0);
+        f_UpdateWaterTempleTombaWaterSurfaceMotion(a, 0);
         snap_inl(a);
         break;
     case 3:
@@ -1525,7 +1525,7 @@ void func_801114B8(u8 *a) {
         if ((H(a, 0x56) = func_800776F8(s, H(a, 0x56), 0x100)) == s) {
             a[6]++;
         }
-        func_8010FB44(a, 0);
+        f_UpdateWaterTempleTombaWaterSurfaceMotion(a, 0);
         snap_inl(a);
         break;
     case 4:
@@ -1546,7 +1546,7 @@ void func_801114B8(u8 *a) {
             func_80054198(a);
             a[6]++;
         }
-        func_8010FB44(a, 0);
+        f_UpdateWaterTempleTombaWaterSurfaceMotion(a, 0);
         snap_inl(a);
         break;
     case 11:
@@ -1558,7 +1558,7 @@ void func_801114B8(u8 *a) {
         a[0x61] = 0;
         a[6] = 1;
         a[0] &= 3;
-        func_8010FB44(a, 0);
+        f_UpdateWaterTempleTombaWaterSurfaceMotion(a, 0);
         snap_inl(a);
         break;
     case 12:
@@ -1585,7 +1585,7 @@ void func_801114B8(u8 *a) {
         }
         func_80076D68(a);
         func_80056B48(a, 0);
-        func_8010FB44(a, 0);
+        f_UpdateWaterTempleTombaWaterSurfaceMotion(a, 0);
         func_80055D5C(a);
         snap_inl(a);
         if (!(U(a, 0x6A) & 0x10)) {
@@ -1686,7 +1686,7 @@ void func_801114B8(u8 *a) {
                 D_1F800194 = D_1F800196;
             }
         }
-        func_8010FB44(a, 0);
+        f_UpdateWaterTempleTombaWaterSurfaceMotion(a, 0);
         snap_inl(a);
         break;
     case 9:
@@ -1696,7 +1696,7 @@ void func_801114B8(u8 *a) {
         if ((H(a, 0x56) = func_800776F8(s, H(a, 0x56), 0x100)) == s) {
             a[6]++;
         }
-        func_8010FB44(a, 0);
+        f_UpdateWaterTempleTombaWaterSurfaceMotion(a, 0);
         snap_inl(a);
         break;
     case 10:
@@ -1709,20 +1709,20 @@ void func_801114B8(u8 *a) {
         }
         func_80054198(a);
         a[6]++;
-        func_8010FB44(a, 0);
+        f_UpdateWaterTempleTombaWaterSurfaceMotion(a, 0);
         snap_inl(a);
         break;
     }
 }
 
 #define W_d1fb(p, o) (*(s32 *)((u8 *)(p) + (o)))
-void func_801120C4(u8 *a, s32 b) {
+void f_UpdateWaterTempleTombaAirborneWaterMotion(u8 *a, s32 b) {
     s32 r;
     u16 t, p, q;
 
     func_80055284();
     func_80056B48(a, 1);
-    func_8010FF9C(a);
+    f_UpdateWaterTempleTombaSwimDepthVelocity(a);
     W_d1fb(a, 0x2C) += H(a, 0x48) * H(a, 0x182);
     W_d1fb(a, 0x34) += H(a, 0x4C) * H(a, 0x182);
     W_d1fb(a, 0x30) += H(a, 0x4A) * H(a, 0x182);
@@ -1732,7 +1732,7 @@ void func_801120C4(u8 *a, s32 b) {
     } else {
         a[0x5F] &= 0xFB;
     }
-    func_8010FB44(a, b);
+    f_UpdateWaterTempleTombaWaterSurfaceMotion(a, b);
     func_80055D5C(a);
     H(a, 0x16C) = 0;
     H(a, 0x6A) = 0;
@@ -1760,7 +1760,7 @@ void func_801120C4(u8 *a, s32 b) {
 
 extern s32 D_1F800248;
 extern u8 *D_1F800138_p;
-void func_80112238(u8 *a) {
+void f_InitializeWaterTempleTombaAfterSceneLoad(u8 *a) {
     u8 *g;
     s32 k;
 
@@ -1797,7 +1797,7 @@ void func_80112238(u8 *a) {
             H(D_1F800138_p, 0x4E) = 1;
             func_80054D14(a, 2, 0);
             func_8001CF2C();
-            func_80113780();
+            f_ApplyWaterTempleInteriorEntryState();
             D_800BF808[0x10] = 2;
         }
         func_80054D14(a, 2, 0);
@@ -1806,7 +1806,7 @@ void func_80112238(u8 *a) {
 
 extern u16 D_1F800192_4f46;
 extern u8 D_800BF80E;
-void func_80112418(u8 *a) {
+void f_UpdateWaterTempleTombaPostScriptSwimResumeAction(u8 *a) {
     s32 s;
 
     switch (a[6]) {
@@ -1842,12 +1842,12 @@ void func_80112418(u8 *a) {
         break;
     }
     func_80076D68(a);
-    func_8010FB44(a, 0);
+    f_UpdateWaterTempleTombaWaterSurfaceMotion(a, 0);
     snap_inl(a);
 }
 
 extern u8 D_800BF81F_4c28;
-void func_801125E4(u8 *a) {
+void f_UpdateWaterTempleTombaSceneEntrySwimAction(u8 *a) {
     s32 k;
 
     switch (a[6]) {
@@ -1884,7 +1884,7 @@ void func_801125E4(u8 *a) {
         func_80076D68(a);
         func_80056B48(a, 1);
         func_80055D5C(a);
-        func_8010FB44(a, 0);
+        f_UpdateWaterTempleTombaWaterSurfaceMotion(a, 0);
         k = 1;
         if (U(a, 0x6A) & 0x10) {
             a[5] = 0x2B;
@@ -2135,7 +2135,7 @@ s32 func_80112F84(u8 *a, u8 *b)
 }
 
 extern u16 D_1F80019E;
-s32 func_80113190(u8 *a, u8 *b) {
+s32 f_ClassifyWaterTempleTombaSurfaceContactEffect(u8 *a, u8 *b) {
     s16 v[8];
 
     switch ((U(b, 0x6A) >> 8) & 0xF) {
@@ -2174,18 +2174,18 @@ s32 func_80113190(u8 *a, u8 *b) {
     return 0;
 }
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_8011332C);
+INCLUDE_ASM("asm/a08/nonmatchings/a08", f_UpdateWaterTempleTombaSurfaceContactEffectActor);
 
-void func_801135C8(void) {
-    ((void (*)())func_801100F4)();
+void f_HandleWaterTempleTombaSwimmingState(void) {
+    ((void (*)())f_UpdateWaterTempleTombaSwimming)();
 }
 
-void func_801135E8(void) {
-    func_80110AA0();
+void f_HandleWaterTempleTombaSwimPlaneSwitcherState(void) {
+    f_UpdateWaterTempleTombaSwimPlaneSwitcherAction();
 }
 
-void func_80113608(void) {
-    ((void (*)())func_801114B8)();
+void f_HandleWaterTempleTombaSwimPlaneTransitionState(void) {
+    ((void (*)())f_UpdateWaterTempleTombaSwimPlaneTransitionAction)();
 }
 
 void func_80113628(u8 *a, u8 *b)
@@ -2227,7 +2227,7 @@ s32 func_801136C4(u8 *a)
 }
 
 extern u16 D_1F8001A4;
-void func_8011370C(u8 *a)
+void f_SpawnWaterTempleWaterEntryEffectsAtActor(u8 *a)
 {
     s16 v[8];
 
@@ -2240,7 +2240,7 @@ void func_8011370C(u8 *a)
     func_80074590(7, 0, 0);
 }
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_80113780);
+INCLUDE_ASM("asm/a08/nonmatchings/a08", f_ApplyWaterTempleInteriorEntryState);
 
 extern u8 D_800BF808_399c[];
 extern u8 D_800BF817_399c;
@@ -2876,7 +2876,7 @@ extern u8 D_801419C8[];
 extern u8 D_80141A28[];
 extern u8 D_80141AD8[];
 extern u8 *D_80141E68[];
-u8 *func_8012B89C(u8 *a, s32 i);
+u8 *f_SpawnLastEvilPigAccessActorFromTable(u8 *a, s32 i);
 static inline u8 *GS08(void)
 {
     return (u8 *)&D_800BF870;
@@ -3013,7 +3013,7 @@ void f_SpawnWaterTempleSceneActorsFromPlacementTable(u8 *a, s32 mode)
             if (GS08()[0x71] != 0xFF) {
                 goto next;
             }
-            p = func_8012B89C(0, 0);
+            p = f_SpawnLastEvilPigAccessActorFromTable(0, 0);
             if (p != NULL) {
                 H(p, 0x2E) = 0x3425;
                 H(p, 0x32) = -0x15FE;
@@ -3127,7 +3127,7 @@ void f_SpawnWaterTempleSceneActorsFromPlacementTable(u8 *a, s32 mode)
 
 extern ClutCycle D_80142EA8[];
 extern s8 D_801485CC[];
-void func_801152F0(s32 arg0) {
+void f_StreamWaterTempleAnimatedVramTiles(s32 arg0) {
     ClutRect r;
     s32 i;
     ClutCycle *e;
@@ -3163,15 +3163,15 @@ void func_801152F0(s32 arg0) {
     }
 }
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_80115428);
+INCLUDE_ASM("asm/a08/nonmatchings/a08", f_UpdateWaterTempleSceneController);
 
 INCLUDE_ASM("asm/a08/nonmatchings/a08", func_801155D4);
 
 INCLUDE_ASM("asm/a08/nonmatchings/a08", func_8011597C);
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_80115AEC);
+INCLUDE_ASM("asm/a08/nonmatchings/a08", f_CompleteOpenWaterGateInstrumentSet);
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_80115BE0);
+INCLUDE_ASM("asm/a08/nonmatchings/a08", f_UpdateCrystalClawPickupMovement);
 
 extern s32 D_800ECFB8;
 extern s8 D_800BFA33;
@@ -3275,7 +3275,7 @@ static inline void func_80116704_inl(u8 *p)
     }
     func_8004B374(p, 0);
 }
-/* func_801163E4, inlined */
+/* f_CollectRoundCogPickup, inlined */
 static inline void func_801163E4_inl(void *arg0) {
     if (func_80040B48(0x2B) >= 0) {
         func_8004D4C4(0x27, 1);
@@ -3283,7 +3283,7 @@ static inline void func_801163E4_inl(void *arg0) {
     }
     M2C_FIELD(arg0, s8 *, 4) = 3;
 }
-/* func_8011661C, inlined */
+/* f_Collect100YearAmuletPickup, inlined */
 static inline void func_8011661C_inl(void *arg0) {
     if (func_80040B48(0x89) >= 0) {
         func_8004A3D4(arg0);
@@ -3319,7 +3319,7 @@ void f_UpdateWaterTempleQuestItemPickupActor(u8 *a)
     case 1:
         switch (a[3]) {
         case 0:
-            func_80115BE0(a);
+            f_UpdateCrystalClawPickupMovement(a);
             break;
         case 1:
             if (func_8007778C(a) != 0) {
@@ -3437,7 +3437,7 @@ void func_801163B0(s32 arg0) {
     }
 }
 
-void func_801163E4(void *arg0) {
+void f_CollectRoundCogPickup(void *arg0) {
     if (func_80040B48(0x2B) >= 0) {
         func_8004D4C4(0x27, 1);
         func_8004B0D8(arg0);
@@ -3501,7 +3501,7 @@ void func_801165EC(s32 arg0) {
     func_8004B374(arg0, 0);
 }
 
-void func_8011661C(void *arg0) {
+void f_Collect100YearAmuletPickup(void *arg0) {
     if (func_80040B48(0x89) >= 0) {
         func_8004A3D4(arg0);
         D_800BF870.pad1[0xCC] |= 0x80;
@@ -4462,7 +4462,7 @@ void func_8011C148(u8 *a) {
         break;
     }
     if ((s16)func_8011CC48(a)) {
-        func_8011CB58(a, 0);
+        f_ConfigureAquaticPlantMotion(a, 0);
         a[5] = 3;
         a[6] = 0;
         M2C_FIELD(a, s16 *, 0x6C) = 0;
@@ -4597,14 +4597,14 @@ void func_8011C4BC(u8 *a)
                 }
             }
         } else {
-            func_8011CB58(a, a[0x5E]);
+            f_ConfigureAquaticPlantMotion(a, a[0x5E]);
             a[6] = 1;
             M2C_FIELD(a, s16 *, 0x6C) = 1;
         }
     } else if ((s16)func_8011CC48(a)) {
         M2C_FIELD(*(u8 **)(a + 0xC0), u16 *, 0x38) = M2C_FIELD(a, s16 *, 0x64);
         M2C_FIELD(*(u8 **)(a + 0xC0), u16 *, 0x3A) = M2C_FIELD(a, s16 *, 0x66);
-        func_8011CB58(a, 0);
+        f_ConfigureAquaticPlantMotion(a, 0);
         a[6] = 0;
         M2C_FIELD(a, s16 *, 0x6C) = 0;
     }
@@ -4614,7 +4614,7 @@ void func_8011C4BC(u8 *a)
     func_8011CCAC(a);
 }
 
-void func_8011C754(void *arg0) {
+void f_UpdateWaterTempleAquaticPlantActor(void *arg0) {
     u8 temp_v1;
     u8 temp_v1_2;
 
@@ -4648,7 +4648,7 @@ void func_8011C754(void *arg0) {
         }
         return;
     case 2:                                         /* switch 1 */
-        func_8011C9C4(arg0);
+        f_DestroyWaterTempleAquaticPlant(arg0);
         return;
     case 3:                                         /* switch 1 */
         func_8007A624(arg0);
@@ -4695,14 +4695,14 @@ void func_8011C890(u8 *a)
 void func_8011C974(u8 *a)
 {
     if (a[0x29] == 0) {
-        func_8011CB58(a, 1);
+        f_ConfigureAquaticPlantMotion(a, 1);
         a[5] = 3;
         a[6] = 1;
         *(s16 *)(a + 0x6C) = 1;
     }
 }
 
-void func_8011C9C4(u8 *a) {
+void f_DestroyWaterTempleAquaticPlant(u8 *a) {
     func_80027144(M2C_FIELD(M2C_FIELD(a, u8 **, 0xC0), s32 *, 0x40), a + 0x2C, 0xA00, -0x7FDC);
     func_80074590(0xC, 0, 0);
     M2C_FIELD(a, s16 *, 0x32) -= 0x96;
@@ -4743,7 +4743,7 @@ void func_8011CA98(u8 *a)
     }
 }
 
-void func_8011CB58(u8 *a, s16 b)
+void f_ConfigureAquaticPlantMotion(u8 *a, s16 b)
 {
     s32 v = (F16(a, 0x62) << 5) + 0x30;
 
@@ -4835,7 +4835,7 @@ s32 func_8011D3A0(u8 *a, s32 i)
 
 INCLUDE_ASM("asm/a08/nonmatchings/a08", func_8011D458);
 
-s32 func_8011D798(u8 *a)
+s32 f_RunWaterTempleMaskedInteriorTransition(u8 *a)
 {
     u8 *p = D_800E7E80;
     u8 *g;
@@ -4962,7 +4962,7 @@ s32 func_8011D798(u8 *a)
     return 0;
 }
 
-s32 func_8011DAA4(u8 *a)
+s32 f_RunWaterTempleAnimatedInteriorDoorTransition(u8 *a)
 {
     u8 *p = D_800E7E80;
     u8 *g;
@@ -5092,11 +5092,11 @@ s32 func_8011DAA4(u8 *a)
     return 0;
 }
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_8011DE38);
+INCLUDE_ASM("asm/a08/nonmatchings/a08", f_RunRoundCogBarrierBreakEffect);
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_8011DFA4);
+INCLUDE_ASM("asm/a08/nonmatchings/a08", f_RunWaterTempleCryingDoorTransition);
 
-void func_8011E1BC(u8 *a)
+void f_RunWaterTempleMode6InteriorTransition(u8 *a)
 {
     u8 *p = D_800E7E80;
     u8 *g;
@@ -5175,19 +5175,19 @@ void func_8011E1BC(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_8011E438);
+INCLUDE_ASM("asm/a08/nonmatchings/a08", f_RunWaterTempleDustEntranceTransition);
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_8011E608);
+INCLUDE_ASM("asm/a08/nonmatchings/a08", f_RunWaterTemplePurificationWarpDoor);
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_8011E884);
+INCLUDE_ASM("asm/a08/nonmatchings/a08", f_RunPigNosePanelTowerOpeningSequence);
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_8011EBA8);
+INCLUDE_ASM("asm/a08/nonmatchings/a08", f_RunWaterTempleMode12WarpTrigger);
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_8011ECE4);
+INCLUDE_ASM("asm/a08/nonmatchings/a08", f_SpawnWaterTempleRaftDebrisEffects);
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_8011EE7C);
+INCLUDE_ASM("asm/a08/nonmatchings/a08", f_RunWaterTempleRaftDeploymentSequence);
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_8011F030);
+INCLUDE_ASM("asm/a08/nonmatchings/a08", f_RunWaterTempleRaftTravelWarp);
 
 INCLUDE_ASM("asm/a08/nonmatchings/a08", f_UpdateWaterTempleEntranceAndDoorActor);
 
@@ -5225,10 +5225,10 @@ void func_8011FCF4(u8 *a)
 
 void func_8011FD74(void *arg0) {
     if (M2C_FIELD(arg0, s16 *, 0x66) == 0) {
-        func_8011DE38();
-        func_8011D798(arg0);
+        f_RunRoundCogBarrierBreakEffect();
+        f_RunWaterTempleMaskedInteriorTransition(arg0);
     } else {
-        func_8011DAA4(arg0);
+        f_RunWaterTempleAnimatedInteriorDoorTransition(arg0);
     }
     func_800735F4(arg0, 0x7E);
 }
@@ -5318,7 +5318,7 @@ void func_801200AC(u8 *a)
         return;
     }
     func_80051B70(a, 0xC, 0x3C);
-    func_801268D8(a, D_801453F8, 4, 0xC, 0x3D);
+    f_AppendWaterTempleActorModelPart(a, D_801453F8, 4, 0xC, 0x3D);
     *(s16 *)(a + 0x54) = 0;
     *(s16 *)(a + 0x56) = 0;
     *(s16 *)(a + 0x58) = 0;
@@ -5340,10 +5340,10 @@ void func_801201C4(void *arg0) {
     temp_v1 = M2C_FIELD(arg0, u8 *, 0x5E);
     switch (temp_v1) {                              /* irregular */
     case 0:
-        func_8011EE7C(arg0);
+        f_RunWaterTempleRaftDeploymentSequence(arg0);
         break;
     case 1:
-        func_8011F030(arg0);
+        f_RunWaterTempleRaftTravelWarp(arg0);
         break;
     }
     M2C_FIELD(arg0, s8 *, 1) = 1;
@@ -5738,13 +5738,13 @@ INCLUDE_ASM("asm/a08/nonmatchings/a08", func_80121208);
 
 INCLUDE_ASM("asm/a08/nonmatchings/a08", func_801214FC);
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_80121AD8);
+INCLUDE_ASM("asm/a08/nonmatchings/a08", f_RunHolyPedestalIceStatuePlacementSequence);
 
 extern u8 D_800BF928;
 extern s32 D_800BF850;
 extern u8 D_8014549C[];
 u8 *func_80072DDC();
-void func_8013DDD4();
+void f_UpdateHolyPedestalActivationEffectActor();
 static inline s32 wt_step0(u8 *a)
 {
     u8 *e;
@@ -5790,7 +5790,7 @@ static inline s32 wt_lower(u8 *a)
     }
     return 0;
 }
-void func_80121C2C(u8 *a)
+void f_UpdateHolyPedestalActor(u8 *a)
 {
     u8 *p;
     u8 *st;
@@ -5811,7 +5811,7 @@ void func_80121C2C(u8 *a)
         a[4]++;
         p = func_80072DDC(0, 1, 2, 0xCE);
         if (p != NULL) {
-            *(void **)(p + 0x1C) = func_8013DDD4;
+            *(void **)(p + 0x1C) = f_UpdateHolyPedestalActivationEffectActor;
             *(s16 *)(p + 0x2E) = 0x445C;
             *(s16 *)(p + 0x32) = -0x1529;
             *(s16 *)(p + 0x36) = 0x1040;
@@ -5876,7 +5876,7 @@ void func_80121C2C(u8 *a)
             }
             break;
         case 2:
-            if (func_80121AD8(a)) {
+            if (f_RunHolyPedestalIceStatuePlacementSequence(a)) {
                 a[5]++;
             }
             break;
@@ -5894,13 +5894,13 @@ void func_80121C2C(u8 *a)
     }
 }
 
-void func_8013DDD4();
-void func_80122064(void)
+void f_UpdateHolyPedestalActivationEffectActor();
+void f_SpawnHolyPedestalActivationEffectActor(void)
 {
     u8 *r = func_80072DDC(0, 1, 2, 0xCE);
 
     if (r) {
-        *(void **)(r + 0x1C) = func_8013DDD4;
+        *(void **)(r + 0x1C) = f_UpdateHolyPedestalActivationEffectActor;
         *(s16 *)(r + 0x2E) = 0x445C;
         *(s16 *)(r + 0x32) = -0x1529;
         *(s16 *)(r + 0x36) = 0x1040;
@@ -5910,7 +5910,7 @@ void func_80122064(void)
 void f_UpdateWaterTempleQuestPropActor();
 extern s16 D_801459AC[];
 extern u8 *D_800BF844;
-void func_801220BC(void)
+void f_SpawnHolyPedestalIceStatueActor(void)
 {
     u8 *r = func_80072DDC(0, 1, 3, 0x10);
 
@@ -5920,7 +5920,7 @@ void func_801220BC(void)
     }
 }
 
-s32 func_80122104(u8 *p)
+s32 f_RaiseHolyPedestalPlatform(u8 *p)
 {
     *(s16 *)(p + 0x42) = 0x1E;
     if (*(s16 *)(p + 0x32) == -0xEC0) {
@@ -5937,7 +5937,7 @@ s32 func_80122104(u8 *p)
     return 1;
 }
 
-s32 func_8012217C(u8 *p)
+s32 f_RunHolyPedestalInitialInteraction(u8 *p)
 {
     s32 s = p[6];
     u8 *g;
@@ -6157,7 +6157,7 @@ static inline void func_80122938_inl(void *arg0) {
         M2C_FIELD(arg0, s8 *, 4) = 3;
     }
 }
-void func_8012282C(u8 *a)
+void f_UpdateWaterTankRoomPropActor(u8 *a)
 {
     switch (a[4]) {
     case 0:
@@ -6248,7 +6248,7 @@ void func_80122998(u8 *a)
                 a[5]++;
                 *(s16 *)(a + 0x40) = 0x14;
                 D_1F8001A4_f18c = -0x137E;
-                func_8011370C(a);
+                f_SpawnWaterTempleWaterEntryEffectsAtActor(a);
             }
             break;
         case 1:
@@ -6283,9 +6283,9 @@ void func_80122C70(u8 *a0)
     }
 }
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_80122CC0);
+INCLUDE_ASM("asm/a08/nonmatchings/a08", f_RunRoundCogWaterGateSequence);
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_80123028);
+INCLUDE_ASM("asm/a08/nonmatchings/a08", f_RunWaterPigBagMechanismSequence);
 
 INCLUDE_ASM("asm/a08/nonmatchings/a08", f_UpdateWaterTempleMechanismActor);
 
@@ -6688,7 +6688,7 @@ void func_8012485C(u8 *a)
     }
 }
 
-u8 *func_80124A48(void *a0)
+u8 *f_SpawnClosedClamshellLinkedActor(void *a0)
 {
     u8 *r = func_80072DDC(a0, 1, 4, 0x59);
 
@@ -6777,7 +6777,7 @@ s32 func_80124C14(DoorActor *a, s16 *d) {
     return 0;
 }
 
-void func_80124DEC(u8 *a, s32 b) {
+void f_InitializeWaterfallEvilPigDoorState(u8 *a, s32 b) {
     s32 i;
     s32 found;
 
@@ -6823,7 +6823,7 @@ done:
 #define FU16(p, o) M2C_FIELD(p, u16 *, o)
 extern u8 D_800E806E;
 extern u16 D_1F8000D6;
-void func_80124F48(u8 *a) {
+void f_RunWaterfallEvilPigDoorOpeningSequence(u8 *a) {
     u8 *t;
 
     switch (a[5]) {
@@ -6877,7 +6877,7 @@ void func_80124F48(u8 *a) {
 }
 
 extern u8 D_1F800236;
-void func_80125190(u8 *a) {
+void f_RunWaterfallDoorTransitionWarp(u8 *a) {
     u8 *t = D_800E7E80;
     u8 v;
 
@@ -6929,7 +6929,7 @@ void func_80125190(u8 *a) {
 #define P(p, o) (*(u8 **)((u8 *)(p) + (o)))
 extern u16 D_1F8000D0[];
 extern u16 D_800E8008_d0cf[];
-void func_801253A8(u8 *a, u16 *b) {
+void f_RunWaterfallEvilPigDoorDestructionSequence(u8 *a, u16 *b) {
     s16 v[8];
     u8 *p;
     u8 *q;
@@ -7014,7 +7014,7 @@ void func_801253A8(u8 *a, u16 *b) {
 
 extern ClutCycle D_8014579C[];
 extern s8 D_801486E8[];
-void func_8012579C(s32 arg0) {
+void f_StreamWaterfallDoorAnimatedVramStrip(s32 arg0) {
     ClutRect r;
     s32 i;
     ClutCycle *e;
@@ -7052,13 +7052,13 @@ extern u8 D_801457C8[];
 extern s16 D_1F800160_71b4;
 extern s16 D_1F800162_a8d4;
 extern s16 D_1F800164_d75f;
-void func_801258BC(u8 *a)
+void f_UpdateOtherSideOfWaterfallQuestActor(u8 *a)
 {
     switch (a[4]) {
     case 0:
         switch (a[5]) {
         case 0:
-            func_8012579C(0);
+            f_StreamWaterfallDoorAnimatedVramStrip(0);
             a[0xBF] = 0xB0;
             *(s16 *)(a + 0x7E) = 0x18;
             *(s16 *)(a + 0x7C) = 0x400;
@@ -7068,7 +7068,7 @@ void func_801258BC(u8 *a)
             *(s16 *)(a + 0x58) = 0;
             a[5]++;
         case 1:
-            func_80124DEC(a, D_801457A8);
+            f_InitializeWaterfallEvilPigDoorState(a, D_801457A8);
             break;
         case 2:
             if (D_800BF8F5 == 0xFF && D_1F800137 == 0) {
@@ -7087,20 +7087,20 @@ void func_801258BC(u8 *a)
         break;
     case 1:
         if (func_8007778C(a) != 0) {
-            func_8012579C(1);
+            f_StreamWaterfallDoorAnimatedVramStrip(1);
             func_80051844(a);
         }
         switch (a[0x5E]) {
         case 0:
-            func_80124F48(a);
+            f_RunWaterfallEvilPigDoorOpeningSequence(a);
             a[0x29] = 0;
             break;
         case 1:
-            func_80125190(a);
+            f_RunWaterfallDoorTransitionWarp(a);
             a[0x29] = 0;
             break;
         case 2:
-            func_801253A8(a, D_801457C8);
+            f_RunWaterfallEvilPigDoorDestructionSequence(a, D_801457C8);
             a[0x29] = 0;
             break;
         default:
@@ -7118,7 +7118,7 @@ void func_801258BC(u8 *a)
 
 extern u8 D_800BF8EA;
 extern u8 D_800E7EEF;
-void func_80125B10(u8 *a)
+void f_UpdateEvilWaterPigPlateActor(u8 *a)
 {
     s16 sp[8];
 
@@ -7548,7 +7548,7 @@ void func_801267D4(u8 *a)
 }
 
 #define PART(a) (*(u8 **)((a) + ((a)[8] << 2) + 0xC0))
-s32 func_801268D8(u8 *a0, u16 *src, s32 n, s32 d, s32 e)
+s32 f_AppendWaterTempleActorModelPart(u8 *a0, u16 *src, s32 n, s32 d, s32 e)
 {
     s16 buf[7];
     u8 *a = a0;
@@ -7583,7 +7583,7 @@ s32 func_801268D8(u8 *a0, u16 *src, s32 n, s32 d, s32 e)
 
 extern u8 D_800BFA3B;
 extern s32 D_1F800214;
-void func_80126AD8(u8 *a)
+void f_RunGiantFishCutsceneMode6Motion(u8 *a)
 {
     switch (a[5]) {
     case 0:
@@ -7634,18 +7634,18 @@ void func_80126AD8(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_80126C68);
+INCLUDE_ASM("asm/a08/nonmatchings/a08", f_RunGiantFishCutsceneMode7Motion);
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_80126E24);
+INCLUDE_ASM("asm/a08/nonmatchings/a08", f_RunTabooFruitPedestalSequence);
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_801273B4);
+INCLUDE_ASM("asm/a08/nonmatchings/a08", f_RunCrystalPanelWaterTankInstallation);
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_801277E0);
+INCLUDE_ASM("asm/a08/nonmatchings/a08", f_RunRaftGuyCutscenePropDeparture);
 
 typedef struct { u8 pad[0xC0]; u8 *parts[1]; } PartsOwner;
 typedef struct { s16 v[4]; } PartInit;
 extern PartInit D_801459C4[];
-void func_801279DC(PartsOwner *a)
+void f_InitializeTooDarkToSeeBarrierProp(PartsOwner *a)
 {
     s32 i;
     u8 *q;
@@ -7681,7 +7681,7 @@ void func_801279DC(PartsOwner *a)
 }
 
 extern PartInit D_801459D4[];
-void func_80127B34(PartsOwner *a)
+void f_InitializeTooDarkToSeeRevealProp(PartsOwner *a)
 {
     s32 i;
     u8 *q;
@@ -7711,7 +7711,7 @@ void func_80127B34(PartsOwner *a)
     *(s16 *)(a->pad + 0x58) = 0;
 }
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_80127C58);
+INCLUDE_ASM("asm/a08/nonmatchings/a08", f_RunTooDarkToSeeRevealSequence);
 
 extern u8 D_800BFA31;
 extern u8 D_800BFB22;
@@ -7786,7 +7786,7 @@ static inline void func_801290DC_inl(void *arg0) {
         return;
     }
     func_80051B70(arg0, 0xC, 0x4D);
-    func_801268D8(arg0, &D_801459BC, 4, 0xC, 0x4E);
+    f_AppendWaterTempleActorModelPart(arg0, &D_801459BC, 4, 0xC, 0x4E);
     M2C_FIELD(arg0, s8 *, 0) = 1;
     M2C_FIELD(arg0, s16 *, 0x80) = 0xF8;
     M2C_FIELD(arg0, s16 *, 0x82) = 0x1F0;
@@ -8022,10 +8022,10 @@ void f_UpdateWaterTempleQuestPropActor(u8 *a)
             func_80129960_inl(a);
             break;
         case 25:
-            func_801279DC(a);
+            f_InitializeTooDarkToSeeBarrierProp(a);
             break;
         case 26:
-            func_80127B34(a);
+            f_InitializeTooDarkToSeeRevealProp(a);
             break;
         case 27:
             func_80129B40_inl(a);
@@ -8057,10 +8057,10 @@ void f_UpdateWaterTempleQuestPropActor(u8 *a)
             }
             break;
         case 6:
-            func_80126AD8(a);
+            f_RunGiantFishCutsceneMode6Motion(a);
             break;
         case 7:
-            func_80126C68(a);
+            f_RunGiantFishCutsceneMode7Motion(a);
             break;
         case 8:
             func_80128F08_inl(a);
@@ -8086,7 +8086,7 @@ void f_UpdateWaterTempleQuestPropActor(u8 *a)
             }
             break;
         case 10:
-            func_80126E24(a);
+            f_RunTabooFruitPedestalSequence(a);
             break;
         case 12:
         case 13:
@@ -8112,7 +8112,7 @@ void f_UpdateWaterTempleQuestPropActor(u8 *a)
             }
             break;
         case 19:
-            func_801273B4(a);
+            f_RunCrystalPanelWaterTankInstallation(a);
             break;
         case 20:
             if (D_800BFA3A == 0xB) {
@@ -8149,7 +8149,7 @@ void f_UpdateWaterTempleQuestPropActor(u8 *a)
             }
             break;
         case 23:
-            func_801277E0(a);
+            f_RunRaftGuyCutscenePropDeparture(a);
             break;
         case 24:
             func_801299A8_inl(a);
@@ -8179,7 +8179,7 @@ void f_UpdateWaterTempleQuestPropActor(u8 *a)
             }
             break;
         case 26:
-            func_80127C58(a);
+            f_RunTooDarkToSeeRevealSequence(a);
             break;
         case 27:
             if (D_800BF8E3 == 0xFF) {
@@ -8359,7 +8359,7 @@ void func_801290DC(void *arg0) {
         return;
     }
     func_80051B70(arg0, 0xC, 0x4D);
-    func_801268D8(arg0, &D_801459BC, 4, 0xC, 0x4E);
+    f_AppendWaterTempleActorModelPart(arg0, &D_801459BC, 4, 0xC, 0x4E);
     M2C_FIELD(arg0, s8 *, 0) = 1;
     M2C_FIELD(arg0, s16 *, 0x80) = 0xF8;
     M2C_FIELD(arg0, s16 *, 0x82) = 0x1F0;
@@ -8543,7 +8543,7 @@ void func_801295C4(u8 *a) {
     }
 }
 
-u8 *func_8012963C(void *a0)
+u8 *f_SpawnRoundCogGateLinkedProp(void *a0)
 {
     u8 *r = func_80072DDC(a0, 1, 3, 0x10);
 
@@ -9443,7 +9443,7 @@ extern u8 D_800BF9F3;
 extern u8 D_80149D08[];
 extern u8 D_800BF8F4;
 extern u8 D_800BFA47;
-void func_8012B414(u8 *a)
+void f_UpdateNishikiTempleBirdActor(u8 *a)
 {
     u8 *g;
     s16 r;
@@ -9577,7 +9577,7 @@ void func_8012B414(u8 *a)
 typedef struct { s16 x0; s16 id; u8 k; u8 p5; s16 v6; s16 v8; } Entry10;
 extern Entry10 D_80145AA0[];
 void f_UpdateLastEvilPigAccessActor();
-u8 *func_8012B89C(u8 *a, s32 i)
+u8 *f_SpawnLastEvilPigAccessActorFromTable(u8 *a, s32 i)
 {
     Entry10 *t = D_80145AA0;
     Entry10 *e = &t[i];
@@ -9861,9 +9861,9 @@ void func_8012C018(u8 *a) {
     func_8004190C(a);
 }
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_8012C118);
+INCLUDE_ASM("asm/a08/nonmatchings/a08", f_RunNishikiBirdNestInteraction);
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_8012C3A4);
+INCLUDE_ASM("asm/a08/nonmatchings/a08", f_RunNishikiBirdServantInteraction);
 
 extern u8 D_800BFA48;
 extern u8 D_80145E80[];
@@ -9957,7 +9957,7 @@ void f_UpdateNishikiBirdNestActor(u8 *a)
     case 1:
         switch (a[3]) {
         case 0:
-            func_8012C118(a);
+            f_RunNishikiBirdNestInteraction(a);
             break;
         case 1:
             switch (a[5]) {
@@ -9967,7 +9967,7 @@ void f_UpdateNishikiBirdNestActor(u8 *a)
                 }
                 break;
             case 1:
-                func_8012C3A4(a);
+                f_RunNishikiBirdServantInteraction(a);
                 break;
             }
             break;
@@ -10057,7 +10057,7 @@ void func_8012C928(u8 *a)
         }
         break;
     case 1:
-        func_8012C3A4(a);
+        f_RunNishikiBirdServantInteraction(a);
         break;
     }
 }
@@ -10066,9 +10066,9 @@ extern u8 D_8014159C[];
 extern u8 D_80148790[];
 extern u8 D_800A3D90_b2d8[];
 extern u8 D_80145EF8[];
-void func_8012D000(u8 *a);
-void func_8012D144(u8 *a);
-void func_8012CA40(u8 *a)
+void f_AdvanceStarvingTravelerResponseScript(u8 *a);
+void f_FinishStarvingTravelerInteraction(u8 *a);
+void f_UpdateStarvingTravelerActor(u8 *a)
 {
     u8 *g;
     u8 *st;
@@ -10124,16 +10124,16 @@ void func_8012CA40(u8 *a)
         func_8004190C(a);
         switch (a[5]) {
         case 0:
-            func_8012CF20(a);
+            f_BeginStarvingTravelerInteraction(a);
             break;
         case 1:
-            func_8012D000(a);
+            f_AdvanceStarvingTravelerResponseScript(a);
             break;
         case 2:
-            func_8012D060(a);
+            f_UpdateStarvingTravelerMealReaction(a);
             break;
         case 3:
-            func_8012D144(a);
+            f_FinishStarvingTravelerInteraction(a);
             break;
         }
         a[0x2B] = 0;
@@ -10205,10 +10205,10 @@ void func_8012CCD4(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_8012CF20);
+INCLUDE_ASM("asm/a08/nonmatchings/a08", f_BeginStarvingTravelerInteraction);
 
 extern void *D_801461F0[];
-void func_8012D000(u8 *a)
+void f_AdvanceStarvingTravelerResponseScript(u8 *a)
 {
     if (a[0x71] == 0xFF) {
         func_80040D68(a, D_801461F0[a[0x5E]]);
@@ -10218,9 +10218,9 @@ void func_8012D000(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_8012D060);
+INCLUDE_ASM("asm/a08/nonmatchings/a08", f_UpdateStarvingTravelerMealReaction);
 
-void func_8012D144(u8 *a)
+void f_FinishStarvingTravelerInteraction(u8 *a)
 {
     if (a[0x71] == 0xFF) {
         if (a[6] == 0) {
@@ -10242,7 +10242,7 @@ s32 func_8012D1C4(void *arg0) {
 }
 
 extern u8 D_800BF914;
-s32 func_8012D1EC(u8 *a)
+s32 f_TrySelectStarvingTravelerMealItem(u8 *a)
 {
     u8 *g;
     if (D_800BF914 == 0xFF) {
@@ -10938,7 +10938,7 @@ s32 func_8012FD38(u8 *a)
 
 extern u8 D_80148E68[];
 extern u8 D_800A3D40[];
-void func_8012FDEC(u8 *a)
+void f_InitializeClosedClamshellMainActor(u8 *a)
 {
     u8 *g;
     u8 c;
@@ -11006,7 +11006,7 @@ static inline void inl_8013073C(u8 *a)
 {
     u8 *g;
 
-    *(s32 *)(a + 0x14) = func_80124A48(a);
+    *(s32 *)(a + 0x14) = f_SpawnClosedClamshellLinkedActor(a);
     func_80040CDC(a, D_80148E68, D_800A3D40);
     func_80041718(a, 1, 0);
     *(s16 *)(a + 0x56) = 0x140;
@@ -11038,13 +11038,13 @@ static inline void inl_80130500(void *arg0) {
     temp_v1 = M2C_FIELD(arg0, u8 *, 5);
     switch (temp_v1) {                               
     case 0:
-        func_8013036C(arg0);
+        f_UpdateClosedClamshellApproachInteraction(arg0);
         break;
     case 1:
-        func_80130424(arg0);
+        f_LoadClosedClamshellStateScript(arg0);
         break;
     case 2:
-        func_80130484(arg0);
+        f_AdvanceClosedClamshellStateAfterScript(arg0);
         break;
     }
     if (M2C_FIELD(arg0, u8 *, 1) != 0) {
@@ -11062,13 +11062,13 @@ static inline void inl_8013080C(void *arg0) {
     temp_v1 = M2C_FIELD(arg0, u8 *, 5);
     switch (temp_v1) {                               
     case 0:
-        func_801305AC(arg0);
+        f_BeginClosedClamshellLinkedInteraction(arg0);
         break;
     case 1:
-        func_80130644(arg0);
+        f_LoadClosedClamshellLinkedStateScript(arg0);
         break;
     case 2:
-        func_801306A4(arg0);
+        f_AdvanceClosedClamshellLinkedStateAfterScript(arg0);
         break;
     }
     func_800518FC(arg0);
@@ -11099,7 +11099,7 @@ void f_UpdateClosedClamshellQuestActor(u8 *a)
             a[4]++;
             switch (k) {
             case 0:
-                func_8012FDEC(a);
+                f_InitializeClosedClamshellMainActor(a);
                 break;
             case 1:
                 inl_8013073C(a);
@@ -11129,7 +11129,7 @@ void f_UpdateClosedClamshellQuestActor(u8 *a)
 extern u8 D_801463C4[];
 extern void func_80042354();
 extern void func_80040D68();
-void func_8013036C(u8 *a)
+void f_UpdateClosedClamshellApproachInteraction(u8 *a)
 {
     switch (a[6]) {
     case 0:
@@ -11153,7 +11153,7 @@ void func_8013036C(u8 *a)
 }
 
 extern void *D_801463B0[];
-void func_80130424(u8 *a)
+void f_LoadClosedClamshellStateScript(u8 *a)
 {
     if (a[0x71] == 0xFF) {
         func_80040D68(a, D_801463B0[a[0x5E]]);
@@ -11163,7 +11163,7 @@ void func_80130424(u8 *a)
     }
 }
 
-void func_80130484(u8 *a)
+void f_AdvanceClosedClamshellStateAfterScript(u8 *a)
 {
     u8 k = a[0x71];
 
@@ -11195,13 +11195,13 @@ void func_80130500(void *arg0) {
     temp_v1 = M2C_FIELD(arg0, u8 *, 5);
     switch (temp_v1) {                              /* irregular */
     case 0:
-        func_8013036C(arg0);
+        f_UpdateClosedClamshellApproachInteraction(arg0);
         break;
     case 1:
-        func_80130424(arg0);
+        f_LoadClosedClamshellStateScript(arg0);
         break;
     case 2:
-        func_80130484(arg0);
+        f_AdvanceClosedClamshellStateAfterScript(arg0);
         break;
     }
     if (M2C_FIELD(arg0, u8 *, 1) != 0) {
@@ -11211,7 +11211,7 @@ void func_80130500(void *arg0) {
 
 extern u8 D_80146604[];
 extern u8 D_8014661C[];
-void func_801305AC(u8 *a)
+void f_BeginClosedClamshellLinkedInteraction(u8 *a)
 {
     u8 s = a[0x5E];
 
@@ -11236,7 +11236,7 @@ void func_801305AC(u8 *a)
 }
 
 extern void *D_801465F4[];
-void func_80130644(u8 *a)
+void f_LoadClosedClamshellLinkedStateScript(u8 *a)
 {
     if (a[0x71] == 0xFF) {
         func_80040D68(a, D_801465F4[a[0x5E]]);
@@ -11246,7 +11246,7 @@ void func_80130644(u8 *a)
     }
 }
 
-void func_801306A4(u8 *p)
+void f_AdvanceClosedClamshellLinkedStateAfterScript(u8 *p)
 {
     u8 *q;
 
@@ -11279,7 +11279,7 @@ void func_8013073C(u8 *a)
 {
     u8 *g;
 
-    *(s32 *)(a + 0x14) = func_80124A48(a);
+    *(s32 *)(a + 0x14) = f_SpawnClosedClamshellLinkedActor(a);
     func_80040CDC(a, D_80148E68, D_800A3D40);
     func_80041718(a, 1, 0);
     *(s16 *)(a + 0x56) = 0x140;
@@ -11312,13 +11312,13 @@ void func_8013080C(void *arg0) {
     temp_v1 = M2C_FIELD(arg0, u8 *, 5);
     switch (temp_v1) {                              /* irregular */
     case 0:
-        func_801305AC(arg0);
+        f_BeginClosedClamshellLinkedInteraction(arg0);
         break;
     case 1:
-        func_80130644(arg0);
+        f_LoadClosedClamshellLinkedStateScript(arg0);
         break;
     case 2:
-        func_801306A4(arg0);
+        f_AdvanceClosedClamshellLinkedStateAfterScript(arg0);
         break;
     }
     func_800518FC(arg0);
@@ -11376,15 +11376,15 @@ INCLUDE_ASM("asm/a08/nonmatchings/a08", func_80130CE0);
 
 INCLUDE_ASM("asm/a08/nonmatchings/a08", func_80130F84);
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_801310D8);
+INCLUDE_ASM("asm/a08/nonmatchings/a08", f_UpdateWaterTankGiantFishInteraction);
 
 INCLUDE_ASM("asm/a08/nonmatchings/a08", func_8013169C);
 
 INCLUDE_ASM("asm/a08/nonmatchings/a08", func_80131964);
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_80131BC4);
+INCLUDE_ASM("asm/a08/nonmatchings/a08", f_UpdateSleepingGiantFishInteraction);
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_801320B4);
+INCLUDE_ASM("asm/a08/nonmatchings/a08", f_UpdateAwakeGiantFishInteraction);
 
 extern s32 D_800ECFA0;
 extern u8 D_8014168C_4b7c[];
@@ -11438,13 +11438,13 @@ void f_UpdateGiantFishActor(u8 *a)
     case 1:
         switch (a[0x5E]) {
         case 0:
-            func_801310D8(a);
+            f_UpdateWaterTankGiantFishInteraction(a);
             break;
         case 1:
-            func_80131BC4(a);
+            f_UpdateSleepingGiantFishInteraction(a);
             break;
         case 2:
-            func_801320B4(a);
+            f_UpdateAwakeGiantFishInteraction(a);
             break;
         }
         if (a[1] != 0) {
@@ -12665,9 +12665,9 @@ s32 func_801391C4(u8 *a) {
     return func_80077768((s16)-func_80085690(dz, dx), M2C_FIELD(a, s16 *, 0x56), 0) != 0;
 }
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_8013924C);
+INCLUDE_ASM("asm/a08/nonmatchings/a08", f_RunWaterTempleMermaidInteraction);
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_80139458);
+INCLUDE_ASM("asm/a08/nonmatchings/a08", f_RunTinyTombaMinaTombaGearInteraction);
 
 extern u8 D_80141434[];
 void f_UpdateWaterTempleMermaidAndGearNpcActor(u8 *a)
@@ -12710,10 +12710,10 @@ void f_UpdateWaterTempleMermaidAndGearNpcActor(u8 *a)
     case 1:
         switch (a[3]) {
         case 0:
-            func_8013924C(a);
+            f_RunWaterTempleMermaidInteraction(a);
             break;
         case 1:
-            func_80139458(a);
+            f_RunTinyTombaMinaTombaGearInteraction(a);
             break;
         }
         if (a[1] != 0) {
@@ -12783,7 +12783,7 @@ extern u8 D_801474AC[];
 extern u8 D_800A3D70[];
 extern u8 D_8014744C[];
 extern u8 D_80147434[];
-void func_80139E58(u8 *a)
+void f_RunRaftGuySinkWhitePlatformInteraction(u8 *a)
 {
     u8 *b;
     u8 *t;
@@ -12872,7 +12872,7 @@ void func_80139E58(u8 *a)
     func_8004190C(a);
 }
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_8013A208);
+INCLUDE_ASM("asm/a08/nonmatchings/a08", f_RunWaterTempleRaftProgressInteraction);
 
 extern u8 D_80141524[];
 void func_8013A398(u8 *a)
@@ -12901,7 +12901,7 @@ void func_8013A398(u8 *a)
         switch (a[3]) {
         case 0:
             *(s16 *)(a + 0x56) = 0x400;
-            *(void **)(a + 0x14) = func_8012B89C(a, 0);
+            *(void **)(a + 0x14) = f_SpawnLastEvilPigAccessActorFromTable(a, 0);
             break;
         case 1:
             func_801291BC(a);
@@ -12915,10 +12915,10 @@ void func_8013A398(u8 *a)
     case 1:
         switch (a[3]) {
         case 0:
-            func_80139E58(a);
+            f_RunRaftGuySinkWhitePlatformInteraction(a);
             break;
         case 1:
-            func_8013A208(a);
+            f_RunWaterTempleRaftProgressInteraction(a);
             break;
         }
         if (a[1] != 0) {
@@ -12976,7 +12976,7 @@ s32 func_8013A630(u8 *a)
     return 0;
 }
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_8013A6A8);
+INCLUDE_ASM("asm/a08/nonmatchings/a08", f_RunTooDarkToSeeNpcArrivalMotion);
 
 extern s32 D_800BF854;
 extern u8 D_800BFB04;
@@ -12985,7 +12985,7 @@ extern u8 D_80147644[];
 extern u8 D_80147664[];
 extern u8 D_8014766C[];
 extern u8 D_801476AC[];
-s32 func_8013A7D4(u8 *a)
+s32 f_RunTooDarkToSeeQuestStartAndBoxTurnIn(u8 *a)
 {
     u8 *g;
 
@@ -13050,7 +13050,7 @@ extern u8 D_8014767C[];
 extern u8 D_801478E4[];
 extern u8 D_80147924[];
 extern u8 D_8014791C[];
-/* func_8013AF48, inlined */
+/* f_RunTooDarkToSeeInProgressDialogue, inlined */
 static inline void func_8013AF48_inl(u8 *a)
 {
     s32 s = a[6];
@@ -13084,7 +13084,7 @@ static inline void func_8013AF48_inl(u8 *a)
         break;
     }
 }
-/* func_8013B058, inlined */
+/* f_RunTooDarkToSeeBoxTurnInEntryScript, inlined */
 static inline s32 func_8013B058_inl(u8 *a)
 {
     switch (a[6]) {
@@ -13111,7 +13111,7 @@ static inline s32 func_8013B058_inl(u8 *a)
     }
     return 0;
 }
-/* func_8013B110, inlined */
+/* f_RunTooDarkToSeePostQuestDialogue, inlined */
 static inline void func_8013B110_inl(u8 *a)
 {
     switch (a[6]) {
@@ -13139,7 +13139,7 @@ static inline void func_8013B110_inl(u8 *a)
         break;
     }
 }
-void func_8013A9F8(u8 *a)
+void f_UpdateTooDarkToSeeQuestNpcActor(u8 *a)
 {
     s32 one = 1;
     u8 *g;
@@ -13182,7 +13182,7 @@ void func_8013A9F8(u8 *a)
         func_8004190C(a);
         switch (a[5]) {
         case 0:
-            if (func_8013A7D4(a) == 2) {
+            if (f_RunTooDarkToSeeQuestStartAndBoxTurnIn(a) == 2) {
                 a[5] = 2;
                 a[6] = 1;
             }
@@ -13214,7 +13214,7 @@ void func_8013A9F8(u8 *a)
 }
 
 extern u8 D_800BFB28;
-s32 func_8013AE4C(u8 *p)
+s32 f_SelectWisdomHalfRewardPresentationVariant(u8 *p)
 {
     if (D_800BFB28 == 0) {
         p[0x7A] = 0xA;
@@ -13224,7 +13224,7 @@ s32 func_8013AE4C(u8 *p)
     return 1;
 }
 
-s32 func_8013AE78(void *a0)
+s32 f_SpawnTooDarkToSeeRevealPropAndConsumeSnowFireflyBox(void *a0)
 {
     u8 *r = func_80072DDC(a0, 2, 3, 0x10);
 
@@ -13238,7 +13238,7 @@ s32 func_8013AE78(void *a0)
     return 0;
 }
 
-s32 func_8013AEE0(void *a0)
+s32 f_ConfigureTooDarkToSeeRewardInteractionPosition(void *a0)
 {
     S13AE38 v;
     u8 *e;
@@ -13252,11 +13252,11 @@ s32 func_8013AEE0(void *a0)
     return 1;
 }
 
-s32 func_8013AF30(void) {
+s32 f_IsCurrentScriptActorControlModeIdle(void) {
     return M2C_FIELD(*(void **)0x1F800214, u8 *, 3) == 0;
 }
 
-void func_8013AF48(u8 *a)
+void f_RunTooDarkToSeeInProgressDialogue(u8 *a)
 {
     s32 s = a[6];
     u8 *g;
@@ -13290,7 +13290,7 @@ void func_8013AF48(u8 *a)
     }
 }
 
-s32 func_8013B058(u8 *a)
+s32 f_RunTooDarkToSeeBoxTurnInEntryScript(u8 *a)
 {
     switch (a[6]) {
     case 0:
@@ -13317,7 +13317,7 @@ s32 func_8013B058(u8 *a)
     return 0;
 }
 
-void func_8013B110(u8 *a)
+void f_RunTooDarkToSeePostQuestDialogue(u8 *a)
 {
     switch (a[6]) {
     case 0:
@@ -13475,12 +13475,12 @@ INCLUDE_ASM("asm/a08/nonmatchings/a08", func_8013BFE4);
 
 INCLUDE_ASM("asm/a08/nonmatchings/a08", func_8013C170);
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_8013C354);
+INCLUDE_ASM("asm/a08/nonmatchings/a08", f_RunCrystalPanelMakerCraftingInteraction);
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_8013C530);
+INCLUDE_ASM("asm/a08/nonmatchings/a08", f_RunCrystalPanelMakerPostCraftInteraction);
 
 extern u8 D_800BFA36;
-void func_8013C6B4(u8 *a)
+void f_UpdateCrystalPanelMakerNpcActor(u8 *a)
 {
     u8 *g;
     s32 k;
@@ -13517,10 +13517,10 @@ void func_8013C6B4(u8 *a)
     case 1:
         switch (a[0x5E]) {
         case 0:
-            func_8013C354(a);
+            f_RunCrystalPanelMakerCraftingInteraction(a);
             break;
         case 1:
-            func_8013C530(a);
+            f_RunCrystalPanelMakerPostCraftInteraction(a);
             break;
         }
         if (a[1] != 0) {
@@ -13552,8 +13552,8 @@ s32 func_8013C860(u8 *p)
 extern u8 D_80141614[];
 void func_8013CAC0(void *arg0);
 void func_8013CB14(u8 *a);
-void func_8013CB70(u8 *p);
-void func_8013C8A8(u8 *a)
+void f_Advance100YearOldManScriptState(u8 *p);
+void f_Update100YearOldManActor(u8 *a)
 {
     u8 *g;
     u8 *st;
@@ -13606,7 +13606,7 @@ void func_8013C8A8(u8 *a)
             func_8013CB14(a);
             break;
         case 2:
-            func_8013CB70(a);
+            f_Advance100YearOldManScriptState(a);
             break;
         }
         a[0x2B] = 0;
@@ -13640,7 +13640,7 @@ void func_8013CB14(u8 *a)
     }
 }
 
-void func_8013CB70(u8 *p)
+void f_Advance100YearOldManScriptState(u8 *p)
 {
     u8 *g;
 
@@ -13675,7 +13675,7 @@ INCLUDE_ASM("asm/a08/nonmatchings/a08", func_8013D178);
 
 extern u8 D_80141814[];
 extern u8 D_80149E30[];
-void func_8013D3C0(u8 *a)
+void f_UpdateGiantFishWakeupActor(u8 *a)
 {
     u8 *g;
 
@@ -13868,7 +13868,7 @@ void func_8013D670(s16 kind, s16 idx)
 }
 
 extern u16 D_8014853C[];
-void func_8013D874(u8 *a)
+void f_UpdateTooDarkToSeeCutsceneEffectMotion(u8 *a)
 {
     s32 x;
     s32 z;
@@ -13944,14 +13944,14 @@ void func_8013D874(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_8013DC04);
+INCLUDE_ASM("asm/a08/nonmatchings/a08", f_UpdateTooDarkToSeeCutsceneEffectActor);
 
-void func_8013DC04();
-u8 *func_8013DD48(u8 *a, s32 b) {
+void f_UpdateTooDarkToSeeCutsceneEffectActor();
+u8 *f_SpawnTooDarkToSeeCutsceneEffect(u8 *a, s32 b) {
     u8 *p = func_80072DDC(0, 0, 2, 71);
 
     if (p != NULL) {
-        M2C_FIELD(p, void **, 0x1C) = func_8013DC04;
+        M2C_FIELD(p, void **, 0x1C) = f_UpdateTooDarkToSeeCutsceneEffectActor;
         p[0x3] = b;
         p[0x28] = (p[0x28] | 0x80);
         M2C_FIELD(p, s16 *, 0x2E) = M2C_FIELD(a, u16 *, 0x2);
@@ -13961,7 +13961,7 @@ u8 *func_8013DD48(u8 *a, s32 b) {
     return p;
 }
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_8013DDD4);
+INCLUDE_ASM("asm/a08/nonmatchings/a08", f_UpdateHolyPedestalActivationEffectActor);
 
 typedef struct {
     u8 x0;
@@ -14425,7 +14425,7 @@ s32 func_80140C4C(u8 *a)
     return 0;
 }
 
-void func_80140E10(u8 *a)
+void f_UpdateWaterPigBagPickupActor(u8 *a)
 {
     u8 *e;
     u8 *g;

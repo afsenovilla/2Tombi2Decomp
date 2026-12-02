@@ -3,6 +3,10 @@
 - Function names in `config/symbol_addrs_*.txt` marked `// t2e` come from
   [Tomba2Edit](https://github.com/SiergiejW/Tomba2Edit) by SiergiejW and the
   [Tomba Club](https://tomba.club) community research it builds on (docs/TOMBA2EDIT.md).
+- Names marked `// ghidra` in `config/symbol_addrs_*.txt`, the structs and enums of `include/t2research.h`, the
+  `GR:` field comments of `include/actor.h` and `docs/ghidra_comments.tsv` come from the Tomba! 2 research Ghidra
+  database by Tramontane, RiSNFoX and their Ghidra server team, used with their permission (2026-12-02) and
+  credited here (docs/GHIDRA_RESEARCH.md). Their decompiler output is not part of the repo.
 - Psy-Q library identification uses the signatures of
   [lab313ru/psx_psyq_signatures](https://github.com/lab313ru/psx_psyq_signatures) (fetched at build time, not stored).
 - Tools adapted from [Tombi-Decomp](https://github.com/afsenovilla/Tombi-Decomp) (MIT, "afsenovilla and

@@ -1,3 +1,13 @@
 f_DispatchStrengthTowerTombaContacts = 0x8010989C; // type:func t2e
 f_UpdateStrengthTowerExitDoorSequence = 0x8010A3F4; // type:func t2e
-f_UpdateStrengthTowerInteriorEntranceActor = 0x8010C528; // type:func t2e
+f_InitializeStrengthTowerTombaState = 0x8010A1E4; // type:func ghidra
+f_UpdateStrengthTowerAreaCamera = 0x8010A248; // type:func ghidra
+f_EnterStrengthTowerWeaponlessInterior = 0x8010A33C; // type:func ghidra
+f_LeaveStrengthTowerWeaponlessInterior = 0x8010A39C; // type:func ghidra
+f_UpdateStrengthTowerInteriorEntranceActor = 0x8010A574; // type:func ghidra
+f_UpdateStrengthTowerBurstActor = 0x8010A918; // type:func ghidra
+f_SpawnStrengthTowerRadialBurstActors = 0x8010ABE8; // type:func ghidra
+f_SpawnStrengthTowerActorsFromPlacementTable = 0x8010ACF8; // type:func ghidra
+f_UpdateStrengthTowerSceneController = 0x8010AE70; // type:func ghidra
+f_PlayStrengthTowerStreamedAudioSegment = 0x8010C528; // type:func ghidra
+g_StrengthTowerPlacementTablesByScene = 0x8010C60C; // ghidra

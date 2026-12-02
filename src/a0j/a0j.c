@@ -378,7 +378,7 @@ s32 func_80109F40(void) {
     return *(s32 *)0x1F800080;
 }
 
-void func_80109F50(void *arg0) {
+void f_InitializeGoldenTowerTombaState(void *arg0) {
     func_8006F0E4();
     M2C_FIELD(arg0, s8 *, 1) = 1;
     func_80055D5C(arg0);
@@ -400,7 +400,7 @@ typedef struct {
 } HiPos;
 extern u8 D_1F8000D0[];
 extern u8 D_1F800137;
-void func_80109FB4(u8 *a)
+void f_UpdateGoldenTowerAreaCamera(u8 *a)
 {
     u8 *t = D_800E7E80;
     HiPos v;
@@ -448,7 +448,7 @@ typedef struct {
     u8 x16B;
 } Area7E80;
 extern Area7E80 D_800E7E80_eac2;
-void func_8010A0BC(void)
+void f_EnterGoldenTowerWeaponlessInterior(void)
 {
     func_80054198(&D_800E7E80_eac2);
     D_800BF816 = 1;
@@ -463,8 +463,8 @@ extern u16 *D_800ECF78;
 extern u8 D_800E806C;
 extern void *D_800ECF80;
 extern u8 D_8010D8AC[];
-void func_8010CA1C();
-void func_8010A11C(void)
+void f_UpdateGoldenPowderPresentationActor();
+void f_LeaveGoldenTowerWeaponlessInterior(void)
 {
     u8 *p;
 
@@ -512,7 +512,7 @@ typedef struct { s16 x, y, z; } V3;
 typedef struct { s16 x, y, z, pad; } SVec;
 typedef struct { u16 x, p0, y, p1, z, p2; } LVec;
 typedef struct { u16 a, b; } Range;
-void func_8010A174(Owner *a, s32 sel)
+void f_SpawnGoldenTowerActorsFromPlacementTable(Owner *a, s32 sel)
 {
     Spawn *e;
     u8 *p;
@@ -549,20 +549,20 @@ void func_8010A174(Owner *a, s32 sel)
     }
 }
 
-void func_8010A2EC(void *arg0) {
+void f_UpdateGoldenTowerSceneController(void *arg0) {
     u8 temp_v1;
 
     temp_v1 = M2C_FIELD(arg0, u8 *, 4);
     switch (temp_v1) {                              /* irregular */
     case 0:
         M2C_FIELD(arg0, u8 *, 4) = 1U;
-        func_8010A174(arg0, 0U);
+        f_SpawnGoldenTowerActorsFromPlacementTable(arg0, 0U);
         func_800752B4(0);
         func_80075D24(0x1FFF);
         return;
     case 1:
         if (func_80026AD0(arg0) != 0) {
-            func_8010A174(arg0, M2C_FIELD(arg0, u8 *, 3));
+            f_SpawnGoldenTowerActorsFromPlacementTable(arg0, M2C_FIELD(arg0, u8 *, 3));
         }
         func_80026A68(arg0);
         return;
@@ -1294,7 +1294,7 @@ extern s16 D_1F800160;
 extern s16 D_1F800162;
 extern s16 D_1F800164;
 #define H(p, o) (*(s16 *)((u8 *)(p) + (o)))
-s32 func_8010B98C(u8 *a)
+s32 f_GrantGoldenPowderRewardSequence(u8 *a)
 {
     HiPos v;
     u8 *c;
@@ -1305,7 +1305,7 @@ s32 func_8010B98C(u8 *a)
         H(a, 0x40) = 0x3C;
         c = func_80072DDC(a, 0, 3, 0x10);
         if (c != NULL) {
-            *(void **)(c + 0x1C) = func_8010CA1C;
+            *(void **)(c + 0x1C) = f_UpdateGoldenPowderPresentationActor;
             c[3] = 3;
         }
     case 1:
@@ -1539,7 +1539,7 @@ s32 func_8010C1D4(void *a)
     u8 *r = func_80072DDC(a, 0, 3, 0x10);
 
     if (r != NULL) {
-        *(void **)(r + 0x1C) = func_8010CA1C;
+        *(void **)(r + 0x1C) = f_UpdateGoldenPowderPresentationActor;
         r[3] = 2;
     }
     return 1;
@@ -1689,7 +1689,7 @@ typedef struct { s16 x, y, z; u8 b6, b7; s16 h8, hA; } DoorEnt;
 extern u8 D_8010D81C[];
 extern DoorEnt D_8010D820[];
 extern u8 D_1F800236;
-void func_8010C5F0(u8 *a)
+void f_UpdateAdventurersClueTowerActor(u8 *a)
 {
     u8 *t;
     u8 k;
@@ -1828,7 +1828,7 @@ static inline void inl_8010CDCC(u8 *a)
     r = func_80072DDC(a, 1, 3, 0x10);
     if (r != NULL) {
         r[3] = 1;
-        *(void **)(r + 0x1C) = func_8010CA1C;
+        *(void **)(r + 0x1C) = f_UpdateGoldenPowderPresentationActor;
         *(s16 *)(r + 0x2E) = *(s16 *)(a + 0x2E);
         *(s16 *)(r + 0x32) = *(s16 *)(a + 0x32);
         *(s16 *)(r + 0x36) = *(s16 *)(a + 0x36);
@@ -1918,7 +1918,7 @@ static inline void inl_8010D124(void *arg0) {
     }
     M2C_FIELD(arg0, s8 *, 1) = 1;
 }
-void func_8010CA1C(u8 *a)
+void f_UpdateGoldenPowderPresentationActor(u8 *a)
 {
     switch (a[4]) {
     case 0: {
@@ -1975,7 +1975,7 @@ void func_8010CDCC(u8 *a)
     r = func_80072DDC(a, 1, 3, 0x10);
     if (r != NULL) {
         r[3] = 1;
-        *(void **)(r + 0x1C) = func_8010CA1C;
+        *(void **)(r + 0x1C) = f_UpdateGoldenPowderPresentationActor;
         *(s16 *)(r + 0x2E) = *(s16 *)(a + 0x2E);
         *(s16 *)(r + 0x32) = *(s16 *)(a + 0x32);
         *(s16 *)(r + 0x36) = *(s16 *)(a + 0x36);
@@ -2077,7 +2077,7 @@ typedef struct { u16 start; u16 len; } AudioSeg;
 extern AudioSeg D_8010D83C[];
 extern AudioSeg D_8010D854[];
 extern s32 D_1F80021C;
-void func_8010D154(s16 a, s16 i)
+void f_PlayGoldenTowerStreamedAudioSegment(s16 a, s16 i)
 {
     AudioSeg *t;
     s32 ch, off, p;

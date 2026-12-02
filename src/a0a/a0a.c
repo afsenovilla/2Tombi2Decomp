@@ -871,7 +871,7 @@ typedef struct {
 } Owner;
 extern Spawn *D_80118EB8[];
 extern Pos D_800BF808;
-void func_8010B834(Owner *a, s32 sel)
+void f_SpawnEvilPigBattleSceneActorsFromPlacementTable(Owner *a, s32 sel)
 {
     Spawn *e;
     u8 *p;
@@ -917,7 +917,7 @@ typedef struct {
 extern ClutCycle D_8011937C[];
 extern s8 D_801278CC[];
 extern u8 D_800BF873;
-void func_8010B9AC(s32 arg0) {
+void f_UpdateEvilPigBattleTextureAnimation(s32 arg0) {
     ClutRect r;
     s32 i;
     ClutCycle *e;
@@ -950,26 +950,26 @@ void func_8010B9AC(s32 arg0) {
     }
 }
 
-void func_8010BAD4(void *arg0) {
+void f_UpdateEvilPigBattleSceneController(void *arg0) {
     u8 temp_v1;
 
     temp_v1 = M2C_FIELD(arg0, u8 *, 4);
     switch (temp_v1) {                              /* irregular */
     case 0:
         M2C_FIELD(arg0, u8 *, 4) = 1U;
-        func_8010B834(arg0, 0U);
-        func_8010B9AC(0);
-        func_80113708();
+        f_SpawnEvilPigBattleSceneActorsFromPlacementTable(arg0, 0U);
+        f_UpdateEvilPigBattleTextureAnimation(0);
+        f_ResetEvilPigBattleIntroEffects();
         func_800752B4(0);
         func_80075D24(0x1FFF);
         return;
     case 1:
         if (func_80026AD0(arg0) != 0) {
-            func_8010B834(arg0, M2C_FIELD(arg0, u8 *, 3));
+            f_SpawnEvilPigBattleSceneActorsFromPlacementTable(arg0, M2C_FIELD(arg0, u8 *, 3));
         }
         func_80026A68(arg0);
-        func_80113724();
-        func_8010B9AC(1);
+        f_StartEvilPigBattleIntroEffect();
+        f_UpdateEvilPigBattleTextureAnimation(1);
         return;
     case 3:
         func_8007ADD0(arg0);
@@ -1028,7 +1028,7 @@ void func_8010BBB4(u8 *a, u8 *b, s32 ang)
 extern void *D_8011BCB0[];
 extern u8 *D_1F800248;
 #define W(p, o) (*(s32 *)((u8 *)(p) + (o)))
-void func_8010BDD8(u8 *a)
+void f_UpdateEvilPigBagDisplayActor(u8 *a)
 {
     u8 *pl = D_800E7E80;
     s32 s;
@@ -1075,7 +1075,7 @@ void func_8010BDD8(u8 *a)
 }
 
 #define H(p, o) (*(s16 *)((u8 *)(p) + (o)))
-s32 func_8010BFA8(u8 *a)
+s32 f_TestTombaOverlapsEvilPig(u8 *a)
 {
     u8 *p = D_800E7E80;
     s16 dx, dz;
@@ -1375,7 +1375,7 @@ void f_UpdateEvilPigRelocationAttack(u8 *a)
         func_80041768(a, 2, 6);
         a[6]++;
     case 1:
-        if (func_8010BFA8(a) != 0) {
+        if (f_TestTombaOverlapsEvilPig(a) != 0) {
             a[0] = 2;
             func_80041768(a, 3, 2);
         }
@@ -1549,7 +1549,7 @@ void f_UpdateEvilPigRelocationAttack(u8 *a)
 
 INCLUDE_ASM("asm/a0a/nonmatchings/a0a", f_UpdateEvilPigRushAttack);
 
-void func_8010D748(u8 *a)
+void f_UpdateEvilPigTauntState(u8 *a)
 {
     s32 s;
     if (D_800BF809 != 0) {
@@ -1563,7 +1563,7 @@ void func_8010D748(u8 *a)
         a[6]++;
         break;
     case 1:
-        if (*(s16 *)(a + 0x40) < 0x1E && func_8010BFA8(a) != 0) {
+        if (*(s16 *)(a + 0x40) < 0x1E && f_TestTombaOverlapsEvilPig(a) != 0) {
             a[0] = 2;
             func_80041768(a, 3, 4);
             f_SelectNextEvilPigAttack(a);
@@ -1994,7 +1994,7 @@ extern u8 *D_1F80024C_2bfb;
 extern u8 *D_1F800260;
 extern u16 D_1F8001A0;
 extern u16 D_1F8001A2;
-void func_8010E590(u8 *a)
+void f_UpdateEvilPigShadowActor(u8 *a)
 {
     u8 *p = *(u8 **)(a + 0x10);
     s32 r, v;
@@ -2074,7 +2074,7 @@ extern u8 D_800BF80F;
 extern u8 D_801193B8[];
 extern s16 D_8011AD8C[];
 extern s32 D_8011BCC8[];
-void func_8010BDD8(u8 *a);
+void f_UpdateEvilPigBagDisplayActor(u8 *a);
 void func_8010E7A4(u8 *a)
 {
     u8 *pl = D_800E7E80;
@@ -2088,7 +2088,7 @@ void func_8010E7A4(u8 *a)
         func_80054D14(pl, 0x73, 0);
         e = func_80072DDC(0, 1, 3, 0x21);
         if (e != NULL) {
-            *(void **)(e + 0x1C) = func_8010BDD8;
+            *(void **)(e + 0x1C) = f_UpdateEvilPigBagDisplayActor;
         }
         *(u8 **)(a + 0x14) = e;
         a[6]++;
@@ -2177,7 +2177,7 @@ void f_UpdateEvilPigCenterEffectAttack(u8 *a)
     }
     switch (a[6]) {
     case 0:
-        if (func_8010BFA8(a) != 0) {
+        if (f_TestTombaOverlapsEvilPig(a) != 0) {
             goto hit;
         }
         k = func_800782B0(a + 0x2C, 0x12C0, 0x1162) & 0xFFF;
@@ -2213,7 +2213,7 @@ void f_UpdateEvilPigCenterEffectAttack(u8 *a)
         H(a, 0x56) = func_800776F8((s16)func_800782B0(a + 0x2C, D_1F800160_71b4, D_1F800164_d75f), H(a, 0x56), 0x80);
         break;
     case 4:
-        if (func_8010BFA8(a) != 0) {
+        if (f_TestTombaOverlapsEvilPig(a) != 0) {
         hit:
             a[0] = 2;
             func_80041768(a, 3, 4);
@@ -2235,14 +2235,14 @@ void f_UpdateEvilPigCenterEffectAttack(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a0a/nonmatchings/a0a", func_8010ECF0);
+INCLUDE_ASM("asm/a0a/nonmatchings/a0a", f_UpdateEvilPigLeapingAttack);
 
 extern u8 D_800ECF58_742e[];
 extern u8 D_8011BDD8[];
 extern u8 D_8011BCF8[];
 extern u8 D_80127A84[];
 extern u8 D_8002AB5C[];
-void func_8010E590();
+void f_UpdateEvilPigShadowActor();
 void f_UpdateEvilPigBattleIntroduction();
 static inline void set_state(u8 *a, void *fn)
 {
@@ -2290,7 +2290,7 @@ void f_UpdateEvilPigBattleActor(u8 *a)
             }
             p = func_8007A980(0, 6, 1);
             if (p != NULL) {
-                *(void **)(p + 0x1C) = func_8010E590;
+                *(void **)(p + 0x1C) = f_UpdateEvilPigShadowActor;
                 p[0xB] = 0x20;
                 *(u8 **)(p + 0x10) = a;
                 *(void **)(p + 0x18) = D_8002AB5C;
@@ -2351,7 +2351,7 @@ void f_UpdateEvilPigBattleActor(u8 *a)
                     a[6]++;
                 case 1:
                     f_SelectNextEvilPigAttack(a);
-                    if (func_8010BFA8(a) != 0) {
+                    if (f_TestTombaOverlapsEvilPig(a) != 0) {
                         a[1] = 1;
                         a[0] = 2;
                         a[5] = 1;
@@ -2370,7 +2370,7 @@ void f_UpdateEvilPigBattleActor(u8 *a)
                 f_UpdateEvilPigRushAttack(a);
                 break;
             case 3:
-                func_8010D748(a);
+                f_UpdateEvilPigTauntState(a);
                 break;
             case 4:
                 if (D_800BF809 != 0) {
@@ -2397,7 +2397,7 @@ void f_UpdateEvilPigBattleActor(u8 *a)
                 f_UpdateEvilPigCenterEffectAttack(a);
                 break;
             case 6:
-                func_8010ECF0(a);
+                f_UpdateEvilPigLeapingAttack(a);
                 break;
             }
         }
@@ -4078,7 +4078,7 @@ void func_80113700(void) {
 }
 
 extern M2C_UNK D_80127974;
-void func_80113708(void) {
+void f_ResetEvilPigBattleIntroEffects(void) {
     M2C_FIELD(&D_80127974, s8 *, 0) = 0;
     M2C_FIELD(&D_80127974, s8 *, 1) = 0;
     M2C_FIELD(&D_80127974, s8 *, 2) = 0;
@@ -4086,7 +4086,7 @@ void func_80113708(void) {
 }
 
 extern M2C_UNK D_80127974;
-void func_80113724(void) {
+void f_StartEvilPigBattleIntroEffect(void) {
     if (M2C_FIELD(&D_80127974, u8 *, 0) == 0) {
         M2C_FIELD(&D_80127974, s16 *, 4) = 0;
         func_800310F4(0xB00, 0);
@@ -4994,7 +4994,7 @@ extern u8 D_80126DC8[];
 extern void *D_80126E50[];
 extern void *D_80126F84[];
 extern void *D_80126F98[];
-s32 func_80116634(u8 *a)
+s32 f_RunEvilPigRobeCaptureScripts(u8 *a)
 {
     s32 s;
     void *q;
@@ -5058,7 +5058,7 @@ s32 func_80116634(u8 *a)
 }
 
 extern void *D_80127120[];
-s32 func_80116874(u8 *a)
+s32 f_RunAllEvilPigRobesPresentationScript(u8 *a)
 {
     switch (a[6]) {
     case 0:
@@ -5140,7 +5140,7 @@ void f_UpdateEvilPigRobeRewardActor(u8 *a)
             }
             break;
         case 2:
-            if (func_80116634(a) != 0) {
+            if (f_RunEvilPigRobeCaptureScripts(a) != 0) {
                 a[5]++;
             }
             break;
@@ -5157,7 +5157,7 @@ void f_UpdateEvilPigRobeRewardActor(u8 *a)
             }
             break;
         case 4:
-            if (func_80116874(a) != 0) {
+            if (f_RunAllEvilPigRobesPresentationScript(a) != 0) {
                 a[5]++;
             }
             break;
@@ -5228,7 +5228,7 @@ extern s8 D_1F800160[];
 extern s8 D_1F800164[];
 extern s8 D_1F800246[];
 extern s8 D_1F80024C[];
-void func_80116E9C(void *arg0) {
+void f_UpdateEvilPigCaptureActorPresentation(void *arg0) {
     M2C_UNK var_a0;
     void *temp_s1;
 
@@ -5526,7 +5526,7 @@ void f_UpdateEvilPigDefeatAndRewardSequence(u8 *a)
     }
 }
 
-s32 func_80117864(u8 *a0)
+s32 f_TestEvilPigCaptureActorVisible(u8 *a0)
 {
     u8 *a = a0;
     Cam *c = &D_1F8000D0;
@@ -5557,7 +5557,7 @@ static inline void epc_circle(u8 *a)
     H(a, 0x2E) = ((func_80083F50(H(a, 0x62)) * 1200) >> 12) + 0x12C0;
     H(a, 0x36) = 0x1162 - ((func_80083E80(H(a, 0x62)) * 1200) >> 12);
 }
-void func_801179C0(u8 *a)
+void f_UpdateEvilPigCaptureControllerActor(u8 *a)
 {
     switch (a[4]) {
     case 0:
@@ -5645,7 +5645,7 @@ void func_801179C0(u8 *a)
                 epc_circle(a);
                 H(a, 0x62) = (U(a, 0x62) + 8) & 0xFFF;
             }
-            func_80116E9C(a);
+            f_UpdateEvilPigCaptureActorPresentation(a);
             break;
         case 2:
             f_UpdateEvilPigCaptureApproachSequence(a);
@@ -5654,7 +5654,7 @@ void func_801179C0(u8 *a)
             f_UpdateEvilPigDefeatAndRewardSequence(a);
             break;
         }
-        if (a[1] == 0 && func_80117864(a) != 0) {
+        if (a[1] == 0 && f_TestEvilPigCaptureActorVisible(a) != 0) {
             func_80051844(a);
         }
         D_1F800240 = H(a, 0x2E);

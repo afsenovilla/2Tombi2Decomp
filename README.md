@@ -128,11 +128,15 @@ Every program prints `OK` when its rebuilt file is byte-identical to the origina
 - [docs/COMPILER.md](docs/COMPILER.md): how the compiler was identified.
 - [docs/TOMBA2EDIT.md](docs/TOMBA2EDIT.md): what [Tomba2Edit](https://github.com/SiergiejW/Tomba2Edit) contributed
   (names, formats).
+- [docs/GHIDRA_RESEARCH.md](docs/GHIDRA_RESEARCH.md): the names, types and comments of the Tomba! 2 research
+  Ghidra database (Tramontane, RiSNFoX and team).
 - [docs/PLAN.md](docs/PLAN.md): function counts and the order of work.
 
 ## Thanks
 
 [Tomba2Edit](https://github.com/SiergiejW/Tomba2Edit) by SiergiejW for the function names and file formats;
+Tramontane, RiSNFoX and their Ghidra server team for the Tomba! 2 research Ghidra database (function and data names,
+structs, comments: docs/GHIDRA_RESEARCH.md);
 [splat](https://github.com/ethteck/splat), [maspsx](https://github.com/mkst/maspsx),
 [m2c](https://github.com/matt-kempster/m2c) and [decomp-permuter](https://github.com/simonlindholm/decomp-permuter).
 See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

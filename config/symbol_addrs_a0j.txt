@@ -1,2 +1,14 @@
 f_DispatchGoldenTowerTombaContacts = 0x801096B4; // type:func t2e
 f_UpdateGoldenTowerPigElderActor = 0x8010BE40; // type:func t2e
+f_InitializeGoldenTowerTombaState = 0x80109F50; // type:func ghidra
+f_UpdateGoldenTowerAreaCamera = 0x80109FB4; // type:func ghidra
+f_EnterGoldenTowerWeaponlessInterior = 0x8010A0BC; // type:func ghidra
+f_LeaveGoldenTowerWeaponlessInterior = 0x8010A11C; // type:func ghidra
+f_SpawnGoldenTowerActorsFromPlacementTable = 0x8010A174; // type:func ghidra
+f_UpdateGoldenTowerSceneController = 0x8010A2EC; // type:func ghidra
+f_GrantGoldenPowderRewardSequence = 0x8010B98C; // type:func ghidra
+f_UpdateAdventurersClueTowerActor = 0x8010C5F0; // type:func ghidra
+f_UpdateGoldenPowderPresentationActor = 0x8010CA1C; // type:func ghidra
+f_PlayGoldenTowerStreamedAudioSegment = 0x8010D154; // type:func ghidra
+g_GoldenTowerScenePlacements = 0x8010D4D4; // ghidra
+g_GoldenTowerPlacementTablesByScene = 0x8010D504; // ghidra

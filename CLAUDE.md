@@ -213,6 +213,11 @@ Discs: docs/DISCS.md. Plan and numbers: docs/PLAN.md. **Step-by-step roadmap: do
   tools/port_profile.sh before each round, the ranking moves as hot functions become native. Round 19: never write a
   one-line `static inline ... { ... }` above a definition (sync_src swallows the definition; AGENTS.md "Round 19 forms"). Round 20 (2026-11-30): two agents; the palette fades end in `return DrawSync(0)`;
   agents can stop on the account's usage limit: integrate what they committed.
+- `python3 -I tools/import_ghidra.py DUMPDIR [--write] [--conflicts F] [--header include/t2research.h] [--comments
+  docs/ghidra_comments.tsv]` (2026-12-02): names (`// ghidra`, old `D_` kept as aliases), structs and comments of
+  the research Ghidra database (Tramontane, RiSNFoX and team, used with permission; dump by tools/ghidra/*.java;
+  docs/GHIDRA_RESEARCH.md). Their names and docs/ghidra_comments.tsv are hints for hand work; never commit their
+  decompiler output. Then a clean full build.
 - `python3 -I tools/vermatch.py`: how much USA code is found in the EU / ES builds.
 - Native port (docs/PORT.md; stage 1 2026-11-27: title, attract demos, New Game into the A00 opening): `cmake -S
   port -B build/port -G Ninja && cmake --build build/port` (needs `gcc-multilib`, the matching build's

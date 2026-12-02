@@ -3,6 +3,17 @@
 Update this file whenever something lands or a task is decided. Newest first.
 The step-by-step plan is docs/ROADMAP.md (tick its boxes as steps land).
 
+## 2026-12-02: Ghidra research import
+
+The Tomba! 2 research group (Tramontane, RiSNFoX and their Ghidra server team) allowed the use of their USA Ghidra
+database with credit (docs/GHIDRA_RESEARCH.md). `tools/import_ghidra.py` (dump made by `tools/ghidra/T2Dump.java`,
+`T2Fields.java`) added 1544 function names and 517 data names (`// ghidra`; old `D_` names kept as aliases in
+`config/aliases_<prog>.ld`), replaced 25 Tomba2Edit names with theirs (newer revision of the same research, e.g.
+0x8007A624 `f_DestroyActor`; list in docs/ghidra_conflicts.tsv), wrote their 48 structs / 5 enums to
+`include/t2research.h` (`GR:` comments in include/actor.h) and 5751 purpose comments to docs/ghidra_comments.tsv.
+Clean full build 29 / 29 OK; the port builds and runs (1500 frames headless). Library data names that library C
+defines (`GEnv`, `StRgb24`, `CChannel`) broke the link at first: the tool skips names C or aliases already use.
+
 ## 2026-11-30: twentieth round (two agents, the user's choice)
 
 Two agents (main; every other program), stopped early by the account's usage limit; what they committed links. 12 functions: main f_DrawPackedUiSpriteFrame (about 40 % of the port's pending interpreted work in the 2026-11-28 profile), f_DrawProjectedSpriteDefinitionStream, func_80075A80, f_TransitionOrClampAreaPlaneEndpoint, func_8007496C; a07 func_8012F938 (tile-map drawer), a0b func_801110BC, a05 func_80134F1C + a04 func_80117C58 (palette fades: `return DrawSync(0)`), demo func_8010696C, a08 func_80134904, func_80139040. No reports (the agents ended before writing them): recipes are in the commits only. Clean full build 29 / 29, 5379 / 7011 functions, 61.4 % of the bytes. Next: re-run tools/port_profile.sh; the other two tile-map drawers (a06, a05) from a07's C.

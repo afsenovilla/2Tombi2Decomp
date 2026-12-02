@@ -814,7 +814,7 @@ s32 func_8010E7D4(u8 *a, u8 *b, u8 *c)
 
 INCLUDE_ASM("asm/a06/nonmatchings/a06", func_8010E908);
 
-s32 func_8010ED04(u8 *a, u8 *b, u8 *c) {
+s32 f_CheckTombaRotatedCircularContact(u8 *a, u8 *b, u8 *c) {
     s16 rad, ox, oz, dx, dz;
     u16 r, ah, ay;
     s32 h;
@@ -839,7 +839,7 @@ s32 func_8010ED04(u8 *a, u8 *b, u8 *c) {
     return 1;
 }
 
-void func_8010EE7C(u8 *a, u8 *b, u8 *c) {
+void f_ResolveActiveColliderRotatedPartContact(u8 *a, u8 *b, u8 *c) {
     u8 *q = a + 0x60;
     s32 r;
     s32 s1;
@@ -1363,7 +1363,7 @@ void func_8011130C(void *a0, S11130C *a1)
 }
 
 extern s32 D_1F80009C;
-void func_8012A564();
+void f_UpdateMoreBlueQuestPickup();
 void func_80111350(u8 *a0, void *a1)
 {
     if (func_8001F830(a0, a1)) {
@@ -1422,7 +1422,7 @@ s32 func_8011159C(u8 *a, u8 *p, s16 r, s32 f)
 }
 
 extern u8 D_1F800182_5650;
-void func_801116B8(u8 *a, u8 *b)
+void f_ResolveActorPairImpactContact(u8 *a, u8 *b)
 {
     s32 v;
 
@@ -1440,7 +1440,7 @@ void func_801116B8(u8 *a, u8 *b)
 
 extern void *D_1F800080;
 extern u8 D_1F800182_5650;
-void func_80111738(u8 *a, u8 *b)
+void f_ResolveTombaSecondaryCircularSupportContact(u8 *a, u8 *b)
 {
     if (func_80024BD8(a, b, *(void **)(b + 0xC0)) != 0) {
         b[0x29] = 1;
@@ -1581,9 +1581,9 @@ extern void *D_1F800080;
 extern u8 D_1F800182_5650;
 extern void *D_1F800080;
 extern u8 D_1F800182_5650;
-void func_80111FC8(u8 *a, u8 *b)
+void f_ResolveTombaRotatedCircularSupportContact(u8 *a, u8 *b)
 {
-    if (func_8010ED04(a, b, *(void **)(b + 0xC0)) != 0) {
+    if (f_CheckTombaRotatedCircularContact(a, b, *(void **)(b + 0xC0)) != 0) {
         a[0x164] = 3;
         D_1F800080 = b;
         D_1F800182_5650 = 0;
@@ -1684,7 +1684,7 @@ void func_80112300(void *arg0, void *arg1) {
 #define W(p, o) (*(s32 *)((u8 *)(p) + (o)))
 extern s16 D_1F80019E;
 extern u16 D_1F80017C_0fe7;
-void func_8011237C(u8 *a, s32 arg1)
+void f_UpdateDonglinTombaWaterSurfaceMotion(u8 *a, s32 arg1)
 {
     s16 sp[8];
     s16 d;
@@ -1818,7 +1818,7 @@ extern u16 D_800E7E68;
 extern u16 D_1F800170;
 extern u16 D_1F8001A6;
 extern u16 D_1F8001A8;
-void func_80112838(u8 *a) {
+void f_UpdateDonglinTombaSwimming(u8 *a) {
     func_80076D68(a);
     switch (a[6]) {
     case 0:
@@ -1843,7 +1843,7 @@ void func_80112838(u8 *a) {
         func_80056878(a, a[0x14A], 0);
         func_80056B48(a, 1);
         func_80055D5C(a);
-        func_8011237C(a, 0);
+        f_UpdateDonglinTombaWaterSurfaceMotion(a, 0);
         func_80055390(a);
         H(a, 0x16C) = 0;
         H(a, 0x6A) = 0;
@@ -1871,7 +1871,7 @@ void func_80112838(u8 *a) {
                 func_80056878(a, a[0x14A], 0);
             }
         }
-        func_8011237C(a, 0);
+        f_UpdateDonglinTombaWaterSurfaceMotion(a, 0);
         func_80056B48(a, 1);
         func_80055D5C(a);
         func_80055390(a);
@@ -1906,7 +1906,7 @@ void func_80112838(u8 *a) {
                 a[6]--;
             }
         }
-        func_8011237C(a, 1);
+        f_UpdateDonglinTombaWaterSurfaceMotion(a, 1);
         func_80056B48(a, 1);
         func_80055D5C(a);
         func_80055390(a);
@@ -2302,7 +2302,7 @@ void func_801134E4(u8 *a, u8 *b, s32 f)
     }
 }
 
-void func_80113ACC(void *arg0, void *arg1) {
+void f_UpdateDonglinTombaAttachedActorTransform(void *arg0, void *arg1) {
     s32 temp_lo;
     s32 temp_s0;
     s32 temp_s0_2;
@@ -2453,13 +2453,13 @@ void func_801144F4(void *arg0) {
 }
 
 void func_801145EC(void) {
-    ((void (*)())func_80112838)();
+    ((void (*)())f_UpdateDonglinTombaSwimming)();
 }
 
 void func_8011460C(void *a, void *b)
 {
     func_80056B48(a, 1);
-    func_8011237C(a, b);
+    f_UpdateDonglinTombaWaterSurfaceMotion(a, b);
     func_80055D5C(a);
 }
 
@@ -3082,7 +3082,7 @@ void f_SpawnDonglinForestSceneActorsFromPlacementTable(u8 *a, s32 mode)
             if (!((GS06()[0x1A4] >> e[3]) & 1)) {
                 break;
             }
-            func_8011AE04(0, e[3]);
+            f_SpawnCapturedForestGhostQuestActor(0, e[3]);
             goto next;
         case 3:
             if (GS06()[0x61] != 0xFF) {
@@ -3173,7 +3173,7 @@ extern void func_80083DE0(void *, s32, s32, s32, s32);
 extern u8 D_800BF871;
 void func_8013FCF0(void);
 void func_8013D668(void);
-void func_80115D3C(u8 *a)
+void f_UpdateDonglinForestSceneController(u8 *a)
 {
     u8 *g;
 
@@ -4019,7 +4019,7 @@ void f_UpdateDonglinInteriorQuestObjectActor(u8 *a)
                 func_80051B70(a, 0xC, 0x48);
                 a[5] = 0;
                 for (i = 0; i < g[0x1B1] && i < 10; i++) {
-                    func_80141020(a + 0x2C, 1, 0);
+                    f_SpawnDonglinSnowFireflyActor(a + 0x2C, 1, 0);
                 }
             }
             break;
@@ -4741,13 +4741,13 @@ void func_8011AD3C(void *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_8011AE04);
+INCLUDE_ASM("asm/a06/nonmatchings/a06", f_SpawnCapturedForestGhostQuestActor);
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_8011AF68);
+INCLUDE_ASM("asm/a06/nonmatchings/a06", f_RunCapturedForestGhostSpiritsEyeInsertion);
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_8011B478);
+INCLUDE_ASM("asm/a06/nonmatchings/a06", f_UpdateCapturedForestGhostGuardOrbit);
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_8011B76C);
+INCLUDE_ASM("asm/a06/nonmatchings/a06", f_UpdateSpiritsEyeQuestActor);
 
 extern s32 D_800BF854;
 void func_8011B90C(void *arg0) {
@@ -5147,7 +5147,7 @@ void func_8011D8F8(u8 *a) {
         break;
     }
     if ((s16)func_8011E3F8(a)) {
-        func_8011E308(a, 0);
+        f_ConfigureAquaticPlantMotion(a, 0);
         a[5] = 3;
         a[6] = 0;
         M2C_FIELD(a, s16 *, 0x6C) = 0;
@@ -5280,14 +5280,14 @@ void func_8011DC6C(u8 *a)
                 }
             }
         } else {
-            func_8011E308(a, a[0x5E]);
+            f_ConfigureAquaticPlantMotion(a, a[0x5E]);
             a[6] = 1;
             M2C_FIELD(a, s16 *, 0x6C) = 1;
         }
     } else if ((s16)func_8011E3F8(a)) {
         M2C_FIELD(*(u8 **)(a + 0xC0), u16 *, 0x38) = M2C_FIELD(a, s16 *, 0x64);
         M2C_FIELD(*(u8 **)(a + 0xC0), u16 *, 0x3A) = M2C_FIELD(a, s16 *, 0x66);
-        func_8011E308(a, 0);
+        f_ConfigureAquaticPlantMotion(a, 0);
         a[6] = 0;
         M2C_FIELD(a, s16 *, 0x6C) = 0;
     }
@@ -5298,7 +5298,7 @@ void func_8011DC6C(u8 *a)
 }
 
 extern u8 D_800BF873;
-void func_8011DF04(void *arg0) {
+void f_UpdateDonglinAquaticPlantActor(void *arg0) {
     u8 temp_v1;
     u8 temp_v1_2;
 
@@ -5332,7 +5332,7 @@ void func_8011DF04(void *arg0) {
         }
         return;
     case 2:                                         /* switch 1 */
-        func_8011E174(arg0);
+        f_CompleteDonglinAquaticPlantDestruction(arg0);
         return;
     case 3:                                         /* switch 1 */
         func_8007A624(arg0);
@@ -5382,14 +5382,14 @@ void func_8011E040(u8 *a)
 void func_8011E124(u8 *a)
 {
     if (a[0x29] == 0) {
-        func_8011E308(a, 1);
+        f_ConfigureAquaticPlantMotion(a, 1);
         a[5] = 3;
         a[6] = 1;
         *(s16 *)(a + 0x6C) = 1;
     }
 }
 
-void func_8011E174(u8 *a) {
+void f_CompleteDonglinAquaticPlantDestruction(u8 *a) {
     func_80027144(M2C_FIELD(M2C_FIELD(a, u8 **, 0xC0), s32 *, 0x40), a + 0x2C, 0xA00, -0x7FDC);
     func_80074590(0xC, 0, 0);
     M2C_FIELD(a, s16 *, 0x32) -= 0x96;
@@ -5430,7 +5430,7 @@ void func_8011E248(u8 *a)
     }
 }
 
-void func_8011E308(u8 *a, s16 b)
+void f_ConfigureAquaticPlantMotion(u8 *a, s16 b)
 {
     s32 v = (F16(a, 0x62) << 5) + 0x30;
 
@@ -5492,18 +5492,18 @@ void func_8011E45C(void *arg0) {
 
 INCLUDE_ASM("asm/a06/nonmatchings/a06", func_8011E4B0);
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_8011E748);
+INCLUDE_ASM("asm/a06/nonmatchings/a06", f_RunLaughingDoorEntranceTransition);
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_8011E994);
+INCLUDE_ASM("asm/a06/nonmatchings/a06", f_RunCryingDoorEntranceTransition);
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_8011EBD0);
+INCLUDE_ASM("asm/a06/nonmatchings/a06", f_RunCryingDoorPersistentInteriorTransition);
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_8011EF18);
+INCLUDE_ASM("asm/a06/nonmatchings/a06", f_RunCryingDoorMode0Or12EntranceSequence);
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_8011F1E4);
+INCLUDE_ASM("asm/a06/nonmatchings/a06", f_RunDonglinSections12And13PassageTransition);
 
 extern u8 D_800BF816;
-void func_8011F4B0(u8 *a)
+void f_RunDonglinInteriorMode0BDoorTransition(u8 *a)
 {
     u8 *p = D_800E7E80;
     u8 *g;
@@ -5631,7 +5631,7 @@ static inline s32 inl_wait(u8 *a, u8 *g) {
     }
     return 0;
 }
-void func_8011F71C(u8 *a) {
+void f_RunMythicalTowerWisdomEntranceSequence(u8 *a) {
     u8 *g = D_800E7E80;
 
     switch (a[5]) {
@@ -5666,7 +5666,7 @@ void func_8011F71C(u8 *a) {
 #define P_7be1(p, o) (*(u8 **)((u8 *)(p) + (o)))
 #define P_7be1(p, o) (*(u8 **)((u8 *)(p) + (o)))
 #define P_7be1(p, o) (*(u8 **)((u8 *)(p) + (o)))
-void func_8011F9E4(u8 *a)
+void f_RunMythicalTowerWisdomReturnSequence(u8 *a)
 {
     u8 *g = D_800E7E80;
     s32 done;
@@ -5732,12 +5732,12 @@ void func_8011F9E4(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_8011FBE8);
+INCLUDE_ASM("asm/a06/nonmatchings/a06", f_RunDonglinSections0EAnd0FPurificationDoor);
 
 INCLUDE_ASM("asm/a06/nonmatchings/a06", f_UpdateDonglinInteriorEntranceActor);
 
 void func_801205E8(void) {
-    func_8011EF18();
+    f_RunCryingDoorMode0Or12EntranceSequence();
 }
 
 void func_80120608(u8 *a) {
@@ -5770,11 +5770,11 @@ void func_80120608(u8 *a) {
 }
 
 void func_8012070C(void) {
-    func_8011E748();
+    f_RunLaughingDoorEntranceTransition();
 }
 
 void func_8012072C(void) {
-    func_8011E994();
+    f_RunCryingDoorEntranceTransition();
 }
 
 void func_8012074C(void) {
@@ -5786,7 +5786,7 @@ void func_8012076C(void) {
 }
 
 void func_8012078C(s32 arg0) {
-    func_8011E748();
+    f_RunLaughingDoorEntranceTransition();
     func_800735F4(arg0, 0x5F);
 }
 
@@ -5810,7 +5810,7 @@ void func_801207BC(u8 *a)
     }
 }
 
-void func_80120844(u8 *a) {
+void f_UpdateMythicalTowerEntranceEffect(u8 *a) {
     switch (a[0x5E]) {
     case 0:
         switch (a[5]) {
@@ -5834,11 +5834,11 @@ void func_80120844(u8 *a) {
         a[1] = 0;
         break;
     case 1:
-        func_8011F71C(a);
+        f_RunMythicalTowerWisdomEntranceSequence(a);
         func_800735F4(a, 0x6C);
         break;
     case 2:
-        func_8011F9E4(a);
+        f_RunMythicalTowerWisdomReturnSequence(a);
         func_800735F4(a, 0x6C);
         break;
     }
@@ -5920,7 +5920,7 @@ extern u8 D_800E8008[];
 extern s16 D_801003F8;
 extern u8 D_80144FF0[];
 extern u8 D_80144FF8[];
-void func_801210CC(u8 *a)
+void f_RunGhostStickerMode0CaptureSequence(u8 *a)
 {
     u8 *t = D_800E7E80;
     u8 *c = D_800E8008;
@@ -6026,7 +6026,7 @@ void func_801210CC(u8 *a)
     }
 }
 
-s32 func_801214C0(u8 *a)
+s32 f_RunGhostStickerMode0PortraitResumeSequence(u8 *a)
 {
     u8 *t = D_800E7E80;
     u8 *c = D_800E8008;
@@ -6112,9 +6112,9 @@ s32 func_801214C0(u8 *a)
     return 0;
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_801217E4);
+INCLUDE_ASM("asm/a06/nonmatchings/a06", f_RunGhostStickerMode1RewardSequence);
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_80121C1C);
+INCLUDE_ASM("asm/a06/nonmatchings/a06", f_RunGhostStickerMode2RewardSequence);
 
 INCLUDE_ASM("asm/a06/nonmatchings/a06", f_UpdateGhostStickerQuestActor);
 
@@ -6132,10 +6132,10 @@ void func_80122204(void *arg0) {
         M2C_FIELD(arg0, u8 *, 5) = 1U;
         return;
     case 1:
-        func_801210CC(arg0);
+        f_RunGhostStickerMode0CaptureSequence(arg0);
         return;
     case 2:
-        if (func_801214C0(arg0) != 0) {
+        if (f_RunGhostStickerMode0PortraitResumeSequence(arg0) != 0) {
             M2C_FIELD(arg0, u8 *, 5) = 1U;
             D_800BFA2B = 0;
         }
@@ -6146,7 +6146,7 @@ void func_80122204(void *arg0) {
 INCLUDE_ASM("asm/a06/nonmatchings/a06", func_801222C4);
 
 extern u8 D_800BF9CB;
-void func_801223DC(u8 *a)
+void f_UpdateDonglinForestPegActor(u8 *a)
 {
     switch (a[4]) {
     case 0:
@@ -6185,9 +6185,9 @@ void func_801223DC(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_80122524);
+INCLUDE_ASM("asm/a06/nonmatchings/a06", f_UpdateDonglinSwitchMechanismState);
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_80122724);
+INCLUDE_ASM("asm/a06/nonmatchings/a06", f_RunDonglinSwitchActivationCutscene);
 
 INCLUDE_ASM("asm/a06/nonmatchings/a06", func_80122878);
 
@@ -6196,7 +6196,7 @@ extern u8 D_8014005C[];
 extern u8 D_800BF932;
 extern u8 D_800BFA10;
 extern u8 D_800BFA1D;
-void func_801229A0(u8 *a)
+void f_UpdateDonglinSwitchActor(u8 *a)
 {
     s16 t;
 
@@ -6274,11 +6274,11 @@ void func_801229A0(u8 *a)
         switch (a[3]) {
         case 0:
         case 1:
-            func_80122524(a);
+            f_UpdateDonglinSwitchMechanismState(a);
             break;
         case 2:
             if (a[5] == 0) {
-                func_80122724(a);
+                f_RunDonglinSwitchActivationCutscene(a);
             }
             break;
         case 3:
@@ -6351,7 +6351,7 @@ void func_80122D64(u8 *a) {
 
 void func_80122E00(void *arg0) {
     if (M2C_FIELD(arg0, u8 *, 5) == 0) {
-        func_80122724();
+        f_RunDonglinSwitchActivationCutscene();
     }
 }
 
@@ -6961,17 +6961,17 @@ void func_80125284(void *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_80125338);
+INCLUDE_ASM("asm/a06/nonmatchings/a06", f_RunForestEntranceGhostGateProgressSequence);
 
 INCLUDE_ASM("asm/a06/nonmatchings/a06", func_801259F8);
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_80125BD0);
+INCLUDE_ASM("asm/a06/nonmatchings/a06", f_RunForestEntranceGhostGateCompletionScript);
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_80125D14);
+INCLUDE_ASM("asm/a06/nonmatchings/a06", f_RunForestEntranceGhostGateCompletionSequence);
 
 extern u8 D_800BFA14;
-u8 *func_80132CF8(s32 a, s32 b);
-void func_80125E4C(u8 *a)
+u8 *f_SpawnTreasureHouseGuardQuestActor(s32 a, s32 b);
+void f_UpdateForestEntranceGhostGateActor(u8 *a)
 {
     S13AE38 v;
     u8 *r;
@@ -6999,7 +6999,7 @@ void func_80125E4C(u8 *a)
         }
         func_800517F8(a);
         if ((D_800BFA14 & 7) == 7) {
-            func_80132CF8(a, 1);
+            f_SpawnTreasureHouseGuardQuestActor(a, 1);
             a[5] = 1;
         }
         break;
@@ -7007,10 +7007,10 @@ void func_80125E4C(u8 *a)
         func_8007778C(a);
         switch (a[5]) {
         case 0:
-            func_80125338(a);
+            f_RunForestEntranceGhostGateProgressSequence(a);
             break;
         case 1:
-            func_80125D14(a);
+            f_RunForestEntranceGhostGateCompletionSequence(a);
             break;
         }
         break;
@@ -7570,7 +7570,7 @@ void func_80127304(u8 *a)
 extern u8 D_800BF809;
 extern u8 D_800BF8E8;
 extern u8 D_800E7EEF;
-void func_80127524(u8 *a)
+void f_UpdateEvilGhostPigPlateActor(u8 *a)
 {
     s16 sp[8];
 
@@ -7651,7 +7651,7 @@ extern u8 D_80147B20[];
 extern u8 D_80147B38[];
 extern u8 D_80147BA0[];
 extern u8 D_80147BD0[];
-void func_80127928(u8 *a)
+void f_RunPotatoBugQuestNpcInteraction(u8 *a)
 {
     u8 *g;
 
@@ -7787,7 +7787,7 @@ void func_80127C28(u8 *a)
         a[4]++;
         break;
     case 1:
-        func_80127928(a);
+        f_RunPotatoBugQuestNpcInteraction(a);
         if (a[1] != 0) {
             func_800518FC(a);
         }
@@ -7864,7 +7864,7 @@ s32 func_80127FEC(void *arg0) {
 
 typedef struct { s16 x0; s16 id; u8 k; u8 p5; s16 v6; s16 v8; } Entry10;
 extern Entry10 D_80147D58[];
-void func_80128120();
+void f_UpdateLastEvilPigAccessActor();
 u8 *func_80128028(u8 *a, s32 i)
 {
     Entry10 *t = D_80147D58;
@@ -7876,7 +7876,7 @@ u8 *func_80128028(u8 *a, s32 i)
     }
     p = func_80072DDC(a, 2, 2, 8);
     if (p != NULL) {
-        *(void **)(p + 0x1C) = func_80128120;
+        *(void **)(p + 0x1C) = f_UpdateLastEvilPigAccessActor;
         p[0x5E] = 0;
         *(s16 *)(p + 0xE) = e->id;
         p[3] = e->k;
@@ -7896,7 +7896,7 @@ u8 *func_80128028(u8 *a, s32 i)
     return NULL;
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_80128120);
+INCLUDE_ASM("asm/a06/nonmatchings/a06", f_UpdateLastEvilPigAccessActor);
 
 extern u8 D_80147D64[];
 extern u8 D_8001B4DC[];
@@ -7985,12 +7985,12 @@ s32 func_80128780(void) {
     return 1;
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_80128794);
+INCLUDE_ASM("asm/a06/nonmatchings/a06", f_RunLaughingTravelerItemUseExchange);
 
 extern u8 D_80141F08[];
 extern u8 D_800A3D70[];
 extern u8 D_8014801C[];
-void func_80128A70(u8 *a)
+void f_UpdateLaughingTravelerActor(u8 *a)
 {
     u8 *g;
     u8 *st;
@@ -8033,7 +8033,7 @@ void func_80128A70(u8 *a)
     case 1:
         switch (a[0x5E]) {
         case 0:
-            func_80128794(a);
+            f_RunLaughingTravelerItemUseExchange(a);
             break;
         case 1:
             switch (a[5]) {
@@ -8249,7 +8249,7 @@ void func_80129858(u8 *a)
 
 INCLUDE_ASM("asm/a06/nonmatchings/a06", func_80129AF8);
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_80129C50);
+INCLUDE_ASM("asm/a06/nonmatchings/a06", f_UpdateLaughingCryingDoorTriggerActor);
 
 INCLUDE_ASM("asm/a06/nonmatchings/a06", func_8012A2B8);
 
@@ -8306,7 +8306,7 @@ void func_8012A548(void *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_8012A564);
+INCLUDE_ASM("asm/a06/nonmatchings/a06", f_UpdateMoreBlueQuestPickup);
 
 u8 *func_8012A900(void *a0)
 {
@@ -8317,7 +8317,7 @@ u8 *func_8012A900(void *a0)
     }
     r[2] = 0x3C;
     r[3] = 0;
-    *(void **)(r + 0x1C) = func_8012A564;
+    *(void **)(r + 0x1C) = f_UpdateMoreBlueQuestPickup;
     *(void **)(r + 0x10) = a0;
     return r;
 }
@@ -8410,7 +8410,7 @@ INCLUDE_ASM("asm/a06/nonmatchings/a06", f_UpdatePotatoBugEatsLeavesActor);
 extern M2C_UNK D_1F800000;
 extern M2C_UNK D_1F800020;
 extern M2C_UNK D_1F800040;
-void func_8012B868(void *arg0) {
+void f_UpdatePotatoBugLinkedModelTransform(void *arg0) {
     M2C_UNK *temp_s4;
     void *temp_s2;
 
@@ -8438,21 +8438,21 @@ void func_8012B868(void *arg0) {
     M2C_FIELD(temp_s2, s32 *, 0x34) = (s32) (M2C_FIELD(temp_s2, s32 *, 0x34) + M2C_FIELD(arg0, s32 *, 0xB4));
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_8012B9D8);
+INCLUDE_ASM("asm/a06/nonmatchings/a06", f_DrawPotatoBugTargetRibbonSegment);
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_8012BB14);
+INCLUDE_ASM("asm/a06/nonmatchings/a06", f_DrawPotatoBugTargetLinkRibbons);
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_8012BDA0);
+INCLUDE_ASM("asm/a06/nonmatchings/a06", f_BeginPotatoBugEatsLeavesEvent);
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_8012C050);
+INCLUDE_ASM("asm/a06/nonmatchings/a06", f_UpdatePotatoBugLinkedTargetMovement);
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_8012C4C4);
+INCLUDE_ASM("asm/a06/nonmatchings/a06", f_RunPotatoBugLeafEatingCompletionSequence);
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_8012CFA4);
+INCLUDE_ASM("asm/a06/nonmatchings/a06", f_RunPotatoBugScriptedTravelSequence);
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_8012D4E4);
+INCLUDE_ASM("asm/a06/nonmatchings/a06", f_RunPotatoBugPostEventDepartureSequence);
 
-void func_8012D864(u8 *a)
+void f_ResetPotatoBugToForestAnchor(u8 *a)
 {
     s16 y = -0xD98;
     *(s16 *)(a + 0x2E) = 0x2380;
@@ -8467,7 +8467,7 @@ void func_8012D864(u8 *a)
     a[6] = 0;
 }
 
-s32 func_8012D8E4(u8 *p, s32 a1, s32 step)
+s32 f_StepPotatoBugYawTowardTarget(u8 *p, s32 a1, s32 step)
 {
     s16 target = a1;
     s16 cur = *(s16 *)(p + 0x58);
@@ -8491,7 +8491,7 @@ s32 func_8012D8E4(u8 *p, s32 a1, s32 step)
     return 0;
 }
 
-void func_8012D954(u8 *p)
+void f_UpdatePotatoBugForestSettlePhase(u8 *p)
 {
     *(s16 *)(p + 0x32) += 0x10;
     if (*(s16 *)(p + 0x32) >= -0xD98) {
@@ -8513,7 +8513,7 @@ INCLUDE_ASM("asm/a06/nonmatchings/a06", func_8012E048);
 
 extern u8 D_80141FF8[];
 extern u8 D_8014D94C[];
-void func_8012E194(u8 *a)
+void f_UpdateRockCrabItemPickupActor(u8 *a)
 {
     u8 *g;
     u8 *st;
@@ -8613,7 +8613,7 @@ void func_8012E45C(void *arg0) {
     M2C_FIELD(arg0, s16 *, 0x86) = 0xC4;
 }
 
-void func_8012E480(void *arg0) {
+void f_CollectRockCrabItemPickup(void *arg0) {
     if (D_800E7FEE != 0) {
         func_80040B48(0x21);
         func_8004D4C4(0x31, 1);
@@ -8664,7 +8664,7 @@ void func_8012F844(u8 *a)
     } else {
         a[0] = 2;
         a[4] = 3;
-        func_8011AE04(a, a[3]);
+        f_SpawnCapturedForestGhostQuestActor(a, a[3]);
         D_800BF870.pad1[0x1A3] |= 1 << a[3];
         func_8003116C(0x706, a + 0x2C, -0x20);
     }
@@ -9152,21 +9152,21 @@ void func_80131CD4(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_80131DD8);
+INCLUDE_ASM("asm/a06/nonmatchings/a06", f_RunTreasureHouseGuardIntroSequence);
 
 INCLUDE_ASM("asm/a06/nonmatchings/a06", func_8013203C);
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_8013256C);
+INCLUDE_ASM("asm/a06/nonmatchings/a06", f_RunTreasureHouseGuardGhostDamageSequence);
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", Guards);
+INCLUDE_ASM("asm/a06/nonmatchings/a06", f_UpdateTreasureHouseGuardActor);
 
-void Guards();
-u8 *func_80132CF8(s32 a, s32 b)
+void f_UpdateTreasureHouseGuardActor();
+u8 *f_SpawnTreasureHouseGuardQuestActor(s32 a, s32 b)
 {
     u8 *p = func_80072DDC(0, 3, 2, 0x44);
 
     if (p != NULL) {
-        *(void **)(p + 0x1C) = Guards;
+        *(void **)(p + 0x1C) = f_UpdateTreasureHouseGuardActor;
         p[3] = b;
         if (b == 0) {
             *(s16 *)(p + 0x2E) = 0x444A;
@@ -9320,7 +9320,7 @@ extern u8 D_80148ECC[];
 extern u8 D_80148F74[];
 extern u8 D_80148F84[];
 extern u8 D_80148FB4[];
-void func_801379D4(u8 *a)
+void f_RunMoreBlueForPictureNpcInteraction(u8 *a)
 {
     a[1] = 1;
     func_80077E7C(a);
@@ -9425,7 +9425,7 @@ void func_801379D4(u8 *a)
 }
 
 extern u8 D_80141E18[];
-void func_80137C9C(u8 *a)
+void f_UpdateMoreBlueForPictureNpcActor(u8 *a)
 {
     u8 *g;
 
@@ -9457,7 +9457,7 @@ void func_80137C9C(u8 *a)
         a[4]++;
         break;
     case 1:
-        func_801379D4(a);
+        f_RunMoreBlueForPictureNpcInteraction(a);
         if (a[1] != 0) {
             func_800518FC(a);
         }
@@ -9555,7 +9555,7 @@ static inline void anim(u8 *p, u8 *t, s32 k)
         break;
     }
 }
-void func_801381A8(u8 *a)
+void f_UpdateDonglinStoryGuideQuestRole(u8 *a)
 {
     u8 *g;
 
@@ -9619,13 +9619,13 @@ void func_801381A8(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_80138578);
+INCLUDE_ASM("asm/a06/nonmatchings/a06", f_RunDonglinQuestNpcOrbitMotion);
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_801388CC);
+INCLUDE_ASM("asm/a06/nonmatchings/a06", f_RunDonglinQuestNpcRiseAndCameraSequence);
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_80138B30);
+INCLUDE_ASM("asm/a06/nonmatchings/a06", f_RunDonglinQuestNpcTurnAndModelSwap);
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_80138C68);
+INCLUDE_ASM("asm/a06/nonmatchings/a06", f_RunDonglinQuestNpcJumpTravelSequence);
 
 typedef struct { u8 pad[0x6C]; s16 h6C, h6E, h70; } Cam8008;
 extern Cam8008 D_800E8008_7f9d;
@@ -9633,7 +9633,7 @@ extern u8 D_801494D8[];
 extern u8 D_80149570[];
 extern u8 D_801495C8[];
 extern u8 D_801495E8[];
-void func_80139088(u8 *a)
+void f_RunDonglinGrappleGuideIntroSequence(u8 *a)
 {
     s16 x;
 
@@ -9713,7 +9713,7 @@ extern u8 D_80149608[];
 extern u8 D_80149658[];
 extern u8 D_80149688[];
 extern u8 D_801496B8[];
-void func_801392D8(u8 *a)
+void f_RunDonglinGrappleGuideFollowupDialogue(u8 *a)
 {
     switch (a[6]) {
     case 0:
@@ -9767,13 +9767,13 @@ void func_801392D8(u8 *a)
 
 INCLUDE_ASM("asm/a06/nonmatchings/a06", f_RunRockCrabBalanceCameraSequence);
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_80139728);
+INCLUDE_ASM("asm/a06/nonmatchings/a06", f_RunTreasureHouseTransitionFadeSequence);
 
 extern u8 D_800BFAE5;
 extern u8 D_80149990[];
 extern u8 D_80149F38[];
 extern u8 D_80149F58[];
-s32 func_801398E4(u8 *a)
+s32 f_RunRockCrabItemHandoffScriptSequence(u8 *a)
 {
     switch (a[7]) {
     case 0:
@@ -9813,15 +9813,15 @@ s32 func_801398E4(u8 *a)
     return 0;
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_80139A28);
+INCLUDE_ASM("asm/a06/nonmatchings/a06", f_RunRockCrabQuestNpcInteraction);
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_80139C84);
+INCLUDE_ASM("asm/a06/nonmatchings/a06", f_UpdateRockCrabQuestNpcRole);
 
 extern u8 D_800BFB29;
 extern u8 D_8014A000[];
 extern u8 D_80149FC8[];
 extern u8 D_8014A0A8[];
-s32 func_80139F58(u8 *a)
+s32 f_RunSnowFireflyItemCheckScriptSequence(u8 *a)
 {
     switch (a[7]) {
     case 0:
@@ -9867,7 +9867,7 @@ extern u8 D_8014A0D8[];
 extern u8 D_8014A160[];
 extern u8 D_8014A180[];
 extern u8 D_8014A2A0[];
-s32 func_8013A09C(u8 *a)
+s32 f_RunSnowFireflyDeliveryScriptSequence(u8 *a)
 {
     switch (a[7]) {
     case 0:
@@ -9928,7 +9928,7 @@ s32 func_8013A09C(u8 *a)
     return 0;
 }
 
-s32 func_8013A250(u8 *a)
+s32 f_RunRepeatSnowFireflyDeliveryScriptSequence(u8 *a)
 {
     switch (a[7]) {
     case 0:
@@ -9981,20 +9981,20 @@ s32 func_8013A250(u8 *a)
     return 0;
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_8013A3D0);
+INCLUDE_ASM("asm/a06/nonmatchings/a06", f_RunSnowFireflyQuestNpcInteraction);
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_8013A598);
+INCLUDE_ASM("asm/a06/nonmatchings/a06", f_RunLightCuttingBoxQuestNpcInteraction);
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_8013A81C);
+INCLUDE_ASM("asm/a06/nonmatchings/a06", f_UpdateSnowFireflyQuestNpcRole);
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_8013AA14);
+INCLUDE_ASM("asm/a06/nonmatchings/a06", f_UpdateDonglinMultiRoleQuestNpcActor);
 
-s32 func_8013AE18(void) {
+s32 f_RestoreQuestNpcCameraScriptCallback(void) {
     func_8006E1E4();
     return 1;
 }
 
-s32 func_8013AE38(void *a0)
+s32 f_SetRockCrabNpcRightInteractionPosition(void *a0)
 {
     S13AE38 v;
     u8 *e;
@@ -10008,7 +10008,7 @@ s32 func_8013AE38(void *a0)
     return 1;
 }
 
-s32 func_8013AE88(void *a0)
+s32 f_SetRockCrabNpcLeftInteractionPosition(void *a0)
 {
     S13AE38 v;
     u8 *e;
@@ -10022,17 +10022,17 @@ s32 func_8013AE88(void *a0)
     return 1;
 }
 
-s32 func_8013AED8(void) {
+s32 f_IsCurrentScriptActorSubtypeZero(void) {
     return M2C_FIELD(*(void **)0x1F800214, u8 *, 3) == 0;
 }
 
-void func_8012E194();
-s32 func_8013AEF0(void *a0)
+void f_UpdateRockCrabItemPickupActor();
+s32 f_SpawnRockCrabHandoffActor(void *a0)
 {
     u8 *r = func_80072DDC(a0, 3, 3, 0x3F);
 
     if (r) {
-        *(void **)(r + 0x1C) = func_8012E194;
+        *(void **)(r + 0x1C) = f_UpdateRockCrabItemPickupActor;
         r[3] = 2;
         r[0x28] |= 0x80;
         if (D_800BF8D5 != 0xFF) {
@@ -10043,7 +10043,7 @@ s32 func_8013AEF0(void *a0)
     return 0;
 }
 
-s32 func_8013AF68(u8 *p)
+s32 f_SwapRockCrabQuestNpcPresentation(u8 *p)
 {
     s8 **t;
 
@@ -10056,7 +10056,7 @@ s32 func_8013AF68(u8 *p)
     return 1;
 }
 
-s32 func_8013AFD8(u8 *a)
+s32 f_MoveRockCrabScriptActorToScenePosition(u8 *a)
 {
     HV v;
     u8 *g = D_1F800214;
@@ -10081,9 +10081,9 @@ s32 func_8013AFD8(u8 *a)
     return 0;
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_8013B074);
+INCLUDE_ASM("asm/a06/nonmatchings/a06", f_SpawnRockCrabBalanceEffectAndFocusCamera);
 
-s32 func_8013B0F8(u8 *a0)
+s32 f_FocusCameraOnDonglinQuestNpc(u8 *a0)
 {
     u8 *c = D_800E8008;
 
@@ -10103,14 +10103,14 @@ s32 func_8013B148(void) {
     return 1;
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_8013B178);
+INCLUDE_ASM("asm/a06/nonmatchings/a06", f_RunDonglinQuestNpcFadeTransition);
 
-s32 func_8013B24C(void *arg0) {
+s32 f_SetDonglinQuestNpcPartModelD(void *arg0) {
     func_80051B04(M2C_FIELD(arg0, s32 *, 0xD0), 0xF, 0xD);
     return 1;
 }
 
-s32 func_8013B274(void *arg0) {
+s32 f_SetDonglinQuestNpcPartModel4(void *arg0) {
     func_80051B04(M2C_FIELD(arg0, s32 *, 0xD0), 0xF, 4);
     return 1;
 }
@@ -10120,7 +10120,7 @@ extern u8 D_800BE0E4;
 extern s32 D_1F800090_81f3[];
 extern u8 D_800A1CD4[];
 extern u8 D_8014C39C[];
-s32 func_8013B29C(u8 *p)
+s32 f_WaitForStreamedAudioOrSixtyTicks(u8 *p)
 {
     switch (p[0x78]) {
     case 0:
@@ -10134,7 +10134,7 @@ s32 func_8013B29C(u8 *p)
     return 0;
 }
 
-s32 func_8013B30C(void *arg0) {
+s32 f_DeliverSnowFireflyItems(void *arg0) {
     u8 temp_s1;
 
     temp_s1 = D_800BF870.pad1[0x2B8];
@@ -10142,18 +10142,18 @@ s32 func_8013B30C(void *arg0) {
     D_800BF870.pad1[0x1B0] += temp_s1;
     M2C_FIELD(arg0, s8 *, 0xBF) = 0;
     M2C_FIELD(arg0, u8 *, 0x5F) = temp_s1;
-    func_80141020(0, 0, arg0);
+    f_SpawnDonglinSnowFireflyActor(0, 0, arg0);
     return 1;
 }
 
-s32 func_8013B37C(void *arg0) {
+s32 f_SetDonglinQuestNpcPresentationFlag(void *arg0) {
     M2C_FIELD(arg0, s8 *, 0xBF) = 1;
     return 1;
 }
 
 extern u16 D_800BFE56;
 extern u8 D_8014CA58[];
-s32 func_8013B38C(void *a0)
+s32 f_SpawnLightCuttingBoxQuestObject(void *a0)
 {
     u8 *r = func_80072DDC(a0, 2, 3, 0x10);
 
@@ -10165,14 +10165,14 @@ s32 func_8013B38C(void *a0)
 }
 
 extern s8 D_800BFA20_0787;
-s32 func_8013B3D0(void) {
+s32 f_ConsumeLightCuttingBoxItem(void) {
     func_8004D688(0x4F, 1);
     D_800BFA20_0787 = 7;
     return 1;
 }
 
 extern s8 D_800BFA20_0787;
-s32 func_8013B400(void) {
+s32 f_GrantSnowFireflyBoxItem(void) {
     func_8004D4C4(0x50, 1);
     func_8004B2E8();
     D_800BFA20_0787 = 0xA;
@@ -11758,7 +11758,7 @@ void func_8013F14C(u8 *a)
     } while (i < 14);
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_8013F320);
+INCLUDE_ASM("asm/a06/nonmatchings/a06", f_UpdateTombaWaterWakeActor);
 
 void func_8013F51C(u8 *a)
 {
@@ -11911,7 +11911,7 @@ void func_8013FCF0(void) {
     p->z = D_8014CE70[0].z;
 }
 
-void func_8013FDC0(u8 *a) {
+void f_UpdateDonglinWaterRippleActor(u8 *a) {
     RiseMotion *m = (RiseMotion *)(a + 0x50);
 
     switch (a[4]) {
@@ -11981,7 +11981,7 @@ void func_8013FFAC(u8 *p) {
     }
 }
 
-void func_80140038(u8 *a)
+void f_DrawTombaWaterWakeActor(u8 *a)
 {
     u8 buf[0x30];
     void *m;
@@ -12220,11 +12220,11 @@ void func_801406A4(s32 i)
     func_80075070(D_8014CA58[i]);
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_801406E8);
+INCLUDE_ASM("asm/a06/nonmatchings/a06", f_UpdateSnowFireflyEmitterAttachment);
 
 typedef struct { s16 x; s16 z; } Pair;
 extern Pair D_8014CE4C[];
-void func_801408BC(u8 *a)
+void f_UpdateReleasedSnowFireflyMotion(u8 *a)
 {
     s32 x;
     s32 y;
@@ -12310,7 +12310,7 @@ void func_801408BC(u8 *a)
 
 extern s32 D_800BF85C;
 extern u8 D_1F80017C_0fe7_7bca;
-void func_80140CCC(u8 *a)
+void f_UpdateCapturedSnowFireflyMotion(u8 *a)
 {
     switch (a[5]) {
 
@@ -12356,7 +12356,7 @@ INCLUDE_ASM("asm/a06/nonmatchings/a06", f_UpdateDonglinSnowFireflyPickup);
 
 extern u8 D_800E7EAA;
 void f_UpdateDonglinSnowFireflyPickup();
-u8 *func_80141020(u8 *a, s32 b, s32 c)
+u8 *f_SpawnDonglinSnowFireflyActor(u8 *a, s32 b, s32 c)
 {
     u8 *p;
     u8 *g;

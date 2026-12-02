@@ -2227,7 +2227,7 @@ typedef struct {
 } ClutCycle;
 extern ClutCycle D_80132B14[];
 extern s8 D_8013FF40[];
-void func_80113C20(s32 arg0) {
+void f_StreamCircusAnimatedVramTiles(s32 arg0) {
     ClutRect r;
     s32 i;
     ClutCycle *e;
@@ -2346,7 +2346,7 @@ void func_801140A0(void) {
 }
 
 void func_8012E2A0(void);
-void func_80114294(u8 *a)
+void f_UpdateCircusSceneController(u8 *a)
 {
     u8 *g;
 
@@ -2354,7 +2354,7 @@ void func_80114294(u8 *a)
     case 0:
         a[4] = 1;
         f_SpawnCircusSceneActorsFromPlacementTable(a, 0);
-        func_80113C20(0);
+        f_StreamCircusAnimatedVramTiles(0);
         func_8012E2A0();
         func_8004D8D8(0x16, 0);
         g = D_800BF808;
@@ -2371,7 +2371,7 @@ void func_80114294(u8 *a)
         if (f_UpdateCircusInteriorSceneTransition(a) != 0) {
             f_SpawnCircusSceneActorsFromPlacementTable(a, a[3]);
         }
-        func_80113C20(1);
+        f_StreamCircusAnimatedVramTiles(1);
         func_80026A68(a);
         break;
     case 2:
@@ -2796,7 +2796,7 @@ typedef struct { u8 pad[0xC0]; u8 *parts[1]; } PartsOwner;
 typedef struct { s16 v[4]; } PartInit;
 extern PartInit D_80133030[];
 extern u8 D_800BF8DC;
-void func_80115A2C(PartsOwner *a)
+void f_InitializeClownStatueActor(PartsOwner *a)
 {
     s32 i;
     u8 *q;
@@ -3006,7 +3006,7 @@ void func_80116B88(u8 *a)
             func_80117048_inl(a);
             break;
         case 2:
-            func_80115A2C(a);
+            f_InitializeClownStatueActor(a);
             break;
         case 3:
             func_801171EC_inl(a);
@@ -3517,7 +3517,7 @@ void func_80118270(void *arg0) {
     D_800BF864 = arg0;
 }
 
-u8 *func_80118294(void *a0)
+u8 *f_SpawnWellLidLinkedActor(void *a0)
 {
     u8 *r = func_80072DDC(a0, 0, 3, 0x18);
 
@@ -3532,7 +3532,7 @@ u8 *func_80118294(void *a0)
 
 INCLUDE_ASM("asm/a07/nonmatchings/a07", f_UpdateCircusSeesawLaunchedActorSequence);
 
-INCLUDE_ASM("asm/a07/nonmatchings/a07", func_80118BB4);
+INCLUDE_ASM("asm/a07/nonmatchings/a07", f_UpdateCircusSeesawLaunchedActorAfterGear);
 
 extern u8 D_800ECF58[];
 extern u8 D_80131C10[];
@@ -3540,7 +3540,7 @@ extern u8 D_8014106C[];
 extern u8 D_800A3D18_ed09[];
 extern u8 D_800BF9D6;
 u8 *func_8012B3FC(void *a0);
-void func_80118EDC(u8 *a)
+void f_UpdateCircusSeesawLaunchedActor(u8 *a)
 {
     u8 *g;
 
@@ -3573,7 +3573,7 @@ void func_80118EDC(u8 *a)
             f_UpdateCircusSeesawLaunchedActorSequence(a);
             break;
         case 1:
-            func_80118BB4(a);
+            f_UpdateCircusSeesawLaunchedActorAfterGear(a);
             break;
         }
         if (a[1] != 0) {
@@ -4158,7 +4158,7 @@ void func_8011B480(u8 *a)
 extern u8 D_800BF9D5;
 extern PartInit D_8013313C[];
 u8 *func_8007AAE8();
-void func_8011B650(PartsOwner *a)
+void f_InitializeCircusClothesLockerActor(PartsOwner *a)
 {
     s32 i;
     u8 *q;
@@ -4305,7 +4305,7 @@ void func_8011BAB4(void *arg0) {
     temp_v1 = M2C_FIELD(arg0, u8 *, 4);
     switch (temp_v1) {                              /* irregular */
     case 0:
-        ((void (*)())func_8011B650)();
+        ((void (*)())f_InitializeCircusClothesLockerActor)();
         return;
     case 1:
         ((void (*)())f_UpdateCircusClothesLockerActor)();
@@ -4575,7 +4575,7 @@ void func_8011C2D0(u8 *a0)
     }
 }
 
-void func_8011C340(u8 *a)
+void f_InitializeWellLidActorHandoffTrajectory(u8 *a)
 {
     u8 *d = (u8 *)W_d1fb(a, 0x14) + 0x60;
     u8 *o = (u8 *)W_d1fb(a, 0x10);
@@ -4598,7 +4598,7 @@ void func_8011C340(u8 *a)
     H(a, 0x52) = x2;
 }
 
-void func_8011C4D0(void *arg0) {
+void f_SyncWellLidActorHandoffEndpoints(void *arg0) {
     void *temp_a0;
     void *temp_a0_2;
     void *temp_a0_3;
@@ -4697,11 +4697,11 @@ void f_UpdateCircusWellLidActor(u8 *a)
             case 0:
                 if (D_800BFA2C == 0xF) {
                     P(a, 0x10) = D_800BF860_c64f;
-                    b = func_80118294(a);
+                    b = f_SpawnWellLidLinkedActor(a);
                     P(a, 0x14) = b;
                     if (P(a, 0x10) != NULL && b != NULL) {
                         H(b, 0x60) = 1;
-                        ((void (*)())func_8011C340)(a, b);
+                        ((void (*)())f_InitializeWellLidActorHandoffTrajectory)(a, b);
                         a[6]++;
                     }
                 }
@@ -4713,7 +4713,7 @@ void f_UpdateCircusWellLidActor(u8 *a)
                 }
                 break;
             case 2:
-                func_8011C4D0(a);
+                f_SyncWellLidActorHandoffEndpoints(a);
                 if (D_800BFA2C == 0x12) {
                     func_80074590(0x8C, 3, 0);
                     func_80074590(0x84, 8, 0);
@@ -4725,7 +4725,7 @@ void f_UpdateCircusWellLidActor(u8 *a)
                 }
                 break;
             case 3:
-                func_8011C4D0(a);
+                f_SyncWellLidActorHandoffEndpoints(a);
                 H(a, 0x36) -= 0x10;
                 if (H(a, 0x36) < 0x37DC) {
                     H(a, 0x36) = 0x37DC;
@@ -4750,7 +4750,7 @@ void f_UpdateCircusWellLidActor(u8 *a)
                 }
                 break;
             case 4:
-                func_8011C4D0(a);
+                f_SyncWellLidActorHandoffEndpoints(a);
                 H(a, 0x56) += 8;
                 H(P(a, 0xC0), 0xA) += 0x40;
                 H(a, 0x2E) += 0x10;
@@ -4788,11 +4788,11 @@ void f_UpdateCircusWellLidActor(u8 *a)
 
 INCLUDE_ASM("asm/a07/nonmatchings/a07", f_UpdateCircusSeesawActor);
 
-INCLUDE_ASM("asm/a07/nonmatchings/a07", func_8011CF1C);
+INCLUDE_ASM("asm/a07/nonmatchings/a07", f_InitializeCircusBridgeGearMechanism);
 
-INCLUDE_ASM("asm/a07/nonmatchings/a07", func_8011D10C);
+INCLUDE_ASM("asm/a07/nonmatchings/a07", f_UpdateCircusBridgeGearMechanismHandoff);
 
-INCLUDE_ASM("asm/a07/nonmatchings/a07", func_8011D2D8);
+INCLUDE_ASM("asm/a07/nonmatchings/a07", f_UpdateCircusBridgeGearMechanismActor);
 
 void func_8011D410(u8 *a)
 {
@@ -5634,13 +5634,13 @@ s32 func_8011EFF8(u8 *a) {
     return 0;
 }
 
-INCLUDE_ASM("asm/a07/nonmatchings/a07", func_8011F190);
+INCLUDE_ASM("asm/a07/nonmatchings/a07", f_UpdateCircusNpcBoundedWander);
 
 INCLUDE_ASM("asm/a07/nonmatchings/a07", func_8011F6A4);
 
 INCLUDE_ASM("asm/a07/nonmatchings/a07", func_8011F7F4);
 
-/* tools/dispatch.py draft of func_8011FA0C (a07, 0x244 bytes): 2 inlined bodies
+/* tools/dispatch.py draft of f_UpdateCircusNpcActor (a07, 0x244 bytes): 2 inlined bodies
  * register maps (body -> here): 
  *   func_80120004_inl (a07:func_80120004, cover 1.00, regs 0.98): a0->s0, a1->a0
  *   func_8012009C_inl (a07:func_8012009C, cover 1.00, regs 1.00): same registers
@@ -5651,7 +5651,7 @@ INCLUDE_ASM("asm/a07/nonmatchings/a07", func_8011F7F4);
  *   func_8012009C_inl: the copy at 8011FB98 branches out to .L8011FC18 .L8011FC0C: a value-returning helper used in a condition (beqz on its result stands in for each exit; check which result goes where)
  *   func_8012009C_inl: replaces 8011FB98-8011FBF8
  * next: fix the draft's types and the helper calls' arguments, then
- *   python3 -I tools/ccheck.py THIS.c --prog a07 --func func_8011FA0C --sbs
+ *   python3 -I tools/ccheck.py THIS.c --prog a07 --func f_UpdateCircusNpcActor --sbs
  *   python3 -I tools/install_c.py THIS.c --prog a07 */
 
 extern s32 D_800ECF90;
@@ -5706,7 +5706,7 @@ static inline void func_8012009C_inl(void *arg0) {
         break;
     }
 }
-void func_8011FA0C(u8 *a)
+void f_UpdateCircusNpcActor(u8 *a)
 {
     void *f;
 
@@ -5807,7 +5807,7 @@ extern s32 *D_800E7E74;
 extern u8 D_80133B70[];
 extern u8 D_80133C00[];
 extern u8 D_80133CF0[];
-void func_80120120(u8 *a)
+void f_UpdateCircusBridgeGearNpcPreSeesawDialogue(u8 *a)
 {
     switch (a[5]) {
     case 0:
@@ -5869,11 +5869,11 @@ void func_80120120(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a07/nonmatchings/a07", func_80120344);
+INCLUDE_ASM("asm/a07/nonmatchings/a07", f_RunCircusBridgeGearNpcStage12Handoff);
 
-INCLUDE_ASM("asm/a07/nonmatchings/a07", func_801207AC);
+INCLUDE_ASM("asm/a07/nonmatchings/a07", f_UpdateCircusBridgeGearNpcPostHandoffDialogue);
 
-void func_80120A00(u8 *a)
+void f_UpdateCircusBridgeGearNpcActor(u8 *a)
 {
     u8 *st;
     u8 *p;
@@ -5915,13 +5915,13 @@ void func_80120A00(u8 *a)
     case 1:
         switch (a[0x5E]) {
         case 0:
-            func_80120120(a);
+            f_UpdateCircusBridgeGearNpcPreSeesawDialogue(a);
             break;
         case 1:
-            func_80120344(a);
+            f_RunCircusBridgeGearNpcStage12Handoff(a);
             break;
         case 2:
-            func_801207AC(a);
+            f_UpdateCircusBridgeGearNpcPostHandoffDialogue(a);
             break;
         }
         if (a[1] != 0) {
@@ -6081,7 +6081,7 @@ void func_801211B0(u8 *a)
             return;
         }
         if (a[0x2B] == 3) {
-            func_80130D80(1);
+            f_BeginCircusInteractionForResolvedState(1);
             if (f_CompleteUseTheSeesawEventIfResolved() == 0) {
                 func_80040D68(a, D_8013F730);
                 a[5] = 2;
@@ -6758,7 +6758,7 @@ extern u8 D_801347A8[];
 extern u8 D_801347B8[];
 extern u8 D_801347C0[];
 extern s32 func_8007778C(u8 *);
-void func_80130D80(u8 a0);
+void f_BeginCircusInteractionForResolvedState(u8 a0);
 extern void func_80040D68(u8 *, u8 *);
 extern void func_80077E7C(u8 *);
 extern s32 func_80041438(u8 *, s32, s32);
@@ -6785,7 +6785,7 @@ void f_UpdateCircusCharlesHintDialogue(u8 *a)
             return;
         }
         if (a[0x2B] == 3) {
-            func_80130D80(1);
+            f_BeginCircusInteractionForResolvedState(1);
             if (f_CompleteUseTheSeesawEventIfResolved() == 0) {
                 func_80040D68(a, D_8013F730);
                 a[5] = 2;
@@ -6860,7 +6860,7 @@ void f_UpdateCircusCharlesHintDialogue(u8 *a)
 
 extern M2C_UNK D_800A3D18;
 extern M2C_UNK D_8014005C;
-void func_80123698(void *arg0) {
+void f_UpdateCircusCharlesHintGiverActor(void *arg0) {
     u8 temp_v1;
 
     temp_v1 = M2C_FIELD(arg0, u8 *, 4);
@@ -6889,23 +6889,23 @@ void func_80123698(void *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/a07/nonmatchings/a07", func_80123774);
+INCLUDE_ASM("asm/a07/nonmatchings/a07", f_UpdateCircusClownIntroduction);
 
-INCLUDE_ASM("asm/a07/nonmatchings/a07", func_8012397C);
+INCLUDE_ASM("asm/a07/nonmatchings/a07", f_UpdateCircusClownPerformanceAndHelpSequence);
 
-INCLUDE_ASM("asm/a07/nonmatchings/a07", func_80124F44);
+INCLUDE_ASM("asm/a07/nonmatchings/a07", f_UpdateCircusClownPostShowResponse);
 
-INCLUDE_ASM("asm/a07/nonmatchings/a07", func_80125184);
+INCLUDE_ASM("asm/a07/nonmatchings/a07", f_UpdateCircusClownInteriorSixDialogue);
 
-INCLUDE_ASM("asm/a07/nonmatchings/a07", func_80125400);
+INCLUDE_ASM("asm/a07/nonmatchings/a07", f_UpdateCircusClownBeforeWellLidCompletion);
 
-INCLUDE_ASM("asm/a07/nonmatchings/a07", func_80125604);
+INCLUDE_ASM("asm/a07/nonmatchings/a07", f_UpdateCircusClownAfterWellLidCompletion);
 
 extern s32 D_800ECFB8;
 extern u8 D_801317F8[];
 extern u8 D_80131870[];
 extern u8 D_800BFA2E;
-void func_801258E4(u8 *a)
+void f_UpdateCircusClownActor(u8 *a)
 {
     switch (a[4]) {
     case 0:
@@ -6938,22 +6938,22 @@ void func_801258E4(u8 *a)
     case 1:
         switch (a[0x5E]) {
         case 0:
-            func_80123774(a);
+            f_UpdateCircusClownIntroduction(a);
             break;
         case 1:
-            func_8012397C(a);
+            f_UpdateCircusClownPerformanceAndHelpSequence(a);
             break;
         case 2:
-            func_80124F44(a);
+            f_UpdateCircusClownPostShowResponse(a);
             break;
         case 3:
-            func_80125184(a);
+            f_UpdateCircusClownInteriorSixDialogue(a);
             break;
         case 4:
-            func_80125400(a);
+            f_UpdateCircusClownBeforeWellLidCompletion(a);
             break;
         case 5:
-            func_80125604(a);
+            f_UpdateCircusClownAfterWellLidCompletion(a);
             break;
         }
         if (a[1] != 0) {
@@ -7084,9 +7084,9 @@ s32 func_80125E40(u8 *a, s32 f)
     return func_80126DEC_inl(a);
 }
 
-INCLUDE_ASM("asm/a07/nonmatchings/a07", func_80125F40);
+INCLUDE_ASM("asm/a07/nonmatchings/a07", f_UpdateCircusPaonApproach);
 
-INCLUDE_ASM("asm/a07/nonmatchings/a07", func_80126188);
+INCLUDE_ASM("asm/a07/nonmatchings/a07", f_IsCircusPaonNearTomba);
 
 INCLUDE_ASM("asm/a07/nonmatchings/a07", func_80126270);
 
@@ -7224,12 +7224,12 @@ s32 func_80127358(u8 *a, s32 b)
 
 INCLUDE_ASM("asm/a07/nonmatchings/a07", func_801273F8);
 
-INCLUDE_ASM("asm/a07/nonmatchings/a07", func_801274C8);
+INCLUDE_ASM("asm/a07/nonmatchings/a07", f_UpdateCircusLockerNpcDialogue);
 
 extern u8 D_80131A50[];
 extern u8 D_80134E04[];
-s32 func_80130BA4(u8 *a);
-s32 func_80130CB0(void *a0);
+s32 f_SnapCircusActorToGround(u8 *a);
+s32 f_UpdateCircusNpcIdleAndCanInteract(void *a0);
 void func_80127690(u8 *a)
 {
     u8 *g;
@@ -7254,7 +7254,7 @@ void func_80127690(u8 *a)
         } else {
             a[0x5E] = 1;
         }
-        func_80130BA4(a);
+        f_SnapCircusActorToGround(a);
         *(s16 *)(a + 0x58) = 0;
         *(s16 *)(a + 0x56) = 0;
         *(s16 *)(a + 0x54) = 0;
@@ -7273,7 +7273,7 @@ void func_80127690(u8 *a)
             }
             switch (a[5]) {
             case 0:
-                if (func_80130CB0(a) != 0 && a[0x2B] == 3) {
+                if (f_UpdateCircusNpcIdleAndCanInteract(a) != 0 && a[0x2B] == 3) {
                     func_80042354(1, 1);
                     func_80040D68(a, D_80134E04);
                     a[0x70] = 2;
@@ -7294,7 +7294,7 @@ void func_80127690(u8 *a)
             }
             break;
         case 1:
-            func_801274C8(a);
+            f_UpdateCircusLockerNpcDialogue(a);
             break;
         }
         a[0x2B] = 0;
@@ -7471,16 +7471,16 @@ s32 func_80128DA0(u8 *p)
     return 1;
 }
 
-void func_80128E04(void) {
+void f_IsWarpDestination13Unlocked(void) {
     s32 sp10;
 
     func_80036560(5, &sp10);
     func_80078894(sp10);
 }
 
-INCLUDE_ASM("asm/a07/nonmatchings/a07", func_80128E34);
+INCLUDE_ASM("asm/a07/nonmatchings/a07", f_UpdatePigTribeResidentBeforeClownStatue);
 
-INCLUDE_ASM("asm/a07/nonmatchings/a07", func_80129170);
+INCLUDE_ASM("asm/a07/nonmatchings/a07", f_UpdatePigTribeResidentBeforeWellLid);
 
 s32 func_80129360(u8 *a)
 {
@@ -7521,11 +7521,11 @@ s32 func_80129360(u8 *a)
     return 0;
 }
 
-INCLUDE_ASM("asm/a07/nonmatchings/a07", func_801294A4);
+INCLUDE_ASM("asm/a07/nonmatchings/a07", f_UpdatePigTribeResidentAfterWellLid);
 
-INCLUDE_ASM("asm/a07/nonmatchings/a07", func_801296AC);
+INCLUDE_ASM("asm/a07/nonmatchings/a07", f_UpdatePigTribeResidentAfterClownStatue);
 
-void func_80129900(u8 *a)
+void f_UpdateCircusPigTribeResidentActor(u8 *a)
 {
     u8 *g;
     u8 *st;
@@ -7576,16 +7576,16 @@ void func_80129900(u8 *a)
     case 1:
         switch (a[0x5E]) {
         case 0:
-            func_80128E34(a);
+            f_UpdatePigTribeResidentBeforeClownStatue(a);
             break;
         case 1:
-            func_80129170(a);
+            f_UpdatePigTribeResidentBeforeWellLid(a);
             break;
         case 2:
-            func_801294A4(a);
+            f_UpdatePigTribeResidentAfterWellLid(a);
             break;
         case 3:
-            func_801296AC(a);
+            f_UpdatePigTribeResidentAfterClownStatue(a);
             break;
         }
         if (a[1] != 0) {
@@ -7750,8 +7750,8 @@ s32 func_80129F1C(void *arg0) {
 
 INCLUDE_ASM("asm/a07/nonmatchings/a07", func_80129F34);
 
-void func_8012A894(u8 *a);
-void func_8012A8F0(void *arg0);
+void f_LoadIceCandyOrTinyPigResponseScript(u8 *a);
+void f_FinishIceCandyOrTinyPigResponse(void *arg0);
 void f_UpdateCircusIceCandyAndTinyPigActor(u8 *a)
 {
     u8 *st;
@@ -7821,17 +7821,17 @@ void f_UpdateCircusIceCandyAndTinyPigActor(u8 *a)
             if (a[0x5E] == 7) {
                 f_UpdatePigBallItemInteraction(a);
             } else {
-                func_8012A7A4(a);
+                f_HandlePigBallUsedItem(a);
             }
             break;
         case 1:
-            func_8012A894(a);
+            f_LoadIceCandyOrTinyPigResponseScript(a);
             break;
         case 2:
             f_UpdateIceCandyAndTinyPigRewardSequence(a);
             break;
         case 3:
-            func_8012A8F0(a);
+            f_FinishIceCandyOrTinyPigResponse(a);
             break;
         }
         func_800518FC(a);
@@ -7849,10 +7849,10 @@ INCLUDE_ASM("asm/a07/nonmatchings/a07", f_UpdatePigBallItemInteraction);
 
 INCLUDE_ASM("asm/a07/nonmatchings/a07", f_UpdateIceCandyAndTinyPigRewardSequence);
 
-INCLUDE_ASM("asm/a07/nonmatchings/a07", func_8012A7A4);
+INCLUDE_ASM("asm/a07/nonmatchings/a07", f_HandlePigBallUsedItem);
 
 extern void *D_80136154[];
-void func_8012A894(u8 *a)
+void f_LoadIceCandyOrTinyPigResponseScript(u8 *a)
 {
     if (a[0x71] == 0xFF) {
         func_80040D68(a, D_80136154[a[0x5E]]);
@@ -7861,7 +7861,7 @@ void func_8012A894(u8 *a)
     }
 }
 
-void func_8012A8F0(void *arg0) {
+void f_FinishIceCandyOrTinyPigResponse(void *arg0) {
     if (M2C_FIELD(arg0, u8 *, 0x71) == 0xFF) {
         M2C_FIELD(arg0, s8 *, 5) = 0;
     }
@@ -7875,7 +7875,7 @@ s32 func_8012A90C(void *arg0) {
     return 2;
 }
 
-s32 func_8012A930(u8 *p)
+s32 f_AdvanceIceCandyCollectionState(u8 *p)
 {
     u8 *g = (u8 *)&D_800BF870;
 
@@ -7887,7 +7887,7 @@ s32 func_8012A930(u8 *p)
     return 2;
 }
 
-s32 func_8012A96C(u8 *a)
+s32 f_DeliverIceCandyInventory(u8 *a)
 {
     u8 *g = (u8 *)&D_800BF870;
 
@@ -7911,7 +7911,7 @@ s32 func_8012A9DC(void)
     return 2;
 }
 
-s32 func_8012AA28(u8 *p)
+s32 f_RecordTinyPigDelivery(u8 *p)
 {
     u8 *g = (u8 *)&D_800BF870;
 
@@ -7926,7 +7926,7 @@ s32 func_8012AA28(u8 *p)
 }
 
 void func_8012C60C();
-s32 func_8012AA74(u8 *p)
+s32 f_AcceptPigBallUsedItem(u8 *p)
 {
     u8 *s = D_800BF808;
     s32 v = s[3];
@@ -7944,7 +7944,7 @@ s32 func_8012AA74(u8 *p)
     return 0;
 }
 
-s32 func_8012AAE4(void *arg0) {
+s32 f_ReturnStoredPigBallItem(void *arg0) {
     s16 temp_a0;
     s32 var_v0;
 
@@ -7967,7 +7967,7 @@ s32 func_8012AB44(void *arg0) {
     return M2C_FIELD(arg0, u8 *, 0xBF) == M2C_FIELD(arg0, s16 *, 0x72);
 }
 
-s32 func_8012AB5C(void)
+s32 f_CompleteTinyPigDeliverySequence(void)
 {
     u8 *g = (u8 *)&D_800BF870;
 
@@ -8011,20 +8011,20 @@ void func_8012AB88(u8 *a, void *b) {
     func_8004B374(a, b);
 }
 
-INCLUDE_ASM("asm/a07/nonmatchings/a07", func_8012ACC0);
+INCLUDE_ASM("asm/a07/nonmatchings/a07", f_InitializeTriangleGearRewardActor);
 
 INCLUDE_ASM("asm/a07/nonmatchings/a07", f_UpdateTriangleGearRewardPresentation);
 
 INCLUDE_ASM("asm/a07/nonmatchings/a07", f_UpdateEarthPigBagRewardPresentation);
 
 extern u8 D_800BFA29;
-void func_8012B1B4(u8 *a)
+void f_UpdateCircusQuestRewardActor(u8 *a)
 {
     switch (a[4]) {
     case 0:
         switch (a[3]) {
         case 0:
-            func_8012ACC0(a);
+            f_InitializeTriangleGearRewardActor(a);
             break;
         case 1:
             if (func_80051B70(a, 0xC, 0x1F) != 0) {
@@ -8098,7 +8098,7 @@ void func_8012B1B4(u8 *a)
     }
 }
 
-void func_8012B1B4();
+void f_UpdateCircusQuestRewardActor();
 u8 *func_8012B3FC(void *a0)
 {
     u8 *r = func_80072DDC(a0, 0, 5, 3);
@@ -8107,7 +8107,7 @@ u8 *func_8012B3FC(void *a0)
         return 0;
     }
     r[3] = 0;
-    *(void **)(r + 0x1C) = func_8012B1B4;
+    *(void **)(r + 0x1C) = f_UpdateCircusQuestRewardActor;
     *(void **)(r + 0x10) = a0;
     return r;
 }
@@ -8120,7 +8120,7 @@ u8 *func_8012B44C(void)
         return 0;
     }
     r[3] = 1;
-    *(void **)(r + 0x1C) = func_8012B1B4;
+    *(void **)(r + 0x1C) = f_UpdateCircusQuestRewardActor;
     *(void **)(r + 0x10) = 0;
     return r;
 }
@@ -9945,7 +9945,7 @@ s32 func_8012FC50(u8 *a) {
         }
         U16_5dc5(a, 0x2E) = U16_5dc5(w, 4) - H16(a, 0x44) * H16(a, 0x48) / 4096;
         U16_5dc5(a, 0x36) = U16_5dc5(w, 6) - H16(a, 0x44) * H16(a, 0x4C) / 4096;
-        func_80130E20(a, 0);
+        f_MoveCircusActorForwardAndTestCollision(a, 0);
         if (f_TestCircusActorGroundContact(a) != 0) {
             if (H16(a, 0x50) > 0x1400) {
                 func_80074590(3, 0, 0);
@@ -10016,7 +10016,7 @@ s32 func_8012FFD4(u8 *a) {
             }
             U16_5dc5(a, 0x2E) = U16_5dc5(w, 4) - H16(a, 0x44) * H16(a, 0x48) / 4096;
             U16_5dc5(a, 0x36) = U16_5dc5(w, 6) - H16(a, 0x44) * H16(a, 0x4C) / 4096;
-            func_80130E20(a, 0);
+            f_MoveCircusActorForwardAndTestCollision(a, 0);
             if (f_TestCircusActorGroundContact(a) != 0) {
                 if (H16(a, 0x50) > 0x1400) {
                     func_80074590(3, 0, 0);
@@ -10249,7 +10249,7 @@ s32 func_801309E0(u8 *a)
     return 0;
 }
 
-s32 func_80130BA4(u8 *a) {
+s32 f_SnapCircusActorToGround(u8 *a) {
     s16 y = M2C_FIELD(a, s16 *, 0x32);
     s32 i;
 
@@ -10291,7 +10291,7 @@ s32 func_80130C20(u8 *a) {
     return 0;
 }
 
-s32 func_80130CB0(void *a0)
+s32 f_UpdateCircusNpcIdleAndCanInteract(void *a0)
 {
     if (func_8007778C(a0) == 0) {
         return 0;
@@ -10312,7 +10312,7 @@ s32 f_CompleteUseTheSeesawEventIfResolved(void)
     return 0;
 }
 
-s32 func_80130D44(void)
+s32 f_CompleteUseTheSeesawEventIfWearingPigSuit(void)
 {
     if (D_800E7FFE & 0x180) {
         func_80040C00(0x23);
@@ -10321,7 +10321,7 @@ s32 func_80130D44(void)
     return 0;
 }
 
-void func_80130D80(u8 a0)
+void f_BeginCircusInteractionForResolvedState(u8 a0)
 {
     s32 a = D_800E7FFE & 0x180;
     s32 b = D_800BFE56 & 0x80;
@@ -10333,7 +10333,7 @@ void func_80130D80(u8 a0)
     }
 }
 
-void func_80130DD8(u8 a0)
+void f_BeginCircusInteractionForPigSuitState(u8 a0)
 {
     if (D_800E7FFE & 0x180) {
         func_80042354(1, a0);
@@ -10342,7 +10342,7 @@ void func_80130DD8(u8 a0)
     }
 }
 
-s32 func_80130E20(u8 *a, s32 b) {
+s32 f_MoveCircusActorForwardAndTestCollision(u8 *a, s32 b) {
     s32 s = (func_80083F50(M2C_FIELD(a, s16 *, 0x56)) * M2C_FIELD(a, s16 *, 0x44)) >> 4;
     s32 c = func_80083E80(M2C_FIELD(a, s16 *, 0x56)) * M2C_FIELD(a, s16 *, 0x44);
 

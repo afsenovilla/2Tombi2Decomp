@@ -69,7 +69,7 @@ s32 func_0x8010a32c(void) {
     return 0;
 }
 
-s32 func_8010A530(void) {
+s32 f_UpdateKujaraWashingRetryMenu(void) {
     u8 *strs[4];
     s32 ys[4];
     s32 xs[4];
@@ -165,7 +165,7 @@ void func_8010A704(void)
     }
 }
 
-void func_8010A7FC(void)
+void f_RestartKujaraWashingMinigame(void)
 {
     u8 *s;
 
@@ -176,7 +176,7 @@ void func_8010A7FC(void)
     s[0x31] = 0;
 }
 
-void func_8010A824(void)
+void f_ExitKujaraWashingMinigame(void)
 {
     u8 *s;
 
@@ -1002,7 +1002,7 @@ INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8010E974);
 extern s32 D_800ECF80;
 extern u8 D_80140E40_ebd8[];
 extern u8 D_800BFA49;
-void func_80126E4C();
+void f_UpdateKujaraSummitRareShrimpActor();
 extern u16 D_1F8001A0;
 extern u16 D_1F8001A2;
 void func_8010EA50(void *arg0, s8 *arg1)
@@ -2025,7 +2025,7 @@ extern u8 D_800BF871_s05;
 extern u8 D_8013BF18[];
 extern u8 *D_8013BEF4[];
 u8 *func_80072DDC();
-u8 *func_80127168(void *a0, s32 a1);
+u8 *f_SpawnKujaraSummitRareShrimpActor(void *a0, s32 a1);
 void f_SpawnKujaraSummitSceneActorsFromPlacementTable(u8 *a, s32 mode)
 {
     u8 *e;
@@ -2177,7 +2177,7 @@ void f_SpawnKujaraSummitSceneActorsFromPlacementTable(u8 *a, s32 mode)
             if (!(h[0x15C] & 0x80)) {
                 break;
             }
-            func_80127168(0, 1);
+            f_SpawnKujaraSummitRareShrimpActor(0, 1);
             goto next;
         case 18:
             func_800310F4(0x600, 0);
@@ -2248,13 +2248,13 @@ void f_SpawnKujaraSummitSceneActorsFromPlacementTable(u8 *a, s32 mode)
     } while (e[0] != 0xFF);
 }
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_80112020);
+INCLUDE_ASM("asm/a05/nonmatchings/a05", f_UpdateKujaraSummitSceneController);
 
 INCLUDE_ASM("asm/a05/nonmatchings/a05", func_801121AC);
 
 extern u8 D_800BF9CA;
 extern char D_801097F0[];
-void func_801124AC(void *unused)
+void f_DrawKujaraWashingLevelLabel(void *unused)
 {
     char buf[0x20];
     s32 n = D_800BF9CA + 1;
@@ -2289,7 +2289,7 @@ void func_801126C0(void *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_80112778);
+INCLUDE_ASM("asm/a05/nonmatchings/a05", f_RunKujaraQuestPickupAcquisition);
 
 static inline void func_80112D8C_inl(u8 *p)
 {
@@ -2341,7 +2341,7 @@ static inline void inl_80112E38(u8 *a)
     func_8007778C(a);
     func_8004B374(a, 0);
 }
-/* func_80112F30, inlined */
+/* f_CollectLargeFusePickup, inlined */
 static inline void inl_80112F30(void *arg0) {
     func_8004D4C4(0x4E, 1);
     func_8004B0D8(arg0);
@@ -2447,7 +2447,7 @@ void f_UpdateKujaraSummitQuestPickupActor(u8 *a)
             inl_80112F30(a);
             break;
         case 1:
-            func_80112778(a);
+            f_RunKujaraQuestPickupAcquisition(a);
             break;
         case 2:
             if (func_80040B48(0x1A) >= 0) {
@@ -2535,7 +2535,7 @@ void func_80112E38(u8 *a)
     func_8004B374(a, 0);
 }
 
-void func_80112F30(void *arg0) {
+void f_CollectLargeFusePickup(void *arg0) {
     func_8004D4C4(0x4E, 1);
     func_8004B0D8(arg0);
     D_800BF870.pad1[0x149] |= 2;
@@ -2802,7 +2802,7 @@ extern u8 D_8013C748[];
 extern u8 D_8013C768[];
 extern u8 D_8013C7C0[];
 extern u8 D_8013C810[];
-s32 func_801141F8(u8 *p) {
+s32 f_RunKujaraHotSpringInteraction(u8 *p) {
     u8 *g;
 
     switch (p[6]) {
@@ -2899,7 +2899,7 @@ void f_UpdateKujaraHotSpringActor(u8 *a)
             if (D_800BF9BF & 0x80) {
                 a[5] = 1;
             } else {
-                func_801141F8(a);
+                f_RunKujaraHotSpringInteraction(a);
             }
             break;
         case 1:
@@ -3063,7 +3063,7 @@ static inline s32 func_801149A8_flag(void)
     }
     return 0;
 }
-s32 func_801149A8(u8 *a)
+s32 f_RunRareCollectionItemTurnInSequence(u8 *a)
 {
     u8 k;
 
@@ -3233,7 +3233,7 @@ static inline void func_80115810_inl(u8 *p)
         break;
     }
 }
-void func_80114CC8(u8 *a)
+void f_RunRareCollectionUnstartedInteraction(u8 *a)
 {
     switch (a[5]) {
     case 0:
@@ -3257,7 +3257,7 @@ void func_80114CC8(u8 *a)
         }
         break;
     case 3:
-        if (func_801149A8(a) != 0) {
+        if (f_RunRareCollectionItemTurnInSequence(a) != 0) {
             if (D_800BF925 == 0xFF) {
                 a[5] = 4;
             } else {
@@ -3292,7 +3292,7 @@ void func_80114CC8(u8 *a)
         }                                                                                                              \
         break;                                                                                                         \
     } /* end of SUB_TALK */
-void func_80114F88(u8 *a)
+void f_RunRareCollectionActiveInteraction(u8 *a)
 {
     switch (a[5]) {
     case 0:
@@ -3306,7 +3306,7 @@ void func_80114F88(u8 *a)
         SUB_TALK(a, D_8013CA80);
         break;
     case 2:
-        if (func_801149A8(a) != 0) {
+        if (f_RunRareCollectionItemTurnInSequence(a) != 0) {
             if (D_800BF925 == 0xFF) {
                 a[5] = 3;
             } else {
@@ -3324,7 +3324,7 @@ extern s32 D_800ECF94;
 extern s32 D_800ECF90;
 extern u8 D_8013B42C[];
 extern u8 D_8013B81C[];
-void func_80115198(u8 *a)
+void f_UpdateRareCollectionQuestActor(u8 *a)
 {
     s32 r;
 
@@ -3363,10 +3363,10 @@ void func_80115198(u8 *a)
     case 1:
         switch (a[3]) {
         case 0:
-            func_80114CC8(a);
+            f_RunRareCollectionUnstartedInteraction(a);
             break;
         case 1:
-            func_80114F88(a);
+            f_RunRareCollectionActiveInteraction(a);
             break;
         case 2:
             switch (a[6]) {
@@ -3583,13 +3583,13 @@ void func_801158E0(u8 *p)
 
 INCLUDE_ASM("asm/a05/nonmatchings/a05", func_801159B0);
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_80115B48);
+INCLUDE_ASM("asm/a05/nonmatchings/a05", f_RunOilSmearedTravelerItemExchange);
 
 extern u8 D_8013B6AC[];
 extern u8 D_800BF911;
 extern u8 D_800A3D70[];
 extern u8 D_8013CEDC[];
-void func_80115E04(u8 *a)
+void f_UpdateOilSmearedTravelerActor(u8 *a)
 {
     u8 *g;
 
@@ -3630,7 +3630,7 @@ void func_80115E04(u8 *a)
     case 1:
         switch (a[0x5E]) {
         case 0:
-            func_80115B48(a);
+            f_RunOilSmearedTravelerItemExchange(a);
             break;
         case 1:
             switch (a[5]) {
@@ -3714,24 +3714,24 @@ void func_801165BC(void *arg0) {
     func_8003116C(var_a0, arg0 + 0x2C, -0xA);
 }
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_801165F8);
+INCLUDE_ASM("asm/a05/nonmatchings/a05", f_SelectWhosTheLiarScenario0Response);
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_801166F4);
+INCLUDE_ASM("asm/a05/nonmatchings/a05", f_SelectWhosTheLiarScenario2Response);
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_801169D0);
+INCLUDE_ASM("asm/a05/nonmatchings/a05", f_RunThreeSistersSharedConversation);
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_80116BE4);
+INCLUDE_ASM("asm/a05/nonmatchings/a05", f_RunWhosTheLiarBadgeInteraction);
 
 extern u8 D_800BF9BC;
 extern S16x3 D_8013CF34[];
-s32 func_8011711C(void *a0, s32 a1)
+s32 f_SelectWhosTheLiarScenario1Response(void *a0, s32 a1)
 {
     s16 *row = D_8013CF34[D_800BF9BC & 0xF].v;
 
     return row[a1];
 }
 
-void func_80132418();
+void f_UpdateWashingShedMechanismActor();
 s32 func_80117154(s16 a)
 {
     switch (a) {
@@ -3771,7 +3771,7 @@ static inline s32 init_171bc(u8 *a)
     *(s32 *)(a + 0x3C) = *(s32 *)(g + 0x38);
     return 1;
 }
-void func_801171BC(u8 *a)
+void f_UpdateThreeSistersCutsceneActorA(u8 *a)
 {
     u8 *st;
     u8 *st2;
@@ -3798,7 +3798,7 @@ void func_801171BC(u8 *a)
         func_8007778C(a);
         switch (a[5]) {
         case 0:
-            func_801169D0(a);
+            f_RunThreeSistersSharedConversation(a);
             break;
         case 1:
             switch (a[6]) {
@@ -3835,7 +3835,7 @@ void func_801171BC(u8 *a)
     }
 }
 
-s32 func_80117404(u8 *p)
+s32 f_InitializeWhosTheLiarSisterActorA(u8 *p)
 {
     u8 *s = D_800ECF58;
 
@@ -3886,7 +3886,7 @@ static inline s32 init_174ac(u8 *a)
     *(s32 *)(a + 0x3C) = *(s32 *)(g + 0x38);
     return 1;
 }
-void func_801174AC(u8 *a)
+void f_UpdateThreeSistersCutsceneActorB(u8 *a)
 {
     u8 *st;
 
@@ -3910,7 +3910,7 @@ void func_801174AC(u8 *a)
         func_8007778C(a);
         switch (a[5]) {
         case 0:
-            func_801169D0(a);
+            f_RunThreeSistersSharedConversation(a);
             break;
         case 1:
             switch (a[6]) {
@@ -3975,7 +3975,7 @@ void func_801174AC(u8 *a)
     }
 }
 
-s32 func_801177EC(u8 *p)
+s32 f_InitializeWhosTheLiarSisterActorB(u8 *p)
 {
     u8 *s = D_800ECF58;
 
@@ -4049,7 +4049,7 @@ void func_80117984(u8 *a)
         func_8007778C(a);
         switch (a[5]) {
         case 0:
-            func_801169D0(a);
+            f_RunThreeSistersSharedConversation(a);
             break;
         case 1:
             switch (a[6]) {
@@ -4114,7 +4114,7 @@ void func_80117984(u8 *a)
     }
 }
 
-s32 func_80117CC4(u8 *p)
+s32 f_InitializeWhosTheLiarSisterActorC(u8 *p)
 {
     u8 *s = D_800ECF58;
 
@@ -4137,13 +4137,13 @@ s32 func_80117CC4(u8 *p)
     return 1;
 }
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_80117D6C);
+INCLUDE_ASM("asm/a05/nonmatchings/a05", f_RunWhosTheLiarPuzzleSetupSequence);
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_80117EE0);
+INCLUDE_ASM("asm/a05/nonmatchings/a05", f_RunWhosTheLiarSisterAResponseSequence);
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8011807C);
+INCLUDE_ASM("asm/a05/nonmatchings/a05", f_GenerateWhosTheLiarRoundChoicePattern);
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_80118238);
+INCLUDE_ASM("asm/a05/nonmatchings/a05", f_RunWhosTheLiarSharedPuzzleRoundSequence);
 
 INCLUDE_ASM("asm/a05/nonmatchings/a05", f_UpdateWhosTheLiarSisterActorA);
 
@@ -4167,12 +4167,12 @@ void func_801189B4(u8 *a, s32 r)
     D_800BF9BC = t.b[w] | w;
 }
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_80118A9C);
+INCLUDE_ASM("asm/a05/nonmatchings/a05", f_RunWhosTheLiarSisterBResponseSequence);
 
 extern u8 D_800BF9EB;
 extern u8 D_8013D694[];
 extern u8 D_8013D6B4[];
-void func_80118C24(u8 *a)
+void f_RunWhosTheLiarSisterBReactionSequence(u8 *a)
 {
     switch (a[6]) {
     case 0:
@@ -4239,7 +4239,7 @@ void f_UpdateWhosTheLiarSisterActorB(u8 *a)
 
     switch (a[4]) {
     case 0:
-        if (func_801177EC(a) == 0) {
+        if (f_InitializeWhosTheLiarSisterActorB(a) == 0) {
             break;
         }
         func_80040CDC(a, D_80140F7C_8010, D_800A3D18);
@@ -4261,7 +4261,7 @@ void f_UpdateWhosTheLiarSisterActorB(u8 *a)
         func_8007778C(a);
         switch (a[5]) {
         case 0:
-            func_801169D0(a);
+            f_RunThreeSistersSharedConversation(a);
             break;
         case 1:
             switch (a[6]) {
@@ -4290,25 +4290,25 @@ void f_UpdateWhosTheLiarSisterActorB(u8 *a)
             }
             break;
         case 2:
-            func_80118A9C(a, 0);
+            f_RunWhosTheLiarSisterBResponseSequence(a, 0);
             break;
         case 3:
-            func_80116BE4(a, 0x10, D_8013D634, D_8013D674);
+            f_RunWhosTheLiarBadgeInteraction(a, 0x10, D_8013D634, D_8013D674);
             break;
         case 4:
-            func_80118A9C(a, 1);
+            f_RunWhosTheLiarSisterBResponseSequence(a, 1);
             break;
         case 5:
-            func_80116BE4(a, 0x11, D_8013D634, D_8013D674);
+            f_RunWhosTheLiarBadgeInteraction(a, 0x11, D_8013D634, D_8013D674);
             break;
         case 6:
-            func_80118C24(a);
+            f_RunWhosTheLiarSisterBReactionSequence(a);
             break;
         case 7:
-            func_80118A9C(a, 2);
+            f_RunWhosTheLiarSisterBResponseSequence(a, 2);
             break;
         case 8:
-            func_80116BE4(a, 0x12, D_8013D634, D_8013D674);
+            f_RunWhosTheLiarBadgeInteraction(a, 0x12, D_8013D634, D_8013D674);
             break;
         case 9:
             switch (a[6]) {
@@ -4368,11 +4368,11 @@ void f_UpdateWhosTheLiarSisterActorB(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8011917C);
+INCLUDE_ASM("asm/a05/nonmatchings/a05", f_RunWhosTheLiarSisterCResponseSequence);
 
 extern u8 D_8013D7EC[];
 extern u8 D_8013D80C[];
-void func_80119310(u8 *a)
+void f_RunWhosTheLiarSisterCReactionSequence(u8 *a)
 {
     switch (a[6]) {
     case 0:
@@ -4435,7 +4435,7 @@ void f_UpdateWhosTheLiarSisterActorC(u8 *a)
 
     switch (a[4]) {
     case 0:
-        if (func_80117CC4(a) == 0) {
+        if (f_InitializeWhosTheLiarSisterActorC(a) == 0) {
             break;
         }
         func_80040CDC(a, D_80140F7C_8010, D_800A3D18);
@@ -4457,7 +4457,7 @@ void f_UpdateWhosTheLiarSisterActorC(u8 *a)
         func_8007778C(a);
         switch (a[5]) {
         case 0:
-            func_801169D0(a);
+            f_RunThreeSistersSharedConversation(a);
             break;
         case 1:
             switch (a[6]) {
@@ -4486,25 +4486,25 @@ void f_UpdateWhosTheLiarSisterActorC(u8 *a)
             }
             break;
         case 2:
-            func_8011917C(a, 0);
+            f_RunWhosTheLiarSisterCResponseSequence(a, 0);
             break;
         case 3:
-            func_80116BE4(a, 0x20, D_8013D78C, D_8013D7CC);
+            f_RunWhosTheLiarBadgeInteraction(a, 0x20, D_8013D78C, D_8013D7CC);
             break;
         case 4:
-            func_8011917C(a, 1);
+            f_RunWhosTheLiarSisterCResponseSequence(a, 1);
             break;
         case 5:
-            func_80116BE4(a, 0x21, D_8013D78C, D_8013D7CC);
+            f_RunWhosTheLiarBadgeInteraction(a, 0x21, D_8013D78C, D_8013D7CC);
             break;
         case 6:
-            func_80119310(a);
+            f_RunWhosTheLiarSisterCReactionSequence(a);
             break;
         case 7:
-            func_8011917C(a, 2);
+            f_RunWhosTheLiarSisterCResponseSequence(a, 2);
             break;
         case 8:
-            func_80116BE4(a, 0x22, D_8013D78C, D_8013D7CC);
+            f_RunWhosTheLiarBadgeInteraction(a, 0x22, D_8013D78C, D_8013D7CC);
             break;
         case 9:
             switch (a[6]) {
@@ -4589,7 +4589,7 @@ extern u8 D_8013DE28[];
 extern u8 D_8013DEA0[];
 extern u8 D_8013DFA8[];
 extern u8 *D_1F800214;
-void func_801198B8(u8 *a)
+void f_RunStaticExplosionMode0Cinematic(u8 *a)
 {
     u8 *g;
     u8 *q;
@@ -4761,9 +4761,9 @@ void func_801198B8(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_80119E24);
+INCLUDE_ASM("asm/a05/nonmatchings/a05", f_UpdateStaticExplosionActorMode0);
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8011A03C);
+INCLUDE_ASM("asm/a05/nonmatchings/a05", f_UpdateStaticExplosionActorMode2);
 
 extern u8 D_8013B3B4[];
 extern u8 D_8013B7A4[];
@@ -4838,7 +4838,7 @@ void f_UpdateStaticExplosionQuestActor(u8 *a)
     case 1:
         switch (a[3]) {
         case 0:
-            func_80119E24(a);
+            f_UpdateStaticExplosionActorMode0(a);
             break;
         case 1:
             switch (a[5]) {
@@ -4876,7 +4876,7 @@ void f_UpdateStaticExplosionQuestActor(u8 *a)
             func_8004190C(a);
             break;
         case 2:
-            func_8011A03C(a);
+            f_UpdateStaticExplosionActorMode2(a);
             break;
         }
     tail:
@@ -4893,7 +4893,7 @@ void f_UpdateStaticExplosionQuestActor(u8 *a)
     }
 }
 
-s32 func_8011A5F0(u8 *a)
+s32 f_WaitForSummitPhamMaskAndSetStage8(u8 *a)
 {
     switch (a[0x78]) {
     case 0:
@@ -5206,23 +5206,23 @@ s32 func_8011CCBC(u8 *p)
     }
 }
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8011CD30);
+INCLUDE_ASM("asm/a05/nonmatchings/a05", f_UpdateKujaraPhamArrivalBehavior);
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8011D70C);
+INCLUDE_ASM("asm/a05/nonmatchings/a05", f_UpdateInteriorKujaraIdleBehavior);
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8011DA2C);
+INCLUDE_ASM("asm/a05/nonmatchings/a05", f_RunKujaraDeliveryArrivalSequence);
 
 extern u8 D_8013BA3C[];
 extern u8 D_80142108[];
 extern s16 D_8013E240[];
-s32 func_8011EB84(u8 *p, s32 f);
-void func_8011DDC0(u8 *a)
+s32 f_InitializeKujaraActor(u8 *p, s32 f);
+void f_UpdateInteriorKujaraActor(u8 *a)
 {
     u8 *g;
 
     switch (a[4]) {
     case 0:
-        if (func_8011EB84(a, 0) == 0) {
+        if (f_InitializeKujaraActor(a, 0) == 0) {
             break;
         }
         if (D_800BF8CD == 0xFF) {
@@ -5253,13 +5253,13 @@ void func_8011DDC0(u8 *a)
         }
         switch (a[0x5E]) {
         case 0:
-            func_8011CD30(a);
+            f_UpdateKujaraPhamArrivalBehavior(a);
             break;
         case 1:
-            func_8011D70C(a);
+            f_UpdateInteriorKujaraIdleBehavior(a);
             break;
         case 2:
-            func_8011DA2C(a);
+            f_RunKujaraDeliveryArrivalSequence(a);
             break;
         }
         if (a[1] != 0) {
@@ -5284,7 +5284,7 @@ INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8011E4C4);
 INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8011E870);
 
 extern u8 D_8013B9EC[];
-s32 func_8011EB84(u8 *p, s32 f)
+s32 f_InitializeKujaraActor(u8 *p, s32 f)
 {
     u8 *s = D_800ECF58;
 
@@ -5779,14 +5779,14 @@ s32 func_801210EC(u8 *p) {
     return 0;
 }
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_801211C8);
+INCLUDE_ASM("asm/a05/nonmatchings/a05", f_RunKujaraWashingMinigameSequence);
 
 extern u8 D_8013E8E8[];
 extern u8 D_8013E970[];
 extern u8 D_8013E9B0[];
 extern u8 D_8013E9C8[];
 extern u8 D_8013EA08[];
-void func_801215BC(u8 *a)
+void f_RunKujaraWashingLevelAdvanceDialogue(u8 *a)
 {
     switch (a[6]) {
     case 0:
@@ -5855,7 +5855,7 @@ extern u8 D_8013EA20[];
 extern u8 D_8013EA58[];
 extern u8 D_8013EA70[];
 extern u8 D_8013EAA8[];
-void func_801217E8(u8 *a)
+void f_RunKujaraWashingResultDialogue(u8 *a)
 {
 
     switch (a[6]) {
@@ -5937,7 +5937,7 @@ void func_801217E8(u8 *a)
 extern u8 D_800BFB02;
 extern M2C_UNK D_8013EAC0;
 extern M2C_UNK D_80140F7C;
-void func_80121A50(void *arg0) {
+void f_RunKujaraWashingExpertFusePrompt(void *arg0) {
     u16 temp_v0;
     u8 temp_v1;
 
@@ -5984,7 +5984,7 @@ void func_80121A50(void *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_80121BA0);
+INCLUDE_ASM("asm/a05/nonmatchings/a05", f_RunKujaraWashingExpertInteraction);
 
 INCLUDE_ASM("asm/a05/nonmatchings/a05", f_UpdateKujaraWashingExpertActor);
 
@@ -5993,7 +5993,7 @@ extern u8 D_8013EDD0[];
 extern u8 D_8013EE10[];
 extern u8 D_800BFA11;
 extern u8 D_800BF9C3;
-void func_801223FC(u8 *p)
+void f_RunKujaraWashingShedUnlockDialogue(u8 *p)
 {
     s32 s = p[6];
 
@@ -6021,10 +6021,10 @@ void func_801223FC(u8 *p)
     }
 }
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_801224E4);
+INCLUDE_ASM("asm/a05/nonmatchings/a05", f_BeginKujaraWashingMinigameTravel);
 
 extern u8 D_8013E820[];
-void func_801225CC(u8 *p)
+void f_RunWashTheKujaraEventStartDialogue(u8 *p)
 {
     switch (p[6]) {
     case 0:
@@ -6048,7 +6048,7 @@ void func_801225CC(u8 *p)
 }
 
 extern u8 D_8013E8B0[];
-void func_801226A4(u8 *p)
+void f_RunKujaraWashingPreMinigameDialogue(u8 *p)
 {
     switch (p[6]) {
     case 0:
@@ -6075,7 +6075,7 @@ void func_801226A4(u8 *p)
 extern u8 D_8013EC00[];
 extern u8 D_8013EBD0[];
 extern u8 D_800BF92E;
-void func_80122780(u8 *p)
+void f_RunWashingMachineFuseInteraction(u8 *p)
 {
     switch (p[6]) {
     case 0:
@@ -6107,7 +6107,7 @@ void func_80122780(u8 *p)
 }
 
 extern u8 D_8013E868[];
-void func_80122888(u8 *p)
+void f_RunKujaraWashingExpertEventStartDialogue(u8 *p)
 {
     switch (p[6]) {
     case 0:
@@ -6131,7 +6131,7 @@ void func_80122888(u8 *p)
 }
 
 extern u8 D_8013ED18[];
-void func_80122960(u8 *p)
+void f_RunKujaraWashingExpertCompletionReward(u8 *p)
 {
     s32 s = p[6];
     u8 *g;
@@ -6165,7 +6165,7 @@ void func_80122960(u8 *p)
 }
 
 extern u8 D_8013ED98[];
-void func_80122A54(u8 *p)
+void f_RunKujaraWashingExpertCompletedDialogue(u8 *p)
 {
     switch (p[6]) {
     case 0:
@@ -6189,7 +6189,7 @@ void func_80122A54(u8 *p)
     }
 }
 
-void func_80122B24(u8 *p)
+void f_RunKujaraWashingExpertPostRewardDialogue(u8 *p)
 {
     s32 s = p[6];
 
@@ -6217,7 +6217,7 @@ void func_80122B24(u8 *p)
     }
 }
 
-void func_80122BFC(u8 *p)
+void f_RunKujaraWashingExpertFinalDialogue(u8 *p)
 {
     s32 s = p[6];
 
@@ -6355,7 +6355,7 @@ INCLUDE_ASM("asm/a05/nonmatchings/a05", func_80124A64);
 
 INCLUDE_ASM("asm/a05/nonmatchings/a05", func_80124FE4);
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_801251F4);
+INCLUDE_ASM("asm/a05/nonmatchings/a05", f_UpdateKujaraWashingLaunchMotion);
 
 INCLUDE_ASM("asm/a05/nonmatchings/a05", func_80125560);
 
@@ -6369,7 +6369,7 @@ extern u16 D_1F8000EE_5a20;
 extern u8 D_800E806C_5a20;
 extern u8 D_800BF841_5a20;
 extern u8 D_1F800137_5a20;
-void func_80125A20(u8 *a)
+void f_FinishKujaraWashingRoundActorMotion(u8 *a)
 {
     u8 *cam;
 
@@ -6421,7 +6421,7 @@ void func_80125A20(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_80125BA4);
+INCLUDE_ASM("asm/a05/nonmatchings/a05", f_UpdateKujaraWashingMinigameKujaraActor);
 
 u8 func_8010BE54(u8 *a, s32 b);
 u8 func_8012640C(u8 *a, s32 b)
@@ -6580,11 +6580,11 @@ void func_80126ABC(u8 *a, s32 k)
 
 INCLUDE_ASM("asm/a05/nonmatchings/a05", func_80126B34);
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_80126CD4);
+INCLUDE_ASM("asm/a05/nonmatchings/a05", f_UpdateKujaraSummitRareShrimpFallingMotion);
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_80126E4C);
+INCLUDE_ASM("asm/a05/nonmatchings/a05", f_UpdateKujaraSummitRareShrimpActor);
 
-u8 *func_80127168(void *a0, s32 a1)
+u8 *f_SpawnKujaraSummitRareShrimpActor(void *a0, s32 a1)
 {
     u8 *r;
 
@@ -6593,7 +6593,7 @@ u8 *func_80127168(void *a0, s32 a1)
     }
     r = func_80072DDC(a0, 0, 2, 0x50);
     if (r) {
-        *(void **)(r + 0x1C) = func_80126E4C;
+        *(void **)(r + 0x1C) = f_UpdateKujaraSummitRareShrimpActor;
         r[3] = a1;
     }
     return r;
@@ -6608,7 +6608,7 @@ void func_801272EC(void *arg0) {
     D_800BF870.pad1[0x1D8] |= 1;
 }
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_80127340);
+INCLUDE_ASM("asm/a05/nonmatchings/a05", f_UpdateAquaticPlantActor);
 
 INCLUDE_ASM("asm/a05/nonmatchings/a05", func_801274F8);
 
@@ -6616,7 +6616,7 @@ typedef struct { u8 pad[0x48]; s32 unk48; } AreaState808;
 extern s8 D_1F80017C[];
 typedef struct { s16 x, y, z; } AreaVec3s;
 extern AreaVec3s D_8013EED8[];
-void func_8012761C(u8 *a) {
+void f_UpdateAquaticPlantIdle(u8 *a) {
     s16 i;
 
     switch (a[6]) {
@@ -6634,8 +6634,8 @@ void func_8012761C(u8 *a) {
         }
         break;
     }
-    if ((s16)func_80127F18(a)) {
-        func_80127E30(a, 0);
+    if ((s16)f_ClassifyAquaticPlantContact(a)) {
+        f_ConfigureAquaticPlantMotion(a, 0);
         a[5] = 3;
         a[6] = 0;
         M2C_FIELD(a, s16 *, 0x6C) = 0;
@@ -6645,7 +6645,7 @@ void func_8012761C(u8 *a) {
 extern u8 D_800BF808_1760[];
 #define C0(p) M2C_FIELD(p, u8 **, 0xC0)
 #define C0(p) M2C_FIELD(p, u8 **, 0xC0)
-void func_80127734(u8 *a)
+void f_UpdateAquaticPlantHitWobbleAndDrop(u8 *a)
 {
     s16 s = F16(a, 0x76);
     u8 *g;
@@ -6719,7 +6719,7 @@ void func_80127734(u8 *a)
     }
 }
 
-void func_801279B4(u8 *a)
+void f_UpdateAquaticPlantGrabMotion(u8 *a)
 {
     s32 r = 0;
     s32 t;
@@ -6773,34 +6773,34 @@ void func_801279B4(u8 *a)
                 }
             }
         } else {
-            func_80127E30(a, a[0x5E]);
+            f_ConfigureAquaticPlantMotion(a, a[0x5E]);
             a[6] = 1;
             M2C_FIELD(a, s16 *, 0x6C) = 1;
         }
-    } else if ((s16)func_80127F18(a)) {
+    } else if ((s16)f_ClassifyAquaticPlantContact(a)) {
         M2C_FIELD(*(u8 **)(a + 0xC0), u16 *, 0x38) = M2C_FIELD(a, s16 *, 0x64);
         M2C_FIELD(*(u8 **)(a + 0xC0), u16 *, 0x3A) = M2C_FIELD(a, s16 *, 0x66);
-        func_80127E30(a, 0);
+        f_ConfigureAquaticPlantMotion(a, 0);
         a[6] = 0;
         M2C_FIELD(a, s16 *, 0x6C) = 0;
     }
     if (M2C_FIELD(a, s16 *, 0x50) > 0x20) {
         M2C_FIELD(a, s16 *, 0x50)--;
     }
-    func_80127F7C(a);
+    f_UpdateAquaticPlantCollisionBounds(a);
 }
 
-void func_80127C4C(u8 *a)
+void f_ReleaseAquaticPlantGrab(u8 *a)
 {
     if (a[0x29] == 0) {
-        func_80127E30(a, 1);
+        f_ConfigureAquaticPlantMotion(a, 1);
         a[5] = 3;
         a[6] = 1;
         *(s16 *)(a + 0x6C) = 1;
     }
 }
 
-void func_80127C9C(u8 *a) {
+void f_CompleteAquaticPlantDestruction(u8 *a) {
     func_80027144(M2C_FIELD(M2C_FIELD(a, u8 **, 0xC0), s32 *, 0x40), a + 0x2C, 0xA00, 0x24);
     func_80074590(0xC, 0, 0);
     M2C_FIELD(a, s16 *, 0x32) -= 0x96;
@@ -6819,7 +6819,7 @@ void func_80127C9C(u8 *a) {
 #define C0(p) M2C_FIELD(p, u8 **, 0xC0)
 #define F16(p, o) M2C_FIELD(p, s16 *, o)
 #define C0(p) M2C_FIELD(p, u8 **, 0xC0)
-void func_80127D70(u8 *a)
+void f_UpdateAquaticPlantRotationKick(u8 *a)
 {
     switch (F16(a, 0x78)) {
     case 1:
@@ -6845,7 +6845,7 @@ void func_80127D70(u8 *a)
     }
 }
 
-void func_80127E30(u8 *a, s16 b)
+void f_ConfigureAquaticPlantMotion(u8 *a, s16 b)
 {
     s32 v = 0x50;
 
@@ -6873,7 +6873,7 @@ void func_80127E30(u8 *a, s16 b)
     }
 }
 
-s32 func_80127F18(u8 *a)
+s32 f_ClassifyAquaticPlantContact(u8 *a)
 {
     s16 v;
 
@@ -6893,7 +6893,7 @@ s32 func_80127F18(u8 *a)
     return 0;
 }
 
-void func_80127F7C(void *arg0) {
+void f_UpdateAquaticPlantCollisionBounds(void *arg0) {
     s32 temp_v0_2;
     u32 temp_v0;
 
@@ -6905,7 +6905,7 @@ void func_80127F7C(void *arg0) {
     M2C_FIELD(arg0, s16 *, 0x86) = (s16) (temp_v0_2 + 0x32);
 }
 
-void func_80127FD0(void *arg0) {
+void f_ResetAquaticPlantToActiveState(void *arg0) {
     if (M2C_FIELD(arg0, s16 *, 0x62) == 0) {
         M2C_FIELD(arg0, s16 *, 0x62) = 1;
         func_80051B04(M2C_FIELD(arg0, s32 *, 0xC0), 0xC, 0x52);
@@ -6928,7 +6928,7 @@ s32 func_80128040(void *arg0) {
     return 1;
 }
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8012809C);
+INCLUDE_ASM("asm/a05/nonmatchings/a05", f_UpdateKujaraSummitHexagonGearMechanismActor);
 
 extern u8 D_800BF818;
 s32 func_801284F0(u8 *a)
@@ -7066,7 +7066,7 @@ static inline s32 step_47c8(u8 *a)
     }
     return 0;
 }
-void Door(u8 *a)
+void f_UpdateCryingDoorEntrance(u8 *a)
 {
     u8 *e = D_800E7E80;
     u8 *g = D_800BF808_1760;
@@ -7771,15 +7771,15 @@ void func_8012C858(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8012C978);
+INCLUDE_ASM("asm/a05/nonmatchings/a05", f_UpdateKujaraWashingTargetOscillation);
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8012CA78);
+INCLUDE_ASM("asm/a05/nonmatchings/a05", f_UpdateKujaraWashingTargetAnimation);
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8012CE34);
+INCLUDE_ASM("asm/a05/nonmatchings/a05", f_RunKujaraWashingTargetCompletionSequence);
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8012D0C8);
+INCLUDE_ASM("asm/a05/nonmatchings/a05", f_UpdateKujaraWashingTargetBehavior);
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8012D340);
+INCLUDE_ASM("asm/a05/nonmatchings/a05", f_UpdateKujaraWashingTargetActor);
 
 extern s16 D_8013F208[];
 void func_8012D5B8(u8 *a)
@@ -7991,7 +7991,7 @@ void func_8012E024(u8 *a) {
 
 extern u8 D_800BF8E7;
 extern u8 D_800E7EEF;
-void func_8012E0C8(u8 *a)
+void f_UpdateEvilIcePigPlateActor(u8 *a)
 {
     s16 sp[8];
 
@@ -8277,7 +8277,7 @@ extern V8012F548 D_8013F38C[];
 extern s16 D_8013F384[];
 u8 *func_8007AAE8();
 #define PT(a, i) (((A8012F548 *)(a))->parts[i])
-void func_8012F548(u8 *a)
+void f_InitializeSummitPhamAssemblyParts(u8 *a)
 {
     s32 i;
 
@@ -8325,11 +8325,11 @@ void func_8012F548(u8 *a)
     H(a, 0x7E) = 0;
 }
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8012F7C0);
+INCLUDE_ASM("asm/a05/nonmatchings/a05", f_UpdateSummitPhamAssemblyAmbientEffects);
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8012F8E8);
+INCLUDE_ASM("asm/a05/nonmatchings/a05", f_UpdateSummitPhamAssemblyProgress);
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8012FCE4);
+INCLUDE_ASM("asm/a05/nonmatchings/a05", f_UpdateSummitPhamMode8ScriptAndEffect);
 
 INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8012FF54);
 
@@ -8484,7 +8484,7 @@ void f_UpdateKujaraSummitMechanismActor(u8 *a)
             func_8012F0F4(a);
             break;
         case 7:
-            func_8012F548(a);
+            f_InitializeSummitPhamAssemblyParts(a);
             break;
         case 8:
             func_80130AFC_inl(a);
@@ -8585,10 +8585,10 @@ void f_UpdateKujaraSummitMechanismActor(u8 *a)
             a[1] = 1;
             break;
         case 7:
-            func_8012F8E8(a);
+            f_UpdateSummitPhamAssemblyProgress(a);
             break;
         case 8:
-            func_8012FCE4(a);
+            f_UpdateSummitPhamMode8ScriptAndEffect(a);
             break;
         case 9:
         case 10:
@@ -8628,7 +8628,7 @@ void f_UpdateKujaraSummitMechanismActor(u8 *a)
     }
 }
 
-void func_801333F0();
+void f_UpdateReturnedKujaraInteriorActor();
 void func_801307E0(u8 *p)
 {
     *(s32 *)(p + 0x3C) = D_800ECF80;
@@ -8914,7 +8914,7 @@ void func_801310B0(void *arg0) {
 }
 
 void f_UpdateKujaraSummitMechanismActor();
-void func_80132418();
+void f_UpdateWashingShedMechanismActor();
 u8 *func_801310F8(void *a0)
 {
     u8 *r = func_80072DDC(0, 1, 3, 0x10);
@@ -9066,7 +9066,7 @@ typedef struct {
 extern u16 D_801003F8_af64;
 extern s16 *D_8013F49C[];
 extern u8 D_8013F4AC[][2];
-void func_80131824(PartActor *a)
+void f_InitializeKujaraWashingPresentationActor(PartActor *a)
 {
     s16 *src;
     s32 i;
@@ -9104,7 +9104,7 @@ void func_80131824(PartActor *a)
 }
 
 extern s8 D_800BF841;
-void func_80131988(u8 *a)
+void f_RunKujaraWashingStartPresentation(u8 *a)
 {
     u8 *p = D_800E7E80;
 
@@ -9141,7 +9141,7 @@ void func_80131988(u8 *a)
         }
         break;
     case 4:
-        func_801124AC(a);
+        f_DrawKujaraWashingLevelLabel(a);
         func_800517F8(a);
         a[1] = 1;
         break;
@@ -9151,7 +9151,7 @@ void func_80131988(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_80131B18);
+INCLUDE_ASM("asm/a05/nonmatchings/a05", f_UpdateKujaraWashingPresentationActor);
 
 INCLUDE_ASM("asm/a05/nonmatchings/a05", func_80131C90);
 
@@ -9194,7 +9194,7 @@ static inline void func_80132B5C_inl(void *arg0) {
     M2C_FIELD(arg0, s16 *, 0x32) = -0x2D37;
     M2C_FIELD(arg0, s16 *, 0x36) = 0x46BE;
 }
-void func_80132418(u8 *a)
+void f_UpdateWashingShedMechanismActor(u8 *a)
 {
     u8 *o;
 
@@ -9214,7 +9214,7 @@ void func_80132418(u8 *a)
             func_80131520(a, 0);
             break;
         case 4:
-            func_80131824(a);
+            f_InitializeKujaraWashingPresentationActor(a);
             break;
         case 5:
             func_80131520(a, 3);
@@ -9247,7 +9247,7 @@ void func_80132418(u8 *a)
             func_801316C4(a);
             break;
         case 4:
-            func_80131B18(a);
+            f_UpdateKujaraWashingPresentationActor(a);
             break;
         case 5:
             func_80131C90(a);
@@ -9277,13 +9277,13 @@ void func_80132418(u8 *a)
     }
 }
 
-void func_80132418();
+void f_UpdateWashingShedMechanismActor();
 void func_801326F4(void)
 {
     u8 *r = func_80072DDC(0, 0x82, 3, 0x10);
 
     if (r) {
-        *(void **)(r + 0x1C) = func_80132418;
+        *(void **)(r + 0x1C) = f_UpdateWashingShedMechanismActor;
         *(s16 *)(r + 0x2E) = 0x39E0;
         *(s16 *)(r + 0x32) = -0x184C;
         r[3] = 0;
@@ -9301,7 +9301,7 @@ void func_80132750(u8 *p)
     }
 }
 
-void func_80132418();
+void f_UpdateWashingShedMechanismActor();
 extern u8 D_800BF873;
 extern S8 D_8013F530[];
 void func_801327A4(void *a0)
@@ -9309,7 +9309,7 @@ void func_801327A4(void *a0)
     u8 *r = func_80072DDC(0, 0x82, 3, 0x10);
 
     if (r) {
-        *(void **)(r + 0x1C) = func_80132418;
+        *(void **)(r + 0x1C) = f_UpdateWashingShedMechanismActor;
         r[3] = 1;
         *(void **)(r + 0x10) = a0;
     }
@@ -9320,7 +9320,7 @@ void func_801327F8(void *a0, s32 a1)
     u8 *r = func_80072DDC(0, 2, 3, 0x10);
 
     if (r) {
-        *(void **)(r + 0x1C) = func_80132418;
+        *(void **)(r + 0x1C) = f_UpdateWashingShedMechanismActor;
         if (a1 < 3) {
             r[3] = 3;
         } else {
@@ -9332,12 +9332,12 @@ void func_801327F8(void *a0, s32 a1)
     }
 }
 
-u8 *func_80132874(void *a0, u8 a1)
+u8 *f_SpawnWashingShedMinigameMechanismActor(void *a0, u8 a1)
 {
     u8 *r = func_80072DDC(0, 3, 3, 0x10);
 
     if (r) {
-        *(void **)(r + 0x1C) = func_80132418;
+        *(void **)(r + 0x1C) = f_UpdateWashingShedMechanismActor;
         r[3] = 4;
         r[0x5E] = a1;
         *(void **)(r + 0x10) = a0;
@@ -9352,7 +9352,7 @@ void func_801329C0(void *arg0) {
         M2C_FIELD(arg0, u8 *, 5) = 1U;
         func_80074590(0x92, 0, 0);
     }
-    func_801124AC(arg0);
+    f_DrawKujaraWashingLevelLabel(arg0);
     func_800517F8(arg0);
     M2C_FIELD(arg0, s8 *, 1) = 1;
 }
@@ -9362,20 +9362,20 @@ void func_80132A1C(void *a0, u8 a1)
     u8 *r = func_80072DDC(0, 2, 3, 0x10);
 
     if (r) {
-        *(void **)(r + 0x1C) = func_80132418;
+        *(void **)(r + 0x1C) = f_UpdateWashingShedMechanismActor;
         r[3] = 5;
         r[0x5E] = a1;
         *(void **)(r + 0x10) = a0;
     }
 }
 
-void func_80132418();
+void f_UpdateWashingShedMechanismActor();
 u8 *func_80132A80(void)
 {
     u8 *r = func_80072DDC(0, 0, 3, 0x10);
 
     if (r) {
-        *(void **)(r + 0x1C) = func_80132418;
+        *(void **)(r + 0x1C) = f_UpdateWashingShedMechanismActor;
         r[3] = 8;
     }
     return r;
@@ -9425,7 +9425,7 @@ INCLUDE_ASM("asm/a05/nonmatchings/a05", func_801332B0);
 
 extern u8 D_8013BA14[];
 extern s16 D_8013F4B4[][3];
-void func_801333F0(u8 *a)
+void f_UpdateReturnedKujaraInteriorActor(u8 *a)
 {
     u8 *g;
     s16 *t;
@@ -9484,7 +9484,7 @@ u8 *func_801335A0(void *a0, u8 a1)
     u8 *r = func_80072DDC(0, 3, 3, 0x10);
 
     if (r) {
-        *(void **)(r + 0x1C) = func_801333F0;
+        *(void **)(r + 0x1C) = f_UpdateReturnedKujaraInteriorActor;
         r[3] = a1;
         *(void **)(r + 0x10) = a0;
         r[0x28] |= 0x80;
@@ -9492,7 +9492,7 @@ u8 *func_801335A0(void *a0, u8 a1)
     return r;
 }
 
-void func_8013360C(u8 *a)
+void f_UpdateKujaraWashingLaunchTriggerActor(u8 *a)
 {
     u8 *g;
 
@@ -9593,11 +9593,11 @@ u8 *func_801339A4(void *parent)
     return NULL;
 }
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_80133A3C);
+INCLUDE_ASM("asm/a05/nonmatchings/a05", f_UpdateWhosTheLiarRoundMarkerMotion);
 
 extern s32 D_800ECF80;
 extern M2C_UNK D_80140E40;
-void func_80133CCC(void *arg0) {
+void f_UpdateWhosTheLiarRoundMarkerActor(void *arg0) {
     u8 temp_v1;
 
     temp_v1 = M2C_FIELD(arg0, u8 *, 4);
@@ -9617,7 +9617,7 @@ void func_80133CCC(void *arg0) {
         M2C_FIELD(arg0, u8 *, 4) = (u8) (M2C_FIELD(arg0, u8 *, 4) + 1);
         return;
     case 1:
-        func_80133A3C(arg0);
+        f_UpdateWhosTheLiarRoundMarkerMotion(arg0);
         return;
     case 3:
         func_8007A624(arg0);
@@ -9627,7 +9627,7 @@ void func_80133CCC(void *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_80133DA4);
+INCLUDE_ASM("asm/a05/nonmatchings/a05", f_SpawnWhosTheLiarRoundMarkerActor);
 
 extern u8 D_800BFA08;
 void func_8013466C(void *arg0);
@@ -11212,7 +11212,7 @@ INCLUDE_ASM("asm/a05/nonmatchings/a05", func_801399E8);
 
 INCLUDE_ASM("asm/a05/nonmatchings/a05", func_80139C0C);
 
-void func_80139E2C(void)
+void f_SpawnSummitPhamProgressEffect60D(void)
 {
     u8 *r = func_800310F4(0x60D, 0);
 

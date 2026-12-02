@@ -2187,7 +2187,7 @@ void f_UpdatePipeAreaSceneController(u8 *a) {
     }
 }
 
-INCLUDE_ASM("asm/a01/nonmatchings/a01", func_80111620);
+INCLUDE_ASM("asm/a01/nonmatchings/a01", f_UpdatePipeAreaAmbientSoundController);
 
 typedef struct {
     s16 x, y, w, h;
@@ -2561,7 +2561,7 @@ if (FP(a, 0x10) != NULL) {
 }
 
 extern u16 D_1F800160_3621;
-s32 func_80112784(void) {
+s32 f_CanPlaceItemUnderHotWaterFaucet(void) {
     GameState *g = &D_800BF870;
 
     if ((g->pad1[0x10] & 4) || (M2C_FIELD(g, u16 *, 0x2E) & 0x200) || g->pad1[2] != 0 || g->pad1[0x18E] != 0) {
@@ -2574,7 +2574,7 @@ s32 func_80112784(void) {
 }
 
 void f_UpdatePipeAreaQuestPickupActor();
-void func_80112808(s32 k) {
+void f_PlaceItemUnderHotWaterFaucet(s32 k) {
     u8 *p = func_80072DDC(NULL, 0, 5, 3);
     u8 *g;
 
@@ -2670,7 +2670,7 @@ void func_80112A8C(u8 *a) {
     switch (a[6]) {
     case 0:
         if (a[0x2B] != 0) {
-            func_80112B10(a);
+            f_AdvanceHotWaterFaucetItemTransformation(a);
             a[6]++;
         }
         break;
@@ -2683,7 +2683,7 @@ void func_80112A8C(u8 *a) {
     a[0x2B] = 0;
 }
 
-void func_80112B10(u8 *a) {
+void f_AdvanceHotWaterFaucetItemTransformation(u8 *a) {
     switch (M2C_FIELD(a, s16 *, 0x68)) {
     case 0x7C:
         M2C_FIELD(a, s32 *, 0x3C) = D_800ECF80;
@@ -2766,7 +2766,7 @@ s32 func_80112DA0(u8 *a) {
     return 0;
 }
 
-u8 *func_80112DD8(u8 *a) {
+u8 *f_SpawnAnemoneCaptureQuestPickup(u8 *a) {
     u8 t;
     u8 *p = func_80072DDC(a, 0, 5, 3);
 
@@ -2804,7 +2804,7 @@ void func_80112EDC(void) {
     func_8007778C();
 }
 
-void func_80112EFC(void *arg0) {
+void f_GrantAnemoneQuestReward(void *arg0) {
     if (func_80040C00(0x65) >= 0) {
         func_8004D4C4(0x3E, 1);
         func_8004B0D8(arg0);
@@ -3005,7 +3005,7 @@ void func_80113554(u8 *a, u8 *b) {
 extern u8 D_80135B24[][2];
 extern s16 *D_80135B0C[];
 extern s16 D_800ED098;
-void func_80113710(u8 *a) {
+void f_UpdatePipeAreaInteriorSceneryAssemblyActor(u8 *a) {
     s32 i;
     s16 *r;
     u8 *pa;
@@ -3204,7 +3204,7 @@ void func_80113EB8(u8 *a) {
 
 #define H(p, o) (*(s16 *)((u8 *)(p) + (o)))
 extern u8 D_800E806E;
-s32 func_80114018(u8 *a) {
+s32 f_UpdateCoalMiningTownEntranceOpeningEffect(u8 *a) {
     u8 *p;
 
     switch (a[6]) {
@@ -3283,7 +3283,7 @@ void f_UpdateCoalMiningTownEntranceOpeningSequence(u8 *a) {
         H(e, 0x3E) = H(a, 0x32);
         H(e, 0x42) = H(a, 0x36);
     case 2:
-        if (func_80114018(a) != 0) {
+        if (f_UpdateCoalMiningTownEntranceOpeningEffect(a) != 0) {
             a[5]++;
         }
         break;
@@ -3306,7 +3306,7 @@ void f_UpdateCoalMiningTownEntranceOpeningSequence(u8 *a) {
 }
 
 extern PartInit5 D_80135B6C[];
-void func_80114380(PartsOwner *a) {
+void f_InitializePipeAreaTrolleyActor(PartsOwner *a) {
     s32 i;
     s16 k;
     u8 *q;
@@ -3751,9 +3751,9 @@ void func_80115D0C(void *arg0) {
     D_800BF9FB = 0;
 }
 
-void func_8012AF08();
+void f_UpdateGranLateSequenceDestructionActor();
 void f_UpdatePipeAreaQuestSceneryActor();
-void func_8011F7CC();
+void f_UpdatePipeAreaGranActor();
 void func_8013362C();
 void func_8011A27C();
 u8 *func_80115D84(s32 a) {
@@ -4953,7 +4953,7 @@ u8 *func_8011A43C(s32 a, s32 b) {
     return p;
 }
 
-INCLUDE_ASM("asm/a01/nonmatchings/a01", func_8011A4AC);
+INCLUDE_ASM("asm/a01/nonmatchings/a01", f_UpdateKainenCompletionCountDialogue);
 
 extern u8 D_80135A0C[];
 extern u8 D_8013995C[];
@@ -5063,7 +5063,7 @@ void f_UpdateKainenActor(u8 *a)
             }
             break;
         case 2:
-            func_8011A4AC(a);
+            f_UpdateKainenCompletionCountDialogue(a);
             break;
         }
         func_8007778C(a);
@@ -5178,7 +5178,7 @@ static inline void inl_8011ADA0(u8 *a) {
     }
     func_8004190C(a);
 }
-void func_8011AB80(u8 *a) {
+void f_UpdatePipeAreaInteriorNpcActor(u8 *a) {
     u8 *g;
 
     switch (a[4]) {
@@ -5398,7 +5398,7 @@ static inline void inl_8011C290(u8 *a) {
         }
     }
 }
-void func_8011B3EC(u8 *a) {
+void f_UpdateCapperCaptureSequence(u8 *a) {
     u8 *p;
 
     switch (a[6]) {
@@ -5433,7 +5433,7 @@ void func_8011B3EC(u8 *a) {
     }
 }
 
-void func_8011B594(u8 *a) {
+void f_UpdateCapturedCapperFall(u8 *a) {
     GameState *g;
     s16 t;
 
@@ -5473,11 +5473,11 @@ u8 *func_80072DDC();
 void func_8012AC84(u8 *a);
 /* func_8011C06C, inlined */
 static inline void inl_8011C06C(u8 *a) {
-    extern void func_8011BED0();
+    extern void f_UpdateCapperSpawnAnchor();
     u8 *p = func_80072DDC((s32)a, 0, 3, 0x13);
 
     if (p != NULL) {
-        M2C_FIELD(p, void **, 0x1C) = func_8011BED0;
+        M2C_FIELD(p, void **, 0x1C) = f_UpdateCapperSpawnAnchor;
         p[3] = 0;
         M2C_FIELD(p, s16 *, 0x60) = a[3];
         M2C_FIELD(p, s16 *, 0x2E) = M2C_FIELD(a, s16 *, 0x2E);
@@ -5616,10 +5616,10 @@ void f_UpdateCapperActor(u8 *a)
             func_8011B268(a);
             break;
         case 1:
-            func_8011B3EC(a);
+            f_UpdateCapperCaptureSequence(a);
             break;
         case 2:
-            func_8011B594(a);
+            f_UpdateCapturedCapperFall(a);
             break;
         case 3:
             a[0] = 1;
@@ -5647,7 +5647,7 @@ void f_UpdateCapperActor(u8 *a)
 }
 
 void f_UpdateCapperActor();
-void func_8011BDC4(u8 *a) {
+void f_RespawnCapturedCapper(u8 *a) {
     s32 k;
     u8 *e;
 
@@ -5683,14 +5683,14 @@ void func_8011BDC4(u8 *a) {
     }
 }
 
-INCLUDE_ASM("asm/a01/nonmatchings/a01", func_8011BED0);
+INCLUDE_ASM("asm/a01/nonmatchings/a01", f_UpdateCapperSpawnAnchor);
 
-void func_8011BED0();
+void f_UpdateCapperSpawnAnchor();
 void func_8011C06C(u8 *a) {
     u8 *p = func_80072DDC((s32)a, 0, 3, 0x13);
 
     if (p != NULL) {
-        M2C_FIELD(p, void **, 0x1C) = func_8011BED0;
+        M2C_FIELD(p, void **, 0x1C) = f_UpdateCapperSpawnAnchor;
         p[3] = 0;
         M2C_FIELD(p, s16 *, 0x60) = a[3];
         M2C_FIELD(p, s16 *, 0x2E) = M2C_FIELD(a, s16 *, 0x2E);
@@ -5831,7 +5831,7 @@ void func_8011C46C(u8 *a) {
     }
 }
 
-void func_8011C6E4();
+void f_InitializeAnemoneActor();
 s16 func_8011DF24();
 s32 func_8011D2C4();
 void func_8011C854();
@@ -5839,13 +5839,13 @@ void func_8011C998();
 void f_UpdateAnemoneCaptureSequence();
 void func_8011D8C8();
 void func_8011D754();
-void func_8011E040();
+void f_CompleteAnemoneCapture();
 void func_8011DCE0();
 void func_8011D104();
 void func_8011C4D0(u8 *a) {
     switch (a[4]) {
     case 0:
-        func_8011C6E4(a);
+        f_InitializeAnemoneActor(a);
         break;
     case 1:
         func_8007778C(a);
@@ -5879,7 +5879,7 @@ void func_8011C4D0(u8 *a) {
         func_8007778C(a);
         switch (a[5]) {
         case 4:
-            func_8011E040(a);
+            f_CompleteAnemoneCapture(a);
             break;
         case 0:
         case 5:
@@ -5906,7 +5906,7 @@ void func_8011C4D0(u8 *a) {
     }
 }
 
-INCLUDE_ASM("asm/a01/nonmatchings/a01", func_8011C6E4);
+INCLUDE_ASM("asm/a01/nonmatchings/a01", f_InitializeAnemoneActor);
 
 INCLUDE_ASM("asm/a01/nonmatchings/a01", func_8011C854);
 
@@ -5937,7 +5937,7 @@ void func_8011C998(u8 *a) {
         a[6]++;
         break;
     case 1:
-        func_8011CF9C(a, 0);
+        f_UpdateAnemoneTargetRelativeAnimation(a, 0);
         if (--QH(a, 0x42) == 0) {
             v.x = QH(*(u8 **)(a + 0xCC), 0x2C) + QH(a, 0x60) * 2;
             v.y = QH(*(u8 **)(a + 0xCC), 0x30) + QH(a, 0x62) * 2;
@@ -5963,20 +5963,20 @@ void func_8011C998(u8 *a) {
             func_80074590(0x8A, 0, 0);
         }
         if (--QH(a, 0x40) == 0) {
-            func_8011DE34(a, 0x12, 4, 3);
+            f_SetAnemoneAnimationAndTrackedPart(a, 0x12, 4, 3);
             a[6]++;
         }
         break;
     case 2:
         if (QH(a, 0x6A) == 1) {
-            func_8011DE34(a, 1, 4, 3);
+            f_SetAnemoneAnimationAndTrackedPart(a, 1, 4, 3);
             a[6]++;
         }
         break;
     case 3:
         k3 = QH(a, 0x6A);
         if (k3 == 1) {
-            func_8011DE34(a, 0xF, 0xC, 3);
+            f_SetAnemoneAnimationAndTrackedPart(a, 0xF, 0xC, 3);
             a[0x5E] = k3;
             func_8011DC4C(a, 5);
             QH(a, 0x40) = QH(a, 0x70) + 0x5A;
@@ -5986,7 +5986,7 @@ void func_8011C998(u8 *a) {
     case 4:
         func_80076D68(a);
         if (--QH(a, 0x40) == 0) {
-            func_8011DE34(a, 0, 0xC, 3);
+            f_SetAnemoneAnimationAndTrackedPart(a, 0, 0xC, 3);
             func_8011DC4C(a, 2);
             a[0x5E] = 0;
             QH(a, 0x6C) = 0xFF;
@@ -5997,15 +5997,15 @@ void func_8011C998(u8 *a) {
     }
 }
 
-s16 func_8011D540();
-void func_8011DFEC(u8 *a);
+s16 f_PullCapturedActorTowardAnemonePart();
+void f_SpawnAnemoneBurningDregsEffect(u8 *a);
 void f_UpdateAnemoneCaptureSequence(u8 *a) {
     u8 *p = *(u8 **)(a + 0x10);
     s32 one;
 
     if (a[0xBF] == 0 && p != NULL && a[0x2B] == 0 && p[0x2B] != 0) {
         *(u8 **)(a + 0x10) = NULL;
-        func_8011DE34(a, 0, 0xC, 3);
+        f_SetAnemoneAnimationAndTrackedPart(a, 0, 0xC, 3);
         a[0x5E] = 0;
         QH(a, 0x60) = 0;
         QH(a, 0x62) = 0x3C;
@@ -6016,7 +6016,7 @@ void f_UpdateAnemoneCaptureSequence(u8 *a) {
     }
     switch (a[6]) {
     case 0:
-        func_8011CF9C(a, 1);
+        f_UpdateAnemoneTargetRelativeAnimation(a, 1);
         a[6]++;
         break;
     case 1:
@@ -6030,13 +6030,13 @@ void f_UpdateAnemoneCaptureSequence(u8 *a) {
         }
         break;
     case 3:
-        if (func_8011D540(a) != 0) {
+        if (f_PullCapturedActorTowardAnemonePart(a) != 0) {
             a[0] = 3;
             QH(a, 0x72) = 1;
             if (QH(a, 0x6C) < 3) {
-                func_8011DE34(a, 0x10, 4, 3);
+                f_SetAnemoneAnimationAndTrackedPart(a, 0x10, 4, 3);
             } else {
-                func_8011DE34(a, 0x11, 4, 3);
+                f_SetAnemoneAnimationAndTrackedPart(a, 0x11, 4, 3);
             }
             QH(a, 0x40) = 4;
             a[6]++;
@@ -6045,7 +6045,7 @@ void f_UpdateAnemoneCaptureSequence(u8 *a) {
     case 4:
         if (QH(a, 0x6A) == 1 && --QH(a, 0x40) == 0) {
             QH(a, 0x40) = 9;
-            func_8011DE34(a, 0x12, 2, 3);
+            f_SetAnemoneAnimationAndTrackedPart(a, 0x12, 2, 3);
             a[6]++;
         }
         break;
@@ -6058,23 +6058,23 @@ void f_UpdateAnemoneCaptureSequence(u8 *a) {
             func_80074590(8, 0x12, 0);
         }
         if (QH(a, 0x6A) == 1) {
-            func_8011DE34(a, 0x13, 0, 3);
+            f_SetAnemoneAnimationAndTrackedPart(a, 0x13, 0, 3);
             a[6]++;
         }
         break;
     case 6:
         if ((one = QH(a, 0x6A)) == 1) {
             if (D_800BF80F == 0) {
-                func_8011DE34(a, 0xA, 4, 3);
+                f_SetAnemoneAnimationAndTrackedPart(a, 0xA, 4, 3);
                 if (func_80040B48(0x65) >= 0) {
                     D_800BF870.pad1[0x17B] |= one << (a[3] * 2);
                     a[0] = one;
                     a[3] |= 0x80;
                 }
-                func_8011DFEC(a);
+                f_SpawnAnemoneBurningDregsEffect(a);
                 a[6]++;
             } else {
-                func_8011DE34(a, 0, 0x10, 3);
+                f_SetAnemoneAnimationAndTrackedPart(a, 0, 0x10, 3);
                 QH(a, 0x62) = 0x3C;
                 QH(a, 0x60) = 0;
                 QH(a, 0x64) = 0;
@@ -6093,7 +6093,7 @@ void f_UpdateAnemoneCaptureSequence(u8 *a) {
 #define H(p, o) (*(s16 *)((u8 *)(p) + (o)))
 #define U(p, o) (*(u16 *)((u8 *)(p) + (o)))
 extern u8 D_8013616C[];
-s32 func_8011CF9C(u8 *a, s32 f) {
+s32 f_UpdateAnemoneTargetRelativeAnimation(u8 *a, s32 f) {
     u8 *t;
     s16 dx, dz, dy;
     s16 d, e;
@@ -6122,7 +6122,7 @@ s32 func_8011CF9C(u8 *a, s32 f) {
     if (H(a, 0x6C) == ang) {
         return 0;
     }
-    func_8011DE34(a, D_8013616C[ang], 8, 3);
+    f_SetAnemoneAnimationAndTrackedPart(a, D_8013616C[ang], 8, 3);
     func_8011DC4C(a, (s16)ang);
     return 1;
 }
@@ -6195,7 +6195,7 @@ ret0:
     return 0;
 }
 
-s16 func_8011D540(u8 *a)
+s16 f_PullCapturedActorTowardAnemonePart(u8 *a)
 {
     u8 *c = P(a, 0xCC);
     u8 *b = P(a, 0x10);
@@ -6356,7 +6356,7 @@ void func_8011DC4C(u8 *a, s16 k) {
 void func_8011DCE0(u8 *a) {
     if (a[6] == 0) {
         a[0x5E] = 0;
-        func_8011DE34(a, 0xF, 2, 3);
+        f_SetAnemoneAnimationAndTrackedPart(a, 0xF, 2, 3);
         func_80026100(0x10);
         a[6]++;
     }
@@ -6401,7 +6401,7 @@ typedef struct {
     s16 v[8];
 } ArrActor60;
 extern u8 D_80139FE0[];
-void func_8011DE34(ArrActor60 *a, s32 k, s32 f, s32 i) {
+void f_SetAnemoneAnimationAndTrackedPart(ArrActor60 *a, s32 k, s32 f, s32 i) {
     s16 n;
 
     if (f == 0) {
@@ -6439,7 +6439,7 @@ s16 func_8011DF24(ActorDF *a, s32 i) {
     return r;
 }
 
-void func_8011DFEC(u8 *a) {
+void f_SpawnAnemoneBurningDregsEffect(u8 *a) {
     u8 *p = func_8003116C(0x201, a + 0x2C, 0);
 
     if (p != NULL) {
@@ -6450,14 +6450,14 @@ void func_8011DFEC(u8 *a) {
     }
 }
 
-void func_8011E040(u8 *a) {
+void f_CompleteAnemoneCapture(u8 *a) {
     u8 *p = M2C_FIELD(a, u8 **, 0x10);
 
     if (p != NULL) {
         p[4] = 3;
         M2C_FIELD(a, u8 **, 0x10) = NULL;
     }
-    func_80112DD8(a);
+    f_SpawnAnemoneCaptureQuestPickup(a);
     func_8003116C(0x24, a + 0x2C, -10);
     D_800BF870.pad1[0x17B] += 1 << ((a[3] & 0x7F) * 2);
     a[4] = 3;
@@ -6539,7 +6539,7 @@ extern u8 D_800A3E58[];
 extern u8 D_801363D4[];
 void func_8011E9E8(u8 *a);
 void func_8011EA60(u8 *a);
-void func_8011E404(u8 *a)
+void f_UpdatePipeAreaTrolleyNpcActor(u8 *a)
 {
     u8 *g;
     u32 k;
@@ -6733,7 +6733,7 @@ extern s8 D_1F800164[];
 extern s8 D_1F800207[];
 extern M2C_UNK D_80136808;
 extern M2C_UNK D_8013687C;
-void func_8011ECFC(void *arg0) {
+void f_UpdateGranPullAndOpenDialogue(void *arg0) {
     u8 temp_v1;
 
     temp_v1 = M2C_FIELD(arg0, u8 *, 5);
@@ -7081,7 +7081,7 @@ extern u8 D_801357A4[];
 extern u8 D_800A3CD0[];
 u8 *func_8006FB0C();
 u8 *func_8012C2B4(void);
-void func_8011F7CC(u8 *a)
+void f_UpdatePipeAreaGranActor(u8 *a)
 {
     u8 *g;
     u8 *q;
@@ -7165,7 +7165,7 @@ void func_8011F7CC(u8 *a)
         case 0:
             switch (a[0xBF]) {
             case 0:
-                func_8011ECFC(a);
+                f_UpdateGranPullAndOpenDialogue(a);
                 break;
             case 1:
                 f_UpdateGranRemoveCappersDialogue(a);
@@ -7207,7 +7207,7 @@ u8 *func_8011FB2C(s32 a, s32 b) {
     }
     p[0x2] = 22;
     p[0x3] = b;
-    M2C_FIELD(p, void **, 0x1C) = func_8011F7CC;
+    M2C_FIELD(p, void **, 0x1C) = f_UpdatePipeAreaGranActor;
     return p;
 }
 
@@ -7359,7 +7359,7 @@ s32 func_8011FEF8(u8 *a) {
     return 0;
 }
 
-void func_80120200(u8 *a) {
+void f_UpdateThirstyMinerLinkedItemEffects(u8 *a) {
     u8 *p = FP(a, 0x14);
     u8 *e;
     s16 v;
@@ -7379,13 +7379,13 @@ void func_80120200(u8 *a) {
     }
 }
 
-void func_80120420(u8 *a);
-void func_80120508(u8 *a);
+void f_InitializeThirstyMinerActor(u8 *a);
+void f_AdvanceThirstyMinerResponseScript(u8 *a);
 void f_ReturnThirstyMinerToIdleScript(u8 *a);
-void func_80120308(u8 *a) {
+void f_UpdateThirstyMinerActor(u8 *a) {
     switch (a[4]) {
     case 0:
-        func_80120420(a);
+        f_InitializeThirstyMinerActor(a);
         break;
     case 1:
         a[1] = 1;
@@ -7398,13 +7398,13 @@ void func_80120308(u8 *a) {
             f_HandleThirstyMinerInteraction(a);
             break;
         case 1:
-            func_80120508(a);
+            f_AdvanceThirstyMinerResponseScript(a);
             break;
         case 2:
             f_ReturnThirstyMinerToIdleScript(a);
             break;
         }
-        func_80120200(a);
+        f_UpdateThirstyMinerLinkedItemEffects(a);
         a[0x2B] = 0;
         break;
     case 2:
@@ -7418,7 +7418,7 @@ void func_80120308(u8 *a) {
 extern u8 D_8013581C[];
 extern u8 D_80137124[];
 extern u8 D_800BF910;
-void func_80120420(u8 *a) {
+void f_InitializeThirstyMinerActor(u8 *a) {
     u8 *g = D_800ECF58_742e;
 
     M2C_FIELD(a, s32 *, 0x3C) = M2C_FIELD(g, s32 *, 0x38);
@@ -7449,7 +7449,7 @@ void func_80120420(u8 *a) {
 }
 
 extern void *D_80137114[];
-void func_80120508(u8 *a)
+void f_AdvanceThirstyMinerResponseScript(u8 *a)
 {
     if (a[0x71] == 0xFF) {
         func_80040D68(a, D_80137114[a[0x5E]]);
@@ -8859,9 +8859,9 @@ s32 func_80123F28(u8 *a) {
     return 1;
 }
 
-INCLUDE_ASM("asm/a01/nonmatchings/a01", func_80123FF8);
+INCLUDE_ASM("asm/a01/nonmatchings/a01", f_UpdatePipeAreaObstructedEntrancePrompt);
 
-void func_80124164(u8 *a) {
+void f_UpdatePipeAreaEntranceBreakCameraPlane(u8 *a) {
     u8 *g = D_800E7E80;
 
     if (D_1F800160_71b4 < 0x19B8) {
@@ -8895,11 +8895,11 @@ void func_80124164(u8 *a) {
 
 typedef struct { s16 x, y; } Ofs4250;
 extern Ofs4250 D_801375A4[];
-void func_80124250(u8 *a) {
+void f_RunPipeAreaEntranceObstructionBreakSequence(u8 *a) {
     s16 v[6];
     u8 *p;
 
-    func_80124164(a);
+    f_UpdatePipeAreaEntranceBreakCameraPlane(a);
     switch (a[5]) {
     case 0:
         H(a, 0x42) = 0;
@@ -8957,9 +8957,9 @@ void func_80124250(u8 *a) {
     }
 }
 
-INCLUDE_ASM("asm/a01/nonmatchings/a01", func_801244E4);
+INCLUDE_ASM("asm/a01/nonmatchings/a01", f_UpdatePipeAreaBreakableEntrance);
 
-INCLUDE_ASM("asm/a01/nonmatchings/a01", func_8012464C);
+INCLUDE_ASM("asm/a01/nonmatchings/a01", f_RunPullAndOpenEntranceCompletionSequence);
 
 extern u8 D_800BF81E;
 static inline s32 step_47c8(u8 *a)
@@ -8980,7 +8980,7 @@ static inline s32 step_47c8(u8 *a)
     }
     return 0;
 }
-void func_801247C8(u8 *a)
+void f_UpdateLaughingDoorEntrance(u8 *a)
 {
     u8 *e = D_800E7E80;
     u8 *g = D_800BF808_1760;
@@ -9131,7 +9131,7 @@ void f_UpdateMythicalTowerEntranceTransition(u8 *a) {
     }
 }
 
-void func_80124CF8(u8 *a)
+void f_UpdateOpenedMythicalTowerEntranceTransition(u8 *a)
 {
     u8 *g = D_800E7E80;
     s32 done;
@@ -9199,7 +9199,7 @@ void func_80124CF8(u8 *a)
     }
 }
 
-void func_80124F14(u8 *a) {
+void f_UpdateUnlockedPersistentDoorTransition(u8 *a) {
     u8 one;
     switch (a[5]) {
     case 0:
@@ -9250,13 +9250,13 @@ void func_80124F14(u8 *a) {
     }
 }
 
-INCLUDE_ASM("asm/a01/nonmatchings/a01", func_801250B8);
+INCLUDE_ASM("asm/a01/nonmatchings/a01", f_UpdateLockedPersistentDoorPrompt);
 
-INCLUDE_ASM("asm/a01/nonmatchings/a01", func_80125214);
+INCLUDE_ASM("asm/a01/nonmatchings/a01", f_UpdatePairedAreaDoorTransition);
 
-INCLUDE_ASM("asm/a01/nonmatchings/a01", func_80125304);
+INCLUDE_ASM("asm/a01/nonmatchings/a01", f_UpdateContactGatedPairedAreaDoorTransition);
 
-INCLUDE_ASM("asm/a01/nonmatchings/a01", func_8012540C);
+INCLUDE_ASM("asm/a01/nonmatchings/a01", f_RunKainenDoorUnlockEffect);
 
 #define TH(p, o) (*(s16 *)((u8 *)(p) + (o)))
 static inline void f125548_start(u8 *p) {
@@ -9266,7 +9266,7 @@ static inline void f125548_start(u8 *p) {
     p[5]++;
     func_80072EFC(p);
 }
-void func_80125548(u8 *a) {
+void f_UpdateUnlockedKainenDoorTransition(u8 *a) {
     u8 *t = D_800E7E80;
     u8 *g;
 
@@ -9310,7 +9310,7 @@ void func_80125548(u8 *a) {
     }
 }
 
-INCLUDE_ASM("asm/a01/nonmatchings/a01", func_801256EC);
+INCLUDE_ASM("asm/a01/nonmatchings/a01", f_UpdateKainenDoorEntrance);
 
 typedef struct { s16 x, y, z; u8 b6; u8 pad7; s16 h8, hA; } DoorPt;
 extern u8 D_801374C4[];
@@ -9514,7 +9514,7 @@ void f_UpdatePipeAreaEntranceAndDoorActor(u8 *a)
             }
             break;
         case 1:
-            func_801244E4(a);
+            f_UpdatePipeAreaBreakableEntrance(a);
             break;
         case 2:
             func_80073328(a);
@@ -9533,7 +9533,7 @@ void f_UpdatePipeAreaEntranceAndDoorActor(u8 *a)
                 }
                 break;
             case 1:
-                func_8012464C(a);
+                f_RunPullAndOpenEntranceCompletionSequence(a);
                 break;
             case 2:
                 if (a[5] == 0) {
@@ -9544,7 +9544,7 @@ void f_UpdatePipeAreaEntranceAndDoorActor(u8 *a)
             }
             break;
         case 4:
-            func_801247C8(a);
+            f_UpdateLaughingDoorEntrance(a);
             break;
         case 5:
             if (D_800E7FF4 & 4) {
@@ -9580,49 +9580,49 @@ void f_UpdatePipeAreaEntranceAndDoorActor(u8 *a)
                 func_800735F4(a, 0x6A);
                 break;
             case 2:
-                func_80124CF8(a);
+                f_UpdateOpenedMythicalTowerEntranceTransition(a);
                 func_800735F4(a, 0x6A);
                 break;
             }
             break;
         case 7:
             if (D_800BF9DB & 2) {
-                func_80124F14(a);
+                f_UpdateUnlockedPersistentDoorTransition(a);
             } else {
-                func_801250B8(a);
+                f_UpdateLockedPersistentDoorPrompt(a);
             }
             break;
         case 8:
             if (D_800BF9DB & 4) {
-                func_80124F14(a);
+                f_UpdateUnlockedPersistentDoorTransition(a);
             } else {
-                func_801250B8(a);
+                f_UpdateLockedPersistentDoorPrompt(a);
             }
             break;
         case 9:
             if (D_800BF9DB & 8) {
-                func_80124F14(a);
+                f_UpdateUnlockedPersistentDoorTransition(a);
             } else {
-                func_801250B8(a);
+                f_UpdateLockedPersistentDoorPrompt(a);
             }
             break;
         case 10:
             if (D_800BF9DB & 0x10) {
-                func_80124F14(a);
+                f_UpdateUnlockedPersistentDoorTransition(a);
             } else {
-                func_801250B8(a);
+                f_UpdateLockedPersistentDoorPrompt(a);
             }
             break;
         case 11:
         case 12:
         case 13:
-            func_80125214(a);
+            f_UpdatePairedAreaDoorTransition(a);
             break;
         case 14:
-            func_80125304(a);
+            f_UpdateContactGatedPairedAreaDoorTransition(a);
             break;
         case 15:
-            func_801256EC(a);
+            f_UpdateKainenDoorEntrance(a);
             break;
         }
         if (a[1] != 0) {
@@ -9702,7 +9702,7 @@ void func_80126354(s32 arg0) {
     func_800735F4(arg0, 0x52);
 }
 
-void func_80126384(u8 *a) {
+void f_UpdateCoalMiningTownEntranceContactState(u8 *a) {
     if (((D_800BF9FD >> 2) & 3) == 3) {
         a[0x5E] = 1;
         a[5] = 0;
@@ -9720,7 +9720,7 @@ void func_801263D4(void *arg0) {
     }
 }
 
-void func_801263F8(u8 *a) {
+void f_UpdateCoalMiningTownEntranceInteractionState(u8 *a) {
     switch (a[0x5E]) {
     case 0:
         if (((D_800BF9FD >> 2) & 3) == 3) {
@@ -9733,7 +9733,7 @@ void func_801263F8(u8 *a) {
         }
         break;
     case 1:
-        func_8012464C(a);
+        f_RunPullAndOpenEntranceCompletionSequence(a);
         break;
     case 2:
         if (a[5] == 0) {
@@ -9779,7 +9779,7 @@ void f_UpdateMythicalTowerEntranceEffect(u8 *a) {
         func_800735F4(a, 0x6A);
         break;
     case 2:
-        func_80124CF8(a);
+        f_UpdateOpenedMythicalTowerEntranceTransition(a);
         func_800735F4(a, 0x6A);
         break;
     }
@@ -10422,7 +10422,7 @@ typedef struct {
 } SVec3T;
 extern SVec3T D_1F8000C0_4e9b;
 void f_UpdatePipeAreaPersistentSceneryRewardActor();
-void func_801286F4(u8 *a) {
+void f_UpdateMudballAttachedPickupActor(u8 *a) {
     u8 *p = M2C_FIELD(a, u8 **, 0x10);
     u8 *e;
 
@@ -10442,7 +10442,7 @@ void func_801286F4(u8 *a) {
     }
 }
 
-s32 func_801287D0(void *arg0, s32 arg1) {
+s32 f_SpawnPipeAreaPersistentPickupFromCarrier(void *arg0, s32 arg1) {
     s32 var_a0;
 
     var_a0 = 0;
@@ -11093,7 +11093,7 @@ void func_8012AC84(u8 *a) {
 #define FU(p, o) (*(u16 *)((u8 *)(p) + (o)))
 typedef struct { s32 x, y, z; } V3W;
 typedef union { V3W w; s16 h[6]; } V3U;
-void func_8012AF08(u8 *a) {
+void f_UpdateGranLateSequenceDestructionActor(u8 *a) {
     V3U v;
     s32 r, r1, r2, k, k1;
     s32 one = 1;
@@ -11208,7 +11208,7 @@ u8 *func_8012B2D8(void) {
     }
     p[0x2] = 29;
     p[0x3] = 0;
-    M2C_FIELD(p, void **, 0x1C) = func_8012AF08;
+    M2C_FIELD(p, void **, 0x1C) = f_UpdateGranLateSequenceDestructionActor;
     return p;
 }
 
@@ -14060,7 +14060,7 @@ void func_801321C4(RECT16 *a) {
     }
 }
 
-INCLUDE_ASM("asm/a01/nonmatchings/a01", func_80132358);
+INCLUDE_ASM("asm/a01/nonmatchings/a01", f_RenderPipeAreaEnvironment);
 
 extern void func_80083DE0(void *, s32, s32, s32, s32);
 #define K_lddp(r0) __asm__ volatile("mtc2 %0, $8" : : "r"(r0))

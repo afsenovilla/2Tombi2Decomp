@@ -80,7 +80,10 @@ def main():
             keep = [l for l in open(p)] if os.path.exists(p) else []
             keep = [l for l in keep if "// t2e" not in l]
             mine = {re.match(r"\s*(\w+)", l).group(1) for l in keep if l.strip()}
-            new = ["%s = 0x%08X; // type:func t2e\n" % (n, a) for a, n in sorted(d.items()) if n not in mine]
+            # an address a hand-made or Ghidra-research line (tools/import_ghidra.py, `// ghidra`) names keeps that name
+            have = {int(m.group(1), 16) for m in (re.search(r"=\s*0x([0-9A-Fa-f]+);", l) for l in keep) if m}
+            new = ["%s = 0x%08X; // type:func t2e\n" % (n, a) for a, n in sorted(d.items())
+                   if n not in mine and a not in have]
             open(p, "w").writelines(keep + new)
 
 

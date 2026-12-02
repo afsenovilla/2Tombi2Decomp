@@ -1,4 +1,14 @@
 f_DispatchWisdomTowerTombaContacts = 0x801096C0; // type:func t2e
 f_UpdateTombaWisdomTowerRockAction = 0x80109F7C; // type:func t2e
 f_UpdateWisdomTowerExitDoorSequence = 0x8010A840; // type:func t2e
-f_UpdateWisdomTowerInteriorEntranceActor = 0x8010C9AC; // type:func t2e
+f_InitializeWisdomTowerTombaState = 0x8010A554; // type:func ghidra
+f_UpdateWisdomTowerAreaCamera = 0x8010A5B8; // type:func ghidra
+f_EnterWisdomTowerWeaponlessInterior = 0x8010A788; // type:func ghidra
+f_LeaveWisdomTowerWeaponlessInterior = 0x8010A7E8; // type:func ghidra
+f_UpdateWisdomTowerInteriorEntranceActor = 0x8010A9C0; // type:func ghidra
+f_UpdateWisdomTowerRockActor = 0x8010AD64; // type:func ghidra
+f_SpawnWisdomTowerRockDebris = 0x8010B06C; // type:func ghidra
+f_SpawnWisdomTowerActorsFromPlacementTable = 0x8010B17C; // type:func ghidra
+f_UpdateWisdomTowerSceneController = 0x8010B2F4; // type:func ghidra
+f_PlayWisdomTowerStreamedAudioSegment = 0x8010C9AC; // type:func ghidra
+g_WisdomTowerPlacementTablesByScene = 0x8010CA7C; // ghidra

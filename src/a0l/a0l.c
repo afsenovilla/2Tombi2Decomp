@@ -136,7 +136,7 @@ extern CamEnt D_801131BC[];
 extern CamEnt D_80114EE4[];
 extern u8 D_800BF80F;
 extern u8 D_800BFA55;
-void func_8010983C(u8 *a)
+void f_UpdateEndingArea1CameraSequence(u8 *a)
 {
     u8 *g;
     CamEnt *t;
@@ -387,7 +387,7 @@ void func_8010A680(u8 *a)
     case 0:
         break;
     case 1:
-        func_8010983C(a);
+        f_UpdateEndingArea1CameraSequence(a);
         break;
     case 2:
         f_UpdateEndingArea2CameraSequence(a);
@@ -469,7 +469,7 @@ typedef struct { u8 pad[0x28]; AreaMatrix m; } AreaScratchD0;
 typedef struct { s16 x, y, z, pad; } SVecL;
 typedef struct { u16 x, p0, y, p1, z, p2; } LVecL;
 typedef struct { u16 a, b; } Range;
-void func_8010A7E0(Owner *a, s32 sel)
+void f_SpawnEndingActorsFromPlacementTable(Owner *a, s32 sel)
 {
     Spawn *e;
     u8 *p;
@@ -508,21 +508,21 @@ void func_8010A7E0(Owner *a, s32 sel)
 
 extern s32 D_800BF850;
 extern s16 D_800BED80;
-void func_8010A958(u8 *a)
+void f_UpdateEndingSceneController(u8 *a)
 {
     u8 *s;
 
     switch (a[4]) {
     case 0:
         a[4] = 1;
-        func_8010A7E0(a, 0);
+        f_SpawnEndingActorsFromPlacementTable(a, 0);
         func_800752B4(0);
         func_80075D24(0x1FFF);
         D_800BF850 = 0;
         break;
     case 1:
         if (func_80026AD0(a) != 0) {
-            func_8010A7E0(a, a[3]);
+            f_SpawnEndingActorsFromPlacementTable(a, a[3]);
         }
         func_80026A68(a);
         if (D_800BED80 == 11) {
@@ -1128,7 +1128,7 @@ void func_8010C7F4(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a0l/nonmatchings/a0l", func_8010CA30);
+INCLUDE_ASM("asm/a0l/nonmatchings/a0l", f_DrawEndingIllustrationBackground);
 
 INCLUDE_ASM("asm/a0l/nonmatchings/a0l", f_UpdateEndingIllustrationPanels);
 
@@ -1190,7 +1190,7 @@ extern s32 D_800BF854;
 extern u8 D_801158AC[];
 extern u8 D_801159F4[];
 extern u8 D_80115A14[];
-/* func_8010D490, inlined */
+/* f_UpdateEndingArea2Script, inlined */
 static inline void inl_8010D490(u8 *a)
 {
     u8 *s;
@@ -1206,7 +1206,7 @@ static inline void inl_8010D490(u8 *a)
     }
     f_UpdateEndingContinuePrompt(a);
 }
-/* func_8010D504, inlined */
+/* f_UpdateEndingArea4Script, inlined */
 static inline void inl_8010D504(u8 *a)
 {
     u8 *s;
@@ -1281,7 +1281,7 @@ s32 func_8010D474(void *arg0) {
     return 1;
 }
 
-void func_8010D490(u8 *a)
+void f_UpdateEndingArea2Script(u8 *a)
 {
     u8 *s;
 
@@ -1297,7 +1297,7 @@ void func_8010D490(u8 *a)
     f_UpdateEndingContinuePrompt(a);
 }
 
-void func_8010D504(u8 *a)
+void f_UpdateEndingArea4Script(u8 *a)
 {
     u8 *s;
 
@@ -1905,7 +1905,7 @@ void f_UpdateEndingCompletionBranchScript(u8 *a)
 }
 
 extern u8 D_80117438[];
-void func_8010E8B8(u8 *a)
+void f_UpdateEndingMysteryActor(u8 *a)
 {
     u8 *g;
     u8 *s;
@@ -2628,7 +2628,7 @@ extern Range D_8011A5BC[];
 extern Range D_8011A5D4[];
 extern Range D_8011A640[];
 extern u8 *D_1F80021C;
-void func_801106A8(s16 kind, s16 idx)
+void f_PlayEndingStreamedAudioSegment(s16 kind, s16 idx)
 {
     Range *t;
     s32 n, base;
@@ -3451,7 +3451,7 @@ extern s16 D_800E809C;
 extern char D_80109180[];
 extern char D_80109198[];
 extern char D_801091C4[];
-void func_801129D4(void);
+void f_UploadEndingStrFrameSlice(void);
 s32 func_80112660(s32 idx)
 {
     u8 buf[0x18];
@@ -3487,9 +3487,9 @@ s32 func_80112660(s32 idx)
         func_80075A30();
         break;
     case 5:
-        func_80112AE0(&D_1F800000, 0, 0, 0, 0x100);
-        func_80112BA0((s32)buf, (s32)func_801129D4);
-        if (func_80112C40(&D_1F800000, (s16)D_8011A6AC[idx].unk8) == -1) {
+        f_InitializeEndingStrDecodeState(&D_1F800000, 0, 0, 0, 0x100);
+        f_StartEndingStrRingStream((s32)buf, (s32)f_UploadEndingStrFrameSlice);
+        if (f_DecodeNextEndingStrFrame(&D_1F800000, (s16)D_8011A6AC[idx].unk8) == -1) {
             func_8009A730(D_80109180);
             *(s16 *)(D_1F800138 + 0x4E) = 7;
             return 0;
@@ -3498,7 +3498,7 @@ s32 func_80112660(s32 idx)
     case 6:
         func_8009C784(D_1F800000.vlcbuf[D_1F800000.vlcid], 0);
         func_8009C800(D_1F800000.imgbuf[D_1F800000.imgid], D_1F800000.slice.w * D_1F800000.slice.h / 2);
-        if (func_80112C40(&D_1F800000, (s16)D_8011A6AC[idx].unk8) == -1) {
+        if (f_DecodeNextEndingStrFrame(&D_1F800000, (s16)D_8011A6AC[idx].unk8) == -1) {
             func_8009A730(D_80109198);
             *(s16 *)(D_1F800138 + 0x4E) = 7;
         }
@@ -3530,7 +3530,7 @@ s32 func_80112660(s32 idx)
     return 0;
 }
 
-void func_801129D4(void)
+void f_UploadEndingStrFrameSlice(void)
 {
     Rect16 r;
     s32 id;
@@ -3559,7 +3559,7 @@ typedef struct {
     u16 width;
     u16 height;
 } StHeader;
-void func_80112AE0(DecEnv *d, s16 x0, s16 y0, s16 x1, s16 y1)
+void f_InitializeEndingStrDecodeState(DecEnv *d, s16 x0, s16 y0, s16 x1, s16 y1)
 {
     u8 *b;
     s32 i;
@@ -3584,7 +3584,7 @@ void func_80112AE0(DecEnv *d, s16 x0, s16 y0, s16 x1, s16 y1)
 }
 
 extern u32 D_1F800250;
-void func_80112BA0(s32 a, s32 b)
+void f_StartEndingStrRingStream(s32 a, s32 b)
 {
     u8 *buf = D_8011A6AC[D_1F800138[0x69]].buf;
 
@@ -3599,7 +3599,7 @@ typedef struct {
     u32 *vlcbuf[2];
     s32 vlcid;
 } VlcEnv;
-s32 func_80112C40(VlcEnv *dec, s32 b)
+s32 f_DecodeNextEndingStrFrame(VlcEnv *dec, s32 b)
 {
     s32 cnt = 2000;
     u32 *next;

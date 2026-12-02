@@ -457,7 +457,7 @@ s32 func_8010A134(void)
     return D_1F800080;
 }
 
-void func_8010A16C(void *arg0) {
+void f_InitializeCourageTowerTombaState(void *arg0) {
     func_8006F0E4();
     M2C_FIELD(arg0, s8 *, 1) = 1;
     func_80055D5C(arg0);
@@ -469,7 +469,7 @@ void func_8010A16C(void *arg0) {
     func_8003315C(arg0);
 }
 
-INCLUDE_ASM("asm/a0g/nonmatchings/a0g", func_8010A1D0);
+INCLUDE_ASM("asm/a0g/nonmatchings/a0g", f_UpdateCourageTowerAreaCamera);
 
 extern u8 D_800BF816;
 extern s32 D_1F800184;
@@ -484,7 +484,7 @@ typedef struct {
     u8 x16B;
 } Area7E80;
 extern Area7E80 D_800E7E80_eac2;
-void func_8010A2B4(void)
+void f_EnterCourageTowerWeaponlessInterior(void)
 {
     func_80054198(&D_800E7E80_eac2);
     D_800BF816 = 1;
@@ -496,7 +496,7 @@ void func_8010A2B4(void)
 }
 
 extern u8 D_800E806C;
-void func_8010A314(void)
+void f_LeaveCourageTowerWeaponlessInterior(void)
 {
     u8 *p;
 
@@ -934,7 +934,7 @@ typedef struct { s16 x, y, z; } V3;
 typedef struct { s16 x, y, z, pad; } SVec;
 typedef struct { u16 x, p0, y, p1, z, p2; } LVec;
 typedef struct { u16 a, b; } Range;
-void func_8010B9E0(Owner *a, s32 sel)
+void f_SpawnCourageTowerActorsFromPlacementTable(Owner *a, s32 sel)
 {
     Spawn *e;
     u8 *p;
@@ -972,21 +972,21 @@ void func_8010B9E0(Owner *a, s32 sel)
 }
 
 extern u8 D_800BF916;
-void func_8010BB58(void *arg0) {
+void f_UpdateCourageTowerSceneController(void *arg0) {
     u8 temp_v1;
 
     temp_v1 = M2C_FIELD(arg0, u8 *, 4);
     switch (temp_v1) {                              /* irregular */
     case 0:
         M2C_FIELD(arg0, u8 *, 4) = 1U;
-        func_8010B9E0(arg0, 0U);
+        f_SpawnCourageTowerActorsFromPlacementTable(arg0, 0U);
         func_8004D8D8(0xD, 0);
         func_800752B4(0);
         func_80075D24(0x1FFF);
         return;
     case 1:
         if (func_80026AD0(arg0) != 0) {
-            func_8010B9E0(arg0, M2C_FIELD(arg0, u8 *, 3));
+            f_SpawnCourageTowerActorsFromPlacementTable(arg0, M2C_FIELD(arg0, u8 *, 3));
         }
         if (D_800BF916 != 0xFF) {
             func_80040C00(0x62);

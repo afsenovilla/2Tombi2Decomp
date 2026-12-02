@@ -484,7 +484,7 @@ s32 func_8010A1AC(void)
     return D_1F800080;
 }
 
-void func_8010A1E4(void *arg0) {
+void f_InitializeStrengthTowerTombaState(void *arg0) {
     func_8006F0E4();
     M2C_FIELD(arg0, s8 *, 1) = 1;
     func_80055D5C(arg0);
@@ -505,7 +505,7 @@ typedef struct {
     s16 z;
 } HiPos;
 extern u8 D_1F8000D0[];
-void func_8010A248(u8 *a)
+void f_UpdateStrengthTowerAreaCamera(u8 *a)
 {
     u8 *t = D_800E7E80;
     HiPos v;
@@ -550,7 +550,7 @@ typedef struct {
     u8 x16B;
 } Area7E80;
 extern Area7E80 D_800E7E80_eac2;
-void func_8010A33C(void)
+void f_EnterStrengthTowerWeaponlessInterior(void)
 {
     func_80054198(&D_800E7E80_eac2);
     D_800BF816 = 1;
@@ -562,7 +562,7 @@ void func_8010A33C(void)
 }
 
 extern u8 D_800E806C;
-void func_8010A39C(void)
+void f_LeaveStrengthTowerWeaponlessInterior(void)
 {
     u8 *p;
 
@@ -630,7 +630,7 @@ typedef struct { u8 a, b; } Pair;
 typedef struct { s16 x, y, z; u8 k; u8 pad; s16 w, h; } Ent12;
 extern Pair D_8010C58C[];
 extern Ent12 D_8010C590[];
-void func_8010A574(u8 *a)
+void f_UpdateStrengthTowerInteriorEntranceActor(u8 *a)
 {
     u8 v;
     u8 *q;
@@ -735,8 +735,8 @@ s32 func_8010A854(u8 *a, s16 id)
 
 #define W(p, o) (*(s32 *)((u8 *)(p) + (o)))
 #define M(a) (*(u8 **)((a) + 0xC0))
-void func_8010ABE8(u8 *a);
-void func_8010A918(u8 *a)
+void f_SpawnStrengthTowerRadialBurstActors(u8 *a);
+void f_UpdateStrengthTowerBurstActor(u8 *a)
 {
     switch (a[4]) {
     case 0:
@@ -798,7 +798,7 @@ void func_8010A918(u8 *a)
         func_80077EBC(a);
         a[0] = 2;
         a[4] = 3;
-        func_8010ABE8(a);
+        f_SpawnStrengthTowerRadialBurstActors(a);
         func_80074590(0x2D, -0x1B, 0);
         break;
     case 3:
@@ -808,8 +808,8 @@ void func_8010A918(u8 *a)
 }
 
 #define H(p, o) (*(s16 *)((u8 *)(p) + (o)))
-void func_8010A918();
-void func_8010ABE8(u8 *a)
+void f_UpdateStrengthTowerBurstActor();
+void f_SpawnStrengthTowerRadialBurstActors(u8 *a)
 {
     s32 i, j;
     u8 *c;
@@ -818,7 +818,7 @@ void func_8010ABE8(u8 *a)
             c = func_80072DDC(a, 1, 4, 0x20);
             if (c != NULL) {
                 c[3] = j + 1;
-                *(void **)(c + 0x1C) = func_8010A918;
+                *(void **)(c + 0x1C) = f_UpdateStrengthTowerBurstActor;
                 H(c, 0x56) = c[3] * 0x200 + 0xF1A;
                 H(c, 0x56) += (func_8009A450() & 0x3F) - 0x1F;
                 H(c, 0x2E) = H(a, 0x2E) + (func_80083F50(H(c, 0x56)) >> 4);
@@ -862,7 +862,7 @@ typedef struct { s16 x, y, z; } V3;
 typedef struct { s16 x, y, z, pad; } SVec;
 typedef struct { u16 x, p0, y, p1, z, p2; } LVec;
 typedef struct { u16 a, b; } Range;
-void func_8010ACF8(Owner *a, s32 sel)
+void f_SpawnStrengthTowerActorsFromPlacementTable(Owner *a, s32 sel)
 {
     Spawn *e;
     u8 *p;
@@ -900,21 +900,21 @@ void func_8010ACF8(Owner *a, s32 sel)
 }
 
 extern u8 D_800BF917;
-void func_8010AE70(void *arg0) {
+void f_UpdateStrengthTowerSceneController(void *arg0) {
     u8 temp_v1;
 
     temp_v1 = M2C_FIELD(arg0, u8 *, 4);
     switch (temp_v1) {                              /* irregular */
     case 0:
         M2C_FIELD(arg0, u8 *, 4) = 1U;
-        func_8010ACF8(arg0, 0U);
+        f_SpawnStrengthTowerActorsFromPlacementTable(arg0, 0U);
         func_8004D8D8(0xE, 0);
         func_800752B4(0);
         func_80075D24(0x1FFF);
         return;
     case 1:
         if (func_80026AD0(arg0) != 0) {
-            func_8010ACF8(arg0, M2C_FIELD(arg0, u8 *, 3));
+            f_SpawnStrengthTowerActorsFromPlacementTable(arg0, M2C_FIELD(arg0, u8 *, 3));
         }
         if (D_800BF917 != 0xFF) {
             func_80040C00(0x63);
@@ -1696,7 +1696,7 @@ void func_8010C4FC(u8 *a)
 
 extern u16 D_8010C644[][2];
 extern s32 D_1F80021C;
-void f_UpdateStrengthTowerInteriorEntranceActor(s16 a, s16 b)
+void f_PlayStrengthTowerStreamedAudioSegment(s16 a, s16 b)
 {
     s32 base;
     u16 *t;

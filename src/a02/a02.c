@@ -83,20 +83,20 @@ u8 *func_8010A6E8(void)
     return a;
 }
 
-s32 func_8010A73C(u8 *a, s32 b) {
+s32 f_AdvanceA02ActorForwardAndProbeCollision(u8 *a, s32 b) {
     s32 s = (func_80083F50(M2C_FIELD(a, s16 *, 0x56)) * M2C_FIELD(a, s16 *, 0x44)) >> 4;
     s32 c = func_80083E80(M2C_FIELD(a, s16 *, 0x56)) * M2C_FIELD(a, s16 *, 0x44);
 
     M2C_FIELD(a, s32 *, 0x2C) += s;
     M2C_FIELD(a, s32 *, 0x34) -= c >> 4;
     if (b != 0) {
-        return func_8010A7D8(a);
+        return f_ProbeA02ActorForwardSceneCollision(a);
     }
     return 0;
 }
 
 extern s16 D_1F8000C0_65b0[];
-s32 func_8010A7D8(u8 *a) {
+s32 f_ProbeA02ActorForwardSceneCollision(u8 *a) {
     s16 z = (-func_80083E80(M2C_FIELD(a, s16 *, 0x56)) * M2C_FIELD(a, s16 *, 0x80)) >> 12;
     s16 *v;
 
@@ -110,7 +110,7 @@ s32 func_8010A7D8(u8 *a) {
 typedef struct { s16 x, y, z, pad; } AreaSVec;
 extern AreaSVec D_1F8000C0;
 extern s32 D_8012C580[];
-s32 func_8010A868(u8 *a) {
+s32 f_TestActorGroundContactAtCurrentPosition(u8 *a) {
     s16 y;
 
     if (a[0x29] == 0) {
@@ -3225,7 +3225,7 @@ extern s8 D_800BF80D;
 extern u8 **D_1F800154;
 extern u8 D_1F80015C;
 extern u8 D_1F800183;
-/* func_80112654, inlined */
+/* f_TryStartCoalMiningTownExitWarp, inlined */
 static inline void inl_80112654(u8 *a) {
     s8 *g;
 
@@ -3353,7 +3353,7 @@ void func_801122A4(void) {
     inl_80112654(g);
 }
 
-void func_80112654(u8 *a) {
+void f_TryStartCoalMiningTownExitWarp(u8 *a) {
     s8 *g;
 
     if (a[0x17B] == 0) {
@@ -3368,7 +3368,7 @@ void func_80112654(u8 *a) {
     }
 }
 
-void func_801126DC(u8 *a) {
+void f_StartCoalMiningTownExitWarpAtBoundary(u8 *a) {
     if (M2C_FIELD(a, s16 *, 0x2E) > 0x2710 && M2C_FIELD(a, s16 *, 0x36) < 0xAF0) {
         D_1F800236 = 1;
         D_1F800137 = 2;
@@ -3747,7 +3747,7 @@ void f_SpawnCoalMiningTownSceneActorsFromPlacementTable(u8 *a, s32 mode)
     } while (e[0] != 0xFF);
 }
 
-INCLUDE_ASM("asm/a02/nonmatchings/a02", func_8011321C);
+INCLUDE_ASM("asm/a02/nonmatchings/a02", f_UpdateCoalMiningTownAmbientAnimation);
 
 extern u8 D_800BF816;
 extern u8 D_800BF8BE;
@@ -3912,7 +3912,7 @@ void func_80113628(void) {
     D_800BF544_37fb += 0xC;
 }
 
-void func_80113824(void *arg0) {
+void f_UpdateCoalMiningTownSceneController(void *arg0) {
     u8 temp_v1;
 
     temp_v1 = M2C_FIELD(arg0, u8 *, 4);
@@ -3921,14 +3921,14 @@ void func_80113824(void *arg0) {
         M2C_FIELD(arg0, u8 *, 4) = 1U;
         f_SpawnCoalMiningTownSceneActorsFromPlacementTable(arg0, 0U);
         func_8004D8D8(5, 0);
-        func_8011321C(0);
+        f_UpdateCoalMiningTownAmbientAnimation(0);
         return;
     case 1:
         if (func_80112D08(arg0) != 0) {
             f_SpawnCoalMiningTownSceneActorsFromPlacementTable(arg0, M2C_FIELD(arg0, u8 *, 3));
         }
         func_80026A68(arg0);
-        func_8011321C(1);
+        f_UpdateCoalMiningTownAmbientAnimation(1);
         return;
     case 3:
         func_8007ADD0(arg0);
@@ -5246,7 +5246,7 @@ void func_801167C4(u8 *a, s32 ang) {
 }
 
 extern u8 *D_80129B6C[];
-void func_801168A0(u8 *t, s32 i)
+void f_ApplyCoalMiningTownInteriorPlacementTransform(u8 *t, s32 i)
 {
     u8 *p;
     u32 o;
@@ -5285,7 +5285,7 @@ void func_80116918(u8 *a) {
 }
 
 extern s16 D_80129C04[];
-/* func_80117658, inlined */
+/* f_MapCoalMiningTownInteriorIdToVariant, inlined */
 static inline s32 inl_80117658(s32 k) {
     s32 r = 0;
 
@@ -5701,7 +5701,7 @@ s32 func_801175D0(u8 *a) {
     return r;
 }
 
-s32 func_80117658(s32 k) {
+s32 f_MapCoalMiningTownInteriorIdToVariant(s32 k) {
     s32 r = 0;
 
     if (k == 5) {
@@ -7000,7 +7000,7 @@ s32 func_80119F78(u8 *a) {
     return 0;
 }
 
-s32 func_8011A010(u8 *a) {
+s32 f_ClassifyLowPurityOreInteractionItem(u8 *a) {
     if (a[3] == 2 && M2C_FIELD(a, s16 *, 0x62) == 0) {
         if ((u16)(M2C_FIELD(a, u16 *, 0x60) - 0x81) < 2) {
             return 3;
@@ -7011,7 +7011,7 @@ s32 func_8011A010(u8 *a) {
 }
 
 extern u8 D_800BF9EB;
-s32 func_8011A058(u8 *a) {
+s32 f_ClassifyClayInteractionItem(u8 *a) {
     if (a[3] == 2 && M2C_FIELD(a, s16 *, 0x62) == 0) {
         if (M2C_FIELD(a, s16 *, 0x60) == 0x4A) {
             return 3;
@@ -7021,7 +7021,7 @@ s32 func_8011A058(u8 *a) {
     return 2;
 }
 
-s32 func_8011A098(u8 *a) {
+s32 f_ClassifyMinersRingInteractionItem(u8 *a) {
     if (a[3] == 2 && M2C_FIELD(a, s16 *, 0x62) == 0) {
         if (M2C_FIELD(a, s16 *, 0x60) == 0x93) {
             return 3;
@@ -7031,7 +7031,7 @@ s32 func_8011A098(u8 *a) {
     return 2;
 }
 
-s32 func_8011A0D8(u8 *a) {
+s32 f_ClassifyBigSteakInteractionItem(u8 *a) {
     if (a[3] != 3) {
         return 2;
     }
@@ -7240,7 +7240,7 @@ void f_UpdateLetsMakeAPotSequence(u8 *a) {
             break;
         case 5:
             U_d0c0(a, 0x32) += 0x10;
-            if (func_8010A868(a) != 0) {
+            if (f_TestActorGroundContactAtCurrentPosition(a) != 0) {
                 func_80027144(*(s32 *)(*(u8 **)(a + 0xC0) + 0x40), a + 0x2C, 0x980, 0x15);
                 func_80074590(0xC, 0, 0);
                 func_800521F4(0, 0x81, 0, 4);
@@ -7283,7 +7283,7 @@ static inline void inl_8011AB34(u8 *a) {
         M2C_FIELD(a, s16 *, 0x4C) = 0x20;
     }
 }
-void func_8011A8D4(u8 *a) {
+void f_UpdateClayPotAndSpatulaPropActor(u8 *a) {
     switch (a[4]) {
     case 0:
         a[4] = 1;
@@ -7333,7 +7333,7 @@ void func_8011A8D4(u8 *a) {
     }
 }
 
-void func_8011A8D4();
+void f_UpdateClayPotAndSpatulaPropActor();
 s32 func_8011AAC0(u8 *a) {
     u8 t;
     u8 *p = func_80072DDC(0, 129, 4, 36);
@@ -7345,7 +7345,7 @@ s32 func_8011AAC0(u8 *a) {
     M2C_FIELD(p, s16 *, 0x32) = -2090;
     M2C_FIELD(p, s16 *, 0x36) = 6050;
     t = a[0x5E];
-    M2C_FIELD(p, void **, 0x1C) = func_8011A8D4;
+    M2C_FIELD(p, void **, 0x1C) = f_UpdateClayPotAndSpatulaPropActor;
     p[0x3] = t;
     return 1;
 }
@@ -7818,7 +7818,7 @@ void func_8011B904(u8 *a)
 
 extern u8 D_800BFA02;
 extern s16 D_8012A208_7930[];
-void func_8011BACC(u8 *a) {
+void f_UpdateGranLinkedActorBounceMotion(u8 *a) {
     s16 *t;
     s32 lim;
 
@@ -7853,7 +7853,7 @@ void func_8011BACC(u8 *a) {
 }
 
 extern u8 D_800BF9FA;
-void func_8011BC0C(u8 *a)
+void f_UpdateGranLinkedActorByQuestProgress(u8 *a)
 {
     u8 *p;
     u8 *h;
@@ -7862,7 +7862,7 @@ void func_8011BC0C(u8 *a)
     case 0:
         switch (D_800BF9FA) {
         case 1:
-            func_8011BACC(a);
+            f_UpdateGranLinkedActorBounceMotion(a);
             break;
         case 2:
             p = *(u8 **)(a + 0x10);
@@ -7877,7 +7877,7 @@ void func_8011BC0C(u8 *a)
         h = (u8 *)&D_800BF870;
         switch (h[0x18A]) {
         case 3:
-            func_8011BACC(a);
+            f_UpdateGranLinkedActorBounceMotion(a);
             break;
         case 4:
             p = *(u8 **)(a + 0x10);
@@ -7915,7 +7915,7 @@ void func_8011BC0C(u8 *a)
 }
 
 extern u16 D_8012A208[];
-void func_8011BE48(u8 *a) {
+void f_UpdateGranLinkedActorLifecycle(u8 *a) {
     s32 one = 1;
     u16 *p;
     u16 k;
@@ -7946,7 +7946,7 @@ void func_8011BE48(u8 *a) {
             a[4] = 3;
             break;
         }
-        func_8011BC0C(a);
+        f_UpdateGranLinkedActorByQuestProgress(a);
         if (func_8007778C(a)) {
             func_800517F8(a);
         }
@@ -7958,12 +7958,12 @@ void func_8011BE48(u8 *a) {
     }
 }
 
-void func_8011BE48();
-u8 *func_8011BF84(u8 *a, s32 b) {
+void f_UpdateGranLinkedActorLifecycle();
+u8 *f_SpawnGranLinkedActor(u8 *a, s32 b) {
     u8 *p = func_8007A980(1, 4, 0);
 
     if (p != NULL) {
-        M2C_FIELD(p, void **, 0x1C) = func_8011BE48;
+        M2C_FIELD(p, void **, 0x1C) = f_UpdateGranLinkedActorLifecycle;
         p[2] = 0x28;
         p[3] = b;
         M2C_FIELD(p, u8 **, 0x10) = a;
@@ -7982,7 +7982,7 @@ void func_8011BFF4(void *arg0, void *arg1, s16 arg2, s32 arg3) {
     M2C_FIELD(arg0, s16 *, 0x32) = (s16) (arg3 + ((s32) (M2C_FIELD(M2C_FIELD(arg1, void **, 0xD0), s32 *, 0x30) + M2C_FIELD(M2C_FIELD(arg1, void **, 0xDC), s32 *, 0x30)) / 2));
 }
 
-void func_8011C100(u8 *a)
+void f_UpdateBigPieceOfMeatPickup(u8 *a)
 {
     u8 *g;
 
@@ -8105,9 +8105,9 @@ extern s32 D_800ECF58[];
 extern u8 D_801290E0[];
 extern u8 D_80139240_0000[];
 extern u8 D_8012A214[];
-void func_8011C9C8(u8 *a);
-void func_8011CA78(void *arg0);
-void func_8011C52C(u8 *a)
+void f_InitializeStarvingCharlesState(u8 *a);
+void f_UpdateStarvingCharlesInteraction(void *arg0);
+void f_UpdateCharlesActor(u8 *a)
 {
     s32 v;
     s32 k;
@@ -8142,7 +8142,7 @@ void func_8011C52C(u8 *a)
             func_80041718(a, 0x58, 0);
             break;
         case 1:
-            func_8011C9C8(a);
+            f_InitializeStarvingCharlesState(a);
             break;
         }
         a[0x7B] = 0x29;
@@ -8158,7 +8158,7 @@ void func_8011C52C(u8 *a)
             f_UpdateFreedCharlesSequence(a);
             break;
         case 1:
-            func_8011CA78(a);
+            f_UpdateStarvingCharlesInteraction(a);
             break;
         }
         func_800518FC(a);
@@ -8177,7 +8177,7 @@ extern u8 D_800A3E58[];
 extern u8 D_800BFAFD;
 extern s16 D_800E7ED6;
 extern u8 *D_8012A570;
-void func_8011C710(u8 *a) {
+void f_RunStarvingCharlesBakedBananaResponse(u8 *a) {
     if (a[0x71] == 0xFF) {
         switch (a[0x5E]) {
         case 0:
@@ -8243,14 +8243,14 @@ s32 func_8011C810(u8 *a) {
     return 0;
 }
 
-void func_8011C52C();
+void f_UpdateCharlesActor();
 u8 *func_8011C94C(s32 arg0, s8 arg1) {
     void *temp_v0;
 
     temp_v0 = func_8007A980(3, 9, 0);
     M2C_FIELD(temp_v0, s8 *, 2) = 1;
     M2C_FIELD(temp_v0, s8 *, 3) = arg1;
-    M2C_FIELD(temp_v0, M2C_UNK **, 0x1C) = (M2C_UNK *)func_8011C52C;
+    M2C_FIELD(temp_v0, M2C_UNK **, 0x1C) = (M2C_UNK *)f_UpdateCharlesActor;
     M2C_FIELD(temp_v0, u8 *, 0x28) = (u8) (M2C_FIELD(temp_v0, u8 *, 0x28) | 0x80);
     return temp_v0;
 }
@@ -8262,7 +8262,7 @@ s32 func_8011C9A0(u8 *a) {
 }
 
 extern u8 D_8012A3C0[];
-void func_8011C9C8(u8 *a) {
+void f_InitializeStarvingCharlesState(u8 *a) {
     GameState *g;
 
     func_80051B04(M2C_FIELD(a, u8 **, 0xD0), 0x13, 0x10);
@@ -8270,7 +8270,7 @@ void func_8011C9C8(u8 *a) {
     func_80040CDC(a, D_80139240_0000, D_8012A3C0);
     func_80041718(a, 0x2D, 0);
     M2C_FIELD(a, s16 *, 0x56) = 0xA00;
-    func_80126C18(a);
+    f_SnapActorToFloorByVerticalSweep(a);
     g = &D_800BF870;
     if (g->pad1[0xAB] == 0) {
         a[0x5E] = 0;
@@ -8281,7 +8281,7 @@ void func_8011C9C8(u8 *a) {
     }
 }
 
-void func_8011CA78(void *arg0) {
+void f_UpdateStarvingCharlesInteraction(void *arg0) {
     u8 temp_v1;
 
     func_80041098();
@@ -8289,21 +8289,21 @@ void func_8011CA78(void *arg0) {
     temp_v1 = M2C_FIELD(arg0, u8 *, 5);
     switch (temp_v1) {                              /* irregular */
     case 0:
-        func_8011CB20(arg0);
+        f_BeginStarvingCharlesItemUse(arg0);
         return;
     case 1:
         f_AdvanceStarvingCharlesDialogue(arg0);
         return;
     case 2:
-        func_8011C710(arg0);
+        f_RunStarvingCharlesBakedBananaResponse(arg0);
         return;
     case 3:
-        func_8011CCD0(arg0);
+        f_GrantBananaAfterFeedingCharles(arg0);
         return;
     }
 }
 
-void func_8011CB20(u8 *a) {
+void f_BeginStarvingCharlesItemUse(u8 *a) {
     s32 k = a[0x2B];
     u8 *g;
     u8 *p;
@@ -8359,7 +8359,7 @@ void f_AdvanceStarvingCharlesDialogue(u8 *a) {
     }
 }
 
-void func_8011CCD0(void *arg0) {
+void f_GrantBananaAfterFeedingCharles(void *arg0) {
     if (M2C_FIELD(arg0, u8 *, 0x71) == 0xFF) {
         func_8004D4F4(0x85, 1);
         M2C_FIELD(arg0, s8 *, 0x5E) = 1;
@@ -8415,9 +8415,9 @@ s32 f_RunTabbyHouseResidentConversation(u8 *a) {
     return 0;
 }
 
-INCLUDE_ASM("asm/a02/nonmatchings/a02", func_8011CE8C);
+INCLUDE_ASM("asm/a02/nonmatchings/a02", f_UpdateA02BoundedNpcWander);
 
-void func_8011D390(u8 *a) {
+void f_UpdateTabbyHouseResidentInteraction(u8 *a) {
     switch (a[5]) {
     case 0:
         if (func_8007778C(a) != 0) {
@@ -8449,7 +8449,7 @@ void func_8011D390(u8 *a) {
                 func_80041768(a, a[0x7B], 8);
                 a[5] = 0;
             } else {
-                func_8011CE8C(a);
+                f_UpdateA02BoundedNpcWander(a);
             }
         }
         break;
@@ -8459,7 +8459,7 @@ void func_8011D390(u8 *a) {
 extern u8 D_80129158[];
 extern s32 D_8012AD0C[];
 extern u8 D_800BFA05;
-s32 func_80126C18(u8 *a);
+s32 f_SnapActorToFloorByVerticalSweep(u8 *a);
 void func_8011D4E8(u8 *a)
 {
     s32 *t;
@@ -8500,7 +8500,7 @@ void func_8011D4E8(u8 *a)
         }
         func_80040CDC(a, D_80139240_0000, M2C_FIELD(M2C_FIELD(a, u8 **, 0x14), u8 **, 0xC));
         func_80041718(a, a[0x7B], 0);
-        func_80126C18(a);
+        f_SnapActorToFloorByVerticalSweep(a);
         a[4]++;
         break;
     case 1:
@@ -8526,7 +8526,7 @@ void func_8011D4E8(u8 *a)
                 break;
             }
         } else {
-            func_8011D390(a);
+            f_UpdateTabbyHouseResidentInteraction(a);
         }
         if (a[1] != 0) {
             func_800518FC(a);
@@ -8963,7 +8963,7 @@ void func_8011E674(u8 *a) {
         func_80042354(1, 1);
         a[5] = 1;
     } else if (D_1F800137 == 0) {
-        func_8011CE8C(a);
+        f_UpdateA02BoundedNpcWander(a);
     }
 }
 
@@ -9239,7 +9239,7 @@ void func_8011EF70(void *arg0) {
         return;
     }
     if (M2C_FIELD(arg0, u8 *, 0x5E) == 2) {
-        func_8011CE8C();
+        f_UpdateA02BoundedNpcWander();
     }
 }
 
@@ -9388,7 +9388,7 @@ void func_8011F23C(u8 *a) {
             func_80041768(a, a[0x7B], 8);
             a[5] = 0;
         } else {
-            func_8011CE8C(a);
+            f_UpdateA02BoundedNpcWander(a);
         }
         break;
     case 2:
@@ -10026,7 +10026,7 @@ void func_8012067C(u8 *a) {
 #define ANIM_START(a, anim) ({ s32 _r; if (func_8007778C(a) && (a)[0x2B] == 3) { func_80040D68(a, anim); (a)[0x70] = 2; _r = 1; } else { _r = 0; } _r; })
 extern u8 D_800A3D08;
 extern u8 D_8012B670;
-void func_80120718(u8 *a) {
+void f_RunGranTabbyHouseDialogue(u8 *a) {
     switch (a[5]) {
     case 0:
         if (D_800BF8C1 == 0xFF) {
@@ -10063,8 +10063,8 @@ extern u8 D_8012B688;
 extern u8 D_8012B7E0;
 extern u8 D_8012B8A8;
 extern u8 D_8012B918;
-s32 func_80126C18(u8 *a);
-void func_80120848(u8 *a) {
+s32 f_SnapActorToFloorByVerticalSweep(u8 *a);
+void f_RunGranEndOfPipeArrivalSequence(u8 *a) {
     switch (a[5]) {
     case 0:
         if (D_1F800137 == 0) {
@@ -10091,7 +10091,7 @@ void func_80120848(u8 *a) {
                 *(s16 *)(a + 0x32) = -0x1011;
                 *(s16 *)(a + 0x36) = 0x2648;
                 *(s16 *)(a + 0x56) = 0;
-                func_80126C18(a);
+                f_SnapActorToFloorByVerticalSweep(a);
                 func_80040D68(a, &D_8012B7E0);
                 break;
             case 2:
@@ -10132,7 +10132,7 @@ static inline s32 func_80120A3C_start(u8 *a) {
     }
     return 0;
 }
-void func_80120A3C(u8 *a) {
+void f_RunGranBuryItInTheSandFollowup(u8 *a) {
     switch (a[5]) {
     case 0:
         if (func_80120A3C_start(a)) {
@@ -10179,7 +10179,7 @@ void func_80120A3C(u8 *a) {
 }
 
 extern u8 D_8012B9F8;
-void func_80120BE0(u8 *a) {
+void f_RunGranMode2DepartureSequence(u8 *a) {
     switch (a[5]) {
     case 0:
         if (ANIM_START(a, &D_8012B650)) {
@@ -10282,7 +10282,7 @@ static inline void func_80120F70_aim(u8 *a, u8 *e, s32 z, s32 x) {
     func_80041438(o, (s16)func_80085690(*(s16 *)(o + 0x36) - z, x - *(s16 *)(o + 0x2E)), 0x120);
     func_80041438(e, (s16)func_80085690(*(s16 *)(e + 0x36) - z, x - *(s16 *)(e + 0x2E)), 0x120);
 }
-void func_80120F70(u8 *a) {
+void f_RunGranTrolleyRailRepairCutscene(u8 *a) {
     u8 *e = D_800E7E80;
     u8 *q;
 
@@ -10358,7 +10358,7 @@ void func_80120F70(u8 *a) {
 }
 
 extern u8 D_8012BFA4;
-void func_80121268(u8 *a) {
+void f_RunGranLateProgressDialogue(u8 *a) {
     switch (a[5]) {
     case 0:
         if (ANIM_START(a, &D_800A3D08)) {
@@ -10394,7 +10394,7 @@ void func_80121268(u8 *a) {
 }
 
 extern u8 D_80129258[];
-s32 func_80126C18(u8 *a);
+s32 f_SnapActorToFloorByVerticalSweep(u8 *a);
 void f_UpdateGranActor(u8 *a)
 {
     switch (a[4]) {
@@ -10435,11 +10435,11 @@ void f_UpdateGranActor(u8 *a)
                 a[0xBF] = 1;
                 break;
             }
-            func_8011BF84(a, 0);
+            f_SpawnGranLinkedActor(a, 0);
             break;
         case 2:
             M2C_FIELD(a, s16 *, 0x56) = 0;
-            func_8011BF84(a, 1);
+            f_SpawnGranLinkedActor(a, 1);
             break;
         case 3:
             M2C_FIELD(a, s16 *, 0x56) = 0x400;
@@ -10450,33 +10450,33 @@ void f_UpdateGranActor(u8 *a)
             M2C_FIELD(a, s16 *, 0x56) = 0xC00;
             break;
         }
-        func_80126C18(a);
+        f_SnapActorToFloorByVerticalSweep(a);
         a[5] = 0;
         a[4]++;
         break;
     case 1:
         switch (a[3]) {
         case 0:
-            func_80120718(a);
+            f_RunGranTabbyHouseDialogue(a);
             break;
         case 1:
             switch (a[0xBF]) {
             case 0:
-                func_80120848(a);
+                f_RunGranEndOfPipeArrivalSequence(a);
                 break;
             case 1:
-                func_80120A3C(a);
+                f_RunGranBuryItInTheSandFollowup(a);
                 break;
             }
             break;
         case 2:
-            func_80120BE0(a);
+            f_RunGranMode2DepartureSequence(a);
             break;
         case 3:
-            func_80120F70(a);
+            f_RunGranTrolleyRailRepairCutscene(a);
             break;
         case 4:
-            func_80121268(a);
+            f_RunGranLateProgressDialogue(a);
             break;
         }
         if (a[1] != 0) {
@@ -10549,7 +10549,7 @@ extern s32 D_800ECFC0;
 extern u8 D_800BF90E;
 extern u8 D_801292D0[];
 extern u8 D_801293C8[];
-void func_801217A0(u8 *a) {
+void f_InitializeWheresMySonAndGetwellPlantActor(u8 *a) {
     s32 r;
 
     *(s32 *)(a + 0x3C) = D_800ECF90;
@@ -10603,7 +10603,7 @@ void func_801217A0(u8 *a) {
 extern void *D_8012C248[];
 extern u8 D_800BF9DA;
 extern u8 D_8012BFC8[];
-void func_80121948(u8 *a) {
+void f_BeginWheresMySonOrGetwellPlantDialogue(u8 *a) {
     u8 *g;
 
     if (a[0x2B] == 3) {
@@ -10648,12 +10648,12 @@ void func_80121948(u8 *a) {
     }
 }
 
-void func_80121BB4(u8 *a);
-void func_80121C10(u8 *a);
-void func_80121AA4(u8 *a) {
+void f_LoadWheresMySonOrGetwellPlantResponseScript(u8 *a);
+void f_CompleteWheresMySonOrGetwellPlantResponse(u8 *a);
+void f_UpdateWheresMySonAndGetwellPlantActor(u8 *a) {
     switch (a[4]) {
     case 0:
-        func_801217A0(a);
+        f_InitializeWheresMySonAndGetwellPlantActor(a);
         break;
     case 1:
         a[1] = 1;
@@ -10662,13 +10662,13 @@ void func_80121AA4(u8 *a) {
         func_8004190C(a);
         switch (a[5]) {
         case 0:
-            func_80121948(a);
+            f_BeginWheresMySonOrGetwellPlantDialogue(a);
             break;
         case 1:
-            func_80121BB4(a);
+            f_LoadWheresMySonOrGetwellPlantResponseScript(a);
             break;
         case 2:
-            func_80121C10(a);
+            f_CompleteWheresMySonOrGetwellPlantResponse(a);
             break;
         }
         func_800518FC(a);
@@ -10682,7 +10682,7 @@ void func_80121AA4(u8 *a) {
     }
 }
 
-void func_80121BB4(u8 *a)
+void f_LoadWheresMySonOrGetwellPlantResponseScript(u8 *a)
 {
     if (a[0x71] == 0xFF) {
         func_80040D68(a, D_8012C248[a[0x5E]]);
@@ -10691,7 +10691,7 @@ void func_80121BB4(u8 *a)
     }
 }
 
-void func_80121C10(u8 *a) {
+void f_CompleteWheresMySonOrGetwellPlantResponse(u8 *a) {
     if (a[0x71] == 0xFF) {
         switch (a[0x5E]) {
         case 3:
@@ -11009,7 +11009,7 @@ void func_80122404(u8 *a) {
             a[5] = one;
             break;
         }
-        func_8011CE8C(a);
+        f_UpdateA02BoundedNpcWander(a);
         if (a[6] == 3 && !(D_1F80017C & 0x1F) && !(func_8009A450() & 3)) {
             func_80041768(a, 0x14, 4);
         }
@@ -11058,7 +11058,7 @@ void func_801225EC(u8 *a) {
 
 extern u8 D_80129348[];
 extern u8 D_8012C5A4[];
-s32 func_80126C18(u8 *a);
+s32 f_SnapActorToFloorByVerticalSweep(u8 *a);
 void func_80122728(u8 *a)
 {
     switch (a[4]) {
@@ -11101,7 +11101,7 @@ void func_80122728(u8 *a)
             M2C_FIELD(a, s16 *, 0x56) = 0xC00;
             break;
         }
-        func_80126C18(a);
+        f_SnapActorToFloorByVerticalSweep(a);
         func_80041718(a, a[0x7B], 0);
         a[4]++;
         break;
@@ -12847,8 +12847,8 @@ s32 func_80126240(u8 *a) {
         }
         U16_5dc5(a, 0x2E) = U16_5dc5(w, 4) - H16(a, 0x44) * H16(a, 0x48) / 4096;
         U16_5dc5(a, 0x36) = U16_5dc5(w, 6) - H16(a, 0x44) * H16(a, 0x4C) / 4096;
-        func_8010A73C(a, 1);
-        if (func_8010A868(a) != 0) {
+        f_AdvanceA02ActorForwardAndProbeCollision(a, 1);
+        if (f_TestActorGroundContactAtCurrentPosition(a) != 0) {
             if (H16(a, 0x50) > 0x2800) {
                 func_80074590(3, 0, 0);
             }
@@ -13023,14 +13023,14 @@ s32 func_80126968(u8 *a)
     return 0;
 }
 
-s32 func_80126C18(u8 *a) {
+s32 f_SnapActorToFloorByVerticalSweep(u8 *a) {
     s16 y = M2C_FIELD(a, s16 *, 0x32);
     s32 i;
 
     a[0x29] = 0;
     M2C_FIELD(a, s16 *, 0x32) = y - 0x80;
     for (i = 0; i < 200; i++) {
-        if (func_8010A868(a) != 0) {
+        if (f_TestActorGroundContactAtCurrentPosition(a) != 0) {
             a[0x29] = 0;
             return 1;
         }
@@ -13040,7 +13040,7 @@ s32 func_80126C18(u8 *a) {
     return 0;
 }
 
-s32 func_80126C94(u8 *a) {
+s32 f_ApplyActorInteriorTransitionRequest(u8 *a) {
     u16 f;
     s16 g;
 
@@ -13307,7 +13307,7 @@ void func_80127860(u8 *p) {
 typedef struct { u8 pad[0xC0]; u8 *parts[1]; } PartsOwner;
 typedef struct { s16 v[4]; } PartInit;
 extern PartInit D_80138A08[];
-s32 func_801278D8(PartsOwner *a)
+s32 f_InitializeBlastTheRockActor(PartsOwner *a)
 {
     s32 i;
     u8 *q;
@@ -13356,7 +13356,7 @@ void f_UpdateBlastTheRockSequence(u8 *a)
     switch (a[5]) {
     case 0:
         W16(0x32) += 8;
-        if (func_8010A868(a) != 0) {
+        if (f_TestActorGroundContactAtCurrentPosition(a) != 0) {
             a[5]++;
         }
         break;
@@ -13448,13 +13448,13 @@ void f_UpdateBlastTheRockSequence(u8 *a)
 }
 
 extern u16 D_80138A18[];
-void func_80127EDC(u8 *a) {
+void f_UpdateBlastTheRockActor(u8 *a) {
     s32 one = 1;
     s32 i;
 
     switch (a[4]) {
     case 0:
-        if (func_801278D8(a) == 0) {
+        if (f_InitializeBlastTheRockActor(a) == 0) {
             *(s16 *)(a + 0x80) = 0x50;
             *(s16 *)(a + 0x82) = 0xA0;
             *(s16 *)(a + 0x84) = 0x96;
@@ -13511,7 +13511,7 @@ void func_80128034(u8 *a, void *b) {
         if (I16(0x4A) < 0x3000) {
             W16(0x4A) += W16(0x50);
         }
-        if (a[0x29] == 0 && func_8010A868(a) == 0) {
+        if (a[0x29] == 0 && f_TestActorGroundContactAtCurrentPosition(a) == 0) {
             break;
         }
         I16(0x4A) = 0;
