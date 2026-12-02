@@ -4192,7 +4192,75 @@ u32 *func_80114E70(u32 *f, u32 *ot, s32 n)
     return f;
 }
 
-INCLUDE_ASM("asm/a0f/nonmatchings/a0f", func_80115364);
+typedef struct { s16 x, y, w, h; } T2Rect;
+extern s16 D_80120928;
+extern s16 D_8012092A;
+extern s16 D_80120932;
+extern s16 D_80120934;
+#define TWA(INIT, p, r, X, Y, W, H) do { INIT; (r).x = (X); (r).y = (Y); (r).w = (W); (r).h = (H); (p)[3] = 2; *(u32 *)((p) + 4) = 0xE2000000 | (((u8)(r).y >> 3) << 15) | (((u8)(r).x >> 3) << 10) | ((((-(r).h) & 0xFF) >> 3) << 5) | (((-(r).w) & 0xFF) >> 3); *(u32 *)((p) + 8) = 0; } while (0)
+#define TWB(INIT, p, r, X, Y, W, H) do { INIT; (r).w = (W); (r).h = (H); (r).x = (X); (r).y = (Y); (p)[3] = 2; *(u32 *)((p) + 4) = 0xE2000000 | (((u8)(r).y >> 3) << 15) | (((u8)(r).x >> 3) << 10) | ((((-(r).h) & 0xFF) >> 3) << 5) | (((-(r).w) & 0xFF) >> 3); *(u32 *)((p) + 8) = 0; } while (0)
+#define T2_Link(p, k, c)                                                                                                   do {                                                                                                                       u32 *o_ = D_800ED8C8;                                                                                                  *(u32 *)(p) = o_[k] | (c);                                                                                             o_[k] = (u32)(p);                                                                                                  } while (0)
+
+void func_80115364(u8 *a)
+{
+    T2Rect r;
+    u8 *p;
+    u16 *i;
+    u16 *end;
+    u32 *ot;
+    u32 *tbl;
+    u32 *e;
+    u32 w;
+    s16 v;
+    u8 *p_f;
+
+    if (a[6] != 0) {
+        TWA(p = D_800BF544, p, r, 0, 0, 0, 0);
+        do { T2_Link(p, 0x7FB, 0x02000000); } while (0);
+        p += 0xC;
+        TWA(, p, r, 0, 0, 0, 0);
+        T2_Link(p, 0x7FD, 0x02000000);
+        p += 0xC;
+        i = (u16 *)(a + 0x10);
+        D_800BF544 = p;
+        ot = D_800ED8C8;
+        tbl = *(u32 **)(a + 0xC);
+        end = (u16 *)(a + 0x10 + a[6] * 2);
+        gte_SetRotMatrix(&D_1F8000F8);
+        gte_SetTransMatrix(&D_1F8000F8);
+        for (; i < end; i++) {
+            e = tbl + *i;
+            w = *e;
+            e = func_80114A5C(e + 1, ot, w & 0xFF);
+            w >>= 16;
+            func_80114E70(e, ot, w & 0xFF);
+        }
+        TWB(p_f = D_800BF544, p_f, r, D_80120928, D_8012092A, 0x40, 0x40);
+        do { do { T2_Link(p_f, 0x7FB, 0x02000000); } while (0); } while (0);
+        TWB(p_f += 0xC, p_f, r, D_80120932, D_80120934, 0x40, 0x40);
+        T2_Link(p_f, 0x7FD, 0x02000000);
+        p_f += 0xC;
+        D_800BF544 = p_f;
+        if ((D_80120928 += 0x40) >= 0xC0) {
+            D_80120928 -= 0xC0;
+            if ((D_8012092A += 0x40) >= 0xC0) {
+                D_8012092A -= 0xC0;
+            }
+        }
+        *(u16 *)&D_8012092E = (*(u16 *)&D_8012092E - 2) & 0x3F;
+        *(u16 *)&D_80120930 &= 0x3F;
+        if (D_1F80017C & 1) {
+            if ((D_80120932 += 0x40) >= 0xC0) {
+                D_80120932 -= 0xC0;
+                if ((D_80120934 += 0x40) >= 0xC0) {
+                    D_80120934 -= 0xC0;
+                }
+            }
+            *(u16 *)&D_80120938 = (*(u16 *)&D_80120938 - 1) & 0x3F;
+            *(u16 *)&D_8012093A &= 0x3F;
+        }
+    }
+}
 
 #define T2_ldv3t(r0)                                                                                                   \
     __asm__ volatile("lwc2 $0, 0x10(%0);"                                                                              \
