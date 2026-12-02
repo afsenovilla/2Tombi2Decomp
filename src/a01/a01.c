@@ -10619,7 +10619,57 @@ void func_80127560(void *arg0) {
     M2C_FIELD(arg0, s16 *, 0x36) = 0x2340;
 }
 
-INCLUDE_ASM("asm/a01/nonmatchings/a01", func_8012757C);
+extern u8 D_800E807E_77d6;
+
+s32 func_8012757C(u8 *a)
+{
+    s32 v;
+
+    switch (a[7]) {
+    case 0:
+        v = H(a, 0x58);
+        if (v == 0) {
+            goto one;
+        }
+        if (v == -0x400) {
+            goto one;
+        }
+        a[7] = 1;
+        H(a, 0x44) = 0;
+    case 1:
+        H(a, 0x44) += 4;
+        if (H(a, 0x44) > 0x20) {
+            H(a, 0x44) = 0x20;
+        }
+        H(a, 0x58) += H(a, 0x44);
+        if (H(a, 0x58) > 0) {
+            H(a, 0x58) = 0;
+            a[7]++;
+        } else {
+            a[0xBF] = 2;
+        }
+        break;
+    case 2:
+        a[7]++;
+        H(a, 0x42) = 8;
+        D_800E807E_77d6 = 1;
+        if (D_800BF80F == 0) {
+            func_80074590(0x84, 0, 0);
+        }
+    case 3:
+        H(P(a, 0xC0), 2) = ((D_1F80017C & 3) - 2) * 12;
+        H(a, 0x42)--;
+        if (H(a, 0x42) == 0) {
+            D_800E807E_77d6 = 0;
+        one:
+            return 1;
+        }
+        break;
+    default:
+        return 0;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/a01/nonmatchings/a01", f_UpdatePipeAreaBridgeMotion);
 
@@ -11825,7 +11875,56 @@ u8 *func_8012B2D8(void) {
 
 INCLUDE_ASM("asm/a01/nonmatchings/a01", func_8012B324);
 
-INCLUDE_ASM("asm/a01/nonmatchings/a01", func_8012B464);
+void func_8012B464(u8 *a)
+{
+    switch (a[4]) {
+    case 0:
+        a[8] = 0;
+        a[9] = 0;
+        a[0] = 1;
+        a[0xB] = 0;
+        a[0x5E] = 0;
+        a[0x29] = 0;
+        a[4]++;
+        switch (a[3]) {
+        case 0:
+            H(a, 0x80) = 0x12C;
+            H(a, 0x82) = 0x258;
+            H(a, 0x84) = 0x1F4;
+            H(a, 0x86) = 0x3E8;
+            a[0x2A] = 0x10;
+            W(a, 0x2C) = 0x37400000;
+            W(a, 0x30) = 0xE6E70000;
+            W(a, 0x34) = 0x3D540000;
+            break;
+        case 1:
+            H(a, 0x80) = 0xC8;
+            H(a, 0x82) = 0x190;
+            H(a, 0x84) = 0x284;
+            H(a, 0x86) = 0x508;
+            a[0x2A] = 0xF;
+            W(a, 0x2C) = 0x30400000;
+            W(a, 0x30) = 0xED9C0000;
+            W(a, 0x34) = 0x3F160000;
+            break;
+        }
+        H(a, 0x60) = a[3];
+        a[3] = 2;
+        func_800517F8(a);
+        break;
+    case 1:
+        if (H(a, 0x60) == 1 && D_800BF816 == 0) {
+            a[4] = 3;
+        } else {
+            func_8007778C(a);
+        }
+        break;
+    case 2:
+    case 3:
+        func_8007A624(a);
+        break;
+    }
+}
 
 void func_8012B5CC(void *arg0) {
     M2C_FIELD(arg0, s16 *, 0x80) = 0x12C;
