@@ -2811,7 +2811,36 @@ s32 f_ResolveTombaInteractiveCylinderContactAdapter(s32 arg0, s32 arg1) {
     return f_ResolveTombaInteractiveCylinderContact(arg0, arg1, M2C_FIELD(arg1, s32 *, 0xC0));
 }
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_ApplyA00ActorPairProximityTurn);
+s32 f_ApplyA00ActorPairProximityTurn(u8 *a, u8 *b, u8 *c)
+{
+    s16 dx, dz;
+    s16 y;
+    s32 t;
+
+    dx = U(a, 0x2E) - U(c, 0x2C);
+    dz = U(a, 0x36) - U(c, 0x34);
+    if ((u16)func_80084080(dx * dx + dz * dz) > H_f12c(a, 0x80) + 0x244) {
+        return 0;
+    }
+    y = U(c, 0x30) - ((func_80083E80(H_f12c(c, 8)) * dz) >> 12) - (U(a, 0x84) + 0x50);
+    if (H_f12c(a, 0x32) < y) {
+        return 0;
+    }
+    if (H_f12c(b, 0x78) != 0) {
+        return 1;
+    }
+    b[0x29] = 4;
+    t = 0x800;
+    if (a[0x5E] != 0) {
+        t = 0x1200;
+    }
+    if (dz > 0) {
+        H_f12c(b, 0x48) = -t;
+    } else {
+        H_f12c(b, 0x48) = t;
+    }
+    return 1;
+}
 
 void f_ResolveActorPairImpactContact(u8 *a, u8 *b)
 {
@@ -12131,7 +12160,41 @@ void f_DrawWindItUpMechanismCable(u8 *a) {
     f_DrawWindItUpCableStrip(a, F16(a, 0xBA));
 }
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_UpdateWindItUpBridgeSequence);
+void f_UpdateWindItUpBridgeSequence(u8 *a)
+{
+    u8 *w;
+
+    switch (a[6]) {
+    case 0:
+        func_80074590(0x1A, 0x1B, 0);
+        func_80051B04(P(a, 0xC0), 0xC, 0xB);
+        a[6]++;
+        break;
+    case 1:
+        if (D_800BF9DD == 0xD) {
+            w = D_800BF808_1760;
+            W_d1fb(a, 0x10) = W_d1fb(w, 0x58);
+            W_d1fb(w, 0x58) = 0;
+            a[6]++;
+        }
+        break;
+    case 2:
+        if (P(a, 0x10) != 0) {
+            H_f12c(P(a, 0xC4), 8) = (U(P(P(a, 0x10), 0x38), 2) << 9) & 0xFFF;
+            H_f12c(P(a, 0xC8), 8) = U(P(a, 0xC4), 8);
+        }
+        if (D_800BF9DD == 0xF) {
+            func_80074590(0x8E, 0, 0xA);
+            a[6]++;
+        }
+        break;
+    case 3:
+        a[5] = 0;
+        a[6] = 0;
+        H_f12c(P(a, 0xCC), 8) = 0;
+        break;
+    }
+}
 
 #define BH(p, o) (*(s16 *)((u8 *)(p) + (o)))
 #define BW(p, o) (*(s32 *)((u8 *)(p) + (o)))

@@ -6892,7 +6892,45 @@ void f_UpdatePipeAreaTrolleyNpcActor(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a01/nonmatchings/a01", func_8011E6D0);
+extern u8 D_801365B4[];
+extern u8 *D_80136798[];
+extern u8 *D_801367B4[];
+
+void func_8011E6D0(u8 *a)
+{
+    u8 *g;
+
+    if (a[0x71] == 0xFF) {
+        switch (a[6]) {
+        case 0:
+            if (a[0x5E] == 0) {
+                g = (u8 *)&D_800BF870;
+                if (g[0x96] == 0xFF) {
+                    a[0x5E]++;
+                } else if (g[0x28A] != 0) {
+                    func_80040D68(a, D_801365B4);
+                    a[0x70] = 1;
+                    break;
+                } else {
+                    func_80040D68(a, D_800A3E58);
+                    a[0x70] = 1;
+                }
+            }
+            a[5] = 0;
+            break;
+        case 1:
+            func_80040D68(a, D_80136798[a[0x5E]]);
+            a[0x70] = 1;
+            a[6]++;
+            break;
+        case 2:
+            func_80040D68(a, D_801367B4[a[0x5E]]);
+            a[0x70] = 1;
+            a[6] = 0;
+            break;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/a01/nonmatchings/a01", func_8011E804);
 
@@ -9709,7 +9747,45 @@ void f_UpdateContactGatedPairedAreaDoorTransition(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a01/nonmatchings/a01", f_RunKainenDoorUnlockEffect);
+extern u8 D_800BFA3E;
+
+s32 f_RunKainenDoorUnlockEffect(u8 *a)
+{
+    s16 pos[6];
+    s32 z[2];
+
+    z[0] = 0;
+    switch (a[5]) {
+    case 0:
+        a[5] = 1;
+        pos[1] = 0x4C2C;
+        pos[3] = -0x7EC;
+        pos[5] = 0x1D60;
+        func_80031470(1, pos, -0x10, z);
+        pos[1] = 0x4CC8;
+        pos[3] = -0x8C3;
+        pos[5] = 0x1D97;
+        func_80031470(1, pos, -0x10, z);
+        pos[1] = 0x4C22;
+        pos[3] = -0x8A3;
+        pos[5] = 0x1CD3;
+        func_80031470(1, pos, -0x10, z);
+        func_80074590(0x2D, -0x18, -0x28);
+        func_80051B04(P(a, 0xC0), 0xC, 0x48);
+        H(a, 0x40) = 0x1E;
+        break;
+    case 1:
+        H(a, 0x40)--;
+        if (H(a, 0x40) == -1) {
+            D_800BFA3E = 3;
+            return 1;
+        }
+        break;
+    default:
+        return 0;
+    }
+    return 0;
+}
 
 #define TH(p, o) (*(s16 *)((u8 *)(p) + (o)))
 static inline void f125548_start(u8 *p) {
@@ -9770,7 +9846,6 @@ extern u8 D_801374C4[];
 extern u8 D_801374D4[];
 extern DoorPt D_801374E4[];
 extern u8 D_800BF9FC;
-extern u8 D_800BFA3E;
 extern u8 D_800BF9DB;
 extern u8 D_800E7FF4;
 void func_8012B324();
