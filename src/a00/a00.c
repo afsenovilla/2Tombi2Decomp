@@ -4329,7 +4329,40 @@ u8 *f_SpawnStarShapedCogPickup(s32 a) {
     return p;
 }
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_UpdateThrownBeachPickup);
+void f_UpdateThrownBeachPickup(u8 *a)
+{
+    switch (a[6]) {
+    case 0:
+        a[6] = 1;
+        if (a[0x47] == 2) {
+            H_f12c(a, 0x44) = 0x100;
+        } else {
+            H_f12c(a, 0x44) = -0x100;
+        }
+        H_f12c(a, 0x4A) = 0x1000;
+        H_f12c(a, 0x50) = 0x200;
+        func_8004766C(a);
+        func_80049760(a);
+        break;
+    case 1:
+        if (a[0x47] == 2) {
+            H_f12c(a, 0x44) -= 4;
+        } else {
+            H_f12c(a, 0x44) += 4;
+        }
+        W_d1fb(a, 0x2C) += (H_f12c(a, 0x48) * H_f12c(a, 0x44)) << 4;
+        W_d1fb(a, 0x30) += H_f12c(a, 0x4A) << 8;
+        W_d1fb(a, 0x34) += (H_f12c(a, 0x4C) * H_f12c(a, 0x44)) << 4;
+        U(a, 0x4A) += U(a, 0x50);
+        func_8004766C(a);
+        if (func_80049250(a, 0, (s16)(U(a, 0x86) - U(a, 0x84))) != 0) {
+            a[6]++;
+        }
+        break;
+    case 2:
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/a00/nonmatchings/a00", f_UpdateA00PickupHandlerCase6);
 
@@ -6175,7 +6208,50 @@ void f_UpdateFeedChicksActorAmbientAnimation(u8 *a)
 
 INCLUDE_ASM("asm/a00/nonmatchings/a00", f_ResolveFeedChicksActorFacingAngle);
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_UpdateFeedChicksActorTilt);
+void f_UpdateFeedChicksActorTilt(u8 *a, s16 dir, s16 mode)
+{
+    switch (mode) {
+    case 1:
+        if (dir == 1) {
+            dir = 2;
+        } else if (dir == 2) {
+            dir = 1;
+        }
+    case 0:
+        if (dir != 0) {
+            if (H_f12c(a, 0x56) == 0) {
+                H_f12c(a, 0x4E) = -0x10;
+            } else if (H_f12c(a, 0x56) == 0x800) {
+                H_f12c(a, 0x4E) = 0x10;
+            } else {
+                H_f12c(a, 0x4E) = 0;
+            }
+            if (dir == 2) {
+                H_f12c(a, 0x4E) = -H_f12c(a, 0x4E);
+            }
+        }
+        H_f12c(a, 0x54) += H_f12c(a, 0x4E);
+        if (H_f12c(a, 0x54) >= 0x100) {
+            H_f12c(a, 0x54) = 0x100;
+        } else if (H_f12c(a, 0x54) < -0xFF) {
+            H_f12c(a, 0x54) = -0x100;
+        }
+        break;
+    case 2:
+        if (H_f12c(a, 0x54) > 0) {
+            H_f12c(a, 0x54) -= 0x30;
+            if (H_f12c(a, 0x54) < 0) {
+                H_f12c(a, 0x54) = 0;
+            }
+        } else if (H_f12c(a, 0x54) < 0) {
+            H_f12c(a, 0x54) += 0x30;
+            if (H_f12c(a, 0x54) > 0) {
+                H_f12c(a, 0x54) = 0;
+            }
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/a00/nonmatchings/a00", f_TryStartFeedChicksActorTombaReaction);
 
