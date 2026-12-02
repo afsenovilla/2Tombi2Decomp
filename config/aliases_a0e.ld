@@ -2,6 +2,7 @@
  * program knows under another name; addresses read off the retail code by tools/libsweep.py. */
 D_1F800000_c2ec = 0x1F800000;
 D_1F800014_c2ec = 0x1F800014;
+D_1F800084_8c7c = 0x1F800084;
 D_1F800090_81f3 = 0x1F800090;
 D_1F80009C = 0x1F80009C;
 D_1F8000D0_3bb0 = 0x1F8000D0;
