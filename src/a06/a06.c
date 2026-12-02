@@ -4941,7 +4941,36 @@ ret2:
     return 2;
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_8011C974);
+s32 func_8011C974(u8 *a)
+{
+    s16 f; s32 g;
+
+    if (a[0x2B] != 0) {
+    *(s16 *)(a + 0x6C) = a[0x2B];
+    f = a[0x47];
+    a[0x2B] = 0;
+    if (f & 4) {
+        a[5] = 2;
+        a[6] = 0;
+    } else {
+        if (*(s16 *)(a + 0x72) != 0) {
+            return 0;
+        }
+        if (!(f & 1)) {
+            if (*(s16 *)(a + 0x6C) == 2) {
+                *(s16 *)(a + 0x48) = -0x2000;
+                *(s16 *)(a + 0x4E) = 0x80;
+            } else {
+                *(s16 *)(a + 0x48) = 0x2000;
+                *(s16 *)(a + 0x4E) = -0x80;
+            }
+            g = *(s16 *)(*(u8 **)(a + 0xC4) + 8); a[5] = 1; a[6] = 1; __asm__ volatile("" :: "r"(g));
+        }
+    }
+    return 1;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/a06/nonmatchings/a06", func_8011CA24);
 
