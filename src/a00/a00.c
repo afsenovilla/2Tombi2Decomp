@@ -10576,7 +10576,60 @@ ret0:
     return 0;
 }
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_IsBarrelSeesawActiveInArea);
+typedef struct { u8 pad[0xC0]; u8 *s[8]; } AS30;
+typedef struct { s16 x, y, z, pad; } SV30;
+#define SL_6a8c(i) (((AS30 *)a)->s[i])
+#define DIFF3(w, j) \
+    w->x = U(SL_6a8c(j), 0x2C) - U(SL_6a8c(0), 0x2C); \
+    w->y = U(SL_6a8c(j), 0x30) - U(SL_6a8c(0), 0x30); \
+    w->z = U(SL_6a8c(j), 0x34) - U(SL_6a8c(0), 0x34)
+
+s32 f_IsBarrelSeesawActiveInArea(u8 *a)
+{
+    SV30 v[3];
+    s32 i;
+    u8 t;
+    SV30 *w;
+    s16 x, y, z;
+
+    if (U(a, 0x60) & 1) {
+        t = D_800E7EAA;
+        if (t < 0xC) {
+            if (U(a, 0x60) & 2) {
+                for (i = 0; i < 3; i++) {
+                    w = i + v; DIFF3(w, i + 1);
+                }
+                if (func_80077A4C(a, v[0].x, v[0].y, v[0].z) || func_80077A4C(a, v[1].x, v[1].y, v[1].z) || func_80077A4C(a, v[2].x, v[2].y, v[2].z)) {
+                    return 1;
+                }
+            } else {
+                if (D_800BF89C != 2 && t == 1) {
+                    return 0;
+                }
+                for (i = 0; i < 2; i++) {
+                    w = i + v; DIFF3(w, i + 1);
+                }
+                if (func_80077A4C(a, v[0].x, v[0].y, v[0].z) || func_80077A4C(a, v[1].x, v[1].y, v[1].z)) {
+                    return 1;
+                }
+            }
+        }
+    } else {
+        t = D_800E7EAA;
+        if (t >= 0xE && t < 0x1C) {
+            if (t >= 0x13 && t < 0x18) {
+                return 1;
+            }
+            v[0].x = x = U(SL_6a8c(2), 0x2C) - U(SL_6a8c(0), 0x2C);
+            v[0].y = y = U(SL_6a8c(2), 0x30) - U(SL_6a8c(0), 0x30);
+            v[0].z = z = U(SL_6a8c(2), 0x34) - U(SL_6a8c(0), 0x34);
+            if (func_80077A4C(a, x, y, z)) {
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
 
 void f_UpdateBarrelLinkedSegmentSequence(AreaPartsOwner *a, s16 k)
 {
@@ -16981,7 +17034,103 @@ void f_HandleTownCreatureActor(u8 *a) {
     }
 }
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_UpdateTownCreatureSpawner);
+typedef struct { u16 pad, x, y, z; u8 id, pad2; u16 w; } TCEnt;
+extern u16 D_1F800160_3621;
+extern TCEnt D_8014BF60[];
+#define T D_8014BF60
+/* f_ClassifyTownCreatureWorldRegion, inlined */
+static inline s32 Region(s32 k, u8 *b)
+{
+    if (k < 4) {
+        return H_f12c(b, 0xA) >= 0x125C;
+    }
+    if (k == 7) {
+        return H_f12c(b, 0xA) >= 0x125C;
+    }
+    if ((u32)(k - 4) < 8) {
+        return 1;
+    }
+    return 2;
+}
+
+void f_UpdateTownCreatureSpawner(u8 *a)
+{
+    u8 *g = D_800E7E80;
+    s32 k;
+    s32 i;
+    TCEnt *t;
+    u8 *c;
+    u8 *p;
+    u8 id;
+    u8 *g_f;
+
+    k = Region(g[0x2A], g + 0x2C);
+    W_d1fb(a, 0x48) = k;
+    if (k != 1) {
+        if (k == 0) {
+            if ((u32)(D_1F800160_3621 - 0x1388) >= 0x1E79) {
+                W_d1fb(a, 0x48) = -1;
+            }
+        }
+    } else {
+        if ((u32)(D_1F800160_3621 - 0x1324) >= 0x14A1) {
+            W_d1fb(a, 0x48) = -1;
+        }
+    }
+    switch (a[5]) {
+    case 0:
+        a[5] = 1;
+    case 1:
+        W_d1fb(a, 0x48) = 0;
+        W_d1fb(a, 0xC) = 0;
+        W_d1fb(a, 0x10) = 0;
+        W_d1fb(a, 0x14) = 0;
+        W_d1fb(a, 0x18) = 0;
+        W_d1fb(a, 0x1C) = 0;
+        H_f12c(a, 0x8) = 0;
+        a[5] = 2;
+    case 2:
+        if (D_800E7EAA >= 0xC) {
+            break;
+        }
+        a[5]++;
+    case 3:
+        g_f = D_800E7E80;
+        if (g_f[0x2A] >= 0xC) {
+            a[5] = 1;
+            break;
+        }
+        for (i = 0; i < 5; i++) {
+            t = &T[i];
+            if (W_d1fb(a + i * 4, 0xC) & 3) {
+                continue;
+            }
+            if (g_f[0x2A] >= 0xC) {
+                continue;
+            }
+            id = t->id;
+            c = func_80072DDC(0, 3, 2, 3);
+            p = c;
+            if (p != 0) {
+                *(void **)(p + 0x1C) = f_HandleTownCreatureActor;
+                p[3] = id;
+                W_d1fb(p, 0x10) = 0;
+                W_d1fb(p, 0x14) = (s32)a;
+            }
+            if (c != 0) {
+                H_f12c(c, 0x2E) = t->x;
+                H_f12c(c, 0x32) = t->y;
+                H_f12c(c, 0x36) = t->z;
+                H_f12c(c, 0x56) = t->w;
+                c += 0x60;
+                U(c, 2) |= 2;
+                W_d1fb(a + i * 4, 0xC) |= 1;
+            }
+            break;
+        }
+        break;
+    }
+}
 
 void f_UpdateCrabBasketCarrierSequence(u8 *a) {
     u8 *q = a + 0x60;
