@@ -10878,7 +10878,26 @@ void f_BeginScriptedBarrelRotation(AreaPartsOwner *a)
     a->pad[6] = 4;
 }
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_UpdateBarrelSeesawSupportHeight);
+void f_UpdateBarrelSeesawSupportHeight(u8 *a)
+{
+    s32 q;
+    s32 k;
+    s32 y;
+
+    q = func_80083F50(H_f12c(P(a, 0xC4), 8));
+    k = H_f12c(a, 0x6A) << 12;
+    q = k / q;
+    k = func_80083E80(H_f12c(P(a, 0xC4), 8));
+    if (k < 0) {
+        k = -k;
+    }
+    k >>= 6;
+    y = q + k;
+    H_f12c(P(a, 0xC8), 4) = -y;
+    if (U(a, 0x60) & 2) {
+        H_f12c(P(a, 0xCC), 4) = y;
+    }
+}
 
 void f_ApplyBarrelSeesawContactImpulse(u8 *a) {
     u8 k = a[0x2B];

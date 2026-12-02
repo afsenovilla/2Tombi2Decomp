@@ -7556,7 +7556,34 @@ void f_ReturnThirstyMinerToIdleScript(u8 *a) {
     }
 }
 
-INCLUDE_ASM("asm/a01/nonmatchings/a01", func_801205E4);
+s32 func_801205E4(u8 *a)
+{
+    switch (a[0x78]) {
+    case 0:
+        H(a, 0x40) = 8;
+        a[0x78]++;
+        break;
+    case 1:
+        if (a[0x79] != 1) {
+            return 0;
+        }
+        if (!(a[0x5E] & 1)) {
+            return 1;
+        }
+        func_80074590(0x92, (s8)a[0x40], 0);
+        H(a, 0x40)++;
+        if (H(a, 0x40) < 0x10) {
+            return 0;
+        }
+        if (!(a[0x5E] & 1) && D_800BF844 != 0) {
+            func_80051B04(P(D_800BF844, 0xC0), 1, 0);
+        }
+        return 1;
+    default:
+        return 0;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/a01/nonmatchings/a01", func_801206D8);
 
@@ -8490,7 +8517,30 @@ s32 func_80122E3C(u8 *a) {
     return func_80077768((s16)func_80085690(-dz, dx), M2C_FIELD(a, s16 *, 0x60), 0);
 }
 
-INCLUDE_ASM("asm/a01/nonmatchings/a01", func_80122EA8);
+s32 func_80122EA8(u8 *a)
+{
+    s16 dx, dz;
+    s32 dy;
+    u16 d;
+
+    if (D_800E7FFE & 0x8200) {
+        return 0;
+    }
+    dx = D_1F800160_3621 - U(a, 0x2E);
+    dz = D_1F800164_7d8c - U(a, 0x36);
+    dy = D_1F800162 - U(a, 0x32);
+    d = func_80084080(dx * dx + dz * dz + (s16)dy * (s16)dy);
+    if (d > 2000) {
+        return 0;
+    }
+    if ((u16)(dy + 0x320) > 0x44C) {
+        return 0;
+    }
+    if (d > 1000) {
+        return 1;
+    }
+    return 2;
+}
 
 void func_80122F80(u8 *a, s32 b) {
     if (a[0xBE] == 0) {
@@ -9364,7 +9414,43 @@ void f_UpdateUnlockedPersistentDoorTransition(u8 *a) {
 
 INCLUDE_ASM("asm/a01/nonmatchings/a01", f_UpdateLockedPersistentDoorPrompt);
 
-INCLUDE_ASM("asm/a01/nonmatchings/a01", f_UpdatePairedAreaDoorTransition);
+void f_UpdatePairedAreaDoorTransition(u8 *a)
+{
+    u8 *g;
+    u8 *w;
+    s32 t;
+
+    switch (a[5]) {
+    case 0:
+        if (D_800BF871 == H(a, 0x7C)) {
+            a[5] = 1;
+            a[0] = 2;
+        } else {
+            a[5] = 2;
+        }
+        break;
+    case 1:
+        if (D_800E7EAA != a[0x2A]) {
+            a[0] = a[5]++;
+        }
+        break;
+    case 2:
+        g = D_800E7E80;
+        if (g[0x2A] == a[0x2A]) {
+            if (g[5] == 0) {
+                w = D_800BF808_1760;
+                a[0] = a[5]++;
+                w[0x31] = 3;
+                w[7] = 2;
+                H(w, 0x32) = 0x100;
+                t = U(a, 0x7A);
+                D_1F800137 = 2;
+                H(w, 0x32) = t | 0x100;
+            }
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/a01/nonmatchings/a01", f_UpdateContactGatedPairedAreaDoorTransition);
 
