@@ -12564,4 +12564,100 @@ void func_8014183C(u8 *p)
 
 INCLUDE_ASM("asm/a06/nonmatchings/a06", func_8014189C);
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", f_UpdatePotatoBugQuestNpcActor);
+typedef struct {
+    u32 tag;
+    u32 rgbc;
+    s16 x, y;
+    u8 u, v;
+    u16 clut;
+} T2Sprt16b;
+extern void func_80054198();
+#define U_0cc7(p, o) (*(u16 *)((p) + (o)))
+extern void func_80083D40();
+extern s32 func_8007E038();
+extern s32 func_80072E60();
+extern void func_80072EFC();
+extern s32 func_80072F14();
+extern void func_80041098(u8 *);
+extern s32 func_8003116C();
+extern s32 func_8007778C(u8 *);
+extern void func_80040D68(u8 *, u8 *);
+extern void func_80077E7C(u8 *);
+extern s32 func_80041438(u8 *, s32, s32);
+extern void func_8004190C(u8 *);
+extern T2Sprt16b *D_800BF544_5a8b;
+
+void f_UpdatePotatoBugQuestNpcActor(u8 *a)
+{
+    s32 w2 = a[0x10] * 2;
+    u16 sy = U_0cc7(a, 0x2A);
+    s16 y0;
+    s32 size;
+    u16 sx;
+    s16 x0;
+    s16 row, col, x, y, c, i;
+    T2Sprt16b *p, *start;
+    s16 t;
+
+    y0 = sy - 0x88;
+    row = (y0 >> 4) * w2;
+    size = w2 * a[0x11];
+    sx = U_0cc7(a, 0x28);
+    x0 = sx - 0xB0;
+    sx = -sx + 0x98;
+    sy = -sy + 0x70;
+    y0 += 16;
+    x0 += 16;
+    col = x0 >> 4;
+    if (col < 0) {
+        do {
+            col += a[0x10];
+        } while (col < 0);
+    }
+    while (col >= a[0x10]) {
+        col -= a[0x10];
+    }
+    if (D_800BF871 == 0x13) {
+        return;
+    }
+    col <<= 1;
+    p = D_800BF544_5a8b;
+    start = p;
+    for (y = y0; y < y0 + 0x100; y += 16) {
+        c = col;
+        for (x = x0; x < x0 + 0x160;) {
+            if (row <= 0) {
+                if (D_1F8000D0_4c1c[0x10] < 0) {
+                    t = *(u16 *)(*(u8 **)(a + 0x14) + c);
+                } else {
+                    t = *(u16 *)(*(u8 **)(a + 0x14) + (size - w2 + c));
+                }
+            } else if (row >= size) {
+                t = *(u16 *)(*(u8 **)(a + 0x14) + (size - w2 + c));
+            } else {
+                t = *(u16 *)(*(u8 **)(a + 0x14) + (row + c));
+            }
+            c += 2;
+            if (c >= w2) {
+                c = 0;
+            }
+            p->y = sy + (y & ~0xF);
+            p->x = sx + (x & ~0xF);
+            p->u = (t << 4) & ~0xF;
+            p->v = t & ~0xF;
+            p->clut = U_0cc7(a, 6) + ((t & 0xF00) >> 2);
+            p->rgbc = 0x7D808080;
+            x += 16;
+            ((u8 *)p)[3] = 3;
+            ((u8 *)p)[7] = 0x7C;
+            p->tag = (u32)(p + 1) | 0x03000000;
+            p++;
+        }
+        row += w2;
+    }
+    p[-1].tag = D_800ED8C8_065b[0x7FF] | 0x03000000;
+    func_80083DE0(p, 0, 0, U_0cc7(a, 4), 0);
+    p->tag = (u32)start | 0x02000000;
+    *(T2Sprt16b **)&D_800ED8C8_065b[0x7FF] = p;
+    { u32 *q = (u32 *)p + 3; D_800BF544_5a8b = (T2Sprt16b *)q; }
+}
