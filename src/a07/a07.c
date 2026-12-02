@@ -942,7 +942,73 @@ void func_8010D6A8(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a07/nonmatchings/a07", func_8010D84C);
+extern u8 **D_1F80014C;
+extern u8 D_1F800152;
+
+s32 func_8010D84C(u8 *a)
+{
+    u8 **pp;
+    u8 *o;
+    u8 *t;
+    u8 *t2;
+    s16 f;
+    u16 x;
+
+    if (a[0x180] != 0) {
+        return 0;
+    }
+    if (D_1F80018E & 0x1000) {
+        t = D_1F800184;
+        a[5] = 0x1F;
+        a[6] = 0;
+        f = D_1F80018E;
+        *(s16 *)(a + 0x152) = f;
+        *(u8 **)(a + 0x10) = t;
+        if (f == 0x1000) {
+            o = D_1F800184;
+            D_800BF840 = 0x89;
+            *o = 5;
+        } else {
+            D_800BF840 = 0x8B;
+        }
+        return 2;
+    }
+    if (D_1F80018E == 0x4000) {
+        pp = D_1F800140;
+        D_1F800182 = D_1F800146;
+        while (D_1F800182 != 0) {
+            o = *pp++;
+            D_1F800182--;
+            if (o[0xC] == 9 && (o[0] & 1) && !(o[0] & 2) && o[0x2B] == 2 && o == D_1F800184) {
+                o[0x2B] = 3;
+                *(u8 **)(a + 0x10) = D_1F800184;
+                D_800BF840 = 0x8C;
+                return 1;
+            }
+        }
+    }
+    if (D_1F80018E == 0x4400 || D_1F80018E == 0x4800) {
+        pp = D_1F80014C;
+        D_1F800182 = D_1F800152;
+        while (D_1F800182 != 0) {
+            o = *pp++;
+            D_1F800182--;
+            if (o[0xC] == 4 && (u32)(o[2] - 0xE) < 2 && (o[0] & 1) && o[0x2B] == 1) {
+                o[0x2B] = 3;
+                D_800BF840 = 0x8D;
+                t2 = D_1F800184;
+                a[0x61] = 0x80;
+                a[5] = 0x1F;
+                a[6] = 6;
+                x = D_1F80018E;
+                *(u8 **)(a + 0x10) = t2;
+                *(s16 *)(a + 0x152) = x;
+                return 2;
+            }
+        }
+    }
+    return 0;
+}
 
 extern AreaPadAnalog D_800ECF48;
 extern u16 D_800ECF54;
