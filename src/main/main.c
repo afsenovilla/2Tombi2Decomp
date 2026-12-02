@@ -10679,12 +10679,41 @@ s32 f_ProbeActorTerrainAtOffset(u8 *arg0, s16 arg1, s32 arg2, s16 arg3)
     return 0;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_ResolveTerrainProbeVerticalContact);
-
-extern u16 *D_1F8001E0;
 extern s16 *D_1F8001EC;
-extern u8 *D_1F8001E8;
+extern u16 *D_1F8001E0;
 extern u16 D_1F8001A4;
+s32 f_EvaluateTerrainVerticalSurface(s16 k, s32 mode);
+
+/* Runs the vertical-surface records of the probe's cell; clears the surface result when none answers. */
+s32 f_ResolveTerrainProbeVerticalContact(void)
+{
+    s32 first = 1;
+    s32 k;
+    s32 i;
+    s32 r;
+    u16 n;
+
+    k = f_ProjectProbeWithinTerrainCell();
+    D_1F8001EC = (s16 *)((u8 *)D_1F8001D8 + D_1F8001E0[1] * 8);
+    n = D_1F8001E0[2];
+    for (i = 0; i < n; i++) {
+        if (D_1F8001EC[0] & 1) {
+            r = f_EvaluateTerrainVerticalSurface(k, first);
+            if (r != -1) {
+                return r;
+            }
+            first = 0;
+        }
+        D_1F8001EC += 4;
+    }
+    if (first) {
+        *(u16 *)D_1F8001A6 = 0;
+        D_1F8001A4 = 0;
+    }
+    return 0;
+}
+
+extern u8 *D_1F8001E8;
 extern s16 D_1F8001C2;
 s32 f_EvaluateTerrainVerticalSurface(s16 k, s32 mode)
 {
@@ -10811,7 +10840,34 @@ INCLUDE_ASM("asm/main/nonmatchings/main", func_80047B5C);
 
 INCLUDE_ASM("asm/main/nonmatchings/main", f_FindAreaPlaneCollisionCell);
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_SelectAreaPlaneVerticalProfile);
+/* Walks the cell's vertical-surface records against the probe Y and selects the terrain profile. */
+void f_SelectAreaPlaneVerticalProfile(void)
+{
+    s32 first = 1;
+    u16 n;
+    s32 i;
+    s16 y;
+
+    n = D_1F8001E0[2];
+    D_1F8001EC = (s16 *)((u8 *)D_1F8001D8 + D_1F8001E0[1] * 8);
+    for (i = 0; i < n; i++) {
+        if (D_1F8001EC[0] & 1) {
+            y = D_1F8001EC[1];
+            if (D_1F8001EC[2] > 0) {
+                y += D_1F8001EC[2];
+            }
+            if (y + 0x80 < *(s16 *)D_1F8001BE) {
+                if (first) {
+                    D_1F8001E8 = (u8 *)D_1F8001DC + (u16)D_1F8001EC[3] * 3;
+                }
+                return;
+            }
+            first = 0;
+            D_1F8001E8 = (u8 *)D_1F8001DC + (u16)D_1F8001EC[3] * 3;
+        }
+        D_1F8001EC += 4;
+    }
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/main", f_ComputeAreaPlaneCellCorrection);
 
