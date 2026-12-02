@@ -978,7 +978,71 @@ void func_8010C6EC(u8 *a) {
     D_800BF808_1760[0x31] = 3;
 }
 
-INCLUDE_ASM("asm/a01/nonmatchings/a01", func_8010C7BC);
+void func_8010C7BC(u8 *a)
+{
+    u8 *w = D_800BF808_1760;
+    u8 *g;
+
+    if (*(s8 *)(w + 5) != 0) {
+        return;
+    }
+    g = (u8 *)&D_800BF870;
+    if (g[1] >= 0xF) {
+        return;
+    }
+    if (U(g, 0x5E6) & 2) {
+        if (w[0x31] != 0) {
+            return;
+        }
+        if (H(a, 0x6A) & 0x8000) {
+            if ((U(a, 0x6A) & 0xF00) != 0x700) {
+                return;
+            }
+            if (a[0x164] == 1) {
+                func_8010C6EC(a);
+            } else {
+                a[0] = 3;
+                a[4] = 2;
+                a[5] = 5;
+                a[6] = 0;
+                a[7] = 0;
+            }
+        } else {
+            if (H(a, 0x32) < -0x8FB) {
+                return;
+            }
+            func_8010C6EC(a);
+        }
+    } else {
+        if (H(a, 0x6A) & 0x8000) {
+            if ((U(a, 0x6A) & 0xF00) != 0x700) {
+                return;
+            }
+            a[0] = 3;
+            a[4] = 2;
+            a[5] = 5;
+            a[6] = 0;
+            a[7] = 0;
+        } else {
+            if (g[0x4E] == 0xFF) {
+                return;
+            }
+            if (!(U(a, 0x17E) & 0x20)) {
+                return;
+            }
+            if (H(a, 0x32) < -0x1A8F) {
+                return;
+            }
+            if ((u32)(U(a, 0x2E) - 0x28B5) >= 0x4B5) {
+                return;
+            }
+            if (a[0x179] == 0) {
+                return;
+            }
+            H(a, 0x32) = U(a, 0x32) + 0x20;
+        }
+    }
+}
 
 void func_8010C928(u8 *a) {
     u8 *g = D_800BF808_1760;

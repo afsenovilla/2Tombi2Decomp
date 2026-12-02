@@ -12915,7 +12915,48 @@ void f_WaitForSegmentedTownActorTrigger(u8 *a) {
     }
 }
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_HandleA00Warp0813Entrance);
+void f_HandleA00Warp0813Entrance(u8 *a)
+{
+    u8 *g = D_800E7E80;
+    u8 *w;
+
+    switch (a[6]) {
+    case 0:
+        if (D_800BF871 == 0xA) {
+            a[0] = 2;
+            a[6] = 1;
+            H_f12c(a, 0x50) = 0x400;
+            func_80072EFC(a);
+        } else {
+            a[6] = 2;
+        }
+        break;
+    case 1:
+        if (func_80072F14(a) != 0) {
+            a[0] = 1;
+            a[6]++;
+            D_800BF871 = 0;
+        }
+        break;
+    case 2:
+        if (a[0x29] != 0 && g[0x29] != 0 && g[0x17B] == 0) {
+            a[6]++;
+            D_1F800137 = 2;
+            func_80074590(0x17, 0, 0xF);
+        }
+        break;
+    case 3:
+        if (func_80072E60(a) != 0) {
+            a[6]++;
+            D_1F800236 = 1;
+            w = D_800BF808_1760;
+            w[0x31] = 1;
+            w[7] = 2;
+            H_f12c(w, 0x32) = 0x813;
+        }
+        break;
+    }
+}
 
 extern u8 D_800BF8F9;
 extern u8 D_800E7FF4;
