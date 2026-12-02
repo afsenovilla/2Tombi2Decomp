@@ -68,7 +68,7 @@ Discs: docs/DISCS.md. Plan and numbers: docs/PLAN.md. **Step-by-step roadmap: do
   The library compiler also hoists more loop invariants around loops with calls (a `loop_has_call` patch of cc1
   reproduces it per file: `// CC gcc-2.7.2-loop4`, `gcc-2.8.1-loop2`, `gcc-2.8.1-nocse-loop2`, made and sha1
   checked by tools/setup_native.sh; AGENTS.md "Compilers" item 5).
-- What is left (2026-11-30, 5379 / 7011 functions, 61.4 % of the bytes): mostly actor state machines (the NPC ones of
+- What is left (2026-12-02, 5446 / 7011 functions, 62.4 % of the bytes): mostly actor state machines (the NPC ones of
   one skeleton are nearly done: `tools/npcsm.py --list`; AGENTS.md "Round 10 / 11 forms") and dispatchers built from matched handlers (AGENTS.md
   "Order of work" item 3), the big areas a00-a08 above all.
 - Agents' commits do not always link on their own (alias lines committed later): verify with a clean full build
@@ -212,7 +212,8 @@ Discs: docs/DISCS.md. Plan and numbers: docs/PLAN.md. **Step-by-step roadmap: do
   interpreter profile (`workqueue.py --hot build/port_hot.csv`), AGENTS.md "Round 18 forms"; re-run
   tools/port_profile.sh before each round, the ranking moves as hot functions become native. Round 19: never write a
   one-line `static inline ... { ... }` above a definition (sync_src swallows the definition; AGENTS.md "Round 19 forms"). Round 20 (2026-11-30): two agents; the palette fades end in `return DrawSync(0)`;
-  agents can stop on the account's usage limit: integrate what they committed.
+  agents can stop on the account's usage limit: integrate what they committed. Round 21 (2026-12-02, Fable, 69
+  functions): agents read docs/ghidra_comments.tsv per target first (AGENTS.md "Round 21 forms").
 - `python3 -I tools/import_ghidra.py DUMPDIR [--write] [--conflicts F] [--header include/t2research.h] [--comments
   docs/ghidra_comments.tsv]` (2026-12-02): names (`// ghidra`, old `D_` kept as aliases), structs and comments of
   the research Ghidra database (Tramontane, RiSNFoX and team, used with permission; dump by tools/ghidra/*.java;

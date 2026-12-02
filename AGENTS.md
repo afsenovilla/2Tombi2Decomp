@@ -585,6 +585,22 @@ struct-member form of a cast access, regswap `member` toggles every one)
 - Byte-aligned struct copy from an extern (`typedef struct { u8 v[0x30]; } T; T tbl = D_X;`): the lwl / lwr loop.
 - Target prototypes still apply at install: copy the callee's real narrow-parameter prototypes into the scratch.
 
+**Round 21 forms** (2026-12-02, agents on Fable with the Ghidra research names / comments; 69 functions, ~31 KB)
+- Read each target's research comment (docs/ghidra_comments.tsv) first: it names the purpose and fields; a00 / a01 went fastest (40 functions).
+- Tile-map drawer family (a04 / a05 / a06 / a07 all matched): early-out test first, x0 / y0 assigned after it; `y0 += 16;` after `sy = -sy + 0x70;` keeps the offsets unfolded.
+- `do { } while (0)` around groups of scratchpad / global stores keeps retail's source order (loop notes are scheduling barriers); nest one more wrap to double a pseudo's refs.
+- Global-alloc ties: shorten or lengthen a value's life by moving its last use (prio.py shows refs / live). One case body per case value adds refs to a hoisted constant.
+- Jump threading kept: `c = f(); p = c; if (p) {...} if (c == 0) break;`. Two arms each `if (cond) break;` give `slti; j; slt; bnez`.
+- `a[0] = a[5]++;` in door state machines; `if (a || b || c) return 1;` shape; `return 0` sites as `break` to a final return avoid `xori`.
+- A call written in both arms puts `li a0` / `move a0,sN` in the delay slot and resets CSE at the join.
+- u16 locals are HImode pseudos: where a u16 bound is assigned (before / after a store) decides whether an `andi 0xffff` survives.
+- CSE reassociation `k = x + 5; hi = k + 16`: compute in place (`k += 5`).
+- `move aN,a0` at entry: a block-local pseudo holds a0 while v0 / v1 are busy; load into a local before the scratchpad store.
+- A dead sign-extended load kept: `g = *(s16 *)...; stores; __asm__ volatile("" :: "r"(g));`.
+- sibling.py's immediate edits can change a loop step: start from the closest matched sibling by hand. nearcopy / sibling --install fail on prototype clashes: drop the scratch's extern.
+- Config: a02 func_8010C8E4 + func_8010CF30 must be merged into one 0x6C8 function (a stray `jal` into its own tail) before it can match.
+- Tool ideas: workqueue --hot falls back when the csv is missing; install_c maps old func_ names to research names; regswap kinds casesplit / ifelse / newvar / earlyarg / wrapgroup / botharms; prio.py tie distance; a scratch index over r*/.
+
 **Round 20 forms** (2026-11-30, two agents cut short by the usage limit)
 - The palette-fade pair (a05 func_80134F1C, a04 func_80117C58: retail's `mflo t5`) ends in `return DrawSync(0);`: a tail call's result is the function's return.
 - a07 func_8012F938 matched: use it as the template for a06 f_UpdatePotatoBugQuestNpcActor and a05 func_80136F28 (`sibling.py --from a07:func_8012F938 a05 a06`).

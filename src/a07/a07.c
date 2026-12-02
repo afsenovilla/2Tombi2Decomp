@@ -944,7 +944,6 @@ void func_8010D6A8(u8 *a)
 
 extern u8 **D_1F80014C;
 extern u8 D_1F800152;
-
 s32 func_8010D84C(u8 *a)
 {
     u8 **pp;
@@ -1887,7 +1886,6 @@ extern u16 *D_80131D88_929c[];
 #define U(p, o) (*(u16 *)((p) + (o)))
 #define S(p, o) (*(s16 *)((p) + (o)))
 extern void func_80113394();
-
 void func_80112770(void)
 {
     u8 *t = D_800E7E80;
@@ -4100,7 +4098,6 @@ typedef struct {
 typedef struct { s16 vx, vy, vz, pad; } SVec;
 extern void func_8003B320();
 #define B(o) (((u8 *)PP)[o])
-
 void func_8011AB3C(u8 *a)
 {
     SVec *VV = (SVec *)0x1F800028;

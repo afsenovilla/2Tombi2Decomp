@@ -24,16 +24,16 @@ bytes of the disc; everything else is still built from the original assembly, so
 byte-identical at every step.
 
 <!-- progress:start -->
-**Whole game: 61.4 % of the code matches byte for byte** (1736960 of 2827992 bytes, 5379 of 7011 functions; 2026-11-30).
+**Whole game: 62.4 % of the code matches byte for byte** (1764620 of 2827992 bytes, 5446 of 7011 functions; 2026-12-02).
 
 | Part | Functions | Bytes | Matching (bytes) |
 |---|---:|---:|---|
 | 1. Psy-Q library (MAIN + boot) | 756 / 873 | 98136 / 174272 | 🟩🟩🟩🟩🟩🟩⬜⬜⬜⬜ 56.3 % |
-| 2. MAIN.EXE engine | 954 / 1169 | 264872 / 409140 | 🟩🟩🟩🟩🟩🟩⬜⬜⬜⬜ 64.7 % |
-| 3. boot + game/demo/opn/sop/crd | 128 / 153 | 49464 / 70648 | 🟩🟩🟩🟩🟩🟩🟩⬜⬜⬜ 70.0 % |
+| 2. MAIN.EXE engine | 958 / 1169 | 265644 / 409140 | 🟩🟩🟩🟩🟩🟩⬜⬜⬜⬜ 64.9 % |
+| 3. boot + game/demo/opn/sop/crd | 129 / 153 | 49792 / 70648 | 🟩🟩🟩🟩🟩🟩🟩⬜⬜⬜ 70.5 % |
 | 4a. small areas a0g-a0j | 151 / 158 | 58040 / 61632 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩⬜ 94.2 % |
-| 4b. medium areas + bosses | 866 / 1020 | 377180 / 502332 | 🟩🟩🟩🟩🟩🟩🟩🟩⬜⬜ 75.1 % |
-| 4c. big areas a00-a08 | 2524 / 3638 | 889268 / 1609968 | 🟩🟩🟩🟩🟩🟩⬜⬜⬜⬜ 55.2 % |
+| 4b. medium areas + bosses | 873 / 1020 | 381564 / 502332 | 🟩🟩🟩🟩🟩🟩🟩🟩⬜⬜ 76.0 % |
+| 4c. big areas a00-a08 | 2579 / 3638 | 911444 / 1609968 | 🟩🟩🟩🟩🟩🟩⬜⬜⬜⬜ 56.6 % |
 
 <details>
 <summary><b>Per program</b> (game code, without the Psy-Q library)</summary>
@@ -41,33 +41,33 @@ byte-identical at every step.
 | Program | Functions | Bytes | Matching (bytes) |
 |---|---:|---:|---|
 | SCUS_944.54: boot | 8 / 13 | 876 / 3300 | 🟩🟩🟩⬜⬜⬜⬜⬜⬜⬜ 26.5 % |
-| MAIN.EXE: engine | 954 / 1169 | 264872 / 409140 | 🟩🟩🟩🟩🟩🟩⬜⬜⬜⬜ 64.7 % |
+| MAIN.EXE: engine | 958 / 1169 | 265644 / 409140 | 🟩🟩🟩🟩🟩🟩⬜⬜⬜⬜ 64.9 % |
 | GAME.BIN | 28 / 33 | 6636 / 11236 | 🟩🟩🟩🟩🟩🟩⬜⬜⬜⬜ 59.1 % |
-| DEMO.BIN | 11 / 15 | 3016 / 5152 | 🟩🟩🟩🟩🟩🟩⬜⬜⬜⬜ 58.5 % |
+| DEMO.BIN | 12 / 15 | 3344 / 5152 | 🟩🟩🟩🟩🟩🟩⬜⬜⬜⬜ 64.9 % |
 | OPN.BIN: opening | 13 / 16 | 9568 / 12860 | 🟩🟩🟩🟩🟩🟩🟩⬜⬜⬜ 74.4 % |
 | SOP.BIN | 39 / 41 | 13552 / 14328 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩⬜ 94.6 % |
 | CRD.BIN: credits | 29 / 35 | 15816 / 23772 | 🟩🟩🟩🟩🟩🟩🟩⬜⬜⬜ 66.5 % |
-| A00.BIN: area overlay | 370 / 511 | 147112 / 247424 | 🟩🟩🟩🟩🟩🟩⬜⬜⬜⬜ 59.5 % |
-| A01.BIN: area overlay | 316 / 406 | 120656 / 173892 | 🟩🟩🟩🟩🟩🟩🟩⬜⬜⬜ 69.4 % |
-| A02.BIN: area overlay | 291 / 306 | 111012 / 122524 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩⬜ 90.6 % |
+| A00.BIN: area overlay | 387 / 511 | 152904 / 247424 | 🟩🟩🟩🟩🟩🟩⬜⬜⬜⬜ 61.8 % |
+| A01.BIN: area overlay | 337 / 406 | 126352 / 173892 | 🟩🟩🟩🟩🟩🟩🟩⬜⬜⬜ 72.7 % |
+| A02.BIN: area overlay | 301 / 306 | 117636 / 122524 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 96.0 % |
 | A03.BIN: area overlay | 37 / 43 | 21568 / 35128 | 🟩🟩🟩🟩🟩🟩⬜⬜⬜⬜ 61.4 % |
-| A04.BIN: area overlay | 287 / 474 | 97260 / 218464 | 🟩🟩🟩🟩⬜⬜⬜⬜⬜⬜ 44.5 % |
-| A05.BIN: area overlay | 285 / 470 | 89368 / 200480 | 🟩🟩🟩🟩⬜⬜⬜⬜⬜⬜ 44.6 % |
-| A06.BIN: area overlay | 314 / 519 | 100356 / 227456 | 🟩🟩🟩🟩⬜⬜⬜⬜⬜⬜ 44.1 % |
-| A07.BIN: area overlay | 260 / 373 | 83320 / 159552 | 🟩🟩🟩🟩🟩⬜⬜⬜⬜⬜ 52.2 % |
+| A04.BIN: area overlay | 288 / 474 | 98088 / 218464 | 🟩🟩🟩🟩⬜⬜⬜⬜⬜⬜ 44.9 % |
+| A05.BIN: area overlay | 286 / 470 | 90188 / 200480 | 🟩🟩🟩🟩⬜⬜⬜⬜⬜⬜ 45.0 % |
+| A06.BIN: area overlay | 316 / 519 | 101304 / 227456 | 🟩🟩🟩🟩⬜⬜⬜⬜⬜⬜ 44.5 % |
+| A07.BIN: area overlay | 263 / 373 | 84788 / 159552 | 🟩🟩🟩🟩🟩⬜⬜⬜⬜⬜ 53.1 % |
 | A08.BIN: area overlay | 364 / 536 | 118616 / 225048 | 🟩🟩🟩🟩🟩⬜⬜⬜⬜⬜ 52.7 % |
 | A09.BIN: area overlay | 42 / 51 | 14044 / 20364 | 🟩🟩🟩🟩🟩🟩🟩⬜⬜⬜ 69.0 % |
-| A0A.BIN: area overlay | 113 / 133 | 50152 / 64328 | 🟩🟩🟩🟩🟩🟩🟩🟩⬜⬜ 78.0 % |
+| A0A.BIN: area overlay | 114 / 133 | 50748 / 64328 | 🟩🟩🟩🟩🟩🟩🟩🟩⬜⬜ 78.9 % |
 | A0B.BIN: area overlay | 90 / 107 | 47964 / 61368 | 🟩🟩🟩🟩🟩🟩🟩🟩⬜⬜ 78.2 % |
 | A0C.BIN: area overlay | 105 / 121 | 50792 / 63832 | 🟩🟩🟩🟩🟩🟩🟩🟩⬜⬜ 79.6 % |
 | A0D.BIN: area overlay | 97 / 106 | 47152 / 57812 | 🟩🟩🟩🟩🟩🟩🟩🟩⬜⬜ 81.6 % |
-| A0E.BIN: area overlay | 97 / 114 | 45068 / 60716 | 🟩🟩🟩🟩🟩🟩🟩⬜⬜⬜ 74.2 % |
-| A0F.BIN: area overlay | 122 / 140 | 54192 / 71340 | 🟩🟩🟩🟩🟩🟩🟩🟩⬜⬜ 76.0 % |
+| A0E.BIN: area overlay | 100 / 114 | 46560 / 60716 | 🟩🟩🟩🟩🟩🟩🟩🟩⬜⬜ 76.7 % |
+| A0F.BIN: area overlay | 123 / 140 | 55320 / 71340 | 🟩🟩🟩🟩🟩🟩🟩🟩⬜⬜ 77.5 % |
 | A0G.BIN: area overlay | 32 / 38 | 13464 / 16684 | 🟩🟩🟩🟩🟩🟩🟩🟩⬜⬜ 80.7 % |
 | A0H.BIN: area overlay | 35 / 35 | 13488 / 13488 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 100.0 % |
 | A0I.BIN: area overlay | 33 / 33 | 14624 / 14624 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 100.0 % |
 | A0J.BIN: area overlay | 51 / 52 | 16464 / 16836 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 97.8 % |
-| A0K.BIN: area overlay | 107 / 139 | 38404 / 61688 | 🟩🟩🟩🟩🟩🟩⬜⬜⬜⬜ 62.3 % |
+| A0K.BIN: area overlay | 109 / 139 | 39572 / 61688 | 🟩🟩🟩🟩🟩🟩⬜⬜⬜⬜ 64.1 % |
 | A0L.BIN: area overlay | 93 / 109 | 29412 / 40884 | 🟩🟩🟩🟩🟩🟩🟩⬜⬜⬜ 71.9 % |
 
 </details>

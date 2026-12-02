@@ -4538,7 +4538,6 @@ void f_UpdateA00PickupHandlerCase10(u8 *a) {
 
 #define P(p, o) (*(u8 **)((u8 *)(p) + (o)))
 u8 *f_SpawnRedKeyRewardVisualActor(s32 a);
-
 s32 f_RunA00RewardPropHandoffSequence(u8 *a)
 {
     u8 *g = D_800E7E80;
@@ -6172,7 +6171,6 @@ INCLUDE_ASM("asm/a00/nonmatchings/a00", f_UpdateFeedChicksActorTombaReaction);
 INCLUDE_ASM("asm/a00/nonmatchings/a00", f_UpdateFeedChicksActorRecoveryOrExit);
 
 extern u8 D_8014E1A4[];
-
 void f_UpdateFeedChicksActorAmbientAnimation(u8 *a)
 {
     s16 r = func_80076D68(a);
@@ -7842,7 +7840,6 @@ s32 f_UpdateChickGroundMotion(u8 *a)
 INCLUDE_ASM("asm/a00/nonmatchings/a00", f_HandleFeedChicksInventoryUse);
 
 void f_HandleNestChickActor();
-
 s32 f_RestoreFedChicksFromProgress(u8 *a)
 {
     u8 *g = (u8 *)&D_800BF870;
@@ -8666,7 +8663,6 @@ typedef struct { u8 pad[0xC0]; u8 *parts[8]; } PO;
 #define PT_ff7a(p, i) (((PO *)(p))->parts[i])
 extern s16 D_800ED098;
 extern s16 *D_80149EBC[];
-
 void f_InitializeTableDrivenInteriorEffect(u8 *a)
 {
     u8 *q;
@@ -10931,7 +10927,6 @@ typedef struct { s16 x, y, z, pad; } SV30;
     w->x = U(SL_6a8c(j), 0x2C) - U(SL_6a8c(0), 0x2C); \
     w->y = U(SL_6a8c(j), 0x30) - U(SL_6a8c(0), 0x30); \
     w->z = U(SL_6a8c(j), 0x34) - U(SL_6a8c(0), 0x34)
-
 s32 f_IsBarrelSeesawActiveInArea(u8 *a)
 {
     SV30 v[3];
@@ -11387,7 +11382,6 @@ INCLUDE_ASM("asm/a00/nonmatchings/a00", f_UpdateDryingRackGrabHandle);
 INCLUDE_ASM("asm/a00/nonmatchings/a00", f_HandleDryingRackGrabHandleActor);
 
 u8 *f_SpawnDryingRackController(s32 a);
-
 void f_InitializeDryingRackSceneController(u8 *a)
 {
     u8 *g = (u8 *)&D_800BF870;
@@ -17512,7 +17506,6 @@ static inline s32 Region(s32 k, u8 *b)
     }
     return 2;
 }
-
 void f_UpdateTownCreatureSpawner(u8 *a)
 {
     u8 *g = D_800E7E80;
@@ -17714,7 +17707,6 @@ s32 f_ClassifyTownCreatureWorldRegion(s32 k, u8 *b) {
 
 typedef struct { u8 pad[6]; u8 b6, b7; } TC8;
 extern TC8 D_8014BF04_ee20[];
-
 void func_80145CD0(u8 *a, s32 i)
 {
     u8 *m = D_800ECFB0;

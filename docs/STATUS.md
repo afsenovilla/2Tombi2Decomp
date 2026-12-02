@@ -3,6 +3,10 @@
 Update this file whenever something lands or a task is decided. Newest first.
 The step-by-step plan is docs/ROADMAP.md (tick its boxes as steps land).
 
+## 2026-12-02 (2): twenty-first round (Fable, with the research names)
+
+Five agents on Fable, plain bottom-up queues (build/port_hot.csv absent) plus the Ghidra research comments. 69 functions: main 4, a00-a01 40, a02-a03 10 (a02 now 96 %), a04-a08 7 (the tile-map drawers), a09+ 8. Clean full build 29 / 29, all 43 commits link, nearcopy / dupsweep nothing. 5446 / 7011 functions, 62.4 % of the bytes. AGENTS.md "Round 21 forms". Open: a02 func_8010C8E4 / func_8010CF30 config merge; a0x 0x51C x6 GTE family; near misses in scratchpad r21/.
+
 ## 2026-12-02: Ghidra research import
 
 The Tomba! 2 research group (Tramontane, RiSNFoX and their Ghidra server team) allowed the use of their USA Ghidra

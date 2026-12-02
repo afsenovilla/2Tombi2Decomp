@@ -3086,7 +3086,6 @@ extern s32 D_1F800088;
 extern s32 D_1F80008C;
 extern s32 D_1F800090;
 void *func_80027A4C();
-
 void func_80111E14(void)
 {
     s32 seed = 0xFEDCB7;
@@ -3202,7 +3201,6 @@ void func_80112260(u8 *a)
 
 extern u8 D_8011B870[];
 #define P(p, o) (*(u8 **)((u8 *)(p) + (o)))
-
 void func_80112400(u8 *a)
 {
     u8 *t = D_800E7E80;
@@ -5643,7 +5641,6 @@ u8 func_80117C78(void *arg0) {
 }
 
 u8 *func_800310F4();
-
 void f_UpdateWaterEvilPigSprayActor(u8 *a)
 {
     u8 *e;

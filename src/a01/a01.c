@@ -3983,7 +3983,6 @@ void func_80116194(u8 *a)
 }
 
 extern u8 D_800E7EAA;
-
 s32 func_80116294(u8 *a)
 {
     u32 v;
@@ -4313,7 +4312,6 @@ static inline s32 Side(s32 k, u8 *b)
     }
     return 0;
 }
-
 s32 func_80117188(u8 *a)
 {
     u8 *e = a + 0x60;
@@ -6193,7 +6191,6 @@ INCLUDE_ASM("asm/a01/nonmatchings/a01", f_InitializeAnemoneActor);
 s32 func_8011DBA4(u8 *a);
 void f_SetAnemoneAnimationAndTrackedPart();
 void func_8011DC4C(u8 *a, s16 k);
-
 void func_8011C854(u8 *a)
 {
     s32 v;
@@ -6791,7 +6788,6 @@ extern u8 D_80135724[];
 void func_8011E324(AreaPartsOwner *a);
 void func_8011EB00(u8 *a);
 void f_UpdatePipeAreaTrolleyNpcActor(u8 *a);
-
 void func_8011E0C0(u8 *a)
 {
     s32 *g = D_800ECF58_a4fb;
@@ -7001,7 +6997,6 @@ void f_UpdatePipeAreaTrolleyNpcActor(u8 *a)
 extern u8 D_801365B4[];
 extern u8 *D_80136798[];
 extern u8 *D_801367B4[];
-
 void func_8011E6D0(u8 *a)
 {
     u8 *g;
@@ -7956,7 +7951,6 @@ s32 func_801207DC(void) {
 }
 
 extern u8 D_80137214_e288[];
-
 s32 func_80120804(u8 *a)
 {
     u8 *t = D_80137214_e288;
@@ -9773,7 +9767,6 @@ void f_UpdateUnlockedPersistentDoorTransition(u8 *a) {
 }
 
 extern u8 D_800BF81F_4c28;
-
 void f_UpdateLockedPersistentDoorPrompt(u8 *a)
 {
     u8 *g = D_800E7E80;
@@ -9895,7 +9888,6 @@ void f_UpdateContactGatedPairedAreaDoorTransition(u8 *a)
 }
 
 extern u8 D_800BFA3E;
-
 s32 f_RunKainenDoorUnlockEffect(u8 *a)
 {
     s16 pos[6];
@@ -10684,7 +10676,6 @@ void func_80127560(void *arg0) {
 }
 
 extern u8 D_800E807E_77d6;
-
 s32 func_8012757C(u8 *a)
 {
     s32 v;

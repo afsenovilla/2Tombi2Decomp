@@ -4200,7 +4200,6 @@ extern s16 D_80120934;
 #define TWA(INIT, p, r, X, Y, W, H) do { INIT; (r).x = (X); (r).y = (Y); (r).w = (W); (r).h = (H); (p)[3] = 2; *(u32 *)((p) + 4) = 0xE2000000 | (((u8)(r).y >> 3) << 15) | (((u8)(r).x >> 3) << 10) | ((((-(r).h) & 0xFF) >> 3) << 5) | (((-(r).w) & 0xFF) >> 3); *(u32 *)((p) + 8) = 0; } while (0)
 #define TWB(INIT, p, r, X, Y, W, H) do { INIT; (r).w = (W); (r).h = (H); (r).x = (X); (r).y = (Y); (p)[3] = 2; *(u32 *)((p) + 4) = 0xE2000000 | (((u8)(r).y >> 3) << 15) | (((u8)(r).x >> 3) << 10) | ((((-(r).h) & 0xFF) >> 3) << 5) | (((-(r).w) & 0xFF) >> 3); *(u32 *)((p) + 8) = 0; } while (0)
 #define T2_Link(p, k, c)                                                                                                   do {                                                                                                                       u32 *o_ = D_800ED8C8;                                                                                                  *(u32 *)(p) = o_[k] | (c);                                                                                             o_[k] = (u32)(p);                                                                                                  } while (0)
-
 void func_80115364(u8 *a)
 {
     T2Rect r;

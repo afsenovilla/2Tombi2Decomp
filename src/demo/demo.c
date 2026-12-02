@@ -63,7 +63,6 @@ typedef struct { s16 x; s16 y; s16 z; s16 w; } DPos;
 extern s16 D_80107704[][2];
 extern void *D_80017334[];
 extern void *D_800ECF58;
-
 void func_80106824(s32 a, s32 b)
 {
     DAttr q;

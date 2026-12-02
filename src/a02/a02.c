@@ -415,7 +415,6 @@ extern u8 D_1F800146;
 extern u8 D_1F800182;
 extern u8 **D_1F80014C;
 extern u8 D_1F800152;
-
 s32 func_8010B068(u8 *a)
 {
     u8 **pp;
@@ -2603,7 +2602,6 @@ void func_8010FE90(u8 *a, u8 *b)
 
 extern u16 D_1F80009C;
 extern u8 D_800BFABA;
-
 void func_8010FFF4(u8 *a, u8 *b)
 {
     s32 ang;
@@ -3084,7 +3082,6 @@ void func_80111640(u8 *a, u8 *b)
     D_1F800080 = b;
     b[0x2B] = 1;
 }
-
 
 u8 *func_801117B0(void)
 {
@@ -3917,7 +3914,6 @@ typedef struct {
 } ClutCycle;
 extern ClutCycle D_80129074[];
 extern s8 D_801390CC[];
-
 void f_UpdateCoalMiningTownAmbientAnimation(s32 arg0)
 {
     ClutRect r;
@@ -5046,7 +5042,6 @@ extern V3u D_80129B8C[];
 extern V3u D_80129BA4[];
 extern s16 D_1F8000EE;
 void func_801167C4(u8 *a, s32 ang);
-
 void func_801152A8(void) {
     u8 *t = D_800E7E80;
     u8 *c;
@@ -5109,7 +5104,6 @@ void func_801152A8(void) {
 
 void func_801167C4(u8 *a, s32 ang);
 extern u16 *D_80129B6C_0169[];
-
 void func_801154DC(void)
 {
     u8 *t = D_800E7E80;
@@ -5317,7 +5311,6 @@ static inline s32 probe(u8 *t, s32 ang0) {
     v[1] = H16(t, 0x62);
     return func_80125F7C((s32 *)(t + 0x2C), v);
 }
-
 s32 func_80115AAC(u8 *a) {
     u8 *t = D_800E7E80;
     s32 ang;
@@ -6903,7 +6896,6 @@ extern s16 D_8012A140[];
 extern u8 D_80129DD0[];
 extern u8 D_80129DDC[];
 s32 func_80119E68();
-
 void func_80118C54(u8 *a) {
     u8 *e = D_800E8008;
     u8 *g;
@@ -13394,7 +13386,6 @@ s32 func_801258A4(s32 *pos, s16 *off)
 }
 
 extern u16 D_1F8001A6;
-
 s32 func_80125C5C(s32 *pos, s16 *off, s16 mode)
 {
     s32 *v = D_1F8001C8;

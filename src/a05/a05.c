@@ -11028,7 +11028,6 @@ extern void func_80077E7C(u8 *);
 extern s32 func_80041438(u8 *, s32, s32);
 extern void func_8004190C(u8 *);
 extern T2Sprt16b *D_800BF544_5a8b;
-
 void func_80136F28(u8 *a)
 {
     s32 w2 = a[0x10] * 2;
