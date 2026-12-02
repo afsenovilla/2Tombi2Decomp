@@ -6179,7 +6179,26 @@ INCLUDE_ASM("asm/a00/nonmatchings/a00", f_UpdateFeedChicksActorTilt);
 
 INCLUDE_ASM("asm/a00/nonmatchings/a00", f_TryStartFeedChicksActorTombaReaction);
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_AdvanceFeedChicksActorMotion);
+s32 f_AdvanceFeedChicksActorMotion(u8 *a, u8 f)
+{
+    if (!(f & 1)) {
+        W_d1fb(a, 0x2C) += H_f12c(a, 0x48) * H_f12c(a, 0x44);
+        W_d1fb(a, 0x30) += H_f12c(a, 0x4A) * H_f12c(a, 0x44);
+        W_d1fb(a, 0x34) += H_f12c(a, 0x4C) * H_f12c(a, 0x44);
+    } else {
+        W_d1fb(a, 0x2C) -= (H_f12c(a, 0x48) * H_f12c(a, 0x44)) / 2;
+        W_d1fb(a, 0x30) -= (H_f12c(a, 0x4A) * H_f12c(a, 0x44)) / 2;
+        W_d1fb(a, 0x34) -= (H_f12c(a, 0x4C) * H_f12c(a, 0x44)) / 2;
+    }
+    if (!(f & 2)) {
+        func_8004766C(a);
+        func_80049250(a, 0, 0xC8);
+        if (!(f & 4)) {
+            return func_8004954C(a, 0x64, 0) != 0;
+        }
+    }
+    return 0;
+}
 
 extern u8 *D_80149460[];
 s32 f_SelectFeedChicksActorRouteLane(u8 *a) {
@@ -8455,10 +8474,46 @@ void f_DrawA00RepeatedPrimitiveActorParts(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_InitializeTableDrivenInteriorEffect);
+typedef struct { u8 pad[0xC0]; u8 *parts[8]; } PO;
+#define PT_ff7a(p, i) (((PO *)(p))->parts[i])
+extern s16 D_800ED098;
+extern s16 *D_80149EBC[];
+
+void f_InitializeTableDrivenInteriorEffect(u8 *a)
+{
+    u8 *q;
+    s16 *t;
+    s32 i;
+
+    if (a[3] < 2) {
+        a[8] = 4;
+    } else {
+        a[8] = 1;
+    }
+    if (D_800ED098 < a[8]) {
+        a[4] = 3;
+        return;
+    }
+    a[9] = a[8];
+    a[4]++;
+    a[0xD] = 0;
+    a[0xB] = 0;
+    t = D_80149EBC[a[3] >> 1];
+    for (i = 0; i < a[8]; i++) {
+        q = func_8007AAE8();
+        PT_ff7a(a, i) = q;
+        H_f12c(q, 6) = *t++;
+        H_f12c(PT_ff7a(a, i), 0) = 0;
+        H_f12c(PT_ff7a(a, i), 2) = 0;
+        H_f12c(PT_ff7a(a, i), 4) = 0;
+        H_f12c(PT_ff7a(a, i), 8) = *t++;
+        H_f12c(PT_ff7a(a, i), 0xA) = *t++;
+        H_f12c(PT_ff7a(a, i), 0xC) = *t++;
+        func_80051B04(PT_ff7a(a, i), 0xC, *t++);
+    }
+}
 
 #define PT(p, i) (((AreaPartsOwner *)(p))->parts[i])
-extern s16 D_800ED098;
 void f_InitializeWindmillInteriorRotorEffect(u8 *a)
 {
     u8 *q;
