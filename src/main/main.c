@@ -6513,9 +6513,49 @@ INCLUDE_ASM("asm/main/nonmatchings/main", f_TryUseQuestItemOnConfiguredTarget);
 
 INCLUDE_ASM("asm/main/nonmatchings/main", f_TryUseQuestItemOnArea1Target);
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_TryUseQuestItemOnArea6Target);
+/* Area 6: quest item 0x18 used on its target spawns the back-equipment proxy and gives item 0x61. */
+s32 f_TryUseQuestItemOnArea6Target(u8 *a, s32 unused, s32 mode)
+{
+    s32 r;
+    s32 *e;
+    s32 one;
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_TryUseQuestItemOnArea4Target);
+    r = f_FindConfiguredItemUseTarget(0x18);
+    if (r != 0) {
+        one = 1;
+        if (mode != one) {
+            e = (s32 *)f_SpawnBackEquipmentProxyActor(a, 0, one);
+            if (e != 0) {
+                e[7] = (s32)D_8011600C;
+                e[5] = D_1F800080;
+                f_AddItemWithoutMessage(0x61, 1);
+            }
+        }
+    }
+    return r;
+}
+
+/* Area 4: the same with quest item 0x1A. */
+s32 f_TryUseQuestItemOnArea4Target(u8 *a, s32 unused, s32 mode)
+{
+    s32 r;
+    s32 *e;
+    s32 one;
+
+    r = f_FindConfiguredItemUseTarget(0x1A);
+    if (r != 0) {
+        one = 1;
+        if (mode != one) {
+            e = (s32 *)f_SpawnBackEquipmentProxyActor(a, 0, one);
+            if (e != 0) {
+                e[7] = (s32)D_801189C4;
+                e[5] = D_1F800080;
+                f_AddItemWithoutMessage(0x61, 1);
+            }
+        }
+    }
+    return r;
+}
 
 typedef struct { u8 area; u8 b1; u8 b2; u8 b3; } AreaKey_5640;
 extern AreaKey_5640 D_800A2468[];
