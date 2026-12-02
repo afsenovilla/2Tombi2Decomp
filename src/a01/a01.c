@@ -6126,7 +6126,49 @@ void func_8011C4D0(u8 *a) {
 
 INCLUDE_ASM("asm/a01/nonmatchings/a01", f_InitializeAnemoneActor);
 
-INCLUDE_ASM("asm/a01/nonmatchings/a01", func_8011C854);
+s32 func_8011DBA4(u8 *a);
+void f_SetAnemoneAnimationAndTrackedPart();
+void func_8011DC4C(u8 *a, s16 k);
+
+void func_8011C854(u8 *a)
+{
+    s32 v;
+
+    switch (a[6]) {
+    case 0:
+        if ((s16)func_8011DBA4(a) != 0) {
+            f_SetAnemoneAnimationAndTrackedPart(a, 1, 4, 3);
+            H(a, 0x40) = 1;
+            a[7] = 0;
+            a[6]++;
+        }
+        break;
+    case 1:
+        if (H(a, 0x6A) == 1) {
+            H(a, 0x40)--;
+            if (H(a, 0x40) == 0) {
+                f_SetAnemoneAnimationAndTrackedPart(a, 2, 4, 3);
+                a[6]++;
+            }
+        }
+        break;
+    case 2:
+        if (H(a, 0x6A) == 1) {
+            f_SetAnemoneAnimationAndTrackedPart(a, 3, 4, 3);
+            a[6]++;
+        }
+        break;
+    case 3:
+        v = H(a, 0x6A);
+        if (v == 1) {
+            f_SetAnemoneAnimationAndTrackedPart(a, 4, 8, 3);
+            func_8011DC4C(a, 2);
+            a[5] = v;
+            a[6] = 0;
+        }
+        break;
+    }
+}
 
 #define QH(p, o) (*(s16 *)((u8 *)(p) + (o)))
 #define QU(p, o) (*(u16 *)((u8 *)(p) + (o)))
@@ -11786,7 +11828,52 @@ INCLUDE_ASM("asm/a01/nonmatchings/a01", func_8012B6CC);
 
 INCLUDE_ASM("asm/a01/nonmatchings/a01", func_8012B86C);
 
-INCLUDE_ASM("asm/a01/nonmatchings/a01", func_8012BA60);
+void func_8012BA60(u8 *a)
+{
+    u32 v;
+    s32 t;
+
+    if (D_1F80027A == 0) {
+        if (a[5] == 6) {
+        switch (a[6]) {
+        case 0:
+            a[6] = 1;
+            a[0] = 1;
+            P(a, 0x10)[0xBF] = 1;
+        case 1:
+            v = U(a, 0xBA);
+            if (v < 0x200) {
+                H(a, 0x40) = 0x10;
+                a[6]++;
+            } else {
+                U(a, 0xBA) = v - 0x200;
+            }
+            break;
+        case 2:
+            if (H(a, 0x40) == 0) {
+                a[6] = 3;
+            } else {
+                U(a, 0x40)--;
+            }
+            break;
+        case 3:
+            U(a, 0xBA) += 0x200;
+            if (U(a, 0xBA) >= 0x1000) {
+                U(a, 0xBA) = 0x1000;
+                a[4] = 1;
+            }
+            break;
+        }
+        t = (H(a, 0x60) * U(a, 0xBA)) / 0x1000;
+        H(a, 0x86) = t;
+        H(a, 0x84) = t;
+        func_80051844(a);
+        } else {
+            a[0] = 1;
+            a[4] = 1;
+        }
+    }
+}
 
 typedef struct { u8 pad[0xD0]; s32 *p0; u8 pad2[8]; s32 *p1; } MidOwner;
 #define FPV(p, o) (*(u8 * volatile *)((u8 *)(p) + (o)))

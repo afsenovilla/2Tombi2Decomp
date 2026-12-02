@@ -4503,7 +4503,51 @@ void f_UpdateA00PickupHandlerCase10(u8 *a) {
     }
 }
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_RunA00RewardPropHandoffSequence);
+#define P(p, o) (*(u8 **)((u8 *)(p) + (o)))
+u8 *f_SpawnRedKeyRewardVisualActor(s32 a);
+
+s32 f_RunA00RewardPropHandoffSequence(u8 *a)
+{
+    u8 *g = D_800E7E80;
+    u8 *c;
+
+    switch (a[0x78]) {
+    case 0:
+        c = f_SpawnRedKeyRewardVisualActor(a);
+        if (c != 0) {
+            P(a, 0x14) = c;
+            H_f12c(a, 0x40) = 0x14;
+            a[0x78]++;
+        }
+        break;
+    case 1:
+        H_f12c(a, 0x40)--;
+        if (H_f12c(a, 0x40) == 0) {
+            a[0x78]++;
+            func_80054D14(g, 0xCF, 2);
+            H_f12c(a, 0x40) = 0x1E;
+        }
+        break;
+    case 2:
+        H_f12c(a, 0x40)--;
+        if (H_f12c(a, 0x40) == 0) {
+            c = P(a, 0x14);
+            c[4] = 2;
+            c[5] = 0;
+            a[0x78]++;
+            func_80054D14(g, 2, 8);
+            func_80041768(a, 0, 4);
+            H_f12c(a, 0x40) = 0x3C;
+        }
+        break;
+    case 3:
+        H_f12c(a, 0x40)--;
+        if (H_f12c(a, 0x40) == 0) {
+            return 1;
+        }
+    }
+    return 0;
+}
 
 static inline s32 gc_submit(u8 *a) {
     s32 i;
