@@ -6777,7 +6777,139 @@ s32 func_80118B50(s32 arg0) {
     return func_801255A4((s32) (M2C_FIELD(arg0, u16 *, 0x44) << 0x10) >> 0x18);
 }
 
-INCLUDE_ASM("asm/a02/nonmatchings/a02", func_80118C54);
+extern u8 D_800BF9FE;
+extern u16 D_800BF9D0;
+extern s16 D_8012A120[];
+extern s16 D_8012A140[];
+extern u8 D_80129DD0[];
+extern u8 D_80129DDC[];
+s32 func_80119E68();
+
+void func_80118C54(u8 *a) {
+    u8 *e = D_800E8008;
+    u8 *g;
+    u8 *g2;
+    u8 *o;
+    s16 k;
+    s32 m;
+    s32 s;
+    s16 x;
+    u16 mm;
+    s32 jj;
+    HalfPair v[3];
+
+    switch (a[6]) {
+    case 0:
+        g = (u8 *)&D_800BF870;
+        if (!(g[0x18E] & 0x80)) {
+            func_80119E68(a, 0);
+            H(a, 0x60) = -1;
+            g[0x18E] = 2;
+            H(a, 0x42) = 6;
+            e[0x76] = 1;
+            a[6] = 2;
+            break;
+        }
+        if (H(a, 0x60) == 0x80) {
+            if (g[0x19F] & 1) {
+                g[0x19F] &= 0xFE;
+                H(a, 0x60) = 0x81;
+            } else {
+                g[0x19F] &= 0xFD;
+                H(a, 0x60) = 0x82;
+            }
+            func_80119E68(a, 2);
+        } else if (H(a, 0x60) == 0x92) {
+            H(a, 0x60) = 0x93;
+            func_80119E68(a, 2);
+        } else {
+            if (g[0x1A6] == 0) {
+                k = func_8009A450() & 1;
+                g[0x1A6]++;
+            } else {
+                k = g[0x1A6] == 1;
+            }
+            if (k != 0) {
+                g2 = (u8 *)&D_800BF870;
+                g2[0x1A6] |= 2;
+                H(a, 0x60) = 0x4A;
+                func_80119E68(a, 2);
+            } else {
+                k = func_8009A450() & 0xF;
+                x = D_8012A120[k];
+                if ((x == 0x60 || x == 0x5C) && D_800BF870.itemCounts[x] == 0) {
+                    do {
+                        do {
+                            H(a, 0x60) = x;
+                        } while (0);
+                    } while (0);
+                } else {
+                    mm = D_800BF9D0;
+                    jj = k;
+                    if (jj >= 4) {
+                        s = D_8012A140[jj - 4];
+                        if (((mm >> s) & 3) > 0) {
+                            D_800BF9D0 = mm - (1 << s);
+                        } else {
+                            k = 0;
+                        }
+                    }
+                    H(a, 0x60) = D_8012A120[k];
+                }
+                if (k < 0xC) {
+                    m = 1;
+                    H(a, 0x62) = m;
+                    H(a, 0x60) |= 0x80;
+                    func_80119E68(a, m);
+                } else {
+                    func_80119E68(a, 2);
+                }
+            }
+        }
+        H(a, 0x42) = 6;
+        func_8006CC1C(e, D_80129DD0, 0x1E);
+        a[6]++;
+        break;
+    case 1:
+        if (func_8006CDCC(e) != 0) {
+            e[0x76] = 1;
+            a[6]++;
+        }
+        break;
+    case 2:
+        if (!(D_1F80017C & 7)) {
+            func_80074590(0x85, 0, 0);
+            if (func_8009A450() & 1) {
+                v[0].hi = U_d0c0(a, 0x2E) + 0xB4;
+            } else {
+                v[0].hi = U_d0c0(a, 0x2E) - 0xB4;
+            }
+            v[2].hi = U_d0c0(a, 0x36);
+            v[1].hi = U_d0c0(a, 0x32) - 0x32;
+            o = func_8003116C(8, v, 0);
+            if (o != NULL) {
+                o[0x28] |= 0x80;
+            }
+        }
+        if (func_80076D68(a) == 1 && --H(a, 0x42) == 0) {
+            e[0x76] = 0;
+            if (!(D_800BF9FE & 0x80)) {
+                a[5] = 2;
+                a[6] = 0;
+            } else {
+                func_8006CC1C(e, D_80129DDC, 0x1E);
+                a[6]++;
+            }
+        }
+        break;
+    case 3:
+        if (func_8006CDCC(e) != 0) {
+            a[5] = 2;
+            a[6] = 0;
+        }
+        break;
+    }
+}
 
 s32 func_8011A280(u8 *a);
 s32 func_80119D58(u8 *a, s32 b);
@@ -7110,7 +7242,6 @@ void func_801199EC(u8 *a) {
     }
 }
 
-extern u8 D_800BF9FE;
 void func_80119ADC(u8 *a) {
     switch (a[5]) {
     case 0:
