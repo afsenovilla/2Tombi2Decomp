@@ -3648,7 +3648,62 @@ void f_RunTinyMouseNpcMode2Dialogue(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a0k/nonmatchings/a0k", f_MoveTombaToTinyMouseNpcForScript);
+s32 f_MoveTombaToTinyMouseNpcForScript(u8 *a)
+{
+    u8 *t = D_800E7E80;
+    s32 ang;
+
+    switch (a[0x78]) {
+    case 0:
+        a[0x78] = 1;
+        func_80054D14(t, 0x63, 0);
+        H(a, 0x4A) = -0x3000;
+        H(a, 0x40) = 0x22;
+        H(a, 0x4E) = ((H(a, 0x2E) - H(t, 0x2E)) << 8) / 32;
+        {
+            s32 y = H(a, 0x8A) - 0x64;
+            H(a, 0x50) = ((H(a, 0x32) + y - H(t, 0x32)) << 8) / 32;
+        }
+        H(a, 0x52) = ((H(a, 0x36) - H(t, 0x36)) << 8) / 32;
+        break;
+    case 1:
+        W(t, 0x2C) += H(a, 0x4E) << 8;
+        W(t, 0x30) += H(a, 0x50) << 8;
+        W(t, 0x34) += H(a, 0x52) << 8;
+        if (a[3] == 4) {
+            H(t, 0x56) = func_800776F8(0xC00, H(t, 0x56), 0x40);
+        } else {
+            H(t, 0x56) = func_800776F8(0, H(t, 0x56), 0x40);
+        }
+        W(t, 0x30) += H(a, 0x4A) << 8;
+        H(a, 0x4A) += 0x300;
+        if (H(a, 0x4A) > 0) {
+            s32 y = H(a, 0x8A) - 0x64;
+            if (H(t, 0x32) >= H(a, 0x32) + y) {
+                H(a, 0x40) = 1;
+            }
+        }
+        if (--H(a, 0x40) != 0) {
+            return 0;
+        }
+        H(t, 0x2E) = H(a, 0x2E);
+        {
+            s32 y = U(a, 0x8A) - 0x64;
+            H(t, 0x32) = U(a, 0x32) + y;
+        }
+        H(t, 0x36) = H(a, 0x36);
+        func_80054D14(t, 0xE7, 5);
+        if (a[3] == 4) {
+            H(t, 0x56) = 0xC00;
+        } else {
+            H(t, 0x56) = 0;
+        }
+        return 1;
+    default:
+        return 0;
+    }
+    return 0;
+}
 
 extern u8 D_8011CCB4[];
 extern u8 D_8011CCF4[];
