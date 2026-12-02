@@ -5568,10 +5568,74 @@ u8 func_80117C78(void *arg0) {
     return M2C_FIELD(arg0, u8 *, 0x29);
 }
 
-INCLUDE_ASM("asm/a0e/nonmatchings/a0e", f_UpdateWaterEvilPigSprayActor);
+u8 *func_800310F4();
+
+void f_UpdateWaterEvilPigSprayActor(u8 *a)
+{
+    u8 *e;
+
+    switch (a[4]) {
+    case 0:
+        a[0] = 1;
+        H(a, 0x54) = 0;
+        H(a, 0x58) = 0;
+        H(a, 0x80) = 0x32;
+        H(a, 0x82) = 0x64;
+        H(a, 0x84) = 0x32;
+        H(a, 0x86) = 0x64;
+        a[0xB] = 0xFF;
+        e = func_800310F4(0xF00, -0x14);
+        if (e != NULL) {
+            P(e, 0x10) = a;
+        }
+        P(a, 0x10) = e;
+        H(a, 0x42) = 0x5A;
+        func_80041AC0(a);
+        if (a[0xBE] != 0) {
+            H(a, 0x44) = -0x2800;
+            H(a, 0x56) = U(a, 0x60) + 0x800;
+        } else {
+            H(a, 0x44) = 0x2800;
+            H(a, 0x56) = U(a, 0x60);
+        }
+        a[0x5F] = 0;
+        a[4] = 1;
+    case 1:
+        func_80041A1C(a, 1);
+        func_80041AC0(a);
+        if (func_8007778C(a) != 0 && !(D_1F80017C & 3)) {
+            func_800313A0(0xF01, a + 0x2C, -0x1E, a + 0x54);
+        }
+        if (a[0x5F] != 0 || func_800495DC(a, 0, 0) != 0) {
+            a[0] = 2;
+            a[4] = 2;
+            a[5] = 0;
+        } else if (--H(a, 0x42) == 0) {
+            a[0] = 2;
+            a[4] = 2;
+            a[5] = 1;
+        }
+        break;
+    case 2:
+        a[4] = 3;
+        if (a[5] == 0) {
+            if (a[0xBE] != 0) {
+                H(a, 0x56) = U(a, 0x60) + 0x800;
+            } else {
+                H(a, 0x56) = U(a, 0x60);
+            }
+            func_800313A0(0xF01, a + 0x2C, -0x1E, a + 0x54);
+            func_80074590(2, 0xF, 0x1E);
+        }
+        break;
+    case 3:
+        func_8007A624(a);
+        break;
+    }
+}
 
 extern SVec D_1F8000C8;
-void f_UpdateWaterEvilPigSprayActor(void);
+void f_UpdateWaterEvilPigSprayActor(u8 *a);
 u8 *f_SpawnWaterEvilPigSprayActor(u8 *a, s32 k)
 {
     u8 *p = func_8007A980(1, 2, 0);
