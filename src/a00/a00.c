@@ -7807,7 +7807,37 @@ void f_UpdateNestChickLanding(u8 *a)
 
 INCLUDE_ASM("asm/a00/nonmatchings/a00", f_UpdateNestChickIdle);
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_UpdateChickGroundMotion);
+s32 f_UpdateChickGroundMotion(u8 *a)
+{
+    s16 v;
+
+    if (a[0x47] == 0) {
+        v = -U(a, 0x44);
+    } else {
+        v = U(a, 0x44);
+    }
+    W_d1fb(a, 0x2C) += v * H_f12c(a, 0x48);
+    W_d1fb(a, 0x34) += v * H_f12c(a, 0x4C);
+    if (H_f12c(a, 0x64) == 0) {
+        U(a, 0x32) += 0xA;
+        W_d1fb(a, 0x30) += v * H_f12c(a, 0x4A);
+    } else if (U(a, 0x64) & 3) {
+        U(a, 0x32) += H_f12c(a, 0x4A) >> 8;
+    }
+    func_8004766C(a);
+    if (H_f12c(a, 0x64) != 1) {
+        v = func_80049250(a, 0, 0x1E);
+        if (v & 1) {
+            func_80049674(a);
+            H_f12c(a, 0x64) = 0;
+        } else if (v & 2) {
+            func_80049760(a);
+            H_f12c(a, 0x64) = 4;
+        }
+        return v;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/a00/nonmatchings/a00", f_HandleFeedChicksInventoryUse);
 

@@ -9708,7 +9708,48 @@ void f_UpdateUnlockedPersistentDoorTransition(u8 *a) {
     }
 }
 
-INCLUDE_ASM("asm/a01/nonmatchings/a01", f_UpdateLockedPersistentDoorPrompt);
+extern u8 D_800BF81F_4c28;
+
+void f_UpdateLockedPersistentDoorPrompt(u8 *a)
+{
+    u8 *g = D_800E7E80;
+    s32 t;
+
+    switch (a[5]) {
+    case 0:
+        if (g[0x2A] == a[0x2A]) {
+            if (g[5] == 0 || a[0x29] != 0) {
+                H(a, 0x42) = 8;
+                a[5] = 1;
+                D_1F800137 = 2;
+                func_80054198(g);
+                g[5] = 0;
+                g[6] = 0;
+                g[7] = 0;
+                func_8004ED94(0x2B, 0x41);
+                func_80074590(0x19, 0, 0);
+            }
+        }
+        break;
+    case 1:
+        H(a, 0x42)--;
+        if (H(a, 0x42) == -1) {
+            a[5]++;
+            g[4] = 4;
+            g[5] = 0x24;
+            g[6] = 0;
+            t = a[0x5F];
+            D_1F800137 = 0;
+            D_800BF81F_4c28 = t << 4;
+        }
+        break;
+    case 2:
+        if (g[0x2A] != a[0x2A]) {
+            a[5] = 0;
+        }
+        break;
+    }
+}
 
 void f_UpdatePairedAreaDoorTransition(u8 *a)
 {
