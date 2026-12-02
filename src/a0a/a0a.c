@@ -4569,7 +4569,59 @@ void func_80114630(u8 *a)
     P(d, 0x3C) = e;
 }
 
-INCLUDE_ASM("asm/a0a/nonmatchings/a0a", func_80114784);
+void func_80114784(u8 *a)
+{
+    s16 h;
+
+    h = *(s16 *)(*(u8 **)(a + 0x14) + 0x4A);
+    *(s16 *)(a + 0x4A) = h;
+    switch (a[5]) {
+    case 0:
+        if (h != 0) {
+            (*(u8 **)(a + 0x10))[0x5E] = 2;
+            (*(u8 **)(a + 0x10))[0x46] = a[0x46];
+            a[5] = 1;
+        } else if (a[0x5E] == 2) {
+            a[5] = 2;
+        }
+        break;
+    case 1:
+        if (a[0x46] == 0) {
+            *(s16 *)(*(u8 **)(a + 0xC4) + 0xC) += h / 62;
+        } else {
+            *(s16 *)(*(u8 **)(a + 0xC4) + 0xC) -= h / 62;
+        }
+        if (*(s16 *)(a + 0x4A) == 0) {
+            a[5] = 0;
+            (*(u8 **)(a + 0x10))[0x5E] = 0;
+        } else {
+            if (*(s16 *)(a + 0x4A) >= 0x1F00) {
+                (*(s16 *)(a + 0x60))++;
+                if (*(s16 *)(a + 0x60) < 7) break;
+            } else {
+                (*(s16 *)(a + 0x60))++;
+                if (*(s16 *)(a + 0x60) < ((0x1F00 - *(s16 *)(a + 0x4A)) >> 7) + 7) break;
+            }
+            func_80074590(0x8E, 0, 0);
+            *(s16 *)(a + 0x60) = 0;
+        }
+        break;
+    case 2:
+        if (a[0x46] == 0) {
+            *(s16 *)(*(u8 **)(a + 0xC4) + 0xC) += h / 62;
+        } else {
+            *(s16 *)(*(u8 **)(a + 0xC4) + 0xC) -= h / 62;
+        }
+        if (a[0x5E] == 0) {
+            a[5] = 0;
+        }
+        break;
+    }
+    if (func_8007778C(a) != 0) {
+        func_800517F8(a);
+    }
+    a[0x29] = 0;
+}
 
 typedef struct { s16 v[4]; s16 k; } PartDef49D8;
 typedef struct { u8 pad[0xC0]; u8 *parts[4]; } PartsOwner49D8;
