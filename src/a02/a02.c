@@ -4822,7 +4822,74 @@ s32 func_8011518C(u8 *a, s32 r)
     return 0;
 }
 
-INCLUDE_ASM("asm/a02/nonmatchings/a02", func_801152A8);
+typedef struct { u16 v[3]; } V3u;
+typedef struct { u16 x, y, z, w; } V4u;
+typedef struct { s16 p0; u16 x; s16 p1; u16 y; s16 p2; u16 z; } P1F;
+extern u8 *D_80129B6C[];
+extern V3u D_80129B8C[];
+extern V3u D_80129BA4[];
+extern s16 D_1F8000EE;
+void func_801167C4(u8 *a, s32 ang);
+
+void func_801152A8(void) {
+    u8 *t = D_800E7E80;
+    u8 *c;
+    u8 *g;
+    V4u *e;
+    u16 w;
+    u32 j;
+
+    e = (V4u *)D_80129B6C[D_800BF817];
+    j = U16_5dc5(t, 0x6A) & 0xF0;
+    e = (V4u *)((u8 *)e + (j >> 1));
+    U16_5dc5(t, 0x2E) = e->x;
+    c = D_800E8008;
+    if (H16(t, 0x17E) < 0) {
+        U16_5dc5(t, 0x32) = e->y + 0x46;
+    } else {
+        U16_5dc5(t, 0x32) = e->y;
+    }
+    D_1F800184 = 0;
+    D_1F8001C6 = 0;
+    g = D_800BF808_1760;
+    w = e->z;
+    U16_5dc5(t, 0x36) = w;
+    w = e->w;
+    g[0xE] = 1;
+    c[2] = 2;
+    c[3] = 0;
+    U16_5dc5(t, 0x56) = w;
+    if (g[0xF] != 7) {
+        if (g[0xF] == 4) {
+            P1F *s = (P1F *)D_1F8000D0;
+            V3u *tb = D_80129B8C;
+            s->x = tb[t[0x6A] >> 5].v[0];
+            s->y = tb[t[0x6A] >> 5].v[1];
+            s->z = tb[t[0x6A] >> 5].v[2];
+        } else {
+            P1F *s = (P1F *)D_1F8000D0;
+            V3u *tb = D_80129BA4;
+            s->x = tb[g[0xF]].v[0];
+            s->y = tb[g[0xF]].v[1];
+            s->z = tb[g[0xF]].v[2];
+        }
+        func_80054198(t);
+        t[5] = 0x24;
+        t[6] = 0;
+    } else {
+        H16(c, 0xA) = 0x118;
+        g[7] = 1;
+        t[5] = 6;
+        t[6] = 4;
+        t[7] = 0;
+        H16(t, 0x6A) = 0;
+        H16(c, 0x52) = 0x1C00;
+        W32(c, 0x58) = 0x160;
+        H16(c, 0xE) = U16_5dc5(t, 0x32) + ((func_80083E80(H16(c, 0xA)) * (D_1F8000EE + W32(c, 0x58))) >> 12);
+        func_801167C4(c, (U16_5dc5(c, 0x52) + 0x800) & 0xFFF);
+    }
+    func_8006E3B0(c, t + 0x2C);
+}
 
 void func_801167C4(u8 *a, s32 ang);
 extern u16 *D_80129B6C_0169[];
@@ -4949,7 +5016,6 @@ typedef struct { s16 lo; s16 hi; } HalfPair;
 #define H(p, o) (*(s16 *)((u8 *)(p) + (o)))
 #define U_d0c0(p, o) (*(u16 *)((u8 *)(p) + (o)))
 #define W(p, o) (*(s32 *)((u8 *)(p) + (o)))
-extern s16 D_1F8000EE;
 void func_80115794(u8 *a, u8 *t, s32 ang0) {
     s32 ang = ang0 & 0xFFF;
     u8 *g;
@@ -5078,11 +5144,8 @@ void func_80115D84(u8 *a, u8 *t) {
 }
 
 typedef struct { s16 xl, x, yl, y, zl, z; } Pos;
-typedef struct { u16 v[3]; } V3u;
 #define G8(o) (((u8 *)&D_800BF808)[o])
 extern u8 D_800E7EAC[];
-extern V3u D_80129BA4[];
-extern V3u D_80129B8C[];
 extern V3u D_80129BD0[];
 static inline s32 Idx5(u8 *g)
 {
@@ -5298,7 +5361,6 @@ void func_801167C4(u8 *a, s32 ang) {
     a[0x66] |= 1;
 }
 
-extern u8 *D_80129B6C[];
 void f_ApplyCoalMiningTownInteriorPlacementTransform(u8 *t, s32 i)
 {
     u8 *p;
