@@ -7688,7 +7688,46 @@ void f_InitializeNestChickActor(u8 *a) {
     func_80049760(a);
 }
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_UpdateNestChickLanding);
+void f_UpdateNestChickLanding(u8 *a)
+{
+    s32 r;
+
+    func_8004766C(a);
+    switch (a[6]) {
+    case 0:
+        H_f12c(a, 0x40)--;
+        if (H_f12c(a, 0x40) < 0) {
+            func_80077B38(a, D_8014C808, 0x17);
+            a[6]++;
+        }
+    case 1:
+        func_80077B5C(a);
+        U(a, 0x32) += U(a, 0x4A);
+        r = func_80049250(a, 0, 0x1E);
+        if (r != 0) {
+            if (a[1] != 0) {
+                func_80074590(0x98, 0x12, 0);
+            }
+            if (r & 1) {
+                func_80049674(a);
+                H_f12c(a, 0x64) = 0;
+            } else {
+                func_80049760(a);
+                H_f12c(a, 0x64) = 4;
+            }
+            func_80077B38(a, D_8014C808, 0x17);
+            H_f12c(a, 0x44) = 0x800;
+            a[0] = 1;
+            H_f12c(a, 0x80) = 0x1E;
+            H_f12c(a, 0x82) = 0x3C;
+            H_f12c(a, 0x84) = 0x3C;
+            H_f12c(a, 0x86) = 0x5A;
+            a[5] = 2;
+            a[6] = 4;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/a00/nonmatchings/a00", f_UpdateNestChickIdle);
 
@@ -7696,7 +7735,50 @@ INCLUDE_ASM("asm/a00/nonmatchings/a00", f_UpdateChickGroundMotion);
 
 INCLUDE_ASM("asm/a00/nonmatchings/a00", f_HandleFeedChicksInventoryUse);
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_RestoreFedChicksFromProgress);
+void f_HandleNestChickActor();
+
+s32 f_RestoreFedChicksFromProgress(u8 *a)
+{
+    u8 *g = (u8 *)&D_800BF870;
+    s16 i;
+    s16 n;
+    s32 v;
+    u8 *c;
+
+    if (g[0x84] == 0xFF) {
+        return 0;
+    }
+    for (i = 0, n = 2; i < 2; i++) {
+        u8 *q = (u8 *)&D_800BF870;
+
+        if (i == 0) {
+            v = q[0x183] & 0xF;
+        } else {
+            v = q[0x183] >> 4;
+        }
+        if (v & 2) {
+            n--;
+            if (v & 8) {
+                f_SpawnFedChickNestActor(a, i, v & 4);
+            } else {
+                c = func_80072DDC(a, 0, 2, 0x14);
+                if (c != 0) {
+                    c[3] = 3;
+                    H_f12c(c, 0x68) = i | 2;
+                    *(void **)(c + 0x1C) = f_HandleNestChickActor;
+                    if (v & 4) {
+                        H_f12c(c, 0x5C) = 0x343F;
+                        c[0x5E] = 4;
+                    } else {
+                        H_f12c(c, 0x5C) = 0x347F;
+                        c[0x5E] = 0;
+                    }
+                }
+            }
+        }
+    }
+    return n;
+}
 
 INCLUDE_ASM("asm/a00/nonmatchings/a00", f_UpdateNestChickQuestState);
 
