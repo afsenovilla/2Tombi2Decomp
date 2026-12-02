@@ -4088,7 +4088,30 @@ void func_8011638C(u8 *a) {
     }
 }
 
-INCLUDE_ASM("asm/a01/nonmatchings/a01", func_80116620);
+s32 func_80116620(u8 *a)
+{
+    u8 *e = a + 0x60;
+    s32 c;
+    s32 s;
+    s32 t;
+
+    c = (H(a, 0x4E) * func_80083F50(H(a, 0x58))) >> 12;
+    s = H(a, 0x4E) * func_80083E80(H(a, 0x58));
+    if (U(e, 6) & 1) {
+        t = func_80083F50(H(e, 4));
+        W(a, 0x2C) -= t * c;
+        t = func_80083E80(H(e, 4));
+        W(a, 0x30) += s;
+        W(a, 0x34) += t * c;
+    } else {
+        t = func_80083F50(H(e, 4));
+        W(a, 0x2C) += t * c;
+        t = func_80083E80(H(e, 4));
+        W(a, 0x30) += s;
+        W(a, 0x34) -= t * c;
+    }
+    return 0;
+}
 
 #define FH(p, o) (*(s16 *)((u8 *)(p) + (o)))
 #define FU(p, o) (*(u16 *)((u8 *)(p) + (o)))

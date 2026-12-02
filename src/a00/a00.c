@@ -6065,7 +6065,40 @@ INCLUDE_ASM("asm/a00/nonmatchings/a00", f_UpdateFeedChicksActorTombaReaction);
 
 INCLUDE_ASM("asm/a00/nonmatchings/a00", f_UpdateFeedChicksActorRecoveryOrExit);
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_UpdateFeedChicksActorAmbientAnimation);
+extern u8 D_8014E1A4[];
+
+void f_UpdateFeedChicksActorAmbientAnimation(u8 *a)
+{
+    s16 r = func_80076D68(a);
+    u32 k;
+
+    switch (a[6]) {
+    case 0:
+        H_f12c(a, 0x40)--;
+        if (H_f12c(a, 0x40) < 0) {
+            if (a[1] != 0) {
+                func_80074590(0x95, 0, 0);
+            }
+            k = func_8009A450() & 0xFF;
+            if (!(k & 3)) {
+                func_80077CFC(a, D_8014E1A4, 6, 8);
+                H_f12c(a, 0x42) = ((k >> 2) & 3) + 1;
+                a[6]++;
+            }
+            H_f12c(a, 0x40) = k + 0x78;
+        }
+        break;
+    case 1:
+        if (r == 1) {
+            H_f12c(a, 0x42)--;
+            if (H_f12c(a, 0x42) <= 0) {
+                func_80077C40(a, D_8014E1A4, 5);
+                a[6] = 0;
+            }
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/a00/nonmatchings/a00", f_ResolveFeedChicksActorFacingAngle);
 
@@ -6116,7 +6149,6 @@ s32 f_SelectFeedChicksActorRouteLane(u8 *a) {
     return r;
 }
 
-extern u8 D_8014E1A4[];
 void f_UpdateFeedChicksActorLaunchAndReset(u8 *a)
 {
     switch (a[6]) {
