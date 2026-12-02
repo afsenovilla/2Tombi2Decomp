@@ -1875,7 +1875,74 @@ INCLUDE_ASM("asm/a07/nonmatchings/a07", func_80112428);
 
 INCLUDE_ASM("asm/a07/nonmatchings/a07", func_80112508);
 
-INCLUDE_ASM("asm/a07/nonmatchings/a07", func_80112770);
+extern u8 D_800BF808_1760[];
+extern s16 D_1F8001C6;
+extern u8 D_800E8008[];
+#define U(p, o) (*(u16 *)((p) + (o)))
+#define S(p, o) (*(s16 *)((p) + (o)))
+#define U(p, o) (*(u16 *)((p) + (o)))
+#define S(p, o) (*(s16 *)((p) + (o)))
+extern u8 D_800BF817;
+extern u16 *D_80131D88_929c[];
+#define U(p, o) (*(u16 *)((p) + (o)))
+#define S(p, o) (*(s16 *)((p) + (o)))
+extern void func_80113394();
+
+void func_80112770(void)
+{
+    u8 *t = D_800E7E80;
+    u8 *cam;
+    u16 *p;
+    u8 *g;
+    u16 k;
+    s32 r;
+    s32 i;
+    u16 rs_l6;
+
+    g = D_800BF808_1760;
+    t[0x16B] = 0;
+    g[0xE] = 0;
+    D_1F800184 = NULL;
+    {u16 *q; u32 j;
+    p = D_80131D88_929c[g[0xF]];
+    j = U(t, 0x6A) & 0xF0;
+    q = p + 4;
+    p = (u16 *)((u8 *)q + (j >> 1));}
+    U(t, 0x2E) = p[0];
+    cam = D_800E8008;
+    if (S(t, 0x17E) < 0) {
+        U(t, 0x32) = p[1] + 0x46;
+    } else {
+        U(t, 0x32) = p[1];
+    }
+    k = p[2];
+    D_1F8001C6 = 0;
+    U(t, 0x36) = k;
+    __asm__ volatile("");
+    rs_l6 = p[3];
+    cam[2] = 3;
+    cam[3] = 0;
+    U(t, 0x56) = rs_l6;
+    if (D_800BF817 == 0xC) {
+        t[5] = 7;
+        t[6] = 0xE;
+        t[7] = 0;
+        U(t, 0x6A) = 0;
+        t[0x29] = 0;
+        D_1F80019E = 0;
+        U(t, 0x7A) = U(t, 0x56);
+    } else {
+        func_80054198(t);
+        t[5] = 0x24;
+        t[6] = 0;
+    }
+    U(cam, 0xA) = 0x178;
+    *(s32 *)(cam + 0x58) = 0;
+    r = U(t, 0x56);
+    U(cam, 0x52) = r + 0x800;
+    func_80113394(cam, (r + 0x1000) & 0xFFF);
+    func_8006E3B0(cam, t + 0x2C);
+}
 
 INCLUDE_ASM("asm/a07/nonmatchings/a07", func_801128BC);
 
@@ -1999,7 +2066,6 @@ void func_80113394(u8 *a, s32 ang) {
 
 #define U(p, o) (*(u16 *)((p) + (o)))
 #define S(p, o) (*(s16 *)((p) + (o)))
-extern u8 D_800BF817;
 extern u8 *D_80131D88[];
 void func_80113470(u8 *t, s32 i)
 {
@@ -3859,7 +3925,6 @@ void f_UpdateCircusGearMechanismActor(u8 *a)
 }
 
 extern s16 D_801330E0[];
-extern s16 D_1F8001C6;
 extern void func_80074590();
 extern s32 func_8007E038();
 extern s32 func_80072E60();
@@ -7784,7 +7849,6 @@ s32 func_80129C0C(void *arg0) {
 extern u8 D_80131B48[];
 extern u8 D_801359FC[];
 extern u8 D_80135A24[];
-extern u8 D_800E8008[];
 extern s16 D_800E7ED6;
 void func_80129C20(u8 *a)
 {
