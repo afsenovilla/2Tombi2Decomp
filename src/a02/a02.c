@@ -3908,7 +3908,62 @@ void f_SpawnCoalMiningTownSceneActorsFromPlacementTable(u8 *a, s32 mode)
     } while (e[0] != 0xFF);
 }
 
-INCLUDE_ASM("asm/a02/nonmatchings/a02", f_UpdateCoalMiningTownAmbientAnimation);
+typedef struct { s16 x, y, w, h; } ClutRect;
+typedef struct {
+    u8 *ptr;
+    u8 *clut;
+    s16 x;
+    s16 y;
+} ClutCycle;
+extern ClutCycle D_80129074[];
+extern s8 D_801390CC[];
+
+void f_UpdateCoalMiningTownAmbientAnimation(s32 arg0)
+{
+    ClutRect r;
+    ClutCycle *e;
+    s32 i;
+    s32 k;
+    u8 *g;
+    u8 *h;
+    u8 *data;
+
+    if (arg0 == 0) {
+        s8 *p;
+        s32 j = 8;
+        p = &D_801390CC[j];
+        do {
+            *p-- = 0;
+        } while (--j >= 0);
+        return;
+    }
+    g = (u8 *)&D_800BF870;
+    if (*(u16 *)(g + 0x5E6) & 4) {
+        return;
+    }
+    e = D_80129074;
+    for (i = 0; i < 9; i++, e++) {
+        if (--D_801390CC[i] <= 0) {
+            if (e->ptr[0] == 0xFF) {
+                e->ptr -= e->ptr[1];
+            }
+            h = (u8 *)&D_800BF870;
+            if (h[0x4E] == 0xFF) {
+                k = e->ptr[0] << 4;
+            } else {
+                k = 0;
+            }
+            data = e->clut + k * 2;
+            D_801390CC[i] = e->ptr[1];
+            r.x = e->x;
+            r.y = e->y;
+            r.w = 16;
+            r.h = 1;
+            func_80081218(&r, data);
+            e->ptr += 2;
+        }
+    }
+}
 
 extern u8 D_800BF816;
 extern u8 D_800BF8BE;
