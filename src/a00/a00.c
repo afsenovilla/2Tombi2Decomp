@@ -11019,7 +11019,25 @@ INCLUDE_ASM("asm/a00/nonmatchings/a00", f_UpdateDryingRackGrabHandle);
 
 INCLUDE_ASM("asm/a00/nonmatchings/a00", f_HandleDryingRackGrabHandleActor);
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_InitializeDryingRackSceneController);
+u8 *f_SpawnDryingRackController(s32 a);
+
+void f_InitializeDryingRackSceneController(u8 *a)
+{
+    u8 *g = (u8 *)&D_800BF870;
+    u8 *c;
+
+    H_f12c(a, 0x60) = -0x92E;
+    H_f12c(a, 0x62) = -0x65E;
+    H_f12c(a, 0x50) = 0x780;
+    a[0x5E] = 0;
+    a[3] = 0;
+    if (g[0x2A] == 0 || g[0x2B] != 0) {
+        c = f_SpawnDryingRackController(a);
+    } else {
+        c = f_SpawnDryingRackController(a);
+    }
+    W_d1fb(a, 0x10) = (s32)c;
+}
 
 extern s8 D_1F800160[];
 void f_HandleAquaticPlantActor(void *arg0) {
