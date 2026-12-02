@@ -5089,7 +5089,77 @@ void func_80115994(u8 *a, s16 b)
     }
 }
 
-INCLUDE_ASM("asm/a02/nonmatchings/a02", func_80115AAC);
+extern P1F D_1F8000D0_df9f;
+s32 func_80125F7C(s32 *pos, s16 *off);
+static inline s32 probe(u8 *t, s32 ang0) {
+    u16 ang = ang0;
+    s32 c = (func_80083F50(ang) * 1200) >> 12;
+    s32 s = -(func_80083E80(ang) * 1200) >> 12;
+    s16 *v = D_1F8000C0_65b0;
+    v[0] = c;
+    v[2] = s;
+    v[1] = H16(t, 0x62);
+    return func_80125F7C((s32 *)(t + 0x2C), v);
+}
+
+s32 func_80115AAC(u8 *a) {
+    u8 *t = D_800E7E80;
+    s32 ang;
+    s32 w;
+    s32 c;
+    s32 s;
+    s16 *v;
+    P1F q;
+    s32 a0v;
+
+    if (D_800BF816 != 0) {
+        return 0;
+    }
+    a0v = (U16_5dc5(t, 0x56) + 0x800) & 0xFFF;
+    c = (func_80083F50(a0v) * 1200) >> 12;
+    s = -(func_80083E80(a0v) * 1200) >> 12;
+    v = D_1F8000C0_65b0;
+    v[0] = c;
+    v[2] = s;
+    v[1] = H16(t, 0x62);
+    a[0x65] = func_80125F7C((s32 *)(t + 0x2C), v);
+    v[0] = (s16)c / 2;
+    v[2] = (s16)s / 2;
+    v[1] = H16(t, 0x62);
+    a[0x65] |= func_80125F7C((s32 *)(t + 0x2C), v);
+    if (a[0x65] != 0) {
+        v[0] = 0;
+        v[2] = 0;
+        v[1] = H16(t, 0x62);
+        q.x = D_1F8000D0_df9f.x;
+        q.y = U16_5dc5(t, 0x32);
+        q.z = D_1F8000D0_df9f.z;
+        if (func_80125F7C((s32 *)&q, v) == 0) {
+            if (func_80077768(H16(t, 0x56), H16(a, 0x52), 0) == 0) {
+                goto end;
+            }
+        }
+        if (func_80077768((s16)(U16_5dc5(t, 0x56) + 0x400), H16(a, 0x52), 0) == 0) {
+            w = U16_5dc5(t, 0x56) - 0x400;
+        } else {
+            w = U16_5dc5(t, 0x56) + 0x400;
+        }
+        ang = w & 0xFFF;
+        if (probe(t, ang) != 0) {
+            s32 ang2 = ang + 0x800;
+            if (probe(t, ang2) != 0) {
+                goto end;
+            }
+            ang = ang2;
+        }
+        do {
+            H16(a, 0x6A) = ang - 0x800;
+            a[0x65] = 2;
+        } while (0);
+    }
+end:
+    return a[0x65];
+}
 
 void func_80115D84(u8 *a, u8 *t) {
     if (D_1F8001C6 != 0) {
