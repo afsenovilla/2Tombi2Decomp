@@ -2,6 +2,7 @@
 #include "game.h"
 #include "m2c.h"
 #include "gte.h"
+#include "psyq/gtemac.h"
 
 extern u8 D_1F800137;
 extern u8 D_800BF840;
@@ -1160,7 +1161,100 @@ void func_8010BD54(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a0k/nonmatchings/a0k", func_8010BEF8);
+extern void func_80054198();
+extern u8 **D_1F800140;
+extern u8 D_1F800146;
+extern int rcos(int a);
+extern int rsin(int a);
+extern void (*D_8009D1D4[])(void);
+extern void (*D_8009D22C[])(void);
+extern void (*D_8009D314[])(u8 *);
+extern void (*D_8009D52C[])(u8 *);
+extern void (*D_800A4AF8[])(void);
+extern void (*D_800A4B50[])(void);
+extern void (*D_800A4AA0[])(u8 *);
+extern s32 (*D_800A3B78[])(u8 *);
+extern u8 **D_1F80014C;
+extern u8 D_1F800152;
+extern void func_80113394();
+extern void func_80083D40();
+extern s32 func_8007E038();
+extern s32 func_80072E60();
+extern void func_80072EFC();
+extern s32 func_80072F14();
+extern void func_8003B320();
+extern void func_80041098(u8 *);
+extern s32 func_8003116C();
+extern s32 func_8007778C(u8 *);
+extern void func_80040D68(u8 *, u8 *);
+extern void func_80077E7C(u8 *);
+extern s32 func_80041438(u8 *, s32, s32);
+extern void func_8004190C(u8 *);
+
+s32 func_8010BEF8(u8 *a)
+{
+    u8 **pp;
+    u8 *o;
+    u8 *t;
+    u8 *t2;
+    s16 f;
+    u16 x;
+
+    if (a[0x180] != 0) {
+        return 0;
+    }
+    if (D_1F80018E & 0x1000) {
+        t = D_1F800184;
+        a[5] = 0x1F;
+        a[6] = 0;
+        f = D_1F80018E;
+        *(s16 *)(a + 0x152) = f;
+        *(u8 **)(a + 0x10) = t;
+        if (f == 0x1000) {
+            o = D_1F800184;
+            D_800BF840 = 0x89;
+            *o = 5;
+        } else {
+            D_800BF840 = 0x8B;
+        }
+        return 2;
+    }
+    if (D_1F80018E == 0x4000) {
+        pp = D_1F800140;
+        D_1F800182 = D_1F800146;
+        while (D_1F800182 != 0) {
+            o = *pp++;
+            D_1F800182--;
+            if (o[0xC] == 9 && (o[0] & 1) && !(o[0] & 2) && o[0x2B] == 2 && o == D_1F800184) {
+                o[0x2B] = 3;
+                *(u8 **)(a + 0x10) = D_1F800184;
+                D_800BF840 = 0x8C;
+                return 1;
+            }
+        }
+    }
+    if (D_1F80018E == 0x4400 || D_1F80018E == 0x4800) {
+        pp = D_1F80014C;
+        D_1F800182 = D_1F800152;
+        while (D_1F800182 != 0) {
+            o = *pp++;
+            D_1F800182--;
+            if (o[0xC] == 4 && (u32)(o[2] - 0xE) < 2 && (o[0] & 1) && o[0x2B] == 1) {
+                o[0x2B] = 3;
+                D_800BF840 = 0x8D;
+                t2 = D_1F800184;
+                a[0x61] = 0x80;
+                a[5] = 0x1F;
+                a[6] = 6;
+                x = D_1F80018E;
+                *(u8 **)(a + 0x10) = t2;
+                *(s16 *)(a + 0x152) = x;
+                return 2;
+            }
+        }
+    }
+    return 0;
+}
 
 typedef struct { s16 x, y, z, pad; } AreaSVec;
 typedef struct {
