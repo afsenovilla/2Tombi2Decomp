@@ -58,7 +58,52 @@ void func_80106690(void)
     } while (0);
 }
 
-INCLUDE_ASM("asm/demo/nonmatchings/demo", func_80106824);
+typedef struct { u8 b0; u8 b1; s16 h2; } DAttr;
+typedef struct { s16 x; s16 y; s16 z; s16 w; } DPos;
+extern s16 D_80107704[][2];
+extern void *D_80017334[];
+extern void *D_800ECF58;
+
+void func_80106824(s32 a, s32 b)
+{
+    DAttr q;
+    DPos pos;
+    s32 i0, i1, f0, f1;
+    void *t;
+
+    if (a == 0) {
+        i0 = 0x8E;
+        i1 = 0x8F;
+    } else {
+        i0 = 0x90;
+        i1 = 0x91;
+    }
+    f0 = 0x50;
+    if (b == 0) {
+        f0 = 0;
+        f1 = 0x50;
+    } else {
+        f1 = 0;
+    }
+    t = D_800ECF58;
+    func_8007E998(D_80107704[a][b], 0xB0, 4);
+    q.b1 = 4;
+    q.b0 = f0;
+    q.h2 = 0;
+    pos.x = 0x5A;
+    pos.y = 0xB4;
+    pos.z = 0;
+    pos.w = 0;
+    func_8007E1B8(&pos, D_80017334[i0], t, &q);
+    q.b1 = 4;
+    pos.x = 0xE6;
+    q.b0 = f1;
+    q.h2 = 0;
+    pos.y = 0xB4;
+    pos.z = 0;
+    pos.w = 0;
+    func_8007E1B8(&pos, D_80017334[i1], t, &q);
+}
 
 extern u8 *D_1F800138;
 extern u16 D_800E7E68;
