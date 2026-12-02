@@ -9546,7 +9546,46 @@ void f_UpdatePairedAreaDoorTransition(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a01/nonmatchings/a01", f_UpdateContactGatedPairedAreaDoorTransition);
+void f_UpdateContactGatedPairedAreaDoorTransition(u8 *a)
+{
+    u8 *g;
+    u8 *w;
+    s32 t;
+
+    switch (a[5]) {
+    case 0:
+        if (D_800BF871 == H(a, 0x7C)) {
+            a[5] = 1;
+        } else {
+            a[5] = 2;
+        }
+        break;
+    case 1:
+        if (D_800BF80F == 0) {
+            a[5]++;
+        }
+        break;
+    case 2:
+        g = D_800E7E80;
+        if (g[0x17B] != 0) {
+            break;
+        }
+        w = D_800BF808_1760;
+        if (*(s8 *)(w + 5) == 0 && w[0x31] == 0 && a[0x29] != 0) {
+            if (g[0x29] == 0) {
+                break;
+            }
+            a[0] = a[5]++;
+            w[0x31] = 3;
+            w[7] = 2;
+            H(w, 0x32) = 0x100;
+            t = U(a, 0x7A);
+            D_1F800137 = 2;
+            H(w, 0x32) = t | 0x100;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/a01/nonmatchings/a01", f_RunKainenDoorUnlockEffect);
 
