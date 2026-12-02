@@ -3918,7 +3918,67 @@ void func_80116194(u8 *a)
     func_80077B5C(a);
 }
 
-INCLUDE_ASM("asm/a01/nonmatchings/a01", func_80116294);
+extern u8 D_800E7EAA;
+
+s32 func_80116294(u8 *a)
+{
+    u32 v;
+
+    switch (a[3]) {
+    case 0:
+        v = D_800E7EAA;
+        if (v < 5) {
+            return 1;
+        }
+        if (v < 0xB) {
+            break;
+        }
+        return 1;
+    case 1:
+        v = D_800E7EAA;
+        if (v < 0xB) {
+            return 1;
+        }
+        if (v < 0x10) {
+            break;
+        }
+        return 1;
+    case 2:
+        v = D_800E7EAA;
+        if (v < 0xD) {
+            return 1;
+        }
+        if (v >= 0x19) {
+            return 1;
+        }
+        if (v == 0x10) {
+            return 1;
+        }
+        if (D_1F800162_a8d4 < -0x10FD) {
+            break;
+        }
+        return 1;
+    case 3:
+        v = D_800E7EAA;
+        if (v >= 8) {
+            if (v < 0xB) {
+                break;
+            }
+            return 1;
+        }
+        return 1;
+    case 4:
+        v = D_800E7EAA;
+        if (v < 0xB) {
+            return 1;
+        }
+        if (v < 0xE) {
+            break;
+        }
+        return 1;
+    }
+    return 0;
+}
 
 #define FH(p, o) (*(s16 *)((u8 *)(p) + (o)))
 #define SF(p, o) (((struct { u8 pad[o]; s16 v; } *)(p))->v)
@@ -7585,7 +7645,42 @@ s32 func_801205E4(u8 *a)
     return 0;
 }
 
-INCLUDE_ASM("asm/a01/nonmatchings/a01", func_801206D8);
+s32 func_801206D8(u8 *a)
+{
+    u8 *p;
+
+    switch (a[0x78]) {
+    case 0:
+        func_80041768(a, 0xD, 8);
+        p = D_800BF844;
+        if (p != 0) {
+            p[0x5E] = 2;
+            H(p, 0x54) = 0;
+            p[5] = 0;
+            H(p, 0x60) = 0x30;
+        }
+        a[0x78]++;
+        break;
+    case 1:
+        if (a[0x79] != 2) {
+            func_80041768(a, 0xE, 4);
+            a[0x78]++;
+        }
+        break;
+    case 2:
+        if (a[0x79] != 2) {
+            func_80041768(a, 0x11, 2);
+            a[0x78]++;
+        }
+        break;
+    case 3:
+        if (a[0x79] != 2) {
+            return 1;
+        }
+        break;
+    }
+    return 0;
+}
 
 s32 func_801207DC(void) {
     if (M2C_FIELD(D_800BF844, s16 *, 0x68) == 0x62) {
@@ -8135,7 +8230,6 @@ typedef struct { u8 b[6]; } Ent6;
 extern Ent6 D_80137214[];
 extern u8 D_80137230[];
 extern u8 D_800BF841;
-extern u8 D_800E7EAA;
 extern u8 D_800E7FC7;
 static inline void sync_child(u8 *a) {
     u8 *p = P(a, 0x10);

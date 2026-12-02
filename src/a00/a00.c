@@ -17289,7 +17289,32 @@ s32 f_ClassifyTownCreatureWorldRegion(s32 k, u8 *b) {
     return 2;
 }
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", func_80145CD0);
+typedef struct { u8 pad[6]; u8 b6, b7; } TC8;
+extern TC8 D_8014BF04_ee20[];
+
+void func_80145CD0(u8 *a, s32 i)
+{
+    u8 *m = D_800ECFB0;
+    u8 *k = D_8014BF58;
+    TC8 *b = D_8014BF04_ee20;
+    TC8 *t = &b[i];
+    s32 *o = (s32 *)(m + 4);
+    u8 *e;
+
+    W_d1fb(P(a, 0xC4), 0x40) = (s32)(m + o[k[t->b6 & 0xF]]);
+    W_d1fb(P(a, 0xE4), 0x40) = (s32)(m + o[D_8014BF54[t->b7 & 0xF]]);
+    e = a + 0x60;
+    if (t->b7 & 0x80) {
+        W_d1fb(P(a, 0xFC), 0x40) = (s32)(m + o[0x16]);
+    } else {
+        W_d1fb(P(a, 0xFC), 0x40) = (s32)(m + o[0xF]);
+    }
+    if (D_8014BF04_ee20[i].b7 & 0x10) {
+        U(e, 2) |= 8;
+    } else {
+        U(e, 2) &= ~8;
+    }
+}
 
 extern s8 D_1F800160[];
 extern s8 D_1F800164[];
