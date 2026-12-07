@@ -11486,7 +11486,95 @@ void f_UpdateAquaticPlantIdle(u8 *a) {
     }
 }
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_UpdateAquaticPlantHitWobble);
+extern u16 g_A00AquaticPlantIndexedPickupMap[];
+extern u8 *func_8004CBD8();
+#define UH(p, o) (*(u16 *)((u8 *)(p) + (o)))
+#define PART0(a) (*(u8 **)((a) + 0xC0))
+
+void f_UpdateAquaticPlantHitWobble(u8 *a)
+{
+    u8 *c = NULL;
+    s16 k;
+
+    switch (H_f12c(a, 0x76)) {
+    case 0:
+        if (a[0x2B] != 0) {
+            H_f12c(a, 0x76)++;
+        }
+        break;
+    case 1:
+        if (a[0x2B] & 0x80) {
+            H_f12c(a, 0x4C) = 0x200;
+            H_f12c(a, 0x48) = 0x200;
+            if (H_f12c(a, 0x62) == 0) {
+                goto damp;
+            }
+            if (a[3] & 0xC0) {
+                k = g_A00AquaticPlantIndexedPickupMap[(a[3] & 0x3F) + 6];
+            } else {
+                k = g_A00AquaticPlantIndexedPickupMap[a[3]];
+            }
+            if (k != -1) {
+                c = func_8004CBD8(a, k);
+            }
+        } else {
+            H_f12c(a, 0x4C) = 0x180;
+            H_f12c(a, 0x48) = 0x180;
+        }
+        if (H_f12c(a, 0x62) == 0) {
+damp:
+            H_f12c(a, 0x4C) -= 0x80;
+            H_f12c(a, 0x48) -= 0x80;
+        }
+        H_f12c(a, 0x52) = -8;
+        if (func_80077768(a[0x46] << 4, H_f12c(a, 0x56), 1) != 0) {
+            H_f12c(a, 0x4C) = -H_f12c(a, 0x4C);
+            H_f12c(a, 0x52) = -H_f12c(a, 0x52);
+        }
+        if (c != NULL) {
+            H_f12c(c, 0x78) = H_f12c(a, 0x4C);
+        }
+        a[0x2B] = 0;
+        a[0x5F] = 1;
+        if (a[1] != 0) {
+            func_80074590(0xF, -5, 0);
+        }
+        H_f12c(a, 0x76)++;
+        break;
+    case 2:
+        H_f12c(PART0(a), 0xC) += H_f12c(a, 0x4C);
+        if (H_f12c(PART0(a), 0xC) < -H_f12c(a, 0x48) || H_f12c(a, 0x48) < H_f12c(PART0(a), 0xC)) {
+            if (H_f12c(a, 0x4C) > 0) {
+                H_f12c(PART0(a), 0xC) = H_f12c(a, 0x48);
+            } else {
+                H_f12c(PART0(a), 0xC) = -H_f12c(a, 0x48);
+            }
+            H_f12c(a, 0x48) -= 0x18;
+            if (H_f12c(a, 0x48) <= 0) {
+                H_f12c(PART0(a), 0xC) = 0;
+                H_f12c(a, 0x76) = 0;
+                break;
+            }
+            if (H_f12c(a, 0x48) < 0xA1) {
+                a[0x5F] = 0;
+            }
+            H_f12c(a, 0x4C) = -H_f12c(a, 0x4C);
+            H_f12c(a, 0x52) = -H_f12c(a, 0x52);
+        }
+        H_f12c(a, 0x4C) += H_f12c(a, 0x52);
+        if ((u16)(H_f12c(a, 0x4C) - 1) < 0x5F) {
+            H_f12c(a, 0x4C) = 0x60;
+        } else if (H_f12c(a, 0x4C) < 0) {
+            if (H_f12c(a, 0x4C) >= -0x5F) {
+                H_f12c(a, 0x4C) = -0x60;
+            }
+        }
+        break;
+    }
+    if (a[0x2B] != 0) {
+        H_f12c(a, 0x76) = 1;
+    }
+}
 
 INCLUDE_ASM("asm/a00/nonmatchings/a00", f_UpdateAquaticPlantShapeTransition);
 
