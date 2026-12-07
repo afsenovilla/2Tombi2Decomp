@@ -8635,7 +8635,84 @@ void f_UpdateKainenHouseRotatingEffect(u8 *a) {
     }
 }
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_UpdateWindmillInteriorEffect);
+extern u8 *func_80072DDC();
+void f_HandleInteriorEffectActor(u8 *a);
+#define PARTS(a) (((struct { u8 pad[0xC0]; u8 *parts[16]; } *)(a))->parts)
+
+void f_UpdateWindmillInteriorEffect(u8 *a)
+{
+    u8 *b = *(u8 **)(a + 0x10);
+    u8 *g;
+    u8 *c;
+    s32 i;
+
+    if (D_800BF816 == 0 || (g = (u8 *)&D_800BF870, g[0x4C] == 0xFF)) {
+        a[4] = 3;
+        return;
+    }
+    switch (a[5]) {
+    case 0:
+        if (g[0x16E] == 8) {
+            c = func_80072DDC(a, 0x82, 3, 7);
+            if (c != NULL) {
+                *(void **)(c + 0x1C) = f_HandleInteriorEffectActor;
+                c[3] = 4;
+                H_f12c(c, 0x2E) = H_f12c(a, 0x2E);
+                H_f12c(c, 0x32) = H_f12c(a, 0x32);
+                H_f12c(c, 0x36) = H_f12c(a, 0x36);
+                H_f12c(c, 0x54) = H_f12c(a, 0x54);
+                H_f12c(c, 0x56) = H_f12c(a, 0x56);
+                H_f12c(c, 0x58) = H_f12c(a, 0x58);
+            }
+            for (i = 0; i < a[8]; i++) {
+                H_f12c(PARTS(a)[i], 0x3A) = 0x96;
+            }
+            a[5]++;
+        }
+        break;
+    case 1:
+        for (i = 0; i < a[8]; i++) {
+            u8 *p = PARTS(a)[i];
+            if (H_f12c(p, 8) < 0x540) {
+                H_f12c(p, 8) += 0x40;
+            }
+        }
+        if (D_800BF9DE == 9) {
+            H_f12c(a, 0x40) = 8;
+            a[5]++;
+        }
+        break;
+    case 2:
+        if (H_f12c(a, 0x40) != 0) {
+            H_f12c(a, 0x40)--;
+            break;
+        }
+        for (i = 0; i < a[8]; i++) {
+            u8 *p = PARTS(a)[i];
+            if (H_f12c(p, 8) >= 0x2C1) {
+                H_f12c(p, 8) -= 0x40;
+            }
+        }
+        if (D_800BF9DE == 0xF) {
+            a[5]++;
+        }
+        break;
+    case 3:
+        for (i = 0; i < a[8]; i++) {
+            u8 *p = PARTS(a)[i];
+            if (H_f12c(p, 8) >= 0xC1) {
+                H_f12c(p, 8) -= 0x40;
+            }
+        }
+        break;
+    }
+    H_f12c(a, 0x56) = H_f12c(b, 0xA);
+    H_f12c(a, 0x2E) = H_f12c(b, 0x2C);
+    H_f12c(a, 0x32) = H_f12c(b, 0x30);
+    H_f12c(a, 0x36) = H_f12c(b, 0x34);
+    a[1] = 1;
+    func_80051C8C(a);
+}
 
 void f_DrawA00RepeatedPrimitiveActorParts(u8 *a)
 {
@@ -12818,7 +12895,6 @@ void f_InitializeSegmentedTownActor(u8 *a)
 
 INCLUDE_ASM("asm/a00/nonmatchings/a00", f_UpdateSegmentedTownActorSequence);
 
-extern u8 *func_80072DDC();
 extern void f_HandleLaunchedTownActorChild();
 #define LAST(a) (PARTS(a)[(a)[9] - 1])
 
@@ -15032,7 +15108,76 @@ INCLUDE_ASM("asm/a00/nonmatchings/a00", f_DrawA00GouraudRibbonSegment);
 
 INCLUDE_ASM("asm/a00/nonmatchings/a00", f_DrawA00WaterRippleActor);
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_UpdateTombaWaterWakeActor);
+extern u8 D_8014B80C[];
+
+void f_UpdateTombaWaterWakeActor(u8 *a)
+{
+    u8 *g = D_800E7E80;
+    s32 v;
+    s32 w;
+    s32 k;
+
+    switch (a[4]) {
+    case 0:
+        *(s16 *)(a + 4) = 1;
+        a[0x29] = 0;
+        *(s32 *)(a + 0x58) = g[0x147];
+        *(s16 *)(a + 0x4E) = 0;
+        *(u8 **)(a + 0x3C) = D_8014B80C;
+        *(s16 *)(a + 0x32) = -0x14;
+    case 1:
+        if (g[0x181] == 0) {
+            a[4] = 2;
+        }
+        if (++a[5] == 3) {
+            a[5] = 0;
+            a[0x29] += 0x20;
+        }
+        {
+            u16 x = D_1F800160_71b4;
+            u16 z = D_1F800164_d75f;
+            u16 y;
+            *(s16 *)(a + 0x2C) = x;
+            y = D_1F800162;
+            *(s16 *)(a + 0x30) = z;
+            *(s16 *)(a + 0x2E) = y + 0x14;
+        }
+        *(s16 *)(a + 0x2C) += (*(s16 *)(g + 0x98) * 15) >> 11;
+        *(s16 *)(a + 0x2E) += (*(s16 *)(g + 0x9E) * 15) >> 11;
+        *(s16 *)(a + 0x30) += (*(s16 *)(g + 0xA4) * 15) >> 11;
+        *(s16 *)(a + 0x48) = 0;
+        *(s16 *)(a + 0x4A) = *(s16 *)(g + 0x56);
+        *(s16 *)(a + 0x4C) = 0;
+        if (*(s32 *)(a + 0x58) != g[0x147]) {
+            *(s32 *)(a + 0x58) = g[0x147];
+            *(s16 *)(a + 0x4E) = 0;
+        }
+        {
+            s16 t;
+            s16 q;
+            do {
+                t = *(s16 *)(a + 0x4E) + ((__builtin_abs(*(s16 *)(g + 0x44)) - *(s16 *)(a + 0x4E)) >> 3);
+            } while (0);
+            q = t >> 9;
+            q += 5;
+            *(s16 *)(a + 0x4E) = t;
+            *(s32 *)(a + 0x50) = ((q + 0x10) << 16) | (q | 0x1000);
+        }
+        w = __builtin_abs(*(s16 *)(g + 0x44));
+        if (w > 0x1000) {
+            w = 0;
+        } else {
+            w = 0x1000 - w;
+        }
+        *(s32 *)(a + 0x54) = w;
+        a[1] = g[1];
+        break;
+    case 2:
+    case 3:
+        func_8007A624(a);
+        break;
+    }
+}
 
 #define W(p, o) M2C_FIELD(p, u32 *, o)
 typedef struct {
