@@ -12672,7 +12672,61 @@ void f_HandleSegmentedTownActor(void *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_InitializeSegmentedTownActor);
+extern u8 D_8014A9A4[];
+extern s16 *D_8014A994[];
+extern u8 *func_8007AAE8();
+#define PARTS(a) (((struct { u8 pad[0xC0]; u8 *parts[16]; } *)(a))->parts)
+
+void f_InitializeSegmentedTownActor(u8 *a)
+{
+    s16 *d;
+    s32 i;
+
+    a[8] = D_8014A9A4[a[3]];
+    if (D_800ED098 < a[8]) {
+        a[4] = 3;
+        return;
+    }
+    a[9] = a[8];
+    a[4]++;
+    a[0xD] = 0;
+    a[0xB] = 0;
+    d = D_8014A994[a[3]];
+    for (i = 0; i < a[8]; i++) {
+        PARTS(a)[i] = func_8007AAE8();
+        *(s16 *)(PARTS(a)[i] + 6) = i - 1;
+        *(s16 *)(PARTS(a)[i] + 0) = *d++;
+        *(s16 *)(PARTS(a)[i] + 2) = *d++;
+        *(s16 *)(PARTS(a)[i] + 4) = *d++;
+        *(s16 *)(PARTS(a)[i] + 8) = *d++;
+        *(s16 *)(PARTS(a)[i] + 0xA) = *d++;
+        *(s16 *)(PARTS(a)[i] + 0xC) = *d++;
+        *(s16 *)(PARTS(a)[i] + 0x38) = 0x1000;
+        *(s16 *)(PARTS(a)[i] + 0x3A) = 0x1000;
+        *(s16 *)(PARTS(a)[i] + 0x3C) = 0x1000;
+        func_80051B04(PARTS(a)[i], 0x1C, *d++);
+    }
+    *(s16 *)(a + 0xBC) = 0x1000;
+    *(s16 *)(a + 0xBA) = 0x1000;
+    *(s16 *)(a + 0xB8) = 0x1000;
+    *(s16 *)(a + 0x2E) += *(s16 *)(PARTS(a)[0] + 0);
+    *(s16 *)(a + 0x32) += *(s16 *)(PARTS(a)[0] + 2);
+    *(s16 *)(a + 0x36) += *(s16 *)(PARTS(a)[0] + 4);
+    *(s16 *)(PARTS(a)[0] + 0) = 0;
+    *(s16 *)(PARTS(a)[0] + 2) = 0;
+    *(s16 *)(PARTS(a)[0] + 4) = 0;
+    *(s32 *)(a + 0x54) = 0;
+    *(s32 *)(a + 0x58) = 0;
+    func_80051C8C(a);
+    if (a[3] != 0) {
+        f_ConfigureSegmentedTownActorMorph(a, 0xC, 0);
+    }
+    *(s16 *)(a + 0x62) = *(s16 *)(PARTS(a)[a[9] - 1] + 8);
+    *(s16 *)(a + 0x64) = *(s16 *)(PARTS(a)[a[9] - 1] + 0xA);
+    *(s16 *)(a + 0x66) = *(s16 *)(PARTS(a)[a[9] - 1] + 0xC);
+    *(s16 *)(a + 0x68) = 0x1000;
+    *(s16 *)(a + 0x6A) = 0;
+}
 
 INCLUDE_ASM("asm/a00/nonmatchings/a00", f_UpdateSegmentedTownActorSequence);
 
