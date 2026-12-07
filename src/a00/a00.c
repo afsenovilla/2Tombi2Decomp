@@ -2,6 +2,7 @@
 #include "game.h"
 #include "m2c.h"
 #include "gte.h"
+#include "psyq/gtemac.h"
 
 #define H(p, o) (*(s16 *)((u8 *)(p) + (o)))
 #define U(p, o) (*(u16 *)((u8 *)(p) + (o)))
@@ -15149,7 +15150,191 @@ void f_UpdateKainenHouseFireSequenceActor(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_DrawKainenHouseFireSequenceActor);
+typedef struct {
+    u32 tag;
+    u32 rgb0;
+    u16 x0, y0;
+    u32 uv0;
+    u32 rgb1;
+    u16 x1, y1;
+    u32 uv1;
+    u32 rgb2;
+    u16 x2, y2;
+    u32 uv2;
+    u32 rgb3;
+    u16 x3, y3;
+    u32 uv3;
+} T2PolyGT4;
+typedef struct { s16 vx, vy, vz, pad; } T2SVec;
+extern void *D_800BF544;
+extern void func_800318A0();
+/* func_8013EBA0, inlined */
+static inline void Fade(u8 *a, u8 *z, u8 *c, s8 x)
+{
+    s32 r, g, b;
+    s16 d;
+    s32 t;
+
+    r = c[0];
+    g = c[1];
+    d = x;
+    b = c[2];
+    if (a[3] == 1 || a[3] == 3) {
+        if ((d -= *(u16 *)(z + 6)) < 0) {
+            d = 0;
+        }
+    } else {
+        if ((d -= *(u16 *)(z + 6)) < 0) {
+            d = 0;
+        }
+    }
+    r -= d;
+    g -= d;
+    b -= d;
+    if (r < 0) {
+        r = 0;
+    } else if (r >= 256) {
+        r = 255;
+    }
+    if (g < 0) {
+        g = 0;
+    } else if (g >= 256) {
+        g = 255;
+    }
+    if (b < 0) {
+        b = 0;
+    } else if (b >= 256) {
+        b = 255;
+    }
+    c[0] = r;
+    c[1] = g;
+    c[2] = b;
+}
+
+void f_DrawKainenHouseFireSequenceActor(u8 *a)
+{
+    s32 pad[4];
+    T2SVec v[4];
+    u8 col[4];
+    T2PolyGT4 *p = D_800BF544;
+    s32 *otz = &D_1F800080_e4a3;
+    s32 sh;
+    u8 *k;
+    u8 *q;
+    u32 tp;
+    u32 w;
+    s32 uv;
+    s32 n;
+    s16 d;
+    s32 r, g, b;
+    s32 h;
+    s32 x;
+    s32 *flg = otz;
+    u8 *z = a + 0x50;
+
+    do {
+    sh = a[7] << 5;
+    k = *(u8 **)(a + 0x3C);
+    if (k == NULL) {
+        return;
+    }
+    col[0] = k[0] * 10;
+    col[1] = k[1] * 10;
+    col[2] = k[2] * 10;
+    func_800318A0(a + 0x2C, col, a + 0x48);
+    } while (0);
+    tp = (k[3] & 0xF) << 22;
+    do {
+    if (k[3] & 0x80) {
+        *(u8 **)(a + 0x40) = NULL;
+    } else {
+        k += 4;
+        *(u8 **)(a + 0x40) = k;
+    }
+    q = *(u8 **)(a + 0x50);
+    } while (0);
+    do {
+        w = *(u32 *)(q + 4);
+        v[0].vx = q[0x1C] << 8;
+        v[0].vy = q[0x1E] << 8;
+        v[0].vz = q[0xF] << 8;
+        v[1].vx = q[0x1D] << 8;
+        v[1].vy = q[0x1F] << 8;
+        v[1].vz = q[0x13] << 8;
+        v[2].vx = q[0x20] << 8;
+        v[2].vy = q[0x22] << 8;
+        v[2].vz = q[0x17] << 8;
+        v[3].vx = q[0x21] << 8;
+        v[3].vy = q[0x23] << 8;
+        v[3].vz = q[0x1B] << 8;
+        gte_ldv3(&v[0], &v[1], &v[2]);
+        p->rgb0 = (*(u32 *)(q + 0xC) & 0xFFFFFF) | 0x3E000000;
+        p->uv0 = *(u32 *)q + tp;
+        __asm__ volatile(".word 0x4A280030");
+        p->uv1 = w & 0x7FFFFF;
+        uv = *(s32 *)(q + 8);
+        p->uv2 = uv;
+        gte_stflg(flg);
+        if (*flg < 0) {
+            q += 0x24;
+            continue;
+        }
+        {
+            gte_stsxy3_gt4(p);
+            uv >>= 16;
+            p->uv3 = uv;
+            gte_ldv0(&v[3]);
+            p->rgb1 = *(u32 *)(q + 0x10);
+            __asm__ volatile(".word 0x4A180001");
+            p->rgb2 = *(u32 *)(q + 0x14);
+            gte_stflg(flg);
+            if (*flg >= 0) {
+                gte_stsxy(&p->x3);
+                p->rgb3 = *(u32 *)(q + 0x18);
+                __asm__ volatile(".word 0x4B68002E");
+                gte_stotz(otz);
+                do {
+                *otz += *(s16 *)(a + 0x32);
+                *otz = (*otz >> (*otz >> 10)) + ((*otz >> 10) << 9);
+                if ((u32)(*otz - 4) >= 0x7FC) {
+                    *otz = -1;
+                }
+                } while (0);
+                if (*otz >= 0) {
+                    do { if (a[3] != 1 && a[3] != 3) {
+                        switch (a[5]) {
+                        case 3:
+                        case 4:
+                        case 5:
+                        case 9:
+                        case 10:
+                            ((u16 *)&p->uv1)[1] = 0x2E;
+                            break;
+                        }
+                    } } while (0);
+                    Fade(a, z, (u8 *)&p->rgb0, q[0x1E]);
+                    Fade(a, z, (u8 *)&p->rgb1, q[0x1E]);
+                    Fade(a, z, (u8 *)&p->rgb2, q[0x1E]);
+                    Fade(a, z, (u8 *)&p->rgb3, q[0x1E]);
+                    ((u8 *)&p->uv0)[0] += sh;
+                    ((u8 *)&p->uv1)[0] += sh;
+                    ((u8 *)&p->uv2)[0] += sh;
+                    ((u8 *)&p->uv3)[0] += sh;
+                    {
+                        do {
+                            u32 *e = D_800ED8C8_065b + *otz;
+                            p->tag = *e | 0x0C000000;
+                            *e = (u32)p;
+                        } while (0);
+                    }
+                    p++;
+                }
+            }
+        }
+        q += 0x24;
+    } while ((s32)w > 0);
+    D_800BF544 = p;
+}
 
 INCLUDE_ASM("asm/a00/nonmatchings/a00", f_DrawLaunchedTownActorChildEffect);
 
@@ -15749,7 +15934,6 @@ typedef struct {
 #define T2_stsz1(r0) __asm__ volatile("swc2 $17, 0( %0 )" : : "r"(r0) : "memory")
 #define T2_stsz2(r0) __asm__ volatile("swc2 $18, 0( %0 )" : : "r"(r0) : "memory")
 #define T2_stsz3(r0) __asm__ volatile("swc2 $19, 0( %0 )" : : "r"(r0) : "memory")
-extern void *D_800BF544;
 #define T2_ldv3t(r0)                                                                                                   \
     __asm__ volatile("lwc2 $0, 0x10(%0);"                                                                              \
                      "lw $12, 0x14(%0);"                                                                               \
@@ -15869,21 +16053,6 @@ u32 *f_DrawTownCreatureGt3Batch(u32 *f, u32 *ot, s32 n)
     return f;
 }
 
-typedef struct {
-    u32 tag;
-    u32 rgb0;
-    u16 x0, y0;
-    u32 uv0;
-    u32 rgb1;
-    u16 x1, y1;
-    u32 uv1;
-    u32 rgb2;
-    u16 x2, y2;
-    u32 uv2;
-    u32 rgb3;
-    u16 x3, y3;
-    u32 uv3;
-} T2PolyGT4;
 #define T2_ldv3p(r0)                                                                                                   \
     __asm__ volatile("lw $12, 0x18(%0);"                                                                               \
                      "lwc2 $0, 0x14(%0);"                                                                              \
