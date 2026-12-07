@@ -27688,7 +27688,29 @@ void f_SetScriptActorInteractionOffset(u8 *a, s32 mode, Vec3i_F08 *v)
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_ApproachShortCoordinate);
+s32 f_ApproachShortCoordinate(s32 target, s16 *p)
+{
+    s32 r;
+    volatile s32 keep = r;
+    s16 d;
+    s16 step;
+
+    d = target - *p;
+    if (__builtin_abs(d) + 8 > 16) {
+        step = d >> 5;
+        if (__builtin_abs(step) < 6) {
+            step = -6;
+            if (d > 0) {
+                step = 6;
+            }
+        }
+        *p += step;
+    } else {
+        *p = target;
+        return 1;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/main", f_UpdateScriptedInteractionApproach);
 
