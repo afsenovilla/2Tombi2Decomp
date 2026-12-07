@@ -2379,7 +2379,26 @@ INCLUDE_ASM("asm/main/nonmatchings/main", func_80025B78);
 
 INCLUDE_ASM("asm/main/nonmatchings/main", func_80025D98);
 
-INCLUDE_ASM("asm/main/nonmatchings/main", func_80026024);
+void func_80026024(u8 *a)
+{
+    s32 i;
+
+    if (a[0x14] == 0 && a[0x15] != 0) {
+        f_SpawnEventNotificationPopup(a[0x16], a[0x1C]);
+        if (a[0x1C] == 0) {
+            f_PlaySequencedMusic(2);
+        } else if (a[0x1C] == 1) {
+            f_PlaySequencedMusic(3);
+        }
+                for (i = 0; i < a[0x15] - 1; i++) {
+                    s32 j = i + 1;
+                    (a + i)[0x16] = (a + j)[0x16];
+                    (a + i)[0x1C] = (a + j)[0x1C];
+                }
+        a[0x15]--;
+        a[0x14]++;
+    }
+}
 
 typedef struct Linked { u8 pad0; u8 active; u8 pad2[0x1A]; void (*callback)(struct Linked *); u8 pad20[4]; struct Linked *next; } Linked;
 extern Linked *D_800F2738;
@@ -30664,7 +30683,33 @@ s32 f_GetMenuTextLength(u8 *arg0) {
     return var_v1;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", func_80079554);
+typedef struct { char *s; u16 code; u16 pad; } SjisEnt;
+extern SjisEnt D_800A55E0[];
+
+u16 func_80079554(u8 *s)
+{
+    s32 h = s[0]; s32 l = s[1]; u16 c = (h << 8) | l;
+    SjisEnt *t;
+
+    if (c == 0xA0A) {
+        return c;
+    }
+    if (c >= 0x8260 && c <= 0x8279) {
+        return c - 0x823F;
+    }
+    if (c >= 0x8281 && c <= 0x829A) {
+        return c - 0x8240;
+    }
+    if (c >= 0x824F && c <= 0x8258) {
+        return c - 0x823F;
+    }
+    for (t = D_800A55E0; t->s != 0; t++) {
+        if (strncmp(t->s, s, 2) == 0) {
+            return t->code;
+        }
+    }
+    return 0xFF02;
+}
 
 u8 f_FormatIntegerText(s32 v, char *out)
 {
