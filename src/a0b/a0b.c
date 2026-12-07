@@ -80,7 +80,161 @@ void func_801093F4(u8 *a, u8 *b)
     func_80022D08(a, b, 1, 0);
 }
 
-INCLUDE_ASM("asm/a0b/nonmatchings/a0b", func_80109630);
+extern s32 func_80083E80();
+extern s32 func_80083F50();
+extern void func_80022C78();
+extern u8 D_1F800253;
+#define UH(p, o) (*(u16 *)((u8 *)(p) + (o)))
+
+void func_80109630(u8 *a, u8 *b, u8 *c)
+{
+    volatile s32 off[2];
+    s32 dx, dy;
+    s32 s, cs;
+    s16 as, ac;
+    s32 mode;
+    s16 v;
+    s32 t, t2, ts, tc, lim, r;
+
+    if (a[0x2A] != 1) {
+        return;
+    }
+    if ((u16)(UH(a, 0x36) - UH(c, 0x34) + 0x258) > 0x258) {
+        return;
+    }
+    t = UH(a, 0x2E) - UH(c, 0x2C);
+    r = UH(b, 0x80);
+    lim = H(b, 0x82);
+    as = r + t;
+    dx = t;
+    if ((u16)as > lim) {
+        return;
+    }
+    t2 = UH(a, 0x32) - UH(c, 0x30);
+    ac = r + t2;
+    dy = t2;
+    if ((u16)ac > lim) {
+        return;
+    }
+    ts = (func_80083F50(H(c, 0xC)) * H(b, 0x80)) >> 12;
+    s = ts;
+    tc = -(func_80083E80(H(c, 0xC)) * H(b, 0x80)) >> 12;
+    mode = 0;
+    as = ts;
+    ac = tc;
+    cs = tc;
+    if ((s16)ts < 0) {
+        as = -ts;
+    }
+    if ((s16)tc < 0) {
+        ac = -tc;
+    }
+    if ((s16)as < (s16)ac) {
+        mode = 1;
+    }
+    if ((s16)as == 0) {
+        mode = 3;
+    } else if ((s16)ac == 0) {
+        mode = 2;
+    }
+    switch (mode) {
+    case 0:
+        if ((s16)dx < 0) {
+            do {
+                v = -dx;
+            } while (0);
+        } else {
+            v = dx;
+        }
+        if ((s16)v > (s16)as) {
+            return;
+        }
+        off[0] = ((s16)dx * (s16)cs) / (s16)s;
+        break;
+    case 1:
+        if ((s16)dy < 0) {
+            v = -dy;
+        } else {
+            v = dy;
+        }
+        if ((s16)v > (s16)ac) {
+            return;
+        }
+        off[1] = ((s16)dy * (s16)s) / -(s16)cs;
+        break;
+    case 2:
+        off[0] = 0;
+        break;
+    case 3:
+        v = ts;
+        v = tc;
+        off[1] = 0;
+        break;
+    }
+    if (!(mode & 1)) {
+        s32 ay = H(a, 0x32);
+        s32 cy = H(c, 0x30);
+        u16 ucy = UH(c, 0x30);
+        if (ay - 0x40 < cy - off[0]) {
+            s32 k = off[0] + 0x40;
+            u16 uh = UH(a, 0x84);
+            s32 k2;
+            if (cy - k > ay + H(a, 0x84)) {
+                return;
+            }
+            if (a[0x145] & 1) {
+                return;
+            }
+            k2 = off[0] + 0x40;
+            H(a, 0x32) = ucy - k2 - uh;
+            H(b, 0x60) = dx;
+            func_80022C78(a);
+            H(a, 0x48) = func_80083F50(H(c, 0xC)) >> 4;
+            H(a, 0x4C) = 0;
+            H(a, 0x4A) = func_80083E80(H(c, 0xC)) >> 4;
+            H(a, 0x142) = UH(c, 0xC);
+            b[0x29] = 1;
+        } else {
+            s32 k = off[0] - 0x40;
+            u16 ug = UH(a, 0x86);
+            u16 uh = UH(a, 0x84);
+            s32 k2;
+            if (cy - k < ay - (H(a, 0x86) - H(a, 0x84))) {
+                return;
+            }
+            D_1F800253 = 4;
+            k2 = off[0] - 0x40;
+            H(a, 0x32) = ucy - k2 + (ug - uh);
+            if (H(a, 0x4A) < 0) {
+                H(a, 0x4A) = 0;
+            }
+        }
+    } else {
+        s32 cx = H(c, 0x2C);
+        s32 ax = H(a, 0x2E);
+        u16 ucx = UH(c, 0x2C);
+        if (cx + off[1] < ax) {
+            s32 k = off[1] + 0x60;
+            u16 ug = UH(a, 0x82);
+            u16 uh = UH(a, 0x80);
+            s32 k2;
+            if (cx + k < ax - (H(a, 0x82) - H(a, 0x80))) {
+                return;
+            }
+            k2 = off[1] + 0x60;
+            H(a, 0x2E) = ucx + k2 + (ug - uh);
+        } else {
+            s32 k = off[1] - 0x60;
+            u16 uh = UH(a, 0x80);
+            s32 k2;
+            if (cx + k > ax + H(a, 0x80)) {
+                return;
+            }
+            k2 = off[1] - 0x60;
+            H(a, 0x2E) = ucx + k2 - uh;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/a0b/nonmatchings/a0b", func_80109ACC);
 
