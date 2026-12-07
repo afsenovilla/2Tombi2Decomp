@@ -10926,7 +10926,48 @@ s32 f_ResolveActorAreaPlanePosition(u8 *a)
 
 INCLUDE_ASM("asm/main/nonmatchings/main", f_ProjectActorOntoAreaPlane);
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_ProjectTerrainProbeOntoAreaPlane);
+extern u8 D_1F8001FE;
+extern u16 D_1F8001AA;
+extern u16 D_1F8001AC;
+extern u16 D_1F8001AE;
+extern u16 D_1F8001B0;
+extern u16 D_1F8001BA;
+extern u16 D_1F8001BC_1555;
+extern u16 D_1F8001C0_fb6f;
+void f_LoadAreaPlaneDescriptor(u8 idx);
+s32 f_TransitionOrClampAreaPlaneEndpoint(u8 *a, s32 m);
+
+void f_ProjectTerrainProbeOntoAreaPlane(u8 *a)
+{
+    s32 c;
+
+    if (a[0x2A] != D_1F8001FE) {
+        f_LoadAreaPlaneDescriptor(a[0x2A]);
+    }
+    if (D_1F8001AE >= D_1F8001B0) {
+        c = D_1F8001AE < (u16)(D_1F8001BC_1555 - D_1F8001AA);
+    } else {
+        c = D_1F8001B0 < (u16)(D_1F8001C0_fb6f - D_1F8001AC);
+    }
+    if (c) {
+        f_TransitionOrClampAreaPlaneEndpoint(a, 1);
+    }
+    if (D_1F8001AE >= D_1F8001B0) {
+        if ((s16)D_1F8001BC_1555 < (s16)D_1F8001AA) {
+            D_1F8001BC_1555 = D_1F8001AA;
+        } else if ((s16)D_1F8001AA + D_1F8001AE < (s16)D_1F8001BC_1555) {
+            D_1F8001BC_1555 = D_1F8001AA + D_1F8001AE;
+        }
+        D_1F8001C0_fb6f = D_1F8001B4 + ((((s16)D_1F8001BC_1555 - D_1F8001B2) * (s16)D_1F8001BA) >> 14);
+    } else {
+        if ((s16)D_1F8001C0_fb6f < (s16)D_1F8001AC) {
+            D_1F8001C0_fb6f = D_1F8001AC;
+        } else if ((s16)D_1F8001AC + D_1F8001B0 < (s16)D_1F8001C0_fb6f) {
+            D_1F8001C0_fb6f = D_1F8001AC + D_1F8001B0;
+        }
+        D_1F8001BC_1555 = D_1F8001B2 + ((((s16)D_1F8001C0_fb6f - D_1F8001B4) * (s16)D_1F8001BA) >> 14);
+    }
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/main", func_80047B5C);
 
@@ -10976,14 +11017,8 @@ INCLUDE_ASM("asm/main/nonmatchings/main", f_QueryActorTerrainSurface);
 INCLUDE_ASM("asm/main/nonmatchings/main", f_SelectTerrainSurfaceForProbeHeight);
 
 extern u16 *D_800ECF74;
-extern u8 D_1F8001FE;
-extern u16 D_1F8001BA;
 extern u8 D_1F8001FC;
 extern u8 D_1F8001FD;
-extern u16 D_1F8001AA;
-extern u16 D_1F8001AE;
-extern u16 D_1F8001AC;
-extern u16 D_1F8001B0;
 void func_80048D3C(void)
 {
     u16 *h;
