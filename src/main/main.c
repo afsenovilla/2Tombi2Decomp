@@ -7255,7 +7255,22 @@ s32 f_GetPigBagStatusIcon(s32 id)
     return r;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_DrawPauseMenuPigBagStatus);
+extern s16 *D_800A27AC[];
+void f_DrawUiSpriteResource(void *res, s16 x, s16 y, u8 c, s16 idx);
+
+void f_DrawPauseMenuPigBagStatus(u8 *a)
+{
+    s16 *p;
+    s16 i;
+    s16 x, y;
+
+    p = D_800A27AC[src_CurrentArea[0x13] - 1];
+    for (i = 0; i < src_CurrentArea[0x13]; i++) {
+        x = *p++;
+        y = *p++;
+        ((void (*)())f_DrawUiSpriteResource)(*(void **)(a + 4), x, y, 0, f_GetPigBagStatusIcon(src_CurrentArea[0x14 + i]));
+    }
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/main", f_DrawPauseMenuStatusTab);
 
