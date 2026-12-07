@@ -15289,7 +15289,47 @@ void f_DrawSuspendedPickupChainSegment(u8 *a) {
 
 INCLUDE_ASM("asm/a00/nonmatchings/a00", f_DrawCurvedSupportSegments);
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", func_8013EBA0);
+void func_8013EBA0(u8 *a, u8 *z, u8 *c, s32 x)
+{
+    s32 r, g, b;
+    s16 d;
+    s32 t;
+
+    r = c[0];
+    g = c[1];
+    b = c[2];
+    if (a[3] == 1 || a[3] == 3) {
+        t = x - *(u16 *)(z + 6);
+    } else {
+        t = x - *(u16 *)(z + 6);
+    }
+    if ((d = t) < 0) {
+        d = 0;
+    }
+    r -= d;
+    g -= d;
+    b -= d;
+    if (r < 0) {
+        r = 0;
+    } else if (r >= 256) {
+        r = 255;
+    }
+    if (g < 0) {
+        g = 0;
+    } else if (g >= 256) {
+        g = 255;
+    }
+    if (b < 0) {
+        b = 0;
+    } else if (b >= 256) {
+        b = 255;
+    }
+    do {
+        c[0] = r;
+        c[1] = g;
+        c[2] = b;
+    } while (0);
+}
 
 extern u8 D_8014BCC0[];
 extern u8 D_8014BCAC[];
