@@ -33495,4 +33495,28 @@ void f_HandleIceCandyPickupActor(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_SpawnIceCandyPickup);
+void f_HandleIceCandyPickupActor(u8 *);
+
+s32 f_SpawnIceCandyPickup(u8 *a, u8 *src, u8 kind)
+{
+    u8 *n;
+
+    n = f_AllocateActor(a, 0, 5, 7);
+    if (n != 0) {
+    *(void **)(n + 0x1C) = f_HandleIceCandyPickupActor;
+    if (src == 0) {
+        UH(n, 0x2E) = UH(a, 0x2E);
+        UH(n, 0x32) = UH(a, 0x32);
+        UH(n, 0x36) = UH(a, 0x36);
+    } else {
+        UH(n, 0x2E) = UH(src, 0x2C);
+        UH(n, 0x32) = UH(src, 0x30);
+        UH(n, 0x36) = UH(src, 0x34);
+    }
+    n[3] = kind;
+    n[0x2A] = a[0x2A];
+    f_SpawnTransientEffectAtFixedPosition(0x2E, (s32)(n + 0x2C), -10);
+    return 1;
+    }
+    return 0;
+}
