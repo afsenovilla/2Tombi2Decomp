@@ -15338,7 +15338,75 @@ void f_DrawKainenHouseFireSequenceActor(u8 *a)
 
 INCLUDE_ASM("asm/a00/nonmatchings/a00", f_DrawLaunchedTownActorChildEffect);
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_UpdateWindmillFinalCollapseEffectActor);
+#define SB(p, o) (*(s8 *)((u8 *)(p) + (o)))
+extern u8 D_8014AFC0[];
+
+void f_UpdateWindmillFinalCollapseEffectActor(u8 *a)
+{
+    u8 *m = *(u8 **)(a + 0x10);
+    u8 *z = a + 0x50;
+
+    switch (a[4]) {
+    case 0:
+        *(u8 **)(a + 0x50) = D_8014AFC0;
+        W_d1fb(a, 0x48) = 0;
+        H_f12c(a, 0x4C) = 0;
+        a[4] = 1;
+        z[5] = 0x20;
+        z[4] = 0;
+        H_f12c(z, 6) = 0;
+        H_f12c(z, 8) = 0;
+        H_f12c(z, 0xA) = 0x100;
+        z[0xC] = 0;
+    case 1:
+        if ((s8)--z[0xC] <= 0) {
+            func_80074590(0x1B, 0xC, 0x24);
+            z[0xC] = 0x600 / H_f12c(m, 0x16) + 2;
+        }
+        switch (a[5]) {
+        case 0:
+            if (SB(z, 5) >= 0) {
+                z[5]++;
+            }
+            H_f12c(z, 6) += 2;
+            if (H_f12c(z, 6) >= 0xA0) {
+                a[5]++;
+            }
+            break;
+        case 1:
+            H_f12c(z, 6) = (func_80083E80(H_f12c(z, 8)) >> 10) + 0xA0;
+            H_f12c(z, 8) += (func_8009A450() >> 9) + 0x80;
+            if (SB(z, 5) >= 0) {
+                z[5]++;
+            }
+            if (H_f12c(m, 2) < -0x3E8) {
+                a[5]++;
+            }
+            break;
+        case 2:
+            H_f12c(z, 6) += 0xA;
+            if (--z[5] == 0) {
+                a[5]++;
+            }
+            break;
+        case 3:
+            a[4] = 2;
+            break;
+        }
+        U(a, 0x2E) = U(m, 0x30);
+        a[7] = z[4] << 5;
+        if (++z[4] >= 6) {
+            z[4] = 0;
+        }
+        func_8002B278(a);
+        H_f12c(a, 0x4A) += H_f12c(m, 0x16) / 4;
+        break;
+    case 2:
+    case 3:
+        func_8007A624(a);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/a00/nonmatchings/a00", f_DrawWindmillCollapseRadialEffectActor);
 
