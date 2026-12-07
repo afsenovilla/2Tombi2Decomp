@@ -11787,7 +11787,80 @@ void func_8013F14C(u8 *a)
     } while (i < 14);
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", f_UpdateTombaWaterWakeActor);
+extern u8 *func_80072DDC();
+extern u8 *func_8004CBD8();
+extern u8 *func_8007AAE8();
+extern void f_HandleLaunchedTownActorChild();
+extern u8 D_8014C7D4[];
+
+void f_UpdateTombaWaterWakeActor(u8 *a)
+{
+    u8 *g = D_800E7E80;
+    s32 v;
+    s32 w;
+    s32 k;
+
+    switch (a[4]) {
+    case 0:
+        *(s16 *)(a + 4) = 1;
+        a[0x29] = 0;
+        *(s32 *)(a + 0x58) = g[0x147];
+        *(s16 *)(a + 0x4E) = 0;
+        *(u8 **)(a + 0x3C) = D_8014C7D4;
+        *(s16 *)(a + 0x32) = -0x14;
+    case 1:
+        if (g[0x181] == 0) {
+            a[4] = 2;
+        }
+        if (++a[5] == 3) {
+            a[5] = 0;
+            a[0x29] += 0x20;
+        }
+        {
+            u16 x = D_1F800160_71b4;
+            u16 z = D_1F800164_d75f;
+            u16 y;
+            *(s16 *)(a + 0x2C) = x;
+            y = D_1F800162_a8d4;
+            *(s16 *)(a + 0x30) = z;
+            *(s16 *)(a + 0x2E) = y + 0x14;
+        }
+        *(s16 *)(a + 0x2C) += (*(s16 *)(g + 0x98) * 15) >> 11;
+        *(s16 *)(a + 0x2E) += (*(s16 *)(g + 0x9E) * 15) >> 11;
+        *(s16 *)(a + 0x30) += (*(s16 *)(g + 0xA4) * 15) >> 11;
+        *(s16 *)(a + 0x48) = 0;
+        *(s16 *)(a + 0x4A) = *(s16 *)(g + 0x56);
+        *(s16 *)(a + 0x4C) = 0;
+        if (*(s32 *)(a + 0x58) != g[0x147]) {
+            *(s32 *)(a + 0x58) = g[0x147];
+            *(s16 *)(a + 0x4E) = 0;
+        }
+        {
+            s16 t;
+            s16 q;
+            do {
+                t = *(s16 *)(a + 0x4E) + ((__builtin_abs(*(s16 *)(g + 0x44)) - *(s16 *)(a + 0x4E)) >> 3);
+            } while (0);
+            q = t >> 9;
+            q += 5;
+            *(s16 *)(a + 0x4E) = t;
+            *(s32 *)(a + 0x50) = ((q + 0x10) << 16) | (q | 0x1000);
+        }
+        w = __builtin_abs(*(s16 *)(g + 0x44));
+        if (w > 0x1000) {
+            w = 0;
+        } else {
+            w = 0x1000 - w;
+        }
+        *(s32 *)(a + 0x54) = w;
+        a[1] = g[1];
+        break;
+    case 2:
+    case 3:
+        func_8007A624(a);
+        break;
+    }
+}
 
 void func_8013F51C(u8 *a)
 {
