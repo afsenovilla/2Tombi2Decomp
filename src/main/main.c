@@ -6792,12 +6792,60 @@ s32 f_PagePauseMenuItemCursorUp(void *p)
     return 1;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_GetPauseMenuItemAtCell);
-
 typedef struct { u8 type; u8 b1; u8 order; u8 pad[9]; } ItemDef;
 typedef struct { u8 pad[0x244]; u8 have[0x100]; u8 rank[0x100]; } Save;
 extern ItemDef src_PtrItemDataType[];
 extern Save src_CurrentArea_b5bc;
+
+s32 f_GetPauseMenuItemAtCell(u8 *a, s32 row, s32 col)
+{
+    s32 last;
+    s32 i;
+    s32 f;
+
+
+
+    last = ((a[0x24] + 1) >> 1) - 1;
+    f = last < row;
+    if (a[0x24] & 1) {
+        if (row == last) {
+            if (col != 0) {
+                return -1;
+            }
+            row = row * 2;
+        } else if (row < last) {
+            row = row * 2 + col;
+        } else {
+            row = row * 2 + col - 1;
+        }
+    } else {
+        row = row * 2 + col;
+    }
+    col = (s32)&src_CurrentArea_b5bc;
+    if (row == ((u8 *)col)[0x31] + ((u8 *)col)[0x32]) {
+        return 999;
+    }
+    if (row >= ((u8 *)col)[0x31] + ((u8 *)col)[0x32]) {
+        return -1;
+    }
+    if (!f) {
+        for (i = 0; i < 0x100; i++) {
+            if (((Save *)(i + col))->have[0] != 0 && ((Save *)(i + col))->rank[0] == row
+                && src_PtrItemDataType[i].type == 0) {
+                return i;
+            }
+        }
+
+    } else {
+        for (i = 0; i < 0x100; i++) {
+            if (((Save *)(i + col))->have[0] != 0 && ((Save *)(i + col))->rank[0] == row - ((u8 *)col)[0x32]
+                && src_PtrItemDataType[i].type != 0) {
+                return i;
+            }
+        }
+    } end: return -1;
+}
+
 
 s32 f_AssignPauseMenuItemSortRanksByCategory(u8 *a, s32 cat)
 {
