@@ -10104,7 +10104,59 @@ s32 f_PlayActorMotionSoundAtFrame(u8 *a, u16 *flags, s32 snd)
     return 0;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_RunScriptedActorAxisMovementCommand);
+#define H_cae5(a, o) (*(s16 *)((u8 *)(a) + (o)))
+#define UH(a, o) (*(u16 *)((u8 *)(a) + (o)))
+
+s32 f_RunScriptedActorAxisMovementCommand(u8 *a)
+{
+    s16 *p;
+
+    switch (H_cae5(a, 0x72)) {
+    case 0:
+        p = (s16 *)(a + 0x2C);
+        UH(a, 0x32) += 0x10;
+        break;
+    case 1:
+        p = (s16 *)(a + 0x30);
+        break;
+    case 2: default:
+        p = (s16 *)(a + 0x34);
+        UH(a, 0x32) += 0x10;
+        break;
+    }
+    switch (a[0x78]) {
+    case 0:
+        if (H_cae5(a, 0x76) == p[1]) {
+        ret1:
+            return 1;
+        }
+        a[0x78] = 1;
+    case 1:
+        if (H_cae5(a, 0x76) - p[1] >= 0) {
+            *(s32 *)p += H_cae5(a, 0x64) << 8;
+            if (H_cae5(a, 0x76) - p[1] <= 0) {
+                p[1] = H_cae5(a, 0x76);
+            }
+        } else {
+            *(s32 *)p -= H_cae5(a, 0x64) << 8;
+            if (H_cae5(a, 0x76) - p[1] >= 0) {
+                p[1] = H_cae5(a, 0x76);
+            }
+        }
+        func_80041AC0(a);
+        a[0x29] = f_ProbeActorTerrainAlongFacing(a, 0, H_cae5(a, 0x74));
+        if (a[0x29] == 1) {
+            f_ApplyTerrainProfileOrientationToActor(a);
+            UH(a, 0x62) = D_1F8001A2;
+        }
+        if (H_cae5(a, 0x76) == p[1]) {
+            goto ret1;
+        }
+        f_PlayActorMotionSoundAtFrame(a, a + 0x68, H_cae5(a, 0x6A));
+        break;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/main", f_RunScriptedActorInterpolatedMovementCommand);
 
