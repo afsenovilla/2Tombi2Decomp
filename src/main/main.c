@@ -9506,7 +9506,19 @@ s32 func_80041AC0(s32 arg0) {
     return temp_s1;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_InitializeActorFixedStepMotion);
+s32 f_InitializeActorFixedStepMotion(u8 *a, u16 *t, s16 n)
+{
+    s32 dx, dy, dz;
+
+    dx = ((s16)(t[0] - *(u16 *)(a + 0x2E)) << 8) / n;
+    dy = ((s16)(t[1] - *(u16 *)(a + 0x32)) << 8) / n;
+    dz = ((s16)(t[2] - *(u16 *)(a + 0x36)) << 8) / n;
+    *(s16 *)(a + 0x40) = n;
+    *(s16 *)(a + 0x4E) = dx;
+    *(s16 *)(a + 0x50) = dy;
+    *(s16 *)(a + 0x52) = dz;
+    return 1;
+}
 
 s32 f_AdvanceActorFixedStepMotion(u8 *a)
 {
