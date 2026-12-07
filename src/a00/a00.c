@@ -12730,7 +12730,64 @@ void f_InitializeSegmentedTownActor(u8 *a)
 
 INCLUDE_ASM("asm/a00/nonmatchings/a00", f_UpdateSegmentedTownActorSequence);
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_EmitSegmentedTownActorEffect);
+extern u8 *func_80072DDC();
+extern void f_HandleLaunchedTownActorChild();
+#define LAST(a) (PARTS(a)[(a)[9] - 1])
+
+void f_EmitSegmentedTownActorEffect(u8 *a)
+{
+    s16 v[6];
+    s16 k;
+    u8 *c;
+    s32 r;
+    u32 t;
+
+    if (a[1] != 0) {
+        func_80074590(0x8C, 0, 0);
+    }
+    k = *(u16 *)(*(u8 **)(a + 0x10) + 0x78);
+    if (a[3] == 0) {
+        if (a[1] != 0) {
+            v[1] = *(s16 *)(LAST(a) + 0x2C) + 0x28;
+            v[3] = *(s16 *)(LAST(a) + 0x30) - 0x32;
+            v[5] = *(s16 *)(LAST(a) + 0x34) - 0x32;
+            func_8003116C(0x103, v, -10);
+        }
+        return;
+    }
+    if (a[3] != 3) {
+        if (*(s16 *)(a + 0x42) == 3 && a[1] != 0 && k == 0) {
+            func_8004ED94(0x23, 0x41);
+        }
+        if (a[3] != 3) {
+            r = func_8009A450();
+            t = r & 0xF;
+            a[0x46] = t;
+            if (t >= 0xC) {
+                *(s16 *)(LAST(a) + 0x14) = 0;
+                a[0x46] = 0;
+                goto spawn;
+            }
+            if (r & 1) {
+                *(s16 *)(LAST(a) + 0x14) = 0x18;
+                a[0x46] = 1;
+                goto spawn;
+            }
+        }
+    }
+    *(s16 *)(LAST(a) + 0x14) = -0x18;
+    a[0x46] = 0xFF;
+spawn:
+    if (a[1] != 0) {
+        c = func_80072DDC(a, 2, 2, 0xE);
+        if (c != NULL) {
+            *(void **)(c + 0x1C) = f_HandleLaunchedTownActorChild;
+            *(s16 *)(c + 0x48) = *(s16 *)(LAST(a) + 0x2C);
+            *(s16 *)(c + 0x4A) = *(s16 *)(LAST(a) + 0x30) - 0x8C;
+            *(s16 *)(c + 0x4C) = *(s16 *)(LAST(a) + 0x34);
+        }
+    }
+}
 
 typedef struct { u8 hdr[0x10]; s16 f[9]; s16 pad; } MorphRecA;
 typedef struct { u8 hdr[0x14]; s16 f[12]; } MorphRecB;
