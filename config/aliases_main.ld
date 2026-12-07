@@ -450,6 +450,7 @@ D_800BF870_9d28 = 0x800BF870;
 D_800BF870_d41c = 0x800BF870;
 D_800BF870_inv = 0x800BF870;
 src_CurrentArea = 0x800BF870;
+src_CurrentArea_b5bc = 0x800BF870;
 src_CurrentSection = 0x800BF871;
 D_800BF873 = 0x800BF873;
 src_TimeStopped = 0x800BF873;

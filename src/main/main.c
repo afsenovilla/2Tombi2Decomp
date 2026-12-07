@@ -6794,7 +6794,34 @@ s32 f_PagePauseMenuItemCursorUp(void *p)
 
 INCLUDE_ASM("asm/main/nonmatchings/main", f_GetPauseMenuItemAtCell);
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_AssignPauseMenuItemSortRanksByCategory);
+typedef struct { u8 type; u8 b1; u8 order; u8 pad[9]; } ItemDef;
+typedef struct { u8 pad[0x244]; u8 have[0x100]; u8 rank[0x100]; } Save;
+extern ItemDef src_PtrItemDataType[];
+extern Save src_CurrentArea_b5bc;
+
+s32 f_AssignPauseMenuItemSortRanksByCategory(u8 *a, s32 cat)
+{
+    s32 i, j, n;
+    s32 ord;
+
+    for (i = 0; i < 0x100; i++) {
+        if (src_CurrentArea_b5bc.have[i] != 0 && src_PtrItemDataType[i].type == cat) {
+            n = 0;
+            ord = src_PtrItemDataType[i].order;
+            for (j = 0; j < 0x100; j++) {
+                if (src_CurrentArea_b5bc.have[j] != 0 && src_PtrItemDataType[j].type == cat
+                    && src_PtrItemDataType[j].order < ord) {
+                    n++;
+                }
+            }
+            if (cat == 2) {
+                src_CurrentArea_b5bc.rank[i] = a[0x25] + n;
+            } else {
+                src_CurrentArea_b5bc.rank[i] = n;
+            }
+        }
+    }
+}
 
 s32 f_AssignPauseMenuItemSortRanksByType(s32 arg0) {
     f_AssignPauseMenuItemSortRanksByCategory(arg0, 0);
