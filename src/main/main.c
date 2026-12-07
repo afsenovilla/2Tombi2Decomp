@@ -2416,7 +2416,32 @@ void f_AddEvilPigRobePower(u8 n)
     D_800ED058_93c7[0xD] |= 1;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", func_80026148);
+extern u8 src_CurrentArea[];
+
+s32 func_80026148(u8 *a)
+{
+    switch (a[4]) {
+    case 0:
+        a[4] = 1;
+        f_QueueResourceMessage(0xB, 0x40);
+        *(s16 *)(a + 0x10) = 0x10;
+        break;
+    case 1:
+        src_CurrentArea[0xF]++;
+        if (--*(s16 *)(a + 0x10) == 0) {
+            *(s16 *)(a + 0x10) = 0x3C;
+            a[4]++;
+        }
+        break;
+    case 2:
+        if (--*(s16 *)(a + 0x10) == 0) {
+            a[0xD] &= 0xFE;
+            return 1;
+        }
+        break;
+    }
+    return 0;
+}
 
 s32 func_8002623C(u8 *a)
 {
@@ -2640,7 +2665,42 @@ void func_8002655C(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", func_80026864);
+#define DRAW_BARS() \
+    f_DrawSolidUiRectangle(0, 0, 0x140, *(s16 *)(a + 8), 1); \
+    f_DrawSolidUiRectangle(0, 0xE0 - *(s16 *)(a + 8), 0x140, *(s16 *)(a + 8), 1)
+
+void func_80026864(u8 *a)
+{
+    if (D_1F80019A != 2) {
+        return;
+    }
+    switch (a[4]) {
+    case 0:
+        if (D_1F800137_104c == 1) {
+            a[4] = 1;
+            *(s16 *)(a + 8) = 0;
+        }
+        break;
+    case 1:
+        if (++*(s16 *)(a + 8) >= 0xC) {
+            a[4]++;
+        }
+        DRAW_BARS();
+        break;
+    case 2:
+        if (D_1F800137_104c == 0 || D_1F800137_104c == 2) {
+            a[4] = 3;
+        }
+        DRAW_BARS();
+        break;
+    case 3:
+        if (--*(s16 *)(a + 8) == 0) {
+            a[4] = 0;
+        }
+        DRAW_BARS();
+        break;
+    }
+}
 
 extern u8 D_800BF849;
 extern u8 D_1F800137_104c;
