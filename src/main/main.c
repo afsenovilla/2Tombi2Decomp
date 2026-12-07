@@ -32856,7 +32856,27 @@ loop:
     f_DrawMenuSelectionCursor(m, ys[sel] + 4, 0);
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_DrawContinueMenu);
+void f_DrawContinueMenu(s32 sel)
+{
+    char *lines[4];
+    s32 xs[4];
+    s32 ys[4];
+    s32 *tab;
+    s32 i;
+    s32 y;
+    s32 m;
+    s32 c;
+
+    tab = (s32 *)D_800A2854; lines[0] = (char *)tab[6]; lines[1] = (char *)tab[7]; lines[2] = (char *)tab[8];
+    m = f_CalculateCenteredTextPositions(lines, 3, xs);
+    for (i = 0, y = 0x50; i < 3; i++) {
+        c = (sel == i) * 2;
+        ys[i] = y;
+        f_DrawTallMenuText(xs[i], (s16)ys[i], c, (s32)lines[i], 0);
+        y += 0x18;
+    }
+    f_DrawMenuSelectionCursor(m, ys[sel] + 4, 1);
+}
 
 void f_DrawQuitConfirmationMenu(s32 sel)
 {
