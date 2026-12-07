@@ -12103,7 +12103,105 @@ INCLUDE_ASM("asm/a00/nonmatchings/a00", f_AnimateNetBridgeCollapse);
 
 INCLUDE_ASM("asm/a00/nonmatchings/a00", f_UpdateCollapsedNetBridgeMotion);
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_ResolveTombaOnNetBridge);
+void f_ResolveTombaOnNetBridge(u8 *a, u8 *b)
+{
+    s32 r;
+    s16 idx;
+    s32 i;
+    s32 d;
+    s32 m;
+    s32 pos;
+    s32 st;
+    u16 h;
+    u8 *e;
+
+    if (a[0x145] & 1) {
+        return;
+    }
+    if ((u32)(a[0x2A] - 0x10) >= 3) {
+        return;
+    }
+    pos = H_f12c(a, 0x36);
+    if (pos < 0x1130) {
+        if (pos < 0x10CC) {
+            return;
+        }
+        d = -0x82C;
+        if (H_f12c(a, 0x17E) < 0) {
+            d = -0x7E6;
+        }
+        if (H_f12c(a, 0x32) < d) {
+            return;
+        }
+        H_f12c(a, 0x32) = d;
+        H_f12c(a, 0x4A) = 0;
+        a[0x29] = 1;
+        return;
+    }
+    if (pos < W_d1fb(PARTS(b)[1], 0x34)) {
+        r = 0;
+    } else if (pos >= W_d1fb(PARTS(b)[b[8] - 1], 0x34) && pos < 0x1644) {
+        r = b[8] - 1;
+    } else {
+        for (i = 1, r = -1; i < b[8] - 1; i++) {
+            if (H_f12c(a, 0x36) >= W_d1fb(PARTS(b)[i], 0x34) && H_f12c(a, 0x36) < W_d1fb(PARTS(b)[i + 1], 0x34)) {
+                r = i;
+                break;
+            }
+        }
+    }
+    idx = r;
+    if (idx < 0) {
+        return;
+    }
+    e = PARTS(b)[idx] + 0x18;
+    m = H_f12c(e, 0xA) * (H_f12c(a, 0x36) - W_d1fb(e, 0x1C));
+    st = a[0x145];
+    h = U(a, 0x84);
+    d = H_f12c(a, 0x32) + H_f12c(a, 0x84) - (W_d1fb(e, 0x18) + (m >> 12));
+    if (st == 2) {
+        if (d >= 0) {
+            H_f12c(a, 0x32) = U(e, 0x18) - h;
+            a[0x29] = 1;
+            H_f12c(a, 0x4A) = 0;
+            W_d1fb(a, 0x30) += m << 4;
+            b[0x29] = st;
+        }
+    } else if (d < 0) {
+        if (a[4] == 1 || a[4] == 4) {
+            if (a[5] < 2) {
+                H_f12c(a, 0x32) = U(e, 0x18) - h;
+                W_d1fb(a, 0x30) += m << 4;
+                a[0x29] = 1;
+                H_f12c(a, 0x4A) = 0;
+                b[0x29] = 1;
+            }
+        }
+    } else {
+        H_f12c(a, 0x32) = U(e, 0x18) - h;
+        W_d1fb(a, 0x30) += m << 4;
+        a[0x29] = 1;
+        H_f12c(a, 0x4A) = 0;
+        b[0x29] = 1;
+    }
+
+    if (H_f12c(a, 0x36) < 0x15F4) {
+        return;
+    }
+    if (a[0x145] & 1) {
+        return;
+    }
+    d = -0x924;
+    if (H_f12c(a, 0x17E) < 0) {
+        d = -0x8FC;
+    }
+    if (H_f12c(a, 0x32) < d) {
+        return;
+    }
+    H_f12c(a, 0x32) = d;
+    a[0x29] = 1;
+    H_f12c(a, 0x4A) = 0;
+}
 
 INCLUDE_ASM("asm/a00/nonmatchings/a00", f_CheckNetBridgeImpact);
 
