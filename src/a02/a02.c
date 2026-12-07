@@ -11864,7 +11864,124 @@ s32 func_80122A28(u8 *a) {
     return 0;
 }
 
-INCLUDE_ASM("asm/a02/nonmatchings/a02", func_80122AC4);
+typedef struct { s16 pad0; s16 x; s16 pad4; s16 y; s16 pad8; s16 z; } V2AC4;
+extern u16 D_8012C6A8[];
+
+void func_80122AC4(u8 *a) {
+    s32 s = a[4];
+    u8 *p;
+    s32 i;
+    s32 d;
+    s32 e;
+    V2AC4 v;
+    s32 k;
+
+    switch (s) {
+    case 0:
+        if (D_800BF8BE != 0xFF) {
+            a[4] = 3;
+            break;
+        }
+        a[0xB] = 0x11;
+        M2C_FIELD(a, s16 *, 0x7A) = 0x1000;
+        M2C_FIELD(a, s16 *, 0x7C) = 0xFFF;
+        M2C_FIELD(a, s16 *, 0x7E) = 0x1000;
+        a[8] = 0xD0;
+        a[4] = 1;
+        a[0xD] = 0;
+        M2C_FIELD(a, s16 *, 0x5C) = 0;
+        M2C_FIELD(a, s16 *, 0x54) = 0;
+        M2C_FIELD(a, s16 *, 0x56) = 0;
+        M2C_FIELD(a, s16 *, 0x58) = 0;
+        a[0x47] = 0;
+        M2C_FIELD(a, s16 *, 0x80) = 0x50;
+        M2C_FIELD(a, s16 *, 0x82) = 0xA0;
+        M2C_FIELD(a, s16 *, 0x84) = 0x50;
+        M2C_FIELD(a, s16 *, 0x86) = 0x50;
+        M2C_FIELD(a, void **, 0x3C) = D_800ECF80;
+        func_80077B38(a, D_80139100, 0x15);
+        M2C_FIELD(a, s16 *, 0x42) = 0xA;
+        break;
+    case 1:
+        if (a[3] == 0) {
+            if (a[5] == 0) {
+                M2C_FIELD(a, u16 *, 0x40) = D_8012C6A8[func_8009A450() & 3];
+                a[5]++;
+                break;
+            }
+            if (--M2C_FIELD(a, s16 *, 0x40) == 0) {
+                a[5] = 0;
+                p = func_80072DDC(a, 0, 2, 0x1F);
+                if (p != NULL) {
+                    p[0] = s;
+                    M2C_FIELD(p, u16 *, 0x2E) = M2C_FIELD(a, u16 *, 0x2E);
+                    M2C_FIELD(p, u16 *, 0x32) = M2C_FIELD(a, u16 *, 0x32);
+                    M2C_FIELD(p, u16 *, 0x36) = M2C_FIELD(a, u16 *, 0x36);
+                    p[3] = s;
+                    M2C_FIELD(p, void **, 0x1C) = func_80122AC4;
+                }
+            }
+            break;
+        }
+        switch (a[5]) {
+        case 0:
+            M2C_FIELD(a, s16 *, 0x36) -= M2C_FIELD(a, s16 *, 0x42);
+            if (M2C_FIELD(a, s16 *, 0x36) < 0x3622) {
+                a[0x29] = 0;
+                M2C_FIELD(a, s16 *, 0x44) = 0;
+                a[5]++;
+            }
+            break;
+        case 1:
+            func_80077B5C(a);
+            if (M2C_FIELD(a, s16 *, 0x42) != 0) {
+                M2C_FIELD(a, s16 *, 0x36) -= M2C_FIELD(a, s16 *, 0x42);
+                M2C_FIELD(a, s16 *, 0x42)--;
+            }
+            M2C_FIELD(a, s16 *, 0x44) += 0x300;
+            if (M2C_FIELD(a, s16 *, 0x44) > 0x3000) {
+                M2C_FIELD(a, s16 *, 0x44) = 0x3000;
+            }
+            M2C_FIELD(a, s32 *, 0x30) += M2C_FIELD(a, s16 *, 0x44) << 8;
+            if (M2C_FIELD(a, s16 *, 0x7C) < 0x1800) {
+                M2C_FIELD(a, s16 *, 0x7C) += 0x66;
+            }
+            func_80111FB4(a);
+            if (f_TestActorGroundContactAtCurrentPosition(a) != 0) {
+                i = 0;
+                M2C_FIELD(a, s16 *, 0x56) = 0;
+                do {
+                    i++;
+                    d = (func_80083F50(M2C_FIELD(a, s16 *, 0x56)) * 0x46) >> 12;
+                    e = func_80083E80(M2C_FIELD(a, s16 *, 0x56));
+                    M2C_FIELD(a, s16 *, 0x56) += 0x400;
+                    v.x = M2C_FIELD(a, s16 *, 0x2E) + d;
+                    v.y = M2C_FIELD(a, s16 *, 0x32);
+                    v.z = M2C_FIELD(a, s16 *, 0x36) - ((e * 0x46) >> 12);
+                    func_8003116C(0, &v, -0x5A);
+                } while (i < 4);
+                M2C_FIELD(a, s16 *, 0x40) = 8;
+                a[5]++;
+            }
+            break;
+        case 2:
+            func_80077B5C(a);
+            if (--M2C_FIELD(a, s16 *, 0x40) == 0) {
+                a[4] = 3;
+            }
+            M2C_FIELD(a, s16 *, 0x7A) -= 0x100;
+            M2C_FIELD(a, s16 *, 0x7C) -= 0xCC;
+            M2C_FIELD(a, s16 *, 0x7E) -= 0xCC;
+            break;
+        }
+        func_8007778C(a);
+        break;
+    case 2:
+    case 3:
+        func_8007A624(a);
+        break;
+    }
+}
 
 void func_80122EA8(u8 *a) {
     s16 v[6];
