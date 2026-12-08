@@ -18380,7 +18380,65 @@ s32 func_80053E50(u8 *t)
     return 1;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_SynchronizeTombaDamageState);
+void f_SynchronizeTombaDamageState(u8 *a, s32 mode)
+{
+    if (func_80053E50(a) != 0) {
+        return;
+    }
+    if (*(s16 *)(a + 0x16E) != *(s16 *)(a + 0x170)) {
+        f_StartControllerVibration(0, 0x81, 0x81, 0xF);
+        f_ApplyTombaStatusCommand(a, 0xB);
+        D_800BF81E_6fe1 = 0;
+        if (!(a[0] & 4)) {
+            f_ClearTombaInteractionState(a);
+            a[0x61] = 0;
+        }
+        if (mode == 1) {
+            *(s16 *)(a + 0x172) = 0x5A;
+            *(s16 *)(a + 0x170) = *(u16 *)(a + 0x16E);
+            a[0xD] |= 0x82;
+            if (!(a[0] & 0xC)) {
+                a[0] = 3;
+                a[0x146] = 0;
+                a[0x145] = 0;
+                a[4] = 2;
+                a[5] = 0;
+                a[6] = 0;
+            } else {
+                f_PlaySoundEffect(0x23, 0, 0);
+                f_SpawnFlaggedTransientEffectAtFixedPosition(6, a + 0x2C, -0x50);
+            }
+        } else if (a[4] != 2) {
+            *(s16 *)(a + 0x172) = 0x5A;
+            *(s16 *)(a + 0x170) = *(u16 *)(a + 0x16E);
+            a[0xD] |= 0x82;
+            if (!(a[0] & 0xC)) {
+                a[0] = 3;
+                a[0x146] = 0;
+                a[0x145] = 0;
+                a[4] = 2;
+                a[5] = 0;
+                a[6] = 0;
+            } else {
+                f_PlaySoundEffect(0x23, 0, 0);
+                f_SpawnFlaggedTransientEffectAtFixedPosition(6, a + 0x2C, -0x50);
+            }
+        }
+    } else if (*(s16 *)(a + 0x172) != 0) {
+        if (--*(s16 *)(a + 0x172) == 0) {
+            if (a[0] == 2 || (a[0] & 4)) {
+                *(s16 *)(a + 0x172) = 1;
+            } else {
+                a[0] = 1;
+                if (a[0xD] & 0x50) {
+                    a[0xD] &= 0x7F;
+                } else {
+                    a[0xD] = 0;
+                }
+            }
+        }
+    }
+}
 
 void f_ResetTombaControlState(void *arg0) {
     s8 temp_v0;
