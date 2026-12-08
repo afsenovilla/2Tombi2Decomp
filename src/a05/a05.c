@@ -6856,7 +6856,45 @@ void func_80126ABC(u8 *a, s32 k)
 
 INCLUDE_ASM("asm/a05/nonmatchings/a05", func_80126B34);
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", f_UpdateKujaraSummitRareShrimpFallingMotion);
+#define SH(o) (*(s16 *)(a + (o)))
+#define UH_1ff1(o) (*(u16 *)(a + (o)))
+#define SW(o) (*(s32 *)(a + (o)))
+
+void f_UpdateKujaraSummitRareShrimpFallingMotion(u8 *a) {
+    s16 v[6];
+
+    switch (a[5]) {
+    case 0:
+        a[5]++;
+        if (func_8009A450() % 3 == 0) {
+            SH(0x4A) = -0x1400;
+            SH(0x50) = 0x180;
+        } else {
+            SH(0x4A) = -0xC00;
+            SH(0x50) = 0x200;
+        }
+        break;
+    case 1:
+        SW(0x30) += SH(0x4A) << 8;
+        SH(0x4A) += UH_1ff1(0x50);
+        if (SH(0x4A) > 0) {
+            a[5]++;
+        }
+        break;
+    case 2:
+        SW(0x30) += SH(0x4A) << 8;
+        SH(0x4A) += UH_1ff1(0x50);
+        func_8004766C(a);
+        if (func_80049250(a, 0, (s16)(UH_1ff1(0x86) - UH_1ff1(0x84))) != 0) {
+            v[1] = UH_1ff1(0x2E);
+            v[3] = UH_1ff1(0x32) + UH_1ff1(0x86) - UH_1ff1(0x84);
+            v[5] = UH_1ff1(0x36);
+            func_8003116C(8, v, -0xA);
+            a[5] = 0;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/a05/nonmatchings/a05", f_UpdateKujaraSummitRareShrimpActor);
 
