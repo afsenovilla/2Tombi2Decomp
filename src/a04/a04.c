@@ -10665,7 +10665,75 @@ void func_80138438(void *arg0) {
     M2C_FIELD(arg0, s8 *, 9) = 2;
 }
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", f_UpdateBigIcePigIceProjectileMotion);
+#define PP(p, o) (*(u8 **)((u8 *)(p) + (o)))
+static inline void Follow801384EC(u8 *a)
+{
+    u8 *p = PP(a, 0x10);
+
+    H(a, 0x2E) = (W(PP(p, 0xD8), 0x2C) + W(PP(p, 0xE4), 0x2C)) / 2;
+    H(a, 0x32) = (W(PP(p, 0xD8), 0x30) + W(PP(p, 0xE4), 0x30)) / 2;
+    if (UH(p, 0xB8) == 0x1000) {
+        H(a, 0x32) -= 0x82;
+    } else {
+        H(a, 0x32) -= 0x64;
+    }
+    H(a, 0x36) = (W(PP(p, 0xD8), 0x34) + W(PP(p, 0xE4), 0x34)) / 2;
+}
+static inline void Move801384EC(u8 *a)
+{
+    func_80041A1C(a, 0);
+    W(a, 0x30) += H(a, 0x60) << 8;
+    UH(a, 0x60) += UH(a, 0x62);
+    func_8004766C(a);
+}
+
+void f_UpdateBigIcePigIceProjectileMotion(u8 *a)
+{
+    switch (a[5]) {
+    case 0:
+        {
+            u16 x = UH(a, 0xB8);
+            s32 v;
+            if (H(a, 0x60) == 0x1800) {
+                v = x + 0x140;
+            } else {
+                v = x + 0x180;
+            }
+            UH(a, 0xB8) = v;
+            if (UH(a, 0xB8) >= H(a, 0x60)) {
+                UH(a, 0xB8) = UH(a, 0x60);
+                a[5]++;
+            }
+        }
+        if (UH(a, 0xB8) == 0) {
+            UH(a, 0xB8) = 1;
+        }
+        H(a, 0xBA) = H(a, 0xBC) = UH(a, 0xB8);
+        H(a, 0x80) = (UH(a, 0xB8) * 100) / 4096;
+        H(a, 0x82) = H(a, 0x80) * 2;
+        H(a, 0x84) = (UH(a, 0xB8) * 100) / 4096;
+        H(a, 0x86) = H(a, 0x84) * 2;
+        Follow801384EC(a);
+        break;
+    case 1:
+        Follow801384EC(a);
+        break;
+    case 2:
+        if (PP(a, 0x10) != 0) {
+            PP(a, 0x10) = 0;
+            Move801384EC(a);
+        }
+        H(a, 0x40) = 0x32;
+        a[5]++;
+        break;
+    case 3:
+        Move801384EC(a);
+        if (--H(a, 0x40) == 0 || func_800495DC(a, H(a, 0x80), 0) != 0) {
+            a[4] = 2;
+        }
+        break;
+    }
+}
 
 void f_UpdateBigIcePigIceProjectileActor(u8 *a)
 {
