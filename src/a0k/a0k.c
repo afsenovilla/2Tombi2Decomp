@@ -1375,7 +1375,48 @@ void func_8010C2E8(u8 *a)
 
 INCLUDE_ASM("asm/a0k/nonmatchings/a0k", func_8010C4C4);
 
-INCLUDE_ASM("asm/a0k/nonmatchings/a0k", func_8010C674);
+extern s32 func_80083E80();
+extern s32 func_80083F50();
+extern s32 func_8011778C();
+extern s16 D_1F8000C0[];
+#define UH(p, o) (*(u16 *)((u8 *)(p) + (o)))
+
+void func_8010C674(u8 *a, s32 mode)
+{
+    s32 s, t;
+    s16 *p;
+    s32 k, k2, hi;
+
+    if (mode == 0) {
+        s = (func_80083F50(H(a, 0x56)) * H(a, 0x44)) >> 4;
+        t = func_80083E80(H(a, 0x56)) * H(a, 0x44);
+        p = (s16 *)(a + 0x2C);
+        W(a, 0x2C) += s;
+        W(a, 0x34) -= t >> 4;
+        D_1F8000C0[0] = 0;
+        D_1F8000C0[1] = UH(a, 0x62);
+        D_1F8000C0[2] = 0;
+        func_8011778C(p, D_1F8000C0);
+    } else {
+        s = (func_80083F50(H(a, 0x140)) * H(a, 0x44)) >> 4;
+        t = func_80083E80(H(a, 0x140)) * H(a, 0x44);
+        p = (s16 *)(a + 0x2C);
+        W(a, 0x2C) += s;
+        W(a, 0x34) -= t >> 4;
+        k = 0xC8;
+        if (p[1] < k + 0x16A8) {
+            p[1] = k + 0x16A8;
+        } else if (p[1] > 0x6658 - k) {
+            p[1] = 0x6658 - k;
+        }
+        k2 = 0xC8;
+        if (p[5] < k2 + 0x16A8) {
+            p[5] = k + 0x16A8;
+        } else if (p[5] > 0x6658 - k2) {
+            p[5] = 0x6658 - k;
+        }
+    }
+}
 
 void func_8010C7D4(u8 *a)
 {
