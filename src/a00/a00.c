@@ -1664,7 +1664,71 @@ INCLUDE_ASM("asm/a00/nonmatchings/a00", f_ResolveTombaRotatedPartContact);
 
 INCLUDE_ASM("asm/a00/nonmatchings/a00", f_ResolveTombaCircularPartContact);
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_ResolveTombaBoxPartContact);
+extern u8 D_1F800253;
+#define TAIL \
+    if (oy <= 0) { \
+        u8 *t; \
+        if (a[0x145] & 1) { \
+            return 0; \
+        } \
+        t = a; \
+        W_d1fb(t, 0x30) = (W_d1fb(c, 0x30) + k + oy) << 16; \
+        func_80022C78(t); \
+        return 2; \
+    } \
+    { s32 y = W_d1fb(c, 0x30); \
+    D_1F800253 = 4; \
+    W_d1fb(a, 0x30) = (y + oy) << 16; } \
+    if (a[0x145] == 1 && H_f12c(a, 0x4A) < 0) { \
+        H_f12c(a, 0x4A) = 0; \
+    } \
+    return 3;
+
+s32 f_ResolveTombaBoxPartContact(u8 *a, u8 *b, u8 *c, s32 flag)
+{
+    s16 dx, w, adx, lx, ox;
+    s16 dy, ly, oy, k;
+    s32 m;
+
+    dx = U(a, 0x2E) - U(c, 0x2C);
+    w = U(b, 0x80) + U(a, 0x80);
+    adx = dx;
+    if ((u16)(dx + w) > H_f12c(a, 0x82) + H_f12c(b, 0x82)) {
+        return 0;
+    }
+    m = func_80083E80(H_f12c(c, 0xC)) * dx;
+    oy = U(a, 0x84) + U(b, 0x84);
+    k = m >> 12;
+    dy = U(a, 0x32) - (U(c, 0x30) + k);
+    if ((u16)(dy + oy) > H_f12c(a, 0x86) + H_f12c(b, 0x86)) {
+        return 0;
+    }
+    if (dx < 0) {
+        lx = w;
+        adx = -dx;
+        ox = -w;
+    } else {
+        lx = U(b, 0x82) - U(b, 0x80) + (U(a, 0x82) - U(a, 0x80));
+        ox = lx;
+    }
+    if (dy < 0) {
+        ly = oy;
+        dy = -dy;
+        oy = -oy;
+    } else {
+        ly = U(b, 0x86) - U(b, 0x84) + (U(a, 0x86) - U(a, 0x84));
+        oy = ly;
+    }
+    if (flag != 0) {
+        if (lx - adx < ly - dy) {
+            U(a, 0x2E) = U(c, 0x2C) + ox;
+            return 1;
+        }
+        TAIL
+    } else {
+        TAIL
+    }
+}
 
 INCLUDE_ASM("asm/a00/nonmatchings/a00", f_ResolveTombaOrientedWallContact);
 
