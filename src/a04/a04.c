@@ -5349,7 +5349,57 @@ void func_8011A554(void *arg0) {
     M2C_FIELD(arg0, s8 *, 1) = 1;
 }
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", func_8011A6C4);
+typedef struct { s32 x, y, z; } V181;
+extern u8 D_800BFA00;
+extern u8 *D_800BF860;
+extern s32 func_8003116C();
+
+void func_8011A6C4(u8 *a) {
+    V181 v;
+    u8 *r;
+    u8 *p;
+    s16 w;
+    switch (a[5]) {
+    case 0:
+        if (D_800BFA00 == 4) {
+            func_80074590(0x95, 0xF, 0);
+            v = *(V181 *)(a + 0x2C);
+            *(s16 *)((u8 *)&v + 2) += 0x32;
+            *(s16 *)((u8 *)&v + 6) += 0x50;
+            r = (u8 *)func_8003116C(0x24, &v, -0x96);
+            if (r != 0) {
+                r[0x28] |= 0x80;
+            }
+            a[5]++;
+        }
+        break;
+    case 1:
+        if ((*(u16 *)D_1F80017C & 3) == 0) {
+            r = (u8 *)func_8003116C(0x503, a + 0x2C, -0x32);
+            if (r != 0) {
+                r[0x28] |= 0x80;
+            }
+        }
+        if ((*(u16 *)(*(u8 **)(a + 0xC4) + 0x3A) -= 0x100) <= 0x80) {
+            D_800BF860 = a;
+            D_800BFA00 = 5;
+            a[8]--;
+            a[5]++;
+        }
+        w = (*(u16 *)(a + 0xBA) * 15) / 10;
+        p = *(u8 **)(a + 0xC4);
+        *(s16 *)(p + 0x3C) = w;
+        *(s16 *)(p + 0x38) = w;
+        break;
+    case 2:
+        if (D_800BFA00 == 6) {
+            a[4] = 2;
+        }
+        break;
+    }
+    a[1] = 1;
+    func_80051844(a);
+}
 
 void func_8011A8A0(u8 *a)
 {
@@ -5396,7 +5446,6 @@ void func_8011A8A0(u8 *a)
 }
 
 extern u8 D_80141AB7;
-extern u8 D_800BFA00;
 /* func_8011AFD8, inlined */
 static inline void func_8011AFD8_inl(u8 *a) {
     M2C_FIELD(a, void **, 0x3C) = D_800ECF80;
@@ -10723,7 +10772,6 @@ s32 func_80135340(u8 *a) {
 INCLUDE_ASM("asm/a04/nonmatchings/a04", func_801353C8);
 
 extern s32 func_8009A450(void);
-extern s32 func_8003116C();
 extern void func_80074590();
 void func_801354B8(u8 *a, s16 b)
 {
