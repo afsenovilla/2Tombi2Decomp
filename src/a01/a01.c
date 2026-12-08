@@ -3869,7 +3869,215 @@ void func_80115428(u8 *a)
     a[0x29] = 0;
 }
 
-INCLUDE_ASM("asm/a01/nonmatchings/a01", f_UpdatePipeAreaScenePropActor);
+extern s32 func_80083F50();
+extern s32 func_80083E80();
+extern int rcos(int a);
+extern int rsin(int a);
+extern void (*D_8009D1D4[])(void);
+extern void (*D_8009D22C[])(void);
+extern void (*D_8009D314[])(u8 *);
+extern void (*D_8009D52C[])(u8 *);
+extern void (*D_800A4AF8[])(void);
+extern void (*D_800A4B50[])(void);
+extern void (*D_800A4AA0[])(u8 *);
+extern s32 (*D_800A3B78[])(u8 *);
+extern int rand(void);
+extern u8 *(*D_800A2444[])(void);
+extern void func_80083DE0(void *, s32, s32, s32, s32);
+extern s16 D_80135BB8[];
+extern s16 D_1F8000C0_65b0[];
+/* func_80115DE0, inlined */
+static inline void inl_80115DE0(u8 *a) {
+    PairOwner *g;
+
+    if (func_80051B70(a, 0xC, 0x18) != 0) {
+        return;
+    }
+    g = &D_800E7E80_6978;
+    M2C_FIELD(a, s16 *, 0x2E) = (g->p0[0x2C / 4] + g->p1[0x2C / 4]) / 2;
+    M2C_FIELD(a, s16 *, 0x32) = (g->p0[0x30 / 4] + g->p1[0x30 / 4]) / 2;
+    M2C_FIELD(a, s16 *, 0x36) = (g->p0[0x34 / 4] + g->p1[0x34 / 4]) / 2;
+    M2C_FIELD(a, s16 *, 0x32) -= 0x20;
+    M2C_FIELD(a, s16 *, 0x58) = 0;
+    M2C_FIELD(a, s16 *, 0x56) = 0;
+    M2C_FIELD(a, s16 *, 0x54) = 0;
+    M2C_FIELD(a, s16 *, 0x80) = 0x40;
+    M2C_FIELD(a, s16 *, 0x82) = 0x80;
+    M2C_FIELD(a, s16 *, 0x84) = 0x64;
+    M2C_FIELD(a, s16 *, 0x86) = 0x64;
+}
+/* func_801160F8, inlined */
+static inline void inl_801160F8(u8 *a) {
+    M2C_FIELD(a, s32 *, 0x3C) = D_800ECF80;
+    func_80077B38(a, D_80139294_2487, func_8009A450() % 3 + 0x10);
+    a[0xB] = 0x10;
+    M2C_FIELD(a, s16 *, 0x2E) = 0x4C2C;
+    M2C_FIELD(a, s16 *, 0x32) = -0x7EC;
+    a[0xD] = 0;
+    M2C_FIELD(a, s16 *, 0x5C) = 0;
+    M2C_FIELD(a, s16 *, 0x5A) = 0;
+    a[0x47] = 0;
+    a[8] = 0;
+    M2C_FIELD(a, s16 *, 0x36) = 0x1D60;
+}
+/* func_80115F08, inlined */
+static inline void inl_80115F08(u8 *a)
+{
+    s32 k = D_80135BB8[*(s16 *)(a + 0x60)];
+    s32 x = D_1F800207_9c67;
+
+    if (x >= D_80135BA0[k].lo && x <= D_80135BA0[k].hi) {
+        a[1] = 1;
+    }
+}
+/* func_80116194, inlined */
+static inline void inl_80116194(u8 *a)
+{
+    switch (a[6]) {
+    case 0:
+        if (a[0x5E] == 0) {
+            M2C_FIELD(a, s16 *, 0x4A) = -0x2000;
+            M2C_FIELD(a, s16 *, 0x50) = 0x200;
+        } else if (a[0x5E] == 1) {
+            M2C_FIELD(a, s16 *, 0x4A) = -0x2000;
+            M2C_FIELD(a, s16 *, 0x50) = 0x200;
+        } else if (a[0x5E] == 2) {
+            M2C_FIELD(a, s16 *, 0x4A) = -0x2000;
+            M2C_FIELD(a, s16 *, 0x50) = 0x200;
+        } else {
+            M2C_FIELD(a, s16 *, 0x4A) = -0x2000;
+            M2C_FIELD(a, s16 *, 0x50) = 0x100;
+        }
+        M2C_FIELD(a, s16 *, 0x40) = 0x14;
+        a[6]++;
+        break;
+    case 1:
+        if (--M2C_FIELD(a, s16 *, 0x40) == 0) {
+            a[4] = 3;
+        }
+        M2C_FIELD(a, s32 *, 0x30) += M2C_FIELD(a, s16 *, 0x4A) << 8;
+        M2C_FIELD(a, s16 *, 0x4A) += M2C_FIELD(a, s16 *, 0x50);
+        break;
+    }
+    a[1] = 1;
+    func_80077B5C(a);
+}
+/* func_80115FEC, inlined */
+static inline void inl_80115FEC(u8 *a) {
+    u8 *p = M2C_FIELD(a, u8 **, 0x10);
+    s16 *v;
+    GameState *g;
+
+    D_1F8000C0_65b0[0] = 0;
+    v = D_1F8000C0_65b0;
+    v[1] = 0x62;
+    v[2] = -0x20;
+    func_8004BD64(a, 2, M2C_FIELD(p, void **, 0xDC), M2C_FIELD(p, void **, 0xD0), v);
+    g = &D_800BF870;
+    if (g->pad1[0x1CD] == 1) {
+        a[4] = 3;
+        func_8004D4F4(0x1C, 1);
+        func_80026100(g->pad1[0xE]);
+        func_8004ED94(0x70, 0x41);
+        func_8004B2E8(a);
+    }
+    a[1] = 1;
+    func_800517F8(a);
+}
+
+void f_UpdatePipeAreaScenePropActor(u8 *a)
+{
+    switch (a[4]) {
+    case 0:
+        a[4] = 1;
+        switch (a[3]) {
+        case 0:
+            func_80113D44(a);
+            break;
+        case 1:
+        case 2:
+            func_80113EB8(a);
+            break;
+        case 3:
+            if (func_80051B70(a, 0xC, 0x1F) == 0) {
+                M2C_FIELD(a, s16 *, 0x54) = 0;
+                M2C_FIELD(a, s16 *, 0x56) = 0;
+                M2C_FIELD(a, s16 *, 0x58) = 0;
+            }
+            break;
+        case 4:
+            f_InitializePipeAreaTrolleyActor(a);
+            break;
+        case 5:
+            inl_80115DE0(a);
+            break;
+        case 6:
+            if (func_80051B70(a, 0xC, 0x44) == 0) {
+                M2C_FIELD(a, s16 *, 0x60) = a[2];
+                a[2] = 0x10;
+                func_800517F8(a);
+            }
+            break;
+        case 7:
+            func_80115278(a);
+            break;
+        case 8:
+            func_80051B70(a, 0xC, 0x4A);
+            M2C_FIELD(a, s16 *, 0x54) = 0;
+            M2C_FIELD(a, s16 *, 0x56) = 0;
+            M2C_FIELD(a, s16 *, 0x58) = 0;
+            break;
+        case 9:
+            inl_801160F8(a);
+            break;
+        }
+        break;
+    case 1:
+        switch (a[3]) {
+        case 0:
+            if (func_8007778C(a) != 0) {
+                func_80051844(a);
+                func_8004B374(a, 1);
+            }
+            break;
+        case 1:
+        case 2:
+            f_UpdateCoalMiningTownEntranceOpeningSequence(a);
+            break;
+        case 3:
+            func_800517F8(a);
+            a[1] = 1;
+            break;
+        case 4:
+            f_UpdatePipeAreaTrolleyCutscene(a);
+            break;
+        case 5:
+            func_80115088(a);
+            break;
+        case 6:
+            inl_80115F08(a);
+            if (a[1] != 0) {
+                func_8012E4B4(a);
+            }
+            break;
+        case 7:
+            func_80115428(a);
+            break;
+        case 8:
+            inl_80115FEC(a);
+            break;
+        case 9:
+            inl_80116194(a);
+            break;
+        }
+        break;
+    case 2:
+        break;
+    default:
+        func_8007A624(a);
+        break;
+    }
+}
 
 void func_80115BF4(s32 arg0) {
     if (func_8007778C() != 0) {
@@ -3966,7 +4174,6 @@ void func_80115EC0(u8 *a) {
     }
 }
 
-extern s16 D_80135BB8[];
 
 void func_80115F08(u8 *a)
 {
@@ -3996,7 +4203,6 @@ void func_80115FB4(u8 *a)
     *(s16 *)(a + 0x58) = 0;
 }
 
-extern s16 D_1F8000C0_65b0[];
 void func_80115FEC(u8 *a) {
     u8 *p = M2C_FIELD(a, u8 **, 0x10);
     s16 *v;
@@ -13823,8 +14029,6 @@ extern void *D_800BF544_ff0c;
 extern s32 D_1F800080_e4a3;
 extern u8 D_801388EC_a723;
 extern u8 D_801388EE_86ce;
-extern s32 func_80083F50();
-extern s32 func_80083E80();
 u32 *func_8012F8D8(u32 *f, u32 *ot, s32 n)
 {
     s32 *otz = (s32 *)0x1F800004;
@@ -14221,18 +14425,6 @@ u32 *func_8013000C(u32 *f, u32 *ot, s32 n)
     return f;
 }
 
-extern int rcos(int a);
-extern int rsin(int a);
-extern void (*D_8009D1D4[])(void);
-extern void (*D_8009D22C[])(void);
-extern void (*D_8009D314[])(u8 *);
-extern void (*D_8009D52C[])(u8 *);
-extern void (*D_800A4AF8[])(void);
-extern void (*D_800A4B50[])(void);
-extern void (*D_800A4AA0[])(u8 *);
-extern s32 (*D_800A3B78[])(u8 *);
-extern int rand(void);
-extern u8 *(*D_800A2444[])(void);
 #define T2_ldv3t(r0)                                                                                                   \
     __asm__ volatile("lwc2 $0, 0x10(%0);"                                                                              \
                      "lw $12, 0x14(%0);"                                                                               \
@@ -15110,7 +15302,6 @@ void func_801321C4(RECT16 *a) {
 
 INCLUDE_ASM("asm/a01/nonmatchings/a01", f_RenderPipeAreaEnvironment);
 
-extern void func_80083DE0(void *, s32, s32, s32, s32);
 #define K_lddp(r0) __asm__ volatile("mtc2 %0, $8" : : "r"(r0))
 #define K_ldrgb(r0) __asm__ volatile("lw $24, %0;" "nop;" "mtc2 $24, $6" : : "m"(*(r0)) : "$24")
 #define K_dpcs() __asm__ volatile("nop;" "nop;" ".word 0x4A780010")
