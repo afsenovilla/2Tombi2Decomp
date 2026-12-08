@@ -6986,7 +6986,91 @@ s32 f_ApplyWindmillCutsceneTransition(u8 *a) {
 
 INCLUDE_ASM("asm/a00/nonmatchings/a00", f_RunWinsWindmillCutscene);
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_HandleWinConversationState);
+extern s16 D_8014886C_deea[];
+#define FH(o) M2C_FIELD(a, s16 *, o)
+
+void f_HandleWinConversationState(u8 *a) {
+    func_80041098();
+    func_8004190C(a);
+    switch (a[5]) {
+    case 0:
+        f_BeginWinInteraction(a);
+        break;
+    case 1:
+        switch (a[6]) {
+        case 0:
+            a[0x70] = 1;
+            a[6]++;
+            break;
+        case 1:
+            a[5] = 6;
+            a[6] = 0;
+            break;
+        }
+        break;
+    case 2:
+        switch (a[6]) {
+        case 0:
+            a[0x70] = 1;
+            a[6]++;
+            break;
+        case 1:
+            if ((s8)a[0x70] <= 0) {
+                a[6] = 2;
+                a[7] = 0;
+            }
+            break;
+        case 2:
+            if (f_SubmitPendingGoldenCrabs(a) != 0) {
+                a[0x70] = 1;
+                a[5] = 6;
+                a[6] = 0;
+            }
+            break;
+        }
+        break;
+    case 3:
+        f_HandleGoldenCrabDialogueFirstVisit(a);
+        break;
+    case 4:
+        switch (a[6]) {
+        case 0:
+            a[0x70] = 1;
+            a[6]++;
+            break;
+        case 1:
+            a[5] = 6;
+            a[6] = 0;
+            break;
+        }
+        break;
+    case 5:
+        f_HandleGoldenCrabDialogueRepeatVisit(a);
+        break;
+    case 6:
+        switch (a[6]) {
+        case 0:
+            if (a[0x71] == 0xFF) {
+                a[6] = 1;
+            }
+            break;
+        case 1:
+            func_80042310();
+            func_8006E1E4();
+            func_80041718(a, 1, 0);
+            FH(0x2E) = D_8014886C_deea[0];
+            FH(0x32) = D_8014886C_deea[1];
+            FH(0x36) = D_8014886C_deea[2];
+            a[5] = 0;
+            a[6] = 0;
+            break;
+        }
+        break;
+    case 7:
+        f_RunWinsWindmillCutscene(a);
+        break;
+    }
+}
 
 extern u8 D_800BF8CD;
 extern u8 D_80148884[];
