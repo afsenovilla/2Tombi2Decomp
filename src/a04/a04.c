@@ -9309,7 +9309,62 @@ s32 func_8012FBD8(u8 *p)
     return 1;
 }
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", func_8012FC8C);
+extern u8 D_80141B60[];
+extern u8 D_80141B70[];
+extern u8 D_80141BF0[];
+extern u8 D_80141C10[];
+
+void func_8012FC8C(u8 *a) {
+    u8 *g;
+
+
+    if (f_TestKujaraRanchActorVisibleForApproxLocation(a) == 0) {
+        return;
+    }
+    switch (a[5]) {
+    case 0:
+        if (a[0x2B] == 3) {
+            func_80042354(1, 1);
+            func_80040D68(a, D_80141B60);
+            a[0x70] = 2;
+            a[6] = 0;
+            a[5]++;
+        }
+        break;
+    case 1:
+        if (a[0x70] == 0xFF) {
+            switch (a[6]) {
+            case 0:
+                g = (u8 *)&D_800BF870;
+                if (g[0x24B] == 0) {
+                    if (!(g[0x197] & 1)) {
+                    g[0x197] |= 1;
+                    if (g[0x253] == 0) {
+                        func_80040D68(a, D_80141B70);
+                    } else {
+                        func_80040D68(a, D_80141BF0);
+                    }
+                        goto done;
+                    }
+                    a[0x7A] = 9;
+                } else {
+                    a[0x7A] = 0xC;
+                }
+                func_80040D68(a, D_80141C10);
+            done:
+                a[0x70] = 2;
+                a[6]++;
+                break;
+            case 1:
+                a[5] = 0;
+                break;
+            }
+        }
+        break;
+    }
+    func_80041098(a);
+    func_8004190C(a);
+}
 
 static inline s32 fdec_init(u8 *a)
 {
