@@ -10827,7 +10827,34 @@ void func_80131848(u8 *a)
 
 INCLUDE_ASM("asm/a04/nonmatchings/a04", f_UpdateThirdReadyOrNotKujaraActor);
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", func_80131D14);
+s32 func_80131D14(u8 *a) {
+    switch (a[0x78]) {
+    case 0:
+        a[0xB] &= 0x3F;
+        func_80041718(a, 0x14, 8);
+        H(a, 0x72) = -0x1E00;
+        H(a, 0x44) = 0xC00;
+        func_80041AC0(a);
+        a[0x78]++;
+        break;
+    case 1:
+        H(a, 0x72) += 0x240;
+        if (H(a, 0x72) > 0x3800) {
+            H(a, 0x72) = 0x3800;
+        }
+        W(a, 0x30) += H(a, 0x72) << 8;
+        func_80041A1C(a, 1);
+        func_80041AC0(a);
+        if (H(a, 0x36) >= 0x3CBE) {
+            return 1;
+        }
+        break;
+    default:
+        goto rs_ret;
+    }
+rs_ret:
+    return 0;
+}
 
 extern u8 D_800E7EEE;
 extern s32 D_1F800214;
