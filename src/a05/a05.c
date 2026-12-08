@@ -6835,7 +6835,51 @@ void func_8011ECEC(u8 *a) {
     a[0x5F] = 0;
 }
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8011EDCC);
+s32 func_8011EDCC(u8 *a, s32 target, s16 *p, s32 fast)
+{
+    s16 lim;
+    s16 d;
+    s16 step;
+    s32 m;
+
+    lim = 0x18;
+    if (fast) {
+        lim = 0x28;
+    }
+    d = target - *(u16 *)p;
+    m = abs(d);
+    if (lim < m + 8) {
+        lim /= 2;
+        if (m > 0xC8) {
+            if (d > 0) {
+                *p = target - 0xC0;
+            } else {
+                *p = target + 0xC0;
+            }
+            func_80076D68(a);
+            return 0;
+        }
+        if (fast) {
+            do {
+                step = d >> 2;
+            } while (0);
+        } else {
+            step = d >> 3;
+        }
+        if (abs(step) < lim) {
+            if (d > 0) {
+                step = lim;
+            } else {
+                step = -lim;
+            }
+        }
+        *p += step;
+    } else {
+        *p = target;
+        return 1;
+    }
+    return 0;
+}
 
 void func_8011EEBC(void *arg0, s16 arg1) {
     if (M2C_FIELD(arg0, u8 *, 0xBE) == 0) {
