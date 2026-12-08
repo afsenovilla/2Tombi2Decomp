@@ -2063,10 +2063,72 @@ void func_80111C08(void)
 
 INCLUDE_ASM("asm/a04/nonmatchings/a04", func_80111D60);
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", func_80111EC8);
+extern s16 D_1F8000D0_2068[];
+extern u16 D_1F8000D0_fb20[];
+#define CW(c, o) (*(s32 *)((u8 *)(c) + (o)))
+
+void func_80111EC8(u8 *a)
+{
+    u8 *g = D_800E7E80;
+    s32 e;
+    s32 flag;
+    s32 d;
+    s32 t;
+    s32 d2;
+    u16 h;
+    s16 *c;
+
+    func_8006D2AC(a);
+    func_8006D960(a, a + 8);
+    func_8006D654(a);
+    func_8006DA54(a, a + 8);
+    {
+        s16 *c0 = (s16 *)D_1F8000D0;
+        if (c0[9] >= -0x1931) {
+            c0[9] = -0x1932;
+        }
+    }
+    if (a[0x76] == 0 && g[0x17A] == 0) {
+        s16 *c2;
+        e = 0;
+        if (*(s16 *)(g + 0x36) > 0x30D4) {
+            e = (u32)(*(s16 *)(g + 0x36) - 0x30D4) >> 1;
+        }
+        c2 = D_1F8000D0_2068;
+        h = c2[9];
+        if (c2[9] < -((s16)e + 0x1F40)) {
+            d = (u16)c2[3];
+            flag = 0;
+            d += 0x1F40;
+            d = e - -d;
+            t = d + 10;
+        } else {
+            d = (u16)c2[3];
+            flag = 1;
+            d -= h;
+            t = d + 10;
+        }
+        if ((u16)t >= 0x15) {
+            s16 *c3;
+            d2 = t - 10;
+            c3 = (s16 *)D_1F8000D0_1c08;
+            CW(c3, 4) -= (s16)d2 << 13;
+        } else {
+            if (flag == 0) {
+                D_1F8000D0_fb20[3] = -(e + 0x1F40);
+            } else {
+                s16 *c4 = (s16 *)D_1F8000D0_fb20;
+                c4[3] = c4[9];
+            }
+            a[0x66] |= 2;
+        }
+    }
+    func_8006D02C(a);
+    c = (s16 *)D_1F8000D0;
+    CW(c, 0x44) -= *(s32 *)(a + 0x28) + *(s32 *)(a + 0x34);
+}
 
 typedef struct { s16 xl, x, yl, y, zl, z; } Pos2068;
-extern s16 D_1F8000D0_2068[];
 extern s16 D_1F8000EE_2068;
 extern u8 D_800E7E80_2068[];
 extern u8 D_800BF808_2068[];
@@ -8508,7 +8570,6 @@ void func_80123584(u8 *a) {
 }
 
 #define P_7be1(p, o) (*(u8 **)((u8 *)(p) + (o)))
-extern u16 D_1F8000D0_fb20[];
 extern u16 D_800E8008_d0cf[];
 void func_8012379C(u8 *a, u16 *b) {
     s16 v[8];
