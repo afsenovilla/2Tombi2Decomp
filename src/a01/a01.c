@@ -10069,7 +10069,51 @@ void func_80121F54(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a01/nonmatchings/a01", func_8012212C);
+void func_8012212C(u8 *a)
+{
+    u8 *n;
+    s32 s;
+    s32 c;
+
+    switch (a[6]) {
+    case 0:
+        H(a, 0xB8) = H(a, 0xBA) = H(a, 0xBC) = 0x1000;
+        func_8004130C(a, 0);
+        func_80051B04(W(a, 0xC0), 0xC, 0x2F);
+        H(a, 0xE) = 0;
+        a[3] = 1;
+        H(a, 0xE) = 0;
+        n = (u8 *)W(a, 0x10);
+        if (n != 0) {
+            n[4] = 3;
+            W(a, 0x10) = 0;
+            a[0x5E] = 0;
+        }
+        H(a, 0x40) = 0x50;
+        H(a, 0x4A) = -0x3000;
+        H(a, 0x44) = 0xA00;
+        a[6]++;
+    case 1:
+        func_801208B4(a);
+        H(a, 0x58) -= 0x200;
+        H(a, 0x4A) += 0x200;
+        if (H(a, 0x4A) > 0x3000) {
+            H(a, 0x4A) = 0x3000;
+        }
+        W(a, 0x30) += H(a, 0x4A) << 8;
+        s = (func_80083F50(a[0x2B] << 4) * H(a, 0x44)) >> 4;
+        c = (func_80083E80(a[0x2B] << 4) * H(a, 0x44)) >> 4;
+        W(a, 0x2C) += s;
+        W(a, 0x34) -= c;
+        func_80041AC0(a);
+        if ((H(a, 0x4A) > 0 && func_800495DC(a, 0, 0) != 0) || --H(a, 0x40) == 0) {
+            func_80074590(0x1B, 0, 0);
+            func_800315D4(a + 0x2C);
+            a[4] = 3;
+        }
+        break;
+    }
+}
 
 typedef struct { u8 b[6]; } Ent6;
 #define P(p, o) (*(u8 **)((u8 *)(p) + (o)))
