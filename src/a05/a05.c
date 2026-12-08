@@ -8345,7 +8345,81 @@ void func_8012AA64(u8 *a) {
 
 INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8012ABFC);
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8012AEFC);
+typedef struct { s16 x, y, z; u8 kind, flags; } T233;
+extern T233 D_8013EFF0[];
+extern T233 D_8013F138[];
+extern u8 *func_8007A980();
+/* spawns one actor of a placement table, inlined */
+static inline u8 *func_8012AEFC_spawn2F(s32 kind, T233 *t)
+{
+    void func_8012ABFC();
+    u8 *n = func_8007A980(1, 4, 0);
+    if (n == 0) {
+        return 0;
+    }
+    *(void (**)())(n + 0x1C) = func_8012ABFC;
+    n[2] = 0x2F;
+    n[3] = kind;
+    H(n,0x2E) = t->x;
+    H(n,0x32) = t->y - 0xA0;
+    H(n,0x36) = t->z;
+    n[0x5E] = t->flags & 0xF;
+    n[0xBF] = t->flags & 0xF0;
+    return n;
+}
+/* spawns one actor of a placement table, inlined */
+static inline u8 *func_8012AEFC_spawn30(s32 kind, T233 *t)
+{
+    void func_8012B824();
+    u8 *n = func_8007A980(1, 4, 0);
+    if (n == 0) {
+        return 0;
+    }
+    *(void (**)())(n + 0x1C) = func_8012B824;
+    n[2] = 0x30;
+    n[3] = kind;
+    H(n,0x2E) = t->x;
+    H(n,0x32) = t->y - 0xA0;
+    H(n,0x36) = t->z;
+    n[0x5E] = t->flags & 0xF;
+    n[0xBF] = t->flags & 0xF0;
+    return n;
+}
+
+void func_8012AEFC(u8 *a) {
+    u8 *g;
+    T233 *t;
+    s32 i;
+    switch (a[4]) {
+    case 0:
+        g = (u8 *)&D_800BF870;
+        if ((u8)(g[1] - 1) < 3) {
+            a[4] = 3;
+            break;
+        }
+        a[4] = 1;
+        if (g[3] == 0) {
+            for (t = D_8013EFF0, i = 0; i < 0x29; i++, t++) {
+                if (func_8012AEFC_spawn2F(t->kind, t) == 0) {
+                    return;
+                }
+            }
+        }
+        for (t = D_8013F138, i = 0; i < 7; i++, t++) {
+            if (func_8012AEFC_spawn30(t->kind, t) == 0) {
+                return;
+            }
+        }
+        break;
+    case 1:
+        a[4] = 3;
+        break;
+    case 2:
+    case 3:
+        func_8007ADD0();
+        break;
+    }
+}
 
 s32 func_8012B118(u8 *p)
 {
