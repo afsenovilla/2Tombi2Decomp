@@ -15479,7 +15479,44 @@ void f_RunTooDarkToSeePostQuestDialogue(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_8013B1DC);
+extern u8 D_8014796C[];
+
+void func_8013B1DC(u8 *a) {
+    if (D_1F800207 == 0x2B) {
+        a[0] = 3;
+    } else {
+        a[0] = 2;
+    }
+    func_8007778C(a);
+    switch (a[5]) {
+    case 0:
+        if (!(D_800E7FFE & 0x8200) && D_1F800207 == 0x2B && D_1F800160 >= 0x37AA) {
+            a[5] = 1;
+        }
+        break;
+    case 1:
+        if (func_8005308C() != 0) {
+            func_80042354(1, 2);
+            func_80040D68(a, D_8014796C);
+            a[0x70] = 2;
+            a[5]++;
+        }
+        break;
+    case 2:
+        func_80041098(a);
+        if (a[0x70] == 0xFF) {
+            D_800BFA43 = 1;
+            a[0] = 9;
+            H(a, 0x84) = 0xC0;
+            H(a, 0x86) = 0x180;
+            a[6] = 0;
+            a[5] = 0;
+            a[0x5E] = 1;
+        }
+        break;
+    }
+    func_8004190C(a);
+}
 
 extern u8 D_800BFA38;
 extern u8 D_80147A3C[];
