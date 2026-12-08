@@ -8975,9 +8975,41 @@ INCLUDE_ASM("asm/a06/nonmatchings/a06", func_8012ED0C);
 
 INCLUDE_ASM("asm/a06/nonmatchings/a06", f_UpdateForestGhostAndRockCrabActor);
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_8012F694);
-
 extern u8 D_8014D97C[];
+
+void func_8012F694(u8 *a)
+{
+    switch (a[6]) {
+    case 0:
+        a[6]++;
+        if (a[0x5E] == 0) {
+            a[0xD] &= 0xFE;
+            func_8004ED94(0x3C, 0x41);
+            a[0x5E] = 1;
+            func_80074590(0x91, 0, 0);
+        }
+        a[0] = 1;
+        if (a[3] == 0) {
+            H(a, 0x40) = 0;
+        } else {
+            H(a, 0x40) = 0x10;
+            func_80077C40(a, D_8014D97C, 2);
+        }
+    case 1:
+        if (--H(a, 0x40) == -1) {
+            a[4] = 1;
+            if (a[3] == 0) {
+                a[5] = 1;
+            } else {
+                a[5] = 0;
+                func_80077C40(a, D_8014D97C, 1);
+            }
+            a[6] = 0;
+        }
+        break;
+    }
+}
+
 void func_8012F79C(u8 *a)
 {
     switch (a[6]) {
