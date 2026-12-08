@@ -13447,7 +13447,77 @@ void func_8013DAFC(u32 *p, u32 *ot)
     }
 }
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", func_8013DBC0);
+typedef struct {
+    u32 tag;
+    u8 r0, g0, b0, code;
+    s16 x0, y0;
+    u16 uv0;
+    u16 clut;
+    s16 x1, y1;
+    u16 uv1;
+    u16 tpage;
+    s16 x2, y2;
+    u16 uv2;
+    u16 pad2;
+    s16 x3, y3;
+    u16 uv3;
+    u16 pad3;
+} PolyFT4w;
+typedef struct {
+    s16 vx, vy, vz, pad;
+} SVec;
+extern void func_8003B320();
+
+void func_8013DBC0(u8 *a, u8 *b) {
+    PolyFT4w prim;
+    SVec v[4];
+    s32 w;
+    s32 step;
+    s32 n;
+    s32 i;
+    u16 t0, t1, t2, t3, t4;
+
+    w = *(s16 *)(a + 0x6C) / 2;
+    v[0].vx = -w;
+    v[1].vx = w;
+    v[2].vx = -w;
+    v[3].vx = w;
+    step = *(s16 *)(a + 0x6E);
+    prim.code = 0x2D;
+    prim.tpage = *(u16 *)(a + 0x60);
+    prim.clut = *(u16 *)(a + 0x62);
+    t0 = *(u16 *)(a + 0x64);
+    t1 = *(u16 *)(a + 0x66);
+    t2 = *(u16 *)(a + 0x68);
+    t3 = *(u16 *)(a + 0x6A);
+    prim.r0 = 0x80;
+    prim.g0 = 0x80;
+    prim.b0 = 0x80;
+    v[0].vy = *(u16 *)(b + 0x3A) - step;
+    v[0].vz = 0;
+    v[1].vy = *(u16 *)(b + 0x3A) - step;
+    v[1].vz = 0;
+    v[2].vy = *(u16 *)(b + 0x3A);
+    v[2].vz = 0;
+    t4 = *(u16 *)(b + 0x3A);
+    prim.uv0 = t0;
+    prim.uv1 = t1;
+    prim.uv2 = t2;
+    prim.uv3 = t3;
+    v[3].vy = t4;
+    v[3].vz = 0;
+    n = *(u16 *)(b + 0x3A) / step;
+    for (i = 0; i < n; i++) {
+        func_8003B320(&prim, v, *(s16 *)(a + 0x70));
+        v[0].vy -= step;
+        v[1].vy -= step;
+        v[2].vy -= step;
+        v[3].vy -= step;
+    }
+    v[0].vy = 0;
+    v[1].vy = 0;
+    func_8003B320(&prim, v, *(s16 *)(a + 0x70));
+}
 
 typedef struct { s16 x, y, z, pad; } SVecDD58;
 extern SVecDD58 D_1F8000C0;
