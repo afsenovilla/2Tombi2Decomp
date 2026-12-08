@@ -3444,7 +3444,36 @@ void func_8011597C(u8 *a) {
     }
 }
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", f_CompleteOpenWaterGateInstrumentSet);
+extern s32 func_80040C00();
+
+void f_CompleteOpenWaterGateInstrumentSet(u8 *a) {
+    u8 *g = (u8 *)&D_800BF870;
+    u8 n;
+    n = g[0x2E4] != 0;
+    if (g[0x2E5] != 0) {
+        n++;
+    }
+    if (g[0x2E6] != 0) {
+        n++;
+    }
+    if (g[0x2E7] != 0) {
+        n++;
+    }
+    if (n == 3) {
+        if (func_80040C00(0x2C) < 0) {
+            return;
+        }
+        func_8004D4C4(H(a, 0x68), 1);
+        func_8004D650(0xA0, 1);
+        func_8004D650(0xA1, 1);
+        func_8004D650(0xA2, 1);
+        func_8004D650(0xA3, 1);
+        func_8004D4F4(0xA4, 1);
+        func_8004ED94(0x71, 0x41);
+    } else {
+        func_8004D4C4(H(a, 0x68), 1);
+    }
+}
 
 #define UH(p, o) (*(u16 *)((u8 *)(p) + (o)))
 void f_UpdateCrystalClawPickupMovement(u8 *a)
