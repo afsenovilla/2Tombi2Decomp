@@ -9526,7 +9526,52 @@ INCLUDE_ASM("asm/a06/nonmatchings/a06", func_8012FE60);
 
 INCLUDE_ASM("asm/a06/nonmatchings/a06", func_80130468);
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_80130A2C);
+#define SH(o) (*(s16 *)(a + (o)))
+
+void func_80130A2C(u8 *a) {
+    u8 *p = *(u8 **)(a + 0x10);
+
+    func_8004766C(a);
+    switch (a[6]) {
+    case 0:
+        func_80041768(a, 0, 4);
+        if (D_800E7FFE & 0x8200) {
+            SH(0x44) = 0;
+            a[5] = 0;
+            return;
+        }
+        p[6] = 0;
+        p[5] = 1;
+        a[6]++;
+    case 1:
+        if (p[4] == 1) {
+            switch (p[5]) {
+            case 0:
+            case 3:
+            case 4:
+                if (a[0x47] != 0) {
+                    func_80041768(a, 5, 4);
+                }
+                a[0x47] = 0;
+                a[6] = 2;
+                break;
+            case 5:
+                a[6] = 0;
+                a[5] = 4;
+                break;
+            }
+        }
+        break;
+    case 2:
+        if (p[5] == 0) {
+            a[6] = 0;
+            a[5] = 1;
+        }
+        break;
+    }
+    SH(0x42) += 0x1F;
+    SH(0x32) += func_80083E80(SH(0x42)) >> 9;
+}
 
 INCLUDE_ASM("asm/a06/nonmatchings/a06", func_80130BB4);
 
