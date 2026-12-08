@@ -10079,10 +10079,70 @@ void func_80130A2C(u8 *a) {
     SH(0x32) += func_80083E80(SH(0x42)) >> 9;
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_80130BB4);
-
 extern u8 D_800BF81E;
 extern s32 D_1F80023C;
+s32 func_8013B844(u8 *a, u8 *b);
+void func_8013B7DC(u8 *p);
+void func_8013B8F4(u8 *a, s16 ang, s16 spd);
+
+void func_80130BB4(u8 *a) {
+    u8 *e = D_800E7E80;
+    u8 *o = *(u8 **)(a + 0x10);
+    u8 *q;
+    switch (a[6]) {
+    case 0:
+        a[0] = 2;
+        H(a,0x66) = func_8013B844(a, o + 0x2C);
+        a[0xBE] = ((s32 (*)())func_8013B7DC)(a);
+        H(a,0x44) = 0x800;
+        a[6]++;
+    case 1:
+        H(a,0x44) += 0x180;
+        if (H(a,0x44) > 0x3000) {
+            H(a,0x44) = 0x3000;
+        }
+        func_8013B8F4(a, H(a,0x66), H(a,0x44) >> 8);
+        func_80041AC0(a);
+        func_8004130C(a, 0);
+        H(a,0x58) = H(a,0x62) = H(a,0x44) >> 5;
+        if (func_80022F04(D_800E7E80, a) != 0) {
+            func_80074590(0x94, 0, 0);
+            q = *(u8 **)(a + 0x10);
+            if (q != 0) {
+                q[6] = 0;
+                q[5] = 0;
+                q[4] = 3;
+                *(u8 **)(a + 0x10) = 0;
+            }
+            {
+                u16 x = D_1F800160;
+                u16 y = D_1F800162;
+                u16 z = D_1F800164;
+                H(a,0x2E) = x;
+                H(a,0x32) = y;
+                H(a,0x36) = z;
+            }
+            func_8003116C(0x706, a + 0x2C, -0x1E);
+            if (!(*(u16 *)(e + 0x17E) & 0x200)) {
+                if (e[0x6E] != 0) {
+                    func_8004BEC4();
+                }
+                e[6] = 2;
+                D_1F800137 = 2;
+                D_800BF81E = 0;
+                D_1F80023C = *(s32 *)(e + 4);
+                e[0x6F] = 0x6C;
+                e[5] = 0x3A;
+                e[6] = 0;
+                func_8004ED94(0x43, 0x41);
+            }
+            a[5] = 0;
+            a[4] = 4;
+        }
+        break;
+    }
+}
+
 /* func_80131BB4, inlined */
 static inline void Check_1BE8(void)
 {
