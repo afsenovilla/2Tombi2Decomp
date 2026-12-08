@@ -4965,7 +4965,98 @@ void func_8002C6AC(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", func_8002C920);
+typedef struct { u8 pad[0x2C]; s16 x; s16 y; s16 z; s16 w; } E_C920;
+extern u8 g_ActorPool0FreeCount;
+extern u8 D_1F80019B_e707;
+/* f_SpawnTransientEffect, inlined */
+static inline u8 *Spawn_C920(s32 id, s16 y)
+{
+    u8 *t;
+
+    if (g_ActorPool0FreeCount < 7) {
+        return NULL;
+    }
+    t = (u8 *)f_AllocateActorRecordByType(0, 6, 1);
+    if (t == NULL) {
+        return NULL;
+    }
+    *(s16 *)(t + 0x32) = y;
+    f_InitializeTransientEffectActor(t, id);
+    return t;
+}
+
+void func_8002C920(u8 *a)
+{
+    s16 *p = (s16 *)(a + 0x58);
+    E_C920 *e;
+    s32 i;
+    s32 zz;
+    u32 m; s32 k;
+
+    switch (a[4]) {
+    case 0:
+        a[4] = 1;
+        a[5] = 0;
+        *(s32 *)(a + 0x50) = 0;
+        *(s32 *)(a + 0x54) = 0;
+        *(s16 *)(a + 0x58) = *(u16 *)(a + 0x2C);
+        p[1] = *(u16 *)(a + 0x2E);
+        p[2] = *(u16 *)(a + 0x30) + 0xBB8;
+        for (i = 1; i < 6; i++) {
+            zz = 0x3E80 - i * 0x834;
+            e = (E_C920 *)Spawn_C920(0x1A, 0);
+            e->x = 0x64;
+            e->z = zz;
+            e = (E_C920 *)Spawn_C920(0x1A, 0);
+            e->x = 0x76C;
+            e->z = zz;
+        }
+    case 1:
+        m = D_1F800236_18be;
+        if (m < 3) {
+            if (m == 1) {
+                *(s32 *)(a + 0x50) = (*(s32 *)(a + 0x50) + 1) & 0x3F;
+            } else if (m == 2) {
+                *(s32 *)(a + 0x50) = ((*(s32 *)(a + 0x50) + 4) & 0x3F) + 0x80;
+            }
+            a[1] = 1;
+            switch (a[5]) {
+            case 0:
+                k = p[2] + 0x12C;
+                p[2] += (*(s16 *)(a + 0x30) - k) >> 8;
+                if (((*(s32 *)(a + 0x54))++ & 0x1F) == 0) {
+                    e = (E_C920 *)Spawn_C920(0x1A, 0);
+                    e->x = 0x64;
+                    e->z = 0x3E80;
+                    e = (E_C920 *)Spawn_C920(0x1A, 0);
+                    e->x = 0x76C;
+                    e->z = 0x3E80;
+                }
+                if (D_1F80019B_e707 != 0) {
+                    a[5] = 1;
+                }
+                break;
+            case 1:
+                p[2] -= 0x42;
+                break;
+            }
+        } else {
+            if (((*(s32 *)(a + 0x54))++ & 7) == 0) {
+                e = (E_C920 *)Spawn_C920(0x1A, 0);
+                e->x = 0x64;
+                e->z = 0x3E80;
+                e = (E_C920 *)Spawn_C920(0x1A, 0);
+                e->x = 0x76C;
+                e->z = 0x3E80;
+            }
+        }
+        break;
+    case 2:
+    case 3:
+        f_DestroyActor(a);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/main", func_8002CD18);
 
@@ -5254,7 +5345,6 @@ INCLUDE_ASM("asm/main/nonmatchings/main", func_8002E680);
 
 INCLUDE_ASM("asm/main/nonmatchings/main", func_8002ECD8);
 
-extern u8 g_ActorPool0FreeCount;
 /* f_SpawnTransientEffectAtShortPosition, inlined */
 static inline u8 *SpawnShort_EF58(s32 id, u16 *pos, s16 y)
 {
@@ -11810,7 +11900,6 @@ s32 f_TurnTombaTowardScriptActor(u8 *p)
 
 typedef struct { u8 pad[0x56]; s16 h56; } ScwW;
 extern u16 D_801FE070;
-extern u8 D_1F80019B_e707;
 extern u16 D_1F800198;
 extern ScwW *D_1F800138_0205;
 
