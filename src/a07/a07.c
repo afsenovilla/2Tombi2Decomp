@@ -6953,9 +6953,76 @@ void func_801211B0(u8 *a)
 
 INCLUDE_ASM("asm/a07/nonmatchings/a07", func_801214AC);
 
-INCLUDE_ASM("asm/a07/nonmatchings/a07", func_8012168C);
-
+extern u8 D_8013413C[];
 extern u8 D_8013F780[];
+
+void func_8012168C(u8 *a) {
+    s32 s = a[5];
+    switch (s) {
+    case 0:
+        H(a,0x56) = 0x400;
+        H(a,0x2E) = 0x2244;
+        H(a,0x32) = -0xA80;
+        H(a,0x36) = 0x3802;
+        a[0x28] &= 0x7F;
+        a[5]++;
+    case 1:
+        if (func_8007778C(a) == 0) return;
+        if (D_800BFA2C == 0xA) {
+            func_80040D68(a, D_8013413C);
+            a[0x70] = 2;
+            a[6] = 0;
+            a[5] = 3;
+            break;
+        }
+        if (a[0x2B] == 3) {
+            f_BeginCircusInteractionForResolvedState(1);
+            func_80040D68(a, D_800A3D18_ed09);
+            a[0] = 3;
+            a[0x70] = 2;
+            a[6] = 0;
+            a[5]++;
+        }
+        break;
+    case 2:
+        a[1] = 1;
+        func_80077E7C(a);
+        func_80041098(a);
+        if (a[0x70] == 0xFF) {
+            switch (a[6]) {
+            case 0:
+                if (f_CompleteUseTheSeesawEventIfResolved() == 0) {
+                    func_80040D68(a, D_8013F780);
+                } else {
+                    a[0x7A] = 3;
+                    func_80040D68(a, D_80134020);
+                }
+                a[0x70] = 2;
+                a[6]++;
+                break;
+            case 1:
+                if (func_80041438(a, 0x400, 0x100) != 0) {
+                    a[0] = 9;
+                    a[5] = 1;
+                }
+                break;
+            }
+        }
+        break;
+    case 3:
+        a[1] = 1;
+        func_80077E7C(a);
+        func_80041098(a);
+        if (a[0x70] == 0xFF) {
+            a[0x5E] = s;
+            a[5] = 0;
+            a[0x28] |= 0x80;
+        }
+        break;
+    }
+    func_8004190C(a);
+}
+
 extern u8 D_800BF91B;
 
 void func_801218B0(u8 *a) {
