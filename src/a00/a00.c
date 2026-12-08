@@ -14535,7 +14535,60 @@ void f_HandleA00PendulumPlatformActor(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_DrawWindItUpCableStrip);
+void f_DrawWindItUpCableStrip(u8 *a, s32 len)
+{
+    ColumnPrim p;
+    ColumnVec v[4];
+    s32 step;
+    s32 i;
+    s32 n;
+    s32 r;
+    s32 w;
+    s16 ww;
+    u16 t0, t1, t2, t3;
+
+    ww = H_f12c(a, 0x6C);
+    step = 0x78;
+    p.code = 0x2D;
+    n = (s16)len / step;
+    r = (s16)len % step;
+    p.tpage = U(a, 0x60);
+    p.clut = U(a, 0x62);
+    t0 = U(a, 0x64);
+    t1 = U(a, 0x66);
+    t2 = U(a, 0x68);
+    t3 = U(a, 0x6A);
+    p.r0 = 0x80;
+    p.g0 = 0x80;
+    p.b0 = 0x80;
+    w = ww / 2;
+    v[0].vx = 0;
+    v[1].vx = 0;
+    v[2].vx = 0;
+    v[3].vx = 0;
+    v[0].vy = len;
+    v[1].vy = len;
+    v[2].vy = len - 0x78;
+    v[3].vy = len - 0x78;
+    v[0].vz = -w;
+    v[1].vz = w;
+    v[2].vz = -w;
+    v[3].vz = w;
+    p.uv0 = t0;
+    p.uv1 = t1;
+    p.uv2 = t2;
+    p.uv3 = t3;
+    for (i = 0; i < n; i++) {
+        func_8003B320(&p, v, 0x20);
+        v[0].vy -= step;
+        v[1].vy -= step;
+        v[2].vy -= step;
+        v[3].vy -= step;
+    }
+    v[2].vy = v[0].vy - r;
+    v[3].vy = v[1].vy - r;
+    func_8003B320(&p, v, 0x20);
+}
 
 #define FP(p, o) M2C_FIELD(p, u8 **, o)
 void f_DrawWindItUpMechanismCable(u8 *a) {
