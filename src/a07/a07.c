@@ -7824,7 +7824,54 @@ s32 func_801278F8(void)
 
 INCLUDE_ASM("asm/a07/nonmatchings/a07", func_8012791C);
 
-INCLUDE_ASM("asm/a07/nonmatchings/a07", func_80127B20);
+extern u8 D_8013504C[];
+
+void func_80127B20(u8 *a) {
+    u8 *g;
+    switch (a[5]) {
+    case 0:
+        func_80051B04(*(s32 *)(a + 0xC4), 0x22, 0xF);
+        a[0] = 3;
+        *(s16 *)(a + 0x80) = 0x80;
+        *(s16 *)(a + 0x82) = 0x100;
+        a[0x7B] = 0x15;
+        func_80041718(a, 0x15, 0);
+        f_SnapCircusActorToGround(a);
+        a[5]++;
+    case 1:
+        func_8007778C(a);
+        g = (u8 *)&D_800BF870;
+        if (g[0x168] == 0xA) {
+            g[0x17B]++;
+            func_80040D68(a, D_8013504C);
+            a[0x70] = 2;
+            a[0x47] = 0;
+            a[6] = 0;
+            a[5]++;
+        }
+        break;
+    case 2:
+        a[1] = 1;
+        func_80077E7C(a);
+        func_80041098(a);
+        if (a[0x70] == 0xFF) {
+            a[0x5E] = 2;
+            a[6] = 0;
+            a[5] = 0;
+        } else if (a[0x46] == 0xA) {
+            if (*(u16 *)(*(u8 **)(a + 0x38) + 4) == 2) {
+                if (a[0x47] == 0) {
+                    a[0x47] = 1;
+                    func_80074590(0, 0, 0);
+                }
+            } else {
+                a[0x47] = 0;
+            }
+        }
+        break;
+    }
+    func_8004190C(a);
+}
 
 INCLUDE_ASM("asm/a07/nonmatchings/a07", func_80127CC0);
 
