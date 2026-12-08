@@ -8164,7 +8164,66 @@ void func_80037894(u8 *ui, s16 y, u8 c)
     } while (i < 0x22);
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_DrawPauseMenuEquipmentGroups);
+typedef struct { u16 x, y, w, h; s16 res; s16 kind; } GrpE;
+typedef struct { s16 id; s16 pad[5]; } GrpI;
+typedef struct { s16 n; GrpI e[1]; } GrpL;
+extern void *D_800174C8;
+extern GrpE D_800A2698[];
+extern GrpL D_800D1E68;
+extern s32 src_PtrAreaData[];
+
+void f_DrawPauseMenuEquipmentGroups(u8 *a, s32 b)
+{
+    u8 q[4];
+    s16 r[4];
+    s32 i, j;
+    s32 id;
+    s32 *p;
+    s32 A, len;
+    GrpL *g;
+
+    q[1] = b;
+    q[0] = 0;
+    *(s16 *)(q + 2) = 0;
+    r[0] = 0x58;
+    r[1] = a[0x2D] * 20 + 0x49;
+    *(s32 *)&r[2] = 0;
+    g = &D_800D1E68;
+    f_DrawPackedUiQuadFrame(r, D_800174C8, *(void **)(a + 4), q);
+    for (j = 0; j < 9; j++) {
+        if (D_800A2698[j].kind == 0) {
+            r[0] = D_800A2698[j].x;
+            r[1] = D_800A2698[j].y;
+            r[2] = D_800A2698[j].w;
+            r[3] = D_800A2698[j].h;
+        } else if (D_800A2698[j].kind == 1) {
+            r[0] = D_800A2698[j].x;
+            r[1] = D_800A2698[j].y + g->n * 20;
+            r[2] = D_800A2698[j].w;
+            r[3] = D_800A2698[j].h;
+        } else {
+            r[0] = D_800A2698[j].x;
+            r[1] = D_800A2698[j].y;
+            r[2] = D_800A2698[j].w;
+            r[3] = D_800A2698[j].h + g->n * 21;
+        }
+        f_DrawPackedUiQuadFrame(r, D_80017334_ae99[D_800A2698[j].res], *(void **)(a + 4), q);
+    }
+    for (i = 0; i < g->n; i++) {
+        id = g->e[i].id;
+        p = &src_PtrAreaData[id];
+        len = func_80073750(*p);
+        A = 0;
+        if (len >= 0) {
+            A = 4;
+        }
+        if (f_IsPauseMenuEquipmentGroupBlocked(id) != 0) {
+            f_DrawSmallMenuText(0x24, (s16)(i * 20 + (s16)(A + 0x40)), 8, *p, 0);
+        } else {
+            f_DrawSmallMenuText(0x24, (s16)(i * 20 + (s16)(A + 0x40)), 0, *p, 0);
+        }
+    }
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/main", f_DrawPauseMenuEquipmentChoices);
 
