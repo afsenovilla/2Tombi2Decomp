@@ -14997,7 +14997,51 @@ void func_8013F03C(u8 *a)
 
 INCLUDE_ASM("asm/a08/nonmatchings/a08", func_8013F150);
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_8013F40C);
+extern u8 D_8010A4C4[];
+/* crd_measure (crd), inlined */
+static inline void crd_measure(u8 *s, s32 *w, s32 *n)
+{
+    s32 c = 0;
+    *n = 1;
+    *w = 0;
+    while (*s != 0) {
+        if (*s == '\n') {
+            if (*w < c) {
+                *w = c;
+            }
+            c = 0;
+            (*n)++;
+        } else {
+            c++;
+        }
+        s++;
+    }
+    if (*w < c) {
+        *w = c;
+    }
+}
+
+void func_8013F40C(CrdMenu *a)
+{
+    CrdRect r;
+    s32 w, n;
+    u8 *s;
+
+    if (*a->x10 != 0) {
+        func_80079374(0x64, 8, 0, a->x10, 4);
+        func_8005019C(D_8010A4C4, 0x40, 0, 4);
+    }
+    s = a->xC;
+    if (*s != 0) {
+        crd_measure(s, &w, &n);
+        r.x = 0xA0 - w * 4;
+        r.y = 0x52;
+        r.w = w * 8;
+        r.h = n * 16;
+        func_80079374(r.x, 0x52, 0, D_800BF498.xC, 4);
+        func_8005019C(&r, 0x40, 0, 4);
+    }
+}
 
 void func_8013F57C(u8 *a)
 {
