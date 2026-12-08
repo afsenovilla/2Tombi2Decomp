@@ -7516,7 +7516,37 @@ void f_RunDonglinSwitchActivationCutscene(u8 *a) {
     }
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_80122878);
+void func_80122878(u8 *a) {
+    if (D_800BF873 != 0 || a[5] != 6) {
+        goto out;
+    }
+    switch (a[6]) {
+    case 0:
+        a[6]++;
+        a[0] = 1;
+        H(a, 0x40) = 0x1E;
+        if (H(a, 0x42) >= 0x5A) {
+            func_80141198(a);
+            H(a, 0x42) = 0;
+        }
+        break;
+    case 1:
+        if (--H(a, 0x40) == -1) {
+            H(P_7be1(a, 0xC0), 2) = 0;
+            H(P_7be1(a, 0xC0), 0) = 0;
+            a[4] = 1;
+        } else {
+            H(P_7be1(a, 0xC0), 2) = (D_1F80017C_0fe7 & 1) * 6;
+            H(P_7be1(a, 0xC0), 0) = ((func_8009A450() & 3) - 2) * 6;
+        }
+        H(a, 0x42)++;
+        break;
+    }
+    return;
+out:
+    a[4] = 1;
+    a[0] = 1;
+}
 
 extern u8 D_800ECF58_742e[];
 extern u8 D_8014005C[];
