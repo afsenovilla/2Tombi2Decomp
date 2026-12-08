@@ -32825,7 +32825,87 @@ void f_DrawMenuSelectionCursor(s16 x, s16 y, s32 c)
 
 INCLUDE_ASM("asm/main/nonmatchings/main", f_DrawFullscreenOverlay);
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_DrawStartMenu);
+typedef struct { u8 a, b; s16 h; } QCol;
+typedef struct { s16 x, y, w, h; } QRect;
+extern u8 src_StartMenuIndex[];
+extern s16 D_800A58E8[];
+
+void f_DrawStartMenu(void)
+{
+    QCol col;
+    QRect r;
+    char *lines[4];
+    s32 xs[4];
+    s32 ys[4];
+    s32 *tab;
+    s32 i;
+    s32 y;
+    s32 m;
+    s32 c;
+    s32 l, rr;
+
+    tab = (s32 *)D_800A2854; lines[0] = (char *)tab[0]; lines[1] = (char *)tab[1]; lines[2] = (char *)tab[2];
+    m = f_CalculateCenteredTextPositions(lines, 3, xs);
+    l = m - 6;
+    rr = 0x140 - m;
+    for (i = 0, y = 0x58; i < 3; i++) {
+        c = (src_StartMenuIndex[0] == i) * 2; ys[i] = y; f_DrawTallMenuText(xs[i], (s16)ys[i], c, (s32)lines[i], 0);
+        y += 0x10;
+    }
+    f_DrawMenuSelectionCursor(m, ys[src_StartMenuIndex[0]] + 4, 1);
+    col.a = 0;
+    col.b = 1;
+    col.h = -0x8000;
+    for (i = 0; i < 9; i++) {
+        if (i == 0) {
+            r.x = l - 8;
+            r.y = 0x5C;
+            r.w = 0;
+            r.h = 0;
+        } else if (i == 1) {
+            r.x = l - 8;
+            r.y = 0x84;
+            r.w = 0;
+            r.h = 0;
+        } else if (i == 2) {
+            r.x = rr + 8;
+            r.y = 0x5C;
+            r.w = 0;
+            r.h = 0;
+        } else if (i == 3) {
+            r.x = rr + 8;
+            r.y = 0x84;
+            r.w = 0;
+            r.h = 0;
+        } else if (i == 4) {
+            r.x = l - 8;
+            r.y = 0x67;
+            r.w = 0;
+            r.h = 0x18;
+        } else if (i == 5) {
+            r.x = rr + 8;
+            r.y = 0x67;
+            r.w = 0;
+            r.h = 0x18;
+        } else if (i == 6) {
+            r.x = l + 2;
+            r.y = 0x51;
+            r.w = rr - l;
+            r.h = 0;
+        } else if (i == 7) {
+            r.x = l + 2;
+            r.y = 0x8F;
+            r.w = rr - l;
+            r.h = 0;
+        } else if (i == 8) {
+            r.x = l + 2;
+            r.y = 0x54;
+            r.w = rr - l;
+            r.h = 0x40;
+        }
+        { s32 k = D_800A58E8[i]; f_DrawPackedUiQuadFrame(&r, D_80017334_ae99[k], D_800ECF58_449d, &col); }
+    }
+}
 
 void f_DrawSaveConfirmationMenu(s32 sel)
 {
