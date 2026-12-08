@@ -10840,7 +10840,124 @@ s32 f_RestoreFedChicksFromProgress(u8 *a)
     return n;
 }
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_UpdateNestChickQuestState);
+void f_UpdateNestChickQuestState(u8 *a)
+{
+    s32 m;
+    s16 k;
+    u8 *g1;
+    u8 *g3;
+    u8 *b;
+
+    switch (a[6]) {
+    case 0:
+        func_80077B5C(a);
+        k = H_f12c(a, 0x64);
+        switch (k) {
+        case 1:
+            if (H_f12c(a, 0x4A) >= 0) {
+                H_f12c(a, 0x64)++;
+            }
+        case 2:
+            H_f12c(a, 0x4A) += U(a, 0x50);
+            if (H_f12c(a, 0x4A) > 0x2000) {
+                H_f12c(a, 0x4A) = 0x2000;
+            }
+            break;
+        }
+        if ((s16)f_UpdateChickGroundMotion(a) != 0) {
+            H_f12c(a, 0x4A) = -0x1000;
+            H_f12c(a, 0x50) = 0x200;
+            H_f12c(a, 0x48) = 0;
+            H_f12c(a, 0x4C) = 0;
+            H_f12c(a, 0x64) = 1;
+            if (--H_f12c(a, 0x40) == 0) {
+                if (a[3] == 2) {
+                    b = P(a, 0x10);
+                    W_d1fb(b, 0x18)--;
+                    a[3]++;
+                    if (H_f12c(a, 0x68) == 0) {
+                        u8 *gg = D_800BF870_5a20;
+
+                        gg[0x183] |= 2;
+                    } else {
+                        u8 *gg = D_800BF870_5a20;
+
+                        gg[0x183] |= 0x20;
+                    }
+                    U(a, 0x68) |= 2;
+                } else if (a[3] == 4) {
+                    if (H_f12c(a, 0x68) == 0) {
+                        u8 *gg = D_800BF870_5a20;
+
+                        gg[0x82] |= 2;
+                    } else {
+                        u8 *gg = D_800BF870_5a20;
+
+                        gg[0x82] |= 0x20;
+                    }
+                    a[6] = 3;
+                    return;
+                } else if (a[3] == 5) {
+                    D_800BFA47 = 1;
+                    a[4] = 3;
+                    return;
+                }
+                H_f12c(a, 0x40) = (func_8009A450() & 0x3F) + 1;
+                a[6]++;
+            }
+        }
+        break;
+    case 1:
+        m = 0x20;
+        if (!(U(a, 0x68) & 1)) {
+            m = 2;
+        }
+        g1 = D_800BF870_5a20;
+        if (g1[0x82] & m) {
+            g1[0x82] |= m << 1;
+            g1[0x183] |= m << 2;
+            func_8003116C(0x10F, a + 0x2C, -0xA);
+            H_f12c(a, 0x40) = 2;
+            a[6]++;
+        } else if (D_800E7EAA != 3) {
+            if (D_800E7EAA != 0xA || D_1F800160_71b4 >= 0x170D) {
+                a[4] = 3;
+            }
+        } else if (--H_f12c(a, 0x40) == 0) {
+            if (a[1] != 0) {
+                if (func_8009A450() & 1) {
+                    func_80074590(0x98, 0x12, 0);
+                }
+            }
+            H_f12c(a, 0x40) = 1;
+            a[6] = 0;
+        }
+        break;
+    case 2:
+        if (--H_f12c(a, 0x40) == 0) {
+            f_SpawnFedChickNestActor(P(a, 0x10), U(a, 0x68) & 1, a[0x5E]);
+            a[4] = 3;
+        }
+        break;
+    case 3:
+        m = 0x40;
+        if (H_f12c(a, 0x68) == 0) {
+            m = 4;
+        }
+        g3 = D_800BF870_5a20;
+        if (g3[0x82] & m) {
+            if (H_f12c(a, 0x68) != 0) {
+                func_80040C00(0x3E);
+                if ((D_800E7FFE & 0x8000) && g3[0x298] != 0) {
+                    W_d1fb(P(a, 0x10), 0x24) = 0x78;
+                }
+            }
+            W_d1fb(P(a, 0x10), 0x18)--;
+            a[4] = 3;
+        }
+        break;
+    }
+}
 
 void f_HandleNestChickActor();
 s32 f_SpawnNestChickFromParent(u8 *a) {
