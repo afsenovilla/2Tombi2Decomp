@@ -8423,7 +8423,53 @@ void f_UpdateSeaAnemoneFreezeSequence(u8 *a) {
     }
 }
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", func_80128BEC);
+extern u16 D_1F800160_3621;
+extern u16 D_1F800164_7d8c;
+
+s32 func_80128BEC(u8 *a, s32 mode) {
+    u8 *p = D_800E7E80;
+    s16 dx, dz;
+    u8 *q;
+
+    if (*(s16 *)(p + 0x17E) & 0x8200) {
+        return 0;
+    }
+    if (D_800BF80D != 0) {
+        return 0;
+    }
+    if (p[0x164] != 0) {
+        return 0;
+    }
+    if (D_800E7E80[0] & 2) {
+        return 0;
+    }
+    if (a[3] == 2) {
+        if ((u8)(D_1F800207_9c67 - 0xA) >= 3) {
+            return 0;
+        }
+    } else if (D_1F800207_9c67 == 1) {
+        if (*(s16 *)(p + 0x32) >= -0x21C9) {
+            return 0;
+        }
+    } else if (D_1F800207_9c67 != 5) {
+        return 0;
+    }
+    if (mode == 0) {
+        dx = D_1F800160_3621 - UH_1ff1(0x2E);
+        dz = D_1F800164_7d8c - UH_1ff1(0x36);
+        if (dx * dx + dz * dz > 0x84400) {
+            return 0;
+        }
+    } else {
+        q = *(u8 **)(a + 0xCC);
+        dx = *(u16 *)(q + 0x2C) + SH(0x60) * 2 - D_1F800160_3621;
+        dz = *(u16 *)(q + 0x34) + SH(0x64) * 2 - D_1F800164_7d8c;
+        if (dx * dx + dz * dz > 0x64000) {
+            return 0;
+        }
+    }
+    return 1;
+}
 
 s32 f_UpdateSeaAnemoneAimAnimation(u8 *a, s32 f) {
     u8 *t;
