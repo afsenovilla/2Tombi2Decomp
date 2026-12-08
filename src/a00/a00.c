@@ -9061,7 +9061,62 @@ void f_HandleNetBridgeCutsceneTrigger(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_DrawFishermensTownQuestRibbon);
+typedef struct { s16 vx, vy, vz, pad; } QSV;
+void f_DrawA00GouraudRibbonSegment();
+
+void f_DrawFishermensTownQuestRibbon(u8 *a)
+{
+    QSV v0;
+    QSV v1;
+    QSV w0;
+    QSV w1;
+    u8 *g = D_800E7E80;
+    u8 *q;
+    s32 i;
+
+    if (a[1] == 1) {
+        func_8003CCA4();
+    }
+    v0.vx = U(a, 0x4E);
+    v0.vy = U(a, 0x50);
+    v0.vz = U(a, 0x52);
+    if (a[0x47] == 0) {
+        v1.vx = v0.vx;
+        v1.vy = v0.vy + 0x190;
+        v1.vz = v0.vz;
+        f_DrawA00GouraudRibbonSegment(&v0, &v1);
+    } else if (a[0x47] == 1) {
+        v1.vx = U(g, 0x2E);
+        v1.vy = U(g, 0x32);
+        v1.vz = U(g, 0x36);
+        f_DrawA00GouraudRibbonSegment(&v0, &v1);
+    } else if (a[0x47] == 2) {
+        v1.vx = v0.vx + U(a, 0x80);
+        v1.vy = U(a, 0x84) + 0x64;
+        v1.vz = v0.vz;
+        f_DrawA00GouraudRibbonSegment(&v0, &v1);
+    } else if (a[0x47] == 3) {
+        q = D_800BF868;
+        v1.vx = U(q, 0x2E);
+        v1.vy = U(q, 0x32);
+        v1.vz = U(q, 0x36);
+        w0.vx = v0.vx;
+        w1.vx = v0.vx + (v1.vx - v0.vx) / 8;
+        w0.vy = v0.vy;
+        w1.vy = v0.vy + (v1.vy - v0.vy) / 8;
+        w0.vz = v0.vz;
+        w1.vz = v0.vz + (v1.vz - v0.vz) / 8;
+        for (i = 0; i < 8; i++) {
+            f_DrawA00GouraudRibbonSegment(&w0, &w1);
+            w0.vx = w1.vx;
+            w0.vy = w1.vy;
+            w0.vz = w1.vz;
+            w1.vx = v0.vx + ((v1.vx - v0.vx) * (i + 2)) / 8;
+            w1.vy = v0.vy + ((v1.vy - v0.vy) * (i + 2)) / 8;
+            w1.vz = v0.vz + ((v1.vz - v0.vz) * (i + 2)) / 8;
+        }
+    }
+}
 
 extern s16 D_1F8000C8[];
 void f_UpdateFishermensTownQuestActorModelAnchor(u8 *a) {
