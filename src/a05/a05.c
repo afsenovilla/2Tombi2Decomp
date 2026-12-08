@@ -8573,7 +8573,51 @@ void func_8012C1F8(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8012C44C);
+extern u8 D_800BF871;
+
+s32 func_8012C44C(u8 *a) {
+    u8 *e = D_800E7E80;
+    switch (a[6]) {
+    case 0:
+        if (D_800BF871 != 6) return 1;
+        a[6] = 1;
+        *(s16 *)(a + 0x40) = 8;
+        *(s16 *)(a + 0x32) += 0x190;
+        *(s16 *)(e + 0x2E) = 0x2B7A;
+        *(s16 *)(e + 0x32) = *(u16 *)(a + 0x32) - *(u16 *)(e + 0x84);
+        *(s16 *)(e + 0x36) = 0x4DC0;
+        D_800E7E80[0] = 2;
+        break;
+    case 1:
+        if (--*(s16 *)(a + 0x40) == -1) {
+            *(s16 *)(a + 0x40) = 0x28;
+            a[6]++;
+        }
+        break;
+    case 2:
+        *(s16 *)(a + 0x32) -= 0xA;
+        *(s16 *)(e + 0x32) -= 0xA;
+        if (--*(s16 *)(a + 0x40) == 0) {
+            a[6]++;
+        }
+        break;
+    case 3:
+        e[4] = 4;
+        e[5] = 0x24;
+        e[6] = 4;
+        e[7] = 0;
+        D_1F800137 = 0;
+        D_800E7E80[0] |= 1;
+        a[0x29] = 0;
+        D_800BF871 = 5;
+        func_80074590(0x31, -0x10, -0x28);
+        return 1;
+    }
+    if (a[6] != 0 && *(u16 *)D_1F80017C % 10 == 0) {
+        func_80074590(0x27, -0x10, -0x28);
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8012C628);
 
@@ -12249,7 +12293,6 @@ typedef struct {
 extern T2CamD0 D_1F8000D0_3bb0;
 extern s32 D_800A3F90;
 extern s32 D_800A3F94;
-extern u8 D_800BF871;
 extern u16 *D_800ECFA4;
 extern u16 *D_800ECF78;
 void func_80136788(u8 *a, s32 *p0, s32 *p1, s32 *p2);
