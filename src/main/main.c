@@ -25213,7 +25213,75 @@ void f_LoadTombaCloseRangeWeaponRetractionRate(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_ClassifyGrappleWeaponTerrainContact);
+extern u16 D_1F8001A6_3d2d;
+
+s32 f_ClassifyGrappleWeaponTerrainContact(u8 *a, s32 flag)
+{
+    s32 r;
+
+    r = f_ClassifyActorDirectionalTerrainAlongFacing(a, 0, 0);
+    if (r <= 0) {
+        return 0;
+    }
+    if (flag == 0) {
+        return 1;
+    }
+    switch (a[0x46] >> 1) {
+    case 0:
+    case 1:
+        if (r & 1) {
+            return 1;
+        }
+        if (f_ResolveActorFacingTerrainContact(a, 0, 0) == 0) {
+        ret1:
+            return 1;
+        }
+    chk:
+        if (!(D_1F8001A6_3d2d & 0x100)) {
+            goto ret1;
+        }
+        D_1F80023A = 0;
+        break;
+    case 2:
+        if (!(r & 0xE)) {
+            goto ret1;
+        }
+        f_ResolveActorDirectionalTerrainAlongFacing(a, 0, 0);
+        if (r & 2) {
+            if (!(D_1F8001A6_3d2d & 0x30)) {
+                goto ret1;
+            }
+            if (D_1F8001A6_3d2d & 0x20) {
+                goto up;
+            }
+            D_1F80023A = 0;
+            break;
+        }
+        if (!(r & 0xC)) {
+            goto ret1;
+        }
+        goto chk;
+    case 3:
+        if (!(r & 2)) {
+            goto ret1;
+        }
+        f_ResolveActorDirectionalTerrainAlongFacing(a, 0, 0);
+        if (!(D_1F8001A6_3d2d & 0x30)) {
+            goto ret1;
+        }
+        if (D_1F8001A6_3d2d & 0x20) {
+        up:
+            D_1F80023A = 1;
+            UH(a, 0x32) += UH(a, 0x86) - UH(a, 0x84);
+        } else {
+            D_1F80023A = 0;
+        }
+        break;
+    default:
+        goto ret1;
+    }
+    return 2;
+}
 
 extern s16 D_1F80018C_67a7;
 s32 f_ResolveTombaWeaponTerrainContact(u8 *a, s32 b, s32 c)
