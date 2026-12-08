@@ -407,12 +407,72 @@ void f_HandleDiscReadSectorReady(u8 intr, u8 *result)
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_ReadDiscWordsWithRetry);
+extern s32 D_1F8001F0;
+extern s32 D_1F800284;
+extern s32 D_1F800288;
+void f_HandleDiscReadSectorReady();
+
+void f_ReadDiscWordsWithRetry(void)
+{
+    s16 modeSet = 0;
+    u8 loc[8];
+    u8 res[8];
+    s32 r;
+
+    *(volatile u8 *)&g_StreamedAudioStatusFlags = 0;
+    f_SetCdAudioMixEnabled(0);
+    CdIntToPos(D_1F8001F0, loc);
+    D_1F800284 = D_1F8001F4;
+    D_1F800288 = D_1F8001F8;
+retry:
+    {
+        CdReadyCallback(0);
+        D_1F8001F4 = D_1F800284;
+        D_1F8001F8 = D_1F800288;
+        D_800BE0E0 = D_1F8001F0 - 1;
+        D_800BE0E6 = 0;
+        D_800BE0E8 = 0;
+        D_800BE0EA = 0;
+        if (f_SendCdCommandAndWaitForCompletion(9, 0, res) != 0) {
+            goto retry;
+        }
+        f_YieldForCdStatusTransition(res[0]);
+        if (modeSet == 0) {
+            modeSet = 1;
+            f_EnsureCdMode(0xA0, res);
+        }
+        if (f_SendCdCommandAndWaitForCompletion(2, loc, res) != 0) {
+            goto retry;
+        }
+        if (f_SendCdCommandAndWaitForCompletion(0x15, 0, res) != 0) {
+            goto retry;
+        }
+        CdReadyCallback(f_HandleDiscReadSectorReady);
+        if (f_SendCdCommandAndWaitForCompletion(6, 0, res) != 0) {
+            goto retry;
+        }
+        for (;;) {
+            f_YieldCurrentCooperativeWorker(1);
+            r = CdSync(1, 0);
+            if (r == 2) {
+                if (D_1F8001F4 == 0 && CdDataSync(1) == 0) {
+                    return;
+                }
+            } else if (r == 5) {
+                D_800BE0EA |= 1;
+                goto retry;
+            }
+            if (D_800BE0E6 != 0 || D_800BE0E8 != 0 || D_800BE0EA != 0) {
+                goto retry;
+            }
+        }
+    }
+}
 
 extern s8 D_1F800138[];
 extern s8 D_1F80019B[];
 void f_RunCooperativeDiscReadWorker(void) {
-    f_ReadDiscWordsWithRetry(*((void **)D_1F800138));
+    ((void (*)())f_ReadDiscWordsWithRetry)(*((void **)D_1F800138));
     if (M2C_FIELD(*((void **)D_1F800138), u8 *, 0x6C) != 0) {
         *((s8 *)D_1F80019B) = 1;
     }
@@ -441,13 +501,12 @@ s32 f_ReadDiscBytesCooperatively(void *dest, s32 sector, s32 bytes)
     return bytes;
 }
 
-extern s32 D_1F8001F0;
 s32 f_ReadDiscBytesFromSector(void *a, s32 b, s32 c, void *d)
 {
     D_1F8001F8 = (s32)a;
     D_1F8001F0 = b;
     D_1F8001F4 = (c + 3) / 4;
-    f_ReadDiscWordsWithRetry(*(void **)D_1F800138);
+    ((void (*)())f_ReadDiscWordsWithRetry)(*(void **)D_1F800138);
     return c;
 }
 
