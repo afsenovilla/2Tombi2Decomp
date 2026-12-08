@@ -9199,14 +9199,71 @@ u8 *f_SpawnSmallFishActor(u8 *a, u8 kind, u8 bit)
     return p;
 }
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_InitializeCarriedChickActor);
+typedef struct { u8 pad[0xC0]; u8 *parts[16]; } ChickParts;
+#define W_5ed0(p, o) (*(u8 **)((u8 *)(p) + (o)))
+#define PT_81b1(p, i) (((ChickParts *)(p))->parts[i])
+extern s16 D_800ED098;
+
+void f_InitializeCarriedChickActor(u8 *a)
+{
+    u8 *o;
+    u8 *c;
+    u8 *q;
+    s32 i;
+
+    a[8] = 2;
+    if (D_800ED098 < a[8]) {
+        a[4] = 3;
+        return;
+    }
+    a[9] = a[8];
+    a[0xD] = 4;
+    a[0] = 1;
+    H_f12c(a, 0x80) = 0x50;
+    H_f12c(a, 0x82) = 0xA0;
+    H_f12c(a, 0x84) = 0xC8;
+    H_f12c(a, 0x86) = 0xDC;
+    a[0xB] = 0;
+    a[0x29] = 0;
+    a[0x2B] = 0;
+    a[4]++;
+    o = W_5ed0(a, 0x10);
+    H_f12c(a, 0x2E) = U(W_5ed0(o, 0xC4), 0x2C);
+    H_f12c(a, 0x32) = U(W_5ed0(o, 0xC4), 0x30) - 0x3C;
+    H_f12c(a, 0x36) = U(W_5ed0(o, 0xC4), 0x34);
+    H_f12c(a, 0x56) = U(W_5ed0(o, 0xC4), 0xA) + 0x400;
+    H_f12c(a, 0xB8) = 0x1000;
+    H_f12c(a, 0xBA) = 0x1000;
+    H_f12c(a, 0xBC) = 0x1000;
+    for (i = 0; i < a[8]; i++) {
+        c = func_8007AAE8();
+        PT_81b1(a, i) = c;
+        H_f12c(c, 6) = -1;
+        H_f12c(PT_81b1(a, i), 0) = 0;
+        q = PT_81b1(a, i);
+        if (i == 0) {
+            H_f12c(q, 2) = -0x7A;
+        } else {
+            H_f12c(q, 2) = 0;
+        }
+        H_f12c(PT_81b1(a, i), 4) = 0;
+        H_f12c(PT_81b1(a, i), 8) = 0;
+        H_f12c(PT_81b1(a, i), 0xA) = 0;
+        H_f12c(PT_81b1(a, i), 0xC) = 0;
+        H_f12c(PT_81b1(a, i), 0x38) = 0x1000;
+        H_f12c(PT_81b1(a, i), 0x3A) = 0x1000;
+        H_f12c(PT_81b1(a, i), 0x3C) = 0x1000;
+        PT_81b1(a, i)[0x3F] = 0;
+        func_80051B04(PT_81b1(a, i), 0xC, i + 0x50);
+    }
+    a[0x5E] = 0;
+}
 
 INCLUDE_ASM("asm/a00/nonmatchings/a00", f_UpdateCarriedChickFlight);
 
 INCLUDE_ASM("asm/a00/nonmatchings/a00", f_DeliverCarriedChickToNest);
 
 #define W_5ed0(p, o) (*(u8 **)((u8 *)(p) + (o)))
-extern s16 D_800ED098;
 extern u8 **D_800E7E74;
 
 void f_CaptureLooseChickActor(u8 *a)
