@@ -10979,7 +10979,45 @@ void func_80137748(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", f_UpdateKujarasFavoriteRewardEmergence);
+#define SW(o) (*(s32 *)(a + (o)))
+
+void f_UpdateKujarasFavoriteRewardEmergence(u8 *a) {
+    switch (a[5]) {
+    case 0:
+        a[5]++;
+        a[0x5E] = 1;
+        SH(0x4E) = 0;
+        UH_1ff1(0xB8) = 0;
+        UH_1ff1(0xBA) = 0;
+        UH_1ff1(0xBC) = 0;
+        *(s16 *)(PW(0xC4) + 0x38) = 0x800;
+        *(s16 *)(PW(0xC4) + 0x3A) = 0x800;
+        *(s16 *)(PW(0xC4) + 0x3C) = 0x800;
+    case 1:
+        SH(0x32) -= 0xC;
+        SH(0x2E) = UH_1ff1(0x60);
+        SH(0x36) = UH_1ff1(0x64);
+        SH(0x44) = (func_80083E80(SH(0x4E)) * 0x60) >> 4;
+        SH(0x4E) += 0x40;
+        SW(0x2C) += SH(0x48) * SH(0x44);
+        SW(0x34) += SH(0x4C) * SH(0x44);
+        if (SH(0x32) < -0x2B75) {
+            SH(0x32) = -0x2B76;
+            if ((UH_1ff1(0x4E) & 0xFFF) == 0) {
+                a[3] = 1;
+                a[5] = 0;
+            }
+        }
+        if (UH_1ff1(0xB8) < 0x1C00) {
+            UH_1ff1(0xB8) += 0x100;
+            UH_1ff1(0xBA) += 0x100;
+            UH_1ff1(0xBC) += 0x100;
+        }
+        break;
+    }
+    func_800778E4(a, (s16)(D_1F800162_b816 - UH_1ff1(0x32)));
+    func_80051844(a);
+}
 
 INCLUDE_ASM("asm/a04/nonmatchings/a04", f_UpdateKujarasFavoriteRewardIdleHover);
 
