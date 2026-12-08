@@ -9903,7 +9903,26 @@ void f_RunApplyActorOrientationCommand(u8 *actor)
     f_ApplyActorOrientationToRotation(actor, *(s16 *)(actor + 0x72));
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_StepAngleTowardTarget);
+s32 f_StepAngleTowardTarget(s16 *p, s16 target, s16 step)
+{
+    s32 d = __builtin_abs(target - *p);
+    u16 cur = *(u16 *)p;
+
+    if (d <= step) {
+        *p = target;
+        return 1;
+    }
+    if (((s16)(target - cur) & 0xFFF) < 0x800) {
+        *p = cur + step;
+    } else {
+        *p = cur - step;
+    }
+    if (((target - *p) & 0xFFF) <= step) {
+        *p = target;
+        return 1;
+    }
+    return 0;
+}
 
 s32 f_StepActorYawTowardAngle(s32 arg0, s16 arg1, s16 arg2) {
     return f_StepAngleTowardTarget(arg0 + 0x56, arg1, arg2);
