@@ -12348,7 +12348,59 @@ s32 f_GrantPickupHealth(u8 *a, s32 n)
     return 0;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_ApplyPotOfLifeMaxHpIncrease);
+extern u8 src_MaxHp;
+
+s32 f_ApplyPotOfLifeMaxHpIncrease(u8 *a)
+{
+    u8 *inv = src_InventoryEquippedWeapon;
+    u8 *p;
+
+    switch (a[7]) {
+    case 0:
+        p = src_CurrentArea;
+        if (p[0xC] == 0x10) {
+            p[0xD]++;
+        } else if (p[0xD] < 8) {
+            p[0xD]++;
+        } else {
+            p[0xC]++;
+        }
+        a[7]++;
+        *(s16 *)(a + 0x40) = 0;
+        *(s16 *)(a + 0x42) = src_MaxHp - *(u16 *)(inv + 0x16E);
+        D_800ED058_93c7[9] |= 2;
+    case 1:
+        if (*(s16 *)(a + 0x42) == 0) {
+            if (src_MaxHp == *(s16 *)(inv + 0x16E)) {
+                func_80072114(a, 0);
+            }
+            D_800ED058_93c7[9] &= ~2;
+            return 1;
+        }
+        if (*(s16 *)(inv + 0x16E) >= src_MaxHp) {
+            *(s16 *)(a + 0x42) = 0;
+            *(s16 *)(a + 0x40) = 0;
+            D_800ED058_93c7[9] &= ~2;
+            return 1;
+        }
+        if (*(s16 *)(inv + 0x16E) <= 0) {
+            *(s16 *)(a + 0x42) = 0;
+            *(s16 *)(a + 0x40) = 0;
+            return 1;
+        }
+        if (*(s16 *)(a + 0x40) == 0) {
+            *(s16 *)(a + 0x42) -= 1;
+            *(s16 *)(a + 0x40) = 4;
+            *(s16 *)(inv + 0x170) += 1;
+            *(s16 *)(inv + 0x16E) += 1;
+        } else {
+            *(s16 *)(a + 0x40) -= 1;
+        }
+        return 0;
+    default:
+        return 0;
+    }
+}
 
 /* f_DespawnGrabbedItem, inlined */
 static inline s32 Despawn_A2A0(s32 arg0) {
@@ -29170,7 +29222,6 @@ void func_80071CF4(u8 *a, s32 x, s16 y, s32 i)
 
 INCLUDE_ASM("asm/main/nonmatchings/main", func_80071DFC);
 
-extern u8 src_MaxHp;
 
 void func_80072114(u8 *src, s32 n)
 {
