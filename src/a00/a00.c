@@ -15249,7 +15249,106 @@ void f_DrawNetBridgeStrip(u8 *a, s16 len)
 
 INCLUDE_ASM("asm/a00/nonmatchings/a00", f_DrawNetBridgeSupportStrips);
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_AnimateNetBridgeCollapse);
+typedef struct {
+    u8 pad[0xC0];
+    u8 *parts[16];
+} BridgeActor;
+#define BPARTS(p) (((BridgeActor *)(p))->parts)
+extern u16 D_800E8046;
+extern u16 D_8014A76C[];
+
+void f_AnimateNetBridgeCollapse(u8 *a)
+{
+    u8 *e;
+    u8 *q;
+    s16 i;
+    s32 j;
+    s32 v;
+    s16 h;
+    s32 u;
+
+    switch (a[6]) {
+    case 0:
+        if (D_800BF870_5a20[0x16D] != 0xE) {
+            break;
+        }
+        func_800782F0(D_800BF870_5a20[0], 1);
+        H_f12c(a, 0x40) = 0x3C;
+        e = D_800E8008;
+        a[6]++;
+        e[0x64] = 0xA;
+        H_f12c(e, 0x3A) = U(a, 0x2E);
+        H_f12c(e, 0x3E) = U(a, 0x32);
+        H_f12c(e, 0x42) = U(a, 0x36) + 0x12C;
+        break;
+    case 1:
+        H_f12c(a, 0x40)--;
+        if (H_f12c(a, 0x40) == 0) {
+            H_f12c(a, 0x40) = 0x5A;
+            a[6]++;
+        }
+        break;
+    case 2:
+        H_f12c(a, 0x40)--;
+        if (H_f12c(a, 0x40) == 0) {
+            H_f12c(a, 0x40) = 0x3C;
+            a[6]++;
+        }
+        W_d1fb(a, 0x30) -= 0x9D555;
+        D_800E8046 = U(a, 0x32);
+        break;
+    case 3:
+        H_f12c(a, 0x40)--;
+        if (H_f12c(a, 0x40) == 0) {
+            a[6]++;
+        }
+        W_d1fb(a, 0x30) -= 0xEC000;
+        W_d1fb(a, 0x34) -= 0x48000;
+        H_f12c(a, 0x54) = (U(a, 0x54) + 4) & 0xFFF;
+        D_800E8046 = U(a, 0x32);
+        for (i = 0; i < a[8]; i++) {
+            q = BPARTS(a)[i];
+            if (H_f12c(q, 8) != 0) {
+                if (H_f12c(q, 8) < 0x801) {
+                    H_f12c(q, 8) = (U(q, 8) - 2) & 0xFFE;
+                } else {
+                    H_f12c(q, 8) = (U(q, 8) + 2) & 0xFFE;
+                }
+            }
+        }
+        break;
+    case 4:
+        q = BPARTS(a)[0];
+        H_f12c(q, 8) += U(a, 0x54);
+        H_f12c(BPARTS(a)[0], 8) &= 0xFFF;
+        H_f12c(a, 0x2E) = 0x3845;
+        H_f12c(a, 0x32) = -0x794;
+        H_f12c(a, 0x54) = 0;
+        H_f12c(a, 0x36) = 0x1176;
+        for (j = 0; j < a[8]; j++) {
+            H_f12c(BPARTS(a)[j], 8) = D_8014A76C[j];
+        }
+        H_f12c(a, 0x4A) = 0x18;
+        H_f12c(a, 0x50) = -4;
+        a[6]++;
+    case 5:
+    case 6:
+        H_f12c(a, 0x32) += U(a, 0x4A);
+        H_f12c(a, 0x4A) += U(a, 0x50);
+        if (H_f12c(a, 0x4A) < -0x17) {
+            H_f12c(a, 0x4A) = 0x18;
+            a[6]++;
+            H_f12c(a, 0x50) -= 4;
+        }
+        break;
+    case 7:
+        a[0] = 1;
+        D_800BF9DD = 0xF;
+        a[6] = 0;
+        a[5]++;
+        break;
+    }
+}
 
 void f_UpdateCollapsedNetBridgeMotion(u8 *a)
 {
