@@ -9203,7 +9203,46 @@ void f_AnimateReleasedSmallFishBounce(u8 *a)
     func_80077B5C(a);
 }
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_UpdateAquaticPlantSmallFish);
+extern u8 D_800BF9CC;
+
+void f_UpdateAquaticPlantSmallFish(u8 *a)
+{
+    u8 *o;
+
+    switch (a[0x5E]) {
+    case 0:
+        o = PT_cd5f(a, 0x10);
+        if ((D_800BF9CC >> o[3]) & 1) {
+            H_f12c(a, 0x2E) = H_f12c(o, 0x2E);
+            H_f12c(a, 0x32) = H_f12c(o, 0x32);
+            H_f12c(a, 0x36) = H_f12c(o, 0x36);
+            a[0x5E] = 1;
+            a[5] = 0;
+            a[6] = 0;
+            a[0] = 1;
+            break;
+        }
+        a[1] = o[1];
+        if (a[1] == 0) {
+            break;
+        }
+        func_80077E7C(a);
+        if (f_UpdateSmallFishAttachmentMotion(a) != 0) {
+            break;
+        }
+        H_f12c(a, 0x66) = -(H_f12c(PT_cd5f(a, 0x10), 0x84) / 2);
+        f_AnimateSmallFishSuspendedMotion(a);
+        func_80051D90(W_d1fb(PT_cd5f(a, 0x10), 0xC0), a + 0x64, D_1F8000C0);
+        H_f12c(a, 0x2E) = D_1F8000C0[0];
+        H_f12c(a, 0x32) = D_1F8000C0[1];
+        H_f12c(a, 0x36) = D_1F8000C0[2];
+        W_d1fb(a, 0x30) += H_f12c(a, 0x6C) << 8;
+        break;
+    case 1:
+        f_AnimateReleasedSmallFishBounce(a);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/a00/nonmatchings/a00", f_AnimateNetBridgeFishIdle);
 
@@ -9270,7 +9309,6 @@ INCLUDE_ASM("asm/a00/nonmatchings/a00", f_HandleSmallFishActor);
 
 extern u8 D_800BF9E7;
 extern u8 D_800BF9E8;
-extern u8 D_800BF9CC;
 void f_HandleSmallFishActor();
 u8 *f_SpawnSmallFishActor(u8 *a, u8 kind, u8 bit)
 {
