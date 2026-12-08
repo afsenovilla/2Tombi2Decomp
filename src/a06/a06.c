@@ -1424,7 +1424,21 @@ void func_80110DD0(void *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_80110E60);
+extern s32 func_80024BD8();
+
+s32 func_80110E60(u8 *a, u8 *b) {
+    s32 i;
+    for (i = 0; i < b[8] - 1; i++) {
+        if (func_80024BD8(a, b, ((s32 *)(b + 0xC0))[i]) != 0) {
+            a[0x164] = 5;
+            a[0x15C] = 1;
+            D_1F800080_ddd3 = b;
+            D_1F800182_5650 = 0;
+            return 1;
+        }
+    }
+    return 0;
+}
 
 void func_80110F28(void *arg0, s32 arg1) {
     s16 temp_a0;
