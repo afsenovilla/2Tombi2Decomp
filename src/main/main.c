@@ -11429,7 +11429,75 @@ s32 f_ClearSecondaryItemUseStateCommand(void) {
     return 1;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_RunScriptedCameraTransformCommand);
+extern u8 D_800E8008_eq[];
+extern u8 D_1F8000DC[];
+extern u8 D_1F800207_9c67;
+s32 f_UpdateCameraTransformInterpolation(u8 *c);
+
+s32 f_RunScriptedCameraTransformCommand(u8 *a)
+{
+    s16 pad[6];
+    s16 buf[6];
+    u8 *cam = D_800E8008_eq;
+    u8 *g = src_InventoryEquippedWeapon;
+    s16 *t;
+    s16 *s;
+
+    switch (a[0x78]) {
+    case 0:
+        if (!(*(u16 *)(a + 0x72) & 1)) {
+            f_SetCameraMode(7);
+        } else {
+            cam[0x64] = 7;
+        }
+        if (*(s16 *)(a + 0x64) >= 0) {
+            D_1F800207_9c67 = a[0x64];
+            if (g[0x164] == 0) {
+                g[5] = 0x21;
+                g[6] = 0;
+            }
+        }
+        if (*(u16 *)(a + 0x72) & 0x2000) {
+            t = buf;
+            s = *(s16 **)(a + 0x74);
+            buf[0] = s[0];
+            buf[1] = s[1];
+            buf[2] = s[2];
+            buf[3] = *(u16 *)(a + 0x2E);
+            buf[4] = *(u16 *)(a + 0x32);
+            buf[5] = *(u16 *)(a + 0x36);
+        } else {
+            t = *(s16 **)(a + 0x74);
+        }
+        if (*(s16 *)(a + 0x66) == 0 || (s16)(*(u16 *)(a + 0x72) & 3) < 2) {
+            f_SetCameraTransform(cam, t);
+            return 1;
+        }
+        f_SetCameraFocusPosition(D_1F8000DC);
+        f_StartCameraTransformInterpolation(cam, t, *(s16 *)(a + 0x66));
+        if (*(s16 *)(a + 0x72) & 0x8000) {
+            *(s16 *)(cam + 0x7C) = 0;
+            *(s16 *)(cam + 0x7A) = 0;
+            *(s16 *)(cam + 0x78) = 0;
+        }
+        if (*(u16 *)(a + 0x72) & 0x4000) {
+            *(s16 *)(cam + 0x82) = 0;
+            *(s16 *)(cam + 0x80) = 0;
+            *(s16 *)(cam + 0x7E) = 0;
+        }
+        if (*(s16 *)(a + 0x68) != 0) {
+            return 1;
+        }
+        a[0x78]++;
+        break;
+    case 1:
+        if (f_UpdateCameraTransformInterpolation(cam) == 1) {
+            return 1;
+        }
+        break;
+    }
+    return 0;
+}
 
 extern s16 D_1F800160_71b4;
 extern s16 D_1F800162_a8d4;
@@ -14137,7 +14205,6 @@ void f_SpawnAreaIndexedPersistentPickupAlternateMode(void *a, u8 b)
 
 INCLUDE_ASM("asm/main/nonmatchings/main", func_8004CC88);
 
-extern u8 D_1F800207_9c67;
 extern u8 *D_800A3F00[];
 s32 f_TestWorldOrOtherPickupCollectedBit(s32 n, u8 other);
 s32 f_TestAppleCollectedBit(s32 n);
@@ -22607,7 +22674,6 @@ void f_UpdateTombaDamageKnockbackAction(void *arg0) {
     }
 }
 
-extern u8 D_800E8008_eq[];
 extern u16 D_801FE0E0;
 extern u32 D_800FB170[];
 extern s16 D_800A46E4[];
