@@ -13112,7 +13112,85 @@ void f_RunDonglinGrappleGuideFollowupDialogue(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", f_RunRockCrabBalanceCameraSequence);
+extern u8 D_80149868[];
+extern u8 D_80149874[];
+extern u8 D_80149880[];
+extern u8 D_8014988C[];
+extern u8 D_80149898[];
+extern u8 D_801498A4[];
+
+s32 f_RunRockCrabBalanceCameraSequence(u8 *a)
+{
+    u8 *c = D_800E8008;
+
+    switch (a[0x78]) {
+    case 0:
+        a[0x78]++;
+        func_8006E1C0(7);
+        func_8006CBA8(D_800E7EAC_51d8);
+        func_8006CC1C(c, D_80149868, 0x2D);
+        if (func_8006CDCC(c) == 1) {
+            H_d43e(0x40) = 0x1E;
+            a[0x78]++;
+        }
+        break;
+    case 2:
+        if (--H_d43e(0x40) == -1) {
+            a[0x78]++;
+            func_8006CC1C(c, D_80149874, 0x2D);
+        }
+        break;
+    case 3:
+        if (func_8006CDCC(c) == 1) {
+            a[0x78]++;
+        }
+        break;
+    case 4:
+        a[0x78]++;
+        func_8006CBD0(c, D_80149880);
+        break;
+    case 1:
+    case 5:
+        if (func_8006CDCC(c) == 1) {
+            H_d43e(0x40) = 0x1E;
+            a[0x78]++;
+        }
+        break;
+    case 6:
+        if (--H_d43e(0x40) == -1) {
+            a[0x78]++;
+            func_8006CC1C(c, D_8014988C, 0x1E);
+        }
+        break;
+    case 7:
+        if (func_8006CDCC(c) == 1) {
+            a[0x78]++;
+            func_8006CC1C(c, D_80149898, 0x1E);
+        }
+        break;
+    case 8:
+        if (func_8006CDCC(c) == 1) {
+            a[0x78]++;
+            func_8006CC1C(c, D_801498A4, 0x1E);
+        }
+        break;
+    case 9:
+        if (func_8006CDCC(c) == 1) {
+            H_d43e(0x40) = 0x2D;
+            a[0x78]++;
+            func_80040B48(0x21);
+        }
+        break;
+    case 10:
+        if (--H_d43e(0x40) == -1) {
+            a[0x78]++;
+            func_8006E1E4();
+            return 1;
+        }
+        break;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/a06/nonmatchings/a06", f_RunTreasureHouseTransitionFadeSequence);
 
