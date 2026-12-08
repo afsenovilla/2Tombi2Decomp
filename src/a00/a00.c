@@ -8136,7 +8136,115 @@ void f_InitializeFeedChicksSceneActor(u8 *a) {
 
 INCLUDE_ASM("asm/a00/nonmatchings/a00", f_UpdateFeedChicksActorSplinePatrol);
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_UpdateFeedChicksActorEndpointTransit);
+#define FU(o) M2C_FIELD(a, u16 *, o)
+
+void f_UpdateFeedChicksActorEndpointTransit(u8 *a) {
+    s16 dx, dy, dz;
+    s16 *p;
+    s32 len;
+
+    switch (a[6]) {
+    case 0:
+        switch (a[7]) {
+        case 0:
+            p = D_80149460_90c1[a[3]];
+            p += 3;
+            dx = *p++;
+            dy = p[0];
+            dz = p[1];
+            FH(0x44) = 0x2000;
+            a[7] = 0;
+            a[6]++;
+            dx -= FU(0x2E);
+            dy -= FU(0x32);
+            dz -= FU(0x36);
+            break;
+        case 1:
+            p = D_80149460_90c1[a[3]];
+            dx = *p++;
+            dy = p[0];
+            dz = p[1];
+            a[6] = 2;
+            FH(0x44) = 0x1000;
+            dx -= FU(0x2E);
+            dy -= FU(0x32);
+            dz -= FU(0x36);
+            break;
+        }
+        len = func_80084080(dx * dx + dy * dy + dz * dz);
+        dx = (dx << 8) / len;
+        dy = (dy << 8) / len;
+        dz = (dz << 8) / len;
+        FH(0x40) = len;
+        FH(0x48) = dx;
+        FH(0x4A) = dy;
+        FH(0x4C) = dz;
+        FH(0x42) = func_8009A450() & 0x5F;
+        break;
+    case 1:
+        f_AdvanceFeedChicksActorMotion(a, 2);
+        FU(0x40) -= FH(0x44) >> 8;
+        if (--FH(0x42) == 0 && a[1] != 0) {
+            func_80074590(0x95, 0, 0);
+        }
+        switch (a[7]) {
+        case 0:
+            if (FH(0x40) < (FH(0x44) >> 8) * 20) {
+                FH(0x66) = f_ResolveFeedChicksActorFacingAngle(a, 0);
+                FH(0x50) = f_GetFeedChicksActorTurnStep(a, 2);
+                FH(0x44) = 0x1000;
+                a[0x2A] = 0x11;
+                a[7]++;
+            }
+            break;
+        case 1:
+            if ((s16)f_AdvanceFeedChicksActorTurn(a) != 0) {
+                func_80077CFC(a, D_8014E1A4, 2, 8);
+                FU(0x66) &= 0xFFF;
+                FU(0x56) = FU(0x66);
+                a[7]++;
+            }
+            break;
+        case 2:
+            func_80076D68(a);
+            func_80076D68(a);
+            if (FH(0x40) < 0) {
+                p = D_80149460_90c1[a[3]];
+                p += 3;
+                FH(0x2E) = *p++;
+                FH(0x32) = p[0];
+                FH(0x36) = p[1];
+                a[5] = 1;
+                a[6] = 0;
+            }
+            break;
+        }
+        break;
+    case 2:
+        f_AdvanceFeedChicksActorMotion(a, 2);
+        FU(0x40) -= FH(0x44) >> 8;
+        if (--FH(0x42) == 0 && a[1] != 0) {
+            func_80074590(0x95, 0, 0);
+        }
+        if (FH(0x40) < 0) {
+            a[4] = 3;
+            break;
+        }
+        if (FH(0x42) != 0) {
+            func_80076D68(a);
+            func_80076D68(a);
+        }
+        if ((s16)f_AdvanceFeedChicksActorTurn(a) != 0) {
+            a[0] = 2;
+            FH(0x44) = 0x2000;
+            func_80077CFC(a, D_8014E1A4, 1, 8);
+            FU(0x66) &= 0xFFF;
+            FU(0x56) = FU(0x66);
+            a[7]++;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/a00/nonmatchings/a00", f_AdvanceFeedChicksActorSpline);
 
