@@ -1719,7 +1719,34 @@ s32 func_80111988(s32 arg0, s32 arg1) {
     return func_8010DF24(arg0, arg1, M2C_FIELD(arg1, s32 *, 0xC0));
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_801119AC);
+#define W_d1fb(p, o) (*(s32 *)((u8 *)(p) + (o)))
+#define P_7be1(p, o) (*(u8 **)((u8 *)(p) + (o)))
+extern s32 func_8001F40C();
+
+void func_801119AC(u8 *a, u8 *b) {
+    s32 r;
+    if (UH(a, 0x17E) & 0x200) {
+        return;
+    }
+    if (UH(a, 0x17E) & 0x8000) {
+        func_8001F054(a, b);
+        return;
+    }
+    r = func_8001F40C(a, b, 1);
+    if (r < 0) {
+        return;
+    }
+    if (b[0] & 8) {
+        b[0x2B] = 1;
+        b[0] = 4;
+        return;
+    }
+    if (a[0x144] == 1 && r < 2) {
+        func_8001FDB4(b, 7, 0x10, 0x20);
+        a[0x14A] = 2;
+        func_80042354(1, 3);
+    }
+}
 
 void func_80111A80(void *a0, u8 *a1)
 {
