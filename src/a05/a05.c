@@ -3039,7 +3039,71 @@ s32 func_80113348(u8 *p)
     return 1;
 }
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_80113468);
+typedef struct { s16 pad0, a, pad1, b, pad2, c; } V254;
+#define UH(p,o) (*(u16 *)((u8 *)(p) + (o)))
+
+s32 func_80113468(u8 *a, s16 f) {
+    V254 v;
+    s32 d = 0;
+    u8 *o;
+    if (a[0xBE] == 0) {
+        if (H(a,0x36) > 0x1643) {
+            H(a,0x36) = 0x1644;
+        }
+        if (H(a,0x36) > 0x1517) {
+            d = 1;
+        }
+    } else {
+        if (H(a,0x36) < 0x128F) {
+            H(a,0x36) = 0x128E;
+        }
+        if (H(a,0x36) < 0x13BB) {
+            d = 1;
+        }
+    }
+    if (d != 0 || f == 0) {
+        H(a,0x52) -= 0x280;
+        if (H(a,0x52) <= 0) {
+            if (H(a,0x4A) == 0) {
+                a[0xB] = (a[0xB] & 0xC0) | 0x80;
+                if (f == 0) {
+                    return 1;
+                }
+                H(a,0x52) = 0x1A00;
+                a[0xBE] = 1 - a[0xBE];
+                if (a[0x46] != 0x1E) {
+                    func_800416A8(a, 0xE, D_80140F7C_8010);
+                    func_80041718(a, 0x1E, 4);
+                }
+            } else {
+                H(a,0x52) = 0;
+            }
+        } else {
+            if (H(a,0x4A) == 0) {
+                a[0xB] = (a[0xB] & 0xC0) | 0x80;
+                if ((D_1F80017C_0fe7 & 3) == 0) {
+                    v.a = H(a,0x2E);
+                    v.b = UH(a,0x32) + (UH(a,0x86) - UH(a,0x84));
+                    v.c = H(a,0x36);
+                    o = func_8003116C(0, &v, -0x5A);
+                    if (o != 0) {
+                        o[0x28] |= 0x80;
+                    }
+                }
+                if (a[0x46] != 0x1F) {
+                    func_800416A8(a, 0xE, D_80140F7C_8010);
+                    func_80041718(a, 0x1F, 8);
+                }
+            }
+        }
+    } else {
+        H(a,0x52) += 0x60;
+        if (H(a,0x52) >= 0x1E00) {
+            H(a,0x52) = 0x1E00;
+        }
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/a05/nonmatchings/a05", func_801136A8);
 
