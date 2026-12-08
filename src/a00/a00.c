@@ -15306,7 +15306,133 @@ s32 f_SettleDryingRackGrabHandleRotation(AreaPartsOwner *a) {
     return 0;
 }
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_UpdateDryingRackGrabHandle);
+static inline s32 DryingRackRelease(u8 *a)
+{
+    switch (a[7]) {
+    case 0:
+        a[7] = 1;
+        H_f12c(a, 0x40) = 4;
+        break;
+    case 1:
+        if (a[0x46] == 0) {
+            H_f12c(P(a, 0xC0), 0xC) -= 0x100;
+        } else {
+            H_f12c(P(a, 0xC0), 0xC) += 0x100;
+        }
+        if (--H_f12c(a, 0x40) == 0) {
+            a[7]++;
+        }
+        break;
+    case 2:
+        if (a[0x46] == 0) {
+            H_f12c(a, 0x44) = 0x40;
+        } else {
+            H_f12c(a, 0x44) = -0x40;
+        }
+        return 1;
+    }
+    return 0;
+}
+
+void f_UpdateDryingRackGrabHandle(u8 *a)
+{
+    u8 *t = D_800E7E80;
+
+    switch (a[6]) {
+    case 0:
+        if (a[0x29] != 0) {
+            a[6] = 1;
+            a[7] = 0;
+            break;
+        }
+        if (a[0x2B] != 0) {
+            a[0x46] = func_80077768(a[0x5F] << 4, 0x1A, 0);
+            a[6] = 3;
+            a[7] = 0;
+            break;
+        }
+        switch (a[7]) {
+        case 0:
+            a[7] = 1;
+            H_f12c(a, 0x52) = 0x40;
+            H_f12c(a, 0x4C) = 0;
+        case 1:
+            H_f12c(P(a, 0xC0), 0xC) = (u32)func_80083F50(H_f12c(a, 0x4C)) >> 6;
+            H_f12c(a, 0x4C) = (U(a, 0x4C) + H_f12c(a, 0x52) * 3) & 0xFFF;
+            break;
+        case 2:
+            H_f12c(a, 0x4C) = (U(a, 0x4C) + H_f12c(a, 0x52) * 8) & 0xFFF;
+            break;
+        }
+        if (H_f12c(a, 0x4C) == 0) {
+            a[7] = (func_8009A450() & 1) + 1;
+        }
+        break;
+    case 1:
+        if (a[0x29] == 0) {
+            a[6]++;
+            a[0x5E] = 0;
+            switch (t[0x168]) {
+            case 0:
+                H_f12c(a, 0x44) = 0x40;
+                break;
+            case 1:
+                H_f12c(a, 0x44) = 0x60;
+                break;
+            case 2:
+                H_f12c(a, 0x44) = 0x80;
+                break;
+            default:
+                H_f12c(a, 0x44) = 0x100;
+                break;
+            }
+            if (t[0x147] == 0) {
+                H_f12c(a, 0x44) = -H_f12c(a, 0x44);
+            }
+        } else {
+            u8 *q = D_800E7E80;
+
+            if (q[0x147] == 0) {
+                H_f12c(P(a, 0xC0), 0xC) = U(q, 0x58);
+            } else {
+                H_f12c(P(a, 0xC0), 0xC) = -U(q, 0x58);
+            }
+            if (q[0x168] >= 3) {
+                if (q[0x147] == 0) {
+                    W_d1fb(a, 0x30) += H_f12c(a, 0x50) << 8;
+                    a[0x5E] = 2;
+                    if (H_f12c(a, 0x32) > H_f12c(a, 0x62)) {
+                        H_f12c(a, 0x32) = H_f12c(a, 0x62);
+                    }
+                } else {
+                    W_d1fb(a, 0x30) -= H_f12c(a, 0x50) << 8;
+                    a[0x5E] = 1;
+                    if (H_f12c(a, 0x32) < H_f12c(a, 0x60)) {
+                        H_f12c(a, 0x32) = H_f12c(a, 0x60);
+                    }
+                }
+            } else {
+                a[0x5E] = 0;
+            }
+        }
+        break;
+    case 2:
+        if (a[0x29] != 0) {
+            a[6] = 1;
+            a[7] = 0;
+        } else if (f_SettleDryingRackGrabHandleRotation(a) != 0) {
+            a[6] = 0;
+            a[7] = 0;
+        }
+        break;
+    case 3:
+        if (DryingRackRelease(a)) {
+            a[7] = 0;
+            a[6]--;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/a00/nonmatchings/a00", f_HandleDryingRackGrabHandleActor);
 
