@@ -17932,7 +17932,95 @@ void f_SpawnTombaTerrainContactEffect(u8 *a, u16 *pos, s32 flag)
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_FindOrActivateTombaDirectionalInteraction);
+s32 f_FindOrActivateTombaDirectionalInteraction(u8 *a, s32 flag)
+{
+    s32 ang;
+    s32 kind;
+    u8 **list;
+    u8 *b;
+    s32 d;
+    s32 v;
+
+    if (H_f12c(a, 0x16E) == 0) {
+        return 0;
+    }
+    if (a[0x180] != 0) {
+        return 0;
+    }
+    switch (a[0x14A]) {
+    case 0:
+    case 2:
+        ang = U(a, 0x140);
+        kind = 0;
+        break;
+    case 1:
+    case 3:
+        kind = 0;
+        ang = U(a, 0x140) + 0x800;
+        break;
+    case 6:
+    case 7:
+        kind = 1;
+        ang = U(a, 0x140) - 0x400;
+        break;
+    case 10:
+    case 11:
+        kind = 2;
+        ang = U(a, 0x140) + 0x400;
+        break;
+    default:
+        return 0;
+    }
+    list = D_1F800140_48d0;
+    D_1F800182_5650 = *(u8 *)0x1F800146;
+    while (D_1F800182_5650 != 0) {
+        b = *list;
+        D_1F800182_5650--;
+        list++;
+        if ((b[0xC] == 9 || (b[0xC] == 2 && b[2] == 0xB)) && (b[0] & 1)) {
+            if (kind == 0) {
+                if (b[0x2B] == 2) {
+                    d = (s16)((ratan2(-(s16)(U(b, 0x36) - U(a, 0x36)), (s16)(U(b, 0x2E) - U(a, 0x2E))) - ang) << 4);
+                    if (d < 0) {
+                        d = -d;
+                    }
+                    if (d < 0x1000) {
+                        if (flag != 0) {
+                            return 1;
+                        }
+                        __asm__ volatile("");
+                        v = 3;
+                        b[0x2B] = v;
+                        goto ret1;
+                    }
+                }
+            } else if ((u8)(b[0x2B] - 1) < 2) {
+                d = (s16)((ratan2(-(s16)(U(b, 0x36) - U(a, 0x36)), (s16)(U(b, 0x2E) - U(a, 0x2E))) - ang) << 4);
+                if (d < 0) {
+                    d = -d;
+                }
+                if (d < 0x1000) {
+                    if (flag != 0) {
+                        return 1;
+                    }
+                    __asm__ volatile("");
+                    v = 3;
+                        b[0x2B] = v;
+                    if (kind == 1) {
+                        v = 0x82;
+                        src_StartMenuIndex[0x38] = v;
+                    } else {
+                        v = 0x83;
+                        src_StartMenuIndex[0x38] = v;
+                    }
+                ret1:
+                    return 1;
+                }
+            }
+        }
+    }
+    return 0;
+}
 
 s32 func_80053BF8(void *arg0, s32 arg1)
 {
