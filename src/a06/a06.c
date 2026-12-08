@@ -16020,7 +16020,66 @@ void func_801406A4(s32 i)
     func_80075070(D_8014CA58[i]);
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", f_UpdateSnowFireflyEmitterAttachment);
+extern s16 D_1F8000C0_65b0[];
+void f_UpdateDonglinSnowFireflyPickup();
+
+void f_UpdateSnowFireflyEmitterAttachment(u8 *a)
+{
+    u8 *t = D_800E7E80;
+    u8 *o = *(u8 **)(a + 0x10);
+    u8 *n;
+    s16 *v;
+    u8 *src;
+
+    switch (a[5]) {
+    case 0:
+        a[0] = 2;
+        a[5]++;
+    case 1:
+        func_8004BD64(a, 0, *(s32 *)(t + 0xDC), *(s32 *)(t + 0xD0), 0);
+        if (D_800BF80E != 0) {
+            *(s16 *)(a + 0x40) = 0xF;
+            a[5]++;
+        }
+        break;
+    case 2:
+        if (--*(s16 *)(a + 0x40) == -1) {
+            a[5]++;
+        }
+        break;
+    case 3:
+        if (o[0xBF] != 0) {
+            a[5]++;
+            *(s16 *)(a + 0x60) = o[0x5F] - 1;
+        } else {
+            v = D_1F8000C0_65b0;
+            v[0] = 0;
+            v[1] = 0;
+            v[2] = 0;
+            func_8004BD64(a, 1, *(s32 *)(o + 0xDC), 0, v);
+        }
+        break;
+    case 4:
+        if (*(s16 *)(a + 0x60) == 0) {
+            a[0x5E] = 1;
+            a[5] = 0;
+        } else {
+            src = a + 0x2C;
+            n = func_80072DDC(0, 1, 2, 0x47);
+            if (n != 0) {
+                *(void **)(n + 0x1C) = f_UpdateDonglinSnowFireflyPickup;
+                n[0x5E] = 1;
+                n[3] = 0;
+                *(s16 *)(n + 0x2E) = *(u16 *)(src + 2);
+                *(s16 *)(n + 0x32) = *(u16 *)(src + 6);
+                *(s16 *)(n + 0x36) = *(u16 *)(src + 0xA);
+                n[0x2A] = D_800E7EAA;
+            }
+            --*(s16 *)(a + 0x60);
+        }
+        break;
+    }
+}
 
 typedef struct { s16 x; s16 z; } Pair;
 extern Pair D_8014CE4C[];
