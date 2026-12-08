@@ -18236,7 +18236,64 @@ void f_ClearTombaInteractionState(u8 *a)
     f_ReleaseTombaInteractionTarget(a);
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", func_80053E50);
+s32 func_80053E50(u8 *t)
+{
+    u8 *m;
+    register u8 *u __asm__("$4");
+
+    if (*(s16 *)(t + 0x16E) > 0) {
+        return 0;
+    }
+    m = src_StartMenuIndex;
+    m[0x16] = 0;
+    f_ApplyTombaStatusCommand(u, 0xB);
+    if (t[0x164] == 1) {
+        if (t[0] & 4) {
+            if (t[0xD] & 0x80) {
+                return 1;
+            }
+            f_StartControllerVibration(0, 0x81, 0x81, 0xF);
+            t[0xD] |= 0x82;
+            goto ret1;
+        }
+        if (!(t[0xD] & 0x80)) {
+            f_StartControllerVibration(0, 0x81, 0x81, 0xF);
+        }
+        t[0xD] = 0;
+        t[0x61] = 0;
+        f_ClearTombaInteractionState(t);
+        t[0] = 3;
+        *(s16 *)(t + 0x16E) = 0;
+        *(s16 *)(t + 0x170) = 0;
+        t[0x146] = 0;
+        t[4] = 2;
+        t[5] = 1;
+        t[6] = 0;
+        m[5] = 1;
+        f_SpawnFlaggedTransientEffectAtFixedPosition(6, t + 0x2C, -0x50);
+    } else {
+        if ((s8)m[5] > 0) {
+        ret1:
+            __asm__ volatile("");
+            return 1;
+        }
+        f_StartControllerVibration(0, 0x81, 0x81, 0xF);
+        t[0xD] = 0;
+        t[0x61] = 0;
+        f_ClearTombaInteractionState(t);
+        t[0] = 3;
+        *(s16 *)(t + 0x16E) = 0;
+        *(s16 *)(t + 0x170) = 0;
+        t[0x146] = 0;
+        t[0x16A] = 0;
+        t[4] = 2;
+        t[5] = 1;
+        t[6] = 0;
+        m[5] = 1;
+        f_SpawnFlaggedTransientEffectAtFixedPosition(6, t + 0x2C, -0x50);
+    }
+    return 1;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/main", f_SynchronizeTombaDamageState);
 
