@@ -7626,7 +7626,41 @@ void func_80122204(void *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_801222C4);
+extern s16 D_800E7FEE;
+
+void func_801222C4(u8 *a) {
+    s32 st = a[6];
+    u8 *g;
+    switch (st) {
+    case 0:
+        if (D_800E7FEE != 0) {
+            D_1F800137 = 2;
+            a[0] = 2;
+            func_80074590(0x82, 0, 0);
+            a[6]++;
+            a[0xD] |= 4;
+            P_7be1(a, 0xC0)[0x3F] = 0x10;
+            if (a[3] == 0) {
+                func_800782F0(6, 0x14);
+            }
+        }
+        break;
+    case 1:
+        if (UH(a, 0xBA) <= 0x200) {
+            UH(a, 0xBA) = 0x100;
+            UH(a, 0x32) += 0x10;
+            a[6]++;
+            func_80040B48(0x1E);
+            g = (u8 *)&D_800BF870;
+            g[0x15B] |= st << a[3];
+        } else {
+            UH(a, 0xBA) -= 0x1D0;
+        }
+        break;
+    case 2:
+        break;
+    }
+}
 
 extern u8 D_800BF9CB;
 void f_UpdateDonglinForestPegActor(u8 *a)
@@ -8908,7 +8942,6 @@ s32 func_80126040(void) {
 extern s16 D_80147938[];
 extern u8 D_800BF8D4;
 extern u8 D_800BF9CE;
-extern s16 D_800E7FEE;
 void func_801265E4(u8 *p);
 void f_UpdateDeepForestSeesawActor(u8 *a)
 {
