@@ -10925,7 +10925,53 @@ void func_80132B5C(void *arg0) {
     M2C_FIELD(arg0, s16 *, 0x36) = 0x46BE;
 }
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_80132BE4);
+extern s16 D_8013F4B4[][3];
+
+void func_80132BE4(u8 *a) {
+    s16 *t;
+    switch (a[5]) {
+    case 0:
+        if ((func_8009A450() & 1) == 0) {
+            if ((func_8009A450() & 0xE) != 0) {
+                func_80077C40(a, D_80142108, 4);
+                a[0x46] = func_8009A450();
+                a[0x47] = (func_8009A450() & 0x3F) + 0x40;
+                a[5] = 2;
+            } else {
+                func_80074590(0x8A, 0, -0x14);
+                func_80077C40(a, D_80142108, 3);
+                H(a,0x4A) = -0x2000 - (func_8009A450() & 0x3FF);
+                H(a,0x50) = 0x380;
+                a[5] = 3;
+            }
+        } else {
+            func_80077C40(a, D_80142108, 4);
+            H(a,0x40) = (func_8009A450() & 0x1F) + 0x20;
+            a[5]++;
+        }
+        break;
+    case 1:
+        if (--H(a,0x40) < 0) {
+            a[5] = 0;
+        }
+        break;
+    case 2:
+        if (func_80041438(a, a[0x46] << 4, a[0x47]) != 0) {
+            a[5] = 0;
+        }
+        break;
+    case 3:
+        W(a,0x30) += H(a,0x4A) << 8;
+        H(a,0x4A) += H(a,0x50);
+        t = D_8013F4B4[a[3]];
+        if (t[1] <= H(a,0x32)) {
+            H(a,0x32) = t[1];
+            func_80077C40(a, D_80142108, 4);
+            a[5] = 0;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/a05/nonmatchings/a05", func_80132DE4);
 
@@ -10934,7 +10980,6 @@ INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8013311C);
 INCLUDE_ASM("asm/a05/nonmatchings/a05", func_801332B0);
 
 extern u8 D_8013BA14[];
-extern s16 D_8013F4B4[][3];
 void f_UpdateReturnedKujaraInteriorActor(u8 *a)
 {
     u8 *g;
