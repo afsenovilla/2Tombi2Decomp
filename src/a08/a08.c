@@ -5358,7 +5358,62 @@ void func_8011CCAC(void *arg0) {
     M2C_FIELD(arg0, s16 *, 0x86) = (s16) (temp_v0_2 * 2);
 }
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_8011CD00);
+extern u8 D_800BFA3A;
+extern s32 D_800BF860;
+
+void func_8011CD00(u8 *a)
+{
+    u8 *g;
+    u8 *p;
+
+    func_8007778C(a);
+    switch (a[5]) {
+    case 0:
+        g = (u8 *)&D_800BF870;
+        if (g[0x6F] == 0xFF) {
+            if (g[0x6E] != 0xFF) {
+                func_80051B04(*(u8 **)(a + 0xC0), 0xC, 0x2C);
+                a[5] = 10;
+            } else {
+                a[5] = 11;
+            }
+        } else {
+            a[5]++;
+        }
+        break;
+    case 1:
+        if (D_800BFA3A == 2) {
+            func_80074590(0x1A, 0x1B, 0);
+            D_800BF860 = 0;
+            func_80051B04(*(u8 **)(a + 0xC0), 0xC, 0x2C);
+            a[5]++;
+        }
+        break;
+    case 2:
+        p = D_800BF808;
+        if (*(s32 *)(p + 0x58) != 0) {
+            *(s32 *)(a + 0x10) = *(s32 *)(p + 0x58);
+            *(s32 *)(p + 0x58) = 0;
+            a[5]++;
+        }
+        break;
+    case 3:
+        *(s16 *)(*(u8 **)(a + 0xC4) + 8) = (0xA00 - (*(u16 *)(*(u8 **)(*(u8 **)(a + 0x10) + 0x38) + 2) << 9)) & 0xFFF;
+        if (D_800BFA3A == 10) {
+            *(s16 *)(*(u8 **)(a + 0xC4) + 8) = 0;
+            a[5] = 10;
+        } else if (!(D_1F80017C_0fe7 & 7)) {
+            func_80074590(0x1A, 0xE, -0x1E);
+        }
+        break;
+    case 10:
+        if (D_800BF870.pad1[0x6D] == 0xFF) {
+            func_80051B04(*(u8 **)(a + 0xC0), 0xC, 0x2F);
+            a[5]++;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/a08/nonmatchings/a08", func_8011CEA4);
 
@@ -5647,7 +5702,6 @@ s32 f_RunWaterTempleAnimatedInteriorDoorTransition(u8 *a)
     return 0;
 }
 
-extern u8 D_800BFA3A;
 extern s32 func_8009A450();
 void f_RunRoundCogBarrierBreakEffect(u8 *a) {
     u8 *p;
@@ -14936,7 +14990,6 @@ void f_UpdateWaterTempleMermaidAndGearNpcActor(u8 *a)
     }
 }
 
-extern s32 D_800BF860;
 s32 func_801398C0(s32 arg0) {
     D_800BF860 = arg0;
     return 1;
