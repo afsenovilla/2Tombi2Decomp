@@ -3802,7 +3802,54 @@ void f_UpdateOilSmearedTravelerActor(u8 *a)
 
 INCLUDE_ASM("asm/a05/nonmatchings/a05", func_801160CC);
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8011632C);
+#define PH_94d5(o) (*(s16 *)(p + (o)))
+#define UPH(o) (*(u16 *)(p + (o)))
+extern void func_801160CC();
+
+u8 *func_8011632C(u8 *a, s32 ang, s32 k) {
+    u8 *p;
+    s32 m, x, y, z;
+    s16 c;
+    s32 t;
+    s16 v;
+    s32 q;
+    s32 rs_cb = k;
+    p = (u8 *)func_8007A980(2, 2, 0);
+    if (p == 0) {
+        return 0;
+    }
+    *(void **)(p + 0x1C) = func_801160CC;
+    *(u8 **)(p + 0x10) = a;
+    p[2] = 0x21;
+    PH_94d5(0x54) = 0;
+    PH_94d5(0x56) = *(u16 *)(a + 0x56);
+    PH_94d5(0x2E) = *(u16 *)(*(u8 **)(a + 0xC4) + 0x2C);
+    PH_94d5(0x32) = *(u16 *)(*(u8 **)(a + 0xC4) + 0x30);
+    PH_94d5(0x36) = *(u16 *)(*(u8 **)(a + 0xC4) + 0x34);
+    t = (ang + 0x80) & 0xF00;
+    v = t;
+    if (a[0xBF] == 0 && t < 0x800) {
+        v = 0;
+    }
+    q = v;
+    PH_94d5(0x58) = v;
+    PH_94d5(0x50) = func_80083E80(q) >> 4;
+    c = func_80083F50(q) >> 8;
+    PH_94d5(0x4E) = (func_80083F50(*(s16 *)(a + 0x56)) * c) >> 8;
+    m = -func_80083E80(*(s16 *)(a + 0x56)) * c;
+    x = UPH(0x50) * rs_cb;
+    y = UPH(0x4E) * rs_cb;
+    z = m >> 8;
+    PH_94d5(0x52) = z;
+    PH_94d5(0x50) = x;
+    PH_94d5(0x4E) = y;
+    k = rs_cb;
+    PH_94d5(0x52) = z * k;
+    if (a[1] != 0) {
+        func_80074590(0x8D, 0, 0);
+    }
+    return p;
+}
 
 void func_801164D0(s32 arg0) {
     s32 temp_s0;
