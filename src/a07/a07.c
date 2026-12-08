@@ -7770,7 +7770,117 @@ void f_IsWarpDestination13Unlocked(void) {
     func_80078894(sp10);
 }
 
-INCLUDE_ASM("asm/a07/nonmatchings/a07", f_UpdatePigTribeResidentBeforeClownStatue);
+extern u8 D_80135118[];
+extern u8 D_800A3CF0[];
+extern u8 D_8013543C[];
+extern u8 D_801355D4[];
+extern u16 D_1F800160_3621;
+extern u16 D_1F800164_7d8c;
+
+void f_UpdatePigTribeResidentBeforeClownStatue(u8 *a)
+{
+    u8 *e;
+
+    switch (a[5]) {
+    case 0:
+        H(a, 0x56) = 0x400;
+        H(a, 0x2E) = 0x1004;
+        H(a, 0x32) = -0xF54;
+        H(a, 0x36) = 0x2B60;
+        a[6] = 0;
+        a[0x28] |= 0x80;
+        a[5]++;
+    case 1:
+        e = D_800BF808;
+        if (e[0xE] != 0 && e[0xF] == 0xA && f_UpdateCircusNpcIdleAndCanInteract(a) != 0 && a[0x2B] == 3) {
+            f_BeginCircusInteractionForPigSuitState(1);
+            if (f_CompleteUseTheSeesawEventIfWearingPigSuit() == 0) {
+                func_80040D68(a, D_80135118);
+                a[6] = 0;
+            } else {
+                func_80040D68(a, D_800A3CF0);
+                a[7] = 0;
+                a[6] = 1;
+            }
+            a[0x70] = 2;
+            a[5]++;
+        }
+        break;
+    case 2:
+        a[1] = 1;
+        func_80077E7C(a);
+        func_8004190C(a);
+        func_80041098(a);
+        switch (a[6]) {
+        case 0:
+            if (a[0x70] == 0xFF) {
+                if (func_80041438(a, 0x400, 0x100) != 0) {
+                    a[5] = 1;
+                }
+            }
+            break;
+        case 1:
+            if (a[0x70] == 0xFF) {
+                switch (a[7]) {
+                case 0:
+                    func_80040D68(a, D_8013543C);
+                    a[0x70] = 2;
+                    a[7]++;
+                    break;
+                case 1: {
+                    u8 *g = D_800E7E80;
+                    g[5] = 0x21;
+                    g[6] = 0;
+                    a[7]++;
+                    break;
+                }
+                case 2:
+                    D_800BF818_7697 = 6;
+                    D_800E7EEA = 0x202A;
+                    a[7] = 0;
+                    a[6]++;
+                    break;
+                }
+            }
+            break;
+        case 2:
+            switch (a[7]) {
+            case 0:
+                if (D_800BF80F == 1) {
+                    a[7] = 1;
+                }
+                break;
+            case 1: {
+                u8 *g = D_800E7E80;
+                g[1] = 1;
+                if (D_800BF80F == 0) {
+                    H(g, 0x6A) = 0;
+                    func_80040D68(a, D_801355D4);
+                    a[0x70] = 2;
+                    a[7] = 0;
+                    a[6]++;
+                } else {
+                    u8 *q = D_1F800214_120a;
+                    u16 x = D_1F800160_3621;
+                    u16 z = D_1F800164_7d8c;
+                    H(q, 0x4E) = x - 0xC8;
+                    H(q, 0x52) = z;
+                }
+                break;
+            }
+            }
+            break;
+        case 3:
+            D_800E7E81 = 1;
+            if (a[0x70] == 0xFF) {
+                a[5] = 0;
+                a[0x5E] = 1;
+            }
+            break;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/a07/nonmatchings/a07", f_UpdatePigTribeResidentBeforeWellLid);
 
@@ -9869,8 +9979,6 @@ s32 func_8012EE08(s32 *pos, s16 *off, s32 flag)
 extern s16 D_1F8001A4;
 extern u16 D_1F8001A6;
 #define U_d0c0(p, o) (*(u16 *)((u8 *)(p) + (o)))
-extern u16 D_1F800160_3621;
-extern u16 D_1F800164_7d8c;
 s32 func_8012F1BC(s32 *pos, s16 *off, s16 flag)
 {
     s32 fl = 0;
