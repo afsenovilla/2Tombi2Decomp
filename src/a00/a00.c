@@ -3086,7 +3086,92 @@ INCLUDE_ASM("asm/a00/nonmatchings/a00", f_ResolveA00ActorPairContacts);
 
 INCLUDE_ASM("asm/a00/nonmatchings/a00", f_ResolveA00PlatformPairContacts);
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_ResolveTombaQuestAndSpecialContacts);
+extern u8 D_800BF870_5a20[];
+/* f_ResolveTombaGoldenCrabContact, inlined */
+static inline void inl_GoldenCrab(u8 *a, u8 *b)
+{
+    s32 r = func_8001F40C(a, b, 1);
+    s32 v;
+
+    if (r < 0) {
+        return;
+    }
+    D_1F800182_5650 = 0;
+    if (D_800BF870_5a20[0x175] == 6 && a[0x144] == 1) {
+        if (r < 2) {
+            func_8001FDB4(b, -0x7FFF, 0x10, 0x20);
+            return;
+        }
+    }
+    if (D_1F800137 != 0) {
+        return;
+    }
+    if (a[0] & 6) {
+        return;
+    }
+    if (a[0x144] >= 2) {
+        return;
+    }
+    if (a[0x164] != 0) {
+        return;
+    }
+    if (D_800BF870_5a20[0x175] != 6) {
+        func_8004ED94(0x2A, 0x41);
+    }
+    v = D_1F80009C;
+    a[4] = 2;
+    a[5] = 2;
+    a[0] = 3;
+    a[6] = 0;
+    *(s16 *)(a + 0x172) = 0x78;
+    a[0x2B] = v >> 4;
+}
+
+void f_ResolveTombaQuestAndSpecialContacts(u8 *a)
+{
+    u8 **l = D_1F80013C;
+    u8 *p;
+
+    D_1F800182_5650 = D_1F800144;
+    while (D_1F800182_5650 != 0) {
+        p = *l;
+        D_1F800182_5650--;
+        l++;
+        if (p[0] & 1) {
+            if (p[0xC] == 9) {
+                if (!(H_f12c(a, 0x17E) & 0x8200)) {
+                    f_ResolveTombaPlaneSwitchActorContact(a, p);
+                }
+            } else {
+                switch (p[2]) {
+                case 3:
+                    f_ResolveTombaSpecialCylinderContact(a, p);
+                    break;
+                case 7:
+                    func_800235A0(a, p);
+                    break;
+                case 4:
+                    inl_GoldenCrab(a, p);
+                    break;
+                case 0xF:
+                case 0x14:
+                case 0x56:
+                    func_80020364(a, p, 0);
+                    break;
+                case 8:
+                    func_800205CC(a, p);
+                    break;
+                case 0x13:
+                    f_ResolveTombaType13ActorContact(a, p);
+                    break;
+                case 0x2F:
+                    func_80020364(a, p, 2);
+                    break;
+                }
+            }
+        }
+    }
+}
 
 typedef struct { u8 pad[0xC0]; u8 *parts[1]; } PartsOwner;
 extern s16 D_1F80018E;
