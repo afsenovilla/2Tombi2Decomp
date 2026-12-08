@@ -1087,7 +1087,37 @@ s32 f_FocusEvilPigStatueCameraOnTombaFar(void)
     return 1;
 }
 
-INCLUDE_ASM("asm/a09/nonmatchings/a09", f_RunRemainingEvilPigStatueRiseCallback);
+#define UH(p, o) (*(u16 *)((u8 *)(p) + (o)))
+extern u8 *func_8003116C();
+
+s32 f_RunRemainingEvilPigStatueRiseCallback(u8 *a) {
+    u8 *s = D_800BF808_1760;
+    u8 *o = P(s, 0x58);
+    switch (a[0x78]) {
+    case 0:
+        a[0x78] = 1;
+        H(a, 0x40) = 0xA;
+        break;
+    case 1:
+        if (--H(a, 0x40) == -1) {
+            a[0x78]++;
+            P(s, 0x5C) = func_8003116C(0xA00, a + 0x2C, 0);
+            H(a, 0x40) = 0x1E;
+        } else {
+            UH(o, 0x30) += 0x10;
+        }
+        break;
+    case 2:
+        if (--H(a, 0x40) == -1) {
+            return 1;
+        }
+        break;
+    default:
+        goto ret;
+    }
+ret:
+    return 0;
+}
 
 typedef struct { u8 pad[0x5C]; u8 *p5C; } Bf808;
 extern Bf808 D_800BF808_71fd;
