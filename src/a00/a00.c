@@ -10488,7 +10488,73 @@ INCLUDE_ASM("asm/a00/nonmatchings/a00", f_UpdateCurvedSupportGeometry);
 
 INCLUDE_ASM("asm/a00/nonmatchings/a00", f_HandleCurvedSupportController);
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_DrawA00RepeatedPrimitiveColumn);
+typedef struct {
+    u32 tag;
+    u8 r0, g0, b0, code;
+    s16 x0, y0;
+    u16 uv0;
+    u16 clut;
+    s16 x1, y1;
+    u16 uv1;
+    u16 tpage;
+    s16 x2, y2;
+    u16 uv2;
+    u16 pad2;
+    s16 x3, y3;
+    u16 uv3;
+    u16 pad3;
+} ColumnPrim;
+typedef struct {
+    s16 vx, vy, vz, pad;
+} ColumnVec;
+
+void f_DrawA00RepeatedPrimitiveColumn(u8 *a, u8 *b)
+{
+    ColumnPrim p;
+    ColumnVec v[4];
+    s32 h;
+    s32 i;
+    s32 n;
+    s32 w;
+    u16 t0, t1, t2, t3;
+
+    w = H_f12c(a, 0x6C) / 2;
+    v[0].vx = -w;
+    v[1].vx = w;
+    v[2].vx = -w;
+    v[3].vx = w;
+    h = H_f12c(a, 0x6E);
+    p.code = 0x2D;
+    p.tpage = U(a, 0x60);
+    p.clut = U(a, 0x62);
+    t0 = U(a, 0x64);
+    t1 = U(a, 0x66);
+    t2 = U(a, 0x68);
+    t3 = U(a, 0x6A);
+    p.r0 = 0x80;
+    p.g0 = 0x80;
+    p.b0 = 0x80;
+    v[0].vy = 0;
+    v[0].vz = 0;
+    v[1].vy = 0;
+    v[1].vz = 0;
+    v[2].vy = h;
+    v[2].vz = 0;
+    v[3].vy = h;
+    v[3].vz = 0;
+    n = U(b, 0x3A) / h;
+    p.uv0 = t0;
+    p.uv1 = t1;
+    p.uv2 = t2;
+    p.uv3 = t3;
+    for (i = 0; i <= n; i++) {
+        func_8003B320(&p, v, H_f12c(a, 0x70));
+        v[0].vy += h;
+        v[1].vy += h;
+        v[2].vy += h;
+        v[3].vy += h;
+    }
+}
 
 void f_DrawA00RepeatedPrimitiveFinalPart(u8 *a) {
     u8 *p;
