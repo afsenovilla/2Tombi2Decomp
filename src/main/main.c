@@ -5254,7 +5254,77 @@ INCLUDE_ASM("asm/main/nonmatchings/main", func_8002E680);
 
 INCLUDE_ASM("asm/main/nonmatchings/main", func_8002ECD8);
 
-INCLUDE_ASM("asm/main/nonmatchings/main", func_8002EF58);
+extern u8 g_ActorPool0FreeCount;
+/* f_SpawnTransientEffectAtShortPosition, inlined */
+static inline u8 *SpawnShort_EF58(s32 id, u16 *pos, s16 y)
+{
+    u8 *t;
+
+    if (g_ActorPool0FreeCount < 7) {
+        return NULL;
+    }
+    t = (u8 *)f_AllocateActorRecordByType(0, 6, 1);
+    if (t == NULL) {
+        return NULL;
+    }
+    if (pos != NULL) {
+        *(u16 *)(t + 0x2C) = pos[0];
+        *(u16 *)(t + 0x2E) = pos[1];
+        *(u16 *)(t + 0x30) = pos[2];
+    }
+    *(s16 *)(t + 0x32) = y;
+    f_InitializeTransientEffectActor(t, id);
+    return t;
+}
+
+void func_8002EF58(u8 *a)
+{
+    s16 *p = (s16 *)(a + 0x50);
+    u8 *e;
+    s16 *r;
+    s32 c;
+    s32 s;
+    s32 ang;
+    s32 i;
+
+    switch (a[4]) {
+    case 0:
+        a[4] = 1;
+        a[7] = 9;
+        *(s16 *)(a + 0x4E) = 0;
+        p[4] -= *(u16 *)(a + 0x50);
+        p[6] -= p[2];
+        p[1] -= p[5];
+    case 1:
+        if (--a[7] == 0xFF) {
+            a[4] = 2;
+            break;
+        }
+        c = 0x1000 - rcos(*(s16 *)(a + 0x4E));
+        s = rsin(0x400 - (*(s16 *)(a + 0x4E) >> 1));
+        *(s16 *)(a + 0x2C) = (u16)p[0] + ((p[4] * c) >> 12);
+        *(s16 *)(a + 0x30) = (u16)p[2] + ((p[6] * c) >> 12);
+        *(s16 *)(a + 0x2E) = (u16)p[5] + ((p[1] * s) >> 12);
+        ang = *(s16 *)(a + 0x4E);
+        e = SpawnShort_EF58(0x21, (u16 *)(a + 0x2C), -0x28);
+        if (e != NULL) {
+            r = (s16 *)(e + 0x50);
+            for (i = 0; i < 7; i++) {
+                c = 0x1000 - rcos(ang);
+                s = rsin(0x400 - (ang >> 1));
+r[0] = (u16)p[0] + ((p[4] * c) >> 13); r[2] = (u16)p[2] + ((p[6] * c) >> 13); r[1] = (u16)p[5] + ((p[1] * s) >> 12); r[3] = 0x100; ang += 0x40; r += 4;
+            }
+            e[0x28] = a[0x28];
+        }
+        *(s16 *)(a + 0x4E) += 0xE3;
+        *(s16 *)(a + 0x2E) -= 0xC;
+        break;
+    case 2:
+    case 3:
+        f_DestroyActor(a);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/main", func_8002F230);
 
