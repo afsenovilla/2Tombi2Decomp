@@ -8572,7 +8572,43 @@ ret0:
 
 INCLUDE_ASM("asm/a04/nonmatchings/a04", f_MoveSeaAnemoneTargetTowardMouth);
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", f_AttachSeaAnemoneTargetToMouth);
+#define PW(o) (*(u8 **)(a + (o)))
+#define TH(o) (*(s16 *)(t + (o)))
+#define TU(o) (*(u16 *)(t + (o)))
+#define QU(o) (*(u16 *)(PW(0xCC) + (o)))
+
+void f_AttachSeaAnemoneTargetToMouth(u8 *a) {
+    u8 *t;
+
+    if (SH(0x7E) == 2) {
+        t = D_800E7E80;
+    } else {
+        t = PW(0x10);
+    }
+    SH(0x62) = (u32)(-func_80083F50(*(s16 *)(PW(0xCC) + 0xC)) * 5) >> 8;
+    SH(0x60) = (u32)(func_80083E80(*(s16 *)(PW(0xCC) + 0xC)) * 5) >> 8;
+    SH(0x64) = (-func_80083E80(SH(0x56)) * SH(0x60)) >> 12;
+    SH(0x60) = (func_80083F50(SH(0x56)) * SH(0x60)) >> 12;
+    TH(0x2E) = QU(0x2C) + SH(0x60) * 4;
+    TH(0x32) = QU(0x30) + SH(0x62) * 2;
+    TH(0x36) = QU(0x34) + SH(0x64) * 4;
+    if (SH(0x7E) != 2) {
+        TH(0x58) = QU(0xC);
+        if (t[3] & 0x80) {
+            func_800517F8(t);
+        } else {
+            func_800518FC(t);
+        }
+    }
+    if (TU(0xB8) > 0xC00) {
+        TU(0xB8) -= 0x40;
+        if (TU(0xB8) < 0xC00) {
+            TU(0xB8) = 0xC00;
+        }
+        TU(0xBA) = TU(0xB8);
+        TU(0xBC) = TU(0xB8);
+    }
+}
 
 typedef struct { u8 pad[0xC0]; u8 *s[8]; } A9628;
 #define SLOT9628(i) (*(u8 **)(a + 0xC0 + (i) * 4))
