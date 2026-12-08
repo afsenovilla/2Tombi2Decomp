@@ -13554,7 +13554,52 @@ u8 *func_8012B2D8(void) {
     return p;
 }
 
-INCLUDE_ASM("asm/a01/nonmatchings/a01", func_8012B324);
+extern u8 *func_8007E038();
+
+void func_8012B324(u8 *a)
+{
+    switch (a[4]) {
+    case 0:
+        H(a, 0x80) = 0xC8;
+        H(a, 0x82) = 0x190;
+        a[8] = 0;
+        a[9] = 0;
+        a[0] = 1;
+        a[0xB] = 0;
+        a[0x29] = 0;
+        H(a, 0x84) = 0x1F4;
+        H(a, 0x86) = 0x1F4;
+        a[4]++;
+        break;
+    case 1:
+        switch (a[5]) {
+        case 0:
+            if (a[0x29] != 0) {
+                P(a, 0x14) = func_8007E038(0x4A, 2);
+                if (P(a, 0x14) != NULL) {
+                    a[5]++;
+                }
+            }
+            break;
+        case 1:
+            if (a[0x29] == 0) {
+                if (P(a, 0x14)[4] < 2) {
+                    P(a, 0x14)[4] = 2;
+                }
+                a[5] = 0;
+            }
+            break;
+        }
+        func_8007778C(a);
+        a[0x29] = 0;
+        break;
+    case 2:
+        break;
+    case 3:
+        func_8007A624(a);
+        break;
+    }
+}
 
 void func_8012B464(u8 *a)
 {
