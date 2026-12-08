@@ -7262,7 +7262,62 @@ void func_8011C4D0(u8 *a) {
     }
 }
 
-INCLUDE_ASM("asm/a01/nonmatchings/a01", f_InitializeAnemoneActor);
+extern u8 D_80135914_e2bd[];
+extern u8 D_80139FE0[];
+extern u8 D_800BF9EC;
+extern u16 D_1F8001A2_7766;
+extern u16 D_1F8001A4_a571;
+
+void f_InitializeAnemoneActor(u8 *a)
+{
+    s32 *t = D_800ECF58_a4fb;
+    s32 y, r, q; s32 k; s32 v;
+
+    if (func_800519E0(a, 5, t[0x4C / 4], D_80135914_e2bd) != 0) {
+        return;
+    }
+    v = t[0x48 / 4];
+    W(a, 0x10) = 0;
+    W(a, 0x3C) = v;
+    if ((D_800BF9EC >> (a[3] * 2)) & 1) {
+        func_80077C40(a, D_80139FE0, 0xA);
+        f_SpawnAnemoneBurningDregsEffect(a);
+        a[3] |= 0x80;
+    } else {
+        func_80077C40(a, D_80139FE0, 0);
+        if (a[3] != 0) {
+            H(a, 0x6E) = 0x7530;
+        } else {
+            H(a, 0x6E) = 0x1F4;
+        }
+    }
+    a[0] = 1;
+    k = 0x50; H(a, 0x80) = k;
+    H(a, 0x82) = 0xA0;
+    H(a, 0x84) = 0x50;
+    H(a, 0x86) = 0x96;
+    func_8004766C(a);
+    func_80048894(a);
+    y = D_1F8001A4_a571;
+    r = D_1F8001A0;
+    q = D_1F8001A2_7766;
+    H(a, 0x62) = 0x3C;
+    H(a, 0x68) = 0xFF;
+    H(a, 0x6C) = 0xFF;
+    H(a, 0x54) = 0;
+    H(a, 0x60) = 0;
+    H(a, 0x64) = 0;
+    a[0x5E] = 0;
+    a[0x2B] = 0;
+    a[0xBF] = 0;
+    H(a, 0x66) = 0;
+    H(a, 0x72) = 0;
+    H(a, 0x74) = 0;
+    H(a, 0x32) = y - 0x46;
+    H(a, 0x56) = r;
+    H(a, 0x58) = q;
+    a[4]++;
+}
 
 s32 func_8011DBA4(u8 *a);
 void f_SetAnemoneAnimationAndTrackedPart();
@@ -7862,7 +7917,6 @@ typedef struct {
     u8 pad[0x60];
     s16 v[8];
 } ArrActor60;
-extern u8 D_80139FE0[];
 void f_SetAnemoneAnimationAndTrackedPart(ArrActor60 *a, s32 k, s32 f, s32 i) {
     s16 n;
 
