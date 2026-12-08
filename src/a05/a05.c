@@ -6772,7 +6772,106 @@ u8 *func_8011FB18(void *a0, u8 a1)
     return r;
 }
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8011FB88);
+extern u8 D_8013E26C[];
+extern u8 D_8013E2AC[];
+extern u8 D_8013E294[];
+extern u8 D_8013E2C4[];
+extern u8 D_8013E2DC[];
+extern u8 D_8013E384[];
+extern u8 D_800A3E38[];
+extern u8 D_800BFAD9;
+extern u8 *D_800BF860;
+
+void func_8011FB88(u8 *a) {
+    u8 *g;
+    u8 *p;
+    s32 v;
+
+    switch (a[5]) {
+    case 0:
+        if (!func_8007778C(a)) {
+            return;
+        }
+        if (a[0x2B] == 3) {
+            func_80042354(1, 1);
+            func_80040D68(a, D_8013E26C);
+            a[0x70] = 2;
+            a[6] = 0;
+            a[5]++;
+        }
+        break;
+    case 1:
+        a[1] = 1;
+        func_80077E7C(a);
+        if (a[0x70] == 0xFF) {
+            switch (a[6]) {
+            case 0:
+                g = (u8 *)&D_800BF870;
+                if (g[0x5E] != 0xFF) {
+                    if (!(g[0x14E] & 1)) {
+                        func_800782F0(5, 7);
+                        g[0x14E] |= 1;
+                        func_80040D68(a, D_8013E2AC);
+                        a[6] = 2;
+                    } else if (g[0x269] == 0) {
+                        a[0x7A] = 1;
+                        func_80040D68(a, D_8013E294);
+                        a[6]++;
+                    } else {
+                        func_80040D68(a, D_8013E2DC);
+                        a[6] = 3;
+                    }
+                } else {
+                    if ((s8)g[0xC7] <= 0) {
+                        if (g[0x5D] == 0xFF) {
+                            if (!((*(u16 *)(g + 0x5E6) >> D_800BF870.unk0) & 1)) {
+                                a[0x7A] = 4;
+                            } else {
+                                a[0x7A] = 5;
+                            }
+                        } else {
+                            a[0x7A] = 3;
+                        }
+                        func_80040D68(a, D_8013E294);
+                    } else {
+                        a[0x7A] = 5;
+                        func_80040D68(a, D_8013E2C4);
+                    }
+                    a[6]++;
+                }
+                a[0x70] = 2;
+                break;
+            case 2:
+                if (D_800BFAD9 == 0) {
+                    func_80040D68(a, D_800A3E38);
+                    a[6] = 1;
+                } else {
+                    func_80040D68(a, D_8013E2DC);
+                    a[6] = 3;
+                }
+                a[0x70] = 2;
+                break;
+            case 3:
+                p = *(u8 **)(a + 0x14);
+                if (p != 0) {
+                    p[4] = 3;
+                }
+                D_800BF860 = a;
+                func_80040D68(a, D_8013E384);
+                a[0x70] = 2;
+                a[6]++;
+                break;
+            case 1:
+            case 4:
+                a[5] = 0;
+                break;
+            }
+        }
+        break;
+    }
+    func_80041098(a);
+    func_8004190C(a);
+}
 
 extern u8 D_8013E40C[];
 void func_8011FE08(u8 *a) {
@@ -8619,7 +8718,6 @@ extern Gear8012809C D_8013EF08[];
 #define PART(a, i) (((u8 **)((a) + 0xC0))[i])
 extern u8 D_8013EF30[];
 extern u8 D_800BF9BE;
-extern u8 *D_800BF860;
 #define UH(p, o) (*(u16 *)((u8 *)(p) + (o)))
 #define PP(p, o) (*(u8 **)((u8 *)(p) + (o)))
 void f_UpdateKujaraSummitHexagonGearMechanismActor(u8 *a)
