@@ -9140,7 +9140,64 @@ INCLUDE_ASM("asm/a00/nonmatchings/a00", f_UpdateCarriedChickFlight);
 
 INCLUDE_ASM("asm/a00/nonmatchings/a00", f_DeliverCarriedChickToNest);
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_CaptureLooseChickActor);
+#define W_5ed0(p, o) (*(u8 **)((u8 *)(p) + (o)))
+extern s16 D_800ED098;
+extern u8 **D_800E7E74;
+
+void f_CaptureLooseChickActor(u8 *a)
+{
+    s16 v[8];
+    u8 *g;
+    s32 k;
+    u8 **p;
+    u8 *q;
+
+    v[1] = U(W_5ed0(a, 0xC4), 0x2C);
+    v[3] = U(W_5ed0(a, 0xC4), 0x30);
+    v[5] = U(W_5ed0(a, 0xC4), 0x34);
+    func_80027144(W_5ed0(W_5ed0(a, 0xC4), 0x40), v, 0x400, 4);
+    func_80074590(0xC, 0, 0);
+    D_800ED098++;
+    p = D_800E7E74;
+    q = W_5ed0(a, 0xC4);
+    D_800E7E74 = p - 1;
+    p[-1] = q;
+    a[8]--;
+    a[9] = a[8];
+    H_f12c(a, 0x32) += U(W_5ed0(a, 0xC0), 2);
+    H_f12c(W_5ed0(a, 0xC0), 2) = 0;
+    H_f12c(a, 0x84) = 0x50;
+    H_f12c(a, 0x86) = 0xA0;
+    if (func_80077768(a[0x46] << 4, H_f12c(a, 0x56), 0) != 0) {
+        H_f12c(a, 0x44) = -0x800;
+        a[0x5F] = 1;
+    } else {
+        H_f12c(a, 0x44) = 0x800;
+        a[0x5F] = 0;
+    }
+    H_f12c(a, 0x4A) = -0x1800;
+    a[0xBF] = 1;
+    a[0x2B] = 0;
+    H_f12c(a, 0x48) = func_80083F50(H_f12c(a, 0x56)) >> 4;
+    H_f12c(a, 0x4C) = -func_80083E80(H_f12c(a, 0x56)) >> 4;
+    a[0] = 9;
+    a[0x29] = 0;
+    a[0x5E] = 1;
+    a[5] = 1;
+    a[6] = 0;
+    a[7] = 0;
+    g = D_800BF870_5a20;
+    if (g[0x1A2] == 0) {
+        k = 1 << a[3];
+        D_800BF841 = 1;
+        g[0x1A2] = k;
+        func_8006E1C0(8);
+        func_8006CBA8(a + 0x2C);
+        H_f12c(a, 0x60) = 1;
+    } else {
+        H_f12c(a, 0x60) = 0;
+    }
+}
 
 void f_UpdateLooseChickPickup(u8 *a);
 void f_DetachCarriedChickActor(u8 *a);
@@ -9909,7 +9966,6 @@ s32 f_UpdateSuspendedPickupChainGeometry(u8 *a)
     }
 }
 
-extern s16 D_800ED098;
 extern u16 D_801498C4[];
 void f_DrawSuspendedPickupChainSegment(u8 *a);
 
