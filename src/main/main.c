@@ -13175,7 +13175,51 @@ void f_ProjectTerrainProbeOntoAreaPlane(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", func_80047B5C);
+extern u8 *D_1F8001C8_3844;
+extern u16 D_1F8001A8;
+
+s32 func_80047B5C(u8 *a, s32 b)
+{
+    s32 idx;
+    s32 mask;
+    u8 *e;
+    u8 *q;
+    u8 *h;
+    s32 f;
+    s32 ang;
+
+    if (b != 0) {
+        mask = -3;
+        idx = U(D_1F8001E4, 6) >> 8;
+    } else {
+        mask = -13;
+        idx = D_1F8001E4[6];
+    }
+    h = D_1F8001E4;
+    e = D_1F8001D4 + U(h, 2) * 8 + (s16)idx * 8;
+    if (U(h, 0) & 1) {
+        s32 t = U(a, 0x32) - 0x80;
+
+        idx = U(e, 4) - t;
+        if (U(e, 6) < (u16)idx) {
+            D_1F8001A8 &= mask;
+            return 0;
+        }
+    }
+    q = D_1F8001C8_3844 + U(D_1F8001C8_3844 + e[0] * 2, 0) * 2;
+    ang = ratan2(H_f12c(q, 6) - H_f12c(q, 4), H_f12c(q, 2) - H_f12c(q, 0));
+    f = U(D_1F8001E4, 0);
+    D_1F8001A0_6940 = ang = -ang;
+    if (f & 0x10) {
+        D_1F8001A2 = ang;
+    } else {
+        D_1F8001A2 = (ang + 0x800) & 0xFFF;
+    }
+    if (b != 0) {
+        D_1F8001A2 = (D_1F8001A2 + 0x800) & 0xFFF;
+    }
+    return 1;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/main", f_FindAreaPlaneCollisionCell);
 
@@ -17986,7 +18030,6 @@ void f_ProbeTombaGroundTerrain(u8 *a)
 }
 
 extern u16 D_1F80019E;
-extern u16 D_1F8001A8;
 s32 f_ResolveTombaGroundTerrainContact(u8 *a)
 {
     s32 alt = 0;
