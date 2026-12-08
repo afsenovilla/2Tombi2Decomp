@@ -5199,7 +5199,62 @@ void f_UpdateCircusWellLidActor(u8 *a)
 
 INCLUDE_ASM("asm/a07/nonmatchings/a07", f_UpdateCircusSeesawActor);
 
-INCLUDE_ASM("asm/a07/nonmatchings/a07", f_InitializeCircusBridgeGearMechanism);
+typedef struct { u8 pad[0xC0]; u8 *parts[4]; } A196;
+extern s16 D_80133254[][4];
+extern u8 *func_8007AAE8();
+#define H(p,o) (*(s16 *)((u8 *)(p) + (o)))
+#define PT_de39(a,i) (((A196 *)(a))->parts[i])
+
+void f_InitializeCircusBridgeGearMechanism(u8 *a) {
+    s16 i;
+    u8 **p;
+    u8 **q;
+    s32 k;
+    a[8] = 4;
+    k = 4;
+    if (D_800ED098 < k) {
+        a[4] = 3;
+        return;
+    }
+    a[9] = k;
+    a[0xD] = k;
+    a[0xB] = 0;
+    for (i = 0; i < a[8]; i++) {
+        PT_de39(a,i) = func_8007AAE8();
+        H(PT_de39(a,i),6) = D_80133254[i][0];
+        H(PT_de39(a,i),0) = D_80133254[i][1];
+        H(PT_de39(a,i),2) = D_80133254[i][2];
+        H(PT_de39(a,i),4) = D_80133254[i][3];
+        H(PT_de39(a,i),8) = 0;
+        H(PT_de39(a,i),0xA) = 0;
+        H(PT_de39(a,i),0xC) = 0;
+        PT_de39(a,i)[0x3F] = 0x28;
+        func_80051B04(PT_de39(a,i), 0xC, i + 0x2C);
+    }
+    if (D_800BF9D6 >= 0xD) {
+        a[0x5E] = 1;
+        p = (u8 **)(a + 0xC0);
+        H(p[0],0xC) = 0;
+        H(p[1],0xC) = 0;
+        H(p[2],0xC) = 0;
+        H(p[3],0xC) = 0;
+        a[5] = 0xA;
+    } else {
+        a[0x5E] = 0;
+        q = (u8 **)(a + 0xC0);
+        H(q[0],0xC) = 0x400;
+        H(q[1],0xC) = -0x800;
+        H(q[2],0xC) = 0x800;
+        H(q[3],0xC) = -0x800;
+        a[5] = 0;
+    }
+    a[0] = 1;
+    H(a,0x80) = 0xC0;
+    H(a,0x82) = 0x180;
+    H(a,0x84) = 0x4C0;
+    H(a,0x86) = 0x4C0;
+    a[4]++;
+}
 
 void f_UpdateCircusBridgeGearMechanismHandoff(u8 *a) {
     s32 v;
