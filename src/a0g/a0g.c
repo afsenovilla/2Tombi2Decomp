@@ -469,7 +469,37 @@ void f_InitializeCourageTowerTombaState(void *arg0) {
     func_8003315C(arg0);
 }
 
-INCLUDE_ASM("asm/a0g/nonmatchings/a0g", f_UpdateCourageTowerAreaCamera);
+#define UH(p, o) (*(u16 *)((u8 *)(p) + (o)))
+#define W(p, o) (*(s32 *)((u8 *)(p) + (o)))
+#define P(p, o) (*(u8 **)((u8 *)(p) + (o)))
+extern s16 D_1F8000D0_8636[];
+
+void f_UpdateCourageTowerAreaCamera(u8 *a) {
+    u8 *g = D_800E7E80;
+    s16 *c;
+    s16 *c2;
+    s16 v;
+    switch (a[2]) {
+    case 0:
+        c = D_1F8000D0_8636;
+        H(a, 0x56) = 0;
+        c[0xF] = -0x6D6;
+        a[2]++;
+        c[1] = 0xD69;
+        c[5] = 0xE74;
+        c[3] = UH(g, 0x32) - 0xDC;
+    case 1:
+        func_8006E3F4(a, g + 0x2C);
+        v = UH(g, 0x36) - 0xED8;
+        if (v < 0) {
+            v = 0;
+        }
+        c2 = D_1F8000D0_8636;
+        c2[5] = 0xE74 - v / 2;
+        c2[3] = UH(g, 0x32) - 0xDC;
+        break;
+    }
+}
 
 extern u8 D_800BF816;
 extern s32 D_1F800184;
