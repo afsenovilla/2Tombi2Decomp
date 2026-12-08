@@ -14159,7 +14159,35 @@ void f_InitializeResidentRuntimeState(void) {
     srand(0x45);
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_InitializeRenderScratchTransforms);
+typedef struct {
+    s32 w0, w4, w8, wC, w10, w14;
+    s16 h18, h1A, h1C, h1E, h20, h22, h24, h26;
+    s32 m0[8];
+    s32 m1[8];
+} RS;
+extern s32 D_1F8000F8_95c0[];
+void f_SetIdentityMatrix(s32 *m);
+
+void f_InitializeRenderScratchTransforms(void) {
+    s32 *m = D_1F8000F8_95c0;
+    RS *r;
+    f_SetIdentityMatrix(m);
+    f_SetIdentityMatrix(m + 8);
+    r = (RS *)(m - 10);
+    r->wC = 0;
+    r->w10 = 0;
+    r->w14 = 0;
+    r->w0 = 0;
+    r->w4 = 0;
+    r->h18 = 0;
+    r->h1A = 0;
+    r->h1C = 0x1000;
+    r->h20 = 0;
+    r->h22 = 0;
+    r->h24 = 0;
+    r->h1E = -(D_801003F8 * 5);
+    r->w8 = r->h1E << 16;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/main", func_80050B08);
 
