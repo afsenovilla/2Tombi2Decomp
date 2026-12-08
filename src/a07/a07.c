@@ -5959,7 +5959,92 @@ void f_UpdateCircusNpcActor(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a07/nonmatchings/a07", func_8011FC50);
+typedef struct {
+    u8 b0, b1, b2, b3;
+    s16 x, y, z;
+    s16 w;
+    u8 pad[8];
+} Npc8011FC50;
+typedef struct { u8 pad[0xC]; s32 v[16]; } Arr8011FC50;
+extern Npc8011FC50 *D_80133B08[];
+static inline u8 *GS8011FC50(void)
+{
+    return (u8 *)&D_800BF870;
+}
+static inline s32 Spawn8011FC50(void)
+{
+    Npc8011FC50 *t = D_80133B08[GS8011FC50()[0x167]];
+    s32 i;
+    u8 *e;
+
+    for (i = 0; t->b0 != 0xFF; i++, t++) {
+        e = func_8007A980(3, 9, 0);
+        if (e == 0) {
+            return 0;
+        }
+        W_d1fb(e, 0x1C) = (s32)f_UpdateCircusNpcActor;
+        e[3] = t->b1 + (i - 0x80);
+        e[2] = 0x52;
+        H(e, 0x56) = t->w;
+        e[0x5F] = t->b0;
+        if ((e[0xBF] = t->b2) != 0xFF) {
+            e[0x28] |= 0x80;
+        }
+        W_d1fb(e, 0x14) = (s32)t;
+        if ((UH(GS8011FC50(), 0x5E6) & 0x80) && t->b1 != 0) {
+            e[0x7B] = 1;
+        } else {
+            e[0x7B] = 0x17;
+        }
+        H(e, 0x2E) = t->x;
+        H(e, 0x32) = t->y;
+        H(e, 0x36) = t->z;
+    }
+    return 1;
+}
+
+void func_8011FC50(u8 *a)
+{
+    s16 i;
+    u8 *g;
+
+    switch (a[4]) {
+    case 0:
+        if (D_800BF873 != 0) {
+            a[4] = 3;
+            break;
+        }
+        for (i = 0; i < 16; i++) {
+            ((Arr8011FC50 *)a)->v[i] = 0;
+        }
+        if (Spawn8011FC50() != 0) {
+            a[4]++;
+        }
+        break;
+    case 1:
+        g = (u8 *)&D_800BF870;
+        switch (g[0x169]) {
+        case 1:
+            if (D_800BF816 == 0) {
+                g[0x169] = 2;
+            }
+            break;
+        case 2:
+            g[0x169] = 3;
+            break;
+        case 3:
+            g[0x169] = 0;
+            Spawn8011FC50();
+            break;
+        }
+        break;
+    case 2:
+        break;
+    case 3:
+        func_8007ADD0(a);
+        break;
+    }
+}
 
 void func_80120004(u8 *a)
 {
