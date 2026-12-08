@@ -12893,7 +12893,30 @@ void f_SpawnWindmillCollapseDebrisPieces(u8 *a, u8 *b, s32 n)
     }
 }
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_AdvanceWindmillCollapseEffectPoint);
+void f_AdvanceWindmillCollapseEffectPoint(s16 *p, s32 flag, s32 sh) {
+    u8 *g = D_1F800218;
+    s16 dx, dz;
+    s32 ang, r, x, z;
+
+    dz = p[5] - M2C_FIELD(g, s16 *, 0x36);
+    dx = p[1] - M2C_FIELD(g, s16 *, 0x2E);
+    ang = (func_80085690(-dz, dx) + (M2C_FIELD(M2C_FIELD(g, u8 **, 0xC0), s16 *, 0x16) >> sh)) & 0xFFF;
+    r = func_80084080(dx * dx + dz * dz);
+    if (r < 0x262) {
+        r += 4;
+    }
+    x = (func_80083F50(ang) * r) >> 12;
+    z = (func_80083E80(ang) * r) >> 12;
+    p[1] = M2C_FIELD(g, s16 *, 0x2E) + x;
+    p[5] = M2C_FIELD(g, s16 *, 0x36) - z;
+    p[3] -= M2C_FIELD(M2C_FIELD(g, u8 **, 0xC0), s16 *, 0x16) >> 6;
+    if (p[3] < M2C_FIELD(g, s16 *, 0x32) + M2C_FIELD(M2C_FIELD(g, u8 **, 0xC0), s16 *, 2) - 0x12C) {
+        p[3] = M2C_FIELD(g, s16 *, 0x32) + M2C_FIELD(M2C_FIELD(g, u8 **, 0xC0), s16 *, 2) - 0x12C;
+    }
+    if (flag != 0) {
+        D_1F800184 = 1;
+    }
+}
 
 INCLUDE_ASM("asm/a00/nonmatchings/a00", f_AnimateWindmillCollapseOpening);
 
