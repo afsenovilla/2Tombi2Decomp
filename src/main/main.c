@@ -7100,7 +7100,35 @@ s32 f_GetPauseMenuEquipmentGroupRange(s32 g, s32 *start)
     return n;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_MovePauseMenuItemCursorDown);
+s32 f_MovePauseMenuItemCursorDown(u8 *m, s32 paged)
+{
+    s32 i;
+
+    if (m[0x1F] < m[0x22] - 1) {
+        if (f_GetPauseMenuItemAtCell(m, m[0x1F] + 1, m[0x1D]) >= 0) {
+            m[0x1F]++;
+            if (paged == 0) {
+                if (m[0x1F] >= m[0x1E] + 6) m[0x1E]++;
+            } else {
+                m[0x1E]++;
+            }
+            return 1;
+        }
+        if (f_GetPauseMenuItemAtCell(m, m[0x1F] + 2, m[0x1D]) >= 0) {
+            for (i = 0; i < 2; i++) {
+                m[0x1F]++;
+                if (paged == 0) {
+                    if (m[0x1F] >= m[0x1E] + 6) m[0x1E]++;
+                } else {
+                    m[0x1E]++;
+                }
+            }
+            return 1;
+        }
+        return 0;
+    }
+    return 0;
+}
 
 s32 f_PagePauseMenuItemCursorDown(void *p)
 {
