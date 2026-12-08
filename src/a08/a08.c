@@ -6106,7 +6106,76 @@ void func_80120848(void) {
     func_8005019C(&r, 7, 1, 1);
 }
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_80120998);
+extern u8 D_800BFA4F;
+extern u8 D_80145430[];
+extern u8 D_80145448[];
+extern u8 D_80145460[];
+extern u8 D_80145478[];
+
+s32 func_80120998(u8 *a) {
+    s32 s;
+    switch (a[6]) {
+    case 0:
+        a[6] = 1;
+        H(a,0x42) = 4;
+    case 1:
+        s = H(a,0x42);
+        if (s == 4) {
+            if (D_800BFA4F & 1) {
+                a[6]++;
+                func_80040CDC(a, 0, D_80145430);
+                a[0x70] = 1;
+                if (D_1F800137 == 0) {
+                    func_80042354(1, 3);
+                }
+            }
+        } else if (s == 3) {
+            if (D_800BFA4F & 2) {
+                a[6]++;
+                func_80040CDC(a, 0, D_80145448);
+                a[0x70] = 1;
+                if (D_1F800137 == 0) {
+                    func_80042354(1, 3);
+                }
+            }
+        } else if (s == 2) {
+            if (D_800BFA4F & 4) {
+                a[6]++;
+                func_80040CDC(a, 0, D_80145460);
+                a[0x70] = 1;
+                if (D_1F800137 == 0) {
+                    func_80042354(1, 3);
+                }
+            }
+        } else if (s == 1) {
+            if (D_800BFA4F & 8) {
+                a[6] += 2;
+                func_80040CDC(a, 0, D_80145478);
+                a[0x70] = s;
+                if (D_1F800137 == 0) {
+                    func_80042354(1, 3);
+                }
+            }
+        } else {
+            a[6] = 0;
+            return 1;
+        }
+        H(a,0x42)--;
+        break;
+    case 2:
+        func_80041098(a);
+        if (a[0x70] != 0xFF) return 0;
+        a[6]--;
+        break;
+    case 3:
+        func_80041098(a);
+        if (a[0x70] != 0xFF) return 0;
+        a[6] = 0;
+        func_80042310();
+        return 1;
+    }
+    return 0;
+}
 
 extern u8 D_8014005C[];
 extern u8 D_800BF938;
@@ -6115,7 +6184,6 @@ extern u8 D_800E807E_77d6;
 extern u8 *D_800A29B4;
 extern u8 D_1F800136;
 extern u8 *D_1F800138_5432;
-extern u8 D_800BFA4F;
 /* func_800737F8, inlined */
 static inline void draw_name(u8 *name)
 {
