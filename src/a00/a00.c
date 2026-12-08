@@ -8643,7 +8643,35 @@ s32 f_SelectFeedChicksActorIdleDuration(void) {
     return 0xD2;
 }
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_CheckFeedChicksActorRoutePointDistance);
+extern u16 *D_80149460_df74[];
+
+s32 f_CheckFeedChicksActorRoutePointDistance(u8 *a, s32 flags, s32 limit)
+{
+    u16 *t;
+    s16 dx, dy, dz;
+    s32 d;
+    s16 ty;
+
+    t = D_80149460_df74[a[3]];
+    t += H_f12c(a, 0x6C) * 3;
+    dx = *t++;
+    dy = t[0];
+    dz = t[1];
+    ty = dy - U(a, 0x32);
+    dy = ty;
+    dx -= U(a, 0x2E);
+    dz -= U(a, 0x36);
+    if (flags & 1) {
+        dy = ty - 0xC8;
+    }
+    d = func_80084080(dx * dx + dy * dy + dz * dz);
+    if (flags & 2) {
+        H_f12c(a, 0x48) = (dx << 8) / d;
+        H_f12c(a, 0x4A) = (dy << 8) / d;
+        H_f12c(a, 0x4C) = (dz << 8) / d;
+    }
+    return d < limit;
+}
 
 void f_UpdateFeedChicksSceneActorPhase1(u8 *a) {
     if (a[6] == 0) {
