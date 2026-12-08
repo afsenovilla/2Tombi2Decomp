@@ -13206,7 +13206,36 @@ s32 func_8013A630(u8 *a)
     return 0;
 }
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", f_RunTooDarkToSeeNpcArrivalMotion);
+s32 f_RunTooDarkToSeeNpcArrivalMotion(u8 *a)
+{
+    switch (a[0x78]) {
+    case 0:
+        a[0x78] = 1;
+        func_80041768(a, 0x63, 0);
+        H(a, 0x4A) = -0x1800;
+        H(a, 0x50) = 0x200;
+        break;
+    case 1:
+        W_d1fb(a, 0x30) += H(a, 0x4A) << 8;
+        UH(a, 0x36) -= 8;
+        UH(a, 0x4A) += UH(a, 0x50);
+        if (H(a, 0x4A) > 0) {
+            a[0x78]++;
+            func_80041768(a, 0x64, 8);
+        }
+        break;
+    case 2:
+        W_d1fb(a, 0x30) += H(a, 0x4A) << 8;
+        UH(a, 0x36) -= 8;
+        UH(a, 0x4A) += UH(a, 0x50);
+        if (H(a, 0x32) >= -0xF1E) {
+            H(a, 0x32) = -0xF1E;
+            return 1;
+        }
+        break;
+    }
+    return 0;
+}
 
 extern s32 D_800BF854;
 extern u8 D_800BFB04;
