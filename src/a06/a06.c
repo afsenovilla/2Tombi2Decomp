@@ -6202,7 +6202,34 @@ s32 func_8011D748(u8 *a) {
     return 0;
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_8011D810);
+s32 func_8011D810(u8 *a) {
+    switch (a[7]) {
+    case 0:
+        a[7] = 1;
+        H(a, 0x40) = 4;
+        break;
+    case 1:
+        if (a[0x46] == 0) {
+            UH(P_7be1(a, 0xC0), 0xC) -= 0x100;
+        } else {
+            UH(P_7be1(a, 0xC0), 0xC) += 0x100;
+        }
+        if (--H(a, 0x40) == 0) {
+            a[7]++;
+        }
+        break;
+    case 2:
+        if (a[0x46] == 0) {
+            H(a, 0x44) = 0x40;
+        } else {
+            H(a, 0x44) = -0x40;
+        }
+        return 1;
+    default:
+        return 0;
+    }
+    return 0;
+}
 
 typedef struct { u8 pad[0x48]; s32 unk48; } AreaState808;
 extern s8 D_1F80017C[];
