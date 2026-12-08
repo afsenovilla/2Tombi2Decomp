@@ -4795,7 +4795,82 @@ void f_UpdatePipeAreaTrolleyCutscene(u8 *a) {
     }
 }
 
-INCLUDE_ASM("asm/a01/nonmatchings/a01", func_80114E50);
+typedef struct { s16 x, y, z, pad; } SV;
+#define SPAD ((u8 *)0x1F800000)
+extern u8 D_1F800000_88c4[];
+extern u16 D_1F8000C0_f634[];
+
+void func_80114E50(u8 *a)
+{
+    SV q[4];
+    u8 *s;
+    u8 *c;
+    s16 n;
+    s16 i;
+    s32 v;
+    s32 w;
+    s32 d;
+    u16 x;
+    u8 *sp = SPAD;
+
+    if (D_1F800207_9c67 != 10) {
+        return;
+    }
+    if (U(a, 4) != 0x101) {
+        return;
+    }
+    D_1F8000C0_f634[0] = U(P(a, 0xC0), 0x2C);
+    D_1F8000C0_f634[1] = U(P(a, 0xC0), 0x30) - 0x20;
+    D_1F8000C0_f634[2] = U(P(a, 0xC0), 0x34);
+    func_80084470(D_1F8000D0_b839 + 0x28, D_1F8000C0_f634, D_1F800000_88c4 + 0x14);
+    s = D_1F800000_88c4;
+    c = D_1F8000D0_b839;
+    W(s, 0x14) += W(c, 0x3C);
+    W(s, 0x18) += W(c, 0x40);
+    W(s, 0x1C) += W(c, 0x44);
+    func_80084660(D_1F8000D0_b839 + 0x28);
+    func_80084690(D_1F800000_88c4);
+    sp[7] = 0x2D;
+    H(sp, 0x16) = 0xF;
+    H(sp, 0xE) = 0x3E3F;
+    H(sp, 0xC) = -0x3000;
+    H(sp, 0x14) = -0x2FE8;
+    H(sp, 0x1C) = -0x2800;
+    H(sp, 0x24) = -0x27E8;
+    if (a[6] == 0 && (x = D_1F800160_3621, (s16)D_1F800160_3621 >= 0x46E7)) {
+        v = U(a, 0x2E) - x;
+    } else {
+        v = U(a, 0x2E) - 0x46E6;
+    }
+    {
+    s32 vs = (s16)v;
+    d = 0x18;
+    n = vs / d;
+    }
+    do {
+        i = 0;
+    } while (0);
+    w = 0x18;
+    q[0].y = -0xC;
+    q[1].y = -0xC;
+    q[0].x = 0;
+    q[1].x = w;
+    q[2].x = 0;
+    q[3].x = w;
+    q[2].y = 0xC;
+    q[3].y = 0xC;
+    q[0].z = 0;
+    q[1].z = 0;
+    q[2].z = 0;
+    q[3].z = 0;
+    for (; i < n; i++) {
+        func_8003B320(sp, q, 0);
+        q[0].x -= w;
+        q[1].x -= w;
+        q[2].x -= w;
+        q[3].x -= w;
+    }
+}
 
 typedef struct { s32 x, y, z; } P3;
 typedef struct { u8 pad[0x2C]; P3 pos; } Part;
