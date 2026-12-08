@@ -19560,7 +19560,52 @@ void f_DrawSuspendedPickupChainSegment(u8 *a) {
     func_8003CCA4(a);
 }
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_DrawCurvedSupportSegments);
+typedef struct { s16 vx, vy, vz, pad; } CSV;
+typedef struct {
+    u8 pad[0x60];
+    s16 pts[16];
+} CurvedSupportD;
+
+void f_DrawCurvedSupportSegments(u8 *a)
+{
+    u8 *a_p = a;
+    CSV buf[2];
+    CSV *p = &buf[0];
+    CSV *n = &buf[1];
+    CSV *t;
+    s32 i;
+
+    switch (a_p[3]) {
+    case 0:
+        p->vx = ((CurvedSupportD *)a_p)->pts[0];
+        p->vz = U(a_p, 0x36);
+        break;
+    case 1:
+    case 2:
+        p->vx = U(a_p, 0x2E);
+        p->vz = ((CurvedSupportD *)a_p)->pts[0];
+        break;
+    }
+    p->vy = ((CurvedSupportD *)a_p)->pts[1];
+    for (i = 1; i < 8; i++) {
+        switch (a_p[3]) {
+        case 0:
+            n->vx = ((CurvedSupportD *)a_p)->pts[i * 2];
+            n->vz = U(a_p, 0x36);
+            break;
+        case 1:
+        case 2:
+            n->vx = U(a_p, 0x2E);
+            n->vz = ((CurvedSupportD *)a_p)->pts[i * 2];
+            break;
+        }
+        n->vy = ((CurvedSupportD *)a_p)->pts[i * 2 + 1];
+        f_DrawA00GouraudRibbonSegment(p, n);
+        t = p;
+        p = n;
+        n = t;
+    }
+}
 
 void func_8013EBA0(u8 *a, u8 *z, u8 *c, s32 x)
 {
