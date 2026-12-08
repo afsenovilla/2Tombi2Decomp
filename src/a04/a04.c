@@ -9040,7 +9040,41 @@ INCLUDE_ASM("asm/a04/nonmatchings/a04", func_8012E87C);
 
 INCLUDE_ASM("asm/a04/nonmatchings/a04", func_8012E9EC);
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", func_8012EAF4);
+s32 func_8012EAF4(u8 *a, s32 lim) {
+    switch (a[7]) {
+    case 0:
+        if (H(a, 0x44) >= (s16)lim) {
+            H(a, 0x44) = lim;
+            a[7]++;
+        }
+    case 1:
+        func_80049760(a);
+        UH(a, 0x60) = D_1F8001A0_6940;
+        W(a, 0x30) += H(a, 0x4A) * H(a, 0x44);
+        func_8004954C(a, H(a, 0x64), 0);
+        if (H(a, 0x4A) > 0) {
+            if (a[0x29] & 1) {
+                return 1;
+            }
+            if (func_80049250(a, 0, H(a, 0x66)) == 1) {
+                return 1;
+            }
+        } else {
+            if (a[0x29] & 0x80) {
+                return 1;
+            }
+            if (func_800493E8(a, 0, (s16)-UH(a, 0x66)) != 0) {
+                return 1;
+            }
+        }
+        UH(a, 0x40) -= H(a, 0x44) >> 8;
+        if (H(a, 0x40) < 0) {
+            return 2;
+        }
+        break;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/a04/nonmatchings/a04", func_8012EC48);
 
