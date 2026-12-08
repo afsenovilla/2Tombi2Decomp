@@ -13321,7 +13321,50 @@ damp:
     }
 }
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_UpdateAquaticPlantShapeTransition);
+#define W_5ed0(p, o) (*(u8 **)((u8 *)(p) + (o)))
+
+void f_UpdateAquaticPlantShapeTransition(u8 *a)
+{
+    s8 snd;
+
+    U(W_5ed0(a, 0xC0), 0x38) += U(a, 0x4E);
+    U(W_5ed0(a, 0xC0), 0x3A) += U(a, 0x50);
+    snd = 0;
+    switch (a[6]) {
+    case 0:
+        if (U(W_5ed0(a, 0xC0), 0x38) >= H_f12c(a, 0x64)) {
+            U(W_5ed0(a, 0xC0), 0x38) = U(a, 0x64);
+            U(W_5ed0(a, 0xC0), 0x3A) = U(a, 0x66);
+            f_ConfigureAquaticPlantMotion(a, 1);
+            a[5] = 3;
+            a[6] = 1;
+        } else if (U(W_5ed0(a, 0xC0), 0x38) >= 0xE00 && H_f12c(a, 0x6A) != 0) {
+            snd = 4;
+            H_f12c(a, 0x6A) = 0;
+        }
+        break;
+    case 1:
+        if (H_f12c(a, 0x64) >= U(W_5ed0(a, 0xC0), 0x38)) {
+            U(W_5ed0(a, 0xC0), 0x38) = U(a, 0x64);
+            U(W_5ed0(a, 0xC0), 0x3A) = U(a, 0x66);
+            f_ConfigureAquaticPlantMotion(a, 1);
+            a[5] = 3;
+            a[6] = 0;
+        } else if (U(W_5ed0(a, 0xC0), 0x38) < 0xE00 && H_f12c(a, 0x6A) == 0) {
+            snd = 5;
+            do {
+                H_f12c(a, 0x6A) = 1;
+            } while (0);
+        }
+        break;
+    }
+    if (snd != 0) {
+        func_80051B04(W_5ed0(a, 0xC0), 0xC, snd);
+    }
+    U(W_5ed0(a, 0xC0), 0x3C) = U(W_5ed0(a, 0xC0), 0x38);
+    f_UpdateAquaticPlantCollisionBounds(a);
+    f_ClassifyAquaticPlantContact(a);
+}
 
 extern u8 D_800E7E80[];
 void f_UpdateAquaticPlantGrabMotion(u8 *a)
