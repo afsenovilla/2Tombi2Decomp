@@ -12807,7 +12807,99 @@ void func_8012E82C(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_8012EA68);
+extern u8 D_80146208[];
+void func_80117628();
+
+void func_8012EA68(u8 *a)
+{
+    u8 *w = a + 0x60;
+
+    switch (a[4]) {
+    case 0:
+        if (a[3] < 3 && (D_800BFA42 & 0x80)) {
+            a[4] = 3;
+            break;
+        }
+        a[0xB] = 0x20;
+        *(void **)(a + 0x18) = func_80117628;
+        H(w, 4) = 0xC8;
+        H(w, 6) = 0xC8;
+        w[0] = 0;
+        w[1] = 0;
+        w[2] = 0;
+        w[3] = 0;
+        H(w, 8) = 0;
+        H(a, 0x80) = 0x46;
+        H(a, 0x82) = 0x8C;
+        H(a, 0x84) = UH(w, 4) + 0x40;
+        H(a, 0x86) = UH(w, 4) + 0x1D0;
+        a[0] = 1;
+        a[4] = 1;
+        a[0x29] = 0;
+        H(a, 0x44) = 0;
+        func_80122C70(a);
+        a[0x2A] = D_80146208[a[3]];
+        break;
+    case 1:
+        if (a[3] < 3) {
+            switch (a[5]) {
+            case 0:
+                if (D_800BFA42 == 0) {
+                    func_8012E82C(a);
+                } else {
+                    a[0x29] = 0;
+                    a[5]++;
+                }
+                break;
+            case 1:
+                func_8012E82C(a);
+                if ((a[3] + 1) * 2 == D_800BFA42) {
+                    a[4] = 2;
+                    a[5] = 0;
+                    a[0x29] = 2;
+                }
+                break;
+            }
+        } else {
+            func_8012E82C(a);
+        }
+        func_8012E6CC(a);
+        func_8012E168(a);
+        break;
+    case 2:
+        switch (a[5]) {
+        case 0:
+            H(w, 8) += 0x199;
+            if (H(w, 8) >= 0x1000) {
+                H(a, 0x40) = 0x14;
+                a[5]++;
+            }
+            break;
+        case 1:
+            if (--H(a, 0x40) == 0) {
+                D_800BFA42 = a[3] * 2 + 4;
+                if (a[3] == 2) {
+                    H(a, 0x40) = 0x14;
+                    a[5]++;
+                } else {
+                    a[4] = 3;
+                }
+            }
+            break;
+        case 2:
+            if (--H(a, 0x40) == 0) {
+                D_800BFA42 = 0x80;
+                a[4] = 3;
+            }
+            break;
+        }
+        func_8007778C(a);
+        break;
+    case 3:
+        func_8007A624(a);
+        break;
+    }
+}
 
 s32 func_8012ED44(u8 *a)
 {
