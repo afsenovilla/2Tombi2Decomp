@@ -1621,7 +1621,38 @@ void func_80110E20(void *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", func_80110E88);
+#define W(p, o) (*(s32 *)((u8 *)(p) + (o)))
+#define P_7be1(p, o) (*(u8 **)((u8 *)(p) + (o)))
+extern s32 func_8001F40C();
+
+void func_80110E88(u8 *a, u8 *b) {
+    s32 r = func_8001F40C(a, b, 1);
+    if (r < 0) {
+        return;
+    }
+    if (a[0x164] == 0xC) {
+        func_8001FF7C(a, b, r, 4);
+    } else if (b[0x5E] == 1 && r == 3 && a[0] == 1) {
+        if (H(a, 0x16E) == 0) {
+            return;
+        }
+        if (D_1F800137_104c != 0) {
+            return;
+        }
+        if (UH(a, 0x17E) & 0x200) {
+            return;
+        }
+        a[0] |= 2;
+        b[0] = 2;
+        b[0x5E] = 2;
+        a[5] = 0x18;
+        a[6] = 0;
+        a[7] = 0;
+    } else {
+        func_8001FF7C(a, b, r, 1);
+    }
+    D_1F800182_5650 = 0;
+}
 
 void func_80110F88(s32 arg0, M2C_UNK arg1) {
     if (func_80022F04() != 0) {
