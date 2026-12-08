@@ -20674,10 +20674,81 @@ s32 f_IsTownCreatureOutsideActiveRegion(u8 *a) {
     return k != f_ClassifyTownCreatureWorldRegion(a[0x2A], a + 0x2C);
 }
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_InitializeTownCreatureActor);
+typedef struct {
+    s16 f0;
+    u16 f2;
+    u8 b4, b5, b6, b7;
+    u8 pad8[0x14];
+    s16 f1C;
+    s16 f1E;
+} TownCreatureExt;
+extern u8 D_8014BE14[];
+extern u16 D_1F8001A0_6940;
+
+void f_InitializeTownCreatureActor(u8 *a)
+{
+    TownCreatureExt *p = (TownCreatureExt *)(a + 0x60);
+    u8 *t;
+    u32 f;
+    u16 v, w;
+
+    if (D_800ED098 < 0x12) {
+        a[9] = 0;
+        a[4] = 3;
+        return;
+    }
+    a[0xD] = 0;
+    a[9] = 0x12;
+    t = D_800ECF58_742e;
+    func_800519E0(a, 0x12, W_d1fb(t, 0x58), D_8014BE14);
+    W_d1fb(a, 0x3C) = W_d1fb(t, 0x5C);
+    if (func_8004766C(a) == 0) {
+        a[4] = 3;
+        return;
+    }
+    func_80049674(a);
+    v = D_1F8001A0_6940;
+    w = D_1F8001A2;
+    H_f12c(a, 0x54) = 0;
+    H_f12c(a, 0x58) = w;
+    H_f12c(a, 0x56) = v;
+    H_f12c(a, 0x60) = v;
+    p->b4 = 0;
+    p->f2 = 0;
+    f = U(a, 0x60);
+    f -= func_800782B0(a + 0x2C, D_1F800160_71b4, D_1F800164_d75f);
+    f += 0x400;
+    f &= 0xFFF;
+    f = f > 0x800;
+    if (f) {
+        p->f2 |= 1;
+    } else {
+        p->f2 &= ~1;
+    }
+    a[0x5F] = 0;
+    __asm__ volatile("");
+    a[0x1B] &= 0xBF;
+    __asm__ volatile("");
+    a[0x2B] = 0;
+    __asm__ volatile("");
+    H_f12c(a, 4) = 1;
+    p->b6 = a[3];
+    a[0] = 1;
+    f_SetTownCreatureAnimation(a, 1, 0);
+    H_f12c(a, 0xBC) = 0x1000;
+    H_f12c(a, 0xBA) = 0x1000;
+    H_f12c(a, 0xB8) = 0x1000;
+    H_f12c(a, 0x80) = 0x38;
+    H_f12c(a, 0x82) = 0x70;
+    H_f12c(a, 0x84) = 0x8C;
+    H_f12c(a, 0x4E) = 0;
+    H_f12c(a, 0x50) = 0;
+    H_f12c(a, 0x86) = 0xF0;
+    p->f1C = 0;
+    p->f1E = 0;
+}
 
 #define HU(p, o) (*(u16 *)((u8 *)(p) + (o)))
-extern u16 D_1F8001A0_6940;
 s32 f_UpdateTownCreatureTerrainContact(u8 *a) {
     u8 *q;
     s16 res;
