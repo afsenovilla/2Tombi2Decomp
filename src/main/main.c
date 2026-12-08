@@ -10653,7 +10653,107 @@ typedef struct { PTag_F264 tag; u32 code[2]; } DrMode_F264;
 #define setaddr_(p, _addr) (((PTag_F264 *)(p))->addr = (u32)(_addr))
 #define getaddr_(p) (u32)(((PTag_F264 *)(p))->addr)
 #define addPrim_(ot, p) setaddr_(p, getaddr_(ot)), setaddr_(ot, p)
-INCLUDE_ASM("asm/main/nonmatchings/main", f_UpdateAndDrawAreaTransitionStripCollapse);
+typedef struct { unsigned addr : 24; unsigned len : 8; } PTag_EBE0;
+typedef struct { PTag_EBE0 tag; u32 code[2]; } DrMode_EBE0;
+typedef struct { PTag_EBE0 tag; u8 r0, g0, b0, code; s16 x0, y0; u8 u0, v0; u16 clut; s16 w, h; } Sprt_EBE0;
+#define setaddr_EBE0(p, _addr) (((PTag_EBE0 *)(p))->addr = (u32)(_addr))
+#define getaddr_EBE0(p) (u32)(((PTag_EBE0 *)(p))->addr)
+#define addPrim_EBE0(ot, p) setaddr_EBE0(p, getaddr_EBE0(ot)), setaddr_EBE0(ot, p)
+
+s32 f_UpdateAndDrawAreaTransitionStripCollapse(void)
+{
+    u8 *p;
+    u8 *q;
+    s32 ret;
+    s32 j;
+    s32 i;
+    s32 c;
+    s32 tx;
+    s32 x;
+    s32 t;
+    s32 col;
+
+    f_DrawAreaTransitionWarpedFrameStrips();
+    if (D_1F800098_bca3 == 0) {
+        D_1F800094_b6b7 += 2;
+        if (D_1F800094_b6b7 >= 0x100) {
+            D_1F800098_bca3 = 1;
+        }
+    } else if (D_1F800094_b6b7 > 0) {
+        D_1F800094_b6b7 -= 2;
+    }
+    D_1F80008C_f832 = D_1F800090_e8ac - 30;
+    if (D_1F80008C_f832 >= 0x100) {
+        D_1F80008C_f832 = 0xFF;
+    } else if (D_1F80008C_f832 < 0) {
+        D_1F80008C_f832 = 0;
+    }
+    if (D_1F800090_e8ac++ >= 0x1A4) {
+        ret = 1;
+        D_800A3B0C_b8ee = 0;
+    } else {
+        ret = 0;
+    }
+    for (j = 0; j < 2; j++) {
+        if (j == 0) {
+            c = D_1F80008C_f832 >> 1;
+        } else {
+            c = (0x100 - D_1F80008C_f832) >> 1;
+        }
+        col = (c << 16) | (c << 8) | c;
+        for (i = 0, t = 0, x = 0; i < 3; t += 0x40, i++, x += 0x80) {
+            p = D_800BF544_37fb;
+            *(s32 *)(p + 4) = col;
+            *(s32 *)(p + 0x10) = 0x1000080;
+            ((Sprt_EBE0 *)p)->y0 = 0;
+            if (j == 0) {
+                *(s32 *)(p + 0xC) = 0x7FE80000;
+                if (i == 0) {
+                    ((Sprt_EBE0 *)p)->u0 = 0x40;
+                    ((Sprt_EBE0 *)p)->w = 0x40;
+                    ((Sprt_EBE0 *)p)->x0 = 0;
+                } else {
+                    ((Sprt_EBE0 *)p)->x0 = x - 0x40;
+                }
+            } else {
+                *(s32 *)(p + 0xC) = 0x7FA80000;
+                ((Sprt_EBE0 *)p)->x0 = x;
+            }
+            SetSprt(p);
+            if (j == 0) {
+                SetSemiTrans(p, 1);
+            } else {
+                SetSemiTrans(p, 0);
+            }
+            AddPrim(g_RenderOrderingTables, p);
+            p += sizeof(Sprt_EBE0);
+            D_800BF544_37fb = p;
+            if (j == 0) {
+                tx = t + 0x2C0;
+            } else {
+                tx = t + 0x240;
+            }
+            do {
+            p = D_800BF544_37fb;
+            SetDrawMode(p, 1, 1, getTPage_(1, 1, tx, 0x100), 0);
+            AddPrim(g_RenderOrderingTables, p);
+            p += sizeof(DrMode_EBE0);
+            D_800BF544_37fb = p;
+            } while (0);
+        }
+    }
+    switch (D_800A3B0C_b8ee) {
+    case 1:
+    case 2:
+        q = D_800BF544_37fb;
+        SetDrawStp(q, 1);
+        addPrim_EBE0(g_RenderOrderingTables + 0x7FF, q);
+        q += sizeof(DrMode_EBE0);
+        D_800BF544_37fb = q;
+        break;
+    }
+    return ret;
+}
 
 void f_DrawActiveWorldActors(void)
 {
