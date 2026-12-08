@@ -1141,7 +1141,51 @@ void func_8010DEF0(u8 *a, u8 *b)
     }
 }
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", func_8010E0FC);
+extern s8 D_1F800182[];
+extern u8 D_1F800183;
+extern u8 **D_1F800154;
+extern u8 D_1F80015C;
+extern u8 **D_1F80013C;
+extern u8 D_1F800144;
+#define SCAN_LIST(e)                                     \
+    {                                                    \
+        u8 **m;                                          \
+        u8 *o;                                           \
+        *(u8 *)D_1F800182 = D_1F800144;                        \
+        m = D_1F80013C;                                  \
+        while (*(u8 *)D_1F800182 != 0) {                        \
+            o = *m;                                      \
+            (*(u8 *)D_1F800182)--;                                \
+            m++;                                         \
+            if ((o[0] & 1) && o[2] == 8) {               \
+                func_8002423C(e, o);                     \
+            }                                            \
+        }                                                \
+    }
+
+void func_8010E0FC(void) {
+    u8 **l = D_1F800154;
+    u8 *e;
+    D_1F800183 = D_1F80015C;
+    while (D_1F800183 != 0) {
+        e = *l;
+        D_1F800183--;
+        l++;
+        if (!(e[0] & 2)) {
+            switch (e[2]) {
+            case 1:
+                if (e[3] == 1) {
+                    SCAN_LIST(e);
+                }
+                break;
+            case 0:
+            case 4:
+                SCAN_LIST(e);
+                break;
+            }
+        }
+    }
+}
 
 INCLUDE_ASM("asm/a04/nonmatchings/a04", func_8010E2D0);
 
@@ -1214,7 +1258,6 @@ INCLUDE_ASM("asm/a04/nonmatchings/a04", func_8010F1CC);
 INCLUDE_ASM("asm/a04/nonmatchings/a04", func_8010F75C);
 
 extern s16 D_1F800144_138c;
-extern u8 **D_1F80013C;
 extern u8 *D_800F2738;
 /* func_80110BD0, inlined */
 static inline void inl_80110BD0(u8 *a, u8 *b)
@@ -1585,7 +1628,6 @@ void func_80110E20(void *arg0) {
 
 INCLUDE_ASM("asm/a04/nonmatchings/a04", func_80110E88);
 
-extern s8 D_1F800182[];
 void func_80110F88(s32 arg0, M2C_UNK arg1) {
     if (func_80022F04() != 0) {
         func_8001DC9C(arg0, arg1, 0, 5);
@@ -1785,7 +1827,6 @@ void func_80111560(u8 *a, u8 *b) {
 
 INCLUDE_ASM("asm/a04/nonmatchings/a04", func_801115D0);
 
-extern u8 D_1F800144;
 void func_80111710(u8 *a)
 {
     u8 **l = D_1F80013C;
