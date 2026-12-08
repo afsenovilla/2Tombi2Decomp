@@ -11546,7 +11546,56 @@ void f_UpdateKujarasFavoriteRewardEmergence(u8 *a) {
     func_80051844(a);
 }
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", f_UpdateKujarasFavoriteRewardIdleHover);
+#define H(p,o) (*(s16 *)((u8 *)(p) + (o)))
+#define U(p,o) (*(u16 *)((u8 *)(p) + (o)))
+#define W(p,o) (*(s32 *)((u8 *)(p) + (o)))
+
+void f_UpdateKujarasFavoriteRewardIdleHover(u8 *a) {
+    s32 d;
+    s32 t;
+    s32 u;
+    switch (a[5]) {
+    case 0:
+        H(a,0xB8) = 0x1C00;
+        H(a,0xBA) = 0x1C00;
+        H(a,0xBC) = 0x1C00;
+        H(a,0x80) = 0x50;
+        H(a,0x82) = 0xA0;
+        H(a,0x84) = 0xA0;
+        a[5] = 1;
+        a[0x5E] = 0;
+        H(a,0x4E) = 0;
+        H(a,0x86) = 0xAE;
+    case 1:
+        if (++H(a,0x4E) >= 0x20) {
+            a[5]++;
+        }
+        break;
+    case 2:
+        if (--H(a,0x4E) < -0x1F) {
+            a[5]++;
+        }
+        break;
+    case 3:
+        if (++H(a,0x4E) >= 0) {
+            a[5] = 1;
+        }
+        break;
+    }
+    H(a,0x32) = U(a,0x62);
+    d = -0x2B76 - H(a,0x62);
+    u = func_80083F50(H(a,0x4E)) * d;
+    H(a,0x2E) = U(a,0x60);
+    H(a,0x36) = U(a,0x64);
+    W(a,0x30) += u << 4;
+    t = (func_80083E80(H(a,0x4E)) * d) >> 4;
+    W(a,0x2C) += H(a,0x48) * t;
+    W(a,0x34) += H(a,0x4C) * t;
+    H(*(u8 **)(a + 0xC4),0xC) = -H(a,0x4E);
+    if (func_800778E4(a, (s16)(*(u16 *)D_1F800162 - U(a,0x32))) != 0) {
+        func_80051844(a);
+    }
+}
 
 INCLUDE_ASM("asm/a04/nonmatchings/a04", f_RunKujarasFavoriteLiftDeliverySequence);
 
