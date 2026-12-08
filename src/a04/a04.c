@@ -1650,7 +1650,37 @@ void func_80111320(u8 *a, u8 *b) {
     }
 }
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", func_80111398);
+#define W(p, o) (*(s32 *)((u8 *)(p) + (o)))
+#define PP(p, o) (*(u8 **)((u8 *)(p) + (o)))
+
+void func_80111398(u8 *t, u8 *b)
+{
+    s32 r = func_8001F650(t, b, W(b, 0xC0));
+
+    if (r == 1 && D_1F800137_104c == 0 && t[0x16A] == 8 && (UH(t, 0x17E) & 0x30)) {
+        if (t[0x147] == (t[0x5F] & 1)) {
+            H(t, 0x156) = 0x28;
+            H(t, 0x152) = UH(b, 0x80) + UH(t, 0x80) - 0xC;
+            t[0x164] = r;
+            t[0x15C] = 0;
+            PP(t, 0x158) = b;
+            W(t, 0x10) = W(b, 0xC0);
+            t[0x145] = 0;
+            t[5] = 4;
+            t[0x144] = 0;
+            H(t, 0x44) = 0;
+            t[6] = 0;
+            t[7] = 0;
+            D_800BF81E = 0;
+            func_80074590(5, 0, 0);
+            D_1F800182_5650 = 0;
+        } else if (t[0x147] == 0) {
+            H(t, 0x44) = 0x1400;
+        } else {
+            H(t, 0x44) = -0x1400;
+        }
+    }
+}
 
 s32 func_801114A0(s32 arg0, s32 arg1) {
     return func_8010DB48(arg0, arg1, M2C_FIELD(arg1, s32 *, 0xC0));
