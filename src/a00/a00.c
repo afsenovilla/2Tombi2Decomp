@@ -10612,7 +10612,46 @@ void f_EmitWindmillCollapseParticles(u8 *a, s32 dense)
     }
 }
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_SpawnWindmillCollapseDebrisPieces);
+u8 *func_8007B26C();
+
+void f_SpawnWindmillCollapseDebrisPieces(u8 *a, u8 *b, s32 n)
+{
+    s16 v[8];
+    s16 ang;
+    s16 dx, dz;
+    s32 i;
+    u8 *c;
+    u8 *e;
+
+    a += H_f12c(b, 6) * 4;
+    ang = U(W_d1fb(a, 0xC0), 0xA) - 0x100;
+    i = 0;
+    dx = (func_80083F50(ang) * 100) >> 12;
+    dz = -(func_80083E80(ang) * 100) >> 12;
+    for (; i < 8; i++) {
+        if (i >= n) {
+            break;
+        }
+        c = func_8007B26C();
+        if (c == 0) {
+            break;
+        }
+        c[1] = 0;
+        c[2] = i;
+        H_f12c(c, 0x1E) = U(b, 0x2C) + dx - 0x78 + i * 0x1E;
+        H_f12c(c, 0x22) = U(b, 0x30);
+        H_f12c(c, 0x26) = U(b, 0x34) + dz - 0x78 + i * 0x1E;
+        H_f12c(c, 0xC) = 0xA00;
+        func_80027058(c, W_d1fb(b, 0x40), i);
+    }
+    v[1] = U(b, 0x2C) + dx;
+    v[3] = U(b, 0x30);
+    v[5] = U(b, 0x34) + dz;
+    e = func_8003116C(0x107, v, -0xA);
+    if (e != 0) {
+        e[0x28] |= 0x80;
+    }
+}
 
 INCLUDE_ASM("asm/a00/nonmatchings/a00", f_AdvanceWindmillCollapseEffectPoint);
 
