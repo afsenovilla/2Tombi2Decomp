@@ -4418,7 +4418,46 @@ void func_80117F34(u8 *a) {
 
 INCLUDE_ASM("asm/a06/nonmatchings/a06", func_801180A0);
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_801182F4);
+typedef struct { u16 a, b, c, d, e, f; } T82F4;
+extern T82F4 D_8014489C[];
+extern T82F4 D_80144248[];
+extern T82F4 D_80144680[];
+
+s32 func_801182F4(u8 *a) {
+    if (a[0x5E] == 0) {
+        if (H(a, 0x40) >= 0x5A) {
+            return 1;
+        }
+        H(a, 0x2E) = D_8014489C[H(a, 0x40)].d; 
+        H(a, 0x32) = D_8014489C[H(a, 0x40)].e; 
+        H(a, 0x36) = D_8014489C[H(a, 0x40)].f; 
+        D_1F8000D0_4c1c[1] = D_8014489C[H(a, 0x40)].a; 
+        D_1F8000D0_4c1c[3] = D_8014489C[H(a, 0x40)].b; 
+        D_1F8000D0_4c1c[5] = D_8014489C[H(a, 0x40)].c;
+    } else if (a[0x5E] == 1) {
+        if (H(a, 0x40) >= 0x5A) {
+            return 1;
+        }
+        H(a, 0x2E) = D_80144248[H(a, 0x40)].d + 0x99; 
+        H(a, 0x32) = D_80144248[H(a, 0x40)].e + 0xF9; 
+        H(a, 0x36) = D_80144248[H(a, 0x40)].f; 
+        D_1F8000D0_4c1c[1] = D_80144248[H(a, 0x40)].a; 
+        D_1F8000D0_4c1c[3] = D_80144248[H(a, 0x40)].b; 
+        D_1F8000D0_4c1c[5] = D_80144248[H(a, 0x40)].c;
+    } else {
+        if (H(a, 0x40) >= 0x2D) {
+            return 1;
+        }
+        H(a, 0x2E) = D_80144680[H(a, 0x40)].d; 
+        H(a, 0x32) = D_80144680[H(a, 0x40)].e; 
+        H(a, 0x36) = D_80144680[H(a, 0x40)].f; 
+        D_1F8000D0_4c1c[1] = D_80144680[H(a, 0x40)].a; 
+        D_1F8000D0_4c1c[3] = D_80144680[H(a, 0x40)].b; 
+        D_1F8000D0_4c1c[5] = D_80144680[H(a, 0x40)].c;
+    }
+    func_8006CBA8(a + 0x2C);
+    return 0;
+}
 
 typedef struct {
     unsigned addr : 24;
