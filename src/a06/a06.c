@@ -6103,7 +6103,27 @@ void func_8011D520(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_8011D67C);
+extern s32 func_80083F50();
+extern s32 func_8009A450();
+
+void func_8011D67C(u8 *a) {
+    switch (a[7]) {
+    case 0:
+        a[7] = 1;
+        H(a, 0x52) = 0x40;
+        H(a, 0x4C) = 0;
+    case 1:
+        UH(P_7be1(a, 0xC0), 0xC) = (u32)func_80083F50(H(a, 0x4C)) >> 6;
+        UH(a, 0x4C) = (UH(a, 0x4C) + H(a, 0x52) * 3) & 0xFFF;
+        break;
+    case 2:
+        UH(a, 0x4C) = (UH(a, 0x4C) + H(a, 0x52) * 8) & 0xFFF;
+        break;
+    }
+    if (H(a, 0x4C) == 0) {
+        a[7] = (func_8009A450() & 1) + 1;
+    }
+}
 
 #define P_7be1(p, o) (*(u8 **)((u8 *)(p) + (o)))
 
@@ -8061,7 +8081,6 @@ void func_8012462C(u8 *a)
     }
 }
 
-extern s32 func_8009A450();
 #define O(a) (*(u8 **)((a) + 0xC0))
 void func_801248B4(u8 *a)
 {
