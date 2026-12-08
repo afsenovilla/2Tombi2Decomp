@@ -28075,7 +28075,35 @@ void f_SetCameraTransform(u8 *cam, u16 *t)
     *(u16 *)(cam + 0x42) = t[5];
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_StartCameraTransformInterpolation);
+void f_StartCameraTransformInterpolation(u8 *a, s16 *t, s16 n)
+{
+    s16 *m = D_1F8000D0_b278;
+    s32 d;
+    s32 e;
+    s32 dx;
+    s32 dy;
+    s32 dz;
+
+    d = t[0] - m[1];
+    dx = (d << 7) / n;
+    d = t[1] - m[3];
+    dy = (d << 7) / n;
+    e = t[2] - m[5];
+    dz = (e << 7) / n;
+    *(s16 *)(a + 0x78) = dx;
+    *(s16 *)(a + 0x7A) = dy;
+    *(s16 *)(a + 0x7C) = dz;
+    d = t[3] - *(s16 *)(a + 0x3A);
+    dx = (d << 7) / n;
+    d = t[4] - *(s16 *)(a + 0x3E);
+    dy = (d << 7) / n;
+    e = t[5] - *(s16 *)(a + 0x42);
+    dz = (e << 7) / n;
+    *(s16 *)(a + 0x84) = n;
+    *(s16 *)(a + 0x7E) = dx;
+    *(s16 *)(a + 0x80) = dy;
+    *(s16 *)(a + 0x82) = dz;
+}
 
 s32 f_UpdateCameraTransformInterpolation(u8 *c)
 {
