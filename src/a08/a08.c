@@ -5873,7 +5873,31 @@ void func_8011FF10(u8 *a)
     func_800735F4(a, 0x84);
 }
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_8011FF9C);
+void func_8011FF9C(u8 *a) {
+    u8 *g;
+    u8 *g2;
+    switch (a[0x5E]) {
+    case 0:
+        g = (u8 *)&D_800BF870;
+        if (g[0x72] == 0xFF && g[3] == 0) {
+            a[0] = 1;
+            a[0x5E] = 1;
+        }
+        break;
+    case 1:
+        g2 = D_800BF808;
+        if (g2[0xE] != 0 && g2[0xF] == a[3]) {
+            H(a, 0x2E) = 0x3312;
+            H(a, 0x36) = 0x1CA4;
+        } else {
+            H(a, 0x2E) = 0x31E0;
+            H(a, 0x36) = 0x1A36;
+        }
+        func_80073328(a);
+        func_800735F4(a, 0x82);
+        break;
+    }
+}
 
 void func_80122544();
 void func_80120068(void *a0)
