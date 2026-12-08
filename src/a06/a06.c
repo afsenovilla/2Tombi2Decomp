@@ -14964,7 +14964,41 @@ void func_8013E30C(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_8013E5D8);
+typedef struct { u8 b[10]; } Tab_e5d8;
+typedef struct { s16 x, y, z, t; } Pt_e5d8;
+extern Tab_e5d8 D_8010A3E4;
+extern s32 D_8014C1B0;
+#define LDV0(r0) __asm__ volatile("lwc2	$0, 0( %0 );" "lwc2	$1, 4( %0 )" : : "r"(r0))
+
+void func_8013E5D8(u8 *a)
+{
+    u8 *tbl = *(u8 **)(a + 0x34);
+    Tab_e5d8 t = D_8010A3E4;
+    s32 *p84 = &D_1F800084_8c7c;
+    s32 *p88 = &D_1F800088;
+    s32 *p90 = &D_1F800090;
+    Pt_e5d8 *b = (Pt_e5d8 *)(a + 0x50);
+    s32 k;
+    s32 i;
+    s32 w;
+
+    func_800329E0(6);
+    if (a[5] == 0) {
+        k = D_8014C1B0;
+    } else {
+        k = (D_8014C1B0 & 0xFFFF0000) | 0x33FF;
+    }
+    for (i = 0; i < 7; i++) {
+        LDV0(&b[i]);
+        if (func_800317CC(-10) == 0) {
+            w = (*p84 * t.b[i]) >> 4;
+            *p84 = w;
+            *p88 = w;
+            *p90 = (a[7] << 8) - (func_8009A450() & 0x3FF);
+            func_80027A4C(tbl + (b[i].t << 3), k);
+        }
+    }
+}
 
 typedef struct { u8 pad[0x3C]; s32 x, y, z; } CamT;
 extern Mat D_1F800000_8be2;
