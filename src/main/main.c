@@ -13926,7 +13926,65 @@ draw:
     f_QueueClass5ActorForRender((s32)a);
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_FillEquippedBucketFromSource);
+extern u8 src_EquippingBack;
+extern u8 src_StoredEquippedBack;
+
+void f_FillEquippedBucketFromSource(u8 *a)
+{
+    u8 *g0 = src_InventoryEquippedWeapon;
+    u8 *p;
+
+    switch (a[5]) {
+    case 0:
+        break;
+    case 1: {
+        u8 *g = src_InventoryEquippedWeapon;
+        if (*(s16 *)(g + 0x16E) == 0) {
+            break;
+        }
+        f_RemoveItemWithoutMessage(g[0x6E], 1);
+        f_AddItemWithoutMessage(0x63, 1);
+        if (g[0x6E] == 0x28) {
+            f_QueueResourceMessage(0x24, 0x41);
+        } else {
+            f_QueueResourceMessage(0x38, 0x41);
+        }
+        f_UpdateEvent(3);
+        f_StartEvent(4);
+        src_EquippingBack = 0;
+        src_StoredEquippedBack = 0;
+        p = src_InventoryEquippedWeapon;
+        p[0x6E] = 0;
+        (*(u8 **)(p + 0x74))[4] = 3;
+        *(u8 **)(p + 0x74) = NULL;
+        break;
+    }
+    case 2: {
+        u8 *g = src_InventoryEquippedWeapon;
+        f_RemoveItemWithoutMessage(g[0x6E], 1);
+        f_AddItemWithoutMessage(0x64, 1);
+        f_QueueResourceMessage(0x33, 0x41);
+        src_EquippingBack = 0;
+        src_StoredEquippedBack = 0;
+        g[0x6E] = 0;
+        (*(u8 **)(g + 0x74))[4] = 3;
+        *(u8 **)(g + 0x74) = NULL;
+        break;
+    }
+    case 3: {
+        u8 *g = src_InventoryEquippedWeapon;
+        f_RemoveItemWithoutMessage(g[0x6E], 1);
+        f_AddItemWithoutMessage(0x65, 1);
+        f_QueueResourceMessage(0x59, 0x41);
+        src_EquippingBack = 0;
+        src_StoredEquippedBack = 0;
+        g[0x6E] = 0;
+        (*(u8 **)(g + 0x74))[4] = 3;
+        *(u8 **)(g + 0x74) = NULL;
+        break;
+    }
+    }
+}
 
 /* f_InitializeBackEquipmentProxyModel, inlined */
 static inline void Init_BB38(u8 *a)
