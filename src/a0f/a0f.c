@@ -5182,7 +5182,117 @@ void func_80116E5C(u8 *a)
 void func_801175B8(void) {
 }
 
-INCLUDE_ASM("asm/a0f/nonmatchings/a0f", func_801175C0);
+typedef struct {
+    u32 tag;
+    u8 r, g, b, code;
+    s16 x0, y0;
+    u16 uv0;
+    u16 clut;
+    s16 x1, y1;
+    u16 uv1;
+    u16 tpage;
+    s16 x2, y2;
+    u16 uv2;
+    u16 pad1;
+    s16 x3, y3;
+    u16 uv3;
+    u16 pad2;
+} SprFT4;
+typedef struct { s16 vx, vy, vz, pad; } SVec_7dd5;
+extern void func_8003B320();
+extern s32 func_80083E80();
+#define B(o) (((u8 *)PP)[o])
+
+void func_801175C0(u8 *a)
+{
+    SVec_7dd5 *VV = (SVec_7dd5 *)0x1F800028;
+    SprFT4 *PP = (SprFT4 *)0x1F800000;
+    u8 *g = D_800E7E80;
+    u8 *o;
+    s32 h;
+    s32 i;
+    s32 nh;
+    s32 n;
+    u16 u0, u1, u2, u3;
+    u16 t0, t1;
+
+    o = *(u8 **)(a + 0xC0);
+    h = H(a, 0x6C);
+    h = h / 2;
+    PP->code = 0x2D;
+    nh = -h;
+    VV[0].vx = nh;
+    VV[1].vx = h;
+    VV[2].vx = nh;
+    VV[3].vx = h;
+    PP->tpage = UH(a, 0x60);
+    PP->clut = UH(a, 0x62);
+    t0 = UH(a, 0x68);
+    t1 = UH(a, 0x6A);
+    PP->uv0 = t0;
+    PP->uv1 = t1;
+    B(0x1C) = B(0xC);
+    B(0x24) = B(0x14);
+    B(0x1D) = B(0xD) + 10;
+    B(0x25) = B(0x15) + 10;
+    VV[0].vy = UH(o, 0x3A);
+    VV[0].vz = 0;
+    VV[1].vy = UH(o, 0x3A);
+    VV[1].vz = 0;
+    VV[2].vy = UH(o, 0x3A) + 0x32;
+    VV[2].vz = 0x14;
+    VV[3].vy = UH(o, 0x3A) + 0x32;
+    VV[3].vz = 0x14;
+    func_8003B320(PP, (void *)0x1F800028, 0);
+    do {
+        u0 = UH(a, 0x64);
+    } while (0);
+    u1 = UH(a, 0x66);
+    u2 = UH(a, 0x68);
+    u3 = UH(a, 0x6A);
+    VV[2].vz = 0;
+    VV[3].vz = 0;
+    VV[0].vy = UH(o, 0x3A) - 0x50;
+    VV[1].vy = UH(o, 0x3A) - 0x50;
+    VV[2].vy = UH(o, 0x3A);
+    VV[3].vy = UH(o, 0x3A);
+    n = (u16)(UH(o, 0x3A) / 80);
+    PP->uv0 = u0;
+    PP->uv1 = u1;
+    PP->uv2 = u2;
+    PP->uv3 = u3;
+    for (i = 0; i <= n + 2; i++) {
+        if (H(a, 0x7E) != 0) {
+            s32 r, q;
+            s32 nh2;
+            r = (H(a, 0x7E) * func_80083E80(H(a, 0x7C))) >> 12;
+            q = ((s16)r * func_80083E80(((i + 1) << 11) / (n + 1))) >> 12;
+            nh2 = -h;
+            VV[0].vx = q + nh2;
+            VV[1].vx = q + h;
+            r = ((s16)r * func_80083E80((i << 11) / (n + 1))) >> 12;
+            VV[2].vx = r + nh2;
+            VV[3].vx = r + h;
+            if (a[0x29] != 0) {
+                s32 y = *(s32 *)(o + 0x30);
+                s32 py = D_1F800162;
+                if (py >= y + VV[0].vy && py < y + VV[2].vy) {
+                    if (!(g[0x147] & 1)) {
+                        H(g, 0x152) = UH(a, 0x82) - (UH(a, 0x80) + r);
+                    } else {
+                        H(g, 0x152) = UH(a, 0x80) + r;
+                    }
+                }
+            }
+        }
+        func_8003B320(PP, VV, 0);
+        VV[0].vy -= 0x50;
+        VV[1].vy -= 0x50;
+        VV[2].vy -= 0x50;
+        VV[3].vy -= 0x50;
+    }
+    func_8003B320(PP, VV, 0);
+}
 
 extern AreaSVec D_1F8000C0_f4ad;
 extern AreaScratchD0 D_1F8000D0;
