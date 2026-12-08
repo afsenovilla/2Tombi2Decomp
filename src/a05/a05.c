@@ -15181,7 +15181,92 @@ void func_801390B8(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_80139260);
+typedef struct {
+    s8 b0;
+    s8 b1;
+    s16 h2;
+    u8 b4;
+    s8 b5;
+    s16 h6;
+    s16 h8;
+    s16 hA;
+    s16 arr[12];
+} W9260;
+
+void func_80139260(u8 *a)
+{
+    W9260 *w = (W9260 *)(a + 0x50);
+    s16 *p;
+    s32 i;
+
+    switch (a[4]) {
+    case 0:
+        *(s32 *)(a + 0x48) = 0;
+        *(s32 *)(a + 0x4C) = 0;
+        *(s32 *)(a + 4) = 1;
+    case 1:
+    case 2:
+        if (a[4] == 2) {
+            switch (a[5]) {
+            case 0:
+                a[5]++;
+            case 1:
+                w->h2 += (0x800 - w->h2) >> 3;
+                w->b1 += (0x10 - w->b1) >> 3;
+                break;
+            }
+        } else {
+            switch (a[5]) {
+            case 0:
+                w->b0 = 0;
+                for (i = 0, p = (s16 *)w; i < 12; i++, p++) {
+                    p[6] = ~(func_8009A450() & 0x3FF);
+                }
+                a[5]++;
+            case 1:
+                if (w->b1 >= 0x31) {
+                    a[5]++;
+                }
+                break;
+            case 2:
+                if (--w->b0 < 0) {
+                    w->b0 = 0x28;
+                    w->b4 = 0x10;
+                    w->h6 = 0;
+                    w->b5 = w->b1;
+                }
+                break;
+            }
+            w->h2 -= w->h2 >> 3;
+            w->b1 += (0x38 - w->b1) >> 3;
+        }
+        if (w->b5 > 0) {
+            w->b4++;
+            w->b5 -= 2;
+            w->h6 += 0x88;
+        }
+        for (i = 0; i < 12; i++) {
+            p = &((s16 *)w)[i];
+            if (p[6] < 0) {
+                p[6] -= 0x1E;
+                if (p[6] < -0x384) {
+                    if (a[4] == 1) {
+                        p[6] = ~(func_8009A450() & 0x1F);
+                    } else {
+                        p[6] = 0;
+                    }
+                }
+            }
+        }
+        *(s16 *)(a + 0x4A) += 0xD;
+        w->h8 -= 0x3A;
+        a[1] = 1;
+        break;
+    case 3:
+        func_8007A624(a);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8013951C);
 
