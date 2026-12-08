@@ -11725,7 +11725,47 @@ void func_8013A294(u8 *a)
 
 INCLUDE_ASM("asm/a04/nonmatchings/a04", func_8013A518);
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", func_8013A6B8);
+void func_8013A6B8(u8 *a) {
+    u8 *b;
+
+    if (a[0x71] == 0xFF) {
+        switch (a[0x5E]) {
+        case 2:
+            {
+                u8 *g = (u8 *)&D_800BF870;
+                g[0xC9] |= 0x40;
+            }
+        case 0:
+        case 4:
+            a[0x5E]++;
+        default:
+            a[5] = 0;
+            break;
+        }
+        a[6] = 0;
+    } else if (a[0x5E] == 4) {
+        b = (u8 *)W(a, 0x14);
+        switch (a[6]) {
+        case 1:
+            if ((W(a, 0x14) = (s32)func_8011C364(a, 0)) == 0) {
+                return;
+            }
+            func_8004ED0C(0x95, 4);
+            func_8004D650(0x95, 1);
+            break;
+        case 3:
+            b[6] = 1;
+            break;
+        case 5:
+            b[5] = 1;
+            b[6] = 0;
+            break;
+        default:
+            return;
+        }
+        a[6]++;
+    }
+}
 
 extern void *D_801426C0[];
 void func_8013A7F8(u8 *a)
