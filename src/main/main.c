@@ -37852,10 +37852,109 @@ Glyph_C8C8 *f_AppendDialogueIconGlyph(Glyph_C8C8 *g, s32 c, u16 *x, u8 y)
     return g + 1;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_BuildDialogueGlyphBuffer);
+typedef struct { u16 x; u8 y; u8 font; u16 u; u16 v; } Glyph_C940;
+typedef struct { u8 pad0[0x10]; u8 *cur; u8 *end; u8 pad18[0x3C]; u16 x; u8 y; } Dlg_C940;
+extern u8 g_DialogueGlyphBuffer[];
+extern s16 D_1F80017E;
+
+u8 *f_BuildDialogueGlyphBuffer(Dlg_C940 *a)
+{
+    u16 x;
+    u8 *s;
+    Glyph_C940 *p;
+    Glyph_C940 *q;
+    u8 y;
+    u8 font;
+    u8 c;
+
+    f_InitializeDialoguePageLayout(a);
+    font = 0;
+    p = (Glyph_C940 *)g_DialogueGlyphBuffer;
+    s = a->cur;
+    x = a->x;
+    y = a->y;
+    D_1F80017E = 0;
+    if (s != a->end) do {
+        c = *s + 0x10;
+        if (c < 8) {
+            font = c;
+            goto next;
+        }
+        q = p;
+        switch (*s) {
+        case 0xFA:
+            y += 0x10;
+            x = a->x;
+            break;
+        case 0xFB:
+            x += 8;
+            break;
+        case 0xCD:
+        case 0xCE:
+        case 0xCF:
+        case 0xD0:
+            p = (Glyph_C940 *)f_AppendDialogueIconGlyph(p, (u8)(*s + 0x33), &x, y);
+            D_1F80017E += p - q;
+            break;
+        case 0xC0:
+        case 0xC1:
+        case 0xC2:
+            p = (Glyph_C940 *)f_AppendAreaProgressTimeGlyphs(p, &x, y, (u16)(*s - 0xC0));
+            D_1F80017E += p - q;
+            break;
+        case 0xC3:
+            p = (Glyph_C940 *)f_AppendReflectorProgressGlyphs(p, &x, (u8)(y + 2));
+            D_1F80017E += p - q;
+            break;
+        case 0xC9:
+            p = (Glyph_C940 *)f_AppendFireflyCountGlyphs(p, &x, (u8)(y + 2));
+            D_1F80017E += p - q;
+            break;
+        case 0xCC:
+            p = (Glyph_C940 *)f_AppendIceCandyCountGlyphs(p, &x, (u8)(y + 2));
+            D_1F80017E += p - q;
+            break;
+        case 0xCA:
+        case 0xCB:
+            p = ((Glyph_C940 *(*)())f_AppendBerryNutsScoreGlyphs)(p, &x, (u8)(y + 2), *s - 0xCA);
+            D_1F80017E += p - q;
+            break;
+        case 0xC4:
+        case 0xC5:
+        case 0xC6:
+        case 0xC7:
+        case 0xC8:
+            p = ((Glyph_C940 *(*)())f_AppendDialogueObjectiveGlyphs)(p, &x, y + 2, *s - 0xC4);
+            D_1F80017E += p - q;
+            break;
+        default:
+            p->x = x;
+            p->y = y;
+            if ((u32)(*s - 0x60) < 0x21) {
+                p->font = 0x80;
+                p->u = ((*s - 0x60) % 16) * 16;
+                p->v = ((*s - 0x60) / 16) * 16 + 0x78;
+                x += 0x10;
+            } else {
+                p->font = font;
+                p->u = (*s % 32) * 8;
+                p->v = (*s / 32) * 16 + 0x28;
+                x += 8;
+            }
+            D_1F80017E++;
+            p++;
+            break;
+        case 0xF8:
+        case 0xF9:
+        case 0xFC:
+            break;
+        }
+    next:;
+    } while (++s != a->end);
+    return s;
+}
 
 extern u8 D_800ECB88[];
-extern s16 D_1F80017E;
 void f_DrawDialogueGlyphBuffer(u8 *a)
 {
     u8 *sp = (u8 *)0x1F800000;
