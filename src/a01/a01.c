@@ -9733,7 +9733,103 @@ s32 func_80120804(u8 *a)
     return 0;
 }
 
-INCLUDE_ASM("asm/a01/nonmatchings/a01", func_801208B4);
+typedef struct { s16 x, y, z; } V3_08b4;
+extern V3_08b4 D_80137174[];
+extern V3_08b4 D_801371A4[];
+extern V3_08b4 D_801371D4[];
+extern V3_08b4 D_801371F4[];
+
+void func_801208B4(u8 *a)
+{
+    V3_08b4 *v1, *v2, *v3, *v4;
+    V3_08b4 *t1, *t2, *t3, *t4;
+    s16 i;
+    s32 k;
+
+    switch (a[3]) {
+    case 0:
+        t1 = D_80137174;
+        v1 = &t1[(U(a, 0xE) & 0xE) >> 1];
+        H(W(a, 0xC0), 0x38) = v1->x;
+        H(W(a, 0xC0), 0x3A) = v1->y;
+        H(W(a, 0xC0), 0x3C) = v1->z;
+        H(a, 0x84) = 0x3C;
+        H(a, 0x86) = 0x3C;
+        H(a, 0xE)++;
+        break;
+    case 1:
+        i = H(a, 0xE) >> 2;
+        if (i >= 4) {
+            i = 4;
+        }
+        t2 = D_801371D4;
+        v2 = &t2[i];
+        H(W(a, 0xC0), 0x38) = v2->x;
+        H(W(a, 0xC0), 0x3A) = v2->y;
+        H(W(a, 0xC0), 0x3C) = v2->z;
+        H(a, 0xE)++;
+        if (a[0x5E] == 1) {
+            H(a, 0x84) = H(a, 0xE) * 26 + 0x3C;
+            H(a, 0x86) = H(a, 0xE) * 26 + 0x3C;
+        } else {
+            H(a, 0x84) = H(a, 0xE) * 6 + 0x3C;
+            H(a, 0x86) = H(a, 0xE) * 6 + 0x3C;
+        }
+        if (H(a, 0xE) >= 0x14) {
+            a[3] = 2;
+            H(a, 0xE) = 0;
+            if (a[0x5E] == 1) {
+                H(a, 0x84) = 0x244;
+                H(a, 0x86) = 0x244;
+            } else {
+                H(a, 0x84) = 0xB4;
+                H(a, 0x86) = 0xB4;
+            }
+        }
+        break;
+    case 2:
+        t3 = D_801371A4;
+        v3 = &t3[(U(a, 0xE) & 0xE) >> 1];
+        H(W(a, 0xC0), 0x38) = v3->x;
+        H(W(a, 0xC0), 0x3A) = v3->y;
+        H(W(a, 0xC0), 0x3C) = v3->z;
+        H(a, 0xE)++;
+        if (a[0x5E] == 1) {
+            k = 0x244;
+            H(a, 0x84) = k;
+            H(a, 0x86) = k;
+        } else {
+            H(a, 0x84) = 0xB4;
+            H(a, 0x86) = 0xB4;
+        }
+        break;
+    case 3:
+        i = H(a, 0xE) >> 2;
+        if (i >= 4) {
+            i = 4;
+        }
+        t4 = D_801371F4;
+        v4 = &t4[i];
+        H(W(a, 0xC0), 0x38) = v4->x;
+        H(W(a, 0xC0), 0x3A) = v4->y;
+        H(W(a, 0xC0), 0x3C) = v4->z;
+        H(a, 0xE)++;
+        if (a[0x5E] == 1) {
+            H(a, 0x84) = 0x244 - H(a, 0xE) * 26;
+            H(a, 0x86) = 0x244 - H(a, 0xE) * 26;
+        } else {
+            H(a, 0x84) = 0xB4 - H(a, 0xE) * 6;
+            H(a, 0x86) = 0xB4 - H(a, 0xE) * 6;
+        }
+        if (H(a, 0xE) >= 0x14) {
+            H(a, 0xE) = 0;
+            a[3] = 0;
+            H(a, 0x84) = 0x3C;
+            H(a, 0x86) = 0x3C;
+        }
+        break;
+    }
+}
 
 extern s16 D_800E7FFE;
 extern u8 D_8013722C[];
