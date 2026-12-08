@@ -4241,9 +4241,111 @@ INCLUDE_ASM("asm/a0k/nonmatchings/a0k", func_8011562C);
 
 INCLUDE_ASM("asm/a0k/nonmatchings/a0k", func_80115F1C);
 
-INCLUDE_ASM("asm/a0k/nonmatchings/a0k", func_801160A4);
+extern s16 D_1F800160_71b4;
+extern s16 D_1F800162;
+extern s16 D_1F800164_d75f;
+#define Q_lddp(r0) __asm__ volatile("mtc2 %0, $8" : : "r"(r0))
+#define Q_ldrgb(r0) __asm__ volatile("mtc2 %0, $6" : : "r"(r0))
+#define Q_dpcs() __asm__ volatile("nop;" "nop;" ".word 0x4A780010")
+#define Q_strgb2(r0) __asm__ volatile("swc2 $22, 0( %0 )" : : "r"(r0) : "memory")
 
-INCLUDE_ASM("asm/a0k/nonmatchings/a0k", func_8011626C);
+void func_801160A4(s32 x, s32 y, s32 z, u32 *c)
+{
+    u8 *g = D_800E7E80;
+    s32 co = -func_80083F50(*(s16 *)(g + 0x56));
+    s32 s = -func_80083E80(*(s16 *)(g + 0x56));
+    s32 a, b, d, t;
+    s32 p1, p2;
+    x -= D_1F800160_71b4;
+    z -= D_1F800164_d75f;
+    a = x * s + z * co;
+    a >>= 12;
+    b = -x * co + z * s;
+    b >>= 12;
+    a <<= 1;
+    b <<= 1;
+    if (b < 0) {
+        b <<= 1;
+    }
+    p1 = a * s;
+    p2 = b * co;
+    __asm__ volatile("");
+    x = p1 - p2;
+    x >>= 12;
+    z = a * co + b * s;
+    z >>= 12;
+    if (x < 0) {
+        x = -x;
+    }
+    if (z < 0) {
+        z = -z;
+    }
+    if (x < z) {
+        x ^= z;
+        z ^= x;
+        x ^= z;
+    }
+    t = z + (z >> 1);
+    d = x - (x >> 5) - (x >> 7) + (t >> 2) + (t >> 6);
+    d -= d >> 2;
+    d += abs(y - D_1F800162 - 0x100);
+    if (d < 0) {
+        d = 0;
+    }
+    Q_lddp(d);
+    Q_ldrgb(*c);
+    Q_dpcs();
+    Q_strgb2(c);
+}
+
+void func_8011626C(s32 x, s32 y, s32 z, u32 *c)
+{
+    s16 *m = D_1F8000C0;
+    s32 s = m[1];
+    s32 co;
+    s32 q; s32 dx, dz, a, b, d, dy, t;
+    dx = x - D_1F800160_71b4;
+    z -= D_1F800164_d75f;
+    co = m[0];
+    a = dx * s + z * co;
+    a >>= 12;
+    b = -dx * co + z * s;
+    b >>= 12;
+    a <<= 1;
+    b <<= 1;
+    if (b < 0) {
+        b <<= 1;
+    }
+    z = a * s;
+    q = b * co;
+    __asm__ volatile("");
+    dx = z - q;
+    dx >>= 12;
+    z = a * co + b * s;
+    z >>= 12;
+    if (dx < 0) {
+        dx = -dx;
+    }
+    if (z < 0) {
+        z = -z;
+    }
+    if (dx < z) {
+        dx ^= z;
+        z ^= dx;
+        dx ^= z;
+    }
+    t = z + (z >> 1);
+    d = dx - (dx >> 5) - (dx >> 7) + (t >> 2) + (t >> 6);
+    d -= d >> 2;
+    d += abs(y - D_1F800162 - 0x100);
+    if (d < 0) {
+        d = 0;
+    }
+    Q_lddp(d);
+    Q_ldrgb(*c);
+    Q_dpcs();
+    Q_strgb2(c);
+}
 
 typedef struct {
     u32 tag;
