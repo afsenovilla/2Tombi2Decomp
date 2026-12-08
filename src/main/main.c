@@ -29848,7 +29848,27 @@ s32 f_ApproachCameraPositionVertical(void *unused, u8 *t)
     return r;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", func_8006DAD8);
+void func_8006DAD8(u8 *a)
+{
+    s32 *p = D_1F8000D0_42d8;
+    s16 r;
+    s16 x;
+    s16 z;
+    s16 ang;
+    s16 dist;
+
+    r = (rcos(H_f12c(a, 0x6E)) * H_f12c(a, 0x6C)) >> 12;
+    x = U(p, 0xE) + ((rcos(H_f12c(a, 0x70)) * r) >> 12);
+    z = U(p, 0x16) - ((rsin(H_f12c(a, 0x70)) * r) >> 12) - U(p, 0xA);
+    x -= U(p, 2);
+    ang = ratan2(-z, x);
+    dist = SquareRoot0(x * x + z * z);
+    D_1F8000D0_42d8[0] += (rcos(ang) * dist) >> 1;
+    p[2] -= (rsin(ang) * dist) >> 1;
+    if (dist <= 400) {
+        a[0x66] |= 1;
+    }
+}
 
 typedef struct { s32 x; s32 y; s32 z; s16 pad; s16 bx; s16 pad10[3]; s16 bz; } Cam_DC38;
 extern Cam_DC38 D_1F8000D0_6683;
