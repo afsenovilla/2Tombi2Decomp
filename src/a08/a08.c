@@ -3724,7 +3724,64 @@ INCLUDE_ASM("asm/a08/nonmatchings/a08", func_80116D3C);
 
 INCLUDE_ASM("asm/a08/nonmatchings/a08", func_80116F70);
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_80117198);
+#define SH(o) (*(s16 *)(a + (o)))
+#define UH_1ff1(o) (*(u16 *)(a + (o)))
+#define SW(o) (*(s32 *)(a + (o)))
+extern u8 D_80144508[];
+
+void func_80117198(u8 *a) {
+    s32 st;
+    u8 *p;
+
+    st = a[4];
+    p = *(u8 **)(a + 0x10);
+    switch (st) {
+    case 0:
+        a[4]++;
+        a[5] = 0x2D;
+        *(u8 **)(a + 0x3C) = D_80144508;
+        a[0x29] = 0;
+        SH(0x4E) = 0;
+        SH(0x32) = -0x14;
+        do {
+            st = a[4];
+        } while (0);
+    case 1:
+    case 2:
+        a[1] = 1;
+        if (st == 1) {
+            SH(0x4E) += (0x100 - SH(0x4E)) >> 3;
+            if (p[4] >= 2) {
+                a[4] = 2;
+            } else {
+                u8 c = a[5];
+                a[5] += 0xFF;
+                if (c == 0) {
+                    a[4] = 2;
+                }
+            }
+        } else {
+            SH(0x4E) += -SH(0x4E) >> 3;
+            if (SH(0x4E) <= 0x20) {
+                a[4] = 3;
+            }
+        }
+        { s32 w = SH(0x4E) * 3; st = w >> 5;
+        st += 3;
+        w = (st + 0x10) << 16;
+        st |= 0x1000;
+        SW(0x50) = w | st; }
+        SW(0x54) = (0x100 - SH(0x4E)) << 2;
+        a[0x29] += 3;
+        if (a[0x29] >= 0x38) {
+            a[0x29] -= 0x38;
+        }
+        break;
+    case 3:
+        func_8007A624(a);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/a08/nonmatchings/a08", func_8011731C);
 
