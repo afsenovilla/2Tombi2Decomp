@@ -10680,7 +10680,59 @@ void f_InitializeTriangleGearRewardActor(u8 *a)
     func_8004B354(a, 0);
 }
 
-INCLUDE_ASM("asm/a07/nonmatchings/a07", f_UpdateTriangleGearRewardPresentation);
+extern u8 D_801361D8[];
+extern u8 D_1F8000DC[];
+
+void f_UpdateTriangleGearRewardPresentation(u8 *a)
+{
+    u8 *p;
+
+    switch (a[5]) {
+    case 0:
+        p = *(u8 **)(a + 0x10);
+        a[1] = p[1];
+        if (a[1] != 0) {
+            func_80077EFC(a);
+            *(s16 *)(a + 0x2E) = *(u16 *)(p + 0xAC) + ((*(s16 *)(p + 0x98) * 5) >> 8);
+            *(s16 *)(a + 0x32) = *(u16 *)(p + 0xB0) + ((*(s16 *)(p + 0x9E) * 5) >> 8);
+            *(s16 *)(a + 0x36) = *(u16 *)(p + 0xB4) + ((*(s16 *)(p + 0xA4) * 5) >> 8);
+        }
+        break;
+    case 1:
+        {
+        u8 *q = D_800E8008;
+        q[0x64] = 7;
+        func_8006CBA8(D_1F8000DC);
+        func_8006CC1C(q, D_801361D8, 0x40);
+        }
+        *(s16 *)(a + 0x2E) = 0x1740;
+        *(s16 *)(a + 0x32) = -0xCA8;
+        *(s16 *)(a + 0x36) = 0x2EB8;
+        a[5]++;
+        break;
+    case 2:
+        func_8007778C(a);
+        if (func_8006CDCC(D_800E8008) == 1) {
+            *(s16 *)(a + 0x40) = 0x2D;
+            a[5]++;
+        }
+        break;
+    case 3:
+        func_8007778C(a);
+        if (--*(s16 *)(a + 0x40) == 0) {
+            a[0] = 1;
+            func_8006E1E4(a);
+            func_80042310();
+            D_800BF9D6 = 9;
+            a[5] = 10;
+        }
+        break;
+    case 10:
+        func_8007778C(a);
+        break;
+    }
+    func_8004B374(a, 0);
+}
 
 extern u8 D_800BFA29;
 #define W_bd21(p,o) (*(s32 *)((u8 *)(p) + (o)))
@@ -12905,7 +12957,6 @@ s32 func_80130730(u8 *a)
     return 0;
 }
 
-extern u8 D_1F8000DC[];
 s32 func_801309E0(u8 *a)
 {
     u8 *g = D_800E8008;
