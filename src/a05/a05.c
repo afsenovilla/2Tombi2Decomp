@@ -8804,7 +8804,91 @@ s32 func_801284F0(u8 *a)
     return 0;
 }
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", f_UpdateKujaraWashingShedEntrance);
+extern u8 D_800E7FC7;
+extern u8 D_1F800236;
+#define H_d43e(o) (*(s16 *)(a + (o)))
+static inline s32 DoorReject_8694(u8 *a)
+{
+    switch (a[6]) {
+    case 0:
+        a[6]++;
+        func_8004ED94(0x2B, 0x41);
+        func_80074590(0x19, 0, 0xF);
+        D_1F800137 = 0;
+        break;
+    case 1:
+        if (a[0x29] == 0 && (D_800E7FC7 & 1) == a[0x5F]) {
+            a[6] = 0;
+            return 1;
+        }
+        break;
+    }
+    return 0;
+}
+
+void f_UpdateKujaraWashingShedEntrance(u8 *a)
+{
+    u8 *t = D_800E7E80;
+    u8 *g;
+    s8 *q;
+
+    switch (a[5]) {
+    case 0:
+        if (D_800BF870.pad1[0] == 4) {
+            a[5] = 1;
+            a[0] = 2;
+            H_d43e(0x50) = 0x400;
+            func_80072EFC(a);
+            H_d43e(0x42) = 0xF;
+        } else {
+            a[5] = 3;
+        }
+        break;
+    case 1:
+        if (--H_d43e(0x42) == -1) {
+            a[5]++;
+        }
+        break;
+    case 2:
+        if (func_80072F14(a) != 0) {
+            a[0] = 1;
+            a[5]++;
+            D_800BF870.pad1[0] = 7;
+        }
+        break;
+    case 3:
+        if (a[0x29] != 0 && t[0x29] != 0 && t[0x17B] == 0) {
+            func_80040B48(0x78);
+            if (D_800BF870.pad1[0x1A0] == 0) {
+                a[5]++;
+            } else {
+                q = (s8 *)D_800BF808;
+                if (q[5] == 0 && ((u8 *)q)[0x31] == 0) {
+                    a[5] = 5;
+                    D_1F800137 = 2;
+                    q[0x16] = 0;
+                    func_80073260(a);
+                }
+            }
+        }
+        break;
+    case 4:
+        if (DoorReject_8694(a) != 0) {
+            a[5] = 0;
+        }
+        break;
+    case 5:
+        if (func_80072E60(a) != 0) {
+            a[5]++;
+            g = D_800BF808;
+            g[7] = 2;
+            g[0x31] = 3;
+            *(s16 *)(g + 0x32) = 0x501;
+        }
+        break;
+    }
+    func_800735F4(a, 0x57);
+}
 
 void func_80128904(u8 *a)
 {
@@ -8853,7 +8937,6 @@ void func_80128904(u8 *a)
 }
 
 extern u8 D_800BF80E;
-extern u8 D_800E7FC7;
 extern int rcos(int a);
 extern int rsin(int a);
 extern void (*D_8009D1D4[])(void);
@@ -8944,7 +9027,6 @@ void f_UpdateCryingDoorEntrance(u8 *a)
     }
 }
 
-extern u8 D_1F800236;
 #define H_d43e(o) (*(s16 *)(a + (o)))
 static inline s32 DoorReject_8cf0(u8 *a)
 {
