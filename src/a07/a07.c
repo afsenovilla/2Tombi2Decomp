@@ -8670,7 +8670,68 @@ s32 func_80129360(u8 *a)
     return 0;
 }
 
-INCLUDE_ASM("asm/a07/nonmatchings/a07", f_UpdatePigTribeResidentAfterWellLid);
+extern u8 D_80135810[];
+
+void f_UpdatePigTribeResidentAfterWellLid(u8 *a) {
+    switch (a[5]) {
+    case 0:
+        H(a,0x56) = 0x400;
+        H(a,0x2E) = 0x1528;
+        H(a,0x32) = -0xF54;
+        H(a,0x40) = 0;
+        H(a,0x36) = 0x3280;
+        a[6] = 0;
+        a[5]++;
+    case 1:
+        if (f_UpdateCircusNpcIdleAndCanInteract(a) == 0) break;
+        if (a[0x2B] == 3) {
+            H(a,0x40) = 0;
+            f_BeginCircusInteractionForPigSuitState(4);
+            if (f_CompleteUseTheSeesawEventIfWearingPigSuit() == 0) {
+                func_80040D68(a, D_80135118);
+                a[6] = 0;
+            } else {
+                func_80040D68(a, D_800A3CF0);
+                a[7] = 0;
+                a[6] = 1;
+            }
+            a[0x70] = 2;
+            a[5]++;
+        }
+        break;
+    case 2:
+        a[1] = 1;
+        func_80077E7C(a);
+        func_8004190C(a);
+        func_80041098(a);
+        switch (a[6]) {
+        case 0:
+            if (a[0x70] == 0xFF && func_80041438(a, 0x400, 0x100) != 0) {
+                a[5] = 1;
+            }
+            break;
+        case 1:
+            if (a[0x70] == 0xFF) {
+                func_80040D68(a, D_80135810);
+                a[0x70] = 2;
+                a[6]++;
+            }
+            break;
+        case 2:
+            if (a[0x70] == 0xFF) {
+                a[0x5E] = 3;
+                a[5] = 0;
+            }
+            break;
+        }
+        if (H(a,0x40) != 0) {
+            if (++H(a,0x40) >= 0x1F4) {
+                H(a,0x40) = 0;
+            }
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/a07/nonmatchings/a07", f_UpdatePigTribeResidentAfterClownStatue);
 
