@@ -540,9 +540,93 @@ void f_LeaveCourageTowerWeaponlessInterior(void)
     p[0x16B] = 0;
 }
 
-INCLUDE_ASM("asm/a0g/nonmatchings/a0g", func_8010A36C);
+typedef struct { u16 a, b, c, d, e, f; } T8010D2D4;
+extern u8 D_800BF81F;
+extern u8 D_800E7EAA;
+extern s32 D_800BF850;
+extern T8010D2D4 D_8010D2D4_6f55[];
 
-INCLUDE_ASM("asm/a0g/nonmatchings/a0g", func_8010A4F4);
+s32 func_8010A36C(u8 *a) {
+    u8 *g;
+    switch (a[5]) {
+    case 0:
+        H(a, 0x40) = 0xF;
+        a[5] = 1;
+        H(a, 0x50) = 0x400;
+        func_80072EFC(a);
+        g = D_800E7E80;
+        g[0x2A] = a[0x2A];
+        UH(g, 0x2E) = UH(a, 0x2E);
+        UH(g, 0x32) = UH(a, 0x84) + (UH(a, 0x32) + D_8010D2D4_6f55[a[3]].b) - UH(g, 0x84);
+        UH(g, 0x36) = UH(a, 0x36);
+        g[4] = 4;
+        g[5] = 0x24;
+        g[6] = 0;
+        D_800BF81F = 0;
+        break;
+    case 1:
+        if (--H(a, 0x40) == -1) {
+            a[5]++;
+            D_1F800137 = 0;
+        }
+        break;
+    case 2:
+        if (func_80072F14(a) != 0) {
+            a[5]++;
+        }
+        break;
+    case 3:
+        if (D_800E7EAA != a[0x2A]) {
+            a[5] = 0;
+            D_800BF850 = 0;
+            return 1;
+        }
+        break;
+    }
+    return 0;
+}
+
+s32 func_8010A4F4(u8 *a) {
+    u8 *g;
+    u8 *q;
+    switch (a[5]) {
+    case 0:
+        H(a, 0x40) = 0xF;
+        a[5] = 1;
+        H(a, 0x50) = 0x400;
+        func_80072EFC(a);
+        g = D_800E7E80;
+        g[0x2A] = a[0x2A];
+        UH(g, 0x2E) = UH(a, 0x2E);
+        UH(g, 0x32) = UH(a, 0x84) + (UH(a, 0x32) + D_8010D2D4_6f55[a[3]].b) - UH(g, 0x84);
+        UH(g, 0x36) = UH(a, 0x36);
+        g[4] = 4;
+        g[5] = 0x24;
+        g[6] = 0;
+        D_800BF81F = 0;
+        break;
+    case 1:
+        if (--H(a, 0x40) == -1) {
+            a[5]++;
+            D_1F800137 = 0;
+        }
+        break;
+    case 2:
+        if (func_80072F14(a) != 0) {
+            a[5]++;
+        }
+        break;
+    case 3:
+        q = D_800BF808;
+        if (q[7] == 0) {
+            a[5] = 0;
+            W(q, 0x48) = 0;
+            return 1;
+        }
+        break;
+    }
+    return 0;
+}
 
 extern u8 D_1F800236;
 #define H(p, o) (*(s16 *)((u8 *)(p) + (o)))
