@@ -7878,7 +7878,57 @@ s32 func_80127358(u8 *a, s32 b)
 
 INCLUDE_ASM("asm/a07/nonmatchings/a07", func_801273F8);
 
-INCLUDE_ASM("asm/a07/nonmatchings/a07", f_UpdateCircusLockerNpcDialogue);
+extern u8 D_800A3D08[];
+extern u8 D_80134FDC[];
+
+void f_UpdateCircusLockerNpcDialogue(u8 *a) {
+    if (a[3] == 1 && D_800BF9D5 == 3) {
+        do { *(s16 *)(a + 0x2E) = 0x1D5B; } while (0);
+        *(s16 *)(a + 0x32) = -0xABA;
+        *(s16 *)(a + 0x36) = 0x39EC;
+        a[3] = 0;
+    }
+    switch (a[5]) {
+    case 0:
+        if (f_UpdateCircusNpcIdleAndCanInteract(a) == 0) break;
+        if (a[0x2B] != 3) break;
+        a[0] = 3;
+        func_80042354(1, 1);
+        func_80040D68(a, D_800A3D08);
+        a[0x70] = 2;
+        a[6] = 0;
+        a[5]++;
+        break;
+    case 1:
+        a[1] = 1;
+        func_80077E7C(a);
+        func_8004190C(a);
+        if (a[0x70] == 0xFF) {
+            switch (a[6]) {
+            case 0:
+                { u8 *g = (u8 *)&D_800BF870;
+                if (g[0x68] == 0) a[0x7A] = 0xB;
+                else if (g[0x68] != 0xFF) a[0x7A] = 0xC;
+                else if ((g[0x254] | g[0x255]) == 0) a[0x7A] = 0xD;
+                else if (g[0xC4] != 0xFF) a[0x7A] = 0xF;
+                else if (g[0x6D] != 0xFF) a[0x7A] = 0x10;
+                else a[0x7A] = 0x11; }
+                func_80040D68(a, D_80134FDC);
+                a[0x70] = 2;
+                a[6]++;
+                break;
+            case 1:
+                if (func_80041438(a, 0, 0x100) != 0) {
+                    a[0] = 9;
+                    a[5] = 0;
+                }
+                break;
+            }
+        }
+        func_80041098(a);
+        break;
+    }
+}
 
 extern u8 D_80131A50[];
 extern u8 D_80134E04[];
