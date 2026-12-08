@@ -12574,7 +12574,38 @@ INCLUDE_ASM("asm/a08/nonmatchings/a08", func_80138784);
 
 INCLUDE_ASM("asm/a08/nonmatchings/a08", func_80138B08);
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_80138CFC);
+void func_80138CFC(u8 *a)
+{
+    if (H(a, 0x6E) != -1) {
+        func_80138E10(a);
+    }
+    switch (a[6]) {
+    case 0:
+        func_80077C40(a, D_80149A50_096b, 8);
+        H(a, 0x44) = 0x1800;
+        a[6]++;
+        break;
+    case 1:
+        H(a, 0x44) -= 0x80;
+        if (H(a, 0x44) >= 0) {
+            W_d1fb(a, 0x30) += H(a, 0x44) << 7;
+            if (H(a, 0x32) < H(a, 0x7A) + 0x140) {
+                goto check;
+            }
+            H(a, 0x32) = UH(a, 0x7A) + 0x140;
+        }
+        H(a, 0x44) = 0;
+        a[6] = 2;
+    case 2:
+    check:
+        if (H(a, 0x6A) == 1) {
+            a[5] = 0;
+            a[6] = 3;
+            a[7] = 0;
+        }
+        break;
+    }
+}
 
 typedef struct {
     u8 pad0[0x50];
