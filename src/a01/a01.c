@@ -6264,7 +6264,40 @@ void func_8011B100(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a01/nonmatchings/a01", func_8011B268);
+typedef struct { u16 x, y, z; } Rot6;
+extern Rot6 D_8013610C[];
+
+void func_8011B268(u8 *a)
+{
+    switch (a[6]) {
+    case 0:
+        a[6] = 1;
+        H(a, 0x40) = 4;
+        H(a, 0xE) = 0;
+        func_80074590(0x93, 0, 0);
+    case 1:
+        H(a, 0xE) = (H(a, 0xE) + 1) & 7;
+        H(P(a, 0xC0), 0x38) = D_8013610C[H(a, 0xE)].x;
+        H(P(a, 0xC0), 0x3A) = D_8013610C[H(a, 0xE)].y;
+        H(P(a, 0xC0), 0x3C) = D_8013610C[H(a, 0xE)].z;
+        if (H(a, 0xE) == 0) {
+            if (--H(a, 0x40) == 0) {
+                a[6]++;
+            }
+        }
+        break;
+    case 2:
+        a[0x5E] = 0;
+        a[4] = 1;
+        a[5] = 0;
+        a[6] = 0;
+        a[0] = 1;
+        break;
+    }
+    if (func_800778E4(a, (s16)(D_1F800162 - U(a, 0x32))) != 0) {
+        func_80051844(a);
+    }
+}
 
 extern s16 D_800E7FEE;
 /* func_8011C290, inlined */
@@ -6349,8 +6382,6 @@ void f_UpdateCapturedCapperFall(u8 *a) {
     }
 }
 
-typedef struct { u16 x, y, z; } Rot6;
-extern Rot6 D_8013610C[];
 
 void func_8011B6B0(u8 *a)
 {
