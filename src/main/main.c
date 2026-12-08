@@ -2248,7 +2248,96 @@ s32 f_PushActorOutsidePartCylinder(u8 *a, u8 *b, u8 *p)
     return 1;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_ResolveActorPairCylinderContactClass);
+#define H_f12c(p, o) (*(s16 *)((u8 *)(p) + (o)))
+#define U(p, o) (*(u16 *)((u8 *)(p) + (o)))
+s32 f_TestWrappedAngleSide();
+
+s32 f_ResolveActorPairCylinderContactClass(u8 *a, u8 *b, s32 mode)
+{
+    s16 dx = U(a, 0x2E) - U(b, 0x2E);
+    s16 dz = U(a, 0x36) - U(b, 0x36);
+    s32 d = SquareRoot0(dx * dx + dz * dz);
+    s16 d16 = d;
+    s16 dy;
+    s16 h;
+    s16 e;
+    s16 k;
+    s16 ady;
+    s16 t;
+    s32 c;
+    s32 s;
+
+    if ((u16)d16 > H_f12c(a, 0x80) + H_f12c(b, 0x80)) {
+        return -1;
+    }
+    dy = U(a, 0x32) - U(b, 0x32);
+    h = U(b, 0x84) + U(a, 0x86) - U(a, 0x84);
+    ady = dy;
+    if ((u16)(dy + h) > H_f12c(a, 0x86) + H_f12c(b, 0x86)) {
+    retm1:
+        __asm__ volatile("");
+        return -1;
+    }
+    e = U(a, 0x80) + U(b, 0x80) - d;
+    if (dy < 0) {
+        ady = -dy;
+        t = h;
+        k = -h;
+    } else {
+        t = U(a, 0x84) + (U(b, 0x86) - U(b, 0x84));
+        do {
+            k = t;
+        } while (0);
+    }
+    t -= ady;
+    D_1F80009C = ratan2(-dz, dx);
+    D_1F80008C_f832 = d16;
+    if (e < t) {
+        c = (rcos(D_1F80009C) * (H_f12c(a, 0x80) + H_f12c(b, 0x80))) >> 12;
+        s = rsin(D_1F80009C) * (H_f12c(a, 0x80) + H_f12c(b, 0x80));
+        U(a, 0x2E) = U(b, 0x2E) + c;
+        U(a, 0x36) = U(b, 0x36) - (s >> 12);
+        if (a[0xC] == 2) {
+            a[0x5F] = f_TestWrappedAngleSide((s16)D_1F80009C, H_f12c(a, 0x60), 1) + 2;
+        }
+        return 0;
+    }
+    switch (mode & 0xF) {
+    case 0:
+        if (k <= 0) {
+            U(a, 0x32) = U(b, 0x32) + k;
+            return 2;
+        }
+        goto ret3;
+    case 1:
+        if (H_f12c(a, 0x4A) < 0) {
+            return -1;
+        }
+    case 3:
+        U(a, 0x32) = U(b, 0x32) - (U(b, 0x84) + U(a, 0x86) - U(a, 0x84));
+        return 2;
+    case 2:
+        if (k <= 0) {
+            if (H_f12c(a, 0x4A) < 0) {
+                goto retm1;
+            }
+            U(a, 0x32) = U(b, 0x32) + k;
+            return 2;
+        }
+        if (H_f12c(a, 0x4A) >= 0) {
+            return -1;
+        }
+    ret3:
+        U(a, 0x32) = U(b, 0x32) + k;
+        return 3;
+    case 4:
+        if (a[0xBF] & 1) {
+            return -1;
+        }
+        U(a, 0x32) = U(b, 0x32) - (U(b, 0x84) + U(a, 0x86) - U(a, 0x84));
+        return 2;
+    }
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/main", f_ResolveActorPartCylinderContactClass);
 
@@ -2273,7 +2362,7 @@ typedef struct { u8 pad0[0xC]; s32 x; s32 y; s32 z; } CameraTarget;
 extern CameraTarget D_1F8000D0;
 extern s8 D_800BF88E;
 extern s8 D_800E7E80[];
-s32 f_ResolveActorPairCylinderContactClass(void *a, void *b, s32 cls);
+s32 f_ResolveActorPairCylinderContactClass(u8 *a, u8 *b, s32 mode);
 void func_800241FC(void *a, void *b)
 {
     f_ResolveActorPairCylinderContactClass(a, b, 0);
