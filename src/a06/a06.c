@@ -3820,7 +3820,65 @@ void f_UpdateDonglinInteriorEnvironmentActor(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_801168E4);
+typedef struct { u8 pad[0xC0]; u8 *parts[4]; } A223;
+extern u8 *D_800BF864;
+extern s16 D_80144CD4[][5];
+extern u8 *func_8007AAE8();
+extern u8 *func_80072DDC();
+void func_80120FB4();
+#define PT_5190(a,i) (((A223 *)(a))->parts[i])
+
+void func_801168E4(u8 *a) {
+    s32 i;
+    s32 k;
+    u8 *n;
+    a[8] = 3;
+    k = 3;
+    if (D_800ED098 < k) {
+        a[4] = k;
+        return;
+    }
+    a[9] = k;
+    a[0xD] = 4;
+    a[0xB] = 0;
+    H(a,0x54) = 0;
+    H(a,0x56) = 0x800;
+    H(a,0x58) = 0;
+    for (i = 0; i < a[8]; i++) {
+        PT_5190(a,i) = func_8007AAE8();
+        H(PT_5190(a,i),6) = D_80144CD4[i][0];
+        H(PT_5190(a,i),0) = D_80144CD4[i][1];
+        H(PT_5190(a,i),2) = D_80144CD4[i][2];
+        H(PT_5190(a,i),4) = D_80144CD4[i][3];
+        H(PT_5190(a,i),8) = 0;
+        H(PT_5190(a,i),0xA) = 0;
+        H(PT_5190(a,i),0xC) = 0;
+        func_80051B04(PT_5190(a,i), 0xC, D_80144CD4[i][4]);
+    }
+    H(a,0x8A) = H(a,0x32);
+    H(a,0x32) -= 0x1F4;
+    H(PT_5190(a,0),8) = -0x100;
+    H(PT_5190(a,1),8) = 0x100;
+    H(PT_5190(a,2),8) = 0x100;
+    D_800BF864 = a;
+    if (D_800BF8D5 == 0xFF) {
+        f_SpawnRockCrabHandoffActor(a);
+        H(a,0x32) = -0x1F80;
+        H(PT_5190(a,0),8) = 0;
+        H(PT_5190(a,1),8) = 0;
+        H(PT_5190(a,2),8) = 0;
+        a[5] = 0x63;
+    }
+    n = func_80072DDC(a, 1, 4, 0x17);
+    if (n != 0) {
+        *(void **)(n + 0x1C) = func_80120FB4;
+        n[3] = 1;
+        n[0x28] |= 0x80;
+        H(n,0x2E) = H(a,0x2E);
+        H(n,0x32) = H(a,0x32);
+        H(n,0x36) = H(a,0x36);
+    }
+}
 
 void func_80116AF8(u8 *a)
 {
@@ -13755,9 +13813,7 @@ void func_8013F14C(u8 *a)
     } while (i < 14);
 }
 
-extern u8 *func_80072DDC();
 extern u8 *func_8004CBD8();
-extern u8 *func_8007AAE8();
 extern void f_HandleLaunchedTownActorChild();
 extern u8 D_8014C7D4[];
 
