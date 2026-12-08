@@ -312,7 +312,69 @@ void f_UpdateA00TombaVerticalClimb(u8 *a) {
     }
 }
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_MoveTombaAlongA00RotatingSupport);
+#define W_d1fb(p, o) (*(s32 *)((u8 *)(p) + (o)))
+#define PARTS(a) (((struct { u8 pad[0xC0]; u8 *parts[16]; } *)(a))->parts)
+extern u8 D_800A4708[];
+s32 f_ResolveTombaOrientedPlatformContact();
+
+s32 f_MoveTombaAlongA00RotatingSupport(u8 *a, s32 n)
+{
+    u8 *p;
+    u8 *q;
+    u32 ang;
+    s16 dy;
+    s16 t;
+
+    p = (u8 *)W_d1fb(a, 0x158);
+    q = (u8 *)W_d1fb(a, 0x10);
+    do {
+        if (a[0x165]) {
+            n += 3;
+        }
+        H_f12c(a, 0x44) = -((s8)D_800A4708[n] << 8);
+    } while (0);
+    ang = U(q, 0xC);
+    if (ang > 0x800) {
+        U(a, 0x142) = (ang + 0x400) & 0xFFF;
+        if (a[0x147] == 0) {
+            ang = (ang + 0x400) & 0xFFF;
+        } else {
+            ang = (ang - 0x400) & 0xFFF;
+        }
+    } else {
+        U(a, 0x142) = (ang - 0x400) & 0xFFF;
+        if (a[0x147] == 1) {
+            ang = (ang + 0x400) & 0xFFF;
+        } else {
+            ang = (ang - 0x400) & 0xFFF;
+        }
+        H_f12c(a, 0x44) = -H_f12c(a, 0x44);
+    }
+    func_800552B8(a);
+    H_f12c(a, 0x36) += (func_80083F50((s16)ang) << 5) >> 12;
+    W_d1fb(a, 0x34) += H_f12c(a, 0x4C) * H_f12c(a, 0x44);
+    W_d1fb(a, 0x30) += H_f12c(a, 0x4A) * H_f12c(a, 0x44);
+    dy = U(a, 0x32) - U(q, 0x30);
+    t = (func_80083E80(H_f12c(q, 0xC)) * (H_f12c(p, 0x80) - 100)) >> 12;
+    if (t > 0) {
+        t = -t;
+    }
+    if (dy < 0 && t >= dy) {
+        H_f12c(a, 0x32) = U(q, 0x30) + t;
+    }
+    func_80024AF0(a);
+    if (!f_ResolveTombaOrientedPlatformContact(a, p, q)) {
+        a[0x164] = 0;
+        W_d1fb(a, 0x158) = 0;
+        H_f12c(a, 0x44) = 0;
+        H_f12c(a, 0x32) += 0x10;
+        func_80056D44(a, 0);
+        return 0;
+    }
+    H_f12c(a, 0x36) = U(q, 0x34) + U(a, 0x152);
+    H_f12c(a, 0x32) = U(q, 0x30) + U(a, 0x156);
+    return 1;
+}
 
 INCLUDE_ASM("asm/a00/nonmatchings/a00", f_UpdateTombaOnA00Type5Support);
 
