@@ -5295,7 +5295,27 @@ void func_80119EE8(void *arg0) {
     func_8007778C(arg0);
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_80119F44);
+u8 *f_SpawnDonglinSnowFireflyActor();
+
+void func_80119F44(u8 *a) {
+    s32 i;
+    if (D_800BF870.pad1[0xB0] == 0xFF) {
+        if (D_800BF870.pad1[0xB1] == 0xFF || D_800BF870.itemCounts[0x50] != 0) {
+            func_80051B70(a, 0xC, 0x48);
+            a[5] = 2;
+        } else {
+            func_80051B70(a, 0xC, 0x49);
+            a[5] = 1;
+        }
+    } else {
+        func_80051B70(a, 0xC, 0x48);
+        a[5] = 0;
+        for (i = 0; i < D_800BF870.pad1[0x1B0]; i++) {
+            if (i >= 0xA) break;
+            f_SpawnDonglinSnowFireflyActor(a + 0x2C, 1, 0);
+        }
+    }
+}
 
 extern u16 D_1F800160;
 extern u16 D_1F800164;
