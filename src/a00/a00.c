@@ -9841,7 +9841,85 @@ void f_UpdateNestChickLanding(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_UpdateNestChickIdle);
+s32 f_UpdateChickGroundMotion(u8 *a);
+s32 f_GetChickNestHorizontalDirection(u8 *a);
+
+void f_UpdateNestChickIdle(u8 *a)
+{
+    s16 dir;
+    s32 r;
+
+    func_80077B5C(a);
+    dir = f_GetChickNestHorizontalDirection(a);
+    if (a[1] != 0 && (D_1F80017C_0fe7 & 0x1F) == 0 && (func_8009A450() & 1)) {
+        func_80074590(0x98, 0x12, 0);
+    }
+    switch (a[6]) {
+    case 0:
+        if (dir < 0 && (func_8009A450() & 1)) {
+            a[0x47] = 1 - a[0x47];
+        }
+        r = func_8009A450() & 0xF;
+        if (r < 4) {
+            a[6]++;
+            H_f12c(a, 0x40) = func_8009A450() & 0x1F;
+        } else if (r < 10) {
+            a[6] = 2;
+            H_f12c(a, 0x40) = func_8009A450() & 0x3F;
+        } else {
+            a[6] = 3;
+            H_f12c(a, 0x64) = 1;
+            if (func_8009A450() & 1) {
+                H_f12c(a, 0x4A) = -0x1000;
+                H_f12c(a, 0x50) = 0x200;
+            } else {
+                H_f12c(a, 0x4A) = -0x1400;
+                H_f12c(a, 0x50) = 0x100;
+            }
+        }
+        break;
+    case 2:
+        if (dir >= 0 && dir != a[0x47]) {
+            a[0x47] = 1 - a[0x47];
+        }
+        f_UpdateChickGroundMotion(a);
+    case 1:
+        H_f12c(a, 0x40)--;
+        if (H_f12c(a, 0x40) < 0) {
+            a[6] = 0;
+        }
+        break;
+    case 3:
+        f_ApplyChickVerticalAcceleration(a);
+        if ((s16)f_UpdateChickGroundMotion(a) != 0) {
+            if (dir >= 0 && dir != a[0x47]) {
+                a[0x47] = 1 - a[0x47];
+            }
+            H_f12c(a, 0x44) = 0x400;
+            a[6] = 0;
+        }
+        break;
+    case 4:
+        if (dir < 0) {
+            H_f12c(a, 0x4A) = -0x1000;
+            H_f12c(a, 0x50) = 0x200;
+            H_f12c(a, 0x44) = 0;
+            H_f12c(a, 0x64) = 1;
+            a[6]++;
+        } else {
+            f_UpdateChickGroundMotion(a);
+        }
+        break;
+    case 5:
+        f_ApplyChickVerticalAcceleration(a);
+        if ((s16)f_UpdateChickGroundMotion(a) != 0) {
+            a[6] = 3;
+            H_f12c(a, 0x64) = 1;
+            H_f12c(a, 0x4A) = -0x1000;
+        }
+        break;
+    }
+}
 
 s32 f_UpdateChickGroundMotion(u8 *a)
 {
