@@ -4657,7 +4657,88 @@ void func_8011847C(u8 *a, u8 *b, s32 col) {
     }
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_80118664);
+typedef struct { s16 pad[3]; s16 x, y, z; } Rec8664;
+typedef struct { s16 x, y, z, p; } SV8664;
+extern Rec8664 D_8014489C_23d7[];
+extern Rec8664 D_80144248_b143[];
+extern Rec8664 D_80144680_436e[];
+extern u8 D_1F8000F8_89f4[];
+
+void func_80118664(u8 *a)
+{
+    SV8664 v0;
+    SV8664 v1;
+    s32 i;
+    s32 j;
+    Rec8664 *p;
+    Rec8664 *q;
+    Rec8664 *b;
+
+    func_80084660(D_1F8000F8_89f4);
+    func_80084690(D_1F8000F8_89f4);
+    if (a[0x5E] == 0) {
+        i = 0;
+        j = 9;
+        p = D_8014489C_23d7;
+        b = p;
+        q = p + 9;
+        for (; i < 0x5A; i += 9, j += 9, p += 3, p += 3, p += 3, q += 3, q += 3, q += 3) {
+            if (j >= 0x5A) {
+                q = &b[0x59];
+                j = 0x59;
+            }
+            v0.x = p->x;
+            v0.y = p->y;
+            v0.z = p->z;
+            v1.x = q->x;
+            v1.y = q->y;
+            v1.z = q->z;
+            func_8011847C(&v0, &v1, 0x103050);
+        }
+    } else if (a[0x5E] == 1) {
+        i = 0;
+        j = 9;
+        p = D_80144248_b143;
+        b = p;
+        q = p + 9;
+        for (; i < 0x5A; i += 9, j += 9, p += 3, p += 3, p += 3, q += 3, q += 3, q += 3) {
+            if (j >= 0x5A) {
+                q = &b[0x59];
+                j = 0x59;
+            }
+            v0.x = p->x + 0x99;
+            v0.y = p->y + 0xF9;
+            v0.z = p->z;
+            v1.x = q->x + 0x99;
+            v1.y = q->y + 0xF9;
+            v1.z = q->z;
+            func_8011847C(&v0, &v1, 0x103050);
+        }
+    } else {
+        i = 0;
+        j = 9;
+        p = D_80144680_436e;
+        b = p;
+        q = p + 9;
+        for (; i < 0x2D; i += 9, j += 9, p += 3, p += 3, p += 3, q += 3, q += 3, q += 3) {
+            if (j >= 0x2D) {
+                q = &b[0x2C];
+                j = 0x2C;
+            }
+            v0.x = p->x;
+            v0.y = p->y;
+            v0.z = p->z;
+            v1.x = q->x;
+            v1.y = q->y;
+            v1.z = q->z;
+            func_8011847C(&v0, &v1, 0x103050);
+        }
+    }
+    v0.x = 0x1CC1;
+    v0.y = -0xA28;
+    v0.z = 0x1A40;
+    func_8011847C(&v1, &v0, 0x103050);
+}
 
 INCLUDE_ASM("asm/a06/nonmatchings/a06", func_801188B0);
 
@@ -13256,7 +13337,6 @@ void func_80137EA4(s32 xy0, s32 xy1, s32 otz) {
     D_800BF544_37fb += sizeof(DrMode);
 }
 
-extern u8 D_1F8000F8_89f4[];
 void func_80138000(u8 *a) {
     s16 v[4];
     s32 xy0;
