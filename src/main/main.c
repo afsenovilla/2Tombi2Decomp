@@ -2534,7 +2534,60 @@ void f_UpdateHudWeaponQuickSelect(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_UpdateGameplayHudAndEventNotifications);
+typedef struct { u8 pad0[2]; u8 state; u8 pad3[5]; u8 unk8; u8 unk9; u8 padA[0xA]; u8 active; u8 count; u8 ids[6]; u8 kinds[6]; u8 pad22[0x1A]; s32 res; } Hud_5588;
+extern Hud_5588 D_800ED058_3a76;
+extern s32 D_800ECF58_f9d8[];
+extern u8 src_HealthTimer;
+extern u8 D_800BF870_9d28;
+extern u8 src_InsideWeaponlessInterior;
+
+void f_UpdateGameplayHudAndEventNotifications(void)
+{
+    Hud_5588 *h = &D_800ED058_3a76;
+    s32 i;
+
+    switch (h->state) {
+    case 0:
+        h->state = 1;
+        h->unk9 = 0;
+        h->res = D_800ECF58_f9d8[0];
+        src_HealthTimer = 0;
+        f_InitializeHudTombaAnimation(h);
+    case 1:
+        if (h->active == 0 && h->count != 0) {
+            f_SpawnEventNotificationPopup(h->ids[0], h->kinds[0]);
+            if (h->kinds[0] == 0) {
+                f_PlaySequencedMusic(2);
+            } else if (h->kinds[0] == 1) {
+                f_PlaySequencedMusic(3);
+            }
+            for (i = 0; i < h->count - 1; i++) {
+                h->ids[i] = h->ids[i + 1];
+                h->kinds[i] = h->kinds[i + 1];
+            }
+            h->count--;
+            h->active++;
+        }
+        f_UpdateHudHealthAndMagicPresentation(h);
+        switch (D_800BF870_9d28) {
+        case 3:
+        case 0x14:
+            break;
+        case 2:
+        case 7:
+            if (src_InsideWeaponlessInterior == 0 && (g_ButtonsPressedThisFrame & 0xC00)) {
+                h->unk8 = 1 - h->unk8;
+            }
+            break;
+        default:
+            f_UpdateHudWeaponQuickSelect(h);
+            break;
+        }
+        f_AdvanceActorTimedFrameSequence(h);
+        break;
+    case 2: break;
+    }
+}
 
 typedef struct UiRect { s16 x, y, w, h; } UiRect;
 extern u8 D_800A4554[];
@@ -11668,7 +11721,6 @@ void f_LoadGameplayOverlayAndResolveEntry(void **out, s32 i)
 extern s32 D_1F800228;
 extern s32 D_1F80022C;
 extern s32 D_800BE0F0_7eba[];
-extern s32 D_800ECF58_f9d8[];
 
 void func_8004514C(void)
 {
@@ -12794,7 +12846,6 @@ extern s32 D_800ECF58_6489;
 extern s32 D_800ECF80;
 extern u8 *D_800A58FC[];
 extern u8 D_800BF9CF;
-extern u8 D_800BF870_9d28;
 void f_StartActorTimedFrameSequence(u8 *actor, u16 **table, s32 index);
 void f_InitializeSpriteGroundPickupFromRewardSelector(u8 *a)
 {
@@ -30068,7 +30119,6 @@ s32 f_UpdateInteriorEntranceDoorTransition(u8 *a)
     return 0;
 }
 
-extern u8 src_InsideWeaponlessInterior;
 u8 *f_SpawnMovementHintActor(s32 variant, s16 idx);
 
 void f_UpdateEntranceContactIndicator(u8 *a, s32 id)
