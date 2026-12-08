@@ -2670,7 +2670,51 @@ void func_801145E0(u8 *a) {
     }
 }
 
-INCLUDE_ASM("asm/a07/nonmatchings/a07", func_80114770);
+typedef struct { u8 b[4]; } B4;
+typedef struct { s16 x, y, z, pad; } SVecL;
+extern B4 D_80109500;
+extern s32 D_1F800084;
+extern s32 D_1F800088;
+extern s32 D_1F800090_3460;
+extern s32 D_80132DA0[];
+#define LDV0(r0) __asm__ volatile("lwc2	$0, 0( %0 );" "lwc2	$1, 4( %0 )" : : "r"(r0))
+
+void func_80114770(u8 *a)
+{
+    u8 *b = a + 0x50;
+    B4 col = D_80109500;
+    SVecL v;
+    s32 *p84 = &D_1F800084;
+    s32 *p88 = &D_1F800088;
+    s32 *p90 = &D_1F800090_3460;
+    s32 i;
+    s32 ang;
+    s32 h;
+    s32 *t;
+
+    gte_ldfcdir(0, 0, 0);
+    func_800329E0(6);
+    i = 0;
+    t = D_80132DA0;
+    ang = *(s16 *)(a + 0x4A);
+    do {
+        h = (s8)(b + i)[2];
+        if (h >= 0) {
+            v.x = *(u16 *)(a + 0x2C) + ((func_80083F50(ang) * 200) >> 12);
+            v.z = *(u16 *)(a + 0x30) + ((func_80083E80(ang) * 200) >> 12);
+            h <<= 4;
+            v.y = *(u16 *)(a + 0x2E) - h;
+            LDV0(&v);
+            if (func_800317CC(-0x32) == 0) {
+                *p88 = *p84 << 1;
+                *p90 = h + (func_8009A450() & 0x1FF);
+                func_80027A4C(t, t[-1]);
+            }
+        }
+        i++;
+        ang += 0x88;
+    } while (i < 0x1E);
+}
 
 INCLUDE_ASM("asm/a07/nonmatchings/a07", func_8011490C);
 
@@ -11246,8 +11290,6 @@ do {
     return f;
 }
 
-extern s32 D_1F800084;
-extern s32 D_1F800088;
 extern s32 D_1F80008C_f832;
 #define T2_lddp(r0) __asm__ volatile("mtc2 %0, $8" : : "r"(r0))
 #define T2_ldrgb(r0) __asm__ volatile("mtc2 %0, $6" : : "r"(r0))
@@ -11375,7 +11417,6 @@ u32 *func_8012CDF4(u32 *f, u32 *ot, s32 n, s32 dp)
     return f;
 }
 
-extern s32 D_1F800090_3460;
 u32 *func_8012D2B4(u32 *f, u32 *ot, s32 n, s32 dp)
 {
     s32 rgb;
