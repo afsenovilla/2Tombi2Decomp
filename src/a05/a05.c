@@ -6928,7 +6928,143 @@ s32 func_80128040(void *arg0) {
     return 1;
 }
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", f_UpdateKujaraSummitHexagonGearMechanismActor);
+typedef struct { s16 v0, v1, v2, v3, v4; } Gear8012809C;
+extern s16 D_800ED098;
+extern Gear8012809C D_8013EF08[];
+#define PART(a, i) (((u8 **)((a) + 0xC0))[i])
+extern u8 D_8013EF30[];
+extern u8 D_800BF9BE;
+extern u8 *D_800BF860;
+#define UH(p, o) (*(u16 *)((u8 *)(p) + (o)))
+#define PP(p, o) (*(u8 **)((u8 *)(p) + (o)))
+
+void f_UpdateKujaraSummitHexagonGearMechanismActor(u8 *a)
+{
+    s32 i;
+    s16 n;
+    u8 *q;
+    u8 *e;
+
+    switch (a[4]) {
+    case 0:
+        n = 4;
+        a[8] = n;
+        if (D_800ED098 < 4) {
+            a[4] = 3;
+            break;
+        }
+        a[9] = 4;
+        a[0xD] = 0;
+        a[0xB] = 0;
+        a[4]++;
+        for (i = 0; i < a[8]; i++) {
+            q = (u8 *)func_8007AAE8();
+            PART(a, i) = q;
+            H(q, 6) = D_8013EF08[i].v0;
+            H(PART(a, i), 0) = D_8013EF08[i].v1;
+            H(PART(a, i), 2) = D_8013EF08[i].v2;
+            H(PART(a, i), 4) = D_8013EF08[i].v3;
+            H(PART(a, i), 8) = 0;
+            H(PART(a, i), 0xA) = 0;
+            H(PART(a, i), 0xC) = 0;
+            func_80051B04(PART(a, i), 0xC, D_8013EF08[i].v4);
+        }
+        break;
+    case 1:
+        if (func_8007778C(a) != 0) {
+            func_800517F8(a);
+        }
+        switch (a[5]) {
+        case 0: {
+            u8 *g = (u8 *)&D_800BF870;
+            if (g[0x5E] == 0xFF) {
+                if (g[0xC7] == 0) {
+                    func_80051B04(PP(a, 0xC0), 0xC, 0xF);
+                    a[5] = 0xA;
+                } else if (!(g[0x1DB] & 2)) {
+                    H(a, 0x80) = 0x226;
+                    H(a, 0x82) = 0x44C;
+                    H(a, 0x84) = 0xC8;
+                    a[0] = 1;
+                    H(a, 0x86) = 0x190;
+                    func_80051B04(PP(a, 0xC0), 0xC, 0xF);
+                    a[5] = 4;
+                } else {
+                    a[5] = 0xA;
+                }
+            } else {
+                a[5] = 1;
+            }
+            break;
+        }
+        case 1:
+            if (D_800BF9BE & 2) {
+                func_80074590(0x1A, 0x1B, 0);
+                func_80051B04(PP(a, 0xC0), 0xC, 0xF);
+                a[5]++;
+            }
+            break;
+        case 2: {
+            u8 *g = (u8 *)&D_800BF870;
+            if (g[0x14E] & 4) {
+                if (D_800BF860 != 0) {
+                    H(PP(a, 0xC4), 8) = (0xA00 - (UH(PP(D_800BF860, 0x38), 2) << 9)) & 0xFFF;
+                    UH(PP(a, 0xC8), 8) += 0x60;
+                }
+                if (g[0x14E] & 8) {
+                    u8 *p8 = PP(a, 0xC8);
+                    u8 *p4 = PP(a, 0xC4);
+                    H(p8, 8) = 0;
+                    H(p4, 8) = 0;
+                    a[5] = 0xA;
+                }
+            }
+            break;
+        }
+        case 4:
+            switch (a[6]) {
+            case 0:
+                if (a[0x2B] == 3) {
+                    e = D_800E7E80;
+                    e[4] = 4;
+                    e[5] = 0x21;
+                    e[6] = 0;
+                    e[0x61] = 0;
+                    a[0] = 2;
+                    func_80042354(1, 1);
+                    func_80040CDC(a, 0, D_8013EF30);
+                    a[0x70] = 2;
+                    a[6] = 1;
+                }
+                a[0x2B] = 0;
+                break;
+            case 1: {
+                u8 *g = (u8 *)&D_800BF870;
+                if (g[0x269] != 0) {
+                    func_80051B04(PP(a, 0xC0), 0xC, 0x13);
+                    g[0x1DB] |= 2;
+                    a[6]++;
+                }
+            }
+            case 2:
+                func_80041098(a);
+                if (a[0x70] == 0xFF) {
+                    func_80042310();
+                    a[5] = 0xA;
+                    a[6] = 0;
+                }
+                break;
+            }
+            break;
+        }
+        break;
+    case 2:
+        break;
+    case 3:
+        func_8007A624(a);
+        break;
+    }
+}
 
 extern u8 D_800BF818;
 s32 func_801284F0(u8 *a)
@@ -8099,7 +8235,6 @@ typedef struct {
     u8 pad[0xC0];
     u8 *part[8];
 } A4608;
-extern s16 D_800ED098;
 extern s32 *D_800E7E74;
 static inline u8 *f4608_part(u8 *a, s32 k)
 {
@@ -8335,7 +8470,6 @@ INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8012FF54);
 
 extern s8 *D_800ECF80_5d21[];
 extern void *D_800ECF80_1c35;
-extern u8 D_800BF9BE;
 /* func_801309B8, inlined */
 static inline u8 *Spawn_0AFC(void *a0, u8 a1)
 {
