@@ -3538,7 +3538,51 @@ u8 *func_801178E4(s32 unused)
     return r;
 }
 
-INCLUDE_ASM("asm/a07/nonmatchings/a07", func_8011793C);
+void func_8011793C(u8 *a) {
+    s16 *p = (s16 *)(a + 0x60);
+
+    switch (a[5]) {
+    case 0:
+        if (p[0] == 1) {
+            a[5] = 1;
+        }
+        break;
+    case 1:
+        if (p[0] == 0) {
+            a[6] = 0;
+            a[5] = 2;
+        }
+        break;
+    case 2:
+        if (p[0] == 0) {
+            switch (a[6]) {
+            case 0:
+                p[4] = 0x400;
+                p[3] = -0xC80 - p[2];
+                a[6]++;
+                break;
+            case 1:
+                p[4] += 0xF0;
+                if (p[4] >= 0x1000) {
+                    p[3] >>= 1;
+                    if (p[3] == 0) {
+                        p[3] = 0;
+                        p[4] = 0;
+                        a[5] = 0;
+                    } else {
+                        p[4] &= 0xFFF;
+                    }
+                }
+                p[2] = ((func_80083E80(p[4]) * p[3]) >> 12) - 0xC80;
+                break;
+            }
+} else {
+            p[0] = 1;
+        }
+        break;
+    }
+    p[0] = 0;
+}
 
 typedef struct {
     u32 tag;
