@@ -9806,7 +9806,45 @@ void f_UpdateFirstReadyOrNotKujaraFoundSequence(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", func_8013076C);
+#define SH(o) (*(s16 *)(a + (o)))
+#define PW(o) (*(u8 **)(a + (o)))
+extern u8 D_800BF822;
+
+s32 func_8013076C(u8 *a) {
+    switch (a[0x78]) {
+    case 0:
+        PW(0x14) = f_SpawnSnowFireflyActor(0, 3, a);
+        if (PW(0x14) != 0) {
+            SH(0x72) = 0xC8;
+            func_800416A8(a, -1, 0);
+            func_80041718(a, 0x73, 4);
+            a[0x78]++;
+        }
+        break;
+    case 1:
+        switch (--SH(0x72)) {
+        case 0:
+            a[0x78]++;
+            break;
+        case 0xBE:
+            func_800440E4(D_800E7E80, 0xCF, 4);
+            break;
+        }
+        if (PW(0x14) == 0 || PW(0x14)[4] == 3) {
+            func_800416A8(a, 0xE, D_80144404);
+            func_80041718(a, a[0x7B], 4);
+            func_800440E4(D_800E7E80, 2, 4);
+            a[0x78]++;
+        }
+        break;
+    case 2:
+        if (!(D_800BF822 & 1)) {
+            return 1;
+        }
+        break;
+    }
+    return 0;
+}
 
 extern u8 D_800E7EA9;
 extern u8 D_80141CB0[];
