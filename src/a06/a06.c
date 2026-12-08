@@ -3217,7 +3217,57 @@ void f_SpawnDonglinForestSceneActorsFromPlacementTable(u8 *a, s32 mode)
 
 INCLUDE_ASM("asm/a06/nonmatchings/a06", func_80115A04);
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_80115BC8);
+typedef struct {
+    u8 *cur;
+    u8 *data;
+    s16 x;
+    s16 y;
+} RanchAnim;
+typedef struct {
+    s16 x, y, w, h;
+} RanchRect;
+extern u16 D_800BFE56;
+extern u8 D_800BF873;
+extern RanchAnim D_80142F50[];
+extern RanchAnim D_80142A5C[];
+extern u8 D_8014CE5C[];
+
+void func_80115BC8(s32 mode) {
+    RanchRect r;
+    s32 n;
+    RanchAnim *e;
+    s32 i;
+    u8 *d;
+
+    if (D_800BFE56 & 0x40) {
+        n = 5;
+        e = D_80142F50;
+    } else {
+        n = 1;
+        e = D_80142A5C;
+    }
+    if (mode == 0) {
+        for (i = 0; i < n; i++) {
+            D_8014CE5C[i] = 0;
+        }
+    } else if (D_800BF873 == 0) {
+        for (i = 0; i < n; i++, e++) {
+            if ((s8)--D_8014CE5C[i] <= 0) {
+                if (e->cur[0] == 0xFF) {
+                    e->cur -= e->cur[1];
+                }
+                d = e->data + e->cur[0] * 32;
+                D_8014CE5C[i] = e->cur[1];
+                r.x = e->x;
+                r.y = e->y;
+                r.w = 0x10;
+                r.h = 1;
+                func_80081218(&r, d);
+                e->cur += 2;
+            }
+        }
+    }
+}
 
 extern void func_80083DE0(void *, s32, s32, s32, s32);
 extern u8 D_800BF871;
@@ -5607,7 +5657,6 @@ void func_8011DC6C(u8 *a)
     func_8011E45C(a);
 }
 
-extern u8 D_800BF873;
 void f_UpdateDonglinAquaticPlantActor(void *arg0) {
     u8 temp_v1;
     u8 temp_v1_2;
@@ -11083,7 +11132,6 @@ s32 f_SetDonglinQuestNpcPresentationFlag(void *arg0) {
     return 1;
 }
 
-extern u16 D_800BFE56;
 extern u8 D_8014CA58[];
 s32 f_SpawnLightCuttingBoxQuestObject(void *a0)
 {
