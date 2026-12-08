@@ -7745,7 +7745,55 @@ void f_UpdateFeedChicksActorLaunchAndReset(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_UpdateFeedChicksActorKnockbackAndDespawn);
+void f_UpdateFeedChicksActorKnockbackAndDespawn(u8 *a)
+{
+    switch (a[6]) {
+    case 0:
+        a[0x5E] = 0;
+        a[0x1B] &= 0xBF;
+        if (a[1] != 0) {
+            func_80074590(0x99, 0, 0);
+        }
+        func_80077C40(a, D_8014E1A4, 8);
+        if (func_80077768(a[0x2B] << 4, H_f12c(a, 0x56), 0) != 0) {
+            H_f12c(a, 0x48) = -func_80083F50(H_f12c(a, 0x56)) >> 4;
+            H_f12c(a, 0x4C) = func_80083E80(H_f12c(a, 0x56)) >> 4;
+        } else {
+            H_f12c(a, 0x48) = func_80083F50(H_f12c(a, 0x56)) >> 4;
+            H_f12c(a, 0x4C) = -func_80083E80(H_f12c(a, 0x56)) >> 4;
+        }
+        H_f12c(a, 0x4A) = -0x200;
+        H_f12c(a, 0x44) = 0x1000;
+        a[6]++;
+        f_UpdateFeedChicksActorCollisionType(a);
+        switch (a[5]) {
+        case 7:
+            func_80077E20(a, 0x20, 0x30, 0xFF);
+            break;
+        case 8:
+            func_80077E20(a, 0xF0, 0x40, 0x40);
+            break;
+        }
+        break;
+    case 1:
+        f_AdvanceFeedChicksActorMotion(a, 2);
+        func_8004766C(a);
+        H_f12c(a, 0x58) += 0x180;
+        if (func_800495DC(a, 0x32, 0) != 0) {
+            if (a[1] != 0) {
+                func_80074590(0x1B, 0, 0);
+                func_800315D4(a + 0x2C);
+            }
+            a[4] = 3;
+        } else {
+            H_f12c(a, 0x4A) += 0x30;
+            if (H_f12c(a, 0x4A) > 0x1000) {
+                H_f12c(a, 0x4A) = 0x1000;
+            }
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/a00/nonmatchings/a00", f_UpdateNishikiWingNestSequence);
 
