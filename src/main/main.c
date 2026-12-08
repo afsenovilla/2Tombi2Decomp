@@ -3056,7 +3056,65 @@ void func_80025744(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", func_80025934);
+typedef struct { u8 pad[0x16E]; s16 f16E; } F25W;
+typedef struct { u8 res, x, y, a; } F25E;
+extern F25W src_InventoryEquippedWeapon_b9ac;
+extern F25E *D_8009D30C[];
+
+void func_80025934(u8 *a, s32 flag, s32 c)
+{
+    struct { u8 a, b; s16 h; } q;
+    struct { s16 x, y, w, h; } r;
+    F25W *w = &src_InventoryEquippedWeapon_b9ac;
+    s32 dx, dy;
+    F25E *p;
+    F25E *e;
+    s32 i;
+    s32 n;
+
+    if (flag == 0) {
+        dy = 0;
+        dx = 0;
+        q.b = 0;
+    } else {
+        dx = 0x10;
+        dy = 0x28;
+        q.b = c;
+    }
+    q.h = 0;
+    r.w = 0;
+    r.h = 0;
+    p = D_8009D30C[a[0xA]];
+    for (i = 0; i < w->f16E; i++) {
+        do {
+            e = &p[i];
+        } while (0);
+        q.a = e->a;
+        r.x = e->x + dx;
+        r.y = e->y + dy;
+        f_DrawPackedUiQuadFrame(&r, D_80017334_ae99[e->res], *(void **)(a + 0x3C), &q);
+    }
+    for (i = w->f16E; i < src_CurrentArea[0xD]; i++) {
+        e = &p[i];
+        q.a = e->a;
+        r.x = e->x + dx;
+        r.y = e->y + dy;
+        f_DrawPackedUiQuadFrame(&r, D_80017334_ae99[e->res + 1], *(void **)(a + 0x3C), &q);
+    }
+    r.x = dx + 0x20;
+    q.a = 0;
+    q.h = 0;
+    r.w = 0;
+    r.h = 0;
+    r.y = dy + 0x20;
+    f_DrawPackedUiSpriteFrame(&r, *(volatile __typeof__(D_80017334_ae99[(s16)(*(u16 *)&w->f16E + 0x11)]) *)&(D_80017334_ae99[(s16)(*(u16 *)&w->f16E + 0x11)]), *(void **)(a + 0x3C), &q);
+    i = 0;
+    n = 4;
+    q.h = -0x8000;
+    for (; i < 2; i++) {
+        f_DrawPackedUiQuadFrame(&r, D_80017334_ae99[(s16)(n - i)], *(void **)(a + 0x3C), &q);
+    }
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/main", func_80025B78);
 
