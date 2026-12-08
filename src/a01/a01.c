@@ -2392,7 +2392,35 @@ void func_80110B2C(u8 *a, u8 *b) {
     }
 }
 
-INCLUDE_ASM("asm/a01/nonmatchings/a01", func_80110BB8);
+void func_80110BB8(u8 *a, u8 *b)
+{
+    s32 r;
+    u16 d;
+
+    if (func_80022F04(a, b) == 0) {
+        return;
+    }
+    if (H(b, 0x84) >= 0xB5) {
+        d = U(a, 0x84) + (U(a, 0x32) - U(b, 0x32) + 0xB4);
+        if (d > H(a, 0x86) + 0xB4) {
+            return;
+        }
+    } else {
+        d = U(a, 0x32) - U(b, 0x32) + (U(a, 0x84) + U(b, 0x84));
+        if (d > H(a, 0x86) + H(b, 0x86)) {
+            return;
+        }
+    }
+    if (b[0xBF] == 0) {
+        r = func_8001DC9C(a, b, 0, 3);
+    } else {
+        r = func_8001E860(a, b, 0, 0);
+    }
+    if (r & 0x80) {
+        a[0x2B] = 2;
+    }
+    D_1F800182_5650 = 0;
+}
 
 typedef struct {
     u8 pad0[0xC0];
