@@ -7347,7 +7347,83 @@ void f_RunMythicalTowerWisdomReturnSequence(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", f_RunDonglinSections0EAnd0FPurificationDoor);
+extern u8 D_800E7FC7;
+
+void f_RunDonglinSections0EAnd0FPurificationDoor(u8 *a)
+{
+    u8 *t = D_800E7E80;
+    u8 *g;
+    s8 *q;
+
+    switch (a[5]) {
+    case 0:
+        if (D_800BF870.pad1[0] == 0xE) {
+            a[5] = 1;
+            a[0] = 2;
+            H_d43e(0x50) = 0x400;
+            func_80072EFC(a);
+            H_d43e(0x42) = 0xF;
+        } else {
+            a[5] = 3;
+        }
+        break;
+    case 1:
+        if (--H_d43e(0x42) == -1) {
+            a[5]++;
+        }
+        break;
+    case 2:
+        if (func_80072F14(a) != 0) {
+            a[0] = 1;
+            a[5]++;
+            D_800BF870.pad1[0] = 0xF;
+        }
+        break;
+    case 3:
+        if (a[0x29] != 0 && t[0x29] != 0 && t[0x17B] == 0) {
+            if (!(D_800BFE56 & 2)) {
+                a[5]++;
+            } else {
+                q = (s8 *)D_800BF808_1760;
+                if (q[5] == 0 && ((u8 *)q)[0x31] == 0) {
+                    a[5] = 5;
+                    D_1F800137 = 2;
+                    a[0] = 2;
+                    func_80074590(0x17, 0, 0xF);
+                }
+            }
+        }
+        break;
+    case 4:
+        switch (a[6]) {
+        case 0:
+            a[6]++;
+            if (D_1F800137 == 2) {
+                D_1F800137 = 0;
+            }
+            func_8004ED94(0x2B, 0x41);
+            func_80074590(0x19, 0, 0xF);
+            break;
+        case 1:
+            if (a[0x29] == 0 && (D_800E7FC7 & 1) == a[0x5F]) {
+                a[5] = 3;
+                a[6] = 0;
+            }
+            break;
+        }
+        break;
+    case 5:
+        if (func_80072E60(a) != 0) {
+            a[5]++;
+            D_1F800236 = 1;
+            g = D_800BF808_1760;
+            g[7] = 2;
+            g[0x31] = 1;
+            *(s16 *)(g + 0x32) = 0x11C;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/a06/nonmatchings/a06", f_UpdateDonglinInteriorEntranceActor);
 
