@@ -9797,7 +9797,6 @@ s32 func_8012C724(u8 *a) {
 }
 
 typedef struct { s16 a, x, pad, y, pad2, z; } V6;
-
 void func_8012C7CC(u8 *a) {
     s16 v[8];
     switch (a[6]) {
@@ -13309,7 +13308,6 @@ void func_80139D8C(u8 *a)
 
 extern u8 D_800BFA51;
 extern u8 *D_80142454_9e74[];
-
 void func_80139FF0(u8 *a) {
     s32 n;
     if (a[0x2B] == 3) {

@@ -1030,3 +1030,9 @@ struct-member form of a cast access, regswap `member` toggles every one)
 - Pitfalls: ccheck can say OK with a `j` to the wrong label inside the function (only the link catches it);
   typedef names reused across scratches clash at install (use per-function names); m2c's `extern M2C_UNK f;` must
   be rewritten when f gets defined.
+
+## Round 25 notes (2026-12-08)
+
+- Rounds 22-24 on the larger model used up the account's 5-hour window: round 25's agents all stopped within
+  minutes. Size a round's agent-hours against the window; integrate whatever was committed.
+- Times for the user are in Spain time (CLAUDE.md "How to talk to the user").

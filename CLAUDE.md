@@ -27,6 +27,8 @@ Discs: docs/DISCS.md. Plan and numbers: docs/PLAN.md. **Step-by-step roadmap: do
   plainly what was tested and what was not.
 - **Everything generated is in English**: docs, reports, agents' reports, notes, commit messages, and the labels,
   titles and captions inside generated images. Only the chat replies are in Spanish.
+- The user's time zone is Spain (Europe/Madrid: UTC+1 in winter, UTC+2 in summer). Give times to the user in that
+  zone (the container clock is UTC); agents' deadlines may stay in UTC.
 - Show the user what was found at each step; ask before big decisions (repo layout, reference version, tooling that
   is hard to undo).
 
@@ -68,7 +70,7 @@ Discs: docs/DISCS.md. Plan and numbers: docs/PLAN.md. **Step-by-step roadmap: do
   The library compiler also hoists more loop invariants around loops with calls (a `loop_has_call` patch of cc1
   reproduces it per file: `// CC gcc-2.7.2-loop4`, `gcc-2.8.1-loop2`, `gcc-2.8.1-nocse-loop2`, made and sha1
   checked by tools/setup_native.sh; AGENTS.md "Compilers" item 5).
-- What is left (2026-12-08, 6089 / 7011 functions, 73.1 % of the bytes): mostly actor state machines (the NPC ones of
+- What is left (2026-12-08, 6105 / 7011 functions, 73.4 % of the bytes): mostly actor state machines (the NPC ones of
   one skeleton are nearly done: `tools/npcsm.py --list`; AGENTS.md "Round 10 / 11 forms") and dispatchers built from matched handlers (AGENTS.md
   "Order of work" item 3), the big areas a00-a08 above all.
 - Agents' commits do not always link on their own (alias lines committed later): verify with a clean full build
@@ -216,7 +218,8 @@ Discs: docs/DISCS.md. Plan and numbers: docs/PLAN.md. **Step-by-step roadmap: do
   functions): agents read docs/ghidra_comments.tsv per target first (AGENTS.md "Round 21 forms"). Round 22 (2026-12-08,
   three Fable agents for six hours, ~495 functions, 62.4 -> 71.2 % of the bytes): AGENTS.md "Round 22 forms". Round 23 (one hour, 83
   functions, 72.1 %): AGENTS.md "Round 23 forms". Round 24 (one hour,
-  57 functions, 73.1 %; relaunch agents that stop early): AGENTS.md "Round 24 forms".
+  57 functions, 73.1 %; relaunch agents that stop early): AGENTS.md "Round 24 forms". Round 25 (16
+  functions, 73.4 %): stopped by the account's usage limit (AGENTS.md "Round 25 notes").
 - `python3 -I tools/import_ghidra.py DUMPDIR [--write] [--conflicts F] [--header include/t2research.h] [--comments
   docs/ghidra_comments.tsv]` (2026-12-02): names (`// ghidra`, old `D_` kept as aliases), structs and comments of
   the research Ghidra database (Tramontane, RiSNFoX and team, used with permission; dump by tools/ghidra/*.java;

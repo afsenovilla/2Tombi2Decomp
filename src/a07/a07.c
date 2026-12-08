@@ -1945,7 +1945,6 @@ extern u8 *D_1F800138;
 u8 *func_80115334(void);
 u8 *func_8003315C();
 void func_8010F954();
-
 void func_80112428(u8 *a) {
     s32 n;
     u8 *t;

@@ -3,6 +3,15 @@
 Update this file whenever something lands or a task is decided. Newest first.
 The step-by-step plan is docs/ROADMAP.md (tick its boxes as steps land).
 
+## 2026-12-08 (4): twenty-fifth round (stopped by the account's usage limit)
+
+Three agents launched for two hours; all three stopped early on the account's 5-hour usage limit. 16 functions
+committed and integrated: main 5 (f_UpdateTombaDefaultGroundAction, f_InitializeTombaPlayerActor, ...), a01
+func_801311FC (water-surface mesh, GTE), the func_800317CC spawners a0b func_801106A4, a06 func_8013E5D8, a05
+func_8013788C, a09 func_8010CEC4 / func_8010D0B0 / func_8010D30C, and 6 more in a04-a07. 6105 / 7011 functions,
+73.4 % of the bytes; clean full build 29 / 29, all 16 commits link. Spawners still pending: a05 func_80139C0C, a07
+func_80114ADC, a08 func_80119A48, a0e func_80111FD8. The user's time zone (Spain) is now in CLAUDE.md.
+
 ## 2026-12-08 (3): twenty-fourth round (3 agents, one hour, early stops replaced)
 
 57 functions (~28 KB): main 18 (pause / options menus, the four f_DrawActorSpriteParts* GTE wrappers from one

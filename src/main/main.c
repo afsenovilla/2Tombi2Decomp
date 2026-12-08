@@ -1695,7 +1695,6 @@ static inline s32 Test3794_2190_da9d(u8 *a, u8 *pos, u8 *r)
     }
     return (u16)((*(u16 *)(a + 0x32) - *(u16 *)(pos + 6)) + (*(u16 *)(a + 0x84) + r[5])) <= (s16)*(u16 *)(a + 0x86) + r[5] * 2;
 }
-
 void f_ExtractClusterRewardOnActorContact(u8 *a, u8 *e)
 {
     u8 *m = e + 0x60;
@@ -20909,7 +20908,6 @@ extern s8 D_1F800166[];
 extern s8 D_1F800190[];
 extern u8 D_1F800252;
 extern s32 D_1F8000D0_8648[];
-
 void f_InitializeTombaPlayerActor(u8 *a, s32 keep)
 {
     s8 **t = D_800ECF58;
@@ -22054,7 +22052,6 @@ void f_UpdateTombaDefaultAction(void *arg0) {
 
 #define H_dga(a, o) (*(s16 *)((a) + (o)))
 s32 f_AdvanceActorSkeletalAnimation();
-
 void f_UpdateTombaDefaultGroundAction(u8 *a)
 {
     s32 r;
@@ -32770,7 +32767,6 @@ extern void (*D_800A4BC0[])(u8 *);
 extern void (*D_80149E74[])(u8 *);
 extern void (*D_80132E78[])(u8 *);
 extern ConvTbl_1768 D_80016B30;
-
 void f_UpdateScriptActorConversationState(u8 *a)
 {
     ConvPos_1768 pos;

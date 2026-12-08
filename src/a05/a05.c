@@ -13998,7 +13998,6 @@ typedef struct { s32 b[3]; } Tab_788c;
 typedef struct { s16 x, y, z, pad; } SVec_788c;
 extern Tab_788c D_8010A110;
 #define LDV0(r0) __asm__ volatile("lwc2	$0, 0( %0 );" "lwc2	$1, 4( %0 )" : : "r"(r0))
-
 void func_8013788C(u8 *a)
 {
     u8 *a_p = a;
@@ -14715,7 +14714,6 @@ void func_8013A3F8(u8 *p)
 
 extern u8 D_80140328[];
 extern u8 D_80140340[];
-
 void func_8013A460(u8 *a) {
     switch (a[4]) {
     case 0:

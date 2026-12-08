@@ -5296,7 +5296,6 @@ void func_80119EE8(void *arg0) {
 }
 
 u8 *f_SpawnDonglinSnowFireflyActor();
-
 void func_80119F44(u8 *a) {
     s32 i;
     if (D_800BF870.pad1[0xB0] == 0xFF) {
@@ -14989,7 +14988,6 @@ typedef struct { s16 x, y, z, t; } Pt_e5d8;
 extern Tab_e5d8 D_8010A3E4;
 extern s32 D_8014C1B0;
 #define LDV0(r0) __asm__ volatile("lwc2	$0, 0( %0 );" "lwc2	$1, 4( %0 )" : : "r"(r0))
-
 void func_8013E5D8(u8 *a)
 {
     u8 *tbl = *(u8 **)(a + 0x34);
