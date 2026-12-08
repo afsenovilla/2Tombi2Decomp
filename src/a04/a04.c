@@ -7972,7 +7972,72 @@ void f_UpdateLetsTakeTheLiftActivationSequence(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", f_UpdateKujaraLiftArrivalTransition);
+#define U_0cc7(p, o) (*(u16 *)((p) + (o)))
+#define S(p, o) (*(s16 *)((p) + (o)))
+#define E8(o) MEMBER_AT(u8, D_800E8008, o)
+#define E16(o) MEMBER_AT(u16, D_800E8008, o)
+
+s32 f_UpdateKujaraLiftArrivalTransition(u8 *a)
+{
+    u8 *t = D_800E7E80;
+    u8 *m;
+
+    switch (a[6]) {
+    case 0:
+        if (D_800BF871 != 6) {
+            return 1;
+        }
+        a[6] = 1;
+        S(a, 0x40) = 8;
+        m = *(u8 **)(a + 0xC0);
+        U_0cc7(m, 2) -= 0x190;
+        U_0cc7(t, 0x2E) = U_0cc7(a, 0x2E);
+        U_0cc7(t, 0x32) = U_0cc7(a, 0x32) + U_0cc7(*(u8 **)(a + 0xC0), 2) - U_0cc7(t, 0x84);
+        U_0cc7(t, 0x36) = U_0cc7(a, 0x36);
+        func_8006CBA8(t + 0x2C);
+        E16(0x6C) = 0x6D6;
+        E16(0x6E) = 0x40;
+        E8(0x64) = 1;
+        E16(0x70) = 0x400;
+        func_8006E294(D_800E8008, D_800E8008 + 0x38);
+        break;
+    case 1:
+        if (--S(a, 0x40) == -1) {
+            S(a, 0x40) = 0x28;
+            a[6]++;
+        }
+        break;
+    case 2:
+        m = *(u8 **)(a + 0xC0);
+        U_0cc7(m, 2) += 0xA;
+        U_0cc7(t, 0x32) += 0xA;
+        func_8006CBA8(t + 0x2C);
+        if (--S(a, 0x40) == 0) {
+            a[6]++;
+            E8(0x64) = 0;
+            E16(0xA) = U_0cc7(t, 0x2E);
+            E16(0xE) = U_0cc7(t, 0x32);
+            E16(0x12) = U_0cc7(t, 0x36);
+        }
+        break;
+    case 3:
+        t[4] = 4;
+        t[5] = 0x24;
+        t[6] = 4;
+        t[7] = 0;
+        D_1F800137_104c = 0;
+        a[0x29] = 0;
+        D_800BF871 = 5;
+        func_80074590(0x10, 0xE, -0x14);
+        return 1;
+    }
+    if (a[6] != 0) {
+        if (D_1F80017C_0fe7 % 10 == 0) {
+            func_80074590(0x36, -9, -0x3C);
+        }
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/a04/nonmatchings/a04", f_UpdateKujaraLiftDepartureSequence);
 
