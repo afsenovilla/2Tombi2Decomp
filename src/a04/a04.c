@@ -5104,10 +5104,54 @@ void func_80119FA8(u8 *a, u8 *b) {
 
 INCLUDE_ASM("asm/a04/nonmatchings/a04", func_8011A164);
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", func_8011A3C0);
+#define SH(o) (*(s16 *)(a + (o)))
+#define UH_1ff1(o) (*(u16 *)(a + (o)))
+extern u8 D_800BF9BB;
+
+void func_8011A3C0(u8 *a) {
+    u8 *g;
+
+    switch (a[5]) {
+    case 0:
+        if (D_800BF9BB == 0) {
+            a[5] = 1;
+            SH(0x4E) = 0;
+        } else {
+            a[5] = 2;
+        }
+        a[0xBF] = 0;
+        break;
+    case 1:
+        g = (u8 *)&D_800BF870;
+        if (g[0x14B] >= 3 && (D_1F80017C_0fe7 & 1)) {
+            SH(0x4E) += 2;
+            SH(0x54) -= SH(0x4E);
+            if (SH(0x4E) >= 0x40) {
+                a[5]++;
+            } else if (SH(0x4E) >= 0x20) {
+                g[0x14B] = 4;
+            }
+        }
+        break;
+    case 2:
+        SH(0x54) -= 0x40;
+        break;
+    }
+    SH(0x54) &= 0xFFF;
+    a[1] = 1;
+    func_800517F8(a);
+    if (a[0xBF] == 0) {
+        if (SH(0x54) <= 0x700) {
+            func_80074590(0x18, 0x14, -0x23);
+            a[0xBF] = 1;
+        }
+    } else if (SH(0x54) >= 0xF00) {
+        func_80074590(0x18, 0x14, -0x23);
+        a[0xBF] = 0;
+    }
+}
 
 extern s8 D_1F80017C[];
-extern u8 D_800BF9BB;
 void func_8011A554(void *arg0) {
     u16 temp_v0;
     u8 temp_v1;
