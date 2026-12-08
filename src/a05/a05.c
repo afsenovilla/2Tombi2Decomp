@@ -4285,11 +4285,120 @@ s32 func_801159B0(u8 *a) {
     return 0;
 }
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", f_RunOilSmearedTravelerItemExchange);
+extern u8 D_800BF80A;
+extern u8 D_800A3D70[];
+extern u8 D_8013CE04[];
+extern u8 D_8013CDD4[];
+extern u8 D_8013CE1C[];
+extern u8 D_8013CEA4[];
+extern u16 D_800E7EB6;
+u8 *func_8006FB0C();
+
+void f_RunOilSmearedTravelerItemExchange(u8 *a)
+{
+    s32 r;
+    u8 *e;
+    u8 *q;
+
+    switch (a[5]) {
+    case 0:
+        if (func_8007778C(a) == 0) {
+            break;
+        }
+        r = a[0x2B];
+        if (r == 3) {
+            func_80042354(1, 1);
+            func_80040D68(a, D_800A3D70);
+            a[0x70] = 2;
+            a[6] = 0;
+            a[5]++;
+        } else {
+            e = D_800BF808;
+            if (e[2] == 1 && r == 2) {
+                switch (a[0x5F] = e[3]) {
+                case 0x59:
+                case 0x5A:
+                case 0x5B:
+                case 0x5C:
+                case 0x66:
+                case 0x67:
+                case 0x68:
+                    func_80042354(1, 1);
+                    q = func_8006FB0C(a, e[3]);
+                    *(u8 **)(e + 0x3C) = q;
+                    if (q != 0) {
+                        q[0x5E] = 0;
+                    }
+                    func_80040D68(a, D_8013CE04);
+                    D_800E7EB6 = *(u16 *)(a + 0x36);
+                    a[6] = 0;
+                    a[5] = r;
+                    break;
+                }
+            }
+        }
+        break;
+    case 1:
+        a[1] = 1;
+        func_80077E7C(a);
+        if (a[0x70] == 0xFF) {
+            switch (a[6]) {
+            case 0:
+                func_80040D68(a, D_8013CDD4);
+                a[0x70] = 2;
+                a[6]++;
+                break;
+            case 1:
+                a[5] = 0;
+                break;
+            }
+        }
+        func_80041098(a);
+        break;
+    case 2:
+        a[1] = 1;
+        func_80077E7C(a);
+        switch (a[6]) {
+        case 0:
+            if (D_800BF80A == 0) {
+                a[0x70] = 2;
+                a[7] = 0;
+                a[6]++;
+            }
+            break;
+        case 1:
+            if (a[0x70] == 0xFF) {
+                switch (a[7]) {
+                case 0:
+                    if (a[0x5F] == 0x66) {
+                        func_80040D68(a, D_8013CE1C);
+                        a[7] = 1;
+                    } else {
+                        func_80040D68(a, D_8013CEA4);
+                        a[7] = 2;
+                    }
+                    a[0x70] = 2;
+                    break;
+                case 1:
+                    a[0x5E] = 1;
+                    a[5] = 0;
+                    break;
+                case 2:
+                    func_8004D4F4(a[0x5F], 1);
+                    a[5] = 0;
+                    break;
+                }
+            }
+            break;
+        }
+        func_80041098(a);
+        break;
+    }
+    func_8004190C(a);
+}
 
 extern u8 D_8013B6AC[];
 extern u8 D_800BF911;
-extern u8 D_800A3D70[];
 extern u8 D_8013CEDC[];
 void f_UpdateOilSmearedTravelerActor(u8 *a)
 {
