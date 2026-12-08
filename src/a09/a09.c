@@ -1631,7 +1631,60 @@ void func_8010CD68(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a09/nonmatchings/a09", func_8010CEC4);
+typedef struct { s16 x, y, z, pad; } SVec_cec4;
+extern s32 D_8010E534_7684[];
+extern s32 D_1F800084_8c7c;
+extern s32 D_1F800088;
+extern s32 D_1F800090_3460;
+#define LDV0(r0) __asm__ volatile("lwc2	$0, 0( %0 );" "lwc2	$1, 4( %0 )" : : "r"(r0))
+
+void func_8010CEC4(u8 *a)
+{
+    u8 *a_p = a;
+    SVec_cec4 v;
+    s32 seed = 0xFEDCBA9;
+    s32 *p84 = &D_1F800084_8c7c;
+    s32 *p88 = &D_1F800088;
+    s32 *p90 = &D_1F800090_3460;
+    u16 *b = (u16 *)(a_p + 0x50);
+    s32 *tbl;
+    s32 i;
+    s32 a1, a2, s;
+    s32 m;
+    s32 k;
+
+    gte_ldfcdir(0, 0, 0);
+    func_800329E0(6);
+    i = 0;
+    tbl = D_8010E534_7684;
+    for (; i < 28; i++) {
+        a1 = seed;
+        seed = seed * 5 + 1;
+        a2 = seed;
+        seed = seed * 5 + 1;
+        m = b[i] << 16;
+        s = func_80083F50(a1);
+        v.x = (func_80083F50(a2) * s) >> 12;
+        v.z = (func_80083E80(a2) * s) >> 12;
+        v.y = func_80083E80(a1);
+        v.x = (v.x * (m >> 16)) >> 12;
+        v.y = (v.y * (m >> 16)) >> 12;
+        v.z = (v.z * (m >> 16)) >> 12;
+        v.x += *(u16 *)(a_p + 0x2C);
+        v.y += *(u16 *)(a_p + 0x2E);
+        v.z += *(u16 *)(a_p + 0x30);
+        k = m >> 19;
+        if (k >= 0x100) {
+            k = 0xFF;
+        }
+        LDV0(&v);
+        if (func_800317CC(-10) == 0) {
+            *p90 = k << 4;
+            *p88 = *p84;
+            func_80027A4C(tbl, tbl[-1]);
+        }
+    }
+}
 
 INCLUDE_ASM("asm/a09/nonmatchings/a09", func_8010D0B0);
 
@@ -1779,7 +1832,6 @@ AreaPolyFT4 *f_DrawEvilPigPortalCrossQuads(AreaPolyFT4 *p, s32 x, s32 y, s32 w, 
 #define gte_ldv0m(p) __asm__ volatile("lwc2	$0, %0;" "lwc2	$1, %1" : : "m"(((s32 *)(p))[0]), "m"(((s32 *)(p))[1]))
 #define gte_ldfcdir(r0, r1, r2) __asm__ volatile("ctc2	%0, $21;" "ctc2	%1, $22;" "ctc2	%2, $23" : : "r"(r0), "r"(r1), "r"(r2))
 extern s32 D_1F800084[];
-extern s32 D_1F800088;
 extern s32 D_1F800090[];
 extern void *D_800BF544;
 extern u8 *D_8010E534[];
