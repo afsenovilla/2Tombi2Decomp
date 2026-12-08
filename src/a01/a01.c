@@ -11289,7 +11289,47 @@ void f_UpdateUnlockedKainenDoorTransition(u8 *a) {
     }
 }
 
-INCLUDE_ASM("asm/a01/nonmatchings/a01", f_UpdateKainenDoorEntrance);
+void f_UpdateKainenDoorEntrance(u8 *a)
+{
+    u8 *t;
+
+    switch (a[0x5E]) {
+    case 0:
+        if (D_800BFA3E >= 2) {
+            a[0x5E] = 1;
+            a[5] = 0;
+            a[6] = 0;
+            break;
+        }
+        t = D_800E7E80;
+        switch (a[5]) {
+        case 0:
+            if (a[0x29] != 0 && t[0x29] != 0 && t[0x17B] == 0) {
+                a[5] = 1;
+                func_8004ED94(0x34, 0x41);
+                func_80074590(0x19, 0, 0xF);
+            }
+            break;
+        case 1:
+            if (a[0x29] == 0 && (t[0x147] & 1) == a[0x5F]) {
+                a[5] = 0;
+            }
+            break;
+        }
+        break;
+    case 1:
+        if (f_RunKainenDoorUnlockEffect(a) != 0) {
+            a[0x5E] = 2;
+            a[5] = 0;
+            a[6] = 0;
+        }
+        break;
+    case 2:
+        f_UpdateUnlockedKainenDoorTransition(a);
+        break;
+    }
+    func_800735F4(a, 0x85);
+}
 
 typedef struct { s16 x, y, z; u8 b6; u8 pad7; s16 h8, hA; } DoorPt;
 extern u8 D_801374C4[];
