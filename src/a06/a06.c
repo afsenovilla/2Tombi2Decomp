@@ -9797,7 +9797,59 @@ void f_CollectRockCrabItemPickup(void *arg0) {
 
 INCLUDE_ASM("asm/a06/nonmatchings/a06", func_8012E4D0);
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_8012E7A8);
+extern s16 D_1F800162;
+#define H(p,o) (*(s16 *)((u8 *)(p) + (o)))
+#define W_bd21(p,o) (*(s32 *)((u8 *)(p) + (o)))
+
+void func_8012E7A8(u8 *a) {
+    s32 *p = (s32 *)(a + 0x6C);
+    s32 d;
+    u16 y;
+    switch (a[6]) {
+    case 0:
+        a[6] = 1;
+        H(a,0x50) = 0;
+        p[1] = 0;
+    case 1:
+        y = (u16)D_1F800162;
+        if ((u16)(y + 0xA26) < 0x11B) {
+            H(a,0x32) = y;
+            H(a,0x50) += 0x40;
+            p[1] -= func_80083E80(H(a,0x50)) * 96;
+            W_bd21(a,0x30) += p[1];
+        } else {
+            H(a,0x66) = H(a,0x32);
+            H(a,0x50) = 0;
+            a[6]++;
+            p[1] = 0;
+        }
+        break;
+    case 2:
+        if ((u16)((u16)D_1F800162 + 0xA26) < 0x11B) {
+            a[6] = 3;
+        } else {
+            H(a,0x50) += 0x40;
+            p[1] -= func_80083E80(H(a,0x50)) * 96;
+            W_bd21(a,0x30) = (H(a,0x66) << 16) + p[1];
+        }
+        break;
+    case 3:
+        d = D_1F800162 - H(a,0x32);
+        if ((u16)(d + 0xA) >= 0x15) {
+            W_bd21(a,0x30) += d << 13;
+        } else {
+            a[6] = 0;
+            H(a,0x32) = (u16)D_1F800162;
+        }
+        break;
+    }
+    d = H(a,0x32);
+    if (d >= -0x90B) {
+        H(a,0x32) = -0x90C;
+    } else if (d < -0xA26) {
+        H(a,0x32) = -0xA26;
+    }
+}
 
 INCLUDE_ASM("asm/a06/nonmatchings/a06", func_8012E984);
 
@@ -12256,7 +12308,6 @@ u32 *func_8013BD40(u32 *f, u32 *ot, s32 n)
 }
 
 extern s32 D_1F80008C_f832;
-extern s16 D_1F800162;
 #define T2_ldv3t(r0)                                                                                                   \
     __asm__ volatile("lwc2 $0, 0x10(%0);"                                                                              \
                      "lw $12, 0x14(%0);"                                                                               \
