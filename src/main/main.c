@@ -28658,7 +28658,23 @@ void func_8006DEF0(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", func_8006DF88);
+typedef struct { s16 h[0x14]; } SP;
+extern SP D_1F8000D0_bbc1;
+
+void func_8006DF88(u8 *a, s32 f) {
+    s32 t;
+    if (f == 0) {
+        SP *p = &D_1F8000D0_bbc1;
+
+        t = *(u16 *)(a + 0x26) - 0x140; p->h[3] = p->h[9] + t;
+        a[0x66] |= 2;
+    } else {
+        s32 r = rsin(*(s16 *)(a + 0x6E)) * *(s16 *)(a + 0x6C);
+        SP *q = &D_1F8000D0_bbc1;
+        q->h[3] = q->h[9] - (r >> 12);
+        a[0x66] |= 2;
+    }
+}
 
 void func_8006E010(u8 *a)
 {
