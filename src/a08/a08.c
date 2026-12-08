@@ -7743,7 +7743,68 @@ void func_80122C70(u8 *a0)
 
 INCLUDE_ASM("asm/a08/nonmatchings/a08", f_RunRoundCogWaterGateSequence);
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", f_RunWaterPigBagMechanismSequence);
+extern u8 D_800E8008[];
+extern u8 D_800BF8E4;
+extern u8 D_801455C0[];
+
+void f_RunWaterPigBagMechanismSequence(u8 *a)
+{
+    u8 *c = D_800E8008;
+    u8 *g; s32 r; s32 t;
+
+    func_8007778C(a);
+    switch (a[5]) {
+    case 0:
+        if (D_800BF8E4 != 0) {
+            a[0] = 2;
+            H(a, 0xBA) = 0;
+            a[5] = 0xA;
+        } else {
+            a[5] = 1;
+        }
+        break;
+    case 1:
+        if (D_800BFA44 & 2) {
+            a[0] = 2;
+            H(a, 0x40) = 0xC8;
+            a[5]++;
+        }
+        break;
+    case 2:
+        g = D_800E7E80;
+        H(g, 0x2E) = 0x3F01;
+        H(g, 0x36) = 0x1E3F;
+        if (g[4] == 4 || --H(a, 0x40) < 0) {
+            func_80040CDC(a, 0, D_801455C0);
+            a[0x70] = 2;
+            a[0x47] = 0;
+            a[5]++;
+        }
+        break;
+    case 3:
+        func_80041098(a);
+        if (a[0x70] == 0xFF) {
+            a[5] = 0xA;
+        }
+        if (a[0x47] != 0) {
+            if ((u16)((u32)*(u16 *)D_1F80017C % 45) == 0) {
+                func_80074590(0x33, -0x28, 0);
+            }
+            func_800521F4(0, 0, 0xC1, 2);
+            UH(c, 0x3A) = UH(a, 0x4E);
+            UH(c, 0x3E) = UH(a, 0x50);
+            UH(c, 0x42) = UH(a, 0x52);
+            if (a[0x47] != 0x5A) {
+                r = func_8009A450(); UH(c, 0x3A) += 7; UH(c, 0x3A) -= r & 0xF;
+                r = func_8009A450(); UH(c, 0x3E) += 7; UH(c, 0x3E) -= r & 0xF;
+                r = func_8009A450(); UH(c, 0x42) += 7; UH(c, 0x42) -= r & 0xF;
+            } else {
+                a[0x47] = 0;
+            }
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/a08/nonmatchings/a08", f_UpdateWaterTempleMechanismActor);
 
@@ -8088,7 +8149,6 @@ block_5:
 
 extern u8 D_800BF841;
 extern u8 D_1F8000DC[];
-extern u8 D_800E8008[];
 extern u8 D_80145668[];
 extern u16 D_800E7FC0;
 static inline void cam_setup(void)
