@@ -10348,7 +10348,62 @@ void func_8012C018(u8 *a) {
 
 INCLUDE_ASM("asm/a08/nonmatchings/a08", f_RunNishikiBirdNestInteraction);
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", f_RunNishikiBirdServantInteraction);
+extern u8 D_80145EC0[];
+extern u8 D_80145EE0[];
+
+s32 f_RunNishikiBirdServantInteraction(u8 *a) {
+    u8 *g;
+    s32 n;
+
+    switch (a[6]) {
+    case 0:
+        if (a[0x2B] == 3) {
+            a[6]++;
+            func_80042354(1, 3);
+        }
+        break;
+    case 1:
+        a[6] = 2;
+        g = (u8 *)&D_800BF870;
+        if (g[0x1DE] < 0x28) {
+            func_80040CDC(a, D_8001B4DC, D_80145EC0);
+        } else {
+            func_80040CDC(a, D_8001B4DC, D_80145EE0);
+            n = g[0x3C] != 0;
+            if (g[0x3D] != 0) {
+                n++;
+            }
+            if (g[0x3E] != 0) {
+                n++;
+            }
+            if (g[0x3F] != 0) {
+                n++;
+            }
+            switch (n) {
+            case 0:
+                a[0x7A] = 0x13;
+                break;
+            case 4:
+                a[0x7A] = 0x15;
+                break;
+            default:
+                a[0x7A] = 0x14;
+                break;
+            }
+        }
+        a[0x70] = 1;
+        break;
+    case 2:
+        func_80041098(a);
+        if (a[0x70] == 0xFF) {
+            func_80042310();
+            a[6] = 0;
+            return 1;
+        }
+        break;
+    }
+    return 0;
+}
 
 extern u8 D_800BFA48;
 extern u8 D_80145E80[];
