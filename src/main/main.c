@@ -32395,7 +32395,41 @@ void func_8007AB20(void) {
     func_8007A464(0, 3);
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", func_8007AB44);
+typedef struct Ab44 { s32 w[8]; struct Ab44 *prev; struct Ab44 *next; } Ab44;
+extern Ab44 *D_800F23A0_ffff;
+extern Ab44 *D_800F2738_4626;
+extern Ab44 *D_800F273C_cd89;
+
+void func_8007AB44(Ab44 *a)
+{
+    Ab44 **head = &D_800F23A0_ffff;
+
+    if (a->prev != 0) {
+        a->prev->next = a->next;
+    } else {
+        D_800F2738_4626 = a->next;
+        if (a->next == 0) goto tail;
+        a->next->prev = 0;
+    }
+    if (a->next != 0) {
+        a->next->prev = a->prev;
+    } else {
+tail:
+        *head = a->prev;
+        if (a->prev != 0) a->prev->next = 0;
+    }
+    D_800F2410++;
+    a->next = D_800F273C_cd89;
+    D_800F273C_cd89 = a;
+    f_ReleaseActorModelParts(a);
+    a->w[0] = 0;
+    a->w[1] = 0;
+    a->w[2] = 0;
+    a->w[3] = 0;
+    a->w[4] = 0;
+    a->w[5] = 0;
+    a->w[6] = 0;
+}
 
 extern M2C_UNK D_800E8008;
 void func_8007AC14(void) {
