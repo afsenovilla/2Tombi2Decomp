@@ -4505,7 +4505,71 @@ void func_80119DA0(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a07/nonmatchings/a07", func_80119F74);
+void func_80119F74(u8 *a)
+{
+    u8 *t = D_800E7E80;
+    u8 *g;
+    s32 v;
+
+    if (D_800BF873 != 0) {
+        return;
+    }
+    switch (a[5]) {
+    case 0:
+        if ((*(s16 *)(t + 0x6A) & 0xF000) == 0x2000 && (*(u16 *)(t + 0x6A) & 0x1F) == a[3] && t[0x17B] == 0) {
+            func_80040B48(0x56);
+            v = t[0x174];
+            if (v & 1) {
+                a[5] = 1;
+                D_1F800137 = 2;
+                t[5] = 0x38;
+                t[6] = 2;
+            } else if (v & 2) {
+                a[5] = 3;
+                D_1F800137 = 2;
+                t[5] = 0x39;
+                t[6] = 2;
+            } else {
+                a[5] = 4;
+                func_80074590(0x19, 0, 0xF);
+                func_8004ED94(0x51, 0x41);
+            }
+        }
+        break;
+    case 1:
+        if (D_800BF80E != 0) {
+            a[5]++;
+            func_80074590(0x8D, 0, 0);
+            func_8004ED94(0x4F, 0x41);
+        }
+        break;
+    case 2:
+        if (f_UpdateCircusInteriorEntranceTransition(a) != 0) {
+            a[5] = 0;
+        }
+        break;
+    case 3:
+        if (D_800BF80E != 0) {
+            a[5]++;
+            D_1F800137 = 0;
+            func_80074590(0x19, 0, 0xF);
+            func_8004ED94(0x51, 0x41);
+        }
+        break;
+    case 4:
+        if ((*(s16 *)(t + 0x6A) & 0xF000) != 0x2000) {
+            a[5] = 0;
+        } else if (t[0x174] & 1) {
+            D_1F800137 = 2;
+            g = D_800BF808;
+            g[0x16] = 0;
+            if (g[6] != 0) {
+                a[5] = 1;
+            }
+        }
+        break;
+    }
+}
 
 #define H(p,o) (*(s16 *)((u8 *)(p) + (o)))
 #define UH(p,o) (*(u16 *)((u8 *)(p) + (o)))
