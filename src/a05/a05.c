@@ -5570,7 +5570,47 @@ u8 *func_8011FB18(void *a0, u8 a1)
 
 INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8011FB88);
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8011FE08);
+extern u8 D_8013E40C[];
+
+void func_8011FE08(u8 *a) {
+    u8 *g;
+
+    if (func_8007778C()) {
+        func_8004190C(a);
+    }
+    switch (a[6]) {
+    case 0:
+        if (a[0x2B] == 3) {
+            a[6] = 1;
+            func_80042354(1, 1);
+        }
+        break;
+    case 1:
+        a[6] = 2;
+        func_80040CDC(a, D_80140F7C_8010, D_8013E40C);
+        g = (u8 *)&D_800BF870;
+        if ((UH(g, 0x5E6) >> g[0]) & 1) {
+            a[0x7A] = 0x1D;
+        } else if (g[0x2AF] != 0) {
+            a[0x7A] = 0x1C;
+        } else if (g[0x11] & 2) {
+            a[0x7A] = 0x1B;
+        } else if (g[0x11] & 1) {
+            a[0x7A] = 0x1B;
+        } else {
+            a[0x7A] = 0x1A;
+        }
+        a[0x70] = 1;
+        break;
+    case 2:
+        func_80041098(a);
+        if (a[0x70] == 0xFF) {
+            a[6] = 0;
+            func_80042310();
+        }
+        break;
+    }
+}
 
 extern u8 D_8013B90C[];
 extern u8 D_8013B4BC[];
