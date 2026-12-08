@@ -8569,7 +8569,67 @@ void f_UpdatePigTribeResidentBeforeClownStatue(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a07/nonmatchings/a07", f_UpdatePigTribeResidentBeforeWellLid);
+extern u8 D_80135168[];
+extern u8 D_8013577C[];
+extern u8 D_80135764[];
+
+void f_UpdatePigTribeResidentBeforeWellLid(u8 *a) {
+    u8 *g = (u8 *)&D_800BF870;
+    if (g[0x6B] == 0xFF) {
+        a[0x5E] = 2;
+        a[5] = 0;
+        return;
+    }
+    switch (a[5]) {
+    case 0:
+        H(a,0x2E) = 0x13BA;
+        H(a,0x32) = -0xF54;
+        H(a,0x36) = 0x3034;
+        H(a,0x56) = 0;
+        a[6] = 0;
+        a[0x28] &= 0x7F;
+        a[5]++;
+    case 1:
+        if (f_UpdateCircusNpcIdleAndCanInteract(a) == 0) break;
+        if (a[0x2B] == 3) {
+            a[0] = 3;
+            f_BeginCircusInteractionForPigSuitState(1);
+            func_80040D68(a, D_800A3D18_ed09);
+            a[0x70] = 2;
+            a[6] = 0;
+            a[5]++;
+        }
+        break;
+    case 2:
+        a[1] = 1;
+        func_80077E7C(a);
+        func_8004190C(a);
+        func_80041098(a);
+        if (a[0x70] == 0xFF) {
+            switch (a[6]) {
+            case 0:
+                if (f_CompleteUseTheSeesawEventIfWearingPigSuit() == 0) {
+                    func_80040D68(a, D_80135168);
+                } else if (g[0x276] == 0) {
+                    func_80040D68(a, D_8013577C);
+                } else {
+                    a[0x7A] = 0x17;
+                    func_80040D68(a, D_80135764);
+                }
+                a[0x70] = 2;
+                a[6]++;
+                break;
+            case 1:
+                if (func_80041438(a, 0, 0x100) != 0) {
+                    a[0] = 9;
+                    a[5] = 1;
+                }
+                break;
+            }
+        }
+        break;
+    }
+}
 
 s32 func_80129360(u8 *a)
 {
