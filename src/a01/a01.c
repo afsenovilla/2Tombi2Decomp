@@ -11392,7 +11392,51 @@ void func_801267E8(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a01/nonmatchings/a01", func_80126A80);
+typedef struct { u16 a, b, c, d; s16 e; } Row6A80;
+extern Row6A80 D_801375C4[];
+extern u8 D_801375E4[][2];
+
+void func_80126A80(u8 *a)
+{
+    s32 i;
+
+    if (a[3] == 2) {
+        a[8] = 2;
+    } else {
+        a[8] = 3;
+    }
+    if (D_800ED098 < a[8]) {
+        a[4] = 3;
+        return;
+    }
+    a[9] = a[8];
+    a[0xD] = 4;
+    a[0] = 1;
+    a[0xB] = 0;
+    a[0x29] = 0;
+    a[0x2B] = 0;
+    a[0x5E] = 0;
+    a[0x46] = 0;
+    a[4]++;
+    a[0x2A] = D_801375E4[a[3]][0];
+    for (i = 0; i < a[8]; i++) {
+        PART(a, i) = func_8007AAE8();
+        H(PART(a, i), 6) = D_801375C4[i].a;
+        H(PART(a, i), 0) = D_801375C4[i].b;
+        H(PART(a, i), 2) = D_801375C4[i].c;
+        H(PART(a, i), 4) = D_801375C4[i].d;
+        H(PART(a, i), 8) = 0;
+        H(PART(a, i), 0xA) = 0;
+        H(PART(a, i), 0xC) = 0;
+        func_80051B04(PART(a, i), 0xC, D_801375C4[i].e);
+        if (i == 2) {
+            P(a, 0xC8)[0x3F] = 0x40;
+        } else {
+            PART(a, i)[0x3F] = 0;
+        }
+    }
+    H(a, 0x60) = 0;
+}
 
 extern s16 D_80137600[];
 /* func_80126EB0, inlined */
