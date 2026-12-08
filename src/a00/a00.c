@@ -9875,7 +9875,100 @@ s32 f_UpdateChickGroundMotion(u8 *a)
     return 0;
 }
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_HandleFeedChicksInventoryUse);
+s32 f_RestoreFedChicksFromProgress(u8 *a);
+s32 f_UseNishikiWingsAtNest(u8 *a);
+
+s32 f_HandleFeedChicksInventoryUse(s32 *a)
+{
+    u8 *g;
+    u8 *gs;
+    s32 r;
+    s32 b;
+    u8 x;
+    u8 y;
+    u8 z;
+
+    if (D_800E7EAA != 3) {
+        if (D_800E7EAA != 0xA || D_1F800160_71b4 >= 0x170D) {
+            a[5] = 0;
+            return 0;
+        }
+    }
+    if (a[5] == 0) {
+        a[8] = (s16)f_RestoreFedChicksFromProgress(a);
+        a[5] = 1;
+    }
+    g = D_800E7E80;
+    if (g[0x2A] != 3) {
+        return 0;
+    }
+    if (D_1F800162 >= -0x9C3) {
+        return 0;
+    }
+    if (a[7] == 0) {
+        if (U(g, 4) != 0x1401) {
+            return 0;
+        }
+    }
+    gs = D_800BF870_5a20;
+    r = gs[0x27C];
+    b = gs[0x27D];
+    x = r;
+    y = b;
+    switch (x + y) {
+    case 0:
+        r = gs[0x291];
+        z = r;
+        switch (z) {
+        case 0:
+            if (gs[0x82] != 0xFF) {
+                return 0;
+            }
+            if (!(D_800E7FFE & 0x8000)) {
+                return 0;
+            }
+            if (gs[0x298] == 0) {
+                return 0;
+            }
+            return (s16)f_UseNishikiWingsAtNest(a);
+        case 1:
+            if ((gs[0x183] >> 4) == 0) {
+                return 0;
+            }
+            break;
+        case 2:
+            if ((gs[0x183] & 0xF) == 0) {
+                return 0;
+            }
+            break;
+        }
+        f_FeedChicksAtNest(a);
+        return r;
+    case 1:
+        if (y != 0) {
+            f_DeliverChickItemToNest(a, 0x39);
+        } else {
+            f_DeliverChickItemToNest(a, 0x38);
+        }
+        break;
+    case 2:
+        if (y != 0) {
+            if (x != 0) {
+                if (gs[0x182] & 4) {
+                    f_DeliverChickItemToNest(a, 0x38);
+                } else {
+                    f_DeliverChickItemToNest(a, 0x39);
+                }
+            } else {
+                f_DeliverChickItemToNest(a, 0x39);
+            }
+        } else {
+            f_DeliverChickItemToNest(a, 0x38);
+        }
+        break;
+    }
+    return r + b;
+}
 
 void f_HandleNestChickActor();
 s32 f_RestoreFedChicksFromProgress(u8 *a)
