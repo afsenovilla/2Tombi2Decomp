@@ -9944,7 +9944,147 @@ void f_UpdateAndDrawTombaModel(void) {
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", func_8003B704);
+typedef struct { s16 vx, vy, vz, pad; } SVec_B704;
+typedef struct {
+    u32 tag;
+    u8 r0, g0, b0, code;
+    s16 x0, y0; u8 u0, v0; u16 clut;
+    s16 x1, y1; u8 u1, v1; u16 tpage;
+    s16 x2, y2; u8 u2, v2; u16 pad1;
+    s16 x3, y3; u8 u3, v3; u16 pad2;
+} PolyFT4_B704;
+typedef struct { u8 a, b; } UV_B704;
+typedef struct { u8 pad0[0xDC]; u8 *tomba; u8 pad1[0x66]; u8 b146; } Inv_B704;
+extern UV_B704 D_800A3B04[];
+extern Inv_B704 src_InventoryEquippedWeapon_7492;
+
+void func_8003B704(u8 *a)
+{
+    PolyFT4_B704 prim;
+    SVec_B704 v[4];
+    s16 *q;
+    u8 *t;
+    s32 dx;
+    s32 r;
+    s32 p;
+    s32 c;
+    s32 dy;
+    s32 dz;
+    s32 mx;
+    s32 my;
+    s32 mz;
+
+    q = (s16 *)(a + 0x60);
+    prim.code = 0x2D;
+    prim.tpage = 5;
+    prim.clut = 0x3E9F;
+    prim.u2 = 0xE0;
+    prim.u0 = 0xE0;
+    prim.u3 = 0xF7;
+    prim.u1 = 0xF7;
+    prim.v0 = prim.v1 = D_800A3B04[*(s16 *)(a + 0x66)].a;
+    prim.v2 = prim.v3 = D_800A3B04[*(s16 *)(a + 0x66)].b;
+    t = src_InventoryEquippedWeapon_7492.tomba;
+    r = 0x14;
+    if (src_InventoryEquippedWeapon_7492.b146 >= 4) {
+        c = rcos(q[5]) * r;
+        dy = rsin(q[5]) * r;
+    } else {
+        c = rcos(q[5] + 0x400) * r;
+        dy = rsin(q[5] + 0x400) * r;
+    }
+    dy >>= 12;
+    p = rcos(q[4]) * c;
+    dz = (-rsin(q[4]) * c) >> 24;
+    SetRotMatrix(D_1F8000F8);
+    SetTransMatrix(D_1F8000F8);
+    dx = p >> 24;
+    if (*(s16 *)(a + 0x60) == 3) {
+        mx = (*(s32 *)(t + 0x2C) + *(s16 *)(a + 0x2E)) / 2;
+        my = (*(s32 *)(t + 0x30) + *(s16 *)(a + 0x32)) / 2;
+        mz = (*(s32 *)(t + 0x34) + *(s16 *)(a + 0x36)) / 2;
+        v[0].vx = *(u16 *)(t + 0x2C);
+        v[0].vy = *(u16 *)(t + 0x30);
+        v[0].vz = *(u16 *)(t + 0x34);
+        v[1].vx = mx;
+        v[1].vy = my;
+        v[1].vz = mz;
+        v[2].vx = *(u16 *)(t + 0x2C);
+        v[2].vy = *(u16 *)(t + 0x30);
+        v[2].vz = *(u16 *)(t + 0x34);
+        v[3].vx = mx;
+        v[3].vy = my;
+        v[3].vz = mz;
+        v[0].vx -= dx;
+        v[0].vy -= dy;
+        v[0].vz -= dz;
+        v[1].vx -= dx;
+        v[1].vy -= dy;
+        v[1].vz -= dz;
+        v[2].vx += dx;
+        v[2].vy += dy;
+        v[2].vz += dz;
+        v[3].vx += dx;
+        v[3].vy += dy;
+        v[3].vz += dz;
+        {
+        SVec_B704 *pv = v;
+
+        f_ProjectAndQueueFourVertexPrimitive(&prim, pv, 0);
+        v[0].vx = mx;
+        v[0].vy = my;
+        v[0].vz = mz;
+        v[1].vx = *(u16 *)(a + 0x2E);
+        v[1].vy = *(u16 *)(a + 0x32);
+        v[1].vz = *(u16 *)(a + 0x36);
+        v[2].vx = mx;
+        v[2].vy = my;
+        v[2].vz = mz;
+        v[3].vx = *(u16 *)(a + 0x2E);
+        v[3].vy = *(u16 *)(a + 0x32);
+        v[3].vz = *(u16 *)(a + 0x36);
+        v[0].vx -= dx;
+        v[0].vy -= dy;
+        v[0].vz -= dz;
+        v[1].vx -= dx;
+        v[1].vy -= dy;
+        v[1].vz -= dz;
+        v[2].vx += dx;
+        v[2].vy += dy;
+        v[2].vz += dz;
+        v[3].vx += dx;
+        v[3].vy += dy;
+        v[3].vz += dz;
+        f_ProjectAndQueueFourVertexPrimitive(&prim, pv, 0);
+        }
+    } else {
+        v[0].vx = *(u16 *)(t + 0x2C);
+        v[0].vy = *(u16 *)(t + 0x30);
+        v[0].vz = *(u16 *)(t + 0x34);
+        v[1].vx = *(u16 *)(a + 0x2E);
+        v[1].vy = *(u16 *)(a + 0x32);
+        v[1].vz = *(u16 *)(a + 0x36);
+        v[2].vx = *(u16 *)(t + 0x2C);
+        v[2].vy = *(u16 *)(t + 0x30);
+        v[2].vz = *(u16 *)(t + 0x34);
+        v[3].vx = *(u16 *)(a + 0x2E);
+        v[3].vy = *(u16 *)(a + 0x32);
+        v[3].vz = *(u16 *)(a + 0x36);
+        v[0].vx -= dx;
+        v[0].vy -= dy;
+        v[0].vz -= dz;
+        v[1].vx -= dx;
+        v[1].vy -= dy;
+        v[1].vz -= dz;
+        v[2].vx += dx;
+        v[2].vy += dy;
+        v[2].vz += dz;
+        v[3].vx += dx;
+        v[3].vy += dy;
+        v[3].vz += dz;
+        f_ProjectAndQueueFourVertexPrimitive(&prim, v, 0);
+    }
+}
 
 extern u8 D_1F800136;
 extern s8 D_1F800144[];
