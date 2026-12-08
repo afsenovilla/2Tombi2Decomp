@@ -8672,10 +8672,79 @@ void func_801283C0(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a07/nonmatchings/a07", func_80128594);
+extern u8 D_800BF8DA;
+extern u8 D_80135118[];
+extern u8 D_80135198[];
+extern u8 D_80135328[];
+
+void func_80128594(u8 *a) {
+    s32 s;
+    if (D_800BF8DA == 0xFF) {
+        a[6] = 0;
+        a[5] = 0;
+        a[0x5E] = 1;
+        return;
+    }
+    s = a[5];
+    switch (s) {
+    case 0:
+        a[0] = 9;
+        H(a,0x56) = 0x800;
+        f_SnapCircusActorToGround(a);
+        a[6] = 0;
+        a[5]++;
+    case 1:
+        if (f_UpdateCircusNpcIdleAndCanInteract(a) == 0) break;
+        if (a[0x2B] == 3) {
+            f_BeginCircusInteractionForPigSuitState(3);
+            if (f_CompleteUseTheSeesawEventIfWearingPigSuit() == 0) {
+                func_80040D68(a, D_80135118);
+                a[6] = 0;
+            } else {
+                func_80040D68(a, D_800A3CD0);
+                if (D_800BF9D8 == 0) {
+                    a[6] = 1;
+                } else {
+                    a[6] = 3;
+                }
+            }
+            a[0x70] = 2;
+            a[5]++;
+        }
+        break;
+    case 2:
+        a[1] = 1;
+        func_80077E7C(a);
+        func_8004190C(a);
+        func_80041098(a);
+        if (a[0x70] == 0xFF) {
+            switch (a[6]) {
+            case 0:
+                if (func_80041438(a, 0x800, 0x100) != 0) {
+                    a[5] = 1;
+                }
+                break;
+            case 1:
+                func_80040D68(a, D_80135198);
+                a[0x70] = s;
+                a[6] = s;
+                break;
+            case 2:
+                a[6] = 0;
+                a[5] = 1;
+                break;
+            case 3:
+                func_80040D68(a, D_80135328);
+                a[0x70] = s;
+                a[6] = s;
+                break;
+            }
+        }
+        break;
+    }
+}
 
 extern u8 D_8013535C[];
-extern u8 D_80135118[];
 #define H(p,o) (*(s16 *)((u8 *)(p) + (o)))
 
 void func_80128798(u8 *a) {
