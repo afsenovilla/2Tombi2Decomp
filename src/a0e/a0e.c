@@ -3074,7 +3074,54 @@ void func_801117CC(u8 *a)
     D_800BF544 = p;
 }
 
-INCLUDE_ASM("asm/a0e/nonmatchings/a0e", func_80111CA8);
+extern s16 D_80126C0C_f31f[];
+extern s32 D_80126E04[];
+extern s32 D_80126E0C_16e4[];
+extern u8 D_80126F0C_210b[];
+
+void func_80111CA8(u8 *a) {
+    u8 *o = D_1F80024C_2bfb;
+    s32 i;
+    s32 r, g, b;
+    s32 n;
+    s32 *p;
+    s16 *q;
+    switch (a[4]) {
+    case 0:
+        for (i = 0; i < 0x40; i++) {
+            r = (u8)(i * 5);
+            b = (u8)(0x7D - i * 2);
+            g = b;
+            n = ((0x40 - i) >> 3) + 2;
+            if ((u32)(i - 2) >= 0x3C) {
+                r = g = b = 0;
+            }
+            D_80126E0C_16e4[i] = r | (g << 8) | (b << 16);
+            D_80126F0C_210b[i] = n;
+        }
+        a[4] = 1;
+    case 1:
+        p = D_80126E04;
+        for (i = 0x3F; i > 0; i--) {
+            p[0] = p[-2];
+            p[1] = p[-1];
+            p -= 2;
+        }
+        D_80126C0C_f31f[0] = UH(o, 0x2E);
+        p = D_80126E04 - 0x7E;
+        ((s16 *)p)[1] = UH(o, 0x32);
+        ((s16 *)p)[2] = UH(o, 0x36);
+        a[1] = o[1];
+        if (UH(o, 4) != 0x601) {
+            a[4] = 2;
+        }
+        break;
+    case 2:
+    case 3:
+        func_8007A624();
+        break;
+    }
+}
 
 typedef struct { s16 x, y, z, w; } E5Vec;
 extern E5Vec D_80126F4C[];
