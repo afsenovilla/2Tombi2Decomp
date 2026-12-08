@@ -31891,7 +31891,73 @@ void func_80075F0C(u8 *a, s16 b)
 
 INCLUDE_ASM("asm/main/nonmatchings/main", func_80075FF8);
 
-INCLUDE_ASM("asm/main/nonmatchings/main", func_80076904);
+#define PF_6904(m, o) (*(u16 *)(*(u8 **)((m) + 0xC0) + (o)))
+#define HI_6904(m, o) PF_6904(m, o) = *p++ << 4; PF_6904(m, o) |= *p >> 4
+#define LO_6904(m, o) PF_6904(m, o) = (*p++ & 0xF) << 8; PF_6904(m, o) |= *p++
+
+void func_80076904(u8 *a)
+{
+    u8 *p;
+    u8 *m;
+    s32 w;
+    s32 i;
+
+    w = *(s32 *)(*(u8 **)(a + 0x3C) + **(u16 **)(a + 0x38) * 4);
+    a[8] = w >> 24;
+ w &= 0xFFFFFF;
+ p = *(u8 **)(a + 0x3C) + w;
+    if (a[8] & 0x40) {
+        i = 0;
+        if (a[8] & 0x80) {
+            *(s16 *)(a + 0x88) = (*p++ << 24) >> 20;
+            *(s16 *)(a + 0x88) |= *p >> 4;
+            *(s16 *)(a + 0x8A) = (*p++ << 28) >> 20;
+            *(s16 *)(a + 0x8A) |= *p++;
+            *(s16 *)(a + 0x8C) = (*p++ << 24) >> 20;
+            *(s16 *)(a + 0x8C) |= *p >> 4;
+            p += 5;
+        }
+        a[8] &= 0x3F;
+if (a[9] != 0) { m = a; top: if (i >= a[8]) { return; } i++;
+                HI_6904(m, 8);
+                LO_6904(m, 0xA);
+                HI_6904(m, 0xC);
+                LO_6904(m, 0x38);
+                PF_6904(m, 0x38) <<= 3;
+                HI_6904(m, 0x3A);
+                PF_6904(m, 0x3A) <<= 3;
+LO_6904(m, 0x3C); PF_6904(m, 0x3C) <<= 3;
+ m += 4; if (i >= a[9]) { return; } goto top; }
+    } else {
+        if (*(volatile u8 *)&(a[8]) & 0x80) {
+            w = 1;
+            *(s16 *)(a + 0x88) = (*p++ << 24) >> 20;
+            *(s16 *)(a + 0x88) |= *p >> 4;
+            *(s16 *)(a + 0x8A) = (*p++ << 28) >> 20;
+            *(s16 *)(a + 0x8A) |= *p++;
+            *(s16 *)(a + 0x8C) = (*p++ << 24) >> 20;
+            *(s16 *)(a + 0x8C) |= *p >> 4;
+        } else {
+            w = 0;
+        }
+        a[8] &= 0x3F;
+        for (i = 0; i < a[9]; i++) {
+            if (i >= a[8]) {
+                break;
+            }
+            m = a + i * 4;
+            if ((i + w) & 1) {
+                LO_6904(m, 8);
+                HI_6904(m, 0xA);
+                LO_6904(m, 0xC);
+            } else {
+                HI_6904(m, 8);
+                LO_6904(m, 0xA);
+                HI_6904(m, 0xC);
+            }
+        }
+    }
+}
 
 static inline void SkelAnimStartFrame(u8 *a)
 {
