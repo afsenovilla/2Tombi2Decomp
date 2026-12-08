@@ -11286,7 +11286,33 @@ void f_AdvanceStarvingTravelerResponseScript(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", f_UpdateStarvingTravelerMealReaction);
+void f_UpdateStarvingTravelerMealReaction(u8 *a) {
+    if (a[0x71] == 0xFF) {
+        switch (a[0x5E]) {
+        case 0:
+        case 2:
+        case 4:
+            a[0x5E]++;
+        default:
+            a[5] = 0;
+            break;
+        }
+    }
+    if (a[0x5E] == 2) {
+        switch (a[6]) {
+        case 1:
+            H(a, 0x42) = 6;
+            a[6]++;
+            break;
+        case 2:
+            if (--H(a, 0x42) <= 0) {
+                H(a, 0x42) = 6;
+                func_80074590(8, 6, -0x1E);
+            }
+            break;
+        }
+    }
+}
 
 void f_FinishStarvingTravelerInteraction(u8 *a)
 {
