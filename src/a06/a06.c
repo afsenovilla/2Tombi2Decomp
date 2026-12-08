@@ -5095,13 +5095,144 @@ s32 func_8011D014(AreaPartsOwner *a) {
     return 0;
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_8011D100);
+#define UH(p, o) (*(u16 *)((u8 *)(p) + (o)))
+#define PP(p, o) (*(u8 **)((u8 *)(p) + (o)))
+static inline s32 Turn8011D100(u8 *a)
+{
+    switch (a[7]) {
+    case 0:
+        a[7] = 1;
+        H(a, 0x40) = 4;
+        break;
+    case 1:
+        if (a[0x46] == 0) {
+            UH(PP(a, 0xC0), 0xC) -= 0x100;
+        } else {
+            UH(PP(a, 0xC0), 0xC) += 0x100;
+        }
+        if (--H(a, 0x40) == 0) {
+            a[7]++;
+        }
+        break;
+    case 2:
+        if (a[0x46] == 0) {
+            H(a, 0x44) = 0x40;
+        } else {
+            H(a, 0x44) = -0x40;
+        }
+        return 1;
+    }
+    return 0;
+}
+
+void func_8011D100(u8 *a)
+{
+    u8 *g = D_800E7E80;
+
+    switch (a[6]) {
+    case 0:
+        if (a[0x29] != 0) {
+            a[6] = 1;
+            a[7] = 0;
+            break;
+        }
+        if (a[0x2B] != 0) {
+            a[0x46] = func_80077768(a[0x5F] << 4, 0x1A, 0);
+            a[6] = 3;
+            a[7] = 0;
+            break;
+        }
+        if (H(a, 0x62) <= H(a, 0x32)) {
+            switch (a[7]) {
+            case 0:
+                a[7] = 1;
+                H(a, 0x52) = 0x40;
+                H(a, 0x4C) = 0;
+            case 1:
+                H(PP(a, 0xC0), 0xC) = (u32)func_80083F50(H(a, 0x4C)) >> 6;
+                UH(a, 0x4C) = (UH(a, 0x4C) + H(a, 0x52) * 3) & 0xFFF;
+                break;
+            case 2:
+                UH(a, 0x4C) = (UH(a, 0x4C) + H(a, 0x52) * 8) & 0xFFF;
+                break;
+            }
+            if (H(a, 0x4C) == 0) {
+                a[7] = (func_8009A450() & 1) + 1;
+            }
+        } else {
+            W_d1fb(a, 0x30) += 0xF0000;
+            if (H(a, 0x62) <= H(a, 0x32)) {
+                H(a, 0x44) = 0x100;
+                H(a, 0x32) = UH(a, 0x62);
+            }
+        }
+        break;
+    case 1:
+        if (a[0x29] == 0) {
+            s32 two = 2;
+            a[6] = two;
+            switch (g[0x168]) {
+            case 0:
+                H(a, 0x44) = 0x40;
+                break;
+            case 1:
+                H(a, 0x44) = 0x60;
+                break;
+            case 2:
+                H(a, 0x44) = 0x80;
+                break;
+            default:
+                H(a, 0x44) = 0x100;
+                break;
+            }
+            if (g[0x147] == 0) {
+                H(a, 0x44) = -H(a, 0x44);
+            }
+        } else {
+            u8 *g2 = g;
+            if (g2[0x147] == 0) {
+                H(PP(a, 0xC0), 0xC) = UH(g2, 0x58);
+            } else {
+                H(PP(a, 0xC0), 0xC) = -UH(g2, 0x58);
+            }
+            if (g2[0x168] >= 3) {
+                if (g2[0x147] == 0) {
+                    W_d1fb(a, 0x30) -= H(a, 0x50) << 8;
+                    if (H(a, 0x32) < H(a, 0x60)) {
+                        H(a, 0x32) = UH(a, 0x60);
+                    }
+                } else {
+                    W_d1fb(a, 0x30) += H(a, 0x50) << 8;
+                    if (H(a, 0x32) > H(a, 0x62)) {
+                        H(a, 0x32) = UH(a, 0x62);
+                    }
+                }
+            }
+        }
+        break;
+    case 2:
+        if (a[0x29] != 0) {
+            a[6] = 1;
+            a[7] = 0;
+        } else if (func_8011D014(a) != 0) {
+            a[6] = 0;
+            a[7] = 0;
+        }
+        break;
+    case 3:
+        if (Turn8011D100(a) != 0) {
+            a[7] = 0;
+            a[6]--;
+        }
+        break;
+    }
+}
 
 extern s16 D_80144E9C[];
 extern s32 func_80051B70(u8 *, s32, s32);
 u8 *func_8012A900(void *a0);
 extern s32 func_8007778C();
-extern s32 func_8011D100();
+extern void func_8011D100();
 extern s32 func_800517F8();
 extern s32 func_8007A624();
 void func_8011D520(u8 *a)
