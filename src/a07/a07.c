@@ -6826,7 +6826,71 @@ s32 func_80121E18(void) {
     return 1;
 }
 
-INCLUDE_ASM("asm/a07/nonmatchings/a07", func_80121E3C);
+extern u8 D_80134364[];
+extern u8 D_80134354[];
+extern u8 D_800BF934;
+
+void func_80121E3C(u8 *a) {
+    s32 st;
+    switch (a[5]) {
+    case 0:
+        if (func_8007778C(a) == 0) {
+            return;
+        }
+        if (a[0x2B] != 3) {
+            goto end;
+        }
+        f_BeginCircusInteractionForResolvedState(1);
+        if (f_CompleteUseTheSeesawEventIfResolved() == 0) {
+            func_80040D68(a, D_8013F730);
+            a[5] = 1;
+        } else {
+            func_80040D68(a, D_800A3D18_ed09);
+            a[5] = 2;
+        }
+        a[6] = 0;
+        a[0x70] = 2;
+        goto end;
+    case 1:
+        a[1] = 1;
+        func_80077E7C(a);
+        if (a[0x70] == 0xFF) {
+            if (func_80041438(a, 0xC00, 0x100) != 0) {
+                a[5] = 0;
+            }
+        }
+        break;
+    case 2:
+        a[1] = 1;
+        func_80077E7C(a);
+        if (a[0x70] == 0xFF) {
+            st = a[6];
+            switch (st) {
+            case 0:
+                if (D_800BF934 != 0xFF) {
+                    func_80040D68(a, D_80134364);
+                } else {
+                    a[0x7A] = 0xD;
+                    func_80040D68(a, D_80134354);
+                }
+                a[0x70] = 2;
+                a[6]++;
+                break;
+            case 1:
+                if (func_80041438(a, 0xC00, 0x100) != 0) {
+                    a[5] = st;
+                }
+                break;
+            }
+        }
+        break;
+    default:
+        goto end;
+    }
+    func_80041098(a);
+end:
+    func_8004190C(a);
+}
 
 extern M2C_UNK D_800A3D18;
 extern M2C_UNK D_8014005C;
