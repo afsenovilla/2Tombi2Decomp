@@ -1373,12 +1373,63 @@ void func_8010C2E8(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a0k/nonmatchings/a0k", func_8010C4C4);
-
 extern s32 func_80083E80();
 extern s32 func_80083F50();
-extern s32 func_8011778C();
+extern s32 func_80117B24(s32 *pos, s16 *off, s16 flag);
 extern s16 D_1F8000C0[];
+extern s16 D_1F80019E;
+extern s16 D_1F8001A4;
+extern s16 D_1F8001A6_46ee;
+#define UH(p, o) (*(u16 *)((u8 *)(p) + (o)))
+
+s32 func_8010C4C4(u8 *a)
+{
+    s16 *d;
+    u8 *p;
+    u16 r;
+    s32 x, z;
+
+    H(a, 0x6A) = 0;
+    if (a[0x29] == 0) {
+        p = a + 0x2C;
+        if (H(a, 0x17E) >= 0) {
+            r = UH(a, 0x80);
+        } else {
+            r = H(a, 0x80) / 2;
+        }
+        d = D_1F8000C0;
+        D_1F8000C0[0] = 0;
+        d[1] = UH(a, 0x62);
+        d[2] = 0;
+        if ((a[0x29] = func_80117B24((s32 *)p, d, 1)) == 0) {
+            z = (-func_80083E80(H(a, 0x56)) * (s16)r) >> 12;
+            x = (func_80083F50(H(a, 0x56)) * (s16)r) >> 12;
+            D_1F8000C0[0] = x;
+            d[1] = UH(a, 0x62);
+            d[2] = z;
+            if ((a[0x29] = func_80117B24((s32 *)p, d, 1)) == 0) {
+                D_1F8000C0[0] = -x;
+                d[1] = UH(a, 0x62);
+                d[2] = -z;
+                if ((a[0x29] = func_80117B24((s32 *)p, d, 1)) == 0) {
+                    D_1F80019E = D_1F8001A4;
+                    goto end;
+                }
+            }
+        }
+        D_1F80019E = D_1F8001A4;
+        H(a, 0x6A) = D_1F8001A6_46ee;
+        a[0x29] &= 1;
+        if (a[0x29] != 0) {
+            H(a, 0x50) = 0;
+            a[0x29] |= 0x80;
+        }
+    }
+end:
+    return a[0x29];
+}
+
+extern s32 func_8011778C();
 #define UH(p, o) (*(u16 *)((u8 *)(p) + (o)))
 
 void func_8010C674(u8 *a, s32 mode)
@@ -1641,7 +1692,6 @@ void func_8010D550(u8 *a)
 
 INCLUDE_ASM("asm/a0k/nonmatchings/a0k", func_8010D750);
 
-extern s16 D_1F80019E;
 extern u8 D_800BFE55;
 extern u16 D_1F80017C;
 extern u16 D_1F800210;
@@ -4872,7 +4922,6 @@ extern ColTable D_8011FC00;
 extern s32 D_8011FC28[];
 extern u8 D_800BF816;
 extern s32 D_1F8001C8[];
-extern s16 D_1F8001A4;
 extern u16 D_1F8001A6;
 s32 func_8011778C(s32 *pos, s16 *off)
 {
