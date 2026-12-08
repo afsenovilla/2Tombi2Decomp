@@ -16762,7 +16762,76 @@ void f_ActivateBarrelLinkedSegmentPair(AreaPartsOwner *a, s16 k0, s16 flag) {
 
 INCLUDE_ASM("asm/a00/nonmatchings/a00", f_DrawKainenHouseFireEffects);
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_HandleKainenHouseFireEffectActor);
+typedef struct { u8 pad[0xC0]; u8 *part[2]; } KfParts;
+extern u8 D_800BF8B8;
+#define KPART(x, i) (((KfParts *)(x))->part[i])
+
+void f_HandleKainenHouseFireEffectActor(u8 *a) {
+    s32 i;
+    u8 *c;
+
+    switch (a[4]) {
+    case 0:
+        if (D_800ED098 < 2) {
+            a[4] = 3;
+            break;
+        }
+        a[8] = 2;
+        a[9] = 2;
+        a[0] = 1;
+        a[0xD] = 0;
+        a[0xB] = 0;
+        a[4]++;
+        for (i = 0; i < 2; i++) {
+            KPART(a, i) = func_8007AAE8();
+            M2C_FIELD(KPART(a, i), s16 *, 6) = -1;
+            M2C_FIELD(KPART(a, i), s32 *, 0) = 0;
+            M2C_FIELD(KPART(a, i), s16 *, 4) = 0;
+            M2C_FIELD(KPART(a, i), s32 *, 8) = 0;
+            M2C_FIELD(KPART(a, i), s32 *, 0xC) = 0;
+        }
+        func_80051B04(KPART(a, 0), 0xC, 2);
+        func_80051B04(KPART(a, 1), 0xC, 3);
+        M2C_FIELD(KPART(a, 1), s16 *, 0) = 6;
+        M2C_FIELD(KPART(a, 1), s16 *, 2) = -0x578;
+        FH(0x80) = 0x32;
+        FH(0x82) = 0x64;
+        FH(0x84) = 0x530;
+        FH(0x86) = 0x530;
+        FH(0x4A) = 1;
+        FH(0x40) = 0;
+        FH(0x42) = 0;
+        FH(0x48) = 0;
+        FH(0x4C) = 3;
+        break;
+    case 1:
+        switch (a[5]) {
+        case 0:
+            if (D_800BF8B8 == 0xFF) {
+                a[5] = 2;
+            } else {
+                a[5] = 1;
+            }
+            break;
+        case 1:
+            f_DrawKainenHouseFireEffects(a);
+            break;
+        case 2:
+            break;
+        }
+        if (func_800778E4(a, (s16)(D_1F800162_b816 - M2C_FIELD(a, u16 *, 0x32))) != 0) {
+            c = KPART(a, 1);
+            M2C_FIELD(c, u16 *, 0xA) = (M2C_FIELD(c, u16 *, 0xA) - 0x20) & 0xFFF;
+            func_800517F8(a);
+        }
+        break;
+    case 3:
+        func_8007A624(a);
+        break;
+    case 2:
+        break;
+    }
+}
 
 s32 f_SettleDryingRackGrabHandleRotation(AreaPartsOwner *a) {
     s16 v = M2C_FIELD(a, s16 *, 0x44);
