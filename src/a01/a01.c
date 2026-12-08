@@ -11091,7 +11091,61 @@ void func_80126F60(u8 *a) {
     M2C_FIELD(a, s16 *, 0x86) = D_8013764C[a[3]] + 0xDC;
 }
 
-INCLUDE_ASM("asm/a01/nonmatchings/a01", func_8012702C);
+void func_8012702C(u8 *a)
+{
+    u8 t;
+
+    U(a, 0x4A) = U(P(a, 0x14), 0x4A);
+    t = P(a, 0x14)[0x46];
+    a[0x46] = t;
+    switch (a[5]) {
+    case 0:
+        if (H(a, 0x4A) != 0) {
+            P(a, 0x10)[0x5E] = 2;
+            P(a, 0x10)[0x46] = a[0x46];
+            a[5] = 1;
+        } else if (a[0x5E] == 2) {
+            a[5] = 2;
+        }
+        break;
+    case 1:
+        if (t == 0) {
+            H(P(a, 0xC0), 0xC) += H(a, 0x4A) / 62;
+        } else {
+            H(P(a, 0xC0), 0xC) -= H(a, 0x4A) / 62;
+        }
+        if (H(a, 0x4A) == 0) {
+            a[5] = 0;
+            P(a, 0x10)[0x5E] = 0;
+        } else if (H(a, 0x4A) >= 0x1F00) {
+            H(a, 0x60)++;
+            if (H(a, 0x60) >= 7) {
+                func_80074590(0x82, 0, 0);
+                H(a, 0x60) = 0;
+            }
+        } else {
+            H(a, 0x60)++;
+            if (H(a, 0x60) >= ((0x1F00 - H(a, 0x4A)) >> 7) + 7) {
+                func_80074590(0x82, 0, 0);
+                H(a, 0x60) = 0;
+            }
+        }
+        break;
+    case 2:
+        if (t == 0) {
+            H(P(a, 0xC0), 0xC) += H(a, 0x4A) / 62;
+        } else {
+            H(P(a, 0xC0), 0xC) -= H(a, 0x4A) / 62;
+        }
+        if (a[0x5E] == 0) {
+            a[5] = 0;
+        }
+        break;
+    }
+    if (func_8007778C(a) != 0) {
+        func_800517F8(a);
+    }
+}
 
 /* func_8012749C, inlined */
 static inline void Step_7298(u8 *a) {
