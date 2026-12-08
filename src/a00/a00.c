@@ -376,7 +376,32 @@ s32 f_MoveTombaAlongA00RotatingSupport(u8 *a, s32 n)
     return 1;
 }
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_UpdateTombaOnA00Type5Support);
+s32 f_UpdateTombaOnA00Type5Support(u8 *a, u8 *b)
+{
+    u8 *q;
+    s16 t;
+    s32 u;
+    s32 x;
+
+    q = (u8 *)W_d1fb(a, 0x10);
+    b[0x29] = 2;
+    func_800635D4(a, 1);
+    func_80076D68(a);
+    if (a[0x169] == 0 && (D_800ECF54 & (*(u16 *)0x1F800172 | 0x50))) {
+        H_f12c(a, 0x2E) = U(q, 0x2C) + U(a, 0x152);
+        H_f12c(a, 0x32) = U(a, 0x64) + (U(q, 0x30) + U(a, 0x156));
+        return D_800ECF54;
+    }
+    H_f12c(a, 0x2E) = U(q, 0x2C) + U(a, 0x152) + 0x28;
+    t = (func_80083E80(H_f12c(a, 0x58)) * H_f12c(a, 0x64)) >> 12;
+    u = (func_80083E80(H_f12c(a, 0x56)) * t) >> 12;
+    x = func_80083F50(H_f12c(a, 0x56)) * t;
+    H_f12c(a, 0x36) += u;
+    H_f12c(a, 0x2E) -= x >> 12;
+    H_f12c(a, 0x32) = ((func_80083E80(H_f12c(q, 0xC)) * H_f12c(a, 0x152)) >> 12) + (U(q, 0x30) + U(a, 0x156));
+    H_f12c(a, 0x32) += (func_80083F50(H_f12c(a, 0x58)) * H_f12c(a, 0x64)) >> 12;
+    return 0;
+}
 
 extern u8 D_800ECF58_742e[];
 extern u8 D_8001B7B0[];
