@@ -1456,7 +1456,52 @@ INCLUDE_ASM("asm/a01/nonmatchings/a01", func_8010D90C);
 
 INCLUDE_ASM("asm/a01/nonmatchings/a01", func_8010DBEC);
 
-INCLUDE_ASM("asm/a01/nonmatchings/a01", func_8010DF24);
+#define W(p, o) (*(s32 *)((u8 *)(p) + (o)))
+
+void func_8010DF24(u8 *a, u8 *b)
+{
+    u8 *q = a + 0x60;
+    s32 r;
+    s32 s;
+    s32 c;
+
+    r = func_80020DB8(a, b, W(b, 0xC0));
+    if (r < 0) {
+        return;
+    }
+    if (a[0x5F] == 0x10) {
+        switch (a[0x46] >> 1) {
+        case 0:
+        case 1:
+            s = (func_80083F50(H(q, 8) + 0x800) * (H(a, 0x80) + H(b, 0x80))) >> 12;
+            c = (func_80083E80(H(q, 8) + 0x800) * (H(a, 0x80) + H(b, 0x80))) >> 12;
+            H(a, 0x2E) = U(W(b, 0xC0), 0x2C) + s;
+            H(a, 0x36) = U(W(b, 0xC0), 0x34) - c;
+            H(a, 0x32) = U(W(b, 0xC0), 0x30) + (U(b, 0x86) - U(b, 0x84));
+            break;
+        case 2:
+            if (r == 1) {
+            s = (func_80083F50(H(q, 8) + 0x800) * (H(a, 0x80) + H(b, 0x80))) >> 12;
+            c = (func_80083E80(H(q, 8) + 0x800) * (H(a, 0x80) + H(b, 0x80))) >> 12;
+            H(a, 0x2E) = U(W(b, 0xC0), 0x2C) + s;
+            H(a, 0x36) = U(W(b, 0xC0), 0x34) - c;
+            H(a, 0x32) = U(W(b, 0xC0), 0x30) + (U(b, 0x86) - U(b, 0x84));
+            } else {
+                goto side;
+            }
+            break;
+        case 3:
+        side:
+            H(a, 0x32) = U(a, 0x84) + (U(W(b, 0xC0), 0x30) + (U(b, 0x86) - U(b, 0x84)));
+            break;
+        }
+    }
+    if (func_8001E860(a, b, W(b, 0xC0), 0x200) & 0x80) {
+        a[0x2B] = 2;
+    }
+    b[0x2B] = 1;
+    D_1F800182_5650 = 0;
+}
 
 void func_8010E0C4(u8 *a, u8 *b) {
     if (*(u16 *)(a + 0x17E) & 0x200) {
