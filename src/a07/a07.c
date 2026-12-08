@@ -8256,7 +8256,70 @@ void func_801283C0(u8 *a)
 
 INCLUDE_ASM("asm/a07/nonmatchings/a07", func_80128594);
 
-INCLUDE_ASM("asm/a07/nonmatchings/a07", func_80128798);
+extern u8 D_8013535C[];
+extern u8 D_80135118[];
+#define H(p,o) (*(s16 *)((u8 *)(p) + (o)))
+
+void func_80128798(u8 *a) {
+    u8 *g;
+    switch (a[5]) {
+    case 0:
+        a[0] = 9;
+        H(a,0x2E) = 0x1675;
+        H(a,0x32) = -0xD0C;
+        H(a,0x36) = 0x1D78;
+        H(a,0x56) = 0x8FC;
+        f_SnapCircusActorToGround(a);
+        a[6] = 0;
+        a[5]++;
+    case 1:
+        func_8007778C(a);
+        g = (u8 *)&D_800BF870;
+        if (g[0x168] == 0xA) {
+            g[0x17B]++;
+            func_80040D68(a, D_8013535C);
+            a[0x70] = 2;
+            a[6] = 1;
+            a[5]++;
+        } else if (a[0x2B] == 3) {
+            f_BeginCircusInteractionForPigSuitState(3);
+            if (f_CompleteUseTheSeesawEventIfWearingPigSuit() == 0) {
+                a[0] = 3;
+                func_80040D68(a, D_80135118);
+                a[6] = 0;
+            } else {
+                func_80040D68(a, D_8013535C);
+                g[0x17B] = 0;
+                g[0x168] = 0xA;
+                a[6] = 1;
+            }
+            a[0x70] = 2;
+            a[5]++;
+        }
+        break;
+    case 2:
+        a[1] = 1;
+        func_80077E7C(a);
+        func_80041098(a);
+        if (a[0x70] == 0xFF) {
+            switch (a[6]) {
+            case 0:
+                if (func_80041438(a, 0x8FC, 0x100) != 0) {
+                    a[0] = 9;
+                    a[5] = 1;
+                }
+                break;
+            case 1:
+                a[0x5E] = 2;
+                a[6] = 0;
+                a[5] = 0;
+                break;
+            }
+        }
+        break;
+    }
+    func_8004190C(a);
+}
 
 INCLUDE_ASM("asm/a07/nonmatchings/a07", func_80128980);
 
@@ -8340,7 +8403,6 @@ void f_IsWarpDestination13Unlocked(void) {
     func_80078894(sp10);
 }
 
-extern u8 D_80135118[];
 extern u8 D_800A3CF0[];
 extern u8 D_8013543C[];
 extern u8 D_801355D4[];
