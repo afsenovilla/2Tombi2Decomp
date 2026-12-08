@@ -32614,7 +32614,37 @@ void func_8007483C(s32 arg0, s8 arg1, s8 arg2) {
     f_PlaySoundEffect(arg0 & 0xFF, arg1, arg2);
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", func_8007486C);
+extern u8 g_ResidentSoundEffectDefinitions[];
+extern u8 src_SoundEffectsVolume;
+extern u8 D_800BE328[];
+extern s16 g_ResidentSoundEffectVabId;
+extern s32 g_PendingSoundEffectKeyOffMask;
+
+void func_8007486C(u8 id, s32 unused, s8 adj)
+{
+    u8 *d = g_ResidentSoundEffectDefinitions + id * 8;
+    s32 vol = (s8)d[6] + adj;
+    u8 *e;
+
+    vol -= (9 - src_SoundEffectsVolume) * 16;
+    e = D_800BE328;
+
+    if (vol < 0) {
+        vol = 0;
+    } else if (vol >= 0x80) {
+        vol = 0x7F;
+    }
+    e[2] = d[2];
+    e[3] = d[3];
+    e[4] = d[4];
+    e[6] = vol;
+    e[7] = vol;
+    e[0] = 0xFE;
+    e[5] = 0;
+    e[1] = 0xFF;
+    SsUtKeyOnV(0x14, g_ResidentSoundEffectVabId, e[2], e[3], e[4], e[5], e[6], e[7]);
+    g_PendingSoundEffectKeyOffMask &= 0xFFEFFFFF;
+}
 
 extern u8 D_800FB165;
 s32 f_SetSoundEffectHandleVolume(u32 h, s32 l, s32 r)
