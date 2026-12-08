@@ -984,7 +984,72 @@ s32 f_StartActorImpactOrTombaRebound(u8 *b, s16 k, s32 c, s32 anim)
 
 INCLUDE_ASM("asm/main/nonmatchings/main", f_ResolveTombaActorImpactResponse);
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_ResolveTombaConfiguredActorContact);
+extern u8 D_1F80027A;
+extern int rcos(int a);
+extern int rsin(int a);
+
+s32 f_ResolveTombaConfiguredActorContact(u8 *a, u8 *b, s32 flags)
+{
+    s32 c;
+    s32 dx;
+    s32 dz;
+    s32 t; s32 u;
+
+    if (*(u16 *)(a + 0x17E) & 0x200) {
+        return 0;
+    }
+    if ((c = f_ClassifyTombaActorCylinderContact(a, b, 1)) < 0) {
+        return 0;
+    }
+    if (a[0x144] == 1 && c < 2) {
+        if (*(s16 *)(a + 0x17E) & 0x8000) {
+            if (flags & 3) {
+                func_8001F054(a, b);
+            }
+        } else {
+            f_StartActorImpactOrTombaRebound(b, 1, 0x10, 0x20);
+        }
+        return 1;
+    }
+    if (flags & 0x3F) {
+        dx = (rcos(D_1F80009C) * (*(s16 *)(a + 0x80) + *(s16 *)(b + 0x80))) >> 12;
+        dz = (rsin(D_1F80009C) * (*(s16 *)(a + 0x80) + *(s16 *)(b + 0x80))) >> 12;
+        if ((flags & 0x7F) == 1) {
+            *(s16 *)(b + 0x2E) = *(u16 *)(a + 0x2E) - dx;
+            *(s16 *)(b + 0x36) = *(u16 *)(a + 0x36) + dz;
+        } else if (!(a[0] & 4)) {
+            *(s16 *)(a + 0x2E) = *(u16 *)(b + 0x2E) + dx;
+            *(s16 *)(a + 0x36) = *(u16 *)(b + 0x36) - dz;
+        }
+    }
+    if (flags & 0x40) {
+        if (D_1F800137_104c == 0 && !(a[0] & 6) && !(b[0] & 2)) {
+            t = D_1F80009C;
+            a[4] = 2;
+            a[5] = 2;
+            a[0] = 3;
+            a[6] = 0;
+            *(s16 *)(a + 0x172) = 0x78;
+            t >>= 4;
+            a[0x2B] = t;
+            return 4;
+        }
+    } else {
+        if (flags & 0x80) {
+            if (D_1F80027A != 0) {
+                return 2;
+            }
+            if (a[4] != 1) {
+                return 2;
+            }
+            if (a[5] != 0x13) {
+u = D_1F80009C; a[5] = 0x13; a[6] = 0; a[7] = 0; u >>= 4; a[0x2B] = u;
+                return 3;
+            }
+        }
+        return 2;
+    }
+}
 
 s32 f_TestWrappedAngleSide(s32 a, s32 b, s32 flip);
 /* f_ApplyTombaSupportedContactState, inlined */
@@ -1078,8 +1143,6 @@ void f_ResolveTombaType8ActorContact(u8 *a, u8 *b)
 
 extern u8 D_1F800230_d8aa;
 extern u8 D_800BF81F;
-extern int rcos(int a);
-extern int rsin(int a);
 void f_ResolveTombaPlaneTransitionActorContact(u8 *a, u8 *b)
 {
     s16 ang;
@@ -1430,7 +1493,6 @@ void func_80021F34(u8 *a, u8 *b)
     }
 }
 
-extern u8 D_1F80027A;
 extern s8 D_800BF81E;
 void f_RetireActorOnTombaContact(u8 *a, u8 *b)
 {
