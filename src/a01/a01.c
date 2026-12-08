@@ -10454,7 +10454,65 @@ void f_UpdateMythicalTowerEntranceEffect(u8 *a) {
 
 INCLUDE_ASM("asm/a01/nonmatchings/a01", func_80126608);
 
-INCLUDE_ASM("asm/a01/nonmatchings/a01", func_801267E8);
+extern u16 D_1F8000F2;
+
+void func_801267E8(u8 *a)
+{
+    s16 v;
+
+    v = H(P(a, 0x14), 0x4A);
+    switch (a[5]) {
+    case 0:
+        if (v != 0) {
+            P(a, 0x10)[0x5E] = 2;
+            P(a, 0x10)[0x46] = a[0x46];
+            a[5] = 1;
+        } else if (a[0x5E] == 2) {
+            a[5] = 2;
+        }
+        break;
+    case 1:
+        if (a[0x46] == 0) {
+            H(P(a, 0xC4), 0xC) += v / 62;
+        } else {
+            H(P(a, 0xC4), 0xC) -= v / 62;
+        }
+        if (v == 0) {
+            a[5] = 0;
+            P(a, 0x10)[0x5E] = 0;
+        } else if (v >= 0x1F00) {
+            H(a, 0x60)++;
+            if (H(a, 0x60) >= 7) {
+                func_80074590(0x82, 0, 0);
+                H(a, 0x60) = 0;
+            }
+        } else {
+            H(a, 0x60)++;
+            if (H(a, 0x60) >= ((0x1F00 - v) >> 7) + 7) {
+                func_80074590(0x82, 0, 0);
+                H(a, 0x60) = 0;
+            }
+        }
+        break;
+    case 2:
+        if (a[0x46] == 0) {
+            H(P(a, 0xC4), 0xC) += v / 62;
+        } else {
+            H(P(a, 0xC4), 0xC) -= v / 62;
+        }
+        if (a[0x5E] == 0) {
+            a[5] = 0;
+        }
+        break;
+    }
+    if ((u32)(a[3] - 7) >= 2 || a[0x47] == 1) {
+        if (func_800777FC(a)) {
+            H(P(a, 0xC8), 0xA) = -D_1F8000F2 - U(a, 0x56);
+            func_800517F8(a);
+            a[0x29] = 0;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/a01/nonmatchings/a01", func_80126A80);
 
@@ -11369,7 +11427,6 @@ void func_80129114(u8 *a) {
     func_80128B08(a);
 }
 
-extern u16 D_1F8000F2;
 extern u16 D_1F8000F0;
 void func_801291F4(u8 *a)
 {
