@@ -4441,7 +4441,74 @@ void func_80117BD4(PartsOwner *a)
     *(s16 *)(a->pad + 0x58) = 0;
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_80117CF4);
+typedef struct { s16 x, y, w, h; } Rect_7cf4;
+extern u8 D_80144E08[];
+extern u8 D_80144D88[];
+#define H_d43e(o) (*(s16 *)(a + (o)))
+
+void func_80117CF4(u8 *a)
+{
+    u8 *t = D_800E7E80;
+    u8 *o = *(u8 **)(a + 0x10);
+    Rect_7cf4 r;
+    u8 *e;
+
+    switch (a[5]) {
+    case 0:
+        H_d43e(0x40) = 8;
+        a[5]++;
+        break;
+    case 1:
+        if (--H_d43e(0x40) == -1) {
+            a[5]++;
+        }
+        break;
+    case 2:
+        func_8004BD64(a, 0, *(s32 *)(t + 0xDC), *(s32 *)(t + 0xD0), 0);
+        if (D_800BFA20 >= 7) {
+            a[5]++;
+        }
+        a[1] = 1;
+        break;
+    case 3:
+        func_8004BD64(a, 0, *(s32 *)(o + 0xDC), *(s32 *)(o + 0xD0), 0);
+        if (D_800BFA20 >= 8) {
+            H_d43e(0x40) = 0;
+            a[5]++;
+        }
+        a[1] = 1;
+        break;
+    case 4:
+        func_8004BD64(a, 0, *(s32 *)(o + 0xDC), *(s32 *)(o + 0xD0), 0);
+        if (D_800BFA20 >= 10) {
+            a[5]++;
+        }
+        a[1] = 1;
+        break;
+    case 5:
+        func_8004BD64(a, 0, *(s32 *)(t + 0xDC), *(s32 *)(t + 0xD0), 0);
+        if (D_800BFA20 >= 11) {
+            a[4] = 3;
+        }
+        a[1] = 1;
+        break;
+    }
+    if (a[5] >= 4 && !(D_1F80017C_0fe7 & 3)) {
+        if (++H_d43e(0x40) >= 6) {
+            H_d43e(0x40) = 0;
+        }
+        e = D_80144D88 + D_80144E08[H_d43e(0x40)] * 0x20;
+        r.w = 0x10;
+        r.h = 1;
+        r.x = 0x3F0;
+        if ((MEMBER_AT(u16, &D_800BF870, 0x5E6) >> D_800BF870.unk0) & 1) {
+            r.y = 0xC0;
+        } else {
+            r.y = 0xD0;
+        }
+        func_80081218(&r, e);
+    }
+}
 
 extern s32 func_80083F50();
 void func_80117F34(u8 *a) {
