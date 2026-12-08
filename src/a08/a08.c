@@ -13750,7 +13750,43 @@ INCLUDE_ASM("asm/a08/nonmatchings/a08", func_801366A4);
 
 INCLUDE_ASM("asm/a08/nonmatchings/a08", func_8013698C);
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_80136C94);
+void func_80136C94(u8 *a) {
+    switch (a[6]) {
+    case 0:
+        func_80077CFC(a, D_80149588, 0x14, 4);
+        a[6]++;
+        break;
+    case 1:
+        if (UH(P(a, 0x38), 4) == 1) {
+            H(a, 0x44) = 0x800;
+            a[6]++;
+        }
+        break;
+    case 2:
+        if (W_d1fb(P(a, 0xD4), 0x30) >= H(a, 0x7A)) {
+            func_80137B18(a, 5, 3);
+            a[6]++;
+        }
+    case 3:
+        if ((s16)func_801375D4(a) != 0) {
+            H(a, 0x44) = 0;
+        }
+        if (UH(P(a, 0x38), 4) == 2) {
+            if (a[1] != 0) {
+                func_80074590(0x8E, 0, 0);
+            }
+            a[6] = 4;
+        }
+        break;
+    case 4:
+        if (H(a, 0x6A) == 1) {
+            a[5] = 1;
+            a[6] = 0;
+            a[7] = 0;
+        }
+        break;
+    }
+}
 
 #define SH(o) (*(s16 *)(a + (o)))
 #define SW(o) (*(s32 *)(a + (o)))
