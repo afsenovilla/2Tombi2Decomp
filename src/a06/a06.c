@@ -9506,7 +9506,32 @@ s32 func_80131650(u8 *p)
 
 INCLUDE_ASM("asm/a06/nonmatchings/a06", func_80131680);
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_80131750);
+void func_80131750(u8 *a, s16 x, s16 y, s32 flag)
+{
+    s32 r;
+
+    func_8013B8F4(a, x, y);
+    if (flag & 1) {
+        func_80041AC0(a);
+        if (a[0x29] == 0) {
+            r = func_80049250(a, 0, 0xC0);
+            a[0x5F] = r;
+            if (r & 0xFF) {
+                a[0x29] = 4;
+                if (a[0x5F] == 2) {
+                    goto end;
+                }
+                a[0x5F] = 0;
+            }
+            a[0x29] |= func_8004954C(a, 0x30, 0x60) != 0;
+            a[0x29] |= func_8004954C(a, 0x30, -0xA0) != 0;
+            a[0x29] |= func_800493E8(a, 0, -0x140) != 0 ? 2 : 0;
+        }
+    end:
+        func_8004130C(a, 0);
+        H(a, 0x58) = H(a, 0x62) = H(a, 0x44) >> 4;
+    }
+}
 
 void func_80131870(u8 *p)
 {
