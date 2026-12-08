@@ -10297,7 +10297,72 @@ s32 f_RunScriptedPresentationSpawnCommand(u8 *a)
     return 0;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_RunScriptedPresentationAnimationCommand);
+extern u8 *D_1F800214_120a;
+
+s32 f_RunScriptedPresentationAnimationCommand(u8 *a)
+{
+    u8 *t;
+    s32 act;
+    u16 flags;
+    s32 kind;
+
+    switch (a[0x78]) {
+    case 0:
+        if (*(s16 *)(a + 0x74) >= 0) {
+            a[0x7A] = a[0x74];
+        }
+        a[0x78]++;
+        break;
+    case 1:
+        flags = *(u16 *)(a + 0x72);
+        kind = 3;
+        if (!(flags & 0x1000)) {
+            kind = 0;
+        }
+        act = f_SpawnScriptedPresentationActor(flags & 0xFFF, a[0x7A], kind);
+        *(s32 *)(a + 0x10) = act;
+        if (act != 0) {
+            if (!(*(s16 *)(a + 0x72) & 0x8000)) {
+                t = a;
+            } else {
+                t = D_1F800214_120a;
+            }
+            f_SetActorAnimationIfChanged(t, *(s16 *)(a + 0x76), 4);
+            a[0x78]++;
+        }
+        break;
+    case 2:
+        if ((*(u8 **)(a + 0x10))[4] == 2) {
+            if (a[0x7B] != 0xFF && !(*(u16 *)(a + 0x72) & 0x4000)) {
+                if (!(*(u16 *)(a + 0x72) & 0x8000)) {
+                    t = a;
+                } else {
+                    t = D_1F800214_120a;
+                }
+                f_SetActorAnimationIfChanged(t, t[0x7B], 4);
+            }
+            (*(u8 **)(a + 0x10))[4] = 3;
+            a[0x78]++;
+        } else if (*(u16 *)(a + 0x72) & 0x2000) {
+            if (a[0x79] == 1) {
+                if (a[0x7B] != 0xFF) {
+                    *(s16 *)(a + 0x72) &= ~0x2000;
+                    if (!(*(s16 *)(a + 0x72) & 0x8000)) {
+                        t = a;
+                    } else {
+                        t = D_1F800214_120a;
+                    }
+                    f_SetActorAnimationIfChanged(t, t[0x7B], 4);
+                }
+            }
+        }
+        break;
+    case 3:
+        *(s32 *)(a + 0x10) = 0;
+        return 1;
+    }
+    return 0;
+}
 
 s32 f_TrySkipScriptedPresentation(u8 *a)
 {
@@ -17561,7 +17626,6 @@ void f_UpdateTombaSwimHorizontalVelocity(u8 *a, s32 dir, s32 n)
 
 typedef struct { u8 pad[0x40]; void *p40; void *p44; } UiBankB_F58;
 extern UiBankB_F58 D_800ECF58_674d;
-extern u8 *D_1F800214_120a;
 extern u8 D_800A4BC8[];
 extern u8 D_8001B860[];
 extern u16 D_800A3CD0[];
