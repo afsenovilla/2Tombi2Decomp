@@ -13557,7 +13557,52 @@ INCLUDE_ASM("asm/a05/nonmatchings/a05", func_80139260);
 
 INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8013951C);
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_801399E8);
+void func_801399E8(u8 *a) {
+    s16 *p = (s16 *)(a + 0x50);
+    switch (a[4]) {
+    case 0:
+        p[3] = 0;
+        p[7] = 0;
+        p[8] = func_8009A450();
+        a[4] = 1;
+    case 1:
+        p[3] += 0x44;
+        p[8] += 0x199;
+        if (p[3] >= 0x800) {
+            if (a[3] == 0) {
+                a[4] = 2;
+            }
+            p[3] = 0x800;
+            H(a,0x2C) = p[4];
+            H(a,0x2E) = p[5];
+            H(a,0x30) = p[6];
+        } else {
+            H(a,0x2C) = p[0] + (((p[4] - p[0]) * p[3]) >> 11);
+            H(a,0x2E) = p[1] + (((p[5] - p[1]) * p[3]) >> 11);
+            H(a,0x30) = p[2] + (((p[6] - p[2]) * p[3]) >> 11);
+            H(a,0x2E) += -func_80083E80(p[3]) >> 5;
+        }
+        if (a[3] == 0) {
+            p[9] = (func_80083E80(p[8]) >> 6) + 0x100;
+        } else {
+            p[9] = (func_80083E80(p[8]) >> 5) + 0x200;
+        }
+        p[7] = (func_8009A450() & 0x3FF) - 0x1FF;
+        a[1] = 1;
+        break;
+    case 2:
+        p[7] += 0x88;
+        if (p[7] >= 0x1000) {
+            a[4] = 3;
+        } else {
+            a[1] = 1;
+        }
+        break;
+    case 3:
+        func_8007A624(a);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/a05/nonmatchings/a05", func_80139C0C);
 
