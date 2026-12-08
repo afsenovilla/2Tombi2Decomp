@@ -8944,7 +8944,77 @@ void func_80128798(u8 *a) {
     func_8004190C(a);
 }
 
-INCLUDE_ASM("asm/a07/nonmatchings/a07", func_80128980);
+extern s8 D_800BF808_c1f7[];
+extern u8 D_80135168[];
+extern u8 D_801353F4[];
+
+void func_80128980(u8 *a) {
+    u8 *e;
+    s32 v;
+    switch (a[5]) {
+    case 0:
+        a[0] = 9;
+        H(a,0x2E) = 0xF90;
+        H(a,0x32) = -0xF54;
+        H(a,0x36) = 0x2544;
+        H(a,0x56) = 0;
+        a[6] = 0;
+        a[0x28] |= 0x80;
+        a[5]++;
+    case 1:
+        e = (u8 *)D_800BF808_c1f7;
+        if (e[0xE] == 0) break;
+        if (e[0xF] != 0xA) break;
+        if (f_UpdateCircusNpcIdleAndCanInteract(a) == 0) break;
+        if (a[0x2B] == 3) {
+            a[0] = 3;
+            f_BeginCircusInteractionForPigSuitState(1);
+            func_80040D68(a, D_800A3D18_ed09);
+            a[0x70] = 2;
+            a[6] = 0;
+            a[5]++;
+        }
+        break;
+    case 2:
+        a[1] = 1;
+        func_80077E7C(a);
+        func_8004190C(a);
+        func_80041098(a);
+        if (a[0x70] == 0xFF) {
+            switch (a[6]) {
+            case 0:
+                if (f_CompleteUseTheSeesawEventIfWearingPigSuit() == 0) {
+                    func_80040D68(a, D_80135168);
+                } else {
+                    u8 *g = (u8 *)&D_800BF870;
+                    if (g[0x6C] != 0xFF) {
+                        a[0x7A] = 0;
+                    } else {
+                        func_80036560(5, &v);
+                        if (func_80078894(v) == 0) {
+                            a[0x7A] = 0x1D;
+                        } else if (g[0xC1] == 0xFF) {
+                            a[0x7A] = 0x20;
+                        } else {
+                            a[0x7A] = 0x1E;
+                        }
+                    }
+                    func_80040D68(a, D_801353F4);
+                }
+                a[0x70] = 2;
+                a[6]++;
+                break;
+            case 1:
+                if (func_80041438(a, 0, 0x100) != 0) {
+                    a[0] = 9;
+                    a[5] = 1;
+                }
+                break;
+            }
+        }
+        break;
+    }
+}
 
 extern u8 D_80131AC8[];
 void func_80128BAC(u8 *a)
@@ -9137,7 +9207,6 @@ void f_UpdatePigTribeResidentBeforeClownStatue(u8 *a)
     }
 }
 
-extern u8 D_80135168[];
 extern u8 D_8013577C[];
 extern u8 D_80135764[];
 
