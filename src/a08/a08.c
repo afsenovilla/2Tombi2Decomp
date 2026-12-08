@@ -13916,7 +13916,83 @@ s32 func_801391C4(u8 *a) {
     return func_80077768((s16)-func_80085690(dz, dx), M2C_FIELD(a, s16 *, 0x56), 0) != 0;
 }
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", f_RunWaterTempleMermaidInteraction);
+extern u8 D_800A3E38[];
+extern u8 D_80146EA8[];
+extern u8 D_80146EB8[];
+extern u8 D_80146EE0[];
+extern u8 D_80146F78[];
+
+void f_RunWaterTempleMermaidInteraction(u8 *a) {
+    u8 *g = (u8 *)&D_800BF870;
+    s32 s;
+    u8 *m;
+    if (g[0x6E] == 0xFF) {
+        a[4] = 3;
+        return;
+    }
+    s = a[5];
+    switch (s) {
+    case 0:
+        func_8012E168(a);
+        if (a[0x2B] == 3) {
+            func_80042354(1, 2);
+            func_80040D68(a, D_800A3D90_b2d8);
+            a[0x70] = 2;
+            a[6] = 0;
+            a[5] = 1;
+        }
+        break;
+    case 1:
+        a[1] = s;
+        func_80077E7C(a);
+        func_80041098(a);
+        if (a[0x70] == 0xFF) {
+            switch (a[6]) {
+            case 0:
+                func_80040D68(a, D_80146EA8);
+                a[0x70] = 2;
+                a[6]++;
+                break;
+            case 1:
+                if (g[0x6F] == 0xFF) goto c;
+                if (g[0x1CA] == 0) {
+                    func_80040D68(a, D_80146EE0);
+                    a[6] = 2;
+                } else {
+                    if (g[0x26B] != 0) {
+                        func_80040D68(a, D_80146F78);
+                    } else {
+                        a[0x7A] = 6;
+                        func_80040D68(a, D_80146EB8);
+                    }
+                    a[6] = 3;
+                }
+                a[0x70] = 2;
+                break;
+            c:
+                a[0x7A] = 0xC;
+                func_80040D68(a, D_80146EB8);
+                a[6] = 3;
+                a[0x70] = 2;
+                break;
+            case 2:
+                if (g[0x26B] != 0) {
+                    func_80040D68(a, D_80146F78);
+                } else {
+                    func_80040D68(a, D_800A3E38);
+                }
+                a[6] = 3;
+                a[0x70] = 2;
+                break;
+            case 3:
+                a[5] = 0;
+                break;
+            }
+        }
+        break;
+    }
+    func_8004190C(a);
+}
 
 INCLUDE_ASM("asm/a08/nonmatchings/a08", f_RunTinyTombaMinaTombaGearInteraction);
 
