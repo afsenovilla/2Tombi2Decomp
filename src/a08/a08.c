@@ -14167,7 +14167,37 @@ INCLUDE_ASM("asm/a08/nonmatchings/a08", func_8013E638);
 
 INCLUDE_ASM("asm/a08/nonmatchings/a08", func_8013EB88);
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_8013F03C);
+extern s32 D_800A299C;
+extern s32 D_800A2998;
+#define MSG_8013F03C(id, msg)                \
+    {                                        \
+        CrdMenu *s;                     \
+        s32 w, m;                            \
+        w = id;                              \
+        s = &D_800BF498;                     \
+        m = -1;                              \
+        if (s->x18 != w) {                   \
+            func_8009A5B0(s->xC, msg);       \
+            s->x18 = w;                      \
+        }                                    \
+        if (s->x1A != m) {                   \
+            *s->x10 = 0;                     \
+            s->x1A = m;                      \
+        }                                    \
+    }
+
+void func_8013F03C(u8 *a)
+{
+    if ((s8)(a + a[0x46])[0x4E] > 0) {
+        MSG_8013F03C(0x52, D_800A299C);
+        a[0x53] = 0;
+        a[0] = 0x69;
+    } else {
+        MSG_8013F03C(0x51, D_800A2998);
+        a[3] = 0x65;
+        a[0] = 0x6C;
+    }
+}
 
 INCLUDE_ASM("asm/a08/nonmatchings/a08", func_8013F150);
 
