@@ -14339,7 +14339,41 @@ void f_UpdateTooDarkToSeeCutsceneEffectMotion(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", f_UpdateTooDarkToSeeCutsceneEffectActor);
+extern u8 D_800BFA50;
+void func_8011BC14();
+
+void f_UpdateTooDarkToSeeCutsceneEffectActor(u8 *a) {
+    switch (a[4]) {
+    case 0:
+        a[0xB] = 0x16;
+        a[0xD] = 1;
+        W_d1fb(a, 0x78) = 0;
+        W_d1fb(a, 0x7C) = (s32)func_8011BC14;
+        H(a, 0x60) = 0;
+        H(a, 0x42) = 0;
+        a[4]++;
+        break;
+    case 1:
+        f_UpdateTooDarkToSeeCutsceneEffectMotion(a);
+        a[1] = 1;
+        func_80077E7C(a);
+        if (D_800BFA50 >= 0x14) {
+            if (a[3] == 0 && H(a, 0x60) < 7) {
+                if ((++UH(a, 0x42) & 3) == 0) {
+                    func_80074590(0x38, (s8)(H(a, 0x60) * 2 + 0xA), 0);
+                    H(a, 0x60)++;
+                }
+            } else {
+                a[4] = 3;
+            }
+        }
+        break;
+    case 2:
+    case 3:
+        func_8007A624(a);
+        break;
+    }
+}
 
 void f_UpdateTooDarkToSeeCutsceneEffectActor();
 u8 *f_SpawnTooDarkToSeeCutsceneEffect(u8 *a, s32 b) {
