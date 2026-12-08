@@ -28904,7 +28904,156 @@ INCLUDE_ASM("asm/main/nonmatchings/main", f_RebuildCameraViewTransform);
 
 INCLUDE_ASM("asm/main/nonmatchings/main", func_8006D2AC);
 
-INCLUDE_ASM("asm/main/nonmatchings/main", func_8006D654);
+extern u8 src_CameraUp;
+
+void func_8006D654(s32 *c_)
+{
+    /* matching hacks: c pinned to $t0, and a barrier before the second step constant */
+    register s32 *c __asm__("$8") = c_;
+    u8 *g = src_InventoryEquippedWeapon;
+    s32 y;
+    s32 d;
+    s32 lo;
+    s32 hi;
+    s32 m;
+    s32 t;
+    s32 u;
+    s32 w;
+    u8 flag;
+
+    switch (g[0x164]) {
+    case 0:
+    case 1:
+    case 4:
+    case 5:
+    case 6:
+    case 9:
+    case 10:
+    case 11:
+        if (src_CameraUp != 0) {
+            if (src_CameraUp == 1) {
+                y = *(s32 *)(g + 0x30) - 0xC80000;
+            } else if (g[0x145] != 2) {
+                if (*(s16 *)(g + 0x17E) & 0x8000) {
+                    y = *(s32 *)(g + 0x30) - 0x1360000;
+                } else {
+                    y = *(s32 *)(g + 0x30) - 0xF00000;
+                }
+            } else {
+                if (*(s16 *)(g + 0x17E) & 0x8000) {
+                    y = *(s32 *)(g + 0x30) - 0xF00000;
+                } else {
+                    y = *(s32 *)(g + 0x30) + 0x280000;
+                }
+            }
+        } else if (g[0x145] != 2) {
+            if (*(s16 *)(g + 0x17E) & 0x8000) {
+                y = *(s32 *)(g + 0x30) - 0x460000;
+            } else {
+                y = *(s32 *)(g + 0x30);
+            }
+        } else {
+            if (*(s16 *)(g + 0x17E) & 0x8000) {
+                y = *(s32 *)(g + 0x30);
+            } else {
+                y = *(s32 *)(g + 0x30) + 0xC80000;
+            }
+        }
+        goto skip;
+    case 2:
+        y = *(s32 *)(*(u8 **)(g + 0x10) + 0x30) << 16;
+        break;
+    case 3:
+        y = *(s32 *)(*(u8 **)(g + 0x10) + 0x30) << 16;
+        goto skip;
+    case 12:
+        y = ((*(s16 *)0x1F800202 << 16) + *(s32 *)(g + 0x30)) / 2;
+        break;
+    default:
+        y = *(s32 *)(g + 0x30);
+        break;
+    }
+    y += 0xC80000;
+skip:
+    t = y - 0x2580000;
+    d = t - c[3];
+    lo = *(s16 *)(g + 0x17E);
+    if (lo >= 0) {
+        hi = 0x8C0000;
+        lo = 0x1CC0000;
+    } else {
+        hi = 0x140000;
+        lo = 0x2440000;
+    }
+    d += lo;
+    flag = 0;
+    if (d < 0) {
+        d += hi;
+        flag = 1;
+        if (d >= 0) {
+            c[6] = 0;
+            return;
+        }
+    }
+    if (flag == 0) {
+        if (d > 0x80000) {
+            lo = c[6];
+            if (d < lo) {
+                if (d > 0x4FFFFF) {
+                    c[6] = 0x500000;
+                } else {
+                    c[6] = d;
+                }
+            } else {
+                if (lo < 0) {
+                    c[6] = 0;
+                }
+                u = c[6];
+                w = 0x100000;
+            add:
+                c[6] = u + w;
+            }
+        } else {
+            c[3] = y + lo - 0x2580000;
+            return;
+        }
+    } else if (g[0x145] == 0) {
+        m = -0x160000;
+        if (d < m) {
+            lo = c[6];
+            if (lo < d) {
+                if (m < d) {
+                    c[6] = d;
+                } else {
+                    c[6] = m;
+                }
+            } else {
+                if (lo > 0) {
+                    c[6] = 0;
+                }
+                __asm__ volatile("");
+                w = -0x16000;
+                u = c[6];
+                goto add;
+            }
+        } else {
+            c[6] = d;
+        }
+    } else {
+        if (d < -0x1000000) {
+            d += 0x1000000;
+            lo = -0x600000;
+            if (lo < d) {
+                c[6] = d;
+            } else {
+                c[6] = lo;
+            }
+        } else {
+            return;
+        }
+    }
+    c[3] += c[6];
+}
 
 void f_SetCameraPositionHorizontal(s32 unused, s32 *pos)
 {
@@ -29136,7 +29285,7 @@ void func_8006E2FC(void *arg0, M2C_UNK arg1) {
 }
 
 void func_8006E360(s32 arg0, M2C_UNK arg1) {
-    func_8006D654();
+    ((void (*)())func_8006D654)();
     f_SetCameraPositionHorizontal(arg0, arg1);
     f_SetCameraPositionVertical(arg0, arg1);
     f_RebuildCameraViewTransform(arg0);
