@@ -4152,7 +4152,43 @@ s32 f_TintKujaraRanchTextureStrip(s32 x, s32 y, s32 dx, s32 dy, s32 s) {
     return func_80080F6C(0);
 }
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", f_InitializeKujaraRanchUnpurifiedTextureVariants);
+typedef struct {
+    u8 b[8];
+} Bytes8;
+extern u8 D_80140BC4[];
+extern Bytes8 D_80109D64;
+
+void f_InitializeKujaraRanchUnpurifiedTextureVariants(void) {
+    Bytes8 unused = D_80109D64;
+    s32 i;
+    s32 j;
+    s32 y;
+    s16 x;
+    u8 tint;
+    s32 y2;
+
+    if (D_800BFE56 & 0x10) {
+        return;
+    }
+    for (i = 0; i < 16; i++) {
+        y = 0x100;
+        j = 0xB5;
+        x = ((i & 0xF) << 4) + 0x280;
+        tint = D_80140BC4[i];
+        for (; j < 0x100; j++, y++) {
+            f_TintKujaraRanchTextureStrip(0x2F0, j, x, (s16)y, tint);
+        }
+    }
+    for (i = 0; i < 16; i++) {
+        y2 = 0x180;
+        j = 0x1B1;
+        x = ((i & 0xF) << 4) + 0x280;
+        tint = D_80140BC4[i];
+        for (; j < 0x200; j++, y2++) {
+            f_TintKujaraRanchTextureStrip(0x230, j, x, (s16)y2, tint);
+        }
+    }
+}
 
 typedef struct {
     s16 x, y, w, h;
