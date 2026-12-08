@@ -14990,7 +14990,121 @@ void f_HandleSingleSegmentSwingActor(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_HandleA00TwoPartReactiveSceneryActor);
+typedef struct {
+    u8 pad[0xC0];
+    u8 *parts[2];
+} TwoPartActor;
+#define PARTS_013d(p) (((TwoPartActor *)(p))->parts)
+
+void f_HandleA00TwoPartReactiveSceneryActor(u8 *a)
+{
+    s32 i;
+    s32 d;
+    s16 t0;
+    s16 t1;
+    s16 v;
+    u8 *q;
+
+    switch (a[4]) {
+    case 0:
+        a[8] = 2;
+        if (D_800ED098 < 2) {
+            a[4] = 3;
+            break;
+        }
+        H_f12c(a, 0x82) = 0x8C;
+        H_f12c(a, 0x80) = 0x8C;
+        H_f12c(a, 0x84) = 0xA;
+        a[9] = 2;
+        a[4] = 1;
+        a[0] = 1;
+        a[0xD] = 0;
+        a[0xB] = 0;
+        H_f12c(a, 0x86) = 0x46;
+        for (i = 0; i < 2; i++) {
+            q = func_8007AAE8();
+            PARTS_013d(a)[i] = q;
+            H_f12c(q, 6) = i - 1;
+            if (i == 0) {
+                H_f12c(PARTS_013d(a)[0], 0) = 0;
+            } else {
+                H_f12c(PARTS_013d(a)[i], 0) = -0x8C;
+            }
+            H_f12c(PARTS_013d(a)[i], 2) = 0;
+            H_f12c(PARTS_013d(a)[i], 4) = 0;
+            W_d1fb(PARTS_013d(a)[i], 8) = 0;
+            W_d1fb(PARTS_013d(a)[i], 0xC) = 0;
+            func_80051B04(PARTS_013d(a)[i], 0xC, i);
+        }
+        break;
+    case 1:
+        switch (a[0x29]) {
+        case 0:
+        default:
+            t0 = 0;
+            t1 = t0;
+            break;
+        case 1:
+            d = func_800781E0(D_1F800160_71b4 - W_d1fb(PARTS_013d(a)[0], 0x2C), D_1F800164_d75f - W_d1fb(PARTS_013d(a)[0], 0x34));
+            if (d < 0x3C) {
+                t0 = 0;
+                t1 = t0;
+            } else if (d < 0x8C) {
+                t0 = (u32)-d >> 1;
+                t1 = 0;
+            } else {
+                t0 = -0x46;
+                t1 = (u32)(0x8C - d) >> 1;
+            }
+            break;
+        case 2:
+            t0 = -0x46;
+            t1 = t0;
+            break;
+        }
+        v = H_f12c(PARTS_013d(a)[0], 0xC);
+        if (v != t0) {
+            if (v < t0) {
+                v += 5;
+                if (t0 < v) {
+                    v = t0;
+                }
+            } else {
+                v -= 5;
+                if (v < t0) {
+                    v = t0;
+                }
+            }
+            H_f12c(PARTS_013d(a)[0], 0xC) = v;
+        }
+        v = H_f12c(PARTS_013d(a)[1], 0xC);
+        if (v != t1) {
+            if (v < t1) {
+                v += 10;
+                if (t1 < v) {
+                    v = t1;
+                }
+            } else {
+                v -= 10;
+                if (v < t1) {
+                    v = t1;
+                }
+            }
+            H_f12c(PARTS_013d(a)[1], 0xC) = v;
+        }
+        if (D_800E7EAA < 0x16) {
+            if (func_8007778C(a) != 0) {
+                func_800517F8(a);
+            }
+        }
+        break;
+    case 2:
+        break;
+    case 3:
+        func_8007A624(a);
+        break;
+    }
+}
 
 void f_DrawNetBridgeStrip(u8 *a, s16 len)
 {
