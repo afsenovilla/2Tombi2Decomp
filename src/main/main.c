@@ -27814,7 +27814,116 @@ void func_80068610(void *arg0, void *arg1) {
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", func_80068698);
+extern u8 D_800A49E0[];
+extern s16 D_800E7EFA;
+extern s16 D_800E7EFC;
+
+void func_80068698(u8 *a)
+{
+    u8 *p = a + 0x60;
+    s32 st = a[4];
+
+    switch (st) {
+    case 0: {
+        u8 *t;
+        s32 ang;
+
+        a[4] = 1;
+        W_d1fb(a, 0x50) = 0;
+        H_f12c(a, 0x48) = 0;
+        H_f12c(a, 0x4A) = 0;
+        H_f12c(a, 0x4C) = a[0x2A] << 6;
+        H_f12c(p, 0x10) = 0;
+        t = D_800A49E0 + a[0x2A] * 4;
+        H_f12c(p, 2) = (s8)t[0];
+        H_f12c(p, 8) = (s8)t[1];
+        H_f12c(p, 0xC) = (s8)t[2] << 4;
+        ang = (D_1F800168_9d28 + (s16)((s8)t[3] << 4)) & 0xFFF;
+        H_f12c(p, 0xE) = ang;
+        H_f12c(a, 0x60) = (u32)(rcos(ang) * 3) >> 11;
+        H_f12c(p, 4) = -(rsin(H_f12c(p, 0xE)) * 6) >> 12;
+        break;
+    }
+    case 1:
+        a[1] = st;
+        func_80068610(a, p);
+        switch (a[5]) {
+        case 0:
+            U(p, 2)++;
+            if (H_f12c(p, 2) >= 9) {
+                H_f12c(p, 2) = 8;
+            }
+            U(a, 0x2E) += U(p, 2);
+            if (H_f12c(a, 0x2E) > (s16)D_1F800162 - 0x8C) {
+                U(p, 8)--;
+                if (H_f12c(p, 8) == 0) {
+                    a[5]++;
+                    H_f12c(p, 0x12) = D_1F800162 - U(a, 0x2E);
+                }
+            }
+            if (H_f12c(p, 2) < 0) {
+                U(a, 0x2C) += U(p, 0);
+                U(a, 0x30) += U(p, 4);
+            }
+        case 1:
+            if (H_f12c(p, 2) >= 0) {
+                s32 az = U(a, 0x30);
+                s32 ez = D_1F800164;
+                s32 ax = U(a, 0x2C);
+                s32 ex = D_1F800160;
+                s16 dz = az - ez;
+                s16 dx = ax - ex;
+                s32 r = ratan2(-dz, dx);
+                s32 sq = dx * dx + dz * dz;
+                s32 ang = (U(p, 0x10) + r) & 0xFFF;
+                s32 dist = SquareRoot0(sq);
+                s32 lim = D_800E7EFA - 0xBE;
+                s32 cc;
+                s32 ss;
+
+                if (lim < 0x96) {
+                    if (dist < 0x96) {
+                        dist += 2;
+                    } else {
+                        dist = 0x96;
+                    }
+                } else {
+                    if (dist < lim) {
+                        dist += 4;
+                    } else {
+                        dist = lim;
+                    }
+                }
+                U(p, 0x10) += 8;
+                if (H_f12c(p, 0xC) < H_f12c(p, 0x10)) {
+                    H_f12c(p, 0x10) = U(p, 0xC);
+                }
+                cc = (rcos(ang) * dist) >> 12;
+                ss = rsin(ang) * dist;
+                U(a, 0x2C) = D_1F800160 + cc;
+                U(a, 0x30) = D_1F800164 - (ss >> 12);
+            }
+            if (a[5] == 1) {
+                s32 y;
+
+                U(a, 0x4A) += 0x40;
+                if (a[0x2A] & 1) {
+                    y = U(p, 0x12) - D_800E7EFC * 2;
+                } else {
+                    y = U(p, 0x12);
+                }
+                U(a, 0x2E) = D_1F800162 + y + (rsin(H_f12c(p, 0xA)) >> 6);
+                U(p, 0xA) = (U(p, 0xA) + (H_f12c(p, 0xC) >> 3)) & 0xFFF;
+            }
+            break;
+        }
+        break;
+    case 2:
+    case 3:
+        f_DestroyActor(a);
+        break;
+    }
+}
 
 /* a05 func_80126598, inlined (rsin / rcos, angle at 0xBE) */
 static inline void Move_8A94(u8 *a)
