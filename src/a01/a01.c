@@ -3966,7 +3966,17 @@ void func_80115EC0(u8 *a) {
     }
 }
 
-INCLUDE_ASM("asm/a01/nonmatchings/a01", func_80115F08);
+extern s16 D_80135BB8[];
+
+void func_80115F08(u8 *a)
+{
+    s32 k = D_80135BB8[*(s16 *)(a + 0x60)];
+    s32 x = D_1F800207_9c67;
+
+    if (x >= D_80135BA0[k].lo && x <= D_80135BA0[k].hi) {
+        a[1] = 1;
+    }
+}
 
 u8 *func_80115F70(s32 a0) {
     u8 *p = func_80072DDC(a0, 2, 4, 0x12);
@@ -4034,7 +4044,6 @@ void func_801160F8(u8 *a) {
     M2C_FIELD(a, s16 *, 0x36) = 0x1D60;
 }
 
-extern s16 D_80135BB8[];
 extern s16 D_80135BA0_d762[];
 void func_80116194(u8 *a)
 {
