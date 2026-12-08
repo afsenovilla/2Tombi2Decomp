@@ -7993,7 +7993,37 @@ void func_8012C858(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", f_UpdateKujaraWashingTargetOscillation);
+void f_UpdateKujaraWashingTargetOscillation(u8 *a)
+{
+    switch (a[6]) {
+    case 0:
+        if (a[0x47] == 1) {
+            W(a, 0x30) -= H(a, 0x4A) << 8;
+            if (++H(a, 0x42) >= H(a, 0x64)) {
+                s32 f = 0;
+
+                a[0x47] = 0;
+                H(a, 0x42) = 0;
+                if ((u32)(a[3] - 1) < 2) {
+                    f = D_800BF9CA & 1;
+                }
+                if (f) {
+                    a[6]++;
+                }
+            }
+        } else {
+            W(a, 0x30) += H(a, 0x4A) << 8;
+            if (++H(a, 0x42) >= H(a, 0x64)) {
+                a[0x47] = 1;
+                H(a, 0x42) = 0;
+            }
+        }
+        break;
+    case 1:
+        a[6] = 0;
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/a05/nonmatchings/a05", f_UpdateKujaraWashingTargetAnimation);
 
