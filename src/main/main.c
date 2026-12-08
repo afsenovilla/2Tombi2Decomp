@@ -10872,7 +10872,31 @@ s32 f_DecompressPackedAreaImage(s16 *a0, u8 *dst, u8 *src, s32 len) {
     return out - dst;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_UploadAreaImageArchiveToVram);
+void f_UploadAreaImageArchiveToVram(s32 *a, u8 *buf)
+{
+    u8 *data;
+    s32 n;
+    s16 *r;
+    u8 *dst;
+    s32 len;
+    s32 i;
+    s16 *hp;
+
+    data = (u8 *)a + 0x800;
+    n = *a++;
+    hp = (s16 *)a + 3; i = -1;
+    while (n-- > 0) {
+        i++;
+        r = (s16 *)a;
+        dst = buf - hp[i * 6 - 1] * hp[i * 6] * 2;
+        a += 2;
+        len = *a++;
+        f_DecompressPackedAreaImage(r, dst, data, len);
+        data += len;
+        LoadImage(r, dst);
+        DrawSync(0);
+    }
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/main", f_LoadCurrentAreaIndexAndImages);
 
