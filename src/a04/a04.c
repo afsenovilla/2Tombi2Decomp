@@ -11909,7 +11909,47 @@ void func_8013B94C(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", func_8013BB98);
+extern u8 D_801433FC[];
+
+void func_8013BB98(u8 *a)
+{
+    u8 *f = a + 0x50;
+    s32 c;
+    u8 t;
+
+    switch (a[4]) {
+    case 0:
+        W(a, 0x3C) = (s32)D_801433FC;
+        H(a, 0x44) = 0;
+        W(a, 0x50) = 0x105010;
+        a[0x29] = 0;
+        H(f, 4) = 0;
+        a[4] = 1;
+        break;
+    case 1:
+    case 2:
+        if (a[4] == 2) {
+            UH(f, 4) += 0xCC;
+            if (H(f, 4) >= 0x1000) {
+                a[4] = 3;
+                break;
+            }
+        }
+        if (func_8002B278(a) != 0) {
+            c = (W(f, 8) << 8) >> 16;
+            W(f, 0) = (c << 16) | ((c * 5) << 8) | c;
+            t = a[0x29];
+            a[0x29] = t + 4;
+            if (a[0x29] >= 0x50) {
+                a[0x29] = t - 0x4C;
+            }
+        }
+        break;
+    case 3:
+        func_8007A624(a);
+        break;
+    }
+}
 
 typedef struct { s32 t[10]; } Tbl3BCD0;
 extern s32 D_8010A4A4[10];
