@@ -4303,7 +4303,38 @@ s32 f_UpdateCircusInteriorEntranceTransition(u8 *a)
     return 0;
 }
 
-INCLUDE_ASM("asm/a07/nonmatchings/a07", func_80119C84);
+void func_80119C84(u8 *a) {
+    u8 *g = D_800E7E80;
+    s32 k;
+    u8 *e;
+    switch (a[6]) {
+    case 0:
+        if ((H(g, 0x6A) & 0xF000) == 0x2000 && (UH(g, 0x6A) & 0x1F) == a[3] && g[0x17B] == 0) {
+            a[6] = 1;
+            H(a, 0x40) = 0x3C;
+            k = D_801330E0[a[3]];
+            if (k != -1) {
+                P(a, 0x14) = (u8 *)func_8007E038(k, 2);
+            } else {
+                P(a, 0x14) = 0;
+            }
+        }
+        break;
+    case 1:
+        if (H(a, 0x40) != 0) {
+            H(a, 0x40)--;
+        }
+        if ((H(g, 0x6A) & 0xF000) != 0x2000 && H(a, 0x40) == 0) {
+            e = P(a, 0x14);
+            if (e != NULL) {
+                e[4] = 2;
+                P(a, 0x14) = 0;
+            }
+            a[6] = 0;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/a07/nonmatchings/a07", func_80119DA0);
 
