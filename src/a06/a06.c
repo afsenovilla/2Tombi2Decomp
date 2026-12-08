@@ -11328,7 +11328,80 @@ void func_8013D6BC(s32 arg0) {
     D_8014A450 = (D_8014A450 + arg0) & 0xFF;
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_8013D6D8);
+typedef struct {
+    s16 pad0;
+    s16 x;
+    s16 pad4[3];
+    s16 z;
+    s16 padC;
+    s16 tx;
+    s16 pad10[3];
+    s16 tz;
+    s16 pad18[4];
+    s16 pitch;
+    s16 yaw;
+} Cam8013D6D8;
+extern Cam8013D6D8 D_1F8000D0_5256;
+extern s32 D_800A3F90;
+extern s32 D_800A3F94;
+void func_8013DA8C(u8 *a, s32 *p0, s32 *p1, s32 *p2);
+
+void func_8013D6D8(u8 *a)
+{
+    s32 p[6];
+    s32 ang;
+    s32 s;
+    s32 dx;
+    s32 dz;
+    u16 *q;
+    s32 y;
+    Cam8013D6D8 *c0 = &D_1F8000D0_5256;
+
+    if (D_800BF871 == 0x13) {
+        a[6] = 0;
+        return;
+    }
+    if (D_1F800137 != 0) {
+        D_8014CE68 = func_8013E0F4((s16)(c0->tx / 640), (s16)(c0->tz / 640));
+    } else {
+        D_8014CE68 = func_8013E0F4((s16)(D_1F800160_71b4 / 640), (s16)(D_1F800164_d75f / 640));
+    }
+    D_800A3F90 = 0x5780;
+    D_800A3F94 = 0x1C7;
+    y = D_1F8000D0_5256.yaw;
+    ang = (-y - D_800A3F94) & 0xFFF;
+    q = &D_8014CE68;
+    do {
+        *q &= 0xF;
+    } while (0);
+
+    p[0] = D_1F8000D0_5256.x;
+    p[1] = D_1F8000D0_5256.z;
+    p[2] = p[0] + ((func_80083E80(ang) * D_800A3F90) >> 12);
+    p[3] = p[1] + ((func_80083F50(ang) * D_800A3F90) >> 12);
+    ang = (D_800A3F94 - (s16)D_1F8000D0_5256.yaw) & 0xFFF;
+    p[4] = p[0] + ((func_80083E80(ang) * D_800A3F90) >> 12);
+    p[5] = p[1] + ((func_80083F50(ang) * D_800A3F90) >> 12);
+    s = abs(func_80083E80(D_1F8000D0_5256.pitch));
+    dx = (func_80083E80(-(s16)D_1F8000D0_5256.yaw) * s) >> 12;
+    dz = (func_80083F50(-(s16)D_1F8000D0_5256.yaw) * s) >> 12;
+    dx = (dx * D_800A3F90 * 5) >> 16;
+    dz = (dz * D_800A3F90 * 5) >> 16;
+    p[2] -= dx;
+    p[3] -= dz;
+    p[4] -= dx;
+    p[0] -= dx;
+    p[5] -= dz;
+    p[1] -= dz;
+    p[0] /= 640;
+    p[1] /= 640;
+    p[2] /= 640;
+    p[3] /= 640;
+    p[4] /= 640;
+    p[5] /= 640;
+    a[6] = 0;
+    func_8013DA8C(a, &p[0], &p[2], &p[4]);
+}
 
 #define GH(p, o) (*(s16 *)((u8 *)(p) + (o)))
 typedef struct { u8 pad[0x10]; u16 cells[1]; } A00CellList;
