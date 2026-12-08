@@ -10541,7 +10541,42 @@ void f_UpdateFirstReadyOrNotKujaraDialogue(u8 *a)
 
 INCLUDE_ASM("asm/a04/nonmatchings/a04", f_UpdateFirstReadyOrNotKujaraActor);
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", f_TryCompleteReadyOrNotEvent);
+#define gte_ldv0m(p) __asm__ volatile("lwc2	$0, %0;" "lwc2	$1, %1" : : "m"(((s32 *)(p))[0]), "m"(((s32 *)(p))[1]))
+extern u8 D_800BF929;
+extern s32 func_80042728();
+
+s32 f_TryCompleteReadyOrNotEvent(u8 *a) {
+    s32 k;
+    switch (a[0x78]) {
+    case 0:
+        if ((D_800BF929 & 0x54) != 0x54) {
+            return 2;
+        }
+        func_80040C00(0x75);
+        a[0x78]++;
+        break;
+    case 1:
+        if (func_80042728() != 0) {
+            switch (a[0xC]) {
+            case 0x23:
+                k = 0xC;
+                break;
+            case 0x24:
+                k = 0xB;
+                break;
+            default:
+                k = 8;
+                break;
+            }
+            func_80041768(a, k, 4);
+            return 3;
+        }
+        break;
+    default:
+        return 0;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/a04/nonmatchings/a04", f_UpdateSecondReadyOrNotKujaraFoundSequence);
 
