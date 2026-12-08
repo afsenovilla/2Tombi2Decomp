@@ -8552,7 +8552,96 @@ void f_DrawCurrentAreaEnvironment(void *a)
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_DrawTemplateEffectSlot);
+extern s32 D_1F800040[];
+extern s32 D_1F800054[];
+extern s32 D_1F8000F8_95c0[];
+extern u8 D_8009D46C[];
+extern u32 *g_UiPrimitiveCursor;
+extern u32 *g_RenderOrderingTables;
+void f_SetScaleMatrix(void *arg0, s16 arg1, s16 arg2, s16 arg3);
+void f_SetIdentityMatrix(s32 *m);
+
+void f_DrawTemplateEffectSlot(u8 *a)
+{
+    s32 *otz = (s32 *)0x1F800020; u8 *prim = (u8 *)0x1F800000;
+    s32 *sm = D_1F800000;
+    s32 *rm;
+    s32 *om;
+    s32 *g;
+    u8 *t;
+    s32 e;
+    s32 z;
+    u32 *p;
+    u32 *o;
+    s16 sc = *(u16 *)(a + 0xC) * 5;
+
+    f_SetScaleMatrix(sm, sc, sc, sc);
+    rm = D_1F800020_edd9;
+    f_SetIdentityMatrix(rm);
+    RotMatrix(a + 0x28, rm);
+    om = D_1F800040;
+    MulMatrix0(rm, sm, om);
+    D_1F8000C0[0] = *(u16 *)(a + 0x1E);
+    D_1F8000C0[1] = *(u16 *)(a + 0x22);
+    D_1F8000C0[2] = *(u16 *)(a + 0x26);
+    gte_SetRotMatrix(D_1F8000F8_95c0);
+    gte_ldv0(D_1F8000C0);
+    gte_rtv0();
+    gte_stlvnl(D_1F800054);
+    g = D_1F8000D0_42d8;
+    om[5] += g[15];
+    om[6] += g[16];
+    om[7] += g[17];
+    gte_SetRotMatrix(om);
+    gte_SetTransMatrix(om);
+    t = D_8009D46C + a[7] * 0x18;
+    gte_ldv3c(t);
+    gte_rtpt();
+    gte_stsxy3_ft3(prim);
+    gte_avsz3();
+    gte_stotz(otz);
+    e = *otz >> 10;
+    *otz = (*otz >> e) + (e << 9);
+    if ((u32)(*otz - 4) >= 0x7FC) {
+        *otz = -1;
+    }
+    z = *otz;
+    if (z >= 0) {
+        p = g_UiPrimitiveCursor;
+        prim[7] = a[0xE];
+        prim[0xC] = a[0x34];
+        prim[0xD] = a[0x35];
+        prim[0x14] = a[0x38];
+        prim[0x15] = a[0x39];
+        prim[0x1C] = a[0x3C];
+        prim[0x1D] = a[0x3D];
+        *(u16 *)(prim + 0x16) = *(u16 *)(a + 0x3A);
+        *(u16 *)(prim + 0xE) = *(u16 *)(a + 0x36);
+        prim[4] = a[0x30];
+        prim[5] = a[0x31];
+        prim[6] = a[0x32];
+        g_UiPrimitiveCursor = p + 8;
+        do {
+            o = g_RenderOrderingTables + z;
+            *p = *o | 0x07000000;
+            *o = (u32)p;
+        } while (0);
+        p++;
+        *p = ((u32 *)prim)[1];
+        p++;
+        *p = ((u32 *)prim)[2];
+        p++;
+        *p = ((u32 *)prim)[3];
+        p++;
+        *p = ((u32 *)prim)[4];
+        p++;
+        *p = ((u32 *)prim)[5];
+        p++;
+        *p = ((u32 *)prim)[6];
+        p++;
+        *p = ((u32 *)prim)[7];
+    }
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/main", f_ApplyActorTintToPrimitiveRange);
 
@@ -14348,7 +14437,6 @@ typedef struct {
     s32 m0[8];
     s32 m1[8];
 } RS;
-extern s32 D_1F8000F8_95c0[];
 void f_SetIdentityMatrix(s32 *m);
 
 void f_InitializeRenderScratchTransforms(void) {
@@ -14374,7 +14462,6 @@ void f_InitializeRenderScratchTransforms(void) {
 
 INCLUDE_ASM("asm/main/nonmatchings/main", func_80050B08);
 
-extern s32 D_1F800040[];
 void f_UpdateActorScaledPartTransforms(u8 *a)
 {
     s32 i;
