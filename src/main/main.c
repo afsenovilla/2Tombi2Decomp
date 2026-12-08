@@ -10869,7 +10869,52 @@ s32 f_StepActorYawTowardAngle(s32 arg0, s16 arg1, s16 arg2) {
     return f_StepAngleTowardTarget(arg0 + 0x56, arg1, arg2);
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_RunScriptedActorYawCommand);
+#define H_cdce(p, o) (*(s16 *)((p) + (o)))
+#define U_0cc7(p, o) (*(u16 *)((p) + (o)))
+
+s32 f_RunScriptedActorYawCommand(u8 *a)
+{
+    s32 pad[4];
+    u8 *t;
+
+    if (!(H_cdce(a, 0x72) & 0x8000)) {
+        t = a;
+    } else {
+        t = *(u8 **)D_1F800214;
+    }
+    switch (a[0x78]) {
+    case 0:
+        switch (U_0cc7(a, 0x72) & 0x7FFF) {
+        case 1:
+            U_0cc7(a, 0x76) += ratan2(H_cdce(t, 0x36) - (s16)D_1F800164, (s16)D_1F800160 - H_cdce(t, 0x2E)) & 0xFFF;
+            break;
+        case 2:
+            U_0cc7(a, 0x76) += (ratan2(H_cdce(t, 0x36) - (s16)D_1F800164, (s16)D_1F800160 - H_cdce(t, 0x2E)) - 0x800) & 0xFFF;
+            break;
+        case 3:
+            U_0cc7(a, 0x76) += ratan2(H_cdce(t, 0x36) - H_cdce(a, 0x36), H_cdce(a, 0x2E) - H_cdce(t, 0x2E)) & 0xFFF;
+            break;
+        case 10:
+            H_cdce(a, 0x76) = ratan2(H_cdce(t, 0x36) - H_cdce(a, 0x76), H_cdce(a, 0x74) - H_cdce(t, 0x2E)) & 0xFFF;
+            H_cdce(a, 0x74) = 0x100;
+            break;
+        }
+        {
+            s32 s = H_cdce(a, 0x74);
+
+            if (((H_cdce(a, 0x76) - H_cdce(t, 0x56)) & 0xFFF) < s || s <= 0) {
+                H_cdce(t, 0x56) = U_0cc7(a, 0x76);
+                return 1;
+            }
+        }
+        H_cdce(t, 0x58) = 0;
+        a[0x78]++;
+        break;
+    case 1:
+        return f_StepActorYawTowardAngle(t, H_cdce(a, 0x76), H_cdce(a, 0x74));
+    }
+    return 0;
+}
 
 s32 f_SetScriptedActorPartModelCommand(u8 *p)
 {
