@@ -6269,7 +6269,62 @@ void func_80120D2C(u8 *a) {
     func_80120B0C(a);
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_80120E0C);
+#define SH(o) (*(s16 *)(a + (o)))
+#define UH_1ff1(o) (*(u16 *)(a + (o)))
+#define C (*(u8 **)(a + 0xC0))
+extern u16 D_80144FDC[];
+
+void func_80120E0C(u8 *a) {
+    u16 *t;
+    s32 one;
+    s32 n;
+    a[8] = 1;
+    one = 1;
+    if (D_800ED098 <= 0) {
+        a[4] = 3;
+        return;
+    }
+    a[0xB] = 2;
+    SH(0x60) = 0xF;
+    SH(0x62) = 0x3EFF;
+    SH(0x64) = 0x1C00;
+    SH(0x66) = 0x1C0F;
+    SH(0x68) = 0x2C00;
+    SH(0x6A) = 0x2C0F;
+    SH(0x6C) = 0x50;
+    a[9] = one;
+    SH(0x6E) = 0;
+    a[4]++;
+    t = &D_80144FDC[a[3] * 3];
+    C = (u8 *)func_8007AAE8();
+    *(s16 *)(C + 6) = -1;
+    *(s16 *)(C + 0) = 0;
+    *(s16 *)(C + 4) = 0;
+    *(s16 *)(C + 8) = 0;
+    *(s16 *)(C + 0xA) = 0;
+    *(s16 *)(C + 0xC) = 0;
+    *(s32 *)(C + 0x40) = 0;
+    SH(0x88) = 0;
+    SH(0x8A) = 0;
+    SH(0x8C) = 0;
+    SH(0x54) = t[0];
+    SH(0x56) = t[1];
+    SH(0x58) = t[2];
+    n = a[3];
+    if (n != 0) {
+        if (n != one) {
+            goto other;
+        }
+        SH(0x2E) = 0x3500;
+    }
+    *(s16 *)(C + 0x3A) = UH_1ff1(0x32) + 0x23C0;
+    SH(0x32) -= *(u16 *)(C + 0x3A);
+    return;
+other:
+    SH(0x32) -= 0x118;
+    *(s16 *)(C + 0x3A) = 0x300;
+    SH(0x56) = 0x400;
+}
 
 INCLUDE_ASM("asm/a06/nonmatchings/a06", func_80120FB4);
 
