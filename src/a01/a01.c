@@ -1546,7 +1546,76 @@ void func_8010D90C(u8 *a, u8 *b)
     H(b, 0x86) = h;
 }
 
-INCLUDE_ASM("asm/a01/nonmatchings/a01", func_8010DBEC);
+void func_8010DBEC(u8 *a, u8 *b, u8 *c)
+{
+    s16 dx, dz, dy, e, f;
+    u16 h, bh, ah;
+    u16 r;
+    s32 ang, s, t, k;
+    s32 m;
+    s32 y;
+
+    dx = U(a, 0x2E) - U(c, 0x2C);
+    dz = U(a, 0x36) - U(c, 0x34);
+    r = func_80084080(dx * dx + dz * dz);
+    if (r > H(a, 0x80) + H(b, 0x80)) {
+        return;
+    }
+    if (a[5] == 0xF) {
+        m = 0;
+    } else if (H(a, 0x17E) >= 0) {
+        m = 0x48;
+    } else {
+        m = 0x24;
+    }
+    dy = U(a, 0x32) - U(c, 0x30);
+    bh = U(b, 0x84); ah = U(a, 0x84); h = bh + (ah - m);
+    if ((u16)(dy + h) > H(a, 0x86) - m * 2 + H(b, 0x86)) {
+        return;
+    }
+    if (dy < 0) {
+        dy = -dy;
+        e = h;
+        f = -h;
+    } else {
+        f = e = (U(b, 0x86) - bh) + (U(a, 0x86) - ah) - m;
+    }
+    ang = func_80085690(-dz, dx);
+    s = H(b, 0x80) + H(a, 0x80) - (s16)r;
+    k = e - dy;
+    if (s < k) {
+        if (!(a[0] & 4)) {
+            e = (func_80083F50((s16)ang) * (H(a, 0x80) + H(b, 0x80))) >> 12;
+            t = func_80083E80((s16)ang) * (H(a, 0x80) + H(b, 0x80));
+            H(a, 0x2E) = U(c, 0x2C) + e;
+            H(a, 0x36) = U(c, 0x34) - (t >> 12);
+        }
+        a[0x5F] = func_80077768((s16)ang, H(a, 0x140), 1) + 2;
+        return;
+    }
+    if (f <= 0) {
+        if (a[0x145] & 1) {
+            return;
+        }
+        func_80022C78(a);
+        if (a[0x78] == 0) {
+            if (func_80077768((s16)ang, H(a, 0x140), 0) != 0) {
+                a[0x16A] = 3;
+            } else {
+                a[0x16A] = 2;
+            }
+            func_80054E24(a, 0, 0);
+        }
+        W(a, 0x30) = (W(c, 0x30) + f - m) << 16;
+        return;
+    }
+    y = W(c, 0x30) + f;
+    D_1F800253 = 4;
+    W(a, 0x30) = y << 16;
+    if (a[0x145] == 1 && H(a, 0x4A) < 0) {
+        H(a, 0x4A) = 0;
+    }
+}
 
 #define W(p, o) (*(s32 *)((u8 *)(p) + (o)))
 
