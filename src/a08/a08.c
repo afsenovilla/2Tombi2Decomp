@@ -14974,7 +14974,48 @@ s32 func_8013BFE4(u8 *a) {
     return 0;
 }
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_8013C170);
+s32 func_8013C170(u8 *a) {
+    u8 *b = D_800BF844;
+    switch (a[0x78]) {
+    case 0:
+        func_80041718(a, 0x12, 4);
+        func_800440E4(D_800E7E80, 0x80B4, 4);
+        a[0x78]++;
+        break;
+    case 1:
+        if (U(*(u8 **)(a + 0x38), 4) != 0) {
+            func_800521F4(0, 0, 0xF0, 8);
+            H(a,0x72) = 0;
+            a[0x78]++;
+        }
+        break;
+    case 2:
+        if ((U(a,0x72) & 3) == 0) {
+            func_80074590(0x31, 6, 0);
+        }
+        if (++H(a,0x72) >= 7) {
+            a[0x78]++;
+        }
+        break;
+    case 3:
+        if (a[0x79] == 1) {
+            func_800312D4(0x91A, b + 0x2C, -0xA);
+            func_80051B04(*(s32 *)(b + 0xC0), 0xC, 0x6B);
+            H(b,0x2E) = U(a,0x48) + 0x32;
+            H(b,0x32) = U(a,0x4A);
+            H(b,0x36) = U(a,0x4C);
+            H(b,0x54) = 0xBB8;
+            return 1;
+        }
+        break;
+    }
+    if (a[0x78] >= 2) {
+        H(b,0x2E) = U(a,0x48) + 7 - (func_8009A450() & 0xF);
+        H(b,0x32) = U(a,0x4A) + 7 - (func_8009A450() & 0xF);
+        H(b,0x36) = U(a,0x4C) + 7 - (func_8009A450() & 0xF);
+    }
+    return 0;
+}
 
 extern u8 D_800BFA36;
 extern u8 D_80147C3C[];
