@@ -8268,7 +8268,54 @@ void f_RunGiantFishCutsceneMode6Motion(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", f_RunGiantFishCutsceneMode7Motion);
+void f_RunGiantFishCutsceneMode7Motion(u8 *a) {
+    s16 v[3];
+    s32 st = a[5];
+    switch (st) {
+    case 0:
+        if (D_800BFA3B == 0xC) {
+            a[5] = 1;
+        }
+        break;
+    case 1:
+        *(s16 *)(a + 0x32) += 0x10;
+        if (*(s16 *)(a + 0x32) >= 0x27B) {
+            D_800BFA3B = 0xD;
+            *(s16 *)(a + 0x32) = 0x27B;
+            a[5]++;
+        }
+        break;
+    case 2:
+        if (D_800BFA3B == 0xE) {
+            a[5] = 3;
+        }
+        break;
+    case 3:
+        if (D_800BFA3B != 0xF) {
+            *(s16 *)(a + 0x32) += 0x10;
+        } else {
+            a[4] = st;
+        }
+        break;
+    }
+    if (a[5] != 0 && (*(u16 *)D_1F80017C & 7) == 0) {
+        v[1] = -0x2138;
+        v[0] = 0x31F2;
+        v[2] = 0x1E4A;
+        func_8011BD98(5, v, 2);
+        v[0] = 0x3515;
+        v[2] = 0x1CBA;
+        func_8011BD98(5, v, 2);
+        v[0] = 0x3062;
+        v[2] = 0x1B27;
+        func_8011BD98(5, v, 2);
+        v[0] = 0x3385;
+        v[2] = 0x1997;
+        func_8011BD98(5, v, 2);
+    }
+    a[1] = 1;
+    func_800517F8(a);
+}
 
 INCLUDE_ASM("asm/a08/nonmatchings/a08", f_RunTabooFruitPedestalSequence);
 
