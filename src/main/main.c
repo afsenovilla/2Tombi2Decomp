@@ -31380,9 +31380,83 @@ void func_800708CC(u8 *a)
     a[5] = 2;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", func_8007091C);
-
 extern s16 src_TombaRotX;
+void f_StartActorSkeletalAnimation(u8 *a, u8 **tbl, s32 i);
+
+void func_8007091C(u8 *a, s16 ang, u8 *c, u8 flag)
+{
+    switch (a[6]) {
+    case 0: {
+        s16 n;
+        s32 s;
+        s32 v;
+
+        a[0x46] = 0;
+        f_StartActorSkeletalAnimation(a, D_8001B860, 0);
+        n = -ang;
+        {
+            s32 x = D_1F800160;
+            s32 y = D_1F800162;
+            s32 z = D_1F800164;
+
+            H_f12c(a, 0x64) = 0;
+            U(a, 0x2E) = x;
+            U(a, 0x32) = y;
+            U(a, 0x36) = z;
+        }
+        s = -rsin(n);
+        v = ratan2(s, rcos(n)) & 0xFFF;
+        U(a, 0x66) = v;
+        v += U(c, 0xA);
+        U(a, 0x66) = v;
+        a[6]++;
+        break;
+    }
+    case 1: {
+        s32 u;
+        s32 h;
+        s32 m;
+        s16 r;
+        s32 w;
+        s32 v;
+        s32 t;
+
+        U(a, 0x64) += 0xAA;
+        if (H_f12c(a, 0x64) >= 0x2000) {
+            H_f12c(a, 0x64) = 0x2000;
+        }
+        u = U(a, 0x64);
+        h = (s16)u / 2;
+        m = h * H_f12c(c, 2);
+        w = (u + U(a, 0x66)) & 0xFFF;
+        if (m < 0) m += 4095;
+        v = (s16)w;
+        r = m >> 12;
+        H_f12c(a, 0x2E) = D_1F800160 + (rcos(w) * r) / 4096;
+        H_f12c(a, 0x32) = D_1F800162 - (h * H_f12c(c, 6)) / 4096 - 0x46;
+        H_f12c(a, 0x36) = D_1F800164 + (rcos(v + 0x400) * r) / 4096;
+        t = (h * 3 << 10) / 4096;
+        H_f12c(a, 0xBC) = t;
+        H_f12c(a, 0xBA) = t;
+        H_f12c(a, 0xB8) = t;
+        H_f12c(a, 0x56) = ratan2(H_f12c(a, 0x36) - (s16)D_1F800164, (s16)D_1F800160 - H_f12c(a, 0x2E));
+        if (H_f12c(a, 0x64) == 0x2000) {
+            if (flag) {
+                a[6]++;
+            } else {
+                func_800708CC(a);
+            }
+        }
+        break;
+    }
+    case 2:
+        if (f_StepActorYawTowardAngle(a, src_TombaRotX, 0x180)) {
+            func_800708CC(a);
+        }
+        break;
+    }
+}
+
 void f_StartActorSkeletalAnimation(u8 *a, u8 **tbl, s32 i);
 void func_80070BD0(u8 *a, s16 ang, u8 *c, u8 flag)
 {
