@@ -2780,7 +2780,77 @@ void func_801147CC(u8 *a)
     func_80074590(7, 0, 0);
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_80114840);
+extern u8 D_800E806C_5739;
+extern u8 D_1F80019C;
+extern u16 D_1F800210;
+void func_801153F8(void);
+#define PH(o) (*(s16 *)(p + (o)))
+
+void func_80114840(void) {
+    u8 *p = D_800E7E80;
+    u8 *g;
+
+    D_800E806C_5739 = 0x80;
+    func_80054198(p);
+    g = D_800BF808_1760;
+    g[0xE] = 1;
+    D_1F800184 = 0;
+    p[5] = 0x24;
+    p[6] = 0;
+    switch (g[0xF]) {
+    case 0:
+    case 9:
+        p[0x16B] = 8;
+        D_1F800210 = MEMBER_AT(u16, p, 0x140);
+        break;
+    case 1:
+        p[0x16B] = 0;
+        D_1F80019C = 3;
+        func_80044BD4(func_801153F8, 0x1A, 0, 3);
+        D_1F80019C = 0;
+        break;
+    case 2:
+        PH(0x36) = 0x1CE8;
+        p[6] = 8;
+        p[0x16B] = 0;
+        D_1F80019C = 3;
+        func_80044BD4(func_801153F8, 0x20, 0, 3);
+        D_1F80019C = 0;
+        break;
+    case 4:
+        p[0x2A] = 0x13;
+        p[0x16B] = 0;
+        D_1F80019C = 3;
+        func_80044BD4(func_801153F8, 0x1C, 0, 3);
+        D_1F80019C = 0;
+        break;
+    case 6:
+        p[0x16B] = 0;
+        D_1F80019C = 3;
+        func_80044BD4(func_801153F8, 0x1E, 0, 3);
+        D_1F80019C = 0;
+        break;
+    case 8:
+        p[0x16B] = 8;
+        D_1F80019C = 3;
+        D_1F800210 = MEMBER_AT(u16, p, 0x140);
+        func_80044BD4(func_801153F8, 0x16, 0, 3);
+        D_1F80019C = 0;
+        break;
+    case 10:
+        p[6] = 5;
+        p[0x16B] = 8;
+        D_1F80019C = 3;
+        D_1F800210 = MEMBER_AT(u16, p, 0x140);
+        func_80044BD4(func_801153F8, 0x18, 0, 3);
+        D_1F80019C = 0;
+        break;
+    default:
+        p[0x16B] = 0;
+        break;
+    }
+    func_80074F24(*(u8 *)&D_800BF870);
+}
 
 typedef struct { s16 l0, x, l1, y, l2, z; } V3Hi;
 #define CH(o) (*(s16 *)(c + (o)))
@@ -3174,7 +3244,6 @@ void func_801153F8(void) {
     func_80051FB4();
 }
 
-extern u8 D_800E806C_5739;
 void func_80115438(void)
 {
     u8 *s = D_800BF808_1760;
