@@ -5335,7 +5335,75 @@ void f_RunStaticExplosionMode0Cinematic(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", f_UpdateStaticExplosionActorMode0);
+extern s32 D_800BF850;
+extern u8 D_8013D90C[];
+extern u8 D_8013D8C4[];
+extern u8 D_8013D8AC[];
+
+void f_UpdateStaticExplosionActorMode0(u8 *a) {
+    switch (a[5]) {
+    case 0:
+        func_8007778C(a);
+        if (D_1F800137 != 0) break;
+        func_80042354(1, 1);
+        func_80040D68(a, D_8013D90C);
+        a[0x70] = 2;
+        a[6] = 0;
+        a[5]++;
+        break;
+    case 1:
+        a[1] = 1;
+        func_80077E7C(a);
+        if (a[0x70] != 0xFF) break;
+        switch (a[6]) {
+        case 0:
+            if (D_800BF850 & 0xF) {
+                a[6] = 0;
+                a[5] = 10;
+            } else {
+                func_80040D68(a, D_8013DFA8);
+                a[6] = 2;
+                a[0x70] = 2;
+            }
+            break;
+        case 1:
+            if (D_800BF8CD == 0xFF) {
+                a[0x7A] = 0x18;
+            } else {
+                a[0x7A] = 0x10;
+            }
+            func_80040D68(a, D_8013D8C4);
+            a[6] = 2;
+            a[0x70] = 2;
+            break;
+        case 2:
+            a[5] = 5;
+            break;
+        }
+        break;
+    case 5:
+        if (func_8007778C(a) == 0) return;
+        if (a[0x2B] != 3) break;
+        func_80042354(1, 1);
+        func_80040D68(a, D_8013D8AC);
+        a[0x70] = 2;
+        a[6] = 1;
+        a[5] = 1;
+        break;
+    case 9:
+        if (D_1F800137 != 0) break;
+        func_80042354(1, 1);
+        a[5]++;
+        break;
+    case 10:
+        a[1] = 1;
+        func_80077E7C(a);
+        f_RunStaticExplosionMode0Cinematic(a);
+        break;
+    }
+    func_80041098(a);
+    func_8004190C(a);
+}
 
 extern u8 D_800BF92B;
 extern u8 D_800BFA4D;
@@ -5420,9 +5488,6 @@ void f_UpdateStaticExplosionActorMode2(u8 *a) {
 
 extern u8 D_8013B3B4[];
 extern u8 D_8013B7A4[];
-extern s32 D_800BF850;
-extern u8 D_8013D8AC[];
-extern u8 D_8013D8C4[];
 void f_UpdateStaticExplosionQuestActor(u8 *a)
 {
     u8 *g;
