@@ -5515,7 +5515,42 @@ s32 f_RunWaterTempleAnimatedInteriorDoorTransition(u8 *a)
     return 0;
 }
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", f_RunRoundCogBarrierBreakEffect);
+extern u8 D_800BFA3A;
+extern s32 func_8009A450();
+
+void f_RunRoundCogBarrierBreakEffect(u8 *a) {
+    u8 *p;
+    u8 *q;
+    s32 r;
+    switch (a[5]) {
+    case 0:
+        if (D_800BFA3A >= 5) {
+            a[5] = 1;
+            H(a, 0x42) = 0x10;
+        }
+        break;
+    case 1:
+        if (--H(a, 0x42) == -1) {
+            a[5]++;
+        }
+        H(P(a, 0xC0), 2) = (D_1F80017C_0fe7 & 1) * 6;
+        r = ((func_8009A450() & 3) - 2) * 6;
+        q = P(a, 0xC0);
+        H(q, 4) = r;
+        H(q, 0) = r;
+        break;
+    case 2:
+        p = a + 0x2C;
+        func_80027144(W_d1fb(P(a, 0xC0), 0x40), p, 0xA00, 8);
+        func_80074590(0xC, 0, 0);
+        func_80027144(W_d1fb(P(a, 0xC0), 0x40), p, 0x800, 0x18);
+        func_80074590(0xC, 0, 0);
+        W_d1fb(P(a, 0xC0), 0x40) = 0;
+        a[0xBF] = 0;
+        a[5]++;
+        break;
+    }
+}
 
 void f_RunWaterTempleCryingDoorTransition(u8 *a) {
     u8 *e = D_800E7E80;
@@ -5866,7 +5901,7 @@ void func_8011FCF4(u8 *a)
 
 void func_8011FD74(void *arg0) {
     if (M2C_FIELD(arg0, s16 *, 0x66) == 0) {
-        f_RunRoundCogBarrierBreakEffect();
+        ((void (*)())f_RunRoundCogBarrierBreakEffect)();
         f_RunWaterTempleMaskedInteriorTransition(arg0);
     } else {
         f_RunWaterTempleAnimatedInteriorDoorTransition(arg0);
@@ -8815,7 +8850,6 @@ extern M2C_UNK D_801459BC;
 extern s8 D_800BF93E;
 extern M2C_UNK func_8011973C;
 extern u16 D_1F8000E2;
-extern u8 D_800BFA3A;
 extern u8 D_800BFA30;
 static inline void func_80128C78_inl(u8 *p)
 {
