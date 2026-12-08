@@ -4887,7 +4887,104 @@ void f_UpdateFishermensTownSceneController(u8 *a) {
     }
 }
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_UpdateCrabBasketRewardFlight);
+#define P(p, o) (*(u8 **)((u8 *)(p) + (o)))
+
+void f_UpdateCrabBasketRewardFlight(u8 *a)
+{
+    u8 *b = P(a, 0x10);
+    u8 *src = P(b, 0xE4);
+    s32 dx;
+    s32 dy;
+    s32 dz;
+
+    switch (a[6]) {
+    case 0:
+        H_f12c(a, 0x2E) = U(src, 0x2C);
+        H_f12c(a, 0x32) = U(src, 0x30);
+        H_f12c(a, 0x36) = U(src, 0x34);
+        H_f12c(a, 0xB8) = 0x1800;
+        H_f12c(a, 0xBA) = 0x2000;
+        H_f12c(a, 0xBC) = 0x1800;
+        H_f12c(P(a, 0xC0), 0x38) = 0x1000;
+        H_f12c(P(a, 0xC0), 0x3A) = 0x1000;
+        H_f12c(P(a, 0xC0), 0x3C) = 0x1000;
+        func_80051844(a);
+        if ((a[1] = b[1]) != 0) {
+            func_80077EFC(a);
+        }
+        if (b[4] >= 2) {
+            D_800BF9E5_1228 = 4;
+            a[6]++;
+            func_80042354(1, 1);
+            func_8006E1C0(8);
+            func_8006CBA8(a + 0x2C);
+            D_800BF808_1760[0x39] = 1;
+            D_800BF808_1760[1] = 1;
+        }
+        break;
+    case 1:
+        H_f12c(a, 0x88) = 0x39E0;
+        H_f12c(a, 0x8A) = -0xD5C;
+        H_f12c(a, 0x40) = 0x5F;
+        H_f12c(a, 0x4E) = (H_f12c(a, 0x88) - H_f12c(a, 0x2E)) / H_f12c(a, 0x40);
+        H_f12c(a, 0x50) = (H_f12c(a, 0x8A) - H_f12c(a, 0x32)) / H_f12c(a, 0x40);
+        a[0x29] = 0;
+        a[6] = 2;
+        H_f12c(a, 0x8C) = 0x20E0;
+        H_f12c(a, 0x52) = (H_f12c(a, 0x8C) - H_f12c(a, 0x36)) / H_f12c(a, 0x40);
+        H_f12c(a, 0x4A) = -0x3000;
+    case 2:
+        if (func_8007778C(a) != 0) {
+            func_80051844(a);
+        }
+        if (a[0x29] != 0 || H_f12c(a, 0x40) == 0) {
+            H_f12c(a, 0x40) = 0xF;
+            H_f12c(a, 0x4A) = 0;
+            a[6]++;
+            func_8004766C(a);
+        } else {
+            H_f12c(a, 0x40)--;
+            U(a, 0x2E) += U(a, 0x4E);
+            U(a, 0x32) += U(a, 0x50);
+            U(a, 0x36) += U(a, 0x52);
+            if (H_f12c(a, 0x40) == 0x3C) {
+                a[0] = 1;
+            }
+            H_f12c(a, 0x4A) += 0x100;
+            if (H_f12c(a, 0x4A) > 0x3000) {
+                H_f12c(a, 0x4A) = 0x3000;
+            }
+            W_d1fb(a, 0x30) += H_f12c(a, 0x4A) << 8;
+            U(a, 0x58) += 0x40;
+        }
+        func_8006CBA8(a + 0x2C);
+        break;
+    case 3:
+        if (func_8007778C(a) != 0) {
+            func_80051844(a);
+            if (a[0x29] == 0) {
+                H_f12c(a, 0x4A) += 0x100;
+                if (H_f12c(a, 0x4A) > 0x2000) {
+                    H_f12c(a, 0x4A) = 0x2000;
+                }
+                W_d1fb(a, 0x30) += H_f12c(a, 0x4A) << 8;
+                func_8004766C(a);
+            } else {
+                H_f12c(a, 0x4A) = 0;
+            }
+        }
+        if (--H_f12c(a, 0x40) == 0) {
+            a[0x5E] = 1;
+            a[6] = 0;
+            D_800BF808_1760[0x39] = 0;
+            D_800BF808_1760[1] = 0;
+            func_80042310();
+            func_8006E1E4();
+        }
+        break;
+    }
+    a[0x29] = 0;
+}
 
 #define HU(p, o) (*(u16 *)((u8 *)(p) + (o)))
 void f_UpdateCrabBasketRewardDrop(u8 *a) {
