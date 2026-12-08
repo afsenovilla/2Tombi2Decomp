@@ -14267,7 +14267,28 @@ s32 func_80135574(u8 *a, s32 x, s32 y)
     return 0;
 }
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_80135630);
+extern s16 D_80146E5C[];
+
+void func_80135630(u8 *a, s32 k, s32 m)
+{
+    s16 *p;
+    s32 i = m;
+
+    if (i == 0) {
+        func_80077C40(a, D_80149190, k);
+    } else {
+        func_80077CFC(a, D_80149190, k, (s16)i);
+    }
+    i = D_80146E5C[k];
+    {
+        s16 (*tbl)[3] = D_80146E88;
+        p = tbl[i];
+    }
+    *(u16 *)(a + 0x80) = p[0];
+    *(s16 *)(a + 0x82) = p[0] * 2;
+    *(u16 *)(a + 0x84) = p[1];
+    *(u16 *)(a + 0x86) = p[2];
+}
 
 INCLUDE_ASM("asm/a08/nonmatchings/a08", func_801356F8);
 
