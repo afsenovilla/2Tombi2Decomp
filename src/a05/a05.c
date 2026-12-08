@@ -9707,7 +9707,72 @@ s32 func_8012999C(u8 *a) {
     return 0;
 }
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_80129BF8);
+#define U_0cc7(p, o) (*(u16 *)((p) + (o)))
+#define S(p, o) (*(s16 *)((p) + (o)))
+#define E8(o) MEMBER_AT(u8, D_800E8008, o)
+#define E16(o) MEMBER_AT(u16, D_800E8008, o)
+extern u8 D_800BF873;
+
+s32 func_80129BF8(u8 *a)
+{
+    u8 *t = D_800E7E80;
+    u8 *m;
+    u8 *g;
+    u8 *h;
+    s32 st;
+
+    st = a[6];
+    switch (st) {
+    case 0:
+        if (t[0x2A] == 1 && S(t, 0x36) < S(a, 0x36)) {
+            U_0cc7(t, 0x36) = U_0cc7(a, 0x36);
+            if (D_800BF873 == 0 && t[0x29] != 0 && t[0x17B] == 0) {
+                g = D_800BF808;
+                if (*(s8 *)(g + 5) == 0 && g[0x31] == 0) {
+                    D_1F800137 = 2;
+                    a[6]++;
+                    func_8006CBA8(t + 0x2C);
+                    E16(0x6C) = 0x6D6;
+                    E8(0x64) = 1;
+                    E16(0x6E) = 0x40;
+                    E16(0x70) = 0xC00;
+                    S(a, 0x40) = 0xF;
+                    func_80054D14(t, 2, 6);
+                    t[4] = 4;
+                    t[5] = 0x21;
+                    t[6] = 0;
+                    U_0cc7(t, 0x56) = 0xC00;
+                }
+            }
+        }
+        break;
+    case 1:
+        m = *(u8 **)(a + 0xC0);
+        U_0cc7(m, 2) += 0xA;
+        U_0cc7(t, 0x32) += 0xA;
+        if (--S(a, 0x40) == -1) {
+            a[6]++;
+        }
+        break;
+    case 2:
+        D_1F800236 = 4;
+        h = D_800BF808;
+        h[7] = st;
+        h[0x31] = 1;
+        U_0cc7(h, 0x32) = 0x406;
+        a[6]++;
+        break;
+    case 3:
+        U_0cc7(*(u8 **)(a + 0xC0), 2) += 0xA;
+        U_0cc7(t, 0x32) += 0xA;
+        break;
+    }
+    if (a[6] != 0) {
+        if (D_1F80017C_0fe7 % 10 == 0) {
+            func_80074590(0x36, -9, -0x3C);
+        }
+    }
+}
 
 INCLUDE_ASM("asm/a05/nonmatchings/a05", func_80129E68);
 
@@ -12580,7 +12645,6 @@ void func_80132750(u8 *p)
 }
 
 void f_UpdateWashingShedMechanismActor();
-extern u8 D_800BF873;
 extern S8 D_8013F530[];
 void func_801327A4(void *a0)
 {
