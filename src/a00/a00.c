@@ -13445,7 +13445,71 @@ void f_ResolveTombaOnNetBridge(u8 *a, u8 *b)
 
 INCLUDE_ASM("asm/a00/nonmatchings/a00", f_CheckNetBridgeImpact);
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_ResolveActorOnNetBridge);
+static inline s32 FindNetBridgeSegment(u8 *a, u8 *b)
+{
+    s32 r;
+    s32 i;
+    s32 pos;
+
+    pos = H_f12c(a, 0x36);
+    if (pos < 0x1130) {
+        return -1;
+    }
+    if (pos < W_d1fb(PARTS(b)[1], 0x34)) {
+        r = 0;
+    } else if (pos >= W_d1fb(PARTS(b)[b[8] - 1], 0x34) && pos < 0x1644) {
+        r = b[8] - 1;
+    } else {
+        for (i = 1, r = -1; i < b[8] - 1; i++) {
+            if (H_f12c(a, 0x36) >= W_d1fb(PARTS(b)[i], 0x34) && H_f12c(a, 0x36) < W_d1fb(PARTS(b)[i + 1], 0x34)) {
+                r = i;
+                break;
+            }
+        }
+    }
+    return r;
+}
+
+void f_ResolveActorOnNetBridge(u8 *a, u8 *b)
+{
+    s16 idx;
+    s32 d;
+    s32 m;
+    s16 off;
+    u16 h86;
+    u16 h84;
+    u8 *e;
+
+    idx = FindNetBridgeSegment(a, b);
+    if (idx < 0) {
+        return;
+    }
+    off = 0;
+    if (a[2] == 3) {
+        off = U(a, 0x7E);
+    }
+    e = PARTS(b)[idx] + 0x18;
+    m = H_f12c(e, 0xA) * (H_f12c(a, 0x36) - W_d1fb(e, 0x1C));
+    d = H_f12c(a, 0x32) + off + (H_f12c(a, 0x86) - H_f12c(a, 0x84)) - (W_d1fb(e, 0x18) + (m >> 12));
+    h86 = U(a, 0x86);
+    h84 = U(a, 0x84);
+    if (d < 0) {
+        return;
+    }
+    {
+        s32 y = U(e, 0x18);
+
+        a[0x29] = 1;
+        H_f12c(a, 0x32) = y - (h86 - h84) - off;
+    }
+    W_d1fb(a, 0x30) += m << 4;
+    if (a[2] == 7) {
+        if (H_f12c(a, 0x4A) < 0) {
+            return;
+        }
+    }
+    H_f12c(a, 0x4A) = -(H_f12c(e, 0xA) >> 4);
+}
 
 INCLUDE_ASM("asm/a00/nonmatchings/a00", f_HandleNetBridgeController);
 
