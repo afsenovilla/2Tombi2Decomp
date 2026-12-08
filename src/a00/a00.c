@@ -9244,7 +9244,62 @@ void f_UpdateAquaticPlantSmallFish(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_AnimateNetBridgeFishIdle);
+void f_AnimateNetBridgeFishIdle(u8 *a)
+{
+    switch (a[6]) {
+    case 0:
+        H_f12c(a, 0x48) = 0x1000;
+        H_f12c(a, 0x4E) = -0x200;
+        a[6]++;
+        if (U(a, 0x60) & 1) {
+            s32 v = 0x400;
+            H_f12c(a, 0x44) = v;
+        } else {
+            H_f12c(a, 0x44) = 0xC00;
+        }
+        H_f12c(a, 0x52) = -0x40;
+    case 1:
+        W_d1fb(a, 0x2C) += H_f12c(a, 0x44) << 8;
+        H_f12c(a, 0x44) += U(a, 0x52);
+        if (H_f12c(a, 0x44) == 0) {
+            H_f12c(a, 0x44) = -0xC00;
+            H_f12c(a, 0x52) = 0x40;
+            a[6]++;
+        }
+        break;
+    case 2:
+        W_d1fb(a, 0x2C) += H_f12c(a, 0x48) << 8;
+        H_f12c(a, 0x48) += U(a, 0x4E);
+        H_f12c(a, 0x56) += 0x80;
+        if (H_f12c(a, 0x56) == 0x800) {
+            H_f12c(a, 0x40) = 0x5A;
+            H_f12c(a, 0x48) = -0x1000;
+            H_f12c(a, 0x4E) = 0x200;
+            a[6]++;
+        }
+        break;
+    case 3:
+        W_d1fb(a, 0x2C) += H_f12c(a, 0x44) << 8;
+        H_f12c(a, 0x44) += U(a, 0x52);
+        if (H_f12c(a, 0x44) == 0) {
+            H_f12c(a, 0x44) = 0xC00;
+            H_f12c(a, 0x52) = -0x40;
+            a[6]++;
+        }
+        break;
+    case 4:
+        W_d1fb(a, 0x2C) += H_f12c(a, 0x48) << 8;
+        H_f12c(a, 0x48) += U(a, 0x4E);
+        H_f12c(a, 0x56) -= 0x80;
+        if (H_f12c(a, 0x56) == 0) {
+            a[6] = 1;
+            H_f12c(a, 0x40) = 0x5A;
+            H_f12c(a, 0x48) = 0x1000;
+            H_f12c(a, 0x4E) = -0x200;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/a00/nonmatchings/a00", f_UpdateNetBridgeFishBeforeCollapse);
 
