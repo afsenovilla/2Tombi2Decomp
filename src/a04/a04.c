@@ -12780,7 +12780,43 @@ void func_8013DE84(void *arg0) {
     M2C_FIELD(arg0, s16 *, 0x70) = 0;
 }
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", func_8013DECC);
+static inline void Swing8013DECC(u8 *a)
+{
+    s32 s = (func_80083E80(H(a, 0x42)) + 0x1000) << 15;
+
+    s >>= 16;
+
+    H(a, 0x54) = s >> 5;
+    H(a, 0x58) = (s * 5) >> 2;
+    UH(a, 0x50) += 0x200;
+    W(a, 0x30) += H(a, 0x50) << 8;
+}
+
+void func_8013DECC(u8 *a)
+{
+    switch (a[5]) {
+    case 0:
+        H(a, 0x50) = -0x3C00;
+        H(a, 0x42) = -0x400;
+        H(a, 0x54) = 0;
+        H(a, 0x56) = 0;
+        H(a, 0x58) = 0;
+        a[5] = 1;
+        a[0] |= 8;
+    case 1:
+        UH(a, 0x42) += 0x22;
+        if (H(a, 0x50) > 0) {
+            a[5]++;
+            break;
+        }
+        Swing8013DECC(a);
+        break;
+    case 2:
+        UH(a, 0x42) += 0x22;
+        Swing8013DECC(a);
+        break;
+    }
+}
 
 void func_8013DFE4(u8 *a)
 {
