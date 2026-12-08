@@ -14650,7 +14650,36 @@ void func_8013F57C(u8 *a)
 
 INCLUDE_ASM("asm/a08/nonmatchings/a08", func_8013F6E4);
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_8013F8B4);
+void func_8013F8B4(u8 *a) {
+    switch (a[1]) {
+    case 0:
+        a[0x50] = 0;
+        a[1]++;
+        break;
+    case 1:
+        a[0x50]++;
+        if (a[0x50] >= 5) {
+            a[1]++;
+        }
+        break;
+    case 2:
+        if (a[0x4A] != 0xFC && a[0x4A] != 1 && a[0x4B] != 0xFC && a[0x4B] != 1) {
+            a[1] = 0;
+            a[0] = 0x65;
+        }
+        break;
+    }
+    if (D_800E7E68 & 0x2000) {
+        func_8001CBA8(a, 0);
+        func_8001CBA8(a, 1);
+        H(D_1F800138_5432, 0x50) = 2;
+    }
+    if (D_800E7E68 & 0x1000) {
+        func_8001CBA8(a, 0);
+        func_8001CBA8(a, 1);
+        H(D_1F800138_5432, 0x50) = 3;
+    }
+}
 
 #define CRD_MSG(id, msg)                     \
     {                                        \
