@@ -4545,7 +4545,41 @@ void func_801165BC(void *arg0) {
     func_8003116C(var_a0, arg0 + 0x2C, -0xA);
 }
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", f_SelectWhosTheLiarScenario0Response);
+extern u8 D_800BF9BC;
+extern s16 D_8013CF24[];
+extern s16 D_8013CEFC[];
+
+s32 f_SelectWhosTheLiarScenario0Response(void *a0, s32 k)
+{
+    u8 i;
+    u8 c;
+    s32 v;
+    s32 j;
+    s32 r;
+    s32 t;
+
+    v = (D_800BF9BC + k) & 3;
+    do {
+        i = v;
+    } while (0);
+    if ((D_800BF9BC & 0x30) == k << 4) {
+        j = v << 1;
+        i = j;
+        if (j != 6) {
+            i = j | (func_8009A450() & 1);
+        }
+        return D_8013CF24[i];
+    }
+    i = i * 5;
+    r = func_8009A450();
+    t = i;
+    if (t == 0xF) {
+        c = r % 4 + 0xF;
+    } else {
+        c = t + r % 5;
+    }
+    return D_8013CEFC[c];
+}
 
 INCLUDE_ASM("asm/a05/nonmatchings/a05", f_SelectWhosTheLiarScenario2Response);
 
@@ -4618,7 +4652,6 @@ void f_RunThreeSistersSharedConversation(u8 *a) {
 
 INCLUDE_ASM("asm/a05/nonmatchings/a05", f_RunWhosTheLiarBadgeInteraction);
 
-extern u8 D_800BF9BC;
 extern S16x3 D_8013CF34[];
 s32 f_SelectWhosTheLiarScenario1Response(void *a0, s32 a1)
 {
