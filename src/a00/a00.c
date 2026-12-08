@@ -9534,7 +9534,93 @@ void f_AnimateNetBridgeFishIdle(u8 *a)
 
 INCLUDE_ASM("asm/a00/nonmatchings/a00", f_UpdateNetBridgeFishBeforeCollapse);
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_UpdateNetBridgeFishAfterCollapse);
+typedef struct {
+    s16 v[5];
+} SmallFishBridgeOffsets;
+extern SmallFishBridgeOffsets D_80109B44;
+
+void f_UpdateNetBridgeFishAfterCollapse(u8 *a)
+{
+    SmallFishBridgeOffsets tbl = D_80109B44;
+    SmallFishBridgeOffsets *t;
+    u8 *o;
+    s32 k;
+    s32 n;
+
+    if (PT_cd5f(a, 0x14)[1] == 0) {
+        return;
+    }
+    t = &tbl;
+    o = PT_cd5f(a, 0x10);
+    switch (a[5]) {
+    case 0:
+        a[5] = 1;
+        a[0] = 1;
+        a[0xB] = 0x10;
+        H_f12c(a, 0x5A) = 0;
+        a[0x47] = 0;
+        a[0x46] = a[0x60] & 3;
+        func_8003116C(0x107, a + 0x2C, -0xA);
+        H_f12c(a, 0x2E) = U(o, 0x2C) + t->v[H_f12c(a, 0x60)];
+        H_f12c(a, 0x32) = U(o, 0x30) - 0x20;
+        H_f12c(a, 0x36) = U(o, 0x34);
+        func_80077B38(a, D_8014C808, 4);
+    case 1:
+        if (D_800BF9DD >= 0xF) {
+            a[5]++;
+            break;
+        }
+        if (H_f12c(a, 0x32) >= W_d1fb(o, 0x30)) {
+            if ((func_8009A450() & 0xF) == 0) {
+                func_8003116C(8, a + 0x2C, -0x50);
+            }
+            H_f12c(a, 0x2E) = U(o, 0x2C) + tbl.v[H_f12c(a, 0x60)];
+            H_f12c(a, 0x32) = U(o, 0x30) - 0x20;
+            H_f12c(a, 0x36) = U(o, 0x34);
+        }
+        func_80077B5C(a);
+        func_8007778C(a);
+        break;
+    case 2:
+        n = 3;
+        k = a[0x46] & n;
+        a[5] = n;
+        if (k == 0 || k == 2) {
+            H_f12c(a, 0x4A) = -0x1800;
+            H_f12c(a, 0x4C) = 0;
+            H_f12c(a, 0x50) = 0x180;
+        } else {
+            if (k == 1) {
+                H_f12c(a, 0x4C) = 0x400;
+            } else {
+                H_f12c(a, 0x4C) = -0x400;
+            }
+            H_f12c(a, 0x4A) = -0x1000;
+            H_f12c(a, 0x50) = 0x200;
+        }
+    case 3:
+        if (func_8007778C(a) == 0) {
+            break;
+        }
+        W_d1fb(a, 0x34) += H_f12c(a, 0x4C) << 8;
+        if (H_f12c(a, 0x36) < W_d1fb(o, 0x34) - 0x40) {
+            H_f12c(a, 0x36) = U(o, 0x34) - 0x40;
+        } else if (W_d1fb(o, 0x34) + 0x40 < H_f12c(a, 0x36)) {
+            H_f12c(a, 0x36) = U(o, 0x34) + 0x40;
+        }
+        W_d1fb(a, 0x30) += H_f12c(a, 0x4A) << 8;
+        H_f12c(a, 0x4A) += U(a, 0x50);
+        func_80077B5C(a);
+        if (a[0x29] != 0) {
+            a[5] = 2;
+            a[0x47] = 1 - a[0x47];
+            a[0x46]++;
+            H_f12c(a, 0x32) -= 8;
+            func_80074590(0x8F, 0, 0);
+        }
+        break;
+    }
+}
 
 typedef struct {
     s16 v[3];
