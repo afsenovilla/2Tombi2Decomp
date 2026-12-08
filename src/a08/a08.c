@@ -14764,7 +14764,51 @@ u8 func_8013E038(CrdMenu *a)
     return a->x41;
 }
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_8013E278);
+extern u8 D_800BED90[];
+
+void func_8013E278(CrdMenu *a)
+{
+    s32 ok;
+    s32 i;
+    u8 *dst;
+    char *n;
+    u8 *e;
+
+    ok = 0;
+    if (a->x51++ < 0xB) {
+        return;
+    }
+    if (a->x46 != 0xFF) {
+        dst = a->x14;
+        e = D_800BED90 + a->x46 * 0x384;
+        n = (char *)e + 3;
+        for (i = 0; i < 7; i++) {
+            a->x4 = func_800808B0(n, 0x8001);
+            if (a->x4 != -1) {
+                if (func_800808C0(a->x4, 0x200, 0) != -1) {
+                    func_80080840(D_800BF498.x1C);
+                    func_80080840(D_800BF498.x20);
+                    func_80080840(D_800BF498.x24);
+                    func_80080840(D_800BF498.x28);
+                    func_800808D0(a->x4, dst, 0xA00);
+                    ok = 1;
+                    goto done;
+                }
+                func_800808F0(a->x4);
+            }
+        }
+        ok = 0;
+    }
+done:
+    if (ok == 0) {
+        func_8001CBA8(a, a->x46);
+        a->x3E = 2;
+        a->x3F = 0x64;
+        a->x40 = 0;
+        return;
+    }
+    a->x3F = 0x67;
+}
 
 INCLUDE_ASM("asm/a08/nonmatchings/a08", func_8013E3E0);
 
