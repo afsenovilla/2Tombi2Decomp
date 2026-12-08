@@ -8614,7 +8614,33 @@ void f_InitializeSummitPhamAssemblyParts(u8 *a)
     H(a, 0x7E) = 0;
 }
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", f_UpdateSummitPhamAssemblyAmbientEffects);
+extern u8 *func_800310F4();
+
+void f_UpdateSummitPhamAssemblyAmbientEffects(u8 *a)
+{
+    u8 *e;
+    s16 unused[8];
+
+    UH(a, 0x7C) += func_8009A450() & 0x7FF;
+    H(PP(a, 0xF0), 8) = (func_80083E80(H(a, 0x7C)) * H(a, 0x7A)) >> 12;
+    H(a, 0x2E) = func_80070698(8) + 0x3080;
+    H(a, 0x32) = func_80070698(8) - 0x2F40;
+    H(a, 0x36) = func_80070698(8) + 0x4580;
+    if (D_800BF9C6 < 0x12 && !(D_1F80017C_0fe7 & H(a, 0x7E))) {
+        e = func_800310F4(0x601, -0x14);
+        if (e != 0) {
+            e[0x28] |= 0x80;
+        }
+        e = func_800310F4(0x609, -0x14);
+        if (e != 0) {
+            e[0x28] |= 0x80;
+        }
+        e = func_800310F4(0x60B, -0x14);
+        if (e != 0) {
+            e[0x28] |= 0x80;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/a05/nonmatchings/a05", f_UpdateSummitPhamAssemblyProgress);
 
