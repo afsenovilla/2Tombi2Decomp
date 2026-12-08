@@ -4868,7 +4868,94 @@ void f_UpdateCrabBasketRewardActor(u8 *a) {
     }
 }
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_HandleKainenHouseQuestItemActor);
+#define PT_cd5f(p, o) (*(u8 **)((u8 *)(p) + (o)))
+
+void f_HandleKainenHouseQuestItemActor(u8 *a)
+{
+    u8 *g = D_800E7E80;
+    u8 *p;
+    u8 *gs;
+    s32 v;
+    u8 *q;
+
+    switch (a[5]) {
+    case 0:
+        H_f12c(a, 0x88) = 0;
+        H_f12c(a, 0x8A) = 0x60;
+        H_f12c(a, 0x8C) = 0;
+        a[5]++;
+    case 1:
+        func_8004BD64(a, 1, W_d1fb(g, 0xDC), W_d1fb(g, 0xD0), a + 0x88);
+        a[1] = 1;
+        func_80077EFC(a);
+        p = D_800BF808_1760;
+        if (p[2] != 0 && p[3] == 0x63) {
+            break;
+        }
+        a[5]++;
+        break;
+    case 2:
+        func_8004BD64(a, 0, W_d1fb(g, 0xDC), W_d1fb(g, 0xD0), a + 0x88);
+        a[1] = 1;
+        func_80077EFC(a);
+        gs = D_800BF870_5a20;
+        v = gs[0x170];
+        if ((v & 0xFF) == 2 || (v & 0xFF) == 0xC) {
+            q = D_800BF808_1760;
+            gs[0x170] = v + 1;
+            PT_cd5f(a, 0x10) = PT_cd5f(q, 0x58);
+            W_d1fb(q, 0x58) = 0;
+            a[5]++;
+        }
+        break;
+    case 3:
+        v = W_d1fb(a, 0x10);
+        func_8004BD64(a, 1, W_d1fb(v, 0xDC), W_d1fb(v, 0xD0), a + 0x88);
+        a[1] = 1;
+        func_80077EFC(a);
+        if (D_800BF9E0 == 7) {
+            func_80051B04(W_d1fb(a, 0xC0), 1, 0);
+            a[5]++;
+        } else if (D_800BF9E0 == 0x11) {
+            func_80051B04(W_d1fb(a, 0xC0), 1, 0);
+            a[5] = 5;
+        }
+        break;
+    case 4:
+        v = W_d1fb(a, 0x10);
+        func_8004BD64(a, 1, W_d1fb(v, 0xDC), W_d1fb(v, 0xD0), a + 0x88);
+        a[1] = 1;
+        func_80077EFC(a);
+        if (D_800BF9E0 == 0xA) {
+            func_8004D4F4(0x28, 1);
+            v = func_8004BD04(a, 0, 0);
+            if (v != 0) {
+                func_8004BEA8(0x28, v);
+                a[4] = 3;
+            }
+        }
+        break;
+    case 5:
+        if (D_800BF9E0 == 0x14) {
+            a[5]++;
+        }
+        break;
+    case 6:
+        v = W_d1fb(a, 0x10);
+        func_8004BD64(a, 1, W_d1fb(v, 0xDC), W_d1fb(v, 0xD0), a + 0x88);
+        a[1] = 1;
+        func_80077EFC(a);
+        if (D_800BF9E0 == 0x15) {
+            func_8004B0D8(a);
+            a[5]++;
+        }
+        break;
+    case 7:
+        func_8004D4C4(0x61, 1);
+        a[4] = 3;
+        break;
+    }
+}
 
 /* f_InitializeCrabBasketRewardActor, inlined */
 static inline void inl_80117460(u8 *a) {
@@ -5009,7 +5096,7 @@ void f_CompleteCrabBasketRewardEvent(void *arg0) {
 
 void f_UpdateKainenQuestItemBehaviorAdapter(void *arg0) {
     if (M2C_FIELD(arg0, u8 *, 0x5E) == 0) {
-        f_HandleKainenHouseQuestItemActor();
+        ((void (*)())f_HandleKainenHouseQuestItemActor)();
     }
 }
 
