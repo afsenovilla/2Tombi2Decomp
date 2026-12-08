@@ -7893,9 +7893,87 @@ INCLUDE_ASM("asm/a00/nonmatchings/a00", f_UpdateNishikiWingNestSequence);
 
 INCLUDE_ASM("asm/a00/nonmatchings/a00", f_HandleFeedTheChicksController);
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_SelectFeedChicksNpcSpawn);
-
 extern u8 D_800BF9F3;
+
+s32 f_SelectFeedChicksNpcSpawn(u8 *a)
+{
+    s32 v;
+    s32 k;
+    s32 idx;
+
+    v = D_800E7EAA;
+    if ((v & 0xFF) == 1) {
+        if (D_1F800160_71b4 >= 0x34BD && D_800BF9DD < 0xF) {
+            v = 3;
+            idx = 1;
+        } else if (D_800BF9F3 & 2) {
+            v = 0xFF;
+            idx = -1;
+        } else if (D_1F800160_71b4 < 0x20D0) {
+            idx = 0xD;
+            v = 0;
+        } else if (D_1F800160_71b4 < 0x2AF8) {
+            v = 0;
+            idx = 9;
+        } else {
+            v = 0xFF;
+            idx = -1;
+        }
+    } else if ((v & 0xFF) == 0xA) {
+        if (D_800BF9F3 & 2) {
+            if (D_1F800160_71b4 < 0x170D) {
+                v = 5;
+                idx = -1;
+            } else {
+                v = 0xFF;
+                idx = -1;
+            }
+        } else if (D_1F800160_71b4 < 0x1EF5) {
+            v = 0;
+            idx = 0x11;
+        } else {
+            v = 0;
+            idx = 4;
+        }
+    } else if ((v & 0xFF) == 3) {
+        if (W_d1fb(a, 0x14) == 0 && (D_800BF9F3 & 2)) {
+            v = 5;
+            idx = -1;
+        } else {
+            v = 0xFF;
+            idx = -1;
+        }
+    } else if ((u32)(v - 0xD) < 7) {
+        if (D_800BF9DD < 0xF) {
+            v = 3;
+        } else {
+            v = 1;
+        }
+        idx = 1;
+    } else {
+        v = 0xFF;
+        idx = -1;
+    }
+    W_d1fb(a, 0x10)--;
+    if (W_d1fb(a, 0x10) == 0) {
+        W_d1fb(a, 0x10) = 0;
+        a[3] = v;
+        H_f12c(a, 8) = idx;
+        return v != 0xFF;
+    }
+    k = v & 0xFF;
+    if (k == 0xFF) {
+        return 0;
+    }
+    if (a[3] != k) {
+        a[3] = v;
+        H_f12c(a, 8) = idx;
+        W_d1fb(a, 0x10) = 0;
+        return 1;
+    }
+    return 0;
+}
+
 void f_UpdateFeedChicksNpcPresence(u8 *a) {
     u8 x;
 
