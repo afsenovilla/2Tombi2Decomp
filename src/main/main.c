@@ -5737,7 +5737,51 @@ void func_8002F230(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", func_8002F36C);
+typedef struct { u8 pad[0x2C]; u16 x; u16 p2; u16 y; u16 p3; u16 z; } F36P;
+typedef struct { u8 pad[0x2C]; s16 x, y, z; } F36A;
+typedef struct { u8 pad[0x104]; F36P *p104; F36P *p108; } F36W;
+extern s32 D_1F8000F8_95c0[];
+extern F36W src_InventoryEquippedWeapon_a354;
+extern u8 D_8009F788[];
+extern u8 D_8009F6F8[];
+
+void func_8002F36C(u8 *a)
+{
+    s32 *z = &D_1F800090_e8ac;
+    s32 v[3];
+    s32 i;
+    u8 *w;
+
+    v[0] = 0x40;
+    v[1] = 0x40;
+    v[2] = 0x40;
+    gte_ldfcdir(0, 0, 0);
+    ((F36A *)a)->x = src_InventoryEquippedWeapon_a354.p104->x;
+    ((F36A *)a)->y = src_InventoryEquippedWeapon_a354.p104->y;
+    ((F36A *)a)->z = src_InventoryEquippedWeapon_a354.p104->z;
+    *z = a[7] << 6;
+    for (i = 0; i < 2; i++) {
+        if (i == 0) {
+            MulMatrix0(D_1F8000F8_95c0, (u8 *)src_InventoryEquippedWeapon_a354.p104 + 0x18, D_1F800000);
+        } else {
+            MulMatrix0(D_1F8000F8_95c0, (u8 *)src_InventoryEquippedWeapon_a354.p108 + 0x18, D_1F800000);
+        }
+        gte_ldv0(a + 0x2C);
+        gte_rtv0();
+        gte_stlvnl(D_1F800014);
+        D_1F800000[5] += D_1F8000D0_42d8[15];
+        D_1F800000[6] += D_1F8000D0_42d8[16];
+        D_1F800000[7] += D_1F8000D0_42d8[17];
+        ScaleMatrix(D_1F800000, v);
+        SetRotMatrix(D_1F800000);
+        SetTransMatrix(D_1F800000);
+        if (i == 0) {
+            f_DrawPackedGouraudQuadStream(D_8009F788, 0, -0x64, a[0x29]);
+        } else {
+            f_DrawPackedGouraudQuadStream(D_8009F6F8, 0, -0x64, a[0x29]);
+        }
+    }
+}
 
 void f_ApplyEvilPigRobePowerEffectVariant(s32 kind, s32 owner)
 {
@@ -9684,7 +9728,6 @@ void f_DrawCurrentAreaEnvironment(void *a)
 
 extern s32 D_1F800040[];
 extern s32 D_1F800054[];
-extern s32 D_1F8000F8_95c0[];
 extern u8 D_8009D46C[];
 extern u32 *g_UiPrimitiveCursor;
 extern u32 *g_RenderOrderingTables;
