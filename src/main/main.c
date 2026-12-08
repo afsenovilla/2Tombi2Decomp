@@ -33590,7 +33590,30 @@ void f_HandleResidentMessageActor(u8 *a)
 
 INCLUDE_ASM("asm/main/nonmatchings/main", f_SpawnScriptedPresentationActor);
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_SpawnMovementHintActor);
+extern u16 *D_800ECF58_4c18[];
+void f_HandleMovementHintActor();
+
+u8 *f_SpawnMovementHintActor(s32 variant, s16 idx)
+{
+    u8 *m = src_StartMenuIndex;
+    u8 *a;
+
+    if (m[0x16] != 2 && idx == 0 && m[0x1A] != 0) return 0;
+    a = f_AllocatePresentationActor(3);
+    if (a != 0) {
+    a[0x47] = 1;
+    a[3] = idx;
+    *(void **)(a + 0x1C) = f_HandleMovementHintActor;
+    a[0x28] |= 0x80;
+    *(u16 **)(a + 0x48) = D_800ECF58_4c18[2];
+    *(u8 **)(a + 0x4C) = (u8 *)D_800ECF58_4c18[2] + 0x10;
+    *(u8 **)(a + 0x50) = *(u8 **)(a + 0x4C) + **(u16 **)(a + 0x48) * 4;
+    *(s16 *)(a + 0x5C) = -1;
+    *(s16 *)(a + 0x5E) = variant;
+    return a;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/main", f_SpawnResidentMessageActor);
 
