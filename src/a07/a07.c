@@ -10084,7 +10084,66 @@ void f_UpdateCircusIceCandyAndTinyPigActor(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a07/nonmatchings/a07", f_UpdatePigBallItemInteraction);
+extern u8 D_801360C4[];
+extern u8 D_80135C34[];
+
+void f_UpdatePigBallItemInteraction(u8 *a) {
+    switch (a[6]) {
+    case 0xFF:
+        a[0x2B] = 3;
+    case 0:
+        if (a[0x2B] == 3) {
+            if (D_1F800137 == 0) {
+                func_80042354(1, 1);
+            } else {
+                func_80041768(a, 0x17, 4);
+            }
+            if (f_CompleteUseTheSeesawEventIfResolved() == 0) {
+                func_80040D68(a, D_801360C4);
+                a[0x70] = 1;
+                a[5] = 3;
+            } else {
+                func_80040D68(a, D_80135C34);
+                a[0x70] = 1;
+                a[5] = 1;
+            }
+        } else if (--H(a,0x40) <= 0) {
+            func_80041768(a, 0x29, 4);
+            H(a,0x40) = 5;
+            a[7] = 0;
+            H(a,0x42) = 0;
+            a[0xBF] = 1;
+            a[6]++;
+        }
+        break;
+    case 1:
+        if (a[7] == 0 && --H(a,0x42) <= 0) {
+            if ((s16)func_80127358(a, a[0x40]) != 0) {
+                if (--H(a,0x40) == 0) {
+                    a[0xBF] = 2;
+                    a[7]++;
+                } else {
+                    H(a,0x42) = 0x10;
+                }
+            } else {
+                H(a,0x42) = 0;
+            }
+        }
+        if (a[0x2B] == 3) {
+            func_80042354(1, 1);
+            a[0xBF] = 3;
+            a[6]++;
+            H(a,0x40) = 5 - H(a,0x40);
+        }
+        break;
+    case 2:
+        if (H(a,0x40) == 0) {
+            a[0xBF] = 0;
+            a[6] = 0xFF;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/a07/nonmatchings/a07", f_UpdateIceCandyAndTinyPigRewardSequence);
 
