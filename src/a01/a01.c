@@ -936,7 +936,52 @@ s32 func_8010C008(u8 *a, u8 *b, u8 *c) {
     return 3;
 }
 
-INCLUDE_ASM("asm/a01/nonmatchings/a01", func_8010C2EC);
+extern u8 D_800BF808_1760[];
+extern u8 D_800BF873;
+extern u8 D_800BF9FB_3655;
+extern u8 D_1F800236;
+
+void func_8010C2EC(u8 *a)
+{
+    u8 *g = D_800BF808_1760;
+    u8 *g2;
+    s32 busy;
+
+    busy = a[0x17B];
+    busy |= (s8)g[5];
+    busy |= g[0x31];
+
+    if (H(a, 0x2E) < 0x2BC) {
+        if (busy != 0 || D_800BF873 != 0) {
+            H(a, 0x2E) = 0x2BC;
+        } else if (g[0xE] == 0) {
+            D_1F800236 = 1;
+            D_1F800137 = 2;
+            g[7] = 2;
+            g[0x31] = 1;
+            H(g, 0x32) = 7;
+        }
+    } else if (H(a, 0x32) >= -0x12BF && H(a, 0x36) >= 0x4E21) {
+        if (busy == 0 && D_800BF9FB_3655 < 3 && g[0xE] != 0) {
+            D_1F800236 = 2;
+            D_1F800137 = 2;
+            g[7] = 2;
+            g[0x31] = 1;
+            H(g, 0x32) = 0x300;
+        }
+    } else if (a[0x2A] == 0x10 && H(a, 0x36) >= 0x3CBE) {
+        if (D_800BF873 == 0 && H(a, 0x32) >= -0x1855 && busy == 0) {
+            D_1F800236 = 1;
+            D_1F800137 = 2;
+            g2 = D_800BF808_1760;
+            g2[7] = 2;
+            g2[0x31] = 1;
+            H(g2, 0x32) = 0x200;
+        }
+        H(a, 0x36) = 0x3CBE;
+        func_80054198(a);
+    }
+}
 
 extern u8 *D_1F800080_ddd3;
 extern s32 D_1F800084;
@@ -1006,7 +1051,6 @@ u8 *func_8010C498(void)
     return D_1F800080_ddd3;
 }
 
-extern u8 D_800BF808_1760[];
 extern s16 D_800BF83A;
 void func_8010C6EC(u8 *a) {
 
@@ -2453,7 +2497,6 @@ void func_801112C0(s32 arg0) {
     }
 }
 
-extern u8 D_800BF873;
 extern s32 D_80135314;
 void func_80132F5C(void);
 /* func_80111C58, inlined */
@@ -3759,7 +3802,6 @@ void f_UpdateTurboTrolleyLiftSequence(u8 *a) {
 #define GPART(a, i) (*(u8 **)((u8 *)(a) + (i) * 4 + 0xC0))
 extern u8 D_1F8000D0_b839[];
 extern u8 D_800E806C;
-extern u8 D_800BF9FB_3655;
 void f_UpdateQuickTrolleyDescentSequence(u8 *a) {
     s16 h;
     s32 i, k;
@@ -10273,7 +10315,6 @@ void f_UpdateLaughingDoorEntrance(u8 *a)
 #define HU(p, o) (*(u16 *)((u8 *)(p) + (o)))
 extern u8 D_800BF916;
 extern s8 D_800BF81F;
-extern u8 D_1F800236;
 static inline void inl_gate(u8 *a, u8 *g) {
     s32 done = 0;
     u16 f;
