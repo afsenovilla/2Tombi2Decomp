@@ -1569,7 +1569,34 @@ s32 f_ResolveActiveColliderConfiguredStaticContact(u8 *a, u8 *b, s32 flag)
     return 1;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", func_80021DF4);
+extern u8 D_1F800182_5650;
+
+s32 func_80021DF4(u8 *a, u8 *b)
+{
+    s32 hit;
+
+    if (!(b[0] & 8)) {
+        s16 dx = *(u16 *)(a + 0x2E) - *(u16 *)(b + 0x2E);
+        s16 dz = *(u16 *)(a + 0x36) - *(u16 *)(b + 0x36);
+        s32 d = SquareRoot0(dx * dx + dz * dz);
+
+        if ((u16)d > *(s16 *)(a + 0x80) + *(s16 *)(b + 0x80)) {
+            hit = 0;
+        } else if ((u16)((*(u16 *)(a + 0x32) - *(u16 *)(b + 0x32)) + (*(u16 *)(a + 0x84) + *(u16 *)(b + 0x84))) > *(s16 *)(a + 0x86) + *(s16 *)(b + 0x86)) {
+            hit = 0;
+        } else {
+            D_1F80008C_f832 = (s16)d;
+            D_1F80009C = ratan2(-dz, dx);
+            hit = 1;
+        }
+        if (hit) {
+            f_ApplyActiveColliderImpactResponse(a, b, 0, 0);
+            D_1F800182_5650 = 0;
+            return 1;
+        }
+    }
+    return 0;
+}
 
 void func_80021F34(u8 *a, u8 *b)
 {
@@ -2125,7 +2152,6 @@ void f_ResolveActiveColliderOffsetActorContact(void *arg0, void *arg1) {
     }
 }
 
-extern u8 D_1F800182_5650;
 void func_8002369C(u8 *a, u8 *b)
 {
     if (f_ClassifyActorCylinderContact(a, b) >= 0) {
