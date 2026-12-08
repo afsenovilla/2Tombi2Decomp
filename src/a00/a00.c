@@ -8630,7 +8630,43 @@ void f_UpdateFishermensTownQuestActorVariant1(u8 *a) {
     }
 }
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_RunFishermensTownQuestTransition);
+extern u8 D_801494F0[];
+extern u8 D_800E806E;
+
+s32 f_RunFishermensTownQuestTransition(u8 *a)
+{
+    s32 pad[4];
+    s32 s = a[0x78];
+
+    switch (s) {
+    case 0:
+        func_8006E1C0(7);
+        func_8006CBA8(D_800E7EAC);
+        func_8006CC1C(D_800E8008, D_801494F0, 0x40);
+        a[0x78]++;
+        break;
+    case 1:
+        if (func_8006CDCC(D_800E8008) != s) {
+            return 0;
+        }
+        H_f12c(a, 0x40) = 0x1E;
+        a[0x78]++;
+        break;
+    case 2:
+        if (--H_f12c(a, 0x40) != -1) {
+            return 0;
+        }
+        a[0x78]++;
+        func_8006E1E4();
+        return 0;
+    case 3:
+        if (D_800E806E == s) {
+            return 1;
+        }
+        break;
+    }
+    return 0;
+}
 
 s32 f_SpawnBirdClothesRewardVisualActor(s32 a) {
     u8 *p = func_80072DDC(a, 0, 3, 16);
@@ -16068,7 +16104,6 @@ done:
     }
 }
 
-extern u8 D_800E806E;
 extern u16 D_1F8000D6;
 void f_OpenEvilPigDoor(u8 *a) {
     u8 *t;
