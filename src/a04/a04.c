@@ -7868,7 +7868,68 @@ void f_UpdateGiantIceActor(void *arg0) {
 
 INCLUDE_ASM("asm/a04/nonmatchings/a04", func_80121FB8);
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", f_UpdateHolyTreeGrowthSequence);
+typedef struct { s16 pad0, a, pad1, b, pad2, c; } V251;
+#define UH(p,o) (*(u16 *)((u8 *)(p) + (o)))
+#define W(p,o) (*(s32 *)((u8 *)(p) + (o)))
+#define P_721a(p,o) (*(u8 **)((u8 *)(p) + (o)))
+
+s32 f_UpdateHolyTreeGrowthSequence(u8 *a) {
+    V251 v;
+    switch (a[7]) {
+    case 0:
+        if (a[0xBF] == 0) break;
+        a[7] = 1;
+        H(a,0x40) = 0x1E;
+        v.a = H(a,0x2E);
+        v.b = UH(a,0x32) - 0xC8;
+        v.c = H(a,0x36);
+        func_8003116C(0x50D, &v, -0x32);
+        func_80051B04(P_721a(a,0xC0), 0xC, 0x30);
+        func_80051B04(P_721a(a,0xC4), 0xC, 0x31);
+        H(P_721a(a,0xC0),0x3A) = 0x80;
+        {
+        u8 *g = (u8 *)&D_800BF870;
+        g[0x144] |= 0x20;
+        }
+        H(a,0x42) = 0;
+        a[0xBF] = 0;
+        break;
+    case 1:
+        if (--H(a,0x40) == -1) {
+            H(a,0x40) = 0x40;
+            a[7]++;
+            func_8003116C(0x50E, a + 0x2C, -0x32);
+        }
+        goto snd;
+    case 2:
+        if (--H(a,0x40) == -1) {
+            func_80040C00(0x6F);
+            a[7]++;
+        } else {
+            H(P_721a(a,0xC0),0x3A) += 0x100;
+        }
+    snd:
+        if ((UH(a,0x42) & 0xF) == 0) {
+            func_80074590(0x38, 0, 0);
+        }
+        H(a,0x42)++;
+        break;
+    case 3:
+        if (func_80042728() != 0) {
+            D_1F800137_104c = 0;
+            H(a,0x80) = 0x30;
+            H(a,0x82) = 0x30;
+            a[0x29] = 0;
+            a[2] = 1;
+            H(a,0x84) = 0xFC0;
+            H(a,0x86) = 0xFC0;
+            return 1;
+        }
+        break;
+    }
+    H(P_721a(a,0xC4),2) = -(UH(P_721a(a,0xC0),0x3A) * 0x1FC) >> 12;
+    return 0;
+}
 
 INCLUDE_ASM("asm/a04/nonmatchings/a04", f_UpdateHolyTreeInteractionSequence);
 
