@@ -6937,7 +6937,57 @@ void func_80126ABC(u8 *a, s32 k)
     }
 }
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_80126B34);
+#define SH(o) (*(s16 *)(a + (o)))
+#define UH_1ff1(o) (*(u16 *)(a + (o)))
+#define SW(o) (*(s32 *)(a + (o)))
+extern u8 D_800BF9CC;
+extern s16 D_1F8000C0[];
+
+void func_80126B34(u8 *a, u8 *b) {
+    s32 m = *(s32 *)(b + 0xC0);
+    if (D_800BF9CC & 0x80) {
+        a[0x5E] = 2;
+        a[5] = 0;
+        a[6] = 0;
+        a[0] = 1;
+        return;
+    }
+    switch (a[5]) {
+    case 0:
+        SH(0x50) = 0x2000;
+        a[5] = 1;
+        SH(0x40) = 0;
+        SH(0x52) = -0x800;
+        SH(0x6C) = 0;
+        break;
+    case 1:
+        if (b[0x5F] != 0) {
+            UH_1ff1(0x6C) += UH_1ff1(0x50);
+            UH_1ff1(0x50) += UH_1ff1(0x52);
+            if (SH(0x50) < -0x2000) {
+                SH(0x50) = 0x2000;
+                SH(0x52) = -0x800;
+            }
+        } else {
+            a[5] = 2;
+        }
+        break;
+    case 2:
+        UH_1ff1(0x6C) += UH_1ff1(0x50);
+        UH_1ff1(0x50) += UH_1ff1(0x52);
+        if (SH(0x50) < -0x2000) {
+            a[0x5E] = 0;
+            a[5] = 0;
+            a[6] = 0;
+        }
+        break;
+    }
+    func_80051D90(m, a + 0x60, D_1F8000C0);
+    SH(0x2E) = D_1F8000C0[0];
+    SH(0x32) = D_1F8000C0[1];
+    SH(0x36) = D_1F8000C0[2];
+    SW(0x30) += SH(0x6C) << 8;
+}
 
 #define SH(o) (*(s16 *)(a + (o)))
 #define UH_1ff1(o) (*(u16 *)(a + (o)))
