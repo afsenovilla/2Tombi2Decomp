@@ -30040,7 +30040,48 @@ s32 f_UpdateInteriorEntranceDoorTransition(u8 *a)
     return 0;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_UpdateEntranceContactIndicator);
+extern u8 src_InsideWeaponlessInterior;
+u8 *f_SpawnMovementHintActor(s32 variant, s16 idx);
+
+void f_UpdateEntranceContactIndicator(u8 *a, s32 id)
+{
+    u8 *c;
+    u8 *m;
+
+    switch (a[7]) {
+    case 0:
+        if (src_InsideWeaponlessInterior == 0 && a[0x29] != 0) {
+            if ((*(u8 **)(a + 0x14) = f_SpawnMovementHintActor((s16)id, 2)) != 0) {
+                *(s16 *)(a + 0x40) = 0x46;
+                a[7]++;
+            }
+        }
+        break;
+    case 1:
+        m = src_StartMenuIndex;
+        if (m[0xE] != 0 && m[7] == 0) {
+            c = *(u8 **)(a + 0x14);
+            if (c[4] < 2) {
+                c[4] = 2;
+                *(u8 **)(a + 0x14) = 0;
+            }
+            a[7] = 0;
+        } else if (--*(s16 *)(a + 0x40) == -1) {
+            c = *(u8 **)(a + 0x14);
+            if (c[4] < 2) {
+                c[4] = 2;
+                *(u8 **)(a + 0x14) = 0;
+            }
+            a[7]++;
+        }
+        break;
+    case 2:
+        if (a[0x29] == 0) {
+            a[7] = 0;
+        }
+        break;
+    }
+}
 
 s32 func_80073750(u8 *s)
 {
