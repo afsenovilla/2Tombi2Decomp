@@ -169,11 +169,89 @@ void func_8010A9A8(u8 *a, u8 *b)
     }
 }
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_8010ABB0);
-
 #define H(p, o) (*(s16 *)((u8 *)(p) + (o)))
 extern u8 D_800BF808[];
 extern u8 D_800BF839;
+extern u8 D_1F800236;
+static inline void Snap_abb0(u8 *p, s32 x, s32 z)
+{
+    H(p, 0x2E) = x;
+    H(p, 0x36) = z;
+    func_80054198(p);
+}
+
+s32 func_8010ABB0(u8 *a)
+{
+    u8 *e = D_800BF808;
+    s32 f1;
+    s32 f;
+    s32 k;
+    s32 x;
+
+    f = (s8)e[5];
+    f1 = f | e[0x31];
+    f = f1 | a[0x17B];
+    k = a[0x2A];
+    switch (k) {
+    case 1:
+        x = H(a, 0x2E);
+        if (x < 0x1A67) {
+            if (H(a, 0x32) < -0x1450 && f == 0) {
+                e[0x31] = 7;
+                H(e, 0x32) = 0x815;
+            }
+            if (H(a, 0x32) < -0x1388) {
+                Snap_abb0(a, 0x1A66, 0x293B);
+            }
+        } else if (x < 0x1B35) {
+            if (H(a, 0x32) >= -0xF13 && f == 0) {
+                func_80054198(a);
+                H(e, 0x32) = 0x703;
+                e[0x31] = k;
+                D_1F800236 = k;
+            }
+            if (H(a, 0x32) >= -0x10FF) {
+                Snap_abb0(a, 0x1B34, 0x279B);
+            }
+        }
+        break;
+    case 5:
+        if (H(a, 0x2E) >= 0x3480) {
+            if (H(a, 0x32) >= -0xF13 && f == 0) {
+                e[0x31] = 7;
+                H(e, 0x32) = 0x809;
+            }
+            if (H(a, 0x32) < -0x4000) {
+                H(a, 0x32) = -0x4000;
+            }
+            Snap_abb0(a, 0x3480, 0x1040);
+        }
+        break;
+    case 0x25:
+        if (H(a, 0x2E) < 0x1DBC) {
+            if (H(a, 0x32) < -0x1450 && f == 0) {
+                e[0x31] = 7;
+                H(e, 0x32) = 0x816;
+            }
+            Snap_abb0(a, 0x1DBB, 0x2ACA);
+        }
+        break;
+    case 0x23:
+        if (H(a, 0x2E) >= 0x332D) {
+            if (f1 == 0) {
+                D_1F800236 = 9;
+                e[0x31] = 7;
+                H(e, 0x32) = 0x811;
+            }
+            H(a, 0x182) = 0;
+            H(a, 0x44) = 0;
+        }
+        break;
+    }
+    return D_800BF839;
+}
+
+#define H(p, o) (*(s16 *)((u8 *)(p) + (o)))
 u8 func_8010AE10(u8 *a)
 {
     u8 *g = D_800BF808;
@@ -212,7 +290,6 @@ u8 func_8010AE10(u8 *a)
     return D_800BF839;
 }
 
-extern u8 D_1F800236;
 #define H(p,o) (*(s16 *)((u8 *)(p) + (o)))
 s32 func_8010AF38(u8 *a) {
     s8 *g = (s8 *)D_800BF808;
