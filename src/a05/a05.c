@@ -14577,7 +14577,60 @@ void func_801399E8(u8 *a) {
     }
 }
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_80139C0C);
+typedef struct { s16 x, y, z, pad; } SVec_9c0c;
+extern s32 D_80140010[];
+extern s32 D_80140004[];
+
+void func_80139C0C(u8 *a)
+{
+    u8 *a_p = a;
+    SVec_9c0c u0;
+    SVec_9c0c v;
+    SVec_9c0c u1;
+    s32 vals[2];
+    s32 *ptrs[2];
+    s32 *p84 = &D_1F800084;
+    s32 *p88 = &D_1F800088;
+    s32 *p90 = &D_1F800090_3460;
+    s32 seed;
+    s32 i;
+    s32 yy, r, y, ang, c1, c2, w, d;
+
+    seed = *(s32 *)(a_p + 0x54);
+    vals[0] = D_80140010[0];
+    vals[1] = D_80140004[0];
+    ptrs[0] = &D_80140010[1];
+    ptrs[1] = &D_80140004[1];
+    func_800329E0(6);
+    for (i = 0; i < 22; i++) {
+        r = seed & 3;
+        seed = seed * 5 + 1;
+        yy = seed & 0x1F;
+        seed = seed * 5 + 1;
+        ang = seed;
+        y = -yy;
+        seed = seed * 5 + 1;
+        c1 = (seed & 0x7F) + 0x3F;
+        seed = seed * 5 + 1;
+        c2 = (seed & 0x7F) + 0x3F;
+        r += 3;
+        d = *(s32 *)(a_p + 0x50);
+        r *= d;
+        seed = seed * 5 + 1;
+        w = (seed & 0x3FF) - 0x200;
+        seed = seed * 5 + 1;
+        v.x = *(u16 *)(a_p + 0x2C) + ((func_80083F50(ang) * r) >> 12);
+        v.z = *(u16 *)(a_p + 0x30) + ((func_80083E80(ang) * r) >> 12);
+        v.y = *(u16 *)(a_p + 0x2E) + (yy = y + d, yy * d);
+        LDV0(&v);
+        if (func_800317CC(*(s16 *)(a_p + 0x32)) == 0) {
+            *p90 = w;
+            *p88 = (*p84 * c2) >> 8;
+            *p84 = (*p84 * c1) >> 8;
+            func_80027A4C(ptrs[i & 1], vals[i & 1]);
+        }
+    }
+}
 
 void f_SpawnSummitPhamProgressEffect60D(void)
 {
