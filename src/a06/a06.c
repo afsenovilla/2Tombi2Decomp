@@ -4968,7 +4968,32 @@ void func_80119998(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_80119A50);
+#define P_7be1(p, o) (*(u8 **)((u8 *)(p) + (o)))
+
+void func_80119A50(u8 *a) {
+    switch (a[5]) {
+    case 0:
+        if (D_800BFA22 >= 0x19) {
+            a[5] = 1;
+            H(a, 0x4A) = 0;
+        }
+        break;
+    case 1:
+        W_d1fb(a, 0x30) -= H(a, 0x4A) << 8;
+        H(a, 0x4A) += 0x100;
+        if (H(a, 0x4A) > 0x1000) {
+            H(a, 0x4A) = 0x1000;
+        }
+        if (D_800BFA22 >= 0x1A) {
+            a[5]++;
+        }
+        break;
+    case 2:
+        break;
+    }
+    a[1] = 1;
+    func_800517F8(a);
+}
 
 void f_UpdateDonglinInteriorQuestObjectActor();
 u8 *func_80119B20(void *a)
