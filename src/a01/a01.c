@@ -7039,7 +7039,54 @@ void f_RespawnCapturedCapper(u8 *a) {
     }
 }
 
-INCLUDE_ASM("asm/a01/nonmatchings/a01", f_UpdateCapperSpawnAnchor);
+extern u8 D_800BF9F4;
+extern s32 D_800BF808_4426[];
+
+void f_UpdateCapperSpawnAnchor(u8 *a)
+{
+    u8 *n;
+    s32 *g;
+    s32 m;
+
+    switch (a[4]) {
+    case 0:
+        H(a, 0x80) = 0x78;
+        H(a, 0x82) = 0xF0;
+        H(a, 0x84) = 0xC8;
+        H(a, 0x86) = 0x190;
+        a[0] = 1;
+        a[8] = 0;
+        a[9] = 0;
+        a[0xB] = 0;
+        a[4]++;
+        H(a, 0x32) += 0x64;
+        break;
+    case 1:
+        func_800778E4(a, (s16)(D_1F800162 - U(a, 0x32)));
+        if ((D_800BF9F4 >> H(a, 0x60)) & 1) {
+            g = D_800BF808_4426;
+            m = 1 << H(a, 0x60);
+            if (!(g[0x48 / 4] & m)) {
+                if (func_8010FB64(a) != 0) {
+                    n = (u8 *)func_8004C0E4(a, H(a, 0x60) + 3, 0);
+                    if (n != 0) {
+                        H(n, 0x2E) = H(a, 0x2E);
+                        H(n, 0x32) = U(a, 0x32) - U(a, 0x84);
+                        H(n, 0x36) = H(a, 0x36);
+                        g[0x48 / 4] |= 1 << H(a, 0x60);
+                    }
+                }
+            }
+        }
+        break;
+    case 2:
+        f_RespawnCapturedCapper(a);
+        break;
+    case 3:
+        func_8007A624(a);
+        break;
+    }
+}
 
 void f_UpdateCapperSpawnAnchor();
 void func_8011C06C(u8 *a) {
