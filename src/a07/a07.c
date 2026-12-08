@@ -3252,7 +3252,60 @@ void func_80116634(PartsOwner *a)
     a->pad[0x2B] = 0;
 }
 
-INCLUDE_ASM("asm/a07/nonmatchings/a07", func_80116764);
+typedef struct {
+    u8 pad[0xD0];
+    u8 *d0;
+    u8 pad2[8];
+    u8 *dc;
+} T_6764;
+
+void func_80116764(u8 *a) {
+    u8 *p;
+    u8 *t;
+    u8 *q;
+
+    switch (a[0x5E]) {
+    case 0:
+        p = P(a, 0x10);
+        H(a, 0x2E) = H(P(p, 0xC0), 0x2C) + ((func_80083F50(H(p, 0x56)) * 50) >> 12);
+        H(a, 0x32) = H(P(p, 0xC0), 0x30);
+        H(a, 0x36) = H(P(p, 0xC0), 0x34) - ((func_80083E80(H(p, 0x56)) * 50) >> 12);
+        H(a, 0x56) = H(p, 0x56);
+        break;
+    case 1:
+        t = D_800E7E80;
+        H(a, 0x2E) = (W_d1fb(((T_6764 *)t)->d0, 0x2C) + W_d1fb(((T_6764 *)t)->dc, 0x2C)) / 2;
+        H(a, 0x32) = (W_d1fb(((T_6764 *)t)->d0, 0x30) + W_d1fb(((T_6764 *)t)->dc, 0x30)) / 2 + 0x20;
+        H(a, 0x36) = (W_d1fb(((T_6764 *)t)->d0, 0x34) + W_d1fb(((T_6764 *)t)->dc, 0x34)) / 2;
+        H(a, 0x56) = H(t, 0x56);
+        break;
+    case 2:
+        switch (a[5]) {
+        case 1:
+            q = P(a, 0xC4);
+            if (H(q, 0xC) > 0x800) {
+                H(q, 0xC) -= 0x40;
+                if (H(q, 0xC) <= 0x800) {
+                    H(P(a, 0xC4), 0xC) = 0x800;
+                    a[5] = 2;
+                }
+            }
+        case 0:
+        case 2:
+            p = P(a, 0x10);
+            H(a, 0x2E) = H(P(p, 0xC0), 0x2C) + ((func_80083F50(H(p, 0x56)) * 120) >> 12);
+            H(a, 0x32) = H(P(p, 0xD0), 0x30) + 0x14;
+            H(a, 0x36) = H(P(p, 0xC0), 0x34) - ((func_80083E80(H(p, 0x56)) * 120) >> 12);
+            H(a, 0x56) = (H(p, 0x56) + 0xC00) & 0xFFF;
+            break;
+        }
+        break;
+    }
+    func_8007778C(a);
+    if (a[1] != 0) {
+        func_800517F8(a);
+    }
+}
 
 void func_80116A0C(u8 *a) {
     s16 v[6];
