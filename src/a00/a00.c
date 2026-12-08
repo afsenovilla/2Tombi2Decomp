@@ -2027,7 +2027,103 @@ s32 f_CheckTombaCircularPlatformContact(u8 *a, u8 *b, u8 *c)
     return 1;
 }
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_ResolveTombaSelectedCompoundContact);
+#define PARTS(a) (((struct { u8 pad[0xC0]; u8 *parts[16]; } *)(a))->parts)
+extern s16 D_1F800196;
+
+s32 f_ResolveTombaSelectedCompoundContact(u8 *a, u8 *b, u8 *c)
+{
+    s32 idx;
+    s32 side;
+    s16 dz;
+    s16 lim;
+    s16 t;
+    s16 sx;
+    s16 y;
+    s32 sy;
+    s32 ang;
+
+    idx = 3;
+    dz = U(a, 0x36) - U(c, 0x34);
+    side = 2;
+    if (a[0x16B] & 1) {
+        if (a[0x16B] == 3) {
+            lim = (u32)(func_80083F50(H_f12c(c, 0xA)) * 425) >> 11;
+        } else {
+            lim = (u32)(func_80083F50(H_f12c(c, 0xA)) * 145) >> 10;
+        }
+        if (dz < 0) {
+            lim = -lim;
+            idx = 2;
+        }
+        t = (func_80083F50(H_f12c(c, 8)) * lim) >> 12;
+        if (dz >= 0) {
+            if (t < dz) {
+                dz = t;
+                side = 1;
+                U(a, 0x36) = U(c, 0x34) + t;
+            }
+        } else {
+            if (dz < t) {
+                dz = t;
+                side = 0;
+                U(a, 0x36) = U(c, 0x34) + t;
+            }
+        }
+    }
+    sx = (func_80083E80(H_f12c(c, 0xA)) * dz) >> 12;
+    sy = (func_80083E80(H_f12c(c, 8)) * dz) >> 12;
+    U(a, 0x2E) = U(c, 0x2C) + sx;
+    if (a[0x16B] == 3) {
+        y = U(PARTS(b)[idx], 0x30) - U(a, 0x62) - U(b, 0x84);
+    } else {
+        y = U(c, 0x30) - sy - (U(a, 0x62) + 0x64);
+    }
+    if (H_f12c(a, 0x32) < y) {
+        return;
+    }
+    if (a[0x145] & 1) {
+        return 0;
+    }
+    if (a[0x16B] == 1) {
+        D_800BF840 = 0x46;
+    }
+    H_f12c(a, 0x32) = y;
+    func_80022C78(a);
+    ang = U(c, 8);
+    if ((ang & 0xFFF) > 0x800) {
+        H_f12c(a, 0x142) = ang - 0x1000;
+    } else {
+        H_f12c(a, 0x142) = ang;
+    }
+    b[0x29] = 4;
+    {
+        s32 f = D_1F800137;
+        H_f12c(b, 0x44) = -dz;
+        if (f != 0) {
+            return;
+        }
+    }
+    if (a[0x16B] != 1) {
+        return;
+    }
+    if (a[0x78] != 0) {
+        return;
+    }
+    if (a[0x46] == 0x14) {
+        return;
+    }
+    if (side != a[0x147]) {
+        return;
+    }
+    D_1F800196 = U(a, 0x140);
+    a[0x61] = 0x41;
+    a[4] = 1;
+    a[5] = 0xE;
+    a[6] = 0;
+    a[7] = 0;
+    a[0x146] = 0;
+    a[0] |= 4;
+}
 
 INCLUDE_ASM("asm/a00/nonmatchings/a00", f_ResolveTombaActorCylinderContact);
 
