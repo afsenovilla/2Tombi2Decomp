@@ -203,7 +203,24 @@ s32 f_YieldForCdStatusTransition(s32 arg0) {
 
 INCLUDE_ASM("asm/main/nonmatchings/main", f_RunStreamedAudioPlaybackWorker);
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_StartStreamedAudioRange);
+typedef struct { u8 b[4]; } Bytes4_058;
+extern Bytes4_058 D_80010058;
+extern u8 g_StreamedAudioStatusFlags;
+void f_OpenCooperativeWorkerThread(s32, void (*)());
+void f_RunStreamedAudioPlaybackWorker();
+void f_StartStreamedAudioRange(s32 a, s32 b, s32 c, s32 d)
+{
+    Bytes4_058 tab = D_80010058;
+    volatile u8 *w = (volatile u8 *)0x801FE128;
+
+    f_CloseCooperativeWorkerThread(2);
+    w[0x1F] = d & 1;
+    *(volatile s32 *)(w + 0xC) = b;
+    *(volatile s32 *)(w + 0x10) = c;
+    w[0x1E] = a;
+    *(volatile u8 *)&g_StreamedAudioStatusFlags = tab.b[(d >> 1) & 3];
+    f_OpenCooperativeWorkerThread(2, f_RunStreamedAudioPlaybackWorker);
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/main", f_StartStreamedAudioTrack);
 
@@ -27830,8 +27847,6 @@ void f_UpdateCameraController(void)
     }
 }
 
-typedef struct { u8 b[4]; } Bytes4_058;
-extern Bytes4_058 D_80010058;
 void func_8006EF38(void)
 {
     u8 *c = (u8 *)&g_CameraState;
