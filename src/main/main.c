@@ -28943,7 +28943,37 @@ void func_80071CF4(u8 *a, s32 x, s16 y, s32 i)
 
 INCLUDE_ASM("asm/main/nonmatchings/main", func_80071DFC);
 
-INCLUDE_ASM("asm/main/nonmatchings/main", func_80072114);
+extern u8 src_MaxHp;
+
+void func_80072114(u8 *src, s32 n)
+{
+    u8 *a = f_AllocateActor(src, 0x80, 3, 0xD);
+    u8 *old;
+
+    if (a == NULL) {
+        return;
+    }
+    *(void **)(a + 0x1C) = func_80072520;
+    a[3] = 2;
+    *(s16 *)(a + 0xE) = n;
+    *(s16 *)(a + 0x5C) = 0x7C7E;
+    __asm__ volatile("" : : "r"(src));
+    f_PlaySoundEffect(8, 5, 0);
+    {
+        u8 *s = src_StartMenuIndex;
+
+        old = *(u8 **)(s + 0x34);
+        if (old != NULL) {
+            old[4] = 3;
+        }
+        *(u8 **)(s + 0x34) = a;
+    }
+    if (src_CurrentHp >= src_MaxHp) {
+        a[7] = 0;
+    } else {
+        a[7] = 1;
+    }
+}
 
 void func_800721DC(u8 *a, s16 x, s16 y)
 {
