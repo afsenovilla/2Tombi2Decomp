@@ -8574,7 +8574,196 @@ void f_UpdateFeedChicksNetBridgeActorSequence(u8 *a) {
     }
 }
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_UpdateFeedChicksActorTombaReaction);
+void f_UpdateFeedChicksActorTombaReaction(u8 *a) {
+    s32 i;
+    s32 t;
+    s32 w;
+    s16 *p;
+
+    switch (a[6]) {
+    case 0:
+        w = FU(0x32);
+        t = D_1F800162;
+        w += 0x10;
+        FH(0x32) = w;
+        if ((s16)w >= t - 0x1F4) {
+            a[6]++;
+        }
+        func_80076D68(a);
+        break;
+    case 1:
+        f_AdvanceFeedChicksActorMotion(a, 1);
+        if (FH(0x4A) <= 0) {
+            FH(0x42) += (FH(0x44) * 2) >> 8;
+        } else {
+            FH(0x42) -= (FH(0x44) / 2) >> 8;
+        }
+        FH(0x58) -= 4;
+        FH(0x6A) += 4;
+        for (i = 0; i < 2; i++) {
+            if (func_80076D68(a) == 1 && --FH(0x40) == 0) {
+                func_80077CFC(a, D_8014E1A4, 3, 4);
+                if (a[1] != 0) {
+                    func_80074590(0x98, 0, 0);
+                }
+                FH(0x40) = FH(0x6A);
+                if (FH(0x40) > 0) {
+                    FH(0x52) = 0x20;
+                } else if (FH(0x40) < 0) {
+                    FH(0x52) = -0x20;
+                } else {
+                    FH(0x52) = 0x20;
+                    FH(0x58) = 0;
+                }
+                FH(0x44) = 0x2000;
+                a[7] = 0;
+                a[0x5E] = 1;
+                a[6]++;
+                return;
+            }
+        }
+        return;
+    case 2:
+        f_AdvanceFeedChicksActorMotion(a, 0);
+        switch (a[7]) {
+        case 0:
+            if (FH(0x58) != FH(0x6A)) {
+                FU(0x40) -= FU(0x52);
+                if (FH(0x40) * FH(0x52) < 0) {
+                    FH(0x58) = FH(0x6A);
+                    a[7]++;
+                } else {
+                    FH(0x58) += FH(0x52);
+                }
+            }
+        case 1:
+            if (FH(0x44) < 0x4000) {
+                FH(0x44) += 0x200;
+            }
+            FH(0x42) -= FH(0x44) >> 8;
+            if (FH(0x42) < 0) {
+                if (FH(0x52) < 0) {
+                    FH(0x52) = -FH(0x52);
+                }
+                a[7]++;
+            }
+            break;
+        case 2:
+            FH(0x58) -= FH(0x52);
+            if (FH(0x44) > 0x800) {
+                FH(0x44) -= 0x400;
+            }
+            if (FH(0x58) < -0x180) {
+                FH(0x58) = -0x180;
+                FH(0x40) = 3;
+                a[6] = 4;
+                a[7] = 0;
+                a[0x5E] = 0;
+                func_80077C40(a, D_8014E1A4, 2);
+            }
+            FH(0x4A) = func_80083E80(FH(0x58)) >> 4;
+            break;
+        }
+        func_80076D68(a);
+        break;
+    case 4:
+        f_AdvanceFeedChicksActorMotion(a, 0);
+        switch (a[7]) {
+        case 0:
+            if (FH(0x44) > 0x800) {
+                FH(0x44) -= 0x400;
+            }
+            for (i = 0; i < 3; i++) {
+                if (func_80076D68(a) != 0 && --FH(0x40) == 0) {
+                    a[7]++;
+                }
+            }
+            return;
+        case 1:
+            if (FH(0x44) > 0x800) {
+                FH(0x44) -= 0x400;
+            }
+            FH(0x58) += FH(0x52);
+            FH(0x4A) = func_80083E80(FH(0x58)) >> 4;
+            if (FH(0x58) > 0) {
+                FH(0x58) = 0;
+                if (func_8009A450() & 1) {
+                    FH(0x50) = 0x80;
+                    FH(0x66) = FU(0x56) + 0x800;
+                } else {
+                    FH(0x50) = -0x80;
+                    FH(0x66) = FU(0x56) - 0x800;
+                }
+                FH(0x4E) = -0x80;
+                FH(0x52) = -0x10;
+                FH(0x48) = func_80083F50(FH(0x56)) >> 4;
+                FH(0x4A) = 0;
+                FH(0x4C) = -func_80083E80(FH(0x56)) >> 4;
+                FH(0x44) = 0xC00;
+                FH(0x40) = 0x1E;
+                a[7]++;
+            }
+            func_80076D68(a);
+            break;
+        case 2:
+            FH(0x44) += FH(0x52);
+            FH(0x48) = func_80083F50(FH(0x56)) >> 4;
+            FH(0x4C) = -func_80083E80(FH(0x56)) >> 4;
+            if ((s16)f_AdvanceFeedChicksActorTurn(a) != 0) {
+                FU(0x66) &= 0xFFF;
+                FU(0x56) = FU(0x66);
+                f_CheckFeedChicksActorRoutePointDistance(a, 3, 0);
+                FH(0x44) = 0xC00;
+                a[7]++;
+            }
+        case 3:
+            FU(0x4E) -= FU(0x52);
+            if ((u16)(FU(0x4E) + 0x80) > 0x100) {
+                FU(0x52) = -FU(0x52);
+            }
+            M2C_FIELD(a, s32 *, 0x30) += FH(0x4E) * FH(0x44);
+            if (--FH(0x40) < 0) {
+                i = 3;
+                FH(0x40) = 0x1E;
+            } else {
+                i = 1;
+            }
+            if (f_CheckFeedChicksActorRoutePointDistance(a, i, 0xC8) != 0) {
+                f_CheckFeedChicksActorRoutePointDistance(a, 2, 0);
+                a[7]++;
+            }
+            func_80076D68(a);
+            break;
+        case 4:
+            FH(0x58) += 0x18;
+            if (FH(0x58) >= -0xFF) {
+                FH(0x58) = -0x100;
+            }
+            if (f_CheckFeedChicksActorRoutePointDistance(a, 2, 0x14) != 0) {
+                p = D_80149460_90c1[a[3]];
+                p += FH(0x6C) * 3;
+                FH(0x2E) = *p++;
+                FH(0x32) = p[0];
+                FH(0x36) = p[1];
+                FH(0x44) = 0x800;
+                FH(0x58) = 0;
+                FH(0x68) = 0;
+                a[5] = 1;
+                if (func_8009A450() & 1) {
+                    a[6] = 0;
+                } else {
+                    a[6] = 5;
+                    a[7] = 0;
+                }
+            }
+            func_80076D68(a);
+            func_80076D68(a);
+            func_80076D68(a);
+            break;
+        }
+        break;
+    }
+}
 
 #define H_6102(o) M2C_FIELD(a, s16 *, o)
 #define UH_8b03(o) M2C_FIELD(a, u16 *, o)
