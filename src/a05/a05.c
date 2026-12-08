@@ -14727,7 +14727,27 @@ void func_8013A5F0(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8013A700);
+extern s32 D_8013FFE4[];
+#define LDV0(r0) __asm__ volatile("lwc2	$0, 0( %0 );" "lwc2	$1, 4( %0 )" : : "r"(r0))
+
+void func_8013A700(u8 *a)
+{
+    s16 *b = (s16 *)(a + 0x50);
+    s32 *p84 = &D_1F800084;
+
+    gte_ldfcdir(0, 0, 0);
+    func_800329E0(6);
+    LDV0(a + 0x2C);
+    if (func_800317CC(-0x32) == 0) {
+        D_1F800090_3460 = b[7];
+        {
+            s32 rs_t = (*p84 * b[9]) >> 8;
+            D_1F800088 = rs_t;
+        }
+        *p84 = (*p84 * b[9]) >> 8;
+        func_80027A4C(D_8013FFE4, *(volatile s32 *)&(D_8013FFE4[-1]));
+    }
+}
 
 void func_8013A7B8(u8 *a)
 {
