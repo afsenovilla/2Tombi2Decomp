@@ -1976,15 +1976,87 @@ void func_80112428(u8 *a) {
     }
 }
 
-INCLUDE_ASM("asm/a07/nonmatchings/a07", func_80112508);
+typedef struct { s16 a, x, b, y, c, z; } Sc2508;
+#define U(p, o) (*(u16 *)((p) + (o)))
+#define S(p, o) (*(s16 *)((p) + (o)))
+extern u8 *D_80131D88[];
+extern u8 D_800BF817;
+extern u8 D_800E8008[];
+extern Sc2508 D_1F8000D0_46bb;
+extern u16 D_80131E0C[][3];
+extern u16 D_80131E18[];
+extern s16 D_80131DBC[][3];
+
+void func_80112508(void)
+{
+    u8 *t = D_800E7E80;
+    u8 *e;
+    u8 *g;
+    u8 *p;
+    u32 o;
+    u16 v;
+    u16 x, y, z, w;
+
+    o = U(t, 0x6A) & 0xF0;
+    p = D_80131D88[D_800BF817];
+    p = p + (o >> 1);
+    U(t, 0x2E) = U(p, 0);
+    e = D_800E8008;
+    if (S(t, 0x17E) < 0) {
+        U(t, 0x32) = U(p, 2) + 0x46;
+    } else {
+        U(t, 0x32) = U(p, 2);
+    }
+    D_1F800184_438d = 0;
+    D_1F8001C6 = 0;
+    g = D_800BF808;
+    v = U(p, 4);
+    U(t, 0x36) = v;
+    v = U(p, 6);
+    MEMBER_AT(u8, g, 0xE) = 1;
+    MEMBER_AT(u8, e, 2) = 2;
+    MEMBER_AT(u8, e, 3) = 0;
+    U(t, 0x56) = v;
+    if (MEMBER_AT(u8, g, 0xF) == 0xA) {
+        D_1F8000D0_46bb.x = D_80131E0C[t[0x6A] >> 5][0];
+        D_1F8000D0_46bb.y = D_80131E0C[t[0x6A] >> 5][1];
+        D_1F8000D0_46bb.z = D_80131E0C[t[0x6A] >> 5][2];
+        func_80054198(t);
+        t[5] = 0x24;
+        t[6] = 0;
+    } else if (MEMBER_AT(u8, g, 0xF) == 0xC) {
+        t[5] = 7;
+        t[6] = 7;
+        t[7] = 0;
+        t[0x29] = 0;
+        D_1F80019E = 0;
+        U(t, 0x6A) = 0;
+        D_1F8000D0_46bb.x = D_80131E18[0];
+        D_1F8000D0_46bb.y = D_80131E18[1];
+        D_1F8000D0_46bb.z = D_80131E18[2];
+        U(t, 0x7A) = U(t, 0x56);
+    } else {
+        if (D_80131DBC[MEMBER_AT(u8, g, 0xF)][0] != 0) {
+                D_1F8000D0_46bb.x = D_80131DBC[MEMBER_AT(u8, g, 0xF)][0];
+            D_1F8000D0_46bb.y = D_80131DBC[MEMBER_AT(u8, g, 0xF)][1];
+            D_1F8000D0_46bb.z = D_80131DBC[MEMBER_AT(u8, g, 0xF)][2];
+        }
+        func_80054198(t);
+        t[5] = 0x24;
+        if (MEMBER_AT(u8, g, 0xF) != 9) {
+            t[6] = 0;
+        } else {
+            t[6] = 5;
+        }
+    }
+    func_8006E3B0(e, t + 0x2C);
+}
 
 extern u8 D_800BF808_1760[];
-extern u8 D_800E8008[];
 #define U(p, o) (*(u16 *)((p) + (o)))
 #define S(p, o) (*(s16 *)((p) + (o)))
 #define U(p, o) (*(u16 *)((p) + (o)))
 #define S(p, o) (*(s16 *)((p) + (o)))
-extern u8 D_800BF817;
 extern u16 *D_80131D88_929c[];
 #define U(p, o) (*(u16 *)((p) + (o)))
 #define S(p, o) (*(s16 *)((p) + (o)))
@@ -2167,7 +2239,6 @@ void func_80113394(u8 *a, s32 ang) {
 
 #define U(p, o) (*(u16 *)((p) + (o)))
 #define S(p, o) (*(s16 *)((p) + (o)))
-extern u8 *D_80131D88[];
 void func_80113470(u8 *t, s32 i)
 {
     u8 *p;
