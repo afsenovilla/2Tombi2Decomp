@@ -5988,7 +5988,49 @@ void f_UpdateEvilPigBattleProjectile(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a0b/nonmatchings/a0b", f_SpawnEvilPigBattleProjectile);
+typedef struct { s16 x, y, z; } SVecS;
+extern SVecS D_1F8000C0_2c0c;
+extern SVecS D_1F8000C8_8f67;
+void f_UpdateEvilPigBattleProjectile(u8 *a);
+
+u8 *f_SpawnEvilPigBattleProjectile(u8 *a, s32 kind, s32 dir)
+{
+    u8 *p = func_8007A980(1, 2, 0);
+    SVecS *v;
+    SVecS *w;
+
+    if (p == NULL) {
+        return NULL;
+    }
+    *(void **)(p + 0x1C) = f_UpdateEvilPigBattleProjectile;
+    p[2] = 0x4F;
+    p[3] = kind;
+    if ((kind & 0xFF) == 0) {
+        v = &D_1F8000C0_2c0c;
+        w = &D_1F8000C8_8f67;
+        D_1F8000C0_2c0c.x = -0x1F4;
+        v->y = 0;
+        v->z = 0;
+        func_800844C0(*(u8 **)(a + 0xE4) + 0x18, v, w);
+        *(u16 *)(p + 0x2E) = *(u16 *)(*(u8 **)(a + 0xE4) + 0x2C) + D_1F8000C8_8f67.x;
+        *(u16 *)(p + 0x32) = *(u16 *)(*(u8 **)(a + 0xE4) + 0x30) + w->y;
+        *(u16 *)(p + 0x36) = *(u16 *)(*(u8 **)(a + 0xE4) + 0x34) + w->z;
+        if (dir != 0) {
+            *(s16 *)(p + 0x44) = -0x100;
+            p[0xBE] = 1;
+        } else {
+            *(s16 *)(p + 0x44) = 0x100;
+            p[0xBE] = 0;
+        }
+        D_1F80025A++;
+    } else {
+        *(u16 *)(p + 0x2E) = *(u16 *)(a + 0x2E);
+        *(u16 *)(p + 0x32) = *(u16 *)(a + 0x32);
+        *(u16 *)(p + 0x36) = *(u16 *)(a + 0x36);
+    }
+    p[0x2A] = a[0x2A];
+    return p;
+}
 
 extern s32 D_8012460C[];
 void func_80117720(u8 *a)
