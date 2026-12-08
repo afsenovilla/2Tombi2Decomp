@@ -10132,7 +10132,150 @@ void f_AnimateFixedSmallFishHops(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_HandleSmallFishActor);
+void f_HandleSmallFishActor(u8 *a)
+{
+    switch (a[4]) {
+    case 0:
+        a[4] = 1;
+        W_d1fb(a, 0x3C) = D_800ECF80;
+        a[0xB] = 0x12;
+        H_f12c(a, 0x80) = 0x1E;
+        H_f12c(a, 0x82) = 0x28;
+        H_f12c(a, 0x84) = 0x10;
+        H_f12c(a, 0x5C) = 0;
+        a[0x46] = 0;
+        a[0x47] = 0;
+        H_f12c(a, 0x54) = 0;
+        H_f12c(a, 0x56) = 0;
+        H_f12c(a, 0x58) = 0;
+        H_f12c(a, 0x86) = 0x20;
+        a[0x29] = 0;
+        H_f12c(a, 0x6C) = 0;
+        break;
+    case 1:
+        switch (a[3]) {
+        case 0:
+            f_UpdateAquaticPlantSmallFish(a);
+            break;
+        case 1:
+            if (D_800BF9DD >= 0xF) {
+                a[0x5E] = 1;
+            }
+            switch (a[0x5E]) {
+            case 0:
+                f_UpdateNetBridgeFishBeforeCollapse(a, 0);
+                break;
+            case 1:
+                f_UpdateNetBridgeFishAfterCollapse(a);
+                break;
+            }
+            break;
+        case 2: {
+            u8 *b = P(a, 0x10);
+            u8 *p = a;
+
+            switch (p[6]) {
+            case 0:
+                p[6] = 1;
+                func_80077B38(p, D_8014C808, 4);
+                p[0xB] = 0x10;
+                H_f12c(p, 0x5A) = 0xA00;
+                p[8] = 0xFC;
+                H_f12c(p, 0x88) = 0x18;
+                p[0x47] = 0;
+                H_f12c(p, 0x8A) = 0x50;
+                H_f12c(p, 0x8C) = 0;
+            case 1:
+                if (b[0x3F] != 0) {
+                    p[1] = 1;
+                    func_80077E7C(p);
+                    func_80051D90(b, p + 0x88, D_1F8000C0);
+                    H_f12c(p, 0x2E) = D_1F8000C0[0];
+                    H_f12c(p, 0x32) = D_1F8000C0[1];
+                    H_f12c(p, 0x36) = D_1F8000C0[2];
+                    func_80077B5C(p);
+                }
+                break;
+            }
+            break;
+        }
+        case 3:
+            switch (a[6]) {
+            case 0:
+                a[6]++;
+                func_80077B38(a, D_8014C808, 4);
+                break;
+            case 1:
+                if (func_8004DAEC(a) != 0) {
+                    a[4] = 3;
+                }
+                break;
+            }
+            break;
+        case 4:
+            if (D_800BF9DD >= 0xF) {
+                a[0x5E] = 2;
+            }
+            switch (a[0x5E]) {
+            case 0:
+                f_UpdateNetBridgeFishBeforeCollapse(a, 0);
+                break;
+            case 1:
+                f_AnimateNetBridgeFishDropSequence(a);
+                break;
+            case 2:
+                f_UpdateNetBridgeFishBeforeCollapse(a, 1);
+                break;
+            }
+            break;
+        case 5:
+            f_AnimateFixedSmallFishHops(a);
+            break;
+        case 6:
+            switch (a[6]) {
+            case 0:
+                if (D_800BF8BC == 0xFF) {
+                    a[6] = 1;
+                    a[0] = 1;
+                    U(a, 0x7E) = U(a, 0x2E);
+                }
+                break;
+            case 1:
+                if (func_8007778C(a) != 0) {
+                    f_AnimateSmallFishSuspendedMotion(a);
+                    H_f12c(a, 0x2E) = U(a, 0x7E) + U(a, 0x64);
+                }
+                break;
+            }
+            break;
+        }
+        a[0x29] = 0;
+        break;
+    case 2:
+        func_8007778C(a);
+        switch (a[5]) {
+        case 0:
+        case 1:
+            break;
+        case 2:
+        case 3:
+            func_8004D4C4(0x77, 1);
+            func_8004B0D8(a);
+            func_80074590(0x11, 0, 0);
+            a[4] = 3;
+            if (a[3] == 0) {
+                D_800BF870_5a20[0x177] |= 1 << H_f12c(a, 0x60);
+            } else if (a[3] == 1 || a[3] == 5) {
+                D_800BF870_5a20[0x178] |= 1 << H_f12c(a, 0x60);
+            }
+            break;
+        }
+        break;
+    case 3:
+        func_8007A624(a);
+        break;
+    }
+}
 
 extern u8 D_800BF9E7;
 extern u8 D_800BF9E8;
