@@ -9184,18 +9184,12 @@ s32 func_80120804(u8 *a)
 
 INCLUDE_ASM("asm/a01/nonmatchings/a01", func_801208B4);
 
-INCLUDE_ASM("asm/a01/nonmatchings/a01", func_80120C34);
-
-
-
-
-
 extern s16 D_800E7FFE;
 extern u8 D_8013722C[];
 extern u16 D_1F800162;
 extern u16 D_1F800160_3621;
 extern u16 D_1F800164_7d8c;
-/* inl_check_0da0, inlined */
+/* inl_check (func_801213F4), inlined */
 static inline s32 inl_check_0da0(u8 *a)
 {
     s16 dx, dz, dy;
@@ -9216,6 +9210,32 @@ static inline s32 inl_check_0da0(u8 *a)
     }
     return 2;
 }
+
+
+void func_80120C34(u8 *a)
+{
+    u8 *n;
+
+    switch (a[6]) {
+    case 0:
+        func_80113CB4(a);
+        a[6]++;
+        break;
+    case 1:
+        if (((D_1F80017C + (*(s16 *)(a + 0x74))) & 7) == 0 && inl_check_0da0(a) != 0) {
+            n = (u8 *)(*(s32 *)(a + 0x14));
+            a[5] = 2;
+            a[6] = 0;
+            a[7] = 0;
+            if (n != 0) {
+                n[4] = 3;
+            }
+        }
+        break;
+    }
+    func_801208B4(a);
+}
+
 
 void func_80120DA0(u8 *a)
 {
