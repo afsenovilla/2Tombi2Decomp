@@ -5748,7 +5748,55 @@ void f_UpdateA00PickupHandlerCase7(u8 *a) {
     }
 }
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_UpdateA00PickupHandlerCase9);
+void f_UpdateA00PickupHandlerCase9(u8 *a)
+{
+    u8 *o = *(u8 **)(a + 0x10);
+
+    switch (a[5]) {
+    case 0:
+        H_f12c(a, 0x2E) = U(o, 0x2E);
+        H_f12c(a, 0x32) = U(o, 0x32) - 0xA0;
+        H_f12c(a, 0x36) = U(o, 0x36);
+        if (H_f12c(a, 0x78) > 0) {
+            H_f12c(a, 0x48) = func_80083F50(H_f12c(o, 0x56)) >> 4;
+            H_f12c(a, 0x4C) = -func_80083E80(H_f12c(o, 0x56)) >> 4;
+        } else {
+            H_f12c(a, 0x48) = -func_80083F50(H_f12c(o, 0x56)) >> 4;
+            H_f12c(a, 0x4C) = func_80083E80(H_f12c(o, 0x56)) >> 4;
+        }
+        H_f12c(a, 0x4A) = -0x200;
+        H_f12c(a, 0x44) = 0x1000;
+        a[0x29] = 0;
+        func_8004766C(a);
+        a[5]++;
+        break;
+    case 1:
+        if (H_f12c(a, 0x4A) >= 0) {
+            a[0] = 1;
+            a[5]++;
+        }
+    case 2:
+    case 3:
+        W_d1fb(a, 0x2C) += H_f12c(a, 0x44) * H_f12c(a, 0x48);
+        W_d1fb(a, 0x30) += H_f12c(a, 0x44) * H_f12c(a, 0x4A);
+        W_d1fb(a, 0x34) += H_f12c(a, 0x44) * H_f12c(a, 0x4C);
+        func_8004766C(a);
+        if (func_80049250(a, 0, 0x32) == 1) {
+            H_f12c(a, 0x4A) = -0x100;
+            a[5]++;
+            H_f12c(a, 0x44) = H_f12c(a, 0x44) >> 1;
+        } else {
+            H_f12c(a, 0x4A) += 0x30;
+            if (H_f12c(a, 0x4A) > 0x1000) {
+                H_f12c(a, 0x4A) = 0x1000;
+            }
+        }
+        break;
+    }
+    if (func_8007778C(a) != 0) {
+        func_80077B5C(a);
+    }
+}
 
 void func_80119160(void *arg0, s32 arg1, void *arg2) {
     u8 temp_v1;
