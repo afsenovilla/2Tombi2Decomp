@@ -16970,7 +16970,77 @@ block_13:
     }
 }
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_InitializeAquaticPlantActor);
+extern s16 D_8014A6B4[][3];
+extern u16 D_1F8001A0_6940;
+
+void f_InitializeAquaticPlantActor(u8 *a) {
+    s32 t;
+    u8 *c;
+
+    FH(0x2E) = D_8014A6B4[a[3]][0];
+    FH(0x32) = D_8014A6B4[a[3]][1];
+    FH(0x36) = D_8014A6B4[a[3]][2];
+    if (a[3] == 0 || a[3] == 2) {
+        M2C_FIELD(a, u8 **, 0x14) = f_SpawnSmallFishActor(a, 0, a[3]);
+    }
+    if ((D_800BF9CC >> a[3]) & 1) {
+        a[4] = 3;
+        return;
+    }
+    switch (a[3]) {
+    case 0:
+    case 5:
+        if (func_80051B70(a, 0xC, 4) != 0) {
+            return;
+        }
+        FH(0x62) = 1;
+        M2C_FIELD(M2C_FIELD(a, u8 **, 0xC0), s16 *, 0x38) = 0x1000;
+        M2C_FIELD(M2C_FIELD(a, u8 **, 0xC0), s16 *, 0x3A) = 0x1000;
+        FH(0x64) = 0x1000;
+        FH(0x66) = 0x1000;
+        FH(0x6A) = 0;
+        break;
+    case 1:
+    case 2:
+    case 3:
+    case 4:
+        if (func_80051B70(a, 0xC, 5) != 0) {
+            return;
+        }
+        FH(0x62) = 0;
+        M2C_FIELD(M2C_FIELD(a, u8 **, 0xC0), s16 *, 0x38) = 0xC00;
+        M2C_FIELD(M2C_FIELD(a, u8 **, 0xC0), s16 *, 0x3A) = 0x999;
+        FH(0x64) = 0xC00;
+        FH(0x66) = 0x999;
+        FH(0x6A) = 1;
+        break;
+    }
+    a[0] = 1;
+    FH(0xBC) = 0x1000;
+    FH(0xBA) = 0x1000;
+    FH(0xB8) = 0x1000;
+    FH(0x40) = 0x14;
+    c = M2C_FIELD(a, u8 **, 0xC0);
+    FH(0x68) = 0;
+    FH(0x6C) = 0;
+    FH(0x76) = 0;
+    FH(0x78) = 0;
+    FH(0x7A) = 0;
+    a[0x29] = 0;
+    a[0x2B] = 0;
+    a[0x5E] = 0;
+    a[0x5F] = 0;
+    a[4]++;
+    M2C_FIELD(c, s16 *, 0x3C) = M2C_FIELD(c, u16 *, 0x38);
+    f_UpdateAquaticPlantCollisionBounds(a);
+    if (func_80048750(a) != 0) {
+        FH(0x56) = D_1F8001A0_6940;
+        if ((u32)(a[3] - 3) >= 2) {
+            FH(0x58) = D_1F8001A2 & 0xFFF;
+        }
+    }
+    func_800518FC(a);
+}
 
 extern s8 D_1F80017C[];
 typedef struct { s16 x, y, z; } AreaVec3s;
@@ -22838,7 +22908,6 @@ typedef struct {
     s16 f1E;
 } TownCreatureExt;
 extern u8 D_8014BE14[];
-extern u16 D_1F8001A0_6940;
 void f_InitializeTownCreatureActor(u8 *a)
 {
     TownCreatureExt *p = (TownCreatureExt *)(a + 0x60);
