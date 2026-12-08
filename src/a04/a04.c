@@ -12026,7 +12026,68 @@ void f_ShatterKujaraSummitIceAndSpawnRevealActor(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", func_8013945C);
+extern u8 D_801421FC[];
+extern u8 D_801421C8[];
+extern u8 D_801421D8[];
+
+void func_8013945C(u8 *a) {
+    u8 *g;
+    u8 *h;
+    s32 v;
+    s32 st = a[5];
+    switch (st) {
+    case 0:
+        if (func_8007778C(a) == 0) {
+            return;
+        }
+        g = (u8 *)&D_800BF870;
+        if (g[0x14B] == 5) {
+            if (g[0x253] != 0) {
+                g[0x14B] = 6;
+            } else {
+                func_80040D68(a, D_801421FC);
+                a[0x70] = 2;
+                a[6] = 1;
+                a[5]++;
+            }
+        } else if (a[0x2B] == 3) {
+            func_80042354(1, 1);
+            func_80040D68(a, D_801421C8);
+            a[0x70] = 2;
+            a[6] = 0;
+            a[5]++;
+        }
+        break;
+    case 1:
+        a[1] = st;
+        func_80077E7C(a);
+        if (a[0x70] == 0xFF) {
+            switch (a[6]) {
+            case 0:
+                h = (u8 *)&D_800BF870;
+                if (h[0x14B] < 4) {
+                    a[0x7A] = 8;
+                } else if (h[0x5D] != 0xFF) {
+                    a[0x7A] = 0xA;
+                } else if ((*(u16 *)(h + 0x5E6) >> h[0]) & 1) {
+                    a[0x7A] = 0xC;
+                } else {
+                    a[0x7A] = 0xB;
+                }
+                func_80040D68(a, D_801421D8);
+                a[0x70] = 2;
+                a[6]++;
+                break;
+            case 1:
+                a[5] = 0;
+                break;
+            }
+        }
+        break;
+    }
+    func_80041098(a);
+    func_8004190C(a);
+}
 
 extern u8 D_8013FE34[];
 extern u8 D_8013FDBC[];
