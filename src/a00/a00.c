@@ -2802,7 +2802,74 @@ s32 f_ResolveLaunchedTownChildActorContact(u8 *a) {
     return 0;
 }
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_ResolveCarriedChickSurfaceContact);
+s32 f_ResolveCarriedChickSurfaceContact(u8 *a, s32 unused)
+{
+    u8 *q;
+    u8 *e;
+    s16 dz;
+    s16 lim;
+    s32 t;
+    s32 u;
+    s32 k;
+    s32 side;
+    s16 y;
+
+    q = (u8 *)W_d1fb(a, 0x10);
+    k = 3;
+    e = PARTS(q)[1];
+    dz = U(a, 0x36) - U(e, 0x34);
+    side = 2;
+    if (a[0x5E] & 1) {
+        if (a[0x5E] == 3) {
+            lim = (u32)(func_80083F50(H_f12c(e, 0xA)) * 425) >> 11;
+        } else {
+            lim = (u32)(func_80083F50(H_f12c(e, 0xA)) * 145) >> 10;
+        }
+        if (dz < 0) {
+            lim = -lim;
+            k = 2;
+        }
+        {
+        s32 t = (func_80083F50(H_f12c(e, 8)) * lim) >> 12;
+
+        if (dz >= 0) {
+            if ((s16)t < dz) {
+                dz = t;
+                H_f12c(a, 0x36) = U(e, 0x34) + t;
+                side = 1;
+            }
+        } else {
+            if (dz < (s16)t) {
+                dz = t;
+                H_f12c(a, 0x36) = U(e, 0x34) + t;
+                side = 0;
+            }
+        }
+        }
+    }
+    t = (func_80083E80(H_f12c(e, 0xA)) * dz) >> 12;
+    u = (func_80083E80(H_f12c(e, 8)) * dz) >> 12;
+    H_f12c(a, 0x2E) = U(e, 0x2C) + t;
+    if (a[0x5E] == 3) {
+        y = U(PARTS(q)[k], 0x30) - (U(a, 0x86) - U(a, 0x84)) - U(q, 0x84);
+    } else {
+        s32 v = U(e, 0x30) - u; s32 w = U(a, 0x86) - U(a, 0x84) + 100;  y = v - w;
+    }
+    if (H_f12c(a, 0x32) < y) {
+        return 0;
+    }
+    if (a[0xBF] & 1) {
+        return 0;
+    }
+    H_f12c(a, 0x32) = y;
+    if (a[0x5E] == 1) {
+        if (side == a[0x5F]) {
+            a[0x5E] = 3;
+        }
+        __asm__ volatile("");
+    }
+    return 1;
+}
 
 extern u8 **D_1F800140;
 extern u8 D_1F800146;
