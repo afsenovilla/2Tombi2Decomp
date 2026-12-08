@@ -8041,7 +8041,98 @@ void f_UpdateFeedChicksActorKnockbackAndDespawn(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_UpdateNishikiWingNestSequence);
+typedef struct {
+    u8 pad[0x56];
+    s16 f56;
+} NishikiWingActor;
+extern u8 D_800BFA47;
+extern u16 D_1F800162_b816;
+
+void f_UpdateNishikiWingNestSequence(u8 *a)
+{
+    u8 *g;
+    u8 *p;
+
+    switch (a[6]) {
+    case 0:
+        if (D_800BFA47 == 1) {
+            H_f12c(a, 0x40) = 0x1E - (U(a, 0x68) & 1) * 0x14;
+            a[6]++;
+            break;
+        }
+        if (D_800E7EAA != 3) {
+            if (D_800E7EAA == 0xA && D_1F800160_71b4 < 0x170D) {
+                break;
+            }
+            a[4] = 3;
+            break;
+        }
+        H_f12c(a, 0x40)--;
+        if (H_f12c(a, 0x40) > 0) {
+            break;
+        }
+        if (a[1] != 0 && (func_8009A450() & 1)) {
+            func_80074590(0x98, 0x12, 0);
+        }
+        H_f12c(a, 0x40) = func_8009A450() & 0x1F;
+        break;
+    case 1:
+        H_f12c(a, 0x40)--;
+        if (H_f12c(a, 0x40) > 0) {
+            break;
+        }
+        func_80077CFC(a, D_8014E1A4, 2, 8);
+        if (!(U(a, 0x68) & 1)) {
+            H_f12c(a, 0x4C) = 4;
+        } else {
+            H_f12c(a, 0x4C) = 6;
+        }
+        H_f12c(a, 0x50) = 0;
+        H_f12c(a, 0x40) = 0x3C;
+        a[6]++;
+        break;
+    case 2:
+        H_f12c(a, 0x56) += 0x80;
+        if (H_f12c(a, 0x56) >= 0x1400) {
+            H_f12c(a, 0x56) = 0x400;
+            a[6]++;
+        }
+    case 3:
+        H_f12c(a, 0x32) -= 2;
+        H_f12c(a, 0x36) -= U(a, 0x4C);
+        H_f12c(a, 0x50) += 0x80;
+        H_f12c(a, 0x32) -= func_80083E80(H_f12c(a, 0x50)) >> 10;
+        H_f12c(a, 0x40)--;
+        if (H_f12c(a, 0x40) <= 0) {
+            a[6] = 4;
+        }
+        break;
+    case 4:
+        H_f12c(a, 0x50) += 0x80;
+        H_f12c(a, 0x32) -= func_80083E80(H_f12c(a, 0x50)) >> 10;
+        H_f12c(a, 0x56) -= 0x80;
+        if (H_f12c(a, 0x56) > 0) {
+            break;
+        }
+        ((NishikiWingActor *)a)->f56 = 0;
+        H_f12c(a, 0x50) = H_f12c(a, 0x32) - D_1F800162_b816;
+        if (!(U(a, 0x68) & 1)) {
+            D_800BFA47 = 0x80;
+            g = D_800E7E80;
+            g[5] = 0x12;
+            g[6] = 0;
+            g[7] = 0;
+            p = D_800BF808_1760;
+            p[2] = 3;
+            H_f12c(p, 0x32) = 0x810;
+        }
+        a[6]++;
+        break;
+    case 5:
+        H_f12c(a, 0x32) = D_1F800162_b816 + U(a, 0x50);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/a00/nonmatchings/a00", f_HandleFeedTheChicksController);
 
@@ -17027,7 +17118,6 @@ void f_InitializeDryingRackControllerState(u8 *a) {
 }
 
 extern AreaPartsOwner *D_800BF854;
-extern u16 D_1F800162_b816;
 static inline s32 DryingRackInit(AreaPartsOwner *a)
 {
     s32 i;
