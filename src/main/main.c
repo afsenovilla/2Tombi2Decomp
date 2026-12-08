@@ -32205,7 +32205,33 @@ s32 f_AppendIceCandyCountGlyphs(s32 arg0, s32 arg1, s32 arg2) {
     return f_AppendDialogueNumberGlyphs(arg0, arg1, arg2 & 0xFF, D_800BFA2A | 0x80, /* extra? */ 1);
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_AppendBerryNutsScoreGlyphs);
+extern u16 src_BerryNutsTopScore;
+extern u16 src_BerryNutsRecentScore;
+
+u8 *f_AppendBerryNutsScoreGlyphs(u8 *p, u16 *x, s32 c, s16 which)
+{
+    u16 score;
+    s32 mode;
+    s32 flag;
+    u16 hi;
+
+    if (which == 0) {
+        score = src_BerryNutsTopScore;
+        mode = 2;
+    } else {
+        mode = 0;
+        score = src_BerryNutsRecentScore;
+    }
+    hi = score / 100;
+    if (hi != 0) {
+        p = f_AppendDialogueNumberGlyphs(p, x, c, (u8)(hi | 0x80), mode);
+        flag = 0;
+    } else {
+        *x += 0x10;
+        flag = 0x80;
+    }
+    return f_AppendDialogueNumberGlyphs(p, x, c, (u8)((score % 100) | flag), mode);
+}
 
 extern u8 D_800A58B8[];
 extern u8 D_800A58C0[];
