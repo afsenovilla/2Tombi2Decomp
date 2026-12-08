@@ -4214,11 +4214,55 @@ INCLUDE_ASM("asm/a08/nonmatchings/a08", func_80118CC4);
 
 INCLUDE_ASM("asm/a08/nonmatchings/a08", func_8011920C);
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_80119578);
-
 typedef struct { s16 x, y, z, pad; } SVecL;
 extern s32 D_1F800088;
 extern s32 D_1F800090_3460;
+extern u8 D_8009D5FC[];
+extern s32 D_8009D5F8;
+#define LDV0(r0) __asm__ volatile("lwc2	$0, 0( %0 );" "lwc2	$1, 4( %0 )" : : "r"(r0))
+
+void func_80119578(u8 *a)
+{
+    u8 *a_p = a;
+    SVecL v;
+    s16 *b = (s16 *)(a_p + 0x50);
+    s32 *p84 = &D_1F800084;
+    s32 *p90 = &D_1F800090_3460;
+    s32 *p88 = &D_1F800088;
+    u8 *tbl = D_8009D5FC;
+    s32 i;
+    s32 dx;
+    s32 dz;
+    s32 dy;
+    s32 r;
+    s32 s;
+
+    gte_ldfcdir(0, 0, 0);
+    func_800329E0(6);
+    i = 0;
+    dx = b[0] - *(s16 *)(a_p + 0x2C);
+    dz = b[2] - *(s16 *)(a_p + 0x30);
+    dy = *(s16 *)(a_p + 0x2E) - b[1];
+    for (; i < *(s16 *)(a_p + 0x4E) << 9; i += 0x200) {
+        r = func_8009A450() & 0xFF;
+        r = i - -r;
+        r += D_1F80017C_0fe7 << 6;
+        r &= 0x3FF;
+        s = func_80083E80(r | 0x400);
+        v.x = *(u16 *)(a_p + 0x2C) + ((dx * r) >> 10);
+        v.z = *(u16 *)(a_p + 0x30) + ((dz * r) >> 10);
+        v.y = (u16)b[1] + ((s * dy) >> 12);
+        __asm__ volatile("");
+        r = (r * 13) >> 10;
+        LDV0(&v);
+        if (func_800317CC(-10) == 0) {
+            *p90 = 0;
+            *p88 = *p84;
+            func_80027A4C(tbl + r * 8, D_8009D5F8);
+        }
+    }
+}
+
 extern u8 D_80144200[];
 extern s32 D_801441FC;
 #define LDV0(r0) __asm__ volatile("lwc2	$0, 0( %0 );" "lwc2	$1, 4( %0 )" : : "r"(r0))
