@@ -11490,7 +11490,37 @@ void f_UploadAreaImageArchiveToVram(s32 *a, u8 *buf)
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_LoadCurrentAreaIndexAndImages);
+extern u8 *D_1F800138_5432;
+extern volatile u8 D_1F80019B_a750;
+extern u32 D_800EF478_cd0c[];
+extern s32 D_800BE0F0;
+extern s32 D_800BE0F8;
+extern u16 src_PurifiedAreas;
+extern s32 g_CurrentAreaResourceOffsets[];
+
+void f_LoadCurrentAreaIndexAndImages(void)
+{
+    u8 *w = D_1F800138_5432;
+    s32 i;
+    u32 *p;
+    s32 *dst;
+
+    if (w[0x6D] != 2) {
+        ((s32 (*)())f_ReadDiscBytesFromSector)(D_800EF478_cd0c, D_800BE0F0 + w[0x6E], 0x800);
+    } else {
+        s32 k = 4;
+
+        if ((src_PurifiedAreas >> w[0x6E]) & 1) k = 0x1A;
+        ((s32 (*)())f_ReadDiscBytesFromSector)(D_800EF478_cd0c, D_800BE0F0 + w[0x6E] + k, 0x800);
+    }
+    { s32 sec = D_800EF478_cd0c[0] >> 11; p = D_800EF478_cd0c; ((s32 (*)())f_ReadDiscBytesFromSector)((void *)0x8018A000, D_800BE0F8 + sec, p[1] - p[0]); }
+    f_UploadAreaImageArchiveToVram((void *)0x8018A000, 0x1FD000);
+    for (i = 0; i < 0x2A; i++) { g_CurrentAreaResourceOffsets[i] = p[i + 0x40]; }
+    if (D_1F800138_5432[0x6D] == 0) {
+        D_1F80019B_a750 = 1;
+        f_TerminateCurrentCooperativeWorker();
+    }
+}
 
 void f_LoadIndexedDiscResource(void *dst, u8 i, s32 c, void *d)
 {
@@ -30232,7 +30262,6 @@ void f_StopNonReservedSequencedMusic(void) {
 }
 
 extern u8 D_1F80023B_0a71;
-extern u16 src_PurifiedAreas;
 extern u8 g_PurifiedAreaBackgroundTracks[];
 extern u8 g_NormalAreaBackgroundTracks[];
 extern u8 g_BackgroundTrackPending;
