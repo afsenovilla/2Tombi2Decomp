@@ -32071,7 +32071,75 @@ void f_UnlockWarpDestinationAndAreaDoor(u8 area, u8 spawn)
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_InitializeTombaAreaEntryState);
+typedef struct { s32 x, y, z; } V3;
+extern s16 *src_PtrWarpSpawnCoordinates_9126[];
+extern u8 D_8010B37C[];
+extern u8 D_1F800134;
+
+void f_InitializeTombaAreaEntryState(void) {
+    u8 *t;
+    u8 *c;
+    u8 *o;
+    s16 *e;
+    s32 f;
+    s32 g; s32 x, y; u8 b0, b1, b2; s32 area; u8 *d; u16 h;
+
+    func_80048D3C();
+    src_InventoryEquippedWeapon[0] = 3;
+    t = src_InventoryEquippedWeapon;
+    c = src_CurrentArea;
+    *(s16 *)(t + 0x172) = 0x3C;
+    if (c[0x10] == 0) {
+        *(s16 *)(t + 0x16E) = c[0xD];
+        *(s16 *)(t + 0x170) = c[0xD];
+    } else {
+        c[0x10] = 0;
+        *(s16 *)(t + 0x16E) = D_1F800194;
+        *(s16 *)(t + 0x170) = D_1F800194;
+    }
+    d = src_CurrentArea;
+    t[0x6C] = d[0x1C];
+    t[0x6D] = d[0x1D];
+    *(s16 *)(t + 0x17E) = *(u16 *)(d + 0x2E);
+    t[0x174] = d[0x11];
+    area = src_CurrentArea[0];
+    if (area == 3) {
+        o = f_AllocateActor(0, 3, 4, 0x1B);
+        *(u8 **)(o + 0x1C) = D_8010B37C;
+        *(u8 **)(t + 0x10) = o;
+    } else if (D_1F800134 != 0) {
+        *(V3 *)(t + 0x2C) = *(V3 *)(d + 0x20);
+        D_1F800134 = 0;
+        t[0x15C] = 0;
+        t[0x2A] = d[0x5C8];
+    } else {
+        e = src_PtrWarpSpawnCoordinates_9126[area];
+        e += d[1] * 4;
+        *(s32 *)(t + 0x2C) = e[0] << 16;
+        if (*(s16 *)(t + 0x17E) < 0) {
+            *(s32 *)(t + 0x30) = e[1] << 16;
+            *(s16 *)(t + 0x32) += 0x46;
+        } else {
+            *(s32 *)(t + 0x30) = e[1] << 16;
+        }
+        *(s32 *)(t + 0x34) = e[2] << 16;
+        f = *(u16 *)((u8 *)e + 6);
+        t[0x2A] = f & 0x7F;
+        t[0x15C] = ((s16)f >> 7) & 1;
+        t[0x147] = ((s16)f >> 8) & 1;
+        if (f & 0x800) {
+            src_StartMenuIndex[0xE] = 1;
+            src_StartMenuIndex[0xF] = ((s16)f & 0xF000) >> 12;
+        }
+        if ((u32)(D_1F800236_18be - 5) < 2) {
+            *(s16 *)(t + 0x32) -= 0x3E8;
+        }
+    }
+    D_1F800207_9c67 = t[0x2A];
+    D_1F800160 = *(u16 *)(t + 0x2E);
+    D_1F800162 = *(u16 *)(t + 0x32);
+    D_1F800164 = *(u16 *)(t + 0x36);
+}
 
 void f_InitializeAreaCameraState(void)
 {
