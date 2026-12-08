@@ -20160,7 +20160,43 @@ void f_DrawKainenHouseFireSequenceActor(u8 *a)
     D_800BF544 = p;
 }
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_DrawLaunchedTownActorChildEffect);
+typedef struct { s16 x, y, z, pad; } SVecE;
+typedef struct { s32 w[6]; } Tab6;
+extern Tab6 D_8010A058;
+extern s32 D_1F800084_8c7c;
+#define AREA_gte_ldv0(r0) __asm__ volatile("lwc2 $0, 0(%0); lwc2 $1, 4(%0)" : : "r"(r0))
+
+void f_DrawLaunchedTownActorChildEffect(u8 *a) {
+    Tab6 tab = D_8010A058;
+    SVecE v;
+    u8 col[3];
+    s16 st; s32 sc, x, t;
+    s32 *p; s32 *q;
+
+    p = tab.w;
+    st = M2C_FIELD(a, s16 *, 0x60);
+    sc = (s16)M2C_FIELD(a, u16 *, 0x62);
+    v.x = M2C_FIELD(a, s16 *, 0x2E);
+    v.y = M2C_FIELD(a, s16 *, 0x32);
+    v.z = M2C_FIELD(a, s16 *, 0x36);
+    if (st != 0) {
+        col[0] = col[1] = col[2] = sc >> 4;
+        func_800318A0(&v, col, a + 0x54);
+        q = &p[st]; func_80027768(*q, 0, -0xFA, 0);
+    } else {
+        x = tab.w[0];
+        func_800329E0(4);
+        p = &D_1F800084_8c7c;
+        __asm__ volatile("");
+        AREA_gte_ldv0(&v);
+        if (func_800317CC(-0x40) == 0) {
+            t = (*p * sc) >> 8;
+            *p = t;
+            D_1F800088 = t;
+            func_800328EC(x);
+        }
+    }
+}
 
 #define SB(p, o) (*(s8 *)((u8 *)(p) + (o)))
 extern u8 D_8014AFC0[];
