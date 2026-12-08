@@ -32590,7 +32590,103 @@ void f_InitializeAreaScriptActor(u8 *a)
     a[4]++;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_UpdateScriptActorConversationState);
+typedef struct { s16 v[4]; } ConvTbl_1768;
+typedef struct { s32 v[3]; } ConvPos_1768;
+extern u16 D_800E805A;
+extern u8 D_800BF831;
+extern void (*D_800A4BC0[])(u8 *);
+extern void (*D_80149E74[])(u8 *);
+extern void (*D_80132E78[])(u8 *);
+extern ConvTbl_1768 D_80016B30;
+
+void f_UpdateScriptActorConversationState(u8 *a)
+{
+    ConvPos_1768 pos;
+    ConvTbl_1768 tbl = D_80016B30;
+    s32 f;
+    s32 rot;
+    s32 fl;
+    u16 v;
+
+    if (a[5] != 0 && !((s16)D_800E7FFE & 0x8200)) {
+        a[1] = 1;
+    } else {
+        a[1] = 0;
+    }
+    switch (a[5]) {
+    case 0: {
+        u8 *g = src_StartMenuIndex;
+        g[0x3B] = 0;
+        if (g[0x28] != 0xFF) {
+            a[7] = 0;
+            a[6] = 0;
+            a[5] = 1;
+        }
+        return;
+    }
+    case 1: {
+        u8 *g = src_StartMenuIndex;
+        f = g[0x29];
+        g[0x3B] = 4;
+        if (!(f & 0x80)) {
+            if ((u8)D_1F800137[0] == 0 || g[6] == 0) {
+                break;
+            }
+        }
+        if (f & 4) {
+            pos = *(ConvPos_1768 *)(g + 0x1C);
+        } else {
+            *(s16 *)((u8 *)&pos + 2) = 0xBE;
+            v = tbl.v[f & 3];
+            *(s16 *)((u8 *)&pos + 6) = 0x50;
+            *(s16 *)((u8 *)&pos + 10) = v;
+            if (f & 0x20) {
+                *(s16 *)((u8 *)&pos + 10) = v + 0x200;
+            }
+        }
+        fl = D_800BF831 & 0x40;
+        if (!(D_800BF831 & 0x10)) {
+            rot = D_800E7ED6;
+        } else {
+            rot = D_800E7FC0 + D_800E805A + 0x800;
+        }
+        if (!(D_800BF831 & 8)) {
+            func_8007091C(a, rot, (u8 *)&pos, fl);
+        } else {
+            func_80070BD0(a, rot, (u8 *)&pos, fl);
+        }
+        break;
+    }
+    case 2:
+        D_800BF843 = 1;
+        if (a[0xBF] >= 10) {
+            switch (src_CurrentArea[0]) {
+            case 0:
+                D_80149E74[a[0xBF] - 10](a);
+                break;
+            case 7:
+                D_80132E78[a[0xBF] - 10](a);
+                break;
+            }
+        } else {
+            D_800A4BC0[a[0xBF]](a);
+        }
+        return;
+    case 3: {
+        u8 *g = src_StartMenuIndex;
+        g[0x3B] = 2;
+        if (func_80071260(a) == 1) {
+            g[0x29] = 0xFF;
+            g[0x28] = 0xFF;
+            return;
+        }
+        break;
+    }
+    default:
+        return;
+    }
+    f_AdvanceActorAnimationAndStoreCompletion(a);
+}
 
 void f_HandleAreaScriptActor(void *arg0) {
     u8 temp_v1;
