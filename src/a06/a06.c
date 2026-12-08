@@ -8374,7 +8374,30 @@ void func_80124D70(u8 *p)
     func_8012462C(p);
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_80124DE0);
+typedef struct {
+    u8 pad[0xC0];
+    u8 *parts[2];
+} PT;
+
+void func_80124DE0(u8 *a) {
+    switch (a[5]) {
+    case 0:
+        if (a[0xBF] != D_800BFA10) {
+            H(a, 0x40) = 8;
+            a[5]++;
+        }
+        break;
+    case 1:
+        UH(((PT *)a)->parts[a[9] - 1], 0xC) += 0x100;
+        UH(((PT *)a)->parts[a[9] - 1], 0xC) &= 0xFFF;
+        if (--H(a, 0x40) == 0) {
+            a[5] = 0;
+            a[0xBF] ^= 1;
+            func_80074590(0x1A, -8, 0);
+        }
+        break;
+    }
+}
 
 extern u8 D_800BFAB5;
 extern u16 D_80145340[][6];
