@@ -7635,7 +7635,30 @@ u8 func_8012640C(u8 *a, s32 b)
     return a[0x2B];
 }
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_801264D0);
+#define P(p, o) (*(u8 **)((u8 *)(p) + (o)))
+extern s32 func_80049250();
+
+u8 func_801264D0(u8 *a) {
+    u16 x, y;
+    func_8004766C(a);
+    a[0x29] |= func_80049250(a, 0, (s16)(UH(a, 0x86) - UH(a, 0x84)));
+    if (a[0x29] != 0) {
+        func_80049674(a);
+        if (a[0x46] & 1) {
+            UH(a, 0x56) = (D_1F8001A0 - 0x800) & 0xFFF;
+        } else {
+            UH(a, 0x56) = D_1F8001A0;
+        }
+        y = D_1F8001A2;
+        x = D_1F8001A0;
+        UH(a, 0x58) = y;
+        UH(a, 0x60) = x;
+        UH(a, 0x62) = y;
+    } else {
+        func_80049760(a);
+    }
+    return a[0x29];
+}
 
 void func_80126598(void *arg0, s32 arg1) {
     s32 temp_lo;
