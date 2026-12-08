@@ -5141,7 +5141,83 @@ void func_80115418(u8 *a)
     func_80051300(a);
 }
 
-INCLUDE_ASM("asm/a0a/nonmatchings/a0a", func_80115700);
+extern s16 D_8011ED04[][2];
+#define PB700(p, o) (*(u8 **)((u8 *)(p) + (o)))
+#define HI(p) ((s32)(UH(p, 0x4A) << 16) >> 24)
+
+void func_80115700(u8 *a)
+{
+    u8 *g = D_800E7E80;
+
+    switch (a[0x46]) {
+    case 0:
+        switch (a[0x47]) {
+        case 0:
+        {
+            u8 *q = PB700(a, 0xC0);
+            u16 v = UH(q, 0x3A);
+            if (v >= D_8011ED04[a[3]][0]) {
+                a[0x5E] = 2;
+                PB700(a, 0x10)[0x5E] = 0;
+                PB700(a, 0x14)[0x5E] = 2;
+                PB700(a, 0x3C)[0x5E] = 2;
+            } else {
+                UH(q, 0x3A) = v + HI(a);
+                H(a, 0x86) = UH(PB700(a, 0xC0), 0x3A) + UH(a, 0x84);
+                if (a[0x29] != 0) {
+                    UH(g, 0x156) += HI(a);
+                }
+            }
+            break;
+        }
+        case 1:
+            UH(PB700(a, 0xC0), 0x3A) -= HI(a);
+            H(a, 0x86) = UH(PB700(a, 0xC0), 0x3A) + UH(a, 0x84);
+            break;
+        case 2:
+            UH(PB700(a, 0xC0), 0x12) += HI(a);
+            if (H(PB700(a, 0xC0), 0x12) >= 0x50) {
+                UH(PB700(a, 0xC0), 0x12) -= 0x50;
+            }
+            UH(PB700(a, 0xC0), 0x3A) = UH(PB700(a, 0xC0), 0x12) + UH(PB700(a, 0xC0), 0x16);
+            break;
+        }
+        break;
+    case 1:
+        switch (a[0x47]) {
+        case 1:
+        {
+            u8 *q = PB700(a, 0xC0);
+            u16 v = UH(q, 0x3A);
+            if (v >= D_8011ED04[a[3]][1]) {
+                a[0x5E] = 2;
+                PB700(a, 0x10)[0x5E] = 0;
+                PB700(a, 0x14)[0x5E] = 2;
+                PB700(a, 0x3C)[0x5E] = 2;
+            } else {
+                UH(q, 0x3A) = v + HI(a);
+                H(a, 0x86) = UH(PB700(a, 0xC0), 0x3A) + UH(a, 0x84);
+                if (a[0x29] != 0) {
+                    UH(g, 0x156) += HI(a);
+                }
+            }
+            break;
+        }
+        case 0:
+            UH(PB700(a, 0xC0), 0x3A) -= HI(a);
+            H(a, 0x86) = UH(PB700(a, 0xC0), 0x3A) + UH(a, 0x84);
+            break;
+        case 2:
+            UH(PB700(a, 0xC0), 0x12) -= HI(a);
+            if (H(PB700(a, 0xC0), 0x12) <= 0x50) {
+                UH(PB700(a, 0xC0), 0x12) += 0x50;
+            }
+            UH(PB700(a, 0xC0), 0x3A) = UH(PB700(a, 0xC0), 0x12) + UH(PB700(a, 0xC0), 0x16);
+            break;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/a0a/nonmatchings/a0a", func_80115958);
 
