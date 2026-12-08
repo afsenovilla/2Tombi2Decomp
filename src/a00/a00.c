@@ -13215,7 +13215,31 @@ void f_UpdateAquaticPlantGrabMotion(u8 *a)
     f_UpdateAquaticPlantCollisionBounds(a);
 }
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_DestroyAquaticPlant);
+void f_DestroyAquaticPlant(u8 *a)
+{
+    u8 *p = a + 0x2C;
+
+    if (H_f12c(a, 0x62) == 0) {
+        func_80027144(W_d1fb(W_d1fb(a, 0xC0), 0x40), p, 0x700, 0x34);
+        func_80074590(0xC, 0, 0);
+        H_f12c(a, 0x32) -= 0x64;
+        func_80027144(W_d1fb(W_d1fb(a, 0xC0), 0x40), p, 0x700, 0x3C);
+    } else {
+        func_80027144(W_d1fb(W_d1fb(a, 0xC0), 0x40), p, 0xA00, 0x24);
+        func_80074590(0xC, 0, 0);
+        H_f12c(a, 0x32) -= 0x96;
+        func_80027144(W_d1fb(W_d1fb(a, 0xC0), 0x40), p, 0xA00, 0x2C);
+    }
+    func_80074590(0xC, 0, 0);
+    if (func_80040B48(0x7F) >= 0) {
+        D_800BF870_5a20[0x15C] |= 1 << a[3];
+        D_800BF870_5a20[0x1C1]++;
+        if (D_800BF870_5a20[0x1C1] >= 0xA) {
+            func_8004ED94(0x6E, 0x41);
+        }
+    }
+    a[4] = 3;
+}
 
 s32 f_SyncAquaticPlantLinkedState(u8 *a)
 {
