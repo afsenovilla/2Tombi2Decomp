@@ -4200,7 +4200,88 @@ void func_80116E48(u8 *a) {
     func_800517F8(a);
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_80116FCC);
+#define U_0cc7(p, o) (*(u16 *)((p) + (o)))
+#define S(p, o) (*(s16 *)((p) + (o)))
+#define W_c789(p, o) (*(s32 *)((p) + (o)))
+#define PT_3932(a, i) (((u8 **)((a) + 0xC0))[i])
+extern u16 D_80144D08[][5];
+extern u8 D_800BF870_6fcc[];
+
+void func_80116FCC(u8 *a)
+{
+    s32 i;
+    u8 *m;
+    u8 *g;
+
+    a[8] = 3;
+    if (D_800ED098 < a[8]) {
+        a[4] = 3;
+        return;
+    }
+    a[9] = 3;
+    S(a, 0xB8) = 0x1000;
+    S(a, 0xBA) = 0x1000;
+    S(a, 0xBC) = 0x1000;
+    S(a, 0x54) = 0;
+    S(a, 0x56) = 0;
+    S(a, 0x58) = 0;
+    a[0xD] |= 4;
+    U_0cc7(a, 0x32) -= 0x64;
+    for (i = 0; i < a[8]; i++) {
+        m = PT_3932(a, i) = func_8007AAE8();
+        U_0cc7(m, 6) = D_80144D08[i][0];
+        U_0cc7(PT_3932(a, i), 0) = D_80144D08[i][1];
+        U_0cc7(PT_3932(a, i), 2) = D_80144D08[i][2];
+        U_0cc7(PT_3932(a, i), 4) = D_80144D08[i][3];
+        U_0cc7(PT_3932(a, i), 8) = 0;
+        U_0cc7(PT_3932(a, i), 0xA) = 0;
+        U_0cc7(PT_3932(a, i), 0xC) = 0;
+        func_80051B04(PT_3932(a, i), 0xC, (s16)D_80144D08[i][4]);
+        PT_3932(a, i)[0x3F] = 0xE0;
+        S(PT_3932(a, i), 0x38) = 0x1000;
+        S(PT_3932(a, i), 0x3A) = 0x1000;
+        S(PT_3932(a, i), 0x3C) = 0x1000;
+        U_0cc7(PT_3932(a, i), 2) += 0x64;
+    }
+    U_0cc7(PT_3932(a, 0), 0x12) = D_80144D08[1][2] - D_80144D08[0][2];
+    U_0cc7(PT_3932(a, 1), 0x12) = D_80144D08[2][2] - D_80144D08[1][2];
+    g = D_800BF870_6fcc;
+    if (g[0x1DC] == 0) {
+        a[0] = 1;
+        S(a, 0x80) = 0x168;
+        S(a, 0x82) = 0x2D0;
+        a[5] = 0;
+        S(a, 0x84) = 0xDAC;
+        S(a, 0x86) = 0xDAC;
+    } else if (g[0x1DC] == 1) {
+        a[5] = 1;
+        S(PT_3932(a, 0), 0x3A) = 0;
+        W_c789(PT_3932(a, 0), 0x40) = 0;
+        U_0cc7(PT_3932(a, 1), 2) = 0;
+        U_0cc7(PT_3932(a, 2), 2) = U_0cc7(PT_3932(a, 1), 0x12);
+        S(a, 0x80) = 0x168;
+        S(a, 0x82) = 0x2D0;
+        a[0] = 1;
+        S(a, 0x84) = 0xDAC;
+        S(a, 0x86) = 0xDAC;
+    } else if (g[0x1DC] == 2) {
+        a[5] = 2;
+        S(PT_3932(a, 0), 0x3A) = 0;
+        W_c789(PT_3932(a, 0), 0x40) = 0;
+        S(PT_3932(a, 1), 0x3A) = 0;
+        W_c789(PT_3932(a, 1), 0x40) = 0;
+        U_0cc7(PT_3932(a, 2), 2) = 0;
+        S(a, 0x80) = 0x168;
+        S(a, 0x82) = 0x2D0;
+        a[0] = 1;
+        S(a, 0x84) = 0xDAC;
+        S(a, 0x86) = 0xDAC;
+    } else if (g[0x1AD] & 1) {
+        a[4] = 3;
+    } else {
+        a[4] = 2;
+    }
+}
 
 typedef struct { s16 pad0, a, pad1, b, pad2, c; } V174;
 extern u8 D_800BFA4C;
