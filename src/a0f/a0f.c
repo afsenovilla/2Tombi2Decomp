@@ -369,11 +369,53 @@ void func_8010A47C(void)
     }
 }
 
-INCLUDE_ASM("asm/a0f/nonmatchings/a0f", func_8010A5F8);
+extern u8 D_800E7E80[];
+
+s32 func_8010A5F8(void)
+{
+    u8 *a;
+    u8 **p;
+    u8 *b;
+    u8 k;
+    u8 *g;
+    if (D_1F800150_058c == 0) {
+        return;
+    }
+    a = D_800F2738;
+    if (a == NULL) {
+        return;
+    }
+    g = D_800E7E80;
+    for (; a != NULL; a = *(u8 **)(a + 0x24)) {
+        if ((a[0] & 1) && a[0x2B] == 0) {
+            p = D_1F800148;
+            D_1F800182 = D_1F800150;
+            while (D_1F800182 != 0) {
+                b = *p;
+                D_1F800182--;
+                p++;
+                if (b[0] & 1) {
+                    switch (b[2]) {
+                    case 18:
+                        func_800216B4(a, b, 0);
+                    case 23:
+                        k = a[2];
+                        if ((k == 0 || b != *(u8 **)(g + 0x158)) && b[0x47] != 2 && (k != 0 || b != *(u8 **)(g + 0x158))) {
+                            func_80020F7C(a, b, *(s32 *)(b + 0xC0), 0x1200);
+                        }
+                        break;
+                    case 7:
+                        func_80109C64(a, b, *(s32 *)(b + 0xC0));
+                        break;
+                    }
+                }
+            }
+        }
+    }
+}
 
 extern s8 D_800BF808[];
 extern u8 D_1F800137;
-extern u8 D_800E7E80[];
 /* func_8010AEE4, inlined */
 static inline void inl_8010AEE4(void *arg0, void *arg1) {
     u16 var_v0;
