@@ -3574,7 +3574,80 @@ void func_80113094(void *arg0) {
     func_8004B374(arg0, 0);
 }
 
-INCLUDE_ASM("asm/a01/nonmatchings/a01", func_801130CC);
+extern u8 D_8013567C[];
+extern u8 D_80135688[];
+extern u8 D_80135694[];
+extern u8 D_801356A0[];
+extern u16 D_1F800162;
+extern u16 D_1F800164_7d8c;
+
+s32 func_801130CC(u8 *a)
+{
+    s32 pad[4];
+    u8 *t = D_800E8008;
+    s32 r;
+
+    switch (a[6]) {
+    case 0:
+        func_8006E1C0(7);
+        H(t, 0x3A) = D_1F800160_3621;
+        H(t, 0x3E) = D_1F800162;
+        H(t, 0x42) = D_1F800164_7d8c;
+        func_8006CC1C(t, D_8013567C, 0x20);
+        a[6]++;
+        break;
+    case 1:
+        if (func_8006CDCC(t) == 1) {
+            a[6]++;
+        }
+        break;
+    case 2:
+        if (H(a, 0x40) != 0) {
+            H(a, 0x40)--;
+            break;
+        }
+        func_8006CC1C(t, D_80135688, 0x50);
+        a[7] = 0;
+        a[6]++;
+        break;
+    case 3:
+        r = func_8006CDCC(t);
+        if (r == 1) {
+            switch (a[7]) {
+            case 0:
+                func_8006CC1C(t, D_80135694, 0x40);
+                a[7]++;
+                break;
+            case 1:
+                a[6]++;
+                break;
+            }
+        }
+        break;
+    case 4:
+        if (H(W(a, 0x10), 0x4A) == 0) {
+            H(a, 0x40) = 0x30;
+            a[6]++;
+        }
+        break;
+    case 5:
+        if (H(a, 0x40) != 0) {
+            H(a, 0x40)--;
+            break;
+        }
+        func_8006CC1C(t, D_801356A0, 0x40);
+        a[6]++;
+        break;
+    case 6:
+        if (func_8006CDCC(t) == 1) {
+            func_8006E1E4();
+            func_80042310();
+            return 1;
+        }
+        break;
+    }
+    return 0;
+}
 
 extern u8 D_800BFA06;
 void func_801132B8(void *arg0) {
@@ -6167,7 +6240,6 @@ s32 func_80119FF8(u8 *a) {
     }
 }
 
-extern u16 D_1F800162;
 s32 func_8011A03C(u8 *a) {
     if (D_800E7FE4 != 1) {
         return 0;
@@ -8044,7 +8116,6 @@ void func_8011D9E4(Obj *a, s32 idx)
     a->st[idx] = k;
 }
 
-extern u16 D_1F800164_7d8c;
 s32 func_8011DBA4(u8 *a) {
     s16 dx, dz;
 
