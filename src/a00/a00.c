@@ -7122,7 +7122,72 @@ void f_HandleNetBridgeRaiseNpcInteraction(u8 *a) {
     func_8004190C(a);
 }
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_HandleFishermanQuestDialogue);
+extern u8 D_800BF9EB_b5b6;
+extern u8 D_80148C7C[];
+extern u8 D_80148CC4[];
+
+void f_HandleFishermanQuestDialogue(u8 *a)
+{
+    u8 *g;
+    u8 *tbl;
+    u8 v;
+
+    switch (a[5]) {
+    case 0:
+        D_800BF9EB_b5b6 = 0;
+        a[0] = 9;
+        W_d1fb(a, 0x2C) = 0x3A340000;
+        W_d1fb(a, 0x30) = 0xF5E20000;
+        W_d1fb(a, 0x34) = 0x03840000;
+        H_f12c(a, 0x56) = 0x800;
+        a[0x2A] = 0xC;
+        a[0x46] = 0;
+        func_80077C40(a, D_8014DC2C, 0);
+        a[5]++;
+        break;
+    case 1:
+        if (func_8007778C(a) != 0 && a[0x2B] == 3) {
+            func_80042354(1, 1);
+            g = D_800BF870_5a20;
+            if (g[0x4C] != 0xFF) {
+                if (g[0x4A] != 0xFF) {
+                    v = 0x11;
+                } else if (g[0x4B] != 0xFF) {
+                    v = 0x12;
+                } else {
+                    v = 0x13;
+                }
+                tbl = D_80148C7C;
+            } else {
+                if (g[0x92] == 0) {
+                    v = g[0x2BB] != 0;
+                } else if (g[0x92] == 0xFF) {
+                    v = 3;
+                } else if (g[0x17A] == 0) {
+                    v = 1;
+                } else {
+                    v = 2;
+                }
+                tbl = D_80148CC4;
+            }
+            a[0x7A] = v;
+            func_80040CDC(a, D_8014DC2C, tbl);
+            a[0x70] = 2;
+            a[5] = 2;
+        }
+        break;
+    case 2:
+        if (a[0x70] == 0xFF) {
+            a[5] = 1;
+        } else {
+            func_80041098(a);
+        }
+        a[1] = 1;
+        func_80077E7C(a);
+        break;
+    }
+    func_8004190C(a);
+}
 
 extern u8 D_800BF89C;
 extern s32 D_800ECFA4;
