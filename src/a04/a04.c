@@ -13134,7 +13134,37 @@ void func_8013E1DC(void *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", f_SpawnSnowFireflyAuxiliaryActor);
+u8 *func_8007A980();
+void func_8013DFE4();
+
+u8 *f_SpawnSnowFireflyAuxiliaryActor(s16 kind, u8 *parent, s32 *pos, s16 *vel) {
+    u8 *p;
+
+
+    p = func_8007A980(2, 2, 0);
+
+    if (p == 0) {
+        return 0;
+    }
+    W(p, 0x1C) = (s32)func_8013DFE4;
+    W(p, 0x10) = (s32)parent;
+    p[2] = 0x43;
+    p[3] = kind;
+    p[0x2A] = parent[0x2A];
+    if (kind == 1) {
+        W(p, 0x2C) = pos[0];
+        W(p, 0x30) = pos[1];
+        W(p, 0x34) = pos[2];
+    } else {
+        W(p, 0x2C) = pos[0];
+        W(p, 0x30) = pos[1];
+        W(p, 0x34) = pos[2];
+        H(p, 0x4E) = vel[0] * 50;
+        H(p, 0x50) = vel[1] * 50;
+        H(p, 0x52) = vel[2] * 50;
+    }
+    return p;
+}
 
 typedef struct { u16 a, b; } Range;
 extern Range D_80143FAC[];
