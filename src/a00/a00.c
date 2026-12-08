@@ -2971,7 +2971,34 @@ void f_ResolveTombaPlaneSwitchActorContact(u8 *a, u8 *b)
     U(a, 0x36) = U(b, 0x36) - y;
 }
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_ResolveActorPairType0Contact);
+void f_ResolveActorPairType0Contact(u8 *a, u8 *b)
+{
+    s32 k = 3;
+    s32 t;
+    s32 m = a[2] == 3;
+
+    if (func_80023D48(a, b, *(s32 *)(b + 0xC8), m) != 0) {
+        if (a[2] == k && a[3] != 0x80 && b[0x5E] >= 2) {
+            a[0] = k;
+            a[0x2B] = D_1F80009C >> 4;
+            a[4] = 2;
+            a[5] = 0;
+            a[6] = 0;
+        }
+        D_1F800182_5650 = 0;
+    } else if (*(u16 *)(b + 0x60) & 2) {
+        if (func_80023D48(a, b, *(s32 *)(b + 0xCC), m) != 0) {
+            if ((t = a[2]) == k && a[3] != 0x80 && b[0x5E] >= 2) {
+                a[0] = t;
+                a[0x2B] = D_1F80009C >> 4;
+                a[4] = 2;
+                a[5] = 0;
+                a[6] = 0;
+            }
+            D_1F800182_5650 = 0;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/a00/nonmatchings/a00", f_ResolveActorPairType3Contact);
 
