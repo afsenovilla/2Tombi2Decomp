@@ -6662,7 +6662,46 @@ void func_80123BF0(u8 *a)
     a[4]++;
 }
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_80123D10);
+typedef struct {
+    s16 x, y, z;
+} Vec3h;
+extern u8 D_80145650[];
+
+void func_80123D10(u8 *a) {
+    s16 *p;
+    s16 *t;
+    u8 *g;
+
+    if (H(a, 0x40) == 0) {
+        return;
+    }
+    t = (s16 *)D_80145650;
+    p = (s16 *)W_d1fb(a, 0xC4);
+    p[0] = t[5];
+    p[1] = t[6];
+    p[2] = t[7];
+    if (--H(a, 0x40) == 0) {
+        u8 *g2 = (u8 *)&D_800BF870;
+        g2[0x1CF] &= 0x7F;
+        return;
+    }
+    p[0] += 7 - (func_8009A450() & 0xF);
+    p[1] += 7 - (func_8009A450() & 0xF);
+    p[2] += 7 - (func_8009A450() & 0xF);
+    g = (u8 *)&D_800BF870;
+    if (g[0x6F] != 0xFF) {
+        if ((D_1F80017C_0fe7 & 7) == 0) {
+            func_80074590(8, -0xE, 0);
+        }
+    } else {
+        if ((D_1F80017C_0fe7 & 7) == 0) {
+            func_80074590(0x88, 7, -0x28);
+        }
+        if (!(g[0x1CF] & 0x80)) {
+            g[0x1CF] |= 0x80;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/a08/nonmatchings/a08", func_80123E60);
 
