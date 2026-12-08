@@ -12631,7 +12631,55 @@ s32 func_80134904(u8 *a)
 
 INCLUDE_ASM("asm/a08/nonmatchings/a08", func_801349CC);
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_80134B2C);
+#define U_b590(o) (*(u16 *)(a + (o)))
+
+void func_80134B2C(u8 *a, s32 k, s32 mode) {
+    s16 w[6];
+    s16 v[3];
+    s16 ang;
+    if (a[1] == 0) {
+        return;
+    }
+    switch (mode) {
+    case 0:
+        v[0] = U_b590(0x2E);
+        v[2] = U_b590(0x36);
+        v[1] = U_b590(0x7A);
+        func_8011BD98(9, v, k);
+        func_80074590(7, 7, -0x28);
+        break;
+    case 1:
+    case 2:
+        if (*(u16 *)D_1F80017C & 1) {
+            if (mode & 2) {
+                mode = 0;
+            }
+            if (a[0xBE] == 0) {
+                mode ^= 1;
+            }
+            if (mode != 0) {
+                ang = U_b590(0x60) + 0x800;
+            } else {
+                ang = U_b590(0x60);
+            }
+            v[0] = U_b590(0x2E) + ((func_80083F50(ang) << 6) >> 12);
+            v[2] = U_b590(0x36) - ((func_80083E80(ang) << 6) >> 12);
+            v[1] = U_b590(0x7A);
+            func_8011C0C0(0xA, v, k, ang);
+        }
+        if ((*(u16 *)D_1F80017C & 3) == 0) {
+            func_80074590(7, 5, -0x4B);
+        }
+        break;
+    case 3:
+        w[1] = U_b590(0x2E);
+        w[5] = U_b590(0x36);
+        w[3] = U_b590(0x7A);
+        func_8011B344(w, -0xA, 0x14, 0x64);
+        func_80074590(0x88, 8, -0x32);
+        break;
+    }
+}
 
 extern u8 D_80149190[];
 extern s16 D_80146E7C;
