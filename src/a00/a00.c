@@ -1085,14 +1085,69 @@ void f_SpawnA00TombaWaterEntryEffects(u8 *a)
     func_80074590(7, 0, 0);
 }
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_InitializeA00InteriorState);
+typedef struct {
+    u8 pad[0x140];
+    u16 f140;
+} TombaFacing;
+extern u8 D_800E8008[];
+extern u8 D_800E7E80[];
+extern u8 D_800BF8BC;
+extern u16 D_1F800210;
+void func_8010DA70(void);
+#define F140(p) (((TombaFacing *)(p))->f140)
+
+void f_InitializeA00InteriorState(void)
+{
+    u8 *g = D_800BF808_1760;
+    u8 *e;
+    u8 *t;
+
+    g[0xE] = 1;
+    e = D_800E8008;
+    e[0x64] = 0x80;
+    D_1F800184 = 0;
+    t = D_800E7E80;
+    switch (g[0xF]) {
+    case 0:
+    default:
+        t[0x16B] = 8;
+        D_1F800210 = F140(t);
+        break;
+    case 1:
+        t[0x16B] = 8;
+        D_1F80019C = 3;
+        D_1F800210 = F140(t);
+        func_80044BD4(func_8010DA70, 0x1A, 0, 3);
+        D_1F80019C = 0;
+        break;
+    case 2:
+        H_f12c(e, 6) = 0;
+        t[0x2A] = 0x26;
+        if (D_800BF8BC != 0xFF) {
+            t[0x16B] = 8;
+            D_1F800210 = F140(t);
+        } else {
+            t[0x147] = 0;
+            g[0x17] = 0;
+            F140(t) = (F140(t) + 0x800) & 0xFFF;
+            D_1F800210 = F140(t);
+        }
+        D_1F80019C = 3;
+        func_80044BD4(func_8010DA70, 0x1C, 0, 3);
+        D_1F80019C = 0;
+        break;
+    }
+    func_80054198(t);
+    t[5] = 0x24;
+    t[6] = 0;
+    func_80074F24(D_800BF870_5a20[0]);
+}
 
 typedef struct { s16 xl, x, yl, y, zl, z; } PosCC90;
 typedef struct { s16 x, y, z; } V3CC90;
 extern s16 D_1F8000D0_cc90[];
 extern u8 D_1F800207_cc90;
 extern u8 D_800BF808_cc90[];
-extern u8 D_800BF8BC;
 extern u8 D_800E7EAC[];
 extern V3CC90 D_80146ED8[];
 void f_UpdateA00InteriorCamera(u8 *a)
@@ -1187,7 +1242,6 @@ typedef struct { s16 xl, x, yl, y, zl, z; } PosCFA0;
 #define W_d1fb(p, o) (*(s32 *)((u8 *)(p) + (o)))
 extern s16 D_1F8000D0[];
 extern s16 D_1F8000EE_cfa0;
-extern u8 D_800E7E80[];
 extern s16 D_800E7FFE;
 extern u8 D_800BF816;
 extern u8 D_800BF821;
@@ -1577,7 +1631,6 @@ void func_8010DA70(void) {
     func_80051FB4();
 }
 
-extern u8 D_800E8008[];
 void f_ClearA00InteriorState(void) {
     u8 *t = D_800E7E80;
     u8 *g = D_800BF808_1760;
