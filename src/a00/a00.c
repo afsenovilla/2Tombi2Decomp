@@ -3404,9 +3404,93 @@ void f_ResolveActorAgainstA00CollisionLists(u8 *a) {
     inl_80111710(a);
 }
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_ResolveA00ActorPairContacts);
-
+typedef struct { u8 pad[0xC0]; u8 *part[1]; } PairParts;
 extern u8 D_1F800183;
+#define PART_992a(x, i) (((PairParts *)(x))->part[i])
+
+void f_ResolveA00ActorPairContacts(void) {
+    u8 **la = D_1F80013C;
+    u8 **lb;
+    u8 *a;
+    u8 *b;
+    s32 i;
+    u8 *p;
+    s32 n; s32 m; u8 *c;
+    s32 k;
+    s32 j;
+    u8 *q;
+    s32 t;
+
+    D_1F800183 = D_1F800144;
+    if (*(s16 *)&D_1F800150 == 0) {
+        return;
+    }
+    while (D_1F800183 != 0) {
+        a = *la++;
+        D_1F800183--;
+        if (a[0] != 2 && !(a[0] & 8)) {
+            lb = D_1F800148;
+            for (D_1F800182_5650 = D_1F800150; D_1F800182_5650 != 0;) {
+                b = *lb++;
+                D_1F800182_5650--;
+                if (b[0] & 1) {
+                    switch (b[2]) {
+                    case 0:
+                        f_ResolveActorPairType0Contact(a, b);
+                        break;
+                    case 1:
+                        if (func_80023870(a, b, M2C_FIELD(b, s32 *, 0xC0)) != 0) {
+                            D_1F800182_5650 = 0;
+                        }
+                        break;
+                    case 3:
+                        m = 0; if (a[2] == 3) { m = 1; } if (f_ResolveActorPairType3Contact(a, b, M2C_FIELD(b, s32 *, 0xC0), m) != 0) {
+                            if (a[2] == 3 && b[0x5F] == 1) {
+                                a[0] = 3;
+                                t = D_1F80009C;
+                                a[4] = 2;
+                                a[5] = 0;
+                                a[6] = 0;
+                                a[0x2B] = t >> 4;
+                            }
+                            D_1F800182_5650 = 0;
+                        }
+                        break;
+                    case 5:
+                        for (j = 0; j < 2; j++) {
+                            if (func_80023D48(a, b, PART_992a(b, j), 0) != 0) {
+                                D_1F800182_5650 = 0;
+                                break;
+                            }
+                        }
+                        break;
+                    case 6:
+                        f_ResolveActorOnNetBridge(a, b);
+                        break;
+                    case 16:
+                        for (i = 2; i < b[8] - 1; i++) {
+                            c = PART_992a(b, i);
+                            if (M2C_FIELD(c, s16 *, 0x16) == 2) {
+                                break;
+                            }
+                            if (i == b[8] - 2 && M2C_FIELD(PART_992a(b, b[8] - 1), s16 *, 0x16) == 0) {
+                                m = 0; if (a[2] == 3) { m = 1; } if (func_80023D48(a, b, c, m) != 0) {
+                                    b[0x29] = 1;
+                                    b[0x47] = func_80077768((s16)D_1F80009C, M2C_FIELD(a, s16 *, 0x56), 1);
+                                    break;
+                                }
+                            } else if (func_80023870(a, b, c) != 0) {
+                                break;
+                            }
+                        }
+                        break;
+                    }
+                }
+            }
+        }
+    }
+}
+
 void f_ResolveA00PlatformPairContacts(void)
 {
     u8 **l;
