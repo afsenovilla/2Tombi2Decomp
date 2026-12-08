@@ -35210,7 +35210,48 @@ u8 *f_AppendDialogueNumberGlyphs(u8 *p, u16 *x, u8 c2, s32 val, u8 c3)
     return p + 8;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_AppendAreaProgressTimeGlyphs);
+typedef struct { u16 v[3]; } TimeOffs_C3CC;
+typedef struct { s8 v[3]; } TimeCols_C3CC;
+typedef struct { s16 x; u8 c2; u8 c3; s16 u; s16 v; } Glyph_C3CC;
+extern TimeOffs_C3CC D_80016ED4;
+extern TimeCols_C3CC D_80016EDC;
+extern u8 src_KujaraSummitProgress[];
+
+u8 *f_AppendAreaProgressTimeGlyphs(u8 *p, u16 *x, u8 c2, u16 idx)
+{
+    TimeOffs_C3CC offs = D_80016ED4;
+    TimeCols_C3CC cols = D_80016EDC;
+    u16 t;
+    u16 s;
+    u8 c3;
+    Glyph_C3CC *g;
+    Glyph_C3CC *h;
+
+    t = *(u16 *)(src_KujaraSummitProgress + offs.v[idx]);
+    c3 = cols.v[idx];
+    g = (Glyph_C3CC *)f_AppendDialogueNumberGlyphs(p, x, c2, (u8)((u16)(t / 1800) % 10), c3);
+    {
+        u16 xx = *x;
+        g->c2 = c2;
+        g->c3 = c3;
+        g->v = 0x28;
+        g->x = xx;
+        g->u = 0x38;
+    }
+    *x += 8;
+    s = t / 30;
+    h = (Glyph_C3CC *)f_AppendDialogueNumberGlyphs((u8 *)(g + 1), x, c2, (u8)(s % 60), c3);
+    {
+        u16 xx = *x;
+        h->c2 = c2;
+        h->c3 = c3;
+        h->u = 0x10;
+        h->v = 0x28;
+        h->x = xx;
+    }
+    *x += 8;
+    return f_AppendDialogueNumberGlyphs((u8 *)(h + 1), x, c2, (u8)(((t % 30) * 100) / 30), c3);
+}
 
 extern u16 D_800BF9CA;
 s32 f_AppendReflectorProgressGlyphs(s32 arg0, s32 arg1, s32 arg2) {
