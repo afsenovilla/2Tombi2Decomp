@@ -9535,7 +9535,58 @@ void f_UpdatePotatoBugForestSettlePhase(u8 *p)
 
 INCLUDE_ASM("asm/a06/nonmatchings/a06", func_8012D9B4);
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_8012DBF8);
+extern s8 D_800E806C;
+extern s32 D_800E7F5C;
+
+s32 func_8012DBF8(u8 *a) {
+    switch (a[6]) {
+    case 0:
+        if (D_800BFA22 >= 0x15) {
+            a[6] = 1;
+            D_800E806C = 8;
+            func_8006CBA8(a + 0x2C);
+        }
+        {
+            u8 *e = D_800E7E80;
+            func_8004BD64(a, 0, *(s32 *)(e + 0xDC), *(s32 *)(e + 0xD0), 0);
+        }
+        *(s16 *)(a + 0x2E) += 0x32;
+        break;
+    case 1:
+        if (D_800BFA22 >= 0x16) {
+            a[6] = 2;
+        }
+        D_1F8000C0.x = 0;
+        D_1F8000C0.y = 0;
+        D_1F8000C0.z = 0;
+        func_8004BD64(a, 1, D_800E7F5C, 0, &D_1F8000C0);
+        break;
+    case 2:
+        if (D_800BFA22 >= 0x17) {
+            a[6] = 3;
+            *(s16 *)(a + 0x40) = 0xF;
+        }
+        D_1F8000C0.x = 0;
+        D_1F8000C0.y = 0;
+        D_1F8000C0.z = -0x32;
+        func_8004BD64(a, 1, D_800E7F5C, 0, &D_1F8000C0);
+        break;
+    case 3:
+        if (--*(s16 *)(a + 0x40) == -1) {
+            a[6] = 0;
+            return 1;
+        }
+        {
+            u8 *e = D_800E7E80;
+            func_8004BD64(a, 0, *(s32 *)(e + 0xDC), *(s32 *)(e + 0xD0), 0);
+        }
+        break;
+    }
+    if (a[6] != 0) {
+        func_8006CBA8(a + 0x2C);
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/a06/nonmatchings/a06", func_8012DDC4);
 
@@ -11579,7 +11630,6 @@ s32 f_FocusCameraOnDonglinQuestNpc(u8 *a0)
 }
 
 extern M2C_UNK D_800E7EAC;
-extern s8 D_800E806C;
 s32 func_8013B148(void) {
     D_800E806C = 8;
     func_8006CBA8(&D_800E7EAC);
