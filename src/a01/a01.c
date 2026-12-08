@@ -5970,10 +5970,61 @@ u8 *func_8011A43C(s32 a, s32 b) {
     return p;
 }
 
-INCLUDE_ASM("asm/a01/nonmatchings/a01", f_UpdateKainenCompletionCountDialogue);
+extern u8 D_8013995C[];
+extern u8 D_8013603C[];
+extern u8 D_80136054[];
+extern u8 D_8013606C[];
+
+s32 f_UpdateKainenCompletionCountDialogue(u8 *a)
+{
+    u8 *g;
+    s32 n;
+
+    switch (a[6]) {
+    case 0:
+        if (a[0x2B] == 3) {
+            a[6] = 1;
+            func_80042354(1, 1);
+        }
+        break;
+    case 1:
+        a[6] = 2;
+        g = (u8 *)&D_800BF870;
+        n = H(g, 0x3A);
+        if (g[0xC9] == 0xFF) {
+            n--;
+        }
+        if (g[0xCA] == 0xFF) {
+            n--;
+        }
+        if (g[0xCC] == 0xFF) {
+            n--;
+        }
+        if (g[0xCD] == 0xFF) {
+            n--;
+        }
+        if (n == 0x7E) {
+            func_80040CDC(a, D_8013995C, D_8013606C);
+        } else if (n < 0x64) {
+            func_80040CDC(a, D_8013995C, D_8013603C);
+        } else {
+            func_80040CDC(a, D_8013995C, D_80136054);
+        }
+        a[0x70] = 1;
+        break;
+    case 2:
+        func_80041098(a);
+        if (a[0x70] == 0xFF) {
+            a[6] = 0;
+            func_80042310();
+            return 1;
+        }
+        break;
+    }
+    return 0;
+}
 
 extern u8 D_80135A0C[];
-extern u8 D_8013995C[];
 extern u8 D_80135D88[];
 extern u8 D_80135F24[];
 static inline s32 inl_run1(u8 *a)
