@@ -10354,7 +10354,55 @@ void f_RunPipeAreaEntranceObstructionBreakSequence(u8 *a) {
 
 INCLUDE_ASM("asm/a01/nonmatchings/a01", f_UpdatePipeAreaBreakableEntrance);
 
-INCLUDE_ASM("asm/a01/nonmatchings/a01", f_RunPullAndOpenEntranceCompletionSequence);
+#define F(p, o) (*(void (**)())((u8 *)(p) + (o)))
+extern u8 D_800E807E_77d6;
+extern u8 *func_80072DDC();
+void func_8012B324();
+
+void f_RunPullAndOpenEntranceCompletionSequence(u8 *a)
+{
+    u8 *g;
+    u8 *n;
+    s32 x;
+
+    switch (a[5]) {
+    case 0:
+        H(a, 0x32) -= 0xA;
+        g = D_800E8008;
+        H(g, 0x6E) -= 7;
+        H(g, 0x3E) -= 0xB;
+        if (H(a, 0x32) < H(a, 0x8A)) {
+            H(a, 0x32) = U(a, 0x8A);
+            a[5]++;
+            g[0x76] = 1;
+            func_80074590(0x8B, 0, 0);
+        }
+        break;
+    case 1:
+        func_80040C00(0xB);
+        n = func_80072DDC(a, 0, 4, 0x18);
+        if (n != NULL) {
+            F(n, 0x1C) = func_8012B324;
+            n[3] = 0;
+            x = U(a, 0x2E);
+            H(n, 0x32) = -0x17C0;
+            H(n, 0x2E) = x - 0x96;
+            H(n, 0x36) = U(a, 0x36);
+        }
+        H(a, 0x42) = 0x10;
+        a[5]++;
+    case 2:
+        if (--H(a, 0x42) == -1) {
+            func_80042310();
+            D_800E807E_77d6 = 0;
+            func_8006E1E4();
+            a[0x5E] = 2;
+            a[5] = 0;
+            a[6] = 0;
+        }
+        break;
+    }
+}
 
 extern u8 D_800BF81E;
 static inline s32 step_47c8(u8 *a)
@@ -11784,7 +11832,6 @@ void func_80127560(void *arg0) {
     M2C_FIELD(arg0, s16 *, 0x36) = 0x2340;
 }
 
-extern u8 D_800E807E_77d6;
 s32 func_8012757C(u8 *a)
 {
     s32 v;
