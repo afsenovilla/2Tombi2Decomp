@@ -12405,7 +12405,104 @@ void f_RunSnowFireflyQuestNpcInteraction(u8 *a) {
     }
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", f_RunLightCuttingBoxQuestNpcInteraction);
+extern u8 g_SnowFireflyQuestNpcMissingLightBoxScript[];
+extern u8 g_SnowFireflyQuestNpcTurnInPromptScript[];
+extern u8 g_LightCuttingBoxRepeatHandoffScript[];
+static inline s32 f_RunLightCuttingBoxQuestNpcInteraction_missing(u8 *a)
+{
+    switch (a[7]) {
+    case 0:
+        a[7] = 1;
+        func_80040CDC(a, D_8014D014, g_SnowFireflyQuestNpcMissingLightBoxScript);
+        a[0x70] = 1;
+        break;
+    case 1:
+        func_80041098(a);
+        if (a[0x70] == 0xFF) {
+            a[7] = 0;
+            return 1;
+        }
+        break;
+    }
+    return 0;
+}
+static inline s32 f_RunLightCuttingBoxQuestNpcInteraction_turnin(u8 *a)
+{
+    switch (a[7]) {
+    case 0:
+        a[7] = 1;
+        func_80040CDC(a, D_8014D014, g_SnowFireflyQuestNpcTurnInPromptScript);
+        a[0x70] = 1;
+        break;
+    case 1:
+        func_80041098(a);
+        if (a[0x70] == 0xFF) {
+            a[7]++;
+            func_80040CDC(a, D_8014D014, g_LightCuttingBoxRepeatHandoffScript);
+            a[0x70] = 1;
+        }
+        break;
+    case 2:
+        func_80041098(a);
+        if (a[0x70] == 0xFF) {
+            a[7] = 0;
+            return 2;
+        }
+        break;
+    }
+    return 0;
+}
+static inline s32 f_RunLightCuttingBoxQuestNpcInteraction_handoff(u8 *a)
+{
+    switch (a[7]) {
+    case 0:
+        a[7] = 1;
+        func_80040CDC(a, D_8014D014, g_LightCuttingBoxRepeatHandoffScript);
+        a[0x70] = 1;
+        break;
+    case 1:
+        func_80041098(a);
+        if (a[0x70] == 0xFF) {
+            a[7] = 0;
+            return 2;
+        }
+        break;
+    }
+    return 0;
+}
+
+void f_RunLightCuttingBoxQuestNpcInteraction(u8 *a) {
+    switch (a[6]) {
+    case 0:
+        if (a[0x2B] != 3) break;
+        func_80042354(1, 1);
+        if (D_800BFB03 == 0) {
+            a[6] = 1;
+        } else {
+            a[6] = 2;
+        }
+        break;
+    case 1:
+        if (f_RunLightCuttingBoxQuestNpcInteraction_missing(a) == 1) {
+            func_80042310();
+            a[6] = 0;
+        }
+        break;
+    case 2:
+        if (f_RunLightCuttingBoxQuestNpcInteraction_turnin(a) != 0) {
+            func_80042310();
+            goto adv;
+        }
+        break;
+    case 3:
+        if (f_RunLightCuttingBoxQuestNpcInteraction_handoff(a) != 0) {
+        adv:
+            a[6] = 0;
+            a[5]++;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/a06/nonmatchings/a06", f_UpdateSnowFireflyQuestNpcRole);
 
