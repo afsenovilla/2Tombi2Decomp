@@ -1682,7 +1682,58 @@ void f_CollectClusterRewardOnTombaContact(u8 *a, u8 *e)
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_ExtractClusterRewardOnActorContact);
+extern u16 D_800E7FFE;
+u8 *f_SpawnClusterRewardPickup(s32 unused, u8 *r, s32 leave);
+static inline s32 Test3794_2190_da9d(u8 *a, u8 *pos, u8 *r)
+{
+    s16 dx = *(u16 *)(a + 0x2E) - *(u16 *)(pos + 4);
+    s16 dz = *(u16 *)(a + 0x36) - *(u16 *)(pos + 8);
+    s32 d = SquareRoot0(dx * dx + dz * dz);
+
+    if ((u16)d > (s16)*(u16 *)(a + 0x80) + r[4]) {
+        return 0;
+    }
+    return (u16)((*(u16 *)(a + 0x32) - *(u16 *)(pos + 6)) + (*(u16 *)(a + 0x84) + r[5])) <= (s16)*(u16 *)(a + 0x86) + r[5] * 2;
+}
+
+void f_ExtractClusterRewardOnActorContact(u8 *a, u8 *e)
+{
+    u8 *m = e + 0x60;
+    u8 *p = *(u8 **)(m + 0xC);
+    s32 i;
+
+    for (i = 0; i < (s16)*(u16 *)(m + 0xA); i++, p += 0x10) {
+        s32 two = 2;
+        u8 *r;
+        s32 bit;
+                do { r = D_800A29CC[p[3]]; } while (0);
+                bit = 1;
+                if (*(s32 *)(m + 0x10) & (bit <<= i)) {
+            if (Test3794_2190_da9d(a, p, r)) {
+                u8 *b;
+                s32 k = 1;
+                s32 bit2 = k;
+                bit2 <<= i;
+                *(s32 *)(m + 0x14) |= bit2;
+                *(s32 *)(m + 0x10) &= ~bit2;
+                b = f_SpawnClusterRewardPickup(e, p, k);
+                if (!(D_800E7FFE & 0x200) && *(u8 **)(a + 0x10) == NULL) {
+                    *(u8 **)(a + 0x10) = b;
+                    a[0x2B] = 2;
+                    *(u16 *)(b + 0x2E) = *(u16 *)(a + 0x2E);
+                    *(u16 *)(b + 0x32) = *(u16 *)(a + 0x32);
+                    *(u16 *)(b + 0x36) = *(u16 *)(a + 0x36);
+                }
+                a[0x2B] = two;
+                b[0x2B] = two;
+                b[0x46] = a[0x46] & 1;
+                f_PlaySoundEffect(0x2F, 0, 0);
+                f_SpawnImpactTransientEffect(2, a + 0x2C, a[0x5E], a + 0x68);
+                return;
+            }
+        }
+    }
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/main", f_ResolveFlag40ActorClass5Contacts);
 
@@ -1982,7 +2033,6 @@ s32 f_TestActorAgainstPartCylinderBounds(u8 *a, u8 *b, u8 *p)
 }
 
 extern u16 D_800A4A6C[];
-extern u16 D_800E7FFE;
 extern u16 D_1F8001A2;
 void func_80023238(u8 *a, u8 *b)
 {
