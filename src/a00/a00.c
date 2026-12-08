@@ -9054,7 +9054,65 @@ s32 f_RunFishermensTownQuestDialogue(u8 *a) {
 
 INCLUDE_ASM("asm/a00/nonmatchings/a00", f_HandleLaunchedTownActorChild);
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_UpdateSmallFishAttachmentMotion);
+#define PT_cd5f(p, o) (*(u8 **)((u8 *)(p) + (o)))
+
+s32 f_UpdateSmallFishAttachmentMotion(u8 *a)
+{
+    u8 *o;
+
+    switch (a[6]) {
+    case 0:
+        o = PT_cd5f(a, 0x10);
+        if (o[0x5F] == 0) {
+            return 0;
+        }
+        if (H_f12c(o, 0x62) == 0) {
+            return 0;
+        }
+        H_f12c(a, 0x92) = 0x2000;
+        a[6] = 1;
+        H_f12c(a, 0x42) = 0;
+        H_f12c(a, 0x96) = -0x800;
+        func_80051D90(W_d1fb(o, 0xC0), a + 0x64, D_1F8000C0);
+        H_f12c(a, 0x2E) = D_1F8000C0[0];
+        H_f12c(a, 0x32) = D_1F8000C0[1];
+        H_f12c(a, 0x36) = D_1F8000C0[2];
+        W_d1fb(a, 0x30) += H_f12c(a, 0x6C) << 8;
+        return 1;
+    case 1:
+        if (PT_cd5f(a, 0x10)[0x5F] != 0) {
+            H_f12c(a, 0x6C) += U(a, 0x92);
+            H_f12c(a, 0x92) += U(a, 0x96);
+            if (H_f12c(a, 0x92) < -0x2000) {
+                H_f12c(a, 0x92) = 0x2000;
+                H_f12c(a, 0x96) = -0x800;
+            }
+            func_80051D90(W_d1fb(PT_cd5f(a, 0x10), 0xC0), a + 0x64, D_1F8000C0);
+            H_f12c(a, 0x2E) = D_1F8000C0[0];
+            H_f12c(a, 0x32) = D_1F8000C0[1];
+            H_f12c(a, 0x36) = D_1F8000C0[2];
+            W_d1fb(a, 0x30) += H_f12c(a, 0x6C) << 8;
+        } else {
+            a[6] = 2;
+        }
+        return 1;
+    case 2:
+        H_f12c(a, 0x6C) += U(a, 0x92);
+        H_f12c(a, 0x92) += U(a, 0x96);
+        if (H_f12c(a, 0x92) >= -0x2000) {
+            func_80051D90(W_d1fb(PT_cd5f(a, 0x10), 0xC0), a + 0x64, D_1F8000C0);
+            H_f12c(a, 0x2E) = D_1F8000C0[0];
+            H_f12c(a, 0x32) = D_1F8000C0[1];
+            H_f12c(a, 0x36) = D_1F8000C0[2];
+            W_d1fb(a, 0x30) += H_f12c(a, 0x6C) << 8;
+            return 1;
+        }
+        a[6] = 0;
+        H_f12c(a, 0x6C) = 0;
+        break;
+    }
+    return 0;
+}
 
 #define H_f12c(p, o) (*(s16 *)((u8 *)(p) + (o)))
 void f_AnimateSmallFishSuspendedMotion(u8 *a) {
