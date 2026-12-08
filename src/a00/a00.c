@@ -12230,7 +12230,93 @@ void f_AnimateWindmillCollapseFinale(u8 *a) {
     }
 }
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_UpdateA00InteriorTransitionActor);
+void f_UpdateA00InteriorTransitionActor(u8 *m, u8 *b)
+{
+    u8 *g;
+    s32 v;
+    u8 *h;
+
+    switch (m[5]) {
+    case 0:
+        {
+            register u8 *q __asm__("$4");
+            u8 n = m[5];
+            q = m;
+            q[5] = n + 1;
+            H_f12c(b, 0xE) = U(b, 0xA);
+            func_80072FE0(q);
+        }
+        break;
+    case 1:
+        if (D_800BF818 == 2) {
+            H_f12c(m, 0x40) = 0;
+            m[5]++;
+        }
+        break;
+    case 2:
+        H_f12c(m, 0x40)++;
+        if (H_f12c(m, 0x40) >= 0x19) {
+            if (func_80073194(m) != 0) {
+                m[5]++;
+            }
+        }
+        break;
+    case 3:
+        g = D_800BF808_1760;
+        if (g[0x10] == 3) {
+            m[5]++;
+            if (g[0xF] < 2) {
+                m[0xD] |= 4;
+                PT_cd5f(m, 0xC4)[0x3F] = 0xC8;
+            }
+        } else if (g[0x10] == 7) {
+            g[0x10] = 0;
+            m[5] = 6;
+            func_80074590(0x17, 0, 0);
+        } else if (g[0x10] == 8) {
+            g[0x10] = 0;
+            m[5] = 9;
+            func_80074590(0x17, 0, 0);
+        }
+        break;
+    case 4:
+        if (func_8007302C(m) != 0) {
+            m[5]++;
+        }
+        break;
+    case 6:
+        if (func_8007302C(m) != 0) {
+            H_f12c(m, 0x40) = 0x18;
+            m[5]++;
+        }
+        break;
+    case 7:
+        H_f12c(m, 0x40)--;
+        if (H_f12c(m, 0x40) == 0) {
+            m[5]++;
+        }
+        break;
+    case 9:
+        if (func_8007302C(m) != 0) {
+            m[5]++;
+        }
+        break;
+    case 10:
+        h = D_800BF808_1760;
+        if (h[0x10] == 9) {
+            h[0x10] = 0;
+            m[5]++;
+        }
+        break;
+    case 8:
+    case 11:
+        if (func_800730C8(m) != 0) {
+            m[5] = 3;
+            func_80074590(0x18, 0, 0);
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/a00/nonmatchings/a00", f_HandleA00InteriorSceneEffectActor);
 
