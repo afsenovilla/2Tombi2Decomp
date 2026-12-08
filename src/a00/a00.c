@@ -17355,7 +17355,68 @@ void f_UpdateKainenHouseFallingParticleActor(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_UpdateA00SpiralParticleActor);
+void f_UpdateA00SpiralParticleActor(u8 *a)
+{
+    s32 i;
+    s32 ang;
+    s32 dy;
+    s16 *p;
+    s16 *q;
+
+    switch (a[4]) {
+    case 0:
+        a[4] = 1;
+        H_f12c(a, 0x4E) = 5;
+        H_f12c(a, 0x48) = (func_8009A450() >> 8) & 0x1FF;
+        H_f12c(a, 0x4A) = -0x1E;
+        H_f12c(a, 0x32) = -0x32;
+        p = (s16 *)(a + 0x50);
+        i = 0;
+        q = (s16 *)(a + 0x56);
+        for (; i < 5; i++) {
+            *p = U(a, 0x2C);
+            q[i * 4 - 1] = U(a, 0x30);
+            q[i * 4 - 2] = U(a, 0x2E) + (func_8009A450() >> 10);
+            q[i * 4] = (func_8009A450() & 0xFF) + 0x80;
+            p += 4;
+        }
+    case 1:
+        if (D_800E7EAA >= 0xC) {
+            a[4] = 3;
+            break;
+        }
+        W_d1fb(a, 0x34) = W_d1fb(a, 0x38);
+        if (W_d1fb(a, 0x34) == 0) {
+            a[4] = 3;
+        }
+        p = (s16 *)(a + 0x50);
+        i = 0;
+        q = (s16 *)(a + 0x52);
+        ang = H_f12c(a, 0x48);
+        dy = H_f12c(a, 0x4A);
+        for (; i < 5; i++) {
+            *p += func_80083F50(ang) >> 8;
+            {
+                s32 t = func_80083E80(ang) >> 8;
+
+                q[i * 4 + 1] -= 0xA;
+                q[i * 4 + 1] += t;
+            }
+            q[i * 4] += dy;
+            ang += 0x333;
+            p += 4;
+        }
+        H_f12c(a, 0x4A) = dy + 4;
+        if (func_8002B278(a) == 0) {
+            func_80031780(a);
+        }
+        break;
+    case 2:
+    case 3:
+        func_8007A624(a);
+        break;
+    }
+}
 
 typedef struct { s16 x, y, z; } V3C9C0;
 extern u8 D_80109FC0[];
