@@ -3605,7 +3605,42 @@ void func_80112704(u8 *a)
 
 INCLUDE_ASM("asm/a0b/nonmatchings/a0b", func_801127BC);
 
-INCLUDE_ASM("asm/a0b/nonmatchings/a0b", func_80112880);
+#define P(p, o) (*(u8 **)((u8 *)(p) + (o)))
+extern s32 func_8009A450();
+
+void func_80112880(u8 *a) {
+    s32 r;
+    s32 t;
+    s32 old;
+    switch (a[4]) {
+    case 0:
+        a[4] = 1;
+        W(a, 0x50) = 0xFEDCBA7;
+        W(a, 0x54) = 1;
+    case 1:
+        t = W(a, 0x54);
+        a[1] = 1;
+        UH(a, 0x2E) += 8;
+        old = t--;
+        W(a, 0x54) = t;
+        if (old == 0) {
+            r = (func_8009A450() >> 10) & 0xF;
+            if (r < 4) {
+                W(a, 0x54) = 0x3C;
+            } else if (r < 10) {
+                W(a, 0x54) = 0x78;
+            } else {
+                W(a, 0x54) = 0xB4;
+            }
+            func_80074590(0x8B, (s8)((func_8009A450() & 0xF) - 7), -0xA);
+        }
+        break;
+    case 2:
+    case 3:
+        func_8007A624(a);
+        break;
+    }
+}
 
 void func_80112974(u8 *a)
 {
