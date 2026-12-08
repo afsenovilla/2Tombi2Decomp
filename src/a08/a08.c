@@ -920,7 +920,50 @@ void func_8010E080(void)
     }
 }
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_8010E2A4);
+extern s16 D_1F800144_138c;
+extern s16 D_1F800150_058c;
+extern u8 **D_1F800148;
+extern s32 func_80023A04();
+
+void func_8010E2A4(void)
+{
+    u8 **q;
+    u8 **p;
+    u8 *a;
+    u8 *b;
+    q = D_1F80013C;
+    D_1F800183 = *(u8 *)&D_1F800144_138c;
+    if (D_1F800150_058c == 0) {
+        return;
+    }
+    while (D_1F800183 != 0) {
+        a = *q;
+        D_1F800183--;
+        q++;
+        if (a[0] != 2 && !(a[0] & 8)) {
+            p = D_1F800148;
+            D_1F800182 = *(u8 *)&D_1F800150_058c;
+            while (D_1F800182 != 0) {
+                b = *p;
+                D_1F800182--;
+                p++;
+                if (b[0] & 1) {
+                    switch (b[2]) {
+                    case 12:
+                    case 31:
+                        func_8002421C(a, b);
+                        break;
+                    case 0x54:
+                        if (func_80023A04(a, b, 4) == 2) {
+                            a[0x29] = 1;
+                        }
+                        break;
+                    }
+                }
+            }
+        }
+    }
+}
 
 extern u8 D_1F800182;
 extern u8 D_1F800182;
