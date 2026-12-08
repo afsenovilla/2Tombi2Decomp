@@ -9796,7 +9796,29 @@ s32 func_8012C724(u8 *a) {
     return 1;
 }
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", func_8012C7CC);
+typedef struct { s16 a, x, pad, y, pad2, z; } V6;
+
+void func_8012C7CC(u8 *a) {
+    s16 v[8];
+    switch (a[6]) {
+    case 0:
+        a[0x46] &= 1;
+        a[6]++;
+        v[1] = *(u16 *)(a + 0x2E);
+        v[3] = *(u16 *)(a + 0x32);
+        v[5] = *(u16 *)(a + 0x36);
+        func_8003116C(0x506, v, -0x32);
+        if ((a[3] & 0x7F) == 0xB) {
+            func_80127D70(a, 1 - a[0x46], 0);
+        }
+    case 1:
+        *(u16 *)(*(u8 **)(a + 0xC0) + 0x3A) -= 0x100;
+        if (*(u16 *)(*(u8 **)(a + 0xC0) + 0x3A) <= 0x100) {
+            a[4] = 3;
+        }
+        break;
+    }
+}
 
 typedef struct { s16 p0, x, p4, y, p8, z; } HV;
 void func_8012C8AC(u8 *a, s32 k)
