@@ -13168,7 +13168,26 @@ void f_HandlePersistentPickupPlacementManagerActor(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", func_8004D0D4);
+s32 func_8004D0D4(u8 *a, u8 *b, s32 bit)
+{
+    u8 *p = a + 0x60;
+    s32 f;
+    s32 mask;
+
+    if (b[0] == 0xFF) return -1;
+    f = b[2] & 0x80;
+    if (f == 0) {
+        if (f_TestWorldOrOtherPickupCollectedBit(*(s16 *)(b + 0xA), 0)) return 0;
+    }
+    mask = 1 << bit;
+    if (*(s32 *)(p + 0x14) & mask) return 0;
+    if (f != 0) {
+        if (((s32 (*)())f_TestAppleCollectedBit)(*(s16 *)(b + 0xA), 0)) return 0;
+    }
+    if (*(s32 *)(p + 0x14) & mask) return 0;
+    __asm__ volatile("");
+    return 1;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/main", f_SpawnClusterRewardPickup);
 
