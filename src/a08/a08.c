@@ -5287,7 +5287,42 @@ INCLUDE_ASM("asm/a08/nonmatchings/a08", f_RunWaterTemplePurificationWarpDoor);
 
 INCLUDE_ASM("asm/a08/nonmatchings/a08", f_RunPigNosePanelTowerOpeningSequence);
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", f_RunWaterTempleMode12WarpTrigger);
+extern u8 D_1F800236;
+extern void func_80054198(e);
+
+void f_RunWaterTempleMode12WarpTrigger(u8 *a) {
+    u8 *e = D_800E7E80;
+    u8 *g;
+
+    switch (a[5]) {
+    case 0:
+        a[5] = 1;
+        a[0] = 2;
+    case 1:
+        if (D_800BF80F == 0) {
+            a[0] = 1;
+            a[5]++;
+        }
+        break;
+    case 2:
+        if (a[0x29] != 0 && e[0x29] != 0 && e[0x17B] == 0) {
+            g = D_800BF808;
+            if (*(s8 *)(g + 5) == 0 && g[0x31] == 0) {
+                a[5] = 3;
+                if (D_1F800137 == 0) {
+                    D_1F800137 = 2;
+                }
+                func_80054198(e);
+                a[0] = 2;
+                D_1F800236 = 1;
+                g[7] = 2;
+                g[0x31] = 1;
+                *(s16 *)(g + 0x32) = 0x1300;
+            }
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/a08/nonmatchings/a08", f_SpawnWaterTempleRaftDebrisEffects);
 
@@ -7079,7 +7114,6 @@ void f_RunWaterfallEvilPigDoorOpeningSequence(u8 *a) {
     }
 }
 
-extern u8 D_1F800236;
 void f_RunWaterfallDoorTransitionWarp(u8 *a) {
     u8 *t = D_800E7E80;
     u8 v;
