@@ -2577,7 +2577,55 @@ void func_801143C0(u8 *a) {
     }
 }
 
-INCLUDE_ASM("asm/a07/nonmatchings/a07", func_801145E0);
+void func_801145E0(u8 *a) {
+    s8 *q = (s8 *)(a + 0x50);
+    s32 i;
+    s8 *e;
+    s32 m;
+
+    switch (a[4]) {
+    case 0:
+        m = -1;
+        *(s32 *)(a + 4) = 1;
+        q[0] = 0;
+        q[1] = 0x3C;
+        {
+            s8 *p;
+            for (i = 29, p = q + 29; i >= 0; i--, p--) {
+                p[2] = m;
+            }
+        }
+    case 1:
+    case 2:
+        for (i = 0; i < 30; i++) {
+            e = q + i;
+            if (e[2] >= 0) {
+                e[2] = e[2] + (e[2] >> 3) + 1;
+                if (e[2] >= 0x40) {
+                    e[2] = -1;
+                }
+            } else if (a[4] == 1) {
+                if (--q[0] < 0) {
+                    q[0] = (func_8009A450() & 0xF) + 9;
+                    e[2] = 0;
+                }
+            }
+        }
+        if (--q[1] <= 0) {
+            if (a[4] == 1) {
+                q[1] = 0x1E;
+                a[4] = 2;
+            } else {
+                a[4] = 3;
+            }
+        }
+        a[1] = 1;
+        break;
+    case 3:
+        func_8007A624(a);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/a07/nonmatchings/a07", func_80114770);
 
