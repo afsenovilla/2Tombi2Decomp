@@ -9785,7 +9785,70 @@ s32 f_UpdateSuspendedPickupChainGeometry(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_InitializeRareFishOrBucketController);
+extern s16 D_800ED098;
+extern u16 D_801498C4[];
+void f_DrawSuspendedPickupChainSegment(u8 *a);
+
+void f_InitializeRareFishOrBucketController(u8 *a)
+{
+    s32 i;
+    u8 *c;
+    u8 *p;
+
+    a[8] = 0xD;
+    if (D_800ED098 < a[8]) {
+        a[4] = 3;
+        return;
+    }
+    a[9] = a[8];
+    for (i = 0; i < a[8]; i++) {
+        c = func_8007AAE8();
+        *(u8 **)(a + i * 4 + 0xC0) = c;
+        H_f12c(c, 6) = i - 1;
+        H_f12c(c, 0) = 0;
+        H_f12c(c, 2) = D_801498C4[i];
+        H_f12c(c, 4) = 0;
+        H_f12c(c, 8) = 0;
+        H_f12c(c, 0xA) = 0;
+        H_f12c(c, 0xC) = 0;
+        func_80051B04(c, 0xC, i + 0x18);
+    }
+    a[0xB] = 0x20;
+    a[0xD] = 0;
+    W_d1fb(a, 0x18) = (s32)f_DrawSuspendedPickupChainSegment;
+    a[8]--;
+    for (i = 0xF; i >= 0; i--) {
+        ((s16 *)(a + 0x60))[i] = 0;
+    }
+    p = a + 0x60;
+    switch (a[3]) {
+    case 0:
+        H_f12c(a, 0x56) = 0xD28;
+        *(u8 **)(a + 0x10) = f_SpawnRareFishPickup(a);
+        H_f12c(p, 0x18) = 0;
+        H_f12c(p, 0x12) = 0x1A4;
+        H_f12c(p, 0x14) = 0;
+        H_f12c(p, 0x1A) = 0x280;
+        H_f12c(p, 0x1C) = 0x1A4;
+        H_f12c(p, 0x1E) = 0;
+        break;
+    case 1:
+        H_f12c(a, 0x56) = 0x6A4;
+        *(u8 **)(a + 0x10) = f_SpawnBlueBucketPickup(a);
+        H_f12c(p, 0x18) = 0;
+        H_f12c(p, 0x12) = 0x190;
+        H_f12c(p, 0x14) = 0;
+        H_f12c(p, 0x1A) = 0x280;
+        H_f12c(p, 0x1C) = 0x190;
+        H_f12c(p, 0x1E) = 0;
+        break;
+    }
+    if (W_d1fb(a, 0x10) == 0) {
+        a[0xB] = 0;
+        H_f12c(p, 0x1A) = 0x200;
+    }
+    a[4]++;
+}
 
 void f_ResolveSuspendedPickupChainEndpoint(u8 *a)
 {
@@ -10271,7 +10334,6 @@ void f_DrawA00RepeatedPrimitiveActorParts(u8 *a)
 
 typedef struct { u8 pad[0xC0]; u8 *parts[8]; } PO;
 #define PT_ff7a(p, i) (((PO *)(p))->parts[i])
-extern s16 D_800ED098;
 extern s16 *D_80149EBC[];
 void f_InitializeTableDrivenInteriorEffect(u8 *a)
 {
