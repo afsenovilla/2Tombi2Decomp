@@ -1734,12 +1734,67 @@ void f_ExtractClusterRewardOnActorContact(u8 *a, u8 *e)
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_ResolveFlag40ActorClass5Contacts);
+extern s8 D_800E7E80[];
+extern s8 D_1F800154[];
+extern s8 D_1F80015C[];
+static inline u8 *GetInv(void)
+{
+    return (u8 *)D_800E7E80;
+}
+
+void f_ResolveFlag40ActorClass5Contacts(void)
+{
+    u8 *a;
+    u8 **list;
+    u8 *e;
+
+    if ((*(u16 *)(GetInv() + 0x17E) & 0x200)) {
+        return;
+    }
+    if (*(s16 *)D_1F80015C == 0) {
+        return;
+    }
+    for (a = D_800F2738_2edb; a != NULL; a = *(u8 **)(a + 0x24)) {
+        if ((a[0x5F] & 0x40) && (a[0] & 1) && a[0x2B] == 0) {
+            list = *(u8 ***)D_1F800154;
+            *(u8 *)D_1F800182 = *(u8 *)D_1F80015C;
+            while (*(u8 *)D_1F800182 != 0) {
+                e = *list;
+                *(u8 *)D_1F800182 = *(u8 *)D_1F800182 - 1;
+                list++;
+                if (e[0] & 1) {
+                    switch (e[2]) {
+                    case 0:
+                    case 4:
+                    case 7:
+                        if (f_ClassifyActorCylinderContact(a, e) >= 0) {
+                            a[0x2B] = 2;
+                            e[0x2B] = 2;
+                            if (!((*(u16 *)(GetInv() + 0x17E) & 0x200)) && *(u8 **)(a + 0x10) == NULL) {
+                                *(u8 **)(a + 0x10) = e;
+                                a[0x2B] = 2;
+                                *(u16 *)(e + 0x2E) = *(u16 *)(a + 0x2E);
+                                *(u16 *)(e + 0x32) = *(u16 *)(a + 0x32);
+                                *(u16 *)(e + 0x36) = *(u16 *)(a + 0x36);
+                            }
+                            e[0x46] = a[0x46] & 1;
+                            f_PlaySoundEffect(0x2F, 0, 0);
+                            f_SpawnImpactTransientEffect(2, a + 0x2C, a[0x5E], a + 0x68);
+                            *(u8 *)D_1F800182 = 0;
+                        }
+                        break;
+                    case 6:
+                        f_ExtractClusterRewardOnActorContact(a, e);
+                        break;
+                    }
+                }
+            }
+        }
+    }
+}
 
 extern s8 D_800BF80D;
 extern s8 D_1F800182[];
-extern s8 D_1F800154[];
-extern s8 D_1F80015C[];
 void f_ResolveTombaClass5ActorContacts(u8 *a)
 {
     u8 **list;
@@ -2404,7 +2459,6 @@ extern s8 D_800E80A8[];
 typedef struct { u8 pad0[0xC]; s32 x; s32 y; s32 z; } CameraTarget;
 extern CameraTarget D_1F8000D0;
 extern s8 D_800BF88E;
-extern s8 D_800E7E80[];
 s32 f_ResolveActorPairCylinderContactClass(u8 *a, u8 *b, s32 mode);
 void func_800241FC(void *a, void *b)
 {
