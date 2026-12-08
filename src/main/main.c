@@ -1341,7 +1341,40 @@ s32 f_ClassifyActorCylinderContact(u8 *a, u8 *b)
     return 3;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_ClassifyActiveColliderPartCylinderContact);
+s32 f_ClassifyActiveColliderPartCylinderContact(u8 *a, u8 *b, u8 *c)
+{
+    s16 dx = *(u16 *)(a + 0x2E) - *(u16 *)(c + 0x2C);
+    s16 dz = *(u16 *)(a + 0x36) - *(u16 *)(c + 0x34);
+    s32 d = SquareRoot0(dx * dx + dz * dz);
+    s16 d16 = d;
+    s16 dy;
+    s16 h;
+    s16 y0;
+
+    if ((u16)d16 > MEMBER_AT(s16, a, 0x80) + MEMBER_AT(s16, b, 0x80)) {
+        return -1;
+    }
+    dy = MEMBER_AT(u16, a, 0x32) - MEMBER_AT(u16, c, 0x30);
+    h = MEMBER_AT(u16, a, 0x84) + MEMBER_AT(u16, b, 0x84);
+    if ((u16)(dy + h) > MEMBER_AT(s16, a, 0x86) + MEMBER_AT(s16, b, 0x86)) {
+        return -1;
+    }
+    D_1F80008C_f832 = (s16)d;
+    y0 = dy;
+    if (dy < 0) {
+        dy = -dy;
+    } else {
+        h = (MEMBER_AT(u16, b, 0x86) - MEMBER_AT(u16, b, 0x84)) + (MEMBER_AT(u16, a, 0x86) - MEMBER_AT(u16, a, 0x84));
+    }
+    D_1F80009C = ratan2(-dz, dx);
+    if (MEMBER_AT(s16, a, 0x80) + MEMBER_AT(s16, b, 0x80) - d16 < h - dy) {
+        return 1;
+    }
+    if (y0 <= 0) {
+        return 2;
+    }
+    return 3;
+}
 
 s32 f_ResolveActiveColliderPartContact(u8 *a, u8 *b, u8 *p, s32 k)
 {
