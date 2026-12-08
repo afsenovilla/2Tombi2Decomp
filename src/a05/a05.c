@@ -11388,7 +11388,83 @@ void f_UpdateSummitPhamAssemblyAmbientEffects(u8 *a)
 
 INCLUDE_ASM("asm/a05/nonmatchings/a05", f_UpdateSummitPhamAssemblyProgress);
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", f_UpdateSummitPhamMode8ScriptAndEffect);
+extern u8 D_8013F3A4[];
+extern s16 D_1F800160_71b4;
+
+void f_UpdateSummitPhamMode8ScriptAndEffect(u8 *a)
+{
+    u8 *g;
+    u8 *q;
+    s32 c;
+
+    switch (a[5]) {
+    case 0:
+        g = D_800BF870_5a20;
+        if (g[0x17B] != 1) {
+            break;
+        }
+        switch (a[6]) {
+        case 0:
+            func_80040CDC(a, 0, D_8013F3A4);
+            a[0x70] = 2;
+            a[6]++;
+            break;
+        case 1:
+            func_80041098(a);
+            if (a[0x70] == 0xFF) {
+                a[0x18] = a[0x19] = a[0x1A] = 0x7F;
+                S(a, 0x60) = 0;
+                a[0xD] |= 2;
+                g[0x17B] = 0;
+                a[5]++;
+            }
+            break;
+        }
+        break;
+    case 1:
+        if (D_800BF9C6 >= 0xE) {
+            S(a, 0x60) += 2;
+            if (S(a, 0x60) >= 0x60) {
+                S(a, 0x60) = 0;
+            }
+            if (S(a, 0x60) == 0x30) {
+                a[0x18] = a[0x19] = 0x7F;
+                a[0x1A] = 0x60;
+            } else {
+                if (S(a, 0x60) < 0x30) {
+                    c = -0x80 - a[0x60];
+                } else {
+                    c = a[0x60] + 0x20;
+                }
+                a[0x18] = a[0x19] = a[0x1A] = c;
+            }
+            S(a, 0x2E) = func_80070698(8) + 0x3080;
+            S(a, 0x32) = func_80070698(8) - 0x2F40;
+            S(a, 0x36) = func_80070698(8) + 0x4580;
+        }
+        if (D_800BF9C6 >= 0x15) {
+            func_80051B04(*(u8 **)(a + 0xC0), 0xC, 0x2C);
+            a[0xD] &= 0xFD;
+            a[5]++;
+        }
+        break;
+    case 2:
+        if (D_1F800160_71b4 < 0x31D9) {
+            q = func_80072DDC(0, 1, 3, 0x10);
+            if (q != 0) {
+                *(void **)(q + 0x1C) = f_UpdateKujaraSummitMechanismActor;
+                q[3] = 5;
+                q[0x5E] = 0;
+                *(u8 **)(q + 0x10) = a;
+                q[0x28] |= 0x80;
+            }
+            a[5]++;
+        }
+        break;
+    }
+    func_800517F8(a);
+    a[1] = 1;
+}
 
 void func_8012FF54(u8 *a) {
     s16 v[6];
@@ -13865,7 +13941,6 @@ void func_801351DC(void)
     ADDPRIM(&D_800ED8C8_065b[0x7FF], q + 1);
 }
 
-extern s16 D_1F800160_71b4;
 extern s16 D_1F800162;
 extern s16 D_1F800164_d75f;
 #define T2_ldv3t(r0)                                                                                                   \
