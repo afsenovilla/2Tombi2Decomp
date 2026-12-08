@@ -190,7 +190,108 @@ s32 func_801097BC(u8 *a, u8 *b, u8 *c) {
 
 INCLUDE_ASM("asm/a0c/nonmatchings/a0c", func_80109AA0);
 
-INCLUDE_ASM("asm/a0c/nonmatchings/a0c", func_80109E04);
+extern s32 func_80083E80();
+extern s32 func_80083F50();
+extern void func_80022C78();
+#define UH(p, o) (*(u16 *)((u8 *)(p) + (o)))
+
+void func_80109E04(u8 *a, u8 *b, u8 *c)
+{
+    volatile u16 off;
+    s32 dz;
+    s32 t, t2, r, lim;
+    u32 s, cs;
+    s16 as, ac;
+    s16 v;
+
+    if ((u16)(UH(a, 0x2E) - UH(c, 0x2C) + 0x258) > 0x258) {
+        return;
+    }
+    t = UH(a, 0x36) - UH(c, 0x34);
+    r = UH(b, 0x80);
+    lim = H(b, 0x82);
+    as = r + t;
+    dz = t;
+    if ((u16)as > lim) {
+        return;
+    }
+    t2 = UH(a, 0x32) - UH(c, 0x30);
+    ac = r + t2;
+    if ((u16)ac > lim) {
+        return;
+    }
+    s = (u32)(func_80083F50(H(c, 0xC)) * H(b, 0x80)) >> 12;
+    if (b[3] != 0) {
+        cs = (u32)-(func_80083E80(H(c, 0xC)) * H(b, 0x80)) >> 12;
+    } else {
+        cs = (u32)(func_80083E80(H(c, 0xC)) * H(b, 0x80)) >> 12;
+    }
+    as = s;
+    ac = cs;
+    if ((s16)s < 0) {
+        as = -s;
+    }
+    if ((s16)cs < 0) {
+        ac = -cs;
+    }
+    if (ac == 0) {
+        off = 0;
+    } else {
+        if ((s16)dz < 0) {
+            v = -dz;
+        } else {
+            v = dz;
+        }
+        if (v > as) {
+            return;
+        }
+        off = ((s16)dz * (s16)cs) / (s16)s;
+    }
+    {
+        s32 ay = H(a, 0x32);
+        s32 cy = H(c, 0x30);
+        u16 ucy = UH(c, 0x30);
+        if (ay - 0x20 < cy - (s16)off) {
+            s32 k = (s16)off + 0x20;
+            u16 uh = UH(a, 0x84);
+            s32 k2;
+            if (cy - k > ay + H(a, 0x84)) {
+                return;
+            }
+            if (a[0x145] & 1) {
+                return;
+            }
+            k2 = off + 0x20;
+            H(a, 0x32) = ucy - k2 - uh;
+            func_80022C78(a);
+            H(a, 0x48) = 0;
+            if (b[3] != 0) {
+                H(b, 0x60) = dz;
+                H(a, 0x4C) = (func_80083F50(H(c, 0xC)) >> 4);
+            } else {
+                H(b, 0x60) = -dz;
+                H(a, 0x4C) = (-func_80083F50(H(c, 0xC)) >> 4);
+            }
+            H(a, 0x4A) = func_80083E80(H(c, 0xC)) >> 4;
+            H(a, 0x142) = UH(c, 0xC);
+            b[0x29] = 1;
+        } else {
+            s32 k = (s16)off - 0x20;
+            u16 ug = UH(a, 0x86);
+            u16 uh = UH(a, 0x84);
+            s32 k2;
+            if (cy - k < ay - (H(a, 0x86) - H(a, 0x84))) {
+                return;
+            }
+            D_1F800253 = 4;
+            k2 = off - 0x20;
+            H(a, 0x32) = ucy - k2 + (ug - uh);
+            if (H(a, 0x4A) < 0) {
+                H(a, 0x4A) = 0;
+            }
+        }
+    }
+}
 
 INCLUDE_ASM("asm/a0c/nonmatchings/a0c", func_8010A138);
 
