@@ -11785,7 +11785,56 @@ void f_UpdateCurvedSupportGeometry(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_HandleCurvedSupportController);
+void f_DrawCurvedSupportSegments();
+
+void f_HandleCurvedSupportController(u8 *a)
+{
+    s32 i;
+    s32 st;
+
+    st = a[4];
+    switch (st) {
+    case 0:
+        a[0xB] = 0x20;
+        a[4] = 1;
+        a[8] = 0;
+        a[9] = 0;
+        W_d1fb(a, 0x18) = (s32)f_DrawCurvedSupportSegments;
+        if (a[3] < 2) {
+            f_SpawnRopeSwingActor(a, a[3]);
+            for (i = 0; i < 2; i++) {
+                f_SpawnCurvedSupportContactActor(a, i);
+            }
+        } else {
+            f_SpawnCurvedSupportSceneryActor(a, a[3]);
+        }
+        H_f12c(a, 0x80) = D_80149EC4[a[3]].v[1];
+        H_f12c(a, 0x82) = D_80149EC4[a[3]].v[3];
+        H_f12c(a, 0x84) = D_80149EC4[a[3]].v[2];
+        H_f12c(a, 0x86) = D_80149EC4[a[3]].v[4];
+        H_f12c(a, 0x2E) = (D_80149EC4[a[3]].v[1] + D_80149EC4[a[3]].v[3]) / 2;
+        H_f12c(a, 0x32) = D_80149EC4[a[3]].v[0];
+        H_f12c(a, 0x36) = (D_80149EC4[a[3]].v[2] + D_80149EC4[a[3]].v[4]) / 2;
+        H_f12c(a, 0x4E) = H_f12c(a, 0x2E);
+        H_f12c(a, 0x50) = H_f12c(a, 0x32);
+        H_f12c(a, 0x52) = H_f12c(a, 0x32);
+        f_UpdateCurvedSupportGeometry(a);
+        break;
+    case 1:
+        if (D_1F800207_9c67 < 0x20) {
+            if (D_1F800207_9c67 < 0x19) {
+                break;
+            }
+            f_UpdateCurvedSupportGeometry(a);
+            a[1] = 1;
+        }
+        break;
+    case 2:
+    case 3:
+        func_8007A624(a);
+        break;
+    }
+}
 
 typedef struct {
     u32 tag;
