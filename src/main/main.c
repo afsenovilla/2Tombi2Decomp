@@ -12912,7 +12912,23 @@ INCLUDE_ASM("asm/main/nonmatchings/main", f_ComputeAreaPlaneCellCorrection);
 
 INCLUDE_ASM("asm/main/nonmatchings/main", f_ProjectProbeWithinTerrainCell);
 
-INCLUDE_ASM("asm/main/nonmatchings/main", func_80048654);
+void func_80048654(u8 *a)
+{
+    s8 *n;
+    s16 x, y, z;
+    s32 r;
+
+    *(s16 *)D_1F8001A0 = -ratan2(D_1F8001B8 - D_1F8001B4, D_1F8001B6 - D_1F8001B2) & 0xFFF;
+    n = (s8 *)D_1F8001E8;
+    x = n[0];
+    z = n[2];
+    y = n[1];
+    r = ratan2(y, (s16)SquareRoot0(x * x + z * z));
+    *(s16 *)(a + 0x48) = x << 2;
+    *(s16 *)(a + 0x4A) = y << 2;
+    *(s16 *)(a + 0x4C) = z << 2;
+    D_1F8001A2 = r;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/main", f_ResolveActorTerrainSurfaceOrientation);
 
