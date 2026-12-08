@@ -658,7 +658,45 @@ done:
     return 2;
 }
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8010C410);
+#define H(p, o) (*(s16 *)((u8 *)(p) + (o)))
+#define UH(p, o) (*(u16 *)((u8 *)(p) + (o)))
+#define W(p, o) (*(s32 *)((u8 *)(p) + (o)))
+extern u8 D_1F800253;
+
+s32 func_8010C410(u8 *t, u8 *b)
+{
+    s16 dx = UH(t, 0x2E) - UH(b, 0x2E);
+    s16 dz = UH(t, 0x36) - UH(b, 0x36);
+    s32 dy;
+    s32 h;
+    s16 r;
+
+    if ((u16)func_80084080(dx * dx + dz * dz) > H(t, 0x80) + H(b, 0x80)) {
+        return -1;
+    }
+    dy = UH(t, 0x32) - UH(b, 0x32);
+    h = UH(b, 0x84) + UH(t, 0x84);
+    if ((u16)(dy + h) > H(t, 0x86) + H(b, 0x86)) {
+        return -1;
+    }
+    if ((s16)dy < 0) {
+        r = -h;
+    } else {
+        r = (UH(b, 0x86) - UH(b, 0x84)) + (UH(t, 0x86) - UH(t, 0x84));
+    }
+    dy = r;
+    if (dy >= 0) {
+        {
+            s32 y = H(b, 0x32);
+            D_1F800253 = 4;
+            W(t, 0x30) = (y + dy) << 16;
+        }
+        if (t[0x145] == 1 && H(t, 0x4A) < 0) {
+            H(t, 0x4A) = 0;
+        }
+        return 3;
+    }
+}
 
 #define H(p, o) (*(s16 *)((u8 *)(p) + (o)))
 #define U(p, o) (*(u16 *)((u8 *)(p) + (o)))
