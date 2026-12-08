@@ -3,6 +3,17 @@
 Update this file whenever something lands or a task is decided. Newest first.
 The step-by-step plan is docs/ROADMAP.md (tick its boxes as steps land).
 
+## 2026-12-08 (5): twenty-sixth round (3 agents, one hour, early stops replaced)
+
+53 functions (~30 KB): a04+ 39 (a05 func_80139C0C spawner, door / scripted-command families), main 6, a00-a03 8
+(a02 func_80110E20; a00 f_ResolveFeedChicksActorFacingAngle unblocks six a00 callers). 6158 / 7011 functions,
+74.4 % of the bytes; clean full build 29 / 29 twice, all 53 commits link. Hacks kept: a01 func_8012E1B4
+`register s32 v __asm__("$17")`, a08 func_8011CEA4 volatile re-read, barriers in main
+f_DrawAreaTransitionWarpedFrameStrips and a00 f_HandleDryingRackGrabHandleActor. a02 func_8010CF30 is the tail of
+func_8010C8E4 split wrongly (config merge needed). Near misses in scratchpad r26/<scope>/notes.md (a07 func_80114ADC
+8 words, a08 func_80119A48 16 order only, a05 func_8012D908 3, a00 f_AdvanceFeedChicksActorSpline 3 order only).
+Recipes: AGENTS.md "Round 26 forms".
+
 ## 2026-12-08 (4): twenty-fifth round (stopped by the account's usage limit)
 
 Three agents launched for two hours; all three stopped early on the account's 5-hour usage limit. 16 functions

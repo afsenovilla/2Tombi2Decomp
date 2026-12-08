@@ -2915,7 +2915,6 @@ s32 func_80110C7C(u8 *a, u8 *b, u8 *c)
 }
 
 extern s32 D_1F800094;
-
 s32 func_80110E20(u8 *a, u8 *e, u8 *c)
 {
     s32 m;

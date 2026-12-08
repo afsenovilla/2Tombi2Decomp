@@ -1741,7 +1741,6 @@ static inline u8 *GetInv(void)
 {
     return (u8 *)D_800E7E80;
 }
-
 void f_ResolveFlag40ActorClass5Contacts(void)
 {
     u8 *a;
@@ -7507,7 +7506,6 @@ static inline void Hints3B94_5(s16 y, s16 c)
     f_DrawSmallMenuText(0xB4, y, 0x14, D_800A3A4C[4], c);
     f_DrawSmallMenuText(0x68, y, 0x14, D_800A3A4C[6], c);
 }
-
 void f_DrawPauseMenuButtonHints(u8 *a, s32 unused, s16 c)
 {
     s32 y;
@@ -7935,7 +7933,6 @@ extern u8 src_EquippingClothes;
 extern u8 src_EquippingBack;
 extern u8 src_EquippedClothes;
 extern u8 src_EquippedBack;
-
 s32 f_ResolvePauseMenuConsumableAction(s32 unused, s32 item, s32 mode)
 {
     if (src_TimeStopped != 0) {
@@ -8309,7 +8306,6 @@ extern PmItem_6240 *g_PauseMenuEquipmentItemsPtr;
 extern PmItem_6240 *g_PauseMenuUsableItemsPtr;
 extern PmItem_6240 *g_PauseMenuAutomaticItemsPtr;
 s32 f_GetPauseMenuEquipmentGroupRange(s32 g, s32 *start);
-
 void f_BuildPauseMenuItemLists(u8 *a)
 {
     s32 start;
@@ -10592,7 +10588,6 @@ typedef struct { PTag_E030 tag; u8 r0, g0, b0, code; s16 x0, y0; u8 u0, v0; u16 
 extern s32 D_800A3B10;
 extern s32 D_800A3B14;
 extern u8 D_1F800135_2429;
-
 void f_DrawAreaTransitionWarpedFrameStrips(void)
 {
     u8 *p;
@@ -38135,7 +38130,6 @@ typedef struct { u16 x; u8 y; u8 font; u16 u; u16 v; } Glyph_C940;
 typedef struct { u8 pad0[0x10]; u8 *cur; u8 *end; u8 pad18[0x3C]; u16 x; u8 y; } Dlg_C940;
 extern u8 g_DialogueGlyphBuffer[];
 extern s16 D_1F80017E;
-
 u8 *f_BuildDialogueGlyphBuffer(Dlg_C940 *a)
 {
     u16 x;

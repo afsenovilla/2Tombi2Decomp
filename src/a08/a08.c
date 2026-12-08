@@ -2384,7 +2384,6 @@ s32 f_ClassifyWaterTempleTombaSurfaceContactEffect(u8 *a, u8 *b) {
 }
 
 extern u8 D_801418D0[];
-
 void f_UpdateWaterTempleTombaSurfaceContactEffectActor(u8 *a, u8 *t) {
     s16 pos[6];
     s32 r;
@@ -2539,7 +2538,6 @@ extern u8 D_1F80019C;
 extern u16 D_1F800210;
 void func_80114C78(void);
 #define PH(o) (*(s16 *)(p + (o)))
-
 void f_ApplyWaterTempleInteriorEntryState(void) {
     u8 *p;
     u8 *g;
@@ -5531,7 +5529,6 @@ void func_8011CCAC(void *arg0) {
 
 extern u8 D_800BFA3A;
 extern s32 D_800BF860;
-
 void func_8011CD00(u8 *a)
 {
     u8 *g;
@@ -5596,7 +5593,6 @@ static inline s32 Chk_cea4(u8 *a, s32 off, s32 i, s32 id)
     }
     return 0;
 }
-
 void func_8011CEA4(u8 *a) {
     s32 n;
     u8 *q;
@@ -6183,7 +6179,6 @@ static inline s32 DoorReject_e608(u8 *a)
     }
     return 0;
 }
-
 void f_RunWaterTemplePurificationWarpDoor(u8 *a)
 {
     u8 *t = D_800E7E80;
@@ -6332,7 +6327,6 @@ void f_SpawnWaterTempleRaftDebrisEffects(u8 *a, s32 mode) {
 }
 
 extern u8 D_800BFA44;
-
 void f_RunWaterTempleRaftDeploymentSequence(u8 *a)
 {
     u8 *m;
@@ -13349,7 +13343,6 @@ s32 func_80130BA0(u8 *a)
 
 typedef struct { s32 x, y, z; } V3_0ce0;
 u8 *func_8006FF10();
-
 s32 func_80130CE0(u8 *a) {
     u8 *t;
     u8 *p;
@@ -15124,7 +15117,6 @@ INCLUDE_ASM("asm/a08/nonmatchings/a08", func_80138784);
 
 typedef struct { s16 x, y, z; } Vec_8b08;
 #define H_d43e(o) (*(s16 *)(a + (o)))
-
 void func_80138B08(u8 *a)
 {
     Vec_8b08 v;

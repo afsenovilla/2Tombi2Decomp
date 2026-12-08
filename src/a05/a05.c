@@ -943,7 +943,6 @@ void func_8010C548(u8 *a, u8 *b)
 
 extern s16 D_1F800150_058c;
 extern u8 **D_1F800148;
-
 void func_8010C6E0(void) {
     u8 **l = D_1F80013C;
     u8 *e;
@@ -2114,7 +2113,6 @@ extern u8 D_1F80019C;
 extern u16 D_1F800210;
 void func_80111A74(void);
 #define PH_94d5(o) (*(s16 *)(p + (o)))
-
 void func_801110A4(void) {
     u8 *p = D_800E7E80;
     u8 *g;
@@ -6860,7 +6858,6 @@ extern u8 D_8013E384[];
 extern u8 D_800A3E38[];
 extern u8 D_800BFAD9;
 extern u8 *D_800BF860;
-
 void func_8011FB88(u8 *a) {
     u8 *g;
     u8 *p;
@@ -9002,7 +8999,6 @@ static inline s32 DoorReject_8694(u8 *a)
     }
     return 0;
 }
-
 void f_UpdateKujaraWashingShedEntrance(u8 *a)
 {
     u8 *t = D_800E7E80;
@@ -9223,7 +9219,6 @@ static inline s32 DoorReject_8cf0(u8 *a)
     }
     return 0;
 }
-
 void func_80128CF0(u8 *a)
 {
     u8 *t = D_800E7E80;
@@ -15054,7 +15049,6 @@ void func_801399E8(u8 *a) {
 typedef struct { s16 x, y, z, pad; } SVec_9c0c;
 extern s32 D_80140010[];
 extern s32 D_80140004[];
-
 void func_80139C0C(u8 *a)
 {
     u8 *a_p = a;

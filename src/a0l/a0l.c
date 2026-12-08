@@ -1423,7 +1423,6 @@ static inline void StepDown_d0c0(s16 *p, s16 d)
     }
     *p -= d;
 }
-
 void f_UpdateEndingContinuePrompt(u8 *a)
 {
 

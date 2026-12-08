@@ -1036,3 +1036,24 @@ struct-member form of a cast access, regswap `member` toggles every one)
 - Rounds 22-24 on the larger model used up the account's 5-hour window: round 25's agents all stopped within
   minutes. Size a round's agent-hours against the window; integrate whatever was committed.
 - Times for the user are in Spain time (CLAUDE.md "How to talk to the user").
+
+## Round 26 forms (2026-12-08)
+
+- Jump-table address rebuilt inside a loop in retail while ours hoists it: write each case's shared tail in full
+  (the jump pass cross-jumps them later; the loop was longer when loop.c ran).
+- An inline accessor returning a global's address (`static inline u8 *GetInv(void) { return (u8 *)G; }`) is a
+  compiler temporary: scan_loop hoists it out of both loops (retail's `move sN,v1` in the preheader); a local
+  pointer is a user variable, hoisted from the inner loop only.
+- Scheduler: an insn made ready by its last user gets priority 0x7f000001 and lands right before it; an unrelated
+  hoisted insn between a value and its users means another, later user (e.g. a pointer derived from another one:
+  `L = (T *)(it + 0x1800)`).
+- Sign extension position: `(s16)` into an s32 local extends at the assignment; an s16 local extends at its use.
+  `t <<= 16; t >>= 16;` gives in-place sll / sra. A pointer increment between a `lhu` and its extension stops
+  combine folding it into `lh`.
+- `if (x == 0) i = n; else i = x - 1;` blocks store forwarding across the join; if / else instead of
+  assign-then-test stops cse at the join. A constant kept in an s-register across calls: `s32 k = 3;` local.
+- Shared block that must be the later copy: every user `goto zero;`. Scripted-command functions: `if (cond) {..}
+  break;` with one final `return 0` vs `if (x != K) return 0;` (branch to the epilogue) chosen per case.
+- A table walked as `&D[i * 4]` (giv of i) gives one reduced pointer; a user pointer biv with offsets gives two.
+- Split errors: a "function" whose first insn reads an unset v0 / s-register is a tail (a02 func_8010CF30).
+- Pitfall: a scratch prototype of a callee changes later callers relying on implicit declarations; drop them.

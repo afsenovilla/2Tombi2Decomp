@@ -499,7 +499,6 @@ static inline s32 DoorReject_a3ec(u8 *a)
     }
     return 0;
 }
-
 void f_UpdateEvilPigInteriorEntranceDoorSequence(u8 *a)
 {
     u8 *t = D_800E7E80;

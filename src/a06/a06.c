@@ -2785,7 +2785,6 @@ extern u8 D_1F80019C;
 extern u16 D_1F800210;
 void func_801153F8(void);
 #define PH(o) (*(s16 *)(p + (o)))
-
 void func_80114840(void) {
     u8 *p = D_800E7E80;
     u8 *g;
@@ -4445,7 +4444,6 @@ typedef struct { s16 x, y, w, h; } Rect_7cf4;
 extern u8 D_80144E08[];
 extern u8 D_80144D88[];
 #define H_d43e(o) (*(s16 *)(a + (o)))
-
 void func_80117CF4(u8 *a)
 {
     u8 *t = D_800E7E80;
@@ -6175,7 +6173,6 @@ s32 func_8011CA24(u8 *a)
 #define H_d43e(o) (*(s16 *)(a + (o)))
 #define P_5c5d(o) (*(u8 **)(a + (o)))
 #define HP(p, o) (*(s16 *)((p) + (o)))
-
 void func_8011CB44(u8 *a)
 {
     u8 *m;
@@ -7348,7 +7345,6 @@ void f_RunMythicalTowerWisdomReturnSequence(u8 *a)
 }
 
 extern u8 D_800E7FC7;
-
 void f_RunDonglinSections0EAnd0FPurificationDoor(u8 *a)
 {
     u8 *t = D_800E7E80;
@@ -7995,7 +7991,6 @@ static inline u8 *GS_2524(void)
 {
     return (u8 *)&D_800BF870;
 }
-
 void f_UpdateDonglinSwitchMechanismState(u8 *a)
 {
     s32 v;
@@ -9401,7 +9396,6 @@ void f_UpdateDeepForestSeesawActor(u8 *a)
 extern u8 D_1F8000DC[];
 extern s16 D_80147920[];
 extern u8 D_8014792C[];
-
 void func_80126334(u8 *a, s32 b) {
     u8 *c = D_800E8008;
     s16 *q;
@@ -12384,7 +12378,6 @@ static inline u8 *GS_256c(void)
 {
     return (u8 *)&D_800BF870;
 }
-
 void f_RunTreasureHouseGuardGhostDamageSequence(u8 *a)
 {
     u8 *g;
@@ -12529,7 +12522,6 @@ extern Ent_4d54 D_80148E70[];
 s32 func_8013B844();
 void func_8013B8F4(u8 *a, s16 ang, s16 spd);
 s32 func_8013B9C0();
-
 void func_80134D54(u8 *a) {
     s16 pos[6];
     Ent_4d54 *e;
@@ -13428,7 +13420,6 @@ extern u8 D_80149880[];
 extern u8 D_8014988C[];
 extern u8 D_80149898[];
 extern u8 D_801498A4[];
-
 s32 f_RunRockCrabBalanceCameraSequence(u8 *a)
 {
     u8 *c = D_800E8008;
@@ -16741,7 +16732,6 @@ void func_801406A4(s32 i)
 
 extern s16 D_1F8000C0_65b0[];
 void f_UpdateDonglinSnowFireflyPickup();
-
 void f_UpdateSnowFireflyEmitterAttachment(u8 *a)
 {
     u8 *t = D_800E7E80;

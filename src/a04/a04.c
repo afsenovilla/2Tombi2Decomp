@@ -5052,7 +5052,6 @@ void f_CollectSeaAnemoneIcePickup(void *arg0) {
 
 #define H_d43e(o) (*(s16 *)(a + (o)))
 #define W_3fd2(o) (*(s32 *)(a + (o)))
-
 void func_80119170(u8 *a)
 {
     switch (a[5]) {
@@ -6525,7 +6524,6 @@ u8 *func_8011BF00(u8 *a, s32 b) {
 
 u8 *func_8011C31C(s32 a);
 void func_8011C204(u8 *a);
-
 void func_8011BF60(u8 *a) {
     void *v;
 
@@ -12159,7 +12157,6 @@ INCLUDE_ASM("asm/a04/nonmatchings/a04", func_80136E68);
 
 extern u8 D_80145910[];
 #define H_d43e(o) (*(s16 *)(a + (o)))
-
 void func_80136F24(u8 *a)
 {
     switch (a[6]) {

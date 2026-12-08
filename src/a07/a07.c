@@ -3258,7 +3258,6 @@ typedef struct {
     u8 pad2[8];
     u8 *dc;
 } T_6764;
-
 void func_80116764(u8 *a) {
     u8 *p;
     u8 *t;
@@ -7495,7 +7494,6 @@ void func_801211B0(u8 *a)
 
 typedef struct { s16 p0, x, p1, y, p2, z; } Pos_14ac;
 extern u8 *D_800E7EB8;
-
 s32 func_801214AC(u8 *a)
 {
     u8 *o = D_1F800214_120a;
@@ -10908,7 +10906,6 @@ void f_InitializeTriangleGearRewardActor(u8 *a)
 
 extern u8 D_801361D8[];
 extern u8 D_1F8000DC[];
-
 void f_UpdateTriangleGearRewardPresentation(u8 *a)
 {
     u8 *p;
@@ -11245,7 +11242,6 @@ u8 *func_8012C104(void *a0, u8 a1)
 
 typedef struct { s16 x, y, z; } Vec_c16c;
 extern Vec_c16c D_801361F8[];
-
 void func_8012C16C(u8 *a)
 {
     s32 v;

@@ -16087,7 +16087,6 @@ void func_8012E014(u8 *a)
 extern u8 D_801387DC[];
 extern u8 D_801387FC[];
 extern u8 D_8013881C[];
-
 void func_8012E1B4(u8 *a)
 {
     u8 *o = P(a, 0x10);

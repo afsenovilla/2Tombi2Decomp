@@ -8084,7 +8084,6 @@ void f_UpdateFeedChicksActorAmbientAnimation(u8 *a)
 }
 
 extern s16 *D_80149460_90c1[];
-
 s32 f_ResolveFeedChicksActorFacingAngle(u8 *a, s16 mode) {
     s16 *rp;
     s16 x;
@@ -8729,7 +8728,6 @@ s32 f_SelectFeedChicksActorIdleDuration(void) {
 }
 
 extern u16 *D_80149460_df74[];
-
 s32 f_CheckFeedChicksActorRoutePointDistance(u8 *a, s32 flags, s32 limit)
 {
     u16 *t;
@@ -15709,7 +15707,6 @@ void f_UpdateDryingRackGrabHandle(u8 *a)
 }
 
 u8 *f_SpawnDryingRackController(s32 a);
-
 void f_HandleDryingRackGrabHandleActor(u8 *a)
 {
     u8 *g;
@@ -20246,7 +20243,6 @@ typedef struct { s32 w[6]; } Tab6;
 extern Tab6 D_8010A058;
 extern s32 D_1F800084_8c7c;
 #define AREA_gte_ldv0(r0) __asm__ volatile("lwc2 $0, 0(%0); lwc2 $1, 4(%0)" : : "r"(r0))
-
 void f_DrawLaunchedTownActorChildEffect(u8 *a) {
     Tab6 tab = D_8010A058;
     SVecE v;
