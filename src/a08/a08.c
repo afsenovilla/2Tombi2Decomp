@@ -3202,7 +3202,59 @@ void f_StreamWaterTempleAnimatedVramTiles(s32 arg0) {
     }
 }
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", f_UpdateWaterTempleSceneController);
+extern u8 D_800BF8E2;
+extern s16 D_1F800160;
+extern s16 D_1F800164;
+
+void f_UpdateWaterTempleSceneController(u8 *a) {
+    u8 *g;
+    u8 *h;
+    s32 k;
+    s32 n;
+    switch (a[4]) {
+    case 0:
+        a[4] = 1;
+        f_SpawnWaterTempleSceneActorsFromPlacementTable(a, 0);
+        if (D_800BF871 < 9) {
+            k = 0x17;
+        } else if (D_800BF871 < 0x10) {
+            k = 0x1A;
+        } else {
+            k = 0x1C;
+        }
+        func_8004D8D8(k, 0);
+        g = D_800BF808;
+        if (g[0xE] != 0 && (n = g[0xF], (u32)(n - 7) < 3)) {
+            a[3] = n + 1;
+            f_SpawnWaterTempleSceneActorsFromPlacementTable(a, a[3]);
+            a[5] = 3;
+        }
+        func_8012AADC();
+        func_800310F4(0x901, 0);
+        f_StreamWaterTempleAnimatedVramTiles(0);
+        func_8011B900();
+        break;
+    case 1:
+        if (func_80026AD0(a) != 0) {
+            f_SpawnWaterTempleSceneActorsFromPlacementTable(a, a[3]);
+        }
+        if (D_800BF8E2 != 0xFF) {
+            h = D_800E7E80;
+            if (h[0x2A] == 0x15 && D_1F800160 >= 0x313D && D_1F800164 >= 0x18F8) {
+                *(s16 *)(h + 0x2E) = 0x313C;
+                *(s16 *)(h + 0x36) = 0x18F7;
+            }
+        }
+        f_StreamWaterTempleAnimatedVramTiles(1);
+        func_80026A68(a);
+        break;
+    case 2:
+        break;
+    case 3:
+        func_8007ADD0(a);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/a08/nonmatchings/a08", func_801155D4);
 
@@ -4028,9 +4080,7 @@ void func_801198CC(u8 *a)
 
 INCLUDE_ASM("asm/a08/nonmatchings/a08", func_80119A48);
 
-extern s16 D_1F800160;
 extern s16 D_1F800162;
-extern s16 D_1F800164;
 typedef struct { s16 v[9]; } FxParam914;
 typedef struct { FxParam914 e[10]; } FxTable914;
 extern FxTable914 D_80109AA4;
@@ -7107,7 +7157,6 @@ void func_80124600(u8 *a)
     }
 }
 
-extern u8 D_800BF8E2;
 void func_80137C5C();
 s32 func_80124698(u8 *p)
 {
