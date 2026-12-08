@@ -5208,13 +5208,99 @@ s32 func_8011CCBC(u8 *p)
 
 INCLUDE_ASM("asm/a05/nonmatchings/a05", f_UpdateKujaraPhamArrivalBehavior);
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", f_UpdateInteriorKujaraIdleBehavior);
+typedef struct { s32 x, y, z; } Pos8011D70C;
+extern s16 D_8013E240[];
+extern u8 D_80142108[];
+#define UH(p, o) (*(u16 *)((u8 *)(p) + (o)))
+static inline s32 Fall8011D70C(u8 *a, u16 y)
+{
+    if (H(a, 0x4A) != 0) {
+        W(a, 0x30) += H(a, 0x4A) << 8;
+        UH(a, 0x4A) += UH(a, 0x50);
+        if (H(a, 0x4A) == 0) {
+            H(a, 0x4A)++;
+        }
+        switch (a[7]) {
+        case 0:
+            if (H(a, 0x4A) >= 0) {
+                H(a, 0x50) /= 4;
+                a[7]++;
+            }
+            break;
+        case 1:
+            if ((s16)y <= H(a, 0x32)) {
+                H(a, 0x50) = 0;
+                H(a, 0x4A) = 0;
+                W(a, 0x30) = (s16)y << 16;
+                return 1;
+            }
+            break;
+        }
+    }
+    return 0;
+}
+
+void f_UpdateInteriorKujaraIdleBehavior(u8 *a)
+{
+    Pos8011D70C pos;
+    u8 *e;
+    s32 v;
+
+    if (func_8007778C(a) == 0) {
+        return;
+    }
+    switch (a[5]) {
+    case 0:
+        if (!(func_8009A450() & 1)) {
+            if (func_8009A450() & 0xE) {
+                func_80077C40(a, D_80142108, 4);
+                a[0x46] = func_8009A450();
+                a[0x47] = (func_8009A450() & 0x3F) + 0x40;
+                a[5] = 2;
+            } else {
+                v = -0x2000 - (func_8009A450() & 0x3FF);
+                func_80074590(0x8A, 0, -0x14);
+                func_80077C40(a, D_80142108, 3);
+                H(a, 0x50) = 0x380;
+                H(a, 0x4A) = v;
+                a[7] = 0;
+                a[5] = 3;
+            }
+        } else {
+            pos = *(Pos8011D70C *)(a + 0x2C);
+            ((u16 *)&pos)[3] -= 0x20;
+            e = func_8003116C(0x60A, &pos, -0x14);
+            if (e != 0) {
+                e[0x28] |= 0x80;
+            }
+            func_80077C40(a, D_80142108, 4);
+            H(a, 0x40) = (func_8009A450() & 0x1F) + 0x20;
+            a[5]++;
+        }
+        break;
+    case 1:
+        if (--H(a, 0x40) < 0) {
+            a[5] = 0;
+        }
+        break;
+    case 2:
+        if (func_80041438(a, a[0x46] << 4, a[0x47]) != 0) {
+            a[5] = 0;
+        }
+        break;
+    case 3:
+        if (Fall8011D70C(a, D_8013E240[(a[3] - 4) * 3 + 1]) != 0) {
+            func_80077C40(a, D_80142108, 4);
+            H(a, 0x32) = D_8013E240[(a[3] - 4) * 3 + 1];
+            a[5] = 0;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/a05/nonmatchings/a05", f_RunKujaraDeliveryArrivalSequence);
 
 extern u8 D_8013BA3C[];
-extern u8 D_80142108[];
-extern s16 D_8013E240[];
 s32 f_InitializeKujaraActor(u8 *p, s32 f);
 void f_UpdateInteriorKujaraActor(u8 *a)
 {
