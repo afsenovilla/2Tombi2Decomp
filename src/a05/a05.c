@@ -12903,7 +12903,63 @@ void func_80137A50(u8 *a) {
 
 INCLUDE_ASM("asm/a05/nonmatchings/a05", func_80137BDC);
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_80137D6C);
+typedef struct { s16 x, y, z, w; } V226;
+extern V226 D_80140070[][16];
+
+void func_80137D6C(u8 *a) {
+    V226 *p = (V226 *)(a + 0x50);
+    V226 *e;
+    V226 *q;
+    V226 *t;
+    s32 i;
+    s32 n;
+    u8 c;
+
+    switch (a[4]) {
+    case 0:
+        a[3] = func_8009A450() & 3;
+        for (i = 0; i < 7; i++) {
+            p[i].z = 0;
+            p[i].y = 0;
+            p[i].x = 0;
+        }
+        a[4] = 1;
+        a[5] = func_8009A450() & 1;
+        a[7] = 0;
+    case 1:
+        n = a[7];
+        e = &p[n];
+        n++;
+        if (n >= 7) {
+            n = 0;
+        }
+        a[7] = n;
+        a[5] += 2;
+        c = a[5];
+        if (c >= 0x17) {
+            a[4] = 2;
+            break;
+        }
+        if (c >= 0x10) {
+            e->x = 0;
+            e->y = 0;
+            e->z = 0;
+        } else {
+            t = &D_80140070[a[3]][a[5]];
+            e->x = t->x;
+            e->y = t->y + (func_8009A450() & 0xFF) - 0xB2;
+            e->z = t->z;
+            e->w = 0x80;
+            q = &p[n]; q->x = 0;
+        }
+        a[1] = 1;
+        break;
+    case 2:
+    case 3:
+        func_8007A624(a);
+        break;
+    }
+}
 
 typedef struct { s16 v[16]; } T187;
 extern T187 D_8010A18C;
