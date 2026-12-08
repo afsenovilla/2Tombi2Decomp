@@ -2076,7 +2076,69 @@ void func_8010F87C(void) {
     }
 }
 
-INCLUDE_ASM("asm/a01/nonmatchings/a01", func_8010FB64);
+s32 func_8010FB64(u8 *a)
+{
+    u8 *p;
+    u8 *g;
+    s32 k;
+    s32 r;
+
+    for (p = D_800F2738; p != 0; p = (u8 *)W(p, 0x24)) {
+        g = (u8 *)&D_800BF870;
+        if ((p[0] & 1) && p[3] == 0x82 && g[0x185] < 8 && p[0x2B] == 0 && (p[0x46] & 8)) {
+            if (func_80022F04(p, a) == 0) {
+                continue;
+            }
+            k = D_80134C08[p[2]];
+            switch (p[2]) {
+            case 0:
+                k |= 2;
+                break;
+            case 1:
+            case 4:
+            case 7:
+            case 10:
+                k |= 1;
+                break;
+            default:
+                k = 0;
+                break;
+            case 3:
+                k |= 3;
+                break;
+            case 5:
+            case 6:
+                k |= 4;
+                break;
+            case 8:
+            case 9:
+                k |= 5;
+                break;
+            }
+            r = k & 0xF;
+            if (p[0x5E] != 0) {
+                k |= 8;
+                r = k & 0xF;
+            }
+            if (r == 2) {
+                p[4] = 3;
+                p[0] = 2;
+                p[0x2B] = 2;
+                a[0] = 2;
+                a[4] = 2;
+                a[5] = 1;
+                a[6] = 0;
+                func_80031470(2, p + 0x2C, 0, p + 0x68);
+                func_80074590(0xE, 0, 0);
+                return 0;
+            }
+        } else if (p[0] == 1 && p[0x2B] == 0 && func_8002300C(p, a, H(a, 0x80) + 0x64) != 0) {
+            func_8001E860(p, a, 0, 0);
+            return 1;
+        }
+    }
+    return 0;
+}
 
 typedef struct { u8 pad[0x32]; s16 y; u8 pad2[0x158 - 0x34]; u8 *sup; } TombaS;
 extern TombaS D_800E7E80_2b79;
