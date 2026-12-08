@@ -9806,7 +9806,37 @@ void f_UpdateKujaraWashingPresentationActor(u8 *a) {
     }
 }
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_80131C90);
+#define PH(o, f) (*(s16 *)(*(u8 **)(a + (o)) + (f)))
+
+void func_80131C90(u8 *a) {
+    s32 r;
+
+    switch (a[5]) {
+    case 0:
+        a[5]++;
+        SH(0x40) = 0x14;
+        SH(0x4A) = -0x600;
+        r = UH_1ff1(0x32) + 0x28;
+        SH(0x32) = r - a[0x5E] * 140;
+        SH(0x50) = a[0x5E] * 128 + 0x280;
+        PH(0xC0, 4) -= (func_8009A450() & 0x1F) + 0xAA;
+        PH(0xC8, 4) += (func_8009A450() & 0x1F) + 0xAA;
+        break;
+    case 1:
+        SW(0x30) += SH(0x4A) << 8;
+        SH(0x4A) += UH_1ff1(0x50);
+        PH(0xC0, 0xC) += 0x38;
+        PH(0xC4, 0xC) -= 0x28;
+        PH(0xC8, 0xC) -= 0x40;
+        PH(0xC4, 0xA) -= 0x10;
+        if (--SH(0x40) == -1) {
+            a[4] = 3;
+        }
+        break;
+    }
+    func_800518FC(a);
+    a[1] = 1;
+}
 
 void func_80131E10(u8 *a) {
     s32 pos[3];
