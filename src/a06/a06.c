@@ -3863,7 +3863,60 @@ INCLUDE_ASM("asm/a06/nonmatchings/a06", func_80117290);
 
 INCLUDE_ASM("asm/a06/nonmatchings/a06", func_801174BC);
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_801176D4);
+typedef struct { s16 pad0, a, pad1, b, pad2, c; } V173;
+extern u8 D_800BFA4C;
+extern u8 D_800E8008[];
+extern u8 D_800E807E;
+
+s32 func_801176D4(u8 *a) {
+    V173 v;
+    u8 *e;
+    u8 *g;
+    switch (a[6]) {
+    case 0:
+        if (D_800BFA4C < 3) break;
+        a[6] = 1;
+        g = D_1F8000D0_b839;
+        v.a = *(u16 *)(g + 0xE);
+        v.b = *(u16 *)(g + 0x12) - 0xC8;
+        v.c = *(u16 *)(g + 0x16);
+        func_8003116C(0x708, &v, -0x96);
+        func_8003116C(0x714, &v, -0x96);
+        func_8003116C(0x70D, &v, -0x96);
+        *(s16 *)(a + 0x40) = 5;
+        e = D_800E8008;
+        e[0x76] = 1;
+        e[0x64] = 8;
+        *(s16 *)(e + 0x3E) -= 0xC8;
+        break;
+    case 1:
+        if (--*(s16 *)(a + 0x40) == -1) {
+            func_80074590(0x83, 0, 0);
+        }
+        *(s16 *)(*(u8 **)(a + 0xC8) + 0x3A) -= 0x100;
+        if (*(u16 *)(*(u8 **)(a + 0xC8) + 0x3A) == 0) {
+            *(s16 *)(a + 0x40) = 0x1E;
+            a[6]++;
+            *(s32 *)(*(u8 **)(a + 0xC8) + 0x40) = 0;
+            a[0] = 2;
+        }
+        break;
+    case 2:
+        if (--*(s16 *)(a + 0x40) == -1) {
+            a[6] = 0;
+            D_1F800137 = 0;
+            D_800BF808[0x39] = 0;
+            D_800BF808[1] = 0;
+            D_800E807E = 0;
+            func_8006E1E4();
+            return 1;
+            /* unreachable: retail reserves 32 bytes of outgoing arguments (a dead call with 8 argument words; which one is not known) */
+            func_8004BD64(a, 0, 0, 0, 0, 0, 0, 0);
+        }
+        break;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/a06/nonmatchings/a06", func_801178A4);
 
@@ -6496,7 +6549,6 @@ INCLUDE_ASM("asm/a06/nonmatchings/a06", func_80120FB4);
 
 extern u16 D_800BF89E;
 extern u8 D_800BFB20;
-extern u8 D_800E8008[];
 extern s16 D_801003F8;
 extern u8 D_80144FF0[];
 extern u8 D_80144FF8[];
