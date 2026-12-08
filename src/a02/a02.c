@@ -2914,9 +2914,112 @@ s32 func_80110C7C(u8 *a, u8 *b, u8 *c)
     }
 }
 
-INCLUDE_ASM("asm/a02/nonmatchings/a02", func_80110E20);
-
 extern s32 D_1F800094;
+
+s32 func_80110E20(u8 *a, u8 *e, u8 *c)
+{
+    s32 m;
+    s32 hw, hd;
+    s32 rx, rz, t;
+    u16 us;
+    s16 dx, dz;
+    s16 px, pz;
+    s16 ox, oz;
+    s32 z, cz;
+    s16 q;
+    s32 ah;
+    s32 lim;
+    s32 k;
+    s16 sa;
+    s32 top;
+
+    m = 0x32;
+    if (a[0xD] & 0x10) {
+        m = 0x5A;
+    }
+    if (D_1F800094 != 0) {
+        hw = m + 0x118;
+        rx = U_d0c0(a, 0x2E) - U_d0c0(c, 0x2C);
+        dx = rx;
+        if ((u16)(rx + hw) > m * 2 + 0x230) {
+            goto ret0;
+        }
+        hd = m + 0x8C;
+        rz = U_d0c0(a, 0x36) - U_d0c0(c, 0x34);
+        dz = rz;
+        us = rz + hd;
+        oz = hd;
+        if (us > m * 2 + 0x118) {
+            goto ret0;
+        }
+        px = hw;
+        if ((s16)rx < 0) {
+            dx = -rx;
+            ox = -hw;
+        } else {
+            px = m;
+            ox = m;
+        }
+        pz = oz;
+        if (dz < 0) {
+            dz = -dz;
+            oz = -oz;
+        } else {
+            t = m + 0x8C;
+            pz = t;
+            oz = t;
+        }
+        if (px - dx < pz - dz) {
+            H(a, 0x2E) = U_d0c0(c, 0x2C) + ox;
+        } else {
+            H(a, 0x36) = U_d0c0(c, 0x34) + oz;
+        }
+        return 1;
+    }
+    if ((u16)(U_d0c0(a, 0x32) - U_d0c0(c, 0x30) + 0x12C + (U_d0c0(a, 0x84) + U_d0c0(e, 0x84))) > H(a, 0x86) + H(e, 0x86) + 0x258) {
+        return 0;
+    }
+    t = U_d0c0(a, 0x2E) - U_d0c0(c, 0x2C) + 0xFA;
+    if ((u16)(m + t) > m * 2 + 0x334) {
+        return 0;
+    }
+    z = U_d0c0(a, 0x36);
+    cz = U_d0c0(c, 0x34);
+    t = z - cz + 0x8C;
+    us = m + t;
+    if (us > m * 2 + 0x118) {
+ret0:
+        return 0;
+    }
+    if ((s16)z > (s16)cz + 0x8C) {
+        H(a, 0x36) = cz + 0x8C;
+    } else if ((s16)z < (s16)cz - 0x8C) {
+        H(a, 0x36) = cz - 0x8C;
+    }
+    if ((s16)(U_d0c0(a, 0x2E) - (U_d0c0(c, 0x2C) - U_d0c0(e, 0x80))) < 0x104) {
+        return;
+    }
+    H(a, 0x2E) = U_d0c0(a, 0x2E) - 10;
+    H(a, 0x32) = ((func_80083E80(0x155) * 10) >> 12) + (U_d0c0(a, 0x32) + 4);
+    q = U_d0c0(a, 0x2E) - (U_d0c0(c, 0x2C) - U_d0c0(e, 0x80));
+    q = (func_80083E80(0x155) * q) >> 12;
+    ah = U_d0c0(a, 0x84);
+    top = (s16)(U_d0c0(W(e, 0xD0), 0x30) - U_d0c0(e, 0x84) - ah);
+    sa = ah;
+    k = q - 0xA4;
+    lim = H(c, 0x30) - k - sa;
+    if (top >= lim) {
+        func_80022C78(a);
+        H(a, 0x32) = U_d0c0(W(e, 0xD0), 0x30) - U_d0c0(e, 0x84) - U_d0c0(a, 0x84);
+    } else {
+        if (H(a, 0x32) < lim) {
+            return;
+        }
+        func_80022C78(a);
+        H(a, 0x32) = U_d0c0(c, 0x30) - (q - 0xA4) - U_d0c0(a, 0x84);
+    }
+}
+
 static inline s32 Sub250(s32 m)
 {
     return m - 0xFA;
