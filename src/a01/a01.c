@@ -11,7 +11,61 @@ typedef struct {
     s32 *p1;
 } PairOwner;
 
-INCLUDE_ASM("asm/a01/nonmatchings/a01", func_80109F7C);
+typedef struct { u8 pad[0x58]; s16 h58; u8 pad2[0x140 - 0x5A]; s16 h140; s16 h142; u8 pad3[0x16B - 0x144]; u8 b16B; } TS_6cff;
+#define H(p, o) (*(s16 *)((u8 *)(p) + (o)))
+#define U(p, o) (*(u16 *)((u8 *)(p) + (o)))
+extern u8 D_800BF808_1760[];
+extern u8 D_1F800137;
+extern u8 *D_1F800138_5432;
+extern s32 D_1F800184;
+extern s16 D_1F800210;
+
+void func_80109F7C(u8 *a)
+{
+    u8 *g;
+    u8 *e;
+    s32 v;
+    u8 *p;
+    u8 k;
+    u8 t;
+
+    func_8006F0E4(a);
+    a[1] = 1;
+    g = D_800BF808_1760;
+    if (g[0xE] != 0 && (k = g[0xF]) == 2) {
+        func_80042354(1, 1);
+        D_1F800184 = 0;
+        a[0x16B] = 8;
+        ((TS_6cff *)a)->h140 = 0x400;
+        D_1F800210 = 0x400;
+        ((TS_6cff *)a)->h142 = 0;
+        ((TS_6cff *)a)->h58 = 0;
+        H(D_1F800138_5432, 0x4C) = 3;
+        H(D_1F800138_5432, 0x4E) = 1;
+        g[0x10] = k;
+        func_80054198(a);
+        func_80055284(a);
+        func_80054D14(a, 2, 0);
+    } else {
+        func_80055D5C(a);
+        H(a, 0x142) = 0;
+        H(a, 0x58) = 0;
+        func_80054198(a);
+        func_80055284(a);
+        func_80054D14(a, 2, 0);
+        e = (u8 *)&D_800BF870;
+        if (U(e, 0x5E6) & 2) {
+            t = e[1];
+            if ((u32)(t - 7) < 7 || (u32)(t - 0xF) < 7) {
+                D_1F800137 = 2;
+            }
+            a[4] = 4;
+            a[5] = 0x21;
+            a[6] = 0;
+        }
+    }
+    func_8003315C(a);
+}
 
 #define H(p, o) (*(s16 *)((u8 *)(p) + (o)))
 #define U(p, o) (*(u16 *)((u8 *)(p) + (o)))
@@ -62,7 +116,6 @@ s32 func_8010A0F0(u8 *a, u8 *b)
 }
 
 #define H(p, o) (*(s16 *)((u8 *)(p) + (o)))
-extern u8 D_1F800137;
 extern u8 D_800BF840;
 extern s16 D_1F80016C;
 extern s16 D_1F80016E;
@@ -324,12 +377,9 @@ s32 func_8010ACB8(s32 arg0, s32 arg1) {
 }
 
 typedef struct { u8 pad[0x140]; u16 h140; } TS;
-extern u8 D_800BF808_1760[];
 extern u8 D_800E7E80[];
 extern u8 D_800E8008[];
-extern s32 D_1F800184;
 extern u8 D_1F80019C;
-extern s16 D_1F800210;
 void func_8010BAA4(void);
 
 void func_8010AD08(void)
