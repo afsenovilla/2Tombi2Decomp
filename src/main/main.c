@@ -8780,7 +8780,58 @@ void f_UpdateEventNotificationPopupActor(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_ApplyActorSpriteUvOrientation);
+#define W_d230(o) (*(u16 *)(p + (o)))
+#define F(o) (*(u16 *)(f + (o)))
+
+void f_ApplyActorSpriteUvOrientation(u8 *p, u8 *f, s32 mode)
+{
+    switch (mode) {
+    case 0:
+        *(u32 *)(p + 0xC) = *(u32 *)f;
+        *(u32 *)(p + 0x14) = *(u32 *)(f + 4);
+        W_d230(0x1C) = F(8);
+        W_d230(0x24) = F(0xC);
+        return;
+    case 1:
+        W_d230(0xC) = F(4);
+        W_d230(0x14) = F(0);
+        W_d230(0x1C) = F(0xC);
+        W_d230(0x24) = F(8);
+        p[0xC]--;
+        p[0x14]--;
+        p[0x1C]--;
+        p[0x24]--;
+        break;
+    case 2:
+        W_d230(0xC) = F(8);
+        W_d230(0x14) = F(0xC);
+        W_d230(0x1C) = F(0);
+        W_d230(0x24) = F(4);
+        p[0xD]--;
+        p[0x15]--;
+        p[0x1D]--;
+        p[0x25]--;
+        break;
+    case 3:
+        W_d230(0xC) = F(0xC);
+        W_d230(0x14) = F(8);
+        W_d230(0x1C) = F(4);
+        W_d230(0x24) = F(0);
+        p[0xC]--;
+        p[0x14]--;
+        p[0xD]--;
+        p[0x15]--;
+        p[0x1C]--;
+        p[0x1D]--;
+        p[0x24]--;
+        p[0x25]--;
+        break;
+    default:
+        return;
+    }
+    W_d230(0x16) = F(6);
+    W_d230(0xE) = F(2);
+}
 
 typedef struct { s16 vx, vy, vz, pad; } SVec_B220;
 
