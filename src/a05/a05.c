@@ -5337,7 +5337,86 @@ void f_RunStaticExplosionMode0Cinematic(u8 *a)
 
 INCLUDE_ASM("asm/a05/nonmatchings/a05", f_UpdateStaticExplosionActorMode0);
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", f_UpdateStaticExplosionActorMode2);
+extern u8 D_800BF92B;
+extern u8 D_800BFA4D;
+extern u8 D_8013DFB8[];
+extern u8 D_8013E000[];
+extern u8 D_8013E028[];
+extern u8 D_8013E038[];
+extern u8 D_8013E0B0[];
+extern u8 D_8013E130[];
+extern u8 D_8013E1B0[];
+#define W(p,o) (*(s32 *)((u8 *)(p) + (o)))
+
+void f_UpdateStaticExplosionActorMode2(u8 *a) {
+    s32 s = a[5];
+    switch (s) {
+    case 0:
+        if (func_8007778C(a) == 0) return;
+        if (a[0x2B] != 3) break;
+        func_80042354(1, 3);
+        {
+        u8 *g = (u8 *)D_800BF808_c1f7;
+        if (W(g,0x48) & 7) {
+            W(g,0x48) &= 0x7FFFFFFF;
+            func_80040D68(a, D_8013DFB8);
+            a[6] = 2;
+        } else {
+            func_80040D68(a, D_8013E000);
+            a[6] = 0;
+        }
+        }
+        a[0x70] = 2;
+        a[5]++;
+        break;
+    case 1:
+        a[1] = s;
+        func_80077E7C(a);
+        func_80041098(a);
+        if (a[0x70] != 0xFF) break;
+        switch (a[6]) {
+        case 0:
+            if (D_800BF92B == 0xFF) {
+                a[0x7A] = 0x11;
+                func_80040D68(a, D_8013E028);
+                a[6] = s;
+            } else {
+                if (D_800BF92B == 0) {
+                    func_80040D68(a, D_8013E038);
+                } else {
+                    a[0x7A] = 6;
+                    func_80040D68(a, D_8013E028);
+                }
+                a[6] = 1;
+            }
+            a[0x70] = 2;
+            break;
+        case 1:
+            a[5] = 0;
+            break;
+        case 2:
+            {
+            u8 *g = (u8 *)D_800BF808_c1f7;
+            if (W(g,0x48) & 7) {
+                W(g,0x48) |= 0x10;
+                D_800BF9EB = 0;
+                func_80040D68(a, D_8013E0B0);
+            } else {
+                if ((D_800BFA4D & 7) == 7) {
+                    func_80040D68(a, D_8013E130);
+                } else {
+                    func_80040D68(a, D_8013E1B0);
+                }
+                a[6] = 1;
+            }
+            a[0x70] = 2;
+            }
+            break;
+        }
+        break;
+    }
+    func_8004190C(a);
+}
 
 extern u8 D_8013B3B4[];
 extern u8 D_8013B7A4[];
