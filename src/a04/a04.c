@@ -9990,7 +9990,40 @@ void func_8012F298(void *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", func_8012F32C);
+s32 func_8012F32C(u8 *a) {
+    s32 t;
+    switch (a[7]) {
+    case 0:
+        if (func_80077768(H(a, 0x6C), H(a, 0x56), 1) != 0) {
+            return 2;
+        }
+        if (a[0xBE] != 0) {
+            H(a, 0x50) = -0x80;
+            H(a, 0x6C) = UH(a, 0x56) - 0x800;
+        } else {
+            H(a, 0x50) = 0x80;
+            H(a, 0x6C) = UH(a, 0x56) + 0x800;
+        }
+        a[7]++;
+    case 1:
+        t = UH(a, 0x56) + UH(a, 0x50);
+        UH(a, 0x56) = t;
+        if (a[0xBE] != 0) {
+            if ((s16)t > H(a, 0x6C)) {
+                break;
+            }
+            return 1;
+        }
+        if ((s16)t >= H(a, 0x6C)) {
+            return 1;
+        }
+        break;
+    default:
+        goto rs_ret;
+    }
+rs_ret:
+    return 0;
+}
 
 INCLUDE_ASM("asm/a04/nonmatchings/a04", func_8012F41C);
 
