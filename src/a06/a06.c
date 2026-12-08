@@ -1394,7 +1394,37 @@ void func_801113EC(u8 *a, u8 *b) {
     }
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_8011146C);
+#define UH(p, o) (*(u16 *)((u8 *)(p) + (o)))
+
+s32 func_8011146C(u8 *a, u8 *b, u8 *c)
+{
+    s16 dx = UH(a, 0x2E) - UH(c, 0x2C);
+    s16 dz = UH(a, 0x36) - UH(c, 0x34);
+    s32 v;
+    s32 t;
+
+    if ((u16)func_80084080(dx * dx + dz * dz) > H(a, 0x80) + 0x244) {
+        return 0;
+    }
+    t = (func_80083E80(H(c, 8)) * dx) >> 12;
+    if (H(a, 0x32) < (s16)(UH(c, 0x30) - t - (UH(a, 0x84) + 0x50))) {
+        return 0;
+    }
+    if (H(b, 0x72) != 0) {
+        return 1;
+    }
+    b[0x29] = 4;
+    v = 0x800;
+    if (a[0x5E] != 0) {
+        v = 0x1200;
+    }
+    if (dz > 0) {
+        H(b, 0x48) = -v;
+    } else {
+        H(b, 0x48) = v;
+    }
+    return 1;
+}
 
 s32 func_8011159C(u8 *a, u8 *p, s16 r, s32 f)
 {
