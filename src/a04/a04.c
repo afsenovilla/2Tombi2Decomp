@@ -12242,7 +12242,132 @@ void func_8013D040(u8 *a) {
     }
 }
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", func_8013D0F8);
+extern s32 D_80143D2C;
+extern s32 D_80143D30;
+#define T2_lddp(r0) __asm__ volatile("mtc2 %0, $8" : : "r"(r0))
+#define T2_ldrgb(r0) __asm__ volatile("mtc2 %0, $6" : : "r"(r0))
+#define T2_dpcs() __asm__ volatile("nop; nop; .word 0x4A780010")
+#define T2_strgb(r0) __asm__ volatile("swc2 $22, 0( %0 )" : : "r"(r0) : "memory")
+static inline void FogVertex(u32 *col, s32 z)
+{
+    u32 rgb = *col;
+    s32 k = z - D_80143D2C;
+
+    if (k < 0) {
+        k = 0;
+    } else {
+        k = (k << 12) / (D_80143D30 - D_80143D2C);
+        if (k > 0x1000) {
+            k = 0x1000;
+        } else if (k < 0) {
+            k = 0;
+        }
+    }
+    T2_lddp(k);
+    T2_ldrgb(rgb);
+    T2_dpcs();
+    T2_strgb(col);
+}
+
+u32 *func_8013D0F8(u32 *f, u32 *ot, s32 n)
+{
+    s32 sz[3];
+    s32 *otz = (s32 *)0x1F800004;
+    T2PolyGT3 *p = D_800BF544;
+    s32 *flg = (s32 *)0x1F800000;
+    u32 c;
+    u32 mode;
+    s32 a, b, e;
+    u32 *o;
+
+    while (n-- != 0) {
+        T2_ldv3t(f);
+        p->rgb0 = f[0];
+        T2_rtpt();
+        p->uv0 = f[2];
+        p->uv1 = f[3];
+        T2_stflg(flg);
+        if (*flg >= 0) {
+            T2_nclip();
+            c = f[1];
+            p->rgb1 = c & 0xFFF0F0F0;
+            T2_stopz(flg);
+            if (*flg > 0) {
+do {
+                T2_stsxy3_gt3(p);
+} while (0);
+                if ((p->x0 < 320 || p->x1 < 320 || p->x2 < 320) &&
+                    (p->y0 < 240 || p->y1 < 240 || p->y2 < 240)) {
+                    p->rgb2 = (c << 4) & 0xFFF0F0F0;
+                    T2_stsz1(&sz[0]);
+                    T2_stsz2(&sz[1]);
+                    T2_stsz3(&sz[2]);
+                    mode = (c >> 24) & 3;
+                    switch (mode) {
+                    case 1:
+                        a = sz[0];
+                        b = sz[1];
+                        if (b < a) {
+                            e = sz[2];
+                            if (e < a) {
+                                e = a;
+                            }
+                            *otz = e >> 2;
+                        } else {
+                            e = sz[2];
+                            if (e < b) {
+                                e = b;
+                            }
+                            *otz = e >> 2;
+                        }
+                        break;
+                    case 2:
+                        a = sz[0];
+                        b = sz[1];
+                        if (a < b) {
+                            e = sz[2];
+                            if (a < e) {
+                                e = a;
+                            }
+                            *otz = e >> 2;
+                        } else {
+                            e = sz[2];
+                            if (b < e) {
+                                e = b;
+                            }
+                            *otz = e >> 2;
+                        }
+                        break;
+                    default:
+                        T2_avsz3();
+                        T2_stotz(otz);
+                        break;
+                    }
+                    e = *otz >> 10;
+                    *otz = (*otz >> e) + (e << 9);
+                    if ((u32)(*otz - 4) >= 0x7FC) {
+                        *otz = -1;
+                    }
+                    if (*otz >= 0) {
+                        FogVertex(&p->rgb0, sz[0]);
+                        FogVertex(&p->rgb1, sz[1]);
+                        FogVertex(&p->rgb2, sz[2]);
+                        p->uv2 = ((u16 *)f)[0x11];
+                        do {
+                            o = ot + *otz;
+                            p->tag = *o | 0x09000000;
+                            *o = (u32)p;
+                        } while (0);
+                        p++;
+                    }
+                }
+            }
+        }
+        f += 9;
+    }
+    D_800BF544 = p;
+    return f;
+}
 
 #define T2_ldv3t(r0)                                                                                                   \
     __asm__ volatile("lwc2 $0, 0x10(%0);"                                                                              \
@@ -12294,32 +12419,10 @@ INCLUDE_ASM("asm/a04/nonmatchings/a04", func_8013D0F8);
 #define T2_stsxy3_gt4(r0)                                                                                              \
     __asm__ volatile("swc2 $12, 8( %0 );" "swc2 $13, 20( %0 );" "swc2 $14, 32( %0 )" : : "r"(r0) : "memory")
 #define T2_stsz0(r0) __asm__ volatile("swc2 $16, 0( %0 )" : : "r"(r0) : "memory")
-extern s32 D_80143D2C;
-extern s32 D_80143D30;
 #define T2_lddp(r0) __asm__ volatile("mtc2 %0, $8" : : "r"(r0))
 #define T2_ldrgb(r0) __asm__ volatile("mtc2 %0, $6" : : "r"(r0))
 #define T2_dpcs() __asm__ volatile("nop; nop; .word 0x4A780010")
 #define T2_strgb(r0) __asm__ volatile("swc2 $22, 0( %0 )" : : "r"(r0) : "memory")
-static inline void FogVertex(u32 *col, s32 z)
-{
-    u32 rgb = *col;
-    s32 k = z - D_80143D2C;
-
-    if (k < 0) {
-        k = 0;
-    } else {
-        k = (k << 12) / (D_80143D30 - D_80143D2C);
-        if (k > 0x1000) {
-            k = 0x1000;
-        } else if (k < 0) {
-            k = 0;
-        }
-    }
-    T2_lddp(k);
-    T2_ldrgb(rgb);
-    T2_dpcs();
-    T2_strgb(col);
-}
 u32 *func_8013D568(u32 *f, u32 *ot, s32 n)
 {
     s32 sz[4];
