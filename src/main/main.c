@@ -14381,7 +14381,59 @@ s32 f_FormatPopupPayloadPage(u8 *out, u16 *tok, s16 page)
     return (s16)f_MeasureEncodedMessageLine(start, 0);
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_AppendPopupDisplayEntry);
+typedef struct { u8 *src; u16 tok[14]; } Req_AP;
+typedef struct { s16 x; s16 y; s16 w; s16 h; u8 idx; u8 pages; u8 st; u8 tm; s16 c; s16 e; u8 text[0x2D]; u8 next[0x2F]; Req_AP req; } Ent_AP;
+typedef struct { u8 a; u8 st; s16 pad2; s16 t; s16 pad6; s16 count; s16 pending; Ent_AP e[1]; } Mgr_AP;
+
+void f_AppendPopupDisplayEntry(Mgr_AP *m, Req_AP *q)
+{
+    Ent_AP *e = &m->e[m->count];
+    u8 buf[0x30];
+    s16 w;
+    s32 r;
+    s16 ww;
+    u8 *src;
+
+    f_ResetPopupDisplayEntry(e);
+    w = 0;
+    if (q->src == 0) {
+        src = buf;
+        e->pages = 0;
+        r = f_FormatPopupPayloadPage(src, q->tok, 2);
+        w = r;
+        if ((s16)r != 0) {
+            e->pages++;
+        }
+        r = f_FormatPopupPayloadPage(src, q->tok, 1);
+        if (w < (s16)r) {
+            w = r;
+        }
+        if ((s16)r != 0) {
+            e->pages++;
+        }
+        r = f_FormatPopupPayloadPage(src, q->tok, 0);
+        if (w < (s16)r) {
+            w = r;
+        }
+        if ((s16)r != 0) {
+            e->pages++;
+        }
+    } else {
+        src = q->src;
+        e->pages = f_MeasureEncodedMessageBlock(src, &w);
+    }
+    f_CopyEncodedMessageSegment(e->text, src);
+    e->req = *q;
+    ww = w;
+    if (ww & 1) {
+        ww++;
+    }
+    e->x = 0xA0 - ww / 2;
+    e->y = 0x8C;
+    e->w = ww;
+    e->h = 8;
+    m->count++;
+}
 
 void f_PromoteNextPopupRequest(u8 *m)
 {
