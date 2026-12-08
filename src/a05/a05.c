@@ -7209,7 +7209,44 @@ void f_RunKujaraWashingShedUnlockDialogue(u8 *p)
     }
 }
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", f_BeginKujaraWashingMinigameTravel);
+extern s16 D_1F800190;
+extern u16 D_1F800194;
+
+s32 f_BeginKujaraWashingMinigameTravel(u8 *a) {
+    u8 *g = D_800E7E80;
+    u8 *q;
+    u8 *s;
+    switch (a[7]) {
+    case 0:
+        a[7] = 1;
+        func_80042310();
+        D_1F800137 = 2;
+        D_800BF80F = 2;
+        D_1F800190 = 0;
+        g[5] = 0;
+        g[6] = 0;
+        g[7] = 0;
+        break;
+    case 1:
+        D_1F800190 = 0x20;
+        if (D_800BF80F == 0) {
+            a[6]++;
+            q = D_1F800138_5432;
+            H(q, 0x4C) = 6;
+            H(q, 0x4E) = 0;
+            s = (u8 *)&D_800BF870;
+            s[0x10] = 1;
+            s[0x153] = 0x80;
+            s[0x159] = 0;
+            D_1F800194 = UH(g, 0x16E);
+            return 1;
+        }
+        break;
+    default:
+        return 0;
+    }
+    return 0;
+}
 
 extern u8 D_8013E820[];
 void f_RunWashTheKujaraEventStartDialogue(u8 *p)
