@@ -12498,7 +12498,44 @@ s32 func_80137A90(u8 *a)
     return 0;
 }
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_80137B18);
+void func_80137B18(u8 *a, s32 idx, s32 kind) {
+    s32 pos[3];
+    s16 v[3];
+
+    if (a[1] == 0) {
+        return;
+    }
+    switch (kind) {
+    case 0:
+        UH(pos, 2) = UH(a, 0x2E);
+        UH(pos, 10) = UH(a, 0x36);
+        UH(pos, 6) = UH(W_d1fb(&a[idx << 2], 0xC0), 0x30);
+        func_80074590(0x1B, 0, 0);
+        func_800315D4(pos);
+        break;
+    case 1:
+        v[0] = UH(a, 0x2E);
+        v[2] = UH(a, 0x36);
+        v[1] = UH(a, 0x7A);
+        func_8011BD98(8, v, 0xA);
+        func_80074590(7, 7, -0x28);
+        break;
+    case 2:
+        v[0] = UH(a, 0x2E);
+        v[2] = UH(a, 0x36);
+        v[1] = UH(a, 0x7A);
+        func_8011BD98(8, v, 0xA);
+        func_80074590(7, 7, -0x28);
+        break;
+    case 3:
+        v[0] = UH(W_d1fb(&a[idx << 2], 0xC0), 0x2C);
+        v[2] = UH(W_d1fb(&a[idx << 2], 0xC0), 0x34);
+        v[1] = UH(a, 0x7A);
+        func_8011BD98(8, v, 0x10);
+        func_80074590(7, 7, -0x28);
+        break;
+    }
+}
 
 #define P0(p) (*(u8 **)((u8 *)(p) + 0xC0))
 #define FOLLOW(a, o)                       \
