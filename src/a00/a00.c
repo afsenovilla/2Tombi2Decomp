@@ -13830,7 +13830,60 @@ void f_HandleSingleSegmentSwingActor(u8 *a)
 
 INCLUDE_ASM("asm/a00/nonmatchings/a00", f_HandleA00TwoPartReactiveSceneryActor);
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_DrawNetBridgeStrip);
+void f_DrawNetBridgeStrip(u8 *a, s16 len)
+{
+    ColumnPrim p;
+    ColumnVec v[4];
+    s32 step;
+    s32 i;
+    s32 n;
+    s32 r;
+    s32 w;
+    s16 ww;
+    u16 t0, t1, t2, t3;
+
+    ww = H_f12c(a, 0x6C);
+    step = 0x78;
+    p.code = 0x2D;
+    n = len / step;
+    r = len % step;
+    p.tpage = U(a, 0x60);
+    p.clut = U(a, 0x62);
+    t0 = U(a, 0x64);
+    t1 = U(a, 0x66);
+    t2 = U(a, 0x68);
+    t3 = U(a, 0x6A);
+    p.r0 = 0x80;
+    p.g0 = 0x80;
+    p.b0 = 0x80;
+    w = ww / 2;
+    v[0].vx = -w;
+    v[1].vx = w;
+    v[2].vx = -w;
+    v[3].vx = w;
+    v[0].vy = 0;
+    v[1].vy = 0;
+    v[2].vy = -0x78;
+    v[3].vy = -0x78;
+    v[0].vz = 0;
+    v[1].vz = 0;
+    v[2].vz = 0;
+    v[3].vz = 0;
+    p.uv0 = t0;
+    p.uv1 = t1;
+    p.uv2 = t2;
+    p.uv3 = t3;
+    for (i = 0; i < n; i++) {
+        func_8003B320(&p, v, -8);
+        v[0].vy -= step;
+        v[1].vy -= step;
+        v[2].vy -= step;
+        v[3].vy -= step;
+    }
+    v[2].vy = v[0].vy - r;
+    v[3].vy = v[1].vy - r;
+    func_8003B320(&p, v, -8);
+}
 
 INCLUDE_ASM("asm/a00/nonmatchings/a00", f_DrawNetBridgeSupportStrips);
 
