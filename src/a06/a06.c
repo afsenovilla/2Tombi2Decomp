@@ -12325,7 +12325,83 @@ s32 f_GrantSnowFireflyBoxItem(void) {
     return 1;
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_8013B438);
+extern u8 D_800BF9D4;
+#define UH(p,o) (*(u16 *)((u8 *)(p) + (o)))
+
+void func_8013B438(u8 *a) {
+    s32 s = a[4];
+    switch (s) {
+    case 0:
+        a[4] = 1;
+        W_bd21(a,0x3C) = D_800ECF80;
+        a[0xD] = 0;
+        H(a,0x5A) = 0;
+        a[0xB] = 0x10;
+        a[8] = 0;
+        H(a,0x5C) = 0;
+        a[0x5E] = 1;
+        a[3] = 4;
+        func_80077B38(a, D_8014CEF0, 0xA);
+        a[0x47] = 0;
+        func_8004766C(a);
+        H(a,0x80) = 0x1E;
+        H(a,0x82) = 0x3C;
+        H(a,0x84) = 0x3C;
+        H(a,0x86) = 0x5A;
+        a[0] = 1;
+        H(a,0x4A) = 0;
+        a[5] = 1;
+        a[6] = 2;
+        H(a,0x60) = 0;
+        H(a,0x64) = H(a,0x32);
+        break;
+    case 1:
+        func_80077B5C(a);
+        func_8004766C(a);
+        H(a,0x32) = UH(a,0x64) + (func_80083E80(H(a,0x4A)) >> 6);
+        H(a,0x4A) += 0x40;
+        func_8007778C(a);
+        switch (H(a,0x60)) {
+        case 0:
+            if (a[1] == 0) {
+                H(a,0x60)++;
+                H(a,0x62) = 0x5A;
+            }
+            break;
+        case 1:
+            if (a[1] != 0) {
+                H(a,0x60) = 0;
+            } else if (--H(a,0x62) < 0) {
+                D_800BF9D4 = 0;
+                a[4] = 3;
+            }
+            break;
+        }
+        break;
+    case 2:
+        switch (a[5]) {
+        case 0:
+        case 1:
+            break;
+        case 2:
+        case 3:
+            {
+            u8 *g = (u8 *)&D_800BF870;
+            g[0x164] = 0;
+            g[0xC6] |= 0x10;
+            func_8004D4C4(0x43, 1);
+            func_8004B0D8(a);
+            a[4] = 3;
+            }
+            break;
+        }
+        func_8007778C(a);
+        break;
+    case 3:
+        func_8007A624(a);
+        break;
+    }
+}
 
 void func_8013B438();
 s32 func_8013B668(u8 *a) {
