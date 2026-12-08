@@ -12849,7 +12849,57 @@ INCLUDE_ASM("asm/a05/nonmatchings/a05", func_801376F4);
 
 INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8013788C);
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_80137A50);
+extern u8 D_8013FA1C[];
+/* sets the uniform scale of the sprite and draws it, inlined */
+static inline void func_80137A50_draw(u8 *b, s32 v)
+{
+    s32 w = v << 16;
+    v |= 0x1000;
+    *(s32 *)(b + 0x50) = w | v;
+    func_8002B278(b);
+}
+
+void func_80137A50(u8 *a) {
+    s16 *p = (s16 *)(a + 0x50);
+    s32 r;
+    s16 ang;
+    s16 v;
+    u8 c;
+
+    switch (a[4]) {
+    case 0:
+        *(u8 **)(a + 0x3C) = D_8013FA1C;
+        SW(0x48) = 0;
+        SW(0x4C) = 0;
+        SH(0x44) = 0;
+        SW(0x54) = 0;
+        a[0x29] = 0;
+        SH(0x32) = -4;
+        r = func_8009A450();
+        ang = r;
+        r = (func_8009A450() & 3) + 1;
+        p[5] = (func_80083F50(ang) * r) >> 12;
+        p[6] = (func_80083E80(ang) * r) >> 12;
+        a[4] = 1;
+        a[5] = 0x40;
+    case 1:
+        c = a[5];
+        a[5] += 0xFF;
+        if (c == 0) {
+            a[4] = 2;
+            break;
+        }
+        SH(0x2C) += p[5];
+        SH(0x30) += p[6];
+        SW(0x54) += 0x40;
+        func_80137A50_draw(a, (s16)((func_80083E80((u32)SW(0x54) >> 2) >> 8) + 1));
+        break;
+    case 2:
+    case 3:
+        func_8007A624(a);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/a05/nonmatchings/a05", func_80137BDC);
 
