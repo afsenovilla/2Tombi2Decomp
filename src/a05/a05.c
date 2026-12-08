@@ -12089,7 +12089,33 @@ void f_UpdateWhosTheLiarRoundMarkerActor(void *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", f_SpawnWhosTheLiarRoundMarkerActor);
+extern void f_UpdateWhosTheLiarRoundMarkerActor();
+
+u8 *f_SpawnWhosTheLiarRoundMarkerActor(u8 *o, u8 k, u8 x, u8 y) {
+    u8 *e = func_8007A980(0, 3, 1);
+    if (e != NULL) {
+        switch (k) {
+        case 8:
+            e[3] = 0;
+            break;
+        case 2:
+            e[3] = 1;
+            break;
+        case 4:
+            e[3] = 2;
+            break;
+        case 1:
+            e[3] = 3;
+            break;
+        }
+        H(e, 0x80) = x;
+        H(e, 0x82) = y;
+        *(void (**)())(e + 0x1C) = f_UpdateWhosTheLiarRoundMarkerActor;
+        P(e, 0x10) = o;
+        e[0x28] |= 0x80;
+    }
+    return e;
+}
 
 extern u8 D_800BFA08;
 void func_8013466C(void *arg0);
