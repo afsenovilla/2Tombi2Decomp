@@ -4853,7 +4853,48 @@ void func_8011A8B8(u8 *a) {
     }
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_8011A974);
+#define SH(o) (*(s16 *)(a + (o)))
+#define UH_1ff1(o) (*(u16 *)(a + (o)))
+
+void func_8011A974(u8 *a) {
+    u8 *p = *(u8 **)(a + 0x10);
+    u8 *m;
+    s16 *g;
+    s32 dx, dy, dz;
+    if (p[0x5E] != 0) {
+        a[4] = 3;
+        return;
+    }
+    if ((a[1] = p[1]) == 0) {
+        func_8007778C(a);
+    }
+    if (a[1] == 0) {
+        return;
+    }
+    g = D_1F8000D0_4c1c;
+    m = *(u8 **)(p + 0xC0) + 0x18;
+    dx = g[0x14] >> 8;
+    dy = g[0x15] >> 8;
+    dz = g[0x16] >> 8;
+    SH(0x60) = SH(0x66) = *(u16 *)(m + 0x14) - ((*(s16 *)(m + 2) * 3) >> 6);
+    SH(0x62) = SH(0x68) = *(u16 *)(m + 0x18) - ((*(s16 *)(m + 8) * 3) >> 6);
+    SH(0x64) = SH(0x6A) = *(u16 *)(m + 0x1C) - ((*(s16 *)(m + 0xE) * 3) >> 6);
+    SH(0x6C) = SH(0x72) = *(u16 *)(p + 0x60);
+    SH(0x6E) = SH(0x74) = *(u16 *)(p + 0x62);
+    SH(0x70) = SH(0x76) = *(u16 *)(p + 0x64);
+    SH(0x60) -= dx;
+    SH(0x62) -= dy;
+    SH(0x64) -= dz;
+    SH(0x66) += dx;
+    SH(0x68) += dy;
+    SH(0x6A) += dz;
+    SH(0x6C) -= dx;
+    SH(0x6E) -= dy;
+    SH(0x70) -= dz;
+    SH(0x72) += dx;
+    SH(0x74) += dy;
+    SH(0x76) += dz;
+}
 
 /* func_8011AD3C, inlined */
 static inline void func_8011AD3C_inl(void *arg0) {
