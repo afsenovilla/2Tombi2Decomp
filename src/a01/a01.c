@@ -938,7 +938,73 @@ s32 func_8010C008(u8 *a, u8 *b, u8 *c) {
 
 INCLUDE_ASM("asm/a01/nonmatchings/a01", func_8010C2EC);
 
-INCLUDE_ASM("asm/a01/nonmatchings/a01", func_8010C498);
+extern u8 *D_1F800080_ddd3;
+extern s32 D_1F800084;
+extern s32 D_1F80008C;
+extern u8 **D_1F800140;
+extern u8 D_1F800146;
+extern u8 **D_1F80014C;
+extern u8 D_1F800152;
+
+u8 *func_8010C498(void)
+{
+    u8 **p = D_1F800140;
+    u8 *g;
+    u8 *b;
+    s32 v;
+
+    D_1F800080_ddd3 = NULL;
+    D_1F800182_5650 = D_1F800146;
+    D_1F800084 = 0x7FFF;
+    g = D_800E7E80;
+    while (D_1F800182_5650 != 0) {
+        b = *p++;
+        D_1F800182_5650--;
+        if (b[0] & 1) {
+            if (b[0xC] == 9) {
+                if (b[2] == 0x17) {
+                    if (func_8002300C(g, b, H(b, 0x80) * 3 / 2) != 0) {
+                        D_1F800182_5650 = 0;
+                        D_1F800080_ddd3 = b;
+                        b[0x2B] = 2;
+                    }
+                }
+            } else {
+                if (b[2] != 0x19 && b[2] != 0x10) {
+                    continue;
+                }
+                if (b[2] == 0x19) {
+                    if (b[0xBF] != 0) {
+                        continue;
+                    }
+                } else if (b[0x5E] != 0) {
+                    continue;
+                }
+                if (func_8002300C(g, b, H(b, 0x80) + 0x190) != 0) {
+                    if (D_1F80008C < D_1F800084) {
+                        D_1F800084 = D_1F80008C;
+                        D_1F800080_ddd3 = b;
+                    }
+                }
+            }
+        }
+    }
+    if (D_1F800080_ddd3 != NULL) {
+        return D_1F800080_ddd3;
+    }
+    p = D_1F80014C;
+    D_1F800182_5650 = D_1F800152;
+    while (D_1F800182_5650 != 0) {
+        b = *p++;
+        D_1F800182_5650--;
+        if ((b[0] & 1) && b[2] == 0x32 && func_8002300C(g, b, H(b, 0x80)) != 0) {
+            D_1F800080_ddd3 = b;
+            D_1F800182_5650 = 0;
+            b[0x2B] = 2;
+        }
+    }
+    return D_1F800080_ddd3;
+}
 
 extern u8 D_800BF808_1760[];
 extern s16 D_800BF83A;
@@ -1887,7 +1953,6 @@ void func_80110430(u8 *a, u8 *b) {
     }
 }
 
-extern u8 *D_1F800080_ddd3;
 extern s16 D_1F800166;
 extern s16 D_1F800190;
 void func_80110504(u8 *a, u8 *b) {
@@ -1954,8 +2019,6 @@ void func_80110694(u8 *a, u8 *b) {
     a[0x29] = 1;
 }
 
-extern s32 D_1F800084;
-extern s32 D_1F80008C;
 void func_80110788(u8 *a, u8 *b) {
     u8 v;
 
