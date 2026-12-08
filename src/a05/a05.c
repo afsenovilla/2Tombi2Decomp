@@ -8215,9 +8215,63 @@ INCLUDE_ASM("asm/a05/nonmatchings/a05", func_80124FE4);
 
 INCLUDE_ASM("asm/a05/nonmatchings/a05", f_UpdateKujaraWashingLaunchMotion);
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_80125560);
-
+#define U_0cc7(p, o) (*(u16 *)((p) + (o)))
+#define S(p, o) (*(s16 *)((p) + (o)))
+#define W_c789(p, o) (*(s32 *)((p) + (o)))
+#define E16(o) MEMBER_AT(u16, D_800E8008, o)
+extern s32 D_800BF854;
 extern u16 D_1F8000EE;
+extern u16 D_8013EE74[][3];
+
+void func_80125560(u8 *a)
+{
+    u16 *p;
+    s32 dx, dy, dz;
+    s32 n; u16 (*tb)[3]; s32 i;
+    u16 z;
+
+    switch (a[6]) {
+    case 0:
+        a[6] = 1;
+        i = D_800BF854;
+        tb = D_8013EE74;
+        p = tb[i];
+        S(a, 0x7A) = p[0] - 0x1C2;
+        S(a, 0x7C) = p[1] - 0xE1;
+        S(a, 0x7E) = p[2];
+        S(a, 0x40) = 0x2D;
+        S(a, 0x4E) = ((S(a, 0x7A) - S(a, 0x2E)) << 4) / S(a, 0x40);
+        S(a, 0x50) = ((S(a, 0x7C) - S(a, 0x32)) << 4) / S(a, 0x40);
+        S(a, 0x52) = ((S(a, 0x7E) - S(a, 0x36)) << 4) / S(a, 0x40);
+        break;
+    case 1:
+        if (--S(a, 0x40) == 0) {
+            S(a, 0x40) = 0xA;
+            a[6]++;
+        }
+        W_c789(a, 0x2C) += S(a, 0x4E) << 12;
+        W_c789(a, 0x30) += S(a, 0x50) << 12;
+        W_c789(a, 0x34) += S(a, 0x52) << 12;
+        break;
+    case 2:
+        if (--S(a, 0x40) == 0) {
+            a[6] = 0;
+            a[5]++;
+        }
+        break;
+    }
+    if ((D_1F80017C_0fe7 & 7) == 0) {
+        func_80074590(0x93, 0, 0);
+    }
+    E16(0x3A) = U_0cc7(a, 0x2E);
+    E16(0x3E) = U_0cc7(a, 0x32);
+    E16(0x42) = U_0cc7(a, 0x36);
+    E16(0x6C) = -D_1F8000EE;
+    E16(0x6E) = 0x80;
+    E16(0x70) = 0;
+    a[1] = 0;
+}
+
 #define PC(a,i) (((u8 **)((a) + 0xC0))[i])
 void func_801257E8(u8 *a) {
     s32 i;
@@ -8484,7 +8538,6 @@ INCLUDE_ASM("asm/a05/nonmatchings/a05", func_801269B8);
 void func_80126AB4(void) {
 }
 
-extern s32 D_800BF854;
 void func_80126ABC(u8 *a, s32 k)
 {
     u8 *e = D_800E8008;
