@@ -4998,7 +4998,33 @@ void func_80119B64(u8 *a) {
     M2C_FIELD(a, s16 *, 0x60) = 150;
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_80119BF0);
+#define P_7be1(p, o) (*(u8 **)((u8 *)(p) + (o)))
+
+void func_80119BF0(u8 *a) {
+    u8 *b = P_7be1(a, 0x10);
+    switch (a[5]) {
+    case 0:
+        if (b[0x5E] == 1) {
+            a[5] = 1;
+        }
+        break;
+    case 1:
+        UH(a, 0x60) -= 10;
+        UH(a, 0x7C) -= 0x200;
+        a[0x18] += 0x10;
+        a[0x19] += 0x10;
+        a[0x1A] += 0x10;
+        if (a[0x18] == 0) {
+            a[4] = 3;
+        }
+        break;
+    }
+    UH(a, 0x2E) = UH(b, 0x2E);
+    UH(a, 0x32) = UH(b, 0x32) - UH(a, 0x60);
+    UH(a, 0x36) = UH(b, 0x36);
+    a[1] = b[1];
+    func_80077B5C(a);
+}
 
 INCLUDE_ASM("asm/a06/nonmatchings/a06", func_80119CC0);
 
