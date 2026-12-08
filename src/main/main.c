@@ -12146,12 +12146,83 @@ void f_RunSetSharedScriptControlFlagCommand(u8 *actor)
     f_SetSharedScriptControlFlag(actor, actor[0x72]);
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_MoveTombaToScriptedCoordinate);
-
 extern u16 D_1F800190_b2e0;
 extern u16 D_1F800192;
 extern u16 D_1F80016C_4910;
 extern u16 D_1F80016E_cd4b;
+s32 f_TestWrappedAngleSide(s32 a, s32 b, s32 flip);
+
+s32 f_MoveTombaToScriptedCoordinate(u8 *a)
+{
+    u8 *g = src_InventoryEquippedWeapon;
+    s32 *c;
+
+    if (H_f12c(a, 0x74) == 0) {
+        c = (s32 *)(g + 0x2C);
+    } else {
+        c = (s32 *)(g + 0x34);
+    }
+    switch (a[0x78]) {
+    case 0:
+        if (H_f12c(a, 0x72) == 2) {
+            s16 dx, dz;
+
+            if (H_f12c(a, 0x74) == 0) {
+                dx = 0;
+                dz = U(a, 0x76) - U(g, 0x2E);
+            } else {
+                dz = 0;
+                dx = U(a, 0x76) - U(g, 0x36);
+            }
+            H_f12c(a, 0x72) = f_TestWrappedAngleSide((s16)ratan2(-dx, dz), H_f12c(g, 0x140), 0);
+        }
+        H_f12c(a, 0x64) = U(a, 0x76) - U(c, 2);
+        if (H_f12c(a, 0x64) == 0) {
+            return 1;
+        }
+        {
+            s32 u = U(a, 0x72);
+
+            D_1F800190_b2e0 = 0;
+            g[5] = 0x1F;
+            g[6] = 0;
+            D_1F800192 = u;
+        }
+        a[0x78]++;
+        break;
+    case 1:
+        {
+            s32 t;
+            s32 b;
+
+            if (H_f12c(a, 0x64) > 0) {
+                t = H_f12c(a, 0x76);
+                b = H_f12c(c, 2) < t;
+            } else {
+                b = H_f12c(c, 2);
+                t = H_f12c(a, 0x76);
+                b = t < b;
+            }
+            if (!b) {
+                *c = t << 16;
+                H_f12c(g, 0x44) = 0;
+                D_1F800190_b2e0 = 0;
+                return 1;
+            }
+        }
+    move:
+        if (H_f12c(a, 0x72) == 0) {
+            D_1F800190_b2e0 = D_1F80016C_4910;
+        } else {
+            D_1F800190_b2e0 = D_1F80016E_cd4b;
+        }
+        break;
+    default:
+        return 0;
+    }
+    return 0;
+}
+
 s32 f_RunSetWeaponlessInteriorStateCommand(u8 *a, s32 k)
 {
     s32 one = 1;
