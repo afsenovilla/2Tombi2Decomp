@@ -11285,7 +11285,35 @@ s32 f_TurnTombaTowardScriptActor(u8 *p)
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_StartCooperativeWorker);
+typedef struct { u8 pad[0x56]; s16 h56; } ScwW;
+extern u16 D_801FE070;
+extern u8 D_1F80019B_e707;
+extern u16 D_1F800198;
+extern ScwW *D_1F800138_0205;
+
+void f_StartCooperativeWorker(void (*entry)(), u8 b, u8 c, s32 mode)
+{
+    u8 *w;
+
+    while (*(u16 *)0x801FE070 != 0) {
+        f_YieldCurrentCooperativeWorker(1);
+    }
+    f_CloseCooperativeWorkerThread(2);
+    w = (u8 *)0x801FE070;
+    w[0x6D] = c; w[0x6E] = b;
+    *(volatile u8 *)&D_1F80019B_e707 = 0;
+    f_OpenCooperativeWorkerThread(1, entry);
+    if (mode != 1) {
+        D_1F800138_0205->h56 = rand();
+        while (D_1F80019B_e707 == 0) {
+            if (mode == 2) {
+                D_1F800198++;
+                f_DrawLoadingIndicator();
+            }
+            f_YieldCurrentCooperativeWorker(1);
+        }
+    }
+}
 
 extern s32 D_800BE100;          /* first sector of TOMBA2.DAT? (added to every read) */
 void f_OpenCooperativeWorkerThread(s32, void (*)());
@@ -15258,7 +15286,6 @@ extern u8 D_800ECF48_7ec2[];
 extern u8 D_800A3FA0[];
 typedef struct Slot40c { u8 pad0[7]; u8 index; u8 pad8[4]; s16 scale; u8 padE[0x32]; } Slot40c;
 extern Slot40c D_800EC188_d83b[];
-extern u16 D_1F800198;
 extern u8 D_80017304[];
 void f_ResetControllerVibration(void)
 {
@@ -18404,7 +18431,6 @@ void func_80058F5C(u8 *a)
 }
 
 extern u16 D_1F800166_b02d;
-extern u8 D_1F80019B_e707;
 extern u8 D_800BF89C;
 void f_HandleTombaLifecycleState(u8 *a)
 {
