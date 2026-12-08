@@ -8034,7 +8034,37 @@ u8 *f_SpawnKujaraSummitRareShrimpActor(void *a0, s32 a1)
     return r;
 }
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_801271CC);
+void func_801271CC(u8 *a, u8 *b) {
+    switch (a[0x5E]) {
+    case 0:
+        if (D_800BF9CC & 0x80) {
+            a[0x5E] = 2;
+            a[5] = 0;
+            a[6] = 0;
+            a[0] = 1;
+        } else if (b[0x5F] != 0 && H(b, 0x62) != 0) {
+            a[0x5E] = 1;
+            a[5] = 0;
+            a[6] = 0;
+        }
+        break;
+    case 1:
+        ((void (*)())func_80126B34)(a);
+        break;
+    case 2:
+        UH(a, 0x32) += 0x10;
+        func_8004766C(a);
+        if (func_80049250(a, 0, (s16)(UH(a, 0x86) - UH(a, 0x84))) != 0) {
+            func_8003116C(8, a + 0x2C, -0xA);
+            a[3] = 1;
+            a[0] = 1;
+            a[0x5E] = 0;
+            a[5] = 0;
+            a[6] = 0;
+        }
+        break;
+    }
+}
 
 void func_801272EC(void *arg0) {
     func_8004D4C4(0x3B, 1);
