@@ -10090,7 +10090,31 @@ s32 func_80129F1C(void *arg0) {
     return 1;
 }
 
-INCLUDE_ASM("asm/a07/nonmatchings/a07", func_80129F34);
+s32 func_80129F34(u8 *a) {
+    switch (a[0x78]) {
+    case 0:
+        H(a, 0x4A) = 0;
+        H(a, 0x50) = 2;
+        a[0x78]++;
+    case 1:
+        H(a, 0x4A) += H(a, 0x50);
+        if (H(a, 0x4A) >= 0x10) {
+            H(a, 0x4A) = 0x10;
+            a[0x78] = 2;
+        }
+    case 2:
+        H(a, 0x32) += H(a, 0x4A);
+        if (H(a, 0x32) >= -0xA74) {
+            H(a, 0x32) = -0xA74;
+            func_80074590(3, 0, 0);
+            return 1;
+        }
+        break;
+    default:
+        return 0;
+    }
+    return 0;
+}
 
 void f_LoadIceCandyOrTinyPigResponseScript(u8 *a);
 void f_FinishIceCandyOrTinyPigResponse(void *arg0);
