@@ -10812,7 +10812,44 @@ void f_CompleteKujaraReflectorPegBreak(void *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", func_80135910);
+#define M (*(u8 **)(a + 0xFC))
+
+s32 func_80135910(u8 *a) {
+    s16 v[6];
+    u8 *p;
+    switch (a[0x78]) {
+    case 0:
+        func_80041718(a, 0x11, 4);
+        a[0x78]++;
+    case 1:
+        if (*(u16 *)(*(u8 **)(a + 0x38) + 4) != 0) {
+            v[1] = *(u16 *)(M + 0x2C) + ((*(s16 *)(M + 0x18) * 25) >> 10);
+            v[3] = *(u16 *)(M + 0x30) + ((*(s16 *)(M + 0x1E) * 25) >> 10);
+            v[5] = *(u16 *)(M + 0x34) + ((*(s16 *)(M + 0x24) * 25) >> 10);
+            p = (u8 *)func_8003116C(0x14, v, -0x32);
+            if (p != 0) {
+                p[0x28] |= 0x80;
+            }
+            D_800BFA00 = 4;
+            func_80074590(0x32, -5, 0);
+            a[0x78]++;
+        }
+        break;
+    case 2:
+        if (a[0x79] != 1) {
+            return 0;
+        }
+        func_80041718(a, 1, 4);
+        a[0x78]++;
+        break;
+    case 3:
+        if (D_800BFA00 == 5) {
+            return 1;
+        }
+        break;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/a04/nonmatchings/a04", func_80135AC4);
 
