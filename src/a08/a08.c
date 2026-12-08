@@ -15537,7 +15537,109 @@ void f_RunWaterTempleMermaidInteraction(u8 *a) {
     func_8004190C(a);
 }
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", f_RunTinyTombaMinaTombaGearInteraction);
+extern u8 D_800BF937;
+extern u8 D_800A3D70[];
+extern u8 D_80147108[];
+extern u8 D_80146ED8[];
+extern u8 D_80146EC8[];
+extern u8 D_801471D0[];
+extern u8 D_80147210[];
+extern u8 D_80147250[];
+extern u8 D_80147290[];
+extern u8 D_801472A8[];
+
+void f_RunTinyTombaMinaTombaGearInteraction(u8 *a)
+{
+    u8 *g;
+    s32 r;
+    s32 v;
+
+    switch (a[5]) {
+    case 0:
+        if (D_800BF816 != 0) {
+            return;
+        }
+        func_8007778C(a);
+        if (a[0x2B] == 3) {
+            func_80042354(1, 2);
+            func_80040D68(a, D_800A3D70);
+            a[0x70] = 2;
+            a[6] = 0;
+            a[5] = 1;
+        }
+        break;
+    case 1:
+        if (D_800BF816 == 0) {
+            a[1] = 1;
+            func_80077E7C(a);
+        }
+        func_80041098(a);
+        if (a[0x46] == 0x17 && !(*(u16 *)D_1F80017C & 0xF)) {
+            func_80074590(0x35, 0x14, 0);
+        }
+        if (a[0x70] == 0xFF) {
+            switch (a[6]) {
+            case 0:
+                func_80040D68(a, D_80146EA8);
+                a[0x70] = 2;
+                a[6] = 1;
+                break;
+            case 1:
+                v = D_800BF937;
+                if (v == 0) {
+                    func_80040D68(a, D_80147108);
+                    a[0x70] = 2;
+                    a[6] = 3;
+                } else if (v != 0xFF) {
+                    a[0x7A] = 7;
+                    func_80040D68(a, D_80146ED8);
+                    a[0x70] = 2;
+                    a[6] = 2;
+                } else {
+                    a[0x7A] = 0x14;
+                    func_80040D68(a, D_80146EC8);
+                    a[0x70] = 2;
+                    a[6] = 3;
+                }
+                break;
+            case 2:
+                g = (u8 *)&D_800BF870;
+                if (g[0x268] != 0) {
+                    a[0x47] = 0;
+                    func_80040D68(a, D_801471D0);
+                    r = 0;
+                } else if (g[0x269] != 0) {
+                    a[0x47] = 1;
+                    func_80040D68(a, D_80147210);
+                    r = 0;
+                } else if (g[0x26A] != 0) {
+                    a[0x47] = 2;
+                    func_80040D68(a, D_80147250);
+                    r = 0;
+                } else if ((g[0x1D6] & 0xF) != 0xF) {
+                    func_80040D68(a, D_80147290);
+                    r = 1;
+                } else {
+                    func_80040D68(a, D_801472A8);
+                    r = 2;
+                }
+                switch (r) {
+                case 1:
+                case 2:
+                    a[6] = 3;
+                    break;
+                }
+                a[0x70] = 2;
+                break;
+            case 3:
+                a[5] = 0;
+                break;
+            }
+        }
+        break;
+    }
+    func_8004190C(a);
+}
 
 extern u8 D_80141434[];
 void f_UpdateWaterTempleMermaidAndGearNpcActor(u8 *a)
@@ -15679,7 +15781,6 @@ INCLUDE_ASM("asm/a08/nonmatchings/a08", func_80139CEC);
 
 extern u8 D_800BF8E1;
 extern u8 D_801474AC[];
-extern u8 D_800A3D70[];
 extern u8 D_8014744C[];
 extern u8 D_80147434[];
 void f_RunRaftGuySinkWhitePlatformInteraction(u8 *a)
