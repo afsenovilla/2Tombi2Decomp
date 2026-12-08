@@ -17533,7 +17533,74 @@ u8 *f_SpawnTooDarkToSeeCutsceneEffect(u8 *a, s32 b) {
     return p;
 }
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", f_UpdateHolyPedestalActivationEffectActor);
+void f_UpdateHolyPedestalActivationEffectActor(u8 *a)
+{
+    u8 *o;
+
+    switch (a[4]) {
+    case 0:
+        a[0xB] = 0x20;
+        *(void **)(a + 0x18) = func_8011973C;
+        H(a, 0x86) = 0x1A4;
+        H(a, 0x84) = 0;
+        H(a, 0x40) = 0;
+        if (D_800BF850 != 0) {
+            H(a, 0x60) = 0x100;
+            a[4] = 1;
+            H(a, 0x80) = 0x32;
+            a[0] = 1;
+        } else {
+            a[4] = 2;
+            H(a, 0x80) = 0;
+            H(a, 0x60) = 0;
+            a[0] = 2;
+        }
+        H(a, 0x82) = UH(a, 0x80) * 2;
+        break;
+    case 1:
+        if (D_800BF850 == 0) {
+            a[4] = 2;
+            a[0] = 2;
+        }
+        if (H(a, 0x60) < 0x100) {
+            H(a, 0x60) += ((0x100 - H(a, 0x60)) >> 2) + 1;
+        }
+        if (H(a, 0x80) < 0x32) {
+            H(a, 0x80) += ((0x32 - H(a, 0x80)) >> 2) + 1;
+        }
+        if (func_8007778C(a) != 0 && !(*(u16 *)D_1F80017C & 0xF)) {
+            func_8003116C(0x907, a + 0x2C, -0x14);
+        }
+        if (a[1] != 0 && H(a, 0x80) >= 0xB && (o = f_FindOverlappingActiveType1Class0Actor(a)) != 0) {
+            H(a, 0x40)++;
+            if (H(a, 0x40) >= 0x1F) {
+                o[0] = 2;
+                o[4] = 2;
+                o[5] = 3;
+                o[6] = 0;
+            }
+        } else {
+            H(a, 0x40) = 0;
+        }
+        break;
+    case 2:
+        H(a, 0x40) = 0;
+        if (D_800BF850 != 0) {
+            a[4] = 1;
+        }
+        if (H(a, 0x60) != 0) {
+            H(a, 0x60) -= (H(a, 0x60) >> 2) + 1;
+        }
+        if (H(a, 0x80) != 0) {
+            H(a, 0x80) -= (H(a, 0x80) >> 2) + 1;
+        }
+        func_8007778C(a);
+        break;
+    case 3:
+        func_8007A624(a);
+        break;
+    }
+}
 
 typedef struct {
     u8 x0;
