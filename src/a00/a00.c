@@ -11678,7 +11678,60 @@ void f_UpdateMermaidScaleRewardVisualActor(u8 *a) {
     }
 }
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_UpdateContactParticleEmitter);
+void f_HandleContactParticleActor();
+
+void f_UpdateContactParticleEmitter(u8 *a)
+{
+    s32 one;
+    s16 *pos;
+    s16 *vel;
+    s32 r;
+
+    one = 1;
+    switch (a[5]) {
+    case 0:
+        a[0x2A] = 3;
+        func_8004766C(a);
+        func_80049760(a);
+        a[5]++;
+        break;
+    case 1:
+        if (H_f12c(a, 0x40) <= 0) {
+            a[0x5E] = 2;
+            a[5] = 0;
+            a[6] = 0;
+            break;
+        }
+        a[5] = 2;
+        H_f12c(a, 0x40)--;
+        H_f12c(a, 0x42) = (func_8009A450() & 7) + 1;
+        pos = D_1F8000C0;
+        pos[0] = U(a, 0x2E);
+        pos[1] = U(a, 0x32);
+        pos[2] = U(a, 0x36);
+        vel = D_1F8000C8;
+        vel[0] = U(a, 0x48);
+        vel[2] = U(a, 0x4C);
+        a = func_80072DDC(a, 0, 3, 0x11);
+        if (a != 0) {
+            W_d1fb(a, 0x1C) = (s32)f_HandleContactParticleActor;
+            r = func_8009A450();
+            a[0x5E] = one;
+            H_f12c(a, 0x2E) = pos[0];
+            r &= 0xF0;
+            H_f12c(a, 0x32) = pos[1] - r;
+            H_f12c(a, 0x36) = pos[2] + r;
+            H_f12c(a, 0x48) = vel[0];
+            H_f12c(a, 0x4C) = vel[2];
+        }
+        break;
+    case 2:
+        if (--H_f12c(a, 0x42) == 0) {
+            a[5] = one;
+        }
+        break;
+    }
+}
 
 void f_HandleContactParticleActor(u8 *a) {
     switch (a[4]) {
