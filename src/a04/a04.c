@@ -12673,7 +12673,51 @@ INCLUDE_ASM("asm/a04/nonmatchings/a04", func_8013AD90);
 
 INCLUDE_ASM("asm/a04/nonmatchings/a04", func_8013B118);
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", func_8013B7A0);
+typedef struct { s16 x, y, z, w; } P8;
+typedef struct { s32 a, b; } W8;
+
+void func_8013B7A0(u8 *a) {
+    P8 *p;
+    s16 *q;
+    s16 i;
+    s16 ang;
+    s32 x, y, r;
+    p = (P8 *)(a + 0x50);
+    switch (a[4]) {
+    case 0:
+        SH(0x4E) = 7;
+        SH(0x4C) = func_8009A450();
+        x = SW(0x2C);
+        y = SH(0x30);
+        for (i = 0; i < 7; i++, p++) {
+            ((W8 *)p)->a = x;
+            ((W8 *)p)->b = y | (((func_8009A450() & 0x1F) - 0x50) << 16);
+        }
+        p = (P8 *)(a + 0x50);
+        a[4] = 1;
+    case 1:
+        if ((SW(0x34) = SW(0x38)) == 0) {
+            a[4] = 3;
+            break;
+        }
+        ang = UH_1ff1(0x4C);
+        for (i = 0; i < 7; i++, p++) {
+            p->x += func_80083F50(ang) >> 8;
+            p->z += func_80083E80(ang) >> 8;
+            ang += 0x249;
+            p->y += p->w;
+            p->w += 4;
+        }
+        if (func_8002B278(a) == 0) {
+            func_80031780(a);
+        }
+        break;
+    case 2:
+    case 3:
+        func_8007A624(a);
+        break;
+    }
+}
 
 typedef struct { s16 x, y, z, w; } VB94C;
 void func_8013B94C(u8 *a)
