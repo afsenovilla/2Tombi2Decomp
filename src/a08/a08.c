@@ -13736,7 +13736,58 @@ void f_RunRaftGuySinkWhitePlatformInteraction(u8 *a)
     func_8004190C(a);
 }
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", f_RunWaterTempleRaftProgressInteraction);
+extern u8 D_801475E4[];
+
+void f_RunWaterTempleRaftProgressInteraction(u8 *a) {
+    u8 *g;
+
+    switch (a[5]) {
+    case 0:
+        if (func_8007778C(a) != 0 && a[0x2B] == 3) {
+            func_80042354(1, 2);
+            func_80040D68(a, D_800A3D70);
+            a[0x70] = 2;
+            a[6] = 0;
+            a[5] = 1;
+        }
+        break;
+    case 1:
+        a[1] = 1;
+        func_80077E7C(a);
+        func_80041098(a);
+        if (a[0x70] == 0xFF) {
+            switch (a[6]) {
+            case 0:
+                g = (u8 *)&D_800BF870;
+                if (!(g[0x1D4] & 1)) {
+                    g[0x1D4] |= 1;
+                    func_80040D68(a, D_801475E4);
+                } else {
+                    if (g[0x84] != 0xFF) {
+                        a[0x7A] = 8;
+                    } else if (g[0xAF] != 0xFF) {
+                        a[0x7A] = 9;
+                    } else if (g[0x74] != 0xFF) {
+                        a[0x7A] = 0xA;
+                    } else {
+                        a[0x7A] = 0xB;
+                    }
+                    func_80040D68(a, D_80147434);
+                }
+                a[6] = 1;
+                a[0x70] = 2;
+                break;
+            case 1:
+                if (func_80041438(a, 0x2A8, 0x100) != 0) {
+                    a[5] = 0;
+                }
+                break;
+            }
+        }
+        break;
+    }
+    func_8004190C(a);
+}
 
 extern u8 D_80141524[];
 void func_8013A398(u8 *a)
