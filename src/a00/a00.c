@@ -21554,7 +21554,50 @@ void f_UpdateWindmillFinalCollapseEffectActor(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_DrawWindmillCollapseRadialEffectActor);
+typedef struct { s16 m[3][3]; s16 pad; s32 t[3]; } WMtx;
+typedef struct { u8 pad[0x28]; u8 f28[0x14]; s32 t[3]; } WCam;
+extern WMtx D_1F800000_0733;
+extern WCam D_1F8000D0_b839_cf39;
+extern s32 D_1F800090_w;
+extern u8 D_8014BC8C[][4];
+
+void f_DrawWindmillCollapseRadialEffectActor(u8 *a) {
+    u8 *a_p = a;
+    s32 v[3];
+    s32 unused[8];
+    u8 *p = a_p + 0x50;
+    s32 *d = &D_1F800090_w;
+    s32 i = 0;
+    WMtx *m = &D_1F800000_0733;
+    WCam *c;
+
+    for (; i < 8; i++) {
+        v[0] = (D_8014BC8C[i][0] << 2) * MEMBER_AT(s16, p, 6);
+        v[2] = (D_8014BC8C[i][2] << 2) * MEMBER_AT(s16, p, 6);
+        v[1] = ((D_8014BC8C[i][1] << 2) * MEMBER_AT(s16, p, 0xA)) >> 7;
+        v[0] = (v[0] * 3) >> 8;
+        v[2] = (v[2] * 3) >> 8;
+        func_80085480(a_p + 0x48, m);
+        func_80084520(m, v);
+        func_80084110(D_1F8000D0_b839_cf39.f28, m, m);
+        func_80084220(a_p + 0x2C, m->t);
+        c = &D_1F8000D0_b839_cf39;
+        m->t[0] += c->t[0];
+        {
+            s32 y0 = m->t[1];
+            s32 y1 = c->t[1];
+            s32 z0 = m->t[2];
+            s32 z1 = c->t[2];
+            m->t[1] = y0 + y1;
+            m->t[2] = z0 + z1;
+        }
+        func_80084660(m);
+        func_80084690(m);
+        MEMBER_AT(u16, a_p, 0x4A) += 0x200;
+        *d = 0x1000 - (p[5] << 5);
+        func_80027768(MEMBER_AT(s32, p, 0), 0, MEMBER_AT(s16, a_p, 0x32), a_p[7]);
+    }
+}
 
 void f_UpdateWindmillCollapseParticleActor(u8 *a)
 {
@@ -21795,12 +21838,8 @@ typedef struct {
     s16 x2, y2;
     u32 pad;
 } WL3;
-typedef struct { s16 m[3][3]; s16 pad; s32 t[3]; } WMtx;
-typedef struct { u8 pad[0x28]; u8 f28[0x14]; s32 t[3]; } WCam;
 #define W_stsxy3(r0) __asm__ volatile("addu $12, %1, $0;" "swc2 $12, 8( $12 );" "swc2 $13, 12( $12 );" "swc2 $14, 16( $12 )" : "=r"(r0) : "0"(r0) : "$12", "memory")
 extern WSV D_8014C780_5c84[];
-extern WMtx D_1F800000_0733;
-extern WCam D_1F8000D0_b839_cf39;
 void f_DrawA00WaterRippleActor(u8 *a)
 {
     WCam *c;
