@@ -6324,7 +6324,43 @@ u8 *func_801238D0(void *a0, u8 a1)
     return r;
 }
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_80123940);
+#define UH(p, o) (*(u16 *)((u8 *)(p) + (o)))
+extern u8 D_800BFA43;
+
+void func_80123940(u8 *a)
+{
+    if (D_800BF816 == 0) {
+        a[4] = 3;
+        return;
+    }
+    func_8007778C(a);
+    switch (a[5]) {
+    case 0:
+        if (D_800BFA43 < 7) {
+            a[5] = 1;
+        } else {
+            a[5] = 10;
+        }
+        break;
+    case 1:
+        if (D_800BFA43 == 3) {
+            a[5] = 2;
+        }
+        break;
+    case 2:
+        if (D_800BFA43 != 3) {
+            a[5] = 10;
+        } else {
+            if (a[3] == 2) {
+                UH(a, 0x56) -= 0x10;
+            } else {
+                UH(a, 0x56) += 0x10;
+            }
+            UH(a, 0x56) &= 0xFFF;
+        }
+        break;
+    }
+}
 
 typedef struct { s16 x, y, z, pad; } SVec3;
 extern SVec3 D_1F8000C0;
@@ -7253,7 +7289,6 @@ void func_80125D88(u8 *a)
     }
 }
 
-extern u8 D_800BFA43;
 void func_80125F6C(u8 *a)
 {
     switch (a[5]) {
