@@ -13197,7 +13197,78 @@ INCLUDE_ASM("asm/a08/nonmatchings/a08", func_80135630);
 
 INCLUDE_ASM("asm/a08/nonmatchings/a08", func_801356F8);
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_80135CB8);
+extern u8 D_80149588[];
+s32 func_80137500(u8 *a);
+void func_801379BC(u8 *a);
+void func_80137B18(u8 *a, s32 idx, s32 kind);
+s32 func_80137898(u8 *a);
+s32 func_80137410(T4814 *a);
+#define W_bd21(p,o) (*(s32 *)((u8 *)(p) + (o)))
+
+void func_80135CB8(u8 *a) {
+    s32 d = 0;
+    s32 r = func_80137500(a);
+    func_801379BC(a);
+    switch (a[6]) {
+    case 0:
+        if (r > 0) {
+            a[6] = 1;
+            H(a,0x40) = 1;
+        }
+        break;
+    case 1:
+        if (r > 0) {
+            if (--H(a,0x40) == 0) {
+                a[7] = 0;
+                a[6]++;
+            }
+        } else {
+            a[6] = 0;
+        }
+        break;
+    case 2:
+        switch (a[7]) {
+        case 0:
+            if (H(a,0x6E) != -1) break;
+            H(a,0x40) = 6;
+            func_80077CFC(a, D_80149588, 1, 6);
+            a[7]++;
+        case 1:
+            if (H(a,0x7A) >= W_bd21(W_bd21(a,0xC0),0x30) - 0x8C) {
+                a[0] = 1;
+                func_80137B18(a, 0, 1);
+                a[7]++;
+            }
+        case 2:
+            d = 1;
+            if (--H(a,0x40) == 0) {
+                a[0] = d;
+                a[5] = d;
+                a[6] = 0;
+                a[7] = 0;
+                a[0xBF] = 0;
+            }
+            break;
+        }
+        break;
+    case 3:
+        if (D_1F800207 == 0xA) {
+            H(a,0x40) = 0x3C;
+        } else if (--H(a,0x40) == 0) {
+            a[6] = 0;
+        }
+        break;
+    }
+    if (d == 0) {
+        if (H(a,0x6E) == -1) {
+            if (func_80137898(a) != 0) {
+                H(a,0x6E) = 0;
+            }
+        } else {
+            func_80137410(a);
+        }
+    }
+}
 
 INCLUDE_ASM("asm/a08/nonmatchings/a08", func_80135EE8);
 
@@ -13211,7 +13282,6 @@ INCLUDE_ASM("asm/a08/nonmatchings/a08", func_80136C94);
 
 #define SH(o) (*(s16 *)(a + (o)))
 #define SW(o) (*(s32 *)(a + (o)))
-extern u8 D_80149588[];
 
 void func_80136DE0(u8 *a) {
     func_8004766C(a);
