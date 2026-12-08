@@ -5947,7 +5947,50 @@ INCLUDE_ASM("asm/a08/nonmatchings/a08", func_80121208);
 
 INCLUDE_ASM("asm/a08/nonmatchings/a08", func_801214FC);
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", f_RunHolyPedestalIceStatuePlacementSequence);
+extern u8 D_800BF80A;
+extern u8 g_HolyPedestalCompleteEventScript[];
+
+s32 f_RunHolyPedestalIceStatuePlacementSequence(u8 *a) {
+    u8 *e = D_800E7E80;
+    u8 *g;
+
+    switch (a[6]) {
+    case 0:
+        if (D_800BF80A != 0) {
+            return 0;
+        }
+        e[4] = 4;
+        e[5] = 0x21;
+        e[6] = 0;
+        a[6]++;
+        break;
+    case 1:
+        if (func_80041438(e, -0x400, 0x100) != 0) {
+            H(a, 0x40) = 0x10;
+            a[6]++;
+        }
+        break;
+    case 2:
+        if (--H(a, 0x40) != -1) {
+            return 0;
+        }
+        a[6]++;
+        g = (u8 *)&D_800BF870;
+        g[0x1C0] |= 1;
+        func_80040CDC(a, 0, g_HolyPedestalCompleteEventScript);
+        a[0x70] = 1;
+        break;
+    case 3:
+        func_80041098(a);
+        if (a[0x70] != 0xFF) {
+            return 0;
+        }
+        a[6] = 0;
+        func_80042310();
+        return 1;
+    }
+    return 0;
+}
 
 extern u8 D_800BF928;
 extern s32 D_800BF850;
