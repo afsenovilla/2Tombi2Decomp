@@ -2430,7 +2430,109 @@ void f_UpdateHudHealthAndMagicPresentation(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_UpdateHudWeaponQuickSelect);
+typedef struct { s16 h0; s16 h2; } WqsEnt;
+typedef struct { u8 pad[0x232]; u8 f; } WqsSp;
+typedef struct { u8 pad[0x22]; u8 list[10]; } WqsHud;
+extern u8 D_1F800232;
+extern WqsEnt D_8009D284[];
+extern u8 src_StartMenuIndex[];
+extern u8 src_StoredEquippedWeapon;
+extern u8 src_EquippedWeapon;
+extern u8 D_800BF80F_fcc6;
+extern u16 g_ButtonsPressedThisFrame;
+
+void f_UpdateHudWeaponQuickSelect(u8 *a)
+{
+    u8 *g = src_CurrentArea;
+    u8 *m;
+    s32 i;
+
+    if (*(s32 *)(g + 0x10) & 0x600) return;
+    if (g[0x11] & 1) return;
+    m = src_StartMenuIndex;
+    if (m[0xE]) return;
+    switch (a[5]) {
+    case 0:
+        a[6] = 0;
+        a[7] = 0;
+        for (i = 0; i < 10; i++) {
+            if (src_CurrentArea[D_8009D284[i].h0 + 0x244]) {
+                ((WqsHud *)a)->list[a[7]] = i;
+                a[7]++;
+            }
+        }
+        if (a[7] < 2) {
+            a[8] = 0;
+            return;
+        }
+        a[5]++;
+        for (i = 0; i < a[7]; i++) {
+            if (D_8009D284[((WqsHud *)a)->list[i]].h0 == src_StoredEquippedWeapon) {
+                a[8] = i;
+                break;
+            }
+        }
+    case 1:
+        if (D_800BF80F_fcc6) return;
+        if (g_ButtonsPressedThisFrame & 0x800) {
+            if (D_1F800232) {
+                a[5] = 2;
+                f_PlaySoundEffect(0x15, 5, 0);
+            }
+        } else if (g_ButtonsPressedThisFrame & 0x400) {
+            if (D_1F800232) {
+                a[5] = 3;
+                f_PlaySoundEffect(0x15, 5, 0);
+            }
+        } else {
+            a[5] = 0;
+        }
+        break;
+    case 2:
+        if ((g_ButtonsPressedThisFrame & 0x800) && m[7] == 0) {
+            a[8]++;
+            if (a[8] >= a[7]) a[8] = 0;
+            a[6] = 0;
+            if (D_1F800232) {
+                f_PlaySoundEffect(0x15, 5, 0);
+            } else {
+                a[5] = 0;
+            }
+            break;
+        }
+        a[6] -= 4;
+        if ((s8)a[6] != -0x10) return;
+        a[5] = 0;
+        a[8]++;
+        if (a[8] >= a[7]) a[8] = 0;
+        goto publish;
+    case 3:
+        if ((g_ButtonsPressedThisFrame & 0x400) && m[7] == 0) {
+            a[8]--;
+            if (a[8] == 0xFF) a[8] = a[7] - 1;
+            a[6] = 0;
+            if (D_1F800232) {
+                f_PlaySoundEffect(0x15, 5, 0);
+            } else {
+                a[5] = 0;
+            }
+            break;
+        }
+        a[6] += 4;
+        if (a[6] != 0x10) return;
+        a[5] = 0;
+        a[8]--;
+        if (a[8] == 0xFF) a[8] = a[7] - 1;
+    publish:
+        {
+            u8 w = D_8009D284[((WqsHud *)a)->list[a[8]]].h0;
+            src_StoredEquippedWeapon = w;
+            src_EquippedWeapon = w;
+        }
+        a[6] = 0;
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/main", f_UpdateGameplayHudAndEventNotifications);
 
@@ -2689,7 +2791,6 @@ void func_80026510(void)
     f_SetStreamedAudioVolumeTarget(-1);
 }
 
-extern u8 D_800BF80F_fcc6;
 extern u8 D_800ED06D;
 void func_800264BC(void);
 void func_8002655C(u8 *a)
@@ -18302,7 +18403,6 @@ void func_80058F5C(u8 *a)
     }
 }
 
-extern u8 D_1F800232;
 extern u16 D_1F800166_b02d;
 extern u8 D_1F80019B_e707;
 extern u8 D_800BF89C;
@@ -33373,7 +33473,6 @@ INCLUDE_ASM("asm/main/nonmatchings/main", f_DrawFullscreenOverlay);
 
 typedef struct { u8 a, b; s16 h; } QCol;
 typedef struct { s16 x, y, w, h; } QRect;
-extern u8 src_StartMenuIndex[];
 extern s16 D_800A58E8[];
 
 void f_DrawStartMenu(void)
