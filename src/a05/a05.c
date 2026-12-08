@@ -10251,7 +10251,67 @@ void f_UpdateKujaraWashingTargetOscillation(u8 *a)
 
 INCLUDE_ASM("asm/a05/nonmatchings/a05", f_UpdateKujaraWashingTargetAnimation);
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", f_RunKujaraWashingTargetCompletionSequence);
+void f_RunKujaraWashingTargetCompletionSequence(u8 *a) {
+    s16 pos[6];
+    u8 *g;
+
+    switch (a[6]) {
+    case 0:
+        H(a, 0x50) = 0;
+        a[6]++;
+    case 1:
+        H(a, 0x50) = (UH(a, 0x50) + 0x80) & 0xFFF;
+        H(a, 0xBA) = (func_80083F50(H(a, 0x50)) >> 2) + 0x1000;
+        if (H(a, 0x50) == 0xC00) {
+            H(a, 0x40) = 8;
+            H(a, 0x42) = 0;
+            a[6]++;
+            func_80074590(0x85, 0, 0);
+            H(*(u8 **)(a + 0x10), 0x6E) = H(a, 0x2E);
+            H(*(u8 **)(a + 0x10), 0x70) = H(a, 0x32) - 0xC8;
+            H(*(u8 **)(a + 0x10), 0x72) = H(a, 0x36);
+        }
+        break;
+    case 2:
+        if (--H(a, 0x40) == 0) {
+            H(a, 0x40) = 8;
+            a[6]++;
+            pos[1] = H(*(u8 **)(a + 0xC8), 0x2C);
+            pos[3] = H(*(u8 **)(a + 0xC8), 0x30);
+            pos[5] = H(*(u8 **)(a + 0xC8), 0x34);
+            func_8003116C(0x60C, pos, -0x32);
+            func_80074590(0x85, 0, 0);
+        }
+        H(a, 0xBA) -= 0x80;
+        break;
+    case 3:
+        if (--H(a, 0x40) == 0) {
+            if (++H(a, 0x42) >= 2) {
+                H(a, 0x40) = 0x10;
+                g = (u8 *)&D_800BF870;
+                a[6]++;
+                g[0x159] |= 1 << a[3];
+            } else if (H(a, 0x42) == 1) {
+                H(a, 0x40) = 8;
+                a[6]--;
+            }
+            pos[1] = H(*(u8 **)(a + 0xC8), 0x2C);
+            pos[3] = H(*(u8 **)(a + 0xC8), 0x30);
+            pos[5] = H(*(u8 **)(a + 0xC8), 0x34);
+            func_8003116C(0x60C, pos, -0x32);
+        }
+        H(a, 0xBA) += 0x80;
+        break;
+    case 4:
+        if (--H(a, 0x40) == 0) {
+            a[6]++;
+        }
+        H(a, 0x32) += 0x28;
+        break;
+    case 5:
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/a05/nonmatchings/a05", f_UpdateKujaraWashingTargetBehavior);
 
