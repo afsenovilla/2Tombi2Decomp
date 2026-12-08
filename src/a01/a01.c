@@ -10639,7 +10639,50 @@ s32 func_80123F28(u8 *a) {
     return 1;
 }
 
-INCLUDE_ASM("asm/a01/nonmatchings/a01", f_UpdatePipeAreaObstructedEntrancePrompt);
+extern u8 D_800BF81F_4c28;
+extern u8 D_800BF9FC;
+
+void f_UpdatePipeAreaObstructedEntrancePrompt(u8 *a)
+{
+    u8 *t = D_800E7E80;
+    s32 v;
+
+    if (D_800BF9FC & 1) {
+        a[0x5E] = 1;
+        a[5] = 0;
+        a[6] = 0;
+        a[7] = 0;
+        return;
+    }
+    switch (a[5]) {
+    case 0:
+        if (t[0x2A] == a[0x2A] && t[5] == 0) {
+            H(a, 0x42) = 8;
+            a[5] = 1;
+            D_1F800137 = 2;
+            func_8004ED94(0x34, 0x41);
+            func_80074590(0x19, 0, 0);
+        }
+        break;
+    case 1:
+        if (--H(a, 0x42) == -1) {
+            a[5]++;
+            t[4] = 4;
+            t[5] = 0x24;
+            t[6] = 0;
+            v = a[0x5F];
+            D_1F800137 = 0;
+            D_800BF81F_4c28 = v << 4;
+        }
+        break;
+    case 2:
+        if (t[0x2A] != a[0x2A]) {
+            a[5] = 0;
+        }
+        break;
+    }
+    func_800735F4(a, 0x48);
+}
 
 void f_UpdatePipeAreaEntranceBreakCameraPlane(u8 *a) {
     u8 *g = D_800E7E80;
@@ -11077,7 +11120,6 @@ void f_UpdateUnlockedPersistentDoorTransition(u8 *a) {
     }
 }
 
-extern u8 D_800BF81F_4c28;
 void f_UpdateLockedPersistentDoorPrompt(u8 *a)
 {
     u8 *g = D_800E7E80;
@@ -11335,7 +11377,6 @@ typedef struct { s16 x, y, z; u8 b6; u8 pad7; s16 h8, hA; } DoorPt;
 extern u8 D_801374C4[];
 extern u8 D_801374D4[];
 extern DoorPt D_801374E4[];
-extern u8 D_800BF9FC;
 extern u8 D_800BF9DB;
 extern u8 D_800E7FF4;
 void func_8012B324();
