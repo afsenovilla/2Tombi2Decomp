@@ -1860,7 +1860,29 @@ s32 func_80111828(u8 *a, s32 b) {
     return 1;
 }
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", func_8011187C);
+extern s32 func_80023A04();
+extern s32 D_1F80008C_f832;
+
+void func_8011187C(u8 *a, u8 *b) {
+    s32 r = func_80023A04(a, b, 4);
+    if (r < 0) {
+        return;
+    }
+    if (a[3] == 4) {
+        if (r == 0) {
+            a[0x5F] = func_80077768(D_1F80009C_c31a, *(s16 *)(a + 0x60), 1) + 2;
+            return;
+        }
+        if (r != 2) {
+            return;
+        }
+        if (D_1F80008C_f832 < *(s16 *)(a + 0x80) + *(s16 *)(b + 0x80) - 0x28) {
+            a[0x29] = 1;
+            return;
+        }
+    }
+    a[0x5F] = a[0xBE] + 2;
+}
 
 extern s8 D_1F80009C[];
 extern u8 D_800BFAD5;
@@ -4172,7 +4194,6 @@ typedef struct {
 #define T2_stsxy3_gt4(r0)                                                                                              \
     __asm__ volatile("swc2 $12, 8( %0 );" "swc2 $13, 20( %0 );" "swc2 $14, 32( %0 )" : : "r"(r0) : "memory")
 #define T2_stsz0(r0) __asm__ volatile("swc2 $16, 0( %0 )" : : "r"(r0) : "memory")
-extern s32 D_1F80008C_f832;
 #define MAX2(x, y) ((x) > (y) ? (x) : (y))
 #define MIN2(x, y) ((x) < (y) ? (x) : (y))
 u32 *func_801178A0(u32 *f, u32 *ot, s32 n)
