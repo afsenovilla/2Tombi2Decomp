@@ -16343,7 +16343,94 @@ done:
     a->x3F = 0x67;
 }
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_8013E3E0);
+static inline u8 crd_card_event(void)
+{
+    if (func_80080840(D_800BF498.x1C) == 1) {
+        return 1;
+    }
+    if (func_80080840(D_800BF498.x20) == 1) {
+        return 2;
+    }
+    if (func_80080840(D_800BF498.x24) == 1) {
+        return 3;
+    }
+    if (func_80080840(D_800BF498.x28) == 1) {
+        return 4;
+    }
+    return 0;
+}
+static inline u8 crd_sum_ok(u8 *p)
+{
+    s32 i;
+    u8 sum = 0;
+    for (i = 0; i < 0x9FF; i++) {
+        sum ^= *p++;
+    }
+    if (*p == sum) {
+        return 1;
+    }
+    return 0;
+}
+
+void func_8013E3E0(CrdMenu *a)
+{
+    u8 *p, *b;
+    u8 *e;
+    s32 i;
+    u8 sum;
+    u8 port;
+    a->x3E = crd_card_event();
+    if (a->x3E == 0) {
+        return;
+    }
+    func_800808F0(a->x4);
+    if (a->x3E == 1 && a->x46 != 0xFF) {
+        if (crd_sum_ok(a->x14)) {
+            func_80121110(a->x14);
+            e = D_800BED90 + a->x46 * 0x384;
+            func_801211BC(a->x14, e + 0x32, e + 0x30);
+            a->x3F = 0x64;
+            a->x40 = 0;
+            return;
+        }
+    }
+    port = 0xFF;
+    if (a->x46 != 0xFF) {
+        port = a->x46 << 4;
+    }
+    if (a->x3E == 4 && port != 0xFF) {
+        func_80080840(D_800BF498.x2C);
+        func_80080840(D_800BF498.x30);
+        func_80080840(D_800BF498.x34);
+        func_80080840(D_800BF498.x38);
+        func_8009BAB0(port);
+        while (1) {
+            if (func_80080840(D_800BF498.x2C) == 1) {
+                break;
+            }
+            if (func_80080840(D_800BF498.x30) == 1) {
+                break;
+            }
+            if (func_80080840(D_800BF498.x34) == 1) {
+                break;
+            }
+            if (func_80080840(D_800BF498.x38) == 1) {
+                break;
+            }
+        }
+    } else {
+        a->x5A = 0x32;
+    }
+    if (++a->x5A < 0x33) {
+        a->x3E = 0;
+        a->x51 = 0;
+        a->x3F = 0x66;
+        return;
+    }
+    a->x3E = 2;
+    a->x3F = 0x64;
+    a->x40 = 0;
+}
 
 INCLUDE_ASM("asm/a08/nonmatchings/a08", func_8013E638);
 
