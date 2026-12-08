@@ -21805,7 +21805,44 @@ void f_UpdateTombaSupportOrbitSpeed(u8 *a, s32 keep)
     *(s16 *)(a + 0x44) = D_800A46F0[a[0x168]];
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_ClassifyTombaSupportOrbitDirection);
+extern u8 D_1F800237;
+
+s32 f_ClassifyTombaSupportOrbitDirection(u8 *a)
+{
+    if (D_1F800253 >= 2) return 2;
+    if (D_1F800237 == 0) {
+        switch (a[0x167]) {
+        case 0:
+        case 2:
+            if (a[0x5F] != 0) {
+                if (!(a[0x5F] & 1)) return 1;
+            }
+            break;
+        case 1:
+        case 3:
+            if (a[0x5F] != 0) {
+                if (a[0x5F] & 1) return 1;
+            }
+            break;
+        }
+    } else {
+        switch (a[0x167]) {
+        case 1:
+        case 3:
+            if (a[0x5F] != 0) {
+                if (!(a[0x5F] & 1)) return 1;
+            }
+            break;
+        case 0:
+        case 2:
+            if (a[0x5F] != 0) {
+                if (a[0x5F] & 1) return 1;
+            }
+            break;
+        }
+    }
+    return 0;
+}
 
 extern u8 D_1F800237_a80;
 void f_UpdateTombaSupportAnimationFromAngle(u8 *t, s32 mode);
