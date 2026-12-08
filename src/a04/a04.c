@@ -5050,7 +5050,65 @@ void f_CollectSeaAnemoneIcePickup(void *arg0) {
     M2C_FIELD(arg0, s8 *, 4) = 3;
 }
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", func_80119170);
+#define H_d43e(o) (*(s16 *)(a + (o)))
+#define W_3fd2(o) (*(s32 *)(a + (o)))
+
+void func_80119170(u8 *a)
+{
+    switch (a[5]) {
+    case 0:
+        H_d43e(0x2E) = 0xFC0;
+        H_d43e(0x32) = -0x2788;
+        H_d43e(0x36) = 0x2D50;
+        H_d43e(0x44) = 0x1600;
+        H_d43e(0x50) = 0x200;
+        H_d43e(0x4A) = 0;
+        H_d43e(0x40) = 8;
+        a[5]++;
+        func_8004B354(a, 0);
+        break;
+    case 1:
+        if (--H_d43e(0x40) == -1) {
+            a[5]++;
+        }
+        func_8004766C(a);
+        func_80049760(a);
+        W_3fd2(0x2C) -= H_d43e(0x48) * H_d43e(0x44);
+        W_3fd2(0x30) += H_d43e(0x4A) << 8;
+        W_3fd2(0x34) -= H_d43e(0x4C) * H_d43e(0x44);
+        H_d43e(0x4A) += H_d43e(0x50);
+        if (H_d43e(0x4A) > 0x3000) {
+            H_d43e(0x4A) = 0x3000;
+        }
+        func_8006CBA8(a + 0x2C);
+        break;
+    case 2:
+        func_8004766C(a);
+        if (func_80049250(a, 0, (s16)(*(u16 *)(a + 0x86) - *(u16 *)(a + 0x84))) != 0) {
+            H_d43e(0x40) = 0x1E;
+            a[5]++;
+        } else {
+            W_3fd2(0x2C) -= H_d43e(0x48) * H_d43e(0x44);
+            W_3fd2(0x30) += H_d43e(0x4A) << 8;
+            W_3fd2(0x34) -= H_d43e(0x4C) * H_d43e(0x44);
+            H_d43e(0x4A) += H_d43e(0x50);
+            func_8006CBA8(a + 0x2C);
+        }
+        break;
+    case 3:
+        if (--H_d43e(0x40) == 0) {
+            a[0] = 1;
+            a[5]++;
+            func_8006E1E4();
+            D_1F800137_104c = 0;
+        }
+        break;
+    case 4:
+        break;
+    }
+    func_8007778C(a);
+    func_8004B374(a, 0);
+}
 
 void func_801193D4(u8 *a)
 {
