@@ -10363,7 +10363,67 @@ void f_DrawCurrentAreaTilemapLayer(void)
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_DrawAreaTransitionWarpedFrameStrips);
+typedef struct { unsigned addr : 24; unsigned len : 8; } PTag_E030;
+typedef struct { PTag_E030 tag; u32 code[2]; } DrMode_E030;
+typedef struct { PTag_E030 tag; u8 r0, g0, b0, code; s16 x0, y0; u8 u0, v0; u16 clut; s16 w, h; } Sprt_E030;
+#define setaddr_E030(p, _addr) (((PTag_E030 *)(p))->addr = (u32)(_addr))
+#define getaddr_E030(p) (u32)(((PTag_E030 *)(p))->addr)
+#define addPrim_E030(ot, p) setaddr_E030(p, getaddr_E030(ot)), setaddr_E030(ot, p)
+#define getTPage_(tp, abr, x, y) ((((tp) & 0x3) << 7) | (((abr) & 0x3) << 5) | (((y) & 0x100) >> 4) | (((x) & 0x3ff) >> 6) | (((y) & 0x200) << 2))
+extern s32 D_800A3B10;
+extern s32 D_800A3B14;
+extern u8 D_1F800135_2429;
+
+void f_DrawAreaTransitionWarpedFrameStrips(void)
+{
+    u8 *p;
+    s32 amp;
+    s16 sx;
+    s16 sy;
+    u16 x;
+    u16 ty;
+
+    if (D_800A3B0C_b8ee != 2) {
+        return;
+    }
+    amp = 0x180;
+    amp = (D_1F800094_b6b7 * amp) >> 8;
+    D_800A3B10 += 0x88;
+    D_800A3B14 += 0x20;
+    sx = (rcos(D_800A3B10) * amp * 3) >> 18;
+    sy = (rsin(D_800A3B10) * amp) >> 18;
+    p = D_800BF544_37fb;
+    SetDrawStp(p, 0);
+    addPrim_E030(g_RenderOrderingTables, p);
+    ty = (D_1F800135_2429 == 0) << 8;
+    p += sizeof(DrMode_E030);
+    D_800BF544_37fb = p;
+    for (x = 0; x < 0x140; x += 0x40) {
+        p = D_800BF544_37fb;
+        ((Sprt_E030 *)p)->b0 = 0x80;
+        ((Sprt_E030 *)p)->g0 = 0x80;
+        ((Sprt_E030 *)p)->r0 = 0x80;
+        ((Sprt_E030 *)p)->x0 = x + sx;
+        ((Sprt_E030 *)p)->y0 = sy;
+        ((Sprt_E030 *)p)->v0 = 0;
+        ((Sprt_E030 *)p)->u0 = 0;
+        ((Sprt_E030 *)p)->clut = 0;
+        ((Sprt_E030 *)p)->w = 0x40;
+        ((Sprt_E030 *)p)->h = 0x100;
+        SetSprt(p);
+        SetSemiTrans(p, 1);
+        addPrim_E030(g_RenderOrderingTables, p);
+        p += sizeof(Sprt_E030);
+        D_800BF544_37fb = p;
+        do {
+            SetDrawMode(p, 1, 1, getTPage_(2, 0, x, ty), 0);
+            AddPrim(g_RenderOrderingTables, p);
+            __asm__ volatile("");
+            p += sizeof(DrMode_E030);
+            D_800BF544_37fb = p;
+        } while (0);
+    }
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/main", f_DrawAreaTransitionFramebufferTiles);
 
