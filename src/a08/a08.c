@@ -16190,7 +16190,67 @@ void func_8013FA00(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_8013FCD4);
+extern s32 D_800A291C;
+extern s32 D_800A2928;
+#define MSG_8013FCD4(id, msg)                \
+    {                                        \
+        CrdMenu *s;                          \
+        s32 w, m;                            \
+        w = id;                              \
+        s = &D_800BF498;                     \
+        m = -1;                              \
+        if (s->x18 != w) {                   \
+            func_8009A5B0(s->xC, msg);       \
+            s->x18 = w;                      \
+        }                                    \
+        if (s->x1A != m) {                   \
+            *s->x10 = 0;                     \
+            s->x1A = m;                      \
+        }                                    \
+    }
+
+void func_8013FCD4(u8 *a)
+{
+    if (a[0x3E] == 0) {
+        return;
+    }
+    switch (a[0x3E]) {
+    case 1:
+        if ((a + a[0x46])[0x4E] == 0xFF) {
+            MSG_8013FCD4(0x30, D_800A2914);
+            a[0] = 0x67;
+            a[1] = 0;
+            a[0x3F] = 0x68;
+        } else {
+            do {
+                func_8013F03C(a);
+            } while (0);
+        }
+        break;
+    case 4:
+        MSG_8013FCD4(0x32, D_800A291C);
+        a[3] = 0x65;
+        a[0] = 0x6C;
+        break;
+    case 2:
+        MSG_8013FCD4(0x35, D_800A2928);
+        a[0x50] = 0x1E;
+        goto common;
+    default:
+        a[0x50] = 0x1E;
+    common:
+        a[0x44] = 0;
+        a[0x4B] = 0xFC;
+        a[0x4A] = 0xFC;
+        (a + a[0x46])[0x48] = 0;
+        (a + a[0x46])[0x4E] = 0xFF;
+        a[3] = 0x64;
+        a[0x46] = 0xFF;
+        a[0x47] = 0;
+        a[0] = 0x6D;
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/a08/nonmatchings/a08", func_8013FEEC);
 
