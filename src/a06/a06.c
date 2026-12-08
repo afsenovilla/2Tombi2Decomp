@@ -1009,7 +1009,51 @@ void func_8010F2E8(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_8010F450);
+s32 func_8010F450(u8 *a, u8 *b, u8 *c) {
+    s32 side;
+    s16 dz;
+    s16 lim;
+    s16 t;
+    s16 sx;
+    s16 y;
+    s32 sy;
+
+    dz = U(a, 0x2E) - U(c, 0x2C);
+    side = 2;
+    if (a[0xBF] == 0) {
+        lim = (u32)(func_80083F50(H(c, 0xA)) * 145) >> 10;
+    } else {
+        lim = (u32)(func_80083F50(H(c, 0xA)) * 25) >> 7;
+    }
+    if (dz < 0) {
+        lim = -lim;
+    }
+    t = (func_80083F50(H(c, 8)) * lim) >> 12;
+    if (dz >= 0) {
+        if (t < dz) {
+            dz = t;
+            side = 1;
+            U(a, 0x2E) = U(c, 0x2C) + t;
+        }
+    } else {
+        if (dz < t) {
+            dz = t;
+            side = 0;
+            U(a, 0x2E) = U(c, 0x2C) + t;
+        }
+    }
+    sx = -(func_80083E80(H(c, 0xA)) * dz) >> 12;
+    sy = (func_80083E80(H(c, 8)) * dz) >> 12;
+    U(a, 0x36) = U(c, 0x34) + sx;
+    y = U(c, 0x30) - sy - (s16)(U(a, 0x86) - U(a, 0x84) + 0x64);
+    if (H(a, 0x32) < y) {
+        return 0;
+    }
+    H(a, 0x32) = y;
+    a[0x29] = 1;
+    a[0x5F] = side;
+    return 1;
+}
 
 extern u8 D_1F800183;
 void func_8010F608(void)
