@@ -2301,7 +2301,105 @@ void f_InitializeHudTombaAnimation(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_UpdateHudHealthAndMagicPresentation);
+extern u8 src_CurrentArea[];
+extern s16 src_CurrentHp;
+extern u8 src_ShowHealth;
+extern u32 D_800BF80C;
+extern u8 src_EventWormyCharles;
+extern u8 src_IncreaseMagicGauge;
+/* func_80026148, inlined */
+static inline s32 magic_phase1(u8 *a)
+{
+    switch (a[4]) {
+    case 0:
+        a[4] = 1;
+        f_QueueResourceMessage(0xB, 0x40);
+        *(s16 *)(a + 0x10) = 0x10;
+        break;
+    case 1:
+        src_CurrentArea[0xF]++;
+        if (--*(s16 *)(a + 0x10) == 0) {
+            *(s16 *)(a + 0x10) = 0x3C;
+            a[4]++;
+        }
+        break;
+    case 2:
+        if (--*(s16 *)(a + 0x10) == 0) {
+            a[0xD] &= 0xFE;
+            return 1;
+        }
+        break;
+    }
+    return 0;
+}
+/* func_8002623C, inlined */
+static inline s32 magic_phase2(u8 *a)
+{
+    switch (a[4]) {
+    case 0:
+        a[4] = 1;
+        *(s16 *)(a + 0x12) = 0x2D;
+        break;
+    case 1:
+        if (--*(s16 *)(a + 0x12) == 0) {
+            a[0xD] &= 0xFE;
+            return 1;
+        }
+        break;
+    }
+    return 0;
+}
+
+void f_UpdateHudHealthAndMagicPresentation(u8 *a)
+{
+    s32 hp = src_CurrentHp;
+    u8 *g = src_CurrentArea;
+
+    if (hp >= g[0xD]) {
+        if (g[0x1EC] == 0) {
+            src_ShowHealth = 0;
+        } else {
+            g[0x1EC]--;
+            a[9] |= 1;
+        }
+    } else {
+        a[9] |= 1;
+        g[0x1EC] = 0x2D;
+    }
+    if ((D_800BF80C & 0xFF00FF00) || src_CurrentArea[0] == 3 || D_1F800137_104c != 0) {
+        a[1] = 0;
+    } else {
+        a[1] = 1;
+    }
+    if (src_EventWormyCharles == 0xFF) {
+        a[0xA] = 1;
+    } else {
+        a[0xA] = 0;
+    }
+    switch (a[3]) {
+    case 0:
+        if (src_IncreaseMagicGauge != 0) {
+            a[3] = 1;
+            a[0xD] |= 1;
+        } else if (a[0xD] & 1) {
+            a[3] = 2;
+        }
+        break;
+    case 1:
+        if (magic_phase1(a)) {
+            a[3] = 0;
+            a[4] = 0;
+            src_IncreaseMagicGauge = 0;
+        }
+        break;
+    case 2:
+        if (magic_phase2(a)) {
+            a[3] = 0;
+            a[4] = 0;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/main", f_UpdateHudWeaponQuickSelect);
 
@@ -2416,7 +2514,6 @@ void f_AddEvilPigRobePower(u8 n)
     D_800ED058_93c7[0xD] |= 1;
 }
 
-extern u8 src_CurrentArea[];
 
 s32 func_80026148(u8 *a)
 {
