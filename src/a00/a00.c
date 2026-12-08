@@ -10469,7 +10469,37 @@ void f_DrawA00RepeatedPrimitiveFinalPart(u8 *a) {
     f_DrawA00RepeatedPrimitiveColumn(a, p);
 }
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_EmitWindmillCollapseParticles);
+extern s16 D_8014A242;
+extern s16 D_8014A244;
+extern u16 D_8014A248[];
+/* spawn of the Windmill collapse particles, inlined */
+static inline void inl_8012A54C(s32 kind, s16 *v, s32 parent)
+{
+    u8 *n = func_8003116C(kind, v, -0x64);
+
+    if (n != 0) {
+        W_d1fb(n, 0x10) = parent;
+        n[0x28] |= 0x80;
+    }
+}
+
+void f_EmitWindmillCollapseParticles(u8 *a, s32 dense)
+{
+    s16 v[8];
+
+    if (dense != 0 || !(D_1F80017C_0fe7 & 0x1F)) {
+        v[1] = U(a, 0x2E);
+        v[3] = U(a, 0x32) + U(W_d1fb(a, 0xC0), 2);
+        v[5] = U(a, 0x36);
+        inl_8012A54C(D_8014A244, v, W_d1fb(a, 0xC0));
+    }
+    if (dense == 0 && !(D_1F80017C_0fe7 & 7)) {
+        v[1] = U(a, 0x2E) + D_8014A248[((D_1F80017C_0fe7 & 0x18) >> 2)];
+        v[3] = U(a, 0x32) + U(W_d1fb(a, 0xC0), 2) + 0x64;
+        v[5] = U(a, 0x36) + D_8014A248[((D_1F80017C_0fe7 & 0x18) >> 2) + 1];
+        inl_8012A54C(D_8014A242, v, W_d1fb(a, 0xC0));
+    }
+}
 
 INCLUDE_ASM("asm/a00/nonmatchings/a00", f_SpawnWindmillCollapseDebrisPieces);
 
