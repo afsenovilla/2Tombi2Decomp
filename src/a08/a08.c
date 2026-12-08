@@ -3210,7 +3210,38 @@ INCLUDE_ASM("asm/a08/nonmatchings/a08", func_8011597C);
 
 INCLUDE_ASM("asm/a08/nonmatchings/a08", f_CompleteOpenWaterGateInstrumentSet);
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", f_UpdateCrystalClawPickupMovement);
+#define UH(p, o) (*(u16 *)((u8 *)(p) + (o)))
+
+void f_UpdateCrystalClawPickupMovement(u8 *a)
+{
+    if (func_8007778C(a) != 0) {
+        func_800517F8(a);
+        func_8004B374(a, 1);
+    }
+    if (a[5] == 1) {
+        switch (a[6]) {
+        case 0:
+            H(a, 0x50) = -0x20;
+            H(a, 0x40) = 0x20;
+            H(a, 0x48) = (0x30C6 - H(a, 0x2E)) >> 5;
+            H(a, 0x4A) = (-0xEA8 - H(a, 0x32)) >> 5;
+            H(a, 0x4C) = (0x11DC - H(a, 0x36)) >> 5;
+            a[6]++;
+            break;
+        case 1:
+            UH(a, 0x2E) += UH(a, 0x48);
+            UH(a, 0x36) += UH(a, 0x4C);
+            UH(a, 0x32) += UH(a, 0x4A);
+            UH(a, 0x50) += 2;
+            UH(a, 0x32) += UH(a, 0x50);
+            if (--H(a, 0x40) == 0) {
+                a[0] = 1;
+                a[5] = 0;
+            }
+            break;
+        }
+    }
+}
 
 extern s32 D_800ECFB8;
 extern s8 D_800BFA33;
