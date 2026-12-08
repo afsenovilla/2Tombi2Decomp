@@ -2665,7 +2665,53 @@ void func_801126C0(void *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", f_RunKujaraQuestPickupAcquisition);
+typedef struct {
+    s16 x, y, z, p;
+} SV;
+extern SV D_1F8000C0_d117;
+extern u8 D_8013C4D0[];
+
+void f_RunKujaraQuestPickupAcquisition(u8 *a) {
+    u8 *t = D_800E7E80;
+    SV *v;
+    switch (a[5]) {
+    case 0:
+        func_80042354(1, 1);
+        if (t[0x164] == 0) {
+            func_80054198(t);
+        }
+        H(a, 0x40) = 0;
+        a[5]++;
+        break;
+    case 1:
+        if (++H(a, 0x40) >= 3) {
+            a[5]++;
+        }
+        break;
+    case 2:
+        if (t[0x29] != 0 || t[0x164] != 0) {
+            a[0x7A] = 0;
+            func_80040CDC(a, 0, D_8013C4D0);
+            a[0x70] = 2;
+            a[5]++;
+        }
+        break;
+    case 3:
+        func_8007778C(a);
+        if (a[0x70] == 0xFF) {
+            func_8004A3D4(a);
+            a[4] = 3;
+        } else {
+            D_1F8000C0_d117.x = 0;
+            v = &D_1F8000C0_d117;
+            v->y = 0;
+            v->z = 0;
+            func_8004BD64(a, 0, W(t, 0xDC), W(t, 0xD0), v);
+            func_80041098(a);
+        }
+        break;
+    }
+}
 
 static inline void func_80112D8C_inl(u8 *p)
 {
