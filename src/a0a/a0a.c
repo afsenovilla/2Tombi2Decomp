@@ -4331,11 +4331,53 @@ void func_80113AC0(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a0a/nonmatchings/a0a", func_80113B78);
+typedef struct { s16 x, y, z, pad; } SVecL;
+extern s32 D_1F800084_8c7c;
+extern s32 D_8011BFB0;
+#define LDV0(r0) __asm__ volatile("lwc2	$0, 0( %0 );" "lwc2	$1, 4( %0 )" : : "r"(r0))
+
+void func_80113B78(u8 *a)
+{
+    SVecL v;
+    s32 m = *(s32 *)(a + 0x78);
+    s32 *p84 = &D_1F800084_8c7c;
+    s32 t;
+
+    if (m != 0) {
+        func_800329E0(6);
+        v.x = *(u16 *)(a + 0x2E);
+        v.y = *(u16 *)(a + 0x32);
+        v.z = *(u16 *)(a + 0x36);
+        LDV0(&v);
+        if (func_800317CC(-0x14) == 0) {
+            s32 x;
+            s32 y;
+            s32 h;
+            s32 x2;
+            s32 r;
+            h = *(s16 *)(a + 0x56);
+            t = *p84;
+            x = h * t;
+            y = *(s16 *)(a + 0x54) * t;
+            x2 = x >> 8;
+            D_1F800088 = x2;
+            *p84 = y >> 8;
+            r = func_8009A450();
+            {
+                s32 *pd = &D_8011BFB0;
+                r &= 0x1FF;
+                D_1F800090_3460 = r;
+                m = func_80027A4C(m, *pd);
+            }
+            if (D_800BF809 == 0) {
+                *(s32 *)(a + 0x78) = m;
+            }
+        }
+    }
+}
 
 #define gte_ldv0(r0) __asm__ volatile("lwc2	$0, 0( %0 );" "lwc2	$1, 4( %0 )" : : "r"(r0))
 typedef struct { s16 x, y, z, pad; } SV;
-extern s32 D_1F800084_8c7c;
 extern void *D_8011C08C[];
 void func_80113C70(u8 *a)
 {
