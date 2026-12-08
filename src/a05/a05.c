@@ -1239,7 +1239,30 @@ void func_8010E7EC(void *arg0, void *arg1) {
     }
 }
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8010E88C);
+#define P(p, o) (*(u8 **)((u8 *)(p) + (o)))
+extern u8 *D_1F800184;
+
+void func_8010E88C(u8 *a, u8 *b) {
+    u16 t;
+    if ((u16)(UH(a, 0x36) - UH(b, 0x36) + (UH(a, 0x80) + UH(b, 0x80))) > H(a, 0x82) + H(b, 0x82)) {
+        return;
+    }
+    if ((u16)(UH(a, 0x2E) - UH(b, 0x2E) + 0x258) >= 0x4B1) {
+        return;
+    }
+    if ((u16)(UH(a, 0x32) - UH(b, 0x32) + (UH(a, 0x84) + UH(b, 0x84))) > H(a, 0x86) + H(b, 0x86)) {
+        return;
+    }
+    b[0x2B] = 1;
+    if (D_1F800137 != 0) {
+        return;
+    }
+    D_1F80018E = -0x3F00;
+    t = UH(a, 0x140);
+    D_1F800184 = b;
+    D_800BF840 = 0x4A;
+    D_1F80018C = t - 0x400;
+}
 
 #define P(p, o) (*(u8 **)((u8 *)(p) + (o)))
 extern u8 D_800BF81E;
@@ -1411,7 +1434,6 @@ s32 func_8010F034(void *a)
 INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8010F0F8);
 
 #define W(p, o) (*(s32 *)((u8 *)(p) + (o)))
-extern u8 *D_1F800184;
 extern u16 D_1F80017C_0fe7;
 extern s16 D_800E802E;
 extern u8 D_800BF87D;
