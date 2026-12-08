@@ -3809,7 +3809,108 @@ void f_ResolveActiveColliderStaticContacts(void) {
     }
 }
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_ResolveActiveColliderActorContacts);
+typedef struct { u8 pad[0xC0]; u8 *part[2]; } ColParts;
+#define CPART_225d(x, i) (((ColParts *)(x))->part[i])
+/* accessor of the player actor: the address is one loop movable in its callers */
+static inline u8 *GetTombaActor(void) {
+    return D_800E7E80;
+}
+
+void f_ResolveActiveColliderActorContacts(void) {
+    u8 *a;
+    u8 *b;
+    u8 **lb;
+    s32 i;
+    u8 *c;
+    s32 t;
+
+    if (*(s16 *)&D_1F800150 == 0) {
+        return;
+    }
+    for (a = D_800F2738; a != NULL; a = M2C_FIELD(a, u8 **, 0x24)) {
+        if ((a[0] & 1) && a[0x2B] == 0) {
+            lb = D_1F800148;
+            for (D_1F800182_5650 = D_1F800150; D_1F800182_5650 != 0;) {
+                b = *lb++;
+                D_1F800182_5650--;
+                if (b[0] & 1) {
+                    switch (b[2]) {
+                    case 0:
+                        if (a[2] == 0 || b != M2C_FIELD(GetTombaActor(), u8 **, 0x158)) {
+                            f_ResolveActiveColliderType0Contact(a, b);
+                        }
+                        break;
+                    case 1:
+                        if (a[2] == 0 || b != M2C_FIELD(GetTombaActor(), u8 **, 0x158)) {
+                            func_80020F7C(a, b, CPART_225d(b, 0), 0x1200);
+                        }
+                        break;
+                    case 2:
+                    case 4:
+                    case 7:
+                        f_ResolveActiveColliderRotatedPartContact(a, b, CPART_225d(b, 0));
+                        break;
+                    case 6:
+                        f_CheckNetBridgeImpact(a, b);
+                        break;
+                    case 17:
+                        func_80021150(a, b, CPART_225d(b, 1), 0x200);
+                        break;
+                    case 3:
+                        if (func_8002313C(a, b, CPART_225d(b, 0)) != 0) {
+                            func_8001E860(a, b, CPART_225d(b, 0), 0x400);
+                            t = D_1F80009C;
+                            b[0x2B] = 1;
+                            b[0x46] = t >> 4;
+                            if (a[0x5E] != 0) {
+                                b[0x2B] = 0x81;
+                            }
+                            D_1F800182_5650 = 0;
+                        }
+                        break;
+                    case 5:
+                        f_ResolveActiveColliderCompoundPartContact(a, b);
+                        break;
+                    case 8:
+                        f_ResolveActiveColliderOrientedWallContact(a, b, CPART_225d(b, 0));
+                        break;
+                    case 16:
+                        for (i = 2; i < b[8]; i++) {
+                            c = CPART_225d(b, i);
+                            if (M2C_FIELD(c, s16 *, 0x16) == 2) {
+                                break;
+                            }
+                            if (func_80022E04(a, b, c) != 0) {
+                                func_8001E860(a, b, CPART_225d(b, i), 0);
+                                func_80074590(0x8D, 0, 0);
+                                D_1F800182_5650 = 0;
+                                break;
+                            }
+                        }
+                        break;
+                    case 12:
+                        func_80023618(a, b);
+                        break;
+                    case 18:
+                        func_800216B4(a, b, 0);
+                        break;
+                    case 44:
+                        if (func_80022F04(a, b) != 0) {
+                            b[0] = 2;
+                            b[4] = 2;
+                            b[5] = 0;
+                            D_1F800182_5650 = 0;
+                        }
+                        break;
+                    case 101:
+                        f_ResolveActiveColliderType65Contact(a, b);
+                        break;
+                    }
+                }
+            }
+        }
+    }
+}
 
 extern u8 **D_1F800154;
 extern u8 D_1F80015C;
