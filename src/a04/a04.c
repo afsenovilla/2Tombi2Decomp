@@ -11212,7 +11212,79 @@ s32 func_80136AC8(void *arg0) {
     return 1;
 }
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", func_80136ADC);
+extern u8 D_800BFAE2;
+extern u8 D_801420B0[];
+extern u8 D_801420F0[];
+extern u8 D_80142180[];
+extern u8 D_801420C0[];
+extern u8 D_80142190[];
+extern u8 D_800A3E38[];
+
+void func_80136ADC(u8 *a) {
+    u8 *g;
+    s32 f;
+    s32 n;
+    s32 st = a[5];
+    switch (st) {
+    case 0:
+        if (func_8007778C(a) == 0) return;
+        if (a[0x2B] == 3) {
+            func_80042354(1, 1);
+            func_80040D68(a, D_801420B0);
+            a[0x70] = 2;
+            a[6] = 0;
+            a[5]++;
+        }
+        break;
+    case 1:
+        a[1] = st;
+        func_80077E7C(a);
+        if (a[0x70] == 0xFF) {
+            switch (a[6]) {
+            case 0:
+                g = (u8 *)&D_800BF870;
+                f = g[0x197];
+                if (!(f & 0x40)) {
+                    if (!(f & 4)) {
+                        g[0x197] = f | 4;
+                        func_80040D68(a, D_801420F0);
+                    } else {
+                        a[0x7A] = 5;
+                        func_80040D68(a, D_80142180);
+                    }
+                    n = 2;
+                } else {
+                    if (!(f & 0x10)) {
+                        g[0x197] = f | 0x10;
+                        a[0x7A] = 6;
+                    } else {
+                        a[0x7A] = 7;
+                    }
+                    func_80040D68(a, D_801420C0);
+                    n = a[6] + 1;
+                }
+                goto set;
+            case 1:
+                a[5] = 0;
+                break;
+            case 2:
+                if (D_800BFAE2 != 0) {
+                    func_80040D68(a, D_80142190);
+                } else {
+                    func_80040D68(a, D_800A3E38);
+                }
+                n = 1;
+            set:
+                a[6] = n;
+                a[0x70] = 2;
+                break;
+            }
+        }
+        break;
+    }
+    func_80041098(a);
+    func_8004190C(a);
+}
 
 extern u8 D_8013FCCC[];
 extern u8 D_8013FC54[];
