@@ -5201,7 +5201,60 @@ INCLUDE_ASM("asm/a07/nonmatchings/a07", f_UpdateCircusSeesawActor);
 
 INCLUDE_ASM("asm/a07/nonmatchings/a07", f_InitializeCircusBridgeGearMechanism);
 
-INCLUDE_ASM("asm/a07/nonmatchings/a07", f_UpdateCircusBridgeGearMechanismHandoff);
+void f_UpdateCircusBridgeGearMechanismHandoff(u8 *a) {
+    s32 v;
+    s32 n;
+    s32 w;
+    s32 **p;
+    switch (a[5]) {
+    case 0:
+        if (D_800BF9D6 == 0xC) {
+            *(s16 *)(a + 0x60) = 0;
+            a[5]++;
+        }
+        break;
+    case 1:
+        *(s16 *)(a + 0x60) += 8;
+        if (*(s16 *)(a + 0x60) >= 0x400) {
+            func_80074590(0x86, 0, 0);
+            *(s16 *)(a + 0x60) = 0x400;
+            *(s16 *)(a + 0x40) = 0;
+            a[5]++;
+        } else if ((D_1F80017C & 7) == 0) {
+            func_80074590(0x17, -0xA, 0);
+        }
+        v = func_80083F50(*(s16 *)(a + 0x60)) >> 2;
+        p = (s32 **)(a + 0xC0);
+        *(s16 *)((u8 *)p[0] + 0xC) = v;
+        v <<= 1;
+        n = -v;
+        *(s16 *)((u8 *)p[1] + 0xC) = n;
+        *(s16 *)((u8 *)p[2] + 0xC) = v;
+        *(s16 *)((u8 *)p[3] + 0xC) = n;
+        break;
+    case 2:
+        (*(s16 *)(a + 0x40))++;
+        if (*(s16 *)(a + 0x40) >= 6) {
+            a[0x5E] = 1;
+            D_800BF9D6 = 0xD;
+            *(s16 *)(a + 0x60) = 0;
+            a[5] = 0xA;
+        } else {
+            *(s16 *)(a + 0x60) = func_8009A450() & 0x3F;
+        }
+        w = *(u16 *)(a + 0x60);
+        p = (s32 **)(a + 0xC0);
+        *(s16 *)((u8 *)p[0] + 0xC) = w;
+        w <<= 1;
+        n = -w;
+        *(s16 *)((u8 *)p[1] + 0xC) = n;
+        *(s16 *)((u8 *)p[2] + 0xC) = w;
+        *(s16 *)((u8 *)p[3] + 0xC) = n;
+        break;
+    }
+    func_800779D0(a, 0, 0, -0x260);
+    func_800517F8(a);
+}
 
 INCLUDE_ASM("asm/a07/nonmatchings/a07", f_UpdateCircusBridgeGearMechanismActor);
 
