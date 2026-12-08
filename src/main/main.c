@@ -8296,7 +8296,73 @@ INCLUDE_ASM("asm/main/nonmatchings/main", f_ResolvePauseMenuContextualItemAction
 
 INCLUDE_ASM("asm/main/nonmatchings/main", f_ResolvePauseMenuItemAction);
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_BuildPauseMenuItemLists);
+typedef struct { u8 type; u8 b1; u8 order; u8 pad[9]; } ItemDef;
+typedef struct { u8 pad[0x244]; u8 have[0x100]; u8 rank[0x100]; } Save;
+typedef struct { u8 b0, id, qty, b3; } PmItem_6240;
+typedef struct { s16 group; s16 n; s16 items[4]; } PmGrp_6240;
+typedef struct { s16 n; PmGrp_6240 g[6]; } PmGrpL_6240;
+extern ItemDef src_PtrItemDataType[];
+extern Save src_CurrentArea_b5bc;
+extern PmGrpL_6240 D_800D1E68_6240;
+extern PmItem_6240 g_PauseMenuEquipmentItems[];
+extern PmItem_6240 *g_PauseMenuEquipmentItemsPtr;
+extern PmItem_6240 *g_PauseMenuUsableItemsPtr;
+extern PmItem_6240 *g_PauseMenuAutomaticItemsPtr;
+s32 f_GetPauseMenuEquipmentGroupRange(s32 g, s32 *start);
+
+void f_BuildPauseMenuItemLists(u8 *a)
+{
+    s32 start;
+    s32 cnt;
+    s32 g;
+    s32 i;
+    s32 k;
+    s32 n;
+    PmItem_6240 *it;
+    PmGrpL_6240 *L;
+
+    cnt = 0;
+    g = 0;
+    it = g_PauseMenuEquipmentItems;
+    g_PauseMenuEquipmentItemsPtr = it;
+    g_PauseMenuUsableItemsPtr = it + 0x800;
+    g_PauseMenuAutomaticItemsPtr = it + 0x1000;
+    L = (PmGrpL_6240 *)(it + 0x1800);
+    for (; g < 6; g++) {
+        n = f_GetPauseMenuEquipmentGroupRange(g, &start);
+        k = 0;
+        for (i = 0; i < n; i++) {
+            if (f_TestWarpDestinationUnlocked(start + i)) {
+                L->g[cnt].items[k] = i;
+                k++;
+            }
+        }
+        if (k != 0) {
+            L->g[cnt].n = k;
+            L->g[cnt].group = g;
+            cnt++;
+        }
+    }
+    L->n = cnt;
+    for (g = 0; g < 0x100; g++) {
+        if (src_CurrentArea_b5bc.have[g] != 0) {
+            if (src_PtrItemDataType[g].type == 0) {
+                g_PauseMenuEquipmentItemsPtr[a[0x24]].id = g;
+                g_PauseMenuEquipmentItemsPtr[a[0x24]].qty = src_CurrentArea_b5bc.have[g];
+                a[0x24]++;
+            } else if (src_PtrItemDataType[g].type == 1) {
+                g_PauseMenuUsableItemsPtr[a[0x25]].id = g;
+                g_PauseMenuUsableItemsPtr[a[0x25]].qty = src_CurrentArea_b5bc.have[g];
+                a[0x25]++;
+            } else {
+                g_PauseMenuAutomaticItemsPtr[a[0x26]].id = g;
+                g_PauseMenuAutomaticItemsPtr[a[0x26]].qty = src_CurrentArea_b5bc.have[g];
+                a[0x26]++;
+            }
+        }
+    }
+    a[0x22] = ((a[0x24] + 1) >> 1) + ((a[0x25] + a[0x26] + 2) >> 1);
+}
 
 u8 func_80078770(u8 a, u8 b);
 void f_ResolvePauseMenuEquipmentIcon(s32 mode, u32 sub, s32 *outMode, s32 *outRes)
@@ -8464,10 +8530,6 @@ s32 f_PagePauseMenuItemCursorUp(void *p)
     return 1;
 }
 
-typedef struct { u8 type; u8 b1; u8 order; u8 pad[9]; } ItemDef;
-typedef struct { u8 pad[0x244]; u8 have[0x100]; u8 rank[0x100]; } Save;
-extern ItemDef src_PtrItemDataType[];
-extern Save src_CurrentArea_b5bc;
 s32 f_GetPauseMenuItemAtCell(u8 *a, s32 row, s32 col)
 {
     s32 last;
