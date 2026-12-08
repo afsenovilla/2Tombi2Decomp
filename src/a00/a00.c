@@ -16895,7 +16895,72 @@ void f_UpdateWindmillFinalCollapseEffectActor(u8 *a)
 
 INCLUDE_ASM("asm/a00/nonmatchings/a00", f_DrawWindmillCollapseRadialEffectActor);
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_UpdateWindmillCollapseParticleActor);
+void f_UpdateWindmillCollapseParticleActor(u8 *a)
+{
+    u8 *p = a + 0x50;
+
+    switch (a[4]) {
+    case 0:
+        *(u8 **)(a + 0x50) = D_8014AFC0;
+        W_d1fb(a, 0x48) = 0;
+        H_f12c(a, 0x4C) = 0;
+        a[4] = 1;
+        p[5] = 0x20;
+        p[4] = 0;
+        H_f12c(p, 6) = 0;
+        H_f12c(p, 8) = 0;
+        H_f12c(p, 0xA) = -0x10;
+        H_f12c(a, 0x2E) += 0x64;
+    case 1:
+        switch (a[5]) {
+        case 0:
+            if ((s8)p[5] >= 0) {
+                p[5] += 0xC;
+            }
+            H_f12c(p, 0xA)--;
+            H_f12c(p, 6) += 6;
+            if (H_f12c(p, 6) >= 0x80) {
+                a[5] = 1;
+            }
+            break;
+        case 1:
+            if (p[5] > 0x40) {
+                p[5] -= 8;
+            }
+            H_f12c(p, 0xA)--;
+            H_f12c(p, 6) += 6;
+            if (H_f12c(p, 6) >= 0xC0) {
+                a[5] = 2;
+            }
+            break;
+        case 2:
+            if (p[5] > 0x10) {
+                p[5] -= 8;
+            }
+            H_f12c(p, 0xA)--;
+            H_f12c(p, 6) += 6;
+            if (H_f12c(p, 6) >= 0x100) {
+                a[5] = 3;
+            }
+            break;
+        case 3:
+            a[4] = 2;
+            break;
+        }
+        a[7] = p[4] << 5;
+        p[4]++;
+        if (p[4] >= 6) {
+            p[4] = 0;
+        }
+        func_8002B278(a);
+        H_f12c(a, 0x4A) = 0;
+        break;
+    case 2:
+    case 3:
+        func_8007A624(a);
+        break;
+    }
+}
 
 extern u8 D_8014BC68[];
 extern u16 D_8014BCE4[][2];
