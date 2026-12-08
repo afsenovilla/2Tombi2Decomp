@@ -3138,7 +3138,50 @@ void f_ResolveActorAgainstA00CollisionLists(u8 *a) {
 
 INCLUDE_ASM("asm/a00/nonmatchings/a00", f_ResolveA00ActorPairContacts);
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_ResolveA00PlatformPairContacts);
+extern u8 D_1F800183;
+
+void f_ResolveA00PlatformPairContacts(void)
+{
+    u8 **l;
+    u8 **m;
+    u8 *a;
+    u8 *b;
+
+    D_1F800183 = D_1F800144;
+    if (D_1F800183 >= 2) {
+        l = D_1F80013C;
+        for (D_1F800183--; D_1F800183 != 0; D_1F800183--) {
+            a = *l++;
+            if (a[0] != 2 && a[0] != 7) {
+                D_1F800182_5650 = D_1F800183;
+                m = l;
+                while (D_1F800182_5650 != 0) {
+                    b = *m;
+                    D_1F800182_5650--;
+                    m++;
+                    if (b[0] != 2 && b[0] != 7) {
+                        switch (a[2]) {
+                        case 3:
+                        case 7:
+                            if (b[2] == 8) {
+                                func_80023A04(a, b, 0);
+                            }
+                            break;
+                        case 8:
+                            switch (b[2]) {
+                            case 3:
+                            case 7:
+                                func_80023A04(b, a, 0);
+                                break;
+                            }
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
 
 extern u8 D_800BF870_5a20[];
 /* f_ResolveTombaGoldenCrabContact, inlined */
@@ -3368,7 +3411,6 @@ INCLUDE_ASM("asm/a00/nonmatchings/a00", f_ResolveActiveColliderStaticContacts);
 
 INCLUDE_ASM("asm/a00/nonmatchings/a00", f_ResolveActiveColliderActorContacts);
 
-extern u8 D_1F800183;
 extern u8 **D_1F800154;
 extern u8 D_1F80015C;
 /* f_ResolveA00ActiveActorCollisionCandidates, inlined */
