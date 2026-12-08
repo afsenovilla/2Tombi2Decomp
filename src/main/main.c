@@ -8782,7 +8782,32 @@ void f_UpdateEventNotificationPopupActor(u8 *a)
 
 INCLUDE_ASM("asm/main/nonmatchings/main", f_ApplyActorSpriteUvOrientation);
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_BuildActorSpriteQuadVertices);
+typedef struct { s16 vx, vy, vz, pad; } SVec_B220;
+
+void f_BuildActorSpriteQuadVertices(SVec_B220 *v, s32 xy, u8 *d)
+{
+    s32 w;
+
+    *(s32 *)v = xy;
+    v[0].vx += (s8)d[0xE];
+    v[0].vy += (s8)d[0xF];
+    w = d[0xA];
+    v[2].vx = v[0].vx;
+    v[1].vy = v[0].vy;
+    v[1].vx = v[2].vx + w;
+    v[2].vy = v[0].vy + d[0xB];
+    v[3].vx = v[1].vx;
+    v[3].vy = v[2].vy;
+    v[0].vz = v[1].vz = v[2].vz = v[3].vz = 0;
+    v[0].vx *= 5;
+    v[2].vx *= 5;
+    v[1].vx *= 5;
+    v[3].vx *= 5;
+    v[0].vy *= 5;
+    v[1].vy *= 5;
+    v[2].vy *= 5;
+    v[3].vy *= 5;
+}
 
 static inline s32 PQ4_project(u8 *prim, u8 *v)
 {
