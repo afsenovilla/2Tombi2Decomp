@@ -34240,7 +34240,27 @@ u8 *f_SpawnMovementHintActor(s32 variant, s16 idx)
     return 0;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_SpawnResidentMessageActor);
+void f_HandleResidentMessageActor();
+
+u8 *f_SpawnResidentMessageActor(s32 variant, s32 idx)
+{
+    u8 *a;
+
+    a = f_AllocatePresentationActor(3);
+    if (a != 0) {
+    a[0x47] = 2;
+    a[3] = idx;
+    *(void **)(a + 0x1C) = f_HandleResidentMessageActor;
+    a[0x28] |= 0x80;
+    *(u16 **)(a + 0x48) = D_800ECF58_4c18[2];
+    *(u8 **)(a + 0x4C) = (u8 *)D_800ECF58_4c18[2] + 0x10;
+    *(u8 **)(a + 0x50) = *(u8 **)(a + 0x4C) + **(u16 **)(a + 0x48) * 4;
+    *(s16 *)(a + 0x5C) = -1;
+    *(s16 *)(a + 0x5E) = variant;
+    return a;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/main", f_DrawPackedUiQuadFrame);
 
