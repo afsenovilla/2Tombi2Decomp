@@ -6972,7 +6972,44 @@ s32 f_UpdateAnemoneTargetRelativeAnimation(u8 *a, s32 f) {
     return 1;
 }
 
-INCLUDE_ASM("asm/a01/nonmatchings/a01", func_8011D104);
+void func_8011D104(u8 *a)
+{
+    switch (a[6]) {
+    case 0:
+        a[0x5E] = 0;
+        f_SetAnemoneAnimationAndTrackedPart(a, 9, 0, 3);
+        if (func_80077768(a[0x2B] << 4, H(a, 0x56), 0) != 0) {
+            H(a, 0x48) = -func_80083F50(H(a, 0x56)) >> 4;
+            H(a, 0x4C) = func_80083E80(H(a, 0x56)) >> 4;
+        } else {
+            H(a, 0x48) = func_80083F50(H(a, 0x56)) >> 4;
+            H(a, 0x4C) = -func_80083E80(H(a, 0x56)) >> 4;
+        }
+        H(a, 0x4A) = -0x200;
+        H(a, 0x44) = 0x1000;
+        a[6]++;
+        break;
+    case 1:
+        W(a, 0x2C) += H(a, 0x48) * H(a, 0x44);
+        W(a, 0x30) += H(a, 0x4A) * H(a, 0x44);
+        W(a, 0x34) += H(a, 0x4C) * H(a, 0x44);
+        func_8004766C(a);
+        H(a, 0x58) += 0x180;
+        if (func_800495DC(a, 0x46, 0) != 0) {
+            if (a[1] != 0) {
+                func_80074590(0x1B, 0, 0);
+                func_800315D4(a + 0x2C);
+            }
+            a[4] = 3;
+        } else {
+            H(a, 0x4A) += 0x30;
+            if (H(a, 0x4A) > 0x1000) {
+                H(a, 0x4A) = 0x1000;
+            }
+        }
+        break;
+    }
+}
 
 #define H(p, o) (*(s16 *)((u8 *)(p) + (o)))
 s32 func_8011D2C4(u8 *a) {
