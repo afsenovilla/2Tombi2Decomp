@@ -9305,7 +9305,88 @@ INCLUDE_ASM("asm/a00/nonmatchings/a00", f_UpdateNetBridgeFishBeforeCollapse);
 
 INCLUDE_ASM("asm/a00/nonmatchings/a00", f_UpdateNetBridgeFishAfterCollapse);
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_AnimateNetBridgeFishDropSequence);
+typedef struct {
+    s16 v[3];
+} SmallFishDropCounts;
+extern SmallFishDropCounts D_80109B50;
+
+void f_AnimateNetBridgeFishDropSequence(u8 *a)
+{
+    SmallFishDropCounts tbl = D_80109B50;
+    u8 *o = PT_cd5f(a, 0x10);
+    u16 n;
+
+    switch (a[5]) {
+    case 0:
+        if (H_f12c(a, 0x32) >= W_d1fb(o, 0x30)) {
+            n = tbl.v[H_f12c(a, 0x60) - 2];
+            a[5]++;
+            H_f12c(a, 0x5A) = 0;
+            a[0] = 1;
+            a[0xB] = 0x10;
+            a[0x47] = 0;
+            a[0x46] = a[0x60] & 1;
+            H_f12c(a, 0x40) = n;
+            func_80077B38(a, D_8014C808, 4);
+        }
+        break;
+    case 1:
+    case 5:
+        H_f12c(a, 0x4A) = -0x1800;
+        H_f12c(a, 0x50) = 0x400;
+        a[5]++;
+        break;
+    case 2:
+    case 4:
+    case 6:
+        W_d1fb(a, 0x30) += H_f12c(a, 0x4A) << 8;
+        H_f12c(a, 0x4A) += U(a, 0x50);
+        if (a[0x46] != 0) {
+            W_d1fb(a, 0x2C) += 0x80000;
+        } else {
+            W_d1fb(a, 0x2C) -= 0x80000;
+        }
+        if (H_f12c(a, 0x32) >= W_d1fb(o, 0x30)) {
+            W_d1fb(a, 0x30) = W_d1fb(o, 0x30) << 16;
+            H_f12c(a, 0x40)--;
+            if (H_f12c(a, 0x40) == 0) {
+                H_f12c(a, 0x40) = 1;
+                a[5]++;
+            } else {
+                a[5]--;
+            }
+            a[0x47] = 1 - a[0x47];
+            func_80074590(0x8F, 0, 0);
+        }
+        break;
+    case 3:
+    case 7:
+        H_f12c(a, 0x4A) = -0x2000;
+        H_f12c(a, 0x50) = 0x200;
+        a[0] = 2;
+        a[5]++;
+        break;
+    case 8:
+        if (a[0x46] != 0) {
+            W_d1fb(a, 0x2C) += 0x80000;
+        } else {
+            W_d1fb(a, 0x2C) -= 0x80000;
+        }
+        W_d1fb(a, 0x30) += H_f12c(a, 0x4A) << 8;
+        H_f12c(a, 0x4A) += U(a, 0x50);
+        break;
+    }
+    if ((func_8009A450() & 0x3F) == 0) {
+        func_8003116C(8, a + 0x2C, -0x50);
+    }
+    func_8007778C(a);
+    func_80077B5C(a);
+    if (a[5] == 8 && a[1] == 0) {
+        a[0x5E] = 2;
+        a[5] = 0;
+        a[6] = 0;
+    }
+}
 
 typedef struct {
     s16 v[6];
