@@ -30159,7 +30159,27 @@ void f_ResetAudioMixerState(void)
     a[0x33] = 0;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_ConfigureSoundEffectVoicePartitions);
+typedef struct { u8 pad[8]; u8 b8; u8 pad2[3]; } VpSlot;
+extern VpSlot g_SoundEffectVoiceSlots[];
+
+void f_ConfigureSoundEffectVoicePartitions(s32 n)
+{
+    s16 i;
+
+    for (i = 0; i < 0x18; i++) {
+        if (i >= 0x18 - n) {
+            g_SoundEffectVoiceSlots[i].b8 = 4;
+        } else if (i >= 0x10 - n) {
+            g_SoundEffectVoiceSlots[i].b8 = 1;
+        } else if (i >= 0xC - n) {
+            g_SoundEffectVoiceSlots[i].b8 = 3;
+        } else if (i >= 8 - n) {
+            g_SoundEffectVoiceSlots[i].b8 = 2;
+        } else {
+            g_SoundEffectVoiceSlots[i].b8 = 0;
+        }
+    }
+}
 
 void f_ReadAudioResourceBytes(void *dst, s32 sector, s32 size, void *slot)
 {
