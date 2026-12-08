@@ -17471,7 +17471,134 @@ b = D_1F80008C_f832 < D_1F800090_3460 ? D_1F80008C_f832 : D_1F800090_3460;
     return f;
 }
 
-INCLUDE_ASM("asm/a01/nonmatchings/a01", func_801311FC);
+typedef struct { s16 x, y, w, h; } Rect311FC;
+typedef struct { s16 vx, vy, vz, pad; } SVec311FC;
+typedef struct { u16 x, z; } Base311FC;
+typedef struct { u8 a, b, c, d, fl; } Face311FC;
+typedef struct { u32 tag, rgb0; u16 x0, y0; u32 uv0, rgb1; u16 x1, y1; u32 uv1, rgb2; u16 x2, y2; u32 uv2, rgb3; u16 x3, y3; u32 uv3; } Gt4_311FC;
+extern u16 D_80138ABC;
+extern u16 D_80139014[];
+extern SVec311FC D_80139094[];
+extern Base311FC D_801388F4[];
+extern Face311FC D_801389E0[];
+#define TW_CODE_311FC(r) (0xE2000000 | (((u8)(r).y >> 3) << 15) | (((u8)(r).x >> 3) << 10) | ((((-(r).h) & 0xFF) >> 3) << 5) | (((-(r).w) & 0xFF) >> 3))
+#define CPW_311FC(src, dst) __asm__ volatile("lw $11, %0; nop; sw $11, %1" : : "m"(src), "m"(dst) : "$11", "memory")
+#define LDV3_311FC(a, b, c) __asm__ volatile("lwc2 $0, 0(%0); lwc2 $1, 4(%0); lwc2 $2, 0(%1); lwc2 $3, 4(%1); lwc2 $4, 0(%2); lwc2 $5, 4(%2)" : : "r"(a), "r"(b), "r"(c))
+#define LDV0_311FC(a) __asm__ volatile("lwc2 $0, 0(%0); lwc2 $1, 4(%0)" : : "r"(a))
+#define STSXY3_311FC(p) __asm__ volatile("swc2 $12, 8(%0); swc2 $13, 20(%0); swc2 $14, 32(%0)" : : "r"(p) : "memory")
+#define STSXY_311FC(p) __asm__ volatile("swc2 $14, 0(%0)" : : "r"(p) : "memory")
+
+/* Water-surface mesh: 59 animated vertices, 44 textured quads between two texture-window primitives.
+ * The do-while(0) wraps and the statement order reproduce retail's scheduling. */
+void func_801311FC(void)
+{
+    Rect311FC r;
+    u32 c[3];
+    u32 c3;
+    Gt4_311FC *p;
+    u32 *ot;
+    s32 i;
+    s32 cnt, bx;
+    s32 a, sn, cs;
+    u8 fl;
+    Face311FC *f;
+    u8 *p0;
+    s32 t, u, bx2, u2, w0;
+    u32 tw;
+
+    p0 = D_800BF544;
+    cnt = D_80138ABC;
+    r.x = 0;
+    r.y = 0;
+    r.w = 0;
+    r.h = 0;
+    cnt++;
+    cnt &= 0x3F;
+    D_80138ABC = cnt;
+    ot = D_800ED8C8;
+    bx = D_801388EC;
+    p0[3] = 2;
+    tw = TW_CODE_311FC(r);
+    *(u32 *)(p0 + 8) = 0;
+    do {
+        u = cnt << 8;
+        t = bx | 0x30730000;
+        w0 = u | t;
+    } while (0);
+    bx2 = bx + 0x3F;
+    do {
+        *(u32 *)(p0 + 4) = tw;
+        c[0] = w0;
+    } while (0);
+    t = bx2 | 0xC0000;
+    c[1] = u | t;
+    u2 = (cnt + 0x3F) << 8;
+    c[2] = u2 | bx;
+    c3 = u2 | bx2;
+    do {
+        *(u32 *)p0 = ot[0x7FF] | 0x02000000;
+        ot[0x7FF] = (u32)p0;
+    } while (0);
+    p0 += 0xC;
+    D_800BF544 = p0;
+    p = (Gt4_311FC *)p0;
+    for (i = 0; i < 0x3B; i++) {
+        a = (s16)D_80139014[i];
+        sn = func_80083F50(a) >> 4;
+        cs = func_80083E80(a) >> 4;
+        t = func_80083F50(a >> 2);
+        D_80139094[i].vx = D_801388F4[i].x + sn;
+        D_80139094[i].vz = D_801388F4[i].z + cs;
+        D_80139094[i].vy = (t >> 6) - 0x7D0;
+        if (i & 1) {
+            s32 rv = func_8009A450();
+            s32 x = D_80139014[i] + 0x10;
+            D_80139014[i] = x + (rv >> 10);
+        } else {
+            s32 rv = func_8009A450();
+            s32 x = D_80139014[i] - 0x10;
+            D_80139014[i] = x - (rv >> 10);
+        }
+    }
+    i = 0;
+    for (; i < 0x2C; i++) {
+        f = &D_801389E0[i];
+        LDV3_311FC(&D_80139094[f->a], &D_80139094[f->b], &D_80139094[f->c]);
+        CPW_311FC(c[0], p->uv0);
+        __asm__ volatile(".word 0x4A280030");
+        CPW_311FC(c[1], p->uv1);
+        STSXY3_311FC(p);
+        LDV0_311FC(&D_80139094[f->d]);
+        CPW_311FC(c[2], p->uv2);
+        __asm__ volatile(".word 0x4A180001");
+        p->uv3 = c3;
+        STSXY_311FC(&p->x3);
+        if ((p->x0 < 320 || p->x1 < 320 || p->x2 < 320 || p->x3 < 320) &&
+            (p->y0 < 240 || p->y1 < 240 || p->y2 < 240 || p->y3 < 240)) {
+            fl = f->fl;
+            if (fl & 1) p->rgb3 = 0x808080; else p->rgb3 = 0;
+            if (fl & 2) p->rgb2 = 0x808080; else p->rgb2 = 0;
+            if (fl & 4) p->rgb1 = 0x808080; else p->rgb1 = 0;
+            if (fl & 8) p->rgb0 = 0x3C808080; else p->rgb0 = 0x3C000000;
+            do {
+                p->tag = ot[0x7FF] | 0x0C000000;
+                ot[0x7FF] = (u32)p;
+            } while (0);
+            p++;
+        }
+    }
+    D_800BF544 = (u8 *)p;
+    r.w = 0x40; r.h = 0x40;
+    r.x = D_801388EC; r.y = D_801388EE;
+    ((u8 *)p)[3] = 2;
+    *(u32 *)((u8 *)p + 4) = TW_CODE_311FC(r);
+    *(u32 *)((u8 *)p + 8) = 0;
+    do {
+    *(u32 *)p = ot[0x7FF] | 0x02000000;
+    ot[0x7FF] = (u32)p;
+    } while (0);
+    D_800BF544 = (u8 *)p + 0xC;
+}
 
 #define T2_ldv3t(r0)                                                                                                   \
     __asm__ volatile("lwc2 $0, 0x10(%0);"                                                                              \
