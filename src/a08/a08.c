@@ -4216,7 +4216,59 @@ INCLUDE_ASM("asm/a08/nonmatchings/a08", func_8011920C);
 
 INCLUDE_ASM("asm/a08/nonmatchings/a08", func_80119578);
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_8011973C);
+typedef struct { s16 x, y, z, pad; } SVecL;
+extern s32 D_1F800088;
+extern s32 D_1F800090_3460;
+extern u8 D_80144200[];
+extern s32 D_801441FC;
+#define LDV0(r0) __asm__ volatile("lwc2	$0, 0( %0 );" "lwc2	$1, 4( %0 )" : : "r"(r0))
+
+void func_8011973C(u8 *a)
+{
+    SVecL v;
+    s32 *p84 = &D_1F800084;
+    s32 *p88 = &D_1F800088;
+    s32 *p90 = &D_1F800090_3460;
+    u8 *tbl = D_80144200;
+    s32 s;
+    s32 k;
+    s32 i;
+    u32 n;
+    u32 ang;
+
+    if (a[2] != 0x10) {
+        s32 t = *(s16 *)(a + 0x60);
+        if (t == 0) {
+            return;
+        }
+        s = t;
+    } else {
+        s = *(s16 *)(a + 0x80);
+    }
+    k = 0x80 - s;
+    if (k < 0) {
+        k = 0;
+    }
+    k <<= 5;
+    gte_ldfcdir(0, 0, 0);
+    func_800329E0(6);
+    i = 0;
+    do {
+        v.x = *(u16 *)(a + 0x2E);
+        ang = (i + (D_1F80017C_0fe7 << 6)) & 0x3FF;
+        v.z = *(u16 *)(a + 0x36);
+        v.y = *(u16 *)(a + 0x32) + ((ang * 25) >> 7);
+        n = ang >> 6;
+        LDV0(&v);
+        if (func_800317CC(3) == 0) {
+            *p90 = k;
+            *p88 = *p84;
+            *p84 = (*p84 * s) >> 8;
+            func_80027A4C(tbl + n * 8, D_801441FC);
+        }
+        i += 0x155;
+    } while (i < 0x400);
+}
 
 extern u8 D_1F8000D0_b839[];
 extern u8 D_801387C0[];
@@ -4616,7 +4668,6 @@ typedef struct {
 } SV;
 extern u8 D_800A1CD4[];
 extern u8 D_80144C10[];
-extern s32 D_1F800090_3460;
 void func_8011B654(u8 *p)
 {
     SV v;
@@ -4792,7 +4843,6 @@ void func_8011BB40(u8 *a)
 typedef struct { s16 x, y, z, pad; } AreaSVec;
 extern u8 D_80143D48[];
 extern s32 D_80143D44;
-extern s32 D_1F800088;
 void func_8011BC14(u8 *a) {
     AreaSVec v;
     u8 *p;
@@ -8886,7 +8936,7 @@ extern u8 D_800BFA31;
 extern u8 D_800BFB22;
 extern M2C_UNK D_801459BC;
 extern s8 D_800BF93E;
-extern M2C_UNK func_8011973C;
+void func_8011973C();
 extern u16 D_1F8000E2;
 extern u8 D_800BFA30;
 static inline void func_80128C78_inl(u8 *p)
