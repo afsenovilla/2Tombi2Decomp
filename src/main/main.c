@@ -5247,7 +5247,93 @@ void func_800308C0(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", func_80030A3C);
+extern u8 src_InventoryEquippedWeapon[];
+
+void func_80030A3C(u8 *a)
+{
+    s16 *p = (s16 *)(a + 0x50);
+    s16 i;
+    s16 bx, by, bz;
+    s32 rx, ry, rz;
+    s16 dx, dy, dz;
+    s16 r;
+    s32 flag;
+    s16 *g;
+
+    switch (a[4]) {
+    case 0:
+        g = (s16 *)src_InventoryEquippedWeapon;
+        i = 0;
+        bx = *(s16 *)(a + 0x2C);
+        by = *(s16 *)(a + 0x2E);
+        bz = *(s16 *)(a + 0x30);
+        *(s16 *)(a + 0x4E) = 3;
+        do {
+            rx = (rand() & 0x3F) - 0x20;
+            dx = rx;
+            ry = (rand() & 0x3F) - 0x20;
+            dy = ry;
+            rz = (rand() & 0x3F) - 0x20;
+            dz = rz;
+            if (a[3] == 0x2C) {
+                s32 w = rand();
+                dx = (s16)rx >> 1;
+                dy = (s16)ry >> 1;
+                p[3] = (w & 0x3F) + 0x100;
+                dz = (s16)rz >> 1;
+                if (g[0xBF] < 0) {
+                    dx = (u32)dx >> 1;
+                    dy = (u32)dy >> 1;
+                    dz = (u32)dz >> 1;
+                }
+            } else {
+                p[3] = (rand() & 0xFF) + 0x80;
+            }
+            i++;
+            *p = bx + dx;
+            p[1] = by + dy;
+            p[2] = bz + dz;
+            p[12] = (s16)dx >> 2;
+            p[13] = (s16)dy >> 2;
+            p[14] = (s16)dz >> 2;
+            p += 4;
+        } while (i < 3);
+        p = (s16 *)(a + 0x50);
+        a[4] = 1;
+        a[6] = 0;
+        a[7] = 0;
+        *(s32 *)(a + 0x34) = *(s32 *)(a + 0x38);
+    case 1:
+        r = f_TestEffectVisibility(a);
+        a[7] += (rand() >> 11) + 0x20;
+        if ((s8)a[7] < 0) {
+            if ((*(s32 *)(a + 0x34) = *(s32 *)(a + 0x38)) == 0) {
+                a[4] = 2;
+                break;
+            }
+            if (r == 0) {
+                f_ResolveEffectEightByteStreamPayload(a);
+            } else {
+                a[7] += 0x80;
+            }
+        }
+        flag = D_1F80017C_0fe7 & 1;
+        for (i = 0; i < 3; i++) {
+            *p += p[12];
+            p[1] += p[13];
+            p[2] += p[14];
+            if (src_CurrentArea[0] != 6 || !flag) {
+                p[13]++;
+            }
+            p += 4;
+        }
+        break;
+    case 2:
+    case 3:
+        f_DestroyActor(a);
+        break;
+    }
+}
 
 extern s32 D_1F800020_edd9[];
 void f_SetIdentityMatrix(s32 *m);
