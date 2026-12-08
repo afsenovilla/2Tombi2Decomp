@@ -8518,7 +8518,61 @@ void f_UpdateFeedChicksActorRoaming(u8 *a) {
     }
 }
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_UpdateFeedChicksNetBridgeActorSequence);
+s32 f_ResolveFeedChicksActorFacingAngle(u8 *a, s16 mode);
+
+void f_UpdateFeedChicksNetBridgeActorSequence(u8 *a) {
+    s16 fa;
+    s32 t;
+    u8 *o;
+
+    func_80076D68(a);
+    switch (a[6]) {
+    case 0:
+        a[0x2A] = 0x11;
+        func_80048750(a);
+        fa = FACE16(a, 1);
+        t = D_1F8001A0;
+        FH(0x66) = fa;
+        if (func_80077768(t, fa, 1) != 0) {
+            FH(0x66) = *(u16 *)&D_1F8001A0;
+        } else {
+            FH(0x66) = (*(u16 *)&D_1F8001A0 + 0x800) & 0xFFF;
+        }
+        FH(0x50) = f_GetFeedChicksActorTurnStep(a, 4);
+        a[6]++;
+        break;
+    case 1:
+        if ((s16)f_AdvanceFeedChicksActorTurn(a) != 0) {
+            FH(0x4A) = -0x80;
+            FH(0x50) = -0x10;
+            FH(0x48) = 0;
+            FH(0x4C) = 0;
+            FH(0x44) = 0xC00;
+            FU(0x66) &= 0xFFF;
+            FU(0x56) = FU(0x66);
+            func_80077C40(a, D_8014E1A4, 4);
+            a[6]++;
+        }
+        break;
+    case 2:
+        FH(0x4A) -= FH(0x50); if ((u16)(FH(0x4A) + 0x80) > 0x100) { FH(0x50) = -FH(0x50); }
+        f_AdvanceFeedChicksActorMotion(a, 4);
+        if (D_800BF9DD >= 0xE) {
+            FH(0x40) = 0x5A;
+            a[6]++;
+        }
+        break;
+    case 3:
+        if (--FH(0x40) == 0) {
+            a[5] = 3;
+            a[6] = 0;
+            a[7] = 1;
+            M2C_FIELD(M2C_FIELD(a, u8 **, 0x10), u8 *, 3) = 1;
+            M2C_FIELD(M2C_FIELD(a, u8 **, 0x10), s32 *, 0x10) = 0x546;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/a00/nonmatchings/a00", f_UpdateFeedChicksActorTombaReaction);
 
