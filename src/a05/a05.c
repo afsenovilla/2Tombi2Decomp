@@ -941,7 +941,86 @@ void func_8010C548(u8 *a, u8 *b)
     }
 }
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8010C6E0);
+extern s16 D_1F800150_058c;
+extern u8 **D_1F800148;
+
+void func_8010C6E0(void) {
+    u8 **l = D_1F80013C;
+    u8 *e;
+    u8 **m;
+    u8 *o;
+
+    D_1F800183 = D_1F800144;
+    if (D_1F800150_058c == 0) {
+        return;
+    }
+    while (D_1F800183 != 0) {
+        e = *l;
+        D_1F800183--;
+        l++;
+        if (e[2] != 0x2E && e[0] != 2 && !(e[0] & 8)) {
+            m = D_1F800148;
+            D_1F800182_5650 = D_1F800150;
+            while (D_1F800182_5650 != 0) {
+                o = *m;
+                D_1F800182_5650--;
+                m++;
+                if (o[0] & 1) {
+                    switch (o[2]) {
+                    case 12:
+                        func_8010C548(e, o);
+                        break;
+                    case 3:
+                    case 31:
+                        func_8002421C(e, o);
+                        break;
+                    case 47:
+                    case 48:
+                        if (e[2] == 0x2D) {
+                            break;
+                        }
+                        if (e[2] == 8) {
+                            break;
+                        }
+                        if (e[2] == 0x21) {
+                            if (func_80023A04(e, o, 0) >= 0) {
+                                e[0] = 2;
+                                e[4] = 2;
+                                e[5] = 1;
+                                e[6] = 0;
+                            }
+                        } else if (func_8002421C(e, o) == 2) {
+                            e[0x29] = 1;
+                        }
+                        break;
+                    case 65:
+                        if (e[2] == 0x21 && func_800240FC(e, o) != 0) {
+                            e[0] = 2;
+                            e[4] = 2;
+                            e[6] = 0;
+                            if (o[0x5E] == 0) {
+                                e[5] = 1;
+                            } else {
+                                e[5] = 2;
+                            }
+                        }
+                        break;
+                    case 68:
+                        if (func_800240FC(e, o) != 0) {
+                            if (D_800E7E80[0x78] == 0 || e != *(u8 **)(D_800E7E80 + 0x10)) {
+                                if (e[4] < 3) {
+                                    e[0] = 2;
+                                    e[4] = 3;
+                                }
+                            }
+                        }
+                        break;
+                    }
+                }
+            }
+        }
+    }
+}
 
 INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8010C990);
 
