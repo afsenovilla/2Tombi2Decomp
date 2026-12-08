@@ -11050,7 +11050,67 @@ void f_HandleInteriorEffectActor(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_UpdateCurvedSupportGeometry);
+typedef struct {
+    s16 v[5];
+} CurvedSupportEnds;
+typedef struct {
+    u8 pad[0x60];
+    s16 pts[16];
+} CurvedSupport;
+extern CurvedSupportEnds D_80149EC4[];
+
+void f_UpdateCurvedSupportGeometry(u8 *a)
+{
+    s16 x0;
+    s16 x1;
+    s16 dy;
+    s16 d0;
+    s16 d1;
+    s32 i;
+    s32 xa;
+    s32 xb;
+    s32 y;
+
+    switch (a[3]) {
+    case 0:
+        x0 = D_80149EC4[0].v[1];
+        x1 = D_80149EC4[0].v[3];
+        dy = U(a, 0x50) - U(a, 0x32);
+        d0 = U(a, 0x4E) - x0;
+        d1 = (x1 - x0) - d0;
+        break;
+    case 1:
+    case 2:
+        x0 = D_80149EC4[a[3]].v[2];
+        x1 = D_80149EC4[a[3]].v[4];
+        dy = U(a, 0x50) - U(a, 0x32);
+        d0 = U(a, 0x52) - x0;
+        d1 = (x1 - x0) - d0;
+        break;
+    }
+    switch (a[3]) {
+    case 0:
+    case 1:
+        dy -= 0x80;
+        break;
+    }
+    if (d0 < 0) {
+        d0 = 0;
+    }
+    if (d1 < 0) {
+        d1 = 0;
+    }
+    for (i = 0; i < 4; i++) {
+        xa = x0 + (i * d0) / 3;
+        xb = x1 - (d1 * i) / 3;
+        y = func_80083E80((i << 10) / 3);
+        y = H_f12c(a, 0x32) + ((dy * y) >> 12);
+        ((CurvedSupport *)a)->pts[i * 2] = xa;
+        ((CurvedSupport *)a)->pts[i * 2 + 1] = y;
+        ((CurvedSupport *)a)->pts[(7 - i) * 2] = xb;
+        ((CurvedSupport *)a)->pts[(7 - i) * 2 + 1] = y;
+    }
+}
 
 INCLUDE_ASM("asm/a00/nonmatchings/a00", f_HandleCurvedSupportController);
 
