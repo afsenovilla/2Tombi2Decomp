@@ -188,7 +188,86 @@ void f_ExitKujaraWashingMinigame(void)
     *(s16 *)(s + 0x32) = 0x502;
 }
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8010A854);
+extern u8 D_800BF8CD;
+#define H(p,o) (*(s16 *)((u8 *)(p) + (o)))
+#define U(p,o) (*(u16 *)((u8 *)(p) + (o)))
+
+void func_8010A854(u8 *a) {
+    u8 *e = D_800BF808;
+    u8 *g;
+    u16 y;
+    if (e[0xE] != 0) {
+        if (a[0] == 2) {
+            return;
+        }
+        y = U(e,0xA);
+        if (e[0xF] != 0) {
+            if (e[0xF] != 2) {
+                return;
+            }
+            if (D_800BF8CD != 0xFF) {
+                if (H(a,0x2E) <= 0x2D2B) {
+                    H(a,0x2E) = 0x2D2B;
+                }
+                if (H(a,0x36) >= 0x4B34) {
+                    H(a,0x36) = 0x4B34;
+                }
+            }
+        }
+        if (a[0x145] & 1) {
+            return;
+        }
+        if (H(a,0x32) < (s16)y - H(a,0x62)) {
+            return;
+        }
+        H(a,0x32) = y - U(a,0x62);
+        func_80022C78(a);
+    } else {
+        g = (u8 *)&D_800BF870;
+        if ((u8)(g[1] - 1) < 3) {
+            return;
+        }
+        if (D_1F800137 != 0) {
+            return;
+        }
+        if (((s8 *)e)[5] != 0) {
+            return;
+        }
+        if (H(a,0x6A) & 0x8000) {
+            e[0x16] = 0;
+            if ((U(a,0x6A) & 0xF00) == 0x700) {
+                a[0] = 3;
+                a[4] = 2;
+                H(a,0x6A) = 0;
+                a[5] = 5;
+                a[6] = 0;
+                a[7] = 0;
+            }
+            return;
+        }
+        if (U(g,0x5E6) & 0x20) {
+            return;
+        }
+        if (U(a,0x17E) & 0x640) {
+            return;
+        }
+        if (H(a,0x36) < 0x1929) {
+            return;
+        }
+        if (a[0x177] & 2) {
+            return;
+        }
+        if (g[0x265] == 0 && func_80022D08(a, 0, 1, 1) != 0) {
+            a[7] = 0;
+        } else {
+            a[7] = 1;
+        }
+        a[4] = 2;
+        a[5] = 6;
+        a[6] = 0;
+        a[0] |= 8;
+    }
+}
 
 extern s32 D_1F80009C_baed;
 s32 func_8010AA70(u8 *a, u8 *b)
@@ -1045,7 +1124,6 @@ void func_8010E604(u8 *a0, u8 *a1)
     }
 }
 
-extern u8 D_800BF8CD;
 void func_8010E698(u8 *a)
 {
     u8 *g;
