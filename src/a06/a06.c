@@ -7051,7 +7051,73 @@ void func_8011E45C(void *arg0) {
     M2C_FIELD(arg0, s16 *, 0x86) = (s16) (temp_v0_2 * 2);
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_8011E4B0);
+#define U_0cc7(p, o) (*(u16 *)((p) + (o)))
+#define S(p, o) (*(s16 *)((p) + (o)))
+#define PT_3932(a, i) (((u8 **)((a) + 0xC0))[i])
+extern u16 D_80144ED0[][4];
+
+void func_8011E4B0(u8 *a)
+{
+    s32 i;
+    u8 *m;
+    u8 *q;
+    s32 j;
+
+    switch (a[4]) {
+    case 0:
+        a[8] = 0xA;
+        if (D_800ED098 < a[8]) {
+            a[4] = 3;
+        } else {
+            a[9] = 0xA;
+            S(a, 0x80) = 0x60;
+            S(a, 0x82) = 0xC0;
+            S(a, 0x86) = 0x180;
+            a[0xD] = 0;
+            a[0xB] = 0;
+            a[0] = 1;
+            a[0x29] = 0;
+            S(a, 0x84) = 0;
+            a[4]++;
+            for (i = 0; i < a[8]; i++) {
+                m = PT_3932(a, i) = func_8007AAE8();
+                U_0cc7(m, 6) = D_80144ED0[i][0];
+                U_0cc7(PT_3932(a, i), 0) = D_80144ED0[i][1];
+                U_0cc7(PT_3932(a, i), 2) = D_80144ED0[i][2];
+                U_0cc7(PT_3932(a, i), 4) = D_80144ED0[i][3];
+                U_0cc7(PT_3932(a, i), 8) = 0;
+                U_0cc7(PT_3932(a, i), 0xA) = 0;
+                U_0cc7(PT_3932(a, i), 0xC) = 0;
+                func_80051B04(PT_3932(a, i), 0xC, i + 0x38);
+                U_0cc7(PT_3932(a, i), 0x16) = 0;
+                PT_3932(a, i)[0x3E] = i;
+                S(PT_3932(a, i), 0x10) = -2;
+            }
+        }
+        break;
+    case 1:
+        if (func_800778E4(a, (s16)(D_1F8000E2 - U_0cc7(a, 0x32))) != 0) {
+            if ((D_1F80017C_0fe7 & 3) == 0) {
+                for (j = 5; j < a[8]; j++) {
+                    m = PT_3932(a, j);
+                    U_0cc7(m, 8) += U_0cc7(m, 0x10);
+                    U_0cc7(PT_3932(a, j), 8) &= 0xFFF;
+                    q = PT_3932(a, j);
+                    if (S(q, 8) == 0x10 || S(q, 8) == 0xFF0) {
+                        S(q, 0x10) *= -1;
+                    }
+                }
+            }
+            func_800517F8(a);
+        }
+        break;
+    case 2:
+        break;
+    case 3:
+        func_8007A624(a);
+        break;
+    }
+}
 
 extern u8 D_800BF80E;
 extern u8 D_800BF81F_4c28;
