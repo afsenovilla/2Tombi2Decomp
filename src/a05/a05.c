@@ -9754,7 +9754,57 @@ void f_RunKujaraWashingStartPresentation(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", f_UpdateKujaraWashingPresentationActor);
+void f_UpdateKujaraWashingPresentationActor(u8 *a) {
+    u8 *p;
+
+    switch (a[0x5E]) {
+    case 0:
+        f_RunKujaraWashingStartPresentation(a);
+        break;
+    case 1:
+        p = D_800E7E80;
+        switch (a[5]) {
+        case 0:
+            a[5] = 1;
+            D_800BF841_5a20 = 0;
+            func_80074BF8(0xC);
+        case 1:
+            if (p[5] == 0) {
+                SH(0x40) = 0x10;
+                a[5]++;
+                func_80054D14(p, 0xE2, 4);
+                p[4] = 4;
+                p[5] = 0x21;
+                p[6] = 0;
+                *(s16 *)(p + 0x58) = 0;
+            } else if (p[0x78] != 0) {
+                SH(0x40) = 0x10;
+                a[5]++;
+            }
+            break;
+        case 2:
+            break;
+        }
+        f_DrawKujaraWashingLevelLabel(a);
+        func_800517F8(a);
+        a[1] = 1;
+        break;
+    case 2:
+        f_DrawKujaraWashingLevelLabel(a);
+        func_800517F8(a);
+        a[1] = 1;
+        break;
+    case 3:
+        if (a[5] == 0) {
+            a[5] = 1;
+            func_80074590(0x92, 0, 0);
+        }
+        f_DrawKujaraWashingLevelLabel(a);
+        func_800517F8(a);
+        a[1] = 1;
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/a05/nonmatchings/a05", func_80131C90);
 
