@@ -5020,7 +5020,34 @@ s32 func_8011C974(u8 *a)
     return 0;
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_8011CA24);
+typedef struct { u8 pad[0xC0]; u8 *s[8]; } AS8011CA24;
+typedef struct { s16 x, y, z, pad; } SV8011CA24;
+extern u8 D_800E7FEB;
+extern u8 D_800E7EAA;
+
+s32 func_8011CA24(u8 *a)
+{
+    SV8011CA24 v[3];
+    s32 i;
+    SV8011CA24 *w;
+
+    if (D_800E7FEB != 0 && D_1F800184_6cc7 == a) {
+        return 1;
+    }
+    if ((u32)(D_800E7EAA - 1) < 0xD) {
+        return 0;
+    }
+    for (i = 0; i < 3; i++) {
+        w = i + v;
+        w->x = UH(((AS8011CA24 *)a)->s[i + 1], 0x2C) - UH(a, 0x2E);
+        w->y = UH(((AS8011CA24 *)a)->s[i + 1], 0x30) - UH(a, 0x32);
+        w->z = UH(((AS8011CA24 *)a)->s[i + 1], 0x34) - UH(a, 0x36);
+    }
+    if (func_80077A4C(a, v[0].x, v[0].y, v[0].z) || func_80077A4C(a, v[1].x, v[1].y, v[1].z) || func_80077A4C(a, v[2].x, v[2].y, v[2].z)) {
+        return 1;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/a06/nonmatchings/a06", func_8011CB44);
 
@@ -12945,7 +12972,6 @@ void f_UpdateCapturedSnowFireflyMotion(u8 *a)
 
 INCLUDE_ASM("asm/a06/nonmatchings/a06", f_UpdateDonglinSnowFireflyPickup);
 
-extern u8 D_800E7EAA;
 void f_UpdateDonglinSnowFireflyPickup();
 u8 *f_SpawnDonglinSnowFireflyActor(u8 *a, s32 b, s32 c)
 {
