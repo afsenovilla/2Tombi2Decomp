@@ -14453,7 +14453,67 @@ INCLUDE_ASM("asm/a00/nonmatchings/a00", f_DrawNetBridgeSupportStrips);
 
 INCLUDE_ASM("asm/a00/nonmatchings/a00", f_AnimateNetBridgeCollapse);
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_UpdateCollapsedNetBridgeMotion);
+void f_UpdateCollapsedNetBridgeMotion(u8 *a)
+{
+    u8 *g;
+
+    if (D_1F80027A != 0) {
+        return;
+    }
+    g = D_800E7E80;
+    switch (a[6]) {
+    case 0:
+        if (a[0x29] == 1) {
+            if (H_f12c(g, 0x44) != 0) {
+                H_f12c(a, 0x4A) = 0x10;
+                a[6] = 1;
+                H_f12c(a, 0x50) = -4;
+            } else if (g[0x145] == 1) {
+                a[6] = 3;
+                H_f12c(a, 0x4A) = 0x18;
+                H_f12c(a, 0x50) = -4;
+            }
+        } else if (a[0x29] == 2) {
+            a[6] = 3;
+            H_f12c(a, 0x4A) = 0x18;
+            H_f12c(a, 0x50) = -4;
+        }
+        break;
+    case 1:
+        H_f12c(a, 0x32) += U(a, 0x4A);
+        H_f12c(a, 0x4A) += U(a, 0x50);
+        if (H_f12c(a, 0x4A) < -0xF) {
+            a[6]++;
+            H_f12c(a, 0x50) *= -1;
+        }
+        break;
+    case 2:
+        H_f12c(a, 0x32) += U(a, 0x4A);
+        H_f12c(a, 0x4A) += U(a, 0x50);
+        if (H_f12c(a, 0x4A) >= 0x10) {
+            a[6] = 0;
+        }
+        break;
+    case 3:
+        H_f12c(a, 0x32) += U(a, 0x4A);
+        H_f12c(a, 0x4A) += U(a, 0x50);
+        if (H_f12c(a, 0x4A) < -0x17) {
+            a[6]++;
+            H_f12c(a, 0x50) *= -1;
+        }
+        break;
+    case 4:
+        H_f12c(a, 0x32) += U(a, 0x4A);
+        H_f12c(a, 0x4A) += U(a, 0x50);
+        if (H_f12c(a, 0x4A) >= 0x18) {
+            a[6] = 1;
+            H_f12c(a, 0x4A) = 0x10;
+            H_f12c(a, 0x50) = -4;
+        }
+        break;
+    }
+    a[0x29] = 0;
+}
 
 void f_ResolveTombaOnNetBridge(u8 *a, u8 *b)
 {
