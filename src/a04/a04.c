@@ -13171,7 +13171,28 @@ void func_8013E3D4(s16 kind, s16 idx)
 
 INCLUDE_ASM("asm/a04/nonmatchings/a04", f_UpdateNestReleasedSnowFireflyMotion);
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", f_UpdateFreeSnowFireflyMotion);
+extern u16 D_801442A8[][3];
+
+void f_UpdateFreeSnowFireflyMotion(u8 *a)
+{
+    switch (a[5]) {
+    case 0:
+        a[5]++;
+        UH(a, 0x2E) = D_801442A8[a[3]][0];
+        UH(a, 0x32) = D_801442A8[a[3]][1];
+        UH(a, 0x36) = D_801442A8[a[3]][2];
+        H(a, 0x4E) = (func_8009A450() & 3) << 10;
+        H(a, 0x50) = a[3] << 9;
+    case 1:
+        UH(a, 0x50) += 0x20;
+        W(a, 0x30) += func_80083E80(H(a, 0x50)) << 6;
+        *(volatile s16 *)(a + 0x44) = (u32)func_80083E80(H(a, 0x4E)) >> 1;
+        W(a, 0x2C) += H(a, 0x48) * H(a, 0x44);
+        W(a, 0x34) += H(a, 0x4C) * H(a, 0x44);
+        UH(a, 0x4E) += 0x80;
+        break;
+    }
+}
 
 extern s32 D_800BF858;
 extern u8 D_1F80017C_26d2;
