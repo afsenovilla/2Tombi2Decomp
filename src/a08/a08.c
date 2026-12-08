@@ -11273,7 +11273,41 @@ void func_8012CCD4(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", f_BeginStarvingTravelerInteraction);
+extern s32 f_TrySelectStarvingTravelerMealItem();
+extern u8 *func_8006FB0C();
+
+void f_BeginStarvingTravelerInteraction(u8 *a) {
+    u8 *g;
+    u8 *s;
+    u8 *e;
+    switch (a[0x2B]) {
+    case 2:
+        g = D_800E7E80;
+        if (H(g, 0x17E) & 0x8200) {
+            return;
+        }
+        s = D_800BF808;
+        if (s[2] != 1) {
+            return;
+        }
+        if (f_TrySelectStarvingTravelerMealItem(a) == 0) {
+            return;
+        }
+        e = func_8006FB0C(a, s[3]);
+        P(s, 0x3C) = e;
+        if (e != NULL) {
+            e[0x5E] = 0;
+        }
+        H(g, 0x2E) = 0x16C1;
+        H(g, 0x36) = 0x307C;
+    case 3:
+        func_80042354(1, 1);
+        func_80040D68(a, D_800A3D90_b2d8);
+        a[0x70] = 1;
+        a[5] = 1;
+        break;
+    }
+}
 
 extern void *D_801461F0[];
 void f_AdvanceStarvingTravelerResponseScript(u8 *a)
