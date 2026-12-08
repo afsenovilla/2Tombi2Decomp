@@ -5958,7 +5958,61 @@ void f_SpawnWaterTempleRaftDebrisEffects(u8 *a, s32 mode) {
     }
 }
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", f_RunWaterTempleRaftDeploymentSequence);
+extern u8 D_800BFA44;
+
+void f_RunWaterTempleRaftDeploymentSequence(u8 *a)
+{
+    u8 *m;
+    u8 *g;
+
+    switch (a[5]) {
+    case 0:
+        if (D_800BFA44 & 0x80) {
+            *(s16 *)(a + 0x40) = 5;
+            a[5]++;
+        }
+        break;
+    case 1:
+        if (!(D_1F80017C_0fe7 & 7)) {
+            f_SpawnWaterTempleRaftDebrisEffects(a, 0);
+            if (--*(s16 *)(a + 0x40) <= 0) {
+                *(s16 *)(a + 0x4E) = 0;
+                a[5]++;
+            }
+        }
+        break;
+    case 2:
+        *(s16 *)(a + 0x4E) += 2;
+        m = *(u8 **)(a + 0xC0);
+        *(s16 *)(m + 8) -= *(s16 *)(a + 0x4E);
+        g = *(u8 **)(a + 0xC0);
+        if (*(s16 *)(g + 8) < -0x3FF) {
+            *(s16 *)(g + 8) = -0x400;
+            *(s16 *)(a + 0x40) = 5;
+            f_SpawnWaterTempleRaftDebrisEffects(a, 1);
+            a[5]++;
+        }
+        break;
+    case 3:
+        if (!(D_1F80017C_0fe7 & 3)) {
+            f_SpawnWaterTempleRaftDebrisEffects(a, 1);
+            if (--*(s16 *)(a + 0x40) <= 0) {
+                D_800BF870.pad1[0x1D3] |= 0x40;
+                a[5]++;
+            }
+        }
+        break;
+    case 4:
+        if (D_1F800137 == 0) {
+            *(s32 *)(*(u8 **)(a + 0xC0) + 0x40) = 0;
+            a[0x5E] = 1;
+            a[5] = 0;
+            a[2] = 0x18;
+            a[8] = 0;
+        }
+        break;
+    }
+}
 
 void f_RunWaterTempleRaftTravelWarp(u8 *a) {
     u8 *e = D_800E7E80;
