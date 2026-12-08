@@ -3,6 +3,14 @@
 Update this file whenever something lands or a task is decided. Newest first.
 The step-by-step plan is docs/ROADMAP.md (tick its boxes as steps land).
 
+## 2026-12-08 (2): twenty-third round (3 agents, one hour)
+
+83 functions (~22 KB): main 5, a00-a03 7 (a00 f_DrawA00WaterRippleActor from the ribbon template), a04+ 71. 6032 /
+7011 functions in C, 72.1 % of the bytes. Clean full build 29 / 29 twice, all 83 commits link. main func_80053E50 is
+installed with an uninitialised `register u8 *u __asm__("$4")` (stale a0 passed by retail), on the precedent of two
+earlier installs. Near misses in scratchpad r23/<scope>/ (main f_ProjectProbeWithinTerrainCell still 1 word; a02
+func_80110E20 4 words; a0a func_8010A3D8 order only). Recipes: AGENTS.md "Round 23 forms".
+
 ## 2026-12-08: twenty-second round (3 agents, six hours)
 
 Three agents (main; a00-a03; a04-a0l + the rest) for six hours: about 495 functions, 5949 / 7011 functions in C,

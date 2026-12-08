@@ -3078,7 +3078,6 @@ extern s16 D_80126C0C_f31f[];
 extern s32 D_80126E04[];
 extern s32 D_80126E0C_16e4[];
 extern u8 D_80126F0C_210b[];
-
 void func_80111CA8(u8 *a) {
     u8 *o = D_1F80024C_2bfb;
     s32 i;

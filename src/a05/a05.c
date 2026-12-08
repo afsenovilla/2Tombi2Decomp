@@ -1241,7 +1241,6 @@ void func_8010E7EC(void *arg0, void *arg1) {
 
 #define P(p, o) (*(u8 **)((u8 *)(p) + (o)))
 extern u8 *D_1F800184;
-
 void func_8010E88C(u8 *a, u8 *b) {
     u16 t;
     if ((u16)(UH(a, 0x36) - UH(b, 0x36) + (UH(a, 0x80) + UH(b, 0x80))) > H(a, 0x82) + H(b, 0x82)) {
@@ -1267,7 +1266,6 @@ void func_8010E88C(u8 *a, u8 *b) {
 #define P(p, o) (*(u8 **)((u8 *)(p) + (o)))
 extern u8 D_800BF81E;
 extern s32 func_8010AF84();
-
 void func_8010E974(u8 *a, u8 *b) {
     u8 s = b[0x29];
     if (func_8010AF84(a, b) == 1) {
@@ -2670,7 +2668,6 @@ typedef struct {
 } SV;
 extern SV D_1F8000C0_d117;
 extern u8 D_8013C4D0[];
-
 void f_RunKujaraQuestPickupAcquisition(u8 *a) {
     u8 *t = D_800E7E80;
     SV *v;
@@ -6170,7 +6167,6 @@ INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8011BCB0);
 extern s32 func_8011BFA4();
 extern s32 func_8011CCBC();
 extern s32 func_8009A450();
-
 s32 func_8011BE44(u8 *a) {
     s32 c = a[7];
     s32 v;
@@ -6598,7 +6594,6 @@ u8 func_8011EC58(u8 *a, s32 k)
 #define P(p, o) (*(u8 **)((u8 *)(p) + (o)))
 extern s32 func_8012B118();
 extern s32 func_80049250();
-
 void func_8011ECEC(u8 *a) {
     if (D_800BF816 == 0) {
         func_8007778C(a);
@@ -7356,7 +7351,6 @@ void f_RunKujaraWashingShedUnlockDialogue(u8 *p)
 
 extern s16 D_1F800190;
 extern u16 D_1F800194;
-
 s32 f_BeginKujaraWashingMinigameTravel(u8 *a) {
     u8 *g = D_800E7E80;
     u8 *q;
@@ -7616,7 +7610,6 @@ void f_RunKujaraWashingExpertFinalDialogue(u8 *p)
 }
 
 extern s32 func_8004954C();
-
 s32 func_80122CD4(u8 *a, s32 n) {
     if (a[2] == 0x2E) {
         if ((a[0x5F] & 7) == 2) {
@@ -7892,7 +7885,6 @@ u8 func_8012640C(u8 *a, s32 b)
 }
 
 #define P(p, o) (*(u8 **)((u8 *)(p) + (o)))
-
 u8 func_801264D0(u8 *a) {
     u16 x, y;
     func_8004766C(a);
@@ -12328,7 +12320,6 @@ void f_UpdateWhosTheLiarRoundMarkerActor(void *arg0) {
 }
 
 extern void f_UpdateWhosTheLiarRoundMarkerActor();
-
 u8 *f_SpawnWhosTheLiarRoundMarkerActor(u8 *o, u8 k, u8 x, u8 y) {
     u8 *e = func_8007A980(0, 3, 1);
     if (e != NULL) {

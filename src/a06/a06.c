@@ -1425,7 +1425,6 @@ void func_80110DD0(void *arg0) {
 }
 
 extern s32 func_80024BD8();
-
 s32 func_80110E60(u8 *a, u8 *b) {
     s32 i;
     for (i = 0; i < b[8] - 1; i++) {
@@ -1722,7 +1721,6 @@ s32 func_80111988(s32 arg0, s32 arg1) {
 #define W_d1fb(p, o) (*(s32 *)((u8 *)(p) + (o)))
 #define P_7be1(p, o) (*(u8 **)((u8 *)(p) + (o)))
 extern s32 func_8001F40C();
-
 void func_801119AC(u8 *a, u8 *b) {
     s32 r;
     if (UH(a, 0x17E) & 0x200) {
@@ -3578,7 +3576,6 @@ extern s32 D_800BF854;
 extern s32 func_800782B0();
 extern s32 func_80041438();
 extern s32 func_8004B528();
-
 void func_80115E9C(u8 *a) {
     u8 *o = P_7be1(a, 0x14);
     u8 *t = D_800E7E80;
@@ -4087,7 +4084,6 @@ typedef struct {
 } SV;
 extern SV D_1F8000C0_d117;
 extern u8 *D_800BF868;
-
 void func_80116E48(u8 *a) {
     u8 *p;
     u8 *o;
@@ -4379,7 +4375,6 @@ void func_80117BD4(PartsOwner *a)
 INCLUDE_ASM("asm/a06/nonmatchings/a06", func_80117CF4);
 
 extern s32 func_80083F50();
-
 void func_80117F34(u8 *a) {
     u8 *o = D_800BF868;
     SV *v;
@@ -5130,7 +5125,6 @@ void func_80119998(u8 *a)
 }
 
 #define P_7be1(p, o) (*(u8 **)((u8 *)(p) + (o)))
-
 void func_80119A50(u8 *a) {
     switch (a[5]) {
     case 0:
@@ -5185,7 +5179,6 @@ void func_80119B64(u8 *a) {
 }
 
 #define P_7be1(p, o) (*(u8 **)((u8 *)(p) + (o)))
-
 void func_80119BF0(u8 *a) {
     u8 *b = P_7be1(a, 0x10);
     switch (a[5]) {
@@ -6289,7 +6282,6 @@ void func_8011D520(u8 *a)
 }
 
 extern s32 func_8009A450();
-
 void func_8011D67C(u8 *a) {
     switch (a[7]) {
     case 0:
@@ -6310,7 +6302,6 @@ void func_8011D67C(u8 *a) {
 }
 
 #define P_7be1(p, o) (*(u8 **)((u8 *)(p) + (o)))
-
 s32 func_8011D748(u8 *a) {
     u8 *g = D_800E7E80;
     if (g[0x147] == 0) {
@@ -8020,7 +8011,6 @@ void func_80123318(u8 *a, u8 *p, u8 *end)
 }
 
 extern u8 D_800E806E;
-
 s32 func_80123860(u8 *a) {
     u8 *c;
     switch (a[0x78]) {
@@ -8540,7 +8530,6 @@ typedef struct {
     u8 pad[0xC0];
     u8 *parts[2];
 } PT;
-
 void func_80124DE0(u8 *a) {
     switch (a[5]) {
     case 0:
@@ -8740,7 +8729,6 @@ s32 f_RunForestEntranceGhostGateCompletionScript(u8 *a) {
 }
 
 extern s32 f_RunForestEntranceGhostGateCompletionScript();
-
 void f_RunForestEntranceGhostGateCompletionSequence(u8 *a) {
     u8 *c;
     switch (a[6]) {
@@ -11593,7 +11581,6 @@ void func_801318BC(void *arg0, s32 arg1) {
 INCLUDE_ASM("asm/a06/nonmatchings/a06", func_80131944);
 
 extern s32 func_8013B738();
-
 void func_80131A18(u8 *a) {
     switch (a[6]) {
     case 0:
@@ -13260,7 +13247,6 @@ s32 f_MoveRockCrabScriptActorToScenePosition(u8 *a)
 }
 
 extern s32 func_8003116C();
-
 s32 f_SpawnRockCrabBalanceEffectAndFocusCamera(void) {
     s16 v[6];
     u8 *e;

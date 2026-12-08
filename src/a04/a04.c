@@ -1624,7 +1624,6 @@ void func_80110E20(void *arg0) {
 #define W(p, o) (*(s32 *)((u8 *)(p) + (o)))
 #define P_7be1(p, o) (*(u8 **)((u8 *)(p) + (o)))
 extern s32 func_8001F40C();
-
 void func_80110E88(u8 *a, u8 *b) {
     s32 r = func_8001F40C(a, b, 1);
     if (r < 0) {
@@ -1893,7 +1892,6 @@ s32 func_80111828(u8 *a, s32 b) {
 
 extern s32 func_80023A04();
 extern s32 D_1F80008C_f832;
-
 void func_8011187C(u8 *a, u8 *b) {
     s32 r = func_80023A04(a, b, 4);
     if (r < 0) {
@@ -3499,7 +3497,6 @@ void func_80115FE0(u8 *a, s32 b) {
 
 #define P_7be1(p, o) (*(u8 **)((u8 *)(p) + (o)))
 #define gte_ldv0m(p) __asm__ volatile("lwc2	$0, %0;" "lwc2	$1, %1" : : "m"(((s32 *)(p))[0]), "m"(((s32 *)(p))[1]))
-
 s32 func_8011604C(u8 *a) {
     s32 x;
     UH(a, 0x42) += UH(a, 0x154);
@@ -3876,7 +3873,6 @@ void f_UpdateKujaraRanchAmbientAnimation(s32 mode) {
 }
 
 extern s32 func_80026AD0();
-
 void f_UpdateKujaraRanchSceneController(u8 *a) {
     u8 *s;
     s32 k;
@@ -5945,7 +5941,6 @@ void func_8011B22C(u8 *a) {
 }
 
 extern s32 func_8009A450();
-
 void func_8011B27C(u8 *a) {
     s16 v[6];
     u8 *e;
@@ -5971,7 +5966,6 @@ end:
 
 extern s32 func_80051B70();
 extern u8 *func_8007AAE8();
-
 void func_8011B378(u8 *a) {
     u8 *p;
     if (func_80051B70(a, 0xC, 0x19) != 0) {
@@ -10135,7 +10129,6 @@ s32 func_8012F4FC(u8 *a, s32 b) {
 
 #define gte_ldv0m(p) __asm__ volatile("lwc2	$0, %0;" "lwc2	$1, %1" : : "m"(((s32 *)(p))[0]), "m"(((s32 *)(p))[1]))
 extern u8 D_800E7FC7;
-
 void func_8012F56C(u8 *a) {
     u8 *g;
     s16 k;
@@ -10752,7 +10745,6 @@ INCLUDE_ASM("asm/a04/nonmatchings/a04", f_UpdateFirstReadyOrNotKujaraActor);
 #define gte_ldv0m(p) __asm__ volatile("lwc2	$0, %0;" "lwc2	$1, %1" : : "m"(((s32 *)(p))[0]), "m"(((s32 *)(p))[1]))
 extern u8 D_800BF929;
 extern s32 func_80042728();
-
 s32 f_TryCompleteReadyOrNotEvent(u8 *a) {
     s32 k;
     switch (a[0x78]) {

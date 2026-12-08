@@ -1089,7 +1089,6 @@ s32 f_FocusEvilPigStatueCameraOnTombaFar(void)
 
 #define UH(p, o) (*(u16 *)((u8 *)(p) + (o)))
 extern u8 *func_8003116C();
-
 s32 f_RunRemainingEvilPigStatueRiseCallback(u8 *a) {
     u8 *s = D_800BF808_1760;
     u8 *o = P(s, 0x58);

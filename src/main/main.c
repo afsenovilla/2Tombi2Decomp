@@ -10142,7 +10142,6 @@ s32 func_8003F7D8(u8 *p, u8 *v, s32 *flag)
 
 typedef struct { s16 vx, vy, vz, pad; } SV898;
 #define W_d1fb(p, o) (*(s32 *)((u8 *)(p) + (o)))
-
 void func_8003F898(u8 *a)
 {
     u8 prim[0x28];
@@ -31563,7 +31562,6 @@ void func_800708CC(u8 *a)
 
 extern s16 src_TombaRotX;
 void f_StartActorSkeletalAnimation(u8 *a, u8 **tbl, s32 i);
-
 void func_8007091C(u8 *a, s16 ang, u8 *c, u8 flag)
 {
     switch (a[6]) {

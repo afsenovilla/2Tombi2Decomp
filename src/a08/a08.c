@@ -924,7 +924,6 @@ extern s16 D_1F800144_138c;
 extern s16 D_1F800150_058c;
 extern u8 **D_1F800148;
 extern s32 func_80023A04();
-
 void func_8010E2A4(void)
 {
     u8 **q;
@@ -1189,7 +1188,6 @@ void func_8010F614(u8 *a, u8 *b)
 #define P(p, o) (*(u8 **)((u8 *)(p) + (o)))
 extern s32 func_8001F40C();
 extern s32 func_80077768();
-
 void func_8010F6A4(u8 *a, u8 *b) {
     s32 r = func_8001F40C(a, b, 1);
     if (r < 0) {
@@ -3488,7 +3486,6 @@ void func_8011597C(u8 *a) {
 }
 
 extern s32 func_80040C00();
-
 void f_CompleteOpenWaterGateInstrumentSet(u8 *a) {
     u8 *g = (u8 *)&D_800BF870;
     u8 n;
@@ -5560,7 +5557,6 @@ s32 f_RunWaterTempleAnimatedInteriorDoorTransition(u8 *a)
 
 extern u8 D_800BFA3A;
 extern s32 func_8009A450();
-
 void f_RunRoundCogBarrierBreakEffect(u8 *a) {
     u8 *p;
     u8 *q;
@@ -7174,7 +7170,6 @@ INCLUDE_ASM("asm/a08/nonmatchings/a08", f_RunWaterPigBagMechanismSequence);
 INCLUDE_ASM("asm/a08/nonmatchings/a08", f_UpdateWaterTempleMechanismActor);
 
 extern u8 D_800BFA43;
-
 void func_801237A0(u8 *a) {
     func_8007778C(a);
     switch (a[5]) {
@@ -11434,7 +11429,6 @@ void func_8012CCD4(u8 *a)
 
 extern s32 f_TrySelectStarvingTravelerMealItem();
 extern u8 *func_8006FB0C();
-
 void f_BeginStarvingTravelerInteraction(u8 *a) {
     u8 *g;
     u8 *s;
@@ -12395,7 +12389,6 @@ typedef struct {
     s16 x, y, z, p;
 } SV_4634;
 extern SV_4634 D_1F8000C0_d117;
-
 s32 func_8012FF00(u8 *a) {
     u8 *o = P(a, 0x14);
     switch (a[0x78]) {
@@ -13017,7 +13010,6 @@ s32 func_80132468(void)
 }
 
 extern s16 D_1F800192;
-
 s32 func_80132488(u8 *a) {
     u8 *g = D_800E7E80;
     s16 v;
@@ -13811,7 +13803,6 @@ extern void func_801356F8();
 extern u8 D_8014175C[];
 extern u8 *func_80072DDC();
 extern s32 func_800519E0();
-
 s32 func_801371CC(u8 *a) {
     u8 *e = func_80072DDC(a, 3, 2, 0x5F);
     u8 *t;
@@ -14805,7 +14796,6 @@ s32 func_8013992C(u8 *a)
 }
 
 extern u16 D_1F80016C_4910;
-
 s32 func_801399B4(u8 *a) {
     u8 *g = D_800E7E80;
     switch (a[0x78]) {

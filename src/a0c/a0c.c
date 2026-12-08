@@ -3827,7 +3827,6 @@ INCLUDE_ASM("asm/a0c/nonmatchings/a0c", func_8011353C);
 #define P(p, o) (*(u8 **)((u8 *)(p) + (o)))
 extern s32 func_8009A450();
 extern s32 func_8002B278();
-
 void func_801135E0(u8 *a) {
     s32 r;
     switch (a[4]) {

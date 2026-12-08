@@ -6332,7 +6332,6 @@ extern SV_4634 D_1F8000C0_d117;
 extern SV_4634 D_1F8000C8;
 extern void func_80118158();
 extern u8 *func_8007A980();
-
 u8 *func_801185FC(u8 *a, s32 n) {
     u8 *e = func_8007A980(0, 2, 0);
     SV_4634 *v;

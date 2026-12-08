@@ -3249,7 +3249,6 @@ s32 func_80111CCC(s32 x) {
 }
 
 extern u8 D_800BF809;
-
 void func_80111D74(u8 *a)
 {
     u8 *t = D_800E7E80;
@@ -4843,7 +4842,6 @@ typedef struct { s16 x, y, z, pad; } SV;
 #define SPAD ((u8 *)0x1F800000)
 extern u8 D_1F800000_88c4[];
 extern u16 D_1F8000C0_f634[];
-
 void func_80114E50(u8 *a)
 {
     SV q[4];

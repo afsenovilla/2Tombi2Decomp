@@ -19575,7 +19575,6 @@ typedef struct { u8 pad[0x28]; u8 f28[0x14]; s32 t[3]; } WCam;
 extern WSV D_8014C780_5c84[];
 extern WMtx D_1F800000_0733;
 extern WCam D_1F8000D0_b839_cf39;
-
 void f_DrawA00WaterRippleActor(u8 *a)
 {
     WCam *c;
@@ -20684,7 +20683,6 @@ typedef struct {
 } TownCreatureExt;
 extern u8 D_8014BE14[];
 extern u16 D_1F8001A0_6940;
-
 void f_InitializeTownCreatureActor(u8 *a)
 {
     TownCreatureExt *p = (TownCreatureExt *)(a + 0x60);

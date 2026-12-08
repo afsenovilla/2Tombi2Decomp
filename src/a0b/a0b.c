@@ -378,7 +378,6 @@ ret0:
 #define W(p, o) (*(s32 *)((u8 *)(p) + (o)))
 extern s32 func_80022F04();
 extern s32 func_80077768();
-
 void func_8010A3D0(u8 *a, u8 *b) {
     s32 x;
     s32 r;
@@ -3648,7 +3647,6 @@ INCLUDE_ASM("asm/a0b/nonmatchings/a0b", func_801127BC);
 
 #define P(p, o) (*(u8 **)((u8 *)(p) + (o)))
 extern s32 func_8009A450();
-
 void func_80112880(u8 *a) {
     s32 r;
     s32 t;

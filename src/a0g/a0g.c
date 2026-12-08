@@ -473,7 +473,6 @@ void f_InitializeCourageTowerTombaState(void *arg0) {
 #define W(p, o) (*(s32 *)((u8 *)(p) + (o)))
 #define P(p, o) (*(u8 **)((u8 *)(p) + (o)))
 extern s16 D_1F8000D0_8636[];
-
 void f_UpdateCourageTowerAreaCamera(u8 *a) {
     u8 *g = D_800E7E80;
     s16 *c;

@@ -987,3 +987,20 @@ struct-member form of a cast access, regswap `member` toggles every one)
 - Families from one template: scripted-command functions (`switch (a[0x78])`), cylinder-contact classifiers, door
   transitions (a06 / a08), a07 NPC dialogue, inlined script helpers, card checksum (copy from crd func_8018B7E4).
 - install_c pitfall: a prototype with a typedef defined later breaks the build (install by hand or make it K&R).
+
+## Round 23 forms (2026-12-08)
+
+- An uninitialised `register T *x __asm__("$4")` passed to a call reproduces retail passing a stale a0; installed
+  when nothing else matches (main func_80053E50, a00.c / main.c precedents), an exception to "no register-asm".
+- A dead `for (i = 0; i < 0; i++) { p += 4; }` breaks a cse path so a constant is re-materialised (main
+  func_8002F230). A kept `andi 0xff` after `lbu`: the local is also set full-width elsewhere plus an if / else-if
+  chain with exactly retail's number of arms (func_8006D2AC). `v = (s16)w` copy for `andi a0; move s3,a0`.
+- `a[N]++` in case 0 of a two-way switch reuses the compare constant; three-way: `a[N] = 1`. One pointer local per
+  case block (a shared one becomes one pseudo). Read call arguments from memory into a local before earlier stores.
+- GTE loops: make the primitive pointer an in/out asm operand (`"=r"(p) : "0"(p)`) so loop.c does not
+  strength-reduce it; maspsx rejects `move` in inline asm, use `addu $12,%1,$0`.
+- `__asm__ volatile("")` after an inner if keeps a fall-through delay-slot fill; between statements it reproduces
+  one-by-one scheduling (a nop after a load). Which early `return 0` keeps `beqz` / `j` depends on the next movable
+  insn after each branch (reorg).
+- Collision-list double loop (D_1F80013C / D_1F800148, counters D_1F800183 / D_1F800182): copy a0g func_8010959C,
+  change the inner `switch (b[2])`.

@@ -2853,7 +2853,6 @@ u8 *func_80115334(void)
 extern u8 D_800BF9D5;
 extern u8 D_80132E34[];
 extern s32 func_8007101C();
-
 void func_80115388(u8 *a) {
     s32 r;
     switch (a[6]) {
@@ -4032,7 +4031,6 @@ void func_8011926C(u8 *a)
 
 extern s32 func_80083F50();
 extern s32 func_80083E80();
-
 void func_801192F0(u8 *a) {
     u8 *b = P(a, 0x10);
     u8 *p = P(b, 0xDC);
@@ -5803,7 +5801,6 @@ void func_8011DD48(u8 *a)
 
 extern s32 D_800ECFBC;
 extern s32 func_800519E0();
-
 s32 func_8011DDD0(u8 *a) {
     switch (a[0x78]) {
     case 0:
@@ -8660,7 +8657,6 @@ s32 func_80125BAC(u8 *a)
     }
     return 0;
 }
-
 
 void func_80125CA0(u8 *a) {
     u8 *g = D_800BF864_ee3c;
