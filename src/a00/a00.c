@@ -5860,7 +5860,88 @@ void f_UpdateThrownBeachPickup(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_UpdateA00PickupHandlerCase6);
+void f_UpdateA00PickupHandlerCase6(u8 *a)
+{
+    u8 *m;
+    u8 *t;
+    s32 w;
+
+    m = *(u8 **)(a + 0x10);
+    w = H_f12c(a, 0x62);
+    if (w == 0xC8) {
+        t = *(u8 **)(m + 0xCC);
+    } else {
+        t = *(u8 **)(m + 0xC8);
+    }
+    switch (a[5]) {
+    case 0:
+        a[0] = 1;
+        a[5]++;
+        if (H_f12c(a, 0x62) == 0xC8) {
+            a[0x2A] = 0xA;
+            a[0x18] = 3;
+        } else if (H_f12c(a, 0x62) == 0xCC) {
+            a[0x2A] = 1;
+            a[0x18] = 2;
+        }
+        break;
+    case 1:
+        if ((a[1] = m[1]) != 0) {
+            if (m[0x5E] == 1) {
+                a[5] = 2;
+                a[6] = 0;
+            } else if ((u8)(m[0x5E] - 2) < 2) {
+                if (H_f12c(m, 0x6C) == a[0x18]) {
+                    a[5] = 3;
+                    a[6] = 0;
+                    a[0x47] = m[0x5E];
+                }
+            }
+            U(a, 0x2E) = U(t, 0x2C);
+            U(a, 0x32) = U(t, 0x30) - 0x8C;
+            U(a, 0x36) = U(t, 0x34);
+            func_80077EFC(a);
+        }
+        break;
+    case 2:
+        func_8007778C(a);
+        switch (a[6]) {
+        case 0:
+            H_f12c(a, 0x4A) = -0x800;
+            a[6] = 1;
+            H_f12c(a, 0x50) = 0x180;
+        case 1:
+            W_d1fb(a, 0x30) += H_f12c(a, 0x4A) << 8;
+            H_f12c(a, 0x4A) += U(a, 0x50);
+            if (W_d1fb(t, 0x30) - 0x8C < H_f12c(a, 0x32)) {
+                H_f12c(a, 0x4A) = -0x800;
+                H_f12c(a, 0x50) = 0x300;
+                a[6]++;
+            }
+            break;
+        case 2:
+            W_d1fb(a, 0x30) += H_f12c(a, 0x4A) << 8;
+            H_f12c(a, 0x4A) += U(a, 0x50);
+            if (W_d1fb(t, 0x30) - 0x8C < H_f12c(a, 0x32)) {
+                a[5] = 1;
+                a[6] = 0;
+            }
+            break;
+        }
+        break;
+    case 3:
+        func_8007778C(a);
+        ((void (*)())f_UpdateThrownBeachPickup)(a, m, t);
+        break;
+    case 4:
+        func_8007778C(a);
+        break;
+    }
+    w = a[0x2B];
+    if (w == 2) {
+        a[5] = 4;
+    }
+}
 
 extern u8 D_801485F0[];
 /* f_UpdateA00PickupVerticalRiseMotion, inlined */
