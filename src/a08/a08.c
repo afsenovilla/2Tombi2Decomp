@@ -171,7 +171,47 @@ void func_8010A9A8(u8 *a, u8 *b)
 
 INCLUDE_ASM("asm/a08/nonmatchings/a08", func_8010ABB0);
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_8010AE10);
+#define H(p, o) (*(s16 *)((u8 *)(p) + (o)))
+extern u8 D_800BF808[];
+extern u8 D_800BF839;
+
+u8 func_8010AE10(u8 *a)
+{
+    u8 *g = D_800BF808;
+    s32 f = a[0x17B];
+
+    f |= (s8)g[5];
+    f |= g[0x31];
+    switch (a[0x2A]) {
+    case 4:
+    case 5:
+        if (H(a, 0x2E) < 0x3472) {
+            if (H(a, 0x32) >= -0xF13 && f == 0) {
+                g[0x31] = 7;
+                H(g, 0x32) = 0x802;
+            }
+            if (H(a, 0x32) < -0x4000) {
+                H(a, 0x32) = -0x4000;
+            }
+            H(a, 0x2E) = 0x3471;
+            H(a, 0x36) = 0x1043;
+            func_80054198(a);
+        }
+        break;
+    case 0x14:
+        if (H(a, 0x36) >= 0x1153 && H(a, 0x32) >= -0x22CD) {
+            if (f == 0) {
+                g[0x31] = 7;
+                H(g, 0x32) = 0x812;
+            }
+            H(a, 0x2E) = 0x3680;
+            H(a, 0x36) = 0x1167;
+            func_80054198(a);
+        }
+        break;
+    }
+    return D_800BF839;
+}
 
 INCLUDE_ASM("asm/a08/nonmatchings/a08", func_8010AF38);
 
@@ -807,7 +847,6 @@ INCLUDE_ASM("asm/a08/nonmatchings/a08", func_8010EA88);
 INCLUDE_ASM("asm/a08/nonmatchings/a08", func_8010ED98);
 
 extern u8 D_800E7E80[];
-extern u8 D_800BF808[];
 extern u8 D_800BF80F;
 /* func_8010F288, inlined */
 static inline void func_8010F288_inl(u8 *p)
