@@ -1694,7 +1694,46 @@ s32 func_8010ED60(u8 *a, u8 *b) {
     return 3;
 }
 
-INCLUDE_ASM("asm/a01/nonmatchings/a01", func_8010EEA8);
+extern u8 **D_1F800158;
+extern u8 D_1F80015E;
+
+s32 func_8010EEA8(u8 *a)
+{
+    u8 **p = D_1F800158;
+    u8 *b;
+    s32 r;
+
+    D_1F800182_5650 = D_1F80015E;
+    while (D_1F800182_5650 != 0) {
+        b = *p++;
+        D_1F800182_5650--;
+        if (b[0] & 1) {
+            switch (b[2]) {
+            case 1:
+                if (b[3] == 0) {
+                    r = func_8010ED60(a, b);
+                    if (r == 2) {
+                        b[0] = 2;
+                        b[4] = 2;
+                        b[5] = 2;
+                        b[6] = 0;
+                    }
+                    return 1;
+                }
+                break;
+            case 3:
+                if ((u32)(b[3] - 3) < 2) {
+                    if (func_8010ED60(a, b) != 0) {
+                        b[0x2B] = 1;
+                    }
+                    return 1;
+                }
+                break;
+            }
+        }
+    }
+    return 0;
+}
 
 #define W(p, o) (*(s32 *)((u8 *)(p) + (o)))
 extern u8 **D_1F800148;
