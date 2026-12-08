@@ -5906,7 +5906,43 @@ s32 func_8011EFF8(u8 *a) {
 
 INCLUDE_ASM("asm/a07/nonmatchings/a07", f_UpdateCircusNpcBoundedWander);
 
-INCLUDE_ASM("asm/a07/nonmatchings/a07", func_8011F6A4);
+void func_8011F6A4(u8 *a) {
+    u8 *g;
+
+    switch (a[5]) {
+    case 0:
+        if (a[0xBF] == 0xFF) {
+            a[5] = 1;
+        }
+        g = D_800BF808;
+        if (g[0xE] != 0 && g[0xF] == a[0xBF]) {
+            f_SnapCircusActorToGround(a);
+            a[5]++;
+        }
+        break;
+    case 1:
+        if (a[0xBF] != 0xFF) {
+            g = D_800BF808;
+            if (g[0xE] == 0 || g[0xF] != a[0xBF]) {
+                break;
+            }
+        }
+        if (func_8007778C(a) != 0) {
+            func_80076D68(a);
+            if (D_1F800137 == 0 && a[0x2B] == 3) {
+                f_BeginCircusInteractionForResolvedState(1);
+                a[6] = 0;
+                a[5]++;
+            }
+        }
+        break;
+    case 2:
+        if (func_8011EFF8(a) != 0) {
+            a[5] = 1;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/a07/nonmatchings/a07", func_8011F7F4);
 
