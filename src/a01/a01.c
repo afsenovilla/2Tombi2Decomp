@@ -9549,7 +9549,55 @@ void func_80122FBC(u8 *a) {
     func_801208B4(a);
 }
 
-INCLUDE_ASM("asm/a01/nonmatchings/a01", func_80123078);
+extern u8 D_80137240[];
+
+void func_80123078(u8 *a)
+{
+    switch (a[5]) {
+    case 0:
+        if (func_8007778C(a) != 0) {
+            if (a[0x2B] == 3) {
+                func_80041718(a, 1, 0xC);
+                func_80042354(1, 1);
+                func_80040D68(a, D_80137240);
+                a[0x70] = 2;
+                a[5]++;
+                break;
+            }
+            switch (a[6]) {
+            case 0:
+                if (--H(a, 0x40) < 0) {
+                    func_80041718(a, 0x12, 4);
+                    H(a, 0x40) = 0;
+                    a[6]++;
+                }
+                break;
+            case 1:
+                if (H(a, 0x40) == 0 && U(P(a, 0x38), 4) != 0) {
+                    func_80074590(0x31, -3, -0xA);
+                    H(a, 0x40)++;
+                }
+                if (a[0x79] == 1) {
+                    func_80041718(a, 1, 4);
+                    H(a, 0x40) = (func_8009A450() & 0x1F) + 0x18;
+                    a[6] = 0;
+                }
+                break;
+            }
+        }
+        break;
+    case 1:
+        if (a[0x70] == 0xFF) {
+            a[6] = 0;
+            a[5]--;
+        }
+        a[1] = 1;
+        func_80077E7C(a);
+        break;
+    }
+    func_80041098(a);
+    func_8004190C(a);
+}
 
 INCLUDE_ASM("asm/a01/nonmatchings/a01", func_8012322C);
 
