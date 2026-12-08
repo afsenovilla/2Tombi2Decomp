@@ -9398,7 +9398,90 @@ void f_UpdateDeepForestSeesawActor(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_80126334);
+extern u8 D_1F8000DC[];
+extern s16 D_80147920[];
+extern u8 D_8014792C[];
+
+void func_80126334(u8 *a, s32 b) {
+    u8 *c = D_800E8008;
+    s16 *q;
+    s16 *p;
+    s16 dx, dy, dz;
+
+    switch (a[6]) {
+    case 0:
+        func_8006E1C0(7);
+        func_8006CBA8(D_1F8000DC);
+        a[6]++;
+        break;
+    case 1:
+        q = D_80147920;
+        p = D_1F8000D0_4c1c;
+        dx = q[3] - p[1];
+        dy = q[4] - p[3];
+        dz = q[5] - p[5];
+        if (func_80084080(dx * dx + dy * dy + dz * dz) >= 0x9C4) {
+            func_8006CC1C(c, q, 0x1E);
+            H(c, 0x78) = 0;
+            H(c, 0x7A) = 0;
+            H(c, 0x7C) = 0;
+        } else {
+            func_8006CC1C(c, D_8014792C, 0x2D);
+        }
+        a[6]++;
+        break;
+    case 2:
+        if (func_8006CDCC(c) != 0) {
+            a[6]++;
+            func_8006CC1C(c, D_80147920, 0x1E);
+        }
+        break;
+    case 3:
+        if (func_8006CDCC(c) != 0) {
+            H(a, 0x40) = 0xF;
+            a[6]++;
+        }
+        break;
+    case 4:
+        if (--H(a, 0x40) == 0) {
+            c[0x76] = 1;
+            H(a, 0x40) = 0x5A;
+            H(a, 0x42) = 6;
+            a[6]++;
+        }
+        break;
+    case 5:
+        if (--H(a, 0x42) == 0) {
+            H(a, 0x42) = 6;
+            func_80074590(0x8A, -0x14, 0);
+        }
+        if (--H(a, 0x40) < 0) {
+            c[0x76] = 5;
+            H(a, 0x40) = 10;
+            a[6]++;
+        }
+        break;
+    case 6:
+        if (--H(a, 0x40) < 0) {
+            c[0x76] = 0;
+            func_8006E1E4();
+            func_8006EA00();
+            if (b == 0) {
+                func_80040B48(0x20);
+            } else {
+                func_80040C00(0x20);
+            }
+            a[6]++;
+        }
+        break;
+    case 7:
+        if (func_80042728() != 0) {
+            func_80042310();
+            a[5]++;
+        }
+        break;
+    }
+}
 
 void func_801265E4(u8 *p)
 {
