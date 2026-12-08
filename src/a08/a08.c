@@ -16110,7 +16110,37 @@ s32 func_8013D4EC(void *arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_8013D528);
+s32 func_8013D528(u8 *a) {
+    s32 k = 0x66;
+    s32 t;
+    if (H(a, 0x72) == 0) {
+        k = 0x2C;
+    }
+    switch (a[0x78]) {
+    case 0:
+        func_80074590(7, -6, 0);
+        H(a, 0x64) = UH(a, 0x56) + 0x800;
+        if (H(a, 0x72) == 0) {
+            func_80041718(a, 1, 4);
+        } else {
+            func_80041718(a, 2, 4);
+        }
+        a[0x78]++;
+        break;
+    case 1:
+        t = UH(a, 0x56) + k;
+        UH(a, 0x56) = t;
+        if ((s16)t >= H(a, 0x64)) {
+            UH(a, 0x56) = t & 0xFFF;
+            func_80041718(a, 0, 4);
+            return 1;
+        }
+        break;
+    default:
+        return 0;
+    }
+    return 0;
+}
 
 s32 func_8013D614(u8 *p)
 {
