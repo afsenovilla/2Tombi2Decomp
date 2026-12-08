@@ -5328,7 +5328,41 @@ INCLUDE_ASM("asm/a08/nonmatchings/a08", f_SpawnWaterTempleRaftDebrisEffects);
 
 INCLUDE_ASM("asm/a08/nonmatchings/a08", f_RunWaterTempleRaftDeploymentSequence);
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", f_RunWaterTempleRaftTravelWarp);
+void f_RunWaterTempleRaftTravelWarp(u8 *a) {
+    u8 *e = D_800E7E80;
+    u8 *g;
+
+    switch (a[5]) {
+    case 0:
+        a[5] = 1;
+        a[0] = 2;
+    case 1:
+        if (D_800BF80F == 0) {
+            a[0] = 1;
+            a[5]++;
+        }
+        break;
+    case 2:
+        if (a[0x29] != 0 && e[0x29] != 0 && e[0x17B] == 0) {
+            g = D_800BF808;
+            if (*(s8 *)(g + 5) == 0 && g[0x31] == 0) {
+                a[5] = 3;
+                func_80054198(e);
+                D_1F800137 = 2;
+                a[0] = 2;
+                D_1F800236 = 1;
+                g[7] = 2;
+                g[0x31] = 1;
+                *(s16 *)(g + 0x32) = 0xA;
+                {
+                    u8 *h = (u8 *)&D_800BF870;
+                    h[0x16B] |= 1;
+                }
+            }
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/a08/nonmatchings/a08", f_UpdateWaterTempleEntranceAndDoorActor);
 
