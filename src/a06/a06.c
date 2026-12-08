@@ -9458,7 +9458,31 @@ s32 func_80127E18(u8 *a)
     return 0;
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_80127EF8);
+s32 func_80127EF8(u8 *a) {
+    u8 *g = D_800E7E80;
+    switch (a[0x78]) {
+    case 0:
+        func_80074590(0x20, 0, 0);
+        func_800440E4(g, 0x50, 4);
+        H(a, 0x72) = 0;
+        a[0x78]++;
+        break;
+    case 1:
+        if (++H(a, 0x72) >= 6) {
+            func_80074590(0xE, -0xB, 0);
+            a[0x78]++;
+        }
+    case 2:
+        if (D_800BF80E != 0) {
+            return 1;
+        }
+        break;
+    default:
+        goto rs_ret;
+    }
+rs_ret:
+    return 0;
+}
 
 s32 func_80127FEC(void *arg0) {
     u16 temp_v0;
