@@ -11715,7 +11715,41 @@ void func_8013A548(u8 *a)
     } while (i < 3);
 }
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8013A5F0);
+typedef struct {
+    s16 x, y, z, pad;
+} SVec8013A5F0;
+#define LDV0_8013A5F0(r0) __asm__ volatile("lwc2	$0, 0( %0 );" "lwc2	$1, 4( %0 )" : : "r"(r0))
+extern u16 D_8013F818[];
+
+void func_8013A5F0(u8 *a)
+{
+    SVec8013A5F0 v;
+    s32 *p84 = &D_1F800084;
+    u16 lo = D_8013F818[0];
+    u16 hi = D_8013F818[1];
+    s32 m = W(a, 0x78);
+
+    if (a[0x5E] != 0) {
+        v.x = UH(a, 0x2E);
+        v.y = UH(a, 0x32);
+        v.z = UH(a, 0x36);
+        func_800329E0(6);
+        __asm__ volatile("ctc2 %0, $21; ctc2 %1, $22; ctc2 %2, $23" : : "r"(0), "r"(0), "r"(0));
+        {
+            s32 x = (func_8009A450() >> 6) + 0x200;
+            D_1F800090_3460 = x;
+        }
+        LDV0_8013A5F0(&v);
+        if (func_800317CC(-0x32) == 0) {
+            *p84 <<= 1;
+            D_1F800088 = *p84;
+            W(a, 0x78) = func_80027A4C(m, (hi << 16) | lo);
+            if (W(a, 0x78) == 0) {
+                W(a, 0x78) = (s32)&D_8013F818[2];
+            }
+        }
+    }
+}
 
 INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8013A700);
 
