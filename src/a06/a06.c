@@ -12040,7 +12040,92 @@ s32 func_8012FAF0(u8 *a)
     return r;
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_8012FBF0);
+s32 func_8013B738();
+void func_8013B7DC(u8 *p);
+static inline s32 Turn_FBF0(u8 *a)
+{
+    switch (a[7]) {
+    case 0:
+        func_80049760(a);
+        U_0cc7(a, 0x60) = D_1F8001A0;
+        S(a, 0x62) = 0;
+        S(a, 0x58) = 0;
+        if (a[0xBE] == 0) {
+            U_0cc7(a, 0x64) = U_0cc7(a, 0x60) + 0x7F8;
+        } else {
+            U_0cc7(a, 0x64) = U_0cc7(a, 0x60) + 8;
+        }
+        U_0cc7(a, 0x64) &= 0xFFF;
+        a[7]++;
+    case 1:
+        if (func_8004139C(a + 0x56, S(a, 0x64), 0x80) != 0) {
+            U_0cc7(a, 0x56) = U_0cc7(a, 0x64);
+            S(a, 0x64) = -1;
+            a[0xBE] = 1 - a[0xBE];
+            return 1;
+        }
+        break;
+    }
+    return 0;
+}
+
+void func_8012FBF0(u8 *a)
+{
+    s32 r;
+    s32 k;
+
+    func_8004766C(a);
+    switch (a[6]) {
+    case 0:
+        func_80041768(a, 1, 4);
+        S(a, 0x62) = 0;
+        S(a, 0x58) = 0;
+        S(a, 0x40) = (func_8009A450() & 0x1F) + 0xF;
+        a[6]++;
+    case 1:
+        if (a[1] != 0) {
+            if (func_8013B738(a, D_800E7EAC_51d8, 1) < 2) {
+                S(a, 0x40) = 0;
+            }
+            if (--S(a, 0x40) < 0) {
+                r = func_8012FAF0(a);
+                k = r & 0xFF;
+                switch (k) {
+                case 0:
+                case 1:
+                case 2:
+                    a[6] = 0;
+                    a[5] = r;
+                    break;
+                case 3:
+                    a[6] = 0;
+                    if (((s32 (*)())func_8013B7DC)(a) == a[0xBE]) {
+                        a[5] = k;
+                    } else {
+                        a[5] = 1;
+                    }
+                    break;
+                default:
+                    a[7] = 0;
+                    a[6]++;
+                    break;
+                }
+            }
+        } else {
+            a[5] = 6;
+            a[6] = 0;
+        }
+        break;
+    case 2:
+        if (Turn_FBF0(a)) {
+            S(a, 0x40) = (func_8009A450() & 0x1F) + 0xF;
+            a[6]--;
+        }
+        break;
+    }
+    U_0cc7(a, 0x42) += 0x1F;
+    U_0cc7(a, 0x32) += func_80083E80(S(a, 0x42)) >> 10;
+}
 
 INCLUDE_ASM("asm/a06/nonmatchings/a06", func_8012FE60);
 
