@@ -1848,7 +1848,135 @@ void func_8010E6BC(u8 *a, u8 *b)
     }
 }
 
-INCLUDE_ASM("asm/a01/nonmatchings/a01", func_8010E8D8);
+/* The locals are reused as retail reuses their registers: ax also holds the first box sum, w the |sy| and the
+ * snap distance, kind the box row. */
+void func_8010E8D8(u8 *a, u8 *b, u8 *c)
+{
+    volatile s16 d[2];
+    s16 dx;
+    s16 dy;
+    s32 sx;
+    s16 sy;
+    /* retail keeps this copy of sx in s4 although it crosses no call: not reproduced without the register */
+    register s32 sx2 __asm__("$20");
+    s16 sy2;
+    s16 w;
+    u16 ww;
+    s16 ax;
+    s32 kind;
+    s16 t;
+
+    if ((u16)(U(a, 0x36) - U(c, 0x34) + 0x258) >= 0x259) {
+        return;
+    }
+    ww = U(b, 0x80);
+    ax = ww + (dx = U(a, 0x2E) - U(c, 0x2C));
+    if (H(b, 0x82) < (u16)ax) {
+        return;
+    }
+    ww = ww + (dy = U(a, 0x32) - U(c, 0x30));
+    if (H(b, 0x82) < (u16)ww) {
+        return;
+    }
+    sx = (func_80083F50(H(b, 0x58)) * H(b, 0x80)) >> 12;
+    sy = -(func_80083E80(H(b, 0x58)) * H(b, 0x80)) >> 12;
+    ax = sx;
+    sx2 = sx;
+    w = sy;
+    sy2 = sy;
+    if ((s16)sx < 0) {
+        ax = -sx;
+    }
+    if (sy < 0) {
+        w = -sy;
+    }
+    kind = ax < w;
+    if (ax == 0) {
+        kind = 3;
+    } else if (w == 0) {
+        kind = 2;
+    }
+    switch (kind) {
+    case 0:
+        if (dx >= 0) {
+            t = dx;
+        } else {
+            t = -dx;
+        }
+        if (t > ax) {
+            return;
+        }
+        d[0] = dx * sy2 / (s16)sx2;
+        break;
+    case 1:
+        if (dy >= 0) {
+            t = dy;
+        } else {
+            t = -dy;
+        }
+        if (t > w) {
+            return;
+        }
+        d[1] = dy * (s16)sx2 / -sy2;
+        break;
+    case 2:
+        d[0] = 0;
+        break;
+    case 3:
+        d[1] = 0;
+        break;
+    }
+    if (!(kind & 1)) {
+        kind = H(c, 0x30);
+        if (H(a, 0x32) < kind - d[0]) {
+            if (kind - H(b, 0x84) - d[0] > H(a, 0x32) + H(a, 0x86) - H(a, 0x84)) {
+                return;
+            }
+            U(a, 0x32) = U(c, 0x30) - U(b, 0x84) - (u16)d[0] - (U(a, 0x86) - U(a, 0x84));
+        } else {
+            if (kind + H(b, 0x84) - d[0] < H(a, 0x32) - H(a, 0x84)) {
+                return;
+            }
+            d[0];
+            if (dx > 0) {
+                s32 m1 = U(c, 0x2C) + sx2;
+                s32 e1 = m1 - U(a, 0x2E);
+                w = e1 + 8;
+                if ((u16)w < 0x39) {
+                    U(a, 0x2E) = m1;
+                    return;
+                }
+            } else {
+                s32 m2 = U(c, 0x2C) - sx2;
+                s32 e2 = U(a, 0x2E) - m2;
+                w = e2 + 8;
+                if ((u16)w < 0x39) {
+                    U(a, 0x2E) = m2;
+                    return;
+                }
+            }
+            U(a, 0x32) = U(a, 0x84) + (U(c, 0x30) + U(b, 0x84) - (u16)d[0]);
+        }
+    } else {
+        if (H(c, 0x2C) + d[1] < H(a, 0x2E)) {
+            s32 e1 = d[1] + 0x6E;
+            s32 e2;
+            if (H(c, 0x2C) + e1 < H(a, 0x2E) - H(a, 0x80)) {
+                return;
+            }
+            e2 = (u16)d[1] + 0x6E;
+            U(a, 0x2E) = U(a, 0x80) + (U(c, 0x2C) + e2);
+        } else {
+            s32 e3 = d[1] - 0x6E;
+            s32 e4;
+            if (H(c, 0x2C) + e3 > H(a, 0x2E) + H(a, 0x80)) {
+                return;
+            }
+            e4 = (u16)d[1] - 0x6E;
+            U(a, 0x2E) = U(c, 0x2C) + e4 - U(a, 0x80);
+        }
+    }
+}
 
 s32 func_8010ED60(u8 *a, u8 *b) {
     s16 dx = FU16(a, 0x2E) - FU16(b, 0x2E);
