@@ -11760,7 +11760,42 @@ s32 func_80130BA0(u8 *a)
 
 INCLUDE_ASM("asm/a08/nonmatchings/a08", func_80130CE0);
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_80130F84);
+s32 func_80130F84(u8 *a) {
+    u8 *e = D_800E7E80;
+    u8 *g;
+
+    switch (a[0x78]) {
+    case 0:
+        func_800440E4(e, 0xBE, 4);
+        a[0x78]++;
+    case 1:
+        if (((u8 *)W_d1fb(e, 0x38))[4] != 2) {
+            return 0;
+        }
+        func_80074810(3, 0);
+        func_80074590(0x2D, -0x12, 0);
+        g = (u8 *)&D_800BF870;
+        g[0x1CF] |= 0x20;
+        a[0x78]++;
+        break;
+    case 2:
+        H(a, 0x40) = 0;
+        H(e, 0x2E) = 0x2D3B;
+        e[5] = 0;
+        e[7] = 0;
+        e[6] = 0;
+        H(e, 0x36) = 0x17F6;
+        a[0x78]++;
+        break;
+    case 3:
+        if (++H(a, 0x40) < 9) {
+            return 0;
+        }
+        func_80074590(7, 0, 0);
+        return 1;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/a08/nonmatchings/a08", f_UpdateWaterTankGiantFishInteraction);
 
