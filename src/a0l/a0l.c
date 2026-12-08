@@ -1158,8 +1158,6 @@ void func_8010B918(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a0l/nonmatchings/a0l", func_8010BB64);
-
 typedef struct {
     u32 tag;
     u8 r0, g0, b0, code;
@@ -1174,6 +1172,61 @@ typedef struct {
 #define C0(p) (*(u32 *)&(p)->r0)
 extern G4 *D_800BF544_d6ad;
 extern u32 *D_800ED8C8_065b;
+
+void func_8010BB64(void) {
+    G4 *p = D_800BF544_d6ad;
+    s32 y = (-(D_1F8000F0 * 2280)) >> 12;
+    s32 i;
+    y += 0x78;
+    p[0].y0 = y - 0x1B8;
+    p[0].y1 = y - 0x1B8;
+    p[0].y2 = y - 0x3C;
+    p[0].y3 = y - 0x3C;
+    p[0].c1 = 0xAC0606;
+    C0(&p[0]) = 0xAC0606;
+    p[0].c3 = 0xAC0606;
+    p[0].c2 = 0xAC0606;
+    p[1].y0 = y - 0x3C;
+    p[1].y1 = y - 0x3C;
+    p[1].y2 = y;
+    p[1].y3 = y;
+    p[1].c1 = 0xAC0606;
+    C0(&p[1]) = 0xAC0606;
+    p[1].c3 = 0xEA9898;
+    p[1].c2 = 0xEA9898;
+    p[2].y0 = y;
+    p[2].y1 = y;
+    p[2].y2 = y + 0x3C;
+    p[2].y3 = y + 0x3C;
+    p[2].c1 = 0xEA9898;
+    C0(&p[2]) = 0xEA9898;
+    p[2].c3 = 0x390000;
+    p[2].c2 = 0x390000;
+    p[3].y0 = y + 0x3C;
+    p[3].y1 = y + 0x3C;
+    p[3].y2 = y + 0x1E0;
+    p[3].y3 = y + 0x1E0;
+    p[3].c1 = 0x390000;
+    C0(&p[3]) = 0x390000;
+    p[3].c3 = 0x390000;
+    p[3].c2 = 0x390000;
+    for (i = 0; i < 4; i++) {
+        p[i].code = 0x38;
+        p[i].x0 = 0;
+        p[i].x1 = 0x140;
+        p[i].x2 = 0;
+        p[i].x3 = 0x140;
+        do {
+            u32 *ot = D_800ED8C8_065b;
+            p[i].tag = ot[0x7FF] | 0x08000000;
+            ot[0x7FF] = (u32)&p[i];
+        } while (0);
+    }
+    p += 4;
+    D_800BF544_d6ad = p;
+}
+
+#define C0(p) (*(u32 *)&(p)->r0)
 
 void func_8010BCA8(void) {
     s32 y = (-(D_1F8000F0 * 2280)) >> 12;
