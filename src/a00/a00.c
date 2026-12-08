@@ -8083,7 +8083,65 @@ void f_UpdateFeedChicksActorAmbientAnimation(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_ResolveFeedChicksActorFacingAngle);
+extern s16 *D_80149460_90c1[];
+
+s32 f_ResolveFeedChicksActorFacingAngle(u8 *a, s16 mode) {
+    s16 *rp;
+    s16 x;
+    s32 t, r, c;
+    u16 h;
+
+    switch (mode) {
+    case 0:
+        t = M2C_FIELD(a, u16 *, 0x56);
+        if (a[3] != 0) {
+            t <<= 16;
+            t >>= 16;
+            t = t < 0x800;
+            r = 0x600;
+        } else {
+            t = (t + 0x400) & 0xFFF;
+            if (M2C_FIELD(a, s16 *, 0x6C) < 0xD) {
+                if (t < 0x800) {
+                    return 0x200;
+                }
+                return 0x600;
+            }
+            r = -0x200;
+            t = t < 0x800;
+        }
+        if (t) {
+            return r;
+        }
+        return 0xA00;
+    case 1:
+        if (D_800E7FFE & 0x8200) {
+            return M2C_FIELD(a, s16 *, 0x56);
+        }
+        rp = D_80149460_90c1[a[3]];
+        rp += M2C_FIELD(a, s16 *, 0x6C) * 3;
+        t = *(u16 *)rp;
+        rp++;
+        return -func_80085690(D_1F800164_d75f - rp[1], D_1F800160_71b4 - (s16)t) & 0xFFF;
+    case 2:
+        rp = D_80149460_90c1[a[3]];
+        rp += M2C_FIELD(a, s16 *, 0x6C) * 3;
+        t = *(u16 *)rp;
+        rp++;
+        return -func_80085690(rp[1] - M2C_FIELD(a, s16 *, 0x36), (s16)t - M2C_FIELD(a, s16 *, 0x2E)) & 0xFFF;
+    case 3:
+        return -func_80085690(M2C_FIELD(a, s16 *, 0x36) - D_1F800164_d75f, M2C_FIELD(a, s16 *, 0x2E) - D_1F800160_71b4) & 0xFFF;
+    case 4:
+        h = M2C_FIELD(a, u16 *, 0x56);
+        if (a[3] != 0) {
+            if ((s16)h < 0x800) {
+                return 0x400;
+            }
+            return 0xC00;
+        }
+        return (((h + 0x400) & 0xFFF) >= 0x800) << 11;
+    }
+}
 
 void f_UpdateFeedChicksActorTilt(u8 *a, s16 dir, s16 mode)
 {
