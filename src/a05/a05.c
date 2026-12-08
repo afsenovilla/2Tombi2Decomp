@@ -13994,7 +13994,51 @@ void func_801376F4(u8 *a) {
     }
 }
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8013788C);
+typedef struct { s32 b[3]; } Tab_788c;
+typedef struct { s16 x, y, z, pad; } SVec_788c;
+extern Tab_788c D_8010A110;
+#define LDV0(r0) __asm__ volatile("lwc2	$0, 0( %0 );" "lwc2	$1, 4( %0 )" : : "r"(r0))
+
+void func_8013788C(u8 *a)
+{
+    u8 *a_p = a;
+    SVec_788c v;
+    Tab_788c t = D_8010A110;
+    s32 *p84 = &D_1F800084;
+    s32 *p88 = &D_1F800088;
+    s32 *q = (s32 *)(a_p + 0x60);
+    s32 m = q[0];
+    s32 i;
+    s32 w;
+
+    if (m != 0) {
+        v.x = *(u16 *)(a_p + 0x2E);
+        v.y = *(u16 *)(a_p + 0x32);
+        v.z = *(u16 *)(a_p + 0x36);
+        func_800329E0(6);
+        gte_ldfcdir(0, 0, 0);
+        i = 0;
+        D_1F800090_3460 = 0;
+        for (; i < 3; i++) {
+            LDV0(&v);
+            if (func_800317CC(-0x32) == 0) {
+                w = (*p84 * t.b[i]) >> 8;
+                *p84 = w;
+                *p88 = w;
+                q[1] = func_80027A4C(m, q[2]);
+                if (i == 0) {
+                    v.x -= *(s16 *)(a_p + 0x4E) >> 7;
+                    v.y -= *(s16 *)(a_p + 0x50) >> 7;
+                    v.z -= *(s16 *)(a_p + 0x52) >> 7;
+                } else {
+                    v.x -= *(s16 *)(a_p + 0x4E) >> 8;
+                    v.y -= *(s16 *)(a_p + 0x50) >> 8;
+                    v.z -= *(s16 *)(a_p + 0x52) >> 8;
+                }
+            }
+        }
+    }
+}
 
 extern u8 D_8013FA1C[];
 /* sets the uniform scale of the sprite and draws it, inlined */
