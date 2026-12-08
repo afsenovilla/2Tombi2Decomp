@@ -3592,7 +3592,94 @@ s32 f_TestKujaraRanchActorVisibleForApproxLocation(u8 *a)
     return 0;
 }
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", func_80116CCC);
+typedef struct {
+    s32 vx, vy;
+} T2Pt32;
+typedef struct {
+    u8 pad0[2];
+    s16 x;
+    u8 pad4[6];
+    s16 y;
+    u8 padC[0x14];
+    s16 rx;
+    u16 ry;
+} T2CamD0;
+extern T2CamD0 D_1F8000D0_3bb0;
+extern s32 D_800A3F90;
+extern s32 D_800A3F94;
+extern u8 D_800E7EAA;
+extern s16 D_1F800162_a8d4;
+extern u16 *D_800ECFA4;
+extern u16 *D_800ECF78;
+void func_801170A8(u8 *a, s32 *p0, s32 *p1, s32 *p2);
+
+void func_80116CCC(u8 *a)
+{
+    T2Pt32 v0, v1, v2;
+    T2CamD0 *c;
+    u16 *tb;
+    u16 x;
+    s32 ang, r, dx, dz;
+    s32 t;
+    u16 y;
+    T2CamD0 *c0;
+
+    c0 = &D_1F8000D0_3bb0;
+    D_800A3F94 = 0x155;
+    t = c0->ry;
+    y = c0->y;
+    t &= 0xFFF;
+    if (D_800E7EAA >= 0x2C) {
+        u16 *tb2 = D_800ECFA4;
+        D_800A3F90 = 0x5000;
+        *(u16 **)(a + 0xC) = tb2;
+    } else {
+        *(u16 **)(a + 0xC) = D_800ECF78;
+        if (D_800BFE56 & 0x10) {
+            D_800A3F90 = 0x3700;
+        } else if ((s16)y >= 0x1A90 && t < 0x400 && D_1F800162_a8d4 >= -0x257F) {
+            D_800A3F90 = 0x3C00;
+            D_800A3F94 = 0x1C7;
+        } else {
+            D_800A3F90 = 0x1B80;
+        }
+    }
+    c = &D_1F8000D0_3bb0;
+    tb = *(u16 **)(a + 0xC);
+    x = tb[0];
+    *(u16 *)(a + 8) = x;
+    tb = (u16 *)tb[1];
+    *(u16 *)(a + 0xA) = (u32)tb;
+    ang = (-(s16)c->ry - D_800A3F94) & 0xFFF;
+    v0.vx = c->x;
+    v0.vy = c->y;
+    v1.vx = v0.vx + ((func_80083E80(ang) * D_800A3F90) >> 12);
+    v1.vy = v0.vy + ((func_80083F50(ang) * D_800A3F90) >> 12);
+    ang = (D_800A3F94 - (s16)c->ry) & 0xFFF;
+    v2.vx = v0.vx + ((func_80083E80(ang) * D_800A3F90) >> 12);
+    v2.vy = v0.vy + ((func_80083F50(ang) * D_800A3F90) >> 12);
+    v0.vx -= (func_80083E80(-(s16)c->ry) * 960) >> 12;
+    v0.vy -= (func_80083F50(-(s16)c->ry) * 960) >> 12;
+    r = abs(func_80083E80(c->rx));
+    dx = (func_80083E80(-(s16)c->ry) * r) >> 12;
+    dz = (func_80083F50(-(s16)c->ry) * r) >> 12;
+    dx = (dx * D_800A3F90 * 5) >> 16;
+    dz = (dz * D_800A3F90 * 5) >> 16;
+    v1.vx -= dx;
+    v1.vy -= dz;
+    v2.vx -= dx;
+    v0.vx -= dx;
+    v2.vy -= dz;
+    v0.vy -= dz;
+    v0.vx /= 640;
+    v0.vy /= 640;
+    v1.vx /= 640;
+    v1.vy /= 640;
+    v2.vx /= 640;
+    v2.vy /= 640;
+    a[6] = 0;
+    func_801170A8(a, &v0, &v1, &v2);
+}
 
 #define GH(p, o) (*(s16 *)((u8 *)(p) + (o)))
 typedef struct { u8 pad[0x10]; u16 cells[1]; } GridCellList;
@@ -3658,7 +3745,6 @@ void func_801170A8(u8 *a, s32 *p0, s32 *p1, s32 *p2) {
     }
 }
 
-extern u16 *D_800ECF78;
 void func_801175D0(u8 *a)
 {
     u16 *p = D_800ECF78;
@@ -4063,8 +4149,6 @@ INCLUDE_ASM("asm/a04/nonmatchings/a04", func_80118448);
 
 typedef struct { s16 m[3][3]; s32 t[3]; } Mat;
 extern u8 D_800BF917;
-extern u8 D_800E7EAA;
-extern s16 D_1F800162_a8d4;
 extern s16 D_1F800164_d75f;
 u32 *func_8013F418();
 u32 *f_UpdateThirdReadyOrNotKujaraDialogue();
