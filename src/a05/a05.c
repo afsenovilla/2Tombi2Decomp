@@ -4665,7 +4665,35 @@ s32 f_InitializeWhosTheLiarSisterActorB(u8 *p)
     return 1;
 }
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_80117894);
+void func_80117894(u8 *a) {
+    switch (a[6]) {
+    case 0:
+        if (a[0x2B] == 3) {
+            func_80042354(1, 1);
+            func_80040D68(a, D_800A3D40);
+            a[0x70] = 2;
+            a[7] = 0;
+            a[6]++;
+        }
+        return;
+    case 1:
+        if (a[0x70] == 0xFF) {
+            switch (a[7]) {
+            case 0:
+                a[0x7A] = 0xC;
+                func_80040D68(a, D_8013D2B4);
+                a[0x70] = 2;
+                a[7]++;
+                break;
+            case 1:
+                a[6] = 0;
+                break;
+            }
+        }
+        func_80041098(a);
+        break;
+    }
+}
 
 extern u8 D_8013B33C[];
 extern u8 D_8013D2D4[];
