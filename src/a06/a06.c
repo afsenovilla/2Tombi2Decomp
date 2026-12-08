@@ -12497,7 +12497,64 @@ void func_8013E144(u8 *a)
     D_8014CE6C = t[9];
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_8013E180);
+typedef struct {
+    s16 x, y, z, t;
+} Trail;
+typedef struct {
+    u8 b0, b1;
+    s16 pad;
+    Trail e[10];
+} TrailSet;
+
+void func_8013E180(u8 *a) {
+    u8 *p = *(u8 **)(a + 0x10);
+    TrailSet *q = (TrailSet *)(a + 0x2C);
+    s32 i;
+    u8 *src;
+
+    switch (a[4]) {
+    case 0:
+        for (i = 0; i < 10; i++) {
+            *(s32 *)&q->e[i].x = 0;
+            q->e[i].z = 0;
+            q->e[i].t = -1;
+        }
+        q->b0 = 0;
+        q->b1 = 0;
+        a[4] = 1;
+    case 1:
+        q->b1--;
+        for (i = 0; i < 10; i++) {
+            if (q->e[i].t >= 0) {
+                q->e[i].t += 2;
+                if ((u16)q->e[i].t < 0x14) {
+                    continue;
+                }
+            }
+            if ((s8)q->b1 <= 0) {
+                if (i & 1) {
+                    q->e[i].x = *(u16 *)(*(u8 **)(p + 0xC0) + 0x2C);
+                    q->e[i].y = *(u16 *)(*(u8 **)(p + 0xC0) + 0x30);
+                    q->e[i].z = *(u16 *)(*(u8 **)(p + 0xC0) + 0x34);
+                } else {
+                    q->e[i].x = *(u16 *)(*(u8 **)(p + 0xC4) + 0x2C);
+                    q->e[i].y = *(u16 *)(*(u8 **)(p + 0xC4) + 0x30);
+                    q->e[i].z = *(u16 *)(*(u8 **)(p + 0xC4) + 0x34);
+                }
+                q->e[i].t = 0;
+                q->b1 = 1;
+            } else {
+                q->e[i].t = -1;
+            }
+        }
+        a[1] = p[1];
+        break;
+    case 2:
+    case 3:
+        func_8007A624(a);
+        break;
+    }
+}
 
 typedef struct { s16 x, y, z, w; } Seg4;
 extern u8 D_8014C1B4[];
