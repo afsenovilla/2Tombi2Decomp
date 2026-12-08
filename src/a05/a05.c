@@ -11705,7 +11705,34 @@ u8 *f_SpawnWashingShedMinigameMechanismActor(void *a0, u8 a1)
     return r;
 }
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_801328DC);
+void func_801328DC(u8 *a) {
+    u8 *g = D_800E7E80;
+    switch (a[5]) {
+    case 0:
+        a[5] = 1;
+        D_800BF841_5a20 = 0;
+        func_80074BF8(0xC);
+    case 1:
+        if (g[5] == 0) {
+            H(a, 0x40) = 0x10;
+            a[5]++;
+            func_80054D14(g, 0xE2, 4);
+            g[4] = 4;
+            g[5] = 0x21;
+            g[6] = 0;
+            H(g, 0x58) = 0;
+        } else if (g[0x78] != 0) {
+            H(a, 0x40) = 0x10;
+            a[5]++;
+        }
+        break;
+    case 2:
+        break;
+    }
+    f_DrawKujaraWashingLevelLabel(a);
+    func_800517F8(a);
+    a[1] = 1;
+}
 
 void func_801329C0(void *arg0) {
     if (M2C_FIELD(arg0, u8 *, 5) == 0) {
