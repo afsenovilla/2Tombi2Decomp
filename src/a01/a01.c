@@ -3558,7 +3558,60 @@ void f_UpdatePipeAreaInteriorSceneryAssemblyActor(u8 *a) {
 
 INCLUDE_ASM("asm/a01/nonmatchings/a01", func_801139D4);
 
-INCLUDE_ASM("asm/a01/nonmatchings/a01", func_80113B40);
+void func_80113B40(u8 *a)
+{
+    u8 *o = P(a, 0x10);
+    s32 y;
+    s32 v;
+
+    switch (a[4]) {
+    case 0:
+        a[4] = 1;
+        v = D_800ECF80;
+        a[0xD] = 1;
+        a[0xB] = 0x10;
+        H(a, 0x5C) = 0;
+        a[0x47] = 0;
+        H(a, 0x5A) = 0;
+        a[8] = 0xF0;
+        H(a, 0x44) = 0;
+        W(a, 0x3C) = v;
+        func_80077B38(a, D_80139294_2487, 1);
+        if (o[2] == 0x19) {
+            if (o[3] != 0) {
+                H(a, 0x40) = -0xAA;
+                H(a, 0x42) = 4;
+            } else {
+                H(a, 0x40) = -0x82;
+                H(a, 0x42) = 2;
+            }
+        } else {
+            if (o[3] == 1) {
+                H(a, 0x40) = -0xA0;
+                H(a, 0x42) = 4;
+            } else {
+                H(a, 0x40) = -0x80;
+                H(a, 0x42) = 2;
+            }
+        }
+        break;
+    case 1:
+        y = U(o, 0x32) + U(a, 0x40);
+        H(a, 0x32) = U(a, 0x44) + y;
+        H(a, 0x44) -= U(a, 0x42);
+        H(a, 0x2E) = U(o, 0x2E);
+        H(a, 0x36) = U(o, 0x36);
+        func_8007778C(a);
+        if (func_80077B5C(a) != 0) {
+            a[4] = 3;
+        }
+        break;
+    case 2:
+    case 3:
+        func_8007A624(a);
+        break;
+    }
+}
 
 void func_801139D4();
 void f_UpdatePipeAreaBridgeActor();
