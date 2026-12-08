@@ -7724,7 +7724,65 @@ s32 f_MovePauseMenuHintCursorUp(u8 *a)
     return 0;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_UpdatePauseMenuHelpTab);
+extern u16 g_ButtonsHeld;
+
+void f_UpdatePauseMenuHelpTab(u8 *a)
+{
+    s32 act;
+    u16 pressed;
+    s32 r;
+
+    switch (a[1]) {
+    case 2:
+        f_DestroyPauseMenuPreviewActor(a);
+        a[1] = 0;
+    case 0:
+        act = f_SpawnMovementHintActor((s16)f_GetUnlockedPauseMenuHintIndex(a[0x1F]), 1);
+        *(s32 *)(a + 0x28) = act;
+        if (act != 0) {
+            a[1]++;
+        }
+    case 1:
+        pressed = g_ButtonsPressedThisFrame;
+        if (pressed & 0x2000) {
+            goto close;
+        }
+        if (pressed & 0x40) {
+            *(s16 *)(a + 0x18) = 0;
+            if (f_MovePauseMenuHintCursorDown(a) != 0) {
+                goto moved;
+            }
+            f_PlaySoundEffect(0x12, 0, 0);
+        } else if (g_ButtonsHeld & 0x40) {
+            if (++*(s16 *)(a + 0x18) >= 9 && (*(s16 *)(a + 0x18) & 1)) {
+                r = f_MovePauseMenuHintCursorDown(a);
+                goto test;
+            }
+        } else if (pressed & 0x10) {
+            *(s16 *)(a + 0x18) = 0;
+            if (f_MovePauseMenuHintCursorUp(a) != 0) {
+                goto moved;
+            }
+        close:
+            a[9] = 0;
+            f_ClosePauseMenuPanel(a);
+            return;
+        } else if (g_ButtonsHeld & 0x10) {
+            if (++*(s16 *)(a + 0x18) >= 9 && (*(s16 *)(a + 0x18) & 1)) {
+                r = f_MovePauseMenuHintCursorUp(a);
+            test:
+                if (r != 0) {
+                moved:
+                    a[1]++;
+                    f_PlaySoundEffect(0x15, 0, 0);
+                }
+            }
+        }
+        a[0x1C] = a[0x1F] - a[0x1E];
+        f_HandleMovementHintActor(*(s32 *)(a + 0x28));
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/main", f_DrawPauseMenuHelpTab);
 
