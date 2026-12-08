@@ -4950,7 +4950,38 @@ s32 f_WaitForSummitPhamMaskAndSetStage8(u8 *a)
     return 0;
 }
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8011A678);
+s32 func_8011A678(u8 *a) {
+    s32 i;
+    u8 *p;
+
+    switch (a[0x78]) {
+    case 0:
+        H(a, 0x72) = 0;
+        a[0x78]++;
+    case 1:
+        if (!(H(a, 0x72) & 1)) {
+            for (i = 0; i < (H(a, 0x72) >> 2) + 1; i++) {
+                p = func_800310F4(0x608, -0x14);
+                if (p != 0) {
+                    p[0x28] |= 0x80;
+                }
+            }
+        }
+        H(a, 0x72)++;
+        if (H(a, 0x72) >= 0x23) {
+            H(a, 0x72) = 0;
+            a[0x78]++;
+        }
+        break;
+    case 2:
+        H(a, 0x72)++;
+        if (H(a, 0x72) >= 0x3D) {
+            return 1;
+        }
+        break;
+    }
+    return 0;
+}
 
 extern s8 D_1F800233[];
 s32 func_8011A7B4(void *arg0) {
