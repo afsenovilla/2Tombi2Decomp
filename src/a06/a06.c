@@ -6065,7 +6065,30 @@ void func_8011D520(u8 *a)
 
 INCLUDE_ASM("asm/a06/nonmatchings/a06", func_8011D67C);
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_8011D748);
+#define P_7be1(p, o) (*(u8 **)((u8 *)(p) + (o)))
+
+s32 func_8011D748(u8 *a) {
+    u8 *g = D_800E7E80;
+    if (g[0x147] == 0) {
+        UH(P_7be1(a, 0xC0), 0xC) = UH(g, 0x58);
+    } else {
+        UH(P_7be1(a, 0xC0), 0xC) = -UH(g, 0x58);
+    }
+    if (g[0x168] >= 3) {
+        if (g[0x147] == 0) {
+            W_d1fb(a, 0x30) -= H(a, 0x50) << 8;
+            if (H(a, 0x32) < H(a, 0x60)) {
+                H(a, 0x32) = H(a, 0x60);
+            }
+        } else {
+            W_d1fb(a, 0x30) += H(a, 0x50) << 8;
+            if (H(a, 0x32) > H(a, 0x62)) {
+                H(a, 0x32) = H(a, 0x62);
+            }
+        }
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/a06/nonmatchings/a06", func_8011D810);
 
