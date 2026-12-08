@@ -9219,7 +9219,52 @@ void func_8012EDC8(u8 *a) {
     a[1] = 1;
 }
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8012EF0C);
+typedef struct { s16 pad0, a, pad1, b, pad2, c; } V191;
+extern u8 D_800E807E;
+extern s32 func_8003116C();
+#define H(p,o) (*(s16 *)((u8 *)(p) + (o)))
+
+void func_8012EF0C(u8 *a) {
+    V191 v;
+    u8 *p;
+    switch (a[5]) {
+    case 0:
+        H(a,0x50) += 4;
+        H(a,0x32) += H(a,0x50);
+        if (H(a,0x32) >= -0x2F94) {
+            H(a,0x32) = -0x2F94;
+            H(a,0x40) = 0;
+            D_800E807E = 1;
+            func_80074590(0x32, -8, 0);
+            func_800521F4(0, 0, 0xF0, 8);
+            a[5]++;
+        }
+        break;
+    case 1:
+        H(a,0x58) = 0x20 - (func_8009A450() & 0x3F);
+        if (++H(a,0x40) >= 8) {
+            D_800E807E = 0;
+            H(a,0x58) = 0;
+            a[5]++;
+            break;
+        }
+        v.a = (((0x40 - (func_8009A450() & 0x7F)) * func_80083F50(0xA81)) >> 12) + 0x32AA;
+        v.b = (func_8009A450() & 0x3F) - 0x2FA8;
+        v.c = (((0x40 - (func_8009A450() & 0x7F)) * -func_80083E80(0xA81)) >> 12) + 0x4650;
+        p = (u8 *)func_8003116C(0, &v, -0x64);
+        if (p != 0) {
+            p[0x28] |= 0x80;
+        }
+        break;
+    case 2:
+        if (D_800BF816 == 0) {
+            a[4] = 3;
+        }
+        break;
+    }
+    func_800518FC(a);
+    a[1] = 1;
+}
 
 extern u16 D_1F800160_3621;
 
@@ -9433,7 +9478,6 @@ INCLUDE_ASM("asm/a05/nonmatchings/a05", f_UpdateSummitPhamAssemblyProgress);
 
 INCLUDE_ASM("asm/a05/nonmatchings/a05", f_UpdateSummitPhamMode8ScriptAndEffect);
 
-extern s32 func_8003116C();
 
 void func_8012FF54(u8 *a) {
     s16 v[6];
