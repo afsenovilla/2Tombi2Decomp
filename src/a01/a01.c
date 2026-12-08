@@ -4388,7 +4388,64 @@ void f_UpdatePipeAreaTrolleyCutscene(u8 *a) {
 
 INCLUDE_ASM("asm/a01/nonmatchings/a01", func_80114E50);
 
-INCLUDE_ASM("asm/a01/nonmatchings/a01", func_80115088);
+typedef struct { s32 x, y, z; } P3;
+typedef struct { u8 pad[0x2C]; P3 pos; } Part;
+typedef struct { u8 pad[0xD0]; Part *pD0; u8 pad2[8]; Part *pDC; } Tomba5088;
+extern u8 D_800BF9FA;
+extern Tomba5088 D_800E7E80_2dd2;
+
+void func_80115088(u8 *a)
+{
+    s32 pad[4];
+    Tomba5088 *t;
+    u8 *g;
+    u8 *p;
+
+    switch (a[5]) {
+    case 0:
+        a[1] = 1;
+        if (D_800BF9FA == 0x16) {
+            t = &D_800E7E80_2dd2;
+            H(a, 0x2E) = (t->pD0->pos.x + t->pDC->pos.x) / 2;
+            H(a, 0x32) = (t->pD0->pos.y + t->pDC->pos.y) / 2;
+            H(a, 0x36) = (t->pD0->pos.z + t->pDC->pos.z) / 2;
+        } else {
+            W(a, 0x2C) = 0x4BF60000;
+            W(a, 0x30) = 0xE53E0000;
+            W(a, 0x34) = 0x23400000;
+            a[6] = 0;
+            a[5]++;
+        }
+        break;
+    case 1:
+        func_8007778C(a);
+        switch (a[6]) {
+        case 0:
+            if (D_800BF9FA != 0x17) {
+                a[6] = 1;
+            }
+            break;
+        case 1:
+            g = (u8 *)&D_800BF870;
+            if (g[0x18A] == 0x1A) {
+                p = a + 0x2C;
+                func_80027144(W(W(a, 0xC0), 0x40), p, 0x800, 8);
+                func_80027144(W(W(a, 0xC0), 0x40), p, 0x400, 8);
+                func_8003116C(0x205, p, -0xA);
+                g[0x18A] = 0x1B;
+                a[4] = 3;
+            }
+            break;
+        }
+        if (a[4] != 3) {
+            func_80114E50(a);
+        }
+        break;
+    }
+    if (a[1] != 0) {
+        func_800517F8(a);
+    }
+}
 
 typedef struct { u16 a, b, c, d; s16 e; } Row5278;
 #define PART(a, i) (*(u8 **)((u8 *)(a) + 0xC0 + (i) * 4))
@@ -8729,7 +8786,6 @@ void func_8011F2A4(u8 *a) {
 }
 
 #define FH(p, o) (*(s16 *)((u8 *)(p) + (o)))
-extern u8 D_800BF9FA;
 extern u8 D_80136CE0[];
 extern u8 D_80136DA0[];
 extern s32 D_1F800214;
