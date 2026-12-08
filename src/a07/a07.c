@@ -3719,7 +3719,49 @@ void func_80117AB8(s32 n, XY *pt, s32 *z, u8 *uv)
 
 INCLUDE_ASM("asm/a07/nonmatchings/a07", func_80117D4C);
 
-INCLUDE_ASM("asm/a07/nonmatchings/a07", func_80117FE0);
+extern u8 D_1F8000F8_89f4[];
+
+void func_80117FE0(u8 *a) {
+    s32 xy[16];
+    s32 otz[16];
+    u8 col[16];
+    s16 v[4];
+    s16 *q = (s16 *)(a + 0x60);
+    s32 *o;
+    s32 i, x, y, z, dx, dy, dz, r, sh, tx, ty, tz;
+    if (q[0] == 0) {
+        return;
+    }
+    func_80084660(D_1F8000F8_89f4);
+    func_80084690(D_1F8000F8_89f4);
+    i = 0;
+    z = 0;
+    y = 0;
+    dx = q[6] - q[2];
+    x = 0;
+    dy = q[7] - q[3];
+    dz = q[8] - q[4];
+    for (; i < 16; i++) {
+        tx = x / 16;
+        ty = y / 16;
+        tz = z / 16;
+        v[0] = q[2] + tx;
+        v[1] = q[3] + ty;
+        v[2] = q[4] + tz;
+        col[i] = (u32)func_80078240(tx, ty, tz) >> 4;
+        r = func_8003F7A0(v, &xy[i]);
+        o = &otz[i];
+        sh = r >> 10;
+        *o = (r >> sh) + (sh << 9);
+        if ((u32)(*o - 4) >= 0x7FC) {
+            *o = -1;
+        }
+        z += dz;
+        y += dy;
+        x += dx;
+    }
+    func_80117AB8(0x10, xy, otz, col);
+}
 
 extern u8 *D_800BF864_ee3c;
 void func_80118184(u8 *a)
