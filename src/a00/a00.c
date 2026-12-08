@@ -3756,7 +3756,58 @@ void f_ResolveTombaActorContacts(u8 *a) {
     }
 }
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_ResolveActiveColliderStaticContacts);
+extern u8 *D_800F2738;
+
+void f_ResolveActiveColliderStaticContacts(void) {
+    u8 *a;
+    u8 *b;
+    u8 **lb;
+
+    if (*(s16 *)&D_1F800144 == 0) {
+        return;
+    }
+    for (a = D_800F2738; a != NULL; a = M2C_FIELD(a, u8 **, 0x24)) {
+        if ((a[0] & 1) && a[0x2B] == 0) {
+            lb = D_1F80013C;
+            for (D_1F800182_5650 = D_1F800144; D_1F800182_5650 != 0;) {
+                b = *lb++;
+                D_1F800182_5650--;
+                if (b[0] & 1) {
+                    switch (b[2]) {
+                    case 0:
+                    case 3:
+                        func_8002192C(a, b, 0);
+                        break;
+                    case 7:
+                        func_80021AB0(a, b, 1);
+                        break;
+                    case 4:
+                        if (func_80022F04(a, b) != 0) {
+                            func_8001E860(a, b, 0, 0);
+                            D_1F800182_5650 = 0;
+                        }
+                        break;
+                    case 8:
+                        func_80021394(a, b, 0x100);
+                        break;
+                    case 15:
+                    case 47:
+                        func_800216B4(a, b, 0);
+                        break;
+                    case 19:
+                        if (func_80022F04(a, b) != 0) {
+                            b[0x2B] = 1;
+                            b[0x46] = M2C_FIELD(a, u16 *, 0x56) >> 4;
+                            func_8001E860(a, b, 0, 0);
+                            D_1F800182_5650 = 0;
+                        }
+                        break;
+                    }
+                }
+            }
+        }
+    }
+}
 
 INCLUDE_ASM("asm/a00/nonmatchings/a00", f_ResolveActiveColliderActorContacts);
 
@@ -3974,7 +4025,6 @@ void f_ResolveTombaPrimaryCircularSupportContact(u8 *a, u8 *b) {
     }
 }
 
-extern u8 *D_800F2738;
 extern s16 D_1F80009C_c31a;
 void f_ResolveRareFishCollision(u8 *a) {
     u8 *p;
