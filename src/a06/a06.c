@@ -9872,7 +9872,58 @@ INCLUDE_ASM("asm/a06/nonmatchings/a06", func_8013500C);
 
 INCLUDE_ASM("asm/a06/nonmatchings/a06", func_8013529C);
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_801354C0);
+typedef struct {
+    s32 x, y, z;
+} Vec3w;
+
+void func_801354C0(u8 *a) {
+    s32 i;
+    u8 *c;
+    u8 *q;
+
+    if (D_800ED098 < 2) {
+        q = a + 0x10;
+        if (q != 0) {
+            W_d1fb(q, 0x10) = 0;
+        }
+        a[9] = 0;
+        a[4] = 3;
+        return;
+    }
+    a[8] = 2;
+    a[9] = 2;
+    a[0xD] = 0;
+    H(a, 0xBC) = 0x1000;
+    H(a, 0xBA) = 0x1000;
+    H(a, 0xB8) = 0x1000;
+    for (i = 0; i < 2; i++) {
+        c = func_8007AAE8();
+        W_d1fb(a + i * 4, 0xC0) = (s32)c;
+        H(c, 6) = -1;
+        H(c, 4) = 0;
+        H(c, 2) = 0;
+        H(c, 0) = 0;
+        H(c, 0x3C) = 0x1000;
+        H(c, 0x3A) = 0x1000;
+        H(c, 0x38) = 0x1000;
+        func_80051B04(c, 0x18, i + 4);
+    }
+    *(Vec3w *)(a + 0x2C) = *(Vec3w *)((u8 *)W_d1fb(a, 0x10) + 0x2C);
+    H(a, 0x82) = 0x80;
+    W_d1fb(a, 0x14) = 0;
+    H(a, 0x80) = 0x40;
+    H(a, 0x84) = 0x20;
+    H(a, 0x86) = 0x40;
+    H(a, 0x58) = 0;
+    H(a, 0x56) = 0;
+    H(a, 0x54) = 0;
+    a[0x5F] = 0;
+    a[0x29] = 0;
+    a[0x2B] = 0;
+    a[4] = 1;
+    a[5] = 0;
+    a[6] = 0;
+}
 
 INCLUDE_ASM("asm/a06/nonmatchings/a06", func_8013560C);
 
