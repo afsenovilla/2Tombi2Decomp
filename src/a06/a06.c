@@ -7847,7 +7847,83 @@ void f_UpdateDonglinForestPegActor(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", f_UpdateDonglinSwitchMechanismState);
+extern u8 D_800BFA10;
+static inline u8 *GS_2524(void)
+{
+    return (u8 *)&D_800BF870;
+}
+
+void f_UpdateDonglinSwitchMechanismState(u8 *a)
+{
+    s32 v;
+
+    switch (a[5]) {
+    case 0:
+        if (a[0x29] != 0) {
+            D_800BFA10 = a[3];
+            H_d43e(0x40) = 0xA;
+            a[5]++;
+        }
+        break;
+    case 1:
+        H_d43e(0x32) += 0xA;
+        if (--H_d43e(0x40) == 0) {
+            func_80040C00(0x7E);
+            a[5]++;
+        }
+        break;
+    case 2:
+        if (a[3] != D_800BFA10) {
+            H_d43e(0x40) = 0xA;
+            a[5]++;
+        }
+        break;
+    case 3:
+        H_d43e(0x32) -= 0xA;
+        if (--H_d43e(0x40) == 0) {
+            a[5] = 0;
+        }
+        break;
+    case 4:
+        v = a[0x5F];
+        if (v & 2) {
+            if (!(v & 1)) {
+                H_d43e(0x40) = 0xA;
+                a[5]++;
+            }
+        }
+        break;
+    case 5:
+        if ((*(s32 *)(a + 0x5C) & 0x3000000) == 0x2000000) {
+            if (H_d43e(0x40) == 0) {
+                a[5]++;
+            } else {
+                H_d43e(0x40)--;
+            }
+        } else {
+            a[5]--;
+        }
+        break;
+    case 6:
+        H_d43e(0x36) -= 0xA;
+        if (H_d43e(0x36) <= H_d43e(0x74)) {
+            H_d43e(0x36) = H_d43e(0x74);
+            a[0x5E] = 0;
+            H_d43e(0x40) = 4;
+            a[5]++;
+        }
+        break;
+    case 7:
+        H_d43e(0x32) += 8;
+        if (--H_d43e(0x40) == 0) {
+            GS_2524()[0xC2]++;
+            func_80074590(0x1A, 0x14, 0);
+            a[5] = 0;
+        }
+        break;
+    }
+    a[0x5F] = 0;
+}
 
 void f_RunDonglinSwitchActivationCutscene(u8 *a) {
     u8 *e;
@@ -7921,7 +7997,6 @@ out:
 extern u8 D_800ECF58_742e[];
 extern u8 D_8014005C[];
 extern u8 D_800BF932;
-extern u8 D_800BFA10;
 extern u8 D_800BFA1D;
 void f_UpdateDonglinSwitchActor(u8 *a)
 {
