@@ -9155,7 +9155,58 @@ INCLUDE_ASM("asm/a00/nonmatchings/a00", f_UpdateNetBridgeFishAfterCollapse);
 
 INCLUDE_ASM("asm/a00/nonmatchings/a00", f_AnimateNetBridgeFishDropSequence);
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_AnimateFixedSmallFishHops);
+typedef struct {
+    s16 v[6];
+} SmallFishSpots;
+extern SmallFishSpots D_80109B7C;
+
+void f_AnimateFixedSmallFishHops(u8 *a)
+{
+    SmallFishSpots tbl = D_80109B7C;
+    u8 k = a[0x60] - 2;
+    s16 *p = &tbl.v[k * 3];
+
+    switch (a[5]) {
+    case 0:
+        a[5] = 1;
+        a[0] = 1;
+        a[0xB] = 0x10;
+        H_f12c(a, 0x5A) = 0;
+        a[0x46] = k;
+        a[0x47] = k;
+        H_f12c(a, 0x2E) = p[0];
+        H_f12c(a, 0x32) = p[1];
+        H_f12c(a, 0x36) = p[2];
+        func_80077B38(a, D_8014C808, 4);
+        break;
+    case 1:
+        a[5] = 2;
+        H_f12c(a, 0x48) = -(a[0x46] << 10);
+        H_f12c(a, 0x4A) = (a[0x46] << 11) - 0x1800;
+        H_f12c(a, 0x50) = (a[0x46] << 5) + 0x180;
+    case 2:
+        if (func_8007778C(a) == 0) {
+            break;
+        }
+        W_d1fb(a, 0x2C) += H_f12c(a, 0x48) << 8;
+        if (H_f12c(a, 0x2E) < p[0] - 0x40) {
+            H_f12c(a, 0x2E) = p[0] - 0x40;
+        } else if (p[0] + 0x40 < H_f12c(a, 0x2E)) {
+            H_f12c(a, 0x2E) = p[0] + 0x40;
+        }
+        W_d1fb(a, 0x30) += H_f12c(a, 0x4A) << 8;
+        H_f12c(a, 0x4A) += U(a, 0x50);
+        func_80077B5C(a);
+        if (p[1] <= H_f12c(a, 0x32)) {
+            a[5] = 1;
+            a[0x46] = 1 - a[0x46];
+            a[0x47] = a[0x46];
+            H_f12c(a, 0x32) -= 8;
+            func_80074590(0x8F, 0, 0);
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/a00/nonmatchings/a00", f_HandleSmallFishActor);
 
