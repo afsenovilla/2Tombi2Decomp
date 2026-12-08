@@ -36861,7 +36861,38 @@ INCLUDE_ASM("asm/main/nonmatchings/main", f_DrawMessageOptionsMenu);
 
 INCLUDE_ASM("asm/main/nonmatchings/main", f_DrawSoundOptionsMenu);
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_DrawScreenAdjustmentMenu);
+extern char D_800172F8[];
+s32 f_DrawSolidUiRectangle(s32 x, s32 y, s32 w, s32 h, s32 flags);
+
+void f_DrawScreenAdjustmentMenu(void)
+{
+    char *lines[4];
+    s16 ys[2];
+    char buf[8];
+    s32 *tab;
+    s32 i;
+    s32 w;
+    s32 x;
+
+    tab = (s32 *)D_800A2854;
+    f_DrawTallMenuText(0x30, 0x30, 0, tab[15], 0);
+    f_DrawSolidUiRectangle(0x28, 0x2C, (s16)(f_GetMenuTextLength(tab[15]) * 8 + 0x10), 0x18, 0);
+    ys[0] = 0x5C;
+    ys[1] = 0x84;
+    lines[0] = (char *)tab[30];
+    lines[1] = (char *)tab[31];
+    for (i = 0; i < 2; i++) {
+        w = f_GetMenuTextLength(lines[i]) * 8;
+        x = 0x98 - w;
+        f_DrawTallMenuText(x, ys[i], 0, (s32)lines[i], 0);
+        f_DrawSolidUiRectangle((s16)(x - 8), (s16)(ys[i] - 4), (s16)(w + 0x30), 0x18, 0);
+    }
+    sprintf(buf, D_800172F8, D_800E7E72 - 8);
+    f_DrawTallMenuText(0xA8, 0x5E, 3, (s32)buf, 0);
+    sprintf(buf, D_800172F8, D_800E7E70);
+    f_DrawTallMenuText(0xA8, 0x86, 3, (s32)buf, 0);
+    f_DrawSolidUiRectangle(0x64, 0xC1, 0xC0, 0x15, 1);
+}
 
 extern char *D_800A2854_f8f8[];
 extern u8 D_800FB160_f8f8[];
