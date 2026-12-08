@@ -14440,7 +14440,52 @@ void f_UpdatePopupSlideIn(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_UpdatePopupDwellAndAdvancePage);
+typedef struct { u8 *src; u16 tok[14]; } Req_DW;
+typedef struct { s16 x; s16 y; s16 w; s16 h; u8 idx; u8 pages; u8 st; u8 tm; s16 c; s16 e; u8 text[0x2D]; u8 next[0x2F]; Req_DW req; } Ent_DW;
+typedef struct { u8 a; u8 st; s16 pad2; s16 t; s16 pad6; s16 count; s16 pending; Ent_DW e[1]; } Mgr_DW;
+
+void f_UpdatePopupDwellAndAdvancePage(Mgr_DW *m)
+{
+    Ent_DW *e;
+    s32 i;
+    s32 n;
+    Req_DW req;
+
+    if (m->pending != 0) {
+        n = 1;
+        if (m->pending < 4) {
+            n = 0x14;
+            if (m->pending >= 2) {
+                n = 0xA;
+            }
+        }
+    } else {
+        n = 0x1E;
+        if (D_1F800137_104c == 1) {
+            n = 0x10;
+        }
+    }
+    if (++m->t >= n) {
+        for (i = 0, e = m->e; i < m->count; i++, e++) {
+            if (++e->idx >= 3) {
+                e->st = 2;
+                e->e = 0x400;
+                e->c = e->w;
+            } else if (e->idx < e->pages) {
+                req = e->req;
+                if (req.src == 0) {
+                    f_FormatPopupPayloadPage(e->next, req.tok, e->idx);
+                } else {
+                    f_CopyEncodedMessageSegment(e->next, f_FindEncodedMessagePage(req.src, e->idx));
+                }
+                e->st = 1;
+                e->tm = 0;
+            }
+        }
+        m->t = 8;
+        m->st = 3;
+    }
+}
 
 void f_UpdatePopupDismissal(u8 *p)
 {
