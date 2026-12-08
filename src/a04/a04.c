@@ -11475,7 +11475,94 @@ void func_8013B94C(u8 *a)
 
 INCLUDE_ASM("asm/a04/nonmatchings/a04", func_8013BB98);
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", func_8013BCD0);
+typedef struct { s32 t[10]; } Tbl3BCD0;
+extern s32 D_8010A4A4[10];
+#define SPAWN() \
+    pos[1] = UH(a, 0x2C); pos[3] = UH(a, 0x2E); pos[5] = UH(a, 0x30); \
+    func_8003116C(0x506, pos, -0x32)
+
+void func_8013BCD0(u8 *a)
+{
+    u8 *g = D_800E7E80;
+    u8 *q = a + 0x50;
+    Tbl3BCD0 tbl = *(Tbl3BCD0 *)D_8010A4A4;
+    s16 pos[8];
+
+    switch (a[4]) {
+    case 0:
+        H(a, 0x44) = 0;
+        a[0x29] = 0;
+        W(q, 0) = 0x303030;
+        H(q, 4) = 0;
+        H(q, 6) = 0;
+        a[0x2B] = 0x30;
+        H(a, 0x48) = 0;
+        H(a, 0x4C) = 0;
+        switch (a[3]) {
+        case 0:
+        case 3:
+            H(a, 0x4A) = 0xC00 - UH(g, 0x140);
+            break;
+        case 1:
+            H(a, 0x4A) = 0xC00 - UH(g, 0x140);
+            break;
+        case 2:
+            H(a, 0x4A) = 0xE00 - UH(g, 0x140);
+            break;
+        }
+        a[4] = 1;
+        break;
+    case 1:
+        switch (a[5]) {
+        case 0:
+            H(a, 0x2E) += 0x40;
+            if (H(g, 0x32) < H(a, 0x2E)) {
+                if (a[3] == 0) {
+                    g[1] = 0;
+                    g[7] = 1;
+                }
+                a[5]++;
+            }
+            break;
+        case 1:
+            H(a, 0x2E) += 0x40;
+            if (H(a, 0x2E) >= -0x2D4C) {
+                a[5]++;
+                if (a[3] == 0) {
+                    SPAWN();
+                    g[7] = 2;
+                }
+            }
+            break;
+        case 2:
+            if (a[3] == 0 && (D_1F80017C_0fe7 & 7) == 0) {
+                SPAWN();
+            }
+            a[0x2B] -= 4;
+            if (a[0x2B] == 8) {
+                if (a[3] != 0) {
+                    SPAWN();
+                }
+                a[4] = 2;
+            }
+            W(q, 0) = (a[0x2B] << 8) + 0x300030;
+            break;
+        }
+        if (++H(q, 6) >= 10) {
+            H(q, 6) = 0;
+            if (a[3] == 0) {
+                func_80074590(0x88, 0, 0);
+            }
+        }
+        W(a, 0x3C) = tbl.t[H(q, 6)];
+        func_8002B278(a);
+        break;
+    case 2:
+    case 3:
+        func_8007A624(a);
+        break;
+    }
+}
 
 void func_8013C050(u8 *a)
 {
