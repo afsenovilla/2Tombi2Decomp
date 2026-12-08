@@ -12504,7 +12504,73 @@ void f_RunLightCuttingBoxQuestNpcInteraction(u8 *a) {
     }
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", f_UpdateSnowFireflyQuestNpcRole);
+extern u8 g_SnowFireflyQuestNpcCompletedScript[];
+
+void f_UpdateSnowFireflyQuestNpcRole(u8 *a) {
+    s32 s;
+    s32 r;
+    switch (a[5]) {
+    case 0:
+        {
+        u8 *g = (u8 *)&D_800BF870;
+        if (g[0x1B0] == 0) {
+            a[5] = 1;
+        } else if (g[0xB2] == 0xFF || g[0x294] != 0) {
+            a[5] = 4;
+        } else if (g[0xB1] == 0xFF) {
+            a[5] = 3;
+        } else {
+            a[5] = 2;
+        }
+        }
+        break;
+    case 1:
+        s = a[6];
+        switch (s) {
+        case 0:
+            if (a[0x2B] != 3) break;
+            a[6] = 2;
+            func_80042354(1, 1);
+            break;
+        case 2:
+            r = f_RunSnowFireflyItemCheckScriptSequence(a);
+            if (r == s) {
+                func_80042310();
+                a[6] = 0;
+                a[5]++;
+            } else if (r == 3) {
+                a[6] = r;
+                a[5]++;
+            }
+            break;
+        }
+        break;
+    case 2:
+        f_RunSnowFireflyQuestNpcInteraction(a);
+        break;
+    case 3:
+        f_RunLightCuttingBoxQuestNpcInteraction(a);
+        break;
+    case 4:
+        switch (a[6]) {
+        case 0:
+            if (a[0x2B] != 3) break;
+            a[6] = 2;
+            func_80042354(1, 1);
+            func_80040CDC(a, D_8014D014, g_SnowFireflyQuestNpcCompletedScript);
+            a[0x70] = 1;
+            break;
+        case 2:
+            func_80041098(a);
+            if (a[0x70] == 0xFF) {
+                a[6] = 0;
+                func_80042310();
+            }
+            break;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/a06/nonmatchings/a06", f_UpdateDonglinMultiRoleQuestNpcActor);
 
