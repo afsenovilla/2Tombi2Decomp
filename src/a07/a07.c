@@ -7807,7 +7807,72 @@ INCLUDE_ASM("asm/a07/nonmatchings/a07", f_UpdateCircusClownPostShowResponse);
 
 INCLUDE_ASM("asm/a07/nonmatchings/a07", f_UpdateCircusClownInteriorSixDialogue);
 
-INCLUDE_ASM("asm/a07/nonmatchings/a07", f_UpdateCircusClownBeforeWellLidCompletion);
+extern u8 D_80134820[];
+
+void f_UpdateCircusClownBeforeWellLidCompletion(u8 *a) {
+    u8 *g = (u8 *)&D_800BF870;
+    if (g[0x6B] == 0xFF) {
+        g[0x1BE] = 5;
+        H(a,0x80) = 0xC0;
+        H(a,0x82) = 0x180;
+        a[5] = 0;
+        a[0x5E] = 5;
+        return;
+    }
+    switch (a[5]) {
+    case 0:
+        a[0xB] = 0x40;
+        H(a,0x80) = 0x180;
+        H(a,0x82) = 0x300;
+        H(a,0x56) = 0;
+        a[0x7B] = 0x17;
+        a[0x28] &= 0x7F;
+        func_80041718(a, 0x17, 0);
+        H(a,0x2E) = 0x1194;
+        H(a,0x32) = -0xA88;
+        H(a,0x36) = 0x1A2E;
+        H(a,0x56) = 0;
+        a[5]++;
+        break;
+    case 1:
+        func_8007778C(a);
+        if (a[0x2B] == 3) {
+            f_BeginCircusInteractionForResolvedState(1);
+            func_80040D68(a, D_800A3D18_ed09);
+            a[0] = 3;
+            a[0x70] = 2;
+            a[6] = 0;
+            a[5]++;
+        }
+        break;
+    case 2:
+        a[1] = 1;
+        func_80077E7C(a);
+        func_80041098(a);
+        if (a[0x70] == 0xFF) {
+            switch (a[6]) {
+            case 0:
+                if (f_CompleteUseTheSeesawEventIfResolved() == 0) {
+                    func_80040D68(a, D_8013F780);
+                } else {
+                    a[0x7A] = 4;
+                    func_80040D68(a, D_80134820);
+                }
+                a[0x70] = 2;
+                a[6]++;
+                break;
+            case 1:
+                if (func_80041438(a, 0, 0x100) != 0) {
+                    a[0] = 9;
+                    a[5] = 1;
+                }
+                break;
+            }
+        }
+        break;
+    }
+    func_8004190C(a);
+}
 
 INCLUDE_ASM("asm/a07/nonmatchings/a07", f_UpdateCircusClownAfterWellLidCompletion);
 
