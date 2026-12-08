@@ -240,7 +240,56 @@ void f_UpdateA00TombaSwimming(u8 *a) {
     }
 }
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_UpdateTombaInteriorEntry);
+#define W_d1fb(p, o) (*(s32 *)((u8 *)(p) + (o)))
+extern u8 D_800BF870_5a20[];
+extern u8 D_800BF808_1760[];
+extern u8 D_800E806C;
+extern s32 D_1F800184;
+extern u8 *D_1F800138_5432;
+extern u8 D_1F80019C;
+void func_8010C740(void);
+
+void f_UpdateTombaInteriorEntry(u8 *a)
+{
+    u8 *g;
+    u8 k;
+    s32 m;
+    u8 *p;
+
+    func_8006F0E4(a);
+    if (D_800BF870_5a20[0x2C] == 2) {
+        a[1] = 0;
+        a[4] = 5;
+        func_80054D14(a, 0xA7, 0);
+        return;
+    }
+    a[1] = 1;
+    func_80055D5C(a);
+    H_f12c(a, 0x142) = 0;
+    H_f12c(a, 0x58) = 0;
+    func_80054198(a);
+    func_80055284(a);
+    func_80054D14(a, 2, 0);
+    func_8003315C(a);
+    g = D_800BF808_1760;
+    if (g[0xE] != 0 && (k = g[0xF]) == 2) {
+        g[0x17] = a[0x147] << 4;
+        a[5] = 0x24;
+        a[6] = 0;
+        D_800E806C = 0x80;
+        D_1F800184 = 0;
+        p = D_1F800138_5432;
+        m = 3;
+        D_1F80019C = m;
+        H_f12c(p, 0x4C) = m;
+        H_f12c(p, 0x4E) = 1;
+        g[0x10] = k;
+        func_8001CF2C(p);
+        func_80044BD4(func_8010C740, 0x1C, 0, 3);
+        D_1F80019C = 0;
+        func_80074F24(D_800BF870_5a20[0]);
+    }
+}
 
 void f_UpdateA00TombaAttachedActorTransform(void *arg0, void *arg1) {
     s32 temp_lo;
@@ -1528,9 +1577,7 @@ void func_8010DA70(void) {
     func_80051FB4();
 }
 
-extern u8 D_800BF808_1760[];
 extern u8 D_800E8008[];
-extern s32 D_1F800184;
 void f_ClearA00InteriorState(void) {
     u8 *t = D_800E7E80;
     u8 *g = D_800BF808_1760;
@@ -3270,7 +3317,6 @@ void f_ResolveA00PlatformPairContacts(void)
     }
 }
 
-extern u8 D_800BF870_5a20[];
 /* f_ResolveTombaGoldenCrabContact, inlined */
 static inline void inl_GoldenCrab(u8 *a, u8 *b)
 {
@@ -8202,7 +8248,6 @@ extern u8 D_8014959C[];
 extern u8 D_8014967C[];
 extern u8 D_80149684[];
 extern u8 D_800BF9B5;
-extern u8 D_800E806C;
 s32 f_FinishStuckFishhookLineSequence(u8 *a) {
     switch (a[6]) {
     case 0:
