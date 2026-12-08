@@ -13991,7 +13991,54 @@ void f_ResolveTombaOnNetBridge(u8 *a, u8 *b)
     H_f12c(a, 0x4A) = 0;
 }
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_CheckNetBridgeImpact);
+typedef struct { u8 pad[0xC0]; u8 *parts[16]; } NetBridge;
+#define PART(b, i) (((NetBridge *)(b))->parts[i])
+/* net bridge segment under the actor, inlined */
+static inline s32 inl_80134C5C(u8 *a, u8 *b)
+{
+    s32 z = H_f12c(a, 0x36);
+    s32 i;
+    s32 r;
+    s32 k;
+
+    if (z < 0x1130) {
+        return -1;
+    }
+    r = 0;
+    if (z >= W_d1fb(PART(b, 1), 0x34)) {
+        k = b[8] - 1;
+        if (z >= W_d1fb(PART(b, k), 0x34) && z < 0x1644) {
+            r = k;
+        } else {
+            i = 1;
+            r = -1;
+            for (; i < b[8] - 1; i++) {
+                if (H_f12c(a, 0x36) >= W_d1fb(PART(b, i), 0x34) && H_f12c(a, 0x36) < W_d1fb(PART(b, i + 1), 0x34)) {
+                    r = i;
+                    break;
+                }
+            }
+        }
+    }
+    return r;
+}
+
+void f_CheckNetBridgeImpact(u8 *a, u8 *b)
+{
+    s16 idx;
+    u8 *m;
+
+    idx = inl_80134C5C(a, b);
+    if (idx >= 0) {
+        m = PART(b, idx) + 0x18;
+        if (H_f12c(a, 0x32) - (W_d1fb(m, 0x18) + ((H_f12c(m, 0xA) * (H_f12c(a, 0x36) - W_d1fb(m, 0x1C))) >> 12)) >= 0) {
+            a[0x2B] = 2;
+            b[0x29] = 2;
+            func_80031470(2, a + 0x2C, a[0x5E], a + 0x68);
+            D_1F800182_5650 = 0;
+        }
+    }
+}
 
 static inline s32 FindNetBridgeSegment(u8 *a, u8 *b)
 {
