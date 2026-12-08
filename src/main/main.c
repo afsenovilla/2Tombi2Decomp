@@ -5183,7 +5183,72 @@ void func_8002E1E8(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", func_8002E458);
+void func_8002847C();
+extern u8 D_8009FBE4[];
+/* sprite depth projection with the caller's flag pointer, inlined */
+static inline s32 ProjZ_E458(u8 *a, s32 *f0)
+{
+    s32 *flag = &D_1F800080;
+    s32 *otz = (s32 *)D_1F800084;
+    s32 *sxy = (s32 *)D_1F80008C;
+    u16 h = *(u16 *)(a + 0x32);
+    s32 e;
+
+    gte_rtps();
+    gte_stflg(f0);
+    if (*flag < 0) {
+        return 1;
+    }
+    gte_stsz(flag);
+    if (*flag <= 0) {
+        return 1;
+    }
+    *flag = (*flag >> 2) + (s16)h;
+    if (*flag < 4) {
+        *flag = 4;
+    }
+    e = *flag >> 10;
+    *flag = (*flag >> e) + (e << 9);
+    if ((u32)(*flag - 4) >= 0x7FC) {
+        *flag = -1;
+    }
+    if (*flag < 0) {
+        return 1;
+    }
+    gte_stsxy(sxy);
+    gte_stopz(otz);
+    return 0;
+}
+
+void func_8002E458(u8 *a)
+{
+    s32 *flag = &D_1F800080;
+    s32 *otz = (s32 *)D_1F800084;
+    s32 *o2 = &D_1F800088;
+    s32 *sxy = (s32 *)D_1F80008C;
+    s32 z;
+    u32 p, q; u32 p2, q2;
+
+    SetProj_7CB4(6);
+    gte_ldv0_2C(a);
+    if (ProjZ_E458(a, flag)) {
+        return;
+    }
+    z = *otz;
+    p = z * *(s32 *)(a + 0x50);
+    q = z * *(s32 *)(a + 0x54);
+    *flag = 4;
+    *(s32 *)D_1F800090 = 0;
+    *otz = p >> 8;
+    *o2 = q >> 8;
+    ((void (*)())func_8002847C)(D_8009FBE4, 0, 0);
+    p2 = z * *(s32 *)(a + 0x58);
+    q2 = z * *(s32 *)(a + 0x5C);
+    *(s32 *)D_1F800090 = 0;
+    *otz = p2 >> 8;
+    *o2 = q2 >> 8;
+    ((void (*)())func_8002847C)(D_8009FBE4, 0, 0);
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/main", func_8002E680);
 
