@@ -10726,7 +10726,93 @@ s32 func_8012757C(u8 *a)
     return 0;
 }
 
-INCLUDE_ASM("asm/a01/nonmatchings/a01", f_UpdatePipeAreaBridgeMotion);
+static inline s32 BridgeShake(u8 *a)
+{
+    switch (a[7]) {
+    case 0:
+        H(a, 0x42) = 8;
+        a[7] = 1;
+        a[0xBF] = 2;
+        D_800E807E_77d6 = 1;
+        if (D_800BF80F == 0) {
+            func_80074590(0x84, 0, 0);
+        }
+    case 1:
+        H(P(a, 0xC0), 2) = ((D_1F80017C & 3) - 2) * 12;
+        H(a, 0x42)--;
+        if (H(a, 0x42) == 0) {
+            D_800E807E_77d6 = 0;
+            return 1;
+        }
+        break;
+    }
+    return 0;
+}
+
+void f_UpdatePipeAreaBridgeMotion(u8 *a)
+{
+    u8 *q;
+    s32 r;
+
+    q = P(a, 0x10);
+    switch (a[6]) {
+    case 0:
+        if (H(q, 0x4A) != 0) {
+            if (q[0x46] == 0) {
+                if (H(a, 0x58) < -0x2FF) {
+                    H(a, 0x58) += H(q, 0x4A) >> 9;
+                } else {
+                    H(a, 0x58) += H(q, 0x4A) >> 8;
+                    if (H(a, 0x58) > 0) {
+                        H(a, 0x58) = 0;
+                        a[6] = 2;
+                        a[7] = 0;
+                    }
+                }
+                a[0xBF] = 1;
+            } else {
+                H(a, 0x58) -= H(q, 0x4A) >> 9;
+                if (H(a, 0x58) < -0x400) {
+                    H(a, 0x58) = -0x400;
+                } else {
+                    a[0xBF] = 1;
+                }
+            }
+        } else if (H(a, 0x58) >= -0x2FF) {
+            a[6] = 1;
+            a[7] = 0;
+        }
+        break;
+    case 1:
+        r = ((s32 (*)())func_8012757C)(a, q);
+        goto chk;
+    case 2:
+        r = BridgeShake(a);
+    chk:
+        if (r) {
+            a[6] = 3;
+        }
+        break;
+    case 3:
+        if (H(q, 0x4A) != 0 && q[0x46] == 1) {
+            a[6] = 0;
+            a[7] = 0;
+        }
+        break;
+    }
+    if ((a[0xBF] == 1 && H(a, 0x60) >= 0x1F) || (a[0xBF] == 2 && H(a, 0x60) >= 0xF)) {
+        if (D_800BF80F == 0) {
+            func_80074590(0x83, 0, 0);
+        }
+        H(a, 0x60) = 0;
+    }
+    if (a[0xBF]) {
+        if ((H(q, 0x4A) >> 10) >= 4) {
+            H(a, 0x60)++;
+        }
+        a[0xBF] = 0;
+    }
+}
 
 extern u8 D_80137660[];
 s32 f_UpdatePipeAreaBridgeRevealCamera(u8 *a) {
