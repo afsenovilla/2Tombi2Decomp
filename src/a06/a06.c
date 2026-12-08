@@ -9049,7 +9049,49 @@ INCLUDE_ASM("asm/a06/nonmatchings/a06", func_8012F8E0);
 
 INCLUDE_ASM("asm/a06/nonmatchings/a06", func_8012F9A8);
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_8012FAF0);
+extern u8 D_80148C50[];
+extern u8 D_80148C60[];
+extern u8 D_80148C70[];
+static inline u8 Pick8012FAF0(u8 *t)
+{
+    return t[func_8009A450() & 0xF];
+}
+
+s32 func_8012FAF0(u8 *a)
+{
+    s32 n = func_8013B738(a, D_800E7EAC_51d8, 1);
+    u8 r;
+    s32 f;
+
+    if (n < 3) {
+        r = Pick8012FAF0(D_80148C50);
+    } else if (n < 6) {
+        r = Pick8012FAF0(D_80148C60);
+    } else {
+        r = Pick8012FAF0(D_80148C70);
+    }
+    f = D_800E7FFE & 0x8200;
+    if (!(a[3] & 0x80)) {
+        if (D_1F800207 >= 4) {
+            f |= 1;
+        }
+    } else {
+        if (D_1F800207 != 0xE) {
+            f |= 1;
+        }
+    }
+    if (f) {
+        switch (r) {
+        case 3:
+            r = 2;
+            break;
+        case 1:
+            r = 0;
+            break;
+        }
+    }
+    return r;
+}
 
 INCLUDE_ASM("asm/a06/nonmatchings/a06", func_8012FBF0);
 
