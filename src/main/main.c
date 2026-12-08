@@ -15446,7 +15446,41 @@ void f_SpawnAreaIndexedPersistentPickupAlternateMode(void *a, u8 b)
     f_SpawnAreaIndexedPersistentPickup(a, b, 1);
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", func_8004CC88);
+typedef struct { u8 pad[3]; u8 kind; s16 x, y, z; u8 pad2[6]; } CC88E;
+typedef struct { u8 pad[0xA]; s16 cnt; CC88E *list; s32 on; s32 off; } CC88L;
+
+void func_8004CC88(u8 *a) {
+    CC88L *l;
+    CC88E *e;
+    s32 i;
+    s32 t;
+    s32 bit;
+
+    l = (CC88L *)(a + 0x60);
+    t = (D_1F80017C_0fe7 % 20) & 0xFFFE;
+    e = l->list;
+    for (i = 0; i < l->cnt; i++, e++) {
+        bit = 1 << i;
+        if ((l->on & bit) && !(l->off & bit)) {
+            a[3] = e->kind;
+            *(s32 *)(a + 0x2C) = e->x << 16;
+            *(s32 *)(a + 0x30) = e->y << 16;
+            *(s32 *)(a + 0x34) = e->z << 16;
+            f_InitializeSpriteGroundPickupFromRewardSelector(a);
+            if (a[3] < 2) {
+                a[0xD] &= 0xDF;
+                f_DrawActorSpritePartsWithZRotation(a);
+            } else if ((u8)(a[3] - 4) < 7) {
+                *(s32 *)(a + 0x38) += t * 2;
+                a[0xD] &= 0xDF;
+                f_DrawActorSpritePartsWithZRotation(a);
+            } else {
+                f_UpdatePickupBlinkRenderFlag(a, 0);
+                f_DrawActorSpritePartsWithScaleAndZRotation(a);
+            }
+        }
+    }
+}
 
 extern u8 *D_800A3F00[];
 s32 f_TestWorldOrOtherPickupCollectedBit(s32 n, u8 other);
