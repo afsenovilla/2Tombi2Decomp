@@ -14976,9 +14976,73 @@ s32 func_8013BFE4(u8 *a) {
 
 INCLUDE_ASM("asm/a08/nonmatchings/a08", func_8013C170);
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", f_RunCrystalPanelMakerCraftingInteraction);
-
+extern u8 D_800BFA36;
+extern u8 D_80147C3C[];
+extern u8 D_800A3E58[];
 extern u8 D_80147C2C[];
+extern u8 D_80147C64[];
+
+void f_RunCrystalPanelMakerCraftingInteraction(u8 *a) {
+    u8 *g;
+    s32 n;
+    s32 st = a[5];
+    switch (st) {
+    case 0:
+        if (func_8007778C(a) != 0 && a[0x2B] == 3) {
+            func_80042354(1, 2);
+            func_80040D68(a, D_800A3D90_b2d8);
+            a[0x70] = 2;
+            if (D_800BFA36 == 0) {
+                a[6] = 0;
+            } else {
+                a[6] = 1;
+            }
+            a[5] = 1;
+        }
+        break;
+    case 1:
+        a[1] = st;
+        func_80077E7C(a);
+        func_80041098(a);
+        if (a[0x70] != 0xFF) break;
+        n = a[6];
+        switch (n) {
+        case 0:
+            func_80040D68(a, D_80147C3C);
+            a[0x70] = 2;
+            a[6] = 1;
+            break;
+        case 1:
+            g = (u8 *)&D_800BF870;
+            if (g[0x2E2] == 0) {
+                if (g[0x1C6] == 0) {
+                    g[0x1C6] = 1;
+                    func_80040D68(a, D_800A3E58);
+                } else {
+                    a[0x7A] = 3;
+                    func_80040D68(a, D_80147C2C);
+                }
+            } else {
+                g[0x1C6] = 2;
+                func_80040D68(a, D_80147C64);
+            }
+            a[6] = 2;
+            a[0x70] = 2;
+            break;
+        case 2:
+            if (func_80041438(a, 0x6D2, 0x100) != 0) {
+                if (D_800BFA36 == 2) {
+                    a[0x5E] = 1;
+                }
+                a[5] = 0;
+            }
+            break;
+        }
+        break;
+    }
+    func_8004190C(a);
+}
+
 
 void f_RunCrystalPanelMakerPostCraftInteraction(u8 *a) {
     u8 *g;
@@ -15028,7 +15092,6 @@ void f_RunCrystalPanelMakerPostCraftInteraction(u8 *a) {
     func_8004190C(a);
 }
 
-extern u8 D_800BFA36;
 void f_UpdateCrystalPanelMakerNpcActor(u8 *a)
 {
     u8 *g;
