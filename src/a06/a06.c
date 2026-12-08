@@ -11370,7 +11370,33 @@ void func_801318BC(void *arg0, s32 arg1) {
 
 INCLUDE_ASM("asm/a06/nonmatchings/a06", func_80131944);
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_80131A18);
+extern s32 func_8013B738();
+
+void func_80131A18(u8 *a) {
+    switch (a[6]) {
+    case 0:
+        if (func_8013B738(a, D_800E7EAC_51d8, 1) < 3) {
+            func_8003116C(0x70C, a + 0x2C, -0x14);
+            H(a, 0x40) = 0xE;
+            a[6]++;
+        }
+        break;
+    case 1:
+        if (--H(a, 0x40) < 0) {
+            func_8003116C(0x705, a + 0x2C, -0x14);
+            H(a, 0x40) = 0x14;
+            a[6]++;
+        }
+        break;
+    case 2:
+        if (--H(a, 0x40) < 0) {
+            a[0] = 1;
+            a[6] = 0;
+            a[5] = 0;
+        }
+        break;
+    }
+}
 
 void func_80131B10(u8 *a)
 {
