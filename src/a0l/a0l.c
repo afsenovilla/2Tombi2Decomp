@@ -1398,7 +1398,63 @@ void func_8010D058(s32 i, s32 b, s32 c, s32 d, s32 e)
     D_800BF544 = m + 0xC;
 }
 
-INCLUDE_ASM("asm/a0l/nonmatchings/a0l", f_UpdateEndingContinuePrompt);
+typedef struct { u8 a; u8 b; u16 c; } SprAttr_d0c0;
+typedef struct { s16 x; s16 y; s16 z; s16 w; } SprPos_d0c0;
+extern void *D_800ECF80;
+extern u8 D_8011A6D4[];
+static inline void DrawPrompt_d0c0(s32 x, s32 y, s32 alpha)
+{
+    SprAttr_d0c0 q;
+    SprPos_d0c0 r;
+
+    q.a = alpha;
+    q.b = 0;
+    q.c = 0;
+    r.w = 0;
+    r.z = 0;
+    r.y = y;
+    r.x = x;
+    func_8007E6DC(&r, *(void **)D_8011A6D4, D_800ECF80, &q);
+}
+static inline void StepDown_d0c0(s16 *p, s16 d)
+{
+    if (d < 2) {
+        d = 2;
+    }
+    *p -= d;
+}
+
+void f_UpdateEndingContinuePrompt(u8 *a)
+{
+
+
+    switch (a[7]) {
+    case 0:
+        break;
+    case 1:
+        *(s16 *)(a + 0x60) = 0x140;
+        a[7]++;
+        break;
+    case 2:
+        StepDown_d0c0((s16 *)(a + 0x60), (*(s16 *)(a + 0x60) - 0xF8) >> 2);
+        if (*(s16 *)(a + 0x60) < 0xF9) {
+            *(s16 *)(a + 0x60) = 0xF8;
+            *(s16 *)(a + 0x62) = 0x7F;
+            a[7]++;
+        }
+    case 3:
+        DrawPrompt_d0c0(*(u16 *)(a + 0x60), 0xB8, 0x7F);
+        break;
+    case 4:
+        DrawPrompt_d0c0(*(u16 *)(a + 0x60), 0xB8, a[0x62]);
+        *(s16 *)(a + 0x62) -= 8;
+        if (*(s16 *)(a + 0x62) < 0x10) {
+            *(s16 *)(a + 0x62) = 0;
+            a[7]++;
+        }
+        break;
+    }
+}
 
 extern s32 D_800BF854;
 extern u8 D_801158AC[];
@@ -3142,8 +3198,6 @@ void func_801115A4(u8 *a)
     a[1] = 1;
 }
 
-extern void *D_800ECF80;
-extern u8 D_8011A6D4[];
 /* func_80111BF4, inlined */
 static inline void inl_80111BF4(void *a)
 {
