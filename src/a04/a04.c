@@ -5248,7 +5248,73 @@ void func_80119FA8(u8 *a, u8 *b) {
     }
 }
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", func_8011A164);
+extern u8 D_80141310[][2];
+extern s16 *D_80141304[];
+#define H(p,o) (*(s16 *)((u8 *)(p) + (o)))
+#define PC(a,i) (((u8 **)((a) + 0xC0))[i])
+
+void func_8011A164(u8 *a) {
+    s16 *t;
+    s32 i;
+    switch (a[4]) {
+    case 0:
+        a[8] = D_80141310[a[3]][0];
+        if (D_800ED098 < a[8]) {
+            a[4] = 3;
+            break;
+        }
+        a[9] = a[8];
+        a[0xD] = 4;
+        a[0xB] = 0;
+        H(a,0x54) = 0;
+        H(a,0x56) = 0;
+        H(a,0x58) = 0;
+        a[4]++;
+        t = D_80141304[a[3]];
+        for (i = 0; i < a[8]; i++) {
+            u8 *o = func_8007AAE8();
+            PC(a,i) = o;
+            H(o,6) = *t++;
+            H(PC(a,i),0) = *t++;
+            H(PC(a,i),2) = *t++;
+            H(PC(a,i),4) = *t++;
+            H(PC(a,i),8) = *t++;
+            H(PC(a,i),0xA) = *t++;
+            H(PC(a,i),0xC) = *t++;
+            func_80051B04(PC(a,i), 0xC, *t++);
+        }
+        switch (a[3]) {
+        case 0:
+            PC(a,0)[0x3F] = 0x10;
+            break;
+        case 1:
+            PC(a,0)[0x3F] = 0x30;
+            break;
+        case 2:
+            a[0x46] = 0;
+            a[0xBF] = 1;
+            break;
+        }
+        break;
+    case 1:
+        switch (a[3]) {
+        case 0:
+        case 1:
+            break;
+        case 2:
+            func_80119FA8(a, PC(a,1));
+            break;
+        }
+        a[1] = 1;
+        func_800517F8(a);
+        break;
+    case 2:
+        break;
+    case 3:
+        func_8007A624(a);
+        break;
+    }
+}
 
 #define SH(o) (*(s16 *)(a + (o)))
 #define UH_1ff1(o) (*(u16 *)(a + (o)))
