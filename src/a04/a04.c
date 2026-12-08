@@ -5631,7 +5631,32 @@ u8 *func_8011BF00(u8 *a, s32 b) {
 
 INCLUDE_ASM("asm/a04/nonmatchings/a04", func_8011BF60);
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", func_8011C204);
+void func_8011C204(u8 *a)
+{
+    s16 d = -0x3C;
+    u8 *o;
+    u8 *p1;
+    u8 *p2;
+    s16 ang;
+
+    if (a[6] == 0) {
+        o = D_800E7E80;
+        p1 = PP(o, 0xDC);
+        p2 = PP(o, 0xD0);
+        d = 1;
+        ang = H(o, 0x56);
+    } else {
+        o = PP(a, 0x10);
+        p1 = PP(o, 0xD8);
+        p2 = PP(o, 0xCC);
+        ang = H(o, 0x56);
+    }
+    H(a, 0x2E) = (W(p1, 0x2C) + W(p2, 0x2C)) / 2;
+    H(a, 0x32) = (W(p1, 0x30) + W(p2, 0x30)) / 2 - 0xAA;
+    H(a, 0x36) = (W(p1, 0x34) + W(p2, 0x34)) / 2;
+    H(a, 0x2E) -= (func_80083F50(ang) * d) >> 12;
+    H(a, 0x36) -= (-func_80083E80(ang) * d) >> 12;
+}
 
 u8 *func_8011C31C(s32 a) {
     u8 *p = func_80072DDC(a, 1, 3, 40);
