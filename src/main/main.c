@@ -3223,7 +3223,30 @@ s16 f_CountEffectTemplates(u16 *c)
     return n;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_SpawnEffectTemplateInstances);
+void f_SpawnEffectTemplateInstances(s32 bank, s16 *pos, s16 life, s16 opts)
+{
+    s32 total = ((s32 (*)())f_CountEffectTemplates)(bank);
+    s32 i;
+    u8 *e;
+
+    for (i = 0; i < (opts & 0xF); i++) {
+        if (i >= total) break;
+        e = f_AllocateTemplateEffectSlot();
+        if (e != 0) {
+            e[1] = (opts >> 4) & 0xF;
+            *(s16 *)(e + 0xC) = life;
+            e[2] = i;
+            *(s16 *)(e + 0x1E) = pos[1];
+            *(s16 *)(e + 0x22) = pos[3];
+            *(s16 *)(e + 0x26) = pos[5];
+            if (opts & 0x8000) {
+                f_InitializeEffectSlotFromTemplateIndex(e, bank, total - i - 1);
+            } else {
+                f_InitializeEffectSlotFromTemplateIndex(e, bank, i);
+            }
+        }
+    }
+}
 
 extern s16 D_8009D53C[];
 extern s16 D_8009D54C[];
