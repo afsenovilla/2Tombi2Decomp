@@ -14713,7 +14713,34 @@ void func_8013A3F8(u8 *p)
     func_80027768(D_8013FA88, 0, 0, 0);
 }
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8013A460);
+extern u8 D_80140328[];
+extern u8 D_80140340[];
+
+void func_8013A460(u8 *a) {
+    switch (a[4]) {
+    case 0:
+        *(s32 *)(a + 4) = 0x0A000001;
+        *(u8 **)(a + 0x54) = D_80140328;
+        *(s16 *)(a + 0x4E) = 0;
+        *(s32 *)(a + 0x50) = 0x100410;
+        *(s32 *)(a + 0x5C) = 0;
+        *(u8 **)(a + 0x40) = D_80140340;
+    case 1:
+        *(u8 **)(a + 0x3C) = *(u8 **)(a + 0x40);
+        if (--a[7] == 0) {
+            a[4] = 2;
+            break;
+        }
+        a[1] = 1;
+        *(s32 *)(a + 0x50) += 0x70607;
+        *(s32 *)(a + 0x5C) += 0x199;
+        break;
+    case 2:
+    case 3:
+        func_8007A624(a);
+        break;
+    }
+}
 
 typedef struct { u8 b[4]; } B4;
 extern B4 D_8010A2A4;
