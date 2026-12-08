@@ -14188,7 +14188,30 @@ u8 f_MeasureEncodedMessageBlock(u8 *msg, s16 *maxw)
     return n;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_FormatPopupPayloadPage);
+typedef struct { u8 b[12]; } FppItem;
+extern FppItem src_PtrItemDataType_dea3[];
+extern u8 g_PopupManager[];
+
+s32 f_FormatPopupPayloadPage(u8 *out, u16 *tok, s16 page)
+{
+    u8 *mgr = g_PopupManager;
+    u8 *start = out;
+
+    while (page != 0) {
+        if (*tok == 0xFFFE) return 0;
+        if (*tok == 0xFFFF) page--;
+        tok++;
+    }
+    while (*tok != 0xFFFE && *tok != 0xFFFF) {
+        if (*tok & 0x8000) {
+            out = f_CopyEncodedMessageSegment(out, *(u8 **)(mgr + 0x2B8) + (*(u16 **)(mgr + 0x2B4))[*tok & 0xFFF]);
+        } else {
+            out = f_AppendItemNameToPopupText(out, &src_PtrItemDataType_dea3[*tok]);
+        }
+        tok++;
+    }
+    return (s16)f_MeasureEncodedMessageLine(start, 0);
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/main", f_AppendPopupDisplayEntry);
 
