@@ -4116,7 +4116,91 @@ void f_UpdateOilSmearedTravelerActor(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_801160CC);
+extern s32 D_8013F60C[];
+void func_8013788C();
+void func_801164D0(s32 arg0);
+void func_80116518(u8 *a);
+void func_801165BC(void *arg0);
+#define W(p,o) (*(s32 *)((u8 *)(p) + (o)))
+
+void func_801160CC(u8 *a) {
+    s32 s = a[4];
+    u8 *p = a + 0x60;
+    u8 *b;
+    s32 n;
+    u8 c;
+    switch (s) {
+    case 0:
+        a[0xB] = 0x20;
+        *(void (**)())(a + 0x18) = func_8013788C;
+        a[0] = 1;
+        n = D_8013F60C[-1];
+        W(p,4) = (s32)D_8013F60C;
+        W(p,8) = n;
+        H(a,0x80) = 0x28;
+        H(a,0x82) = 0x50;
+        H(a,0x86) = 0x50;
+        H(a,0x84) = 0x28;
+        a[4] = 1;
+        a[5] = 0;
+        a[6] = 0x3C;
+        a[0x5F] = 0;
+        break;
+    case 1:
+        if (D_1F800137 != 0) {
+            if (func_8007778C(a) != 0) {
+                func_800518FC(a);
+            }
+            break;
+        }
+        if ((W(a,0x60) = W(p,4)) == 0) {
+            W(a,0x60) = (s32)D_8013F60C;
+        }
+        if (a[0x5F] != 0) {
+            b = a;
+            b[4] = 2;
+            b[5] = s;
+            func_80077E7C(b);
+            break;
+        }
+        c = a[6];
+        a[6] = c + 0xFF;
+        if (c == 0) {
+            goto three;
+        }
+        func_80077A4C(a, 0, 0, 0);
+        if (a[1] == 0) {
+        three:
+            a[4] = 3;
+            break;
+        }
+        W(a,0x2C) += H(a,0x4E) << 8;
+        W(a,0x30) += H(a,0x50) << 8;
+        W(a,0x34) += H(a,0x52) << 8;
+        func_8004766C(a);
+        if (func_800495DC(a, H(a,0x80), 0) != 0) {
+            a[4] = 2;
+            a[5] = s;
+        }
+        func_80077E7C(a);
+        break;
+    case 2:
+        switch (a[5]) {
+        case 0:
+            func_801164D0(a);
+            break;
+        case 1:
+            func_80116518(a);
+            break;
+        case 2:
+            func_801165BC(a);
+            break;
+        }
+    case 3:
+        func_8007A624(a);
+        break;
+    }
+}
 
 #define PH_94d5(o) (*(s16 *)(p + (o)))
 #define UPH(o) (*(u16 *)(p + (o)))
