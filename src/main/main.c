@@ -14376,7 +14376,42 @@ void f_InitializeSpriteGroundPickupFromRewardSelector(u8 *a)
     a[0x2B] = 0;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_InitializeModelGroundPickupFromRewardSelector);
+extern u8 g_GroundPickupRewardDefinitions[];
+
+void f_InitializeModelGroundPickupFromRewardSelector(u8 *a)
+{
+    u8 *e = g_GroundPickupRewardDefinitions + a[3] * 8;
+    u16 *p;
+    s32 v;
+    f_InitializeSinglePartActorModel(a, *(s16 *)(e + 2), *(s16 *)e);
+    *(s16 *)(a + 0xB8) = 0x1300;
+    *(s16 *)(a + 0xBA) = 0x1300;
+    *(s16 *)(a + 0xBC) = 0x1300;
+    *(s16 *)(a + 0x84) = e[5];
+    *(s16 *)(a + 0x86) = e[5] * 2;
+    *(s16 *)(a + 0x80) = e[4];
+    *(s16 *)(a + 0x82) = e[4] * 2;
+    *(s16 *)(a + 0x68) = *(u16 *)(e + 6);
+    a[0x2B] = 0;
+    f_ResolveActorAreaPlanePosition(a);
+    f_ResolveActorTerrainSurfaceOrientation(a);
+    *(s16 *)(a + 0x56) = D_1F8001A0_6940;
+    *(s16 *)(a + 0x58) = 0;
+    v = *(s16 *)(a + 0x68);
+    if (v == 8) {
+        *(s16 *)(a + 0x54) = 0x400;
+        p = *(u16 **)(a + 0xC0);
+        *p -= 0x50;
+    } else if (v == 1) {
+        p = *(u16 **)(a + 0xC0);
+        *(s16 *)(a + 0x58) = -0x100;
+        goto l;
+    } else if (v == 2) {
+        p = *(u16 **)(a + 0xC0);
+l:
+        *p -= 0x3C;
+    }
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/main", f_HandleOverworldItemPickup);
 
@@ -37612,7 +37647,35 @@ void f_DrawOptionsControlLegend(void)
     f_DrawSmallMenuText(0xD2, 0xC8, 6, ((MenuText_854 *)D_800A2854)->b, 0);
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_DrawOptionsCategoryMenu);
+extern s32 D_800A2854_2c8f[];
+extern u8 D_800172AC[];
+
+void f_DrawOptionsCategoryMenu(void)
+{
+    char *lines[4];
+    s32 xs[4];
+    s32 ys[4];
+    s32 *tab;
+    s32 i;
+    s32 y;
+    s32 m;
+    s32 c;
+
+    f_DrawTwoByteGlyphText(0x26, 0xC8, 0, D_800172AC, 0);
+
+    tab = (s32 *)D_800A2854_2c8f;
+
+    f_DrawSmallMenuText(0x32, 0xC8, 6, tab[0x28], 0);
+    f_DrawTallMenuText(0x20, 0x20, 0, tab[0xC], 0);
+    lines[0] = (char *)tab[0xD]; lines[1] = (char *)tab[0xE]; lines[2] = (char *)tab[0xF]; lines[3] = (char *)tab[0x10];
+    m = f_CalculateCenteredTextPositions(lines, 4, xs);
+    for (i = 0, y = 0x4C; i < 4; i++) {
+        c = (src_StartMenuIndex[0] == i) * 8; ys[i] = y; f_DrawTallMenuText((s16)xs[i], (s16)ys[i], c, (s32)lines[i], 0);
+        y += 0x18;
+    }
+    f_DrawMenuSelectionCursor(m, ys[src_StartMenuIndex[0]] + 4, 0);
+    f_DrawOptionsMenuBackdrop();
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/main", f_DrawMessageOptionsMenu);
 
