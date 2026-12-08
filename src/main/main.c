@@ -30180,7 +30180,114 @@ void func_80072898(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", func_80072A78);
+typedef struct {
+    u8 type;
+    u8 kind;
+    s16 x, y, z;
+    u8 b8, b9;
+    s16 rotA, rotB;
+    s16 cond;
+    void *handler;
+} Ent_2A78;
+extern Ent_2A78 D_8013C1A4[];
+extern Ent_2A78 D_80134918[];
+extern Ent_2A78 D_801437AC[];
+extern Ent_2A78 D_80143ACC[];
+extern Ent_2A78 D_80143AE0[];
+extern Ent_2A78 D_8014304C[];
+extern Ent_2A78 D_801432B8[];
+extern Ent_2A78 D_80143470[];
+extern Ent_2A78 D_80143614[];
+extern Ent_2A78 D_80115004[];
+extern Ent_2A78 D_80115018[];
+extern Ent_2A78 D_801150F4[];
+extern Ent_2A78 D_80115180[];
+extern Ent_2A78 D_801151F8[];
+extern Ent_2A78 D_80115310[];
+extern Ent_2A78 *D_800A4C28[];
+
+void func_80072A78(void)
+{
+    Ent_2A78 *e;
+    u8 *o;
+    u8 *c;
+    Ent_2A78 *tab;
+    s32 kind;
+
+    if (src_CurrentArea[0] == 5 && (u32)(src_CurrentArea[1] - 1) < 3) {
+        tab = D_8013C1A4;
+    } else if (src_CurrentArea[0] == 1 && src_CurrentArea[1] >= 0xF) {
+        tab = D_80134918;
+    } else if (src_CurrentArea[0] == 6) {
+        if (src_CurrentArea[1] < 6) {
+            tab = D_801437AC;
+        } else if (src_CurrentArea[1] < 9) {
+            tab = D_80143ACC;
+        } else {
+            tab = D_80143AE0;
+        }
+    } else if (src_CurrentArea[0] == 8) {
+        if (src_CurrentArea[1] < 9) {
+            tab = D_8014304C;
+        } else if (src_CurrentArea[1] < 0x10) {
+            tab = D_801432B8;
+        } else if (src_CurrentArea[1] < 0x15) {
+            tab = D_80143470;
+        } else {
+            tab = D_80143614;
+        }
+    } else if (src_CurrentArea[0] == 0x15) {
+        if (src_CurrentArea[1] == 0) {
+            tab = D_80115004;
+        } else if (src_CurrentArea[1] == 1) {
+            tab = D_80115018;
+        } else if (src_CurrentArea[1] == 2) {
+            tab = D_801150F4;
+        } else if (src_CurrentArea[1] == 3) {
+            tab = D_80115180;
+        } else if (src_CurrentArea[1] == 4) {
+            tab = D_801151F8;
+        } else {
+            tab = D_80115310;
+        }
+    } else {
+        if (*(u16 *)src_CurrentArea == 0x704) {
+            return;
+        }
+        tab = D_800A4C28[src_CurrentArea[0]];
+        if (tab == NULL) {
+            return;
+        }
+    }
+    for (e = tab; e->type != 0xFF; e++) {
+        c = src_CurrentArea;
+        if (e->cond == 1 && ((*(u16 *)(c + 0x5E6) >> src_CurrentArea[0]) & 1)) {
+            continue;
+        }
+        if (e->cond == 2 && c[3] != 0) {
+            continue;
+        }
+        kind = e->kind;
+        if (kind == 3) {
+            o = (u8 *)f_AllocateActorRecordByType(e->type & 0x7F, 3, 1);
+        } else {
+            o = (u8 *)f_AllocateActorRecordByType(e->type & 0x7F, kind, 0);
+        }
+        if (o == NULL) {
+            continue;
+        }
+        o[0x28] = e->type;
+        *(void **)(o + 0x1C) = e->handler;
+        o[2] = e->b8;
+        o[3] = e->b9;
+        *(s16 *)(o + 0x2E) = e->x;
+        *(s16 *)(o + 0x32) = e->y;
+        *(s16 *)(o + 0x36) = e->z;
+        *(s16 *)(o + 0x54) = 0;
+        *(s16 *)(o + 0x56) = ((e->rotA << 12) / 360) & 0xFFF;
+        *(s16 *)(o + 0x58) = ((e->rotB << 12) / 360) & 0xFFF;
+    }
+}
 
 u8 *f_AllocateActor(u8 *owner, u8 flags, u8 kind, u8 type)
 {
