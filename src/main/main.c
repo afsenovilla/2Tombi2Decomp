@@ -29072,7 +29072,40 @@ void func_8007263C(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", func_800726D4);
+void func_800726D4(u8 *a)
+{
+    s16 v = **(s16 **)(a + 0x10);
+    u8 *p;
+    u8 *q;
+    u32 *ot;
+
+    if (v < 0) return;
+    p = D_800BF544_37fb;
+    D_800BF544_37fb = p + 0x10;
+    p[3] = 3;
+    p[7] = 0x60;
+    p[6] = v;
+    p[5] = v;
+    p[4] = v;
+    if (v != 0xFF) p[7] = 0x62;
+    *(s16 *)(p + 0xC) = 0x140;
+    *(s16 *)(p + 0xA) = 0;
+    *(s16 *)(p + 8) = 0;
+    *(s16 *)(p + 0xE) = 0xF0;
+    do {
+        ot = g_RenderOrderingTables;
+        *(u32 *)p = ot[10] | 0x03000000;
+        ot[10] = (u32)p;
+    } while (0);
+    q = D_800BF544_37fb;
+    SetDrawMode(q, 0, 0, 0, 0);
+    do {
+        ot = g_RenderOrderingTables;
+        *(u32 *)q = ot[10] | 0x02000000;
+        ot[10] = (u32)q;
+    } while (0);
+    D_800BF544_37fb += 0xC;
+}
 
 u8 f_FormatIntegerText(s32 v, char *out);
 void func_80072898(u8 *a);
