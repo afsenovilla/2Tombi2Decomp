@@ -1459,14 +1459,101 @@ s32 func_8010ED60(u8 *a, u8 *b) {
 
 INCLUDE_ASM("asm/a01/nonmatchings/a01", func_8010EEA8);
 
-INCLUDE_ASM("asm/a01/nonmatchings/a01", func_8010EFBC);
+#define W(p, o) (*(s32 *)((u8 *)(p) + (o)))
+extern u8 **D_1F800148;
+extern u8 D_1F800150;
+extern u8 **D_1F80013C;
+extern u8 D_1F800144_5a89;
+static inline void ActorOnCylinderTop(u8 *a, u8 *b, u8 *e)
+{
+    s16 dx;
+    s16 dz;
+    u16 d;
+    u16 dy;
+    u16 off;
+    u16 h;
+
+    dx = U(a, 0x2E) - U(e, 0x2C);
+    dz = U(a, 0x36) - U(e, 0x34);
+    d = func_80084080(dx * dx + dz * dz);
+    if (H(a, 0x82) - H(a, 0x80) + H(b, 0x80) >= d) {
+        dy = U(a, 0x32) - U(e, 0x30);
+        h = U(a, 0x86);
+        off = U(b, 0x84) + (h - U(a, 0x84));
+        dy += off;
+        if (dy <= (s16)h + H(b, 0x86)) {
+            H(a, 0x32) = U(e, 0x30) - off;
+            a[0x29] = 1;
+        }
+    }
+}
+static inline void ActorUnderRaisedBox(u8 *a, u8 *b)
+{
+    u16 h84;
+    u16 h86;
+    s32 t;
+
+    h84 = U(b, 0x84);
+    t = h84 + 300;
+    H(b, 0x84) = t;
+    t = U(b, 0x86);
+    h86 = t;
+    t += 300;
+    H(b, 0x86) = t;
+    if (func_800240FC(a, b)) {
+        H(a, 0x4A) -= 0x800;
+        if (H(a, 0x4A) < -0x2000) {
+            H(a, 0x4A) = -0x2000;
+        }
+        a[0x29] = 1;
+    }
+    H(b, 0x84) = h84;
+    H(b, 0x86) = h86;
+}
+
+void func_8010EFBC(u8 *a)
+{
+    u8 **l;
+    u8 **m;
+    u8 *b;
+    u8 *c;
+
+    l = D_1F800148;
+    D_1F800182_5650 = D_1F800150;
+    while (D_1F800182_5650 != 0) {
+        b = *l;
+        D_1F800182_5650--;
+        l++;
+        if (b[0] & 1) {
+            switch (b[2]) {
+            case 0x16:
+                ActorOnCylinderTop(a, b, P(b, 0xC0));
+                break;
+            }
+        }
+    }
+    m = D_1F80013C;
+    D_1F800182_5650 = D_1F800144_5a89;
+    while (D_1F800182_5650 != 0) {
+        c = *m;
+        D_1F800182_5650--;
+        m++;
+        if (c[0] & 1) {
+            if (c[2] == 8) {
+                func_8002423C(a, c);
+            } else if (c[2] == 0x12) {
+                if (c[3] != 8) {
+                    ActorUnderRaisedBox(a, c);
+                }
+            }
+        }
+    }
+}
 
 INCLUDE_ASM("asm/a01/nonmatchings/a01", func_8010F240);
 
 INCLUDE_ASM("asm/a01/nonmatchings/a01", func_8010F40C);
 
-extern u8 **D_1F800148;
-extern u8 D_1F800150;
 /* func_801103C0, inlined */
 static inline void inl_801103C0(u8 *a, u8 *b) {
     if (func_8010C008(a, b, M2C_FIELD(b, u8 **, 0xC0)) == 2 && D_800BF80D == 0 && !(D_800BFE56 & 2) &&
@@ -1537,7 +1624,6 @@ void func_8010F690(u8 *a) {
 }
 
 extern s16 D_1F800144;
-extern u8 **D_1F80013C;
 extern u8 *D_800F2738;
 void func_8010F87C(void) {
     u8 *a;
