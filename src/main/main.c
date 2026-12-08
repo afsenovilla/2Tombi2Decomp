@@ -12444,7 +12444,71 @@ s32 f_StartSynchronizedActorAndTombaAnimations(u8 *p)
     return 1;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_RunScriptedActorFaceTombaSequence);
+s32 f_RunScriptedActorFaceTombaSequence(u8 *a)
+{
+    u8 *g = src_InventoryEquippedWeapon;
+    u8 *t;
+
+    if (!(H_f12c(a, 0x72) & 0x8000)) {
+        t = a;
+    } else {
+        t = *(u8 **)D_1F800214;
+    }
+    switch (a[0x78]) {
+    case 0: {
+        s32 r;
+
+        if (g[0x164] == 0) {
+            D_1F800192 = ratan2(D_1F800164_d75f - H_f12c(t, 0x36), H_f12c(t, 0x2E) - D_1F800160_71b4) & 0xFFF;
+            g[5] = 0x1E;
+            g[6] = 0;
+        }
+        r = ratan2(H_f12c(t, 0x36) - D_1F800164_d75f, D_1F800160_71b4 - H_f12c(t, 0x2E)) & 0xFFF;
+        H_f12c(a, 0x64) = r;
+        if (((r - H_f12c(t, 0x56)) & 0xFFF) < 0x100) {
+            H_f12c(t, 0x56) = r;
+        }
+        a[0x78]++;
+        break;
+    }
+    case 1: {
+        s32 d = (H_f12c(a, 0x64) - H_f12c(t, 0x56)) & 0xFFF;
+        s32 cur = U(t, 0x56);
+        s32 tgt = U(a, 0x64);
+
+        if (d < 0x100) {
+            s32 m;
+
+            do {
+                H_f12c(t, 0x56) = tgt;
+            } while (0);
+            if (g[0x164] == 0 && D_800BF80E_58ec == 0) {
+                return 0;
+            }
+            m = U(a, 0x72) & 0x7FFF;
+            if (m == 2) {
+                return 1;
+            }
+            f_StartSynchronizedActorAndTombaAnimations(a);
+            if (m != 0) {
+                return 1;
+            }
+            a[0x78]++;
+        } else if (((tgt - cur) & 0xFFF) < 0x800) {
+            H_f12c(t, 0x56) = cur + 0x100;
+        } else {
+            H_f12c(t, 0x56) = cur - 0x100;
+        }
+        break;
+    }
+    case 2:
+        if (t[0x79] == 1) {
+            return 1;
+        }
+        break;
+    }
+    return 0;
+}
 
 #define H_cdce(p, o) (*(s16 *)((p) + (o)))
 #define U_0cc7(p, o) (*(u16 *)((p) + (o)))
