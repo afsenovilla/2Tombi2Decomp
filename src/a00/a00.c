@@ -3426,7 +3426,128 @@ void f_UpdateA00CollisionInteractions(void) {
     f_EnforceA00TombaBoundsAndInteriorExit(g);
 }
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_FindTombaSupportActor);
+/* f_ResolveTombaPrimaryCircularSupportContact, inlined */
+static inline void inl_PrimaryCircularSupportContact(u8 *a, u8 *b) {
+    s16 t;
+
+    if (func_80024BD8(a, b, M2C_FIELD(b, u8 **, 0xC0)) != 0) {
+        b[0x29] = 1;
+        t = M2C_FIELD(b, s16 *, 0x80) + M2C_FIELD(a, s16 *, 0x80);
+        a[0x164] = 1;
+        a[0x15C] = 0;
+        D_1F800080_ddd3 = b;
+        D_1F800182_5650 = 0;
+        M2C_FIELD(a, s16 *, 0x152) = t - 0xC;
+    }
+}
+/* f_ResolveTombaDualCircularSupportContact, inlined */
+static inline void inl_DualCircularSupportContact(u8 *a, u8 *b) {
+    if (f_CheckTombaCircularPlatformContact(a, b, M2C_FIELD(b, u8 **, 0xC8)) != 0) {
+        D_1F800080_ddd3 = b;
+        a[0x15C] = 0;
+        a[0x164] = 1;
+        b[0x29] = 1;
+    } else if ((M2C_FIELD(b, u16 *, 0x60) & 2) && f_CheckTombaCircularPlatformContact(a, b, M2C_FIELD(b, u8 **, 0xCC)) != 0) {
+        D_1F800080_ddd3 = b;
+        a[0x15C] = 1;
+        a[0x164] = 1;
+        b[0x29] = 0x81;
+    }
+}
+/* f_ResolveTombaSecondaryPartSideContact, inlined */
+static inline void inl_SecondaryPartSideContact(u8 *a, u8 *b) {
+    u16 t, u;
+
+    if (func_80024BD8(a, b, M2C_FIELD(b, u8 **, 0xC4)) != 0 && a[0x147] == 0) {
+        if (M2C_FIELD(M2C_FIELD(b, u8 **, 0xC4), s32 *, 0x2C) - M2C_FIELD(b, s16 *, 0x80) >= M2C_FIELD(a, s16 *, 0x2E)) {
+            M2C_FIELD(a, s16 *, 0x156) = 20;
+            t = M2C_FIELD(b, u16 *, 0x80);
+            u = M2C_FIELD(a, u16 *, 0x80);
+            a[0x164] = 2;
+            D_1F800080_ddd3 = b;
+            D_1F800182_5650 = 0;
+            M2C_FIELD(a, s16 *, 0x152) = -(t + u);
+        }
+    }
+}
+/* f_ResolveTombaRotatedCircularSupportContact, inlined */
+static inline void inl_RotatedCircularSupportContact(u8 *a, u8 *b)
+{
+    if (f_CheckTombaRotatedCircularContact(a, b, *(void **)(b + 0xC0)) != 0) {
+        a[0x164] = 3;
+        D_1F800080_ddd3 = b;
+        D_1F800182_5650 = 0;
+    }
+}
+/* f_ResolveTombaMultipartSupportContact, inlined */
+static inline s32 inl_MultipartSupportContact(u8 *a, u8 *b) {
+    s32 i;
+
+    for (i = 2; i < b[8] - 1; i++) {
+        if (*(s16 *)(((u8 **)(b + 0xC0))[i] + 0x16) > 0) {
+            return 0;
+        }
+        if (func_80024BD8(a, b, ((u8 **)(b + 0xC0))[i]) != 0) {
+            a[0x164] = 5;
+            a[0x15C] = 1;
+            D_1F800080_ddd3 = b;
+            D_1F800182_5650 = 0;
+            return 1;
+        }
+    }
+    return 0;
+}
+/* f_ResolveTombaSecondaryCircularSupportContact, inlined */
+static inline void inl_SecondaryCircularSupportContact(u8 *a, u8 *b)
+{
+    if (func_80024BD8(a, b, *(void **)(b + 0xC4)) != 0) {
+        b[0x29] = 1;
+        a[0x164] = 3;
+        D_1F800080_ddd3 = b;
+        D_1F800182_5650 = 0;
+    }
+}
+
+u8 *f_FindTombaSupportActor(u8 *a)
+{
+    u8 **l = D_1F80014C;
+    u8 *p;
+
+    D_1F800182_5650 = D_1F800152;
+    while (D_1F800182_5650 != 0) {
+        p = *l;
+        D_1F800182_5650--;
+        l++;
+        if (p[0] & 1) {
+            switch (p[2]) {
+            case 0:
+                inl_DualCircularSupportContact(a, p);
+                break;
+            case 1:
+                inl_PrimaryCircularSupportContact(a, p);
+                break;
+            case 2:
+            case 4:
+            case 7:
+                inl_RotatedCircularSupportContact(a, p);
+                break;
+            case 0x11:
+                inl_SecondaryCircularSupportContact(a, p);
+                break;
+            case 5:
+                inl_SecondaryPartSideContact(a, p);
+                break;
+            case 8:
+                f_ResolveTombaOrientedPlatformContact(a, p, M2C_FIELD(p, u8 **, 0xC0));
+                break;
+            case 0x10:
+                inl_MultipartSupportContact(a, p);
+                break;
+            }
+        }
+    }
+    return D_1F800080_ddd3;
+}
 
 extern s8 D_1F80027B[];
 void func_801140D0(void *arg0) {
