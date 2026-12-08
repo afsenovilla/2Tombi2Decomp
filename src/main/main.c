@@ -30968,7 +30968,66 @@ void func_800708CC(u8 *a)
 
 INCLUDE_ASM("asm/main/nonmatchings/main", func_8007091C);
 
-INCLUDE_ASM("asm/main/nonmatchings/main", func_80070BD0);
+extern s16 src_TombaRotX;
+void f_StartActorSkeletalAnimation(u8 *a, u8 **tbl, s32 i);
+
+void func_80070BD0(u8 *a, s16 ang, u8 *c, u8 flag)
+{
+    switch (a[6]) {
+    case 0: {
+        s16 n;
+        s32 s;
+        s16 v;
+
+        a[0x46] = 0;
+        f_StartActorSkeletalAnimation(a, D_8001B860, 0);
+        n = -ang;
+        H_f12c(a, 0x64) = 0;
+        s = -rsin(n);
+        v = (U(c, 0xA) + ratan2(s, rcos(n))) & 0xFFF;
+        H_f12c(a, 0x56) = (v - 0x800) & 0xFFF;
+        H_f12c(a, 0x4E) = (rcos(v) * H_f12c(c, 2)) / 4096;
+        H_f12c(a, 0x50) = -U(c, 6) - 0x46;
+        H_f12c(a, 0x52) = (-rsin(v) * H_f12c(c, 2)) / 4096;
+        H_f12c(a, 0xBC) = 0;
+        H_f12c(a, 0xBA) = 0;
+        H_f12c(a, 0xB8) = 0;
+        a[6]++;
+        break;
+    }
+    case 1: {
+        s32 s;
+        s32 t;
+
+        U(a, 0x64) += 0x20;
+        if (H_f12c(a, 0x64) >= 0x400) {
+            H_f12c(a, 0x64) = 0x400;
+        }
+        s = (s16)rsin(H_f12c(a, 0x64));
+        H_f12c(a, 0x2E) = D_1F800160 + (s * H_f12c(a, 0x4E)) / 4096;
+        H_f12c(a, 0x32) = D_1F800162 + (s * H_f12c(a, 0x50)) / 4096;
+        H_f12c(a, 0x36) = D_1F800164 + (s * H_f12c(a, 0x52)) / 4096;
+        t = H_f12c(a, 0x64) * 3;
+        H_f12c(a, 0xBC) = t;
+        H_f12c(a, 0xBA) = t;
+        H_f12c(a, 0xB8) = t;
+        if ((u16)t == 0xC00) {
+            __asm__ volatile("");
+            if (flag) {
+                a[6]++;
+            } else {
+                func_800708CC(a);
+            }
+        }
+        break;
+    }
+    case 2:
+        if (f_StepActorYawTowardAngle(a, src_TombaRotX, 0x180)) {
+            func_800708CC(a);
+        }
+        break;
+    }
+}
 
 void f_UpdateActorOrbitAroundAnchor(u8 *a)
 {
