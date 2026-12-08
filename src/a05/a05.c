@@ -8705,7 +8705,36 @@ INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8012F0F4);
 
 INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8012F280);
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8012F404);
+void func_8012F404(u8 *a) {
+    if (a[0x5E] == 1 && H(a, 0x44) >= 0 && H(a, 0x36) < 0x3F35) {
+        H(a, 0x44) = -H(a, 0x44);
+    }
+    switch (a[5]) {
+    case 0:
+    case 1:
+    case 2:
+        UH(a, 0x58) -= 0xA8;
+        UH(a, 0x56) += 0x20;
+        func_80041A1C(a, 1);
+        W(a, 0x30) += H(a, 0x4A) << 8;
+        UH(a, 0x4A) += UH(a, 0x50);
+        if (H(a, 0x4A) >= 0x2800) {
+            H(a, 0x4A) = 0x2800;
+        }
+        if (H(a, 0x32) >= -0x2F3A) {
+            H(a, 0x32) = -0x2F3A;
+            a[5]++;
+            H(a, 0x56) = 0;
+            H(a, 0x58) = 0;
+            H(a, 0x44) = H(a, 0x44) >> 1;
+            H(a, 0x4A) = a[5] * 200 - 0x1C00;
+        }
+        break;
+    case 3:
+        a[4] = 3;
+        break;
+    }
+}
 
 typedef struct { s16 x, y, z; } V8012F548;
 typedef struct { u8 pad[0xC0]; u8 *parts[13]; } A8012F548;
