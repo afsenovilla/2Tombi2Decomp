@@ -12938,7 +12938,49 @@ void func_8013E738(u8 *a)
     D_800BF544_ff0c = p;
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_8013EC14);
+typedef struct { s16 x, y, z, w; } P8;
+
+void func_8013EC14(u8 *a) {
+    P8 *p;
+    s16 i;
+    s16 r;
+    u16 x, y, z;
+    p = (P8 *)(a + 0x50);
+    switch (a[4]) {
+    case 0:
+        x = UH_1ff1(0x2C);
+        y = UH_1ff1(0x2E);
+        z = UH_1ff1(0x30);
+        SH(0x4E) = 7;
+        for (i = 0; i < 7; i++, p++) {
+            p->x = x + (func_8009A450() & 0x3FF) - 0x200;
+            p->y = y + (func_8009A450() & 0x3FF) - 0x200;
+            p->z = z + (func_8009A450() & 0x3FF) - 0x200;
+            p->w = (func_8009A450() & 0x1FF) + 0x100;
+        }
+        *(s32 *)(a + 4) = 1;
+        func_80031220(0x70D, a + 0x2C, 0);
+    case 1:
+        a[7] += func_8009A450() >> 10;
+        r = func_8002B278(a);
+        if ((s8)a[7] < 0) {
+            a[7] += 0x80;
+            break;
+        }
+        if ((SW(0x34) = SW(0x38)) == 0) {
+            a[4] = 2;
+            break;
+        }
+        if (r == 0) {
+            func_80031780(a);
+        }
+        break;
+    case 2:
+    case 3:
+        func_8007A624(a);
+        break;
+    }
+}
 
 extern u8 D_800A0B38[];
 extern u8 D_8014C828[];
