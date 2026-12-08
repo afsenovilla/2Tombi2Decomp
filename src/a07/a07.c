@@ -1938,12 +1938,48 @@ void func_8011237C(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a07/nonmatchings/a07", func_80112428);
+extern u8 D_800BF871;
+extern s16 D_1F8001C6;
+extern s32 D_1F800184_438d;
+extern u8 *D_1F800138;
+u8 *func_80115334(void);
+u8 *func_8003315C();
+void func_8010F954();
+
+void func_80112428(u8 *a) {
+    s32 n;
+    u8 *t;
+    func_80115334();
+    a[1] = 1;
+    *(s16 *)(a + 0x6A) = 0;
+    n = D_800BF871;
+    D_1F8001C6 = 0;
+    if (n == 3) {
+        D_800BF808[0xE] = 1;
+        D_1F800184_438d = 0;
+        D_1F8001C6 = 0;
+        func_80054198(a);
+        a[4] = 4;
+        *(s16 *)(a + 0x56) = 0x400;
+        t = D_1F800138;
+        *(s16 *)(t + 0x4C) = 4;
+        *(s16 *)(t + 0x4E) = n;
+        D_800BF808[0x10] = 2;
+    } else {
+        *(s16 *)(a + 0x56) = 0;
+    }
+    *(s16 *)(a + 0x58) = 0;
+    *(s16 *)(a + 0x172) = 0;
+    func_80054D14(a, 2, 0);
+    t = func_8003315C(a);
+    if (t != 0) {
+        *(void **)(t + 0x1C) = func_8010F954;
+    }
+}
 
 INCLUDE_ASM("asm/a07/nonmatchings/a07", func_80112508);
 
 extern u8 D_800BF808_1760[];
-extern s16 D_1F8001C6;
 extern u8 D_800E8008[];
 #define U(p, o) (*(u16 *)((p) + (o)))
 #define S(p, o) (*(s16 *)((p) + (o)))
@@ -2214,7 +2250,6 @@ void func_80113660(u8 *a) {
 }
 
 extern u8 D_800BF818_7697;
-extern u8 *D_1F800138;
 s32 f_UpdateCircusInteriorSceneTransition(u8 *a)
 {
     u8 *g;
