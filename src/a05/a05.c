@@ -1241,7 +1241,30 @@ void func_8010E7EC(void *arg0, void *arg1) {
 
 INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8010E88C);
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8010E974);
+#define P(p, o) (*(u8 **)((u8 *)(p) + (o)))
+extern u8 D_800BF81E;
+extern s32 func_8010AF84();
+
+void func_8010E974(u8 *a, u8 *b) {
+    u8 s = b[0x29];
+    if (func_8010AF84(a, b) == 1) {
+        if (W(a, 0x158) != 0) {
+            return;
+        }
+        if (b[2] == 0x30) {
+            return;
+        }
+        if (b[0x29] & 1) {
+            return;
+        }
+        if ((a[0x5F] & 1) == a[0x147] && a[0x46] == 0xC6) {
+            a[0x5F] |= 8;
+            b[0x5F] = b[0x5F] | ((3 - (a[0x5F] & 1)) << 4) | 0x80;
+            D_800BF81E = 0;
+        }
+    }
+    b[0x29] |= s;
+}
 
 extern s32 D_800ECF80;
 extern u8 D_80140E40_ebd8[];
@@ -8494,7 +8517,6 @@ void func_80128904(u8 *a)
 
 extern u8 D_800BF80E;
 extern u8 D_800E7FC7;
-extern u8 D_800BF81E;
 extern int rcos(int a);
 extern int rsin(int a);
 extern void (*D_8009D1D4[])(void);
