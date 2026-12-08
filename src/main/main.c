@@ -14759,7 +14759,47 @@ INCLUDE_ASM("asm/main/nonmatchings/main", func_8004FB4C);
 
 INCLUDE_ASM("asm/main/nonmatchings/main", func_8004FD30);
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_UpdatePopupManager);
+typedef struct { u8 state; u8 sub; u8 pad2[8]; s16 pending; u8 padC[0x2A4]; u16 *res; u16 *offs; u8 *text; } Mgr_UPM;
+extern Mgr_UPM g_PopupManager_6d27;
+extern u16 *D_800ECF64;
+
+void f_UpdatePopupManager(void)
+{
+    Mgr_UPM *m = &g_PopupManager_6d27;
+
+    switch (g_PopupManager_6d27.state) {
+    case 0:
+        m->res = D_800ECF64;
+        m->offs = m->res + 8;
+        m->text = (u8 *)m->offs + (*m->res << 1);
+        m->sub = 0;
+        g_PopupManager_6d27.state = 1;
+        break;
+    case 1:
+        switch (m->sub) {
+        case 0:
+            f_BeginPopupSlideIn(m);
+            break;
+        case 1:
+            f_UpdatePopupSlideIn(m);
+            break;
+        case 2:
+            f_UpdatePopupDwellAndAdvancePage(m);
+            break;
+        case 3:
+            f_UpdatePopupDismissal(m);
+            break;
+        }
+        if (m->sub != 0 || m->pending != 0) {
+            src_StartMenuIndex[0x1A] |= 1;
+        } else {
+            src_StartMenuIndex[0x1A] &= ~1;
+        }
+        break;
+    case 2:
+        break;
+    }
+}
 
 void func_8004FFB4(s16 *r, u32 kind, u8 flags, s32 ot)
 {
