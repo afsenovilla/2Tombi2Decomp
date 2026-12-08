@@ -10568,7 +10568,39 @@ s32 func_80134F1C(s32 x, s32 y, s32 dx, s32 dy, s32 s) {
     return func_80080F6C(0);
 }
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_801350B4);
+extern u8 D_8013F510[];
+
+void func_801350B4(void)
+{
+    s32 i;
+    s32 j;
+    s16 k;
+    s16 x;
+    u8 c;
+    s16 k_f;
+
+    if (D_800BFE56 & 0x20) {
+        return;
+    }
+    for (i = 0; i < 16; i++) {
+        k = 0x100;
+        j = 0xB2;
+        x = ((i & 0xF) << 4) + 0x280;
+        c = D_8013F510[i];
+        for (; j < 0x100; j++, k++) {
+            func_80134F1C(0x2F0, j, x, k, c);
+        }
+    }
+    for (i = 0; i < 16; i++) {
+        k_f = 0x180;
+        j = 0x1B4;
+        x = ((i & 0xF) << 4) + 0x280;
+        c = D_8013F510[i];
+        for (; j < 0x200; j++, k_f++) {
+            func_80134F1C(0x230, j, x, k_f, c);
+        }
+    }
+}
 
 typedef struct {
     s16 x, y, w, h;
