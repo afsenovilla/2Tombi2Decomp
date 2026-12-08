@@ -213,7 +213,69 @@ u8 func_8010AE10(u8 *a)
     return D_800BF839;
 }
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_8010AF38);
+extern u8 D_1F800236;
+#define H(p,o) (*(s16 *)((u8 *)(p) + (o)))
+
+s32 func_8010AF38(u8 *a) {
+    s8 *g = (s8 *)D_800BF808;
+    s32 b;
+    s32 c;
+    s32 x;
+    c = g[5];
+    c |= (u8)g[0x31];
+    b = c;
+    x = a[0x17B];
+    c |= x;
+    switch (a[0x2A]) {
+    case 1:
+        if (H(a,0x2E) >= 0x1A4A) {
+            if (H(a,0x32) >= -0x1553 && c == 0) {
+                g[0x31] = 7;
+                H(g,0x32) = 0x804;
+            }
+            H(a,0x2E) = 0x1A4A;
+            H(a,0x36) = 0x2962;
+            func_80054198(a);
+        }
+        break;
+    case 0x14:
+        if (H(a,0x36) < 0x11DE) {
+            if (H(a,0x32) >= -0x22CD) {
+                if (c == 0) {
+                    g[0x31] = 7;
+                    H(g,0x32) = 0x80D;
+                }
+                H(a,0x2E) = 0x3680;
+                H(a,0x36) = 0x11DD;
+                func_80054198(a);
+            }
+        }
+        break;
+    case 0x23:
+        if (H(a,0x2E) < 0x320E && H(a,0x32) >= -0x1643) {
+            if (b == 0) {
+                D_1F800236 = 9;
+                g[0x31] = 7;
+                H(g,0x32) = 0x803;
+            }
+            H(a,0x182) = 0;
+            H(a,0x44) = 0;
+        }
+        break;
+    case 0x25:
+        if (H(a,0x2E) >= 0x1D9B) {
+            if (H(a,0x32) >= -0x1553 && c == 0) {
+                g[0x31] = 7;
+                H(g,0x32) = 0x805;
+            }
+            H(a,0x2E) = 0x1D9B;
+            H(a,0x36) = 0x2B08;
+            func_80054198(a);
+        }
+        break;
+    }
+    return D_800BF839;
+}
 
 INCLUDE_ASM("asm/a08/nonmatchings/a08", func_8010B104);
 
@@ -5451,7 +5513,6 @@ INCLUDE_ASM("asm/a08/nonmatchings/a08", f_RunWaterTemplePurificationWarpDoor);
 
 INCLUDE_ASM("asm/a08/nonmatchings/a08", f_RunPigNosePanelTowerOpeningSequence);
 
-extern u8 D_1F800236;
 extern void func_80054198(e);
 
 void f_RunWaterTempleMode12WarpTrigger(u8 *a) {
