@@ -4819,7 +4819,52 @@ void func_8011AD3C(void *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", f_SpawnCapturedForestGhostQuestActor);
+extern u8 D_800BFA1C;
+extern u16 D_80144E10[][3];
+void f_UpdateSpiritsEyeQuestActor();
+
+u8 *f_SpawnCapturedForestGhostQuestActor(u8 *a, s32 k) {
+    u8 *g = (u8 *)&D_800BF870;
+    s32 flags = g[0x1A4];
+    s32 done = (flags >> k) & 1;
+    u8 *p;
+
+    if ((u32)(flags & 7) < 7) {
+        if (k == 2) {
+            if (!(flags & 2)) {
+                k = 1;
+            }
+        } else if (k == 1) {
+            if (flags & 4) {
+                k = 2;
+            }
+        }
+    } else {
+        if (k == 1 && g[0x1AC] >= 2) {
+            return 0;
+        }
+        if (k == 0 && D_800BFA1C != 0) {
+            return 0;
+        }
+    }
+    p = func_80072DDC(0, 1, 3, 0x1F);
+    if (p != 0) {
+        W_d1fb(p, 0x1C) = (s32)f_UpdateSpiritsEyeQuestActor;
+        p[3] = k;
+        if (!done) {
+            UH(p, 0x2E) = UH(a, 0x2E);
+            UH(p, 0x32) = UH(a, 0x32);
+            UH(p, 0x36) = UH(a, 0x36);
+            p[0x5E] = 0;
+        } else {
+            UH(p, 0x2E) = D_80144E10[k][0];
+            UH(p, 0x32) = D_80144E10[k][1];
+            UH(p, 0x36) = D_80144E10[k][2];
+            p[0x5E] = 1;
+        }
+    }
+    return p;
+}
 
 INCLUDE_ASM("asm/a06/nonmatchings/a06", f_RunCapturedForestGhostSpiritsEyeInsertion);
 
