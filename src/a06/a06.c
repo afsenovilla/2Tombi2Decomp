@@ -4633,7 +4633,35 @@ void func_8011A4F4(u8 *p)
 
 INCLUDE_ASM("asm/a06/nonmatchings/a06", func_8011A564);
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_8011A7A8);
+extern void func_8011A564();
+
+void func_8011A7A8(u8 *p, s32 kind)
+{
+    s32 n = (func_8009A450() & 3) + 2;
+    u8 *a;
+    s32 r;
+
+    for (; n >= 0; n--) {
+        a = (u8 *)func_80072DDC(0, 0, 3, 0x11);
+        if (a == 0) {
+            break;
+        }
+        *(void (**)())(a + 0x1C) = func_8011A564;
+        r = func_8009A450();
+        H(a, 0x40) = n;
+        a[3] = kind;
+        if ((kind & 0xFF) == 1) {
+            a[0x28] |= 0x80;
+            H(a, 0x2E) = UH(p, 2);
+            H(a, 0x32) = UH(p, 6) - (r & 0x3F);
+            H(a, 0x36) = UH(p, 0xA) - (r & 0x3F);
+        } else {
+            H(a, 0x2E) = UH(p, 2);
+            H(a, 0x32) = UH(p, 6) - (r & 0xF0);
+            H(a, 0x36) = UH(p, 0xA) + (r & 0xF0);
+        }
+    }
+}
 
 void func_8011A8B8(u8 *a) {
     s16 r = func_8009A450();
