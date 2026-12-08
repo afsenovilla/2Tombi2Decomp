@@ -4353,7 +4353,53 @@ void f_RunWhosTheLiarPuzzleSetupSequence(u8 *a) {
 
 INCLUDE_ASM("asm/a05/nonmatchings/a05", f_RunWhosTheLiarSisterAResponseSequence);
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", f_GenerateWhosTheLiarRoundChoicePattern);
+void f_GenerateWhosTheLiarRoundChoicePattern(u8 *a) {
+    u8 cnt[3];
+    u8 i;
+    u8 v;
+    s32 k;
+    u8 j;
+
+    u8 *g;
+    u8 *p;
+    i = 0;
+    v = D_800BFA15;
+    cnt[2] = 0;
+    cnt[1] = 0;
+    cnt[0] = 0;
+    for (; i < 4; i++) {
+        cnt[v & 3]++;
+        v >>= 2;
+    }
+    for (i = 0; i < 3; i++) {
+        if (cnt[i] == 2) {
+            cnt[i] = (func_8009A450() & 1) + 1;
+        } else {
+            cnt[i] = 0xFF;
+        }
+    }
+    a[0x5F] = 0;
+    i = 0;
+    g = (u8 *)&D_800BF870;
+    for (; i < 4; i++) {
+        k = (g[0x1A5] >> ((3 - i) * 2)) & 3;
+        v = cnt[(u8)k];
+        j = k;
+        if (v == 0xFF) {
+            v = k + ((func_8009A450() & 1) + 1);
+        } else {
+            p = &cnt[j];
+            (*p)++;
+            v += k;
+            if (*p >= 3) {
+                *p = 1;
+            }
+        }
+        v %= 3;
+        a[0x5F] <<= 2;
+        a[0x5F] |= v;
+    }
+}
 
 INCLUDE_ASM("asm/a05/nonmatchings/a05", f_RunWhosTheLiarSharedPuzzleRoundSequence);
 
