@@ -7268,7 +7268,55 @@ INCLUDE_ASM("asm/a06/nonmatchings/a06", f_RunForestEntranceGhostGateProgressSequ
 
 INCLUDE_ASM("asm/a06/nonmatchings/a06", func_801259F8);
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", f_RunForestEntranceGhostGateCompletionScript);
+typedef struct {
+    u8 pad[0x64];
+    u8 f64;
+    u8 pad65[7];
+    s16 f6C;
+    s16 f6E;
+    s16 f70;
+} GateCam;
+extern u8 D_800BF841;
+extern u8 D_801478C0[];
+
+s32 f_RunForestEntranceGhostGateCompletionScript(u8 *a) {
+    u8 *e = D_800E7E80;
+    GateCam *c;
+
+    switch (a[7]) {
+    case 0:
+        a[7] = 1;
+        H(e, 0x2E) = 0x45E6;
+        H(e, 0x32) = -0x74C;
+        H(e, 0x36) = 0x2466;
+        D_800BF841 = 0;
+        e[4] = 4;
+        e[5] = 0x21;
+        e[6] = 0;
+        func_80054D14(e, 2, 0);
+        c = (GateCam *)D_800E8008;
+        c->f64 = 1;
+        c->f6E = 0;
+        c->f70 = -0x100;
+        c->f6C = D_801003F8 * 5;
+        break;
+    case 1:
+        if (D_800E806E == 3) {
+            a[7] = 2;
+            func_80040CDC(a, 0, D_801478C0);
+            a[0x70] = 1;
+        }
+        break;
+    case 2:
+        func_80041098(a);
+        if (a[0x70] == 0xFF) {
+            a[7] = 0;
+            return 1;
+        }
+        break;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/a06/nonmatchings/a06", f_RunForestEntranceGhostGateCompletionSequence);
 
@@ -7581,7 +7629,6 @@ done:
     }
 }
 
-extern u8 D_800BF841;
 extern u16 D_1F8000D6;
 void func_80126990(u8 *a) {
     u8 *t;
