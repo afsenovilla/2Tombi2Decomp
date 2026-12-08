@@ -3574,7 +3574,48 @@ void f_UpdateDonglinForestSceneController(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_80115E9C);
+extern s32 D_800BF854;
+extern s32 func_800782B0();
+extern s32 func_80041438();
+extern s32 func_8004B528();
+
+void func_80115E9C(u8 *a) {
+    u8 *o = P_7be1(a, 0x14);
+    u8 *t = D_800E7E80;
+    switch (a[5]) {
+    case 0:
+        if (t[5] != 0x12) {
+            return;
+        }
+        a[5] = 1;
+        func_80054198(t);
+        t[0x61] = 0;
+        H(a, 0x4E) = func_800782B0(t + 0x2C, H(o, 0x2E), H(o, 0x36));
+        return;
+    case 1:
+        if (func_80041438(t, H(a, 0x4E), 0x100)) {
+            a[5]++;
+            func_80040B48(0x7D);
+            D_800BF854 = 0x80;
+        }
+        H(a, 0x56) = UH(t, 0x56);
+        break;
+    case 2:
+        if (D_800BF854 == 0) {
+            a[5] = 3;
+        }
+        break;
+    case 3:
+        if (func_8004B528(a, o) == 2) {
+            D_800BF854 = 1;
+            a[4] = 3;
+        }
+        break;
+    }
+    func_8004BD64(a, 0, W_d1fb(t, 0xDC), W_d1fb(t, 0xD0), 0);
+    a[1] = 1;
+    func_80077EFC(a);
+}
 
 void func_8011600C(void *arg0) {
     u8 temp_v1;
@@ -5648,7 +5689,6 @@ INCLUDE_ASM("asm/a06/nonmatchings/a06", f_UpdateCapturedForestGhostGuardOrbit);
 
 INCLUDE_ASM("asm/a06/nonmatchings/a06", f_UpdateSpiritsEyeQuestActor);
 
-extern s32 D_800BF854;
 void func_8011B90C(void *arg0) {
     if (D_800BF854 == 0xFF) {
         M2C_FIELD(arg0, s8 *, 5) = 0;
