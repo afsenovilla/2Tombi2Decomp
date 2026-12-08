@@ -1660,9 +1660,107 @@ void f_EnforceA00TombaBoundsAndInteriorExit(u8 *a) {
 
 INCLUDE_ASM("asm/a00/nonmatchings/a00", f_ResolveTombaType13ActorContact);
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_ResolveTombaRotatedPartContact);
-
 extern u8 D_1F800253;
+
+s32 f_ResolveTombaRotatedPartContact(u8 *a, u8 *b, u8 *c)
+{
+    s16 dx, dz, dy, oy, hh;
+    u16 r;
+    s16 k;
+    s16 rad;
+    s16 cx, cz, cy;
+    s32 sx, sz;
+
+    rad = (func_80083E80(H_f12c(c, 0xC)) * 110) >> 12;
+    sx = (func_80083F50(H_f12c(b, 0x56)) * rad) >> 12;
+    sz = (func_80083E80(H_f12c(b, 0x56)) * rad) >> 12;
+    cx = U(c, 0x2C) - sx;
+    dx = U(a, 0x2E) - cx;
+    cz = U(c, 0x34) + sz;
+    dz = U(a, 0x36) - cz;
+    r = func_80084080(dx * dx + dz * dz);
+    if (r > H_f12c(a, 0x80) + H_f12c(b, 0x80)) {
+        return 0;
+    }
+    k = 0;
+    if (a[5] != 0xF) {
+        k = 0x24;
+        if (H_f12c(a, 0x17E) >= 0) {
+            k = 0x48;
+        }
+    }
+    {
+    s32 t = U(c, 0x30) + ((func_80083F50(H_f12c(c, 0xC)) * 110) >> 12);
+    dy = U(a, 0x32) - t;
+    {
+    u16 ah = U(a, 0x84);
+    u16 bh = U(b, 0x84);
+    hh = bh + (ah - k);
+    {
+    u16 q = dy + hh;
+    cy = t;
+    if (q > H_f12c(a, 0x86) - k * 2 + H_f12c(b, 0x86)) {
+        return 0;
+    }
+    }
+    if (dy < 0) {
+        oy = -hh;
+    } else {
+        oy = (U(b, 0x86) - bh) + (U(a, 0x86) - ah) - k;
+    }
+    }
+    }
+    dz = func_80085690(-dz, dx);
+    if ((s16)r > H_f12c(b, 0x80) + H_f12c(a, 0x80) - 0x14) {
+        if (func_80077768(dz, H_f12c(b, 0x56), 0) != 0) {
+            dx = (u32)(func_80083F50(H_f12c(b, 0x56) + 0x800) * (H_f12c(a, 0x80) + H_f12c(b, 0x80))) >> 12;
+            dz = (u32)(func_80083E80(H_f12c(b, 0x56) + 0x800) * (H_f12c(a, 0x80) + H_f12c(b, 0x80))) >> 12;
+        } else {
+            dx = (u32)(func_80083F50(H_f12c(b, 0x56)) * (H_f12c(a, 0x80) + H_f12c(b, 0x80))) >> 12;
+            dz = (u32)(func_80083E80(H_f12c(b, 0x56)) * (H_f12c(a, 0x80) + H_f12c(b, 0x80))) >> 12;
+        }
+        U(a, 0x2E) = cx + dx;
+        U(a, 0x36) = cz - dz;
+        H_f12c(a, 0x44) = 0;
+        return 1;
+    }
+    if (oy <= 0) {
+        if (a[0x145] & 1) {
+            return 0;
+        }
+        func_80022C78(a);
+        if (a[0x78] == 0) {
+            if (func_80077768(dz, H_f12c(b, 0x56), 0) != 0) {
+                a[0x16A] = 3;
+            } else {
+                a[0x16A] = 2;
+            }
+            func_80054E24(a, 0, 0);
+            if (b[2] == 4) {
+                b[0x46] = 0x1E;
+            }
+            if (a[5] != 0xF) {
+                k = 0x37;
+                if (H_f12c(a, 0x17E) >= 0) {
+                    k = 0x6E;
+                }
+                U(a, 0x32) = cy - (k + U(b, 0x84));
+            } else {
+                U(a, 0x32) = cy + oy;
+            }
+        } else {
+            U(a, 0x32) = cy + oy - k;
+        }
+        return 2;
+    }
+    U(a, 0x32) = cy + oy;
+    D_1F800253 = 4;
+    if (a[0x145] == 1 && H_f12c(a, 0x4A) < 0) {
+        H_f12c(a, 0x4A) = 0;
+    }
+    return 3;
+}
+
 
 s32 f_ResolveTombaCircularPartContact(u8 *a, u8 *b, u8 *c)
 {
