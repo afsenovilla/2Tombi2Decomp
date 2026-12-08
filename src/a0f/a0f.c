@@ -5124,7 +5124,52 @@ void func_80116778(u8 *a)
     D_800BF544_e6cf = p;
 }
 
-INCLUDE_ASM("asm/a0f/nonmatchings/a0f", func_80116ABC);
+typedef struct { u16 x, y, z; } V3_6ABC;
+typedef struct { s16 a, b, c, d; } E_6ABC;
+extern E_6ABC D_8012097C[];
+
+void func_80116ABC(u8 *a) {
+    V3_6ABC cur;
+    V3_6ABC p0;
+    V3_6ABC p1;
+    s32 ang = 0;
+    s32 i = 0;
+    s32 acc2 = 0;
+    s32 acc1 = 0;
+    E_6ABC *e = &D_8012097C[a[3]];
+    s32 y = H(a, 0x32);
+    s32 x = H(a, 0x2E);
+    s32 eb = e->b;
+    s32 ea = e->a;
+    s32 ec = e->c;
+    s32 dy, d1, d2;
+    cur.z = 0x1751;
+    eb += 0x5E;
+    dy = y - eb;
+    d1 = x - ea;
+    d2 = x - ec;
+    for (; i < 4; i++) {
+        cur.y = e->b + ((func_80083E80(ang) * dy) >> 12);
+        cur.x = e->a + acc1 / 4;
+        if (i != 0) {
+            func_80112D10(&cur, &p0);
+        }
+        p0.x = cur.x;
+        p0.y = cur.y;
+        p0.z = cur.z;
+        cur.x = e->c + acc2 / 4;
+        if (i != 0) {
+            func_80112D10(&cur, &p1);
+        }
+        ang += 0x100;
+        acc2 += d2;
+        acc1 += d1;
+        p1.x = cur.x;
+        p1.y = cur.y;
+        p1.z = cur.z;
+    }
+    func_80112D10(&p1, &p0);
+}
 
 INCLUDE_ASM("asm/a0f/nonmatchings/a0f", func_80116C2C);
 
