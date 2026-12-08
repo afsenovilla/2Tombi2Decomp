@@ -982,7 +982,94 @@ s32 f_StartActorImpactOrTombaRebound(u8 *b, s16 k, s32 c, s32 anim)
     return 1;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_ResolveTombaActorImpactResponse);
+extern u8 src_GoldenPowder;
+extern u8 src_StartMenuIndex[];
+
+s32 f_ResolveTombaActorImpactResponse(u8 *t_, u8 *a_, s32 c, s32 d)
+{
+    u8 *t = t_;
+    s32 k = t[0x144];
+    u8 *a = a_;
+    switch (k) {
+    case 1:
+        if (a[0] & 0x18) break;
+        if (c >= 2) break;
+        if (t[0x61] & 1) {
+            if (a[0] == 1 || a[0] == 3) {
+                { s32 v = D_1F80009C;
+                a[0] = 3;
+                a[4] = 2;
+                a[5] = 0;
+                a[6] = 0;
+                a[0x2B] = (v + 0x800) >> 4; }
+            }
+            return 2;
+        }
+        f_StartActorImpactOrTombaRebound(a, 1, 3, 0x1E);
+        return 1;
+    case 2:
+        if (a[0] & 0xA) {
+            if (*(u16 *)(t + 0x17E) & 0x200) return 2;
+            if (d == 1) {
+                s32 x = (rcos(D_1F80009C) * (*(s16 *)(t + 0x80) + *(s16 *)(a + 0x80))) >> 12;
+                s32 z = rsin(D_1F80009C) * (*(s16 *)(t + 0x80) + *(s16 *)(a + 0x80));
+                *(s16 *)(a + 0x2E) = *(u16 *)(t + 0x2E) - x;
+                *(s16 *)(a + 0x36) = *(u16 *)(t + 0x36) + (z >> 12);
+            }
+        } else
+        { s32 v = D_1F80009C;
+        a[0] = 3;
+        a[4] = 2;
+        a[5] = 0;
+        a[6] = 0;
+        a[0x2B] = (v + 0x800) >> 4; }
+        return 2;
+    }
+    if (*(u16 *)(t + 0x17E) & 0x200) return 0;
+    switch (d) {
+    case 1: {
+        s32 x = (rcos(D_1F80009C) * (*(s16 *)(t + 0x80) + *(s16 *)(a + 0x80))) >> 12;
+        s32 z = rsin(D_1F80009C) * (*(s16 *)(t + 0x80) + *(s16 *)(a + 0x80));
+        *(s16 *)(a + 0x2E) = *(u16 *)(t + 0x2E) - x;
+        *(s16 *)(a + 0x36) = *(u16 *)(t + 0x36) + (z >> 12);
+        break;
+    }
+    case 3:
+        D_1F80009C = *(s16 *)(t + 0x140);
+    case 2:
+        if (!(t[0] & 4)) {
+            s32 x = (rcos(D_1F80009C) * (*(s16 *)(t + 0x80) + *(s16 *)(a + 0x80))) >> 12;
+            s32 z = rsin(D_1F80009C) * (*(s16 *)(t + 0x80) + *(s16 *)(a + 0x80));
+            *(s16 *)(t + 0x2E) = *(u16 *)(a + 0x2E) + x;
+            *(s16 *)(t + 0x36) = *(u16 *)(a + 0x36) - (z >> 12);
+        }
+        break;
+    }
+    do {
+        t[0x2B] = D_1F80009C >> 4;
+    } while (0);
+    if (*(u16 *)(t + 0x17E) & 0x200) return 0;
+    if (src_GoldenPowder) return 0;
+    if (t[0x144] == 2) return 0;
+    if (*(s16 *)(t + 0x16E) != 0) {
+        u8 *g = src_StartMenuIndex;
+        s32 n;
+        if (g[0x31]) return 0;
+        if (*(u8 *)0x1F800137) return 0;
+        if (t[0] & 2) return 0;
+        if (a[0] & 2) return 0;
+        n = 1;
+        t[0] |= 2;
+        if (*(s16 *)(t + 0x17E) < 0) n = 2;
+        *(s16 *)(t + 0x16E) -= n;
+        if (*(s16 *)(t + 0x16E) <= 0) {
+            *(s16 *)(t + 0x16E) = 0;
+            *(s8 *)(g + 5) = -1;
+        }
+        g[0x16] = 0;
+    }
+    return 0;
+}
 
 extern u8 D_1F80027A;
 extern int rcos(int a);
@@ -1579,7 +1666,6 @@ void f_ResolveTombaClass5ActorContacts(u8 *a)
     }
 }
 
-extern u8 src_StartMenuIndex[];
 extern s16 D_8009D16C[][4];
 extern u8 D_800BF841;
 extern s32 D_1F800094_b6b7;
