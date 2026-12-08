@@ -7317,7 +7317,87 @@ void f_DrawPauseMenuButtonIcon(s32 button, s16 x, s16 y, u8 b)
 
 INCLUDE_ASM("asm/main/nonmatchings/main", f_DrawPauseMenuButtonHints);
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_DrawPauseMenuDescription);
+typedef struct { u8 a; u8 pad; u16 x; s16 res; } DescE;
+typedef struct { s32 f0; s32 f4; s32 f8; } DescItem;
+extern DescE D_800A241C[];
+extern u8 D_800A2430[];
+extern s32 D_800A3A68;
+extern s32 D_800A3A6C;
+extern s32 D_800A3A70;
+extern s32 D_800A3A74;
+extern s32 D_800A3A7C;
+extern s32 D_800A3A80;
+extern s32 D_800A3AC0;
+extern s32 D_800A3AC4_8d85;
+extern DescItem src_PtrItemDataType_8c60[];
+
+void f_DrawPauseMenuDescription(u8 *a, s16 b)
+{
+    struct { u8 a, b; s16 h; } q;
+    struct { s16 x, y, w, h; } r;
+    s32 i; s32 k;
+
+    q.b = b;
+    q.h = 0;
+    r.w = 0;
+    r.h = 0;
+    r.y = 0xC8;
+    for (i = 0; i < 3; i++) {
+        if (i != 0 || *(u16 *)(a + 8) != 0x103) {
+            q.a = D_800A241C[i].a;
+            r.x = D_800A241C[i].x;
+            f_DrawPackedUiQuadFrame(&r, D_80017334_ae99[D_800A241C[i].res], *(void **)(a + 4), &q);
+        }
+    }
+    q.a = 0;
+    for (i = 0; i < 0x12; i++) {
+        r.x = 0x1A + i * 0x10;
+        k = D_800A2430[i];
+        f_DrawPackedUiQuadFrame(&r, D_80017334_ae99[k], *(void **)(a + 4), &q);
+    }
+    if (a[9] == 0) {
+        switch (a[8]) {
+        case 0:
+            f_DrawSmallMenuText(0x28, 0xBF, 0x12, D_800A3A68, b - 4);
+            break;
+        case 1:
+            f_DrawSmallMenuText(0x28, 0xBF, 0x12, D_800A3A7C, b - 4);
+            break;
+        case 2:
+            f_DrawSmallMenuText(0x28, 0xBF, 0x12, D_800A3AC0, b - 4);
+            break;
+        case 3:
+            f_DrawSmallMenuText(0x28, 0xBF, 0x12, D_800A3AC4_8d85, b - 4);
+            break;
+        }
+    } else {
+        switch (a[8]) {
+        case 0:
+            switch (a[0x20]) {
+            case 0:
+                f_DrawSmallMenuText(0x28, 0xBF, 0x12, D_800A3A6C, b - 4);
+                break;
+            case 1:
+                f_DrawSmallMenuText(0x28, 0xBF, 0x12, D_800A3A70, b - 4);
+                break;
+            case 2:
+                f_DrawSmallMenuText(0x28, 0xBF, 0x12, D_800A3A74, b - 4);
+                break;
+            case 4:
+                i = f_GetPauseMenuItemAtCell(a, a[0x1F], a[0x1D]);
+                f_DrawSmallMenuText(0x28, 0xBF, 0x12, src_PtrItemDataType_8c60[i].f8, b - 4);
+                break;
+            }
+            break;
+        case 1:
+            f_DrawSmallMenuText(0x28, 0xBF, 0x12, D_800A3A80, b - 4);
+            break;
+        case 2:
+        case 3:
+            break;
+        }
+    }
+}
 
 void f_DrawPauseMenuEquippedMarker(u8 *a, s16 x, s16 y, u8 c)
 {
