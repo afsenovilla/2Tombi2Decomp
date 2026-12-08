@@ -2627,7 +2627,61 @@ s32 f_ResolveLaunchedTownChildActorContact(u8 *a) {
 
 INCLUDE_ASM("asm/a00/nonmatchings/a00", f_ResolveCarriedChickSurfaceContact);
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_FindTombaSpecialContactActor);
+extern u8 **D_1F800140;
+extern u8 D_1F800146;
+extern u8 **D_1F80014C;
+extern u8 D_1F800152;
+
+u8 *f_FindTombaSpecialContactActor(void)
+{
+    u8 **l = D_1F800140;
+    u8 *a;
+    u8 **m;
+    u8 *p;
+
+    D_1F800182_5650 = D_1F800146;
+    D_1F800080_ddd3 = 0;
+    a = D_800E7E80;
+    while (D_1F800182_5650 != 0) {
+        p = *l;
+        D_1F800182_5650--;
+        l++;
+        if (p[0] & 1) {
+            if (p[0xC] == 9 && p[2] == 6) {
+                if (func_8002300C(a, p, H_f12c(p, 0x80) * 4) != 0) {
+                    D_1F800080_ddd3 = p;
+                    D_1F800182_5650 = 0;
+                    p[0x2B] = 2;
+                }
+            }
+        }
+    }
+    if (D_1F800080_ddd3 != 0) {
+        return D_1F800080_ddd3;
+    }
+    m = D_1F80014C;
+    D_1F800182_5650 = D_1F800152;
+    while (D_1F800182_5650 != 0) {
+        p = *m;
+        D_1F800182_5650--;
+        m++;
+        if (p[0] & 1) {
+            if (p[2] == 0x10) {
+                if (func_8002300C(a, p, H_f12c(p, 0x80) * 3) != 0) {
+                    D_1F800182_5650 = 0;
+                    D_1F800080_ddd3 = p;
+                }
+            } else if (p[2] == 0x32) {
+                if (func_8002300C(a, p, H_f12c(p, 0x80)) != 0) {
+                    D_1F800182_5650 = 0;
+                    D_1F800080_ddd3 = p;
+                    p[0x2B] = 2;
+                }
+            }
+        }
+    }
+    return D_1F800080_ddd3;
+}
 
 #define H(p, o) (*(s16 *)((u8 *)(p) + (o)))
 #define U(p, o) (*(u16 *)((u8 *)(p) + (o)))
