@@ -7370,7 +7370,61 @@ INCLUDE_ASM("asm/a05/nonmatchings/a05", f_UpdateKujaraWashingLaunchMotion);
 
 INCLUDE_ASM("asm/a05/nonmatchings/a05", func_80125560);
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_801257E8);
+extern u16 D_1F8000EE;
+#define PC(a,i) (((u8 **)((a) + 0xC0))[i])
+
+void func_801257E8(u8 *a) {
+    s32 i;
+    s32 j;
+    u8 *e;
+    switch (a[6]) {
+    case 0:
+        for (i = 0; i < 5; i++) {
+            func_80051B04(PC(a,i), 0x1C, i);
+        }
+        a[0] = 2;
+        H(a,0x40) = 0xF;
+        H(a,0x50) = 0x200;
+        H(a,0x4A) = 0;
+        a[6]++;
+        H(a,0x2E) = H(a,0x7A);
+        H(a,0x32) = H(a,0x7C);
+        H(a,0x36) = H(a,0x7E);
+        H(a,0x56) = UH(a,0x60) + 0x400;
+        H(a,0x58) = (func_8009A450() & 0xF) << 8;
+        break;
+    case 1:
+        if (UH(a,0x40) & 1) {
+            func_8003116C(0x60C, a + 0x2C, -0x32);
+        }
+        if (--H(a,0x40) == 0) {
+            a[6]++;
+        }
+        H(a,0x2E) += 0x1E;
+        W(a,0x30) += H(a,0x4A) << 8;
+        H(a,0x4A) += H(a,0x50);
+        H(a,0x58) += 0x100;
+        break;
+    case 2:
+        a[0xD] = 4;
+        PC(a,0)[0x3F] = 0x48;
+        for (j = 1; j < a[9]; j++) {
+            PC(a,j)[0x3F] = 0x30;
+        }
+        a[6] = 0;
+        a[5]++;
+        func_80074590(0x10, 3, 0);
+        func_8003116C(0, a + 0x2C, -0x32);
+        break;
+    }
+    e = D_800E8008;
+    H(e,0x3A) = H(a,0x2E);
+    H(e,0x3E) = H(a,0x32);
+    H(e,0x42) = H(a,0x36);
+    H(e,0x6C) = -D_1F8000EE;
+    H(e,0x70) = 0;
+    H(e,0x6E) = 0x80;
+}
 
 extern u8 D_80142108_5a20[];
 extern u8 D_800BF808_5a20[];
@@ -7565,7 +7619,6 @@ void func_80126AB4(void) {
 }
 
 extern s32 D_800BF854;
-extern u16 D_1F8000EE;
 void func_80126ABC(u8 *a, s32 k)
 {
     u8 *e = D_800E8008;
