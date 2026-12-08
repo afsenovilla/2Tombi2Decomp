@@ -6121,7 +6121,56 @@ s32 func_8011BB94(u8 *a)
 
 INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8011BCB0);
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8011BE44);
+extern s32 func_8011BFA4();
+extern s32 func_8011CCBC();
+extern s32 func_8009A450();
+
+s32 func_8011BE44(u8 *a) {
+    s32 c = a[7];
+    s32 v;
+    switch (c) {
+    case 0:
+        func_80077CFC(a, D_80141E14_7ad9, 6, 6);
+        goto inc;
+    case 1:
+        func_8011BFA4(a, 0);
+        v = H(a, 0x6A);
+        if (v == c) {
+            a[0xBF] = v;
+            H(a, 0x44) = func_8009A450() & 0x780;
+            if (H(a, 0x44) < 0x280) {
+                H(a, 0x44) = 0x280;
+            }
+            if (a[0xBE] != 0) {
+                H(a, 0x44) = -H(a, 0x44);
+            }
+            if (func_8009A450() & 1) {
+                H(a, 0x4A) = -0x2800;
+            } else {
+                H(a, 0x4A) = -0x2000;
+            }
+            H(a, 0x50) = 0x180;
+        inc:
+            a[7]++;
+        }
+        break;
+    case 2:
+        if (func_8011CCBC(a) != 0) {
+            a[7]++;
+        }
+    case 3:
+        if (func_8011BFA4(a, 0) != 0) {
+            a[0xBF] = 0;
+            H(a, 0x44) = 0;
+            return 1;
+        }
+        break;
+    default:
+        goto ret;
+    }
+ret:
+    return 0;
+}
 
 extern s16 D_1F8001A2_3da0;
 extern u16 D_1F8001A6;
