@@ -7771,7 +7771,169 @@ s32 f_ResolvePauseMenuBackEquipmentAction(s32 unused, s32 item, s32 mode)
     return 0;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_ResolvePauseMenuConsumableAction);
+extern u8 src_TimeStopped;
+extern u8 src_StoredStatus;
+extern u16 src_StoredAppearanceAndPhysics;
+extern u8 src_EquippingClothes;
+extern u8 src_EquippingBack;
+extern u8 src_EquippedClothes;
+extern u8 src_EquippedBack;
+
+s32 f_ResolvePauseMenuConsumableAction(s32 unused, s32 item, s32 mode)
+{
+    if (src_TimeStopped != 0) {
+        goto fail;
+    }
+    switch (item) {
+    case 0x6C:
+        if (!(src_StoredAppearanceAndPhysics & 0x200)) {
+            goto fail;
+        }
+        if (mode == 1) {
+            return 0;
+        }
+        src_EquippingClothes = 0x82;
+        f_QueueItemMessage(item, 1);
+        f_QueueResourceMessage(0x44, 0x41);
+        return 0;
+    case 0x67: {
+        u8 *p = src_CurrentArea;
+        s16 f = *(u16 *)(p + 0x2E) & 0x200;
+        if (f == 0) {
+            if (!(src_CurrentHp < p[0xD])) {
+                goto fail;
+            }
+        }
+        if (mode == 1) {
+            return 0;
+        }
+        if (f != 0) {
+            u8 *w;
+            src_EquippingClothes = 0x82;
+            f_RemoveItemWithMessage(item, 1);
+            w = src_InventoryEquippedWeapon;
+            *(s16 *)(w + 0x170) = *(s16 *)(w + 0x16E) = p[0xD];
+            func_80072114(0, 0x10);
+            f_QueueResourceMessage(0x44, 0x41);
+        } else {
+            func_8004DC84(item, 1);
+            f_RemoveItemWithoutMessage(item, 1);
+        }
+        return 0;
+    }
+    case 0x69:
+        if (!(src_StoredStatus & 8)) {
+            goto fail;
+        }
+        goto use;
+    case 0x66: {
+        u8 *p = src_CurrentArea;
+        if (!(p[0x11] & 8)) {
+            if (!(src_CurrentHp < p[0xD])) {
+                goto fail;
+            }
+        }
+        if (mode == 1) {
+            return 0;
+        }
+        func_8004DC84(item, 1);
+        f_RemoveItemWithoutMessage(0x66, 1);
+        return 0;
+    }
+    case 0x6D: {
+        u8 *m = src_StartMenuIndex;
+        u8 *a;
+        if (m[0xE] != 0) {
+            if (m[0x45] != 0) {
+                goto fail;
+            }
+        }
+        a = src_CurrentArea;
+        if (a[0] == 0x14) {
+            goto fail;
+        }
+        if (a[0] == 5) {
+            if (*(u16 *)(a + 0x5E6) & 0x20) {
+                if (*(s32 *)(m + 0x48) < 0) {
+                    goto fail;
+                }
+            }
+        }
+        if (mode == 1) {
+            return 0;
+        }
+        {
+            u8 *b = src_CurrentArea;
+            if (!(*(u16 *)(b + 0x2E) & 0x200)) {
+                if (b[0x1F] != 0x15 && b[0x1F] != 0) {
+                    u8 c = src_EquippedClothes;
+                    if (c == 0x15 || c == 0) {
+                        src_EquippingClothes = 0;
+                        b[0x1F] = c;
+                    } else {
+                        src_EquippingClothes = 2;
+                        b[0x1F] = 0;
+                    }
+                }
+            }
+        }
+        if (src_EquippedBack != 0) {
+            src_EquippingBack = 2;
+        }
+        {
+            u8 *d = src_CurrentArea;
+            if (d[0x5E5] != 0) {
+                d[0x5E5] = 0;
+                f_QueueItemMessageMode3(0x58);
+            }
+        }
+        func_8004DC84(item, 1);
+        return 0;
+    }
+    case 0x6B:
+        if (!(src_StoredStatus & 2)) {
+            if (!(src_StoredStatus & 1)) {
+                goto fail;
+            }
+        }
+    case 0x6A:
+    case 0x6E:
+    use:
+        if (mode == 1) {
+            return 0;
+        }
+        func_8004DC84(item, 1);
+        return 0;
+    fail:
+        if (mode == 1) {
+            return 1;
+        }
+        return 4;
+    case 0x68: {
+        u8 *a = src_CurrentArea;
+        u8 st = a[0x11];
+        if (!(st & 2)) {
+            if (!(st & 1)) {
+                if (!(src_CurrentHp < a[0xD])) {
+                    goto fail2;
+                }
+            }
+        }
+        if (mode == 1) {
+            return 0;
+        }
+        func_8004DC84(item, 1);
+        f_RemoveItemWithoutMessage(0x68, 1);
+        return 0;
+    }
+    }
+    return;
+fail2:
+    if (mode != 1) {
+        return 4;
+    }
+    return 1;
+}
 
 extern void *D_800A3ED8;
 extern u8 D_80106228[];
@@ -15150,7 +15312,6 @@ draw:
     f_QueueClass5ActorForRender((s32)a);
 }
 
-extern u8 src_EquippingBack;
 extern u8 src_StoredEquippedBack;
 void f_FillEquippedBucketFromSource(u8 *a)
 {
@@ -34060,7 +34221,6 @@ u8 *func_8007413C(u8 *a)
 
 s32 f_TestAndQueueActorForRender();
 u8 *f_SpawnResidentMessageActor(s32 variant, s32 idx);
-extern u8 src_TimeStopped;
 extern u8 src_UsingItem;
 extern u8 src_EventAdventurersChest;
 extern u16 D_800A4CEC[];
