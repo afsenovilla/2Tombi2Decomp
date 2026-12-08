@@ -13015,7 +13015,29 @@ u8 *f_SpawnBackEquipmentProxyActor(void *owner, u8 item, s16 clut)
     return a;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_PositionActorFromModelParts);
+void f_PositionActorFromModelParts(u8 *a, u8 mode, u8 *pa, u8 *pb, s16 *off)
+{
+    switch (mode) {
+    case 0:
+        *(s16 *)(a + 0x2E) = (*(s32 *)(pa + 0x2C) + *(s32 *)(pb + 0x2C)) / 2;
+        *(s16 *)(a + 0x32) = (*(s32 *)(pa + 0x30) + *(s32 *)(pb + 0x30)) / 2;
+        *(s16 *)(a + 0x36) = (*(s32 *)(pa + 0x34) + *(s32 *)(pb + 0x34)) / 2;
+        break;
+    case 1:
+        *(s16 *)(a + 0x2E) = *(u16 *)(pa + 0x2C) + off[0];
+        *(s16 *)(a + 0x32) = *(u16 *)(pa + 0x30) + off[1];
+        *(s16 *)(a + 0x36) = *(u16 *)(pa + 0x34) + off[2];
+        break;
+    case 2:
+        *(s16 *)(a + 0x2E) = *(u16 *)(pb + 0x2C) + off[0];
+        *(s16 *)(a + 0x32) = *(u16 *)(pb + 0x30) + off[1];
+        *(s16 *)(a + 0x36) = *(u16 *)(pb + 0x34) + off[2];
+        break;
+    }
+    if (a[0x28] & 0x7F) {
+        f_UpdateActorUnscaledModelTransforms(a);
+    }
+}
 
 void f_SetEquippedBackItemActor(s8 item, s32 actor)
 {
