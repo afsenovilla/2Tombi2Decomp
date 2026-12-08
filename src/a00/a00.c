@@ -8800,7 +8800,112 @@ void f_UpdateFeedChicksActorTilt(u8 *a, s16 dir, s16 mode)
     }
 }
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_TryStartFeedChicksActorTombaReaction);
+extern u16 D_800E7ED6_71de;
+extern u16 D_80149474[];
+extern u16 D_1F800162_b816;
+
+s32 f_TryStartFeedChicksActorTombaReaction(u8 *a) {
+    u8 *g = D_800E7E80;
+    s16 dx, dy, dz;
+    s16 dist;
+    s16 lim;
+    s32 sum;
+    s32 c;
+    s32 ang;
+    u16 *q;
+    s32 hi;
+    s32 y;
+    s32 d, l;
+    s16 len;
+
+    if (M2C_FIELD(g, s16 *, 0x17E) & 0x8200) {
+        goto ret0;
+    }
+    c = g[0x2A];
+    hi = FU(0x6E) >> 8;
+    if (c < (FU(0x6E) & 0xFF)) {
+        goto ret0;
+    }
+    if (hi < c) {
+        goto ret0;
+    }
+    if (FH(0x68) != 0) {
+        goto body;
+    }
+ret0:
+    return 0;
+body:
+    dx = *(u16 *)&D_1F800160_71b4 - FU(0x2E);
+    dz = *(u16 *)&D_1F800164_d75f - FU(0x36);
+    sum = dx * dx + dz * dz;
+    dist = func_80084080(sum);
+    dy = D_1F800162_b816 - FU(0x32);
+    if (dist < FH(0x82) && dy < 0) {
+        goto ret0;
+    }
+    switch (a[3]) {
+    case 0:
+        ang = (D_800E7ED6_71de - FU(0x56) + 0x400) & 0xFFF;
+        lim = ang;
+        switch (FH(0x6C)) {
+        case 4:
+            lim = 0xD2;
+            if (ang >= 0x800) {
+                lim = 0x118;
+                if (FH(0x56) < 0x800) {
+                    lim = 0x168;
+                }
+            }
+            break;
+        case 9:
+            lim = 0xAA;
+            goto chk;
+        case 13:
+            lim = 0x82;
+        chk:
+            if (ang >= 0x800) {
+                lim = 0x168;
+            }
+            break;
+        case 17:
+            lim = 0;
+            if (D_1F800162 < -0x7CF) {
+                lim = 0xA0;
+                if (ang >= 0x800) {
+                    lim = 0x190;
+                }
+            }
+            break;
+        }
+        break;
+    case 1:
+        lim = 0xBE;
+        break;
+    }
+    d = dist;
+    l = lim;
+    if (d < l) {
+        q = D_80149474; lim = (q + FH(0x68))[0];
+    } else if (d < l * 2) {
+        q = D_80149474; lim = (q + FH(0x68))[3];
+    } else if (d < l * 3) {
+        q = D_80149474; lim = (q + FH(0x68))[6];
+    } else {
+        goto ret0;
+    }
+    if ((func_8009A450() & 0xF) >= lim) {
+        goto ret0;
+    }
+    y = dy;
+    FH(0x6A) = func_80085690(y, dist);
+    len = func_80084080(sum + y * y);
+    FH(0x40) = 4;
+    FH(0x42) = len;
+    FH(0x48) = (dx << 8) / len;
+    FH(0x4A) = (y << 8) / len;
+    FH(0x4C) = (dz << 8) / len;
+    return 1;
+}
 
 s32 f_AdvanceFeedChicksActorMotion(u8 *a, u8 f)
 {
@@ -9022,7 +9127,6 @@ typedef struct {
     s16 f56;
 } NishikiWingActor;
 extern u8 D_800BFA47;
-extern u16 D_1F800162_b816;
 void f_UpdateNishikiWingNestSequence(u8 *a)
 {
     u8 *g;
