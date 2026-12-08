@@ -3665,7 +3665,44 @@ void func_801158E0(u8 *p)
     }
 }
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_801159B0);
+extern u8 *D_800BF844_3cf3;
+
+s32 func_801159B0(u8 *a) {
+    u8 *c;
+
+    switch (a[0x78]) {
+    case 0:
+        func_800416A8(a, 0xE, D_80140F7C_8010);
+        func_80041718(a, 0x11, 0);
+        a[0x78]++;
+    case 1:
+        if ((u16)(D_1F80017C_0fe7 % 6U) == 0) {
+            func_80074590(8, 6, -0x1E);
+        }
+        a[0x18] = a[0x19] = a[0x1A] = a[0x18] + 1;
+        if (a[0x18] >= 0x7F) {
+            c = D_800BF844_3cf3;
+            if (c != 0) {
+                c[4] = 2;
+                c[5] = 0;
+                *(s16 *)(c + 0x60) = 0;
+            }
+            a[0xD] &= 0xFD;
+            func_800416A8(a, -1, 0);
+            func_80041718(a, 0xAC, 0);
+            a[0x78]++;
+        }
+        break;
+    case 2:
+        if (a[0x79] == 1) {
+            func_800416A8(a, 0xE, D_80140F7C_8010);
+            func_80041718(a, 4, 0);
+            return 1;
+        }
+        break;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/a05/nonmatchings/a05", f_RunOilSmearedTravelerItemExchange);
 
