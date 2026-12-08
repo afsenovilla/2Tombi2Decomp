@@ -18169,4 +18169,85 @@ void func_801342C8(s16 kind, s16 idx)
     func_8001D2A8(n, p, p + (t[idx].b + 1) * 32, 0);
 }
 
-INCLUDE_ASM("asm/a01/nonmatchings/a01", f_UpdatePipeAreaTrolleyNpcDialogue);
+s32 f_UpdatePipeAreaTrolleyNpcDialogue(u8 *a)
+{
+    u8 *t = D_800E7E80;
+    s32 *pos;
+    s16 dz;
+    s16 dx;
+    s32 c;
+    s32 z;
+
+    if (H(a, 0x74) == 0) {
+        pos = (s32 *)(t + 0x2C);
+    } else {
+        pos = (s32 *)(t + 0x34);
+    }
+    switch (a[0x78]) {
+    case 0:
+        if (H(a, 0x72) == 2) {
+            if (H(a, 0x74) == 0) {
+                dz = 0;
+                dx = U(a, 0x76) - U(t, 0x2E);
+            } else {
+                dx = 0;
+                dz = U(a, 0x76) - U(t, 0x36);
+            }
+            H(a, 0x72) = func_80077768((s16)func_80085690(-dz, dx), H(t, 0x140), 0);
+        }
+        H(a, 0x64) = U(a, 0x76) - U(pos, 2);
+        if (H(a, 0x64) == 0) {
+            return 1;
+        }
+        t[5] = 0x21;
+        t[6] = 0;
+        if (H(a, 0x72) != t[0x147]) {
+            a[0x78] = 1;
+        } else {
+            a[0x78] = 2;
+        }
+        break;
+    case 1:
+        if (H(a, 0x72) == 0) {
+            dx = U(t, 0x140);
+        } else {
+            dx = (U(t, 0x140) - 0x800) & 0xFFF;
+        }
+        if (func_80041438(t, dx, 0x100) != 0) {
+            t[0x147] = a[0x72];
+            a[0x78]++;
+        }
+        break;
+    case 2:
+        if (H(a, 0x72) == 0) {
+            H(t, 0x44) = 0xC00;
+        } else {
+            H(t, 0x44) = -0xC00;
+        }
+        func_80054D14(t, 0xCE, 4);
+        a[0x78]++;
+    case 3:
+        if (H(a, 0x64) > 0) {
+            z = H(a, 0x76);
+            if (H(pos, 2) < z) {
+                goto skip;
+            }
+        } else {
+            if (H(pos, 2) > H(a, 0x76)) {
+                goto skip;
+            }
+            z = H(a, 0x76);
+        }
+        *pos = z << 16;
+        H(t, 0x44) = 0;
+    skip:
+        func_80056B48(t, 0);
+        func_80055D5C(t);
+        if (H(t, 0x44) == 0) {
+            func_80054198(t);
+            return 1;
+        }
+        break;
+    }
+    return 0;
+}
