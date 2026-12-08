@@ -12208,7 +12208,68 @@ void f_RunExitWeaponlessInteriorCommand(void *a)
     f_RunSetWeaponlessInteriorStateCommand(a, 0);
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_RunScriptedTombaFacingCommand);
+extern u8 D_800E7E86;
+s32 f_TestWrappedAngleSide(s32 a, s32 b, s32 flip);
+void f_ResetTombaControlState(void *arg0);
+
+s32 f_RunScriptedTombaFacingCommand(u8 *a)
+{
+
+
+    switch (a[0x78]) {
+    case 0: {
+        u8 *g = src_InventoryEquippedWeapon;
+        if (g[0x164] != 0) {
+        ret1:
+            __asm__ volatile("");
+            return 1;
+        }
+        if (H_cdce(a, 0x74) != 0) {
+            g[5] = 0x23;
+        } else {
+            g[5] = 0x1E;
+        }
+        D_800E7E86 = 0;
+        a[0x78]++;
+        switch (U_0cc7(a, 0x72) & 0xF) {
+        case 0:
+            D_1F800192 = U_0cc7(a, 0x76);
+            break;
+        case 1:
+            D_1F800192 = ratan2(D_1F800164_d75f - H_cdce(a, 0x36), H_cdce(a, 0x2E) - D_1F800160_71b4) & 0xFFF;
+            break;
+        case 2:
+            D_1F800192 = (ratan2(D_1F800164_d75f - H_cdce(a, 0x36), H_cdce(a, 0x2E) - D_1F800160_71b4) - 0x800) & 0xFFF;
+            break;
+        default:
+            return 0;
+        }
+        break;
+    }
+    case 1: {
+        u8 *g;
+        s32 k;
+
+        if (D_800BF80E_58ec == 0) {
+            return 0;
+        }
+        if (!(H_cdce(a, 0x72) & 0x8000)) {
+            goto ret1;
+        }
+        g = src_InventoryEquippedWeapon;
+        k = g[0x147];
+        if (k == f_TestWrappedAngleSide(H_cdce(g, 0x56), H_cdce(g, 0x140), 0)) {
+            goto ret1;
+        }
+        g[0x147] = 1 - g[0x147];
+        f_ResetTombaControlState(g);
+        return 1;
+    }
+    default:
+        return 0;
+    }
+    return 0;
+}
 
 extern s8 D_1F800207[];
 extern u8 D_800E7EAA;
