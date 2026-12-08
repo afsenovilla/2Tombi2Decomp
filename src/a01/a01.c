@@ -9586,7 +9586,65 @@ s32 func_8011FC88(u8 *a) {
     return 0;
 }
 
-INCLUDE_ASM("asm/a01/nonmatchings/a01", f_HandleThirstyMinerInteraction);
+extern u8 D_80137124[];
+extern u8 D_80137134[];
+extern u8 *func_8006FB0C();
+
+void f_HandleThirstyMinerInteraction(u8 *a)
+{
+    s8 hit;
+    u8 *g;
+    u8 *n;
+    s32 r;
+    s32 v;
+    u8 *g2;
+
+    hit = 0;
+    switch (a[0x2B]) {
+    case 2:
+        if (D_800E7FFE & 0x8200) {
+            return;
+        }
+        g = D_800BF808_1760;
+        if (g[2] == 1) {
+            if (g[3] == 0x63 || g[3] == 0x65 || g[3] == 0x62) {
+                hit = 1;
+                a[0x5E] = 3;
+                H(a, 0x80) = 0x50;
+                H(a, 0x82) = 0xA0;
+            } else if (g[3] == 0x64) {
+                hit = 1;
+                a[0x5E] = 2;
+                a[0xBF] = 0;
+            }
+        }
+        r = hit;
+        if (!r) {
+            return;
+        }
+        g2 = D_800BF808_1760;
+        D_800E7EB6 = 0x26AC;
+        n = func_8006FB0C(a, g2[3]);
+        P(g2, 0x3C) = n;
+        if (n != NULL) {
+            if (a[0x5E] == 2) {
+                P(a, 0x14) = n;
+            }
+            n[0x5E] = 0;
+            H(P(n, 0xC0), 2) += 0x30;
+        }
+    case 3:
+        if (a[0x5E] & 2) {
+            func_80040D68(a, D_80137134);
+        } else {
+            func_80040D68(a, D_80137124);
+        }
+        a[0x70] = 1;
+        func_80042354(1, 1);
+        a[5] = 1;
+        break;
+    }
+}
 
 #define W(p, o) (*(s32 *)((u8 *)(p) + (o)))
 u8 *func_8007DEF8();
@@ -9733,7 +9791,6 @@ void f_UpdateThirstyMinerActor(u8 *a) {
 }
 
 extern u8 D_8013581C[];
-extern u8 D_80137124[];
 extern u8 D_800BF910;
 void f_InitializeThirstyMinerActor(u8 *a) {
     u8 *g = D_800ECF58_742e;
