@@ -6452,7 +6452,42 @@ void f_UpdateDonglinForestPegActor(u8 *a)
 
 INCLUDE_ASM("asm/a06/nonmatchings/a06", f_UpdateDonglinSwitchMechanismState);
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", f_RunDonglinSwitchActivationCutscene);
+void f_RunDonglinSwitchActivationCutscene(u8 *a) {
+    u8 *e;
+    u8 *g;
+
+    switch (a[6]) {
+    case 0:
+        if (a[0x29] != 0) {
+            e = D_800E7E80;
+            a[6] = 1;
+            func_80054198(e);
+            UH(e, 0x2E) = UH(a, 0x2E);
+            UH(e, 0x36) = UH(a, 0x36);
+            D_1F800137 = 2;
+            func_80074590(0x1A, 0xA, 0);
+            H(a, 0x40) = 8;
+            g = (u8 *)&D_800BF870;
+            g[0x1AD] |= 4;
+        }
+        break;
+    case 1:
+        if (--H(a, 0x40) == -1) {
+            H(a, 0x40) = 0x3C;
+            a[6]++;
+        } else {
+            UH(a, 0x32) += 8;
+        }
+        break;
+    case 2:
+        if (--H(a, 0x40) == -1) {
+            a[6] = 0;
+            a[5]++;
+            D_1F800137 = 0;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/a06/nonmatchings/a06", func_80122878);
 
@@ -6616,7 +6651,7 @@ void func_80122D64(u8 *a) {
 
 void func_80122E00(void *arg0) {
     if (M2C_FIELD(arg0, u8 *, 5) == 0) {
-        f_RunDonglinSwitchActivationCutscene();
+        ((void (*)())f_RunDonglinSwitchActivationCutscene)();
     }
 }
 
