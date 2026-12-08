@@ -8784,7 +8784,46 @@ INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8012EF0C);
 
 INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8012F0F4);
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8012F280);
+void func_8012F280(u8 *a) {
+    switch (a[5]) {
+    case 0:
+        SH(0x58) += 0x38;
+        SH(0x32) += 0x28;
+        if (SH(0x32) >= -0x3045) {
+            SH(0x4A) = -0x2000;
+            SH(0x50) = 0x380;
+            SH(0x48) = func_80083F50(0x834);
+            SH(0x4C) = -func_80083E80(0x834);
+            SH(0x44) = 0x28;
+            func_800521F4(0, 0, 0xC0, 4);
+            a[5]++;
+        }
+        break;
+    case 1:
+    case 2:
+        SH(0x58) -= 0xA8;
+        SH(0x56) += 0x20;
+        func_80041A1C(a, 1);
+        SW(0x30) += SH(0x4A) << 8;
+        SH(0x4A) += UH_1ff1(0x50);
+        if (SH(0x4A) >= 0x2800) {
+            SH(0x4A) = 0x2800;
+        }
+        if (SH(0x32) >= -0x2F3A) {
+            SH(0x32) = -0x2F3A;
+            SH(0x56) = 0;
+            SH(0x58) = 0;
+            SH(0x4A) = -0x1C00;
+            a[5]++;
+        }
+        break;
+    case 3:
+        if (D_800BF816 == 0) {
+            a[4] = 3;
+        }
+        break;
+    }
+}
 
 void func_8012F404(u8 *a) {
     if (a[0x5E] == 1 && H(a, 0x44) >= 0 && H(a, 0x36) < 0x3F35) {
