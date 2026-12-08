@@ -4386,7 +4386,77 @@ void func_80117F68(void)
 
 INCLUDE_ASM("asm/a04/nonmatchings/a04", func_801181E8);
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", func_80118448);
+typedef struct { u32 tag; u8 r0, g0, b0, code; s16 x0, y0; s32 c1; s16 x1, y1; s32 c2; s16 x2, y2; s32 c3; s16 x3, y3; } G4;
+extern u8 *D_800BF544_37fb;
+extern s16 D_1F8000F0;
+#define H_90e4(o) (*(s16 *)(p + (o)))
+#define W_b5bb(o) (*(s32 *)(p + (o)))
+
+void func_80118448(void) {
+    u8 *p;
+    u8 *q;
+    u32 *ot;
+    s32 i;
+    s32 y;
+    y = -(D_1F8000F0 * 2280) >> 12;
+    y += 0x78;
+    p = D_800BF544_37fb;
+    H_90e4(0xA) = y - 0x140;
+    H_90e4(0x12) = y - 0x140;
+    H_90e4(0x1A) = y - 0x78;
+    H_90e4(0x22) = y - 0x78;
+    H_90e4(0x2E) = y - 0x78;
+    H_90e4(0x36) = y - 0x78;
+    H_90e4(0x3E) = y;
+    H_90e4(0x46) = y;
+    H_90e4(0x52) = y;
+    H_90e4(0x5A) = y;
+    W_b5bb(0xC) = 0xEA9898;
+    W_b5bb(0x4) = 0xEA9898;
+    W_b5bb(0x1C) = 0xEA9898;
+    W_b5bb(0x14) = 0xEA9898;
+    W_b5bb(0x30) = 0xEA9898;
+    W_b5bb(0x28) = 0xEA9898;
+    W_b5bb(0x40) = 0xCB4F4F;
+    W_b5bb(0x38) = 0xCB4F4F;
+    H_90e4(0x62) = y + 0xF0;
+    H_90e4(0x6A) = y + 0xF0;
+    W_b5bb(0x54) = 0xCB4F4F;
+    W_b5bb(0x4C) = 0xCB4F4F;
+    W_b5bb(0x64) = 0xAC0606;
+    W_b5bb(0x5C) = 0xAC0606;
+    H_90e4(0x76) = y + 0xF0;
+    H_90e4(0x7E) = y + 0xF0;
+    H_90e4(0x86) = y + 0x1E0;
+    H_90e4(0x8E) = y + 0x1E0;
+    W_b5bb(0x78) = 0xAC0606;
+    W_b5bb(0x70) = 0xAC0606;
+    W_b5bb(0x88) = 0xAC0606;
+    W_b5bb(0x80) = 0xAC0606;
+    for (i = 0; i < 4; i++) {
+        u32 *ot;
+        q = p + i * 0x24;
+        q[7] = 0x38;
+        *(s16 *)(q + 8) = 0;
+        *(s16 *)(q + 0x10) = 0x140;
+        *(s16 *)(q + 0x18) = 0;
+        *(s16 *)(q + 0x20) = 0x140;
+        ot = D_800ED8C8;
+        do {
+            ((G4 *)q)->tag = ot[0x7FF] | 0x08000000;
+        } while (0);
+        ot[0x7FF] = (u32)q;
+    }
+    p += 0x90;
+    D_800BF544_37fb = p;
+    func_80083DE0(p, 0, 1, 0, 0);
+    ot = D_800ED8C8;
+    do {
+        *(u32 *)p = ot[0x7FF] | 0x02000000;
+    } while (0);
+    ot[0x7FF] = (u32)p;
+    D_800BF544_37fb = p + 0xC;
+}
 
 typedef struct { s16 m[3][3]; s32 t[3]; } Mat;
 extern u8 D_800BF917;
@@ -5755,7 +5825,6 @@ typedef struct {
     u32 tag;
     u32 code[2];
 } DrMode;
-extern u8 *D_800BF544_37fb;
 extern void func_80083DE0(void *, s32, s32, s32, s32);
 #define primSetAddr(p, a) (((PrimTag *)(p))->addr = (u32)(a))
 #define primGetAddr(p) ((u32)((PrimTag *)(p))->addr)
@@ -14179,7 +14248,6 @@ void func_8013EDD8(void *arg0) {
 }
 
 extern u8 *D_800ECF84;
-extern s16 D_1F8000F0;
 extern s16 D_1F8000F2_a096;
 void func_8013EE84(u8 *a)
 {
