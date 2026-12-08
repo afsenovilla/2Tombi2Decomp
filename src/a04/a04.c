@@ -6523,7 +6523,88 @@ u8 *func_8011BF00(u8 *a, s32 b) {
     return NULL;
 }
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", func_8011BF60);
+u8 *func_8011C31C(s32 a);
+void func_8011C204(u8 *a);
+
+void func_8011BF60(u8 *a) {
+    void *v;
+
+    switch (a[4]) {
+    case 0:
+        v = D_800ECF80;
+        a[0xD] = 0;
+        a[0xB] = 0x10;
+        H(a, 0x5A) = 0;
+        a[8] = 0;
+        *(void **)(a + 0x3C) = v;
+        func_80077B38(a, D_80144360, 9);
+        H(a, 0x40) = 0xF;
+        a[4]++;
+        H(a, 0x5C) = 0;
+        a[0x47] = 0;
+        H(a, 0x54) = 0;
+        H(a, 0x56) = 0;
+        H(a, 0x58) = 0;
+        H(a, 0x42) = 0;
+        if (a[5] == 2) {
+            H(a, 0x2E) = 0x1194;
+            H(a, 0x32) = -0x1B03;
+            H(a, 0x36) = 0x24B8;
+        }
+        func_8011C31C(a);
+    case 1:
+        if (D_800BF816 == 0) {
+            a[4] = 3;
+            break;
+        }
+        a[1] = 1;
+        func_80077B5C(a);
+        switch (a[5]) {
+        case 0:
+            func_8011C204(a);
+            break;
+        case 1:
+            switch (a[6]) {
+            case 0:
+                H(a, 0x50) = -0x10;
+                H(a, 0x44) = 0x20;
+                H(a, 0x48) = (0x1194 - H(a, 0x2E)) >> 5;
+                H(a, 0x4A) = (-0x1B03 - H(a, 0x32)) >> 5;
+                H(a, 0x4C) = (0x24B8 - H(a, 0x36)) >> 5;
+                a[6]++;
+                break;
+            case 1:
+                H(a, 0x2E) += H(a, 0x48);
+                H(a, 0x36) += H(a, 0x4C);
+                H(a, 0x32) += H(a, 0x4A);
+                H(a, 0x50)++;
+                H(a, 0x32) += H(a, 0x50);
+                if (--H(a, 0x44) == 0) {
+                    a[5]++;
+                }
+                break;
+            }
+            break;
+        case 2:
+            break;
+        }
+        if (--H(a, 0x40) == 0) {
+            H(a, 0x40) = 0xF;
+            if (H(a, 0x42) == 0) {
+                func_80077B38(a, D_80144360, 8);
+            } else {
+                func_80077B38(a, D_80144360, 9);
+            }
+            H(a, 0x42) ^= 1;
+        }
+        break;
+    case 2:
+        break;
+    case 3:
+        func_8007A624(a);
+        break;
+    }
+}
 
 void func_8011C204(u8 *a)
 {
