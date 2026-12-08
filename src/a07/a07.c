@@ -9597,7 +9597,91 @@ void f_UpdatePigTribeResidentAfterWellLid(u8 *a) {
     }
 }
 
-INCLUDE_ASM("asm/a07/nonmatchings/a07", f_UpdatePigTribeResidentAfterClownStatue);
+void f_IsWarpDestination13Unlocked(void);
+/* state of the clown statue quest, inlined */
+static inline u8 f_GetClownStatueQuestStage(void) {
+    u8 *g = (u8 *)&D_800BF870;
+    u8 x;
+    if (g[0x6D] == 0xFF) {
+        return 2;
+    }
+    x = g[0x57];
+    x |= g[0x5F];
+    x |= g[0x66];
+    x |= g[0x74];
+    if (x == 0xFF) {
+        return 1;
+    }
+    return 0;
+}
+
+void f_UpdatePigTribeResidentAfterClownStatue(u8 *a) {
+    u8 *e;
+    switch (a[5]) {
+    case 0:
+        H(a,0x56) = 0x400;
+        H(a,0x2E) = 0x1004;
+        H(a,0x32) = -0xF54;
+        H(a,0x36) = 0x2B60;
+        a[6] = 0;
+        a[0x28] |= 0x80;
+        a[5]++;
+    case 1:
+        e = (u8 *)D_800BF808_c1f7;
+        if (e[0xE] == 0) break;
+        if (e[0xF] != 0xA) break;
+        if (f_UpdateCircusNpcIdleAndCanInteract(a) == 0) break;
+        if (a[0x2B] == 3) {
+            a[0] = 3;
+            f_BeginCircusInteractionForPigSuitState(1);
+            func_80040D68(a, D_800A3D18_ed09);
+            a[0x70] = 2;
+            a[6] = 0;
+            a[5]++;
+        }
+        break;
+    case 2:
+        a[1] = 1;
+        func_80077E7C(a);
+        func_8004190C(a);
+        func_80041098(a);
+        if (a[0x70] == 0xFF) {
+            switch (a[6]) {
+            case 0:
+                if (f_CompleteUseTheSeesawEventIfWearingPigSuit() == 0) {
+                    func_80040D68(a, D_80135168);
+                } else {
+                    if (((s32 (*)())f_IsWarpDestination13Unlocked)() == 0) {
+                        a[0x7A] = 0x1C;
+                    } else {
+                        switch (f_GetClownStatueQuestStage()) {
+                        case 0:
+                            a[0x7A] = 0x1F;
+                            break;
+                        case 1:
+                            a[0x7A] = 0x21;
+                            break;
+                        default:
+                            a[0x7A] = 0x22;
+                            break;
+                        }
+                    }
+                    func_80040D68(a, D_80135764);
+                }
+                a[0x70] = 2;
+                a[6]++;
+                break;
+            case 1:
+                if (func_80041438(a, 0x400, 0x100) != 0) {
+                    a[0] = 9;
+                    a[5] = 1;
+                }
+                break;
+            }
+        }
+        break;
+    }
+}
 
 void f_UpdateCircusPigTribeResidentActor(u8 *a)
 {
