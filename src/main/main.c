@@ -32546,7 +32546,69 @@ void func_800721DC(u8 *a, s16 x, s16 y)
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", func_80072308);
+typedef struct { u8 pad[0x2E]; u16 f2E; u16 p30; u16 f32; u16 p34; u16 f36; } F72W;
+extern F72W src_InventoryEquippedWeapon_0fd2;
+extern u8 src_Status;
+extern s32 D_800BF83C;
+
+void func_80072308(u8 *a)
+{
+    s32 pad[2];
+    struct { u8 a, b; s16 h; } q;
+    struct { s16 x, y, w, h; } r;
+    s16 pos[4];
+    F72W *w = &src_InventoryEquippedWeapon_0fd2;
+    void *g;
+    s32 c;
+
+    switch (a[5]) {
+    case 0:
+        a[5] = 1;
+        *(s16 *)(a + 0x5A) = 0;
+        *(s16 *)(a + 0x82) = 8;
+    case 1:
+        if (--*(s16 *)(a + 0x40) == 0) {
+            a[4] = 3;
+            D_800BF83C = 0;
+            break;
+        }
+        SetRotMatrix(D_1F8000F8_95c0);
+        SetTransMatrix(D_1F8000F8_95c0);
+        D_1F8000C0[0] = w->f2E;
+        if (src_Status & 4) {
+            D_1F8000C0[1] = w->f32 - 0x8C;
+        } else {
+            D_1F8000C0[1] = w->f32 - 0xC8;
+        }
+        D_1F8000C0[2] = w->f36;
+        c = func_8003F7A0(D_1F8000C0, pos);
+        func_800721DC(a, pos[0], pos[1]);
+        *(s16 *)(a + 0x80) = *(u16 *)(a + 0x2E);
+        *(s16 *)(a + 0x84) = *(u16 *)(a + 0x32);
+        q.b = c;
+        q.a = 0;
+        q.h = *(u16 *)(a + 0x5C);
+        r.w = 0;
+        r.h = 0;
+        g = D_800ECF58_449d;
+        switch (a[7]) {
+        case 0:
+            r.x = *(u16 *)(a + 0x2E);
+            r.y = *(u16 *)(a + 0x32);
+            f_DrawPackedUiQuadFrame(&r, D_80017334_ae99[0x73], g, &q);
+            break;
+        case 1:
+            r.x = *(u16 *)(a + 0x2E) - 6;
+            r.y = *(u16 *)(a + 0x32);
+            f_DrawPackedUiQuadFrame(&r, D_80017334_ae99[0x68], g, &q);
+            r.x = *(u16 *)(a + 0x2E) + 6;
+            r.y = *(u16 *)(a + 0x32);
+            f_DrawPackedUiQuadFrame(&r, D_80017334_ae99[(s16)(*(u16 *)(a + 0xE) + 0x69)], g, &q);
+            break;
+        }
+        break;
+    }
+}
 
 void func_80072520(u8 *a)
 {

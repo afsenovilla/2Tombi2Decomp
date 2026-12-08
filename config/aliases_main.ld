@@ -579,6 +579,7 @@ D_800E7E80_c930 = 0x800E7E80;
 D_800E7E80_f78d = 0x800E7E80;
 D_800E7E80_fdb4 = 0x800E7E80;
 src_InventoryEquippedWeapon = 0x800E7E80;
+src_InventoryEquippedWeapon_0fd2 = 0x800E7E80;
 src_InventoryEquippedWeapon_a354 = 0x800E7E80;
 D_800E7E81 = 0x800E7E81;
 src_RenderTomba = 0x800E7E81;
