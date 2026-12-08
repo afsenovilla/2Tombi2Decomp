@@ -11364,7 +11364,67 @@ s32 f_RunRepeatSnowFireflyDeliveryScriptSequence(u8 *a)
     return 0;
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", f_RunSnowFireflyQuestNpcInteraction);
+extern u8 g_SnowFireflyQuestNpcMissingFirefliesScript[];
+static inline s32 talk(u8 *a) {
+    switch (a[7]) {
+    case 0:
+        a[7] = 1;
+        func_80040CDC(a, D_8014D014, g_SnowFireflyQuestNpcMissingFirefliesScript);
+        a[0x70] = 1;
+        break;
+    case 1:
+        func_80041098(a);
+        if (a[0x70] == 0xFF) {
+            a[7] = 0;
+            return 1;
+        }
+        break;
+    }
+    return 0;
+}
+
+void f_RunSnowFireflyQuestNpcInteraction(u8 *a) {
+    s32 r;
+    s32 st = a[6];
+    switch (st) {
+    case 0:
+        if (a[0x2B] != 3) break;
+        func_80042354(1, 1);
+        if (D_800BFB29 == 0) a[6] = 1;
+        else a[6] = 2;
+        break;
+    case 1:
+        if (talk(a) == 1) goto done;
+        break;
+    case 2:
+        r = f_RunSnowFireflyDeliveryScriptSequence(a);
+        if (r == 1) goto done;
+        if (r == 2) {
+            func_80042310();
+            a[6] = 0;
+            a[5]++;
+        } else if (r == 3) {
+            a[6] = r;
+            a[5]++;
+        }
+        break;
+    case 3:
+        r = f_RunRepeatSnowFireflyDeliveryScriptSequence(a);
+        if (r == 1) {
+        done:
+            func_80042310();
+            a[6] = 0;
+        } else if (r == 2) {
+            func_80042310();
+            a[6] = 0;
+            a[5]++;
+        } else if (r == 3) {
+            a[6] = r;
+            a[5]++;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/a06/nonmatchings/a06", f_RunLightCuttingBoxQuestNpcInteraction);
 
