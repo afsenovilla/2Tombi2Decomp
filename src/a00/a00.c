@@ -19326,7 +19326,128 @@ void f_DrawA00GouraudRibbonSegment(RSV *va, RSV *vb)
     D_800BF544 = p;
 }
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_DrawA00WaterRippleActor);
+typedef struct { s16 vx, vy, vz, pad; } WSV;
+typedef struct {
+    u32 tag;
+    u32 c0;
+    s16 x0, y0;
+    s16 x1, y1;
+    s16 x2, y2;
+    u32 pad;
+} WL3;
+typedef struct { s16 m[3][3]; s16 pad; s32 t[3]; } WMtx;
+typedef struct { u8 pad[0x28]; u8 f28[0x14]; s32 t[3]; } WCam;
+#define W_stsxy3(r0) __asm__ volatile("addu $12, %1, $0;" "swc2 $12, 8( $12 );" "swc2 $13, 12( $12 );" "swc2 $14, 16( $12 )" : "=r"(r0) : "0"(r0) : "$12", "memory")
+extern WSV D_8014C780_5c84[];
+extern WMtx D_1F800000_0733;
+extern WCam D_1F8000D0_b839_cf39;
+
+void f_DrawA00WaterRippleActor(u8 *a)
+{
+    WCam *c;
+    WMtx *m = &D_1F800000_0733;
+    s16 i;
+    WL3 *p;
+    WSV *v;
+    u32 col;
+    s16 k;
+    s32 flg;
+    s32 otz;
+    s32 s;
+
+    s = *(s16 *)(a + 0x50);
+    m->m[0][1] = 0;
+    m->m[0][2] = 0;
+    m->m[1][0] = 0;
+    m->m[1][2] = 0;
+    m->m[2][0] = 0;
+    m->m[2][1] = 0;
+    m->t[2] = 0;
+    m->t[1] = 0;
+    m->t[0] = 0;
+    D_1F800000_0733.m[0][0] = s << 4;
+    m->m[1][1] = s << 4;
+    m->m[2][2] = s << 4;
+    k = 0x80 - ((s - 0x14) << 7) / 200;
+    {
+        u32 hi = k << 16;
+        u32 mid = (k << 8) | 0x4A000000;
+        col = hi | mid | k;
+    }
+    func_80084110(D_1F8000D0_b839_cf39.f28, m, m);
+    func_80084220(a + 0x2C, m->t);
+    c = &D_1F8000D0_b839_cf39;
+    m->t[0] += c->t[0];
+    {
+        s32 y0 = m->t[1];
+        s32 y1 = c->t[1];
+        s32 z0 = m->t[2];
+        s32 z1 = c->t[2];
+        m->t[1] = y0 + y1;
+        m->t[2] = z0 + z1;
+    }
+    func_80084660(m);
+    func_80084690(m);
+    v = D_8014C780_5c84;
+    p = D_800BF544;
+    for (i = 0; i < 7; i++, v += 2) {
+        gte_ldv3(v, v + 1, v + 2);
+        __asm__ volatile("nop; nop; nop; nop; .word 0x4A280030; nop; nop; nop; nop");
+        gte_stflg(&flg);
+        if (flg < 0) {
+            continue;
+        }
+        __asm__ volatile(".word 0x4B58002D");
+        gte_stotz(&otz);
+        otz += *(s16 *)(a + 0x32);
+        otz = (otz >> (otz >> 10)) + ((otz >> 10) << 9);
+        if ((u32)(otz - 4) >= 0x7FC) {
+            otz = -1;
+        }
+        if (otz <= 0) {
+            continue;
+        }
+        W_stsxy3(p);
+        p->c0 = col;
+        p->pad = 0x55555555;
+        do {
+            u32 *e = (u32 *)D_800ED8C8 + otz;
+            p->tag = *e | 0x05000000;
+            *e = (u32)p;
+        } while (0);
+        p++;
+        func_80083DE0(p, 0, 1, 0x35, 0);
+        do {
+            u32 *e = (u32 *)D_800ED8C8 + otz;
+            p->tag = *e | 0x02000000;
+            *e = (u32)p;
+        } while (0);
+        p = (WL3 *)((u32 *)p + 3);
+        W_stsxy3(p);
+        p->c0 = col;
+        p->pad = 0x55555555;
+        p->x0 += 2;
+        p->x1 += 2;
+        p->x2 += 2;
+        p->y0 += 1;
+        p->y1 += 1;
+        p->y2 += 1;
+        do {
+            u32 *e = (u32 *)D_800ED8C8 + otz;
+            p->tag = *e | 0x05000000;
+            *e = (u32)p;
+        } while (0);
+        p++;
+        func_80083DE0(p, 0, 1, 0x55, 0);
+        do {
+            u32 *e = (u32 *)D_800ED8C8 + otz;
+            p->tag = *e | 0x02000000;
+            *e = (u32)p;
+        } while (0);
+        p = (WL3 *)((u32 *)p + 3);
+    }
+    D_800BF544 = p;
+}
 
 extern u8 D_8014B80C[];
 void f_UpdateTombaWaterWakeActor(u8 *a)
