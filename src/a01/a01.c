@@ -323,7 +323,55 @@ s32 func_8010ACB8(s32 arg0, s32 arg1) {
     return var_a3;
 }
 
-INCLUDE_ASM("asm/a01/nonmatchings/a01", func_8010AD08);
+typedef struct { u8 pad[0x140]; u16 h140; } TS;
+extern u8 D_800BF808_1760[];
+extern u8 D_800E7E80[];
+extern u8 D_800E8008[];
+extern s32 D_1F800184;
+extern u8 D_1F80019C;
+extern s16 D_1F800210;
+void func_8010BAA4(void);
+
+void func_8010AD08(void)
+{
+    u8 *t = D_800E7E80;
+    u8 *c = D_800E8008;
+    u16 x;
+
+    func_80054198(t);
+    t[5] = 0x24;
+    t[6] = 0;
+    D_800BF808_1760[0xE] = 1;
+    switch (D_800BF808_1760[0xF]) {
+    case 0:
+        c[0x64] = 0x80;
+        D_1F80019C = 3;
+        func_80044BD4(func_8010BAA4, 0x1A, 0, 3);
+        D_1F80019C = 0;
+        break;
+    case 2:
+        func_800782F0(*(u8 *)&D_800BF870, 3);
+        D_1F80019C = 3;
+        func_80044BD4(func_8010BAA4, 0x16, 0, 3);
+        D_1F80019C = 0;
+        break;
+    case 5:
+        t[6] = 5;
+        c[0x64] = 0x80;
+        D_1F80019C = 3;
+        func_80044BD4(func_8010BAA4, 0x18, 0, 3);
+        D_1F80019C = 0;
+        break;
+    default:
+        c[0x64] = 0x80;
+        break;
+    }
+    x = ((TS *)t)->h140;
+    D_1F800184 = 0;
+    t[0x16B] = 8;
+    D_1F800210 = x;
+    func_80074F24(*(u8 *)&D_800BF870);
+}
 
 typedef struct { s16 xl, x, yl, y, zl, z; } PosAE30;
 typedef struct { s16 x, y, z; } V3AE30;
@@ -549,7 +597,6 @@ void func_8010AF6C(u8 *a, u8 *b)
 }
 
 extern s16 D_1F8000D0_b604[];
-extern u8 D_800E7E80[];
 extern u8 D_800BF816;
 extern u8 D_800BF871;
 void func_8010B604(u8 *a)
@@ -722,9 +769,7 @@ void func_8010BAA4(void) {
     func_80051FB4();
 }
 
-extern u8 D_800E8008[];
 extern u8 D_800BF817;
-extern s32 D_1F800184;
 void func_8010BAE4(void) {
     u8 *g = D_800E8008;
     u8 *t = D_800E7E80;
@@ -936,7 +981,6 @@ s32 func_8010C008(u8 *a, u8 *b, u8 *c) {
     return 3;
 }
 
-extern u8 D_800BF808_1760[];
 extern u8 D_800BF873;
 extern u8 D_800BF9FB_3655;
 extern u8 D_1F800236;
