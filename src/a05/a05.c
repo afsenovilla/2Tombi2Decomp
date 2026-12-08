@@ -11641,7 +11641,38 @@ INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8013A104);
 
 INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8013A1D0);
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8013A2AC);
+typedef struct {
+    s16 s, x, y, z;
+} Part8013A2AC;
+typedef struct { u8 pad[0x34]; s32 f34; } Act8013A2AC;
+#define LDV0_8013A2AC(r0) __asm__ volatile("lwc2	$0, 0( %0 );" "lwc2	$1, 4( %0 )" : : "r"(r0))
+
+void func_8013A2AC(u8 *a0)
+{
+    u8 *a = a0;
+    s32 *p84 = &D_1F800084;
+    s32 *p88 = &D_1F800088;
+    s32 i;
+    u8 *v;
+    Part8013A2AC *q;
+
+    do {
+    if (((Act8013A2AC *)a)->f34 != 0) {
+        func_800329E0(6);
+        v = a + 0x50;
+        D_1F800090_3460 = 0;
+        for (i = 0, q = (Part8013A2AC *)(a + 0x6E); i < 3; i++, q++, v += 8) {
+            LDV0_8013A2AC(v);
+            if (func_800317CC(H(a, 0x32)) == 0) {
+                *p84 = (*p84 * q[-3].s) >> 9;
+                *p88 = *p84 + func_80083E80(q->s) * 2;
+                *p84 = *p84 + func_80083F50(q->s) * 2;
+                func_800328BC(a, ((Act8013A2AC *)a)->f34);
+            }
+        }
+    }
+    } while (0);
+}
 
 void func_8013A3B8(void *arg0) {
     if ((u8) M2C_FIELD(M2C_FIELD(arg0, void **, 0x10), u8 *, 4) >= 2U) {
