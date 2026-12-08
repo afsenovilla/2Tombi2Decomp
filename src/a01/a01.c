@@ -16084,7 +16084,77 @@ void func_8012E014(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a01/nonmatchings/a01", func_8012E1B4);
+extern u8 D_801387DC[];
+extern u8 D_801387FC[];
+extern u8 D_8013881C[];
+
+void func_8012E1B4(u8 *a)
+{
+    u8 *o = P(a, 0x10);
+    register s32 v __asm__("$17");
+    s32 w;
+    s32 k;
+
+    switch (a[4]) {
+    case 0:
+        P(a, 0x40) = D_8013881C;
+        k = a[7];
+        if (k < 3 && k != 0) {
+            P(a, 0x50) = D_801387FC;
+        } else {
+            P(a, 0x50) = D_801387DC;
+        }
+        a[4] = 1;
+        H(a, 0x32) = -0x32;
+    case 1:
+        P(a, 0x3C) = P(a, 0x40);
+        if (P(a, 0x3C) == NULL) {
+            P(a, 0x40) = D_8013881C;
+            P(a, 0x3C) = D_8013881C;
+        }
+        a[1] = o[1];
+        if (a[1] != 0 && a[3] != 0x83) {
+            switch (a[7]) {
+            case 0:
+                v = 0x1000100;
+                break;
+            case 1:
+                v = 0x1800100;
+                break;
+            case 2:
+                v = 0x2000100;
+                break;
+            case 3:
+                v = 0x1000100;
+                break;
+            default:
+                v = 0x2000100;
+                break;
+            }
+            v += (func_8009A450() & 0x2F) << 16;
+            W(a, 0x34) = v;
+        }
+        break;
+    case 2:
+        P(a, 0x3C) = P(a, 0x40);
+        if (P(a, 0x3C) == NULL) {
+            P(a, 0x40) = D_8013881C;
+            P(a, 0x3C) = D_8013881C;
+        }
+        w = H(a, 0x36);
+        w -= 0x20;
+        a[1] = 1;
+        if (w < 0x61) {
+            w = 0x60;
+            a[4] = 3;
+        }
+        W(a, 0x34) = (w << 16) + 0x100;
+        break;
+    case 3:
+        func_8007A624(a);
+        break;
+    }
+}
 
 #define W_211f(p, o) (*(u32 *)((u8 *)(p) + (o)))
 extern u8 D_80138184[];
