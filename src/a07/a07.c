@@ -7799,7 +7799,77 @@ void f_UpdateCircusCharlesHintGiverActor(void *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/a07/nonmatchings/a07", f_UpdateCircusClownIntroduction);
+extern u8 D_800BF8D9;
+extern u8 D_800BFA2E;
+extern u8 D_80134838[];
+extern u8 D_80134808[];
+
+void f_UpdateCircusClownIntroduction(u8 *a) {
+    switch (a[5]) {
+    case 0:
+        H(a,0x56) = 0;
+        a[0x7B] = 0x17;
+        func_80041718(a, 0x17, 0);
+        f_SnapCircusActorToGround(a);
+        a[5]++;
+    case 1:
+        if (D_800BF8D9 != 0) {
+            func_80040D68(a, D_80134838);
+            a[0x70] = 2;
+            a[6] = 0;
+            a[5] = 3;
+            break;
+        }
+        if (f_UpdateCircusNpcIdleAndCanInteract(a) == 0) break;
+        if (a[0x2B] == 3) {
+            a[0] = 3;
+            f_BeginCircusInteractionForResolvedState(3);
+            func_80040D68(a, D_800A3D18_ed09);
+            a[0x70] = 2;
+            a[6] = 0;
+            a[5] = 2;
+        }
+        break;
+    case 2:
+        a[1] = 1;
+        func_80077E7C(a);
+        func_8004190C(a);
+        func_80041098(a);
+        if (a[0x70] == 0xFF) {
+            switch (a[6]) {
+            case 0:
+                if (f_CompleteUseTheSeesawEventIfResolved() == 0) {
+                    func_80040D68(a, D_8013F780);
+                } else {
+                    a[0x7A] = 0;
+                    func_80040D68(a, D_80134808);
+                }
+                a[0x70] = 2;
+                a[6]++;
+                break;
+            case 1:
+                if (func_80041438(a, 0, 0x100) != 0) {
+                    a[0] = 9;
+                    a[5] = 1;
+                }
+                break;
+            }
+        }
+        break;
+    case 3:
+        a[1] = 1;
+        func_80077E7C(a);
+        func_8004190C(a);
+        func_80041098(a);
+        if (a[0x70] == 0xFF) {
+            D_800BFA2E = 1;
+            a[6] = 0;
+            a[5] = 0;
+            a[0x5E] = 1;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/a07/nonmatchings/a07", f_UpdateCircusClownPerformanceAndHelpSequence);
 
@@ -7879,7 +7949,6 @@ INCLUDE_ASM("asm/a07/nonmatchings/a07", f_UpdateCircusClownAfterWellLidCompletio
 extern s32 D_800ECFB8;
 extern u8 D_801317F8[];
 extern u8 D_80131870[];
-extern u8 D_800BFA2E;
 void f_UpdateCircusClownActor(u8 *a)
 {
     switch (a[4]) {
@@ -9978,7 +10047,6 @@ INCLUDE_ASM("asm/a07/nonmatchings/a07", func_8012C16C);
 
 INCLUDE_ASM("asm/a07/nonmatchings/a07", func_8012C340);
 
-extern u8 D_800BF8D9;
 void func_8012C60C(u8 *a)
 {
     switch (a[4]) {
