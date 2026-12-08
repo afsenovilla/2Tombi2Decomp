@@ -3206,7 +3206,64 @@ INCLUDE_ASM("asm/a08/nonmatchings/a08", f_UpdateWaterTempleSceneController);
 
 INCLUDE_ASM("asm/a08/nonmatchings/a08", func_801155D4);
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_8011597C);
+extern u8 D_800BF922;
+extern s16 D_1F800190;
+
+void func_8011597C(u8 *a) {
+    u8 *e = D_800E7E80;
+
+    switch (a[4]) {
+    case 0:
+        a[4] = 1;
+        break;
+    case 1:
+        if (D_800BF922 == 0xFF) {
+            a[4] = 3;
+            break;
+        }
+        switch (a[5]) {
+        case 0:
+            {
+                u8 *g0 = D_800BF808;
+
+                if (g0[0xE] != 0 && g0[0xF] == 3 && W_d1fb(g0, 0x4C) != 0) {
+                    a[5] = 1;
+                    D_1F800190 = 0x20;
+                    e[5] = 0;
+                    e[6] = 0;
+                    e[7] = 0;
+                }
+            }
+            break;
+        case 1:
+            {
+                u8 *g1 = D_800BF808;
+
+                if (g1[7] == 2) {
+                    a[5] = 2;
+                    W_d1fb(g1, 0x4C) = 0;
+                }
+            }
+            break;
+        case 2:
+            {
+                u8 *g2 = D_800BF808;
+
+                if (g2[0xE] == 0 && g2[7] == 0) {
+                    a[5] = 0;
+                    D_1F800137 = 0;
+                }
+            }
+            break;
+        }
+        break;
+    case 2:
+        break;
+    case 3:
+        func_8007ADD0(a);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/a08/nonmatchings/a08", f_CompleteOpenWaterGateInstrumentSet);
 
@@ -7678,7 +7735,6 @@ typedef struct { u8 pad[0xC0]; u8 *parts[16]; } A6090;
 #define PT(a, i) (((A6090 *)(a))->parts[i])
 extern u8 D_8014595C[][2];
 extern s16 *D_80145934[];
-extern u8 D_800BF922;
 extern u8 D_8014597C[];
 #define DOORSEQ(a) \
     { \
@@ -13309,7 +13365,6 @@ s32 func_801398E0(void *arg0) {
 }
 
 extern u8 D_800BFA35;
-extern s16 D_1F800190;
 extern s16 D_1F800192;
 extern s16 D_1F80016C;
 s32 func_8013992C(u8 *a)
