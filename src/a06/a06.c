@@ -8607,7 +8607,43 @@ s32 f_RunForestEntranceGhostGateCompletionScript(u8 *a) {
     return 0;
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", f_RunForestEntranceGhostGateCompletionSequence);
+extern s32 f_RunForestEntranceGhostGateCompletionScript();
+
+void f_RunForestEntranceGhostGateCompletionSequence(u8 *a) {
+    u8 *c;
+    switch (a[6]) {
+    case 0:
+        if (D_800BFA1C >= 4) {
+            c = D_800E8008;
+            a[0x1A] = 0x80;
+            a[0x19] = 0x80;
+            a[0x18] = 0x80;
+            a[6] = 1;
+            H(c, 0x6E) = 0x80;
+            c[0x64] = 1;
+            H(c, 0x70) = -0x200;
+            H(c, 0x6C) = D_801003F8 * 4;
+            UH(c, 0x3A) = UH(a, 0x2E);
+            UH(c, 0x3E) = UH(a, 0x32) - H(a, 0x84) / 3;
+            UH(c, 0x42) = UH(a, 0x36);
+        }
+        break;
+    case 1:
+        if (D_800E806E == 3) {
+            a[6] = 2;
+            a[7] = 0;
+        }
+        break;
+    case 2:
+        if (f_RunForestEntranceGhostGateCompletionScript(a) != 0) {
+            a[4] = 3;
+        }
+        if (a[0x18] == 0) {
+            a[1] = 0;
+        }
+        break;
+    }
+}
 
 extern u8 D_800BFA14;
 u8 *f_SpawnTreasureHouseGuardQuestActor(s32 a, s32 b);
