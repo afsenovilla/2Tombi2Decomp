@@ -8187,7 +8187,54 @@ void f_UpdateNishikiWingNestSequence(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_HandleFeedTheChicksController);
+typedef struct {
+    u8 pad[0xC];
+    s32 slots[9];
+} FeedChicksController;
+
+void f_HandleFeedTheChicksController(u8 *a)
+{
+    s16 i;
+
+    switch (a[4]) {
+    case 0:
+        a[3] = 0xFF;
+        H_f12c(a, 8) = -1;
+        for (i = 0; i < 9; i++) {
+            ((FeedChicksController *)a)->slots[i] = 0;
+        }
+        a[4]++;
+        break;
+    case 1:
+        f_UpdateFeedChicksTriggerEffect(a);
+        if (W_d1fb(a, 0x18) == 0 && W_d1fb(a, 0x1C) != 0 && W_d1fb(a, 0x24) == 0) {
+            W_d1fb(a, 0x1C) = 0;
+            func_80042310();
+        }
+        if (W_d1fb(a, 0x24) == 0 || --W_d1fb(a, 0x24) == 0) {
+            if ((s16)f_HandleFeedChicksInventoryUse(a) != 0) {
+                W_d1fb(a, 0x18)++;
+                if (W_d1fb(a, 0x1C) == 0) {
+                    func_80042354(1, 1);
+                }
+                W_d1fb(a, 0x1C) = 1;
+            }
+        }
+        if (D_1F800137 != 0) {
+            break;
+        }
+        if (W_d1fb(a, 0xC) != 0) {
+            f_UpdateFeedChicksNpcPresence(a);
+        } else if (f_SelectFeedChicksNpcSpawn(a) != 0) {
+            f_SpawnFeedChicksNpc(a);
+        }
+        break;
+    case 2:
+    case 3:
+        func_8007ADD0(a);
+        break;
+    }
+}
 
 extern u8 D_800BF9F3;
 
