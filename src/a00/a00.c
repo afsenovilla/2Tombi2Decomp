@@ -8954,7 +8954,53 @@ void f_AnimateSmallFishSuspendedMotion(u8 *a) {
     func_80077B5C(a);
 }
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_AnimateReleasedSmallFishBounce);
+void f_AnimateReleasedSmallFishBounce(u8 *a)
+{
+    s32 one;
+
+    if (func_8007778C(a) == 0) {
+        return;
+    }
+    one = 1;
+    switch (a[5]) {
+    case 0:
+        a[5] = one;
+        func_80077B38(a, D_8014C808, 4);
+        a[0] = one;
+        H_f12c(a, 0x54) = 0;
+        H_f12c(a, 0x56) = 0;
+        H_f12c(a, 0x58) = 0;
+        break;
+    case 1:
+        a[5] = 2;
+        if (func_8009A450() % 3 == 0) {
+            H_f12c(a, 0x4A) = -0x1400;
+            H_f12c(a, 0x50) = 0x180;
+        } else {
+            H_f12c(a, 0x4A) = -0xC00;
+            H_f12c(a, 0x50) = 0x200;
+        }
+    case 2:
+        W_d1fb(a, 0x30) += H_f12c(a, 0x4A) << 8;
+        H_f12c(a, 0x4A) += U(a, 0x50);
+        if (H_f12c(a, 0x4A) > 0) {
+            a[5]++;
+        }
+        break;
+    case 3:
+        W_d1fb(a, 0x30) += H_f12c(a, 0x4A) << 8;
+        H_f12c(a, 0x4A) += U(a, 0x50);
+        func_8004766C(a);
+        if (func_80049250(a, 0, (s16)(U(a, 0x86) - U(a, 0x84))) != 0) {
+            func_80074590(0x8F, 0, 0);
+            func_8003116C(8, a + 0x2C, -0xA);
+            a[5] = one;
+            H_f12c(a, 0x56) += 0x800;
+        }
+        break;
+    }
+    func_80077B5C(a);
+}
 
 INCLUDE_ASM("asm/a00/nonmatchings/a00", f_UpdateAquaticPlantSmallFish);
 
