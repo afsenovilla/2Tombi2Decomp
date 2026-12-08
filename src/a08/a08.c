@@ -6453,7 +6453,41 @@ void func_80123AE4(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_80123BF0);
+extern u16 D_80145658[];
+
+void func_80123BF0(u8 *a)
+{
+    u8 *g;
+
+    if (D_800ED098 < 3) {
+        a[4] = 3;
+        return;
+    }
+    if (D_800BF8DF != 0xFF) {
+        func_80051B70(a, 0xC, 0x61);
+    } else {
+        func_80051B70(a, 0xC, 0x72);
+    }
+    f_AppendWaterTempleActorModelPart(a, D_80145658, 4, 0xC, 0x62);
+    f_AppendWaterTempleActorModelPart(a, D_80145658 + 4, 4, 0xC, 0x63);
+    H(a, 0x54) = 0;
+    H(a, 0x58) = 0;
+    H(a, 0x56) = 0x127;
+    a[0] = 1;
+    H(a, 0x80) = 0xC0;
+    H(a, 0x82) = 0x180;
+    H(a, 0x86) = 0x100;
+    g = (u8 *)&D_800BF870;
+    H(a, 0x84) = 0;
+    H(a, 0x40) = 0;
+    g[0x1CF] &= 0x7F;
+    if (!(g[0x1CF] & 8)) {
+        a[5] = 0;
+    } else {
+        a[5] = 1;
+    }
+    a[4]++;
+}
 
 INCLUDE_ASM("asm/a08/nonmatchings/a08", func_80123D10);
 
