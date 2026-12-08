@@ -216,7 +216,78 @@ s32 func_8010AA70(u8 *a, u8 *b)
     return 1;
 }
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8010ABA0);
+#define H(p, o) (*(s16 *)((u8 *)(p) + (o)))
+#define U(p, o) (*(u16 *)((u8 *)(p) + (o)))
+extern s8 D_1F80009C[];
+
+void func_8010ABA0(u8 *a, u8 *b) {
+    s32 r;
+
+    if (D_1F800137 != 0) {
+        return;
+    }
+    if (U(a, 0x17E) & 0x200) {
+        return;
+    }
+    if (U(a, 0x17E) & 0x8000) {
+        func_8001F830(a, b);
+        return;
+    }
+    r = func_8001F40C(a, b, 1);
+    if (r < 0) {
+        return;
+    }
+    if (a[0x144] == 1) {
+        if (a[0x61] & 1) {
+            if (b[0] & 2) {
+                return;
+            }
+            r = (*(s32 *)D_1F80009C);
+            b[0] = 3;
+            b[4] = 2;
+            b[5] = 0;
+            b[6] = 0;
+            r >>= 4;
+            b[0x2B] = r;
+            return;
+        }
+        if (r < 2) {
+            func_8001FDB4(b, -0x7FFB, 3, 0x20);
+            return;
+        }
+    } else if (a[0x144] == 2) {
+        if (b[0] & 2) {
+            return;
+        }
+        r = (*(s32 *)D_1F80009C);
+        b[0] = 3;
+        b[4] = 2;
+        b[5] = 0;
+        b[6] = 0;
+        r >>= 4;
+            b[0x2B] = r;
+        return;
+    }
+    if (D_1F800137 != 0) {
+        return;
+    }
+    if (a[0] & 6) {
+        return;
+    }
+    if (b[0] & 2) {
+        return;
+    }
+    if (func_80077768(H(a, 0x56), (s16)(*(s32 *)D_1F80009C), 0) != 0) {
+        a[0x2B] = (*(s32 *)D_1F80009C) >> 4;
+    } else {
+        a[0x2B] = ((*(s32 *)D_1F80009C) + 0x800) >> 4;
+    }
+    a[4] = 2;
+    a[5] = 2;
+    a[0] = 3;
+    a[6] = 0;
+    H(a, 0x172) = 0x78;
+}
 
 INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8010AD64);
 
@@ -1020,7 +1091,6 @@ void func_8010E760(u8 *a, u8 *b)
     }
 }
 
-extern s8 D_1F80009C[];
 void func_8010E7EC(void *arg0, void *arg1) {
     if (!(M2C_FIELD(arg0, u16 *, 0x17E) & 0x200) && (func_80022F04() != 0) && !(M2C_FIELD(arg0, u8 *, 0) & 6)) {
         M2C_FIELD(arg0, s8 *, 0x2B) = (s8) ((s32) *((s32 *)D_1F80009C) >> 4);
