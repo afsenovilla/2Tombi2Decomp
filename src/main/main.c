@@ -3795,7 +3795,7 @@ extern u16 D_1F8001B4;
 extern u16 D_1F8001B6;
 extern u16 D_1F8001B8;
 void f_UpdateLinkedActorSpriteRingEffect(u8 *a);
-void f_DrawLinkedActorSpriteRingEffect(u8 *);
+void f_DrawLinkedActorSpriteRingEffect(u8 *a0);
 void f_InitializeEffectSlotFromTemplateIndex(void *a, u16 *t, s32 n)
 {
     void *r = func_80026D08(a, t, t + 8, n);
@@ -5059,7 +5059,48 @@ s32 f_TestEffectVisibility(u8 *a)
     return 1;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_DrawLinkedActorSpriteRingEffect);
+#define gte_lddqa6() __asm__ volatile("addiu $10, $0, 6; ctc2 $10, $27" : : : "$10")
+extern s16 D_1F8000C0[];
+static inline s16 *RingPos(void)
+{
+    return D_1F8000C0;
+}
+
+void f_DrawLinkedActorSpriteRingEffect(u8 *a0)
+{
+    u8 *a = a0;
+    s32 *otz = (s32 *)D_1F800084;
+    s32 *o2 = &D_1F800088;
+    s32 *z = (s32 *)D_1F800090;
+    s32 d;
+    s32 r;
+    s32 i;
+
+    if (*(s32 *)(a + 0x34) == 0) {
+        return;
+    }
+    SetRT_C138(a + 0x2C, D_800A1CD4, (s16 *)(a + 0x48));
+    gte_lddqa6();
+    gte_lddqb0();
+    i = 0;
+    RingPos()[1] = *(u16 *)(a + 0x50) << 6;
+    r = d = *(s32 *)(a + 0x34);
+    *z = 0;
+    for (; i < 4; i++) {
+        D_1F8000C0[0] = (u32)(rcos(i << 10) * 25) >> 4;
+        RingPos()[2] = (u32)(rsin(i << 10) * 25) >> 4;
+        gte_ldv0(D_1F8000C0);
+        if (ProjZ(a) == 0) {
+            u16 hi = *(u16 *)(a + 0x46);
+            s32 zz = *otz;
+            s32 k = (hi << 16) | *(u16 *)(a + 0x44);
+
+            *o2 = zz;
+            r = f_DrawProjectedSpriteDefinitionStream(d, k);
+        }
+    }
+    *(s32 *)(a + 0x38) = r;
+}
 
 extern u16 D_8009DDB8[];
 extern u8 D_8009DDBC[];
@@ -10195,7 +10236,6 @@ void f_DrawPresentationActorList(void)
 }
 
 extern s32 D_1F800040[];
-extern s16 D_1F8000C0[];
 extern s32 D_1F800054[];
 void f_DrawActorSpritePartsWithZRotation(u8 *a) {
     s32 flip;
