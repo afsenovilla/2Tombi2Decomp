@@ -9780,7 +9780,31 @@ INCLUDE_ASM("asm/main/nonmatchings/main", f_DrawActorSpritePartsWithScaleAndZRot
 
 INCLUDE_ASM("asm/main/nonmatchings/main", f_DrawActorSpritePartsWithEulerRotation);
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_DrawActorSpritePartsWithTransformMatrix);
+extern s16 D_1F8000C0[];
+extern s32 D_1F800034[];
+
+void f_DrawActorSpritePartsWithTransformMatrix(u8 *a) {
+    s32 flip;
+
+    if (*(s32 *)(a + 0x38) != 0) {
+        f_SetIdentityMatrix(D_1F800000);
+        flip = a[0x47] & 1;
+        MulMatrix0(a + 0x98, D_1F800000, D_1F800020_edd9);
+        D_1F8000C0[0] = *(u16 *)(a + 0x2E);
+        D_1F8000C0[1] = *(u16 *)(a + 0x32);
+        D_1F8000C0[2] = *(u16 *)(a + 0x36);
+        gte_SetRotMatrix(D_1F8000F8);
+        gte_ldv0(D_1F8000C0);
+        gte_rtv0();
+        gte_stlvnl(D_1F800034);
+        D_1F800020_edd9[5] += D_1F8000D0_42d8[15];
+        D_1F800020_edd9[6] += D_1F8000D0_42d8[16];
+        D_1F800020_edd9[7] += D_1F8000D0_42d8[17];
+        gte_SetRotMatrix(D_1F800020_edd9);
+        gte_SetTransMatrix(D_1F800020_edd9);
+        f_DrawActorSpriteParts(a, flip);
+    }
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/main", f_DrawActorSpriteParts);
 
@@ -9824,7 +9848,6 @@ void f_DrawActorModelByRenderMode(u8 *a)
     }
 }
 
-extern s16 D_1F8000C0[];
 void f_DrawModelPrimitiveStreamForCurrentArea(u32 *a, void *b, s32 c);
 void f_BuildActorModelPartPrimitives(u8 *a, s32 b)
 {
