@@ -5275,7 +5275,55 @@ s32 func_80117BCC(u8 *a) {
 
 INCLUDE_ASM("asm/a01/nonmatchings/a01", func_80118070);
 
-INCLUDE_ASM("asm/a01/nonmatchings/a01", func_80118F90);
+s16 func_80118F90(u8 *a, s32 k, s32 f)
+{
+    u8 *q;
+    u8 *b;
+    s32 *t;
+    s32 s;
+    s32 done;
+    s32 y;
+
+    done = 0;
+    q = a + 0x60;
+    switch (a[7]) {
+    case 0:
+        if (a[0x46] != k) {
+            a[0x46] = k;
+            b = D_800ECFC4;
+            t = (s32 *)(b + 4);
+            switch (k) {
+            case 5:
+                s = 0x13;
+                break;
+            case 0xD:
+            case 0xF:
+            case 0x11:
+                s = 0x12;
+                break;
+            default:
+                s = 1;
+                break;
+            }
+            P(P(a, 0xC4), 0x40) = b + t[s];
+            func_80077CFC(a, D_80139B24, k, 6);
+        }
+        H(a, 0x42) = f;
+        a[7]++;
+    case 1:
+        H(q, 0x10) += func_8009A450() >> 9;
+        y = H(a, 0x32);
+        y += func_80083F50(H(q, 0x10)) >> 6;
+        y -= H(a, 0x32);
+        y >>= 5;
+        H(a, 0x32) += y;
+        if (H(a, 0x42)-- <= 0) {
+            done = 1;
+        }
+        break;
+    }
+    return done;
+}
 
 s32 func_80119104(u8 *a) {
     s32 r = 0;
