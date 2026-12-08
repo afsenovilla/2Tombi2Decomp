@@ -222,7 +222,19 @@ void f_StartStreamedAudioRange(s32 a, s32 b, s32 c, s32 d)
     f_OpenCooperativeWorkerThread(2, f_RunStreamedAudioPlaybackWorker);
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_StartStreamedAudioTrack);
+typedef struct { u16 *p[8]; } Ptrs8_05C;
+extern Ptrs8_05C D_8001005C_trk;
+extern s32 D_1F800224_trk;
+void f_StartStreamedAudioTrack(s32 id, s32 flags)
+{
+    Ptrs8_05C tab = D_8001005C_trk;
+    s32 hi = (id >> 3) & 7;
+    s32 lo = id & 7;
+    u16 *e = (u16 *)(lo * 4 + (s32)tab.p[hi]);
+    s32 start = D_1F800224_trk + e[0] * 8;
+
+    f_StartStreamedAudioRange(hi, start, start + (e[1] - 2) * 8, (flags & 1) | 2);
+}
 
 typedef struct { u8 unk0; u8 pad1[0x5DD]; u8 u5DE; } GsArea_D41C;
 extern GsArea_D41C D_800BF870_d41c;
@@ -29914,7 +29926,7 @@ s32 f_ControlStreamedAudioTrack(s32 track)
         f_StopVoicePlayback();
         return;
     }
-    f_StartStreamedAudioTrack(track);
+    ((void (*)())f_StartStreamedAudioTrack)(track);
     return 0;
 }
 
