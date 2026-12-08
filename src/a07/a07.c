@@ -7570,7 +7570,87 @@ void func_801225EC(u8 *a)
     func_8004190C(a);
 }
 
-INCLUDE_ASM("asm/a07/nonmatchings/a07", func_80122874);
+extern u8 D_801346D8[];
+
+void func_80122874(u8 *a) {
+    u8 *e;
+    switch (a[5]) {
+    case 0:
+        H(a,0x56) = 0xC00;
+        H(a,0x2E) = 0xCAC;
+        H(a,0x36) = 0x14C6;
+        if (D_800BFE56 & 0x80) {
+            H(a,0x32) = -0xAA0;
+        } else {
+            H(a,0x32) = -0xA80;
+        }
+        a[5]++;
+    case 1:
+        e = D_800BF808;
+        if (e[0xE] == 0) return;
+        if (e[0xF] != 6) return;
+        if (func_8007778C(a) == 0) return;
+        if (a[0x2B] == 3) {
+            f_BeginCircusInteractionForResolvedState(1);
+            if (f_CompleteUseTheSeesawEventIfResolved() == 0) {
+                func_80040D68(a, D_8013F730);
+                a[5] = 2;
+            } else {
+                func_80040D68(a, D_800A3D18_ed09);
+                a[5] = 3;
+            }
+            a[6] = 0;
+            a[0x70] = 2;
+        }
+        break;
+    case 2:
+        a[1] = 1;
+        func_80077E7C(a);
+        switch (a[6]) {
+        case 0:
+            if (a[0x70] == 0xFF) {
+                a[6] = 1;
+            }
+            break;
+        case 1:
+            if (func_80041438(a, 0xC00, 0x100) != 0) {
+                a[5] = 1;
+            }
+            break;
+        }
+        func_80041098(a);
+        break;
+    case 3:
+        a[1] = 1;
+        func_80077E7C(a);
+        if (a[0x70] == 0xFF) {
+            switch (a[6]) {
+            case 0:
+                switch (D_800BF9D7) {
+                case 0:
+                    a[0x7A] = 7;
+                    break;
+                case 1:
+                case 2:
+                case 3:
+                case 4:
+                    a[0x7A] = 8;
+                    break;
+                }
+                func_80040D68(a, D_801346D8);
+                a[0x70] = 2;
+                a[6]++;
+                break;
+            case 1:
+                a[5] = 1;
+                break;
+            }
+        }
+        func_80041098(a);
+        break;
+    }
+    func_8004190C(a);
+}
 
 void func_80122ABC(u8 *a)
 {
