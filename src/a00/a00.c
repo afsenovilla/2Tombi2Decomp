@@ -10214,7 +10214,121 @@ void f_UpdateCarriedChickFlight(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_DeliverCarriedChickToNest);
+typedef struct {
+    u8 pad[0xC0];
+    u8 *parts[8];
+} ChickNest;
+s32 f_UpdateCarriedChickCollision(u8 *a);
+
+void f_DeliverCarriedChickToNest(u8 *a)
+{
+    ChickNest *b;
+    s16 v;
+    s16 t;
+    u8 st;
+    s32 ang;
+
+    st = a[6];
+    b = *(ChickNest **)(a + 0x10);
+    switch (st) {
+    case 0:
+        v = H_f12c(b->parts[1], 8);
+        if (v >= 0x801) {
+            v |= 0xF000;
+        }
+        v <<= 3;
+        if (a[0x5F] != 0) {
+            H_f12c(a, 0x44) = -0x1000;
+            H_f12c(a, 0x4A) = -0x1A00 - v;
+        } else {
+            H_f12c(a, 0x44) = 0x1000;
+            H_f12c(a, 0x4A) = v - 0x1A00;
+        }
+        a[0xBF] = 1;
+        H_f12c(a, 0x80) = 0x1E;
+        H_f12c(a, 0x82) = 0x3C;
+        a[6]++;
+        break;
+    case 1:
+        f_UpdateCarriedChickMotion(a);
+        a[0x29] = ((s32 (*)())f_ResolveCarriedChickSurfaceContact)(a);
+        if (f_UpdateCarriedChickCollision(a) != 0) {
+            a[0xBF] = 2;
+            a[0x5E] = 0;
+            a[0x29] = 0;
+            P(a, 0xC0)[0x3F] = 0xF;
+            H_f12c((u8 *)b, 0x7A) = (a[0x5F] += 2);
+            H_f12c(a, 0x48) = U(b->parts[a[0x5F]], 0x2C) - U(a, 0x2E);
+            H_f12c(a, 0x4C) = U(b->parts[a[0x5F]], 0x34) - U(a, 0x36);
+            H_f12c(a, 0x48) >>= 3;
+            H_f12c(a, 0x4C) >>= 3;
+            H_f12c(a, 0x40) = 8;
+            if ((((u8 *)b)[0x5E] & 2) && H_f12c((u8 *)b, 0x6C) == H_f12c((u8 *)b, 0x7A)) {
+                ang = U((u8 *)b, 0x6E) & 0xFFF;
+            } else {
+                ang = U(b->parts[a[0x5F]], 0xC);
+            }
+            if ((s16)ang == 0x800) {
+                U((u8 *)b, 0x7A) |= 4;
+            }
+            a[6]++;
+        }
+        H_f12c(a, 0x84) = (H_f12c(a, 0x4A) >> 5) + 0x64;
+        H_f12c(a, 0x86) = H_f12c(a, 0x84) * 2;
+        break;
+    case 2:
+        if (!(U((u8 *)b, 0x7A) & 2)) {
+            u8 *g;
+
+            if (H_f12c(b->parts[a[0x5F]], 0xC) == 0x800) {
+                a[0x5F] |= 4;
+            }
+            if (a[3] == 1) {
+                a[0x5F] <<= 4;
+            }
+            g = D_800BF870_5a20;
+            g[0x182] |= a[0x5F];
+            if (H_f12c(a, 0x60) != 0) {
+                if (func_80040B48(0x3C) >= 0) {
+                    g[0x1A2] = 0xFF;
+                } else {
+                    g[0x1A2] = 0;
+                }
+                H_f12c(a, 0x40) = 0x2D;
+                a[6]++;
+            } else {
+                a[4] = 3;
+            }
+        } else {
+            if (--H_f12c(a, 0x40) > 0) {
+                U(a, 0x2E) += U(a, 0x48);
+                U(a, 0x36) += U(a, 0x4C);
+            } else {
+                ang = U(b->parts[a[0x5F]], 0x2C);
+                U(a, 0x2E) = ang;
+                U(a, 0x36) = U(b->parts[a[0x5F]], 0x34);
+            }
+            H_f12c(a, 0x32) += H_f12c(a, 0x4A) >> 8;
+            U(a, 0x54) = (U(a, 0x54) + (H_f12c(a, 0x44) >> 4)) & 0xFFF;
+            f_UpdateCarriedChickCollision(a);
+            U(a, 0xB8) -= 0x40;
+            U(a, 0xBA) -= 0x40;
+            U(a, 0xBC) -= 0x40;
+        }
+        break;
+    case 3:
+        if (--H_f12c(a, 0x40) == 0) {
+            func_8006E1E4();
+            H_f12c(a, 0x60) = 0;
+            D_800BF841 = 0;
+            a[4] = 3;
+        }
+        break;
+    }
+    if (H_f12c(a, 0x60) != 0) {
+        func_8006CBA8(a + 0x2C);
+    }
+}
 
 #define W_5ed0(p, o) (*(u8 **)((u8 *)(p) + (o)))
 extern u8 **D_800E7E74;
