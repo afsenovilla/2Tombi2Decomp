@@ -3970,7 +3970,54 @@ INCLUDE_ASM("asm/a01/nonmatchings/a01", func_80114E50);
 
 INCLUDE_ASM("asm/a01/nonmatchings/a01", func_80115088);
 
-INCLUDE_ASM("asm/a01/nonmatchings/a01", func_80115278);
+typedef struct { u16 a, b, c, d; s16 e; } Row5278;
+#define PART(a, i) (*(u8 **)((u8 *)(a) + 0xC0 + (i) * 4))
+extern Row5278 D_80135BD4[];
+
+void func_80115278(u8 *a)
+{
+    s32 i;
+    u16 x;
+
+    a[8] = 2;
+    if (D_800ED098 < a[8]) {
+        a[4] = 3;
+    } else {
+        a[9] = 2;
+        a[0xD] = 0;
+        a[0xB] = 0;
+        for (i = 0; i < a[8]; i++) {
+            PART(a, i) = func_8007AAE8();
+            H(PART(a, i), 6) = D_80135BD4[i].a;
+            H(PART(a, i), 0) = D_80135BD4[i].b;
+            H(PART(a, i), 2) = D_80135BD4[i].c;
+            H(PART(a, i), 4) = D_80135BD4[i].d;
+            H(PART(a, i), 8) = 0;
+            H(PART(a, i), 0xA) = 0;
+            H(PART(a, i), 0xC) = 0;
+            H(PART(a, i), 0x38) = 0x1000;
+            H(PART(a, i), 0x3C) = 0x1000;
+            func_80051B04(PART(a, i), 0xC, D_80135BD4[i].e);
+        }
+        H(P(a, 0xC0), 0x3A) = 0x800;
+        H(P(a, 0xC4), 0x3A) = 0x1000;
+        x = U(P(a, 0xC4), 2);
+        H(a, 0x2E) = 0x3664;
+        H(a, 0x32) = -0x7D0;
+        H(a, 0x36) = 0x25C0;
+        a[0] = 1;
+        H(a, 0x80) = 0x58;
+        H(a, 0xB8) = 0x1000;
+        H(a, 0xBA) = 0x1000;
+        H(a, 0xBC) = 0x1000;
+        H(a, 0x54) = 0;
+        H(a, 0x56) = 0;
+        H(a, 0x58) = 0;
+        H(a, 0x82) = 0xB0;
+        a[0x29] = 0;
+        H(a, 0x60) = x;
+    }
+}
 
 #define W(p, o) (*(s32 *)((u8 *)(p) + (o)))
 #define P(p, o) (*(u8 **)((u8 *)(p) + (o)))
