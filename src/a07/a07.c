@@ -6598,7 +6598,85 @@ void f_UpdateCircusBridgeGearNpcPreSeesawDialogue(u8 *a)
 
 INCLUDE_ASM("asm/a07/nonmatchings/a07", f_RunCircusBridgeGearNpcStage12Handoff);
 
-INCLUDE_ASM("asm/a07/nonmatchings/a07", f_UpdateCircusBridgeGearNpcPostHandoffDialogue);
+extern s8 D_800BF808_c1f7[];
+extern u8 D_8013F730[];
+extern u8 D_80133EBC[];
+extern u8 D_80133ED4[];
+
+void f_UpdateCircusBridgeGearNpcPostHandoffDialogue(u8 *a) {
+    u8 *e;
+    s32 s = a[5];
+    switch (s) {
+    case 0:
+        H(a,0x2E) = 0x157C;
+        H(a,0x36) = 0x2EE0;
+        if (!(D_800BFE56 & 0x80)) {
+            H(a,0x32) = -0xD0C;
+        } else {
+            H(a,0x32) = -0xD2C;
+        }
+        H(a,0x56) = 0x400;
+        a[0x7B] = 0x17;
+        func_80041718(a, 0x17, 0);
+        a[5]++;
+        break;
+    case 1:
+        e = (u8 *)D_800BF808_c1f7;
+        if (e[0xE] == 0) return;
+        if (e[0xF] != 7) return;
+        if (func_8007778C(a) == 0) return;
+        if (a[0x2B] == 3) {
+            f_BeginCircusInteractionForResolvedState(1);
+            if (f_CompleteUseTheSeesawEventIfResolved() == 0) {
+                func_80040D68(a, D_8013F730);
+                a[5] = 2;
+            } else {
+                func_80040D68(a, D_800A3D18_ed09);
+                a[5] = 3;
+            }
+            a[6] = 0;
+            a[0x70] = 2;
+        }
+        break;
+    case 2:
+        a[1] = 1;
+        func_80077E7C(a);
+        if (a[0x70] == 0xFF) {
+            a[5] = 1;
+        }
+        break;
+    case 3:
+        a[1] = 1;
+        func_80077E7C(a);
+        if (a[0x70] == 0xFF) {
+            switch (a[6]) {
+            case 0: {
+                u8 *g = (u8 *)&D_800BF870;
+                if ((s8)g[0xC7] <= 0) {
+                    if (g[0x6C] != 0xFF) {
+                        a[0x7A] = 2;
+                    } else {
+                        a[0x7A] = s;
+                    }
+                    func_80040D68(a, D_80133EBC);
+                } else {
+                    a[0x7A] = 6;
+                    func_80040D68(a, D_80133ED4);
+                }
+                a[0x70] = 2;
+                a[6]++;
+                break;
+            }
+            case 1:
+                a[5] = 1;
+                break;
+            }
+        }
+        break;
+    }
+    func_80041098(a);
+    func_8004190C(a);
+}
 
 void f_UpdateCircusBridgeGearNpcActor(u8 *a)
 {
@@ -6786,7 +6864,6 @@ void func_80120FA4(void *arg0) {
 }
 
 extern u8 D_800BF9D7;
-extern u8 D_8013F730[];
 extern u8 D_80134020[];
 
 void func_80120FD4(u8 *a) {
@@ -9095,7 +9172,6 @@ void func_80128798(u8 *a) {
     func_8004190C(a);
 }
 
-extern s8 D_800BF808_c1f7[];
 extern u8 D_80135168[];
 extern u8 D_801353F4[];
 
