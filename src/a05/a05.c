@@ -14729,7 +14729,6 @@ void func_8013A5F0(u8 *a)
 
 extern s32 D_8013FFE4[];
 #define LDV0(r0) __asm__ volatile("lwc2	$0, 0( %0 );" "lwc2	$1, 4( %0 )" : : "r"(r0))
-
 void func_8013A700(u8 *a)
 {
     s16 *b = (s16 *)(a + 0x50);

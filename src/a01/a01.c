@@ -9717,7 +9717,6 @@ s32 func_8011FC88(u8 *a) {
 extern u8 D_80137124[];
 extern u8 D_80137134[];
 extern u8 *func_8006FB0C();
-
 void f_HandleThirstyMinerInteraction(u8 *a)
 {
     s8 hit;

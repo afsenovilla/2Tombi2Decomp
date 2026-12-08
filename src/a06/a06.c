@@ -4422,7 +4422,6 @@ typedef struct { u16 a, b, c, d, e, f; } T82F4;
 extern T82F4 D_8014489C[];
 extern T82F4 D_80144248[];
 extern T82F4 D_80144680[];
-
 s32 func_801182F4(u8 *a) {
     if (a[0x5E] == 0) {
         if (H(a, 0x40) >= 0x5A) {
@@ -7368,7 +7367,6 @@ other:
 }
 
 extern u16 D_1F8000F2;
-
 void func_80120FB4(u8 *a) {
     s32 st = a[4];
     switch (st) {
@@ -7627,7 +7625,6 @@ void func_80122204(void *arg0) {
 }
 
 extern s16 D_800E7FEE;
-
 void func_801222C4(u8 *a) {
     s32 st = a[6];
     u8 *g;
@@ -15526,7 +15523,6 @@ void func_8013F99C(u8 *a) {
 
 extern s32 D_8014A544[];
 #define LDV0(r0) __asm__ volatile("lwc2	$0, 0( %0 );" "lwc2	$1, 4( %0 )" : : "r"(r0))
-
 void func_8013FAE4(u8 *a)
 {
     u8 *b = a + 0x2C;

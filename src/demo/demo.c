@@ -160,7 +160,6 @@ s32 func_8010696C(void)
 }
 
 void func_80106690();
-
 s32 func_80106AC4(void)
 {
     u8 *p;

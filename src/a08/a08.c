@@ -4220,7 +4220,6 @@ extern s32 D_1F800090_3460;
 extern u8 D_8009D5FC[];
 extern s32 D_8009D5F8;
 #define LDV0(r0) __asm__ volatile("lwc2	$0, 0( %0 );" "lwc2	$1, 4( %0 )" : : "r"(r0))
-
 void func_80119578(u8 *a)
 {
     u8 *a_p = a;
@@ -4266,7 +4265,6 @@ void func_80119578(u8 *a)
 extern u8 D_80144200[];
 extern s32 D_801441FC;
 #define LDV0(r0) __asm__ volatile("lwc2	$0, 0( %0 );" "lwc2	$1, 4( %0 )" : : "r"(r0))
-
 void func_8011973C(u8 *a)
 {
     SVecL v;
@@ -15610,7 +15608,6 @@ void f_RunTooDarkToSeePostQuestDialogue(u8 *a)
 }
 
 extern u8 D_8014796C[];
-
 void func_8013B1DC(u8 *a) {
     if (D_1F800207 == 0x2B) {
         a[0] = 3;

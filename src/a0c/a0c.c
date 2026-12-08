@@ -5950,7 +5950,6 @@ s32 func_8011787C(T787C *a)
 }
 
 extern u8 D_1F800258;
-
 void func_8011796C(u8 *a) {
     s32 s;
     W(a, 0x30) += func_80083E80(H(a, 0x52)) << 6;

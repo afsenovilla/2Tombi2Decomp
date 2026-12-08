@@ -3060,7 +3060,6 @@ typedef struct { u8 pad[0x16E]; s16 f16E; } F25W;
 typedef struct { u8 res, x, y, a; } F25E;
 extern F25W src_InventoryEquippedWeapon_b9ac;
 extern F25E *D_8009D30C[];
-
 void func_80025934(u8 *a, s32 flag, s32 c)
 {
     struct { u8 a, b; s16 h; } q;
@@ -5802,7 +5801,6 @@ extern s32 D_1F8000F8_95c0[];
 extern F36W src_InventoryEquippedWeapon_a354;
 extern u8 D_8009F788[];
 extern u8 D_8009F6F8[];
-
 void func_8002F36C(u8 *a)
 {
     s32 *z = &D_1F800090_e8ac;
@@ -7316,7 +7314,6 @@ void f_DrawPauseMenuScrollDownArrow(u8 *a, u8 c)
 
 typedef struct { u16 x, y, w, h; } LegR;
 extern LegR D_800A239C_89e1[];
-
 void f_DrawPauseMenuControlLegend(u8 *a, s16 *b, s32 c) {
     u8 q[4];
     LegR r;
@@ -7388,7 +7385,6 @@ extern s32 D_800A3A80;
 extern s32 D_800A3AC0;
 extern s32 D_800A3AC4_8d85;
 extern DescItem src_PtrItemDataType_8c60[];
-
 void f_DrawPauseMenuDescription(u8 *a, s16 b)
 {
     struct { u8 a, b; s16 h; } q;
@@ -8353,7 +8349,6 @@ extern void *D_800174C8;
 extern GrpE D_800A2698[];
 extern GrpL D_800D1E68;
 extern s32 src_PtrAreaData[];
-
 void f_DrawPauseMenuEquipmentGroups(u8 *a, s32 b)
 {
     u8 q[4];
@@ -8415,7 +8410,6 @@ extern void *D_800174C8_cae3[];
 extern ChcE D_800A2698_8ba9[];
 extern ChcL D_800D1E68_c1bc;
 extern s32 src_PtrSectionData[];
-
 void f_DrawPauseMenuEquipmentChoices(u8 *a, s32 b)
 {
     struct { u8 a, b; s16 h; } q;
@@ -9777,7 +9771,6 @@ void f_DrawPresentationActorList(void)
 extern s32 D_1F800040[];
 extern s16 D_1F8000C0[];
 extern s32 D_1F800054[];
-
 void f_DrawActorSpritePartsWithZRotation(u8 *a) {
     s32 flip;
 
@@ -9804,7 +9797,6 @@ void f_DrawActorSpritePartsWithZRotation(u8 *a) {
 }
 
 void f_SetScaleMatrix(void *arg0, s16 arg1, s16 arg2, s16 arg3);
-
 void f_DrawActorSpritePartsWithScaleAndZRotation(u8 *a) {
     s32 flip;
 
@@ -9829,7 +9821,6 @@ void f_DrawActorSpritePartsWithScaleAndZRotation(u8 *a) {
         f_DrawActorSpriteParts(a, flip);
     }
 }
-
 
 void f_DrawActorSpritePartsWithEulerRotation(u8 *a) {
     s32 flip;
@@ -9857,7 +9848,6 @@ void f_DrawActorSpritePartsWithEulerRotation(u8 *a) {
 }
 
 extern s32 D_1F800034[];
-
 void f_DrawActorSpritePartsWithTransformMatrix(u8 *a) {
     s32 flip;
 
@@ -14784,7 +14774,6 @@ void f_InitializeSpriteGroundPickupFromRewardSelector(u8 *a)
 }
 
 extern u8 g_GroundPickupRewardDefinitions[];
-
 void f_InitializeModelGroundPickupFromRewardSelector(u8 *a)
 {
     u8 *e = g_GroundPickupRewardDefinitions + a[3] * 8;
@@ -15448,7 +15437,6 @@ void f_SpawnAreaIndexedPersistentPickupAlternateMode(void *a, u8 b)
 
 typedef struct { u8 pad[3]; u8 kind; s16 x, y, z; u8 pad2[6]; } CC88E;
 typedef struct { u8 pad[0xA]; s16 cnt; CC88E *list; s32 on; s32 off; } CC88L;
-
 void func_8004CC88(u8 *a) {
     CC88L *l;
     CC88E *e;
@@ -15601,7 +15589,6 @@ s32 func_8004D0D4(u8 *a, u8 *b, s32 bit)
 }
 
 void f_HandleOverworldItemPickup(u8 *);
-
 u8 *f_SpawnClusterRewardPickup(s32 unused, u8 *r, s32 leave) {
     u8 *a;
     a = f_AllocateActor(0, r[0], r[1], r[2] & 0x7F);
@@ -32738,7 +32725,6 @@ typedef struct { u8 pad[0x2E]; u16 f2E; u16 p30; u16 f32; u16 p34; u16 f36; } F7
 extern F72W src_InventoryEquippedWeapon_0fd2;
 extern u8 src_Status;
 extern s32 D_800BF83C;
-
 void func_80072308(u8 *a)
 {
     s32 pad[2];
@@ -38210,7 +38196,6 @@ void f_DrawOptionsControlLegend(void)
 
 extern s32 D_800A2854_2c8f[];
 extern u8 D_800172AC[];
-
 void f_DrawOptionsCategoryMenu(void)
 {
     char *lines[4];
@@ -38244,7 +38229,6 @@ extern u8 D_800172C0[];
 extern u8 D_800172D0[];
 extern u8 D_800172E0[];
 extern u8 D_800172F0_69a0[];
-
 void f_DrawMessageOptionsMenu(void)
 {
     char *lines[4];
@@ -38288,7 +38272,6 @@ void f_DrawMessageOptionsMenu(void)
 }
 
 extern u8 D_800172F4[];
-
 void f_DrawSoundOptionsMenu(void)
 {
     char *lines[4];

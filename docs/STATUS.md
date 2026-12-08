@@ -3,6 +3,17 @@
 Update this file whenever something lands or a task is decided. Newest first.
 The step-by-step plan is docs/ROADMAP.md (tick its boxes as steps land).
 
+## 2026-12-08 (3): twenty-fourth round (3 agents, one hour, early stops replaced)
+
+57 functions (~28 KB): main 18 (pause / options menus, the four f_DrawActorSpriteParts* GTE wrappers from one
+template), a00-a03 9 (a00 7, a01 2), a04+ 30 (func_800317CC GTE particle spawners). 6089 / 7011 functions in C,
+73.1 % of the bytes. Clean full build 29 / 29 twice, all 53 commits link. Hacks kept: a01 func_8010E8D8
+`register s32 sx2 __asm__("$20")`, main func_80025934 volatile re-read + do-while wrap, a05 func_8013A700 volatile
+re-read, a08 func_80119578 barrier. Near misses in scratchpad r24/<scope>/ (main f_DrawPauseMenuHelpTab 3 order
+only; a0c func_8011353C 2; a06 func_801402B0 2; a04 func_80111D60 2). Pending spawners of the same shape: a0b
+func_801106A4, a06 func_8013E5D8, a05 func_8013788C / func_80139C0C, a09 func_8010CEC4 / func_8010D0B0 /
+func_8010D30C, a07 func_80114ADC, a08 func_80119A48, a0e func_80111FD8. Recipes: AGENTS.md "Round 24 forms".
+
 ## 2026-12-08 (2): twenty-third round (3 agents, one hour)
 
 83 functions (~22 KB): main 5, a00-a03 7 (a00 f_DrawA00WaterRippleActor from the ribbon template), a04+ 71. 6032 /

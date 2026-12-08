@@ -545,7 +545,6 @@ extern u8 D_800BF81F;
 extern u8 D_800E7EAA;
 extern s32 D_800BF850;
 extern T8010D2D4 D_8010D2D4_6f55[];
-
 s32 func_8010A36C(u8 *a) {
     u8 *g;
     switch (a[5]) {
@@ -773,7 +772,6 @@ static inline s32 Step2(u8 *a)
     }
     return 0;
 }
-
 void func_8010B08C(u8 *a)
 {
     u8 *s;

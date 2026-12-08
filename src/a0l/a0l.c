@@ -1172,7 +1172,6 @@ typedef struct {
 #define C0(p) (*(u32 *)&(p)->r0)
 extern G4 *D_800BF544_d6ad;
 extern u32 *D_800ED8C8_065b;
-
 void func_8010BB64(void) {
     G4 *p = D_800BF544_d6ad;
     s32 y = (-(D_1F8000F0 * 2280)) >> 12;
@@ -1227,7 +1226,6 @@ void func_8010BB64(void) {
 }
 
 #define C0(p) (*(u32 *)&(p)->r0)
-
 void func_8010BCA8(void) {
     s32 y = (-(D_1F8000F0 * 2280)) >> 12;
     G4 *p = D_800BF544_d6ad;
@@ -2953,7 +2951,6 @@ void func_80110918(PartsOwner *a)
 #define UH(p, o) (*(u16 *)((u8 *)(p) + (o)))
 #define P(p, o) (*(u8 **)((u8 *)(p) + (o)))
 extern u16 D_1F80017C;
-
 void func_80110A44(u8 *a) {
     s32 pos[4];
     s16 *v;

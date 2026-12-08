@@ -5992,7 +5992,6 @@ typedef struct { s16 x, y, z; } SVecS;
 extern SVecS D_1F8000C0_2c0c;
 extern SVecS D_1F8000C8_8f67;
 void f_UpdateEvilPigBattleProjectile(u8 *a);
-
 u8 *f_SpawnEvilPigBattleProjectile(u8 *a, s32 kind, s32 dir)
 {
     u8 *p = func_8007A980(1, 2, 0);

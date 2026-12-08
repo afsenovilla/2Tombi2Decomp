@@ -4248,7 +4248,6 @@ extern s16 D_1F800164_d75f;
 #define Q_ldrgb(r0) __asm__ volatile("mtc2 %0, $6" : : "r"(r0))
 #define Q_dpcs() __asm__ volatile("nop;" "nop;" ".word 0x4A780010")
 #define Q_strgb2(r0) __asm__ volatile("swc2 $22, 0( %0 )" : : "r"(r0) : "memory")
-
 void func_801160A4(s32 x, s32 y, s32 z, u32 *c)
 {
     u8 *g = D_800E7E80;

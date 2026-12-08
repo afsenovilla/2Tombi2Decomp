@@ -2678,7 +2678,6 @@ extern s32 D_1F800088;
 extern s32 D_1F800090_3460;
 extern s32 D_80132DA0[];
 #define LDV0(r0) __asm__ volatile("lwc2	$0, 0( %0 );" "lwc2	$1, 4( %0 )" : : "r"(r0))
-
 void func_80114770(u8 *a)
 {
     u8 *b = a + 0x50;

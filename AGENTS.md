@@ -1004,3 +1004,29 @@ struct-member form of a cast access, regswap `member` toggles every one)
   insn after each branch (reorg).
 - Collision-list double loop (D_1F80013C / D_1F800148, counters D_1F800183 / D_1F800182): copy a0g func_8010959C,
   change the inner `switch (b[2])`.
+
+## Round 24 forms (2026-12-08)
+
+- Coordinator: agents stop early when their context fills; relaunch a fresh agent on the scope (with the first one's
+  notes.md) until the deadline. The brief asks for notes.md before stopping.
+- Register reuse = variable reuse: unrelated short-lived values in one a-register, results not tied to their dying
+  operand -> the author reused one local (a01 func_8010E8D8, 39 words -> 0). Cross-jumped tails: write the tail
+  twice with block-local temporaries.
+- Narrow 0 / 1 flags (`s8`) keep the `move v0,a2; beqz v0` copy. `a[N]++` shares an SImode constant with later
+  switch compares; `if (c) r = 1; else r = f();` stops cse reusing a switch value. Only the most recent store is
+  forwarded: a reload after a store means another store sat between them in the source.
+- Loop movables: gcc behaves as threshold 29 in loops with a call, minus 3 x savings per moved movable; insns that
+  vanish later (casts on arguments) still count. Biv elimination needs an index loop over a global array with its
+  own counter. A pointer local `e = &p[i]` inside the loop stops strength reduction.
+- MEM_IN_STRUCT: struct-member vs cast-scalar accesses decide cse reloads of global pointers and whether zero stores
+  float; for order-only diffs around stack stores use real structs, then `permlines.py --exhaustive`.
+- Assigning a base pointer early (or at its declaration) lengthens its range and lowers its register priority.
+- GTE particle spawners (func_800317CC): declare every scratchpad pointer (`s32 *p84 = &D_1F800084;` ...) and the
+  table at the top; their order decides which are rebuilt in the loop. `T *pd = &D;` just before the statement
+  before a call puts the argument's `lui` early. Two `mflo` of one product = two source expressions.
+- cse merges one symbol's address across an `if` without else; retail rebuilding it per block was reproduced with
+  distinct alias symbols of the same address (cause unknown). `d = e - -d` gives `addu d,e,d`.
+- A non-void function with bare `return;` keeps v0 live (no `lui v0` hoisted into an early-exit delay slot).
+- Pitfalls: ccheck can say OK with a `j` to the wrong label inside the function (only the link catches it);
+  typedef names reused across scratches clash at install (use per-function names); m2c's `extern M2C_UNK f;` must
+  be rewritten when f gets defined.

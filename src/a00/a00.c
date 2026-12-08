@@ -4888,7 +4888,6 @@ void f_UpdateFishermensTownSceneController(u8 *a) {
 }
 
 #define P(p, o) (*(u8 **)((u8 *)(p) + (o)))
-
 void f_UpdateCrabBasketRewardFlight(u8 *a)
 {
     u8 *b = P(a, 0x10);
@@ -10381,7 +10380,6 @@ typedef struct {
 } ChickParent;
 #define PAR(p) (*(ChickParent **)((u8 *)(p) + 0x10))
 s32 f_UpdateCarriedChickCollision(u8 *a);
-
 void f_UpdateCarriedChickFlight(u8 *a)
 {
     s32 r;
@@ -10459,7 +10457,6 @@ typedef struct {
     u8 *parts[8];
 } ChickNest;
 s32 f_UpdateCarriedChickCollision(u8 *a);
-
 void f_DeliverCarriedChickToNest(u8 *a)
 {
     ChickNest *b;
@@ -11615,7 +11612,6 @@ void f_HandleStuckFishhookLineActor(u8 *a) {
 }
 
 extern u8 D_800BF9D4;
-
 void f_HandlePigBallPickupActor(u8 *a)
 {
     s32 r;
@@ -15476,7 +15472,6 @@ static inline s32 DryingRackRelease(u8 *a)
     }
     return 0;
 }
-
 void f_UpdateDryingRackGrabHandle(u8 *a)
 {
     u8 *t = D_800E7E80;

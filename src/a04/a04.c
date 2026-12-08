@@ -2066,7 +2066,6 @@ INCLUDE_ASM("asm/a04/nonmatchings/a04", func_80111D60);
 extern s16 D_1F8000D0_2068[];
 extern u16 D_1F8000D0_fb20[];
 #define CW(c, o) (*(s32 *)((u8 *)(c) + (o)))
-
 void func_80111EC8(u8 *a)
 {
     u8 *g = D_800E7E80;

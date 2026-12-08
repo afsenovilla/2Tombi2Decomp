@@ -370,7 +370,6 @@ void func_8010A47C(void)
 }
 
 extern u8 D_800E7E80[];
-
 s32 func_8010A5F8(void)
 {
     u8 *a;
@@ -5127,7 +5126,6 @@ void func_80116778(u8 *a)
 typedef struct { u16 x, y, z; } V3_6ABC;
 typedef struct { s16 a, b, c, d; } E_6ABC;
 extern E_6ABC D_8012097C[];
-
 void func_80116ABC(u8 *a) {
     V3_6ABC cur;
     V3_6ABC p0;

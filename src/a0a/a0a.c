@@ -4303,7 +4303,6 @@ void func_80113904(u8 *a)
 extern s32 D_1F800084_8c7c;
 extern s32 D_8011C110;
 #define LDV0_5024(r0) __asm__ volatile("lwc2	$0, 44( %0 );" "lwc2	$1, 48( %0 )" : : "r"(r0))
-
 void func_80113A20(u8 *a)
 {
     s32 m = *(s32 *)(a + 0x34);
@@ -4360,7 +4359,6 @@ void func_80113AC0(u8 *a)
 typedef struct { s16 x, y, z, pad; } SVecL;
 extern s32 D_8011BFB0;
 #define LDV0(r0) __asm__ volatile("lwc2	$0, 0( %0 );" "lwc2	$1, 4( %0 )" : : "r"(r0))
-
 void func_80113B78(u8 *a)
 {
     SVecL v;
