@@ -14602,11 +14602,53 @@ void f_UpdatePopupDismissal(u8 *p)
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_ForcePromotePopupRequest);
+void f_RemoveOldestPopupDisplayEntry();
+
+void f_ForcePromotePopupRequest(Mgr_AP *m)
+{
+    Ent_AP *e;
+    s32 i;
+    s16 k;
+    s32 y;
+    s16 page;
+    u8 *src;
+
+    if (m->e[0].st == 2) {
+        ((void (*)())f_RemoveOldestPopupDisplayEntry)();
+    }
+    if (m->count >= 3) {
+        do {
+            f_RemoveOldestPopupDisplayEntry(m);
+        } while (0);
+    }
+    f_PromoteNextPopupRequest(m);
+    e = m->e;
+    k = m->count - 1;
+    y = k * 0x12 + 0x9E;
+    for (i = 0; i < m->count; i++, e++, k--, y -= 0x12) {
+        e->y = y;
+        e->idx = k;
+        page = (u8)k;
+        if (page >= e->pages) {
+            page = e->pages - 1;
+        }
+        src = e->req.src;
+        e->st = 0;
+        e->tm = 0;
+        e->next[0] = 0xFF;
+        if (src == 0) {
+            f_FormatPopupPayloadPage(e->text, e->req.tok, (s16)page);
+        } else {
+            f_CopyEncodedMessageSegment(e->text, f_FindEncodedMessagePage(src, (s16)page));
+        }
+    }
+    m->t = 0;
+    m->st = 2;
+}
 
 typedef struct { u16 *src; u16 entries[12]; u8 kind; u8 pad[3]; } PopReq_FA44;
 typedef struct { u8 pad[0xA]; s16 n; u8 pad2[0x1A4]; PopReq_FA44 req[8]; } PopBank_FA44;
-void f_ForcePromotePopupRequest(PopBank_FA44 *b);
+void f_ForcePromotePopupRequest(Mgr_AP *m);
 void f_ResetPopupRequest(PopupRequest *req);
 
 /* K&R definition: the narrow s16 / u8 parameters keep retail's register choice while matching the (u8 *, s32, s32) prototype above. */
