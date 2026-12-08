@@ -12391,7 +12391,56 @@ void f_InitializeClosedClamshellMainActor(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_8012FF00);
+typedef struct {
+    s16 x, y, z, p;
+} SV_4634;
+extern SV_4634 D_1F8000C0_d117;
+
+s32 func_8012FF00(u8 *a) {
+    u8 *o = P(a, 0x14);
+    switch (a[0x78]) {
+    case 0:
+        switch (UH(a, 0x72) & 0xF) {
+        case 0:
+            a[0x78] = 1;
+            break;
+        case 1:
+            a[0x78] = 2;
+            H(o, 0x4E) = -8;
+            H(o, 0x50) = -0x30;
+            func_80074590(0x17, 0xD, 0);
+            break;
+        case 2:
+            a[0x78] = 2;
+            H(o, 0x4E) = -0x10;
+            H(o, 0x50) = -0x2AA;
+            break;
+        }
+        break;
+    case 1:
+        H(o, 0x54) += 0xC;
+        if (H(o, 0x54) >= 0) {
+            H(o, 0x54) = 0;
+            func_80074590(0x18, 0x1A, 0);
+                if (UH(a, 0x72) & 0x80) {
+                    return 3;
+                }
+                return 1;
+        }
+        break;
+    case 2:
+        H(o, 0x54) += UH(o, 0x4E);
+        if (H(o, 0x50) >= H(o, 0x54)) {
+            H(o, 0x54) = UH(o, 0x50);
+            if (UH(a, 0x72) & 0x80) {
+                return 3;
+            }
+            return 1;
+        }
+        break;
+    }
+    return 0;
+}
 
 /* tools/dispatch.py draft of f_UpdateClosedClamshellQuestActor (a08, 0x2fc bytes): 3 inlined bodies
  * register maps (body -> here): 
