@@ -8170,7 +8170,89 @@ void f_UpdateCircusClownPostShowResponse(u8 *a) {
     func_8004190C(a);
 }
 
-INCLUDE_ASM("asm/a07/nonmatchings/a07", f_UpdateCircusClownInteriorSixDialogue);
+extern u8 D_80134CBC[];
+extern u8 D_801347D8[];
+
+void f_UpdateCircusClownInteriorSixDialogue(u8 *a) {
+    u8 *e;
+    switch (a[5]) {
+    case 0:
+        a[0] = 9;
+        a[0x7B] = 0x17;
+        a[0x28] |= 0x80;
+        func_80041718(a, 0x17, 0);
+        H(a,0x2E) = 0x8A8;
+        H(a,0x32) = -0xA88;
+        H(a,0x36) = 0x1480;
+        H(a,0x56) = 0x800;
+        a[6] = 0;
+        a[5]++;
+    case 1:
+        if (D_800BFA2C != 0) {
+            u8 *b;
+            func_80040D68(a, D_80134CBC);
+            b = a;
+            b[0x70] = 2;
+            b[6] = 0;
+            b[5] = 3;
+            func_8007778C(b);
+            return;
+        }
+        e = (u8 *)D_800BF808_c1f7;
+        if (e[0xE] == 0) return;
+        if (e[0xF] != 6) return;
+        func_8007778C(a);
+        if (a[0x2B] == 3) {
+            f_BeginCircusInteractionForResolvedState(1);
+            func_80040D68(a, D_800A3D18_ed09);
+            a[0] = 3;
+            a[0x70] = 2;
+            a[6] = 0;
+            a[5]++;
+        }
+        break;
+    case 2:
+        a[1] = 1;
+        func_80077E7C(a);
+        func_80041098(a);
+        if (a[0x70] == 0xFF) {
+            switch (a[6]) {
+            case 0:
+                if (f_CompleteUseTheSeesawEventIfResolved() == 0) {
+                    func_80040D68(a, D_8013F780);
+                } else {
+                    if (D_800BF8DC != 0) {
+                        a[0x7A] = 0x1A;
+                    } else {
+                        a[0x7A] = 0x18;
+                    }
+                    func_80040D68(a, D_801347D8);
+                }
+                a[0x70] = 2;
+                a[6]++;
+                break;
+            case 1:
+                if (func_80041438(a, 0x800, 0x100) != 0) {
+                    a[0] = 9;
+                    a[5] = 1;
+                }
+                break;
+            }
+        }
+        break;
+    case 3:
+        a[1] = 1;
+        func_80077E7C(a);
+        func_80041098(a);
+        if (a[0x70] == 0xFF) {
+            D_800BFA2E = 4;
+            a[0x5E] = 4;
+            a[5] = 0;
+        }
+        break;
+    }
+    func_8004190C(a);
+}
 
 extern u8 D_80134820[];
 
