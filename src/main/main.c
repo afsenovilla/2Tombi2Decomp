@@ -11938,7 +11938,66 @@ s32 f_RunScriptedActorAxisMovementCommand(u8 *a)
     return 0;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_RunScriptedActorInterpolatedMovementCommand);
+s32 f_RunScriptedActorInterpolatedMovementCommand(u8 *a)
+{
+    u8 *s = *(u8 **)(a + 0x6C);
+    s16 mode = U(s, 0xA);
+    s16 n;
+    s16 dz;
+
+    switch (a[0x78]) {
+    case 0:
+        n = H_f12c(a, 0x64) >> 8;
+        if (n == 0) {
+            n = 10;
+        }
+        dz = U(a, 0x76) - U(a, 0x36);
+        H_f12c(a, 0x48) = U(a, 0x72) - U(a, 0x2E);
+        H_f12c(a, 0x4A) = U(a, 0x74) - U(a, 0x32);
+        H_f12c(a, 0x4C) = dz;
+        H_f12c(a, 0x64) = (s16)SquareRoot0(dz * dz + H_f12c(a, 0x48) * H_f12c(a, 0x48)) / n;
+        if (H_f12c(a, 0x64) == 0) {
+            H_f12c(a, 0x64) = 1;
+        }
+        {
+            s32 q = 0x1000 / H_f12c(a, 0x64);
+
+            H_f12c(a, 0x44) = 0x1000;
+            H_f12c(a, 0x64) = q;
+        }
+        if (mode == -1) {
+            H_f12c(a, 0x56) = ratan2(-H_f12c(a, 0x4C), H_f12c(a, 0x48)) & 0xFFF;
+        } else if (mode == 0) {
+            a[0x78] = 2;
+            break;
+        }
+        H_f12c(a, 0x66) = ratan2(-H_f12c(a, 0x4C), H_f12c(a, 0x48)) & 0xFFF;
+        a[0x78]++;
+    case 1:
+        if (f_StepActorYawTowardAngle(a, H_f12c(a, 0x66), 0x100)) {
+            a[0x78]++;
+        }
+        if (mode == 1) {
+            return 0;
+        }
+    case 2:
+        U(a, 0x44) -= U(a, 0x64);
+        if (H_f12c(a, 0x44) <= 0) {
+            H_f12c(a, 0x44) = 0;
+        }
+        H_f12c(a, 0x2E) = U(s, 2) - (H_f12c(a, 0x44) * H_f12c(a, 0x48)) / 4096;
+        H_f12c(a, 0x32) = U(s, 4) - (H_f12c(a, 0x44) * H_f12c(a, 0x4A)) / 4096;
+        H_f12c(a, 0x36) = U(s, 6) - (H_f12c(a, 0x44) * H_f12c(a, 0x4C)) / 4096;
+        if (H_f12c(a, 0x44) == 0) {
+            return 1;
+        }
+        f_PlayActorMotionSoundAtFrame(a, a + 0x68, H_f12c(a, 0x6A));
+        break;
+    default:
+        return 0;
+    }
+    return 0;
+}
 
 #define H_d43e(o) (*(s16 *)(a + (o)))
 #define U_b590(o) (*(u16 *)(a + (o)))
