@@ -12601,7 +12601,47 @@ INCLUDE_ASM("asm/a05/nonmatchings/a05", func_80137BDC);
 
 INCLUDE_ASM("asm/a05/nonmatchings/a05", func_80137D6C);
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_80137F0C);
+typedef struct { s16 v[16]; } T187;
+extern T187 D_8010A18C;
+
+void func_80137F0C(u8 *a) {
+    T187 t = D_8010A18C;
+    s16 *p;
+    switch (a[4]) {
+    case 0:
+        a[3] = func_8009A450() & 3;
+        a[0x29] = 0;
+        if (a[3] >= 2) {
+            *(s32 *)(a + 0x50) = 0x303030;
+        } else {
+            *(s32 *)(a + 0x50) = 0x202020;
+        }
+        *(s32 *)(a + 0x54) = 0;
+        p = &t.v[a[3] * 4];
+        *(s32 *)(a + 0x2C) = *(s32 *)p;
+        *(s16 *)(a + 0x30) = p[2];
+        *(s16 *)(a + 0x48) = p[3];
+        *(s16 *)(a + 0x4A) = 0;
+        *(s32 *)(a + 0x4C) = 0;
+        a[4] = 1;
+        a[5] = 0xA;
+    case 1:
+        if (--a[5] == 0xFF || D_800BF9C6 >= 0x12) {
+            a[4] = 2;
+            break;
+        }
+        a[0x29] += 0x28;
+        if (a[0x29] > 0x78) {
+            a[0x29] = 0;
+        }
+        func_8002B278(a);
+        break;
+    case 2:
+    case 3:
+        func_8007A624(a);
+        break;
+    }
+}
 
 void func_801380EC(u8 *a)
 {
