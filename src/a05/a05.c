@@ -2417,7 +2417,51 @@ void f_DrawKujaraWashingLevelLabel(void *unused)
     func_80079374(0x80, 0x70, 0, buf, 4);
 }
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_801124FC);
+extern u8 D_800BF9BF;
+
+void func_801124FC(u8 *a) {
+    u8 *e = D_800E7E80;
+    switch (a[5]) {
+    case 0:
+        if (e[5] != 0x12) return;
+        a[5]++;
+        func_80042354(1, 1);
+        func_80054198(e);
+        D_800BF9BF = 1;
+        *(s16 *)(a + 0x60) = 0x3AEE;
+        *(s16 *)(a + 0x62) = -0x1B3F;
+        *(s16 *)(a + 0x64) = 0x1425;
+        return;
+    case 1:
+        if (func_80041438(e, 0x800, 0x100) != 0) {
+            { u8 *g = (u8 *)&D_800BF870; g[0x14F] |= 0x80; }
+            a[5]++;
+        }
+        *(u16 *)(a + 0x56) = *(u16 *)(e + 0x56);
+        break;
+    case 2:
+        if (D_800BF9BF & 0x80) break;
+        a[5]++;
+        break;
+    case 3:
+        if (func_80042728() == 0) break;
+        a[5]++;
+        break;
+    case 4:
+        if (func_8004B528(a, 0) != 1) break;
+        a[5]++;
+        func_8004ED94(0x36, 0x41);
+        D_800BF9BF = 2;
+        break;
+    case 5:
+        if (func_8004B528(a, 0) != 2) break;
+        a[4] = 3;
+        break;
+    }
+    func_8004BD64(a, 0, *(s32 *)(e + 0xDC), *(s32 *)(e + 0xD0), 0);
+    a[1] = 1;
+    func_80077EFC(a);
+}
 
 void func_801126C0(void *arg0) {
     u8 temp_v1;
@@ -2996,7 +3040,6 @@ s32 f_RunKujaraHotSpringInteraction(u8 *p) {
 
 extern u8 D_8014005C[];
 extern u8 D_8013BA8C[];
-extern u8 D_800BF9BF;
 extern u8 D_8013C83C[];
 static inline s32 hot_step(u8 *a)
 {
