@@ -30876,8 +30876,8 @@ void f_HandleAdventurersChestActor(u8 *a)
     u8 *r;
     u8 *o;
     u8 *c;
-    u8 *r_f;
-    __typeof__(D_800A4CEC[a[3]]) rs_l0;
+    u8 *res;
+    u16 yaw;
 
     switch (a[4]) {
     case 0:
@@ -30897,9 +30897,9 @@ void f_HandleAdventurersChestActor(u8 *a)
         *(s16 *)(a + 0x54) = 0;
         a[4]++;
         o = a;
-        rs_l0 = D_800A4CEC[a[3]];
+        yaw = D_800A4CEC[a[3]];
         *(s16 *)(o + 0x58) = 0;
-        *(s16 *)(o + 0x56) = rs_l0;
+        *(s16 *)(o + 0x56) = yaw;
         f_UpdateActorUnscaledModelTransforms(o);
         break;
     case 1:
@@ -30925,7 +30925,7 @@ void f_HandleAdventurersChestActor(u8 *a)
             }
             break;
         case 1:
-            r_f = (u8 *)f_IsEventPresentationComplete();
+            res = (u8 *)f_IsEventPresentationComplete();
             goto test;
         case 2:
             if (g_ButtonsPressedThisFrame & D_1F800174_de41) {
@@ -30943,10 +30943,10 @@ void f_HandleAdventurersChestActor(u8 *a)
                 a[5] = 0x63;
                 break;
             }
-            r_f = func_8007413C(a);
-            *(u8 **)(a + 0x14) = r_f;
+            res = func_8007413C(a);
+            *(u8 **)(a + 0x14) = res;
         test:
-            if (r_f != NULL) {
+            if (res != NULL) {
                 a[5]++;
             }
             break;
