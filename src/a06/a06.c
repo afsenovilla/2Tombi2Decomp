@@ -10278,7 +10278,54 @@ s32 func_80137E54(u8 *p)
     return 1;
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_80137EA4);
+typedef struct {
+    unsigned addr : 24;
+    unsigned len : 8;
+    u8 r0, g0, b0, code;
+} PrimTag;
+typedef struct {
+    u32 tag;
+    u8 r0, g0, b0, code;
+    s16 x0, y0;
+    u8 r1, g1, b1, p1;
+    s16 x1, y1;
+    u8 r2, g2, b2, p2;
+    s16 x2, y2;
+    u32 pad;
+} LineG3;
+typedef struct {
+    u32 tag;
+    u32 code[2];
+} DrMode;
+extern u8 *D_800BF544_37fb;
+extern u32 *D_800ED8C8_065b;
+#define primSetAddr(p, a) (((PrimTag *)(p))->addr = (u32)(a))
+#define primGetAddr(p) ((u32)((PrimTag *)(p))->addr)
+#define primAdd(ot, p) primSetAddr(p, primGetAddr(ot)), primSetAddr(ot, p)
+
+void func_80137EA4(s32 xy0, s32 xy1, s32 otz) {
+    LineG3 *p;
+    DrMode *q;
+
+    p = (LineG3 *)D_800BF544_37fb;
+    *(s32 *)&p->r0 = 0x8000;
+    *(s32 *)&p->r1 = 0xFF00;
+    ((PrimTag *)p)->len = 7;
+    ((PrimTag *)p)->code = 0x58;
+    p->pad = 0x55555555;
+    *(s32 *)&p->x0 = xy0;
+    *(s32 *)&p->x2 = xy1;
+    *(s32 *)&p->r2 = 0;
+    p->p2 = 0;
+    *(s32 *)&p->x1 = (xy0 + xy1) / 2;
+    ((PrimTag *)p)->code |= 2;
+    primAdd(D_800ED8C8_065b + otz, p);
+    D_800BF544_37fb += sizeof(LineG3);
+    q = (DrMode *)D_800BF544_37fb;
+    func_80083DE0(q, 0, 0, 0x120, 0);
+    primAdd(D_800ED8C8_065b + otz, q);
+    D_800BF544_37fb += sizeof(DrMode);
+}
 
 INCLUDE_ASM("asm/a06/nonmatchings/a06", func_80138000);
 
@@ -11783,7 +11830,6 @@ void func_8013CBA0(RECT16 *a) {
 }
 
 typedef struct { s16 m[3][3]; s32 t[3]; } Mat;
-extern u32 *D_800ED8C8_065b;
 extern Mat D_1F8000F8;
 void func_8013CD34(u8 *a)
 {
