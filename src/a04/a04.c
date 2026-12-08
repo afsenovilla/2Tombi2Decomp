@@ -3875,7 +3875,49 @@ void f_UpdateKujaraRanchAmbientAnimation(s32 mode) {
     }
 }
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", f_UpdateKujaraRanchSceneController);
+extern s32 func_80026AD0();
+
+void f_UpdateKujaraRanchSceneController(u8 *a) {
+    u8 *s;
+    s32 k;
+    switch (a[4]) {
+    case 0:
+        a[4] = 1;
+        f_SpawnKujaraRanchSceneActorsFromPlacementTable(a, 0);
+        func_800752B4(0);
+        s = D_800BF808_1760;
+        if (s[0xE] != 0 && s[0xF] == 1) {
+            a[3] = s[0xF] + 1;
+            f_SpawnKujaraRanchSceneActorsFromPlacementTable(a, 2);
+            a[5] = 3;
+            a[7] = 2;
+        }
+        f_UpdateKujaraRanchAmbientAnimation(0);
+        f_InitializeKujaraRanchUnpurifiedTextureVariants();
+        func_800310F4(0x500, 0);
+        func_800752B4(0);
+        k = 6;
+        if (D_800BF871 == 7) {
+            k = 0x1E;
+        }
+        func_8004D8D8(k, 0);
+        f_InitializeKujaraCircularRenderVertexTable();
+        break;
+    case 1:
+        func_80075D24(0x1FFF);
+        if (func_80026AD0(a) != 0) {
+            f_SpawnKujaraRanchSceneActorsFromPlacementTable(a, a[3]);
+        }
+        f_UpdateKujaraRanchAmbientAnimation(1);
+        func_80026A68(a);
+        break;
+    case 2:
+        break;
+    case 3:
+        func_8007ADD0(a);
+        break;
+    }
+}
 
 extern s32 func_8007778C();
 extern u8 D_1F800207_9c67;
