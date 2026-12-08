@@ -33734,7 +33734,54 @@ void f_HandleResidentMessageActor(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_SpawnScriptedPresentationActor);
+extern s16 *D_800ECF8C;
+void f_HandleScriptedPresentationActor();
+
+u8 *f_SpawnScriptedPresentationActor(s16 flags, s32 opts, s32 kind)
+{
+    u8 *a = f_AllocatePresentationActor(3);
+
+    if (a != 0) {
+        s16 *res;
+        u8 *base;
+        u8 *t;
+
+        *(void **)(a + 0x1C) = f_HandleScriptedPresentationActor;
+        a[0x47] = 0;
+        a[3] = kind;
+        *(s16 *)(a + 0x5C) = flags & 0xFFF;
+        a[0x28] |= 0x80;
+        if (flags & 0x6000) {
+            if (flags & 0x4000) {
+                *(s16 *)(a + 0xE) = 0;
+            } else {
+                *(s16 *)(a + 0xE) = 1;
+            }
+        } else {
+            *(s16 *)(a + 0xE) = -1;
+        }
+        if (flags & 0x1000) {
+            *(s16 *)(a + 0x44) = 1;
+        } else {
+            *(s16 *)(a + 0x44) = 0;
+        }
+        if (opts & 0x80) {
+            a[0xD] = 0xFF;
+        } else {
+            a[0xD] = 0;
+        }
+        *(s16 *)(a + 0x5E) = opts & 0x7F;
+        a[0x29] = 0xFF;
+        a[0x2B] = 0xFF;
+        res = D_800ECF8C;
+        base = (u8 *)res + 0x10;
+        t = base + res[0] * 4 + *(s32 *)(base + *(s16 *)(a + 0x5C) * 4) * 4;
+        *(u8 **)(a + 0x48) = t;
+        *(u8 **)(a + 0x4C) = *(u8 **)(a + 0x48) + 0x10;
+        *(u8 **)(a + 0x50) = *(u8 **)(a + 0x4C) + **(u16 **)(a + 0x48) * 4;
+    }
+    return a;
+}
 
 extern u16 *D_800ECF58_4c18[];
 void f_HandleMovementHintActor();
