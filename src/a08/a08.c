@@ -7066,7 +7066,37 @@ INCLUDE_ASM("asm/a08/nonmatchings/a08", f_RunWaterPigBagMechanismSequence);
 
 INCLUDE_ASM("asm/a08/nonmatchings/a08", f_UpdateWaterTempleMechanismActor);
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_801237A0);
+extern u8 D_800BFA43;
+
+void func_801237A0(u8 *a) {
+    func_8007778C(a);
+    switch (a[5]) {
+    case 0:
+        if (D_800BFA43 < 7) {
+            a[5] = 1;
+        } else {
+            a[5] = 0xA;
+        }
+        break;
+    case 1:
+        if (D_800BFA43 == 3) {
+            a[5] = 2;
+        }
+        break;
+    case 2:
+        if (D_800BFA43 != 3) {
+            a[5] = 0xA;
+            break;
+        }
+        if (a[3] == 1) {
+            H(a, 0x56) = UH(a, 0x56) - 0x10;
+        } else {
+            H(a, 0x56) = UH(a, 0x56) + 0x10;
+        }
+        H(a, 0x56) = UH(a, 0x56) & 0xFFF;
+        break;
+    }
+}
 
 s32 func_8012388C(void *arg0) {
     M2C_FIELD(arg0, u8 *, 0x47) = (u8) M2C_FIELD(arg0, u8 *, 0x72);
@@ -7102,7 +7132,6 @@ u8 *func_801238D0(void *a0, u8 a1)
 }
 
 #define UH(p, o) (*(u16 *)((u8 *)(p) + (o)))
-extern u8 D_800BFA43;
 void func_80123940(u8 *a)
 {
     if (D_800BF816 == 0) {
