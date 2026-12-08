@@ -7414,7 +7414,35 @@ s16 f_PullCapturedActorTowardAnemonePart(u8 *a)
     return 0;
 }
 
-INCLUDE_ASM("asm/a01/nonmatchings/a01", func_8011D754);
+void func_8011D754(u8 *a)
+{
+    u8 *o = P(a, 0x10);
+    s32 v;
+
+    v = -func_80083F50(H(P(a, 0xCC), 0xC));
+    H(a, 0x62) = (u32)(v * 5) >> 8;
+    v = func_80083E80(H(P(a, 0xCC), 0xC));
+    H(a, 0x60) = (u32)(v * 5) >> 8;
+    H(a, 0x64) = (-func_80083E80(H(a, 0x56)) * H(a, 0x60)) >> 12;
+    H(a, 0x60) = (func_80083F50(H(a, 0x56)) * H(a, 0x60)) >> 12;
+    H(o, 0x2E) = U(P(a, 0xCC), 0x2C) + H(a, 0x60) * 4;
+    H(o, 0x32) = U(P(a, 0xCC), 0x30) + H(a, 0x62) * 2;
+    H(o, 0x36) = U(P(a, 0xCC), 0x34) + H(a, 0x64) * 4;
+    H(o, 0x58) = U(P(a, 0xCC), 0xC);
+    if (o[3] & 0x80) {
+        func_800517F8(o);
+    } else {
+        func_800518FC(o);
+    }
+    if (U(o, 0xB8) > 0xA00) {
+        H(o, 0xB8) -= 0x80;
+        if (U(o, 0xB8) < 0xA00) {
+            H(o, 0xB8) = 0xA00;
+        }
+        H(o, 0xBA) = U(o, 0xB8);
+        H(o, 0xBC) = U(o, 0xB8);
+    }
+}
 
 void func_8011D8C8(u8 *a)
 {
