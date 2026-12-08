@@ -7145,7 +7145,50 @@ u8 *f_SpawnClosedClamshellLinkedActor(void *a0)
     return r;
 }
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_80124A94);
+typedef struct {
+    u16 v[4];
+} Box4;
+#define SH(o) (*(s16 *)(a + (o)))
+#define UH_1ff1(o) (*(u16 *)(a + (o)))
+extern Box4 D_80145674[];
+extern u8 D_801456A4[];
+extern u16 D_1F800162_b816;
+
+void func_80124A94(u8 *a) {
+    switch (a[4]) {
+    case 0:
+        a[4] = 1;
+        a[0] = 1;
+        a[8] = 0;
+        a[9] = 0;
+        a[0xB] = 0;
+        UH_1ff1(0x80) = D_80145674[a[3]].v[0];
+        UH_1ff1(0x82) = D_80145674[a[3]].v[1];
+        UH_1ff1(0x84) = D_80145674[a[3]].v[2];
+        UH_1ff1(0x86) = D_80145674[a[3]].v[3];
+        a[0x2A] = D_801456A4[a[3]];
+        a[0x2B] = 0;
+        if (func_8004766C(a) != 0) {
+            func_80049674(a);
+            UH_1ff1(0x60) = D_1F8001A0_b0de_1f9a;
+            UH_1ff1(0x56) = D_1F8001A0_b0de_1f9a;
+        }
+        UH_1ff1(0x7C) = 0;
+        UH_1ff1(0x7E) = 0;
+        break;
+    case 1:
+        if (D_800BF873 != 0) {
+            func_800779D0(a, 0, (s16)(D_1F800162_b816 - UH_1ff1(0x32)), 0);
+        } else {
+            func_8007778C(a);
+        }
+        break;
+    case 2:
+    case 3:
+        func_8007A624(a);
+        break;
+    }
+}
 
 typedef union {
     u8 b[0xC0];
@@ -13318,7 +13361,6 @@ s32 func_8013900C(void *a0)
     return func_8007778C(a0);
 }
 
-extern u16 D_1F800162_b816;
 extern s32 func_8013910C();
 s32 func_80139040(u8 *a)
 {
