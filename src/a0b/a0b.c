@@ -2858,7 +2858,48 @@ void func_80110540(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a0b/nonmatchings/a0b", func_801106A4);
+typedef struct { s16 x, y, z, pad; } SVec06a4;
+typedef struct { u8 x, y, z; s8 t; } Pt06a4;
+extern s32 D_1F800084_8c7c;
+extern s32 D_1F800088;
+extern u8 D_8011A8DC[];
+#define LDV0(r0) __asm__ volatile("lwc2	$0, 0( %0 );" "lwc2	$1, 4( %0 )" : : "r"(r0))
+
+void func_801106A4(u8 *a)
+{
+    SVec06a4 v;
+    s32 *p84 = &D_1F800084_8c7c;
+    s32 *p88 = &D_1F800088;
+    u8 *tbl = D_8011A8DC;
+    s32 i;
+    s32 k;
+    Pt06a4 *b;
+    s32 t;
+    s32 *p90;
+
+    func_800329E0(6);
+    p90 = &D_1F800090;
+    b = (Pt06a4 *)(a + 0x50);
+    gte_ldfcdir(0, 0, 0);
+    i = 0;
+    k = 0x80;
+    *p90 = 0;
+    for (; i < 14; i++) {
+        if (b[i].t >= 0) {
+            v.x = *(u16 *)(a + 0x2C) + ((s8)b[i].x << 1);
+            v.y = *(u16 *)(a + 0x2E) + ((s8)b[i].y << 1);
+            v.z = *(u16 *)(a + 0x30) + ((s8)b[i].z << 1);
+            LDV0(&v);
+            if (func_800317CC(*(s16 *)(a + 0x32)) == 0) {
+                t = (*p84 * k) >> 8;
+                *p88 = t;
+                *p84 = t;
+                func_800328BC(a, tbl + (b[i].t << 3));
+            }
+        }
+        k += 0x10;
+    }
+}
 
 typedef struct { u8 t; s8 st; u8 pad[2]; s32 w; } RingSlot;
 typedef struct { s16 x, y, z, pad; } SV4;
@@ -3214,7 +3255,6 @@ void func_80111770(u8 *a)
 #define gte_ldfcdir(r0, r1, r2) __asm__ volatile("ctc2	%0, $21;" "ctc2	%1, $22;" "ctc2	%2, $23" : : "r"(r0), "r"(r1), "r"(r2))
 #define gte_ldv0m(p) __asm__ volatile("lwc2	$0, %0;" "lwc2	$1, %1" : : "m"(((s32 *)(p))[0]), "m"(((s32 *)(p))[1]))
 extern s32 D_1F800084[];
-extern s32 D_1F800088;
 extern s32 D_1F800090_81f3[];
 extern u8 D_8011BFA0[];
 extern u8 D_8011BF58[];
