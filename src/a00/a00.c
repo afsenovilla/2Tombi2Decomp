@@ -7886,7 +7886,36 @@ void f_UpdateFeedChicksNpcPresence(u8 *a) {
     }
 }
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_UpdateFeedChicksTriggerEffect);
+extern u8 D_800E7EA9;
+
+void f_UpdateFeedChicksTriggerEffect(u8 *a)
+{
+    if ((u32)W_d1fb(a, 0x2C) > 0x64) {
+        if (D_800E7EA9 == 0x81) {
+            W_d1fb(a, 0x2C) = 0;
+        }
+        return;
+    }
+    if (W_d1fb(a, 0x28) == 0) {
+        if (D_800E7E80[0x2A] == 3 && D_1F800137 == 0 && (u16)(D_1F800162 + 0x9C3) <= 0x3E8 &&
+            U(D_800E7E80, 4) == 0x1401) {
+            W_d1fb(a, 0x28) = func_8007E038(0x66, 2);
+            W_d1fb(a, 0x2C) = 0x46;
+        }
+    } else {
+        if (D_1F800162 < -0x9C3) {
+            W_d1fb(a, 0x2C) = 0;
+        }
+        if (D_800E7EA9 == 0x81) {
+            W_d1fb(a, 0x2C) = 0;
+        }
+        W_d1fb(a, 0x2C)--;
+        if ((u32)W_d1fb(a, 0x2C) > 0x64) {
+            (*(u8 **)(a + 0x28))[4] = 2;
+            W_d1fb(a, 0x28) = 0;
+        }
+    }
+}
 
 s16 f_GetFeedChicksActorTurnStep(u8 *a, s16 k) {
     s32 m = k << 5;
