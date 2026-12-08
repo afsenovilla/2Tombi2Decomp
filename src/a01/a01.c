@@ -1929,7 +1929,76 @@ void func_8010F240(void)
     }
 }
 
-INCLUDE_ASM("asm/a01/nonmatchings/a01", func_8010F40C);
+void func_8010F40C(u8 *a)
+{
+    u8 **l = D_1F80013C;
+    u8 *p;
+    s32 r;
+
+    D_1F800182_5650 = D_1F800144_5a89;
+    while (D_1F800182_5650 != 0) {
+        p = *l;
+        D_1F800182_5650--;
+        l++;
+        if (p[0] & 1) {
+            if (p[0xC] == 9) {
+                if (!(H(a, 0x17E) & 0x8200)) {
+                    func_8010E4B0(a, p);
+                }
+            } else {
+                switch (p[2]) {
+                case 11:
+                    func_8010E6BC(a, p);
+                    break;
+                case 0:
+                    r = func_8001F40C(a, p, 1);
+                    if (r >= 0) {
+                        if (a[0x164] == 0xC) {
+                            func_8001FF7C(a, p, r, 4);
+                        } else if (p[3] == 3 || p[3] == 4) {
+                            func_8001FF7C(a, p, r, 2);
+                        } else {
+                            func_8001FF7C(a, p, r, 1);
+                        }
+                    }
+                    break;
+                case 16:
+                    func_8010E338(a, p);
+                    break;
+                case 8:
+                    func_800205CC(a, p);
+                    break;
+                case 17:
+                    func_8010D188(a, p);
+                    break;
+                case 18:
+                    func_8010D90C(a, p);
+                    break;
+                case 30:
+                    if (!(U(a, 0x17E) & 0x200)) {
+                        if (func_8001F830(a, p) != 0) {
+                            func_80058304(a, 1);
+                            if (D_800BFAD6 == 0) {
+                                a[0x2B] = D_1F80009C >> 4;
+                                func_80022D08(a, p, 1, 1);
+                            }
+                        }
+                    }
+                    break;
+                case 33:
+                    func_8010E0C4(a, p);
+                    break;
+                case 25:
+                    func_8010E1E8(a, p);
+                    break;
+                case 86:
+                    func_80020364(a, p, 0);
+                    break;
+                }
+            }
+        }
+    }
+}
 
 /* func_801103C0, inlined */
 static inline void inl_801103C0(u8 *a, u8 *b) {
