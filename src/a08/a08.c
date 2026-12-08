@@ -12980,7 +12980,52 @@ s32 func_80137500(u8 *a)
     return 2;
 }
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_801375D4);
+s32 func_801375D4(u8 *a) {
+    s16 v;
+    s16 dx, dz;
+    s32 x, y, z;
+    u16 t;
+
+    if (a[0xBE] == 0) {
+        v = UH_1ff1(0x44);
+    } else {
+        v = -UH_1ff1(0x44);
+    }
+    SW(0x2C) += SH(0x48) * v;
+    SW(0x30) += SH(0x4A) * v;
+    SW(0x34) += SH(0x4C) * v;
+    SH(0x32) += 8;
+    func_8004766C(a);
+    if (a[3] != 3) {
+        {
+            s16 k;
+            if (SH(0x44) > 0) {
+                k = 0x12C;
+            } else {
+                k = -0x12C;
+            }
+            v = func_8004954C(a, k, 0x12C);
+        }
+    } else {
+        dx = UH_1ff1(0x7C) - UH_1ff1(0x2E);
+        dz = UH_1ff1(0x7E) - UH_1ff1(0x36);
+        if (dx * dx + dz * dz > 0x40000) {
+            v = (u32)(v * dx) >> 31;
+        } else {
+            v = 0;
+        }
+    }
+    func_80049250(a, 0, 0x212);
+    func_80049674(a);
+    t = *(u16 *)D_1F8001A0;
+    SH(0x60) = t;
+    if (a[0xBE] == 0) {
+        SH(0x56) = t;
+    } else {
+        SH(0x56) = (t + 0x800) & 0xFFF;
+    }
+    return v;
+}
 
 void func_80137780(u8 *a)
 {
