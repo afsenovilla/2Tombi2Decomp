@@ -1141,7 +1141,31 @@ void func_8010F614(u8 *a, u8 *b)
     }
 }
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_8010F6A4);
+#define UH(p, o) (*(u16 *)((u8 *)(p) + (o)))
+#define W_d1fb(p, o) (*(s32 *)((u8 *)(p) + (o)))
+#define P(p, o) (*(u8 **)((u8 *)(p) + (o)))
+extern s32 func_8001F40C();
+extern s32 func_80077768();
+
+void func_8010F6A4(u8 *a, u8 *b) {
+    s32 r = func_8001F40C(a, b, 1);
+    if (r < 0) {
+        return;
+    }
+    if (b[0x5E] != 0) {
+        s32 *p;
+        if (UH(a, 0x17E) & 0x200) {
+            return;
+        }
+        p = &D_1F80009C;
+        b[0x5F] = func_80077768((s16)(*(u16 *)p + 0x800), H(b, 0x60), 1) + 2;
+        a[0x2B] = *p >> 4;
+        func_80022D08(a, b, 1, 0);
+    } else {
+        b[0x5F] = func_80077768((s16)(*(u16 *)&D_1F80009C + 0x800), H(b, 0x60), 1) + 2;
+        func_8001FF7C(a, b, r, 1);
+    }
+}
 
 void func_8010F790(void *a0, u8 *a1)
 {
