@@ -11035,7 +11035,82 @@ void f_UpdateMythicalTowerEntranceEffect(u8 *a) {
     }
 }
 
-INCLUDE_ASM("asm/a01/nonmatchings/a01", func_80126608);
+#define F(p, o) (*(void (**)())((u8 *)(p) + (o)))
+extern u8 *func_8007A980();
+void func_80126D50(u8 *a);
+void func_801273AC(void *arg0);
+void f_UpdatePipeAreaInteractiveSceneryActor();
+
+void func_80126608(u8 *a0)
+{
+    u8 *a = a0;
+    u8 *p;
+    u8 *q;
+    u8 *r;
+    u8 *t;
+
+    if (a[2] == 0x13) {
+        p = func_8007A980(2, 4, 0);
+        if (p == NULL) {
+            return;
+        }
+        F(p, 0x1C) = func_80126D50;
+    } else {
+        p = func_8007A980(2, 3, 1);
+        if (p == NULL) {
+            return;
+        }
+        F(p, 0x1C) = func_801273AC;
+    }
+    p[2] = a[2];
+    p[3] = a[3];
+    p[0x47] = 1;
+    p[0x2A] = a[0x2A];
+    q = func_8007A980(1, 4, 0);
+    if (q == NULL) {
+        return;
+    }
+    F(q, 0x1C) = f_UpdatePipeAreaInteractiveSceneryActor;
+    q[2] = 0x17;
+    q[3] = a[3];
+    q[0x47] = 0;
+    q[0x2A] = a[0x2A];
+    r = func_8007A980(1, 4, 0);
+    if (r == NULL) {
+        return;
+    }
+    F(r, 0x1C) = f_UpdatePipeAreaInteractiveSceneryActor;
+    r[2] = 0x17;
+    r[3] = a[3];
+    r[0x47] = 1;
+    r[0x2A] = a[0x2A];
+    if (a[3] == 0 || a[3] == 4) {
+        t = func_8007A980(1, 4, 0);
+    } else {
+        t = func_8007A980(1, 3, 1);
+    }
+    if (t == NULL) {
+        return;
+    }
+    F(t, 0x1C) = f_UpdatePipeAreaInteractiveSceneryActor;
+    t[2] = 0x17;
+    t[3] = a[3];
+    t[0x47] = 2;
+    t[0x2A] = a[0x2A];
+    P(a, 0x10) = p;
+    P(p, 0x10) = a;
+    P(a, 0x14) = q;
+    P(p, 0x14) = r;
+    P(q, 0x10) = a;
+    P(r, 0x10) = p;
+    P(t, 0x10) = r;
+    P(t, 0x14) = q;
+    P(t, 0x3C) = p;
+    P(q, 0x14) = r;
+    P(q, 0x3C) = t;
+    P(r, 0x14) = q;
+    P(r, 0x3C) = t;
+}
 
 extern u16 D_1F8000F2;
 
