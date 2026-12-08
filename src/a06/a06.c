@@ -6524,7 +6524,71 @@ void f_RunLaughingDoorEntranceTransition(u8 *a) {
     }
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", f_RunCryingDoorEntranceTransition);
+void f_RunCryingDoorEntranceTransition(u8 *a) {
+    u8 *e = D_800E7E80;
+    switch (a[5]) {
+    case 0:
+        if (e[0x2A] != a[0x2A]) break;
+        if (e[5] != 0) break;
+        a[5]++;
+        D_1F800137 = 2;
+        break;
+    case 1:
+        if (e[0x17B] != 0) break;
+        func_80040B48(0x57);
+        if (e[0x174] & 1) {
+            a[5] = 5;
+            e[5] = 0x38;
+            e[6] = 2;
+        } else if (e[0x174] & 2) {
+            a[5] = 2;
+            e[5] = 0x39;
+            e[6] = 2;
+        } else {
+            a[5] = 6;
+        }
+        break;
+    case 2:
+        if (D_800BF80E == 0) break;
+        a[5]++;
+        func_80074590(0x85, 0, 0);
+        func_8004ED94(0x50, 0x41);
+        break;
+    case 3:
+        a[0x29] = 1;
+        a[5]++;
+        D_800BF81F_4c28 = (1 - a[0x5F]) << 4;
+    case 4:
+        if (func_80073328(a) != 0) {
+            a[5] = 7;
+        }
+        break;
+    case 5:
+        if (D_800BF80E == 0) break;
+        a[5]++;
+        break;
+    case 6:
+        if (D_800BF873 == 0) {
+            func_8004ED94(0x51, 0x41);
+            func_80074590(0x19, 0, 0);
+        }
+        a[5]++;
+        e[4] = 4;
+        e[5] = 0x24;
+        e[6] = 0;
+        {
+        u8 t = a[0x5F];
+        D_1F800137 = 0;
+        D_800BF81F_4c28 = t << 4;
+        }
+        break;
+    case 7:
+        if (e[0x2A] != a[0x2A]) {
+            a[5] = 0;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/a06/nonmatchings/a06", f_RunCryingDoorPersistentInteriorTransition);
 
@@ -6804,7 +6868,7 @@ void func_8012070C(void) {
 }
 
 void func_8012072C(void) {
-    f_RunCryingDoorEntranceTransition();
+    ((void (*)())f_RunCryingDoorEntranceTransition)();
 }
 
 void func_8012074C(void) {
