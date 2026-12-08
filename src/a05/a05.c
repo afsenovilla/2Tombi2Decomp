@@ -6427,7 +6427,32 @@ u8 func_8011EC58(u8 *a, s32 k)
     return a[0x29];
 }
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8011ECEC);
+#define P(p, o) (*(u8 **)((u8 *)(p) + (o)))
+extern s32 func_8012B118();
+extern s32 func_80049250();
+
+void func_8011ECEC(u8 *a) {
+    if (D_800BF816 == 0) {
+        func_8007778C(a);
+        if (func_8012B118(a) != 0) {
+            if (!(a[0x29] & 0x80)) {
+                UH(a, 0x32) += 0x10;
+                func_8004766C(a);
+                if (func_80049250(a, 0, (s16)(UH(a, 0x86) - UH(a, 0x84))) == 1) {
+                    a[0x29] |= 0x40;
+                }
+            }
+            if (a[0x29] == 0) {
+                func_80041768(a, 3, 4);
+            } else {
+                func_80041768(a, 0, 4);
+            }
+        }
+    }
+    func_800518FC(a);
+    a[0x29] = 0;
+    a[0x5F] = 0;
+}
 
 INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8011EDCC);
 
@@ -7636,7 +7661,6 @@ u8 func_8012640C(u8 *a, s32 b)
 }
 
 #define P(p, o) (*(u8 **)((u8 *)(p) + (o)))
-extern s32 func_80049250();
 
 u8 func_801264D0(u8 *a) {
     u16 x, y;
