@@ -10535,7 +10535,52 @@ INCLUDE_ASM("asm/a04/nonmatchings/a04", f_InitializeBigIcePigActor);
 
 INCLUDE_ASM("asm/a04/nonmatchings/a04", f_SelectBigIcePigAction);
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", f_UpdateBigIcePigPlaneTurn);
+void f_UpdateBigIcePigPlaneTurn(u8 *a) {
+    s32 r;
+    switch (a[6]) {
+    case 0:
+        SH(0x62) = 0;
+        SH(0x58) = 0;
+        if (a[0xBE] == 0) {
+            SH(0x64) = UH_1ff1(0x60) + 0x800;
+        } else {
+            SH(0x64) = UH_1ff1(0x60);
+        }
+        UH_1ff1(0x64) &= 0xFFF;
+        func_80041768(a, 2, 8);
+        a[6]++;
+        break;
+    case 1:
+        SH(0x56) = func_800776F8(SH(0x64), SH(0x56), 0x60);
+        if (SH(0x64) == SH(0x56)) {
+            SH(0x64) = -1;
+            a[0xBE] = 1 - a[0xBE];
+            SH(0x32) += 8;
+            if (func_8004766C(a) != 0) {
+                if (a[0x29] == 0) {
+                    r = func_80049250(a, 0, (s16)(UH_1ff1(0x86) - UH_1ff1(0x84)));
+                    a[0x29] = r;
+                    if ((r & 0xFF) && (r & 1)) {
+                        a[0x29] = r | 0x80;
+                    }
+                }
+                if (a[0x29] & 0x80) {
+                    func_80049674(a);
+                    SH(0x62) = (u16)D_1F8001A2;
+                } else {
+                    func_80049760(a);
+                    SH(0x62) = 0;
+                }
+                SH(0x60) = (u16)D_1F8001A0;
+            }
+            func_8004130C(a, 1);
+            func_80041768(a, 0, 8);
+            a[6] = 0;
+            a[5] = 0;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/a04/nonmatchings/a04", f_AimBigIcePigIceProjectile);
 
