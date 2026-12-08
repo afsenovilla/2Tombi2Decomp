@@ -22052,7 +22052,94 @@ void f_UpdateTombaDefaultAction(void *arg0) {
     func_80112B50();
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_UpdateTombaDefaultGroundAction);
+#define H_dga(a, o) (*(s16 *)((a) + (o)))
+s32 f_AdvanceActorSkeletalAnimation();
+
+void f_UpdateTombaDefaultGroundAction(u8 *a)
+{
+    s32 r;
+    s32 e;
+    s32 k; s32 p;
+
+    r = 0;
+    switch (a[6]) {
+    case 0:
+        H_dga(a, 0x44) = 0;
+        if (a[0x165] != 0) {
+            f_SetTombaAnimationIfChanged(a, 0x11, 4);
+        } else {
+            f_SetTombaAnimationIfChanged(a, 2, 4);
+        }
+        H_dga(a, 0x14E) = 0;
+        a[7] = 0;
+        a[6]++;
+    case 1:
+    case 2:
+    case 3:
+        f_ReadTombaDirectionalInput(a, 1);
+        f_UpdateTombaHorizontalMovementSpeed(a, a[0x14A]);
+        f_AdvanceTombaAlongMovementVector(a, 0);
+        f_UpdateTombaMovementOrientation(a);
+        H_dga(a, 0x32) += 8;
+        f_ResolveTombaGroundTerrainContact(a);
+        if (f_TryStartTombaContactAction(a) == 0) {
+            r = f_ProcessTombaActionAndJumpInput(a);
+            if (r == 0 && f_TryStartTombaDirectionalPlaneAction(a) == 0) {
+                if (a[0x14A] & 2) {
+                    if ((u8)D_1F800137[0] == 0) {
+                        e = f_AdvanceActorSkeletalAnimation(a);
+                        if (a[0x165] != 0) {
+                            f_SetTombaAnimationIfChanged(a, 0x11, 2);
+                        } else {
+                            if (a[0x46] == 0x11) {
+                                f_SetTombaAnimationIfChanged(a, 2, 2);
+                            }
+                            f_UpdateTombaIdleAnimationSequence(a, e);
+                        }
+                    } else {
+                        f_SetTombaAnimationIfChanged(a, 2, 4);
+                        f_AdvanceActorSkeletalAnimation(a);
+                    }
+                } else {
+                    a[5] = 1;
+                    a[6] = 0;
+                    if (a[0x46] == 2) {
+                        f_UpdateTombaGroundMovementAnimation(a, 4);
+                    } else {
+                        f_UpdateTombaGroundMovementAnimation(a, 1);
+                    }
+                    f_SpawnTombaTerrainContactEffect(a, a + 0x2C, 0);
+                }
+            }
+        }
+        if (a[0x29] & 0x80) {
+            if (a[0x16B] == 0 && (u8)D_1F800137[0] == 0 && a[6] == 1) {
+                k = 0x39;
+                if (f_ClassifyActorTerrainAlongFacing(a, k, (p = (H_dga(a, 0x4A) * k) >> 8, p += *(u16 *)(a + 0x62), (s16)p)) == 0) {
+                    if (H_dga(a, 0x32) - (s16)D_1F8001A4 < -0x1F4) {
+                        if (*(s32 *)D_1F80008C != D_1F800212 && a[5] == 0) {
+                            H_dga(a, 0x40) = 0;
+                            f_PlaySoundEffect(0x25, 0, 0);
+                            f_SetTombaAnimationIfChanged(a, 0x70, 0);
+                            a[6] = 2;
+                            a[7] = 7;
+                        }
+                    }
+                }
+                D_1F800212 = *(u16 *)D_1F80008C;
+            }
+            if (f_TryStartTombaTerrainPlaneTransition(a) == 0 && r == 0) {
+                f_TryStartTombaContactPlaneSwitch(a);
+            }
+        }
+        break;
+    }
+    f_UpdateTombaModelOrientationFromFacing(a);
+    f_UpdateTombaLostGroundSupportMotion(a, 0);
+    if (a[5] < 2 && a[0x29] != 0) {
+        D_800BF81E = 1;
+    }
+}
 
 s32 f_AdvanceActorSkeletalAnimation();
 void f_UpdateTombaGroundMovementAction(u8 *a)
