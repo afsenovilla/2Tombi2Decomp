@@ -10103,7 +10103,35 @@ s32 func_8003F7D8(u8 *p, u8 *v, s32 *flag)
     return otz;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", func_8003F898);
+typedef struct { s16 vx, vy, vz, pad; } SV898;
+#define W_d1fb(p, o) (*(s32 *)((u8 *)(p) + (o)))
+
+void func_8003F898(u8 *a)
+{
+    u8 prim[0x28];
+    SV898 v[4];
+    s16 *p = *(s16 **)(a + 0x38);
+
+    if (p != 0) {
+        f_ApplyActorSpriteUvOrientation(prim, *(u8 * volatile *)(a + 0x3C) + *(s16 *)(*(u8 * volatile *)(a + 0x3C) + (*p << 2) + 2), 0);
+        prim[7] = 0x2D;
+        v[0].vx = U(a, 0x60);
+        v[0].vy = U(a, 0x62);
+        v[0].vz = U(a, 0x64);
+        v[1].vx = U(a, 0x66);
+        v[1].vy = U(a, 0x68);
+        v[1].vz = U(a, 0x6A);
+        v[2].vx = U(a, 0x6C);
+        v[2].vy = U(a, 0x6E);
+        v[2].vz = U(a, 0x70);
+        v[3].vx = U(a, 0x72);
+        v[3].vy = U(a, 0x74);
+        v[3].vz = U(a, 0x76);
+        SetRotMatrix(D_1F8000F8);
+        SetTransMatrix(D_1F8000F8);
+        f_ProjectAndQueueFourVertexPrimitive(prim, v, 0x10);
+    }
+}
 
 extern M2C_UNK D_800F2418;
 void func_8003F9A8(void) {
