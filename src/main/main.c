@@ -10274,7 +10274,195 @@ s32 func_80040410(u8 *a, u8 k)
     return 1;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_HandlePersistentChestActor);
+extern u8 src_RedKeyItem;
+void func_8003FE00();
+s32 f_TestAndQueueActorForRender();
+
+void f_HandlePersistentChestActor(u8 *a)
+{
+    u8 *c;
+    u8 *g;
+    s32 r;
+
+    switch (a[4]) {
+    case 0:
+        switch (a[5]) {
+        case 0:
+            if (func_80040410(a, a[3]) != 0) {
+                a[5]++;
+            }
+            *(s16 *)(a + 0x80) = 0x40;
+            *(s16 *)(a + 0x82) = 0x80;
+            a[0x29] = 0;
+            a[0x2B] = 0;
+            a[0x5F] = 0;
+            *(s16 *)(a + 0x84) = 0x96;
+            *(s16 *)(a + 0x86) = 0x96;
+            a[0x46] = 0;
+            break;
+        case 1:
+            switch (a[0x5E]) {
+            case 0:
+                func_8003FBC4(a);
+                break;
+            case 1:
+                func_8003FC00(a);
+                break;
+            case 2:
+                func_801286F4(a);
+                break;
+            case 3:
+                break;
+            case 4:
+                func_8003FC78(a);
+                break;
+            case 5:
+                func_80120188(a);
+                break;
+            case 6:
+                if (func_8003FC8C(a) == 0) {
+                    return;
+                }
+                break;
+            case 7:
+                if (func_801146E8(a) == 0) {
+                    return;
+                }
+                break;
+            }
+            a[4] = 1;
+            a[5] = 0;
+            a[0] = 1;
+            a[0x29] = 0;
+            break;
+        }
+        break;
+    case 1:
+        c = src_CurrentArea;
+        if (c[0] == 0x12) {
+            if (c[0x1E9] == 0) {
+                break;
+            }
+        } else if (c[0] == 6 && c[1] == 0x13) {
+            break;
+        }
+        switch (a[5]) {
+        case 0:
+            func_8003FD10(a);
+            break;
+        case 1:
+            func_8003FED8(a);
+            break;
+        case 2:
+            f_UpdatePersistentChestOpeningAndSpawnDrop(a);
+            break;
+        case 3:
+            func_8004022C(a);
+            break;
+        case 4:
+            func_80040390(a);
+            break;
+        case 5:
+            func_80114934(a);
+            break;
+        }
+        switch (a[0x5E]) {
+        case 7:
+            func_8012B118(a);
+        case 0:
+        case 1:
+        case 3:
+        case 4:
+        case 6:
+            g = src_StartMenuIndex;
+            if (g[0xE] != 0 && g[0xF] == *(s16 *)(a + 0x6A)) {
+                if (!(a[0x28] & 0x80)) {
+                    break;
+                }
+                a[1] = 1;
+                f_QueueClass2Or9ActorForRender(a);
+            } else {
+                if (a[0x28] & 0x80) {
+                    break;
+                }
+                if (src_CurrentArea[0] == 8) {
+                    r = func_8012E168(a);
+                } else {
+                    r = f_TestAndQueueActorForRender(a);
+                }
+                if (r == 0) {
+                    break;
+                }
+            }
+            f_UpdateActorUnscaledModelTransforms(a);
+            break;
+        case 2:
+            a[1] = (*(u8 **)(a + 0x10))[1];
+            if (a[1] != 0) {
+                func_8012866C(a);
+                f_QueueClass2Or9ActorForRender(a);
+            }
+            break;
+        case 5:
+            func_801201E0(a);
+            break;
+        }
+        a[0x29] = 0;
+        a[0x5F] = 0;
+        break;
+    case 2:
+        switch (a[5]) {
+        case 0:
+        case 4:
+            break;
+        case 1:
+            if (a[3] == 0 && src_RedKeyItem == 0) {
+                f_StartEvent(0x38);
+            }
+            if (a[0x5E] == 2) {
+                (*(u8 **)(a + 0x10))[0x5E] = 1;
+            }
+            break;
+        case 2:
+            ((void (*)())func_8003FE00)(a);
+            break;
+        case 3:
+            func_8003FED8(a);
+            break;
+        }
+        if (a[0x5E] == 2) {
+            a[1] = (*(u8 **)(a + 0x10))[1];
+            func_8012866C(a);
+            f_QueueClass2Or9ActorForRender(a);
+            break;
+        }
+        g = src_StartMenuIndex;
+        if (g[0xE] != 0 && g[0xF] == *(s16 *)(a + 0x6A)) {
+            if (!(a[0x28] & 0x80)) {
+                break;
+            }
+            a[1] = 1;
+            f_QueueClass2Or9ActorForRender(a);
+        } else {
+            if (a[0x28] & 0x80) {
+                break;
+            }
+            if (src_CurrentArea[0] == 8) {
+                r = func_8012E168(a);
+            } else {
+                r = f_TestAndQueueActorForRender(a);
+            }
+            if (r == 0) {
+                break;
+            }
+        }
+        f_UpdateActorUnscaledModelTransforms(a);
+        break;
+    case 3:
+        f_DestroyActor(a);
+        break;
+    }
+}
 
 s32 f_GetEventAPReward(s32 event, s32 low)
 {
