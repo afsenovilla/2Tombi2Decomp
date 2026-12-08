@@ -5553,7 +5553,55 @@ void f_RunWaterTempleMode6InteriorTransition(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", f_RunWaterTempleDustEntranceTransition);
+typedef struct { s16 pad0, a, pad1, b, pad2, c; } V175;
+extern s8 D_800BF81F;
+#define U(p,o) (*(u16 *)((u8 *)(p) + (o)))
+
+void f_RunWaterTempleDustEntranceTransition(u8 *a) {
+    V175 v;
+    u8 *e = D_800E7E80;
+    u8 *g = D_800BF808;
+    if (g[0xE] != 0 && g[0xF] == a[3]) {
+        U(a,0x36) = U(a,0x8C) - 0x48;
+    } else {
+        U(a,0x36) = U(a,0x8C);
+    }
+    switch (a[5]) {
+    case 0:
+        if (e[0x2A] != a[0x2A]) break;
+        if (e[5] != 0) break;
+        a[5] = 1;
+        D_1F800137 = 2;
+        v.a = U(e,0x2E);
+        if (e[0x174] & 4) {
+            v.b = U(e,0x32) - 0x50;
+        } else {
+            v.b = U(e,0x32) - 0x8C;
+        }
+        v.c = U(e,0x36);
+        func_8003116C(8, &v, -0x1E);
+        v.b = U(e,0x32);
+        v.a = U(e,0x2E) - 0x3C;
+        func_8003116C(8, &v, -0x1E);
+        v.a = U(e,0x2E) + 0x3C;
+        func_8003116C(8, &v, -0x1E);
+        break;
+    case 1:
+        a[5] = 2;
+        a[0x29] = 1;
+        D_800BF81F = (1 - a[0x5F]) << 4;
+    case 2:
+        if (func_80073328(a) != 0) {
+            a[5]++;
+        }
+        break;
+    case 3:
+        if (e[0x2A] != a[0x2A]) {
+            a[5] = 0;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/a08/nonmatchings/a08", f_RunWaterTemplePurificationWarpDoor);
 
@@ -5723,7 +5771,6 @@ void func_8011FD74(void *arg0) {
 }
 
 extern u8 D_800E7E80[];
-extern s8 D_800BF81F;
 void func_8011FDD0(u8 *a) {
     u8 *e = D_800E7E80;
     s32 k = a[5];
