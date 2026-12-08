@@ -2950,10 +2950,37 @@ void func_80110918(PartsOwner *a)
     D_1F800248 = (u8 *)a;
 }
 
-INCLUDE_ASM("asm/a0l/nonmatchings/a0l", func_80110A44);
+#define UH(p, o) (*(u16 *)((u8 *)(p) + (o)))
+#define P(p, o) (*(u8 **)((u8 *)(p) + (o)))
+extern u16 D_1F80017C;
+
+void func_80110A44(u8 *a) {
+    s32 pos[4];
+    s16 *v;
+    s32 *o;
+    if (H(a, 0x4E) >= 0x80 && !(D_1F80017C & 3)) {
+        v = D_1F8000C0_65b0;
+        o = D_1F8000A0_5306;
+        v[0] = 200;
+        v[1] = 200;
+        v[2] = 200;
+        func_80084470(P(a, 0xC0) + 0x18, v, o);
+        H(pos, 2) = UH(P(a, 0xC4), 0x2C) + *(u16 *)&o[0];
+        H(pos, 6) = UH(P(a, 0xC4), 0x30) + (u16)v[1];
+        H(pos, 10) = UH(P(a, 0xC4), 0x34) + *(u16 *)&o[2];
+        func_8003116C(8, pos, -0x32);
+        v[0] = -200;
+        v[1] = 200;
+        v[2] = 200;
+        func_80084470(P(a, 0xC0) + 0x18, v, o);
+        H(pos, 2) = UH(P(a, 0xC8), 0x2C) + *(u16 *)&o[0];
+        H(pos, 6) = UH(P(a, 0xC8), 0x30) + (u16)v[1];
+        H(pos, 10) = UH(P(a, 0xC8), 0x34) + *(u16 *)&o[2];
+        func_8003116C(8, pos, -0x32);
+    }
+}
 
 #define M(p, o) MEMBER_AT(s16, p, o)
-extern u16 D_1F80017C;
 void func_80110BA0(u8 *a)
 {
     u8 *t = D_800E7E80_f78d;
