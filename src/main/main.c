@@ -7419,7 +7419,110 @@ void f_DrawPauseMenuButtonIcon(s32 button, s16 x, s16 y, u8 b)
     f_DrawPackedUiSpriteFrame(&pos, D_80017334_ae99[i], D_800ECF58[0], &attr);
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_DrawPauseMenuButtonHints);
+typedef struct { u8 type; u8 pad[11]; } ItemDef_3B94;
+extern s16 D_800A240C[];
+void f_DrawPauseMenuButtonIcon(s32 button, s16 x, s16 y, u8 b);
+extern char *D_800A3A4C[];
+extern char *D_800A28F8;
+extern ItemDef_3B94 src_PtrItemDataType_0c9f[];
+static inline void Hints3B94_0(s16 y, s16 c)
+{
+    f_DrawSmallMenuText(0x1C, y, 0x14, D_800A3A4C[1], c);
+    f_DrawSmallMenuText(0xB4, y, 0x14, D_800A3A4C[4], c);
+    f_DrawSmallMenuText(0x68, y, 0x14, D_800A3A4C[3], c);
+}
+static inline void Hints3B94_1a(s16 y, s16 c)
+{
+    f_DrawSmallMenuText(0x1C, y, 0x14, D_800A3A4C[0], c);
+    f_DrawSmallMenuText(0xB4, y, 0x14, D_800A28F8, c);
+}
+static inline void Hints3B94_1b(s16 y, s16 c)
+{
+    f_DrawSmallMenuText(0x1C, y, 0x14, D_800A3A4C[2], c);
+    f_DrawSmallMenuText(0xB4, y, 0x14, D_800A3A4C[4], c);
+}
+static inline void Hints3B94_2(s16 y, s16 c)
+{
+    f_DrawSmallMenuText(0x1C, y, 0x14, D_800A3A4C[6], c);
+    f_DrawSmallMenuText(0xB4, y, 0x14, D_800A3A4C[4], c);
+    f_DrawSmallMenuText(0x68, y, 0x14, D_800A3A4C[3], c);
+}
+static inline void Hints3B94_5(s16 y, s16 c)
+{
+    f_DrawSmallMenuText(0x1C, y, 0x14, D_800A3A4C[0], c);
+    f_DrawSmallMenuText(0xB4, y, 0x14, D_800A3A4C[4], c);
+    f_DrawSmallMenuText(0x68, y, 0x14, D_800A3A4C[6], c);
+}
+
+void f_DrawPauseMenuButtonHints(u8 *a, s32 unused, s16 c)
+{
+    s32 y;
+    s32 t;
+
+    ((void (*)())f_DrawPauseMenuButtonIcon)(0x4000, D_800A240C[0], 0x20, c);
+    ((void (*)())f_DrawPauseMenuButtonIcon)(0x8000, D_800A240C[2], 0x20, c);
+    ((void (*)())f_DrawPauseMenuButtonIcon)(0x2000, D_800A240C[4], 0x20, c);
+    ((void (*)())f_DrawPauseMenuButtonIcon)(0x1000, D_800A240C[6], 0x20, c);
+    y = 0x1C;
+    if (a[9] == 0) {
+        if (a[8] == 2) {
+            f_DrawSmallMenuText(0x1C, y, 0x14, D_800A3A4C[6], c);
+            f_DrawSmallMenuText(0x68, y, 0x14, D_800A3A4C[6], c);
+            f_DrawSmallMenuText(0xB4, y, 0x14, D_800A3A4C[5], c);
+            f_DrawSmallMenuText(0x100, 0x1C, 0x14, D_800A3A4C[5], c);
+        } else {
+            f_DrawSmallMenuText(0x1C, 0x1C, 0x14, D_800A3A4C[0], c);
+            f_DrawSmallMenuText(0x68, 0x1C, 0x14, D_800A3A4C[6], c);
+            f_DrawSmallMenuText(0xB4, 0x1C, 0x14, D_800A3A4C[5], c);
+            f_DrawSmallMenuText(0x100, 0x1C, 0x14, D_800A3A4C[5], c);
+        }
+        return;
+    }
+    switch (a[8]) {
+    case 0:
+        if (a[0x20] == 4) {
+            t = f_GetPauseMenuItemAtCell(a, a[0x1F], a[0x1D]);
+            t = src_PtrItemDataType_0c9f[t].type;
+        } else {
+            t = a[0x20];
+        }
+        switch (t) {
+        case 0:
+            Hints3B94_0(y, c);
+            break;
+        case 1:
+            if (a[0x27] != 0) {
+                Hints3B94_1a(y, c);
+            } else {
+                Hints3B94_1b(y, c);
+            }
+            f_DrawSmallMenuText(0x68, y, 0x14, D_800A3A4C[3], c);
+            break;
+        case 2:
+            Hints3B94_2(y, c);
+            break;
+        case 5:
+            Hints3B94_5(y, c);
+            break;
+        }
+        f_DrawSmallMenuText(0x100, y, 0x14, D_800A3A4C[5], c);
+        break;
+    case 1:
+        f_DrawSmallMenuText(0x1C, 0x1C, 0x14, D_800A3A4C[6], c);
+        f_DrawSmallMenuText(0x68, 0x1C, 0x14, D_800A3A4C[6], c);
+        f_DrawSmallMenuText(0xB4, 0x1C, 0x14, D_800A3A4C[4], c);
+        f_DrawSmallMenuText(0x100, 0x1C, 0x14, D_800A3A4C[5], c);
+        break;
+    case 3:
+        f_DrawSmallMenuText(0x1C, 0x1C, 0x14, D_800A3A4C[6], c);
+        f_DrawSmallMenuText(0x68, 0x1C, 0x14, D_800A3A4C[6], c);
+        f_DrawSmallMenuText(0xB4, 0x1C, 0x14, D_800A3A4C[4], c);
+        f_DrawSmallMenuText(0x100, 0x1C, 0x14, D_800A3A4C[5], c);
+        break;
+    case 2:
+        break;
+    }
+}
 
 typedef struct { u8 a; u8 pad; u16 x; s16 res; } DescE;
 typedef struct { s32 f0; s32 f4; s32 f8; } DescItem;
