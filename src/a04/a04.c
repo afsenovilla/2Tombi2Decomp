@@ -5873,7 +5873,35 @@ void func_8011B22C(u8 *a) {
 
 INCLUDE_ASM("asm/a04/nonmatchings/a04", func_8011B27C);
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", func_8011B378);
+extern s32 func_80051B70();
+extern u8 *func_8007AAE8();
+
+void func_8011B378(u8 *a) {
+    u8 *p;
+    if (func_80051B70(a, 0xC, 0x19) != 0) {
+        return;
+    }
+    if (D_800ED098 <= 0) {
+        a[4] = 3;
+        return;
+    }
+    a[8] = 2;
+    a[9] = 2;
+    p = func_8007AAE8();
+    P_7be1(a, 0xC4) = p;
+    H(p, 6) = -1;
+    H(P_7be1(a, 0xC4), 0) = 0x32;
+    H(P_7be1(a, 0xC4), 2) = 0;
+    H(P_7be1(a, 0xC4), 4) = 0;
+    H(P_7be1(a, 0xC4), 8) = 0;
+    H(P_7be1(a, 0xC4), 0xA) = 0;
+    H(P_7be1(a, 0xC4), 0xC) = 0;
+    H(P_7be1(a, 0xC4), 0x38) = 0x1770;
+    H(P_7be1(a, 0xC4), 0x3A) = 0x1000;
+    H(P_7be1(a, 0xC4), 0x3C) = 0x1770;
+    func_80051B04(P_7be1(a, 0xC4), 0x12, 0);
+    H(a, 0x56) = -0xFA;
+}
 
 void func_8011B460(u8 *a) {
     M2C_FIELD(a, void **, 0x3C) = D_800ECF80;
