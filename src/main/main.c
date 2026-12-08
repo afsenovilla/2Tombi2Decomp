@@ -30582,7 +30582,71 @@ s32 f_ApproachShortCoordinate(s32 target, s16 *p)
     return 0;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_UpdateScriptedInteractionApproach);
+#define STATIC_CHAIN_8007101C() __asm__ volatile("addiu %0, $sp, 0x10" : "=r"(chain))
+#define USE_CHAIN_8007101C() __asm__ volatile("" : : "r"(chain))
+
+s32 f_UpdateScriptedInteractionApproach(u8 *a, s32 mode)
+{
+    s32 r;
+    s16 dx, dz;
+    s32 t, u;
+    register u8 *chain __asm__("$2");
+
+    if (mode == 0) {
+        u8 *g;
+
+        STATIC_CHAIN_8007101C();
+        g = src_StartMenuIndex;
+        t = D_1F800160;
+        u = *(u16 *)(g + 0x1E);
+        USE_CHAIN_8007101C();
+        r = f_ApproachShortCoordinate((s16)(t - u), (s16 *)(a + 0x4E));
+        STATIC_CHAIN_8007101C();
+        t = D_1F800162;
+        u = *(u16 *)(g + 0x22);
+        USE_CHAIN_8007101C();
+        r += f_ApproachShortCoordinate((s16)(t - u), (s16 *)(a + 0x50));
+        STATIC_CHAIN_8007101C();
+        t = D_1F800164;
+        u = *(u16 *)(g + 0x26);
+        USE_CHAIN_8007101C();
+        r += f_ApproachShortCoordinate((s16)(t - u), (s16 *)(a + 0x52));
+        r /= 3;
+        dx = D_1F800160 - *(u16 *)(a + 0x4E);
+        dz = D_1F800164 - *(u16 *)(a + 0x52);
+        if (r == 0) {
+            *(s16 *)(a + 0x56) = ratan2(*(s16 *)(a + 0x36) - (s16)D_1F800164, (s16)D_1F800160 - *(s16 *)(a + 0x2E)) & 0xFFF;
+        }
+    } else {
+        u8 *g;
+
+        STATIC_CHAIN_8007101C();
+        g = src_StartMenuIndex;
+        r = f_ApproachShortCoordinate(*(s16 *)(g + 0x1E), (s16 *)(a + 0x2E));
+        STATIC_CHAIN_8007101C();
+        r += f_ApproachShortCoordinate(*(s16 *)(g + 0x22), (s16 *)(a + 0x32));
+        STATIC_CHAIN_8007101C();
+        r += f_ApproachShortCoordinate(*(s16 *)(g + 0x26), (s16 *)(a + 0x36));
+        r /= 3;
+        dx = *(u16 *)(g + 0x1E) - *(u16 *)(a + 0x2E);
+        dz = *(u16 *)(g + 0x26) - *(u16 *)(a + 0x36);
+        if (r != 0) {
+            *(s16 *)(a + 0x4E) = *(u16 *)(a + 0x2E);
+            *(s16 *)(a + 0x50) = *(u16 *)(a + 0x32);
+            *(s16 *)(a + 0x52) = *(u16 *)(a + 0x36);
+        } else if (mode != 2) {
+            *(s16 *)(a + 0x56) = ratan2(-dz, dx) & 0xFFF;
+        }
+    }
+    if (mode != 2) {
+        if (SquareRoot0(dx * dx + dz * dz) >= 0x1C2) {
+            f_SetActorAnimationIfChanged(a, 1, 4);
+        } else {
+            f_SetActorAnimationIfChanged(a, 0, 4);
+        }
+    }
+    return r;
+}
 
 extern u8 *D_8001B860_083b[];
 void f_StartActorSkeletalAnimationBlend(u8 *a, void **table, s32 i, s32 blend);
