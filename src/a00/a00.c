@@ -8047,9 +8047,95 @@ INCLUDE_ASM("asm/a00/nonmatchings/a00", f_UpdateFeedChicksNetBridgeActorSequence
 
 INCLUDE_ASM("asm/a00/nonmatchings/a00", f_UpdateFeedChicksActorTombaReaction);
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_UpdateFeedChicksActorRecoveryOrExit);
-
 extern u8 D_8014E1A4[];
+#define H_6102(o) M2C_FIELD(a, s16 *, o)
+#define UH_8b03(o) M2C_FIELD(a, u16 *, o)
+
+void f_UpdateFeedChicksActorRecoveryOrExit(u8 *a) {
+    s32 d;
+
+    switch (a[6]) {
+    case 0:
+        UH_8b03(0x56) &= 0xFFF;
+        switch (a[7]) {
+        case 0:
+            if (func_80077768((s16)f_ResolveFeedChicksActorFacingAngle(a, 3), H_6102(0x66), 0) != 0) {
+                UH_8b03(0x66) = (UH_8b03(0x66) + 0x800) & 0xFFF;
+            }
+            H_6102(0x40) = 0x1E;
+            H_6102(0x44) = 0x800;
+            break;
+        case 1:
+            if (a[3] == 3) {
+                func_80077CFC(a, D_8014E1A4, 2, 8);
+                H_6102(0x66) = 0x100;
+            } else {
+                H_6102(0x66) = f_ResolveFeedChicksActorFacingAngle(a, 3);
+            }
+            H_6102(0x40) = 0x3C;
+            H_6102(0x44) = 0x2000;
+            break;
+        }
+        H_6102(0x50) = f_GetFeedChicksActorTurnStep(a, 2);
+        H_6102(0x48) = func_80083F50(H_6102(0x66)) >> 4;
+        H_6102(0x4C) = -func_80083E80(H_6102(0x66)) >> 4;
+        H_6102(0x4A) = -0x100;
+        UH_8b03(0x58) &= 0xFFF;
+        a[6]++;
+        if (H_6102(0x58) == 0) {
+            H_6102(0x42) = 1;
+            break;
+        }
+        if (H_6102(0x58) < 0x800) {
+            H_6102(0x52) = 0x100;
+        } else {
+            UH_8b03(0x58) -= 0x1000;
+            H_6102(0x52) = -0x100;
+        }
+        H_6102(0x42) = 0;
+        break;
+    case 1:
+        if ((s16)f_AdvanceFeedChicksActorTurn(a) != 0) {
+            UH_8b03(0x66) &= 0xFFF;
+            UH_8b03(0x56) = UH_8b03(0x66);
+            a[6]++;
+        }
+    case 2:
+        if (H_6102(0x42) == 0) {
+            d = UH_8b03(0x58) - UH_8b03(0x52);
+            if (a[7] != 0) {
+                a[0] = 2;
+            }
+            if (H_6102(0x58) * (s16)d <= 0) {
+                H_6102(0x58) = 0;
+                H_6102(0x42) = 1;
+            } else {
+                H_6102(0x58) = d;
+            }
+        }
+        f_AdvanceFeedChicksActorMotion(a, 2);
+        if ((s16)--UH_8b03(0x40) < 0) {
+            if (a[7] != 0) {
+                a[4] = 3;
+                break;
+            }
+            a[5] = 2;
+            a[6] = 4;
+            H_6102(0x40) = 0x1E;
+            if (H_6102(0x56) == (s16)f_ResolveFeedChicksActorFacingAngle(a, 2)) {
+                a[7] = 3;
+                f_CheckFeedChicksActorRoutePointDistance(a, 3, 0);
+                H_6102(0x44) = 0x800;
+            } else {
+                a[7] = 1;
+                H_6102(0x58) = 1;
+                H_6102(0x52) = 0;
+            }
+        }
+        break;
+    }
+}
+
 void f_UpdateFeedChicksActorAmbientAnimation(u8 *a)
 {
     s16 r = func_80076D68(a);
