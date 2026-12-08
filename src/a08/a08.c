@@ -11606,7 +11606,98 @@ void func_8012C018(u8 *a) {
     func_8004190C(a);
 }
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", f_RunNishikiBirdNestInteraction);
+extern u8 D_80145BC0[];
+extern u8 D_80145C50[];
+extern u8 D_80145C88[];
+extern u8 D_80145D08[];
+extern u8 D_80145D50[];
+
+void f_RunNishikiBirdNestInteraction(u8 *a)
+{
+    u8 *g;
+
+    switch (a[5]) {
+    case 0:
+        g = (u8 *)&D_800BF870;
+        if (g[0x84] == 0xFF) {
+            a[5] = 1;
+            g[1] = 0x12;
+            break;
+        }
+        switch (a[6]) {
+        case 0:
+            if (a[0x2B] == 3) {
+                a[6] = 1;
+                func_80042354(1, 3);
+            }
+            break;
+        case 1:
+            a[6] = 2;
+            if (g[0x84] == 0) {
+                func_80040CDC(a, D_8001B4DC, D_80145BC0);
+            } else {
+                func_80040CDC(a, D_8001B4DC, D_80145C50);
+            }
+            a[0x70] = 1;
+            break;
+        case 2:
+            func_80041098(a);
+            if (a[0x70] == 0xFF) {
+                a[6] = 0;
+                func_80042310();
+            }
+            break;
+        }
+        break;
+    case 1:
+        switch (a[6]) {
+        case 0:
+            if (a[0x2B] == 3) {
+                a[6] = 1;
+                func_80042354(1, 3);
+            }
+            break;
+        case 1:
+            a[6] = 2;
+            if (D_800BF938 == 0) {
+                func_80040CDC(a, D_8001B4DC, D_80145C88);
+            } else {
+                func_80040CDC(a, D_8001B4DC, D_80145D08);
+            }
+            a[0x70] = 1;
+            break;
+        case 2:
+            func_80041098(a);
+            if (a[0x70] == 0xFF) {
+                a[6] = 0;
+                func_80042310();
+            }
+            break;
+        }
+        break;
+    case 2:
+        switch (a[6]) {
+        case 0:
+            if (a[0x2B] == 3) {
+                a[6] = 1;
+                func_80042354(1, 3);
+            }
+            break;
+        case 1:
+            a[6] = 2;
+            func_80040CDC(a, D_8001B4DC, D_80145D50);
+            a[0x70] = 1;
+            break;
+        case 2:
+            func_80041098(a);
+            if (a[0x70] == 0xFF) {
+                a[4] = 3;
+            }
+            break;
+        }
+        break;
+    }
+}
 
 extern u8 D_80145EC0[];
 extern u8 D_80145EE0[];
