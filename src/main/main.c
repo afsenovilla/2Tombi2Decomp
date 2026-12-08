@@ -11836,7 +11836,58 @@ s32 f_RunScriptedActorAxisMovementCommand(u8 *a)
 
 INCLUDE_ASM("asm/main/nonmatchings/main", f_RunScriptedActorInterpolatedMovementCommand);
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_RunScriptedActorOrbitCommand);
+#define H_d43e(o) (*(s16 *)(a + (o)))
+#define U_b590(o) (*(u16 *)(a + (o)))
+
+s32 f_RunScriptedActorOrbitCommand(u8 *a)
+{
+    s32 dx, dz;
+    s32 r;
+
+    switch (a[0x78]) {
+    case 0:
+        if (H_d43e(0x72) == 1) {
+            s32 ex = U_b590(0x64);
+            s32 ez = U_b590(0x66);
+            H_d43e(0x48) = ex;
+            H_d43e(0x4C) = ez;
+        } else {
+            s32 ex = D_1F800160;
+            s32 ez = D_1F800164;
+            H_d43e(0x48) = ex;
+            H_d43e(0x4C) = ez;
+        }
+        H_d43e(0x64) = -ratan2(H_d43e(0x4C) - H_d43e(0x36), H_d43e(0x2E) - H_d43e(0x48)) & 0xFFF;
+        dx = (s16)(U_b590(0x48) - U_b590(0x2E));
+        dz = (s16)(U_b590(0x4C) - U_b590(0x36));
+        H_d43e(0x66) = SquareRoot0(dx * dx + dz * dz);
+        if (H_d43e(0x76) >= 0) {
+            H_d43e(0x72) = U_b590(0x64) + U_b590(0x74);
+        } else {
+            H_d43e(0x72) = U_b590(0x64) - U_b590(0x74);
+        }
+        a[0x78]++;
+        break;
+    case 1:
+        U_b590(0x64) += U_b590(0x76);
+        H_d43e(0x2E) = U_b590(0x48) + (rcos(H_d43e(0x64)) * H_d43e(0x66)) / 4096;
+        H_d43e(0x36) = U_b590(0x4C) + (rsin(H_d43e(0x64)) * H_d43e(0x66)) / 4096;
+        if (H_d43e(0x76) >= 0) {
+            H_d43e(0x56) = ratan2(H_d43e(0x36) - H_d43e(0x4C), H_d43e(0x48) - H_d43e(0x2E)) + 0x400;
+            if (H_d43e(0x72) <= H_d43e(0x64)) {
+                return 1;
+            }
+        } else {
+            H_d43e(0x56) = ratan2(H_d43e(0x36) - H_d43e(0x4C), H_d43e(0x48) - H_d43e(0x2E)) - 0x400;
+            if (H_d43e(0x64) <= H_d43e(0x72)) {
+                return 1;
+            }
+        }
+        f_PlayActorMotionSoundAtFrame(a, a + 0x68, H_d43e(0x6A));
+        break;
+    }
+    return 0;
+}
 
 s32 f_SpawnScriptConfiguredLinkedPickup(u8 *p)
 {
