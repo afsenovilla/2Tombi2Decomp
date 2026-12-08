@@ -12755,7 +12755,28 @@ s32 f_MoveRockCrabScriptActorToScenePosition(u8 *a)
     return 0;
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", f_SpawnRockCrabBalanceEffectAndFocusCamera);
+extern s32 func_8003116C();
+
+s32 f_SpawnRockCrabBalanceEffectAndFocusCamera(void) {
+    s16 v[6];
+    u8 *e;
+    u8 *c;
+    s32 k;
+
+    v[1] = 0x3340;
+    v[3] = -0x2016;
+    v[5] = 0x6F86;
+    e = (u8 *)func_8003116C(0x718, v, -0x32);
+    e[0x28] |= 0x80;
+    c = D_800E8008;
+    c[0x64] = 2;
+    k = D_801003F8;
+    MEMBER_AT(s16, c, 0x6E) = 0;
+    *(s16 *)(c + 0x70) = 0x800;
+    *(s16 *)(c + 0x6C) = k * 7;
+    func_8006CBA8(v);
+    return 1;
+}
 
 s32 f_FocusCameraOnDonglinQuestNpc(u8 *a0)
 {
@@ -15739,7 +15760,6 @@ extern s32 func_80072E60();
 extern void func_80072EFC();
 extern s32 func_80072F14();
 extern void func_80041098(u8 *);
-extern s32 func_8003116C();
 extern s32 func_8007778C(u8 *);
 extern void func_80040D68(u8 *, u8 *);
 extern void func_80077E7C(u8 *);
