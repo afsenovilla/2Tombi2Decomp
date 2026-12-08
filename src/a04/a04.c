@@ -10792,7 +10792,36 @@ void f_UpdateBigIcePigIceProjectileActor(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", f_SpawnBigIcePigIceProjectile);
+extern void f_UpdateBigIcePigIceProjectileActor();
+static inline void Attach80138998(u8 *a)
+{
+    u8 *p = PP(a, 0x10);
+
+    H(a, 0x2E) = (W(PP(p, 0xD8), 0x2C) + W(PP(p, 0xE4), 0x2C)) / 2;
+    H(a, 0x32) = (W(PP(p, 0xD8), 0x30) + W(PP(p, 0xE4), 0x30)) / 2;
+    if (UH(p, 0xB8) == 0x1000) {
+        H(a, 0x32) -= 0x82;
+    } else {
+        H(a, 0x32) -= 0x64;
+    }
+    H(a, 0x36) = (W(PP(p, 0xD8), 0x34) + W(PP(p, 0xE4), 0x34)) / 2;
+}
+
+u8 *f_SpawnBigIcePigIceProjectile(u8 *o, u8 kind)
+{
+    u8 *a = (u8 *)func_8007A980(1, 2, 0);
+
+    if (a == 0) {
+        return 0;
+    }
+    *(void (**)())(a + 0x1C) = f_UpdateBigIcePigIceProjectileActor;
+    PP(a, 0x10) = o;
+    a[2] = 0x31;
+    a[3] = kind;
+    a[0x2A] = o[0x2A];
+    Attach80138998(a);
+    return a;
+}
 
 INCLUDE_ASM("asm/a04/nonmatchings/a04", f_UpdateSnowFireflyNestBlink);
 
