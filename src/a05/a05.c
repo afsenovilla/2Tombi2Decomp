@@ -8657,7 +8657,47 @@ void func_8012ECA0(PartsOwner *a)
     func_800517F8(a);
 }
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8012EDC8);
+extern u8 D_800BF926;
+
+void func_8012EDC8(u8 *a) {
+    s32 i;
+    u8 *p;
+    s16 *q;
+
+    switch (a[5]) {
+    case 0:
+        if (D_800BF926 != 0) {
+            a[5] = 0x63;
+        } else {
+            a[5]++;
+        }
+        break;
+    case 1:
+        if (D_800BF9C0 & 0x80) {
+            for (i = 0; i < a[8]; i++) {
+                p = func_800310F4(0x615, 0);
+                if (p != 0) {
+                    p[3] = 0;
+                    p[0x28] |= 0x80;
+                    H(p, 0x50) = UH(W(a + i * 4, 0xC0), 0x2C);
+                    q = (s16 *)(p + 0x50);
+                    q[1] = UH(W(a + i * 4, 0xC0), 0x30) - 0x64;
+                    q[2] = UH(W(a + i * 4, 0xC0), 0x34);
+                    q[4] = 0x3D80;
+                    q[5] = -0x1EE8;
+                    q[6] = 0x2882;
+                    func_80074590(0x38, 0xD, 0);
+                }
+            }
+            a[5] = 0x63;
+        }
+        break;
+    case 0x63:
+        break;
+    }
+    func_800517F8(a);
+    a[1] = 1;
+}
 
 INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8012EF0C);
 
