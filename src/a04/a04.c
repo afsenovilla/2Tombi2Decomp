@@ -3619,7 +3619,55 @@ void f_SpawnKujaraRanchSceneActorsFromPlacementTable(u8 *a, s32 mode)
     } while (e[0] != 0xFF);
 }
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", f_UpdateKujaraRanchAmbientAnimation);
+typedef struct {
+    u8 *cur;
+    u8 *data;
+    s16 x;
+    s16 y;
+} RanchAnim;
+typedef struct {
+    s16 x, y, w, h;
+} RanchRect;
+extern RanchAnim D_80140BAC[];
+extern RanchAnim D_8014097C[];
+extern u8 D_801442C8[];
+
+void f_UpdateKujaraRanchAmbientAnimation(s32 mode) {
+    RanchRect r;
+    s32 n;
+    RanchAnim *e;
+    s32 i;
+    u8 *d;
+
+    if (D_800BFE56 & 0x10) {
+        n = 2;
+        e = D_80140BAC;
+    } else {
+        n = 1;
+        e = D_8014097C;
+    }
+    if (mode == 0) {
+        for (i = 0; i < n; i++) {
+            D_801442C8[i] = 0;
+        }
+    } else {
+        for (i = 0; i < n; i++, e++) {
+            if ((s8)--D_801442C8[i] <= 0) {
+                if (e->cur[0] == 0xFF) {
+                    e->cur -= e->cur[1];
+                }
+                d = e->data + e->cur[0] * 32;
+                D_801442C8[i] = e->cur[1];
+                r.x = e->x;
+                r.y = e->y;
+                r.w = 0x10;
+                r.h = 1;
+                func_80081218(&r, d);
+                e->cur += 2;
+            }
+        }
+    }
+}
 
 INCLUDE_ASM("asm/a04/nonmatchings/a04", f_UpdateKujaraRanchSceneController);
 
