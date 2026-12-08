@@ -12313,7 +12313,47 @@ s32 func_8013C968(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     return (s32) temp_v0;
 }
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", func_8013C9D0);
+typedef struct {
+    u8 b[8];
+} Tbl8013C9D0;
+#define LDV0_8013C9D0(r0) __asm__ volatile("lwc2	$0, 0( %0 );" "lwc2	$1, 4( %0 )" : : "r"(r0))
+extern Tbl8013C9D0 D_8010A49C;
+extern s32 D_1F800090;
+
+void func_8013C9D0(u8 *a0)
+{
+    u8 *a = a0;
+    Tbl8013C9D0 tbl = D_8010A49C;
+    s32 *p84 = &D_1F800084;
+    s32 *p88 = &D_1F800088;
+    s16 i;
+    u8 *v;
+    s32 m;
+    s32 t;
+
+    do {
+        t = W(a, 0x34);
+    } while (0);
+    if (t != 0) {
+        func_800329E0(6);
+        i = 0;
+        v = a + 0x50;
+        m = W(a, 0x34);
+        D_1F800090 = 0;
+        func_80031780(a);
+        do {
+            LDV0_8013C9D0(v);
+            if (func_800317CC(H(a, 0x32)) != 0) {
+                func_80031780(a);
+                return;
+            }
+            *p88 = *p84 = (*p84 * tbl.b[i]) >> 8;
+            func_800328BC(a, m);
+            v += 8;
+            i++;
+        } while (i < H(a, 0x4E));
+    }
+}
 
 #define gte_ldfcdir(r0, r1, r2) __asm__ volatile("ctc2	%0, $21;" "ctc2	%1, $22;" "ctc2	%2, $23" : : "r"(r0), "r"(r1), "r"(r2))
 extern s32 D_1F800090_81f3[];
@@ -12357,7 +12397,6 @@ void func_8013CC08(void *arg0) {
 #define AREA_gte_ldv0(r0) __asm__ volatile("lwc2	$0, 0( %0 );" "lwc2	$1, 4( %0 )" : : "r"(r0))
 extern u8 D_8014296C[];
 extern s32 D_80142968;
-extern s32 D_1F800090;
 void func_8013CC28(u8 *a) {
     AreaSVec v;
     u8 *p;
