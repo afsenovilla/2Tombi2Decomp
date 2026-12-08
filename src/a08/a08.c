@@ -5586,11 +5586,75 @@ void func_8011CD00(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_8011CEA4);
+extern u8 D_800BFA46;
+extern u8 *D_800BF860_c64f;
+static inline s32 Chk_cea4(u8 *a, s32 off, s32 i, s32 id)
+{
+    if ((D_800BFA46 >> i) & 1) {
+        func_80051B04(P(a, off), 0xC, id);
+        return 1;
+    }
+    return 0;
+}
+
+void func_8011CEA4(u8 *a) {
+    s32 n;
+    u8 *q;
+    u8 *p;
+    u8 *g;
+
+    func_800779D0(a, 0x15E, 0x3C, 0x14);
+    switch (a[5]) {
+    case 0:
+        g = (u8 *)&D_800BF870;
+        if (g[0x1D6] & 0x10) {
+            break;
+        }
+        if (*(volatile u8 *)(g + 0x1D6) & 1) {
+            func_80051B04(P(a, 0xD0), 0xC, 0x34);
+            n = 1;
+        } else {
+            n = 0;
+        }
+        n += Chk_cea4(a, 0xCC, 1, 0x33);
+        n += Chk_cea4(a, 0xC8, 2, 0x32);
+        n += Chk_cea4(a, 0xC4, 3, 0x31);
+        D_800BF870.pad1[0x1D5] |= 0x10;
+        if (n == 4) {
+            D_800BF860_c64f = 0;
+            a[5]++;
+        }
+        break;
+    case 1:
+        q = D_800BF808;
+        if (W_d1fb(q, 0x58) != 0) {
+            W_d1fb(a, 0x10) = W_d1fb(q, 0x58);
+            W_d1fb(q, 0x58) = 0;
+            H(a, 0x60) = 0;
+            a[5]++;
+        }
+        break;
+    case 2:
+        p = P(a, 0x10);
+        H(P(a, 0xD8), 8) = (0xA00 - (UH(P(p, 0x38), 2) << 9)) & 0xFFF;
+        H(P(a, 0xD4), 8) = H(P(a, 0xD8), 8) >> 1;
+        if (D_800BFA46 & 0x20) {
+            H(P(a, 0xD8), 8) = 0;
+            a[5] = 10;
+            break;
+        }
+        if (H(a, 0x60) == 0 && UH(P(p, 0x38), 2) >= 2) {
+            H(a, 0x60) = 1;
+        }
+        if (!(D_1F80017C_0fe7 & 7) && H(a, 0x60) != 0) {
+            func_80074590(0x1A, 0xE, -0x1E);
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/a08/nonmatchings/a08", func_8011D144);
 
-extern u8 D_800BFA46;
 extern void func_80051B04();
 s32 func_8011D3A0(u8 *a, s32 i)
 {
