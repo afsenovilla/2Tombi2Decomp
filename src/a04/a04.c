@@ -3466,7 +3466,38 @@ void func_80115FE0(u8 *a, s32 b) {
     }
 }
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", func_8011604C);
+#define P_7be1(p, o) (*(u8 **)((u8 *)(p) + (o)))
+#define gte_ldv0m(p) __asm__ volatile("lwc2	$0, %0;" "lwc2	$1, %1" : : "m"(((s32 *)(p))[0]), "m"(((s32 *)(p))[1]))
+
+s32 func_8011604C(u8 *a) {
+    s32 x;
+    UH(a, 0x42) += UH(a, 0x154);
+    x = a[0x147];
+    if (a[0x15C] == x) {
+        UH(a, 0x56) -= UH(a, 0x154);
+    } else {
+        UH(a, 0x56) += UH(a, 0x154);
+    }
+    if (H(a, 0x42) > 0x800) {
+        if (a[0x147] == 0) {
+            a[0x147] = 1;
+            a[0x149] = 3;
+            a[0x14A] = 3;
+            UH(a, 0x56) = UH(a, 0x140) + 0x800;
+        } else {
+            a[0x147] = 0;
+            a[0x149] = 2;
+            a[0x14A] = 2;
+            UH(a, 0x56) = UH(a, 0x140);
+        }
+        H(a, 0x42) = 0;
+        a[7] = 3;
+        H(a, 0x154) = 0;
+        a[0] &= 3;
+        return 1;
+    }
+    return 0;
+}
 
 extern u16 D_1F800172;
 s32 func_80116114(u8 *a, u8 *b)
