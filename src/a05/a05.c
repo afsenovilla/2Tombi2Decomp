@@ -4175,7 +4175,51 @@ s32 f_InitializeWhosTheLiarSisterActorC(u8 *p)
     return 1;
 }
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", f_RunWhosTheLiarPuzzleSetupSequence);
+extern u8 D_800BF92A;
+extern u8 D_8013D37C[];
+extern u8 D_8013D39C[];
+extern u8 D_8013D424[];
+
+void f_RunWhosTheLiarPuzzleSetupSequence(u8 *a) {
+    u8 *g;
+
+    switch (a[6]) {
+    case 0:
+        g = (u8 *)&D_800BF870;
+        if (g[0x1A5] == 4) {
+            g[0x14C] = func_8009A450() & 3;
+            g[0x14C] |= (func_8009A450() % 3) << 4;
+            g[0x17B] = 0;
+            func_80040D68(a, D_8013D37C);
+            a[7] = 0;
+            a[0x70] = 2;
+            a[6]++;
+        }
+        break;
+    case 1:
+        if (a[0x70] == 0xFF) {
+            switch (a[7]) {
+            case 0:
+                if (D_800BF92A == 0) {
+                    func_80040D68(a, D_8013D39C);
+                } else {
+                    func_80040D68(a, D_8013D424);
+                }
+                a[0x70] = 2;
+                a[7]++;
+                break;
+            case 1:
+                a[7] = 0;
+                a[6] = 0;
+                a[5]++;
+                break;
+            }
+        }
+        func_8004190C(a);
+        func_80041098(a);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/a05/nonmatchings/a05", f_RunWhosTheLiarSisterAResponseSequence);
 
@@ -4264,7 +4308,6 @@ void f_RunWhosTheLiarSisterBReactionSequence(u8 *a)
     func_8004190C(a);
 }
 
-extern u8 D_800BF92A;
 extern u8 D_8013D58C[];
 extern u8 D_8013D5DC[];
 extern u8 D_8013D634[];
