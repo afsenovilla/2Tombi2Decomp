@@ -7660,7 +7660,48 @@ s32 func_80124ED4(u8 *a) {
     }
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_80125010);
+extern s16 D_1F8001A0;
+
+void func_80125010(u8 *a) {
+    s16 *p;
+    s32 vis;
+    s16 r;
+    s16 old;
+    s16 new;
+    if (D_800BFAB5 != 0) {
+        a[0x5E] = 1;
+        a[4] = 2;
+        return;
+    }
+    vis = 0;
+    if (*(u8 **)(a + 0x10) != 0) {
+        vis = (*(u8 **)(a + 0x10))[1];
+    }
+    p = (s16 *)(a + 0x60);
+    old = p[3];
+    new = old + p[5];
+    p[3] = new;
+    if (a[1] != 0) {
+        if (old < 0x800 && new >= 0x800) {
+            func_80074590(0x86, 0, 0);
+        } else if (p[3] >= 0x1000) {
+            p[3] = 0;
+            func_80074590(0x86, 0, 0);
+        }
+    }
+    r = (func_80083E80(p[3]) * p[4]) >> 12;
+    *(s16 *)(*(u8 **)(a + 0xC0) + 0xC) = r;
+    *(s16 *)(a + 0x32) = p[1] + ((func_80083F50(r) * p[6]) >> 12);
+    r = (-func_80083E80(r) * p[6]) >> 12;
+    *(s16 *)(a + 0x2E) = p[0] + ((func_80083F50(p[7]) * r) >> 12);
+    *(s16 *)(a + 0x36) = p[2] + ((-func_80083E80(p[7]) * r) >> 12);
+    func_8004766C(a);
+    func_80049760(a);
+    *(s16 *)(a + 0x56) = (u16)D_1F8001A0;
+    if (a[1] != 0 || vis != 0) {
+        func_800517F8(a);
+    }
+}
 
 void func_801251E8(u8 *a)
 {
@@ -7955,7 +7996,6 @@ typedef union {
     u8 b[0xC0];
     s16 h[0x60];
 } ActorH;
-extern s16 D_1F8001A0;
 extern s16 D_1F8001A2;
 typedef struct {
     u8 b[0x56];
