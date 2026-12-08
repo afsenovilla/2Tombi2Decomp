@@ -3999,7 +3999,71 @@ INCLUDE_ASM("asm/a06/nonmatchings/a06", func_801180A0);
 
 INCLUDE_ASM("asm/a06/nonmatchings/a06", func_801182F4);
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_8011847C);
+typedef struct {
+    unsigned addr : 24;
+    unsigned len : 8;
+    u8 r0, g0, b0, code;
+} PrimTag;
+typedef struct {
+    u32 tag;
+    u8 r0, g0, b0, code;
+    s16 x0, y0;
+    u8 r1, g1, b1, p1;
+    s16 x1, y1;
+    u8 r2, g2, b2, p2;
+    s16 x2, y2;
+    u32 pad;
+} LineG3;
+typedef struct {
+    u32 tag;
+    u32 code[2];
+} DrMode;
+extern u8 *D_800BF544_37fb;
+extern u32 *D_800ED8C8_065b;
+#define primSetAddr(p, a) (((PrimTag *)(p))->addr = (u32)(a))
+#define primGetAddr(p) ((u32)((PrimTag *)(p))->addr)
+#define primAdd(ot, p) primSetAddr(p, primGetAddr(ot)), primSetAddr(ot, p)
+
+void func_8011847C(u8 *a, u8 *b, s32 col) {
+    s32 v[3];
+    LineG3 *p;
+    DrMode *q;
+    s32 t;
+    s32 n;
+    s32 mid;
+    u32 *o;
+    u32 *o2;
+    v[2] = func_8003F7A0(a, &v[0]);
+    t = (v[2] + func_8003F7A0(b, &v[1])) / 2 + 0x10;
+    n = t >> 10;
+    v[2] = (t >> n) + (n << 9);
+    if ((u32)(v[2] - 4) >= 0x7FC) {
+        v[2] = -1;
+    }
+    mid = (v[0] + v[1]) / 2;
+    if (v[2] > 0) {
+        p = (LineG3 *)D_800BF544_37fb;
+        *(s32 *)&p->r0 = col / 2;
+        ((PrimTag *)p)->code = 0x58;
+        *(s32 *)&p->r1 = col;
+        *(s32 *)&p->r2 = 0;
+        ((PrimTag *)p)->len = 7;
+        p->p2 = 0;
+        ((PrimTag *)p)->code |= 2;
+        *(s32 *)&p->x0 = v[0];
+        *(s32 *)&p->x1 = mid;
+        *(s32 *)&p->x2 = v[1];
+        p->pad = 0x55555555;
+        o = (u32 *)((v[2] << 2) + (u32)D_800ED8C8_065b);
+        primAdd(o, p);
+        D_800BF544_37fb += sizeof(LineG3);
+        q = (DrMode *)D_800BF544_37fb;
+        func_80083DE0(q, 0, 0, 0x120, 0);
+        o2 = (u32 *)((v[2] << 2) + (u32)D_800ED8C8_065b);
+        primAdd(o2, q);
+        D_800BF544_37fb += sizeof(DrMode);
+    }
+}
 
 INCLUDE_ASM("asm/a06/nonmatchings/a06", func_80118664);
 
@@ -9129,27 +9193,6 @@ void func_80129858(u8 *a)
     func_800518FC(a);
 }
 
-typedef struct {
-    unsigned addr : 24;
-    unsigned len : 8;
-    u8 r0, g0, b0, code;
-} PrimTag;
-typedef struct {
-    u32 tag;
-    u8 r0, g0, b0, code;
-    s16 x0, y0;
-    u8 r1, g1, b1, p1;
-    s16 x1, y1;
-    u8 r2, g2, b2, p2;
-    s16 x2, y2;
-    u32 pad;
-} LineG3;
-typedef struct {
-    u32 tag;
-    u32 code[2];
-} DrMode;
-extern u8 *D_800BF544_37fb;
-extern u32 *D_800ED8C8_065b;
 #define primSetAddr(p, a) (((PrimTag *)(p))->addr = (u32)(a))
 #define primGetAddr(p) ((u32)((PrimTag *)(p))->addr)
 #define primAdd(ot, p) primSetAddr(p, primGetAddr(ot)), primSetAddr(ot, p)
