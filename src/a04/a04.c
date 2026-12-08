@@ -10001,7 +10001,38 @@ void func_801354B8(u8 *a, s16 b)
     func_80074590(0x92, 0, 0);
 }
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", func_80135570);
+extern u16 D_1F8001A0_6940;
+
+void func_80135570(u8 *a, s32 k)
+{
+    s32 r;
+
+    UH(a, 0x32) += 8;
+    func_8004766C(a);
+    func_8004954C(a, H(a, 0x80), 0);
+    r = a[0x29];
+    r |= func_80049250(a, 0, (s16)(UH(a, 0x86) - UH(a, 0x84)));
+    if (r) {
+        func_80049674(a);
+    } else {
+        func_80049760(a);
+    }
+    if (H(a, 0x6E) < 0) {
+        if (k == 0) {
+            H(a, 0x58) = D_1F8001A2 >> 2;
+        }
+        if (a[0xBE] != 0) {
+            H(a, 0x56) = (D_1F8001A0_6940 + 0x800) & 0xFFF;
+            if (k == 0) {
+                H(a, 0x58) = 0x1000 - UH(a, 0x58);
+            }
+        } else {
+            H(a, 0x56) = D_1F8001A0_6940;
+        }
+        H(a, 0x60) = D_1F8001A0_6940;
+        H(a, 0x6C) = UH(a, 0x56);
+    }
+}
 
 void f_CompleteKujaraReflectorPegBreak(void *arg0);
 void f_UpdateKujaraReflectorPegActor(u8 *a)
