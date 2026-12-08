@@ -2029,12 +2029,87 @@ u8 *func_8011105C(void) {
     }
 }
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_801110A4);
+extern u8 D_800BF841_5a20;
+extern s32 D_1F800184_12b4;
+extern u8 D_1F80019C;
+extern u16 D_1F800210;
+void func_80111A74(void);
+#define PH_94d5(o) (*(s16 *)(p + (o)))
+
+void func_801110A4(void) {
+    u8 *p = D_800E7E80;
+    u8 *g;
+
+    func_80054198(p);
+    g = D_800BF808;
+    g[0xE] = 1;
+    D_1F800184_12b4 = 0;
+    switch (g[0xF]) {
+    case 0:
+        p[0x16B] = 8;
+        p[5] = 0x24;
+        p[6] = 0;
+        D_1F80019C = 3;
+        D_1F800210 = MEMBER_AT(u16, p, 0x140);
+        func_80044BD4(func_80111A74, 0x1A, 0, 3);
+        D_1F80019C = 0;
+        break;
+    case 1:
+        p[0x2A] = 0xB;
+        p[0x16B] = 0;
+        p[0x146] = 0;
+        PH_94d5(0x32) = -0x21C0;
+        func_80056D44(p, 0);
+        D_800BF841_5a20 = 0;
+        D_1F80019C = 3;
+        func_80044BD4(func_80111A74, 0x1C, 0, 3);
+        D_1F80019C = 0;
+        break;
+    case 2:
+        PH_94d5(0x2E) = 0x35BD;
+        PH_94d5(0x36) = 0x3E49;
+        p[0x16B] = 8;
+        p[5] = 0x24;
+        p[6] = 0;
+        D_1F80019C = 3;
+        D_1F800210 = MEMBER_AT(u16, p, 0x140);
+        func_80044BD4(func_80111A74, 0x1E, 0, 3);
+        D_1F80019C = 0;
+        break;
+    case 3:
+        p[0x16B] = 0;
+        p[0x146] = 0;
+        PH_94d5(0x32) = -0x1E14;
+        func_80056D44(p, 0);
+        D_800BF841_5a20 = 0;
+        D_1F80019C = 3;
+        func_80044BD4(func_80111A74, 0x20, 0, 3);
+        D_1F80019C = 0;
+        break;
+    case 7:
+        D_1F80019C = 3;
+        func_80044BD4(func_80111A74, 0x16, 0, 3);
+        D_1F80019C = 0;
+    case 6:
+        p[5] = 0x24;
+        p[0x16B] = 0;
+        p[0x146] = 0;
+        p[6] = 0;
+        PH_94d5(0x36) = 0x1964;
+        break;
+    default:
+        p[0x16B] = 8;
+        p[5] = 0x24;
+        p[6] = 0;
+        D_1F800210 = MEMBER_AT(u16, p, 0x140);
+        break;
+    }
+    func_80074F24(*(u8 *)&D_800BF870);
+}
 
 extern u8 D_800BF808_12b4[];
 extern u8 D_800E8008_12b4[];
 extern u8 D_800E7E80_12b4[];
-extern s32 D_1F800184_12b4;
 extern s32 D_1F8000E0_12b4;
 extern s16 D_1F8000D0_12b4[];
 #define TAIL12B4() \
@@ -7842,7 +7917,6 @@ extern u8 D_800BF870_5a20[];
 extern u8 D_800E8008_5a20[];
 extern u16 D_1F8000EE_5a20;
 extern u8 D_800E806C_5a20;
-extern u8 D_800BF841_5a20;
 extern u8 D_1F800137_5a20;
 void f_FinishKujaraWashingRoundActorMotion(u8 *a)
 {
