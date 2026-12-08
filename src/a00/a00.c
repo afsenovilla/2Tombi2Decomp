@@ -2275,7 +2275,224 @@ s32 f_CheckTombaRotatedCircularContact(u8 *a, u8 *b, u8 *c) {
     return 1;
 }
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_ResolveTombaOrientedPlatformContact);
+extern u8 *D_1F800080_ddd3;
+
+s32 f_ResolveTombaOrientedPlatformContact(u8 *a, u8 *b, u8 *c)
+{
+    volatile u16 w[3];
+    s16 dx, dy;
+    s32 s, cs;
+    s16 as, ac;
+    s16 mode;
+    s32 t, t2, ts, tc, lim, r;
+
+    if ((u16)(UH(a, 0x14C) - UH(c, 0x2C) + 0x258) > 0x258) {
+        ret0:
+        return 0;
+    }
+    t = UH(a, 0x150) - UH(c, 0x34);
+    r = UH(b, 0x80);
+    lim = H_f12c(b, 0x82);
+    dx = t;
+    as = r + t;
+    if ((u16)as > lim) {
+        goto ret0;
+    }
+    t2 = UH(a, 0x14E) - UH(c, 0x30);
+    dy = t2;
+    ac = r + t2;
+    if ((u16)ac > lim) {
+        goto ret0;
+    }
+    ts = (func_80083F50(H_f12c(c, 0xC)) * H_f12c(b, 0x80)) >> 12;
+    s = ts;
+    tc = -(func_80083E80(H_f12c(c, 0xC)) * H_f12c(b, 0x80)) >> 12;
+    mode = 0;
+    as = ts;
+    ac = tc;
+    cs = tc;
+    if ((s16)ts < 0) {
+        as = -ts;
+    }
+    if ((s16)tc < 0) {
+        ac = -tc;
+    }
+    if ((s16)as < (s16)ac) {
+        mode = 1;
+    }
+    if ((s16)as == 0) {
+        mode = 3;
+    } else if ((s16)ac == 0) {
+        mode = 2;
+    }
+    switch (mode) {
+    case 0:
+        if ((s16)dx < 0) {
+            w[0] = -dx;
+        } else {
+            w[0] = dx;
+        }
+        if ((s16)w[0] > (s16)as) {
+            goto ret0;
+        }
+        w[2] = ((s16)dx * (s16)cs) / (s16)s;
+        break;
+    case 1:
+        if ((s16)dy < 0) {
+            w[0] = -dy;
+        } else {
+            w[0] = dy;
+        }
+        if ((s16)w[0] > (s16)ac) {
+            goto ret0;
+        }
+        w[1] = ((s16)dy * (s16)s) / -(s16)cs;
+        break;
+    case 2:
+        if ((s16)dx < 0) {
+            w[0] = -dx;
+        } else {
+            w[0] = dx;
+        }
+        if ((s16)w[0] > (s16)as) {
+            goto ret0;
+        }
+        w[2] = 0;
+        break;
+    case 3:
+        t = ts;
+        t = tc;
+        if ((s16)dy < 0) {
+            w[0] = -dy;
+        } else {
+            w[0] = dy;
+        }
+        if ((s16)w[0] > (s16)ac) {
+            goto ret0;
+        }
+        w[1] = 0;
+        break;
+    }
+    if (!(mode & 1)) {
+        if (a[0x164] == 6) {
+            goto ret0;
+        }
+        ac = UH(a, 0x14E) - (UH(c, 0x30) - w[2]) + 0x40;
+        if ((u16)ac > 0x80) {
+            goto ret0;
+        }
+        w[0] = as - w[0];
+        if (w[0] >= 0x55) {
+            return 0;
+        }
+        if ((s16)dx < 0) {
+            if (a[0x147] & 1) {
+                return 0;
+            }
+        } else {
+            if (!(a[0x147] & 1)) {
+                return 0;
+            }
+        }
+        b[0x29] = 1;
+        H_f12c(b, 0x60) = dx;
+        H_f12c(a, 0x156) = -0x20;
+        if ((s16)dx > 0) {
+            H_f12c(a, 0x152) = -UH(b, 0x80);
+        } else {
+            H_f12c(a, 0x152) = UH(b, 0x80);
+        }
+        D_1F800084 = c;
+        D_1F800080_ddd3 = b;
+        a[0x164] = 8;
+        D_1F800182_5650 = 0;
+        return 1;
+    } else {
+        s16 v;
+        s32 q;
+        s32 u;
+        s32 cx;
+        u16 ucx;
+        s16 e;
+        s16 n;
+
+        if (a[0x147] & 1) {
+            as = 0x60;
+        } else {
+            as = -0x60;
+        }
+        q = H_f12c(a, 0x36) + as;
+        cx = H_f12c(c, 0x34);
+        ucx = UH(c, 0x34);
+        if (cx + (s16)w[1] < q) {
+            as = UH(a, 0x150) - (ucx + w[1]) + 0x80;
+            if ((u16)as > 0x100) {
+                return 0;
+            }
+            w[0] = ac - w[0];
+            if (w[0] < 0x20) {
+                return 0;
+            }
+            q = UH(a, 0x32);
+            q -= UH(c, 0x30);
+            w[1] = ((s16)q * (s16)s) / -(s16)cs;
+            dy = q;
+            H_f12c(a, 0x152) = w[1] + 0x60;
+        } else {
+            as = UH(a, 0x150) - (ucx + w[1]) + 0x80;
+            if ((u16)as > 0x100) {
+                return 0;
+            }
+            w[0] = ac - w[0];
+            if (w[0] < 0x20) {
+                return 0;
+            }
+            q = UH(a, 0x32);
+            q -= UH(c, 0x30);
+            w[1] = ((s16)q * (s16)s) / -(s16)cs;
+            dy = q;
+            H_f12c(a, 0x152) = w[1] - 0x60;
+        }
+        t = ts;
+        t = tc;
+        H_f12c(a, 0x156) = dy;
+        u = UH(c, 0xC) & 0xFFF;
+        dx = 0;
+        if (u < 0x480) {
+            goto side;
+        }
+        if (u > 0xB80) {
+        side:
+            if (a[0x147] == 0) {
+                dx = 0x3C;
+            } else {
+                dx = -0x3C;
+            }
+        }
+        H_f12c(b, 0x60) = dx;
+        b[0x29] = 1;
+        H_f12c(a, 0x48) = 0;
+        H_f12c(a, 0x4C) = func_80083F50(H_f12c(c, 0xC)) >> 4;
+        H_f12c(a, 0x4A) = func_80083E80(H_f12c(c, 0xC)) >> 4;
+        e = UH(a, 0x32) - UH(c, 0x30);
+        n = (func_80083E80(H_f12c(c, 0xC)) * (H_f12c(b, 0x80) - 0x64)) >> 12;
+        v = n;
+        if (n > 0) {
+            v = -n;
+        }
+        if (e < 0 && v >= e) {
+            H_f12c(a, 0x156) = v;
+        }
+        if (a[0x164] == 6) {
+            return 1;
+        }
+        a[0x164] = 6;
+        D_1F800084 = c;
+        D_1F800080_ddd3 = b;
+        D_1F800182_5650 = 0;
+        return 1;
+    }
+}
 
 s32 f_ClassifyA00ActorCylinderOverlap(u8 *a, u8 *b) {
     s16 dx = FU16(a, 0x2E) - FU16(b, 0x2E);
@@ -3043,7 +3260,6 @@ void func_801140D0(void *arg0) {
 
 extern u8 D_800BF818;
 extern u8 D_8014A258[];
-extern u8 *D_1F800080_ddd3;
 void f_ResolveTombaPrimaryCircularSupportContact(u8 *a, u8 *b) {
     s16 t;
 
