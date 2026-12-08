@@ -12845,7 +12845,58 @@ void func_801374E0(u8 *a) {
     }
 }
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_801376F4);
+#define BH(o) (*(s16 *)(b + (o)))
+#define BW(o) (*(s32 *)(b + (o)))
+extern u8 D_8013FDC4[];
+/* moves the sprite by its decaying speed and draws it, inlined */
+static inline void func_801376F4_step(u8 *b)
+{
+    BH(0x4E) += 0x100;
+    BH(0x30) += BW(0x60);
+    BH(0x2E) += BW(0x64);
+    BW(0x60) -= BW(0x60) >> 3;
+    BW(0x64) -= BW(0x64) >> 3;
+    BW(0x5C) += 0x100;
+    func_8002B278(b);
+}
+
+void func_801376F4(u8 *a) {
+    s32 s;
+    u8 c;
+
+    switch (a[4]) {
+    case 0:
+        *(u8 **)(a + 0x3C) = D_8013FDC4;
+        SH(0x48) = 0;
+        SH(0x4A) = 0x400;
+        SH(0x4E) = func_8009A450();
+        SH(0x44) = 0;
+        SW(0x50) = 0x101010;
+        SW(0x54) = 0;
+        a[0x29] = 0;
+        SH(0x32) = -0x3C;
+        s = (func_8009A450() & 0x3FF) + 0xA00;
+        SW(0x5C) = 0;
+        SW(0x60) = func_80083F50(s) >> 6;
+        SW(0x64) = func_80083E80(s) >> 6;
+        SH(0x4C) = 0x400 - s;
+        a[4] = 1;
+        a[5] = 0x10;
+    case 1:
+        c = a[5];
+        a[5] += 0xFF;
+        if (c == 0 || D_800BF9C6 >= 0x12) {
+            a[4] = 2;
+            break;
+        }
+        func_801376F4_step(a);
+        break;
+    case 2:
+    case 3:
+        func_8007A624(a);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8013788C);
 
