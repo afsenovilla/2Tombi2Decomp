@@ -18642,7 +18642,66 @@ void func_8013FCD4(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_8013FEEC);
+extern s32 D_800A29A0;
+void func_8013FEEC(u8 *a)
+{
+    s32 p;
+    s32 r;
+
+    if ((a + a[0x46])[0x4A] != 0) {
+        CRD_MSG(0x30, D_800A2914);
+        a[0x50] = 0;
+        a[0x44] = 0;
+        a[0x4B] = 0xFC;
+        a[0x4A] = 0xFC;
+        (a + a[0x46])[0x48] = 0;
+        (a + a[0x46])[0x4E] = 0xFF;
+        a[3] = 0x64;
+        a[0x46] = 0xFF;
+        a[0x47] = 0;
+        a[0] = 0x6D;
+        return;
+    }
+    if (D_800E7E68 & 0x80) {
+        if (a[0x53] != 0) {
+            func_80074590(0x15, 0, 0);
+            a[0x53] = 0;
+        }
+    }
+    if (D_800E7E68 & 0x20) {
+        if (a[0x53] == 0) {
+            func_80074590(0x15, 0, 0);
+            a[0x53] = 1;
+        }
+    }
+    p = D_800E7E68;
+    r = -1;
+    if (p & 0x4000) {
+        r = a[0x53];
+    } else if (p & 0x2000) {
+        r = 1;
+    }
+    switch (r) {
+    case 0:
+        func_80074590(0x11, 0, 0);
+        CRD_MSG(0x53, D_800A29A0);
+        a[0] = 0x6A;
+        a[0x3F] = 0x65;
+        break;
+    case 1:
+        func_80074590(0x14, 0, 0);
+        CRD_MSG(0x30, D_800A2914);
+        a[0x4B] = 0xFC;
+        a[0x4A] = 0xFC;
+        a[0x46] = 0xFF;
+        a[3] = 0x64;
+        a[0x50] = 0;
+        a[0x47] = 0;
+        a[0] = 0x6D;
+        a[0x44] = a[0x45];
+        break;
+    }
+}
 
 extern u8 *D_800A29A8;
 extern u8 *D_800A29A4;
