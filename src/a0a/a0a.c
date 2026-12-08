@@ -4300,7 +4300,33 @@ void func_80113904(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a0a/nonmatchings/a0a", func_80113A20);
+extern s32 D_1F800084_8c7c;
+extern s32 D_8011C110;
+#define LDV0_5024(r0) __asm__ volatile("lwc2	$0, 44( %0 );" "lwc2	$1, 48( %0 )" : : "r"(r0))
+
+void func_80113A20(u8 *a)
+{
+    s32 m = *(s32 *)(a + 0x34);
+
+    if (m != 0) {
+        func_800329E0(6);
+        LDV0_5024(a);
+        if (func_800317CC(*(s16 *)(a + 0x32)) != 0) {
+            func_80031780(a);
+        } else {
+            do {
+                D_1F800088 = D_1F800084_8c7c;
+                {
+                    s32 rs_t = func_8009A450() & 0x1FF;
+                    s32 *pd = &D_8011C110;
+                    s32 n = -rs_t;
+                    D_1F800090_3460 = n;
+                    *(s32 *)(a + 0x38) = func_80027A4C(m, *pd);
+                }
+            } while (0);
+        }
+    }
+}
 
 extern u8 D_8011C114[];
 #define P(p, o) (*(void **)((u8 *)(p) + (o)))
@@ -4332,7 +4358,6 @@ void func_80113AC0(u8 *a)
 }
 
 typedef struct { s16 x, y, z, pad; } SVecL;
-extern s32 D_1F800084_8c7c;
 extern s32 D_8011BFB0;
 #define LDV0(r0) __asm__ volatile("lwc2	$0, 0( %0 );" "lwc2	$1, 4( %0 )" : : "r"(r0))
 
