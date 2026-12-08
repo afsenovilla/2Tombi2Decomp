@@ -1043,7 +1043,42 @@ void func_8010B4EC(u8 *a, s32 x, s32 y0, s32 y1)
     }
 }
 
-INCLUDE_ASM("asm/a0l/nonmatchings/a0l", func_8010B61C);
+void func_8010B61C(u8 *a, s32 *p0, s32 *p1, s32 *p2) {
+    s32 x0 = p0[0], y0 = p0[1];
+    s32 x1 = p1[0], y1 = p1[1];
+    s32 x2 = p2[0], y2 = p2[1];
+    s32 t, dx1, dx2, dy1, dy2;
+    s32 xl, xr, y;
+    s32 sl1, sl2, sl3;
+
+    if (y1 == y0 && y1 == y2) return;
+    if (y1 < y0) { t = x0; x0 = x1; x1 = t; t = y0; y0 = y1; y1 = t; }
+    if (y2 < y0) { t = x0; x0 = x2; x2 = t; t = y0; y0 = y2; y2 = t; }
+    if (y2 < y1) { t = x1; x1 = x2; x2 = t; t = y1; y1 = y2; y2 = t; }
+    dx1 = x1 - x0;
+    dx2 = x2 - x0;
+    dy1 = y1 - y0;
+    dy2 = y2 - y0;
+    if (y1 == y0) {
+        if (x0 < x1) { xl = x0 << 16; xr = x1 << 16; }
+        else { xl = x1 << 16; xr = x0 << 16; }
+        sl1 = 0;
+    } else {
+        xl = xr = x0 << 16;
+        sl1 = (dx1 << 16) / dy1;
+    }
+    xr += 0x10000;
+    if (y1 == y2) sl2 = 0;
+    else sl2 = ((x2 - x1) << 16) / (y2 - y1);
+    sl3 = (dx2 << 16) / dy2;
+    if (-dy2 * dx1 + dx2 * dy1 > 0) {
+        for (y = y0; y < y1; y++) { func_8010B4EC(a, y, xl >> 16, xr >> 16); xl += sl1; xr += sl3; }
+        for (; y <= y2; y++) { func_8010B4EC(a, y, xl >> 16, xr >> 16); xl += sl2; xr += sl3; }
+    } else {
+        for (y = y0; y < y1; y++) { func_8010B4EC(a, y, xl >> 16, xr >> 16); xr += sl1; xl += sl3; }
+        for (; y <= y2; y++) { func_8010B4EC(a, y, xl >> 16, xr >> 16); xl += sl3; xr += sl2; }
+    }
+}
 
 extern u16 *D_800ECF78;
 void func_8010B8EC(u8 *a)
