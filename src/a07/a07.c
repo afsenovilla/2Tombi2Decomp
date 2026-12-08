@@ -2849,7 +2849,35 @@ u8 *func_80115334(void)
     return a;
 }
 
-INCLUDE_ASM("asm/a07/nonmatchings/a07", func_80115388);
+#define P(p, o) (*(u8 **)((u8 *)(p) + (o)))
+extern u8 D_800BF9D5;
+extern u8 D_80132E34[];
+extern s32 func_8007101C();
+
+void func_80115388(u8 *a) {
+    s32 r;
+    switch (a[6]) {
+    case 0:
+        if (D_800BF9D5 == 1) {
+            func_80070F00(a, 0, 0);
+            func_80040D68(a, D_80132E34);
+            a[0x70] = 2;
+            a[6]++;
+        }
+        break;
+    case 1:
+        r = func_8007101C(a, 0);
+        func_80041098(a);
+        if (r != 0 && a[0x70] == 0xFF) {
+            a[6]++;
+        }
+        break;
+    case 2:
+        break;
+    }
+    func_80070E60(a);
+    func_8004190C(a);
+}
 
 #define F16(p, o) M2C_FIELD(p, s16 *, o)
 void func_8011545C(u8 *a, u8 *b) {
@@ -4627,7 +4655,6 @@ void func_8011B480(u8 *a)
     }
 }
 
-extern u8 D_800BF9D5;
 extern PartInit D_8013313C[];
 u8 *func_8007AAE8();
 void f_InitializeCircusClothesLockerActor(PartsOwner *a)
