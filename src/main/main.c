@@ -12269,7 +12269,66 @@ s32 f_StartSynchronizedActorAndTombaAnimations(u8 *p)
 
 INCLUDE_ASM("asm/main/nonmatchings/main", f_RunScriptedActorFaceTombaSequence);
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_RunScriptedActorTurnCommand);
+#define H_cdce(p, o) (*(s16 *)((p) + (o)))
+#define U_0cc7(p, o) (*(u16 *)((p) + (o)))
+extern s8 D_800BF80E;
+
+s32 f_RunScriptedActorTurnCommand(u8 *a)
+{
+    u8 *g = src_InventoryEquippedWeapon;
+    s32 step = U_0cc7(a, 0x72) & 0x7FFF;
+    u8 *t;
+
+    if (!(U_0cc7(a, 0x72) & 0x8000)) {
+        t = a;
+    } else {
+        t = *(u8 **)D_1F800214;
+    }
+    switch (a[0x78]) {
+    case 0:
+        if (g[0x164] == 0) {
+            if (step != 0) {
+                D_1F800192 = ratan2((s16)D_1F800164 - H_cdce(a, 0x76), H_cdce(a, 0x74) - (s16)D_1F800160) & 0xFFF;
+            } else {
+                D_1F800192 = ratan2((s16)D_1F800164 - H_cdce(a, 0x36), H_cdce(a, 0x2E) - (s16)D_1F800160) & 0xFFF;
+            }
+            g[5] = 0x1E;
+            g[6] = 0;
+        }
+        if (step != 0) {
+            H_cdce(a, 0x64) = ratan2(H_cdce(t, 0x36) - H_cdce(a, 0x76), H_cdce(a, 0x74) - H_cdce(t, 0x2E)) & 0xFFF;
+        } else {
+            U_0cc7(a, 0x72) |= 0x100;
+            H_cdce(a, 0x64) = ratan2(H_cdce(t, 0x36) - H_cdce(a, 0x36), H_cdce(a, 0x2E) - H_cdce(t, 0x2E)) & 0xFFF;
+        }
+        a[0x78]++;
+        break;
+    case 1:
+        {
+            s32 d = (H_cdce(a, 0x64) - H_cdce(t, 0x56)) & 0xFFF;
+            s32 u = U_0cc7(a, 0x64);
+            s32 w = U_0cc7(t, 0x56);
+
+            if (d < step) {
+                H_cdce(t, 0x56) = u;
+                if (g[0x164] != 0) {
+                    return 1;
+                }
+                if (*(u8 *)&D_800BF80E != 0) {
+                    return 1;
+                }
+            } else {
+                if (((u - w) & 0xFFF) < 0x800) {
+                    H_cdce(t, 0x56) = w + step;
+                } else {
+                    H_cdce(t, 0x56) = w - step;
+                }
+            }
+        }
+        break;
+    }
+    return 0;
+}
 
 typedef struct { u8 pad[0x3C]; u8 *p3C; } Gs808_46A4;
 extern Gs808_46A4 D_800BF808_84c1;
@@ -19573,7 +19632,6 @@ INCLUDE_ASM("asm/main/nonmatchings/main", f_InitializeTombaPlayerActor);
 extern s8 D_1F800137[];
 extern s8 D_1F800166[];
 extern s8 D_1F800190[];
-extern s8 D_800BF80E;
 void func_800588BC(void *arg0) {
     if ((*((u8 *)D_1F800137) != 0) && (M2C_FIELD(arg0, u8 *, 0x164) != 0)) {
         M2C_FIELD(arg0, s8 *, 0) = 3;
