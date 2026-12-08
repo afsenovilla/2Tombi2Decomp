@@ -5698,7 +5698,44 @@ r[0] = (u16)p[0] + ((p[4] * c) >> 13); r[2] = (u16)p[2] + ((p[6] * c) >> 13); r[
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", func_8002F230);
+void func_8002F230(u8 *a)
+{
+    s16 *p = (s16 *)(a + 0x50);
+    s32 i;
+
+    
+    switch (a[4]) {
+    case 0:
+        *(s16 *)(a + 0x4E) = 7;
+        *(s16 *)(a + 0x48) = rand();
+        *(s16 *)(a + 0x4A) = -0x6E;
+        *(s16 *)(a + 0x32) = -0x32;
+        for (i = 0; i < 0; i++) {
+            p += 4;
+        }
+        p = (s16 *)(a + 0x50);
+        a[4] = 1;
+    case 1:
+        
+        *(s32 *)(a + 0x34) = *(s32 *)(a + 0x38);
+        if (*(s32 *)(a + 0x34) == 0) goto destroy;
+        for (i = 0; i < 7; i++) {
+            p[0] += (rand() >> 11) - 8;
+            p[2] += (rand() >> 11) - 8;
+            p[1] += (rand() >> 11) - 4;
+            p += 4;
+        }
+        if (f_TestEffectVisibility(a) == 0) {
+            f_ResolveEffectEightByteStreamPayload(a);
+        }
+        break;
+    case 2:
+    case 3:
+    destroy:
+        f_DestroyActor(a);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/main", func_8002F36C);
 
