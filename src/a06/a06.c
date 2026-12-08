@@ -7367,7 +7367,36 @@ other:
     SH(0x56) = 0x400;
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_80120FB4);
+extern u16 D_1F8000F2;
+
+void func_80120FB4(u8 *a) {
+    s32 st = a[4];
+    switch (st) {
+    case 0:
+        func_80120E0C(a);
+        break;
+    case 1:
+        if (D_800BF816 == 0) {
+            a[4] = 3;
+            break;
+        }
+        if (a[3] < 2) {
+            UH(a, 0x32) = UH(P_7be1(a, 0x10), 0x32);
+            UH(P_7be1(a, 0xC0), 0x3A) = UH(a, 0x32) + 0x23C0;
+            UH(a, 0x32) -= UH(P_7be1(a, 0xC0), 0x3A);
+            UH(a, 0x56) = -D_1F8000F2;
+        }
+        func_800517F8(a);
+        a[1] = st;
+        func_80077EBC(a);
+        break;
+    case 2:
+        break;
+    case 3:
+        func_8007A624(a);
+        break;
+    }
+}
 
 extern u16 D_800BF89E;
 extern u8 D_800BFB20;
