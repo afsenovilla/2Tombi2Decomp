@@ -238,7 +238,144 @@ void func_80109630(u8 *a, u8 *b, u8 *c)
 
 INCLUDE_ASM("asm/a0b/nonmatchings/a0b", func_80109ACC);
 
-INCLUDE_ASM("asm/a0b/nonmatchings/a0b", func_80109F7C);
+extern u8 D_1F800182;
+extern u8 *D_1F800080_ddd3;
+extern u8 *D_1F800084_66c9;
+
+s32 func_80109F7C(u8 *a, u8 *b, u8 *c)
+{
+    volatile u16 w[3];
+    s32 dx, dy;
+    s32 s, cs;
+    s16 as, ac;
+    s16 mode;
+    s32 t, t2, ts, tc, lim, r;
+
+    if (a[0x2A] != 1) {
+        goto ret0;
+    }
+    if ((u16)(UH(a, 0x150) - UH(c, 0x34) + 0x258) > 0x258) {
+        return 0;
+    }
+    t = UH(a, 0x14C) - UH(c, 0x2C);
+    ac = UH(b, 0x80);
+    lim = H(b, 0x82);
+    as = ac + t;
+    dx = t;
+    if ((u16)as > lim) {
+        return 0;
+    }
+    t2 = UH(a, 0x14E) - UH(c, 0x30);
+    ac = ac + t2;
+    dy = t2;
+    if ((u16)ac > lim) {
+        return 0;
+    }
+    ts = (func_80083F50(H(c, 0xC)) * H(b, 0x80)) >> 12;
+    s = ts;
+    tc = -(func_80083E80(H(c, 0xC)) * H(b, 0x80)) >> 12;
+    mode = 0;
+    as = ts;
+    ac = tc;
+    cs = tc;
+    if ((s16)ts < 0) {
+        as = -ts;
+    }
+    if ((s16)tc < 0) {
+        ac = -tc;
+    }
+    if ((s16)as < (s16)ac) {
+        mode = 1;
+    }
+    if ((s16)as == 0) {
+        mode = 3;
+    } else if ((s16)ac == 0) {
+        mode = 2;
+    }
+    switch (mode) {
+    case 0:
+        if ((s16)dx < 0) {
+            w[1] = -dx;
+        } else {
+            w[1] = dx;
+        }
+        if ((s16)w[1] > (s16)as) {
+            return 0;
+        }
+        w[2] = ((s16)dx * (s16)cs) / (s16)s;
+        break;
+    case 1:
+        if ((s16)dy < 0) {
+            w[1] = -dy;
+        } else {
+            w[1] = dy;
+        }
+        if ((s16)w[1] > (s16)ac) {
+            return 0;
+        }
+        w[0] = ((s16)dy * (s16)s) / -(s16)cs;
+        break;
+    case 2:
+        if ((s16)dx < 0) {
+            w[1] = -dx;
+        } else {
+            w[1] = dx;
+        }
+        if ((s16)w[1] > (s16)as) {
+            return 0;
+        }
+        w[2] = 0;
+        break;
+    case 3:
+        t = ts;
+        t = tc;
+        if ((s16)dy < 0) {
+            w[1] = -dy;
+        } else {
+            w[1] = dy;
+        }
+        if ((s16)w[1] > (s16)ac) {
+            return 0;
+        }
+        w[0] = 0;
+        break;
+    }
+    if (mode & 1) {
+        return 0;
+    }
+    ac = UH(a, 0x14E) - (UH(c, 0x30) - w[2]) + 0x40;
+    if ((u16)ac > 0x80) {
+        return 0;
+    }
+    w[1] = as - w[1];
+    if (w[1] >= 0x55) {
+        goto ret0;
+    }
+    if ((s16)dx < 0) {
+        if (a[0x147] & 1) {
+            return 0;
+        }
+    } else {
+        if (!(a[0x147] & 1)) {
+            return 0;
+        }
+    }
+    b[0x29] = 1;
+    H(b, 0x60) = dx;
+    H(a, 0x156) = 0;
+    if ((s16)dx > 0) {
+        H(a, 0x152) = 0x1E - UH(b, 0x80);
+    } else {
+        H(a, 0x152) = UH(b, 0x80) - 0x1E;
+    }
+    D_1F800084_66c9 = c;
+    D_1F800080_ddd3 = b;
+    a[0x164] = 8;
+    D_1F800182 = 0;
+    return 1;
+ret0:
+    return 0;
+}
 
 INCLUDE_ASM("asm/a0b/nonmatchings/a0b", func_8010A3D0);
 
@@ -343,7 +480,6 @@ extern u8 D_1F800144;
 extern s16 D_1F800150_058c;
 extern u8 D_1F800150;
 extern u8 D_1F800183;
-extern u8 D_1F800182;
 extern u8 **D_1F800148;
 void func_8010ACA8(void)
 {
