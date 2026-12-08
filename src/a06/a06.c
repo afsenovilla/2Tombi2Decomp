@@ -11617,7 +11617,64 @@ s32 func_8012DBF8(u8 *a) {
     return 0;
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_8012DDC4);
+#define U_0cc7(p, o) (*(u16 *)((p) + (o)))
+#define S(p, o) (*(s16 *)((p) + (o)))
+#define W_c789(p, o) (*(s32 *)((p) + (o)))
+#define P_9f5f(p, o) (*(u8 **)((p) + (o)))
+
+s32 func_8012DDC4(u8 *a, u8 *b)
+{
+    u8 *m;
+    s32 t;
+    s32 d;
+    s32 e;
+    s32 x, y, z;
+
+    switch (a[6]) {
+    case 0:
+        a[6] = 1;
+        m = P_9f5f(b, 0xC4);
+        x = W_c789(m, 0x2C);
+        d = S(a, 0x86) - S(a, 0x84) - 0x1F4;
+        y = W_c789(m, 0x30);
+        z = W_c789(m, 0x34);
+        S(a, 0x40) = 0x1B;
+        S(a, 0x48) = ((x - S(a, 0x2E)) << 8) / S(a, 0x40);
+        S(a, 0x4A) = ((y - d - S(a, 0x32)) << 8) / S(a, 0x40);
+        e = S(a, 0x36) - 0x14;
+        S(a, 0x4C) = ((z - e) << 8) / S(a, 0x40);
+        S(a, 0x50) = -0x3000;
+        S(a, 0x52) = 0x360;
+        break;
+    case 1:
+        if (S(a, 0x40) == 0) {
+            a[6] = 2;
+            S(a, 0x40) = 0xF;
+            U_0cc7(a, 0x2E) = U_0cc7(P_9f5f(b, 0xC4), 0x2C);
+            U_0cc7(a, 0x32) = U_0cc7(P_9f5f(b, 0xC4), 0x30) - (U_0cc7(a, 0x86) - U_0cc7(a, 0x84) - 0x1F4);
+            U_0cc7(a, 0x36) = U_0cc7(P_9f5f(b, 0xC4), 0x34) + 0x14;
+        } else {
+            U_0cc7(a, 0x40)--;
+            W_c789(a, 0x2C) += S(a, 0x48) << 8;
+            W_c789(a, 0x30) += S(a, 0x4A) << 8;
+            W_c789(a, 0x34) += S(a, 0x4C) << 8;
+            t = S(a, 0x50);
+            U_0cc7(a, 0x50) += U_0cc7(a, 0x52);
+            W_c789(a, 0x30) += t << 8;
+        }
+        break;
+    case 2:
+        if (--S(a, 0x40) == -1) {
+            a[6] = 0;
+            func_8006CBA8(b + 0x2C);
+            D_800BFA22 = 0x18;
+            return 1;
+        }
+        break;
+    }
+    func_8006CBA8(a + 0x2C);
+    return 0;
+}
 
 INCLUDE_ASM("asm/a06/nonmatchings/a06", func_8012E048);
 
