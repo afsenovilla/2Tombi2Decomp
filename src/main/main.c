@@ -14869,7 +14869,177 @@ s32 f_RevealMythicalTowerDoor(u8 *a)
     return 0;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", func_8004E414);
+extern u8 src_UsingItem2;
+extern u8 g_PresentationBusyFlags;
+u8 *f_SpawnScriptedPresentationActor(s16 flags, s32 opts, s32 kind);
+
+void func_8004E414(u8 *a)
+{
+    u8 *r;
+
+    switch (a[4]) {
+    case 0:
+        a[4] = 1;
+        a[0xB] = 0x10;
+        a[0xD] = 0;
+        a[0x47] = 0;
+        *(s16 *)(a + 0x5A) = 0;
+        *(s16 *)(a + 0x5C) = 0;
+        break;
+    case 1:
+        switch (a[5]) {
+        case 0:
+            if (src_UsingItem2 == 0) {
+                a[5] = 1;
+            }
+            break;
+        case 1:
+            if (!(g_PresentationBusyFlags & 1)) {
+                a[5] = 2;
+            }
+            break;
+        case 2:
+            switch (a[6]) {
+            case 0:
+                switch (*(s16 *)(a + 0x60)) {
+                case 0x70:
+                    *(s16 *)(a + 0x64) = -1;
+                    *(s16 *)(a + 0x62) = 0;
+                    *(s16 *)(a + 0x66) = 0x62;
+                    break;
+                case 0x72:
+                    *(s16 *)(a + 0x62) = 2;
+                    *(s16 *)(a + 0x64) = -1;
+                    *(s16 *)(a + 0x66) = 0x63;
+                    break;
+                case 0x74:
+                    *(s16 *)(a + 0x62) = 4;
+                    *(s16 *)(a + 0x64) = -1;
+                    *(s16 *)(a + 0x66) = 0x64;
+                    break;
+                case 0x6F:
+                    *(s16 *)(a + 0x64) = 1;
+                    *(s16 *)(a + 0x62) = 0;
+                    *(s16 *)(a + 0x66) = 0x62;
+                    break;
+                case 0x71:
+                    *(s16 *)(a + 0x62) = 2;
+                    *(s16 *)(a + 0x64) = 3;
+                    *(s16 *)(a + 0x66) = 0x63;
+                    break;
+                case 0x73:
+                    *(s16 *)(a + 0x62) = 4;
+                    *(s16 *)(a + 0x64) = 5;
+                    *(s16 *)(a + 0x66) = 0x64;
+                    break;
+                }
+                a[6]++;
+            case 1:
+                r = f_SpawnScriptedPresentationActor(0, *(s16 *)(a + 0x62), 0);
+                goto spawned;
+            case 2:
+            {
+                u8 *o;
+                o = *(u8 **)(a + 0x10);
+                if (o[4] == 2) {
+                    o[4] = 3;
+                    a[6]++;
+                }
+                break;
+            }
+            case 3:
+            {
+                s32 k;
+                k = f_RevealMythicalTowerDoor(a);
+                if (k == 1) {
+                    f_QueueResourceMessage(0x58, 0x41);
+                    a[6]++;
+                } else if (k == 2) {
+                    if (*(s16 *)(a + 0x64) == -1) {
+                        a[4] = 2;
+                        f_QueueResourceMessage(0x63, 0x41);
+                    } else {
+                        a[6] = 5;
+                    }
+                } else {
+                    if (*(s16 *)(a + 0x64) == -1) {
+                        a[4] = 2;
+                        f_QueueResourceMessage(0x54, 0x41);
+                    } else {
+                        a[6] = 8;
+                    }
+                }
+                break;
+            }
+            case 4:
+                if (f_IsEventPresentationComplete() != 0) {
+                    if (*(s16 *)(a + 0x64) == -1) {
+                        a[4] = 2;
+                    } else {
+                        a[6]++;
+                    }
+                }
+                break;
+            case 6:
+            {
+                u8 *o; s32 k; u8 *c;
+                o = *(u8 **)(a + 0x10);
+                k = o[4];
+                if (k == 2) {
+                    o[4] = 3;
+                    c = src_CurrentArea;
+                    if (c[*(s16 *)(a + 0x66) + 0x44] < 3) {
+                        *(s16 *)(a + 0x40) = 0x1E;
+                        a[6]++;
+                        c[*(s16 *)(a + 0x66) + 0x44] = 3;
+                    } else {
+                        a[4] = k;
+                        f_QueueResourceMessage(0x66, 0x41);
+                    }
+                }
+                break;
+            }
+            case 7:
+                if (--*(s16 *)(a + 0x40) == -1) {
+                    f_QueueResourceMessage(0x65, 0x41);
+                    a[4] = 3;
+                }
+                break;
+            case 5:
+            case 8:
+                r = f_SpawnScriptedPresentationActor(0, *(s16 *)(a + 0x64), 0);
+            spawned:
+                *(u8 **)(a + 0x10) = r;
+                if (r != NULL) {
+                    a[6]++;
+                }
+                break;
+            case 9:
+            {
+                u8 *o; s32 k;
+                o = *(u8 **)(a + 0x10);
+                k = o[4];
+                if (k == 2) {
+                    o[4] = 3;
+                    a[4] = k;
+                    f_QueueResourceMessage(0x54, 0x41);
+                }
+                break;
+            }
+            }
+            break;
+        }
+        break;
+    case 2:
+        a[4]++;
+        D_1F800137_104c = 0;
+        f_PlayAreaBackgroundTrack(src_CurrentArea[0]);
+        break;
+    case 3:
+        f_DestroyActor(a);
+        break;
+    }
+}
 
 extern u8 D_800E7EC6;
 void func_8004E808(u8 *a)
