@@ -7212,7 +7212,31 @@ void f_DrawPauseMenuScrollDownArrow(u8 *a, u8 c)
     f_DrawPackedUiQuadFrame(&r, D_800174B0, *(void **)(a + 4), &q);
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_DrawPauseMenuControlLegend);
+typedef struct { u16 x, y, w, h; } LegR;
+extern LegR D_800A239C_89e1[];
+
+void f_DrawPauseMenuControlLegend(u8 *a, s16 *b, s32 c) {
+    u8 q[4];
+    LegR r;
+    s32 i;
+    LegR *p;
+    q[1] = c;
+    q[0] = 0;
+    *(s16 *)(q + 2) = 0;
+    for (i = 2; i < 14; i++) {
+        if (i == 4 || i == 7) {
+            q[1] = 0x32;
+        } else {
+            q[1] = c;
+        }
+        p = &D_800A239C_89e1[i];
+        r.x = p->x;
+        r.y = p->y;
+        r.w = p->w;
+        r.h = p->h;
+        f_DrawPackedUiQuadFrame(&r, D_80017334_ae99[b[i - 2]], *(void **)(a + 4), q);
+    }
+}
 
 typedef struct { u8 a; u8 b; u16 c; } SprAttr_3AC8;
 typedef struct { s16 x; s16 y; s32 z; } SprPos_3AC8;
@@ -15100,7 +15124,34 @@ s32 func_8004D0D4(u8 *a, u8 *b, s32 bit)
     return 1;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_SpawnClusterRewardPickup);
+void f_HandleOverworldItemPickup(u8 *);
+
+u8 *f_SpawnClusterRewardPickup(s32 unused, u8 *r, s32 leave) {
+    u8 *a;
+    a = f_AllocateActor(0, r[0], r[1], r[2] & 0x7F);
+    if (a != 0) {
+        *(void **)(a + 0x1C) = f_HandleOverworldItemPickup;
+        *(s32 *)(a + 0x2C) = *(s16 *)(r + 4) << 16;
+        *(s32 *)(a + 0x30) = *(s16 *)(r + 6) << 16;
+        *(s32 *)(a + 0x34) = *(s16 *)(r + 8) << 16;
+        a[3] = r[3];
+        *(s16 *)(a + 0x60) = 1;
+        *(u16 *)(a + 0x62) = *(u16 *)(r + 0xA);
+        a[0x5E] = r[0xD];
+        *(s16 *)(a + 0x64) = 1;
+        if (r[2] & 0x80) {
+            *(s16 *)(a + 0x64) = 5;
+        }
+        *(s16 *)(a + 0x66) = 0;
+    } else {
+        return 0;
+    }
+    f_HandleOverworldItemPickup(a);
+    if (leave == 0) {
+        a[4] = 2;
+    }
+    return a;
+}
 
 typedef struct { u8 pad[0x13]; u8 n; u8 ids[1]; } List_D298;
 void func_8004D298(s32 k)
