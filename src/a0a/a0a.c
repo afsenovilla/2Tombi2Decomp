@@ -6325,7 +6325,48 @@ void func_80118158(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a0a/nonmatchings/a0a", func_801185FC);
+typedef struct {
+    s16 x, y, z, p;
+} SV_4634;
+extern SV_4634 D_1F8000C0_d117;
+extern SV_4634 D_1F8000C8;
+extern void func_80118158();
+extern u8 *func_8007A980();
+
+u8 *func_801185FC(u8 *a, s32 n) {
+    u8 *e = func_8007A980(0, 2, 0);
+    SV_4634 *v;
+    SV_4634 *o;
+    if (e == NULL) {
+        return NULL;
+    }
+    *(void (**)())(e + 0x1C) = func_80118158;
+    P(e, 0x10) = a;
+    e[2] = 0x49;
+    e[3] = n;
+    if (n == 0) {
+        UH(e, 0x64) = UH(a, 0x70);
+        e[0x2A] = a[0x2A];
+        UH(e, 0x60) = UH(a, 0x60);
+        e[0x46] = a[0xBE];
+        D_1F8000C0_d117.x = 0x96;
+        v = &D_1F8000C0_d117;
+        o = &D_1F8000C8;
+        v->y = -0x14;
+        v->z = 0;
+        func_800844C0(P(a, 0xC4) + 0x18, v, o);
+        UH(e, 0x2E) = UH(P(a, 0xC4), 0x2C) + (u16)D_1F8000C8.x;
+        UH(e, 0x32) = UH(P(a, 0xC4), 0x30) + (u16)o->y;
+        UH(e, 0x36) = UH(P(a, 0xC4), 0x34) + (u16)o->z;
+    } else {
+        UH(e, 0x2E) = UH(a, 0x2E);
+        UH(e, 0x32) = UH(a, 0x32);
+        UH(e, 0x36) = UH(a, 0x36);
+        e[0x2A] = a[0x2A];
+        UH(e, 0x60) = UH(a, 0x60);
+    }
+    return e;
+}
 
 u8 func_80118754(u8 *a)
 {
