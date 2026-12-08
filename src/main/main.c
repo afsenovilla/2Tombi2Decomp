@@ -37784,7 +37784,56 @@ void f_DrawMessageOptionsMenu(void)
     f_DrawOptionsMenuBackdrop();
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_DrawSoundOptionsMenu);
+extern u8 D_800172F4[];
+
+void f_DrawSoundOptionsMenu(void)
+{
+    char *lines[4];
+    s16 ys[3];
+    s32 i;
+    s32 c;
+
+    f_DrawTallMenuText(0x30, 0x30, 0, D_800A2854_2c8f[0xE], 0);
+    ys[0] = 0x50;
+    ys[1] = 0x70;
+    ys[2] = 0x90;
+    lines[0] = (char *)D_800A2854_2c8f[0x17];
+    lines[1] = (char *)D_800A2854_2c8f[0x1A];
+    lines[2] = (char *)D_800A2854_2c8f[0x1D];
+    for (i = 0; i < 3; i++) {
+        c = (src_StartMenuIndex[0] == i) * 8; f_DrawTallMenuText(0x40, ys[i], (s16)c, (s32)lines[i], 0);
+    }
+    f_DrawMenuSelectionCursor(0x2C, ys[src_StartMenuIndex[0]] + 4, 0);
+    f_DrawTallMenuText(0xD7, 0x52, 0, D_800172F0_69a0, 0);
+    lines[0] = (char *)D_800A2854_2c8f[0x18];
+    lines[1] = (char *)D_800A2854_2c8f[0x19];
+    for (i = 0; i < 2; i++) {
+        c = 0;
+        if (i == src_SettingsPointer[3]) {
+            c = 3;
+        }
+        f_DrawTallMenuText((s16)(0x94 + i * 0x50), 0x50, (s16)c, (s32)lines[i], 0);
+    }
+    f_DrawSmallMenuText(0x98, 0x74, 0, D_800A2854_2c8f[0x1B], 0);
+    f_DrawSmallMenuText(0x108, 0x74, 0, D_800A2854_2c8f[0x1C], 0);
+    for (i = 0; i < 10; i++) {
+        c = 0;
+        if (i == src_SettingsPointer[4]) {
+            c = 3;
+        }
+        f_DrawTwoByteGlyphText((s16)(0xB4 + i * 8), 0x74, c, D_800172F4, 0);
+    }
+    f_DrawSmallMenuText(0x98, 0x94, 0, D_800A2854_2c8f[0x1B], 0);
+    f_DrawSmallMenuText(0x108, 0x94, 0, D_800A2854_2c8f[0x1C], 0);
+    for (i = 0; i < 10; i++) {
+        c = 0;
+        if (i == src_SettingsPointer[5]) {
+            c = 3;
+        }
+        f_DrawTwoByteGlyphText((s16)(0xB4 + i * 8), 0x94, c, D_800172F4, 0);
+    }
+    f_DrawOptionsMenuBackdrop();
+}
 
 extern char D_800172F8[];
 s32 f_DrawSolidUiRectangle(s32 x, s32 y, s32 w, s32 h, s32 flags);
