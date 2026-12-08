@@ -30213,7 +30213,131 @@ void f_RebuildCameraViewTransform(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", func_8006D2AC);
+void func_8006D2AC(u8 *c)
+{
+    u8 *g = src_InventoryEquippedWeapon;
+    s32 px;
+    s32 pz;
+    u8 side;
+    s16 ang;
+    s32 x1;
+    s32 z1;
+    s32 dist;
+    s32 da;
+    s32 v;
+    s32 x0;
+    s32 z0;
+
+    v = g[0x61];
+    if ((v & 0x80) || g[0x17A] != 0) {
+        H_f12c(c, 0x22) = 0;
+    } else if ((v & 0xFF) == 0 || (v & 1) || src_InsideWeaponlessInterior == 0) {
+        H_f12c(c, 0x22) = 0xF0;
+    } else {
+        H_f12c(c, 0x22) = 0;
+    }
+    if (c[0x72] & 4) {
+        H_f12c(c, 0x22) = 0;
+    }
+    if (c[0x72] & 2) {
+        px = W_d1fb(g, 0x2C);
+        pz = W_d1fb(g, 0x34);
+        side = c[0x72] & 1;
+    } else {
+        switch (g[0x164]) {
+        case 0:
+        case 1:
+        case 4:
+        case 5:
+        case 6:
+        case 9:
+        case 10:
+        case 11:
+            px = W_d1fb(g, 0x2C);
+            pz = W_d1fb(g, 0x34);
+            if (W_d1fb(g, 0x158) != 0) {
+                side = 1 - g[0x147];
+            } else {
+                side = g[0x147];
+            }
+            break;
+        case 2:
+        case 3:
+            px = W_d1fb(*(u8 **)(g + 0x10), 0x2C) << 16;
+            pz = W_d1fb(*(u8 **)(g + 0x10), 0x34) << 16;
+            side = g[0x147];
+            break;
+        case 12:
+            px = D_1F800200 << 16;
+            pz = D_1F800204 << 16;
+            side = g[0x147];
+            break;
+        case 7:
+            px = H_f12c(g, 0x14C) << 16;
+            pz = H_f12c(g, 0x150) << 16;
+            side = g[0x147];
+            break;
+        default:
+            px = W_d1fb(g, 0x2C);
+            pz = W_d1fb(g, 0x34);
+            side = g[0x147];
+            break;
+        }
+    }
+    if (side) {
+        ang = U(g, 0x140) + 0x800;
+    } else {
+        ang = U(g, 0x140);
+    }
+    x1 = px + ((rcos(ang) * H_f12c(c, 0x22)) << 4);
+    z1 = pz - ((rsin(ang) * H_f12c(c, 0x22)) << 4);
+    x0 = px + ((rcos(H_f12c(g, 0x140)) * W_d1fb(c, 0x58)) >> 4);
+    z0 = pz - ((rsin(H_f12c(g, 0x140)) * W_d1fb(c, 0x58)) >> 4);
+    x1 = (x1 - x0) >> 8;
+    z1 = (z1 - z0) >> 8;
+    dist = SquareRoot0(x1 * x1 + z1 * z1) << 8;
+    da = (ratan2(-z1, x1) - U(g, 0x140) - 0x400) & 0xFFF;
+    if (dist > 0x140000) {
+        if (da < 0x800) {
+            v = W_d1fb(c, 0x14);
+            dist = -dist;
+            if (v < dist) {
+                if (dist > (s32)0xFFD80000) {
+                    W_d1fb(c, 0x14) = dist;
+                } else {
+                    W_d1fb(c, 0x14) = 0xFFD80000;
+                }
+            } else {
+                if (v > 0) {
+                    W_d1fb(c, 0x14) = 0;
+                }
+                W_d1fb(c, 0x14) = W_d1fb(c, 0x14) + (s32)0xFFFF0000;
+            }
+        } else {
+            v = W_d1fb(c, 0x14);
+            if (dist < v) {
+                if (dist > 0x27FFFF) {
+                    W_d1fb(c, 0x14) = 0x280000;
+                } else {
+                    W_d1fb(c, 0x14) = dist;
+                }
+            } else {
+                if (v < 0) {
+                    W_d1fb(c, 0x14) = 0;
+                }
+                W_d1fb(c, 0x14) = W_d1fb(c, 0x14) + 0x10000;
+            }
+        }
+    } else {
+        if (da < 0x800) {
+            dist = -dist;
+        }
+        W_d1fb(c, 0x14) = dist;
+    }
+    W_d1fb(c, 0x58) += W_d1fb(c, 0x14) >> 8;
+    W_d1fb(c, 8) = px + ((rcos(H_f12c(g, 0x140)) * W_d1fb(c, 0x58)) >> 4);
+    W_d1fb(c, 0x10) = pz - ((rsin(H_f12c(g, 0x140)) * W_d1fb(c, 0x58)) >> 4);
+}
 
 extern u8 src_CameraUp;
 void func_8006D654(s32 *c_)
