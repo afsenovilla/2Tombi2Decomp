@@ -29738,7 +29738,64 @@ s32 f_ApproachFixedPosition3D(u8 *a, u8 *b, s32 lim)
     return n == 3;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_RebuildCameraViewTransform);
+extern s16 D_1F800000_007e[];
+s32 f_IntegerSquareRootRounded(u32 x);
+
+void f_RebuildCameraViewTransform(u8 *a)
+{
+    u8 *p = D_1F8000D0_b839;
+    s32 dx = H_f12c(p, 0xE) - H_f12c(p, 2);
+    s32 dz = H_f12c(p, 0x16) - H_f12c(p, 0xA);
+    s32 dy = H_f12c(p, 0x12) - H_f12c(p, 6);
+    s32 d2 = dx * dx + dz * dz;
+    s32 len = (u16)f_IntegerSquareRootRounded(d2 + dy * dy);
+    s32 hl = (u16)f_IntegerSquareRootRounded(d2);
+
+    *(s32 *)(a + 0x5C) = len;
+    *(s32 *)(a + 0x60) = hl;
+    if (len != 0) {
+        u8 *m = p + 0x28;
+        s32 sy;
+        s32 cy;
+
+        f_SetIdentityMatrix(m);
+        sy = (dy << 12) / len;
+        cy = (hl << 12) / len;
+        H_f12c(p, 0x20) = ratan2(sy, cy);
+        H_f12c(p, 0x30) = cy;
+        H_f12c(p, 0x38) = cy;
+        H_f12c(p, 0x32) = -sy;
+        H_f12c(p, 0x36) = sy;
+        if (hl != 0) {
+            s32 sx = (-dx << 12) / hl;
+            s32 cx = (dz << 12) / hl;
+            s16 *t;
+
+            H_f12c(p, 0x22) = ratan2(sx, cx);
+            t = D_1F800000_007e;
+            f_SetIdentityMatrix(t);
+            D_1F800000_007e[0] = cx;
+            t[2] = sx;
+            t[8] = cx;
+            t[6] = -sx;
+            MulMatrix(m, t);
+        }
+    }
+    {
+        u8 *q = D_1F8000D0_b839;
+        s16 *v;
+
+        H_f12c(q, 0x18) = U(q, 0x34);
+        H_f12c(q, 0x1A) = U(q, 0x36);
+        H_f12c(q, 0x1C) = U(q, 0x38);
+        v = D_1F8000C0;
+        D_1F8000C0[0] = -U(q, 2);
+        v[1] = -U(q, 6);
+        v[2] = -U(q, 0xA);
+        ApplyMatrix(q + 0x28, v, q + 0x3C);
+        TransposeMatrix(q + 0x28, q + 0x48);
+    }
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/main", func_8006D2AC);
 
@@ -34209,7 +34266,7 @@ void f_InitializeAreaCameraState(void)
     *(s32 *)(v + 0) = x;
     *(s32 *)(v + 4) = y - 0x1400000;
     *(s32 *)(v + 8) = z - 0x6D60000;
-    f_RebuildCameraViewTransform(c, y - 0x1400000, x, z - 0x6D60000);
+    ((void (*)())f_RebuildCameraViewTransform)(c, y - 0x1400000, x, z - 0x6D60000);
     if (D_800BF870.unk0 == 3) {
         D_801003F8 = 0xE9;
     } else {
