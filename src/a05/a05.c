@@ -9475,7 +9475,43 @@ INCLUDE_ASM("asm/a05/nonmatchings/a05", func_80131F80);
 
 INCLUDE_ASM("asm/a05/nonmatchings/a05", func_80132154);
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_801322E0);
+void func_801322E0(u8 *a)
+{
+    switch (a[6]) {
+    case 0:
+        if (a[0x5E] == 0) {
+            H(a, 0x4A) = -0x1000;
+            H(a, 0x50) = 0x200;
+            H(a, 0x48) = 0;
+        } else if (a[0x5E] == 1) {
+            H(a, 0x4A) = -0x1000;
+            H(a, 0x50) = 0x200;
+            H(a, 0x48) = -0x800;
+        } else if (a[0x5E] == 2) {
+            H(a, 0x4A) = -0x1000;
+            H(a, 0x50) = 0x200;
+            H(a, 0x48) = 0x800;
+        } else {
+            H(a, 0x4A) = -0x2000;
+            H(a, 0x50) = 0x200;
+            H(a, 0x48) = 0;
+        }
+        H(a, 0x40) = 0x14;
+        a[6]++;
+        break;
+    case 1:
+        if (--H(a, 0x40) == 0) {
+            a[4] = 3;
+        }
+        UH(a, 0x2E) += 8;
+        W(a, 0x34) += H(a, 0x48) << 8;
+        W(a, 0x30) += H(a, 0x4A) << 8;
+        UH(a, 0x4A) += UH(a, 0x50);
+        break;
+    }
+    a[1] = 1;
+    func_80077B5C(a);
+}
 
 extern M2C_UNK D_80140E40;
 /* func_80132AC8, inlined */
