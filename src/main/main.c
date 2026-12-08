@@ -10798,7 +10798,70 @@ s32 f_RunScriptedItemUseSequence(u8 *a)
     return 0;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_RunScriptedLinkedPickupSequence);
+u8 *f_SpawnAreaLinkedItemPickupActor(u8 *owner, s16 id);
+u8 *f_SpawnLinkedRewardPickupActor(u8 *owner, s32 k);
+u8 *f_SpawnAreaLinkedWeaponPickupActor(u8 *owner, s16 id);
+
+s32 f_RunScriptedLinkedPickupSequence(u8 *a)
+{
+    u16 v;
+    s32 r;
+    u8 *p;
+
+    switch (a[0x78]) {
+    case 0:
+        v = *(u16 *)(a + 0x72);
+        if (v & 0x2000) {
+            D_800BF844 = f_SpawnLinkedRewardPickupActor(a, v & 0x3FF);
+        } else if (v & 0x1000) {
+            D_800BF844 = f_SpawnAreaLinkedWeaponPickupActor(a, v & 0x3FF);
+        } else {
+            D_800BF844 = f_SpawnAreaLinkedItemPickupActor(a, v & 0x3FF);
+        }
+        p = D_800BF808_84c1.p3C;
+        if (p != NULL) {
+            if (**(u16 **)(a + 0x6C) & 0x2000) {
+                *(u16 *)(p + 0x60) = *(u16 *)(a + 0x66);
+                *(u16 *)(p + 0x62) = *(u16 *)(a + 0x6A);
+                p[0x5E] = a[0x68];
+            } else {
+                p[0x5E] = 1;
+            }
+            if (!(*(u16 *)(a + 0x72) & 0x800)) {
+                p[0x5F] |= 1;
+            }
+        }
+        f_SetActorAnimation((s32)a, *(s16 *)(a + 0x74), 4);
+        a[0x78]++;
+        break;
+    case 1:
+        if (a[0x79] == 1) {
+            f_StartTombaScriptedAnimation(D_800E7E80_f78d, 0xCF, 2);
+            a[0x78]++;
+        }
+        break;
+    case 2:
+        if (D_800BF808_84c1.pad[6] != 0) {
+            f_StartTombaScriptedAnimation(D_800E7E80_f78d, 2, 4);
+            D_800BF808_84c1.p3C[4] = 2;
+            D_800BF808_84c1.p3C[5] = 0;
+            D_800BF808_84c1.p3C[6] = 0;
+            f_SetActorAnimation((s32)a, *(s16 *)(a + 0x76), 4);
+            if (*(u16 *)(a + 0x72) & 0x800) {
+                return 1;
+            }
+            a[0x78]++;
+        }
+        break;
+    case 3:
+        r = 1;
+        if (D_800BF822 & r) {
+            break;
+        }
+        return r;
+    }
+    return 0;
+}
 
 s32 f_TurnTombaTowardScriptActor(u8 *p)
 {
