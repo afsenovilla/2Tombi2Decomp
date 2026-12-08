@@ -14654,7 +14654,79 @@ void func_80136F28(u8 *a)
     { u32 *q = (u32 *)p + 3; D_800BF544_5a8b = (T2Sprt16b *)q; }
 }
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8013725C);
+extern u8 D_8013FC14[];
+
+void func_8013725C(u8 *a)
+{
+    s16 sv[4];
+    u8 *q = a + 0x50;
+    s16 n;
+    s32 sh;
+    s32 k;
+
+    switch (a[4]) {
+    case 0:
+        *(u8 **)(a + 0x40) = a + 0x54;
+        *(u8 **)(a + 0x3C) = a + 0x54;
+        *(u8 **)(a + 0x50) = D_8013FC14;
+        W_c789(q, 4) = 0x10101010;
+        S(a, 0x2C) = 0x3AB8;
+        S(a, 0x2E) = -0x1AC2;
+        S(a, 0x30) = 0x13E4;
+        S(a, 0x32) = -0xA;
+        a[4] = 1;
+        a[5] = 0;
+        a[0x29] = 0;
+        W_c789(a, 0x48) = 0;
+        S(a, 0x4C) = 0;
+        S(q, 8) = 0;
+        if (D_800BF924 == 0xFF) {
+            S(a, 0x2E) = -0x1B6A;
+        }
+    case 1:
+        if (D_800BF924 != 0xFF && (D_800BF9BF & 0x7F) < 2) {
+            break;
+        }
+        func_8002B278(a);
+        if (D_800BF873 != 0) {
+            break;
+        }
+        if (a[1] == 0) {
+            break;
+        }
+        U_0cc7(q, 8) -= func_8009A450() >> 8;
+        U_0cc7(a, 0x2E) += (-0x1B6A - S(a, 0x2E)) >> 3;
+        S(a, 0x48) = func_80083E80(S(q, 0xA)) >> 8;
+        U_0cc7(q, 0xA) += func_8009A450() >> 9;
+        S(a, 0x4C) = func_80083E80(S(q, 0xC)) >> 8;
+        U_0cc7(q, 0xC) += func_8009A450() >> 8;
+        if (a[5] == 0) {
+            a[5] = 1;
+            n = 0xE;
+            sh = 5;
+        } else {
+            n = 1;
+            sh = 6;
+        }
+        if (S(q, 8) < 0) {
+            if (n-- > 0) {
+                k = sh;
+                do {
+                    sv[0] = U_0cc7(a, 0x2C) + ((func_8009A450() - 0x4000) >> k);
+                    sv[1] = U_0cc7(a, 0x2E);
+                    sv[2] = U_0cc7(a, 0x30) + ((func_8009A450() - 0x4000) >> k);
+                    func_80031220(0xD, sv, -5);
+                } while (n-- > 0);
+            }
+            U_0cc7(q, 8) += 0x100;
+        }
+        break;
+    case 2:
+    case 3:
+        func_8007A624(a);
+        break;
+    }
+}
 
 extern u8 D_8013FD34[];
 extern s16 D_8014001C[][8];
