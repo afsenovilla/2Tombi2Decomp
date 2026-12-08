@@ -8412,7 +8412,41 @@ void func_8012AB88(u8 *a, void *b) {
     func_8004B374(a, b);
 }
 
-INCLUDE_ASM("asm/a07/nonmatchings/a07", f_InitializeTriangleGearRewardActor);
+#define PP(p, o) (*(u8 **)((u8 *)(p) + (o)))
+
+void f_InitializeTriangleGearRewardActor(u8 *a)
+{
+    u8 *o;
+
+    W_d1fb(a, 0x3C) = D_800ECF80_d353;
+    func_80077B38(a, D_8013FF68, 5);
+    a[0xD] = 0;
+    H(a, 0x5C) = 0;
+    H(a, 0x5A) = 0;
+    a[0x47] = 0;
+    a[8] = 0;
+    a[0xB] = 0x10;
+    H(a, 0x80) = 0x28;
+    H(a, 0x82) = 0x50;
+    H(a, 0x86) = 0x50;
+    H(a, 0x84) = 0x28;
+    if (D_800BF9D6 >= 8) {
+        a[0] = 1;
+        H(a, 0x2E) = 0x1740;
+        H(a, 0x32) = -0xCA8;
+        H(a, 0x36) = 0x2EB8;
+        a[5] = 10;
+    } else {
+        o = PP(a, 0x10);
+        a[0] = 2;
+        H(a, 0x2E) = UH(o, 0xAC) + ((H(o, 0x98) * 5) >> 8);
+        H(a, 0x32) = UH(o, 0xB0) + ((H(o, 0x9E) * 5) >> 8);
+        H(a, 0x36) = UH(o, 0xB4) + ((H(o, 0xA4) * 5) >> 8);
+        a[5] = 0;
+    }
+    H(a, 0x68) = 0x26;
+    func_8004B354(a, 0);
+}
 
 INCLUDE_ASM("asm/a07/nonmatchings/a07", f_UpdateTriangleGearRewardPresentation);
 
