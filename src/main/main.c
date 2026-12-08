@@ -31232,7 +31232,34 @@ s16 f_CalculateYawFromPositionToPoint(s16 *pos, s16 x, s16 z)
     return ratan2(pos[5] - dz, dx - pos[1]);
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_UnlockWarpDestinationAndAreaDoor);
+typedef struct { u16 h[4]; } UwC;
+extern UwC *src_PtrWarpSpawnCoordinates[];
+extern u8 g_AreaSectionBaseIndices[];
+
+void f_UnlockWarpDestinationAndAreaDoor(u8 area, u8 spawn)
+{
+    u8 *g;
+
+    if (area < 9) {
+        UwC *e;
+        u8 *h;
+
+        e = src_PtrWarpSpawnCoordinates[area];
+        e += spawn;
+        h = src_CurrentArea;
+        *(s32 *)(h + 0x5E0) |= 1 << (g_AreaSectionBaseIndices[area] + ((e->h[3] & 0x600) >> 9));
+    }
+    g = src_CurrentArea;
+    if (g[0] == 5) {
+        g[0x16B] |= 2;
+    } else if (g[0] == 6) {
+        g[0x16B] |= 4;
+    } else if (g[0] == 7) {
+        g[0x16B] |= 8;
+    } else if (g[0] == 8) {
+        g[0x16B] |= 0x10;
+    }
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/main", f_InitializeTombaAreaEntryState);
 
