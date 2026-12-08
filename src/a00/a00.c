@@ -1963,7 +1963,199 @@ s32 f_ResolveTombaBoxPartContact(u8 *a, u8 *b, u8 *c, s32 flag)
     }
 }
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_ResolveTombaOrientedWallContact);
+extern s32 D_1F800094;
+extern s32 func_80083E80();
+extern s32 func_80083F50();
+extern void func_80022C78();
+#define UH(p, o) (*(u16 *)((u8 *)(p) + (o)))
+
+void f_ResolveTombaOrientedWallContact(u8 *a, u8 *b, u8 *c)
+{
+    volatile u16 off[2];
+    s32 dx, dy;
+    s32 s, cs;
+    s16 as, ac;
+    s32 mode;
+    s16 v;
+    s32 t, t2, ts, tc, lim, r;
+
+    if ((u16)(UH(a, 0x2E) - UH(c, 0x2C) + 0x258) > 0x258) {
+        return;
+    }
+    t = UH(a, 0x36) - UH(c, 0x34);
+    ac = UH(b, 0x80);
+    lim = H_f12c(b, 0x82);
+    as = ac + t;
+    dx = t;
+    if ((u16)as > lim) {
+        return;
+    }
+    t2 = UH(a, 0x32) - UH(c, 0x30);
+    ac = ac + t2;
+    dy = t2;
+    if ((u16)ac > lim) {
+        return;
+    }
+    ts = (func_80083F50(H_f12c(c, 0xC)) * H_f12c(b, 0x80)) >> 12;
+    s = ts;
+    tc = -(func_80083E80(H_f12c(c, 0xC)) * H_f12c(b, 0x80)) >> 12;
+    mode = 0;
+    as = ts;
+    ac = tc;
+    cs = tc;
+    if ((s16)ts < 0) {
+        as = -ts;
+    }
+    if ((s16)tc < 0) {
+        ac = -tc;
+    }
+    if ((s16)as < (s16)ac) {
+        mode = 1;
+    }
+    if ((s16)as == 0) {
+        mode = 3;
+    } else if ((s16)ac == 0) {
+        mode = 2;
+    }
+    switch (mode) {
+    case 0:
+        if ((s16)dx < 0) {
+            do {
+                v = -dx;
+            } while (0);
+        } else {
+            v = dx;
+        }
+        if ((s16)v > (s16)as) {
+            return;
+        }
+        off[0] = ((s16)dx * (s16)cs) / (s16)s;
+        break;
+    case 1:
+        if ((s16)dy < 0) {
+            v = -dy;
+        } else {
+            v = dy;
+        }
+        if ((s16)v > (s16)ac) {
+            return;
+        }
+        off[1] = ((s16)dy * (s16)s) / -(s16)cs;
+        break;
+    case 2:
+        off[0] = 0;
+        break;
+    case 3:
+        v = ts;
+        v = tc;
+        off[1] = 0;
+        break;
+    }
+    if (!(mode & 1)) {
+        s32 ay = H_f12c(a, 0x32);
+        s32 cy = H_f12c(c, 0x30);
+        u16 uay = UH(a, 0x32);
+        u16 ucy = UH(c, 0x30);
+        if (ay < cy - (s16)off[0]) {
+            s32 k = (s16)off[0] + 0x40;
+            u16 uh = UH(a, 0x84);
+            s32 k2;
+            if (cy - k > ay + H_f12c(a, 0x84)) {
+                return;
+            }
+            if (D_1F800094 != 0) {
+                if ((s16)dx > 0) {
+                    H_f12c(a, 0x36) = UH(c, 0x34) + s;
+                } else {
+                    H_f12c(a, 0x36) = UH(c, 0x34) - s;
+                }
+                return;
+            }
+            if (a[0x145] & 1) {
+                return;
+            }
+            k2 = off[0] + 0x40;
+            H_f12c(a, 0x32) = ucy - k2 - uh;
+            H_f12c(b, 0x60) = dx;
+            func_80022C78(a);
+            H_f12c(a, 0x48) = 0;
+            H_f12c(a, 0x4C) = func_80083F50(H_f12c(c, 0xC)) >> 4;
+            H_f12c(a, 0x4A) = func_80083E80(H_f12c(c, 0xC)) >> 4;
+            if (a[0x164] != 0) {
+                return;
+            }
+            H_f12c(a, 0x142) = UH(c, 0xC);
+            b[0x29] = 1;
+        } else {
+            s32 k = (s16)off[0] - 0x40;
+            u16 ug = UH(a, 0x86);
+            u16 uh = UH(a, 0x84);
+            s32 k2;
+            if (cy - k < ay - (H_f12c(a, 0x86) - H_f12c(a, 0x84))) {
+                return;
+            }
+            if (D_1F800094 != 0) {
+                s16 dd;
+                s32 k3;
+                u16 az;
+                s32 nz;
+                k3 = off[0] - 0x40;
+                dd = uay - (ucy - k3 + (ug - uh));
+                if ((s16)dx > 0) {
+                    nz = UH(c, 0x34) + s;
+                    az = UH(a, 0x36);
+                    ac = nz - az + 8;
+                    if ((u16)ac < 0x39) {
+                        H_f12c(a, 0x36) = nz;
+                    } else {
+                        H_f12c(a, 0x36) = az + dd;
+                    }
+                } else {
+                    nz = UH(c, 0x34) - s;
+                    az = UH(a, 0x36);
+                    ac = az - nz + 8;
+                    if ((u16)ac < 0x39) {
+                        H_f12c(a, 0x36) = nz;
+                    } else {
+                        H_f12c(a, 0x36) = az - dd;
+                    }
+                }
+                return;
+            }
+            D_1F800253 = 4;
+            k2 = off[0] - 0x40;
+            H_f12c(a, 0x32) = ucy - k2 + (ug - uh);
+            if (H_f12c(a, 0x4A) < 0) {
+                H_f12c(a, 0x4A) = 0;
+            }
+        }
+    } else {
+        s32 cx = H_f12c(c, 0x34);
+        s32 ax = H_f12c(a, 0x36);
+        u16 ucx = UH(c, 0x34);
+        v = ts;
+        if (cx + (s16)off[1] < ax) {
+            s32 k = (s16)off[1] + 0x60;
+            u16 ug = UH(a, 0x82);
+            u16 uh = UH(a, 0x80);
+            s32 k2;
+            if (cx + k < ax - (H_f12c(a, 0x82) - H_f12c(a, 0x80))) {
+                return;
+            }
+            k2 = off[1] + 0x60;
+            H_f12c(a, 0x36) = ucx + k2 + (ug - uh);
+        } else {
+            s32 k = (s16)off[1] - 0x60;
+            u16 uh = UH(a, 0x80);
+            s32 k2;
+            if (cx + k > ax + H_f12c(a, 0x80)) {
+                return;
+            }
+            k2 = off[1] - 0x60;
+            H_f12c(a, 0x36) = ucx + k2 - uh;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/a00/nonmatchings/a00", f_ResolveActiveColliderOrientedWallContact);
 
