@@ -9258,9 +9258,63 @@ void f_InitializeTriangleGearRewardActor(u8 *a)
 
 INCLUDE_ASM("asm/a07/nonmatchings/a07", f_UpdateTriangleGearRewardPresentation);
 
-INCLUDE_ASM("asm/a07/nonmatchings/a07", f_UpdateEarthPigBagRewardPresentation);
-
 extern u8 D_800BFA29;
+#define W_bd21(p,o) (*(s32 *)((u8 *)(p) + (o)))
+
+void f_UpdateEarthPigBagRewardPresentation(u8 *a) {
+    u8 *e = D_800E8008;
+    u8 *g;
+    s16 y;
+    switch (a[5]) {
+    case 0:
+        e[0x64] = 8;
+        H(a,0x50) = 0x140;
+        H(a,0x4A) = 0;
+        a[5]++;
+    case 1:
+        a[1] = 1;
+        func_80077EFC(a);
+        H(a,0x4A) += H(a,0x50);
+        if (H(a,0x4A) >= 0x1800) {
+            H(a,0x4A) = 0x1800;
+        }
+        W_bd21(a,0x30) += H(a,0x4A) << 8;
+        if (H(a,0x32) >= -0x9C4) {
+            H(a,0x40) = 0;
+            a[5]++;
+        }
+        y = H(a,0x32);
+        if (y < -0xABE) {
+            if ((D_1F80017C & 1) == 0) {
+                H(a,0x32) = y + 0x64;
+                func_8003116C(0x2C, a + 0x2C, -0x14);
+                H(a,0x32) -= 0x64;
+            }
+            func_8006CBA8(a + 0x2C);
+        }
+        break;
+    case 2:
+        if (++H(a,0x40) >= 0x1E) {
+            H(a,0x2E) = 0x179F;
+            H(a,0x32) = -0x5BE;
+            H(a,0x36) = 0x315B;
+            a[0] = 1;
+            a[5] = 0xA;
+            a[0x28] |= 0x80;
+            D_800BFA29 = 0xA;
+        }
+        break;
+    case 0xA:
+        g = D_800BF808;
+        if (g[0xE] == 0 || g[0xF] != 0xC) return;
+        func_8007778C(a);
+        break;
+    }
+    if (a[1] != 0) {
+        func_800517F8(a);
+    }
+}
+
 void f_UpdateCircusQuestRewardActor(u8 *a)
 {
     switch (a[4]) {
