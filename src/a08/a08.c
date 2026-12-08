@@ -14571,7 +14571,59 @@ void func_80140730(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_80140834);
+extern u8 D_800D3267[];
+extern u8 D_800E7D9E[];
+#define MSG_80140834(id, msg)                \
+    {                                        \
+        CrdMenu *s;                          \
+        s32 w, m;                            \
+        w = id;                              \
+        s = &D_800BF498;                     \
+        m = -1;                              \
+        if (s->x18 != w) {                   \
+            func_8009A5B0(s->xC, msg);       \
+            s->x18 = w;                      \
+        }                                    \
+        if (s->x1A != m) {                   \
+            *s->x10 = 0;                     \
+            s->x1A = m;                      \
+        }                                    \
+    }
+
+void func_80140834(void)
+{
+    CrdMenu *m = &D_800BF498;
+    u8 *p;
+
+    m->x47 = 0;
+    m->x45 = 0;
+    m->x44 = 0;
+    m->x46 = 0xFF;
+    m->x3C = 2;
+    m->x3D = 0;
+    m->x3F = 0x64;
+    m->x40 = 0;
+    m->x41 = 0xFF;
+    m->x3 = 0;
+    m->x2 = 0;
+    m->x1 = 0;
+    D_800BF498.x0 = 0x64;
+    m->x14 = D_800D3267;
+    p = D_800E7D9E;
+    m->x10 = p - 0xC9;
+    m->x8 = 0;
+    m->xC = p;
+    D_800E7D9E[0] = 0;
+    p[-0xC9] = 0;
+    m->x18 = -2;
+    m->x1A = -2;
+    m->x53 = 0;
+    m->x5B = 0xFF;
+    func_8001CBA8(m, 0);
+    func_8001CBA8(m, 1);
+    *(s16 *)(D_1F800138_5432 + 0x50) = 1;
+    MSG_80140834(0x30, D_800A2914);
+}
 
 INCLUDE_ASM("asm/a08/nonmatchings/a08", func_8014095C);
 
