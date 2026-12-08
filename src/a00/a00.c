@@ -9579,7 +9579,64 @@ void f_AnimateNetBridgeFishIdle(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_UpdateNetBridgeFishBeforeCollapse);
+typedef struct {
+    s16 x, y, z;
+} SmallFishSpot;
+extern SmallFishSpot D_801498B0[];
+extern u8 D_1F8000F8[];
+
+void f_UpdateNetBridgeFishBeforeCollapse(u8 *a, s32 fixed)
+{
+    u8 *o;
+    SmallFishSpot *p;
+    s32 k;
+    SmallFishSpot *t;
+    s32 st;
+
+    o = PT_cd5f(a, 0x10);
+    st = a[5];
+    switch (st) {
+    case 0:
+        a[5]++;
+        if (fixed == 0) {
+            H_f12c(a, 0x2E) = U(o, 0x2C) - 0x14;
+            H_f12c(a, 0x32) = U(o, 0x30) - 0xC8;
+            H_f12c(a, 0x36) = U(o, 0x34);
+        } else {
+            t = D_801498B0;
+            k = H_f12c(a, 0x60) - 2;
+            p = &t[k];
+            H_f12c(a, 0x2E) = p->x;
+            H_f12c(a, 0x32) = p->y;
+            H_f12c(a, 0x36) = p->z;
+        }
+        a[0xB] = 0x13;
+        H_f12c(a, 0x54) = 0x100;
+        func_80077B38(a, D_8014C808, 3);
+        break;
+    case 1:
+        if (func_8007778C(a) != 0) {
+            func_80051794(a + 0x98);
+            func_800847F0(a + 0x54, a + 0x98);
+            func_80084360(D_1F8000F8, a + 0x98);
+            func_80077B5C(a);
+        }
+        if (D_800BF9DD == 0xE) {
+            if ((func_8009A450() & 0x3F) == 0) {
+                func_8003116C(0x107, a + 0x2C, -0xA);
+            }
+            H_f12c(a, 0x2E) = U(o, 0x2C) + ((func_8009A450() & 3) - 1) * 0x28;
+            H_f12c(a, 0x32) = U(o, 0x30);
+            H_f12c(a, 0x36) = U(o, 0x34);
+            a[0x5E] = st;
+            a[5] = 0;
+            a[6] = 0;
+        } else if (D_800BF9DD < 0xE) {
+            f_AnimateNetBridgeFishIdle(a);
+        }
+        break;
+    }
+}
 
 typedef struct {
     s16 v[5];
@@ -19948,7 +20005,6 @@ do {
 
 #define gte_SetRotMatrix(r0) __asm__ volatile("lw	$12, 0( %0 );" "lw	$13, 4( %0 );" "ctc2	$12, $0;" "ctc2	$13, $1;" "lw	$12, 8( %0 );" "lw	$13, 12( %0 );" "lw	$14, 16( %0 );" "ctc2	$12, $2;" "ctc2	$13, $3;" "ctc2	$14, $4" : : "r"(r0) : "$12", "$13", "$14")
 #define gte_SetTransMatrix(r0) __asm__ volatile("lw	$12, 20( %0 );" "lw	$13, 24( %0 );" "ctc2	$12, $5;" "lw	$14, 28( %0 );" "ctc2	$13, $6;" "ctc2	$14, $7" : : "r"(r0) : "$12", "$13", "$14")
-extern u8 D_1F8000F8[];
 extern void *D_800ED8C8;
 typedef struct {
     u8 pad0[6];
