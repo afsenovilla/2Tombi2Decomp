@@ -6827,7 +6827,74 @@ s32 func_801211E4(u8 *a) {
 
 INCLUDE_ASM("asm/a04/nonmatchings/a04", func_8012126C);
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", func_801214B4);
+void func_801214B4(u8 *a)
+{
+    switch (a[4]) {
+    case 0:
+        if (D_800BFE56 & 0x10) {
+            a[4] = 3;
+            break;
+        }
+        if (func_80051B70(a, 0xC, 0x1E) == 0) {
+            H(a, 0x80) = 0x20;
+            H(a, 0x82) = 0x40;
+            H(a, 0x84) = 0x2A8;
+            H(a, 0x86) = 0x514;
+            a[0] = 1;
+            a[0x29] = 0;
+            a[4]++;
+            H(a, 0x66) = UH(a, 0x32);
+        }
+        break;
+    case 1:
+        if (func_800778E4(a, (s16)(D_1F800162_b816 - UH(a, 0x32))) == 0) {
+            break;
+        }
+        switch (a[5]) {
+        case 0:
+            if (a[0x29] != 0) {
+                a[5] = 1;
+                H(a, 0x40) = 0x12;
+            }
+            break;
+        case 1:
+            if (--H(a, 0x40) == 0) {
+                H(a, 0x40) = 5;
+                a[5]++;
+                UH(a, 0x32) += 0x14;
+            }
+            break;
+        case 2:
+            UH(a, 0x32) += 0x14;
+            if (--H(a, 0x40) == 0) {
+                H(a, 0x40) = 0x14;
+                a[5]++;
+                func_80074590(0x88, 0, 0);
+                func_8013C968(0, H(a, 0x2E), (s16)(UH(a, 0x32) - UH(a, 0x84)), H(a, 0x36));
+                func_8013C968(3, H(a, 0x2E), (s16)(UH(a, 0x32) - UH(a, 0x84) - 0x190), H(a, 0x36));
+                func_8013C968(1, H(a, 0x2E), (s16)(UH(a, 0x32) - UH(a, 0x84)), (s16)(UH(a, 0x36) + 0x64));
+                func_8013C968(1, H(a, 0x2E), (s16)(UH(a, 0x32) - UH(a, 0x84) - 0x190), (s16)(UH(a, 0x36) + 0x64));
+                func_8013C968(2, H(a, 0x2E), (s16)(UH(a, 0x32) - UH(a, 0x84)), (s16)(UH(a, 0x36) - 0xC8));
+                func_8013C968(2, H(a, 0x2E), (s16)(UH(a, 0x32) - UH(a, 0x84) - 0x190), (s16)(UH(a, 0x36) - 0xC8));
+            }
+            break;
+        case 3:
+            if (--H(a, 0x40) == 0) {
+                a[5] = 0;
+                H(a, 0x32) = UH(a, 0x66);
+            }
+            break;
+        }
+        func_800517F8(a);
+        a[0x29] = 0;
+        break;
+    case 2:
+        break;
+    case 3:
+        func_8007A624(a);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/a04/nonmatchings/a04", func_801217F8);
 
