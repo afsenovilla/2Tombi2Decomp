@@ -20902,11 +20902,97 @@ void f_ApplyTombaStatusCommand(u8 *a, s32 cmd)
     D_800BF881 = a[0x174];
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_InitializeTombaPlayerActor);
-
-extern s8 D_1F800137[];
+extern u8 D_800A3FA8[];
+extern void (*D_800A45B8[])(u8 *);
+extern s16 D_1F800212;
 extern s8 D_1F800166[];
 extern s8 D_1F800190[];
+extern u8 D_1F800252;
+extern s32 D_1F8000D0_8648[];
+
+void f_InitializeTombaPlayerActor(u8 *a, s32 keep)
+{
+    s8 **t = D_800ECF58;
+    s32 *c;
+    s8 *r;
+
+    if (f_InitializeMultiPartActorModel(a, 0x11, t[0x2F], D_800A3FA8) != 0) {
+        return;
+    }
+    a[0xC] = 0;
+    D_1F800212 = -1;
+    r = t[4];
+    *(s16 *)(a + 0x40) = 0;
+    *(s16 *)(a + 0x42) = 0;
+    a[0x178] = 0;
+    *(s16 *)(a + 0x50) = 0;
+    *(s16 *)(a + 0x14E) = 0;
+    a[4]++;
+    *(s16 *)D_1F800166 = 0;
+    *(s16 *)D_1F800190 = 0;
+    D_1F800252 = 0;
+    a[0xB] = 0xF;
+    a[0x46] = 0xFF;
+    a[0x47] = 0xFF;
+    a[0x161] = 1;
+    a[0x162] = 7;
+    a[0x163] = 4;
+    *(s8 **)(a + 0x3C) = r;
+    c = D_1F8000D0_8648;
+    a[0x180] = 0;
+    a[0x175] = 0;
+    a[0x148] = 0;
+    a[0x29] = 0;
+    a[0x145] = 0;
+    a[0x16B] = 0;
+    c[3] = *(s32 *)(a + 0x2C);
+    c[4] = *(s32 *)(a + 0x30);
+    c[5] = *(s32 *)(a + 0x34);
+    func_800682C4(a, keep);
+    f_SetTombaMiniatureForm(a, (*(s16 *)(a + 0x17E) & 0x8000) != 0);
+    D_1F80018E = 0;
+    f_RebuildTombaAppearanceModelParts(a);
+    if (keep == 0) {
+        switch (src_CurrentArea[0]) {
+        case 3:
+            a[2] = 0;
+            break;
+        case 2:
+        case 7:
+        case 0x14:
+            a[2] = 1;
+            D_800A45B8[src_CurrentArea[0]](a);
+            break;
+        default:
+            a[2] = 0;
+            D_800A45B8[src_CurrentArea[0]](a);
+            break;
+        }
+        if ((u8)(D_1F800236[0] - 5) < 2) {
+            if (a[2] == 0) {
+                *(s16 *)(a + 0x56) = *(u16 *)(a + 0x140) + 0x400;
+            }
+            a[0] = 6;
+            D_1F800137[0] = 2;
+            a[4] = 4;
+            a[5] = 0x28;
+            func_80068214(a);
+        } else if (a[0x15C] != 0) {
+            a[4] = 4;
+            a[5] = 0x24;
+            if (a[2] == 0) {
+                a[6] = 4;
+            } else {
+                a[6] = 0;
+            }
+            a[7] = 0;
+            a[0x15C] = 0;
+        }
+    }
+    func_800597AC(a);
+}
+
+extern s8 D_1F800137[];
 void func_800588BC(void *arg0) {
     if ((*((u8 *)D_1F800137) != 0) && (M2C_FIELD(arg0, u8 *, 0x164) != 0)) {
         M2C_FIELD(arg0, s8 *, 0) = 3;
@@ -22835,7 +22921,6 @@ void f_UpdateTombaAlternateGrabAction(u8 *a)
     }
 }
 
-extern u8 D_1F800252;
 void func_8005C8A0(u8 *a)
 {
     s32 m;
