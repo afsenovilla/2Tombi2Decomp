@@ -3999,7 +3999,73 @@ INCLUDE_ASM("asm/a05/nonmatchings/a05", f_SelectWhosTheLiarScenario0Response);
 
 INCLUDE_ASM("asm/a05/nonmatchings/a05", f_SelectWhosTheLiarScenario2Response);
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", f_RunThreeSistersSharedConversation);
+extern u8 D_800BFA15;
+extern u8 D_8013CF84[];
+extern u8 D_8013CFB4[];
+extern u8 D_8013CFDC[];
+extern u8 D_8013D004[];
+
+void f_RunThreeSistersSharedConversation(u8 *a) {
+    s32 s = a[6];
+    switch (s) {
+    case 0:
+        if (a[0x2B] == 3) {
+            func_80042354(1, 1);
+            func_80040D68(a, D_8013CF84);
+            a[0x70] = 2;
+            a[7] = 0;
+            a[6] = 1;
+        } else if (D_800BFA15 == 1) {
+            switch (a[2]) {
+            case 0x23:
+                func_80040D68(a, D_8013CFB4);
+                break;
+            case 0x24:
+                func_80040D68(a, D_8013CFDC);
+                break;
+            case 0x25:
+                func_80040D68(a, D_8013D004);
+                break;
+            }
+            a[0x70] = 2;
+            a[7] = 1;
+            a[6] = 1;
+        }
+        break;
+    case 1:
+        func_80041098(a);
+        if (a[0x70] == 0xFF) {
+            switch (a[7]) {
+            case 0:
+                D_800BFA15 = s;
+                switch (a[2]) {
+                case 0x23:
+                    func_80040D68(a, D_8013CFB4);
+                    break;
+                case 0x24:
+                    func_80040D68(a, D_8013CFDC);
+                    break;
+                case 0x25:
+                    func_80040D68(a, D_8013D004);
+                    break;
+                }
+                a[0x70] = 2;
+                a[7]++;
+                break;
+            case 1: {
+                u8 *g = (u8 *)&D_800BF870;
+                g[0x1A5]++;
+                a[7] = 0;
+                a[6] = 0;
+                a[5]++;
+                break;
+            }
+            }
+        }
+        break;
+    }
+    func_8004190C(a);
+}
 
 INCLUDE_ASM("asm/a05/nonmatchings/a05", f_RunWhosTheLiarBadgeInteraction);
 
@@ -4141,7 +4207,6 @@ s32 f_InitializeWhosTheLiarSisterActorA(u8 *p)
 
 extern u8 D_8013B2C4[];
 extern u8 D_800BF929;
-extern u8 D_800BFA15;
 extern u8 D_8013D254[];
 extern u8 D_800A3D40[];
 extern u8 D_8013D2B4[];
