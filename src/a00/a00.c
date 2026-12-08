@@ -248,7 +248,6 @@ extern s32 D_1F800184;
 extern u8 *D_1F800138_5432;
 extern u8 D_1F80019C;
 void func_8010C740(void);
-
 void f_UpdateTombaInteriorEntry(u8 *a)
 {
     u8 *g;
@@ -365,7 +364,6 @@ void f_UpdateA00TombaVerticalClimb(u8 *a) {
 #define PARTS(a) (((struct { u8 pad[0xC0]; u8 *parts[16]; } *)(a))->parts)
 extern u8 D_800A4708[];
 s32 f_ResolveTombaOrientedPlatformContact();
-
 s32 f_MoveTombaAlongA00RotatingSupport(u8 *a, s32 n)
 {
     u8 *p;
@@ -1095,7 +1093,6 @@ extern u8 D_800BF8BC;
 extern u16 D_1F800210;
 void func_8010DA70(void);
 #define F140(p) (((TombaFacing *)(p))->f140)
-
 void f_InitializeA00InteriorState(void)
 {
     u8 *g = D_800BF808_1760;
@@ -1809,7 +1806,6 @@ static inline s32 TestSpecialCylinderPart(u8 *a, u8 *c)
     D_1F80009C = func_80085690(-dz, dx);
     return 1;
 }
-
 void f_ResolveTombaSpecialCylinderContact(u8 *a, u8 *b)
 {
     s32 r;
@@ -1896,7 +1892,6 @@ void f_EnforceA00TombaBoundsAndInteriorExit(u8 *a) {
 }
 
 extern u8 D_800BF841;
-
 void f_ResolveTombaType13ActorContact(u8 *a, u8 *b)
 {
     s32 r;
@@ -1950,7 +1945,6 @@ void f_ResolveTombaType13ActorContact(u8 *a, u8 *b)
 }
 
 extern u8 D_1F800253;
-
 s32 f_ResolveTombaRotatedPartContact(u8 *a, u8 *b, u8 *c)
 {
     s16 dx, dz, dy, oy, hh;
@@ -2049,7 +2043,6 @@ s32 f_ResolveTombaRotatedPartContact(u8 *a, u8 *b, u8 *c)
     }
     return 3;
 }
-
 
 s32 f_ResolveTombaCircularPartContact(u8 *a, u8 *b, u8 *c)
 {
@@ -2153,7 +2146,6 @@ s32 f_ResolveTombaCircularPartContact(u8 *a, u8 *b, u8 *c)
         H_f12c(a, 0x4A) = 0; \
     } \
     return 3;
-
 s32 f_ResolveTombaBoxPartContact(u8 *a, u8 *b, u8 *c, s32 flag)
 {
     s16 dx, w, adx, lx, ox;
@@ -2205,7 +2197,6 @@ extern s32 func_80083E80();
 extern s32 func_80083F50();
 extern void func_80022C78();
 #define UH(p, o) (*(u16 *)((u8 *)(p) + (o)))
-
 void f_ResolveTombaOrientedWallContact(u8 *a, u8 *b, u8 *c)
 {
     volatile u16 off[2];
@@ -2513,7 +2504,6 @@ s32 f_CheckTombaRotatedCircularContact(u8 *a, u8 *b, u8 *c) {
 }
 
 extern u8 *D_1F800080_ddd3;
-
 s32 f_ResolveTombaOrientedPlatformContact(u8 *a, u8 *b, u8 *c)
 {
     volatile u16 w[3];
@@ -2818,7 +2808,6 @@ extern u8 **D_1F800140;
 extern u8 D_1F800146;
 extern u8 **D_1F80014C;
 extern u8 D_1F800152;
-
 u8 *f_FindTombaSpecialContactActor(void)
 {
     u8 **l = D_1F800140;
@@ -2962,7 +2951,6 @@ s32 f_CheckTombaCircularPlatformContact(u8 *a, u8 *b, u8 *c)
 
 #define PARTS(a) (((struct { u8 pad[0xC0]; u8 *parts[16]; } *)(a))->parts)
 extern s16 D_1F800196;
-
 s32 f_ResolveTombaSelectedCompoundContact(u8 *a, u8 *b, u8 *c)
 {
     s32 idx;
@@ -3069,7 +3057,6 @@ static inline void land_inl(u8 *p, s32 y)
     M2C_FIELD(p, s32 *, 0x30) = y << 16;
     func_80022C78(p);
 }
-
 s32 f_ResolveTombaActorCylinderContact(u8 *a, u8 *b, u8 *c) {
     s16 dx, dz, dy, e, f;
     u16 h, bh, ah;
@@ -3326,7 +3313,6 @@ void f_ResolveActorAgainstA00CollisionLists(u8 *a) {
 INCLUDE_ASM("asm/a00/nonmatchings/a00", f_ResolveA00ActorPairContacts);
 
 extern u8 D_1F800183;
-
 void f_ResolveA00PlatformPairContacts(void)
 {
     u8 **l;
@@ -3409,7 +3395,6 @@ static inline void inl_GoldenCrab(u8 *a, u8 *b)
     *(s16 *)(a + 0x172) = 0x78;
     a[0x2B] = v >> 4;
 }
-
 void f_ResolveTombaQuestAndSpecialContacts(u8 *a)
 {
     u8 **l = D_1F80013C;
@@ -3735,7 +3720,6 @@ static inline void inl_SecondaryCircularSupportContact(u8 *a, u8 *b)
         D_1F800182_5650 = 0;
     }
 }
-
 u8 *f_FindTombaSupportActor(u8 *a)
 {
     u8 **l = D_1F80014C;
@@ -4922,7 +4906,6 @@ void f_UpdateCrabBasketRewardActor(u8 *a) {
 }
 
 #define PT_cd5f(p, o) (*(u8 **)((u8 *)(p) + (o)))
-
 void f_HandleKainenHouseQuestItemActor(u8 *a)
 {
     u8 *g = D_800E7E80;
@@ -7265,7 +7248,6 @@ void f_HandleNetBridgeRaiseNpcInteraction(u8 *a) {
 extern u8 D_800BF9EB_b5b6;
 extern u8 D_80148C7C[];
 extern u8 D_80148CC4[];
-
 void f_HandleFishermanQuestDialogue(u8 *a)
 {
     u8 *g;
@@ -8100,7 +8082,6 @@ typedef struct {
 } NishikiWingActor;
 extern u8 D_800BFA47;
 extern u16 D_1F800162_b816;
-
 void f_UpdateNishikiWingNestSequence(u8 *a)
 {
     u8 *g;
@@ -8191,7 +8172,6 @@ typedef struct {
     u8 pad[0xC];
     s32 slots[9];
 } FeedChicksController;
-
 void f_HandleFeedTheChicksController(u8 *a)
 {
     s16 i;
@@ -8237,7 +8217,6 @@ void f_HandleFeedTheChicksController(u8 *a)
 }
 
 extern u8 D_800BF9F3;
-
 s32 f_SelectFeedChicksNpcSpawn(u8 *a)
 {
     s32 v;
@@ -8354,7 +8333,6 @@ void f_UpdateFeedChicksNpcPresence(u8 *a) {
 }
 
 extern u8 D_800E7EA9;
-
 void f_UpdateFeedChicksTriggerEffect(u8 *a)
 {
     if ((u32)W_d1fb(a, 0x2C) > 0x64) {
@@ -9063,7 +9041,6 @@ void f_HandleNetBridgeCutsceneTrigger(u8 *a)
 
 typedef struct { s16 vx, vy, vz, pad; } QSV;
 void f_DrawA00GouraudRibbonSegment();
-
 void f_DrawFishermensTownQuestRibbon(u8 *a)
 {
     QSV v0;
@@ -9182,7 +9159,6 @@ void f_UpdateFishermensTownQuestActorVariant1(u8 *a) {
 
 extern u8 D_801494F0[];
 extern u8 D_800E806E;
-
 s32 f_RunFishermensTownQuestTransition(u8 *a)
 {
     s32 pad[4];
@@ -9388,7 +9364,6 @@ s32 f_RunFishermensTownQuestDialogue(u8 *a) {
 INCLUDE_ASM("asm/a00/nonmatchings/a00", f_HandleLaunchedTownActorChild);
 
 #define PT_cd5f(p, o) (*(u8 **)((u8 *)(p) + (o)))
-
 s32 f_UpdateSmallFishAttachmentMotion(u8 *a)
 {
     u8 *o;
@@ -9537,7 +9512,6 @@ void f_AnimateReleasedSmallFishBounce(u8 *a)
 }
 
 extern u8 D_800BF9CC;
-
 void f_UpdateAquaticPlantSmallFish(u8 *a)
 {
     u8 *o;
@@ -9639,7 +9613,6 @@ typedef struct {
 } SmallFishSpot;
 extern SmallFishSpot D_801498B0[];
 extern u8 D_1F8000F8[];
-
 void f_UpdateNetBridgeFishBeforeCollapse(u8 *a, s32 fixed)
 {
     u8 *o;
@@ -9697,7 +9670,6 @@ typedef struct {
     s16 v[5];
 } SmallFishBridgeOffsets;
 extern SmallFishBridgeOffsets D_80109B44;
-
 void f_UpdateNetBridgeFishAfterCollapse(u8 *a)
 {
     SmallFishBridgeOffsets tbl = D_80109B44;
@@ -9785,7 +9757,6 @@ typedef struct {
     s16 v[3];
 } SmallFishDropCounts;
 extern SmallFishDropCounts D_80109B50;
-
 void f_AnimateNetBridgeFishDropSequence(u8 *a)
 {
     SmallFishDropCounts tbl = D_80109B50;
@@ -9868,7 +9839,6 @@ typedef struct {
     s16 v[6];
 } SmallFishSpots;
 extern SmallFishSpots D_80109B7C;
-
 void f_AnimateFixedSmallFishHops(u8 *a)
 {
     SmallFishSpots tbl = D_80109B7C;
@@ -9962,7 +9932,6 @@ typedef struct { u8 pad[0xC0]; u8 *parts[16]; } ChickParts;
 #define W_5ed0(p, o) (*(u8 **)((u8 *)(p) + (o)))
 #define PT_81b1(p, i) (((ChickParts *)(p))->parts[i])
 extern s16 D_800ED098;
-
 void f_InitializeCarriedChickActor(u8 *a)
 {
     u8 *o;
@@ -10024,7 +9993,6 @@ INCLUDE_ASM("asm/a00/nonmatchings/a00", f_DeliverCarriedChickToNest);
 
 #define W_5ed0(p, o) (*(u8 **)((u8 *)(p) + (o)))
 extern u8 **D_800E7E74;
-
 void f_CaptureLooseChickActor(u8 *a)
 {
     s16 v[8];
@@ -10400,7 +10368,6 @@ void f_UpdateNestChickLanding(u8 *a)
 
 s32 f_UpdateChickGroundMotion(u8 *a);
 s32 f_GetChickNestHorizontalDirection(u8 *a);
-
 void f_UpdateNestChickIdle(u8 *a)
 {
     s16 dir;
@@ -10512,7 +10479,6 @@ s32 f_UpdateChickGroundMotion(u8 *a)
 
 s32 f_RestoreFedChicksFromProgress(u8 *a);
 s32 f_UseNishikiWingsAtNest(u8 *a);
-
 s32 f_HandleFeedChicksInventoryUse(s32 *a)
 {
     u8 *g;
@@ -11020,7 +10986,6 @@ s32 f_UpdateSuspendedPickupChainGeometry(u8 *a)
 
 extern u16 D_801498C4[];
 void f_DrawSuspendedPickupChainSegment(u8 *a);
-
 void f_InitializeRareFishOrBucketController(u8 *a)
 {
     s32 i;
@@ -11466,7 +11431,6 @@ void f_UpdateKainenHouseRotatingEffect(u8 *a) {
 extern u8 *func_80072DDC();
 void f_HandleInteriorEffectActor(u8 *a);
 #define PARTS(a) (((struct { u8 pad[0xC0]; u8 *parts[16]; } *)(a))->parts)
-
 void f_UpdateWindmillInteriorEffect(u8 *a)
 {
     u8 *b = *(u8 **)(a + 0x10);
@@ -11786,7 +11750,6 @@ typedef struct {
     s16 pts[16];
 } CurvedSupport;
 extern CurvedSupportEnds D_80149EC4[];
-
 void f_UpdateCurvedSupportGeometry(u8 *a)
 {
     s16 x0;
@@ -11841,7 +11804,6 @@ void f_UpdateCurvedSupportGeometry(u8 *a)
 }
 
 void f_DrawCurvedSupportSegments();
-
 void f_HandleCurvedSupportController(u8 *a)
 {
     s32 i;
@@ -11910,7 +11872,6 @@ typedef struct {
 typedef struct {
     s16 vx, vy, vz, pad;
 } ColumnVec;
-
 void f_DrawA00RepeatedPrimitiveColumn(u8 *a, u8 *b)
 {
     ColumnPrim p;
@@ -11996,7 +11957,6 @@ static inline void inl_8012A54C(s32 kind, s16 *v, s32 parent)
         n[0x28] |= 0x80;
     }
 }
-
 void f_EmitWindmillCollapseParticles(u8 *a, s32 dense)
 {
     s16 v[8];
@@ -12016,7 +11976,6 @@ void f_EmitWindmillCollapseParticles(u8 *a, s32 dense)
 }
 
 u8 *func_8007B26C();
-
 void f_SpawnWindmillCollapseDebrisPieces(u8 *a, u8 *b, s32 n)
 {
     s16 v[8];
@@ -12974,7 +12933,6 @@ void f_UpdateMermaidScaleRewardVisualActor(u8 *a) {
 }
 
 void f_HandleContactParticleActor();
-
 void f_UpdateContactParticleEmitter(u8 *a)
 {
     s32 one;
@@ -14691,7 +14649,6 @@ extern u16 g_A00AquaticPlantIndexedPickupMap[];
 extern u8 *func_8004CBD8();
 #define UH(p, o) (*(u16 *)((u8 *)(p) + (o)))
 #define PART0(a) (*(u8 **)((a) + 0xC0))
-
 void f_UpdateAquaticPlantHitWobble(u8 *a)
 {
     u8 *c = NULL;
@@ -14778,7 +14735,6 @@ damp:
 }
 
 #define W_5ed0(p, o) (*(u8 **)((u8 *)(p) + (o)))
-
 void f_UpdateAquaticPlantShapeTransition(u8 *a)
 {
     s8 snd;
@@ -15289,7 +15245,6 @@ typedef struct {
     u8 *parts[2];
 } TwoPartActor;
 #define PARTS_013d(p) (((TwoPartActor *)(p))->parts)
-
 void f_HandleA00TwoPartReactiveSceneryActor(u8 *a)
 {
     s32 i;
@@ -15464,7 +15419,6 @@ typedef struct {
 #define BPARTS(p) (((BridgeActor *)(p))->parts)
 extern u16 D_800E8046;
 extern u16 D_8014A76C[];
-
 void f_AnimateNetBridgeCollapse(u8 *a)
 {
     u8 *e;
@@ -15751,7 +15705,6 @@ static inline s32 inl_80134C5C(u8 *a, u8 *b)
     }
     return r;
 }
-
 void f_CheckNetBridgeImpact(u8 *a, u8 *b)
 {
     s16 idx;
@@ -15793,7 +15746,6 @@ static inline s32 FindNetBridgeSegment(u8 *a, u8 *b)
     }
     return r;
 }
-
 void f_ResolveActorOnNetBridge(u8 *a, u8 *b)
 {
     s16 idx;
@@ -16620,7 +16572,6 @@ extern u8 D_8014A9A4[];
 extern s16 *D_8014A994[];
 extern u8 *func_8007AAE8();
 #define PARTS(a) (((struct { u8 pad[0xC0]; u8 *parts[16]; } *)(a))->parts)
-
 void f_InitializeSegmentedTownActor(u8 *a)
 {
     s16 *d;
@@ -16676,7 +16627,6 @@ INCLUDE_ASM("asm/a00/nonmatchings/a00", f_UpdateSegmentedTownActorSequence);
 
 extern void f_HandleLaunchedTownActorChild();
 #define LAST(a) (PARTS(a)[(a)[9] - 1])
-
 void f_EmitSegmentedTownActorEffect(u8 *a)
 {
     s16 v[6];
@@ -18948,7 +18898,6 @@ static inline void Fade(u8 *a, u8 *z, u8 *c, s8 x)
     c[1] = g;
     c[2] = b;
 }
-
 void f_DrawKainenHouseFireSequenceActor(u8 *a)
 {
     s32 pad[4];
@@ -19078,7 +19027,6 @@ INCLUDE_ASM("asm/a00/nonmatchings/a00", f_DrawLaunchedTownActorChildEffect);
 
 #define SB(p, o) (*(s8 *)((u8 *)(p) + (o)))
 extern u8 D_8014AFC0[];
-
 void f_UpdateWindmillFinalCollapseEffectActor(u8 *a)
 {
     u8 *m = *(u8 **)(a + 0x10);
@@ -19278,7 +19226,6 @@ extern u8 D_8014BD04[];
 extern ROtz D_1F800080_2bd4;
 extern RXY D_1F800084_63df;
 extern RSV D_1F8000C0_aee1;
-
 void f_DrawA00GouraudRibbonSegment(RSV *va, RSV *vb)
 {
     RG4 *p = D_800BF544;
@@ -19382,7 +19329,6 @@ void f_DrawA00GouraudRibbonSegment(RSV *va, RSV *vb)
 INCLUDE_ASM("asm/a00/nonmatchings/a00", f_DrawA00WaterRippleActor);
 
 extern u8 D_8014B80C[];
-
 void f_UpdateTombaWaterWakeActor(u8 *a)
 {
     u8 *g = D_800E7E80;
@@ -19565,7 +19511,6 @@ typedef struct {
     u8 pad[0x60];
     s16 pts[16];
 } CurvedSupportD;
-
 void f_DrawCurvedSupportSegments(u8 *a)
 {
     u8 *a_p = a;

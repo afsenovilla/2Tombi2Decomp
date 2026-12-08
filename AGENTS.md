@@ -963,3 +963,27 @@ struct-member form of a cast access, regswap `member` toggles every one)
   `tools/emu_shimcheck.py`. Pitfalls: T1's gpu.py drew polygons' bottom rows (now the top-left rule); a thread that
   CloseTh's itself and then ChangeTh's must not be saved back (it filled the 16 slots); pypy is slower than CPython
   here (exec'd blocks); the emulator's stops are resumable (a stop inside VSync resumes at its return address).
+
+## Round 22 forms (2026-12-08)
+
+- Long rounds pay: three agents for six hours writing pending functions straight from the retail asm, by size from
+  the pend==0 queue, matched ~495 functions. A pending callee that is only a library function (ratan2, sprintf) does
+  not block: write the caller anyway.
+- Narrow locals (s16 / u16 / s8 / u8) when retail keeps "useless" `sll 16; sra 16` or `andi 0xffff` / `0xff`;
+  `u16 k` index + `u8 c` value for table lookups in GTE draw loops.
+- Load order: block-local temporaries in retail's load order; scratchpad values through their extern symbols
+  (`D_1F800160`), not cast constants; GTE scratchpad buffers as struct-typed externs reached by pointer locals set at
+  declaration (s-register `lui`s in the prologue); otz as a one-member struct; each OT insert in its own
+  `do { } while (0)` (scheduler barrier).
+- `rtpt` / `avsz3` without nops: raw `__asm__ volatile(".word 0x4A280030")`; do not include psyq/gtemac.h after
+  gte.h (it redefines the commands with nops).
+- Separate `j ret; li v0,K` blocks: label + goto, else an empty `__asm__ volatile("");` at the block. An unfilled
+  delay slot at the tail or a skipped `move v0,zero`: the function is non-void.
+- Nested-function static chain (`addiu v0,sp,K` before a `jal`, callee stores `$v0`): `register u8 *c
+  __asm__("$2")` + `__asm__("addiu %0, $sp, K")` before each call.
+- `abs()` (builtin) gives `bgez; nop; negu` in place; hand-written abs does not. A separate loop variable per loop
+  keeps later loops in caller-saved registers. Per-arm duplicates of a shared tail check reproduce partial
+  cross-jumps. Struct-member access instead of casts fixes many order-only near misses (a00 actors used structs).
+- Families from one template: scripted-command functions (`switch (a[0x78])`), cylinder-contact classifiers, door
+  transitions (a06 / a08), a07 NPC dialogue, inlined script helpers, card checksum (copy from crd func_8018B7E4).
+- install_c pitfall: a prototype with a typedef defined later breaks the build (install by hand or make it K&R).

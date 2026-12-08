@@ -298,7 +298,6 @@ u8 *p;
 #define H(p, o) (*(s16 *)((u8 *)(p) + (o)))
 #define UH(p, o) (*(u16 *)((u8 *)(p) + (o)))
 extern u8 D_800BF871;
-
 void func_8010B024(u8 *a) {
     s32 unused[4];
     u8 *g = D_800BF808_1760;
@@ -704,7 +703,6 @@ extern u8 **D_1F800140;
 extern u8 D_1F800146;
 extern u8 **D_1F80014C;
 extern u8 D_1F800152;
-
 u8 *func_8010C710(void) {
     u8 **pp;
     u8 *p;
@@ -815,7 +813,6 @@ extern s32 func_80083E80();
 extern s32 func_80083F50();
 extern void func_80022C78();
 #define UH(p, o) (*(u16 *)((u8 *)(p) + (o)))
-
 void func_8010CDB4(u8 *a, u8 *b, u8 *c)
 {
     volatile u16 off[2];
@@ -966,7 +963,6 @@ void func_8010CDB4(u8 *a, u8 *b, u8 *c)
 INCLUDE_ASM("asm/a04/nonmatchings/a04", func_8010D270);
 
 extern u8 *D_1F800084_66c9;
-
 s32 func_8010D700(u8 *a, u8 *b, u8 *c)
 {
     volatile u16 w[3];
@@ -1162,7 +1158,6 @@ extern u8 D_1F800144;
             }                                            \
         }                                                \
     }
-
 void func_8010E0FC(void) {
     u8 **l = D_1F800154;
     u8 *e;
@@ -1767,7 +1762,6 @@ void func_80111320(u8 *a, u8 *b) {
 
 #define W(p, o) (*(s32 *)((u8 *)(p) + (o)))
 #define PP(p, o) (*(u8 **)((u8 *)(p) + (o)))
-
 void func_80111398(u8 *t, u8 *b)
 {
     s32 r = func_8001F650(t, b, W(b, 0xC0));
@@ -1908,7 +1902,6 @@ extern s32 D_1F800184;
 extern u8 D_1F80019C;
 extern u16 D_1F800210;
 void func_801127AC(void);
-
 void func_80111A74(void) {
     u8 *p = D_800E7E80;
     u8 *g;
@@ -3761,7 +3754,6 @@ typedef struct {
 extern RanchAnim D_80140BAC[];
 extern RanchAnim D_8014097C[];
 extern u8 D_801442C8[];
-
 void f_UpdateKujaraRanchAmbientAnimation(s32 mode) {
     RanchRect r;
     s32 n;
@@ -3858,7 +3850,6 @@ extern s16 D_1F800162_a8d4;
 extern u16 *D_800ECFA4;
 extern u16 *D_800ECF78;
 void func_801170A8(u8 *a, s32 *p0, s32 *p1, s32 *p2);
-
 void func_80116CCC(u8 *a)
 {
     T2Pt32 v0, v1, v2;
@@ -4184,7 +4175,6 @@ typedef struct {
 extern s32 D_1F80008C_f832;
 #define MAX2(x, y) ((x) > (y) ? (x) : (y))
 #define MIN2(x, y) ((x) < (y) ? (x) : (y))
-
 u32 *func_801178A0(u32 *f, u32 *ot, s32 n)
 {
     s32 *otz = (s32 *)0x1F800004;
@@ -4335,7 +4325,6 @@ typedef struct {
 } Bytes8;
 extern u8 D_80140BC4[];
 extern Bytes8 D_80109D64;
-
 void f_InitializeKujaraRanchUnpurifiedTextureVariants(void) {
     Bytes8 unused = D_80109D64;
     s32 i;
@@ -4432,7 +4421,6 @@ extern u8 *D_800BF544_37fb;
 extern s16 D_1F8000F0;
 #define H_90e4(o) (*(s16 *)(p + (o)))
 #define W_b5bb(o) (*(s32 *)(p + (o)))
-
 void func_80118448(void) {
     u8 *p;
     u8 *q;
@@ -5252,7 +5240,6 @@ extern u8 D_80141310[][2];
 extern s16 *D_80141304[];
 #define H(p,o) (*(s16 *)((u8 *)(p) + (o)))
 #define PC(a,i) (((u8 **)((a) + 0xC0))[i])
-
 void func_8011A164(u8 *a) {
     s16 *t;
     s32 i;
@@ -5319,7 +5306,6 @@ void func_8011A164(u8 *a) {
 #define SH(o) (*(s16 *)(a + (o)))
 #define UH_1ff1(o) (*(u16 *)(a + (o)))
 extern u8 D_800BF9BB;
-
 void func_8011A3C0(u8 *a) {
     u8 *g;
 
@@ -5419,7 +5405,6 @@ typedef struct { s32 x, y, z; } V181;
 extern u8 D_800BFA00;
 extern u8 *D_800BF860;
 extern s32 func_8003116C();
-
 void func_8011A6C4(u8 *a) {
     V181 v;
     u8 *r;
@@ -5985,7 +5970,6 @@ extern void func_80083DE0(void *, s32, s32, s32, s32);
 #define primSetAddr(p, a) (((PrimTag *)(p))->addr = (u32)(a))
 #define primGetAddr(p) ((u32)((PrimTag *)(p))->addr)
 #define primAdd(ot, p) primSetAddr(p, primGetAddr(ot)), primSetAddr(ot, p)
-
 void func_8011B7F4(s32 xy0, s32 xy1, s32 otz) {
     LineG3 *p;
     DrMode *q;
@@ -6015,7 +5999,6 @@ extern SV195 D_1F8000C8_6f35;
 extern SV195 D_1F8000C0_b64f;
 #define H(p,o) (*(s16 *)((u8 *)(p) + (o)))
 #define U(p,o) (*(u16 *)((u8 *)(p) + (o)))
-
 void func_8011B958(u8 *a) {
     u8 *o = *(u8 **)(a + 0x10);
     u8 *m = *(u8 **)(o + 0xC0);
@@ -7041,7 +7024,6 @@ static inline s32 inl_wait(u8 *a, u8 *g) {
     }
     return 0;
 }
-
 void func_8011DA24(u8 *a) {
     u8 *g = D_800E7E80;
 
@@ -7693,7 +7675,6 @@ s32 func_801211E4(u8 *a) {
 
 extern s16 D_80141448[][3];
 #define W(p,o) (*(s32 *)((u8 *)(p) + (o)))
-
 void func_8012126C(u8 *a) {
     s32 s = a[4];
     s32 i;
@@ -7917,7 +7898,6 @@ typedef union {
     s16 h[6];
 } FixPos;
 #define UH_1ff1(o) (*(u16 *)(a + (o)))
-
 void f_UpdateGiantIceMeltingSequence(u8 *a) {
     FixPos v;
     s32 i;
@@ -8006,7 +7986,6 @@ typedef struct { s16 pad0, a, pad1, b, pad2, c; } V251;
 #define UH(p,o) (*(u16 *)((u8 *)(p) + (o)))
 #define W(p,o) (*(s32 *)((u8 *)(p) + (o)))
 #define P_721a(p,o) (*(u8 **)((u8 *)(p) + (o)))
-
 s32 f_UpdateHolyTreeGrowthSequence(u8 *a) {
     V251 v;
     switch (a[7]) {
@@ -8875,7 +8854,6 @@ void f_UpdateSeaAnemoneFreezeSequence(u8 *a) {
 
 extern u16 D_1F800160_3621;
 extern u16 D_1F800164_7d8c;
-
 s32 func_80128BEC(u8 *a, s32 mode) {
     u8 *p = D_800E7E80;
     s16 dx, dz;
@@ -9026,7 +9004,6 @@ INCLUDE_ASM("asm/a04/nonmatchings/a04", f_MoveSeaAnemoneTargetTowardMouth);
 #define TH(o) (*(s16 *)(t + (o)))
 #define TU(o) (*(u16 *)(t + (o)))
 #define QU(o) (*(u16 *)(PW(0xCC) + (o)))
-
 void f_AttachSeaAnemoneTargetToMouth(u8 *a) {
     u8 *t;
 
@@ -9415,7 +9392,6 @@ void func_8012A180(u8 *a)
 
 extern u16 D_1F8001A2_7766;
 extern s16 D_1F8001A6_46ee;
-
 u8 func_8012A480(u8 *a)
 {
     s32 r;
@@ -9750,7 +9726,6 @@ void func_8012CBD4(u8 *a)
 extern u16 D_80141ACC[][3];
 extern u16 D_1F8001A0_6940;
 extern u8 D_800BF9C8;
-
 void func_8012CF08(u8 *a) {
     a[0] = 1;
     a[0x2B] = 0;
@@ -10079,7 +10054,6 @@ extern u8 D_80141B60[];
 extern u8 D_80141B70[];
 extern u8 D_80141BF0[];
 extern u8 D_80141C10[];
-
 void func_8012FC8C(u8 *a) {
     u8 *g;
 
@@ -10439,7 +10413,6 @@ void f_UpdateFirstReadyOrNotKujaraFoundSequence(u8 *a)
 #define SH(o) (*(s16 *)(a + (o)))
 #define PW(o) (*(u8 **)(a + (o)))
 extern u8 D_800BF822;
-
 s32 func_8013076C(u8 *a) {
     switch (a[0x78]) {
     case 0:
@@ -10961,7 +10934,6 @@ INCLUDE_ASM("asm/a04/nonmatchings/a04", func_80134350);
 INCLUDE_ASM("asm/a04/nonmatchings/a04", func_80134998);
 
 #define W(p,o) (*(s32 *)((u8 *)(p) + (o)))
-
 void func_80134CB4(u8 *a) {
     switch (a[6]) {
     case 0:
@@ -11095,7 +11067,6 @@ void func_801354B8(u8 *a, s16 b)
     func_80074590(0x92, 0, 0);
 }
 
-
 void func_80135570(u8 *a, s32 k)
 {
     s32 r;
@@ -11203,7 +11174,6 @@ void f_CompleteKujaraReflectorPegBreak(void *arg0) {
 }
 
 #define M (*(u8 **)(a + 0xFC))
-
 s32 func_80135910(u8 *a) {
     s16 v[6];
     u8 *p;
@@ -11520,7 +11490,6 @@ extern u8 D_80142180[];
 extern u8 D_801420C0[];
 extern u8 D_80142190[];
 extern u8 D_800A3E38[];
-
 void func_80136ADC(u8 *a) {
     u8 *g;
     s32 f;
@@ -11808,7 +11777,6 @@ void func_80137748(u8 *a)
 }
 
 #define SW(o) (*(s32 *)(a + (o)))
-
 void f_UpdateKujarasFavoriteRewardEmergence(u8 *a) {
     switch (a[5]) {
     case 0:
@@ -11850,7 +11818,6 @@ void f_UpdateKujarasFavoriteRewardEmergence(u8 *a) {
 #define H(p,o) (*(s16 *)((u8 *)(p) + (o)))
 #define U(p,o) (*(u16 *)((u8 *)(p) + (o)))
 #define W(p,o) (*(s32 *)((u8 *)(p) + (o)))
-
 void f_UpdateKujarasFavoriteRewardIdleHover(u8 *a) {
     s32 d;
     s32 t;
@@ -12096,7 +12063,6 @@ static inline void Move801384EC(u8 *a)
     UH(a, 0x60) += UH(a, 0x62);
     func_8004766C(a);
 }
-
 void f_UpdateBigIcePigIceProjectileMotion(u8 *a)
 {
     switch (a[5]) {
@@ -12216,7 +12182,6 @@ static inline void Attach80138998(u8 *a)
     }
     H(a, 0x36) = (W(PP(p, 0xD8), 0x34) + W(PP(p, 0xE4), 0x34)) / 2;
 }
-
 u8 *f_SpawnBigIcePigIceProjectile(u8 *o, u8 kind)
 {
     u8 *a = (u8 *)func_8007A980(1, 2, 0);
@@ -12540,7 +12505,6 @@ void f_ShatterKujaraSummitIceAndSpawnRevealActor(u8 *a)
 extern u8 D_801421FC[];
 extern u8 D_801421C8[];
 extern u8 D_801421D8[];
-
 void func_8013945C(u8 *a) {
     u8 *g;
     u8 *h;
@@ -12699,7 +12663,6 @@ void func_801397C0(void *arg0) {
 
 extern u16 D_1F8001A6_3d2d;
 extern u8 D_800BF9D4;
-
 void func_801398DC(u8 *a)
 {
     s32 r;
@@ -13074,7 +13037,6 @@ void func_8013A294(u8 *a)
 }
 
 extern u8 D_80142478[];
-
 void func_8013A518(u8 *a) {
     u8 *g;
     if (a[0x2B] == 3) {
@@ -13284,7 +13246,6 @@ INCLUDE_ASM("asm/a04/nonmatchings/a04", func_8013B118);
 
 typedef struct { s16 x, y, z, w; } P8;
 typedef struct { s32 a, b; } W8;
-
 void func_8013B7A0(u8 *a) {
     P8 *p;
     s16 *q;
@@ -13390,7 +13351,6 @@ void func_8013B94C(u8 *a)
 }
 
 extern u8 D_801433FC[];
-
 void func_8013BB98(u8 *a)
 {
     u8 *f = a + 0x50;
@@ -13436,7 +13396,6 @@ extern s32 D_8010A4A4[10];
 #define SPAWN() \
     pos[1] = UH(a, 0x2C); pos[3] = UH(a, 0x2E); pos[5] = UH(a, 0x30); \
     func_8003116C(0x506, pos, -0x32)
-
 void func_8013BCD0(u8 *a)
 {
     u8 *g = D_800E7E80;
@@ -13799,7 +13758,6 @@ typedef struct {
 #define LDV0_8013C9D0(r0) __asm__ volatile("lwc2	$0, 0( %0 );" "lwc2	$1, 4( %0 )" : : "r"(r0))
 extern Tbl8013C9D0 D_8010A49C;
 extern s32 D_1F800090;
-
 void func_8013C9D0(u8 *a0)
 {
     u8 *a = a0;
@@ -14045,7 +14003,6 @@ static inline void FogVertex(u32 *col, s32 z)
     T2_dpcs();
     T2_strgb(col);
 }
-
 u32 *func_8013D0F8(u32 *f, u32 *ot, s32 n)
 {
     s32 sz[3];
@@ -14351,7 +14308,6 @@ typedef struct {
     s16 vx, vy, vz, pad;
 } SVec;
 extern void func_8003B320();
-
 void func_8013DBC0(u8 *a, u8 *b) {
     PolyFT4w prim;
     SVec v[4];
@@ -14451,7 +14407,6 @@ static inline void Swing8013DECC(u8 *a)
     UH(a, 0x50) += 0x200;
     W(a, 0x30) += H(a, 0x50) << 8;
 }
-
 void func_8013DECC(u8 *a)
 {
     switch (a[5]) {
@@ -14573,7 +14528,6 @@ void func_8013E1DC(void *arg0) {
 
 u8 *func_8007A980();
 void func_8013DFE4();
-
 u8 *f_SpawnSnowFireflyAuxiliaryActor(s16 kind, u8 *parent, s32 *pos, s16 *vel) {
     u8 *p;
 
@@ -14675,7 +14629,6 @@ void func_8013E3D4(s16 kind, s16 idx)
 INCLUDE_ASM("asm/a04/nonmatchings/a04", f_UpdateNestReleasedSnowFireflyMotion);
 
 extern u16 D_801442A8[][3];
-
 void f_UpdateFreeSnowFireflyMotion(u8 *a)
 {
     switch (a[5]) {

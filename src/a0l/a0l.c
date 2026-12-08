@@ -944,7 +944,6 @@ typedef struct {
 extern T2CamD0 D_1F8000D0_3bb0;
 extern s32 D_800A3F90;
 extern s32 D_800A3F94;
-
 void func_8010B200(u8 *a)
 {
     T2Pt32 v0, v1, v2;

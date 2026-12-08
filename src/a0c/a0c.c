@@ -194,7 +194,6 @@ extern s32 func_80083E80();
 extern s32 func_80083F50();
 extern void func_80022C78();
 #define UH(p, o) (*(u16 *)((u8 *)(p) + (o)))
-
 void func_80109E04(u8 *a, u8 *b, u8 *c)
 {
     volatile u16 off;
@@ -298,7 +297,6 @@ INCLUDE_ASM("asm/a0c/nonmatchings/a0c", func_8010A138);
 extern u8 *D_1F800084_66c9;
 extern u8 *D_1F800080_ddd3;
 extern u8 D_1F800182_5650;
-
 s32 func_8010A55C(u8 *a, u8 *b, u8 *c)
 {
     volatile u16 wa[3];
@@ -3696,7 +3694,6 @@ extern void *D_800BF544;
 #define UH(p, o) (*(u16 *)((u8 *)(p) + (o)))
 extern u8 *D_8011DC98[];
 #define gte_ldv0(r0) __asm__ volatile("lwc2	$0, 0( %0 );" "lwc2	$1, 4( %0 )" : : "r"(r0))
-
 void func_80113020(u8 *a)
 {
     s16 v[4];

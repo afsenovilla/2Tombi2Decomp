@@ -381,7 +381,6 @@ extern u8 D_800E7E80[];
 extern u8 D_800E8008[];
 extern u8 D_1F80019C;
 void func_8010BAA4(void);
-
 void func_8010AD08(void)
 {
     u8 *t = D_800E7E80;
@@ -1034,7 +1033,6 @@ s32 func_8010C008(u8 *a, u8 *b, u8 *c) {
 extern u8 D_800BF873;
 extern u8 D_800BF9FB_3655;
 extern u8 D_1F800236;
-
 void func_8010C2EC(u8 *a)
 {
     u8 *g = D_800BF808_1760;
@@ -1084,7 +1082,6 @@ extern u8 **D_1F800140;
 extern u8 D_1F800146;
 extern u8 **D_1F80014C;
 extern u8 D_1F800152;
-
 u8 *func_8010C498(void)
 {
     u8 **p = D_1F800140;
@@ -1457,7 +1454,6 @@ typedef struct { u8 pad[0x44]; s16 h44; } A44;
 extern u8 D_800BF848;
 extern s32 D_1F800090_3460;
 extern s32 D_1F800094;
-
 void func_8010D90C(u8 *a, u8 *b)
 {
     s8 *g = D_800BF808;
@@ -1618,7 +1614,6 @@ void func_8010DBEC(u8 *a, u8 *b, u8 *c)
 }
 
 #define W(p, o) (*(s32 *)((u8 *)(p) + (o)))
-
 void func_8010DF24(u8 *a, u8 *b)
 {
     u8 *q = a + 0x60;
@@ -1902,7 +1897,6 @@ s32 func_8010ED60(u8 *a, u8 *b) {
 
 extern u8 **D_1F800158;
 extern u8 D_1F80015E;
-
 s32 func_8010EEA8(u8 *a)
 {
     u8 **p = D_1F800158;
@@ -1992,7 +1986,6 @@ static inline void ActorUnderRaisedBox(u8 *a, u8 *b)
     H(b, 0x84) = h84;
     H(b, 0x86) = h86;
 }
-
 void func_8010EFBC(u8 *a)
 {
     u8 **l;
@@ -2033,7 +2026,6 @@ void func_8010EFBC(u8 *a)
 }
 
 extern u8 D_1F800183;
-
 void func_8010F240(void)
 {
     u8 **l = D_1F80013C;
@@ -2389,7 +2381,6 @@ static inline void inl_80110A94(u8 *a, u8 *b)
         D_1F800182_5650 = 0;
     }
 }
-
 void func_8010FD5C(void)
 {
     u8 *a;
@@ -2532,7 +2523,6 @@ void func_801100A8(void) {
 
 extern s16 D_1F800166;
 extern s16 D_1F800190;
-
 u8 *func_80110214(u8 *a)
 {
     u8 **p = D_1F80014C;
@@ -3872,7 +3862,6 @@ extern u8 D_80135694[];
 extern u8 D_801356A0[];
 extern u16 D_1F800162;
 extern u16 D_1F800164_7d8c;
-
 s32 func_801130CC(u8 *a)
 {
     s32 pad[4];
@@ -4813,7 +4802,6 @@ typedef struct { u8 pad[0x2C]; P3 pos; } Part;
 typedef struct { u8 pad[0xD0]; Part *pD0; u8 pad2[8]; Part *pDC; } Tomba5088;
 extern u8 D_800BF9FA;
 extern Tomba5088 D_800E7E80_2dd2;
-
 void func_80115088(u8 *a)
 {
     s32 pad[4];
@@ -4870,7 +4858,6 @@ void func_80115088(u8 *a)
 typedef struct { u16 a, b, c, d; s16 e; } Row5278;
 #define PART(a, i) (*(u8 **)((u8 *)(a) + 0xC0 + (i) * 4))
 extern Row5278 D_80135BD4[];
-
 void func_80115278(u8 *a)
 {
     s32 i;
@@ -5094,7 +5081,6 @@ static inline void inl_80115FEC(u8 *a) {
     a[1] = 1;
     func_800517F8(a);
 }
-
 void f_UpdatePipeAreaScenePropActor(u8 *a)
 {
     switch (a[4]) {
@@ -5283,7 +5269,6 @@ void func_80115EC0(u8 *a) {
         func_800517F8(a);
     }
 }
-
 
 void func_80115F08(u8 *a)
 {
@@ -6695,7 +6680,6 @@ extern u8 D_8013995C[];
 extern u8 D_8013603C[];
 extern u8 D_80136054[];
 extern u8 D_8013606C[];
-
 s32 f_UpdateKainenCompletionCountDialogue(u8 *a)
 {
     u8 *g;
@@ -7172,7 +7156,6 @@ void func_8011B100(u8 *a)
 
 typedef struct { u16 x, y, z; } Rot6;
 extern Rot6 D_8013610C[];
-
 void func_8011B268(u8 *a)
 {
     switch (a[6]) {
@@ -7287,7 +7270,6 @@ void f_UpdateCapturedCapperFall(u8 *a) {
         break;
     }
 }
-
 
 void func_8011B6B0(u8 *a)
 {
@@ -7562,7 +7544,6 @@ void f_RespawnCapturedCapper(u8 *a) {
 
 extern u8 D_800BF9F4;
 extern s32 D_800BF808_4426[];
-
 void f_UpdateCapperSpawnAnchor(u8 *a)
 {
     u8 *n;
@@ -7835,7 +7816,6 @@ extern u8 D_80139FE0[];
 extern u8 D_800BF9EC;
 extern u16 D_1F8001A2_7766;
 extern u16 D_1F8001A4_a571;
-
 void f_InitializeAnemoneActor(u8 *a)
 {
     s32 *t = D_800ECF58_a4fb;
@@ -8798,7 +8778,6 @@ void func_8011E6D0(u8 *a)
 extern s32 D_80136584[];
 extern s32 D_80136598[];
 extern u8 D_801365AC[];
-
 void func_8011E804(u8 *a)
 {
     u8 *g;
@@ -9807,7 +9786,6 @@ extern V3_08b4 D_80137174[];
 extern V3_08b4 D_801371A4[];
 extern V3_08b4 D_801371D4[];
 extern V3_08b4 D_801371F4[];
-
 void func_801208B4(u8 *a)
 {
     V3_08b4 *v1, *v2, *v3, *v4;
@@ -9926,8 +9904,6 @@ static inline s32 inl_check_0da0(u8 *a)
     }
     return 2;
 }
-
-
 void func_80120C34(u8 *a)
 {
     u8 *n;
@@ -9952,7 +9928,6 @@ void func_80120C34(u8 *a)
     func_801208B4(a);
 }
 
-
 void func_80120DA0(u8 *a)
 {
     if (a[0xBF] != 0 && inl_check_0da0(a) != 0) {
@@ -9970,7 +9945,6 @@ void func_80120DA0(u8 *a)
     a[7] = 0;
     func_801208B4(a);
 }
-
 
 #define RH(p, o) (*(s16 *)((u8 *)(p) + (o)))
 void func_80120F00(u8 *a) {
@@ -11019,7 +10993,6 @@ void func_80122FBC(u8 *a) {
 }
 
 extern u8 D_80137240[];
-
 void func_80123078(u8 *a)
 {
     switch (a[5]) {
@@ -11071,7 +11044,6 @@ void func_80123078(u8 *a)
 extern u8 D_801372AC[];
 extern u8 D_8013735C[];
 extern u8 D_801374A4[];
-
 void func_8012322C(u8 *a)
 {
     switch (a[5]) {
@@ -11558,7 +11530,6 @@ s32 func_80123F28(u8 *a) {
 
 extern u8 D_800BF81F_4c28;
 extern u8 D_800BF9FC;
-
 void f_UpdatePipeAreaObstructedEntrancePrompt(u8 *a)
 {
     u8 *t = D_800E7E80;
@@ -11743,7 +11714,6 @@ void f_UpdatePipeAreaBreakableEntrance(u8 *a)
 extern u8 D_800E807E_77d6;
 extern u8 *func_80072DDC();
 void func_8012B324();
-
 void f_RunPullAndOpenEntranceCompletionSequence(u8 *a)
 {
     u8 *g;
@@ -12806,7 +12776,6 @@ extern u8 *func_8007A980();
 void func_80126D50(u8 *a);
 void func_801273AC(void *arg0);
 void f_UpdatePipeAreaInteractiveSceneryActor();
-
 void func_80126608(u8 *a0)
 {
     u8 *a = a0;
@@ -12879,7 +12848,6 @@ void func_80126608(u8 *a0)
 }
 
 extern u16 D_1F8000F2;
-
 void func_801267E8(u8 *a)
 {
     s16 v;
@@ -12941,7 +12909,6 @@ void func_801267E8(u8 *a)
 typedef struct { u16 a, b, c, d; s16 e; } Row6A80;
 extern Row6A80 D_801375C4[];
 extern u8 D_801375E4[][2];
-
 void func_80126A80(u8 *a)
 {
     s32 i;
@@ -13327,7 +13294,6 @@ static inline s32 BridgeShake(u8 *a)
     }
     return 0;
 }
-
 void f_UpdatePipeAreaBridgeMotion(u8 *a)
 {
     u8 *q;
@@ -14593,7 +14559,6 @@ u8 *func_8012B2D8(void) {
 }
 
 extern u8 *func_8007E038();
-
 void func_8012B324(u8 *a)
 {
     switch (a[4]) {

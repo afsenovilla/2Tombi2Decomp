@@ -411,7 +411,6 @@ extern s32 D_1F8001F0;
 extern s32 D_1F800284;
 extern s32 D_1F800288;
 void f_HandleDiscReadSectorReady();
-
 void f_ReadDiscWordsWithRetry(void)
 {
     s16 modeSet = 0;
@@ -984,7 +983,6 @@ s32 f_StartActorImpactOrTombaRebound(u8 *b, s16 k, s32 c, s32 anim)
 
 extern u8 src_GoldenPowder;
 extern u8 src_StartMenuIndex[];
-
 s32 f_ResolveTombaActorImpactResponse(u8 *t_, u8 *a_, s32 c, s32 d)
 {
     u8 *t = t_;
@@ -1074,7 +1072,6 @@ s32 f_ResolveTombaActorImpactResponse(u8 *t_, u8 *a_, s32 c, s32 d)
 extern u8 D_1F80027A;
 extern int rcos(int a);
 extern int rsin(int a);
-
 s32 f_ResolveTombaConfiguredActorContact(u8 *a, u8 *b, s32 flags)
 {
     s32 c;
@@ -1603,7 +1600,6 @@ s32 f_ResolveActiveColliderConfiguredStaticContact(u8 *a, u8 *b, s32 flag)
 }
 
 extern u8 D_1F800182_5650;
-
 s32 func_80021DF4(u8 *a, u8 *b)
 {
     s32 hit;
@@ -1731,7 +1727,6 @@ extern u8 D_800BF841;
 extern s32 D_1F800094_b6b7;
 extern s32 D_1F800090_e8ac;
 extern s16 D_1F80018E_814b;
-
 void f_PrepareTombaCollisionFrame(u8 *a) {
     s16 *e;
     s32 d; s16 top;
@@ -2251,7 +2246,6 @@ s32 f_PushActorOutsidePartCylinder(u8 *a, u8 *b, u8 *p)
 #define H_f12c(p, o) (*(s16 *)((u8 *)(p) + (o)))
 #define U(p, o) (*(u16 *)((u8 *)(p) + (o)))
 s32 f_TestWrappedAngleSide();
-
 s32 f_ResolveActorPairCylinderContactClass(u8 *a, u8 *b, s32 mode)
 {
     s16 dx = U(a, 0x2E) - U(b, 0x2E);
@@ -2789,7 +2783,6 @@ static inline s32 magic_phase2(u8 *a)
     }
     return 0;
 }
-
 void f_UpdateHudHealthAndMagicPresentation(u8 *a)
 {
     s32 hp = src_CurrentHp;
@@ -2850,7 +2843,6 @@ extern u8 src_StoredEquippedWeapon;
 extern u8 src_EquippedWeapon;
 extern u8 D_800BF80F_fcc6;
 extern u16 g_ButtonsPressedThisFrame;
-
 void f_UpdateHudWeaponQuickSelect(u8 *a)
 {
     u8 *g = src_CurrentArea;
@@ -2950,7 +2942,6 @@ extern s32 D_800ECF58_f9d8[];
 extern u8 src_HealthTimer;
 extern u8 D_800BF870_9d28;
 extern u8 src_InsideWeaponlessInterior;
-
 void f_UpdateGameplayHudAndEventNotifications(void)
 {
     Hud_5588 *h = &D_800ED058_3a76;
@@ -3107,7 +3098,6 @@ void f_AddEvilPigRobePower(u8 n)
     }
     D_800ED058_93c7[0xD] |= 1;
 }
-
 
 s32 func_80026148(u8 *a)
 {
@@ -3358,7 +3348,6 @@ void func_8002655C(u8 *a)
 #define DRAW_BARS() \
     f_DrawSolidUiRectangle(0, 0, 0x140, *(s16 *)(a + 8), 1); \
     f_DrawSolidUiRectangle(0, 0xE0 - *(s16 *)(a + 8), 0x140, *(s16 *)(a + 8), 1)
-
 void func_80026864(u8 *a)
 {
     if (D_1F80019A != 2) {
@@ -5280,7 +5269,6 @@ static inline u8 *Spawn_C920(s32 id, s16 y)
     f_InitializeTransientEffectActor(t, id);
     return t;
 }
-
 void func_8002C920(u8 *a)
 {
     s16 *p = (s16 *)(a + 0x58);
@@ -5606,7 +5594,6 @@ static inline s32 ProjZ_E458(u8 *a, s32 *f0)
     gte_stopz(otz);
     return 0;
 }
-
 void func_8002E458(u8 *a)
 {
     s32 *flag = &D_1F800080;
@@ -5662,7 +5649,6 @@ static inline u8 *SpawnShort_EF58(s32 id, u16 *pos, s16 y)
     f_InitializeTransientEffectActor(t, id);
     return t;
 }
-
 void func_8002EF58(u8 *a)
 {
     s16 *p = (s16 *)(a + 0x50);
@@ -6088,7 +6074,6 @@ void func_800308C0(u8 *a)
 }
 
 extern u8 src_InventoryEquippedWeapon[];
-
 void func_80030A3C(u8 *a)
 {
     s16 *p = (s16 *)(a + 0x50);
@@ -7876,7 +7861,6 @@ typedef struct { u8 type; u8 b1; u8 order; u8 pad[9]; } ItemDef;
 typedef struct { u8 pad[0x244]; u8 have[0x100]; u8 rank[0x100]; } Save;
 extern ItemDef src_PtrItemDataType[];
 extern Save src_CurrentArea_b5bc;
-
 s32 f_GetPauseMenuItemAtCell(u8 *a, s32 row, s32 col)
 {
     s32 last;
@@ -7925,7 +7909,6 @@ s32 f_GetPauseMenuItemAtCell(u8 *a, s32 row, s32 col)
         }
     } end: return -1;
 }
-
 
 s32 f_AssignPauseMenuItemSortRanksByCategory(u8 *a, s32 cat)
 {
@@ -8337,7 +8320,6 @@ s32 f_GetPigBagStatusIcon(s32 id)
 
 extern s16 *D_800A27AC[];
 void f_DrawUiSpriteResource(void *res, s16 x, s16 y, u8 c, s16 idx);
-
 void f_DrawPauseMenuPigBagStatus(u8 *a)
 {
     s16 *p;
@@ -8412,7 +8394,6 @@ s32 f_MovePauseMenuHintCursorUp(u8 *a)
 }
 
 extern u16 g_ButtonsHeld;
-
 void f_UpdatePauseMenuHelpTab(u8 *a)
 {
     s32 act;
@@ -8930,7 +8911,6 @@ void f_UpdateEventNotificationPopupActor(u8 *a)
 
 #define W_d230(o) (*(u16 *)(p + (o)))
 #define F(o) (*(u16 *)(f + (o)))
-
 void f_ApplyActorSpriteUvOrientation(u8 *p, u8 *f, s32 mode)
 {
     switch (mode) {
@@ -8982,7 +8962,6 @@ void f_ApplyActorSpriteUvOrientation(u8 *p, u8 *f, s32 mode)
 }
 
 typedef struct { s16 vx, vy, vz, pad; } SVec_B220;
-
 void f_BuildActorSpriteQuadVertices(SVec_B220 *v, s32 xy, u8 *d)
 {
     s32 w;
@@ -9591,7 +9570,6 @@ extern u32 *g_UiPrimitiveCursor;
 extern u32 *g_RenderOrderingTables;
 void f_SetScaleMatrix(void *arg0, s16 arg1, s16 arg2, s16 arg3);
 void f_SetIdentityMatrix(s32 *m);
-
 void f_DrawTemplateEffectSlot(u8 *a)
 {
     s32 *otz = (s32 *)0x1F800020; u8 *prim = (u8 *)0x1F800000;
@@ -10501,7 +10479,6 @@ s32 func_80040410(u8 *a, u8 k)
 extern u8 src_RedKeyItem;
 void func_8003FE00();
 s32 f_TestAndQueueActorForRender();
-
 void f_HandlePersistentChestActor(u8 *a)
 {
     u8 *c;
@@ -11019,7 +10996,6 @@ s32 f_StepActorYawTowardAngle(s32 arg0, s16 arg1, s16 arg2) {
 
 #define H_cdce(p, o) (*(s16 *)((p) + (o)))
 #define U_0cc7(p, o) (*(u16 *)((p) + (o)))
-
 s32 f_RunScriptedActorYawCommand(u8 *a)
 {
     s32 pad[4];
@@ -11294,7 +11270,6 @@ s32 f_RunScriptedPresentationSpawnCommand(u8 *a)
 }
 
 extern u8 *D_1F800214_120a;
-
 s32 f_RunScriptedPresentationAnimationCommand(u8 *a)
 {
     u8 *t;
@@ -11702,7 +11677,6 @@ extern u8 D_800E8008_eq[];
 extern u8 D_1F8000DC[];
 extern u8 D_1F800207_9c67;
 s32 f_UpdateCameraTransformInterpolation(u8 *c);
-
 s32 f_RunScriptedCameraTransformCommand(u8 *a)
 {
     s16 pad[6];
@@ -11975,7 +11949,6 @@ s32 f_PlayActorMotionSoundAtFrame(u8 *a, u16 *flags, s32 snd)
 
 #define H_cae5(a, o) (*(s16 *)((u8 *)(a) + (o)))
 #define UH(a, o) (*(u16 *)((u8 *)(a) + (o)))
-
 s32 f_RunScriptedActorAxisMovementCommand(u8 *a)
 {
     s16 *p;
@@ -12090,7 +12063,6 @@ s32 f_RunScriptedActorInterpolatedMovementCommand(u8 *a)
 
 #define H_d43e(o) (*(s16 *)(a + (o)))
 #define U_b590(o) (*(u16 *)(a + (o)))
-
 s32 f_RunScriptedActorOrbitCommand(u8 *a)
 {
     s32 dx, dz;
@@ -12358,7 +12330,6 @@ extern u16 D_1F800192;
 extern u16 D_1F80016C_4910;
 extern u16 D_1F80016E_cd4b;
 s32 f_TestWrappedAngleSide(s32 a, s32 b, s32 flip);
-
 s32 f_MoveTombaToScriptedCoordinate(u8 *a)
 {
     u8 *g = src_InventoryEquippedWeapon;
@@ -12489,7 +12460,6 @@ void f_RunExitWeaponlessInteriorCommand(void *a)
 extern u8 D_800E7E86;
 s32 f_TestWrappedAngleSide(s32 a, s32 b, s32 flip);
 void f_ResetTombaControlState(void *arg0);
-
 s32 f_RunScriptedTombaFacingCommand(u8 *a)
 {
 
@@ -12720,7 +12690,6 @@ s32 f_RunScriptedActorFaceTombaSequence(u8 *a)
 #define H_cdce(p, o) (*(s16 *)((p) + (o)))
 #define U_0cc7(p, o) (*(u16 *)((p) + (o)))
 extern s8 D_800BF80E;
-
 s32 f_RunScriptedActorTurnCommand(u8 *a)
 {
     u8 *g = src_InventoryEquippedWeapon;
@@ -12854,7 +12823,6 @@ s32 f_RunScriptedItemUseSequence(u8 *a)
 u8 *f_SpawnAreaLinkedItemPickupActor(u8 *owner, s16 id);
 u8 *f_SpawnLinkedRewardPickupActor(u8 *owner, s32 k);
 u8 *f_SpawnAreaLinkedWeaponPickupActor(u8 *owner, s16 id);
-
 s32 f_RunScriptedLinkedPickupSequence(u8 *a)
 {
     u16 v;
@@ -12940,7 +12908,6 @@ typedef struct { u8 pad[0x56]; s16 h56; } ScwW;
 extern u16 D_801FE070;
 extern u16 D_1F800198;
 extern ScwW *D_1F800138_0205;
-
 void f_StartCooperativeWorker(void (*entry)(), u8 b, u8 c, s32 mode)
 {
     u8 *w;
@@ -13048,7 +13015,6 @@ extern s32 D_800BE0F0;
 extern s32 D_800BE0F8;
 extern u16 src_PurifiedAreas;
 extern s32 g_CurrentAreaResourceOffsets[];
-
 void f_LoadCurrentAreaIndexAndImages(void)
 {
     u8 *w = D_1F800138_5432;
@@ -13096,7 +13062,6 @@ void f_LoadGameplayOverlayAndResolveEntry(void **out, s32 i)
 extern s32 D_1F800228;
 extern s32 D_1F80022C;
 extern s32 D_800BE0F0_7eba[];
-
 void func_8004514C(void)
 {
     s32 *p = D_800BE0F0_7eba;
@@ -13349,7 +13314,6 @@ extern u16 D_1F8001BC_1555;
 extern u16 D_1F8001C0_fb6f;
 void f_LoadAreaPlaneDescriptor(u8 idx);
 s32 f_TransitionOrClampAreaPlaneEndpoint(u8 *a, s32 m);
-
 void f_ProjectTerrainProbeOntoAreaPlane(u8 *a)
 {
     s32 c;
@@ -13384,7 +13348,6 @@ void f_ProjectTerrainProbeOntoAreaPlane(u8 *a)
 
 extern u8 *D_1F8001C8_3844;
 extern u16 D_1F8001A8;
-
 s32 func_80047B5C(u8 *a, s32 b)
 {
     s32 idx;
@@ -13959,7 +13922,6 @@ s32 f_GrantPickupHealth(u8 *a, s32 n)
 }
 
 extern u8 src_MaxHp;
-
 s32 f_ApplyPotOfLifeMaxHpIncrease(u8 *a)
 {
     u8 *inv = src_InventoryEquippedWeapon;
@@ -14622,7 +14584,6 @@ draw:
 
 extern u8 src_EquippingBack;
 extern u8 src_StoredEquippedBack;
-
 void f_FillEquippedBucketFromSource(u8 *a)
 {
     u8 *g0 = src_InventoryEquippedWeapon;
@@ -15691,7 +15652,6 @@ s32 f_RevealMythicalTowerDoor(u8 *a)
 extern u8 src_UsingItem2;
 extern u8 g_PresentationBusyFlags;
 u8 *f_SpawnScriptedPresentationActor(s16 flags, s32 opts, s32 kind);
-
 void func_8004E414(u8 *a)
 {
     u8 *r;
@@ -16137,7 +16097,6 @@ u8 f_MeasureEncodedMessageBlock(u8 *msg, s16 *maxw)
 typedef struct { u8 b[12]; } FppItem;
 extern FppItem src_PtrItemDataType_dea3[];
 extern u8 g_PopupManager[];
-
 s32 f_FormatPopupPayloadPage(u8 *out, u16 *tok, s16 page)
 {
     u8 *mgr = g_PopupManager;
@@ -16162,7 +16121,6 @@ s32 f_FormatPopupPayloadPage(u8 *out, u16 *tok, s16 page)
 typedef struct { u8 *src; u16 tok[14]; } Req_AP;
 typedef struct { s16 x; s16 y; s16 w; s16 h; u8 idx; u8 pages; u8 st; u8 tm; s16 c; s16 e; u8 text[0x2D]; u8 next[0x2F]; Req_AP req; } Ent_AP;
 typedef struct { u8 a; u8 st; s16 pad2; s16 t; s16 pad6; s16 count; s16 pending; Ent_AP e[1]; } Mgr_AP;
-
 void f_AppendPopupDisplayEntry(Mgr_AP *m, Req_AP *q)
 {
     Ent_AP *e = &m->e[m->count];
@@ -16273,7 +16231,6 @@ void f_UpdatePopupSlideIn(u8 *a)
 typedef struct { u8 *src; u16 tok[14]; } Req_DW;
 typedef struct { s16 x; s16 y; s16 w; s16 h; u8 idx; u8 pages; u8 st; u8 tm; s16 c; s16 e; u8 text[0x2D]; u8 next[0x2F]; Req_DW req; } Ent_DW;
 typedef struct { u8 a; u8 st; s16 pad2; s16 t; s16 pad6; s16 count; s16 pending; Ent_DW e[1]; } Mgr_DW;
-
 void f_UpdatePopupDwellAndAdvancePage(Mgr_DW *m)
 {
     Ent_DW *e;
@@ -16381,7 +16338,6 @@ void f_UpdatePopupDismissal(u8 *p)
 }
 
 void f_RemoveOldestPopupDisplayEntry();
-
 void f_ForcePromotePopupRequest(Mgr_AP *m)
 {
     Ent_AP *e;
@@ -16475,7 +16431,6 @@ INCLUDE_ASM("asm/main/nonmatchings/main", func_8004FD30);
 typedef struct { u8 state; u8 sub; u8 pad2[8]; s16 pending; u8 padC[0x2A4]; u16 *res; u16 *offs; u8 *text; } Mgr_UPM;
 extern Mgr_UPM g_PopupManager_6d27;
 extern u16 *D_800ECF64;
-
 void f_UpdatePopupManager(void)
 {
     Mgr_UPM *m = &g_PopupManager_6d27;
@@ -16800,7 +16755,6 @@ void f_SetDoubleBufferedClearEnabled(s8 v)
 }
 
 extern u8 D_800A5500[][8];
-
 void f_ApplyCurrentAreaClearColor(void)
 {
     u8 *base;
@@ -16892,7 +16846,6 @@ typedef struct {
     s32 m1[8];
 } RS;
 void f_SetIdentityMatrix(s32 *m);
-
 void f_InitializeRenderScratchTransforms(void) {
     s32 *m = D_1F8000F8_95c0;
     RS *r;
@@ -24068,7 +24021,6 @@ void f_UpdateTombaSupportOrbitSpeed(u8 *a, s32 keep)
 }
 
 extern u8 D_1F800237;
-
 s32 f_ClassifyTombaSupportOrbitDirection(u8 *a)
 {
     if (D_1F800253 >= 2) return 2;
@@ -27817,7 +27769,6 @@ void func_80068610(void *arg0, void *arg1) {
 extern u8 D_800A49E0[];
 extern s16 D_800E7EFA;
 extern s16 D_800E7EFC;
-
 void func_80068698(u8 *a)
 {
     u8 *p = a + 0x60;
@@ -28296,7 +28247,6 @@ void f_LoadTombaCloseRangeWeaponRetractionRate(u8 *a)
 }
 
 extern u16 D_1F8001A6_3d2d;
-
 s32 f_ClassifyGrappleWeaponTerrainContact(u8 *a, s32 flag)
 {
     s32 r;
@@ -30085,7 +30035,6 @@ s32 f_ApproachFixedPosition3D(u8 *a, u8 *b, s32 lim)
 
 extern s16 D_1F800000_007e[];
 s32 f_IntegerSquareRootRounded(u32 x);
-
 void f_RebuildCameraViewTransform(u8 *a)
 {
     u8 *p = D_1F8000D0_b839;
@@ -30145,7 +30094,6 @@ void f_RebuildCameraViewTransform(u8 *a)
 INCLUDE_ASM("asm/main/nonmatchings/main", func_8006D2AC);
 
 extern u8 src_CameraUp;
-
 void func_8006D654(s32 *c_)
 {
     /* matching hacks: c pinned to $t0, and a barrier before the second step constant */
@@ -30405,7 +30353,6 @@ void func_8006DEF0(u8 *a)
 
 typedef struct { s16 h[0x14]; } SP;
 extern SP D_1F8000D0_bbc1;
-
 void func_8006DF88(u8 *a, s32 f) {
     s32 t;
     if (f == 0) {
@@ -31372,7 +31319,6 @@ INCLUDE_ASM("asm/main/nonmatchings/main", func_8007091C);
 
 extern s16 src_TombaRotX;
 void f_StartActorSkeletalAnimation(u8 *a, u8 **tbl, s32 i);
-
 void func_80070BD0(u8 *a, s16 ang, u8 *c, u8 flag)
 {
     switch (a[6]) {
@@ -31482,7 +31428,6 @@ s32 f_ApproachShortCoordinate(s32 target, s16 *p)
 
 #define STATIC_CHAIN_8007101C() __asm__ volatile("addiu %0, $sp, 0x10" : "=r"(chain))
 #define USE_CHAIN_8007101C() __asm__ volatile("" : : "r"(chain))
-
 s32 f_UpdateScriptedInteractionApproach(u8 *a, s32 mode)
 {
     s32 r;
@@ -31823,7 +31768,6 @@ void func_80071CF4(u8 *a, s32 x, s16 y, s32 i)
 
 INCLUDE_ASM("asm/main/nonmatchings/main", func_80071DFC);
 
-
 void func_80072114(u8 *src, s32 n)
 {
     u8 *a = f_AllocateActor(src, 0x80, 3, 0xD);
@@ -32089,7 +32033,6 @@ extern Ent_2A78 D_80115180[];
 extern Ent_2A78 D_801151F8[];
 extern Ent_2A78 D_80115310[];
 extern Ent_2A78 *D_800A4C28[];
-
 void func_80072A78(void)
 {
     Ent_2A78 *e;
@@ -32448,7 +32391,6 @@ s32 f_UpdateInteriorEntranceDoorTransition(u8 *a)
 }
 
 u8 *f_SpawnMovementHintActor(s32 variant, s16 idx);
-
 void f_UpdateEntranceContactIndicator(u8 *a, s32 id)
 {
     u8 *c;
@@ -32860,7 +32802,6 @@ extern u16 D_800A4CEC[];
 extern s16 D_800A4CF8[];
 extern u32 D_800A4D04[];
 extern u32 src_TotalAP;
-
 void f_HandleAdventurersChestActor(u8 *a)
 {
     s16 pos[6];
@@ -33080,7 +33021,6 @@ extern u8 src_SoundEffectsVolume;
 extern u8 D_800BE328[];
 extern s16 g_ResidentSoundEffectVabId;
 extern s32 g_PendingSoundEffectKeyOffMask;
-
 void func_8007486C(u8 id, s32 unused, s8 adj)
 {
     u8 *d = g_ResidentSoundEffectDefinitions + id * 8;
@@ -33294,7 +33234,6 @@ extern u8 D_1F80023B_0a71;
 extern u8 g_PurifiedAreaBackgroundTracks[];
 extern u8 g_NormalAreaBackgroundTracks[];
 extern u8 g_BackgroundTrackPending;
-
 void f_PlayAreaBackgroundTrack(s32 area)
 {
     s32 track;
@@ -33418,7 +33357,6 @@ void f_ResetAudioMixerState(void)
 
 typedef struct { u8 pad[8]; u8 b8; u8 pad2[3]; } VpSlot;
 extern VpSlot g_SoundEffectVoiceSlots[];
-
 void f_ConfigureSoundEffectVoicePartitions(s32 n)
 {
     s16 i;
@@ -33808,7 +33746,6 @@ INCLUDE_ASM("asm/main/nonmatchings/main", func_80075FF8);
 #define PF_6904(m, o) (*(u16 *)(*(u8 **)((m) + 0xC0) + (o)))
 #define HI_6904(m, o) PF_6904(m, o) = *p++ << 4; PF_6904(m, o) |= *p >> 4
 #define LO_6904(m, o) PF_6904(m, o) = (*p++ & 0xF) << 8; PF_6904(m, o) |= *p++
-
 void func_80076904(u8 *a)
 {
     u8 *p;
@@ -34476,7 +34413,6 @@ s16 f_CalculateYawFromPositionToPoint(s16 *pos, s16 x, s16 z)
 typedef struct { u16 h[4]; } UwC;
 extern UwC *src_PtrWarpSpawnCoordinates[];
 extern u8 g_AreaSectionBaseIndices[];
-
 void f_UnlockWarpDestinationAndAreaDoor(u8 area, u8 spawn)
 {
     u8 *g;
@@ -34506,7 +34442,6 @@ typedef struct { s32 x, y, z; } V3;
 extern s16 *src_PtrWarpSpawnCoordinates_9126[];
 extern u8 D_8010B37C[];
 extern u8 D_1F800134;
-
 void f_InitializeTombaAreaEntryState(void) {
     u8 *t;
     u8 *c;
@@ -34966,7 +34901,6 @@ s32 f_GetMenuTextLength(u8 *arg0) {
 
 typedef struct { char *s; u16 code; u16 pad; } SjisEnt;
 extern SjisEnt D_800A55E0[];
-
 u16 func_80079554(u8 *s)
 {
     s32 h = s[0]; s32 l = s[1]; u16 c = (h << 8) | l;
@@ -35798,7 +35732,6 @@ typedef struct Ab44 { s32 w[8]; struct Ab44 *prev; struct Ab44 *next; } Ab44;
 extern Ab44 *D_800F23A0_ffff;
 extern Ab44 *D_800F2738_4626;
 extern Ab44 *D_800F273C_cd89;
-
 void func_8007AB44(Ab44 *a)
 {
     Ab44 **head = &D_800F23A0_ffff;
@@ -36335,7 +36268,6 @@ typedef struct { s16 x; u8 c2; u8 c3; s16 u; s16 v; } Glyph_C3CC;
 extern TimeOffs_C3CC D_80016ED4;
 extern TimeCols_C3CC D_80016EDC;
 extern u8 src_KujaraSummitProgress[];
-
 u8 *f_AppendAreaProgressTimeGlyphs(u8 *p, u16 *x, u8 c2, u16 idx)
 {
     TimeOffs_C3CC offs = D_80016ED4;
@@ -36389,7 +36321,6 @@ s32 f_AppendIceCandyCountGlyphs(s32 arg0, s32 arg1, s32 arg2) {
 
 extern u16 src_BerryNutsTopScore;
 extern u16 src_BerryNutsRecentScore;
-
 u8 *f_AppendBerryNutsScoreGlyphs(u8 *p, u16 *x, s32 c, s16 which)
 {
     u16 score;
@@ -36940,7 +36871,6 @@ void f_HandleResidentMessageActor(u8 *a)
 
 extern s16 *D_800ECF8C;
 void f_HandleScriptedPresentationActor();
-
 u8 *f_SpawnScriptedPresentationActor(s16 flags, s32 opts, s32 kind)
 {
     u8 *a = f_AllocatePresentationActor(3);
@@ -36989,7 +36919,6 @@ u8 *f_SpawnScriptedPresentationActor(s16 flags, s32 opts, s32 kind)
 
 extern u16 *D_800ECF58_4c18[];
 void f_HandleMovementHintActor();
-
 u8 *f_SpawnMovementHintActor(s32 variant, s16 idx)
 {
     u8 *m = src_StartMenuIndex;
@@ -37013,7 +36942,6 @@ u8 *f_SpawnMovementHintActor(s32 variant, s16 idx)
 }
 
 void f_HandleResidentMessageActor();
-
 u8 *f_SpawnResidentMessageActor(s32 variant, s32 idx)
 {
     u8 *a;
@@ -37150,7 +37078,6 @@ INCLUDE_ASM("asm/main/nonmatchings/main", f_DrawFullscreenOverlay);
 typedef struct { u8 a, b; s16 h; } QCol;
 typedef struct { s16 x, y, w, h; } QRect;
 extern s16 D_800A58E8[];
-
 void f_DrawStartMenu(void)
 {
     QCol col;
@@ -37324,7 +37251,6 @@ INCLUDE_ASM("asm/main/nonmatchings/main", f_DrawSoundOptionsMenu);
 
 extern char D_800172F8[];
 s32 f_DrawSolidUiRectangle(s32 x, s32 y, s32 w, s32 h, s32 flags);
-
 void f_DrawScreenAdjustmentMenu(void)
 {
     char *lines[4];
@@ -37948,7 +37874,6 @@ void f_HandleIceCandyPickupActor(u8 *a)
 }
 
 void f_HandleIceCandyPickupActor(u8 *);
-
 s32 f_SpawnIceCandyPickup(u8 *a, u8 *src, u8 kind)
 {
     u8 *n;

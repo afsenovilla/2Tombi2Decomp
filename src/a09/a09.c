@@ -1754,7 +1754,6 @@ extern s32 D_1F800088;
 extern s32 D_1F800090[];
 extern void *D_800BF544;
 extern u8 *D_8010E534[];
-
 void func_8010D910(u8 *a)
 {
     s16 v[4];

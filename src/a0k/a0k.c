@@ -1381,7 +1381,6 @@ extern s16 D_1F80019E;
 extern s16 D_1F8001A4;
 extern s16 D_1F8001A6_46ee;
 #define UH(p, o) (*(u16 *)((u8 *)(p) + (o)))
-
 s32 func_8010C4C4(u8 *a)
 {
     s16 *d;
@@ -1431,7 +1430,6 @@ end:
 
 extern s32 func_8011778C();
 #define UH(p, o) (*(u16 *)((u8 *)(p) + (o)))
-
 void func_8010C674(u8 *a, s32 mode)
 {
     s32 s, t;

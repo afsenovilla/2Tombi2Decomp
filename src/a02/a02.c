@@ -11866,7 +11866,6 @@ s32 func_80122A28(u8 *a) {
 
 typedef struct { s16 pad0; s16 x; s16 pad4; s16 y; s16 pad8; s16 z; } V2AC4;
 extern u16 D_8012C6A8[];
-
 void func_80122AC4(u8 *a) {
     s32 s = a[4];
     u8 *p;

@@ -81,7 +81,6 @@ INCLUDE_ASM("asm/a07/nonmatchings/a07", func_8010A8F0);
 #define H(p, o) (*(s16 *)((u8 *)(p) + (o)))
 #define UH(p, o) (*(u16 *)((u8 *)(p) + (o)))
 extern u8 D_800BF81E;
-
 void func_8010AAA8(u8 *a, u8 *b) {
     s16 dx;
     s16 dz;
@@ -370,7 +369,6 @@ extern u8 D_800E7E80[];
 extern u8 *D_1F800080_ddd3;
 extern u8 **D_1F80014C;
 extern u8 D_1F800152;
-
 u8 *func_8010C3C4(void) {
     u8 **pp;
     u8 **qq;
@@ -3765,7 +3763,6 @@ void func_80117AB8(s32 n, XY *pt, s32 *z, u8 *uv)
 INCLUDE_ASM("asm/a07/nonmatchings/a07", func_80117D4C);
 
 extern u8 D_1F8000F8_89f4[];
-
 void func_80117FE0(u8 *a) {
     s32 xy[16];
     s32 otz[16];
@@ -4244,7 +4241,6 @@ INCLUDE_ASM("asm/a07/nonmatchings/a07", func_80119F74);
 #define H(p,o) (*(s16 *)((u8 *)(p) + (o)))
 #define UH(p,o) (*(u16 *)((u8 *)(p) + (o)))
 #define W_bd21(p,o) (*(s32 *)((u8 *)(p) + (o)))
-
 void func_8011A174(u8 *a) {
     u8 *e = D_800E7E80;
     switch (a[6]) {
@@ -5269,7 +5265,6 @@ extern s16 D_80133254[][4];
 extern u8 *func_8007AAE8();
 #define H(p,o) (*(s16 *)((u8 *)(p) + (o)))
 #define PT_de39(a,i) (((A196 *)(a))->parts[i])
-
 void f_InitializeCircusBridgeGearMechanism(u8 *a) {
     s16 i;
     u8 **p;
@@ -5719,7 +5714,6 @@ s32 func_8011DF48(u8 *a)
 extern u8 D_800BFB05;
 extern u8 D_80133630[];
 extern u8 D_800A3CC0[];
-
 void func_8011DFF8(u8 *a) {
     if (a[0x2B] == 3) {
         if (D_800BFB05 != 0) {
@@ -6502,7 +6496,6 @@ static inline s32 Spawn8011FC50(void)
     }
     return 1;
 }
-
 void func_8011FC50(u8 *a)
 {
     s16 i;
@@ -6667,7 +6660,6 @@ extern s8 D_800BF808_c1f7[];
 extern u8 D_8013F730[];
 extern u8 D_80133EBC[];
 extern u8 D_80133ED4[];
-
 void f_UpdateCircusBridgeGearNpcPostHandoffDialogue(u8 *a) {
     u8 *e;
     s32 s = a[5];
@@ -6930,7 +6922,6 @@ void func_80120FA4(void *arg0) {
 
 extern u8 D_800BF9D7;
 extern u8 D_80134020[];
-
 void func_80120FD4(u8 *a) {
     if (D_800BF9D7 >= 2) {
         a[0x5E] = 1;
@@ -7097,7 +7088,6 @@ INCLUDE_ASM("asm/a07/nonmatchings/a07", func_801214AC);
 
 extern u8 D_8013413C[];
 extern u8 D_8013F780[];
-
 void func_8012168C(u8 *a) {
     s32 s = a[5];
     switch (s) {
@@ -7166,7 +7156,6 @@ void func_8012168C(u8 *a) {
 }
 
 extern u8 D_800BF91B;
-
 void func_801218B0(u8 *a) {
     u8 *g;
     switch (a[5]) {
@@ -7360,7 +7349,6 @@ s32 func_80121E18(void) {
 extern u8 D_80134364[];
 extern u8 D_80134354[];
 extern u8 D_800BF934;
-
 void func_80121E3C(u8 *a) {
     s32 st;
     switch (a[5]) {
@@ -7713,7 +7701,6 @@ void func_801225EC(u8 *a)
 }
 
 extern u8 D_801346D8[];
-
 void func_80122874(u8 *a) {
     u8 *e;
     switch (a[5]) {
@@ -8092,7 +8079,6 @@ extern u8 D_800BF8D9;
 extern u8 D_800BFA2E;
 extern u8 D_80134838[];
 extern u8 D_80134808[];
-
 void f_UpdateCircusClownIntroduction(u8 *a) {
     switch (a[5]) {
     case 0:
@@ -8163,7 +8149,6 @@ void f_UpdateCircusClownIntroduction(u8 *a) {
 INCLUDE_ASM("asm/a07/nonmatchings/a07", f_UpdateCircusClownPerformanceAndHelpSequence);
 
 extern u8 D_80134ACC[];
-
 void f_UpdateCircusClownPostShowResponse(u8 *a) {
     s32 s = a[5];
     switch (s) {
@@ -8237,7 +8222,6 @@ void f_UpdateCircusClownPostShowResponse(u8 *a) {
 
 extern u8 D_80134CBC[];
 extern u8 D_801347D8[];
-
 void f_UpdateCircusClownInteriorSixDialogue(u8 *a) {
     u8 *e;
     switch (a[5]) {
@@ -8320,7 +8304,6 @@ void f_UpdateCircusClownInteriorSixDialogue(u8 *a) {
 }
 
 extern u8 D_80134820[];
-
 void f_UpdateCircusClownBeforeWellLidCompletion(u8 *a) {
     u8 *g = (u8 *)&D_800BF870;
     if (g[0x6B] == 0xFF) {
@@ -8691,7 +8674,6 @@ INCLUDE_ASM("asm/a07/nonmatchings/a07", func_80126F84);
 
 #define SH(o) (*(s16 *)(a + (o)))
 #define UH_1ff1(o) (*(u16 *)(a + (o)))
-
 s32 func_801271BC(u8 *a, s32 mode) {
     SH(0x2E) = UH_1ff1(0x60);
     SH(0x32) = UH_1ff1(0x62);
@@ -8733,7 +8715,6 @@ INCLUDE_ASM("asm/a07/nonmatchings/a07", func_801273F8);
 
 extern u8 D_800A3D08[];
 extern u8 D_80134FDC[];
-
 void f_UpdateCircusLockerNpcDialogue(u8 *a) {
     if (a[3] == 1 && D_800BF9D5 == 3) {
         do { *(s16 *)(a + 0x2E) = 0x1D5B; } while (0);
@@ -8879,7 +8860,6 @@ s32 func_801278F8(void)
 extern u8 D_800BF9D8;
 extern u8 D_8013501C[];
 extern u8 D_8013503C[];
-
 void func_8012791C(u8 *a) {
     s32 s = a[5];
     switch (s) {
@@ -8952,7 +8932,6 @@ void func_8012791C(u8 *a) {
 }
 
 extern u8 D_8013504C[];
-
 void func_80127B20(u8 *a) {
     u8 *g;
     switch (a[5]) {
@@ -9001,7 +8980,6 @@ void func_80127B20(u8 *a) {
 }
 
 extern u8 D_8013500C[];
-
 void func_80127CC0(u8 *a) {
     u8 *g;
     if (D_800BF9D7 >= 2) {
@@ -9187,7 +9165,6 @@ extern u8 D_800BF8DA;
 extern u8 D_80135118[];
 extern u8 D_80135198[];
 extern u8 D_80135328[];
-
 void func_80128594(u8 *a) {
     s32 s;
     if (D_800BF8DA == 0xFF) {
@@ -9257,7 +9234,6 @@ void func_80128594(u8 *a) {
 
 extern u8 D_8013535C[];
 #define H(p,o) (*(s16 *)((u8 *)(p) + (o)))
-
 void func_80128798(u8 *a) {
     u8 *g;
     switch (a[5]) {
@@ -9321,7 +9297,6 @@ void func_80128798(u8 *a) {
 
 extern u8 D_80135168[];
 extern u8 D_801353F4[];
-
 void func_80128980(u8 *a) {
     u8 *e;
     s32 v;
@@ -9475,7 +9450,6 @@ extern u8 D_8013543C[];
 extern u8 D_801355D4[];
 extern u16 D_1F800160_3621;
 extern u16 D_1F800164_7d8c;
-
 void f_UpdatePigTribeResidentBeforeClownStatue(u8 *a)
 {
     u8 *e;
@@ -9583,7 +9557,6 @@ void f_UpdatePigTribeResidentBeforeClownStatue(u8 *a)
 
 extern u8 D_8013577C[];
 extern u8 D_80135764[];
-
 void f_UpdatePigTribeResidentBeforeWellLid(u8 *a) {
     u8 *g = (u8 *)&D_800BF870;
     if (g[0x6B] == 0xFF) {
@@ -9682,7 +9655,6 @@ s32 func_80129360(u8 *a)
 }
 
 extern u8 D_80135810[];
-
 void f_UpdatePigTribeResidentAfterWellLid(u8 *a) {
     switch (a[5]) {
     case 0:
@@ -9761,7 +9733,6 @@ static inline u8 f_GetClownStatueQuestStage(void) {
     }
     return 0;
 }
-
 void f_UpdatePigTribeResidentAfterClownStatue(u8 *a) {
     u8 *e;
     switch (a[5]) {
@@ -10151,7 +10122,6 @@ void f_UpdateCircusIceCandyAndTinyPigActor(u8 *a)
 
 extern u8 D_801360C4[];
 extern u8 D_80135C34[];
-
 void f_UpdatePigBallItemInteraction(u8 *a) {
     switch (a[6]) {
     case 0xFF:
@@ -10375,7 +10345,6 @@ void func_8012AB88(u8 *a, void *b) {
 }
 
 #define PP(p, o) (*(u8 **)((u8 *)(p) + (o)))
-
 void f_InitializeTriangleGearRewardActor(u8 *a)
 {
     u8 *o;
@@ -10414,7 +10383,6 @@ INCLUDE_ASM("asm/a07/nonmatchings/a07", f_UpdateTriangleGearRewardPresentation);
 
 extern u8 D_800BFA29;
 #define W_bd21(p,o) (*(s32 *)((u8 *)(p) + (o)))
-
 void f_UpdateEarthPigBagRewardPresentation(u8 *a) {
     u8 *e = D_800E8008;
     u8 *g;

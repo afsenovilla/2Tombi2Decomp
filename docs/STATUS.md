@@ -3,6 +3,17 @@
 Update this file whenever something lands or a task is decided. Newest first.
 The step-by-step plan is docs/ROADMAP.md (tick its boxes as steps land).
 
+## 2026-12-08: twenty-second round (3 agents, six hours)
+
+Three agents (main; a00-a03; a04-a0l + the rest) for six hours: about 495 functions, 5949 / 7011 functions in C,
+71.2 % of the bytes (from 62.4 %). Clean full build 29 / 29 twice; nearcopy installed 1 (a0f). Per scope: main 88
+(~40 KB), a00-a03 ~121 (~69 KB, mostly a00 / a01), a04+ ~285 (~134 KB, a04-a08, the 0x51C GTE family in a0a-a0f).
+Near misses are in scratchpad r22/<scope>/ (main: func_8006D2AC 2 words, func_8007091C 2; a00:
+f_UpdateA00InteriorTransitionActor 1, f_AdvanceFeedChicksActorSpline 3 order only; a04 func_8012415C 1, a05
+func_8011C1D4 1, func_8011BCB0 1). Still pending: main f_ProjectProbeWithinTerrainCell (1 word), a00
+f_DrawA00WaterRippleActor (use the ribbon template), a02 func_8010C8E4 + func_8010CF30 config merge.
+Recipes: AGENTS.md "Round 22 forms".
+
 ## 2026-12-02 (2): twenty-first round (Fable, with the research names)
 
 Five agents on Fable, plain bottom-up queues (build/port_hot.csv absent) plus the Ghidra research comments. 69 functions: main 4, a00-a01 40, a02-a03 10 (a02 now 96 %), a04-a08 7 (the tile-map drawers), a09+ 8. Clean full build 29 / 29, all 43 commits link, nearcopy / dupsweep nothing. 5446 / 7011 functions, 62.4 % of the bytes. AGENTS.md "Round 21 forms". Open: a02 func_8010C8E4 / func_8010CF30 config merge; a0x 0x51C x6 GTE family; near misses in scratchpad r21/.

@@ -316,7 +316,6 @@ extern u8 **D_1F800140;
 extern u8 D_1F800146;
 extern u8 **D_1F80014C;
 extern u8 D_1F800152;
-
 u8 *func_8010B6B0(void) {
     u8 **pp;
     u8 *p;
@@ -354,7 +353,6 @@ u8 *func_8010B6B0(void) {
 
 #define H(p,o) (*(s16 *)((u8 *)(p) + (o)))
 #define U(p,o) (*(u16 *)((u8 *)(p) + (o)))
-
 void func_8010B860(u8 *a, u8 *b) {
     u16 f = U(a,0x17E);
     s32 r;
@@ -1570,7 +1568,6 @@ void func_801113EC(u8 *a, u8 *b) {
 }
 
 #define UH(p, o) (*(u16 *)((u8 *)(p) + (o)))
-
 s32 func_8011146C(u8 *a, u8 *b, u8 *c)
 {
     s16 dx = UH(a, 0x2E) - UH(c, 0x2C);
@@ -1742,7 +1739,6 @@ void func_80111B58(void *a0, void *a1)
 
 #define UH(p, o) (*(u16 *)((u8 *)(p) + (o)))
 #define W_d1fb(p, o) (*(s32 *)((u8 *)(p) + (o)))
-
 void func_80111BA4(u8 *t, u8 *b)
 {
     if (!(UH(t, 0x17E) & 0x200) && t[0x78] == 0 && t[0x144] < 2 && !(t[0] & 6) && D_1F800137 == 0
@@ -3449,7 +3445,6 @@ extern u8 D_800BF873;
 extern RanchAnim D_80142F50[];
 extern RanchAnim D_80142A5C[];
 extern u8 D_8014CE5C[];
-
 void func_80115BC8(s32 mode) {
     RanchRect r;
     s32 n;
@@ -3872,7 +3867,6 @@ extern u8 *func_8007AAE8();
 extern u8 *func_80072DDC();
 void func_80120FB4();
 #define PT_5190(a,i) (((A223 *)(a))->parts[i])
-
 void func_801168E4(u8 *a) {
     s32 i;
     s32 k;
@@ -4014,7 +4008,6 @@ typedef struct { s16 pad0, a, pad1, b, pad2, c; } V174;
 extern u8 D_800BFA4C;
 extern u8 D_800E8008[];
 extern u8 D_800E807E;
-
 s32 func_80117290(u8 *a) {
     V174 v;
     u8 *e;
@@ -4069,7 +4062,6 @@ s32 func_80117290(u8 *a) {
     }
     return 0;
 }
-
 
 s32 func_801174BC(u8 *a) {
     V174 v;
@@ -4127,7 +4119,6 @@ s32 func_801174BC(u8 *a) {
 }
 
 typedef struct { s16 pad0, a, pad1, b, pad2, c; } V173;
-
 s32 func_801176D4(u8 *a) {
     V173 v;
     u8 *e;
@@ -4283,7 +4274,6 @@ extern u32 *D_800ED8C8_065b;
 #define primSetAddr(p, a) (((PrimTag *)(p))->addr = (u32)(a))
 #define primGetAddr(p) ((u32)((PrimTag *)(p))->addr)
 #define primAdd(ot, p) primSetAddr(p, primGetAddr(ot)), primSetAddr(ot, p)
-
 void func_8011847C(u8 *a, u8 *b, s32 col) {
     s32 v[3];
     LineG3 *p;
@@ -5216,7 +5206,6 @@ void func_8011A4F4(u8 *p)
 void func_8011A8B8(u8 *a);
 #define UH(p,o) (*(u16 *)((u8 *)(p) + (o)))
 #define W_bd21(p,o) (*(s32 *)((u8 *)(p) + (o)))
-
 void func_8011A564(u8 *a) {
     s32 r;
     switch (a[4]) {
@@ -5275,7 +5264,6 @@ void func_8011A564(u8 *a) {
 }
 
 extern void func_8011A564();
-
 void func_8011A7A8(u8 *p, s32 kind)
 {
     s32 n = (func_8009A450() & 3) + 2;
@@ -5334,7 +5322,6 @@ void func_8011A8B8(u8 *a) {
 
 #define SH(o) (*(s16 *)(a + (o)))
 #define UH_1ff1(o) (*(u16 *)(a + (o)))
-
 void func_8011A974(u8 *a) {
     u8 *p = *(u8 **)(a + 0x10);
     u8 *m;
@@ -5474,7 +5461,6 @@ void func_8011AD3C(void *arg0) {
 extern u8 D_800BFA1C;
 extern u16 D_80144E10[][3];
 void f_UpdateSpiritsEyeQuestActor();
-
 u8 *f_SpawnCapturedForestGhostQuestActor(u8 *a, s32 k) {
     u8 *g = (u8 *)&D_800BF870;
     s32 flags = g[0x1A4];
@@ -5751,7 +5737,6 @@ typedef struct { u8 pad[0xC0]; u8 *s[8]; } AS8011CA24;
 typedef struct { s16 x, y, z, pad; } SV8011CA24;
 extern u8 D_800E7FEB;
 extern u8 D_800E7EAA;
-
 s32 func_8011CA24(u8 *a)
 {
     SV8011CA24 v[3];
@@ -5926,7 +5911,6 @@ static inline s32 Turn8011D100(u8 *a)
     }
     return 0;
 }
-
 void func_8011D100(u8 *a)
 {
     u8 *g = D_800E7E80;
@@ -6455,7 +6439,6 @@ INCLUDE_ASM("asm/a06/nonmatchings/a06", func_8011E4B0);
 
 extern u8 D_800BF80E;
 extern u8 D_800BF81F_4c28;
-
 void f_RunLaughingDoorEntranceTransition(u8 *a) {
     u8 *e = D_800E7E80;
     switch (a[5]) {
@@ -7008,7 +6991,6 @@ void func_80120D2C(u8 *a) {
 #define UH_1ff1(o) (*(u16 *)(a + (o)))
 #define C (*(u8 **)(a + 0xC0))
 extern u16 D_80144FDC[];
-
 void func_80120E0C(u8 *a) {
     u16 *t;
     s32 one;
@@ -8187,7 +8169,6 @@ INCLUDE_ASM("asm/a06/nonmatchings/a06", func_80124DE0);
 
 extern u8 D_800BFAB5;
 extern u16 D_80145340[][6];
-
 s32 func_80124ED4(u8 *a) {
     u16 *t;
     u16 *p;
@@ -8226,7 +8207,6 @@ s32 func_80124ED4(u8 *a) {
 }
 
 extern s16 D_1F8001A0;
-
 void func_80125010(u8 *a) {
     s16 *p;
     s32 vis;
@@ -8326,7 +8306,6 @@ typedef struct {
 } GateCam;
 extern u8 D_800BF841;
 extern u8 D_801478C0[];
-
 s32 f_RunForestEntranceGhostGateCompletionScript(u8 *a) {
     u8 *e = D_800E7E80;
     GateCam *c;
@@ -9500,7 +9479,6 @@ s32 func_80128D30(u8 *a)
 }
 
 #define SW(o) (*(s32 *)(a + (o)))
-
 s32 func_80128DF0(u8 *a) {
     s32 r;
     switch (a[6]) {
@@ -9696,7 +9674,6 @@ void func_80129858(u8 *a)
 #define primSetAddr(p, a) (((PrimTag *)(p))->addr = (u32)(a))
 #define primGetAddr(p) ((u32)((PrimTag *)(p))->addr)
 #define primAdd(ot, p) primSetAddr(p, primGetAddr(ot)), primSetAddr(ot, p)
-
 void func_80129AF8(s32 xy0, s32 xy1, s32 col, s32 otz) {
     LineG3 *p;
     DrMode *q;
@@ -9800,7 +9777,6 @@ typedef struct { s32 x; union { s32 w; s16 h[2]; } y; s32 z; } V267;
 extern u8 *D_800BF844_3cf3;
 u8 *func_8006FF10();
 #define P_721a(p,o) (*(u8 **)((u8 *)(p) + (o)))
-
 s32 func_8012AAF0(u8 *a) {
     V267 v;
     u8 *o;
@@ -9870,7 +9846,6 @@ extern u8 D_80148114[];
 extern u8 D_801481E4[];
 extern u8 D_8014825C[];
 u8 *func_8006FB0C();
-
 void func_8012AD3C(u8 *a)
 {
     s32 r;
@@ -10146,7 +10121,6 @@ typedef struct {
 #define primSetAddr(p, a) (((PrimTag *)(p))->addr = (u32)(a))
 #define primGetAddr(p) ((u32)((PrimTag *)(p))->addr)
 #define primAdd(ot, p) primSetAddr(p, primGetAddr(ot)), primSetAddr(ot, p)
-
 void f_DrawPotatoBugTargetRibbonSegment(s32 xy0, s32 xy1, s32 otz) {
     LineF3 *p;
     DrMode *q;
@@ -10234,7 +10208,6 @@ INCLUDE_ASM("asm/a06/nonmatchings/a06", func_8012D9B4);
 
 extern s8 D_800E806C;
 extern s32 D_800E7F5C;
-
 s32 func_8012DBF8(u8 *a) {
     switch (a[6]) {
     case 0:
@@ -10405,7 +10378,6 @@ INCLUDE_ASM("asm/a06/nonmatchings/a06", func_8012E4D0);
 extern s16 D_1F800162;
 #define H(p,o) (*(s16 *)((u8 *)(p) + (o)))
 #define W_bd21(p,o) (*(s32 *)((u8 *)(p) + (o)))
-
 void func_8012E7A8(u8 *a) {
     s32 *p = (s32 *)(a + 0x6C);
     s32 d;
@@ -10463,7 +10435,6 @@ INCLUDE_ASM("asm/a06/nonmatchings/a06", func_8012ED0C);
 INCLUDE_ASM("asm/a06/nonmatchings/a06", f_UpdateForestGhostAndRockCrabActor);
 
 extern u8 D_8014D97C[];
-
 void func_8012F694(u8 *a)
 {
     switch (a[6]) {
@@ -10538,7 +10509,6 @@ extern s32 D_800ECF58_a4fb[];
 extern u8 D_80142258[];
 extern u8 D_8014DA1C[];
 u8 *func_80136C10(u8 *a0);
-
 void func_8012F9A8(u8 *a) {
     switch (a[5]) {
     case 0:
@@ -10594,7 +10564,6 @@ static inline u8 Pick8012FAF0(u8 *t)
 {
     return t[func_8009A450() & 0xF];
 }
-
 s32 func_8012FAF0(u8 *a)
 {
     s32 n = func_8013B738(a, D_800E7EAC_51d8, 1);
@@ -10638,7 +10607,6 @@ INCLUDE_ASM("asm/a06/nonmatchings/a06", func_8012FE60);
 INCLUDE_ASM("asm/a06/nonmatchings/a06", func_80130468);
 
 #define SH(o) (*(s16 *)(a + (o)))
-
 void func_80130A2C(u8 *a) {
     u8 *p = *(u8 **)(a + 0x10);
 
@@ -10689,7 +10657,6 @@ extern s32 D_1F80023C;
 s32 func_8013B844(u8 *a, u8 *b);
 void func_8013B7DC(u8 *p);
 void func_8013B8F4(u8 *a, s16 ang, s16 spd);
-
 void func_80130BB4(u8 *a) {
     u8 *e = D_800E7E80;
     u8 *o = *(u8 **)(a + 0x10);
@@ -11332,7 +11299,6 @@ INCLUDE_ASM("asm/a06/nonmatchings/a06", func_8013529C);
 typedef struct {
     s32 x, y, z;
 } Vec3w;
-
 void func_801354C0(u8 *a) {
     s32 i;
     u8 *c;
@@ -11387,7 +11353,6 @@ INCLUDE_ASM("asm/a06/nonmatchings/a06", func_8013560C);
 INCLUDE_ASM("asm/a06/nonmatchings/a06", func_80135A20);
 
 extern u16 D_1F800162_b816;
-
 s32 func_80135D58(u8 *a)
 {
     if (a[0x29] == 1) {
@@ -11427,7 +11392,6 @@ INCLUDE_ASM("asm/a06/nonmatchings/a06", func_80135E7C);
 
 typedef struct { s32 x; union { s32 w; s16 h[2]; } y; s32 z; } V230;
 #define W_498a(p,o) (*(u8 **)((u8 *)(p) + (o)))
-
 void func_801363E8(u8 *a) {
     u8 *t = W_498a(a,0x10);
     V230 v;
@@ -11486,7 +11450,6 @@ void func_801363E8(u8 *a) {
 }
 
 typedef struct { s32 x, y, z; } V262;
-
 void func_80136600(u8 *a) {
     s32 r;
     *(V262 *)(a + 0x2C) = *(V262 *)(W_498a(a,0x10) + 0x2C);
@@ -11818,7 +11781,6 @@ s32 func_80137E54(u8 *p)
 #define primSetAddr(p, a) (((PrimTag *)(p))->addr = (u32)(a))
 #define primGetAddr(p) ((u32)((PrimTag *)(p))->addr)
 #define primAdd(ot, p) primSetAddr(p, primGetAddr(ot)), primSetAddr(ot, p)
-
 void func_80137EA4(s32 xy0, s32 xy1, s32 otz) {
     LineG3 *p;
     DrMode *q;
@@ -11844,7 +11806,6 @@ void func_80137EA4(s32 xy0, s32 xy1, s32 otz) {
 }
 
 extern u8 D_1F8000F8_89f4[];
-
 void func_80138000(u8 *a) {
     s16 v[4];
     s32 xy0;
@@ -12276,7 +12237,6 @@ static inline s32 f_RunRockCrabQuestNpcInteraction_handoff(u8 *a)
     }
     return 0;
 }
-
 void f_RunRockCrabQuestNpcInteraction(u8 *a) {
     s32 r;
     switch (a[6]) {
@@ -12493,7 +12453,6 @@ static inline s32 talk(u8 *a) {
     }
     return 0;
 }
-
 void f_RunSnowFireflyQuestNpcInteraction(u8 *a) {
     s32 r;
     s32 st = a[6];
@@ -12602,7 +12561,6 @@ static inline s32 f_RunLightCuttingBoxQuestNpcInteraction_handoff(u8 *a)
     }
     return 0;
 }
-
 void f_RunLightCuttingBoxQuestNpcInteraction(u8 *a) {
     switch (a[6]) {
     case 0:
@@ -12637,7 +12595,6 @@ void f_RunLightCuttingBoxQuestNpcInteraction(u8 *a) {
 }
 
 extern u8 g_SnowFireflyQuestNpcCompletedScript[];
-
 void f_UpdateSnowFireflyQuestNpcRole(u8 *a) {
     s32 s;
     s32 r;
@@ -12896,7 +12853,6 @@ s32 f_GrantSnowFireflyBoxItem(void) {
 
 extern u8 D_800BF9D4;
 #define UH(p,o) (*(u16 *)((u8 *)(p) + (o)))
-
 void func_8013B438(u8 *a) {
     s32 s = a[4];
     switch (s) {
@@ -14105,7 +14061,6 @@ extern Cam8013D6D8 D_1F8000D0_5256;
 extern s32 D_800A3F90;
 extern s32 D_800A3F94;
 void func_8013DA8C(u8 *a, s32 *p0, s32 *p1, s32 *p2);
-
 void func_8013D6D8(u8 *a)
 {
     s32 p[6];
@@ -14270,7 +14225,6 @@ typedef struct {
     s16 pad;
     Trail e[10];
 } TrailSet;
-
 void func_8013E180(u8 *a) {
     u8 *p = *(u8 **)(a + 0x10);
     TrailSet *q = (TrailSet *)(a + 0x2C);
@@ -14513,7 +14467,6 @@ void func_8013E738(u8 *a)
 }
 
 typedef struct { s16 x, y, z, w; } P8;
-
 void func_8013EC14(u8 *a) {
     P8 *p;
     s16 i;
@@ -14722,7 +14675,6 @@ void func_8013F14C(u8 *a)
 extern u8 *func_8004CBD8();
 extern void f_HandleLaunchedTownActorChild();
 extern u8 D_8014C7D4[];
-
 void f_UpdateTombaWaterWakeActor(u8 *a)
 {
     u8 *g = D_800E7E80;
@@ -14964,7 +14916,6 @@ INCLUDE_ASM("asm/a06/nonmatchings/a06", func_8013FAE4);
 
 extern u8 D_8014C818[];
 extern u8 D_8014C7F8[];
-
 void func_8013FBD0(u8 *a)
 {
     u8 *o = PP(a, 0x10);
@@ -15517,7 +15468,6 @@ void func_80141134(void *arg0) {
 extern u8 D_800BFA49;
 extern u8 D_800BFA4A;
 void func_80141480(u8 *a);
-
 u8 *func_80141198(u8 *a) {
     s32 pos[3];
     s32 k;
@@ -15573,7 +15523,6 @@ u8 *func_80141198(u8 *a) {
 
 #define SH(o) (*(s16 *)(a + (o)))
 #define SW(o) (*(s32 *)(a + (o)))
-
 void func_80141304(u8 *a) {
     a[0xB] = 0x10;
     a[0xD] = 0;

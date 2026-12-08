@@ -3386,7 +3386,6 @@ extern void *D_800BF544;
 #define UH(p, o) (*(u16 *)((u8 *)(p) + (o)))
 extern u8 *D_8011CBB8[];
 #define gte_ldv0(r0) __asm__ volatile("lwc2	$0, 0( %0 );" "lwc2	$1, 4( %0 )" : : "r"(r0))
-
 void func_801124E0(u8 *a)
 {
     s16 v[4];

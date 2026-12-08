@@ -191,7 +191,6 @@ void f_ExitKujaraWashingMinigame(void)
 extern u8 D_800BF8CD;
 #define H(p,o) (*(s16 *)((u8 *)(p) + (o)))
 #define U(p,o) (*(u16 *)((u8 *)(p) + (o)))
-
 void func_8010A854(u8 *a) {
     u8 *e = D_800BF808;
     u8 *g;
@@ -298,7 +297,6 @@ s32 func_8010AA70(u8 *a, u8 *b)
 #define H(p, o) (*(s16 *)((u8 *)(p) + (o)))
 #define U(p, o) (*(u16 *)((u8 *)(p) + (o)))
 extern s8 D_1F80009C[];
-
 void func_8010ABA0(u8 *a, u8 *b) {
     s32 r;
 
@@ -376,7 +374,6 @@ extern u8 **D_1F80014C;
 extern u8 D_1F800152;
 extern u8 D_800E7E80[];
 #define CNT (*(u8 *)D_1F800182)
-
 void *func_8010AD64(void) {
     u8 **m = D_1F800140;
     u8 **m2;
@@ -876,7 +873,6 @@ done:
 #define UH(p, o) (*(u16 *)((u8 *)(p) + (o)))
 #define W(p, o) (*(s32 *)((u8 *)(p) + (o)))
 extern u8 D_1F800253;
-
 s32 func_8010C410(u8 *t, u8 *b)
 {
     s16 dx = UH(t, 0x2E) - UH(b, 0x2E);
@@ -2496,7 +2492,6 @@ void f_SpawnKujaraSummitSceneActorsFromPlacementTable(u8 *a, s32 mode)
 }
 
 extern u8 D_800BF839;
-
 void f_UpdateKujaraSummitSceneController(u8 *a) {
     u8 *g;
     u8 *p;
@@ -2557,7 +2552,6 @@ void f_DrawKujaraWashingLevelLabel(void *unused)
 }
 
 extern u8 D_800BF9BF;
-
 void func_801124FC(u8 *a) {
     u8 *e = D_800E7E80;
     switch (a[5]) {
@@ -3041,7 +3035,6 @@ s32 func_80113348(u8 *p)
 
 typedef struct { s16 pad0, a, pad1, b, pad2, c; } V254;
 #define UH(p,o) (*(u16 *)((u8 *)(p) + (o)))
-
 s32 func_80113468(u8 *a, s16 f) {
     V254 v;
     s32 d = 0;
@@ -3982,7 +3975,6 @@ void func_801158E0(u8 *p)
 }
 
 extern u8 *D_800BF844_3cf3;
-
 s32 func_801159B0(u8 *a) {
     u8 *c;
 
@@ -4122,7 +4114,6 @@ void func_801164D0(s32 arg0);
 void func_80116518(u8 *a);
 void func_801165BC(void *arg0);
 #define W(p,o) (*(s32 *)((u8 *)(p) + (o)))
-
 void func_801160CC(u8 *a) {
     s32 s = a[4];
     u8 *p = a + 0x60;
@@ -4205,7 +4196,6 @@ void func_801160CC(u8 *a) {
 #define PH_94d5(o) (*(s16 *)(p + (o)))
 #define UPH(o) (*(u16 *)(p + (o)))
 extern void func_801160CC();
-
 u8 *func_8011632C(u8 *a, s32 ang, s32 k) {
     u8 *p;
     s32 m, x, y, z;
@@ -4291,7 +4281,6 @@ extern u8 D_8013CF84[];
 extern u8 D_8013CFB4[];
 extern u8 D_8013CFDC[];
 extern u8 D_8013D004[];
-
 void f_RunThreeSistersSharedConversation(u8 *a) {
     s32 s = a[6];
     switch (s) {
@@ -4774,7 +4763,6 @@ extern u8 D_800BF92A;
 extern u8 D_8013D37C[];
 extern u8 D_8013D39C[];
 extern u8 D_8013D424[];
-
 void f_RunWhosTheLiarPuzzleSetupSequence(u8 *a) {
     u8 *g;
 
@@ -5487,7 +5475,6 @@ extern s32 D_800BF850;
 extern u8 D_8013D90C[];
 extern u8 D_8013D8C4[];
 extern u8 D_8013D8AC[];
-
 void f_UpdateStaticExplosionActorMode0(u8 *a) {
     switch (a[5]) {
     case 0:
@@ -5563,7 +5550,6 @@ extern u8 D_8013E0B0[];
 extern u8 D_8013E130[];
 extern u8 D_8013E1B0[];
 #define W(p,o) (*(s32 *)((u8 *)(p) + (o)))
-
 void f_UpdateStaticExplosionActorMode2(u8 *a) {
     s32 s = a[5];
     switch (s) {
@@ -6022,7 +6008,6 @@ INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8011B3E8);
 INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8011B9EC);
 
 #define UH(p, o) (*(u16 *)((u8 *)(p) + (o)))
-
 s32 func_8011BB94(u8 *a)
 {
     switch (H(a, 0x72)) {
@@ -6069,7 +6054,6 @@ extern s16 D_1F8001A2_3da0;
 extern u16 D_1F8001A6;
 #define UH(p,o) (*(u16 *)((u8 *)(p) + (o)))
 #define W(p,o) (*(s32 *)((u8 *)(p) + (o)))
-
 s32 func_8011BFA4(u8 *a, s32 f) {
     s32 r = 0;
     if (H(a,0x7C) != 0) {
@@ -6128,7 +6112,6 @@ INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8011C2E4);
 
 #define H(p,o) (*(s16 *)((u8 *)(p) + (o)))
 #define W(p,o) (*(s32 *)((u8 *)(p) + (o)))
-
 void func_8011C790(u8 *a) {
     switch (a[6]) {
     case 0:
@@ -6272,7 +6255,6 @@ static inline s32 Fall8011D70C(u8 *a, u16 y)
     }
     return 0;
 }
-
 void f_UpdateInteriorKujaraIdleBehavior(u8 *a)
 {
     Pos8011D70C pos;
@@ -6497,7 +6479,6 @@ u8 *func_8011FB18(void *a0, u8 a1)
 INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8011FB88);
 
 extern u8 D_8013E40C[];
-
 void func_8011FE08(u8 *a) {
     u8 *g;
 
@@ -7520,7 +7501,6 @@ INCLUDE_ASM("asm/a05/nonmatchings/a05", func_80125560);
 
 extern u16 D_1F8000EE;
 #define PC(a,i) (((u8 **)((a) + 0xC0))[i])
-
 void func_801257E8(u8 *a) {
     s32 i;
     s32 j;
@@ -7795,7 +7775,6 @@ void func_80126ABC(u8 *a, s32 k)
 #define SW(o) (*(s32 *)(a + (o)))
 extern u8 D_800BF9CC;
 extern s16 D_1F8000C0[];
-
 void func_80126B34(u8 *a, u8 *b) {
     s32 m = *(s32 *)(b + 0xC0);
     if (D_800BF9CC & 0x80) {
@@ -7845,7 +7824,6 @@ void func_80126B34(u8 *a, u8 *b) {
 #define SH(o) (*(s16 *)(a + (o)))
 #define UH_1ff1(o) (*(u16 *)(a + (o)))
 #define SW(o) (*(s32 *)(a + (o)))
-
 void f_UpdateKujaraSummitRareShrimpFallingMotion(u8 *a) {
     s16 v[6];
 
@@ -8237,7 +8215,6 @@ extern u8 D_800BF9BE;
 extern u8 *D_800BF860;
 #define UH(p, o) (*(u16 *)((u8 *)(p) + (o)))
 #define PP(p, o) (*(u8 **)((u8 *)(p) + (o)))
-
 void f_UpdateKujaraSummitHexagonGearMechanismActor(u8 *a)
 {
     s32 i;
@@ -8737,7 +8714,6 @@ u8 *func_80129924(void *a0, u8 a1)
 typedef struct { s16 pad0, a, pad1, b, pad2, c; } V264;
 extern u8 D_800BF871;
 #define P(p,o) (*(u8 **)((u8 *)(p) + (o)))
-
 s32 func_8012999C(u8 *a) {
     V264 v;
     u8 *e = D_800E7E80;
@@ -8814,7 +8790,6 @@ INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8012A244);
 INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8012A634);
 
 #define PW(o) (*(u8 **)(a + (o)))
-
 void func_8012AA64(u8 *a) {
     u8 *c;
     s32 v;
@@ -8913,7 +8888,6 @@ static inline u8 *func_8012AEFC_spawn30(s32 kind, T233 *t)
     n[0xBF] = t->flags & 0xF0;
     return n;
 }
-
 void func_8012AEFC(u8 *a) {
     u8 *g;
     T233 *t;
@@ -9361,7 +9335,6 @@ void func_8012C1F8(u8 *a)
     }
 }
 
-
 s32 func_8012C44C(u8 *a) {
     u8 *e = D_800E7E80;
     switch (a[6]) {
@@ -9407,7 +9380,6 @@ s32 func_8012C44C(u8 *a) {
 }
 
 extern u8 D_1F800236;
-
 s32 func_8012C628(u8 *a) {
     u8 *e = D_800E7E80;
     switch (a[6]) {
@@ -10017,7 +9989,6 @@ void func_8012ECA0(PartsOwner *a)
 }
 
 extern u8 D_800BF926;
-
 void func_8012EDC8(u8 *a) {
     s32 i;
     u8 *p;
@@ -10062,7 +10033,6 @@ typedef struct { s16 pad0, a, pad1, b, pad2, c; } V191;
 extern u8 D_800E807E;
 extern s32 func_8003116C();
 #define H(p,o) (*(s16 *)((u8 *)(p) + (o)))
-
 void func_8012EF0C(u8 *a) {
     V191 v;
     u8 *p;
@@ -10106,7 +10076,6 @@ void func_8012EF0C(u8 *a) {
 }
 
 extern u16 D_1F800160_3621;
-
 void func_8012F0F4(u8 *a) {
     s32 n;
 
@@ -10286,7 +10255,6 @@ void f_InitializeSummitPhamAssemblyParts(u8 *a)
 }
 
 extern u8 *func_800310F4();
-
 void f_UpdateSummitPhamAssemblyAmbientEffects(u8 *a)
 {
     u8 *e;
@@ -10316,7 +10284,6 @@ void f_UpdateSummitPhamAssemblyAmbientEffects(u8 *a)
 INCLUDE_ASM("asm/a05/nonmatchings/a05", f_UpdateSummitPhamAssemblyProgress);
 
 INCLUDE_ASM("asm/a05/nonmatchings/a05", f_UpdateSummitPhamMode8ScriptAndEffect);
-
 
 void func_8012FF54(u8 *a) {
     s16 v[6];
@@ -11021,7 +10988,6 @@ void func_80131274(PartsOwner *a)
 }
 
 #define C(p, o) ((u8 *)W(p, o))
-
 void func_801313B4(u8 *a) {
     switch (a[5]) {
     case 0:
@@ -11256,7 +11222,6 @@ void f_UpdateKujaraWashingPresentationActor(u8 *a) {
 }
 
 #define PH(o, f) (*(s16 *)(*(u8 **)(a + (o)) + (f)))
-
 void func_80131C90(u8 *a) {
     s32 r;
 
@@ -11332,7 +11297,6 @@ void func_80131E10(u8 *a) {
 typedef struct { s16 pad0, a, pad1, b, pad2, c; } V178;
 extern s32 D_800BF858;
 #define U(p,o) (*(u16 *)((u8 *)(p) + (o)))
-
 void func_80131F80(u8 *a) {
     V178 v;
     switch (a[0x5E]) {
@@ -11381,7 +11345,6 @@ void func_80131F80(u8 *a) {
 }
 
 extern s32 D_800BF880;
-
 void func_80132154(u8 *a) {
     u8 *g;
     u8 *e;
@@ -11722,7 +11685,6 @@ void func_80132B5C(void *arg0) {
 }
 
 extern s16 D_8013F4B4[][3];
-
 void func_80132BE4(u8 *a) {
     s16 *t;
     switch (a[5]) {
@@ -12637,7 +12599,6 @@ s32 func_80134F1C(s32 x, s32 y, s32 dx, s32 dy, s32 s) {
 }
 
 extern u8 D_8013F510[];
-
 void func_801350B4(void)
 {
     s32 i;
@@ -13519,7 +13480,6 @@ INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8013725C);
 
 extern u8 D_8013FD34[];
 extern s16 D_8014001C[][8];
-
 void func_801374E0(u8 *a) {
     s16 *t;
     s32 s;
@@ -13590,7 +13550,6 @@ static inline void func_801376F4_step(u8 *b)
     BW(0x5C) += 0x100;
     func_8002B278(b);
 }
-
 void func_801376F4(u8 *a) {
     s32 s;
     u8 c;
@@ -13640,7 +13599,6 @@ static inline void func_80137A50_draw(u8 *b, s32 v)
     *(s32 *)(b + 0x50) = w | v;
     func_8002B278(b);
 }
-
 void func_80137A50(u8 *a) {
     s16 *p = (s16 *)(a + 0x50);
     s32 r;
@@ -13687,7 +13645,6 @@ INCLUDE_ASM("asm/a05/nonmatchings/a05", func_80137BDC);
 
 typedef struct { s16 x, y, z, w; } V226;
 extern V226 D_80140070[][16];
-
 void func_80137D6C(u8 *a) {
     V226 *p = (V226 *)(a + 0x50);
     V226 *e;
@@ -13745,7 +13702,6 @@ void func_80137D6C(u8 *a) {
 
 typedef struct { s16 v[16]; } T187;
 extern T187 D_8010A18C;
-
 void func_80137F0C(u8 *a) {
     T187 t = D_8010A18C;
     s16 *p;
@@ -13824,7 +13780,6 @@ extern u8 D_8013FE54[];
 extern s16 D_80140278[][4];
 #define H(p,o) (*(s16 *)((u8 *)(p) + (o)))
 #define W(p,o) (*(s32 *)((u8 *)(p) + (o)))
-
 void func_80138220(u8 *a) {
     u8 *p = a + 0x50;
     s16 *t;
@@ -13974,7 +13929,6 @@ static inline void func_80138904_spawn(u8 *a, s32 id) {
         o[0x28] |= 0x80;
     }
 }
-
 void func_80138904(u8 *a) {
     s32 i;
     s32 c;
@@ -14019,7 +13973,6 @@ INCLUDE_ASM("asm/a05/nonmatchings/a05", func_80138B38);
 
 extern u8 *D_800ECF88;
 #define UH(p,o) (*(u16 *)((u8 *)(p) + (o)))
-
 void func_80138C64(u8 *a) {
     s16 *q = (s16 *)(a + 0x50);
     s16 *v;
@@ -14265,7 +14218,6 @@ typedef struct {
 } Part8013A2AC;
 typedef struct { u8 pad[0x34]; s32 f34; } Act8013A2AC;
 #define LDV0_8013A2AC(r0) __asm__ volatile("lwc2	$0, 0( %0 );" "lwc2	$1, 4( %0 )" : : "r"(r0))
-
 void func_8013A2AC(u8 *a0)
 {
     u8 *a = a0;
@@ -14339,7 +14291,6 @@ typedef struct {
 } SVec8013A5F0;
 #define LDV0_8013A5F0(r0) __asm__ volatile("lwc2	$0, 0( %0 );" "lwc2	$1, 4( %0 )" : : "r"(r0))
 extern u16 D_8013F818[];
-
 void func_8013A5F0(u8 *a)
 {
     SVec8013A5F0 v;

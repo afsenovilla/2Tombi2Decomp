@@ -4071,7 +4071,6 @@ AreaPolyFT4 *func_801130A0(AreaPolyFT4 *p, s32 x, s32 y, s32 w, s32 h, s16 c, s1
 
 #define UH(p, o) (*(u16 *)((u8 *)(p) + (o)))
 extern u8 *D_8011EB74[];
-
 void func_801131DC(u8 *a)
 {
     s16 v[4];
@@ -4905,7 +4904,6 @@ typedef struct { s16 vx, vy, vz, pad; } SVec_7dd5;
 extern void func_8003B320();
 extern s32 func_80083E80();
 #define B(o) (((u8 *)PP)[o])
-
 void func_80114E64(u8 *a)
 {
     SVec_7dd5 *VV = (SVec_7dd5 *)0x1F800028;
@@ -5058,7 +5056,6 @@ extern void func_80085480();
 extern void func_80051D20();
 extern void func_80084360();
 extern void func_80051300();
-
 void func_80115418(u8 *a)
 {
     Def5418 *d;
@@ -5144,7 +5141,6 @@ void func_80115418(u8 *a)
 extern s16 D_8011ED04[][2];
 #define PB700(p, o) (*(u8 **)((u8 *)(p) + (o)))
 #define HI(p) ((s32)(UH(p, 0x4A) << 16) >> 24)
-
 void func_80115700(u8 *a)
 {
     u8 *g = D_800E7E80;

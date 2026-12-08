@@ -174,7 +174,6 @@ INCLUDE_ASM("asm/a08/nonmatchings/a08", func_8010ABB0);
 #define H(p, o) (*(s16 *)((u8 *)(p) + (o)))
 extern u8 D_800BF808[];
 extern u8 D_800BF839;
-
 u8 func_8010AE10(u8 *a)
 {
     u8 *g = D_800BF808;
@@ -215,7 +214,6 @@ u8 func_8010AE10(u8 *a)
 
 extern u8 D_1F800236;
 #define H(p,o) (*(s16 *)((u8 *)(p) + (o)))
-
 s32 func_8010AF38(u8 *a) {
     s8 *g = (s8 *)D_800BF808;
     s32 b;
@@ -828,7 +826,6 @@ extern u8 **D_1F800140;
 extern u8 D_1F800146;
 extern u8 **D_1F80014C;
 extern u8 D_1F800152;
-
 u8 *func_8010DEB4(void) {
     u8 **pp;
     u8 **qq;
@@ -3313,7 +3310,6 @@ void f_StreamWaterTempleAnimatedVramTiles(s32 arg0) {
 extern u8 D_800BF8E2;
 extern s16 D_1F800160;
 extern s16 D_1F800164;
-
 void f_UpdateWaterTempleSceneController(u8 *a) {
     u8 *g;
     u8 *h;
@@ -3368,7 +3364,6 @@ INCLUDE_ASM("asm/a08/nonmatchings/a08", func_801155D4);
 
 extern u8 D_800BF922;
 extern s16 D_1F800190;
-
 void func_8011597C(u8 *a) {
     u8 *e = D_800E7E80;
 
@@ -3428,7 +3423,6 @@ void func_8011597C(u8 *a) {
 INCLUDE_ASM("asm/a08/nonmatchings/a08", f_CompleteOpenWaterGateInstrumentSet);
 
 #define UH(p, o) (*(u16 *)((u8 *)(p) + (o)))
-
 void f_UpdateCrystalClawPickupMovement(u8 *a)
 {
     if (func_8007778C(a) != 0) {
@@ -3888,7 +3882,6 @@ INCLUDE_ASM("asm/a08/nonmatchings/a08", func_80116F70);
 #define UH_1ff1(o) (*(u16 *)(a + (o)))
 #define SW(o) (*(s32 *)(a + (o)))
 extern u8 D_80144508[];
-
 void func_80117198(u8 *a) {
     s32 st;
     u8 *p;
@@ -4759,7 +4752,6 @@ void func_8011BF0C(u8 *a)
 }
 
 #define UH(p, o) (*(u16 *)((u8 *)(p) + (o)))
-
 void func_8011BFA8(u8 *a)
 {
     u16 *f = (u16 *)(a + 0x50);
@@ -5617,7 +5609,6 @@ void f_RunWaterTempleMode6InteriorTransition(u8 *a)
 typedef struct { s16 pad0, a, pad1, b, pad2, c; } V175;
 extern s8 D_800BF81F;
 #define U(p,o) (*(u16 *)((u8 *)(p) + (o)))
-
 void f_RunWaterTempleDustEntranceTransition(u8 *a) {
     V175 v;
     u8 *e = D_800E7E80;
@@ -5669,7 +5660,6 @@ INCLUDE_ASM("asm/a08/nonmatchings/a08", f_RunWaterTemplePurificationWarpDoor);
 INCLUDE_ASM("asm/a08/nonmatchings/a08", f_RunPigNosePanelTowerOpeningSequence);
 
 extern void func_80054198(e);
-
 void f_RunWaterTempleMode12WarpTrigger(u8 *a) {
     u8 *e = D_800E7E80;
     u8 *g;
@@ -6136,7 +6126,6 @@ typedef struct {
 } Rect16;
 extern u8 *D_800A29B8;
 extern u8 *D_800A2854[];
-
 void func_80120848(void) {
     Rect16 r;
     u8 *s;
@@ -6172,7 +6161,6 @@ extern u8 D_80145430[];
 extern u8 D_80145448[];
 extern u8 D_80145460[];
 extern u8 D_80145478[];
-
 s32 func_80120998(u8 *a) {
     s32 s;
     switch (a[6]) {
@@ -6439,7 +6427,6 @@ INCLUDE_ASM("asm/a08/nonmatchings/a08", func_801214FC);
 
 extern u8 D_800BF80A;
 extern u8 g_HolyPedestalCompleteEventScript[];
-
 s32 f_RunHolyPedestalIceStatuePlacementSequence(u8 *a) {
     u8 *e = D_800E7E80;
     u8 *g;
@@ -7068,7 +7055,6 @@ u8 *func_801238D0(void *a0, u8 a1)
 
 #define UH(p, o) (*(u16 *)((u8 *)(p) + (o)))
 extern u8 D_800BFA43;
-
 void func_80123940(u8 *a)
 {
     if (D_800BF816 == 0) {
@@ -7160,7 +7146,6 @@ void func_80123AE4(u8 *a)
 }
 
 extern u16 D_80145658[];
-
 void func_80123BF0(u8 *a)
 {
     u8 *g;
@@ -7199,7 +7184,6 @@ typedef struct {
     s16 x, y, z;
 } Vec3h;
 extern u8 D_80145650[];
-
 void func_80123D10(u8 *a) {
     s16 *p;
     s16 *t;
@@ -7263,7 +7247,6 @@ static inline s32 func_80124128_inl(u8 *a) {
     }
     return 0;
 }
-
 void func_80123E60(u8 *a) {
     switch (a[5]) {
     case 0:
@@ -7629,7 +7612,6 @@ typedef struct {
 extern Box4 D_80145674[];
 extern u8 D_801456A4[];
 extern u16 D_1F800162_b816;
-
 void func_80124A94(u8 *a) {
     switch (a[4]) {
     case 0:
@@ -10873,7 +10855,6 @@ INCLUDE_ASM("asm/a08/nonmatchings/a08", f_RunNishikiBirdNestInteraction);
 
 extern u8 D_80145EC0[];
 extern u8 D_80145EE0[];
-
 s32 f_RunNishikiBirdServantInteraction(u8 *a) {
     u8 *g;
     s32 n;
@@ -11492,7 +11473,6 @@ void func_8012D8F4(void *arg0) {
 }
 
 extern u8 D_800BF9D4;
-
 void func_8012DA44(u8 *a) {
     s32 s = a[4];
     switch (s) {
@@ -11968,7 +11948,6 @@ INCLUDE_ASM("asm/a08/nonmatchings/a08", func_8012EEC8);
 
 #define UH(p,o) (*(u16 *)((u8 *)(p) + (o)))
 #define W_bd21(p,o) (*(s32 *)((u8 *)(p) + (o)))
-
 void func_8012F5F0(u8 *a) {
     s32 g;
     s32 r;
@@ -12614,7 +12593,6 @@ INCLUDE_ASM("asm/a08/nonmatchings/a08", f_UpdateSleepingGiantFishInteraction);
 
 extern u8 D_80146684[];
 #define UH_09aa(o) (*(s16 *)(a + (o)))
-
 void f_UpdateAwakeGiantFishInteraction(u8 *a) {
     u8 *g;
 
@@ -13089,7 +13067,6 @@ s32 func_80134904(u8 *a)
 INCLUDE_ASM("asm/a08/nonmatchings/a08", func_801349CC);
 
 #define U_b590(o) (*(u16 *)(a + (o)))
-
 void func_80134B2C(u8 *a, s32 k, s32 mode) {
     s16 w[6];
     s16 v[3];
@@ -13141,7 +13118,6 @@ void func_80134B2C(u8 *a, s32 k, s32 mode) {
 extern u8 D_80149190[];
 extern s16 D_80146E7C;
 extern s16 D_80146E88[][3];
-
 s32 func_80134CEC(u8 *a) {
     s16 *t;
 
@@ -13389,7 +13365,6 @@ void func_80137B18(u8 *a, s32 idx, s32 kind);
 s32 func_80137898(u8 *a);
 s32 func_80137410(T4814 *a);
 #define W_bd21(p,o) (*(s32 *)((u8 *)(p) + (o)))
-
 void func_80135CB8(u8 *a) {
     s32 d = 0;
     s32 r = func_80137500(a);
@@ -13467,7 +13442,6 @@ INCLUDE_ASM("asm/a08/nonmatchings/a08", func_80136C94);
 
 #define SH(o) (*(s16 *)(a + (o)))
 #define SW(o) (*(s32 *)(a + (o)))
-
 void func_80136DE0(u8 *a) {
     func_8004766C(a);
     switch (a[6]) {
@@ -14294,7 +14268,6 @@ extern u8 D_80146EA8[];
 extern u8 D_80146EB8[];
 extern u8 D_80146EE0[];
 extern u8 D_80146F78[];
-
 void f_RunWaterTempleMermaidInteraction(u8 *a) {
     u8 *g = (u8 *)&D_800BF870;
     s32 s;
@@ -14572,7 +14545,6 @@ void f_RunRaftGuySinkWhitePlatformInteraction(u8 *a)
 }
 
 extern u8 D_801475E4[];
-
 void f_RunWaterTempleRaftProgressInteraction(u8 *a) {
     u8 *g;
 
@@ -15129,7 +15101,6 @@ INCLUDE_ASM("asm/a08/nonmatchings/a08", func_8013B1DC);
 extern u8 D_800BFA38;
 extern u8 D_80147A3C[];
 extern u8 D_8014795C[];
-
 void func_8013B32C(u8 *a) {
     if (D_1F800207 == 0x2B) {
         a[0] = 9;
@@ -15182,7 +15153,6 @@ INCLUDE_ASM("asm/a08/nonmatchings/a08", func_8013B6FC);
 
 extern u8 D_800BFB51;
 extern u8 D_80147AF4[];
-
 void func_8013B9F8(u8 *a) {
     if (D_1F800207 == 0x2D) {
         a[0] = 9;
@@ -15227,7 +15197,6 @@ void func_8013B9F8(u8 *a) {
     }
     func_8004190C(a);
 }
-
 
 void func_8013BB64(u8 *a) {
     if (D_1F800207 == 0x2D) {
@@ -15471,7 +15440,6 @@ extern u8 D_80147C3C[];
 extern u8 D_800A3E58[];
 extern u8 D_80147C2C[];
 extern u8 D_80147C64[];
-
 void f_RunCrystalPanelMakerCraftingInteraction(u8 *a) {
     u8 *g;
     s32 n;
@@ -15532,7 +15500,6 @@ void f_RunCrystalPanelMakerCraftingInteraction(u8 *a) {
     }
     func_8004190C(a);
 }
-
 
 void f_RunCrystalPanelMakerPostCraftInteraction(u8 *a) {
     u8 *g;
@@ -15826,7 +15793,6 @@ s32 func_8013CF34(u8 *a) {
 
 extern u8 D_80147E40[];
 extern u8 D_80147EAC[];
-
 void func_8013D178(u8 *a) {
     u8 *o;
     s32 s;
@@ -16173,7 +16139,6 @@ void f_UpdateTooDarkToSeeCutsceneEffectMotion(u8 *a)
 
 extern u8 D_800BFA50;
 void func_8011BC14();
-
 void f_UpdateTooDarkToSeeCutsceneEffectActor(u8 *a) {
     switch (a[4]) {
     case 0:
@@ -16359,7 +16324,6 @@ u8 func_8013E038(CrdMenu *a)
 }
 
 extern u8 D_800BED90[];
-
 void func_8013E278(CrdMenu *a)
 {
     s32 ok;
@@ -16432,7 +16396,6 @@ static inline u8 crd_sum_ok(u8 *p)
     }
     return 0;
 }
-
 void func_8013E3E0(CrdMenu *a)
 {
     u8 *p, *b;
@@ -16515,7 +16478,6 @@ extern s32 D_800A2998;
             s->x1A = m;                      \
         }                                    \
     }
-
 void func_8013F03C(u8 *a)
 {
     if ((s8)(a + a[0x46])[0x4E] > 0) {
@@ -16554,7 +16516,6 @@ static inline void crd_measure(u8 *s, s32 *w, s32 *n)
         *w = c;
     }
 }
-
 void func_8013F40C(CrdMenu *a)
 {
     CrdRect r;
@@ -16749,7 +16710,6 @@ extern s32 D_800A2928;
             s->x1A = m;                      \
         }                                    \
     }
-
 void func_8013FCD4(u8 *a)
 {
     if (a[0x3E] == 0) {
@@ -16922,7 +16882,6 @@ extern u8 D_800E7D9E[];
             s->x1A = m;                      \
         }                                    \
     }
-
 void func_80140834(void)
 {
     CrdMenu *m = &D_800BF498;
