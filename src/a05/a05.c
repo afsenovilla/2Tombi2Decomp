@@ -12786,7 +12786,64 @@ void func_80136F28(u8 *a)
 
 INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8013725C);
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_801374E0);
+extern u8 D_8013FD34[];
+extern s16 D_8014001C[][8];
+
+void func_801374E0(u8 *a) {
+    s16 *t;
+    s32 s;
+    s32 r;
+    s32 q;
+    u8 c;
+    u8 *b;
+
+    switch (a[4]) {
+    case 0:
+        a[3] = func_8009A450() & 3;
+        *(u8 **)(a + 0x3C) = D_8013FD34;
+        t = D_8014001C[a[3]];
+        SH(0x48) = t[3];
+        SH(0x4A) = 0x177;
+        SH(0x4C) = 0;
+        SH(0x4E) = 0;
+        SH(0x44) = 0;
+        SW(0x54) = 0;
+        SW(0x5C) = 0;
+        SH(0x2C) = t[4];
+        SH(0x2E) = t[5];
+        SH(0x30) = t[6];
+        a[4] = 1;
+        a[5] = 0x10;
+    case 1:
+        t = D_8014001C[a[3]];
+        c = a[5];
+        a[5] += 0xFF;
+        if (c == 0 || D_800BF9C6 >= 0x12) {
+            a[4] = 2;
+            break;
+        }
+        SH(0x2C) += (t[0] - t[4]) >> 4;
+        SH(0x2E) += (t[1] - t[5]) >> 4;
+        SH(0x30) += (t[2] - t[6]) >> 4;
+        if ((u32)++SW(0x54) >= 0x12) {
+            SW(0x54) = 0;
+        }
+        a[0x29] = D_8014005C[SW(0x54)];
+        s = (func_80083F50(SW(0x58)) >> 10) + 0x10;
+        r = func_8009A450();
+        b = a;
+        q = (s << 16) | 0x1000;
+        *(s32 *)(b + 0x50) = (s | q) + 0xFFFEFEFF;
+        *(s32 *)(b + 0x58) += 0x100;
+        *(s32 *)(b + 0x58) += r >> 7;
+        func_8002B278(b);
+        break;
+    case 2:
+    case 3:
+        func_8007A624(a);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/a05/nonmatchings/a05", func_801376F4);
 
