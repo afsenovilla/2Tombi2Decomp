@@ -1827,7 +1827,61 @@ void func_80111A04(u8 *a, u8 *b) {
     }
 }
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", func_80111A74);
+#define PH(o) (*(s16 *)(p + (o)))
+extern s32 D_1F800184;
+extern u8 D_1F80019C;
+extern u16 D_1F800210;
+void func_801127AC(void);
+
+void func_80111A74(void) {
+    u8 *p = D_800E7E80;
+    u8 *g;
+
+    func_80054198(p);
+    g = D_800BF808_1760;
+    g[0xE] = 1;
+    D_1F800184 = 0;
+    switch (g[0xF]) {
+    case 0:
+        p[0x2A] = 0x2B;
+        PH(0x2E) = 0x1280;
+        PH(0x32) = -0x1DB0;
+        p[0x16B] = 0;
+        p[0x146] = 0;
+        PH(0x36) = 0x2799;
+        func_80056D44(p, 0);
+        g[0x39] = 0;
+        D_1F80019C = 3;
+        func_80044BD4(func_801127AC, 0x1A, 0, 3);
+        D_1F80019C = 0;
+        break;
+    case 1:
+        p[0x16B] = 8;
+        p[5] = 0x24;
+        p[6] = 0;
+        D_1F80019C = 3;
+        D_1F800210 = MEMBER_AT(u16, p, 0x140);
+        func_80044BD4(func_801127AC, 0x1C, 0, 3);
+        D_1F80019C = 0;
+        break;
+    case 2:
+        p[0x16B] = 8;
+        p[5] = 0x24;
+        p[6] = 5;
+        D_1F80019C = 3;
+        D_1F800210 = MEMBER_AT(u16, p, 0x140);
+        func_80044BD4(func_801127AC, 0x18, 0, 3);
+        D_1F80019C = 0;
+        break;
+    default:
+        p[0x16B] = 8;
+        p[5] = 0x24;
+        p[6] = 0;
+        D_1F800210 = MEMBER_AT(u16, p, 0x140);
+        break;
+    }
+    func_80074F24(*(u8 *)&D_800BF870);
+}
 
 #define W(p, o) (*(s32 *)((u8 *)(p) + (o)))
 extern u8 D_800BF808_1c08[];
