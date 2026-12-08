@@ -478,7 +478,79 @@ void f_UpdateEvilPigDoorMultipartPropActor(A9A228 *a)
     }
 }
 
-INCLUDE_ASM("asm/a09/nonmatchings/a09", f_UpdateEvilPigInteriorEntranceDoorSequence);
+extern u8 D_800BFA40;
+extern u8 D_800BF808_1760[];
+extern u8 D_800E7FC7;
+extern u8 D_1F800236;
+static inline s32 DoorReject_a3ec(u8 *a)
+{
+    switch (a[6]) {
+    case 0:
+        a[6]++;
+        func_8004ED94(0x34, 0x41);
+        func_80074590(0x19, 0, 0xF);
+        break;
+    case 1:
+        if (a[0x29] == 0 && (D_800E7FC7 & 1) == a[0x5F]) {
+            a[6] = 0;
+            return 1;
+        }
+        break;
+    }
+    return 0;
+}
+
+void f_UpdateEvilPigInteriorEntranceDoorSequence(u8 *a)
+{
+    u8 *t = D_800E7E80;
+    u8 *g;
+
+    switch (a[5]) {
+    case 0:
+        *(s16 *)(a + 0x40) = 0xF;
+        a[5]++;
+        break;
+    case 1:
+        if (--*(s16 *)(a + 0x40) == -1) {
+            a[5]++;
+        }
+        break;
+    case 2:
+        if (func_80072F14(a) != 0) {
+            a[0] = 1;
+            a[5]++;
+        }
+        break;
+    case 3:
+        if (a[0x29] != 0 && t[0x29] != 0 && t[0x17B] == 0) {
+            if (D_800BFA40 < 3) {
+                a[5] = 5;
+            } else {
+                a[5]++;
+                D_1F800137 = 2;
+                func_80074590(0x17, 0, 0xF);
+            }
+        }
+        break;
+    case 4:
+        if (func_80072E60(a) != 0) {
+            a[5] = 6;
+            D_1F800236 = 0;
+            g = D_800BF808_1760;
+            g[7] = 2;
+            g[0x31] = 1;
+            *(s16 *)(g + 0x32) = 0x120;
+        }
+        break;
+    case 5:
+        if (DoorReject_a3ec(a) != 0) {
+            a[5] = 3;
+        }
+        break;
+    case 6:
+        break;
+    }
+}
 
 typedef struct { s16 x, y, z; u8 b6, b7; s16 h8, hA; } DoorEnt;
 #define H(p, o) (*(s16 *)((u8 *)(p) + (o)))
@@ -715,8 +787,6 @@ void f_UpdateEvilPigGateOpeningSequence(u8 *a) {
     }
 }
 
-extern u8 D_1F800236;
-extern u8 D_800BF808_1760[];
 void f_UpdateEvilPigGateWarpSequence(u8 *a) {
     u8 *t = D_800E7E80;
     u8 v;
