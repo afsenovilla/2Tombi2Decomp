@@ -1602,7 +1602,57 @@ void f_ResolveActiveColliderType65Contact(u8 *a, u8 *b) {
 
 INCLUDE_ASM("asm/a00/nonmatchings/a00", func_8010DFD8);
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_ResolveTombaSpecialCylinderContact);
+static inline s32 TestSpecialCylinderPart(u8 *a, u8 *c)
+{
+    s16 dx, dz;
+    u16 d;
+    s16 dy, hh;
+
+    dx = U(a, 0x2E) - U(c, 0x2C);
+    dz = U(a, 0x36) - U(c, 0x34);
+    d = func_80084080(dx * dx + dz * dz);
+    if (H_f12c(a, 0x80) + 0x64 < d) {
+        return 0;
+    }
+    dy = U(a, 0x32) - U(c, 0x30);
+    hh = U(a, 0x84) + 0x32;
+    if ((u16)(dy + hh) > H_f12c(a, 0x86) + 0x64) {
+        return 0;
+    }
+    D_1F80009C = func_80085690(-dz, dx);
+    return 1;
+}
+
+void f_ResolveTombaSpecialCylinderContact(u8 *a, u8 *b)
+{
+    s32 r;
+
+    r = func_8010DFD8(a, b, 1);
+    if (r < 0) {
+        if (U(a, 0x17E) & 0x200) {
+            return;
+        }
+        if (!(U(b, 0x62) & 8)) {
+            return;
+        }
+        if (TestSpecialCylinderPart(a, *(u8 **)(b + 0xFC))) {
+            a[0x2B] = D_1F80009C >> 4;
+            func_80022D08(a, b, 1, 0);
+        }
+    } else {
+        func_8001FF7C(a, b, r, 1);
+        if (b[4] == 1 && b[3] == 0x81) {
+            s32 t;
+
+            b[0] = 3;
+            t = D_1F80009C;
+            b[4] = 2;
+            b[5] = 0;
+            b[6] = 0;
+            b[0x2B] = (t + 0x800) >> 4;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/a00/nonmatchings/a00", f_HandleFishermensTownTombaHazardsAndBounds);
 
