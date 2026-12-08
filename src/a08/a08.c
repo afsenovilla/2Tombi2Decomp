@@ -5438,7 +5438,50 @@ void f_RunWaterTempleMode12WarpTrigger(u8 *a) {
     }
 }
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", f_SpawnWaterTempleRaftDebrisEffects);
+void f_SpawnWaterTempleRaftDebrisEffects(u8 *a, s32 mode) {
+    s16 v[8];
+    s32 j;
+    s16 ang2;
+    s32 i;
+    s16 r;
+    s32 dx;
+    s32 dz;
+    s16 h;
+    s32 t;
+
+    j = 0;
+    ang2 = SH(0x56) + 0x400;
+    for (; j < 4; j++) {
+        for (i = 0; i < 2; i++) {
+            r = (func_8009A450() & 0x3F) + 0xC8;
+            if (i != 0) {
+                r = -r;
+            }
+            dx = (func_80083F50(SH(0x56)) * r) >> 12;
+            dz = (-func_80083E80(SH(0x56)) * r) >> 12;
+            h = func_8009A450() & 0x1FF;
+            v[1] = UH_1ff1(0x2E) + dx;
+            v[5] = UH_1ff1(0x36) + dz;
+            if (mode == 0) {
+                v[3] = UH_1ff1(0x32) - h;
+            } else {
+                t = (func_80083F50(ang2) * h) >> 12;
+                {
+                    s32 u = (-func_80083E80(ang2) * h) >> 12;
+                    v[1] -= t;
+                    v[5] -= u;
+                }
+                v[3] = UH_1ff1(0x32) - (h >> 4);
+            }
+            if (i != 0) {
+                r = -0xA;
+            } else {
+                r = -0x1E;
+            }
+            func_800312D4(0, v, r);
+        }
+    }
+}
 
 INCLUDE_ASM("asm/a08/nonmatchings/a08", f_RunWaterTempleRaftDeploymentSequence);
 
