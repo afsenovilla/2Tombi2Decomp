@@ -13201,7 +13201,97 @@ s32 func_80130BA0(u8 *a)
     return 0;
 }
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_80130CE0);
+typedef struct { s32 x, y, z; } V3_0ce0;
+u8 *func_8006FF10();
+
+s32 func_80130CE0(u8 *a) {
+    u8 *t;
+    u8 *p;
+    s32 v;
+    u8 *g;
+    u8 *e;
+    u8 *n;
+
+    t = D_800E7E80;
+    p = *(u8 **)(a + 0x14);
+    switch (a[0x78]) {
+    case 0:
+        if (a[0x79] == 1) {
+            v = UH(p, 0x32);
+            p[5] = 2;
+            H(a, 0x40) = 0;
+            H(a, 0x60) = v - 0x78;
+            a[0x78]++;
+        }
+        break;
+    case 1:
+        H(p, 0x32) -= 4;
+        if (H(a, 0x60) >= H(p, 0x32)) {
+            H(p, 0x32) = H(a, 0x60);
+            H(a, 0x40) = 0;
+            a[0x78]++;
+        }
+        break;
+    case 2:
+        if (++H(a, 0x40) < 0x15) {
+            return 0;
+        }
+        n = func_8003116C(0x91A, p + 0x2C, -10);
+        if (n != 0) {
+            func_80074590(0x90, 0x11, 0);
+            func_80077B38(p, D_801486EC, 6);
+            n[0x28] |= 0x80;
+            H(a, 0x40) = 0;
+        }
+        a[0x78]++;
+        break;
+    case 3:
+        if (++H(a, 0x40) < 0x15) {
+            return 0;
+        }
+        H(a, 0x60) = UH(a, 0x60) + 0x78;
+        a[0x78]++;
+        break;
+    case 4:
+        H(p, 0x32) += 4;
+        if (H(p, 0x32) < H(a, 0x60)) {
+            return 0;
+        }
+        H(p, 0x32) = H(a, 0x60);
+        p[5] = 1;
+        func_80041718(a, 7, 4);
+        a[0x78]++;
+        break;
+    case 5:
+        if (a[0x79] != 1) {
+            return 0;
+        }
+        func_800440E4(t, 0xCF, 2);
+        a[0x78]++;
+        break;
+    case 6:
+        g = D_800BF808;
+        if (g[6] != 0) {
+            p[5] = 0;
+            func_800440E4(t, 2, 4);
+            p[4] = 3;
+            func_80041718(a, 0, 4);
+            e = func_8006FF10(a, 0x11);
+            if (e != 0) {
+                *(V3_0ce0 *)(e + 0x2C) = *(V3_0ce0 *)(t + 0x2C);
+            }
+            *(u8 **)(g + 0x3C) = e;
+            a[0x78]++;
+        }
+        break;
+    case 7:
+        if (!(D_800BF822 & 1)) {
+            return 1;
+        }
+        break;
+    }
+    return 0;
+}
 
 s32 func_80130F84(u8 *a) {
     u8 *e = D_800E7E80;
