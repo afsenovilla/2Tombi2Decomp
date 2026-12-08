@@ -11070,7 +11070,55 @@ u8 *func_8012C104(void *a0, u8 a1)
     return r;
 }
 
-INCLUDE_ASM("asm/a07/nonmatchings/a07", func_8012C16C);
+typedef struct { s16 x, y, z; } Vec_c16c;
+extern Vec_c16c D_801361F8[];
+
+void func_8012C16C(u8 *a)
+{
+    s32 v;
+
+    switch (a[5]) {
+    case 0:
+        *(s16 *)(a + 0x2E) = 0x23BE;
+        *(s16 *)(a + 0x32) = -0x9F6;
+        *(s16 *)(a + 0x36) = 0x2C94;
+        a[5]++;
+    case 1:
+        v = a[0xBF];
+        if (v == 0) {
+            f_TestCircusActorForwardCollision(a);
+        } else if (v == 2) {
+            a[5]++;
+        }
+        break;
+    case 2:
+        func_80074590(0x89, 0, 0);
+        a[5]++;
+    case 3:
+        if (!(D_1F80017C & 3)) {
+            if (++*(s16 *)(a + 0xE) >= 0xD) {
+                *(s16 *)(a + 0xE) = 0;
+                a[5] = 4;
+            }
+            *(s16 *)(*(u8 **)(a + 0xC0) + 0x38) = D_801361F8[*(s16 *)(a + 0xE)].x;
+            *(s16 *)(*(u8 **)(a + 0xC0) + 0x3A) = D_801361F8[*(s16 *)(a + 0xE)].y;
+            *(s16 *)(*(u8 **)(a + 0xC0) + 0x3C) = D_801361F8[*(s16 *)(a + 0xE)].z;
+        }
+        break;
+    case 4:
+        if (D_1F800137 == 0) {
+            a[0] = 1;
+            a[0xBF] = 0;
+            a[5]++;
+        }
+        break;
+    case 5:
+        if (D_800BF816 != 0) {
+            a[4] = 3;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/a07/nonmatchings/a07", func_8012C340);
 
