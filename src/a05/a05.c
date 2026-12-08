@@ -8944,7 +8944,89 @@ void f_UpdateCryingDoorEntrance(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_80128CF0);
+extern u8 D_1F800236;
+#define H_d43e(o) (*(s16 *)(a + (o)))
+static inline s32 DoorReject_8cf0(u8 *a)
+{
+    switch (a[6]) {
+    case 0:
+        a[6]++;
+        func_8004ED94(0x2B, 0x41);
+        func_80074590(0x19, 0, 0xF);
+        D_1F800137 = 0;
+        break;
+    case 1:
+        if (a[0x29] == 0 && (D_800E7FC7 & 1) == a[0x5F]) {
+            a[6] = 0;
+            return 1;
+        }
+        break;
+    }
+    return 0;
+}
+
+void func_80128CF0(u8 *a)
+{
+    u8 *t = D_800E7E80;
+    u8 *g;
+    s8 *q;
+
+    switch (a[5]) {
+    case 0:
+        if (D_800BF870.pad1[0] == 8) {
+            a[5] = 1;
+            a[0] = 2;
+            H_d43e(0x50) = 0x400;
+            func_80072EFC(a);
+            H_d43e(0x42) = 0xF;
+        } else {
+            a[5] = 3;
+        }
+        break;
+    case 1:
+        if (--H_d43e(0x42) == -1) {
+            a[5]++;
+        }
+        break;
+    case 2:
+        if (func_80072F14(a) != 0) {
+            a[0] = 1;
+            a[5]++;
+            D_800BF870.pad1[0] = 5;
+        }
+        break;
+    case 3:
+        if (a[0x29] != 0 && t[0x29] != 0 && t[0x17B] == 0) {
+            D_1F800137 = 2;
+            if (!(D_800BFE56 & 2)) {
+                a[5]++;
+            } else {
+                q = (s8 *)D_800BF808;
+                if (q[5] == 0 && ((u8 *)q)[0x31] == 0) {
+                    a[5] = 5;
+                    a[0] = 2;
+                    func_80074590(0x17, 0, 0xF);
+                }
+            }
+        }
+        break;
+    case 4:
+        if (DoorReject_8cf0(a) != 0) {
+            a[5] = 0;
+        }
+        break;
+    case 5:
+        if (func_80072E60(a) != 0) {
+            a[5]++;
+            D_1F800236 = 1;
+            g = D_800BF808;
+            g[7] = 2;
+            g[0x31] = 1;
+            *(s16 *)(g + 0x32) = 0x11B;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/a05/nonmatchings/a05", f_UpdateKujaraInteriorEntranceActor);
 
@@ -9785,7 +9867,6 @@ s32 func_8012C44C(u8 *a) {
     return 0;
 }
 
-extern u8 D_1F800236;
 s32 func_8012C628(u8 *a) {
     u8 *e = D_800E7E80;
     switch (a[6]) {
