@@ -7422,7 +7422,49 @@ void func_80121C70(void) {
     func_8007778C();
 }
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", f_UpdateGiantIceMeltingSequence);
+typedef struct {
+    s32 x, y, z;
+} Pos3;
+typedef union {
+    Pos3 w;
+    s16 h[6];
+} FixPos;
+#define UH_1ff1(o) (*(u16 *)(a + (o)))
+
+void f_UpdateGiantIceMeltingSequence(u8 *a) {
+    FixPos v;
+    s32 i;
+    s32 n;
+    u8 *g;
+
+    switch (a[6]) {
+    case 0:
+        a[0] = 2;
+        func_80074590(0x95, 0xF, 0);
+        f_SpawnBigIcePigActor(a, 0);
+        g = (u8 *)&D_800BF870;
+        g[0x197] |= 0x80;
+        a[6]++;
+        break;
+    case 1:
+        if ((D_1F80017C_0fe7 & 3) == 0) {
+            n = (func_8009A450() & 1) + 2;
+            for (i = 0; i < n; i++) {
+                v.w = *(Pos3 *)(a + 0x2C);
+                v.h[1] += func_80070698(0x40);
+                v.h[3] += func_80070698(0x40);
+                v.h[5] += func_80070698(0x40);
+                func_8003116C(0x503, &v, -0x32);
+            }
+        }
+        UH_1ff1(0xB8) -= 0x80;
+        if (UH_1ff1(0xB8) <= 0x200) {
+            a[4] = 3;
+        }
+        UH_1ff1(0xBA) = UH_1ff1(0xBC) = UH_1ff1(0xB8);
+        break;
+    }
+}
 
 extern s8 D_1F8000F2[];
 extern s8 D_1F800207[];
