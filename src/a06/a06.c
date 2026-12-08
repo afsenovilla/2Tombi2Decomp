@@ -10330,7 +10330,56 @@ u8 *func_8012A900(void *a0)
     return r;
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_8012A958);
+s32 func_8012A958(u8 *a)
+{
+    u8 *p;
+
+    switch (a[0x78]) {
+    case 0:
+        *(s16 *)(a + 0x64) = 0;
+        a[0x78]++;
+        break;
+    case 1:
+        if (++*(s16 *)(a + 0x64) < 0x2E) {
+            return 0;
+        }
+        p = *(u8 **)(a + 0x14);
+        if (p != 0) {
+            p[4] = 2;
+        }
+        func_80074590(0x8E, -0xA, 0x1E);
+        *(s16 *)(a + 0x64) = 0;
+        a[0x78]++;
+        break;
+    case 2:
+        if (++*(s16 *)(a + 0x64) < 0xB) {
+            return 0;
+        }
+        func_80074590(0x86, 0x24, 0);
+        *(u8 **)(a + 0x14) = func_8011A08C(a, a[0x5F] != 0x3E);
+        a[0x78]++;
+        break;
+    case 3:
+        if (*(s16 *)(*(u8 **)(a + 0x14) + 0x4A) > 0) {
+            func_80041768(a, 0xC, 4);
+            a[0x78]++;
+        }
+        break;
+    case 4:
+        if ((*(u8 **)(a + 0x14))[5] != 2) {
+            return 0;
+        }
+        func_800440E4(D_800E7E80, 0x80B4, 4);
+        a[0x78]++;
+        break;
+    case 5:
+        if (func_80041438(a, 0x5A3, 0x100) != 0) {
+            return 1;
+        }
+        break;
+    }
+    return 0;
+}
 
 typedef struct { s32 x; union { s32 w; s16 h[2]; } y; s32 z; } V267;
 extern u8 *D_800BF844_3cf3;
