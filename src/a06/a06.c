@@ -11181,7 +11181,91 @@ void f_DrawPotatoBugTargetRibbonSegment(s32 xy0, s32 xy1, s32 otz) {
 
 INCLUDE_ASM("asm/a06/nonmatchings/a06", f_DrawPotatoBugTargetLinkRibbons);
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", f_BeginPotatoBugEatsLeavesEvent);
+void f_BeginPotatoBugEatsLeavesEvent(u8 *a) {
+    u8 *p = *(u8 **)(a + 0x10);
+    u8 *q = *(u8 **)(p + 0xC4);
+    u16 ang;
+    u8 *r;
+    u16 v;
+
+    v = UH(q, 8);
+    if (H(q, 8) >= 0x800) {
+        ang = v | 0xF000;
+    } else {
+        ang = v;
+    }
+    func_8010F450(a, p, q);
+    switch (a[6]) {
+    case 0:
+        if (a[0x2B] != 0) {
+            D_800BF841 = 1;
+            func_8006E1C0(8);
+            func_8006CBA8(a + 0x2C);
+            H(a, 0x48) = func_80083F50(H(a, 0x56)) >> 4;
+            H(a, 0x4C) = -func_80083E80(H(a, 0x56)) >> 4;
+            H(a, 0x80) = 0x8C;
+            H(a, 0x82) = 0x118;
+            H(a, 0x84) = 0x78;
+            H(a, 0x86) = 0x78;
+            H(a, 0x4A) = 0;
+            H(a, 0x68) = 1;
+            a[6]++;
+        }
+        break;
+    case 1:
+        func_8006CBA8(a + 0x2C);
+        H(a, 0x58) += 0x80;
+        if (H(a, 0x58) >= (s16)ang) {
+            H(a, 0x58) = ang;
+            a[6]++;
+        }
+    case 2:
+        func_8006CBA8(a + 0x2C);
+        H(a, 0x4A) += 0x100;
+        if (H(a, 0x4A) >= 0x1000) {
+            H(a, 0x4A) = 0x1000;
+        }
+        W_d1fb(a, 0x30) += H(a, 0x4A) << 8;
+        if (a[0x29] != 0) {
+            H(a, 0x62) = 1;
+            a[0x46] = 0;
+            H(a, 0x44) = 0x800;
+            a[6]++;
+        }
+        break;
+    case 3:
+        func_8006CBA8(a + 0x2C);
+        if (H(a, 0xE) == 0) {
+            H(a, 0x60) = 1;
+            a[6]++;
+        }
+        break;
+    case 4:
+        func_8006CBA8(a + 0x2C);
+        if (H(a, 0xE) != 0) {
+            a[6]++;
+        }
+        break;
+    case 5:
+        func_8006CBA8(a + 0x2C);
+        if ((u32)(a[0xE] - 1) >= 3) {
+            W_d1fb(a, 0x2C) += H(a, 0x44) * H(a, 0x48);
+            W_d1fb(a, 0x34) += H(a, 0x44) * H(a, 0x4C);
+            r = *(u8 **)(a + 0xC0);
+            H(r, 2) -= 4;
+            H(a, 0x54) += 0x40;
+            if (H(a, 0x54) >= 0x500) {
+                H(a, 0x54) = 0x500;
+                a[5] = 1;
+                a[6] = 0;
+                D_800BF841 = 0;
+                func_8006E1E4();
+                func_80040B48(0x6B);
+            }
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/a06/nonmatchings/a06", f_UpdatePotatoBugLinkedTargetMovement);
 
