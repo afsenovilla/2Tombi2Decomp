@@ -19203,7 +19203,126 @@ void f_UpdateWindmillCollapseBurstActor(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_DrawA00GouraudRibbonSegment);
+typedef struct { s16 vx, vy, vz, pad; } RSV;
+typedef struct { s16 x, y; } RXY;
+typedef struct {
+    u32 tag;
+    u32 c0;
+    s16 x0, y0;
+    u32 c1;
+    s16 x1, y1;
+    u32 c2;
+    s16 x2, y2;
+    u32 c3;
+    s16 x3, y3;
+    u32 pad;
+} RG4;
+typedef struct { s32 v; } ROtz;
+extern void *D_800ED8C8;
+extern u8 D_8014BD04[];
+extern ROtz D_1F800080_2bd4;
+extern RXY D_1F800084_63df;
+extern RSV D_1F8000C0_aee1;
+
+void f_DrawA00GouraudRibbonSegment(RSV *va, RSV *vb)
+{
+    RG4 *p = D_800BF544;
+    RSV *mid = &D_1F8000C0_aee1;
+    ROtz *otz = &D_1F800080_2bd4;
+    ROtz *flg = otz;
+    RXY *xy = &D_1F800084_63df;
+    u16 k;
+    u8 c;
+    u32 col;
+    u32 col0;
+    u8 *q;
+    u32 *e;
+    u8 *t;
+    u32 code;
+
+    func_800329E0(6);
+    mid->vx = (va->vx + vb->vx) >> 1;
+    mid->vy = (va->vy + vb->vy) >> 1;
+    mid->vz = (va->vz + vb->vz) >> 1;
+    gte_ldv3(va, mid, vb);
+    p->pad = 0x55555555;
+    __asm__ volatile(".word 0x4A280030");
+    gte_stflg(flg);
+    if (otz->v < 0) {
+        return;
+    }
+    __asm__ volatile(".word 0x4B58002D");
+    gte_stotz(otz);
+    otz->v = (otz->v >> (otz->v >> 10)) + ((otz->v >> 10) << 9);
+    if ((u32)(otz->v - 4) >= 0x7FC) {
+        otz->v = -1;
+    }
+    if (otz->v <= 0) {
+        return;
+    }
+    gte_stsxy0(&p->x0);
+    gte_stsxy2(&p->x3);
+    gte_stsxy1(xy);
+    p->x1 = (p->x0 + xy->x) >> 1;
+    p->x2 = (p->x3 + xy->x) >> 1;
+    p->y1 = (p->y0 + xy->y) >> 1;
+    p->y2 = (p->y3 + xy->y) >> 1;
+    k = ((u16)p->x0 + (u16)p->y0) & 0xF;
+    t = D_8014BD04;
+    code = 0x5E000000;
+    c = t[k];
+    k = (k + 4) & 0xF;
+    col0 = c << 16;
+    col0 |= (c << 8) | code;
+    __asm__ volatile("");
+    col0 |= c;
+    q = &t[k];
+    k = (k + 4) & 0xF;
+    p->c0 = col0;
+    p[1].c0 = col0;
+    c = *q;
+    col = (c << 16) | (c << 8) | c;
+    p->c1 = col;
+    p[1].c1 = col;
+    c = t[k];
+    k = (k + 4) & 0xF;
+    col = (c << 16) | (c << 8) | c;
+    p->c2 = col;
+    p[1].c2 = col;
+    c = t[k];
+    col = (c << 16) | (c << 8) | c;
+    p->c3 = col;
+    p[1].c3 = col;
+    do {
+        u32 *e = (u32 *)D_800ED8C8 + otz->v;
+        p->tag = *e | 0x09000000;
+        *e = (u32)p;
+    } while (0);
+    p++;
+    *(u32 *)&p->x0 = *(u32 *)&p[-1].x0;
+    *(u32 *)&p->x1 = *(u32 *)&p[-1].x1;
+    *(u32 *)&p->x2 = *(u32 *)&p[-1].x2;
+    *(u32 *)&p->x3 = *(u32 *)&p[-1].x3;
+    p->pad = 0x55555555;
+    p->y0++;
+    p->y1++;
+    p->y2++;
+    p->y3++;
+    do {
+        u32 *e = (u32 *)D_800ED8C8 + otz->v;
+        p->tag = *e | 0x09000000;
+        *e = (u32)p;
+    } while (0);
+    p++;
+    func_80083DE0(p, 0, 1, 0x75, 0);
+    do {
+        u32 *e = (u32 *)D_800ED8C8 + otz->v;
+        p->tag = *e | 0x02000000;
+        *e = (u32)p;
+    } while (0);
+    p = (RG4 *)((u32 *)p + 3);
+    D_800BF544 = p;
+}
 
 INCLUDE_ASM("asm/a00/nonmatchings/a00", f_DrawA00WaterRippleActor);
 
@@ -20054,7 +20173,6 @@ do {
 
 #define gte_SetRotMatrix(r0) __asm__ volatile("lw	$12, 0( %0 );" "lw	$13, 4( %0 );" "ctc2	$12, $0;" "ctc2	$13, $1;" "lw	$12, 8( %0 );" "lw	$13, 12( %0 );" "lw	$14, 16( %0 );" "ctc2	$12, $2;" "ctc2	$13, $3;" "ctc2	$14, $4" : : "r"(r0) : "$12", "$13", "$14")
 #define gte_SetTransMatrix(r0) __asm__ volatile("lw	$12, 20( %0 );" "lw	$13, 24( %0 );" "ctc2	$12, $5;" "lw	$14, 28( %0 );" "ctc2	$13, $6;" "ctc2	$14, $7" : : "r"(r0) : "$12", "$13", "$14")
-extern void *D_800ED8C8;
 typedef struct {
     u8 pad0[6];
     u8 count;
