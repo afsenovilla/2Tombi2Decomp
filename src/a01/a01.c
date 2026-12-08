@@ -10930,7 +10930,47 @@ void f_RunPipeAreaEntranceObstructionBreakSequence(u8 *a) {
     }
 }
 
-INCLUDE_ASM("asm/a01/nonmatchings/a01", f_UpdatePipeAreaBreakableEntrance);
+void f_UpdatePipeAreaBreakableEntrance(u8 *a)
+{
+    u8 *t;
+
+    switch (a[0x5E]) {
+    case 0:
+        f_UpdatePipeAreaObstructedEntrancePrompt(a);
+        break;
+    case 1:
+        f_RunPipeAreaEntranceObstructionBreakSequence(a);
+        break;
+    case 2:
+        t = D_800E7E80;
+        switch (a[5]) {
+        case 0:
+            if (t[0x2A] == a[0x2A] && t[5] == 0) {
+                a[5] = 1;
+                D_1F800137 = 2;
+            }
+            break;
+        case 1:
+            a[5] = 2;
+            a[0x29] = 1;
+            D_800BF81F_4c28 = (1 - a[0x5F]) << 4;
+        case 2:
+            if (func_80073328(a) != 0) {
+                a[5]++;
+            }
+            break;
+        case 3:
+            if (t[0x2A] != a[0x2A]) {
+                a[5] = 0;
+            }
+            break;
+        }
+        if (D_800BF873 == 0) {
+            func_800735F4(a, 0x48);
+        }
+        break;
+    }
+}
 
 #define F(p, o) (*(void (**)())((u8 *)(p) + (o)))
 extern u8 D_800E807E_77d6;
