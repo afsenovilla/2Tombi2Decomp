@@ -15572,7 +15572,55 @@ void f_UpdateDryingRackGrabHandle(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_HandleDryingRackGrabHandleActor);
+u8 *f_SpawnDryingRackController(s32 a);
+
+void f_HandleDryingRackGrabHandleActor(u8 *a)
+{
+    u8 *g;
+    u8 *c;
+
+    switch (a[4]) {
+    case 0:
+        if (func_80051B70(a, 0xC, 0x25) == 0) {
+            *(s16 *)(a + 0x80) = 0x1E;
+            *(s16 *)(a + 0x82) = 0x3C;
+            *(s16 *)(a + 0x84) = 0x32;
+            *(s16 *)(a + 0x86) = 0x64;
+            *(s16 *)(a + 0x60) = -0x92E;
+            *(s16 *)(a + 0x62) = -0x65E;
+            *(s16 *)(a + 0x50) = 0x780;
+            a[0] = 1;
+            a[0x29] = 0;
+            a[0x5E] = 0;
+            a[4]++;
+            *(s16 *)(a + 0x32) += 0x80;
+            g = (u8 *)&D_800BF870;
+            __asm__ volatile("");
+            a[3] = 0;
+            if (g[0x2A] == 0 || g[0x2B] != 0) {
+                c = f_SpawnDryingRackController(a);
+            } else {
+                c = f_SpawnDryingRackController(a);
+            }
+            *(s32 *)(a + 0x10) = (s32)c;
+        }
+        break;
+    case 1:
+        if (D_800BF89C == 2 || D_800E7EAA != 1) {
+            if (func_8007778C(a) != 0) {
+                f_UpdateDryingRackGrabHandle(a);
+                func_800517F8(a);
+            }
+        }
+        a[0x2B] = 0;
+        break;
+    case 2:
+        break;
+    case 3:
+        func_8007A624(a);
+        break;
+    }
+}
 
 u8 *f_SpawnDryingRackController(s32 a);
 void f_InitializeDryingRackSceneController(u8 *a)
