@@ -14010,7 +14010,47 @@ void f_SetDoubleBufferedClearEnabled(s8 v)
     D_800E80A8[0x202C] = v;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_ApplyCurrentAreaClearColor);
+extern u8 D_800A5500[][8];
+
+void f_ApplyCurrentAreaClearColor(void)
+{
+    u8 *base;
+    DrawEnvLite_E80A8 *e0;
+    DrawEnvLite_E80A8 *e1;
+    u8 c0, c1, c2, c3;
+    s32 bit;
+    s32 area;
+    u8 *gs;
+    u8 *g2;
+
+    gs = src_CurrentArea;
+    bit = (*(u16 *)(gs + 0x5E6) >> src_CurrentArea[0]) & 1;
+    area = src_CurrentArea[0];
+    c0 = D_800A5500[area][bit * 4 + 0];
+    c1 = D_800A5500[area][bit * 4 + 1];
+    c2 = D_800A5500[area][bit * 4 + 2];
+    c3 = D_800A5500[area][bit * 4 + 3];
+    base = D_800E80A8_42d3;
+    base[0x409C] = c0;
+    base[0x202C] = c0;
+    e0 = (DrawEnvLite_E80A8 *)(base + 0x2014);
+    e1 = (DrawEnvLite_E80A8 *)(base + 0x4084);
+    e0->r0 = c1;
+    e0->g0 = c2;
+    e0->b0 = c3;
+    e1->r0 = c1;
+    e1->g0 = c2;
+    e1->b0 = c3;
+    if (c0 == 1) {
+        src_CurrentArea[0x37] = 0x81;
+    } else {
+        src_CurrentArea[0x37] = 2;
+    }
+    g2 = src_CurrentArea;
+    g2[0x34] = c1;
+    g2[0x35] = c2;
+    g2[0x36] = c3;
+}
 
 extern u8 D_800BF816;
 void f_RestoreGameplayClearColor(void) {
