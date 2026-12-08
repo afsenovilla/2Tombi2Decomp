@@ -7376,7 +7376,63 @@ void func_801211B0(u8 *a)
     func_8004190C(a);
 }
 
-INCLUDE_ASM("asm/a07/nonmatchings/a07", func_801214AC);
+typedef struct { s16 p0, x, p1, y, p2, z; } Pos_14ac;
+extern u8 *D_800E7EB8;
+
+s32 func_801214AC(u8 *a)
+{
+    u8 *o = D_1F800214_120a;
+    Pos_14ac v;
+
+    switch (a[0x78]) {
+    case 0:
+        *(s16 *)(a + 0x4A) += 0x180;
+        *(s32 *)(o + 0x30) += *(s16 *)(a + 0x4A) << 8;
+        if (*(s16 *)(o + 0x32) < -0x7D0) {
+            return 0;
+        }
+        *(s32 *)(a + 0x14) = func_80117344(o, 0);
+        *(s16 *)(a + 0x40) = 0;
+        *(s16 *)(a + 0x4A) = -0x880;
+        func_800440E4(D_800E7E80, 2, 4);
+        func_80041768(o, 0xA, 4);
+        a[0x78]++;
+        break;
+    case 1:
+        if (++*(s16 *)(a + 0x40) < 0x3C) {
+            return 0;
+        }
+        a[0x78]++;
+        break;
+    case 2:
+        *(s32 *)(o + 0x30) += *(s16 *)(a + 0x4A) << 8;
+        if (*(s16 *)(o + 0x32) < -0xB21) {
+            *(s16 *)(o + 0x32) = -0xB22;
+            func_800440E4(D_800E7E80, 0x80BE, 4);
+            a[0x78]++;
+        }
+        break;
+    case 3:
+        if (*(u16 *)(D_800E7EB8 + 4) != 2) {
+            return 0;
+        }
+        func_80074810(3, 0);
+        v.x = 0x21AC;
+        v.y = -0xAF0;
+        v.z = 0x3912;
+        func_80070F00(D_1F800214_120a, 1, &v);
+        func_800708B4(1);
+        a[0x78]++;
+        break;
+    case 4:
+        if (func_8007101C(o, 2) != 0) {
+            o[3] = 0;
+            return 1;
+        }
+        break;
+    }
+    return 0;
+}
 
 extern u8 D_8013413C[];
 extern u8 D_8013F780[];
