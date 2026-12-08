@@ -8134,7 +8134,106 @@ void f_InitializeFeedChicksSceneActor(u8 *a) {
     func_800518FC(b);
 }
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_UpdateFeedChicksActorSplinePatrol);
+#define FU(o) M2C_FIELD(a, u16 *, o)
+
+void f_UpdateFeedChicksActorSplinePatrol(u8 *a) {
+    s32 r;
+
+    r = f_AdvanceFeedChicksActorSpline(a);
+    if ((s16)r != 0) {
+        if (--FH(0x40) == 0) {
+            if (a[1] != 0) {
+                func_80074590(0x95, 0, 0);
+            }
+            FH(0x40) = (func_8009A450() & 7) + 5;
+        }
+        switch (FH(0x60)) {
+        case 3:
+        case 8:
+        case 12:
+        case 16:
+            a[0] = 1;
+            break;
+        case 5:
+        case 10:
+        case 14:
+        case 18:
+            a[0] = 2;
+            break;
+        }
+    }
+    switch (a[6]) {
+    case 0:
+        f_UpdateFeedChicksActorTilt(a, (s16)r, 0);
+        if (FH(0x60) == FH(0x6C) - 1 && FH(0x62) == 0) {
+            if (FH(0x70) != 0) {
+                FH(0x70) = 0;
+                break;
+            }
+            switch (FH(0x6C)) {
+            case 9:
+            case 13:
+                a[0x2A] = 1;
+                FH(0x6E) = 0x101;
+                break;
+            case 4:
+            case 17:
+                a[0x2A] = 0xA;
+                FH(0x6E) = 0xA0A;
+                break;
+            }
+            FH(0x66) = f_ResolveFeedChicksActorFacingAngle(a, 0);
+            FH(0x50) = f_GetFeedChicksActorTurnStep(a, 2);
+            a[6]++;
+        }
+        break;
+    case 1:
+        f_UpdateFeedChicksActorTilt(a, (s16)r, 1);
+        if ((s16)f_AdvanceFeedChicksActorTurn(a) != 0) {
+            func_80077CFC(a, D_8014E1A4, 2, 8);
+            FU(0x66) &= 0xFFF;
+            FU(0x56) = FU(0x66);
+            a[6]++;
+        }
+        break;
+    case 2:
+        func_80076D68(a);
+        func_80076D68(a);
+        f_UpdateFeedChicksActorTilt(a, (s16)r, 2);
+        if (FH(0x60) == FH(0x6C) && FH(0x62) == 0) {
+            a[5] = 1;
+            a[6] = 0;
+        }
+        break;
+    case 3:
+        if (FH(0x42) != 0) {
+            func_80076D68(a);
+            func_80076D68(a);
+        }
+        if ((s16)f_AdvanceFeedChicksActorTurn(a) != 0) {
+            func_80077CFC(a, D_8014E1A4, 1, 8);
+            FU(0x66) &= 0xFFF;
+            FU(0x56) = FU(0x66);
+            switch (FH(0x6C)) {
+            case 4:
+                FH(0x6C) = 0xD;
+                break;
+            case 9:
+                FH(0x6C) = 0x11;
+                break;
+            case 13:
+                FH(0x6C) = 4;
+                break;
+            case 17:
+                FH(0x6C) = 9;
+                break;
+            }
+            FH(0x40) = (func_8009A450() & 7) + 3;
+            a[6] = 0;
+        }
+        break;
+    }
+}
 
 #define FU(o) M2C_FIELD(a, u16 *, o)
 
