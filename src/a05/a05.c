@@ -2286,7 +2286,53 @@ void f_SpawnKujaraSummitSceneActorsFromPlacementTable(u8 *a, s32 mode)
     } while (e[0] != 0xFF);
 }
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", f_UpdateKujaraSummitSceneController);
+extern u8 D_800BF839;
+
+void f_UpdateKujaraSummitSceneController(u8 *a) {
+    u8 *g;
+    u8 *p;
+    u8 *h;
+
+    switch (a[4]) {
+    case 0:
+        a[4] = 1;
+        f_SpawnKujaraSummitSceneActorsFromPlacementTable(a, 0);
+        func_8004D8D8(8, 0);
+        func_801350B4();
+        func_80136434();
+        func_800752B4(0);
+        {
+            u8 *g0 = D_800BF808;
+            if (g0[0xE] != 0 && g0[0xF] == 2) {
+                a[3] = g0[0xF] + 1;
+                f_SpawnKujaraSummitSceneActorsFromPlacementTable(a, 3);
+                a[5] = 3;
+            }
+        }
+        func_80075D24(0x1FFF);
+        break;
+    case 1:
+        if (func_80026AD0(a) != 0) {
+            f_SpawnKujaraSummitSceneActorsFromPlacementTable(a, a[3]);
+        }
+        p = D_800E7E80;
+        g = D_800BF808;
+        if (g[0xE] != 0 && g[0xF] == 0 && *(s16 *)(p + 0x36) >= 0x3297) {
+            *(s16 *)(p + 0x36) = 0x3296;
+        }
+        h = (u8 *)&D_800BF870;
+        if (h[0x155] == 3 && D_800BF839 != 0) {
+            h[0x155] = 4;
+        }
+        func_80026A68(a);
+        break;
+    case 2:
+        break;
+    case 3:
+        func_8007ADD0(a);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/a05/nonmatchings/a05", func_801121AC);
 
