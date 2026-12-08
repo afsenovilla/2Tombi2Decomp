@@ -2449,7 +2449,97 @@ void f_SpawnWaterTempleWaterEntryEffectsAtActor(u8 *a)
     func_80074590(7, 0, 0);
 }
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", f_ApplyWaterTempleInteriorEntryState);
+extern u8 D_800E806C;
+extern u8 D_800E8001;
+extern u8 D_800BF8AF;
+extern s32 D_1F800184;
+extern u8 D_1F80019C;
+extern u16 D_1F800210;
+void func_80114C78(void);
+#define PH(o) (*(s16 *)(p + (o)))
+
+void f_ApplyWaterTempleInteriorEntryState(void) {
+    u8 *p;
+    u8 *g;
+    u8 *gs;
+
+    D_800E806C = 0x80;
+    p = D_800E7E80;
+    if (p[0x181] != 0) {
+        func_80054198(p);
+        D_800E7E80[0] = 7;
+        p[0x181] = 1;
+        p[5] = 0x2C;
+        D_800BF80E = 0;
+    } else {
+        func_80054198(p);
+        p[5] = 0x24;
+    }
+    g = D_800BF808;
+    p[6] = 0;
+    g[0xE] = 1;
+    D_1F800184 = 0;
+    p[0x16B] = 0;
+    D_1F800210 = MEMBER_AT(u16, p, 0x140);
+    switch (g[0xF]) {
+    case 0:
+        PH(0x2E) = 0x1FFB;
+        PH(0x36) = 0x2E3E;
+        break;
+    case 1:
+        p[0x16B] = 8;
+        PH(0x2E) = 0x1A5A;
+        PH(0x36) = 0x294E;
+        break;
+    case 2:
+        if (D_800E8001 == 0) {
+            PH(0x2E) = 0x2C0D;
+            PH(0x36) = 0x159B;
+        }
+        break;
+    case 4:
+        if (D_800BF8AF != 0) {
+            D_1F80019C = 3;
+            func_80044BD4(func_80114C78, 0x1C, 0, 3);
+            D_1F80019C = 0;
+        }
+        break;
+    case 6:
+        D_1F80019C = 3;
+        func_80044BD4(func_80114C78, 0x20, 0, 3);
+        D_1F80019C = 0;
+        break;
+    case 5:
+        p[6] = 5;
+        p[0x16B] = 8;
+        D_1F80019C = 3;
+        func_80044BD4(func_80114C78, 0x18, 0, 3);
+        D_1F80019C = 0;
+        break;
+    case 7:
+        if (D_800BF870.pad1[0] != 0x10) {
+            PH(0x2E) = 0x3680;
+            PH(0x36) = 0x15E4;
+        }
+        D_1F80019C = 3;
+        func_80044BD4(func_80114C78, 0x18, 0, 3);
+        D_1F80019C = 0;
+        break;
+    case 9:
+        gs = (u8 *)&D_800BF870;
+        if (gs[1] != 0x13) {
+            PH(0x2E) = 0x3328;
+            PH(0x36) = 0x1CD0;
+        } else {
+            gs[1] = 0x12;
+        }
+        D_1F80019C = 3;
+        func_80044BD4(func_80114C78, 0x1E, 0, 3);
+        D_1F80019C = 0;
+        break;
+    }
+    func_80074F24(*(u8 *)&D_800BF870);
+}
 
 extern u8 D_800BF808_399c[];
 extern u8 D_800BF817_399c;
@@ -3015,7 +3105,6 @@ void func_80114A70(u8 *a)
 }
 
 extern u8 D_800BF871;
-extern u8 D_1F80019C;
 void func_80114CB8();
 void func_80114B90(void)
 {
@@ -8514,7 +8603,6 @@ void f_UpdateEvilWaterPigPlateActor(u8 *a)
     }
 }
 
-extern u8 D_800E8001;
 extern u8 D_800BF818;
 void func_80125D88(u8 *a)
 {
