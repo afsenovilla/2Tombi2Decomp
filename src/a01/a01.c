@@ -3556,7 +3556,46 @@ void f_UpdatePipeAreaInteriorSceneryAssemblyActor(u8 *a) {
     }
 }
 
-INCLUDE_ASM("asm/a01/nonmatchings/a01", func_801139D4);
+void func_801139D4(u8 *a)
+{
+    u8 *o;
+    s32 v;
+    s32 x;
+
+    switch (a[4]) {
+    case 0:
+        a[4] = 1;
+        v = D_800ECF80;
+        a[0xD] = 1;
+        a[0xB] = 0x10;
+        W(a, 0x3C) = v;
+        H(a, 0x5C) = 0;
+        a[0x47] = 0;
+        H(a, 0x5A) = 0;
+        a[8] = 0xF0;
+        func_80077B38(a, D_80139294_2487, 0);
+        break;
+    case 1:
+        o = P(a, 0x10);
+        a[1] = o[1];
+        if (a[1] != 0) {
+            x = (func_80083F50(H(o, 0x56)) * 150) >> 12;
+            v = func_80083E80(H(o, 0x56));
+            H(a, 0x2E) = U(o, 0x2E) + x;
+            H(a, 0x32) = U(o, 0x32) - 0x50;
+            H(a, 0x36) = U(o, 0x36) + (-(v * 150) >> 12);
+            func_80077B5C(a);
+            if (o[4] >= 2) {
+                a[4] = 3;
+            }
+        }
+        break;
+    case 2:
+    case 3:
+        func_8007A624(a);
+        break;
+    }
+}
 
 void func_80113B40(u8 *a)
 {
