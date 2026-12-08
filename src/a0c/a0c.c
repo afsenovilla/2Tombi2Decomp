@@ -3824,7 +3824,39 @@ void func_80113020(u8 *a)
 
 INCLUDE_ASM("asm/a0c/nonmatchings/a0c", func_8011353C);
 
-INCLUDE_ASM("asm/a0c/nonmatchings/a0c", func_801135E0);
+#define P(p, o) (*(u8 **)((u8 *)(p) + (o)))
+extern s32 func_8009A450();
+extern s32 func_8002B278();
+
+void func_801135E0(u8 *a) {
+    s32 r;
+    switch (a[4]) {
+    case 0:
+        a[4] = 1;
+        a[7] = 0;
+        W(a, 0x34) = W(a, 0x38);
+        a[6] = (func_8009A450() >> 10) + 0x12;
+    case 1:
+        a[7] += func_8009A450() >> 9;
+        r = func_8002B278(a);
+        if ((s8)a[7] < 0) {
+            a[7] += 0x80;
+            break;
+        }
+        if ((W(a, 0x34) = W(a, 0x38)) == 0) {
+            a[4] = 2;
+            break;
+        }
+        if ((s16)r == 0) {
+            func_80031780(a);
+        }
+        break;
+    case 2:
+    case 3:
+        func_8007A624(a);
+        break;
+    }
+}
 
 void func_801136D8(u8 *a)
 {
