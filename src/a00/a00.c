@@ -1658,7 +1658,59 @@ void f_EnforceA00TombaBoundsAndInteriorExit(u8 *a) {
     }
 }
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_ResolveTombaType13ActorContact);
+extern u8 D_800BF841;
+
+void f_ResolveTombaType13ActorContact(u8 *a, u8 *b)
+{
+    s32 r;
+    s32 t, u;
+
+    if (U(a, 0x17E) & 0x200) {
+        return;
+    }
+    if (D_800BF841 != 0) {
+        return;
+    }
+    r = func_8001F40C(a, b, 1);
+    if (r < 0) {
+        return;
+    }
+    D_1F800182_5650 = 0;
+    if (b[0] == 1) {
+        if (a[0x144] == 1 && r < 2) {
+            if (H_f12c(a, 0x17E) & 0x8000) {
+                func_8001F830(a, b);
+            } else {
+                func_8001FDB4(b, -0x7FFE, 3, 0x20);
+            }
+        } else {
+            t = (func_80083F50(D_1F80009C) * (H_f12c(a, 0x80) + H_f12c(b, 0x80))) >> 12;
+            u = func_80083E80(D_1F80009C) * (H_f12c(a, 0x80) + H_f12c(b, 0x80));
+            U(a, 0x2E) = U(b, 0x2E) + t;
+            U(a, 0x36) = U(b, 0x36) - (u >> 12);
+        }
+    } else {
+        if (D_1F800137 != 0) {
+            return;
+        }
+        if (a[0] & 6) {
+            return;
+        }
+        if (a[0x144] >= 2) {
+            return;
+        }
+        if (func_80077768(H_f12c(a, 0x56), (s16)D_1F80009C, 0) != 0) {
+            a[0x2B] = D_1F80009C >> 4;
+        } else {
+            a[0x2B] = (D_1F80009C + 0x800) >> 4;
+        }
+        a[4] = 2;
+        a[5] = 2;
+        a[0] = 3;
+        a[6] = 0;
+        H_f12c(a, 0x172) = 0x78;
+    }
+}
 
 extern u8 D_1F800253;
 
@@ -15009,7 +15061,6 @@ done:
     }
 }
 
-extern u8 D_800BF841;
 extern u8 D_800E806E;
 extern u16 D_1F8000D6;
 void f_OpenEvilPigDoor(u8 *a) {
