@@ -30860,7 +30860,127 @@ u8 *func_8007413C(u8 *a)
     return p;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_HandleAdventurersChestActor);
+s32 f_TestAndQueueActorForRender();
+u8 *f_SpawnResidentMessageActor(s32 variant, s32 idx);
+extern u8 src_TimeStopped;
+extern u8 src_UsingItem;
+extern u8 src_EventAdventurersChest;
+extern u16 D_800A4CEC[];
+extern s16 D_800A4CF8[];
+extern u32 D_800A4D04[];
+extern u32 src_TotalAP;
+
+void f_HandleAdventurersChestActor(u8 *a)
+{
+    s16 pos[6];
+    u8 *r;
+    u8 *o;
+    u8 *c;
+    u8 *r_f;
+    __typeof__(D_800A4CEC[a[3]]) rs_l0;
+
+    switch (a[4]) {
+    case 0:
+        if (src_TimeStopped != 0) {
+            a[4] = 3;
+            break;
+        }
+        if (f_InitializeSinglePartActorModel(a, 1, 0x18) != 0) {
+            break;
+        }
+        *(s16 *)(a + 0x80) = 0x140;
+        *(s16 *)(a + 0x82) = 0x280;
+        *(s16 *)(a + 0x84) = 0x15E;
+        *(s16 *)(a + 0x86) = 0x15E;
+        a[0] = 1;
+        a[0x2B] = 0;
+        *(s16 *)(a + 0x54) = 0;
+        a[4]++;
+        o = a;
+        rs_l0 = D_800A4CEC[a[3]];
+        *(s16 *)(o + 0x58) = 0;
+        *(s16 *)(o + 0x56) = rs_l0;
+        f_UpdateActorUnscaledModelTransforms(o);
+        break;
+    case 1:
+        f_TestAndQueueActorForRender(a);
+        switch (a[5]) {
+        case 0x63:
+            src_UsingItem = 0;
+            a[0] = 1;
+            a[5] = 0;
+        case 0:
+            if (a[0x2B] == 3) {
+                r = f_SpawnResidentMessageActor(D_800A4CF8[a[3]], 0);
+                *(u8 **)(a + 0x14) = r;
+                if (r != NULL) {
+                    if (src_EventAdventurersChest == 0) {
+                        a[5]++;
+                        f_StartEvent(0x39);
+                    } else {
+                        a[5] += 2;
+                    }
+                }
+                src_UsingItem = 1;
+            }
+            break;
+        case 1:
+            r_f = (u8 *)f_IsEventPresentationComplete();
+            goto test;
+        case 2:
+            if (g_ButtonsPressedThisFrame & D_1F800174_de41) {
+                a[5] = 3;
+            }
+            break;
+        case 3:
+            o = *(u8 **)(a + 0x14);
+            if (o[4] < 2) {
+                o[4] = 2;
+                *(u8 **)(a + 0x14) = NULL;
+            }
+            if (src_TotalAP < D_800A4D04[a[3]]) {
+                a[0] = 2;
+                a[5] = 0x63;
+                break;
+            }
+            r_f = func_8007413C(a);
+            *(u8 **)(a + 0x14) = r_f;
+        test:
+            if (r_f != NULL) {
+                a[5]++;
+            }
+            break;
+        case 4:
+            if ((*(u8 **)(a + 0x14))[4] >= 2) {
+                a[0] = 2;
+                a[4] = 3;
+                pos[1] = *(u16 *)(a + 0x2E);
+                pos[3] = *(u16 *)(a + 0x32) - *(s16 *)(a + 0x84) / 2;
+                pos[5] = *(u16 *)(a + 0x36);
+                f_SpawnEffectTemplateInstances(*(void **)(*(u8 **)(a + 0xC0) + 0x40), pos, 0x800, 0x18);
+                f_PlaySoundEffect(0xC, 0, 0);
+                f_SpawnEffectTemplateInstances(*(void **)(*(u8 **)(a + 0xC0) + 0x40), pos, 0x800, 8);
+                f_PlaySoundEffect(0xC, 0, 0);
+                f_UpdateEvent(0x39);
+                c = src_CurrentArea;
+                c[0x1B3] |= 1 << a[3];
+                if (c[0x7E] == 0) {
+                    f_StartEvent(0x3A);
+                } else if (c[0x1B3] == 0x1F) {
+                    f_UpdateEvent(0x3A);
+                }
+            }
+            break;
+        }
+        a[0x2B] = 0;
+        break;
+    case 2:
+        break;
+    case 3:
+        f_DestroyActor(a);
+        break;
+    }
+}
 
 typedef struct { u8 type; u8 a; u8 b; u8 c; s8 d; u8 e; s8 vol; u8 pad; } SfxDef_4D18;
 extern SfxDef_4D18 D_800A4D18[];
