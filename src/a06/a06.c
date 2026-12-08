@@ -11994,7 +11994,67 @@ INCLUDE_ASM("asm/a06/nonmatchings/a06", f_RunTreasureHouseGuardIntroSequence);
 
 INCLUDE_ASM("asm/a06/nonmatchings/a06", func_8013203C);
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", f_RunTreasureHouseGuardGhostDamageSequence);
+extern u8 D_8014DAF8[];
+static inline u8 *GS_256c(void)
+{
+    return (u8 *)&D_800BF870;
+}
+
+void f_RunTreasureHouseGuardGhostDamageSequence(u8 *a)
+{
+    u8 *g;
+
+    switch (a[6]) {
+    case 0:
+        a[6]++;
+        if (a[0xBF] == 0) {
+            func_80077CFC(a, D_8014DAF8, 8, 1);
+        } else {
+            func_80077CFC(a, D_8014DAF8, 0xD, 1);
+        }
+        a[0x5E] = 0;
+        func_80074590(0x93, 0, 0);
+        if (D_800E7FEE != 0) {
+            if (++GS_256c()[0x1AC] >= 3) {
+                D_1F800137 = 2;
+                D_800BF841 = 1;
+                func_8006E1C0(8);
+                func_8006CBA8(a + 0x2C);
+            }
+        }
+        break;
+    case 2:
+        if (D_800BF870.pad1[0x1AB] >= 3) {
+            a[6]++;
+            func_80077CFC(a, D_8014DAF8, 3, 1);
+        } else {
+            a[4] = 1;
+            a[5] = 1;
+            a[6] = 0;
+            a[0] = 1;
+        }
+        break;
+    case 3:
+        if (D_800E806E != 3) {
+            break;
+        }
+    case 1:
+        if (a[0x79] == 1) {
+            a[6]++;
+        }
+        break;
+    case 4:
+        *(s16 *)(a + 0xB8) -= 0x100;
+        *(s16 *)(a + 0xBA) += 0x20;
+        *(s16 *)(a + 0xBC) -= 0x100;
+        if (*(u16 *)(a + 0xB8) < 0x81) {
+            a[4] = 3;
+            GS_256c()[0x1AC]++;
+            func_80042354(1, 2);
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/a06/nonmatchings/a06", f_UpdateTreasureHouseGuardActor);
 
