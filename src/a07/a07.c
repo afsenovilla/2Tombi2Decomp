@@ -3386,7 +3386,35 @@ void func_80117048(void *arg0) {
     M2C_FIELD(arg0, s16 *, 0x56) = -0x400;
 }
 
-INCLUDE_ASM("asm/a07/nonmatchings/a07", func_8011709C);
+void func_8011709C(u8 *a) {
+    u8 *s = D_800BF808;
+    if (s[0xE] == 0) {
+        return;
+    }
+    if (s[0xF] != 6) {
+        return;
+    }
+    func_8007703C(a);
+    switch (a[6]) {
+    case 0:
+        if (D_800BFA2C == 1) {
+            func_80074590(0x85, 0, 0);
+            a[6]++;
+        }
+        break;
+    case 1:
+        H(a, 0x56) -= 0x40;
+        if (H(a, 0x56) < -0xA40) {
+            D_800BFA2C = 2;
+            H(a, 0x56) = -0xA00;
+            a[6]++;
+        }
+        break;
+    }
+    if (a[1] != 0) {
+        func_800517F8(a);
+    }
+}
 
 void func_80116B88();
 u8 *func_8011718C(void *a0)
