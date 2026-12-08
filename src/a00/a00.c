@@ -10135,7 +10135,84 @@ void f_InitializeCarriedChickActor(u8 *a)
     a[0x5E] = 0;
 }
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_UpdateCarriedChickFlight);
+typedef struct {
+    u8 pad[0xC0];
+    u8 *parts[4];
+} ChickParent;
+#define PAR(p) (*(ChickParent **)((u8 *)(p) + 0x10))
+s32 f_UpdateCarriedChickCollision(u8 *a);
+
+void f_UpdateCarriedChickFlight(u8 *a)
+{
+    s32 r;
+    s32 ang;
+    u8 *c;
+    ChickParent *b;
+    s32 i;
+
+    f_UpdateCarriedChickMotion(a);
+    r = ((s32 (*)())f_ResolveCarriedChickSurfaceContact)(a);
+    a[0x29] = r;
+    if (a[0x5E] == 3) {
+        H_f12c(P(a, 0xC0), 2) = 0;
+        i = a[0x5F] + 2;
+        b = PAR(a);
+        c = b->parts[i];
+        c[0x3E] |= 0x40;
+        a[5] = 2;
+        goto clear;
+    }
+    if (a[0x2B] != 0) {
+        f_InitializeCarriedChickFlightVelocity(a);
+    clear:
+        a[6] = 0;
+        a[7] = 0;
+        return;
+    }
+    switch (a[6]) {
+    case 0:
+        if (f_UpdateCarriedChickCollision(a) != 0) {
+            b = PAR(a);
+            H_f12c(a, 0x4A) = func_80083E80(H_f12c(b->parts[1], 8)) >> 4;
+            a[6]++;
+        }
+        break;
+    case 1:
+        if (r & 0xFF) {
+            b = PAR(a);
+            ang = H_f12c(b->parts[1], 8);
+            H_f12c(a, 0x4A) = func_80083E80(ang) >> 4;
+            if (ang < 0x800) {
+                H_f12c(a, 0x44) += 0x100;
+                if (H_f12c(a, 0x44) > 0x1000) {
+                    H_f12c(a, 0x44) = 0x1000;
+                }
+            } else {
+                H_f12c(a, 0x44) -= 0x100;
+                if (H_f12c(a, 0x44) < -0x1000) {
+                    H_f12c(a, 0x44) = -0x1000;
+                }
+            }
+            if (H_f12c(a, 0x44) > 0) {
+                a[0x5F] = 0;
+            } else if (H_f12c(a, 0x44) < 0) {
+                a[0x5F] = 1;
+            }
+        }
+        break;
+    }
+    if ((u32)(U(a, 0x54) - 0x400) > 0x800) {
+        H_f12c(P(a, 0xC0), 2) = 0;
+    } else {
+        H_f12c(P(a, 0xC0), 2) = (u32)(func_80083F50(H_f12c(a, 0x54)) * 5) >> 9;
+        if (H_f12c(P(a, 0xC0), 2) < 0) {
+            H_f12c(P(a, 0xC0), 2) = -H_f12c(P(a, 0xC0), 2);
+        }
+    }
+    if (H_f12c(a, 0x60) != 0) {
+        func_8006CBA8(a + 0x2C);
+    }
+}
 
 INCLUDE_ASM("asm/a00/nonmatchings/a00", f_DeliverCarriedChickToNest);
 
