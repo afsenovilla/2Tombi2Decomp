@@ -3178,7 +3178,46 @@ void func_80116634(PartsOwner *a)
 
 INCLUDE_ASM("asm/a07/nonmatchings/a07", func_80116764);
 
-INCLUDE_ASM("asm/a07/nonmatchings/a07", func_80116A0C);
+void func_80116A0C(u8 *a) {
+    s16 v[6];
+    u8 *t = D_800E7E80;
+    switch (a[5]) {
+    case 0:
+        H(a, 0x40) = 0xC;
+        a[5]++;
+    case 1:
+        if (--H(a, 0x40) != -1) {
+            return;
+        }
+        a[5]++;
+        break;
+    case 2:
+        func_8004BD64(a, 0, W_d1fb(t, 0xDC), W_d1fb(t, 0xD0), 0);
+        UH(a, 0x32) -= 0x20;
+        if (P(a, 0x10)[0xBF] != 0) {
+            H(a, 0x40) = 0x10;
+            a[5]++;
+        }
+        break;
+    case 3:
+        if (--H(a, 0x40) == -1) {
+            a[5]++;
+            func_80074590(2, 0xE, 0);
+        }
+        UH(a, 0x32) += 0xA;
+        break;
+    case 4:
+        a[4] = 3;
+        P(a, 0x10)[0xBF] = 0;
+        v[1] = 0x222E;
+        v[3] = -0xA00;
+        v[5] = 0x277E;
+        func_8003116C(0x802, v, -0x32);
+        func_80074590(0x38, 5, 0);
+        break;
+    }
+    a[1] = 1;
+}
 
 extern u8 D_800BFA3C;
 extern s32 D_800ECF80_d353;
