@@ -1517,7 +1517,63 @@ void f_ResolveTombaClass5ActorContacts(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_PrepareTombaCollisionFrame);
+extern u8 src_StartMenuIndex[];
+extern s16 D_8009D16C[][4];
+extern u8 D_800BF841;
+extern s32 D_1F800094_b6b7;
+extern s32 D_1F800090_e8ac;
+extern s16 D_1F80018E_814b;
+
+void f_PrepareTombaCollisionFrame(u8 *a) {
+    s16 *e;
+    s32 d; s16 top;
+    s32 w; s32 v; u8 *m; s32 k;
+
+    if (a[0x29] & 0x80) {
+        D_1F800094_b6b7 = 1;
+        D_1F800098_bca3 = 1;
+    } else {
+        D_1F800094_b6b7 = 0;
+        D_1F800098_bca3 = a[0x29];
+    }
+    D_1F800253 &= 3;
+    a[0x60] = 0;
+    a[0x29] = 0;
+    if (!(a[0x5F] & 4)) {
+        a[0x5F] = 0;
+    }
+    *(s16 *)(a + 0x142) = 0;
+    k = src_StartMenuIndex[0x40];
+    src_StartMenuIndex[0x40] = 0;
+    m = *(u8 **)(a + 0x38);
+    D_1F80018E_814b = 0;
+    D_1F800090_e8ac = k;
+    e = D_8009D16C[*(u16 *)(m + 4) >> 8];
+    if (*(s16 *)(a + 0x17E) >= 0) {
+        *(s16 *)(a + 0x80) = e[0];
+        *(s16 *)(a + 0x82) = e[1];
+        *(s16 *)(a + 0x84) = e[2];
+        *(s16 *)(a + 0x86) = e[3];
+    } else {
+        *(s16 *)(a + 0x80) = e[0] / 2;
+        *(s16 *)(a + 0x82) = e[1] / 2;
+        *(s16 *)(a + 0x84) = e[2] / 2;
+        *(s16 *)(a + 0x86) = e[3] / 2;
+    }
+    if (D_800BF841 == 0 && a[0x78] != 0 && a[0x78] != 3) {
+        u8 *o = *(u8 **)(a + 0x10);
+        d = *(u16 *)(o + 0x32) - *(u16 *)(a + 0x32) + (*(u16 *)(o + 0x86) - *(u16 *)(o + 0x84));
+        top = d;
+        if (*(s16 *)(a + 0x17E) >= 0) {
+            w = *(u16 *)(a + 0x86) - *(u16 *)(a + 0x84);
+            *(s16 *)(a + 0x86) = d + w;
+        } else {
+            w = (*(s16 *)(a + 0x86) - *(s16 *)(a + 0x84)) / 2;
+            *(s16 *)(a + 0x86) = d + w;
+        }
+        *(s16 *)(a + 0x84) = top;
+    }
+}
 
 extern s8 *D_800ECF68;
 extern u8 D_80017FE8[];
@@ -2494,7 +2550,6 @@ typedef struct { u8 pad[0x232]; u8 f; } WqsSp;
 typedef struct { u8 pad[0x22]; u8 list[10]; } WqsHud;
 extern u8 D_1F800232;
 extern WqsEnt D_8009D284[];
-extern u8 src_StartMenuIndex[];
 extern u8 src_StoredEquippedWeapon;
 extern u8 src_EquippedWeapon;
 extern u8 D_800BF80F_fcc6;
@@ -3513,7 +3568,6 @@ typedef struct {
     u16 pad2;
 } PdsPolyFT4;
 extern void *D_800BF544;
-extern s32 D_1F800090_e8ac;
 extern s8 D_1F80008C[];
 u32 *f_DrawProjectedSpriteDefinitionStream(u32 *def, u32 cb)
 {
