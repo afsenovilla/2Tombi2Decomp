@@ -368,7 +368,75 @@ void func_8010ABA0(u8 *a, u8 *b) {
     H(a, 0x172) = 0x78;
 }
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8010AD64);
+extern s8 D_1F800182[];
+extern void *D_1F800080;
+extern u8 **D_1F800140;
+extern u8 D_1F800146;
+extern u8 **D_1F80014C;
+extern u8 D_1F800152;
+extern u8 D_800E7E80[];
+#define CNT (*(u8 *)D_1F800182)
+
+void *func_8010AD64(void) {
+    u8 **m = D_1F800140;
+    u8 **m2;
+    u8 *o;
+    u8 *e = D_800E7E80;
+    void *r;
+    u8 k;
+    D_1F800080 = 0;
+    CNT = D_1F800146;
+    while (CNT != 0) {
+        o = *m;
+        CNT--;
+        m++;
+        if ((o[0] & 1) && o[0xC] == 9) {
+            k = o[2];
+            if ((u8)(k - 0x23) < 3) {
+                if (func_8002300C(e, o, *(s16 *)(o + 0x80) * 3) != 0) {
+                    do {
+                        do {
+                            CNT = 0;
+                            D_1F800080 = o;
+                            o[0x2B] = 2;
+                        } while (0);
+                    } while (0);
+                }
+            } else if (k == 6) {
+                if (func_8002300C(e, o, (*(s16 *)(o + 0x80) * 35) / 10) != 0) {
+                    CNT = 0;
+                    D_1F800080 = o;
+                    o[0x2B] = 2;
+                }
+            } else if (k == 1 || k == 0x17) {
+                if (func_8002300C(e, o, *(s16 *)(o + 0x80) * 3) != 0) {
+                    CNT = 0;
+                    D_1F800080 = o;
+                    o[0x2B] = 2;
+                }
+            }
+        }
+    }
+    r = D_1F800080;
+    if (r == 0) {
+        m2 = D_1F80014C;
+        CNT = D_1F800152;
+        while (CNT != 0) {
+            o = *m2;
+            CNT--;
+            m2++;
+            if ((o[0] & 1) && o[2] == 0x32) {
+                if (func_8002300C(e, o, *(s16 *)(o + 0x80)) != 0) {
+                    D_1F800080 = o;
+                    CNT = 0;
+                    o[0x2B] = 2;
+                }
+            }
+        }
+        r = D_1F800080;
+    }
+    return r;
+}
 
 #define F16(p, o) M2C_FIELD(p, s16 *, o)
 #define FU16(p, o) M2C_FIELD(p, u16 *, o)
@@ -653,10 +721,6 @@ void func_8010BCB8(u8 *a, u8 *b, u8 *c)
     D_1F800182_5650 = 0;
 }
 
-extern u8 **D_1F80014C;
-extern u8 D_1F800152;
-extern u8 **D_1F800140;
-extern u8 D_1F800146;
 u8 func_8010BE54(u8 *a, s32 f)
 {
     u8 **l;
@@ -969,7 +1033,6 @@ void func_8010D490(u8 *a)
 
 INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8010D720);
 
-extern s8 D_1F800182[];
 extern u8 *D_800F2738;
 /* func_8010EC7C, inlined */
 static inline void func_8010EC7C_inl(s32 arg0, u8 *arg1) {
@@ -1044,7 +1107,6 @@ INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8010DDAC);
 
 INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8010E240);
 
-extern void *D_1F800080;
 extern s32 D_1F80008C;
 u8 *func_8010E36C(u8 *a)
 {
@@ -1271,7 +1333,6 @@ void func_8010EDA8(void *arg0, void *arg1) {
 
 INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8010EE08);
 
-extern u8 D_800E7E80[];
 void f_UpdateReturnedKujaraActor();
 extern u8 D_1F800207_9c67;
 void f_UpdateKujaraSummitMechanismActor();
