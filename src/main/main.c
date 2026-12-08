@@ -9286,7 +9286,76 @@ void f_UpdatePauseMenuHelpTab(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_DrawPauseMenuHelpTab);
+typedef struct { u8 a; u8 pad; u16 x; u16 w; s16 res; } HelpE;
+extern HelpE D_800A280C[];
+extern s16 D_800A283C[];
+
+void f_DrawPauseMenuHelpTab(u8 *a)
+{
+    u8 q[4];
+    s16 r[4];
+    s32 i;
+    s32 dx;
+    s32 dy;
+    s32 c;
+    s32 c2;
+    s8 t1, t2;
+
+    t1 = a[0xF];
+    t2 = a[0x13];
+    c = a[0x17];
+    *(s16 *)(q + 2) = 0;
+    r[3] = 0;
+    dx = t1;
+    dy = t2;
+    q[1] = c + 7;
+    r[1] = dy + 0xC;
+    for (i = 2; i < 6; i++) {
+        q[0] = D_800A280C[i].a;
+        r[0] = D_800A280C[i].x + dx;
+        r[2] = D_800A280C[i].w;
+        f_DrawPackedUiQuadFrame(r, D_80017334_ae99[D_800A280C[i].res], *(void **)(a + 4), q);
+    }
+    if (a[8] != 3) {
+        return;
+    }
+    if (a[9] == 0) {
+        q[1] = c;
+        r[3] = 0;
+        r[1] = dy + 0xC;
+        for (i = 0; i < 2; i++) {
+            q[0] = D_800A280C[i].a;
+            r[0] = D_800A280C[i].x + dx;
+            r[2] = D_800A280C[i].w;
+            f_DrawPackedUiQuadFrame(r, D_80017334_ae99[D_800A280C[i].res], *(void **)(a + 4), q);
+        }
+    } else {
+        q[1] = c;
+        q[0] = 0;
+        r[1] = a[0x1C] * 24 + 0x40;
+        *(s32 *)&r[2] = 0;
+        for (i = 0, dy = (s32)D_80017334_ae99; i < 2; i++) {
+            r[0] = 0x59 + i * 0x88;
+            f_DrawPackedUiQuadFrame(r, ((void **)dy)[(s16)(0x66 + i)], *(void **)(a + 4), q);
+        }
+    }
+    for (i = 0; i < 5; i++) {
+        if (i >= a[0x23]) {
+            break;
+        }
+
+        f_DrawTallMenuText(0x18, (s16)(0x38 + i * 0x18), 0, D_800A3AC4[f_GetUnlockedPauseMenuHintIndex(a[0x1E] + i) + 1], (s16)c);
+    }
+    if (a[0x1E] != 0) {
+        f_DrawPauseMenuScrollUpArrow(a, c);
+    }
+    if (a[0x1E] + 5 < a[0x23]) {
+        f_DrawPauseMenuScrollDownArrow(a, c);
+    }
+    do {
+    f_DrawPauseMenuControlLegend(a, D_800A283C, c + 7);
+    } while (0);
+}
 
 s32 func_80039E80(u8 *s, u8 *p)
 {
