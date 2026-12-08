@@ -11542,7 +11542,43 @@ void f_LoadGameplayOverlayAndResolveEntry(void **out, s32 i)
     out[1] = GetGp();
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", func_8004514C);
+extern s32 D_1F800228;
+extern s32 D_1F80022C;
+extern s32 D_800BE0F0_7eba[];
+extern s32 D_800ECF58_f9d8[];
+
+void func_8004514C(void)
+{
+    s32 *p = D_800BE0F0_7eba;
+    s32 s;
+    u32 *q;
+    u32 *r;
+    s32 i;
+    s32 n;
+    u32 a;
+    u32 w;
+
+    ((s32 (*)())f_ReadDiscBytesFromSector)((void *)0x80157000, p[8], p[9]);
+    f_LoadCurrentAreaIndexAndImages();
+    q = D_800EF478_cd0c;
+    a = q[2];
+    w = a >> 11;
+    s = q[3] - a;
+    ((s32 (*)())f_ReadDiscBytesFromSector)((void *)0x80158000, p[4] + w, s);
+        D_1F800228 = s + 0x80158000;
+        D_800ECF58_f9d8[0x2F] = s + 0x80158000;
+        r = q + 5;
+        n = q[4];
+    for (i = 0; i < n; i++) {
+        w = *r;
+        s = w >> 24;
+        D_800ECF58_f9d8[s] = (w & 0xFFFFFF) + 0x80158000;
+        r++;
+    }
+    D_1F80022C = f_LoadResidentAudioResources((void *)0x80182000);
+    D_1F80019B_a750 = 1;
+    f_TerminateCurrentCooperativeWorker();
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/main", f_LoadResourceChunkIntoGroup);
 
@@ -28329,7 +28365,6 @@ void func_8006F138(u8 *a)
 
 INCLUDE_ASM("asm/main/nonmatchings/main", func_8006F2D0);
 
-extern s32 D_800ECF58_f9d8[];
 void f_StartActorTimedFrameSequence(u8 *actor, u16 **table, s32 index);
 void f_HandleLinkedItemPickup(u8 *a);
 s32 f_InitializeLinkedPickupFromVisualDefinition(u8 *owner, u8 *a, u8 *d, s16 y)
