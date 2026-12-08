@@ -9977,7 +9977,56 @@ void f_UpdateEvilGhostPigPlateActor(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_8012779C);
+extern u8 *D_800BF844_3cf3;
+extern u8 D_800ED058[];
+extern u8 D_800BF822;
+
+s32 func_8012779C(u8 *a)
+{
+    u8 *q;
+    u8 *e;
+
+    switch (a[0x78]) {
+    case 0:
+        q = D_800BF844_3cf3 = func_8006FB0C(a, 0x91);
+        if (q != 0) {
+            *(s16 *)(q + 0x60) = -0x20;
+            *(s16 *)(q + 0x62) = 0x30;
+            q[0x5E] = 1;
+            q[0x5F] |= 1;
+            func_80041718(a, 0xC, 4);
+            a[0x78]++;
+        }
+        break;
+    case 1:
+        if (a[0x79] != 1) {
+            return 0;
+        }
+        func_800440E4(D_800E7E80, 0xCF, 2);
+        a[0x78]++;
+        break;
+    case 2:
+        e = D_800BF808_1760;
+        if (e[6] != 0) {
+            func_80025934(D_800ED058, 0, 0);
+            func_800440E4(D_800E7E80, 2, 4);
+            q = *(u8 **)(e + 0x3C);
+            q[4] = 2;
+            q[5] = 0;
+            q[6] = 0;
+            func_80041718(a, 0x10, 4);
+            a[0x78]++;
+        }
+        break;
+    case 3:
+        func_80025934(D_800ED058, 0, 0);
+        if (!(D_800BF822 & 1)) {
+            return 1;
+        }
+        break;
+    }
+    return 0;
+}
 
 extern u8 D_800BF9D3;
 extern s16 D_800E7FFE;
@@ -10921,7 +10970,6 @@ s32 func_8012A958(u8 *a)
 }
 
 typedef struct { s32 x; union { s32 w; s16 h[2]; } y; s32 z; } V267;
-extern u8 *D_800BF844_3cf3;
 u8 *func_8006FF10();
 #define P_721a(p,o) (*(u8 **)((u8 *)(p) + (o)))
 s32 func_8012AAF0(u8 *a) {
@@ -12960,7 +13008,6 @@ M2C_UNK func_800440E4(M2C_UNK *, M2C_UNK, M2C_UNK);
 M2C_UNK func_8004D650(M2C_UNK, M2C_UNK);
 M2C_UNK func_8004ED0C(M2C_UNK, M2C_UNK);
 extern u8 D_800BF80E;
-extern u8 D_800BF822;
 extern void *D_800BF844;
 s32 func_80137148(u8 *a) {
     u8 *s = D_800BF844;
