@@ -2383,7 +2383,89 @@ s32 f_ClassifyWaterTempleTombaSurfaceContactEffect(u8 *a, u8 *b) {
     return 0;
 }
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", f_UpdateWaterTempleTombaSurfaceContactEffectActor);
+extern u8 D_801418D0[];
+
+void f_UpdateWaterTempleTombaSurfaceContactEffectActor(u8 *a, u8 *t) {
+    s16 pos[6];
+    s32 r;
+    s16 d;
+
+    switch (a[5]) {
+    case 0:
+        if (t[0x181] != 0) {
+            a[5] = 5;
+            break;
+        }
+        r = f_ClassifyWaterTempleTombaSurfaceContactEffect(a, t);
+        if (r == 0) {
+            break;
+        }
+        a[5] = r;
+        if (r == 2) {
+            H(a, 0xE) = 10;
+            break;
+        }
+        d = __builtin_abs(H(t, 0x44));
+        if (d > 0x3800) {
+            d = 0x3800;
+        }
+        H(a, 0xE) = D_801418D0[d >> 11];
+        if (d > 0x800) {
+            a[6] = 0;
+        } else {
+            a[6] = 1;
+        }
+        break;
+    case 1:
+    case 3:
+        if (--H(a, 0xE) == 0) {
+            goto zero;
+        }
+        if (a[6] == 0) {
+            break;
+        }
+        if (__builtin_abs(H(t, 0x44)) > 0x800) {
+            goto zero;
+        }
+        if (t[0x145] == 0) {
+            break;
+        }
+        goto zero;
+    case 2:
+        if (--H(a, 0xE) != 0) {
+            break;
+        }
+    case 4:
+    zero:
+        a[5] = 0;
+        break;
+    case 5:
+        d = __builtin_abs(H(t, 0x44) + H(t, 0x182));
+        if (d > 0x3800) {
+            d = 0x3800;
+        }
+        H(a, 0xE) = D_801418D0[d >> 11];
+        a[5]++;
+    case 6:
+        if (t[0x181] == 0) {
+            goto zero;
+        }
+        if (--H(a, 0xE) != 0) {
+            break;
+        }
+        d = __builtin_abs(H(t, 0x44) + H(t, 0x182));
+        if (d > 0x3800) {
+            d = 0x3800;
+        }
+        H(a, 0xE) = D_801418D0[d >> 11] + 0x10;
+        r = *(u16 *)(t + 0x2E);
+        pos[3] = D_1F80019E;
+        pos[1] = r;
+        pos[5] = H(t, 0x36);
+        func_800312D4(0x909, pos, -10);
+        break;
+    }
+}
 
 void f_HandleWaterTempleTombaSwimmingState(void) {
     ((void (*)())f_UpdateWaterTempleTombaSwimming)();
