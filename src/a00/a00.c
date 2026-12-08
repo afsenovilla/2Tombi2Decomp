@@ -8033,7 +8033,106 @@ void f_HandleFeedChicksSceneActor(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_InitializeFeedChicksSceneActor);
+extern u8 D_8014E1A4[];
+extern u8 D_80149358[];
+extern s16 *D_80149460_90c1[];
+#define FH(o) M2C_FIELD(a, s16 *, o)
+
+void f_InitializeFeedChicksSceneActor(u8 *a) {
+    s32 *g = D_800ECF58_a4fb;
+    s16 *p;
+    u8 *b;
+    s32 t;
+
+    if (func_800519E0(a, 0xF, g[0x68 / 4], D_80149358) != 0) {
+        return;
+    }
+    t = g[0x6C / 4];
+    a[0] = 1;
+    FH(0x80) = 0x78;
+    FH(0x82) = 0xF0;
+    FH(0x84) = 0x28;
+    FH(0x86) = 0x50;
+    FH(0xBC) = 0x1000;
+    FH(0xBA) = 0x1000;
+    FH(0xB8) = 0x1000;
+    a[0xB] = 0;
+    FH(0x70) = 0;
+    M2C_FIELD(a, s32 *, 0x3C) = t;
+    a[4]++;
+    switch (a[3]) {
+    case 0:
+        switch (FH(0x6C)) {
+        case 13:
+            FH(0x70) = 1;
+        case 9:
+            FH(0x6E) = 0x101;
+            break;
+        case 4:
+        case 17:
+            FH(0x6E) = 0xA0A;
+            break;
+        }
+        p = D_80149460_90c1[a[3]];
+        p += 0x21;
+        FH(0x2E) = *p++;
+        FH(0x32) = p[0];
+        FH(0x36) = p[1];
+        FH(0x60) = 0xB;
+        FH(0x62) = 0;
+        FH(0x64) = 4;
+        FH(0x40) = (func_8009A450() & 7) + 3;
+        FH(0x56) = f_ResolveFeedChicksActorFacingAngle(a, 1) & 0xFFF;
+        func_80077C40(a, D_8014E1A4, 1);
+        break;
+    case 1:
+    case 3:
+        p = D_80149460_90c1[a[3]];
+        FH(0x2E) = *p++;
+        FH(0x32) = p[0];
+        FH(0x36) = p[1];
+        FH(0x60) = 0;
+        FH(0x6E) = 0x1110;
+        FH(0x56) = f_ResolveFeedChicksActorFacingAngle(a, 1) & 0xFFF;
+        func_80077C40(a, D_8014E1A4, 1);
+        break;
+    case 5:
+        a[0] = 2;
+        FH(0x2E) = 0x1040;
+        FH(0x32) = -0xB40;
+        FH(0x36) = 0x1C20;
+        a[0x2A] = 3;
+        FH(0x56) = 0x400;
+        FH(0x40) = 0x78;
+        func_80077C40(a, D_8014E1A4, 5);
+        a[5] = 4;
+        break;
+    case 6:
+        a[0] = 2;
+        a[0x2A] = 3;
+        FH(0x2E) = 0x1040;
+        FH(0x32) = -0xABC;
+        if (FH(0x68) != 0) { s32 q = 0x1B41; FH(0x36) = q; } else { FH(0x36) = 0x1BD1; }
+        if (a[0x5E] == 0) {
+            func_80077E20(a, 0x40, 0x80, 0x8A);
+        } else {
+            func_80077E20(a, 0x8A, 0x60, 0x50);
+        }
+        FH(0x56) = 0xC00;
+        FH(0xBC) = 0x800;
+        FH(0xBA) = 0x800;
+        FH(0xB8) = 0x800;
+        func_80077C40(a, D_8014E1A4, 5);
+        a[5] = 5;
+        break;
+    }
+    b = a;
+    M2C_FIELD(b, s16 *, 0x54) = 0;
+    M2C_FIELD(b, s16 *, 0x58) = 0;
+    M2C_FIELD(b, s16 *, 0x4E) = 0;
+    b[0x2B] = 0;
+    func_800518FC(b);
+}
 
 INCLUDE_ASM("asm/a00/nonmatchings/a00", f_UpdateFeedChicksActorSplinePatrol);
 
@@ -8047,7 +8146,6 @@ INCLUDE_ASM("asm/a00/nonmatchings/a00", f_UpdateFeedChicksNetBridgeActorSequence
 
 INCLUDE_ASM("asm/a00/nonmatchings/a00", f_UpdateFeedChicksActorTombaReaction);
 
-extern u8 D_8014E1A4[];
 #define H_6102(o) M2C_FIELD(a, s16 *, o)
 #define UH_8b03(o) M2C_FIELD(a, u16 *, o)
 
@@ -8169,7 +8267,6 @@ void f_UpdateFeedChicksActorAmbientAnimation(u8 *a)
     }
 }
 
-extern s16 *D_80149460_90c1[];
 s32 f_ResolveFeedChicksActorFacingAngle(u8 *a, s16 mode) {
     s16 *rp;
     s16 x;
