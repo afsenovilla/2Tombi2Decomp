@@ -30032,7 +30032,36 @@ void f_StopNonReservedSequencedMusic(void) {
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_PlayAreaBackgroundTrack);
+extern u8 D_1F80023B_0a71;
+extern u16 src_PurifiedAreas;
+extern u8 g_PurifiedAreaBackgroundTracks[];
+extern u8 g_NormalAreaBackgroundTracks[];
+extern u8 g_BackgroundTrackPending;
+
+void f_PlayAreaBackgroundTrack(s32 area)
+{
+    s32 track;
+    u8 *g;
+
+    if (D_1F800137_104c == 1) return;
+    g = src_CurrentArea;
+    if (g[0] == 0x15) return;
+    if (g[0] != 0xF && g[3] != 0) {
+        track = 0x2A;
+    } else if ((area & 0xFF) == 6 && src_CurrentArea[1] >= 9 && src_CurrentArea[1] < 0xF) {
+        track = 0xA;
+        if ((*(u16 *)(src_CurrentArea + 0x5E6) >> (area & 0xFF)) & 1) track = 0x11;
+    } else {
+        u8 *t;
+        s32 a = area & 0xFF;
+        if ((src_PurifiedAreas >> a) & 1) t = g_PurifiedAreaBackgroundTracks;
+        else t = g_NormalAreaBackgroundTracks;
+        track = *(u8 *)(a + (s32)t);
+    }
+    f_ControlStreamedAudioTrack(track, 1);
+    D_1F80023B_0a71 = track;
+    g_BackgroundTrackPending = 0;
+}
 
 extern s8 D_1F80023B[];
 extern s8 D_800BE22B;
@@ -30244,7 +30273,6 @@ u8 *f_LoadAreaAudioResources(s16 idx, u8 *buf)
 }
 
 extern u8 D_1F80027E_1248;
-extern u8 D_1F80023B_0a71;
 void f_SetStreamedAudioVolumeTarget(s32 x);
 s32 f_ControlStreamedAudioTrack(s32 track);
 void f_UpdateAudioMixerFade(u8 *a)
