@@ -3297,7 +3297,50 @@ void f_SpawnDonglinForestSceneActorsFromPlacementTable(u8 *a, s32 mode)
     } while (e[0] != 0xFF);
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_80115A04);
+void func_80115A04(u8 *a) {
+    u8 *g8 = (u8 *)D_800BF808;
+    u8 *g;
+    s32 r;
+    s32 k;
+    if (g8[0xE] != 0) {
+        return;
+    }
+    g = (u8 *)&D_800BF870;
+    if ((*(u16 *)(g + 0x5E6) >> g[0]) & 1) {
+        return;
+    }
+    switch (a[7]) {
+    case 0:
+        if (g8[7] == 0) {
+            a[7] = 1;
+            *(s16 *)(a + 0xA) = func_8009A450() & 0x7F;
+        }
+        break;
+    case 1:
+        if (--*(s16 *)(a + 0xA) == -1) {
+            a[7]++;
+        }
+        break;
+    case 2:
+        a[7]++;
+        r = func_8009A450() % 3;
+        if (r == 0) {
+            func_80074590(0x96, 9, 0);
+        } else if (r == 1) {
+            func_80074590(0x96, 4, 0);
+        } else {
+            func_80074590(0x96, -3, 0);
+        }
+        r = func_8009A450() % 3;
+        *(s16 *)(a + 0xA) = (r + 2) * 150;
+        break;
+    case 3:
+        if (--*(s16 *)(a + 0xA) == -1) {
+            a[7] = 2;
+        }
+        break;
+    }
+}
 
 typedef struct {
     u8 *cur;
