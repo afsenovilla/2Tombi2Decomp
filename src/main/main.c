@@ -8269,7 +8269,78 @@ void f_DrawPauseMenuEquipmentGroups(u8 *a, s32 b)
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_DrawPauseMenuEquipmentChoices);
+typedef struct { u16 x, y, w, h; s16 res; s16 kind; } ChcE;
+typedef struct { s16 id; s16 cnt; s16 items[4]; } ChcI;
+typedef struct { s16 n; ChcI e[1]; } ChcL;
+typedef struct { s32 f0; void *f4; u8 pad[0x25]; u8 f2D; u8 f2E; } PM;
+extern void *D_800174C8_cae3[];
+extern ChcE D_800A2698_8ba9[];
+extern ChcL D_800D1E68_c1bc;
+extern s32 src_PtrSectionData[];
+
+void f_DrawPauseMenuEquipmentChoices(u8 *a, s32 b)
+{
+    struct { u8 a, b; s16 h; } q;
+    s16 r[4];
+    s32 base;
+    s32 i, j;
+    s32 id;
+    s32 *p;
+    s32 A, len;
+    ChcL *g;
+    s32 n;
+    s32 yo;
+    s32 hh;
+    s32 k;
+
+    g = &D_800D1E68_c1bc;
+    f_GetPauseMenuEquipmentGroupRange(g->e[((PM *)a)->f2D].id, &base);
+    k = ((PM *)a)->f2D;
+    n = g->e[k].cnt;
+    yo = k * 20;
+    q.b = b;
+    r[0] = 0xE4;
+    q.a = 0;
+    q.h = 0;
+    k = ((PM *)a)->f2E;
+    r[1] = k * 20 + (s16)(yo + 0x49);
+    *(s32 *)&r[2] = 0;
+    f_DrawPackedUiQuadFrame(r, D_800174C8_cae3[0], ((PM *)a)->f4, &q);
+    hh = n * 20;
+    for (j = 0; j < 9; j++) {
+        if (D_800A2698_8ba9[j].kind == 0) {
+            r[0] = D_800A2698_8ba9[j].x + 0x8E;
+            r[1] = D_800A2698_8ba9[j].y + yo;
+            r[2] = D_800A2698_8ba9[j].w;
+            r[3] = D_800A2698_8ba9[j].h;
+        } else if (D_800A2698_8ba9[j].kind == 1) {
+            r[0] = D_800A2698_8ba9[j].x + 0x8E;
+            r[1] = D_800A2698_8ba9[j].y + hh + yo;
+            r[2] = D_800A2698_8ba9[j].w;
+            r[3] = D_800A2698_8ba9[j].h;
+        } else {
+            r[0] = D_800A2698_8ba9[j].x + 0x8E;
+            r[1] = D_800A2698_8ba9[j].y + yo;
+            r[2] = D_800A2698_8ba9[j].w;
+            r[3] = D_800A2698_8ba9[j].h + hh;
+        }
+        f_DrawPackedUiQuadFrame(r, D_80017334_ae99[D_800A2698_8ba9[j].res], ((PM *)a)->f4, &q);
+    }
+    for (i = 0; i < n; i++) {
+        id = base + g->e[((PM *)a)->f2D].items[i];
+        p = &src_PtrSectionData[id];
+        len = func_80073750(*p);
+        A = 0;
+        if (len >= 0) {
+            A = 4;
+        }
+        if (f_IsPauseMenuEquipmentChoiceBlocked(id) != 0) {
+            f_DrawSmallMenuText(0xB0, (s16)(yo + 0x40 + i * 20 + A), 8, *p, 0);
+        } else {
+            f_DrawSmallMenuText(0xB0, (s16)(yo + 0x40 + i * 20 + A), 0, *p, 0);
+        }
+    }
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/main", f_DrawPauseMenuItemsTab);
 
