@@ -295,11 +295,109 @@ void func_80109E04(u8 *a, u8 *b, u8 *c)
 
 INCLUDE_ASM("asm/a0c/nonmatchings/a0c", func_8010A138);
 
-INCLUDE_ASM("asm/a0c/nonmatchings/a0c", func_8010A55C);
+extern u8 *D_1F800084_66c9;
+extern u8 *D_1F800080_ddd3;
+extern u8 D_1F800182_5650;
+
+s32 func_8010A55C(u8 *a, u8 *b, u8 *c)
+{
+    volatile u16 wa[3];
+    s16 dz;
+    s32 t, r, lim;
+    u32 s, cs;
+    s32 as, ac;
+    s32 n3;
+
+    if ((u16)(UH(a, 0x14C) - UH(c, 0x2C) + 0x258) > 0x258) {
+        return 0;
+    }
+    t = UH(a, 0x150) - UH(c, 0x34);
+    r = UH(b, 0x80);
+    lim = H(b, 0x82);
+    dz = t;
+    as = r + t;
+    if ((u16)as > lim) {
+        goto r23;
+    }
+    n3 = UH(a, 0x14E) - UH(c, 0x30);
+    ac = r + n3;
+    if ((u16)ac > lim) {
+    r23:
+        return 0;
+    }
+    s = (u32)(func_80083F50(H(c, 0xC)) * H(b, 0x80)) >> 12;
+    if (b[3] != 0) {
+        cs = (u32)-(func_80083E80(H(c, 0xC)) * H(b, 0x80)) >> 12;
+        ac = cs;
+    } else {
+        cs = (u32)(func_80083E80(H(c, 0xC)) * H(b, 0x80)) >> 12;
+        ac = cs;
+    }
+    as = s;
+    if ((s16)as < 0) {
+        as = -as;
+    }
+    if ((s16)ac < 0) {
+        ac = -ac;
+    }
+    if ((s16)ac == 0) {
+        if ((s16)dz < 0) {
+            wa[0] = -dz;
+        } else {
+            wa[0] = dz;
+        }
+        if ((s16)wa[0] > (s16)as) {
+            return 0;
+        }
+        wa[2] = 0;
+    } else {
+        if ((s16)dz < 0) {
+            wa[0] = -dz;
+        } else {
+            wa[0] = dz;
+        }
+        if ((s16)wa[0] > (s16)as) {
+            return 0;
+        }
+        wa[2] = ((s16)dz * (s16)cs) / (s16)s;
+    }
+    ac = UH(a, 0x14E) - (UH(c, 0x30) - wa[2]) + 0x40;
+    if ((u16)ac > 0x80) {
+        return 0;
+    }
+    wa[0] = as - wa[0];
+    if (b[3] == 0) {
+        dz = -dz;
+    }
+    if (wa[0] >= 0x55) {
+        return 0;
+    }
+    if ((s16)dz < 0) {
+        if (a[0x147] & 1) {
+            return 0;
+        }
+    } else {
+        if (!(a[0x147] & 1)) {
+            return 0;
+        }
+    }
+    b[0x29] = 1;
+    H(b, 0x60) = dz;
+    H(a, 0x156) = -0x40;
+    if ((s16)dz > 0) {
+        H(a, 0x152) = 0x1E - UH(b, 0x80);
+    } else {
+        H(a, 0x152) = UH(b, 0x80) - 0x1E;
+    }
+    D_1F800084_66c9 = c;
+    D_1F800080_ddd3 = b;
+    a[0x164] = 8;
+    D_1F800182_5650 = 0;
+    t = cs; /* dead: keeps cs the canonical register of the copy in cse */
+    return 1;
+}
 
 extern s32 D_1F800088;
-extern u8 *D_1F800084_66c9;
-extern u8 D_1F800182_5650;
 s32 func_8010A870(u8 *a, u8 *b, u8 *c)
 {
     s16 dx = *(u16 *)(a + 0x14C) - *(u16 *)(c + 0x2C);
