@@ -14659,7 +14659,142 @@ void f_AdvanceWindmillCollapseEffectPoint(s16 *p, s32 flag, s32 sh) {
     }
 }
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_AnimateWindmillCollapseOpening);
+typedef struct { s16 h0, h2, h4, h6, h8, hA, hC, hE; } WoEnt;
+extern u8 D_8014A1B0[];
+extern u8 D_8014A1E0[];
+extern u8 D_8014A1BC[];
+extern WoEnt D_8014A070[];
+#define PART_caa0(a, i) (((s16 **)((u8 *)(a) + 0xC0))[i])
+
+void f_AnimateWindmillCollapseOpening(u8 *a)
+{
+    u8 *e = D_800E8008;
+    s32 i;
+
+    switch (a[5]) {
+    case 0:
+        a[5]++;
+        break;
+    case 1:
+        if (D_800BF9DE == 3) {
+            a[5]++;
+            e[0x64] = 7;
+            func_8006CBD0(e, D_8014A1B0);
+            WH(a, 0x40) = 0x1E;
+        }
+        break;
+    case 2:
+        if (--WH(a, 0x40) == 0) {
+            a[5]++;
+            D_800BF9DE = 4;
+        }
+        break;
+    case 3:
+        for (i = 0; i < 4; i++) {
+            PART_caa0(a, i)[1] -= 0x10;
+            if (PART_caa0(a, i)[1] < 0x5B) {
+                PART_caa0(a, i)[1] = 0x5A;
+            }
+        }
+        if (PART_caa0(a, 0)[1] < 0x5B) {
+            func_80074590(0x36, -5, 0);
+            a[5]++;
+            WH(WW(a + (i << 2), 0xC0), 0xE) = 0;
+        }
+        break;
+    case 4:
+        for (i = 4; i < 8; i++) {
+            s16 *p = PART_caa0(a, i);
+
+            p[7] += 8;
+            if (p[7] > 0x20) {
+                PART_caa0(a, i)[7] = 0x20;
+            }
+            PART_caa0(a, i)[4] += PART_caa0(a, i)[7];
+            if (PART_caa0(a, i)[4] >= 0x2E0) {
+                PART_caa0(a, i)[4] = 0x2E0;
+            }
+        }
+        if (PART_caa0(a, 4)[4] >= 0x100) {
+            func_8006CBD0(e, D_8014A1E0);
+        }
+        if (PART_caa0(a, 4)[4] >= 0x2E0) {
+            i = func_800270F8(WW(PART_caa0(a, 8), 0x40), a[0xD]);
+            f_SpawnWindmillCollapseDebrisPieces(a, (u8 *)PART_caa0(a, 8), i);
+            f_SpawnWindmillCollapseDebrisPieces(a, (u8 *)PART_caa0(a, 9), i);
+            f_SpawnWindmillCollapseDebrisPieces(a, (u8 *)PART_caa0(a, 10), i);
+            f_SpawnWindmillCollapseDebrisPieces(a, (u8 *)PART_caa0(a, 11), i);
+            a[5]++;
+            D_800BF9DE = 5;
+            func_80074590(7, 0, 0);
+            for (i = 0; i < 4; i++) {
+                PART_caa0(a, i)[1] = D_8014A070[i].h4;
+            }
+            WH(a, 0x40) = 3;
+        }
+        break;
+    case 5:
+        if (--WH(a, 0x40) == 0) {
+            a[5]++;
+            func_80074590(7, 0, 0);
+            for (i = 0; i < 4; i++) {
+                u8 **p;
+                u8 *q;
+                u16 n;
+
+                n = D_800ED098;
+                p = D_800E7E74;
+                q = (u8 *)WW(a + ((i + 8) << 2), 0xC0);
+                D_800ED098 = n + 1;
+                D_800E7E74 = p - 1;
+                p[-1] = q;
+            }
+            a[9] -= 4;
+            a[8] -= 4;
+        }
+        break;
+    case 6:
+        D_800BF9DE = 6;
+        WH(a, 0x40) = 0xA;
+        a[5]++;
+        func_8006CBD0(e, D_8014A1BC);
+        func_8006CC1C(e, D_8014A1BC + 0xC, 0x40);
+        break;
+    case 7:
+        if (--WH(a, 0x40) == 0) {
+            a[5]++;
+        }
+        break;
+    case 8:
+        if (func_8006CDCC(e) != 0) {
+            WH(a, 0x40) = 0x1E;
+            a[5]++;
+        }
+        break;
+    case 9:
+        if (--WH(a, 0x40) == 0) {
+            D_800BF9DE = 7;
+            a[5]++;
+        }
+        break;
+    case 10:
+        if (D_800BF9DE == 0xA) {
+            a[5]++;
+        }
+        break;
+    case 11:
+        for (i = 4; i < 8; i++) {
+            PART_caa0(a, i)[4] -= 8;
+            if (PART_caa0(a, i)[4] <= 0) {
+                PART_caa0(a, i)[4] = 0;
+            }
+        }
+        if (PART_caa0(a, 4)[4] <= 0) {
+            a[5]++;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/a00/nonmatchings/a00", f_AnimateWindmillCollapseMainSequence);
 
