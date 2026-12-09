@@ -11718,7 +11718,42 @@ s32 func_80135340(u8 *a) {
     return func_80077768((s16)-func_80085690(dz, dx), M2C_FIELD(a, s16 *, 0x56), 0) != 0;
 }
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", func_801353C8);
+#define HH(o) (*(s16 *)(a + (o)))
+#define HU(o) (*(u16 *)(a + (o)))
+
+s32 func_801353C8(u8 *a, s32 sp)
+{
+    switch (HH(0x6E)) {
+    case 0:
+        if (a[0xBE] != 0) {
+            HH(0x4E) = -sp;
+            HH(0x6C) = HU(0x56) - 0x800;
+        } else {
+            HH(0x4E) = sp;
+            HH(0x6C) = HU(0x56) + 0x800;
+        }
+        HH(0x6E)++;
+    case 1:
+        HH(0x56) += HH(0x4E);
+        if (a[0xBE] != 0) {
+            if (HH(0x56) <= HH(0x6C)) {
+                HH(0x56) = HH(0x6C);
+                HH(0x6E) = -1;
+                HH(0x58) = 0x1000 - HH(0x58);
+                return 1;
+            }
+        } else {
+            if (HH(0x56) >= HH(0x6C)) {
+                HH(0x56) = HH(0x6C);
+                HH(0x6E) = -1;
+                HH(0x58) = 0x1000 - HH(0x58);
+                return 1;
+            }
+        }
+        break;
+    }
+    return 0;
+}
 
 extern s32 func_8009A450(void);
 extern void func_80074590();
