@@ -17295,7 +17295,99 @@ s32 func_8013B49C(u8 *a)
     return 0;
 }
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_8013B6FC);
+extern u8 D_80147944[];
+
+s32 func_8013B6FC(u8 *a)
+{
+    u8 *c = D_800E8008;
+    s32 m;
+    s32 h;
+
+    if (H(a, 0x42) != 0) {
+        H(a, 0x42)++;
+    }
+    switch (a[0x78]) {
+    case 0:
+        m = func_800312D4(0x90C, a + 0x2C, -0xA);
+        if (m != 0) {
+            H(a, 0x42) = 1;
+            a[0x78]++;
+        }
+        break;
+    case 1:
+        if (H(a, 0x42) < 0x2E) {
+            if (!(H(a, 0x42) & 7)) {
+                func_80074590(0x31, -0x14, 0);
+            }
+        } else {
+            D_800BFA43 = 3;
+            a[0x78]++;
+        }
+        break;
+    case 2:
+        if (H(a, 0x42) == 0x73) {
+            func_8006CBA8(D_1F8000DC);
+            func_8006CC1C(c, D_80147944, 0x1E);
+            a[0x78]++;
+        } else if (!(H(a, 0x42) & 0xF)) {
+            func_80074590(0x1C, -0x12, 0);
+        }
+        break;
+    case 3:
+        if (func_8006CDCC(c) != 0) {
+            H(a, 0x4E) = U(c, 0x3A);
+            H(a, 0x50) = U(c, 0x3E);
+            H(a, 0x52) = U(c, 0x42);
+            a[0x78]++;
+        }
+    case 4:
+        if (H(a, 0x42) == 0xA0) {
+            func_80074590(0x2F, -0xA, 0);
+            D_800BFA43 = 4;
+            a[0x78] = 5;
+        } else if (!(H(a, 0x42) & 0xF)) {
+            func_80074590(0x1C, -0x12, 0);
+        }
+        break;
+    case 5:
+        switch (H(a, 0x42)) {
+        case 0xAF:
+            a[0x78]++;
+        case 0xA5:
+            func_80074590(0x30, -0xF, 0);
+            break;
+        }
+        break;
+    case 6:
+        if (H(a, 0x42) >= 0xDC) {
+            D_800BFA43 = 5;
+            a[0x78]++;
+        }
+        break;
+    case 7:
+        if (H(a, 0x42) >= 0x136) {
+            return 1;
+        }
+        break;
+    }
+    if ((u16)(U(a, 0x42) - 0xC8) < 0x6F) {
+        func_800521F4(0, 0, 0x81, 2);
+        if (!(H(a, 0x42) & 7) && H(a, 0x42) < 0x128) {
+            func_80074590(0x2F, -0xA, 0);
+        }
+        m = 3;
+        if (H(a, 0x42) < 0x100) {
+            m = 7;
+        }
+        h = (s16)m >> 1;
+        if ((s16)m != 0) {
+            H(c, 0x3A) = U(a, 0x4E) + (h - (m & func_8009A450()));
+            H(c, 0x3E) = U(a, 0x50) + (h - (m & func_8009A450()));
+            H(c, 0x42) = U(a, 0x52) + (h - (m & func_8009A450()));
+        }
+    }
+    return 0;
+}
 
 extern u8 D_800BFB51;
 extern u8 D_80147AF4[];
