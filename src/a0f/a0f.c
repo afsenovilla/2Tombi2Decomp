@@ -2972,7 +2972,6 @@ s32 func_80111044(u8 *a)
 INCLUDE_ASM("asm/a0f/nonmatchings/a0f", f_SelectLastEvilPigCopiedWeaponAnimation);
 
 extern u16 g_LastEvilPigCopiedWeaponReachByWeapon[];
-
 s32 f_TestLastEvilPigCopiedWeaponRange(u8 *a)
 {
     u8 *t = D_800E7E80;

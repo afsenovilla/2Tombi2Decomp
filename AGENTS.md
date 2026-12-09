@@ -1074,3 +1074,20 @@ struct-member form of a cast access, regswap `member` toggles every one)
   pointer from a numeric 0x1F80xxxx constant.
 - Item-exchange NPC template (a05 Oil-Smeared Traveler / a06 Laughing Traveler); unsigned magic 0x6C16C16D, srl 5 = % 45.
 - install_c cannot install scratches depending on a typedef / macro already in the target file: install by hand.
+
+## Round 28 forms (2026-12-09)
+
+- A string literal or initialised local array adds .rodata to the C file and shifts the link where the program's
+  rodata is a separate asm segment: copy from an extern typed struct instead (`typedef struct { char c[2]; } S2;
+  extern S2 D_x; *(S2 *)p = D_x;`, `T4 tb = D;` for lwl / lwr).
+- Loop entry `slt v0,<switch reg>,v0` in a case: cse uses the switch local only if its last use is later than the
+  loop variable's (a dead later use reproduces it). Block-scoped temporaries get s-registers before the parameter.
+- One shared `s = 0` reached by gotos gives the `bne; move s0,zero / j; li s0,1` branch form.
+- `s16 n` inline parameter stored to a field and then divisions by the field: the stores in between make cse
+  re-read it (`lh` per division); `s32 n` shares one `li`.
+- OT link in its own `do { } while (0)` stops loads hoisting above it when the base is a constant address.
+  Retry loops as labels + goto (`for (;;)` lets loop.c hoist a volatile symbol's `lui`).
+- `(x & 0xFF) == 0` test and `(u8)x` argument are not CSE'd (two `andi`). `ABS()` is not defined in the headers:
+  write abs out. A combine tracks nonzero bits of all sets of an s16 (srl vs sra).
+- Install pitfalls: scratch prototypes with narrow return types change other functions of the file; scratch
+  externs that clash with header / in-file declarations need a suffixed alias in config/aliases_<prog>.ld.

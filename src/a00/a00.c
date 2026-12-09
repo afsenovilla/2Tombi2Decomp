@@ -6991,7 +6991,6 @@ extern u8 D_801487A0[];
 s32 f_InitializeKainenNpcActor(u8 *a);
 void f_AdvanceWindmillCollapseEffectPoint(s16 *p, s32 flag, s32 sh);
 s16 f_GetWindmillControllerBearing(u8 *a);
-
 void f_RunWinsWindmillCutscene(u8 *a)
 {
     u8 *g = D_800E7E80;
@@ -7590,7 +7589,6 @@ static inline void GcSetPos(u8 *a, s32 x, s32 y, s32 z)
     WUH(a, 0x32) = y;
     WUH(a, 0x36) = z;
 }
-
 void f_UpdateGoldenCrabSubmissionActor(u8 *a)
 {
     u8 *g;
@@ -8407,7 +8405,6 @@ extern u8 D_80148D74[];
 extern u8 D_80148EC4[];
 #define KH40(a) (*(s16 *)((a) + 0x40))
 #define KP14(a) (*(u8 **)((a) + 0x14))
-
 void f_HandleKainenInteraction(u8 *a)
 {
     Ki4 tb = D_80109954;
@@ -14665,7 +14662,6 @@ extern u8 D_8014A1E0[];
 extern u8 D_8014A1BC[];
 extern WoEnt D_8014A070[];
 #define PART_caa0(a, i) (((s16 **)((u8 *)(a) + 0xC0))[i])
-
 void f_AnimateWindmillCollapseOpening(u8 *a)
 {
     u8 *e = D_800E8008;
@@ -17369,7 +17365,6 @@ extern u8 D_8014A4C4[][0x20];
 extern u8 D_8014A584[][0x20];
 extern u8 D_8014A5A4[][0x20];
 extern u8 D_8014A664[][0x20];
-
 void f_DrawKainenHouseFireEffects(u8 *a)
 {
     KfSteps tb = D_80109E48;
@@ -19076,7 +19071,6 @@ typedef struct {
 } NbActor;
 typedef struct { u8 pad[0x10]; void *w10; void *w14; } NbChild;
 extern u16 D_8014A758[];
-
 void f_HandleNetBridgeController(NbActor *a)
 {
     s32 st = a->b[4];

@@ -3,6 +3,16 @@
 Update this file whenever something lands or a task is decided. Newest first.
 The step-by-step plan is docs/ROADMAP.md (tick its boxes as steps land).
 
+## 2026-12-09 (2): twenty-eighth round (3 agents, one hour, early stops replaced)
+
+34 functions (~27 KB): a00-a03 8 (a00 f_HandleNetBridgeController, f_HandleKainenInteraction,
+f_UpdateGoldenCrabSubmissionActor, ...; a01 f_RenderPipeAreaEnvironment, func_8010CA24), a04+ 24 (a08 12 incl. the
+card directory scan, crd func_8018BA68, a07 6, a04 4, a0f 1), main 2. 6240 / 7011 functions, 76.5 % of the bytes;
+clean full build 29 / 29 twice (2 intermediate commits do not link on their own; HEAD does). Hacks kept: a00
+f_HandleNetBridgeController dead `j = sub;`, a01 func_8010CA24 `register s32 sx2 __asm__("$21")`. Near misses in
+scratchpad r28/<scope>/notes.md (boot func_80011544 1 word, a04 f_UpdateSnowFireflyNestBlink 1, a01 func_8010D568
+1 short, main f_FindAreaPlaneCollisionCell 14). Recipes: AGENTS.md "Round 28 forms".
+
 ## 2026-12-09: twenty-seventh round (3 agents, one hour; the last one stopped by the usage limit)
 
 48 functions: a00 15 (the FeedChicks callers, collider contact resolvers), main 4 (f_DrawPauseMenuHelpTab,

@@ -70,7 +70,7 @@ Discs: docs/DISCS.md. Plan and numbers: docs/PLAN.md. **Step-by-step roadmap: do
   The library compiler also hoists more loop invariants around loops with calls (a `loop_has_call` patch of cc1
   reproduces it per file: `// CC gcc-2.7.2-loop4`, `gcc-2.8.1-loop2`, `gcc-2.8.1-nocse-loop2`, made and sha1
   checked by tools/setup_native.sh; AGENTS.md "Compilers" item 5).
-- What is left (2026-12-09, 6206 / 7011 functions, 75.6 % of the bytes): mostly actor state machines (the NPC ones of
+- What is left (2026-12-09, 6240 / 7011 functions, 76.5 % of the bytes): mostly actor state machines (the NPC ones of
   one skeleton are nearly done: `tools/npcsm.py --list`; AGENTS.md "Round 10 / 11 forms") and dispatchers built from matched handlers (AGENTS.md
   "Order of work" item 3), the big areas a00-a08 above all.
 - Agents' commits do not always link on their own (alias lines committed later): verify with a clean full build
@@ -221,7 +221,8 @@ Discs: docs/DISCS.md. Plan and numbers: docs/PLAN.md. **Step-by-step roadmap: do
   57 functions, 73.1 %; relaunch agents that stop early): AGENTS.md "Round 24 forms". Round 25 (16
   functions, 73.4 %): stopped by the account's usage limit (AGENTS.md "Round 25 notes"). Round 26 (one hour, 53
   functions, 74.4 %): AGENTS.md "Round 26 forms". Round 27 (48
-  functions, 75.6 %): AGENTS.md "Round 27 forms".
+  functions, 75.6 %): AGENTS.md "Round 27 forms". Round 28 (34
+  functions, 76.5 %): AGENTS.md "Round 28 forms".
 - `python3 -I tools/import_ghidra.py DUMPDIR [--write] [--conflicts F] [--header include/t2research.h] [--comments
   docs/ghidra_comments.tsv]` (2026-12-02): names (`// ghidra`, old `D_` kept as aliases), structs and comments of
   the research Ghidra database (Tramontane, RiSNFoX and team, used with permission; dump by tools/ghidra/*.java;

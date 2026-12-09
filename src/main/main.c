@@ -204,7 +204,6 @@ s32 f_YieldForCdStatusTransition(s32 arg0) {
 extern u8 *D_1F800138_5432;
 extern u8 D_1F800233_33a2;
 #define CdCmd_CFC8(c, p, r) ((s32 (*)(s32, u8 *, u8 *))f_SendCdCommandAndWait)(c, p, r)
-
 void f_RunStreamedAudioPlaybackWorker(void)
 {
     u8 filt[8];

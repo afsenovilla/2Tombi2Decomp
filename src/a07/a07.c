@@ -2327,7 +2327,6 @@ void func_801134E8(u8 *a0, u8 *a1)
 }
 
 extern s16 D_1F8000D0_8636[];
-
 void func_80113550(u8 *a, u8 *b, s32 ang)
 {
     s32 v;
@@ -4874,7 +4873,6 @@ void func_8011A9EC(void) {
 }
 
 extern u8 D_800E7FF4;
-
 void func_8011AA0C(u8 *a)
 {
     u8 *q;
@@ -8555,7 +8553,6 @@ void func_80122D04(u8 *a)
 }
 
 extern u8 D_800BF870_2e90[];
-
 u8 func_80122E90(void)
 {
     u8 r = 0xFF;
@@ -10937,7 +10934,6 @@ extern u8 D_80135C2C[];
 s32 f_AcceptPigBallUsedItem(u8 *p);
 u8 *func_8006FB0C();
 s32 f_CompleteUseTheSeesawEventIfResolved(void);
-
 void f_HandlePigBallUsedItem(u8 *a)
 {
     s8 flag = 0;

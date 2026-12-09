@@ -9125,7 +9125,6 @@ s32 func_80127E68(u8 *a)
 }
 
 extern u8 D_80144F14[];
-
 void func_80127EF0(u8 *a, s32 anim, s32 blend)
 {
     u8 *m = a + 0x60;
@@ -10510,7 +10509,6 @@ rs_ret:
 
 extern u8 D_80144A98[];
 extern u8 D_80141AF4[];
-
 void func_8012F41C(u8 *a, s32 anim, s32 blend)
 {
     s32 v;
@@ -11744,7 +11742,6 @@ s32 func_80135340(u8 *a) {
 
 #define HH(o) (*(s16 *)(a + (o)))
 #define HU(o) (*(u16 *)(a + (o)))
-
 s32 func_801353C8(u8 *a, s32 sp)
 {
     switch (HH(0x6E)) {

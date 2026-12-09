@@ -7321,7 +7321,6 @@ void func_801211BC(u8 *p, u8 *a, u8 *b)
 }
 
 extern u8 D_800BFA35;
-
 void func_80121208(u8 *a)
 {
     s16 v[6];
@@ -7413,7 +7412,6 @@ extern u16 D_801FE0E0;
 extern s32 D_800ED014;
 extern u32 D_800FB170[];
 extern u8 D_1F80019B_e707;
-
 void func_801214FC(u8 *a)
 {
     u8 *p = D_800E7E80;
@@ -13539,7 +13537,6 @@ static inline s32 fd38_inl(u8 *a)
     }
     return -1;
 }
-
 void func_8012F820(u8 *a)
 {
     u8 *g;
@@ -17519,7 +17516,6 @@ s32 func_8013B49C(u8 *a)
 }
 
 extern u8 D_80147944[];
-
 s32 func_8013B6FC(u8 *a)
 {
     u8 *c = D_800E8008;
@@ -18198,7 +18194,6 @@ s32 func_8013CBD4(u8 *a)
 }
 
 extern s16 D_80147E98[][5];
-
 s32 func_8013CBFC(u8 *a)
 {
     s16 v[3];
@@ -19801,7 +19796,6 @@ static inline char *CrdNum(char *out, s32 v, s32 width)
     }
     return out;
 }
-
 void func_80140314(u8 *a)
 {
     u8 *e;
