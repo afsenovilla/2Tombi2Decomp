@@ -18102,7 +18102,72 @@ s32 func_8013CBD4(u8 *a)
     return 2;
 }
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_8013CBFC);
+extern s16 D_80147E98[][5];
+
+s32 func_8013CBFC(u8 *a)
+{
+    s16 v[3];
+    s16 *t = D_80147E98[H(a, 0x72)];
+    u8 *r;
+    u8 *q;
+    s32 hy, tx, ty, tz, tw;
+
+    switch (a[0x78]) {
+    case 0:
+        if (H(a, 0x72) == 1) {
+            D_800E806C = 8;
+            func_8006CBA8(a + 0x2C);
+            r = func_80031220(0x913, 0, -0x1E);
+            if (r != 0) {
+                *(u8 **)(r + 0x10) = a;
+            }
+            *(u8 **)(a + 0x10) = r;
+        } else {
+            func_80074590(2, -7, 0);
+            W_d1fb(a, 0x10) = 0;
+        }
+        func_80041718(a, 2, 4);
+        ty = t[1];
+        hy = H(a, 0x32);
+        tz = t[2];
+        tw = t[3];
+        H(a, 0x4E) = ((t[0] - H(a, 0x2E)) << 8) / t[4];
+        H(a, 0x50) = ((ty - hy) << 8) / t[4];
+        H(a, 0x52) = ((tz - H(a, 0x36)) << 8) / t[4];
+        H(a, 0x4C) = ((tw - H(a, 0x58)) << 8) / t[4];
+        H(a, 0x40) = t[4];
+        a[0x78]++;
+    case 1:
+        if (H(a, 0x72) == 0 && H(a, 0x40) == t[4] - 7) {
+            v[0] = U(W_d1fb(a, 0xD8), 0x2C);
+            v[1] = -0x2208;
+            v[2] = U(W_d1fb(a, 0xD8), 0x34);
+            func_8011BD98(7, v, 0x10);
+        }
+        if (H(a, 0x40) == 0) {
+            func_80041718(a, 0, 4);
+            H(a, 0x2E) = t[0];
+            H(a, 0x32) = t[1];
+            H(a, 0x36) = t[2];
+            H(a, 0x58) = t[3];
+            q = (u8 *)W_d1fb(a, 0x10);
+            if (q != 0) {
+                q[4] = 2;
+            }
+            return 1;
+        }
+        if (H(a, 0x72) == 1 && H(a, 0x32) >= -0x2AF8) {
+            func_8006CBA8(a + 0x2C);
+        }
+        H(a, 0x40)--;
+        W_d1fb(a, 0x2C) += H(a, 0x4E) << 8;
+        W_d1fb(a, 0x30) += H(a, 0x50) << 8;
+        W_d1fb(a, 0x34) += H(a, 0x52) << 8;
+        H(a, 0x58) += H(a, 0x4C) >> 8;
+        break;
+    }
+    return 0;
+}
 
 s32 func_8013CF34(u8 *a) {
     u8 *o;
