@@ -6981,9 +6981,189 @@ s32 f_ApplyWindmillCutsceneTransition(u8 *a) {
     return 0;
 }
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_RunWinsWindmillCutscene);
-
 extern s16 D_8014886C_deea[];
+extern u16 D_8014886E;
+extern u8 D_80148728[];
+extern u8 D_801486A8[];
+extern u8 D_801487A0[];
+#define WUH(p, o) (*(u16 *)((u8 *)(p) + (o)))
+#define WW(p, o) (*(s32 *)((u8 *)(p) + (o)))
+s32 f_InitializeKainenNpcActor(u8 *a);
+void f_AdvanceWindmillCollapseEffectPoint(s16 *p, s32 flag, s32 sh);
+s16 f_GetWindmillControllerBearing(u8 *a);
+
+void f_RunWinsWindmillCutscene(u8 *a)
+{
+    u8 *g = D_800E7E80;
+    s16 *w;
+    s16 *q;
+
+    switch (a[6]) {
+    case 0:
+        WH(a, 0x32) = D_8014886E;
+        a[0] = 2;
+        func_80040D68(a, D_80148728);
+        func_80070888(D_801486A8);
+        D_800BF9DE = 2;
+        a[0x70] = 1;
+        func_80041718(a, 6, 2);
+        a[6]++;
+        g[0x16B] = 0;
+        break;
+    case 1:
+        if ((s8)a[0x70] <= 0) {
+            if (func_800707E0() != 0) {
+                func_80041718(a, 0, 2);
+                a[6]++;
+            }
+        }
+        break;
+    case 2:
+        if (func_80070830() != 0) {
+            a[7] = 0;
+            a[6]++;
+        }
+        break;
+    case 3:
+        f_StageWindmillCutsceneActor(a);
+        break;
+    case 4:
+        a[6]++;
+        break;
+    case 5:
+        q = D_8014886C_deea;
+        WH(a, 0x2E) = q[3];
+        WH(a, 0x32) = q[4];
+        WH(a, 0x36) = q[5];
+        D_800BF9DE = 3;
+        WH(g, 0x56) = 0x800;
+        WH(g, 0x2E) = 0x4EE8;
+        WH(g, 0x36) = 0x19CD;
+        a[7] = 0;
+        a[6]++;
+        break;
+    case 6:
+        if (f_ApplyWindmillCutsceneTransition(a) != 0) {
+            a[6]++;
+        }
+        break;
+    case 7:
+        if (f_ApplyWindmillCutsceneTransition(a) != 0) {
+            a[6]++;
+        }
+        {
+            u8 *t = D_1F800214;
+            u8 *p = t + 0x2C;
+            u8 *q2;
+            f_AdvanceWindmillCollapseEffectPoint((s16 *)p, 0, 1);
+            WH(t, 0x56) = f_GetWindmillControllerBearing(p);
+            q2 = a + 0x2C;
+            f_AdvanceWindmillCollapseEffectPoint((s16 *)q2, 0, 2);
+            WH(a, 0x56) = f_GetWindmillControllerBearing(q2);
+        }
+        break;
+    case 8:
+        {
+            u8 *t = D_1F800214;
+            u8 *p = t + 0x2C;
+            u8 *q2;
+            f_AdvanceWindmillCollapseEffectPoint((s16 *)p, 0, 1);
+            WH(t, 0x56) = f_GetWindmillControllerBearing(p);
+            q2 = a + 0x2C;
+            f_AdvanceWindmillCollapseEffectPoint((s16 *)q2, 0, 2);
+            WH(a, 0x56) = f_GetWindmillControllerBearing(q2);
+        }
+        if (f_ApplyWindmillCutsceneTransition(a) != 0) {
+            a[6]++;
+        }
+        break;
+    case 9:
+        WH(a, 0x4A) += 0x100;
+        if (WH(a, 0x4A) > 0x3000) {
+            WH(a, 0x4A) = 0x3000;
+        }
+        WW(a, 0x30) += WH(a, 0x4A) << 8;
+        w = D_8014886C_deea;
+        if (WH(a, 0x32) > w[4]) {
+            func_80041768(a, 10, 2);
+            a[6]++;
+            WH(a, 0x32) = w[4];
+        }
+        break;
+    case 10:
+        if (f_ApplyWindmillCutsceneTransition(a) != 0) {
+            a[6]++;
+        }
+        break;
+    case 11:
+    case 13:
+        if (a[0x70] == 0) {
+            func_800707E0();
+            a[6]++;
+        }
+        break;
+    case 12:
+    case 14:
+        if (func_80070830() != 0) {
+            a[0x70] = 1;
+            a[6]++;
+        }
+        break;
+    case 15:
+        func_80041718(D_1F800214, 0, 4);
+        func_80054D14(g, 2, 4);
+        a[6]++;
+        break;
+    case 16:
+        if ((s8)a[0x70] <= 0) {
+            a[6]++;
+            func_8007ADDC(a);
+            f_InitializeKainenNpcActor(a);
+            func_80040D68(a, D_801487A0);
+            func_80040C00(8);
+            WH(a, 0x40) = 0x3C;
+        }
+        break;
+    case 17:
+        if (--WH(a, 0x40) == 0) {
+            a[0x70] = 1;
+            a[7] = 0;
+            a[6]++;
+        }
+        break;
+    case 18:
+        switch (a[7]) {
+        case 0:
+            if ((s8)a[0x70] <= 0) {
+                if (a[0x70] == 0xFF) {
+                    a[7] = 0;
+                    a[6]++;
+                    D_800BF9DE = 0x16;
+                } else {
+                    func_800707E0();
+                    a[7]++;
+                }
+            }
+            break;
+        case 1:
+            if (func_80070830() != 0) {
+                a[0x70] = 1;
+                a[7]--;
+            }
+            break;
+        }
+        break;
+    case 19:
+        D_800BF9DE = 0x17;
+        func_80070798();
+        func_80042310();
+        g[0x16B] = 0;
+        func_8006E1E4();
+        a[4] = 3;
+        break;
+    }
+}
+
 #define FH(o) M2C_FIELD(a, s16 *, o)
 void f_HandleWinConversationState(u8 *a) {
     func_80041098();
