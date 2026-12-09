@@ -1057,3 +1057,20 @@ struct-member form of a cast access, regswap `member` toggles every one)
 - A table walked as `&D[i * 4]` (giv of i) gives one reduced pointer; a user pointer biv with offsets gives two.
 - Split errors: a "function" whose first insn reads an unset v0 / s-register is a tail (a02 func_8010CF30).
 - Pitfall: a scratch prototype of a callee changes later callers relying on implicit declarations; drop them.
+
+## Round 27 forms (2026-12-09)
+
+- sched1 launches (priority 0x7f000001) only insns whose destination is set once in the function (sched.c
+  `birthing_insn_p`). A local assigned again loses the boost: give a second value its own local, or, when retail
+  does not launch, reuse the variable later (a second set). Loads never fill a branch delay slot (mips.md dslot).
+- A constant hoisted out of nested loops while a call argument stays `xori; sltiu`: write the argument as
+  `m = 0; if (x == K) m = 1;`.
+- Jump-table / address kept in a loop by retail: the loop was a few insns longer at loop time; use natural array
+  code (struct array members, re-read bounds) instead of hand pointers. A multi-line `static inline` accessor for a
+  global address is hoisted out of both loops.
+- `extern u8 D[][4]; D[i][k]` gives one reduced pointer; table index re-read per field keeps the byte in one register.
+- A pointer local equal to `sp + K` crossing a call with no s-register left gets a stack slot; declare it in a
+  nested block before its first call (slots follow pseudo numbers). Scratchpad globals as extern symbols, never a
+  pointer from a numeric 0x1F80xxxx constant.
+- Item-exchange NPC template (a05 Oil-Smeared Traveler / a06 Laughing Traveler); unsigned magic 0x6C16C16D, srl 5 = % 45.
+- install_c cannot install scratches depending on a typedef / macro already in the target file: install by hand.

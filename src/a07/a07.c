@@ -1986,7 +1986,6 @@ extern Sc2508 D_1F8000D0_46bb;
 extern u16 D_80131E0C[][3];
 extern u16 D_80131E18[];
 extern s16 D_80131DBC[][3];
-
 void func_80112508(void)
 {
     u8 *t = D_800E7E80;

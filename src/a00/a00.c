@@ -3407,7 +3407,6 @@ void f_ResolveActorAgainstA00CollisionLists(u8 *a) {
 typedef struct { u8 pad[0xC0]; u8 *part[1]; } PairParts;
 extern u8 D_1F800183;
 #define PART_992a(x, i) (((PairParts *)(x))->part[i])
-
 void f_ResolveA00ActorPairContacts(void) {
     u8 **la = D_1F80013C;
     u8 **lb;
@@ -3757,7 +3756,6 @@ void f_ResolveTombaActorContacts(u8 *a) {
 }
 
 extern u8 *D_800F2738;
-
 void f_ResolveActiveColliderStaticContacts(void) {
     u8 *a;
     u8 *b;
@@ -3815,7 +3813,6 @@ typedef struct { u8 pad[0xC0]; u8 *part[2]; } ColParts;
 static inline u8 *GetTombaActor(void) {
     return D_800E7E80;
 }
-
 void f_ResolveActiveColliderActorContacts(void) {
     u8 *a;
     u8 *b;
@@ -6988,7 +6985,6 @@ INCLUDE_ASM("asm/a00/nonmatchings/a00", f_RunWinsWindmillCutscene);
 
 extern s16 D_8014886C_deea[];
 #define FH(o) M2C_FIELD(a, s16 *, o)
-
 void f_HandleWinConversationState(u8 *a) {
     func_80041098();
     func_8004190C(a);
@@ -8356,7 +8352,6 @@ extern u8 D_8014E1A4[];
 extern u8 D_80149358[];
 extern s16 *D_80149460_90c1[];
 #define FH(o) M2C_FIELD(a, s16 *, o)
-
 void f_InitializeFeedChicksSceneActor(u8 *a) {
     s32 *g = D_800ECF58_a4fb;
     s16 *p;
@@ -8454,7 +8449,6 @@ void f_InitializeFeedChicksSceneActor(u8 *a) {
 }
 
 #define FU(o) M2C_FIELD(a, u16 *, o)
-
 void f_UpdateFeedChicksActorSplinePatrol(u8 *a) {
     s32 r;
 
@@ -8555,7 +8549,6 @@ void f_UpdateFeedChicksActorSplinePatrol(u8 *a) {
 }
 
 #define FU(o) M2C_FIELD(a, u16 *, o)
-
 void f_UpdateFeedChicksActorEndpointTransit(u8 *a) {
     s16 dx, dy, dz;
     s16 *p;
@@ -8671,7 +8664,6 @@ s32 f_ResolveFeedChicksActorFacingAngle(u8 *a, s16 mode);
 #define FACE16 ((s16 (*)(u8 *, s32))f_ResolveFeedChicksActorFacingAngle)
 #define RSP16(x) (*(s16 *)(x))
 #define RUP16(x) (*(u16 *)(x))
-
 void f_UpdateFeedChicksActorRoaming(u8 *a) {
     s32 r;
     s32 w;
@@ -8838,7 +8830,6 @@ void f_UpdateFeedChicksActorRoaming(u8 *a) {
 }
 
 s32 f_ResolveFeedChicksActorFacingAngle(u8 *a, s16 mode);
-
 void f_UpdateFeedChicksNetBridgeActorSequence(u8 *a) {
     s16 fa;
     s32 t;
@@ -9086,7 +9077,6 @@ void f_UpdateFeedChicksActorTombaReaction(u8 *a) {
 
 #define H_6102(o) M2C_FIELD(a, s16 *, o)
 #define UH_8b03(o) M2C_FIELD(a, u16 *, o)
-
 void f_UpdateFeedChicksActorRecoveryOrExit(u8 *a) {
     s32 d;
 
@@ -9311,7 +9301,6 @@ void f_UpdateFeedChicksActorTilt(u8 *a, s16 dir, s16 mode)
 extern u16 D_800E7ED6_71de;
 extern u16 D_80149474[];
 extern u16 D_1F800162_b816;
-
 s32 f_TryStartFeedChicksActorTombaReaction(u8 *a) {
     u8 *g = D_800E7E80;
     s16 dx, dy, dz;
@@ -16765,7 +16754,6 @@ INCLUDE_ASM("asm/a00/nonmatchings/a00", f_DrawKainenHouseFireEffects);
 typedef struct { u8 pad[0xC0]; u8 *part[2]; } KfParts;
 extern u8 D_800BF8B8;
 #define KPART(x, i) (((KfParts *)(x))->part[i])
-
 void f_HandleKainenHouseFireEffectActor(u8 *a) {
     s32 i;
     u8 *c;
@@ -17125,7 +17113,6 @@ block_13:
 
 extern s16 D_8014A6B4[][3];
 extern u16 D_1F8001A0_6940;
-
 void f_InitializeAquaticPlantActor(u8 *a) {
     s32 t;
     u8 *c;
@@ -21713,7 +21700,6 @@ extern WMtx D_1F800000_0733;
 extern WCam D_1F8000D0_b839_cf39;
 extern s32 D_1F800090_w;
 extern u8 D_8014BC8C[][4];
-
 void f_DrawWindmillCollapseRadialEffectActor(u8 *a) {
     u8 *a_p = a;
     s32 v[3];

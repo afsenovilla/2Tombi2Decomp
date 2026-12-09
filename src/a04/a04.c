@@ -7976,7 +7976,6 @@ void f_UpdateLetsTakeTheLiftActivationSequence(u8 *a)
 #define S(p, o) (*(s16 *)((p) + (o)))
 #define E8(o) MEMBER_AT(u8, D_800E8008, o)
 #define E16(o) MEMBER_AT(u16, D_800E8008, o)
-
 s32 f_UpdateKujaraLiftArrivalTransition(u8 *a)
 {
     u8 *t = D_800E7E80;

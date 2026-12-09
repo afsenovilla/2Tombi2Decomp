@@ -4293,7 +4293,6 @@ extern u8 D_8013CE1C[];
 extern u8 D_8013CEA4[];
 extern u16 D_800E7EB6;
 u8 *func_8006FB0C();
-
 void f_RunOilSmearedTravelerItemExchange(u8 *a)
 {
     s32 r;
@@ -4657,7 +4656,6 @@ void func_801165BC(void *arg0) {
 extern u8 D_800BF9BC;
 extern s16 D_8013CF24[];
 extern s16 D_8013CEFC[];
-
 s32 f_SelectWhosTheLiarScenario0Response(void *a0, s32 k)
 {
     u8 i;
@@ -8222,7 +8220,6 @@ INCLUDE_ASM("asm/a05/nonmatchings/a05", f_UpdateKujaraWashingLaunchMotion);
 extern s32 D_800BF854;
 extern u16 D_1F8000EE;
 extern u16 D_8013EE74[][3];
-
 void func_80125560(u8 *a)
 {
     u16 *p;
@@ -9765,7 +9762,6 @@ s32 func_8012999C(u8 *a) {
 #define E8(o) MEMBER_AT(u8, D_800E8008, o)
 #define E16(o) MEMBER_AT(u16, D_800E8008, o)
 extern u8 D_800BF873;
-
 s32 func_80129BF8(u8 *a)
 {
     u8 *t = D_800E7E80;
@@ -11390,7 +11386,6 @@ INCLUDE_ASM("asm/a05/nonmatchings/a05", f_UpdateSummitPhamAssemblyProgress);
 
 extern u8 D_8013F3A4[];
 extern s16 D_1F800160_71b4;
-
 void f_UpdateSummitPhamMode8ScriptAndEffect(u8 *a)
 {
     u8 *g;
@@ -14730,7 +14725,6 @@ void func_80136F28(u8 *a)
 }
 
 extern u8 D_8013FC14[];
-
 void func_8013725C(u8 *a)
 {
     s16 sv[4];
@@ -15456,7 +15450,6 @@ typedef struct {
     s16 hA;
     s16 arr[12];
 } W9260;
-
 void func_80139260(u8 *a)
 {
     W9260 *w = (W9260 *)(a + 0x50);

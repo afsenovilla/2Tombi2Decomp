@@ -4206,7 +4206,6 @@ void func_80116E48(u8 *a) {
 #define PT_3932(a, i) (((u8 **)((a) + 0xC0))[i])
 extern u16 D_80144D08[][5];
 extern u8 D_800BF870_6fcc[];
-
 void func_80116FCC(u8 *a)
 {
     s32 i;
@@ -4744,7 +4743,6 @@ extern Rec8664 D_8014489C_23d7[];
 extern Rec8664 D_80144248_b143[];
 extern Rec8664 D_80144680_436e[];
 extern u8 D_1F8000F8_89f4[];
-
 void func_80118664(u8 *a)
 {
     SV8664 v0;
@@ -7136,7 +7134,6 @@ void func_8011E45C(void *arg0) {
 #define S(p, o) (*(s16 *)((p) + (o)))
 #define PT_3932(a, i) (((u8 **)((a) + 0xC0))[i])
 extern u16 D_80144ED0[][4];
-
 void func_8011E4B0(u8 *a)
 {
     s32 i;
@@ -10208,7 +10205,6 @@ void f_UpdateEvilGhostPigPlateActor(u8 *a)
 extern u8 *D_800BF844_3cf3;
 extern u8 D_800ED058[];
 extern u8 D_800BF822;
-
 s32 func_8012779C(u8 *a)
 {
     u8 *q;
@@ -10627,7 +10623,6 @@ extern u8 D_80147EA4[];
 extern u8 D_80147EF4[];
 extern u8 D_80148004[];
 extern u16 D_800E7EB6;
-
 void f_RunLaughingTravelerItemUseExchange(u8 *a)
 {
     s32 r;
@@ -11768,7 +11763,6 @@ s32 func_8012DBF8(u8 *a) {
 #define S(p, o) (*(s16 *)((p) + (o)))
 #define W_c789(p, o) (*(s32 *)((p) + (o)))
 #define P_9f5f(p, o) (*(u8 **)((p) + (o)))
-
 s32 func_8012DDC4(u8 *a, u8 *b)
 {
     u8 *m;
@@ -12215,7 +12209,6 @@ static inline s32 Turn_FBF0(u8 *a)
     }
     return 0;
 }
-
 void func_8012FBF0(u8 *a)
 {
     s32 r;

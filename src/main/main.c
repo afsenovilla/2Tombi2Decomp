@@ -5065,7 +5065,6 @@ static inline s16 *RingPos(void)
 {
     return D_1F8000C0;
 }
-
 void f_DrawLinkedActorSpriteRingEffect(u8 *a0)
 {
     u8 *a = a0;
@@ -9289,7 +9288,6 @@ void f_UpdatePauseMenuHelpTab(u8 *a)
 typedef struct { u8 a; u8 pad; u16 x; u16 w; s16 res; } HelpE;
 extern HelpE D_800A280C[];
 extern s16 D_800A283C[];
-
 void f_DrawPauseMenuHelpTab(u8 *a)
 {
     u8 q[4];
@@ -10026,7 +10024,6 @@ typedef struct { u8 a, b; } UV_B704;
 typedef struct { u8 pad0[0xDC]; u8 *tomba; u8 pad1[0x66]; u8 b146; } Inv_B704;
 extern UV_B704 D_800A3B04[];
 extern Inv_B704 src_InventoryEquippedWeapon_7492;
-
 void func_8003B704(u8 *a)
 {
     PolyFT4_B704 prim;
@@ -10908,7 +10905,6 @@ typedef struct { PTag_EBE0 tag; u8 r0, g0, b0, code; s16 x0, y0; u8 u0, v0; u16 
 #define setaddr_EBE0(p, _addr) (((PTag_EBE0 *)(p))->addr = (u32)(_addr))
 #define getaddr_EBE0(p) (u32)(((PTag_EBE0 *)(p))->addr)
 #define addPrim_EBE0(ot, p) setaddr_EBE0(p, getaddr_EBE0(ot)), setaddr_EBE0(ot, p)
-
 s32 f_UpdateAndDrawAreaTransitionStripCollapse(void)
 {
     u8 *p;

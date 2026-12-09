@@ -179,7 +179,6 @@ static inline void Snap_abb0(u8 *p, s32 x, s32 z)
     H(p, 0x36) = z;
     func_80054198(p);
 }
-
 s32 func_8010ABB0(u8 *a)
 {
     u8 *e = D_800BF808;
@@ -5729,7 +5728,6 @@ void func_8011CEA4(u8 *a) {
 #define PT_e2d4(a, i) (*(u8 **)((a) + 0xC0 + (i) * 4))
 extern u8 D_80145324[][2];
 extern s16 *D_8014531C[];
-
 void func_8011D144(u8 *a)
 {
     s16 *d;
@@ -7823,7 +7821,6 @@ INCLUDE_ASM("asm/a08/nonmatchings/a08", f_RunRoundCogWaterGateSequence);
 extern u8 D_800E8008[];
 extern u8 D_800BF8E4;
 extern u8 D_801455C0[];
-
 void f_RunWaterPigBagMechanismSequence(u8 *a)
 {
     u8 *c = D_800E8008;
@@ -11748,7 +11745,6 @@ extern u8 D_80145C50[];
 extern u8 D_80145C88[];
 extern u8 D_80145D08[];
 extern u8 D_80145D50[];
-
 void f_RunNishikiBirdNestInteraction(u8 *a)
 {
     u8 *g;
@@ -12946,7 +12942,6 @@ void func_8012E82C(u8 *a)
 
 extern u8 D_80146208[];
 void func_80117628();
-
 void func_8012EA68(u8 *a)
 {
     u8 *w = a + 0x60;
@@ -14611,7 +14606,6 @@ s32 func_80135388(u8 *a)
 }
 
 extern u16 D_80146E44[];
-
 s32 func_80135424(u8 *a, s32 x, s32 k, s32 sh)
 {
     s16 v;
@@ -14673,7 +14667,6 @@ s32 func_80135574(u8 *a, s32 x, s32 y)
 }
 
 extern s16 D_80146E5C[];
-
 void func_80135630(u8 *a, s32 k, s32 m)
 {
     s16 *p;
@@ -15922,7 +15915,6 @@ extern u8 D_80147210[];
 extern u8 D_80147250[];
 extern u8 D_80147290[];
 extern u8 D_801472A8[];
-
 void f_RunTinyTombaMinaTombaGearInteraction(u8 *a)
 {
     u8 *g;

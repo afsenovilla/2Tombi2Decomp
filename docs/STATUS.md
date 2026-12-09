@@ -3,6 +3,15 @@
 Update this file whenever something lands or a task is decided. Newest first.
 The step-by-step plan is docs/ROADMAP.md (tick its boxes as steps land).
 
+## 2026-12-09: twenty-seventh round (3 agents, one hour; the last one stopped by the usage limit)
+
+48 functions: a00 15 (the FeedChicks callers, collider contact resolvers), main 4 (f_DrawPauseMenuHelpTab,
+f_DrawLinkedActorSpriteRingEffect, func_8003B704, ...), a04+ ~29 (a08 func_80135630 unblocked 11 callers; item
+exchange template a05 / a06). 6206 / 7011 functions, 75.6 % of the bytes; clean full build 29 / 29 twice, all 48
+commits link. Near misses in scratchpad r27/<scope>/notes.md (main f_NewGameSetDefaultValues 12 order only,
+f_DrawRotatedAreaTransitionFramebufferTile; a06 f_RunTreasureHouseGuardIntroSequence 4; a00
+f_EmitTownCreatureSurfaceContactEffect). Recipes: AGENTS.md "Round 27 forms".
+
 ## 2026-12-08 (5): twenty-sixth round (3 agents, one hour, early stops replaced)
 
 53 functions (~30 KB): a04+ 39 (a05 func_80139C0C spawner, door / scripted-command families), main 6, a00-a03 8
