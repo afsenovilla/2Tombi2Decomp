@@ -9976,7 +9976,49 @@ void func_8012A598(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", func_8012A714);
+void func_8012A714(u8 *a, s32 f)
+{
+    s32 d;
+    s32 k; s32 v;
+
+    d = *(s16 *)(a + 0x62) >> 1;
+    if (*(s16 *)(a + 0x62) == 0) {
+        d = -0x20;
+        if (f & 1) {
+            d = 0;
+        }
+    }
+    if (f & 2) {
+        k = 0x80;
+        if (f & 1) {
+            k = 0x40;
+        }
+        if (D_800ECF54 & D_1F80016C) {
+            d += k;
+        } else if (D_800ECF54 & D_1F80016E) {
+            d -= k;
+        } else {
+            d -= 0x20;
+        }
+    }
+    *(s16 *)(a + 0x44) += d;
+    if (*(s16 *)(a + 0x44) >= -0x1FFF) {
+        if (*(s16 *)(a + 0x66) == 0) {
+            *(s16 *)(a + 0x44) -= 0x20;
+        } else {
+            *(s16 *)(a + 0x44) = -0x2000;
+        }
+    } else if (*(s16 *)(a + 0x44) < -0x3400) {
+        *(s16 *)(a + 0x44) = -0x3400;
+    }
+    v = *(s16 *)(a + 0x44);
+    if (v < 0) {
+        v = -v;
+    }
+    if (v >= 0x2000) {
+        *(s16 *)(a + 0x66) = 1;
+    }
+}
 
 INCLUDE_ASM("asm/a04/nonmatchings/a04", func_8012A80C);
 
