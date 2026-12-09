@@ -5814,7 +5814,102 @@ s32 func_8011D3A0(u8 *a, s32 i)
     return 0;
 }
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_8011D458);
+s32 func_8011D458(u8 *a)
+{
+    u8 *p = D_800E7E80;
+    u8 *e;
+    u8 *e0;
+    u8 *e2;
+    u8 *e4;
+
+    switch (a[6]) {
+    case 0:
+        if (a[0x29] != 0 && p[0x17B] == 0) {
+            if (p[0x29] != 0) {
+                a[6]++;
+                func_800732C0(a);
+                if (D_1F800137 == 0) {
+                    D_1F800137 = 2;
+                }
+            } else if (p[0x181] != 0) {
+                a[0] = 2;
+                a[6]++;
+                if (a[0xBF] != 0) {
+                    func_80074590(0x17, 0, 0xF);
+                }
+                func_80054198(p);
+                e0 = D_800BF808;
+                e0[0x10] = 1;
+                e0[0xF] = a[3];
+                if (D_1F800137 == 0) {
+                    D_1F800137 = 2;
+                }
+            }
+        }
+        break;
+    case 1:
+        if (func_80072E60(a) != 0 && D_800BF816 != 0) {
+            a[6]++;
+            func_80072EFC(a);
+        }
+        break;
+    case 2:
+        e2 = D_800BF808;
+        if (e2[0x10] == 2 && e2[7] == 0) {
+            a[0] = 1;
+            a[6]++;
+            a[0x5F] = 1 - a[0x5F];
+            H(a, 0x84) += 0x320;
+            H(a, 0x86) += 0x320;
+        }
+        break;
+    case 3:
+        if (a[0x29] != 0 && p[0x17B] == 0) {
+            if (p[0x29] != 0) {
+                if (D_800BF80F == 0) {
+                    a[6]++;
+                    func_80073300(a);
+                    if (D_1F800137 == 0) {
+                        D_1F800137 = 2;
+                    }
+                }
+            } else if (p[0x181] != 0) {
+                e = D_800BF808;
+                if (e[7] == 0) {
+                    a[0] = 2;
+                    a[6]++;
+                    if (a[0xBF] != 0) {
+                        func_80074590(0x17, 0, 0xF);
+                    }
+                    func_80054198(p);
+                    e[0x10] = 3;
+                    if (D_1F800137 == 0) {
+                        D_1F800137 = 2;
+                    }
+                }
+            }
+        }
+        break;
+    case 4:
+        e4 = D_800BF808;
+        if (e4[0x10] == 4 && e4[7] == 0) {
+            a[6]++;
+            e4[0x10] = 0;
+        }
+        break;
+    case 5:
+        if (func_80072F14(a) != 0) {
+            a[0] = 1;
+            a[6] = 0;
+            a[0x5F] = 1 - a[0x5F];
+            H(a, 0x84) -= 0x320;
+            H(a, 0x86) -= 0x320;
+            return 1;
+        }
+        break;
+    }
+    return 0;
+}
 
 s32 f_RunWaterTempleMaskedInteriorTransition(u8 *a)
 {
