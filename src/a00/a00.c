@@ -18353,7 +18353,141 @@ void f_ResolveActorOnNetBridge(u8 *a, u8 *b)
     H_f12c(a, 0x4A) = -(H_f12c(e, 0xA) >> 4);
 }
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_HandleNetBridgeController);
+typedef struct { s32 w0; s16 h4; s16 h6; s16 h8; s16 hA; s16 hC; } NbPart;
+typedef struct {
+    u8 b[0x2E];
+    s16 h2E; s16 h30; s16 h32; s16 h34; s16 h36;
+    u8 pad38[0x28];
+    s16 h60, h62, h64, h66, h68, h6A, h6C, h6E;
+    u8 pad70[0x50];
+    NbPart *part[10];
+} NbActor;
+typedef struct { u8 pad[0x10]; void *w10; void *w14; } NbChild;
+extern u16 D_8014A758[];
+
+void f_HandleNetBridgeController(NbActor *a)
+{
+    s32 st = a->b[4];
+    u8 *g = D_800E7E80;
+    s32 i;
+    s32 j;
+    s32 sub;
+    s32 t;
+    void *pp;
+    NbChild *c;
+
+    switch (st) {
+    case 0:
+        if (D_800ED098 < 10) {
+            a->b[4] = 3;
+            break;
+        }
+        a->b[8] = 10;
+        a->b[9] = 10;
+        a->b[0xB] = 1;
+        a->b[0xD] = 0;
+        a->b[4]++;
+        for (i = 0; i < a->b[8]; i++) {
+            a->part[i] = func_8007AAE8();
+            a->part[i]->h6 = i - 1;
+            a->part[i]->w0 = 0;
+            if (i == 0) {
+                a->part[0]->h4 = 0;
+            } else {
+                a->part[i]->h4 = 0x87;
+            }
+            a->part[i]->h8 = D_8014A758[i];
+            a->part[i]->hA = 0;
+            a->part[i]->hC = 0;
+            func_80051B04(a->part[i], 0xC, i + 0x34);
+        }
+        a->b[8] = 9;
+        a->h60 = 0xF;
+        a->h62 = 0x3BBF;
+        a->h64 = 0x70F0;
+        a->h66 = 0x70F8;
+        a->h68 = -0x7710;
+        a->h6A = -0x7708;
+        a->h6C = 0x28;
+        a->h6E = 0;
+        a->h32 += 0x7BB;
+        a->h36 -= 0x418;
+        break;
+    case 1:
+        sub = a->b[5];
+        switch (sub) {
+        case 0:
+            if (D_800BF9DD >= 0xF) {
+                a->b[5] = 2;
+                a->h2E = 0x3845;
+                a->h32 = -0x794;
+                a->b[0] = st;
+                a->h36 = 0x1176;
+                for (j = 0; j < a->b[8]; j++) {
+                    a->part[j]->h8 = D_8014A76C[j];
+                }
+            } else {
+                a->b[5] = st;
+            }
+            j = sub;
+            a->b[8]++;
+            func_800517F8(a);
+            a->b[8]--;
+            c = (NbChild *)f_SpawnSmallFishActor(a, 1, 0);
+            c->w10 = a->part[2];
+            c->w14 = a;
+            c = (NbChild *)f_SpawnSmallFishActor(a, 1, 1);
+            c->w10 = a->part[6];
+            c->w14 = a;
+            c = (NbChild *)f_SpawnSmallFishActor(a, 4, 2);
+            c->w10 = a->part[1];
+            c->w14 = a;
+            c = (NbChild *)f_SpawnSmallFishActor(a, 4, 3);
+            c->w10 = a->part[3];
+            c->w14 = a;
+            c = (NbChild *)f_SpawnSmallFishActor(a, 4, 4);
+            pp = a->part[4];
+            c->w14 = a;
+            c->w10 = pp;
+            func_8004CC64(a->part[5], 0xC);
+            break;
+        case 1:
+            f_AnimateNetBridgeCollapse(a);
+            if (a->b[6] == 0 && (u8)(g[0x2A] - 0xE) >= 5) {
+                func_800779D0(a, 0, -0x190, 0x258);
+            } else {
+                a->b[1] = st;
+                func_80077EBC(a);
+            }
+            if (a->b[1] == 0) {
+                break;
+            }
+            goto tail;
+        case 2:
+            t = g[0x2A];
+            if (t == 0x25 || (u32)(t - 0xE) < 6) {
+                a->b[1] = st;
+                func_80077EBC(a);
+            } else {
+                func_8007778C(a);
+            }
+            if (a->b[1] != 0) {
+                f_UpdateCollapsedNetBridgeMotion(a);
+            tail:
+                a->b[8]++;
+                func_800517F8(a);
+                a->b[8]--;
+            }
+            break;
+        }
+        break;
+    case 2:
+        break;
+    case 3:
+        func_8007A624(a);
+        break;
+    }
+}
 
 extern s16 D_8014A7B8[][4];
 static inline void RopeSync(u8 *a)
