@@ -2971,7 +2971,22 @@ s32 func_80111044(u8 *a)
 
 INCLUDE_ASM("asm/a0f/nonmatchings/a0f", f_SelectLastEvilPigCopiedWeaponAnimation);
 
-INCLUDE_ASM("asm/a0f/nonmatchings/a0f", f_TestLastEvilPigCopiedWeaponRange);
+extern u16 g_LastEvilPigCopiedWeaponReachByWeapon[];
+
+s32 f_TestLastEvilPigCopiedWeaponRange(u8 *a)
+{
+    u8 *t = D_800E7E80;
+    s16 dx, dz;
+    s16 reach;
+
+    dx = *(u16 *)(t + 0x2E) - *(u16 *)(a + 0x2E);
+    dz = *(u16 *)(t + 0x36) - *(u16 *)(a + 0x36);
+    reach = g_LastEvilPigCopiedWeaponReachByWeapon[a[3]];
+    if ((func_80084080(dx * dx + dz * dz) & 0xFFFF) > *(s16 *)(t + 0x80) + reach) {
+        return 0;
+    }
+    return (u16)(*(u16 *)(t + 0x32) - *(u16 *)(a + 0x32) + 0x3E8 + (*(u16 *)(t + 0x84) + *(u16 *)(a + 0x84))) <= *(s16 *)(t + 0x86) + *(s16 *)(a + 0x86) + 0x3E8;
+}
 
 INCLUDE_ASM("asm/a0f/nonmatchings/a0f", f_UpdateLastEvilPigCopiedWeaponAttack);
 
