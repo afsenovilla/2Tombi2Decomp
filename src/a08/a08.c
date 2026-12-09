@@ -18725,7 +18725,51 @@ void func_801401AC(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_80140314);
+extern char *D_800A29AC;
+extern char *D_800A29B0;
+/* func_8009A5B0(p++, " ") in the original: the string is D_8010A4CC in the rodata */
+typedef struct { char c[2]; } CrdStr2;
+extern CrdStr2 D_8010A4CC;
+static inline char *CrdNum(char *out, s32 v, s32 width)
+{
+    char buf[32];
+    char *p = buf;
+    s32 d;
+
+    do {
+        d = v % 10;
+        if (d < 0) {
+            d = -d;
+        }
+        *p++ = d + '0';
+        v /= 10;
+    } while (v != 0);
+    while (p - buf < width) {
+        *(CrdStr2 *)p++ = D_8010A4CC;
+    }
+    for (p--; p >= buf; p--) {
+        *out++ = *p;
+    }
+    return out;
+}
+
+void func_80140314(u8 *a)
+{
+    u8 *e;
+    char *o;
+
+    e = D_800BED90 + a[0x46] * 0x384;
+    func_8009A5B0((char *)W_d1fb(a, 0xC), D_800A29AC);
+    H(a, 0x18) = 0x56;
+    ((char *)W_d1fb(a, 0xC))[2] = 0x20;
+    o = CrdNum((char *)W_d1fb(a, 0xC) + 3, W_d1fb(e, 0x38), 0);
+    *o++ = 0xA;
+    func_8009A5B0(o, D_800A29B0);
+    CrdNum(o + 0x11, U(e, 0x30), 3);
+    CrdNum(o + 0x15, U(e, 0x32), 3);
+    H(a, 0x1A) = -1;
+    *(char *)W_d1fb(a, 0x10) = 0;
+}
 
 #define H(p, o) (*(s16 *)((u8 *)(p) + (o)))
 #define H(p, o) (*(s16 *)((u8 *)(p) + (o)))
