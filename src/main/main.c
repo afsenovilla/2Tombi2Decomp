@@ -201,7 +201,102 @@ s32 f_YieldForCdStatusTransition(s32 arg0) {
     return var_v0;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_RunStreamedAudioPlaybackWorker);
+extern u8 *D_1F800138_5432;
+extern u8 D_1F800233_33a2;
+#define CdCmd_CFC8(c, p, r) ((s32 (*)(s32, u8 *, u8 *))f_SendCdCommandAndWait)(c, p, r)
+
+void f_RunStreamedAudioPlaybackWorker(void)
+{
+    u8 filt[8];
+    u8 pos[8];
+    u8 *w = D_1F800138_5432 + 0x48;
+    s16 n;
+    s8 first;
+    u32 v;
+
+    /* w: the worker's block (+0: CD result, +0xC / +0x10: first / last sector, +0x1E: XA channel, +0x1F: loop) */
+    w[0x27] = 2;
+    f_SetCdAudioMixEnabled(0);
+    f_SendCdCommandAndWait(0xC, 0, w);
+    filt[0] = 1;
+    filt[1] = w[0x1E];
+    first = 0;
+    CdIntToPos(*(s32 *)(w + 0xC), pos);
+restart:
+    if (D_800BE0E4 & 0x10) {
+        goto end;
+    }
+    D_800BE0E4 |= 0x80;
+    if (first == 0) {
+        first = 1;
+        f_EnsureCdMode(0xC8, w);
+    }
+    if (CdCmd_CFC8(9, 0, w) != 0) {
+        goto restart;
+    }
+    f_YieldForCdStatusTransition(w[0]);
+    n = 0;
+    f_SendCdCommandAndWait(0xD, filt, w);
+    f_SendCdCommandAndWait(2, pos, w);
+seek:
+    if (CdCmd_CFC8(0x15, 0, w) != 0) {
+        goto restart;
+    }
+    while (D_1F800233_33a2 == 1) {
+        f_YieldCurrentCooperativeWorker(1);
+    }
+    if (CdCmd_CFC8(0x1B, 0, w) != 0) {
+        goto restart;
+    }
+    D_800BE0E4 &= 0x7F;
+check:
+    if (D_800BE0E4 & 0x10) {
+        goto end;
+    }
+    if (CdCmd_CFC8(0x10, 0, w) != 0) {
+        n++;
+        if (n < 10) {
+            goto check;
+        }
+        goto restart;
+    }
+    v = CdPosToInt(w);
+    if (v < *(u32 *)(w + 0xC) || *(u32 *)(w + 0x10) < v) {
+        n++;
+        if (n < 10) {
+            goto check;
+        }
+        goto seek;
+    }
+    f_SetCdAudioMixEnabled(1);
+    n = 0;
+poll:
+    if (D_800BE0E4 & 0x10) {
+        goto end;
+    }
+    if (CdCmd_CFC8(0x10, 0, w) != 0) {
+        n++;
+        if (n < 10) {
+            goto poll;
+        }
+        goto restart;
+    }
+    if (*(u32 *)(w + 0x10) < (u32)CdPosToInt(w)) {
+        __asm__ volatile("");
+        if (w[0x1F] == 1) {
+            goto seek;
+        }
+        goto end;
+    }
+    n = 0;
+    f_YieldCurrentCooperativeWorker(1);
+    goto poll;
+end:
+    f_SetCdAudioMixEnabled(0);
+    f_SendCdCommandAndWait(9, 0, w);
+    D_800BE0E4 = 0;
+    f_TerminateCurrentCooperativeWorker();
+}
 
 typedef struct { u8 b[4]; } Bytes4_058;
 extern Bytes4_058 D_80010058;
@@ -13578,7 +13673,6 @@ s32 f_PlayScriptedSoundEffect(void *arg0) {
     return 1;
 }
 
-extern u8 D_1F800233_33a2;
 void f_StopNonReservedSequencedMusic(void);
 s32 f_RunScriptedVoicePlaybackCommand(u8 *a)
 {
@@ -14323,7 +14417,6 @@ void f_UploadAreaImageArchiveToVram(s32 *a, u8 *buf)
     }
 }
 
-extern u8 *D_1F800138_5432;
 extern volatile u8 D_1F80019B_a750;
 extern u32 D_800EF478_cd0c[];
 extern s32 D_800BE0F0;
