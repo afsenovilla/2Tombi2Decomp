@@ -8490,7 +8490,39 @@ void func_80122D04(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a07/nonmatchings/a07", func_80122E90);
+extern u8 D_800BF870_2e90[];
+
+u8 func_80122E90(void)
+{
+    u8 r = 0xFF;
+    u8 n = 0;
+
+    if (D_800BF870_2e90[0xB5] == 0xFF) {
+        return 0xFF;
+    }
+    {
+        if (!(D_800BF870_2e90[0x150] & 8) && D_800BF870_2e90[0x280] == 0) {
+            n = 1;
+            r = 3;
+        }
+        if (!(D_800BF870_2e90[0x150] & 2) && D_800BF870_2e90[0x281] == 0) {
+            n++;
+            r = 2;
+        }
+        if (!(D_800BF870_2e90[0x150] & 4) && D_800BF870_2e90[0x27F] == 0) {
+            n++;
+            r = 1;
+        }
+        if (!(D_800BF870_2e90[0x150] & 1) && D_800BF870_2e90[0x27E] == 0) {
+            n++;
+            r = 0;
+        }
+        if (n >= 2) {
+            r |= 0x80;
+        }
+    }
+    return r;
+}
 
 INCLUDE_ASM("asm/a07/nonmatchings/a07", func_80122F88);
 
