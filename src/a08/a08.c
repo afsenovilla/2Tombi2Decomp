@@ -19323,7 +19323,48 @@ void func_8013F57C(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_8013F6E4);
+extern u8 *D_800A2904;
+extern u8 *D_800A2908;
+/* One menu label (crd's crd_draw_label) */
+static inline void crd_draw_label(u8 *str, CrdRect *r, s32 sel)
+{
+    s32 col, mode;
+    if (sel) {
+        col = 0;
+        mode = 0x40;
+    } else {
+        col = 6;
+        mode = 0x60;
+    }
+    func_80079374((s16)(r->x + r->w), r->y, col, str, 3);
+    r->w *= 2;
+    r->w += func_8009A600(str) << 3;
+    func_8005019C(r, mode, 0, 3);
+}
+void func_8013F6E4(u8 *a)
+{
+    CrdRect r;
+
+    func_8013F150(a);
+    func_8013F40C(a);
+    switch (a[0]) {
+    case 0x65:
+        func_8013F57C(a);
+        break;
+    case 0x69:
+        r.x = 0x78;
+        r.y = 0x80;
+        r.w = 0;
+        r.h = 0x10;
+        crd_draw_label(D_800A2904, &r, a[0x53] == 0);
+        r.x = 0xB0;
+        r.y = 0x80;
+        r.w = 4;
+        r.h = 0x10;
+        crd_draw_label(D_800A2908, &r, a[0x53] == 1);
+        break;
+    }
+}
 
 void func_8013F8B4(u8 *a) {
     switch (a[1]) {
