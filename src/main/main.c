@@ -36678,7 +36678,120 @@ void f_UpdateControllerInput(void)
     f_UpdateControllerVibration();
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_DrawTwoByteGlyphText);
+typedef struct { char *s; u16 code; u16 pad; } SjisEnt_8988;
+extern SjisEnt_8988 D_800A55E0_8988[];
+#define LinkOt_8988(o, p, ot, code) do { o = &g_RenderOrderingTables[ot]; *p = *o | (code); *o = (u32)p; } while (0)
+
+/* func_80079554, inlined */
+static inline u16 Code_8988(u8 *s)
+{
+    s32 h = s[0]; s32 l = s[1]; u16 c = (h << 8) | l;
+    SjisEnt_8988 *t;
+
+    if (c == 0xA0A) {
+        return c;
+    }
+    if (c >= 0x8260 && c <= 0x8279) {
+        return c - 0x823F;
+    }
+    if (c >= 0x8281 && c <= 0x829A) {
+        return c - 0x8240;
+    }
+    if (c >= 0x824F && c <= 0x8258) {
+        return c - 0x823F;
+    }
+    for (t = D_800A55E0_8988; t->s != 0; t++) {
+        if (strncmp(t->s, s, 2) == 0) {
+            return t->code;
+        }
+    }
+    return 0xFF02;
+}
+
+/* The glyph sprite (SPRT_8) is built in the scratchpad at 0x1F800020 and copied to the UI primitive buffer per
+   glyph; returns the width drawn. */
+s32 f_DrawTwoByteGlyphText(s32 x, s32 y, s32 pal, u8 *s, s32 ot)
+{
+    u8 *sp = (u8 *)0x1F800020;
+    u32 *q;
+    s32 t;
+    u32 *p;
+    u32 *o;
+    u32 *o2;
+    u32 *o3;
+    u16 c;
+    u32 k;
+    s32 left;
+
+    sp[7] = 0x75;
+    *(u16 *)(sp + 8) = x;
+    left = x;
+    *(u16 *)(sp + 0xA) = y;
+    if (pal >= 0x10) {
+        *(u16 *)(sp + 0xE) = ((pal + 0x1E0) << 6) | 0x3E;
+    } else {
+        *(u16 *)(sp + 0xE) = ((pal + 0x1F0) << 6) | 0x3F;
+    }
+    while (*s != 0) {
+        c = Code_8988(s);
+        s += 2;
+        t = c;
+        if (t == 0xFF02) {
+            *(u16 *)(sp + 8) += 8;
+        } else if (t == 0xA0A) {
+            *(u16 *)(sp + 8) = left;
+            *(u16 *)(sp + 0xA) += 8;
+        } else {
+            k = c & 0xFFF;
+            p = g_UiPrimitiveCursor;
+            sp[0xC] = (k & 0x1F) << 3;
+            sp[0xD] = (k >> 5) << 3;
+            LinkOt_8988(o, p, ot, 0x03000000);
+            p++;
+            *p = *(u32 *)(sp + 4);
+            p++;
+            *p = *(u32 *)(sp + 8);
+            p++;
+            *p = *(u32 *)(sp + 0xC);
+            p++;
+            g_UiPrimitiveCursor = p;
+            *(u16 *)(sp + 8) += 8;
+            if (c & 0x8000) {
+                if (c & 0x1000) {
+                    sp[0xC] = 0x40;
+                } else {
+                    sp[0xC] = 0x38;
+                }
+                sp[0xD] = 0x40;
+                p = g_UiPrimitiveCursor;
+                LinkOt_8988(o2, p, ot, 0x03000000);
+                p++;
+                *p = *(u32 *)(sp + 4);
+                p++;
+                *p = *(u32 *)(sp + 8);
+                p++;
+                *p = *(u32 *)(sp + 0xC);
+                p++;
+                g_UiPrimitiveCursor = p;
+                *(u16 *)(sp + 8) += 5;
+            }
+        }
+    }
+    q = g_UiPrimitiveCursor;
+    SetDrawMode(q, 0, 0, 0x1F, 0);
+    do {
+        o3 = &g_RenderOrderingTables[ot];
+        *q = *o3 | 0x02000000;
+        *o3 = (u32)q;
+        g_UiPrimitiveCursor += 3;
+    } while (0);
+    {
+        s32 w = (s16)left;
+
+        t = (s16)*(u16 *)(sp + 8);
+        return t - w;
+    }
+}
 
 typedef struct { s32 pad; u8 r, g, b, code; s16 x, y; u8 u, v; u16 clut; s16 w, h; } ScrSprt;
 extern void SetDrawMode();
