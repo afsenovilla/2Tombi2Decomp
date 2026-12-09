@@ -17220,7 +17220,113 @@ void f_ActivateBarrelLinkedSegmentPair(AreaPartsOwner *a, s16 k0, s16 flag) {
     a->parts[k + 1][0x3E] = 1;
 }
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_DrawKainenHouseFireEffects);
+typedef struct { s16 x, y, w, h; } KfRect;
+typedef struct { s16 idx; u16 time; } KfStep;
+typedef struct { KfStep s[4]; } KfSteps;
+extern KfSteps D_80109E48;
+extern KfRect D_80109E38;
+extern KfRect D_80109E40;
+extern u8 D_8014A3A4[][0x20];
+extern u8 D_8014A404[][0x20];
+extern u8 D_8014A444[][0x20];
+extern u8 D_8014A4A4[][0x20];
+extern u8 D_8014A4C4[][0x20];
+extern u8 D_8014A584[][0x20];
+extern u8 D_8014A5A4[][0x20];
+extern u8 D_8014A664[][0x20];
+
+void f_DrawKainenHouseFireEffects(u8 *a)
+{
+    KfSteps tb = D_80109E48;
+    u8 *g;
+    KfRect r;
+    KfRect r2;
+
+    switch (a[6]) {
+    case 0:
+        a[6] = 1;
+        break;
+    case 1:
+        if (D_800BF9E0 == 0x11) {
+            KfRect *p = &r;
+
+            r = D_80109E38;
+            func_80081218(p, D_8014A404[0]);
+            p->y = 0xE5;
+            func_80081218(p, D_8014A404[1]);
+            p->y = 0xDE;
+            func_80081218(p, D_8014A4A4[0]);
+            *p = D_80109E40;
+            func_80081218(p, D_8014A584[0]);
+            p->x = 0x330;
+            p->y = 0xCD;
+            func_80081218(p, D_8014A664[0]);
+            a[6] = 0;
+            a[5]++;
+            break;
+        }
+        if (WH(a, 0x40) == 0) {
+                        s32 i;
+            u16 t;
+
+            r = D_80109E38;
+            i = tb.s[WH(a, 0x42)].idx;
+            t = tb.s[WH(a, 0x42)].time;
+            func_80081218(&r, D_8014A3A4[i]);
+            r.y = 0xE5;
+            func_80081218(&r, D_8014A3A4[i]);
+            r.y = 0xDE;
+            func_80081218(&r, D_8014A444[i]);
+            if (++WH(a, 0x42) >= 4) {
+                WH(a, 0x42) = 0;
+            }
+            WH(a, 0x40) = t;
+        }
+        WH(a, 0x40)--;
+        g = D_800BF870_5a20;
+        if (g[0x48] == 0xFF) {
+            KfRect *p = &r2;
+
+            r2 = D_80109E40;
+            if ((u16)(D_1F80017C_0fe7 % 5) == 0) {
+                func_80081218(p, D_8014A4C4[WH(a, 0x4C)]);
+                p->x = 0x330;
+                p->y = 0xCD;
+                func_80081218(p, D_8014A5A4[WH(a, 0x4C)]);
+                if (++WH(a, 0x4C) >= 6) {
+                    WH(a, 0x4C) = 3;
+                }
+            }
+        } else if (g[0x170] >= 7) {
+            KfRect *p = &r2;
+
+            r2 = D_80109E40;
+            if (!(D_1F80017C_0fe7 & 1)) {
+                func_80081218(p, D_8014A4C4[WH(a, 0x4A)]);
+                p->x = 0x330;
+                p->y = 0xCD;
+                func_80081218(p, D_8014A5A4[WH(a, 0x4A)]);
+                if (++WH(a, 0x4A) >= 3) {
+                    WH(a, 0x4A) = 1;
+                }
+            }
+        } else {
+            KfRect *p = &r2;
+
+            r2 = D_80109E40;
+            if (!(D_1F80017C_0fe7 & 1)) {
+                func_80081218(p, D_8014A4C4[WH(a, 0x48)]);
+                p->x = 0x330;
+                p->y = 0xCD;
+                func_80081218(p, D_8014A5A4[WH(a, 0x48)]);
+                if (++WH(a, 0x48) >= 3) {
+                    WH(a, 0x48) = 0;
+                }
+            }
+        }
+        break;
+    }
+}
 
 typedef struct { u8 pad[0xC0]; u8 *part[2]; } KfParts;
 extern u8 D_800BF8B8;
