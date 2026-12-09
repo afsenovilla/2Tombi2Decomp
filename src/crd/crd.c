@@ -543,7 +543,162 @@ done:
     a->x40 = 0;
 }
 
-INCLUDE_ASM("asm/crd/nonmatchings/crd", func_8018BA68);
+typedef struct { s32 w[15]; } CrdEntry;
+typedef struct {
+    u8 idx;
+    u8 used;
+    u8 x2;
+    char path[0x21];
+    s16 x24;
+    u8 pad26[0xE];
+    u32 x34;
+    u32 x38;
+} CrdEnt;
+extern CrdEntry D_800BED90[][15];
+extern char D_8018A0B0[];
+extern char D_8018A0BC[];
+typedef struct {
+    char name[20];
+    s32 attr;
+    s32 size;
+    void *next;
+    s32 head;
+    char system[4];
+} CrdDir;
+#define BH(p, o) (*(s16 *)((u8 *)(p) + (o)))
+#define BU(p, o) (*(u16 *)((u8 *)(p) + (o)))
+#define BW(p, o) (*(s32 *)((u8 *)(p) + (o)))
+void func_8018BA68(CrdMenu *a)
+{
+    char path[0x20];
+    u8 hdr[0x80];
+    CrdEnt ent[15];
+    CrdDir dir;
+    u8 port = a->x46 << 4;
+    s32 i;
+    s32 j;
+    s32 fd;
+    s32 ok;
+    s32 n;
+    s32 total;
+    u8 free;
+    u8 *e;
+    u8 *tbl;
+    char *pp;
+    char *nm;
+    u8 *h;
+    CrdEnt *pe;
+
+    switch (a->x2) {
+    case 0:
+        for (i = 0; i < 15; i++) {
+            tbl = (u8 *)&D_800BED90[a->x46][i];
+            func_8009A420(tbl, 0, 0x3C);
+            tbl = (u8 *)ent;
+            e = tbl + i * 0x3C;
+            func_8009A420(e, 0, 0x3C);
+            e[0] = i;
+            e[1] = 0;
+        }
+        total = 0;
+        ((u8 *)a + a->x46)[0x4E] = 0;
+        func_8009B0C0(path, D_8018A0B0, port);
+        n = 0xF;
+        if (func_80080940(path, &dir) != 0) {
+            nm = (char *)&dir;
+            do {
+                if (func_8009A640(D_8018A0A0, nm, 0xF) == 0) {
+                    ((u8 *)a + a->x46)[0x4E]++;
+                    func_8009B0C0(path, D_8018A0BC, port, nm);
+                    pp = path;
+                    for (i = 0; i < 7; i++) {
+                        fd = func_800808B0(pp, 1);
+                        if (fd != -1) {
+                            if (func_800808C0(fd, 0x380, 0) != -1) {
+                                if (func_800808D0(fd, hdr, 0x80) != -1) {
+                                    func_800808F0(fd);
+                                    ok = 1;
+                                    goto done;
+                                }
+                            }
+                            func_800808F0(fd);
+                        }
+                    }
+                    ok = 0;
+                done:
+                    if (ok == 0) {
+                        func_8001CBA8(a, a->x46);
+                        a->x3E = 2;
+                        a->x3F = 0;
+                        a->x40 = 0;
+                        a->x2 = 0;
+                        a->x1 = 0;
+                        return;
+                    }
+                    h = hdr;
+                    if (nm[n] == '0') {
+                        e = tbl + func_8009A1F0(&nm[n + 1]) * 0x3C;
+                    } else {
+                        e = tbl + func_8009A1F0(&nm[n]) * 0x3C;
+                    }
+                    e[1] = 1;
+                    e[2] = 1;
+                    func_8009A5B0(e + 3, path);
+                    BH(e, 0x24) = BU(h, 0x2E);
+                    e[0x21] = h[0x11];
+                    e[0x22] = h[0];
+                    e[0x23] = h[1];
+                    e[0x27] = h[0x13];
+                    for (i = 0; i < 8; i++) {
+                        (e + i)[0x28] = (h + i)[0x14];
+                    }
+                    BH(e, 0x30) = BU(h, 0x3A);
+                    BH(e, 0x32) = BU(h, 0x38);
+                    BW(e, 0x34) = BW(h, 8);
+                    BW(e, 0x38) = BW(h, 4);
+                }
+                total += dir.size;
+            } while (func_80080900(&dir) != 0);
+        }
+        free = 0xF - total / 0x2000;
+        for (i = 0, pe = ent; i < free; pe++) {
+            if (pe->used == 0) {
+                i++;
+                pe->used = 1;
+                pe->x2 = 0;
+            }
+        }
+        ((u8 *)a + a->x46)[0x4E] += free;
+        e = (u8 *)D_800BED90[a->x46];
+        for (i = 0; i < 15; i++) {
+            if (ent[i].used == 1) {
+                *(CrdEnt *)e = ent[i];
+                e += 0x3C;
+            }
+        }
+        a->x2++;
+        break;
+    case 1:
+        func_8009BA90(port);
+        a->x43 = 0;
+        a->x2++;
+        break;
+    case 2:
+        a->x3E = crd_card_event_wait();
+        if (a->x3E == 0) {
+            break;
+        }
+        if (a->x3E != 1) {
+            func_8001CBA8(a, a->x46);
+            a->x3E = 2;
+        }
+        a->x3F = 0;
+        a->x40 = 0;
+        a->x2 = 0;
+        a->x1 = 0;
+        break;
+    }
+}
 
 extern s32 D_800A2928;
 void func_8018BF74(u8 *a)
@@ -775,9 +930,7 @@ void func_8018D26C(CrdMenu *unused)
 
 INCLUDE_ASM("asm/crd/nonmatchings/crd", func_8018D418);
 
-typedef struct { s32 w[15]; } CrdEntry;
 typedef struct { s16 n; s16 pad; CrdEntry e[15]; } CrdList;
-extern CrdEntry D_800BED90[][15];
 extern u8 *D_800A2930;
 extern u8 *D_800A2934_4db7;
 extern u8 *D_800A294C;
