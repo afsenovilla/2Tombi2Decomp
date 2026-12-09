@@ -2288,7 +2288,27 @@ void func_801134E8(u8 *a0, u8 *a1)
     *(s16 *)(a0 + 0x52) = m;
 }
 
-INCLUDE_ASM("asm/a07/nonmatchings/a07", func_80113550);
+extern s16 D_1F8000D0_8636[];
+
+void func_80113550(u8 *a, u8 *b, s32 ang)
+{
+    s32 v;
+    s16 r;
+    s16 *o; s32 x, z;
+
+    ang &= 0xFFF;
+    if (a[0x64] == 1) {
+        r = (u32)-(func_80083F50(*(s16 *)(a + 0xA)) * -*(s16 *)(a + 0x6C)) >> 12;
+    } else {
+        r = (u32)-(func_80083F50(*(s16 *)(a + 0xA)) * (D_1F8000EE + *(s32 *)(a + 0x58))) >> 12;
+    }
+    x = *(u16 *)(b + 0x2E) + ((func_80083F50(ang) * r) >> 12);
+    z = *(u16 *)(b + 0x36) - ((func_80083E80(ang) * r) >> 12);
+    o = D_1F8000D0_8636;
+    o[1] = x;
+    o[5] = z;
+    a[0x66] |= 1;
+}
 
 void func_80113644(void)
 {
