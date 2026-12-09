@@ -10777,7 +10777,51 @@ void f_UpdatePigBallItemInteraction(u8 *a) {
 
 INCLUDE_ASM("asm/a07/nonmatchings/a07", f_UpdateIceCandyAndTinyPigRewardSequence);
 
-INCLUDE_ASM("asm/a07/nonmatchings/a07", f_HandlePigBallUsedItem);
+extern u8 D_801360BC[];
+extern u8 D_80135BCC[];
+extern u8 D_80135C2C[];
+s32 f_AcceptPigBallUsedItem(u8 *p);
+u8 *func_8006FB0C();
+s32 f_CompleteUseTheSeesawEventIfResolved(void);
+
+void f_HandlePigBallUsedItem(u8 *a)
+{
+    s8 flag = 0;
+    u8 *g;
+    u8 *r;
+
+    switch (a[0x2B]) {
+    case 2:
+        g = D_800BF808;
+        if (g[2] != 1) {
+            break;
+        }
+        if (f_AcceptPigBallUsedItem(a) == 0) {
+            break;
+        }
+        r = func_8006FB0C(a, g[3]);
+        *(u8 **)(g + 0x3C) = r;
+        if (r != 0) {
+            r[0x5E] = 0;
+        }
+        flag = 1;
+    case 3:
+        if (f_CompleteUseTheSeesawEventIfResolved() == 0) {
+            func_80040D68(a, D_801360BC);
+            a[0x70] = 1;
+            a[5] = 3;
+        } else {
+            if (flag) {
+                func_80040D68(a, D_80135BCC);
+            } else {
+                func_80040D68(a, D_80135C2C);
+            }
+            a[0x70] = 1;
+            a[5] = 1;
+        }
+        break;
+    }
+}
 
 extern void *D_80136154[];
 void f_LoadIceCandyOrTinyPigResponseScript(u8 *a)
