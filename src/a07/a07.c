@@ -4789,7 +4789,45 @@ void func_8011A9EC(void) {
     ((s32 (*)())f_UpdateCircusInteriorEntranceTransition)();
 }
 
-INCLUDE_ASM("asm/a07/nonmatchings/a07", func_8011AA0C);
+extern u8 D_800E7FF4;
+
+void func_8011AA0C(u8 *a)
+{
+    u8 *q;
+
+    if (D_800BF873 != 0) {
+        return;
+    }
+    switch (a[5]) {
+    case 0:
+        if (D_800E7FF4 & 4) {
+            a[5] = 2;
+        } else {
+            func_80119C84(a);
+        }
+        break;
+    case 1:
+        if (!(D_800E7FF4 & 4)) {
+            a[5] = 0;
+        } else {
+            f_UpdateCircusInteriorEntranceTransition(a);
+        }
+        break;
+    case 2:
+        if (D_1F800137 != 0) {
+            break;
+        }
+        q = *(u8 **)(a + 0x14);
+        if (q != 0) {
+            q[4] = 2;
+            *(u8 **)(a + 0x14) = 0;
+        }
+        a[5] = 1;
+        a[6] = 0;
+        *(s16 *)(a + 0x40) = 0;
+        break;
+    }
+}
 
 void func_8011AAFC(void) {
     ((s32 (*)())f_UpdateCircusInteriorEntranceTransition)();
