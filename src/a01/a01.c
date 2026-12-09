@@ -1269,7 +1269,164 @@ void func_8010C928(u8 *a) {
     func_8010C2EC(a);
 }
 
-INCLUDE_ASM("asm/a01/nonmatchings/a01", func_8010CA24);
+extern s32 D_1F800094;
+
+void func_8010CA24(u8 *a, u8 *b, u8 *c)
+{
+    volatile s16 d[2];
+    s16 dx;
+    s16 dy;
+    s32 sx;
+    s16 sy;
+    register s32 sx2 __asm__("$21");
+    s16 sy2;
+    s16 w;
+    u16 ww;
+    s16 ax;
+    s32 kind;
+    s16 t;
+
+    if ((u16)(U(a, 0x36) - U(c, 0x34) + 0x258) >= 0x259) {
+        return;
+    }
+    ww = U(b, 0x80);
+    ax = ww + (dx = U(a, 0x2E) - U(c, 0x2C));
+    if (H(b, 0x82) < (u16)ax) {
+        return;
+    }
+    ww = ww + (dy = U(a, 0x32) - U(c, 0x30));
+    if (H(b, 0x82) < (u16)ww) {
+        return;
+    }
+    sx = (func_80083F50(H(b, 0x58)) * H(b, 0x80)) >> 12;
+    sy = -(func_80083E80(H(b, 0x58)) * H(b, 0x80)) >> 12;
+    ax = sx;
+    sx2 = sx;
+    w = sy;
+    sy2 = sy;
+    if ((s16)sx < 0) {
+        ax = -sx;
+    }
+    if (sy < 0) {
+        w = -sy;
+    }
+    kind = ax < w;
+    if (ax == 0) {
+        kind = 3;
+    } else if (w == 0) {
+        kind = 2;
+    }
+    switch (kind) {
+    case 0:
+        if (dx >= 0) {
+            t = dx;
+        } else {
+            t = -dx;
+        }
+        if (t > ax) {
+            return;
+        }
+        d[0] = dx * sy2 / (s16)sx2;
+        break;
+    case 1:
+        if (dy >= 0) {
+            t = dy;
+        } else {
+            t = -dy;
+        }
+        if (t > w) {
+            return;
+        }
+        d[1] = dy * (s16)sx2 / -sy2;
+        break;
+    case 2:
+        d[0] = 0;
+        break;
+    case 3:
+        d[1] = 0;
+        break;
+    }
+    if (!(kind & 1)) {
+        s32 cy = H(c, 0x30);
+        s32 ay = H(a, 0x32);
+
+        if (ay < cy - d[0]) {
+            s32 bh = H(b, 0x84);
+
+            if (cy - bh - d[0] > ay + H(a, 0x84)) {
+                return;
+            }
+            if (dx > 0 && D_1F800094 != 0 && dy > -bh) {
+                U(a, 0x2E) = U(c, 0x2C) + sx2;
+                return;
+            }
+            if (a[0x145] & 1) {
+                return;
+            }
+            U(a, 0x32) = U(c, 0x30) - U(b, 0x84) - (u16)d[0] - U(a, 0x84);
+            func_80022C78(a);
+            H(a, 0x4C) = 0;
+            H(a, 0x48) = func_80083F50(H(b, 0x58)) >> 4;
+            H(a, 0x4A) = func_80083E80(H(b, 0x58)) >> 4;
+            U(a, 0x142) = U(b, 0x58);
+            if (a[0x164] == 0) {
+                b[0x29] = 1;
+            }
+        } else {
+            if (cy + H(b, 0x84) - d[0] < ay - (H(a, 0x86) - H(a, 0x84))) {
+                return;
+            }
+            d[0];
+            if (dx > 0) {
+                s32 m1 = U(c, 0x2C) + sx2;
+                s32 e1 = m1 - U(a, 0x2E);
+                w = e1 + 8;
+                if ((u16)w < 0x39) {
+                    U(a, 0x2E) = m1;
+                    return;
+                }
+            } else {
+                s32 m2 = U(c, 0x2C) - sx2;
+                s32 e2 = U(a, 0x2E) - m2;
+                w = e2 + 8;
+                if ((u16)w < 0x39) {
+                    U(a, 0x2E) = m2;
+                    return;
+                }
+            }
+            {
+                s32 m3 = U(c, 0x30) + U(b, 0x84);
+
+                D_1F800253 = 4;
+                U(a, 0x32) = m3 - (u16)d[0] + (U(a, 0x86) - U(a, 0x84));
+            }
+            if (H(a, 0x4A) < 0) {
+                H(a, 0x4A) = 0;
+            }
+        }
+    } else {
+        s32 cx = H(c, 0x2C);
+        s32 ax2 = H(a, 0x2E);
+
+        if (cx + d[1] < ax2) {
+            s32 e1 = d[1] + 0x6E;
+            s32 e2;
+            if (cx + e1 < ax2 - (H(a, 0x82) - H(a, 0x80))) {
+                return;
+            }
+            e2 = (u16)d[1] + 0x6E;
+            U(a, 0x2E) = U(c, 0x2C) + e2 + (U(a, 0x82) - U(a, 0x80));
+        } else {
+            s32 e3 = d[1] - 0x6E;
+            s32 e4;
+            if (cx + e3 > ax2 + H(a, 0x80)) {
+                return;
+            }
+            e4 = (u16)d[1] - 0x6E;
+            U(a, 0x2E) = U(c, 0x2C) + e4 - U(a, 0x80);
+        }
+    }
+}
 
 s32 func_8010CF68(u8 *a, u8 *b, u8 *c, s32 mode)
 {
@@ -1453,7 +1610,6 @@ typedef struct { u8 pad[0x44]; s16 h44; } A44;
 #define W(p, o) (*(s32 *)((u8 *)(p) + (o)))
 extern u8 D_800BF848;
 extern s32 D_1F800090_3460;
-extern s32 D_1F800094;
 void func_8010D90C(u8 *a, u8 *b)
 {
     s8 *g = D_800BF808;
