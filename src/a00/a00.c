@@ -7569,7 +7569,131 @@ void f_UpdateWindmillFallingActor(u8 *a) {
     }
 }
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_UpdateGoldenCrabSubmissionActor);
+typedef struct { u16 x, y, z; } GcPos;
+extern u16 D_1F800160_3621;
+extern u16 D_1F800162_b816;
+extern u16 D_1F800164_d75f_59c5;
+extern GcPos D_801488EC[];
+extern GcPos D_80148900[];
+static inline void GcSetMove(u8 *a, s32 x, s32 y, s32 z, s16 n)
+{
+    WH(a, 0x40) = n;
+    WH(a, 0x48) = ((s16)(x - WUH(a, 0x2E)) << 8) / n;
+    WH(a, 0x50) = -0x3000;
+    WH(a, 0x52) = 0x300;
+    WH(a, 0x4A) = ((s16)(y - WUH(a, 0x32)) << 8) / WH(a, 0x40);
+    WH(a, 0x4C) = ((s16)(z - WUH(a, 0x36)) << 8) / WH(a, 0x40);
+}
+static inline void GcSetPos(u8 *a, s32 x, s32 y, s32 z)
+{
+    WUH(a, 0x2E) = x;
+    WUH(a, 0x32) = y;
+    WUH(a, 0x36) = z;
+}
+
+void f_UpdateGoldenCrabSubmissionActor(u8 *a)
+{
+    u8 *g;
+    u8 *p;
+    u8 *c;
+    GcPos *t;
+    s32 dx, dy, dz;
+    s16 r;
+
+    a[1] = 1;
+    g = D_800E7E80;
+    switch (a[5]) {
+    case 0:
+        WUH(a, 0x2E) = D_801488EC[a[3] - 4].x;
+        WUH(a, 0x36) = D_801488EC[a[3] - 4].z;
+        WH(a, 0x56) = func_800782B0(g + 0x2C, WH(a, 0x2E), WH(a, 0x36));
+        a[5]++;
+        D_800E806C = 8;
+        GcSetPos(a, D_1F800160_3621, D_1F800162_b816, D_1F800164_d75f_59c5);
+        func_8006CBA8(a + 0x2C);
+    case 1:
+        r = func_800776F8(WH(a, 0x56), WH(g, 0x56), 0x100);
+        WH(g, 0x56) = r;
+        if (r == WH(a, 0x56)) {
+            a[5]++;
+        }
+        break;
+    case 2:
+        func_80054DAC(g, 0x98, 0);
+        WH(a, 0x40) = 0xF;
+        a[5]++;
+        break;
+    case 3:
+        if (--WH(a, 0x40) == 0) {
+            a[5]++;
+        }
+        func_8004BD64(a, 0, WW(g, 0xDC), WW(g, 0xD0), 0);
+        func_8006CBA8(a + 0x2C);
+        break;
+    case 4:
+        a[5]++;
+        GcSetMove(a, D_801488EC[a[3] - 4].x, D_801488EC[a[3] - 4].y, D_801488EC[a[3] - 4].z, 0x20);
+    case 5:
+        WUH(a, 0x5A) = (WUH(a, 0x5A) - 0x100) & 0xFFF;
+        WW(a, 0x2C) += WH(a, 0x48) << 8;
+        WW(a, 0x30) += WH(a, 0x4A) << 8;
+        WW(a, 0x34) += WH(a, 0x4C) << 8;
+        dx = WH(a, 0x50);
+        WUH(a, 0x50) += WUH(a, 0x52);
+        WW(a, 0x30) += dx << 8;
+        p = a + 0x2C;
+        func_8006CBA8(p);
+        if (--WH(a, 0x40) == 0) {
+            a[5]++;
+            c = (u8 *)func_8003116C(0x107, p, -0xA);
+            if (c != 0) {
+                c[0x28] |= 0x80;
+            }
+            func_80074590(7, 0, 0);
+        }
+        break;
+    case 6:
+        a[5]++;
+        WH(a, 0x5A) = 0;
+        WH(a, 0x40) = 0x14;
+        a[1] = 0;
+        WUH(a, 0x2E) = D_80148900[a[3] - 4].x;
+        WUH(a, 0x32) = D_80148900[a[3] - 4].y;
+        WUH(a, 0x36) = D_80148900[a[3] - 4].z;
+        break;
+    case 7:
+        a[1] = 0;
+        if (--WH(a, 0x40) == 0) {
+            WH(a, 0x40) = 0xF;
+            a[5]++;
+        }
+        break;
+    case 8:
+        WH(a, 0x32) -= 4;
+        if (--WH(a, 0x40) == 0) {
+            a[6] = 0;
+            a[7] = 0;
+            a[5]++;
+        }
+        break;
+    case 9:
+        if (D_800BF816 == 0) {
+            a[1] = 0;
+            a[4] = 3;
+        } else {
+            f_UpdateWindmillFallingActor(a);
+            if (D_800BF9DE == 2) {
+                WH(a, 0x5A) = 0;
+                a[3] += 3;
+            }
+        }
+        break;
+    }
+    func_80077B5C(a);
+    if (a[1] != 0) {
+        func_80077E7C(a);
+    }
+}
 
 #define KSH(p, o) (*(s16 *)((u8 *)(p) + (o)))
 #define KSW(p, o) (*(s32 *)((u8 *)(p) + (o)))
@@ -9648,7 +9772,6 @@ void f_UpdateFeedChicksActorTilt(u8 *a, s16 dir, s16 mode)
 
 extern u16 D_800E7ED6_71de;
 extern u16 D_80149474[];
-extern u16 D_1F800162_b816;
 s32 f_TryStartFeedChicksActorTombaReaction(u8 *a) {
     u8 *g = D_800E7E80;
     s16 dx, dy, dz;
@@ -25427,7 +25550,6 @@ void f_HandleTownCreatureActor(u8 *a) {
 }
 
 typedef struct { u16 pad, x, y, z; u8 id, pad2; u16 w; } TCEnt;
-extern u16 D_1F800160_3621;
 extern TCEnt D_8014BF60[];
 #define T D_8014BF60
 /* f_ClassifyTownCreatureWorldRegion, inlined */
