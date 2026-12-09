@@ -18149,7 +18149,104 @@ void func_801321C4(RECT16 *a) {
     }
 }
 
-INCLUDE_ASM("asm/a01/nonmatchings/a01", f_RenderPipeAreaEnvironment);
+typedef struct {
+    u8 pad0[6];
+    u8 count;
+    u8 pad7[5];
+    u32 *tbl;
+    u16 list[1];
+} RpPartList;
+#define gte_SetRotMatrix(r0) __asm__ volatile("lw	$12, 0( %0 );" "lw	$13, 4( %0 );" "ctc2	$12, $0;" "ctc2	$13, $1;" "lw	$12, 8( %0 );" "lw	$13, 12( %0 );" "lw	$14, 16( %0 );" "ctc2	$12, $2;" "ctc2	$13, $3;" "ctc2	$14, $4" : : "r"(r0) : "$12", "$13", "$14")
+#define gte_SetTransMatrix(r0) __asm__ volatile("lw	$12, 20( %0 );" "lw	$13, 24( %0 );" "ctc2	$12, $5;" "lw	$14, 28( %0 );" "ctc2	$13, $6;" "ctc2	$14, $7" : : "r"(r0) : "$12", "$13", "$14")
+extern u8 D_1F8000F8[];
+
+void f_RenderPipeAreaEnvironment(RpPartList *a)
+{
+    s32 x;
+    if (a->count == 0) {
+        return;
+    }
+    if (D_800BF916 >= 2) {
+        D_1F80009C = 1;
+    } else {
+        D_1F80009C = 0;
+    }
+    D_80139004 += 0x20 + (func_8009A450() >> 12);
+    x = func_8009A450();
+    D_1F800080_ddd3 = (u8 *)((x << 16) | func_8009A450());
+    gte_SetRotMatrix(D_1F8000F8);
+    gte_SetTransMatrix(D_1F8000F8);
+    if (D_800BF873 != 0) {
+u16 *p;
+    u16 *end;
+    void *ot;
+    u32 *tbl;
+    u32 *e;
+    u32 v;
+    void *r;
+        p = a->list;
+        end = &a->list[a->count];
+        ot = D_800ED8C8_a098;
+        tbl = a->tbl;
+        gte_ldfcdir(0, 0, 0);
+        for (; p < end; p++) {
+            e = &tbl[*p];
+            v = *e;
+            r = func_801316A8(e + 1, ot, v & 0xFFFF, 0);
+            func_80131BB0(r, ot, v >> 16, 0);
+        }
+    } else {
+        if (--D_801388F0 <= 0) {
+            D_801388EC += 0x40;
+            if (D_801388EC >= 0x100) {
+                D_801388EC = 0;
+                D_801388EE = (D_801388EE + 0x40) & 0x7F;
+            }
+            D_801388F0 = 3;
+        }
+        if (D_800BFE56 & 2) {
+u16 *p;
+    u16 *end;
+    void *ot;
+    u32 *tbl;
+    u32 *e;
+    u32 v;
+    void *r;
+            p = a->list;
+            end = &a->list[a->count];
+            ot = D_800ED8C8_a098;
+            tbl = a->tbl;
+            for (; p < end; p++) {
+                e = &tbl[*p];
+                v = *e;
+                r = func_80130838(e + 1, ot, v & 0xFFFF);
+                func_80130D9C(r, ot, v >> 16);
+            }
+        } else {
+u16 *p;
+    u16 *end;
+    void *ot;
+    u32 *tbl;
+    u32 *e;
+    u32 v;
+    void *r;
+            gte_ldfcdir(0x500, 0, 0);
+            p = a->list;
+            end = &a->list[a->count];
+            ot = D_800ED8C8_a098;
+            tbl = a->tbl;
+            for (; p < end; p++) {
+                e = &tbl[*p];
+                v = *e;
+                r = func_8012F8D8(e + 1, ot, v & 0xFFFF);
+                func_8013000C(r, ot, v >> 16);
+            }
+            if (D_800BF871 < 0xF) {
+                func_801311FC();
+            }
+        }
+    }
+}
 
 #define K_lddp(r0) __asm__ volatile("mtc2 %0, $8" : : "r"(r0))
 #define K_ldrgb(r0) __asm__ volatile("lw $24, %0;" "nop;" "mtc2 $24, $6" : : "m"(*(r0)) : "$24")
