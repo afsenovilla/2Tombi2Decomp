@@ -19081,7 +19081,134 @@ void func_8013E3E0(CrdMenu *a)
 
 INCLUDE_ASM("asm/a08/nonmatchings/a08", func_8013E638);
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_8013EB88);
+extern s32 D_800A2928;
+void func_80140C00(u8 *p, u8 a1);
+#define CRD_MSG_EB(id, msg)                  \
+    {                                        \
+        CrdMenu *s;                          \
+        s32 w, m;                            \
+        w = id;                              \
+        s = &D_800BF498;                     \
+        m = -1;                              \
+        if (s->x18 != w) {                   \
+            func_8009A5B0(s->xC, msg);       \
+            s->x18 = w;                      \
+        }                                    \
+        if (s->x1A != m) {                   \
+            *s->x10 = 0;                     \
+            s->x1A = m;                      \
+        }                                    \
+    }
+void func_8013EB88(CrdMenu *a)
+{
+    s32 port = a->x46 << 4;
+
+    switch (a->x1) {
+    case 0:
+        func_8009BA90((u8)port);
+        a->x43 = 0;
+        ((u8 *)a + a->x46)[0x4C] = 0;
+        a->x1++;
+        break;
+    case 1:
+        a->x3E = crd_card_event_wait();
+        if (a->x3E == 0) {
+            break;
+        }
+        switch (a->x3E) {
+        case 1:
+            if (((u8 *)a + a->x46)[0x4E] != 0xFF) {
+                a->x3F = 0x64;
+                a->x40 = 0;
+                break;
+            }
+        case 4:
+            func_80080840(D_800BF498.x2C);
+            func_80080840(D_800BF498.x30);
+            func_80080840(D_800BF498.x34);
+            func_80080840(D_800BF498.x38);
+            func_8009BAB0((u8)port);
+            while (1) {
+                if (func_80080840(D_800BF498.x2C) == 1) {
+                    break;
+                }
+                if (func_80080840(D_800BF498.x30) == 1) {
+                    break;
+                }
+                if (func_80080840(D_800BF498.x34) == 1) {
+                    break;
+                }
+                if (func_80080840(D_800BF498.x38) == 1) {
+                    break;
+                }
+            }
+            if (a->x3E != 1) {
+                ((u8 *)a + a->x46)[0x48] = 0;
+            }
+            ((u8 *)a + a->x46)[0x4E] = 0xFF;
+            a->x3E = 0;
+            a->x1++;
+            break;
+        case 2:
+            a->x3F = 0x64;
+            a->x40 = 0;
+            CRD_MSG_EB(0x35, D_800A2928);
+            func_80140C00((u8 *)a, 0x1E);
+            break;
+        default:
+            func_8001CBA8(a, a->x46);
+            a->x3E = 2;
+            a->x3F = 0x64;
+            a->x40 = 0;
+            break;
+        }
+        break;
+    case 2:
+        func_80080840(D_800BF498.x1C);
+        func_80080840(D_800BF498.x20);
+        func_80080840(D_800BF498.x24);
+        func_80080840(D_800BF498.x28);
+        func_8009BAA0((u8)port);
+        a->x43 = 0;
+        a->x1++;
+        break;
+    case 3:
+        a->x3E = crd_card_event_wait();
+        if (a->x3E == 0) {
+            break;
+        }
+        switch (a->x3E) {
+        case 4:
+            if (((u8 *)a + a->x46)[0x4C] == 0) {
+                a->x3E = 0;
+                func_8009BA90((u8)port);
+                a->x43 = 0;
+                ((u8 *)a + a->x46)[0x4C]++;
+                a->x1 = 1;
+                break;
+            }
+            a->x3F = 0x64;
+            a->x40 = 0;
+            break;
+        case 2:
+            CRD_MSG_EB(0x35, D_800A2928);
+            func_80140C00((u8 *)a, 0x1E);
+            a->x3F = 0x64;
+            a->x40 = 0;
+            break;
+        case 3:
+            ((u8 *)a + a->x46)[0x4A] = 0xFC;
+            a->x3F = 0x64;
+            a->x40 = 0;
+            break;
+        default:
+            a->x3F = 0x64;
+            a->x40 = 0;
+            break;
+        }
+        break;
+    }
+}
 
 extern s32 D_800A299C;
 extern s32 D_800A2998;
