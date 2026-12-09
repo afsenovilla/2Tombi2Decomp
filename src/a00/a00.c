@@ -8089,7 +8089,175 @@ void f_AdvanceKainenHouseRescueSequence(u8 *a, s32 f) {
     }
 }
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_HandleKainenInteraction);
+typedef struct { u8 b[4]; } Ki4;
+extern Ki4 D_80109954;
+extern s16 D_1F8000D2;
+extern s32 D_800BF808_387f;
+extern u8 D_80149174[];
+extern u8 D_8014932C[];
+extern u8 D_8014924C[];
+extern u8 D_801491D4[];
+extern u8 D_80149204[];
+extern u8 D_801491AC[];
+extern u8 D_80148D74[];
+extern u8 D_80148EC4[];
+#define KH40(a) (*(s16 *)((a) + 0x40))
+#define KP14(a) (*(u8 **)((a) + 0x14))
+
+void f_HandleKainenInteraction(u8 *a)
+{
+    Ki4 tb = D_80109954;
+    s32 s;
+    u8 *g;
+
+    s = a[5];
+    switch (s) {
+    case 0:
+        if (D_800BF89C == 2 || D_1F800207_9c67 != 10 || D_1F8000D2 >= 0x1B58) {
+            if (func_8007778C(a) != 0) {
+                if (a[0x2B] == 3) {
+                    if (D_1F800207_9c67 == 10) {
+                        s = 1;
+                        goto got;
+                    }
+                } else if ((D_800BF808_387f & 0xFFFF0000) == 0x63010000) {
+                    s = 2;
+                    goto got;
+                }
+                s = 0;
+            got:
+                if (s != 0) {
+                    func_80042354(1, 3);
+                    switch (s) {
+                    case 1:
+                        func_80040D68(a, D_80149174);
+                        a[6] = 0;
+                        break;
+                    case 2:
+                        func_80040D68(a, D_8014932C);
+                        a[6] = 1;
+                        break;
+                    }
+                    a[0x70] = 2;
+                    a[5] = 1;
+                } else {
+                    if (--KH40(a) <= 0) {
+                        func_80041768(a, tb.b[func_8009A450() & 3], 4);
+                        KH40(a) = (func_8009A450() & 0x1F) + 0x10;
+                    }
+                }
+            }
+        }
+        break;
+    case 1:
+        a[1] = 1;
+        func_80077E7C(a);
+        if (a[0x70] != 0xFF) {
+            break;
+        }
+        switch (a[6]) {
+        case 0:
+            g = D_800BF870_5a20;
+            if (g[0x170] < 10) {
+                if (g[0x2A7] == 0) {
+                    if (g[0x46] != 0xFF) {
+                        func_80040D68(a, D_8014924C);
+                    } else {
+                        func_80040D68(a, D_801491D4);
+                    }
+                } else {
+                    func_80040D68(a, D_80149204);
+                }
+                a[6] = 10;
+            } else {
+                a[0x7A] = 5;
+                func_80040D68(a, D_801491AC);
+                a[6] = 10;
+            }
+            a[0x70] = 2;
+            break;
+        case 1:
+            if (D_800BF9E0 == 0) {
+                func_80040D68(a, D_80148D74);
+                a[5] = 2;
+            } else {
+                func_80040D68(a, D_80148EC4);
+                a[5] = 3;
+            }
+            a[0x70] = 2;
+            a[7] = 0;
+            a[0x47] = 1;
+            break;
+        case 10:
+            KH40(a) = 0x20;
+            a[5] = 0;
+            break;
+        }
+        break;
+    case 2:
+        switch (a[7]) {
+        case 0:
+        case 1:
+        case 2:
+        case 3:
+        case 4:
+        case 5:
+        case 6:
+            f_AdvanceKainenHouseRescueSequence(a, 0);
+            break;
+        case 7:
+            if (a[0x70] == 0xFF) {
+                KH40(a) = 0x1E;
+                a[5] = 0;
+            }
+            break;
+        }
+        goto tail;
+    case 3:
+        switch (a[7]) {
+        case 0:
+        case 1:
+        case 2:
+        case 3:
+        case 4:
+        case 5:
+        case 6:
+            f_AdvanceKainenHouseRescueSequence(a, 1);
+            break;
+        case 7:
+            if (a[0x70] == 0) {
+                KP14(a) = f_SpawnGoldenCrabOrWindmillActor((s32)a, 2);
+                a[0x70] = 2;
+                a[7]++;
+            }
+            break;
+        case 8:
+            if (a[0x70] == 0) {
+                func_80041768(a, 0, 4);
+                KP14(a)[4] = 2;
+                KP14(a)[5] = 2;
+                KP14(a) = 0;
+                a[0x70] = 2;
+                a[7]++;
+            }
+            break;
+        case 9:
+            if (a[0x70] == 0xFF) {
+                a[5] = 0;
+                a[3] = 1;
+            }
+            break;
+        }
+    tail:
+        if (a[0x47] != 0) {
+            a[1] = 1;
+            func_80077E7C(a);
+        }
+        break;
+    }
+    func_80041098(a);
+    func_8004190C(a);
+}
 
 extern u8 D_80148D2C[];
 static inline s32 func_8011D8AC_inl(u8 *a) {
