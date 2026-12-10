@@ -222,7 +222,8 @@ Discs: docs/DISCS.md. Plan and numbers: docs/PLAN.md. **Step-by-step roadmap: do
   functions, 73.4 %): stopped by the account's usage limit (AGENTS.md "Round 25 notes"). Round 26 (one hour, 53
   functions, 74.4 %): AGENTS.md "Round 26 forms". Round 27 (48
   functions, 75.6 %): AGENTS.md "Round 27 forms". Round 28 (34
-  functions, 76.5 %): AGENTS.md "Round 28 forms".
+  functions, 76.5 %): AGENTS.md "Round 28 forms". Round 29 (2026-12-10): the user's rule now is ONE agent at a time
+  (credit use); it stopped on the account's Fable limit after one function.
 - `python3 -I tools/import_ghidra.py DUMPDIR [--write] [--conflicts F] [--header include/t2research.h] [--comments
   docs/ghidra_comments.tsv]` (2026-12-02): names (`// ghidra`, old `D_` kept as aliases), structs and comments of
   the research Ghidra database (Tramontane, RiSNFoX and team, used with permission; dump by tools/ghidra/*.java;

@@ -137,6 +137,9 @@ STATUS.md is the dated log; this file is the distilled, current knowledge.
 
 ## Parallel rounds (coordinator and agents)
 
+- Since round 29 (2026-12-10, the user's rule): one agent at a time, time-boxed, short context, no long
+  regswap / permute loops; the multi-agent rounds below burned the daily limit in minutes.
+
 - One coordinator, five hand-matching agents on disjoint scopes (since round 8: main game code; a00-a01; a02-a03;
   a04-a08; a09-a0l + game/demo/opn/sop/crd + boot game code; the library only in tools passes or an occasional
   round), then one tools agent alone (it implements the tool ideas of the

@@ -3,6 +3,12 @@
 Update this file whenever something lands or a task is decided. Newest first.
 The step-by-step plan is docs/ROADMAP.md (tick its boxes as steps land).
 
+## 2026-12-10: twenty-ninth round (one agent, stopped by the account's Fable limit after 25 minutes)
+
+1 function: main func_80049800 (0xC8). 6241 / 7011 functions; clean full build 29 / 29. The earlier round 29 (three
+agents, 2026-12-09) died on the usage limit with nothing committed. The user asked for one agent at a time from now
+on (credit use); Fable is out until 2026-12-14 15:00 UTC.
+
 ## 2026-12-09 (2): twenty-eighth round (3 agents, one hour, early stops replaced)
 
 34 functions (~27 KB): a00-a03 8 (a00 f_HandleNetBridgeController, f_HandleKainenInteraction,
