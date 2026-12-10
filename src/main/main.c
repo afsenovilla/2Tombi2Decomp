@@ -15126,7 +15126,27 @@ void f_ApplyAreaPlaneDirectionToActor(u8 *a)
     D_1F8001A0_6940 = -t & 0xFFF;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", func_80049800);
+s32 func_80049800(void)
+{
+    s32 k;
+    s32 i;
+    s32 r;
+    u16 n;
+
+    k = f_ProjectProbeWithinTerrainCell();
+    D_1F8001EC = (s16 *)((u8 *)D_1F8001D8 + D_1F8001E0[1] * 8);
+    n = D_1F8001E0[2];
+    for (i = 0; i < n; i++) {
+        if (D_1F8001EC[0] & 2) {
+            r = func_800459D0(k);
+            if (r != -1) {
+                return r;
+            }
+        }
+        D_1F8001EC += 4;
+    }
+    return 0;
+}
 
 typedef struct { u8 on; u8 flags; u8 pad[10]; } SpuVoiceSlot_238;
 extern SpuVoiceSlot_238 D_800BE238_df3f[];
