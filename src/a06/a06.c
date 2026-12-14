@@ -13987,7 +13987,45 @@ INCLUDE_ASM("asm/a06/nonmatchings/a06", f_RunDonglinQuestNpcOrbitMotion);
 
 INCLUDE_ASM("asm/a06/nonmatchings/a06", f_RunDonglinQuestNpcRiseAndCameraSequence);
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", f_RunDonglinQuestNpcTurnAndModelSwap);
+extern u8 *D_800ECF90;
+extern u8 *D_800ECF68;
+extern u8 D_80017FE8[];
+
+s32 f_RunDonglinQuestNpcTurnAndModelSwap(u8 *a)
+{
+    __typeof__(D_800ECF90) rs_l3;
+    __typeof__(D_800ECF68) rs_l7;
+    switch (a[0x78]) {
+    case 0:
+        a[0x78] = 1;
+        rs_l3 = D_800ECF90;
+        *(u8 **)(a + 0x7C) = D_8014D014;
+        *(u8 **)(a + 0x3C) = rs_l3;
+        func_80041768(a, 0, 0);
+        break;
+    case 1:
+        if (func_80041438(a, -0x400, 0x100)) {
+            a[0x78]++;
+            func_80041768(a, 0xB, 8);
+        }
+        break;
+    case 2:
+        if (a[0x79] == 1) {
+            a[0x78] = 3;
+            rs_l7 = D_800ECF68;
+            *(u8 **)(a + 0x7C) = D_80017FE8;
+            *(u8 **)(a + 0x3C) = rs_l7;
+            func_80041768(a, 2, 0);
+        }
+        break;
+    case 3:
+        a[0x78] = 0;
+        a[0x5E] = 2;
+        a[0x47] = 1 - a[0x47];
+        return 1;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/a06/nonmatchings/a06", f_RunDonglinQuestNpcJumpTravelSequence);
 
