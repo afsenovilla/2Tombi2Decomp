@@ -1212,7 +1212,44 @@ void func_8010DB50(void)
 
 INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8010DDAC);
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8010E240);
+extern u8 *D_1F800080_ddd3;
+
+s32 func_8010E240(u8 *a, u8 *b)
+{
+    s32 k;
+
+    if (!func_80024338(a, b)) {
+        return 0;
+    }
+    if (a[0x147] == 0) {
+        if (b[0x5F] && (b[0x5F] & 1)) {
+            return 0;
+        }
+    } else {
+        if (b[0x5F] && !(b[0x5F] & 1)) {
+            return 0;
+        }
+    }
+    k = 0x28;
+    if (*(s16 *)(a + 0x17E) < 0) {
+        k = 0x14;
+    }
+    if (k - *(s16 *)(b + 0x84) >= *(s16 *)(a + 0x156) && !(b[0x29] & 1)) {
+        a[0x15C] = 2;
+        *(s16 *)(a + 0x156) = k - *(u16 *)(b + 0x84);
+    } else {
+        a[0x15C] = 1;
+    }
+    a[0x164] = 10;
+    D_1F800080_ddd3 = b;
+    if (a[0x147]) {
+        *(s16 *)(a + 0x58) = (0x1000 - *(volatile u16 *)&(*(u16 *)(b + 0x58))) & 0xFFF;
+    } else {
+        *(s16 *)(a + 0x58) = *(u16 *)(b + 0x58);
+    }
+    D_1F800182_5650 = 0;
+    return 1;
+}
 
 extern s32 D_1F80008C;
 u8 *func_8010E36C(u8 *a)
