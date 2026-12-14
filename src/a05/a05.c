@@ -3769,7 +3769,54 @@ s32 func_801145F0(u8 *p)
     return 0;
 }
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_801146E8);
+extern u8 D_800BF870_5a20[];
+s32 func_8012B118();
+
+s32 func_801146E8(u8 *a)
+{
+    u8 *g;
+
+    func_8007778C(a);
+    g = D_800BF870_5a20;
+    if ((*(u16 *)(g + 0x5E6) >> D_800BF870_5a20[0]) & 1) {
+        func_8010E5C4(a);
+    } else if (!func_8012B118(a)) {
+        return 0;
+    }
+    switch (a[6]) {
+    case 0:
+        a[6]++;
+        func_8004766C(a);
+        func_80048750(a);
+        {
+            u16 x = D_1F8001A0;
+            *(s16 *)(a + 0x4A) = 0;
+            *(s16 *)(a + 0x50) = 0x800;
+            *(s16 *)(a + 0x56) = x;
+        }
+    case 1:
+        *(s32 *)(a + 0x30) += *(s16 *)(a + 0x4A) << 8;
+        *(s16 *)(a + 0x4A) += *(u16 *)(a + 0x50);
+        if (*(s16 *)(a + 0x4A) > 0x3000) {
+            *(s16 *)(a + 0x4A) = 0x3000;
+        }
+        break;
+    }
+    func_800517F8(a);
+    func_8004766C(a);
+    if (!func_80049250(a, 0, (s16)(*(u16 *)(a + 0x86) - *(u16 *)(a + 0x84)))) {
+        return 0;
+    }
+    func_80048750(a);
+    {
+        u16 x = D_1F8001A0;
+        u16 y = D_1F8001A2;
+        a[6] = 0;
+        *(s16 *)(a + 0x56) = x;
+        *(s16 *)(a + 0x58) = y;
+    }
+    return 1;
+}
 
 typedef struct {
     s16 x0;
@@ -8501,7 +8548,6 @@ void func_801257E8(u8 *a) {
 
 extern u8 D_80142108_5a20[];
 extern u8 D_800BF808_5a20[];
-extern u8 D_800BF870_5a20[];
 extern u8 D_800E8008_5a20[];
 extern u16 D_1F8000EE_5a20;
 extern u8 D_800E806C_5a20;
