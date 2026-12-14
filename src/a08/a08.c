@@ -7312,7 +7312,30 @@ void func_80120BC8(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_80121040);
+void func_80140834(void);
+void func_8014095C(void);
+
+void func_80121040(void)
+{
+    switch (M2C_FIELD(D_1F800138_5432, u16 *, 0x50)) {
+    case 0:
+        func_80140834();
+        break;
+    case 1:
+        func_8014095C();
+        break;
+    case 2:
+        func_80074590(0x11, 0, 0);
+        D_1F800138_5432[0x6B] = 0xB;
+        M2C_FIELD(D_1F800138_5432, s16 *, 0x50) = 0;
+        break;
+    case 3:
+        func_80074590(0x11, 0, 0);
+        D_1F800138_5432[0x6B] = 2;
+        M2C_FIELD(D_1F800138_5432, s16 *, 0x50) = 0;
+        break;
+    }
+}
 
 s32 func_80121110(void *arg0) {
     if (M2C_FIELD(arg0, u8 *, 0x452) == 0xFF) {
