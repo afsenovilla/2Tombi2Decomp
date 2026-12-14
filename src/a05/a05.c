@@ -15581,7 +15581,43 @@ void func_80138904(u8 *a) {
     }
 }
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_80138B38);
+extern u8 D_1F800000[];
+extern u8 D_8013FAF4[];
+
+void func_80138B38(u8 *a)
+{
+    u8 *p;
+    u32 k;
+    s32 i;
+    u8 *m;
+
+    if (a[5] == 0) {
+        func_80085480(a + 0x48, D_1F800000);
+        a[5] = 1;
+        return;
+    }
+    gte_ldfcdir(0, 0, 0);
+    D_1F800090_3460 = *(s32 *)(a + 0x5C);
+    func_800321D8(a + 0x2C, a + 0x50, a + 0x48);
+    func_80027768(D_8013FAF4, 0, 0, 0);
+    p = *(u8 **)(a + 0x3C);
+    if (p == 0) {
+        return;
+    }
+    k = p[0];
+    if (k & 0x80) {
+        *(s32 *)(a + 0x40) = 0;
+        k &= 0x7F;
+    } else {
+        *(u8 **)(a + 0x40) = p + 1;
+    }
+    m = (*(u8 ***)(a + 0x54))[k];
+    for (i = 0; i < 4; i++) {
+        func_800323FC(a + 0x2C, a + 0x50, a + 0x48);
+        func_80027768(m, 0, 0, 0);
+        *(s16 *)(a + 0x4E) += 0x400;
+    }
+}
 
 extern u8 *D_800ECF88;
 #define UH(p,o) (*(u16 *)((u8 *)(p) + (o)))
