@@ -2,6 +2,7 @@
 #include "game.h"
 #include "m2c.h"
 #include "gte.h"
+#include "psyq/gtemac.h"
 
 extern u8 D_1F800137;
 extern u8 D_800BF840;
@@ -14227,7 +14228,145 @@ AreaPolyFT4 *func_80127034(AreaPolyFT4 *p, s32 x, s32 y, s32 w, s32 h, s16 c, s1
 
 }
 
-INCLUDE_ASM("asm/a02/nonmatchings/a02", func_80127170);
+#define gte_ldfcdir(r0, r1, r2) __asm__ volatile("ctc2	%0, $21;" "ctc2	%1, $22;" "ctc2	%2, $23" : : "r"(r0), "r"(r1), "r"(r2))
+extern s32 D_1F800090[];
+#define gte_ldv0m(p) __asm__ volatile("lwc2	$0, %0;" "lwc2	$1, %1" : : "m"(((s32 *)(p))[0]), "m"(((s32 *)(p))[1]))
+#define gte_ldv0m(p) __asm__ volatile("lwc2	$0, %0;" "lwc2	$1, %1" : : "m"(((s32 *)(p))[0]), "m"(((s32 *)(p))[1]))
+extern s32 D_1F800084_9ba3[];
+extern s32 D_1F800088;
+#define gte_ldfcdir(r0, r1, r2) __asm__ volatile("ctc2	%0, $21;" "ctc2	%1, $22;" "ctc2	%2, $23" : : "r"(r0), "r"(r1), "r"(r2))
+#define gte_ldv0m(p) __asm__ volatile("lwc2	$0, %0;" "lwc2	$1, %1" : : "m"(((s32 *)(p))[0]), "m"(((s32 *)(p))[1]))
+extern u8 *D_801389C4[];
+#define gte_ldv0(r0) __asm__ volatile("lwc2	$0, 0( %0 );" "lwc2	$1, 4( %0 )" : : "r"(r0))
+extern s32 func_80083E80();
+
+void func_80127170(u8 *a)
+{
+    s16 v[4];
+    struct { s16 x, y; } sxy;
+    s16 w[4];
+    s32 flg;
+    s32 acc;
+    s32 x, y, dx, dy;
+    u8 *b;
+    s32 *p84, *p88, *q84, *q88;
+    s32 *d;
+    s32 kb;
+    s32 j, i, k, step, ang, sn, cs, s2, c2, r, t, z;
+    u8 *c;
+
+    acc = 0;
+    d = D_1F800090;
+    v[0] = UH(a, 0x2C);
+    v[1] = UH(a, 0x2E);
+    v[2] = UH(a, 0x30);
+    func_800329E0(6);
+    gte_ldv0(v);
+    gte_rtps();
+    gte_stflg(&flg);
+    if (flg < 0) {
+        return;
+    }
+    gte_stsxy(&sxy);
+    x = sxy.x;
+    if (x < 0) {
+        acc = x;
+    }
+    y = sxy.y;
+    if (y < 0) {
+        acc += y;
+    }
+    if (x >= 320) {
+        s32 t = acc + 320;
+        acc = t - x;
+    }
+    if (y >= 240) {
+        s32 t = acc + 240;
+        acc = t - y;
+    }
+    if (acc < -0x32) {
+        return;
+    }
+    dx = 160 - x;
+    dy = 120 - y;
+    if (a[4] == 1) {
+        void *pp = D_800BF544;
+        s32 ax, ay;
+        acc += func_8009A450() & 0x1F;
+        ax = ((dx * 7) >> 3) + sxy.x;
+        ay = ((dy * 7) >> 3) + sxy.y;
+        pp = func_80127034(pp, (s16)ax, (s16)ay, 12, 12, (s16)(acc + 0x30), 6);
+        ax = ((dx * 3) >> 3) + sxy.x;
+        ay = ((dy * 3) >> 3) + sxy.y;
+        pp = func_80127034(pp, (s16)ax, (s16)ay, 0x20, 0x20, (s16)(acc + 0x30), 6);
+        ax = ((dx * 3) >> 1) + sxy.x;
+        ay = ((dy * 3) >> 1) + sxy.y;
+        pp = func_80127034(pp, (s16)ax, (s16)ay, 0x30, 0x30, (s16)(acc + 0x28), 7);
+        D_800BF544 = pp;
+    }
+    b = a;
+    p84 = D_1F800084_9ba3;
+    p88 = &D_1F800088;
+    if (W(a, 0x34) == 0) {
+        return;
+    }
+    func_800329E0(6);
+    gte_ldfcdir(0, 0, 0);
+    gte_ldv0m(b + 0x2C);
+    if (func_800317CC(H(a, 0x32)) != 0) {
+        func_80031780(a);
+        return;
+    }
+    {
+    s32 kk = *p84;
+    s32 xx = kk * W(a, 0x54);
+    s32 yy = kk * W(a, 0x50);
+    t = W(a, 0x34);
+    *d = 0;
+    *p88 = (u32)xx >> 8;
+    *p84 = (u32)yy >> 8;
+    }
+    W(a, 0x38) = func_800328BC(a, t);
+    c = a;
+    q84 = p84;
+    q88 = p88;
+    gte_ldfcdir(0, 0, 0x3FC);
+    func_800329E0(6);
+    kb = D_1F80017C << 7;
+    for (j = 0; j < 0x800; j += 0x100) {
+        sn = func_80083F50(j);
+        cs = func_80083E80(j);
+        if ((cs >> 9) <= 0) {
+            step = 0x1000;
+        } else {
+            step = 0x1000 / (cs >> 9);
+        }
+        for (i = 0; i + step < 0x1000; i += step) {
+            k = i + kb;
+            s2 = func_80083F50(k);
+            c2 = func_80083E80(k);
+            r = func_80083F50(kb + (i + j) * 7);
+            {
+            s32 rr = H(c, 0x4E);
+            s32 tt = (rr * r) >> 12;
+            s32 uu = (cs * tt) >> 12;
+            w[1] = (sn * tt) >> 12;
+            w[0] = (s2 * uu) >> 12;
+            w[2] = (c2 * uu) >> 12;
+            }
+            w[0] += UH(c, 0x2C);
+            w[1] += UH(c, 0x2E);
+            w[2] += UH(c, 0x30);
+            z = 0x1000 - (W(c, 0x50) << 4);
+            gte_ldv0(w);
+            if (func_800317CC(0) == 0) {
+                *q88 = *q84 = *q84 >> 2;
+                *d = z + (func_8009A450() & 0x7FF);
+                func_80027A4C(D_801389C4, D_801389C4[-1]);
+            }
+        }
+    }
+}
 
 #define U32(p, o) M2C_FIELD(p, u32 *, o)
 void func_80127678(u8 *a) {
@@ -14272,7 +14411,6 @@ void func_80127678(u8 *a) {
 }
 
 #define gte_ldfcdir(r0, r1, r2) __asm__ volatile("ctc2	%0, $21;" "ctc2	%1, $22;" "ctc2	%2, $23" : : "r"(r0), "r"(r1), "r"(r2))
-extern s32 D_1F800090[];
 extern u8 D_801386BC[];
 extern u8 D_80138794[];
 void func_80127784(u8 *a) {
