@@ -26069,7 +26069,32 @@ void f_MeasureTownCreatureDistanceToTomba(void *arg0) {
     func_800781E0(temp_a2 - *((s16 *)D_1F800160), M2C_FIELD(arg0, s16 *, 0x36) - *((s16 *)D_1F800164), temp_a2);
 }
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_EmitTownCreatureSurfaceContactEffect);
+void f_EmitTownCreatureSurfaceContactEffect(u8 *a0) {
+    u8 *a = a0;
+    s16 v[6];
+    u8 *p = a + 0x60;
+    s32 k;
+
+    if (D_8014BF5E-- < 0) {
+        k = (U(p, 8) >> 8) & 0xF;
+        if (k == 1 || (k == 2 && H_f12c(a, 0x4E) > 0x500)) {
+            if (p || k) {
+                v[1] = U(a, 0x2E);
+                v[3] = U(p, 0xA);
+                v[5] = U(a, 0x36);
+                func_8003116C(8, v, -0x50);
+                D_8014BF5E = 10;
+            } else {
+                v[1] = U(a, 0x2E);
+                v[3] = U(p, 0xA);
+                v[5] = U(a, 0x36);
+                func_8003116C(8, v, -0x50);
+                D_8014BF5E = 10;
+            }
+        }
+        U(p, 8) = 0;
+    }
+}
 
 s32 f_GetTownCreatureProximityBand(u8 *a) {
     s16 d = func_800781E0(M2C_FIELD(a, s16 *, 0x2E) - D_1F800160_71b4, M2C_FIELD(a, s16 *, 0x36) - D_1F800164_d75f);
