@@ -14776,7 +14776,32 @@ s32 func_8013B148(void) {
     return 1;
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", f_RunDonglinQuestNpcFadeTransition);
+s32 f_RunDonglinQuestNpcFadeTransition(u8 *a)
+{
+    u8 c;
+
+    switch (a[0x78]) {
+    case 0:
+        *(s16 *)(a + 0x40) = 0;
+        a[0x78]++;
+        break;
+    case 1:
+        *(s16 *)(a + 0x40) += 0x20;
+        if (*(s16 *)(a + 0x40) >= 0x80) {
+            a[0x78]++;
+        }
+        break;
+    case 2:
+        *(s16 *)(a + 0x40) -= 0x20;
+        if (*(s16 *)(a + 0x40) == 0) {
+            return 1;
+        }
+        break;
+    }
+    c = a[0x40];
+    func_8007E9C8((c << 16) | (c << 8) | c, 1, 4);
+    return 0;
+}
 
 s32 f_SetDonglinQuestNpcPartModelD(void *arg0) {
     func_80051B04(M2C_FIELD(arg0, s32 *, 0xD0), 0xF, 0xD);
