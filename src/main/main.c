@@ -12337,7 +12337,61 @@ end:
     return 0;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_PlaceActorOnTerrainSurface);
+extern s16 D_1F8001A4_f18c;
+s32 f_ResolveActorAreaPlanePosition(u8 *a);
+s32 func_80048894(u8 *a);
+s32 f_ProbeActorTerrainAlongFacing(s32 arg0, s32 arg1, s32 arg2);
+void f_ApplyTerrainProfileOrientationToActor(u8 *a);
+
+s32 f_PlaceActorOnTerrainSurface(u8 *a, s32 off, s32 flags, s32 mode)
+{
+    s32 d;
+    u16 r, p;
+    s32 flags_p = flags;
+
+    if (f_ResolveActorAreaPlanePosition(a) == 0) {
+        goto fail;
+    }
+    if (mode == 0) {
+        func_80048894(a);
+        if (D_1F8001A4_f18c == 0) {
+            goto fail;
+        }
+        d = *(s16 *)(a + 0x32) - D_1F8001A4_f18c;
+        if (d < 0) {
+            d = -d;
+        }
+        if (d < 0xC80) {
+            *(s16 *)(a + 0x32) = D_1F8001A4_f18c - off;
+            goto apply;
+        }
+    } else {
+        for (mode = 0; mode < 100; mode++) {
+            if (f_ProbeActorTerrainAlongFacing(a, 0, (s16)off)) {
+                break;
+            }
+            *(s16 *)(a + 0x32) += 0x20;
+        }
+        if (mode != 100) {
+            goto apply;
+        }
+    }
+fail:
+    return 0;
+apply:
+    f_ApplyTerrainProfileOrientationToActor(a);
+    r = D_1F8001A0_6940;
+    p = D_1F8001A2;
+    a[0xBE] = flags_p & 1;
+    *(u16 *)(a + 0x60) = r;
+    *(u16 *)(a + 0x62) = p;
+    if (flags_p & 1) {
+        *(u16 *)(a + 0x56) = (u16)((*(u16 *)(a + 0x60) - 0x800) & 0xFFF);
+    } else {
+        *(u16 *)(a + 0x56) = *(u16 *)(a + 0x60);
+    }
+    return 1;
+}
 
 void f_InvokeScriptCommandCallback(void *arg0) {
     M2C_FIELD(arg0, M2C_UNK (**)(), 0x74)();
