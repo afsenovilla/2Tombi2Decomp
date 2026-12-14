@@ -10515,7 +10515,32 @@ INCLUDE_ASM("asm/a04/nonmatchings/a04", func_8012E6A4);
 
 INCLUDE_ASM("asm/a04/nonmatchings/a04", func_8012E87C);
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", func_8012E9EC);
+extern s16 D_800E7FFE;
+void func_8012F41C(u8 *a, s32 anim, s32 blend);
+void func_8012F690();
+
+void func_8012E9EC(u8 *a)
+{
+    if (a[2] == 0x1C && D_1F800162_a8d4 - 0x82 > *(s16 *)(a + 0x32) + 0x64 && (func_8009A450() & 1)) {
+        func_8012F41C(a, 7, 4);
+        if (!(D_800E7FFE & 0x8200)) {
+            a[0x5E] = 1;
+        }
+        *(s16 *)(a + 0x52) = 0;
+        func_8012F690(a, -1, -1, 0x5A);
+    } else {
+        func_8012F41C(a, 9, 4);
+        if (*(s16 *)(a + 0x58) < *(s16 *)(a + 0x6A)) {
+            *(s16 *)(a + 0x52) = 0x20;
+        } else if (*(s16 *)(a + 0x58) > *(s16 *)(a + 0x6A)) {
+            *(s16 *)(a + 0x52) = -0x20;
+        } else {
+            *(s16 *)(a + 0x52) = 0;
+        }
+    }
+    func_80074590(0x90, 0, 0);
+    func_8012EC48(a);
+}
 
 s32 func_8012EAF4(u8 *a, s32 lim) {
     switch (a[7]) {
@@ -11876,7 +11901,6 @@ void func_801351B8(u8 *a, s32 b)
 extern s8 D_1F800162[];
 extern s8 D_1F800164[];
 extern s8 D_1F800207[];
-extern s16 D_800E7FFE;
 s32 func_80135250(void *arg0, s32 arg1) {
     s32 temp_v1;
     u8 temp_v1_2;
