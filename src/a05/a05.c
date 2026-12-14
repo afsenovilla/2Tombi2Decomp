@@ -1255,11 +1255,43 @@ u8 *func_8010E36C(u8 *a)
     return D_1F800080;
 }
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8010E4B0);
-
 extern s32 D_80140D38[];
 extern s16 D_80140E38;
 extern void *D_80140E3C;
+
+void func_8010E4B0(void) {
+    u8 *g = D_800E7E80;
+
+    func_8002288C(g);
+    func_8010D0C4();
+    switch (D_800E7E80[0]) {
+    default:
+    case 1:
+    case 3:
+    case 4:
+    case 5:
+    case 7:
+        func_80022760(g);
+        func_8010D490(g);
+    case 2:
+        if (*(u32 *)(g + 0x158) < 2 || g[0x164] == 10) {
+            func_8010D720(g);
+        }
+    case 0:
+    case 6:
+        break;
+    }
+    func_80022554();
+    func_8010DB50();
+    func_8010DDAC();
+    func_8010B930();
+    func_8010C6E0();
+    func_8010D308();
+    func_8010A854(g);
+    D_80140E3C = &D_80140D38[0x40];
+    D_80140E38 = 0;
+}
+
 void func_8010E5A8(void)
 {
     D_80140E3C = &D_80140D38[0x40];
