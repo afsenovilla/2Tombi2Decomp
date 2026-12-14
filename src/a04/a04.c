@@ -12981,7 +12981,37 @@ u8 *f_SpawnBigIcePigIceProjectile(u8 *o, u8 kind)
     return a;
 }
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", f_UpdateSnowFireflyNestBlink);
+extern s16 D_801421B8[];
+
+void f_UpdateSnowFireflyNestBlink(u8 *a)
+{
+    s16 e;
+
+    switch (a[7]) {
+    case 0:
+        if (M2C_FIELD(a, s16 *, 0xE) == 0) {
+            if (++M2C_FIELD(a, s16 *, 0x40) >= 6) {
+                a[7]++;
+            }
+        set:
+            e = D_801421B8[M2C_FIELD(a, s16 *, 0x40)];
+            M2C_FIELD(a, s16 *, 0x5C) = ((M2C_FIELD(a, s16 *, 0x40) + 0xD8) << 6) | 0x3F;
+            M2C_FIELD(a, s16 *, 0xE) = e;
+            return;
+        }
+        M2C_FIELD(a, s16 *, 0xE)--;
+        break;
+    case 1:
+        if (M2C_FIELD(a, s16 *, 0xE) == 0) {
+            if (--M2C_FIELD(a, s16 *, 0x40) <= 0) {
+                a[7]--;
+            }
+            goto set;
+        }
+        M2C_FIELD(a, s16 *, 0xE)--;
+        break;
+    }
+}
 
 void f_UpdateSnowFireflyNestClosingMotion(void *arg0) {
     u16 temp_v0;
