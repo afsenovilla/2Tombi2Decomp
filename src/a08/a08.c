@@ -351,7 +351,41 @@ s32 func_8010AF38(u8 *a) {
     return D_800BF839;
 }
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_8010B104);
+extern u8 D_800BF871;
+u8 func_8010AE10(u8 *a);
+
+void func_8010B104(u8 *a)
+{
+    u8 *g = D_800BF808;
+
+    if (g[0xE] != 0 || a[0] == 2) {
+        return;
+    }
+    if (D_800BF871 < 9) {
+        if (func_8010ABB0(a) != 0) {
+            D_1F800137 = 2;
+            if (D_1F800236 == 9) {
+                g[7] = 4;
+            } else {
+                g[7] = 2;
+            }
+        }
+    } else if (D_800BF871 < 0x10) {
+        if (((s32 (*)(u8 *))func_8010AE10)(a) != 0) {
+            D_1F800137 = 2;
+            g[7] = 2;
+        }
+    } else {
+        if (func_8010AF38(a) != 0) {
+            D_1F800137 = 2;
+            if (D_1F800236 == 9) {
+                g[7] = 4;
+            } else {
+                g[7] = 2;
+            }
+        }
+    }
+}
 
 typedef struct { u16 x, y, z; } PoolPt;
 #define H(p, o) (*(s16 *)((u8 *)(p) + (o)))
@@ -3260,7 +3294,6 @@ void func_80114A70(u8 *a)
     }
 }
 
-extern u8 D_800BF871;
 void func_80114CB8();
 void func_80114B90(void)
 {
