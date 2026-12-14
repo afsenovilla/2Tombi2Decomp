@@ -14958,7 +14958,36 @@ s32 func_80134904(u8 *a)
     return 3;
 }
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_801349CC);
+s32 func_801349CC(u8 *a)
+{
+    s16 v;
+    s16 ang;
+
+    if (a[0xBE] == 0) {
+        v = *(u16 *)(a + 0x44);
+        ang = *(u16 *)(a + 0x60);
+    } else {
+        v = -*(u16 *)(a + 0x44);
+        ang = (*(u16 *)(a + 0x60) + 0x800) & 0xFFF;
+    }
+    *(s32 *)(a + 0x2C) += *(s16 *)(a + 0x48) * v;
+    *(s32 *)(a + 0x34) += *(s16 *)(a + 0x4C) * v;
+    if (a[0xBF]) {
+        *(s16 *)(a + 0x32) += *(s16 *)(a + 0x4A) >> 7;
+    } else {
+        *(s32 *)(a + 0x30) += *(s16 *)(a + 0x4A) * v;
+        *(s16 *)(a + 0x32) += 8;
+    }
+    func_8004766C(a);
+    if (func_80045CAC(a, 0x64, 0, ang)) {
+        return 1;
+    }
+    if (func_800468AC(a, 0x12C, 0, ang)) {
+        return 1;
+    }
+    func_800492B0(a, 0x1F4, 0x8C, ang);
+    return *(s16 *)(a + 0x32) < D_1F8001A4_f18c - 0x1F4;
+}
 
 #define U_b590(o) (*(u16 *)(a + (o)))
 void func_80134B2C(u8 *a, s32 k, s32 mode) {
