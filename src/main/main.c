@@ -14760,8 +14760,6 @@ s32 f_ResolveActorAreaPlanePosition(u8 *a)
     return r;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_ProjectActorOntoAreaPlane);
-
 extern u8 D_1F8001FE;
 extern u16 D_1F8001AA;
 extern u16 D_1F8001AC;
@@ -14770,6 +14768,50 @@ extern u16 D_1F8001B0;
 extern u16 D_1F8001BA;
 extern u16 D_1F8001BC_1555;
 extern u16 D_1F8001C0_fb6f;
+void f_LoadAreaPlaneDescriptor(u8 idx);
+s32 f_TransitionOrClampAreaPlaneEndpoint(u8 *a, s32 m);
+
+s32 f_ProjectActorOntoAreaPlane(u8 *a)
+{
+    u16 h = *D_1F8001C8;
+    u32 i = a[0x2A];
+    s32 r = 1;
+    s32 c;
+
+    if (i == 0 || (h & 0xFF) < i) {
+        f_SelectAreaPlaneContainingPosition(a);
+    } else {
+        if (i != D_1F8001FE) {
+            f_LoadAreaPlaneDescriptor(*(volatile u8 *)&(a[0x2A]));
+        }
+        if (D_1F8001AE >= D_1F8001B0) {
+            c = D_1F8001BC_1555 - D_1F8001AA;
+            c = D_1F8001AE < (u16)c;
+        } else {
+            c = D_1F8001B0 < (u16)(D_1F8001C0_fb6f - D_1F8001AC);
+        }
+        if (c) {
+            r = f_TransitionOrClampAreaPlaneEndpoint(a, 0);
+        }
+    }
+    if (D_1F8001AE >= D_1F8001B0) {
+        if ((s16)D_1F8001BC_1555 < (s16)D_1F8001AA) {
+            D_1F8001BC_1555 = D_1F8001AA;
+        } else if ((s16)D_1F8001AA + D_1F8001AE < (s16)D_1F8001BC_1555) {
+            D_1F8001BC_1555 = D_1F8001AA + D_1F8001AE;
+        }
+        D_1F8001C0_fb6f = D_1F8001B4 + ((((s16)D_1F8001BC_1555 - D_1F8001B2) * (s16)D_1F8001BA) >> 14);
+    } else {
+        if ((s16)D_1F8001C0_fb6f < (s16)D_1F8001AC) {
+            D_1F8001C0_fb6f = D_1F8001AC;
+        } else if ((s16)D_1F8001AC + D_1F8001B0 < (s16)D_1F8001C0_fb6f) {
+            D_1F8001C0_fb6f = D_1F8001AC + D_1F8001B0;
+        }
+        D_1F8001BC_1555 = D_1F8001B2 + ((((s16)D_1F8001C0_fb6f - D_1F8001B4) * (s16)D_1F8001BA) >> 14);
+    }
+    return r;
+}
+
 void f_LoadAreaPlaneDescriptor(u8 idx);
 s32 f_TransitionOrClampAreaPlaneEndpoint(u8 *a, s32 m);
 void f_ProjectTerrainProbeOntoAreaPlane(u8 *a)
