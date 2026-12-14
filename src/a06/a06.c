@@ -13110,7 +13110,22 @@ INCLUDE_ASM("asm/a06/nonmatchings/a06", func_8013428C);
 
 INCLUDE_ASM("asm/a06/nonmatchings/a06", func_80134564);
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_80134B60);
+void func_80134B60(u8 *a)
+{
+    s16 d;
+
+    func_80048894(a);
+    d = *(u16 *)0x1F8001A4 - *(u16 *)(a + 0x32);
+    if (d > 0x280) {
+        d = 0x280;
+    } else if (d < 0x80) {
+        d = 0x80;
+    }
+    if (d != 0x280 || *(s16 *)(a + 0x66) != d) {
+        *(s16 *)(a + 0x66) = d;
+        *(s16 *)(*(u8 **)(a + 0x104) + 0x3A) = (d * 819) >> 7;
+    }
+}
 
 INCLUDE_ASM("asm/a06/nonmatchings/a06", func_80134C0C);
 
