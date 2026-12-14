@@ -11745,7 +11745,36 @@ s32 func_801322A8(void *arg0, s16 arg1, s32 arg2) {
     return 0;
 }
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", func_801323A4);
+s32 func_8012E87C();
+
+void func_801323A4(u8 *a)
+{
+    s32 v;
+
+    if (((s16 (*)())func_8012E87C)(a, 1)) {
+        func_8012F41C(a, 0, 0);
+        a[5] = 1;
+        a[6] = 0;
+        return;
+    }
+    switch (a[6]) {
+    case 0:
+        func_8012F298(a);
+        break;
+    case 1:
+        if (a[1] && *(s16 *)(a + 0x42) && *(u16 *)(*(u8 **)(a + 0x38) + 4) == 1) {
+            v = D_1F800207_9c67;
+            *(s16 *)(a + 0x42) = 0;
+            if (v >= *(s16 *)(a + 0x74) && v <= *(s16 *)(a + 0x76)) {
+                func_80074590(0x90, 0, 0);
+            }
+        }
+        if (--*(s16 *)(a + 0x40) == 0) {
+            a[6] = 0;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/a04/nonmatchings/a04", f_InitializeBigIcePigActor);
 
