@@ -437,7 +437,50 @@ s32 func_8010A870(u8 *a, u8 *b, u8 *c)
     return 1;
 }
 
-INCLUDE_ASM("asm/a0c/nonmatchings/a0c", func_8010A9A4);
+void func_8010A9A4(u8 *a, u8 *b, u8 *c)
+{
+    u8 *m = a + 0x60;
+    s32 r;
+    s32 x, z;
+    s32 k;
+
+    r = func_80020DB8(a, b, c);
+    if (r < 0) {
+        return;
+    }
+    if (a[0x5F] == 0x10) {
+        k = a[0x46] >> 1;
+        if (k == 2) {
+            goto c2;
+        }
+        if (k >= 3) {
+            if (k == 3) {
+                goto top;
+            }
+            goto call;
+        }
+        if (k < 0) {
+            goto call;
+        }
+        goto side;
+    c2:
+        if (r == 3) {
+            goto top;
+        }
+    side:
+        x = (func_80083F50(*(s16 *)(m + 8) + 0x800) * (*(s16 *)(a + 0x80) + *(s16 *)(b + 0x80))) >> 12;
+        z = (func_80083E80(*(s16 *)(m + 8) + 0x800) * (*(s16 *)(a + 0x80) + *(s16 *)(b + 0x80))) >> 12;
+        *(s16 *)(a + 0x2E) = *(u16 *)(c + 0x2C) + x;
+        *(s16 *)(a + 0x36) = *(u16 *)(c + 0x34) - z;
+        goto call;
+    top:
+        *(s16 *)(a + 0x32) = *(u16 *)(a + 0x84) + (*(u16 *)(c + 0x30) + (*(u16 *)(b + 0x86) - *(u16 *)(b + 0x84)));
+    call:
+        func_8001E860(a, b, c, 0x200);
+    } else {
+        func_8001E860(a, b, c, 0);
+    }
+}
 
 INCLUDE_ASM("asm/a0c/nonmatchings/a0c", func_8010AB14);
 
