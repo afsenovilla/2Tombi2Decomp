@@ -2845,7 +2845,45 @@ void func_801100B0(u8 *a)
 void func_80110128(void) {
 }
 
-INCLUDE_ASM("asm/a0e/nonmatchings/a0e", func_80110130);
+typedef struct { u8 b[4]; } B4;
+#define gte_ldfcdir(r0, r1, r2) __asm__ volatile("ctc2	%0, $21;" "ctc2	%1, $22;" "ctc2	%2, $23" : : "r"(r0), "r"(r1), "r"(r2))
+extern B4 D_801091F4;
+extern B4 D_801091F8;
+extern B4 D_801091FC;
+extern s32 D_1F800090;
+
+void func_80110130(u8 *a)
+{
+    B4 s0 = D_801091F4;
+    B4 s1 = D_801091F8;
+    B4 s2 = D_801091FC;
+    s32 *g = &D_1F800090;
+    B4 *q = &s2;
+    u8 *p;
+    u32 k;
+    u8 *m;
+    s32 i;
+
+    p = *(u8 **)(a + 0x3C);
+    if (p == 0) {
+        return;
+    }
+    k = p[0];
+    if (k & 0x80) {
+        *(s32 *)(a + 0x40) = 0;
+        k &= 0x7F;
+    } else {
+        *(u8 **)(a + 0x40) = p + 1;
+    }
+    m = (*(u8 ***)(a + 0x50))[k];
+    gte_ldfcdir(0, 0, 0);
+    *g = 0;
+    for (i = 0; i < 4; i++) {
+        func_80031AC4(a + 0x2C, q, a + 0x48);
+        func_80027768(m, 0, *(s16 *)(a + 0x32), 0);
+        *(s16 *)(a + 0x4E) += 0x400;
+    }
+}
 
 extern s32 D_8012686C[];
 extern s8 D_800BF808_c1f7[];
@@ -3170,7 +3208,6 @@ extern s32 D_1F800080;
 extern s32 D_1F800084_8c7c;
 extern s32 D_1F800088;
 extern s32 D_1F80008C;
-extern s32 D_1F800090;
 void *func_80027A4C();
 void func_80111E14(void)
 {
