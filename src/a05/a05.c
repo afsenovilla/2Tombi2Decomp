@@ -6964,7 +6964,49 @@ void f_UpdateInteriorKujaraActor(u8 *a)
 
 INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8011E000);
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8011E3AC);
+extern u8 D_800E7E81;
+void f_UpdateInteriorKujaraActor();
+
+void func_8011E3AC(u8 *a)
+{
+    u8 *g;
+    u32 w;
+    s32 n;
+    s32 i;
+
+    if ((a[1] = D_800E7E81)) {
+        func_80077E7C();
+    }
+    func_8011E000(a);
+    g = D_800BF808;
+    if (g[0x31] != 0 || *(s8 *)(g + 5) != 0) {
+        u8 v;
+        a[0] = 3;
+        v = D_1F800207_9c67;
+        a[0x5E] = 2;
+        a[5] = 0;
+        a[0x2A] = v;
+        return;
+    }
+    w = *(u32 *)(g + 0x48);
+    if (w & 0x10) {
+        n = 0;
+        for (i = 0; i < 3; i++) {
+            if (w & (1 << i)) {
+                n++;
+            }
+        }
+        n--;
+        if (a[0xBF] == n) {
+            u8 *h = D_800BF808;
+            *(u32 *)(h + 0x48) = (*(u32 *)(h + 0x48) & ~0x10) | 0x20;
+            *(void **)(a + 0x1C) = f_UpdateInteriorKujaraActor;
+            a[4] = 1;
+            a[5] = 0;
+            a[0x5E] = 2;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8011E4C4);
 
