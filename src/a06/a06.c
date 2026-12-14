@@ -13159,7 +13159,58 @@ u8 *f_SpawnTreasureHouseGuardQuestActor(s32 a, s32 b)
     return p;
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_80132D84);
+extern u8 D_80142090[];
+extern u8 D_8014E0F8[];
+void func_80134B60(u8 *a);
+
+void func_80132D84(u8 *a)
+{
+    u8 *t = D_800ECF58_742e;
+    u8 *m;
+    s32 rs_l1;
+
+    if (func_800519E0(a, 0x12, *(s32 *)(t + 0x68), D_80142090)) {
+        return;
+    }
+    m = D_8014E0F8;
+    rs_l1 = *(s32 *)(t + 0x6C);
+    *(u8 **)(a + 0x7C) = m;
+    *(s32 *)(a + 0x3C) = rs_l1;
+    func_80041718(a, 0xE, 0);
+    {
+        u8 k = **(u8 **)(m + 0x28);
+        a[0] = 1;
+    *(s16 *)(a + 0x80) = 0xA0;
+    *(s16 *)(a + 0x82) = 0x140;
+    *(s16 *)(a + 0x84) = 0x60;
+    *(s16 *)(a + 0x86) = 0xE0;
+        a[0x47] = k;
+    }
+    if (!(a[3] & 0x80)) {
+        func_80041194(a, 0x80, 0, 0);
+        *(s16 *)(a + 0x72) = D_1F8001A4 - 0x2A0;
+    } else {
+        func_80041AC0(a);
+        *(s16 *)(a + 0x62) = 0;
+        *(s16 *)(a + 0x72) = *(u16 *)(a + 0x32);
+    }
+    *(s16 *)(a + 0x54) = 0;
+    *(s16 *)(a + 0x74) = *(u16 *)(a + 0x2E);
+    *(s16 *)(a + 0x76) = *(u16 *)(a + 0x36);
+    func_8004130C(a, 1);
+    *(s16 *)(a + 0x64) = -1;
+    *(s16 *)(a + 0x66) = 0;
+    func_80134B60(a);
+    a[0x5F] = 0;
+    a[0x29] = 0;
+    a[0x2B] = 0;
+    do {
+        a[0x1B] &= 0xBF;
+    } while (0);
+    *(s16 *)(a + 0x6A) = 0;
+    a[5] = 0;
+    a[4] = 1;
+}
 
 INCLUDE_ASM("asm/a06/nonmatchings/a06", func_80132ED0);
 
