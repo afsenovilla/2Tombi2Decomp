@@ -37282,7 +37282,41 @@ void f_ResetAreaTransientState(void)
     D_800BF9D4 = 0;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_NewGameSetDefaultValues);
+extern u8 D_1F8001FF;
+extern u16 D_1F800278;
+#define B(o) (*(u8 *)(src_CurrentArea + (o)))
+#define H_e28c(o) (*(s16 *)(src_CurrentArea + (o)))
+
+void f_NewGameSetDefaultValues(void)
+{
+    memset(src_CurrentArea, 0, 0x5F4);
+    B(0xC) = 8;
+    B(0xD) = 4;
+    B(0x1C) = 0;
+    B(0x1D) = 0;
+    B(0x1E) = 0;
+    B(0x1F) = 0;
+    B(0x2) = 0xFF;
+    B(0x5F0) = 0xFF;
+    D_1F8001FF = 0xFF;
+    D_1F800278 = 0;
+    B(0x344) = 0;
+    B(0x244) = 1;
+    B(0x32) = 2;
+    B(0xF) = 0x40;
+    H_e28c(0x160) = 0x15F;
+    B(0x24E) = 1;
+    B(0x34E) = 1;
+    B(0x45) = 1;
+    B(0x162) = 0x56;
+    B(0x15E) = 4;
+    H_e28c(0x38) = 1;
+    H_e28c(0x186) = 0x8E8;
+    H_e28c(0x146) = 0;
+    H_e28c(0x148) = 0;
+    B(0x1B1) = 1;
+    B(0x2C) = 2;
+}
 
 extern u8 *D_800F23A8_c058;
 typedef struct Pool88_98f8 { u8 pad0[0xC]; u8 c; u8 padD[0x17]; struct Pool88_98f8 *next; u8 type; u8 pad29[0x5F]; } Pool88_98f8;
