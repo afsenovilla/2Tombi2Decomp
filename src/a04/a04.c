@@ -10499,7 +10499,41 @@ void func_8012CF08(u8 *a) {
     H(a, 0x7E) = 0;
 }
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", func_8012D05C);
+void func_8012F41C(u8 *a, s32 anim, s32 blend);
+void func_8012F298(void *arg0);
+
+void func_8012D05C(u8 *a)
+{
+    s32 v;
+
+    func_8004766C(a);
+    func_8004954C(a, *(s16 *)(a + 0x64), 0);
+    *(s16 *)(a + 0x32) += *(u16 *)(a + 0x4A);
+    if (a[0x29] == 0 && func_80049250(a, 0, *(s16 *)(a + 0x66)) == 0) {
+        func_8012F41C(a, 0, 0);
+        a[5] = 1;
+        a[6] = 0;
+        *(s16 *)(a + 0x72) = 0;
+        return;
+    }
+    switch (a[6]) {
+    case 0:
+        func_8012F298(a);
+        break;
+    case 1:
+        if (a[1] && *(s16 *)(a + 0x42) && *(u16 *)(*(u8 **)(a + 0x38) + 4) == 1) {
+            v = D_1F800207_9c67;
+            *(s16 *)(a + 0x42) = 0;
+            if (v >= *(s16 *)(a + 0x74) && v <= *(s16 *)(a + 0x76)) {
+                func_80074590(0x90, 0, 0);
+            }
+        }
+        if (--*(s16 *)(a + 0x40) == 0) {
+            a[6] = 0;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/a04/nonmatchings/a04", func_8012D1A0);
 
