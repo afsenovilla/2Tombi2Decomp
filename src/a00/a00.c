@@ -13952,7 +13952,95 @@ void f_RunNetBridgeCogInstallationCutscene(u8 *a) {
     func_8004190C(a);
 }
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_HandleGoldFishhookRecovery);
+extern s16 D_800BF82A;
+
+void f_HandleGoldFishhookRecovery(u8 *a) {
+    u8 *g = D_800E8008;
+
+    switch (a[6]) {
+    case 0:
+        *(s32 *)(a + 0x80) = func_80074590(0x9D, -0xD, 0x28);
+        func_80040CDC(a, D_8001B860, D_80149E50[D_800BF830]);
+        a[0x70] = 2;
+        a[6]++;
+        break;
+    case 1:
+        if (a[0x70] != 0) {
+            break;
+        }
+        H_f12c(a, 0x4A) = -8;
+        a[6]++;
+        break;
+    case 2:
+        H_f12c(a, 0x4A) -= 2;
+        if (H_f12c(a, 0x4A) < -0x4F) {
+            H_f12c(a, 0x4A) = -0x50;
+        }
+        H_f12c(a, 0x50) += H_f12c(a, 0x4A);
+        if (H_f12c(a, 0x50) > D_800BF82A - 0x500) {
+            break;
+        }
+        func_80074AF0(*(s32 *)(a + 0x80));
+        a[0x70] = 2;
+        a[6]++;
+        break;
+    case 3:
+        if (a[0x70] != 0) {
+            break;
+        }
+        f_SpawnGoldFishhookPickup(a, 0);
+        D_800BF870.pad1[0x16E] |= 0x12;
+        func_80074590(0x90, -0x17, 0x38);
+        a[6]++;
+        break;
+    case 4:
+        if ((D_800BF9DF & 0xF) != 0xF) {
+            break;
+        }
+        f_SpawnSmallFishActor(a, 5, 2);
+        f_SpawnSmallFishActor(a, 5, 3);
+        a[0x70] = 2;
+        a[6]++;
+        break;
+    case 5:
+        if (a[0x70] != 0) {
+            break;
+        }
+        func_8006EA00();
+        g[0x64] = 0;
+        H_f12c(a, 0x56) = func_80085690(H_f12c(a, 0x36) - D_1F800164_d75f, D_1F800160_71b4 - H_f12c(a, 0x2E)) & 0xFFF;
+        D_800BF80F = 3;
+        func_80041768(a, 0, 4);
+        a[6]++;
+        break;
+    case 6:
+        if (D_800BF80F != 0) {
+            break;
+        }
+        H_f12c(a, 0x4A) = 0x48;
+        a[6]++;
+        break;
+    case 7:
+        H_f12c(a, 0x4A) -= 2;
+        if (H_f12c(a, 0x4A) < 8) {
+            H_f12c(a, 0x4A) = 8;
+        }
+        H_f12c(a, 0x50) += H_f12c(a, 0x4A);
+        if (H_f12c(a, 0x50) >= D_800BF82A) {
+            H_f12c(a, 0x50) = D_800BF82A;
+            a[0x70] = 2;
+            a[6]++;
+        }
+    case 8:
+        if (a[0x70] == 0xFF) {
+            func_80070798();
+        }
+        break;
+    }
+    func_80041098(a);
+    func_80070E60(a);
+    func_8004190C(a);
+}
 
 extern u8 *D_80149E70;
 extern u8 D_800BFAD8;
