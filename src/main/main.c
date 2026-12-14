@@ -14998,7 +14998,51 @@ s32 f_QueryActorTerrainSurface(u8 *a, s16 h)
     return 1;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_SelectTerrainSurfaceForProbeHeight);
+s32 f_SelectTerrainSurfaceForProbeHeight(void)
+{
+    s32 first = 1;
+    s16 k;
+    s32 i;
+    u16 n;
+    u16 save;
+
+    k = f_ProjectProbeWithinTerrainCell();
+    D_1F8001EC = (s16 *)((u8 *)D_1F8001D8 + D_1F8001E0[1] * 8);
+    n = D_1F8001E0[2];
+    for (i = 0; i < n; i++) {
+        if (D_1F8001EC[0] & 1) {
+            if (*D_1F8001E0 & 8) {
+                D_1F8001A4 = D_1F8001EC[1] + ((D_1F8001EC[2] * D_1F8001C2) >> 6);
+            } else {
+                D_1F8001A4 = D_1F8001EC[1] + (D_1F8001EC[2] * (D_1F8001C2 - k)) / (s16)(k ^ 0x3F);
+            }
+            if ((s16)D_1F8001A4 + 0x80 < *(s16 *)D_1F8001BE) {
+                if (first) {
+                    goto pick;
+                }
+                D_1F8001A4 = save;
+                return 1;
+            }
+            save = D_1F8001A4;
+            first = 0;
+            *(u16 *)D_1F8001A6 = D_1F8001EC[0];
+            D_1F8001E8 = (u8 *)D_1F8001DC + (u16)D_1F8001EC[3] * 3;
+        }
+        D_1F8001EC += 4;
+    }
+    if (first) {
+        goto none;
+    }
+    return 1;
+pick:
+    *(u16 *)D_1F8001A6 = D_1F8001EC[0];
+    D_1F8001E8 = (u8 *)D_1F8001DC + (u16)D_1F8001EC[3] * 3;
+    return 1;
+none:
+    *(u16 *)D_1F8001A6 = 0;
+    D_1F8001A4 = 0;
+    return 0;
+}
 
 extern u16 *D_800ECF74;
 extern u8 D_1F8001FC;
