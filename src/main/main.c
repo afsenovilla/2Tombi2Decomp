@@ -14896,7 +14896,38 @@ s32 func_80048894(u8 *a)
     return 1;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_QueryActorTerrainSurface);
+s32 f_QueryActorTerrainSurface(u8 *a, s16 h)
+{
+    s32 x, z;
+    s16 y;
+
+    {
+    s16 t = *(s16 *)(a + 0x2E);
+    *(s16 *)D_1F8001BE = h;
+    *(s16 *)D_1F8001BC = t;
+    }
+    *(s16 *)D_1F8001C0 = *(s16 *)(a + 0x36);
+    do {
+        f_ProjectActorOntoAreaPlane(a);
+        f_SelectAreaPlaneCollisionTables(a[0x2A]);
+        if (f_FindAreaPlaneCollisionCell() == 0) {
+            return 0;
+        }
+        if (!(*D_1F8001E0 & 0x4000)) {
+            break;
+        }
+        a[0x2A] = *(u8 *)D_1F8001E0;
+    } while (*D_1F8001E0 & 0x4000);
+    if (f_SelectTerrainSurfaceForProbeHeight() == 0) {
+        return 0;
+    }
+    y = (s8)((u8 *)D_1F8001E8_31e1)[1];
+    x = D_1F8001E8_31e1[2];
+    z = D_1F8001E8_31e1[0];
+    D_1F8001A0_b0de = -ratan2(x, z) & 0xFFF;
+    D_1F8001A2_3da0 = ratan2((s16)y, (s16)SquareRoot0(z * z + x * x));
+    return 1;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/main", f_SelectTerrainSurfaceForProbeHeight);
 
