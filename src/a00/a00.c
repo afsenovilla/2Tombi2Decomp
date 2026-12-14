@@ -18771,7 +18771,87 @@ void f_DrawNetBridgeStrip(u8 *a, s16 len)
     func_8003B320(&p, v, -8);
 }
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_DrawNetBridgeSupportStrips);
+typedef struct { u8 pad[0xC0]; u8 *parts[4]; } PO_e93d;
+typedef struct { s16 m[3][3]; s16 pad; s32 t[3]; } WMtx;
+typedef struct { u8 pad[0x28]; u8 f28[0x14]; s32 t[3]; } WCam;
+#define PTI(a, i) (((PO_e93d *)(a))->parts[i])
+extern WMtx D_1F800000_0733;
+extern WCam D_1F8000D0_b839_cf39;
+
+void f_DrawNetBridgeSupportStrips(u8 *a) {
+    s32 i;
+    u8 *q;
+    s16 dy, dz;
+    s32 len;
+    s32 ang;
+    WMtx *m;
+    WCam *c;
+    s16 *p;
+    s16 *r;
+    s16 z;
+
+    if (D_800E7EAA == 1) {
+        if (D_1F800160_71b4 < 0x2A95) {
+            goto skip;
+        }
+        func_8003CCA4(a);
+    } else {
+        func_8003CCA4(a);
+    }
+skip:
+    for (i = 0; i < 4; i++) {
+        p = D_1F8000C0;
+        r = D_1F8000C8;
+        m = &D_1F800000_0733;
+        if (i == 0) {
+            q = PTI(a, 0);
+            p[0] = *(u16 *)(q + 0x2C) - 0xEB;
+            p[1] = *(u16 *)(q + 0x30);
+            z = *(u16 *)(q + 0x34);
+            r[1] = -0x76C;
+            r[2] = 0x1130;
+            p[2] = z;
+        } else if (i == 1) {
+            q = PTI(a, 0);
+            p[0] = *(u16 *)(q + 0x2C) + 0xEB;
+            p[1] = *(u16 *)(q + 0x30);
+            z = *(u16 *)(q + 0x34);
+            r[1] = -0x76C;
+            r[2] = 0x1130;
+            p[2] = z;
+        } else if (i == 2) {
+            q = PTI(a, a[8]);
+            p[0] = *(u16 *)(q + 0x2C) - 0xEB;
+            p[1] = *(u16 *)(q + 0x30);
+            z = *(u16 *)(q + 0x34);
+            r[1] = -0x8CA;
+            r[2] = 0x16AC;
+            p[2] = z;
+        } else if (i == 3) {
+            q = PTI(a, a[8]);
+            p[0] = *(u16 *)(q + 0x2C) + 0xEB;
+            p[1] = *(u16 *)(q + 0x30);
+            z = *(u16 *)(q + 0x34);
+            r[1] = -0x8CA;
+            r[2] = 0x16AC;
+            p[2] = z;
+        }
+        dy = r[1] - p[1];
+        dz = r[2] - p[2];
+        len = func_80084080(dy * dy + dz * dz);
+        ang = func_80085690(-dz, -dy);
+        func_80051794(m);
+        func_80084D10((s16)ang, m);
+        func_80084360(D_1F8000D0_b839_cf39.f28, m);
+        func_80084470(D_1F8000D0_b839_cf39.f28, p, m->t);
+        m->t[0] += D_1F8000D0_b839_cf39.t[0];
+        m->t[1] += D_1F8000D0_b839_cf39.t[1];
+        m->t[2] += D_1F8000D0_b839_cf39.t[2];
+        func_80084660(m);
+        func_80084690(m);
+        f_DrawNetBridgeStrip(a, len);
+    }
+}
 
 typedef struct {
     u8 pad[0xC0];
@@ -22716,10 +22796,6 @@ void f_UpdateWindmillFinalCollapseEffectActor(u8 *a)
     }
 }
 
-typedef struct { s16 m[3][3]; s16 pad; s32 t[3]; } WMtx;
-typedef struct { u8 pad[0x28]; u8 f28[0x14]; s32 t[3]; } WCam;
-extern WMtx D_1F800000_0733;
-extern WCam D_1F8000D0_b839_cf39;
 extern s32 D_1F800090_w;
 extern u8 D_8014BC8C[][4];
 void f_DrawWindmillCollapseRadialEffectActor(u8 *a) {
