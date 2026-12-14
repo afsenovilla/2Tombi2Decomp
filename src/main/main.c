@@ -14780,7 +14780,62 @@ INCLUDE_ASM("asm/main/nonmatchings/main", f_ResolveActorDirectionalTerrainContac
 
 INCLUDE_ASM("asm/main/nonmatchings/main", f_ResolveTerrainProbeSurfaceBySideMask);
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_ClassifyActorDirectionalTerrainContact);
+s32 f_ClassifyActorDirectionalTerrainContact(u8 *arg0, s32 arg1, s32 arg2, s32 arg3)
+{
+    s32 temp_a1;
+    s32 temp_lo;
+    s32 temp_s0;
+    s16 m;
+    s32 t;
+    u16 k;
+
+    temp_s0 = (s32) (-rsin((s16)arg3) * (s16)arg1) >> 0xC;
+    temp_lo = rcos((s16)arg3) * (s16)arg1;
+    *((s16 *)D_1F8001BE) = *(u16 *)(arg0 + 0x32) + arg2;
+    *((s16 *)D_1F8001C0) = *(u16 *)(arg0 + 0x36) + temp_s0;
+    temp_a1 = temp_lo >> 0xC;
+    *((s16 *)D_1F8001BC) = *(u16 *)(arg0 + 0x2E) + temp_a1;
+    if (f_FindTerrainCellForActorProbe(arg0, temp_a1) == 0) {
+        return 0;
+    }
+    t = (-ratan2(D_1F8001B8 - D_1F8001B4, D_1F8001B6 - D_1F8001B2) - arg3 + 0x400) & 0xFFF;
+    m = t;
+    if ((s16)arg1 < 0) {
+        m = (t + 0x800) & 0xFFF;
+    }
+    if (m >= 0x800) {
+        m = 8;
+    } else {
+        m = 4;
+    }
+    if (f_ResolveTerrainProbeSurfaceBySideMask(m, 0) == 0) {
+        return 0;
+    }
+    k = *(u16 *)D_1F8001A6;
+    switch (k & 0xF) {
+    case 1:
+        switch (k & 0xF00) {
+        case 0x100:
+            if (D_800BF873 != 0) {
+                *(u16 *)D_1F8001A6 = k & 0xFF;
+                return 1;
+            }
+        case 0x600:
+        case 0x700:
+            return -1;
+        }
+        return 1;
+    case 2:
+        if ((k & 0xF00) == 0x100) {
+            return -2;
+        }
+        return 2;
+    case 4:
+    case 8:
+        return m;
+    }
+    return 0;
+}
 
 extern s16 D_1F8001C6;
 void f_SelectAreaPlaneCollisionTables(u8 i);
