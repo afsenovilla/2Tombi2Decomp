@@ -3050,7 +3050,36 @@ s32 func_80111044(u8 *a)
     return 0;
 }
 
-INCLUDE_ASM("asm/a0f/nonmatchings/a0f", f_SelectLastEvilPigCopiedWeaponAnimation);
+extern s16 D_1F800160_6e5c;
+extern s32 g_LastEvilPigCopiedWeaponAnimationsByAim[];
+
+void f_SelectLastEvilPigCopiedWeaponAnimation(u8 *a)
+{
+    s32 dx, dy, dz, c, ang;
+    s16 v;
+
+    if (a[3] < 6) {
+        {
+            s16 *rs_p0 = &D_1F800160_6e5c;
+            s16 *rs_p1 = &D_1F800162;
+            s16 *rs_p2 = &D_1F800164_d75f;
+            dx = (*rs_p0) - *(s16 *)(a + 0x2E);
+            dy = (*rs_p1) - *(s16 *)(a + 0x32);
+            dz = (*rs_p2) - *(s16 *)(a + 0x36);
+        }
+        c = func_80083F50(-*(s16 *)(a + 0x56));
+        ang = func_80085690(dy, (c * dx + func_80083E80(-*(s16 *)(a + 0x56)) * dz) >> 12) & 0xFFF;
+        if ((u32)(ang - 0xB80) <= 0x100) {
+            v = 6;
+        } else {
+            v = ((u32)(ang - 0xC81) < 0x280) << 2;
+        }
+        D_1F800268 = v;
+    } else {
+        D_1F800268 = 2;
+    }
+    func_80041768(a, g_LastEvilPigCopiedWeaponAnimationsByAim[D_1F800268 >> 1], 4);
+}
 
 extern u16 g_LastEvilPigCopiedWeaponReachByWeapon[];
 s32 f_TestLastEvilPigCopiedWeaponRange(u8 *a)
@@ -5268,7 +5297,6 @@ INCLUDE_ASM("asm/a0f/nonmatchings/a0f", func_80116C2C);
 
 typedef struct { s16 x0, x1, z0, z1; } Box6E5C;
 #define P(p, o) (*(u8 **)((u8 *)(p) + (o)))
-extern s16 D_1F800160_6e5c;
 extern Box6E5C D_8012096C[];
 static inline void Decay6E5C(s16 *q)
 {
