@@ -9290,7 +9290,32 @@ s32 func_80125E40(u8 *a, s32 f)
 
 INCLUDE_ASM("asm/a07/nonmatchings/a07", f_UpdateCircusPaonApproach);
 
-INCLUDE_ASM("asm/a07/nonmatchings/a07", f_IsCircusPaonNearTomba);
+extern u8 D_800E7E85;
+
+s32 f_IsCircusPaonNearTomba(u8 *a)
+{
+    s16 dz;
+    s16 dx;
+    s32 d;
+
+    if (D_1F800137 == 0 && D_800E7E85 != 6) {
+        {
+            s16 *rs_p0 = &D_1F800164;
+            s16 *rs_p1 = &D_1F800160;
+            dz = (*rs_p0) - *(s16 *)(a + 0x36);
+            dx = (*rs_p1) - *(s16 *)(a + 0x2E);
+        }
+        d = *(s16 *)(a + 0x56) - (func_80085690(-dz, dx) & 0xFFF);
+        d = abs(d);
+        if (d < 0x80) {
+            func_80041768(a, 1, 4);
+            if (func_80084080(dx * dx + dz * dz) < 0x1F5) {
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/a07/nonmatchings/a07", func_80126270);
 
