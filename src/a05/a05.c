@@ -1506,7 +1506,49 @@ void func_8010EDA8(void *arg0, void *arg1) {
     }
 }
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8010EE08);
+void func_8010EE08(u8 *a, u8 *b)
+{
+    if (func_80022F04() == 0) {
+        return;
+    }
+    switch (a[2]) {
+    case 1:
+    case 7:
+        func_8001DC9C(a, b, 0, 0);
+        if (a[0x5E] != 0) {
+            b[7] = 2;
+        } else {
+            b[7] = 1;
+        }
+        a[0x2B] = 2;
+        D_1F800182_5650 = 0;
+        break;
+    case 0:
+    case 3:
+        func_8001DC9C(a, b, 0, 0);
+        b[7] = 2;
+        D_1F800182_5650 = 0;
+        break;
+    case 2:
+    case 4:
+    case 5:
+    case 6:
+    case 10:
+        func_8001E860(a, b, 0, 0);
+        D_1F800182_5650 = 0;
+        break;
+    case 8:
+        func_8001DC9C(a, b, 0, 0);
+        b[7] = 2;
+        a[0x2B] = 2;
+        D_1F800182_5650 = 0;
+        break;
+    case 9:
+        func_8001DC9C(a, b, 0, 0);
+        b[7] = 2;
+        break;
+    }
+}
 
 void f_UpdateReturnedKujaraActor();
 extern u8 D_1F800207_9c67;
