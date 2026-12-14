@@ -1843,7 +1843,26 @@ void func_80111CA4(u8 *a, u8 *b)
     }
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_80111DC4);
+s32 func_80111DC4(u8 *a, u8 *c, s16 r, s16 h)
+{
+    s16 dx, dz;
+    u16 d;
+    s16 dy, hh;
+
+    dx = *(u16 *)(a + 0x2E) - *(u16 *)(c + 0x2C);
+    dz = *(u16 *)(a + 0x36) - *(u16 *)(c + 0x34);
+    d = func_80084080(dx * dx + dz * dz);
+    if (d > *(s16 *)(a + 0x80) + r) {
+        return 0;
+    }
+    dy = *(u16 *)(a + 0x32) - *(u16 *)(c + 0x30);
+    hh = *(u16 *)(a + 0x84) + h;
+    if ((u16)(dy + hh) > *(s16 *)(a + 0x86) + h * 2) {
+        return 0;
+    }
+    D_1F80009C = func_80085690(-dz, dx);
+    return 1;
+}
 
 typedef struct {
     s16 pad0;
