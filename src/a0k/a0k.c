@@ -271,7 +271,38 @@ void func_80109DBC(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a0k/nonmatchings/a0k", f_TestBerryNutsFieldEntryCollision);
+typedef struct { s16 r, h; } BerryExt9F14;
+extern BerryExt9F14 D_801186C0[];
+u16 func_80084080();
+
+s32 f_TestBerryNutsFieldEntryCollision(u8 *a, u8 *e)
+{
+    s32 k;
+    s16 dx = M2C_FIELD(a, u16 *, 0x2E) - M2C_FIELD(e, u16 *, 4);
+    s16 dz = M2C_FIELD(a, u16 *, 0x36) - M2C_FIELD(e, u16 *, 8);
+    u16 d;
+    u16 y;
+    s32 k_c9;
+
+    k = e[3];
+    k_c9 = k;
+    d = func_80084080(dx * dx + dz * dz);
+    if (M2C_FIELD(a, s16 *, 0x80) + D_801186C0[k].r < d) {
+        return 0;
+    }
+    y = M2C_FIELD(a, u16 *, 0x32) - M2C_FIELD(e, u16 *, 6) + (M2C_FIELD(a, u16 *, 0x84) + (u16)D_801186C0[k].h);
+    if (y > M2C_FIELD(a, s16 *, 0x86) + D_801186C0[k].h * 2) {
+        return 0;
+    }
+    if (k_c9 != 0) {
+        if (a[0x5E] == 0) {
+            func_8004ED94(0x67, 0x41);
+        }
+        a[0x5E] = 1;
+        M2C_FIELD(a, s16 *, 0x40) = 0x5A;
+    }
+    return 1;
+}
 
 extern u8 **D_1F800154;
 extern u8 D_1F80015C;
