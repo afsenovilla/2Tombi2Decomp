@@ -1414,7 +1414,31 @@ void func_8010EA50(void *arg0, s8 *arg1)
     }
 }
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8010EAB4);
+extern u8 D_800BF873;
+
+void func_8010EAB4(u8 *a, u8 *b)
+{
+    s32 r;
+
+    if (func_80022F04() == 0) {
+        return;
+    }
+    if (D_800BF873 != 0) {
+        r = func_8001E860(a, b, 0, 0);
+    } else if (b[0x5E] != 0) {
+        r = func_8001DC9C(a, b, 0, 1);
+    } else {
+        if (a[0x5F] == 0x10) {
+            *(s16 *)(a + 0x2E) = *(s16 *)(b + 0x2E);
+            *(s16 *)(a + 0x36) = *(s16 *)(b + 0x36);
+            *(s16 *)(a + 0x32) = *(s16 *)(a + 0x84) + (*(s16 *)(b + 0x32) + (*(s16 *)(b + 0x86) - *(s16 *)(b + 0x84)));
+        }
+        r = func_8001DC9C(a, b, 0, 0x1101);
+    }
+    if (!(r & 0x80)) {
+        D_1F800182_5650 = 0;
+    }
+}
 
 void func_8010EBA4(void *a0)
 {
@@ -9761,7 +9785,6 @@ s32 func_8012999C(u8 *a) {
 #define S(p, o) (*(s16 *)((p) + (o)))
 #define E8(o) MEMBER_AT(u8, D_800E8008, o)
 #define E16(o) MEMBER_AT(u16, D_800E8008, o)
-extern u8 D_800BF873;
 s32 func_80129BF8(u8 *a)
 {
     u8 *t = D_800E7E80;
