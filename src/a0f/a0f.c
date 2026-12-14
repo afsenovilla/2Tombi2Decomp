@@ -1503,9 +1503,37 @@ void f_UpdateLastEvilPigCopiedHammerAttackActor(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a0f/nonmatchings/a0f", f_UpdateLastEvilPigCopiedCloseRangeWeaponActor);
-
 extern u8 g_LastEvilPigCopiedWeaponRetractionRateById[];
+
+void f_UpdateLastEvilPigCopiedCloseRangeWeaponActor(u8 *a)
+{
+    u8 *m = a + 0x60;
+
+    switch (a[4]) {
+    case 0:
+        f_InitializeLastEvilPigCopiedWeaponActor(a);
+        *(s16 *)(m + 8) = *(s16 *)(a + 0x56);
+        a[4]++;
+        *(s16 *)(m + 6) = 0;
+        *(s16 *)(m + 0xA) = 0;
+        *(s16 *)(m + 0xC) = 0;
+        a[0] = 2;
+        *(s16 *)(m + 0x16) = g_LastEvilPigCopiedWeaponRetractionRateById[a[3]];
+    case 1:
+        func_8007778C(a);
+        f_UpdateLastEvilPigCopiedCloseRangeWeaponFlight(a);
+        if (a[3] != 0) {
+            func_80051844(a);
+        }
+        break;
+    case 2:
+    case 3:
+        D_1F800266 = 1;
+        func_8007A624(a);
+        break;
+    }
+}
+
 
 void f_UpdateLastEvilPigCopiedBoomerangActor(u8 *a)
 {
