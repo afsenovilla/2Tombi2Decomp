@@ -15764,7 +15764,37 @@ void func_8013E3D4(s16 kind, s16 idx)
     func_8001D2A8(n, p, p + (t[idx].b + 1) * 32, 0);
 }
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", f_UpdateNestReleasedSnowFireflyMotion);
+extern u8 D_800BFA0C;
+
+void f_UpdateNestReleasedSnowFireflyMotion(u8 *a)
+{
+    switch (a[5]) {
+    case 0:
+        a[5]++;
+        a[0x2A] = 4;
+        {
+            s32 rs_t = a[3] << 9;
+            *(s16 *)(a + 0x4E) = rs_t;
+        }
+        *(s16 *)(a + 0x4A) = -4 - a[3] * 2;
+    case 1:
+        func_8004766C(a);
+        func_80049760(a);
+        *(s16 *)(a + 0x32) += *(u16 *)(a + 0x4A);
+        *(s16 *)(a + 0x44) = func_80083E80(*(s16 *)(a + 0x4E));
+        *(s16 *)(a + 0x4E) += 0x40;
+        *(s32 *)(a + 0x2C) += *(s16 *)(a + 0x48) * *(s16 *)(a + 0x44);
+        *(s32 *)(a + 0x34) += *(s16 *)(a + 0x4C) * *(s16 *)(a + 0x44);
+        *(s32 *)(a + 0x2C) -= *(s16 *)(a + 0x48) << 9;
+        *(s32 *)(a + 0x34) -= *(s16 *)(a + 0x4C) << 9;
+        func_8004954C(a, *(s16 *)(a + 0x80), 0);
+        if (D_800BFA0C & 0x80) {
+            a[0x5E] = 1;
+            a[5] = 0;
+        }
+        break;
+    }
+}
 
 extern u16 D_801442A8[][3];
 void f_UpdateFreeSnowFireflyMotion(u8 *a)
