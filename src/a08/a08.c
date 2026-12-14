@@ -639,7 +639,39 @@ done:
 
 INCLUDE_ASM("asm/a08/nonmatchings/a08", func_8010B9FC);
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_8010BDE4);
+s32 func_8010BDE4(u8 *a, u8 *b)
+{
+    s16 dx, dz;
+    u16 d;
+    s16 dy;
+    u16 hh;
+    s16 oy;
+
+    if (a[0x145] & 1) {
+        return -1;
+    }
+    dx = *(u16 *)(a + 0x2E) - *(u16 *)(b + 0x2E);
+    dz = *(u16 *)(a + 0x36) - *(u16 *)(b + 0x36);
+    d = func_80084080(dx * dx + dz * dz);
+    if (*(s16 *)(a + 0x80) + *(s16 *)(b + 0x80) < d) {
+        return -1;
+    }
+    dy = *(u16 *)(a + 0x32) - *(u16 *)(b + 0x32);
+    hh = *(u16 *)(b + 0x84) + *(u16 *)(a + 0x84);
+    if ((u16)(dy + hh) > *(s16 *)(a + 0x86) + *(s16 *)(b + 0x86)) {
+        return -1;
+    }
+    if (dy < 0) {
+        oy = -hh;
+    } else {
+        oy = (*(u16 *)(b + 0x86) - *(u16 *)(b + 0x84)) + (*(u16 *)(a + 0x86) - *(u16 *)(a + 0x84));
+    }
+    D_1F80009C = func_80085690(-dz, dx);
+    b[0x29] = 1;
+    *(s32 *)(a + 0x30) = (*(s16 *)(b + 0x32) + oy) << 16;
+    func_80022C78(a);
+    return 2;
+}
 
 void func_8010BF50(u8 *a, u8 *b, u8 *c)
 {
@@ -1283,7 +1315,7 @@ void f_ResolveActorPairImpactContact(u8 *a, u8 *b)
 }
 
 void func_8010F47C(void) {
-    func_8010BDE4();
+    ((s32 (*)())func_8010BDE4)();
 }
 
 void func_8010F49C(u8 *a, u8 *b)
