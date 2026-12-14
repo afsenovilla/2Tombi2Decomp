@@ -21315,7 +21315,101 @@ s32 f_SetupDryingRackController(AreaPartsOwner *a) {
     return 0;
 }
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_HandleCurvedSupportSceneryActor);
+#define PT_e2d4(a, i) (*(u8 **)((a) + 0xC0 + (i) * 4))
+extern s16 *D_8014AAB0[];
+extern s16 D_8014AA90[];
+
+void f_HandleCurvedSupportSceneryActor(u8 *a) {
+    s32 i;
+    s16 *p;
+    u8 *q;
+    u8 *g;
+    s32 s, x, y, r, v;
+
+    switch (a[4]) {
+    case 0:
+        if (D_800ED098 < 2) {
+            a[4] = 3;
+            break;
+        }
+        a[8] = 2;
+        a[9] = 2;
+        H_f12c(a, 0x80) = 0x1E;
+        H_f12c(a, 0x82) = 0x3C;
+        H_f12c(a, 0x84) = 0x32;
+        H_f12c(a, 0x86) = 0x64;
+        a[4] = 1;
+        a[0] = 1;
+        a[0x29] = 0;
+        a[0xD] = 0;
+        a[0xB] = 0;
+        p = D_8014AAB0[a[3]];
+        for (i = 0; i < a[8]; i++) {
+            q = func_8007AAE8();
+            PT_e2d4(a, i) = q;
+            H_f12c(q, 6) = i - 1;
+            H_f12c(PT_e2d4(a, i), 0) = *p++;
+            H_f12c(PT_e2d4(a, i), 2) = *p++;
+            H_f12c(PT_e2d4(a, i), 4) = *p++;
+            W_d1fb(PT_e2d4(a, i), 8) = 0;
+            W_d1fb(PT_e2d4(a, i), 0xC) = 0;
+            func_80051B04(PT_e2d4(a, i), 0xC, *p++);
+        }
+        switch (a[3]) {
+        case 0:
+            if (D_800BF8F7 != 0) {
+                f_SpawnSmallFishActor(a, 5, 2);
+                f_SpawnSmallFishActor(a, 5, 3);
+            }
+            break;
+        case 2:
+            H_f12c(a, 0x2E) = 0x4E74;
+            H_f12c(a, 0x32) = -0xE90;
+            H_f12c(a, 0x36) = 0x2284;
+            H_f12c(a, 0x54) = 0;
+            H_f12c(a, 0x56) = 0xC00;
+            H_f12c(a, 0x58) = 0;
+            H_f12c(a, 0x4A) = 0;
+            H_f12c(a, 0x60) = U(a, 0x32);
+            break;
+        }
+        break;
+    case 1:
+        if ((u8)(D_1F800207_9c67 - 0x17) < 9 && func_8007778C(a) != 0) {
+            switch (a[3]) {
+            case 0:
+                g = D_800E7E80;
+                if (a[0x29] != 0) {
+                    if (g[0x147] & 1) {
+                        s = -H_f12c(g, 0x58);
+                    } else {
+                        s = H_f12c(g, 0x58);
+                    }
+                    x = -func_80083E80(s) >> 9;
+                    y = func_80083F50(s) >> 9;
+                    r = func_80085690(y, 0x6E);
+                    v = func_80085690(x, 0x6E);
+                    H_f12c(*(u8 **)(a + 0xC4), 0) = D_8014AA90[4] + x;
+                    H_f12c(*(u8 **)(a + 0xC4), 2) = D_8014AA90[5] + y;
+                    H_f12c(*(u8 **)(a + 0xC4), 8) = r;
+                    H_f12c(*(u8 **)(a + 0xC4), 0xA) = -v;
+                }
+                break;
+            case 1:
+            case 2:
+                f_UpdateRopeSwingInteraction(a);
+                break;
+            }
+            func_800517F8(a);
+        }
+        break;
+    case 2:
+        break;
+    case 3:
+        func_8007A624(a);
+        break;
+    }
+}
 
 u8 *f_SpawnCurvedSupportSceneryActor(s32 a, u8 b) {
     u8 *p = func_8007A980(2, 4, 0);
