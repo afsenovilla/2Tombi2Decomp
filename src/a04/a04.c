@@ -12349,7 +12349,34 @@ void func_80136CB8(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", func_80136E68);
+extern u8 *D_1F800214_120a;
+
+s32 func_80136E68(u8 *a)
+{
+    u8 *p;
+
+    switch (a[0x78]) {
+    case 0:
+        func_80120260(a, 2);
+        a[0x78]++;
+        goto ret0;
+    case 1:
+        p = D_1F800214_120a;
+        {
+            s16 y = D_1F800164_d75f;
+            s16 x = D_1F800160_71b4;
+            *(s16 *)(p + 0x56) = func_80085690(-(s16)(y - *(s16 *)(p + 0x36)), (s16)(x - *(s16 *)(p + 0x2E))) & 0xFFF;
+        }
+        if (D_800BF9BB == 0x80) {
+            return 1;
+        }
+    ret0:
+        return 0;
+    default:
+        return 0;
+    }
+    return 0;
+}
 
 extern u8 D_80145910[];
 #define H_d43e(o) (*(s16 *)(a + (o)))
