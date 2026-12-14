@@ -18355,7 +18355,47 @@ void func_8004FB20(void) {
 
 INCLUDE_ASM("asm/main/nonmatchings/main", func_8004FB4C);
 
-INCLUDE_ASM("asm/main/nonmatchings/main", func_8004FD30);
+typedef struct { s16 x, y, w, h; } RECT_FD30;
+
+void func_8004FD30(void)
+{
+    u8 *mgr = g_PopupManager;
+    RECT_FD30 r;
+    u32 *p;
+    s32 i;
+    u32 *ot;
+
+    if (*(s16 *)(mgr + 8) == 0) {
+        return;
+    }
+    if (mgr[1] == 1) {
+        r.w = 0x140;
+        r.h = 0xF0;
+        p = g_UiPrimitiveCursor;
+        r.x = 0;
+        g_UiPrimitiveCursor = p + 3;
+        r.y = D_1F800135_2429 << 8;
+        SetDrawArea(p, &r);
+        ot = g_RenderOrderingTables;
+        *p = ot[3] | 0x2000000;
+        ot[3] = (u32)p;
+    }
+    for (i = 0; i < *(s16 *)(mgr + 8); i++) {
+        func_8004FB4C(mgr + 0xC + i * 0x8C);
+    }
+    if (mgr[1] == 1) {
+        r.x = 0x10;
+        r.w = 0x120;
+        r.h = 0x36;
+        p = g_UiPrimitiveCursor;
+        g_UiPrimitiveCursor = p + 3;
+        r.y = (D_1F800135_2429 << 8) + 0x99;
+        SetDrawArea(p, &r);
+        ot = g_RenderOrderingTables;
+        *p = ot[3] | 0x2000000;
+        ot[3] = (u32)p;
+    }
+}
 
 typedef struct { u8 state; u8 sub; u8 pad2[8]; s16 pending; u8 padC[0x2A4]; u16 *res; u16 *offs; u8 *text; } Mgr_UPM;
 extern Mgr_UPM g_PopupManager_6d27;
