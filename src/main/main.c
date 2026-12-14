@@ -14502,7 +14502,17 @@ void func_8004514C(void)
     f_TerminateCurrentCooperativeWorker();
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_LoadResourceChunkIntoGroup);
+extern u32 D_800FB170[];
+extern void *D_800ECF58_cc92[];
+
+void f_LoadResourceChunkIntoGroup(s32 idx, s32 group)
+{
+    s32 start = D_800FB170[idx];
+    s32 size = D_800FB170[idx + 1] - start;
+    u32 sector = D_800FB170[idx] >> 11;
+
+    ((s32 (*)())f_ReadDiscBytesFromSector)(D_800ECF58_cc92[group], D_800BE100 + sector, size);
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/main", f_LoadCurrentAreaRuntimeWorker);
 
@@ -25270,7 +25280,6 @@ void f_UpdateTombaDamageKnockbackAction(void *arg0) {
 }
 
 extern u16 D_801FE0E0;
-extern u32 D_800FB170[];
 extern s16 D_800A46E4[];
 void f_RefreshTombaBackEquipmentActor(void *arg0);
 void f_ApplyTombaClothesAppearanceAndPhysics(u8 *a);
