@@ -15805,7 +15805,34 @@ void func_8004B150(u8 *a, s32 mode)
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", func_8004B208);
+void func_8004B208(u8 *a, s32 b)
+{
+    if (a[5] == 0) {
+        a[5]++;
+        a[0] = 1;
+        f_PlaceActorOnTerrainSurface(a, *(s16 *)(a + 0x86) - *(s16 *)(a + 0x84), 0, 0);
+        if (b == 0) {
+            a[0x18] = 0;
+        } else {
+            a[0x18] = 0xFF;
+            a[0x19] = 0xFF;
+            a[0x1A] = 0xFF;
+        }
+    }
+    if (b == 0) {
+        if (!(D_1F80017C_0fe7 & 0x1F)) {
+            a[0xD] |= 0x20;
+        } else {
+            a[0xD] &= 0xDF;
+        }
+    } else {
+        if (!(D_1F80017C_0fe7 & 0x1F)) {
+            a[0xD] |= 2;
+        } else {
+            a[0xD] &= 0xFD;
+        }
+    }
+}
 
 void func_8004B2E8(void)
 {
