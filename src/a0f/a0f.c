@@ -1108,12 +1108,37 @@ void func_8010C098(void) {
 void func_8010C0A0(void) {
 }
 
-INCLUDE_ASM("asm/a0f/nonmatchings/a0f", f_TestLastEvilPigCopiedWeaponNearOwner);
+typedef struct { s16 x, y, z, pad; } SVecC0A8;
+extern SVecC0A8 D_1F8000C0_925b;
+extern SVecC0A8 D_1F8000C8_9cf8;
+extern u8 *D_1F80024C_2bfb;
+
+s32 f_TestLastEvilPigCopiedWeaponNearOwner(u8 *a)
+{
+    u8 *t;
+    u16 x, y, z;
+    u8 *p;
+    s32 c;
+
+    D_1F8000C0_925b.x = 0;
+    D_1F8000C0_925b.y = -0x64;
+    D_1F8000C0_925b.z = 0;
+    t = D_1F80024C_2bfb;
+    func_800844C0(*(u8 **)(t + 0xE4) + 0x18, &D_1F8000C0_925b, &D_1F8000C8_9cf8);
+    p = *(u8 **)(t + 0xE4);
+    z = *(u16 *)(p + 0x34) + D_1F8000C8_9cf8.z;
+    c = (u16)(z - *(u16 *)(a + 0x36) + 0xE6) < 0x1CD;
+    x = *(u16 *)(p + 0x2C) + D_1F8000C8_9cf8.x;
+    y = *(u16 *)(p + 0x30) + D_1F8000C8_9cf8.y;
+    if (c && (u16)(x - *(u16 *)(a + 0x2E) + 0xE6) < 0x1CD) {
+        return (u16)(y - *(u16 *)(a + 0x32) + 0xE6) < 0x1CD;
+    }
+    return 0;
+}
 
 typedef struct { s16 x, y, z, pad; } SVec;
 extern SVec D_1F8000C0;
 extern SVec D_1F8000C8;
-extern u8 *D_1F80024C_2bfb;
 extern u16 D_8011A9D8[];
 /* func_8010DAC4, inlined */
 static inline void inl_8010DAC4(u8 *a)
