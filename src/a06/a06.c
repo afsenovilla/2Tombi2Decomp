@@ -12802,7 +12802,38 @@ void func_801318BC(void *arg0, s32 arg1) {
     M2C_FIELD(arg0, u16 *, 0x32) = (u16) (M2C_FIELD(arg0, u16 *, 0x32) + (func_80083E80((s16) temp_a0) >> var_s0));
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_80131944);
+s32 func_80131944(u8 *a)
+{
+    s16 t;
+    s32 b;
+
+    switch (a[7]) {
+    case 0:
+        func_80049760(a);
+        t = D_1F8001A0;
+        b = a[0xBE];
+        M2C_FIELD(a, s16 *, 0x62) = 0;
+        M2C_FIELD(a, s16 *, 0x58) = 0;
+        M2C_FIELD(a, s16 *, 0x60) = t;
+        if (b == 0) {
+            M2C_FIELD(a, s16 *, 0x64) = t + 0x7F8;
+        } else {
+            M2C_FIELD(a, s16 *, 0x64) = *(volatile s16 *)(a + 0x60) + 8;
+        }
+        M2C_FIELD(a, s16 *, 0x64) &= 0xFFF;
+        a[7]++;
+    case 1:
+        if (func_8004139C(a + 0x56, M2C_FIELD(a, s16 *, 0x64), 0x80) != 0) {
+            b = *(volatile s16 *)&(M2C_FIELD(a, s16 *, 0x64));
+            M2C_FIELD(a, s16 *, 0x56) = b;
+            M2C_FIELD(a, s16 *, 0x64) = -1;
+            a[0xBE] = 1 - a[0xBE];
+            return 1;
+        }
+        return 0;
+    }
+    return 0;
+}
 
 extern s32 func_8013B738();
 void func_80131A18(u8 *a) {
