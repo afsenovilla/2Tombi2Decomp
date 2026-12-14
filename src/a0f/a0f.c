@@ -1112,7 +1112,6 @@ typedef struct { s16 x, y, z, pad; } SVecC0A8;
 extern SVecC0A8 D_1F8000C0_925b;
 extern SVecC0A8 D_1F8000C8_9cf8;
 extern u8 *D_1F80024C_2bfb;
-
 s32 f_TestLastEvilPigCopiedWeaponNearOwner(u8 *a)
 {
     u8 *t;

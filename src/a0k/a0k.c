@@ -274,7 +274,6 @@ void func_80109DBC(u8 *a)
 typedef struct { s16 r, h; } BerryExt9F14;
 extern BerryExt9F14 D_801186C0[];
 u16 func_80084080();
-
 s32 f_TestBerryNutsFieldEntryCollision(u8 *a, u8 *e)
 {
     s32 k;

@@ -1798,7 +1798,6 @@ void func_80111BA4(u8 *t, u8 *b)
 }
 
 extern u8 D_80142288[];
-
 void func_80111CA4(u8 *a, u8 *b)
 {
     s32 k;

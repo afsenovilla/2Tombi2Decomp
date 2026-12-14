@@ -3,6 +3,15 @@
 Update this file whenever something lands or a task is decided. Newest first.
 The step-by-step plan is docs/ROADMAP.md (tick its boxes as steps land).
 
+## 2026-12-14: thirtieth round (3 Opus agents, one hour, early stops replaced)
+
+31 functions: main 2 (f_LoadResourceChunkIntoGroup, f_NewGameSetDefaultValues), a00 4, a04 9, a05 5, a06 5, a07 2,
+a08 4, a0f 1, a0k 1. 6272 / 7011 functions, 76.8 % of the
+bytes; clean full build 29 / 29 twice, all 31 commits link. The user's choice from now on: three Opus agents per round.
+Near misses (2-3 words): main f_DrawAreaTransitionGradientScanlines, func_8007AA38; a00 f_AdvanceFeedChicksActorSpline
+(order only, all priority 1); a06 func_801402B0; a0c func_8011353C, func_80117AC8; a05 func_801155A4.
+a00-a03: every pending target is 0x280 or larger; a02 func_8010CF30 is a split tail of func_8010C8E4 (merge the split).
+
 ## 2026-12-10: twenty-ninth round (one agent, stopped by the account's Fable limit after 25 minutes)
 
 1 function: main func_80049800 (0xC8). 6241 / 7011 functions; clean full build 29 / 29. The earlier round 29 (three

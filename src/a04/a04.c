@@ -12488,7 +12488,6 @@ void func_80136CB8(u8 *a)
 }
 
 extern u8 *D_1F800214_120a;
-
 s32 func_80136E68(u8 *a)
 {
     u8 *p;
@@ -13147,7 +13146,6 @@ u8 *f_SpawnBigIcePigIceProjectile(u8 *o, u8 kind)
 }
 
 extern s16 D_801421B8[];
-
 void f_UpdateSnowFireflyNestBlink(u8 *a)
 {
     s16 e;
@@ -13922,7 +13920,6 @@ void func_8013A0D8(u8 *a)
 }
 
 extern u8 D_800BF870_5a20[];
-
 void func_8013A138(u8 *a)
 {
     if (a[0x71] == 0xFF) {

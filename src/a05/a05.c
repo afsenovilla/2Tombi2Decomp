@@ -1415,7 +1415,6 @@ void func_8010EA50(void *arg0, s8 *arg1)
 }
 
 extern u8 D_800BF873;
-
 void func_8010EAB4(u8 *a, u8 *b)
 {
     s32 r;
@@ -15773,7 +15772,6 @@ void func_8013A078(u8 *p) {
 }
 
 typedef struct { s16 x, y, z, w; } P8_a104;
-
 void func_8013A104(u8 *a)
 {
     P8_a104 *b = (P8_a104 *)(a + 0x50);
@@ -15802,7 +15800,6 @@ void func_8013A104(u8 *a)
 typedef struct { u8 b[4]; } C4_a1d0;
 extern C4_a1d0 D_8010A1AC;
 extern u8 D_8013FDE8[];
-
 void func_8013A1D0(u8 *a)
 {
     C4_a1d0 c = D_8010A1AC;

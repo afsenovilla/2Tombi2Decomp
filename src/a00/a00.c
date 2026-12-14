@@ -13953,7 +13953,6 @@ void f_RunNetBridgeCogInstallationCutscene(u8 *a) {
 }
 
 extern s16 D_800BF82A;
-
 void f_HandleGoldFishhookRecovery(u8 *a) {
     u8 *g = D_800E8008;
 
@@ -18777,7 +18776,6 @@ typedef struct { u8 pad[0x28]; u8 f28[0x14]; s32 t[3]; } WCam;
 #define PTI(a, i) (((PO_e93d *)(a))->parts[i])
 extern WMtx D_1F800000_0733;
 extern WCam D_1F8000D0_b839_cf39;
-
 void f_DrawNetBridgeSupportStrips(u8 *a) {
     s32 i;
     u8 *q;
@@ -21398,7 +21396,6 @@ s32 f_SetupDryingRackController(AreaPartsOwner *a) {
 #define PT_e2d4(a, i) (*(u8 **)((a) + 0xC0 + (i) * 4))
 extern s16 *D_8014AAB0[];
 extern s16 D_8014AA90[];
-
 void f_HandleCurvedSupportSceneryActor(u8 *a) {
     s32 i;
     s16 *p;

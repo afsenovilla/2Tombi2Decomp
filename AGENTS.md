@@ -1094,3 +1094,31 @@ struct-member form of a cast access, regswap `member` toggles every one)
   write abs out. A combine tracks nonzero bits of all sets of an s16 (srl vs sra).
 - Install pitfalls: scratch prototypes with narrow return types change other functions of the file; scratch
   externs that clash with header / in-file declarations need a suffixed alias in config/aliases_<prog>.ld.
+
+## Round 30 forms (2026-12-14)
+
+Three Opus agents, one hour, 31 functions. Recipes:
+- Matrix translation through a struct base (`addiu fp,a3,-0x28`, loads at 0x3C..0x44(fp)): `D_1F8000D0.t[k]` on a
+  struct with `pad[0x28]; f28[0x14]; s32 t[3]`, read from the global (a local pointer does not match).
+- `addu v0,actor,idx*4` (actor first): `((struct{u8 pad[0xC0]; u8 *parts[4];}*)a)->parts[a[8]]`.
+- Retail `bne` to a call then `j` to the same call: `if (X == 1) { if (Y < K) goto skip; f(a); } else f(a); skip:`.
+- A constant kept in a register across the function (`li t6,0x13`) is a local initialised to it; a 1 kept in an
+  s-register matched as an `s16` local.
+- Byte of a struct global at an odd offset: write it as a struct member (`D_800BF870.pad1[0x16E]`), not a cast.
+- Shared tail of switch cases: write it once in the first case and `goto` it; keep per-case else blocks separate.
+  When retail reloads a global in every case, write the final store in every case (cross-jumping rebuilds it).
+- Early exit returning a field: `return a[0x29];` in the branch (not `goto end`) keeps `v0` in the delay slot.
+- Per-kind table: `D[k].r` written straight into each condition puts the base `lui` before the index `sll`.
+- Unused stack array (`s32 pad[2]`, `s16 pad[8]`) reproduces a larger frame.
+- Collider-response callbacks (func_8001DC9C / 8001E860 / 80022E04 / 80022F04 then `D_1F800182 = 0`): write
+  from the asm, case bodies in code order, mapping from the jtbl; pass the caller's argument where retail keeps a0.
+- GTE far-colour family: an unused 4-byte struct copy to the stack (`C4 c = D_...;`), `gte_ldfcdir(0,0,0)`, pointer
+  and values computed before the asm, loads after.
+- Long runs of constant stores into a struct: permlines over all marked stores (minutes).
+- Callee defined in the file returning `u8` adds an `andi`: call it through `((s32 (*)(u8 *))f)(a)`.
+Pitfalls:
+- Never `rm -rf build/permute/*` globs: other agents' permuter dirs live there (a running permuter dies silently;
+  restart it if its dir vanishes). Delete only your own dirs.
+- regswap's "reuse" rewrite can change the meaning; check a lower count for semantics. Strip its hack edits
+  (`do {} while (0)`) once the structure changes.
+- workqueue can list split fragments (jlabels into another function's jump table) as small targets: check first.

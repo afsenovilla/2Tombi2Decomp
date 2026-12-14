@@ -353,7 +353,6 @@ s32 func_8010AF38(u8 *a) {
 
 extern u8 D_800BF871;
 u8 func_8010AE10(u8 *a);
-
 void func_8010B104(u8 *a)
 {
     u8 *g = D_800BF808;
@@ -693,7 +692,6 @@ void func_8010C0BC(u8 *a, u8 *b)
 }
 
 extern u8 D_800E7E80[];
-
 void func_8010C22C(u8 *a, u8 *b)
 {
     u8 *g = D_800E7E80;
@@ -7373,7 +7371,6 @@ void func_80120BC8(u8 *a)
 
 void func_80140834(void);
 void func_8014095C(void);
-
 void func_80121040(void)
 {
     switch (M2C_FIELD(D_1F800138_5432, u16 *, 0x50)) {

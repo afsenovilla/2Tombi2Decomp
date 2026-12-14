@@ -6209,7 +6209,6 @@ void func_8011D9B4(u8 *a)
 extern s16 D_800E7FFE_1cd3;
 extern u8 D_80133418[];
 s32 func_8011DEB8(u8 *a);
-
 void func_8011DC14(u8 *a)
 {
     s16 flag = 0;
@@ -9291,7 +9290,6 @@ s32 func_80125E40(u8 *a, s32 f)
 INCLUDE_ASM("asm/a07/nonmatchings/a07", f_UpdateCircusPaonApproach);
 
 extern u8 D_800E7E85;
-
 s32 f_IsCircusPaonNearTomba(u8 *a)
 {
     s16 dz;

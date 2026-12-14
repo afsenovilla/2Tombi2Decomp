@@ -14504,7 +14504,6 @@ void func_8004514C(void)
 
 extern u32 D_800FB170[];
 extern void *D_800ECF58_cc92[];
-
 void f_LoadResourceChunkIntoGroup(s32 idx, s32 group)
 {
     s32 start = D_800FB170[idx];
@@ -37286,7 +37285,6 @@ extern u8 D_1F8001FF;
 extern u16 D_1F800278;
 #define B(o) (*(u8 *)(src_CurrentArea + (o)))
 #define H_e28c(o) (*(s16 *)(src_CurrentArea + (o)))
-
 void f_NewGameSetDefaultValues(void)
 {
     memset(src_CurrentArea, 0, 0x5F4);
