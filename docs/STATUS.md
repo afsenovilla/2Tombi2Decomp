@@ -5,7 +5,7 @@ The step-by-step plan is docs/ROADMAP.md (tick its boxes as steps land).
 
 ## 2026-12-14: thirtieth round (3 Opus agents, one hour, early stops replaced)
 
-31 functions: main 2 (f_LoadResourceChunkIntoGroup, f_NewGameSetDefaultValues), a00 4, a04 9, a05 5, a06 5, a07 2,
+31 functions: main 2 (f_LoadResourceChunkIntoGroup, f_NewGameSetDefaultValues), a00 4, a04 7, a05 4, a06 6, a07 2,
 a08 4, a0f 1, a0k 1. 6272 / 7011 functions, 76.8 % of the
 bytes; clean full build 29 / 29 twice, all 31 commits link. The user's choice from now on: three Opus agents per round.
 Near misses (2-3 words): main f_DrawAreaTransitionGradientScanlines, func_8007AA38; a00 f_AdvanceFeedChicksActorSpline
