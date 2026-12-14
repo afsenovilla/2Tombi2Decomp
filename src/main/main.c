@@ -12342,7 +12342,6 @@ s32 f_ResolveActorAreaPlanePosition(u8 *a);
 s32 func_80048894(u8 *a);
 s32 f_ProbeActorTerrainAlongFacing(s32 arg0, s32 arg1, s32 arg2);
 void f_ApplyTerrainProfileOrientationToActor(u8 *a);
-
 s32 f_PlaceActorOnTerrainSurface(u8 *a, s32 off, s32 flags, s32 mode)
 {
     s32 d;
@@ -14723,7 +14722,6 @@ zero:
 }
 
 extern s32 D_1F8001D8_38ac;
-
 s32 func_80045B30(u8 *arg0, s16 arg1, s32 arg2, s16 arg3)
 {
     s32 temp_a1;
@@ -14926,7 +14924,6 @@ extern u16 D_1F8001BC_1555;
 extern u16 D_1F8001C0_fb6f;
 void f_LoadAreaPlaneDescriptor(u8 idx);
 s32 f_TransitionOrClampAreaPlaneEndpoint(u8 *a, s32 m);
-
 s32 f_ProjectActorOntoAreaPlane(u8 *a)
 {
     u16 h = *D_1F8001C8;
@@ -15103,7 +15100,6 @@ void func_80048654(u8 *a)
 extern s8 *D_1F8001E8_31e1;
 extern s16 D_1F8001A0_b0de;
 extern s16 D_1F8001A2_3da0;
-
 s32 f_ResolveActorTerrainSurfaceOrientation(u8 *a)
 {
     s32 x, z;
@@ -15131,7 +15127,6 @@ s32 f_ResolveActorTerrainSurfaceOrientation(u8 *a)
     D_1F8001A2_3da0 = ratan2((s16)y, (s16)SquareRoot0(z * z + x * x));
     return 1;
 }
-
 
 s32 func_80048894(u8 *a)
 {
@@ -18356,7 +18351,6 @@ void func_8004FB20(void) {
 INCLUDE_ASM("asm/main/nonmatchings/main", func_8004FB4C);
 
 typedef struct { s16 x, y, w, h; } RECT_FD30;
-
 void func_8004FD30(void)
 {
     u8 *mgr = g_PopupManager;

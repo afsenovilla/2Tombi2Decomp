@@ -1504,7 +1504,6 @@ void f_UpdateLastEvilPigCopiedHammerAttackActor(u8 *a)
 }
 
 extern u8 g_LastEvilPigCopiedWeaponRetractionRateById[];
-
 void f_UpdateLastEvilPigCopiedCloseRangeWeaponActor(u8 *a)
 {
     u8 *m = a + 0x60;
@@ -1533,7 +1532,6 @@ void f_UpdateLastEvilPigCopiedCloseRangeWeaponActor(u8 *a)
         break;
     }
 }
-
 
 void f_UpdateLastEvilPigCopiedBoomerangActor(u8 *a)
 {
@@ -3052,7 +3050,6 @@ s32 func_80111044(u8 *a)
 
 extern s16 D_1F800160_6e5c;
 extern s32 g_LastEvilPigCopiedWeaponAnimationsByAim[];
-
 void f_SelectLastEvilPigCopiedWeaponAnimation(u8 *a)
 {
     s32 dx, dy, dz, c, ang;

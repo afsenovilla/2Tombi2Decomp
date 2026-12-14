@@ -2851,7 +2851,6 @@ extern B4 D_801091F4;
 extern B4 D_801091F8;
 extern B4 D_801091FC;
 extern s32 D_1F800090;
-
 void func_80110130(u8 *a)
 {
     B4 s0 = D_801091F4;

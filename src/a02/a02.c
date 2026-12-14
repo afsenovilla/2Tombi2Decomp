@@ -14239,7 +14239,6 @@ extern s32 D_1F800088;
 extern u8 *D_801389C4[];
 #define gte_ldv0(r0) __asm__ volatile("lwc2	$0, 0( %0 );" "lwc2	$1, 4( %0 )" : : "r"(r0))
 extern s32 func_80083E80();
-
 void func_80127170(u8 *a)
 {
     s16 v[4];

@@ -1122,3 +1122,28 @@ Pitfalls:
 - regswap's "reuse" rewrite can change the meaning; check a lower count for semantics. Strip its hack edits
   (`do {} while (0)`) once the structure changes.
 - workqueue can list split fragments (jlabels into another function's jump table) as small targets: check first.
+
+## Round 31 forms (2026-12-14)
+
+Three Opus agents + replacements, 42 functions. Recipes:
+- gcc's built-in abs (`move sN,v0` in the delay slot, `bgez`, `negu sN,sN`): `__builtin_abs(expr)`; also
+  `(x<0)?-x:x`, never an if. It fixes the register numbering around it.
+- `w >>= 1; w &= 0x7FFF7FFF;` as two statements keeps w in its register; one expression moves it.
+- Switch cases sharing a function-scope local get one register (block-local copies do not).
+- Loop-invariant base rebuilt by reload instead of retail's `lui; addiu` in the loop: assign `g = &D_...;` inside
+  the loop body (loophoist.py shows the lifetime x savings that hoisted it).
+- Scratchpad global named by a relocation: write it as an extern, not a cast literal, when retail shares one `lui`
+  across if / else arms.
+- Switch branch sense: an explicit if / goto tree with the `k >= 3` test first; `break` instead of `return 0` to
+  reach a shared return; chained `a = b = c` stores in reverse order; 4-byte lwl/lwr copies through a
+  `struct {u8 b[4];}` local; a block-local `s32 one = 1` for a separate constant register.
+- Callee with other argument counts elsewhere: leave it undeclared in the scratch and call it bare; pending callee
+  returning s16: `((s16 (*)())f)(...)`.
+- Extra compare word: `c = BC - AA; c = AE < (u16)c;`. Unwanted `move v0,a0` after a store: re-read the field into
+  a u16 temp. 4/8 direction pick: `s16 m = t; if (r < 0) m = (t + 0x800) & 0xFFF; if (m >= 0x800) m = 8; else m = 4;`.
+- Ordering-table code: the table in its own local `ot`, the primitive-cursor update before the r.y assignment.
+- nearcopy.py --near drafts (85 words off) were a good start for a 0x508 function: keep the half that matches,
+  rewrite the rest from the asm.
+Pitfalls:
+- A small queue target reading registers it never sets is a splat split of the previous function's jump-table tail.
+- Args loaded before a scratchpad store (func_800317CC -> func_80027A4C tails): no clean C found yet.

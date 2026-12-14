@@ -918,7 +918,6 @@ static inline s32 inl_cyl(u8 *a, u8 *c)
     D_1F80009C = func_80085690(-dz, dx);
     return 1;
 }
-
 void func_8010E3DC(u8 *a, u8 *b)
 {
     s32 i;
@@ -4928,7 +4927,6 @@ void func_80118664(u8 *a)
 }
 
 extern u8 D_800BF9CB;
-
 void func_801188B0(u8 *a)
 {
     u8 *e;
@@ -13207,7 +13205,6 @@ u8 *f_SpawnTreasureHouseGuardQuestActor(s32 a, s32 b)
 extern u8 D_80142090[];
 extern u8 D_8014E0F8[];
 void func_80134B60(u8 *a);
-
 void func_80132D84(u8 *a)
 {
     u8 *t = D_800ECF58_742e;
@@ -14086,7 +14083,6 @@ INCLUDE_ASM("asm/a06/nonmatchings/a06", f_RunDonglinQuestNpcRiseAndCameraSequenc
 extern u8 *D_800ECF90;
 extern u8 *D_800ECF68;
 extern u8 D_80017FE8[];
-
 s32 f_RunDonglinQuestNpcTurnAndModelSwap(u8 *a)
 {
     __typeof__(D_800ECF90) rs_l3;

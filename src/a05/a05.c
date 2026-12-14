@@ -1213,7 +1213,6 @@ void func_8010DB50(void)
 INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8010DDAC);
 
 extern u8 *D_1F800080_ddd3;
-
 s32 func_8010E240(u8 *a, u8 *b)
 {
     s32 k;
@@ -1295,7 +1294,6 @@ u8 *func_8010E36C(u8 *a)
 extern s32 D_80140D38[];
 extern s16 D_80140E38;
 extern void *D_80140E3C;
-
 void func_8010E4B0(void) {
     u8 *g = D_800E7E80;
 
@@ -3771,7 +3769,6 @@ s32 func_801145F0(u8 *p)
 
 extern u8 D_800BF870_5a20[];
 s32 func_8012B118();
-
 s32 func_801146E8(u8 *a)
 {
     u8 *g;
@@ -7050,7 +7047,6 @@ INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8011E000);
 
 extern u8 D_800E7E81;
 void f_UpdateInteriorKujaraActor();
-
 void func_8011E3AC(u8 *a)
 {
     u8 *g;
@@ -15629,7 +15625,6 @@ void func_80138904(u8 *a) {
 
 extern u8 D_1F800000[];
 extern u8 D_8013FAF4[];
-
 void func_80138B38(u8 *a)
 {
     u8 *p;

@@ -1491,7 +1491,6 @@ u8 *func_801103F0(u8 *a)
 }
 
 extern u8 D_800BF816;
-
 void func_80110608(void) {
     u8 *g = D_800E7E80;
 
@@ -9261,7 +9260,6 @@ static inline void inl_80127EF0(u8 *a, s32 anim, s32 blend)
         *(u16 *)(m + 2) &= 0xFFF7;
     }
 }
-
 s16 func_80125D5C(u8 *a, s16 anim, u32 k)
 {
     s16 r = 0;
@@ -10557,7 +10555,6 @@ void func_8012CF08(u8 *a) {
 
 void func_8012F41C(u8 *a, s32 anim, s32 blend);
 void func_8012F298(void *arg0);
-
 void func_8012D05C(u8 *a)
 {
     s32 v;
@@ -10608,7 +10605,6 @@ INCLUDE_ASM("asm/a04/nonmatchings/a04", func_8012E87C);
 extern s16 D_800E7FFE;
 void func_8012F41C(u8 *a, s32 anim, s32 blend);
 void func_8012F690();
-
 void func_8012E9EC(u8 *a)
 {
     if (a[2] == 0x1C && D_1F800162_a8d4 - 0x82 > *(s16 *)(a + 0x32) + 0x64 && (func_8009A450() & 1)) {
@@ -11836,7 +11832,6 @@ s32 func_801322A8(void *arg0, s16 arg1, s32 arg2) {
 }
 
 s32 func_8012E87C();
-
 void func_801323A4(u8 *a)
 {
     s32 v;
@@ -15821,7 +15816,6 @@ void func_8013E3D4(s16 kind, s16 idx)
 }
 
 extern u8 D_800BFA0C;
-
 void f_UpdateNestReleasedSnowFireflyMotion(u8 *a)
 {
     switch (a[5]) {

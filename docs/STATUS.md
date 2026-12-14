@@ -3,6 +3,16 @@
 Update this file whenever something lands or a task is decided. Newest first.
 The step-by-step plan is docs/ROADMAP.md (tick its boxes as steps land).
 
+## 2026-12-14 (2): thirty-first round (3 Opus agents, one hour, early stops replaced)
+
+6314 / 7011 functions (+42 in the census), 77.4 % of the bytes; clean full build 29 / 29 twice, all 43 commits link.
+main 11 (the terrain-contact family: f_QueryActorTerrainSurface, f_PlaceActorOnTerrainSurface, ...), a01
+f_UpdatePipeAreaAmbientSoundController (0x5C0), a02 func_80127170 (0x508), a04..a0k ~34 (0x98-0x170 each).
+Next for a00-a03 (29 pending, all >= 0x280, 0xC598 bytes): merge the split a02 func_8010CF30 into func_8010C8E4
+(0x6C8 state machine) in the splat config; main ratan2 blocks 7 of them. Near misses (3-6 words): main
+f_ResolveTerrainProbeSurfaceBySideMask (s6/s7), a05 func_801274F8, a0d func_80112BC4, a0c func_8011353C (args loaded
+before a scratchpad store; no clean C found), a05 func_801316C4, a0j func_801090C4; scratches in the session scratchpad.
+
 ## 2026-12-14: thirtieth round (3 Opus agents, one hour, early stops replaced)
 
 31 functions: main 2 (f_LoadResourceChunkIntoGroup, f_NewGameSetDefaultValues), a00 4, a04 7, a05 4, a06 6, a07 2,

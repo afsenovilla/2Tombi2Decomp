@@ -961,7 +961,6 @@ static inline s32 inl_spawn(u8 *a, u8 *b)
     }
     return 0;
 }
-
 void func_8010BC10(u8 *a, u8 *b)
 {
     s16 s;

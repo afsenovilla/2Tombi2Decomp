@@ -3486,7 +3486,6 @@ extern void func_80075D24();
 extern void func_8007ADD0();
 extern s32 func_80083E80();
 extern s32 func_80085690();
-
 void f_UpdatePipeAreaAmbientSoundController(u8 *a)
 {
     s32 vol = 0x7FFC;
