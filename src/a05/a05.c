@@ -15707,7 +15707,32 @@ void func_8013A078(u8 *p) {
     }
 }
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8013A104);
+typedef struct { s16 x, y, z, w; } P8_a104;
+
+void func_8013A104(u8 *a)
+{
+    P8_a104 *b = (P8_a104 *)(a + 0x50);
+    s32 i;
+    s32 j;
+    s32 c;
+    P8_a104 *n;
+    s16 pad[8]; /* unused: retail frame has 16 bytes of locals */
+
+    gte_ldfcdir(0, 0, 0);
+    func_800329E0(6);
+    for (i = 0; i < 7; i++) {
+        j = i + 1;
+        if (j >= 7) {
+            j = 0;
+        }
+        n = &b[j];
+        if (b[i].x != 0 && n->x != 0) {
+            c = b[i].w;
+            func_80137BDC(&b[i], n, 0, (c << 16) | (c << 8) | c);
+            b[i].w -= 0x15;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8013A1D0);
 
