@@ -14772,7 +14772,54 @@ INCLUDE_ASM("asm/main/nonmatchings/main", f_ResolveTerrainProbeHorizontalSurface
 
 INCLUDE_ASM("asm/main/nonmatchings/main", f_EvaluateTerrainHorizontalSurface);
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_TestActorRadialTerrainContact);
+s32 f_TestActorRadialTerrainContact(u8 *a, s16 rad, s32 dy, s16 ang)
+{
+    u32 dz;
+    u32 dx;
+    s32 i;
+    s16 t;
+    s16 m;
+    s16 r;
+    s32 w;
+
+    dz = (u32)(-rsin(ang) * rad) >> 12;
+    dx = (u32)(rcos(ang) * rad) >> 12;
+    i = 0;
+    *(s16 *)D_1F8001BE = *(u16 *)(a + 0x32) + dy;
+    do {
+        *(s16 *)D_1F8001BC = *(u16 *)(a + 0x2E) + dx;
+        *(s16 *)D_1F8001C0 = MEMBER_AT(u16, a, 0x36) + dz;
+        if (f_FindTerrainCellForActorProbe(a) == 0) {
+            return 0;
+        }
+        t = -ratan2(D_1F8001B8 - D_1F8001B4, D_1F8001B6 - D_1F8001B2);
+        if (i == 0) {
+            t = (t - *(u16 *)(a + 0x56) + 0x400) & 0xFFF;
+            m = t;
+            if (rad < 0) {
+                m = (t + 0x800) & 0xFFF;
+            }
+            if (m >= 0x800) {
+                m = 8;
+            } else {
+                m = 4;
+            }
+        } else {
+            m = 4;
+            if ((s16)t == 4) {
+                m = 8;
+            }
+        }
+        r = f_ResolveTerrainProbeHorizontalSurfaceBySideMask(m, 0, 0);
+        if (r != 0) {
+            break;
+        }
+        dx = -dx;
+        dz = -dz;
+        i++;
+    } while (i < 2);
+    return r != 0 && i == 0;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/main", func_80046A44);
 
