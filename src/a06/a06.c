@@ -4882,7 +4882,47 @@ void func_80118664(u8 *a)
     func_8011847C(&v1, &v0, 0x103050);
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_801188B0);
+extern u8 D_800BF9CB;
+
+void func_801188B0(u8 *a)
+{
+    u8 *e;
+
+    switch (a[5]) {
+    case 0:
+        if ((D_800BF9CB >> a[0x5E]) & 1) {
+            a[5] = 1;
+            D_1F800137 = 2;
+            *(s16 *)(a + 0x40) = 0;
+            {
+                u8 *g = D_800BF808_1760;
+                s32 one = 1;
+                g[0x39] = one;
+                g[1] = one;
+            }
+            func_8006E1C0(8);
+            func_801182F4(a);
+        }
+        break;
+    case 1:
+        if (func_801182F4(a)) {
+            a[4] = 3;
+            D_800BF870_6fcc[0x1DC]++;
+        } else {
+            if ((*(u16 *)(a + 0x40) & 7) == 0) {
+                *(u8 **)(a + 0x10) = func_8003116C(0x715, a + 0x2C, -0x5A);
+            } else {
+                e = *(u8 **)(a + 0x10);
+                *(s16 *)(e + 0x2C) = *(u16 *)(a + 0x2E);
+                *(s16 *)(e + 0x2E) = *(u16 *)(a + 0x32);
+                *(s16 *)(e + 0x30) = *(u16 *)(a + 0x36);
+            }
+            (*(s16 *)(a + 0x40))++;
+        }
+        break;
+    }
+    func_80118664(a);
+}
 
 extern u8 D_8014CEF0[];
 extern s32 D_800ECF80;
@@ -8259,7 +8299,6 @@ void func_801222C4(u8 *a) {
     }
 }
 
-extern u8 D_800BF9CB;
 void f_UpdateDonglinForestPegActor(u8 *a)
 {
     switch (a[4]) {
