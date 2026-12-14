@@ -14668,7 +14668,49 @@ zero:
     return -1;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", func_80045B30);
+extern s32 D_1F8001D8_38ac;
+
+s32 func_80045B30(u8 *arg0, s16 arg1, s32 arg2, s16 arg3)
+{
+    s32 temp_a1;
+    s32 temp_lo;
+    s32 temp_s0;
+    s32 k;
+    s32 i;
+    s32 r;
+    u16 n;
+
+    temp_s0 = (s32) (-rsin(arg3) * arg1) >> 0xC;
+    temp_lo = rcos(arg3) * arg1;
+    *((s16 *)D_1F8001BE) = *(u16 *)(arg0 + 0x32) + arg2;
+    *((s16 *)D_1F8001C0) = *(u16 *)(arg0 + 0x36) + temp_s0;
+    temp_a1 = temp_lo >> 0xC;
+    *((s16 *)D_1F8001BC) = *(u16 *)(arg0 + 0x2E) + temp_a1;
+    if (f_FindTerrainCellForActorProbe(arg0, temp_a1) == 0) {
+        return 0;
+    }
+    k = f_ProjectProbeWithinTerrainCell();
+    D_1F8001EC = (s16 *)((u8 *)D_1F8001D8_38ac + D_1F8001E0[1] * 8);
+    n = D_1F8001E0[2];
+    for (i = 0; i < n; i++) {
+        if (D_1F8001EC[0] & 2) {
+            r = func_800459D0(k);
+            if (r != -1) {
+                goto found;
+            }
+        }
+        D_1F8001EC += 4;
+    }
+    r = 0;
+found:
+    if (r != 0) {
+        if ((*(u16 *)D_1F8001A6 & 0xF00) == 0x100) {
+            return 2;
+        }
+        return 1;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/main", f_ResolveActorRadialTerrainContact);
 
