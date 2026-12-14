@@ -16900,7 +16900,34 @@ s32 func_801399B4(u8 *a) {
 
 INCLUDE_ASM("asm/a08/nonmatchings/a08", func_80139A9C);
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_80139CEC);
+s32 func_80139CEC(u8 *a)
+{
+    switch (a[0x78]) {
+    case 0:
+        D_800BFA42 = 0x84;
+        *(s16 *)(a + 0x56) = -func_80085690((s16)(0x11D7 - *(u16 *)(a + 0x36)), (s16)(0x30D4 - *(u16 *)(a + 0x2E)));
+        *(s16 *)(a + 0x48) = func_80083F50(*(s16 *)(a + 0x56)) >> 4;
+        *(s16 *)(a + 0x4C) = -func_80083E80(*(s16 *)(a + 0x56)) >> 4;
+        *(s16 *)(a + 0x44) = 0x800;
+        a[0x78]++;
+        break;
+    case 1:
+        if (*(s16 *)(a + 0x2E) < 0x3138) {
+            D_800BFA42 = 0x85;
+            a[0x78]++;
+        }
+    case 2:
+        *(s32 *)(a + 0x2C) += *(s16 *)(a + 0x48) * *(s16 *)(a + 0x44);
+        *(s32 *)(a + 0x34) += *(s16 *)(a + 0x4C) * *(s16 *)(a + 0x44);
+        if (*(s16 *)(a + 0x2E) < 0x30D5) {
+            *(s16 *)(a + 0x2E) = 0x30D4;
+            *(s16 *)(a + 0x36) = 0x11D7;
+            return 1;
+        }
+        break;
+    }
+    return 0;
+}
 
 extern u8 D_801474AC[];
 extern u8 D_8014744C[];
