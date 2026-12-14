@@ -1505,7 +1505,36 @@ void f_UpdateLastEvilPigCopiedHammerAttackActor(u8 *a)
 
 INCLUDE_ASM("asm/a0f/nonmatchings/a0f", f_UpdateLastEvilPigCopiedCloseRangeWeaponActor);
 
-INCLUDE_ASM("asm/a0f/nonmatchings/a0f", f_UpdateLastEvilPigCopiedBoomerangActor);
+extern u8 g_LastEvilPigCopiedWeaponRetractionRateById[];
+
+void f_UpdateLastEvilPigCopiedBoomerangActor(u8 *a)
+{
+    u8 *m = a + 0x60;
+
+    switch (a[4]) {
+    case 0:
+        f_InitializeLastEvilPigCopiedWeaponActor(a);
+        a[4]++;
+        *(s16 *)(m + 8) = *(s16 *)(a + 0x56);
+        *(s16 *)(a + 0x56) = 0;
+        *(s16 *)(m + 0xA) = 0;
+        *(s16 *)(m + 6) = 1;
+        a[0] = 2;
+        *(s16 *)(a + 0x54) = 0x400;
+        a[0x2B] = 0;
+        *(s16 *)(m + 0x16) = g_LastEvilPigCopiedWeaponRetractionRateById[a[3]];
+    case 1:
+        func_8007778C(a);
+        f_UpdateLastEvilPigCopiedBoomerangFlight(a);
+        func_80051844(a);
+        break;
+    case 2:
+    case 3:
+        D_1F800266 = 1;
+        func_8007A624(a);
+        break;
+    }
+}
 
 extern u8 D_8011A9E4[];
 extern u8 D_800BF88C;
