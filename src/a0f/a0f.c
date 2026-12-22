@@ -1461,7 +1461,131 @@ s32 f_HandleLastEvilPigCopiedBoomerangTerrainImpact(u8 *a)
     return 1;
 }
 
-INCLUDE_ASM("asm/a0f/nonmatchings/a0f", f_UpdateLastEvilPigCopiedBoomerangFlight);
+static inline void boom_place(u8 *a)
+{
+    u8 *t;
+    D_1F8000C0.x = 0;
+    D_1F8000C0.y = -0xC8;
+    D_1F8000C0.z = 0;
+    t = D_1F80024C_2bfb;
+    func_800844C0(*(u8 **)(t + 0xE4) + 0x18, &D_1F8000C0, &D_1F8000C8);
+    *(u16 *)(a + 0x2E) = *(u16 *)(*(u8 **)(t + 0xE4) + 0x2C) + D_1F8000C8.x;
+    *(u16 *)(a + 0x32) = *(u16 *)(*(u8 **)(t + 0xE4) + 0x30) + D_1F8000C8.y;
+    *(u16 *)(a + 0x36) = *(u16 *)(*(u8 **)(t + 0xE4) + 0x34) + D_1F8000C8.z;
+}
+static inline s32 boom_pitch(u8 *a, u8 *own)
+{
+    u8 *m = a + 0x60;
+    u8 *p = *(u8 **)(own + 0xE4);
+    s32 dx, dy, dz;
+    s32 s2, c2;
+    dx = H(p, 0x2C) - H(a, 0x2E);
+    dy = H(p, 0x30) - H(a, 0x32);
+    dz = H(p, 0x34) - H(a, 0x36);
+    s2 = func_80083F50(-H(m, 8));
+    c2 = func_80083E80(-H(m, 8));
+    return func_80085690(dy, (s2 * dx + c2 * dz) >> 12);
+}
+
+void f_UpdateLastEvilPigCopiedBoomerangFlight(u8 *a)
+{
+    u8 *b = a + 0x60;
+    u8 *own = D_1F80024C_2bfb;
+    s32 ang;
+    s32 g;
+    s32 c;
+    s32 s;
+
+    switch (a[6]) {
+    case 0:
+        f_InitializeLastEvilPigCopiedBoomerangFlight(a);
+        a[6]++;
+        break;
+    case 1:
+        boom_place(a);
+        func_80074590(0xB, 3, 0x14);
+        a[0] = 1;
+        H(a, 0x54) = 0;
+        a[6]++;
+        f_HandleLastEvilPigCopiedBoomerangTerrainImpact(a);
+        break;
+    case 2:
+        a[7] = 0;
+        a[6]++;
+        H(b, 6) = 0;
+        f_HandleLastEvilPigCopiedBoomerangTerrainImpact(a);
+        break;
+    case 3:
+        f_UpdateLastEvilPigCopiedBoomerangImpactRetraction(a);
+        if (a[3] != 3 && a[0] == 2) {
+            a[4] = a[0x2B] = a[0];
+        }
+        break;
+    case 4:
+        a[6]++;
+        H(b, 0x10) = 0x40;
+    case 5:
+        if (a[0x2B] == 1) {
+            if (--H(a, 0x42) == 0) {
+                a[0x2B] = 0;
+                H(a, 0x42) = 2;
+            }
+        }
+        H(a, 0x44) += 0x12;
+        if (H(a, 0x44) > 0x50) {
+            a[0x2B] = 2;
+            H(a, 0x40) = 0;
+            a[6]++;
+        }
+        if (a[3] != 3 && a[0] == 2) {
+            a[4] = a[0x2B] = a[0];
+        }
+        H(b, 0xA) = func_800776F8((s16)boom_pitch(a, own), H(b, 0xA), H(b, 0x10));
+        U(b, 0x10) += U(a, 0x44);
+        break;
+    case 6:
+        H(b, 0xA) = boom_pitch(a, own);
+        H(b, 0x12) = 1;
+        H(b, 0x14) = func_800782B0(a + 0x2C, H(*(u8 **)(own + 0xE4), 0x2C), H(*(u8 **)(own + 0xE4), 0x34));
+        H(a, 0x44) += 0x32;
+        if (H(a, 0x44) > 0x1A4) {
+            H(a, 0x44) = 0x1A4;
+        }
+        if (f_TestLastEvilPigCopiedWeaponNearOwner(a) == 0) {
+            break;
+        }
+    case 7:
+        a[0] = 2;
+        a[4]++;
+        return;
+    }
+    if (a[6] < 3) {
+        return;
+    }
+    H(a, 0x58) += 0x280;
+    if (a[0x46] & 1) {
+        g = 0x800 - U(b, 0xA);
+    } else {
+        g = U(b, 0xA);
+    }
+    ang = (s16)g;
+    c = func_80083E80(ang) * 80 / 100;
+    if (H(b, 0x12) == 0) {
+        W(a, 0x30) += (c * H(a, 0x44)) << 4;
+        s = (func_80083F50(ang) * H(a, 0x44)) >> 4;
+        W(a, 0x2C) += H(a, 0x48) * s;
+        W(a, 0x34) += H(a, 0x4C) * s;
+        f_HandleLastEvilPigCopiedBoomerangTerrainImpact(a);
+    } else {
+        W(a, 0x30) += (c * H(a, 0x44)) << 4;
+        s = (func_80083F50(ang) * H(a, 0x44)) >> 4;
+        if (s < 0) {
+            s = -s;
+        }
+        W(a, 0x2C) += (func_80083F50(H(b, 0x14)) * s) >> 4;
+        W(a, 0x34) -= (func_80083E80(H(b, 0x14)) * s) >> 4;
+    }
+}
 
 extern void *D_800ECF80;
 extern u8 D_80129EC0[];
