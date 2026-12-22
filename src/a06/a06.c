@@ -5335,9 +5335,58 @@ s32 func_801176D4(u8 *a) {
     return 0;
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_801178A4);
-
 extern u8 D_800BFA20;
+extern s32 D_80144D58[];
+#define FADE() func_8007E9C8((a[0x40] << 16) | (a[0x40] << 8) | a[0x40], 1, 4)
+
+void func_801178A4(u8 *a)
+{
+    switch (a[6]) {
+    case 0:
+        if (D_800BFA20 >= 2) {
+            H(a, 0x40) = 0;
+            a[6]++;
+        }
+        break;
+    case 1:
+        func_8007E9C8(D_80144D58[H(a, 0x40)], 1, 4);
+        if (D_1F80017C_0fe7 & 1) {
+            H(a, 0x40) = (H(a, 0x40) + 1) & 7;
+        }
+        if (D_800BFA20 >= 3 && H(a, 0x40) == 0) {
+            H(a, 0x40) = 0x20;
+            a[6]++;
+        }
+        break;
+    case 2:
+        FADE();
+        if (H(a, 0x40) < 0x40) {
+            H(a, 0x40) += 8;
+        } else if (D_800BFA20 >= 4) {
+            a[6]++;
+        }
+        break;
+    case 3:
+        FADE();
+        if (H(a, 0x40) < 0x80) {
+            H(a, 0x40) += 8;
+        } else if (D_800BFA20 >= 5) {
+            a[6]++;
+        }
+        break;
+    case 4:
+        FADE();
+        if (H(a, 0x40) < 0xF8) {
+            H(a, 0x40) += 8;
+        } else if (D_800BFA20 >= 6) {
+            func_80051B04(*(s32 *)(a + 0xC0), 0xC, 0x49);
+            a[6] = 0;
+            a[5]++;
+        }
+        break;
+    }
+}
+
 void func_80117AAC(void *arg0) {
     s16 temp_v0;
     u8 temp_v1;
