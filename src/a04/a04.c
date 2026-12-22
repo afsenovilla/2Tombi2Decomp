@@ -12636,10 +12636,107 @@ void f_UpdateFirstReadyOrNotKujaraDialogue(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", f_UpdateFirstReadyOrNotKujaraActor);
+extern u8 D_800BF929;
+
+void f_UpdateFirstReadyOrNotKujaraActor(u8 *a) {
+    u8 *g;
+    switch (a[4]) {
+    case 0:
+        if (func_8012FBD8(a)) {
+            a[0x7B] = 5;
+            if (a[0x46] != 0xE2) {
+                func_800416A8(a, -1, 0);
+                func_80041718(a, 0xE2, 0);
+            }
+            a[0x29] = 0;
+            if (!(D_800BF929 & 2)) {
+                H(a, 0x2E) = 0x10A7;
+                H(a, 0x32) = -0x1D2E;
+                H(a, 0x36) = 0x1940;
+                a[0] = 5;
+                a[0x2A] = 0x24;
+                a[0xB] &= 0x3F;
+                func_80041194(a, 0x80, 0, 0);
+                a[5] = 0;
+            } else {
+                H(a, 0x2E) = 0x15C0;
+                H(a, 0x32) = -0x1CE8;
+                a[0] = 1;
+                H(a, 0x36) = 0x12B7;
+                a[0x2A] = 1;
+                func_80041194(a, 0x80, 1, 0);
+                a[5] = 1;
+            }
+            H(a, 0x32) += 8;
+            func_80041938(a, 0, 0x80);
+            func_8004130C(a, 1);
+            a[4]++;
+        }
+        break;
+    case 1:
+        if (a[5] == 2) {
+            f_UpdateFirstReadyOrNotKujaraDialogue(a);
+        }
+        if (f_TestKujaraRanchActorVisibleForApproxLocation(a)) {
+            func_8004190C(a);
+            func_800518FC(a);
+        }
+        a[0x29] = 0;
+        a[0x2B] = 0;
+        break;
+    case 2:
+        if (f_TestKujaraRanchActorVisibleForApproxLocation(a)) {
+            func_8004190C(a);
+            func_800518FC(a);
+        }
+        switch (a[5]) {
+        case 3:
+            func_80042354(1, 1);
+            g = D_800E7E80;
+            H(g, 0x32) = -0x1DD1;
+            H(g, 0x36) = 0x1268;
+            a[0] = 9;
+            H(a, 0x36) = 0x132E;
+            H(a, 0x84) = 0x80;
+            H(a, 0x86) = 0x100;
+            H(a, 0x32) = -0x1DD1;
+            a[0xBE] = 1;
+            H(a, 0x4A) = 0;
+            H(a, 0x50) = 0x180;
+            func_8004130C(a, 0);
+            if (a[0x46] != 0x19) {
+                func_800416A8(a, -1, 0);
+                func_80041718(a, 0x19, 0);
+            }
+            a[4] = 1;
+            a[5] = 2;
+            a[6] = 0;
+            a[0xB] &= 0x3F;
+            break;
+        case 1:
+            if (a[6] == 0) {
+                H(a, 0x86) = 0x60;
+                H(a, 0x84) = 0;
+                if (a[0x46] != 0x15) {
+                    func_800416A8(a, 0xE, D_80144404);
+                    func_80041718(a, 0x15, 0);
+                }
+                a[6]++;
+            }
+            break;
+        case 0:
+            f_UpdateFirstReadyOrNotKujaraFoundSequence(a);
+            a[0x29] = 0;
+            break;
+        }
+        break;
+    case 3:
+        func_8007A624(a);
+        break;
+    }
+}
 
 #define gte_ldv0m(p) __asm__ volatile("lwc2	$0, %0;" "lwc2	$1, %1" : : "m"(((s32 *)(p))[0]), "m"(((s32 *)(p))[1]))
-extern u8 D_800BF929;
 extern s32 func_80042728();
 s32 f_TryCompleteReadyOrNotEvent(u8 *a) {
     s32 k;
