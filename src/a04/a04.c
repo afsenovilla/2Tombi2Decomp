@@ -12915,7 +12915,97 @@ s32 func_8012F734(u8 *a)
     return 0;
 }
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", func_8012F788);
+extern u8 D_80141B18[];
+extern u8 D_80141B40[];
+extern u8 D_80141B28[];
+extern s32 D_800ECF68;
+extern u8 D_80017FE8[];
+extern s32 D_800ECF90;
+
+void func_8012F788(u8 *a) {
+    u8 *g;
+    if (f_TestKujaraRanchActorVisibleForApproxLocation(a) == 0) {
+        return;
+    }
+    switch (a[5]) {
+    case 0:
+        if (a[0x2B] == 3) {
+            func_80042354(1, 1);
+            func_80040D68(a, D_80141B18);
+            a[0x70] = 2;
+            a[6] = 0;
+            a[5]++;
+        } else {
+            g = (u8 *)&D_800BF870;
+            if ((g[0x19A] & 0xF) < 2 && (g[0x197] & 0x80)) {
+                a[0] = 2;
+                WW(a, 0x3C) = D_800ECF68;
+                PP(a, 0x7C) = D_80017FE8;
+                func_80041768(a, 0xE2, 4);
+                a[6] = 0;
+                a[5] = 2;
+            }
+        }
+        break;
+    case 1:
+        if (a[0x70] == 0xFF) {
+            switch (a[6]) {
+            case 0:
+                { u8 *h = (u8 *)&D_800BF870;
+                if (h[0x59] == 0xFF) {
+                    a[0x7A] = 3;
+                    func_80040D68(a, D_80141B28);
+                } else if (!(h[0x197] & 2)) {
+                    h[0x197] |= 2;
+                    func_80040D68(a, D_80141B40);
+                } else {
+                    a[0x7A] = 2;
+                    func_80040D68(a, D_80141B28);
+                }
+                }
+                a[0x70] = 2;
+                a[6]++;
+                break;
+            case 1:
+                a[5] = 0;
+                break;
+            }
+        }
+        break;
+    case 2:
+        switch (a[6]) {
+        case 0:
+            if (func_80041438(a, 0x400, 0x80) != 0) {
+                a[6]++;
+            }
+            break;
+        case 1:
+            if ((D_800BFA0A & 0xF) >= 2) {
+                H(a, 0x40) = 0;
+                a[6]++;
+            }
+            break;
+        case 2:
+            if (++H(a, 0x40) >= 0x3C) {
+                WW(a, 0x3C) = D_800ECF90;
+                PP(a, 0x7C) = D_80144404;
+                func_80041768(a, 4, 8);
+                a[6]++;
+            }
+            break;
+        case 3:
+            if (func_80041438(a, 0, 0x80) != 0) {
+                a[0] = 9;
+                func_80041768(a, a[0x7B], 8);
+                a[5] = 0;
+            }
+            break;
+        }
+        break;
+    }
+    func_80041098(a);
+    func_8004190C(a);
+}
 
 extern u8 D_8013FA74[];
 static inline s32 fa5c_init(u8 *a)
@@ -15599,7 +15689,6 @@ set:
 }
 
 extern u8 D_8013FBDC[];
-extern u8 D_80017FE8[];
 static inline s32 santa_setup(u8 *a, u8 *g)
 {
     u8 *e;
