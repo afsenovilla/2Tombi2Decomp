@@ -17739,7 +17739,73 @@ s32 f_SpawnKujaraReflectorRewardPickup(u8 *a) {
     return 1;
 }
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", func_8013AB0C);
+void func_8013AB0C(u8 *a) {
+    u8 *p = a + 0x50;
+    s32 r;
+    s32 r_f;
+    switch (a[4]) {
+    case 0:
+        a[4] = 1;
+        a[5] = 0;
+        H(p, 4) = 0;
+        H(a, 0x50) = 0;
+        H(p, 2) = 0x155;
+        H(p, 8) = 0x1000;
+        H(p, 6) = 0;
+        WW(p, 0xC) = 0x505050;
+        H(p, 0x10) = 0;
+        H(p, 0x14) = 0x800;
+    case 1:
+        a[1] = 1;
+        if (D_800E7EAA < 0x2C && !(D_800BFE56 & 0x10)) {
+            if (a[5] == 0) {
+                if (H(p, 2) > 0x155) {
+                    UH(p, 2) -= 3;
+                }
+                if (H(p, 4) < -8 && (UH(p, 0) & 3) == 0) {
+                    UH(p, 4)++;
+                }
+                r = H(p, 4);
+            } else {
+                if (H(p, 2) < 0x400) {
+                    UH(p, 2) += 3;
+                }
+                if (H(p, 4) >= -0x27 && (UH(p, 0) & 3) == 0) {
+                    UH(p, 4)--;
+                }
+                r = H(p, 4);
+            }
+            UH(a, 0x2C) -= 8;
+            UH(a, 0x30) += r;
+            UH(a, 0x2E) += 8;
+            if (--H(p, 0) < 0) {
+                if (func_8009A450() > 0x6000) {
+                    a[5] = 0;
+                } else {
+                    a[5] = 1;
+                    func_80074590(0x81, (s8)((func_8009A450() & 0xF) - 7), -0x3C);
+                }
+                r_f = (func_8009A450() >> 10) & 0xF;
+                if (r_f < 4) {
+                    H(p, 0) = 0x96;
+                } else if (r_f < 10) {
+                    H(p, 0) = 0x12C;
+                } else {
+                    H(p, 0) = 0x1C2;
+                }
+            }
+        }
+        H(p, 0x10) += 0x33;
+        H(p, 0x12) = ((func_80083E80(H(p, 0x10)) >> 1) + 0x1000) >> 1;
+        H(p, 0x14) += 0x33;
+        H(p, 0x16) = ((func_80083E80(H(p, 0x14)) >> 1) + 0x1000) >> 1;
+        break;
+    case 2:
+    case 3:
+        func_8007A624(a);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/a04/nonmatchings/a04", func_8013AD90);
 
