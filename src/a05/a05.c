@@ -7865,7 +7865,98 @@ void func_8011EEDC(u8 *p, s32 a1)
     }
 }
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8011EF40);
+void func_8011EF40(u8 *a) {
+    u8 *g = D_800BF808;
+    s32 z;
+    s32 t;
+    if (g[0xE] != 0) {
+        return;
+    }
+    func_8007778C(a);
+    if (func_8012B118(a) && a[1] != 0 && g[1] == 0 && D_1F800137 == 0) {
+        switch (a[5]) {
+        case 0:
+            H(a, 0x64) = 0;
+            func_80123318(a);
+            break;
+        case 1:
+            H(a, 0x64) = 1;
+            func_80123318(a);
+            break;
+        case 2:
+            H(a, 0x64) = 0;
+            func_80123880(a);
+            break;
+        case 3:
+            H(a, 0x64) = 1;
+            func_80123880(a);
+            break;
+        case 4:
+            H(a, 0x64) = 0;
+            func_80123CE8(a);
+            break;
+        case 5:
+            H(a, 0x64) = 1;
+            func_80123CE8(a);
+            break;
+        case 6:
+            H(a, 0x64) = 0;
+            func_801240E4(a);
+            break;
+        case 7:
+            H(a, 0x64) = 1;
+            func_801240E4(a);
+            break;
+        case 8:
+            func_801244DC(a);
+            break;
+        case 9:
+            func_80126924(a);
+            break;
+        case 10:
+            func_801269B8(a);
+            break;
+        case 11:
+            func_80126AB4(a);
+            break;
+        }
+    }
+    t = a[0x2A];
+    if (t == 1) {
+        if (H(a, 0x36) < 0x2D6E) {
+            H(a, 0x36) = 0x2D6E;
+            H(a, 0x66) = 1;
+        }
+    } else if (t == 8) {
+        z = H(a, 0x36);
+        if (z > 0x2630) {
+            H(a, 0x36) = 0x2630;
+            H(a, 0x66) = 1;
+        } else if (z < 0x1D5F) {
+            H(a, 0x36) = 0x1D5F;
+            H(a, 0x66) = 1;
+        }
+    } else if (t == 6) {
+        z = H(a, 0x36);
+        if (z > 0x2760) {
+            H(a, 0x36) = 0x2760;
+            H(a, 0x66) = 1;
+        } else if (z < 0x1E91) {
+            H(a, 0x36) = 0x1E91;
+            H(a, 0x66) = 1;
+        }
+    }
+    func_800493E8(a, 0, (s16)-U(a, 0x84));
+    if (a[1] != 0) {
+        func_80076D68(a);
+        func_800518FC(a);
+        if (U(W(a, 0x38), 2) == 1 && !(D_1F80017C_0fe7 & 7)) {
+            func_80074590(6, 0x1E, -0x28);
+        }
+    }
+    a[0x29] = 0;
+    a[0x5F] = 0;
+}
 
 void func_8011F1BC(u8 *a) {
     u8 *g;
