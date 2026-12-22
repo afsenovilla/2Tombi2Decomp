@@ -10046,14 +10046,73 @@ void func_80124FE4(u8 *a) {
     }
 }
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", f_UpdateKujaraWashingLaunchMotion);
+extern s32 D_800BF854;
+extern u16 D_1F8000EE;
+static inline void launch_cam(u8 *a) {
+    u8 *c = D_800E8008;
+    a[1] = 0;
+    U(c, 0x3A) = U(a, 0x2E);
+    U(c, 0x3E) = U(a, 0x32);
+    U(c, 0x42) = U(a, 0x36);
+    H(c, 0x6C) = -D_1F8000EE;
+    H(c, 0x6E) = 0x120;
+    if (D_800BF854 < 3) {
+        H(c, 0x70) = 0x200;
+    } else {
+        H(c, 0x70) = -0x200;
+    }
+}
+
+void f_UpdateKujaraWashingLaunchMotion(u8 *a) {
+    switch (a[6]) {
+    case 0:
+        a[6] = 1;
+        U(a, 0x58) += 0x200;
+        W(a, 0x30) += (func_80083E80(H(a, 0x52)) * H(a, 0x44)) << 4;
+        {
+            s32 r, x, z;
+            r = (func_80083F50(H(a, 0x52)) * H(a, 0x44)) >> 4;
+            x = H(a, 0x48) * r;
+            W(a, 0x2C) += x;
+            z = H(a, 0x4C) * r;
+            W(a, 0x34) += z;
+            if (!(a[0x46] & 8)) {
+                H(a, 0x56) = func_80085690(-z, x);
+            }
+        }
+        break;
+    case 1:
+        if (D_800BF9C9 & 0x80) {
+            a[6] = 2;
+            D_800E806C = 0x11;
+            H(a, 0x40) = 10;
+            H(a, 0x4E) = ((H(a, 0x6E) - H(a, 0x2E)) << 4) / H(a, 0x40);
+            H(a, 0x50) = ((H(a, 0x70) - H(a, 0x32)) << 4) / H(a, 0x40);
+            H(a, 0x52) = ((H(a, 0x72) - H(a, 0x36)) << 4) / H(a, 0x40);
+        }
+        launch_cam(a);
+        break;
+    case 2:
+        if (--H(a, 0x40) == 0) {
+            a[6] = 0;
+            a[5]++;
+            D_800BF870_5a20[0x159] &= 0x7F;
+        }
+        W(a, 0x2C) += H(a, 0x4E) << 12;
+        W(a, 0x30) += H(a, 0x50) << 12;
+        W(a, 0x34) += H(a, 0x52) << 12;
+        launch_cam(a);
+        if (!(D_1F80017C_0fe7 & 7)) {
+            func_80074590(0x93, 0, 0);
+        }
+        break;
+    }
+}
 
 #define U_0cc7(p, o) (*(u16 *)((p) + (o)))
 #define S(p, o) (*(s16 *)((p) + (o)))
 #define W_c789(p, o) (*(s32 *)((p) + (o)))
 #define E16(o) MEMBER_AT(u16, D_800E8008, o)
-extern s32 D_800BF854;
-extern u16 D_1F8000EE;
 extern u16 D_8013EE74[][3];
 void func_80125560(u8 *a)
 {
