@@ -12689,7 +12689,78 @@ void func_801323A4(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", f_InitializeBigIcePigActor);
+extern u8 D_80143D48[];
+extern u8 D_80144DB4[];
+extern u8 g_BigIcePigPlacementRecords[];
+
+void f_InitializeBigIcePigActor(u8 *a) {
+    s32 vis;
+    u8 *g;
+    u8 *rec;
+    s32 s;
+    s32 t;
+    s32 b2;
+    s32 m;
+    s32 x2;
+    b2 = a[3];
+    vis = b2 & 0x80;
+    b2 &= 0x7F;
+    a[3] = b2;
+    g = D_800ECF58;
+    rec = g_BigIcePigPlacementRecords + a[3] * 12;
+    if (func_800519E0(a, 0xF, W(g, 0x5C), D_80143D48) == 0) {
+        m = W(g, 0x60);
+        W(a, 0x7C) = (s32)D_80144DB4;
+        W(a, 0x3C) = m;
+        func_80041718(a, 0, 0);
+        a[0x46] = 0;
+        a[0x29] = 0;
+        a[0x2B] = 0;
+        a[0x5E] = 0;
+        a[0xBF] = 0;
+        a[0x2A] = rec[0];
+        W(a, 0x2C) = H(rec, 2) << 16;
+        W(a, 0x30) = H(rec, 4) << 16;
+        W(a, 0x34) = H(rec, 6) << 16;
+        switch (a[3]) {
+        case 0:
+            if (D_800BFA0A & 1) {
+                H(a, 0xB8) = 0xE00;
+            } else {
+                H(a, 0xB8) = 0x1200;
+            }
+            break;
+        case 1:
+            if (!(D_800BFA0A & 0x10)) {
+                H(a, 0xB8) = 0x1200;
+            } else {
+                H(a, 0xB8) = 0xE00;
+            }
+            break;
+        }
+        if (vis) {
+            H(a, 0xB8) = 0xE00;
+            a[5] = 3;
+        } else {
+            a[5] = 0;
+        }
+        H(a, 0xBA) = H(a, 0xBC) = H(a, 0xB8);
+        s = H(a, 0xB8);
+        H(a, 0x80) = s * 0x90 / 0x1000;
+        H(a, 0x82) = H(a, 0x80) * 2;
+        x2 = s * 0x140 / 0x1000;
+        H(a, 0x84) = x2;
+        t = x2 + s * 0x110 / 0x1000;
+        H(a, 0x86) = t;
+        func_80041194(a, t - H(a, 0x84), H(rec, 0xA), 1);
+        func_8004130C(a, 1);
+        H(a, 0x64) = -1;
+        W(a, 0x10) = 0;
+        W(a, 0x14) = 0;
+        a[0] = 1;
+        a[4]++;
+    }
+}
 
 INCLUDE_ASM("asm/a04/nonmatchings/a04", f_SelectBigIcePigAction);
 
