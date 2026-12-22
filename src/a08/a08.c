@@ -892,7 +892,44 @@ INCLUDE_ASM("asm/a08/nonmatchings/a08", func_8010CED8);
 
 INCLUDE_ASM("asm/a08/nonmatchings/a08", func_8010D334);
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_8010D9AC);
+#define HU(p,o) (*(u16 *)((u8 *)(p) + (o)))
+#define W_bd21(p,o) (*(s32 *)((u8 *)(p) + (o)))
+extern s32 D_1F800088;
+extern s32 D_1F80008C_f832;
+extern u8 *D_1F800084_66c9;
+extern u8 *D_1F800080_ddd3;
+
+void func_8010D9AC(u8 *a, u8 *b) {
+    u8 *c;
+    s16 dx;
+    s16 dz;
+    s32 r;
+
+    c = *(u8 **)(b + 0xC0);
+    dx = HU(a,0x14C) - HU(c,0x2C);
+    dz = HU(a,0x150) - HU(c,0x34);
+    if ((func_80084080(dx * dx + dz * dz) & 0xFFFF) > H(b,0x80) + D_1F800088) {
+        r = 0;
+    } else if ((u16)(HU(a,0x14E) - HU(c,0x30) + (HU(b,0x84) + HU(a,0x68))) > H(b,0x86) + H(a,0x68) * 2) {
+        r = 0;
+    } else {
+        { s32 v = func_80085690(-dz, dx);
+        r = 1;
+        D_1F80008C_f832 = v; }
+        { u16 p = HU(a,0x32); u16 q = HU(c,0x30);
+        D_1F800084_66c9 = c;
+        H(a,0x156) = p - q; }
+    }
+    if (r) {
+        u16 t;
+        H(a,0x156) = 0;
+        t = HU(b,0x80);
+        a[0x164] = 2;
+        D_1F800080_ddd3 = b;
+        D_1F800182 = 0;
+        H(a,0x152) = t;
+    }
+}
 
 void func_8010DAF0(u8 *a, u8 *b)
 {
@@ -988,7 +1025,6 @@ near:
     U(a, 0x36) = U(b, 0x36) - y;
 }
 
-extern u8 *D_1F800080_ddd3;
 extern u8 **D_1F800140;
 extern u8 D_1F800146;
 extern u8 **D_1F80014C;
@@ -4798,7 +4834,6 @@ INCLUDE_ASM("asm/a08/nonmatchings/a08", func_80118CC4);
 INCLUDE_ASM("asm/a08/nonmatchings/a08", func_8011920C);
 
 typedef struct { s16 x, y, z, pad; } SVecL;
-extern s32 D_1F800088;
 extern s32 D_1F800090_3460;
 extern u8 D_8009D5FC[];
 extern s32 D_8009D5F8;
@@ -11440,7 +11475,6 @@ typedef struct {
 #define T2_stsz1(r0) __asm__ volatile("swc2 $17, 0( %0 )" : : "r"(r0) : "memory")
 #define T2_stsz2(r0) __asm__ volatile("swc2 $18, 0( %0 )" : : "r"(r0) : "memory")
 #define T2_stsz3(r0) __asm__ volatile("swc2 $19, 0( %0 )" : : "r"(r0) : "memory")
-extern s32 D_1F80008C_f832;
 #define T2_lddp(r0) __asm__ volatile("mtc2 %0, $8" : : "r"(r0))
 #define T2_ldrgb(r0) __asm__ volatile("mtc2 %0, $6" : : "r"(r0))
 #define T2_dpcs() __asm__ volatile("nop; nop; .word 0x4A780010")
