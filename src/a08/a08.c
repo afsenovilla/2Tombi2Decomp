@@ -1191,7 +1191,89 @@ void func_8010E420(void)
     }
 }
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_8010E4CC);
+extern u8 D_800BFAD7;
+
+void func_8010E4CC(u8 *a) {
+    u8 *b;
+    u8 **p;
+    s32 r;
+    s32 q;
+
+    p = D_1F80013C;
+    for (D_1F800182 = *(u8 *)&D_1F800144_138c; D_1F800182 != 0;) {
+        b = *p;
+        D_1F800182--;
+        p++;
+        if (!(b[0] & 1)) continue;
+        if (b[0xC] == 9) {
+            func_8010DC80(a, b);
+            continue;
+        }
+        switch (b[2]) {
+        case 11:
+            func_8010A9A8(a, b);
+            break;
+        case 8:
+            func_800205CC(a, b);
+            break;
+        case 42:
+            func_8010CD84(a, b);
+            break;
+        case 95:
+            func_8010C538(a, b);
+            break;
+        case 96:
+            func_8010C90C(a, b);
+            break;
+        case 91:
+            if (func_80022F04(a, b) == 0) break;
+            if (b[3] == 0 || D_800BFAD7 == 0) {
+                a[0x2B] = D_1F80009C >> 4;
+                func_80022D08(a, b, 1, 0);
+                b[0] = 2;
+                b[4] = 2;
+                b[5] = 2;
+                b[6] = 0;
+            } else {
+                b[0] = 2;
+                b[4] = 2;
+                b[5] = 2;
+                b[6] = 0;
+            }
+            break;
+        case 94:
+            r = func_8001F40C(a, b, 1);
+            if (r < 0) break;
+            if (b[0x5E] != 0) {
+                if (HU(a,0x17E) & 0x200) break;
+                b[0x5F] = func_80077768((s16)(*(u16 *)&D_1F80009C + 0x800), H(b,0x60), 1) + 2;
+                a[0x2B] = D_1F80009C >> 4;
+                func_80022D08(a, b, 1, 0);
+            } else {
+                b[0x5F] = func_80077768((s16)(*(u16 *)&D_1F80009C + 0x800), H(b,0x60), 1) + 2;
+                func_8001FF7C(a, b, r, 1);
+            }
+            break;
+        case 92:
+            q = func_8001F40C(a, b, 1);
+            if (q < 0) break;
+            b[0x2B] = (D_1F80009C + 0x800) >> 4;
+            if (func_8001FF7C(a, b, q, 1) == 1) break;
+            b[0] = 2;
+            b[4] = 2;
+            b[5] = 2;
+            b[6] = 0;
+            break;
+        case 38:
+            func_80020364(a, b, 0);
+            break;
+        case 80:
+        case 86:
+            func_80020364(a, b, 0);
+            break;
+        }
+    }
+}
 
 void func_8010E7C0(u8 *a) {
     u8 *b;
@@ -1598,7 +1680,6 @@ void func_8010F590(u8 *a, u8 *b)
     }
 }
 
-extern u8 D_800BFAD7;
 void func_8010F614(u8 *a, u8 *b)
 {
     if (func_80022F04(a, b) != 0) {
