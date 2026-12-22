@@ -11974,12 +11974,134 @@ void f_CompleteSeaAnemoneDefeat(u8 *a) {
     a[4] = 3;
 }
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", func_80129D98);
+#define HV(p, o) (*(u16 *)((u8 *)(p) + (o)))
+extern u8 D_8014192C[];
+extern u8 D_80141A8C[];
+extern u8 D_80141A84[];
+extern u8 D_8014193C[];
+extern u8 D_8014199C[];
+extern u8 D_80141984[];
+extern u8 D_800A3E38[];
+extern u8 D_800BFA07;
+extern u8 D_800BFAE3;
+
+void func_80129D98(u8 *a) {
+    s16 v[6];
+    s32 st;
+    u8 *g;
+
+    st = a[5];
+    switch (st) {
+    case 0:
+        if (f_TestKujaraRanchActorVisibleForApproxLocation(a) == 0) {
+            break;
+        }
+        st = 3;
+        if (a[0x2B] == st) {
+            func_80041768(a, a[0x7B], 4);
+            func_80042354(1, 1);
+            func_80040D68(a, D_8014192C);
+            a[0x70] = 2;
+            a[6] = 0;
+            a[5]++;
+            break;
+        }
+        switch (a[6]) {
+        case 0:
+            func_80041768(a, 6, 4);
+            if (HS(a, 0x36) >= 0x146E) {
+                func_80040D68(a, D_80141A8C);
+            } else {
+                func_80040D68(a, D_80141A84);
+            }
+            HS(a, 0x64) = 0xA00;
+            HS(a, 0x66) = 1;
+            HS(a, 0x68) = 0x80;
+            HS(a, 0x6A) = -0x4F76;
+            a[6]++;
+            break;
+        case 1:
+            if (func_80043108(a) != 0) {
+                func_80041768(a, a[0x7B], 4);
+                HS(a, 0x40) = (func_8009A450() & 0x1F) + 0x3C;
+                if (D_800BFA07 & 8) {
+                    a[6]++;
+                } else {
+                    a[6] = st;
+                }
+            }
+            break;
+        case 2:
+            if (func_80041438(a, 0x800, 0xC0) != 0) {
+                a[6]++;
+            }
+            break;
+        case 3:
+            if (--HS(a, 0x40) == 0) {
+                a[6] = 0;
+            }
+            break;
+        }
+        break;
+    case 1:
+        a[1] = 1;
+        func_80077E7C(a);
+        if (a[0x70] == 0xFF) {
+            switch (a[6]) {
+            case 0:
+                g = (u8 *)&D_800BF870;
+                if (!(g[0x197] & 8)) {
+                    g[0x197] |= 8;
+                    func_80040D68(a, D_8014193C);
+                    a[6]++;
+                } else if (g[0x273] != 0) {
+                    func_80040D68(a, D_8014199C);
+                    a[6] = 3;
+                } else {
+                    func_80040D68(a, D_80141984);
+                    a[6] = 2;
+                }
+                a[0x70] = 2;
+                break;
+            case 1:
+                if (D_800BFAE3 != 0) {
+                    func_80040D68(a, D_8014199C);
+                    a[6] = 3;
+                } else {
+                    func_80040D68(a, D_800A3E38);
+                    a[6] = 2;
+                }
+                a[0x70] = 2;
+                break;
+            case 2:
+                a[6] = 0;
+                a[5] = 0;
+                break;
+            case 3:
+                a[4] = 3;
+                break;
+            }
+        }
+        func_80041098(a);
+        break;
+    }
+    if (a[1] != 0) {
+        if (HS(a, 0x42) == 0) {
+            v[1] = HV(*(u8 **)(a + 0xC4), 0x2C) + ((func_80083F50(HS(a, 0x56)) * 70) >> 12);
+            v[3] = HV(*(u8 **)(a + 0xC4), 0x30);
+            v[5] = HV(*(u8 **)(a + 0xC4), 0x34) - ((func_80083E80(HS(a, 0x56)) * 70) >> 12);
+            func_8003116C(0x50A, v, -0xA);
+            HS(a, 0x42) = (func_8009A450() & 0x1F) + 0x14;
+        } else {
+            HV(a, 0x42)--;
+        }
+    }
+    func_8004190C(a);
+}
 
 extern u8 D_8013FD44[];
 extern u8 D_80144404[];
 extern u8 D_800A3D18[];
-extern u8 D_800BFA07;
 extern u8 D_800A3D90[];
 extern u8 D_800BF8E3;
 extern u8 D_80141A94[];
@@ -16083,7 +16205,6 @@ extern u8 D_801420F0[];
 extern u8 D_80142180[];
 extern u8 D_801420C0[];
 extern u8 D_80142190[];
-extern u8 D_800A3E38[];
 void func_80136ADC(u8 *a) {
     u8 *g;
     s32 f;
