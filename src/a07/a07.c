@@ -6113,7 +6113,75 @@ void func_8011B0E0(void *arg0) {
     func_800517F8();
 }
 
-INCLUDE_ASM("asm/a07/nonmatchings/a07", func_8011B10C);
+extern u16 D_800BF89E;
+extern s16 D_801003F8;
+extern u8 D_800BFA2B;
+
+void func_8011B10C(u8 *a) {
+    u8 *p = D_800E7E80;
+    u8 *q = D_800E8008;
+    u8 *g;
+    s32 d;
+    s32 e;
+    switch (a[5]) {
+    case 0:
+        if (a[0x29] != 0 && p[0x29] != 0 && p[0x17B] == 0) {
+            d = (func_80085690(-(s16)(UH(a, 0x36) - UH(p, 0x36)), (s16)(UH(a, 0x2E) - UH(p, 0x2E))) & 0xFFF) - UH(p, 0x56);
+            d *= 16;
+            if ((D_800BF89E & 0x200) && abs((s16)d) < 0x2001) {
+                H(a, 0x60) = 0xFC0;
+                a[5]++;
+                D_1F800137 = 2;
+                func_80054198(p);
+                p[4] = 4;
+                p[5] = 0x21;
+                p[6] = 0;
+                func_80054D14(p, 2, 0);
+                H(p, 0x56) = 0xC00;
+            }
+            func_80040B48(0x7C);
+        }
+        break;
+    case 1:
+        a[5]++;
+        q[0x64] = 1;
+        H(q, 0x6E) = 0x80;
+        H(q, 0x70) = -0x200;
+        H(q, 0x6C) = D_801003F8 * 5;
+        func_8006CBA8(a + 0x2C);
+        break;
+    case 2:
+        if (q[0x66] == 3) {
+            H(a, 0x40) = 0x18;
+            H(a, 0x44) = 0;
+            a[5]++;
+        }
+        break;
+    case 3:
+        if (H(a, 0x40) == 0) {
+            if (func_80042728() != 0) {
+                a[5]++;
+                func_8005082C(0, 0, 0);
+                D_1F800236 = 0;
+                g = D_800BF808;
+                g[0x31] = 1;
+                g[7] = 2;
+                H(g, 0x32) = 0x602;
+                D_800BFA2B = 1;
+            }
+        } else {
+            UH(a, 0x40)--;
+            WW(p, 0x2C) += func_80083E80(H(a, 0x60)) * H(a, 0x44);
+            WW(p, 0x34) += func_80083F50(H(a, 0x60)) * H(a, 0x44);
+            if (H(a, 0x44) < 0x200) {
+                UH(a, 0x44) += 0x20;
+            }
+        }
+        break;
+    case 4:
+        break;
+    }
+}
 
 void func_8011B3B8(u8 *a) {
     switch (a[4]) {
