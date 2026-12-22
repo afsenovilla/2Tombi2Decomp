@@ -7257,7 +7257,27 @@ s32 func_8011CE70(s32 arg0) {
     return func_8011C974(arg0);
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_8011CEDC);
+extern u8 *func_8004CBD8();
+extern void f_HandleLaunchedTownActorChild();
+extern void func_800318A0();
+
+void func_8011CEDC(u8 *a)
+{
+    s32 q;
+    s32 k;
+
+    q = func_80083F50(H_f12c(P_7be1(a, 0xC4), 8));
+    k = H_f12c(a, 0x6A) << 12;
+    q = k / q;
+    k = func_80083E80(H_f12c(P_7be1(a, 0xC4), 8));
+    if (k < 0) {
+        k = -k;
+    }
+    k >>= 6;
+    q = q + k;
+    H_f12c(P_7be1(a, 0xC8), 4) = -q;
+    H_f12c(P_7be1(a, 0xCC), 4) = q;
+}
 
 void func_8011CF8C(u8 *a) {
     u8 k = a[0x2B];
@@ -9095,8 +9115,6 @@ extern s32 func_8013B738();
 extern s32 func_8003116C();
 extern s32 func_80083F50(s32);
 extern s32 func_80083E80(s32);
-extern u8 *func_8004CBD8();
-extern void f_HandleLaunchedTownActorChild();
 extern void func_80054198();
 extern void func_80083D40();
 extern s32 func_8007E038();
