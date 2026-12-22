@@ -10802,7 +10802,42 @@ s32 func_8012EAF4(u8 *a, s32 lim) {
     return 0;
 }
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", func_8012EC48);
+s32 func_8012EC48(u8 *a) {
+    s32 dy;
+    s16 dz;
+    s16 dx;
+    s32 d;
+    s32 h;
+    s16 s;
+    s16 t;
+    u16 rs_l2 = D_1F800160_3621;
+    dy = D_1F800162_b816 - UH(a, 0x32) - 0x64;
+    dz = D_1F800164_7d8c - UH(a, 0x36);
+    dx = rs_l2 - UH(a, 0x2E);
+    if (func_80077768((s16)-func_80085690(dz, dx), H(a, 0x6C), 0)) {
+        UH(a, 0x6C) = (UH(a, 0x6C) + 0x800) & 0xFFF;
+    }
+    if (func_80077768(H(a, 0x56), H(a, 0x6C), 1)) {
+        d = dx * dx + dz * dz;
+        h = func_80084080(d);
+    } else {
+        d = 0;
+        h = 0;
+    }
+    H(a, 0x40) = func_80084080(d + (s16)dy * (s16)dy);
+    if (a[0x5E] != 0) {
+        dy -= 0x82;
+    } else {
+        dy += 0x64;
+    }
+    t = func_80085690((s16)dy, (s16)h);
+    H(a, 0x6A) = t;
+    H(a, 0x4A) = func_80083E80(t) >> 4;
+    s = -func_80083F50(H(a, 0x6A)) >> 8;
+    H(a, 0x48) = (-func_80083F50(H(a, 0x6C)) * s) >> 8;
+    H(a, 0x4C) = (func_80083E80(H(a, 0x6C)) * s) >> 8;
+    return 1;
+}
 
 INCLUDE_ASM("asm/a04/nonmatchings/a04", func_8012EE00);
 
