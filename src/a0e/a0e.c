@@ -2816,7 +2816,229 @@ void f_UpdateWaterEvilPigProjectileAttack(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a0e/nonmatchings/a0e", f_UpdateWaterEvilPigSpinningLeapAttack);
+typedef struct {
+    u16 lo;
+    s16 hi;
+} SpinHalf;
+static inline void spin_launch(u8 *p)
+{
+    H(p, 0x4A) = -0x4000;
+    p[6]++;
+    func_80041AC0(p);
+}
+
+void f_UpdateWaterEvilPigSpinningLeapAttack(u8 *a)
+{
+    SpinHalf v[3];
+    s32 g;
+    s32 k1;
+    s32 res;
+
+    if (D_800BF809 != 0) {
+        return;
+    }
+    switch (a[6]) {
+    case 0:
+        if (func_80077768((s16)func_800782B0(a + 0x2C, D_1F800160_71b4, D_1F800164_d75f), H(a, 0x60), 0) != 0) {
+            a[0xBE] = 1;
+        } else {
+            a[0xBE] = 0;
+        }
+        a[7] = 0;
+        a[0xBF] = 0;
+        a[6]++;
+    case 1:
+        if (f_TestTombaOverlapsEvilPig(a) != 0) {
+            a[0] = 2;
+            func_80041768(a, 3, 4);
+            f_SelectNextEvilPigAttack(a);
+            a[5] = 1;
+            a[6] = 1;
+            a[7] = 0;
+            break;
+        }
+        if (a[0xBE] == 0) {
+            g = U(a, 0x60);
+        } else {
+            g = U(a, 0x60) + 0x800;
+        }
+        k1 = g & 0xFFF;
+        H(a, 0x56) = func_800776F8(k1, H(a, 0x56), 0x100);
+        if (H(a, 0x56) == k1) {
+            func_80041768(a, 0xD, 5);
+            H(a, 0x50) = 0;
+            a[6]++;
+        }
+        break;
+    case 2:
+        H(a, 0x50) += 0x10;
+        if (H(a, 0x50) > 0x300) {
+            H(a, 0x50) = 0x300;
+            a[0xBF] = 1;
+            a[6]++;
+        }
+        H(a, 0x40) = 0x1E;
+        H(a, 0x42) = 0x20;
+        U(a, 0x56) += U(a, 0x50);
+        break;
+    case 3:
+        if (--H(a, 0x40) == 0) {
+            f_SpawnWaterEvilPigSprayActor(a, 0);
+            H(a, 0x40) = 0x1E;
+        }
+        if (--H(a, 0x42) == 0) {
+            f_SpawnWaterEvilPigSprayActor(a, 1);
+            H(a, 0x42) = 0x20;
+        }
+        MEMBER_AT(u16, a, 0x56) += U(a, 0x50);
+        if (func_80077768((s16)func_800782B0(a + 0x2C, D_1F800160_71b4, D_1F800164_d75f), H(a, 0x60), 0) != 0) {
+            a[0xBE] = 1;
+            H(a, 0x44) = -0x1400;
+        } else {
+            a[0xBE] = 0;
+            H(a, 0x44) = 0x1400;
+        }
+        spin_launch(a);
+        func_80074590(0xF, 0xC, -0x14);
+        break;
+    case 4:
+        if (--H(a, 0x40) == 0) {
+            f_SpawnWaterEvilPigSprayActor(a, 0);
+            H(a, 0x40) = 0x1E;
+        }
+        if (--H(a, 0x42) == 0) {
+            f_SpawnWaterEvilPigSprayActor(a, 1);
+            H(a, 0x42) = 0x20;
+        }
+        U(a, 0x56) += U(a, 0x50);
+        func_80041A1C(a, 1);
+        if (a[0x5F] == 0) {
+            s16 h = (H(a, 0x86) - H(a, 0x84)) / 2;
+            s16 q = H(a, 0x84) / 2;
+            s16 d = U(a, 0x80);
+            s16 ang;
+            if (a[0xBE] == 0) {
+                ang = U(a, 0x60);
+            } else {
+                ang = U(a, 0x60) + 0x800;
+            }
+            if (func_80045CAC(a, d, h, ang) != 0 || func_80045CAC(a, d, (s16)-q, ang) != 0) {
+                a[0x5F] = a[0xBE] + 2;
+            }
+        }
+        func_80041AC0(a);
+        H(a, 0x4A) += 0x360;
+        if (H(a, 0x4A) > 0) {
+            a[6]++;
+            func_80074590(9, 5, -0xF);
+        }
+        W(a, 0x30) += H(a, 0x4A) << 8;
+        break;
+    case 5:
+        if (--H(a, 0x40) == 0) {
+            f_SpawnWaterEvilPigSprayActor(a, 0);
+            H(a, 0x40) = 0x1E;
+        }
+        if (--H(a, 0x42) == 0) {
+            f_SpawnWaterEvilPigSprayActor(a, 1);
+            H(a, 0x42) = 0x20;
+        }
+        U(a, 0x56) += U(a, 0x50);
+        func_80041A1C(a, 1);
+        if (a[0x5F] == 0) {
+            s16 h = (H(a, 0x86) - H(a, 0x84)) / 2;
+            s16 q = H(a, 0x84) / 2;
+            s16 d = U(a, 0x80);
+            s16 ang;
+            if (a[0xBE] == 0) {
+                ang = U(a, 0x60);
+            } else {
+                ang = U(a, 0x60) + 0x800;
+            }
+            if (func_80045CAC(a, d, h, ang) != 0 || func_80045CAC(a, d, (s16)-q, ang) != 0) {
+                a[0x5F] = a[0xBE] + 2;
+            }
+        }
+        func_80041AC0(a);
+        H(a, 0x4A) += 0x360;
+        if (H(a, 0x4A) > 0x4000) {
+            H(a, 0x4A) = 0x4000;
+        }
+        W(a, 0x30) += H(a, 0x4A) << 8;
+        if (a[0x29] == 0) {
+            s16 ang;
+            s32 hh;
+            u8 r;
+            if (a[0xBE] == 0) {
+                ang = U(a, 0x60);
+            } else {
+                ang = U(a, 0x60) + 0x800;
+            }
+            hh = U(a, 0x86) - U(a, 0x84) + 0x50;
+            a[0x29] = func_800455C0(a, 0, (s16)hh, ang);
+            r = a[0x29];
+            if (r == 0) {
+                res = a[0x29];
+                goto test;
+            }
+            {
+                if (r == 2) {
+                    v[0].hi = U(a, 0x2E);
+                    v[1].hi = U(a, 0x32) + hh;
+                    v[2].hi = U(a, 0x36);
+                    func_80074590(7, -3, 0);
+                    func_8003116C(0xF04, v, -0x1E);
+                }
+                a[0x29] |= 0x80;
+            }
+        }
+        res = a[0x29];
+    test:
+        if (res != 0) {
+            a[6]++;
+        }
+        break;
+    case 6:
+        if (--H(a, 0x40) == 0) {
+            f_SpawnWaterEvilPigSprayActor(a, 0);
+            H(a, 0x40) = 0x1E;
+        }
+        if (--H(a, 0x42) == 0) {
+            f_SpawnWaterEvilPigSprayActor(a, 1);
+            H(a, 0x42) = 0x20;
+        }
+        U(a, 0x56) += U(a, 0x50);
+        if (++a[7] < 6) {
+            a[6] = 3;
+        } else {
+            a[7] = 0;
+            a[0xBF] = 0;
+            a[6]++;
+        }
+        break;
+    case 7:
+        U(a, 0x56) += U(a, 0x50);
+        H(a, 0x50) -= 0x20;
+        if (H(a, 0x50) < 0) {
+            H(a, 0x50) = 0;
+            a[6]++;
+            func_80041768(a, 0xA, 6);
+            H(a, 0x40) = 0x3C;
+        }
+        break;
+    case 8:
+        if (--H(a, 0x40) == 0) {
+            if (H(a, 0x64) != 2) {
+                a[5] = 0;
+                a[6] = 0;
+            } else {
+                a[6] = 0;
+            }
+            H(a, 0x64) = 0;
+        }
+        break;
+    }
+}
 
 extern u8 D_800ECF58_742e[];
 extern u8 D_8011AEB8[];
