@@ -2876,7 +2876,67 @@ void func_80114770(u8 *a)
     } while (i < 0x1E);
 }
 
-INCLUDE_ASM("asm/a07/nonmatchings/a07", func_8011490C);
+extern u8 D_80132DB0[];
+static inline s16 inl_get(u8 *a) {
+    return (func_80083E80((u32)W_d1fb(a, 0x54) >> 2) >> 8) + 1;
+}
+
+void func_8011490C(u8 *a) {
+    u8 *q = a + 0x50;
+    s32 k;
+    s32 ang;
+    u8 old;
+    s32 w;
+    u16 dz;
+    u16 m;
+    s16 t;
+    s32 t2;
+    switch (a[4]) {
+    case 0:
+        W_d1fb(a, 0x3C) = (s32)D_80132DB0;
+        H(a, 0x32) = -4;
+        H(a, 0x2C) = 0x222E;
+        H(a, 0x2E) = -0xA00;
+        W_d1fb(a, 0x48) = 0;
+        W_d1fb(a, 0x4C) = 0;
+        H(a, 0x44) = 0;
+        W_d1fb(a, 0x54) = 0;
+        a[0x29] = 0;
+        H(a, 0x30) = 0x277E;
+        k = func_8009A450();
+        ang = k;
+        k = (func_8009A450() & 3) + 1;
+        H(q, 0xA) = (func_80083F50((s16)ang) * k) >> 12;
+        H(q, 0xC) = (func_80083E80((s16)ang) * k) >> 12;
+        a[4] = 1;
+        a[5] = 0x30;
+    case 1:
+        old = a[5];
+        a[5] = old + 0xFF;
+        if (old == 0) {
+            a[4] = 2;
+            break;
+        }
+        UH(a, 0x2C) += UH(q, 0xA);
+        w = W_d1fb(a, 0x54);
+        dz = UH(q, 0xC);
+        m = D_1F80017C;
+        W_d1fb(a, 0x54) = w + 0x40;
+        __asm__ volatile("");
+        UH(a, 0x30) += dz;
+        if ((m & 3) == 0) {
+            UH(a, 0x44) = (UH(a, 0x44) + 1) & 0xF;
+        }
+        t = inl_get(a);
+        W_d1fb(a, 0x50) = (t << 16) | (t | 0x1000);
+        func_8002B278(a);
+        break;
+    case 2:
+    case 3:
+        func_8007A624(a);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/a07/nonmatchings/a07", func_80114ADC);
 
