@@ -1274,9 +1274,74 @@ void func_8010E7C0(u8 *a) {
     }
 }
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_8010EA88);
-
 extern u8 *D_800F2738;
+
+void func_8010EA88(void) {
+    u8 *a;
+    u8 *b;
+    u8 **p;
+    s32 r;
+    s32 q;
+
+    if (D_1F800144_138c == 0) return;
+    for (a = D_800F2738; a != 0; a = *(u8 **)(a + 0x24)) {
+        if (!(a[0] & 1)) continue;
+        if (a[0x2B] != 0) continue;
+        p = D_1F80013C;
+        for (D_1F800182 = *(u8 *)&D_1F800144_138c; D_1F800182 != 0;) {
+            b = *p;
+            D_1F800182--;
+            p++;
+            if (!(b[0] & 1)) continue;
+            switch (b[2]) {
+            case 8:
+                func_80021394(a, b, 0x100);
+                break;
+            case 0x5F:
+                if (b[0xBF] != 0) break;
+                if (b[3] & 0x80) {
+                    if (func_80022F04(a, b) == 0) break;
+                    r = func_8001E860(a, b, 0, 0);
+                    b[0x47] = 1;
+                    if (r & 0x80) break;
+                    goto zero;
+                } else {
+                    if (func_80022E04(a, b, *(s32 *)(b + 0xD4)) != 0) {
+                        if (!(func_8001E860(a, b, *(s32 *)(b + 0xD4), 0) & 0x80)) {
+                            D_1F800182 = 0;
+                        }
+                    }
+                    if (b[0x5E] == 0) break;
+                    if (func_80022E04(a, b, *(s32 *)(b + 0xC0)) == 0) break;
+                    if (func_8001DC9C(a, b, *(s32 *)(b + 0xC0), 0) & 0x80) break;
+                }
+            zero:
+                D_1F800182 = 0;
+                break;
+            case 0x60:
+                if (func_80022F04(a, b) == 0) break;
+                q = func_8001E860(a, b, 0, 0x400);
+                if (q & 0x10) goto zero;
+                if (!(q & 0x80)) D_1F800182 = 0;
+                b[0x2B] = (a[0x46] & 1) + 2;
+                break;
+            case 0x5B:
+                func_80021F34(a, b);
+                break;
+            case 0x5E:
+                if (b[0x5E] == 0) func_8002192C(a, b, 0);
+                break;
+            case 0x5C:
+                func_8002192C(a, b, 1);
+                break;
+            case 0x50:
+                func_80021DF4(a, b);
+                break;
+            }
+        }
+    }
+}
+
 #define SP_CNT D_1F800182
 
 void func_8010ED98(void) {
