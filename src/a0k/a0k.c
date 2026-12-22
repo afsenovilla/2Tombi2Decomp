@@ -2806,9 +2806,57 @@ void f_UpdateTinyMouseRewardHintPresentation(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a0k/nonmatchings/a0k", f_UpdateTinyMouseLinkedCutsceneProp);
-
+#define S(p, o) (*(s16 *)((u8 *)(p) + (o)))
 extern u8 D_800BFA28;
+
+void f_UpdateTinyMouseLinkedCutsceneProp(u8 *a) {
+    u8 *t = D_800E7E80;
+    u8 *l = *(u8 **)(a + 0x10);
+    switch (a[5]) {
+    case 0:
+        func_8004BD64(a, 0, W(t, 0xDC), W(t, 0xD0), 0);
+        U(a, 0x32) -= 0x3C;
+        if (D_800BFA28 >= 5) {
+            a[5]++;
+        }
+        break;
+    case 1:
+        func_8004BD64(a, 0, W(l, 0xD8), W(l, 0xCC), 0);
+        U(a, 0x32) -= 0x14;
+        if (D_800BFA28 >= 6) {
+            S(a, 0x56) = -0x400;
+            S(a, 0x54) = 0x200;
+            a[5]++;
+        }
+        break;
+    case 2:
+        func_8004BD64(a, 0, W(l, 0xD8), W(l, 0xCC), 0);
+        U(a, 0x32) -= 0x14;
+        if (D_800BFA28 >= 7) {
+            S(a, 0x4A) = -0x2000;
+            S(a, 0x50) = 0x80;
+            S(a, 0x60) = 0;
+            a[5]++;
+        }
+        break;
+    case 3:
+        if (D_800BFA28 >= 8) {
+            a[4] = 3;
+        }
+        U(a, 0x36) -= 0xA;
+        U(a, 0x54) += 0x40;
+        W(a, 0x30) += S(a, 0x4A) << 8;
+        U(a, 0x4A) += U(a, 0x50);
+        if (++S(a, 0x60) == 4) {
+            func_80074590(0x2A, 0xE, 0);
+            func_80074590(0xF, 3, 0);
+        }
+        break;
+    }
+    a[1] = 1;
+    func_800517F8(a);
+}
+
 extern void *D_800ECF80;
 extern u8 D_8011FC38[];
 extern s8 *D_800ECF58[];
