@@ -10753,7 +10753,107 @@ void f_RunGiantFishCutsceneMode7Motion(u8 *a) {
 
 INCLUDE_ASM("asm/a08/nonmatchings/a08", f_RunTabooFruitPedestalSequence);
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", f_RunCrystalPanelWaterTankInstallation);
+static inline u8 *f39_t(void) {
+    return D_800E7E80;
+}
+
+void f_RunCrystalPanelWaterTankInstallation(u8 *a) {
+    u8 *g;
+    u8 *p;
+    s16 *q;
+    u8 *p1;
+    u8 *g2;
+    u8 *t;
+
+    if (D_800BF816 == 0) {
+        a[4] = 3;
+        return;
+    }
+    switch (a[5]) {
+    case 0:
+        g = (u8 *)&D_800BF870;
+        if (g[0x1CF] & 1) {
+            p1 = (u8 *)W_bd21(a,0x10);
+            if (p1 != 0) p1[4] = 2;
+            a[5]++;
+            break;
+        }
+        if (H(a,0x40) != 0) H(a,0x40)--;
+        switch (a[6]) {
+        case 0:
+            if (!(g[0x1CF] & 0x80)) break;
+            if (H(a,0x40) == 0) {
+                func_8004ED94(0x6C, 0x41);
+                H(a,0x40) = 0x5A;
+            }
+            p = func_800312D4(0x90D, a + 0x2C, -0x14);
+            if (p == 0) break;
+            q = (s16 *)(p + 0x50);
+            q[0] = HU(a,0x2E);
+            q[1] = HU(a,0x32) + 0x96;
+            q[2] = HU(a,0x36);
+            W_bd21(a,0x10) = (s32)p;
+            a[6]++;
+            break;
+        case 1:
+            if (g[0x1CF] & 0x80) break;
+            p = (u8 *)W_bd21(a,0x10); p[4] = 2;
+            W_bd21(a,0x10) = 0;
+            a[6] = 0;
+            break;
+        }
+        break;
+    case 1:
+        a[1] = 1;
+        if (D_800BFA3F & 2) {
+            func_800440E4(D_800E7E80, 0x8098, 4);
+            a[0xD] |= 4;
+            ((u8 *)W_bd21(a,0xC0))[0x3F] = 0xF6;
+            func_8004D604(0x9F, 1);
+            H(a,0x40) = 0xF;
+            a[5]++;
+        }
+        func_8004BD64(a, 0, W_bd21(f39_t(),0xDC), W_bd21(f39_t(),0xD0), 0);
+        break;
+    case 2:
+        a[1] = 1;
+        if (--H(a,0x40) == 0) a[5]++;
+        func_8004BD64(a, 0, W_bd21(f39_t(),0xDC), W_bd21(f39_t(),0xD0), 0);
+        H(a,0x2E) -= 0x23;
+        H(a,0x32) -= 0x1E;
+        break;
+    case 3:
+        a[1] = 1;
+        H(a,0x40) = 0x1E;
+        H(a,0x50) = -0x3000;
+        H(a,0x48) = ((0x2E6D - H(a,0x2E)) << 8) / 30;
+        H(a,0x4A) = ((-0xEC0 - H(a,0x32)) << 8) / 30;
+        H(a,0x4C) = ((0x168E - H(a,0x36)) << 8) / 30;
+        a[5]++;
+        break;
+    case 4:
+        a[1] = 1;
+        W_bd21(a,0x2C) += H(a,0x48) << 8;
+        W_bd21(a,0x30) += H(a,0x4A) << 8;
+        W_bd21(a,0x34) += H(a,0x4C) << 8;
+        W_bd21(a,0x30) += H(a,0x50) << 8;
+        H(a,0x50) += 0x340;
+        if (--H(a,0x40) == 0) {
+            func_80074590(0x2C, 0xE, 0);
+            g2 = (u8 *)&D_800BF870;
+            g2[0x1CF] |= 4;
+            H(a,0x2E) = 0x2E6D;
+            H(a,0x32) = -0xEC0;
+            H(a,0x36) = 0x168E;
+            a[5] = 10;
+        }
+        break;
+    case 10:
+        func_8007778C(a);
+        break;
+    }
+    if (a[1] != 0) func_800517F8(a);
+}
 
 void f_RunRaftGuyCutscenePropDeparture(u8 *a) {
     s16 ang;
