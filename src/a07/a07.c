@@ -9558,10 +9558,167 @@ void f_UpdateCircusBridgeGearNpcPreSeesawDialogue(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a07/nonmatchings/a07", f_RunCircusBridgeGearNpcStage12Handoff);
+extern s16 D_800E7EEA;
+extern void *D_800BF860;
+extern s32 D_800BF850;
+extern u8 D_1F8000DC[];
+extern u8 D_80133D7C[];
+extern u8 D_8013F730[];
+extern u8 D_80133D64[];
+extern u8 D_80133D70[];
+extern u8 D_80133E94[];
+
+void f_RunCircusBridgeGearNpcStage12Handoff(u8 *a) {
+    s32 one = 1;
+    s32 s;
+
+    switch (a[5]) {
+    case 0:
+        H(a, 0x2E) = 0x157C;
+        H(a, 0x32) = -0xD0C;
+        H(a, 0x36) = 0x2EE0;
+        H(a, 0x56) = 0x400;
+        a[0x7B] = 0x31;
+        func_80041718(a, 0x31, 0);
+        a[5]++;
+    case 1:
+        {
+            u8 *g = D_800BF808;
+            if (g[0xE] == 0) return;
+            if (g[0xF] != 7) return;
+        }
+        if (func_8007778C(a) == 0) return;
+        s = a[0x2B];
+        if (s == 3) {
+            f_BeginCircusInteractionForResolvedState(s);
+            {
+            u8 *g = (u8 *)&D_800BF870;
+            if (g[0x68] == 0xFF) {
+                g[0x1D5] |= 1;
+                func_80040D68(a, D_80133D7C);
+                a[5] = s;
+            } else {
+                func_80040D68(a, D_8013F730);
+                a[5] = 2;
+            }
+            }
+            a[6] = 0;
+            a[0x70] = 2;
+        }
+        break;
+    case 2:
+        a[1] = one;
+        func_80077E7C(a);
+        switch (a[6]) {
+        case 0:
+            if (a[0x70] == 0xFF) {
+                a[6] = one;
+            }
+            break;
+        case 1:
+            if (func_80041438(a, 0x400, 0x100) != 0) {
+                a[5] = 0;
+            }
+            break;
+        }
+        break;
+    case 3:
+        switch (a[6]) {
+        case 0:
+            a[1] = 1;
+            func_80077E7C(a);
+            if (a[0x70] == 0xFF) {
+                H(a, 0x40) = 0;
+                func_80041718(a, 0x30, 4);
+                D_800BF860 = a;
+                {
+                    u8 *g = D_800E7E80;
+                    g[5] = 0x21;
+                    g[6] = 0;
+                }
+                a[6]++;
+            }
+            break;
+        case 1:
+            a[1] = 1;
+            func_80077E7C(a);
+            if (++H(a, 0x40) >= 0x2D) {
+                D_800BF850 = 1;
+                D_800E7EEA = 0x2007;
+                a[7] = 0;
+                a[6]++;
+            }
+            break;
+        case 2:
+            a[1] = 1;
+            func_80077E7C(a);
+            switch (a[7]) {
+            case 0:
+                if (D_800BF80F == 2) {
+                    D_800E7EEA = 0;
+                    a[7]++;
+                }
+                break;
+            case 1:
+                if (D_800BF80F == 1) {
+                    D_800E8008[0x64] = 7;
+                    func_8006CBD0(D_800E8008, D_80133D64);
+                    a[6]++;
+                }
+                break;
+            }
+            break;
+        case 3:
+            if (D_800BF80F == 0) {
+                D_800BF9D6 = 0xC;
+                a[6]++;
+            }
+            break;
+        case 4:
+            if (D_800BF9D6 == 0xD) {
+                H(a, 0x40) = 0;
+                a[6]++;
+            }
+            break;
+        case 5:
+            if (++H(a, 0x40) >= 0x1F) {
+                u8 *e = D_800E8008;
+                e[0x64] = 7;
+                func_8006CBA8(D_1F8000DC);
+                func_8006CC1C(e, D_80133D70, 0x18);
+                a[6]++;
+            }
+            break;
+        case 6:
+            if (func_8006CDCC(D_800E8008) == 1) {
+                {
+                    u8 *g = D_800E7E80;
+                    H(g, 0x2E) = 0x15E0;
+                    H(g, 0x36) = 0x2D26;
+                }
+                func_80040D68(a, D_80133E94);
+                a[0x70] = 2;
+                a[6]++;
+            }
+            break;
+        case 7:
+            D_800E7E81 = 1;
+            if (a[0x70] == 0xFF) {
+                D_800BF9D6 = 0xE;
+                D_800BF850 = 0;
+                a[0x5E] = 2;
+                a[6] = 0;
+                a[5] = 0;
+            }
+            break;
+        }
+        break;
+    }
+    func_80041098(a);
+    func_8004190C(a);
+}
 
 extern s8 D_800BF808_c1f7[];
-extern u8 D_8013F730[];
 extern u8 D_80133EBC[];
 extern u8 D_80133ED4[];
 void f_UpdateCircusBridgeGearNpcPostHandoffDialogue(u8 *a) {
@@ -9884,7 +10041,6 @@ void func_80120FD4(u8 *a) {
     func_8004190C(a);
 }
 
-extern s16 D_800E7EEA;
 extern u8 D_80134030[];
 extern u8 D_801340D4[];
 void func_801211B0(u8 *a)
@@ -13427,7 +13583,6 @@ s32 func_80129B68(u8 *a) {
     return 0;
 }
 
-extern void *D_800BF860;
 s32 func_80129BF4(void *arg0) {
     M2C_FIELD(arg0, s16 *, 0x40) = 1;
     D_800BF860 = arg0;
@@ -14054,7 +14209,6 @@ void f_InitializeTriangleGearRewardActor(u8 *a)
 }
 
 extern u8 D_801361D8[];
-extern u8 D_1F8000DC[];
 void f_UpdateTriangleGearRewardPresentation(u8 *a)
 {
     u8 *p;
