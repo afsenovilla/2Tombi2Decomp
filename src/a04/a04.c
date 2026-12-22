@@ -9323,7 +9323,43 @@ s32 func_80124A08(u8 *a) {
 
 INCLUDE_ASM("asm/a04/nonmatchings/a04", func_80124BD0);
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", func_80124E18);
+extern s16 D_800E7FFE;
+extern u16 D_1F800160_3621;
+extern u16 D_1F800164_7d8c;
+static inline s16 inl_4e18(u8 *a) {
+    u8 *q = a + 0x60;
+    s8 r;
+    s16 res;
+
+    r = (u32)((*(u16 *)(a + 0x60) - func_800782B0(a + 0x2C, (s16)D_1F800160_3621, (s16)D_1F800164_7d8c) + 0x400) & 0xFFF) > 0x800;
+    res = 0;
+    if (*(u16 *)(q + 2) & 1) {
+        if (!r) goto one;
+    } else {
+        if (r) {
+        one:
+            res = 1;
+        }
+    }
+    return res;
+}
+
+s32 func_80124E18(u8 *a) {
+    s16 t;
+    func_80124A08(a);
+    if (D_800E7FFE & 0x8200) {
+        t = 0;
+    } else {
+        t = inl_4e18(a);
+    }
+    if (t != 0) {
+        a[6]++;
+    } else {
+        a[6] += 2;
+    }
+    a[7] = 0;
+    return t;
+}
 
 INCLUDE_ASM("asm/a04/nonmatchings/a04", func_80124F04);
 
@@ -9685,8 +9721,6 @@ void f_UpdateSeaAnemoneFreezeSequence(u8 *a) {
     }
 }
 
-extern u16 D_1F800160_3621;
-extern u16 D_1F800164_7d8c;
 s32 func_80128BEC(u8 *a, s32 mode) {
     u8 *p = D_800E7E80;
     s16 dx, dz;
@@ -10803,7 +10837,6 @@ void func_8012E6A4(u8 *a) {
 
 INCLUDE_ASM("asm/a04/nonmatchings/a04", func_8012E87C);
 
-extern s16 D_800E7FFE;
 void func_8012F41C(u8 *a, s32 anim, s32 blend);
 void func_8012F690();
 void func_8012E9EC(u8 *a)
