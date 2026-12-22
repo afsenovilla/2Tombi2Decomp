@@ -12836,7 +12836,46 @@ void f_UpdateBigIcePigPlaneTurn(u8 *a) {
     }
 }
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", f_AimBigIcePigIceProjectile);
+s32 f_AimBigIcePigIceProjectile(u8 *a) {
+    u8 *e = *(u8 **)(a + 0x10);
+    s16 dx;
+    s16 dz;
+    s16 d;
+    u16 z;
+    s32 r;
+    u16 t;
+    H(e, 0x48) = func_80083F50(H(a, 0x56)) >> 4;
+    H(e, 0x4C) = -func_80083E80(H(a, 0x56)) >> 4;
+    H(e, 0x60) = -0x1800;
+    z = D_1F800164_7d8c;
+    H(e, 0x62) = 0x380;
+    if (func_80077768(func_80085690(-(s16)(z - UH(a, 0x36)), (s16)(D_1F800160_3621 - UH(a, 0x2E))) & 0xFFF, H(a, 0x60), 0) == a[0xBE]) {
+        dx = D_1F800160_3621 - UH(e, 0x2E);
+        dz = D_1F800164_7d8c - UH(e, 0x36);
+        d = func_80084080(dx * dx + dz * dz);
+        H(e, 0x4A) = -func_80083E80(-func_80085690((s16)(D_1F800162_b816 - UH(e, 0x32)), d)) >> 4;
+        if (H(e, 0x4A) >= 0xB4 && (func_8009A450() & 7)) {
+            UH(e, 0x4A) <<= 1;
+            H(e, 0x48) >>= 2;
+            H(e, 0x4C) >>= 2;
+        } else {
+            r = func_8009A450();
+            t = UH(e, 0x4A) - 0x46;
+            UH(e, 0x4A) = t + (r & 0xFF);
+        }
+        if (H(e, 0x4A) >= 0x80) {
+            H(a, 0x66) = 2;
+        } else {
+            H(a, 0x66) = 1;
+        }
+    } else {
+        H(e, 0x4A) = 0;
+        H(a, 0x66) = 1;
+    }
+    func_80074590(0x8E, 0, 0);
+    H(e, 0x44) = 0x3400;
+    return H(a, 0x66);
+}
 
 INCLUDE_ASM("asm/a04/nonmatchings/a04", f_UpdateBigIcePigProjectileAttack);
 
