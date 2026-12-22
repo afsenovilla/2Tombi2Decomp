@@ -318,7 +318,74 @@ void func_8010AFFC(u8 *a, u8 *b) {
     }
 }
 
-INCLUDE_ASM("asm/a07/nonmatchings/a07", func_8010B1E0);
+typedef struct { u8 p[6]; u8 f6; u8 q[0x73]; s16 f7A; s16 f7C; s16 f7E; } TS1e0;
+extern TS1e0 D_800E7E80_199f;
+
+void func_8010B1E0(u8 *a, u8 *b) {
+    s16 ex;
+    s16 ez;
+    s16 dx;
+    s16 dz;
+    s16 sx;
+    s16 sz;
+    s16 rx;
+    s16 rz;
+    s16 ox;
+    s16 oz;
+    u16 k;
+    s16 j;
+    if (D_1F800137 != 0) {
+        return;
+    }
+    if ((u16)(UH(a, 0x84) + (UH(a, 0x32) - UH(b, 0x32) + 200)) > H(a, 0x86) + 400) {
+        return;
+    }
+    k = UH(a, 0x80);
+    j = H(a, 0x82);
+    ex = UH(a, 0x2E) - UH(b, 0x2E);
+    dx = ex;
+    sx = UH(b, 0x80) + k;
+    rx = sx;
+    if ((u16)(ex + sx) > H(b, 0x82) + j) {
+        return;
+    }
+    ez = UH(a, 0x36) - UH(b, 0x36);
+    dz = ez;
+    sz = UH(b, 0x84) + k;
+    rz = sz;
+    if ((u16)(ez + sz) > H(b, 0x86) + j) {
+        return;
+    }
+    ox = sx;
+    if (ex < 0) {
+        dx = -ex;
+        rx = -sx;
+    }
+    oz = sz;
+    if (ez < 0) {
+        dz = -ez;
+        rz = -sz;
+    }
+    if (a[3] == 0 && sz >= 250 && rz < 0) {
+        u8 *g;
+        if (a[0xBF] == 0) {
+            return;
+        }
+        *(u8 **)(a + 0x10) = b;
+        D_1F800137 = 2;
+        g = (u8 *)&D_800E7E80_199f;
+        H(g, 0x7A) = UH(b, 0x2E);
+        H(g, 0x7E) = UH(b, 0x36) - 250;
+        g[6] = 1;
+        return;
+    }
+    D_1F80009C_baed = func_80085690(-dz, dx) & 0xFFF;
+    if (ox - dx < oz - dz) {
+        H(a, 0x2E) = UH(b, 0x2E) + rx;
+    } else {
+        H(a, 0x36) = UH(b, 0x36) + rz;
+    }
+}
 
 void func_8010B3F8(u8 *a, u8 *b) {
     s32 t;
