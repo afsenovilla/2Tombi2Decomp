@@ -12529,7 +12529,90 @@ void func_8012E7A8(u8 *a) {
     }
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_8012E984);
+extern s16 *D_80148C38[];
+#define PT_136b() pt = D_80148C38[a[3] - 3]; pt += H(a, 0x40) * 3
+
+void func_8012E984(u8 *a) {
+    s32 x;
+    s32 y;
+    s32 z;
+    s16 *pt;
+    s32 r;
+    u8 *g;
+    u8 *g2;
+
+    if (D_800BFA22 >= 0x29) {
+        a[5] = 4;
+        a[6] = 0;
+        return;
+    }
+    switch (a[6]) {
+    case 0:
+        if ((u32)(a[3] - 6) < 3) {
+            H(a, 0x40) = 0x3C;
+        } else {
+            H(a, 0x40) = 0;
+            a[0x5F] = 0;
+        }
+        H(a, 0x4E) = 0x20;
+        a[6]++;
+    case 1:
+        PT_136b();
+        g = D_800BF808_1760;
+        x = H(g, 8) - pt[0];
+        y = H(g, 0xA) + pt[1];
+        z = H(g, 0xC) + pt[2];
+        if (a[0x5F] & 1) {
+            if (++H(a, 0x40) >= 0x78) {
+                H(a, 0x40) = 0;
+            }
+            PT_136b();
+            x += H(g, 8) - pt[0];
+            x /= 2;
+            y += H(g, 0xA) + pt[1];
+            y /= 2;
+            z += H(g, 0xC) + pt[2];
+            z /= 2;
+            if (!(H(a, 0x40) & 7)) {
+                H(a, 0x42) = func_800782B0(a + 0x2C, (s16)x, (s16)z) & 0xFFF;
+            }
+        }
+        a[0x5F]++;
+        if (D_800BFA22 >= 0x28) {
+            H(a, 0x4E) = 0x40;
+            a[6]++;
+        }
+        goto setpos;
+    case 2:
+        PT_136b();
+        g2 = D_800BF808_1760;
+        x = H(g2, 8) - pt[0];
+        y = H(g2, 0xA) + pt[1];
+        z = H(g2, 0xC) + pt[2];
+        if (++H(a, 0x40) >= 0x78) {
+            H(a, 0x40) = 0;
+        }
+        if (!(H(a, 0x40) & 7)) {
+            H(a, 0x42) = func_800782B0(a + 0x2C, (s16)x, (s16)z) & 0xFFF;
+        }
+    setpos:
+        H(a, 0x2E) = x;
+        H(a, 0x32) = y;
+        H(a, 0x36) = z;
+        break;
+    }
+    H(a, 0x56) = func_800776F8(H(a, 0x42), H(a, 0x56), H(a, 0x4E));
+    if (a[3] == 3 && !(D_1F80017C_0fe7 & 7)) {
+        r = func_8009A450() % 3;
+        if (r == 0) {
+            func_80074590(0x8F, -0x14, -0x1E);
+        } else if (r == 1) {
+            func_80074590(0x8F, -0x10, -0x1E);
+        } else {
+            func_80074590(0x8F, -0xC, -0x1E);
+        }
+    }
+}
 
 u8 *f_SpawnTreasureHouseGuardQuestActor();
 static inline void setmove3(u8 *a, s32 x, s32 y, s32 z, s16 n) {
