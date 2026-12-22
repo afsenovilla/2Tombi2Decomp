@@ -13892,7 +13892,91 @@ void f_UpdateKujaraWashingTargetOscillation(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", f_UpdateKujaraWashingTargetAnimation);
+extern s32 D_800BF9C8;
+extern u32 D_800BF858_4bb0;
+extern u16 D_8013F218[][2];
+extern s16 D_8013F208[];
+extern s16 D_8013F210[];
+static inline s32 anim_vis(u8 *a) {
+    s32 r = 0;
+    s32 t = a[3];
+    if (t == 2) {
+        r = 1;
+    } else if (t == 3) {
+        if (D_800BF9C9 & 4) r = 1;
+    } else if (t == 5) {
+        if ((D_800BF9C8 & 0xC00) == 0xC00) r = 1;
+    }
+    return r && D_800BF80F == 0;
+}
+
+void f_UpdateKujaraWashingTargetAnimation(u8 *a) {
+    s32 n;
+    s32 r;
+
+    if (a[3] < 2 || a[3] == 4) return;
+    n = D_800BF9CA;
+    if (n >= 6) n = 5;
+    switch (a[7]) {
+    case 0:
+        if (D_800BF858_4bb0 < 0x5A) {
+            a[7] = 5;
+            break;
+        }
+        if (--H(a, 0x40) == 0) {
+            H(a, 0x66) = 4;
+            H(a, 0xE) = 0;
+            a[7]++;
+            if (anim_vis(a)) func_80074590(0x87, 0, 0);
+        }
+        break;
+    case 1:
+        if (--H(a, 0x66) == 0) {
+            func_80051B04(W(a, 0xC8), 0xC, D_8013F208[H(a, 0xE)]);
+            if (++H(a, 0xE) == 3) {
+                H(a, 0xE) = 0;
+                a[7]++;
+                H(a, 0x40) = D_8013F218[n][1] * U(a, 0x64);
+                a[0x5E] = 0;
+            } else {
+                H(a, 0x66) = 4;
+            }
+        }
+        break;
+    case 2:
+        if (--H(a, 0x40) == 0 || D_800BF858_4bb0 < 0x5A) {
+            H(a, 0x66) = 4;
+            a[7]++;
+            if (anim_vis(a)) func_80074590(0x86, 0, 0);
+        }
+        break;
+    case 3:
+        if (--H(a, 0x66) == 0) {
+            func_80051B04(W(a, 0xC8), 0xC, D_8013F210[H(a, 0xE)]);
+            H(a, 0xE)++;
+            if (H(a, 0xE) == 3) {
+                H(a, 0xE) = 0;
+                H(a, 0x40) = D_8013F218[n][0] * U(a, 0x64);
+                r = 0;
+                if ((u32)(a[3] - 1) < 2) r = D_800BF9CA & 1;
+                if (r == 0) goto c5;
+                a[7]++;
+            } else if (H(a, 0xE) == 1) {
+                a[0x5E] = 1;
+                H(a, 0x66) = 4;
+            } else {
+                H(a, 0x66) = 4;
+            }
+        }
+        break;
+    case 4:
+    c5:
+        a[7] = 0;
+        break;
+    case 5:
+        break;
+    }
+}
 
 void f_RunKujaraWashingTargetCompletionSequence(u8 *a) {
     s16 pos[6];
@@ -13956,8 +14040,6 @@ void f_RunKujaraWashingTargetCompletionSequence(u8 *a) {
     }
 }
 
-extern u16 D_8013F218[][2];
-extern s16 D_8013F208[];
 
 void f_UpdateKujaraWashingTargetBehavior(u8 *a) {
     s32 one = 1;
