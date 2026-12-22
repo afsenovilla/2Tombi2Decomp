@@ -7904,7 +7904,110 @@ void func_8011E4C4(u8 *a) {
     a[0x5F] = 0;
 }
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8011E870);
+void func_8011E870(u8 *a) {
+    s32 one = 1;
+    s32 t;
+    switch (a[4]) {
+    case 0:
+        W(a, 0x7C) = (s32)D_80142108;
+        H(a, 0x80) = 0x60;
+        H(a, 0x82) = 0xC0;
+        H(a, 0x84) = 0x40;
+        a[0] = one;
+        H(a, 0x86) = 0xA0;
+        a[4]++;
+        break;
+    case 1:
+        switch (a[0x5E]) {
+        case 0:
+            if (D_800BF816 == 0) {
+                func_8007778C(a);
+                if (func_8012B118(a) != 0) {
+                    if (!(a[0x29] & 0x80)) {
+                        U(a, 0x32) += 0x10;
+                        func_8004766C(a);
+                        if (func_80049250(a, 0, (s16)(U(a, 0x86) - U(a, 0x84))) == one) {
+                            a[0x29] |= 0x40;
+                        }
+                    }
+                    if (a[0x29] == 0) {
+                        func_80041768(a, 3, 4);
+                    } else {
+                        func_80041768(a, 0, 4);
+                    }
+                }
+            }
+            func_800518FC(a);
+            a[0x29] = 0;
+            a[0x5F] = 0;
+            break;
+        case 1:
+            func_8011E3AC(a);
+            break;
+        case 2:
+            func_8011E4C4(a);
+            break;
+        }
+        if (a[1] != 0) {
+            func_80076D68(a);
+        }
+        break;
+    case 2:
+        t = a[5];
+        if (t == one) {
+            goto l1;
+        }
+        if (t == 0 || t >= 4) {
+            goto l2;
+        }
+        {
+            s32 i = 0;
+            u8 *g;
+            u8 *g2;
+            u8 *g3;
+            s32 b;
+            s32 k;
+            g = D_800BF808;
+            a[0xB] = 0xF;
+            W(a, 0x10) = W(g, 0x5C);
+            W(g, 0x5C) = (s32)a;
+            a[0xBF] = 0;
+            g3 = D_800BF808;
+            for (b = 1; i < 3; i++) {
+                if (W(g3, 0x48) & (b << i)) {
+                    a[0xBF]++;
+                }
+            }
+            g2 = D_800BF808;
+            k = 1;
+            W(g2, 0x48) |= k << a[3];
+            W(a, 0x7C) = (s32)D_80142108;
+            func_80041718(a, 0, 0);
+            a[0x5E] = k;
+            a[5] = 0;
+            a[4] = k;
+            func_8004ED94(0x39, 0x42);
+        }
+        goto l3;
+    l1:
+        if (a[6] == 0) {
+            a[6] = t;
+            func_80074590(0x8B, 0, -0x28);
+        }
+    l2:
+        func_800518FC(a);
+    l3:
+        a[1] = D_800E7E81;
+        if (a[1] != 0) {
+            func_80076D68(a);
+            func_80077E7C(a);
+        }
+        break;
+    case 3:
+        func_8007A624(a);
+        break;
+    }
+}
 
 extern u8 D_8013B9EC[];
 s32 f_InitializeKujaraActor(u8 *p, s32 f)
