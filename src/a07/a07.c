@@ -10567,7 +10567,60 @@ s32 func_80125E40(u8 *a, s32 f)
     return func_80126DEC_inl(a);
 }
 
-INCLUDE_ASM("asm/a07/nonmatchings/a07", f_UpdateCircusPaonApproach);
+extern u16 D_1F800160_3621;
+extern u16 D_1F800162_b816;
+extern u16 D_1F800164_7d8c;
+
+s32 f_UpdateCircusPaonApproach(u8 *a, s32 b) {
+    s16 dx;
+    s16 dz;
+    s32 ang;
+    s32 d;
+    s32 c;
+    c = (u16)(D_1F800162_b816 + 0xCA8) >= 0x439;
+    if (c) {
+        return 3;
+    }
+    dx = D_1F800160_3621 - UH(a, 0x2E);
+    dz = D_1F800164_7d8c - UH(a, 0x36);
+    ang = func_80085690(-dz, dx) & 0xFFF;
+    func_80041438(a, ang, 0x40);
+    if (abs(H(a, 0x56) - ang) < 0x80) {
+        func_80041768(a, 1, 4);
+        if (UH(*(u8 **)(a + 0x38), 2) == 0) {
+            H(a, 0x48) = func_80083F50(H(a, 0x56)) >> 4;
+            H(a, 0x4C) = func_80083E80(-H(a, 0x56)) >> 4;
+            H(a, 0x44) = 0xC00;
+            func_8010B5BC(a);
+            func_80125E40(a, 1);
+        }
+        if (func_80042EA4(a, a + 0x68, 0x82) != 0) {
+            func_800521F4(0, 0, 0xF1, 2);
+        }
+        if (b != 0) {
+            d = func_80084080(dx * dx + dz * dz);
+            if (d < 0x1F5) {
+                if (UH(*(u8 **)(a + 0x38), 2) == 0) {
+                    func_80074590(0x82, 0, 0);
+                    func_800521F4(0, 0, 0xF1, 2);
+                    H(a, 0x68) = 0x80;
+                }
+                return 1;
+            }
+            if (d >= 0x384) {
+                if (UH(*(u8 **)(a + 0x38), 2) == 0) {
+                    func_80074590(0x82, 0, 0);
+                    func_800521F4(0, 0, 0xF1, 2);
+                    H(a, 0x68) = 0x80;
+                }
+                return 2;
+            }
+        }
+    } else {
+        func_80041768(a, 0, 4);
+    }
+    return 0;
+}
 
 extern u8 D_800E7E85;
 s32 f_IsCircusPaonNearTomba(u8 *a)
@@ -11610,8 +11663,6 @@ void f_IsWarpDestination13Unlocked(void) {
 extern u8 D_800A3CF0[];
 extern u8 D_8013543C[];
 extern u8 D_801355D4[];
-extern u16 D_1F800160_3621;
-extern u16 D_1F800164_7d8c;
 void f_UpdatePigTribeResidentBeforeClownStatue(u8 *a)
 {
     u8 *e;
