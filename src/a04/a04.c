@@ -10964,7 +10964,47 @@ s32 func_8012EC48(u8 *a) {
     return 1;
 }
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", func_8012EE00);
+extern u8 D_800E7FC7;
+
+s32 func_8012EE00(u8 *a) {
+    s16 k;
+    s32 dx;
+    s32 dy;
+    s32 dz;
+    u8 *g;
+    s32 d;
+    s32 len;
+    s32 r;
+    s32 tx, ty, tz;
+    if (D_800E7FC7 != 0) {
+        k = (a[0xBE] == 0) << 6;
+    } else {
+        k = -0x20;
+        if (a[0xBE] != 0) {
+            k = 0x40;
+        }
+    }
+    g = D_800E7E80;
+    W(g, 0x2C) += H(a, 0x48) * H(a, 0x44);
+    W(g, 0x30) += H(a, 0x4A) * H(a, 0x44);
+    W(g, 0x34) += H(a, 0x4C) * H(a, 0x44);
+    dx = H(a, 0x2E) - ((func_80083F50(H(a, 0x56)) * k) >> 12) - H(g, 0x2E);
+    dy = H(a, 0x32) - H(g, 0x32) + 0xDC;
+    dz = H(a, 0x36) + ((func_80083E80(H(a, 0x56)) * k) >> 12) - H(g, 0x36);
+    d = dx * dx + dy * dy + dz * dz;
+    if (d < 0x9C4) {
+        func_8012F56C(a);
+        return 1;
+    }
+    d = func_80084080(d);
+    tx = (dx << 20) / d;
+    ty = (dy << 20) / d;
+    tz = (dz << 20) / d;
+    W(g, 0x2C) += tx;
+    W(g, 0x30) += ty;
+    W(g, 0x34) += tz;
+    return 0;
+}
 
 void func_8012F054(void *arg0) {
     M2C_FIELD(arg0, s32 *, 0x30) = (s32) (M2C_FIELD(arg0, s32 *, 0x30) - (func_80083E80(M2C_FIELD(arg0, s16 *, 0x4E)) << 6));
@@ -11126,7 +11166,6 @@ s32 func_8012F4FC(u8 *a, s32 b) {
 }
 
 #define gte_ldv0m(p) __asm__ volatile("lwc2	$0, %0;" "lwc2	$1, %1" : : "m"(((s32 *)(p))[0]), "m"(((s32 *)(p))[1]))
-extern u8 D_800E7FC7;
 void func_8012F56C(u8 *a) {
     u8 *g;
     s16 k;
