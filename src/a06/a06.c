@@ -15406,7 +15406,79 @@ void func_8013500C(u8 *a) {
     }
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_8013529C);
+void func_8013529C(u8 *a)
+{
+    s32 st = a[4];
+    u8 *p;
+
+    switch (st) {
+    case 0:
+        func_80134C0C(a);
+        break;
+    case 1:
+        switch (a[0x47]) {
+        case 0:
+            if (D_1F800207 >= 6) {
+                return;
+            }
+            break;
+        case 1:
+            if ((u32)(D_1F800207 - 6) >= 8) {
+                return;
+            }
+            break;
+        case 2:
+            if ((u32)(D_1F800207 - 1) < 13) {
+                return;
+            }
+            break;
+        }
+        if (func_8007778C(a)) {
+            func_80077B5C(a);
+        }
+        if (D_1F800137 == 0 && D_800BF809 == 0) {
+            func_80134D54(a);
+        }
+        a[0x29] = 0;
+        break;
+    case 2:
+        switch (a[5]) {
+        case 0xB:
+            switch (a[6]) {
+            case 0:
+                if (func_80080750(a, 0, 0)) {
+                    p = *(u8 **)(a + 0x10);
+                    if (p != 0) {
+                        p[4] = 3;
+                    }
+                    a[6]++;
+                } else {
+                    if (func_8007778C(a)) {
+                        func_80077B5C(a);
+                    }
+                    a[5] = 2;
+                }
+                break;
+            case 1:
+                a[4] = 3;
+                break;
+            }
+            break;
+        case 2:
+        default:
+            if (func_8007778C(a)) {
+                func_80077B5C(a);
+            }
+            func_8013500C(a);
+            a[0x29] = 0;
+            break;
+        }
+        break;
+    case 3:
+        func_8007A624(a);
+        break;
+    }
+}
 
 typedef struct {
     s32 x, y, z;
