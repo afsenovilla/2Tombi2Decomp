@@ -9436,7 +9436,75 @@ void f_RunGhostStickerMode2RewardSequence(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", f_UpdateGhostStickerQuestActor);
+extern u8 D_800BFA2B_a8be;
+
+void f_UpdateGhostStickerQuestActor(u8 *a)
+{
+    s32 st = a[4];
+    u8 *g;
+
+    switch (st) {
+    case 0:
+        a[4] = 1;
+        a[0] = 1;
+        switch (a[3]) {
+        case 0:
+            *(s16 *)(a + 0x80) = 0x78;
+            *(s16 *)(a + 0x82) = 0xF0;
+            *(s16 *)(a + 0x84) = 0xC8;
+            *(s16 *)(a + 0x86) = 0x190;
+            break;
+        case 1:
+        case 2:
+            *(s16 *)(a + 0x80) = 0x40;
+            *(s16 *)(a + 0x82) = 0x80;
+            *(s16 *)(a + 0x84) = 0xC8;
+            *(s16 *)(a + 0x86) = 0x190;
+            break;
+        }
+        a[0x29] = 0;
+        func_8004766C(a);
+        break;
+    case 1:
+        switch (a[3]) {
+        case 0:
+            switch (a[5]) {
+            case 0:
+                g = (u8 *)&D_800BF870;
+                if (g[1] == 2 && g[0x1BB] != 0) {
+                    a[5] = 2;
+                } else {
+                    a[5] = 1;
+                }
+                break;
+            case 1:
+                f_RunGhostStickerMode0CaptureSequence(a);
+                break;
+            case 2:
+                if (f_RunGhostStickerMode0PortraitResumeSequence(a)) {
+                    a[5] = 1;
+                    D_800BFA2B_a8be = 0;
+                }
+                break;
+            }
+            break;
+        case 1:
+            f_RunGhostStickerMode1RewardSequence(a);
+            break;
+        case 2:
+            f_RunGhostStickerMode2RewardSequence(a);
+            break;
+        }
+        func_8007778C(a);
+        a[0x29] = 0;
+        break;
+    case 2:
+        break;
+    case 3:
+        func_8007A624(a);
+        break;
+    }
+}
 
 extern s8 D_800BFA2B;
 void func_80122204(void *arg0) {
