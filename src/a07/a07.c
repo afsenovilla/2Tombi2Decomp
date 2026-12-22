@@ -8098,7 +8098,74 @@ void func_8011F6A4(u8 *a) {
     }
 }
 
-INCLUDE_ASM("asm/a07/nonmatchings/a07", func_8011F7F4);
+void func_8011F7F4(u8 *a) {
+    s32 one = 1;
+    u8 *g;
+    switch (a[5]) {
+    case 0:
+        if (a[0xBF] == 0xFF) {
+            a[5] = one;
+        }
+        g = D_800BF808;
+        if (g[0xE] != 0 && g[0xF] == a[0xBF]) {
+            f_SnapCircusActorToGround(a);
+            a[5]++;
+        }
+        break;
+    case 1:
+        if (a[0xBF] != 0xFF) {
+            g = D_800BF808;
+            if (g[0xE] == 0) {
+                break;
+            }
+            if (g[0xF] != a[0xBF]) {
+                break;
+            }
+        }
+        if (func_8007778C(a) != 0) {
+            func_80076D68(a);
+            if (D_1F800137 == 0) {
+                if (!(a[0x2B] & 2)) {
+                    a[0] = 3;
+                    a[6] = 0;
+                    a[5] = 3;
+                }
+                if (a[0x2B] == 3) {
+                    f_BeginCircusInteractionForResolvedState(1);
+                    a[6] = 0;
+                    a[5] = 2;
+                }
+            }
+        }
+        break;
+    case 2:
+        if (func_8011EFF8(a) != 0) {
+            a[5] = one;
+        }
+        break;
+    case 3:
+        if (a[0xBF] != 0xFF) {
+            g = D_800BF808;
+            if (g[0xE] == 0) {
+                break;
+            }
+            if (g[0xF] != a[0xBF]) {
+                break;
+            }
+        }
+        if (func_8007778C(a) != 0) {
+            func_80076D68(a);
+            if ((a[0x2B] & 2) || D_1F800137 != 0) {
+                a[0] = 9;
+                func_80041768(a, a[0x7B], 8);
+                a[5] = one;
+            } else {
+                f_UpdateCircusNpcBoundedWander(a);
+            }
+        }
+        break;
+    }
+}
 
 /* tools/dispatch.py draft of f_UpdateCircusNpcActor (a07, 0x244 bytes): 2 inlined bodies
  * register maps (body -> here): 
