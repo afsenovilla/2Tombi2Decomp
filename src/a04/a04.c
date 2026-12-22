@@ -15115,7 +15115,101 @@ void func_80133FF4(u8 *a) {
 
 INCLUDE_ASM("asm/a04/nonmatchings/a04", func_80134350);
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", func_80134998);
+void func_80134998(u8 *a) {
+    s32 r;
+    s32 t;
+    s32 u;
+    switch (a[6]) {
+    case 0:
+        func_801351B8(a, 6);
+        func_80135300(a, 2);
+        if (a[1] != 0) {
+            func_80074590(0x93, 0, 0);
+        }
+        if (a[0] == 3 && !(a[0x1B] & 0x40)) {
+            func_800331D8(a, WW(a, 0xC4), -0x32, 0);
+            a[0x1B] |= 0x40;
+        }
+        func_80049760(a);
+        if (H(a, 0x6E) != -1) {
+            H(a, 0x6E) = -1;
+            if (a[0xBE] != 0) {
+                H(a, 0x56) = (D_1F8001A0_6940 + 0x800) & 0xFFF;
+            } else {
+                H(a, 0x56) = D_1F8001A0_6940;
+            }
+        }
+        a[0xBF] = 1;
+        t = (s16)D_1F8001A0_6940;
+        u = a[0x2B];
+        H(a, 0x4A) = -0x3800;
+        H(a, 0x50) = 0x400;
+        if (func_80077768(u << 4, t, 1) != 0) {
+            H(a, 0x44) = 0x800;
+        } else {
+            H(a, 0x44) = -0x800;
+        }
+        if (func_80077768(a[0x2B] << 4, H(a, 0x56), 1) != 0) {
+            H(a, 0x52) = -0x100;
+        } else {
+            H(a, 0x52) = 0x100;
+        }
+        a[0x2B] = 0;
+        if (a[5] == 5) {
+            func_80077E20(a, 0xF0, 0x50, 0x50);
+        }
+        a[6]++;
+        break;
+    case 1:
+        UH(a, 0x58) -= UH(a, 0x52);
+        r = func_80134EBC(a, 1);
+        if (r & 3) {
+            if (H(a, 0x52) > 0) {
+                H(a, 0x40) = (UH(a, 0x58) + 0x800) & 0xFFF;
+                H(a, 0x42) = UH(a, 0x52);
+            } else {
+                H(a, 0x40) = 0x1000 - ((UH(a, 0x58) + 0x800) & 0xFFF);
+                H(a, 0x42) = -UH(a, 0x52);
+            }
+            a[6]++;
+        }
+        break;
+    case 2:
+        func_80134EBC(a, 1);
+        UH(a, 0x58) -= UH(a, 0x52);
+        H(a, 0x40) -= UH(a, 0x42);
+        if (H(a, 0x40) <= 0) {
+            H(a, 0x58) = 0x800;
+            H(a, 0x44) = 0;
+            H(a, 0x40) = 0x64;
+            a[6]++;
+        }
+        break;
+    case 3:
+        r = func_80134EBC(a, 1);
+        if (H(a, 0x40) == 0) {
+            if (r & 3) {
+                a[6]++;
+                func_801351B8(a, 2);
+            }
+        } else {
+            UH(a, 0x40)--;
+        }
+        break;
+    case 4:
+        if (H(a, 0x68) == 1) {
+            a[4] = 1;
+            a[5] = 2;
+            a[6] = 5;
+            a[7] = 0;
+            a[0xD] = 0;
+            a[0x1B] &= 0xBF;
+            func_80135300(a, 1);
+            a[0] = 0x11;
+        }
+        break;
+    }
+}
 
 #define W(p,o) (*(s32 *)((u8 *)(p) + (o)))
 void func_80134CB4(u8 *a) {
