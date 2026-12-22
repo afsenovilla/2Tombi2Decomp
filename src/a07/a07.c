@@ -3414,7 +3414,92 @@ void f_StreamCircusAnimatedVramTiles(s32 arg0) {
     }
 }
 
-INCLUDE_ASM("asm/a07/nonmatchings/a07", func_80113D58);
+typedef struct { u16 x, y, z; s16 range, shift, base, mul; u8 state; u8 b1; s32 h; u8 lo; u8 hi; } AmbZone7;
+extern AmbZone7 D_80132B50[];
+extern u16 D_1F800160_3621;
+extern u16 D_1F800162_b816;
+extern u16 D_1F800164_7d8c;
+
+void func_80113D58(u8 *a) {
+    s32 vol = 0x7FFC;
+    s16 i;
+    AmbZone7 *s;
+    u32 w;
+    u32 d;
+    s32 v;
+    s16 dx, dy, dz;
+    u8 *g;
+    u8 *f;
+
+    switch (a[4]) {
+    case 0:
+        func_800752B4(2);
+        for (i = 0; (u16)i < 2; i++) {
+            D_80132B50[i].state = 0;
+            D_80132B50[i].b1 = 0;
+        }
+        a[4] = 1;
+    case 1:
+        for (i = 0, f = (u8 *)&D_800BF870, g = D_800BF808; (u16)i < 2; i++) {
+            s = &D_80132B50[i];
+            if (f[3] == 0) {
+                dx = s->x - D_1F800160_3621;
+                dy = s->y - D_1F800162_b816;
+                dz = s->z - D_1F800164_7d8c;
+                d = func_80078240(dx, dy, dz);
+                if (d < s->range) {
+                    v = s->base - (d >> s->shift);
+                    if (v < 0) {
+                        w = 0;
+                    } else {
+                        if (v >= 0x80) v = 0x7F;
+                        w = func_80074A60(v, func_80085690(dz, dx));
+                    }
+                    vol -= (s->mul * v) >> 7;
+                } else {
+                    w = 0;
+                }
+                if (i == 0) {
+                    if (g[0xE] == 0) {
+                        w = 0;
+                    } else if ((u32)(g[0xF] - 0xB) >= 2) {
+                        w = 0;
+                    }
+                } else if (i == 1) {
+                    if (f[0x1CC] == 0) w = 0;
+                }
+            } else {
+                w = 0;
+            }
+            if (D_1F800137 == 1) { w >>= 1; w &= 0x3FFF3FFF; }
+            switch (s->state) {
+            case 0:
+                s->state = 1;
+                if (s->h != 0) func_80074AF0(s->h);
+                switch (i) {
+                case 0: s->h = func_80074590(0x81, 0, -0x7F); break;
+                case 1: s->h = func_80074590(0x80, 0, -0x7F); break;
+                }
+                break;
+            case 1:
+                if (func_8007496C(s->h, w >> 16, w & 0xFFFF) == 0) {
+                    s->state = 0;
+                } else {
+                    func_80074A38(s->h);
+                }
+                break;
+            }
+        }
+        vol >>= 2;
+        if (vol < 0) vol = 0;
+        func_80075D24(vol);
+        break;
+    case 2:
+    case 3:
+        func_8007ADD0(a);
+        break;
+    }
+}
 
 extern u8 *D_800BF544_37fb;
 extern u8 *D_800ED8C8_35cc;
@@ -10807,9 +10892,6 @@ s32 func_80125E40(u8 *a, s32 f)
     return func_80126DEC_inl(a);
 }
 
-extern u16 D_1F800160_3621;
-extern u16 D_1F800162_b816;
-extern u16 D_1F800164_7d8c;
 
 s32 f_UpdateCircusPaonApproach(u8 *a, s32 b) {
     s16 dx;
