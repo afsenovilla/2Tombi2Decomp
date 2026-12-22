@@ -8908,7 +8908,76 @@ void func_80122C70(u8 *a0)
     }
 }
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", f_RunRoundCogWaterGateSequence);
+u8 *f_SpawnRoundCogGateLinkedProp(void *a0);
+
+void f_RunRoundCogWaterGateSequence(u8 *a) {
+    u8 *p;
+    u8 *q;
+
+    func_80077870(a);
+    if (func_8007778C(a) == 0) {
+        if (a[0x2A] == 9 || (u32)(D_1F800160_3621 - 0x2328) < 0xBB9) func_8007703C(a);
+    }
+    switch (a[5]) {
+    case 0:
+        if (D_800BFA3A == 4) {
+            a[5] = 1;
+            q = func_80031220(0x912, 0, -0x1E);
+            if (q != 0) W_bd21(q,0x10) = (s32)a;
+        }
+        break;
+    case 1:
+        W_bd21(a,0x30) += 0x48000;
+        if (H(a,0x32) >= -0xDC0) {
+            p = f_SpawnRoundCogGateLinkedProp(a);
+            if (p != 0) {
+                H(a,0x60) = 7;
+                W_bd21(a,0x10) = (s32)p;
+                a[5]++;
+            } else {
+                H(a,0x32) = -0xDC0;
+            }
+        }
+        goto tick;
+    case 2:
+        p = (u8 *)W_bd21(a,0x10);
+        W_bd21(p,0x30) += 0xFFFA0000;
+        if (H(p,0x32) < 0xA1) {
+            D_800BFA3A = 5;
+            a[5]++;
+        }
+        { s32 w = W_bd21(a,0x30) + 0x48000; s32 t = D_1F80017C_0fe7 & 7; W_bd21(a,0x30) = w;
+        if (!t) func_80074590(3, -0x1E, -0x28); }
+        if (D_1F80017C_0fe7 % H(a,0x60) == 0) {
+            if (++H(a,0x60) >= 10) H(a,0x60) = 7;
+            func_80074590(0x88, 7, 0);
+        }
+        break;
+    case 3:
+        p = (u8 *)W_bd21(a,0x10);
+        W_bd21(p,0x30) += 0xFFFA0000;
+        if (H(p,0x32) < 0) {
+            H(p,0x32) = 0;
+        } else if (D_1F80017C_0fe7 % H(a,0x60) == 0) {
+            if (++H(a,0x60) >= 10) H(a,0x60) = 7;
+            func_80074590(0x88, 7, 0);
+        }
+        W_bd21(a,0x30) += 0x48000;
+        if (H(a,0x32) >= -0xCC0) {
+            a[0] = 2;
+            D_800BFA3A = 10;
+            func_80051B04(W_bd21(a,0xC0), 0xC, 0x59);
+            H(a,0x32) = -0xCC0;
+            a[0xD] |= 4;
+            ((u8 *)W_bd21(a,0xC0))[0x3F] = 0xF6;
+            a[5] = 10;
+            break;
+        }
+    tick:
+        if (!(D_1F80017C_0fe7 & 7)) func_80074590(3, -0x1E, -0x28);
+        break;
+    }
+}
 
 extern u8 D_800BF8E4;
 extern u8 D_801455C0[];
