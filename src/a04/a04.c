@@ -9421,8 +9421,6 @@ INCLUDE_ASM("asm/a04/nonmatchings/a04", func_80124F04);
 
 INCLUDE_ASM("asm/a04/nonmatchings/a04", func_80125600);
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", func_80125B94);
-
 extern u8 D_80144F14[];
 /* func_80127EF0, inlined */
 static inline void inl_80127EF0(u8 *a, s32 anim, s32 blend)
@@ -9458,6 +9456,42 @@ static inline void inl_80127EF0(u8 *a, s32 anim, s32 blend)
         *(u16 *)(m + 2) &= 0xFFF7;
     }
 }
+
+s32 func_80125B94(u8 *a) {
+    s32 r = 0;
+    switch (a[7]) {
+    case 0:
+        inl_80127EF0(a, 4, 3);
+        *(s16 *)(a + 0x42) = 0x5A;
+        *(s16 *)(a + 0x58) = 0;
+        a[7] = 1;
+    case 1:
+        if ((*(s16 *)(a + 0x42))-- > 0) {
+            break;
+        }
+        if (a[4] != 2) {
+            r = 1;
+            break;
+        }
+        if (func_8009A450() & 0x8000) {
+            inl_80127EF0(a, 0x11, 8);
+        } else {
+            inl_80127EF0(a, 0x14, 8);
+        }
+        *(s16 *)(a + 0x42) = 0x5A;
+        a[7] = 2;
+    case 2:
+        if ((*(s16 *)(a + 0x42))-- > 0) {
+            break;
+        }
+        r = 1;
+        break;
+    }
+    *(u16 *)(a + 0x32) += 0x28;
+    func_80124A08(a);
+    return r;
+}
+
 s16 func_80125D5C(u8 *a, s16 anim, u32 k)
 {
     s16 r = 0;
