@@ -246,7 +246,90 @@ void func_8010AC90(u8 *a, u8 *b)
     }
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_8010AEAC);
+#define H(p, o) (*(s16 *)((u8 *)(p) + (o)))
+extern u8 D_800BF808_1760[];
+extern u8 D_800BF8D5;
+extern u8 D_1F800236;
+#define WARP(v) \
+    D_1F800137 = 2; \
+    g[7] = 2; \
+    g[0x31] = 3; \
+    H(g, 0x32) = v;
+
+void func_8010AEAC(u8 *a) {
+    u8 *g = D_800BF808_1760;
+    u8 *st;
+    s32 busy;
+    u32 area;
+
+    busy = a[0x17B];
+    busy |= ((s8 *)g)[5];
+    st = (u8 *)&D_800BF870;
+    busy |= g[0x31];
+    area = st[1];
+    if (area < 6) {
+        if (a[0x2A] == 3) {
+            if (busy == 0 && H(a, 0x2E) < 0x47D6 && H(a, 0x32) >= -0x595 && a[0x181] != 0) {
+                WARP(0x606)
+            }
+        } else if (a[0x2A] == 6) {
+            if (H(a, 0x2E) < 0x4394) {
+                if (busy == 0) {
+                    WARP(0x609)
+                } else {
+                    H(a, 0x2E) = 0x4394;
+                }
+            }
+        }
+    } else if (area < 9) {
+        if (H(a, 0x2E) >= 0x476D) {
+            if (busy == 0) {
+                WARP(0x604)
+            } else {
+                H(a, 0x2E) = 0x476C;
+            }
+        } else if (H(a, 0x2E) < 0x3865) {
+            if (busy == 0) {
+                WARP(0x60A)
+            } else {
+                H(a, 0x2E) = 0x3865;
+            }
+        }
+    } else if (area < 0x11) {
+        if (a[0x2A] == 6) {
+            if (H(a, 0x2E) >= 0x4237) {
+                if (st[3] == 0 && busy == 0) {
+                    WARP(0x605)
+                }
+                H(a, 0x2E) = 0x4236;
+                H(a, 0x36) = 0x20CA;
+                func_80054198(a);
+            }
+        } else if (a[0x2A] == 7) {
+            if (H(a, 0x2E) >= 0x35C1 && H(a, 0x32) >= -0x595 && a[0x181] != 0 && busy == 0) {
+                WARP(0x608)
+            }
+        }
+    } else {
+        if (a[0x2A] == 0x11) {
+            if (a[0x146] == 4 && H(a, 0x36) >= 0x6031) {
+                if (H(a, 0x32) < -0x1A2C) {
+                    if (H(a, 0x32) >= -0x1C1F) {
+                        a[0x146] = 0;
+                    }
+                }
+                H(a, 0x36) = 0x6031;
+            }
+        }
+        if (a[0x2A] == 0x13 && D_800BF8D5 == 0xFF && H(a, 0x36) >= 0x7775 && H(a, 0x32) < -0x1D4C && busy == 0) {
+            D_1F800137 = 2;
+            D_1F800236 = 1;
+            D_800BF808_1760[0x31] = 1;
+            D_800BF808_1760[7] = 2;
+            H(D_800BF808_1760, 0x32) = 0x700;
+        }
+    }
+}
 
 typedef struct { u16 x, y, z; } PoolPt;
 #define H(p, o) (*(s16 *)((u8 *)(p) + (o)))
@@ -372,7 +455,6 @@ void func_8010B334(u8 *a) {
     }
 }
 
-extern u8 D_800BF808_1760[];
 extern u8 D_800BF80F;
 void func_8010B59C(u8 *a) {
     u8 *g = D_800BF808_1760;
@@ -4162,7 +4244,6 @@ typedef struct { u8 pad[0xC0]; u8 *parts[16]; } A64CC;
 extern u8 D_80144230[][2];
 extern s16 *D_80144204[];
 extern s16 D_800ED098;
-extern u8 D_800BF8D5;
 extern u8 D_800BFA22;
 extern u8 D_800BF871_s64;
 u8 *func_8007AAE8();
@@ -7790,7 +7871,6 @@ void f_RunDonglinInteriorMode0BDoorTransition(u8 *a)
 extern u16 D_1F80017C_f71c;
 extern u8 D_800BF918;
 extern s8 D_800BF81F;
-extern u8 D_1F800236;
 static inline void inl_gate(u8 *a, u8 *g) {
     s32 done = 0;
     u16 f;
