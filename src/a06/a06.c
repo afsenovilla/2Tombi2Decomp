@@ -6931,7 +6931,60 @@ INCLUDE_ASM("asm/a06/nonmatchings/a06", f_RunCapturedForestGhostSpiritsEyeInsert
 
 INCLUDE_ASM("asm/a06/nonmatchings/a06", f_UpdateCapturedForestGhostGuardOrbit);
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", f_UpdateSpiritsEyeQuestActor);
+extern u8 D_800BF8D0;
+u8 *func_800310F4();
+
+void f_UpdateSpiritsEyeQuestActor(u8 *a)
+{
+    u8 *r;
+
+    switch (a[4]) {
+    case 0:
+        a[4] = 1;
+        a[0xB] = 0x10;
+        r = func_800310F4(0x707, 0);
+        if (r != 0) {
+            *(u8 **)(r + 0x10) = a;
+            *(u8 **)(a + 0x10) = r;
+        }
+        if (D_800BF8D0 == 0xFF) {
+            a[0x5E] = 2;
+            do {
+                f_UpdateCapturedForestGhostGuardOrbit(a);
+            } while (a[5] != 2);
+        }
+        break;
+    case 1:
+        switch (a[0x5E]) {
+        case 0:
+            f_RunCapturedForestGhostSpiritsEyeInsertion(a);
+            break;
+        case 1:
+            if (D_800BF854 == 0xFF) {
+                a[5] = 0;
+                a[0x5E] = 2;
+                if (a[3] == 0) {
+                    func_80074590(0x94, -10, -30);
+                }
+            }
+            break;
+        case 2:
+            f_UpdateCapturedForestGhostGuardOrbit(a);
+            break;
+        }
+        func_8007778C(a);
+        break;
+    case 2:
+        (*(u8 **)(a + 0x10))[4] = 2;
+        (*(u8 **)(a + 0x10))[5] = 0;
+        (*(u8 **)(a + 0x10))[6] = 0;
+        a[4] = 3;
+        break;
+    case 3:
+        func_8007A624(a);
+        break;
+    }
+}
 
 void func_8011B90C(void *arg0) {
     if (D_800BF854 == 0xFF) {
@@ -15856,7 +15909,6 @@ extern u8 D_801493A8[];
 extern u8 D_801493F0[];
 extern u8 D_80149438[];
 extern u8 D_80149480[];
-extern u8 D_800BF8D0;
 extern u8 D_800BF8D1;
 extern u8 D_800BFA1B;
 static inline s32 anim_r(u8 *p, u8 *t, s32 k) {
