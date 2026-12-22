@@ -457,7 +457,45 @@ s32 func_8010B5BC(u8 *a)
     return 0;
 }
 
-INCLUDE_ASM("asm/a07/nonmatchings/a07", func_8010B6F4);
+extern s16 D_1F800272;
+extern s16 D_1F800276;
+
+void func_8010B6F4(u8 *a, u8 *b) {
+    s16 dx;
+    s16 dz;
+    s16 ang;
+    if (UH(a, 0x17E) & 0x200) {
+        return;
+    }
+    if (b[0xBF] == 0) {
+        dx = UH(a, 0x2E) - UH(b, 0x2E);
+        dz = UH(a, 0x36) - UH(b, 0x36);
+        if ((func_80084080(dx * dx + dz * dz) & 0xFFFF) <= H(a, 0x80) + H(b, 0x80)
+            && (u16)(UH(a, 0x32) - UH(b, 0x32) + (UH(a, 0x84) + UH(b, 0x84))) <= H(a, 0x86) + H(b, 0x86)
+            && !(H(a, 0x17E) & 0x8000)) {
+            ang = (func_80085690(-dz, dx) + 0x800) & 0xFFF;
+            if (D_1F80018E == 0 && D_1F800137 == 0 && b[0] == 1) {
+                if (abs((s16)((ang - UH(a, 0x56)) << 4)) < 0x3001) {
+                    if (!(a[5] == 0x1F && b != *(u8 **)(a + 0x10))) {
+                        D_1F80018E = 0x1000;
+                        D_1F800184 = b;
+                        D_1F800272 = 0;
+                        D_1F800276 = 0;
+                        D_800BF840 = 0x49;
+                    }
+                }
+            }
+        }
+    }
+    if (func_8002300C(a, b, H(b, 0x80)) != 0) {
+        s32 s;
+        s32 c;
+        s = (func_80083F50(D_1F80009C_baed + 0x800) * (H(a, 0x80) + H(b, 0x80))) >> 12;
+        c = func_80083E80(D_1F80009C_baed + 0x800) * (H(a, 0x80) + H(b, 0x80));
+        H(a, 0x2E) = UH(b, 0x2E) + s;
+        H(a, 0x36) = UH(b, 0x36) - (c >> 12);
+    }
+}
 
 extern s16 D_1F80018C;
 void func_8010B944(u8 *a, u8 *b)
@@ -1822,8 +1860,6 @@ void func_8010E728(u8 *a)
     *(s32 *)(a + 0x30) += *(s16 *)(a + 0x50) << 8;
 }
 
-extern s16 D_1F800272;
-extern s16 D_1F800276;
 extern void func_80083DE0(void *, s32, s32, s32, s32);
 static inline s32 bebc_yaw(u8 *a, s32 x, s32 z) {
     return func_80085690(H(a, 0x36) - z, x - H(a, 0x2E));
