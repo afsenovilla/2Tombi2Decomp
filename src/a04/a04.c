@@ -2392,7 +2392,85 @@ void func_80111C08(void)
     t[0x16B] = 0;
 }
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", func_80111D60);
+void func_80111D60(u8 *a) {
+    u8 *g = D_800E7E80;
+    s32 y = W(g, 0x30);
+    s32 d = y - W(a, 0xC);
+    s32 r, off;
+    s32 v;
+    u8 f;
+    if (*(s16 *)(g + 0x17E) >= 0) {
+        r = 0x8C0000;
+        off = 0x1CC0000;
+    } else {
+        r = 0x140000;
+        off = 0x2440000;
+    }
+    d += off;
+    f = 0;
+    if (d < 0) {
+        d += r;
+        if (d >= 0) {
+            W(a, 0x18) = 0;
+            return;
+        }
+        f = 1;
+    }
+    if (!f) {
+        if (d > 0x80000) {
+            v = W(a, 0x18);
+            if (d < v) {
+                if (d > 0x4FFFFF) {
+                    W(a, 0x18) = 0x500000;
+                } else {
+                    W(a, 0x18) = d;
+                }
+            } else {
+                if (v < 0) {
+                    W(a, 0x18) = 0;
+                }
+                W(a, 0x18) += 0x100000;
+            }
+        } else {
+            W(a, 0xC) = y + off;
+            return;
+        }
+        W(a, 0xC) += W(a, 0x18); return;
+    } else if (g[0x145] == 0) {
+        r = 0xFFEA0000;
+        if (d < r) {
+            v = W(a, 0x18);
+            if (v < d) {
+                if (r < d) {
+                    W(a, 0x18) = d;
+                } else {
+                    W(a, 0x18) = r;
+                }
+            } else {
+                if (v > 0) {
+                    W(a, 0x18) = 0;
+                }
+                W(a, 0x18) += 0xFFFEA000;
+            }
+        } else {
+            W(a, 0x18) = d;
+        }
+        W(a, 0xC) += W(a, 0x18); return;
+    } else {
+        if (d < (s32)0xFF000000) {
+            d += 0x1000000;
+            if (d > (s32)0xFFA00000) {
+                W(a, 0x18) = d;
+            } else {
+                W(a, 0x18) = 0xFFA00000;
+            }
+        } else {
+            return;
+        }
+        W(a, 0xC) += W(a, 0x18); return;
+    }
+    
+}
 
 extern s16 D_1F8000D0_2068[];
 extern u16 D_1F8000D0_fb20[];
