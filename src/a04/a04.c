@@ -12178,7 +12178,77 @@ ret0:
     return 0;
 }
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", f_MoveSeaAnemoneTargetTowardMouth);
+s32 f_UpdateSeaAnemoneLinkedCaptureEffect(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+
+s16 f_MoveSeaAnemoneTargetTowardMouth(u8 *a, s32 m) {
+    u8 *e = 0;
+    u8 *t;
+    u8 *c;
+    s16 x, y, z;
+    s16 d;
+    s16 k;
+    s32 dx, dy, dz;
+
+    if (m != 0) {
+        t = P_721a(a, 0x10);
+    } else {
+        t = D_800E7E80;
+    }
+    c = P_721a(a, 0xCC);
+    x = U(c, 0x2C) + U(a, 0x60);
+    y = U(c, 0x30) + U(a, 0x62);
+    z = U(c, 0x34) + U(a, 0x64);
+    if (m == 0) {
+        e = (u8 *)f_UpdateSeaAnemoneLinkedCaptureEffect(a, x, y, z);
+    }
+    x -= U(t, 0x2E);
+    y -= U(t, 0x32);
+    z -= U(t, 0x36);
+    d = func_80084080(x * x + y * y + z * z);
+    if (m != 0) {
+        k = 8;
+    } else {
+        if (d > 0x2D0) {
+            k = 0;
+        } else if (d > 0x210) {
+            k = 8;
+        } else if (d > 0x150) {
+            k = 0xC;
+        } else {
+            k = 0x10;
+        }
+        if (e != 0) {
+            U(e, 0x4E) = (u16)(U(e, 0x4E) + 1) + k * 2;
+        }
+    }
+    if (d < 0x33) {
+        return 1;
+    }
+    dx = x * k / d;
+    dy = y * k / d;
+    dz = z * k / d;
+    U(t, 0x2E) += dx;
+    U(t, 0x32) += dy;
+    U(t, 0x36) += dz;
+    if (m == 0) {
+        return 0;
+    }
+    U(t, 0x58) = U(P_721a(a, 0xCC), 0xC);
+    if (t[3] & 0x80) {
+        func_800517F8(t);
+    } else {
+        func_800518FC(t);
+    }
+    if (U(t, 0xB8) > 0xC00) {
+        U(t, 0xB8) -= 0x40;
+        if (U(t, 0xB8) < 0xC00) {
+            U(t, 0xB8) = 0xC00;
+        }
+        U(t, 0xBA) = U(t, 0xB8);
+        U(t, 0xBC) = U(t, 0xB8);
+    }
+    return 0;
+}
 
 #define PW(o) (*(u8 **)(a + (o)))
 #define TH(o) (*(s16 *)(t + (o)))
