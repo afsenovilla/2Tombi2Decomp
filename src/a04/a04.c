@@ -8530,7 +8530,80 @@ s32 func_8011F0CC(u8 *a) {
     return 0;
 }
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", func_8011F3CC);
+typedef struct { s16 v0, v1, v2, v3, v4; } G5;
+#define PART(a, i) (((u8 **)((a) + 0xC0))[i])
+extern G5 D_801413C8[];
+extern u16 D_1F8001A0_6940;
+
+void func_8011F3CC(u8 *a) {
+    s32 i;
+    u8 *q;
+    s32 st;
+    s32 one; s16 n;
+
+    one = 1;
+    switch (a[4]) {
+    case 0:
+        st = a[5];
+        switch (st) {
+        case 0:
+            n = 5;
+            a[8] = n;
+            if (D_800ED098 < 5) {
+                a[4] = 3;
+                break;
+            }
+            i = 0;
+            a[9] = 5;
+            H(a, 0x80) = 0xDC;
+            H(a, 0x82) = 0x1B8;
+            a[0xD] = 0;
+            a[0xB] = 0;
+            a[0] = one;
+            H(a, 0x84) = 0;
+            H(a, 0x86) = 0x80;
+            for (; i < a[8]; i++) {
+                q = (u8 *)func_8007AAE8();
+                PART(a, i) = q;
+                H(q, 6) = D_801413C8[i].v0;
+                H(PART(a, i), 0) = D_801413C8[i].v1;
+                H(PART(a, i), 2) = D_801413C8[i].v2;
+                H(PART(a, i), 4) = D_801413C8[i].v3;
+                H(PART(a, i), 8) = 0;
+                H(PART(a, i), 0xA) = 0;
+                H(PART(a, i), 0xC) = 0;
+                func_80051B04(PART(a, i), 0xC, D_801413C8[i].v4);
+            }
+            func_8004766C(a);
+            func_80048750(a);
+            H(a, 0x56) = D_1F8001A0_6940;
+            a[5]++;
+            break;
+        case 1:
+            if (func_8011ECB0(a) != 0) {
+                a[4] = st;
+                a[5] = 0;
+                a[6] = 0;
+            }
+            func_8007778C(a);
+            func_800517F8(a);
+            break;
+        }
+        break;
+    case 1:
+        func_8011F0CC(a);
+        if (func_8007778C(a) != 0) {
+            func_800517F8(a);
+        }
+        a[0x29] = 0;
+        break;
+    case 2:
+        break;
+    case 3:
+        func_8007A624(a);
+        break;
+    }
+}
 
 typedef struct { s16 x0; s16 id; u8 k; u8 p5; s16 v6; s16 v8; } Entry10;
 extern Entry10 D_80141414[];
@@ -8752,7 +8825,6 @@ extern s16 D_801413FC[];
 extern s32 D_800BF850;
 extern s16 D_1F800160_71b4;
 extern s16 D_1F8000F2_a096;
-extern u16 D_1F8001A0_6940;
 void f_UpdateKujaraRanchPlacementRewardActor(u8 *a) {
     u8 *g;
     u8 *n;
