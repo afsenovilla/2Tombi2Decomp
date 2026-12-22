@@ -3099,7 +3099,53 @@ void func_80110C14(u8 *a0)
     }
 }
 
-INCLUDE_ASM("asm/a0d/nonmatchings/a0d", func_80110DBC);
+typedef struct { u8 b[4]; } B4;
+typedef struct { B4 c[9]; } B36;
+typedef struct { u8 *p[6]; } M6;
+#define gte_ldfcdir(r0, r1, r2) __asm__ volatile("ctc2	%0, $21;" "ctc2	%1, $22;" "ctc2	%2, $23" : : "r"(r0), "r"(r1), "r"(r2))
+extern B36 D_801091AC;
+extern s32 D_1F800090_3460;
+extern B4 D_801091D0;
+extern B4 D_801091D4;
+extern M6 D_801091D8;
+extern u8 D_8011AEFC[];
+
+void func_80110DBC(u8 *a)
+{
+
+    s32 *g = &D_1F800090_3460;
+    B36 s = D_801091AC;
+    s32 i;
+    u8 *m;
+
+    gte_ldfcdir(0, 0, 0);
+    m = D_8011AEFC;
+    *g = 0;
+    for (i = 0; i < 4; i++) {
+        func_800318A0(a + 0x2C, &s.c[a[7]], a + 0x48);
+        func_80027768(m, s.c[a[7]].b[3], -1, 0);
+        *(s16 *)(a + 0x4A) += 0x400;
+    }
+    if (a[7] < 6) {
+        s32 j = 0;
+        u8 *p = a + 0x2C;
+        B4 c2 = D_801091D0;
+        B4 c3 = D_801091D4;
+        M6 t = D_801091D8;
+        u8 *q;
+        m = t.p[a[7]];
+        q = a + 0x48;
+        for (; j < 4; j++) {
+            func_800318A0(p, &c2, q);
+            do {
+                func_80027768(m, 0, *(s16 *)(a + 0x32), 0);
+            } while (0);
+            func_800318A0(p, &c3, q);
+            func_80027768(m, 0, *(s16 *)(a + 0x32), 0);
+            *(s16 *)(a + 0x4A) += 0x400;
+        }
+    }
+}
 
 extern u8 *D_800ECF88;
 void func_80111034(u8 *a)
@@ -3891,10 +3937,7 @@ void func_80112B1C(u8 *a)
     }
 }
 
-typedef struct { u8 b[4]; } B4;
-typedef struct { B4 c[9]; } B36;
 extern B36 D_801091F0;
-extern s32 D_1F800090_3460;
 extern u8 D_8011B4C0[];
 
 void func_80112BC4(u8 *a)
