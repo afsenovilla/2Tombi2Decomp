@@ -5966,7 +5966,34 @@ void f_UpdateCircusBridgeGearMechanismHandoff(u8 *a) {
     func_800517F8(a);
 }
 
-INCLUDE_ASM("asm/a07/nonmatchings/a07", f_UpdateCircusBridgeGearMechanismActor);
+void f_UpdateCircusBridgeGearMechanismActor(u8 *a) {
+    s32 i;
+    s32 v;
+    switch (a[4]) {
+    case 0:
+        f_InitializeCircusBridgeGearMechanism(a);
+        break;
+    case 1:
+        f_UpdateCircusBridgeGearMechanismHandoff(a);
+        if (a[1] != 0) {
+            if ((u32)func_800781E0(D_1F800160 - *(s16 *)(a + 0x2E), D_1F800164 - *(s16 *)(a + 0x36)) < 0x3E8) {
+                for (i = 0; i < a[8]; i++) {
+                    (*(u8 **)(a + 0xC0 + i * 4))[0x3F] = 0x28;
+                }
+            } else {
+                for (v = i = 0; i < a[8]; i++) {
+                    (*(u8 **)(a + 0xC0 + i * 4))[0x3F] = v;
+                }
+            }
+        }
+        break;
+    case 2:
+        break;
+    case 3:
+        func_8007A624(a);
+        break;
+    }
+}
 
 void func_8011D410(u8 *a)
 {
