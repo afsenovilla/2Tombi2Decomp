@@ -2888,7 +2888,104 @@ void f_UpdateTinyMouseVillageSceneController(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a0k/nonmatchings/a0k", f_UpdateTinyMouseVillageInteriorDoorSequence);
+extern u8 D_800BFA28;
+extern u8 D_800BF818;
+#define H(p,o) (*(s16 *)((u8 *)(p) + (o)))
+#define HU(p,o) (*(u16 *)((u8 *)(p) + (o)))
+#define W(p,o) (*(s32 *)((u8 *)(p) + (o)))
+
+void f_UpdateTinyMouseVillageInteriorDoorSequence(u8 *a) {
+    u8 *g = D_800E7E80;
+
+    switch (a[5]) {
+    case 0:
+        if (D_800BF871 == 0) {
+            H(a, 0x40) = 0xF;
+            a[0x46] = 1;
+            a[5]++;
+            func_80072FE0(a, W(a, 0xC4));
+        } else {
+            a[5] = 3;
+        }
+        break;
+    case 1:
+        if (--H(a, 0x40) == -1) {
+            a[5]++;
+        }
+        break;
+    case 2:
+        if (func_80073194(a, W(a, 0xC4)) != 0) {
+            a[5]++;
+        }
+        break;
+    case 3:
+        if ((H(g, 0x6A) & 0xFF00) == 0x2000 && !(HU(g, 0x6A) & 0x1F) && g[0x17B] == 0) {
+            a[0x46] = 1;
+            a[5]++;
+            D_1F800137 = 2;
+            D_1F800236 = 1;
+            D_800BF808[0x31] = 1;
+            D_800BF808[7] = 2;
+            H(D_800BF808, 0x32) = 9;
+            func_80074590(0x17, 0, 0xF);
+        } else if (D_800BFA28 == 2) {
+            a[5] = 5;
+            H(W(a, 0xC4), 0xA) = -0x300;
+        }
+        break;
+    case 4:
+        if (func_8007302C(a, W(a, 0xC4)) != 0) {
+            a[5]++;
+        }
+        break;
+    case 5:
+        if (D_800BFA28 >= 3) {
+            H(a, 0x40) = 0x3C;
+            a[5]++;
+        }
+        break;
+    case 6:
+        if (--H(a, 0x40) == -1) {
+            a[5] = 3;
+            H(W(a, 0xC4), 0xA) = 0;
+        }
+        break;
+    }
+    switch (a[6]) {
+    case 0: {
+        u8 *b = D_800BF808;
+        if (b[0x10] == 1 && W(b, 0x48) == 1) {
+            a[6] = 1;
+            a[0x46] = 0;
+            func_80074590(0x17, 0, 0xF);
+        }
+        break;
+    }
+    case 1:
+        if (func_8007302C(a, W(a, 0xC8)) != 0) {
+            a[6]++;
+            D_800BF818 = 0;
+        }
+        break;
+    }
+    switch (a[7]) {
+    case 0: {
+        u8 *b = D_800BF808;
+        if (b[0x10] == 1 && W(b, 0x48) == 2) {
+            a[7] = 1;
+            a[0x46] = 0;
+            func_80074590(0x17, 0, 0xF);
+        }
+        break;
+    }
+    case 1:
+        if (func_8007302C(a, W(a, 0xCC)) != 0) {
+            a[7]++;
+            D_800BF818 = 0;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/a0k/nonmatchings/a0k", func_80111074);
 
@@ -3044,7 +3141,6 @@ void f_UpdateTinyMouseRewardHintPresentation(u8 *a)
 }
 
 #define S(p, o) (*(s16 *)((u8 *)(p) + (o)))
-extern u8 D_800BFA28;
 void f_UpdateTinyMouseLinkedCutsceneProp(u8 *a) {
     u8 *t = D_800E7E80;
     u8 *l = *(u8 **)(a + 0x10);
