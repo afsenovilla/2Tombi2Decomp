@@ -22167,7 +22167,79 @@ void func_8013F03C(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_8013F150);
+typedef struct { u8 a; u8 b; s16 c; s32 pad; } QHud;
+typedef struct { s16 x, y, w, h; } RHud;
+typedef struct { u16 v[4]; } S4_32bc;
+typedef struct { u8 b[16]; } P16;
+typedef struct { u8 b[12]; } P12;
+extern u8 D_8010A4AC[];
+extern u8 D_8010A4B4[];
+extern u16 D_8010A4BC[];
+extern void *D_800A2854_e47c[];
+extern void *D_800A3A4C[];
+extern void *D_80017334[];
+extern void *D_800ECF58_cc92[];
+extern u8 *D_800BF544_37fb;
+
+void func_8013F150(u8 *a)
+{
+    QHud q;
+    RHud r;
+    u8 *p;
+    u32 *p2;
+    s32 i, j;
+
+    func_80079374(0x14, 0x12, 0, D_8010A4AC, 5);
+    func_8005019C(D_8010A4B4, 0x40, 0, 5);
+    func_80033AFC(0x4000, 0x14, 0x3C, 5);
+    func_80033AFC(0x8000, 0x60, 0x3C, 5);
+    func_80033AFC(0x2000, 0xAC, 0x3C, 5);
+    func_80033AFC(0x1000, 0xF8, 0x3C, 5);
+    func_80079324(0x1C, 0x38, 0x12, D_800A2854_e47c[42], 5);
+    func_80079324(0x68, 0x38, 0x12, D_800A3A4C[6], 5);
+    if (a[0] == 0x6B) {
+        func_80079324(0xB4, 0x38, 0x12, D_800A3A4C[6], 5);
+    } else {
+        func_80079324(0xB4, 0x38, 0x12, D_800A2854_e47c[41], 5);
+    }
+    if (a[0] == 0x65) {
+        func_80079324(0x100, 0x38, 0x12, D_800A2854_e47c[43], 5);
+    } else {
+        func_80079324(0x100, 0x38, 0x12, D_800A3A4C[6], 5);
+    }
+    p = (u8 *)(*(P16 **)&D_800BF544_37fb)++;
+    p[3] = 3;
+    *(u32 *)(p + 4) = 0x10101;
+    p[7] = 0x62;
+    *(u16 *)(p + 8) = D_8010A4BC[0];
+    *(u16 *)(p + 0xA) = D_8010A4BC[1];
+    *(u16 *)(p + 0xC) = D_8010A4BC[2];
+    *(u16 *)(p + 0xE) = D_8010A4BC[3];
+    do {
+        u32 *ot = D_800ED8C8;
+        *(u32 *)p = ot[5] | 0x03000000;
+        ot[5] = (u32)p;
+    } while (0);
+    p2 = (u32 *)(*(P12 **)&D_800BF544_37fb)++;
+    func_80083DE0(p2, 0, 0, 0, 0);
+    do {
+        u32 *ot = D_800ED8C8;
+        *p2 = ot[5] | 0x02000000;
+        ot[5] = (u32)p2;
+    } while (0);
+    for (j = 0; j < 5; j++) {
+        for (i = 0; i < 7; i++) {
+            r.x = i * 0x30 + 0x18;
+            q.a = 0;
+            q.b = 6;
+            q.c = 0;
+            r.h = 0;
+            r.w = 0;
+            r.y = j * 0x30 + 0x18;
+            func_8007E6DC(&r, D_80017334[0xF0], D_800ECF58_cc92[0], &q);
+        }
+    }
+}
 
 extern u8 D_8010A4C4[];
 /* crd_measure (crd), inlined */
