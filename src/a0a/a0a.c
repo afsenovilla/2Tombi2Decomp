@@ -5407,7 +5407,74 @@ void func_80115958(u8 *a) {
     }
 }
 
-INCLUDE_ASM("asm/a0a/nonmatchings/a0a", func_80115C24);
+#define L(a, o) (*(u8 **)((a) + (o)))
+
+void func_80115C24(u8 *a) {
+    s32 n;
+    s32 k = a[5];
+    switch (k) {
+    case 0:
+        if (a[0x29] != 0) {
+            a[5] = 1;
+            n = (u16)(U(P0(a), 0x3A) / 320);
+            if (n == 0) {
+                n = 1;
+            } else if (n >= 5) {
+                n = 4;
+            }
+            S_c10a(a, 0x7C) = 0;
+            S_c10a(a, 0x7E) = n * 8;
+            switch (a[0x47]) {
+            case 0:
+                a[0x5E] = 1;
+                a[0x46] = 0;
+                L(a, 0x10)[0x5E] = 1;
+                L(a, 0x10)[0x46] = 0;
+                L(a, 0x14)[0x5E] = 1;
+                L(a, 0x14)[0x46] = 0;
+                L(a, 0x3C)[0x5E] = 1;
+                L(a, 0x3C)[0x46] = 0;
+                break;
+            case 1:
+                a[0x5E] = 1;
+                a[0x46] = 1;
+                L(a, 0x10)[0x5E] = 1;
+                L(a, 0x10)[0x46] = 1;
+                L(a, 0x14)[0x5E] = 1;
+                L(a, 0x14)[0x46] = 1;
+                L(a, 0x3C)[0x5E] = 1;
+                L(a, 0x3C)[0x46] = 1;
+                break;
+            case 2:
+                break;
+            }
+            func_80074590(0x8D, 0, 0);
+        }
+        break;
+    case 1:
+        if (a[0x29] == 0) {
+            a[5] = 0;
+            switch (a[0x47]) {
+            case 0:
+                a[0x5E] = 0;
+                L(a, 0x10)[0x5E] = 0;
+                L(a, 0x14)[0x5E] = 0;
+                L(a, 0x3C)[0x5E] = 0;
+                break;
+            case 1:
+                a[0x5E] = 0;
+                L(a, 0x10)[0x5E] = 0;
+                L(a, 0x14)[0x5E] = 0;
+                L(a, 0x3C)[0x5E] = 0;
+                break;
+            case 2:
+                break;
+            }
+        }
+        break;
+    }
+    func_80115958(a);
+}
 
 /* func_80115FF4, inlined */
 static inline void inl_80115FF4(u8 *a)
