@@ -9254,7 +9254,72 @@ INCLUDE_ASM("asm/a04/nonmatchings/a04", func_80124394);
 
 INCLUDE_ASM("asm/a04/nonmatchings/a04", func_80124660);
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", func_80124A08);
+#define HU_e890(p, o) (*(u16 *)((u8 *)(p) + (o)))
+extern u16 D_1F8001A0_6940;
+extern u16 D_1F8001A2_7766;
+extern u16 D_1F8001A6_3d2d;
+
+s32 func_80124A08(u8 *a) {
+    u8 *q;
+    s16 res;
+    s32 r;
+
+    res = 0;
+    q = a + 0x60;
+    if (func_8004766C(a) == 0) {
+        return 0;
+    }
+    if ((r = func_80045CAC(a, 0x50, -0x1E, H(a, 0x56))) == 1) {
+        res = 2;
+        if (HU_e890(q, 2) & r) {
+            a[0x5F] = 2;
+        } else {
+            a[0x5F] = 3;
+        }
+    }
+    if (a[0x29] != 0) {
+        func_80049760(a);
+        HU_e890(q, 0) = D_1F8001A0_6940;
+    } else {
+        r = func_80049250(a, 0, 0x50);
+        if (r & 1) {
+            {
+                u16 t1 = D_1F8001A6_3d2d;
+                u16 t2 = D_1F8001A4;
+                HU_e890(q, 8) = t1;
+                HU_e890(q, 0xA) = t2;
+            }
+            a[0x29] = 1;
+            func_80049674(a);
+            res |= 1;
+            HU_e890(q, 0) = D_1F8001A0_6940;
+            if (HU_e890(q, 2) & 1) {
+                H(a, 0x58) = (0x1000 - D_1F8001A2_7766) & 0xFFF;
+            } else {
+                H(a, 0x58) = D_1F8001A2_7766;
+            }
+        } else if (r != 0) {
+            {
+                u16 t1 = D_1F8001A6_3d2d;
+                u16 t2 = D_1F8001A4;
+                HU_e890(q, 8) = t1;
+                HU_e890(q, 0xA) = t2;
+            }
+        } else {
+            func_80049760(a);
+            HU_e890(q, 0) = D_1F8001A0_6940;
+        }
+        if (*(s16 *)&D_1F8001A6_3d2d & 0x8000) {
+            *(s32 *)(a + 4) = 0x202;
+        }
+    }
+    if (HU_e890(q, 2) & 1) {
+        H(a, 0x56) = (D_1F8001A0_6940 - 0x800) & 0xFFF;
+    } else {
+        H(a, 0x56) = D_1F8001A0_6940;
+    }
+    return res;
+}
 
 INCLUDE_ASM("asm/a04/nonmatchings/a04", func_80124BD0);
 
@@ -10158,7 +10223,6 @@ void func_8012A180(u8 *a)
     }
 }
 
-extern u16 D_1F8001A2_7766;
 extern s16 D_1F8001A6_46ee;
 u8 func_8012A480(u8 *a)
 {
@@ -10555,7 +10619,6 @@ void func_8012CBD4(u8 *a)
 }
 
 extern u16 D_80141ACC[][3];
-extern u16 D_1F8001A0_6940;
 extern u8 D_800BF9C8;
 void func_8012CF08(u8 *a) {
     a[0] = 1;
@@ -13984,7 +14047,6 @@ void func_801397C0(void *arg0) {
     }
 }
 
-extern u16 D_1F8001A6_3d2d;
 extern u8 D_800BF9D4;
 void func_801398DC(u8 *a)
 {
