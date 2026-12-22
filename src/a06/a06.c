@@ -8954,7 +8954,263 @@ void f_RunDonglinSections0EAnd0FPurificationDoor(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", f_UpdateDonglinInteriorEntranceActor);
+typedef struct { s16 x, y, z; u8 b6; s16 w, h; } TEnt06;
+extern u8 D_80144F20[];
+extern u8 D_80144F30[];
+extern TEnt06 D_80144F40[];
+extern u8 D_800BF817;
+extern u8 D_800E7FF4;
+
+void f_UpdateDonglinInteriorEntranceActor(u8 *a) {
+    u8 k;
+
+    switch (a[4]) {
+    case 0:
+        if (a[3] == 0x63) {
+            a[3] = 0;
+            H(a, 0x66) = 0x63;
+        } else {
+            H(a, 0x66) = 0;
+        }
+        if (func_80051B70(a, 0xC, D_80144F20[a[3]]) != 0) {
+            break;
+        }
+        a[4]++;
+        a[0x28] |= 0x80;
+        k = D_80144F30[a[3]];
+        if (k != 0) {
+            a[0x2A] = k;
+            if (D_80144F40[a[3]].x != 0) {
+                H(a, 0x60) = (u16)D_80144F40[a[3]].x - U(a, 0x2E);
+            } else {
+                H(a, 0x60) = D_80144F40[a[3]].x;
+            }
+            if (D_80144F40[a[3]].z != 0) {
+                H(a, 0x64) = (u16)D_80144F40[a[3]].z - U(a, 0x36);
+            } else {
+                H(a, 0x64) = D_80144F40[a[3]].z;
+            }
+            H(a, 0x62) = D_80144F40[a[3]].y;
+            a[0x5F] = D_80144F40[a[3]].b6;
+            H(a, 0x82) = D_80144F40[a[3]].w;
+            H(a, 0x80) = H(a, 0x82) / 2;
+            {
+                u16 hh = D_80144F40[a[3]].h;
+                a[0] = 1;
+                H(a, 0x86) = hh;
+            }
+            H(a, 0x84) = H(a, 0x86) / 2;
+        }
+        H(a, 0x50) = 0;
+        a[0x29] = 0;
+        a[0xBF] = 1;
+        H(a, 0x5A) = U(a, 0x56);
+        switch (a[3]) {
+        case 0:
+            H(a, 0x68) = 0;
+            a[0x46] = 1;
+            if (H(a, 0x66) == 0x63) {
+                H(a, 0x60) = 0x2569 - U(a, 0x2E);
+                H(a, 0x62) = D_80144F40[a[3]].y;
+                H(a, 0x64) = 0x1FC0 - U(a, 0x36);
+                a[0x5F] = 1;
+                func_80051B04(P_7be1(a, 0xC0), 0xC, 0x1D);
+            }
+            break;
+        case 4:
+            {
+                u8 *g = D_800BF808_1760;
+                if (g[0xE] != 0 && g[0xF] == 4) {
+                    a[4] = 1;
+                    a[5] = 0;
+                    a[6] = 2;
+                }
+            }
+        case 5:
+            a[8] = 0;
+            a[0xBF] = 0;
+            break;
+        case 2:
+        case 3:
+        case 6:
+            a[0x46] = 1;
+            break;
+        case 7:
+            a[0xBF] = 0;
+            a[8] = 0;
+            {
+                u8 *g = D_800BF808_1760;
+                if (g[0xE] != 0 && g[0xF] == 4) {
+                    a[4] = 1;
+                    a[5] = 0;
+                    a[6] = 2;
+                }
+            }
+            break;
+        case 1:
+        case 8:
+            a[0xBF] = 0;
+            a[8] = 0;
+            break;
+        case 10:
+            a[0x46] = 0;
+            break;
+        case 11:
+            a[0x46] = 1;
+            if (D_800BF918 == 0) {
+                a[0x5E] = 0;
+            } else if (D_800BF918 < 3) {
+                a[0x5E] = 1;
+            } else {
+                a[0x5E] = 2;
+            }
+            break;
+        case 12:
+            a[0x46] = 1;
+            if (D_800BF873 != 0) {
+                func_80051B04(P_7be1(a, 0xC0), 0xC, 0x5F);
+            }
+            break;
+        case 9:
+            break;
+        }
+        break;
+    case 1:
+        {
+            u8 *g = D_800BF808_1760;
+            if (g[0xE] != 0) {
+                if (g[0xF] == a[3]) {
+                    func_80077EBC(a);
+                }
+            } else {
+                func_8007778C(a);
+            }
+        }
+        switch (a[3]) {
+        case 0:
+            f_RunCryingDoorMode0Or12EntranceSequence(a);
+            break;
+        case 1:
+            {
+                u8 *t = D_800E7E80;
+                switch (a[5]) {
+                case 0:
+                    if (t[0x2A] == a[0x2A] && t[5] == 0) {
+                        a[5] = 1;
+                        D_1F800137 = 2;
+                    }
+                    break;
+                case 1:
+                    a[5] = 2;
+                    a[0x29] = 1;
+                    D_800BF81F_4c28 = (1 - a[0x5F]) << 4;
+                case 2:
+                    if (func_80073328(a) != 0) {
+                        a[5]++;
+                    }
+                    break;
+                case 3:
+                    if (t[0x2A] != a[0x2A]) {
+                        a[5] = 0;
+                    }
+                    break;
+                }
+                func_800735F4(a, 0x5D);
+            }
+            break;
+        case 2:
+            f_RunLaughingDoorEntranceTransition(a);
+            break;
+        case 3:
+            f_RunCryingDoorEntranceTransition(a);
+            break;
+        case 4:
+        case 5:
+            func_80073328(a);
+            break;
+        case 6:
+            f_RunLaughingDoorEntranceTransition(a);
+            func_800735F4(a, 0x5F);
+            break;
+        case 7:
+            f_RunDonglinSections12And13PassageTransition(a);
+            break;
+        case 8:
+            f_RunDonglinInteriorMode0BDoorTransition(a);
+            break;
+        case 10:
+            {
+                u8 *g = (u8 *)&D_800BF870;
+                if (g[1] == 0x13) {
+                    a[1] = 0;
+                    break;
+                }
+                if (D_800E7FF4 & 4) {
+                    func_80073328(a);
+                }
+                if (g[1] == 0x13) {
+                    u8 *o = P_7be1(a, 0x14);
+                    if (o != NULL && o[4] < 2) {
+                        o[4] = 2;
+                        W_d1fb(a, 0x14) = 0;
+                        a[7] = 0;
+                    }
+                } else {
+                    func_800735F4(a, 0x67);
+                }
+            }
+            break;
+        case 11:
+            switch (a[0x5E]) {
+            case 0:
+                switch (a[5]) {
+                case 0:
+                    if (D_800BF918 == 1) {
+                        a[5] = 1;
+                        func_800313A0(0x719, a + 0x2C, -0x20, a + 0x54);
+                        func_80074590(0xD, -0x1D, 0);
+                    }
+                    break;
+                case 1:
+                    if (D_800BF918 >= 2) {
+                        a[0x5E] = 1;
+                        a[5] = 0;
+                    }
+                    if (!(D_1F80017C_0fe7 & 0xF)) {
+                        func_80074590(0xD, -0x1D, 0);
+                    }
+                    break;
+                }
+                a[1] = 0;
+                break;
+            case 1:
+                f_RunMythicalTowerWisdomEntranceSequence(a);
+                func_800735F4(a, 0x6C);
+                break;
+            case 2:
+                f_RunMythicalTowerWisdomReturnSequence(a);
+                func_800735F4(a, 0x6C);
+                break;
+            }
+            break;
+        case 12:
+            f_RunDonglinSections0EAnd0FPurificationDoor(a);
+            break;
+        case 9:
+            break;
+        }
+        if (a[1] != 0) {
+            func_800517F8(a);
+        }
+        a[0x29] = 0;
+        break;
+    case 2:
+        break;
+    case 3:
+        func_8007A624(a);
+        break;
+    }
+}
 
 void func_801205E8(void) {
     ((s32 (*)())f_RunCryingDoorMode0Or12EntranceSequence)();
@@ -9010,7 +9266,6 @@ void func_8012078C(s32 arg0) {
     func_800735F4(arg0, 0x5F);
 }
 
-extern u8 D_800E7FF4;
 void func_801207BC(u8 *a)
 {
     u8 *t;
