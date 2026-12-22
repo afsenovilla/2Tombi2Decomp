@@ -12301,7 +12301,49 @@ void func_8012E7A8(u8 *a) {
 
 INCLUDE_ASM("asm/a06/nonmatchings/a06", func_8012E984);
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_8012ED0C);
+u8 *f_SpawnTreasureHouseGuardQuestActor();
+static inline void setmove3(u8 *a, s32 x, s32 y, s32 z, s16 n) {
+    H(a, 0x40) = n;
+    H(a, 0x48) = ((x - H(a, 0x2E)) << 4) / n;
+    H(a, 0x4A) = ((y - H(a, 0x32)) << 4) / H(a, 0x40);
+    H(a, 0x4C) = ((z - H(a, 0x36)) << 4) / H(a, 0x40);
+}
+
+void func_8012ED0C(u8 *a) {
+    u8 *p;
+    s16 n;
+
+    switch (a[6]) {
+    case 0:
+        setmove3(a, 0x3340, -0x23F0, 0x72D8, 0x20);
+        a[6] = 1;
+        H(a, 0x56) = func_800782B0(a + 0x2C, 0x3340, 0x72D8) & 0xFFF;
+        break;
+    case 1:
+        *(s32 *)(a + 0x2C) += H(a, 0x48) << 12;
+        *(s32 *)(a + 0x30) += H(a, 0x4A) << 12;
+        *(s32 *)(a + 0x34) += H(a, 0x4C) << 12;
+        n = --H(a, 0x40);
+        if (n == 0) {
+            if (a[3] == 3) {
+                func_80074590(0x94, -0xA, -0x14);
+                p = f_SpawnTreasureHouseGuardQuestActor(a, 2);
+                H(p, 0x2E) = 0x3340;
+                H(p, 0x32) = -0x23F0;
+                H(p, 0x36) = 0x72D8;
+                p[0x28] |= 0x80;
+            }
+            a[4] = 3;
+        } else if (n == 8) {
+            p = func_8003116C(0x706, a + 0x2C, -0x32);
+            p[0x28] |= 0x80;
+        }
+        break;
+    }
+    if (a[3] == 3 && !(D_1F80017C_0fe7 & 7)) {
+        func_80074590(0x8F, 0xF, -0x1E);
+    }
+}
 
 INCLUDE_ASM("asm/a06/nonmatchings/a06", f_UpdateForestGhostAndRockCrabActor);
 
