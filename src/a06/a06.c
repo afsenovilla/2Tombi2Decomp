@@ -12102,7 +12102,69 @@ void f_DrawPotatoBugTargetRibbonSegment(s32 xy0, s32 xy1, s32 otz) {
     D_800BF544_37fb += sizeof(DrMode);
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", f_DrawPotatoBugTargetLinkRibbons);
+typedef struct { s16 x, y, z, pad; } SV_d501;
+typedef struct { s32 xy; s32 z; } PZ;
+extern u8 *D_1F800240;
+extern u8 *D_1F800248;
+extern u8 *D_1F80024C;
+#define DEPTH(p, r) \
+    n = r >> 10; \
+    p.z = (r >> n) + (n << 9); \
+    if ((u32)(p.z - 4) >= 0x7FC) { \
+        p.z = -1; \
+    }
+#define LOAD(A, B) q = (u8 *)W_d1fb(A, 0xC8), cnt = A[1] + B[1], s = (u8 *)W_d1fb(B, 0xCC)
+
+void f_DrawPotatoBugTargetLinkRibbons(u8 *a) {
+    SV_d501 v;
+    PZ p0;
+    PZ p1;
+    s32 i;
+    s32 r;
+    s32 n;
+    u8 *m;
+    u8 *k;
+    u8 *q;
+    u8 *s;
+    s32 cnt;
+
+    func_80084660(D_1F8000F8_89f4);
+    func_80084690(D_1F8000F8_89f4);
+    if (H(a, 0x68) == 0 && a[1] != 0) {
+        v.x = UH(W_d1fb(a, 0xC0), 0x2C) - (func_80083F50(H(a, 0x56)) >> 7);
+        v.y = UH(W_d1fb(a, 0xC0), 0x30);
+        v.z = UH(W_d1fb(a, 0xC0), 0x34) + (func_80083E80(H(a, 0x56)) >> 7);
+        r = func_8003F7A0(&v, &p0);
+        DEPTH(p0, r)
+        if (p0.z > 0) {
+            for (i = 0; i < 2; i++) {
+                v.y -= 0x320;
+                func_8003F7A0(&v, &p1);
+                f_DrawPotatoBugTargetRibbonSegment(p0.xy, p1.xy, p0.z);
+                p0.xy = p1.xy;
+            }
+        }
+    }
+    for (i = 0, LOAD(D_1F800240, D_1F800248); i < 2; i++, LOAD(D_1F800248, D_1F80024C)) {
+        if (cnt != 0) {
+            v.x = UH(q, 0x2C);
+            v.y = UH(q, 0x30);
+            v.z = UH(q, 0x34);
+            r = func_8003F7A0(&v, &p0);
+            DEPTH(p0, r)
+            v.x = UH(s, 0x2C);
+            v.y = UH(s, 0x30);
+            v.z = UH(s, 0x34);
+            r = func_8003F7A0(&v, &p1);
+            DEPTH(p1, r)
+            if (p0.z > 0) {
+                f_DrawPotatoBugTargetRibbonSegment(p0.xy, p1.xy, p0.z);
+            } else if (p1.z > 0) {
+                f_DrawPotatoBugTargetRibbonSegment(p1.xy, p0.xy, p1.z);
+            }
+        }
+    }
+}
 
 void f_BeginPotatoBugEatsLeavesEvent(u8 *a) {
     u8 *p = *(u8 **)(a + 0x10);
