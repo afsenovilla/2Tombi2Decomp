@@ -898,7 +898,6 @@ extern s32 D_1F800088;
 extern s32 D_1F80008C_f832;
 extern u8 *D_1F800084_66c9;
 extern u8 *D_1F800080_ddd3;
-
 void func_8010D9AC(u8 *a, u8 *b) {
     u8 *c;
     s16 dx;
@@ -1192,7 +1191,6 @@ void func_8010E420(void)
 }
 
 extern u8 D_800BFAD7;
-
 void func_8010E4CC(u8 *a) {
     u8 *b;
     u8 **p;
@@ -1357,7 +1355,6 @@ void func_8010E7C0(u8 *a) {
 }
 
 extern u8 *D_800F2738;
-
 void func_8010EA88(void) {
     u8 *a;
     u8 *b;
@@ -1425,7 +1422,6 @@ void func_8010EA88(void) {
 }
 
 #define SP_CNT D_1F800182
-
 void func_8010ED98(void) {
     u8 *a;
     u8 *b;
@@ -4110,7 +4106,6 @@ extern u8 D_800E7EAA;
 extern u16 D_1F800160_3621;
 extern u16 D_1F800162_b816;
 extern u16 D_1F800164_7d8c;
-
 void func_801155D4(u8 *a) {
     s32 vol = 0x7FFC;
     u8 zone = D_800E7EAA;
@@ -4730,7 +4725,6 @@ INCLUDE_ASM("asm/a08/nonmatchings/a08", func_80116904);
 #define HU(p,o) (*(u16 *)((u8 *)(p) + (o)))
 #define W_bd21(p,o) (*(s32 *)((u8 *)(p) + (o)))
 extern u8 D_80144BEC[];
-
 void func_80116D3C(u8 *a) {
     u8 *t = D_800E7E80;
     s32 v, n, w, k;
@@ -5048,7 +5042,6 @@ typedef struct {
     s16 pad;
     s16 arr[12];
 } St8514;
-
 void func_80118514(u8 *a) {
     St8514 *p = (St8514 *)(a + 0x50);
     s32 i;
@@ -5830,7 +5823,6 @@ void func_8011BC14(u8 *a) {
 }
 
 #define W_bd21(p,o) (*(s32 *)((u8 *)(p) + (o)))
-
 void func_8011BCC8(u8 *arg) {
     u8 *a = arg;
     u8 *o = arg = *(u8 **)(a + 0x10);
@@ -7185,7 +7177,6 @@ void f_RunWaterTemplePurificationWarpDoor(u8 *a)
 extern u8 D_800E8008[];
 extern u8 D_800BFA32;
 extern s16 D_801003F8;
-
 void f_RunPigNosePanelTowerOpeningSequence(u8 *a) {
     u8 *t = D_800E7E80;
     u8 *c = D_800E8008;
@@ -8986,7 +8977,6 @@ void func_80122C70(u8 *a0)
 }
 
 u8 *f_SpawnRoundCogGateLinkedProp(void *a0);
-
 void f_RunRoundCogWaterGateSequence(u8 *a) {
     u8 *p;
     u8 *q;
@@ -10756,7 +10746,6 @@ INCLUDE_ASM("asm/a08/nonmatchings/a08", f_RunTabooFruitPedestalSequence);
 static inline u8 *f39_t(void) {
     return D_800E7E80;
 }
-
 void f_RunCrystalPanelWaterTankInstallation(u8 *a) {
     u8 *g;
     u8 *p;
@@ -11000,7 +10989,6 @@ static inline s32 f40_fade(u8 *a) {
     func_8007E9C8((c << 16) | (c << 8) | c, 1, 4);
     return 0;
 }
-
 void f_RunTooDarkToSeeRevealSequence(u8 *a) {
     u8 *t = D_800E7E80;
     Rect40 r;
@@ -15375,7 +15363,6 @@ void func_8013080C(void *arg0) {
 }
 
 #define HU(p,o) (*(u16 *)((u8 *)(p) + (o)))
-
 s32 func_801308B0(u8 *a) {
     u8 *g;
 
@@ -15627,7 +15614,6 @@ s32 func_80130F84(u8 *a) {
 INCLUDE_ASM("asm/a08/nonmatchings/a08", f_UpdateWaterTankGiantFishInteraction);
 
 #define HU(p,o) (*(u16 *)((u8 *)(p) + (o)))
-
 s32 func_8013169C(u8 *a) {
     u8 *o;
 
@@ -15702,7 +15688,6 @@ s32 func_8013169C(u8 *a) {
 }
 
 #define HU(p,o) (*(u16 *)((u8 *)(p) + (o)))
-
 s32 func_80131964(u8 *a) {
     s32 d;
 
@@ -16180,7 +16165,6 @@ s32 func_80135158();
 s32 func_80134904(u8 *a);
 extern u8 D_80146DE4[][16];
 extern u8 D_80146E14[][16];
-
 void func_80132BC8(u8 *a) {
     s32 r, k, t;
 
@@ -16236,7 +16220,6 @@ void func_80132BC8(u8 *a) {
 }
 
 s32 func_80135158();
-
 void func_80132DD4(u8 *a) {
     s32 st = a[6];
     s32 f = 0;
@@ -16279,7 +16262,6 @@ void func_80132DD4(u8 *a) {
 
 s32 func_80135158();
 s32 func_80134904(u8 *a);
-
 void func_80132F90(u8 *a) {
     s32 st = a[6];
     s32 f = 0;
@@ -16331,7 +16313,6 @@ void func_80132F90(u8 *a) {
 s32 func_80135158();
 extern u16 D_80146E4C[];
 extern u16 D_80146E54[];
-
 void func_801331A8(u8 *a) {
     s32 pos[3];
     s16 v[3];
@@ -16384,7 +16365,6 @@ void func_801331A8(u8 *a) {
 
 s32 func_80135158();
 s32 func_80134904(u8 *a);
-
 void func_8013342C(u8 *a) {
     s32 f;
 
@@ -16459,7 +16439,6 @@ void func_8013342C(u8 *a) {
 s32 func_80135158();
 s32 func_80134904(u8 *a);
 extern s16 D_1F8001A6_46ee;
-
 void func_801336F0(u8 *a) {
     s32 r;
 
@@ -16621,7 +16600,6 @@ void func_801336F0(u8 *a) {
 }
 
 s32 func_80135158();
-
 void func_80133CB8(u8 *a) {
     u8 *o;
 
@@ -16674,7 +16652,6 @@ void func_80133CB8(u8 *a) {
 
 s32 func_80135158();
 s32 func_80134904(u8 *a);
-
 void func_80133E8C(u8 *a) {
     s32 st;
     s16 dx, dz;
@@ -16720,7 +16697,6 @@ void func_80133E8C(u8 *a) {
 
 #define SPH(x) (*(s16 *)(x))
 #define SPHU(x) (*(u16 *)(x))
-
 void func_8013404C(u8 *a) {
     s32 r;
     u16 v;
@@ -17117,7 +17093,6 @@ s32 func_80134CEC(u8 *a) {
 }
 
 s32 func_80135158();
-
 void func_80134E44(u8 *a) {
     s32 r;
 
@@ -17390,7 +17365,6 @@ extern u8 D_80149588[];
 extern u8 D_80146E9C[];
 u8 *func_80138398(u8 *a0);
 s32 func_80137898(u8 *a);
-
 void func_801356F8(u8 *a) {
     s32 st = a[4];
     u8 *g;
@@ -17643,7 +17617,6 @@ void func_80135CB8(u8 *a) {
 }
 
 s32 func_80137898(u8 *a);
-
 void func_80135EE8(u8 *a) {
     s32 r = func_80137500(a);
     s32 k;
@@ -17985,7 +17958,6 @@ void func_801366A4(u8 *a)
 }
 
 typedef struct { s16 x, y, z, pad; } SV_d501;
-
 void func_8013698C(u8 *a) {
     SV_d501 in;
     SV_d501 out;
@@ -19470,7 +19442,6 @@ s32 func_801399B4(u8 *a) {
 
 extern s32 D_800ECF68;
 extern u8 D_80017FE8[];
-
 s32 func_80139A9C(u8 *a) {
     switch (a[0x78]) {
     case 0:

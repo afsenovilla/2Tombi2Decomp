@@ -4495,7 +4495,6 @@ void func_80114760(A4760 *a)
 typedef struct { u16 a, b, c; s16 d; } Ent49F0;
 typedef struct { u8 pad[0xC0]; u8 *parts[16]; } Parts49F0;
 extern Ent49F0 D_8011CC6C[];
-
 void func_801149F0(u8 *a) {
     s32 i;
     s32 n;

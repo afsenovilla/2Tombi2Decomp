@@ -1006,7 +1006,6 @@ s32 func_8010B078(u8 *a)
 #define U(p, o) (*(u16 *)((u8 *)(p) + (o)))
 #define W(p, o) (*(s32 *)((u8 *)(p) + (o)))
 extern u8 D_8001B860[];
-
 s32 func_8010B11C(u8 *a) {
     s32 r;
     switch (a[6]) {

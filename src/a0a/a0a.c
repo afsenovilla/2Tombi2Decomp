@@ -333,7 +333,6 @@ void func_8010A234(void)
 
 typedef struct { u8 pad[0x158]; u8 *f158; } St7E80_158;
 extern St7E80_158 D_800E7E80_b350;
-
 void func_8010A3D8(void)
 {
     u8 *a;
@@ -5321,7 +5320,6 @@ void func_80115700(u8 *a)
 
 #define S_c10a(p, o) (*(s16 *)((u8 *)(p) + (o)))
 #define P0(a) (*(u8 **)((a) + 0xC0))
-
 void func_80115958(u8 *a) {
     s32 n;
     if (a[0x5E] == 2) {
@@ -5408,7 +5406,6 @@ void func_80115958(u8 *a) {
 }
 
 #define L(a, o) (*(u8 **)((a) + (o)))
-
 void func_80115C24(u8 *a) {
     s32 n;
     s32 k = a[5];
@@ -6465,7 +6462,6 @@ s32 func_80118004(void *arg0) {
 #define U_b590(o) (*(u16 *)(a + (o)))
 extern u8 D_8011BFB4[];
 void func_80113B78();
-
 void func_80118038(u8 *a) {
     s32 n;
     s16 k;
@@ -6703,7 +6699,6 @@ s32 func_801187E8(u8 *a)
 typedef struct { u8 pad0[0x10]; u8 *f10; u8 pad14[0x34]; s16 f48; u16 f4A; u16 f4C; u16 f4E; } Act88C0;
 typedef struct { u16 xl, xh, yl, yh, zl, zh; } Pos6;
 #define S_c10a(p, o) (*(s16 *)((u8 *)(p) + (o)))
-
 void func_801188C0(u8 *a) {
     u8 *g;
     u8 *b;
@@ -6748,7 +6743,6 @@ void func_801188C0(u8 *a) {
 extern u8 D_80127170[];
 extern u8 D_8011C090[];
 void func_80113C70();
-
 void func_80118A5C(u8 *a) {
     s32 k;
     switch (a[4]) {

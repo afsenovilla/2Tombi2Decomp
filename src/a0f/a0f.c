@@ -5295,7 +5295,6 @@ typedef struct { s16 v[4]; } T8;
 extern s16 D_800ED098;
 extern T8 D_8012093C[];
 extern T8 D_8012095C[];
-
 void func_80116C2C(u8 *b)
 {
     NA *a = (NA *)b;

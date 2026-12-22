@@ -227,7 +227,6 @@ extern u16 D_1F80017C;
 extern u8 D_8010770C[];
 extern u8 D_800452C0[];
 extern u8 D_8010624C[];
-
 void func_80106C24(void)
 {
     u8 *p;

@@ -17,7 +17,6 @@ typedef struct {
     s16 w2C, w2E, w30, w32; s32 p34;
 } B654;
 extern G654 D_800253E4_8d75;
-
 void func_80011654(B654 *a, s16 x, s16 y, s16 w, s16 h) {
     s32 base = D_800253E4_8d75.base;
     a->p0 = base;

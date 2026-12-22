@@ -670,7 +670,6 @@ typedef struct { s32 x, y, z; } CamA99Cw;
 #define W(p, o) (*(s32 *)((u8 *)(p) + (o)))
 extern CamA99C D_1F8000D0_74a9;
 extern s16 D_1F8000EE;
-
 void func_8010A99C(u8 *c, u8 *t, s32 ang) {
     s32 s;
     s32 m;
@@ -1941,7 +1940,6 @@ static inline s32 func_8010E3B8_jump(u8 *a) {
     }
     return 0;
 }
-
 void func_8010E0F4(u8 *a) {
     Pos6 v;
     u8 *pos;
@@ -2015,7 +2013,6 @@ void func_8010E0F4(u8 *a) {
 }
 
 #define S(p, o) (*(s16 *)((u8 *)(p) + (o)))
-
 void func_8010E3B8(u8 *a) {
     Pos6 v;
     u8 *pos;
@@ -2247,7 +2244,6 @@ typedef struct { u8 pad[0x2E]; u16 f2E; u8 pad30[6]; u16 f36; } ActEB6C;
 extern u16 D_1F80026C;
 extern u16 D_1F800270;
 extern u8 D_800BFA53;
-
 void func_8010EB6C(u8 *a) {
     u8 *g;
     s32 k;
@@ -3049,7 +3045,6 @@ void f_UpdateTinyMouseRewardHintPresentation(u8 *a)
 
 #define S(p, o) (*(s16 *)((u8 *)(p) + (o)))
 extern u8 D_800BFA28;
-
 void f_UpdateTinyMouseLinkedCutsceneProp(u8 *a) {
     u8 *t = D_800E7E80;
     u8 *l = *(u8 **)(a + 0x10);
@@ -4396,7 +4391,6 @@ INCLUDE_ASM("asm/a0k/nonmatchings/a0k", f_UpdateBerryNutsHostDialogue);
 
 extern u8 g_TinyMouseNpcMode6DialogueScript[];
 extern u8 g_TinyMouseNpcMode6SpecialSequenceScript[];
-
 void f_RunTinyMouseNpcMode6Dialogue(u8 *a)
 {
     u8 *g;

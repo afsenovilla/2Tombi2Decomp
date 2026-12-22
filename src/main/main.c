@@ -10988,7 +10988,6 @@ typedef struct { u8 pad[0x2E]; u16 x; u16 pad30; u16 y; u16 pad34; u16 z; } W_E2
 #define getaddr_E264(p) (u32)(((PTag_E264 *)(p))->addr)
 #define addPrim_E264(ot, p) setaddr_E264(p, getaddr_E264(ot)), setaddr_E264(ot, p)
 #define getTPage_E264(tp, abr, x, y) ((((tp) & 0x3) << 7) | (((abr) & 0x3) << 5) | (((y) & 0x100) >> 4) | (((x) & 0x3ff) >> 6) | (((y) & 0x200) << 2))
-
 void f_DrawAreaTransitionFramebufferTiles(void) {
     u8 *p;
     u8 *q;
@@ -14637,7 +14636,6 @@ void f_TerminateCurrentCooperativeWorker(void);
 void f_YieldCurrentCooperativeWorker(s16 arg0);
 u8 *f_LoadAreaAudioResources(s16 idx, u8 *buf);
 void f_LoadIndexedAreaPoolResource();
-
 void f_LoadCurrentAreaRuntimeWorker(void) {
     Worker_52C0 *w;
     u8 *g;

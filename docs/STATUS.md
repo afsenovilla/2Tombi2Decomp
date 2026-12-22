@@ -3,6 +3,17 @@
 Update this file whenever something lands or a task is decided. Newest first.
 The step-by-step plan is docs/ROADMAP.md (tick its boxes as steps land).
 
+## 2026-12-22: thirty-second round (5 Fable agents, one hour)
+
+129 functions: a08 35, a04 34, a06 23, a07 9, a0a 7, a0k 6, a05 3, main 2 (f_DrawAreaTransitionFramebufferTiles,
+f_LoadCurrentAreaRuntimeWorker), boot 1, sop 2, a09 / a0c / a0d / a0e / a0f / a0j / a0l / game / demo 1 each.
+6443 / 7011 functions, 80.2 % of the bytes; clean full build 29 / 29 twice, all 124 commits link. Hacks kept: a08
+func_80116D3C barrier, func_80118514 `do while (0)`; a04 func_801217F8 volatile store; a07 func_8011490C barrier; sop
+func_80109164 barrier. Near misses (1-4 words): a0c func_80117AC8 1, a0b func_8010B73C 1, a0b func_80116B50 2, a08
+func_80116F70 2, a07 func_80126F84 2, a05 func_80137BDC 2, a06 f_RunDonglinQuestNpcRiseAndCameraSequence 4,
+func_80122EA0 4, a08 func_8010C378 4, a04 func_801129C0 4, func_801264FC 4; boot func_80011544 1 short; main ratan2
+(div expansion set-up). Scratches were in /tmp/r32/ (lost with the container). Recipes: AGENTS.md "Round 32 forms".
+
 ## 2026-12-14 (2): thirty-first round (3 Opus agents, one hour, early stops replaced)
 
 6314 / 7011 functions (+42 in the census), 77.4 % of the bytes; clean full build 29 / 29 twice, all 43 commits link.

@@ -1280,7 +1280,6 @@ s32 f_StartOrWaitForIndexedEvilPigPlateEvent(u8 *a)
 typedef struct { u16 xl, xh, yl, yh, zl, zh; } Pos6;
 #define S(p, o) (*(s16 *)((u8 *)(p) + (o)))
 extern u8 D_800E8008[];
-
 void f_UpdateEvilFlamePigPlateDestructionPresentation(u8 *a) {
     u8 *c;
     u8 *l;

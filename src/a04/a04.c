@@ -526,7 +526,6 @@ static inline s32 inl_8010B8A0(u8 *a, u8 *p) {
     D_1F80009C_baed = func_80085690(-dz, dx);
     return 1;
 }
-
 void func_8010B8A0(u8 *a, u8 *b) {
     s32 r = func_8001F40C(a, b, 1);
     if (r < 0) {
@@ -731,7 +730,6 @@ static inline void inl_8010C320(u8 *a, u8 *b) {
     H(a, 0x2E) = H(b, 0x2E) + x;
     H(a, 0x36) = H(b, 0x36) - z;
 }
-
 void func_8010C320(u8 *a, u8 *b) {
     s32 f = 0;
     if (UH(a, 0x17E) & 0x200) {
@@ -3835,7 +3833,6 @@ void func_80115534(u8 *a, u8 *b)
 
 extern u16 D_1F80019E;
 extern s16 D_1F8001A4_f18c;
-
 s32 func_80115708(u8 *a, u8 *b) {
     s16 v[6];
     s32 t;
@@ -3906,7 +3903,6 @@ s32 func_80115708(u8 *a, u8 *b) {
 }
 
 u8 *f_SpawnSnowFireflyActor();
-
 s32 func_80115978(u8 *a, u8 *b) {
     s16 v[6];
     switch ((UH(b, 0x6A) >> 8) & 0xF) {
@@ -5047,7 +5043,6 @@ extern s16 D_80140BD4[];
 extern s16 D_80140BF4;
 extern s16 D_80140BF6;
 extern s16 D_80140BF8;
-
 void func_801181E8(void) {
     s16 xy[2];
     s32 pad[2];
@@ -8404,7 +8399,6 @@ static inline void inl_8011F700(u8 *a, s32 k) {
     H(m, 0x32) = H(a, 0x32);
     H(m, 0x36) = H(a, 0x36);
 }
-
 void f_SpawnKujaraRanchPlacementReward(u8 *a) {
     u8 *n;
     u8 *p;
@@ -8967,7 +8961,6 @@ void func_801214B4(u8 *a)
 }
 
 extern u16 D_1F8000EE;
-
 void func_801217F8(u8 *a) {
     s16 v[6];
     u8 *p = *(u8 **)(a + 0x10);
@@ -9292,7 +9285,6 @@ static inline s32 inl_80122F08(u8 *p)
     }
     return 0;
 }
-
 void f_UpdateHolyTreeInteractionSequence(u8 *a) {
     switch (a[6]) {
     case 0:
@@ -9848,7 +9840,6 @@ INCLUDE_ASM("asm/a04/nonmatchings/a04", func_80124660);
 extern u16 D_1F8001A0_6940;
 extern u16 D_1F8001A2_7766;
 extern u16 D_1F8001A6_3d2d;
-
 s32 func_80124A08(u8 *a) {
     u8 *q;
     s16 res;
@@ -9947,7 +9938,6 @@ static inline s16 inl_bandB(u8 *a) {
     }
     return 2;
 }
-
 s32 func_80124BD0(u8 *a) {
     u8 r = 0;
     s32 k = (func_8009A450() >> 8) & 0xF;
@@ -10010,7 +10000,6 @@ static inline s16 inl_4e18(u8 *a) {
     }
     return res;
 }
-
 s32 func_80124E18(u8 *a) {
     s16 t;
     func_80124A08(a);
@@ -10067,7 +10056,6 @@ static inline void inl_80127EF0(u8 *a, s32 anim, s32 blend)
         *(u16 *)(m + 2) &= 0xFFF7;
     }
 }
-
 s32 func_80125B94(u8 *a) {
     s32 r = 0;
     switch (a[7]) {
@@ -10129,7 +10117,6 @@ s16 func_80125D5C(u8 *a, s16 anim, u32 k)
 INCLUDE_ASM("asm/a04/nonmatchings/a04", func_80125ECC);
 
 extern u8 D_801418F4[];
-
 s32 func_801262F4(u8 *a) {
     s32 r = 0;
     u8 *q = a + 0x60;
@@ -10256,7 +10243,6 @@ void func_801272D8(u8 *a) {
 }
 
 u8 *f_SpawnSnowFireflyAuxiliaryActor(s16 kind, u8 *parent, s32 *pos, s16 *vel);
-
 void func_80127478(u8 *a) {
     u8 *q = a + 0x60;
     u8 *p;
@@ -10310,7 +10296,6 @@ void func_80127478(u8 *a) {
 }
 
 extern u8 D_80141904[];
-
 void func_80127670(u8 *a) {
     u8 *q = a + 0x60;
     switch (a[5]) {
@@ -10546,7 +10531,6 @@ void f_UpdateSeaAnemoneActor(u8 *a)
 extern u8 D_801416BC_b3f6[];
 extern u8 D_80145A00[];
 extern u8 D_800BF9EC;
-
 void f_InitializeSeaAnemoneActor(u8 *a) {
     u8 *g = D_800ECF58;
     if (func_800519E0(a, 5, W(g, 0x84), D_801416BC_b3f6) == 0) {
@@ -11755,7 +11739,6 @@ INCLUDE_ASM("asm/a04/nonmatchings/a04", func_8012D424);
 
 typedef struct { s16 f0; u16 f2; s16 f4; } T6;
 extern T6 D_80141AE0[];
-
 void func_8012D844(u8 *a) {
     s32 r;
     func_8012F054(a);
@@ -11988,7 +11971,6 @@ s32 func_8012EC48(u8 *a) {
 }
 
 extern u8 D_800E7FC7;
-
 s32 func_8012EE00(u8 *a) {
     s16 k;
     s32 dx;
@@ -12801,7 +12783,6 @@ void f_UpdateFirstReadyOrNotKujaraDialogue(u8 *a)
 }
 
 extern u8 D_800BF929;
-
 void f_UpdateFirstReadyOrNotKujaraActor(u8 *a) {
     u8 *g;
     switch (a[4]) {
@@ -12936,7 +12917,6 @@ s32 f_TryCompleteReadyOrNotEvent(u8 *a) {
 }
 
 extern s8 D_800E806C;
-
 void f_UpdateSecondReadyOrNotKujaraFoundSequence(u8 *a) {
     switch (a[6]) {
     case 0:
@@ -13081,7 +13061,6 @@ void f_UpdateSecondReadyOrNotKujaraDialogue(u8 *a)
 }
 
 typedef struct { s32 x, y, z; } Vec80131504;
-
 void f_UpdateSecondReadyOrNotKujaraActor(u8 *a) {
     u8 *g;
     switch (a[4]) {
@@ -13576,7 +13555,6 @@ void func_801323A4(u8 *a)
 extern u8 D_80143D48[];
 extern u8 D_80144DB4[];
 extern u8 g_BigIcePigPlacementRecords[];
-
 void f_InitializeBigIcePigActor(u8 *a) {
     s32 vis;
     u8 *g;
@@ -13739,7 +13717,6 @@ s32 f_AimBigIcePigIceProjectile(u8 *a) {
 INCLUDE_ASM("asm/a04/nonmatchings/a04", f_UpdateBigIcePigProjectileAttack);
 
 typedef struct { s32 x, y, z; } Vec80132FF4;
-
 void f_UpdateBigIcePigSpawnSequence(u8 *a) {
     s16 v[6];
     s32 i, n;

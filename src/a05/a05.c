@@ -2079,7 +2079,6 @@ INCLUDE_ASM("asm/a05/nonmatchings/a05", func_80110074);
 extern u16 D_1F800170;
 extern u16 D_1F800172;
 extern u16 D_1F800174;
-
 void func_80110380(u8 *a) {
     s16 lo;
     s32 m;
@@ -2272,7 +2271,6 @@ static inline void reset(u8 *a) {
     a[6] = 0;
     func_80054D14(a, 2, 3);
 }
-
 s32 func_8011099C(u8 *a, s32 m) {
     u8 *p;
     s32 r;
@@ -10223,7 +10221,6 @@ s32 func_80129BF8(u8 *a)
 
 typedef struct { s16 v0, v1, v2, v3, v4; } G5;
 extern G5 D_8013EFDC[];
-
 void func_80129E68(u8 *a) {
     s32 i;
     u8 *q;

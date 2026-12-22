@@ -255,7 +255,6 @@ extern u8 D_1F800236;
     g[7] = 2; \
     g[0x31] = 3; \
     H(g, 0x32) = v;
-
 void func_8010AEAC(u8 *a) {
     u8 *g = D_800BF808_1760;
     u8 *st;
@@ -371,7 +370,6 @@ void func_8010B1F8(u8 *a) {
 extern u16 D_800BFE56;
 extern u8 D_1F80027B_3a5a;
 extern u16 D_801422A0[];
-
 void func_8010B334(u8 *a) {
     s8 *g;
     s32 k;
@@ -2463,7 +2461,6 @@ void f_UpdateDonglinTombaSwimming(u8 *a) {
 typedef struct { u8 pad[0x58]; s16 h58; u8 pad2[0x140 - 0x5A]; s16 h140; s16 h142; } TS;
 extern u8 D_800BF871;
 extern u8 *D_1F800138_5432;
-
 void func_80112C60(u8 *a) {
     u8 *g;
     u8 *e;
@@ -3013,7 +3010,6 @@ void func_80113E3C(u8 *a) {
 typedef struct { s16 p0, x, p1, y, p2, z; } FV;
 extern u16 D_1F80019E_7f82;
 extern s16 D_1F8001A4_f18c;
-
 s32 func_8011403C(u8 *a, u8 *b) {
     FV v;
 
@@ -3078,7 +3074,6 @@ s32 func_8011403C(u8 *a, u8 *b) {
 }
 
 extern u8 D_801422B4[];
-
 void func_80114294(u8 *a, u8 *p) {
     s16 v[6];
     s32 r;
@@ -7877,7 +7872,6 @@ INCLUDE_ASM("asm/a06/nonmatchings/a06", f_RunCryingDoorPersistentInteriorTransit
 INCLUDE_ASM("asm/a06/nonmatchings/a06", f_RunCryingDoorMode0Or12EntranceSequence);
 
 typedef struct { u8 pad[0x84]; u16 h84; u16 h86; } TS_6dce;
-
 void f_RunDonglinSections12And13PassageTransition(u8 *a) {
     u8 *t = D_800E7E80;
     u8 *g;
@@ -8439,7 +8433,6 @@ typedef struct {
 typedef struct { s16 vx, vy, vz, pad; } SVec;
 extern void func_8003B320();
 #define B(o) (((u8 *)PP)[o])
-
 void func_80120B0C(u8 *a)
 {
     SVec *VV = (SVec *)0x1F800028;
@@ -12273,7 +12266,6 @@ extern u8 *D_1F80024C;
         p.z = -1; \
     }
 #define LOAD(A, B) q = (u8 *)W_d1fb(A, 0xC8), cnt = A[1] + B[1], s = (u8 *)W_d1fb(B, 0xCC)
-
 void f_DrawPotatoBugTargetLinkRibbons(u8 *a) {
     SV_d501 v;
     PZ p0;
@@ -12471,7 +12463,6 @@ void f_UpdatePotatoBugForestSettlePhase(u8 *p)
 }
 
 extern u8 D_8014D94C[];
-
 void func_8012D9B4(u8 *a) {
     switch (a[6]) {
     case 0:
@@ -12855,7 +12846,6 @@ void func_8012E7A8(u8 *a) {
 
 extern s16 *D_80148C38[];
 #define PT_136b() pt = D_80148C38[a[3] - 3]; pt += H(a, 0x40) * 3
-
 void func_8012E984(u8 *a) {
     s32 x;
     s32 y;
@@ -12945,7 +12935,6 @@ static inline void setmove3(u8 *a, s32 x, s32 y, s32 z, s16 n) {
     H(a, 0x4A) = ((y - H(a, 0x32)) << 4) / H(a, 0x40);
     H(a, 0x4C) = ((z - H(a, 0x36)) << 4) / H(a, 0x40);
 }
-
 void func_8012ED0C(u8 *a) {
     u8 *p;
     s16 n;
@@ -13939,7 +13928,6 @@ void func_80131CD4(u8 *a)
 
 typedef struct { u8 pad[0x64]; u8 b64; u8 pad2[9]; s16 h6E; s16 h70; } GS;
 extern s32 D_800BF808_4426[];
-
 void f_RunTreasureHouseGuardIntroSequence(u8 *a) {
     u8 *g;
 
@@ -14143,7 +14131,6 @@ void func_80132D84(u8 *a)
 
 extern s16 D_800E7EB2;
 extern u16 D_1F800162_b816;
-
 s32 func_80132ED0(u8 *a) {
     s32 r;
     s32 d;
@@ -14190,7 +14177,6 @@ s32 func_80132ED0(u8 *a) {
 
 typedef struct { u8 c[4]; } T4;
 extern T4 D_8010A134;
-
 void func_8013304C(u8 *a) {
     s16 d;
     s16 w;
@@ -14251,7 +14237,6 @@ void func_8013304C(u8 *a) {
 INCLUDE_ASM("asm/a06/nonmatchings/a06", func_80133274);
 
 typedef struct { u8 pad[0x60]; u16 h60; u16 h62; } TS_7848;
-
 void func_80133644(u8 *a) {
     s16 w;
 
@@ -14347,7 +14332,6 @@ void func_801340FC(u8 *a) {
         break;
     }
 }
-
 
 void func_8013428C(u8 *a) {
     s16 w;
@@ -14660,7 +14644,6 @@ static inline void approach(s16 *q, u16 tgt) {
         *q = tgt;
     }
 }
-
 void func_8013560C(u8 *a) {
     u8 *p;
 
@@ -14712,7 +14695,6 @@ void func_8013560C(u8 *a) {
 typedef struct { s32 x, y, z; } V3w;
 typedef struct { s16 v[4]; } S8h;
 #define PART(a, i) (((u8 **)((a) + 0xC0))[i])
-
 void func_80135A20(u8 *a) {
     u8 *p;
     s32 v;
@@ -15824,7 +15806,6 @@ void f_RunRockCrabQuestNpcInteraction(u8 *a) {
 extern u8 g_RockCrabQuestNpcSetupScript[];
 extern u8 g_RockCrabQuestNpcPurifiedFollowupScript[];
 extern u8 g_RockCrabQuestNpcUnpurifiedFollowupScript[];
-
 void f_UpdateRockCrabQuestNpcRole(u8 *a) {
     u8 *st;
     s32 s;
@@ -19226,7 +19207,6 @@ void f_UpdateCapturedSnowFireflyMotion(u8 *a)
 }
 
 void func_80140088();
-
 void f_UpdateDonglinSnowFireflyPickup(u8 *a) {
     u8 *st;
     s32 s;
@@ -19605,7 +19585,6 @@ void func_8014183C(u8 *p)
 extern u8 *D_800ECF84;
 extern s16 D_1F8000F0;
 extern s16 D_1F8000F2_a096;
-
 void func_8014189C(u8 *a)
 {
     s32 pad;

@@ -5815,7 +5815,6 @@ INCLUDE_ASM("asm/a0e/nonmatchings/a0e", f_UpdateWaterEvilPigProjectileActor);
 extern s16 D_1F8000C0_65b0[];
 extern u16 D_1F8000C8_208b[];
 void f_UpdateWaterEvilPigProjectileActor();
-
 u8 *f_SpawnWaterEvilPigProjectileActor(u8 *src, s32 kind, s32 dir) {
     u8 *b;
     b = (u8 *)func_8007A980(1, 2, 0);

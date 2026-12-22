@@ -55,7 +55,6 @@ extern u8 D_1F80019D;
 extern u8 D_1F80019C;
 extern s32 D_1F800250;
 extern u16 D_800E7E68;
-
 void func_80106A24(void) {
     switch (D_1F800138_c102->a4C) {
     case 0:

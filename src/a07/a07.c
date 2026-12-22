@@ -1188,7 +1188,6 @@ void func_8010DC3C(u8 *a)
 extern u8 D_800BF8DC;
 extern s16 D_80131C88[];
 extern s16 D_80131C90[];
-
 s32 func_8010DE18(u8 *a) {
     s16 *t;
     s16 dx;
@@ -1237,7 +1236,6 @@ extern u16 D_1F8001A6;
 extern s16 D_1F8000C0[];
 extern T8010DF90 D_80131C70[];
 extern T8010DF90 D_80131C58[];
-
 u8 func_8010DF90(u8 *a) {
     s16 *v;
     u8 *pos;
@@ -1899,7 +1897,6 @@ static inline s32 inl_8010FC30(u8 *a) {
     }
     return 0;
 }
-
 void func_8010FC30(u8 *a) {
     s16 v[6];
     s32 s, c;
@@ -2001,7 +1998,6 @@ static inline s32 inl_8010FF78(u8 *a) {
     }
     return 0;
 }
-
 void func_8010FF78(u8 *a) {
     s16 v[6];
     s32 s, c;
@@ -2136,7 +2132,6 @@ static inline void inl_801103D8_go(u8 *a, s32 x, s32 y) {
     a[7] = 0;
     func_80054D14(a, x, y);
 }
-
 void func_801103D8(u8 *a) {
     u8 *b = PP(a, 0x10);
     s32 dx, dz;
@@ -2638,7 +2633,6 @@ s32 func_801129A8(s32 arg0, s32 arg1, s32 arg2) {
 extern u8 D_1F8000D0[];
 extern s16 D_1F8000EE;
 extern u8 D_800BF816;
-
 void func_80112B1C(u8 *a, u8 *b, s32 ang) {
     s32 an = ang & 0xFFF;
     s16 r;
@@ -3324,7 +3318,6 @@ extern u8 D_80132DB0[];
 static inline s16 inl_get(u8 *a) {
     return (func_80083E80((u32)W_d1fb(a, 0x54) >> 2) >> 8) + 1;
 }
-
 void func_8011490C(u8 *a) {
     u8 *q = a + 0x50;
     s32 k;

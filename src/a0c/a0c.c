@@ -657,7 +657,6 @@ void func_8010B174(void)
 
 typedef struct { u8 pad[0x158]; u8 *f158; } St7E80_158;
 extern St7E80_158 D_800E7E80_b350;
-
 void func_8010B36C(void)
 {
     u8 *a;

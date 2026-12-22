@@ -137,8 +137,8 @@ STATUS.md is the dated log; this file is the distilled, current knowledge.
 
 ## Parallel rounds (coordinator and agents)
 
-- Since round 29 (2026-12-10, the user's rule): one agent at a time, time-boxed, short context, no long
-  regswap / permute loops; the multi-agent rounds below burned the daily limit in minutes.
+- Agents per round follow the user's latest word (round 29: one agent; round 30-31: three Opus; round 32: five
+  Fable). Always time-boxed, short context, no long regswap / permute loops.
 
 - One coordinator, five hand-matching agents on disjoint scopes (since round 8: main game code; a00-a01; a02-a03;
   a04-a08; a09-a0l + game/demo/opn/sop/crd + boot game code; the library only in tools passes or an occasional
@@ -1147,3 +1147,43 @@ Three Opus agents + replacements, 42 functions. Recipes:
 Pitfalls:
 - A small queue target reading registers it never sets is a splat split of the previous function's jump-table tail.
 - Args loaded before a scratchpad store (func_800317CC -> func_80027A4C tails): no clean C found yet.
+
+## Round 32 forms (2026-12-22)
+
+Five Fable agents (main+boot; a00-a03+a08; a04+a07; a05+a06; a09-a0l+small programs), one hour, 129 functions
+(80.2 % of the bytes). Recipes:
+- Struct-typed globals / pointers steer the scheduler: a global as a one-member struct keeps its load behind struct
+  stores; stores through a struct pointer (`((Act *)b)->f4E = D`) or `((TS *)a)->h86 += K` let scalar-extern loads
+  move above them; a loop field read as `D_800E7E80.f158` (no base local) hoists `lui; addiu` after the scratchpad one.
+- `do { ... } while (0)` wraps act as scheduling barriers: around SetDrawMode / AddPrim and the cursor update, around
+  a struct copy into a local (keeps `addiu sN,sp,16` in a loop), before a call to keep a store ahead of its args.
+- Statement order is load order: a load retail hoists above an unrelated store means the statements are swapped in
+  the source; the first-stored field of a `sh; lh` re-read comes first; the giv base of a fill loop is the last store.
+- One local per use site (per switch case: `g` / `g2`); short-lived pointers and call results in their own locals.
+- Constant reloaded twice for byte stores: one store through an `s32` local (QI and SI constants are separate cse
+  entries); a constant in a saved register across calls: `s32 one = 1;`.
+- `__builtin_abs((s16)(expr)) < K` in the condition; manual `if (t < 0) t = -t` does not give gcc's abs.
+- Shared tails: write the tail (or the full call) in every arm, or as a multi-line `static inline`; gcc cross-jumps
+  it itself, and a goto swaps delay slots. Inlined 0/1 helpers: `if (!c) return 0; t = f(); if (t) { ...; return 1; }
+  return 0;`. A per-case `la SYM` inside call args: a `static inline u8 *get(void) { return SYM; }` in the args.
+- Switch shape: an empty `case 2: break;` gives the 3-way compare tree; list empty cases explicitly to force a jump
+  table; inner switch block order is source order; `a[6]++` in `case 0` of `switch (a[6])` becomes a constant store.
+- `s16 = s16_global * 4` gives `lh`, `<< 2` gives `lhu`; `s16 d = (s8)tbl[i]` extends once; `(u16)i < N` for an s16
+  counter gives `andi; sltiu`; nested range ifs keep two `slti`, `&&` folds them.
+- Magic divides: `(t % 1800) / 300` and `sec - q * 10` forms; statement order sets the constant-load order.
+- Contact dispatchers (a08): `for (D_1F800182 = *(u8 *)&D_1F800150; D_1F800182 != 0;) { b = *p; D_1F800182--; p++;
+  if (!(b[0] & 1)) continue; switch (b[2]) {...} }` with scratchpad externs.
+- Jump-table `lui` kept inside a loop by retail: the source loop was longer before cross-jumping; write merged case
+  bodies out in full (loophoist.py "edge").
+- A literal address (`*(u16 *)0x801FE0E0`) for a symbol outside the program whose `lui` is not hoisted from a wait
+  loop; a scratchpad extern is `volatile` when `jal f; nop` follows its store.
+- ccheck's argument-count warning can be a real hidden argument (a callee taking a live a1 / a3).
+Pitfalls:
+- Scratch externs must use the file's alias names (`D_1F800137_104c`, ...); `extern u8 D_800BF870[]` clashes with
+  game.h: `#include "game.h"` and `(u8 *)&D_800BF870`. A scratch macro named `A` or after a `D_` symbol breaks the
+  install; install_c drops a `static inline` helper when a `#define` sits between it and the function, and does not
+  alias anonymous-struct externs (typedef the struct). A callee declared `void` whose result is used: cast the call.
+- workqueue's csv is not refreshed after installs; its main "pending callees" (ratan2) do not block matching callers.
+- ratan2 (main) needs the gcc 2.7.2 + GNU as div expansion `div; bnez; nop; break 7` (a tools idea: a div-macro
+  set-up in tools/cc.py).
+- Unsplit pairs: a0k func_8010CD70 + func_8010CF30 (jtbl_80109038), a02 func_8010CF30 into func_8010C8E4.
