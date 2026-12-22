@@ -738,7 +738,106 @@ void func_8010AC00(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a0g/nonmatchings/a0g", func_8010ADC4);
+static inline s32 StepA(u8 *a)
+{
+    u8 *s;
+
+    switch (a[5]) {
+    case 0:
+        a[5] = 1;
+        D_800BF80F = 2;
+        if (a[0xBF] != 0) {
+            func_80074590(0x17, 0, 0xF);
+        }
+        return 0;
+    case 1:
+        if (func_80072E60(a) != 0) {
+            a[5]++;
+        }
+        return 0;
+    case 2:
+        s = D_800BF808;
+        if (s[7] == 0) {
+            a[5] = 0;
+            *(s16 *)(a + 0x50) = 0;
+            *(s16 *)(a + 0x56) = *(s16 *)(a + 0x5A);
+            s[7] = 1;
+            *(s32 *)(s + 0x48) = 1;
+            *(s32 *)(s + 0x4C) = *(s16 *)(a + 0x6A);
+            return 1;
+        }
+        return 0;
+    }
+    return 0;
+}
+static inline s32 StepB(u8 *a, u8 *g)
+{
+    switch (a[5]) {
+    case 0:
+        a[5] = 1;
+        *(s16 *)(a + 0x40) = 8;
+        func_8004ED94(0x51, 0x41);
+        func_80074590(0x19, 0, 0xF);
+        return 0;
+    case 1:
+        if (--*(s16 *)(a + 0x40) == -1) {
+            a[5]++;
+            g[4] = 4;
+            g[5] = 0x24;
+            g[6] = 0;
+            D_800BF81F = 0;
+            D_1F800137 = 0;
+        }
+        return 0;
+    case 2:
+        if (g[0x2A] != a[0x2A]) {
+            a[5] = 0;
+            return 1;
+        }
+        return 0;
+    }
+    return 0;
+}
+
+void func_8010ADC4(u8 *a)
+{
+    u8 *s;
+    u8 *g = D_800E7E80;
+
+    switch (a[0x5E]) {
+    case 0:
+        s = D_800BF808;
+        if (*(s32 *)(s + 0x48) != 0) {
+            if (*(s32 *)(s + 0x4C) == a[3]) {
+                a[0x5E] = 1;
+                a[7] = 1;
+            }
+        } else if (g[0x2A] == a[0x2A] && g[5] == 0) {
+            D_1F800137 = 2;
+            if (g[0x174] & 4) {
+                a[0x5E] = 2;
+            } else {
+                a[0x5E] = 3;
+            }
+        }
+        break;
+    case 1:
+        if (func_8010A36C(a) != 0) {
+            a[0x5E] = 0;
+        }
+        break;
+    case 2:
+        if (StepA(a) != 0) {
+            a[0x5E] = 0;
+        }
+        break;
+    case 3:
+        if (StepB(a, g) != 0) {
+            a[0x5E] = 0;
+        }
+        break;
+    }
+}
 
 static inline s32 Step2(u8 *a)
 {
