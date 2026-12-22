@@ -8571,7 +8571,6 @@ void f_SpawnKujaraRanchPlacementReward(u8 *a) {
 
 typedef struct { s16 xl, x, yl, y, zl, z; } P3;
 #define HU_e890(p, o) (*(u16 *)((u8 *)(p) + (o)))
-
 void func_8011FA5C(u8 *a) {
     P3 p;
     u16 t;
@@ -8655,7 +8654,6 @@ extern s32 D_800BF850;
 extern s16 D_1F800160_71b4;
 extern s16 D_1F8000F2_a096;
 extern u16 D_1F8001A0_6940;
-
 void f_UpdateKujaraRanchPlacementRewardActor(u8 *a) {
     u8 *g;
     u8 *n;

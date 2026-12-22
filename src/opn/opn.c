@@ -581,7 +581,6 @@ static inline void setdelta3(u8 *a, s32 x, s32 y, s32 z, s16 n) {
     H(a, 0x4A) = (y << 8) / H(a, 0x40);
     H(a, 0x4C) = (z << 8) / H(a, 0x40);
 }
-
 void func_8018C574(u8 *a) {
 
     u8 *g = D_800E7E80;

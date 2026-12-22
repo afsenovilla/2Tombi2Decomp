@@ -70,7 +70,7 @@ Discs: docs/DISCS.md. Plan and numbers: docs/PLAN.md. **Step-by-step roadmap: do
   The library compiler also hoists more loop invariants around loops with calls (a `loop_has_call` patch of cc1
   reproduces it per file: `// CC gcc-2.7.2-loop4`, `gcc-2.8.1-loop2`, `gcc-2.8.1-nocse-loop2`, made and sha1
   checked by tools/setup_native.sh; AGENTS.md "Compilers" item 5).
-- What is left (2026-12-22, 6443 / 7011 functions, 80.2 % of the bytes): mostly actor state machines (the NPC ones of
+- What is left (2026-12-22, 6460 / 7011 functions, 80.5 % of the bytes): mostly actor state machines (the NPC ones of
   one skeleton are nearly done: `tools/npcsm.py --list`; AGENTS.md "Round 10 / 11 forms") and dispatchers built from matched handlers (AGENTS.md
   "Order of work" item 3), the big areas a00-a08 above all.
 - Agents' commits do not always link on their own (alias lines committed later): verify with a clean full build
@@ -226,7 +226,8 @@ Discs: docs/DISCS.md. Plan and numbers: docs/PLAN.md. **Step-by-step roadmap: do
   the user's choice now is THREE Opus agents per round (one hour; replace agents that stop early); 31 functions, 76.8 %:
   AGENTS.md "Round 30 forms" (a00-a03 has no target under 0x280 left; the queue can list split fragments). Round 31
   (2026-12-14, 3 Opus agents + replacements): 42 functions in the census, 77.4 %: AGENTS.md "Round 31 forms". Round 32
-  (2026-12-22, the user's choice: five Fable agents, one hour): 129 functions, 80.2 %: AGENTS.md "Round 32 forms".
+  (2026-12-22, the user's choice: five Fable agents, one hour): 129 functions, 80.2 %: AGENTS.md "Round 32 forms". Round 33: five Fable agents
+  cut off by the 5-hour limit after 8 minutes, 17 functions, 80.5 % (five agents empty the limit fast).
 - `python3 -I tools/import_ghidra.py DUMPDIR [--write] [--conflicts F] [--header include/t2research.h] [--comments
   docs/ghidra_comments.tsv]` (2026-12-02): names (`// ghidra`, old `D_` kept as aliases), structs and comments of
   the research Ghidra database (Tramontane, RiSNFoX and team, used with permission; dump by tools/ghidra/*.java;

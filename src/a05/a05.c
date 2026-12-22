@@ -8598,7 +8598,6 @@ static inline s32 chanceHigh(u8 *a) {
     }
     return 0;
 }
-
 void func_80122E10(u8 *a, u32 b, s32 c) {
     switch (c) {
     case 8:
@@ -15864,7 +15863,6 @@ typedef struct { u16 *t[8]; } Tbl;
 #define A ((Q8 *)(a + 0x50))
 #define B ((Q8 *)(a + 0x68))
 extern Tbl D_8010A1B0;
-
 void func_801384F8(u8 *a) {
     Tbl tbl;
     u16 x;

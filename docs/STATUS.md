@@ -3,6 +3,12 @@
 Update this file whenever something lands or a task is decided. Newest first.
 The step-by-step plan is docs/ROADMAP.md (tick its boxes as steps land).
 
+## 2026-12-22 (2): thirty-third round (5 Fable agents, stopped by the account's 5-hour limit after ~8 minutes)
+
+17 functions: a04 6, a05 3, a0k 2, a06 / a09 / a0c / a0d / opn / boot 1 each (boot func_80011544, round 32's 1-word
+near miss). 6460 / 7011 functions, 80.5 % of the bytes; clean full build 29 / 29 twice, all 17 commits link. No
+reports (agents cut off); round 32's near misses still stand.
+
 ## 2026-12-22: thirty-second round (5 Fable agents, one hour)
 
 129 functions: a08 35, a04 34, a06 23, a07 9, a0a 7, a0k 6, a05 3, main 2 (f_DrawAreaTransitionFramebufferTiles,

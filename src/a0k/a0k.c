@@ -2443,7 +2443,6 @@ extern void *D_8011FC44;
 extern void *D_80017768[];
 extern u16 D_801187B0[];
 extern u8 D_801187C0[];
-
 void f_DrawBerryNutsTimerAndScoreHud(void) {
     QHud q;
     RHud r;
@@ -2960,7 +2959,6 @@ extern u8 D_800BF818;
 #define H(p,o) (*(s16 *)((u8 *)(p) + (o)))
 #define HU(p,o) (*(u16 *)((u8 *)(p) + (o)))
 #define W(p,o) (*(s32 *)((u8 *)(p) + (o)))
-
 void f_UpdateTinyMouseVillageInteriorDoorSequence(u8 *a) {
     u8 *g = D_800E7E80;
 

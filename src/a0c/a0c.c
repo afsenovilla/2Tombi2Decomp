@@ -6084,7 +6084,6 @@ typedef struct { s16 a, b; } P4;
 extern P4 D_801268B0[];
 extern u8 D_8011C6F4[];
 void func_8011353C();
-
 void func_80117BF4(u8 *a) {
     s16 *q;
     s32 k;

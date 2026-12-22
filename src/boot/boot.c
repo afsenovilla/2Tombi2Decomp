@@ -20,7 +20,6 @@ typedef struct {
     s32 isdone;
 } DecEnv544;
 extern DecEnv544 D_80038460;
-
 void func_80011544(void) {
     RECT544 snap_rect;
     s32 id;

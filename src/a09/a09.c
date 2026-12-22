@@ -1331,7 +1331,6 @@ void f_UpdateEvilFlamePigPlateDestructionPresentation(u8 *a) {
 extern u8 D_800BFA41;
 extern s16 D_8010E3A4[];
 u8 *func_80031220();
-
 s32 f_UpdateRemainingEvilPigStatueArrivalSequence(u8 *a) {
     u8 *c;
     u8 *n;
