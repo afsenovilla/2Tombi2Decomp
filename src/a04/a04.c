@@ -9777,7 +9777,61 @@ void func_80127478(u8 *a) {
     }
 }
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", func_80127670);
+extern u8 D_80141904[];
+
+void func_80127670(u8 *a) {
+    u8 *q = a + 0x60;
+    switch (a[5]) {
+    case 1:
+    case 2:
+    case 7:
+    case 8:
+    case 9:
+    case 10:
+    case 11:
+    case 12:
+    case 13:
+    default:
+        *(s32 *)(a + 4) = 0x501;
+    case 3:
+    case 4:
+    case 5:
+        switch (a[6]) {
+        case 0:
+            *(s16 *)(a + 6) = 1;
+            if (*(s32 *)(*(u8 **)(a + 0xFC) + 0x40) != 0) {
+                if (a[5] == 3) {
+                    q[0x11] = 0x1A;
+                } else if (a[5] == 4) {
+                    q[0x11] = 0x1B;
+                } else {
+                    q[0x11] = 0x1C;
+                }
+            } else {
+                q[0x11] = 0x1C;
+            }
+        case 1:
+            if (func_80125D5C(a, q[0x11], 0x85A) != 0) {
+                if (func_8009A450() & 1) {
+                    *(s32 *)(a + 4) = 1;
+                    a[5] = D_80141904[func_8009A450() & 7];
+                } else if (*(s32 *)(*(u8 **)(a + 0xFC) + 0x40) != 0) {
+                    *(s32 *)(a + 4) = 0x601;
+                } else {
+                    *(s32 *)(a + 4) = 0xE01;
+                }
+            }
+            break;
+        }
+        break;
+    case 14:
+        func_80127478(a);
+        break;
+    case 6:
+        func_801272D8(a);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/a04/nonmatchings/a04", func_801277D4);
 
