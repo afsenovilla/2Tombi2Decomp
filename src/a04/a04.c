@@ -9071,7 +9071,103 @@ s32 f_UpdateKujaraLiftDepartureSequence(u8 *a) {
     }
 }
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", f_UpdateKujaraLiftActor);
+typedef struct { u16 f0, f2, f4, f6; s16 f8; } LiftPart;
+extern LiftPart D_80141428[];
+
+void f_UpdateKujaraLiftActor(u8 *a) {
+    s32 st;
+    s32 s;
+    s32 i;
+    LiftPart *t;
+    s32 two;
+    u8 *q;
+    st = a[4];
+    switch (st) {
+    case 0:
+        s = a[5];
+        switch (s) {
+        case 0:
+            a[8] = 2;
+            two = 2;
+            if (D_800ED098 < two) {
+                a[4] = 3;
+                break;
+            }
+            H(a, 0x80) = 0xE0;
+            H(a, 0x82) = 0x1C0;
+            H(a, 0x84) = 0x226;
+            H(a, 0x86) = 0x226;
+            H(a, 0xB8) = 0x1000;
+            H(a, 0xBA) = 0x1000;
+            H(a, 0xBC) = 0x1000;
+            a[9] = two;
+            a[0] = two;
+            a[0xD] = 0;
+            a[0xB] = 0;
+            a[0x29] = 0;
+            H(a, 0x54) = 0;
+            H(a, 0x56) = 0;
+            H(a, 0x58) = 0;
+            a[5]++;
+            for (i = st; i < a[8]; i++) {
+                q = a + i * 4;
+                PP(q, 0xC0) = (u8 *)func_8007AAE8();
+                UH(PP(q, 0xC0), 6) = D_80141428[i].f0;
+                UH(PP(q, 0xC0), 0) = D_80141428[i].f2;
+                UH(PP(q, 0xC0), 2) = D_80141428[i].f4;
+                UH(PP(q, 0xC0), 4) = D_80141428[i].f6;
+                H(PP(q, 0xC0), 8) = 0;
+                H(PP(q, 0xC0), 0xA) = 0;
+                H(PP(q, 0xC0), 0xC) = 0;
+                H(PP(q, 0xC0), 0x38) = 0x1000;
+                H(PP(q, 0xC0), 0x3A) = 0x1000;
+                H(PP(q, 0xC0), 0x3C) = 0x1000;
+                func_80051B04(PP(q, 0xC0), 0xC, D_80141428[i].f8);
+            }
+            if (D_800BF9BB >= 5) {
+                H(PP(a, 0xC4), 0x38) = 0x400;
+            }
+            break;
+        case 1:
+            if (f_UpdateKujaraLiftArrivalTransition(a) != 0) {
+                a[4] = s;
+                a[5] = 0;
+                a[6] = 0;
+            }
+            func_8007778C(a);
+            func_80051844(a);
+            break;
+        }
+        break;
+    case 1:
+        switch (a[5]) {
+        case 0:
+            if (D_800BF9BB >= 5) {
+                H(PP(a, 0xC4), 0x38) = 0x400;
+                a[5] = 2;
+            } else {
+                a[5] = st;
+            }
+            break;
+        case 1:
+            f_UpdateLetsTakeTheLiftActivationSequence(a);
+            break;
+        case 2:
+            f_UpdateKujaraLiftDepartureSequence(a);
+            break;
+        }
+        a[0x29] = 0;
+        a[1] = 1;
+        func_80077EBC(a);
+        func_80051844(a);
+        break;
+    case 2:
+        break;
+    case 3:
+        func_8007A624(a);
+        break;
+    }
+}
 
 u8 *func_8007AAE8();
 void func_80120F08(u8 *a)
