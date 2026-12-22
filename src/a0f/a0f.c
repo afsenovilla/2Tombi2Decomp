@@ -1339,7 +1339,132 @@ void f_UpdateLastEvilPigCopiedCloseRangeImpactRetraction(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a0f/nonmatchings/a0f", f_UpdateLastEvilPigCopiedCloseRangeWeaponFlight);
+/* func_8010DA1C, inlined */
+static inline s32 inl_8010DA1C(u8 *a)
+{
+    s32 r;
+    if (func_8004766C(a) < 0) {
+        func_80049760(a);
+        r = 1;
+    } else {
+        func_80049760(a);
+        if (a[0x2B] != 0) {
+            r = 0;
+        } else {
+            r = func_800495DC(a, 0, 0) > 0;
+        }
+    }
+    if (r != 0) {
+        a[0] = 2;
+        a[0x2B] = 2;
+        func_80074590(0xE, 0, 0);
+        func_80031470(2, a + 0x2C, 0, a + 0x68);
+        return 1;
+    }
+    return 0;
+}
+static inline s32 close_pitch(u8 *a, u8 *own)
+{
+    u8 *m = a + 0x60;
+    u8 *p = *(u8 **)(own + 0xE4);
+    s32 dx, dy, dz;
+    s32 s2, c2;
+    dx = H(p, 0x2C) - H(a, 0x2E);
+    dy = H(p, 0x30) - H(a, 0x32);
+    dz = H(p, 0x34) - H(a, 0x36);
+    s2 = func_80083F50(-H(m, 8));
+    c2 = func_80083E80(-H(m, 8));
+    return func_80085690(dy, (s2 * dx + c2 * dz) >> 12);
+}
+
+void f_UpdateLastEvilPigCopiedCloseRangeWeaponFlight(u8 *a)
+{
+    u8 *b = a + 0x60;
+    u8 *own = D_1F80024C_2bfb;
+    s32 g;
+    s32 s;
+
+    switch (a[6]) {
+    case 0:
+        f_InitializeLastEvilPigCopiedCloseRangeWeaponFlight(a);
+        a[6]++;
+        break;
+    case 1:
+        inl_8010DAC4(a);
+        func_80074590(0xB, -3, 0x14);
+        a[0] = 1;
+        a[6]++;
+        func_80069948(a);
+        break;
+    case 2:
+        inl_8010DAC4(a);
+        a[7] = 0;
+        a[6]++;
+        inl_8010DA1C(a);
+        break;
+    case 3:
+        f_UpdateLastEvilPigCopiedCloseRangeImpactRetraction(a);
+        break;
+    case 4:
+        a[6]++;
+        U(b, 0xA) -= 0x500;
+    case 5:
+        H(b, 6) = 2;
+        U(b, 0xA) -= 0x40;
+        H(a, 0x44) += 0x28;
+        if (H(a, 0x44) > 0x3C) {
+            H(a, 0x40) = 0;
+            a[6]++;
+        }
+        break;
+    case 6:
+        H(b, 0x12) = 1;
+        H(b, 0x14) = func_800782B0(a + 0x2C, H(*(u8 **)(own + 0xE4), 0x2C), H(*(u8 **)(own + 0xE4), 0x34));
+        H(b, 0xA) = close_pitch(a, own);
+        H(a, 0x44) += 0x32;
+        if (H(a, 0x44) > 0x1A4) {
+            H(a, 0x44) = 0x1A4;
+        }
+        if (f_TestLastEvilPigCopiedWeaponNearOwner(a) == 0) {
+            break;
+        }
+    case 7:
+    case 8:
+        a[0] = 2;
+        a[4]++;
+        return;
+    }
+    if (U(own, 4) != 0x501) {
+        a[0] = 2;
+        a[4] = 3;
+        return;
+    }
+    if (a[6] < 3) {
+        return;
+    }
+    if (a[0x46] & 1) {
+        g = 0x800 - U(b, 0xA);
+    } else {
+        g = U(b, 0xA);
+    }
+    if (H(b, 0x12) == 0) {
+        s32 ang = (s16)g;
+        W(a, 0x30) += (func_80083E80(ang) * H(a, 0x44)) << 4;
+        s = (func_80083F50(ang) * H(a, 0x44)) >> 4;
+        W(a, 0x2C) += H(a, 0x48) * s;
+        W(a, 0x34) += H(a, 0x4C) * s;
+        inl_8010DA1C(a);
+    } else {
+        s32 ang = (s16)g;
+        W(a, 0x30) += (func_80083E80(ang) * H(a, 0x44)) << 4;
+        s = (func_80083F50(ang) * H(a, 0x44)) >> 4;
+        if (s < 0) {
+            s = -s;
+        }
+        W(a, 0x2C) += (func_80083F50(H(b, 0x14)) * s) >> 4;
+        W(a, 0x34) -= (func_80083E80(H(b, 0x14)) * s) >> 4;
+    }
+}
 
 void f_InitializeLastEvilPigCopiedBoomerangFlight(u8 *a)
 {
