@@ -1277,7 +1277,57 @@ s32 f_StartOrWaitForIndexedEvilPigPlateEvent(u8 *a)
     return 0;
 }
 
-INCLUDE_ASM("asm/a09/nonmatchings/a09", f_UpdateEvilFlamePigPlateDestructionPresentation);
+typedef struct { u16 xl, xh, yl, yh, zl, zh; } Pos6;
+#define S(p, o) (*(s16 *)((u8 *)(p) + (o)))
+extern u8 D_800E8008[];
+
+void f_UpdateEvilFlamePigPlateDestructionPresentation(u8 *a) {
+    u8 *c;
+    u8 *l;
+    Pos6 v;
+    switch (a[7]) {
+    case 0:
+        if (D_800BFA40 == 2) {
+            a[7] = 1;
+            S(a, 0x40) = 8;
+            func_8006E1C0(2);
+            c = D_800E8008;
+            S(c, 0x6E) = 0xC0;
+            S(c, 0x70) = 0x300;
+            S(c, 0x6C) = D_801003F8 * 4;
+            U(c, 0x3A) = U(a, 0x2E);
+            U(c, 0x3E) = U(a, 0x32) - S(a, 0x84) / 2;
+            U(c, 0x42) = U(a, 0x36);
+            func_80074590(0x2D, -0x11, 0x14);
+        }
+        break;
+    case 1:
+        if (--S(a, 0x40) == -1) {
+            S(a, 0x40) = 0x3C;
+            a[7]++;
+            v.xh = U(a, 0x2E);
+            v.yh = U(a, 0x32) - S(a, 0x84) / 2;
+            v.zh = U(a, 0x36);
+            func_8003116C(0x37, &v, -0x20);
+            func_80027144(W(W(a, 0xC0), 0x40), &v, 0x300, 8);
+            func_80074590(0xC, 0, 0);
+            func_80027144(W(W(a, 0xC0), 0x40), a + 0x2C, 0x300, 8);
+            func_80074590(0xC, 0, 0);
+            l = *(u8 **)(a + 0x10);
+            if (l != 0) {
+                l[4] = 3;
+            }
+        }
+        break;
+    case 2:
+        if (--S(a, 0x40) == -1) {
+            a[4] = 3;
+            D_800BFA40 = 3;
+        }
+        a[1] = 0;
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/a09/nonmatchings/a09", f_UpdateRemainingEvilPigStatueArrivalSequence);
 
@@ -1374,7 +1424,6 @@ void f_UpdateEvilPigStatueActor(u8 *a)
 }
 
 extern u8 D_800BFA41;
-extern u8 D_800E8008[];
 s32 f_FadeInEvilFlamePigPlateActor(u8 *a)
 {
     u8 *t;
