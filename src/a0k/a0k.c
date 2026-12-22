@@ -2057,7 +2057,67 @@ void func_8010E7EC(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a0k/nonmatchings/a0k", func_8010EB6C);
+typedef struct { u8 pad[0x2E]; u16 f2E; u8 pad30[6]; u16 f36; } ActEB6C;
+#define S(p, o) (*(s16 *)((u8 *)(p) + (o)))
+extern u16 D_1F80026C;
+extern u16 D_1F800270;
+extern u8 D_800BFA53;
+
+void func_8010EB6C(u8 *a) {
+    u8 *g;
+    s32 k;
+    D_1F80026C = U(a, 0x2E);
+    D_1F800270 = U(a, 0x36);
+    k = a[6];
+    switch (k) {
+    case 0:
+        a[0x5E] = 0;
+        func_80054D14(a, 0xE7, 4);
+        S(a, 0x40) = 0x5A;
+        U(a, 0x140) = U(a, 0x56);
+        g = (u8 *)&D_800BF870;
+        if (g[1] == 5) {
+            a[6] = 2;
+            S(a, 0x44) = 0;
+            g[0x1E3] = 1;
+        } else {
+            a[6]++;
+        }
+        break;
+    case 1:
+        func_80076D68(a);
+        S(a, 0x44) = 0x1400;
+        U(a, 0x36) += 0x14;
+        if (--S(a, 0x40) == 0) {
+            S(a, 0x44) = 0;
+            a[6]++;
+            D_800BFA53 = 1;
+        }
+        break;
+    case 2:
+        func_80076D68(a);
+        if (D_800BF85C != 2) {
+            a[0x5E] = 0;
+            a[0x14B] = 0;
+            a[0x147] |= 0x80;
+        } else {
+            func_8010C160(a);
+        }
+        func_8010E7EC(a);
+        func_8010C674(a, 1);
+        if (S(a, 0x44) > 0x1400) {
+            func_80054D14(a, 0xE8, 4);
+        } else {
+            func_80054D14(a, 0xE7, 4);
+        }
+        if (S(a, 0x44) != 0 && !(D_1F80017C & 7)) {
+            func_80074590(0x80, 0, 0);
+        }
+        break;
+    }
+    D_1F80026C = ((ActEB6C *)a)->f2E - D_1F80026C;
+    D_1F800270 = ((ActEB6C *)a)->f36 - D_1F800270;
+}
 
 INCLUDE_ASM("asm/a0k/nonmatchings/a0k", func_8010ED6C);
 
@@ -3497,7 +3557,6 @@ typedef struct {
 #define UH(p, o) (*(u16 *)((u8 *)(p) + (o)))
 extern u8 D_8001B4DC[];
 extern s32 D_800BF858;
-extern u8 D_800BFA53;
 extern u8 D_800E800D;
 extern u8 D_8011CB3C[];
 void f_UpdateTinyMouseVillageLinkedShadow();
