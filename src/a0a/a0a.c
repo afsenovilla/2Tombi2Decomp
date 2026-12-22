@@ -4015,7 +4015,96 @@ void func_80111B68(u8 *a)
     } while (i < 14);
 }
 
-INCLUDE_ASM("asm/a0a/nonmatchings/a0a", func_80111D3C);
+typedef struct { s16 x, y, z, pad; } SVecD3C;
+extern u8 D_8011C198[];
+
+void func_80111D3C(u8 *a)
+{
+    u8 *b = a + 0x50;
+    u8 *p;
+    s32 r;
+    u8 t7;
+
+    switch (a[4]) {
+    case 0:
+        H(b, 0) = U(a, 0x2C);
+        H(b, 2) = U(a, 0x2E);
+        H(b, 4) = U(a, 0x30);
+        H(b, 6) = -0x8FC - (H(a, 0x2E) + 0x29D) / 2;
+        if (H(b, 6) > -0x190) {
+            H(b, 6) = -0x190;
+        }
+        H(b, 8) = 0;
+        H(b, 0xA) = 0x66;
+        H(b, 0xC) = 0;
+        H(a, 0x48) = 0;
+        H(a, 0x4A) = 0;
+        H(a, 0x4C) = 0;
+        H(a, 0x4A) = -func_80085690(0x11A0 - H(b, 4), 0x12E0 - H(b, 0));
+        p = (u8 *)func_80031220(0xB02, a + 0x2C, 0);
+        if (p != 0) {
+            H(p, 0x48) = 0x200;
+            H(p, 0x4A) = U(a, 0x4A);
+            H(p, 0x4C) = 0;
+        }
+        a[4] = 1;
+    case 1:
+        if ((W(a, 0x34) = W(a, 0x38)) == 0) {
+            W(a, 0x34) = W(a, 0x38) = (s32)D_8011C198;
+        }
+        H(a, 0x2C) = U(b, 0) + ((H(b, 8) * (0x12E0 - H(b, 0))) >> 11);
+        H(a, 0x2E) = U(b, 2) + ((H(b, 8) * (-0x29D - H(b, 2))) >> 11);
+        H(a, 0x30) = U(b, 4) + ((H(b, 8) * (0x11A0 - H(b, 4))) >> 11);
+        U(a, 0x2E) += (H(b, 6) * func_80083E80(H(b, 8))) >> 12;
+        H(a, 0x4C) = -func_80085690(func_80083F50(H(b, 8)), 0x1000);
+        H(b, 0xC) += 8;
+        if (H(b, 0xC) >= 0x28) {
+            H(b, 0xC) -= 0x28;
+        }
+        U(b, 8) += U(b, 0xA);
+        U(b, 0xA) -= (H(b, 0xA) - 0x33) >> 3;
+        if (H(b, 8) >= 0x800) {
+            SVecD3C v;
+            v.x = 0x12E0;
+            v.y = -0x29D;
+            v.z = 0x11A0;
+            func_80031220(0xB03, &v, 0);
+            func_80031220(0xB04, &v, 0);
+            v.x += (func_8009A450() & 0x1FF) - 0x100;
+            v.z += (func_8009A450() & 0x1FF) - 0x100;
+            func_80031220(0xB07, &v, 0);
+            func_80118C8C(0);
+            func_80118C8C(1);
+            func_80118C8C(2);
+            a[4] = 2;
+            a[7] = 4;
+        } else {
+            a[1] = 1;
+        }
+        break;
+    case 2:
+        t7 = a[7];
+        a[7] = t7 + 0xFF;
+        if (t7 != 0) {
+            SVecD3C w;
+            SVecD3C *q = &w;
+            w.x = 0x12E0;
+            w.y = -0x29D;
+            w.z = 0x11A0;
+            func_80031220(0xB04, q, 0);
+            w.x += (func_8009A450() & 0x1FF) - 0x100;
+            w.z += (func_8009A450() & 0x1FF) - 0x100;
+            func_80031220(0xB07, q, -0x1E);
+        } else {
+            func_80074590(0x8B, 0, 0);
+            a[4] = 3;
+        }
+        break;
+    case 3:
+        func_8007A624(a);
+        break;
+    }
+}
 
 #define gte_ldv0m(p) __asm__ volatile("lwc2	$0, %0;" "lwc2	$1, %1" : : "m"(((s32 *)(p))[0]), "m"(((s32 *)(p))[1]))
 extern s32 D_1F800084[];
