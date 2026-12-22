@@ -223,7 +223,60 @@ void func_8010ABE4(u8 *a, u8 *b) {
     }
 }
 
-INCLUDE_ASM("asm/a07/nonmatchings/a07", func_8010AE18);
+extern s32 D_1F80009C_baed;
+
+s32 func_8010AE18(u8 *a, u8 *b) {
+    s16 dx;
+    s16 dz;
+    s16 rx;
+    s16 sx;
+    s16 sz;
+    s16 rz;
+    s16 z;
+    s16 x;
+    u16 k;
+    s16 j;
+    k = UH(a, 0x80);
+    j = H(a, 0x82);
+    dx = UH(a, 0x2E) - UH(b, 0x2E);
+    sx = UH(b, 0x80) + k;
+    rx = sx;
+    if ((u16)(dx + sx) > H(b, 0x82) + j) {
+        return 0;
+    }
+    dz = UH(a, 0x36) - UH(b, 0x36);
+    sz = UH(b, 0x84) + k;
+    rz = sz;
+    if ((u16)(dz + sz) > H(b, 0x86) + j) {
+        return 0;
+    }
+    if ((u16)(UH(a, 0x84) + (UH(a, 0x32) - UH(b, 0x32) + 200)) > H(a, 0x86) + 400) {
+        return 0;
+    }
+    z = dz;
+    x = dx;
+    D_1F80009C_baed = func_80085690(-z, x) & 0xFFF;
+    if (x < 0) {
+        dx = -dx;
+        rx = -sx;
+    }
+    if (z < 0) {
+        dz = -dz;
+        rz = -sz;
+    }
+    if (sx - dx < sz - dz) {
+        H(a, 0x2E) = UH(b, 0x2E) + rx;
+        if (rx < 0) {
+            return 3;
+        }
+        return 1;
+    }
+    H(a, 0x36) = UH(b, 0x36) + rz;
+    if (rz < 0) {
+        return 2;
+    }
+    return 4;
+}
 
 INCLUDE_ASM("asm/a07/nonmatchings/a07", func_8010AFFC);
 
@@ -277,7 +330,6 @@ void func_8010B3F8(u8 *a, u8 *b) {
     }
 }
 
-extern s32 D_1F80009C_baed;
 extern u8 **D_1F800140;
 extern u8 D_1F800146;
 extern u8 D_1F800182;
