@@ -5319,7 +5319,93 @@ void func_80115700(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a0a/nonmatchings/a0a", func_80115958);
+#define S_c10a(p, o) (*(s16 *)((u8 *)(p) + (o)))
+#define P0(a) (*(u8 **)((a) + 0xC0))
+
+void func_80115958(u8 *a) {
+    s32 n;
+    if (a[0x5E] == 2) {
+        if (S_c10a(a, 0x4A) >= 0xF80) {
+            a[7] = 1;
+        }
+        if (S_c10a(a, 0x4A) > S_c10a(a, 0x50)) {
+            func_80074590(0x8F, 0, 0);
+        }
+        S_c10a(a, 0x4A) = 0;
+        a[0x5E] = 0;
+        a[6] = 0;
+        return;
+    }
+    switch (a[6]) {
+    case 0:
+        switch (a[7]) {
+        case 0:
+            break;
+        case 1:
+            a[7] = 2;
+            S_c10a(a, 0x7A) = 8;
+            n = (u16)(U(P0(a), 0x3A) / 320);
+            if (n == 0) {
+                n = 1;
+            } else if (n >= 5) {
+                n = 4;
+            }
+            S_c10a(a, 0x7C) = 0;
+            S_c10a(a, 0x7E) = n * 8;
+            if (S_c10a(a, 0x7E) != 0) {
+                S_c10a(a, 0x7E) -= 8;
+            }
+        case 2:
+            U(P0(a), 2) = U(a, 0x78) + (D_1F80017C & 1) * 20;
+            if (--S_c10a(a, 0x7A) == 0) {
+                a[7] = 0;
+            }
+            break;
+        }
+        if (a[0x5E] == 1) {
+            U(P0(a), 2) = U(a, 0x78);
+            a[6]++;
+        }
+        break;
+    case 1:
+        S_c10a(a, 0x4A) = 4;
+        a[6]++;
+    case 2:
+        S_c10a(a, 0x4A) *= 2;
+        if (S_c10a(a, 0x4A) >= S_c10a(a, 0x50)) {
+            a[6]++;
+        }
+        break;
+    case 3:
+        U(a, 0x4A) += U(a, 0x50);
+        if (S_c10a(a, 0x4A) >= 0x1F00) {
+            S_c10a(a, 0x4A) = 0x1F00;
+            a[6]++;
+        }
+        if (a[0x5E] == 0) {
+            a[6] = 5;
+        }
+        break;
+    case 4:
+        if (a[0x5E] == 0) {
+            a[6]++;
+        }
+        break;
+    case 5:
+        U(a, 0x4A) -= S_c10a(a, 0x50) / 2;
+        if (S_c10a(a, 0x4A) <= 0) {
+            S_c10a(a, 0x4A) = 0;
+            a[6] = 0;
+        }
+        if (a[0x5E] == 1) {
+            a[6] = 3;
+        }
+        break;
+    }
+    if (S_c10a(a, 0x4A) != 0) {
+        func_80115700(a);
+    }
+}
 
 INCLUDE_ASM("asm/a0a/nonmatchings/a0a", func_80115C24);
 
