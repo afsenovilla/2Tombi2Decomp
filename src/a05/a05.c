@@ -2076,7 +2076,82 @@ void func_8010FF20(u8 *a)
 
 INCLUDE_ASM("asm/a05/nonmatchings/a05", func_80110074);
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_80110380);
+extern u16 D_1F800170;
+extern u16 D_1F800172;
+extern u16 D_1F800174;
+
+void func_80110380(u8 *a) {
+    s16 lo;
+    s32 m;
+    s32 t;
+    s32 s;
+    s16 v;
+
+    a[0x177] |= 2;
+    switch (a[6]) {
+    case 0:
+        UH(a, 0x7E) = UH(a, 0x58);
+        H(a, 0x40) = 0;
+        a[6]++;
+    case 1:
+        t = UH(a, 0x40) + 1;
+        lo = t & 0xFF;
+        H(a, 0x40) = t;
+        if (lo >= 0x80) {
+            lo = 0x80;
+        }
+        H(a, 0x40) &= ~0xFF; H(a, 0x40) |= lo;
+        func_80056B48(a, 1);
+        func_80055D5C(a);
+        UH(a, 0x32) += 8;
+        func_8005444C(a);
+        if (a[0x2A] == 1 && a[0x29] != 0 && H(a, 0x36) < 0x1DB1) {
+            UH(a, 0x44) -= 0xE0;
+            if (H(a, 0x44) < -0x1400) {
+                H(a, 0x44) = -0x1400;
+            }
+        } else {
+            s = H(a, 0x44);
+            v = __builtin_abs(s) - 0xE0;
+            if ((s16)v <= 0) {
+                v = 0;
+            }
+            if (s >= 0) {
+                H(a, 0x44) = v;
+            } else {
+                H(a, 0x44) = -v;
+            }
+        }
+        if ((a[0x29] & 0x80) && H(a, 0x36) < 0x1771) {
+            goto finish;
+        }
+        if (D_800E7E68 & (((D_1F800170 | 0xF0) | D_1F800172) | D_1F800174)) {
+            UH(a, 0x58) = UH(a, 0x7E) + ((func_8009A450() & 0x1F) - 0x10) * 4;
+            if ((H(a, 0x40) & 0xFF) < 0xA) {
+                H(a, 0x40) = (H(a, 0x40) + 0x100) & ~0xFF;
+                if (H(a, 0x40) >= 0x500) {
+finish:
+                    a[0] = 1;
+                    a[0x177] &= 2;
+                    func_80054198(a);
+                    a[4] = 1;
+                    a[5] = 0;
+                    a[6] = 0;
+                    a[7] = 0;
+                }
+            } else {
+                H(a, 0x40) = 0;
+            }
+        } else {
+            UH(a, 0x58) = UH(a, 0x7E);
+        }
+        func_80056C00(a, 1);
+        if (a[0x29] != 0) {
+            D_800BF81E = 1;
+        }
+        break;
+    }
+}
 
 extern u8 D_800BF809;
 u8 *func_8007A980();
