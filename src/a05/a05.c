@@ -13958,7 +13958,78 @@ void f_RunKujaraWashingTargetCompletionSequence(u8 *a) {
 
 INCLUDE_ASM("asm/a05/nonmatchings/a05", f_UpdateKujaraWashingTargetBehavior);
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", f_UpdateKujaraWashingTargetActor);
+extern G5 D_8013F1E8[];
+extern s32 D_800BF858;
+
+void f_UpdateKujaraWashingTargetActor(u8 *a) {
+    s32 i;
+    u8 *q;
+    s32 st = a[4];
+
+    switch (st) {
+    case 0:
+        if (D_800ED098 < 3) {
+            a[4] = 3;
+            break;
+        }
+        a[8] = 3;
+        a[9] = 3;
+        a[0xD] = 4;
+        H(a, 0xB8) = 0x1000;
+        H(a, 0xBA) = 0x1000;
+        H(a, 0xBC) = 0x1000;
+        a[0xB] = 0;
+        a[4]++;
+        for (i = st; i < a[8]; i++) {
+            q = (u8 *)func_8007AAE8();
+            PART(a, i) = q;
+            H(q, 6) = D_8013F1E8[i].v0;
+            H(PART(a, i), 0) = D_8013F1E8[i].v1;
+            H(PART(a, i), 2) = D_8013F1E8[i].v2;
+            H(PART(a, i), 4) = D_8013F1E8[i].v3;
+            H(PART(a, i), 8) = 0;
+            H(PART(a, i), 0xA) = 0;
+            H(PART(a, i), 0xC) = 0;
+            H(PART(a, i), 0x38) = 0x1000;
+            H(PART(a, i), 0x3A) = 0x1000;
+            H(PART(a, i), 0x3C) = 0x1000;
+            func_80051B04(PART(a, i), 0xC, D_8013F1E8[i].v4);
+            PART(a, i)[0x3F] = 0x18;
+        }
+        H(a, 0x80) = 0x20;
+        H(a, 0x82) = 0x40;
+        H(a, 0x84) = 0x78;
+        H(a, 0x86) = 0xF0;
+        a[0x2B] = 0;
+        if (!(D_800BF9C3 & 0x80)) {
+            H(a, 0x60) = 0;
+            U(a, 0x32) += 0x280;
+        } else {
+            a[0] = 1;
+            H(a, 0x60) = 1;
+            H(a, 0x62) = 0;
+            H(a, 0x64) = 0;
+        }
+        break;
+    case 1:
+        if (D_800BF858 == 0) {
+            a[0] = 2;
+        }
+        if (H(a, 0x60) != 0 && H(a, 0x60) == st) {
+            f_UpdateKujaraWashingTargetBehavior(a);
+        }
+        a[1] = 1;
+        func_80077EBC(a);
+        func_80051844(a);
+        a[0x2B] = 0;
+        break;
+    case 2:
+        break;
+    case 3:
+        func_8007A624(a);
+        break;
+    }
+}
 
 extern s16 D_8013F208[];
 void func_8012D5B8(u8 *a)
@@ -16066,7 +16137,6 @@ void func_80131E10(u8 *a) {
 }
 
 typedef struct { s16 pad0, a, pad1, b, pad2, c; } V178;
-extern s32 D_800BF858;
 #define U(p,o) (*(u16 *)((u8 *)(p) + (o)))
 void func_80131F80(u8 *a) {
     V178 v;
