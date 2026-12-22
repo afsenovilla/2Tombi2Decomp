@@ -513,7 +513,33 @@ done:
     return 2;
 }
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", func_8010B8A0);
+extern u8 D_800BFAD5;
+static inline s32 inl_8010B8A0(u8 *a, u8 *p) {
+    s16 dx = UH(a, 0x2E) - UH(p, 0x2C);
+    s16 dz = UH(a, 0x36) - UH(p, 0x34);
+    if ((u16)func_80084080(dx * dx + dz * dz) > H(a, 0x80) + 0x64) {
+        return 0;
+    }
+    if ((u16)(H(a, 0x32) - H(p, 0x30) + (H(a, 0x84) + 0x32)) > H(a, 0x86) + 0x64) {
+        return 0;
+    }
+    D_1F80009C_baed = func_80085690(-dz, dx);
+    return 1;
+}
+
+void func_8010B8A0(u8 *a, u8 *b) {
+    s32 r = func_8001F40C(a, b, 1);
+    if (r < 0) {
+        if (!(UH(a, 0x17E) & 0x200) && (UH(b, 0x62) & 8)) {
+            if (inl_8010B8A0(a, *(u8 **)(b + 0xFC)) && D_800BFAD5 == 0) {
+                a[0x2B] = D_1F80009C_baed >> 4;
+                func_80022D08(a, b, 1, 0);
+            }
+        }
+    } else {
+        func_8001FF7C(a, b, r, 1);
+    }
+}
 
 INCLUDE_ASM("asm/a04/nonmatchings/a04", func_8010BA18);
 
@@ -2087,7 +2113,6 @@ void func_8011187C(u8 *a, u8 *b) {
 }
 
 extern s8 D_1F80009C[];
-extern u8 D_800BFAD5;
 void func_80111934(void *arg0, void *arg1) {
     if (!(M2C_FIELD(arg0, u16 *, 0x17E) & 0x200) && (func_80022F04() != 0)) {
         M2C_FIELD(arg0, s8 *, 0x2B) = (s8) ((s32) *((s32 *)D_1F80009C) >> 4);
