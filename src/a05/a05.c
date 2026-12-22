@@ -7134,7 +7134,46 @@ void func_8011C790(u8 *a) {
     }
 }
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8011C988);
+extern void func_8011A95C();
+
+void func_8011C988(u8 *a) {
+    W(a, 0x1C) = (s32)func_8011A95C;
+    a[2] = 0x2D;
+    a[4] = 1;
+    a[5] = 3;
+    a[6] = 4;
+    a[0xBF] = 2;
+    S_c10a(a, 0x50) = 0x180;
+    S_c10a(a, 0x42) = 3;
+    a[7] = 0;
+    S_c10a(a, 0x44) = 0;
+    S_c10a(a, 0x4A) = 0;
+    S_c10a(a, 0x7A) = 0x2F;
+    func_800518FC();
+    func_8011B9EC(a, 7);
+    a[3] = 1;
+    a[0] = 1;
+    S_c10a(a, 0x80) = 0x60;
+    S_c10a(a, 0x82) = 0xC0;
+    S_c10a(a, 0x84) = 0x60;
+    S_c10a(a, 0x86) = 0xC0;
+    U(a, 0x6C) = U(a, 0x56);
+    if (a[0xBE] != 0) {
+        U(a, 0x60) = U(a, 0x56) + 0x800;
+    } else {
+        U(a, 0x60) = U(a, 0x56);
+    }
+    a[0x2B] = 0;
+    a[0x29] = 0;
+    a[0x5F] = 0;
+    S_c10a(a, 0x68) = 0;
+    S_c10a(a, 0x72) = -1;
+    U(a, 0x62) = U(a, 0x2E);
+    U(a, 0x64) = U(a, 0x36);
+    if (a[1] != 0) {
+        func_80074590(0x8C, 0, 0);
+    }
+}
 
 s32 func_8011CAA0(void *arg0) {
     return func_80077768((s16) (func_80085690((s16) (M2C_FIELD(arg0, u16 *, 0x64) - M2C_FIELD(arg0, u16 *, 0x36)), (s16) (M2C_FIELD(arg0, u16 *, 0x62) - M2C_FIELD(arg0, u16 *, 0x2E))) * -1), M2C_FIELD(arg0, s16 *, 0x56), 0) != 0;
