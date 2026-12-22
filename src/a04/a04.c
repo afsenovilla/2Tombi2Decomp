@@ -14385,7 +14385,139 @@ void f_UpdateBigIcePigSpawnSequence(u8 *a) {
     }
 }
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", f_UpdateBigIcePigHitSequence);
+typedef struct { s32 x, y, z; } Vec801332D0;
+extern void func_80124394();
+
+void f_UpdateBigIcePigHitSequence(u8 *a) {
+    s16 v[6];
+    s32 i, n;
+    s32 s, x2, t;
+    u8 *b;
+    switch (a[6]) {
+    case 0:
+        if (a[0xBF] != 0 && (b = PP(a, 0x10)) != 0) {
+            if (b[5] < 2 && UH(b, 0xB8) >= 0x800) {
+                H(b, 0x4A) = 0;
+                H(b, 0x48) = func_80083F50(H(a, 0x56)) >> 4;
+                H(b, 0x4C) = -func_80083E80(H(a, 0x56)) >> 4;
+                H(b, 0x60) = -0x1800;
+                H(b, 0x62) = 0x380;
+                H(b, 0x44) = 0xF80;
+                b[5] = 2;
+            } else {
+                b[4] = 2;
+            }
+        }
+        a[0x5E] = 1;
+        a[0xBF] = 0;
+        PP(a, 0x10) = 0;
+        if (H(a, 0x64) != -1) {
+            H(a, 0x56) = UH(a, 0x64);
+            H(a, 0x64) = -1;
+            a[0xBE] = func_80077768(H(a, 0x56), H(a, 0x60), 0);
+            func_8004130C(a, 1);
+        }
+        func_80074590(0x95, 0xF, 0);
+        func_80041768(a, 1, 8);
+        if (UH(a, 0xB8) == 0x1200) {
+            H(a, 0x66) = 0xE00;
+        } else {
+            H(a, 0x66) = 0xC00;
+        }
+        if (a[3] < 2) {
+            u8 *g1 = (u8 *)&D_800BF870;
+            g1[0x19A] += 1 << (a[3] * 4);
+        }
+        a[6]++;
+        break;
+    case 1:
+        if (!(D_1F80017C_0fe7 & 3)) {
+            i = 0;
+            n = (func_8009A450() & 1) + 2;
+            for (; i < n; i++) {
+                do {
+                    *(Vec801332D0 *)v = *(Vec801332D0 *)(a + 0x2C);
+                } while (0);
+                v[1] += func_80070698(0x40);
+                v[3] += func_80070698(0x40);
+                v[5] += func_80070698(0x40);
+                func_8003116C(0x503, v, -0x32);
+                func_8003116C(0x504, v, -0x32);
+            }
+        }
+        { u16 w = UH(a, 0xB8) - 0x20;
+        UH(a, 0xB8) = w;
+        if (H(a, 0x66) >= w) {
+            H(a, 0xB8) = UH(a, 0x66);
+            if (H(a, 0x66) == 0xE00) {
+                H(a, 0x40) = 8;
+                a[6]++;
+            } else {
+                a[6] = 3;
+            }
+        }
+        }
+        if (UH(a, 0xB8) == 0) {
+            H(a, 0xB8) = 1;
+        }
+        H(a, 0xBA) = H(a, 0xBC) = H(a, 0xB8);
+        s = H(a, 0xB8);
+        H(a, 0x80) = s * 0x90 / 0x1000;
+        H(a, 0x82) = H(a, 0x80) * 2;
+        x2 = s * 0x140 / 0x1000;
+        H(a, 0x84) = x2;
+        H(a, 0x86) = x2 + s * 0x110 / 0x1000;
+        break;
+    case 2:
+        if (--H(a, 0x40) == 0) {
+            a[0x5E] = 0;
+            a[0x2B] = 0;
+            a[0] = 1;
+            a[4] = 1;
+            a[7] = 0;
+            a[6] = 0;
+            a[5] = 0;
+        }
+        break;
+    case 3:
+        if (a[3] == 0 && func_80040C00(0x15) < 0) {
+            u8 *g2 = (u8 *)&D_800BF870;
+            g2[0x19A]--;
+        }
+        b = (u8 *)func_80072DDC(0, 3, 2, 0xD);
+        if (b != 0) {
+            func_8003116C(0x504, a + 0x2C, -0x32);
+            *(void (**)())(b + 0x1C) = func_80124394;
+            b[0x2A] = a[0x2A];
+            H(b, 0x2E) = UH(a, 0x2E);
+            H(b, 0x32) = UH(a, 0x32);
+            H(b, 0x36) = UH(a, 0x36);
+            b[3] = 0x80;
+            b[0x46] = 1 - a[0xBE];
+            func_80074590(0x8B, 0, 0);
+        }
+        a[4] = 3;
+        break;
+    }
+    H(a, 0x32) += 0x1E;
+    if (func_8004766C(a) != 0) {
+        if (a[0x29] == 0) {
+            t = func_80049250(a, 0, (s16)(UH(a, 0x86) - UH(a, 0x84)));
+            a[0x29] = t;
+            if ((t & 0xFF) && (t & 1)) {
+                a[0x29] = t | 0x80;
+            }
+        }
+        if (a[0x29] & 0x80) {
+            func_80049674(a);
+            H(a, 0x62) = D_1F8001A2_7766;
+        } else {
+            func_80049760(a);
+            H(a, 0x62) = 0;
+        }
+        H(a, 0x60) = D_1F8001A0_6940;
+    }
+}
 
 void f_UpdateBigIcePigActor(u8 *a) {
     s32 st;
