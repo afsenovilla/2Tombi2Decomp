@@ -12423,7 +12423,125 @@ void f_UpdateSummitPhamAssemblyAmbientEffects(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", f_UpdateSummitPhamAssemblyProgress);
+#define W48 (*(s32 *)(g + 0x48))
+extern s16 D_8013F34C[];
+
+void f_UpdateSummitPhamAssemblyProgress(u8 *a) {
+    u8 *g;
+    s32 n;
+    u8 *q;
+    u8 *e;
+    s32 i;
+    u8 *h;
+    s32 j;
+    s32 u;
+    s32 m;
+    s32 k;
+    s16 t;
+    switch (a[5]) {
+    case 0:
+        g = D_800BF808;
+        if (W48 & 0x40) {
+            func_80074590(0x93, 0x14, 0);
+            n = (D_800BF9C4 >> 4) + 2;
+            if (n >= 5) {
+                W48 = (W48 & ~0x40) | 0x80;
+                a[6] = 0;
+                a[5]++;
+            } else {
+                if (n == 3) {
+                    i = 5;
+                } else {
+                    i = 4;
+                }
+                q = a + i * 4;
+                i = (s32)P(q, 0xC0);
+                if (S_c10a(i, 2) != -0x60) {
+                    S_c10a(i, 2) = U(i, 2) - 4;
+                    if (S_c10a(i, 2) < -0x5F) {
+                        func_80074590(0x91, 0x21, 0);
+                        S_c10a(P(q, 0xC0), 2) = -0x60;
+                        W48 = (W48 & ~0x40) | 0x80;
+                    }
+                }
+            }
+        }
+        break;
+    case 1:
+        switch (a[6]) {
+        case 0:
+            if (D_800BF9C6 == 1) {
+                S_c10a(a, 0x60) = 0;
+                a[6]++;
+            }
+            break;
+        case 1:
+            e = ((AP *)a)->parts[S_c10a(a, 0x60) + 8];
+            U(e, 0xC) -= 0x3C;
+            if (S_c10a(e, 0xC) < 0x8F9) {
+                func_80051B04(((AP *)a)->parts[S_c10a(a, 0x60)], 0xC, D_8013F34C[S_c10a(a, 0x60)]);
+                S_c10a(((AP *)a)->parts[S_c10a(a, 0x60) + 8], 0xC) = 0x8F8;
+                if (++S_c10a(a, 0x60) >= 4) {
+                    a[6]++;
+                }
+                D_800BF9C6 = a[0x60] + 1;
+            }
+            break;
+        case 2:
+            if (D_800BF9C6 == 6) {
+                for (i = 0, j = 0x10; i < 4; j += 4, i++) {
+                    U(P(a + j, 0xC0), 2) += 9;
+                }
+                if (S_c10a(P(a, 0xD0), 2) >= 0x38) {
+                    for (i = 0, m = 0x38, k = 0x10; i < 4; k += 4, i++) {
+                        S_c10a(P(a + k, 0xC0), 2) = m;
+                    }
+                    D_800BF9C6 = 7;
+                    a[6]++;
+                }
+            }
+            break;
+        case 3:
+            if (D_800BF9C6 == 0xE) {
+                f_SpawnSummitPhamProgressEffect60D();
+                S_c10a(a, 0x7E) = 0x3F;
+                S_c10a(a, 0x7C) = 0;
+                S_c10a(a, 0x7A) = 0xAA;
+                S_c10a(a, 0x42) = 0;
+                S_c10a(a, 0x40) = 0;
+                a[6]++;
+            }
+            break;
+        case 4:
+            if (S_c10a(a, 0x40) != 0) {
+                S_c10a(a, 0x40)--;
+            } else {
+                t = U(a, 0x7E);
+                if (t == 3) {
+                    a[6]++;
+                } else {
+                S_c10a(a, 0x7E) = t >> 1;
+                S_c10a(a, 0x40) = 0x80;
+                U(a, 0x7A) += 0xAA;
+                h = (u8 *)&D_800BF870;
+                h[0x156]++;
+                }
+            }
+            break;
+        case 5:
+            if (D_800BF9C6 >= 0x15) {
+                a[4] = 2;
+            }
+            break;
+        }
+        if (S_c10a(a, 0x7E) != 0) {
+            f_UpdateSummitPhamAssemblyAmbientEffects(a);
+        }
+        break;
+    }
+    func_800517F8(a);
+    a[1] = 1;
+}
 
 extern u8 D_8013F3A4[];
 extern s16 D_1F800160_71b4;
