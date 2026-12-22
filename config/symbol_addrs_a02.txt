@@ -80,3 +80,4 @@ g_TabbyHouseInteriorProgress4Residents = 0x8012ABC4; // ghidra
 g_TabbyHouseInteriorProgress5Residents = 0x8012AC28; // ghidra
 g_TabbyHouseInteriorProgress6Residents = 0x8012AC8C; // ghidra
 g_TabbyHouseInteriorResidentLayoutsByGranProgress = 0x8012ACF0; // ghidra
+func_8010C8E4 = 0x8010C8E4; // type:func size:0x6C8
