@@ -2292,7 +2292,67 @@ void f_UpdateDonglinTombaSwimming(u8 *a) {
     }
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_80112C60);
+typedef struct { u8 pad[0x58]; s16 h58; u8 pad2[0x140 - 0x5A]; s16 h140; s16 h142; } TS;
+extern u8 D_800BF871;
+extern u8 *D_1F800138_5432;
+
+void func_80112C60(u8 *a) {
+    u8 *g;
+    u8 *e;
+    s32 k;
+
+    func_8006F0E4(a);
+    a[1] = 1;
+    g = (u8 *)D_800BF808;
+    if (g[0xE] != 0) {
+        if (g[0xF] == 9) {
+            g[0x17] = a[0x147] << 4;
+            ((TS *)a)->h140 = 0xE00;
+            ((TS *)a)->h142 = 0;
+            ((TS *)a)->h58 = 0;
+            H(D_1F800138_5432, 0x4C) = 3;
+            H(D_1F800138_5432, 0x4E) = 1;
+            func_80055284(a);
+            func_80054D14(a, 2, 0);
+            func_8001CF2C();
+            func_80114840();
+            goto end;
+        }
+        if (g[0xF] == 4) {
+            g[0x10] = 2;
+            g[0x17] = a[0x147] << 4;
+            ((TS *)a)->h140 = 0x400;
+            ((TS *)a)->h142 = 0;
+            ((TS *)a)->h58 = 0;
+            H(D_1F800138_5432, 0x4C) = 3;
+            H(D_1F800138_5432, 0x4E) = 1;
+            func_80055284(a);
+            func_80054D14(a, 2, 0);
+            func_8001CF2C();
+            func_80114840();
+            D_800BF871 = 0x13;
+            goto end;
+        }
+    }
+    e = (u8 *)&D_800BF870;
+    k = e[1];
+    if (k == 0) {
+        D_1F800137 = 2;
+        a[4] = 4;
+        a[5] = 0x21;
+        a[6] = 0;
+    } else if (k == 2 && e[0x1BB] != 0) {
+        D_1F800137 = k;
+    }
+    func_80055D5C(a);
+    H(a, 0x142) = 0;
+    H(a, 0x58) = 0;
+    func_80054198(a);
+    func_80055284(a);
+    func_80054D14(a, 2, 0);
+end:
+    func_8003315C(a);
+}
 
 #define W_d1fb(p, o) (*(s32 *)((u8 *)(p) + (o)))
 void func_80112E24(u8 *a) {
@@ -3697,7 +3757,6 @@ void func_80115BC8(s32 mode) {
 }
 
 extern void func_80083DE0(void *, s32, s32, s32, s32);
-extern u8 D_800BF871;
 void func_8013FCF0(void);
 void func_8013D668(void);
 void f_UpdateDonglinForestSceneController(u8 *a)
