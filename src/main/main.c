@@ -15508,7 +15508,66 @@ s32 f_TransitionOrClampAreaPlaneEndpoint(u8 *a, s32 m)
     return -1;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_SelectAreaPlaneContainingPosition);
+extern s8 D_1F8001C8_8966[];
+extern s8 D_1F8001B2_74e0[];
+extern s8 D_1F8001B4_3ea1[];
+
+void f_SelectAreaPlaneContainingPosition(u8 *a) {
+    u16 *p;
+    u16 *pp;
+    s16 *q;
+    u16 i;
+    u16 n;
+    s16 x, y;
+    s16 lo, hi;
+    u16 g; s16 w;
+
+    p = *(u16 **)D_1F8001C8_8966;
+    i = 1;
+    n = *p;
+    pp = p + 1;
+    if (n != 0) {
+        do {
+            q = (s16 *)(*(u8 **)D_1F8001C8_8966 + *pp++ * 2);
+            x = q[0];
+            y = q[1];
+            lo = x;
+            hi = y;
+            if (x == y) {
+                hi += 0x40;
+            } else if (y < x) {
+                g = lo;
+                lo = hi;
+                hi = g;
+            }
+g = *(u16 *)D_1F8001BC; lo -= 0x80; hi += 0x80; w = hi - lo; g -= lo;
+ if ((u16)g <= w) {
+                x = q[2];
+                y = q[3];
+                lo = x;
+                hi = y;
+                if (x == y) {
+                    hi += 0x40;
+                } else if (y < x) {
+                    g = lo;
+                    lo = hi;
+                    hi = g;
+                }
+g = *(u16 *)D_1F8001C0; lo -= 0x80; hi += 0x80; w = hi - lo; g -= lo;
+ if ((u16)g <= w) {
+                    a[0x2A] = i;
+                    f_LoadAreaPlaneDescriptor(a[0x2A]);
+                    return;
+                }
+            }
+            i++;
+        } while (i <= n);
+    }
+    a[0x2A] = 1;
+    f_LoadAreaPlaneDescriptor(1);
+    *(u16 *)D_1F8001BC = *(u16 *)D_1F8001B2_74e0;
+    *(u16 *)D_1F8001C0 = *(u16 *)D_1F8001B4_3ea1;
+}
 
 s32 f_ProbeActorTerrainAlongFacing(s32 arg0, s32 arg1, s32 arg2) {
     return f_ProbeActorTerrainAtOffset(arg0, (s32) (s16) arg1, (s32) (s16) arg2, (s32) M2C_FIELD(arg0, s16 *, 0x56));
