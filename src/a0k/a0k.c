@@ -1887,7 +1887,89 @@ void func_8010DE18(u8 *a)
 
 INCLUDE_ASM("asm/a0k/nonmatchings/a0k", func_8010E0F4);
 
-INCLUDE_ASM("asm/a0k/nonmatchings/a0k", func_8010E3B8);
+typedef struct { u16 xl, xh, yl, yh, zl, zh; } Pos6;
+#define S(p, o) (*(s16 *)((u8 *)(p) + (o)))
+extern u16 D_800E7E68;
+extern u16 D_1F800174;
+extern u16 D_1F800166;
+extern u16 D_1F800190;
+extern u8 D_800BF81E;
+static inline s32 func_8010E3B8_jump(u8 *a) {
+    s32 r;
+    if (D_800E7E68 & D_1F800174) {
+        r = func_8010BEF8(a);
+        if (r != 0) {
+            if (r == 1) {
+                a[0] = 3;
+                a[4] = 4;
+                a[5] = 0x25;
+                a[6] = 0;
+                D_1F800166 = 0;
+                D_1F800190 = 0;
+            }
+            return 1;
+        }
+    }
+    return 0;
+}
+
+void func_8010E3B8(u8 *a) {
+    Pos6 v;
+    u8 *pos;
+    u8 *q;
+    switch (a[6]) {
+    case 0:
+        S(a, 0x40) = 7;
+        S(a, 0x42) = 0;
+        a[7] = 0;
+        a[6]++;
+    case 1:
+        func_8010C160(a);
+        func_8010B760(a);
+        func_80054E80(a, 0);
+        func_8010C674(a, 0);
+        func_80076D68(a);
+        if (!func_8010E3B8_jump(a)) {
+            if (a[0x149] == 2) {
+                a[5] = 0;
+                a[6] = 0;
+                if (a[0x165] != 0) {
+                    func_80054D14(a, 0x11, 4);
+                } else {
+                    func_80054D14(a, 2, 8);
+                }
+            }
+        }
+        if (a[0x149] == 4 && (D_1F80017C & 3)) {
+            pos = a + 0x2C;
+            v.xh = U(pos, 2);
+            v.yh = U(pos, 6) + U(a, 0x84);
+            v.zh = U(pos, 0xA);
+            q = (u8 *)func_8003116C(0x35, &v, -0x5A);
+            if (q != 0) {
+                q[0x28] |= 0x80;
+            }
+        }
+        func_8010BD54(a);
+        func_8010C4C4(a);
+        if (a[0x29] != 0) {
+            if (S(a, 0x50) > 0x1400) {
+                func_80074590(3, 0, 0);
+            }
+            S(a, 0x50) = 0;
+        } else {
+            S(a, 0x50) += 0x360;
+            if (S(a, 0x50) > 0x3E00) {
+                S(a, 0x50) = 0x3E00;
+            }
+            *(s32 *)(a + 0x30) += S(a, 0x50) << 8;
+        }
+        if (a[5] == 1) {
+            D_800BF81E = 1;
+        }
+        break;
+    }
+}
 
 void func_8010E60C(u8 *a)
 {
@@ -2167,9 +2249,6 @@ void f_InitializeTinyTombaVillagePlayer(u8 *a)
     *(s16 *)(a + 0x32) += 0x46;
 }
 
-extern u16 D_800E7E68;
-extern u16 D_1F800166;
-extern u16 D_1F800190;
 void f_UpdateTinyTombaVillagePlayer(u8 *a) {
     u16 held;
     u16 pad;
@@ -2302,7 +2381,6 @@ extern s16 D_8011C758[];
 extern s16 D_8011C764[];
 extern u32 D_8011C770[];
 extern u8 D_800BF8ED;
-extern u16 D_1F800174;
 extern u32 D_800BF874;
 extern u8 D_8004C930[];
 static inline void init(u8 *p, s16 v)
