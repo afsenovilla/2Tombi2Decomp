@@ -5811,7 +5811,45 @@ end:
 
 INCLUDE_ASM("asm/a0e/nonmatchings/a0e", f_UpdateWaterEvilPigProjectileActor);
 
-INCLUDE_ASM("asm/a0e/nonmatchings/a0e", f_SpawnWaterEvilPigProjectileActor);
+#define S(p, o) (*(s16 *)((u8 *)(p) + (o)))
+extern s16 D_1F8000C0_65b0[];
+extern u16 D_1F8000C8_208b[];
+void f_UpdateWaterEvilPigProjectileActor();
+
+u8 *f_SpawnWaterEvilPigProjectileActor(u8 *src, s32 kind, s32 dir) {
+    u8 *b;
+    b = (u8 *)func_8007A980(1, 2, 0);
+    if (b == 0) return 0;
+    *(void **)(b + 0x1C) = f_UpdateWaterEvilPigProjectileActor;
+    b[2] = 0xD0;
+    b[3] = kind;
+    U(b, 0x54) = U(src, 0x54);
+    U(b, 0x56) = U(src, 0x56);
+    U(b, 0x58) = U(src, 0x58);
+    S(b, 0x5A) = 0;
+    if (b[3] == 0) {
+        D_1F8000C0_65b0[0] = 0;
+        D_1F8000C0_65b0[1] = -0x70;
+        D_1F8000C0_65b0[2] = 0;
+        func_800844C0(*(u8 **)(src + 0xE4) + 0x18, D_1F8000C0_65b0, D_1F8000C8_208b);
+        U(b, 0x2E) = U(*(u8 **)(src + 0xE4), 0x2C) + D_1F8000C8_208b[0];
+        U(b, 0x32) = U(*(u8 **)(src + 0xE4), 0x30) + D_1F8000C8_208b[1];
+        U(b, 0x36) = U(*(u8 **)(src + 0xE4), 0x34) + D_1F8000C8_208b[2];
+        b[0x2A] = src[0x2A];
+        D_1F80025A = 1;
+    } else {
+        U(b, 0x2E) = U(src, 0x2E);
+        U(b, 0x32) = U(src, 0x32);
+        U(b, 0x36) = U(src, 0x36);
+        b[0x2A] = src[0x2A];
+    }
+    if (dir == 0) {
+        S(b, 0x44) = 0x300;
+    } else {
+        S(b, 0x44) = -0x300;
+    }
+    return b;
+}
 
 void func_80111FD8();
 void func_80117ADC(u8 *a)
