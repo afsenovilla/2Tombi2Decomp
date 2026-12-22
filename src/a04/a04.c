@@ -4835,10 +4835,92 @@ void func_80117F68(void)
     ADDPRIM(&D_800ED8C8[0x7FF], q + 1);
 }
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", func_801181E8);
+extern u8 *D_800BF544_37fb;
+extern u16 D_1F800160_3621;
+extern u16 D_1F800164_7d8c;
+extern u16 D_801442CC;
+extern u16 D_801442CE;
+extern s16 D_80140BD4[];
+extern s16 D_80140BF4;
+extern s16 D_80140BF6;
+extern s16 D_80140BF8;
+
+void func_801181E8(void) {
+    s16 xy[2];
+    s32 pad[2];
+    s32 pp;
+    s32 flag;
+    u8 *p = D_800BF544_37fb;
+    u8 *g;
+    u32 *ot;
+    s32 x;
+    s32 y, y0, y1;
+    u16 cx, cz, ox, oz;
+    D_80140BD4[0] = D_1F800160_3621;
+    D_80140BD4[2] = D_1F800164_7d8c;
+    D_80140BD4[4] = D_801442CC;
+    D_80140BD4[6] = D_801442CE;
+    D_801442CC = D_1F800160_3621;
+    D_801442CE = D_1F800164_7d8c;
+    func_80084700(D_80140BD4, xy, &pp, &flag);
+    if (flag >= 0) {
+        g = D_1F8000D0;
+        x = (s16)((H(g, 0x22) - 0x400) * 31 / 100 + ((0x295F - H(g, 0xA)) >> 2) - 0x140);
+        y = (u16)xy[1];
+        if (x < 0x140) {
+            y0 = y - 0x60;
+            y1 = y + 0x30;
+            do {
+                if (x >= -0xA0) {
+                    W(p, 4) = 0x808080;
+                    W(p, 0x10) = 0x808080;
+                    W(p, 0x1C) = 0x808080;
+                    W(p, 0x28) = 0x808080;
+                    p[0xC] = (u8)D_80140BF4 + 0x3F;
+                    p[0x18] = (u8)D_80140BF4;
+                    p[0x24] = (u8)D_80140BF4 + 0x3F;
+                    p[0x30] = (u8)D_80140BF4;
+                    H(p, 8) = x;
+                    H(p, 0x20) = x;
+                    H(p, 0xA) = y0;
+                    H(p, 0x16) = y0;
+                    H(p, 0x22) = y1;
+                    H(p, 0x2E) = y1;
+                    p[0xD] = (u8)D_80140BF6;
+                    H(p, 0x14) = x + 0xA0;
+                    H(p, 0x2C) = x + 0xA0;
+                    p[0x19] = (u8)D_80140BF6;
+                    H(p, 0xE) = 0x39F7;
+                    p[0x25] = (u8)D_80140BF6 + 0x3F;
+                    H(p, 0x1A) = 0x2C;
+                    p[0x31] = (u8)D_80140BF6 + 0x3F;
+                    p[7] = 0x3E;
+                    do {
+                        ot = D_800ED8C8;
+                        W(p, 0) = ot[9] | 0x0C000000;
+                    } while (0);
+                    ot[9] = (u32)p;
+                    p += 0x34;
+                }
+                x += 0xA0;
+            } while (x < 0x140);
+        }
+        D_800BF544_37fb = p;
+        if (--D_80140BF8 <= 0) {
+            D_80140BF8 = 2;
+            D_80140BF4 += 0x40;
+            if (D_80140BF4 >= 0x100) {
+                D_80140BF4 = 0;
+                D_80140BF6 += 0x40;
+                if (D_80140BF6 >= 0x100) {
+                    D_80140BF6 = 0;
+                }
+            }
+        }
+    }
+}
 
 typedef struct { u32 tag; u8 r0, g0, b0, code; s16 x0, y0; s32 c1; s16 x1, y1; s32 c2; s16 x2, y2; s32 c3; s16 x3, y3; } G4;
-extern u8 *D_800BF544_37fb;
 extern s16 D_1F8000F0;
 #define H_90e4(o) (*(s16 *)(p + (o)))
 #define W_b5bb(o) (*(s32 *)(p + (o)))
@@ -9544,8 +9626,6 @@ end:
     return r;
 }
 
-extern u16 D_1F800160_3621;
-extern u16 D_1F800164_7d8c;
 static inline s16 inl_4e18(u8 *a) {
     u8 *q = a + 0x60;
     s8 r;
