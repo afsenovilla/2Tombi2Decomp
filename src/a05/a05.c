@@ -9798,7 +9798,63 @@ void func_801272EC(void *arg0) {
     D_800BF870.pad1[0x1D8] |= 1;
 }
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", f_UpdateAquaticPlantActor);
+void f_UpdateAquaticPlantActor(u8 *a) {
+    s32 st = a[4];
+    s32 r = 0;
+    switch (st) {
+    case 0:
+        func_801274F8(a);
+        break;
+    case 1:
+        func_8007778C(a);
+        if (S_c10a(a, 0x62) != 0 && D_800BF873 == 0) {
+            switch (a[5]) {
+            case 0:
+                r = func_80128040(a);
+                if (r != st) {
+                    f_UpdateAquaticPlantIdle(a);
+                }
+                break;
+            case 3:
+                f_UpdateAquaticPlantGrabMotion(a);
+                break;
+            case 4:
+                f_ReleaseAquaticPlantGrab(a);
+                break;
+            }
+            if (r == 0) {
+                f_UpdateAquaticPlantRotationKick(a);
+                f_UpdateAquaticPlantHitWobbleAndDrop(a);
+            }
+        }
+        a[0x29] = 0;
+        if (a[1] != 0) {
+            func_800518FC(a);
+        }
+        break;
+    case 2:
+        switch (a[5]) {
+        case 0:
+        case 1:
+        case 3:
+        case 4:
+        case 6:
+        case 7:
+            break;
+        case 5:
+        case 8:
+            f_ResetAquaticPlantToActiveState(a);
+            break;
+        case 2:
+            f_CompleteAquaticPlantDestruction(a);
+            break;
+        }
+        break;
+    case 3:
+        func_8007A624(a);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/a05/nonmatchings/a05", func_801274F8);
 
