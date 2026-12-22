@@ -8472,7 +8472,121 @@ void f_RunCryingDoorEntranceTransition(u8 *a) {
     }
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", f_RunCryingDoorPersistentInteriorTransition);
+extern u8 D_800BF816;
+
+s32 f_RunCryingDoorPersistentInteriorTransition(u8 *a) {
+    u8 *t = D_800E7E80;
+    s32 r;
+
+    switch (a[6]) {
+    case 0:
+        if (H(a, 0x68) != 0) {
+            if (func_80072E60(a)) {
+                a[6]++;
+                func_800732C0(a);
+            }
+        } else {
+            a[6]++;
+        }
+        break;
+    case 1:
+        if (D_800BF816 != 0) {
+            a[6]++;
+            func_80072EFC(a);
+            {
+            s32 m = H(a, 0x66);
+            s32 n = H(a, 0x68);
+            if (m == 0x63) {
+                H(a, 0x2E) -= 0x334;
+                if (n != 0) {
+                    u8 *g = D_800E8008;
+                    H(t, 0x2E) -= 0x334;
+                    H(g, 0xA) -= 0x334;
+                }
+            }
+            }
+        }
+        break;
+    case 2:
+        if (D_800BF808_1760[0x10] == 2 && D_800BF808_1760[7] == 0) {
+            a[6]++;
+            a[0] = 1;
+            a[0x5F] = 1 - a[0x5F];
+            H(a, 0x84) += 0x320;
+            H(a, 0x86) += 0x320;
+        }
+        break;
+    case 3:
+        if (a[0x29] != 0 && t[0x29] != 0 && t[0x17B] == 0) {
+            u8 *g = D_800BF808_1760;
+            if (g[7] == 0) {
+                a[6]++;
+                W_d1fb(g, 0x48) = 1;
+                H(a, 0x68) = 1;
+                func_80073300(a);
+                if (D_1F800137 == 0) {
+                    D_1F800137 = 2;
+                }
+            }
+        } else {
+            u8 *g = D_800BF808_1760;
+            if (W_d1fb(g, 0x48) == 1) {
+                H(a, 0x68) = 0;
+                a[6]++;
+                W_d1fb(g, 0x48) = 0;
+            }
+        }
+        break;
+    case 4:
+        if (D_800BF808_1760[0x10] == 4) {
+            a[6]++;
+            D_800BF808_1760[0x10] = 0;
+        } else if (D_800BF808_1760[0x10] == 0) {
+            a[6]++;
+        }
+        break;
+    case 5:
+        a[6]++;
+        {
+            s32 m = H(a, 0x66);
+            s32 n = H(a, 0x68);
+            if (m == 0x63) {
+                H(a, 0x2E) += 0x334;
+                if (n != 0) {
+                    u8 *g = D_800E8008;
+                    H(t, 0x2E) += 0x334;
+                    H(g, 0xA) += 0x334;
+                }
+            }
+            }
+    case 6:
+        if (H(a, 0x68) != 0) {
+            if (!func_80072F14(a)) {
+                break;
+            }
+            a[0] = 1;
+            a[6] = 0;
+            H(a, 0x68) = 0;
+            a[0x5F] = 1 - a[0x5F];
+            H(a, 0x84) -= 0x320;
+            H(a, 0x86) -= 0x320;
+            return 1;
+        } else {
+            a[0xBF] = 0;
+            while (!func_80072F14(a)) {
+            }
+            a[0xBF] = 1;
+            a[0] = 1;
+            a[6] = 0;
+            H(a, 0x68) = 0;
+            a[0x5F] = 1 - a[0x5F];
+            H(a, 0x84) -= 0x320;
+            H(a, 0x86) -= 0x320;
+            return 1;
+        }
+    }
+    return 0;
+}
 
 extern u8 D_800BF81E;
 extern s32 D_800BF850;
@@ -8649,7 +8763,6 @@ void f_RunDonglinSections12And13PassageTransition(u8 *a) {
     func_800735F4(a, 0x63);
 }
 
-extern u8 D_800BF816;
 void f_RunDonglinInteriorMode0BDoorTransition(u8 *a)
 {
     u8 *p = D_800E7E80;
