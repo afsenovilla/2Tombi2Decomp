@@ -7678,7 +7678,86 @@ void f_UpdateInteriorKujaraActor(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8011E000);
+extern s16 D_1F8000C0[];
+extern s16 D_1F8000C8[];
+extern u8 *D_800E7F44;
+static inline s32 e000_appr(u8 *a, s32 target, s16 *p, s32 lim, s32 sh)
+{
+    s16 d;
+    s16 step;
+    s32 m;
+
+    d = target - *(u16 *)p;
+    m = abs(d);
+    if (lim < m + 8) {
+        lim /= 2;
+        if (m > 0xC8) {
+            if (d > 0) {
+                *p = target - 0xC0;
+            } else {
+                *p = target + 0xC0;
+            }
+            func_80076D68(a);
+            return 0;
+        }
+        step = d >> sh;
+        if (abs(step) < lim) {
+            if (d > 0) {
+                step = lim;
+            } else {
+                step = -lim;
+            }
+        }
+        *p += step;
+    } else {
+        *p = target;
+        return 1;
+    }
+    return 0;
+}
+
+s32 func_8011E000(u8 *a) {
+    s16 *q = D_1F8000C0;
+    s16 *v;
+    s16 *w;
+    u8 *p;
+    s32 n;
+    q[2] = 0;
+    D_1F8000C0[0] = 0;
+    if (a[0xBF] == 0) {
+        p = D_800E7F44;
+        q[1] = -0x78;
+    } else {
+        p = *(u8 **)(W(a, 0x10) + 0xC0);
+        q[1] = -0x32;
+    }
+    func_80051B34(D_800E7F44 + 0x18, a + 0x98);
+    v = D_1F8000C0;
+    w = D_1F8000C8;
+    func_80051D90(p, v, w);
+    D_1F8000C8[0] = (W(p, 0x2C) + D_1F8000C8[0]) >> 1;
+    w[1] = (W(p, 0x30) + w[1] + v[1]) >> 1;
+    w[2] = (W(p, 0x34) + w[2]) >> 1;
+    if (w[1] < H(a, 0x32)) {
+        H(a, 0x32) = w[1];
+    }
+    do {
+        n = e000_appr(a, (u16)D_1F8000C8[0], (s16 *)(a + 0x2E), 0x28, 2);
+        n += e000_appr(a, (u16)D_1F8000C8[1], (s16 *)(a + 0x32), 0x18, 3);
+        n += e000_appr(a, (u16)D_1F8000C8[2], (s16 *)(a + 0x36), 0x28, 2);
+    } while (0);
+    if (n / 3 == 0) {
+        func_80041768(a, 3, 4);
+    } else {
+        func_80041768(a, 0, 4);
+    }
+    func_80084470(a + 0x98, a + 0x88, a + 0xAC);
+    W(a, 0xAC) += H(a, 0x2E);
+    W(a, 0xB0) += H(a, 0x32);
+    W(a, 0xB4) += H(a, 0x36);
+    func_80051128(a);
+    return n;
+}
 
 extern u8 D_800E7E81;
 void f_UpdateInteriorKujaraActor();
@@ -10755,7 +10834,6 @@ void func_80126ABC(u8 *a, s32 k)
 #define UH_1ff1(o) (*(u16 *)(a + (o)))
 #define SW(o) (*(s32 *)(a + (o)))
 extern u8 D_800BF9CC;
-extern s16 D_1F8000C0[];
 void func_80126B34(u8 *a, u8 *b) {
     s32 m = *(s32 *)(b + 0xC0);
     if (D_800BF9CC & 0x80) {
