@@ -15138,7 +15138,79 @@ void func_801331A8(u8 *a) {
     }
 }
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_8013342C);
+s32 func_80135158();
+s32 func_80134904(u8 *a);
+
+void func_8013342C(u8 *a) {
+    s32 f;
+
+    switch (a[6]) {
+    case 0:
+        if (func_80135158(a) == -1) break;
+        func_80135630(a, 4, 6);
+        H(a, 0x40) = 1;
+        a[6]++;
+        break;
+    case 1:
+        if (func_80135158(a) == -1) break;
+        if ((s16)func_80135574(a, 0x64, 0x12C) == 0) break;
+        if (--H(a, 0x40) > 0) break;
+        H(a, 0x44) = 0x1E00;
+        H(a, 0x40) = 0x32;
+        a[6]++;
+        break;
+    case 2:
+        f = (s16)func_801349CC(a);
+        if (func_80135424(a, 0, 1, 5) == -1) break;
+        func_801354F4(a);
+        if (a[0x5F] & 2) {
+            f |= (a[0xBE] ^ (a[0x5F] & 1)) ^ 1;
+        }
+        if (f & 2) break;
+        if (f == 0) {
+            if (--H(a, 0x40) <= 0) {
+                f = 1;
+            } else if (func_801352CC(a) != 0) {
+                func_80134904(a);
+                if (H(a, 0x70) >= 0xC8) {
+                    f = 1;
+                }
+            }
+            if (f == 0) break;
+        }
+        func_80135630(a, 0xC, 0xA);
+        H(a, 0x6E) = 0;
+        a[6]++;
+        break;
+    case 3:
+        func_80134B2C(a, 3, 1);
+        H(a, 0x44) -= 0x100;
+        func_801349CC(a);
+        if (func_80135424(a, 0, 1, 5) == -1) break;
+        func_801354F4(a);
+        if (func_80134814(a) != 0) {
+            H(a, 0x44) = -H(a, 0x44);
+            a[6]++;
+        }
+        break;
+    case 4:
+        func_80134B2C(a, 3, 2);
+        H(a, 0x44) += 0x100;
+        if (H(a, 0x44) >= 0) {
+            H(a, 0x44) = -0x80;
+        }
+        func_801349CC(a);
+        f = func_80135424(a, 0, 1, 5);
+        if (f == -1) break;
+        func_801354F4(a);
+        if (f != 0) {
+            a[5] = 10;
+            a[6] = 0;
+            H(a, 0x40) = 4;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/a08/nonmatchings/a08", func_801336F0);
 
