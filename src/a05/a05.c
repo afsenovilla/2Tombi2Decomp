@@ -10069,7 +10069,75 @@ s32 func_80129BF8(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_80129E68);
+typedef struct { s16 v0, v1, v2, v3, v4; } G5;
+extern G5 D_8013EFDC[];
+
+void func_80129E68(u8 *a) {
+    s32 i;
+    u8 *q;
+    s16 n;
+
+    switch (a[4]) {
+    case 0:
+        switch (a[5]) {
+        case 0:
+            n = 2;
+            a[8] = n;
+            if (D_800ED098 < 2) {
+                a[4] = 3;
+                break;
+            }
+            a[9] = 2;
+            a[0xD] = 4;
+            a[0xB] = 0xF;
+            H(a, 0xB8) = 0xE00;
+            H(a, 0xBA) = 0x1000;
+            H(a, 0xBC) = 0x1000;
+            a[5]++;
+            for (i = 0; i < a[8]; i++) {
+                q = (u8 *)func_8007AAE8();
+                PART(a, i) = q;
+                H(q, 6) = D_8013EFDC[i].v0;
+                H(PART(a, i), 0) = D_8013EFDC[i].v1;
+                H(PART(a, i), 2) = D_8013EFDC[i].v2;
+                H(PART(a, i), 4) = D_8013EFDC[i].v3;
+                H(PART(a, i), 8) = 0;
+                H(PART(a, i), 0xA) = 0;
+                H(PART(a, i), 0xC) = 0;
+                H(PART(a, i), 0x38) = 0x1000;
+                H(PART(a, i), 0x3A) = 0x1000;
+                H(PART(a, i), 0x3C) = 0x1000;
+                func_80051B04(PART(a, i), 0xC, D_8013EFDC[i].v4);
+            }
+            PART(a, 0)[0x3F] = 0x30;
+            PART(a, 1)[0x3F] = 0;
+            H(PART(a, 1), 0x38) = 0x400;
+            break;
+        case 1:
+            if (func_8012999C(a) != 0) {
+                a[4] = 1;
+                a[5] = 0;
+                a[6] = 0;
+            }
+            func_8007778C(a);
+            func_80051844(a);
+            break;
+        }
+        break;
+    case 1:
+        func_80129BF8(a);
+        if (func_8007778C(a) != 0) {
+            func_80051844(a);
+        }
+        a[0x29] = 0;
+        break;
+    case 2:
+        break;
+    case 3:
+        func_8007A624(a);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8012A0C8);
 
