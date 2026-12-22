@@ -10126,7 +10126,53 @@ INCLUDE_ASM("asm/a08/nonmatchings/a08", f_RunTabooFruitPedestalSequence);
 
 INCLUDE_ASM("asm/a08/nonmatchings/a08", f_RunCrystalPanelWaterTankInstallation);
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", f_RunRaftGuyCutscenePropDeparture);
+void f_RunRaftGuyCutscenePropDeparture(u8 *a) {
+    s16 ang;
+
+    switch (a[5]) {
+    case 0:
+        func_8007778C(a);
+        if (D_800BFA42 != 0x81) break;
+        H(a, 0x2E) = 0x3280;
+        H(a, 0x32) = -0x1380;
+        H(a, 0x36) = 0x1100;
+        H(a, 0x58) = 0;
+        H(a, 0x54) = 0;
+        H(a, 0x56) = 0x51C;
+        a[5]++;
+        break;
+    case 1:
+        a[1] = 1;
+        if (D_800BFA42 == 0x84) {
+            a[5]++;
+        }
+        if ((D_1F80017C_0fe7 & 7) == 0) {
+            H(a, 0x32) -= 0x1E;
+            func_8003116C(0x90A, a + 0x2C, -0x14);
+            H(a, 0x32) += 0x1E;
+        }
+        break;
+    case 2:
+        a[1] = 1;
+        ang = -func_80085690((s16)(0x11D7 - HU(a, 0x36)), (s16)(0x30D4 - HU(a, 0x2E)));
+        H(a, 0x48) = func_80083F50(ang) >> 4;
+        H(a, 0x4C) = -func_80083E80(ang) >> 4;
+        H(a, 0x44) = 0x800;
+        a[5]++;
+        break;
+    case 3:
+        a[1] = 1;
+        W_bd21(a, 0x2C) += H(a, 0x48) * H(a, 0x44);
+        W_bd21(a, 0x34) += H(a, 0x4C) * H(a, 0x44);
+        if (H(a, 0x2E) <= 0x30D4) {
+            a[4] = 3;
+        }
+        break;
+    }
+    if (a[1] != 0) {
+        func_800517F8(a);
+    }
+}
 
 typedef struct { u8 pad[0xC0]; u8 *parts[1]; } PartsOwner;
 typedef struct { s16 v[4]; } PartInit;
