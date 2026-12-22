@@ -6266,7 +6266,120 @@ end:
     return a[0x29];
 }
 
-INCLUDE_ASM("asm/a0e/nonmatchings/a0e", f_UpdateWaterEvilPigProjectileActor);
+void func_80111FD8();
+
+void f_UpdateWaterEvilPigProjectileActor(u8 *a)
+{
+    u8 *b = a + 0x60;
+    s32 d;
+
+    switch (a[4]) {
+    case 0:
+        {
+            u8 *m = b;
+            if (a[3] == 0) {
+                a[0] = 2;
+                a[0xB] = 0xFF;
+                a[0xD] = 1;
+            } else {
+                a[0xB] = 0x16;
+                a[0] = 1;
+                *(void **)(a + 0x7C) = func_80111FD8;
+                a[0xD] = 1;
+            }
+            a[0x29] = 0;
+            a[0x5F] = 0;
+            a[0x2B] = 0;
+            a[0x5E] = 0;
+            a[0xBF] = 0;
+            H(a, 0x54) = 0;
+            H(a, 0x56) = 0;
+            H(a, 0x58) = 0;
+            H(a, 0x4A) = 0;
+            if (func_8004766C(a) == 0) {
+                a[4] = 3;
+                break;
+            }
+            a[4] = 1;
+            func_80049760(a);
+            H(a, 0x56) = D_1F8001A0;
+            H(m, 0) = H(a, 0x56);
+            H(m, 2) = 0;
+            H(m, 4) = 0x12C;
+            H(m, 6) = 0;
+            H(a, 0x80) = 0x46;
+            H(a, 0x82) = 0x8C;
+            H(a, 0x84) = 0x14;
+            H(a, 0x86) = 0x28;
+        }
+        break;
+    case 1:
+        if (a[3] == 0) {
+            if (a[0x5F] == 0) {
+                s32 ang = H(a, 0x60);
+                s32 dx = func_80083F50(ang) * H(a, 0x44);
+                s32 dz = -func_80083E80(ang) * H(a, 0x44);
+                W(a, 0x2C) += dx;
+                W(a, 0x34) += dz;
+            }
+            W(a, 0x30) += H(a, 0x4A) << 12;
+            {
+                u8 *m = b;
+                if (a[0x5F] == 0) {
+                    if (H(a, 0x44) >= 0) {
+                        d = U(a, 0x80);
+                    } else {
+                        d = -U(a, 0x80);
+                    }
+                    if (func_800468AC(a, (s16)d, 0, H(m, 0)) != 0) {
+                        a[0x5F] = a[0xBE] | 1;
+                        H(m, 4) = 0;
+                    }
+                }
+            }
+            f_UpdateWaterProjectileTerrainContact(a);
+            func_8004766C(a);
+            MEMBER_AT(s16, a, 0x56) = U(b, 0);
+            if ((D_1F80017C & 1) == 0) {
+                f_SpawnWaterEvilPigProjectileActor(a, 1, 0);
+            }
+            if (H(b, 6)-- <= 0) {
+                H(b, 6) = 0x14;
+                func_80074590(0x8B, 0, 0);
+            }
+        } else {
+            s32 t;
+            H(a, 0x5A) += 0x88;
+            t = H(a, 0x5A);
+            if (t >= 0x1000) {
+                a[0] = 2;
+                a[4] = 2;
+                break;
+            }
+            if (t >= 0x400) {
+                t >>= 2;
+                t += 0x400;
+            }
+            d = (func_80083E80(t) * 800) >> 12;
+            H(a, 0x86) = d;
+            H(a, 0x84) = d + 0x14;
+            func_8007778C(a);
+        }
+        if (--H(b, 4) <= 0) {
+            a[0] = 2;
+            a[4] = 2;
+        }
+        a[0x29] = 0;
+        break;
+    case 2:
+    case 3:
+        if (a[3] == 0) {
+            D_1F80025A = 0;
+        }
+        func_8007A624(a);
+        break;
+    }
+}
 
 #define S(p, o) (*(s16 *)((u8 *)(p) + (o)))
 extern s16 D_1F8000C0_65b0[];
