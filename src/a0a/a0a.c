@@ -6269,7 +6269,46 @@ s32 func_80118004(void *arg0) {
     return 1;
 }
 
-INCLUDE_ASM("asm/a0a/nonmatchings/a0a", func_80118038);
+#define S(o) (*(s16 *)(a + (o)))
+#define U_b590(o) (*(u16 *)(a + (o)))
+extern u8 D_8011BFB4[];
+void func_80113B78();
+
+void func_80118038(u8 *a) {
+    s32 n;
+    s16 k;
+    if (a[3] == 0) {
+        a[4] = 1;
+        S(0x66) = 0;
+        S(0x44) = 0x2000;
+        func_80041AC0(a);
+        S(0x40) = 1;
+        S(0x42) = 1;
+        S(0x84) = 0x28;
+        S(0x86) = 0x78;
+    } else {
+        n = a[3];
+        if (n > 0x10) n = 0x10;
+        S(0x42) = n * 2;
+        S(0x40) = 0;
+        a[0] = 1;
+        S(0x80) = n * 8 + 0x28;
+        S(0x82) = S(0x80) * 2;
+        S(0x84) = 0x28;
+        S(0x86) = 0x50;
+        S(0x64) = n * 32 + 0x28;
+        k = a[3] * 20 + 0x100;
+        U_b590(0x62) = U_b590(0x84);
+        if (k > 0x200) k = 0x200;
+        a[0xB] = 0x16;
+        *(void **)(a + 0x7C) = func_80113B78;
+        S(0x54) = k;
+        S(0x56) = k;
+        a[4] = 1;
+        a[0xD] = 1;
+        *(u8 **)(a + 0x78) = D_8011BFB4;
+    }
+}
 
 extern u16 D_1F8001A4_a571;
 /* func_80118754, inlined */
