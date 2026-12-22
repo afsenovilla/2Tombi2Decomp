@@ -12389,7 +12389,69 @@ void f_UpdatePotatoBugForestSettlePhase(u8 *p)
     }
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_8012D9B4);
+extern u8 D_8014D94C[];
+
+void func_8012D9B4(u8 *a) {
+    switch (a[6]) {
+    case 0:
+        if (a[0x2B] != 0) {
+            H(a, 0x4A) = -0x1000;
+            H(a, 0x50) = 0x200;
+            a[6]++;
+        }
+        break;
+    case 1:
+        a[8] = 1;
+        if (H(a, 0x54) < 0x800) {
+            H(a, 0x54) = (UH(a, 0x54) + 0x100) & 0xFFF;
+        }
+        W_d1fb(a, 0x30) += H(a, 0x4A) << 8;
+        UH(a, 0x4A) += UH(a, 0x50);
+        if (H(a, 0x4A) >= 0) {
+            a[6]++;
+        }
+        break;
+    case 2:
+        a[8] = 1;
+        if (H(a, 0x54) < 0x800) {
+            H(a, 0x54) = (UH(a, 0x54) + 0x100) & 0xFFF;
+        }
+        W_d1fb(a, 0x30) += H(a, 0x4A) << 8;
+        UH(a, 0x4A) += UH(a, 0x50);
+        func_8004766C(a);
+        if (func_80049250(a, 0, (s16)(UH(a, 0x86) - UH(a, 0x84))) != 0) {
+            H(a, 0x40) = 0x96;
+            H(a, 0x80) = 0x8C;
+            H(a, 0x82) = 0x118;
+            H(a, 0x84) = 0x3C;
+            a[0x5E] = 1;
+            H(a, 0x86) = 0xC4;
+            a[6]++;
+            func_80077C40(a, D_8014D94C, 1);
+        }
+        break;
+    case 3:
+        if (--H(a, 0x40) == 0) {
+            a[0x5E] = 0;
+            a[6]++;
+        }
+        break;
+    case 4:
+        a[8] = 1;
+        if (H(a, 0x54) > 0) {
+            H(a, 0x54) = (UH(a, 0x54) + 0x100) & 0xFFF;
+        } else {
+            H(a, 0x80) = 0x8C;
+            H(a, 0x82) = 0x118;
+            H(a, 0x84) = 0x88;
+            H(a, 0x86) = 0xC4;
+            a[6] = 0;
+            func_80041194(a, 0xC4 - H(a, 0x84), 0, 0);
+            func_80077C40(a, D_8014D94C, 0);
+        }
+        break;
+    }
+}
 
 extern s8 D_800E806C;
 extern s32 D_800E7F5C;
@@ -12504,7 +12566,6 @@ s32 func_8012DDC4(u8 *a, u8 *b)
 INCLUDE_ASM("asm/a06/nonmatchings/a06", func_8012E048);
 
 extern u8 D_80141FF8[];
-extern u8 D_8014D94C[];
 void f_UpdateRockCrabItemPickupActor(u8 *a)
 {
     u8 *g;
