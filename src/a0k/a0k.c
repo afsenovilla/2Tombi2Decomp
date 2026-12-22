@@ -663,7 +663,39 @@ s32 func_8010A828(s32 arg0, s32 arg1, s32 arg2) {
     return var_v0 & 0xFFF;
 }
 
-INCLUDE_ASM("asm/a0k/nonmatchings/a0k", func_8010A99C);
+typedef struct { s16 xl, xh; s32 y; s16 zl, zh; } CamA99C;
+typedef struct { s32 x, y, z; } CamA99Cw;
+#define S(p, o) (*(s16 *)((u8 *)(p) + (o)))
+#define U(p, o) (*(u16 *)((u8 *)(p) + (o)))
+#define W(p, o) (*(s32 *)((u8 *)(p) + (o)))
+extern CamA99C D_1F8000D0_74a9;
+extern s16 D_1F8000EE;
+
+void func_8010A99C(u8 *c, u8 *t, s32 ang) {
+    s32 s;
+    s32 m;
+    s16 d;
+    s16 x;
+    s16 z;
+    s16 r;
+    s16 len;
+    ang &= 0xFFF;
+    if (c[0x64] == 1) {
+        d = (u32)(-(func_80083F50(S(c, 0xA)) * -S(c, 0x6C))) >> 12;
+    } else {
+        d = (u32)(-(func_80083F50(S(c, 0xA)) * (D_1F8000EE + W(c, 0x58)))) >> 12;
+    }
+    x = U(t, 0x2E) + ((func_80083F50(ang) * d) >> 12);
+    z = U(t, 0x36) - ((func_80083E80(ang) * d) >> 12) - (u16)D_1F8000D0_74a9.zh;
+    x -= (u16)D_1F8000D0_74a9.xh;
+    r = func_80085690(-z, x);
+    len = func_80084080(x * x + z * z);
+    ((CamA99Cw *)&D_1F8000D0_74a9)->x += func_80083F50(r) * len;
+    ((CamA99Cw *)&D_1F8000D0_74a9)->z -= func_80083E80(r) * len;
+    if (len <= 0x190) {
+        c[0x66] |= 1;
+    }
+}
 
 #define H(p, o) (*(s16 *)((u8 *)(p) + (o)))
 #define U(p, o) (*(u16 *)((u8 *)(p) + (o)))
@@ -709,7 +741,6 @@ void func_8010AB3C(u8 *a, u8 *b, s32 ang)
 }
 
 #define S16F(p, o) (((struct { u8 pad[o]; s16 v; } *)(p))->v)
-extern s16 D_1F8000EE;
 extern u8 D_800E8008[];
 extern u8 D_1F800236;
 /* func_8010B470, inlined */
