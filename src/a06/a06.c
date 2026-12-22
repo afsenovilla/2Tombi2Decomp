@@ -12226,7 +12226,136 @@ u8 *func_80128028(u8 *a, s32 i)
     return NULL;
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", f_UpdateLastEvilPigAccessActor);
+extern u8 D_800BFAD1;
+
+void f_UpdateLastEvilPigAccessActor(u8 *a)
+{
+    u8 *g;
+    u8 *r;
+
+    switch (a[4]) {
+    case 0:
+        switch (a[5]) {
+        case 0:
+            if (!(D_800BFA1D & 4)) {
+                a[5] = 1;
+                H(a, 0x2E) = 0x3340;
+                H(a, 0x32) = -0x1D60;
+                a[0x5F] = 0;
+                H(a, 0x36) = 0x6D42;
+            } else {
+                a[5] = 2;
+                H(a, 0x2E) = 0x3340;
+                H(a, 0x32) = -0x1A40;
+                a[0x5F] = 1;
+                H(a, 0x36) = 0x6D42;
+            }
+            break;
+        case 1:
+            if (D_800BFA1D & 4) {
+                a[5] = 2;
+            }
+            break;
+        case 2:
+            if (func_80040410(a, a[3]) != 0) {
+                if (a[0x5F] == 0) {
+                    H(a, 0x4A) = 0;
+                    H(a, 0x50) = 0x200;
+                    a[5]++;
+                } else {
+                    a[5] = 0;
+                    a[4]++;
+                }
+                a[0] = 1;
+                H(a, 0x80) = 0x40;
+                H(a, 0x82) = 0x80;
+                H(a, 0x84) = 0x96;
+                H(a, 0x86) = 0x96;
+                a[0x46] = 0;
+                a[0x29] = 0;
+                a[0x2B] = 0;
+                a[0x5E] = 1;
+                H(a, 0x54) = 0;
+                H(a, 0x56) = 0x400;
+                H(a, 0x58) = 0;
+            }
+            break;
+        case 3:
+            H(a, 0x4A) += H(a, 0x50);
+            if (H(a, 0x4A) > 0x3800) {
+                H(a, 0x4A) = 0x3800;
+            }
+            W_d1fb(a, 0x30) += H(a, 0x4A) << 8;
+            if (H(a, 0x32) >= -0x1A40) {
+                H(a, 0x32) = -0x1A40;
+                a[4] = 1;
+                a[5] = 0;
+                r = func_8003116C(0, a + 0x2C, -0x40);
+                r[0x28] |= 0x80;
+                func_80074590(0x32, -0xE, 0);
+            }
+            a[1] = 1;
+            func_80077E7C(a);
+            func_800517F8(a);
+            break;
+        }
+        break;
+    case 1:
+        switch (a[5]) {
+        case 0:
+            func_8003FD10(a);
+            break;
+        case 1:
+            func_8003FED8(a);
+            break;
+        case 2:
+            func_8003FFCC(a);
+            break;
+        case 3:
+            func_8004022C(a);
+            break;
+        case 4:
+            func_80040390(a);
+            break;
+        }
+        g = D_800BF808_1760;
+        if (g[0xE] != 0 && g[0xF] == H(a, 0x6A)) {
+            a[1] = 1;
+            func_80077E7C(a);
+            func_800517F8(a);
+        }
+        a[0x29] = 0;
+        break;
+    case 2:
+        switch (a[5]) {
+        case 0:
+            break;
+        case 1:
+            if (a[3] == 0 && D_800BFAD1 == 0) {
+                func_80040B48(0x38);
+            }
+            break;
+        case 2:
+            func_8003FE00(a);
+            break;
+        case 3:
+            func_8003FED8(a);
+            break;
+        case 4:
+            break;
+        }
+        g = D_800BF808_1760;
+        if (g[0xE] != 0 && g[0xF] == H(a, 0x6A)) {
+            a[1] = 1;
+            func_80077E7C(a);
+            func_800517F8(a);
+        }
+        break;
+    case 3:
+        func_8007A624(a);
+        break;
+    }
+}
 
 extern u8 D_80147D64[];
 extern u8 D_8001B4DC[];
