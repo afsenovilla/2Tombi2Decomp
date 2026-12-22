@@ -1230,7 +1230,94 @@ s32 func_8010DE18(u8 *a) {
     return ((w - UH(a, 0x56) + 0x100) & 0xFFF) < 0x201;
 }
 
-INCLUDE_ASM("asm/a07/nonmatchings/a07", func_8010DF90);
+typedef struct { s16 a, b; u16 c; } T8010DF90;
+extern s16 D_1F80019E;
+extern s16 D_1F8001A4;
+extern u16 D_1F8001A6;
+extern s16 D_1F8000C0[];
+extern T8010DF90 D_80131C70[];
+extern T8010DF90 D_80131C58[];
+
+u8 func_8010DF90(u8 *a) {
+    s16 *v;
+    u8 *pos;
+    s16 r;
+    s32 x, z;
+    s32 w;
+    s32 ang;
+    s32 t;
+    H(a, 0x6A) = 0;
+    if (a[0x29] == 0) {
+        pos = a + 0x2C;
+        if (H(a, 0x17E) >= 0) {
+            r = UH(a, 0x80);
+        } else {
+            r = H(a, 0x80) / 2;
+        }
+        v = D_1F8000C0;
+        v[0] = 0;
+        v[1] = H(a, 0x62);
+        v[2] = 0;
+        a[0x29] = func_8012F1BC(pos, v, 1);
+        if (a[0x29] == 0) {
+            z = (-func_80083E80(H(a, 0x56)) * r) >> 12;
+            x = (func_80083F50(H(a, 0x56)) * r) >> 12;
+            v[0] = x;
+            v[1] = H(a, 0x62);
+            v[2] = z;
+            a[0x29] = func_8012F1BC(pos, v, 1);
+            if (a[0x29] == 0) {
+                v[0] = -x;
+                v[1] = H(a, 0x62);
+                v[2] = -z;
+                a[0x29] = func_8012F1BC(pos, v, 1);
+                if (a[0x29] == 0) {
+                    D_1F80019E = D_1F8001A4;
+                    goto end;
+                }
+            }
+        }
+        D_1F80019E = D_1F8001A4;
+        if (D_1F800137 != 1) {
+            if (a[5] < 2) {
+                w = D_1F8001A6;
+                if (w & 0x200) {
+                    if (w & 0x10) {
+                        ang = D_80131C70[w & 0xF].c + 0x800;
+                    } else {
+                        ang = D_80131C58[w & 0xF].c;
+                    }
+                    if (((ang - UH(a, 0x56) + 0x100) & 0xFFF) <= 0x200) {
+                        a[5] = 6;
+                        a[6] = 0;
+                        a[7] = D_1F8001A6;
+                        D_1F8001A6 = 0;
+                    }
+                } else {
+                    t = func_8010DE18(a);
+                    if (t != 0) {
+                        a[5] = 7;
+                        if (t == 1) {
+                            a[6] = 0;
+                        } else {
+                            a[6] = 9;
+                        }
+                        a[7] = 0;
+                        D_1F8001A6 = 0;
+                    }
+                }
+            }
+            H(a, 0x6A) = D_1F8001A6;
+        }
+        a[0x29] &= 1;
+        if (a[0x29] != 0) {
+            H(a, 0x50) = 0;
+            a[0x29] |= 0x80;
+        }
+    }
+end:
+    return a[0x29];
+}
 
 extern u8 D_800BF80E;
 static inline void fall_step(u8 *a)
@@ -1699,7 +1786,6 @@ void func_8010F08C(u8 *a)
 
 INCLUDE_ASM("asm/a07/nonmatchings/a07", func_8010F28C);
 
-extern s16 D_1F80019E;
 extern u8 D_800BFE55;
 extern u16 D_1F80017C;
 extern u16 D_1F800210;
@@ -13178,8 +13264,6 @@ s32 func_8012EE08(s32 *pos, s16 *off, s32 flag)
     return ret;
 }
 
-extern s16 D_1F8001A4;
-extern u16 D_1F8001A6;
 #define U_d0c0(p, o) (*(u16 *)((u8 *)(p) + (o)))
 s32 func_8012F1BC(s32 *pos, s16 *off, s16 flag)
 {
@@ -13965,7 +14049,6 @@ s32 f_TestCircusActorForwardCollision(u8 *a)
     return func_8012EE08(a + 0x2C, v, 1) != 0;
 }
 
-extern s16 D_1F8000C0[];
 s32 f_TestCircusActorGroundContact(u8 *p)
 {
     if (p[0x29] == 0) {
