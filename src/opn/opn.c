@@ -571,7 +571,55 @@ void func_8018BE40(u8 *a)
 
 INCLUDE_ASM("asm/opn/nonmatchings/opn", func_8018BF08);
 
-INCLUDE_ASM("asm/opn/nonmatchings/opn", func_8018C574);
+extern u8 D_8014C808[];
+extern s32 D_800ECF80;
+#define UH(p, o) (*(u16 *)((u8 *)(p) + (o)))
+/* setdelta3, inlined */
+static inline void setdelta3(u8 *a, s32 x, s32 y, s32 z, s16 n) {
+    H(a, 0x40) = n;
+    H(a, 0x48) = (x << 8) / n;
+    H(a, 0x4A) = (y << 8) / H(a, 0x40);
+    H(a, 0x4C) = (z << 8) / H(a, 0x40);
+}
+
+void func_8018C574(u8 *a) {
+
+    u8 *g = D_800E7E80;
+    u8 *b = *(u8 **)(a + 0x10);
+    s32 dx, dy, dz;
+
+    switch (a[5]) {
+    case 0:
+        a[5] = 1;
+        W(a, 0x3C) = D_800ECF80;
+        func_80077B38(a, D_8014C808, 0x10);
+        H(a, 0x60) = 0x20;
+        H(a, 0x62) = -0x30;
+        H(a, 0x64) = 0;
+        a[8] -= 8;
+    case 1:
+        func_8004BD64(a, 1, W(b, 0xE4), 0, a + 0x60);
+        break;
+    case 2:
+        a[5]++;
+        setdelta3(a, H(g, 0x2E) - H(a, 0x2E), H(g, 0x32) - H(a, 0x32), H(g, 0x36) - H(a, 0x36), 0x14);
+        H(a, 0x50) = -0xF00;
+        H(a, 0x52) = 0x180;
+    case 3:
+        W(a, 0x2C) += H(a, 0x48) << 8;
+        W(a, 0x30) += H(a, 0x4A) << 8;
+        W(a, 0x34) += H(a, 0x4C) << 8;
+        W(a, 0x30) += H(a, 0x50) << 8;
+        UH(a, 0x50) += UH(a, 0x52);
+        if (--H(a, 0x40) == 0) {
+            a[4] = 3;
+            func_8004ED94(0x2C, 0x42);
+            func_8004B0D8(a);
+        }
+        break;
+    }
+    a[1] = b[1];
+}
 
 extern u8 D_8012DA04[];
 u8 *func_8018C7D8(void *a)
