@@ -15701,7 +15701,78 @@ void func_80138220(u8 *a) {
 
 INCLUDE_ASM("asm/a05/nonmatchings/a05", func_80138404);
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_801384F8);
+typedef struct { s16 x, y, z, w; } Q8;
+typedef struct { u16 *t[8]; } Tbl;
+#define A ((Q8 *)(a + 0x50))
+#define B ((Q8 *)(a + 0x68))
+extern Tbl D_8010A1B0;
+
+void func_801384F8(u8 *a) {
+    Tbl tbl;
+    u16 x;
+    u16 y, z;
+    s32 i;
+    s32 dz, dy, dx;
+    u8 t;
+    u16 vy, vz, yy;
+    u16 *q;
+    Q8 *p;
+    s16 *v;
+
+    p = (Q8 *)(a + 0x50);
+    tbl = D_8010A1B0;
+    switch (a[4]) {
+    case 0:
+        q = tbl.t[func_8009A450() & 7];
+        x = *(u16 *)(a + 0x2C);
+        y = *(u16 *)(a + 0x2E);
+        z = *(u16 *)(a + 0x30);
+        *(u16 *)(a + 0x44) = q[0];
+        *(u16 *)(a + 0x46) = q[1];
+        *(u16 **)(a + 0x34) = q + 2;
+        for (i = 0; i < 3; i++) {
+            dx = (func_8009A450() & 0xF) + 7;
+            dy = (func_8009A450() & 0x1F) - 0xF;
+            dz = (func_8009A450() & 0x1F) - 0xF;
+            p->x = x + dx;
+            p[0].y = y + dy;
+            p[0].z = z + dz;
+            p[0].w = (func_8009A450() >> 7) + 0x80;
+            p[3].x = dx;
+            p[3].y = dy;
+            p[3].z = dz;
+            p++;
+        }
+        p = (Q8 *)(a + 0x50);
+        a[4] = 1;
+        *(s16 *)(a + 0x4E) = 0;
+        a[7] = 0x1E;
+    case 1:
+        t = a[7];
+        a[7] = t + 0xFF;
+        if (t == 0) {
+            a[4] = 2;
+            break;
+        }
+        a[1] = 1;
+        for (i = 0; i < 3; i++) {
+            p[0].x += p[3].x;
+            yy = p[0].y;
+            vy = p[3].y;
+            vz = p[3].z;
+            p[0].y = yy + vy;
+            p[3].y = vy - 1;
+            p[0].z += vz;
+            p[3].w += 0xCC + (func_8009A450() >> 7);
+            p++;
+        }
+        break;
+    case 2:
+    case 3:
+        func_8007A624(a);
+        break;
+    }
+}
 
 typedef struct { s16 x, y, z, pad; s16 u, v, w, pad2; } Ent16;
 extern Ent16 D_80140298[];
