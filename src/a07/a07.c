@@ -12799,7 +12799,89 @@ void f_UpdatePigBallItemInteraction(u8 *a) {
     }
 }
 
-INCLUDE_ASM("asm/a07/nonmatchings/a07", f_UpdateIceCandyAndTinyPigRewardSequence);
+extern u8 D_800BFB2A;
+extern u8 D_800BF9D4;
+
+void f_UpdateIceCandyAndTinyPigRewardSequence(u8 *a) {
+    u8 *g;
+    u8 *q;
+    if (a[0x71] == 0xFF) {
+        switch (a[0x5E]) {
+        case 0:
+            { u8 *h = (u8 *)&D_800BF870;
+            h[0xC5] |= 2; }
+        case 2:
+            a[0x5E]++;
+            break;
+        case 8:
+            if (D_800BFB2A != 0) {
+                a[0x5E] = 4;
+                break;
+            }
+        case 4:
+        case 7:
+            g = (u8 *)&D_800BF870;
+            if (g[0xC6] == 0xFF) {
+                a[0x5E] = 7;
+                H(a, 0x40) = 0x3C;
+                a[6] = 0;
+            } else if (g[0x1BF] == 0) {
+                a[0x5E] = 5;
+            } else {
+                a[0x5E] = 6;
+            }
+            break;
+        case 9:
+            D_800BF9D4 = 1;
+            a[4] = 3;
+            break;
+        }
+        a[5] = 0;
+    }
+    if (a[0x5E] == 9) {
+        q = D_800E8008;
+        switch (a[6]) {
+        case 1:
+            a[0x5F] = 1;
+            a[6]++;
+            q[0x64] = 8;
+            break;
+        case 3:
+            H(a, 0x40) = 5;
+            H(a, 0x42) = 0;
+            a[0xBF] = 1;
+            a[6]++;
+        case 4:
+            if (--H(a, 0x42) <= 0) {
+                if ((s16)func_80127358(a, a[0x40]) != 0) {
+                    if (--H(a, 0x40) == 0) {
+                        a[0xBF] = 2;
+                        a[6]++;
+                    } else {
+                        H(a, 0x42) = 0x10;
+                    }
+                } else {
+                    H(a, 0x42) = 0;
+                }
+            }
+            break;
+        case 6:
+            H(a, 0x40) = 5;
+            a[0xBF] = 3;
+            a[6]++;
+        case 7:
+            if (H(a, 0x40) == 0) {
+                a[0xBF] = 4;
+                a[6]++;
+            }
+            break;
+        }
+        if (a[0x5F] != 0) {
+            func_8006CBA8(a + 0x2C);
+            D_800E7ED6 = func_80085690(D_1F800164 - H(a, 0x36), H(a, 0x2E) - D_1F800160) & 0xFFF;
+        }
+    }
+}
 
 extern u8 D_801360BC[];
 extern u8 D_80135BCC[];
@@ -12895,7 +12977,6 @@ s32 f_DeliverIceCandyInventory(u8 *a)
     return 2;
 }
 
-extern u8 D_800BFB2A;
 s32 func_8012A9DC(void)
 {
     if (D_800BFB2A < 10) {
