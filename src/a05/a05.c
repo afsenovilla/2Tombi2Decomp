@@ -7402,7 +7402,149 @@ s32 func_8011BFA4(u8 *a, s32 f) {
 
 INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8011C1D4);
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8011C2E4);
+void func_8011C2E4(u8 *a) {
+    s32 ang;
+    s32 k;
+    switch (a[6]) {
+    case 0:
+        if (!(a[0x1B] & 0x40)) {
+            func_800331D8(a, W(a, 0xC0), -0x64, 0);
+            a[0x1B] |= 0x40;
+        }
+        func_80051B04(W(a, 0xC0), 0x19, 8);
+        func_80077C40(a, D_80141E14_7ad9, 0x1B);
+        func_8004766C(a);
+        func_80049760(a);
+        if (H(a, 0x72) != -1) {
+            H(a, 0x72) = -1;
+            if (a[0xBE] != 0) {
+                H(a, 0x56) = (D_1F8001A0 + 0x800) & 0xFFF;
+            } else {
+                H(a, 0x56) = D_1F8001A0;
+            }
+        }
+        a[0xBF] = 1;
+        ang = *(s16 *)&D_1F8001A0;
+        k = a[0x2B];
+        H(a, 0x4A) = -0x2000;
+        H(a, 0x50) = 0x300;
+        if (func_80077768(k << 4, ang, 1)) {
+            H(a, 0x44) = 0x900;
+        } else {
+            H(a, 0x44) = -0x900;
+        }
+        if (func_80077768(a[0x2B] << 4, H(a, 0x56), 1)) {
+            H(a, 0x52) = -0x100;
+        } else {
+            H(a, 0x52) = 0x100;
+        }
+        H(a, 0x40) = 3;
+        a[0x2B] = 0;
+        a[3] = 0;
+        func_80077E20(a, 0xF0, 0x50, 0x50);
+        a[6]++;
+        break;
+    case 1:
+        U(a, 0x58) -= U(a, 0x52);
+        if (a[0xBF] != 0) {
+            switch (a[0xBF]) {
+            case 1:
+                if (H(a, 0x4A) >= 0) {
+                    a[0xBF] = 2;
+                }
+            case 2:
+                H(a, 0x4A) += H(a, 0x50);
+                if (H(a, 0x4A) > 0x2800) {
+                    H(a, 0x4A) = 0x2800;
+                }
+                break;
+            }
+        }
+        if (func_8011BFA4(a, 1)) {
+            if (--H(a, 0x40) == 0) {
+                a[0xBF] = 0;
+                if (H(a, 0x52) > 0) {
+                    H(a, 0x40) = U(a, 0x58) & 0xFFF;
+                    H(a, 0x42) = U(a, 0x52);
+                } else {
+                    H(a, 0x40) = 0x1000 - (U(a, 0x58) & 0xFFF);
+                    H(a, 0x42) = -U(a, 0x52);
+                }
+                a[6]++;
+            } else {
+                a[0xBF] = 1;
+                H(a, 0x4A) = -0x1800;
+            }
+        }
+        break;
+    case 2:
+        func_8011BFA4(a, 1);
+        U(a, 0x58) -= U(a, 0x52);
+        H(a, 0x40) -= H(a, 0x42);
+        if (H(a, 0x40) <= 0) {
+            H(a, 0x40) = 0x64;
+            H(a, 0x44) = 0;
+            H(a, 0x58) = 0;
+            H(a, 0x42) = 10;
+            a[7] = 0;
+            a[6]++;
+        }
+        break;
+    case 3:
+        if (--H(a, 0x40) == 0) {
+            a[0] = 1;
+            a[4] = 1;
+            if ((s16)func_8011BCB0(a)) {
+                a[5] = 0;
+                a[6] = 0;
+            } else {
+                H(a, 0x66) = 0;
+                a[5] = 1;
+                a[6] = 0;
+            }
+            H(a, 0x70) = 0xFF;
+            H(a, 0x72) = -1;
+            a[7] = 0;
+            a[0xD] = 0;
+            H(a, 0x68) = 0;
+            a[0xBF] = 0;
+            H(a, 0x40) = 1;
+            a[0x1B] &= 0xBF;
+            func_80051B04(W(a, 0xC0), 0x19, 0);
+            func_80077C40(a, D_80141E14_7ad9, 0);
+            H(W(a, 0xC4), 0x38) = 0x1000;
+            H(W(a, 0xC4), 0x3A) = 0x1000;
+            H(W(a, 0xC4), 0x3C) = 0x1000;
+            break;
+        }
+        func_8004766C(a);
+        switch (a[7]) {
+        case 0:
+            if (!func_8011BFA4(a, 1)) {
+                if (--H(a, 0x42) <= 0) {
+                    a[0xBF] = 2;
+                    H(a, 0x4A) = 0x800;
+                    a[7]++;
+                }
+            } else {
+                H(a, 0x42) = 10;
+            }
+            break;
+        case 1:
+            H(a, 0x4A) += 0x100;
+            if (H(a, 0x4A) >= 0x2000) {
+                H(a, 0x4A) = 0x2000;
+            }
+            if (func_8011BFA4(a, 1)) {
+                a[0xBF] = 0;
+                H(a, 0x42) = 10;
+                a[7] = 0;
+            }
+            break;
+        }
+        break;
+    }
+}
 
 #define H(p,o) (*(s16 *)((u8 *)(p) + (o)))
 #define W(p,o) (*(s32 *)((u8 *)(p) + (o)))
