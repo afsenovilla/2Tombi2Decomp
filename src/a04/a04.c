@@ -12674,7 +12674,82 @@ s32 f_TryCompleteReadyOrNotEvent(u8 *a) {
     return 0;
 }
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", f_UpdateSecondReadyOrNotKujaraFoundSequence);
+extern s8 D_800E806C;
+
+void f_UpdateSecondReadyOrNotKujaraFoundSequence(u8 *a) {
+    switch (a[6]) {
+    case 0:
+        if (D_800BF929 & 8) {
+            D_800E806C = 8;
+            a[0] = 2;
+            func_80041AC0(a);
+            H(a, 0x4A) = -0xA00;
+            H(a, 0x44) = -0x2000;
+            func_80041AC0(a);
+            if (a[0x46] != 0x6C) {
+                func_800416A8(a, -1, 0);
+                func_80041718(a, 0x6C, 0);
+            }
+            a[6]++;
+        }
+        break;
+    case 1:
+        func_8006CBA8(a + 0x2C);
+        H(a, 0x56) = (H(a, 0x56) + 0xE0) & 0xFFF;
+        H(a, 0x44) += 0x60;
+        if (H(a, 0x44) >= 0) {
+            H(a, 0x44) = 0;
+        }
+        func_80041A1C(a, 1);
+        func_80041AC0(a);
+        H(a, 0x4A) += 0x140;
+        if (H(a, 0x4A) > 0x1800) {
+            H(a, 0x4A) = 0x1800;
+        }
+        W(a, 0x30) += H(a, 0x4A) << 8;
+        if (H(a, 0x4A) > 0) {
+            func_80041938(a, 0, 0x60);
+            if (a[0x29] != 0) {
+                if (!(D_800BFE56 & 0x10)) {
+                    func_80074590(0x8A, 0xB, -0x32);
+                } else {
+                    func_80074590(3, 0, 0);
+                }
+                a[0xB] = (a[0xB] & 0xC0) | 0x40;
+                a[6]++;
+            }
+        }
+        break;
+    case 2:
+        func_8006CBA8(a + 0x2C);
+        H(a, 0x56) = (H(a, 0x56) + 0xC0) & 0xFFF;
+        H(a, 0x44) += 0x60;
+        if (H(a, 0x44) >= 0) {
+            if (H(a, 0x56) >= 0x400) {
+                H(a, 0x56) -= 0x1000;
+            }
+            H(a, 0x44) = 0;
+            a[6]++;
+        }
+        func_80041A1C(a, 1);
+        func_80041AC0(a);
+        break;
+    case 3:
+        H(a, 0x56) += 0x80;
+        if (H(a, 0x56) >= 0x400) {
+            a[0] = 1;
+            if (a[0x46] != 0xE2) {
+                func_800416A8(a, -1, 0);
+                func_80041718(a, 0xE2, 0);
+            }
+            func_8006E1E4();
+            func_80042310();
+            H(a, 0x56) = 0x400;
+            a[5] = 1;
+        }
+        break;
+    }
+}
 
 extern u16 D_800BFE56;
 extern u8 D_80141D60[];
@@ -14445,7 +14520,6 @@ void f_UpdateKujarasFavoriteRewardIdleHover(u8 *a) {
 
 INCLUDE_ASM("asm/a04/nonmatchings/a04", f_RunKujarasFavoriteLiftDeliverySequence);
 
-extern s8 D_800E806C;
 void f_RunKujarasFavoritePostLiftExitSequence(u8 *a)
 {
     u8 *p = D_800E7E80;
