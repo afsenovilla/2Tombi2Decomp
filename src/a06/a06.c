@@ -19048,7 +19048,73 @@ void f_UpdateCapturedSnowFireflyMotion(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", f_UpdateDonglinSnowFireflyPickup);
+void func_80140088();
+
+void f_UpdateDonglinSnowFireflyPickup(u8 *a) {
+    u8 *st;
+    s32 s;
+
+    s = a[4];
+    switch (s) {
+    case 0:
+        a[0xB] = 0x16;
+        W_d1fb(a, 0x7C) = (s32)func_80140088;
+        a[0xD] = 1;
+        a[0] = 1;
+        W_d1fb(a, 0x78) = 0;
+        H(a, 0x80) = 0x28;
+        H(a, 0x82) = 0x50;
+        H(a, 0x84) = 0x28;
+        H(a, 0x86) = 0x50;
+        a[4]++;
+        break;
+    case 1:
+        if (D_800BFA20 < 6) {
+            func_8007778C(a);
+            switch (a[0x5E]) {
+            case 0:
+                f_UpdateSnowFireflyEmitterAttachment(a);
+                break;
+            case 1:
+                f_UpdateReleasedSnowFireflyMotion(a);
+                break;
+            case 2:
+                f_UpdateCapturedSnowFireflyMotion(a);
+                break;
+            }
+        } else {
+            a[4] = 3;
+        }
+        break;
+    case 2:
+        func_8007778C(a);
+        switch (a[5]) {
+        case 2:
+            a[5] = 3;
+            break;
+        case 3:
+            if (D_800E7FEE != 0) {
+                st = (u8 *)&D_800BF870;
+                D_800BF85C = 0;
+                st[0x19E]++;
+                func_80040B48(0x6D);
+                func_8004D4C4(0x75, 1);
+                a[4] = 3;
+            }
+            break;
+        case 0:
+        case 1:
+        case 4:
+        case 5:
+        case 6:
+            break;
+        }
+        break;
+    case 3:
+        func_8007A624(a);
+        break;
+    }
+}
 
 void f_UpdateDonglinSnowFireflyPickup();
 u8 *f_SpawnDonglinSnowFireflyActor(u8 *a, s32 b, s32 c)
