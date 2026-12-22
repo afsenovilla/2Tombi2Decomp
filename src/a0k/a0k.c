@@ -2433,7 +2433,75 @@ void func_8010F830(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a0k/nonmatchings/a0k", f_DrawBerryNutsTimerAndScoreHud);
+typedef struct { u8 a; u8 b; s16 c; s32 pad; } QHud;
+typedef struct { s16 x; s16 y; s32 z; s32 pad[8]; } RHud;
+extern s32 D_800BF858;
+extern u16 D_800BFA26;
+extern s8 *D_800ECF58[];
+extern void *D_80017334[];
+extern void *D_8011FC44;
+extern void *D_80017768[];
+extern u16 D_801187B0[];
+extern u8 D_801187C0[];
+
+void f_DrawBerryNutsTimerAndScoreHud(void) {
+    QHud q;
+    RHud r;
+    s32 d[5];
+    s32 i;
+    s32 t;
+    s8 *tex;
+    void *spr;
+
+    t = D_800BF858;
+    d[0] = t / 1800;
+    t %= 1800;
+    d[1] = t / 300;
+    d[2] = t / 30 - (t / 300) * 10;
+    t %= 30;
+    d[4] = (t * 100 / 30) % 10;
+    d[3] = t / 3;
+    q.b = 0;
+    q.a = 0;
+    r.z = 0;
+    q.c = 0x28DE;
+    r.y = 0xD0;
+    for (i = 0; i < 5; i++) {
+        s32 k;
+        r.x = D_801187B0[i];
+        k = D_801187C0[d[i]];
+        func_8007E6DC(&r, D_80017334[k], D_800ECF58[0], &q);
+    }
+    q.c = 0;
+    r.x = D_801187B0[5];
+    func_8007E6DC(&r, D_80017768[0], D_800ECF58[0], &q);
+    r.x = D_801187B0[6];
+    func_8007E6DC(&r, D_80017768[-1], D_800ECF58[0], &q);
+    q.b = 0;
+    q.a = 0;
+    q.c = 0;
+    r.z = 0;
+    r.y = 0x10;
+    spr = D_8011FC44;
+    r.x = 0x80;
+    func_8007E6DC(&r, spr, D_800ECF58[10], &q);
+    q.c = 0x289E;
+    r.x += 0x10;
+    func_8007E6DC(&r, D_80017768[-2], D_800ECF58[0], &q);
+    t = D_800BFA26;
+    d[0] = t / 100;
+    t %= 100;
+    d[1] = t / 10;
+    t %= 10;
+    d[2] = t;
+    for (i = 0; i < 3; i++) {
+        r.x += 0x10;
+        if (i == 0) {
+            if (d[0] == 0) continue;
+        } else if (i == 1 && d[0] == 0 && d[1] == 0) continue;
+        func_8007E6DC(&r, (D_80017768 - 269)[D_801187C0[d[i]]], D_800ECF58[0], &q);
+    }
+}
 
 INCLUDE_ASM("asm/a0k/nonmatchings/a0k", f_DrawActiveBerryNutsFieldEntries);
 
@@ -2789,7 +2857,6 @@ void f_ExitBerryNutsMinigame(void)
 }
 
 void f_UpdateTinyMouseVillageRewardActor();
-extern u16 D_800BFA26;
 extern s32 D_800BF854;
 void f_IncrementBerryNutsScore(void *a)
 {
@@ -3191,8 +3258,6 @@ void f_UpdateTinyMouseLinkedCutsceneProp(u8 *a) {
 
 extern void *D_800ECF80;
 extern u8 D_8011FC38[];
-extern s8 *D_800ECF58[];
-extern void *D_80017334[];
 /* func_801120BC, inlined */
 static inline void inl_801120BC(void *arg0) {
     if ((u8) D_800BF871 < 4U) {
@@ -3828,7 +3893,6 @@ typedef struct {
 } V3;
 #define UH(p, o) (*(u16 *)((u8 *)(p) + (o)))
 extern u8 D_8001B4DC[];
-extern s32 D_800BF858;
 extern u8 D_800E800D;
 extern u8 D_8011CB3C[];
 void f_UpdateTinyMouseVillageLinkedShadow();
