@@ -10979,7 +10979,64 @@ void f_DrawAreaTransitionWarpedFrameStrips(void)
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_DrawAreaTransitionFramebufferTiles);
+typedef struct { unsigned addr : 24; unsigned len : 8; } PTag_E264;
+typedef struct { PTag_E264 tag; u32 code[2]; } DrMode_E264;
+typedef struct { PTag_E264 tag; u8 r0, g0, b0, code; s16 x0, y0; u8 u0, v0; u16 clut; s16 w, h; } Sprt_E264;
+typedef struct { s16 vx, vy, vz, pad; } SVec_E264;
+typedef struct { u8 pad[0x2E]; u16 x; u16 pad30; u16 y; u16 pad34; u16 z; } W_E264;
+#define setaddr_E264(p, _addr) (((PTag_E264 *)(p))->addr = (u32)(_addr))
+#define getaddr_E264(p) (u32)(((PTag_E264 *)(p))->addr)
+#define addPrim_E264(ot, p) setaddr_E264(p, getaddr_E264(ot)), setaddr_E264(ot, p)
+#define getTPage_E264(tp, abr, x, y) ((((tp) & 0x3) << 7) | (((abr) & 0x3) << 5) | (((y) & 0x100) >> 4) | (((x) & 0x3ff) >> 6) | (((y) & 0x200) << 2))
+
+void f_DrawAreaTransitionFramebufferTiles(void) {
+    u8 *p;
+    u8 *q;
+    W_E264 *w;
+    u16 x;
+    u16 y;
+    SVec_E264 v;
+
+    y = (*(u8 *)0x1F800135 == 0) << 8;
+    for (x = 0; x < 0x140; x += 0x40) {
+        p = D_800BF544_37fb;
+        ((Sprt_E264 *)p)->w = 0x40;
+        ((Sprt_E264 *)p)->b0 = 0x80;
+        ((Sprt_E264 *)p)->g0 = 0x80;
+        ((Sprt_E264 *)p)->r0 = 0x80;
+        ((Sprt_E264 *)p)->x0 = x;
+        ((Sprt_E264 *)p)->y0 = 0;
+        ((Sprt_E264 *)p)->v0 = 0;
+        ((Sprt_E264 *)p)->u0 = 0;
+        ((Sprt_E264 *)p)->clut = 0;
+        ((Sprt_E264 *)p)->h = 0x100;
+        SetSprt(p);
+        SetSemiTrans(p, 0);
+        addPrim_E264(g_RenderOrderingTables, p);
+        p += sizeof(Sprt_E264);
+        D_800BF544_37fb = p;
+        do {
+        SetDrawMode(p, 1, 1, getTPage_E264(2, 0, x, y), 0);
+        AddPrim(g_RenderOrderingTables, p);
+        } while (0);
+        do {
+        p += sizeof(DrMode_E264);
+        D_800BF544_37fb = p;
+        } while (0);
+    }
+    q = D_800BF544_37fb;
+    SetDrawStp(q, 1);
+    addPrim_E264(g_RenderOrderingTables + 0x7FF, q);
+    q += sizeof(DrMode_E264);
+    D_800BF544_37fb = q;
+    w = (W_E264 *)src_InventoryEquippedWeapon;
+    v.vx = w->x;
+    v.vy = w->y;
+    v.vz = w->z;
+    f_SetEffectProjectionTransform(6);
+    gte_ldv0(&v);
+    f_ProjectEffectPointToScreenAndDepth(0);
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/main", f_DrawRotatedAreaTransitionFramebufferTile);
 
