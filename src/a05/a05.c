@@ -4527,7 +4527,29 @@ s32 func_801154F8(u8 *a)
     return 0;
 }
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_801155A4);
+typedef struct { u8 *p; } G868;
+#define S_c10a(p, o) (*(s16 *)((u8 *)(p) + (o)))
+extern G868 D_800BF868_d2b1;
+
+s32 func_801155A4(u8 *a) {
+    u8 *n;
+    s16 *p;
+    n = func_800310F4(0x615, 0);
+    if (n != 0) {
+        n[3] = 1;
+        n[0x28] |= 0x80;
+        S_c10a(n, 0x50) = U(*(u8 **)(a + 0xDC), 0x2C);
+        p = (s16 *)(n + 0x50);
+        p[1] = U(*(u8 **)(a + 0xDC), 0x30);
+        p[2] = U(*(u8 **)(a + 0xDC), 0x34);
+        p[4] = 0x3D80;
+        p[5] = -0x1EE8;
+        p[6] = 0x2882;
+        D_800BF868_d2b1.p = n;
+        func_80074590(0x38, 0xD, 0);
+    }
+    return 1;
+}
 
 extern void *D_800BF868;
 s32 func_80115650(void) {
