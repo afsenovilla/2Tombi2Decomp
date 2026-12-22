@@ -2030,7 +2030,78 @@ void func_801109F8(void)
     func_8010B59C(p);
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_80110B7C);
+#define W_d1fb(p, o) (*(s32 *)((u8 *)(p) + (o)))
+
+u8 *func_80110B7C(u8 *a)
+{
+    u8 **pp = D_1F80014C;
+    u8 *p;
+    s32 i;
+
+    for (D_1F800182_5650 = D_1F800152; D_1F800182_5650 != 0;) {
+        p = *pp++;
+        D_1F800182_5650--;
+        if (!(p[0] & 1)) {
+            continue;
+        }
+        switch (p[2]) {
+        case 0:
+            if (func_8010D288(a, p, W_d1fb(p, 0xC8)) != 0) {
+                D_1F800080_ddd3 = p;
+                a[0x15C] = 0;
+                a[0x164] = 1;
+                p[0x29] = 1;
+            } else if (func_8010D288(a, p, W_d1fb(p, 0xCC)) != 0) {
+                D_1F800080_ddd3 = p;
+                a[0x15C] = 1;
+                a[0x164] = 1;
+                p[0x29] = 0x81;
+            }
+            break;
+        case 11:
+            for (i = 0; i < p[8] - 1; i++) {
+                if (func_80024BD8(a, p, ((s32 *)(p + 0xC0))[i]) != 0) {
+                    goto found5;
+                }
+            }
+            break;
+        case 17:
+            if (func_80024BD8(a, p, W_d1fb(p, 0xC0)) != 0) {
+                p[0x29] = 1;
+                a[0x164] = 3;
+                    D_1F800080_ddd3 = p;
+                    D_1F800182_5650 = 0;
+                    break;
+            }
+            break;
+        case 60:
+            if (p[0x5E] == 0 && func_8010E7D4(a, p, W_d1fb(p, 0xC0)) != 0) {
+                D_1F800080_ddd3 = p;
+                a[0x15C] = 0;
+                a[0x164] = 0xB;
+                p[0x29] = 1;
+            }
+            break;
+        case 2:
+            if (f_CheckTombaRotatedCircularContact(a, p, W_d1fb(p, 0xC0)) != 0) {
+                a[0x164] = 3;
+                goto hit;
+            }
+            break;
+        found5:
+            a[0x164] = 5;
+            a[0x15C] = 1;
+        hit:
+            D_1F800080_ddd3 = p;
+            D_1F800182_5650 = 0;
+            break;
+        case 59:
+            func_8010C240(a, p);
+            break;
+        }
+    }
+    return D_1F800080_ddd3;
+}
 
 extern s8 D_1F80027B[];
 void func_80110DD0(void *arg0) {
