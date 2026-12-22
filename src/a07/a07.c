@@ -10280,7 +10280,97 @@ void f_UpdateCircusClownBeforeWellLidCompletion(u8 *a) {
     func_8004190C(a);
 }
 
-INCLUDE_ASM("asm/a07/nonmatchings/a07", f_UpdateCircusClownAfterWellLidCompletion);
+extern u8 D_80134CEC[];
+extern u8 D_801347F0[];
+
+void f_UpdateCircusClownAfterWellLidCompletion(u8 *a) {
+    s32 one = 1;
+    s32 t;
+    switch (a[5]) {
+    case 0:
+        a[0xB] = 0x80;
+        *(u8 **)(a + 0x14) = D_80134CEC;
+        a[0x5F] = D_80134CEC[0];
+        if (D_800BFE56 & 0x80) {
+            a[0x7B] = 0x32;
+        } else {
+            a[0x7B] = 0x17;
+        }
+        func_80041718(a, 0x17, 0);
+        H(a, 0x2E) = 0x264F;
+        H(a, 0x32) = -0xA88;
+        H(a, 0x56) = 0;
+        H(a, 0x36) = 0x2E37;
+        f_SnapCircusActorToGround(a);
+        a[6] = 0;
+        a[5]++;
+    case 1:
+        if (func_8007778C(a) != 0) {
+            func_8004190C(a);
+            if (D_1F800137 == 0) {
+                s32 r = a[0x2B];
+                if (!(r & 2)) {
+                    a[0] = 3;
+                    a[6] = 0;
+                    a[5] = 2;
+                } else if ((t = r & 0xFF) == 3) {
+                    func_80042354(1, 1);
+                    func_80040D68(a, D_800A3D18_ed09);
+                    a[0] = t;
+                    a[0x70] = 2;
+                    a[6] = 0;
+                    a[5] = t;
+                }
+            }
+        }
+        break;
+    case 2:
+        if (func_8007778C(a) != 0) {
+            func_8004190C(a);
+            if ((a[0x2B] & 2) || D_1F800137 != 0) {
+                a[0] = 9;
+                func_80041768(a, a[0x7B], 8);
+                a[5] = one;
+            } else {
+                f_UpdateCircusNpcBoundedWander(a);
+            }
+        }
+        break;
+    case 3:
+        a[1] = one;
+        func_80077E7C(a);
+        func_80041098(a);
+        func_8004190C(a);
+        if (a[0x70] == 0xFF) {
+            t = a[6];
+            switch (t) {
+            case 0:
+                a[0x47] = UH(a, 0x56) >> 4;
+                if (!(D_800BFE56 & 0x80)) {
+                    if (f_CompleteUseTheSeesawEventIfResolved() == 0) {
+                        func_80040D68(a, D_8013F780);
+                    } else {
+                        a[0x7A] = 0x1C;
+                        func_80040D68(a, D_801347D8);
+                    }
+                } else {
+                    a[0x7A] = 0x1D;
+                    func_80040D68(a, D_801347F0);
+                }
+                a[0x70] = 2;
+                a[6]++;
+                break;
+            case 1:
+                if (func_80041438(a, a[0x47] << 4, 0x100) != 0) {
+                    a[0] = 9;
+                    a[5] = t;
+                }
+                break;
+            }
+        }
+        break;
+    }
+}
 
 extern s32 D_800ECFB8;
 extern u8 D_801317F8[];
