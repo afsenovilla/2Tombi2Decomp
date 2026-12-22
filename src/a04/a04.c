@@ -9377,9 +9377,88 @@ s32 func_80124A08(u8 *a) {
     return res;
 }
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", func_80124BD0);
-
 extern s16 D_800E7FFE;
+extern u8 D_80141864[];
+extern u8 D_80141874[];
+extern u8 D_80141884[];
+extern u8 D_80141894[];
+extern u8 D_801418A4[];
+extern u8 D_801418B4[];
+extern u8 D_801418C4[];
+static inline s16 inl_bandA(u8 *a) {
+    s16 d = func_800781E0(*(s16 *)(a + 0x2E) - D_1F800160_71b4, *(s16 *)(a + 0x36) - D_1F800164_d75f);
+
+    if ((D_800E7FFE & 0x8200) || d > 0x640) {
+        return -1;
+    }
+    if (d >= 0x44D) {
+        return 0;
+    }
+    if (d >= 0x259) {
+        return 1;
+    }
+    return 2;
+}
+static inline s16 inl_bandB(u8 *a) {
+    s16 d = func_800781E0(*(s16 *)(a + 0x2E) - D_1F800160_71b4, *(s16 *)(a + 0x36) - D_1F800164_d75f);
+
+    if ((*(s16 *)(D_800E7E80 + 0x17E) & 0x8200) || d > 0x640) {
+        return -1;
+    }
+    if (d >= 0x44D) {
+        return 0;
+    }
+    if (d >= 0x259) {
+        return 1;
+    }
+    return 2;
+}
+
+s32 func_80124BD0(u8 *a) {
+    u8 r = 0;
+    s32 k = (func_8009A450() >> 8) & 0xF;
+    u8 *g = D_800E7E80;
+
+    if (*(s16 *)(g + 0x17E) & 0x8200) {
+        return 0;
+    }
+    if (*(s32 *)(*(u8 **)(a + 0xFC) + 0x40) == 0) {
+        if (!(D_800BFE56 & 0x10)) {
+            r = D_80141894[k];
+            goto end;
+        }
+        goto bandA;
+    }
+    if (D_800BFE56 & 0x10) {
+    bandA:
+        switch (inl_bandA(a)) {
+        case 0:
+            r = D_801418A4[k];
+            break;
+        case 1:
+            r = D_801418B4[k];
+            break;
+        case 2:
+            r = D_801418C4[k];
+            break;
+        }
+    } else {
+        switch (inl_bandB(a)) {
+        case 0:
+            r = D_80141864[k];
+            break;
+        case 1:
+            r = D_80141874[k];
+            break;
+        case 2:
+            r = D_80141884[k];
+            break;
+        }
+    }
+end:
+    return r;
+}
+
 extern u16 D_1F800160_3621;
 extern u16 D_1F800164_7d8c;
 static inline s16 inl_4e18(u8 *a) {
