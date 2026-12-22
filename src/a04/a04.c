@@ -10691,7 +10691,52 @@ INCLUDE_ASM("asm/a04/nonmatchings/a04", func_8012DA04);
 
 INCLUDE_ASM("asm/a04/nonmatchings/a04", func_8012E0A8);
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", func_8012E6A4);
+void func_8012E6A4(u8 *a) {
+    switch (a[6]) {
+    case 0:
+        a[0x5E] = 0;
+        a[0x1B] &= 0xBF;
+        if (a[1] != 0) {
+            func_80074590(0x91, 0, 0);
+        }
+        func_8012F41C(a, 4, 0);
+        if (func_80077768(a[0x2B] << 4, H(a, 0x56), 0)) {
+            H(a, 0x48) = -func_80083F50(H(a, 0x56)) >> 4;
+            H(a, 0x4C) = func_80083E80(H(a, 0x56)) >> 4;
+        } else {
+            H(a, 0x48) = func_80083F50(H(a, 0x56)) >> 4;
+            H(a, 0x4C) = -func_80083E80(H(a, 0x56)) >> 4;
+        }
+        H(a, 0x4A) = -0x200;
+        H(a, 0x44) = 0x1000;
+        if (a[5] == 8) {
+            if (a[2] == 0x1C) {
+                func_80077E20(a, 0xFF, 0, 0x77);
+            } else {
+                func_80077E20(a, 0x81, 0x80, 0x80);
+            }
+        }
+        a[6]++;
+        break;
+    case 1:
+        func_8012F4FC(a, 0);
+        UH(a, 0x58) += 0x180;
+        func_8004766C(a);
+        if (func_800495DC(a, 0x5A, 0x5A)) {
+            if (a[1] != 0) {
+                func_80074590(0x1B, 0, 0);
+                func_800315D4(a + 0x2C);
+            }
+            a[4] = 3;
+        } else {
+            UH(a, 0x4A) += 0x30;
+            if (H(a, 0x4A) > 0x1000) {
+                H(a, 0x4A) = 0x1000;
+            }
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/a04/nonmatchings/a04", func_8012E87C);
 
