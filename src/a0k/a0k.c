@@ -1885,8 +1885,6 @@ void func_8010DE18(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a0k/nonmatchings/a0k", func_8010E0F4);
-
 typedef struct { u16 xl, xh, yl, yh, zl, zh; } Pos6;
 #define S(p, o) (*(s16 *)((u8 *)(p) + (o)))
 extern u16 D_800E7E68;
@@ -1912,6 +1910,80 @@ static inline s32 func_8010E3B8_jump(u8 *a) {
     }
     return 0;
 }
+
+void func_8010E0F4(u8 *a) {
+    Pos6 v;
+    u8 *pos;
+    u8 *q;
+    s32 r;
+    switch (a[6]) {
+    case 0:
+        S(a, 0x44) = 0;
+        if (a[0x165] != 0) {
+            func_80054D14(a, 0x11, 4);
+        } else {
+            func_80054D14(a, 2, 4);
+        }
+        S(a, 0x14E) = 0;
+        a[7] = 0;
+        a[6]++;
+    case 1:
+    case 2:
+    case 3:
+        func_8010C160(a);
+        func_8010B760(a);
+        func_8010C674(a, 0);
+        if (!func_8010E3B8_jump(a)) {
+            if (a[0x147] & 0x80) {
+                if (D_1F800137 == 0) {
+                    r = func_80076D68(a);
+                    if (a[0x165] != 0) {
+                        func_80054D14(a, 0x11, 2);
+                    } else {
+                        if (a[0x46] == 0x11) {
+                            func_80054D14(a, 2, 2);
+                        }
+                        func_8005A39C(a, r);
+                    }
+                } else {
+                    func_80054D14(a, 2, 4);
+                    func_80076D68(a);
+                }
+            } else {
+                a[5] = 1;
+                a[6] = 0;
+                func_80054E80(a, 1);
+                pos = a + 0x2C;
+                v.xh = U(pos, 2);
+                v.yh = U(pos, 6) + U(a, 0x84);
+                v.zh = U(pos, 0xA);
+                q = (u8 *)func_8003116C(0x35, &v, -0x5A);
+                if (q != 0) {
+                    q[0x28] |= 0x80;
+                }
+            }
+        }
+        break;
+    }
+    func_8010C4C4(a);
+    if (a[0x29] != 0) {
+        if (S(a, 0x50) > 0x1400) {
+            func_80074590(3, 0, 0);
+        }
+        S(a, 0x50) = 0;
+    } else {
+        S(a, 0x50) += 0x360;
+        if (S(a, 0x50) > 0x3E00) {
+            S(a, 0x50) = 0x3E00;
+        }
+        *(s32 *)(a + 0x30) += S(a, 0x50) << 8;
+    }
+    if (a[5] == 0) {
+        D_800BF81E = 1;
+    }
+}
+
+#define S(p, o) (*(s16 *)((u8 *)(p) + (o)))
 
 void func_8010E3B8(u8 *a) {
     Pos6 v;
