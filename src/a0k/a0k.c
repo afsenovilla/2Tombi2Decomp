@@ -3052,7 +3052,83 @@ void f_UpdateTinyMouseVillageInteriorDoorSequence(u8 *a) {
     }
 }
 
-INCLUDE_ASM("asm/a0k/nonmatchings/a0k", func_80111074);
+typedef struct { u8 pad[0xC0]; u8 *ch[8]; } K1;
+extern u8 D_8011CA30[];
+extern s16 *D_8011CA2C[];
+extern s16 D_800ED098;
+extern u8 D_800BF8FC;
+
+void func_80111074(u8 *a)
+{
+    s32 st;
+    s16 *t;
+    s32 i;
+    u8 *g;
+
+    st = a[4];
+    switch (st) {
+    case 0:
+        a[8] = D_8011CA30[a[3] * 2];
+        if (D_800ED098 < a[8]) {
+            a[4] = 3;
+            break;
+        }
+        a[9] = a[8];
+        a[0xD] = 4;
+        a[4]++;
+        a[0xB] = 0;
+        *(s16 *)(a + 0x54) = 0;
+        *(s16 *)(a + 0x58) = 0;
+        t = D_8011CA2C[a[3]];
+        for (i = st; i < a[8]; i++) {
+            ((K1 *)a)->ch[i] = (u8 *)func_8007AAE8();
+            *(s16 *)(((K1 *)a)->ch[i] + 6) = *t++;
+            *(s16 *)(((K1 *)a)->ch[i] + 0) = *t++;
+            *(s16 *)(((K1 *)a)->ch[i] + 2) = *t++;
+            *(s16 *)(((K1 *)a)->ch[i] + 4) = *t++;
+            *(s16 *)(((K1 *)a)->ch[i] + 8) = *t++;
+            *(s16 *)(((K1 *)a)->ch[i] + 0xA) = *t++;
+            *(s16 *)(((K1 *)a)->ch[i] + 0xC) = *t++;
+            func_80051B04(((K1 *)a)->ch[i], 0xC, *t++);
+            (((K1 *)a)->ch[i])[0x3F] = 0;
+        }
+        if (a[3] == 0) {
+            a[0xBF] = 1;
+            *(s16 *)(a + 0x56) = 0;
+            (*(u8 **)(a + 0xC4))[0x3F] = 0x10;
+            (*(u8 **)(a + 0xC8))[0x3F] = 0x10;
+            (*(u8 **)(a + 0xCC))[0x3F] = 0x10;
+            if (D_800BF8FC == 0xFF) {
+                func_80051B04(*(u8 **)(a + 0xD4), 0xC, 8);
+                func_80051B04(*(u8 **)(a + 0xD8), 0xC, 8);
+                *(s16 *)(a + 0x60) = 1;
+            } else {
+                *(s16 *)(a + 0x60) = 0;
+            }
+        }
+        break;
+    case 1:
+        if (a[3] == 0) {
+            g = (u8 *)&D_800BF870;
+            if (g[1] < 4) {
+                f_UpdateTinyMouseVillageInteriorDoorSequence(a);
+                a[1] = st;
+                func_800517F8(a);
+                if (*(s16 *)(a + 0x60) == 0 && g[0x8C] == 0xFF) {
+                    func_80051B04(*(u8 **)(a + 0xD4), 0xC, 8);
+                    func_80051B04(*(u8 **)(a + 0xD8), 0xC, 8);
+                    (*(u16 *)(a + 0x60))++;
+                }
+            }
+        }
+        break;
+    case 2:
+        break;
+    case 3:
+        func_8007A624(a);
+        break;
+    }
+}
 
 typedef struct {
     u8 pad0[4];
@@ -3069,7 +3145,6 @@ typedef struct {
     u8 *parts[2];
 } PartActor;
 #define H(p, o) (*(s16 *)((u8 *)(p) + (o)))
-extern s16 D_800ED098;
 extern u16 D_801003F8;
 extern s16 *D_8011CB1C[];
 extern u8 D_8011CB30[][2];
