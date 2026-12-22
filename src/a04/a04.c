@@ -14067,7 +14067,77 @@ void f_InitializeBigIcePigActor(u8 *a) {
     }
 }
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", f_SelectBigIcePigAction);
+extern u8 g_BigIcePigActionDecisionThresholds[];
+
+void f_SelectBigIcePigAction(u8 *a) {
+    s16 dx;
+    s16 dz;
+    s32 d;
+    s32 band;
+    s32 t;
+    s32 r;
+    s32 side;
+    u8 *tb;
+    if (a[1] == 0) {
+        return;
+    }
+    switch (a[6]) {
+    case 0:
+        dx = UH(a, 0x2E) - D_1F800160_3621;
+        dz = UH(a, 0x36) - D_1F800164_7d8c;
+        d = func_80084080(dx * dx + dz * dz);
+        t = -1;
+        if (d < 600) {
+            t = 2;
+        } else if (d < 1100) {
+            t = 1;
+        } else if (d < 1600) {
+            t = 0;
+        }
+        band = t;
+        if (a[3] == 1 && a[0x2A] != D_1F800207_9c67) {
+            band = -1;
+        }
+        if (band >= 0) {
+            tb = &g_BigIcePigActionDecisionThresholds[band * 3];
+            band = func_8009A450() & 0xF;
+            side = a[0xBE];
+            dx = D_1F800160_3621 - UH(a, 0x2E);
+            dz = D_1F800164_7d8c - UH(a, 0x36);
+            if (side != func_80077768(func_80085690(-dz, dx) & 0xFFF, H(a, 0x60), 0)) {
+                if (tb[1] >= band) {
+                    a[5] = 1;
+                }
+            } else {
+                if (tb[0] >= band) {
+                    a[5] = 2;
+                } else if (tb[1] >= band) {
+                    if (a[3] != 0 && (func_8009A450() & 1)) {
+                        a[5] = 2;
+                    } else {
+                        func_80041768(a, 1, 8);
+                    }
+                }
+            }
+            a[7] = 0;
+            a[6] = 0;
+        }
+        if (a[5] == 0) {
+            H(a, 0x40) = (func_8009A450() & 0x1F) + 0x10;
+            if (a[0x46] != 0) {
+                func_80041768(a, 0, 8);
+            }
+            a[6]++;
+        }
+        break;
+    case 1:
+        if (--H(a, 0x40) <= 0) {
+            func_80041768(a, 0, 8);
+            a[6]--;
+        }
+        break;
+    }
+}
 
 void f_UpdateBigIcePigPlaneTurn(u8 *a) {
     s32 r;
