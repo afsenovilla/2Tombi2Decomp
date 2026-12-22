@@ -8,7 +8,38 @@ INCLUDE_ASM("asm/boot/nonmatchings/boot", func_800111B4);
 
 INCLUDE_ASM("asm/boot/nonmatchings/boot", func_8001138C);
 
-INCLUDE_ASM("asm/boot/nonmatchings/boot", func_80011544);
+typedef struct { s16 x, y, w, h; } RECT544;
+typedef struct {
+    u32 *vlcbuf[2];
+    s32 vlcid;
+    u16 *imgbuf[2];
+    s32 imgid;
+    RECT544 rect[2];
+    s32 rectid;
+    RECT544 slice;
+    s32 isdone;
+} DecEnv544;
+extern DecEnv544 D_80038460;
+
+void func_80011544(void) {
+    RECT544 snap_rect;
+    s32 id;
+    s32 n;
+
+    id = D_80038460.imgid;
+    snap_rect = D_80038460.slice;
+    D_80038460.imgid = D_80038460.imgid ? 0 : 1;
+    D_80038460.slice.x += D_80038460.slice.w;
+    if (D_80038460.slice.x < D_80038460.rect[D_80038460.rectid].x + D_80038460.rect[D_80038460.rectid].w) {
+        DecDCTout(D_80038460.imgbuf[D_80038460.imgid], D_80038460.slice.w * D_80038460.slice.h / 2);
+    } else {
+        D_80038460.isdone = 1;
+        D_80038460.rectid = D_80038460.rectid ? 0 : 1;
+        D_80038460.slice.x = D_80038460.rect[D_80038460.rectid].x;
+        D_80038460.slice.y = D_80038460.rect[D_80038460.rectid].y;
+    }
+    LoadImage(&snap_rect, D_80038460.imgbuf[id]);
+}
 
 typedef struct { s32 base; } G654;
 typedef struct {
