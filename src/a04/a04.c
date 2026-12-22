@@ -14087,7 +14087,58 @@ u8 *f_SpawnBigIcePigActor(s32 a, s32 b) {
 
 INCLUDE_ASM("asm/a04/nonmatchings/a04", func_80133A88);
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", func_80133E7C);
+void func_80133E7C(u8 *a) {
+    s32 st = a[6];
+    s32 st2;
+    switch (st) {
+    case 0:
+        if ((s16)func_80135250(a, 0)) {
+            H(a, 0x42) = 0x3C;
+            a[7] = 0;
+            a[6]++;
+        }
+        break;
+    case 1:
+        if (!(D_1F80017C_0fe7 & 3)) {
+            func_801354B8(a, 0);
+        }
+        st2 = a[7];
+        switch (st2) {
+        case 0:
+            if (--H(a, 0x42) != 0) {
+                if ((s16)func_80135250(a, 1)) {
+                    H(a, 0x42) = 0x3C;
+                    H(a, 0x40) = 0;
+                    H(a, 0x44) = 0x1000;
+                    a[7]++;
+                }
+            } else {
+                a[5] = 2;
+                a[6] = 0;
+            }
+            break;
+        case 1:
+            func_80134EBC(a, 1);
+            if (--H(a, 0x42) == 0) {
+                if (H(a, 0x40) == 0) {
+                    if ((s16)func_80135250(a, 1)) {
+                        H(a, 0x42) = 0x3C;
+                        H(a, 0x40) = st2;
+                        H(a, 0x44) = -0x1000;
+                    } else {
+                        a[5] = 2;
+                        a[6] = 0;
+                    }
+                } else {
+                    a[5] = 2;
+                    a[6] = 0;
+                }
+            }
+            break;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/a04/nonmatchings/a04", func_80133FF4);
 
