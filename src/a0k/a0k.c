@@ -4533,7 +4533,136 @@ s32 f_BeginBerryNutsMinigameTransition(u8 *a)
     return 0;
 }
 
-INCLUDE_ASM("asm/a0k/nonmatchings/a0k", f_UpdateBerryNutsMinigameController);
+#define P(p,o) (*(u8 **)((u8 *)(p) + (o)))
+
+s32 f_UpdateBerryNutsMinigameController(u8 *a)
+{
+    u8 *g;
+    u8 *gs, *gs2, *gs3;
+    s32 v;
+    u32 t, n;
+    s32 q;
+    s32 r;
+
+    switch (a[7]) {
+    case 0:
+        if (D_800BF85C == 1) {
+            P(a, 0x14) = (u8 *)func_8007E038(0x36, 3);
+            if (P(a, 0x14) != 0) {
+                a[7]++;
+            }
+            P(a, 0x10) = (u8 *)f_SpawnBerryNutsResultPresentationActor(a, 2);
+        }
+        break;
+    case 1:
+        if (D_800BF85C == 2) {
+            H(a, 0x40) = 0x1E;
+            a[7]++;
+            if (P(a, 0x14) != 0) {
+                P(a, 0x14)[4] = 3;
+            }
+            if (P(a, 0x10) != 0) {
+                P(a, 0x10)[4] = 3;
+            }
+            P(a, 0x10) = (u8 *)f_SpawnBerryNutsResultPresentationActor(a, 3);
+            D_1F800137 = 0;
+        }
+        break;
+    case 2:
+        if (--H(a, 0x40) == -1) {
+            a[7]++;
+            if (P(a, 0x10) != 0) {
+                P(a, 0x10)[4] = 3;
+            }
+        }
+    case 3:
+        g = D_800BF808;
+        if (W(g, 0x54) == 0xFF) {
+            D_800BF9C3 = 1;
+            f_SpawnBerryNutsResultPresentationActor(a, 0);
+            H(a, 0x40) = 0x78;
+            a[7]++;
+            D_1F800137 = 2;
+        } else if (W(g, 0x54) == 0x80) {
+            D_800BF9C3 = 3;
+            f_SpawnBerryNutsResultPresentationActor(a, 4);
+            H(a, 0x40) = 0x78;
+            a[7]++;
+            D_1F800137 = 2;
+        } else if (W(g, 0x54) == 0x10) {
+            D_800BF9C3 = 2;
+            f_SpawnBerryNutsResultPresentationActor(a, 1);
+            H(a, 0x40) = 0x5A;
+            a[7]++;
+            D_1F800137 = 2;
+        } else {
+            t = W(g, 0x50);
+            if (t == 0) {
+                if (D_800BF8FA != 0xFF) {
+                    W(g, 0x54) = 0x10;
+                } else {
+                    W(g, 0x54) = 0x80;
+                }
+            } else if (D_1F800137 == 0) {
+                n = t - 1;
+                W(g, 0x50) = n;
+                if (n < 0x97) {
+                    q = n / 30;
+                    if (n % 30 == 0) {
+                        if (q != 0 && q < 6) {
+                            func_80074590(0x83, 0, 0);
+                        }
+                    }
+                }
+                gs = (u8 *)&D_800BF870;
+                if (gs[0x8A] != 0xFF && HU(gs, 0x1B6) >= 100) {
+                    D_800BF85C = 0xFF;
+                }
+            }
+        }
+        break;
+    case 4:
+        if (--H(a, 0x40) == -1) {
+            gs3 = (u8 *)&D_800BF870;
+            if (gs3[0x153] == 1 || (gs3[0x153] == 3 && gs3[0x8C] != 0xFF)) {
+                a[7]++;
+            } else {
+                a[7] = 7;
+                D_800BF808[0] = 0;
+                D_800BF808[7] = 2;
+                H(a, 0x40) = 0x1C;
+            }
+        }
+        break;
+    case 5:
+        a[7]++;
+        goto do_exit;
+    case 7:
+        if (--H(a, 0x40) == -1) {
+            a[7]++;
+            D_800BF808[7] |= 0x80;
+        }
+        break;
+    case 8:
+        r = f_UpdateBerryNutsRetryMenu();
+        if (r != 0) {
+            a[7]++;
+            if (r == 1) {
+                f_RestartBerryNutsMinigame();
+                gs2 = (u8 *)&D_800BF870;
+                gs2[0x153] = 0x80;
+                HU(gs2, 0x1B6) = 0;
+            } else {
+            do_exit:
+                return ((s32 (*)())f_ExitBerryNutsMinigame)();
+            }
+        }
+        break;
+    case 6:
+    case 9:
+        break;
+    }
+}
 
 extern u8 D_8011CFA0[];
 extern u8 D_8011D0E0[];
