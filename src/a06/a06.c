@@ -14093,7 +14093,78 @@ void func_801354C0(u8 *a) {
     a[6] = 0;
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_8013560C);
+#define PART(a, i) (((u8 **)((a) + 0xC0))[i])
+extern s16 D_1F8000C0_65b0[];
+extern s16 D_1F8000C8_8004[];
+extern u8 D_1F800040_971f[];
+static inline void approach(s16 *q, u16 tgt) {
+    s32 d = (s16)(tgt - *(u16 *)q);
+    s32 ad = __builtin_abs(d);
+    s16 s;
+    if (ad >= 5) {
+        if (ad >= 0x47) {
+            if (d > 0) *q = tgt - 0x46;
+            else *q = tgt + 0x46;
+        } else {
+            s = d >> 3;
+            if (__builtin_abs(s) < 4) {
+                s = -4;
+                if (d > 0) s = 4;
+            }
+            *q += s;
+        }
+    } else {
+        *q = tgt;
+    }
+}
+
+void func_8013560C(u8 *a) {
+    u8 *p;
+
+    p = *(u8 **)(a + 0x10);
+    if (a[6] == 0) {
+        a[0] = 2;
+        H(a, 0x58) = 0;
+        H(a, 0x56) = 0;
+        H(a, 0x54) = 0;
+        H(PART(a, 0), 0) = 0;
+        H(PART(a, 0), 2) = 0x50;
+        H(PART(a, 0), 4) = 0x68;
+        H(PART(a, 1), 0) = 0;
+        H(PART(a, 1), 2) = 0x50;
+        H(PART(a, 1), 4) = -0x68;
+        H(PART(a, 0), 8) = 0;
+        H(PART(a, 0), 0xA) = 0;
+        H(PART(a, 0), 0xC) = 0;
+        H(PART(a, 1), 8) = 0;
+        H(PART(a, 1), 0xA) = 0;
+        H(PART(a, 1), 0xC) = 0;
+        H(a, 0x40) = 0;
+        a[6]++;
+    }
+    H(a, 0x40) += 0x20;
+    H(PART(a, 0), 8) = -0x100 - __builtin_abs(func_80083E80(H(a, 0x40)) >> 3);
+    H(PART(a, 1), 8) = __builtin_abs(func_80083E80(H(a, 0x40)) >> 3) + 0x100;
+    func_8004139C(a + 0x58, ((H(p, 0x44) >> 5) + 0xE80) & 0xFFF, 0x20);
+    func_80051B34(W_d1fb(p, 0xC0) + 0x18, D_1F800020_79d7);
+    func_80085480(a + 0x54, D_1F800040_971f);
+    func_80084110(D_1F800020_79d7, D_1F800040_971f, a + 0x98);
+    D_1F8000C0_65b0[1] = -0x78;
+    D_1F8000C0_65b0[2] = 0;
+    D_1F8000C0_65b0[0] = 0;
+    func_80051D90(W_d1fb(p, 0xC0), D_1F8000C0_65b0, D_1F8000C8_8004);
+    if (H(a, 0x32) < D_1F8000C8_8004[1]) {
+        H(a, 0x32) = D_1F8000C8_8004[1];
+    }
+    approach((s16 *)(a + 0x2E), D_1F8000C8_8004[0]);
+    approach((s16 *)(a + 0x32), D_1F8000C8_8004[1]);
+    approach((s16 *)(a + 0x36), D_1F8000C8_8004[2]);
+    func_80084470(a + 0x98, a + 0x88, a + 0xAC);
+    W_d1fb(a, 0xAC) += H(a, 0x2E);
+    W_d1fb(a, 0xB0) += H(a, 0x32);
+    W_d1fb(a, 0xB4) += H(a, 0x36);
+    func_80051128(a);
+}
 
 typedef struct { s32 x, y, z; } V3w;
 typedef struct { s16 v[4]; } S8h;
@@ -18326,7 +18397,6 @@ void func_801406A4(s32 i)
     func_80075070(D_8014CA58[i]);
 }
 
-extern s16 D_1F8000C0_65b0[];
 void f_UpdateDonglinSnowFireflyPickup();
 void f_UpdateSnowFireflyEmitterAttachment(u8 *a)
 {
