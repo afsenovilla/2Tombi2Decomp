@@ -5290,7 +5290,71 @@ void func_80116ABC(u8 *a) {
     func_80112D10(&p1, &p0);
 }
 
-INCLUDE_ASM("asm/a0f/nonmatchings/a0f", func_80116C2C);
+typedef struct { u8 pad[0xC0]; u8 *parts[4]; } NA;
+typedef struct { s16 v[4]; } T8;
+extern s16 D_800ED098;
+extern T8 D_8012093C[];
+extern T8 D_8012095C[];
+
+void func_80116C2C(u8 *b)
+{
+    NA *a = (NA *)b;
+    s16 *q = (s16 *)(b + 0x60);
+    s32 i;
+    u8 *s;
+
+    switch (b[4]) {
+    case 0:
+        if (D_800ED098 < 4) {
+            b[4] = 3;
+            break;
+        }
+        b[8] = 4;
+        b[9] = 4;
+        H(b, 0x80) = 0x1E;
+        H(b, 0x82) = 0x3C;
+        H(b, 0x84) = 0x32;
+        H(b, 0x86) = 0x64;
+        b[0xD] = 0;
+        b[0xB] = 0;
+        b[0] = 1;
+        b[4]++;
+        for (i = 0; i < b[8]; i++) {
+            s = func_8007AAE8();
+            a->parts[i] = s;
+            *(s16 *)(s + 6) = -1;
+            *(s16 *)(a->parts[i] + 0) = D_8012093C[i].v[0];
+            *(s16 *)(a->parts[i] + 2) = D_8012093C[i].v[1];
+            *(s16 *)(a->parts[i] + 4) = D_8012093C[i].v[2];
+            *(s32 *)(a->parts[i] + 8) = 0;
+            *(s32 *)(a->parts[i] + 0xC) = 0;
+            func_80051B04(a->parts[i], 0xC, D_8012093C[i].v[3]);
+        }
+        H(b, 0x54) = 0;
+        H(b, 0x56) = 0;
+        H(b, 0x58) = 0;
+        b[0x29] = 0;
+        H(b, 0x2E) = D_8012095C[b[3]].v[0];
+        H(b, 0x32) = D_8012095C[b[3]].v[1];
+        H(b, 0x36) = D_8012095C[b[3]].v[2];
+        q[0] = H(b, 0x32);
+        break;
+    case 1:
+        func_801175B8(b);
+        func_8007703C(b);
+        if (b[1] != 0) {
+            func_80116E5C(b);
+            func_800517F8(b);
+            func_80116ABC(b);
+        }
+        break;
+    case 2:
+        break;
+    case 3:
+        func_8007A624(b);
+        break;
+    }
+}
 
 typedef struct { s16 x0, x1, z0, z1; } Box6E5C;
 #define P(p, o) (*(u8 **)((u8 *)(p) + (o)))
@@ -5639,7 +5703,6 @@ void func_80117984(u8 *a) {
     func_801175C0(a);
 }
 
-extern s16 D_800ED098;
 extern s16 D_80120998;
 typedef struct {
     s16 f0, f2, f4, f6, f8, fA, fC, pad0E[2], f12, pad14, f16;
