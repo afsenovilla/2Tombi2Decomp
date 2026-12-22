@@ -541,7 +541,84 @@ void func_8010B8A0(u8 *a, u8 *b) {
     }
 }
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", func_8010BA18);
+void func_8010BA18(u8 *a, u8 *b) {
+    s32 r;
+    s32 x;
+    s32 one;
+    s32 *d;
+    s32 t;
+    s32 z;
+    s32 u;
+    s32 rs_l2; s32 w;
+    if (D_1F800137_104c != 0) {
+        if (func_80022F04() != 0) {
+            b[0] = 2;
+            b[4] = 2;
+            b[5] = 2;
+            b[6] = 0;
+        }
+        return;
+    }
+    r = func_8001F40C(a, b, 0);
+    if (r < 0) {
+        return;
+    }
+    if (a[0x144] == 1 && r < 2) {
+        func_8001FDB4(b, 1, 3, 0x1E);
+        return;
+    }
+    if (UH(a, 0x17E) & 0x200) {
+        return;
+    }
+    if (a[0] & 4) {
+        return;
+    }
+    if (b[0x46] != 0) {
+        if (a[4] == 1) {
+            if (a[5] != 0x13) {
+                rs_l2 = D_1F80009C_baed;
+                a[5] = 0x13;
+                a[6] = 0;
+                a[7] = 0;
+                a[0x2B] = rs_l2 >> 4;
+            }
+        }
+        b[0] = 2;
+        b[4] = 2;
+        b[5] = 2;
+        b[6] = 0;
+        b[0x2B] = (D_1F80009C_baed + 0x800) >> 4;
+        return;
+    }
+    one = 1;
+    if (r == one) {
+        if (a[0x145] & one) {
+            return;
+        }
+        H(a, 0x32) = H(b, 0x32) - (UH(b, 0x84) + UH(a, 0x84));
+        func_80022C78(a);
+        return;
+    }
+    if (r & 2) {
+        do {
+            d = &D_1F80009C_baed;
+            x = (func_80083F50(*d) * (H(a, 0x80) + H(b, 0x80))) >> 12;
+            z = (func_80083E80(*d) * (H(a, 0x80) + H(b, 0x80))) >> 12;
+            H(a, 0x2E) = H(b, 0x2E) + x;
+            w = UH(b, 0x36) - z;
+            a[0x60] = one;
+            t = *(s16 *)d;
+            H(a, 0x36) = w;
+            u = func_80077768(t, H(a, 0x140), 1) + 2;
+        } while (0);
+        a[0x5F] = u;
+        b[0x5E] = u;
+        if ((a[0x5F] & 1) == a[0x147] && a[0x46] == 0xC6) {
+            a[0x5F] |= 8;
+            b[0x5E] |= 8;
+        }
+    }
+}
 
 void func_8010BC80(u8 *a, u8 *b)
 {
