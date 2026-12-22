@@ -2,7 +2,46 @@
 #include "game.h"
 #include "m2c.h"
 
-INCLUDE_ASM("asm/a0j/nonmatchings/a0j", func_801090C4);
+#define S(p, o) (*(s16 *)((u8 *)(p) + (o)))
+#define U(p, o) (*(u16 *)((u8 *)(p) + (o)))
+extern u8 D_1F800137;
+extern u16 D_1F80018C;
+extern u16 D_1F80018E;
+extern u16 D_1F80008C;
+extern u8 D_800BF840;
+
+void func_801090C4(u8 *a, u8 *b) {
+    s32 t;
+    s16 base;
+    s32 r;
+    s32 w;
+    if (S(a, 0x17E) & 0x8200) {
+        return;
+    }
+    if (func_8002300C(a, b, S(b, 0x80) << 2) == 0) {
+        return;
+    }
+    b[0x2B] = 1;
+    if (D_1F800137 == 0) {
+        base = U(a, 0x140) - 0x400;
+        r = func_80085690(-(s16)(U(b, 0x36) - U(a, 0x36)), (s16)(U(b, 0x2E) - U(a, 0x2E))) << 4;
+        if (__builtin_abs((s16)(r - (base << 4))) < 0x1000) {
+            D_1F80018E = 0x4100;
+            D_1F80018C = U(a, 0x140) - 0x400;
+            D_800BF840 = 0x42;
+        } else {
+            w = U(a, 0x140) + 0x400;
+            if (__builtin_abs((s16)(r - (w << 4))) < 0x1000) {
+                D_1F80018C = w;
+                D_1F80018E = 0x4200;
+                D_800BF840 = 0x43;
+            }
+        }
+    }
+    if (D_1F80008C <= S(a, 0x80) + S(b, 0x80) + 0x50) {
+        b[0x2B] = 2;
+    }
+}
 
 extern u8 **D_1F800154;
 extern u8 D_1F80015C;
@@ -399,7 +438,6 @@ typedef struct {
     s16 z;
 } HiPos;
 extern u8 D_1F8000D0[];
-extern u8 D_1F800137;
 void f_UpdateGoldenTowerAreaCamera(u8 *a)
 {
     u8 *t = D_800E7E80;
