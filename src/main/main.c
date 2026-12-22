@@ -14623,7 +14623,101 @@ void f_LoadResourceChunkIntoGroup(s32 idx, s32 group)
     ((s32 (*)())f_ReadDiscBytesFromSector)(D_800ECF58_cc92[group], D_800BE100 + sector, size);
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_LoadCurrentAreaRuntimeWorker);
+typedef struct { u8 pad[0x6D]; u8 state; u8 area; } Worker_52C0;
+#define WorkerBusy_52C0 (*(u16 *)0x801FE0E0)
+extern u8 D_80108F9C[];
+extern u32 g_CurrentAreaResourceSector;
+extern u32 D_800ECF58_01a2[];
+extern u8 src_WaterTempleLoadedSection;
+extern Worker_52C0 *D_1F800138_4305;
+extern u8 D_1F8001FF;
+extern u16 D_1F800278;
+extern volatile u8 D_1F800206;
+void f_TerminateCurrentCooperativeWorker(void);
+void f_YieldCurrentCooperativeWorker(s16 arg0);
+u8 *f_LoadAreaAudioResources(s16 idx, u8 *buf);
+void f_LoadIndexedAreaPoolResource();
+
+void f_LoadCurrentAreaRuntimeWorker(void) {
+    Worker_52C0 *w;
+    u8 *g;
+    u32 *h;
+    u32 *q;
+    s32 one;
+    s32 i, n;
+    s32 bit;
+    s32 idx;
+    u32 sec;
+    s32 s;
+    s32 m2;
+    u32 e;
+    Worker_52C0 *w0;
+    u8 *g0;
+    u8 *g1;
+    s32 m;
+    u32 off;
+    u32 uidx;
+
+    w0 = D_1F800138_4305;
+    if (w0->state == 0) {
+        g0 = src_CurrentArea;
+        one = 1;
+        idx = w0->area;
+        bit = one << idx;
+        m = *(u16 *)(g0 + 0x5E6) & bit;
+        m2 = D_1F800278 & bit;
+        if (D_1F8001FF == idx && m == m2) {
+            f_LoadResourceChunkIntoGroup((*(u16 *)(g0 + 0x2E) & 0xF) << one, 0x2F);
+            D_1F800206 = 0;
+            D_1F80019B_a750 = one;
+            f_TerminateCurrentCooperativeWorker();
+        }
+    }
+    f_StopVoicePlayback();
+    while (WorkerBusy_52C0 != 0) {
+        f_YieldCurrentCooperativeWorker(1);
+    }
+    D_1F800138_4305->state = 2;
+    g = src_CurrentArea;
+    w = D_1F800138_4305;
+    D_1F8001FF = w->area;
+    D_1F800278 = *(u16 *)(g + 0x5E6);
+    g[2] = w->area;
+    src_CurrentArea[0] = w->area;
+    ((void (*)())f_LoadIndexedDiscResource)(D_80108F9C, (u8)(src_CurrentArea[0] + 3));
+    f_LoadAreaAudioResources(src_CurrentArea[0], D_1F80022C);
+    f_LoadCurrentAreaIndexAndImages();
+    h = D_800EF478_cd0c;
+    off = h[2];
+    sec = off >> 11;
+    g_CurrentAreaResourceSector = sec;
+    f_ReadDiscBytesFromSector(0x8018A000, D_800BE100 + sec, h[3] - off, sec);
+    if (g[0x2C] == 2) {
+        f_LoadIndexedAreaPoolResource(0);
+    }
+    f_LoadResourceChunkIntoGroup((*(u16 *)(g + 0x2E) & 0xF) << 1, 0x2F);
+    q = h + 5;
+    s = h[4];
+    for (i = 0; i < s; i++) {
+        sec = *q;
+        D_800ECF58_01a2[sec >> 24] = (sec & 0xFFFFFF) + 0x8018A000;
+        q++;
+    }
+    g1 = src_CurrentArea;
+    if (g1[0] == 8) {
+        uidx = g1[1];
+        D_800ECF58_01a2[15] += 0x11000;
+        if (uidx < 9) s = 0x22;
+        else if (uidx < 0x10) s = 0x26;
+        else if (uidx < 0x15) s = 0x24;
+        else s = 0x28;
+        f_LoadResourceChunkIntoGroup(s, 8);
+        src_WaterTempleLoadedSection = s;
+    }
+    D_1F800206 = 1;
+    D_1F80019B_a750 = 1;
+    f_TerminateCurrentCooperativeWorker();
+}
 
 void f_LoadIndexedAreaPoolResource(s32 arg0, s32 arg1, s32 arg2, void *arg3) {
     f_LoadIndexedDiscResource((void *)0x8018A000, arg0 & 0xFF, arg2, arg3);
@@ -37773,8 +37867,6 @@ void f_ResetAreaTransientState(void)
     D_800BF9D4 = 0;
 }
 
-extern u8 D_1F8001FF;
-extern u16 D_1F800278;
 #define B(o) (*(u8 *)(src_CurrentArea + (o)))
 #define H_e28c(o) (*(s16 *)(src_CurrentArea + (o)))
 void f_NewGameSetDefaultValues(void)
