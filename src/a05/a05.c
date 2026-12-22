@@ -14647,7 +14647,75 @@ void func_80134000(u8 *a, u8 *b)
     }
 }
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_801344F4);
+extern void func_8011E870();
+extern void f_UpdateKujaraSummitQuestPickupActor();
+
+void func_801344F4(u8 *a) {
+    u8 *p;
+    a[3] &= 0x1F;
+    if (a[3] == 0) {
+        return;
+    }
+    p = *(u8 **)(a + 0x10);
+    W(a, 4) = 0;
+    U(a, 0x2E) = U(p, 0x2E) + U(a, 0x60);
+    U(a, 0x32) = U(p, 0x32) + U(a, 0x62);
+    U(a, 0x36) = U(p, 0x36) + U(a, 0x64);
+    a[0x2A] = p[0x2A];
+    S_c10a(a, 0x58) = 0;
+    switch (a[3]) {
+    case 4:
+    case 5:
+    case 6:
+        a[2] = 0x2E;
+        a[0xC] = 2;
+        W(a, 0x1C) = (s32)func_8011E870;
+        a[3] -= 4;
+        a[0x28] |= 0x80;
+        break;
+    case 8:
+    case 9:
+    case 10:
+    case 11:
+        func_8011C988(a);
+        break;
+    case 12:
+    case 13:
+    case 14:
+    case 15:
+        a[3] -= 0xC;
+        func_80114874(a, a[0x5E]);
+        break;
+    case 16:
+    case 17:
+    case 18:
+    case 19:
+    case 20:
+        func_801131E0(a, a[0x5E]);
+        break;
+    case 24:
+        a[2] = 3;
+        a[3] = 1;
+        a[0xC] = 5;
+        W(a, 0x1C) = (s32)f_UpdateKujaraSummitQuestPickupActor;
+        break;
+    case 25:
+        a[2] = 3;
+        a[3] = 2;
+        a[0xC] = 5;
+        W(a, 0x1C) = (s32)f_UpdateKujaraSummitQuestPickupActor;
+        break;
+    case 26:
+        a[2] = 3;
+        a[3] = 3;
+        a[0xC] = 5;
+        W(a, 0x1C) = (s32)f_UpdateKujaraSummitQuestPickupActor;
+        break;
+    default:
+        a[4] = 3;
+        break;
+    }
+}
 
 void func_8013466C(void *arg0) {
     u8 temp_v1;
