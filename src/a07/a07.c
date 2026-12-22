@@ -1185,7 +1185,50 @@ void func_8010DC3C(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a07/nonmatchings/a07", func_8010DE18);
+extern u8 D_800BF8DC;
+extern s16 D_80131C88[];
+extern s16 D_80131C90[];
+
+s32 func_8010DE18(u8 *a) {
+    s16 *t;
+    s16 dx;
+    s16 dz;
+    s32 d;
+    s32 w;
+    s32 e;
+    u8 *g;
+    if (D_800BF8DC != 0xFF) {
+        return 0;
+    }
+    g = D_800BF808;
+    if (g[0xE] == 0) {
+        t = D_80131C88;
+    } else {
+        if (g[0xF] != 0xC) {
+            return 0;
+        }
+        t = D_80131C90;
+    }
+    dx = UH(a, 0x2E) - (u16)t[0];
+    dz = UH(a, 0x36) - (u16)t[2];
+    if ((u16)func_80084080(dx * dx + dz * dz) > H(a, 0x80) + 0x96) {
+        return 0;
+    }
+    if ((u16)(H(a, 0x84) + (H(a, 0x32) - t[1] + 0x32)) > H(a, 0x86) + 0x64) {
+        return 0;
+    }
+    w = (u16)t[3];
+    if (t[3] == 0) {
+        e = func_80085690(-dz, dx) + 0x800;
+        e -= UH(a, 0x56);
+        d = (s16)(e << 4);
+        if (d < 0) {
+            d = -d;
+        }
+        return (d < 0x2001) << 1;
+    }
+    return ((w - UH(a, 0x56) + 0x100) & 0xFFF) < 0x201;
+}
 
 INCLUDE_ASM("asm/a07/nonmatchings/a07", func_8010DF90);
 
@@ -3353,7 +3396,6 @@ void func_80115618(u8 *a)
 typedef struct { u8 pad[0xC0]; u8 *parts[1]; } PartsOwner;
 typedef struct { s16 v[4]; } PartInit;
 extern PartInit D_80133030[];
-extern u8 D_800BF8DC;
 void f_InitializeClownStatueActor(PartsOwner *a)
 {
     s32 i;
