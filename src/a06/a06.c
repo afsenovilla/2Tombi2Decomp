@@ -14095,7 +14095,89 @@ void func_801354C0(u8 *a) {
 
 INCLUDE_ASM("asm/a06/nonmatchings/a06", func_8013560C);
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_80135A20);
+typedef struct { s32 x, y, z; } V3w;
+typedef struct { s16 v[4]; } S8h;
+#define PART(a, i) (((u8 **)((a) + 0xC0))[i])
+
+void func_80135A20(u8 *a) {
+    u8 *p;
+    s32 v;
+
+    p = *(u8 **)(a + 0x10);
+    *(V3w *)(a + 0x2C) = *(V3w *)(p + 0x2C);
+    UH(a, 0x32) -= 0x50;
+    if (p[4] == 2) {
+        a[6] = 0;
+        a[5] = 4;
+        return;
+    }
+    switch (a[6]) {
+    case 0:
+        a[0] = 2;
+        a[0xBE] = p[0xBE];
+        func_80041AC0(a);
+        H(PART(a, 0), 0) = 0;
+        H(PART(a, 0), 2) = 0x50;
+        H(PART(a, 0), 4) = 0x68;
+        H(PART(a, 1), 0) = 0;
+        H(PART(a, 1), 2) = 0x50;
+        H(PART(a, 1), 4) = -0x68;
+        H(PART(a, 0), 8) = 0;
+        H(PART(a, 0), 0xA) = 0;
+        H(PART(a, 0), 0xC) = 0;
+        H(PART(a, 1), 8) = 0;
+        H(PART(a, 1), 0xA) = 0;
+        H(PART(a, 1), 0xC) = 0;
+        *(S8h *)(a + 0x54) = *(S8h *)(p + 0x54);
+        H(a, 0x64) = 0x820;
+        H(a, 0x40) = 0;
+        a[6]++;
+    case 1:
+        if (func_8004139C(a + 0x58, H(a, 0x64), 0xA0) != 0) {
+            if (H(a, 0x64) == 0x820) {
+                H(a, 0x64) = 0x680;
+            } else {
+                a[6]++;
+            }
+        }
+        break;
+    case 2:
+        UH(a, 0xB8) += 0x40;
+        if (UH(a, 0xB8) >= 0x157C) {
+            H(a, 0x64) = 0x801;
+            H(a, 0xB8) = 0x157C;
+            a[6]++;
+        }
+        UH(a, 0xBA) = UH(a, 0xBC) = UH(a, 0xB8);
+        break;
+    case 3:
+        if (((s32 (*)())func_8013B7DC)(p) != p[0xBE]) {
+            a[6] = 0;
+            a[5] = 4;
+            break;
+        }
+        if (func_8004139C(a + 0x58, H(a, 0x64), 0x100) != 0) {
+            if (H(a, 0x64) == 0x801) {
+                v = func_8013B844(a, D_800E7EAC_51d8) - 0x400;
+                H(a, 0x64) = v;
+                if (p[0xBE] != 0) {
+                    H(a, 0x64) = 0x1000 - v;
+                }
+                UH(a, 0x64) &= 0xFFF;
+            } else {
+                a[6] = 0;
+                a[5] = 2;
+            }
+        }
+        break;
+    }
+    UH(a, 0x40) += 0x20;
+    H(PART(a, 0), 8) = -0x100 - __builtin_abs(func_80083E80(H(a, 0x40)) >> 3);
+    H(PART(a, 1), 8) = __builtin_abs(func_80083E80(H(a, 0x40)) >> 3) + 0x100;
+    if (a[1] != 0) {
+        func_800518FC(a);
+    }
+}
 
 s32 func_80135D58(u8 *a)
 {
