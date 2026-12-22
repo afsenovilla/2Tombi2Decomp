@@ -9224,7 +9224,111 @@ void f_UpdateKujaraSummitRareShrimpFallingMotion(u8 *a) {
     }
 }
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", f_UpdateKujaraSummitRareShrimpActor);
+void f_UpdateKujaraSummitRareShrimpActor(u8 *a) {
+    u8 *o;
+    u8 *p;
+    u8 *g;
+    s32 st;
+    st = a[4];
+    switch (st) {
+    case 0:
+        a[4] = 1;
+        *(s32 *)(a + 0x3C) = D_800ECF80;
+        func_80077B38(a, D_80140E40_ebd8, 5);
+        a[0xD] = 0;
+        S_c10a(a, 0x5C) = 0;
+        a[0xB] = 0x10;
+        S_c10a(a, 0x5A) = 0;
+        a[0x47] = 0;
+        a[8] = 0;
+        if (a[3] == 0) {
+            p = P(a, 0x10);
+            S_c10a(a, 0x60) = 0;
+            S_c10a(a, 0x62) = -(S_c10a(p, 0x84) / 2);
+            S_c10a(a, 0x64) = 0;
+            U(a, 0x2E) = U(p, 0x2E);
+            U(a, 0x32) = U(p, 0x32) + U(a, 0x62);
+            U(a, 0x36) = U(p, 0x36);
+        } else {
+            S_c10a(a, 0x2E) = 0x3A80;
+            S_c10a(a, 0x32) = -0x2C56;
+            a[0] = 1;
+            S_c10a(a, 0x36) = 0x2936;
+        }
+        S_c10a(a, 0x80) = 0x20;
+        S_c10a(a, 0x82) = 0x40;
+        S_c10a(a, 0x84) = 0x40;
+        S_c10a(a, 0x86) = 0x80;
+        break;
+    case 1:
+        switch (a[3]) {
+        case 0:
+            o = P(a, 0x10);
+            switch (a[0x5E]) {
+            case 0:
+                if (D_800BF9CC & 0x80) {
+                    a[0x5E] = 2;
+                    a[5] = 0;
+                    a[6] = 0;
+                    a[0] = 1;
+                } else if (o[0x5F] != 0 && S_c10a(o, 0x62) != 0) {
+                    a[0x5E] = 1;
+                    a[5] = 0;
+                    a[6] = 0;
+                }
+                break;
+            case 1:
+                func_80126B34(a, o);
+                break;
+            case 2:
+                U(a, 0x32) += 0x10;
+                func_8004766C(a);
+                if (func_80049250(a, 0, (s16)(U(a, 0x86) - U(a, 0x84))) != 0) {
+                    func_8003116C(8, a + 0x2C, -0xA);
+                    a[3] = 1;
+                    a[0] = 1;
+                    a[0x5E] = 0;
+                    a[5] = 0;
+                    a[6] = 0;
+                }
+                break;
+            }
+            break;
+        case 1:
+            f_UpdateKujaraSummitRareShrimpFallingMotion(a);
+            break;
+        }
+        func_8007778C(a);
+        func_80077B5C(a);
+        break;
+    case 2:
+        if (func_8007778C(a) != 0) {
+            func_80077B5C(a);
+        }
+        switch (a[5]) {
+        case 0:
+        case 1:
+        case 4:
+        case 5:
+        case 6:
+            break;
+        case 2:
+            a[5]++;
+            break;
+        case 3:
+            func_8004D4C4(0x3B, 1);
+            func_8004B0D8(a);
+            a[4] = 3;
+            g = (u8 *)&D_800BF870;
+            g[0x1D9] |= 1;
+            break;
+        }
+        break;
+    case 3:
+        func_8007A624(a);
+        break;
+    }
+}
 
 u8 *f_SpawnKujaraSummitRareShrimpActor(void *a0, s32 a1)
 {
