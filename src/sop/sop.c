@@ -3,10 +3,37 @@
 #include "m2c.h"
 #include "gte.h"
 
-INCLUDE_ASM("asm/sop/nonmatchings/sop", func_80109164);
+extern u8 *D_1F800138_5432;
+extern s32 D_800BE0F0_7eba[];
+extern u32 D_800EF478_cd0c[];
+extern s32 D_800A3EC8;
+extern u8 D_1F80019B;
+extern u16 D_800BF89E;
+extern s32 D_800ECF58_a4fb[];
+
+void func_80109164(void) {
+    s32 i;
+    u32 *p;
+    s32 n;
+    u32 w;
+    D_1F800138_5432[0x6E] = 3;
+    func_8001DC40(D_800EF478_cd0c, D_800BE0F0_7eba[0] + D_1F800138_5432[0x6E], 0x800);
+    func_8001DC40(0x8018A000, D_800BE0F0_7eba[2] + (D_800EF478_cd0c[0] >> 11), D_800EF478_cd0c[1] - D_800EF478_cd0c[0]);
+    func_80044E84(0x8018A000, 0x1F8000);
+    func_8001DC40(0x8018A000, D_800BE0F0_7eba[4] + (D_800A3EC8 = D_800EF478_cd0c[2] >> 11), D_800EF478_cd0c[3] - D_800EF478_cd0c[2]);
+    func_80045258((D_800BF89E & 0xF) * 2, 0x2F);
+    n = D_800EF478_cd0c[4];
+    p = &D_800EF478_cd0c[5];
+    for (i = 0; i < n; i++) {
+        w = *p;
+        D_800ECF58_a4fb[w >> 24] = (w & 0xFFFFFF) + 0x8018A000;
+        p++;
+    }
+    D_1F80019B = 1; __asm__ volatile("");
+    func_80051FB4();
+}
 
 extern u8 D_800E8008[];
-extern u8 *D_1F800138_5432;
 extern M2C_UNK D_800ED018;
 extern M2C_UNK D_800F2418;
 extern u8 D_80100400[];
