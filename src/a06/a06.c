@@ -13804,7 +13804,79 @@ void func_801340FC(u8 *a) {
     }
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_8013428C);
+typedef struct { u8 pad[0x60]; u16 h60; u16 h62; } TS_7848;
+
+void func_8013428C(u8 *a) {
+    s16 w;
+
+    switch (a[6]) {
+    case 0:
+        if (H(a, 0x64) != -1) {
+            H(a, 0x64) = -1;
+            a[0xBE] = 1 - a[0xBE];
+            func_8004130C(a, 0);
+        }
+        H(a, 0x62) = 0;
+        H(a, 0x58) = 0;
+        func_80074590(0x90, 0, 0);
+        if (!(a[0x1B] & 0x40)) {
+            func_800331D8(a, *(s32 *)(a + 0xDC), -0xC8, 0);
+            a[0x1B] |= 0x40;
+        }
+        H(a, 0x4A) = 0x400;
+        H(a, 0x50) = 0x380;
+        func_80041768(a, 4, 2);
+        a[6]++;
+    case 1:
+        if (a[0x79] == 1) {
+            func_80041768(a, 5, 2);
+            a[6]++;
+        }
+    case 2:
+        UH(a, 0x4A) += UH(a, 0x50);
+        if (H(a, 0x4A) >= 0x4000) {
+            H(a, 0x4A) = 0x4000;
+        }
+        *(s32 *)(a + 0x30) += H(a, 0x4A) << 8;
+        func_80048894(a);
+        w = D_1F8001A4 - UH(a, 0x32);
+        if (w > 0x280) {
+            w = 0x280;
+        } else if (w < 0x80) {
+            w = 0x80;
+        }
+        if (w != 0x280 || H(a, 0x66) != w) {
+            H(a, 0x66) = w;
+            H(*(u8 **)(a + 0x104), 0x3A) = (w * 819) >> 7;
+        }
+        func_8004766C(a);
+        if (a[0x29] != 0 || ((a[0x29] = func_80049250(a, 0, 0x80) << 1) != 0)) {
+            func_80049674(a);
+        } else {
+            func_80049760(a);
+        }
+        ((TS_7848 *)a)->h60 = D_1F8001A0_6940;
+        ((TS_7848 *)a)->h62 = D_1F8001A2_7766;
+        if (a[0x29] != 0) {
+            func_80041768(a, 6, 2);
+            a[6] = 3;
+            H(a, 0x40) = 0x5A;
+        }
+        break;
+    case 3:
+        if (--H(a, 0x40) < 0) {
+            do {
+                a[0x1B] &= 0xBF;
+            } while (0);
+            a[0x2B] = 0;
+            a[0] = 1;
+            a[4] = 1;
+            a[5] = 0;
+            a[6] = 0;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/a06/nonmatchings/a06", func_80134564);
 
