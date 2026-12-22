@@ -10648,7 +10648,77 @@ s32 f_IsCircusPaonNearTomba(u8 *a)
     return 0;
 }
 
-INCLUDE_ASM("asm/a07/nonmatchings/a07", func_80126270);
+extern u8 D_80134D00[];
+extern u8 D_80134D28[];
+
+void func_80126270(u8 *a) {
+    u8 *g;
+    s32 t;
+    func_8004190C(a);
+    switch (a[5]) {
+    case 0:
+        g = D_800BF808;
+        if (g[0xE] != 0 && g[0xF] == 6) {
+            func_8007703C(a);
+            if ((D_1F80017C & 0x7F) == 0) {
+                if (func_8009A450() & 1) {
+                    func_80074590(0x83, 0, 0);
+                }
+            }
+            t = D_800BFA2C;
+            if (t == 2) {
+                func_80040D68(a, D_80134D00);
+                a[0x70] = t;
+                a[5]++;
+            }
+        }
+        break;
+    case 1:
+        func_8007703C(a);
+        func_80041098(a);
+        if (a[0x70] == 0xFF) {
+            a[7] = 0;
+            a[5]++;
+        }
+        break;
+    case 2:
+        func_8007703C(a);
+        f_UpdateCircusPaonApproach(a, 0);
+        if (H(a, 0x2E) >= 0xCE5) {
+            D_800BFA2C = 4;
+            a[5]++;
+        }
+        break;
+    case 3:
+        func_8007703C(a);
+        f_UpdateCircusPaonApproach(a, 0);
+        if (D_800BF80F == 1) {
+            a[5]++;
+        }
+        break;
+    case 4:
+        if (D_800BFA2C == 5) {
+            H(a, 0x2E) = 0xFA0;
+            H(a, 0x36) = 0x1A2C;
+            func_80040D68(a, D_80134D28);
+            a[0x70] = 2;
+            a[5]++;
+        } else if ((D_1F80017C & 0x1F) == 0 && UH(*(u8 **)(a + 0x38), 2) == 0) {
+            func_80074590(0x82, 0, 0);
+            func_800521F4(0, 0, 0xF1, 2);
+            H(a, 0x68) = 0x80;
+        }
+        break;
+    case 5:
+        func_8007703C(a);
+        func_80041098(a);
+        if (a[0x70] == 0xFF) {
+            a[0x5E] = 1;
+            a[5] = 0;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/a07/nonmatchings/a07", f_UpdateCircusPaonAtWellActor);
 
