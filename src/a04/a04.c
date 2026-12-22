@@ -14234,7 +14234,87 @@ void f_UpdateBigIcePigSpawnSequence(u8 *a) {
 
 INCLUDE_ASM("asm/a04/nonmatchings/a04", f_UpdateBigIcePigHitSequence);
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", f_UpdateBigIcePigActor);
+void f_UpdateBigIcePigActor(u8 *a) {
+    s32 st;
+    s32 s;
+    s32 t;
+    st = a[4];
+    switch (st) {
+    case 0:
+        f_InitializeBigIcePigActor(a);
+        break;
+    case 1:
+        f_TestKujaraRanchActorVisibleForApproxLocation(a);
+        if (D_1F800137_104c == 0 && D_800BF809 == 0) {
+            if (a[0x2B] != 0) {
+                a[0x2B]--;
+            } else {
+                switch (a[5]) {
+                case 0:
+                    f_SelectBigIcePigAction(a);
+                    break;
+                case 1:
+                    f_UpdateBigIcePigPlaneTurn(a);
+                    break;
+                case 2:
+                    f_UpdateBigIcePigProjectileAttack(a);
+                    break;
+                case 3:
+                    f_UpdateBigIcePigSpawnSequence(a);
+                    break;
+                }
+            }
+            if (a[1] != 0) {
+                func_8004190C(a);
+                func_800518FC(a);
+            }
+        }
+        a[0x29] = 0;
+        break;
+    case 2:
+        f_TestKujaraRanchActorVisibleForApproxLocation(a);
+        switch (a[5]) {
+        case 5:
+        case 8:
+            f_UpdateBigIcePigHitSequence(a);
+            break;
+        case 0:
+        case 1:
+        case 2:
+        case 3:
+        case 4:
+        case 6:
+        case 7:
+            s = H(a, 0xB8);
+            a[0x2B] = 0;
+            a[0] = 1;
+            a[4] = 1;
+            H(a, 0x80) = (s * 0x90) / 4096;
+            H(a, 0x82) = H(a, 0x80) * 2;
+            t = (s * 0x140) / 4096;
+            H(a, 0x84) = t;
+            H(a, 0x86) = t + (s * 0x110) / 4096;
+            if (H(a, 0x64) != -1) {
+                a[6] = 1;
+                a[5] = 1;
+            } else {
+                a[6] = 0;
+                a[5] = 0;
+            }
+            a[7] = 0;
+            break;
+        }
+        if (a[1] != 0) {
+            func_8004190C(a);
+            func_800518FC(a);
+        }
+        a[0x29] = 0;
+        break;
+    case 3:
+        func_8007A624(a);
+        break;
+    }
+}
 
 u8 *f_SpawnBigIcePigActor(s32 a, s32 b) {
     u8 *p = func_8007A980(3, 2, 0);
