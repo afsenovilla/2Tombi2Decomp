@@ -5075,7 +5075,58 @@ INCLUDE_ASM("asm/a0k/nonmatchings/a0k", func_80114F1C);
 
 INCLUDE_ASM("asm/a0k/nonmatchings/a0k", func_8011562C);
 
-INCLUDE_ASM("asm/a0k/nonmatchings/a0k", func_80115F1C);
+typedef struct { u8 pad[0x56]; s16 h56; } G7E80;
+typedef struct { u8 pad[0x3C]; s32 t[3]; } CamD0;
+#define gte_ldfcdir(r0, r1, r2) __asm__ volatile("ctc2	%0, $21;" "ctc2	%1, $22;" "ctc2	%2, $23" : : "r"(r0), "r"(r1), "r"(r2))
+extern G7E80 D_800E7E80_79e3;
+extern u8 D_1F8000F8[];
+extern s32 D_800ED8C8;
+
+void func_80115F1C(u8 *a)
+{
+    u8 *rs_cb = a;
+    struct { s16 m[3][3]; s32 t[3]; } m;
+    u16 *p;
+    u16 *end;
+    u8 *c;
+    s32 ot;
+    u32 w;
+    u32 *e;
+
+    if (rs_cb[6] == 0) {
+        return;
+    }
+    gte_ldfcdir(0, 0, 0);
+    D_1F8000C0[0] = -func_80083F50(D_800E7E80_79e3.h56);
+    D_1F8000C0[1] = -func_80083E80(D_800E7E80_79e3.h56);
+    p = (u16 *)(rs_cb + 0x10);
+    c = D_1F8000F8;
+    end = (u16 *)(rs_cb + (rs_cb[6] * 2 + 0x10));
+    ot = D_800ED8C8;
+    rs_cb = *(u8 **)(rs_cb + 0xC);
+    func_80051B34(c, &m);
+    do {
+        c -= 0x28;
+    } while (0);
+    m.t[0] = *(s32 *)(c + 0x3C);
+    {
+        s32 y = *(s32 *)(c + 0x40) - D_1F800240;
+        s32 z = *(s32 *)(c + 0x44);
+        m.t[1] = y;
+        m.t[2] = z;
+    }
+    gte_SetRotMatrix(&m);
+    gte_SetTransMatrix(&m);
+    for (; p < end; p++) {
+        s32 r;
+        a = rs_cb;
+        e = (u32 *)(a + *p * 4);
+        w = *e++;
+        r = func_80114F1C(e, ot, w & 0xFF);
+        w >>= 16;
+        func_8011562C(r, ot, w & 0xFF);
+    }
+}
 
 extern s16 D_1F800160_71b4;
 extern s16 D_1F800162;
