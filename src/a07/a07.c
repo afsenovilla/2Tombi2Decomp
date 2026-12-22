@@ -2851,7 +2851,213 @@ void func_80110850(u8 *a)
 
 INCLUDE_ASM("asm/a07/nonmatchings/a07", func_80110A30);
 
-INCLUDE_ASM("asm/a07/nonmatchings/a07", func_801110F8);
+static inline s32 probe_10f8(s32 *pos, u8 *a) {
+    s16 *v = D_1F8000C0;
+
+    v[0] = 0;
+    v[1] = H(a, 0x62);
+    v[2] = 0;
+    return func_8012F1BC(pos, v, 0);
+}
+
+void func_801110F8(u8 *a) {
+    s16 dx, dz;
+    s32 q;
+    s16 *t;
+
+    func_80076D68(a);
+    switch (a[6]) {
+    case 0:
+        t = D_80131C88;
+        dz = t[2] - U_d0c0(a, 0x36);
+        dx = t[0] - U_d0c0(a, 0x2E);
+        H(a, 0x7A) = t[3];
+        H(a, 0x7C) = func_80085690(-dz, dx) & 0xFFF;
+        q = dx << 8;
+        if (q < 0) {
+            q += 7;
+        }
+        q >>= 3;
+        H(a, 0x52) = (dz << 8) / 8;
+        H(a, 0x4E) = q;
+        H(a, 0x40) = 8;
+        a[6]++;
+        func_80054D14(a, 8, 3);
+        break;
+    case 1:
+        H(a, 0x56) = func_800776F8(H(a, 0x7C), H(a, 0x56), 0x100);
+        W_d1fb(a, 0x2C) += H(a, 0x4E) << 8;
+        W_d1fb(a, 0x34) += H(a, 0x52) << 8;
+        if (--H(a, 0x40) == 0) {
+            a[6]++;
+            func_80054D14(a, 2, 6);
+        }
+        break;
+    case 2:
+    case 10:
+        H(a, 0x56) = func_800776F8(H(a, 0x7A), H(a, 0x56), 0x100);
+        if (H(a, 0x56) == H(a, 0x7A)) {
+            a[6]++;
+        }
+        break;
+    case 3:
+        func_80054D14(a, 0x14, 3);
+        H(a, 0x44) = 0x2000;
+        H(a, 0x4A) = -0x3000;
+        a[0x29] = 0;
+        a[6]++;
+        D_1F80019E = 0;
+        break;
+    case 4:
+        {
+            s32 c = (func_80083F50(H(a, 0x56)) * H(a, 0x44)) >> 4;
+            s32 sn = (func_80083E80(H(a, 0x56)) * H(a, 0x44)) >> 4;
+            W_d1fb(a, 0x2C) += c;
+            W_d1fb(a, 0x34) -= sn;
+        }
+        H(a, 0x4A) += 0x360;
+        if (H(a, 0x4A) > 0x3000) {
+            H(a, 0x4A) = 0x3000;
+        }
+        W_d1fb(a, 0x30) += H(a, 0x4A) << 8;
+        if (H(a, 0x36) >= 0x3447) {
+            func_80054D14(a, 0x29, 4);
+            func_80074590(5, 0, 0);
+            H(a, 0x40) = 6;
+            a[6]++;
+        }
+        break;
+    case 5:
+    case 12:
+        if (--H(a, 0x40) == 0) {
+            a[6]++;
+        }
+        break;
+    case 6:
+        if (!(D_1F80017C & 3)) {
+            func_80074590(0x27, -3, -0x46);
+        }
+        func_80054D14(a, 0x3D, 0);
+        H(a, 0x32) += 0x14;
+        if (H(a, 0x32) >= -0xA8B) {
+            H(a, 0x6A) = 0x200C;
+            if (H(a, 0x32) >= -0x7CF) {
+                H(a, 0x32) = -0x7D0;
+            }
+        }
+        break;
+    case 7:
+        if (!(D_1F80017C & 3)) {
+            func_80074590(0x27, -3, -0x46);
+        }
+        func_80054D14(a, 0x3D, 0);
+        H(a, 0x32) += 0x14;
+        if (H(a, 0x32) >= -0x707) {
+            a[0x29] = probe_10f8((s32 *)(a + 0x2C), a);
+            if (a[0x29] != 0) {
+                a[6]++;
+                func_80054D14(a, 2, 2);
+                func_80074590(3, 0, 0);
+                D_1F80019E = D_1F8001A4;
+                a[0x29] &= 1;
+                if (a[0x29] != 0) {
+                    a[0x29] |= 0x80;
+                }
+            }
+        }
+        break;
+    case 8:
+        H(a, 0x56) = func_800776F8((s16)(U_d0c0(a, 0x7A) + 0x800), H(a, 0x56), 0x100);
+        if (H(a, 0x56) == ((H(a, 0x7A) + 0x800) & 0xFFF)) {
+            a[4] = 4;
+            a[5] = 0x24;
+            a[6] = 0;
+        }
+        break;
+    case 9:
+        t = D_80131C90;
+        dz = t[2] - U_d0c0(a, 0x36);
+        dx = t[0] - U_d0c0(a, 0x2E);
+        H(a, 0x7A) = func_80085690(-dz, dx) & 0xFFF;
+        a[6]++;
+        break;
+    case 11:
+        {
+            s32 c = (func_80083F50(H(a, 0x56)) * 100) >> 12;
+            s32 sn = func_80083E80(H(a, 0x56));
+            t = D_80131C90;
+            H(a, 0x2E) = t[0] - c;
+            H(a, 0x36) = t[2] + ((sn * 100) >> 12);
+        }
+        func_80054D14(a, 0x29, 4);
+        func_80074590(5, 0, 0);
+        H(a, 0x40) = 4;
+        a[6]++;
+        break;
+    case 13:
+        if (!(D_1F80017C & 3)) {
+            func_80074590(0x27, -3, -0x46);
+        }
+        func_80054D14(a, 0x34, 0);
+        H(a, 0x32) -= 0x14;
+        if (H(a, 0x32) < -0x8FC) {
+            H(a, 0x6A) = 0x200C;
+            if (H(a, 0x32) < -0xB54) {
+                H(a, 0x32) = -0xB54;
+            }
+        }
+        break;
+    case 14:
+        if (!(D_1F80017C & 3)) {
+            func_80074590(0x27, -3, -0x46);
+        }
+        func_80054D14(a, 0x34, 0);
+        H(a, 0x32) -= 0x14;
+        if (H(a, 0x32) < -0x10C7) {
+            func_80054D14(a, 0x14, 3);
+            H(a, 0x44) = 0x2000;
+            H(a, 0x4A) = -0x2000;
+            H(a, 0x56) = 0x400;
+            a[6]++;
+        }
+        break;
+    case 15:
+        {
+            s32 c = (func_80083F50(H(a, 0x56)) * H(a, 0x44)) >> 4;
+            s32 sn = (func_80083E80(H(a, 0x56)) * H(a, 0x44)) >> 4;
+            W_d1fb(a, 0x2C) += c;
+            W_d1fb(a, 0x34) -= sn;
+        }
+        H(a, 0x4A) += 0x360;
+        if (H(a, 0x4A) > 0x3000) {
+            H(a, 0x4A) = 0x3000;
+        }
+        W_d1fb(a, 0x30) += H(a, 0x4A) << 8;
+        if (H(a, 0x32) >= -0x1053) {
+            a[0x29] = probe_10f8((s32 *)(a + 0x2C), a);
+            if (a[0x29] != 0) {
+                H(a, 0x40) = 0xA;
+                a[6]++;
+                func_80054D14(a, 0x16, 6);
+                func_80074590(3, 0, 0);
+                D_1F80019E = D_1F8001A4;
+                a[0x29] &= 1;
+                if (a[0x29] != 0) {
+                    a[0x29] |= 0x80;
+                }
+            }
+        }
+        break;
+    case 16:
+        if (--H(a, 0x40) == 0) {
+            a[5] = 0;
+            a[6] = 0;
+            a[7] = 0;
+            func_80054D14(a, 2, 4);
+        }
+        break;
+    }
+}
 
 extern u16 D_1F800170;
 void f_UpdateCircusRestrictedTombaActionState(u8 *a) {
