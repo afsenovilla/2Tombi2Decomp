@@ -6937,7 +6937,39 @@ INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8011B210);
 
 INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8011B3E8);
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8011B9EC);
+extern u8 D_8013E1D0[];
+
+s32 func_8011B9EC(u8 *a, s32 n) {
+    s32 ang;
+    if (S_c10a(a, 0x7C) == 0) {
+        return 0;
+    }
+    if (a[3] == 0) {
+        u8 *g = D_800E7E80;
+        s16 dx = U(g, 0x2E) - U(a, 0x2E);
+        s16 dz = U(g, 0x36) - U(a, 0x36);
+        s16 dy = U(g, 0x32) - U(a, 0x32);
+        ang = func_80085690(dy, (s16)func_80084080(dx * dx + dz * dz));
+    } else {
+        ang = ((s16)(S_c10a(a, 0x70) % 5) << 9) - 0x400;
+    }
+    if (n == -1) {
+        func_8011632C(a, (s16)ang, S_c10a(a, 0x7A));
+        return 0;
+    }
+    ang = (ang + 0x500) & 0xFFF;
+    ang >>= 9;
+    ang += n * 5;
+    if (S_c10a(a, 0x70) == ang) {
+        return 0;
+    }
+    S_c10a(a, 0x70) = ang;
+    func_80077CFC(a, D_80141E14_7ad9, D_8013E1D0[(s16)ang], 8);
+    S_c10a(W(a, 0xC4), 0x38) = 0x1000;
+    S_c10a(W(a, 0xC4), 0x3A) = 0x1000;
+    S_c10a(W(a, 0xC4), 0x3C) = 0x1000;
+    return 1;
+}
 
 #define UH(p, o) (*(u16 *)((u8 *)(p) + (o)))
 s32 func_8011BB94(u8 *a)
