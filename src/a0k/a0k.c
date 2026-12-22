@@ -2506,7 +2506,69 @@ INCLUDE_ASM("asm/a0k/nonmatchings/a0k", f_DrawActiveBerryNutsFieldEntries);
 
 INCLUDE_ASM("asm/a0k/nonmatchings/a0k", f_IsBerryNutsFieldEntryInViewCone);
 
-INCLUDE_ASM("asm/a0k/nonmatchings/a0k", f_UpdateBerryNutsFieldActor);
+typedef struct { s16 h[16]; } CamT;
+extern u8 *D_801187CC[];
+extern CamT D_1F8000D0_b4b6;
+extern s32 D_1F8000A0[];
+static inline s32 chk(u8 *e, s32 i, u8 *q)
+{
+    if (e[0] == 0xFF) {
+        return -1;
+    }
+    {
+        s32 m = 1 << i;
+        return (*(s32 *)(q + 0x14) & m) == 0;
+    }
+}
+
+void f_UpdateBerryNutsFieldActor(u8 *a)
+{
+    u8 *q = a + 0x60;
+    u8 *e;
+    s32 i;
+    s32 r;
+
+    switch (a[4]) {
+    case 0:
+        a[4] = 1;
+        a[0] = 1;
+        *(u8 **)(q + 0xC) = D_801187CC[a[3]];
+        *(s32 *)(q + 0x14) = 0;
+    case 1:
+        i = 0;
+        D_1F8000C0[0] = (u16)D_1F8000D0_b4b6.h[1];
+        D_1F8000C0[1] = (u16)D_1F8000D0_b4b6.h[3];
+        D_1F8000C0[2] = (u16)D_1F8000D0_b4b6.h[5];
+        D_1F8000A0[0] = D_1F8000D0_b4b6.h[12];
+        D_1F8000A0[1] = D_1F8000D0_b4b6.h[13];
+        D_1F8000A0[2] = D_1F8000D0_b4b6.h[14];
+        e = *(u8 **)(q + 0xC);
+        *(s32 *)(q + 0x10) = 0;
+        for (;;) {
+            u8 *q2 = a + 0x60;
+            r = chk(e, i, q2);
+            if (r < 0) break;
+            if (r != 0 && f_IsBerryNutsFieldEntryInViewCone(e)) {
+                *(s32 *)(q + 0x10) |= 1 << i;
+            }
+            __asm__ volatile("");
+            i++;
+            e += 0x10;
+        }
+        *(s16 *)(q + 0xA) = i;
+        if (*(s32 *)(q + 0x10) != 0) {
+            a[0xB] = 0x1F;
+            a[1] = 1;
+            func_80077EFC(a);
+        }
+        break;
+    case 2:
+        break;
+    case 3:
+        func_8007A624(a);
+        break;
+    }
+}
 
 s32 func_801100B4(u8 *a, u8 *b, s32 bit)
 {
