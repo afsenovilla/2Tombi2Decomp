@@ -8984,7 +8984,141 @@ s32 f_RunGhostStickerMode0PortraitResumeSequence(u8 *a)
     return 0;
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", f_RunGhostStickerMode1RewardSequence);
+extern s32 D_800BF858;
+extern void func_8006CBA8();
+extern void func_80074590();
+extern s32 func_80077A4C();
+extern s32 f_RunForestEntranceGhostGateCompletionScript();
+extern s32 func_8013B738();
+extern s32 func_8003116C();
+extern s32 func_80083F50(s32);
+extern s32 func_80083E80(s32);
+extern u8 *func_8004CBD8();
+extern void f_HandleLaunchedTownActorChild();
+extern void func_80054198();
+extern void func_80083D40();
+extern s32 func_8007E038();
+extern s32 func_80072E60();
+extern void func_80072EFC();
+extern s32 func_80072F14();
+extern void func_80041098(u8 *);
+extern s32 func_8007778C(u8 *);
+extern void func_80040D68(u8 *, u8 *);
+extern void func_80077E7C(u8 *);
+extern s32 func_80041438(u8 *, s32, s32);
+extern void func_8004190C(u8 *);
+
+void f_RunGhostStickerMode1RewardSequence(u8 *a)
+{
+    u8 *t = D_800E7E80;
+    u8 *c = D_800E8008;
+
+    switch (a[5]) {
+    case 0:
+        if (a[0x29] != 0 && t[0x29] != 0 && t[0x17B] == 0) {
+            if (D_800BF89E & 0x200) {
+                a[5]++;
+                func_80042354(1, 2);
+                func_80054198(t);
+                t[4] = 4;
+                t[5] = 0x21;
+                t[6] = 0;
+                func_80054D14(t, 2, 4);
+            }
+            func_80040B48(0x7C);
+        }
+        break;
+    case 1:
+        a[5]++;
+        c[0x64] = 1;
+        *(s16 *)(c + 0x6E) = 0x80;
+        *(s16 *)(c + 0x70) = -0x200;
+        *(s16 *)(c + 0x6C) = D_801003F8 * 5;
+        func_8006CBA8(a + 0x2C);
+        break;
+    case 2:
+        if (c[0x66] == 3 && func_80041438(t, (s16)(*(s16 *)(t + 0x140) + 0x800), 0x100) != 0) {
+            *(s16 *)(a + 0x40) = 0x18;
+            *(s16 *)(a + 0x44) = 0;
+            a[5]++;
+        }
+        break;
+    case 3:
+        if (--*(s16 *)(a + 0x40) == 0) {
+            a[5]++;
+        } else {
+            *(s32 *)(t + 0x2C) -= *(s16 *)(t + 0x48) * *(s16 *)(a + 0x44);
+            *(s32 *)(t + 0x34) -= *(s16 *)(t + 0x4C) * *(s16 *)(a + 0x44);
+            if (*(s16 *)(a + 0x44) < 0x2000) {
+                *(s16 *)(a + 0x44) += 0x200;
+            }
+        }
+        break;
+    case 4:
+        if (!(D_800BF858 & 1)) {
+            u8 *g = (u8 *)&D_800BF870;
+            if (!(g[0x1AD] & 8)) {
+                *(s16 *)(a + 0x68) = 0x4F;
+                a[5]++;
+                g[0x1AD] |= 8;
+            } else {
+                a[5] += 2;
+            }
+            {
+                u8 *s = (u8 *)D_800BF808;
+                *(s32 *)(s + 0x50) |= 1;
+            }
+        } else {
+            a[5] += 3;
+        }
+        break;
+    case 5:
+        if (func_8004A3D4(a) != 0) {
+            a[5] += 2;
+        }
+        break;
+    case 6:
+        if (func_80049E54(a, 1) != 0) {
+            a[7] = 0;
+            a[5]++;
+        }
+        break;
+    case 7:
+        if (func_80041438(t, *(s16 *)(t + 0x140), 0x100) != 0) {
+            *(s16 *)(a + 0x40) = 0x1E;
+            *(s16 *)(a + 0x44) = 0x1A00;
+            *(s16 *)(a + 0x4A) = -0x1800;
+            *(s16 *)(a + 0x50) = 0x1C0;
+            a[5]++;
+            func_80054D14(t, 0x69, 0);
+        }
+        break;
+    case 8:
+        if (*(s16 *)(a + 0x4A) > 0) {
+            t[5] = 0x22;
+            a[5]++;
+        }
+    case 9:
+        if (--*(s16 *)(a + 0x40) == 0) {
+            a[5]++;
+            c[0x64] = 6;
+            func_80054D14(t, 2, 0);
+            func_80040C00(0x7C);
+        } else {
+            *(s32 *)(t + 0x2C) += *(s16 *)(t + 0x48) * *(s16 *)(a + 0x44);
+            *(s32 *)(t + 0x34) += *(s16 *)(t + 0x4C) * *(s16 *)(a + 0x44);
+            *(s32 *)(t + 0x30) += *(s16 *)(a + 0x4A) << 8;
+            *(s16 *)(a + 0x4A) += *(s16 *)(a + 0x50);
+        }
+        break;
+    case 10:
+        if (c[0x66] == 3) {
+            a[5] = 0;
+            func_80042310();
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/a06/nonmatchings/a06", f_RunGhostStickerMode2RewardSequence);
 
@@ -9599,7 +9733,6 @@ s32 func_80123860(u8 *a) {
     return 0;
 }
 
-extern void func_8006CBA8();
 s32 func_80123948(u8 *a)
 {
     u8 *c;
@@ -9851,7 +9984,6 @@ void func_80124058(u8 *a)
 
 INCLUDE_ASM("asm/a06/nonmatchings/a06", func_80124198);
 
-extern void func_80074590();
 #define P_faf2(a, o) (*(u8 **)((a) + (o)))
 void func_8012462C(u8 *a)
 {
@@ -10022,7 +10154,6 @@ void func_80124AA0(u8 *a0)
 
 typedef struct { s16 x, y, z; } D3;
 typedef struct { u8 pad[0xC0]; u8 *parts[4]; } PartsActor;
-extern s32 func_80077A4C();
 extern u8 D_1F800207;
 s32 func_80124BCC(u8 *a)
 {
@@ -10291,7 +10422,6 @@ s32 f_RunForestEntranceGhostGateCompletionScript(u8 *a) {
     return 0;
 }
 
-extern s32 f_RunForestEntranceGhostGateCompletionScript();
 void f_RunForestEntranceGhostGateCompletionSequence(u8 *a) {
     u8 *c;
     switch (a[6]) {
@@ -13993,7 +14123,6 @@ s32 func_80131944(u8 *a)
     return 0;
 }
 
-extern s32 func_8013B738();
 void func_80131A18(u8 *a) {
     switch (a[6]) {
     case 0:
@@ -16566,7 +16695,6 @@ s32 f_MoveRockCrabScriptActorToScenePosition(u8 *a)
     return 0;
 }
 
-extern s32 func_8003116C();
 s32 f_SpawnRockCrabBalanceEffectAndFocusCamera(void) {
     s16 v[6];
     u8 *e;
@@ -16851,8 +16979,6 @@ s32 func_8013B844(u8 *a, u8 *b)
     return func_80085690(dy, (c * dx + func_80083E80(-*(s16 *)(a + 0x60)) * dz) >> 12) & 0xFFF;
 }
 
-extern s32 func_80083F50(s32);
-extern s32 func_80083E80(s32);
 void func_8013B8F4(u8 *a, s16 ang, s16 spd)
 {
     s32 s = func_80083E80(ang);
@@ -18561,8 +18687,6 @@ void func_8013F14C(u8 *a)
     } while (i < 14);
 }
 
-extern u8 *func_8004CBD8();
-extern void f_HandleLaunchedTownActorChild();
 extern u8 D_8014C7D4[];
 void f_UpdateTombaWaterWakeActor(u8 *a)
 {
@@ -19832,19 +19956,7 @@ typedef struct {
     u8 u, v;
     u16 clut;
 } T2Sprt16b;
-extern void func_80054198();
 #define U_0cc7(p, o) (*(u16 *)((p) + (o)))
-extern void func_80083D40();
-extern s32 func_8007E038();
-extern s32 func_80072E60();
-extern void func_80072EFC();
-extern s32 func_80072F14();
-extern void func_80041098(u8 *);
-extern s32 func_8007778C(u8 *);
-extern void func_80040D68(u8 *, u8 *);
-extern void func_80077E7C(u8 *);
-extern s32 func_80041438(u8 *, s32, s32);
-extern void func_8004190C(u8 *);
 extern T2Sprt16b *D_800BF544_5a8b;
 void f_UpdatePotatoBugQuestNpcActor(u8 *a)
 {
