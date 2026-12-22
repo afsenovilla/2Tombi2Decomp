@@ -2774,9 +2774,130 @@ s32 func_8010F43C(u8 *a)
     return 0;
 }
 
-INCLUDE_ASM("asm/a0b/nonmatchings/a0b", f_UpdateEvilPigProjectileAttack);
-
 extern u8 D_1F80025A;
+extern u8 *f_SpawnEvilPigBattleProjectile(u8 *a, s32 kind, s32 dir);
+
+void f_UpdateEvilPigProjectileAttack(u8 *a)
+{
+    s32 k;
+    s32 g;
+    s32 k1;
+
+    if (D_800BF809 != 0) {
+        return;
+    }
+    switch (a[6]) {
+    case 0:
+        if (func_80077768((s16)func_800782B0(a + 0x2C, D_1F800160_71b4, D_1F800164_d75f), H(a, 0x60), 0) != 0) {
+            a[0xBE] = 1;
+        } else {
+            a[0xBE] = 0;
+        }
+        if (D_1F80025A >= 2) {
+            H(a, 0x40) = 1;
+            a[6] = 3;
+            break;
+        }
+        a[6]++;
+    case 1:
+        if (a[0xBE] == 0) {
+            g = U(a, 0x60);
+        } else {
+            g = U(a, 0x60) + 0x800;
+        }
+        k1 = g & 0xFFF;
+        H(a, 0x56) = func_800776F8(k1, H(a, 0x56), 0x100);
+        if (H(a, 0x56) == k1) {
+            func_80041768(a, 0xC, 5);
+            H(a, 0x44) = -0x2000;
+            a[6]++;
+        }
+        break;
+    case 2:
+        if (a[0xBE] == 0) {
+            k = U(a, 0x60) & 0xFFF;
+        } else {
+            k = (U(a, 0x60) + 0x800) & 0xFFF;
+        }
+        H(a, 0x44) += 0x80;
+        if (H(a, 0x44) > 0) {
+            H(a, 0x44) = 0;
+        }
+        W(a, 0x2C) += (func_80083F50(k) * H(a, 0x44)) >> 4;
+        W(a, 0x34) -= (func_80083E80(k) * H(a, 0x44)) >> 4;
+        if (a[0x5F] == 0) {
+            s16 h = (H(a, 0x86) - H(a, 0x84)) / 2;
+            s16 q = H(a, 0x84) / 2;
+            s16 d = U(a, 0x80);
+            s16 ang;
+            if (a[0xBE] == 0) {
+                ang = U(a, 0x60);
+            } else {
+                ang = U(a, 0x60) + 0x800;
+            }
+            if (func_80045CAC(a, d, h, ang) != 0 || func_80045CAC(a, d, (s16)-q, ang) != 0) {
+                a[0x5F] = a[0xBE] + 2;
+            }
+        }
+        func_80041AC0(a);
+        if (a[0x29] == 0) {
+            s16 ang;
+            if (a[0xBE] == 0) {
+                ang = U(a, 0x60);
+            } else {
+                ang = U(a, 0x60) + 0x800;
+            }
+            a[0x29] = func_800455C0(a, 0, (s16)(U(a, 0x86) - U(a, 0x84) + 0x50), ang);
+            if (a[0x29] != 0) {
+                a[0x29] &= 1;
+                if (a[0x29] != 0) {
+                    a[0x29] |= 0x80;
+                }
+            }
+        }
+        if (a[0xBE] == 0) {
+            g = U(a, 0x60);
+        } else {
+            g = U(a, 0x60) + 0x800;
+        }
+        H(a, 0x56) = func_800776F8(g & 0xFFF, H(a, 0x56), 0x100);
+        if (U(*(u8 **)(a + 0x38), 2) == 9) {
+            a[6]++;
+            func_80074590(0x86, 0, 0);
+            f_SpawnEvilPigBattleProjectile(a, 0, a[0xBE]);
+            H(a, 0x40) = 0x28;
+        }
+        break;
+    case 3:
+        if (--H(a, 0x40) == 0) {
+            a[6]++;
+            func_80041768(a, 0, 6);
+            H(a, 0x40) = 0x3C;
+        }
+        break;
+    case 4:
+        if (H(a, 0x40) < 0xA && f_TestTombaOverlapsEvilPig(a) != 0) {
+            a[0] = 2;
+            func_80041768(a, 3, 4);
+            f_SelectNextEvilPigAttack(a);
+            a[5] = 1;
+            a[6] = 1;
+            a[7] = 0;
+            break;
+        }
+        if (--H(a, 0x40) == 0) {
+            if (H(a, 0x64) != 2) {
+                a[5] = 0;
+                a[6] = 0;
+            } else {
+                a[6] = 0;
+            }
+            H(a, 0x64) = 0;
+        }
+        break;
+    }
+}
+
 void f_UpdateLastEvilPigProjectileAttack(u8 *a)
 {
     s16 t;
