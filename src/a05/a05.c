@@ -2260,7 +2260,84 @@ void func_801105FC(u8 *a) {
     }
 }
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8011099C);
+extern u8 D_800A4700[];
+static inline void setpos(u8 *a, u8 *p, s16 ang, s16 r) {
+    H(a, 0x2E) = H(p, 0x2E) + ((func_80083F50(ang) * (r + H(p, 0x80))) >> 12);
+    H(a, 0x36) = H(p, 0x36) - ((func_80083E80(ang) * (r + H(p, 0x80))) >> 12);
+}
+static inline void reset(u8 *a) {
+    a[0x164] = 0;
+    W(a, 0x158) = 0;
+    a[5] = 0;
+    a[6] = 0;
+    func_80054D14(a, 2, 3);
+}
+
+s32 func_8011099C(u8 *a, s32 m) {
+    u8 *p;
+    s32 r;
+    s32 lim;
+    s16 ang;
+    s32 i;
+    s16 d;
+
+    if (a[0x29] != 0) {
+        reset(a);
+        return 0;
+    }
+    p = (u8 *)W(a, 0x158);
+    if (H(a, 0x17E) >= 0) {
+        r = 0x40;
+        lim = 0x28;
+    } else {
+        r = 0x20;
+        lim = 0x14;
+    }
+    ang = UH(a, 0x56) + 0x800;
+    setpos(a, p, ang, r);
+    i = m;
+    if (a[0x165] != 0) {
+        i = m + 3;
+    }
+    d = (s8)D_800A4700[i];
+    switch (m) {
+    case 0:
+        H(a, 0x156) += d;
+        if (!(lim - H(p, 0x84) < H(a, 0x156)) && !(p[0x29] & 1)) {
+            H(a, 0x156) = lim - H(p, 0x84);
+        }
+        H(a, 0x32) = H(p, 0x32) + H(a, 0x156);
+        func_800541F4(a, 1);
+        break;
+    case 1:
+        H(a, 0x156) += d;
+        H(a, 0x32) = H(p, 0x32) + H(a, 0x156);
+        break;
+    }
+    func_80024AF0(a);
+    if (func_8010F034(a) != 0) {
+        p = D_1F800080_ddd3;
+        setpos(a, p, ang, r);
+        H(a, 0x32) = H(p, 0x32) + H(a, 0x156);
+        W(a, 0x158) = (s32)p;
+        if (m > 0 && (func_8005444C(a) & 1)) {
+            reset(a);
+            return 0;
+        }
+        if (a[0x15C] & 2) {
+            if (a[6] != 2) {
+                func_80074590(4, 0, 0);
+                a[6] = 2;
+            }
+            func_80054D14(a, 0x18, 3);
+        }
+        return 1;
+    }
+    a[0x164] = 0;
+    W(a, 0x158) = 0;
+    func_80056D44(a, 0);
+    return 0;
+}
 
 INCLUDE_ASM("asm/a05/nonmatchings/a05", func_80110CB8);
 
