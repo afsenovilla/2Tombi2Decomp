@@ -231,7 +231,53 @@ INCLUDE_ASM("asm/a07/nonmatchings/a07", func_8010AFFC);
 
 INCLUDE_ASM("asm/a07/nonmatchings/a07", func_8010B1E0);
 
-INCLUDE_ASM("asm/a07/nonmatchings/a07", func_8010B3F8);
+void func_8010B3F8(u8 *a, u8 *b) {
+    s32 t;
+    s32 r;
+    s16 n = 200;
+    if (b[0x5E] == 0) {
+        t = UH(a, 0x32) - UH(b, 0x32) + n;
+        if ((u16)(t + (UH(a, 0x86) - UH(a, 0x84))) > H(a, 0x86) + 400) {
+            return;
+        }
+        t = (UH(a, 0x2E) - UH(b, 0x2E)) + (UH(b, 0x80) + UH(a, 0x80));
+        if ((u16)t > H(b, 0x82) + H(a, 0x82)) {
+            return;
+        }
+        { s16 k = 50;
+        if (H(b, 0x36) + k + H(a, 0x80) < H(a, 0x36)) {
+            return;
+        }
+        H(a, 0x36) = H(a, 0x80) + (H(b, 0x36) + k); }
+    } else {
+        s16 m = 20;
+        s32 u;
+        s32 q;
+        u16 k;
+        s16 j;
+        k = UH(a, 0x80);
+        j = H(a, 0x82);
+        u = UH(a, 0x2E) - UH(b, 0x2E);
+        t = u + (UH(b, 0x80) + k);
+        if ((u16)t > H(b, 0x82) + j) {
+            return;
+        }
+        q = (UH(a, 0x36) - UH(b, 0x36)) + (UH(b, 0x84) + k);
+        if ((u16)q > H(b, 0x86) + j) {
+            return;
+        }
+        q = (UH(a, 0x32) - UH(b, 0x32)) + (UH(a, 0x86) - UH(a, 0x84));
+        if ((u16)q > H(a, 0x86) + 0x80) {
+            return;
+        }
+        if (H(a, 0x2E) > H(b, 0x2E) - m + H(b, 0x80)) {
+            H(a, 0x2E) = H(b, 0x80) + (H(b, 0x2E) - m);
+        } else if (H(a, 0x2E) < H(b, 0x2E) + m - H(b, 0x80)) {
+            H(a, 0x2E) = H(b, 0x2E) + m - H(b, 0x80);
+        }
+        H(a, 0x32) = H(b, 0x32) - (H(a, 0x86) - H(a, 0x84));
+    }
+}
 
 extern s32 D_1F80009C_baed;
 extern u8 **D_1F800140;
