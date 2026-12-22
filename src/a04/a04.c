@@ -13738,7 +13738,79 @@ s32 f_AimBigIcePigIceProjectile(u8 *a) {
 
 INCLUDE_ASM("asm/a04/nonmatchings/a04", f_UpdateBigIcePigProjectileAttack);
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", f_UpdateBigIcePigSpawnSequence);
+typedef struct { s32 x, y, z; } Vec80132FF4;
+
+void f_UpdateBigIcePigSpawnSequence(u8 *a) {
+    s16 v[6];
+    s32 i, n;
+    s32 s, x2, t;
+    switch (a[6]) {
+    case 0:
+        a[0] = 0xB;
+        a[0x5E] = 1;
+        func_80041768(a, 1, 8);
+        a[6]++;
+        break;
+    case 1:
+        if (!(D_1F80017C_0fe7 & 3)) {
+            i = 0;
+            n = (func_8009A450() & 1) + 2;
+            for (; i < n; i++) {
+                do {
+                    *(Vec80132FF4 *)v = *(Vec80132FF4 *)(a + 0x2C);
+                } while (0);
+                v[1] += func_80070698(0x40);
+                v[3] += func_80070698(0x40);
+                v[5] += func_80070698(0x40);
+                func_8003116C(0x503, v, -0x32);
+                func_8003116C(0x504, v, -0x32);
+            }
+        }
+        H(a, 0xB8) += 0x20;
+        if (UH(a, 0xB8) >= 0x1200) {
+            H(a, 0xB8) = 0x1200;
+            H(a, 0x40) = 0x14;
+            a[6]++;
+        }
+        H(a, 0xBA) = H(a, 0xBC) = H(a, 0xB8);
+        s = H(a, 0xB8);
+        H(a, 0x80) = s * 0x90 / 0x1000;
+        H(a, 0x82) = H(a, 0x80) * 2;
+        x2 = s * 0x140 / 0x1000;
+        H(a, 0x84) = x2;
+        H(a, 0x86) = x2 + s * 0x110 / 0x1000;
+        break;
+    case 2:
+        if (--H(a, 0x40) == 0) {
+            a[0x5E] = 0;
+            a[0x2B] = 0;
+            a[0] = 1;
+            a[4] = 1;
+            a[7] = 0;
+            a[6] = 0;
+            a[5] = 0;
+        }
+        break;
+    }
+    H(a, 0x32) += 0x1E;
+    if (func_8004766C(a) != 0) {
+        if (a[0x29] == 0) {
+            t = func_80049250(a, 0, (s16)(UH(a, 0x86) - UH(a, 0x84)));
+            a[0x29] = t;
+            if ((t & 0xFF) && (t & 1)) {
+                a[0x29] = t | 0x80;
+            }
+        }
+        if (a[0x29] & 0x80) {
+            func_80049674(a);
+            H(a, 0x62) = D_1F8001A2;
+        } else {
+            func_80049760(a);
+            H(a, 0x62) = 0;
+        }
+        H(a, 0x60) = D_1F8001A0;
+    }
+}
 
 INCLUDE_ASM("asm/a04/nonmatchings/a04", f_UpdateBigIcePigHitSequence);
 
