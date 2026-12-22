@@ -7105,7 +7105,90 @@ void f_RunWaterTemplePurificationWarpDoor(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", f_RunPigNosePanelTowerOpeningSequence);
+extern u8 D_800E8008[];
+extern u8 D_800BFA32;
+extern s16 D_801003F8;
+
+void f_RunPigNosePanelTowerOpeningSequence(u8 *a) {
+    u8 *t = D_800E7E80;
+    u8 *c = D_800E8008;
+
+    switch (a[5]) {
+    case 0:
+        if (!(D_800BFA32 & 0x80)) break;
+        a[0] = 2;
+        a[5]++;
+        func_8006E1C0(1);
+        H(c,0x6E) = 0x100;
+        H(c,0x70) = 0x400;
+        H(c,0x6C) = D_801003F8 * 5;
+        H(c,0x3A) = HU(a,0x2E);
+        H(c,0x3E) = HU(a,0x32) - 0xC8;
+        H(c,0x42) = HU(a,0x36);
+        break;
+    case 1:
+        if (c[0x66] != 3) break;
+        a[5]++;
+        c[0x76] = 1;
+        H(a,0x42) = 0x1E;
+        H(a,0x7E) = 0;
+        break;
+    case 2:
+        if (--H(a,0x42) == -1) {
+            H(a,0x42) = 0x46;
+            a[5]++;
+            c[0x76] = 0;
+        }
+        goto tick;
+    case 3:
+        if (--H(a,0x42) == -1) {
+            H(a,0x42) = 0x1E;
+            a[5]++;
+            H(t,0x2E) = 0x4340;
+            H(t,0x32) = -0x230C;
+            H(t,0x36) = 0x1100;
+            t[0x2A] = 0xF;
+            func_80054D14(t, 0xC4, 8);
+        } else {
+            *(*(u16 **)(a + 0xC0)) -= 9;
+            *(*(u16 **)(a + 0xC4)) += 9;
+        }
+        H(c,0x6E) -= 8;
+        H(c,0x3E) -= 0xA;
+    tick:
+        if (!(HU(a,0x7E) & 0xF)) func_80074590(0xD, -0x1D, -0x14);
+        H(a,0x7E)++;
+        break;
+    case 4:
+        if (--H(a,0x42) == -1) {
+            H(a,0x42) = 0x10;
+            a[5]++;
+            c[0x64] = 2;
+            H(c,0x6E) = 0x100;
+            H(c,0x70) = 0x400;
+            func_8006CBA8(t + 0x2C);
+        }
+        break;
+    case 5:
+        if (--H(a,0x42) == -1) {
+            a[5]++;
+            func_8006E1E4();
+            func_80054D14(t, 2, 4);
+        }
+        break;
+    case 6:
+        if (c[0x66] != 3) break;
+        a[5]++;
+        D_1F800190 = 0;
+        t[5] = 0;
+        t[6] = 0;
+        t[7] = 0;
+        break;
+    case 7:
+        D_1F800190 = 0x80;
+        break;
+    }
+}
 
 extern void func_80054198(e);
 void f_RunWaterTempleMode12WarpTrigger(u8 *a) {
@@ -7412,7 +7495,6 @@ void func_80120068(void *a0)
 }
 
 extern u8 D_801453F8[];
-extern u8 D_800BFA32;
 /* func_80120068, inlined */
 static inline void func_80120068_inl(void *a0)
 {
@@ -8828,7 +8910,6 @@ void func_80122C70(u8 *a0)
 
 INCLUDE_ASM("asm/a08/nonmatchings/a08", f_RunRoundCogWaterGateSequence);
 
-extern u8 D_800E8008[];
 extern u8 D_800BF8E4;
 extern u8 D_801455C0[];
 void f_RunWaterPigBagMechanismSequence(u8 *a)
