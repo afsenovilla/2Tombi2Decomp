@@ -11879,7 +11879,117 @@ void func_8012E454(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8012E918);
+typedef struct { u8 pad[0xC0]; u8 *parts[1]; } AP;
+extern u8 D_8013F300[];
+extern u16 *D_8013F2E0[];
+
+void func_8012E918(u8 *a) {
+    u16 *p;
+    s32 i;
+    AP *q;
+    u8 *n;
+    u8 *e;
+    switch (a[4]) {
+    case 0:
+        a[8] = D_8013F300[a[3] * 2];
+        if (D_800ED098 < a[8]) {
+            a[4] = 3;
+            break;
+        }
+        a[9] = a[8];
+        a[4]++;
+        a[0xD] = 0;
+        a[0xB] = 0;
+        p = D_8013F2E0[a[3]];
+        for (i = 0; i < a[8]; i++) {
+            q = (AP *)(a + i * 4);
+            n = func_8007AAE8();
+            q->parts[0] = n;
+            U(n, 6) = *p++;
+            U(q->parts[0], 0) = *p++;
+            U(q->parts[0], 2) = *p++;
+            U(q->parts[0], 4) = *p++;
+            U(q->parts[0], 8) = *p++;
+            U(q->parts[0], 0xA) = *p++;
+            U(q->parts[0], 0xC) = *p++;
+            func_80051B04(q->parts[0], 0xC, (s16)*p++);
+        }
+        a[0xBF] = 0;
+        S_c10a(a, 0x54) = 0;
+        S_c10a(a, 0x56) = 0;
+        S_c10a(a, 0x58) = 0;
+        switch (a[3]) {
+        case 0:
+            *(s32 *)(a + 0x60) = func_80074590(0x84, 0, 0);
+            break;
+        case 1:
+        case 3:
+        case 4:
+        case 5:
+        case 7:
+            break;
+        case 2:
+            S_c10a(a, 0x56) = -0x177;
+            break;
+        case 6:
+            a[0x46] = 1;
+            a[0xBF] = 1;
+            S_c10a(P(a, 0xC4), 0) = 0x3340 - S_c10a(a, 0x2E);
+            S_c10a(P(a, 0xC4), 2) = -0x2FC0 - S_c10a(a, 0x32);
+            S_c10a(P(a, 0xC4), 4) = 0x1900 - S_c10a(a, 0x36);
+            func_80040C00(0x57);
+            break;
+        }
+        break;
+    case 1:
+        if (a[3] == 6) {
+            e = P(a, 0xC4);
+            switch (a[5]) {
+            case 0:
+                a[5]++;
+                U(e, 0xE) = U(e, 0xA);
+                func_80072FE0(a);
+                break;
+            case 1:
+                if (D_800BF818 == 2) {
+                    S_c10a(a, 0x40) = 0;
+                    a[5]++;
+                }
+                break;
+            case 2:
+                if (++S_c10a(a, 0x40) >= 0x19) {
+                    if (func_80073194(a) != 0) {
+                        a[5]++;
+                    }
+                }
+                break;
+            case 3:
+                if (D_800BF818 == 3) {
+                    a[5]++;
+                }
+                break;
+            case 4:
+                if (func_8007302C(a) != 0) {
+                    a[5]++;
+                }
+                break;
+            case 5:
+                break;
+            }
+        }
+        a[1] = 1;
+        func_800517F8(a);
+        break;
+    case 2:
+        break;
+    case 3:
+        if (a[3] == 0) {
+            func_80074AF0(*(s32 *)(a + 0x60));
+        }
+        func_8007A624(a);
+        break;
+    }
+}
 
 typedef struct { u8 pad[0xC0]; u8 *parts[1]; } PartsOwner;
 typedef struct { s16 v[4]; } PartInit;
