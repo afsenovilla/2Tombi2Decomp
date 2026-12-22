@@ -552,7 +552,6 @@ static inline s32 b424_near(u8 *a, u8 *b) {
     D_1F80009C_baed = func_80085690(-dz, dx);
     return 1;
 }
-
 void func_8010B424(u8 *a, u8 *b) {
     if (b[0x5E] != 0) {
         if (D_800E7FF4 & 8) {
@@ -6974,7 +6973,6 @@ void func_8011A95C(u8 *a)
 extern s32 func_8011BFA4();
 extern s32 func_8009A450();
 extern s32 func_8011BB94();
-
 void func_8011ACC4(u8 *a) {
     s32 r;
     if (S_c10a(a, 0x68) == 0) {
@@ -7220,7 +7218,6 @@ void func_8011B210(u8 *a) {
 }
 
 extern u16 D_1F800160_3621;
-
 void func_8011B3E8(u8 *a) {
     s32 f;
     s16 d;
@@ -7432,7 +7429,6 @@ void func_8011B3E8(u8 *a) {
 }
 
 extern u8 D_8013E1D0[];
-
 s32 func_8011B9EC(u8 *a, s32 n) {
     s32 ang;
     if (S_c10a(a, 0x7C) == 0) {
@@ -7801,7 +7797,6 @@ void func_8011C790(u8 *a) {
 }
 
 extern void func_8011A95C();
-
 void func_8011C988(u8 *a) {
     W(a, 0x1C) = (s32)func_8011A95C;
     a[2] = 0x2D;
@@ -8201,7 +8196,6 @@ static inline s32 e000_appr(u8 *a, s32 target, s16 *p, s32 lim, s32 sh)
     }
     return 0;
 }
-
 s32 func_8011E000(u8 *a) {
     s16 *q = D_1F8000C0;
     s16 *v;
@@ -8324,7 +8318,6 @@ static inline void e4c4_face(u8 *p)
         *(s16 *)(p + 0x58) = (0x1000 - D_1F8001A2) & 0xFFF;
     }
 }
-
 void func_8011E4C4(u8 *a) {
     s32 st;
     if (a[0x29] & 1) {
@@ -8784,7 +8777,6 @@ void func_8011F1BC(u8 *a) {
 }
 
 extern u8 D_800BF80E;
-
 void func_8011F374(u8 *a) {
     s32 st;
     s32 v;
@@ -10071,7 +10063,6 @@ void func_80122E10(u8 *a, u32 b, s32 c) {
 }
 
 extern u8 D_8013EE98[];
-
 s32 func_80123108(u8 *a) {
     s32 k;
     s32 d;
@@ -10130,7 +10121,6 @@ static inline void func_801266E8_inl(u8 *a, u8 *b, s32 k)
     func_8004130C(a, 0);
     a[0x46] = a[0xBE];
 }
-
 void func_80123318(u8 *a)
 {
     s32 n, d, v;
@@ -10280,7 +10270,6 @@ void func_80123318(u8 *a)
     }
 }
 
-
 void func_80123880(u8 *a)
 {
     s32 n, d, v, t;
@@ -10384,7 +10373,6 @@ void func_80123880(u8 *a)
 }
 
 extern u8 D_800E7EAA;
-
 void func_80123CE8(u8 *a)
 {
     s32 n, d, v, t;
@@ -10704,7 +10692,6 @@ static inline s32 a64_chk(u8 *a) {
     }
     return a[0x2B];
 }
-
 void func_80124A64(u8 *a)
 {
     u8 *g = D_800E7E80;
@@ -10932,7 +10919,6 @@ static inline void launch_cam(u8 *a) {
         H(c, 0x70) = -0x200;
     }
 }
-
 void f_UpdateKujaraWashingLaunchMotion(u8 *a) {
     switch (a[6]) {
     case 0:
@@ -11199,7 +11185,6 @@ static inline void func_801269B8_inl(u8 *a)
         break;
     }
 }
-
 void f_UpdateKujaraWashingMinigameKujaraActor(u8 *a) {
     switch (a[4]) {
     case 0:
@@ -13909,7 +13894,6 @@ static inline s32 anim_vis(u8 *a) {
     }
     return r && D_800BF80F == 0;
 }
-
 void f_UpdateKujaraWashingTargetAnimation(u8 *a) {
     s32 n;
     s32 r;
@@ -14040,7 +14024,6 @@ void f_RunKujaraWashingTargetCompletionSequence(u8 *a) {
     }
 }
 
-
 void f_UpdateKujaraWashingTargetBehavior(u8 *a) {
     s32 one = 1;
     s32 st = a[5];
@@ -14110,7 +14093,6 @@ void f_UpdateKujaraWashingTargetBehavior(u8 *a) {
 
 extern G5 D_8013F1E8[];
 extern s32 D_800BF858;
-
 void f_UpdateKujaraWashingTargetActor(u8 *a) {
     s32 i;
     u8 *q;
@@ -17284,7 +17266,6 @@ void func_80134000(u8 *a, u8 *b)
 
 extern void func_8011E870();
 extern void f_UpdateKujaraSummitQuestPickupActor();
-
 void func_801344F4(u8 *a) {
     u8 *p;
     a[3] &= 0x1F;

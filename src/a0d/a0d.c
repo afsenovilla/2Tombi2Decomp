@@ -3109,7 +3109,6 @@ extern B4 D_801091D0;
 extern B4 D_801091D4;
 extern M6 D_801091D8;
 extern u8 D_8011AEFC[];
-
 void func_80110DBC(u8 *a)
 {
 
@@ -3939,7 +3938,6 @@ void func_80112B1C(u8 *a)
 
 extern B36 D_801091F0;
 extern u8 D_8011B4C0[];
-
 void func_80112BC4(u8 *a)
 {
     u8 *a_p = a;

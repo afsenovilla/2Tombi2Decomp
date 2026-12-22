@@ -134,7 +134,6 @@ static inline void fade(s32 c)
     c &= 0xFF;
     func_8007E9C8((c << 16) | (c << 8) | c, 0, 1);
 }
-
 void f_UpdateEndingIllustrationTransition(u8 *a)
 {
     u8 *p;

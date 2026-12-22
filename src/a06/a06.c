@@ -689,7 +689,6 @@ s32 func_8010BA74(u8 *a, u8 *b, u8 *c) {
 typedef struct { u8 pad[0xC0]; u8 *xC0[1]; } PC0;
 #define PART_65b7(b) (((PC0 *)(b))->xC0[D_801422B0[(b)[3]]])
 extern u8 D_801422B0[];
-
 void func_8010C034(u8 *a, u8 *b)
 {
     u8 *q = a + 0x60;
@@ -2031,7 +2030,6 @@ void func_801109F8(void)
 }
 
 #define W_d1fb(p, o) (*(s32 *)((u8 *)(p) + (o)))
-
 u8 *func_80110B7C(u8 *a)
 {
     u8 **pp = D_1F80014C;
@@ -5409,7 +5407,6 @@ s32 func_801176D4(u8 *a) {
 extern u8 D_800BFA20;
 extern s32 D_80144D58[];
 #define FADE() func_8007E9C8((a[0x40] << 16) | (a[0x40] << 8) | a[0x40], 1, 4)
-
 void func_801178A4(u8 *a)
 {
     switch (a[6]) {
@@ -7151,7 +7148,6 @@ INCLUDE_ASM("asm/a06/nonmatchings/a06", f_UpdateCapturedForestGhostGuardOrbit);
 
 extern u8 D_800BF8D0;
 u8 *func_800310F4();
-
 void f_UpdateSpiritsEyeQuestActor(u8 *a)
 {
     u8 *r;
@@ -8481,7 +8477,6 @@ INCLUDE_ASM("asm/a06/nonmatchings/a06", f_RunCryingDoorPersistentInteriorTransit
 extern u8 D_800BF81E;
 extern s32 D_800BF850;
 extern u8 D_800E7FC7;
-
 s32 f_RunCryingDoorMode0Or12EntranceSequence(u8 *a)
 {
     u8 *g = D_800E7E80;
@@ -9746,7 +9741,6 @@ void f_RunGhostStickerMode2RewardSequence(u8 *a)
 }
 
 extern u8 D_800BFA2B_a8be;
-
 void f_UpdateGhostStickerQuestActor(u8 *a)
 {
     s32 st = a[4];
@@ -12227,7 +12221,6 @@ u8 *func_80128028(u8 *a, s32 i)
 }
 
 extern u8 D_800BFAD1;
-
 void f_UpdateLastEvilPigAccessActor(u8 *a)
 {
     u8 *g;
@@ -16862,7 +16855,6 @@ s32 f_RunRockCrabBalanceCameraSequence(u8 *a)
 }
 
 extern u8 D_8014994C[];
-
 s32 f_RunTreasureHouseTransitionFadeSequence(u8 *a)
 {
     s32 c;

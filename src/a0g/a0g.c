@@ -732,7 +732,6 @@ static inline s32 StepB(u8 *a, u8 *g)
     }
     return 0;
 }
-
 void f_UpdateCourageTowerLaughingCryingDoorSequence(u8 *a)
 {
     u8 *s;

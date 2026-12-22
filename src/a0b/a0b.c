@@ -419,7 +419,6 @@ void func_8010A3D0(u8 *a, u8 *b) {
 
 extern u16 D_1F80009C_efeb;
 void func_80117720(u8 *a);
-
 void func_8010A550(u8 *a, u8 *b)
 {
     if (!func_80022F04(a, b)) {

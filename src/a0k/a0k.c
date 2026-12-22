@@ -2520,7 +2520,6 @@ static inline s32 chk(u8 *e, s32 i, u8 *q)
         return (*(s32 *)(q + 0x14) & m) == 0;
     }
 }
-
 void f_UpdateBerryNutsFieldActor(u8 *a)
 {
     u8 *q = a + 0x60;
@@ -4817,7 +4816,6 @@ extern u8 g_BerryNutsHostPostHarvestDialogueScript[];
 extern u8 g_BerryNutsHostHighScoreDialogueScript[];
 extern u8 g_BerryNutsHostIncompleteEventDialogueScript[];
 extern u8 g_BerryNutsHostCompletedEventDialogueScript[];
-
 void f_UpdateBerryNutsHostDialogue(u8 *a)
 {
     switch (a[5]) {
@@ -5259,7 +5257,6 @@ typedef struct { u8 pad[0x3C]; s32 t[3]; } CamD0;
 extern G7E80 D_800E7E80_79e3;
 extern u8 D_1F8000F8[];
 extern s32 D_800ED8C8;
-
 void func_80115F1C(u8 *a)
 {
     u8 *rs_cb = a;

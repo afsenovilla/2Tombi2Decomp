@@ -1233,3 +1233,26 @@ Two Fable agents with a work budget of ~250 tool calls each (no clock deadline):
 - Register-starved functions spill plain s16 locals (`sh sN,0x10(sp)` + `lhu`): do not model them as stack structs.
 - Sparse jump table: extra `case N:` labels falling into the default; `sltiu; xori; beqz`: `c = (u16)(x+K) >= N;`.
 Pitfall: a same-file callee `u8 f(void)` called with an argument links DIFF (jtbl off by 4): `((s32 (*)())f)(a)`.
+
+## Round 36 forms (2026-12-22)
+
+Two Fable agents (~200 tool calls each): 50 functions, 84.2 %. a05's Kujara washing-minigame family gave 31. Recipes:
+- Mirrored switch tree (`beq 2; slti 3; bnez L; beq 3; j default`): the range body is written in full in `case 0:
+  case 1:` and again inside `case 2: if (r == 3) {up} else {body}`, `up` again in `case 3`; a goto gives the other
+  block order.
+- Loop-hoist edge: a movable at exactly `need T>=26` with a 26-insn loop that retail leaves inside: one
+  `__asm__ volatile("");` in the body adds the missing insn. Movable order is first use inside the loop.
+- `for (; p < end; p++)` instead of `*p++` in the body moves the argument copy to the loop top; a second loop takes
+  its own counter. Contact-dispatcher part loops: index the array; out-of-line hit code is a labelled block after
+  the last case.
+- Colour-table GTE drawers (a0a / a0d): `s32 *g = &D_1F800090;` before the block-copied local struct; model pointer
+  local before the loop.
+- `* 0x300 >> 1` unfolded: `{ s32 x = k << 8; H = ((k << 9) + x) >> 1; }`; one constant to two s16 places:
+  `{ s16 k = K; G = k; H(a,0x140) = k; }`; first division by a just-stored constant field gives a real `div`.
+- abs as `lh; lhu; bgez; move; negu`: `if (H(a,o) >= 0) d = U(a,o); else d = -U(a,o);` with `s16 d`.
+- Distance ladders with `bnez; li` slots: assign, then overwrite (`k = 1; if (x >= K) k = 2;`).
+- ccheck's jump-table warning gives the case order: relabel from its offsets; `sltiu N+1` means an empty `case N`.
+Pitfalls: a scratch macro `FADE();` with a `{ }` body is taken for a function by install_c (use an expression
+macro); regswap's `do while (0)` wraps add loop notes that change delay-slot filling.
+Tool ideas: loophoist.py "add / remove one loop insn" hint at the threshold; regswap kinds `*p++` -> for increment,
+own counter for a second loop.

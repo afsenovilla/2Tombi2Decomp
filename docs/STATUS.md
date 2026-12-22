@@ -3,6 +3,14 @@
 Update this file whenever something lands or a task is decided. Newest first.
 The step-by-step plan is docs/ROADMAP.md (tick its boxes as steps land).
 
+## 2026-12-22 (5): thirty-sixth round (2 Fable agents)
+
+50 functions (~43 KB): a05 31 (Kujara washing minigame family), a06 10, a0d 2, a0k 3, a0a, a0b, a0g, a0l 1 each.
+6582 / 7011 functions, 84.2 % of the bytes; clean full build 29 / 29 twice, all 50 commits link. Near misses: a06
+func_801402B0 2 (order), f_RunCryingDoorPersistentInteriorTransition 1 short; a05 func_8012D908 1 short,
+f_UpdateReturnedKujaraActor 1 extra, func_8010F0F8 10 (order). Nothing in main / a00-a04 / a07-a09 this round.
+Recipes: AGENTS.md "Round 36 forms".
+
 ## 2026-12-22 (4): thirty-fifth round (2 Fable agents, ~250 tool calls each)
 
 51 functions in 50 commits (~56 KB): a07 18 (box-collision family complete, circus NPCs), a04 15 (Big Ice Pig, Kujara

@@ -4229,7 +4229,6 @@ extern s32 D_1F800090_3460;
 extern B4 D_801091F4;
 extern M6 D_801091F8;
 extern u8 D_8011DF94[];
-
 void func_8011253C(u8 *a)
 {
 
