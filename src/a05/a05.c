@@ -8534,7 +8534,103 @@ s32 func_80122CD4(u8 *a, s32 n) {
     return func_8004954C(a, (s16)(UH(a, 0x80) + 0x20), 0);
 }
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_80122E10);
+#define S_c10a(p, o) (*(s16 *)((u8 *)(p) + (o)))
+static inline s32 chanceLow(u8 *a) {
+    s32 r = func_8009A450();
+    u8 k = a[0x1B];
+    s32 m = r & 0xF;
+
+    if (k >= 0x15) {
+        return 1;
+    }
+    if (k >= 0x12) {
+        if (m != 0) {
+            return 1;
+        }
+    } else if (k >= 0xF) {
+        if (r & 0xE) {
+            return 1;
+        }
+    } else if (k >= 0xC) {
+        if (r & 0xC) {
+            return 1;
+        }
+    } else if (k >= 9) {
+        if (r & 8) {
+            return 1;
+        }
+    } else if (k >= 6) {
+        if (m == 0) {
+            return 1;
+        }
+    }
+    return 0;
+}
+static inline s32 chanceHigh(u8 *a) {
+    s32 r = func_8009A450();
+    u8 k = a[0x1B];
+    s32 m = r & 0xF;
+
+    if (k == 0x15) {
+        if (m == 0) {
+            return 1;
+        }
+    } else if (k == 0x16) {
+        if (r & 8) {
+            return 1;
+        }
+    } else if (k == 0x17) {
+        if (r & 0xC) {
+            return 1;
+        }
+    } else if (k == 0x18) {
+        if (r & 0xE) {
+            return 1;
+        }
+    } else if (k == 0x19) {
+        if (m != 0) {
+            return 1;
+        }
+    } else {
+        if (k >= 0x1A) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+void func_80122E10(u8 *a, u32 b, s32 c) {
+    switch (c) {
+    case 8:
+        if (chanceLow(a)) {
+            if (b >= 2) {
+                S_c10a(a, 0x6C) = 0;
+            } else {
+                S_c10a(a, 0x6C) = 1;
+            }
+        }
+        break;
+    case 9:
+        if (chanceLow(a)) {
+            if (b >= 2) {
+                S_c10a(a, 0x6C) = 4;
+            } else {
+                S_c10a(a, 0x6C) = 5;
+            }
+        }
+        break;
+    case 6:
+        if (chanceHigh(a)) {
+            S_c10a(a, 0x6C) = 4;
+        }
+        break;
+    case 7:
+        if (chanceHigh(a)) {
+            S_c10a(a, 0x6C) = 5;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/a05/nonmatchings/a05", func_80123108);
 
