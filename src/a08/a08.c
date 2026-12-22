@@ -10972,7 +10972,127 @@ void f_InitializeTooDarkToSeeRevealProp(PartsOwner *a)
     *(s16 *)(a->pad + 0x58) = 0;
 }
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", f_RunTooDarkToSeeRevealSequence);
+typedef struct { s16 x, y, w, h; } Rect40;
+extern u8 D_800BFA50;
+extern u8 D_80145A64[];
+extern u8 D_801459E4[];
+u8 *f_SpawnTooDarkToSeeCutsceneEffect(u8 *a, s32 b);
+static inline s32 f40_fade(u8 *a) {
+    s32 c;
+
+    switch (a[6]) {
+    case 0:
+        H(a,0x40) += 8;
+        if (H(a,0x40) >= 0x100) {
+            H(a,0x40) = 0xFF;
+            a[6]++;
+        }
+        break;
+    case 1:
+        if (D_800BFA50 == 0x15) a[6] = 2;
+        break;
+    case 2:
+        H(a,0x40) -= 8;
+        if (H(a,0x40) <= 0) return 1;
+        break;
+    }
+    c = a[0x40];
+    func_8007E9C8((c << 16) | (c << 8) | c, 1, 4);
+    return 0;
+}
+
+void f_RunTooDarkToSeeRevealSequence(u8 *a) {
+    u8 *t = D_800E7E80;
+    Rect40 r;
+    s32 i;
+    s32 v;
+
+    switch (a[5]) {
+    case 0:
+        H(a,0x40) = 0xC;
+        H(a,0x42) = 0;
+        a[5]++;
+    case 1:
+        if (--H(a,0x40) == -1) {
+            H(a,0x40) = 0x3C;
+            a[5]++;
+        }
+        return;
+    case 2:
+        func_8004BD64(a, 0, W_bd21(t,0xDC), W_bd21(t,0xD0), 0);
+        H(a,0x36) += 0x14;
+        if (--H(a,0x40) == -1) a[5]++;
+        break;
+    case 3:
+        func_8004BD64(a, 0, W_bd21(t,0xDC), W_bd21(t,0xD0), 0);
+        H(a,0x36) += 0x14;
+        HU(W_bd21(a,0xC4),8) -= 0x40;
+        if (H(W_bd21(a,0xC4),8) < -0x6FF) {
+            a[5]++;
+            f_SpawnTooDarkToSeeCutsceneEffect(a + 0x2C, 0);
+            H(a,0x40) = 8;
+        }
+        break;
+    case 4:
+        if (--H(a,0x40) == -1) {
+            a[5]++;
+            f_SpawnTooDarkToSeeCutsceneEffect(a + 0x2C, 1);
+            f_SpawnTooDarkToSeeCutsceneEffect(a + 0x2C, 2);
+            H(a,0x40) = 8;
+        }
+        break;
+    case 5:
+        if (--H(a,0x40) == -1) {
+            a[5]++;
+            f_SpawnTooDarkToSeeCutsceneEffect(a + 0x2C, 3);
+            f_SpawnTooDarkToSeeCutsceneEffect(a + 0x2C, 4);
+            f_SpawnTooDarkToSeeCutsceneEffect(a + 0x2C, 5);
+            f_SpawnTooDarkToSeeCutsceneEffect(a + 0x2C, 6);
+            H(a,0x40) = 8;
+        }
+        break;
+    case 6:
+        if (--H(a,0x40) == -1) {
+            a[5]++;
+            for (i = 7; i < 0x14; i++) f_SpawnTooDarkToSeeCutsceneEffect(a + 0x2C, i);
+            H(a,0x40) = 0x5A;
+        }
+        break;
+    case 7:
+        if (--H(a,0x40) == -1) {
+            a[5]++;
+            D_800BFA50 = 0xA;
+        }
+        break;
+    case 8:
+        if (D_800BFA50 == 0x14) {
+            H(a,0x40) = 0;
+            a[5]++;
+        }
+        break;
+    case 9:
+        if (f40_fade(a)) {
+            D_800BFA50 = 0x16;
+            a[4] = 3;
+        }
+        return;
+    }
+    a[1] = 1;
+    func_800517F8(a);
+    if (!(D_1F80017C_0fe7 & 3)) {
+        if (a[5] < 7) {
+            if (++H(a,0x42) >= 6) H(a,0x42) = 0;
+        } else {
+            H(a,0x42) = 0;
+        }
+        v = D_80145A64[H(a,0x42)];
+        r.w = 0x10;
+        r.h = 1;
+        r.x = 0x3F0;
+        r.y = 0xE7;
+        func_80081218(&r, D_801459E4 + v * 32);
+    }
+}
 
 extern u8 D_800BFA31;
 extern u8 D_800BFB22;
@@ -21390,7 +21510,6 @@ void f_UpdateTooDarkToSeeCutsceneEffectMotion(u8 *a)
     }
 }
 
-extern u8 D_800BFA50;
 void func_8011BC14();
 void f_UpdateTooDarkToSeeCutsceneEffectActor(u8 *a) {
     switch (a[4]) {
