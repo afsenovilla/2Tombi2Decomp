@@ -7295,7 +7295,111 @@ void f_UpdateInteriorKujaraIdleBehavior(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", f_RunKujaraDeliveryArrivalSequence);
+extern u8 D_8013E210[];
+extern u8 D_8013E1F8[];
+
+void f_RunKujaraDeliveryArrivalSequence(u8 *a) {
+    s32 i;
+    s32 m;
+    s32 t;
+    u8 *g;
+    u8 *w;
+    u8 *q;
+    func_8007778C(a);
+    switch (a[5]) {
+    case 0:
+        S_c10a(a, 0x56) = 0x690;
+        S_c10a(a, 0x58) = 0;
+        S_c10a(a, 0x54) = 0;
+        S_c10a(a, 0x48) = func_80083F50(0x690);
+        S_c10a(a, 0x4C) = -func_80083E80(0x690);
+        S_c10a(a, 0x44) = 0x58;
+        S_c10a(a, 0x4A) = -0x800;
+        S_c10a(a, 0x50) = 0xE0;
+        func_80074590(0x8A, 0, -0x14);
+        func_80077CFC(a, D_80142108, 3, 4);
+        a[5]++;
+    case 1:
+        func_80041A1C(a, 1);
+        if (S_c10a(a, 0x36) < 0x4289) {
+            S_c10a(a, 0x2E) = 0x3193;
+            S_c10a(a, 0x36) = 0x4288;
+            a[5] = 2;
+        }
+    case 2:
+        *(s32 *)(a + 0x30) += S_c10a(a, 0x4A) << 8;
+        U(a, 0x4A) += U(a, 0x50);
+        if (S_c10a(a, 0x32) < -0x2F8E) {
+            break;
+        }
+        for (i = 0; i < a[9]; i++) {
+            P(a + i * 4, 0xC0)[0x3F] = 5;
+        }
+        a[0xD] = 4;
+        S_c10a(a, 0x32) = -0x2F8E;
+        S_c10a(a, 0x4A) = -0x1300;
+        S_c10a(a, 0x50) = 0xE0;
+        func_80074590(0x8A, 0, -0x14);
+        a[5] = 3;
+        break;
+    case 3:
+        func_80041A1C(a, 1);
+        if (S_c10a(a, 0x36) < 0x4223) {
+            S_c10a(a, 0x2E) = 0x30CC;
+            S_c10a(a, 0x36) = 0x4222;
+            a[5] = 4;
+        }
+    case 4:
+        *(s32 *)(a + 0x30) += S_c10a(a, 0x4A) << 8;
+        U(a, 0x4A) += U(a, 0x50);
+        if (S_c10a(a, 0x4A) < 0) {
+            break;
+        }
+        if (S_c10a(a, 0x32) < -0x2FEE) {
+            break;
+        }
+        func_80077CFC(a, D_80142108, 1, 4);
+        S_c10a(a, 0x32) = -0x2FEE;
+        func_80040D68(a, D_8013E210);
+        S_c10a(a, 0x64) = 0x1800;
+        S_c10a(a, 0x66) = 2;
+        S_c10a(a, 0x6A) = 0x89;
+        S_c10a(a, 0x68) = 0;
+        a[5] = 5;
+        break;
+    case 5:
+    case 6:
+        if (!(D_1F80017C_0fe7 & 7)) {
+            func_80074590(0x89, 0, -0x14);
+        }
+        if (func_80043108(a) != 0) {
+            if (a[5] == 5) {
+                S_c10a(a, 0x56) = 0xA81;
+                func_80040D68(a, D_8013E1F8 + (D_800BF9C4 >> 4) * 8);
+                S_c10a(a, 0x64) = 0x1800;
+                S_c10a(a, 0x66) = 2;
+                S_c10a(a, 0x68) = 0;
+                S_c10a(a, 0x6A) = 0x89;
+            }
+            a[5]++;
+        }
+        break;
+    case 7:
+        if (func_80041438(a, 0xE83, 0xC0) != 0) {
+            a[0xD] = 0;
+            func_80077CFC(a, D_80142108, 0, 4);
+            g = (u8 *)&D_800BF870;
+            t = a[3];
+            a[3] = (g[0x154] >> 4) + 6;
+            g[0x154] = (g[0x154] + 0x10) | (1 << t);
+            w = D_800BF808;
+            *(s32 *)(w + 0x48) = (*(s32 *)(w + 0x48) & ~(1 << t)) | 0x40;
+            a[0x5E] = 0;
+            a[5] = 0;
+        }
+        break;
+    }
+}
 
 extern u8 D_8013BA3C[];
 s32 f_InitializeKujaraActor(u8 *p, s32 f);
