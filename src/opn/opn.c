@@ -704,7 +704,193 @@ void func_8018BE40(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/opn/nonmatchings/opn", func_8018BF08);
+extern OpnSV D_1F8000C8;
+extern u8 D_8014E4EC[];
+extern u8 D_8018D378[];
+extern u8 D_800BF80F;
+
+void func_8018BF08(u8 *arg) {
+    u8 *g = D_800E7E80;
+    u8 *a = arg;
+    s32 r;
+    u8 *t;
+    u8 *p;
+    s32 y;
+
+    switch (a[5]) {
+    case 0:
+        a[5]++;
+        H(a, 0x56) = 0x800;
+        a[0xB] = 1;
+        a[0x47] = 2;
+        a[0x5F] = 0;
+        H(a, 0x80) = -0x140;
+        H(a, 0x84) = 0;
+        func_80042354(1, 1);
+        t = D_8014E4EC;
+        func_80077CFC(a, t, 4, 4);
+        func_80040CDC(a, t, D_8018D378);
+        break;
+    case 1:
+        r = func_80076D68(a);
+        func_80041098(a);
+        switch (a[6]) {
+        case 0:
+            if (D_800BF80F == 0) {
+                H(a, 0x40) = 0x3C;
+                H(a, 0x42) = 0;
+                a[6]++;
+            }
+            break;
+        case 1:
+            H(a, 0x42) = (H(a, 0x42) + 0x200) & 0xFFF;
+            H(a, 0x84) = (u32)func_80083E80(H(a, 0x42)) >> 8;
+            H(a, 0x80) -= 2;
+            if (--H(a, 0x40) == 0) {
+                a[6]++;
+                H(g, 0x7A) = H(a, 0x2E) - 0x10;
+                H(g, 0x7C) = H(a, 0x32) - 0x20;
+                H(g, 0x7E) = H(a, 0x36);
+            }
+            break;
+        case 2:
+            a[6]++;
+            func_80077CFC(a, D_8014E4EC, 0xB, 4);
+            H(a, 0x40) = 2;
+            break;
+        case 3:
+            H(a, 0x42) = (H(a, 0x42) + 0x80) & 0xFFF;
+            H(a, 0x80) += (func_80083F50(H(a, 0x42)) << 4) >> 12;
+            if (r == 1) {
+                if (--H(a, 0x40) == 0) {
+                    a[6]++;
+                    func_80077CFC(a, D_8014E4EC, 0xC, 4);
+                    H(a, 0x40) = 6;
+                    func_80074590(0xF, 0, 0);
+                }
+            }
+            break;
+        case 4:
+            if (--H(a, 0x40) == 0) {
+                D_800BF9ED = 1;
+                W(g, 0x2C) = (H(a, 0x4E) + H(a, 0x80)) << 16;
+                W(g, 0x30) = (H(a, 0x84) + 0x64) << 16;
+                W(g, 0x34) = H(a, 0x52) << 16;
+                a[0x47] = 1;
+                H(a, 0x40) = 5;
+                a[6]++;
+            } else {
+                H(a, 0x42) = (H(a, 0x42) + 0x80) & 0xFFF;
+                H(a, 0x80) += (func_80083F50(H(a, 0x42)) << 4) >> 12;
+            }
+            break;
+        case 5:
+            if (--H(a, 0x40) >= 0) {
+                H(a, 0x58) += 0x40;
+            }
+            if (D_800BF9ED == 0x14) {
+                a[0x70] = 1;
+                a[0xB] = 0;
+                a[6]++;
+                func_80077CFC(a, D_8014E4EC, 0xD, 4);
+            }
+            break;
+        case 6: {
+            s32 one = 1;
+            if (H(a, 0x58) != 0) {
+                H(a, 0x58) -= 0x40;
+            }
+            if (D_800BF9ED == 0x1E) {
+                a[0x5F] = 0;
+                a[6]++;
+            } else {
+                if (r != one) {
+                    H(g, 0x58) += 0x18;
+                }
+                a[0x5F] = one;
+            }
+            break;
+        }
+        case 7:
+            if (!(a[0x70] & 1)) {
+                if (D_800BF9ED == 0x28) {
+                    a[6]++;
+                    func_80077CFC(a, D_8014E4EC, 8, 4);
+                }
+            }
+            break;
+        case 8:
+            if (r == 1) {
+                a[6]++;
+                func_80077CFC(a, D_8014E4EC, 0, 4);
+            }
+            break;
+        case 9:
+            H(a, 0x56) = (H(a, 0x56) + 0x100) & 0xFFF;
+            if (H(a, 0x56) == 0) {
+                a[0x70] = 1;
+                a[6]++;
+                func_80077CFC(a, D_8014E4EC, 2, 4);
+            }
+            break;
+        case 10:
+            if (!(a[0x70] & 1)) {
+                a[6]++;
+                func_80077CFC(a, D_8014E4EC, 0, 4);
+            }
+            break;
+        case 11:
+            H(a, 0x56) = (H(a, 0x56) + 0x100) & 0xFFF;
+            if (H(a, 0x56) >= 0x800) {
+                H(a, 0x56) = 0x800;
+                if (!(a[0x70] & 1)) {
+                    a[6]++;
+                    func_80077CFC(a, D_8014E4EC, 3, 4);
+                    (*(u8 **)(a + 0xC0))[0x3E] = 0;
+                }
+            }
+            break;
+        case 12:
+            (*(u8 **)(a + 0xC0))[0x3E]++;
+            if ((*(u8 **)(a + 0xC0))[0x3E] == 0x16) {
+                func_80074590(0x92, 0, 0);
+            }
+            if (r == 1) {
+                a[0x70] = r;
+                a[6]++;
+                func_80077CFC(a, D_8014E4EC, 4, 4);
+                a[0xB] = r;
+                a[0x47] = 0;
+            }
+            break;
+        case 13:
+            if (a[0x70] == 0xFF) {
+                a[6]++;
+                D_800BF9ED = 0x32;
+            }
+            break;
+        case 14:
+            if (D_800BF9ED >= 0x3C) {
+                a[4] = 3;
+            }
+            break;
+        }
+        func_8007778C(a);
+        func_800518FC(a);
+        if (a[0x5F] != 0) {
+            p = *(u8 **)(a + 0xEC);
+            D_1F8000C0.x = 0x5C;
+            y = -0x80 - UH(p, 2);
+            D_1F8000C0.y = y;
+            D_1F8000C0.z = 0;
+            func_800844C0(p + 0x18, &D_1F8000C0, &D_1F8000C8);
+            H(g, 0x2E) = H(a, 0x2E) + D_1F8000C8.x;
+            H(g, 0x32) = H(a, 0x32) + D_1F8000C8.y;
+            H(g, 0x36) = H(a, 0x36) + D_1F8000C8.z;
+        }
+        break;
+    }
+}
 
 extern u8 D_8014C808[];
 extern s32 D_800ECF80;
@@ -939,7 +1125,6 @@ typedef struct { u8 pad0[0x3A]; s16 fx; u8 pad3C[2]; s16 fy; u8 pad40[2]; s16 fz
 extern OpnCamState2 D_800E8008_0335;
 extern u8 D_800BF809;
 extern u8 D_800BF830;
-extern u8 D_800BF80F;
 extern u8 D_800BF822;
 extern u8 D_800BF808[];
 extern u8 D_8001B860[];
