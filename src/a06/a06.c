@@ -688,7 +688,47 @@ s32 func_8010BA74(u8 *a, u8 *b, u8 *c) {
 
 INCLUDE_ASM("asm/a06/nonmatchings/a06", func_8010C034);
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_8010C240);
+typedef struct { u8 pad[0xC0]; u8 *xC0[16]; } SC240;
+#define HU(p,o) (*(u16 *)((u8 *)(p) + (o)))
+extern s32 D_1F800088;
+extern s32 D_1F80008C_f832;
+extern u8 *D_1F800084;
+extern u8 D_801422B0[];
+
+void func_8010C240(u8 *a, u8 *b) {
+    u8 *c;
+    s16 dx;
+    s16 dz;
+    s32 r;
+
+    if (b[0x5E] != 0) {
+        return;
+    }
+    c = ((SC240 *)b)->xC0[D_801422B0[b[3]]];
+    dx = HU(a,0x14C) - HU(c,0x2C);
+    dz = HU(a,0x150) - HU(c,0x34);
+    if ((func_80084080(dx * dx + dz * dz) & 0xFFFF) > H(b,0x80) + D_1F800088) {
+        r = 0;
+    } else if ((u16)(HU(a,0x68) + (HU(a,0x14E) - (HU(c,0x30) - (HU(b,0x86) - HU(b,0x84))))) > H(a,0x68) * 2 + 0x20) {
+        r = 0;
+    } else {
+        { s32 v = func_80085690(-dz, dx);
+        r = 1;
+        D_1F80008C_f832 = v; }
+        { u16 p = HU(a,0x32); u16 q = HU(c,0x30);
+        D_1F800084 = c;
+        H(a,0x156) = p - q; }
+    }
+    if (r) {
+        u16 t;
+        H(a,0x156) = -0x8C;
+        t = HU(b,0x80);
+        a[0x164] = 2;
+        D_1F800080_ddd3 = b;
+        D_1F800182_5650 = 0;
+        H(a,0x152) = t;
+    }
+}
 
 s32 func_8010C3B4(u8 *a, u8 *b, u8 *c) {
     s16 dx, dz, dy, e, f, v;
@@ -1017,8 +1057,6 @@ void func_8010D134(u8 *a, u8 *b)
     }
 }
 
-extern s32 D_1F800088;
-extern u8 *D_1F800084;
 s32 func_8010D288(u8 *a, u8 *b, u8 *c)
 {
     s16 dx = *(u16 *)(a + 0x14C) - *(u16 *)(c + 0x2C);
@@ -1564,7 +1602,6 @@ typedef struct {
     u8 pad0[0xC0];
     s32 xC0[1];
 } S11130C;
-extern u8 D_801422B0[];
 extern u8 **D_1F80013C;
 extern u8 D_1F800144;
 extern u8 **D_1F800148;
@@ -17588,7 +17625,6 @@ u32 *func_8013BD40(u32 *f, u32 *ot, s32 n)
     return f;
 }
 
-extern s32 D_1F80008C_f832;
 #define T2_ldv3t(r0)                                                                                                   \
     __asm__ volatile("lwc2 $0, 0x10(%0);"                                                                              \
                      "lw $12, 0x14(%0);"                                                                               \
