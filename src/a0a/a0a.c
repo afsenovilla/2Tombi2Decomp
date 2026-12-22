@@ -2508,7 +2508,141 @@ void f_UpdateEvilPigCenterEffectAttack(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a0a/nonmatchings/a0a", f_UpdateEvilPigLeapingAttack);
+static inline s16 leap_pitch(u8 *a, s16 x, s16 y, s16 z)
+{
+    s32 dx, dy, dz;
+    s32 s2, c2;
+    dx = x - H(a, 0x2E);
+    dy = y - H(a, 0x32);
+    dz = z - H(a, 0x36);
+    s2 = func_80083F50(-H(a, 0x56));
+    c2 = func_80083E80(-H(a, 0x56));
+    return func_80085690(dy, (s2 * dx + c2 * dz) >> 12);
+}
+
+void f_UpdateEvilPigLeapingAttack(u8 *a)
+{
+    s32 k;
+    s32 g;
+
+    if (D_800BF809 != 0) {
+        return;
+    }
+    switch (a[6]) {
+    case 0:
+        if (func_80077768((s16)func_800782B0(a + 0x2C, D_1F800160_71b4, D_1F800164_d75f), H(a, 0x60), 0) != 0) {
+            a[0xBE] = 1;
+        } else {
+            a[0xBE] = 0;
+        }
+        a[6]++;
+    case 1:
+        if (a[0xBE] == 0) {
+            k = U(a, 0x60) & 0xFFF;
+        } else {
+            k = (U(a, 0x60) + 0x800) & 0xFFF;
+        }
+        H(a, 0x56) = func_800776F8(k, H(a, 0x56), 0x100);
+        if (H(a, 0x56) == k) {
+            func_80041768(a, 0xD, 4);
+            a[6]++;
+            H(a, 0x44) = 0;
+            {
+                s16 t = leap_pitch(a, D_1F800160_71b4, *(u16 *)&D_1F800162_a8d4 + 0xC8, D_1F800164_d75f);
+                s16 m = t;
+                if (t < 0x200) {
+                    m = 0x200;
+                } else if (t > 0x400) {
+                    m = 0x400;
+                }
+                H(a, 0x70) = m;
+                H(a, 0x62) = m >> 1;
+            }
+        }
+        break;
+    case 2:
+        H(a, 0x58) = func_800776F8(H(a, 0x62), H(a, 0x58), 0x80);
+        if (a[0xBE] == 0) {
+            k = U(a, 0x60) & 0xFFF;
+        } else {
+            k = (U(a, 0x60) + 0x800) & 0xFFF;
+        }
+        H(a, 0x44) -= 0x80;
+        if (H(a, 0x44) < -0x1600) {
+            H(a, 0x44) = -0x1600;
+        }
+        W(a, 0x2C) += (func_80083F50(k) * H(a, 0x44)) >> 4;
+        W(a, 0x34) -= (func_80083E80(k) * H(a, 0x44)) >> 4;
+        if (a[0x5F] == 0) {
+            s16 h = (H(a, 0x86) - H(a, 0x84)) / 2;
+            s16 q = H(a, 0x84) / 2;
+            s16 d = U(a, 0x80);
+            s16 ang;
+            if (a[0xBE] == 0) {
+                ang = U(a, 0x60);
+            } else {
+                ang = U(a, 0x60) + 0x800;
+            }
+            if (func_80045CAC(a, d, h, ang) != 0 || func_80045CAC(a, d, (s16)-q, ang) != 0) {
+                a[0x5F] = a[0xBE] + 2;
+            }
+        }
+        func_80041AC0(a);
+        if (a[0x29] == 0) {
+            s16 ang;
+            if (a[0xBE] == 0) {
+                ang = U(a, 0x60);
+            } else {
+                ang = U(a, 0x60) + 0x800;
+            }
+            a[0x29] = func_800455C0(a, 0, (s16)(U(a, 0x86) - U(a, 0x84) + 0x50), ang);
+            if (a[0x29] != 0) {
+                a[0x29] &= 1;
+                if (a[0x29] != 0) {
+                    a[0x29] |= 0x80;
+                }
+            }
+        }
+        if (a[0x79] == 1) {
+            func_801185FC(a, 0);
+            a[6]++;
+            H(a, 0x44) = 0;
+            func_80041768(a, 0xE, 4);
+            H(a, 0x40) = 0x28;
+        }
+        break;
+    case 3:
+        if (H(a, 0x40) % 10 == 0) {
+            func_80074590(0x30, -0xC, 0);
+        }
+        if (H(a, 0x40) < 0x14 && f_TestTombaOverlapsEvilPig(a) != 0) {
+            a[0] = 2;
+            func_80041768(a, 3, 4);
+            f_SelectNextEvilPigAttack(a);
+            a[5] = 1;
+            a[6] = 1;
+            a[7] = 0;
+            break;
+        }
+        if (H(a, 0x40) == 0) {
+            H(a, 0x58) = func_800776F8(0, H(a, 0x58), 0x80);
+            if (a[0x79] == 1) {
+                if (H(a, 0x64) != 2) {
+                    a[5] = 0;
+                    a[6] = 0;
+                } else {
+                    a[6] = 0;
+                }
+                H(a, 0x64) = 0;
+                func_80041768(a, 0, 3);
+                H(a, 0x58) = 0;
+            }
+        } else {
+            H(a, 0x40)--;
+        }
+        break;
+    }
+}
 
 extern u8 D_800ECF58_742e[];
 extern u8 D_8011BDD8[];
