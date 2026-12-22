@@ -8293,7 +8293,70 @@ void f_UpdateGhostStickerTriggerActor(void *arg0) {
 
 INCLUDE_ASM("asm/a04/nonmatchings/a04", func_8011ECB0);
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", func_8011F0CC);
+s32 func_8011F0CC(u8 *a) {
+    u8 *g = D_800E7E80;
+    s8 *p;
+    u8 *q;
+    s32 y, y2;
+    switch (a[6]) {
+    case 0:
+        if (a[0x29] != 0 && g[0x29] != 0 && H(g, 0x36) <= H(a, 0x36) && g[0x17B] == 0) {
+            p = (s8 *)D_800BF808_1760;
+            if (p[5] == 0 && ((u8 *)p)[0x31] == 0) {
+                a[6] = 1;
+                D_1F800137_104c = 2;
+                H(g, 0x32) = H(a, 0x32) - (UH(a, 0x84) + UH(g, 0x62));
+                g[4] = 4;
+                g[5] = 0x21;
+                g[6] = 0;
+                func_80054D14(g, 2, 6);
+            }
+        }
+        if (H(g, 0x36) < H(a, 0x36)) {
+            H(g, 0x36) = H(a, 0x36);
+        }
+        break;
+    case 1:
+        H(g, 0x32) = H(a, 0x32) - (UH(a, 0x84) + UH(g, 0x62));
+        H(a, 0x52) = 0;
+        H(a, 0x40) = 0x3C;
+        a[6]++;
+        func_80074590(0x99, 0, 0);
+        break;
+    case 2:
+        H(g, 0x56) = func_800776F8(0x400, H(g, 0x56), 0x80);
+        if (--H(a, 0x40) == -1) {
+            D_1F800236 = 2;
+            D_1F800137_104c = 2;
+            D_800BF808_1760[7] = 2;
+            D_800BF808_1760[0x31] = 1;
+            H(D_800BF808_1760, 0x32) = 0x208;
+            a[6]++;
+            func_8005082C(0, 0, 0);
+            break;
+        }
+        H(a, 0x52) += 2;
+        if (H(a, 0x52) > 0x20) {
+            H(a, 0x52) = 0x20;
+        }
+        H(a, 0x36) -= H(a, 0x52);
+        H(g, 0x36) = H(a, 0x36);
+        H(P_7be1(a, 0xC4), 0xC) += H(a, 0x52) * 8;
+        H(P_7be1(a, 0xC8), 0xC) += H(a, 0x52) * 8;
+        H(P_7be1(a, 0xCC), 0xC) += H(a, 0x52) * 8;
+        H(P_7be1(a, 0xD0), 0xC) += H(a, 0x52) * 8;
+        q = P_7be1(a, 0xC4);
+        if (H(q, 0xC) >= 0x1000) {
+            H(q, 0xC) &= 0xFFF;
+            func_80074590(0x99, 0, 0);
+        }
+        break;
+    case 3:
+        H(g, 0x36) = H(a, 0x36);
+        break;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/a04/nonmatchings/a04", func_8011F3CC);
 
