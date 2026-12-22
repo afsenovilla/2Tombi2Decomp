@@ -9000,7 +9000,76 @@ s32 f_UpdateKujaraLiftArrivalTransition(u8 *a)
     return 0;
 }
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", f_UpdateKujaraLiftDepartureSequence);
+extern u8 D_800BF8CA;
+extern u8 D_800BF849;
+extern u8 D_800ED06D;
+
+s32 f_UpdateKujaraLiftDepartureSequence(u8 *a) {
+    u8 *p = D_800E7E80;
+    u8 *g;
+    u8 *q;
+    switch (a[6]) {
+    case 0:
+        if (p[0x2A] == 0x19 && H(p, 0x36) > H(a, 0x36)) {
+            H(p, 0x36) = UH(a, 0x36);
+            if (p[0x29] != 0 && p[0x17B] == 0) {
+                s8 *h = D_800BF808_c1f7;
+                if (h[5] == 0 && ((u8 *)h)[0x31] == 0) {
+                    D_1F800137_104c = 2;
+                    func_8006CBA8(p + 0x2C);
+                    q = D_800E8008;
+                    q[0x64] = 1;
+                    H(q, 0x6C) = 0x6D6;
+                    H(q, 0x6E) = 0x40;
+                    H(q, 0x70) = 0x400;
+                    H(a, 0x40) = 0xF;
+                    func_80054D14(p, 2, 6);
+                    p[4] = 4;
+                    p[5] = 0x21;
+                    p[6] = 0;
+                    H(p, 0x56) = 0x400;
+                    func_8006CBA8(p + 0x2C);
+                    if (D_800BF8CA == 0xFF) {
+                        a[6] = 2;
+                    } else {
+                        a[6]++;
+                        func_80040C00(0x16);
+                    }
+                }
+            }
+        }
+        break;
+    case 1:
+        if (D_800BF849 == 0 && D_800ED06D == 0) {
+            a[6]++;
+        }
+        break;
+    case 2:
+        UH(PP(a, 0xC0), 2) -= 10;
+        UH(p, 0x32) -= 10;
+        func_8006CBA8(p + 0x2C);
+        if (--H(a, 0x40) == -1) {
+            a[6]++;
+        }
+        break;
+    case 3:
+        D_1F800236 = 3;
+        g = D_800BF808_1760;
+        g[7] = 2;
+        g[0x31] = 1;
+        H(g, 0x32) = 0x500;
+        a[6]++;
+        break;
+    case 4:
+        UH(PP(a, 0xC0), 2) -= 10;
+        UH(p, 0x32) -= 10;
+        func_8006CBA8(p + 0x2C);
+        break;
+    }
+    if (a[6] >= 2 && (D_1F80017C_0fe7 % 10) == 0) {
+        return func_80074590(0x36, -9, -0x3C);
+    }
+}
 
 INCLUDE_ASM("asm/a04/nonmatchings/a04", f_UpdateKujaraLiftActor);
 
