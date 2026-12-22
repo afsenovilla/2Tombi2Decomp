@@ -12563,7 +12563,49 @@ s32 func_8012DDC4(u8 *a, u8 *b)
     return 0;
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_8012E048);
+void func_8012E048(u8 *a) {
+    u8 *p;
+    u8 *g;
+    s32 d;
+
+    g = D_800BF808_1760;
+    p = (u8 *)W_d1fb(g, 0x5C);
+    if (g[0xE] == 0) {
+        a[4] = 3;
+    }
+    switch (a[5]) {
+    case 0:
+        if (D_800BF8D5 == 0xFF) {
+            a[5] = 4;
+        } else {
+            H(a, 0x40) = 0xC;
+            a[5]++;
+        }
+        break;
+    case 1:
+        if (--H(a, 0x40) == -1) {
+            a[5]++;
+        }
+        a[1] = 0;
+        break;
+    case 2:
+        if (func_8012DBF8(a) != 0) {
+            a[5]++;
+        }
+        break;
+    case 3:
+        if (func_8012DDC4(a, p) != 0) {
+            a[5]++;
+        }
+        break;
+    case 4:
+        H(a, 0x2E) = UH(W_d1fb(p, 0xC4), 0x2C);
+        d = UH(a, 0x86) - UH(a, 0x84) - 0x1F4;
+        H(a, 0x32) = UH(W_d1fb(p, 0xC4), 0x30) - d;
+        H(a, 0x36) = UH(W_d1fb(p, 0xC4), 0x34) + 0x14;
+        break;
+    }
+}
 
 extern u8 D_80141FF8[];
 void f_UpdateRockCrabItemPickupActor(u8 *a)
