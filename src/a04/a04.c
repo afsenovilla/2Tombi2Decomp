@@ -13371,7 +13371,83 @@ void func_80134CB4(u8 *a) {
     }
 }
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", func_80134EBC);
+s32 func_80134EBC(u8 *a, s32 flag) {
+    s32 r;
+    s32 t;
+    W(a, 0x2C) += H(a, 0x44) * H(a, 0x48);
+    W(a, 0x34) += H(a, 0x44) * H(a, 0x4C);
+    r = 0;
+    switch (a[0xBF]) {
+    case 1:
+        if (H(a, 0x4A) >= 0) {
+            a[0xBF] = 2;
+        }
+    case 2:
+        H(a, 0x4A) += H(a, 0x50);
+        if (H(a, 0x4A) > 0x2800) {
+            H(a, 0x4A) = 0x2800;
+        }
+        H(a, 0x32) += H(a, 0x4A) >> 8;
+        break;
+    default:
+        W(a, 0x30) += H(a, 0x44) * H(a, 0x4A);
+        H(a, 0x32) += 8;
+        break;
+    }
+    func_8004766C(a);
+    if (H(a, 0x36) < 0x19FD && a[0xBE] == 1) {
+        r = 0x10;
+        H(a, 0x36) = 0x19FD;
+    } else if (func_8004954C(a, H(a, 0x80), 0) != 0) {
+        r = 0x10;
+    }
+    if (a[0xBF] != 1) {
+        t = func_80049250(a, 0, (s16)(UH(a, 0x86) - UH(a, 0x84)));
+        if (t == 1) {
+            r |= 1;
+        } else if (t == 2) {
+            if (((D_1F8001A6_3d2d >> 8) & 0xF) == 7) {
+                a[4] = 3;
+                return -1;
+            }
+        } else if (a[0x29] == 1) {
+            r |= 2;
+        }
+        if (a[0xBF] == 0) {
+            if (!(r & 3)) {
+                a[0xBF] = 2;
+                H(a, 0x4A) = 0;
+                H(a, 0x50) = 0x400;
+            }
+        } else if (r & 3) {
+            if (r & 2) {
+                H(a, 0x4A) = 0;
+            }
+            a[0xBF] = 0;
+        }
+    }
+    if (r & 1) {
+        func_80049674(a);
+    } else {
+        func_80049760(a);
+    }
+    if (H(a, 0x6E) < 0) {
+        if (flag == 0) {
+            H(a, 0x58) = (s16)D_1F8001A2_7766 >> 2;
+        }
+        if (a[0xBE] != 0) {
+            H(a, 0x56) = (D_1F8001A0_6940 + 0x800) & 0xFFF;
+            if (flag == 0) {
+                H(a, 0x58) = 0x1000 - H(a, 0x58);
+            }
+        } else {
+            H(a, 0x56) = D_1F8001A0_6940;
+        }
+        H(a, 0x60) = D_1F8001A0_6940;
+        H(a, 0x6C) = H(a, 0x56);
+    }
+    return (s16)r;
+}
 
 extern u8 D_80145770[];
 extern void func_80077C40();
