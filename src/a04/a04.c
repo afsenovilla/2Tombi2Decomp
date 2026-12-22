@@ -8331,7 +8331,108 @@ s32 f_TrySpawnKujaraChestRewardFromTable(u8 *a, s32 i)
     return 1;
 }
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", f_SpawnKujaraRanchPlacementReward);
+#define G GS04()
+#define FLAG ((UH(G, 0x5E6) >> D_800BF870.unk0) & 1)
+void f_UpdateBigSackPickupActor(u8 *a);
+void func_801397C0(void *arg0);
+static inline void inl_8011F700(u8 *a, s32 k) {
+    u8 *m = (u8 *)func_8004C0E4(a, k, 0);
+    H(m, 0x2E) = H(a, 0x2E);
+    H(m, 0x32) = H(a, 0x32);
+    H(m, 0x36) = H(a, 0x36);
+}
+
+void f_SpawnKujaraRanchPlacementReward(u8 *a) {
+    u8 *n;
+    u8 *p;
+    if (a[3] == 4) {
+        if (f_TrySpawnKujaraRanchAquaticPlant(a) != 0) {
+            return;
+        }
+        if (FLAG) {
+            return;
+        }
+        inl_8011F700(a, 1);
+    } else if (a[3] == 5) {
+        if (FLAG) {
+            return;
+        }
+        func_801211E4(a);
+    } else if (a[3] == 7) {
+        if (G[0x5B] == 0) {
+            func_80040B48(0x17);
+            n = (u8 *)func_80072DDC(0, 2, 2, 0x30);
+            if (n != 0) {
+                W(n, 0x1C) = (s32)f_UpdateKujarasFavoriteRewardActor;
+                n[3] = 0;
+                W(n, 0x10) = (s32)a;
+            }
+            H(n, 0x2E) = H(a, 0x2E);
+            H(n, 0x32) = H(a, 0x32);
+            H(n, 0x36) = H(a, 0x36);
+            return;
+        }
+        if (FLAG) {
+            return;
+        }
+        inl_8011F700(a, 2);
+    } else if (a[3] == 8) {
+        p = D_800BF808_1760;
+        W(p, 0x4C)++;
+        if (a[4] == 0) {
+            return;
+        }
+        if (W(p, 0x48) != 0) {
+            return;
+        }
+        if (FLAG) {
+            return;
+        }
+        inl_8011F700(a, 3);
+    } else if (a[3] == 6) {
+        G[0x144] |= 1;
+    } else if (a[3] == 1) {
+        if (G[0x58] != 0xFF && G[0x271] == 0) {
+            n = (u8 *)func_8007A980(1, 2, 0);
+            if (n == 0) {
+                return;
+            }
+            n[2] = 0x26;
+            n[3] = 0;
+            W(n, 0x1C) = (s32)f_UpdateBigSackPickupActor;
+            n[0x2A] = a[0x2A];
+            H(n, 0x2E) = H(a, 0x2E);
+            H(n, 0x32) = H(a, 0x32) + 0x14;
+            H(n, 0x36) = H(a, 0x36);
+            return;
+        }
+        if (FLAG) {
+            return;
+        }
+        inl_8011F700(a, 4);
+    } else if (a[3] == 2) {
+        n = (u8 *)func_80072DDC(0, 1, 2, 0x4E);
+        if (n != 0) {
+            W(n, 0x1C) = (s32)func_801397C0;
+        }
+    } else if (a[3] == 0) {
+        if (f_TrySpawnKujaraChestRewardFromTable(a, 0) != 0) {
+            return;
+        }
+        if (FLAG) {
+            return;
+        }
+        inl_8011F700(a, 5);
+    } else if (a[3] == 3) {
+        if (f_TrySpawnKujaraChestRewardFromTable(a, 1) != 0) {
+            return;
+        }
+        if (FLAG) {
+            return;
+        }
+        inl_8011F700(a, 6);
+    }
+}
 
 INCLUDE_ASM("asm/a04/nonmatchings/a04", func_8011FA5C);
 
