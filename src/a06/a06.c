@@ -13365,7 +13365,71 @@ void func_80131CD4(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", f_RunTreasureHouseGuardIntroSequence);
+typedef struct { u8 pad[0x64]; u8 b64; u8 pad2[9]; s16 h6E; s16 h70; } GS;
+extern s32 D_800BF808_4426[];
+
+void f_RunTreasureHouseGuardIntroSequence(u8 *a) {
+    u8 *g;
+
+    switch (a[6]) {
+    case 0:
+        a[6] = 1;
+        H(a, 0xB8) = 0x100;
+        H(a, 0x40) = 0x10;
+        H(a, 0x44) = 0xC00;
+        H(a, 0xBA) = 0x100;
+        H(a, 0xBC) = 0x100;
+        D_800E8008[0x64] = 1;
+        H(D_800E8008, 0x6E) = 0x100;
+        H(D_800E8008, 0x70) = 0x100;
+        func_80074590(0x8F, 0, 0);
+        break;
+    case 1:
+        if (H(a, 0x40) != 0) {
+            UH(a, 0x40)--;
+            UH(a, 0x32) -= 4;
+        }
+        UH(a, 0xB8) += 0x40;
+        UH(a, 0xBA) += 0x40;
+        UH(a, 0xBC) += 0x40;
+        if (UH(a, 0xB8) >= 0x1000) {
+            a[6]++;
+            H(a, 0x40) = 0x28;
+            D_800BF808_4426[0x13] = 0xFF;
+            D_800BF808_4426[0x16] = (s32)a;
+            break;
+        }
+        if (a[0xBE] == 0) {
+            *(s32 *)(a + 0x2C) += H(a, 0x48) * H(a, 0x44);
+            *(s32 *)(a + 0x34) += H(a, 0x4C) * H(a, 0x44);
+        } else {
+            *(s32 *)(a + 0x2C) -= H(a, 0x48) * H(a, 0x44);
+            *(s32 *)(a + 0x34) -= H(a, 0x4C) * H(a, 0x44);
+        }
+        func_8004766C(a);
+        func_80049760(a);
+        UH(a, 0x56) = D_1F8001A0_6940;
+        func_8006CBA8(a + 0x2C);
+        break;
+    case 2:
+        if (--H(a, 0x40) == 0) {
+            a[6]++;
+            func_80040B48(0x1D);
+            H(a, 0x40) = 0x1E;
+        }
+        break;
+    case 3:
+        if (--H(a, 0x40) == 0) {
+            a[6] = 0;
+            a[5]++;
+            D_1F800137 = 0;
+            D_800BF841 = 0;
+            func_8006EA00();
+            D_800E806C_5739 = 0;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/a06/nonmatchings/a06", func_8013203C);
 
