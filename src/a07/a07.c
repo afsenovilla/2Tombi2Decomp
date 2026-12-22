@@ -2117,7 +2117,104 @@ void func_80110258(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a07/nonmatchings/a07", func_801103D8);
+#define PP(p, o) (*(u8 **)((u8 *)(p) + (o)))
+static inline void inl_801103D8_fx(u8 *a) {
+    s32 m;
+    func_80076D68(a);
+    m = D_1F80017C;
+    if (!(m & 7)) {
+        if (m & 8) {
+            func_80074590(0, -3, 0);
+        } else {
+            func_80074590(0, 5, 0);
+        }
+    }
+}
+static inline void inl_801103D8_go(u8 *a, s32 x, s32 y) {
+    a[5] = 0;
+    a[6] = 0;
+    a[7] = 0;
+    func_80054D14(a, x, y);
+}
+
+void func_801103D8(u8 *a) {
+    u8 *b = PP(a, 0x10);
+    s32 dx, dz;
+    AreaSVec *v;
+    switch (a[6]) {
+    case 0:
+        func_8010DAB4(a);
+        func_8010D49C(a);
+        if (H(a, 0x44) != 0) {
+            if (b[3] == 0) {
+                H(PP(b, 0xC0), 0xC) += H(a, 0x44) >> 5;
+            }
+            inl_801103D8_fx(a);
+        }
+        H(b, 0x56) = H(a, 0x56);
+        dx = (func_80083F50(H(a, 0x56)) * H(a, 0x44)) >> 4;
+        dz = (func_80083E80(H(a, 0x56)) * H(a, 0x44)) >> 4;
+        v = &D_1F8000C0_f4ad;
+        W_d1fb(b, 0x2C) += dx;
+        W_d1fb(b, 0x34) -= dz;
+        v->x = 0;
+        v->y = H(b, 0x86) - H(b, 0x84);
+        v->z = 0;
+        func_8012EE08(b + 0x2C, v, 1);
+        dx = (func_80083F50(H(b, 0x56) + 0x800) * (H(a, 0x80) + H(b, 0x80) - 0x1E)) >> 12;
+        dz = (func_80083E80(H(b, 0x56) + 0x800) * (H(a, 0x80) + H(b, 0x80) - 0x1E)) >> 12;
+        H(a, 0x2E) = H(b, 0x2E) + dx;
+        H(a, 0x36) = H(b, 0x36) - dz;
+        v->x = 0;
+        if ((u32)(a[0x29] - 2) >= 2) {
+            v->y = UH(a, 0x62);
+            v->z = 0;
+            func_8012EE08(a + 0x2C, v, 0);
+        }
+        H(b, 0x2E) = H(a, 0x2E) - dx;
+        H(b, 0x36) = H(a, 0x36) + dz;
+        if (b[0xBF] == 2) {
+            b[0] = 2;
+            inl_801103D8_go(a, 2, 6);
+        } else if (D_800E7E68 & D_1F800174) {
+            b[0xBF] = 0;
+            b[0] = 1;
+            inl_801103D8_go(a, 2, 6);
+        }
+        break;
+    case 1:
+        dx = H(a, 0x7A) - H(b, 0x2E);
+        dz = H(a, 0x7E) - H(b, 0x36);
+        dx = (dx << 8) / 16;
+        dz = (dz << 8) / 16;
+        H(a, 0x4E) = dx;
+        H(a, 0x52) = dz;
+        H(a, 0x40) = 0x10;
+        a[6]++;
+        break;
+    case 2:
+        inl_801103D8_fx(a);
+        if (b[3] == 0) {
+            H(PP(b, 0xC0), 0xC) += 0x70;
+        }
+        H(b, 0x56) = H(a, 0x56);
+        W_d1fb(b, 0x2C) += H(a, 0x4E) << 8;
+        W_d1fb(b, 0x34) += H(a, 0x52) << 8;
+        dx = (func_80083F50(H(b, 0x56) + 0x800) * (H(a, 0x80) + H(b, 0x80) - 0x1E)) >> 12;
+        dz = (func_80083E80(H(b, 0x56) + 0x800) * (H(a, 0x80) + H(b, 0x80) - 0x1E)) >> 12;
+        H(a, 0x2E) = H(b, 0x2E) + dx;
+        H(a, 0x36) = H(b, 0x36) - dz;
+        if (--H(a, 0x40) == 0) {
+            b[0] = 5;
+            b[0x5E] = 2;
+            b[0xBF] = 0;
+            b[6] = 0;
+            D_1F800137 = 0;
+            inl_801103D8_go(a, 2, 6);
+        }
+        break;
+    }
+}
 
 extern u8 D_1F80027A;
 extern u8 D_800BF80A;
