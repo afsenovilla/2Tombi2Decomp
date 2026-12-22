@@ -17087,11 +17087,83 @@ void f_UpdateDonglinStoryGuideQuestRole(u8 *a)
 
 INCLUDE_ASM("asm/a06/nonmatchings/a06", f_RunDonglinQuestNpcOrbitMotion);
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", f_RunDonglinQuestNpcRiseAndCameraSequence);
+extern s32 D_800ECF68_ca3b;
+extern u8 D_80017FE8[];
+extern s16 D_800E8046;
+void func_80138000();
+
+s32 f_RunDonglinQuestNpcRiseAndCameraSequence(u8 *a) {
+    u8 *e;
+
+    switch (a[0x78]) {
+    case 0:
+        if (func_80041438(a, (a[0x47] == 1) << 11, 0x80)) {
+            a[0x78]++;
+            W_d1fb(a, 0x3C) = D_800ECF68_ca3b;
+            W_d1fb(a, 0x7C) = (s32)D_80017FE8;
+            func_80041768(a, 2, 0);
+            H(a, 0x40) = 0x14;
+        }
+        break;
+    case 1:
+        if (--H(a, 0x40) == -1) {
+            a[0x78]++;
+            func_80041768(a, 0x54, 8);
+            a[0x5F] = 1;
+            e = func_80072DDC(a, 0, 3, 0x18);
+            if (e != NULL) {
+                W_d1fb(e, 0x1C) = (s32)func_80138000;
+                e[0x28] |= 0x80;
+            }
+            func_80074590(0xC, -2, -0x14);
+        }
+        break;
+    case 2:
+        if (a[0x79] == 2) {
+            u8 *g;
+            a[0x78]++;
+            func_80041768(a, 0xD7, 4);
+            g = D_800E8008;
+            H(g, 0x6E) = -0x100;
+            if (a[0x47] == 1) {
+                H(g, 0x70) = 0x300;
+            } else {
+                H(g, 0x70) = 0x500;
+            }
+            D_800E8046 = U(a, 0x32) - 0x258;
+        }
+        break;
+    case 3:
+        if (D_1F800137 == 0 || D_800E806E == 3) {
+            func_80041768(a, 0xDA, 8);
+            H(a, 0x40) = 0x1E;
+            a[0x78]++;
+        }
+        break;
+    case 4:
+        if (--H(a, 0x40) == 0) {
+            u8 *g;
+            s32 x;
+            s32 z;
+            x = U(a, 0x2E);
+            z = U(a, 0x36);
+            a[0x78] = 0;
+            H(a, 0x48) = x;
+            H(a, 0x4A) = U(a, 0x32) - 0x300;
+            H(a, 0x4C) = z;
+            g = D_800E8008;
+            H(g, 0x6E) = -0x80;
+            H(g, 0x3E) = U(a, 0x32);
+            return 1;
+        }
+        H(a, 0x32) -= 0xC;
+        break;
+    }
+    return 0;
+}
 
 extern u8 *D_800ECF90;
 extern u8 *D_800ECF68;
-extern u8 D_80017FE8[];
 s32 f_RunDonglinQuestNpcTurnAndModelSwap(u8 *a)
 {
     __typeof__(D_800ECF90) rs_l3;
