@@ -15821,7 +15821,103 @@ void f_RunRockCrabQuestNpcInteraction(u8 *a) {
     }
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", f_UpdateRockCrabQuestNpcRole);
+extern u8 g_RockCrabQuestNpcSetupScript[];
+extern u8 g_RockCrabQuestNpcPurifiedFollowupScript[];
+extern u8 g_RockCrabQuestNpcUnpurifiedFollowupScript[];
+
+void f_UpdateRockCrabQuestNpcRole(u8 *a) {
+    u8 *st;
+    s32 s;
+    s32 r;
+
+    switch (a[5]) {
+    case 0:
+        st = (u8 *)&D_800BF870;
+        if (st[0x65] == 0xFF) {
+            a[5] = 4;
+            func_80077C40(a, D_8014D014, 0);
+        } else if (st[0x1B2] >= 0x14) {
+            a[5] = 3;
+        } else if (st[0x1B2] >= 0xA) {
+            a[5] = 2;
+        } else {
+            a[5] = 1;
+        }
+        break;
+    case 1:
+        switch (a[6]) {
+        case 0:
+            if (D_800BF80F == 0) {
+                a[6]++;
+                func_80042354(1, 4);
+                func_80040CDC(a, D_8014D014, g_RockCrabQuestNpcSetupScript);
+                    a[0x70] = 1;
+                    break;
+            }
+            break;
+        case 1:
+            func_80041098(a);
+            if (a[0x70] == 0xFF) {
+                func_80042310();
+                a[6] = 0;
+                a[5]++;
+            }
+            break;
+        }
+        break;
+    case 2:
+        s = a[6];
+        switch (s) {
+        case 0:
+            if (a[0x2B] == 3) {
+                a[6] = 2;
+                func_80042354(1, 4);
+            }
+            break;
+        case 2:
+            r = f_RunRockCrabItemHandoffScriptSequence(a);
+            if (r == s) {
+                func_80042310();
+                a[6] = 0;
+                a[5]++;
+            } else if (r == 3) {
+                a[6] = r;
+                a[5]++;
+            }
+            break;
+        }
+        break;
+    case 3:
+        f_RunRockCrabQuestNpcInteraction(a);
+        break;
+    case 4:
+        switch (a[6]) {
+        case 0:
+            if (a[0x2B] == 3) {
+                a[6] = 1;
+                func_80042354(1, 1);
+            }
+            break;
+        case 1:
+            a[6] = 2;
+            if ((MEMBER_AT(u16, &D_800BF870, 0x5E6) >> D_800BF870.unk0) & 1) {
+                func_80040CDC(a, D_8014D014, g_RockCrabQuestNpcPurifiedFollowupScript);
+            } else {
+                func_80040CDC(a, D_8014D014, g_RockCrabQuestNpcUnpurifiedFollowupScript);
+            }
+            a[0x70] = 1;
+            break;
+        case 2:
+            func_80041098(a);
+            if (a[0x70] == 0xFF) {
+                a[6] = 0;
+                func_80042310();
+            }
+            break;
+        }
+        break;
+    }
+}
 
 extern u8 D_800BFB29;
 extern u8 D_8014A000[];
