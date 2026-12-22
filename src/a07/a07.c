@@ -7892,7 +7892,173 @@ s32 func_8011EFF8(u8 *a) {
     return 0;
 }
 
-INCLUDE_ASM("asm/a07/nonmatchings/a07", f_UpdateCircusNpcBoundedWander);
+void f_UpdateCircusNpcBoundedWander(u8 *a) {
+    u8 *t = *(u8 **)(a + 0x14);
+    s32 r;
+    s32 s;
+    s16 k;
+    s16 spd;
+    s32 d;
+    s32 v;
+    u8 q;
+
+    switch (a[6]) {
+    case 0:
+        r = func_8009A450() & 0x7F;
+        H(a, 0x40) = (func_8009A450() & 0x1F) + 0x10;
+        if (r & 0x60) {
+            a[6] = 3;
+            break;
+        }
+        s = 0;
+        spd = H(t, 0x12);
+        k = (spd * 9) / 10;
+        if (a[0x5F] & 1) {
+            u16 tx = U_d0c0(t, 4);
+            s16 lim = k;
+            s16 ax;
+
+            if (k == 0) {
+                lim = spd;
+            }
+            ax = H(a, 0x2E);
+            if (lim < abs((s16)tx - ax)) {
+                if (k == 0) {
+                    if ((s16)tx < ax) {
+                        H(a, 0x2E) = tx + spd;
+                    } else {
+                        H(a, 0x2E) = tx - spd;
+                    }
+                }
+                v = 1;
+            } else {
+                v = 0;
+            }
+            s |= v;
+        }
+        if (a[0x5F] & 2) {
+            u16 tz = U_d0c0(t, 8);
+            s16 lim = k;
+            s16 az;
+
+            if (k == 0) {
+                lim = H(t, 0x12);
+            }
+            az = H(a, 0x36);
+            if (lim < abs((s16)tz - az)) {
+                if (k == 0) {
+                    if ((s16)tz < az) {
+                        H(a, 0x36) = tz + U_d0c0(t, 0x12);
+                    } else {
+                        H(a, 0x36) = tz - U_d0c0(t, 0x12);
+                    }
+                }
+                v = 1;
+            } else {
+                v = 0;
+            }
+            s |= v;
+        }
+        if (s == 0) {
+            if ((a[0x5F] & 0xF) == 3) {
+                a[0x47] = r;
+            } else {
+                H(a, 0x40) = H(a, 0x40) * 2;
+                {
+                    s32 x = (U_d0c0(a, 0x42) & 1) << 4;
+                    a[0x47] = x;
+                    if (a[0x5F] & 2) {
+                        a[0x47] = x + 8;
+                    }
+                }
+            }
+        } else {
+            d = (func_80085690(H(a, 0x36) - H(t, 8), H(t, 4) - H(a, 0x2E)) & 0xFFF) / 128;
+            a[0x47] = d;
+            if ((a[0x5F] & 0xF) != 3) {
+                H(a, 0x42) = ((u32)d >> 4) & 1;
+            }
+        }
+        a[6]++;
+        break;
+    case 1:
+        if (func_80041438(a, a[0x47] << 7, 0x100) != 0) {
+            {
+                s32 n;
+                switch (a[0x7B]) {
+                case 23:
+                    n = 0x18;
+                    break;
+                case 50:
+                    n = 0x33;
+                    break;
+                case 34:
+                    n = 0x23;
+                    break;
+                case 1: case 10: case 20: case 30: case 40:
+                default:
+                    n = 4;
+                    break;
+                }
+                func_80041768(a, n, 8);
+            }
+            H(a, 0x44) = 0xC00;
+            a[6]++;
+        }
+        break;
+    case 2:
+        if (U_d0c0(*(u8 **)(a + 0x38), 4) == 0) {
+            a[0x5F] &= 0x7F;
+        } else if (!(a[0x5F] & 0x80)) {
+            func_80074590(0, 0, 0);
+            a[0x5F] |= 0x80;
+        }
+        if (--H(a, 0x40) <= 0) {
+            func_80041768(a, a[0x7B], 8);
+            H(a, 0x40) = func_8009A450() & 0x1F;
+            a[6] = 3;
+        }
+        s = f_MoveCircusActorForwardAndTestCollision(a, 1);
+        if (a[0x5F] & 1) {
+            if (H(t, 0x12) < __builtin_abs(H(t, 4) - H(a, 0x2E))) {
+                if (H(t, 4) < H(a, 0x2E)) {
+                    H(a, 0x2E) = U_d0c0(t, 4) + U_d0c0(t, 0x12);
+                } else {
+                    H(a, 0x2E) = U_d0c0(t, 4) - U_d0c0(t, 0x12);
+                }
+                v = 1;
+            } else {
+                v = 0;
+            }
+            s |= v << 1;
+        }
+        if (a[0x5F] & 2) {
+            if (H(t, 0x12) < __builtin_abs(H(t, 8) - H(a, 0x36))) {
+                if (H(t, 8) < H(a, 0x36)) {
+                    H(a, 0x36) = U_d0c0(t, 8) + U_d0c0(t, 0x12);
+                } else {
+                    H(a, 0x36) = U_d0c0(t, 8) - U_d0c0(t, 0x12);
+                }
+                v = 1;
+            } else {
+                v = 0;
+            }
+            s |= v << 2;
+        }
+        f_TestCircusActorGroundContact(a);
+        if (s != 0) {
+            func_80041768(a, a[0x7B], 8);
+            H(a, 0x40) = func_8009A450() & 0x3F;
+            a[6] = 3;
+        }
+        break;
+    case 3:
+        if (--H(a, 0x40) <= 0) {
+            a[6] = 0;
+        }
+        break;
+    }
+}
 
 void func_8011F6A4(u8 *a) {
     u8 *g;
