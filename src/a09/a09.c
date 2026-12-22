@@ -1328,7 +1328,84 @@ void f_UpdateEvilFlamePigPlateDestructionPresentation(u8 *a) {
     }
 }
 
-INCLUDE_ASM("asm/a09/nonmatchings/a09", f_UpdateRemainingEvilPigStatueArrivalSequence);
+extern u8 D_800BFA41;
+extern s16 D_8010E3A4[];
+u8 *func_80031220();
+
+s32 f_UpdateRemainingEvilPigStatueArrivalSequence(u8 *a) {
+    u8 *c;
+    u8 *n;
+    s16 *q;
+    Pos6 v;
+    switch (a[6]) {
+    case 0:
+        a[1] = 0;
+        if (D_800BFA41 != D_8010E3A4[a[3]]) {
+            return 0;
+        }
+        a[0x18] = a[0x19] = a[0x1A] = 0xFF;
+        S(a, 0x4A) = 0;
+        a[6]++;
+        a[0xD] |= 2;
+        U(a, 0x60) = U(a, 0x32);
+        U(a, 0x32) -= 0x258;
+        c = D_800E8008;
+        U(c, 0x3A) = U(a, 0x2E);
+        U(c, 0x3E) = U(a, 0x60) - S(a, 0x84) / 2;
+        U(c, 0x42) = U(a, 0x36);
+        break;
+    case 1:
+        if (S(a, 0x4A) < 0x3000) {
+            U(a, 0x4A) += 0x200;
+        }
+        W(a, 0x30) += S(a, 0x4A) << 8;
+        if (S(a, 0x32) < S(a, 0x60)) {
+            return 0;
+        }
+        U(a, 0x32) = U(a, 0x60);
+        n = func_80031220(0xA02, 0, 0);
+        if (n != 0) {
+            n[3] = a[3] + 1;
+            U(n, 0x2C) = U(a, 0x2E);
+            U(n, 0x2E) = U(a, 0x32) - 0x96;
+            U(n, 0x30) = U(a, 0x36);
+            q = (s16 *)(n + 0x50);
+            if (a[3] == 0) {
+                q[0] = 0x780;
+                q[1] = -0x338;
+                q[2] = 0x900;
+            } else {
+                q[0] = 0xD00;
+                q[1] = -0x4E9;
+                q[2] = 0xCED;
+            }
+            *(u8 **)(a + 0x10) = n;
+        }
+        S(a, 0x40) = 8;
+        a[6]++;
+        D_800E807E = 4;
+        a[0xD] &= ~2;
+        v.xh = U(a, 0x2E);
+        v.yh = U(a, 0x32);
+        v.zh = U(a, 0x36);
+        func_8003116C(0, &v, -0x40);
+        v.xh = U(a, 0x2E) + 0x40;
+        func_8003116C(0, &v, -0x40);
+        v.xh = U(a, 0x2E) - 0x40;
+        func_8003116C(0, &v, -0x40);
+        func_80074590(0x32, -0xE, 0);
+        return 0;
+    case 2:
+        if (--S(a, 0x40) == -1) {
+            D_800E807E = 0;
+            return 1;
+        }
+        break;
+    default:
+        return 0;
+    }
+    return 0;
+}
 
 extern s16 D_8010E38C[];
 void f_UpdateEvilPigStatueActor(u8 *a)
@@ -1422,7 +1499,6 @@ void f_UpdateEvilPigStatueActor(u8 *a)
     }
 }
 
-extern u8 D_800BFA41;
 s32 f_FadeInEvilFlamePigPlateActor(u8 *a)
 {
     u8 *t;
