@@ -9723,7 +9723,59 @@ void func_801272D8(u8 *a) {
     }
 }
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", func_80127478);
+u8 *f_SpawnSnowFireflyAuxiliaryActor(s16 kind, u8 *parent, s32 *pos, s16 *vel);
+
+void func_80127478(u8 *a) {
+    u8 *q = a + 0x60;
+    u8 *p;
+    u8 *e;
+    s32 r;
+    switch (a[6]) {
+    case 0:
+        p = *(u8 **)(a + 0xFC);
+        *(s16 *)(a + 6) = 1;
+        *(s16 *)(a + 0x40) = 0x19;
+        if (*(s32 *)(p + 0x40) != 0) {
+            *(s32 *)(a + 4) = 0x101;
+            break;
+        }
+        *(s32 *)(p + 0x40) = 0;
+    case 1:
+        func_80125D5C(a, 0xA, 0x851);
+        if ((*(s16 *)(a + 0x40))-- > 0) {
+            break;
+        }
+        *(u8 **)(a + 0x14) = f_SpawnSnowFireflyAuxiliaryActor(1, a, a + 0x2C, 0);
+        *(s16 *)(a + 0x40) = 0x5A;
+        a[6]++;
+        break;
+    case 2:
+        r = func_80125D5C(a, 0xA, 0x851);
+        if ((*(s16 *)(a + 0x40))-- <= 0 || (e = *(u8 **)(a + 0x14)) == 0) {
+            *(s16 *)(a + 6) = 4;
+            break;
+        }
+        if (r != 0) {
+            e[4] = 3;
+            *(s32 *)(*(u8 **)(a + 0xFC) + 0x40) = *(s32 *)(q + 0xC);
+            a[6]++;
+            a[7] = 0;
+            inl_80127EF0(a, 0xC, 0);
+        }
+        break;
+    case 3:
+        if (func_80125D5C(a, 0xC, 0x14) != 0) {
+            a[7] = 0;
+            a[6]++;
+        }
+        break;
+    case 4:
+        if (func_80125D5C(a, 0xD, 0x1E28) != 0) {
+            *(s32 *)(a + 4) = 0x101;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/a04/nonmatchings/a04", func_80127670);
 
