@@ -9621,7 +9621,59 @@ void f_UpdateSeaAnemoneActor(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", f_InitializeSeaAnemoneActor);
+extern u8 D_801416BC_b3f6[];
+extern u8 D_80145A00[];
+extern u8 D_800BF9EC;
+
+void f_InitializeSeaAnemoneActor(u8 *a) {
+    u8 *g = D_800ECF58;
+    if (func_800519E0(a, 5, W(g, 0x84), D_801416BC_b3f6) == 0) {
+        s32 m = W(g, 0x80);
+        u8 k2;
+        s32 w;
+        u16 y, r0, r1;
+        W(a, 0x10) = 0;
+        W(a, 0x14) = 0;
+        W(a, 0x3C) = m;
+        if ((D_800BF9EC >> (a[3] * 2)) & 1) {
+            func_80077C40(a, D_80145A00, 10);
+            f_SpawnSeaAnemoneProgressEffectActor(a, 0);
+            a[3] |= 0x80;
+        } else {
+            func_80077C40(a, D_80145A00, 0);
+        }
+        a[0] = 1;
+        w = 0x50;
+        H(a, 0x80) = w;
+        H(a, 0x82) = 0xA0;
+        *(u16 *)(a + 0x84) = 0x50;
+        H(a, 0x86) = 0x96;
+        func_8004766C(a);
+        func_80048894(a);
+        y = D_1F8001A4;
+        r0 = D_1F8001A0_6940;
+        r1 = D_1F8001A2_7766;
+        H(a, 0x62) = 0x3C;
+        H(a, 0x68) = 0xFF;
+        H(a, 0x6C) = 0xFF;
+        H(a, 0x6E) = 0x7530;
+        k2 = a[4];
+        H(a, 0x54) = 0;
+        H(a, 0x60) = 0;
+        H(a, 0x64) = 0;
+        a[0x5E] = 0;
+        H(a, 0x7E) = 0;
+        a[0x2B] = 0;
+        a[0xBF] = 0;
+        H(a, 0x66) = 0;
+        H(a, 0x72) = 0;
+        H(a, 0x74) = 0;
+        H(a, 0x32) = y - 0x46;
+        H(a, 0x56) = r0;
+        H(a, 0x58) = r1;
+        a[4] = k2 + 1;
+    }
+}
 
 void f_UpdateSeaAnemoneIdleAttackSequence(u8 *a) {
     u8 *g;
@@ -10143,7 +10195,6 @@ typedef struct {
     u8 pad[0x60];
     s16 v[8];
 } ArrActor60;
-extern u8 D_80145A00[];
 void f_StartSeaAnemoneAnimation(ArrActor60 *a, s32 k, s32 f, s32 i) {
     s16 n;
 
