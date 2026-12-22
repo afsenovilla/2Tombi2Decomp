@@ -229,7 +229,7 @@ Discs: docs/DISCS.md. Plan and numbers: docs/PLAN.md. **Step-by-step roadmap: do
   (2026-12-22, the user's choice: five Fable agents, one hour): 129 functions, 80.2 %: AGENTS.md "Round 32 forms". Round 33: five Fable agents
   cut off by the 5-hour limit after 8 minutes, 17 functions, 80.5 % (five agents empty the limit fast). Round 34: 22 functions, 81.2 %: AGENTS.md
   "Round 34 forms" (agents stop early on a `date -u` deadline: give them a work budget). From round 35 on:
-  THREE agents per round (the user's choice, 2026-12-22).
+  TWO agents per round (the user's choice, 2026-12-22).
 - `python3 -I tools/import_ghidra.py DUMPDIR [--write] [--conflicts F] [--header include/t2research.h] [--comments
   docs/ghidra_comments.tsv]` (2026-12-02): names (`// ghidra`, old `D_` kept as aliases), structs and comments of
   the research Ghidra database (Tramontane, RiSNFoX and team, used with permission; dump by tools/ghidra/*.java;

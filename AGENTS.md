@@ -139,7 +139,7 @@ STATUS.md is the dated log; this file is the distilled, current knowledge.
 
 - Agents per round follow the user's latest word (round 29: one agent; round 30-31: three Opus; round 32: five
   Fable; round 33's five hit the 5-hour limit in 8 minutes: integrate what they committed; since 2026-12-22
-  evening the user's choice is THREE agents per round). Always time-boxed, short context, no long regswap / permute loops.
+  evening the user's choice is TWO agents per round). Always time-boxed, short context, no long regswap / permute loops.
 
 - One coordinator, five hand-matching agents on disjoint scopes (since round 8: main game code; a00-a01; a02-a03;
   a04-a08; a09-a0l + game/demo/opn/sop/crd + boot game code; the library only in tools passes or an occasional
