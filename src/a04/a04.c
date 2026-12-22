@@ -9623,7 +9623,57 @@ void f_UpdateSeaAnemoneActor(u8 *a)
 
 INCLUDE_ASM("asm/a04/nonmatchings/a04", f_InitializeSeaAnemoneActor);
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", f_UpdateSeaAnemoneIdleAttackSequence);
+void f_UpdateSeaAnemoneIdleAttackSequence(u8 *a) {
+    u8 *g;
+    s32 t;
+    switch (a[6]) {
+    case 0:
+        if ((s16)func_80128BEC(a, 0) != 0) {
+            f_StartSeaAnemoneAnimation(a, 1, 4, 3);
+            H(a, 0x40) = 1;
+            a[7] = 0;
+            a[6]++;
+        }
+        break;
+    case 1:
+        if (H(a, 0x6A) == 1) {
+            if (--H(a, 0x40) == 0) {
+                f_StartSeaAnemoneAnimation(a, 2, 4, 3);
+                a[6]++;
+            }
+        }
+        break;
+    case 2:
+        if (H(a, 0x6A) == 1) {
+            if (H(a, 0x7E) != 0) {
+                g = D_800E7E80;
+                g[5] = 0x18;
+                g[6] = 6;
+                g[1] = 1;
+                H(g, 0xB8) = 0x1000;
+                H(g, 0xBA) = 0x1000;
+                H(g, 0xBC) = 0x1000;
+            }
+            f_StartSeaAnemoneAnimation(a, 3, 4, 3);
+            a[6]++;
+        }
+        break;
+    case 3:
+        t = H(a, 0x6A);
+        if (t == 1) {
+            if (H(a, 0x7E) == 0) {
+                f_StartSeaAnemoneAnimation(a, 4, 8, 3);
+                f_SetSeaAnemoneMouthTargetOffset(a, 2);
+                a[5] = t;
+            } else {
+                H(a, 0x7E) = 0;
+                f_StartSeaAnemoneAnimation(a, 0, 2, 3);
+            }
+            a[6] = 0;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/a04/nonmatchings/a04", f_UpdateSeaAnemoneTombaCaptureSequence);
 
