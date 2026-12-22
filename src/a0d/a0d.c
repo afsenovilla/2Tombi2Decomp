@@ -4492,7 +4492,59 @@ void func_80114760(A4760 *a)
     }
 }
 
-INCLUDE_ASM("asm/a0d/nonmatchings/a0d", func_801149F0);
+typedef struct { u16 a, b, c; s16 d; } Ent49F0;
+typedef struct { u8 pad[0xC0]; u8 *parts[16]; } Parts49F0;
+extern Ent49F0 D_8011CC6C[];
+
+void func_801149F0(u8 *a) {
+    s32 i;
+    s32 n;
+    u8 *q;
+    s32 k = a[4];
+    switch (k) {
+    case 0:
+        n = 9;
+        a[8] = n;
+        if (D_800ED098 < n) {
+            a[4] = 3;
+            break;
+        }
+        a[9] = 9;
+        H(a, 0x80) = 0x60;
+        H(a, 0x82) = 0xC0;
+        a[0] = 1;
+        a[0xD] = 0;
+        a[0xB] = 0;
+        a[4]++;
+        for (i = 0; i < a[8]; i++) {
+            q = ((Parts49F0 *)a)->parts[i] = (u8 *)func_8007AAE8();
+            H(q, 6) = -1;
+            U(((Parts49F0 *)a)->parts[i], 0) = D_8011CC6C[i].a;
+            U(((Parts49F0 *)a)->parts[i], 2) = D_8011CC6C[i].b;
+            U(((Parts49F0 *)a)->parts[i], 4) = D_8011CC6C[i].c;
+            H(((Parts49F0 *)a)->parts[i], 8) = 0;
+            H(((Parts49F0 *)a)->parts[i], 0xA) = 0;
+            H(((Parts49F0 *)a)->parts[i], 0xC) = 0;
+            func_80051B04(((Parts49F0 *)a)->parts[i], 0xC, D_8011CC6C[i].d);
+            ((Parts49F0 *)a)->parts[i][0x3E] = 0;
+            ((Parts49F0 *)a)->parts[i][0x3F] = 0;
+        }
+        H(a, 0x60) = -1;
+        break;
+    case 1:
+        func_80114760(a);
+        a[0x29] = 0;
+        a[1] = 1;
+        func_80077EBC(a);
+        func_800517F8(a);
+        break;
+    case 2:
+        break;
+    case 3:
+        func_8007A624(a);
+        break;
+    }
+}
 
 extern s16 D_801249E4[];
 void f_CopyEvilPigCaptureDeformationVertices(u16 *a, s16 *v)
