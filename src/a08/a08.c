@@ -4334,7 +4334,81 @@ void func_80116750(u8 *a)
 
 INCLUDE_ASM("asm/a08/nonmatchings/a08", func_80116904);
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_80116D3C);
+#define HU(p,o) (*(u16 *)((u8 *)(p) + (o)))
+#define W_bd21(p,o) (*(s32 *)((u8 *)(p) + (o)))
+extern u8 D_80144BEC[];
+extern u16 D_1F800160_3621;
+extern u16 D_1F800162_b816;
+extern u16 D_1F800164_7d8c;
+
+void func_80116D3C(u8 *a) {
+    u8 *t = D_800E7E80;
+    s32 v, n, w, k;
+
+    switch (a[4]) {
+    case 0:
+        a[4] = 1;
+        a[5] = 0;
+        a[0x29] = 0;
+        W_bd21(a, 0x58) = t[0x147];
+        H(a, 0x4E) = 0;
+        W_bd21(a, 0x3C) = (s32)D_80144BEC;
+        H(a, 0x32) = -0x14;
+    case 1:
+        if (t[0x181] == 0) {
+            a[4] = 2;
+        }
+        if (++a[5] == 3) {
+            a[5] = 0;
+            a[0x29] += 0x20;
+        }
+        {
+            u16 x = D_1F800160_3621;
+            u16 z = D_1F800164_7d8c;
+            u16 y;
+            H(a, 0x2C) = x;
+            y = D_1F800162_b816;
+            H(a, 0x30) = z;
+            H(a, 0x2E) = y + 0x14;
+        }
+        H(a, 0x2C) += (H(t, 0x98) * 15) >> 11;
+        H(a, 0x2E) += (H(t, 0x9E) * 15) >> 11;
+        H(a, 0x30) += (H(t, 0xA4) * 15) >> 11;
+        H(a, 0x48) = 0;
+        H(a, 0x4A) = HU(t, 0x56);
+        H(a, 0x4C) = HU(t, 0x58);
+        if (W_bd21(a, 0x58) != t[0x147]) {
+            W_bd21(a, 0x58) = t[0x147];
+            H(a, 0x4E) = 0;
+        }
+        H(a, 0x4E) += (__builtin_abs((s16)HU(t, 0x44) >> 1) - H(a, 0x4E)) >> 3;
+        n = H(a, 0x4E) >> 9;
+        n += 5;
+        if (n >= 0x10) {
+            n = 0xF;
+        }
+        v = (n + 0x10) << 16;
+        __asm__ volatile("");
+        w = n | 0x1000;
+        W_bd21(a, 0x50) = v | w;
+        w = __builtin_abs(H(t, 0x44));
+        w -= 0x28;
+        if (w > 0x1000) {
+            w = 0;
+        } else if (w < 0) {
+            w = 0x1000;
+        } else {
+            w = 0x1000 - w;
+        }
+        W_bd21(a, 0x54) = w;
+        a[1] = t[1];
+        break;
+    case 2:
+    case 3:
+        func_8007A624(a);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/a08/nonmatchings/a08", func_80116F70);
 
@@ -9035,7 +9109,6 @@ typedef struct {
 #define UH_1ff1(o) (*(u16 *)(a + (o)))
 extern Box4 D_80145674[];
 extern u8 D_801456A4[];
-extern u16 D_1F800162_b816;
 void func_80124A94(u8 *a) {
     switch (a[4]) {
     case 0:
@@ -15922,8 +15995,6 @@ s32 func_80134814(T4814 *a)
 }
 
 extern s16 D_800E7FFE;
-extern u16 D_1F800160_3621;
-extern u16 D_1F800164_7d8c;
 extern s32 func_80135388();
 s32 func_80134904(u8 *a)
 {
