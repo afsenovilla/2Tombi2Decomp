@@ -224,7 +224,6 @@ void func_8010ABE4(u8 *a, u8 *b) {
 }
 
 extern s32 D_1F80009C_baed;
-
 s32 func_8010AE18(u8 *a, u8 *b) {
     s16 dx;
     s16 dz;
@@ -280,7 +279,6 @@ s32 func_8010AE18(u8 *a, u8 *b) {
 
 extern s16 D_1F80026C;
 extern s16 D_1F800270;
-
 void func_8010AFFC(u8 *a, u8 *b) {
     u8 *g;
     s16 dx;
@@ -320,7 +318,6 @@ void func_8010AFFC(u8 *a, u8 *b) {
 
 typedef struct { u8 p[6]; u8 f6; u8 q[0x73]; s16 f7A; s16 f7C; s16 f7E; } TS1e0;
 extern TS1e0 D_800E7E80_199f;
-
 void func_8010B1E0(u8 *a, u8 *b) {
     s16 ex;
     s16 ez;
@@ -459,7 +456,6 @@ s32 func_8010B5BC(u8 *a)
 
 extern s16 D_1F800272;
 extern s16 D_1F800276;
-
 void func_8010B6F4(u8 *a, u8 *b) {
     s16 dx;
     s16 dz;
@@ -2623,7 +2619,6 @@ INCLUDE_ASM("asm/a07/nonmatchings/a07", func_80110A30);
 INCLUDE_ASM("asm/a07/nonmatchings/a07", func_801110F8);
 
 extern u16 D_1F800170;
-
 void f_UpdateCircusRestrictedTombaActionState(u8 *a) {
     u8 *o;
     if ((D_800ECF54 & D_1F800170) || (a[0x174] & 0x30)) {
@@ -3525,7 +3520,6 @@ extern AmbZone7 D_80132B50[];
 extern u16 D_1F800160_3621;
 extern u16 D_1F800162_b816;
 extern u16 D_1F800164_7d8c;
-
 void func_80113D58(u8 *a) {
     s32 vol = 0x7FFC;
     s16 i;
@@ -5278,7 +5272,6 @@ INCLUDE_ASM("asm/a07/nonmatchings/a07", f_UpdateCircusSeesawLaunchedActorSequenc
 #define WW(p, o) (*(s32 *)((u8 *)(p) + (o)))
 extern u8 D_800BF9D6;
 extern u16 D_8013306A[];
-
 void f_UpdateCircusSeesawLaunchedActorAfterGear(u8 *a) {
     s16 dx;
     s16 dz;
@@ -6307,7 +6300,6 @@ void func_8011B0E0(void *arg0) {
 extern u16 D_800BF89E;
 extern s16 D_801003F8;
 extern u8 D_800BFA2B;
-
 void func_8011B10C(u8 *a) {
     u8 *p = D_800E7E80;
     u8 *q = D_800E8008;
@@ -10147,7 +10139,6 @@ extern u8 D_80134710[];
 extern u8 D_80134720[];
 extern u8 D_80134738[];
 extern u8 D_80134750[];
-
 void func_80122F88(u8 *a) {
     s32 one;
     s32 st;
@@ -10713,7 +10704,6 @@ void f_UpdateCircusClownBeforeWellLidCompletion(u8 *a) {
 
 extern u8 D_80134CEC[];
 extern u8 D_801347F0[];
-
 void f_UpdateCircusClownAfterWellLidCompletion(u8 *a) {
     s32 one = 1;
     s32 t;
@@ -10998,7 +10988,6 @@ s32 func_80125E40(u8 *a, s32 f)
     return func_80126DEC_inl(a);
 }
 
-
 s32 f_UpdateCircusPaonApproach(u8 *a, s32 b) {
     s16 dx;
     s16 dz;
@@ -11078,7 +11067,6 @@ s32 f_IsCircusPaonNearTomba(u8 *a)
 
 extern u8 D_80134D00[];
 extern u8 D_80134D28[];
-
 void func_80126270(u8 *a) {
     u8 *g;
     s32 t;
@@ -11259,7 +11247,6 @@ s32 func_80126F1C(u8 *p)
 }
 
 extern u8 D_80134DCC[];
-
 void func_80126F84(u8 *a) {
     u8 *b;
     s32 st;
@@ -11725,7 +11712,6 @@ void func_80127CC0(u8 *a) {
 
 extern u8 D_801350EC[];
 extern u8 D_80134FF4[];
-
 void func_80127EB8(u8 *a) {
     s32 one = 1;
     s32 t;
@@ -12989,7 +12975,6 @@ void f_UpdatePigBallItemInteraction(u8 *a) {
 
 extern u8 D_800BFB2A;
 extern u8 D_800BF9D4;
-
 void f_UpdateIceCandyAndTinyPigRewardSequence(u8 *a) {
     u8 *g;
     u8 *q;

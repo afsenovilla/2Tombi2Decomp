@@ -70,7 +70,7 @@ Discs: docs/DISCS.md. Plan and numbers: docs/PLAN.md. **Step-by-step roadmap: do
   The library compiler also hoists more loop invariants around loops with calls (a `loop_has_call` patch of cc1
   reproduces it per file: `// CC gcc-2.7.2-loop4`, `gcc-2.8.1-loop2`, `gcc-2.8.1-nocse-loop2`, made and sha1
   checked by tools/setup_native.sh; AGENTS.md "Compilers" item 5).
-- What is left (2026-12-22, 6482 / 7011 functions, 81.2 % of the bytes): mostly actor state machines (the NPC ones of
+- What is left (2026-12-22, 6532 / 7011 functions, 83.0 % of the bytes): mostly actor state machines (the NPC ones of
   one skeleton are nearly done: `tools/npcsm.py --list`; AGENTS.md "Round 10 / 11 forms") and dispatchers built from matched handlers (AGENTS.md
   "Order of work" item 3), the big areas a00-a08 above all.
 - Agents' commits do not always link on their own (alias lines committed later): verify with a clean full build
@@ -229,7 +229,8 @@ Discs: docs/DISCS.md. Plan and numbers: docs/PLAN.md. **Step-by-step roadmap: do
   (2026-12-22, the user's choice: five Fable agents, one hour): 129 functions, 80.2 %: AGENTS.md "Round 32 forms". Round 33: five Fable agents
   cut off by the 5-hour limit after 8 minutes, 17 functions, 80.5 % (five agents empty the limit fast). Round 34: 22 functions, 81.2 %: AGENTS.md
   "Round 34 forms" (agents stop early on a `date -u` deadline: give them a work budget). From round 35 on:
-  TWO agents per round (the user's choice, 2026-12-22).
+  TWO agents per round (the user's choice, 2026-12-22). Round 35 (two Fable agents, ~250
+  tool calls each): 51 functions, 83.0 %: AGENTS.md "Round 35 forms".
 - `python3 -I tools/import_ghidra.py DUMPDIR [--write] [--conflicts F] [--header include/t2research.h] [--comments
   docs/ghidra_comments.tsv]` (2026-12-02): names (`// ghidra`, old `D_` kept as aliases), structs and comments of
   the research Ghidra database (Tramontane, RiSNFoX and team, used with permission; dump by tools/ghidra/*.java;

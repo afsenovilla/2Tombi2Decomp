@@ -1460,7 +1460,6 @@ static inline s16 rush_pitch(u8 *a, s16 x, s16 y, s16 z)
     c2 = func_80083E80(-H(a, 0x56));
     return func_80085690(dy, (s2 * dx + c2 * dz) >> 12);
 }
-
 void f_UpdateEvilPigRushAttack(u8 *a)
 {
     s32 s, c;

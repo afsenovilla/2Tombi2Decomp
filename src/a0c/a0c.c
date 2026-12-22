@@ -243,7 +243,6 @@ extern void func_80040D68(u8 *, u8 *);
 extern void func_80077E7C(u8 *);
 extern s32 func_80041438(u8 *, s32, s32);
 extern void func_8004190C(u8 *);
-
 s32 func_80109AA0(u8 *a, u8 *b, u8 *c)
 {
     s16 dx, dz, dy, oy, hh;
@@ -2389,7 +2388,6 @@ static inline s16 rush_pitch(u8 *a, s16 x, s16 y, s16 z)
     c2 = func_80083E80(-H(a, 0x56));
     return func_80085690(dy, (s2 * dx + c2 * dz) >> 12);
 }
-
 void f_UpdateEvilPigRushAttack(u8 *a)
 {
     s32 s, c;

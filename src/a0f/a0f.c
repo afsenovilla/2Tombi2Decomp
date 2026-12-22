@@ -1376,7 +1376,6 @@ static inline s32 close_pitch(u8 *a, u8 *own)
     c2 = func_80083E80(-H(m, 8));
     return func_80085690(dy, (s2 * dx + c2 * dz) >> 12);
 }
-
 void f_UpdateLastEvilPigCopiedCloseRangeWeaponFlight(u8 *a)
 {
     u8 *b = a + 0x60;
@@ -1611,7 +1610,6 @@ static inline s32 boom_pitch(u8 *a, u8 *own)
     c2 = func_80083E80(-H(m, 8));
     return func_80085690(dy, (s2 * dx + c2 * dz) >> 12);
 }
-
 void f_UpdateLastEvilPigCopiedBoomerangFlight(u8 *a)
 {
     u8 *b = a + 0x60;
@@ -2766,7 +2764,6 @@ static inline s16 rush_pitch(u8 *a, s16 x, s16 y, s16 z)
     c2 = func_80083E80(-H(a, 0x56));
     return func_80085690(dy, (s2 * dx + c2 * dz) >> 12);
 }
-
 void f_UpdateEvilPigRushAttack(u8 *a)
 {
     s32 s, c;
@@ -3687,7 +3684,6 @@ s32 f_TestLastEvilPigCopiedWeaponRange(u8 *a)
 }
 
 extern s16 D_1F800264;
-
 void f_UpdateLastEvilPigCopiedWeaponAttack(u8 *a)
 {
     s32 k;
@@ -3919,7 +3915,6 @@ static inline s16 charge_pitch(u8 *a, s16 x, s16 y, s16 z)
     c2 = func_80083E80(-H(a, 0x56));
     return func_80085690(dy, (s2 * dx + c2 * dz) >> 12);
 }
-
 void f_UpdateLastEvilPigRepeatedChargeAttack(u8 *a)
 {
     s32 s, c;

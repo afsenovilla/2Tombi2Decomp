@@ -1914,7 +1914,6 @@ static inline s16 rush_pitch(u8 *a, s16 x, s16 y, s16 z)
     c2 = func_80083E80(-H(a, 0x56));
     return func_80085690(dy, (s2 * dx + c2 * dz) >> 12);
 }
-
 void f_UpdateEvilPigRushAttack(u8 *a)
 {
     s32 s, c;
@@ -2826,7 +2825,6 @@ static inline void spin_launch(u8 *p)
     p[6]++;
     func_80041AC0(p);
 }
-
 void f_UpdateWaterEvilPigSpinningLeapAttack(u8 *a)
 {
     SpinHalf v[3];
@@ -5350,7 +5348,6 @@ typedef struct { s16 f0, f1, f2, f3, f4; } Part529C;
 extern Part529C D_8011CFB4[];
 extern s16 D_800ED098;
 extern u32 D_800BF850_84b7;
-
 void func_8011529C(u8 *a)
 {
     s32 st;
@@ -6366,7 +6363,6 @@ end:
 }
 
 void func_80111FD8();
-
 void f_UpdateWaterEvilPigProjectileActor(u8 *a)
 {
     u8 *b = a + 0x60;

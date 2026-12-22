@@ -9003,7 +9003,6 @@ s32 f_UpdateKujaraLiftArrivalTransition(u8 *a)
 extern u8 D_800BF8CA;
 extern u8 D_800BF849;
 extern u8 D_800ED06D;
-
 s32 f_UpdateKujaraLiftDepartureSequence(u8 *a) {
     u8 *p = D_800E7E80;
     u8 *g;
@@ -9073,7 +9072,6 @@ s32 f_UpdateKujaraLiftDepartureSequence(u8 *a) {
 
 typedef struct { u16 f0, f2, f4, f6; s16 f8; } LiftPart;
 extern LiftPart D_80141428[];
-
 void f_UpdateKujaraLiftActor(u8 *a) {
     s32 st;
     s32 s;
@@ -10278,7 +10276,6 @@ s32 func_80124148(void) {
 extern u8 D_80143DC0[];
 extern u16 D_1F8001A2_7766;
 extern u8 D_80144F14[];
-
 void func_8012415C(u8 *a) {
     u8 *p = a + 0x60;
     u8 *t = D_800ECF58;
@@ -10363,7 +10360,6 @@ void func_8012415C(u8 *a) {
 
 #define SB(p, o) (*(s8 *)((u8 *)(p) + (o)))
 extern u8 D_800BF809;
-
 void func_80124394(u8 *a) {
     u8 *p = a + 0x60;
     switch (a[4]) {
@@ -10827,7 +10823,6 @@ one:
 zero:
     return 0;
 }
-
 s16 func_80126718(u8 *a, s32 lim, s32 spd) {
     s16 v[6];
     s16 r = 0;
@@ -13039,7 +13034,6 @@ extern u8 D_80141B28[];
 extern s32 D_800ECF68;
 extern u8 D_80017FE8[];
 extern s32 D_800ECF90;
-
 void func_8012F788(u8 *a) {
     u8 *g;
     if (f_TestKujaraRanchActorVisibleForApproxLocation(a) == 0) {
@@ -14517,7 +14511,6 @@ void f_InitializeBigIcePigActor(u8 *a) {
 }
 
 extern u8 g_BigIcePigActionDecisionThresholds[];
-
 void f_SelectBigIcePigAction(u8 *a) {
     s16 dx;
     s16 dz;
@@ -14688,7 +14681,6 @@ static inline s32 pigchild(u8 *a)
     }
     return 0;
 }
-
 void f_UpdateBigIcePigProjectileAttack(u8 *a) {
     s32 t;
     switch (a[6]) {
@@ -14836,7 +14828,6 @@ void f_UpdateBigIcePigSpawnSequence(u8 *a) {
 
 typedef struct { s32 x, y, z; } Vec801332D0;
 extern void func_80124394();
-
 void f_UpdateBigIcePigHitSequence(u8 *a) {
     s16 v[6];
     s32 i, n;

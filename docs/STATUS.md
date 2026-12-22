@@ -3,6 +3,14 @@
 Update this file whenever something lands or a task is decided. Newest first.
 The step-by-step plan is docs/ROADMAP.md (tick its boxes as steps land).
 
+## 2026-12-22 (4): thirty-fifth round (2 Fable agents, ~250 tool calls each)
+
+51 functions in 50 commits (~56 KB): a07 18 (box-collision family complete, circus NPCs), a04 15 (Big Ice Pig, Kujara
+lift), a0f 6 (no INCLUDE_ASM left), a0a 4, a0e 4, a0b 2, a0c 2, a0d 1 (f_UpdateEvilPigRushAttack in all six
+overlays). 6532 / 7011 functions, 83.0 % of the bytes; clean full build 29 / 29 twice; one intermediate commit does
+not link on its own, HEAD does. Near misses: a04 func_801129C0 4, func_801127EC 5 (order of two stores); a05
+func_801316C4 5, func_8011BCB0 8. Recipes: AGENTS.md "Round 35 forms".
+
 ## 2026-12-22 (3): thirty-fourth round (5 Fable agents, ~15 minutes each)
 
 22 functions: a05 6, a06 6 (incl. the ghost-sticker reward sequences 1 and 2), a07 3 (box-collision family

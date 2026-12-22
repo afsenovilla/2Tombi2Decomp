@@ -1215,3 +1215,21 @@ function budget, not a `date -u` deadline), 22 functions. Recipes:
 - gcc merges adjacent cases 1-3 into a range node; extra empty cases make a jump table (drop them when retail has the
   compare tree).
 Tool ideas: regswap kinds "literal -> s16 local", "comparison flip", "temporary single-set <-> shared".
+
+## Round 35 forms (2026-12-22)
+
+Two Fable agents with a work budget of ~250 tool calls each (no clock deadline): 51 functions, 83.0 %. Recipes:
+- One scratch installs into every overlay of a family directly (install_c renames per-overlay data symbols):
+  f_UpdateEvilPigRushAttack went into a0a-a0f at once; sibling.py reported 0 for it. Templates across areas work
+  (a02 bounded wander -> a07, a08 func_801155D4 -> a07 func_80113D58, a04 BigIcePig spawn -> hit sequence).
+- Evil-pig pitch: `static inline s16 pitch(u8 *a, s16 x, s16 y, s16 z)` called with the scratchpad globals, then
+  `s16 t = pitch(...); m = __builtin_abs(t); clamp; H6C = t < 0 ? -m : m` as if / else.
+- Cross-jumping runs after sched2 and keeps the LAST source copy of a merged tail: order the arms so retail's kept
+  copy comes last; a `nop`-slot shared tail means the statement is in both arms.
+- Inlined 0/1 helper kept as `bnez; li v0,1; j; move v0,zero`: `goto one; goto zero;` with shared labels.
+- Same small constant loaded twice: write one store as an expression of a live variable known to equal it
+  (`a[9] = st + 2` with `st == 0` in that case). `two = 2; if (x < two) ...; a[9] = two;` keeps one register.
+- `d *= 16;` as its own statement keeps `sll 4; sll 16; sra 16`; `lb` of a global: read through an `s8 *`.
+- Register-starved functions spill plain s16 locals (`sh sN,0x10(sp)` + `lhu`): do not model them as stack structs.
+- Sparse jump table: extra `case N:` labels falling into the default; `sltiu; xori; beqz`: `c = (u16)(x+K) >= N;`.
+Pitfall: a same-file callee `u8 f(void)` called with an argument links DIFF (jtbl off by 4): `((s32 (*)())f)(a)`.
