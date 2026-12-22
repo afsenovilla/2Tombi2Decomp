@@ -7429,7 +7429,371 @@ void f_RunWaterTempleRaftTravelWarp(u8 *a) {
     }
 }
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", f_UpdateWaterTempleEntranceAndDoorActor);
+typedef struct { s16 x, y, z; u8 b6; s16 w, h; } TEnt08;
+extern u8 D_80145328[];
+extern u8 D_80145338[];
+extern TEnt08 D_80145348[];
+extern u8 D_800E7FF4;
+extern u8 D_801453F8[];
+void func_80122544();
+
+void f_UpdateWaterTempleEntranceAndDoorActor(u8 *a) {
+    u8 k;
+
+    switch (a[4]) {
+    case 0:
+        if (a[3] == 2) {
+            H(a, 0x66) = 0;
+        } else if (a[3] == 0x66) {
+            a[3] = 2;
+            H(a, 0x66) = 0x63;
+        }
+        if (func_80051B70(a, 0xC, D_80145328[a[3]]) != 0) {
+            break;
+        }
+        a[4]++;
+        a[0x28] |= 0x80;
+        k = D_80145338[a[3]];
+        if (k != 0) {
+            a[0x2A] = k;
+            if (D_80145348[a[3]].x != 0) {
+                H(a, 0x60) = (u16)D_80145348[a[3]].x - U(a, 0x2E);
+            } else {
+                H(a, 0x60) = D_80145348[a[3]].x;
+            }
+            if (D_80145348[a[3]].z != 0) {
+                H(a, 0x64) = (u16)D_80145348[a[3]].z - U(a, 0x36);
+            } else {
+                H(a, 0x64) = D_80145348[a[3]].z;
+            }
+            H(a, 0x62) = D_80145348[a[3]].y;
+            a[0x5F] = D_80145348[a[3]].b6;
+            H(a, 0x82) = D_80145348[a[3]].w;
+            H(a, 0x80) = H(a, 0x82) / 2;
+            {
+                u16 hh = D_80145348[a[3]].h;
+                a[0] = 1;
+                H(a, 0x86) = hh;
+            }
+            H(a, 0x84) = H(a, 0x86) / 2;
+        }
+        H(a, 0x50) = 0;
+        a[0xBF] = 1;
+        H(a, 0x5A) = U(a, 0x56);
+        switch (a[3]) {
+        case 0:
+        case 1:
+            a[0x46] = 1;
+            H(a, 0x88) = U(a, 0x2E);
+            H(a, 0x8C) = U(a, 0x36);
+            break;
+        case 2:
+            a[0x46] = 1;
+            H(a, 0x68) = 0;
+            if (H(a, 0x66) == 0x63) {
+                H(a, 0x62) = -0xC0;
+                a[0x2A] = 9;
+                H(a, 0x60) = 0x2C77 - U(a, 0x2E);
+                a[0x5F] = 0;
+                H(a, 0x64) = 0x166D - U(a, 0x36);
+                func_80051B04(P(a, 0xC0), 0xC, 0x19);
+            } else if (D_800BFA3A >= 5) {
+                W_d1fb(P(a, 0xC0), 0x40) = 0;
+                a[0xBF] = 0;
+                a[5] = 3;
+            }
+            break;
+        case 3:
+        case 4:
+            a[0x46] = 1;
+            break;
+        case 5:
+            a[0x46] = 0;
+            if (D_800BF873 != 0) {
+                func_80051B04(P(a, 0xC0), 0xC, 0x71);
+            }
+            break;
+        case 6:
+            a[0x46] = 1;
+            a[0xBF] = 0;
+        case 12:
+            a[8] = 0;
+            break;
+        case 7:
+            a[0x46] = 1;
+            a[0xBF] = 0;
+            a[8] = 0;
+            {
+                u8 *g = D_800BF808;
+                if (g[0xE] != 0 && g[0xF] == a[3]) {
+                    a[4] = 1;
+                    a[5] = 0;
+                    a[6] = 2;
+                    func_80072EFC(a);
+                }
+            }
+            H(a, 0x88) = U(a, 0x2E);
+            H(a, 0x8C) = U(a, 0x36);
+            break;
+        case 8:
+            a[0x46] = 1;
+            a[0xBF] = 0;
+            a[8] = 0;
+            {
+                u8 *g = D_800BF808;
+                if (g[0xE] != 0 && g[0xF] == a[3]) {
+                    a[4] = 1;
+                    a[5] = 2;
+                    a[6] = 2;
+                    func_80072EFC(a);
+                }
+            }
+            H(a, 0x8C) = U(a, 0x36);
+            break;
+        case 9:
+            a[0x46] = 1;
+            a[0xBF] = 0;
+            a[8] = 0;
+            if (D_800BF8E2 != 0xFF) {
+                a[0] = 2;
+                a[0x5E] = 0;
+            } else {
+                a[0x5E] = 1;
+                {
+                    u8 *g = D_800BF808;
+                    if (g[0xE] != 0 && g[0xF] == a[3]) {
+                        a[4] = 1;
+                        a[5] = 0;
+                        a[6] = 2;
+                        func_80072EFC(a);
+                        }
+                    }
+            }
+            break;
+        case 10:
+            a[0x46] = 1;
+            a[0xBF] = 1;
+            if (D_800BF873 != 0) {
+                func_80051B04(P(a, 0xC0), 0xC, 0x70);
+            }
+            break;
+        case 11:
+            if (D_800ED098 < 2) {
+                a[4] = 3;
+                break;
+            }
+            func_80051B70(a, 0xC, 0x3C);
+            f_AppendWaterTempleActorModelPart(a, D_801453F8, 4, 0xC, 0x3D);
+            H(a, 0x54) = 0;
+            H(a, 0x56) = 0;
+            H(a, 0x58) = 0;
+            if (D_800BFA32 & 0x80) {
+                a[5] = 0x63;
+                a[0] = 2;
+                U(P(a, 0xC0), 0) -= 0x276;
+                U(P(a, 0xC4), 0) += 0x276;
+            }
+            a[0xD] |= 4;
+            P(a, 0xC0)[0x3F] = 0x28;
+            P(a, 0xC4)[0x3F] = 0x28;
+            {
+                u8 *o = func_80072DDC(P(a, 0xC0), 1, 4, 0x4F);
+                if (o != NULL) {
+                    *(void **)(o + 0x1C) = func_80122544;
+                    o[3] = 2;
+                }
+            }
+            break;
+        case 13:
+            if (D_800BFA44 & 0x80) {
+                a[0x5E] = 1;
+                a[2] = 0x1F;
+                a[8] = 0;
+            } else {
+                a[0x5E] = 0;
+                a[2] = 0x1F;
+            }
+            a[0xD] |= 4;
+            P(a, 0xC0)[0x3F] = 0x10;
+            H(a, 0x56) = 0x127;
+            H(a, 0x80) = 0x30;
+            H(a, 0x82) = 0x60;
+            H(a, 0x84) = 0x240;
+            H(a, 0x86) = 0x240;
+            break;
+        }
+        break;
+    case 1:
+        {
+            u8 *g = D_800BF808;
+            if (g[0xE] != 0) {
+                if (g[0xF] == a[3]) {
+                    func_80077EBC(a);
+                }
+            } else {
+                func_8007778C(a);
+            }
+        }
+        switch (a[3]) {
+        case 0:
+            {
+                u8 *g = D_800BF808;
+                if (g[0xE] != 0 && g[0xF] == a[3]) {
+                    H(a, 0x2E) = U(a, 0x88) + 0x163;
+                    H(a, 0x36) = U(a, 0x8C) + 0xB2;
+                } else {
+                    H(a, 0x2E) = U(a, 0x88);
+                    H(a, 0x36) = U(a, 0x8C);
+                }
+            }
+            func_80073328(a);
+            break;
+        case 1:
+            {
+                u8 *g = D_800BF808;
+                if (g[0xE] != 0 && g[0xF] == a[3]) {
+                    H(a, 0x2E) = U(a, 0x88) - 0x54;
+                    H(a, 0x36) = U(a, 0x8C) + 0xAB;
+                } else {
+                    H(a, 0x2E) = U(a, 0x88);
+                    H(a, 0x36) = U(a, 0x8C);
+                }
+            }
+            func_80073328(a);
+            func_800735F4(a, 0x7D);
+            break;
+        case 2:
+            if (H(a, 0x66) == 0) {
+                f_RunRoundCogBarrierBreakEffect(a);
+                f_RunWaterTempleMaskedInteriorTransition(a);
+            } else {
+                f_RunWaterTempleAnimatedInteriorDoorTransition(a);
+            }
+            func_800735F4(a, 0x7E);
+            break;
+        case 3:
+            {
+                u8 *t = D_800E7E80;
+                switch (a[5]) {
+                case 0:
+                    if (t[0x2A] == a[0x2A] && t[5] == 0) {
+                        a[5] = 1;
+                        D_1F800137 = 2;
+                    }
+                    break;
+                case 1:
+                    a[5] = 2;
+                    D_800BF81F_4c28 = (1 - a[0x5F]) << 4;
+                    a[0x29] = 1;
+                case 2:
+                    if (func_80073328(a) != 0) {
+                        a[5]++;
+                    }
+                    break;
+                case 3:
+                    if (t[0x2A] != a[0x2A]) {
+                        a[5] = 0;
+                    }
+                    break;
+                }
+            }
+            break;
+        case 4:
+            f_RunWaterTempleCryingDoorTransition(a);
+            break;
+        case 5:
+            if (D_800E7FF4 & 4) {
+                func_80073328(a);
+            }
+            func_800735F4(a, 0x67);
+            break;
+        case 6:
+            f_RunWaterTempleMode6InteriorTransition(a);
+            break;
+        case 7:
+            {
+                u8 *g = D_800BF808;
+                s32 z;
+                if (g[0xE] != 0 && g[0xF] == a[3]) {
+                    z = U(a, 0x8C) + 0x100;
+                } else {
+                    z = U(a, 0x8C);
+                }
+                H(a, 0x36) = z;
+            }
+            if (D_800E7FF4 & 4) {
+                func_80073328(a);
+            }
+            func_800735F4(a, 0x84);
+            break;
+        case 8:
+            f_RunWaterTempleDustEntranceTransition(a);
+            break;
+        case 9:
+            switch (a[0x5E]) {
+            case 0:
+                {
+                    u8 *gs = (u8 *)&D_800BF870;
+                    if (gs[0x72] == 0xFF && gs[3] == 0) {
+                        a[0] = 1;
+                        a[0x5E] = 1;
+                    }
+                }
+                break;
+            case 1:
+                {
+                    u8 *g = D_800BF808;
+                    if (g[0xE] != 0 && g[0xF] == a[3]) {
+                        H(a, 0x2E) = 0x3312;
+                        H(a, 0x36) = 0x1CA4;
+                    } else {
+                        H(a, 0x2E) = 0x31E0;
+                        H(a, 0x36) = 0x1A36;
+                    }
+                }
+                func_80073328(a);
+                func_800735F4(a, 0x82);
+                break;
+            }
+            break;
+        case 10:
+            f_RunWaterTemplePurificationWarpDoor(a);
+            break;
+        case 11:
+            if (a[1] == 0 && (D_1F800207 == 6 || D_1F800207 == 0xC)) {
+                a[1] = 1;
+                func_80077EBC(a);
+            }
+            f_RunPigNosePanelTowerOpeningSequence(a);
+            break;
+        case 12:
+            f_RunWaterTempleMode12WarpTrigger(a);
+            break;
+        case 13:
+            switch (a[0x5E]) {
+            case 0:
+                f_RunWaterTempleRaftDeploymentSequence(a);
+                break;
+            case 1:
+                f_RunWaterTempleRaftTravelWarp(a);
+                break;
+            }
+            a[1] = 1;
+            func_80077EBC(a);
+            break;
+        }
+        if (a[1] != 0) {
+            func_800517F8(a);
+        }
+        a[0x29] = 0;
+        break;
+    case 2:
+        break;
+    case 3:
+        func_8007A624(a);
+        break;
+    }
+}
 
 void func_8011FC88(u8 *p)
 {
@@ -7502,7 +7866,6 @@ void func_8011FDD0(u8 *a) {
     }
 }
 
-extern u8 D_800E7FF4;
 void func_8011FECC(s32 arg0) {
     if (D_800E7FF4 & 4) {
         func_80073328();
@@ -7562,7 +7925,6 @@ void func_80120068(void *a0)
     }
 }
 
-extern u8 D_801453F8[];
 /* func_80120068, inlined */
 static inline void func_80120068_inl(void *a0)
 {
