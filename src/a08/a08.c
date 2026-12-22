@@ -4104,7 +4104,88 @@ void f_UpdateWaterTempleSceneController(u8 *a) {
     }
 }
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_801155D4);
+typedef struct { u16 x, y, z; s16 range, shift, base, mul; u8 state; u8 b1; s32 h; u8 lo; u8 hi; } AmbZone8;
+extern AmbZone8 D_80142FD4[];
+extern u8 D_800E7EAA;
+extern u16 D_1F800160_3621;
+extern u16 D_1F800162_b816;
+extern u16 D_1F800164_7d8c;
+
+void func_801155D4(u8 *a) {
+    s32 vol = 0x7FFC;
+    u8 zone = D_800E7EAA;
+    s16 i;
+    AmbZone8 *s;
+    u32 w;
+    u32 d;
+    s32 v;
+    s16 dx, dy, dz;
+    u8 *g;
+
+    switch (a[4]) {
+    case 0:
+        func_800752B4(6);
+        for (i = 0; (u16)i < 5; i++) {
+            D_80142FD4[i].state = 0;
+            D_80142FD4[i].b1 = 0;
+        }
+        a[4] = 1;
+    case 1:
+        for (i = 0, g = D_800BF808; (u16)i < 5; i++) {
+            s = &D_80142FD4[i];
+            w = 0;
+            if (zone >= s->lo && zone <= s->hi && g[0xE] == 0 && D_800BF873 == 0) {
+                dx = s->x - D_1F800160_3621;
+                dy = s->y - D_1F800162_b816;
+                dz = s->z - D_1F800164_7d8c;
+                if (i != 3) {
+                    d = func_80078240(dx, dy, dz);
+                } else {
+                    d = func_800781E0(dx, dz);
+                }
+                w = 0;
+                if (d < s->range) {
+                    v = s->base - (d >> s->shift);
+                    if (v >= 0) {
+                        if (v >= 0x80) v = 0x7F;
+                        w = func_80074A60(v, func_80085690(dz, dx));
+                    }
+                    vol -= (s->mul * v) >> 7;
+                }
+                if (i == 4 && *(s32 *)(g + 0x48) == 0) w = 0;
+            }
+            if (D_1F800137 == 1) { w >>= 1; w &= 0x3FFF3FFF; }
+            switch (s->state) {
+            case 0:
+                s->state = 1;
+                if (s->h != 0) func_80074AF0(s->h);
+                switch (i) {
+                case 0: s->h = func_80074590(0x82, 0, -0x7F); break;
+                case 1: s->h = func_80074590(0x81, 0, -0x7F); break;
+                case 2: s->h = func_80074590(0x81, 0, -0x7F); break;
+                case 3: s->h = func_80074590(0x82, 0, -0x7F); break;
+                case 4: s->h = func_80074590(0x80, 0, -0x7F); break;
+                }
+                break;
+            case 1:
+                if (func_8007496C(s->h, w >> 16, w & 0xFFFF) == 0) {
+                    s->state = 0;
+                } else {
+                    func_80074A38(s->h);
+                }
+                break;
+            }
+        }
+        vol >>= 2;
+        if (vol < 0) vol = 0;
+        func_80075D24(vol);
+        break;
+    case 2:
+    case 3:
+        func_8007ADD0(a);
+        break;
+    }
+}
 
 extern u8 D_800BF922;
 extern s16 D_1F800190;
@@ -4649,9 +4730,6 @@ INCLUDE_ASM("asm/a08/nonmatchings/a08", func_80116904);
 #define HU(p,o) (*(u16 *)((u8 *)(p) + (o)))
 #define W_bd21(p,o) (*(s32 *)((u8 *)(p) + (o)))
 extern u8 D_80144BEC[];
-extern u16 D_1F800160_3621;
-extern u16 D_1F800162_b816;
-extern u16 D_1F800164_7d8c;
 
 void func_80116D3C(u8 *a) {
     u8 *t = D_800E7E80;
@@ -4970,7 +5048,6 @@ typedef struct {
     s16 pad;
     s16 arr[12];
 } St8514;
-extern u8 D_800E7EAA;
 
 void func_80118514(u8 *a) {
     St8514 *p = (St8514 *)(a + 0x50);
