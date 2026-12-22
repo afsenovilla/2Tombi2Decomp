@@ -13296,7 +13296,80 @@ void func_8012D560(void *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", f_UpdateRareCrabPickupActor);
+void f_UpdateRareCrabPickupActor(u8 *a) {
+    s32 x, y, z;
+    s16 v;
+    s32 t;
+    u8 *g;
+
+    switch (a[4]) {
+    case 0:
+        a[4] = 1;
+        W_bd21(a,0x3C) = D_800ECF80;
+        func_80077B38(a, D_801486EC, 0xA);
+        a[0xB] = 0x10;
+        H(a,0x80) = 0x20;
+        H(a,0x82) = 0x40;
+        H(a,0x84) = 0x30;
+        a[0xD] = 0;
+        H(a,0x5C) = 0;
+        H(a,0x5A) = 0;
+        a[0x47] = 0;
+        a[0] = 1;
+        H(a,0x86) = 0x70;
+        func_8004766C(a);
+        func_80049674(a);
+        break;
+    case 1:
+        if (func_8007778C(a) == 0) break;
+        switch (a[5]) {
+        case 0:
+            a[5] = 1;
+            H(a,0x44) = 0;
+            H(a,0x4E) = 0;
+        case 1:
+            H(a,0x4E) += 0x20;
+            H(a,0x44) = (func_80083F50(H(a,0x4E)) * 12) >> 4;
+            W_bd21(a,0x2C) += H(a,0x48) * H(a,0x44);
+            W_bd21(a,0x30) += H(a,0x4A) * abs(H(a,0x44));
+            W_bd21(a,0x34) += H(a,0x4C) * H(a,0x44);
+            H(a,0x32) += 8;
+            func_8004766C(a);
+            func_80049250(a, 0, (s16)(HU(a,0x86) - HU(a,0x84)));
+            if (H(a,0x44) == 0) {
+                H(a,0x40) = 0x1E;
+                a[5]++;
+            }
+            break;
+        case 2:
+            if (--H(a,0x40) == -1) {
+                a[5]--;
+                a[0x47] = 1 - a[0x47];
+            }
+            break;
+        }
+        func_80077B5C(a);
+        break;
+    case 2:
+        if (func_8007778C(a) != 0) func_80077B5C(a);
+        t = a[5];
+        if (t == 1) break;
+        if (t == 0) break;
+        if (t < 4) {
+            func_8004D4C4(0x3C, 1);
+            func_8004B0D8(a);
+            g = (u8 *)&D_800BF870;
+            g[0x1D9] |= 4;
+            a[4] = 3;
+        }
+        break;
+        func_8007A624(a);
+        break;
+    case 3:
+        func_8007A624(a);
+        break;
+    }
+}
 
 void func_8012D8F4(void *arg0) {
     u16 temp_v0;
