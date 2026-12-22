@@ -17776,7 +17776,107 @@ void func_801383F0(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_80138784);
+void func_80138784(u8 *a) {
+    s32 k;
+    s32 d;
+
+    switch (a[6]) {
+    case 0:
+        a[7] = 0;
+        H(a, 0x40) = 0x3C;
+        a[6]++;
+    case 1:
+        if (func_80139040(a) == 0) {
+            H(a, 0x40) = 0x3C;
+            break;
+        }
+        if (--H(a, 0x40) != 0) break;
+        if (H(a, 0x6E) == -1) {
+            a[5] = 1;
+            a[6] = 0;
+            return;
+        }
+        a[6]++;
+        break;
+    case 2:
+        if (H(a, 0x6E) != -1) break;
+        a[5] = 1;
+        a[6] = 0;
+        return;
+    case 3:
+        a[7] = 0;
+        H(a, 0x40) = 0x5A;
+        a[6]++;
+    case 4:
+        if (func_80139040(a) != 0 || --H(a, 0x40) == 0) {
+            a[6] = 1;
+            H(a, 0x40) = 0x3C;
+        }
+        break;
+    }
+    switch (a[7]) {
+    case 0:
+        k = func_8009A450() & 0xF;
+        if (k < 7) {
+            H(a, 0x42) = 0x4B;
+            a[7]++;
+            if (func_8009A450() & 1) {
+                H(a, 0x44) = 0x1800;
+            } else {
+                H(a, 0x44) = 0x1000;
+            }
+            d = H(a, 0x32) - H(a, 0x7A);
+            if (d > 0xA0 || (d >= -0xA0 && (func_8009A450() & 1))) {
+                H(a, 0x44) = -H(a, 0x44);
+            }
+        } else if (k < 0xB) {
+            a[7] = 2;
+            func_80077C40(a, D_80149A50_096b, 2);
+        } else {
+            a[7] = 3;
+            H(a, 0x42) = 0x5A;
+            func_80077CFC(a, D_80149A50_096b, 1, 2);
+        }
+        break;
+    case 1:
+        W_bd21(a, 0x30) += H(a, 0x44) << 7;
+        if (H(a, 0x32) >= H(a, 0x7A) + 0x140) {
+            H(a, 0x32) = H(a, 0x7A) + 0x140;
+            H(a, 0x44) = -H(a, 0x44);
+        } else if (H(a, 0x32) <= H(a, 0x7A) - 0x140) {
+            H(a, 0x32) = H(a, 0x7A) - 0x140;
+            H(a, 0x44) = -H(a, 0x44);
+        }
+        if (--H(a, 0x42) != 0) break;
+        H(a, 0x42) = 0xF;
+        a[7] = 5;
+        break;
+    case 2:
+        if (H(a, 0x6A) != 1) break;
+        a[7] = 0;
+        func_80077CFC(a, D_80149A50_096b, 0, 2);
+        break;
+    case 3:
+        if (--H(a, 0x42) != 0) break;
+        func_80077CFC(a, D_80149A50_096b, 0, 4);
+        if ((func_8009A450() & 0xF) < 0xA) {
+            H(a, 0x6E) = 0;
+            a[7]++;
+        } else {
+            a[7] = 0;
+        }
+        break;
+    case 4:
+        if (func_80138E10(a) != 0) {
+            a[7] = 0;
+        }
+        break;
+    case 5:
+        if (--H(a, 0x42) != 0) break;
+        a[7] = 0;
+        break;
+    }
+}
 
 typedef struct { s16 x, y, z; } Vec_8b08;
 #define H_d43e(o) (*(s16 *)(a + (o)))
