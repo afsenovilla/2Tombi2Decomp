@@ -11938,7 +11938,104 @@ void f_UpdateSeaAnemoneIdleAttackSequence(u8 *a) {
     }
 }
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", f_UpdateSeaAnemoneTombaCaptureSequence);
+extern u8 D_800E7E81;
+s32 f_UpdateSeaAnemoneLinkedCaptureEffect(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+s16 f_MoveSeaAnemoneTargetTowardMouth();
+s32 func_80128BEC(u8 *a, s32 mode);
+static inline void cap6(u8 *p)
+{
+    H(p, 0x40) = 0x1E;
+    p[6]++;
+    f_StartSeaAnemoneAnimation(p, 2, 4, 3);
+}
+
+void f_UpdateSeaAnemoneTombaCaptureSequence(u8 *a) {
+    u8 *c;
+    s32 pad[4];
+
+    switch (a[6]) {
+    case 0:
+        H(a, 0x7E) = 1;
+        H(a, 0x40) = 0x1F;
+        func_80074590(0x94, 0, 0);
+        func_80074590(0x95, 0, 0);
+        P_721a(a, 0x14) = func_800310F4(0x505, 0);
+        c = P_721a(a, 0xCC);
+        f_UpdateSeaAnemoneLinkedCaptureEffect(a, (s16)(U(c, 0x2C) + U(a, 0x60)), (s16)(U(c, 0x30) + U(a, 0x62)), (s16)(U(c, 0x34) + U(a, 0x64)));
+        a[6]++;
+        break;
+    case 1:
+        f_UpdateSeaAnemoneAimAnimation(a, 0);
+        if (--H(a, 0x40) == 0) {
+            func_80074590(0x95, 0, 0);
+            H(a, 0x40) = 0x1F;
+        }
+        if (a[0x2B] == 3) {
+            f_RetireSeaAnemoneLinkedEffect(a);
+            H(a, 0x7E) = 2;
+            a[0x2B] = 0;
+            a[6] = 4;
+        } else if ((s16)func_80128BEC(a, 1) == 0) {
+            f_RetireSeaAnemoneLinkedEffect(a);
+            H(a, 0x6C) = 0xFF;
+            H(a, 0x7E) = 0;
+            a[6]++;
+            f_StartSeaAnemoneAnimation(a, 0x12, 4, 3);
+            f_SetSeaAnemoneMouthTargetOffset(a, 2);
+        } else {
+            f_MoveSeaAnemoneTargetTowardMouth(a, 0);
+        }
+        break;
+    case 2:
+        if (H(a, 0x6A) == 1) {
+            f_StartSeaAnemoneAnimation(a, 1, 4, 3);
+            a[6]++;
+        }
+        break;
+    case 3:
+        if (H(a, 0x6A) == 1) {
+            f_StartSeaAnemoneAnimation(a, 0, 2, 3);
+            H(a, 0x62) = 0x3C;
+            H(a, 0x60) = 0;
+            H(a, 0x64) = 0;
+            H(a, 0x6C) = 0xFF;
+            a[5] = 0;
+            a[6] = 0;
+        }
+        break;
+    case 4:
+        if (f_MoveSeaAnemoneTargetTowardMouth(a, 0) != 0) {
+            f_StartSeaAnemoneAnimation(a, 0x12, 4, 3);
+            H(a, 0x72) = 1;
+            H(a, 0x40) = 0xC;
+            a[6]++;
+        }
+        break;
+    case 5:
+        if (--H(a, 0x40) == 0) {
+            D_800E7E81 = 0;
+            H(a, 0x72) = 0;
+            func_80074590(8, 0x12, 0);
+            a[6]++;
+        }
+        break;
+    case 6:
+        if (H(a, 0x6A) == 1) {
+            cap6(a);
+        }
+        break;
+    case 7:
+        if (--H(a, 0x40) == 0) {
+            H(a, 0x62) = 0x3C;
+            H(a, 0x6C) = 0xFF;
+            H(a, 0x60) = 0;
+            H(a, 0x64) = 0;
+            a[5] = 0;
+            a[6] = 2;
+        }
+        break;
+    }
+}
 
 #define QH(p, o) (*(s16 *)((u8 *)(p) + (o)))
 s16 f_MoveSeaAnemoneTargetTowardMouth();
