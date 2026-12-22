@@ -8463,7 +8463,109 @@ void f_UpdateGhostStickerTriggerActor(void *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", func_8011ECB0);
+#define W(p,o) (*(s32 *)((u8 *)(p) + (o)))
+#define PART(a, i) (((u8 **)((a) + 0xC0))[i])
+static inline void setcam(s32 x, s32 y, s32 z) {
+    u8 *q = D_800E8008;
+    H(q, 0xA) = x;
+    H(q, 0x12) = z;
+    H(q, 0xE) = y;
+}
+static inline void drop(u8 *a, u8 *t, s32 y) {
+    y -= 0x320;
+    H(a, 0x36) = y;
+    H(t, 0x36) = y;
+}
+static inline void launch(u8 *a, u8 *t, s32 x, s32 y, s32 h, s32 z, s16 n) {
+    t[0x29] = 0;
+    H(a, 0x40) = n;
+    H(a, 0x48) = ((0x15C0 - x) << 8) / n;
+    H(a, 0x50) = -0x2000;
+    H(a, 0x4E) = 0x200;
+    { s32 k = -0x2043 - y; H(a, 0x4A) = ((k - h) << 8) / H(a, 0x40); }
+    H(a, 0x4C) = ((0xF9F - z) << 8) / H(a, 0x40);
+}
+
+s32 func_8011ECB0(u8 *a) {
+    u8 *t = D_800E7E80;
+    u8 *q; s32 px;
+
+    switch (a[6]) {
+    case 0:
+        if (D_800BF871 != 0) {
+            return 1;
+        }
+        {
+            a[6]++;
+            px = U(a, 0x36);
+            H(a, 0x60) = px;
+            drop(a, t, U(a, 0x36));
+        }
+        H(t, 0x32) = U(a, 0x32) - U(t, 0x84);
+        setcam(U(t, 0x2E), U(t, 0x32), U(t, 0x36));
+        break;
+    case 1:
+        if (D_800BF80F != 0) {
+            return 0;
+        }
+        H(a, 0x52) = 0;
+        a[6]++;
+        break;
+    case 2:
+        H(a, 0x52) += 2;
+        if (H(a, 0x52) > 0x20) {
+            H(a, 0x52) = 0x20;
+        }
+        H(a, 0x36) += U(a, 0x52);
+        if (H(a, 0x36) >= H(a, 0x60)) {
+            a[6]++;
+            H(a, 0x36) = U(a, 0x60);
+            func_80074590(0x9A, 0, 0);
+            t[4] = 4;
+            t[5] = 0x21;
+            t[6] = 0;
+            func_80054D14(t, 0x14, 4);
+            launch(a, t, H(t, 0x2E), H(t, 0x32), H(t, 0x84), H(t, 0x36), 0x20);
+        }
+        H(t, 0x36) = U(a, 0x36);
+        U(PART(a, 1), 0xC) -= H(a, 0x52) * 8;
+        U(PART(a, 2), 0xC) -= H(a, 0x52) * 8;
+        U(PART(a, 3), 0xC) -= H(a, 0x52) * 8;
+        U(PART(a, 4), 0xC) -= H(a, 0x52) * 8;
+        q = PART(a, 1);
+        if (H(q, 0xC) < -0xFFF) {
+            H(q, 0xC) = U(q, 0xC) & 0xFFF;
+            func_80074590(0x99, 0, 0);
+            return 0;
+        }
+        break;
+    case 3:
+        if (H(a, 0x50) > 0) {
+            a[6]++;
+        }
+    case 4:
+        W(t, 0x2C) += H(a, 0x48) << 8;
+        W(t, 0x30) += H(a, 0x4A) << 8;
+        W(t, 0x34) += H(a, 0x4C) << 8;
+        W(t, 0x30) += H(a, 0x50) << 8;
+        H(a, 0x50) += U(a, 0x4E);
+        if (--H(a, 0x40) == -1) {
+            a[6]++;
+            H(a, 0x40) = 6;
+            func_80054D14(t, 0x16, 5);
+        }
+        t[0x29] = 0;
+        break;
+    case 5:
+        if (--H(a, 0x40) == -1) {
+            D_1F800137_104c = 0;
+            a[0x29] = 0;
+            return 1;
+        }
+        return 0;
+    }
+    return 0;
+}
 
 s32 func_8011F0CC(u8 *a) {
     u8 *g = D_800E7E80;
