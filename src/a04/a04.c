@@ -9517,7 +9517,42 @@ s16 func_80125D5C(u8 *a, s16 anim, u32 k)
 
 INCLUDE_ASM("asm/a04/nonmatchings/a04", func_80125ECC);
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", func_801262F4);
+extern u8 D_801418F4[];
+
+s32 func_801262F4(u8 *a) {
+    s32 r = 0;
+    u8 *q = a + 0x60;
+    switch (a[7]) {
+    case 1:
+    case 2:
+    case 3:
+        break;
+    case 0:
+    default:
+        a[7] = D_801418F4[func_8009A450() & 0xF];
+        if (a[7] == 2) {
+            q[0x11] = 0x1D;
+        } else {
+            q[0x11] = 0x1E;
+        }
+        *(s16 *)(a + 0x40) = 0x2D;
+        inl_80127EF0(a, 0x1E, 8);
+        *(s16 *)(a + 0x4E) = 0;
+        break;
+    }
+    if (--*(s16 *)(a + 0x40) == -1) {
+        if (a[7] == 1) {
+            r = 1;
+        } else {
+            inl_80127EF0(a, q[0x11], 8);
+            *(s16 *)(a + 0x40) = 0x2D;
+            a[7] = 1;
+        }
+    }
+    *(u16 *)(a + 0x32) += 0x28;
+    func_80124A08(a);
+    return r;
+}
 
 INCLUDE_ASM("asm/a04/nonmatchings/a04", func_801264FC);
 
