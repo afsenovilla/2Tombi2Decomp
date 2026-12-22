@@ -1193,7 +1193,86 @@ void func_8010E420(void)
 
 INCLUDE_ASM("asm/a08/nonmatchings/a08", func_8010E4CC);
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_8010E7C0);
+void func_8010E7C0(u8 *a) {
+    u8 *b;
+    u8 **p;
+    s16 dx;
+    s16 dz;
+
+    p = D_1F800148;
+    for (D_1F800182 = *(u8 *)&D_1F800150_058c; D_1F800182 != 0;) {
+        b = *p;
+        D_1F800182--;
+        p++;
+        if (!(b[0] & 1)) continue;
+        switch (b[2]) {
+        case 3:
+            f_ResolveTombaInteractiveCylinderContact(a, b, *(s32 *)(b + 0xC0));
+            break;
+        case 14:
+        case 15:
+        case 57:
+            func_8001FAE0(a, b);
+            break;
+        case 12:
+            func_80020868(a, b);
+            break;
+        case 80:
+            if (func_8002311C(a, b) == 1) {
+                b[0x5F] = 3 - (a[0x5F] & 1);
+            }
+            break;
+        case 33:
+            func_8010CED8(a, b);
+            break;
+        case 77:
+            func_8010B9FC(a, b);
+            break;
+        case 31:
+            func_80023764(a, b);
+            break;
+        case 101:
+            func_8010A51C(a, b);
+            break;
+        case 79:
+            if (b[3] == 2) goto c24;
+        case 50:
+        case 89:
+            func_8001FC50(a, b);
+            break;
+        case 24:
+        c24:
+            func_80020B08(a, b);
+            break;
+        case 18:
+        case 78:
+        case 84:
+        case 88:
+            func_8002311C(a, b);
+            break;
+        case 82:
+            func_8010BDE4(a, b);
+            break;
+        case 103:
+            dx = HU(a,0x2E) - HU(b,0x2E);
+            dz = HU(a,0x36) - HU(b,0x36);
+            if ((func_80084080(dx * dx + dz * dz) & 0xFFFF) > H(a,0x80) + 0xC8) break;
+            if ((u16)(HU(a,0x84) + (HU(a,0x32) - HU(b,0x32) + 0x140)) > H(a,0x86) + 0x140) break;
+            b[0x29] = 1;
+            func_8001F830(a, b);
+            break;
+        case 86:
+            func_8010BF50(a, b, *(s32 *)(b + 0xC8));
+            break;
+        case 87:
+            func_8010C0BC(a, b);
+            break;
+        case 90:
+            func_8010D334(a, b);
+            break;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/a08/nonmatchings/a08", func_8010EA88);
 
