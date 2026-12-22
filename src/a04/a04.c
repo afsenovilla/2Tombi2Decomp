@@ -12466,7 +12466,82 @@ void func_80131848(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", f_UpdateThirdReadyOrNotKujaraActor);
+void f_UpdateThirdReadyOrNotKujaraActor(u8 *a) {
+    u8 *g;
+    s32 y;
+    switch (a[4]) {
+    case 0:
+        if (func_80130290(a)) {
+            a[0] = 1;
+            a[0x7B] = 0;
+            func_800416A8(a, -1, 0);
+            func_80041718(a, 0xE2, 0);
+            a[0x2A] = 3;
+            func_80041194(a, 0x50, 1, 0);
+            a[4]++;
+        }
+        break;
+    case 1:
+        f_TestKujaraRanchActorVisibleForApproxLocation(a);
+        if (a[5] == 1) {
+            func_80131848(a);
+        }
+        if (a[1] != 0) {
+            func_8004190C(a);
+            func_800518FC(a);
+        }
+        a[0x2B] = 0;
+        break;
+    case 2:
+        if (f_TestKujaraRanchActorVisibleForApproxLocation(a)) {
+            func_8004190C(a);
+            func_800518FC(a);
+        }
+        switch (a[5]) {
+        case 3:
+            func_80042354(1, 1);
+            g = D_800E7E80;
+            y = -0x20D0;
+            H(g, 0x2E) = 0x14C1;
+            H(g, 0x32) = y;
+            H(g, 0x36) = 0x3A3B;
+            a[0] = 9;
+            H(a, 0x2E) = 0x1473;
+            H(a, 0x32) = y;
+            H(a, 0x36) = 0x3B26;
+            H(a, 0x84) = 0x80;
+            H(a, 0x86) = 0xD0;
+            a[0xBE] = 1;
+            H(a, 0x4A) = 0;
+            H(a, 0x50) = 0x180;
+            func_8004130C(a, 0);
+            if (a[0x46] != 0x19) {
+                func_800416A8(a, -1, 0);
+                func_80041718(a, 0x19, 0);
+            }
+            a[4] = 1;
+            a[5] = 1;
+            a[6] = 0;
+            a[0xB] &= 0x3F;
+            break;
+        case 1:
+            if (a[6] == 0) {
+                H(a, 0x86) = 0x60;
+                H(a, 0x84) = 0;
+                if (a[0x46] != 0x15) {
+                    func_800416A8(a, 0xE, D_80144404);
+                    func_80041718(a, 0x15, 0);
+                }
+                a[6]++;
+            }
+            break;
+        }
+        break;
+    case 3:
+        func_8007A624(a);
+        break;
+    }
+}
 
 s32 func_80131D14(u8 *a) {
     switch (a[0x78]) {
