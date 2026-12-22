@@ -49,7 +49,56 @@ void func_8010637C(void)
 
 INCLUDE_ASM("asm/game/nonmatchings/game", func_80106478);
 
-INCLUDE_ASM("asm/game/nonmatchings/game", func_80106A24);
+typedef struct { u8 pad[0x48]; u16 a48, a4A, a4C, a4E; } St138;
+extern St138 *D_1F800138_c102;
+extern u8 D_1F80019D;
+extern u8 D_1F80019C;
+extern s32 D_1F800250;
+extern u16 D_800E7E68;
+
+void func_80106A24(void) {
+    switch (D_1F800138_c102->a4C) {
+    case 0:
+        func_80050894(0);
+        func_8001CF2C();
+        func_80075240();
+        func_8001CF00(1);
+        D_1F80019D = 0;
+        D_1F80019C = 0;
+        D_1F800250 = 0;
+        D_800E7E68 = 0;
+        D_1F800138_c102->a4E = 0;
+        D_1F800138_c102->a4C++;
+        break;
+    case 1:
+        if (func_80112660(0) != 0) {
+            D_1F800138_c102->a4C++;
+        } else if (D_1F800250 >= 0x466 && D_800E7E68 != 0) {
+            D_1F80019D = 1;
+        }
+        break;
+    case 2:
+        func_80075240();
+        func_8001CF00(1);
+        D_1F80019D = 0;
+        D_1F80019C = 0;
+        D_1F800250 = 0;
+        D_1F800138_c102->a4E = 0;
+        D_1F800138_c102->a4C++;
+        break;
+    case 3:
+        if (func_80112660(1) != 0) {
+            D_1F800138_c102->a4C++;
+        }
+        break;
+    case 4:
+        func_8001CF2C();
+        D_1F800138_c102->a4A = 4;
+        D_1F800138_c102->a4C = 0;
+        D_1F800138_c102->a4E = 0;
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/game/nonmatchings/game", func_80106B98);
 
@@ -121,8 +170,6 @@ void func_801070B4(void)
 extern u8 D_1F800136_8901;
 extern u16 D_1F80017C;
 typedef struct { u8 pad0[8]; s32 frames; } GameFrames;
-typedef struct { u8 pad[0x48]; u16 a48, a4A, a4C, a4E; } St138;
-extern St138 *D_1F800138_c102;
 /* func_80108B0C, inlined */
 static inline void inl_80108B0C(void)
 {
@@ -467,7 +514,6 @@ INCLUDE_ASM("asm/game/nonmatchings/game", func_80107F3C);
 INCLUDE_ASM("asm/game/nonmatchings/game", func_8010810C);
 
 extern u8 D_800BF808_cee0;
-extern u16 D_800E7E68;
 void func_801084F8(void)
 {
     u16 b;
