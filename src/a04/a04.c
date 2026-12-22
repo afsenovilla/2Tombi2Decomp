@@ -14227,7 +14227,90 @@ s32 f_AimBigIcePigIceProjectile(u8 *a) {
     return H(a, 0x66);
 }
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", f_UpdateBigIcePigProjectileAttack);
+static inline s32 pigchild(u8 *a)
+{
+    if (a[0xBF] == 0 || PP(a, 0x10) == 0) {
+        a[0xBF] = 0;
+        PP(a, 0x10) = 0;
+        func_80041768(a, 0, 8);
+        a[6] = 0;
+        a[5] = 0;
+        return 1;
+    }
+    return 0;
+}
+
+void f_UpdateBigIcePigProjectileAttack(u8 *a) {
+    s32 t;
+    switch (a[6]) {
+    case 0:
+        func_80041768(a, 3, 8);
+        a[6]++;
+        break;
+    case 1:
+        t = a[0x79];
+        if (t == 1) {
+            PP(a, 0x10) = (u8 *)f_SpawnBigIcePigIceProjectile(a, 0);
+            if (PP(a, 0x10) != 0) {
+                a[0xBF] = t;
+            } else {
+                a[0xBF] = 0;
+            }
+            a[6]++;
+        }
+        break;
+    case 2:
+        if (!pigchild(a)) {
+            if (PP(a, 0x10)[5] == 1) {
+                H(a, 0x40) = (func_8009A450() & 0xF) + 4;
+                a[6]++;
+            }
+        }
+        break;
+    case 3:
+        if (!pigchild(a)) {
+            if (--H(a, 0x40) == 0) {
+                func_80041768(a, 4, 8);
+                f_AimBigIcePigIceProjectile(a);
+                a[6]++;
+            }
+        }
+        break;
+    case 4:
+        if (!pigchild(a)) {
+            if (UH(PP(a, 0x38), 2) == H(a, 0x66)) {
+                PP(a, 0x10)[5] = 2;
+                a[0xBF] = 0;
+                PP(a, 0x10) = 0;
+                a[6]++;
+            }
+        }
+        break;
+    case 5:
+        if (D_800E7E80[0] != 1) {
+            func_80041768(a, 1, 4);
+            H(a, 0x40) = 0x3C;
+            a[6] = 1;
+            a[5] = 0;
+        } else if (a[0x79] == 1) {
+            H(a, 0x40) = 0x1E;
+            func_80041768(a, 0, 8);
+            a[6]++;
+        }
+        break;
+    case 6:
+        if (D_800E7E80[0] != 1) {
+            func_80041768(a, 1, 4);
+            H(a, 0x40) = 0x3C;
+            a[6] = 1;
+            a[5] = 0;
+        } else if (--H(a, 0x40) <= 0) {
+            a[6] = 0;
+            a[5] = 0;
+        }
+        break;
+    }
+}
 
 typedef struct { s32 x, y, z; } Vec80132FF4;
 void f_UpdateBigIcePigSpawnSequence(u8 *a) {
