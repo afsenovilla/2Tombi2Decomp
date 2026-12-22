@@ -126,7 +126,95 @@ void func_801094B8(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a0l/nonmatchings/a0l", f_UpdateEndingIllustrationTransition);
+extern u8 D_800BFA55;
+extern u8 *D_1F800138;
+void f_ResetEndingIllustrationState(void);
+static inline void fade(s32 c)
+{
+    c &= 0xFF;
+    func_8007E9C8((c << 16) | (c << 8) | c, 0, 1);
+}
+
+void f_UpdateEndingIllustrationTransition(u8 *a)
+{
+    u8 *p;
+    u8 *g;
+
+    switch (a[2]) {
+    case 0:
+        func_8005082C(0, 0, 0);
+        func_8001D71C(0xB);
+        D_800BFA55 = 0;
+        a[3] = 0;
+        a[2]++;
+        f_ResetEndingIllustrationState();
+        H(a, 0x6A) = 0x1F;
+        func_8007E9C8(0xFFFFFF, 0, 0);
+        break;
+    case 1:
+        switch (a[3]) {
+        case 0:
+            fade(H(a, 0x6A) << 3);
+            if (H(a, 0x6A) != 0) {
+                H(a, 0x6A)--;
+            }
+            if (f_UpdateEndingIllustrationPanels(0) != 0) {
+                H(a, 0x6A) = 0x1F;
+                a[3]++;
+            }
+            break;
+        case 1:
+            fade(-(H(a, 0x6A) << 3));
+            if (H(a, 0x6A) != 0) {
+                H(a, 0x6A)--;
+            }
+            f_UpdateEndingIllustrationPanels(0);
+            if (H(a, 0x6A) == 0) {
+                a[3]++;
+                f_ResetEndingIllustrationState();
+                H(a, 0x68) = 0x14;
+            }
+            break;
+        case 2:
+            if (--H(a, 0x68) == 0) {
+                H(a, 0x6A) = 0x1F;
+                a[3]++;
+            }
+            break;
+        case 3:
+            fade(H(a, 0x6A) << 3);
+            if (H(a, 0x6A) != 0) {
+                H(a, 0x6A)--;
+            }
+            if (f_UpdateEndingIllustrationPanels(1) != 0) {
+                H(a, 0x6A) = 0x1F;
+                a[3]++;
+            }
+            break;
+        case 4:
+            fade(-(H(a, 0x6A) << 3));
+            if (H(a, 0x6A) != 0) {
+                H(a, 0x6A)--;
+            }
+            f_UpdateEndingIllustrationPanels(1);
+            if (H(a, 0x6A) == 0) {
+                a[3]++;
+            }
+            break;
+        case 5:
+            p = D_1F800138;
+            H(p, 0x4A) = 1;
+            H(p, 0x4C) = 2;
+            H(p, 0x4E) = 6;
+            g = D_800BF808;
+            g[0x31] = 3;
+            H(g, 0x32) = 0x1501;
+            a[3]++;
+            break;
+        }
+        break;
+    }
+}
 
 #define H(p, o) (*(s16 *)((u8 *)(p) + (o)))
 #define U(p, o) (*(u16 *)((u8 *)(p) + (o)))
@@ -135,7 +223,6 @@ extern CamEnt D_80113D08[];
 extern CamEnt D_801131BC[];
 extern CamEnt D_80114EE4[];
 extern u8 D_800BF80F;
-extern u8 D_800BFA55;
 void f_UpdateEndingArea1CameraSequence(u8 *a)
 {
     u8 *g;
@@ -3793,7 +3880,6 @@ typedef struct {
 } MovieDef;
 extern MovieDef D_8011A6AC[];
 extern DecEnv D_1F800000;
-extern u8 *D_1F800138;
 extern u8 D_1F800135;
 extern u8 D_1F80019C;
 extern u8 D_1F80019D;
