@@ -10109,14 +10109,98 @@ s32 func_80124148(void) {
     return 1;
 }
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", func_8012415C);
+#define WW(p, o) (*(s32 *)((u8 *)(p) + (o)))
+extern u8 D_80143DC0[];
+extern u16 D_1F8001A2_7766;
+extern u8 D_80144F14[];
+
+void func_8012415C(u8 *a) {
+    u8 *p = a + 0x60;
+    u8 *t = D_800ECF58;
+    u16 v, w;
+    u8 k;
+    s32 r;
+    s32 one;
+    if (func_800519E0(a, 0x10, WW(t, 0x90), D_80143DC0) != 0) {
+        return;
+    }
+    WW(a, 0x3C) = WW(t, 0x94);
+    if (func_8004766C(a) == 0) {
+        a[4] = 3;
+        return;
+    }
+    func_80049674(a);
+    v = D_1F8001A0_6940;
+    w = D_1F8001A2_7766;
+    one = 1;
+    H(a, 0x54) = 0;
+    H(a, 0x56) = v;
+    H(a, 0x58) = w;
+    H(a, 0x60) = v;
+    p[4] = 0;
+    H(p, 2) = 0;
+    a[0] = one;
+    a[0x5F] = 0;
+    __asm__ volatile("");
+    a[0x1B] &= 0xBF;
+    __asm__ volatile("");
+    k = a[3];
+    if (k == 0x80) {
+        if (a[0x46] != 0) {
+            UH(p, 2) &= ~1;
+        } else {
+            UH(p, 2) |= 1;
+        }
+        p[0x10] = 0x46;
+        a[0] |= 8;
+        func_80077E20(a, 0x20, 0x30, 0xFF);
+        r = 0x501;
+    } else {
+        if ((u8)(k + 0x7F) < 2) {
+            if (k == 0x81) {
+                a[0] = 3;
+            } else {
+                a[0] = one;
+            }
+            if (a[0x46] != 0) {
+                UH(p, 2) |= 1;
+            } else {
+                UH(p, 2) &= ~1;
+            }
+            r = 0x10002;
+        } else {
+            func_80127E68(a);
+            r = 1;
+        }
+        p[0x10] = 0;
+    }
+    WW(a, 4) = r;
+    __asm__ volatile("");
+    p[6] = a[3];
+    a[0x46] = 0;
+    func_80077C40(a, D_80144F14, 0);
+    H(a, 0xBC) = 0x1000;
+    H(a, 0xBA) = 0x1000;
+    H(a, 0xB8) = 0x1000;
+    H(a, 0x80) = 0x38;
+    H(a, 0x82) = 0x70;
+    H(a, 0x84) = 0x8C;
+    H(a, 0x4E) = 0;
+    H(a, 0x50) = 0;
+    H(a, 0x86) = 0xF0;
+    H(p, 0x1C) = 0;
+    H(p, 0x1E) = 0;
+    WW(p, 0xC) = WW(PP(a, 0xFC), 0x40);
+    if (D_800BFE56 & 0x10) {
+        WW(PP(a, 0xFC), 0x40) = 0;
+    }
+}
 
 INCLUDE_ASM("asm/a04/nonmatchings/a04", func_80124394);
 
 INCLUDE_ASM("asm/a04/nonmatchings/a04", func_80124660);
 
 #define HU_e890(p, o) (*(u16 *)((u8 *)(p) + (o)))
-extern u16 D_1F8001A2_7766;
 extern u16 D_1F8001A6_3d2d;
 s32 func_80124A08(u8 *a) {
     u8 *q;
@@ -10299,7 +10383,6 @@ INCLUDE_ASM("asm/a04/nonmatchings/a04", func_80124F04);
 
 INCLUDE_ASM("asm/a04/nonmatchings/a04", func_80125600);
 
-extern u8 D_80144F14[];
 /* func_80127EF0, inlined */
 static inline void inl_80127EF0(u8 *a, s32 anim, s32 blend)
 {
