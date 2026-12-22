@@ -3057,7 +3057,6 @@ extern u8 D_8011CA30[];
 extern s16 *D_8011CA2C[];
 extern s16 D_800ED098;
 extern u8 D_800BF8FC;
-
 void func_80111074(u8 *a)
 {
     s32 st;
@@ -4534,7 +4533,6 @@ s32 f_BeginBerryNutsMinigameTransition(u8 *a)
 }
 
 #define P(p,o) (*(u8 **)((u8 *)(p) + (o)))
-
 s32 f_UpdateBerryNutsMinigameController(u8 *a)
 {
     u8 *g;

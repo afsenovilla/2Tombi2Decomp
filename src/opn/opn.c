@@ -511,7 +511,6 @@ extern s32 D_1F800080;
 extern s32 D_1F800084;
 extern s32 D_1F800088;
 #define UH(p, o) (*(u16 *)((u8 *)(p) + (o)))
-
 void func_8018B924(u8 *a) {
     u8 *b = D_80100690;
     u8 *g;
@@ -708,7 +707,6 @@ extern OpnSV D_1F8000C8;
 extern u8 D_8014E4EC[];
 extern u8 D_8018D378[];
 extern u8 D_800BF80F;
-
 void func_8018BF08(u8 *arg) {
     u8 *g = D_800E7E80;
     u8 *a = arg;

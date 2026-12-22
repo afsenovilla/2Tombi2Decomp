@@ -1187,3 +1187,30 @@ Pitfalls:
 - ratan2 (main) needs the gcc 2.7.2 + GNU as div expansion `div; bnez; nop; break 7` (a tools idea: a div-macro
   set-up in tools/cc.py).
 - Unsplit pairs: a0k func_8010CD70 + func_8010CF30 (jtbl_80109038), a02 func_8010CF30 into func_8010C8E4.
+
+## Round 34 forms (2026-12-22)
+
+Five Fable agents, ~15 minutes each in fact (they believed the clock ran slow: give agents a tool-call or
+function budget, not a `date -u` deadline), 22 functions. Recipes:
+- Start a scope with `tools/nearcopy.py PROGS --ratio 0.7 --near` (no install): 5 of a06's 8 matches came from its
+  drafts; cut a draft's header to the target file's own extern / alias names before install_c.
+- s16 constant locals stop gcc's constant reassociation (`s16 k = 50; ... + k` keeps `(b36 + 50) + a80`); flip a
+  comparison when two load registers are swapped; one temporary per check unless retail ties two checks.
+- Parameter copy after a global's initialiser (`u8 *g = D_...; u8 *a = arg;`) puts the global's `lui` before the
+  `move sN,a0`. `-0x80 - UH(p,2)` through an s32 local keeps `li v0,-128`. Struct vs scalar access is chosen per
+  access, not per symbol; an `lhu` re-read after an `sw` of a scratchpad global is `*(s16 *)&D`.
+- Block-scoped locals per use site share s-registers; function-scope ones cost a saved register and frame.
+- A call shared by all cases whose one copy sits in the last case: write it in every case (cross-jump); arms sharing
+  only the final `jal`: full call per arm, the arm keeping the `jal` last. `if (!c) f(a,K1,0); else f(a,K2,0);`.
+- Parts / child-slot loops keeping the 0xC0 offset: index a struct array member (`((T *)a)->ch[i]`) or assign
+  `q = a + i * 4` in the body; a stepped pointer folds the offset into the induction variable.
+- A "void" state machine whose exits keep `nop` delay slots and test v0 at the table head returns a value: declare
+  it s32, tail `return ((s32 (*)())callee)();`.
+- Loop counter from the switch value: `st = a[4]; switch (st) { case 0: for (i = st; ...)`.
+- Loop pass: the longer the loop (real insns, loophoist.py), the fewer constants hoisted; a non-hoisted invariant:
+  a variable set twice (`tp = base >> 4; tp |= u;`). Two stores to one stack slot survive only with a memory access
+  between them. Inlined `func_800329E0(6)`: one asm statement `addiu $10,$0,6; ctc2 $10,$27; addiu $10,$0,0; ctc2
+  $10,$28` with a `$10` clobber.
+- gcc merges adjacent cases 1-3 into a range node; extra empty cases make a jump table (drop them when retail has the
+  compare tree).
+Tool ideas: regswap kinds "literal -> s16 local", "comparison flip", "temporary single-set <-> shared".

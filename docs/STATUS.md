@@ -3,6 +3,15 @@
 Update this file whenever something lands or a task is decided. Newest first.
 The step-by-step plan is docs/ROADMAP.md (tick its boxes as steps land).
 
+## 2026-12-22 (3): thirty-fourth round (5 Fable agents, ~15 minutes each)
+
+22 functions: a05 6, a06 6 (incl. the ghost-sticker reward sequences 1 and 2), a07 3 (box-collision family
+func_8010A8F0 / ABE4 / B3F8; func_8010AFFC, B1E0, B6F4 should follow), a0k 2, opn 2 (its last), a0b, a0f, a0g 1 each.
+6482 / 7011 functions, 81.2 % of the bytes; clean full build 29 / 29 twice, all 22 commits link. Near misses (1-3
+words): a05 func_801316C4 1, func_8011BCB0 1, func_801274F8 3, func_8011C1D4 3; a0c func_80117AC8 1; a0b
+func_80116B50 2; main func_8004EB94 1, f_TryUseQuestItemOnConfiguredTarget 1; a06 func_80122EA0 4. Scratches in
+/tmp/r34/ (container only). Recipes: AGENTS.md "Round 34 forms".
+
 ## 2026-12-22 (2): thirty-third round (5 Fable agents, stopped by the account's 5-hour limit after ~8 minutes)
 
 17 functions: a04 6, a05 3, a0k 2, a06 / a09 / a0c / a0d / opn / boot 1 each (boot func_80011544, round 32's 1-word

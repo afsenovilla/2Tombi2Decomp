@@ -694,7 +694,6 @@ extern s32 D_1F800088;
 extern s32 D_1F80008C_f832;
 extern u8 *D_1F800084;
 extern u8 D_801422B0[];
-
 void func_8010C240(u8 *a, u8 *b) {
     u8 *c;
     s16 dx;
@@ -844,7 +843,6 @@ done:
 #define H_f12c(p, o) (*(s16 *)((u8 *)(p) + (o)))
 #define PARTS(a) (((struct { u8 pad[0xC0]; u8 *parts[16]; } *)(a))->parts)
 extern s16 D_1F800196;
-
 s32 func_8010C7F8(u8 *a, u8 *b, u8 *c)
 {
     s16 dz;
@@ -7297,7 +7295,6 @@ s32 func_8011CE70(s32 arg0) {
 extern u8 *func_8004CBD8();
 extern void f_HandleLaunchedTownActorChild();
 extern void func_800318A0();
-
 void func_8011CEDC(u8 *a)
 {
     s32 q;
@@ -9164,7 +9161,6 @@ extern void func_80040D68(u8 *, u8 *);
 extern void func_80077E7C(u8 *);
 extern s32 func_80041438(u8 *, s32, s32);
 extern void func_8004190C(u8 *);
-
 void f_RunGhostStickerMode1RewardSequence(u8 *a)
 {
     u8 *t = D_800E7E80;

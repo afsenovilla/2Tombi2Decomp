@@ -78,7 +78,6 @@ void func_8010A7FC(u8 *a)
 
 #define H(p, o) (*(s16 *)((u8 *)(p) + (o)))
 #define UH(p, o) (*(u16 *)((u8 *)(p) + (o)))
-
 void func_8010A8F0(u8 *a, u8 *b) {
     s32 t;
     if (b[0x5E] == 0) {
@@ -163,7 +162,6 @@ static inline s32 chk(u8 *a) {
     t = UH(a, 0x17E) & 0x200;
     return t != 0;
 }
-
 void func_8010ABE4(u8 *a, u8 *b) {
     s16 k; s32 k2;
     s32 v;

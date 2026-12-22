@@ -282,7 +282,6 @@ extern s32 func_80083E80();
 extern s32 func_80083F50();
 extern void func_80022C78();
 #define H_f12c(p, o) (*(s16 *)((u8 *)(p) + (o)))
-
 s32 func_80109ED8(u8 *a, u8 *b, u8 *c)
 {
     s16 dx, dz, dy, oy, hh;

@@ -2075,7 +2075,6 @@ void func_8010FF20(u8 *a)
 }
 
 #define S_c10a(p, o) (*(s16 *)((u8 *)(p) + (o)))
-
 void func_80110074(u8 *a, u8 *b, s32 c) {
     s16 ang;
     s32 v;
@@ -4611,7 +4610,6 @@ s32 func_801154F8(u8 *a)
 typedef struct { u8 *p; } G868;
 #define S_c10a(p, o) (*(s16 *)((u8 *)(p) + (o)))
 extern G868 D_800BF868_d2b1;
-
 s32 func_801155A4(u8 *a) {
     u8 *n;
     s16 *p;
@@ -7297,7 +7295,6 @@ void f_UpdateInteriorKujaraIdleBehavior(u8 *a)
 
 extern u8 D_8013E210[];
 extern u8 D_8013E1F8[];
-
 void f_RunKujaraDeliveryArrivalSequence(u8 *a) {
     s32 i;
     s32 m;
@@ -11986,7 +11983,6 @@ void func_8012E454(u8 *a)
 typedef struct { u8 pad[0xC0]; u8 *parts[1]; } AP;
 extern u8 D_8013F300[];
 extern u16 *D_8013F2E0[];
-
 void func_8012E918(u8 *a) {
     u16 *p;
     s32 i;
@@ -12425,7 +12421,6 @@ void f_UpdateSummitPhamAssemblyAmbientEffects(u8 *a)
 
 #define W48 (*(s32 *)(g + 0x48))
 extern s16 D_8013F34C[];
-
 void f_UpdateSummitPhamAssemblyProgress(u8 *a) {
     u8 *g;
     s32 n;

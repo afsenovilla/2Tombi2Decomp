@@ -838,7 +838,6 @@ extern u8 D_800BF81E;
 extern u16 D_1F800170;
 extern u16 D_1F800172;
 extern u16 D_1F800174;
-
 void func_8010B73C(u8 *a) {
     s16 hh;
     s32 x;

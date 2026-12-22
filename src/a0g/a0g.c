@@ -798,7 +798,6 @@ static inline s32 StepB(u8 *a, u8 *g)
     }
     return 0;
 }
-
 void func_8010ADC4(u8 *a)
 {
     u8 *s;
