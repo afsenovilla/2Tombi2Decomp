@@ -17085,7 +17085,108 @@ void f_UpdateDonglinStoryGuideQuestRole(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", f_RunDonglinQuestNpcOrbitMotion);
+extern u8 D_801494C8[];
+
+s32 f_RunDonglinQuestNpcOrbitMotion(u8 *a) {
+    u8 *tbl;
+    s32 d;
+    s16 e;
+    s16 k;
+
+    switch (a[7]) {
+    case 0:
+        H(a, 0x44) = 0;
+        H(a, 0x4E) = 0;
+        H(a, 0x40) = 0;
+        a[7]++;
+        func_80074590(6, 3, -0x14);
+    case 1:
+        H(a, 0x44) += 8;
+        if (H(a, 0x44) > 0x80) {
+            H(a, 0x44) = 0x80;
+        }
+        H(a, 0x4E) -= H(a, 0x44);
+        if (H(a, 0x4E) < 0) {
+            if (++H(a, 0x40) >= 6) {
+                a[0xBF]++;
+                if (a[0x47] == 1) {
+                    a[0x5E] = 0;
+                } else {
+                    a[0x5E] = 1;
+                }
+            }
+            a[7]++;
+            if (H(a, 0x40) >= 3) {
+                func_80074590(6, 3, -0x14);
+            }
+        }
+        break;
+    case 2:
+        H(a, 0x44) -= 8;
+        if (H(a, 0x44) < 0) {
+            H(a, 0x44) = 0;
+            a[7]++;
+        }
+        H(a, 0x4E) -= H(a, 0x44);
+        if (a[0xBF] != 0) {
+            if (a[0xBF] >= 4) {
+                a[0xBF] = 0;
+                a[7] = 0;
+                return 1;
+            }
+            a[0xBF]++;
+        }
+        break;
+    case 3:
+        H(a, 0x44) += 8;
+        if (H(a, 0x44) > 0x80) {
+            H(a, 0x44) = 0x80;
+        }
+        H(a, 0x4E) += H(a, 0x44);
+        if (H(a, 0x4E) > 0) {
+            a[7]++;
+            if (H(a, 0x40) >= 3) {
+                func_80074590(6, 3, -0x14);
+            }
+        }
+        break;
+    case 4:
+        H(a, 0x44) -= 8;
+        if (H(a, 0x44) < 0) {
+            H(a, 0x44) = 0;
+            a[7] = 1;
+        }
+        H(a, 0x4E) += H(a, 0x44);
+        break;
+    }
+    if (a[0x47] != 0) {
+        H(a, 0x58) = U(a, 0x4E);
+        H(a, 0x2E) = U(a, 0x48);
+        H(a, 0x32) = U(a, 0x4A);
+        W_d1fb(a, 0x2C) += (func_80083E80(H(a, 0x58)) * 3) << 12;
+        W_d1fb(a, 0x30) += (func_80083F50(H(a, 0x58)) * 3) << 12;
+    } else {
+        H(a, 0x58) = U(a, 0x4E);
+        H(a, 0x2E) = U(a, 0x48);
+        H(a, 0x32) = U(a, 0x4A);
+        W_d1fb(a, 0x2C) += (func_80083E80(-H(a, 0x58)) * 3) << 12;
+        W_d1fb(a, 0x30) += (func_80083F50(-H(a, 0x58)) * 3) << 12;
+    }
+    tbl = D_801494C8;
+    e = abs(H(a, 0x58));
+    if (e >= 0xE2) {
+        k = 3;
+    } else if (e >= 0x97) {
+        k = 2;
+    } else {
+        k = e >= 0x4C;
+    }
+    if (H(a, 0x58) < 0) {
+        k = 0xF - k;
+    }
+    func_80041768(a, tbl[k], 4);
+    return 0;
+}
 
 extern s32 D_800ECF68_ca3b;
 extern u8 D_80017FE8[];
