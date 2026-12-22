@@ -2622,7 +2622,113 @@ INCLUDE_ASM("asm/a07/nonmatchings/a07", func_80110A30);
 
 INCLUDE_ASM("asm/a07/nonmatchings/a07", func_801110F8);
 
-INCLUDE_ASM("asm/a07/nonmatchings/a07", f_UpdateCircusRestrictedTombaActionState);
+extern u16 D_1F800170;
+
+void f_UpdateCircusRestrictedTombaActionState(u8 *a) {
+    u8 *o;
+    if ((D_800ECF54 & D_1F800170) || (a[0x174] & 0x30)) {
+        a[0x165] = 1;
+    } else {
+        a[0x165] = 0;
+    }
+    switch (a[5]) {
+    case 0x0:
+        func_8010FC30(a);
+        if (D_1F800137 != 0 && a[5] == 0) {
+            a[0] = 3;
+            D_800BF80E = 1;
+            a[4] = 4;
+            D_1F800166_e9f9 = 0;
+            D_1F800190_19b8 = 0;
+        }
+        break;
+    case 0x1:
+        func_8010FF78(a);
+        break;
+    case 0x2:
+        func_801103D8(a);
+        if (D_1F800137 != 0 && a[5] == 2) {
+            a[0] = 3;
+            D_800BF80E = 1;
+            a[4] = 4;
+            D_1F800166_e9f9 = 0;
+            D_1F800190_19b8 = 0;
+        }
+        break;
+    case 0x3:
+        func_80110258(a);
+        break;
+    case 0x4:
+        o = *(u8 **)(a + 0x10);
+        switch (a[6]) {
+        case 0:
+            o[0x2B] = 1;
+            a[6]++;
+            D_800BF80E = 1;
+        case 1:
+            func_80076D68(a);
+            if (D_1F800137 == 0) {
+                D_800BF80E = 0;
+                a[0x180] = 0x14;
+                a[4] = 1;
+                a[5] = 0;
+                a[6] = 0;
+                a[7] = 0;
+                func_80054D14(a, 2, 6);
+            }
+            break;
+        }
+        if (D_1F800137 != 0) {
+            a[0] = 3;
+            a[4] = 4;
+            D_1F800166_e9f9 = 0;
+            D_1F800190_19b8 = 0;
+        }
+        break;
+    case 0x6:
+        func_80110A30(a);
+        break;
+    case 0x7:
+        func_801110F8(a);
+        break;
+    case 0x11:
+        func_8005F2F0(a);
+        break;
+    case 0x12:
+        func_80110850(a);
+        if (D_1F800137 != 0) {
+            a[0] = 3;
+            a[4] = 4;
+            D_1F800166_e9f9 = 0;
+            D_1F800190_19b8 = 0;
+        }
+        break;
+    case 0x38:
+        func_8010E244(a);
+        break;
+    case 0x39:
+        func_8010E448(a);
+        break;
+    case 0x3A:
+        func_800624B4(a);
+        break;
+    case 0x1B:
+        func_80061A7C(a);
+        break;
+    case 0x1F:
+        func_8010E864(a);
+        break;
+    case 0x29:
+        func_8010F28C(a);
+        if (D_1F800137 != 0) {
+            a[0] = 3;
+            a[4] = 4;
+            D_1F800166_e9f9 = 0;
+            D_1F800190_19b8 = 0;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/a07/nonmatchings/a07", f_UpdateCircusTombaActionState);
 
