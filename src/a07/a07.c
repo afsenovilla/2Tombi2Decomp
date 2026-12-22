@@ -5084,13 +5084,82 @@ u8 *f_SpawnWellLidLinkedActor(void *a0)
 
 INCLUDE_ASM("asm/a07/nonmatchings/a07", f_UpdateCircusSeesawLaunchedActorSequence);
 
-INCLUDE_ASM("asm/a07/nonmatchings/a07", f_UpdateCircusSeesawLaunchedActorAfterGear);
+#define WW(p, o) (*(s32 *)((u8 *)(p) + (o)))
+extern u8 D_800BF9D6;
+extern u16 D_8013306A[];
+
+void f_UpdateCircusSeesawLaunchedActorAfterGear(u8 *a) {
+    s16 dx;
+    s16 dz;
+    s16 d;
+    s32 t;
+    func_8007778C(a);
+    switch (a[5]) {
+    case 0:
+        if (D_800BF9D6 == 8) {
+            func_80074590(0x82, 0xF, 0);
+            func_8003116C(1, a + 0x2C, -0x14);
+            H(a, 0x36) = 0x2EB8;
+            H(a, 0x58) = 0x400;
+            H(a, 0x50) = -0x1800;
+            a[5]++;
+        }
+        break;
+    case 1:
+        H(a, 0x50) += 0x380;
+        if (H(a, 0x50) > 0x1800) {
+            H(a, 0x50) = 0x1800;
+        }
+        if (H(a, 0x2E) < 0x1741) {
+            UH(a, 0x2E) += 2;
+        }
+        WW(a, 0x30) += H(a, 0x50) << 8;
+        UH(a, 0x56) += 0x80;
+        if (H(a, 0x32) >= -0xCD0) {
+            PP(a, 0x14)[5] = 1;
+            H(a, 0x2E) = 0x1740;
+            H(a, 0x32) = -0xCD0;
+            H(a, 0x56) = 0x4B0;
+            H(a, 0x58) = 0;
+            H(a, 0x40) = 0;
+            a[5]++;
+        }
+        func_8006CBA8(a + 0x2C);
+        break;
+    case 2:
+        H(a, 0x40)++;
+        if (H(a, 0x40) >= 0x1E) {
+            H(a, 0x40) = 0x3C;
+            dz = D_8013306A[2] - UH(a, 0x36);
+            dx = D_8013306A[0] - UH(a, 0x2E);
+            H(a, 0x56) = -func_80085690(dz, dx);
+            H(a, 0x48) = func_80083F50(H(a, 0x56)) >> 4;
+            H(a, 0x4C) = -func_80083E80(H(a, 0x56)) >> 4;
+            d = func_80084080(dx * dx + dz * dz);
+            t = D_8013306A[1] - UH(a, 0x32);
+            H(a, 0x4A) = -func_80083E80(-func_80085690((s16)t, d)) >> 4;
+            H(a, 0x44) = 0x1800;
+            func_80041718(a, 1, 4);
+            a[5]++;
+        }
+        break;
+    case 3:
+        WW(a, 0x2C) += H(a, 0x48) * H(a, 0x44);
+        WW(a, 0x34) += H(a, 0x4C) * H(a, 0x44);
+        WW(a, 0x30) += H(a, 0x4A) * H(a, 0x44);
+        if (--H(a, 0x40) == 0) {
+            a[4] = 3;
+        } else if ((D_1F80017C & 7) == 0) {
+            func_80074590(0x2D, 0x14, -0x50);
+        }
+        break;
+    }
+}
 
 extern u8 D_800ECF58[];
 extern u8 D_80131C10[];
 extern u8 D_8014106C[];
 extern u8 D_800A3D18_ed09[];
-extern u8 D_800BF9D6;
 u8 *func_8012B3FC(void *a0);
 void f_UpdateCircusSeesawLaunchedActor(u8 *a)
 {
