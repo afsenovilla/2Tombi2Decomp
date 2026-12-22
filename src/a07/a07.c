@@ -4351,7 +4351,67 @@ void f_UpdateCircusSeesawLaunchedActor(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a07/nonmatchings/a07", func_80119070);
+void func_80119070(u8 *a) {
+    s32 t;
+    switch (a[4]) {
+    case 0:
+        t = D_800ECF80_d353;
+        a[0xD] = 0;
+        a[0xB] = 0x10;
+        H(a, 0x5A) = 0;
+        a[8] = 0;
+        *(s32 *)(a + 0x3C) = t;
+        func_80077B38(a, D_8013FF68, 9);
+        H(a, 0x2E) = 0x1589;
+        H(a, 0x32) = -0xCC9;
+        H(a, 0x5C) = 0;
+        a[0x47] = 0;
+        H(a, 0x54) = 0;
+        H(a, 0x56) = 0;
+        H(a, 0x58) = 0;
+        H(a, 0x36) = 0x275B;
+        a[4]++;
+    case 1:
+        a[1] = 1;
+        func_80077B5C(a);
+        switch (a[5]) {
+        case 0:
+            switch (a[6]) {
+            case 1:
+                func_80077B38(a, D_8013FF68, 8);
+                a[6]++;
+                break;
+            case 3:
+                func_80077B38(a, D_8013FF68, 9);
+                a[6]++;
+                break;
+            case 5:
+                H(a, 0x40) = 0xF;
+                H(a, 0x42) = 0;
+                a[6] = 0;
+                a[5]++;
+                break;
+            }
+            break;
+        case 2:
+            func_801192F0(a);
+            if (a[6] == 0) {
+                func_801193DC(a);
+                a[6]++;
+            }
+        case 1:
+            func_8011926C(a);
+            break;
+        }
+        break;
+    case 2:
+        a[4] = 3;
+        break;
+    case 3:
+        func_8007A624(a);
+        break;
+    }
+}
 
 void func_8011926C(u8 *a)
 {
