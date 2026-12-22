@@ -1447,7 +1447,145 @@ void func_8010E814(u8 *a, u8 *b)
 
 INCLUDE_ASM("asm/a04/nonmatchings/a04", func_8010E9AC);
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", func_8010EDB0);
+#define HIT(x) ((x)[0x5F] = func_80077768((s16)D_1F80009C_baed, *(s16 *)((x) + 0x60), 1) + 2)
+
+static inline s32 hit3(u8 *a, u8 *b, s32 n) {
+    if (func_80023A04(a, b, n) < 0) {
+        return 0;
+    }
+    HIT(a);
+    return 1;
+}
+
+void func_8010EDB0(void) {
+    u8 **l;
+    u8 **m;
+    u8 *a;
+    u8 *b;
+    s32 r;
+
+    u8 n = D_1F800144;
+    D_1F800183 = n;
+    if (n >= 2) {
+        l = D_1F80013C;
+        D_1F800183 = n - 1;
+        while (D_1F800183 != 0) {
+            a = *l++;
+            if (a[0] != 2 && a[0] != 7) {
+                D_1F800182_5650 = D_1F800183;
+                m = l;
+                while (D_1F800182_5650 != 0) {
+                    b = *m;
+                    D_1F800182_5650--;
+                    m++;
+                    if (b[0] != 2 && b[0] != 7) {
+                        switch (a[2]) {
+                        case 0x27:
+                            if (b[2] == 0x30) {
+                                func_8010E554(a, b);
+                            }
+                            break;
+                        case 0x30:
+                            if (b[2] == 0x27) {
+                                func_8010E554(b, a);
+                            }
+                            break;
+                        case 0x1C:
+                            if (b[2] == 0x2A) {
+                                r = func_80023A04(a, b, 1);
+                                if (r >= 0) {
+                                    if (r == 0) {
+                                        HIT(a);
+                                    } else if (r == 2) {
+                                        a[0x29] = 1;
+                                    }
+                                }
+                            }
+                            break;
+                        case 0x2A:
+                            if (b[2] == 0x1C) {
+                                r = func_80023A04(b, a, 1);
+                                if (r >= 0) {
+                                    if (r == 0) {
+                                        HIT(b);
+                                    } else if (r == 2) {
+                                        b[0x29] = 1;
+                                    }
+                                }
+                            }
+                            break;
+                        case 0x1B:
+                            if (b[2] == 0x29) {
+                                hit3(a, b, 3);
+                            } else if (b[2] == 0x1B) {
+                                if (hit3(a, b, 3)) {
+                                    b[0x5F] = a[0x5F];
+                                }
+                            } else if (b[2] == 0x11) {
+                                hit3(a, b, 3);
+                            } else if (b[2] == 8) {
+                                hit3(a, b, 3);
+                            }
+                            break;
+                        case 0x11:
+                            if (b[2] == 0x1B) {
+                                hit3(b, a, 3);
+                            } else if (b[2] == 0x29) {
+                                if (func_80023A04(b, a, 4) == 2) {
+                                    b[0x29] = 1;
+                                }
+                            }
+                            break;
+                        case 0x29:
+                            switch (b[2]) {
+                            case 0x1B:
+                                hit3(b, a, 3);
+                                break;
+                            case 0x11:
+                            case 8:
+                                if (func_80023A04(a, b, 4) == 2) {
+                                    a[0x29] = 1;
+                                }
+                                break;
+                            }
+                            break;
+                        case 8:
+                            switch (b[2]) {
+                            case 0xD:
+                                if (a[0] == 5) {
+                                    func_8010E554(b, a);
+                                } else if (func_80023A04(b, a, 0) == 2) {
+                                    b[0x29] = 1;
+                                }
+                                break;
+                            case 0x1B:
+                                hit3(b, a, 3);
+                                break;
+                            case 0x29:
+                                if (func_80023A04(b, a, 4) == 2) {
+                                    b[0x29] = 1;
+                                }
+                                break;
+                            }
+                            break;
+                        case 0xD:
+                            if (b[2] == 8) {
+                                if (b[0] == 5) {
+                                    func_8010E554(a, b);
+                                } else if (func_80023A04(a, b, 0) == 2) {
+                                    a[0x29] = 1;
+                                }
+                            }
+                            break;
+                        }
+                    }
+                }
+            }
+            D_1F800183--;
+        }
+    }
+}
+
 
 INCLUDE_ASM("asm/a04/nonmatchings/a04", func_8010F1CC);
 
