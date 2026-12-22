@@ -13956,7 +13956,75 @@ void f_RunKujaraWashingTargetCompletionSequence(u8 *a) {
     }
 }
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", f_UpdateKujaraWashingTargetBehavior);
+extern u16 D_8013F218[][2];
+extern s16 D_8013F208[];
+
+void f_UpdateKujaraWashingTargetBehavior(u8 *a) {
+    s32 one = 1;
+    s32 st = a[5];
+    s32 n = D_800BF9CA;
+    s32 t;
+    switch (st) {
+    case 0:
+        a[5] = one;
+        if (n != 0) {
+            if (a[3] < 2 || a[3] == 3) {
+                { s32 x = (n + 3) << 8; H(a, 0x4A) = (((n + 3) << 9) + x) >> 1; }
+                H(a, 0x62) = 0x168;
+            } else {
+                H(a, 0x4A) = (n + 3) << 9;
+                H(a, 0x62) = 0x1E0;
+            }
+            H(a, 0x64) = (H(a, 0x62) << 8) / H(a, 0x4A);
+            H(a, 0x42) = 0;
+            H(a, 0xE) = 0;
+            a[0x47] = 1;
+            if (n >= 6) {
+                n = 5;
+            }
+            H(a, 0x40) = D_8013F218[n][0] * U(a, 0x64);
+        }
+        a[0x5E] = 1;
+        func_80051B04(W(a, 0xC8), 0xC, 6);
+        break;
+    case 1:
+        if (a[0x2B] != 0) {
+            a[5] = 2;
+            a[0] = 2;
+            a[6] = 0;
+            a[7] = 0;
+            D_800BF854 = a[3];
+            func_80074590(0x85, 0, 0);
+        } else if (n != 0) {
+            f_UpdateKujaraWashingTargetOscillation(a);
+            f_UpdateKujaraWashingTargetAnimation(a);
+        }
+        break;
+    case 2:
+        f_RunKujaraWashingTargetCompletionSequence(a);
+        switch (a[7]) {
+        case 0:
+            a[7] = one;
+            H(a, 0x40) = st;
+            a[0x5E] = 0;
+            break;
+        case 1:
+            if (--H(a, 0x40) == 0) {
+                func_80051B04(W(a, 0xC8), 0xC, D_8013F208[H(a, 0xE)]);
+                if (++H(a, 0xE) == 3) {
+                    H(a, 0xE) = 0;
+                    a[7]++;
+                } else {
+                    H(a, 0x40) = st;
+                }
+            }
+            break;
+        case 2:
+            break;
+        }
+        break;
+    }
+}
 
 extern G5 D_8013F1E8[];
 extern s32 D_800BF858;
@@ -14031,7 +14099,6 @@ void f_UpdateKujaraWashingTargetActor(u8 *a) {
     }
 }
 
-extern s16 D_8013F208[];
 void func_8012D5B8(u8 *a)
 {
     switch (a[7]) {
