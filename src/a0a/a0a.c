@@ -331,7 +331,46 @@ void func_8010A234(void)
     }
 }
 
-INCLUDE_ASM("asm/a0a/nonmatchings/a0a", func_8010A3D8);
+typedef struct { u8 pad[0x158]; u8 *f158; } St7E80_158;
+extern St7E80_158 D_800E7E80_b350;
+
+void func_8010A3D8(void)
+{
+    u8 *a;
+    u8 **p;
+    u8 *b;
+    u8 k;
+    if (D_1F800150_058c == 0) {
+        return;
+    }
+    a = D_800F2738;
+    if (a == NULL) {
+        return;
+    }
+    for (; a != NULL; a = *(u8 **)(a + 0x24)) {
+        if ((a[0] & 1) && a[0x2B] == 0) {
+            p = D_1F800148;
+            D_1F800182 = D_1F800150;
+            while (D_1F800182 != 0) {
+                b = *p;
+                D_1F800182--;
+                p++;
+                if (b[0] & 1) {
+                    switch (b[2]) {
+                    case 18:
+                        func_800216B4(a, b, 0);
+                    case 23:
+                        k = a[2];
+                        if ((k == 0 || b != D_800E7E80_b350.f158) && b[0x47] != 2 && (k != 0 || b != D_800E7E80_b350.f158)) {
+                            func_80020F7C(a, b, *(s32 *)(b + 0xC0), 0x1200);
+                        }
+                        break;
+                    }
+                }
+            }
+        }
+    }
+}
 
 extern u8 D_800E7E80[];
 static inline void inl_list_8010A554(u8 *a)
