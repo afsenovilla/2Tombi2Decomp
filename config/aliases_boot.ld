@@ -35,6 +35,7 @@ MDEC_in = 0x8001F49C;
 MDEC_in_sync = 0x8001F5B8;
 MDEC_out_sync = 0x8001F64C;
 MDEC_status = 0x8001F6E0;
+D_800253E4_8d75 = 0x800253E4;
 _interruptReg = 0x800254A4;
 _rootCounter0 = 0x800254A8;
 _interruptMasks = 0x800254AC;

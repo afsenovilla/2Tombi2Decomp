@@ -10,7 +10,33 @@ INCLUDE_ASM("asm/boot/nonmatchings/boot", func_8001138C);
 
 INCLUDE_ASM("asm/boot/nonmatchings/boot", func_80011544);
 
-INCLUDE_ASM("asm/boot/nonmatchings/boot", func_80011654);
+typedef struct { s32 base; } G654;
+typedef struct {
+    s32 p0, p4, p8, pC, p10, p14;
+    s16 w18, w1A; s32 pad1C; s16 w20, w22; s32 pad24; s32 p28;
+    s16 w2C, w2E, w30, w32; s32 p34;
+} B654;
+extern G654 D_800253E4_8d75;
+
+void func_80011654(B654 *a, s16 x, s16 y, s16 w, s16 h) {
+    s32 base = D_800253E4_8d75.base;
+    a->p0 = base;
+    a->p4 = base + 0xA000;
+    a->p8 = 0;
+    a->pC = base + 0x14000;
+    a->p10 = base + 0x16000;
+    a->p14 = 0;
+    a->w18 = x;
+    a->w1A = y;
+    a->w20 = w;
+    a->w22 = h;
+    a->p28 = 0;
+    a->w2C = x;
+    a->w2E = y;
+    a->w30 = 0x10;
+    a->w32 = 0xF0;
+    a->p34 = 0;
+}
 
 extern s32 D_800253E4;
 void func_800116CC(s32 arg0, M2C_UNK arg1) {
