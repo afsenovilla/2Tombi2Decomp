@@ -4020,7 +4020,112 @@ s32 func_80115978(u8 *a, u8 *b) {
     return 0;
 }
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", func_80115AFC);
+typedef struct { s16 x, y, z, pad; } SV;
+#define HS(p, o) (*(s16 *)((u8 *)(p) + (o)))
+#define HU_e890(p, o) (*(u16 *)((u8 *)(p) + (o)))
+extern u8 D_80140378[];
+extern u8 D_80140370[];
+extern SV D_1F8000C0_d117;
+extern SV D_1F8000C8;
+extern s32 func_8003116C();
+extern s32 func_8009A450();
+extern void func_800844C0();
+
+void func_80115AFC(u8 *a, u8 *b) {
+    s16 v[6];
+    s16 d;
+    s16 t;
+    s32 r;
+
+    if (D_800BFE56 & 0x10) {
+        if (a[0x2B] != 0) {
+            a[0x2B]--;
+        }
+        switch (a[5]) {
+        case 0:
+            r = func_80115708(a, b);
+            if (r == 0) {
+                break;
+            }
+            a[5] = r;
+            if (r == 2) {
+                HS(a, 0xE) = 10;
+                break;
+            }
+            d = abs(HS(b, 0x44));
+            if (d > 0x3800) {
+                d = 0x3800;
+            }
+            HS(a, 0xE) = D_80140378[d >> 11];
+            if (d > 0x800) {
+                a[6] = 0;
+                break;
+            }
+            a[6] = 1;
+            break;
+        case 1:
+        case 3:
+            if (--HS(a, 0xE) == 0 || (a[6] != 0 && (abs(HS(b, 0x44)) > 0x800 || b[0x145] != 0))) {
+                a[5] = 0;
+            }
+            break;
+        case 2:
+            if (--HS(a, 0xE) == 0) {
+                a[5] = 0;
+            }
+            break;
+        case 4:
+            a[5] = 0;
+            break;
+        }
+        return;
+    }
+    switch (a[5]) {
+    case 0:
+        t = abs(HS(b, 0x44));
+        d = t;
+        if (b[0x145] != 0 || t >= 0x800) {
+            if (func_80115978(a, b)) {
+                a[5] = 1;
+                if (t > 0x3800) {
+                    d = 0x3800;
+                }
+                HS(a, 0xE) = D_80140370[d >> 11];
+            }
+        }
+        break;
+    case 1:
+        if (--HS(a, 0xE) == 0) {
+            a[5] = 0;
+        }
+        break;
+    }
+    switch (a[6]) {
+    case 0:
+        a[7] = 0;
+        a[6]++;
+        break;
+    case 1:
+        if ((b[5] == 0 && b[6] < 3) || b[5] == 1) {
+            D_1F8000C0_d117.x = 0x46;
+            D_1F8000C0_d117.y = -0x14;
+            D_1F8000C0_d117.z = 0;
+            func_800844C0(*(u8 **)(b + 0xC4) + 0x18, &D_1F8000C0_d117, &D_1F8000C8);
+            v[1] = HU_e890(*(u8 **)(b + 0xC4), 0x2C) + D_1F8000C8.x;
+            v[3] = HU_e890(*(u8 **)(b + 0xC4), 0x30) + D_1F8000C8.y;
+            v[5] = HU_e890(*(u8 **)(b + 0xC4), 0x34) + D_1F8000C8.z;
+            func_8003116C(0x50B, v, -0x14);
+            a[7] = (func_8009A450() & 0x1F) + 0x1E;
+            a[6]++;
+        }
+        break;
+    case 2:
+        if (--a[7] == 0) {
+            a[6]--;
+        }
+        break;
+    }
+}
 
 extern s8 D_1F800138[];
 extern s8 D_1F80019B[];
@@ -6275,7 +6380,6 @@ void func_8011A554(void *arg0) {
 typedef struct { s32 x, y, z; } V181;
 extern u8 D_800BFA00;
 extern u8 *D_800BF860;
-extern s32 func_8003116C();
 void func_8011A6C4(u8 *a) {
     V181 v;
     u8 *r;
@@ -6690,7 +6794,6 @@ void func_8011B22C(u8 *a) {
     }
 }
 
-extern s32 func_8009A450();
 void func_8011B27C(u8 *a) {
     s16 v[6];
     u8 *e;
@@ -6976,15 +7079,11 @@ void func_8011B958(u8 *a) {
     }
 }
 
-typedef struct { s16 x, y, z, pad; } SV;
 extern void func_80077B38();
 extern u8 *f_SpawnSnowFireflyActor();
-extern void func_800844C0();
 extern s32 func_80083E80(s32);
 extern s32 func_8007A624();
 extern u32 D_800ECF80_19c1;
-extern SV D_1F8000C0_d117;
-extern SV D_1F8000C8;
 #define UH(p, o) (*(u16 *)((u8 *)(p) + (o)))
 void func_8011BB48(u8 *a)
 {
