@@ -4809,7 +4809,185 @@ void f_RunBerryNutsHostSpoonHandoffDialogue(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a0k/nonmatchings/a0k", f_UpdateBerryNutsHostDialogue);
+extern u8 D_8011CDC0[];
+extern u8 D_8011D0F0[];
+extern u8 g_BerryNutsHostFirstVisitSequenceScript[];
+extern u8 g_BerryNutsHostReturnSequenceScript[];
+extern u8 g_BerryNutsHostPostHarvestDialogueScript[];
+extern u8 g_BerryNutsHostHighScoreDialogueScript[];
+extern u8 g_BerryNutsHostIncompleteEventDialogueScript[];
+extern u8 g_BerryNutsHostCompletedEventDialogueScript[];
+
+void f_UpdateBerryNutsHostDialogue(u8 *a)
+{
+    switch (a[5]) {
+        case 0:
+            switch (a[6]) {
+            case 0:
+                if (a[0x2B] == 3) {
+                    a[6] = 1;
+                    func_80042354(1, 3);
+                }
+                break;
+            case 1:
+                a[6] = 2;
+                func_80040CDC(a, D_8001B4DC, D_8011CDC0);
+                a[0x70] = 1;
+                break;
+            case 2:
+                func_80041098(a);
+                if (a[0x70] == 0xFF) {
+                    a[5] = 1;
+                    a[6] = 0;
+                    func_80042310();
+                }
+                break;
+            }
+            break;
+        case 1:
+            switch (a[6]) {
+            case 0:
+                if (a[0x2B] == 3) {
+                    a[6] = 1;
+                    func_80042354(1, 3);
+                }
+                break;
+            case 1:
+                a[6] = 2;
+                if (D_800BFA28 == 0) {
+                    func_80040CDC(a, D_8001B4DC, g_BerryNutsHostFirstVisitSequenceScript);
+                } else {
+                    func_80040CDC(a, D_8001B4DC, g_BerryNutsHostReturnSequenceScript);
+                }
+                a[0x70] = 1;
+                break;
+            case 2:
+                func_80041098(a);
+                break;
+            }
+            break;
+        case 2:
+            f_RunBerryNutsHostPreGameDialogue(a);
+            break;
+        case 3:
+            switch (a[6]) {
+            case 0:
+                if (D_800BF80F == 0) {
+                    a[6] = 1;
+                    func_80042354(1, 3);
+                }
+                break;
+            case 1:
+                a[6] = 2;
+                func_80040CDC(a, D_8001B4DC, D_8011D0F0);
+                a[0x70] = 1;
+                break;
+            case 2:
+                func_80041098(a);
+                if (a[0x70] == 0xFF) {
+                    a[5] = 1;
+                    a[6] = 0;
+                    func_80042310();
+                }
+                break;
+            }
+            break;
+        case 4:
+            f_RunBerryNutsHostSpoonHandoffDialogue(a);
+            break;
+        case 5:
+            switch (a[6]) {
+            case 0:
+                if (a[0x2B] == 3) {
+                    a[6] = 1;
+                    func_80042354(1, 3);
+                }
+                break;
+            case 1:
+                a[6] = 2;
+                func_80040CDC(a, D_8001B4DC, g_BerryNutsHostPostHarvestDialogueScript);
+                a[0x70] = 1;
+                break;
+            case 2:
+                func_80041098(a);
+                break;
+            }
+            break;
+        case 6:
+            switch (a[6]) {
+            case 0:
+                if (D_800BF80F == 0) {
+                    a[6] = 1;
+                    func_80042354(1, 3);
+                }
+                break;
+            case 1:
+                a[6] = 2;
+                func_80040CDC(a, D_8001B4DC, g_BerryNutsHostHighScoreDialogueScript);
+                a[0x70] = 1;
+                break;
+            case 2:
+                func_80041098(a);
+                if (a[0x70] == 0xFF) {
+                    a[5] = 5;
+                    a[6] = 0;
+                    func_80042310();
+                }
+                break;
+            }
+            break;
+        case 7:
+            switch (a[6]) {
+            case 0:
+                if (D_800BF80F == 0) {
+                    a[6] = 1;
+                    func_80042354(1, 3);
+                }
+                break;
+            case 1:
+                a[6] = 2;
+                func_80040CDC(a, D_8001B4DC, g_BerryNutsHostIncompleteEventDialogueScript);
+                a[0x70] = 1;
+                break;
+            case 2:
+                func_80041098(a);
+                if (a[0x70] == 0xFF) {
+                    a[5] = 5;
+                    a[6] = 0;
+                    func_80042310();
+                }
+                break;
+            }
+            break;
+        case 8:
+            switch (a[6]) {
+            case 0:
+                if (D_800BF80F == 0) {
+                    a[6] = 1;
+                    func_80042354(1, 3);
+                }
+                break;
+            case 1:
+                a[6] = 2;
+                func_80040CDC(a, D_8001B4DC, g_BerryNutsHostCompletedEventDialogueScript);
+                a[0x70] = 1;
+                break;
+            case 2:
+                func_80041098(a);
+                if (a[0x70] == 0xFF) {
+                    a[5] = 5;
+                    a[6] = 0;
+                    func_80042310();
+                }
+                break;
+            }
+            break;
+        case 99:
+            f_UpdateBerryNutsMinigameController(a);
+            a[1] = 0;
+            break;
+    }
+}
 
 extern u8 g_TinyMouseNpcMode6DialogueScript[];
 extern u8 g_TinyMouseNpcMode6SpecialSequenceScript[];
