@@ -8569,7 +8569,47 @@ void f_SpawnKujaraRanchPlacementReward(u8 *a) {
     }
 }
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", func_8011FA5C);
+typedef struct { s16 xl, x, yl, y, zl, z; } P3;
+#define HU_e890(p, o) (*(u16 *)((u8 *)(p) + (o)))
+
+void func_8011FA5C(u8 *a) {
+    P3 p;
+    u16 t;
+    switch (a[6]) {
+    case 0:
+        a[6]++;
+        f_SpawnKujaraRanchPlacementReward(a);
+        func_80074590(0x87, 0, 0);
+        if (a[3] == 6) {
+            p.x = HU_e890(a, 0x2E);
+            p.y = HU_e890(a, 0x32);
+            p.z = HU_e890(a, 0x36);
+            func_8003116C(0x506, &p, -0x64);
+            p.z = HU_e890(a, 0x36) - 0xC8;
+            func_8003116C(0x506, &p, -0x64);
+            p.z = HU_e890(a, 0x36) + 0xC8;
+            func_8003116C(0x506, &p, -0x64);
+        } else {
+            func_8003116C(0x506, a + 0x2C, -0x50);
+        }
+    case 1:
+        if (a[3] == 6) {
+            t = D_1F80017C_0fe7;
+            if (!(t & 3)) {
+                p.x = HU_e890(a, 0x2E);
+                p.y = HU_e890(a, 0x32) - 0xC8;
+                p.z = HU_e890(a, 0x36) + ((t & 0xC) << 5) - 0xC0;
+                func_8003116C(0x504, &p, -0x64);
+            }
+        }
+        HU_e890(*(u8 **)(a + 0xC0), 0x3A) -= 0x100;
+        if (HU_e890(*(u8 **)(a + 0xC0), 0x3A) <= 0x100) {
+            a[4] = 3;
+        }
+        break;
+    }
+    func_80051844(a);
+}
 
 INCLUDE_ASM("asm/a04/nonmatchings/a04", func_8011FBD4);
 
