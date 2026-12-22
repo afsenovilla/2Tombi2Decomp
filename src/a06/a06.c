@@ -16450,7 +16450,63 @@ s32 f_RunRockCrabBalanceCameraSequence(u8 *a)
     return 0;
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", f_RunTreasureHouseTransitionFadeSequence);
+extern u8 D_8014994C[];
+
+s32 f_RunTreasureHouseTransitionFadeSequence(u8 *a)
+{
+    s32 c;
+
+    switch (a[0x78]) {
+    case 0:
+        H(a, 0x40) = 0;
+        a[0x78]++;
+    case 1:
+    case 3:
+        H(a, 0x40) += 0x40;
+        if (H(a, 0x40) >= 0x80) {
+            a[0x78]++;
+        }
+        break;
+    case 2:
+        H(a, 0x40) -= 0x40;
+        if (H(a, 0x40) == 0) {
+            a[0x78]++;
+        }
+        break;
+    case 4:
+        H(a, 0x40) -= 0x40;
+        if (H(a, 0x40) == 0) {
+            a[0x78]++;
+            D_800BFA22 = 0x2B;
+        }
+        break;
+    case 5:
+        H(a, 0x40) += 0x10;
+        if (H(a, 0x40) >= 0x100) {
+            H(a, 0x40) = 0xFF;
+            H(a, 0x42) = 0x1E;
+            a[0x78]++;
+            D_800E8008[0x64] = 7;
+            func_8006CBD0(D_800E8008, D_8014994C);
+        }
+        break;
+    case 6:
+        H(a, 0x42)--;
+        if (H(a, 0x42) == -1) {
+            a[0x78]++;
+        }
+        break;
+    case 7:
+        H(a, 0x40) -= 0x10;
+        if (H(a, 0x40) <= 0) {
+            return 1;
+        }
+        break;
+    }
+    c = a[0x40];
+    func_8007E9C8((c << 16) | (c << 8) | c, 1, 4);
+    return 0;
+}
 
 extern u8 D_800BFAE5;
 extern u8 D_80149990[];
