@@ -284,7 +284,93 @@ void func_8010B1F8(u8 *a) {
     }
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_8010B334);
+#define UH(p, o) (*(u16 *)((u8 *)(p) + (o)))
+extern u16 D_800BFE56;
+extern u8 D_1F80027B_3a5a;
+extern u16 D_801422A0[];
+
+void func_8010B334(u8 *a) {
+    s8 *g;
+    s32 k;
+    s32 i;
+    u16 w;
+
+    if (a[0] == 6) {
+        return;
+    }
+    g = D_800BF808;
+    if (g[5] != 0) {
+        return;
+    }
+    if (D_1F800253 == 2) {
+        H(a, 0x6A) = -0x7700;
+    }
+    if (!(UH(a, 0x17E) & 0x200)) {
+        func_8010B1F8(a);
+    }
+    k = UH(a, 0x6A) & 0xF00;
+    if (!(UH(a, 0x6A) & 0x8000)) {
+        return;
+    }
+    g[0x16] = 0;
+    if (k == 0x100 || k == 0x200) {
+        if (a[5] == 0x18) {
+            return;
+        }
+        if (a[4] >= 2) {
+            return;
+        }
+        if ((D_800BFE56 & 0x40) && (UH(a, 0x17E) & 0x100)) {
+            if (a[0x181] != 0) {
+                return;
+            }
+            if (a[0x146] == 4 && D_1F80027B_3a5a != 0) {
+                return;
+            }
+            if (a[5] == 6) {
+                H(a, 0x6A) = 0;
+                a[5] = 0x32;
+                a[0x149] = (a[0x149] & 1) | 2;
+            } else {
+                a[5] = 0x1D;
+                a[6] = 0;
+            }
+            a[4] = 1;
+            a[0x16A] = 0;
+            a[7] = 0;
+            if (a[0x144] == 1) {
+                a[0x144] = 0;
+            }
+            return;
+        }
+        a[0] = 3;
+        a[4] = 2;
+        a[5] = 4;
+        a[6] = 0;
+        a[7] = 0;
+    } else if (k == 0x700) {
+        a[0] = 3;
+        H(a, 0x6A) = 0;
+        a[4] = 2;
+        a[5] = 5;
+        a[6] = 0;
+        a[7] = 0;
+    } else if (k == 0x900) {
+        a[5] = 3;
+        H(a, 0x6A) = 0;
+        a[4] = 2;
+        a[6] = 0;
+        a[7] = 0;
+        a[0] |= 4;
+        i = H(a, 0x36) >= 0x3A98;
+        H(a, 0x7A) = D_801422A0[i * 4];
+        H(a, 0x7C) = D_801422A0[i * 4 + 1];
+        H(a, 0x7E) = D_801422A0[i * 4 + 2];
+        w = D_801422A0[i * 4 + 3];
+        a[0x2A] = w >> 8;
+        a[0x147] = w & 1;
+    }
+}
 
 extern u8 D_800BF808_1760[];
 extern u8 D_800BF80F;
@@ -3779,7 +3865,6 @@ typedef struct {
 typedef struct {
     s16 x, y, w, h;
 } RanchRect;
-extern u16 D_800BFE56;
 extern u8 D_800BF873;
 extern RanchAnim D_80142F50[];
 extern RanchAnim D_80142A5C[];
