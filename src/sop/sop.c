@@ -1002,10 +1002,52 @@ s32 func_8010B078(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/sop/nonmatchings/sop", func_8010B11C);
+#define S(p, o) (*(s16 *)((u8 *)(p) + (o)))
+#define U(p, o) (*(u16 *)((u8 *)(p) + (o)))
+#define W(p, o) (*(s32 *)((u8 *)(p) + (o)))
+extern u8 D_8001B860[];
+
+s32 func_8010B11C(u8 *a) {
+    s32 r;
+    switch (a[6]) {
+    case 0:
+        a[6] = 1;
+        S(a, 0x4E) = 0;
+        U(a, 0x90) = U(a, 0x2E);
+        U(a, 0x92) = U(a, 0x32);
+        U(a, 0x94) = U(a, 0x36);
+    case 1:
+        U(a, 0xB8) += 0x80;
+        U(a, 0xBA) += 0x80;
+        U(a, 0xBC) += 0x80;
+        if (U(a, 0xB8) >= 0x1000) {
+            a[6]++;
+        }
+    case 2:
+        U(a, 0x2E) = U(a, 0x90);
+        U(a, 0x32) = U(a, 0x92);
+        U(a, 0x36) = U(a, 0x94);
+        W(a, 0x2C) += func_80083F50(S(a, 0x4E)) * 0xA00;
+        r = func_80083E80(S(a, 0x4E));
+        W(a, 0x34) += r * 0xA00;
+        U(a, 0x32) -= 2;
+        U(a, 0x36) -= 1;
+        U(a, 0x94) -= 1;
+        S(a, 0x56) = func_80085690(S(a, 0x36) - S(a, 0x94), S(a, 0x90) - S(a, 0x2E));
+        U(a, 0x4E) += 0x80;
+        if (S(a, 0x4E) >= 0x1C00) {
+            a[6]++;
+        }
+        break;
+    case 3:
+        a[6] = 0;
+        func_80077C40(a, D_8001B860, 2);
+        return 1;
+    }
+    return 0;
+}
 
 extern u8 D_800A4BC8[];
-extern u8 D_8001B860[];
 extern u8 D_8010CAB8[];
 void func_8010B2D4(u8 *a)
 {
@@ -1084,7 +1126,7 @@ void func_8010B4E0(u8 *a)
 {
     switch (a[5]) {
     case 0:
-        if (func_8010B11C() != 0) {
+        if (((s32 (*)())func_8010B11C)() != 0) {
             a[5]++;
             func_80040CDC(a, D_8001B860, D_8010CAB8);
             a[0x70] = 1;
