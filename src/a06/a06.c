@@ -2842,7 +2842,72 @@ void func_80113E3C(u8 *a) {
     }
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_8011403C);
+typedef struct { s16 p0, x, p1, y, p2, z; } FV;
+extern u16 D_1F80019E_7f82;
+extern s16 D_1F8001A4_f18c;
+
+s32 func_8011403C(u8 *a, u8 *b) {
+    FV v;
+
+    switch ((UH(b, 0x6A) >> 8) & 0xF) {
+    case 1:
+        v.x = UH(a, 0x2E);
+        v.y = D_1F80019E_7f82;
+        v.z = UH(a, 0x36);
+        if (b[0x145] != 0) {
+            func_800312D4(0x704, &v, -0xA);
+            v.y += 0x50;
+            func_800312D4(0x709, &v, -0xA);
+            func_80074590(7, 0, 0);
+            return 2;
+        }
+        func_800312D4(8, &v, -0x50);
+        return 1;
+    case 2:
+        if (func_800489E4(a, H(a, 0x32)) != 0) {
+            if (H(b, 0x32) + H(b, 0x84) - D_1F8001A4_f18c < 0x15) {
+                return 4;
+            }
+            v.x = UH(a, 0x2E);
+            v.y = D_1F8001A4_f18c;
+            v.z = UH(a, 0x36);
+            func_800312D4(0x704, &v, -0xA);
+            if ((s16)__builtin_abs(H(b, 0x44)) > 0x1000) {
+                v.x = UH(a, 0x2E);
+                v.y = D_1F8001A4_f18c;
+                v.z = UH(a, 0x36);
+                func_800312D4(8, &v, -0x50);
+            }
+            return 3;
+        }
+        break;
+    case 8:
+        if (D_1F800137 != 0) {
+            return 0;
+        }
+        if (a[0x2B] != 0) {
+            return 0;
+        }
+        if (__builtin_abs(H(b, 0x44)) < 0xC11) {
+            return 0;
+        }
+        if (func_8009A450() & 0xF) {
+            return 0;
+        }
+        if (b[0x61] != 0) {
+            return 0;
+        }
+        v.x = UH(b, 0x2E);
+        v.y = UH(b, 0x32) + UH(b, 0x62);
+        v.z = UH(b, 0x36);
+        f_SpawnDonglinSnowFireflyActor(&v, 2, 0);
+        a[0x2B] = 0xB4;
+        break;
+    default:
+        return 0;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/a06/nonmatchings/a06", func_80114294);
 
@@ -13441,7 +13506,6 @@ void func_80132D84(u8 *a)
 }
 
 extern s16 D_800E7EB2;
-extern s16 D_1F8001A4_f18c;
 extern u16 D_1F800162_b816;
 
 s32 func_80132ED0(u8 *a) {
