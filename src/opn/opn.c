@@ -501,7 +501,143 @@ void func_8018AC84(u8 *a, u8 *b)
     }
 }
 
-INCLUDE_ASM("asm/opn/nonmatchings/opn", func_8018B924);
+typedef struct { s32 x, y, z; } OpnV;
+typedef struct { s32 v; } OpnW;
+typedef struct { s16 lo; s16 hi; } OpnF;
+typedef struct { s16 x, y, z; } OpnSV;
+extern u8 D_800E7E80[];
+extern OpnSV D_1F8000C0;
+extern s32 D_1F800080;
+extern s32 D_1F800084;
+extern s32 D_1F800088;
+#define UH(p, o) (*(u16 *)((u8 *)(p) + (o)))
+
+void func_8018B924(u8 *a) {
+    u8 *b = D_80100690;
+    u8 *g;
+    s32 t;
+
+    switch (a[2]) {
+    case 0:
+        H(b, 0x60) = 0;
+        H(b, 0x62) = 0;
+        H(b, 0x64) = 0;
+        H(b, 0x66) = 0;
+        H(b, 0x68) = 0;
+        W(a, 0x48) = 0;
+        W(a, 0x44) = 0;
+        H(b, 0x72) = 0;
+        H(b, 0x74) = 0;
+        H(b, 0x76) = 0;
+        H(b, 0x78) = 0;
+        H(b, 0x7A) = 0;
+        W(b, 0x34) = 0;
+        a[3] = 0;
+        a[2]++;
+        {
+            OpnCam *c = &D_1F8000D0;
+            g = D_800E7E80;
+            c->at[0].hi = H(g, 0x2E);
+            c->at[1].hi = H(g, 0x32) - 0x118;
+            c->at[2].hi = H(g, 0x36);
+        }
+        H(a, 0x4A) = 0xC00;
+        H(a, 0x46) = 0;
+        func_8018AB78(a, b);
+        H(b, 0x6A) = H(b, 0x66);
+        H(b, 0x6C) = H(b, 0x68);
+        H(a, 0x68) = 0x1E;
+        break;
+    case 1:
+        func_8018AC84(a, b);
+        break;
+    }
+    H(b, 0x62) += 0x103F;
+    t = func_80083E80(H(b, 0x62));
+    {
+    u8 *sp = (u8 *)&D_1F8000D0;
+    ((OpnV *)sp)->y += t << 5;
+    if (H(b, 0x60) != 0) {
+        H(b, 0x64) += 0x107F;
+        W(b, 0x34) = func_80083E80(H(b, 0x64)) << 7;
+        H(sp, 0x24) = H(b, 0x36);
+    } else {
+        H(b, 0x64) = 0;
+        H(sp, 0x24) = 0;
+    }
+    }
+    switch (H(b, 0x74)) {
+    case 0:
+        H(b, 0x60) -= 0x180;
+        if (H(b, 0x60) < 0) {
+            H(b, 0x60) = 0;
+        }
+        break;
+    case 1:
+        H(b, 0x60) += 0x40;
+        if (H(b, 0x60) > 0x2000) {
+            H(b, 0x60) = 0x2000;
+        }
+        break;
+    case 2:
+    case 3:
+    case 6:
+    case 7:
+        if (H(b, 0x60) > 0x1000) {
+            H(b, 0x60) -= 0xE0;
+            if (H(b, 0x60) < 0x1000) {
+                H(b, 0x60) = 0x1000;
+            }
+        } else {
+            H(b, 0x60) += 0x100;
+            if (H(b, 0x60) > 0x1000) {
+                H(b, 0x60) = 0x1000;
+            }
+        }
+        break;
+    case 4:
+        break;
+    case 5:
+        H(b, 0x60) -= 0x280;
+        if (H(b, 0x60) < 0) {
+            H(b, 0x60) = 0;
+        }
+        break;
+    }
+    {
+    s32 s2, s1, s0;
+    s2 = (func_80083E80(H(b, 0x6C)) * H(b, 0x60)) >> 4;
+    s0 = (func_80083F50(H(b, 0x6C)) * H(b, 0x60)) >> 12;
+    s1 = (func_80083F50(H(b, 0x6A)) * s0) >> 4;
+    t = func_80083E80(H(b, 0x6A)) * s0;
+    {
+    u8 *sp = (u8 *)&D_1F8000D0;
+    u8 *m;
+    W(sp, 4) += s2;
+    W(sp, 8) += s1;
+    *(s32 *)&D_1F8000D0 -= t >> 4;
+    H(sp, 0x22) = H(a, 0x4A);
+    H(sp, 0x20) = H(a, 0x46);
+    m = sp + 0x28;
+    func_80051794(m);
+    func_800851F0(sp + 0x20, m);
+    D_1F8000C0.x = -H(sp, 2);
+    D_1F8000C0.y = -H(sp, 6);
+    D_1F8000C0.z = -H(sp, 0xA);
+    func_80084470(m, &D_1F8000C0, sp + 0x3C);
+    W(sp, 0x44) -= H(b, 0x76);
+    H(sp, 0x18) = H(sp, 0x34);
+    H(sp, 0x1A) = H(sp, 0x36);
+    H(sp, 0x1C) = H(sp, 0x38);
+    D_1F800080 = (H(sp, 0x18) * -H(sp, 0x1E)) >> 12;
+    D_1F800084 = (H(sp, 0x1A) * -H(sp, 0x1E)) >> 12;
+    D_1F800088 = (H(sp, 0x1C) * -H(sp, 0x1E)) >> 12;
+    ((OpnF *)(sp + 0xE - 2))->hi = ((OpnF *)(sp + 2 - 2))->hi + *(s16 *)&D_1F800080;
+    ((OpnF *)(sp + 0x12 - 2))->hi = ((OpnF *)(sp + 6 - 2))->hi + *(s16 *)&D_1F800084;
+    ((OpnF *)(sp + 0x16 - 2))->hi = ((OpnF *)(sp + 0xA - 2))->hi + *(s16 *)&D_1F800088;
+    }
+    }
+}
 
 extern u16 D_1F80017C;
 void func_8018BD30(u8 *a)
@@ -539,7 +675,6 @@ void func_8018BD30(u8 *a)
 extern u8 D_800BF80E;
 extern s32 D_1F800184;
 extern u8 D_800BF89C;
-extern u8 D_800E7E80[];
 void func_8018BE40(u8 *a)
 {
     u8 *t;
