@@ -3698,10 +3698,78 @@ void func_80115534(u8 *a, u8 *b)
     H(a, 0x32) += (func_80083F50(H(a, 0x58)) * H(a, 0x64)) >> 12;
 }
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", func_80115708);
-
-extern s16 D_1F8001A4_f18c;
 extern u16 D_1F80019E;
+extern s16 D_1F8001A4_f18c;
+
+s32 func_80115708(u8 *a, u8 *b) {
+    s16 v[6];
+    s32 t;
+    switch ((UH(b, 0x6A) >> 8) & 0xF) {
+    case 0:
+    case 3:
+        t = H(b, 0x6A);
+        if (t & 0xF000) {
+            return 0;
+        }
+        if (t == 0) {
+            break;
+        }
+        if (D_1F800137_104c != 0) {
+            return 0;
+        }
+        if (a[0x2B] != 0) {
+            return 0;
+        }
+        if (abs(H(b, 0x44)) < 0xC11) {
+            return 0;
+        }
+        if (func_8009A450() & 0xF0) {
+            return 0;
+        }
+        if (b[0x61] != 0) {
+            return 0;
+        }
+        v[1] = H(b, 0x2E);
+        v[3] = H(b, 0x32) + UH(b, 0x62);
+        v[5] = H(b, 0x36);
+        f_SpawnSnowFireflyActor(v, 2, 0);
+        a[0x2B] = 0xB4;
+        break;
+    case 1:
+        v[1] = H(a, 0x2E);
+        v[3] = D_1F80019E;
+        v[5] = H(a, 0x36);
+        if (b[0x145] != 0) {
+            func_800312D4(0x515, v, -0xA);
+            v[3] += 0x50;
+            func_800312D4(0x514, v, -0xA);
+            func_80074590(7, 0, 0);
+            return 2;
+        }
+        func_8003116C(8, v, -0x50);
+        return 1;
+    case 2:
+        if (func_800489E4(a, H(a, 0x32)) == 0) {
+            break;
+        }
+        if (H(b, 0x32) + H(b, 0x84) - D_1F8001A4_f18c < 0x15) {
+            return 4;
+        }
+        v[1] = H(a, 0x2E);
+        v[3] = D_1F8001A4_f18c;
+        v[5] = H(a, 0x36);
+        func_800312D4(0x515, v, -0xA);
+        if ((s16)abs(H(b, 0x44)) > 0x1000) {
+            v[1] = H(a, 0x2E);
+            v[3] = D_1F8001A4_f18c;
+            v[5] = H(a, 0x36);
+            func_8003116C(8, v, -0x50);
+        }
+        return 3;
+    }
+    return 0;
+}
+
 u8 *f_SpawnSnowFireflyActor();
 
 s32 func_80115978(u8 *a, u8 *b) {
