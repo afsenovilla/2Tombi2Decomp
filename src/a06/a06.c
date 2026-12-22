@@ -9120,7 +9120,115 @@ void f_RunGhostStickerMode1RewardSequence(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", f_RunGhostStickerMode2RewardSequence);
+void f_RunGhostStickerMode2RewardSequence(u8 *a)
+{
+    u8 *t = D_800E7E80;
+    u8 *c = D_800E8008;
+
+    switch (a[5]) {
+    case 0:
+        if (a[0x29] != 0 && t[0x29] != 0 && t[0x17B] == 0) {
+            if (D_800BF89E & 0x200) {
+                a[5]++;
+                func_80042354(1, 2);
+                func_80054198(t);
+                t[4] = 4;
+                t[5] = 0x21;
+                t[6] = 0;
+                func_80054D14(t, 2, 4);
+            }
+            func_80040B48(0x7C);
+        }
+        break;
+    case 1:
+        a[5]++;
+        c[0x64] = 1;
+        *(s16 *)(c + 0x6E) = 0x80;
+        *(s16 *)(c + 0x70) = -0x400;
+        *(s16 *)(c + 0x6C) = D_801003F8 * 5;
+        func_8006CBA8(a + 0x2C);
+        break;
+    case 2:
+        if (c[0x66] == 3 && func_80041438(t, *(s16 *)(t + 0x140), 0x100) != 0) {
+            *(s16 *)(a + 0x40) = 0x18;
+            *(s16 *)(a + 0x44) = 0;
+            a[5]++;
+        }
+        break;
+    case 3:
+        if (--*(s16 *)(a + 0x40) == 0) {
+            a[5]++;
+        } else {
+            *(s32 *)(t + 0x2C) += *(s16 *)(t + 0x48) * *(s16 *)(a + 0x44);
+            *(s32 *)(t + 0x34) += *(s16 *)(t + 0x4C) * *(s16 *)(a + 0x44);
+            if (*(s16 *)(a + 0x44) < 0x2000) {
+                *(s16 *)(a + 0x44) += 0x200;
+            }
+        }
+        break;
+    case 4:
+        if (!(D_800BF858 & 2)) {
+            if (D_800BFB20 == 0) {
+                *(s16 *)(a + 0x68) = 0x6C;
+                a[5]++;
+            } else {
+                a[5] += 2;
+            }
+            {
+                u8 *s = (u8 *)D_800BF808;
+                *(s32 *)(s + 0x50) |= 2;
+            }
+        } else {
+            a[5] += 3;
+        }
+        break;
+    case 5:
+        if (func_8004A3D4(a) != 0) {
+            a[5] += 2;
+        }
+        break;
+    case 6:
+        if (func_80049E54(a, 1) != 0) {
+            a[7] = 0;
+            a[5]++;
+        }
+        break;
+    case 7:
+        if (func_80041438(t, (s16)(*(s16 *)(t + 0x140) + 0x800), 0x100) != 0) {
+            *(s16 *)(a + 0x40) = 0x1E;
+            *(s16 *)(a + 0x44) = 0x1A00;
+            *(s16 *)(a + 0x4A) = -0x1800;
+            *(s16 *)(a + 0x50) = 0x1C0;
+            a[5]++;
+            func_80054D14(t, 0x69, 0);
+        }
+        break;
+    case 8:
+        if (*(s16 *)(a + 0x4A) > 0) {
+            t[5] = 0x22;
+            a[5]++;
+        }
+    case 9:
+        if (--*(s16 *)(a + 0x40) == 0) {
+            a[5]++;
+            c[0x64] = 6;
+            func_80054D14(t, 2, 0);
+            func_80040C00(0x7C);
+        } else {
+            *(s32 *)(t + 0x2C) -= *(s16 *)(t + 0x48) * *(s16 *)(a + 0x44);
+            *(s32 *)(t + 0x34) -= *(s16 *)(t + 0x4C) * *(s16 *)(a + 0x44);
+            *(s32 *)(t + 0x30) += *(s16 *)(a + 0x4A) << 8;
+            *(s16 *)(a + 0x4A) += *(s16 *)(a + 0x50);
+        }
+        break;
+    case 10:
+        if (c[0x66] == 3) {
+            a[5] = 0;
+            func_80042310();
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/a06/nonmatchings/a06", f_UpdateGhostStickerQuestActor);
 
