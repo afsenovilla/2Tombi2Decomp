@@ -4221,7 +4221,43 @@ void func_80112384(u8 *a0)
     }
 }
 
-INCLUDE_ASM("asm/a0a/nonmatchings/a0a", func_8011253C);
+typedef struct { u8 b[4]; } B4;
+typedef struct { B4 c[9]; } B36;
+typedef struct { u8 *p[6]; } M6;
+extern B36 D_801091D0;
+extern s32 D_1F800090_3460;
+extern B4 D_801091F4;
+extern M6 D_801091F8;
+extern u8 D_8011DF94[];
+
+void func_8011253C(u8 *a)
+{
+
+    s32 *g = &D_1F800090_3460;
+    B36 s = D_801091D0;
+    s32 i;
+    u8 *m;
+
+    gte_ldfcdir(0, 0, 0);
+    m = D_8011DF94;
+    *g = 0;
+    for (i = 0; i < 4; i++) {
+        func_800318A0(a + 0x2C, &s.c[a[7]], a + 0x48);
+        func_80027768(m, s.c[a[7]].b[3], *(s16 *)(a + 0x32), 0);
+        *(s16 *)(a + 0x4A) += 0x400;
+    }
+    if (a[7] < 6) {
+        B4 c2 = D_801091F4;
+        M6 t = D_801091F8;
+        s32 j;
+        m = t.p[a[7]];
+        for (j = 0; j < 4; j++) {
+            func_800318A0(a + 0x2C, &c2, a + 0x48);
+            func_80027768(m, 0, *(s16 *)(a + 0x32), 0);
+            *(s16 *)(a + 0x4A) += 0x400;
+        }
+    }
+}
 
 typedef struct { u8 x, y, z; s8 t; } Spark;
 void func_80112764(u8 *a)
@@ -4715,7 +4751,6 @@ void f_StartEvilPigBattleIntroEffect(void) {
     }
 }
 
-extern s32 D_1F800090_3460;
 void func_80113768(u8 *a)
 {
     u8 *b = a;
