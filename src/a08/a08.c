@@ -14514,7 +14514,64 @@ INCLUDE_ASM("asm/a08/nonmatchings/a08", f_UpdateWaterTankGiantFishInteraction);
 
 INCLUDE_ASM("asm/a08/nonmatchings/a08", func_8013169C);
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_80131964);
+#define HU(p,o) (*(u16 *)((u8 *)(p) + (o)))
+
+s32 func_80131964(u8 *a) {
+    s32 d;
+
+    switch (a[0x78]) {
+    case 0:
+        H(a, 0x56) = -func_80085690((s16)(0x1750 - HU(a, 0x36)), (s16)(0x3332 - HU(a, 0x2E)));
+        H(a, 0x48) = func_80083F50(H(a, 0x56)) >> 4;
+        H(a, 0x4C) = -func_80083E80(H(a, 0x56)) >> 4;
+        H(a, 0x4A) = -0x1800;
+        H(a, 0x50) = 0x1A0;
+        H(a, 0x44) = 0xC00;
+        func_80041718(a, 0xB, 8);
+        a[0x78]++;
+        break;
+    case 1:
+        W_bd21(a, 0x2C) += H(a, 0x48) * H(a, 0x44);
+        W_bd21(a, 0x34) += H(a, 0x4C) * H(a, 0x44);
+        if (H(a, 0x2E) <= 0x3332) {
+            H(a, 0x2E) = 0x3332;
+            H(a, 0x36) = 0x1750;
+        }
+        H(a, 0x4A) += H(a, 0x50);
+        if (H(a, 0x4A) >= 0x3800) {
+            H(a, 0x4A) = 0x3800;
+        }
+        W_bd21(a, 0x30) += H(a, 0x4A) << 8;
+        if (H(a, 0x32) < -0x2104) break;
+        H(a, 0x2E) = 0x3332;
+        H(a, 0x32) = -0x2104;
+        H(a, 0x36) = 0x1750;
+        func_80041718(a, 0, 8);
+        func_80074590(7, 2, 0);
+        H(a, 0x32) += 0x46;
+        func_800312D4(0x90A, a + 0x2C, -10);
+        H(a, 0x32) -= 0x46;
+        a[0x78]++;
+        break;
+    case 2:
+        {
+        s16 k = -0x21CC;
+        s16 e;
+        d = (s16)(k - HU(a, 0x32)) >> 4;
+        e = d;
+        if (d >= -0xF) {
+            e = -0x10;
+        }
+        H(a, 0x32) += e;
+        if (H(a, 0x32) < -0x21CB) {
+            H(a, 0x32) = k;
+            return 1;
+        }
+        }
+        break;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/a08/nonmatchings/a08", f_UpdateSleepingGiantFishInteraction);
 
