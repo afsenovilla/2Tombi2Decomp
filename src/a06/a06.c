@@ -7876,7 +7876,88 @@ INCLUDE_ASM("asm/a06/nonmatchings/a06", f_RunCryingDoorPersistentInteriorTransit
 
 INCLUDE_ASM("asm/a06/nonmatchings/a06", f_RunCryingDoorMode0Or12EntranceSequence);
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", f_RunDonglinSections12And13PassageTransition);
+typedef struct { u8 pad[0x84]; u16 h84; u16 h86; } TS_6dce;
+
+void f_RunDonglinSections12And13PassageTransition(u8 *a) {
+    u8 *t = D_800E7E80;
+    u8 *g;
+    u8 *g2;
+
+    switch (a[6]) {
+    case 0:
+        if (a[0x29] != 0 && t[0x29] != 0 && t[0x17B] == 0) {
+            a[6]++;
+            func_80073260(a);
+            if (D_1F800137 == 0) {
+                D_1F800137 = 2;
+            }
+            D_800BF80F = 2;
+        }
+        break;
+    case 1:
+        g = D_800BF808_1760;
+        if (g[7] == 0) {
+            D_800BF871 = 0x13;
+            g[7] = 1;
+            a[6]++;
+            t[4] = 4;
+            t[5] = 0x24;
+            t[6] = 0;
+            g[0x17] = 0x10;
+            UH(t, 0x36) += 0xC4;
+            UH(a, 0x36) += 0x80;
+        }
+        break;
+    case 2:
+        if (D_800BF80F == 0) {
+            a[6]++;
+            D_1F800137 = 0;
+            a[0] = 1;
+            ((TS_6dce *)a)->h84 += 0x320;
+            ((TS_6dce *)a)->h86 += 0x320;
+            a[0x5F] = 1 - a[0x5F];
+        }
+        break;
+    case 3:
+        if (a[0x29] != 0) {
+            if (t[0x29] != 0 && t[0x17B] == 0) {
+                a[6]++;
+                func_80073260(a);
+                if (D_1F800137 == 0) {
+                    D_1F800137 = 2;
+                }
+                D_800BF80F = 2;
+            }
+            a[0x29] = 0;
+        }
+        break;
+    case 4:
+        g2 = D_800BF808_1760;
+        if (g2[7] == 0) {
+            D_800BF871 = 0x12;
+            g2[7] = 1;
+            a[6]++;
+            t[4] = 4;
+            t[5] = 0x24;
+            t[6] = 0;
+            g2[0x17] = 0;
+            UH(t, 0x36) -= 0xC4;
+            UH(a, 0x36) -= 0x80;
+        }
+        break;
+    case 5:
+        if (D_800BF80F == 0) {
+            a[6] = 0;
+            D_1F800137 = 0;
+            a[0] = 1;
+            a[0x5F] = 1 - a[0x5F];
+            UH(a, 0x84) -= 0x320;
+            UH(a, 0x86) -= 0x320;
+        }
+        break;
+    }
+    func_800735F4(a, 0x63);
+}
 
 extern u8 D_800BF816;
 void f_RunDonglinInteriorMode0BDoorTransition(u8 *a)
