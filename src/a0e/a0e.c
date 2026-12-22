@@ -5346,7 +5346,106 @@ void func_80115270(u8 *a)
     *(u16 *)(a + 0xA) = t;
 }
 
-INCLUDE_ASM("asm/a0e/nonmatchings/a0e", func_8011529C);
+typedef struct { s16 f0, f1, f2, f3, f4; } Part529C;
+extern Part529C D_8011CFB4[];
+extern s16 D_800ED098;
+extern u32 D_800BF850_84b7;
+
+void func_8011529C(u8 *a)
+{
+    s32 st;
+    s32 i;
+    u8 *q;
+    u8 *p;
+    s32 g;
+
+    st = a[4];
+    switch (st) {
+    case 0:
+        a[8] = 2;
+        if (D_800ED098 < 2) {
+            a[4] = 3;
+            break;
+        }
+        a[0] = 1;
+        a[9] = st + 2;
+        H(a, 0x80) = 0x72;
+        H(a, 0x82) = 0xE4;
+        H(a, 0x84) = 0x100;
+        H(a, 0x86) = 0x420;
+        H(a, 0xB8) = 0x1000;
+        H(a, 0xBA) = 0x1000;
+        H(a, 0xBC) = 0x1000;
+        a[0xD] = 0;
+        a[0xB] = 0;
+        a[0x29] = 0;
+        a[4]++;
+        U(a, 0x32) -= 0x100;
+        for (i = st; i < a[8]; i++) {
+            q = a + i * 4;
+            P(q, 0xC0) = (u8 *)func_8007AAE8();
+            H(P(q, 0xC0), 6) = D_8011CFB4[i].f0;
+            H(P(q, 0xC0), 0) = D_8011CFB4[i].f1;
+            H(P(q, 0xC0), 2) = D_8011CFB4[i].f2 + 0x100;
+            H(P(q, 0xC0), 4) = D_8011CFB4[i].f3;
+            H(P(q, 0xC0), 8) = 0;
+            H(P(q, 0xC0), 0xA) = 0;
+            H(P(q, 0xC0), 0xC) = 0;
+            H(P(q, 0xC0), 0x38) = 0x1000;
+            H(P(q, 0xC0), 0x3A) = 0x1000;
+            H(P(q, 0xC0), 0x3C) = 0x1000;
+            func_80051B04(P(q, 0xC0), 0xC, D_8011CFB4[i].f4);
+        }
+        func_8004766C(a);
+        func_80048750(a);
+        H(a, 0x56) = D_1F8001A0 + 0x800;
+        break;
+    case 1:
+        switch (a[5]) {
+        case 0:
+            if (a[0x29] != 0) {
+                a[5] = 1;
+            }
+            H(a, 0x84) = 0;
+            break;
+        case 1:
+            U(P(a, 0xC0), 0x3A) -= 0x200;
+            if (U(P(a, 0xC0), 0x3A) < 0x200) {
+                a[5]++;
+            }
+            if (a[0x29] == 1) {
+                g = U(P(a, 0xC0), 0x3A) >> 4;
+                H(a, 0x84) = (0x100 - g) / 6;
+            }
+            break;
+        case 2:
+            U(P(a, 0xC0), 0x3A) += 0x200;
+            p = P(a, 0xC0);
+            if (U(p, 0x3A) >= 0x1000) {
+                U(p, 0x3A) = 0x1000;
+                a[5] = 0;
+                a[0x29] = 0;
+            }
+            if (a[0x29] == 1) {
+                g = U(P(a, 0xC0), 0x3A) >> 4;
+                H(a, 0x84) = (0x100 - g) / 6;
+            }
+            break;
+        }
+        if (a[3] != 7 || D_800BF850_84b7 < 2) {
+            func_8007703C(a);
+            if (a[1] != 0) {
+                func_80051844(a);
+            }
+        }
+        break;
+    case 2:
+        break;
+    case 3:
+        func_8007A624(a);
+        break;
+    }
+}
 
 extern s16 D_80124CF8[];
 void f_CopyEvilPigCaptureDeformationVertices(u16 *a, s16 *v)
