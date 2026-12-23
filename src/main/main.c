@@ -27773,7 +27773,478 @@ void f_PositionTombaAroundSupportAnchor(u8 *t, s32 mode)
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_UpdateTombaSupportAttachmentAction);
+extern u8 D_1F80027C;
+extern u16 D_1F800178;
+extern s16 D_1F800200;
+extern s16 D_1F800202;
+extern s16 D_1F800204;
+extern s32 D_1F80020C;
+s32 f_IntegerSquareRootRounded(u32 x);
+#define UH_1ff1(o) (*(u16 *)(a + (o)))
+#define P_03b1 (*(u8 **)(a + 0xDC))
+#define PH(o) (*(u16 *)(P_03b1 + (o)))
+
+void f_UpdateTombaSupportAttachmentAction(u8 *a) {
+    s8 f;
+
+    D_1F80027B = 0;
+    switch (a[6]) {
+    case 0:
+        D_1F80027B = 1;
+        a[0x146] = 4;
+        a[7] = 0;
+        a[0x166] = 0;
+        a[0x167] = 5;
+        a[6]++;
+        D_1F800238 = 0;
+        switch (D_1F80027C) {
+        case 0:
+            a[0x168] = 0xF;
+            H_d43e(0x4E) = 0x400;
+            H_d43e(0x44) = 0x18;
+            break;
+        case 1:
+            a[0x168] = 0xF;
+            H_d43e(0x4E) = 0x240;
+            H_d43e(0x44) = 0xE;
+            break;
+        case 2:
+        default:
+            a[0x168] = 0;
+            H_d43e(0x4E) = 0;
+            H_d43e(0x44) = 0;
+            break;
+        }
+        if (a[0x164] == 1 || a[0x164] == 9 || a[0x164] == 0xB) {
+            a[0x147] = 1 - a[0x147];
+            f_ApplyTombaFacingYaw(a);
+            f_ReleaseTombaInteractionTarget(a);
+            H_d43e(0x58) = H_d43e(0x4E);
+            f_UpdateTombaSupportAnimationFromAngle(a, 2);
+        }
+        f_ClearTombaInteractionState(a);
+        if (a[0x145] != 0) {
+            H_d43e(0x58) = H_d43e(0x4E);
+            f_UpdateTombaSupportAnimationFromAngle(a, 2);
+        }
+        D_1F800178 = UH_1ff1(0x56);
+        D_1F800237 = a[0x147];
+        func_800597AC(a);
+        {
+            s32 dx = (s16)(D_1F800200 - PH(0x2C));
+            s32 dz = (s16)(D_1F800204 - PH(0x34));
+            s32 dy = (s16)(D_1F800202 - PH(0x30));
+            H_d43e(0x14C) = PH(0x2C);
+            H_d43e(0x14E) = PH(0x30);
+            H_d43e(0x150) = PH(0x34);
+            D_1F80020C = f_IntegerSquareRootRounded(dx * dx + dz * dz + dy * dy) & 0xFFFF;
+        }
+        if (D_1F80020C < 0x80) {
+            if (D_1F80020C < 0x30) {
+                D_1F80020C = 0x30;
+            }
+            a[6] = 2;
+        } else {
+            if (a[0x145] != 0) {
+                H_d43e(0x42) = D_1F80020C - 0x60;
+            } else {
+                H_d43e(0x42) = D_1F80020C - 0xC0;
+            }
+            if (H_d43e(0x42) < 0x80) {
+                H_d43e(0x42) = 0x80;
+            }
+            if (a[0x6C] == 2) {
+                if (H_d43e(0x42) >= 0x2BD) {
+                    H_d43e(0x42) = 0x2BC;
+                }
+            } else {
+                if (H_d43e(0x42) >= 0x281) {
+                    H_d43e(0x42) = 0x280;
+                }
+            }
+        }
+        a[0x169] = 0;
+        f_PositionTombaAroundSupportAnchor(a, 1);
+        a[0x164] = 0xC;
+        if (a[0x145] != 0) {
+            H_d43e(0x58) = H_d43e(0x4E);
+        }
+        a[0x145] = 0;
+        switch (D_1F80027C) {
+        case 0:
+            if (a[0x5F] != 0 && D_1F800237 == (a[0x5F] & 1)) {
+                a[6] = 2;
+            }
+            break;
+        case 1:
+            if (a[0x5F] != 0) {
+                if (D_1F800253 < 2) {
+                    if (D_1F800237 == (a[0x5F] & 1)) {
+                        a[6] = 2;
+                    }
+                } else {
+                    a[6] = 2;
+                }
+            }
+            break;
+        case 2:
+        default:
+            if (D_1F800253 >= 2) {
+                a[6] = 2;
+            }
+            break;
+        }
+        break;
+    case 1:
+        D_1F80027B = 1;
+        {
+            s32 h = H_d43e(0x42);
+            D_1F80020C -= 0x20;
+            if (!(h < D_1F80020C)) {
+                D_1F80020C = h;
+            }
+        }
+        func_800597AC(a);
+        UH_1ff1(0x2E) -= PH(0x2C) - UH_1ff1(0x14C);
+        UH_1ff1(0x32) -= PH(0x30) - UH_1ff1(0x14E);
+        UH_1ff1(0x36) -= PH(0x34) - UH_1ff1(0x150);
+        f_PositionTombaAroundSupportAnchor(a, 1);
+        switch (D_1F80027C) {
+        case 0:
+            if (a[0x5F] != 0 && D_1F800237 == (a[0x5F] & 1)) {
+                H_d43e(0x42) = D_1F80020C;
+            }
+            break;
+        case 1:
+            if (a[0x5F] != 0) {
+                if (D_1F800253 >= 2 || D_1F800237 == (a[0x5F] & 1)) {
+                    H_d43e(0x42) = D_1F80020C;
+                }
+            }
+            break;
+        case 2:
+        default:
+            if (D_1F800253 >= 2) {
+                H_d43e(0x42) = D_1F80020C;
+            }
+            break;
+        }
+        if (D_1F80020C == H_d43e(0x42)) {
+            if (a[0x29] != 0) {
+                f_PlayTombaTerrainContactSound(a);
+                a[0x146] = 0;
+                a[0x145] = 0;
+            } else {
+                a[7] = 0;
+                a[0x145] = 0;
+                a[6]++;
+                H_d43e(0x58) = H_d43e(0x4E);
+                f_UpdateTombaSupportAnimationFromAngle(a, 2);
+            }
+        }
+        break;
+    case 2:
+        if (a[0x147] == 0) {
+            H_d43e(0x14C) = 0x100;
+        } else {
+            H_d43e(0x14C) = 0x700;
+        }
+        H_d43e(0x14E) = 0;
+        a[6]++;
+    case 3: {
+        s32 tgt;
+        s32 r;
+        a[0x177] |= 1;
+        f_AdvanceActorSkeletalAnimation(a);
+        f_ReadTombaDirectionalInput(a, 0);
+        if (!(a[0x14A] & 1)) {
+            tgt = 0x100;
+        } else {
+            tgt = 0x700;
+        }
+        r = f_StepWrappedAngleToward(tgt, H_d43e(0x14C), 0x100);
+        H_d43e(0x14C) = r;
+        if ((s16)r == tgt) {
+            a[0x147] = a[0x14A] & 1;
+            f_ApplyTombaFacingYaw(a);
+            H_d43e(0x14E) = 0;
+        } else if (a[0x147] != 0) {
+            H_d43e(0x14E) = r - 0x800;
+        } else {
+            H_d43e(0x14E) = r;
+        }
+        if (a[0x29] == 0) {
+            if (a[0x14A] & 4) {
+                if (D_1F800253 < 2) {
+                    if (D_1F80020C < 0x30) {
+                        D_1F80020C -= 4;
+                    } else {
+                        D_1F80020C -= 0xC;
+                    }
+                    if (D_1F80020C < 0) {
+                        D_1F80020C = 0;
+                    }
+                }
+            } else if (a[0x14A] & 8) {
+                D_1F80020C += 0xC;
+                if (a[0x6C] == 2) {
+                    if (D_1F80020C >= 0x2BD) {
+                        D_1F80020C = 0x2BC;
+                    }
+                } else {
+                    if (D_1F80020C >= 0x281) {
+                        D_1F80020C = 0x280;
+                    }
+                }
+            }
+        }
+        if (D_1F80020C < 0x30) {
+            a[0x168] = 0;
+            a[0x169] = 0;
+            f_UpdateTombaSupportOrbitMotion(a, 1);
+        } else {
+            f_UpdateTombaSupportOrbitMotion(a, 0);
+        }
+        f_PositionTombaAroundSupportAnchor(a, 0);
+        if (a[0x146] != 0 && D_1F80023A != 0 && D_1F80020C == 0 && a[0x167] == 4) {
+            a[0x169] = 0;
+            a[0] = 2;
+            a[6]++;
+            D_1F80027B = 2;
+        } else if (a[0x29] != 0) {
+            f_PlayTombaTerrainContactSound(a);
+            a[0x146] = 0;
+            a[0x145] = 0;
+        }
+        break;
+    }
+    case 4: {
+        s32 tgt;
+        s32 r;
+        D_1F80027B = 2;
+        D_1F80020C += 0x20;
+        if (D_1F80020C >= 0x191) {
+            D_1F80020C = 0x190;
+        }
+        f_AdvanceActorSkeletalAnimation(a);
+        tgt = (UH_1ff1(0x140) + 0x400) & 0xFFF;
+        r = f_StepWrappedAngleToward(tgt, H_d43e(0x56), 0x100);
+        H_d43e(0x56) = r;
+        if ((s16)r == tgt) {
+            if (D_1F800237 == 0) {
+                D_1F800178 = (D_1F800178 + 0x400) & 0xFFF;
+            } else {
+                D_1F800178 = (D_1F800178 - 0x400) & 0xFFF;
+            }
+            a[6]++;
+            D_1F800237 = a[0x147];
+        }
+        f_UpdateTombaSupportOrbitMotion(a, 1);
+        f_PositionTombaAroundSupportAnchor(a, 2);
+        break;
+    }
+    case 5:
+        D_1F80027B = 2;
+        D_1F80020C += 0x20;
+        if (D_1F80020C >= 0x191) {
+            D_1F80020C = 0x190;
+        }
+        f_AdvanceActorSkeletalAnimation(a);
+        f_UpdateTombaSupportOrbitMotion(a, 2);
+        f_PositionTombaAroundSupportAnchor(a, 2);
+        if (a[0x169] != 0) {
+            a[0x164] = 0;
+            a[0x146] = 0;
+            a[6]++;
+            {
+                u16 x = *(u16 *)&D_1F800200;
+                u16 z;
+                z = *(u16 *)&D_1F800204; H_d43e(0x7E) = z;
+                a[7] = 0;
+                H_d43e(0x7A) = x;
+                H_d43e(0x4A) = -0x2800; H_d43e(0x40) = 0xC;
+                H_d43e(0x4E) = ((s16)x - H_d43e(0x2E)) / 12;
+                H_d43e(0x52) = ((s16)z - H_d43e(0x36)) / 12;
+            }
+            f_SetTombaAnimationIfChanged(a, 0xE9, 0);
+            H_d43e(0x58) = 0;
+        }
+        break;
+    case 6: {
+        s32 tgt;
+        s32 r;
+        D_1F80027B = 2;
+        f_AdvanceActorSkeletalAnimation(a);
+        f_UpdateTombaAirborneMotion(a, 0x11);
+        if (a[0x29] != 0) {
+            if (H_d43e(0x40) == 0) {
+                goto turn;
+            }
+            H_d43e(0x40) = 1;
+        }
+        if (H_d43e(0x40) != 0) {
+            H_d43e(0x40)--;
+            UH_1ff1(0x2E) += UH_1ff1(0x4E);
+            UH_1ff1(0x36) += UH_1ff1(0x52);
+            if (H_d43e(0x40) != 0) {
+                break;
+            }
+            a[0] = 3;
+            H_d43e(0x172) = 4;
+            H_d43e(0x2E) = H_d43e(0x7A);
+            H_d43e(0x36) = H_d43e(0x7E);
+            a[0x147] = f_ReadTombaDirectionalInput(a, 0) & 1;
+            f_ResetTombaControlState(a);
+            f_UpdateTombaMovementOrientation(a);
+        }
+    turn:
+        if (a[0x147] == 0) {
+            tgt = UH_1ff1(0x140) & 0xFFF;
+        } else {
+            tgt = (UH_1ff1(0x140) + 0x800) & 0xFFF;
+        }
+        r = f_StepWrappedAngleToward(tgt, H_d43e(0x56), 0xE0);
+        H_d43e(0x56) = r;
+        if ((s16)r != tgt) {
+            if (a[0x29] == 0) {
+                break;
+            }
+        }
+        if (a[0x29] != 0) {
+            f_PlayTombaTerrainContactSound(a);
+            a[5] = 0;
+            a[6] = 0;
+            a[7] = 0;
+            break;
+        }
+        H_d43e(0x40) = 8;
+        a[6]++;
+        break;
+    }
+    case 7:
+        D_1F80027B = 2;
+        f_AdvanceActorSkeletalAnimation(a);
+        f_UpdateTombaMovementOrientation(a);
+        f_UpdateTombaAirborneMotion(a, 0x11);
+        f_ResolveTombaPostAirborneAction(a, 1);
+        if (a[0x164] != 0) {
+            break;
+        }
+        if (H_d43e(0x40) != 0) {
+            H_d43e(0x40)--;
+        }
+        {
+            s32 g = a[0x29];
+            if (g == 0) {
+                if (H_d43e(0x40) != 0) {
+                    break;
+                }
+            }
+            if (a[5] != 0x19) {
+                return;
+            }
+            if (g == 0) {
+                H_d43e(0x50) = H_d43e(0x4A);
+                f_DetachTombaFromSupport(a, 0);
+                H_d43e(0x4A) = H_d43e(0x50);
+                break;
+            }
+        }
+        f_PlayTombaTerrainContactSound(a);
+        a[5] = 0;
+        a[6] = 0;
+        a[7] = 0;
+        break;
+    }
+    if (a[5] != 0x19) {
+        return;
+    }
+    if (D_1F80027B != 2 && a[0x146] == 0) {
+        a[0x164] = 0;
+        H_d43e(0x4A) = 0;
+        f_ResetTombaControlState(a);
+        if (a[0x29] == 0) {
+            f_DetachTombaFromSupport(a, 0);
+            return;
+        }
+        a[5] = 0;
+        a[6] = 0;
+        a[7] = 0;
+        return;
+    }
+    if (D_1F80027B != 0) {
+        return;
+    }
+    if (f_ReadTombaSupportActionButtons() == 0) {
+        return;
+    }
+    f_ReadTombaDirectionalInput(a, 0);
+    a[0x164] = 0;
+    a[0x146] = 0;
+    if (D_1F800237 == a[0x147]) {
+        f = a[0x167] & 1;
+    } else {
+        f = (a[0x167] & 1) ^ 1;
+    }
+    if (a[0x167] >= 4) {
+        H_d43e(0x44) = 0;
+        a[0x146] = 0;
+        a[0x164] = 0;
+        H_d43e(0x4A) = 0;
+        f_ResetTombaControlState(a);
+        if (a[0x29] == 0) {
+            if (D_1F80020C < 0x41) {
+                f_DetachTombaFromSupport(a, 0);
+                return;
+            }
+            if (D_1F80020C >= 0xC8) {
+                f_SetTombaJumpLaunchVelocity(a, 0);
+            } else {
+                f_SetTombaJumpLaunchVelocity(a, 0);
+                H_d43e(0x4A) >>= 1;
+            }
+            f_PlaySoundEffect(0x1D, 0, 0);
+            a[5] = 2;
+            a[0x181] = 0;
+            H_d43e(0x58) = 0;
+            a[6] = 1;
+            a[7] = 0;
+            a[0x145] = 1;
+            f_SetTombaAnimationIfChanged(a, 0x14, 4);
+            return;
+        }
+        a[5] = 0;
+        a[6] = 0;
+        a[7] = 0;
+        return;
+    }
+    if (f != 0 && __builtin_abs(H_d43e(0x58)) < 0xE0) {
+        if (a[0x147] == 0) {
+            H_d43e(0x44) = 0x1000;
+        } else {
+            H_d43e(0x44) = -0x1000;
+        }
+    } else {
+        if (a[0x147] == 0) {
+            H_d43e(0x44) = 0x2000;
+        } else {
+            H_d43e(0x44) = -0x2000;
+        }
+    }
+    if (D_1F800253 >= 2 || D_1F80020C < 0x41) {
+        H_d43e(0x4A) = 0;
+    } else if (D_1F80020C >= 0xC8) {
+        f_SetTombaJumpLaunchVelocity(a, 0);
+    } else {
+        f_SetTombaJumpLaunchVelocity(a, 0);
+        H_d43e(0x4A) >>= 1;
+    }
+    a[0x145] = 1;
+    a[5] = 8;
+    a[6] = 2;
+    a[7] = 0;
+    f_SetTombaAnimationIfChanged(a, 0x14, 4);
+}
 
 void f_UpdateTombaEvilPigRobePower(u8 *t)
 {
@@ -31823,9 +32294,6 @@ s32 f_ResolveTombaWeaponTerrainContact(u8 *a, s32 b, s32 c)
 }
 
 extern s32 D_1F800208;
-extern s16 D_1F800200;
-extern s16 D_1F800202;
-extern s16 D_1F800204;
 s32 f_HandleGrappleWeaponTerrainImpact(u8 *a)
 {
     s32 r = f_ResolveTombaWeaponTerrainContact(a, 0, 0);
@@ -31905,7 +32373,6 @@ s32 f_TestWeaponActorNearTomba(u8 *a)
     return (u16)(*(u16 *)(t + 0x30) - *(u16 *)(a + 0x32) + 0xE6) < 0x1CD;
 }
 
-extern u8 D_1F80027C;
 void f_InitializeGrappleWeaponFlight(u8 *a, s32 flag)
 {
     u8 *m = a + 0x60;
