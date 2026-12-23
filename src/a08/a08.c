@@ -4858,7 +4858,6 @@ typedef struct { s16 vx, vy, vz, pad; } SV_7a9b;
 extern u8 *D_800BF544_37fb;
 extern s32 D_1F800090_3460;
 extern u32 *D_800ED8C8;
-
 void func_8011731C(u8 *s, s32 dv, s16 dz, s32 du)
 {
     SV_7a9b v[4];
@@ -4954,7 +4953,6 @@ extern TB D_801098F0;
 extern u8 D_80145000[];
 extern u8 D_800A1CD4[];
 extern u8 D_800A1CCC[];
-
 void func_80117628(u8 *a)
 {
     SV_7a9b pos;
@@ -5280,7 +5278,6 @@ extern C4 D_80109A24;
 extern u8 D_80109980[];
 extern u8 D_80109914[];
 extern SD D_801099EC;
-
 void func_801187F4(u8 *a)
 {
     u8 *s = a + 0x50;
@@ -5395,7 +5392,6 @@ extern V4 D_80109A74;
 extern X3 D_80109A94;
 extern C3 D_80109AA0;
 extern u8 D_8014464C[];
-
 void func_8011920C(u8 *a)
 {
     u8 *s = a + 0x50;
@@ -11618,7 +11614,6 @@ void f_RunGiantFishCutsceneMode7Motion(u8 *a) {
 #define B(p, o) (*(u8 *)((u8 *)(p) + (o)))
 extern s32 D_800BF880;
 extern u8 D_800BFB22;
-
 void f_RunTabooFruitPedestalSequence(u8 *a)
 {
     u8 *g = D_800E7E80;

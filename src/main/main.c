@@ -7935,7 +7935,6 @@ void f_ClosePauseMenuPanel(void *arg0) {
 
 extern u8 g_PauseMenuState[];
 extern void *D_800ECF58_cc92[];
-
 s32 f_UpdatePauseMenu(void)
 {
     u16 pad;
@@ -8536,7 +8535,6 @@ static inline u8 *GS(void)
 {
     return (u8 *)&D_800BF870;
 }
-
 s32 f_ResolvePauseMenuItemAction(u8 *a, s32 item, s32 mode)
 {
     s32 r;
@@ -18769,7 +18767,6 @@ void func_8004FB20(void) {
 
 typedef struct { s16 x, y, w, h; } Rect_FB4C;
 void func_8005019C(s16 *q, s32 f, u8 b, s32 ot);
-
 void func_8004FB4C(u8 *a)
 {
     Rect_FB4C r;
@@ -40382,7 +40379,6 @@ void f_DrawMenuSelectionCursor(s16 x, s16 y, s32 c)
 }
 
 typedef struct { u32 tag; u8 r0, g0, b0, code; s16 x0, y0, w, h; } Tile_E9C8;
-
 void f_DrawFullscreenOverlay(u32 color, u8 mode, s32 z)
 {
     Tile_E9C8 *t = (Tile_E9C8 *)0x1F800000;

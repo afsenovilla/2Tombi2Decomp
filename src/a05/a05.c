@@ -1182,7 +1182,6 @@ void func_8010D490(u8 *a)
 
 extern u8 *D_1F800184;
 extern s32 func_8010AF84();
-
 void func_8010D720(u8 *a)
 {
     u8 **l;
@@ -1382,7 +1381,6 @@ static inline u8 *GS(void)
 {
     return (u8 *)&D_800BF870;
 }
-
 void func_8010DDAC(void)
 {
     u8 *a;
@@ -6086,7 +6084,6 @@ void f_GenerateWhosTheLiarRoundChoicePattern(u8 *a) {
 extern u8 D_800BF9EB;
 extern u8 D_8013D4B4[];
 extern u8 D_8013D50C[];
-
 void f_RunWhosTheLiarSharedPuzzleRoundSequence(u8 *a)
 {
     s32 r;

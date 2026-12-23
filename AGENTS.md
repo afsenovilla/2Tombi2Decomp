@@ -1281,3 +1281,29 @@ a02's split fragment merged). Recipes:
 Pitfalls: install_c can report a jump-table link DIFF on a ccheck-OK function (replace the INCLUDE_ASM by hand with
 the file's alias names); a caller's existing `s16 f();` sets the installed definition's return type; aliases are
 not renamed inside scratch macro bodies (expand them); regswap `fork` rewrites can be semantically invalid.
+
+## Round 38 forms (2026-12-23)
+
+Three Fable agents, 39 functions + a nearcopy install, 86.9 % (7009 functions: a0k's split fragment merged).
+Recipes:
+- `do { ... } while (0)` wraps: loop.c hoists address `lui`s / constants to the wrap start (f_DrawFullscreenOverlay,
+  func_8004FB4C); `do { a[0x1B] &= 0xBF; } while (0);` is a scheduling barrier (retail's unfilled load-delay nop).
+- A literal `*(u32 *)0x1F800004 = c;` gives `lui at; sw`; a split `lui` / `lbu` or a `lui` in a delay slot needs an
+  `extern u8 D_1F80xxxx;` symbol (a cast address is one insn ASPSX expands and cannot be scheduled apart).
+- Prim fill loops with two induction registers: two source pointers (`q` for the field stores, `p` for addPrim).
+- `return;` in a non-void function: the path reaching the epilogue with garbage v0.
+- Timed-move setup: inline `Set(a, x, y, z, s16 n) { H40 = n; H48 = (x << k) / n; ...; H4A = (y << k) / H40; }`;
+  a division by a just-stored field gives `li; div` plus re-reads.
+- `gy - (ay + K)` kept as `addiu; subu`: separate locals; `m = x & 0xFFF; r = (s16)m;` keeps the copy.
+- Dead-store survival needs another memory access between the two stores (`H50 = 0; a[7]++; H50 = -0x1C;`).
+- First `if` tests a local, the second memory (`x = a[0x29]; if (x == 0) ...; if (a[0x29] == 0) ...`) for a branch
+  that lands past a reload. Sign extension at a join: `s32 k; k = (s16)f1(a); else k = (s16)f2(a);`.
+- Loop accumulators initialised among hoisted invariants are products in the source (`i * d / 8`).
+- `__asm__ volatile("" : : "r"(a));` raises a pseudo's priority without code (a hack form); a parameter copy halves
+  its live length; spill slots follow declaration order.
+- An inline parameter typed `u8` stops cse reusing its constant for SImode uses; a 4-byte `{u8,u8,s16}` struct is
+  BLKmode (stack, reloaded after calls); an unused `s32 unused[2];` declared first enlarges the frame.
+Pitfalls: the Round 19 one: a one-line `static inline T f(void) { ... }` right above a definition makes sync_src drop
+the definition and re-add its INCLUDE_ASM (round 38's a05 / a06: 7 commits did not link; fixed by splitting the
+helpers over lines). A leftover unused scratch extern adds a needless alias line. a0e func_80111FD8 is hand-written
+GTE (an `// ASM by design` candidate).

@@ -1200,7 +1200,6 @@ static inline s32 inl_8011159C(u8 *a, u8 *p, s16 r, s32 f)
     D_1F80009C = func_80085690(-dz, dx);
     return 1;
 }
-
 void func_8010D3BC(u8 *a, u8 *b)
 {
     u8 *m = a + 0x60;
@@ -2156,7 +2155,6 @@ static inline u8 *TombaBase(void)
 {
     return D_800E7E80;
 }
-
 void func_8011065C(void)
 {
     u8 *a;
@@ -5943,7 +5941,6 @@ static inline void setmove4(u8 *a, s32 x, s32 y, s32 z, s16 n) {
     H(a, 0x4A) = (y << 4) / H(a, 0x40);
     H(a, 0x4C) = (z << 4) / H(a, 0x40);
 }
-
 void func_801180A0(u8 *a) {
     u8 *g = D_800E7E80;
     s32 st = a[6];
@@ -7502,7 +7499,6 @@ static inline void SetOrbitMove(u8 *a, s32 x, s32 y, s32 z, s16 n) {
     H(a, 0x4A) = (y << 8) / H(a, 0x40);
     H(a, 0x4C) = (z << 8) / H(a, 0x40);
 }
-
 void f_UpdateCapturedForestGhostGuardOrbit(u8 *a)
 {
     s32 st = a[5];
@@ -7686,7 +7682,6 @@ extern u8 D_800BF9CE;
 extern u8 *D_1F80024C;
 extern u8 *D_1F800248;
 extern u8 *D_1F800240;
-
 void func_8011BC18(u8 *a)
 {
     s32 i;
@@ -11548,7 +11543,6 @@ extern u16 D_80145334[];
 extern u8 D_80145300[];
 extern u16 *D_801452EC[];
 s32 func_80124BCC(u8 *a);
-
 void func_80124198(u8 *a)
 {
     s32 i;
@@ -13727,7 +13721,6 @@ s32 func_80128DF0(u8 *a) {
 }
 
 extern u8 D_1F80017C_0fe7_7bca;
-
 s32 func_80128F98(u8 *a)
 {
     s32 r;
@@ -17458,7 +17451,6 @@ typedef struct { u8 f0[0x140]; u16 h140; } Tm;
 typedef struct { s32 x; s16 ylo; u16 yhi; s32 z; } V3;
 typedef struct { u8 f0[5]; u8 b5; u8 f6[0x28]; u16 h2E; u16 h30; u16 h32; u16 h34; u16 h36; u8 f38[0xC]; s16 h44; s16 h46; s16 h48; s16 h4A; u8 f4C[0x14]; s16 h60; } Ob;
 extern u8 D_8010A1EC[];
-
 s32 func_80136D84(u8 *a)
 {
     V3 pos;

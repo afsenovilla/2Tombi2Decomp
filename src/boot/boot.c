@@ -158,7 +158,6 @@ typedef struct { u32 mask; SpuVolB mvol, mvolmode, mvolx; SpuExtB cd, ext; } Spu
 typedef struct { u32 mode; void *crect; u32 *caddr; void *prect; u32 *paddr; } TimB;
 extern u8 D_8001FB5C[];
 extern char D_800253A4_f3a9[];
-
 void func_800111B4(void)
 {
     s32 unused[2];
@@ -239,7 +238,6 @@ extern char D_80010014[];
 extern char D_80010024[];
 extern char D_8001003C[];
 void func_80011544(void);
-
 s32 func_8001138C(void)
 {
     DispEnvB disp;

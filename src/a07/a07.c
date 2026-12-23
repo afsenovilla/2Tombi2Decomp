@@ -5798,7 +5798,6 @@ void func_80117AB8(s32 n, XY *pt, s32 *z, u8 *uv)
 }
 
 extern u8 D_1F8000F8_89f4[];
-
 void func_80117D4C(u8 *a) {
     s32 xy[16];
     s32 otz[16];

@@ -10212,7 +10212,6 @@ void f_UpdateGiantIceActor(void *arg0) {
 extern u16 D_1F8001A2_7766;
 void func_8012C8AC(u8 *a, s32 k);
 s32 func_801322A8(void *arg0, s16 arg1, s32 arg2);
-
 void func_80121FB8(u8 *a)
 {
     u8 x;
@@ -11206,7 +11205,6 @@ s32 func_80127E14(u8 *a);
 void func_80127E44(u8 *a);
 s32 func_80139CBC(u8 *a);
 void func_80127FE8(u8 *a);
-
 void func_80124660(u8 *a)
 {
     u16 *m = (u16 *)(a + 0x60);
@@ -11908,7 +11906,6 @@ one:
 zero:
     return 0;
 }
-
 s32 func_80125ECC(u8 *a)
 {
     s16 v[6];
@@ -12436,7 +12433,6 @@ void func_80127670(u8 *a) {
 }
 
 s32 func_8012C658(u8 *a);
-
 void func_801277D4(u8 *a)
 {
     u8 *m = a + 0x60;

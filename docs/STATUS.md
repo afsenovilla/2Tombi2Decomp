@@ -3,6 +3,16 @@
 Update this file whenever something lands or a task is decided. Newest first.
 The step-by-step plan is docs/ROADMAP.md (tick its boxes as steps land).
 
+## 2026-12-23 (2): thirty-eighth round (3 Fable agents)
+
+39 functions + 1 nearcopy (a0k): a04 8, a06 9, a08 5, a05 3, game 4 (33 / 33 now), boot 3 (game code 13 / 13), demo
+1 (15 / 15), main 4 (f_UpdatePauseMenu, f_ResolvePauseMenuItemAction, f_DrawFullscreenOverlay, func_8004FB4C), a07
+1, a0k 1 + the func_8010CD70 / func_8010CF30 merge (7009 functions in the census). 6651 / 7009, 86.9 % of the bytes;
+clean full build 29 / 29 twice. 7 commits do not link on their own (a one-line static inline in a05 swallowed
+func_8010DDAC at sync; fixed in the integration). Near misses: a0k func_8010CD70 5, a04 func_801129C0 2, a08
+func_80116F70 2, a0b func_80116B50 2, main func_8006DCF4 3, func_8007AA38 3 short, f_DrawAreaTransitionGradientScanlines
+4. Recipes: AGENTS.md "Round 38 forms".
+
 ## 2026-12-23: thirty-seventh round (2 Fable agents, relaunched after a usage-limit stop)
 
 31 functions (~60 KB): a07 7 (f_UpdateCircusTombaActionState, ...), a04 8, a06 5, a08 5 (Water Temple entrance /

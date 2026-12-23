@@ -51,7 +51,6 @@ typedef struct { u8 pad[0x48]; u16 a48, a4A, a4C, a4E; u16 a50; u8 pad2[0xA]; s1
 extern GSt *D_1F800138_89bd;
 extern u16 D_800E7E68;
 extern u8 D_800BF84A;
-
 void func_80106478(void)
 {
     GSt *m_1;
@@ -330,7 +329,6 @@ static inline u8 *GS(void)
 {
     return (u8 *)&D_800BF870;
 }
-
 void func_80106B98(void)
 {
     u8 c;
@@ -870,7 +868,6 @@ void func_80107E20(void)
 
 extern s16 D_1F800240;
 extern u8 D_80044F58[];
-
 void func_80107F3C(void)
 {
     switch (D_1F800138_c102->a4E) {
@@ -930,7 +927,6 @@ extern u8 D_800E7E84;
 extern u8 D_1F800137;
 extern u8 D_800BF819_cf3c;
 extern u8 D_1F800232;
-
 void func_8010810C(void)
 {
     u16 pad;
