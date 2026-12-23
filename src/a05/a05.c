@@ -10503,7 +10503,162 @@ s32 func_801210EC(u8 *p) {
     return 0;
 }
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", f_RunKujaraWashingMinigameSequence);
+extern u8 D_800BF9C3;
+extern s32 func_8007E038();
+extern u8 *f_SpawnWashingShedMinigameMechanismActor(void *a0, u8 a1);
+extern s32 f_UpdateKujaraWashingRetryMenu(void);
+
+s32 f_RunKujaraWashingMinigameSequence(u8 *t)
+{
+    u8 *a = t;
+    u8 *g;
+    u8 *w;
+    u8 *w2;
+    u8 *va;
+    u8 *vb;
+    u8 *vc;
+    u32 tm;
+    s32 q;
+    s32 r;
+
+    t = D_800E7E80;
+    if (t[0x2A] == 0xC && H(t, 0x36) < 0x4298) {
+        H(t, 0x36) = 0x4298;
+    }
+    switch (a[7]) {
+    case 0:
+        P(a, 0x14) = (u8 *)func_8007E038(0x1F, 2);
+        if (P(a, 0x14) == 0) {
+            break;
+        }
+        H(a, 0x40) = 0x5A;
+        a[7]++;
+        break;
+    case 1:
+        H(a, 0x40)--;
+        if (H(a, 0x40) != 0) {
+            break;
+        }
+        va = P(a, 0x14);
+        if (va[4] < 2) {
+            va[4] = 2;
+        }
+        a[7]++;
+        P(a, 0x14) = f_SpawnWashingShedMinigameMechanismActor(a, 2);
+        break;
+    case 2:
+        if (t[4] != 1) {
+            break;
+        }
+        H(a, 0x40) = 0x1E;
+        a[7]++;
+        vb = P(a, 0x14);
+        if (vb != 0) {
+            vb[4] = 3;
+        }
+        P(a, 0x14) = f_SpawnWashingShedMinigameMechanismActor(a, 3);
+        break;
+    case 3:
+        if (H(a, 0x40) != 0) {
+            H(a, 0x40)--;
+            if (H(a, 0x40) == 0) {
+                vc = P(a, 0x14);
+                if (vc != 0) {
+                    vc[4] = 3;
+                }
+                a[7]++;
+            }
+        }
+    case 4:
+        g = (u8 *)&D_800BF870;
+        if (g[0x159] == 0xFF) {
+            g[0x153] = 1;
+            f_SpawnWashingShedMinigameMechanismActor(a, 0);
+            H(a, 0x40) = 0x78;
+            a[7]++;
+            break;
+        }
+        w = D_800BF808;
+        if (w[0x39] != 0) {
+            break;
+        }
+        if (t[0x61] != 0) {
+            break;
+        }
+        if (D_1F800137 != 0) {
+            break;
+        }
+        tm = *(u32 *)(w + 0x50);
+        if (tm <= 300) {
+            if (tm % 30 == 0) {
+                q = tm / 30;
+                if (q == 0) {
+                    if (tm == 0) {
+                        func_80074590(0x92, 0, 0);
+                        g[0x153] = 2;
+                        f_SpawnWashingShedMinigameMechanismActor(a, 1);
+                        D_1F800137 = 2;
+                        H(a, 0x40) = 0x5A;
+                        a[7]++;
+                        break;
+                    }
+                } else if (q < 4) {
+                    func_80074590(0x12, 0x1E, 0x1E);
+                } else {
+                    func_80074590(0x12, 0x14, 0x1E);
+                }
+            }
+        }
+        w2 = D_800BF808;
+        (*(s32 *)(w2 + 0x50))--;
+        break;
+    case 5:
+        H(a, 0x40)--;
+        if (H(a, 0x40) != 0) {
+            break;
+        }
+        if (D_800BF9C3 == 1) {
+            a[7]++;
+        } else {
+            a[7] = 8;
+            D_800BF808[0] = 0;
+            D_800BF808[7] = 2;
+            H(a, 0x40) = 0x1C;
+        }
+        break;
+    case 6:
+        a[7]++;
+        f_ExitKujaraWashingMinigame();
+        break;
+    case 8:
+        H(a, 0x40)--;
+        if (H(a, 0x40) != 0) {
+            break;
+        }
+        a[7]++;
+        D_800BF808[7] |= 0x80;
+        break;
+    case 9:
+        r = f_UpdateKujaraWashingRetryMenu();
+        if (r == 0) {
+            break;
+        }
+        a[7]++;
+        if (r == 1) {
+            f_RestartKujaraWashingMinigame();
+            D_800BF870.pad1[0x152] = 0x80;
+            D_800BF870.pad1[0x158] = 0;
+        } else {
+            f_ExitKujaraWashingMinigame();
+            D_800BF870.pad1[0x152] = 2;
+            D_800BF870.pad1[0x158] = 0;
+        }
+        break;
+    case 7:
+    case 10:
+        break;
+    }
+}
 
 extern u8 D_8013E8E8[];
 extern u8 D_8013E970[];
@@ -10709,7 +10864,6 @@ void f_RunKujaraWashingExpertFusePrompt(void *arg0) {
 }
 
 extern u8 D_800BF92E;
-extern u8 D_800BF9C3;
 extern u8 g_WashTheKujaraStartScript[];
 extern u8 g_KujaraWashingPreMinigameScript[];
 extern u8 g_KujaraWashingFuseInstallScript[];
@@ -20178,7 +20332,6 @@ extern void func_80054198();
 #define U_0cc7(p, o) (*(u16 *)((p) + (o)))
 extern void func_80083D40();
 extern void func_80074590();
-extern s32 func_8007E038();
 extern s32 func_80072E60();
 extern void func_80072EFC();
 extern s32 func_80072F14();
