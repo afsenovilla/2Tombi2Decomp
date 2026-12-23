@@ -41129,7 +41129,184 @@ end:
     MEMBER_AT(s16, a, 0x5A) = h;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_UpdateDialogueTextAnimation);
+typedef struct {
+    u8 b[6];
+} DlgTbl6;
+typedef struct {
+    u8 pad0[0x14];
+    s32 w14;
+    u8 pad18[0x28];
+    s16 h40;
+    u16 h42;
+    u8 pad44[0x10];
+    s16 h54;
+    s16 h56;
+    s16 h58;
+    u8 pad5A[6];
+    s16 h60;
+    u8 pad62[0x20];
+    s16 h82;
+    s16 h84;
+} DlgAnim;
+extern DlgTbl6 D_800170F4;
+
+void f_UpdateDialogueTextAnimation(u8 *a)
+{
+    DlgTbl6 tbl = D_800170F4;
+    u16 v;
+    s32 tgt;
+    s32 d;
+    s16 step;
+    switch (a[5]) {
+    case 0:
+        switch (a[3]) {
+        case 0:
+        case 3:
+        case 4:
+        case 5:
+            a[4] = 2;
+            break;
+        case 1:
+        case 2:
+            a[4] = 3;
+            break;
+        }
+        return;
+    case 1:
+        switch (a[3]) {
+        case 0 ... 1:
+            if (((g_ButtonsPressedThisFrame & *(u16 *)D_1F800174) && !(a[0x46] & 1))) {
+                f_AdvanceDialogueTextCursor(a, 0);
+            } else if (--((DlgAnim *)a)->h40 <= 0) {
+                f_AdvanceDialogueTextCursor(a, 1);
+            }
+            break;
+        case 2 ... 5:
+            if (--((DlgAnim *)a)->h40 <= 0) {
+                f_AdvanceDialogueTextCursor(a, 1);
+            }
+            break;
+        }
+        f_BuildDialogueGlyphBuffer(a);
+        break;
+    case 2:
+        f_BuildDialogueGlyphBuffer(a);
+        if (((g_ButtonsPressedThisFrame & *(u16 *)D_1F800174) && !(a[0x46] & 1))) {
+            if (a[0xD] != 0xFF) {
+                f_RequestStreamedAudioStop();
+            }
+            f_RestartDialoguePage(a);
+            break;
+        }
+        v = ((DlgAnim *)a)->h42;
+        if (v != 0xFFFF) {
+            v++;
+            ((DlgAnim *)a)->h42 = v;
+            if (v >= 9) {
+                ((DlgAnim *)a)->h42 = v & 0xF;
+                f_DrawDialogueContinueIndicator(a + 0x54);
+            }
+        }
+        break;
+    case 3:
+        f_BuildDialogueGlyphBuffer(a);
+        v = ((DlgAnim *)a)->h42;
+        if (v != 0xFFFF) {
+            v++;
+            ((DlgAnim *)a)->h42 = v;
+            if (v >= 9) {
+                ((DlgAnim *)a)->h42 = v & 0xF;
+                f_DrawDialogueContinueIndicator(a + 0x54);
+            }
+        }
+        break;
+    case 4:
+        if (--((DlgAnim *)a)->h42 == 0) {
+            ((DlgAnim *)a)->h42 = 0xFFFF;
+            a[5] = 3;
+        }
+        f_BuildDialogueGlyphBuffer(a);
+        break;
+    case 5:
+        f_BuildDialogueGlyphBuffer(a);
+        if (((DlgAnim *)a)->h42 == 0) {
+            f_RestartDialoguePage(a);
+            break;
+        }
+        ((DlgAnim *)a)->h42--;
+        if (a[0xD] != 0xFF) {
+            if (!(*(volatile u8 *)&g_StreamedAudioStatusFlags & 0x80)) {
+                if (*(volatile u8 *)&g_StreamedAudioStatusFlags & 2) {
+                    ((DlgAnim *)a)->h42 = 300;
+                    a[5]++;
+                }
+            }
+        }
+        break;
+    case 6:
+        if (--((DlgAnim *)a)->h42 == 0 || !(g_StreamedAudioStatusFlags & 2)) {
+            ((DlgAnim *)a)->h42 = 15;
+            a[5]++;
+        }
+        break;
+    case 7:
+        if (--((DlgAnim *)a)->h42 == 0) {
+            f_RestartDialoguePage(a);
+        }
+        break;
+    case 10:
+        f_RestartDialoguePage(a);
+        break;
+    case 90:
+        tgt = ((DlgAnim *)a)->h82;
+        D_1F80017E = 0;
+        if (tgt >= 0x80) {
+            d = (((DlgAnim *)a)->h56 - tgt) / 4;
+            step = d;
+            if (d < 4) {
+                step = 2;
+            }
+            ((DlgAnim *)a)->h56 -= step;
+            if (((DlgAnim *)a)->h56 <= ((DlgAnim *)a)->h82) {
+                ((DlgAnim *)a)->h56 = ((DlgAnim *)a)->h82;
+                a[5]++;
+            }
+        } else {
+            d = (tgt - ((DlgAnim *)a)->h56) / 4;
+            step = d;
+            if (d < 4) {
+                step = 2;
+            }
+            ((DlgAnim *)a)->h56 += step;
+            if (((DlgAnim *)a)->h56 >= ((DlgAnim *)a)->h82) {
+                ((DlgAnim *)a)->h56 = ((DlgAnim *)a)->h82;
+                a[5]++;
+            }
+        }
+        break;
+    case 91:
+        D_1F80017E = 0;
+        ((DlgAnim *)a)->h58 += ((DlgAnim *)a)->h60;
+        ((DlgAnim *)a)->h60 += 4;
+        if (((DlgAnim *)a)->h84 <= ((DlgAnim *)a)->h58) {
+            ((DlgAnim *)a)->h58 = ((DlgAnim *)a)->h84;
+            ((DlgAnim *)a)->h40 = 5;
+            ((DlgAnim *)a)->w14++;
+            a[5]++;
+        }
+        ((DlgAnim *)a)->h54 = 0xA0 - ((DlgAnim *)a)->h58 / 2;
+        break;
+    case 92:
+        D_1F80017E = 0;
+        if (--((DlgAnim *)a)->h40 <= 0) {
+            ((DlgAnim *)a)->h40 = 3;
+            a[5] = 1;
+        }
+        break;
+    }
+    f_DrawDialogueGlyphBuffer(a);
+    func_8005019C(a + 0x54, tbl.b[a[0x18]], 1, 2);
+}
 
 typedef struct { u8 b[8]; } Copy8_DA50;
 void f_HandleScriptedPresentationActor(u8 *a)
