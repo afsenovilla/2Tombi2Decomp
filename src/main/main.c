@@ -16711,7 +16711,78 @@ INCLUDE_ASM("asm/main/nonmatchings/main", func_80046A44);
 
 INCLUDE_ASM("asm/main/nonmatchings/main", f_ResolveActorDirectionalTerrainContact);
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_ResolveTerrainProbeSurfaceBySideMask);
+s32 f_ResolveTerrainProbeSurfaceBySideMask(u16 mask, s16 flag)
+{
+    s32 first;
+    s32 i;
+    s32 k;
+    s16 n;
+    u16 w;
+    s32 t;
+    s32 r;
+    u16 f;
+
+    k = f_ProjectProbeWithinTerrainCell();
+    first = 1;
+    i = 0;
+    w = *(volatile u16 *)&D_1F8001E0[3] >> 8;
+    D_1F8001EC = (s16 *)(D_1F8001D8_1e03 + D_1F8001E0[1] * 8);
+    n = D_1F8001E0[2];
+    for (; i < (u16)n; i++) {
+        if (flag == 0) {
+            f = D_1F8001EC[0];
+            if (f & 1) {
+                r = f_EvaluateTerrainVerticalSurface(k, first);
+                if (r != -1) {
+                    return r;
+                }
+                first = 0;
+                goto next;
+            } else if (f & 2) {
+                r = func_800459D0(k);
+                if (r != -1) {
+                    return r;
+                }
+                goto next;
+            }
+        }
+        if (*(u16 *)D_1F8001EC & mask) {
+            r = f_EvaluateTerrainHorizontalSurface((s16)k, (s16)w, 0, flag);
+            switch (r) {
+            case 0:
+                return 0;
+            case 2:
+                mask |= 0x8000;
+            case 1:
+                i = (u16)n;
+                break;
+            }
+        }
+next:
+        __asm__("" : : "r"(w));
+        D_1F8001EC += 4;
+    }
+    if (i == (u16)n) {
+        if (first) {
+            D_1F8001A4 = 0;
+        }
+        *(u16 *)D_1F8001A6 = 0;
+        return 0;
+    }
+    if (*D_1F8001E0 & 4) {
+        u16 t = D_1F8001C2;
+
+        D_1F8001C2 = D_1F8001C6;
+        D_1F8001C6 = t;
+    }
+    if (*D_1F8001E0 & 1) {
+        D_1F8001C6 = 0x3F - D_1F8001C6;
+    }
+    if (*D_1F8001E0 & 2) {
+        D_1F8001C2 = 0x3F - D_1F8001C2;
+    }
+    return (s16)mask;
+}
 
 s32 f_ClassifyActorDirectionalTerrainContact(u8 *arg0, s32 arg1, s32 arg2, s32 arg3)
 {
