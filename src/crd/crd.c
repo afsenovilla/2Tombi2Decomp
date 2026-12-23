@@ -208,7 +208,84 @@ u8 func_8018A1E8(CrdMenu *a)
     return a->x41;
 }
 
-INCLUDE_ASM("asm/crd/nonmatchings/crd", func_8018A428);
+typedef struct { u8 *p[10]; } Tbl;
+typedef struct { s32 w[8]; } Blk20;
+typedef struct { s32 w[32]; } Blk80;
+extern s32 D_8018A054[];
+extern Tbl D_8018A02C;
+extern u8 D_800BF4DF;
+extern u32 D_800BF878;
+extern s16 D_800BF8AA;
+extern s16 D_800BF8A8;
+extern Blk20 D_8018FEC4;
+extern Blk80 D_8018FFE4;
+extern Blk80 D_8018FF64;
+extern Blk80 D_8018FEE4;
+extern Blk80 D_80190164;
+extern Blk80 D_801900E4;
+extern Blk80 D_80190064;
+static inline void PutNum(u8 *dst, s32 n, s32 w)
+{
+    u8 buf[32];
+    Tbl tbl = D_8018A02C;
+    u8 *p = buf;
+    do {
+        func_8009A5B0(p, tbl.p[n % 10]);
+        p += 2;
+        n /= 10;
+    } while (n != 0);
+    w *= 2;
+    while (p - buf < w) {
+        func_8009A5B0(p, tbl.p[0]);
+        p += 2;
+    }
+    for (p -= 2; p >= buf; p -= 2) {
+        *dst++ = p[0];
+        *dst++ = p[1];
+    }
+}
+
+void func_8018A428(u8 *a)
+{
+    s32 i;
+    u8 *p;
+    u8 *q;
+    func_8009A420(a, 0, 0x380);
+    a[0] = 0x53;
+    a[1] = 0x43;
+    a[2] = 0x11;
+    a[3] = 1;
+    { s32 *d = (s32 *)(a + 4); __builtin_memcpy(d, D_8018A054, 0x3B); }
+    PutNum(a + 0x14, D_800BF4DF + 1, 2);
+    PutNum(a + 0x1C, D_800BF878 / 108000 % 1000, 3);
+    PutNum(a + 0x24, D_800BF878 / 1800 % 60, 2);
+    PutNum(a + 0x2A, D_800BF878 / 30 % 60, 2);
+    PutNum(a + 0x30, D_800BF8AA, 3);
+    PutNum(a + 0x38, D_800BF8A8, 3);
+    i = 11;
+    p = a + i;
+    for (; i >= 0; i--, p--) {
+        p[0x44] = 0;
+    }
+    *(s16 *)(a + 0x50) = 3;
+    a[0x52] = 0x43;
+    a[0x53] = 0x52;
+    a[0x54] = 0x44;
+    a[0x55] = 0x30;
+    a[0x56] = 0;
+    a[0x57] = 0;
+    for (i = 3, q = a + i; i >= 0; i--, q--) {
+        q[0x58] = 0;
+    }
+    *(s32 *)(a + 0x5C) = 0;
+    *(Blk20 *)(a + 0x60) = D_8018FEC4;
+    *(Blk80 *)(a + 0x180) = D_8018FFE4;
+    *(Blk80 *)(a + 0x100) = D_8018FF64;
+    *(Blk80 *)(a + 0x80) = D_8018FEE4;
+    *(Blk80 *)(a + 0x300) = D_80190164;
+    *(Blk80 *)(a + 0x280) = D_801900E4;
+    *(Blk80 *)(a + 0x200) = D_80190064;
+}
 
 extern u16 D_800ECF54;
 #define H(p, o) (*(s16 *)((u8 *)(p) + (o)))
