@@ -7442,7 +7442,66 @@ u8 *f_SpawnCapturedForestGhostQuestActor(u8 *a, s32 k) {
 
 INCLUDE_ASM("asm/a06/nonmatchings/a06", f_RunCapturedForestGhostSpiritsEyeInsertion);
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", f_UpdateCapturedForestGhostGuardOrbit);
+extern u8 *D_800BF860;
+static inline void SetOrbitMove(u8 *a, s32 x, s32 y, s32 z, s16 n) {
+    H(a, 0x40) = n;
+    H(a, 0x48) = (x << 8) / n;
+    H(a, 0x4A) = (y << 8) / H(a, 0x40);
+    H(a, 0x4C) = (z << 8) / H(a, 0x40);
+}
+
+void f_UpdateCapturedForestGhostGuardOrbit(u8 *a)
+{
+    s32 st = a[5];
+    u8 *g = D_800BF860;
+    s32 x, y, z;
+
+    switch (st) {
+    case 0:
+        a[5] = 1;
+        x = H(g, 0x2E) - H(a, 0x2E);
+        z = H(g, 0x36) - H(a, 0x36);
+        { s32 ty = H(a, 0x32) + 0x104;
+        y = H(g, 0x32) - ty; }
+        H(a, 0x4E) = a[3] * 0x560;
+        x += (func_80083E80(H(a, 0x4E)) * 0xA0) >> 12;
+        z += (func_80083F50(H(a, 0x4E)) * 0xA0) >> 12;
+        SetOrbitMove(a, x, y, z, 0x1E);
+        break;
+    case 1:
+        W_d1fb(a, 0x2C) += H(a, 0x48) << 8;
+        W_d1fb(a, 0x30) += H(a, 0x4A) << 8;
+        W_d1fb(a, 0x34) += H(a, 0x4C) << 8;
+        if (--H(a, 0x40) == 0) {
+            a[5]++;
+        }
+        break;
+    case 2:
+        U(a, 0x4E) = (U(a, 0x4E) + 0x40) & 0xFFF;
+        U(a, 0x32) = U(g, 0x32) - 0x104;
+        U(a, 0x2E) = U(g, 0x2E);
+        U(a, 0x36) = U(g, 0x36);
+        W_d1fb(a, 0x2C) += (func_80083E80(H(a, 0x4E)) * 0xA0) << 4;
+        W_d1fb(a, 0x34) += (func_80083F50(H(a, 0x4E)) * 0xA0) << 4;
+        if (a[3] == 0) {
+            if (D_800BFA1C != 0) {
+                a[4] = st;
+                func_80074590(0x8E, 0, 0);
+            }
+        } else if (a[3] == 1) {
+            if (D_800BFA1C >= 2) {
+                a[4] = st;
+                func_80074590(0x8E, 0, 0);
+            }
+        } else {
+            if (D_800BFA1C >= 3) {
+                a[4] = st;
+                func_80074590(0x8E, 0, 0);
+            }
+        }
+        break;
+    }
+}
 
 extern u8 D_800BF8D0;
 u8 *func_800310F4();
