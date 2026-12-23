@@ -16586,7 +16586,75 @@ found:
 
 INCLUDE_ASM("asm/main/nonmatchings/main", f_ResolveActorRadialTerrainContact);
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_ResolveTerrainProbeHorizontalSurfaceBySideMask);
+extern u8 *D_1F8001D8_1e03;
+extern s16 D_1F8001C6;
+
+s16 f_ResolveTerrainProbeHorizontalSurfaceBySideMask(u16 mask, s16 step, s16 a2)
+{
+    u16 m2;
+    s32 i;
+    s32 k;
+    s16 n;
+    s32 w;
+    s32 r;
+    u16 f;
+
+    m2 = 0x700;
+    if (step == 0) {
+        m2 = mask;
+    }
+    i = 0;
+    k = f_ProjectProbeWithinTerrainCell();
+    D_1F8001EC = (s16 *)(D_1F8001D8_1e03 + D_1F8001E0[1] * 8);
+    n = D_1F8001E0[2];
+    w = D_1F8001E0[3] >> 8;
+    for (; i < (u16)n; i++) {
+        f = D_1F8001EC[0];
+        if ((f & mask) && (f & m2)) {
+            r = f_EvaluateTerrainHorizontalSurface((s16)k, (s16)w, step, (s16)a2);
+            if (step != 0 && r < 0) {
+                *(u16 *)D_1F8001BE += 0x14;
+                r = f_EvaluateTerrainHorizontalSurface((s16)k, (s16)w, step, (s16)a2);
+                *(u16 *)D_1F8001BE -= 0x14;
+            }
+            switch (r) {
+            case 0:
+                return 0;
+            case 2:
+                mask |= 0x8000;
+            case 1:
+                i = (u16)n;
+                break;
+            }
+        }
+        D_1F8001EC += 4;
+    }
+    if (i == (u16)n) {
+        return 0;
+    }
+    if (*D_1F8001E0 & 4) {
+        u16 t = D_1F8001C2;
+
+        D_1F8001C2 = D_1F8001C6;
+        D_1F8001C6 = t;
+    }
+    if (*D_1F8001E0 & 1) {
+        D_1F8001C6 = 0x3F - D_1F8001C6;
+    }
+    if (*D_1F8001E0 & 2) {
+        D_1F8001C2 = 0x3F - D_1F8001C2;
+    }
+    if (step != 0) {
+        if ((*(u16 *)D_1F8001A6 & 0x400) && *(s16 *)D_1F8001BE - 0x20 < (s16)D_1F8001A4) {
+            *(s16 *)D_1F8001C4 = D_1F8001A4 - *(u16 *)D_1F8001BE;
+        } else {
+            *(s16 *)D_1F8001C4 = 0;
+            *(u16 *)D_1F8001A6 &= ~0x400;
+        }
+    }
+    __asm__("" : : "r"(mask));
+    return (s16)mask;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/main", f_EvaluateTerrainHorizontalSurface);
 
@@ -16702,7 +16770,6 @@ s32 f_ClassifyActorDirectionalTerrainContact(u8 *arg0, s32 arg1, s32 arg2, s32 a
     return 0;
 }
 
-extern s16 D_1F8001C6;
 void f_SelectAreaPlaneCollisionTables(u8 i);
 s32 f_ResolveActorAreaPlanePosition(u8 *a)
 {
