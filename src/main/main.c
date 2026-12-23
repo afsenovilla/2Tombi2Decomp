@@ -7983,7 +7983,55 @@ void func_80033630(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", func_800336DC);
+typedef struct { u8 a; u8 pad; u16 x, y, w; s16 idx; } E336;
+extern E336 D_800A2354[];
+extern u8 D_800A237C[];
+extern u8 D_800A2390[];
+
+void func_800336DC(u8 *a, s16 y, s16 x, s32 c)
+{
+    struct { u8 a, b; s16 h; } q;
+    struct { s16 x, y, w, h; } r;
+    s16 i;
+
+    q.b = c;
+    q.h = 0;
+    r.h = 0;
+    for (i = 0; i < 4; i++) {
+        E336 *e = &D_800A2354[i];
+
+        q.a = e->a;
+        r.x = e->x + x;
+        r.y = e->y + y;
+        r.w = e->w;
+        f_DrawPackedUiQuadFrame(&r, D_80017334_ae99[e->idx], *(void **)(a + 4), &q);
+    }
+    r.w = 0;
+    q.a = 0;
+    for (i = 0; i < 0x12; i++) {
+        u8 *p = &D_800A237C[i];
+
+        r.x = i * 16 + (s16)(x + 0x1C);
+        r.y = (s16)(y + 0x1C);
+        f_DrawPackedUiQuadFrame(&r, D_80017334_ae99[*p], *(void **)(a + 4), &q);
+    }
+    q.a = 0;
+    for (i = 0; i < 10; i++) {
+        u8 *p = &D_800A2390[i];
+
+        r.x = (s16)(x + 0xC);
+        r.y = i * 16 + (s16)(y + 0x2C);
+        f_DrawPackedUiQuadFrame(&r, D_80017334_ae99[*p], *(void **)(a + 4), &q);
+    }
+    q.a = 1;
+    for (i = 0; i < 10; i++) {
+        u8 *p = &D_800A2390[i];
+
+        r.x = (s16)(x + 0x134);
+        r.y = i * 16 + (s16)(y + 0x2C);
+        f_DrawPackedUiQuadFrame(&r, D_80017334_ae99[*p], *(void **)(a + 4), &q);
+    }
+}
 
 extern u16 D_800A239C[];
 extern void *D_800174AC;
