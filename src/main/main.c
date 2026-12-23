@@ -5569,7 +5569,6 @@ extern s32 D_1F8000F8_95c0[];
 extern s32 D_1F800090_81f3[];
 extern u8 D_800A2014[];
 extern u8 D_8009FAE8[];
-
 void func_8002AB5C(u8 *a)
 {
     s32 *z = (s32 *)D_1F800090_81f3;
@@ -6290,7 +6289,6 @@ void func_8002DD88(u8 *a)
 typedef struct { u8 b[4]; } S4DF;
 extern u8 D_800A16C0[];
 extern S4DF D_800102B8;
-
 void func_8002DF68(u8 *a)
 {
     S4DF sc = D_800102B8;
@@ -8014,7 +8012,6 @@ typedef struct { u8 a; u8 pad; u16 x, y, w; s16 idx; } E336;
 extern E336 D_800A2354[];
 extern u8 D_800A237C[];
 extern u8 D_800A2390[];
-
 void func_800336DC(u8 *a, s16 y, s16 x, s32 c)
 {
     struct { u8 a, b; s16 h; } q;
@@ -37636,7 +37633,6 @@ typedef struct { u8 pad[0x60]; s16 v[16]; } F71D;
 extern F72W src_InventoryEquippedWeapon_0fd2;
 extern u8 src_Status;
 extern s32 D_800BF83C;
-
 void func_80071DFC(u8 *a)
 {
     char buf[8];

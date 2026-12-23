@@ -14979,7 +14979,6 @@ typedef struct {
 } PbQ;
 extern PbQ D_801482FC[];
 extern PbQ D_8014832C[];
-
 void f_UpdatePotatoBugEatsLeavesActor(u8 *a)
 {
     u8 *g;

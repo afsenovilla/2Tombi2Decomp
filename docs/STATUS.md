@@ -3,6 +3,13 @@
 Update this file whenever something lands or a task is decided. Newest first.
 The step-by-step plan is docs/ROADMAP.md (tick its boxes as steps land).
 
+## 2026-12-23 (5): forty-first round (3 Fable agents, stopped by the account's weekly Fable limit)
+
+7 functions: main 4 (func_80071DFC, func_800336DC, func_8002AB5C, func_8002DF68), a07 2 (f_UpdateCircusPaonAtWellActor
+0x710, f_UpdateCircusSeesawLaunchedActorSequence 0x8CC), a06 f_UpdatePotatoBugEatsLeavesActor. 6722 / 7010
+functions, 90.7 % of the bytes; clean full build 29 / 29 twice, all 7 commits link. No reports (agents cut off);
+Fable is out until 2026-12-28 15:00 UTC.
+
 ## 2026-12-23 (4): fortieth round (3 Fable agents) -- 90 % of the bytes
 
 27 functions (~43 KB): a06 14 (potato bug, treasure house guard), main 8 (collider blocking / impact responses,

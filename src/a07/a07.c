@@ -6096,7 +6096,6 @@ extern u8 D_800E806C;
     if ((D_1F80017C & 7) == 0) { \
         func_80074590(0x2D, 0x14, -0x50); \
     }
-
 void f_UpdateCircusSeesawLaunchedActorSequence(u8 *a)
 {
     s16 dx;
@@ -12657,7 +12656,6 @@ static inline s32 PaonLure(u8 *a)
     }
     return 0;
 }
-
 void f_UpdateCircusPaonAtWellActor(u8 *a)
 {
     s32 n;
