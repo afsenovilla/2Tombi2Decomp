@@ -31,9 +31,11 @@ jobs:
         shell: bash
         run: |
           mkdir -p build
+          # Python modules only PySide6's own start-up code (inside its DLL) imports: PyInstaller does not see them
+          HID=(); for m in __future__ argparse ast enum functools inspect keyword operator pathlib re tempfile textwrap types typing zipfile; do HID+=(--hidden-import $m); done
           QT_QPA_PLATFORM=offscreen python tools/port_launcher.py --write-ico build/launcher.ico
           pyinstaller --onefile --windowed --name tomba2-launcher --distpath build/exe --workpath build/pyi --specpath build \
-            --paths tools --icon launcher.ico --exclude-module tkinter --exclude-module _tkinter \
+            --paths tools --icon launcher.ico "${HID[@]}" --exclude-module tkinter --exclude-module _tkinter \
             --exclude-module PySide6.QtNetwork --exclude-module PySide6.QtQml --exclude-module PySide6.QtQuick \
             --exclude-module PySide6.QtOpenGL tools/port_launcher.py
       - name: Start it
@@ -47,7 +49,15 @@ jobs:
             $p = Start-Process @o
             $null = $p.Handle
             if ($p.WaitForExit(20000)) { Get-Content out.txt, err.txt -Tail 60; throw "$exe closed by itself (code $($p.ExitCode))" }
+            # still open: it must be the launcher's window, not a "Failed to execute script" box
+            $t = @(Get-Process | Where-Object { $_.MainWindowTitle } | ForEach-Object { $_.MainWindowTitle }); "windows: $($t -join ' | ')"
+            Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+            $r = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+            $b = New-Object System.Drawing.Bitmap $r.Width, $r.Height
+            [System.Drawing.Graphics]::FromImage($b).CopyFromScreen(0, 0, 0, 0, $b.Size)
+            $b.Save("$pwd/build/exe/window.png")
             taskkill /T /F /PID $p.Id
+            if ($t -notcontains "Tomba! 2 (PC port)") { throw "$exe did not open its window" }
           }
           Try-Run python "-X faulthandler tools/port_launcher.py"
           Try-Run build/exe/tomba2-launcher.exe
@@ -56,3 +66,8 @@ jobs:
           name: tomba2-launcher
           path: build/exe/tomba2-launcher.exe
           if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: window-picture
+          path: build/exe/window.png
