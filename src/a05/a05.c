@@ -5543,7 +5543,212 @@ void f_RunThreeSistersSharedConversation(u8 *a) {
     func_8004190C(a);
 }
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", f_RunWhosTheLiarBadgeInteraction);
+extern u8 D_800BF9BD;
+extern u8 D_800BF9EB;
+extern u8 D_800A3D40[];
+extern u8 D_800A3E58[];
+extern u8 D_8013D034[];
+extern u8 D_8013D0AC[];
+extern u8 D_8013D0DC[];
+extern u8 D_8013D0FC[];
+extern u8 D_8013D12C[];
+extern u8 *func_8006FB0C();
+extern void func_80041098(u8 *);
+extern void func_80040D68(u8 *, u8 *);
+extern void func_8004190C(u8 *);
+
+s32 f_RunWhosTheLiarBadgeInteraction(u8 *a, s32 flags, u8 *m0, u8 *m1)
+{
+    u8 *p = 0;
+    s32 ret = 0;
+    u8 who = flags & 0xF;
+    u32 hi = flags & 0xF0;
+    u8 *v;
+    s32 n;
+    s32 t;
+
+    switch (a[6]) {
+    case 0:
+        D_800BF9BD = 1;
+        a[6]++;
+    case 1:
+        if (a[0x2B] == 3) {
+            func_80042354(1, 1);
+            func_80040D68(a, D_800A3D40);
+            a[0x70] = 2;
+            a[7] = 0;
+            a[6]++;
+        } else if ((D_800BF808_387f & 0xFFFF0000) == 0x87010000) {
+            D_800BF870.pad1[0x17A] = 0;
+            D_800BF870.pad1[0x14C] = 0;
+            if (a[0x2B] == 2) {
+                D_800E7EB6 = UH(a, 0x36);
+                func_80042354(1, 1);
+                v = func_8006FB0C(a, ((u8 *)&D_800BF808_387f)[3]);
+                *(u8 **)((u8 *)&D_800BF808_387f + 0x3C) = v;
+                if (v != 0) {
+                    v[0x5E] = 0;
+                }
+                a[6] = 3;
+            } else {
+                a[6] = 4;
+            }
+            H(a, 0x60) = 0;
+            a[7] = 0;
+        }
+        break;
+    case 2:
+        if (a[0x70] == 0xFF) {
+            switch (a[7]) {
+            case 0:
+                p = m0;
+                break;
+            case 1:
+                p = m1;
+                break;
+            case 2:
+                p = D_800A3E58;
+                break;
+            case 3:
+                p = 0;
+                break;
+            }
+            if (p != 0) {
+                func_80040D68(a, p);
+                a[0x70] = 2;
+                a[7]++;
+            } else {
+                a[6] = 1;
+            }
+        }
+        func_80041098(a);
+        break;
+    case 3:
+        switch (a[7]) {
+        case 0:
+            if (D_800BF80A == 0) {
+                func_80040D68(a, D_8013D034);
+                a[0x70] = 2;
+                a[7]++;
+            }
+            break;
+        case 1:
+            if (a[0x70] == 0xFF) {
+                u8 *g = (u8 *)&D_800BF870;
+
+                if ((g[0x14C] & 0x30) == hi) {
+                    g[0x17B] = 1;
+                    switch (who) {
+                    case 0:
+                        p = D_8013D0AC;
+                        break;
+                    case 1:
+                        p = D_8013D0DC;
+                        break;
+                    case 2:
+                        p = D_8013D0FC;
+                        break;
+                    }
+                    a[7] = 2;
+                } else {
+                    p = D_8013D12C;
+                    g[0x17B] = 2;
+                    a[7] = 3;
+                }
+                func_80040D68(a, p);
+                a[0x70] = 2;
+            }
+            break;
+        case 2:
+            if (a[0x70] == 0xFF) {
+                func_80041768(a, a[0x7B], 4);
+                a[7] = 0;
+                a[6] = 0;
+                switch (who) {
+                case 0:
+                    a[5] = 4;
+                    break;
+                case 1:
+                    a[5] = 6;
+                    break;
+                case 2:
+                    a[5] = 9;
+                    break;
+                }
+                ret = 1;
+            }
+            break;
+        case 3:
+            if (a[0x70] == 0xFF) {
+                ret = -1;
+                a[7] = 0;
+                a[6] = 0;
+                a[5] = 2;
+            }
+            break;
+        }
+        func_80041098(a);
+        break;
+    case 4:
+        switch (a[7]) {
+        case 0: {
+            u8 *g = (u8 *)&D_800BF870;
+
+            if (g[0x17B] != 0) {
+                n = g[0x17B];
+                switch (n) {
+                case 1:
+                    do {
+                        t = hi >> 4;
+                    } while (0);
+                    func_80041768(a, 0x28, t + 6);
+                case 2:
+                    a[7] = n;
+                    break;
+                }
+            }
+            break;
+        }
+        case 1:
+            if (D_800BF9EB == 0) {
+                func_80041768(a, a[0x7B], 4);
+                a[7] = 0;
+                a[6] = 0;
+                switch (who) {
+                case 0:
+                    a[5] = 4;
+                    break;
+                case 1:
+                    a[5] = 6;
+                    break;
+                case 2:
+                    a[5] = 9;
+                    break;
+                }
+                ret = 1;
+            } else if (UH(*(u8 **)(a + 0x38), 4) == 1) {
+                if (H(a, 0x60) == 0) {
+                    H(a, 0x60) = 1;
+                    func_80074590(5, 7, -0x14);
+                }
+            } else {
+                H(a, 0x60) = 0;
+            }
+            break;
+        case 2:
+            if (D_800BF9EB == 0) {
+                ret = -1;
+                a[7] = 0;
+                a[6] = 0;
+                a[5] = 2;
+            }
+            break;
+        }
+        break;
+    }
+    func_8004190C(a);
+    return ret;
+}
 
 extern S16x3 D_8013CF34[];
 s32 f_SelectWhosTheLiarScenario1Response(void *a0, s32 a1)
@@ -5683,7 +5888,6 @@ s32 f_InitializeWhosTheLiarSisterActorA(u8 *p)
 extern u8 D_8013B2C4[];
 extern u8 D_800BF929;
 extern u8 D_8013D254[];
-extern u8 D_800A3D40[];
 extern u8 D_8013D2B4[];
 static inline s32 init_174ac(u8 *a)
 {
@@ -6031,12 +6235,8 @@ void f_RunWhosTheLiarPuzzleSetupSequence(u8 *a) {
     }
 }
 
-extern u8 D_800BF9EB;
 extern u8 D_8013D454[];
 extern u8 D_8013D494[];
-extern void func_80041098(u8 *);
-extern void func_80040D68(u8 *, u8 *);
-extern void func_8004190C(u8 *);
 
 void f_RunWhosTheLiarSisterAResponseSequence(u8 *a, s32 sc)
 {
