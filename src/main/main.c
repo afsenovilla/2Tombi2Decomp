@@ -21318,7 +21318,259 @@ void func_80052720(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", func_800527C8);
+typedef struct {
+    s32 x;
+    s32 y;
+    s32 z;
+    s32 pad;
+} Vec7C8;
+extern u16 D_800A43E8[];
+extern u8 D_8001B354[];
+extern u8 D_800E806C;
+s32 f_SetTombaAnimationIfChanged();
+s32 f_ApproachFixedPosition3D(u8 *a, u8 *b, s32 lim);
+s32 f_StepWrappedAngleToward(s32 a, s32 b, s32 step);
+s16 f_CalculateYawFromPositionToPoint(s16 *pos, s16 x, s16 z);
+#define H_23b5(p, o) MEMBER_AT(u16, p, o)
+#define S_7830(p, o) MEMBER_AT(s16, p, o)
+#define MTX ((u8 *)D_1F8000D0_fb20 + 0x48)
+#define OUT (&D_1F800000[5])
+#define CAM D_1F8000D0_fb20
+#define V D_1F8000C0
+
+void func_800527C8(u8 *a)
+{
+    u8 *t = src_InventoryEquippedWeapon;
+    Vec7C8 v;
+
+    switch (a[4]) {
+    case 0:
+        if (f_InitializeMultiPartActorModel(a, 0x12, D_800ECF58_cc92[5], D_800A43E8) != 0) {
+            break;
+        }
+        *(void **)(a + 0x3C) = D_800ECF58_cc92[6];
+        *(u8 **)(a + 0x7C) = D_8001B354;
+        f_SetActorAnimation(a, 0, 0);
+        a[4]++;
+        if (a[3] == 0) {
+            H_23b5(a, 0x2E) = H_23b5(t, 0x2E);
+            H_23b5(a, 0x32) = H_23b5(t, 0x32) + H_23b5(t, 0x62) - 0xA0;
+            H_23b5(a, 0x36) = H_23b5(t, 0x36);
+            if (t[2] == 0) {
+                H_23b5(a, 0x56) = (H_23b5(t, 0x140) + 0x400) & 0xFFF;
+            } else {
+                H_23b5(a, 0x56) = f_CalculateYawFromPositionToPoint(a + 0x2C, (s16)CAM[1], (s16)CAM[5]);
+            }
+            H_23b5(t, 0x32) = H_23b5(a, 0x32) - 0x3C;
+            H_23b5(t, 0x56) = H_23b5(a, 0x56);
+            H_23b5(a, 0x40) = 0x1E;
+            f_SetTombaAnimationIfChanged(t, 0xE4, 0);
+            t[0x17A] = 1;
+        } else {
+            H_23b5(a, 0x62) = H_23b5(t, 0x32) + 0x3E8;
+            H_23b5(a, 0x64) = H_23b5(t, 0x2E);
+            H_23b5(a, 0x66) = H_23b5(t, 0x62) + H_23b5(t, 0x32) + 0x348;
+            H_23b5(a, 0x68) = H_23b5(t, 0x36);
+            H_23b5(a, 0x60) = H_23b5(t, 0x56) & 0xFFF;
+            H_23b5(a, 0x40) = 0x14;
+            f_SetActorAnimation(a, 3, 0);
+            t[1] = 0;
+            f_SetTombaAnimationIfChanged(t, 0xE4, 0);
+            a[1] = 0;
+        }
+        break;
+    case 1:
+        if (a[3] == 0) {
+            switch (a[5]) {
+            case 0:
+                H_23b5(t, 0x32) = H_23b5(a, 0x32) - 0x3C;
+                if (S_7830(a, 0x40) == 0) {
+                    if (!f_IsEventPresentationComplete()) {
+                        goto skip;
+                    }
+                    H_23b5(a, 0x44) = 0x100;
+                    H_23b5(a, 0x4A) = 0;
+                    f_SetActorAnimationIfChanged(a, 2, 4);
+                    H_23b5(a, 0x40) = 0x14;
+                    H_23b5(a, 0x42) = 0xC;
+                    a[5]++;
+                    V[0] = 0x190;
+                    V[1] = 0;
+                    V[2] = 0;
+                    ApplyMatrix(MTX, V, OUT);
+                    H_23b5(a, 0x64) = CAM[1] + H_23b5(D_1F800000, 0x14);
+                    H_23b5(a, 0x66) = CAM[3] + H_23b5(D_1F800000, 0x18);
+                    H_23b5(a, 0x68) = CAM[5] + H_23b5(D_1F800000, 0x1C);
+                    V[0] = -0x3E8;
+                    V[1] = 0;
+                    V[2] = 0x258;
+                    ApplyMatrix(MTX, V, OUT);
+                    H_23b5(a, 0x60) = CAM[1] + H_23b5(D_1F800000, 0x14);
+                    H_23b5(a, 0x62) = CAM[5] + H_23b5(D_1F800000, 0x1C);
+                } else {
+                    H_23b5(a, 0x40)--;
+                }
+                goto skip;
+            case 1:
+                H_23b5(a, 0x40)--;
+                if (S_7830(a, 0x40) == 0) {
+                    src_StartMenuIndex[7] = 4;
+                    src_StartMenuIndex[0x31] = 1;
+                    H_23b5(a, 0x40) = 0x14;
+                    a[5]++;
+                    H_23b5(a, 0x64) = H_23b5(a, 0x60);
+                    H_23b5(a, 0x68) = H_23b5(a, 0x62);
+                }
+                break;
+            case 2:
+                if (!(D_1F80017C_0fe7 & 7)) {
+                    f_PlaySoundEffect(0x38, (s8)a[0x42], 0);
+                    H_23b5(a, 0x42) += 2;
+                    if (S_7830(a, 0x42) > 0x1A) {
+                        H_23b5(a, 0x42) = 0x1A;
+                    }
+                }
+                H_23b5(a, 0x40)--;
+                if (S_7830(a, 0x40) == 0) {
+                    src_StartMenuIndex[7] |= 0x80;
+                    H_23b5(a, 0x40) = 0x14;
+                    a[5]++;
+                    D_800E806C = 0xF;
+                }
+                break;
+            case 3:
+                if (!(D_1F80017C_0fe7 & 7)) {
+                    f_PlaySoundEffect(0x38, (s8)a[0x42], 0);
+                    H_23b5(a, 0x42) += 2;
+                    if (S_7830(a, 0x42) > 0x1A) {
+                        H_23b5(a, 0x42) = 0x1A;
+                    }
+                }
+                if (S_7830(a, 0x40) == 0) {
+                    if (D_1F80027A == 2) {
+                        goto skip;
+                    }
+                    src_StartMenuIndex[7] &= 0x7F;
+                    D_1F800236_18be = 6;
+                    a[5]++;
+                    func_80052720(a);
+                    goto after;
+                } else {
+                    H_23b5(a, 0x40)--;
+                }
+                break;
+            case 4:
+                if (!(D_1F80017C_0fe7 & 7)) {
+                    f_PlaySoundEffect(0x38, (s8)a[0x42], 0);
+                    H_23b5(a, 0x42) += 2;
+                    if (S_7830(a, 0x42) > 0x1A) {
+                        H_23b5(a, 0x42) = 0x1A;
+                    }
+                }
+                break;
+            default:
+                goto skip;
+            }
+            func_80052720(a);
+        after:
+            func_8005262C(a);
+        skip:
+            t[0x17A] = 1;
+            H_23b5(t, 0x2E) = H_23b5(a, 0x2E);
+            if (a[5] != 0) {
+                H_23b5(t, 0x32) = H_23b5(a, 0x32) - 0x64;
+            }
+            H_23b5(t, 0x36) = H_23b5(a, 0x36);
+            H_23b5(t, 0x56) = H_23b5(a, 0x56);
+            a[1] = 1;
+        } else {
+            switch (a[5]) {
+            case 0:
+                H_23b5(a, 0x40)--;
+                if (S_7830(a, 0x40) != 0) {
+                    break;
+                }
+                V[0] = -0x3E8;
+                V[1] = 0;
+                V[2] = 0x258;
+                ApplyMatrix(MTX, V, OUT);
+                H_23b5(a, 0x2E) = CAM[1] + H_23b5(D_1F800000, 0x14);
+                H_23b5(a, 0x36) = CAM[5] + H_23b5(D_1F800000, 0x1C);
+                H_23b5(a, 0x32) = H_23b5(t, 0x32);
+                a[1] = 1;
+                t[1] = 1;
+                H_23b5(a, 0x4A) = 0;
+                H_23b5(a, 0x44) = 0x1800;
+                H_23b5(a, 0x56) = (f_CalculateYawFromPositionToPoint(a + 0x2C, S_7830(a, 0x64), S_7830(a, 0x68)) - 0x200) & 0xFFF;
+                a[5]++;
+                break;
+            case 1:
+                func_80052720(a);
+                func_80052694(a);
+                a[1] = 1;
+                if (S_7830(a, 0x32) == S_7830(a, 0x66)) {
+                    a[5]++;
+                    f_SetActorAnimationIfChanged(a, 1, 4);
+                }
+                break;
+            case 2:
+                H_23b5(&v, 2) = H_23b5(a, 0x64);
+                H_23b5(&v, 6) = H_23b5(a, 0x66);
+                H_23b5(&v, 0xA) = H_23b5(a, 0x68);
+                if (f_ApproachFixedPosition3D(a + 0x2C, &v, 0xE0) != 0) {
+                    a[5]++;
+                    f_SetActorAnimationIfChanged(a, 0, 4);
+                }
+                a[1] = 1;
+                break;
+            case 3:
+                H_23b5(a, 0x56) = f_StepWrappedAngleToward(S_7830(a, 0x60), S_7830(a, 0x56), 0x80);
+                if (S_7830(a, 0x56) == S_7830(a, 0x60)) {
+                    a[5]++;
+                    f_SetTombaAnimationIfChanged(t, 2, 0x10);
+                }
+                a[1] = 1;
+                break;
+            case 4:
+                H_23b5(a, 0xB8) -= 0x100;
+                if (H_23b5(a, 0xB8) <= 0x100) {
+                    H_23b5(a, 0xB8) = 0x100;
+                    D_1F800137_104c = 0;
+                    D_1F800236_18be = 0;
+                    D_800E806C = 0;
+                    a[4] = 3;
+                }
+                H_23b5(t, 0x32) += 0xA;
+                H_23b5(a, 0x32) += 0xA;
+                if (S_7830(t, 0x32) > S_7830(a, 0x62)) {
+                    H_23b5(t, 0x32) = H_23b5(a, 0x62);
+                }
+                {
+                    u16 w = H_23b5(a, 0xB8);
+                    a[1] = 1;
+                    H_23b5(a, 0xBC) = w;
+                    H_23b5(a, 0xBA) = w;
+                }
+                break;
+            }
+            if (a[1] != 0) {
+                H_23b5(t, 0x2E) = H_23b5(a, 0x2E);
+                if (a[5] < 4) {
+                    H_23b5(t, 0x32) = H_23b5(a, 0x32) - 0x64;
+                }
+                H_23b5(t, 0x36) = H_23b5(a, 0x36);
+                H_23b5(t, 0x56) = H_23b5(a, 0x56);
+            }
+        }
+        f_AdvanceActorAnimationAndStoreCompletion(a);
+        f_UpdateActorScaledOffsetModelTransforms(a);
+        break;
+    case 2:
+    case 3:
+        f_DestroyActor(a);
+        break;
+    }
+}
 
 extern s16 D_1F800166_e9f9;
 extern s16 D_1F800190_19b8;
@@ -32385,7 +32637,6 @@ void func_800682C4(u8 *a, s32 flag)
 
 extern u8 D_800A0D50[];
 extern s16 D_800E7EE2;
-extern u8 D_800E806C;
 void func_800683B8(u8 *a)
 {
     u8 *p = a + 0x60;
