@@ -939,6 +939,13 @@ struct-member form of a cast access, regswap `member` toggles every one)
   native-to-native direct call (func_80059D28 -> func_8005950C): use a game flag instead (0x800BF841 skips the
   player update). T2's walls: Tomba's speed is zeroed by the terrain probes and he is kept on the area's 2.5D
   plane (f_ProjectActorOntoAreaPlane); the debug overlay draws into the RGB copy of the frame, never into VRAM.
+- PC launcher (2026-12-23, docs/PORT.md §0.2.1): `tools/port_launcher.py` + `tools/launcher_look.py` (Qt, adapted from
+  Tombi-Decomp's); tests `QT_QPA_PLATFORM=offscreen python3 tools/test_port_launcher.py`; the exe comes from
+  `.github/workflows/launcher-exe.yml` and goes into the zip with `LAUNCHER_EXE=FILE bash tools/port_win_package.sh
+  OUT.zip` (never `strip` it: that cuts PyInstaller's archive). A new viewer / tomba2 option for players also gets its
+  control there (`build_command`).
+- A matched function that waits in an empty loop for a vblank counter must stay interpreted: gen_t2.py `STAY_RETAIL`
+  (main(), 2026-12-23: the port hung at frame 3 from round 40 on). After each round build the port and run 200 frames.
 - Byte-matching only; tools/nonmatching.py is kept unused.
 - USA is the reference; EU in config/eu/.
 - The licensed-region module at the end of boot.c [0x80011A0C, 0x80012D2C) is library-style files in

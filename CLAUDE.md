@@ -281,6 +281,9 @@ Discs: docs/DISCS.md. Plan and numbers: docs/PLAN.md. **Step-by-step roadmap: do
   area / spawn, info overlay, speed; launcher `debug_menu=1`), `--noclip`, `--debug-warp FRAME:AREA:SPAWN` (AREA hex:
   every area A00..A0L is reachable headless for tests, e.g. after the Load Game route from the user's card); all
   inert without the option. Warp = 0x800BF83A area << 8 | arrival, 0x800BF839 = 1, 0x1F800236 = 7.
+- PC launcher: tools/port_launcher.py (Qt, tests in tools/test_port_launcher.py, exe by .github/workflows/launcher-exe.yml, `LAUNCHER_EXE=` of tools/port_win_package.sh; docs/PORT.md §0.2.1).
+- A matched function that waits in an empty loop for a vblank counter must stay interpreted: gen_t2.py `STAY_RETAIL`
+  (main(), 2026-12-23: the port hung at frame 3 from round 40 on). After each round build the port and run 200 frames.
 - Port profile (docs/PORT.md §0.6): `build/port/tomba2 ... --interp-profile F.csv` (per interpreted pc: calls,
   instructions; inert without it), `bash tools/port_profile.sh DIR CARD.mcd [JOBS]` (69 standard runs),
   `python3 -I tools/port_hot.py DIR/*.csv` -> build/port_hot.csv + top per scope; `tools/workqueue.py PROGS --hot

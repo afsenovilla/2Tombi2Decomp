@@ -209,6 +209,23 @@ the EU MAIN.EXE). The window under Wine with `SDL_VIDEODRIVER=dummy`: frames arr
 a real Windows 10 / 11 machine (the window, the controller, the sound device, SmartScreen, which KUSEG blocks it
 commits), the file dialog by hand, long play past A00.
 
+### 0.2.1 The launcher (2026-12-23)
+
+`tools/port_launcher.py` (Qt / PySide6; look in `tools/launcher_look.py`, both adapted from Tombi-Decomp's launcher)
+replaces the plain Win32 dialog of stage 3 as `tomba2-launcher.exe`. Pages: Play (disc image: browse or drop, checked by
+serial and MAIN.EXE SHA-1; memory cards: folder, import `.mcd/.mcr/.mc/.srm/.gme` with a backup of the replaced card,
+export), Graphics (window size, fullscreen, sharp / smooth, renderer), Controls (keyboard table -> the viewer's `--keys`),
+Debug menu (`--debug-menu`, `--noclip`, additional options), Log (command, last lines, FATAL lines). English / Spanish.
+
+- From a checkout: `pip install PySide6-Essentials`, then `python3 tools/port_launcher.py` (runs `build/port/tomba2`).
+- Tests, no game needed: `QT_QPA_PLATFORM=offscreen python3 tools/test_port_launcher.py`.
+- Windows exe: `.github/workflows/launcher-exe.yml` (PyInstaller; artifact `tomba2-launcher`, no game data), then
+  `LAUNCHER_EXE=tomba2-launcher.exe bash tools/port_win_package.sh OUT.zip`. Without `LAUNCHER_EXE` the zip gets the
+  Win32 launcher (`port/tools/launcher/tomba2_launcher.c`), kept as the fallback. Never `strip` the PyInstaller exe.
+- Settings: `tomba2-launcher.json` where the `.ini` was; the `.ini` is read once when there is no `.json`.
+- Not there yet (Tombi-Decomp's has them): controller remapping (the viewer has no option for it), art from the disc,
+  update check, other languages.
+
 ### 0.3 Stage 4 (2026-11-28): the user's first real-Windows run
 
 The user's report: "it starts, but it is full of graphical errors, and it does not save the game"; their

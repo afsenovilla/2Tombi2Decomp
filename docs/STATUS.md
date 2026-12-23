@@ -3,6 +3,16 @@
 Update this file whenever something lands or a task is decided. Newest first.
 The step-by-step plan is docs/ROADMAP.md (tick its boxes as steps land).
 
+## 2026-12-23 (7): the PC launcher
+
+The port has a launcher window like Tombi-Decomp's: tools/port_launcher.py (Qt, tests in tools/test_port_launcher.py, exe by .github/workflows/launcher-exe.yml, `LAUNCHER_EXE=` of tools/port_win_package.sh; docs/PORT.md §0.2.1).
+Checked: the tests, and the game started, quit and stopped from it on Linux. Not checked: a real Windows desktop.
+
+**Port regression fixed**: since main() (func_80050B08) was matched (round 40) the port hung at frame 3 (watchdog): as
+native C its empty wait for the vblank counter never ends. gen_t2.py `STAY_RETAIL` keeps it interpreted; 70 frames of
+title -> New Game (7000 vblanks) are identical to `--interp-range all`. Run the port after each round.
+Open for the launcher: controller remapping (needs a viewer option), disc art, more languages.
+
 ## 2026-12-23 (6): forty-first round, relaunched (3 Fable agents) -- last round asked for
 
 12 more functions (19 in the round): a07 f_UpdateCircusClownPerformanceAndHelpSequence 0x15C8, a00

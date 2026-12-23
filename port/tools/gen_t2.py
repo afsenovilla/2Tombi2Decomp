@@ -670,6 +670,12 @@ _PROTO_RE = re.compile(r"^[ \t]*(?:extern\s+)?((?:const\s+|unsigned\s+|signed\s+
                        re.M)
 
 
+# Matched functions that stay retail code: main() waits for the vblank counter in an empty loop (only the interpreter
+# sees the spin and runs vblanks, mips_interp.c is_spin) and stores the primitive pointer masked with 0xFFFFFF
+# (mips_interp.c kcell gives it back its KSEG0 bit).  As native C it hung at frame 3 (2026-12-23).
+STAY_RETAIL = {0x80050B08}
+
+
 def void_results_used():
     """{(scope, address)} (scope "main" or an overlay) of the functions some caller reads a result of: an asm caller
     that reads $v0 after the jal (before writing it), a C cast with a non-void result type
@@ -891,6 +897,10 @@ def sources(outdir, progs):
                         (("main" if syms[it[1]] < OVL_BASE else prog), syms[it[1]]) in used:
                     drop.add(k)
                     void_used.append(it[1])
+            # code the runtime needs in the interpreter (STAY_RETAIL)
+            for k, it in enumerate(items):
+                if it[0] == "func" and prog == "main" and syms.get(it[1]) in STAY_RETAIL:
+                    drop.add(k)
             n_static_dead = len(drop)
             for attempt in range(12):
                 forwarded = []
