@@ -6086,10 +6086,253 @@ u8 *f_SpawnWellLidLinkedActor(void *a0)
     return r;
 }
 
-INCLUDE_ASM("asm/a07/nonmatchings/a07", f_UpdateCircusSeesawLaunchedActorSequence);
-
 #define WW(p, o) (*(s32 *)((u8 *)(p) + (o)))
 extern u8 D_800BF9D6;
+extern const u16 D_80133058[];
+extern const u16 D_8013305E[];
+extern const u16 D_80133064[];
+extern u8 D_800E806C;
+#define SND() \
+    if ((D_1F80017C & 7) == 0) { \
+        func_80074590(0x2D, 0x14, -0x50); \
+    }
+
+void f_UpdateCircusSeesawLaunchedActorSequence(u8 *a)
+{
+    s16 dx;
+    s16 dz;
+    s16 d;
+    s32 t;
+    const u16 *q;
+    u8 *m;
+    s16 ang;
+
+    if (a[5] != 0) {
+        a[1] = 1;
+    }
+    switch (a[5]) {
+    case 0:
+        if (D_800BF9D6 != 2) {
+            break;
+        }
+        func_8006E1C0(8);
+        func_8006CBA8(a + 0x2C);
+        func_80041718(a, 1, 4);
+        {
+            const u16 *p = D_80133058;
+            dz = p[2] - UH(a, 0x36);
+            dx = D_80133058[0] - UH(a, 0x2E);
+            H(a, 0x56) = -func_80085690(dz, dx);
+            H(a, 0x48) = func_80083F50(H(a, 0x56)) >> 4;
+            H(a, 0x4C) = -func_80083E80(H(a, 0x56)) >> 4;
+            d = func_80084080(dx * dx + dz * dz);
+            t = p[1] - UH(a, 0x32);
+            H(a, 0x4A) = -func_80083E80(-func_80085690((s16)t, d)) >> 4;
+        }
+        H(a, 0x44) = 0x1400;
+        a[5]++;
+        break;
+    case 1: {
+        func_8006CBA8(a + 0x2C);
+        WW(a, 0x2C) += H(a, 0x48) * H(a, 0x44);
+        WW(a, 0x30) += H(a, 0x4A) * H(a, 0x44);
+        WW(a, 0x34) += H(a, 0x4C) * H(a, 0x44);
+        q = D_80133058;
+        if ((s16)D_80133058[0] > H(a, 0x2E)) {
+            SND();
+            break;
+        }
+        H(a, 0x50) = 0xA00;
+        UH(a, 0x2E) = D_80133058[0];
+        UH(a, 0x32) = q[1];
+        {
+            u16 z;
+            s32 n;
+            n = a[5];
+            z = q[2];
+            a[5] = n + 1;
+            UH(a, 0x36) = z;
+        }
+        break;
+    }
+    case 2: {
+        q = D_80133058;
+        func_80041438(a, 0x400, 0x50);
+        H(a, 0x50) -= 0x80;
+        if (H(a, 0x50) < 0x400) {
+            H(a, 0x50) = 0x400;
+        }
+        WW(a, 0x30) += H(a, 0x50) << 8;
+        if (H(a, 0x32) < (s16)q[1] + 0xC8) {
+            SND();
+            break;
+        }
+        func_80041718(a, 0, 8);
+        H(a, 0x56) = 0x400;
+        UH(a, 0x32) = q[1] + 0xC8;
+        a[5]++;
+        break;
+    }
+    case 3:
+        if (D_800BF9D6 != 3) {
+            break;
+        }
+        func_80041718(a, 1, 4);
+        {
+            const u16 *p = D_8013305E;
+            dz = p[2] - UH(a, 0x36);
+            dx = D_8013305E[0] - UH(a, 0x2E);
+            H(a, 0x56) = -func_80085690(dz, dx);
+            H(a, 0x48) = func_80083F50(H(a, 0x56)) >> 4;
+            H(a, 0x4C) = -func_80083E80(H(a, 0x56)) >> 4;
+            d = func_80084080(dx * dx + dz * dz);
+            t = p[1] - UH(a, 0x32);
+            H(a, 0x4A) = -func_80083E80(-func_80085690((s16)t, d)) >> 4;
+        }
+        H(a, 0x44) = 0x2000;
+        a[5]++;
+        break;
+    case 4: {
+        WW(a, 0x2C) += H(a, 0x48) * H(a, 0x44);
+        WW(a, 0x30) += H(a, 0x4A) * H(a, 0x44);
+        WW(a, 0x34) += H(a, 0x4C) * H(a, 0x44);
+        q = D_8013305E;
+        if (H(a, 0x36) < (s16)q[2]) {
+            func_80041718(a, 2, 4);
+            UH(a, 0x2E) = D_8013305E[0];
+            UH(a, 0x32) = q[1];
+            UH(a, 0x36) = q[2];
+            D_800BF9D6 = 4;
+            D_800BF860_c64f = 0;
+            a[5]++;
+            break;
+        }
+        SND();
+        break;
+    }
+    case 5:
+        m = D_800BF860_c64f;
+        if (m == 0) {
+            break;
+        }
+        func_80041718(a, 0, 4);
+        *(u8 **)(a + 0x10) = m;
+        H(a, 0x64) = UH(m, 0x36) - UH(a, 0x36);
+        a[5]++;
+        break;
+    case 6:
+        m = *(u8 **)(a + 0x10);
+        if (m[5] == 0) {
+            break;
+        }
+        ang = H(*(u8 **)(m + 0xC4), 0xC);
+        UH(a, 0x32) = UH(m, 0x32) - ((func_80083E80(ang) * H(a, 0x64) >> 12) + 0x96);
+        UH(a, 0x36) = UH(m, 0x36) - (func_80083F50(ang) * H(a, 0x64) >> 12);
+        if (m[5] < 2) {
+            break;
+        }
+        {
+            const u16 *p = D_80133064;
+            dz = p[2] - UH(a, 0x36);
+            dx = D_80133064[0] - UH(a, 0x2E);
+            H(a, 0x56) = -func_80085690(dz, dx);
+            H(a, 0x48) = func_80083F50(H(a, 0x56)) >> 4;
+            H(a, 0x4C) = -func_80083E80(H(a, 0x56)) >> 4;
+            d = func_80084080(dx * dx + dz * dz);
+            t = p[1] - UH(a, 0x32);
+            H(a, 0x4A) = -func_80083E80(-func_80085690((s16)t, d)) >> 4;
+        }
+        H(a, 0x60) = -0x3200;
+        H(a, 0x62) = 0x1A0;
+        H(a, 0x44) = 0x1000;
+        D_800E806C = 8;
+        func_8006CBA8(a + 0x2C);
+        a[5]++;
+        break;
+    case 7:
+        if (H(a, 0x60) >= 0) {
+            a[5] = 8;
+            H(a, 0x62) = (s16)UH(a, 0x62) >> 2;
+        }
+    case 8: {
+        s32 c;
+        func_8006CBA8(a + 0x2C);
+        WW(a, 0x2C) += H(a, 0x48) * H(a, 0x44);
+        WW(a, 0x34) += H(a, 0x4C) * H(a, 0x44);
+        WW(a, 0x30) += H(a, 0x4A) * H(a, 0x44);
+        q = D_80133064;
+        H(a, 0x60) += UH(a, 0x62);
+        if (H(a, 0x60) > 0x1800) {
+            H(a, 0x60) = 0x1800;
+        }
+        WW(a, 0x30) += H(a, 0x60) << 8;
+        if (H(a, 0x2E) > (s16)D_80133064[0]) {
+            SND();
+            break;
+        }
+        func_80041718(a, 1, 4);
+        /* volatile: stops cse keeping the pre-call const read in a saved register */
+        UH(a, 0x2E) = *(volatile u16 *)D_80133064;
+        {
+            u16 z = q[2];
+            a[5] = 9;
+            UH(a, 0x36) = z;
+        }
+        break;
+    }
+    case 9: {
+        func_8006CBA8(a + 0x2C);
+        q = D_80133064;
+        func_80041438(a, 0, 0x80);
+        H(a, 0x60) += UH(a, 0x62);
+        if (H(a, 0x60) > 0x1800) {
+            H(a, 0x60) = 0x1800;
+        }
+        WW(a, 0x30) += H(a, 0x60) << 8;
+        if ((s16)q[1] > H(a, 0x32)) {
+            SND();
+            break;
+        }
+        func_80041718(a, 2, 4);
+        H(a, 0x60) = -0x1800;
+        H(a, 0x40) = 0;
+        H(a, 0x56) = 0;
+        UH(a, 0x32) = q[1];
+        a[5]++;
+        break;
+    }
+    case 10: {
+        u16 t;
+        q = D_80133064;
+        H(a, 0x60) += UH(a, 0x62);
+        if (H(a, 0x60) > 0x1800) {
+            H(a, 0x60) = 0x1400;
+        }
+        WW(a, 0x30) += H(a, 0x60) << 8;
+        if (H(a, 0x60) < 0) {
+            goto snd;
+        }
+        if ((s16)q[1] <= H(a, 0x32)) {
+            UH(a, 0x32) = q[1];
+            H(a, 0x40)++;
+            if (H(a, 0x40) >= 3) {
+                D_800BF9D6 = 7;
+                func_80041718(a, 0, 4);
+                a[0x5E] = 1;
+                a[5] = 0;
+                break;
+            }
+            H(a, 0x60) = -0x1800;
+            break;
+        }
+    snd:
+        SND();
+        break;
+        }
+    }
+}
+
+#define WW(p, o) (*(s32 *)((u8 *)(p) + (o)))
 extern u16 D_8013306A[];
 void f_UpdateCircusSeesawLaunchedActorAfterGear(u8 *a) {
     s16 dx;
