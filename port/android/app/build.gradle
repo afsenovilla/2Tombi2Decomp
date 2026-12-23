@@ -1,0 +1,35 @@
+// SDL2's activity (its Java comes from the SDL source tree, nothing of it is here) around port/android/CMakeLists.txt.
+plugins { id 'com.android.application' }
+
+def sdl2 = project.findProperty('sdl2Source') ?: System.getenv('SDL2_SOURCE')
+if (!sdl2) throw new GradleException("-Psdl2Source=DIR (an SDL2 2.30.x source tree) is required")
+
+android {
+    namespace 'io.github.tomba2.port'
+    compileSdk 34
+    ndkVersion '27.2.12479018'
+    if (project.findProperty('ndkDir')) ndkPath project.findProperty('ndkDir')
+    defaultConfig {
+        applicationId 'io.github.tomba2.port'
+        minSdk 23
+        targetSdk 34
+        versionCode((project.findProperty('versionCode') ?: '1') as int)
+        versionName project.findProperty('versionName') ?: 'dev'
+        // both kinds of devices in one APK; x86_64 only for the emulator (-Pabis=x86_64)
+        ndk { abiFilters(*(project.findProperty('abis') ?: 'arm64-v8a,armeabi-v7a').split(',')) }
+        externalNativeBuild { cmake { arguments "-DSDL2_SOURCE=${sdl2}"; targets 'main', 'SDL2' } }
+    }
+    signingConfigs {
+        if (project.findProperty('keystore')) own {
+            storeFile file(project.findProperty('keystore'))
+            storePassword 'tomba2-port'; keyAlias 'tomba2'; keyPassword 'tomba2-port'
+        }
+    }
+    buildTypes {
+        release { signingConfig project.findProperty('keystore') ? signingConfigs.own : signingConfigs.debug }
+    }
+    externalNativeBuild { cmake { path '../CMakeLists.txt' } }
+    sourceSets { main { java.srcDirs += ["${sdl2}/android-project/app/src/main/java"] } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_1_8; targetCompatibility JavaVersion.VERSION_1_8 }
+    lint { abortOnError false; checkReleaseBuilds false }
+}

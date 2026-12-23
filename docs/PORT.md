@@ -531,6 +531,31 @@ frame of the rasteriser's floats differently): attract (6000 frames) and New Gam
 A00-A0L by `--debug-warp` (3120 frames each): all sampled frames identical. The 32-bit window: attract and New Game 4:3,
 New Game 16:9, identical. ~460 frames/s on the container's PC (x86-64).
 
+### 0.9 Android (2026-12-23)
+
+One APK for 64-bit and 32-bit ARM devices, Android 6 and later: `bash tools/port_android_package.sh OUT.apk [abis]`
+(its header lists what it needs; `KEYSTORE=FILE` keeps the signing key, without which an update does not install over the
+older version; `SKIP_WASM=1` when `build/wasm/w2c` is up to date). `x86_64` as abis is for the emulator. Never commit the
+APK (it holds the game's code), the key, or the icon (`tools/android_icon.py` makes it from the disc, git-ignored).
+
+- **Native side** (`port/android/CMakeLists.txt`, `app_main.c`): `libmain.so` = the C of §0.8 + `host.c` + the viewer
+  `port/tools/view/tomba2_view.c` as a function on SDL's thread; the game runs in a thread of its own and speaks to it
+  over the same pipes as on a PC. The RAM object is `ASharedMemory` (Android 8+) or an unlinked file (memfd is blocked
+  before Android 11). In the background the game's clock stops (`port_host_pause`). Java is never called from the game's
+  switched stacks (`port_app_exit` uses a new thread).
+- **Java side** (`io.github.tomba2.port`): `LauncherActivity` + `Look` = the PC launcher's look and pages (sprites read
+  from the player's disc), for touch and for a controller (L1 / R1 change the page, Start plays); `Disc` copies and
+  verifies the disc (`.bin` / `.img` / `.iso`, or one of these inside a `.zip`); `GameActivity` (process `:game`, ended
+  with the game) holds SDL's surface, the touch controls and the pad. `TouchPad`, `TouchEditActivity`, `PadMap` and
+  `Immersive` are adapted from Tombi-Decomp's app (MIT).
+- **Files**: the app's own folder on the shared storage (`Android/data/io.github.tomba2.port/files`): `disc/`,
+  `saves/` (the PC port's two `.mcd` cards, import / export in the launcher). The log is on the Log page.
+- **Against Tombi-Decomp's app, not there yet**: `.7z` / `.chd` discs, second screen, vibration, picture filters.
+- **Emulator without KVM**: `ANDROID_I_WANT_MY_TCG=yes` lets it start with a software CPU; x86_64 APK, 5-15 frames/s.
+- Checked there (Android 10): disc import and verification, attract demo in the screen's shape, touch buttons, controller
+  buttons and remapping, pause in the background, Back to the launcher, moving the touch buttons, every page in both
+  languages, a card imported and its game loaded. The ARM code was checked with qemu only (§0.8); no real phone yet.
+
 ## 1. Status: stage 1, milestone P0 (2026-11-27)
 
 ```

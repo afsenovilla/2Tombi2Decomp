@@ -15,6 +15,10 @@
 #include <sys/syscall.h>
 #include <time.h>
 #include <unistd.h>
+#ifdef __ANDROID__
+#include <dlfcn.h>
+#include <pthread.h>
+#endif
 #include "tomba2.h"
 
 static w2c_tomba2 inst;
@@ -27,6 +31,8 @@ static w2c_tomba2 inst;
 #define WINDOW ((size_t)0x200000000)     /* a 32-bit address + a 32-bit offset */
 #endif
 #define P(a) ((void *)(MEM + PHYS(a)))
+
+static void leave(int code);
 
 void *port_w2c_func(w2c_tomba2 *instance, u32 x) {
     if (__builtin_expect(x - 1 >= 0xFFFF, 0)) x = w2c_tomba2_port_wasm_target(instance, x);
@@ -99,7 +105,7 @@ __asm__(".text\n.globl port_w2c_switch\n.type port_w2c_switch,@function\nport_w2
 static struct { void *sp, *stack; u32 ssp; } ctx[NCTX];
 static void *stack_pages(size_t size) {
     void *p = mmap(0, size, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE, -1, 0);
-    if (p == MAP_FAILED) { fprintf(stderr, "[port] no memory for a stack\n"); exit(3); }
+    if (p == MAP_FAILED) { fprintf(stderr, "[port] no memory for a stack\n"); leave(3); }
     return p;
 }
 static void co_entry(void) { w2c_tomba2_port_thread_entry(&inst); abort(); }
@@ -122,7 +128,7 @@ void w2c_env_port_host_switch(struct w2c_env *e, u32 from, u32 to, u32 top) {
 void wasm_rt_allocate_memory(wasm_rt_memory_t *m, uint64_t pages, uint64_t max, bool is64) {
     uint8_t *p = mmap(0, WINDOW, PROT_NONE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE, -1, 0);
     if (p == MAP_FAILED || mprotect(p, (size_t)pages * 65536, PROT_READ | PROT_WRITE)) {
-        fprintf(stderr, "[port] FATAL: no address space for the PS1 memory: %s\n", strerror(errno)); exit(1);
+        fprintf(stderr, "[port] FATAL: no address space for the PS1 memory: %s\n", strerror(errno)); leave(1);
     }
     m->data = p; m->size = pages * 65536; m->pages = pages; m->max_pages = max; m->is64 = is64;
 }
@@ -130,11 +136,16 @@ uint64_t wasm_rt_grow_memory(wasm_rt_memory_t *m, uint64_t pages) { return (uint
 void wasm_rt_free_memory(wasm_rt_memory_t *m) { munmap(m->data, WINDOW); }
 static void map_at(u32 a, size_t size, int fd) {
     void *r = mmap(P(a), size, PROT_READ | PROT_WRITE, MAP_FIXED | (fd < 0 ? MAP_PRIVATE | MAP_ANONYMOUS : MAP_SHARED), fd, 0);
-    if (r == MAP_FAILED) { fprintf(stderr, "[port] FATAL: cannot map the PS1 memory at %08x: %s\n", a, strerror(errno)); exit(1); }
+    if (r == MAP_FAILED) { fprintf(stderr, "[port] FATAL: cannot map the PS1 memory at %08x: %s\n", a, strerror(errno)); leave(1); }
 }
 void w2c_env_port_host_map(struct w2c_env *e, u32 ws_packets) {
-    int fd = -1;
-#ifdef SYS_memfd_create
+    int fd = -1, sized = 0;
+#ifdef __ANDROID__                       /* memfd_create ends the process there before Android 11 (seccomp) */
+    int (*shm)(const char *, size_t) = 0;
+    void *lib = dlopen("libandroid.so", RTLD_NOW);
+    if (lib) *(void **)&shm = dlsym(lib, "ASharedMemory_create");      /* Android 8 */
+    if (shm) { fd = shm("psx-ram", 0x200000); sized = fd >= 0; }
+#elif defined(SYS_memfd_create)
     fd = (int)syscall(SYS_memfd_create, "psx-ram", 0);
 #endif
     if (fd < 0) {                        /* an old kernel: a file nobody else sees */
@@ -142,7 +153,7 @@ void w2c_env_port_host_map(struct w2c_env *e, u32 ws_packets) {
         fd = mkstemp(name);
         if (fd >= 0) unlink(name);
     }
-    if (fd < 0 || ftruncate(fd, 0x200000)) { fprintf(stderr, "[port] FATAL: no memory object for the PS1's RAM: %s\n", strerror(errno)); exit(1); }
+    if (fd < 0 || (!sized && ftruncate(fd, 0x200000))) { fprintf(stderr, "[port] FATAL: no memory object for the PS1's RAM: %s\n", strerror(errno)); leave(1); }
     map_at(0, 0x200000, fd);
     if (PHYS(0x80000000u)) { map_at(0x80000000u, 0x200000, fd); map_at(0xA0000000u, 0x200000, fd); }
     close(fd);
@@ -184,11 +195,38 @@ static void sleep_to(u64 us) {
 }
 u64 w2c_env_port_time_us(struct w2c_env *e) { return now_us(); }
 void w2c_env_port_sleep_us(struct w2c_env *e, u64 us) { sleep_to(now_us() + us); }
+#ifdef __ANDROID__
+/* the app goes to the background: the game waits here, at its next vblank (it takes up its pace again by itself) */
+static pthread_mutex_t pause_lock = PTHREAD_MUTEX_INITIALIZER;
+static pthread_cond_t pause_cond = PTHREAD_COND_INITIALIZER;
+static int paused;
+void port_host_pause(int on) {
+    pthread_mutex_lock(&pause_lock);
+    paused = on;
+    pthread_cond_broadcast(&pause_cond);
+    pthread_mutex_unlock(&pause_lock);
+}
+static void wait_paused(void) {
+    pthread_mutex_lock(&pause_lock);
+    while (paused) pthread_cond_wait(&pause_cond, &pause_lock);
+    pthread_mutex_unlock(&pause_lock);
+}
+#else
+static void wait_paused(void) { }
+#endif
 void w2c_env_port_sleep_until_us(struct w2c_env *e, u64 deadline) {
+    wait_paused();
     if (deadline > now_us() + 300) sleep_to(deadline - 200);
     while (now_us() < deadline) ;
 }
-void w2c_env_port_exit(struct w2c_env *e, u32 code) { exit((int)code); }
+static void leave(int code) {
+#ifdef __ANDROID__
+    extern void port_app_exit(int code);             /* port/android/app_main.c: back to the launcher */
+    port_app_exit(code);
+#endif
+    exit(code);
+}
+void w2c_env_port_exit(struct w2c_env *e, u32 code) { leave((int)code); }
 
 /* --window (runtime/window.c): fds[0] = the viewer's frames, fds[1] = its audio, fds[2] = its pad */
 u32 w2c_env_port_spawn(struct w2c_env *e, u32 path, u32 argv, u32 fds) {
@@ -226,7 +264,7 @@ u32 w2c_env_port_spawn(struct w2c_env *e, u32 path, u32 argv, u32 fds) {
 void port_w2c_trap(wasm_rt_trap_t t) {
     fprintf(stderr, "[port] trap: %s\n", wasm_rt_strerror(t));
     w2c_tomba2_port_wasm_fault(&inst, 0);
-    exit(1);
+    leave(1);
 }
 static void on_fault(int sig, siginfo_t *si, void *uc) {
     static int again;

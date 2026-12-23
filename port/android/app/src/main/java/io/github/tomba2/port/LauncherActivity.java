@@ -1,0 +1,695 @@
+package io.github.tomba2.port;
+
+import android.app.Activity;
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.database.Cursor;
+import android.graphics.Point;
+import android.graphics.Typeface;
+import android.net.Uri;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.ParcelFileDescriptor;
+import android.provider.OpenableColumns;
+import android.text.Editable;
+import android.text.InputType;
+import android.text.TextWatcher;
+import android.view.Gravity;
+import android.view.InputDevice;
+import android.view.KeyEvent;
+import android.view.MotionEvent;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.EditText;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
+
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.text.DateFormat;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Date;
+import java.util.List;
+import java.util.Locale;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipInputStream;
+
+/** The launcher: the PC one (tools/port_launcher.py) for a touch screen or a controller.  The player's disc image is
+ *  copied into the app's own folder, checked (Disc) and handed to the game (GameActivity) with the options chosen here.
+ *  L1 / R1 change the page. */
+public class LauncherActivity extends Activity {
+    private static final String[] PAGES = {"play", "gfx", "controls", "debug", "log"}, SHAPES = {"auto", "4:3", "16:9", "16:10", "21:9"}, TOUCH = {"auto", "on", "off"};
+    private static final String[] SHOWN = {"up", "down", "left", "right", "cross", "circle", "square", "triangle", "l1", "r1", "l2", "r2", "start", "select"};
+    static final String[] CARDS = {"tomba2_mc0.mcd", "tomba2_mc1.mcd"};
+    private static final int CARD_SIZE = 128 * 1024, PICK_DISC = 1, IMPORT = 10, EXPORT = 20;
+
+    /** what goes on in this process, kept when the screen is built again */
+    private static Disc.Info info;
+    private static volatile boolean copying, cancel;
+    private static LauncherActivity shown;
+
+    private SharedPreferences prefs;
+    private final Handler ui = new Handler(Looper.getMainLooper());
+    private int lang, page;
+    private String status = "";
+    private int statusDot = Look.DOT_INFO;
+    private TextView statusView, logView;
+    private View dotView;
+    private Look.Btn playBtn, capture;
+    private String captureName;
+    private PadMap pads;
+
+    private String t(String k, Object... a) { return Text.get(lang, k, a); }
+
+    @Override protected void onCreate(Bundle b) {
+        super.onCreate(b);
+        prefs = getSharedPreferences("launcher", MODE_PRIVATE);
+        if (b != null) page = b.getInt("page");
+        lang = Text.lang(prefs);
+        build();
+    }
+    @Override protected void onSaveInstanceState(Bundle b) { super.onSaveInstanceState(b); b.putInt("page", page); }
+    @Override public void onWindowFocusChanged(boolean f) { super.onWindowFocusChanged(f); if (f) Immersive.hideBars(getWindow()); }
+
+    @Override protected void onResume() {
+        super.onResume();
+        shown = this;
+        if (Logs.running(this).exists()) {
+            String code = Logs.ended(this).exists() ? Logs.read(Logs.ended(this)).trim() : gameAlive() ? null : "?";
+            if (code != null) {
+                Logs.running(this).delete();
+                if (code.equals("0")) say(t("s.ended"), Look.DOT_INFO);
+                else say(t("s.stopped", lastError()), Look.DOT_BAD);
+            } else say(t("s.running"), Look.DOT_OK);
+        } else if (info == null && !copying) checkDisc();
+        build();
+    }
+    @Override protected void onPause() { if (shown == this) shown = null; super.onPause(); }
+
+    private boolean gameAlive() {
+        android.app.ActivityManager am = (android.app.ActivityManager) getSystemService(ACTIVITY_SERVICE);
+        List<android.app.ActivityManager.RunningAppProcessInfo> ps = am == null ? null : am.getRunningAppProcesses();
+        if (ps != null) for (android.app.ActivityManager.RunningAppProcessInfo p : ps) if (p.processName.endsWith(":game")) return true;
+        return false;
+    }
+    private String lastError() {
+        String last = null;
+        for (String l : Logs.read(Logs.log(this)).split("\n")) if (l.contains("FATAL")) last = l;
+        return last == null ? t("s.nolog") : last;
+    }
+
+    // ---------------------------------------------------------------------------------------- the window
+    private void build() {
+        capture = null;
+        pads = new PadMap(prefs.getString("padmap", ""));
+        final Look.Shell root = new Look.Shell(this);
+        int d = Look.px(this, 1), side = 22 * d;
+        root.setPadding(side, 0, side, 8 * d);
+        LinearLayout tabs = new LinearLayout(this);
+        for (int i = 0; i < PAGES.length; i++) {
+            final int n = i;
+            Look.Tab tab = new Look.Tab(this, i, t("nav." + PAGES[i]));
+            tab.chosen = i == page;
+            tab.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { show(n); } });
+            tabs.addView(tab, new LinearLayout.LayoutParams(0, 46 * d, 1));
+        }
+        Look.Btn lb = new Look.Btn(this, lang == 0 ? "ES" : "EN", Look.Btn.NORMAL, new View.OnClickListener() { @Override public void onClick(View v) {
+            lang = 1 - lang;
+            prefs.edit().putString("language", Text.LANGS[lang]).apply();
+            if (info != null) sayDisc(); else say("", Look.DOT_INFO);
+            if (info == null && !copying) checkDisc();
+            build();
+        } });
+        lb.setContentDescription(Text.LANG_NAMES[1 - lang]);
+        lb.setPadding(10 * d, 0, 10 * d, 0);
+        lb.setMinHeight(34 * d); lb.setMinimumHeight(34 * d);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, 36 * d);
+        lp.leftMargin = 6 * d; lp.gravity = Gravity.CENTER_VERTICAL;
+        tabs.addView(lb, lp);
+        root.addView(tabs);
+        root.tabs = tabs;
+
+        ScrollView sc = new ScrollView(this);
+        sc.setFillViewport(true);
+        sc.setFocusable(false);
+        int in = 9 * d;
+        sc.setPadding(in, in, in, in);
+        LinearLayout.LayoutParams pp = new LinearLayout.LayoutParams(-1, 0, 1);
+        pp.topMargin = 10 * d; pp.bottomMargin = 10 * d;
+        root.addView(sc, pp);
+        root.panel = sc;
+        root.color = Look.TABS[page];
+        LinearLayout cols = new LinearLayout(this);
+        boolean wide = getResources().getConfiguration().screenWidthDp >= 600 && page != 4;
+        cols.setOrientation(wide ? LinearLayout.HORIZONTAL : LinearLayout.VERTICAL);
+        LinearLayout left = column(cols, wide, false), right = page == 4 ? left : column(cols, wide, true);
+        sc.addView(cols);
+        statusView = logView = null;
+        switch (page) {
+            case 0: buildPlay(left, right); break;
+            case 1: buildGfx(left, right); break;
+            case 2: buildControls(left, right); break;
+            case 3: buildDebug(left, right); break;
+            default: buildLog(left); break;
+        }
+
+        LinearLayout box = new LinearLayout(this);
+        box.setGravity(Gravity.CENTER_VERTICAL);
+        box.setPadding(14 * d, 7 * d, 14 * d, 8 * d);
+        if (Look.ART.containsKey("portrait")) {
+            android.graphics.Bitmap b = Look.ART.get("portrait");
+            int h = 52 * d;
+            box.addView(new Look.Pic(this, "portrait"), new LinearLayout.LayoutParams(h * b.getWidth() / b.getHeight(), h));
+        }
+        TextView help = Look.text(this, t("help." + PAGES[page]), 15, 0xfffff6dc);
+        LinearLayout.LayoutParams hp = new LinearLayout.LayoutParams(0, -2, 1);
+        hp.leftMargin = hp.rightMargin = 12 * d;
+        box.addView(help, hp);
+        playBtn = new Look.Btn(this, t("b.play"), Look.Btn.PLAY, new View.OnClickListener() { @Override public void onClick(View v) { play(); } });
+        box.addView(playBtn, new LinearLayout.LayoutParams(150 * d, 52 * d));
+        root.addView(box, new LinearLayout.LayoutParams(-1, -2));
+        root.box = box;
+        setContentView(root);
+        showStatus();
+        if (playBtn.isEnabled()) playBtn.requestFocus(); else tabs.getChildAt(page).requestFocus();
+    }
+    private LinearLayout column(LinearLayout cols, boolean wide, boolean second) {
+        LinearLayout l = new LinearLayout(this);
+        l.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout.LayoutParams p = wide ? new LinearLayout.LayoutParams(0, -2, 1) : new LinearLayout.LayoutParams(-1, -2);
+        if (second && wide) p.leftMargin = Look.px(this, 10);
+        cols.addView(l, p);
+        return l;
+    }
+    private void show(int n) {
+        page = (n + PAGES.length) % PAGES.length;
+        build();
+    }
+
+    private LinearLayout card(LinearLayout col, String title) {
+        LinearLayout l = new LinearLayout(this);
+        l.setOrientation(LinearLayout.VERTICAL);
+        int d = Look.px(this, 1);
+        l.setPadding(14 * d, 10 * d, 14 * d, 12 * d);
+        android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable();
+        g.setColor(Look.CARD); g.setStroke(d, Look.LINE); g.setCornerRadius(8 * d);
+        l.setBackground(g);
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, -2);
+        p.bottomMargin = 10 * d;
+        col.addView(l, p);
+        if (title != null) {
+            TextView v = Look.text(this, title, 17, Look.TABS[page]);
+            v.setTypeface(Look.BOLD);
+            l.addView(v);
+        }
+        return l;
+    }
+    private void add(LinearLayout card, View v, float top) {
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, -2);
+        p.topMargin = Look.px(this, top);
+        card.addView(v, p);
+    }
+    private TextView muted(LinearLayout card, String s) {
+        TextView v = Look.text(this, s, 13.5f, Look.MUTED);
+        add(card, v, 3);
+        return v;
+    }
+    private interface Pick { void run(int i); }
+    /** a row of choices, the chosen one on parchment; it wraps when it does not fit */
+    private void choices(LinearLayout card, String label, String[] names, int chosen, final Pick pick) {
+        if (label != null) add(card, Look.text(this, label, 15, Look.TEXT), 8);
+        final Flow f = new Flow(this);
+        for (int i = 0; i < names.length; i++) {
+            final int n = i;
+            Look.Btn b = new Look.Btn(this, names[i], Look.Btn.SEG, new View.OnClickListener() { @Override public void onClick(View v) {
+                for (int k = 0; k < f.getChildCount(); k++) ((Look.Btn) f.getChildAt(k)).choose(k == n);
+                pick.run(n);
+            } });
+            b.choose(i == chosen);
+            f.addView(b);
+        }
+        add(card, f, 6);
+    }
+    /** children one after another, in as many lines as they need */
+    private static final class Flow extends ViewGroup {
+        private final int gap;
+        Flow(android.content.Context c) { super(c); gap = Look.px(c, 5); }
+        private int place(int w, boolean lay) {
+            int x = 0, y = 0, h = 0;
+            for (int i = 0; i < getChildCount(); i++) {
+                View v = getChildAt(i);
+                if (x > 0 && x + v.getMeasuredWidth() > w) { x = 0; y += h + gap; h = 0; }
+                if (lay) v.layout(x, y, x + v.getMeasuredWidth(), y + v.getMeasuredHeight());
+                x += v.getMeasuredWidth() + gap;
+                h = Math.max(h, v.getMeasuredHeight());
+            }
+            return y + h;
+        }
+        @Override protected void onMeasure(int ws, int hs) {
+            int w = MeasureSpec.getSize(ws);
+            for (int i = 0; i < getChildCount(); i++) getChildAt(i).measure(MeasureSpec.makeMeasureSpec(w, MeasureSpec.AT_MOST), MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED));
+            setMeasuredDimension(w, place(w, false));
+        }
+        @Override protected void onLayout(boolean ch, int l, int t, int r, int b) { place(r - l, true); }
+    }
+    private Look.Check check(final String key, String text) {
+        final Look.Check c = new Look.Check(this, text, prefs.getBoolean(key, false));
+        c.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) {
+            c.on = !c.on;
+            c.invalidate();
+            prefs.edit().putBoolean(key, c.on).apply();
+        } });
+        return c;
+    }
+
+    // ---- the pages
+    private void buildPlay(LinearLayout left, LinearLayout right) {
+        LinearLayout c = card(left, t("c.disc"));
+        dotView = new View(this) {
+            @Override protected void onDraw(android.graphics.Canvas k) {
+                android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+                p.setColor(statusDot);
+                k.drawCircle(getWidth() / 2f, getHeight() / 2f, getWidth() / 2f, p);
+            }
+        };
+        statusView = Look.text(this, "", 15, Look.TEXT);
+        LinearLayout r = new LinearLayout(this);
+        r.setGravity(Gravity.CENTER_VERTICAL);
+        r.addView(dotView, new LinearLayout.LayoutParams(Look.px(this, 11), Look.px(this, 11)));
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, -2, 1);
+        p.leftMargin = Look.px(this, 10);
+        r.addView(statusView, p);
+        add(c, r, 6);
+        Look.Btn b = new Look.Btn(this, t(copying ? "b.cancel" : disc().exists() ? "b.disc2" : "b.disc"), Look.Btn.NORMAL, new View.OnClickListener() { @Override public void onClick(View v) {
+            if (copying) cancel = true;
+            else pick(PICK_DISC);
+        } });
+        add(c, Look.row(this, 0, b), 10);
+        if (!disc().exists() || copying) muted(c, t("l.disc"));
+
+        c = card(right, t("c.cards"));
+        muted(c, t("l.cards"));
+        for (int i = 0; i < 2; i++) {
+            final int n = i;
+            File f = new File(saves(), CARDS[i]);
+            TextView name = Look.text(this, t("l.card", i + 1), 15, Look.TEXT);
+            name.setTypeface(Look.BOLD);
+            TextView when = Look.text(this, f.exists() ? t("card.has", DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT, new Locale(Text.LANGS[lang])).format(new Date(f.lastModified()))) : t("card.none"), 13.5f, Look.MUTED);
+            add(c, Look.row(this, 10, name, when), 10);
+            Look.Btn im = new Look.Btn(this, t("b.import"), Look.Btn.NORMAL, new View.OnClickListener() { @Override public void onClick(View v) { pick(IMPORT + n); } });
+            Look.Btn ex = new Look.Btn(this, t("b.export"), Look.Btn.NORMAL, new View.OnClickListener() { @Override public void onClick(View v) {
+                go(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/octet-stream").putExtra(Intent.EXTRA_TITLE, CARDS[n]), EXPORT + n);
+            } });
+            ex.setEnabled(f.exists());
+            add(c, Look.row(this, 8, im, ex), 5);
+        }
+    }
+
+    private void buildGfx(LinearLayout left, LinearLayout right) {
+        LinearLayout c = card(left, t("c.shape"));
+        String[] names = SHAPES.clone();
+        names[0] = t("shape.auto");
+        choices(c, null, names, Math.max(0, Arrays.asList(SHAPES).indexOf(prefs.getString("shape", "auto"))), new Pick() { @Override public void run(int i) { prefs.edit().putString("shape", SHAPES[i]).apply(); } });
+        muted(c, t("l.shapehint"));
+        c = card(right, t("c.pixels"));
+        choices(c, null, new String[]{t("f.sharp"), t("f.smooth")}, prefs.getBoolean("linear", false) ? 1 : 0, new Pick() { @Override public void run(int i) { prefs.edit().putBoolean("linear", i == 1).apply(); } });
+    }
+
+    private static final int[] ALPHAS = {25, 40, 60, 80, 100}, SIZES = {80, 100, 120, 140};
+    static void touchSettings(SharedPreferences p, TouchPad t) {
+        t.setStyle(p.getInt("touch_style", 0));
+        t.setOpacity(p.getInt("touch_alpha", 60) / 100f);
+        t.setSize(p.getInt("touch_size", 100));
+        t.setLayout(p.getString("touch_layout", ""));
+    }
+    private void percents(LinearLayout c, String label, final int[] v, final String key, int def) {
+        String[] n = new String[v.length];
+        int at = 0, now = prefs.getInt(key, def);
+        for (int i = 0; i < v.length; i++) { n[i] = v[i] + " %"; if (v[i] == now) at = i; }
+        choices(c, label, n, at, new Pick() { @Override public void run(int i) { prefs.edit().putInt(key, v[i]).apply(); } });
+    }
+    private void buildControls(LinearLayout left, LinearLayout right) {
+        LinearLayout c = card(left, t("c.touch"));
+        choices(c, null, new String[]{t("touch.auto"), t("touch.on"), t("touch.off")}, Math.max(0, Arrays.asList(TOUCH).indexOf(prefs.getString("touch", "auto"))),
+                new Pick() { @Override public void run(int i) { prefs.edit().putString("touch", TOUCH[i]).apply(); } });
+        choices(c, t("l.style"), new String[]{t("style.0"), t("style.1"), t("style.2"), t("style.3")}, prefs.getInt("touch_style", 0),
+                new Pick() { @Override public void run(int i) { prefs.edit().putInt("touch_style", i).apply(); } });
+        percents(c, t("l.alpha"), ALPHAS, "touch_alpha", 60);
+        percents(c, t("l.size"), SIZES, "touch_size", 100);
+        add(c, Look.row(this, 0, new Look.Btn(this, t("b.move"), Look.Btn.NORMAL, new View.OnClickListener() { @Override public void onClick(View v) {
+            startActivity(new Intent(LauncherActivity.this, TouchEditActivity.class));
+        } })), 12);
+
+        c = card(right, t("c.pad"));
+        muted(c, t("l.pad"));
+        for (final String b : SHOWN) {
+            LinearLayout r = new LinearLayout(this);
+            r.setGravity(Gravity.CENTER_VERTICAL);
+            int d = Look.px(this, 1);
+            if (Look.ART.containsKey(b)) {
+                LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(26 * d, 26 * d);
+                p.rightMargin = 8 * d;
+                r.addView(new Look.Pic(this, b), p);
+            }
+            r.addView(Look.text(this, t("btn." + b), 15, Look.TEXT), new LinearLayout.LayoutParams(0, -2, 1));
+            final Look.Btn k = new Look.Btn(this, source(b), Look.Btn.KEY, null);
+            k.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) {
+                stopCapture();
+                capture = k; captureName = b;
+                k.choose(true);
+                k.setText(t("press"));
+                ui.postDelayed(giveUp, 6000);
+            } });
+            r.addView(k, new LinearLayout.LayoutParams(150 * d, -2));
+            add(c, r, 6);
+        }
+        add(c, Look.row(this, 0, new Look.Space(this), new Look.Btn(this, t("b.restore"), Look.Btn.NORMAL, new View.OnClickListener() { @Override public void onClick(View v) {
+            prefs.edit().remove("padmap").apply();
+            build();
+        } })), 10);
+    }
+    private String source(String b) { return pads.describe(PadMap.index(b), lang == 1 ? PadMap.WORDS_ES : PadMap.WORDS_EN); }
+    private final Runnable giveUp = new Runnable() { @Override public void run() { stopCapture(); } };
+    private void stopCapture() {
+        ui.removeCallbacks(giveUp);
+        if (capture == null) return;
+        capture.choose(false);
+        capture.setText(source(captureName));
+        capture = null;
+    }
+    private void captured(String src) {
+        int me = PadMap.index(captureName);
+        for (int i = 0; i < pads.src.length; i++) {              // the button works one thing only
+            List<String> keep = new ArrayList<>();
+            for (String s : pads.src[i]) if (!s.equals(src)) keep.add(s);
+            pads.src[i] = keep.toArray(new String[0]);
+        }
+        pads.src[me] = new String[]{src};
+        prefs.edit().putString("padmap", pads.save()).apply();
+        ui.removeCallbacks(giveUp);
+        capture = null;
+        final int y = ((ScrollView) ((Look.Shell) ((ViewGroup) findViewById(android.R.id.content)).getChildAt(0)).panel).getScrollY();
+        build();
+        final ScrollView s = (ScrollView) ((Look.Shell) ((ViewGroup) findViewById(android.R.id.content)).getChildAt(0)).panel;
+        s.post(new Runnable() { @Override public void run() { s.scrollTo(0, y); } });
+    }
+
+    private void buildDebug(LinearLayout left, LinearLayout right) {
+        LinearLayout c = card(left, t("c.debug"));
+        final Look.Check clip = check("noclip", t("l.noclip"));
+        final Look.Check on = check("debug_menu", t("l.debug"));
+        on.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) {
+            on.on = !on.on;
+            on.invalidate();
+            prefs.edit().putBoolean("debug_menu", on.on).apply();
+            clip.setEnabled(on.on);
+        } });
+        clip.setEnabled(on.on);
+        add(c, on, 4);
+        add(c, clip, 0);
+        muted(c, t("l.debughint"));
+        c = card(right, t("c.adv"));
+        muted(c, t("l.adv"));
+        EditText e = new EditText(this);
+        e.setSingleLine(true);
+        e.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
+        e.setImeOptions(android.view.inputmethod.EditorInfo.IME_FLAG_NO_EXTRACT_UI);
+        e.setTypeface(Typeface.MONOSPACE);
+        e.setTextSize(14);
+        e.setTextColor(Look.TEXT);
+        e.setHintTextColor(Look.FAINT);
+        android.graphics.drawable.GradientDrawable field = new android.graphics.drawable.GradientDrawable();
+        field.setColor(0xff14110d);
+        field.setCornerRadius(Look.dp(this, 5));
+        field.setStroke(Look.px(this, 1.5f), 0xff6b5a35);
+        e.setBackground(field);
+        e.setPadding(Look.px(this, 10), Look.px(this, 8), Look.px(this, 10), Look.px(this, 8));
+        e.setHint("--trace-cd");
+        e.setText(prefs.getString("options", ""));
+        e.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int a, int b, int k) { }
+            @Override public void onTextChanged(CharSequence s, int a, int b, int k) { }
+            @Override public void afterTextChanged(Editable s) { prefs.edit().putString("options", s.toString()).apply(); }
+        });
+        add(c, e, 4);
+    }
+
+    private void buildLog(LinearLayout col) {
+        LinearLayout c = card(col, t("c.log"));
+        final String all = Logs.read(Logs.log(this));
+        String[] l = all.split("\n");
+        StringBuilder b = new StringBuilder();
+        for (int i = 0; i < l.length; i++) if (i >= l.length - 40 || l[i].contains("FATAL")) b.append(l[i]).append('\n');
+        add(c, Look.row(this, 8, new Look.Btn(this, t("b.copylog"), Look.Btn.NORMAL, new View.OnClickListener() { @Override public void onClick(View v) {
+            ClipboardManager m = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+            if (m != null) m.setPrimaryClip(ClipData.newPlainText("tomba2.log", tail(all)));
+            android.widget.Toast.makeText(LauncherActivity.this, t("s.copied"), android.widget.Toast.LENGTH_SHORT).show();
+        } }), new Look.Btn(this, t("b.share"), Look.Btn.NORMAL, new View.OnClickListener() { @Override public void onClick(View v) {
+            go(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_SUBJECT, "tomba2.log").putExtra(Intent.EXTRA_TEXT, tail(all)), null), 0);
+        } })), 6);
+        logView = Look.text(this, b.toString(), 11, Look.TEXT);
+        logView.setTypeface(Typeface.MONOSPACE);
+        add(c, logView, 8);
+    }
+    private static String tail(String s) { return s.length() > 100000 ? s.substring(0, 20000) + "\n...\n" + s.substring(s.length() - 80000) : s; }   // what an Intent can carry
+
+    private void say(String s, int dot) {
+        status = s;
+        statusDot = dot;
+        showStatus();
+    }
+    private void showStatus() {
+        if (statusView != null) { statusView.setText(status); dotView.invalidate(); }
+        if (playBtn != null) playBtn.setEnabled(info != null && info.good() && !copying);
+    }
+
+    // ---------------------------------------------------------------------------------------- controller
+    @Override public boolean dispatchKeyEvent(KeyEvent e) {
+        int k = e.getKeyCode();
+        boolean down = e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0;
+        if (capture != null && !PadMap.systemKey(k) && PadMap.fromController(e.getDevice(), e.getSource())) {
+            if (down) captured("k" + k);
+            return true;
+        }
+        if (capture != null && k == KeyEvent.KEYCODE_BACK) { if (down) stopCapture(); return true; }
+        if (k == KeyEvent.KEYCODE_BUTTON_L1 || k == KeyEvent.KEYCODE_BUTTON_R1) {
+            if (down) show(page + (k == KeyEvent.KEYCODE_BUTTON_L1 ? -1 : 1));
+            return true;
+        }
+        if (k == KeyEvent.KEYCODE_BUTTON_START) { if (down) play(); return true; }
+        return super.dispatchKeyEvent(e);
+    }
+    @Override public boolean dispatchGenericMotionEvent(MotionEvent e) {
+        if (capture != null && (e.getSource() & InputDevice.SOURCE_JOYSTICK) == InputDevice.SOURCE_JOYSTICK) {
+            for (int a : new int[]{MotionEvent.AXIS_LTRIGGER, MotionEvent.AXIS_RTRIGGER, MotionEvent.AXIS_BRAKE, MotionEvent.AXIS_GAS, MotionEvent.AXIS_HAT_X,
+                    MotionEvent.AXIS_HAT_Y, MotionEvent.AXIS_X, MotionEvent.AXIS_Y, MotionEvent.AXIS_Z, MotionEvent.AXIS_RZ}) {
+                float v = e.getAxisValue(a);
+                if (Math.abs(v) > 0.6f) { captured("a" + a + (v > 0 ? "+" : "-")); break; }
+            }
+            return true;
+        }
+        return super.dispatchGenericMotionEvent(e);
+    }
+
+    // ---------------------------------------------------------------------------------------- files
+    private File home() { File f = getExternalFilesDir(null); return f != null ? f : getFilesDir(); }
+    private File disc() { return new File(home(), "disc/tomba2.img"); }
+    private File saves() { return new File(home(), "saves"); }
+
+    private void go(Intent i, int code) {
+        try { startActivityForResult(i, code); } catch (android.content.ActivityNotFoundException e) { Ask.show(this, String.valueOf(e.getMessage()), null, t("ok"), null, null, null); }
+    }
+    private void pick(int code) { go(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"), code); }
+
+    @Override protected void onActivityResult(int code, int result, Intent data) {
+        if (result != RESULT_OK || data == null || data.getData() == null) return;
+        Uri u = data.getData();
+        if (code == PICK_DISC) importDisc(u);
+        else if (code >= EXPORT) exportCard(code - EXPORT, u);
+        else if (code >= IMPORT) importCard(code - IMPORT, u);
+    }
+
+    private static void onUi(final LauncherActivity a, final Runnable r) { a.ui.post(r); }
+    /** r on whichever launcher window is open (the screen can be built again while a file is copied) */
+    private interface Then { void run(LauncherActivity a); }
+    private void later(final Then r) { onUi(this, new Runnable() { @Override public void run() { LauncherActivity a = shown != null ? shown : LauncherActivity.this; if (!a.isDestroyed()) r.run(a); } }); }
+
+    private void sayDisc() { say(t("s." + info.state, info.detail), info.good() ? Look.DOT_OK : Look.DOT_BAD); }
+    private void checkDisc() {
+        final File f = disc();
+        if (!f.exists()) { say(t("s.nodisc"), Look.DOT_INFO); return; }
+        say(t("s.checking"), Look.DOT_BUSY);
+        new Thread() { @Override public void run() {
+            Disc.Info i = new Disc.Info();
+            try (FileInputStream in = new FileInputStream(f)) { i = Disc.identify(in.getChannel()); } catch (IOException e) { i.detail = String.valueOf(e.getMessage()); }
+            final Disc.Info r = i;
+            later(new Then() { @Override public void run(LauncherActivity a) { a.found(r); } });
+        } }.start();
+    }
+    private void found(Disc.Info i) {
+        info = i;
+        Look.ART.clear();
+        Look.ART.putAll(i.art);
+        sayDisc();
+        build();
+    }
+
+    private static final class Told extends IOException { final Object[] args; Told(String key, Object... a) { super(key); args = a; } }
+
+    private void importDisc(final Uri u) {
+        if (copying) return;
+        copying = true; cancel = false;
+        say(t("s.checking"), Look.DOT_BUSY);
+        build();
+        new Thread() { @Override public void run() {
+            final File dst = disc(), part = new File(dst.getPath() + ".part");
+            Told err = null;
+            Disc.Info i = null;
+            try {
+                dst.getParentFile().mkdirs();
+                i = copyDisc(u, part);
+                if (i.good()) { if (!part.renameTo(dst)) throw new IOException("rename"); }
+            } catch (Told e) { err = e;
+            } catch (Exception e) { err = new Told("s.copyerr", e.getMessage() == null ? e.toString() : e.getMessage()); }
+            part.delete();
+            copying = false;
+            final Told x = err;
+            final Disc.Info r = i;
+            later(new Then() { @Override public void run(LauncherActivity a) {
+                if (x == null && r.good()) { a.found(r); return; }
+                String s = x != null ? a.t(x.getMessage(), x.args) : a.t("s." + r.state, r.detail);
+                if (a.disc().exists() && info == null) a.checkDisc();
+                a.say(s, x != null && x.getMessage().equals("s.cancelled") ? Look.DOT_INFO : Look.DOT_BAD);
+                a.build();
+            } });
+        } }.start();
+    }
+    /** the picked file (or the image inside a .zip) into `to`; a wrong disc is told before it is copied when it can be read in place */
+    private Disc.Info copyDisc(Uri u, File to) throws Exception {
+        String name = "";
+        long size = -1;
+        try (Cursor c = getContentResolver().query(u, null, null, null, null)) {
+            if (c != null && c.moveToFirst()) {
+                int a = c.getColumnIndex(OpenableColumns.DISPLAY_NAME), b = c.getColumnIndex(OpenableColumns.SIZE);
+                if (a >= 0 && !c.isNull(a)) name = c.getString(a).toLowerCase(Locale.ROOT);
+                if (b >= 0 && !c.isNull(b)) size = c.getLong(b);
+            }
+        } catch (RuntimeException ignored) { }
+        byte[] head = new byte[8];
+        try (InputStream in = open(u)) { int n = 0, k; while (n < 8 && (k = in.read(head, n, 8 - n)) > 0) n += k; }
+        if (name.endsWith(".cue")) throw new Told("s.cue");
+        if (head[0] == '7' && head[1] == 'z' || head[0] == 'R' && head[1] == 'a' && head[2] == 'r' || new String(head, "ISO-8859-1").equals("MComprHD")) throw new Told("s.packed");
+        if (head[0] == 'P' && head[1] == 'K' && head[2] == 3) {
+            try (ZipInputStream z = new ZipInputStream(open(u))) {
+                ZipEntry e;
+                while ((e = z.getNextEntry()) != null) {
+                    String n = e.getName().toLowerCase(Locale.ROOT);
+                    if (e.isDirectory() || !(n.endsWith(".bin") || n.endsWith(".img") || n.endsWith(".iso")) || e.getSize() >= 0 && e.getSize() < 64 << 20) continue;
+                    copy(z, to, e.getSize());
+                    if (to.length() < 64 << 20) continue;           // an audio track
+                    return checked(to);
+                }
+            }
+            throw new Told("s.nozip");
+        }
+        try (ParcelFileDescriptor p = getContentResolver().openFileDescriptor(u, "r")) {
+            if (p != null) try (FileInputStream in = new FileInputStream(p.getFileDescriptor())) {
+                if (in.getChannel().size() > 64 << 20) { Disc.Info i = Disc.identify(in.getChannel()); if (!i.good()) return i; }
+            }
+        } catch (IOException | RuntimeException ignored) { }        // a provider without random access: checked after the copy
+        try (InputStream in = open(u)) { copy(in, to, size); }
+        return checked(to);
+    }
+    private InputStream open(Uri u) throws IOException {
+        InputStream in = getContentResolver().openInputStream(u);
+        if (in == null) throw new IOException("" + u);
+        return in;
+    }
+    private static Disc.Info checked(File f) throws IOException { try (FileInputStream in = new FileInputStream(f)) { return Disc.identify(in.getChannel()); } }
+    private void copy(InputStream in, File to, final long size) throws IOException {
+        long free = to.getParentFile().getUsableSpace(), room = (size > 0 ? size : 0) + (32L << 20), done = 0;
+        if (free < room) throw new Told("s.space", ((room - free) >> 20) + 1);
+        byte[] b = new byte[1 << 18];
+        long told = 0;
+        try (FileOutputStream o = new FileOutputStream(to)) {
+            int n;
+            while ((n = in.read(b)) > 0) {
+                if (cancel) throw new Told("s.cancelled");
+                o.write(b, 0, n);
+                done += n;
+                if (System.currentTimeMillis() - told > 250) {
+                    told = System.currentTimeMillis();
+                    final long d = done;
+                    later(new Then() { @Override public void run(LauncherActivity a) { if (copying) a.say(size > 0 ? a.t("s.copying", d * 100 / size) : a.t("s.copyingmb", d >> 20), Look.DOT_BUSY); } });
+                }
+            }
+            o.getFD().sync();
+        }
+    }
+
+    private void importCard(final int n, Uri u) {
+        try {
+            byte[] b = new byte[CARD_SIZE + 0xF40 + 1];
+            int len = 0, k;
+            try (InputStream in = open(u)) { while (len < b.length && (k = in.read(b, len, b.length - len)) > 0) len += k; }
+            int off = len == CARD_SIZE + 0xF40 && new String(b, 0, 11, "ISO-8859-1").equals("123-456-STD") ? 0xF40 : 0;      // DexDrive
+            if (len - off != CARD_SIZE || b[off] != 'M' || b[off + 1] != 'C') { Ask.show(this, t("s.badcard"), null, t("ok"), null, null, null); return; }
+            final byte[] card = Arrays.copyOfRange(b, off, off + CARD_SIZE);
+            final File f = new File(saves(), CARDS[n]);
+            Runnable put = new Runnable() { @Override public void run() {
+                try {
+                    saves().mkdirs();
+                    int i = 1;
+                    while (new File(f.getPath() + ".bak" + i).exists()) i++;
+                    if (f.exists() && !f.renameTo(new File(f.getPath() + ".bak" + i))) throw new IOException(f.getName());
+                    try (OutputStream o = new FileOutputStream(f)) { o.write(card); }
+                    build();
+                    Ask.show(LauncherActivity.this, t("s.imported", n + 1), null, t("ok"), null, null, null);
+                } catch (IOException e) { Ask.show(LauncherActivity.this, t("s.copyerr", e.getMessage()), null, t("ok"), null, null, null); }
+            } };
+            if (f.exists()) Ask.show(this, t("q.replace", n + 1), null, t("yes"), put, t("no"), null); else put.run();
+        } catch (IOException | RuntimeException e) { Ask.show(this, t("s.copyerr", e.getMessage()), null, t("ok"), null, null, null); }
+    }
+    private void exportCard(int n, Uri u) {
+        try (InputStream in = new FileInputStream(new File(saves(), CARDS[n])); OutputStream o = getContentResolver().openOutputStream(u)) {
+            byte[] b = new byte[1 << 16];
+            int k;
+            while ((k = in.read(b)) > 0) o.write(b, 0, k);
+            Ask.show(this, t("s.exported", n + 1), null, t("ok"), null, null, null);
+        } catch (IOException | RuntimeException e) { Ask.show(this, t("s.copyerr", e.getMessage()), null, t("ok"), null, null, null); }
+    }
+
+    // ---------------------------------------------------------------------------------------- the game
+    private void play() {
+        if (info == null || !info.good() || copying) return;
+        saves().mkdirs();
+        List<String> a = new ArrayList<>(Arrays.asList("--disc", disc().getPath(), "--save-dir", saves().getPath()));
+        String shape = prefs.getString("shape", "auto");
+        if (shape.equals("auto")) {
+            Point p = new Point();
+            getWindowManager().getDefaultDisplay().getRealSize(p);
+            shape = Math.max(p.x, p.y) + ":" + Math.min(p.x, p.y);
+        }
+        String[] wh = shape.split(":");
+        if (Integer.parseInt(wh[0]) * 3 > Integer.parseInt(wh[1]) * 4) { a.add("--widescreen"); a.add(shape); }
+        if (prefs.getBoolean("linear", false)) a.add("--linear");
+        if (prefs.getBoolean("debug_menu", false)) { a.add("--debug-menu"); if (prefs.getBoolean("noclip", false)) a.add("--noclip"); }
+        for (String o : prefs.getString("options", "").trim().split("\\s+")) if (!o.isEmpty()) a.add(o);
+        Logs.ended(this).delete();
+        Logs.write(Logs.running(this), "1", false);
+        Logs.write(Logs.log(this), Logs.device(this) + "[app] " + android.text.TextUtils.join(" ", a) + "\n", false);
+        startActivity(new Intent(this, GameActivity.class).putExtra(GameActivity.ARGS, a.toArray(new String[0])).putExtra(GameActivity.PADMAP, prefs.getString("padmap", ""))
+                .putExtra(GameActivity.TOUCH, prefs.getString("touch", "auto")).putExtra(GameActivity.STYLE, prefs.getInt("touch_style", 0))
+                .putExtra(GameActivity.ALPHA, prefs.getInt("touch_alpha", 60)).putExtra(GameActivity.SIZE, prefs.getInt("touch_size", 100))
+                .putExtra(GameActivity.LAYOUT, prefs.getString("touch_layout", "")).putExtra(GameActivity.LANG, lang));
+    }
+}

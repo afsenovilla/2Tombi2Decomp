@@ -1,0 +1,88 @@
+package io.github.tomba2.port;
+
+import android.content.SharedPreferences;
+
+import java.util.HashMap;
+import java.util.Locale;
+import java.util.Map;
+
+/** The launcher's words (the PC launcher's, tools/port_launcher.py) and the language chosen in it. */
+final class Text {
+    static final String[] LANGS = {"en", "es"}, LANG_NAMES = {"English", "Español"};
+    private static final Map<String, String[]> T = new HashMap<>();
+    private static void t(String k, String en, String es) { T.put(k, new String[]{en, es}); }
+
+    static int lang(SharedPreferences p) {
+        String l = p.getString("language", Locale.getDefault().getLanguage());
+        return "es".equals(l) ? 1 : 0;
+    }
+    static String get(int lang, String k, Object... args) {
+        String[] v = T.get(k);
+        String s = v == null ? k : v[lang];
+        for (int i = 0; i < args.length; i++) s = s.replace("{" + i + "}", String.valueOf(args[i]));
+        return s;
+    }
+
+    static {
+        t("nav.play", "Play", "Jugar"); t("nav.gfx", "Graphics", "Gráficos"); t("nav.controls", "Controls", "Controles");
+        t("nav.debug", "Debug", "Debug"); t("nav.log", "Log", "Registro");
+        t("help.play", "Pick your disc and press Play. Your saved games are here too.", "Elige tu disco y pulsa Jugar. Aquí también están tus partidas guardadas.");
+        t("help.gfx", "The shape of the picture and how it looks.", "La forma de la imagen y cómo se ve.");
+        t("help.controls", "Touch controls, or the buttons of your controller.", "Controles táctiles, o los botones de tu mando.");
+        t("help.debug", "For tests: walk through walls, fly, go to any area...", "Para pruebas: atravesar paredes, volar, ir a cualquier zona...");
+        t("help.log", "What the game said the last time. Send it if something goes wrong.", "Lo que dijo el juego la última vez. Envíalo si algo falla.");
+        t("c.disc", "Your game", "Tu juego");
+        t("l.disc", "Your own disc image of Tomba! 2 USA (SCUS-94454): .bin, .img, .iso, or a .zip with it. It is copied into the app (about 400 MB). With a .bin / .cue, pick the .bin; an .iso has no music or voices.",
+                "La imagen de tu propio disco de Tomba! 2 USA (SCUS-94454): .bin, .img, .iso o un .zip que la tenga. Se copia dentro de la app (unos 400 MB). Con .bin / .cue, elige el .bin; un .iso no tiene música ni voces.");
+        t("b.disc", "Pick the disc…", "Elegir el disco…"); t("b.disc2", "Another disc…", "Otro disco…"); t("b.cancel", "Cancel", "Cancelar");
+        t("b.play", "Play", "Jugar");
+        t("s.nodisc", "Pick your disc image.", "Elige la imagen de tu disco."); t("s.checking", "Checking the disc…", "Comprobando el disco…");
+        t("s.copying", "Copying the disc… {0} %", "Copiando el disco… {0} %"); t("s.copyingmb", "Copying the disc… {0} MB", "Copiando el disco… {0} MB");
+        t("s.cancelled", "Cancelled.", "Cancelado.");
+        t("s.0", "Tomba! 2 USA (SCUS-94454), verified.", "Tomba! 2 USA (SCUS-94454), verificado.");
+        t("s.1", "Tomba! 2 USA (SCUS-94454), verified. This image has no music or voices: use a .bin to hear them.",
+                "Tomba! 2 USA (SCUS-94454), verificado. Esta imagen no tiene música ni voces: usa un .bin para oírlas.");
+        t("s.2", "This disc is {0}. The port only runs Tomba! 2 USA (SCUS-94454).", "Este disco es {0}. El port solo funciona con Tomba! 2 USA (SCUS-94454).");
+        t("s.3", "SCUS-94454, but its MAIN.EXE is not the original one (a patched or damaged image): the port cannot run it.",
+                "Es SCUS-94454, pero su MAIN.EXE no es el original (imagen parcheada o dañada): el port no puede usarla.");
+        t("s.4", "Not a PlayStation disc image: {0}", "No es una imagen de disco de PlayStation: {0}");
+        t("s.cue", "That is the .cue: pick the .bin next to it.", "Eso es el .cue: elige el .bin que está a su lado.");
+        t("s.nozip", "There is no disc image (.bin, .img or .iso) in that .zip.", "En ese .zip no hay ninguna imagen de disco (.bin, .img o .iso).");
+        t("s.packed", "Unpack it first: the app reads .bin, .img, .iso and .zip.", "Descomprímelo antes: la app lee .bin, .img, .iso y .zip.");
+        t("s.space", "Not enough room: {0} MB more are needed.", "No hay sitio: faltan {0} MB.");
+        t("s.copyerr", "The file could not be copied: {0}", "No se pudo copiar el archivo: {0}");
+        t("s.ended", "The game was closed.", "El juego se ha cerrado."); t("s.running", "The game is still open.", "El juego sigue abierto.");
+        t("s.stopped", "The game stopped with an error: {0}", "El juego se paró con un error: {0}"); t("s.nolog", "no message in the log", "sin mensaje en el registro");
+        t("c.cards", "Memory cards", "Tarjetas de memoria");
+        t("l.cards", "The game saves on two PlayStation memory cards (128 KB files, the format of the usual emulators and of the PC port).",
+                "El juego guarda en dos tarjetas de memoria de PlayStation (archivos de 128 KB, el formato de los emuladores habituales y del port de PC).");
+        t("l.card", "Card {0}", "Tarjeta {0}"); t("card.none", "empty: the game creates it", "vacía: la crea el juego"); t("card.has", "last saved {0}", "guardada el {0}");
+        t("b.import", "Import…", "Importar…"); t("b.export", "Export…", "Exportar…");
+        t("s.badcard", "Not a memory card file (.mcd, .mcr, .mc, .srm or .gme of one 128 KB card).", "No es un archivo de tarjeta de memoria (.mcd, .mcr, .mc, .srm o .gme de una tarjeta de 128 KB).");
+        t("q.replace", "Replace memory card {0}? The current one is kept as a copy.", "¿Sustituir la tarjeta de memoria {0}? La actual se guarda como copia.");
+        t("s.imported", "Memory card {0} imported.", "Tarjeta de memoria {0} importada."); t("s.exported", "Memory card {0} exported.", "Tarjeta de memoria {0} exportada.");
+        t("yes", "Yes", "Sí"); t("no", "No", "No"); t("ok", "OK", "Vale");
+        t("c.shape", "Shape", "Forma"); t("shape.auto", "My screen's", "La de mi pantalla");
+        t("l.shapehint", "A wider picture shows more of the scene on both sides; nothing is stretched. The menus and the videos stay 4:3.",
+                "Con una imagen más ancha se ve más escenario por los lados, sin estirar nada. Los menús y los vídeos siguen en 4:3.");
+        t("c.pixels", "Pixels", "Píxeles"); t("f.sharp", "Sharp", "Nítidos"); t("f.smooth", "Smooth", "Suavizados");
+        t("c.touch", "Touch controls", "Controles táctiles"); t("touch.auto", "Without a controller", "Sin mando"); t("touch.on", "Always", "Siempre"); t("touch.off", "Never", "Nunca");
+        t("l.style", "Style", "Estilo"); t("style.0", "Grey", "Grises"); t("style.1", "Outline", "Contorno"); t("style.2", "Parchment", "Pergamino"); t("style.3", "Round", "Redondo");
+        t("l.alpha", "Opacity", "Opacidad"); t("l.size", "Size", "Tamaño"); t("b.move", "Move them…", "Moverlos…");
+        t("c.pad", "Controller", "Mando");
+        t("l.pad", "Any Android controller works, also the buttons of a handheld. To change a button, touch it here and press the new one on the controller.",
+                "Funciona cualquier mando de Android, también los botones de una consola portátil. Para cambiar un botón, tócalo aquí y pulsa el nuevo en el mando.");
+        t("press", "Press a button…", "Pulsa un botón…"); t("b.restore", "Restore defaults", "Valores por defecto");
+        t("c.debug", "Debug menu", "Menú de depuración"); t("l.debug", "Enable the debug menu", "Activar el menú de depuración");
+        t("l.debughint", "In the game, Select + L1 + R1 opens it: walk through walls, fly, infinite vitality, maximum AP, warp to any area, position overlay and game speed. A warp skips the story, so an area may not behave as in a real playthrough: do not save over a good game.",
+                "En el juego se abre con Select + L1 + R1: atravesar paredes, volar, vitalidad infinita, AP al máximo, ir a cualquier zona, posición en pantalla y velocidad del juego. Ir a una zona se salta la historia, así que puede no comportarse como en una partida real: no guardes encima de una partida buena.");
+        t("l.noclip", "Start with noclip on (walk through walls)", "Empezar con noclip activado (atravesar paredes)");
+        t("c.adv", "Additional options", "Opciones adicionales"); t("l.adv", "Options of the game program, for tests.", "Opciones del programa del juego, para pruebas.");
+        t("c.log", "Last lines of the log", "Últimas líneas del registro"); t("b.copylog", "Copy log", "Copiar registro"); t("b.share", "Share…", "Compartir…"); t("s.copied", "Log copied.", "Registro copiado.");
+        t("btn.up", "Up", "Arriba"); t("btn.down", "Down", "Abajo"); t("btn.left", "Left", "Izquierda"); t("btn.right", "Right", "Derecha"); t("btn.cross", "Cross", "Cruz");
+        t("btn.circle", "Circle", "Círculo"); t("btn.square", "Square", "Cuadrado"); t("btn.triangle", "Triangle", "Triángulo"); t("btn.start", "Start", "Start"); t("btn.select", "Select", "Select");
+        t("btn.l1", "L1", "L1"); t("btn.r1", "R1", "R1"); t("btn.l2", "L2", "L2"); t("btn.r2", "R2", "R2");
+        t("q.quit", "Back to the launcher?", "¿Volver al launcher?"); t("q.quit2", "The game is not saved.", "La partida no se guarda.");
+        t("edit.hint", "Drag the controls to where you want them", "Arrastra los controles a donde los quieras"); t("edit.reset", "Reset", "Restablecer"); t("edit.done", "Done", "Hecho");
+    }
+}

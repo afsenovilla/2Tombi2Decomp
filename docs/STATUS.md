@@ -3,6 +3,12 @@
 Update this file whenever something lands or a task is decided. Newest first.
 The step-by-step plan is docs/ROADMAP.md (tick its boxes as steps land).
 
+## 2026-12-23 (10): the port on Android
+
+`port/android` + `tools/port_android_package.sh OUT.apk`: one APK (arm64-v8a + armeabi-v7a, Android 6+) with the PC
+launcher's look and pages, touch controls, controller mapping, disc and memory-card import. What was checked and what
+Tombi! 1's app has beyond it: docs/PORT.md §0.9. Not tried on a real phone yet.
+
 ## 2026-12-23 (9): the port in 64 bits (towards Android)
 
 `python3 port/wasm/build.py` -> `build/wasm/tomba2w`: game + runtime through clang wasm32 and wasm2c, identical frames

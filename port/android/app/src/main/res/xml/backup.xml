@@ -1,0 +1,2 @@
+<!-- the memory cards and the settings, not the disc image -->
+<full-backup-content><include domain="external" path="saves" /><include domain="sharedpref" path="launcher.xml" /></full-backup-content>

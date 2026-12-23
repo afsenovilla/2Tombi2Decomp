@@ -270,9 +270,28 @@ static void shot(const unsigned char *rgb, int w, int h) {   /* F12: tomba2_shot
     n++;
 }
 
+#ifdef __ANDROID__
+/* In the Android app (port/android) the viewer runs in the game's process, on SDL's thread: port_view_main with the ends of
+ * the three pipes.  The controller and the touch controls come from the activity (view_pad); in the background the audio
+ * stops and nothing is drawn (the game waits: port/wasm/host.c port_host_pause). */
+static SDL_atomic_t app_pad, app_tapped;
+void port_view_pad(int bits) { SDL_AtomicSet(&app_pad, bits); int o; do o = SDL_AtomicGet(&app_tapped); while (!SDL_AtomicCAS(&app_tapped, o, o | bits)); }
+extern void port_host_pause(int on);
+static int SDLCALL app_events(void *u, SDL_Event *e) {   /* called on the activity's thread, before SDL blocks this one */
+    (void)u;
+    if (e->type == SDL_APP_WILLENTERBACKGROUND) { port_host_pause(1); if (dev) SDL_PauseAudioDevice(dev, 1); return 0; }
+    if (e->type == SDL_APP_DIDENTERFOREGROUND) { if (dev) SDL_PauseAudioDevice(dev, 0); port_host_pause(0); return 0; }
+    return 1;
+}
+int port_view_main(int argc, char **argv, int video, int audio, int pad_fd) {
+#else
 int main(int argc, char **argv) {
+#endif
     int scale = 2, fullscreen = 0, stats = 0, linear = 0, base_w = 320;
     const char *renderer = NULL;
+#ifdef __ANDROID__
+    video_fd = video; audio_fd = audio; fullscreen = 1;
+#else
     pipe_t pad_fd = NO_PIPE;
 #ifdef _WIN32
     video_fd = GetStdHandle(STD_INPUT_HANDLE);
@@ -280,6 +299,7 @@ int main(int argc, char **argv) {
     video_fd = 0;
     pad_fd = fcntl(4, F_GETFD) >= 0 ? 4 : -1;
     audio_fd = fcntl(3, F_GETFD) >= 0 ? 3 : -1;
+#endif
 #endif
     for (int i = 1; i < argc; i++) {
         if (!strcmp(argv[i], "--scale") && i + 1 < argc) { scale = atoi(argv[++i]); if (scale < 1) scale = 1; if (scale > 6) scale = 6; }
@@ -308,6 +328,9 @@ int main(int argc, char **argv) {
         fprintf(stderr, "tomba2-view: SDL_Init: %s\n", SDL_GetError());
         return 1;
     }
+#ifdef __ANDROID__
+    SDL_SetEventFilter(app_events, NULL);
+#endif
     SDL_Window *win = SDL_CreateWindow("Tomba! 2 (PC port)", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
                                        base_w * scale, 240 * scale, SDL_WINDOW_RESIZABLE | (fullscreen ? SDL_WINDOW_FULLSCREEN_DESKTOP : 0));
     if (!win) { fprintf(stderr, "tomba2-view: SDL_CreateWindow: %s\n", SDL_GetError()); return 1; }
@@ -433,6 +456,9 @@ int main(int argc, char **argv) {
         if (pad_fd != NO_PIPE) {
             Uint16 p = keys | buttons | tapped;
             tapped = 0;
+#ifdef __ANDROID__
+            p |= (Uint16)(SDL_AtomicGet(&app_pad) | SDL_AtomicSet(&app_tapped, 0));
+#endif
             if (wr(pad_fd, &p, 2) != 2) break;
         }
         if (stats && SDL_GetTicks() - stats_t0 >= 1000) {

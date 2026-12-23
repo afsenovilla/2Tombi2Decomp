@@ -1426,3 +1426,5 @@ most TWO agents per round (the user's choice, 2026-12-23 20:12 UTC).
 The wasm build (docs/PORT.md §0.8) has no registers to leak through: a function declared `void` whose caller uses the
 result works only because port/wasm/link_ir.py returns the last call's result. Matched C may stay as it is; a value
 that retail leaves in `$v0` by another way than a call is lost there and on i386.
+Android (docs/PORT.md §0.9): the same C in an SDL2 app; no `memfd_create` before Android 11 (seccomp), no JNI calls from
+a switched stack, and the emulator runs without KVM with `ANDROID_I_WANT_MY_TCG=yes`.
