@@ -20194,7 +20194,261 @@ void f_InitializeSegmentedTownActor(u8 *a)
     *(s16 *)(a + 0x6A) = 0;
 }
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_UpdateSegmentedTownActorSequence);
+#define LAST(a) (PARTS(a)[(a)[9] - 1])
+#define Q (PARTS(a)[i])
+void f_EmitSegmentedTownActorEffect(u8 *a);
+void f_ConfigureSegmentedTownActorMorph(u8 *a, s16 n, s16 sel);
+s32 f_ApplySegmentedTownActorMorph(u8 *a);
+static inline void SegFinal(u8 *a, s32 n, s32 sel)
+{
+    H_f12c(a, 0x6A) = sel;
+    LAST(a)[0x3F] = 8;
+    f_ConfigureSegmentedTownActorMorph(a, n, sel);
+}
+
+void f_UpdateSegmentedTownActorSequence(u8 *a) {
+    s32 i;
+    s32 k = 0x200;
+
+    if (a[1] == 0) {
+        D_800BF821 = 0;
+    }
+    switch (a[6]) {
+    case 0:
+        H_f12c(PARTS(a)[0], 0x10) = k;
+        H_f12c(PARTS(a)[0], 0x12) = 0x1400;
+        PARTS(a)[0][0x3E] = 1;
+        for (i = 1; i <= a[9] - 2; i++) {
+            PARTS(a)[i][0x3E] = 0;
+        }
+        if (a[3] == 0) {
+            LAST(a)[0x3E] = 0;
+            H_f12c(a, 0x42) = 2;
+        } else {
+            LAST(a)[0x3E] = 4;
+            LAST(a)[0x3F] = 0;
+            H_f12c(a, 0x42) = 5;
+        }
+        H_f12c(a, 0x6A) = 1;
+        H_f12c(a, 0x6C) = 1;
+        a[6]++;
+        break;
+    case 1:
+        for (i = 0; i < a[9]; i++) {
+            switch (Q[0x3E]) {
+            case 0:
+                if (i != 0) {
+                    if (PARTS(a)[i - 1][0x3E] == 2) {
+                        H_f12c(Q, 0x10) = k;
+                        H_f12c(Q, 0x12) = 0x1400;
+                        Q[0x3E]++;
+                    }
+                } else if (U(a, 0x6A) & 1) {
+                    if (--H_f12c(a, 0x40) == 0) {
+                        if (a[3] == 0 && H_f12c(a, 0x42) != 0) {
+                            H_f12c(a, 0x42)--;
+                        } else if (H_f12c(a, 0x6A) == 5) {
+                            H_f12c(a, 0x6A) = 4;
+                            break;
+                        }
+                        H_f12c(Q, 0x10) = k;
+                        H_f12c(Q, 0x12) = 0x1400;
+                        H_f12c(a, 0x6C)++;
+                        Q[0x3E]++;
+                    }
+                }
+                break;
+            case 1:
+                U(Q, 0x38) += U(Q, 0x10);
+                if (U(Q, 0x38) > H_f12c(Q, 0x12)) {
+                    H_f12c(Q, 0x12) = 0x1800;
+                    Q[0x3E]++;
+                }
+                break;
+            case 2:
+                U(Q, 0x38) += U(Q, 0x10);
+                if (U(Q, 0x38) > H_f12c(Q, 0x12)) {
+                    U(Q, 0x38) = U(Q, 0x12);
+                    H_f12c(Q, 0x10) = -k;
+                    Q[0x3E]++;
+                    if (i == a[9] - 1) {
+                        f_EmitSegmentedTownActorEffect(a);
+                    }
+                }
+                break;
+            case 3:
+                U(Q, 0x38) += U(Q, 0x10);
+                if (U(Q, 0x38) < 0x1000) {
+                    H_f12c(Q, 0x38) = 0x1000;
+                    H_f12c(Q, 0x10) = 0;
+                    Q[0x3E] = 0;
+                    if (i == 0) {
+                        H_f12c(a, 0x40) = 8;
+                    } else if (H_f12c(a, 0x6C) == 0 && i == a[9] - 1) {
+                        a[5] = 0;
+                        a[6] = 0;
+                        H_f12c(a, 0x6A) = 0;
+                        H_f12c(a, 0x40) = 0x1E;
+                    } else if (i == a[9] - 2) {
+                        H_f12c(a, 0x6C)--;
+                        if (H_f12c(a, 0x6A) == 4 && H_f12c(a, 0x6C) == 0) {
+                            H_f12c(a, 0x6A) = 0;
+                        }
+                    }
+                }
+                break;
+            case 4:
+                switch (Q[0x3F]) {
+                case 2:
+                    U(Q, 0xA) += U(Q, 0x14);
+                    if (H_f12c(Q, 0xA) >= H_f12c(a, 0x64) + 0x18) {
+                        H_f12c(Q, 0xA) = H_f12c(a, 0x64) + 0x18;
+                        H_f12c(Q, 0x14) = -H_f12c(Q, 0x14);
+                    } else if (H_f12c(Q, 0xA) <= H_f12c(a, 0x64) - 0x18) {
+                        H_f12c(Q, 0xA) = H_f12c(a, 0x64) - 0x18;
+                        H_f12c(Q, 0x14) = -H_f12c(Q, 0x14);
+                    }
+                case 0:
+                    if (PARTS(a)[i - 1][0x3E] == 2) {
+                        if (a[1] != 0) {
+                            func_80074590(0x8B, 0, 0);
+                        }
+                        Q[0x3F]++;
+                        H_f12c(a, 0x42) = 5;
+                    }
+                    break;
+                case 1:
+                    if (--H_f12c(a, 0x42) != 0) {
+                        if (f_ApplySegmentedTownActorMorph(a)) {
+                            Q[0x3F]++;
+                            H_f12c(a, 0x68) = 0x1048;
+                            H_f12c(Q, 0x14) = 0x18;
+                        }
+                    } else {
+                        Q[0x3F] = 0;
+                    }
+                    break;
+                case 3:
+                    U(Q, 0xA) += U(Q, 0x14);
+                    if (H_f12c(Q, 0xA) >= H_f12c(a, 0x64) + 0x18) {
+                        H_f12c(Q, 0xA) = H_f12c(a, 0x64) + 0x18;
+                        H_f12c(Q, 0x14) = -H_f12c(Q, 0x14);
+                    } else if (H_f12c(Q, 0xA) <= H_f12c(a, 0x64) - 0x18) {
+                        H_f12c(Q, 0xA) = H_f12c(a, 0x64) - 0x18;
+                        H_f12c(Q, 0x14) = -H_f12c(Q, 0x14);
+                    }
+                    if (--H_f12c(a, 0x42) != 0) {
+                        s32 t;
+                        U(Q, 0x38) += 10;
+                        if (U(Q, 0x38) >= H_f12c(a, 0x68)) {
+                            H_f12c(Q, 0x38) = U(a, 0x68);
+                            t = H_f12c(a, 0x6A);
+                            if (t == 3) {
+                                f_ConfigureSegmentedTownActorMorph(a, 0x14, 1);
+                                H_f12c(a, 0x6A) = 2;
+                                H_f12c(a, 0x42) = t;
+                                f_EmitSegmentedTownActorEffect(a);
+                                a[0x2B] = 0;
+                                H_f12c(a, 0x42)--;
+                                H_f12c(Q, 0xA) = U(a, 0x64);
+                                Q[0x3F]++;
+                            }
+                        }
+                    } else {
+                        Q[0x3F] = 2;
+                    }
+                    break;
+                case 4:
+                    U(Q, 0xA) += U(Q, 0x14);
+                    U(Q, 0xC) += U(Q, 0x14);
+                    if (f_ApplySegmentedTownActorMorph(a)) {
+                        f_ConfigureSegmentedTownActorMorph(a, 4, 2);
+                        H_f12c(a, 0x40) = 1;
+                        a[0x2B] = 1;
+                        Q[0x3F]++;
+                        U(a, 0x68) -= 0x18;
+                        if (H_f12c(Q, 0x14) > 0) {
+                            H_f12c(Q, 0x14) = 0x78;
+                        } else if (H_f12c(Q, 0x14) < 0) {
+                            H_f12c(Q, 0x14) = -0x78;
+                        }
+                    }
+                    break;
+                case 5:
+                    if (--H_f12c(a, 0x40) == 0) {
+                        Q[0x3F]++;
+                        a[0x2B] = 2;
+                    }
+                    break;
+                case 6:
+                    U(Q, 0xA) -= U(Q, 0x14);
+                    U(Q, 0xC) -= U(Q, 0x14);
+                    U(Q, 0x38) -= 2;
+                    if (U(Q, 0x38) <= H_f12c(a, 0x68)) {
+                        H_f12c(Q, 0x38) = U(a, 0x68);
+                    }
+                    if (f_ApplySegmentedTownActorMorph(a)) {
+                        if (H_f12c(a, 0x42) != 0) {
+                            f_ConfigureSegmentedTownActorMorph(a, 0x14, 1);
+                            f_EmitSegmentedTownActorEffect(a);
+                            a[0x2B] = 0;
+                            H_f12c(a, 0x42)--;
+                            Q[0x3F] = 4;
+                        } else {
+                            f_ConfigureSegmentedTownActorMorph(a, 0x14, 3);
+                            Q[0x3F]++;
+                        }
+                    }
+                    break;
+                case 7:
+                    if (f_ApplySegmentedTownActorMorph(a)) {
+                        f_ConfigureSegmentedTownActorMorph(a, 0xC, 0);
+                        a[5] = 0;
+                        a[6] = 0;
+                        H_f12c(a, 0x40) = 0x1E;
+                    }
+                    break;
+                case 8:
+                    if (f_ApplySegmentedTownActorMorph(a)) {
+                        f_ConfigureSegmentedTownActorMorph(a, 0xC, 0);
+                        Q[0x3F]++;
+                    }
+                    break;
+                case 9:
+                    if (H_f12c(a, 0x6A) == 0) {
+                        D_800BF821 = 0;
+                        a[5] = 0;
+                        a[6] = 0;
+                        H_f12c(a, 0x40) = 0x1E;
+                    }
+                    break;
+                }
+                break;
+            }
+            H_f12c(Q, 0x3A) = U(Q, 0x38);
+            H_f12c(Q, 0x3C) = U(Q, 0x38);
+        }
+        break;
+    }
+    if (H_f12c(a, 0x6A) == 1) {
+        s16 t = H_f12c(a, 0x6A) = U(*(u8 **)(a + 0x10), 0x76);
+        if (t == 2) {
+            if (a[3] == 0) {
+                H_f12c(a, 0x6A) = 5;
+                if (H_f12c(*(u8 **)(a + 0x10), 0x78) == 0) {
+                    func_8004ED94(0x25, 0x41);
+                }
+                if (H_f12c(a, 0x42) == 0) {
+                    H_f12c(a, 0x6A) = 4;
+                }
+            } else {
+                H_f12c(a, 0x6A) = 3;
+            }
+        } else if (a[3] != 0 && t == 0) {
+            SegFinal(a, 0xC, 4);
+        }
+    }
+}
 
 extern void f_HandleLaunchedTownActorChild();
 #define LAST(a) (PARTS(a)[(a)[9] - 1])
