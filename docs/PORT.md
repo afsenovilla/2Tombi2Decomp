@@ -221,7 +221,8 @@ Debug menu (`--debug-menu`, `--noclip`, additional options), Log (command, last 
 - Tests, no game needed: `QT_QPA_PLATFORM=offscreen python3 tools/test_port_launcher.py`.
 - Windows exe: `.github/workflows/launcher-exe.yml` (PyInstaller; artifact `tomba2-launcher`, no game data), then
   `LAUNCHER_EXE=tomba2-launcher.exe bash tools/port_win_package.sh OUT.zip`. Without `LAUNCHER_EXE` the zip gets the
-  Win32 launcher (`port/tools/launcher/tomba2_launcher.c`), kept as the fallback. Never `strip` the PyInstaller exe.
+  Win32 launcher (`port/tools/launcher/tomba2_launcher.c`), kept as the fallback. Never `strip` the PyInstaller exe. PySide6's start-up
+  code inside its DLL imports standard modules PyInstaller does not see (`__future__`, ...): the workflow names them.
 - Settings: `tomba2-launcher.json` where the `.ini` was; the `.ini` is read once when there is no `.json`.
 - Not there yet (Tombi-Decomp's has them): controller remapping (the viewer has no option for it), art from the disc,
   update check, other languages.
