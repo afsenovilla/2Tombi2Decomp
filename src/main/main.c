@@ -7933,7 +7933,114 @@ void f_ClosePauseMenuPanel(void *arg0) {
     f_DestroyPauseMenuPreviewActor(arg0);
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_UpdatePauseMenu);
+extern u8 g_PauseMenuState[];
+extern void *D_800ECF58_cc92[];
+
+s32 f_UpdatePauseMenu(void)
+{
+    u16 pad;
+    u8 *m = g_PauseMenuState;
+
+    switch (m[0]) {
+    case 0:
+        switch (m[1]) {
+        case 0:
+            f_PlaySequencedMusic(0);
+            D_800BF81E_6fe1 = 2;
+            m[1]++;
+            *(void **)(m + 4) = D_800ECF58_cc92[0];
+            f_UnlockWarpDestinationAndAreaDoor(D_800BF870.unk0, ((u8 *)&D_800BF870)[1]);
+            break;
+        case 1:
+            m[0] = 1;
+            m[1] = 0;
+            m[9] = 0;
+            f_InitializePauseMenuTabLayout(m);
+            f_BuildPauseMenuItemLists(m);
+            f_BuildPauseMenuEventLists(m);
+            f_CountUnlockedPauseMenuHints(m);
+            break;
+        }
+        break;
+    case 1:
+        f_DrawPauseMenuFrame(m);
+        f_DrawPauseMenuItemsTab(m);
+        f_DrawPauseMenuEventsTab(m);
+        f_DrawPauseMenuStatusTab(m);
+        f_DrawPauseMenuHelpTab(m);
+        switch (m[9]) {
+        case 0:
+            pad = D_800E7E68;
+            if (pad & 0x3000) {
+                m[0] = 2;
+                f_PlaySequencedMusic(1);
+                break;
+            }
+            if (pad & 0x4040) {
+                if (m[8] == 2) {
+                    f_PlaySoundEffect(0x14, 0, 0);
+                } else if (m[8] == 3) {
+                    if (m[0x23] == 0) {
+                        f_PlaySoundEffect(0x14, 0, 0);
+                    } else {
+                        m[9] = 1;
+                        f_PlaySoundEffect(0x11, 0, 0);
+                    }
+                } else {
+                    m[9] = 1;
+                    f_PlaySoundEffect(0x11, 0, 0);
+                }
+            } else if (pad & 0x8000) {
+                f_PlaySoundEffect(0x14, 0, 0);
+            } else if (pad & 0x20) {
+                if (m[8] < 3) {
+                    m[8]++;
+                    f_InitializePauseMenuTabLayout(m);
+                    f_PlaySoundEffect(0x15, 0, 0);
+                } else {
+                    f_PlaySoundEffect(0x12, 0, 0);
+                }
+            } else if (pad & 0x80) {
+                if (m[8] != 0) {
+                    m[8]--;
+                    f_InitializePauseMenuTabLayout(m);
+                    f_PlaySoundEffect(0x15, 0, 0);
+                } else {
+                    f_PlaySoundEffect(0x12, 0, 0);
+                }
+            }
+            break;
+        case 1:
+            if (D_800E7E68 & 0x1000) {
+                m[0] = 2;
+                f_ClosePauseMenuPanel(m);
+            } else {
+                switch (m[8]) {
+                case 0:
+                    f_UpdatePauseMenuItemsTab(m);
+                    break;
+                case 1:
+                    f_UpdatePauseMenuEventsTab(m);
+                    break;
+                case 2:
+                    break;
+                case 3:
+                    f_UpdatePauseMenuHelpTab(m);
+                    break;
+                }
+            }
+            break;
+        }
+        break;
+    case 2:
+        break;
+    }
+    if (m[0] == 2) {
+        f_CommitPauseMenuItemChanges(m);
+        return 1;
+    }
+    return 0;
+}
 
 s32 func_8003499C(void) {
     return 0;
@@ -14612,7 +14719,6 @@ void func_8004514C(void)
 }
 
 extern u32 D_800FB170[];
-extern void *D_800ECF58_cc92[];
 void f_LoadResourceChunkIntoGroup(s32 idx, s32 group)
 {
     s32 start = D_800FB170[idx];
