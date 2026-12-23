@@ -69,13 +69,20 @@ int rand(void) { rand_next = rand_next * 1103515245 + 12345; return (rand_next >
 void srand(unsigned int s) { rand_next = s; }
 
 int vsprintf(char *buf, const char *f, __builtin_va_list ap) { return port_vsnprintf(buf, 0x7FFFFFFF, f, ap); }
-int sprintf(char *buf, const char *f, ...) {
-    __builtin_va_list ap; __builtin_va_start(ap, f);
+#ifdef __wasm__   /* the game and the interpreter call these with plain int arguments, not with a wasm va_list */
+#define VA_PARAMS int a0, int a1, int a2, int a3, int a4, int a5
+#define VA_START(ap, f) int va_[6] = { a0, a1, a2, a3, a4, a5 }; ap = (__builtin_va_list)va_
+#else
+#define VA_PARAMS ...
+#define VA_START(ap, f) __builtin_va_start(ap, f)
+#endif
+int sprintf(char *buf, const char *f, VA_PARAMS) {
+    __builtin_va_list ap; VA_START(ap, f);
     int r = port_vsnprintf(buf, 0x7FFFFFFF, f, ap); __builtin_va_end(ap);
     return r;
 }
-int printf(const char *f, ...) {
-    char b[1024]; __builtin_va_list ap; __builtin_va_start(ap, f);
+int printf(const char *f, VA_PARAMS) {
+    char b[1024]; __builtin_va_list ap; VA_START(ap, f);
     int r = port_vsnprintf(b, sizeof b, f, ap); __builtin_va_end(ap);
     if (port_verbose) { port_puts("[game] "); port_puts(b); }
     return r;

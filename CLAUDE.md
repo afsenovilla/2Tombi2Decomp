@@ -285,6 +285,9 @@ Discs: docs/DISCS.md. Plan and numbers: docs/PLAN.md. **Step-by-step roadmap: do
 - PC launcher: tools/port_launcher.py (Qt, look = Tomba! 2's pause menu, painted in code; its few sprites and the icon (the Crying Fruit) are read from the player's disc by tools/launcher_art.py, never committed; tests in tools/test_port_launcher.py, exe by .github/workflows/launcher-exe.yml, `LAUNCHER_EXE=` of tools/port_win_package.sh; docs/PORT.md §0.2.1).
 - Widescreen (docs/PORT.md §0.7): `--widescreen 16:9` (launcher: Graphics > Shape); gen_t2.py widens the screen-X culls,
   view cones and sky tiles of native C, mips_interp.c those of retail code; packet buffers move to 0x80800000.
+- 64-bit / ARM port (docs/PORT.md §0.8): `python3 port/wasm/build.py [--from STEP] [--until STEP]` -> `build/wasm/tomba2w`
+  (gen_t2.py `PORT_ARCH=wasm`, clang wasm32, link_ir.py, wasm2c 1.0.36, patch_w2c.py, host.c). Compare its frames with an
+  i386 build whose gpu.c has `-msse2 -mfpmath=sse` (x87 rounds some pixels differently).
 - A matched function that waits in an empty loop for a vblank counter must stay interpreted: gen_t2.py `STAY_RETAIL`
   (main(), 2026-12-23: the port hung at frame 3 from round 40 on). After each round build the port and run 200 frames, then 6000 with
   `--no-kuseg`: a new site in its tally is a function that breaks on Windows (gen_t2.py `KUSEG_PARAMS`, STATUS 2026-12-23 (8)).

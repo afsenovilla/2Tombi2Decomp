@@ -3,6 +3,13 @@
 Update this file whenever something lands or a task is decided. Newest first.
 The step-by-step plan is docs/ROADMAP.md (tick its boxes as steps land).
 
+## 2026-12-23 (9): the port in 64 bits (towards Android)
+
+`python3 port/wasm/build.py` -> `build/wasm/tomba2w`: game + runtime through clang wasm32 and wasm2c, identical frames
+to the i386 port over attract, New Game and the 22 areas; a 32-bit form for armeabi-v7a too (docs/PORT.md §0.8). Next:
+the Android app (port/android) with the PC launcher's look. After a matching round run this build as well as i386: it is
+stricter about arguments and results.
+
 ## 2026-12-23 (8): widescreen in the port
 
 `--widescreen W:H` and the launcher's Graphics > Shape (default: the player's screen): 16:9, 16:10, 21:9, up to 32:9,

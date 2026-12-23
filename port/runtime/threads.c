@@ -12,18 +12,29 @@ static unsigned long stacks[MAX_TH][STACK_WORDS] __attribute__((aligned(16)));
 static int cur;
 int port_thread_current(void) { return cur; }     /* 0 = main thread (save states are taken there) */
 
+#ifdef __wasm__
+/* port/wasm/host.c: native coroutine N (0: the main one); top: the shadow stack of a thread just opened, else 0 */
+void port_host_switch(int from, int to, unsigned long *top);
+#else
 void port_ctx_switch(unsigned long **save, unsigned long *to);
 __asm__(".text\n.globl port_ctx_switch\nport_ctx_switch:\n"
         "\tmovl 4(%esp), %eax\n\tmovl 8(%esp), %edx\n"
         "\tpushl %ebp\n\tpushl %ebx\n\tpushl %esi\n\tpushl %edi\n"
         "\tmovl %esp, (%eax)\n\tmovl %edx, %esp\n"
         "\tpopl %edi\n\tpopl %esi\n\tpopl %ebx\n\tpopl %ebp\n\tret\n");
+#endif
 
 static void switch_to(int n) {
     int from = cur;
     if (n == from) return;
     cur = n;
+#ifdef __wasm__
+    unsigned long *top = th[n].sp;
+    th[n].sp = 0;
+    port_host_switch(from, n, top);
+#else
     port_ctx_switch(&th[from].sp, th[n].sp);
+#endif
 }
 
 u32p port_mips_call(u32p entry, const u32p *args);
@@ -37,6 +48,10 @@ static void entry(void) {
     port_fatal("dead thread resumed");
 }
 
+#ifdef __wasm__
+__attribute__((export_name("port_thread_entry"))) void port_thread_entry(void) { entry(); }
+#endif
+
 int port_thread_open(void *fn) {
     for (int i = 1; i <= MAX_TH; i++) {
         if (th[i].used) continue;
@@ -49,9 +64,11 @@ int port_thread_open(void *fn) {
         th[i].used = 1;
         th[i].retail = (u32p)(unsigned long)fn;
         th[i].fn = (void (*)(void))nat;
+#ifndef __wasm__
         *--sp = 0;                          /* fake return address of entry() */
         *--sp = (unsigned long)entry;       /* ret of port_ctx_switch */
         *--sp = 0; *--sp = 0; *--sp = 0; *--sp = 0;   /* ebp ebx esi edi */
+#endif
         th[i].sp = sp;
         return 0xFF000000 | i;
     }

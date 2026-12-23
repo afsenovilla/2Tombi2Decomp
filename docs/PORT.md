@@ -506,6 +506,31 @@ Checked: 4:3 attract (6000 frames) and New Game (7000), every 100th frame identi
 New Game intro and the 22 areas x arrivals 0 and 1; 21:9 attract, A04, A07; 32:9 attract; the window from the launcher
 on Linux. Not checked: the restored trail against the emulator, a real ultrawide monitor, a whole playthrough.
 
+### 0.8 64-bit and ARM builds (2026-12-23): wasm2c
+
+The port keeps the PS1's 32-bit pointers in its data, so a native 64-bit compile is out. As in Tombi-Decomp's `port2/`,
+the 64-bit build goes through WebAssembly: `python3 port/wasm/build.py` -> `build/wasm/tomba2w` (needs clang / llvm /
+lld 18, cmake, ninja and the matching build; the same options as `build/port/tomba2`).
+
+1. `sources`: gen_t2.py with `PORT_ARCH=wasm`: the same items, clang's errors instead of gcc's, `NAME__def` for a
+   definition that shares its name with a retail address, register-carried arguments (`PORT_ARG`) as parameters.
+2. `compile`, `link`: game + runtime + shims to LLVM IR (`--target=wasm32`, no libc), one module.
+3. `ir` (port/wasm/link_ir.py): retail data names become constant addresses (what syms.ld does on i386); narrow
+   parameters are extended by the callee; **`$v0`**: a `void` game function returns the result of the last call it made,
+   as the register does in retail and on i386. Without it Zippo is missing from the New Game intro (a script command
+   declared `void`, f_RunSetActorModelResourcesCommand, whose caller reads the result through a table).
+4. `w2c`: wasm2c 1.0.36, then port/wasm/patch_w2c.py: division by zero as the R3000, `call_indirect` without a type
+   check and with retail addresses resolved by `port_wasm_target` (runtime/sys_wasm.c).
+5. `native`: the C with port/wasm/host.c (files, time, coroutine switch, memory). 64-bit: the PS1 memory is mapped at
+   its own addresses inside a reserved window (RAM at 0, 0x80000000 and 0xA0000000, one shared object). 32-bit
+   (armeabi-v7a, or i386 with `--native-flags "-m32 -O2 -msse2 -mfpmath=sse" --exe tomba2w32` to test it): a 512 MB
+   window, every address reduced to the physical one (`& 0x1FFFFFFF`).
+
+Checked on x86-64 against the i386 port with gpu.c built with `-mfpmath=sse` (the x87 build rounds ~100 pixels a
+frame of the rasteriser's floats differently): attract (6000 frames) and New Game (7000), 4:3 and 16:9, and every area
+A00-A0L by `--debug-warp` (3120 frames each): all sampled frames identical. The 32-bit window: attract and New Game 4:3,
+New Game 16:9, identical. ~460 frames/s on the container's PC (x86-64).
+
 ## 1. Status: stage 1, milestone P0 (2026-11-27)
 
 ```

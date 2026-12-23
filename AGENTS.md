@@ -1420,3 +1420,9 @@ most TWO agents per round (the user's choice, 2026-12-23 20:12 UTC).
   name); a reported aliases_<prog>.ld change goes in the same commit (a0k 7e98abf did not link alone); scratch
   externs must use the target file's types, also inside inline helpers.
 - ccheck scores swing when allocation flips: rank variants by the last line of `--sbs --real`.
+
+## The port's 64-bit build and matched C (2026-12-23)
+
+The wasm build (docs/PORT.md §0.8) has no registers to leak through: a function declared `void` whose caller uses the
+result works only because port/wasm/link_ir.py returns the last call's result. Matched C may stay as it is; a value
+that retail leaves in `$v0` by another way than a call is lost there and on i386.

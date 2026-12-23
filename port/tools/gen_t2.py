@@ -22,6 +22,11 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 PORT = os.path.join(ROOT, "port")
 MIPS_NM = "mipsel-linux-gnu-nm"
+# PORT_ARCH=wasm (port/wasm/build.py, the 64-bit builds): the same sources for clang --target=wasm32.  No i386 assembly
+# and no reads through the frame pointer: the forwarded arguments are parameters, NAME__def is given its name NAME in
+# the LLVM IR (OUTDIR/renames.txt, port/wasm/link_ir.py), the call thunks are C.
+WASM = os.environ.get("PORT_ARCH") == "wasm"
+RENAMES = []
 
 # Psy-Q libraries whose code is plain CPU (+ GTE) work: interpreted when no shim exists.  Everything else in the
 # library touches hardware (GPU / SPU / CD / SIO / DMA registers): a shim or a logged stub, never interpreted.
@@ -415,7 +420,15 @@ def emit(items, syms, funcs, rename, drop, native, arity=None, forwarded=None, f
                 body = kuseg_params(name, body)
                 body = widescreen(name, body)
                 rk = ret_kind(head, name) if not re.search(r"\bstatic\b", head) else 0
-                if 1 <= rk <= 4:
+                if WASM:
+                    h, body = incoming_args(head, body)
+                    if name in rename or h != head and not re.search(r"\bstatic\b", head):
+                        h = re.sub(r"\b%s\b(?=\s*\()" % name, name + "__def", h, count=1)
+                        RENAMES.append((name, name + "__def"))
+                        piece = h + body + "\n" + ("" if name in rename else prototype(head))
+                    else:
+                        piece = h + body + "\n"
+                elif 1 <= rk <= 4:
                     # a char / short result: the i386 ABI leaves eax's upper bits undefined, the R3000 code extends
                     # it in $v0, and native callers may read it wider (an implicit int, a cast such as
                     # `((s16 (*)(s32, u8 *))f_FormatIntegerText)(...)`, another program's prototype): the body is
@@ -434,6 +447,8 @@ def emit(items, syms, funcs, rename, drop, native, arity=None, forwarded=None, f
             if ASM_RE.match(st):
                 piece = ""
             elif re.match(r"(typedef|extern)\b", st) or "(" in st.split("=")[0] and "=" not in st:
+                if WASM:   # `extern void f(e);`, a parameter list of names, is no prototype: implicit int f()
+                    txt = re.sub(r"extern\s+void\s+\w+\(\s*[a-z]\s*\)\s*;$", "", txt)
                 piece = txt
                 fm = re.match(r"(?:extern\s+)?[^;{=]*?\b(\w+)\s*\([^;{]*\)\s*;$", st, re.S)
                 if fm and fm.group(1) in rename and not st.startswith("typedef"):
@@ -487,6 +502,48 @@ def narrow_wrapper(name, kind, nparams):
             % (name, name, name, "\\n".join(lines)))
 
 
+def param_span(head):
+    """(start, end) of the text between the parentheses of a definition's parameter list (K&R: the names)."""
+    m = KNR_HEAD.search(head.rstrip())
+    if m and m.group(1).strip() != "void" and m.group(2).strip():
+        return m.start(1), m.end(1)
+    i = head.rfind(")")
+    j, d = i, 0
+    while j >= 0:
+        d += (head[j] == ")") - (head[j] == "(")
+        if d == 0:
+            break
+        j -= 1
+    return j + 1, i
+
+
+def incoming_args(head, body):
+    """PORT_ARG(k) without a frame pointer: `port_ain<k>`, a copy of the definition's parameter k taken on entry, or a
+    parameter added to the definition (what the caller had in $a<k>, if it passes that many)."""
+    ks = sorted({int(k) for k in re.findall(r"\bPORT_ARG\((\d)\)", body)})
+    if not ks:
+        return head, body
+    a, b = param_span(head)
+    params = [p.strip() for p in top_split(head[a:b])] if head[a:b].strip() not in ("", "void") else []
+    knr = b < head.rstrip().rfind(";")
+    pre = ""
+    for k in ks:
+        if k < len(params):
+            fp = re.search(r"\(\s*\*\s*(\w+)\s*\)", params[k])
+            nm = fp.group(1) if fp else re.findall(r"[A-Za-z_]\w*", re.sub(r"\[[^\]]*\]", "", params[k]))[-1]
+            pre += " int port_ain%d = (int)%s;" % (k, nm)
+    extra = list(range(len(params), ks[-1] + 1))
+    if extra:
+        names = ["port_ain%d" % k for k in extra]
+        if knr:
+            head = head[:a] + ", ".join(params + names) + head[b:].rstrip() + "".join(" int %s;" % n for n in names) + "\n"
+        else:
+            head = head[:a] + ", ".join(params + ["int " + n for n in names]) + head[b:]
+    body = re.sub(r"\bPORT_ARG\((\d)\)", r"port_ain\1", body)
+    k = body.index("{")
+    return head, body[:k + 1] + pre + body[k + 1:]
+
+
 def prototype(head):
     m = KNR_HEAD.search(head.rstrip())
     if m and m.group(1).strip() != "void" and m.group(2).strip():
@@ -504,8 +561,10 @@ def item_at(spans, line):
 def host_errors(text, outdir):
     tmp = os.path.join(outdir, "check.c")
     open(tmp, "w").write(text)
-    r = subprocess.run(["gcc", "-m32", "-fsyntax-only", "-w", "-std=gnu89", "-funsigned-char", "-ffreestanding",
-                        "-fno-builtin", "-I" + os.path.join(PORT, "include"), tmp],
+    cc = ["clang", "--target=wasm32", "-ferror-limit=0", "-Wno-error=implicit-function-declaration", "-Wno-error=int-conversion",
+          "-Wno-error=incompatible-function-pointer-types", "-Wno-error=implicit-int", "-Wno-error=return-type"] if WASM else ["gcc", "-m32"]
+    r = subprocess.run(cc + ["-fsyntax-only", "-w", "-std=gnu89", "-funsigned-char", "-ffreestanding",
+                             "-fno-builtin", "-I" + os.path.join(PORT, "include"), tmp],
                        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, universal_newlines=True,
                        env=dict(os.environ, LC_ALL="C"))
     errs = []
@@ -941,6 +1000,8 @@ def sources(outdir, progs):
             n_static_dead = len(drop)
             for attempt in range(12):
                 WS_COUNT.update(culls=0, cones=0, tiles=0)
+                n_renames = len(RENAMES) if attempt == 0 else n_renames
+                del RENAMES[n_renames:]
                 forwarded = []
                 out, spans, n_func, n_asm, n_ext, n_err = emit(items, syms, funcs, rename, drop, native_tmp := [],
                                                                arity, forwarded, fptrs)
@@ -996,6 +1057,9 @@ def sources(outdir, progs):
     with open(os.path.join(outdir, "native.txt"), "w") as f:
         for prog, name, addr, rk in native:
             f.write("%s %s %s %d\n" % (prog, name, "%08X" % addr if addr is not None else "-", rk))
+    if WASM:
+        with open(os.path.join(outdir, "renames.txt"), "w") as f:
+            f.write("".join("%s %s\n" % r for r in RENAMES))
     with open(os.path.join(outdir, "sources_report.txt"), "w") as f:
         f.write("\n".join(report) + "\n")
     print("\n".join(report))
@@ -1031,6 +1095,11 @@ def link(outdir, nm, objlist):
     ovls = [p for p in progs if p != "main"]
     objs = [l.strip() for l in open(objlist) if l.strip()]
     defined, undef = host_nm(nm, objs)
+    if WASM:   # NAME__def is NAME (link_ir.py gives it the name)
+        for line in open(os.path.join(outdir, "renames.txt")):
+            n, d = line.split()
+            if d in defined:
+                defined[n] = defined[d]
     syms = retail_syms("main")
     funcs = func_names("main")
     # overlays: their prefixed names, by program (`a01_func_80120308` -> a01's func_80120308)
@@ -1100,6 +1169,16 @@ def link(outdir, nm, objlist):
     with open(os.path.join(outdir, "syms.ld"), "w") as f:
         f.write("/* generated by port/tools/gen_t2.py link: retail data names -> their PS1 addresses */\n")
         f.write("\n".join(ld) + "\n")
+    if WASM:
+        with open(os.path.join(outdir, "thunks.c"), "w") as f:
+            f.write("/* generated by port/tools/gen_t2.py link: calls to code without native C -> runtime */\n"
+                    "void *port_resolve_call(unsigned addr, const char *name);\ntypedef int (*F)(int, int, int, int, int, int, int, int);\n")
+            for name, addr in thunks:
+                if name == "memset":     # clang's own calls come here too, with C's three arguments
+                    f.write("void *memset(void *d, int c, unsigned n) { unsigned char *a = d; while (n--) *a++ = c; return d; }\n")
+                    continue
+                f.write('int %s(int a, int b, int c, int d, int e, int g, int h, int i) { return ((F)port_resolve_call(0x%08Xu, "%s"))'
+                        '(a, b, c, d, e, g, h, i); }\n' % (name, addr, name))
     with open(os.path.join(outdir, "thunks.S"), "w") as f:
         f.write("/* generated by port/tools/gen_t2.py link: calls to code without native C -> runtime */\n")
         f.write(".text\n")
