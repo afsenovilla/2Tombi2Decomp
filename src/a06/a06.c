@@ -2149,7 +2149,121 @@ void func_8010FECC(u8 *a)
 
 INCLUDE_ASM("asm/a06/nonmatchings/a06", func_801102A4);
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_8011065C);
+#define W_d1fb(p, o) (*(s32 *)((u8 *)(p) + (o)))
+extern s16 D_1F800150_058c;
+extern u8 *D_800F2738;
+static inline u8 *TombaBase(void) { return D_800E7E80; }
+
+void func_8011065C(void)
+{
+    u8 *a;
+    u8 **l;
+    u8 *b;
+    s32 i;
+    s32 t;
+
+    if (D_1F800150_058c == 0) {
+        return;
+    }
+    for (a = D_800F2738; a != 0; a = *(u8 **)(a + 0x24)) {
+        if ((a[0] & 1) && a[0x2B] == 0) {
+            l = D_1F800148;
+            D_1F800182_5650 = *(u8 *)&D_1F800150_058c;
+            while (D_1F800182_5650 != 0) {
+                b = *l;
+                D_1F800182_5650--;
+                l++;
+                if (b[0] & 1) {
+                    switch (b[2]) {
+                    case 0:
+                        if (a[2] == 0 || b != *(u8 **)(TombaBase() + 0x158)) {
+                            func_8010D3BC(a, b);
+                        }
+                        break;
+                    case 3:
+                        if (func_8002313C(a, b, PT_ff7a(b, 0)) != 0) {
+                            func_8001E860(a, b, PT_ff7a(b, 0), 0x400);
+                            t = D_1F80009C;
+                            b[0x2B] = 1;
+                            b[0x46] = t >> 4;
+                            if (a[0x5E] != 0) {
+                                b[0x2B] = 0x81;
+                            }
+                            D_1F800182_5650 = 0;
+                        }
+                        break;
+                    case 0xC:
+                        __asm__ volatile("" : : "r"(a));
+                        __asm__ volatile("");
+                        __asm__ volatile("");
+                        __asm__ volatile("");
+                        __asm__ volatile("");
+                        __asm__ volatile("");
+                        func_80023618(a, b);
+                        break;
+                    case 0x11:
+                        func_80021150(a, b, PT_ff7a(b, 0), 0x200);
+                        break;
+                    case 2:
+                        f_ResolveActiveColliderRotatedPartContact(a, b, PT_ff7a(b, 0));
+                        break;
+                    case 0x1A:
+                        if (func_80022F04(a, b) != 0) {
+                            if (func_8001DC9C(a, b, 0, 0x81) & 0x80) {
+                                a[0x2B] = 2;
+                                b[0] = 2;
+                            }
+                            b[0x2B] = 1;
+                            D_1F800182_5650 = 0;
+                        }
+                        break;
+                    case 0x3C:
+                        if (a[2] == 0 || b != *(u8 **)(TombaBase() + 0x158)) {
+                            func_800216B4(a, b, 0x100);
+                        }
+                        break;
+                    case 0x3B:
+                        func_8010C034(a, b);
+                        break;
+                    case 0x65:
+                        func_8010A66C(a, b);
+                        break;
+                    case 0xB:
+                        for (i = 0; i < b[8] - 1; i++) {
+                            if (func_80022E04(a, b, PT_ff7a(b, i)) != 0) {
+                                goto hit;
+                            }
+                        }
+                        break;
+                    case 0x12:
+                    case 0x42:
+                    case 0x43:
+                    case 0x67:
+                        func_800216B4(a, b, 0);
+                        break;
+                    hit:
+                        func_8001E860(a, b, PT_ff7a(b, i), 0);
+                        D_1F800182_5650 = 0;
+                        break;
+                    case 0x20:
+                        if (func_80022F04(a, b) != 0) {
+                            if (func_8001DC9C(a, b, 0, 0x80) & 0x80) {
+                                a[0x2B] = 2;
+                                b[0] = 2;
+                                b[4] = 2;
+                                b[5] = 6;
+                                b[6] = 0;
+                            }
+                            b[0x2B] = 1;
+                            D_1F800182_5650 = 0;
+                        }
+                        break;
+                    }
+                }
+            }
+        }
+    }
+}
 
 extern u8 **D_1F800154;
 extern u8 D_1F80015C;
