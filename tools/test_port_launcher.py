@@ -44,12 +44,12 @@ def main():
     exe = b"PS-X EXE" + b"x" * 3000
     P.MAIN_SHA1 = hashlib.sha1(exe).hexdigest()
     good = image(j("a b.bin"), b"SCUS_944.54", exe)
-    assert P.read_disc(good) == ("ok", "SCUS-94454")
+    assert P.read_disc(good) == ("ok", "SCUS-94454", {})
     with open(j("a.cue"), "w") as f:
         f.write('FILE "a b.bin" BINARY\n  TRACK 01 MODE2/2352\n')
     assert P.read_disc(j("a.cue"))[0] == "ok"
     assert P.read_disc(image(j("a.iso"), b"SCUS_944.54", exe, raw=False))[0] == "iso"
-    assert P.read_disc(image(j("eu.bin"), b"SCES_021.47", exe)) == ("other", "SCES-02147")
+    assert P.read_disc(image(j("eu.bin"), b"SCES_021.47", exe)) == ("other", "SCES-02147", {})
     assert P.read_disc(image(j("mod.bin"), b"SCUS_944.54", exe + b"y"))[0] == "modified"
     for name, data in (("junk.bin", b"junk" * 9999), ("empty.bin", b""), ("bad.cue", b"nothing")):
         with open(j(name), "wb") as f:
@@ -88,7 +88,7 @@ def main():
     assert w.play_btn.isEnabled()
     for lang in P.LANGS:
         w.set_language(lang)
-        for page, _ in P.PAGES:
+        for page in P.PAGES:
             w.show_page(page)
             app.processEvents()
     wait(app, lambda: w.disc_state == "ok")

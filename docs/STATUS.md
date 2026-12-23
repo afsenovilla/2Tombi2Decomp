@@ -12,7 +12,10 @@ GitHub's Windows machine (launcher-exe.yml checks it on every build). Not checke
 **Port regression fixed**: since main() (func_80050B08) was matched (round 40) the port hung at frame 3 (watchdog): as
 native C its empty wait for the vblank counter never ends. gen_t2.py `STAY_RETAIL` keeps it interpreted; 70 frames of
 title -> New Game (7000 vblanks) are identical to `--interp-range all`. Run the port after each round.
-Open for the launcher: controller remapping (needs a viewer option), disc art, more languages.
+Open for the launcher: controller remapping (needs a viewer option), more languages.
+
+Same day, new look: look = Tomba! 2's pause menu, painted in code; its few sprites and the icon (the Crying Fruit) are read from the player's disc by tools/launcher_art.py, never committed (docs/PORT.md §0.2.1).
+`launcher_art.py DISC SHEET.ppm` draws every menu sprite of the disc in one sheet, to find an index.
 
 ## 2026-12-23 (6): forty-first round, relaunched (3 Fable agents) -- last round asked for
 
