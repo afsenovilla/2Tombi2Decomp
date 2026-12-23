@@ -6421,7 +6421,106 @@ void func_8002E458(u8 *a)
 
 INCLUDE_ASM("asm/main/nonmatchings/main", func_8002E680);
 
-INCLUDE_ASM("asm/main/nonmatchings/main", func_8002ECD8);
+extern s16 src_ClothesEffect;
+/* f_SetEffectProjectionTransform, inlined */
+static inline void SetProj_ECD8(s32 dqa)
+{
+    gte_SetRotMatrix(D_1F8000F8);
+    gte_SetTransMatrix(D_1F8000F8);
+    gte_lddqa(dqa);
+    gte_lddqb0();
+}
+/* effect point projection, no depth bias, inlined */
+static inline s32 ProjZ_ECD8(void)
+{
+    s32 *flag = &D_1F800080;
+    s32 *otz = (s32 *)D_1F800084;
+    s32 *sxy = (s32 *)D_1F80008C;
+    s32 e;
+
+    gte_rtps();
+    gte_stflg(flag);
+    if (*flag < 0) {
+        return 1;
+    }
+    gte_stsz(flag);
+    if (*flag <= 0) {
+        return 1;
+    }
+    *flag = *flag >> 2;
+    if (*flag < 4) {
+        *flag = 4;
+    }
+    e = *flag >> 10;
+    *flag = (*flag >> e) + (e << 9);
+    if ((u32)(*flag - 4) >= 0x7FC) {
+        *flag = -1;
+    }
+    if (*flag < 0) {
+        return 1;
+    }
+    gte_stsxy(sxy);
+    gte_stopz(otz);
+    return 0;
+}
+
+void func_8002ECD8(u8 *a0)
+{
+    s16 rot[8];
+    s32 *otz = (s32 *)D_1F800084;
+    s32 *o2 = &D_1F800088;
+    s32 *z = (s32 *)D_1F800090;
+    s16 *sxy = (s16 *)D_1F80008C;
+    s32 *flag = &D_1F800080;
+    u8 *a = a0;
+    s32 zv;
+    s32 mask;
+    s32 s;
+    s32 u;
+    s32 w;
+    s32 x;
+    s32 y;
+    s32 col;
+    s32 c2;
+
+    gte_ldfcdir(0, 0, 0);
+    zv = *(s32 *)(a + 0x58);
+    rot[0] = *(u16 *)(a + 0x48);
+    rot[1] = *(u16 *)(a + 0x4A);
+    rot[2] = *(u16 *)(a + 0x4C);
+    *z = zv;
+    if (a[3] == 0x91) {
+        sxy[0] = 0x20;
+        sxy[1] = 0x20;
+        *o2 = 0x10000;
+        *otz = 0x10000;
+        *flag = 4;
+    } else {
+        SetProj_ECD8(6);
+        gte_ldv0_2C(a);
+        if (ProjZ_ECD8()) {
+            return;
+        }
+        *o2 = *otz;
+    }
+    s = ((rsin(a[5] << 6) << 5) >> 12) + 0x30;
+    w = rcos(a[5] << 6);
+    mask = 0x7F7F7F;
+    u = s - ((s16)s >> 1);
+    y = u;
+    w = s - ((w << 5) >> 12);
+    w = w - ((s16)w >> 1);
+    x = w;
+    col = *(s32 *)(a + 0x64);
+    c2 = (col >> 1) & mask;
+    if (src_ClothesEffect < 0) {
+        x = (s16)w >> 1;
+        y = (s16)u >> 1;
+    }
+    func_8002E680((s16)x, (s16)y, c2, col);
+    y = u;
+    x = w;
+}
 
 /* f_SpawnTransientEffectAtShortPosition, inlined */
 static inline u8 *SpawnShort_EF58(s32 id, u16 *pos, s16 y)
