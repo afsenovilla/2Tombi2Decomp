@@ -17495,7 +17495,230 @@ u8 *f_SpawnAreaIndexedPersistentPickup(u8 *owner, u8 idx, s32 flag)
     return a;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_HandleSecondaryItemPickup);
+void f_QueueClass5ActorForRender(s32 arg0);
+void f_UpdateActorScaledModelTransforms(u8 *a);
+void f_SetWorldOrOtherPickupCollectedBit(s32 n, u8 other);
+void f_SetAppleCollectedBit(s32 n);
+static inline void PickupVisible(u8 *a)
+{
+    if (a[0x28] & 0x80) {
+        u8 *g = src_StartMenuIndex;
+        if (g[0xE] != 0 && g[0xF] == *(s16 *)(a + 0x6A)) {
+            a[1] = 1;
+            f_QueueClass5ActorForRender(a);
+        }
+    } else if (f_TestAndQueueActorForRender(a) == 0) {
+        f_QueueClass5ActorForRender(a);
+    }
+}
+
+void f_HandleSecondaryItemPickup(u8 *a)
+{
+    switch (a[4]) {
+    case 0:
+        a[4] = 1;
+        switch (a[0x5E]) {
+        case 0:
+        case 1:
+        case 2:
+        case 3:
+        case 4:
+        case 5:
+            if ((a[0x28] & 0x7F) == 0) {
+                f_InitializeSpriteGroundPickupFromRewardSelector(a);
+            } else {
+                f_InitializeModelGroundPickupFromRewardSelector(a);
+            }
+            break;
+        case 6:
+        case 7:
+        case 8:
+        case 9:
+        case 12:
+        case 13:
+        case 14:
+        case 15:
+            f_InitializeSpriteGroundPickupFromRewardSelector(a);
+            break;
+        case 10:
+        case 11:
+            f_InitializeModelGroundPickupFromRewardSelector(a);
+            break;
+        }
+        break;
+    case 1:
+        switch (a[0x5E]) {
+        case 0:
+            PickupVisible(a);
+            if (a[1] != 0) {
+                func_8004B150(a, 0);
+                f_AdvanceActorTimedFrameSequence(a);
+            }
+            break;
+        case 1:
+            PickupVisible(a);
+            func_80049A60(a, 0);
+            f_AdvanceActorTimedFrameSequence(a);
+            break;
+        case 2:
+            PickupVisible(a);
+            if (a[1] != 0) {
+                func_8004B208(a, 0);
+                f_AdvanceActorTimedFrameSequence(a);
+            }
+            break;
+        case 3:
+            PickupVisible(a);
+            if (a[1] != 0) {
+                func_8004B150(a, 1);
+                f_UpdateActorScaledModelTransforms(a);
+            }
+            break;
+        case 4:
+            PickupVisible(a);
+            func_80049A60(a, 1);
+            f_UpdateActorScaledModelTransforms(a);
+            break;
+        case 5:
+            PickupVisible(a);
+            if (a[1] != 0) {
+                func_8004B208(a, 1);
+                f_UpdateActorScaledModelTransforms(a);
+            }
+            break;
+        case 6:
+            if (src_CurrentArea[0] == 0) {
+                func_80118B10(a);
+            } else if (src_CurrentArea[0] == 6) {
+                func_80116288(a);
+            }
+            break;
+        case 7:
+            func_80118DB0(a);
+            break;
+        case 8:
+            func_80119350(a);
+            break;
+        case 9:
+            if (src_CurrentArea[0] == 0) {
+                func_80118F50(a);
+            } else if (src_CurrentArea[0] == 4) {
+                func_801193D4(a);
+            } else if (src_CurrentArea[0] == 5) {
+                func_80112F88(a);
+            } else if (src_CurrentArea[0] == 6) {
+                func_801160D4(a);
+            } else if (src_CurrentArea[0] == 8) {
+                func_80116750(a);
+            }
+            break;
+        case 10:
+            func_80119454(a);
+            break;
+        case 11:
+            func_801132B8(a);
+            break;
+        case 12:
+            func_801132F0(a);
+            break;
+        case 13:
+            func_801133F4(a);
+            break;
+        case 14:
+            func_80113490(a);
+            break;
+        case 15:
+            func_80119170(a);
+            break;
+        }
+        a[0x29] = 0;
+        a[0x2B] = 0;
+        break;
+    case 2:
+        switch (a[5]) {
+        case 0:
+            switch (a[3]) {
+            case 0:
+                if (f_GrantPickupHealth(a, 1) != 0) {
+                    a[5]++;
+                }
+                break;
+            case 1:
+                if (f_GrantPickupHealth(a, 2) != 0) {
+                    a[5]++;
+                }
+                break;
+            case 4:
+                f_GrantPickupAP(a, 100);
+                a[5]++;
+                break;
+            case 5:
+                f_GrantPickupAP(a, 200);
+                a[5]++;
+                break;
+            case 6:
+                f_GrantPickupAP(a, 500);
+                a[5]++;
+                break;
+            case 7:
+                f_GrantPickupAP(a, 1000);
+                a[5]++;
+                break;
+            case 8:
+                f_GrantPickupAP(a, 5000);
+                a[5]++;
+                break;
+            case 9:
+                f_GrantPickupAP(a, 10000);
+                a[5]++;
+                break;
+            case 10:
+                f_GrantPickupAP(a, 20000);
+                a[5]++;
+                break;
+            case 11:
+                f_GrantPickupAP(a, 100000);
+                a[5]++;
+                break;
+            case 15:
+                if (f_GrantHalfPotOfLifePickup(a) != 0) {
+                    a[5]++;
+                }
+                break;
+            case 16:
+                if (f_GrantPotOfLifePickup(a) != 0) {
+                    a[5]++;
+                }
+                break;
+            case 17:
+                if (f_GrantPickupMagicGauge(a) != 0) {
+                    a[5]++;
+                }
+                break;
+            default:
+                if (f_GrantNonGemPickupReward(a) != 0) {
+                    a[5]++;
+                }
+                break;
+            }
+            break;
+        case 1:
+            if (*(s16 *)(a + 0x60) != 0) {
+                if (!(*(u16 *)(a + 0x64) & 4)) {
+                    f_SetWorldOrOtherPickupCollectedBit(*(s16 *)(a + 0x62), 1);
+                } else {
+                    ((void (*)())f_SetAppleCollectedBit)(*(s16 *)(a + 0x62), 1);
+                }
+            }
+            a[4] = 3;
+            break;
+        }
+        break;
+    case 3:
+        f_DestroyActor(a);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/main", func_8004C930);
 
