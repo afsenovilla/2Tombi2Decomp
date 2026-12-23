@@ -3413,7 +3413,324 @@ void func_80110268(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a0e/nonmatchings/a0e", func_801104D0);
+typedef struct {
+    s16 x, y, z, w;
+} E4Vec;
+extern s32 D_1F800084_8c7c;
+extern s32 D_1F800088;
+extern E4Vec D_80125BEC[];
+extern E4Vec D_8012622C[];
+extern u8 D_8011B228[];
+extern s32 D_8011B224;
+extern u32 D_8011CE58;
+extern u32 D_8011CE5C;
+extern s32 func_8009A450();
+extern s32 func_80083E80(s32);
+extern s32 func_80083F50(s32);
+
+void func_801104D0(u8 *a) {
+    s32 *op = &D_1F800084_8c7c;
+    s32 *op2 = &D_1F800088;
+    s32 *z90 = &D_1F800090;
+    s16 i;
+    s32 n;
+    s32 *slot;
+    E4Vec *pos;
+    E4Vec *vel;
+    u32 k;
+    u8 *mark;
+    func_800329E0(6);
+    n = 4;
+    {
+        s32 cnd = (*(s16 *)((u8 *)(a) + (0x2C))) < 0x234F;
+        D_1F800090 = 0;
+        if (cnd) {
+            n = 8;
+        }
+    }
+    i = 0;
+    mark = D_8011B228;
+    for (; i < 0xC8; i++) {
+        u8 *prim;
+        slot = &D_8012686C[i];
+        pos = &D_80125BEC[i];
+        vel = &D_8012622C[i];
+        prim = (u8 *)*slot;
+        if (prim != 0) {
+            pos->x += vel->x;
+            pos->y += vel->y;
+            pos->z += vel->z;
+            vel->y += 0x19;
+            gte_ldv0(pos);
+            if (func_800317CC(-0x32) == 0) {
+                *z90 = 0;
+                *op2 = *op;
+                *slot = (s32)func_80027A4C(prim, D_8011B224);
+            } else {
+                *slot = 0;
+            }
+        } else if ((*(s16 *)((u8 *)(a) + (0x2C))) < 0x234F) {
+            if (n > 0) {
+                if (++D_8011CE58 >= 10) {
+                    D_8011CE58 = 0;
+                }
+                n--;
+                k = D_8011CE58;
+                if (k == 0) {
+                    s32 spd;
+                    s32 ang;
+                    s32 sp2;
+                    spd = 0x64;
+                    ang = (func_8009A450() & 0x7FF) - 0x400;
+                    sp2 = (func_8009A450() & 0x1F) + 9;
+                    do {
+                    } while (0);
+                    if (((u16)((*(u16 *)((u8 *)(a) + (0x2C))) - (0x1E79)) >= (0x1F3))) {
+                        continue;
+                    }
+                    pos->y = -0xD76;
+                    pos->x = (*(s16 *)((u8 *)(a) + (0x2C)));
+                    pos->z = 0x26A3;
+                    vel->y = -(func_8009A450() & 0x1F);
+                    {
+                        s32 c = func_80083F50(ang);
+                        s32 s = func_80083E80(ang);
+                        pos->x += (c * spd) >> 12;
+                        pos->z += (s * spd) >> 12;
+                        vel->x = (c * sp2) >> 12;
+                        vel->z = (s * sp2) >> 12;
+                    };
+                    *slot = (s32)mark;
+                } else if (k == 1) {
+                    s32 spd;
+                    s32 ang;
+                    s32 sp2;
+                    spd = 0x64;
+                    ang = (func_8009A450() & 0x7FF) - 0x400;
+                    sp2 = (func_8009A450() & 0x1F) + 9;
+                    do {
+                    } while (0);
+                    if (((u16)((*(u16 *)((u8 *)(a) + (0x2C))) - (0x1E79)) >= (0x1F3))) {
+                        continue;
+                    }
+                    pos->y = -0xCF6;
+                    pos->x = (*(s16 *)((u8 *)(a) + (0x2C)));
+                    pos->z = 0x23BA;
+                    vel->y = -(func_8009A450() & 0x1F);
+                    {
+                        s32 c = func_80083F50(ang);
+                        s32 s = func_80083E80(ang);
+                        pos->x += (c * spd) >> 12;
+                        pos->z += (s * spd) >> 12;
+                        vel->x = (c * sp2) >> 12;
+                        vel->z = (s * sp2) >> 12;
+                    };
+                    *slot = (s32)mark;
+                } else if (k == 2) {
+                    s32 spd;
+                    s32 ang;
+                    s32 sp2;
+                    spd = 0x64;
+                    ang = (func_8009A450() & 0x7FF) + 0x800;
+                    sp2 = (func_8009A450() & 0x3F) + 0xF;
+                    do {
+                    } while (0);
+                    if (((u16)((*(u16 *)((u8 *)(a) + (0x2C))) - (0x1D4D)) >= (0x6A3))) {
+                        continue;
+                    }
+                    pos->y = -0xB76;
+                    pos->x = (*(s16 *)((u8 *)(a) + (0x2C)));
+                    pos->z = 0x29F0;
+                    vel->y = -(func_8009A450() & 0x1F);
+                    {
+                        s32 c = func_80083F50(ang);
+                        s32 s = func_80083E80(ang);
+                        pos->x += (c * spd) >> 12;
+                        pos->z += (s * spd) >> 12;
+                        vel->x = (c * sp2) >> 12;
+                        vel->z = (s * sp2) >> 12;
+                    };
+                    *slot = (s32)mark;
+                } else if (k == 3) {
+                    s32 spd;
+                    s32 ang;
+                    s32 sp2;
+                    spd = 0x64;
+                    ang = (func_8009A450() & 0x7FF) + 0x800;
+                    sp2 = (func_8009A450() & 0x3F) + 0xF;
+                    do {
+                    } while (0);
+                    if (((u16)((*(u16 *)((u8 *)(a) + (0x2C))) - (0x1D4D)) >= (0x6A3))) {
+                        continue;
+                    }
+                    pos->y = -0xD36;
+                    pos->x = (*(s16 *)((u8 *)(a) + (0x2C)));
+                    pos->z = 0x2AE9;
+                    vel->y = -(func_8009A450() & 0x1F);
+                    {
+                        s32 c = func_80083F50(ang);
+                        s32 s = func_80083E80(ang);
+                        pos->x += (c * spd) >> 12;
+                        pos->z += (s * spd) >> 12;
+                        vel->x = (c * sp2) >> 12;
+                        vel->z = (s * sp2) >> 12;
+                    };
+                    *slot = (s32)mark;
+                } else if (k == 4) {
+                    s32 spd;
+                    s32 ang;
+                    s32 sp2;
+                    spd = 0x64;
+                    ang = func_8009A450() & 0x7FF;
+                    sp2 = (func_8009A450() & 0x1F) + 9;
+                    do {
+                    } while (0);
+                    if (((u16)((*(u16 *)((u8 *)(a) + (0x2C))) - (0x1D4D)) >= (0x6A3))) {
+                        continue;
+                    }
+                    pos->y = -0xBF6;
+                    pos->x = (*(s16 *)((u8 *)(a) + (0x2C)));
+                    pos->z = 0x2190;
+                    vel->y = -(func_8009A450() & 0x1F);
+                    {
+                        s32 c = func_80083F50(ang);
+                        s32 s = func_80083E80(ang);
+                        pos->x += (c * spd) >> 12;
+                        pos->z += (s * spd) >> 12;
+                        vel->x = (c * sp2) >> 12;
+                        vel->z = (s * sp2) >> 12;
+                    };
+                    *slot = (s32)mark;
+                } else if (k == 5) {
+                    s32 spd;
+                    s32 ang;
+                    s32 sp2;
+                    spd = 0x64;
+                    ang = func_8009A450() & 0x7FF;
+                    sp2 = (func_8009A450() & 0x1F) + 9;
+                    do {
+                    } while (0);
+                    if (((u16)((*(u16 *)((u8 *)(a) + (0x2C))) - (0x1D4D)) >= (0x6A3))) {
+                        continue;
+                    }
+                    pos->y = -0xD36;
+                    pos->x = (*(s16 *)((u8 *)(a) + (0x2C)));
+                    pos->z = 0x203F;
+                    vel->y = -(func_8009A450() & 0x1F);
+                    {
+                        s32 c = func_80083F50(ang);
+                        s32 s = func_80083E80(ang);
+                        pos->x += (c * spd) >> 12;
+                        pos->z += (s * spd) >> 12;
+                        vel->x = (c * sp2) >> 12;
+                        vel->z = (s * sp2) >> 12;
+                    };
+                    *slot = (s32)mark;
+                } else if (k >= 7) {
+                    s32 spd;
+                    s32 ang;
+                    s32 sp2;
+                    do {
+                        spd = 0x64;
+                        ang = (func_8009A450() & 0x7FF) + 0x800;
+                        sp2 = (func_8009A450() & 0x1F) + 9;
+                    } while (0);
+                    if ((*(s16 *)((u8 *)(a) + (0x2C))) < 0x1D4D) {
+                        continue;
+                    }
+                    pos->y = -0xD36;
+                    pos->x = (*(s16 *)((u8 *)(a) + (0x2C)));
+                    pos->z = (func_8009A450() & 0x3FF) + 0x2B03;
+                    vel->y = -(func_8009A450() & 0x3F) - 0x30;
+                    pos->y -= vel->y;
+                    {
+                        s32 c = func_80083F50(ang);
+                        s32 s = func_80083E80(ang);
+                        pos->x += (c * spd) >> 12;
+                        pos->z += (s * spd) >> 12;
+                        vel->x = (c * sp2) >> 12;
+                        vel->z = (s * sp2) >> 12;
+                    };
+                    *slot = (s32)mark;
+                } else if (k == 6) {
+                    s32 spd;
+                    s32 ang;
+                    s32 sp2;
+                    do {
+                        spd = 0x64;
+                        ang = (func_8009A450() & 0x7FF) - 0x400;
+                        sp2 = (func_8009A450() & 0x1F) + 9;
+                    } while (0);
+                    if (((u16)((*(u16 *)((u8 *)(a) + (0x2C))) - (0x1D4D)) >= (0x6A3))) {
+                        continue;
+                    }
+                    pos->y = -0xD36;
+                    pos->x = (*(s16 *)((u8 *)(a) + (0x2C)));
+                    pos->z = (func_8009A450() & 0x3FF) + 0x1B23;
+                    vel->y = -(func_8009A450() & 0x1F) - 0x20;
+                    {
+                        s32 c = func_80083F50(ang);
+                        s32 s = func_80083E80(ang);
+                        pos->x += (c * spd) >> 12;
+                        pos->z += (s * spd) >> 12;
+                        vel->x = (c * sp2) >> 12;
+                        vel->z = (s * sp2) >> 12;
+                    };
+                    D_8012686C[i] = (s32)mark;
+                }
+            }
+        } else {
+            if (n > 0) {
+                s32 y, z, c, s, m, ang;
+                if (++D_8011CE5C >= 4) {
+                    D_8011CE5C = 0;
+                }
+                n--;
+                k = D_8011CE5C;
+                if (k == 0) {
+                    ang = func_8009A450() & 0x7FF;
+                    z = 0x1B28;
+                } else if (k == 1) {
+                    ang = (func_8009A450() & 0x7FF) + 0x800;
+                    z = 0x1DA8;
+                } else if (k == 2) {
+                    ang = (func_8009A450() & 0x7FF) - 0x400;
+                    z = (func_8009A450() & 0x1FF) + 0x1B28;
+                } else {
+                    if (((u16)((*(u16 *)((u8 *)(a) + (0x2C))) - (0x2613)) >= (0xFE))) {
+                        continue;
+                    }
+                    ang = (func_8009A450() & 0x7FF) - 0x400;
+                    z = (func_8009A450() & 0xFF) + 0x2DD6;
+                }
+                y = -0xBAE;
+                if (D_8011CE5C < 3) {
+                    s32 x = (*(s16 *)((u8 *)(a) + (0x2C)));
+                    y = -0xBF6;
+                    if (x >= 0x24DD) {
+                        y = -0xD36;
+                        if (x >= 0x25F8) {
+                            y = -0xFB6;
+                            if (x < 0x27FD) {
+                                y = -0xE76;
+                            }
+                        }
+                    }
+                }
+                pos->y = y;
+                pos->x = (*(s16 *)((u8 *)(a) + (0x2C)));
+                pos->z = z;
+                vel->y = -(func_8009A450() & 0x1F);
+                c = func_80083F50(ang);
+                s = func_80083E80(ang);
+                m = (func_8009A450() & 0x1F) + 9;
+                vel->x = (c * m) >> 12;
+                vel->z = (s * m) >> 12;
+                D_8012686C[i] = (s32)mark;
+            }
+        }
+    }
+}
 
 INCLUDE_ASM("asm/a0e/nonmatchings/a0e", func_80110CA4);
 
@@ -3659,8 +3976,6 @@ extern E5Vec D_80126F4C[];
 extern s32 D_8011CE60;
 extern u8 D_8011B8EC[];
 extern s32 D_1F800080;
-extern s32 D_1F800084_8c7c;
-extern s32 D_1F800088;
 extern s32 D_1F80008C;
 void *func_80027A4C();
 void func_80111E14(void)
