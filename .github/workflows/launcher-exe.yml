@@ -38,12 +38,19 @@ jobs:
             --exclude-module PySide6.QtOpenGL tools/port_launcher.py
       - name: Start it
         shell: pwsh
+        # from the source first, then the exe: the first one that closes by itself shows Python's and Qt's messages
         run: |
-          $p = Start-Process build/exe/tomba2-launcher.exe -PassThru
-          Start-Sleep 25
-          if ($p.HasExited) { throw "the launcher closed by itself (code $($p.ExitCode))" }
-          $p.Refresh()
-          taskkill /T /F /PID $p.Id
+          $env:QT_DEBUG_PLUGINS = "1"; $env:PYTHONFAULTHANDLER = "1"; $env:QT_FORCE_STDERR_LOGGING = "1"
+          function Try-Run($exe, $argv) {
+            $o = @{ FilePath = $exe; PassThru = $true; RedirectStandardError = "err.txt"; RedirectStandardOutput = "out.txt" }
+            if ($argv) { $o.ArgumentList = $argv }
+            $p = Start-Process @o
+            $null = $p.Handle
+            if ($p.WaitForExit(20000)) { Get-Content out.txt, err.txt -Tail 60; throw "$exe closed by itself (code $($p.ExitCode))" }
+            taskkill /T /F /PID $p.Id
+          }
+          Try-Run python "-X faulthandler tools/port_launcher.py"
+          Try-Run build/exe/tomba2-launcher.exe
       - uses: actions/upload-artifact@v4
         with:
           name: tomba2-launcher
