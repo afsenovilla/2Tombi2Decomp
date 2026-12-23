@@ -2385,7 +2385,183 @@ void f_ResolveTombaOrientedWallContact(u8 *a, u8 *b, u8 *c)
     }
 }
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_ResolveActiveColliderOrientedWallContact);
+extern u8 D_800E7EAA;
+extern u8 D_80146F04[];
+
+void f_ResolveActiveColliderOrientedWallContact(u8 *a, u8 *b, u8 *c)
+{
+    s16 dx, dy;
+    s16 vx, vy;
+    s16 t, ay;
+    s32 mode;
+    s32 flag;
+    s32 m;
+    s32 dir;
+    s32 sp;
+    s32 v;
+    s32 d;
+    s32 d1, d2, g, lim, tt;
+
+    if ((u16)(UH(a, 0x2E) - UH(c, 0x2C) + 0x258) > 0x258) {
+        return;
+    }
+    d = UH(a, 0x36);
+    v = UH(c, 0x34);
+    d -= v;
+    g = UH(b, 0x80);
+    lim = H_f12c(b, 0x82);
+    t = g + d;
+    dx = d;
+    if (lim < (u16)t) {
+        return;
+    }
+    d = UH(a, 0x32);
+    v = UH(c, 0x30);
+    d -= v;
+    g += d;
+    dy = d;
+    if (lim < (u16)g) {
+        return;
+    }
+    flag = 0;
+    vx = (func_80083F50(H_f12c(c, 0xC)) * H_f12c(b, 0x80)) >> 12;
+    vy = -(func_80083E80(H_f12c(c, 0xC)) * H_f12c(b, 0x80)) >> 12;
+    mode = 0;
+    t = vx;
+    ay = vy;
+    if (vx < 0) {
+        t = -vx;
+    }
+    if (vy < 0) {
+        ay = -vy;
+    }
+    lim = t;
+    v = ay;
+    if (lim < v) {
+        mode = 1;
+    }
+    if (lim == 0) {
+        mode = 3;
+    } else if (v == 0) {
+        mode = 2;
+    }
+    v = mode;
+    switch (v) {
+    case 0:
+        {
+            s16 t2 = dx;
+            s32 q;
+            s32 cy, py, r, e, uf;
+            if (dx < 0) {
+                t2 = -dx;
+            }
+            if (t2 > t) {
+                return;
+            }
+            q = (dx * vy) / vx;
+            cy = UH(c, 0x30);
+            py = UH(a, 0x32);
+            r = UH(a, 0x84);
+            e = py - (cy - q) + 0x40;
+            g = r + e;
+            uf = (u16)g;
+            g = UH(a, 0x86);
+            if ((s16)g + 0x80 < uf) {
+                return;
+            }
+            if (a[0x5F] == 0x10) {
+                if ((s16)py > (s16)cy - (s16)q) {
+                    H_f12c(a, 0x32) = cy - (q - 0x40) + (g - r);
+                    flag = 1;
+                }
+            }
+        }
+        break;
+    case 1:
+        {
+            s16 t2 = dy;
+            s32 e, q;
+            if (dy < 0) {
+                t2 = -dy;
+            }
+            if (t2 > ay) {
+                return;
+            }
+            q = (dy * vx) / vy;
+            e = UH(a, 0x36) - (UH(c, 0x34) - q) + 0x40;
+            t = UH(a, 0x80) + e;
+            goto chk;
+        }
+    case 2:
+        {
+            s32 cy, py, r, e, uf;
+            py = UH(a, 0x32);
+            cy = UH(c, 0x30);
+            r = UH(a, 0x84);
+            e = py - cy + 0x40;
+            g = r + e;
+            uf = (u16)g;
+            g = UH(a, 0x86);
+            if ((s16)g + 0x80 < uf) {
+                return;
+            }
+            if (a[0x5F] == 0x10) {
+                if ((s16)py > (s16)cy) {
+                    e = g - r + 0x40;
+                    H_f12c(a, 0x32) = cy + e;
+                    flag = 1;
+                }
+            }
+        }
+        break;
+    case 3:
+        {
+            s32 e;
+            e = UH(a, 0x36) - UH(c, 0x34) + 0x40;
+            t = UH(a, 0x80) + e;
+        }
+    chk:
+        if (H_f12c(a, 0x82) + 0x80 < (u16)t) {
+            return;
+        }
+        break;
+    }
+    v = (UH(c, 0xC) >> 4) & 0xFF;
+    dir = v;
+    if (mode & 1) {
+        if (vy > 0) {
+            if (dy > 0) {
+                dir = (v + 0x80) & 0xFF;
+            }
+        } else if (dy < 0) {
+            dir = (v + 0x80) & 0xFF;
+        }
+    } else if (dx < 0) {
+        dir = (v + 0x80) & 0xFF;
+    }
+    if (a[0x46] & 8) {
+        v = 0x40;
+    } else {
+        v = D_80146F04[a[0x46] & 7];
+    }
+    v = (v - dir) & 0xFF;
+    if (a[0x5E] != 0) {
+        sp = 0xE00;
+    } else {
+        sp = 0xA00;
+    }
+    if ((u32)v < 0x80) {
+        H_f12c(b, 0x44) = sp;
+    } else {
+        H_f12c(b, 0x44) = -sp;
+    }
+    if (flag) {
+        func_8001E860(a, b, c, 0x200);
+    } else {
+        func_8001E860(a, b, c, 0);
+    }
+    D_1F800182_5650 = 0;
+}
 
 void f_ResolveActiveColliderRotatedPartContact(u8 *a, u8 *b, u8 *c) {
     u8 *q = a + 0x60;
@@ -7996,7 +8172,6 @@ void f_CollectGoldenCrab(u8 *a) {
     a[4] = 3;
 }
 
-extern u8 D_800E7EAA;
 typedef struct {
     s16 x, y, z;
     u8 b;
