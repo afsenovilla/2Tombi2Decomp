@@ -14974,7 +14974,148 @@ s32 func_8012B3C0(void)
     return 2;
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", f_UpdatePotatoBugEatsLeavesActor);
+typedef struct {
+    u16 a, b, c, d;
+} PbQ;
+extern PbQ D_801482FC[];
+extern PbQ D_8014832C[];
+
+void f_UpdatePotatoBugEatsLeavesActor(u8 *a)
+{
+    u8 *g;
+    s32 x;
+    u8 *q;
+
+    switch (a[4]) {
+    case 0:
+        g = (u8 *)&D_800BF870;
+        if (g[3] != 0 || g[0xAE] == 0xFF) {
+            a[4] = 3;
+            break;
+        }
+        if (D_1F800240 == 0) {
+            break;
+        }
+        P_7be1(a, 0x10) = D_1F800240;
+        P_7be1(a, 0x14) = 0;
+        if (func_80051B70(a, 0xC, 0x1E) != 0) {
+            break;
+        }
+        H(a, 0xE) = 0;
+        a[4]++;
+        if (g[0xAF] == 0xFF) {
+            H(a, 0x80) = 0x8C;
+            H(a, 0x82) = 0x118;
+            H(a, 0x84) = 0x78;
+            H(a, 0x86) = 0x78;
+            f_ResetPotatoBugToForestAnchor(a);
+        } else {
+            H(a, 0x80) = 0x28;
+            H(a, 0x82) = 0x50;
+            H(a, 0x84) = 0x8C;
+            H(a, 0x86) = 0xF0;
+            a[0] = 9;
+            H(P_7be1(a, 0xC0), 0) = 0x8C;
+            q = D_1F800240;
+            H(a, 0x58) = -0x400;
+            x = UH(P_7be1(q, 0xC4), 0xA);
+            H(a, 0x60) = 0;
+            H(a, 0x68) = 0;
+            a[0xBF] = 0;
+            H(a, 0x56) = x + 0x800;
+        }
+        H(a, 0x62) = 0;
+        break;
+    case 1:
+        if ((D_1F80017C_0fe7 & 3) == 0) {
+            if ((s16)++H(a, 0xE) >= 6) {
+                H(a, 0xE) = 0;
+            }
+            if (H(a, 0x60) == 0) {
+                H(P_7be1(a, 0xC0), 0x38) = D_801482FC[H(a, 0xE)].a;
+                H(P_7be1(a, 0xC0), 0x3A) = D_801482FC[H(a, 0xE)].b;
+                H(P_7be1(a, 0xC0), 0x3C) = D_801482FC[H(a, 0xE)].c;
+            } else {
+                H(P_7be1(a, 0xC0), 0x38) = D_8014832C[H(a, 0xE)].a;
+                H(P_7be1(a, 0xC0), 0x3A) = D_8014832C[H(a, 0xE)].b;
+                H(P_7be1(a, 0xC0), 0x3C) = D_8014832C[H(a, 0xE)].c;
+                UH(P_7be1(a, 0xC0), 0) += D_8014832C[H(a, 0xE)].d;
+            }
+        }
+        switch (a[5]) {
+        case 0:
+            if (D_1F800137 == 0) {
+                f_BeginPotatoBugEatsLeavesEvent(a);
+            }
+            break;
+        case 1:
+            if (D_1F800137 == 0) {
+                f_UpdatePotatoBugLinkedTargetMovement(a);
+            }
+            break;
+        case 2:
+            if (D_1F800137 == 0) {
+                f_RunPotatoBugLeafEatingCompletionSequence(a);
+            }
+            break;
+        case 3:
+            func_8004766C(a);
+            f_UpdatePotatoBugForestSettlePhase(a);
+            break;
+        case 4:
+            func_8004766C(a);
+            f_RunPotatoBugScriptedTravelSequence(a);
+            break;
+        case 5:
+            func_8004766C(a);
+            f_RunPotatoBugPostEventDepartureSequence(a);
+            break;
+        }
+        if (func_8007778C(a) != 0) {
+            if (H(a, 0x62) == 0) {
+                func_80051844(a);
+            } else {
+                f_UpdatePotatoBugLinkedModelTransform(a);
+            }
+        }
+        if (D_800BF91F != 0xFF) {
+            f_DrawPotatoBugTargetLinkRibbons(a);
+        }
+        break;
+    case 2:
+        switch (a[5]) {
+        case 1:
+            a[4] = 1;
+            a[5] = 4;
+            a[6] = 0;
+            break;
+        case 2:
+            if (D_800BF80F != 0) {
+                a[4] = 1;
+                a[5] = 4;
+                a[6] = 8;
+                break;
+            }
+            a[0] = 1;
+            a[4] = 1;
+            a[5] = 3;
+            a[6] = 0;
+            break;
+        case 0:
+        case 3:
+        case 4:
+        case 5:
+        case 6:
+            break;
+        }
+        func_8007778C(a);
+        func_80051844(a);
+        break;
+    case 3:
+        func_8007A624(a);
+        break;
+    }
+}
 
 extern M2C_UNK D_1F800000;
 extern M2C_UNK D_1F800020;
