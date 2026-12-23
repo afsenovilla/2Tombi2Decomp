@@ -7564,7 +7564,105 @@ void func_8011B958(u8 *a)
     W_d1fb(*(u8 **)(a_p + 0xCC), 0x2C) = D_80144E94[i + 1];
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_8011BC18);
+typedef struct { u8 pad[0xC0]; u8 *parts[9]; } PartsOwner_8592;
+typedef struct { s16 v[4]; s16 idx; } PartRec;
+#define PT_d090(p, i) (((PartsOwner_8592 *)(p))->parts[i])
+extern u16 D_80144E84[][2];
+extern PartRec D_80144E28[];
+extern u8 *D_800ECFA0;
+extern u8 D_800BF9CE;
+extern u8 *D_1F80024C;
+extern u8 *D_1F800248;
+extern u8 *D_1F800240;
+
+void func_8011BC18(u8 *a)
+{
+    s32 i;
+    u8 *base;
+    u8 *q;
+    s32 *tab;
+
+    for (i = 0; i < 2; i++) {
+        H(a, 0x60 + i * 2) = D_80144E84[a[3]][i];
+    }
+    a[0] = 1;
+    a[4]++;
+    base = D_800ECFA0;
+    a[0xD] = 4;
+    a[0xB] = 0;
+    a[9] = 0;
+    a[8] = 9;
+    tab = (s32 *)(base + 4);
+    for (i = 0; i < a[8]; i++) {
+        q = func_8007AAE8();
+        if (q == NULL) {
+            a[4] = 3;
+            return;
+        }
+        PT_d090(a, i) = q;
+        H(q, 6) = D_80144E28[i].v[0];
+        H(PT_d090(a, i), 0) = D_80144E28[i].v[1];
+        H(PT_d090(a, i), 2) = D_80144E28[i].v[2];
+        H(PT_d090(a, i), 4) = D_80144E28[i].v[3];
+        H(PT_d090(a, i), 8) = 0;
+        if (i == 3) {
+            H(PT_d090(a, 3), 0xA) = 0x800;
+        } else {
+            H(PT_d090(a, i), 0xA) = 0;
+        }
+        H(PT_d090(a, i), 0xC) = 0;
+        W_d1fb(PT_d090(a, i), 0x40) = (s32)(base + tab[D_80144E28[i].idx]);
+        a[9]++;
+    }
+    H(a, 0x80) = 0x64;
+    H(a, 0x82) = 0xC8;
+    H(a, 0x84) = 0x7D;
+    H(a, 0x86) = 0xFA;
+    H(a, 0x6A) = 0x2A0;
+    switch (a[3]) {
+    case 0:
+        H(a, 0x70) = -0x111;
+        D_1F80024C = a;
+        func_8004CBD8(a, 1);
+        break;
+    case 2:
+        H(a, 0x70) = -0x111;
+        D_1F800248 = a;
+        func_8004CBD8(a, 2);
+        break;
+    case 1:
+        H(a, 0x70) = -0x5B;
+        func_8004CBD8(a, 3);
+        break;
+    case 3:
+        H(a, 0x70) = 0x111;
+        D_1F800240 = a;
+        break;
+    }
+    H(PT_d090(a, 1), 0xA) = H(a, 0x70);
+    if ((D_800BF9CE >> a[3]) & 1) {
+        H(a, 0x68) = 1;
+        H(PT_d090(a, 1), 8) = H(a, 0x62);
+        H(PT_d090(a, 5), 0xA) = -0x400;
+        H(PT_d090(a, 7), 8) = (s16)U(a, 0x62) >> 1;
+        H(PT_d090(a, 8), 8) = -H(a, 0x62) >> 1;
+        PT_d090(a, 8)[0x3E] = 1;
+    } else {
+        H(a, 0x68) = 0;
+        H(PT_d090(a, 1), 8) = H(a, 0x60) & 0xFFF;
+        H(PT_d090(a, 5), 0xA) = 0x400;
+        H(PT_d090(a, 7), 8) = (s16)U(a, 0x60) >> 1;
+        H(PT_d090(a, 8), 8) = -H(a, 0x60) >> 1;
+        PT_d090(a, 8)[0x3E] = 0;
+    }
+    func_8011CEDC(a);
+    func_8011B958(a);
+    a[0x29] = 0;
+    a[0x2B] = 0;
+    H(a, 0x72) = 0;
+    H(a, 0x74) = 0;
+    PT_d090(a, 6)[0x3E] = 0;
+}
 
 INCLUDE_ASM("asm/a06/nonmatchings/a06", func_8011BF84);
 
@@ -12014,7 +12112,6 @@ s32 func_80126040(void) {
 
 extern s16 D_80147938[];
 extern u8 D_800BF8D4;
-extern u8 D_800BF9CE;
 void func_801265E4(u8 *p);
 void f_UpdateDeepForestSeesawActor(u8 *a)
 {
@@ -14371,9 +14468,6 @@ void f_DrawPotatoBugTargetRibbonSegment(s32 xy0, s32 xy1, s32 otz) {
 
 typedef struct { s16 x, y, z, pad; } SV_d501;
 typedef struct { s32 xy; s32 z; } PZ;
-extern u8 *D_1F800240;
-extern u8 *D_1F800248;
-extern u8 *D_1F80024C;
 #define DEPTH(p, r) \
     n = r >> 10; \
     p.z = (r >> n) + (n << 9); \
