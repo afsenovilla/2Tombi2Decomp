@@ -2,7 +2,155 @@
 #include "game.h"
 #include "m2c.h"
 
-INCLUDE_ASM("asm/boot/nonmatchings/boot", func_80010D54);
+typedef struct { s16 x, y, w, h; } RectB;
+typedef struct { RectB clip; s16 ofs[2]; RectB tw; u16 tpage; u8 dtd, dfe, isbg, r0, g0, b0; u32 dr_env[16]; } DrawEnvB;
+typedef struct { RectB disp; RectB screen; u8 isinter, isrgb24, pad0, pad1; } DispEnvB_86e1;
+typedef struct { u32 tag; u8 r0, g0, b0, code; s16 x0, y0; u8 u0, v0; u16 clut; s16 w, h; } SprtB;
+typedef struct { u32 tag; u32 code[2]; } DrModeB;
+typedef struct { DrawEnvB draw; DispEnvB_86e1 disp; u32 ot[2]; SprtB sprt[3]; DrModeB mode; } DBuf;
+
+void func_80010D54(void)
+{
+    DBuf db[2];
+    RectB r;
+    DBuf *cdb;
+    s32 state;
+    s32 cnt;
+    s32 c;
+    u32 col;
+    u16 clut;
+    u16 tpage;
+    SprtB *sp;
+
+    r.x = 0;
+    r.y = 0;
+    r.w = 0x140;
+    r.h = 0x200;
+    ClearImage(&r, 0, 0, 0);
+    SetDefDrawEnv(&db[0].draw, 0, 0, 0x280, 0x1E0);
+    SetDefDrawEnv(&db[1].draw, 0, 0, 0x280, 0x1E0);
+    SetDefDispEnv(&db[0].disp, 0, 0, 0x280, 0x1E0);
+    SetDefDispEnv(&db[1].disp, 0, 0, 0x280, 0x1E0);
+    db[0].disp.screen.x = 0;
+    db[0].disp.screen.y = 8;
+    db[0].disp.screen.w = 0x100;
+    db[0].disp.screen.h = 0xF0;
+    db[1].disp.screen.x = 0;
+    db[1].disp.screen.y = 8;
+    db[1].disp.screen.w = 0x100;
+    db[1].disp.screen.h = 0xF0;
+    db[1].disp.isinter = 1;
+    db[0].disp.isinter = 1;
+    db[1].draw.dfe = 1;
+    db[0].draw.dfe = 1;
+    db[1].draw.isbg = 1;
+    db[0].draw.isbg = 1;
+    db[0].draw.r0 = 0;
+    db[0].draw.g0 = 0;
+    db[0].draw.b0 = 0;
+    db[1].draw.r0 = 0;
+    db[1].draw.g0 = 0;
+    db[1].draw.b0 = 0;
+    PutDrawEnv(&db[0].draw);
+    PutDrawEnv(&db[1].draw);
+    SetDispMask(1);
+    state = 0;
+    cnt = 0;
+    col = 0;
+    while (1) {
+        cdb = (cdb == db) ? db + 1 : db;
+        ClearOTag(cdb->ot, 2);
+        switch (state) {
+        case 0:
+            c = cnt * 2;
+            col = (c << 16) | (c << 8) | c;
+            cnt++;
+            if (cnt >= 0x3E) {
+                state = 1;
+                cnt = 0xB4;
+            }
+            break;
+        case 1:
+            col = 0x808080;
+            cnt--;
+            if (cnt == -1) {
+                state = 2;
+                cnt = 0x3E;
+            }
+            break;
+        case 2:
+            c = cnt * 2;
+            col = (c << 16) | (c << 8) | c;
+            cnt--;
+            if (cnt == -1) {
+                state = 3;
+            }
+            break;
+        case 3:
+            goto done;
+        }
+        clut = GetClut(0x370, 0x1FF);
+        tpage = GetTPage(0, 0, 0x340, 0x100);
+        SetDrawMode(&cdb->mode, 1, 0, (s16)tpage, 0);
+        AddPrim(cdb->ot, &cdb->mode);
+        sp = &cdb->sprt[0];
+        *(u32 *)&sp->r0 = col;
+        SetSprt(sp);
+        sp->x0 = 0x18;
+        sp->y0 = 0xC8;
+        sp->u0 = 0;
+        sp->v0 = 0;
+        sp->w = 0x100;
+        sp->h = 0x40;
+        sp->clut = clut;
+        AddPrim(cdb->ot + 1, sp);
+        sp = &cdb->sprt[1];
+        *(u32 *)&sp->r0 = col;
+        SetSprt(sp);
+        sp->x0 = 0x118;
+        sp->y0 = 0xC8;
+        sp->u0 = 0;
+        sp->v0 = 0x40;
+        sp->w = 0x100;
+        sp->h = 0x40;
+        sp->clut = clut;
+        AddPrim(cdb->ot + 1, sp);
+        sp = &cdb->sprt[2];
+        *(u32 *)&sp->r0 = col;
+        SetSprt(sp);
+        sp->x0 = 0x218;
+        sp->y0 = 0xC8;
+        sp->u0 = 0;
+        sp->v0 = 0x80;
+        sp->w = 0x40;
+        sp->h = 0x20;
+        sp->clut = clut;
+        AddPrim(cdb->ot + 1, sp);
+        DrawSync(0);
+        VSync(0);
+        PutDispEnv(&cdb->disp);
+        PutDrawEnv(&cdb->draw);
+        DrawOTag(cdb->ot);
+    }
+done:
+    SetDispMask(0);
+    SetDefDrawEnv(&db[0].draw, 0, 0, 0x140, 0xF0);
+    SetDefDrawEnv(&db[1].draw, 0, 0x100, 0x140, 0xF0);
+    SetDefDispEnv(&db[0].disp, 0, 0x100, 0x140, 0xF0);
+    SetDefDispEnv(&db[1].disp, 0, 0, 0x140, 0xF0);
+    db[0].disp.screen.x = 0;
+    db[0].disp.screen.y = 8;
+    db[0].disp.screen.w = 0x100;
+    db[0].disp.screen.h = 0xF0;
+    db[1].disp.screen.x = 0;
+    db[1].disp.screen.y = 8;
+    db[1].disp.screen.w = 0x100;
+    db[1].disp.screen.h = 0xF0;
+    db[1].disp.isinter = 0;
+    db[0].disp.isinter = 0;
+    PutDispEnv(&cdb->disp);
+    PutDrawEnv(&cdb->draw);
+}
 
 typedef struct { s16 left, right; } SpuVolB;
 typedef struct { SpuVolB volume; s32 reverb; s32 mix; } SpuExtB;
