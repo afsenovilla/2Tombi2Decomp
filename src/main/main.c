@@ -5565,9 +5565,24 @@ void func_8002A834(u8 *a0)
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", func_8002AB5C);
-
+extern s32 D_1F8000F8_95c0[];
+extern s32 D_1F800090_81f3[];
+extern u8 D_800A2014[];
 extern u8 D_8009FAE8[];
+
+void func_8002AB5C(u8 *a)
+{
+    s32 *z = (s32 *)D_1F800090_81f3;
+    s32 k = (0x80 - *(s16 *)(a + 0x4E)) << 5;
+
+    gte_ldfcdir(0, 0, 0);
+    D_800A2014[0] = (MEMBER_AT(s16, a, 0x40) * MEMBER_AT(s16, a, 0x50)) >> 11;
+    D_800A2014[2] = (MEMBER_AT(s16, a, 0x42) * MEMBER_AT(s16, a, 0x50)) >> 11;
+    *z = k;
+    SetRT_C138(a + 0x48, D_800A2014, (s16 *)(a + 0x54));
+    f_DrawPackedGouraudQuadStream(D_8009FAE8, 0, 0, 0);
+}
+
 extern u8 D_800A1CCC[];
 extern s8 D_1F800094[];
 void func_8002AE0C(u8 *a, s32 s, s32 mode)
@@ -6509,7 +6524,6 @@ void func_8002F230(u8 *a)
 typedef struct { u8 pad[0x2C]; u16 x; u16 p2; u16 y; u16 p3; u16 z; } F36P;
 typedef struct { u8 pad[0x2C]; s16 x, y, z; } F36A;
 typedef struct { u8 pad[0x104]; F36P *p104; F36P *p108; } F36W;
-extern s32 D_1F8000F8_95c0[];
 extern F36W src_InventoryEquippedWeapon_a354;
 extern u8 D_8009F788[];
 extern u8 D_8009F6F8[];
@@ -7193,7 +7207,7 @@ extern u8 D_800E7E80_f78d[];
 typedef struct { u8 pad[0xC0]; u8 *parts[64]; } PartOwner;
 extern PartOwner *D_1F800214_50e7;
 void func_80059ED8(u8 *);
-void func_8002AB5C(u8 *);
+void func_8002AB5C(u8 *a);
 void func_80029B40(u8 *a);
 void func_80029F6C(u8 *);
 u8 *f_SpawnLinkedActorTrailEffect(u8 *owner, u8 kind)
