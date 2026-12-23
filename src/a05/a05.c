@@ -6406,7 +6406,61 @@ void f_UpdateWhosTheLiarSisterActorB(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", f_RunWhosTheLiarSisterCResponseSequence);
+extern u8 D_8013D78C[];
+extern u8 D_8013D7CC[];
+extern u8 D_800A3E38[];
+extern void func_80041098(u8 *);
+extern void func_80040D68(u8 *, u8 *);
+extern void func_8004190C(u8 *);
+
+void f_RunWhosTheLiarSisterCResponseSequence(u8 *a, s32 sc)
+{
+    switch (a[6]) {
+    case 0:
+        if (D_800BF9EB == 3) {
+            func_80040D68(a, D_8013D78C);
+            a[0x70] = 2;
+            a[7] = 0;
+            a[6]++;
+        }
+        break;
+    case 1:
+        if (a[0x70] == 0xFF) {
+            switch (a[7]) {
+            case 0:
+                switch (sc) {
+                case 0:
+                    a[0x7A] = f_SelectWhosTheLiarScenario0Response(a, 2);
+                    break;
+                case 1:
+                    a[0x7A] = f_SelectWhosTheLiarScenario1Response(a, 2);
+                    break;
+                case 2:
+                    a[0x7A] = f_SelectWhosTheLiarScenario2Response(a, 2);
+                    break;
+                }
+                func_80040D68(a, D_8013D7CC);
+                a[0x70] = 2;
+                a[7]++;
+                break;
+            case 1:
+                func_80040D68(a, D_800A3E38);
+                a[0x70] = 2;
+                a[7]++;
+                break;
+            case 2:
+                D_800BF9EB = 0x5A;
+                a[7] = 0;
+                a[6] = 0;
+                a[5]++;
+                break;
+            }
+        }
+        func_80041098(a);
+        break;
+    }
+    func_8004190C(a);
+}
 
 extern u8 D_8013D7EC[];
 extern u8 D_8013D80C[];
@@ -6461,8 +6515,6 @@ void f_RunWhosTheLiarSisterCReactionSequence(u8 *a)
 
 extern u8 D_8013D72C[];
 extern u8 D_8013D75C[];
-extern u8 D_8013D78C[];
-extern u8 D_8013D7CC[];
 extern u8 D_8013D81C[];
 extern u8 D_8013D84C[];
 extern u8 D_800BFB26;
@@ -9378,7 +9430,6 @@ extern u8 D_8013E294[];
 extern u8 D_8013E2C4[];
 extern u8 D_8013E2DC[];
 extern u8 D_8013E384[];
-extern u8 D_800A3E38[];
 extern u8 D_800BFAD9;
 extern u8 *D_800BF860;
 void func_8011FB88(u8 *a) {
@@ -19442,12 +19493,9 @@ extern s32 func_8007E038();
 extern s32 func_80072E60();
 extern void func_80072EFC();
 extern s32 func_80072F14();
-extern void func_80041098(u8 *);
 extern s32 func_8007778C(u8 *);
-extern void func_80040D68(u8 *, u8 *);
 extern void func_80077E7C(u8 *);
 extern s32 func_80041438(u8 *, s32, s32);
-extern void func_8004190C(u8 *);
 extern T2Sprt16b *D_800BF544_5a8b;
 void func_80136F28(u8 *a)
 {
