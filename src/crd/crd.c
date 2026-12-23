@@ -906,7 +906,90 @@ void func_8018BF74(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/crd/nonmatchings/crd", func_8018C4B4);
+typedef struct {
+    u8 b0;
+    u8 b1;
+    s16 h2;
+    s32 pad;
+    s16 x;
+    s16 y;
+    s16 w;
+    s16 h;
+} Prim_C4B4;
+typedef struct {
+    s16 v[10];
+} Pos_C4B4;
+extern Pos_C4B4 D_8018A0C8;
+extern s32 D_80017334[];
+extern s32 D_800ECF58;
+static inline void DrawIconB_C4B4(s16 x, s16 y, s16 id, s32 kind)
+{
+    Prim_C4B4 pr;
+    s32 *e;
+    s32 idx;
+
+    /* the three parameters are written in the original (a branch that is dead for kind 5) */
+    if (kind == 0) {
+        x = 0;
+        y = 0;
+        id = 0;
+    }
+    if (id & 0x8000) {
+        pr.b0 = 0x20;
+    } else {
+        pr.b0 = 0;
+    }
+    idx = id & 0xFFF;
+    pr.b1 = kind;
+    pr.h2 = 0;
+    pr.h = 0;
+    pr.w = 0;
+    pr.x = x;
+    pr.y = y;
+    func_8007E6DC(&pr.x, D_80017334[idx], D_800ECF58, &pr);
+}
+static inline void DrawIcon_C4B4(s16 id, s16 x, s16 y, s32 mode)
+{
+    if (mode == 1) {
+        id |= 0x8000;
+    }
+    DrawIconB_C4B4(x, y, id, 5);
+}
+
+void func_8018C4B4(u8 *a0, s32 mode, s32 x, s32 y)
+{
+    s16 ids[8];
+    Pos_C4B4 pos = D_8018A0C8;
+    s32 n;
+    s32 i;
+
+    n = 0;
+    if (a0[0x21] & 8) {
+        ids[n++] = 0xD1;
+    }
+    if (a0[0x21] & 2) {
+        ids[n++] = 0x39;
+    }
+    if (a0[0x21] & 1) {
+        ids[n++] = 0x3A;
+    }
+    if (a0[0x21] & 4) {
+        ids[n++] = 0x3B;
+    }
+    if (*(u16 *)(a0 + 0x24) & 0x200) {
+        ids[n++] = 0xD0;
+    }
+    if (*(s32 *)(a0 + 0x20) & 0x3000) {
+        ids[n++] = 0x115;
+    }
+    if (n == 0) {
+        DrawIcon_C4B4(0x38, x + 0xF8, y + 0x10, mode);
+    } else {
+        for (i = n - 1; i >= 0; i--) {
+            DrawIcon_C4B4(ids[i], pos.v[i * 2] + x, pos.v[i * 2 + 1] + y, mode);
+        }
+    }
+}
 
 INCLUDE_ASM("asm/crd/nonmatchings/crd", func_8018C790);
 
