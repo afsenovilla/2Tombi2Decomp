@@ -14648,7 +14648,168 @@ void func_8012DA04(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", func_8012E0A8);
+void func_8012F41C(u8 *a, s32 anim, s32 blend);
+static inline void e0a8_aim(u8 *a)
+{
+    func_80049760(a);
+    H(a, 0x60) = D_1F8001A0_6940;
+    if (func_80077768(H(a, 0x6C), H(a, 0x60), 1) != 0) {
+        a[0xBE] = 0;
+    } else {
+        a[0xBE] = 1;
+    }
+    UH(a, 0x6C) &= 0xFFF;
+    UH(a, 0x56) &= 0xFFF;
+    if (H(a, 0x50) > 0) {
+        H(a, 0x40) = UH(a, 0x6C) - UH(a, 0x56);
+    } else {
+        H(a, 0x40) = UH(a, 0x56) - UH(a, 0x6C);
+    }
+    if (H(a, 0x40) < 0) {
+        H(a, 0x40) += 0x1000;
+    }
+}
+static inline void e0a8_hop(u8 *a)
+{
+    func_8012F690(a, -1, 0x42, 0x5A);
+    if (func_8009A450() & 1) {
+        H(a, 0x50) = 0x100;
+    } else {
+        H(a, 0x50) = -0x100;
+    }
+    H(a, 0x52) = 0x80;
+}
+static inline void e0a8_done(u8 *a)
+{
+    func_8012F41C(a, 0, 8);
+    a[0] = 1;
+    func_8012F690(a, -1, 0x28, 0x3C);
+    H(a, 0x44) = 0x1400;
+    H(a, 0x4A) = -0x100;
+    a[5] = 4;
+    a[6] = 6;
+    a[4] = 1;
+    a[0xD] = 0;
+    H(a, 0x78) = 0;
+    a[7] = 0;
+    a[0x1B] &= 0xBF;
+    H(a, 0x40) = UH(a, 0x32) - UH(a, 0x70);
+}
+
+void func_8012E0A8(u8 *a)
+{
+    s32 f = 0;
+    s32 st = a[6];
+
+    switch (st) {
+    case 0:
+        a[0x2B] = 0;
+        a[0x5E] = 0;
+        if (a[1] != 0) {
+            func_80074590(0x91, 0, 0);
+        }
+        if (!(a[0x1B] & 0x40)) {
+            func_800331D8(a, WW(a, 0xC8), -0x32, 0);
+            a[0x1B] |= 0x40;
+        }
+        H(a, 0x42) = 0x64;
+        a[6]++;
+        if (H(a, 0x58) > 0) {
+            H(a, 0x58) = UH(a, 0x58) & 0xFFF;
+        }
+        func_8004766C(a);
+        if (a[0x29] != 0 || func_80049250(a, 0, (s16)(UH(a, 0x66) + 0x32)) == 1) {
+            func_8012F41C(a, 5, 4);
+            H(a, 0x52) = 0;
+            H(a, 0x40) = 0;
+            a[7] = 1;
+        } else {
+            func_8012F41C(a, 6, 0);
+            a[7] = 0;
+            e0a8_hop(a);
+        }
+        H(a, 0x4A) = 0x10;
+        if (a[5] == 5) {
+            if (a[2] == 0x1C) {
+                func_80077E20(a, 0xFF, 0, 0x77);
+            } else {
+                func_80077E20(a, 0x81, 0x80, 0x80);
+            }
+        }
+        break;
+    case 1:
+        UH(a, 0x58) -= 0x100;
+        func_8004766C(a);
+        UH(a, 0x32) += UH(a, 0x4A);
+        func_80045CAC(a, H(a, 0x64), 0, H(a, 0x60));
+        switch (a[7]) {
+        case 0:
+            if (H(a, 0x58) < -0x400) {
+                UH(a, 0x56) += UH(a, 0x50);
+                if (H(a, 0x58) < -0xBFF) {
+                    H(a, 0x58) = -0xC00;
+                }
+            }
+            if (a[0x29] != 0 || func_80049250(a, 0, H(a, 0x66)) == 1) {
+                func_8012F41C(a, 5, 4);
+                e0a8_aim(a);
+                H(a, 0x52) = 0;
+                H(a, 0x40) = H(a, 0x40) >> 8;
+                UH(a, 0x58) &= 0xFFF;
+                a[7]++;
+            }
+            if (--H(a, 0x42) == 0) {
+                e0a8_aim(a);
+                a[7] = 2;
+                H(a, 0x40) = H(a, 0x40) >> 8;
+                UH(a, 0x58) &= 0xFFF;
+            }
+            break;
+        case 1:
+            if (H(a, 0x58) <= 0) {
+                H(a, 0x58) = 0;
+                f = 1;
+            }
+            if (H(a, 0x40) != 0) {
+                H(a, 0x40)--;
+                UH(a, 0x56) += UH(a, 0x50);
+            } else {
+                f |= 2;
+            }
+            if (H(a, 0x42) == 0) {
+                if ((f & 3) == 3) {
+                    e0a8_done(a);
+                    break;
+                }
+            } else {
+                H(a, 0x42)--;
+            }
+            if (a[0x29] == 0 && func_80049250(a, 0, (s16)(UH(a, 0x86) - UH(a, 0x84))) != 1) {
+                func_8012F41C(a, 6, 0);
+                e0a8_hop(a);
+                a[7] = 0;
+            }
+            break;
+        case 2:
+            if (H(a, 0x58) <= 0) {
+                H(a, 0x58) = 0;
+                f = 1;
+            }
+            if (H(a, 0x40) != 0) {
+                H(a, 0x40)--;
+                UH(a, 0x56) += UH(a, 0x50);
+            } else {
+                f |= 2;
+            }
+            if ((f & 3) == 3) {
+                e0a8_done(a);
+            }
+            break;
+        }
+        break;
+    }
+    func_80076D68(a);
+}
 
 void func_8012E6A4(u8 *a) {
     switch (a[6]) {
