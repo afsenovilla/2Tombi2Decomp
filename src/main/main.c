@@ -40333,7 +40333,45 @@ void f_DrawMenuSelectionCursor(s16 x, s16 y, s32 c)
     f_DrawUiQuadResource(x, y, c, 0x98);
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_DrawFullscreenOverlay);
+typedef struct { u32 tag; u8 r0, g0, b0, code; s16 x0, y0, w, h; } Tile_E9C8;
+
+void f_DrawFullscreenOverlay(u32 color, u8 mode, s32 z)
+{
+    Tile_E9C8 *t = (Tile_E9C8 *)0x1F800000;
+    u32 *p;
+    u32 *ot;
+    u32 *ot_f;
+    u32 **cur = &g_UiPrimitiveCursor;
+
+    *(u32 *)0x1F800004 = color;
+    t->code = 0x62;
+    do {
+        p = *cur;
+        t->w = 0x140;
+        t->x0 = 0;
+        t->y0 = 0;
+        t->h = 0xF0;
+        do {
+            ot = g_RenderOrderingTables + z;
+        } while (0);
+        *p = *ot | 0x03000000;
+        *ot = (u32)p;
+        p++;
+        *p++ = *(u32 *)&t->r0;
+        *p++ = *(u32 *)&t->x0;
+        *p++ = *(u32 *)&t->w;
+        *cur = p;
+        if (mode == 0) {
+            SetDrawMode(p, 0, 0, 0x40, 0);
+        } else {
+            SetDrawMode(p, 0, 0, 0x20, 0);
+        }
+        ot_f = g_RenderOrderingTables + z;
+        *p = *ot_f | 0x02000000;
+        *ot_f = (u32)p;
+    } while (0);
+    g_UiPrimitiveCursor += 3;
+}
 
 typedef struct { u8 a, b; s16 h; } QCol;
 typedef struct { s16 x, y, w, h; } QRect;
