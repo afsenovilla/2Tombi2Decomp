@@ -16748,7 +16748,116 @@ void func_80136C6C(void *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_80136D84);
+typedef struct { u8 f0[0x140]; u16 h140; } Tm;
+typedef struct { s32 x; s16 ylo; u16 yhi; s32 z; } V3;
+typedef struct { u8 f0[5]; u8 b5; u8 f6[0x28]; u16 h2E; u16 h30; u16 h32; u16 h34; u16 h36; u8 f38[0xC]; s16 h44; s16 h46; s16 h48; s16 h4A; u8 f4C[0x14]; s16 h60; } Ob;
+extern u8 D_8010A1EC[];
+
+s32 func_80136D84(u8 *a)
+{
+    V3 pos;
+    u8 *o = D_800BF844_3cf3;
+    u8 *p;
+    s32 v;
+
+    switch (a[0x78]) {
+    case 0:
+        o = func_8006FB0C(a, 0x30);
+        if (o == 0) {
+            break;
+        }
+        D_800BF844_3cf3 = o;
+        ((Ob *)o)->h60 = 0;
+        ((Ob *)o)->h2E = D_1F800160;
+        ((Ob *)o)->h32 = D_1F800162_b816;
+        ((Ob *)o)->h36 = D_1F800164;
+        ((Ob *)o)->b5 = 1;
+        ((Ob *)o)->h4A = -0x2C00;
+        ((Ob *)o)->h44 = 0x240;
+        {
+        u8 *t = D_800E7E80;
+        U(a, 0x56) = ((Tm *)t)->h140;
+        H(a, 0x48) = func_80083F50(-H(a, 0x56)) >> 4;
+        H(a, 0x4C) = func_80083E80(-H(a, 0x56)) >> 4;
+        H(a, 0x44) = -0x480;
+        func_80041768(a, 0xF, 4);
+        func_800440E4(t, 0x57, 4);
+        func_80074590(0x32, 0, 0x14);
+        D_800E807E = 1;
+        }
+        a[0x78]++;
+        break;
+    case 1:
+        if (a[0x79] == 1) {
+            func_80041768(a, 0x13, 4);
+            a[0x78]++;
+        }
+        func_80041A1C(a, 1);
+    case 2:
+        U(o, 0x58) = (U(o, 0x58) + 0x100) & 0xFFF;
+        U(o, 0x4A) += U(o, 0x44);
+        if (H(o, 0x4A) >= 0) {
+            if (H(o, 0x58) >= 0x800) {
+                U(o, 0x58) -= 0x1000;
+            }
+            func_80041768(a, 0x13, 4);
+            func_800440E4(D_800E7E80, 0xB4, 4);
+            D_800E807E = 0;
+            a[0x78]++;
+        }
+        W_d1fb(o, 0x30) += H(o, 0x4A) << 8;
+        break;
+    case 3:
+        v = (U(o, 0x58) + 0x100) & 0xFFF;
+        U(o, 0x58) = v;
+        if (v < 0x800) {
+            return 0;
+        }
+        U(o, 0x58) = 0x800;
+        pos = *(V3 *)(o + 0x2C);
+        pos.yhi += 0xD2;
+        p = func_800313A0(0x70A, &pos, -0x14, D_8010A1EC);
+        if (p != 0) {
+            p[0x28] |= 0x80;
+        }
+        p = func_8003116C(0x70B, &pos, -0x14);
+        if (p != 0) {
+            p[0x28] |= 0x80;
+        }
+        H(a, 0x40) = 0;
+        func_80074590(7, 7, 0);
+        a[0x78]++;
+        break;
+    case 4:
+        if (++H(a, 0x40) < 3) {
+            return 0;
+        }
+        {
+            u8 *t = D_800E7E80;
+            H(a, 0x60) = t[0x18] | (t[0xD] << 8);
+            H(a, 0x62) = t[0x1A] | (t[0x19] << 8);
+            t[0xD] = 0x32;
+            t[0x19] = 0x20;
+            t[0x18] = 0x20;
+            t[0x1A] = 0x7F;
+        }
+        a[0x78]++;
+        break;
+    case 5:
+        U(o, 0x4A) += U(o, 0x44);
+        W_d1fb(o, 0x30) += H(o, 0x4A) << 8;
+        if (H(o, 0x32) >= -0x1549) {
+            o[0x5E] = 5;
+            H(o, 0x58) = 0;
+            o[5] = 0;
+            H(o, 0x60) = 0x40;
+            func_800440E4(D_800E7E80, 0xC8, 4);
+            return 1;
+        }
+        break;
+    }
+    return 0;
+}
 
 M2C_UNK func_80041768(void *, M2C_UNK, M2C_UNK);
 M2C_UNK func_800440E4(M2C_UNK *, M2C_UNK, M2C_UNK);
