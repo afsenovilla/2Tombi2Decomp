@@ -11615,7 +11615,132 @@ void f_RunGiantFishCutsceneMode7Motion(u8 *a) {
     func_800517F8(a);
 }
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", f_RunTabooFruitPedestalSequence);
+#define B(p, o) (*(u8 *)((u8 *)(p) + (o)))
+extern s32 D_800BF880;
+extern u8 D_800BFB22;
+
+void f_RunTabooFruitPedestalSequence(u8 *a)
+{
+    u8 *g = D_800E7E80;
+    s16 v[6];
+    u8 *e;
+
+    switch (a[5]) {
+    case 0:
+        if (!(D_800BF880 & 0x3000)) {
+            u8 *g2 = D_800E7E80;
+            switch (a[6]) {
+            case 0:
+                if (g2[0x29] != 0 && a[0x5F] != 0) {
+                    func_8004ED94(0x51, 0x41);
+                    a[6]++;
+                }
+                break;
+            case 1:
+                if (g2[0x29] == 0 && a[0x5F] == 0) {
+                    a[6] = 0;
+                }
+                break;
+            }
+        } else if (g[0x29] != 0 && a[0x5F] != 0) {
+            a[0] = 2;
+            a[5]++;
+            D_1F800137 = 2;
+            g[4] = 4;
+            g[5] = 0x21;
+            g[6] = 0;
+            func_80054D14(g, 2, 4);
+        }
+        break;
+    case 1:
+        v[1] = UH(W_d1fb(a, 0xC4), 0x2C);
+        v[3] = UH(W_d1fb(a, 0xC4), 0x30);
+        v[5] = UH(W_d1fb(a, 0xC4), 0x34);
+        func_80027144(W_d1fb(W_d1fb(a, 0xC4), 0x40), v, 0x400, 1);
+        func_80074590(0xC, 0, 0);
+        func_80027144(W_d1fb(W_d1fb(a, 0xC4), 0x40), v, 0x800, 1);
+        func_80074590(0xC, 0, 0);
+        func_80027144(W_d1fb(W_d1fb(a, 0xC4), 0x40), v, 0x600, 1);
+        func_80074590(0xC, 0, 0);
+        func_80027144(W_d1fb(W_d1fb(a, 0xC4), 0x40), v, 0x800, 1);
+        func_80074590(0xC, 0, 0);
+        func_80027144(W_d1fb(W_d1fb(a, 0xC4), 0x40), v, 0x400, 1);
+        func_80074590(0xC, 0, 0);
+        func_80027144(W_d1fb(W_d1fb(a, 0xC4), 0x40), v, 0x800, 1);
+        func_80074590(0xC, 0, 0);
+        func_80027144(W_d1fb(W_d1fb(a, 0xC4), 0x40), v, 0x600, 1);
+        func_80074590(0xC, 0, 0);
+        func_80027144(W_d1fb(W_d1fb(a, 0xC4), 0x40), v, 0x800, 1);
+        func_80074590(0xC, 0, 0);
+        W_d1fb(W_d1fb(a, 0xC4), 0x40) = 0;
+        H(a, 0x40) = 0x18;
+        H(a, 0x44) = 0;
+        a[5]++;
+        break;
+    case 2:
+        if (--H(a, 0x40) == -1) {
+            H(a, 0x40) = 8;
+            a[5]++;
+        }
+        W_d1fb(g, 0x2C) += H(g, 0x48) * H(a, 0x44);
+        W_d1fb(g, 0x34) += H(g, 0x4C) * H(a, 0x44);
+        if (H(a, 0x44) < 0x1000) {
+            H(a, 0x44) += 0xF0;
+        }
+        break;
+    case 3:
+        if (--H(a, 0x40) == -1) {
+            H(a, 0x40) = 8;
+            a[5]++;
+            func_80027144(W_d1fb(W_d1fb(a, 0xC0), 0x40), a + 0x2C, 0x600, 8);
+            func_80074590(0xC, 0, 0);
+            func_80027144(W_d1fb(W_d1fb(a, 0xC0), 0x40), a + 0x2C, 0x800, 8);
+            func_80074590(0xC, 0, 0);
+            func_80027144(W_d1fb(W_d1fb(a, 0xC0), 0x40), a + 0x2C, 0xA00, 8);
+            func_80074590(0xC, 0, 0);
+        }
+        break;
+    case 4:
+        if (--H(a, 0x40) == -1) {
+            H(a, 0x40) = 4;
+            a[5]++;
+            W_d1fb(W_d1fb(a, 0xC0), 0x40) = 0;
+            B(W_d1fb(a, 0x10), 4) = 2;
+            B(W_d1fb(a, 0x10), 5) = 0;
+        }
+        break;
+    case 5:
+        if (--H(a, 0x40) == -1) {
+            H(a, 0x40) = 8;
+            a[5]++;
+            e = func_80072DDC(a, 0, 5, 4);
+            if (e != 0) {
+                W_d1fb(e, 0x1C) = (s32)D_8004C930;
+                H(e, 0x2E) = H(a, 0x2E);
+                H(e, 0x32) = H(a, 0x32) - H(a, 0x84) / 2;
+                H(e, 0x36) = H(a, 0x36);
+                e[3] = 0x27;
+            }
+        }
+        break;
+    case 6:
+        if (D_800BFB22 != 0) {
+            a[5]++;
+            func_80040C00(0x72);
+            B(W_d1fb(a, 0x10), 4) = 3;
+        }
+        break;
+    case 7:
+        if (func_80042728() != 0) {
+            D_1F800137 = 0;
+            a[4] = 3;
+        }
+        break;
+    }
+    func_8007778C(a);
+    a[0x29] = 0;
+    a[0x5F] = 0;
+}
 
 static inline u8 *f39_t(void) {
     return D_800E7E80;
@@ -11957,7 +12082,6 @@ void f_RunTooDarkToSeeRevealSequence(u8 *a) {
 }
 
 extern u8 D_800BFA31;
-extern u8 D_800BFB22;
 extern M2C_UNK D_801459BC;
 extern s8 D_800BF93E;
 void func_8011973C();
