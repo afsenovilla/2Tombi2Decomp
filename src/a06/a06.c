@@ -15828,7 +15828,164 @@ void func_8012FBF0(u8 *a)
     U_0cc7(a, 0x32) += func_80083E80(S(a, 0x42)) >> 10;
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_8012FE60);
+static inline void ProbeE60(u8 *a)
+{
+    func_80041AC0(a);
+    if (a[0x29] == 0) {
+        a[0x5F] = func_80049250(a, 0, 0xC0);
+        if (a[0x5F] != 0) {
+            a[0x29] = 4;
+            if (a[0x5F] == 2) {
+                return;
+            }
+            a[0x5F] = 0;
+        }
+        a[0x29] |= func_8004954C(a, 0x30, 0x60) != 0;
+        a[0x29] |= func_8004954C(a, 0x30, -0xA0) != 0;
+        a[0x29] |= func_800493E8(a, 0, -0x140) != 0 ? 2 : 0;
+    }
+}
+static inline s32 TurnE60(u8 *a)
+{
+    switch (a[7]) {
+    case 0:
+        func_80049760(a);
+        H(a, 0x60) = D_1F8001A0_6940;
+        H(a, 0x62) = 0;
+        H(a, 0x58) = 0;
+        if (a[0xBE] == 0) {
+            H(a, 0x64) = H(a, 0x60) + 0x7F8;
+        } else {
+            H(a, 0x64) = H(a, 0x60) + 8;
+        }
+        H(a, 0x64) &= 0xFFF;
+        a[7]++;
+    case 1:
+        if (func_8004139C(a + 0x56, H(a, 0x64), 0x80) != 0) {
+            H(a, 0x56) = H(a, 0x64);
+            H(a, 0x64) = -1;
+            a[0xBE] = 1 - a[0xBE];
+            return 1;
+        }
+        break;
+    }
+    return 0;
+}
+
+void func_8012FE60(u8 *a)
+{
+    s32 sh;
+    s16 ang;
+    s32 n;
+    s32 r;
+    s32 k;
+
+    switch (a[6]) {
+    case 0:
+        func_80041768(a, 0, 4);
+        {
+            u8 *g = D_800E7E80;
+            if (H(g, 0x17E) & 0x8200) {
+                H(a, 0x44) = 0;
+                a[5] = 0;
+                return;
+            }
+            H(a, 0x66) = func_8013B844(a, g + 0x2C);
+        }
+        H(a, 0x44) = 0x400;
+        a[6]++;
+    case 1:
+        ang = func_8013B844(a, D_800E7EAC_51d8);
+        n = (D_1F80017C_0fe7 + (a[3] & 0xF) * 24) & 0x3F;
+        if (((s32 (*)())func_8013B7DC)(a) == a[0xBE]) {
+            func_8004139C(a + 0x66, ang, 0x20);
+            if (__builtin_abs(H(a, 0x66) - ang) < 0xC9) {
+                H(a, 0x44) += 0x38;
+                if (H(a, 0x44) > 0xC00) {
+                    H(a, 0x44) = 0xC00;
+                }
+            } else {
+                H(a, 0x44) -= 0x38;
+                if (H(a, 0x44) < 0x400) {
+                    H(a, 0x44) = 0x400;
+                }
+            }
+            if (n == 0) {
+                r = func_8013B738(a, D_800E7EAC_51d8, 1);
+                if (r >= 6) {
+                    H(a, 0x44) = 0;
+                    a[6] = 0;
+                    a[5] = 0;
+                    return;
+                }
+                if (r < 4) {
+                    if (func_8009A450() & 3) {
+                        a[6] = 2;
+                        a[7] = 3;
+                        return;
+                    }
+                }
+            }
+        } else {
+            H(a, 0x44) -= 0xA0;
+            if (H(a, 0x44) <= 0) {
+                H(a, 0x44) = 0;
+                a[7] = 0;
+                a[6] = 3;
+                return;
+            }
+        }
+        func_8013B8F4(a, H(a, 0x66), H(a, 0x44) >> 8);
+        ProbeE60(a);
+        func_8004130C(a, 0);
+        H(a, 0x58) = H(a, 0x62) = (s16)HU(a, 0x44) >> 4;
+        if ((n == 0 && a[0x29] != 0) || a[0x5F] != 0) {
+            H(a, 0x44) = 0;
+            if (a[0x29] != 7) {
+                a[6] = 0;
+                a[5] = 2;
+            } else {
+                H(a, 0x62) = 0;
+                H(a, 0x58) = 0;
+                a[7] = 0;
+                a[6] = 3;
+            }
+        }
+        break;
+    case 2:
+        H(a, 0x44) -= 0x140;
+        if (H(a, 0x44) <= 0) {
+            H(a, 0x44) = 0;
+            a[6] = 0;
+            a[5] = a[7];
+        }
+        func_8013B8F4(a, H(a, 0x66), H(a, 0x44) >> 8);
+        ProbeE60(a);
+        func_8004130C(a, 0);
+        H(a, 0x58) = H(a, 0x62) = (s16)HU(a, 0x44) >> 4;
+        break;
+    case 3:
+        if (TurnE60(a)) {
+            if (((s32 (*)())func_8013B7DC)(a) != a[0xBE]) {
+                k = 0;
+            } else {
+                k = func_8012FAF0(a);
+                if (((k & 0xFF) == 2 || (k & 0xFF) == 0xFF) && !(D_800E7FFE & 0x8200)) {
+                    k = 1;
+                }
+            }
+            a[6] = 0;
+            a[5] = k;
+        }
+        break;
+    }
+    sh = 8;
+    if ((HU(a, 0x66) >= 0xB00 && HU(a, 0x66) <= 0xD00) || (HU(a, 0x66) >= 0x100 && HU(a, 0x66) <= 0x500)) {
+        sh = 0xA;
+    }
+    H(a, 0x42) += 0x1F;
+    H(a, 0x32) += func_80083E80(H(a, 0x42)) >> sh;
+}
 
 static inline void Probe468(u8 *a)
 {
