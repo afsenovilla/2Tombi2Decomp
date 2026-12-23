@@ -1004,7 +1004,95 @@ s32 f_ApplyActiveColliderBlockingResponse(u8 *a, u8 *b, u8 *p, s32 k)
     return r;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_ApplyActiveColliderImpactResponse);
+extern u8 src_WeaponCooldown;
+static inline void ImpSpawn(s32 kind, u8 *a)
+{
+    f_SpawnImpactTransientEffect(kind, a + 0x2C, a[0x5E], (u16 *)(a + 0x68));
+}
+static inline void ImpFixed(s32 id, u8 *a)
+{
+    f_SpawnTransientEffectAtFixedPosition(id, (s32)(a + 0x2C), -0x50);
+}
+
+s32 f_ApplyActiveColliderImpactResponse(u8 *a, u8 *b, u8 *p, s32 k)
+{
+    s32 r = 0;
+    BlkVec v0;
+
+    a[0x2B] = 2;
+    switch (a[2]) {
+    case 1:
+        r = 0x20;
+        f_PlaySoundEffect(0xE, 0, 0);
+        f_SpawnImpactTransientEffect(2, a + 0x2C, a[0x5E], (u16 *)(a + 0x68));
+        break;
+    case 3:
+        r = 0x20;
+    case 2:
+        f_PlaySoundEffect(0xE, 0, 0);
+        r |= 0x10;
+        if (k & 0x400) {
+            b[0x2B] = H(a, 0x56) >> 4;
+            b[0] = 2;
+            b[4] = 2;
+            b[5] = 2;
+            b[6] = 0;
+            f_SpawnImpactTransientEffect(1, a + 0x2C, a[0x5E], (u16 *)(a + 0x68));
+        } else {
+            if ((k & 0x300) && a[0x29] == 0) {
+                BlkGrab(a, b, p, k);
+            }
+            f_SpawnImpactTransientEffect(2, a + 0x2C, a[0x5E], (u16 *)(a + 0x68));
+        }
+        break;
+    case 4:
+        r = 0x40;
+        f_PlaySoundEffect(0x2F, 0, 0);
+        f_SpawnImpactTransientEffect(2, a + 0x2C, a[0x5E], (u16 *)(a + 0x68));
+        break;
+    case 5:
+        r = 0x40;
+        a[0] = 2;
+        f_PlaySoundEffect(0x2C, 0, 0);
+        f_PlaySoundEffect(0x2D, 0, 0);
+        f_PlaySoundEffect(0x2F, 0, 0);
+        ImpSpawn(2, a);
+        ImpFixed(0x18, a);
+        f_SpawnEffectTemplateInstances(*(s32 *)(*(u8 **)(a + 0xC0) + 0x40), (s16 *)(a + 0x2C), 0x400, 0x15);
+        f_PlaySoundEffect(0xC, 0, 0);
+        break;
+    case 6:
+        f_PlaySoundEffect(0x2C, 0, 0);
+        f_PlaySoundEffect(0x2F, 0, 0);
+        ImpSpawn(2, a);
+        r = 0x40;
+        if (a[0x5E] == 0) {
+            a[0] = 2;
+            f_PlaySoundEffect(0x2D, 0, 0);
+            f_SpawnEffectTemplateInstances(*(s32 *)(*(u8 **)(a + 0xC0) + 0x40), (s16 *)(a + 0x2C), 0x400, 0x15);
+            f_PlaySoundEffect(0xC, 0, 0);
+        } else {
+            a[0x2B] = 1;
+        }
+        break;
+    case 7:
+    case 8:
+    case 9:
+        src_WeaponCooldown = 2;
+        r = 0x80;
+        VSET(v0);
+        f_SpawnImpactTransientEffect(2, (u8 *)&v0, a[0x5E], (u16 *)(a + 0x68));
+        f_PlaySoundEffect(0x32, 0, 0);
+        break;
+    case 0:
+    case 10:
+    case 11:
+        f_PlaySoundEffect(0xE, 0, 0);
+        f_SpawnImpactTransientEffect(2, a + 0x2C, 0, (u16 *)(a + 0x68));
+        break;
+    }
+    return r;
+}
 
 extern s32 D_1F80009C;
 extern u8 D_800BF816;
