@@ -15511,7 +15511,6 @@ s32 f_TransitionOrClampAreaPlaneEndpoint(u8 *a, s32 m)
 extern s8 D_1F8001C8_8966[];
 extern s8 D_1F8001B2_74e0[];
 extern s8 D_1F8001B4_3ea1[];
-
 void f_SelectAreaPlaneContainingPosition(u8 *a) {
     u16 *p;
     u16 *pp;

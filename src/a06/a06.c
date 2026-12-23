@@ -8473,7 +8473,6 @@ void f_RunCryingDoorEntranceTransition(u8 *a) {
 }
 
 extern u8 D_800BF816;
-
 s32 f_RunCryingDoorPersistentInteriorTransition(u8 *a) {
     u8 *t = D_800E7E80;
     s32 r;
@@ -9073,7 +9072,6 @@ extern u8 D_80144F30[];
 extern TEnt06 D_80144F40[];
 extern u8 D_800BF817;
 extern u8 D_800E7FF4;
-
 void f_UpdateDonglinInteriorEntranceActor(u8 *a) {
     u8 k;
 
@@ -13320,7 +13318,6 @@ static inline void ClampOtz_blue(s32 *z) {
         *z = -1;
     }
 }
-
 void f_UpdateMoreBlueQuestPickup(u8 *a) {
     s16 v[3];
 
@@ -17086,7 +17083,6 @@ void f_UpdateDonglinStoryGuideQuestRole(u8 *a)
 }
 
 extern u8 D_801494C8[];
-
 s32 f_RunDonglinQuestNpcOrbitMotion(u8 *a) {
     u8 *tbl;
     s32 d;
@@ -17192,7 +17188,6 @@ extern s32 D_800ECF68_ca3b;
 extern u8 D_80017FE8[];
 extern s16 D_800E8046;
 void func_80138000();
-
 s32 f_RunDonglinQuestNpcRiseAndCameraSequence(u8 *a) {
     u8 *e;
 

@@ -1829,7 +1829,6 @@ extern u16 D_801FE0E0;
 extern u8 D_1F80019B;
 extern s32 D_800ED014;
 extern u32 D_800FB170[];
-
 void func_8010D750(u8 *a) {
     s32 v[3];
     s16 dx; s16 dz;

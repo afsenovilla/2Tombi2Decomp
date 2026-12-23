@@ -3,6 +3,16 @@
 Update this file whenever something lands or a task is decided. Newest first.
 The step-by-step plan is docs/ROADMAP.md (tick its boxes as steps land).
 
+## 2026-12-23: thirty-seventh round (2 Fable agents, relaunched after a usage-limit stop)
+
+31 functions (~60 KB): a07 7 (f_UpdateCircusTombaActionState, ...), a04 8, a06 5, a08 5 (Water Temple entrance /
+mechanism, sleeping giant fish), a05 2, a09 f_UpdateEvilPigDoorTombaTransitionSequence, a0k func_8010D750, main
+f_SelectAreaPlaneContainingPosition, a02 func_8010C8E4 (split fragment func_8010CF30 merged: 7010 functions in the
+census). 6611 / 7010, 85.5 % of the bytes; clean full build 29 / 29 twice, all 29 commits link. Near misses: a08
+func_8012EEC8 1, a07 func_80110A30 1 short, a00 f_AdvanceFeedChicksActorSpline 3 (order); main
+f_FindAreaPlaneCollisionCell 43, f_ComputeAreaPlaneCellCorrection 56. Recipes: AGENTS.md "Round 37 forms". From
+round 38: three agents per round (the user's choice).
+
 ## 2026-12-22 (5): thirty-sixth round (2 Fable agents)
 
 50 functions (~43 KB): a05 31 (Kujara washing minigame family), a06 10, a0d 2, a0k 3, a0a, a0b, a0g, a0l 1 each.

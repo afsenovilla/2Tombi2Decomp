@@ -1456,7 +1456,6 @@ static inline s32 hit3(u8 *a, u8 *b, s32 n) {
     HIT(a);
     return 1;
 }
-
 void func_8010EDB0(void) {
     u8 **l;
     u8 **m;
@@ -1586,7 +1585,6 @@ void func_8010EDB0(void) {
     }
 }
 
-
 #define H(p,o) (*(s16 *)((u8 *)(p) + (o)))
 #define U(p,o) (*(u16 *)((u8 *)(p) + (o)))
 #define BF870 ((u8 *)&D_800BF870)
@@ -1594,7 +1592,6 @@ static inline u8 *GS04(void)
 {
     return (u8 *)&D_800BF870;
 }
-
 void func_8010F1CC(u8 *a) {
     u8 **l = D_1F80013C;
     u8 *b;
@@ -4344,7 +4341,6 @@ extern SV D_1F8000C8;
 extern s32 func_8003116C();
 extern s32 func_8009A450();
 extern void func_800844C0();
-
 void func_80115AFC(u8 *a, u8 *b) {
     s16 v[6];
     s16 d;
@@ -8795,7 +8791,6 @@ static inline void launch(u8 *a, u8 *t, s32 x, s32 y, s32 h, s32 z, s16 n) {
     { s32 k = -0x2043 - y; H(a, 0x4A) = ((k - h) << 8) / H(a, 0x40); }
     H(a, 0x4C) = ((0xF9F - z) << 8) / H(a, 0x40);
 }
-
 s32 func_8011ECB0(u8 *a) {
     u8 *t = D_800E7E80;
     u8 *q; s32 px;
@@ -8946,7 +8941,6 @@ typedef struct { s16 v0, v1, v2, v3, v4; } G5;
 #define PART(a, i) (((u8 **)((a) + 0xC0))[i])
 extern G5 D_801413C8[];
 extern u16 D_1F8001A0_6940;
-
 void func_8011F3CC(u8 *a) {
     s32 i;
     u8 *q;
@@ -11948,7 +11942,6 @@ static inline void cap6(u8 *p)
     p[6]++;
     f_StartSeaAnemoneAnimation(p, 2, 4, 3);
 }
-
 void f_UpdateSeaAnemoneTombaCaptureSequence(u8 *a) {
     u8 *c;
     s32 pad[4];
@@ -12276,7 +12269,6 @@ ret0:
 }
 
 s32 f_UpdateSeaAnemoneLinkedCaptureEffect(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-
 s16 f_MoveSeaAnemoneTargetTowardMouth(u8 *a, s32 m) {
     u8 *e = 0;
     u8 *t;
@@ -12635,7 +12627,6 @@ extern u8 D_80141984[];
 extern u8 D_800A3E38[];
 extern u8 D_800BFA07;
 extern u8 D_800BFAE3;
-
 void func_80129D98(u8 *a) {
     s16 v[6];
     s32 st;

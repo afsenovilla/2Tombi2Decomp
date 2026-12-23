@@ -7436,7 +7436,6 @@ extern TEnt08 D_80145348[];
 extern u8 D_800E7FF4;
 extern u8 D_801453F8[];
 void func_80122544();
-
 void f_UpdateWaterTempleEntranceAndDoorActor(u8 *a) {
     u8 k;
 
@@ -9472,7 +9471,6 @@ void f_RunWaterPigBagMechanismSequence(u8 *a)
 extern u8 D_800BFA43;
 extern s32 D_800E7F5C;
 extern s16 D_1F8000C0_65b0[];
-
 void f_UpdateWaterTempleMechanismActor(u8 *a) {
     s32 s;
 
@@ -16303,7 +16301,6 @@ extern u8 D_8014683C[];
 extern u8 D_801468DC[];
 extern u8 D_80146ACC[];
 extern u8 D_80146674[];
-
 void f_UpdateSleepingGiantFishInteraction(u8 *a) {
     u8 *g;
     u8 *e;
@@ -22915,7 +22912,6 @@ extern void *D_800A3A4C[];
 extern void *D_80017334[];
 extern void *D_800ECF58_cc92[];
 extern u8 *D_800BF544_37fb;
-
 void func_8013F150(u8 *a)
 {
     QHud q;

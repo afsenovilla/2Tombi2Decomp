@@ -12850,7 +12850,6 @@ extern u8 D_8013EF58[];
 extern u8 D_8013EF64[];
 extern TEnt05 D_8013EF70[];
 extern u8 D_800BF817;
-
 void f_UpdateKujaraInteriorEntranceActor(u8 *a) {
     u8 k;
 

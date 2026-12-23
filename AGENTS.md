@@ -139,7 +139,7 @@ STATUS.md is the dated log; this file is the distilled, current knowledge.
 
 - Agents per round follow the user's latest word (round 29: one agent; round 30-31: three Opus; round 32: five
   Fable; round 33's five hit the 5-hour limit in 8 minutes: integrate what they committed; since 2026-12-22
-  evening the user's choice is TWO agents per round). Always time-boxed, short context, no long regswap / permute loops.
+  evening the user's choice is TWO agents per round; from round 38 THREE). Always time-boxed, short context, no long regswap / permute loops.
 
 - One coordinator, five hand-matching agents on disjoint scopes (since round 8: main game code; a00-a01; a02-a03;
   a04-a08; a09-a0l + game/demo/opn/sop/crd + boot game code; the library only in tools passes or an occasional
@@ -1256,3 +1256,28 @@ Pitfalls: a scratch macro `FADE();` with a `{ }` body is taken for a function by
 macro); regswap's `do while (0)` wraps add loop notes that change delay-slot filling.
 Tool ideas: loophoist.py "add / remove one loop insn" hint at the threshold; regswap kinds `*p++` -> for increment,
 own counter for a second loop.
+
+## Round 37 forms (2026-12-23)
+
+Two Fable agents (relaunched once after a usage-limit stop), 31 functions, 85.5 % (7010 functions in the census:
+a02's split fragment merged). Recipes:
+- Unsplit pair: a `// type:func size:0x6C8` line in config/symbol_addrs_<prog>.txt merges a fragment that retail
+  calls with `jal` into its own middle (a02 func_8010C8E4; build that program with split once). a0k func_8010CD70 +
+  func_8010CF30 is likely the same. a02 func_8010C8E4 is the template of the "Tomba transition sequence" family.
+- Hoisted global base before a loop: `static inline u8 *GS04(void) { return (u8 *)&D_800BF870; }` used as
+  `GS04()[off]`; a plain local is set before the loop test and changes registers.
+- Contact dispatchers (a04 func_8010F1CC / EDB0): `while (D_1F800182 != 0) { b = *l; D_1F800182--; l++; ... }`
+  (the `for` form steals the `lui`); one shared `jal` from if / else-if / else arms with the plain call last.
+- `(u16)(U(e,0x4E) + 1) + k * 2` stops reassociation; `s16 k = CONST` keeps a constant in one register across blocks.
+- Unmerged tails: retail keeps the post-switch tail in every case -> write it in every case (a plain macro, not
+  `do while (0)`), nothing after the switch. A per-case result local (`r = 1;` in each case) gives duplicated `li`.
+- Store order of a run of stores: explicit temporaries for the loads, then `permlines.py --exhaustive` over at most
+  7 `//P` lines (worked three times); two stores after an increment: try the orders for the jal delay slot.
+- Constant 1 in a saved register across calls comes from the switch compare or a reused state local
+  (`n = a[5]; switch (n) ... n = 1; a[1] = n;`), not a `one` local.
+- Stack scalars at consecutive words (two copies of one projection block): separate `s32 ox, oy, oz` per block and
+  the clamp as `static inline void Clamp(s32 *z)` with `&oz`; arrays / structs get padded to 8.
+- Frame 0x28 with only s0 / ra saved: `s32 pad[4];`.
+Pitfalls: install_c can report a jump-table link DIFF on a ccheck-OK function (replace the INCLUDE_ASM by hand with
+the file's alias names); a caller's existing `s16 f();` sets the installed definition's return type; aliases are
+not renamed inside scratch macro bodies (expand them); regswap `fork` rewrites can be semantically invalid.

@@ -2139,7 +2139,6 @@ extern u8 D_1F80019B;
 extern s32 D_800ED014;
 extern u32 D_800FB170[];
 u8 *func_800310F4();
-
 void func_8010F28C(u8 *a) {
     s32 v[3];
     s16 dx; s16 dz;
@@ -2859,7 +2858,6 @@ static inline s32 probe_10f8(s32 *pos, u8 *a) {
     v[2] = 0;
     return func_8012F1BC(pos, v, 0);
 }
-
 void func_801110F8(u8 *a) {
     s16 dx, dz;
     s32 q;
@@ -3193,7 +3191,6 @@ static inline void inl_8010F948(u8 *a)
         break;
     }
 }
-
 void f_UpdateCircusTombaActionState(u8 *a) {
     s32 k;
 
@@ -6634,7 +6631,6 @@ void func_8011A174(u8 *a) {
 }
 
 extern u8 D_800E7FF4;
-
 void func_8011A398(u8 *a) {
     switch (a[4]) {
     case 0:
@@ -7879,7 +7875,6 @@ void f_UpdateCircusWellLidActor(u8 *a)
 
 typedef struct { u16 v[4]; s16 e; } T5;
 extern T5 D_80133240[];
-
 void f_UpdateCircusSeesawActor(u8 *a)
 {
     s32 i;
@@ -9729,7 +9724,6 @@ extern u8 D_8013F730[];
 extern u8 D_80133D64[];
 extern u8 D_80133D70[];
 extern u8 D_80133E94[];
-
 void f_RunCircusBridgeGearNpcStage12Handoff(u8 *a) {
     s32 one = 1;
     s32 s;

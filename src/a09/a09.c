@@ -228,7 +228,6 @@ extern s32 D_800ED014;
 extern u32 D_800FB170[];
 u8 *func_800310F4();
 s16 func_800776F8();
-
 void f_UpdateEvilPigDoorTombaTransitionSequence(u8 *a) {
     s32 f;
     u8 *e;
