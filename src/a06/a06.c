@@ -17908,7 +17908,215 @@ void func_80133644(u8 *a) {
     }
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_801338A8);
+typedef struct {
+    s16 xl, x, yl, y, zl, z;
+} V38A8;
+static inline s32 Wall38A8(u8 *a, s16 dir, s16 d)
+{
+    if (dir == 0) {
+        return 0;
+    }
+    if (dir < 0) {
+        d = -d;
+    }
+    a[0x5F] = func_80045CAC(a, d, 0, H(a, 0x60));
+    if (a[0x5F] == 0) {
+        a[0x5F] |= func_80045CAC(a, d, 0xFA, H(a, 0x60)) << 1;
+        if (a[0x5F] == 0) {
+            a[0x5F] |= func_80045CAC(a, d, 0x1F4, H(a, 0x60)) << 2;
+        }
+    }
+    return a[0x5F];
+}
+static inline void Anim38A8(u8 *a)
+{
+    s16 t = H(a, 0x4E);
+
+    if (a[0xBE] != 0) {
+        t = -t;
+    }
+    if (t > 0) {
+        func_80041718(a, 2, 4);
+    } else {
+        func_80041718(a, 3, 4);
+    }
+    if (a[1] != 0) {
+        func_80074590(0x8F, 0, 0);
+    }
+}
+static inline void Move38A8(u8 *a)
+{
+    func_80041A1C(a, 1);
+    func_80041AC0(a);
+    func_8004130C(a, 0);
+    if (a[0xBE] == 0) {
+        H(a, 0x62) = (s16)UH(a, 0x44) >> 4;
+    } else {
+        H(a, 0x62) = (0x1000 - ((s16)UH(a, 0x44) >> 4)) & 0xFFF;
+    }
+    H(a, 0x58) = H(a, 0x62);
+    if (!(a[3] & 0x80)) {
+        u16 t;
+        s16 d;
+        func_80048894(a);
+        t = D_1F8001A4 - 0x2A0;
+        d = t - UH(a, 0x72);
+        if (d > 0) {
+            if (d <= 0x80) {
+                H(a, 0x72) = t;
+            }
+        } else {
+            H(a, 0x72) = t;
+        }
+    }
+}
+
+void func_801338A8(u8 *a)
+{
+    V38A8 v;
+    s32 f;
+
+    if (func_80132ED0(a) > 0) {
+        H(a, 0x62) = 0;
+        H(a, 0x58) = 0;
+        a[6] = 0;
+        a[5] = 4;
+        return;
+    }
+    switch (a[6]) {
+    case 0:
+        func_80041AC0(a);
+        v.x = H(a, 0x74);
+        v.y = H(a, 0x72);
+        v.z = H(a, 0x76);
+        f = 0;
+        if (!(a[3] & 0x80)) {
+            if (a[3] == 0) {
+                f = H(a, 0x2E) >= 0x3520;
+            } else if (H(a, 0x2E) >= 0x23F0) {
+                f = 1;
+            }
+        }
+        if (f == 0) {
+            f = func_8013B738(a, &v, 0);
+        }
+        if (f > 0) {
+            s32 t;
+            if (!(a[3] & 0x40)) {
+                if (H(a, 0x74) < H(a, 0x2E)) {
+                    H(a, 0x4E) = -0x40;
+                } else {
+                    H(a, 0x4E) = 0x40;
+                }
+                t = H(a, 0x48);
+            } else {
+                if (H(a, 0x76) < H(a, 0x36)) {
+                    H(a, 0x4E) = -0x40;
+                } else {
+                    H(a, 0x4E) = 0x40;
+                }
+                t = H(a, 0x4C);
+            }
+            if (t < 0) {
+                H(a, 0x4E) = -H(a, 0x4E);
+            }
+            H(a, 0x40) = f * 8 + 0x28;
+            H(a, 0x42) = 3;
+        } else {
+            if (func_8009A450() & 1) {
+                H(a, 0x4E) = 0x40;
+            } else {
+                H(a, 0x4E) = -0x40;
+            }
+            H(a, 0x40) = (func_8009A450() & 0x1F) + 0x1E;
+            H(a, 0x42) = 0;
+        }
+        H(a, 0x44) = H(a, 0x4E);
+        if (Wall38A8(a, H(a, 0x44), H(a, 0x80))) {
+            H(a, 0x4E) = -H(a, 0x4E);
+            H(a, 0x44) = -H(a, 0x44);
+        }
+        Anim38A8(a);
+        a[6]++;
+        break;
+    case 1:
+        H(a, 0x44) += H(a, 0x4E);
+        if (__builtin_abs(H(a, 0x44)) > 0xC00) {
+            if (H(a, 0x4E) > 0) {
+                H(a, 0x44) = 0xC00;
+            } else {
+                H(a, 0x44) = -0xC00;
+            }
+        }
+        Move38A8(a);
+        if (Wall38A8(a, H(a, 0x44), H(a, 0x80) << 1)) {
+            H(a, 0x40) = 0;
+            H(a, 0x44) = (s16)UH(a, 0x44) >> 1;
+        }
+        if (H(a, 0x42) != 3) {
+            v.x = H(a, 0x74);
+            v.y = H(a, 0x72);
+            v.z = H(a, 0x76);
+            f = func_8013B738(a, &v, 0);
+            if (!(a[3] & 0x80)) {
+                s32 c;
+                if (a[3] == 0) {
+                    c = H(a, 0x2E) < 0x3520;
+                } else {
+                    c = H(a, 0x2E) < 0x23F0;
+                }
+                if (!c) {
+                    f = 2;
+                }
+            }
+            if (f >= 2) {
+                H(a, 0x40) = 0;
+                H(a, 0x42) = 3;
+            }
+        }
+        if (--H(a, 0x40) < 0) {
+            H(a, 0x4E) = -(H(a, 0x4E) << 1);
+            a[6]++;
+        }
+        break;
+    case 2:
+        H(a, 0x44) += H(a, 0x4E);
+        if (H(a, 0x4E) > 0) {
+            if (H(a, 0x44) >= 0) {
+                H(a, 0x44) = 0;
+            }
+        } else {
+            if (H(a, 0x44) <= 0) {
+                H(a, 0x44) = 0;
+            }
+        }
+        if (Wall38A8(a, H(a, 0x44), H(a, 0x80))) {
+            H(a, 0x44) = 0;
+        }
+        Move38A8(a);
+        if (H(a, 0x44) == 0) {
+            if (!(D_800E7FFE & 0x8200) && a[0xBE] != ((s32 (*)())func_8013B7DC)(a)) {
+                a[6] = 0;
+                a[5] = 6;
+            } else if ((func_8009A450() & 3) == 0 || ++H(a, 0x42) >= 3) {
+                a[6] = 0;
+                a[5] = 3;
+            } else {
+                Anim38A8(a);
+                H(a, 0x4E) = (s16)UH(a, 0x4E) >> 1;
+                H(a, 0x44) = H(a, 0x4E);
+                H(a, 0x40) = (func_8009A450() & 0x1F) + 0x1E;
+                a[6] = 1;
+            }
+        }
+        break;
+    }
+    if (a[0xBE] == 0) {
+        H(a, 0x32) = H(a, 0x72) - ((s16)UH(a, 0x44) >> 5);
+    } else {
+        H(a, 0x32) = H(a, 0x72) + ((s16)UH(a, 0x44) >> 5);
+    }
+}
 
 void func_801340FC(u8 *a) {
     switch (a[6]) {
