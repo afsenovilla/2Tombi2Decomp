@@ -3789,7 +3789,72 @@ void func_80025934(u8 *a, s32 flag, s32 c)
 
 INCLUDE_ASM("asm/main/nonmatchings/main", func_80025B78);
 
-INCLUDE_ASM("asm/main/nonmatchings/main", func_80025D98);
+extern u8 D_800ED058_93c7[];
+extern u8 g_PresentationBusyFlags;
+
+void func_80025D98(void)
+{
+    u8 *s = D_800ED058_93c7;
+    u8 *p;
+    u8 *q;
+
+    if (s[0xD] != 0) {
+        if (!(src_CurrentArea[0] == 5 && (u32)(src_CurrentArea[1] - 1) < 3) && src_CurrentArea[0] != 3
+            && src_CurrentArea[0] != 0x14 && *(u8 *)D_1F800137 != 1 && !(g_PresentationBusyFlags & 4)) {
+            func_80025744(s);
+        }
+    }
+    switch (s[9] & 3) {
+    case 0:
+        break;
+    case 1:
+        if (src_CurrentArea[0] == 5 && (u32)(src_CurrentArea[1] - 1) < 3) {
+            break;
+        }
+        if (src_CurrentArea[0] == 2 || src_CurrentArea[0] == 7 || src_CurrentArea[0] == 0x14) {
+            break;
+        }
+        if (s[1] == 0) {
+            goto end;
+        }
+    case 3:
+        func_80025934(s, 0, 0);
+        break;
+    }
+    if (s[1] != 0) {
+        switch (src_CurrentArea[0]) {
+        case 2:
+            if (src_InsideWeaponlessInterior == 0 && s[8] == 0) {
+                func_80113628(s);
+            }
+            break;
+        case 7:
+            if (src_InsideWeaponlessInterior == 0 && s[8] == 0) {
+                func_801140A0(s);
+            }
+            break;
+        case 3:
+            break;
+        case 0x14:
+            break;
+        default:
+            p = src_CurrentArea;
+            if (!(*(s32 *)(p + 0x10) & 0x600) && !(p[0x11] & 1) && src_InsideWeaponlessInterior == 0) {
+                func_80025B78(s);
+            }
+            break;
+        }
+    }
+end:
+    q = *(u8 **)D_1F800138;
+    if (*(u16 *)(q + 0x4C) == 6 && *(u16 *)(q + 0x4E) != 0) {
+        if (src_CurrentArea[0] == 5) {
+            func_801121AC();
+        } else if (src_CurrentArea[0] == 0x14) {
+            func_8010F8CC();
+        }
+    }
+}
 
 void func_80026024(u8 *a)
 {
@@ -3816,7 +3881,6 @@ typedef struct Linked { u8 pad0; u8 active; u8 pad2[0x1A]; void (*callback)(stru
 extern Linked *D_800F2738;
 extern Linked *D_800F2624;
 extern s8 *D_800ECF58[];
-extern u8 D_800ED058_93c7[];
 void f_AddEvilPigRobePower(u8 n)
 {
     GameState *g = &D_800BF870;
@@ -19721,7 +19785,6 @@ s32 f_RevealMythicalTowerDoor(u8 *a)
 }
 
 extern u8 src_UsingItem2;
-extern u8 g_PresentationBusyFlags;
 u8 *f_SpawnScriptedPresentationActor(s16 flags, s32 opts, s32 kind);
 void func_8004E414(u8 *a)
 {
