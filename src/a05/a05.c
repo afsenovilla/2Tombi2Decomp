@@ -5827,7 +5827,110 @@ void f_GenerateWhosTheLiarRoundChoicePattern(u8 *a) {
     }
 }
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", f_RunWhosTheLiarSharedPuzzleRoundSequence);
+extern u8 D_800BF9EB;
+extern u8 D_8013D4B4[];
+extern u8 D_8013D50C[];
+
+void f_RunWhosTheLiarSharedPuzzleRoundSequence(u8 *a)
+{
+    s32 r;
+    u8 i;
+    u8 m, n;
+
+    switch (a[6]) {
+    case 0:
+        func_80040D68(a, D_8013D4B4);
+        a[0x70] = 2;
+        a[6]++;
+        break;
+    case 1:
+        if (a[0x70] == 0xFF) {
+            {
+                u8 *g;
+                s32 q = func_8009A450();
+                g = (u8 *)&D_800BF870;
+                g[0x1A5] = 6;
+                g[0x14C] = (q % 3) << 4;
+            }
+            a[0x5F] = 0;
+            H(a, 0x40) = 0x1E;
+            {
+                s32 q = func_8009A450();
+                a[6]++;
+                H(a, 0x42) = q % 3 + 8;
+            }
+        }
+        func_80041098(a);
+        break;
+    case 2:
+        if (--H(a, 0x40) <= 0) {
+            a[0xBF] = 0;
+            f_GenerateWhosTheLiarRoundChoicePattern(a);
+            m = D_800BFA15;
+            n = a[0x5F];
+            for (i = 0; i < 4; i++) {
+                f_SpawnWhosTheLiarRoundMarkerActor(a, 1 << i, m & 3, n & 3);
+                m >>= 2;
+                n >>= 2;
+            }
+            func_80041768(a, 0x2A, 4);
+            D_800BF9EB = 1;
+            a[6]++;
+        }
+        break;
+    case 3:
+        if (*(u16 *)(*(u8 **)(a + 0x38) + 4) == 1) {
+            a[0xBF] = 0x18;
+            a[6]++;
+        }
+        break;
+    case 4:
+        a[0xBF]--;
+        if (a[0xBF] != 0) {
+            if (a[0xBF] == 7) {
+                func_80041768(a, 0x2B, 4);
+                D_800BF9EB = 2;
+            }
+        } else {
+            if (--H(a, 0x42) == 0) {
+                a[6]++;
+            } else {
+                D_800BF9EB = 3;
+                a[6] = 2;
+                H(a, 0x40) = U(a, 0x42) * 2 + 8;
+            }
+            D_800BFA15 = a[0x5F];
+        }
+        break;
+    case 5:
+        if (a[0x79] == 1) {
+            D_800BF9EB = 0x5A;
+            func_80040D68(a, D_8013CFB4);
+            a[0x70] = 2;
+            a[7] = 0;
+            a[6]++;
+        }
+        break;
+    case 6:
+        if (a[0x70] == 0xFF) {
+            switch (a[7]) {
+            case 0:
+                func_80040D68(a, D_8013D50C);
+                a[0x70] = 2;
+                a[7]++;
+                break;
+            case 1:
+                a[7] = 0;
+                a[6] = 0;
+                a[5]++;
+                break;
+            }
+        }
+        func_80041098(a);
+        break;
+    }
+    func_8004190C(a);
+}
 
 INCLUDE_ASM("asm/a05/nonmatchings/a05", f_UpdateWhosTheLiarSisterActorA);
 
@@ -5853,7 +5956,6 @@ void func_801189B4(u8 *a, s32 r)
 
 INCLUDE_ASM("asm/a05/nonmatchings/a05", f_RunWhosTheLiarSisterBResponseSequence);
 
-extern u8 D_800BF9EB;
 extern u8 D_8013D694[];
 extern u8 D_8013D6B4[];
 void f_RunWhosTheLiarSisterBReactionSequence(u8 *a)
