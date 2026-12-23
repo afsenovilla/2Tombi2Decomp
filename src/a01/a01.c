@@ -6248,7 +6248,225 @@ s32 func_80116740(u8 *a, s32 k, s32 n) {
     return r;
 }
 
-INCLUDE_ASM("asm/a01/nonmatchings/a01", func_80116994);
+#define UH(p, o) (*(u16 *)((u8 *)(p) + (o)))
+#define WW(p, o) (*(s32 *)((u8 *)(p) + (o)))
+extern u8 D_800E7FC7;
+s16 func_80118F90();
+s32 func_80123F28(u8 *a);
+static inline void SetAnim(u8 *a, s32 k)
+{
+    if (a[0x46] != k) {
+        a[0x46] = k;
+        WW(WW(a, 0xC4), 0x40) = (s32)(D_800ECFC4 + WW(D_800ECFC4, 0x4C));
+        func_80077C40(a, D_80139B24, k);
+    }
+}
+
+void func_80116994(u8 *a)
+{
+    u16 *m = (u16 *)(a + 0x60);
+    s32 r;
+    s32 t;
+    s16 x;
+
+    switch (a[5]) {
+    case 4:
+        if ((WW(a, 4) & 0xFFFF00) == 0x400) {
+            H(a, 0x42) = 0x3C;
+            func_80077E20(a, 0x20, 0x30, 0xFF);
+        }
+    case 5:
+        if ((WW(a, 4) & 0xFFFF00) == 0x500) {
+            func_80077E20(a, 0xFF, 0x30, 0x30);
+        }
+    case 0:
+    case 6:
+        switch (a[6]) {
+        case 0:
+            func_8004766C(a);
+            func_80049674(a);
+            if (!(m[3] & 1)) {
+                x = D_1F8001A0;
+            } else {
+                x = (D_1F8001A0 + 0x800) & 0xFFF;
+            }
+            H(a, 0x50) = x;
+            m[2] = x;
+            if ((u32)(((((a[0x2B] << 4) - 0x800) & 0xFFF) - m[2] + 0x400) & 0xFFF) >= 0x801) {
+                m[3] &= 0xFFFE;
+            } else {
+                m[3] |= 1;
+            }
+            func_80074590(0x8F, 0, 0);
+            a[7] = 0;
+            a[6]++;
+        case 1:
+            func_800331D8(a, WW(a, 0xC4), -0x64, 0);
+            do { a[0x1B] |= 0x40; } while (0);
+            a[6]++;
+            a[7] = 0;
+            t = (func_8009A450() - 0x8000) >> 2;
+            H(a, 0x52) = t;
+            if ((s16)t < 0) {
+                H(a, 0x52) = t - 0x1000;
+            } else {
+                H(a, 0x52) = t + 0x1000;
+            }
+        case 2:
+            if (a[5] == 4) {
+                if (H(a, 0x42)-- <= 0) {
+                    a[5] = 0;
+                    a[0xD] &= 0xFD;
+                }
+            }
+            func_80049250(a, 0, 0x5A);
+            H(a, 0x54) += -H(a, 0x54) >> 4;
+            H(a, 0x56) = (UH(a, 0x50) + UH(a, 0x52)) & 0xFFF;
+            H(a, 0x52) -= H(a, 0x52) >> 3;
+            H(a, 0x58) += -H(a, 0x58) >> 4;
+            if (a[5] != 4) {
+                if (a[3] < 3) {
+                    r = func_80116740(a, 0xD, 0x78);
+                } else {
+                    r = ((s32 (*)())func_80118F90)(a, 0xD, 0x78);
+                }
+                if ((s16)r != 0) {
+                    a[0] = 1;
+                    a[0xD] &= 0xFD;
+                    do { a[0x1B] &= 0xBF; } while (0);
+                    a[4] = 1;
+                    a[5] = 0;
+                    a[0x2B] = 0;
+                }
+            }
+            func_8004766C(a);
+            break;
+        }
+        break;
+    case 1:
+        switch (a[6]) {
+        case 0:
+            WW(a, 0x54) = 0;
+            H(a, 0x58) = 0;
+            func_80026100(8);
+            SetAnim(a, 0xF);
+            H(a, 0x84) = 0x14;
+            H(a, 0x86) = 0x64;
+            do { a[0x1B] &= 0xBF; } while (0);
+            func_80074590(0x90, 0, 0);
+            H(a, 0x4E) = 0x100;
+            H(a, 0x50) = 0;
+            a[0] = 6;
+            a[0xD] &= 0xFD;
+            m[8] = 0;
+            a[6] = 1;
+        case 1:
+            func_80116620(a);
+            if (a[3] < 3) {
+                if (a[0x2A] == 0xB && H(a, 0x36) < 0x19C8) {
+                    H(a, 0x36) = 0x19C8;
+                }
+            }
+            if (a[0x2A] == 0xB) {
+                if (H(a, 0x36) < 0x1450) {
+                    H(a, 0x36) = 0x1450;
+                }
+            } else if (a[0x2A] == 0x18) {
+                if (H(a, 0x2E) < 0x237A) {
+                    H(a, 0x2E) = 0x237A;
+                }
+            }
+            WW(a, 0x30) += H(a, 0x50) << 8;
+            WW(a, 0x30) += func_80083E80((s16)m[8]) << 7;
+            func_8004766C(a);
+            func_80049760(a);
+            m[2] = D_1F8001A0;
+            func_8004954C(a, H(a, 0x80), 0);
+            func_800493E8(a, 0, -0x5A);
+            func_80049250(a, 0, 0x5A);
+            if (D_800E7FC7 == 0) {
+                m[3] &= 0xFFFE;
+                H(a, 0x56) = m[2];
+            } else {
+                m[3] |= 1;
+                H(a, 0x56) = (m[2] - 0x800) & 0xFFF;
+            }
+            H(a, 0x4E) -= (H(a, 0x4E) - 0x40) >> 4;
+            H(a, 0x50) -= H(a, 0x50) >> 4;
+            if (__builtin_abs(H(a, 0x50)) < 0x20) {
+                H(a, 0x50) = 0;
+            }
+            m[8] += 0x40;
+            D_800E7EAA = a[0x2A];
+            break;
+        case 2:
+            a[6] = 3;
+            break;
+        }
+        break;
+    case 11:
+        if (func_80080750(a, WW(a, 0xC0), 0) != 0) {
+            a[4] = 3;
+            return;
+        }
+        a[5] = 2;
+        goto c2;
+    case 10:
+        if ((s16)func_80123F28(a) != 0) {
+            a[4] = 3;
+            return;
+        }
+        a[5] = 2;
+    case 8:
+        if ((WW(a, 4) & 0xFFFF00) == 0x800) {
+            func_80077E20(a, 0xFF, 0x30, 0x30);
+        }
+    case 7:
+        if ((WW(a, 4) & 0xFFFF00) == 0x700) {
+            func_80077E20(a, 0x20, 0x30, 0xFF);
+        }
+    case 2:
+    c2:
+        switch (a[6]) {
+        case 0:
+            SetAnim(a, 0x11);
+            if (func_80077768(a[0x2B] << 4, (s16)m[2], 0) != 0) {
+                m[3] &= 0xFFFE;
+            } else {
+                m[3] |= 1;
+            }
+            H(a, 0x4E) = -0x200;
+            H(a, 0x50) = -0x28;
+            a[0x29] = 0;
+            a[6] = 1;
+            do { a[0x1B] &= 0xBF; } while (0);
+            func_80074590(0x8F, 0, 0);
+            break;
+        case 1:
+            func_80116620(a);
+            UH(a, 0x32) += UH(a, 0x50);
+            UH(a, 0x58) += 0xCC;
+            if (a[0x29] != 0 || func_800495DC(a, 0x32, 0x64) != 0) {
+                func_800315D4(a + 0x2C);
+                a[4] = 3;
+                return;
+            }
+            H(a, 0x50) += 4;
+            if (H(a, 0x50) > 0x3C) {
+                H(a, 0x50) = 0x3C;
+            }
+            break;
+        default:
+            a[4] = 3;
+            return;
+        }
+        break;
+    }
+    if (func_800777FC(a) != 0) {
+        func_800518FC(a);
+    }
+    a[0x29] = 0;
+}
 
 /* func_80119D84, inlined */
 static inline s32 Side(s32 k, u8 *b)
@@ -11187,7 +11405,6 @@ typedef struct { u8 b[6]; } Ent6;
 extern Ent6 D_80137214[];
 extern u8 D_80137230[];
 extern u8 D_800BF841;
-extern u8 D_800E7FC7;
 static inline void sync_child(u8 *a) {
     u8 *p = P(a, 0x10);
 
