@@ -6031,7 +6031,61 @@ void f_RunWhosTheLiarPuzzleSetupSequence(u8 *a) {
     }
 }
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", f_RunWhosTheLiarSisterAResponseSequence);
+extern u8 D_800BF9EB;
+extern u8 D_8013D454[];
+extern u8 D_8013D494[];
+extern void func_80041098(u8 *);
+extern void func_80040D68(u8 *, u8 *);
+extern void func_8004190C(u8 *);
+
+void f_RunWhosTheLiarSisterAResponseSequence(u8 *a, s32 sc)
+{
+    switch (a[6]) {
+    case 0:
+        if (D_800BF9EB == 1) {
+            func_80040D68(a, D_8013D454);
+            a[0x70] = 2;
+            a[7] = 0;
+            a[6]++;
+        }
+        break;
+    case 1:
+        if (a[0x70] == 0xFF) {
+            switch (a[7]) {
+            case 0:
+                switch (sc) {
+                case 0:
+                    a[0x7A] = f_SelectWhosTheLiarScenario0Response(a, 0);
+                    break;
+                case 1:
+                    a[0x7A] = f_SelectWhosTheLiarScenario1Response(a, 0);
+                    break;
+                case 2:
+                    a[0x7A] = f_SelectWhosTheLiarScenario2Response(a, 0);
+                    break;
+                }
+                func_80040D68(a, D_8013D494);
+                a[0x70] = 2;
+                a[7]++;
+                break;
+            case 1:
+                D_800BF9EB = 3;
+                a[6]++;
+                break;
+            }
+        }
+        func_80041098(a);
+        break;
+    case 2:
+        if (D_800BF9EB == 0x5A) {
+            a[7] = 0;
+            a[6] = 0;
+            a[5]++;
+        }
+        break;
+    }
+    func_8004190C(a);
+}
 
 void f_GenerateWhosTheLiarRoundChoicePattern(u8 *a) {
     u8 cnt[3];
@@ -6081,7 +6135,6 @@ void f_GenerateWhosTheLiarRoundChoicePattern(u8 *a) {
     }
 }
 
-extern u8 D_800BF9EB;
 extern u8 D_8013D4B4[];
 extern u8 D_8013D50C[];
 void f_RunWhosTheLiarSharedPuzzleRoundSequence(u8 *a)
@@ -6409,9 +6462,6 @@ void f_UpdateWhosTheLiarSisterActorB(u8 *a)
 extern u8 D_8013D78C[];
 extern u8 D_8013D7CC[];
 extern u8 D_800A3E38[];
-extern void func_80041098(u8 *);
-extern void func_80040D68(u8 *, u8 *);
-extern void func_8004190C(u8 *);
 
 void f_RunWhosTheLiarSisterCResponseSequence(u8 *a, s32 sc)
 {
