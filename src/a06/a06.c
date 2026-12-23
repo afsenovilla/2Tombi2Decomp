@@ -17370,7 +17370,204 @@ void f_RunTreasureHouseGuardGhostDamageSequence(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", f_UpdateTreasureHouseGuardActor);
+typedef struct {
+    s16 xl, x, yl, y, zl, z;
+} VGuard;
+extern u8 D_801421D8_44c8[];
+extern u8 D_800BFA5A;
+static inline void WakeGuard(u8 *a)
+{
+    if (func_8007778C(a) == 0) {
+        if (D_1F800160_71b4 >= 0x4D65) {
+            return;
+        }
+        a[1] = 1;
+        func_80077E7C(a);
+    }
+    func_8004190C(a);
+}
+
+void f_UpdateTreasureHouseGuardActor(u8 *a)
+{
+    VGuard v;
+    s32 k;
+
+    switch (a[4]) {
+    case 0:
+        if (func_800519E0(a, 0x10, D_800ECF58_a4fb[0x1C], D_801421D8_44c8) != 0) {
+            break;
+        }
+        W_d1fb(a, 0x3C) = D_800ECF58_a4fb[0x1D];
+        func_80077C40(a, D_8014DAF8, 0);
+        a[0] = 1;
+        H(a, 0x80) = 0x50;
+        H(a, 0x82) = 0xA0;
+        H(a, 0x84) = 0x64;
+        H(a, 0x86) = 0xC8;
+        a[0x5E] = 0;
+        a[4]++;
+        k = a[3];
+        if (k == 2) {
+            a[4] = 4;
+        } else {
+            if (k == 1) {
+                u8 *g = D_800BF808_1760;
+                W_d1fb(g, 0x4C) = 0xFF;
+                P_7be1(g, 0x58) = a;
+                f_SpawnCapturedForestGhostQuestActor(a, 0);
+                f_SpawnCapturedForestGhostQuestActor(a, 1);
+                f_SpawnCapturedForestGhostQuestActor(a, 2);
+                a[5] = 1;
+            }
+            func_8004766C(a);
+            func_80049760(a);
+            {
+                u16 x = D_1F8001A0_6940;
+                u16 y = D_1F8001A2_7766;
+                a[0xBE] = 0;
+                H(a, 0x60) = x;
+                H(a, 0x62) = y;
+            }
+            func_8004130C(a, 0);
+        }
+        H(a, 0x54) = 0;
+        H(a, 0x58) = 0;
+        H(a, 0x64) = 0;
+        break;
+    case 1:
+        WakeGuard(a);
+        switch (a[5]) {
+        case 0:
+            f_RunTreasureHouseGuardIntroSequence(a);
+            break;
+        case 1:
+            if (D_1F800137 != 0) {
+                return;
+            }
+            if (D_800BF809 != 0) {
+                return;
+            }
+            func_8013203C(a);
+            break;
+        }
+        if (a[1] != 0) {
+            func_800518FC(a);
+        }
+        break;
+    case 2:
+        WakeGuard(a);
+        switch (a[5]) {
+        case 0:
+        case 1:
+        case 2:
+        case 3:
+        case 4:
+        case 7:
+        case 8:
+            break;
+        case 5:
+        case 6:
+            f_RunTreasureHouseGuardGhostDamageSequence(a);
+            break;
+        }
+        if (a[1] != 0) {
+            func_800518FC(a);
+        }
+        break;
+    case 3:
+        func_8007A624(a);
+        break;
+    case 4:
+        switch (a[5]) {
+        case 0:
+            H(a, 0x56) = 0x400;
+            H(a, 0x58) = 0x180;
+            a[5]++;
+            func_80077C40(a, D_8014DAF8, 2);
+            H(a, 0x40) = 0x1E;
+            break;
+        case 1:
+            if (--H(a, 0x40) == -1) {
+                H(a, 0x40) = 0x28;
+                a[5]++;
+            }
+            break;
+        case 2:
+            if (--H(a, 0x40) == -1) {
+                a[5]++;
+                break;
+            }
+            H(a, 0x32) += 0xA;
+            H(a, 0x36) -= 0xA;
+            break;
+        case 3:
+            {
+            u8 *cam;
+            H(a, 0x40) = 0x3C;
+            a[5]++;
+            cam = D_800E8008;
+            cam[0x64] = 2;
+            H(cam, 0x6E) = -0x100;
+            H(cam, 0x6C) = D_801003F8 * 3;
+            H(cam, 0x70) = 0x400;
+            func_8006CBA8(a + 0x2C);
+            }
+            break;
+        case 4:
+            if (--H(a, 0x40) == -1) {
+                a[5]++;
+                D_800BFA22 = 0x2A;
+            }
+            break;
+        case 5:
+            if (D_800BFA5A != 0) {
+                a[5]++;
+            }
+            break;
+        case 6:
+            if (D_800BFA22 >= 0x2B) {
+            u8 *cam;
+            a[5]++;
+            cam = D_800E8008;
+            cam[0x64] = 2;
+            H(cam, 0x6E) = -0x200;
+            H(cam, 0x6C) = D_801003F8 * 4;
+            H(cam, 0x70) = 0x400;
+            func_8006CBA8(a + 0x2C);
+            H(a, 0x40) = 0x10;
+            v.x = H(a, 0x2E);
+            v.y = H(a, 0x32) + 0x64;
+            v.z = H(a, 0x36);
+            func_80027144(W_d1fb(P_7be1(a, 0xC0), 0x40), &v, 0x800, 0x28);
+            func_80074590(0xC, 0, 0);
+            func_80074590(0x85, -3, 0x32);
+            H(a, 0x40) = 0;
+            func_80074590(0x32, -0xE, 0x32);
+            break;
+            }
+            H(a, 0x32) += 0xA;
+            H(a, 0x36) -= 0xA;
+            break;
+        case 7:
+            if (HU(a, 0xB8) >= 0x100) {
+                HU(a, 0xB8) -= 0x100;
+                HU(a, 0xBC) -= 0x100;
+            } else {
+                a[4] = 3;
+            }
+            H(a, 0x40)++;
+            if ((H(a, 0x40) & 3) == 0) {
+                func_80074590(0x32, -0xE, 0x32);
+            }
+            break;
+        }
+        a[1] = 1;
+        func_80077E7C(a);
+        func_8004190C(a);
+        func_800518FC(a);
+        break;
+    }
+}
 
 void f_UpdateTreasureHouseGuardActor();
 u8 *f_SpawnTreasureHouseGuardQuestActor(s32 a, s32 b)
