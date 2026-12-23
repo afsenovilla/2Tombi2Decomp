@@ -12663,7 +12663,55 @@ void f_DrawAreaTransitionFramebufferTiles(void) {
 
 INCLUDE_ASM("asm/main/nonmatchings/main", f_DrawRotatedAreaTransitionFramebufferTile);
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_DrawAreaTransitionRotatingFramebufferTiles);
+extern s32 D_800A3B18;
+
+void f_DrawAreaTransitionRotatingFramebufferTiles(void)
+{
+    SVec_E264 v;
+    struct { s16 x, y, w, h; } r;
+    W_E264 *w;
+    u8 *p;
+    u8 *q;
+    s32 x;
+    s32 ww;
+    s32 hh;
+    u16 *c = D_1F80008C_3e5b;
+
+    w = (W_E264 *)src_InventoryEquippedWeapon;
+    v.vx = w->x;
+    v.vy = w->y;
+    v.vz = w->z;
+    f_SetEffectProjectionTransform(6);
+    gte_ldv0(&v);
+    f_ProjectEffectPointToScreenAndDepth(0);
+    x = 0;
+    ww = 0x40;
+    hh = 0xFF;
+    c[0] += (rcos(D_800A3B18) << 5) >> 12;
+    c[1] += (rsin(D_800A3B18) << 5) >> 12;
+    D_800A3B18 += 0x249;
+    p = D_800BF544_37fb;
+    SetDrawStp(p, 0);
+    addPrim_E264(g_RenderOrderingTables, p);
+    p += sizeof(DrMode_E264);
+    D_800BF544_37fb = p;
+    for (; x < 0x140; x += 0x40) {
+        r.x = x;
+        r.y = 0;
+        r.w = ww;
+        r.h = hh;
+        f_DrawRotatedAreaTransitionFramebufferTile(&r, 0xC);
+    }
+    do {
+    q = D_800BF544_37fb;
+    SetDrawMode(q, 0, 0, 0, 0);
+    AddPrim(g_RenderOrderingTables, ((DrMode_E264 *)q)++);
+    D_800BF544_37fb = q;
+    } while (0);
+    SetDrawStp(q, 1);
+    addPrim_E264(g_RenderOrderingTables + 0x7FF, q);
+    D_800BF544_37fb = q + sizeof(DrMode_E264);
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/main", f_DrawAreaTransitionGradientScanlines);
 
