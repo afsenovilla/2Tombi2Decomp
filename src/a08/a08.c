@@ -5270,11 +5270,123 @@ void func_80118514(u8 *a) {
     }
 }
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_801187F4);
+typedef struct { u8 b[4]; } C4;
+typedef struct { s32 w[4]; } X4;
+typedef struct { s32 n; u8 d[4]; } SD;
+#define LDV0(r0) __asm__ volatile("lwc2	$0, 0( %0 );" "lwc2	$1, 4( %0 )" : : "r"(r0))
+extern C4 D_80109A10;
+extern X4 D_80109A14;
+extern C4 D_80109A24;
+extern u8 D_80109980[];
+extern u8 D_80109914[];
+extern SD D_801099EC;
+
+void func_801187F4(u8 *a)
+{
+    u8 *s = a + 0x50;
+    s32 *p90 = &D_1F800090_3460;
+    s32 *p84 = &D_1F800084;
+    s32 *p88 = &D_1F800088;
+    C4 col = D_80109A10;
+    SV_7a9b pts[0x24];
+    s32 cols[0x24];
+    u8 flags[0x28];
+    s32 i;
+    s32 ang;
+    s32 r;
+    s32 t;
+    s32 h;
+    s32 y;
+    s32 u;
+    s32 angx;
+
+    gte_ldfcdir(0, 0, 0);
+    i = 0;
+    if ((s8)s[5] > 0) {
+        col.b[0] = col.b[2] = s[4] << 1;
+        col.b[1] = s[5];
+        *p90 = H(s, 6);
+        for (; i < 4; i++) {
+            do {
+                func_800318A0(a + 0x2C, &col, a + 0x48);
+            func_80027768(D_80109980, 0, H(a, 0x32), 0);
+            } while (0);
+            UH(a, 0x4A) += 0x400;
+        }
+    }
+    r = func_8009A450();
+    i = 0;
+    u = H(s, 2) + (r & 0x1FF);
+    col.b[0] = col.b[2] = 0x20;
+    *p90 = u;
+    col.b[1] = s[1];
+    for (; i < 4; i++) {
+        do {
+            func_800318A0(a + 0x2C, &col, a + 0x48);
+        func_80027768(D_80109914, 0, H(a, 0x32), 0);
+        } while (0);
+        UH(a, 0x4A) += 0x400;
+    }
+    ang = H(s, 8);
+    for (i = 0; i < 0x24; i++, ang += 0x155) {
+        pts[i].vx = UH(a, 0x2C) + ((func_80083F50(ang) * 400) >> 12);
+        pts[i].vz = UH(a, 0x30) + ((func_80083E80(ang) * 400) >> 12);
+        pts[i].vy = UH(a, 0x2E) - i * (((s8)s[1] * 5) >> 4);
+        if (i < 2) {
+            cols[i] = 0;
+        } else {
+            u = ((0x24 - i) * 148) / 36;
+            u = (u32)(u * (0x1000 - *p90)) >> 12;
+            cols[i] = (u << 16) | (u << 8) | u;
+        }
+        flags[i] = 5;
+    }
+    func_80029664(pts, 0x24, cols, flags);
+    func_800329E0(6);
+    ang = H(a, 0x4A);
+    for (i = 0; i < 12; i++) {
+        X4 x = D_80109A14;
+        C4 c = D_80109A24;
+
+        { s16 *hp = (s16 *)(s + 0xC); h = hp[i]; }
+        if (h < 0) {
+            pts[0].vx = UH(a, 0x2C) + ((func_80083F50(ang) * 400) >> 12);
+            pts[0].vz = UH(a, 0x30) + ((func_80083E80(ang) * 400) >> 12);
+            y = UH(a, 0x2E);
+            pts[1].vx = pts[0].vx;
+            pts[1].vz = pts[0].vz;
+            pts[2].vx = pts[0].vx;
+            pts[2].vz = pts[0].vz;
+            y += h;
+            pts[0].vy = y;
+            pts[1].vy = y + 0x12C;
+            pts[2].vy = y + 0x258;
+            LDV0(pts);
+            if (func_800317CC(-0x32) == 0) {
+                *p90 = (func_8009A450() & 0x1FF) - h * 8;
+                t = 0xFFF - *p90;
+                if (t < 0) {
+                    t = 0;
+                }
+                if (t >= 0x1000) {
+                    t = 0xFFF;
+                }
+                t >>= 4;
+                x.w[0] = (t << 16) | (t << 8) | t;
+                x.w[1] = ((u32)x.w[0] >> 1) & 0x7F7F7F;
+                x.w[2] = ((u32)x.w[1] >> 1) & 0x3F3F3F;
+                *p84 >>= 1;
+                *p88 = *p84;
+                func_80027A4C(D_801099EC.d, D_801099EC.n);
+                func_80029664(pts, 3, &x, &c);
+            }
+        }
+        ang += 0x155;
+    }
+}
 
 INCLUDE_ASM("asm/a08/nonmatchings/a08", func_80118CC4);
 
-typedef struct { u8 b[4]; } C4;
 typedef struct { SV_7a9b v[4]; } V4;
 typedef struct { s32 w[3]; } X3;
 #define LDV0(r0) __asm__ volatile("lwc2	$0, 0( %0 );" "lwc2	$1, 4( %0 )" : : "r"(r0))
