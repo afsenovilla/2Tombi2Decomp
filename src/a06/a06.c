@@ -5932,7 +5932,57 @@ void func_80117F34(u8 *a) {
     func_80051844(a);
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_801180A0);
+static inline void setmove4(u8 *a, s32 x, s32 y, s32 z, s16 n) {
+    H(a, 0x40) = n;
+    H(a, 0x48) = (x << 4) / n;
+    H(a, 0x50) = -0x2800;
+    H(a, 0x52) = 0x280;
+    H(a, 0x4A) = (y << 4) / H(a, 0x40);
+    H(a, 0x4C) = (z << 4) / H(a, 0x40);
+}
+
+void func_801180A0(u8 *a) {
+    u8 *g = D_800E7E80;
+    s32 st = a[6];
+
+    switch (st) {
+    case 0:
+        a[6] = 1;
+        { s32 x, y, z;
+        x = H(g, 0x2E) - H(a, 0x2E);
+        { s32 gy = H(g, 0x32); s32 ty = H(a, 0x32) + 0xC8;
+        y = gy - ty; }
+        z = H(g, 0x36) - H(a, 0x36);
+        setmove4(a, x, y, z, 0x1E); }
+        break;
+    case 1:
+        *(s32 *)(a + 0x2C) += H(a, 0x48) << 12;
+        *(s32 *)(a + 0x30) += H(a, 0x4A) << 12;
+        *(s32 *)(a + 0x34) += H(a, 0x4C) << 12;
+        *(s32 *)(a + 0x30) += H(a, 0x50) << 8;
+        UH(a, 0x50) += UH(a, 0x52);
+        if (--H(a, 0x40) == 0) {
+            a[6]++;
+        }
+        break;
+    case 2:
+        *(s32 *)(a + 0x30) += H(a, 0x50) << 8;
+        UH(a, 0x50) += UH(a, 0x52);
+        if (H(a, 0x32) >= H(g, 0x32)) {
+            a[6]++;
+        }
+        break;
+    case 3:
+        func_8004D4C4(0xA7, 1);
+        func_8004B0D8(a);
+        a[4] = st;
+        break;
+    default:
+        a[1] = 1;
+        return;
+    }
+    a[1] = 1;
+}
 
 typedef struct { u16 a, b, c, d, e, f; } T82F4;
 extern T82F4 D_8014489C[];
