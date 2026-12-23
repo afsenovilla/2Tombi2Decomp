@@ -15079,7 +15079,203 @@ void func_801291F4(u8 *a)
     func_80051300(a);
 }
 
-INCLUDE_ASM("asm/a01/nonmatchings/a01", func_80129394);
+#define Q(p, o) (*(u8 **)((u8 *)(p) + (o)))
+extern u16 *D_80137924[];
+u8 *func_8007AAE8();
+/* func_8012AB50, inlined */
+static inline void spawn_9394(u8 *a)
+{
+    u8 t;
+    u8 *p = func_8007A980(2, 4, 0);
+
+    if (p != NULL) {
+        *(void **)(p + 0x1C) = f_UpdatePipeAreaMudballSurpriseCarrierActor;
+        p[0x2] = 22;
+        t = a[3];
+        *(u8 **)(p + 0x10) = a;
+        p[0x3] = t;
+        p[0x2A] = a[0x2A];
+    }
+}
+
+void func_80129394(u8 *a) {
+    u16 *p;
+    u8 *q;
+    s32 k;
+
+    a[8] = 1;
+    k = 1;
+    if (D_800ED098 <= 0) {
+        a[4] = 3;
+        return;
+    }
+    a[0xB] = 2;
+    a[9] = k;
+    a[0] = k;
+    a[0x29] = 0;
+    a[0x2B] = 0;
+    a[0x5E] = 0;
+    a[0xBF] = 0;
+    H(a, 0x60) = 0xF;
+    if ((u32)(a[3] - 7) < 2) {
+        H(a, 0x62) = 0x3F7F;
+    } else {
+        H(a, 0x62) = 0x3FBF;
+    }
+    H(a, 0x64) = -0x1C00;
+    H(a, 0x66) = -0x1BF0;
+    H(a, 0x68) = -0xC00;
+    H(a, 0x6A) = -0xBF0;
+    H(a, 0x6C) = 0x50;
+    H(a, 0x6E) = 0;
+    H(a, 0x7C) = 0;
+    H(a, 0x7E) = 0;
+    H(a, 0x7A) = 0;
+    H(a, 0x40) = 0;
+    H(a, 0x42) = 0;
+    H(a, 0xE) = 0;
+    p = D_80137924[a[3]];
+    if (a[0x47] != 3) {
+        p += a[0x47] * 11;
+    }
+    q = func_8007AAE8();
+    Q(a, 0xC0) = q;
+    H(q, 6) = -1;
+    H(Q(a, 0xC0), 0) = 0;
+    H(Q(a, 0xC0), 4) = 0;
+    H(Q(a, 0xC0), 8) = 0;
+    H(Q(a, 0xC0), 0xA) = 0;
+    H(Q(a, 0xC0), 0xC) = 0;
+    W(Q(a, 0xC0), 0x40) = 0;
+    H(a, 0x88) = p[0];
+    H(a, 0x8A) = p[1];
+    H(a, 0x8C) = p[2];
+    H(a, 0x54) = p[3];
+    H(a, 0x56) = p[4];
+    H(a, 0x58) = p[5];
+    H(Q(a, 0xC0), 0x3A) = p[6];
+    H(a, 0x80) = p[7];
+    H(a, 0x82) = p[8];
+    H(a, 0x84) = p[9];
+    H(a, 0x86) = p[10];
+    if (a[0x47] == 2) {
+        H(Q(a, 0xC0), 2) = U(Q(a, 0xC0), 0x3A) >> 1;
+        if (H(a, 0x82) == 0) {
+            a[0] = 2;
+        }
+    } else if (a[0x47] == 0) {
+        H(Q(a, 0xC0), 2) = 0x140;
+        H(a, 0x70) = U(Q(a, 0xC0), 0x3A) + p[17];
+    } else if (a[0x47] == 1) {
+        H(Q(a, 0xC0), 2) = 0x140;
+        H(a, 0x70) = U(Q(a, 0xC0), 0x3A) + p[-5];
+    } else {
+        H(Q(a, 0xC0), 2) = 0x140;
+    }
+    H(a, 0x4A) = 0;
+    H(a, 0x50) = 0x200;
+    H(Q(a, 0xC0), 0x16) = U(Q(a, 0xC0), 0x3A);
+    H(Q(a, 0xC0), 0x12) = 0;
+    switch (a[3]) {
+    case 0:
+        if (a[0x47] == 0) {
+            spawn_9394(a);
+        }
+        H(a, 0x76) = 0;
+        break;
+    case 1:
+        if (a[0x47] == 1) {
+            spawn_9394(a);
+            H(a, 0x76) = 1;
+            H(a, 0x74) = 9;
+            H(a, 0x72) = 0xB;
+        } else if (a[0x47] == 0) {
+            H(a, 0x76) = 1;
+            H(a, 0x74) = 0xB;
+            H(a, 0x72) = 9;
+        } else {
+            H(a, 0x76) = 0;
+        }
+        break;
+    case 2:
+        if (a[0x47] == 0) {
+            spawn_9394(a);
+            H(a, 0x76) = 1;
+            H(a, 0x74) = 8;
+            H(a, 0x72) = 0xA;
+        } else if (a[0x47] == 1) {
+            H(a, 0x76) = 1;
+            H(a, 0x74) = 0xA;
+            H(a, 0x72) = 8;
+        } else {
+            H(a, 0x76) = 0;
+        }
+        break;
+    case 3:
+        if (a[0x47] == 0) {
+            spawn_9394(a);
+            H(a, 0x76) = 1;
+            H(a, 0x74) = -1;
+            H(a, 0x72) = 7;
+        } else if (a[0x47] == 1) {
+            H(a, 0x76) = 1;
+            H(a, 0x74) = 7;
+            H(a, 0x72) = -1;
+        } else {
+            H(a, 0x76) = 0;
+        }
+        break;
+    case 4:
+        if (a[0x47] == 1) {
+            spawn_9394(a);
+            H(a, 0x76) = 1;
+            H(a, 0x74) = 0xC;
+            H(a, 0x72) = 0xD;
+        } else if (a[0x47] == 0) {
+            H(a, 0x76) = 1;
+            H(a, 0x74) = 0xD;
+            H(a, 0x72) = 0xC;
+        } else {
+            H(a, 0x76) = 0;
+        }
+        break;
+    case 5:
+    case 6:
+    case 9:
+        a[0x47] = 3;
+        H(a, 0x32) -= U(Q(a, 0xC0), 0x3A);
+        spawn_9394(a);
+        H(a, 0x76) = 0;
+        break;
+    case 7:
+    case 8:
+        H(a, 0x76) = 0;
+        break;
+    case 10:
+        a[0x47] = 3;
+        H(a, 0x32) -= U(Q(a, 0xC0), 0x3A);
+        H(a, 0x76) = 0;
+        break;
+    case 11:
+    case 12:
+    case 13:
+    case 14:
+    case 15:
+    case 16:
+    case 17:
+        {
+            u16 s;
+            a[0x47] = 3;
+            s = U(Q(a, 0xC0), 0x3A);
+            H(a, 0x76) = 1;
+            H(a, 0x74) = a[3] + 4;
+            H(a, 0x32) -= s;
+        }
+        break;
+    }
+    H(a, 0x78) = U(Q(a, 0xC0), 2);
+    func_801291F4(a);
+}
 
 extern u16 D_8013796C[][2];
 void f_UpdatePullAndOpenGateSegmentTransform(u8 *a)
