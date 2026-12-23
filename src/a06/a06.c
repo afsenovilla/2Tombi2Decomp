@@ -14024,7 +14024,99 @@ INCLUDE_ASM("asm/a06/nonmatchings/a06", f_RunPotatoBugLeafEatingCompletionSequen
 
 INCLUDE_ASM("asm/a06/nonmatchings/a06", f_RunPotatoBugScriptedTravelSequence);
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", f_RunPotatoBugPostEventDepartureSequence);
+void f_RunPotatoBugPostEventDepartureSequence(u8 *a)
+{
+    u8 *t = D_800E7E80;
+
+    switch (a[6]) {
+    case 0:
+        if (D_800BF9D3 == 3) {
+            U(a, 0x60) = 1;
+            a[6]++;
+        }
+        break;
+    case 1:
+        if ((u8)(a[0xE] - 1) < 3) {
+            break;
+        }
+        U(a, 0x36) -= 8;
+        if (H(a, 0x36) < 0x35E9) {
+            U(a, 0x60) = 0;
+            D_800BF9D3 = 4;
+            U(a, 0x36) = 0x35E8;
+            a[6]++;
+        }
+        break;
+    case 2:
+        {
+            u16 r = D_1F80017C_0fe7 % 46;
+            if (r == 10 || r == 45) {
+                func_80074590(0x2E, -3, -0x32);
+            }
+        }
+        if (!(D_1F80017C_0fe7 & 0x1F)) {
+            U(a, 0x36) -= 0x96;
+            func_8011A7A8(a + 0x2C, 1);
+            U(a, 0x36) += 0x96;
+        }
+        if (D_800BF9D3 == 7) {
+            U(a, 0x50) = 0x40;
+            a[6]++;
+        }
+        break;
+    case 3:
+        U(a, 0x56) += U(a, 0x50);
+        if (H(a, 0x56) >= 0xC00) {
+            U(a, 0x56) = 0xC00;
+            U(a, 0x60) = 1;
+            a[6]++;
+        }
+        break;
+    case 4:
+        U(a, 0x36) += 8;
+        if (H(a, 0x36) >= 0x367E) {
+            U(a, 0x36) = 0x364C;
+            a[6]++;
+        }
+        break;
+    case 5:
+        U(a, 0x56) -= U(a, 0x50);
+        if (H(a, 0x56) < 0x801) {
+            U(a, 0x56) = 0x800;
+            U(a, 0x40) = U(t, 0x36) - U(a, 0x36);
+            a[6]++;
+        }
+        break;
+    case 6:
+        if ((u8)(a[0xE] - 1) >= 3) {
+            U(a, 0x56) += U(a, 0x50);
+            if (H(a, 0x56) >= 0x1000) {
+                D_800BF9D3 = 8;
+                U(a, 0x56) = 0x1000;
+                a[6]++;
+            }
+        }
+        U(a, 0x2E) = U(t, 0x2E) + ((func_80083F50(H(a, 0x56) - 0x400) * H(a, 0x40)) >> 12);
+        U(a, 0x36) = U(t, 0x36) + ((-func_80083E80(H(a, 0x56) - 0x400) * H(a, 0x40)) >> 12);
+        break;
+    case 7:
+        U(a, 0x56) -= U(a, 0x50);
+        if (H(a, 0x56) < 0xC01) {
+            U(a, 0x56) = 0xC00;
+            a[6]++;
+        }
+        break;
+    case 8:
+        if ((u8)(a[0xE] - 1) < 3) {
+            break;
+        }
+        U(a, 0x36) += 0x10;
+        if (H(a, 0x36) >= 0x3872) {
+            a[4] = 3;
+        }
+        break;
+    }
+}
 
 void f_ResetPotatoBugToForestAnchor(u8 *a)
 {
