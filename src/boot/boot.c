@@ -4,7 +4,71 @@
 
 INCLUDE_ASM("asm/boot/nonmatchings/boot", func_80010D54);
 
-INCLUDE_ASM("asm/boot/nonmatchings/boot", func_800111B4);
+typedef struct { s16 left, right; } SpuVolB;
+typedef struct { SpuVolB volume; s32 reverb; s32 mix; } SpuExtB;
+typedef struct { u32 mask; SpuVolB mvol, mvolmode, mvolx; SpuExtB cd, ext; } SpuCommonB;
+typedef struct { u32 mode; void *crect; u32 *caddr; void *prect; u32 *paddr; } TimB;
+extern u8 D_8001FB5C[];
+extern char D_800253A4_f3a9[];
+
+void func_800111B4(void)
+{
+    s32 unused[2];
+    SpuCommonB attr;
+    TimB tim;
+
+    __main();
+    ResetCallback();
+    CdInit();
+    PadInit(0);
+    ResetGraph(0);
+    SetGraphDebug(0);
+    SetDispMask(0);
+    SetVideoMode(0);
+    SsUtReverbOff();
+    SpuSetTransferStartAddr(0x1010);
+    SpuWrite0(0x20000);
+    SpuIsTransferCompleted(1);
+    OpenTIM(D_8001FB5C);
+    ReadTIM(&tim);
+    LoadImage(tim.prect, tim.paddr);
+    if (tim.mode & 8) {
+        LoadImage(tim.crect, tim.caddr);
+    }
+    DrawSync(0);
+    func_80010D54();
+    func_80011A0C();
+    func_80011A78(0);
+    CdInit();
+    attr.mask = 0x2C3;
+    attr.mvol.left = 0x1FFF;
+    attr.mvol.right = 0x1FFF;
+    attr.cd.volume.left = 0x7FFF;
+    attr.cd.volume.right = 0x7FFF;
+    attr.cd.mix = 1;
+    SpuSetCommonAttr(&attr);
+    while (func_8001138C() == 0) {
+    }
+    attr.cd.mix = 0;
+    SpuSetCommonAttr(&attr);
+    CdReadyCallback(0);
+    StopRCnt(0xF2000000);
+    StopRCnt(0xF2000001);
+    StopRCnt(0xF2000002);
+    StopRCnt(0xF2000003);
+    SpuQuit();
+    PadStop();
+    DecDCTinSync(0);
+    DecDCToutCallback(0);
+    StUnSetRing();
+    StClearRing();
+    CdControlB(9, 0, 0);
+    ResetGraph(3);
+    CdFlush();
+    StopCallback();
+    _96_init();
+    LoadExec(D_800253A4_f3a9, 0x80200000, 0);
+}
 
 typedef struct { s16 x, y, w, h; } RECT544;
 typedef struct {
