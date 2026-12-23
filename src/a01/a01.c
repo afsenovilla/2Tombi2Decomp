@@ -6777,7 +6777,278 @@ s32 func_80117BCC(u8 *a) {
     return ret;
 }
 
-INCLUDE_ASM("asm/a01/nonmatchings/a01", func_80118070);
+static inline s32 a01_tail(u8 *a)
+{
+    u8 *q = a + 0x60;
+
+    func_80116620(a);
+    func_8004766C(a);
+    func_80049760(a);
+    FH(q, 4) = D_1F8001A0;
+    if (func_800493E8(a, 0, -0x5A) != 0 || func_80049250(a, 0, 0x5A) != 0) {
+        a[5] = 0;
+        a[6] = 0;
+    }
+    a[0x29] = 0;
+    return (s16)func_80117188(a);
+}
+
+void func_80118070(u8 *a)
+{
+    u8 *q = a + 0x60;
+    s32 r;
+    u8 *t;
+
+    switch (a[5]) {
+    case 0:
+        t = D_80135BE8;
+        FU(q, 6) &= 0xFFFB;
+        a[5] = t[(func_8009A450() >> 8) & 0xF];
+        a[6] = 0;
+        return;
+    case 6:
+        if (FU(q, 6) & 1) {
+            a[5] = 3;
+        } else {
+            a[5] = 1;
+        }
+        a[6] = 0;
+        break;
+    case 7:
+        if (FU(q, 6) & 1) {
+            a[5] = 1;
+        } else {
+            a[5] = 2;
+        }
+        a[6] = 0;
+        break;
+    case 1:
+        switch (a[6]) {
+        case 0:
+            a[6]++;
+            a[7] = 0;
+            FH(a, 0x42) = 0x5A;
+        case 1:
+            r = (s16)func_80117290(a);
+            if (r != 0) {
+                a[5] = r;
+                a[6] = 0;
+            }
+            break;
+        }
+        r = a01_tail(a);
+        if (r != 0) {
+            a[5] = r;
+            a[6] = 0;
+        }
+        break;
+    case 2:
+    case 3:
+        switch (a[6]) {
+        case 0:
+            inl_801199DC(a, 2, 8);
+            a[7] = 0;
+            a[6]++;
+        case 1:
+            if ((s16)func_801175D0(a) != 0) {
+                a[5] = 1;
+                a[6] = 0;
+            }
+            break;
+        }
+        r = a01_tail(a);
+        if (r != 0 && r != a[5]) {
+            a[5] = r;
+            a[6] = 0;
+        }
+        break;
+    case 5:
+        switch (a[6]) {
+        case 0:
+            a[6] = 1;
+            a[7] = 0;
+        case 1:
+            if ((s16)func_80116740(a, 5, 0xB4) != 0) {
+                a[7] = 0;
+                a[6]++;
+            }
+            break;
+        case 2:
+            a01_turn(a);
+            if ((s16)func_80116740(a, 7, 0x1E) != 0) {
+                a[5] = 0;
+                a[6] = 0;
+            }
+            break;
+        }
+        FH(a, 0x4E) += (0x20 - FH(a, 0x4E)) >> 4;
+        r = a01_tail(a);
+        if (r != 0) {
+            a[5] = r;
+            a[6] = 0;
+        }
+        break;
+    case 4:
+        switch (a[6]) {
+        case 0:
+            a[7] = 0;
+            a[6]++;
+        case 1:
+            if ((s16)func_80117BCC(a) != 0) {
+                a[7] = 0;
+                a[6]++;
+            }
+            break;
+        case 2:
+            if ((s16)func_80116740(a, 8, 0x14) != 0) {
+                a[7] = 0;
+                a[6]++;
+            }
+            break;
+        case 3:
+            a01_turn(a);
+            if ((s16)func_80116740(a, 7, 0x32) != 0) {
+                a[5] = 0;
+                a[6] = 0;
+            }
+            break;
+        }
+        r = a01_tail(a);
+        if (r != 0) {
+            a[5] = r;
+            a[6] = 0;
+        }
+        break;
+    case 8:
+        if (a[3] == 1) {
+            a[5] = 4;
+            a[6] = 0;
+            break;
+        }
+        if (D_1F800162_a8d4 < FH(a, 0x32)) {
+            a[5] = 1;
+            a[6] = 0;
+            break;
+        }
+        switch (a[6]) {
+        case 0:
+            a[7] = 0;
+            a[6]++;
+            FH(a, 0x40) = a01_target_y(a) + 0xC0;
+        case 1:
+            FH(a, 0x4E) += (0x60 - FH(a, 0x4E)) >> 4;
+            if ((s16)((s32 (*)())func_80117A00)(a, FH(a, 0x40), 0x44) != 0) {
+                inl_801199DC(a, 4, 4);
+                FH(a, 0x40) = a01_target_y(a) - 0xC0;
+                a[7] = 0;
+                a[6]++;
+            }
+            break;
+        case 2:
+            FH(a, 0x4E) += (0xC0 - FH(a, 0x4E)) >> 4;
+            if ((s16)((s32 (*)())func_80117A00)(a, FH(a, 0x40), 0x28) != 0) {
+                inl_801199DC(a, 3, 4);
+                if (__builtin_abs(D_1F800162_a8d4 - FH(a, 0x32)) < 0x258) {
+                    FH(a, 0x40) = D_1F800162_a8d4;
+                } else if (FH(a, 0x32) < D_1F800162_a8d4) {
+                    FH(a, 0x40) = FH(a, 0x32) + 0x258;
+                } else {
+                    FH(a, 0x40) = FH(a, 0x32) - 0x258;
+                }
+                FH(a, 0x4E) = 0x30;
+                a[7] = 0;
+                a[6]++;
+            }
+            break;
+        case 3:
+            FH(a, 0x4E) += (0x140 - FH(a, 0x4E)) >> 4;
+            if ((s16)((s32 (*)())func_80117A00)(a, FH(a, 0x40), 0x44) != 0) {
+                inl_801199DC(a, 2, 4);
+                FH(a, 0x40) = a01_target_y(a);
+                FH(a, 0x4E) = 0x60;
+                a[7] = 0;
+                a[6]++;
+            }
+            break;
+        case 4:
+            FH(a, 0x4E) += (0x40 - FH(a, 0x4E)) >> 4;
+            if ((s16)((s32 (*)())func_80117A00)(a, FH(a, 0x40), 0x19) != 0) {
+                a[5] = 1;
+                a[6] = 0;
+            }
+            break;
+        }
+        r = a01_tail(a);
+        if (r != 0) {
+            a[5] = r;
+            a[6] = 0;
+        }
+        break;
+    case 9:
+        if (D_1F800162_a8d4 < FH(a, 0x32)) {
+            a[5] = 1;
+            a[6] = 0;
+            break;
+        }
+        switch (a[6]) {
+        case 0:
+            a[7] = 0;
+            a[6]++;
+            if (a[3] == 1) {
+                FH(a, 0x40) = -0x14B4;
+            } else {
+                FH(a, 0x40) = D_1F800162_a8d4 - 0xF0;
+            }
+        case 1:
+            FH(a, 0x4E) += (0xF0 - FH(a, 0x4E)) / 16;
+            a01_turn(a);
+            if ((s16)((s32 (*)())func_80117A00)(a, FH(a, 0x40), 0x44) != 0) {
+                FH(a, 0x42) = 0x1E;
+                a[6]++;
+                a[7] = 0;
+                inl_801199DC(a, 0xA, 4);
+            }
+            break;
+        case 2:
+            FH(a, 0x4E) += (0x80 - FH(a, 0x4E)) / 16;
+            if (FH(a, 0x42)-- <= 0) {
+                a[7] = 0;
+                a[6]++;
+            }
+            break;
+        case 3:
+            switch (a[7]) {
+            case 0:
+                inl_801199DC(a, 0xB, 0x10);
+                FH(a, 0x40) = 0x4C;
+                a[7]++;
+            case 1:
+                FH(a, 0x4E) += (0x50 - FH(a, 0x4E)) / 16;
+                a01_turn(a);
+                inl_80119AAC(a);
+                if (FH(a, 0x40)-- <= 0) {
+                    a[6]++;
+                }
+                break;
+            }
+            break;
+        case 4:
+            a[5] = 1;
+            a[6] = 0;
+            break;
+        }
+        r = a01_tail(a);
+        if (r != 0) {
+            a[5] = r;
+            a[6] = 0;
+        }
+        break;
+    default:
+        a[5] = 0;
+        a[6] = 0;
+        break;
+    }
+}
 
 s16 func_80118F90(u8 *a, s32 k, s32 f)
 {
