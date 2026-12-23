@@ -20,7 +20,7 @@ Starting the game
 2. Double-click tomba2-launcher.exe.
 3. The first time, press Browse and pick your disc image (.cue, .bin, .img or .iso), or drop the file on the
    window. The launcher checks it and remembers it.
-4. Press Play. The other pages have the window size, the renderer, the keyboard, the debug menu and the log;
+4. Press Play. The other pages have the window size, the shape of the picture (widescreen), the renderer, the keyboard, the debug menu and the log;
    the launcher is in English and Spanish (top right).
 
 The game window opens; closing it (or Escape) quits. Your memory cards are saved in the "saves" folder next
@@ -68,6 +68,12 @@ applies, Triangle or Start closes. Lines: noclip (terrain walls), fly (d-pad mov
 Cross held = fast), infinite vitality, max AP, warp to any area (A00-A0L) and arrival point, an info overlay
 (frame, vblanks per second, area, Tomba's position), speed normal / slow / fast. A warp skips the story: the
 area's events may not be set up as in a real playthrough.
+
+Widescreen
+----------
+The game fills the shape of your screen (16:9, 16:10, 21:9...): it shows more of the scene at the sides, nothing is
+stretched. The title, the menus and the pictures between scenes stay 4:3. At the end of some levels you may see
+where the scenery stops. For the original picture choose 4:3 on the launcher's Graphics page.
 
 What works, what does not (yet)
 -------------------------------

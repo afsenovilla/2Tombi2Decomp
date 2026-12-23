@@ -3,6 +3,14 @@
 Update this file whenever something lands or a task is decided. Newest first.
 The step-by-step plan is docs/ROADMAP.md (tick its boxes as steps land).
 
+## 2026-12-23 (8): widescreen in the port
+
+`--widescreen W:H` and the launcher's Graphics > Shape (default: the player's screen): 16:9, 16:10, 21:9, up to 32:9,
+more scene at the sides, nothing stretched. How it works, what was checked and the limits: docs/PORT.md §0.7. Also fixed
+in 4:3: A03's trolley trail and A04's func_8013AD90 were never drawn by the interpreter. A newly matched function with a
+screen cull or a view cone in another form than gen_t2.py's patterns leaves things missing at the sides: look at the
+`widescreen` report line of gen_t2.py after a round.
+
 ## 2026-12-23 (7): the PC launcher
 
 The port has a launcher window like Tombi-Decomp's: tools/port_launcher.py (Qt, tests in tools/test_port_launcher.py, exe by .github/workflows/launcher-exe.yml, `LAUNCHER_EXE=` of tools/port_win_package.sh; docs/PORT.md §0.2.1).

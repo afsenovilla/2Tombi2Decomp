@@ -38,9 +38,16 @@ void port_window_start(const char *argv0) {
         viewer_path[i] = 0;
         path = viewer_path;
     }
-    char *argv[18] = { (char *)path };
+    static char pad[8];
+    char *argv[20] = { (char *)path };
     for (int i = 0; i < port_viewer_args_count; i++) argv[i + 1] = (char *)port_viewer_args[i];
-    argv[port_viewer_args_count + 1] = 0;
+    int n = port_viewer_args_count + 1;
+    if (port_ws_pad) {                  /* the shape of the picture */
+        int v = port_ws_pad, k = 3;
+        for (pad[3] = 0; k > 0; v /= 10) pad[--k] = '0' + v % 10;
+        argv[n++] = "--wide"; argv[n++] = pad;
+    }
+    argv[n] = 0;
     int fds[3];
     viewer_pid = port_spawn(path, argv, fds);
     if (viewer_pid < 0) port_fatal("--window: cannot start the viewer %s", path);

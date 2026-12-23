@@ -74,9 +74,10 @@ def main():
         f.write("; note = x\ndisc=%s\noptions=-v\ndebug_menu=1\n" % good)
     s = P.load_settings(TMP)
     assert (s["disc"], s["options"], s["debug_menu"], s["scale"]) == (good, "-v", True, 3)
-    cmd = P.build_command(dict(s, fullscreen=True, linear=True, renderer="software", noclip=True,
+    assert s["shape"] == "auto" and P.picture_shape("4:3") == ""
+    cmd = P.build_command(dict(s, shape="16:9", fullscreen=True, linear=True, renderer="software", noclip=True,
                                keys=dict(P.DEFAULT_KEYS, cross="Space")), "S")
-    assert cmd[1:] == ["--disc", good, "--window", "--save-dir", "S", "--fullscreen", "--renderer", "software", "--linear",
+    assert cmd[1:] == ["--disc", good, "--window", "--save-dir", "S", "--widescreen", "16:9", "--fullscreen", "--renderer", "software", "--linear",
                        "--viewer-arg", "--scale", "--viewer-arg", "3", "--viewer-arg", "--keys", "--viewer-arg", "cross=Space",
                        "--debug-menu", "--noclip", "-v"]
     assert set(P.TEXT["en"]) == set(P.TEXT["es"])

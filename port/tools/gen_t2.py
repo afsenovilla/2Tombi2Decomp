@@ -351,6 +351,31 @@ def kuseg_link_stores(body):
     return KUSEG_LINK_STORE_RE.sub(sub, body)
 
 
+WS_CULL_RE = re.compile(r"(\b\w+->x\d?|\bpt\[[^\]]*\]\.x|\*\s*\(u16 \*\)\s*\([^()]*\))\s*<\s*(?:0x140|320)(?![\w.])")
+WS_CONES = [("f_TestActorVisibilityAndQueueForRender", re.compile(r"(\br < )(8\d\d)\b")),
+            ("f_TestEffectVisibility", re.compile(r"(\* )(856)\b")),
+            ("f_TestEvilPigCaptureActorVisible", re.compile(r"(< )(0x358)\b"))]
+# the scrolling backdrop of 16-pixel tiles (one copy per area): first map column and the loop over the columns
+WS_TILES = [(re.compile(r"\bcol = x0 >> 4;"), "col = (x0 >> 4) - PORT_WS_TILES;"),
+            (re.compile(r"for \(x = x0; x < x0 \+ 0x160;\)"), "for (x = x0 - 16 * PORT_WS_TILES; x < x0 + 0x160 + 16 * PORT_WS_TILES;)")]
+WS_COUNT = {"culls": 0, "cones": 0, "tiles": 0}
+
+
+def widescreen(name, body):
+    """The culls against the 320-column screen and the view cones follow --widescreen (runtime/widescreen.c)."""
+    body, n = WS_CULL_RE.subn(r"PORT_WSX(\1)", body)
+    WS_COUNT["culls"] += n
+    if all(rx.search(body) for rx, _ in WS_TILES):
+        for rx, new in WS_TILES:
+            body = rx.sub(new, body)
+        WS_COUNT["tiles"] += 1
+    for f, rx in WS_CONES:
+        if (name or "").endswith(f):
+            body, n = rx.subn(r"\1port_ws_cone(\2)", body)
+            WS_COUNT["cones"] += n
+    return body
+
+
 def emit(items, syms, funcs, rename, drop, native, arity=None, forwarded=None, fptrs=None):
     out, spans, n_func, n_asm, n_ext = [], [], 0, 0, 0
     line = 2
@@ -377,6 +402,7 @@ def emit(items, syms, funcs, rename, drop, native, arity=None, forwarded=None, f
                 body = retail_func_ptrs(body, fptrs)
                 body = kuseg_link_stores(body)
                 body = kuseg_field38(body)
+                body = widescreen(name, body)
                 rk = ret_kind(head, name) if not re.search(r"\bstatic\b", head) else 0
                 if 1 <= rk <= 4:
                     # a char / short result: the i386 ABI leaves eax's upper bits undefined, the R3000 code extends
@@ -903,6 +929,7 @@ def sources(outdir, progs):
                     drop.add(k)
             n_static_dead = len(drop)
             for attempt in range(12):
+                WS_COUNT.update(culls=0, cones=0, tiles=0)
                 forwarded = []
                 out, spans, n_func, n_asm, n_ext, n_err = emit(items, syms, funcs, rename, drop, native_tmp := [],
                                                                arity, forwarded, fptrs)
@@ -946,6 +973,7 @@ def sources(outdir, progs):
                           "errors), %d data definitions made extern, %d definitions renamed (conflicting earlier "
                           "declarations): %s" % (prog, cf, n_func, n_asm, len(drop), n_ext, len(rename),
                                                  " ".join(sorted(rename))))
+            report.append("%s/%s: widescreen: %d screen-X culls, %d view cones, %d tiled backdrops" % (prog, cf, WS_COUNT["culls"], WS_COUNT["cones"], WS_COUNT["tiles"]))
             report.append("%s/%s: %d void definitions left to the interpreter (a caller reads their $v0): %s"
                           % (prog, cf, len(void_used), " ".join(sorted(void_used))))
             open(os.path.join(outdir, "dropped_%s.txt" % prog), "w").write(

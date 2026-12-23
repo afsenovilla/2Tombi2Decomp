@@ -17,4 +17,10 @@ static __inline__ __attribute__((always_inline)) void *port_kptr(const void *p) 
     unsigned long v = (unsigned long)p;
     return (void *)(v - 0x10000ul < 0x1F0000ul ? v | 0x80000000ul : v);
 }
+/* --widescreen (runtime/widescreen.c): the game's screen-X culls `sx < 320` (sx unsigned: left of 0 fails too) and
+   view cones, widened by the columns added on each side; 0 columns = the retail test (gen_t2.py widescreen) */
+extern int port_ws_pad;
+#define PORT_WSX(x) ((unsigned short)((x) + port_ws_pad) < 320 + 2 * port_ws_pad)
+#define PORT_WS_TILES ((port_ws_pad + 15) / 16)      /* 16-pixel tiles to add on each side */
+int port_ws_cone(int cosine);
 #endif

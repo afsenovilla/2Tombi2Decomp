@@ -18,6 +18,14 @@ typedef struct { s16 x, y, w, h; } RECT;
 void *memcpy(void *d, const void *s, unsigned int n);
 
 static u16 vram[512][1024];
+/* --widescreen: the columns left of 0 and right of 319 of the two frame buffers (VRAM x 0..319), by VRAM line: port_ws_pad
+   columns of the left side, then as many of the right one.  VRAM itself holds the 4:3 picture, as on the console */
+static u16 side[512][2 * PORT_WS_MAX];
+static int ws;             /* the drawing area is a whole frame buffer's width: draw into the side columns too */
+static inline u16 *side_at(int x, int y) { return &side[y & 511][x < 0 ? x + port_ws_pad : x - 320 + port_ws_pad]; }
+static void side_fill(int y, int h, u16 c) {
+    for (int j = 0; j < h; j++) for (int i = 0; i < 2 * port_ws_pad; i++) side[(y + j) & 511][i] = c;
+}
 static int gpu_prims, gpu_lists;
 int port_gpu_packets(void) { return gpu_prims; }
 int port_gpu_lists(void) { return gpu_lists; }
@@ -34,6 +42,12 @@ static struct {
     int ox, oy;            /* drawing offset */
     int set_mask, check_mask;
 } gs = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1023, 511, 0, 0, 0, 0 };
+
+static int cx1, cx2 = 1023;    /* the drawing area's columns, side columns included */
+static void area_changed(void) {
+    ws = port_ws_pad && gs.x1 == 0 && gs.x2 == 319;
+    cx1 = ws ? -port_ws_pad : gs.x1; cx2 = ws ? 319 + port_ws_pad : gs.x2;
+}
 
 static void set_drawmode(u32 w) {
     gs.tx = (w & 15) * 64; gs.ty = ((w >> 4) & 1) * 256;
@@ -57,7 +71,7 @@ static inline u16 blend(u16 bg, u16 fg, int mode) {
 }
 /* write one pixel; semi = the primitive is semi-transparent (for textured pixels: only if texel bit 15) */
 static inline void plot(int x, int y, u16 c, int semi) {
-    u16 *d = &vram[y][x];
+    u16 *d = ws && (unsigned)x > 319 ? side_at(x, y) : &vram[y][x];
     if (gs.check_mask && (*d & 0x8000)) return;
     if (semi) c = blend(*d, c, gs.abr);
     *d = c | (gs.set_mask ? 0x8000 : 0);
@@ -105,7 +119,7 @@ static void tri(const Vtx *a, const Vtx *b, const Vtx *c, int shade, int tex, in
     if (b->x < minx) minx = b->x; if (b->x > maxx) maxx = b->x; if (c->x < minx) minx = c->x; if (c->x > maxx) maxx = c->x;
     if (b->y < miny) miny = b->y; if (b->y > maxy) maxy = b->y; if (c->y < miny) miny = c->y; if (c->y > maxy) maxy = c->y;
     if (maxx - minx > 1023 || maxy - miny > 511) return;
-    if (minx < gs.x1) minx = gs.x1; if (maxx > gs.x2) maxx = gs.x2;
+    if (minx < cx1) minx = cx1; if (maxx > cx2) maxx = cx2;
     if (miny < gs.y1) miny = gs.y1; if (maxy > gs.y2) maxy = gs.y2;
     if (minx > maxx || miny > maxy) return;
     /* attribute gradients (float: exact enough for 8-bit colours/UVs) */
@@ -158,6 +172,7 @@ static void tri(const Vtx *a, const Vtx *b, const Vtx *c, int shade, int tex, in
 
 /* ------------------------------------------------------------------ rectangles, lines, fill, copy */
 static void rect(int x0, int y0, int w, int h, u32 col, int tex, int u0, int v0, int semi, int raw) {
+    if (ws && !tex && x0 <= 0 && x0 + w >= 320) { x0 = cx1; w = cx2 + 1 - cx1; }   /* a fade, a bar: the whole width */
     u16 flat = rgb24to15(col);
     int r = col & 255, g = (col >> 8) & 255, b = (col >> 16) & 255;
     for (int j = 0; j < h; j++) {
@@ -165,7 +180,7 @@ static void rect(int x0, int y0, int w, int h, u32 col, int tex, int u0, int v0,
         if (y < gs.y1 || y > gs.y2) continue;
         for (int i = 0; i < w; i++) {
             int x = x0 + i;
-            if (x < gs.x1 || x > gs.x2) continue;
+            if (x < cx1 || x > cx2) continue;
             if (tex) {
                 u16 t = texel(u0 + i, v0 + j);
                 if (!t) continue;
@@ -182,7 +197,7 @@ static void line(int x0, int y0, u32 c0, int x1, int y1, u32 c1, int shade, int 
     for (int i = 0; i <= n; i++) {
         int x = n ? x0 + (dx * i + (dx >= 0 ? n / 2 : -n / 2)) / n : x0;
         int y = n ? y0 + (dy * i + (dy >= 0 ? n / 2 : -n / 2)) / n : y0;
-        if (x < gs.x1 || x > gs.x2 || y < gs.y1 || y > gs.y2) continue;
+        if (x < cx1 || x > cx2 || y < gs.y1 || y > gs.y2) continue;
         u32 c = c0;
         if (shade && n) {
             int r = (c0 & 255) + (((int)(c1 & 255) - (int)(c0 & 255)) * i) / n;
@@ -197,12 +212,18 @@ static void fill(u32 col, u32 xy, u32 wh) {
     int x = xy & 0x3F0, y = (xy >> 16) & 0x1FF, w = ((wh & 0x3FF) + 15) & ~15, h = (wh >> 16) & 0x1FF;
     u16 c = rgb24to15(col);
     for (int j = 0; j < h; j++) for (int i = 0; i < w; i++) vram[(y + j) & 511][(x + i) & 1023] = c;
+    if (port_ws_pad && x == 0 && w == 320) side_fill(y, h, c);
+}
+static void side_copy(int sx, int sy, int dx, int dy, int w, int h) {     /* a frame buffer copied whole takes its sides along */
+    if (!port_ws_pad || sx || dx || w != 320) return;
+    for (int j = 0; j < h; j++) memcpy(side[(dy + j) & 511], side[(sy + j) & 511], sizeof side[0]);
 }
 static void copy(u32 s, u32 d, u32 wh) {
     int sx = s & 1023, sy = (s >> 16) & 511, dx = d & 1023, dy = (d >> 16) & 511;
     int w = ((wh & 0xFFFF) - 1) & 1023, h = (((wh >> 16) - 1) & 511); w++; h++;
     for (int j = 0; j < h; j++) for (int i = 0; i < w; i++)
         vram[(dy + j) & 511][(dx + i) & 1023] = vram[(sy + j) & 511][(sx + i) & 1023];
+    side_copy(sx, sy, dx, dy, w, h);
 }
 
 /* ------------------------------------------------------------------ GP0 decoder */
@@ -232,6 +253,10 @@ static int gp0(const u32 *p, int n) {
         }
         if (tex) use_texture(clut, tpage);
         if (tex && raw) shade = 0;
+        if (ws && quad && !tex && v[0].y == v[1].y && v[2].y == v[3].y && v[0].x == v[2].x && v[1].x == v[3].x) {
+            int l = v[0].x < v[1].x ? 0 : 1;             /* a flat box over the whole width (a fade): the sides too */
+            if (v[l].x <= 0 && v[!l].x >= 319) { v[l].x = v[l + 2].x = cx1; v[!l].x = v[!l + 2].x = cx2 + 1; }
+        }
         tri(&v[0], &v[1], &v[2], shade, tex, semi, raw);
         if (quad) tri(&v[1], &v[2], &v[3], shade, tex, semi, raw);
         return need;
@@ -274,8 +299,8 @@ static int gp0(const u32 *p, int n) {
     case 0x02: if (n < 3) return 0; fill(p[0] & 0xFFFFFF, p[1], p[2]); return 3;
     case 0xE1: set_drawmode(p[0]); return 1;
     case 0xE2: gs.twmx = p[0] & 31; gs.twmy = (p[0] >> 5) & 31; gs.twox = (p[0] >> 10) & 31; gs.twoy = (p[0] >> 15) & 31; return 1;
-    case 0xE3: gs.x1 = p[0] & 1023; gs.y1 = (p[0] >> 10) & 511; return 1;
-    case 0xE4: gs.x2 = p[0] & 1023; gs.y2 = (p[0] >> 10) & 511; return 1;
+    case 0xE3: gs.x1 = p[0] & 1023; gs.y1 = (p[0] >> 10) & 511; area_changed(); return 1;
+    case 0xE4: gs.x2 = p[0] & 1023; gs.y2 = (p[0] >> 10) & 511; area_changed(); return 1;
     case 0xE5: gs.ox = sx11(p[0]); gs.oy = sx11(p[0] >> 11); return 1;
     case 0xE6: gs.set_mask = p[0] & 1; gs.check_mask = (p[0] >> 1) & 1; return 1;
     }
@@ -320,12 +345,14 @@ void *PutDrawEnv(void *env) {
     gs.x2 = clip->x + clip->w - 1; gs.y2 = clip->y + clip->h - 1;
     if (gs.x2 > 1023) gs.x2 = 1023; if (gs.y2 > 511) gs.y2 = 511;
     gs.ox = ofs[0]; gs.oy = ofs[1];
+    area_changed();
     gs.twmx = (-tw->w & 0xFF) >> 3; gs.twmy = (-tw->h & 0xFF) >> 3; gs.twox = (tw->x >> 3) & 31; gs.twoy = (tw->y >> 3) & 31;
     if (!tw->w) gs.twmx = 0; if (!tw->h) gs.twmy = 0;
     set_drawmode((*(u16 *)(e + 20) & 0x9FF) | (e[22] ? 0x200 : 0) | (e[23] ? 0x400 : 0));
     if (e[24]) {                                         /* isbg: clear the drawing area */
         u16 c = rgb24to15((u32)e[25] | ((u32)e[26] << 8) | ((u32)e[27] << 16));
         for (int y = gs.y1; y <= gs.y2; y++) for (int x = gs.x1; x <= gs.x2; x++) vram[y][x] = c;
+        if (ws) side_fill(gs.y1, gs.y2 + 1 - gs.y1, c);
     }
     return env;
 }
@@ -384,11 +411,12 @@ static void tex_patch_apply(int x, int y, int w, int h) {
     }
 }
 /* the game passes some buffers as KUSEG addresses (masked with 0xFFFFFF): read them through KSEG0, always mapped */
-#define KSEG0(p) ((void *)((u32)(p) - 0x10000u < 0x1F0000u ? (u32)(p) | 0x80000000u : (u32)(p)))
+#define KSEG0(p) ((void *)((u32)(p) - 0x10000u < 0x1F0000u || (port_ws_pad && PORT_IS_WS_PACKET((u32)(p))) ? (u32)(p) | 0x80000000u : (u32)(p)))
 int LoadImage(RECT *r, u32 *p) {
     u16 *s = (u16 *)KSEG0(p);
     for (int j = 0; j < r->h; j++) for (int i = 0; i < r->w; i++) vram[(r->y + j) & 511][(r->x + i) & 1023] = *s++;
     tex_patch_apply(r->x, r->y, r->w, r->h);
+    if (port_ws_pad && r->x == 0 && r->w >= 320) side_fill(r->y, r->h, 0);
     return 0;
 }
 int StoreImage(RECT *r, u32 *p) {
@@ -410,11 +438,13 @@ u16 LoadClut2(u32 *clut, int x, int y) {
 int MoveImage(RECT *r, int x, int y) {
     for (int j = 0; j < r->h; j++) for (int i = 0; i < r->w; i++)
         vram[(y + j) & 511][(x + i) & 1023] = vram[(r->y + j) & 511][(r->x + i) & 1023];
+    side_copy(r->x, r->y, x, y, r->w, r->h);
     return 0;
 }
 int ClearImage(RECT *r, u8 R, u8 G, u8 B) {
     u16 c = (R >> 3) | ((G >> 3) << 5) | ((B >> 3) << 10);
     for (int j = 0; j < r->h; j++) for (int i = 0; i < r->w; i++) vram[(r->y + j) & 511][(r->x + i) & 1023] = c;
+    if (port_ws_pad && r->x == 0 && r->w >= 320) side_fill(r->y, r->h, c);
     return 0;
 }
 int ClearImage2(RECT *r, u8 R, u8 G, u8 B) { return ClearImage(r, R, G, B); }
@@ -430,11 +460,17 @@ u32 *ClearOTag(u32 *ot, int n) {
     ot[n - 1] = 0xFFFFFF;
     return ot;
 }
+u32 port_packet_peak;
 int port_dump_packets;   /* --dump-packets FRAME: print every GP0 packet drawn in that vblank */
 /* GPU DMA linked-list walk: every node is (len << 24 | next), followed by len GP0 words */
 void DrawOTag(u32 *ot) {
     u32 *p = KSEG0(ot); int n = 0;
     gpu_lists++;
+    {   /* what the frame used of its half of the game's packet buffer (2 x 0x14000 at 0x800BFE68; no code checks it) */
+        u32 c = *(u32 *)0x800BF544u & 0xFFFFFF, n = c < 0xBFE68 ? 0 : c < 0xD3E68 ? c - 0xBFE68 : c - 0xD3E68;
+        if (port_ws_pad) n = c < 0x800000 ? 0 : (c - 0x800000) % PORT_WS_PACKETS_HALF;
+        if (n > port_packet_peak && n < PORT_WS_PACKETS_HALF) port_packet_peak = n;
+    }
     while (n < 200000) {
         u32 tag = *p, next = tag & 0xFFFFFF, len = tag >> 24 & 0x7F;   /* 0x80: a KSEG0 link (mips_interp.c kcell) */
         n++;
@@ -514,8 +550,9 @@ static void chunk(int fd, const char *type, const u8 *data, u32 n) {
     be32(h, c); port_write(fd, h, 4);
 }
 /* RGB8 PNG with stored (uncompressed) deflate blocks: no zlib needed */
-static u8 png_buf[(1024 * 3 + 1) * 512 + 65536];
-static u8 raw_rows[(1024 * 3 + 1) * 512];
+#define FRAME_W (1024 + 4 * PORT_WS_MAX)      /* the widest frame: 640 columns with their sides */
+static u8 png_buf[(FRAME_W * 3 + 1) * 512 + 65536];
+static u8 raw_rows[(FRAME_W * 3 + 1) * 512];
 static int write_png(const char *path, const u8 *rgb, int w, int h) {
     int fd = port_create(path);
     if (fd < 0) return -1;
@@ -540,15 +577,23 @@ static int write_png(const char *path, const u8 *rgb, int w, int h) {
     port_close(fd);
     return 0;
 }
-static u8 frame_rgb[1024 * 512 * 3];
+static u8 frame_rgb[FRAME_W * 512 * 3];
 /* converts the displayed area (DISPENV.disp, 15-bit or 24-bit mode) to RGB8; returns its size */
 int port_gpu_frame(u8 *rgb, int *w, int *h) {
     RECT *d = (RECT *)cur_dispenv;
     int rgb24 = cur_dispenv[0x11];
     int W = d->w > 0 ? d->w : 320, H = d->h > 0 ? d->h : 240;
     if (W > 1024) W = 1024; if (H > 512) H = 512;
-    for (int y = 0; y < H; y++) for (int x = 0; x < W; x++) {
-        u8 *o = rgb + (y * W + x) * 3;
+    /* --widescreen: the side columns; black ones, as wide as the shape needs, beside a picture of another width */
+    int pad = port_ws_pad * W / 320, sides = pad && W == 320 && d->x == 0 && !rgb24, F = W + 2 * pad;
+    for (int y = 0; y < H; y++) for (int x = -pad; x < W + pad; x++) {
+        u8 *o = rgb + (y * F + x + pad) * 3;
+        if (x < 0 || x >= W) {
+            u16 c = sides && disp_mask ? *side_at(x, d->y + y) : 0;
+            o[0] = (c & 31) << 3 | (c & 31) >> 2; o[1] = ((c >> 5) & 31) << 3 | ((c >> 5) & 31) >> 2;
+            o[2] = ((c >> 10) & 31) << 3 | ((c >> 10) & 31) >> 2;
+            continue;
+        }
         if (!disp_mask) { o[0] = o[1] = o[2] = 0; continue; }
         if (rgb24) {
             const u8 *row = (const u8 *)&vram[(d->y + y) & 511][0];
@@ -560,7 +605,7 @@ int port_gpu_frame(u8 *rgb, int *w, int *h) {
             o[2] = ((c >> 10) & 31) << 3 | ((c >> 10) & 31) >> 2;
         }
     }
-    *w = W; *h = H;
+    *w = F; *h = H;
     return 0;
 }
 static void path_for(char *buf, const char *kind) {
@@ -609,7 +654,7 @@ static void pipe_frame(void) {
    rows [screen.y, screen.y + screen.h) = the display's lines from 0, black outside (screen.h 0 = 240).  The plain
    --dump-frames dumps stay the whole DISPENV area (what tools/emu_compare.py compares). */
 int port_dump_tv;
-static u8 tv_rgb[1024 * 512 * 3];
+static u8 tv_rgb[FRAME_W * 512 * 3];
 static const u8 *tv_frame(const u8 *rgb, int w, int h) {
     s16 *d = (s16 *)cur_dispenv;
     int sy = d[5], sh = d[7] ? d[7] : 240;

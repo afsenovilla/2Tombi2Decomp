@@ -24,6 +24,7 @@ static inline u32 ma(u32 a) {
         port_interp_kuseg++;
         return a | 0x80000000u;
     }
+    if (a - 0x800000u < 2 * PORT_WS_PACKETS_HALF && port_ws_pad) return a | 0x80000000u;    /* a masked --widescreen packet */
     if ((a & 0x1FFFFFFFu) - 0x200000u < 0x600000u && (a >> 29 == 0 || a >> 29 == 4 || a >> 29 == 5))
         return 0x80000000u | (a & 0x1FFFFFu);
     return a;
@@ -34,7 +35,20 @@ static inline u32 ma(u32 a) {
    it.  The port stores the KSEG0 view of the same byte instead, so native code never touches 0x10000-0x1FFFFF (on
    Windows the host has its own memory there); the 24-bit OT links the native C stores are masked by gen_t2.py
    (kuseg_link_stores) and DrawOTag ignores the 0x80 an interpreted link store can leave in a tag's length byte. */
-static inline u32 kcell(u32 a, u32 v) { return (v - 0x10000u < 0x1F0000u && a == 0x800BF544u) ? v | 0x80000000u : v; }
+static inline u32 kcell(u32 a, u32 v) {
+    if (a != 0x800BF544u) return v;
+    if (port_ws_pad) {      /* the start of a buffer: ours, with room for the wider frame (port_runtime.h) */
+        if ((v & 0x1FFFFFFFu) == 0xBFE68) return PORT_WS_PACKETS;
+        if ((v & 0x1FFFFFFFu) == 0xD3E68) return PORT_WS_PACKETS + PORT_WS_PACKETS_HALF;
+    }
+    return v - 0x10000u < 0x1F0000u ? v | 0x80000000u : v;
+}
+/* `cursor < end - N` with the end of the buffer masked with 0xFFFFFF: A03's trolley trail and A04's func_8013AD90 draw
+   only while there is room.  The cursor is a KSEG0 address here, so as it stands the test always failed */
+static inline u32 room_test(u32 a, u32 b) {
+    if (b - 0xC0000u < 0x28000u && a >= 0x80000000u && a == *(u32 *)0x800BF544u) return port_ws_pad || (a & 0xFFFFFFu) < b;
+    return a < b;
+}
 
 void port_gte_op(unsigned long op);
 void port_gte_mtc2(int reg, unsigned long v);
@@ -137,6 +151,13 @@ void port_interp_profile_write(void) {
 }
 u32 port_mips_cur_pc, port_mips_cur_entry;   /* for the fault report */
 u32 port_watch_pc;                         /* --watch-pc ADDR: print the registers each time the interpreter reaches ADDR */
+/* --widescreen: is this `sltiu rt, rs, 320` a screen-X cull?  All of them test a halfword of a packet; the three loops
+   over the screen's columns (`(u16)x < 320`: area transitions, the ending pictures) have an andi right before. */
+static int ws_cull(u32 pc, u32 rs) {
+    u32 p = *(u32 *)(pc - 4);
+    return !(p >> 26 == 0x0C && ((p >> 16) & 31) == rs);
+}
+
 u32 port_mips_call(u32 entry, const u32 *args) {
     u32 saved_pc = port_mips_cur_pc, saved_entry = port_mips_cur_entry;
     u32 stack[MIPS_STACK_WORDS];
@@ -199,7 +220,7 @@ u32 port_mips_call(u32 entry, const u32 *args) {
             case 0x26: r[rd] = r[rs] ^ r[rt]; break;
             case 0x27: r[rd] = ~(r[rs] | r[rt]); break;
             case 0x2A: r[rd] = (s32)r[rs] < (s32)r[rt]; break;
-            case 0x2B: r[rd] = r[rs] < r[rt]; break;
+            case 0x2B: r[rd] = room_test(r[rs], r[rt]); break;
             default: port_fatal("[mips] unknown SPECIAL %08x at %08x", ins, cur);
             }
             break;
@@ -217,7 +238,10 @@ u32 port_mips_call(u32 entry, const u32 *args) {
         case 0x07: if ((s32)r[rs] > 0) npc = pc + (imm << 2); break;
         case 0x08: case 0x09: r[rt] = r[rs] + imm; break;
         case 0x0A: r[rt] = (s32)r[rs] < imm; break;
-        case 0x0B: r[rt] = r[rs] < (u32)imm; break;
+        case 0x0B:
+            if (imm == 320 && port_ws_pad && ws_cull(cur, rs)) r[rt] = ((r[rs] + port_ws_pad) & 0xFFFF) < 320u + 2 * port_ws_pad;
+            else r[rt] = r[rs] < (u32)imm;
+            break;
         case 0x0C: r[rt] = r[rs] & uimm; break;
         case 0x0D: r[rt] = r[rs] | uimm; break;
         case 0x0E: r[rt] = r[rs] ^ uimm; break;

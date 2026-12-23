@@ -293,6 +293,10 @@ void port_setup_memory(void) {
     } else if (port_verbose) port_printf("[port] KUSEG mirror 00010000-001FFFFF mapped whole%s\n", kuseg_child ? " (relaunched)" : "");
     if (VirtualAlloc((void *)PSX_SPAD_BASE, PSX_SPAD_SIZE, 0x3000 /* MEM_COMMIT|MEM_RESERVE */, PAGE_READWRITE) != (void *)PSX_SPAD_BASE)
         port_fatal("cannot map the scratchpad at %08x (%lu)", PSX_SPAD_BASE, GetLastError());
+    if (port_ws_pad && VirtualAlloc((void *)PORT_WS_PACKETS, 2 * PORT_WS_PACKETS_HALF, 0x3000, PAGE_READWRITE) != (void *)PORT_WS_PACKETS) {
+        port_printf("[port] warning: no memory at %08x (%lu): 4:3 instead of --widescreen\n", PORT_WS_PACKETS, GetLastError());
+        port_ws_pad = 0;
+    }
     scratch = VirtualAlloc(0, 0x1000, 0x3000, 0x40 /* PAGE_EXECUTE_READWRITE */);
     if (!scratch) port_fatal("VirtualAlloc failed (%lu)", GetLastError());
     port_low_mem = 0;   /* page 0 is emulated (low_access) */

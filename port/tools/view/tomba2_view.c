@@ -271,7 +271,7 @@ static void shot(const unsigned char *rgb, int w, int h) {   /* F12: tomba2_shot
 }
 
 int main(int argc, char **argv) {
-    int scale = 2, fullscreen = 0, stats = 0, linear = 0;
+    int scale = 2, fullscreen = 0, stats = 0, linear = 0, base_w = 320;
     const char *renderer = NULL;
     pipe_t pad_fd = NO_PIPE;
 #ifdef _WIN32
@@ -284,6 +284,7 @@ int main(int argc, char **argv) {
     for (int i = 1; i < argc; i++) {
         if (!strcmp(argv[i], "--scale") && i + 1 < argc) { scale = atoi(argv[++i]); if (scale < 1) scale = 1; if (scale > 6) scale = 6; }
         else if (!strcmp(argv[i], "--fullscreen")) fullscreen = 1;
+        else if (!strcmp(argv[i], "--wide") && i + 1 < argc) base_w = 320 + 2 * atoi(argv[++i]);   /* the game's --widescreen */
         else if (!strcmp(argv[i], "--stats")) stats = 1;
         else if (!strcmp(argv[i], "--renderer") && i + 1 < argc) renderer = argv[++i];
         else if (!strcmp(argv[i], "--linear")) linear = 1;   /* every second: frames received / shown / skipped, audio fill, drops, pads */
@@ -308,7 +309,7 @@ int main(int argc, char **argv) {
         return 1;
     }
     SDL_Window *win = SDL_CreateWindow("Tomba! 2 (PC port)", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
-                                       320 * scale, 240 * scale, SDL_WINDOW_RESIZABLE | (fullscreen ? SDL_WINDOW_FULLSCREEN_DESKTOP : 0));
+                                       base_w * scale, 240 * scale, SDL_WINDOW_RESIZABLE | (fullscreen ? SDL_WINDOW_FULLSCREEN_DESKTOP : 0));
     if (!win) { fprintf(stderr, "tomba2-view: SDL_CreateWindow: %s\n", SDL_GetError()); return 1; }
     SDL_Renderer *ren = SDL_CreateRenderer(win, -1, SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC);
     if (!ren) ren = SDL_CreateRenderer(win, -1, 0);
@@ -320,8 +321,8 @@ int main(int argc, char **argv) {
         if (!ren) ren = SDL_CreateRenderer(win, -1, SDL_RENDERER_SOFTWARE);
     }
     if (!ren) { fprintf(stderr, "tomba2-view: SDL_CreateRenderer: %s\n", SDL_GetError()); return 1; }
-    /* the 4:3 picture keeps its shape in any window size (bars instead of stretching) */
-    SDL_RenderSetLogicalSize(ren, 320, 240);
+    /* the picture (4:3, or the --widescreen shape) keeps its shape in any window size (bars instead of stretching) */
+    SDL_RenderSetLogicalSize(ren, base_w, 240);
     {   /* what this machine gave us, for tomba2.log */
         SDL_version v; SDL_GetVersion(&v);
         SDL_RendererInfo ri; SDL_GetRendererInfo(ren, &ri);
@@ -339,7 +340,7 @@ int main(int argc, char **argv) {
                 ri.flags & SDL_RENDERER_ACCELERATED ? "accelerated" : "software",
                 ri.flags & SDL_RENDERER_PRESENTVSYNC ? ", vsync" : "", ri.max_texture_width, ri.max_texture_height, avail);
         if (have_dm) fprintf(stderr, "tomba2-view: display %dx%d at %d Hz, %s; window %dx%d%s, scaling %s\n", dm.w, dm.h,
-                             dm.refresh_rate, SDL_GetPixelFormatName(dm.format), 320 * scale, 240 * scale,
+                             dm.refresh_rate, SDL_GetPixelFormatName(dm.format), base_w * scale, 240 * scale,
                              fullscreen ? " (fullscreen)" : "", linear ? "linear" : "nearest");
     }
     SDL_Texture *tex = NULL; int tw = 0, th = 0;
@@ -372,7 +373,7 @@ int main(int argc, char **argv) {
                 if (e.key.keysym.scancode == SDL_SCANCODE_ESCAPE) running = 0;
                 else if (e.key.keysym.scancode == SDL_SCANCODE_F && !e.key.repeat) {
                     scale = scale == 2 ? 3 : 2;
-                    SDL_SetWindowSize(win, 320 * scale, 240 * scale);
+                    SDL_SetWindowSize(win, base_w * scale, 240 * scale);
                 } else if (e.key.keysym.scancode == SDL_SCANCODE_F12 && !e.key.repeat) {
                     if (rgb && tw) shot(rgb, tw, th);
                 } else if (e.key.keysym.scancode == SDL_SCANCODE_F1 && !e.key.repeat) {
@@ -417,8 +418,8 @@ int main(int argc, char **argv) {
             tex = SDL_CreateTexture(ren, SDL_PIXELFORMAT_RGB888, SDL_TEXTUREACCESS_STREAMING, w, h);
             if (!tex) fprintf(stderr, "tomba2-view: SDL_CreateTexture %dx%d: %s\n", w, h, SDL_GetError());
             tw = w; th = h;
-            /* keep the 4:3 look: 320x240 and 512x240 both fill the same window */
-            if (!fullscreen) SDL_SetWindowSize(win, 320 * scale, 240 * scale);
+            /* keep the shape: 320x240 and 512x240 both fill the same window */
+            if (!fullscreen) SDL_SetWindowSize(win, base_w * scale, 240 * scale);
         }
         {
             static Uint32 *x; static size_t xcap;

@@ -57,6 +57,7 @@ void port_quit(int code) {
                            vb_total_n * 1000000ull / t, vb_total_n * 100000000ull / t % 100);
         if (port_show_fps >= 2) vb_hist_print("at exit");
     }
+    { extern unsigned port_packet_peak; port_printf("[port] the fullest frame: %u of %u packet bytes\n", port_packet_peak, port_ws_pad ? PORT_WS_PACKETS_HALF : 0x14000); }
     port_low_report();
     { extern void port_interp_profile_write(void); port_interp_profile_write(); }
     { extern void port_audio_quit(void); port_audio_quit(); }

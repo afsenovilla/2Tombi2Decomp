@@ -37,8 +37,9 @@ BUTTONS = ["up", "down", "left", "right", "cross", "circle", "square", "triangle
            "l1", "r1", "l2", "r2", "start", "select"]
 DEFAULT_KEYS = {"up": "Up", "down": "Down", "left": "Left", "right": "Right", "cross": "X", "circle": "D", "square": "Z",
                 "triangle": "S", "l1": "Q", "r1": "W", "l2": "A", "r2": "E", "start": "Return", "select": "Backspace"}
-DEFAULTS = {"language": "en", "disc": "", "save_dir": "", "scale": 3, "fullscreen": False, "renderer": "",
+DEFAULTS = {"language": "en", "disc": "", "save_dir": "", "scale": 3, "fullscreen": False, "shape": "auto", "renderer": "",
             "linear": False, "debug_menu": False, "noclip": False, "options": "", "keys": DEFAULT_KEYS}
+SHAPES = ["auto", "4:3", "16:9", "16:10", "21:9"]
 PAGES = ["play", "gfx", "controls", "debug", "log"]
 
 TEXT = {
@@ -46,6 +47,8 @@ TEXT = {
         "title": "Tomba! 2 (PC port)", "nav.play": "Play", "nav.gfx": "Graphics", "nav.controls": "Controls",
         "nav.debug": "Debug", "nav.log": "Log", "uilang": "Launcher language",
         "help.play": "Pick your disc and press Play. Your saved games are here too.",
+        "l.shape": "Shape", "shape.auto": "My screen's",
+        "l.shapehint": "A wider picture shows more of the scene on both sides; nothing is stretched. The menus and the videos stay 4:3.",
         "help.gfx": "How big the game window is and how the picture looks.",
         "help.controls": "Choose the keys. A controller works as it is.",
         "help.debug": "For tests: walk through walls, fly, go to any area...",
@@ -97,6 +100,8 @@ TEXT = {
         "title": "Tombi! 2 (port para PC)", "nav.play": "Jugar", "nav.gfx": "Gráficos", "nav.controls": "Controles",
         "nav.debug": "Debug", "nav.log": "Registro", "uilang": "Idioma del launcher",
         "help.play": "Elige tu disco y pulsa Jugar. Aquí también están tus partidas guardadas.",
+        "l.shape": "Forma", "shape.auto": "La de mi pantalla",
+        "l.shapehint": "Con una imagen más ancha se ve más escenario por los lados, sin estirar nada. Los menús y los vídeos siguen en 4:3.",
         "help.gfx": "El tamaño de la ventana del juego y cómo se ve la imagen.",
         "help.controls": "Elige las teclas. El mando funciona sin tocar nada.",
         "help.debug": "Para pruebas: atravesar paredes, volar, ir a cualquier zona...",
@@ -206,6 +211,8 @@ def load_settings(base):
         s["language"] = "en"
     if s["renderer"] not in RENDERERS:
         s["renderer"] = ""
+    if s["shape"] not in SHAPES:
+        s["shape"] = "auto"
     s["scale"] = min(6, max(1, s["scale"]))
     return s
 
@@ -263,8 +270,19 @@ def split_options(text):
     return list(lx)
 
 
+def picture_shape(shape):
+    """The W:H for the game's --widescreen, "auto" being the shape of the player's screen; "" for 4:3 or narrower."""
+    if shape == "auto":
+        screen = QGuiApplication.primaryScreen() if QGuiApplication.instance() else None
+        shape = "%d:%d" % (screen.size().width(), screen.size().height()) if screen else "4:3"
+    w, h = map(int, shape.split(":"))
+    return shape if h and w * 3 > h * 4 else ""
+
+
 def build_command(s, saves):
     cmd = [game_binary(), "--disc", s["disc"], "--window", "--save-dir", saves]
+    if picture_shape(s["shape"]):
+        cmd += ["--widescreen", picture_shape(s["shape"])]
     if s["fullscreen"]:
         cmd.append("--fullscreen")
     if s["renderer"]:
@@ -530,6 +548,9 @@ class App(QMainWindow):
         c.addWidget(self.segmented("scale", [("%dx" % n, n) for n in range(1, 7)]))
         c.addWidget(self.check("fullscreen", self.tr_("l.fullscreen")))
         c = self.card(f, self.tr_("c.picture"))
+        c.addWidget(QLabel(self.tr_("l.shape")))
+        c.addWidget(self.segmented("shape", [(self.tr_("shape.auto") if n == "auto" else n, n) for n in SHAPES]))
+        c.addWidget(wrap_label(self.tr_("l.shapehint"), "muted"))
         c.addWidget(QLabel(self.tr_("l.filter")))
         c.addWidget(self.segmented("linear", [(self.tr_("f.sharp"), False), (self.tr_("f.smooth"), True)]))
         c.addWidget(QLabel(self.tr_("l.renderer")))
@@ -656,6 +677,7 @@ class App(QMainWindow):
     def refresh(self):
         s, run = self.s, self.running()
         parts = [self.tr_("sum.full") if s["fullscreen"] else self.tr_("sum.window", s["scale"])]
+        parts.append(self.tr_("shape.auto") if s["shape"] == "auto" else s["shape"])
         if s["renderer"]:
             parts.append({"opengl": "OpenGL", "software": "Software"}.get(s["renderer"], "Direct3D"))
         if s["debug_menu"]:

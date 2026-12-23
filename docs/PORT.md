@@ -483,6 +483,29 @@ f_BuildActorModelPartPrimitives (8.2 %), f_TestActorVisibilityAndQueueForRender 
 (2.5 %); per area the bosses / set pieces (a0d func_801131B0, a0f func_80114E70, a01 func_8013000C, a03
 f_DrawTrolleyMeshQuads). The list follows the runs: story events past the first minutes of each area are not in it.
 
+### 0.7 Widescreen (2026-12-23)
+
+`--widescreen W:H` (`16:9`, `2560x1080`; launcher: Graphics > Shape, default the player's own screen) shows more of the
+scene at the sides, at the same scale and height, nothing stretched. Without it (or 4:3) nothing changes.
+
+- **Picture**: `port_ws_pad` columns more on each side (16:9 53, 21:9 120, at most 270; port/runtime/widescreen.c).
+  The game keeps its coordinates 0..319, whose pixels go to VRAM as always; shims/gpu.c keeps the side columns of each
+  row in a buffer of its own. Untextured rectangles / quads of the full width (fades) are stretched to the sides.
+- **Culls**: the game drops what is outside the picture with `(u16)sx < 320`: widened in native C by gen_t2.py
+  (`WS_CULL_RE`, `PORT_WSX`) and in retail code by the interpreter (`ws_cull`, `sltiu 320` after an `lhu`). View-cone
+  limits (cosines) go through `port_ws_cone` (`WS_CONES`), the tiled sky / sea has more columns (`WS_TILES`).
+- **Packet buffers**: the two of the game (0x14000 bytes each, 0x800BFE68 / 0x800D3E68, no check; Tomba's actor
+  follows them) overflow with the wider picture (83,240 bytes in the intro: a crash). With `--widescreen` they are
+  2 x 0x80000 bytes at 0x80800000. The log says the fullest frame at the end; `--dump-packets FRAME` writes one.
+- **Stays 4:3**, centred: title, pause menu, movies, illustrations; the HUD stays in the 4:3 area.
+- **Limits**: at the end of some levels the edge of the scenery shows (A04, A05, A07, A09, A0C; some of it also in 4:3).
+- **Bug fixed on the way, 4:3 too**: the interpreter compared a KSEG0 packet cursor with a masked end, so A03's
+  trolley trail (`f_DrawTrolleyScreenTrail`) and A04's func_8013AD90 were never drawn (`room_test`).
+
+Checked: 4:3 attract (6000 frames) and New Game (7000), every 100th frame identical to the build before; 16:9 attract,
+New Game intro and the 22 areas x arrivals 0 and 1; 21:9 attract, A04, A07; 32:9 attract; the window from the launcher
+on Linux. Not checked: the restored trail against the emulator, a real ultrawide monitor, a whole playthrough.
+
 ## 1. Status: stage 1, milestone P0 (2026-11-27)
 
 ```

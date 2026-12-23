@@ -108,6 +108,16 @@ int port_cd_read_sectors(int lba, int count, void *dst, int sector_bytes);
 extern int port_trace_cd;        /* --trace-cd: log every Setloc and sector read */
 int port_last_error(void);       /* errno / GetLastError of the last port_pread */
 
+/* widescreen (runtime/widescreen.c): columns added on each side of the 320, 0 = off */
+#define PORT_WS_MAX 270
+extern int port_ws_pad;
+int port_ws_parse(const char *shape);
+/* a wider frame draws more than the game's two packet buffers of 0x14000 bytes hold (nothing checks them: the next
+   thing in RAM is Tomba's actor), so with --widescreen they are here, outside the console's 2 MB */
+#define PORT_WS_PACKETS      0x80800000u
+#define PORT_WS_PACKETS_HALF 0x80000u
+#define PORT_IS_WS_PACKET(a) (((a) & 0x1FFFFFFFu) - 0x800000u < 2 * PORT_WS_PACKETS_HALF)
+
 /* GPU (shims/gpu.c): software rasteriser into emulated VRAM, frame dumps */
 extern const char *port_dump_dir;    /* --dump-frames DIR: write the displayed frame as PNG */
 extern int port_dump_every;          /* --dump-every N (default 10) */

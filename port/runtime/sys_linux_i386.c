@@ -268,6 +268,7 @@ void port_setup_memory(void) {
     }
     map_shared((int)fd, 0xA0000000u, PSX_RAM_SIZE, 0);
     map_fixed(PSX_SPAD_BASE, PSX_SPAD_SIZE);
+    if (port_ws_pad) map_fixed(PORT_WS_PACKETS, 2 * PORT_WS_PACKETS_HALF);
     install(11, (void *)on_segv);   /* SIGSEGV */
     install(8, (void *)on_fpe);     /* SIGFPE */
     install(7, (void *)on_segv);    /* SIGBUS */
