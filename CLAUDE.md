@@ -286,7 +286,8 @@ Discs: docs/DISCS.md. Plan and numbers: docs/PLAN.md. **Step-by-step roadmap: do
 - Widescreen (docs/PORT.md §0.7): `--widescreen 16:9` (launcher: Graphics > Shape); gen_t2.py widens the screen-X culls,
   view cones and sky tiles of native C, mips_interp.c those of retail code; packet buffers move to 0x80800000.
 - A matched function that waits in an empty loop for a vblank counter must stay interpreted: gen_t2.py `STAY_RETAIL`
-  (main(), 2026-12-23: the port hung at frame 3 from round 40 on). After each round build the port and run 200 frames.
+  (main(), 2026-12-23: the port hung at frame 3 from round 40 on). After each round build the port and run 200 frames, then 6000 with
+  `--no-kuseg`: a new site in its tally is a function that breaks on Windows (gen_t2.py `KUSEG_PARAMS`, STATUS 2026-12-23 (8)).
 - Port profile (docs/PORT.md §0.6): `build/port/tomba2 ... --interp-profile F.csv` (per interpreted pc: calls,
   instructions; inert without it), `bash tools/port_profile.sh DIR CARD.mcd [JOBS]` (69 standard runs),
   `python3 -I tools/port_hot.py DIR/*.csv` -> build/port_hot.csv + top per scope; `tools/workqueue.py PROGS --hot

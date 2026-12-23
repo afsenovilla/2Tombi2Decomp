@@ -939,9 +939,12 @@ struct-member form of a cast access, regswap `member` toggles every one)
   native-to-native direct call (func_80059D28 -> func_8005950C): use a game flag instead (0x800BF841 skips the
   player update). T2's walls: Tomba's speed is zeroed by the terrain probes and he is kept on the area's 2.5D
   plane (f_ProjectActorOntoAreaPlane); the debug overlay draws into the RGB copy of the frame, never into VRAM.
+- Newly matched functions run native in the port: one that is handed a masked (KUSEG) buffer works on Linux and reads
+  garbage on Windows. Run `build/port/tomba2 --frames 6000 --no-kuseg` after a round and read the tally (docs/PORT.md §0.2).
 - Port widescreen (2026-12-23, docs/PORT.md §0.7): the game culls on screen X with `(u16)sx < 320` and on cosines of the
   view cone; its packet buffers (0x14000 bytes) have no overflow check and Tomba's actor sits right behind them. Packet
-  pointers may be KSEG0 or masked: the interpreter must compare them in one form.
+  pointers may be KSEG0 or masked: the interpreter must compare them in one form
+  (`room_test`; a03 f_DrawTrolleyScreenTrail and a04 func_8013AD90 run there: if one ever runs as native C it needs the same).
 - PC launcher (2026-12-23, docs/PORT.md §0.2.1): `tools/port_launcher.py` + `tools/launcher_look.py` (Qt, adapted from
   Tombi-Decomp's); tests `QT_QPA_PLATFORM=offscreen python3 tools/test_port_launcher.py`; the exe comes from
   `.github/workflows/launcher-exe.yml` and goes into the zip with `LAUNCHER_EXE=FILE bash tools/port_win_package.sh

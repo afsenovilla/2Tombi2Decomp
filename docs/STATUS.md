@@ -11,6 +11,13 @@ in 4:3: A03's trolley trail and A04's func_8013AD90 were never drawn by the inte
 screen cull or a view cone in another form than gen_t2.py's patterns leaves things missing at the sides: look at the
 `widescreen` report line of gen_t2.py after a round.
 
+**Windows regression fixed**: f_DecompressPackedAreaImage, matched since the last Windows check, is handed its buffer in
+the KUSEG view (0x001F6000), which only Linux mirrors: under Wine the textures were missing (the first launcher zip has
+the bug). gen_t2.py `KUSEG_PARAMS`. After each matching round run the port ~6000 attract frames with `--no-kuseg`: the only
+sites allowed are f_InitializeCooperativeWorkerScheduler and a01 func_801267E8 (a null pointer of the game's own).
+Checked after round 42: the zip's exe under Wine against Linux, 16:9 attract (6000 frames) and New Game (5000), 4:3
+attract (4000): sampled frames identical.
+
 ## 2026-12-23 (7): the PC launcher
 
 The port has a launcher window like Tombi-Decomp's: tools/port_launcher.py (Qt, tests in tools/test_port_launcher.py, exe by .github/workflows/launcher-exe.yml, `LAUNCHER_EXE=` of tools/port_win_package.sh; docs/PORT.md §0.2.1).

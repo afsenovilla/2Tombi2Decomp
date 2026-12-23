@@ -344,6 +344,15 @@ def kuseg_field38(body):
     return re.sub(r"(?<![&\w])(\w+)->p38\b(?!\s*(?:=[^=]|\+\+|--|[-+*/|&^]=|==|!=))", r"((u8 *)port_kptr(\1->p38))", body)
 
 
+# Functions handed a buffer in its KUSEG view (the area image unpacker: 0x001F6000 on): these parameters go through
+# port_kptr on entry
+KUSEG_PARAMS = {"f_DecompressPackedAreaImage": ["dst", "src"]}
+def kuseg_params(name, body):
+    if name in KUSEG_PARAMS:
+        body, n = re.subn(r"\{", lambda m: "{ " + " ".join("%s = port_kptr(%s);" % (v, v) for v in KUSEG_PARAMS[name]), body, count=1)
+    return body
+
+
 def kuseg_link_stores(body):
     def sub(m):
         KUSEG_LINK_STORES[0] += 1
@@ -354,7 +363,8 @@ def kuseg_link_stores(body):
 WS_CULL_RE = re.compile(r"(\b\w+->x\d?|\bpt\[[^\]]*\]\.x|\*\s*\(u16 \*\)\s*\([^()]*\))\s*<\s*(?:0x140|320)(?![\w.])")
 WS_CONES = [("f_TestActorVisibilityAndQueueForRender", re.compile(r"(\br < )(8\d\d)\b")),
             ("f_TestEffectVisibility", re.compile(r"(\* )(856)\b")),
-            ("f_TestEvilPigCaptureActorVisible", re.compile(r"(< )(0x358)\b"))]
+            ("f_TestEvilPigCaptureActorVisible", re.compile(r"(< )(0x358)\b")),
+            ("f_IsBerryNutsFieldEntryInViewCone", re.compile(r"(\* )(0x368)\b"))]
 # the scrolling backdrop of 16-pixel tiles (one copy per area): first map column and the loop over the columns
 WS_TILES = [(re.compile(r"\bcol = x0 >> 4;"), "col = (x0 >> 4) - PORT_WS_TILES;"),
             (re.compile(r"for \(x = x0; x < x0 \+ 0x160;\)"), "for (x = x0 - 16 * PORT_WS_TILES; x < x0 + 0x160 + 16 * PORT_WS_TILES;)")]
@@ -402,6 +412,7 @@ def emit(items, syms, funcs, rename, drop, native, arity=None, forwarded=None, f
                 body = retail_func_ptrs(body, fptrs)
                 body = kuseg_link_stores(body)
                 body = kuseg_field38(body)
+                body = kuseg_params(name, body)
                 body = widescreen(name, body)
                 rk = ret_kind(head, name) if not re.search(r"\bstatic\b", head) else 0
                 if 1 <= rk <= 4:
