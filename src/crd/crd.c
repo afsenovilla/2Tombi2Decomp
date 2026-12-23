@@ -991,7 +991,79 @@ void func_8018C4B4(u8 *a0, s32 mode, s32 x, s32 y)
     }
 }
 
-INCLUDE_ASM("asm/crd/nonmatchings/crd", func_8018C790);
+typedef struct {
+    s16 x;
+    s16 y;
+    s16 w;
+    s16 h;
+} Rect_C790;
+extern char D_801003B8[];
+extern char D_8018A0DC[];
+extern char D_8018A0E4[];
+extern char D_8018A0F4[];
+extern char D_8018A0FC[];
+extern char D_8018A104[];
+extern char D_8018A10C[];
+extern char D_8018A110[];
+char *func_80078798();
+
+void func_8018C790(s32 x, s32 y, s32 mode, u8 *e)
+{
+    Rect_C790 r;
+    s32 col;
+    s32 c2;
+    s16 cnt;
+    s32 i;
+    u32 t;
+    u32 h;
+    s32 y8;
+
+    col = 0;
+    c2 = 0;
+    if (mode == 1) {
+        col = 6;
+    }
+    func_8009B0C0(D_801003B8, D_8018A0DC, e[0] + 1);
+    c2 = col;
+    func_80079374((s16)(x + 4), (s16)(y + 0xA), c2, D_801003B8, 5);
+    if (e[2] == 1) {
+        t = *(u32 *)(e + 0x34);
+        h = t / 108000;
+        func_8009B0C0(D_801003B8, D_8018A0E4, h % 1000, t / 1800 - h * 60, t / 30 - (t / 1800) * 60);
+        func_80079374((s16)(x + 0x18), (s16)(y + 2), c2, D_801003B8, 5);
+        func_8009B0C0(D_801003B8, D_8018A0F4, *(s32 *)(e + 0x38));
+        func_80079324((s16)(x + 0x18), (s16)(y + 0x14), c2, D_801003B8, 5);
+        func_80079324((s16)(x + 0xB0), (s16)y, c2, D_8018A0FC, 5);
+        func_8009B0C0(D_801003B8, D_8018A104, (u16)(*(u16 *)(e + 0x30) % 1000U), (u16)(*(u16 *)(e + 0x32) % 1000U));
+        y8 = y + 8;
+        func_80079324((s16)(x + 0xB0), (s16)y8, c2, D_801003B8, 5);
+        func_8018C4B4(e, mode, x, y);
+        if (e[0x27] != 0) {
+            DrawIcon_C4B4(0xDB, x + 0x70, y8, mode);
+            cnt = 0;
+            func_8009B0C0(D_801003B8, D_8018A10C, e[0x27]);
+            func_80079374((s16)(x + 0x7C), (s16)(y + 2), col, D_801003B8, 5);
+            for (i = 0; i < 8; i++) {
+                if ((e + i)[0x28] & 0x80) {
+                    cnt++;
+                }
+            }
+            if (cnt != 0) {
+                DrawIcon_C4B4(0x13D, x + 0x94, y + 8, mode);
+                func_8009B0C0(D_801003B8, D_8018A10C, cnt);
+                func_80079374((s16)(x + 0xA0), (s16)(y + 2), col, D_801003B8, 5);
+            }
+        }
+        func_80079324((s16)(x + 0x78), (s16)(y + 0x10), col, func_80078798(e[0x22], e[0x23]), 5);
+    } else {
+        func_80079374((s16)(x + 0x78), (s16)(y + 0xA), c2, D_8018A110, 5);
+    }
+    r.x = x;
+    r.y = y;
+    r.w = 0x108;
+    r.h = 0x20;
+    func_8005019C(&r, mode == 1 ? 0x60 : 0x40, 0, 5);
+}
 
 extern u8 *D_800A2854[];
 void func_8018CCCC(u8 *a)
