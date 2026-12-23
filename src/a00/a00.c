@@ -7440,7 +7440,158 @@ s32 f_SubmitOnePendingGoldenCrab(u8 *a) {
     return 0;
 }
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_UpdateWindmillExplosionDebris);
+typedef struct {
+    s16 x, z;
+} DebrisStart;
+typedef struct {
+    s16 x, z, r;
+} DebrisFall;
+extern DebrisStart D_801488C4[];
+extern DebrisFall D_801488D4[];
+
+void f_UpdateWindmillExplosionDebris(u8 *a) {
+    switch (a[6]) {
+    case 0:
+        func_80077B38(a, D_8014C808, 8);
+        H_f12c(a, 0x2E) = D_801488C4[a[3] - 0xA].x;
+        H_f12c(a, 0x36) = D_801488C4[a[3] - 0xA].z;
+        H_f12c(a, 0x32) = -0x9CE;
+        H_f12c(a, 0x5A) = 0;
+        a[6]++;
+        H_f12c(a, 0x40) = 0x32;
+        break;
+    case 1:
+        if (--H_f12c(a, 0x40) == 0) {
+            a[6]++;
+        }
+        switch (a[3] - 0xA) {
+        case 0:
+            H_f12c(a, 0x2E) -= 5;
+            H_f12c(a, 0x36) += 5;
+            break;
+        case 1:
+            H_f12c(a, 0x2E) -= 5;
+            H_f12c(a, 0x36) -= 5;
+            break;
+        case 2:
+            {
+                u16 t = D_1F80017C_0fe7;
+                H_f12c(a, 0x2E) += 5;
+                __asm__ volatile("");
+                H_f12c(a, 0x36) -= 5;
+                if (!(t & 7)) {
+                    func_80074590(0, 5, -0xF);
+                }
+            }
+            break;
+        case 3:
+            H_f12c(a, 0x2E) += 5;
+            H_f12c(a, 0x36) += 5;
+            break;
+        }
+        break;
+    case 2:
+        a[8] = 0xD8;
+        if (a[3] >= 0xC) {
+            H_f12c(a, 0x5A) = (H_f12c(a, 0x5A) - 0x80) & 0xFFF;
+            if (H_f12c(a, 0x5A) < 0xC00) {
+                H_f12c(a, 0x5A) = 0xC00;
+                a[6]++;
+                func_80077B38(a, D_8014C808, 0xC);
+            }
+        } else {
+            H_f12c(a, 0x5A) += 0x80;
+            if (H_f12c(a, 0x5A) > 0x400) {
+                H_f12c(a, 0x5A) = 0x400;
+                a[6]++;
+                func_80077B38(a, D_8014C808, 0xC);
+            }
+        }
+        break;
+    case 3:
+        if (a[3] == 0xA && !(D_1F80017C_0fe7 & 7)) {
+            func_80074590(0, 5, -0xF);
+        }
+        H_f12c(a, 0x32) -= 0x18;
+        if (D_800BF9DE == 7) {
+            func_80077B38(a, D_8014C808, 7);
+            H_f12c(a, 0x2E) = D_801488D4[a[3] - 0xA].x;
+            H_f12c(a, 0x36) = D_801488D4[a[3] - 0xA].z;
+            H_f12c(a, 0x5A) = D_801488D4[a[3] - 0xA].r;
+            H_f12c(a, 0x32) = -0x1340;
+            a[6]++;
+            H_f12c(a, 0x40) = 0x1E;
+        }
+        break;
+    case 4:
+        if (--H_f12c(a, 0x40) == 0) {
+            if (a[3] == 0xA) {
+                D_800BF9DE = 8;
+                func_80074590(0x8F, 5, 0);
+            }
+            H_f12c(a, 0x4A) = 0;
+            H_f12c(a, 0x40) = a[3] * 2 - 0xA;
+            a[6]++;
+        }
+        break;
+    case 5:
+        if (H_f12c(a, 0x40) != 0) {
+            H_f12c(a, 0x40)--;
+            break;
+        }
+        if (a[3] & 1) {
+            H_f12c(a, 0x5A) -= 0x10;
+        } else {
+            H_f12c(a, 0x5A) += 0x30;
+        }
+        H_f12c(a, 0x5A) &= 0xFFF;
+        H_f12c(a, 0x4A) += 0x100;
+        if (H_f12c(a, 0x4A) > 0x2E00) {
+            H_f12c(a, 0x4A) = 0x2E00;
+        }
+        *(s32 *)(a + 0x30) += H_f12c(a, 0x4A) << 8;
+        if (H_f12c(a, 0x32) > -0x9CE) {
+            H_f12c(a, 0x32) = -0x9CE;
+            switch (a[3] - 0xA) {
+            case 0:
+                H_f12c(a, 0x2E) -= 0x96;
+                H_f12c(a, 0x36) += 0x96;
+                break;
+            case 1:
+                H_f12c(a, 0x2E) -= 0x96;
+                H_f12c(a, 0x36) -= 0x96;
+                break;
+            case 2:
+                H_f12c(a, 0x2E) += 0x96;
+                H_f12c(a, 0x36) -= 0x96;
+                break;
+            case 3:
+                H_f12c(a, 0x2E) += 0x96;
+                H_f12c(a, 0x36) += 0x96;
+                break;
+            }
+            a[6]++;
+        }
+        break;
+    case 6:
+        if (D_800BF9DE == 0xC) {
+            a[6]++;
+        }
+        break;
+    case 7:
+        if (D_800BF9DE >= 0x10) {
+            a[4] = 3;
+        } else {
+            u8 *p = a + 0x2C;
+            H_f12c(a, 0x5A) = f_GetWindmillControllerBearing(p) + 0x20;
+            f_AdvanceWindmillCollapseEffectPoint((s16 *)p, 0, a[3] & 1);
+        }
+        break;
+    }
+    if (func_8007778C(a)) {
+        func_80077B5C(a);
+    }
+}
 
 void f_UpdateWindmillFallingActor(u8 *a) {
     u32 st = D_800BF9DE;
