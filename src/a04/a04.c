@@ -10208,7 +10208,187 @@ void f_UpdateGiantIceActor(void *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", func_80121FB8);
+#define B(p, o) (*(u8 *)((u8 *)(p) + (o)))
+extern u16 D_1F8001A2_7766;
+void func_8012C8AC(u8 *a, s32 k);
+s32 func_801322A8(void *arg0, s16 arg1, s32 arg2);
+
+void func_80121FB8(u8 *a)
+{
+    u8 x;
+    switch (a[4]) {
+    case 0:
+        if (func_80051B70(a, 0xC, 0x25) == 0) {
+            H(a, 0x84) = 0x78;
+            H(a, 0x82) = 0xF0;
+            H(a, 0x80) = 0x78;
+            H(a, 0x86) = 0xF0;
+            a[0] = 1;
+            a[4]++;
+            func_80041194(a, 0xF0 - H(a, 0x84), 0, 0);
+            H(a, 0x54) = 0;
+            H(a, 0x58) = 0;
+            a[0x29] = 0;
+            a[0x5F] = 0;
+            a[0x5E] = 0;
+            a[0xBF] = 0;
+        }
+        break;
+    case 1:
+        switch (a[5]) {
+        case 0:
+            if (func_8007778C(a) != 0 && (a[0x5E] & 8)) {
+                H(a, 0x40) = 0x14;
+                a[5]++;
+            }
+            break;
+        case 1:
+            func_80077EBC(a);
+            a[1] = 1;
+            switch (a[6]) {
+            case 0:
+                if (a[0x5E] & 8) {
+                    if (--H(a, 0x40) == 0) {
+                        func_8006CBA8(a + 0x2C);
+                        {
+                            u8 *p = (u8 *)&D_800BF808;
+                            p[0x39] = 1;
+                            p[1] = 1;
+                        }
+                        func_8006E1C0(8);
+                        H(a, 0x44) = 0xA00;
+                        a[6]++;
+                    }
+                } else {
+                    a[5]--;
+                }
+                break;
+            case 1:
+                H(a, 0x58) += H(a, 0x44) >> 5;
+                func_80041A1C(a, 0);
+                func_80041AC0(a);
+                func_8012C8AC(a, 1);
+                x = a[0x29];
+                if (x == 0) {
+                    H(a, 0x32) += 0x10;
+                    if ((a[0x29] = func_801322A8(a, 0, (s16)(UH(a, 0x86) - UH(a, 0x84)))) != 0) {
+                        a[0x29] = 0x81;
+                        func_80049674(a);
+                        H(a, 0x62) = D_1F8001A2_7766;
+                    }
+                }
+                if (a[0x29] == 0) {
+                    H(a, 0x4A) = 0x400;
+                    a[0xBF] = 2;
+                    a[6]++;
+                    H(a, 0x42) = H(a, 0x44);
+                }
+                func_8006CBA8(a + 0x2C);
+                {
+                s16 *c = (s16 *)D_1F8000D0;
+                c[3] += 10;
+                if (c[3] >= -0x1964) {
+                    c[3] = -0x1964;
+                }
+                }
+                break;
+            case 2:
+                H(a, 0x58) += H(a, 0x42) >> 5;
+                H(a, 0x44) -= 0x80;
+                if (H(a, 0x44) < 0) {
+                    H(a, 0x44) = 0;
+                }
+                func_80041A1C(a, 1);
+                func_80041AC0(a);
+                H(a, 0x4A) += 0x360;
+                if (H(a, 0x4A) > 0x3800) {
+                    H(a, 0x4A) = 0x3800;
+                }
+                W(a, 0x30) += H(a, 0x4A) << 8;
+                if (H(a, 0x32) >= -0x16A7) {
+                    a[0] = 2;
+                    a[4] = 2;
+                    a[5] = 3;
+                    H(a, 0x44) = 0;
+                }
+                func_8006CBA8(a + 0x2C);
+                {
+                s16 *c = (s16 *)D_1F8000D0;
+                if (c[3] < H(a, 0x32)) {
+                    c[3] += H(a, 0x4A) >> 10;
+                    if (c[3] >= -0x1964) {
+                        c[3] = -0x1964;
+                    }
+                }
+                }
+                break;
+            }
+            break;
+        }
+        if (a[1] != 0) {
+            func_800517F8(a);
+        }
+        a[0x5E] = 0;
+        a[0x29] = 0;
+        a[0x5F] = 0;
+        break;
+    case 2:
+        {
+        s16 *c = (s16 *)D_1F8000D0;
+        if (c[3] < H(a, 0x32)) {
+            c[3] += H(a, 0x4A) >> 9;
+            if (c[3] >= -0x1964) {
+                c[3] = -0x1964;
+            }
+        }
+        }
+        switch (a[5]) {
+        case 0:
+            func_8006CBA8(a + 0x2C);
+            a[5]++;
+            if (func_8007778C(a) != 0) {
+                func_800517F8(a);
+            }
+            break;
+        case 1:
+            H(a, 0x58) += H(a, 0x42) >> 5;
+            H(a, 0x4A) += 0x360;
+            if (H(a, 0x4A) > 0x3800) {
+                H(a, 0x4A) = 0x3800;
+            }
+            W(a, 0x30) += H(a, 0x4A) << 8;
+            if (H(a, 0x32) >= -0x16A7) {
+                H(a, 0x40) = 0x3C;
+                a[5]++;
+            }
+            if (func_8007778C(a) != 0) {
+                func_800517F8(a);
+            }
+            break;
+        case 2:
+            if (--H(a, 0x40) == 0) {
+                a[5]++;
+            }
+            break;
+        case 3:
+            {
+                u8 *p = (u8 *)&D_800BF808;
+                u8 *q = (u8 *)&D_800BF870;
+                p[0x39] = 0;
+                p[1] = 0;
+                D_1F800137_104c = 0;
+                q[0x19C] |= 0x80;
+            }
+            func_8006E1E4();
+            a[4] = 3;
+            break;
+        }
+        break;
+    case 3:
+        func_8007A624(a);
+        break;
+    }
+}
 
 typedef struct { s16 pad0, a, pad1, b, pad2, c; } V251;
 #define UH(p,o) (*(u16 *)((u8 *)(p) + (o)))
@@ -10851,7 +11031,6 @@ s32 func_80124148(void) {
 
 #define WW(p, o) (*(s32 *)((u8 *)(p) + (o)))
 extern u8 D_80143DC0[];
-extern u16 D_1F8001A2_7766;
 extern u8 D_80144F14[];
 void func_8012415C(u8 *a) {
     u8 *p = a + 0x60;
