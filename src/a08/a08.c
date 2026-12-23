@@ -5274,7 +5274,73 @@ INCLUDE_ASM("asm/a08/nonmatchings/a08", func_801187F4);
 
 INCLUDE_ASM("asm/a08/nonmatchings/a08", func_80118CC4);
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_8011920C);
+typedef struct { u8 b[4]; } C4;
+typedef struct { SV_7a9b v[4]; } V4;
+typedef struct { s32 w[3]; } X3;
+#define LDV0(r0) __asm__ volatile("lwc2	$0, 0( %0 );" "lwc2	$1, 4( %0 )" : : "r"(r0))
+extern C4 D_80109A70;
+extern V4 D_80109A74;
+extern X3 D_80109A94;
+extern C3 D_80109AA0;
+extern u8 D_8014464C[];
+
+void func_8011920C(u8 *a)
+{
+    u8 *s = a + 0x50;
+    s32 *p90 = &D_1F800090_3460;
+    s32 *p84 = &D_1F800084;
+    s32 *p88 = &D_1F800088;
+    C4 col = D_80109A70;
+    V4 v = D_80109A74;
+    SV_7a9b w[3];
+
+    gte_ldfcdir(0, 0, 0);
+    *p90 = H(s, 2);
+    func_800321D8(&v.v[0], &col, &v.v[1]);
+    func_80027768(D_8014464C, 0, -0x64, 0);
+    func_800321D8(&v.v[2], &col, &v.v[3]);
+    func_80027768(D_8014464C, 0, -0x64, 0);
+    {
+        X3 x = D_80109A94;
+        C3 c = D_80109AA0;
+        s32 t;
+
+        x.w[0] = x.w[1] = W_d1fb(s, 4);
+        t = H(s, 0xC);
+        if (t >= 0x1000) {
+            t = 0x1000;
+        }
+        w[0].vx = (t * 150) / 4096 + 0x3B2F;
+        w[0].vy = -0x250C;
+        w[0].vz = (t * 300) / 4096 + 0x1DCF;
+        w[1].vx = 0x37AD;
+        w[1].vy = -0x2370;
+        w[1].vz = 0x1E7A;
+        func_80029664(w, 2, &x, &c);
+        func_800329E0(6);
+        LDV0(w);
+        if (func_800317CC(0) == 0) {
+            { s32 u = W_d1fb(s, 8); *p88 = *p84; func_8002E680(0, 0xF, u, 0x28); }
+        }
+        x.w[0] = x.w[1] = W_d1fb(s, 0x10);
+        t = H(s, 0x18);
+        if (t >= 0x1000) {
+            t = 0x1000;
+        }
+        w[0].vx = (t * -150) / 4096 + 0x3D10;
+        w[0].vy = -0x250C;
+        w[0].vz = (t * -300) / 4096 + 0x21A0;
+        w[1].vx = 0x3A4E;
+        w[1].vy = -0x2370;
+        w[1].vz = 0x23DE;
+        func_80029664(w, 2, &x, &c);
+        func_800329E0(6);
+        LDV0(w);
+        if (func_800317CC(0) == 0) {
+            { s32 u = W_d1fb(s, 0x14); *p88 = *p84; func_8002E680(0, 0xF, u, 0x28); }
+        }
+    }
+}
 
 typedef struct { s16 x, y, z, pad; } SVecL;
 extern u8 D_8009D5FC[];
