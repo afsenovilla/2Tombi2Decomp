@@ -19543,7 +19543,186 @@ void func_80132F5C(void) {
     }
 }
 
-INCLUDE_ASM("asm/a01/nonmatchings/a01", func_80132FD0);
+extern u16 D_1F8000E2;
+void func_8012D9E8();
+
+void func_80132FD0(u8 *a) {
+    u8 *b = a + 0x60;
+    s32 y;
+    s32 x;
+    s32 v;
+    u8 t;
+
+    switch (a[4]) {
+    case 0:
+        a[0xB] = 0x20;
+        W(a, 0x18) = (s32)func_8012D9E8;
+        H(a, 0x80) = 0x46;
+        H(a, 0x82) = 0x8C;
+        a[0] = 2;
+        a[4] = 1;
+        a[5] = 0;
+        a[6] = 0;
+        a[7] = 0;
+        H(a, 0x40) = 0;
+        H(a, 0x42) = 0;
+        a[0x29] = 0;
+        H(a, 0x44) = 0;
+    case 1:
+        switch (a[5]) {
+        case 0:
+            t = a[7];
+            a[7] += 0xFF;
+            if (t == 0) {
+                a[5] = 1;
+                a[0] = 1;
+            }
+            break;
+        case 1:
+            H(a, 0x42) += 0xC;
+            if (H(a, 0x42) >= 0x100) {
+                H(a, 0x42) = 0x100;
+                a[5] = 2;
+                a[7] = 0x28;
+            }
+            break;
+        case 2:
+            a[7] += 0xFF;
+            break;
+        case 3:
+            H(a, 0x42) -= 0xC;
+            if (H(a, 0x42) <= 0) {
+                H(a, 0x42) = 0;
+                a[5] = 0;
+                a[7] = 0x28;
+            }
+            break;
+        case 0x20:
+            H(a, 0x42) -= 0xC;
+            if (H(a, 0x42) <= 0) {
+                H(a, 0x42) = 0;
+                a[5]++;
+            }
+            break;
+        case 0x21:
+            a[4] = 3;
+            break;
+        }
+        H(a, 0x40) += 0x100;
+        if (H(a, 0x40) >= 0x600) {
+            H(a, 0x40) -= 0x600;
+        }
+        if (a[3] == 7 && (D_800BFA06 & 8) && H(a, 0x42) < 0x180) {
+            H(a, 0x42) += 4;
+        }
+        y = H(a, 0x42) * 24;
+        x = H(a, 0x42) * 704;
+        H(b, 8) = H(b, 0xC) = y / 32;
+        if (H(b, 8) < 0x1000) {
+            H(b, 8) = H(b, 0xC) = 0x1000;
+        }
+        do {
+        switch (a[3]) {
+        case 0:
+        case 1:
+        case 2:
+        case 3:
+        case 5:
+        case 7:
+            H(b, 0xA) = x / 32;
+            break;
+        case 4:
+            H(b, 0xA) = x / 45;
+            break;
+        case 8:
+            H(b, 0xA) = -x / 45;
+            break;
+        case 6:
+            H(b, 0xA) = x / 45;
+            break;
+        case 9:
+            H(b, 0xA) = x / 32;
+            break;
+        }
+        } while (0);
+        H(b, 0) = U(a, 0x2E);
+        H(b, 4) = U(a, 0x36);
+        switch (a[3]) {
+        case 4:
+            H(b, 2) = U(a, 0x32) - (H(a, 0x42) * 504) / 256;
+            break;
+        case 8:
+            H(b, 2) = U(a, 0x32) + (H(a, 0x42) * 504) / 256;
+            break;
+        case 6:
+            H(b, 2) = U(a, 0x32) - (H(a, 0x42) * 504) / 256;
+            break;
+        case 0:
+        case 1:
+        case 2:
+        case 3:
+        case 5:
+        case 7:
+        case 9:
+            H(b, 2) = U(a, 0x32) - (H(a, 0x42) * 896) / 256;
+            break;
+        }
+        H(b, 0x10) = H(a, 0x42) * 16;
+        if (a[3] != 8) {
+            H(a, 0x84) = H(a, 0x86) = U(a, 0x32) - U(b, 2) + 0xC8;
+        } else {
+            s32 t;
+            H(a, 0x84) = 0;
+            t = H(a, 0x32) - H(b, 2);
+            t = abs(t);
+            H(a, 0x86) = t + 0xC8;
+        }
+        H(a, 0x80) = 0x64;
+        H(a, 0x82) = 0xC8;
+        H(a, 0x54) = 0;
+        H(a, 0x56) = -D_1F8000F2;
+        H(a, 0x58) = 0;
+        if (a[0x29] != 0) {
+            switch (func_8009A450() & 3) {
+            case 0:
+                v = 0x20;
+                break;
+            case 1:
+                v = 0x18;
+                break;
+            case 2:
+                v = 0x40;
+                break;
+            default:
+                v = 0x10;
+                break;
+            }
+            H(a, 0x44) += v;
+            if (H(a, 0x44) > 0x1000) {
+                H(a, 0x44) = 0x1000;
+            }
+        } else {
+            H(a, 0x44) -= 0x10;
+            if (H(a, 0x44) < 0) {
+                H(a, 0x44) = 0;
+            }
+        }
+        func_8007703C(a);
+        a[0x29] = 0;
+        break;
+    case 2:
+        if (a[5] == 0x80) {
+            a[5] = 0x20;
+            a[0] = 2;
+            a[4] = 1;
+            func_800778E4(a, (s16)(D_1F8000E2 - U(a, 0x32)));
+            break;
+        }
+    case 3:
+        func_8007A624(a);
+        break;
+    }
+}
 
 void func_80132FD0();
 extern s16 D_80138AF0[][3];
