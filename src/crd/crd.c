@@ -1101,7 +1101,136 @@ void func_8018CCCC(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/crd/nonmatchings/crd", func_8018CE40);
+typedef struct { s16 x, y, w, h; } Rect_CE40;
+typedef struct { u8 b0; u8 b1; s16 h2; s32 pad; s16 x, y, w, h; } Prim_CE40;
+typedef struct { u8 pad[0x52]; u8 sel; u8 x53; s16 x54; s16 x56; s16 x58; } CrdMenu_CE40;
+extern u32 *D_800BF544;
+extern u32 *D_800ED8C8;
+extern u8 D_1F800135;
+extern CrdMenu_CE40 D_800BF498_0e58;
+extern s32 D_800174AC[];
+extern s32 D_800174B0[];
+
+void func_8018CE40(u8 *a)
+{
+    Rect_CE40 r;
+    Prim_CE40 pr;
+    Prim_CE40 *pp;
+    u32 *p;
+    u32 *ot;
+    s16 *m;
+    s32 n;
+    u8 *e;
+    s16 x;
+    u8 *d;
+    u8 sel;
+    s32 t;
+    Prim_CE40 *pp_f;
+
+    r.w = 0x140;
+    r.h = 0xF0;
+    p = D_800BF544;
+    r.x = 0;
+    D_800BF544 = p + 3;
+    r.y = D_1F800135 << 8;
+    func_80081CF8(p, &r);
+    ot = D_800ED8C8;
+    *p = ot[5] | 0x02000000;
+    ot[5] = (u32)p;
+    m = *(s16 **)(a + 8);
+    __asm__ volatile("");
+    if (*(s16 *)(a + 0x56) != 0) {
+        ++*(s16 *)(a + 0x58);
+        if (*(s16 *)(a + 0x58) >= 9) {
+            *(s16 *)(a + 0x58) = 8;
+        }
+        if (*(s16 *)(a + 0x56) < *(s16 *)(a + 0x54)) {
+            *(s16 *)(a + 0x56) += *(u16 *)(a + 0x58);
+            if (*(s16 *)(a + 0x56) >= *(s16 *)(a + 0x54)) {
+                a[0x47]--;
+                if ((D_800ECF54 & 0x10) && a[0x47] != 0) {
+                    func_80074590(0x15, 0, 0);
+                    D_800BF498_0e58.sel = a[0x47] - 1;
+                    D_800BF498_0e58.x56 = 0x20;
+                    D_800BF498_0e58.x54 = 0x50;
+                } else {
+                    goto zero;
+                }
+            }
+        } else {
+            *(s16 *)(a + 0x56) -= *(u16 *)(a + 0x58);
+            if (*(s16 *)(a + 0x54) >= *(s16 *)(a + 0x56)) {
+                a[0x47]++;
+                if ((D_800ECF54 & 0x40) && a[0x47] < m[0] - 1) {
+                    func_80074590(0x15, 0, 0);
+                    D_800BF498_0e58.sel = a[0x47];
+                    D_800BF498_0e58.x56 = 0x50;
+                    D_800BF498_0e58.x54 = 0x20;
+                } else {
+                zero:
+                    *(s16 *)(a + 0x54) = 0;
+                    *(s16 *)(a + 0x56) = 0;
+                }
+            }
+        }
+    }
+    if (*(s16 *)(a + 0x56) != 0) {
+        n = m[0] - a[0x52];
+        e = (u8 *)m + (a[0x52] * 0x3C + 4);
+        x = *(s16 *)(a + 0x56);
+        if (n >= 4) {
+            n = 4;
+        }
+    } else {
+        n = m[0] - a[0x47];
+        e = (u8 *)m + (a[0x47] * 0x3C + 4);
+        x = 0x50;
+        if (n >= 3) {
+            n = 3;
+        }
+    }
+    while (--n != -1) {
+        sel = 1;
+        if (*(s16 *)(a + 0x56) == 0) {
+            sel = e != (u8 *)m + (a[0x47] * 0x3C + 4);
+        }
+        func_8018C790(0x20, x, sel, e);
+        e += 0x3C;
+        x += 0x30;
+    }
+    r.x = 0x18;
+    r.w = 0x118;
+    r.h = 0x8D;
+    p = D_800BF544;
+    D_800BF544 = p + 3;
+    r.y = (D_1F800135 << 8) + 0x4B;
+    func_80081CF8(p, &r);
+    ot = D_800ED8C8;
+    *p = ot[5] | 0x02000000;
+    ot[5] = (u32)p;
+    if (a[0x47] != 0) {
+        pr.b1 = 5;
+        pp = &pr;
+        pr.b0 = 0;
+        pr.h2 = 0;
+        pr.h = 0;
+        pr.w = 0;
+        pp->x = 0xE;
+        pp->y = 0x62;
+        func_8007E6DC(&pr.x, D_800174AC[0], D_800ECF58, pp);
+    }
+    if (m[0] - a[0x47] >= 2) {
+        pr.b1 = 5;
+        pp_f = &pr;
+        pr.b0 = 0;
+        pr.h2 = 0;
+        pr.h = 0;
+        pr.w = 0;
+        pp_f->x = 0xE;
+        pp_f->y = 0xC2;
+        func_8007E6DC(&pr.x, D_800174B0[0], D_800ECF58, pp_f);
+    }
+}
 
 extern u8 D_8018A114[];
 static inline void crd_measure(u8 *s, s32 *w, s32 *n)
