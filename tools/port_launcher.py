@@ -1,25 +1,27 @@
 #!/usr/bin/env python3
 """Launcher of the native port (tomba2-launcher.exe, docs/PORT.md "The launcher"): a window to pick the player's own
-disc image, set the picture, the keyboard, the memory cards and the debug menu, and play.  Qt (PySide6), the design of
-Tombi-Decomp's tools/port_launcher.py (MIT, same author).  No game data is bundled: tomba2 reads the disc image
+disc image, set the picture, the keyboard, the memory cards and the debug menu, and play.  Qt (PySide6), after
+Tombi-Decomp's tools/port_launcher.py (MIT, same author), with the look of Tomba! 2's own pause menu (launcher_look.py).  No game data is bundled: tomba2 reads the disc image
 itself; the launcher only checks it (the serial in SYSTEM.CNF and the SHA-1 of MAIN.EXE) and builds the command line.
 
   python3 tools/port_launcher.py                    # from a checkout: runs build/port/tomba2 (Windows: build/port-win/tomba2.exe)
   python3 tools/port_launcher.py --write-ico F.ico  # the icon, for PyInstaller (.github/workflows/launcher-exe.yml)
+  python3 tools/port_launcher.py --set-exe-icon EXE DISC   # the exe's icon from the disc (tools/port_win_package.sh)
 
 Settings: tomba2-launcher.json next to the exe (%APPDATA%\\Tomba2-port when that folder is not writable, ~/.config/
 tomba2-port from a checkout); the .ini of the first, plain Win32 launcher is read once, so its disc is kept."""
 import hashlib, json, os, re, shlex, shutil, struct, subprocess, sys, threading, time
 
 try:
-    from PySide6.QtCore import Qt, QEvent, QSize, QTimer, QUrl
+    from PySide6.QtCore import Qt, QEvent, QTimer, QUrl
     from PySide6.QtGui import QDesktopServices, QFont, QFontDatabase, QFontMetricsF, QGuiApplication
     from PySide6.QtWidgets import QApplication, QButtonGroup, QCheckBox, QComboBox, QFileDialog, QFrame, QGridLayout, \
-        QLabel, QLineEdit, QMainWindow, QMessageBox, QPlainTextEdit, QProgressBar, QPushButton, QScrollArea, \
-        QSizePolicy, QStackedWidget, QStyleFactory, QVBoxLayout, QWidget
+        QHBoxLayout, QLabel, QLineEdit, QMainWindow, QMessageBox, QPlainTextEdit, QProgressBar, QPushButton, QScrollArea, \
+        QStackedWidget, QStyleFactory, QVBoxLayout, QWidget
 except ImportError as _e:
     sys.exit("tomba2 launcher: PySide6 is needed (pip install PySide6-Essentials): %s" % _e)
 
+import launcher_art as A
 import launcher_look as L
 from launcher_look import hbox, wrap_label
 
@@ -37,12 +39,17 @@ DEFAULT_KEYS = {"up": "Up", "down": "Down", "left": "Left", "right": "Right", "c
                 "triangle": "S", "l1": "Q", "r1": "W", "l2": "A", "r2": "E", "start": "Return", "select": "Backspace"}
 DEFAULTS = {"language": "en", "disc": "", "save_dir": "", "scale": 3, "fullscreen": False, "renderer": "",
             "linear": False, "debug_menu": False, "noclip": False, "options": "", "keys": DEFAULT_KEYS}
-PAGES = [("play", "▶"), ("gfx", "▣"), ("controls", "✛"), ("debug", "✦"), ("log", "☰")]
+PAGES = ["play", "gfx", "controls", "debug", "log"]
 
 TEXT = {
     "en": {
         "title": "Tomba! 2 (PC port)", "nav.play": "Play", "nav.gfx": "Graphics", "nav.controls": "Controls",
-        "nav.debug": "Debug menu", "nav.log": "Log", "uilang": "Launcher language",
+        "nav.debug": "Debug", "nav.log": "Log", "uilang": "Launcher language",
+        "help.play": "Pick your disc and press Play. Your saved games are here too.",
+        "help.gfx": "How big the game window is and how the picture looks.",
+        "help.controls": "Choose the keys. A controller works as it is.",
+        "help.debug": "For tests: walk through walls, fly, go to any area...",
+        "help.log": "What the game said the last time. Copy it if something goes wrong.",
         "c.disc": "Your game", "l.disc": "Your own disc image of Tomba! 2 USA (SCUS-94454): .cue, .bin, .img or .iso. "
         "You can also drop the file on this window. A .bin / .cue is best: an .iso has no music or voices.",
         "b.browse": "Browse…", "b.play": "Play", "b.stop": "Close the game", "b.copylog": "Copy log",
@@ -88,7 +95,12 @@ TEXT = {
     },
     "es": {
         "title": "Tombi! 2 (port para PC)", "nav.play": "Jugar", "nav.gfx": "Gráficos", "nav.controls": "Controles",
-        "nav.debug": "Menú de depuración", "nav.log": "Registro", "uilang": "Idioma del launcher",
+        "nav.debug": "Debug", "nav.log": "Registro", "uilang": "Idioma del launcher",
+        "help.play": "Elige tu disco y pulsa Jugar. Aquí también están tus partidas guardadas.",
+        "help.gfx": "El tamaño de la ventana del juego y cómo se ve la imagen.",
+        "help.controls": "Elige las teclas. El mando funciona sin tocar nada.",
+        "help.debug": "Para pruebas: atravesar paredes, volar, ir a cualquier zona...",
+        "help.log": "Lo que dijo el juego la última vez. Cópialo si algo falla.",
         "c.disc": "Tu juego", "l.disc": "La imagen de tu propio disco de Tomba! 2 USA (SCUS-94454): .cue, .bin, .img o .iso. "
         "También puedes soltar el archivo en esta ventana. Mejor .bin / .cue: un .iso no tiene música ni voces.",
         "b.browse": "Elegir…", "b.play": "Jugar", "b.stop": "Cerrar el juego", "b.copylog": "Copiar registro",
@@ -209,59 +221,28 @@ def save_settings(base, s):
 
 
 # ---------------------------------------------------------------------------------------------- disc and cards
-def bin_of_cue(path):
-    """The first FILE of a .cue (next to it); any other path as is."""
-    if not path.lower().endswith(".cue"):
-        return path
-    with open(path, encoding="utf-8", errors="replace") as f:
-        m = re.search(r'^\s*FILE\s+(?:"([^"]+)"|(\S+))', f.read(1 << 16), re.M | re.I)
-    if not m:
-        raise ValueError("no FILE line in the .cue")
-    return os.path.join(os.path.dirname(path), m.group(1) or m.group(2))
-
-
 def read_disc(path):
-    """(state, detail) of a disc image.  States: ok, iso (ok, but without XA audio), other (detail: its serial),
-    modified, notdisc (detail: why)."""
+    """(state, detail, sprites) of a disc image.  States: ok, iso (ok, but without XA audio), other (detail: its serial),
+    modified, notdisc (detail: why).  sprites: what the window shows from the disc (launcher_look.SPRITES), or {}."""
     try:
-        with open(bin_of_cue(path), "rb") as f:
-            for ss, uo in ((2352, 24), (2352, 16), (2048, 0)):
-                f.seek(16 * ss + uo)
-                pvd = f.read(2048)
-                if pvd[1:6] == b"CD001":
-                    break
-            else:
-                return "notdisc", "no ISO9660 file system"
-
-            def data(lba, size):
-                out = b""
-                for i in range((size + 2047) // 2048):
-                    f.seek((lba + i) * ss + uo)
-                    out += f.read(2048)
-                return out[:size]
-            lba, size = struct.unpack("<I", pvd[158:162])[0], struct.unpack("<I", pvd[166:170])[0]
-            d, i, files = data(lba, min(size, 1 << 18)), 0, {}
-            while i < len(d):
-                n = d[i]
-                if n == 0:
-                    i = (i // 2048 + 1) * 2048
-                    continue
-                name = d[i + 33:i + 33 + d[i + 32]].decode("ascii", "replace").split(";")[0].upper()
-                files[name] = struct.unpack("<I", d[i + 2:i + 6])[0], struct.unpack("<I", d[i + 10:i + 14])[0]
-                i += n
-            if "SYSTEM.CNF" not in files:
-                return "notdisc", "no SYSTEM.CNF"
-            cnf = data(files["SYSTEM.CNF"][0], min(files["SYSTEM.CNF"][1], 4096)).decode("ascii", "replace")
-            m = re.search(r"([A-Z]{4})[_-](\d{3})\.?(\d{2})", cnf.upper())
+        with A.Disc(path) as d:
+            if "SYSTEM.CNF" not in d.root:
+                return "notdisc", "no SYSTEM.CNF", {}
+            m = re.search(r"([A-Z]{4})[_-](\d{3})\.?(\d{2})", d.file("SYSTEM.CNF", 4096).decode("ascii", "replace").upper())
             serial = "%s-%s%s" % m.groups() if m else "?"
             if serial not in SERIALS:
-                return "other", serial
-            if "MAIN.EXE" not in files or files["MAIN.EXE"][1] > 8 << 20 or \
-                    hashlib.sha1(data(*files["MAIN.EXE"])).hexdigest() != MAIN_SHA1:
-                return "modified", serial
-            return ("ok" if ss == 2352 else "iso"), serial
-    except (OSError, ValueError, struct.error, IndexError) as e:
-        return "notdisc", str(e)
+                return "other", serial, {}
+            exe = d.file("MAIN.EXE", 8 << 20) if "MAIN.EXE" in d.root else b""
+            if hashlib.sha1(exe).hexdigest() != MAIN_SHA1:
+                return "modified", serial, {}
+            try:
+                art = A.MenuArt(d, exe)
+                sprites = {n: art.sprite(i, quad) for n, (i, quad) in L.SPRITES.items()}
+            except (ValueError, KeyError, IndexError, struct.error):
+                sprites = {}             # only decoration
+            return ("ok" if d.ss == 2352 else "iso"), serial, sprites
+    except (OSError, ValueError, KeyError, struct.error, IndexError) as e:
+        return "notdisc", str(e), {}
 
 
 def read_card(path):
@@ -353,7 +334,6 @@ class App(QMainWindow):
         QApplication.instance().installEventFilter(self.wheel_guard)
         self.timer = QTimer(self)
         self.timer.timeout.connect(self.poll)
-        self.setWindowIcon(L.window_icon())
         self.setAcceptDrops(True)
         w, h = 1010, 720
         if QGuiApplication.primaryScreen():
@@ -361,19 +341,14 @@ class App(QMainWindow):
             w, h = min(w, r.width()), min(h, r.height() - 40)
         self.resize(w, h)
         self.setMinimumSize(min(w, 860), min(h, 560))
-        self.apply_theme()
-        QGuiApplication.styleHints().colorSchemeChanged.connect(lambda *_: (self.apply_theme(), self.build()))
+        self.setPalette(L.launcher_palette())
+        self.setStyleSheet(L.launcher_qss())
         self.build()
         self.check_disc()
 
     def tr_(self, key, *args):
         t = TEXT[self.s["language"]].get(key) or TEXT["en"].get(key) or key
         return t.format(*args) if args else t
-
-    def apply_theme(self):
-        name = L.theme_name()
-        self.setPalette(L.launcher_palette(L.THEMES[name]))
-        self.setStyleSheet(L.launcher_qss(L.THEMES[name], name))
 
     def saves_dir(self):
         return self.s["save_dir"] or os.path.join(self.base, "saves")
@@ -389,13 +364,17 @@ class App(QMainWindow):
     # ---- building blocks
     def card(self, lay, title):
         fr = QFrame()
-        fr.setObjectName("card")
         v = QVBoxLayout(fr)
-        v.setContentsMargins(20, 16, 20, 18)
+        v.setContentsMargins(0, 0, 0, 0)
         v.setSpacing(8)
         t = QLabel(title)
         t.setObjectName("cardTitle")
+        t.setStyleSheet("color: %s;" % self.tab_color)
         v.addWidget(t)
+        line = QFrame()
+        line.setFixedHeight(2)
+        line.setStyleSheet("background: %s;" % self.tab_color)
+        v.addWidget(line)
         lay.addWidget(fr)
         return v
 
@@ -407,12 +386,10 @@ class App(QMainWindow):
         body = QWidget()
         body.setObjectName("scrollBody")
         lay = QVBoxLayout(body)
-        lay.setContentsMargins(28, 22, 28, 22)
-        lay.setSpacing(14)
-        t = QLabel(self.tr_("nav." + name))
-        t.setObjectName("pageTitle")
-        lay.addWidget(t)
+        lay.setContentsMargins(20, 14, 20, 14)
+        lay.setSpacing(22)
         area.setWidget(body)
+        self.tab_color = L.TABS[name]
         self.stack.addWidget(area)
         self.pages[name] = area
         return lay
@@ -422,6 +399,9 @@ class App(QMainWindow):
         self.stack.setCurrentWidget(self.pages[name])
         for n, b in self.nav.items():
             b.setChecked(n == name)
+        self.shell.color = L.TABS[name]
+        self.shell.update()
+        self.help.setText(self.tr_("help." + name))
 
     def check(self, key, text):
         cb = QCheckBox(text)
@@ -443,62 +423,55 @@ class App(QMainWindow):
         lay.addStretch(1)
         return w
 
+    @staticmethod
+    def pad_picture(b):
+        lb = QLabel()
+        lb.setPixmap(L.pixel_scaled(L.ART[b], 24))
+        return lb
+
     def button(self, text, fn):
         b = QPushButton(text)
         b.clicked.connect(lambda _=False: fn())
         return b
 
-    # ---- the window (built again when the language or the theme changes)
+    # ---- the window (built again when the language changes)
     def build(self):
         old = self.centralWidget()
+        self.setWindowIcon(L.window_icon())
         self.setWindowTitle(self.tr_("title"))
-        root = QWidget()
-        root.setObjectName("root")
-        grid = QGridLayout(root)
-        grid.setContentsMargins(0, 0, 0, 0)
-        grid.setSpacing(0)
-        side = QFrame()
-        side.setObjectName("sidebar")
-        side.setFixedWidth(236)
-        sl = QVBoxLayout(side)
-        sl.setContentsMargins(12, 18, 12, 14)
-        sl.setSpacing(2)
-        logo = QLabel()
-        logo.setPixmap(L.window_icon().pixmap(QSize(36, 36)))
-        name = QLabel("Tombi! 2" if self.s["language"] == "es" else "Tomba! 2")
-        name.setObjectName("appName")
-        sl.addWidget(hbox(logo, name, None, spacing=10, margins=(6, 0, 0, 0))[0])
-        sl.addSpacing(16)
+        root = self.shell = L.Shell()
+        v = QVBoxLayout(root)
+        v.setContentsMargins(30, 0, 30, 12)
+        v.setSpacing(0)
+        tabs, tl = hbox(spacing=0, margins=(0, 0, 0, 0))
         self.nav, self.pages = {}, {}
-        for n, glyph in PAGES:
-            b = QPushButton("%s   %s" % (glyph, self.tr_("nav." + n)))
-            b.setObjectName("nav")
-            b.setCheckable(True)
-            b.setCursor(Qt.PointingHandCursor)
-            b.setFocusPolicy(Qt.NoFocus)
+        for n in PAGES:
+            b = L.Tab(n, self.tr_("nav." + n))
             b.clicked.connect(lambda _=False, n=n: self.show_page(n))
-            sl.addWidget(b)
+            tl.addWidget(b)
             self.nav[n] = b
-        sl.addStretch(1)
-        cap = QLabel(self.tr_("uilang"))
-        cap.setObjectName("sideCaption")
-        sl.addWidget(cap)
+        v.addWidget(tabs)
+        self.summary = QLabel()
+        self.summary.setObjectName("strip")
         cb = QComboBox()
+        cb.setObjectName("lang")
+        cb.setToolTip(self.tr_("uilang"))
         cb.addItems(list(LANGS.values()))
         cb.setCurrentIndex(list(LANGS).index(self.s["language"]))
         cb.activated.connect(lambda i: QTimer.singleShot(0, lambda: self.set_language(list(LANGS)[i])))
-        sl.addWidget(cb)
-        grid.addWidget(side, 0, 0, 2, 1)
+        v.addWidget(hbox(self.summary, None, cb, margins=(4, 8, 0, 9))[0])
         self.stack = QStackedWidget()
-        grid.addWidget(self.stack, 0, 1)
-        grid.setColumnStretch(1, 1)
-        grid.setRowStretch(0, 1)
+        self.stack.setContentsMargins(5, 5, 5, 5)
+        v.addWidget(self.stack, 1)
+        v.addSpacing(14)
+        root.panel = self.stack
         self.build_play(self.add_page("play"))
         self.build_gfx(self.add_page("gfx"))
         self.build_controls(self.add_page("controls"))
         self.build_debug(self.add_page("debug"))
         self.build_log(self.add_page("log"))
-        grid.addWidget(self.build_bar(), 1, 1)
+        root.box = self.build_bar()
+        v.addWidget(root.box)
         self.setCentralWidget(root)
         if old is not None:
             old.deleteLater()
@@ -583,7 +556,10 @@ class App(QMainWindow):
         self.key_btns = {}
         for i, b in enumerate(BUTTONS):
             t = "btn." + b
-            g.addWidget(QLabel(self.tr_(t) if t in TEXT["en"] else b.upper()), i % 7, i // 7 * 3)
+            lb = QLabel(self.tr_(t) if t in TEXT["en"] else b.upper())
+            if b in L.ART:
+                lb = hbox(self.pad_picture(b), lb, None)[0]
+            g.addWidget(lb, i % 7, i // 7 * 3)
             kb = self.key_btns[b] = KeyButton(self, b)
             kb.set_capture(False)
             g.addWidget(kb, i % 7, i // 7 * 3 + 1)
@@ -637,29 +613,38 @@ class App(QMainWindow):
         self.show_log()
 
     def build_bar(self):
-        bar = QFrame()
-        bar.setObjectName("bar")
-        v = QVBoxLayout(bar)
-        v.setContentsMargins(28, 12, 28, 14)
-        v.setSpacing(10)
-        lb = QLabel(self.tr_("l.starting"))
-        lb.setObjectName("accentText")
+        bar = QWidget()
+        h = QHBoxLayout(bar)
+        h.setContentsMargins(18, 10, 18, 12)
+        h.setSpacing(14)
+        if "portrait" in L.ART:
+            pic = QLabel()
+            pm = L.ART["portrait"]
+            pic.setPixmap(pm.scaled(pm.width() * 2, pm.height() * 2))
+            h.addWidget(pic)
+        self.help = wrap_label("", "help")
         pb = QProgressBar()
         pb.setTextVisible(False)
-        pb.setFixedWidth(240)
+        pb.setFixedWidth(200)
         pb.setRange(0, 0)
+        lb = QLabel(self.tr_("l.starting"))
+        lb.setObjectName("helpSmall")
         self.start_box = hbox(lb, pb, None, spacing=10)[0]
-        v.addWidget(self.start_box)
-        self.summary = QLabel()
-        self.summary.setObjectName("summary")
-        self.summary.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
+        left = QVBoxLayout()
+        left.addStretch(1)
+        left.addWidget(self.help)
+        left.addWidget(self.start_box)
+        left.addStretch(1)
+        h.addLayout(left, 1)
         self.stop_btn = self.button(self.tr_("b.stop"), self.stop)
-        self.play_btn = self.button(self.tr_("b.play"), self.play)
-        self.play_btn.setObjectName("primary")
-        self.play_btn.setMinimumWidth(150)
-        w, lay = hbox(self.summary, self.button(self.tr_("b.copylog"), self.copy_log), self.stop_btn, self.play_btn)
-        lay.setStretch(0, 1)
-        v.addWidget(w)
+        self.play_btn = L.PlayButton(self.tr_("b.play"))
+        self.play_btn.setFixedSize(170, 58)
+        self.play_btn.setCursor(Qt.PointingHandCursor)
+        self.play_btn.clicked.connect(lambda _=False: self.play())
+        h.addWidget(self.button(self.tr_("b.copylog"), self.copy_log))
+        h.addWidget(self.stop_btn)
+        h.addWidget(self.play_btn)
+        bar.setMinimumHeight(104)
         return bar
 
     # ---- state shown
@@ -749,10 +734,13 @@ class App(QMainWindow):
         self.say(self.tr_("s.checking"), "busy")
         self.refresh()
 
-        def done(state, detail):
+        def done(state, detail, sprites):
             if me != self.check_id:
                 return
             self.disc_state = state
+            if sprites and not L.ART:            # the first good disc: the window again, with the game's sprites
+                L.set_art(sprites)
+                self.build()
             if not self.running():
                 self.say(self.tr_("s." + state, detail), "ok" if state in ("ok", "iso") else "bad")
             self.refresh()
@@ -924,6 +912,13 @@ def main():
     app = make_app()
     if sys.argv[1:2] == ["--write-ico"]:
         L.write_ico(sys.argv[2])
+        return 0
+    if sys.argv[1:2] == ["--set-exe-icon"]:
+        state, detail, sprites = read_disc(sys.argv[3])
+        if "icon" not in sprites:
+            return "no icon from %s (%s, %s)" % (sys.argv[3], state, detail)
+        L.set_art(sprites)
+        L.set_exe_icon(sys.argv[2])
         return 0
     w = App()
     w.show()

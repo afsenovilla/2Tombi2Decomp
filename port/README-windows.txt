@@ -21,7 +21,7 @@ Starting the game
 3. The first time, press Browse and pick your disc image (.cue, .bin, .img or .iso), or drop the file on the
    window. The launcher checks it and remembers it.
 4. Press Play. The other pages have the window size, the renderer, the keyboard, the debug menu and the log;
-   the launcher is in English and Spanish (bottom left).
+   the launcher is in English and Spanish (top right).
 
 The game window opens; closing it (or Escape) quits. Your memory cards are saved in the "saves" folder next
 to the launcher (tomba2_mc0.mcd, tomba2_mc1.mcd: the usual 128 KB card format of PlayStation emulators).
@@ -62,7 +62,7 @@ The picture and keyboard options are on the launcher's Graphics and Controls pag
 
 Debug menu (testing)
 --------------------
-Enable it on the launcher's Debug menu page (or run tomba2.exe with --debug-menu). In the game, Select+L1+R1
+Enable it on the launcher's Debug page (or run tomba2.exe with --debug-menu). In the game, Select+L1+R1
 (Backspace+Q+W) or F1 opens it: Up / Down pick a line, Left / Right change a value (L2 held: by 10), Cross
 applies, Triangle or Start closes. Lines: noclip (terrain walls), fly (d-pad moves Tomba, L1 / R1 up and down,
 Cross held = fast), infinite vitality, max AP, warp to any area (A00-A0L) and arrival point, an info overlay

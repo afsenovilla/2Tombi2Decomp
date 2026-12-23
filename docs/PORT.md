@@ -217,6 +217,14 @@ serial and MAIN.EXE SHA-1; memory cards: folder, import `.mcd/.mcr/.mc/.srm/.gme
 export), Graphics (window size, fullscreen, sharp / smooth, renderer), Controls (keyboard table -> the viewer's `--keys`),
 Debug menu (`--debug-menu`, `--noclip`, additional options), Log (command, last lines, FATAL lines). English / Spanish.
 
+The look is Tomba! 2's pause menu, painted in code (`launcher_look.py`: parchment, lettered tabs, the dark panel with the
+tab's colour, the wooden help box). The only game pictures are read from the player's disc at run time by
+`tools/launcher_art.py` (format in its header): Zippo's portrait, the pad buttons and the icon, the Crying Fruit of the
+event "The Crying Door!" (events have no picture of their own). Before a disc is picked there are none and the icon is a
+drawn "2". The indexes (`launcher_look.SPRITES`) are found with `python3 -I tools/launcher_art.py IMAGE OUT.ppm`.
+`tools/port_win_package.sh` puts the disc's icon into the exe (`--set-exe-icon`: same-size bitmaps replaced in place, so
+PyInstaller's archive does not move).
+
 - From a checkout: `pip install PySide6-Essentials`, then `python3 tools/port_launcher.py` (runs `build/port/tomba2`).
 - Tests, no game needed: `QT_QPA_PLATFORM=offscreen python3 tools/test_port_launcher.py`.
 - Windows exe: `.github/workflows/launcher-exe.yml` (PyInstaller; artifact `tomba2-launcher`, no game data), then
@@ -224,7 +232,7 @@ Debug menu (`--debug-menu`, `--noclip`, additional options), Log (command, last 
   Win32 launcher (`port/tools/launcher/tomba2_launcher.c`), kept as the fallback. Never `strip` the PyInstaller exe. PySide6's start-up
   code inside its DLL imports standard modules PyInstaller does not see (`__future__`, ...): the workflow names them.
 - Settings: `tomba2-launcher.json` where the `.ini` was; the `.ini` is read once when there is no `.json`.
-- Not there yet (Tombi-Decomp's has them): controller remapping (the viewer has no option for it), art from the disc,
+- Not there yet (Tombi-Decomp's has them): controller remapping (the viewer has no option for it),
   update check, other languages.
 
 ### 0.3 Stage 4 (2026-11-28): the user's first real-Windows run

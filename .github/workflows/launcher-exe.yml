@@ -8,6 +8,7 @@ on:
     paths:
       - tools/port_launcher.py
       - tools/launcher_look.py
+      - tools/launcher_art.py
       - tools/test_port_launcher.py
       - .github/workflows/launcher-exe.yml
 permissions:

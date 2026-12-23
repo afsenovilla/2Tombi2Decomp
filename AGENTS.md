@@ -943,7 +943,8 @@ struct-member form of a cast access, regswap `member` toggles every one)
   Tombi-Decomp's); tests `QT_QPA_PLATFORM=offscreen python3 tools/test_port_launcher.py`; the exe comes from
   `.github/workflows/launcher-exe.yml` and goes into the zip with `LAUNCHER_EXE=FILE bash tools/port_win_package.sh
   OUT.zip` (never `strip` it: that cuts PyInstaller's archive). A new viewer / tomba2 option for players also gets its
-  control there (`build_command`).
+  control there (`build_command`). Look: T2's pause menu painted in code; sprites and icon come from the player's
+  disc at run time (`tools/launcher_art.py`), never into the repo or the workflow's exe.
 - A matched function that waits in an empty loop for a vblank counter must stay interpreted: gen_t2.py `STAY_RETAIL`
   (main(), 2026-12-23: the port hung at frame 3 from round 40 on). After each round build the port and run 200 frames.
 - Byte-matching only; tools/nonmatching.py is kept unused.
