@@ -19099,7 +19099,177 @@ void f_UpdateSnowFireflyQuestNpcRole(u8 *a) {
     }
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", f_UpdateDonglinMultiRoleQuestNpcActor);
+extern u8 D_80141E90[];
+extern u8 D_800BF90C;
+extern u8 D_800BF90D;
+extern u8 g_StrangeFruitQuestStartScript[];
+extern u8 g_StrangeFruitQuestFollowupScript[];
+extern u8 g_NormalFruitQuestStartScript[];
+extern u8 g_NormalFruitQuestFollowupScript[];
+static inline void DongCase0(u8 *a)
+{
+    u8 *g = (u8 *)D_800ECF58;
+
+    if (func_800519E0(a, 0xF, W_d1fb(g, 0x4C), D_80141E90) != 0) {
+        return;
+    }
+    {
+        s32 t = W_d1fb(g, 0x38);
+
+        P_7be1(a, 0x7C) = D_8014D014;
+        W_d1fb(a, 0x3C) = t;
+    }
+    func_80041718(a, 0, 0);
+    a[0] = 9;
+    H(a, 0x54) = 0;
+    H(a, 0x58) = 0;
+    a[0xBF] = 0;
+    a[0x5F] = 0;
+    a[0x2B] = 0;
+    a[4]++;
+    switch (a[3]) {
+    case 0:
+        H(a, 0x56) = 0x80;
+        H(a, 0x80) = 0x50;
+        H(a, 0x82) = 0xA0;
+        break;
+    case 1:
+        H(a, 0x56) = 0xC00;
+        H(a, 0x80) = 0x8C;
+        H(a, 0x82) = 0x118;
+        break;
+    case 2:
+        H(a, 0x56) = 0x800;
+        H(a, 0x80) = 0x50;
+        H(a, 0x82) = 0xA0;
+        break;
+    case 3:
+        H(a, 0x56) = 0x200;
+        H(a, 0x80) = 0x50;
+        H(a, 0x82) = 0xA0;
+        break;
+    case 4:
+        H(a, 0x80) = 0x50;
+        H(a, 0x56) = 0;
+        H(a, 0x82) = 0xA0;
+        func_80051B04(P_7be1(a, 0xC4), 0x13, 0xF);
+        func_80077C40(a, D_8014D014, 0x15);
+        D_800BF868 = a;
+        break;
+    case 5:
+        H(a, 0x56) = 0x100;
+        H(a, 0x80) = 0x50;
+        H(a, 0x82) = 0xA0;
+        break;
+    }
+    H(a, 0x84) = 0x88;
+    H(a, 0x86) = 0xA6;
+}
+
+void f_UpdateDonglinMultiRoleQuestNpcActor(u8 *a)
+{
+    u8 *g;
+
+    switch (a[4]) {
+    case 0:
+        DongCase0(a);
+        break;
+    case 1:
+        func_8007778C(a);
+        func_8004190C(a);
+        switch (a[3]) {
+        case 0:
+            f_UpdateDonglinStoryGuideQuestRole(a);
+            break;
+        case 1:
+            switch (a[5]) {
+            case 0:
+                g = (u8 *)&D_800BF870;
+                if (!(g[0x1AD] & 2) && g[0x62] != 0xFF) {
+                    a[5] = 1;
+                } else {
+                    a[5] = 2;
+                }
+                break;
+            case 1:
+                f_RunDonglinGrappleGuideIntroSequence(a);
+                break;
+            case 2:
+                f_RunDonglinGrappleGuideFollowupDialogue(a);
+                break;
+            }
+            break;
+        case 2:
+            switch (a[6]) {
+            case 0:
+                if (a[0x2B] == 3) {
+                    a[6]++;
+                    func_80042354(1, 2);
+                }
+                break;
+            case 1:
+                a[6]++;
+                if (D_800BF90C == 0) {
+                    func_80040CDC(a, D_8014D014, g_StrangeFruitQuestStartScript);
+                } else {
+                    func_80040CDC(a, D_8014D014, g_StrangeFruitQuestFollowupScript);
+                }
+                a[0x70] = 1;
+                break;
+            case 2:
+                func_80041098(a);
+                if (a[0x70] == 0xFF) {
+                    a[6] = 0;
+                    func_80042310();
+                }
+                break;
+            }
+            break;
+        case 3:
+            switch (a[6]) {
+            case 0:
+                if (a[0x2B] == 3) {
+                    a[6]++;
+                    func_80042354(1, 2);
+                }
+                break;
+            case 1:
+                a[6]++;
+                if (D_800BF90D == 0) {
+                    func_80040CDC(a, D_8014D014, g_NormalFruitQuestStartScript);
+                } else {
+                    func_80040CDC(a, D_8014D014, g_NormalFruitQuestFollowupScript);
+                }
+                a[0x70] = 1;
+                break;
+            case 2:
+                func_80041098(a);
+                if (a[0x70] == 0xFF) {
+                    a[6] = 0;
+                    func_80042310();
+                }
+                break;
+            }
+            break;
+        case 4:
+            f_UpdateRockCrabQuestNpcRole(a);
+            break;
+        case 5:
+            f_UpdateSnowFireflyQuestNpcRole(a);
+            break;
+        }
+        if (a[1] != 0) {
+            func_800518FC(a);
+        }
+        a[0x2B] = 0;
+        break;
+    case 2:
+        break;
+    case 3:
+        func_8007A624(a);
+        break;
+    }
+}
 
 s32 f_RestoreQuestNpcCameraScriptCallback(void) {
     func_8006E1E4();
