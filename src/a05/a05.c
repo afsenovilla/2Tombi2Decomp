@@ -8848,11 +8848,299 @@ s32 func_8011CCBC(u8 *p)
     }
 }
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", f_UpdateKujaraPhamArrivalBehavior);
+typedef struct {
+    s16 x, y, z;
+} PhamPos;
+typedef u8 *PhamPtr;
+#define HU(p, o) (*(u16 *)((u8 *)(p) + (o)))
+extern u8 D_8013E1F8[];
+extern s32 D_800BF808_4426[];
+extern u8 D_80142108[];
+extern u8 D_8013BA3C[];
+extern s16 D_8013E240[];
+extern u8 *func_800310F4();
+extern s32 func_8003116C();
+extern s32 func_80083E80(s32);
+extern s32 func_80083F50(s32);
+static inline PhamPtr PhamSpawn(s32 id, u8 *pos, s32 z)
+{
+    if (pos == 0) {
+        return func_800310F4(id, z);
+    }
+    return (u8 *)func_8003116C(id, pos, z);
+}
+static inline void PhamJump(u8 *a, s32 base, s32 mask)
+{
+    s32 r;
+
+    r = base - (func_8009A450() & mask);
+    func_80074590(0x8A, 0, -0x14);
+    func_80077C40(a, D_80142108, 3);
+    H(a, 0x4A) = r;
+    H(a, 0x50) = 0x380;
+    a[7] = 0;
+}
+static inline s32 PhamFall(u8 *a)
+{
+    s32 v = H(a, 0x4A);
+
+    if (v != 0) {
+        W(a, 0x30) += v << 8;
+        H(a, 0x4A) += H(a, 0x50);
+        if (H(a, 0x4A) == 0) {
+            H(a, 0x4A)++;
+        }
+        switch (a[7]) {
+        case 0:
+            if (H(a, 0x4A) >= 0) {
+                H(a, 0x50) /= 4;
+                a[7]++;
+            }
+            break;
+        case 1:
+            if (H(a, 0x32) >= -0x2FEE) {
+                H(a, 0x50) = 0;
+                H(a, 0x4A) = 0;
+                W(a, 0x30) = 0xD0120000;
+                return 1;
+            }
+            break;
+        }
+    }
+    return 0;
+}
+static inline void PhamLoad(u8 *a)
+{
+    u8 *e = D_800ECF58;
+
+    if (func_800519E0(a, 5, W(e, 0x78), D_8013BA3C) == 0) {
+        W(a, 0x3C) = W(e, 0x80);
+    }
+}
+static inline void PhamTurn(u8 *a)
+{
+    s32 t;
+    u8 v;
+
+    a[0xBE] = v = 1 - a[0xBE];
+    t = 0x281;
+    if (v == 0) {
+        t = 0xA81;
+    }
+    H(a, 0x56) = t;
+}
+static inline void PhamWobble(u8 *a)
+{
+    if (!(D_1F80017C_0fe7 & 3)) {
+        H(a, 0x56) += (func_8009A450() & 0x1FF) - 0x100;
+    }
+}
+
+void f_UpdateKujaraPhamArrivalBehavior(u8 *a)
+{
+    s32 r;
+    s32 flip;
+    s32 n;
+    u8 *g;
+    u8 *e;
+
+    func_8007778C(a);
+    switch (a[5]) {
+    case 0:
+        if (D_800BF9C6 == 7) {
+            r = a[3] * 8;
+            n = func_8009A450();
+            e = D_8013E1F8 + r;
+            r = (n & 0x1FF) + 0x800;
+            func_80040D68(a, e);
+            H(a, 0x66) = 2;
+            H(a, 0x64) = r;
+            H(a, 0x68) = 0;
+            H(a, 0x6A) = 0x89;
+            a[6] = 0;
+            a[5]++;
+        }
+        break;
+    case 1:
+        if (func_80043108(a) != 0) {
+            D_800BF808_4426[0x12] |= 1 << (a[3] + 4);
+            a[5]++;
+        }
+        break;
+    case 2:
+        PhamWobble(a);
+        if (D_800BF9C6 == 8) {
+            H(a, 0x40) = a[3] * 2 + (func_8009A450() & 7);
+            a[6] = 0;
+            a[5]++;
+        }
+        break;
+    case 3:
+        switch (a[6]) {
+        case 0:
+            PhamWobble(a);
+            if (H(a, 0x40) != 0) {
+                H(a, 0x40)--;
+                break;
+            }
+            PhamJump(a, -0x2000, 0x3FF);
+            n = (func_8009A450() & 1) + 1;
+            while (--n != -1) {
+                u8 *p = PhamSpawn(0x603, a + 0x2C, -0x14);
+
+                if (p != 0) {
+                    p[0x28] |= 0x80;
+                }
+            }
+            {
+                u8 *p = PhamSpawn(0x605, a + 0x2C, -0x14);
+
+                if (p != 0) {
+                    p[0x28] |= 0x80;
+                }
+            }
+            a[6]++;
+            break;
+        case 1:
+            if (PhamFall(a)) {
+                func_80077C40(a, D_80142108, 1);
+                H(a, 0x48) = func_80083F50(0xA81);
+                H(a, 0x4C) = -func_80083E80(0xA81);
+                {
+                    s32 v = func_8009A450() & 1;
+                    s32 t = 0x281;
+
+                    a[0xBE] = v;
+                    if (v == 0) {
+                        t = 0xA81;
+                    }
+                    H(a, 0x56) = t;
+                }
+                H(a, 0x40) = 0;
+                H(a, 0x42) = a[3] * 4 + (func_8009A450() & 0x1F);
+                H(a, 0x60) = D_800BF9C6;
+                H(a, 0x62) = 0x140;
+                a[6] = 0;
+                a[5]++;
+            }
+            break;
+        }
+        break;
+    case 4:
+        g = (u8 *)&D_800BF870;
+        if (g[0x156] >= 0x15) {
+            func_8007ADDC(a);
+            PhamLoad(a);
+            func_80077C40(a, D_80142108, 4);
+            a[0x46] = func_8009A450();
+            H(a, 0x58) = 0;
+            H(a, 0x54) = 0;
+            H(a, 0x56) = a[0x46] << 4;
+            H(a, 0x2E) = D_8013E240[(a[3] - 4) * 3];
+            H(a, 0x32) = D_8013E240[(a[3] - 4) * 3 + 1];
+            H(a, 0x36) = D_8013E240[(a[3] - 4) * 3 + 2];
+            a[0x5E] = 1;
+            a[5] = 0;
+            break;
+        }
+        if (H(a, 0x60) != g[0x156]) {
+            H(a, 0x60) = g[0x156];
+            H(a, 0x62) += 0x20;
+        }
+        if (a[0xBE] != 0) {
+            H(a, 0x44) = -H(a, 0x62);
+        } else {
+            H(a, 0x44) = H(a, 0x62);
+        }
+        switch (a[6]) {
+        case 0:
+            func_80041A1C(a, 1);
+            if (--H(a, 0x42) == 0) {
+                if (H(a, 0x4A) == 0) {
+                    PhamJump(a, -0x1E00, 0x5FF);
+                    a[6]++;
+                } else {
+                    a[6] = 2;
+                }
+            }
+            break;
+        case 1:
+            {
+                s32 w = H(a, 0x58);
+                s32 t;
+
+                if (a[3] & 1) {
+                    t = w - 0xC0;
+                } else {
+                    t = w + 0x100;
+                }
+                H(a, 0x58) = t;
+            }
+        case 2:
+            if (H(a, 0x4A) == 0) {
+                H(a, 0x58) = 0;
+                H(a, 0x42) = a[3] * 16 + (func_8009A450() & 0x1F);
+                a[6] = 0;
+            }
+            break;
+        }
+        if (PhamFall(a)) {
+            func_80077CFC(a, D_80142108, 1, 4);
+        }
+        flip = 0;
+        if (a[0xBE] == 0) {
+            if (H(a, 0x36) >= 0x45ED) {
+                flip = H(a, 0x36) = 0x45D8;
+                H(a, 0x2E) = 0x2DAC;
+            }
+        } else {
+            if (H(a, 0x36) < 0x4330) {
+                flip = H(a, 0x36) = 0x4362;
+                H(a, 0x2E) = 0x2F51;
+            }
+        }
+        if (flip != 0) {
+            PhamTurn(a);
+        }
+        {
+        u8 *g2 = (u8 *)&D_800BF870;
+
+        if (g2[0x156] < 0x12) {
+            if (--H(a, 0x40) <= 0) {
+                s32 m = 2;
+
+                if (g2[0x156] < 10) {
+                    m = 1;
+                }
+                while (--m != -1) {
+                    u8 *p = PhamSpawn(0x603, a + 0x2C, -0x14);
+
+                    if (p != 0) {
+                        p[0x28] |= 0x80;
+                    }
+                }
+                {
+                    u8 *p = PhamSpawn(0x605, a + 0x2C, -0x14);
+
+                    if (p != 0) {
+                        p[0x28] |= 0x80;
+                    }
+                }
+                H(a, 0x40) = (func_8009A450() & 7) + 0x10;
+                if ((func_8009A450() & 3) == 0 && flip == 0) {
+                    PhamTurn(a);
+                }
+                if (H(a, 0x4A) == 0 && (func_8009A450() & 2) == 0) {
+                    PhamJump(a, -0x1E00, 0x5FF);
+                }
+            }
+        }
+        }
+        break;
+    }
+}
 
 typedef struct { s32 x, y, z; } Pos8011D70C;
-extern s16 D_8013E240[];
-extern u8 D_80142108[];
 #define UH(p, o) (*(u16 *)((u8 *)(p) + (o)))
 static inline s32 Fall8011D70C(u8 *a, u16 y)
 {
@@ -8940,7 +9228,6 @@ void f_UpdateInteriorKujaraIdleBehavior(u8 *a)
 }
 
 extern u8 D_8013E210[];
-extern u8 D_8013E1F8[];
 void f_RunKujaraDeliveryArrivalSequence(u8 *a) {
     s32 i;
     s32 m;
@@ -9044,7 +9331,6 @@ void f_RunKujaraDeliveryArrivalSequence(u8 *a) {
     }
 }
 
-extern u8 D_8013BA3C[];
 s32 f_InitializeKujaraActor(u8 *p, s32 f);
 void f_UpdateInteriorKujaraActor(u8 *a)
 {
@@ -16836,7 +17122,6 @@ void func_8012EDC8(u8 *a) {
 
 typedef struct { s16 pad0, a, pad1, b, pad2, c; } V191;
 extern u8 D_800E807E;
-extern s32 func_8003116C();
 #define H(p,o) (*(s16 *)((u8 *)(p) + (o)))
 void func_8012EF0C(u8 *a) {
     V191 v;
@@ -17058,7 +17343,6 @@ void f_InitializeSummitPhamAssemblyParts(u8 *a)
     H(a, 0x7E) = 0;
 }
 
-extern u8 *func_800310F4();
 void f_UpdateSummitPhamAssemblyAmbientEffects(u8 *a)
 {
     u8 *e;
@@ -21604,8 +21888,6 @@ extern C4 D_8010A2E0;
 extern u8 D_8013FF74[];
 extern u8 D_8013FF08[];
 extern SD D_8013FFE0;
-extern s32 func_80083E80(s32);
-extern s32 func_80083F50(s32);
 
 void func_8013951C(u8 *a)
 {
