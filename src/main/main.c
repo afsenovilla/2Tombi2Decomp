@@ -6287,7 +6287,20 @@ void func_8002DD88(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", func_8002DF68);
+typedef struct { u8 b[4]; } S4DF;
+extern u8 D_800A16C0[];
+extern S4DF D_800102B8;
+
+void func_8002DF68(u8 *a)
+{
+    S4DF sc = D_800102B8;
+    s32 *z = (s32 *)D_1F800090_81f3;
+
+    *z = *(s32 *)(a + 0x50);
+    gte_ldfcdir(0, 0, 0);
+    SetRT_C138(a + 0x2C, sc.b, (s16 *)(a + 0x48));
+    f_DrawPackedGouraudQuadStream(D_800A16C0, 0, 0, 0);
+}
 
 #define W(p, o) (*(u32 *)((p) + (o)))
 typedef struct {
