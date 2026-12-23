@@ -11549,7 +11549,210 @@ s32 f_RunFishermensTownQuestDialogue(u8 *a) {
     return 0;
 }
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_HandleLaunchedTownActorChild);
+typedef struct {
+    s16 vx, vy, vz, pad;
+} LSV;
+typedef struct {
+    s32 vx, vy, vz, pad;
+} LV;
+typedef struct {
+    s16 p0, x, p1, y, p2, z;
+} LPos;
+extern s16 D_80149890[];
+extern s16 D_8014989C[];
+extern s16 D_801498A8[];
+void f_DrawLaunchedTownActorChildEffect(u8 *a);
+static inline s32 LLerp(s32 t, s32 p, s32 q, s32 n)
+{
+    p *= t;
+    q *= n - t;
+    p += q;
+    return p / n;
+}
+static inline void LAttach(u8 *a)
+{
+    LSV sv;
+    LV v;
+    u8 *o = *(u8 **)(a + 0x10);
+    u8 *m = PARTS(o)[o[8] - 1] + 0x18;
+    s32 t = H_f12c(a, 0x64);
+
+    if (t < 0) {
+        t = 0;
+    } else if (t > 0x14) {
+        t = 0x14;
+    }
+    sv.vx = 0;
+    sv.vy = LLerp(t, -0x92, 0x19, 0x14);
+    sv.vz = LLerp(t, 0x1B, -0xA3, 0x14);
+    func_80084470(m, &sv, &v);
+    v.vx += *(s32 *)(m + 0x14);
+    v.vy += *(s32 *)(m + 0x18);
+    v.vz += *(s32 *)(m + 0x1C);
+    H_f12c(a, 0x2E) = v.vx;
+    H_f12c(a, 0x32) = v.vy;
+    H_f12c(a, 0x36) = v.vz;
+    if (H_f12c(a, 0x64) > 0) {
+        H_f12c(a, 0x64)--;
+    }
+    H_f12c(a, 0x60) = 0;
+    if (H_f12c(a, 0x62) <= 0x100) {
+        H_f12c(a, 0x62) += 0xC;
+    }
+    H_f12c(a, 0x62) += func_80083F50(H_f12c(a, 0x42)) >> 8;
+    H_f12c(a, 0x42) += 0x199;
+}
+static inline s16 *LPick(u8 v, s8 k)
+{
+    s16 *p;
+    switch (v) {
+    case 1:
+        p = D_80149890 + k * 2;
+        break;
+    case 2:
+        p = D_8014989C + k * 2;
+        break;
+    case 3:
+        p = D_801498A8 + k * 2;
+        break;
+    }
+    return p;
+}
+
+void f_HandleLaunchedTownActorChild(u8 *a) {
+    u8 *o = *(u8 **)(a + 0x10);
+    s16 *p;
+    s32 c, k;
+
+    switch (a[4]) {
+    case 0:
+        a[0xB] = 0x20;
+        *(void **)(a + 0x18) = f_DrawLaunchedTownActorChildEffect;
+        a[0] = 2;
+        H_f12c(a, 0x80) = 0x64;
+        H_f12c(a, 0x82) = 0xC8;
+        H_f12c(a, 0x84) = 0x50;
+        a[4] = 1;
+        H_f12c(a, 0x86) = 0xA0;
+        H_f12c(a, 0x40) = 0;
+        c = o[3];
+        k = o[0x46];
+        a[3] = c;
+        p = LPick(c, k);
+        H_f12c(a, 0x88) = p[0];
+        H_f12c(a, 0x8C) = p[1];
+        H_f12c(a, 0x62) = 0;
+        H_f12c(a, 0x64) = 0x14;
+        H_f12c(a, 0x42) = 0;
+        break;
+    case 1:
+        H_f12c(a, 0x54) = 0;
+        H_f12c(a, 0x56) = -*(u16 *)&D_1F8000F2;
+        H_f12c(a, 0x58) = 0;
+        switch (a[5]) {
+        case 0:
+            if (o[0x2B] != 0) {
+                a[5] = 1;
+            }
+            LAttach(a);
+            break;
+        case 1:
+            LAttach(a);
+            if (o[0x2B] >= 2) {
+                a[5]++;
+                H_f12c(a, 0x48) = U(a, 0x2E);
+                H_f12c(a, 0x4A) = U(a, 0x32);
+                H_f12c(a, 0x4C) = U(a, 0x36);
+            }
+            break;
+        case 2:
+            {
+                s16 ang = H_f12c(a, 0x40);
+                s32 t, u, x, y, z, s, d, base;
+                s16 w, e; s32 c, dd;
+
+                H_f12c(a, 0x62) += func_80083F50(H_f12c(a, 0x42)) >> 8;
+                H_f12c(a, 0x42) += 0x199;
+                t = H_f12c(a, 0x40) >> 8;
+                u = t + 2;
+                base = H_f12c(a, 0x4A);
+                if (u < 0) {
+                    u = 0;
+                }
+                y = 0x3200;
+                y *= (u - 0x20) * (u - 0x20);
+                y -= 0xC80000;
+                y >>= 16;
+                y += base;
+                if (u < 0x40) {
+                    u -= 0x40;
+                    u = -((u * u) << 16) / 0x1000;
+                    u += 0x10000;
+                } else {
+                    u = 0x10000;
+                }
+                x = (((H_f12c(a, 0x88) - H_f12c(a, 0x48)) * u) >> 16) + H_f12c(a, 0x48);
+                z = (((H_f12c(a, 0x8C) - H_f12c(a, 0x4C)) * u) >> 16) + H_f12c(a, 0x4C);
+                if (t < 0x20) {
+                    do {
+                        s = 0;
+                    } while (0);
+                } else {
+                    s = (t - 0x20) / 4;
+                    if (s >= 6) {
+                        s = 5;
+                    } else if (s < 0) {
+                        s = 0;
+                    }
+                }
+                w = __builtin_abs(ang - 0x2000);
+                do {
+                    c = (w >> 3) + 0x100;
+                    d = (s16)c;
+                } while (0);
+                dd = c <= 0x300;
+                H_f12c(a, 0x60) = s;
+                H_f12c(a, 0x2E) = x;
+                H_f12c(a, 0x32) = y;
+                H_f12c(a, 0x36) = z;
+                if (!dd) {
+                    d = 0x300;
+                }
+                ang += d;
+                if (ang >= 0x6400) {
+                    func_8003116C(0x107, a + 0x2C, -0x3C);
+                    a[4] = 3;
+                } else if (ang > 0x2000 && !f_ResolveLaunchedTownChildActorContact(a) && func_80022F04(D_800E7E80, a)) {
+                    LPos pos;
+                    a[4] = 3;
+                    pos.x = U(a, 0x2E);
+                    pos.y = U(a, 0x32);
+                    pos.z = U(a, 0x36);
+                    func_8003116C(0x103, &pos, -4);
+                } else {
+                    H_f12c(a, 0x40) = ang;
+                }
+            }
+            break;
+        }
+        if (a[3] != 1 || D_800E7EAA < 4) {
+            a[1] = 1;
+            func_80077E7C(a);
+        }
+        break;
+    case 2:
+        {
+            LPos pos;
+            pos.x = U(a, 0x2E);
+            pos.y = U(a, 0x32);
+            pos.z = U(a, 0x36);
+            func_8003116C(0x103, &pos, -4);
+        }
+    case 3:
+        func_8007A624(a);
+        break;
+    }
+}
 
 #define PT_cd5f(p, o) (*(u8 **)((u8 *)(p) + (o)))
 s32 f_UpdateSmallFishAttachmentMotion(u8 *a)
