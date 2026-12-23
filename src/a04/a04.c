@@ -21947,7 +21947,124 @@ void func_8013AB0C(u8 *a) {
     }
 }
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", func_8013AD90);
+typedef struct { s16 vx, vy, vz, pad; } T2SVec;
+typedef struct { u32 tag; u32 code; u16 x, y; u32 wh; } T2Tile;
+extern T2SVec D_1F8000C0_3e6c;
+extern s32 D_1F800014[];
+extern u8 D_1F800135;
+extern u8 D_800D3E68[];
+extern u8 D_800E7E68_0fa0[];
+#define T2_stflg_cad7(r) __asm__ volatile("cfc2	$12, $31;" "nop;" "sw	$12, %0" : "=m"(*(r)) : : "$12")
+
+void func_8013AD90(u8 *a)
+{
+    s16 v[4];
+    u8 *q = a + 0x50;
+    u8 *c;
+    T2Tile *p = D_800BF544;
+    s32 seed = 0x12D687;
+    s32 dx, dy, dz;
+    s32 *sz;
+    s32 *m;
+    s32 i;
+    s32 *fl;
+    u32 lim;
+
+    sz = &D_1F800080_e4a3;
+    fl = sz;
+    if (D_1F800135 == 0) {
+        lim = (u32)D_800D3E68;
+    } else {
+        lim = (u32)D_800E7E68_0fa0;
+    }
+    lim &= 0xFFFFFF;
+    if (!((u32)D_800BF544 < lim - 0x8000)) {
+        return;
+    }
+    c = D_1F8000D0;
+    dx = *(s16 *)(c + 0x34);
+    dy = *(s16 *)(c + 0x36);
+    dz = *(s16 *)(c + 0x38);
+    dx <<= 11;
+    dy <<= 11;
+    dz <<= 11;
+    dx >>= 12;
+    dy >>= 12;
+    dz >>= 12;
+    v[0] = *(u16 *)(c + 2) - 0x400;
+    v[1] = *(u16 *)(c + 6) - 0x400;
+    v[2] = *(u16 *)(c + 0xA) - 0x400;
+    v[0] += dx;
+    v[2] += dz;
+    v[1] += dy;
+    dx = *(s16 *)(a + 0x2C) - v[0];
+    dy = *(s16 *)(a + 0x2E) - v[1];
+    dz = *(s16 *)(a + 0x30) - v[2];
+    func_80084660(c + 0x28);
+    func_80084220(v, D_1F800014);
+    m = D_1F800014;
+    m -= 5;
+    m[5] += *(s32 *)(c + 0x3C);
+    m[6] += *(s32 *)(c + 0x40);
+    m[7] += *(s32 *)(c + 0x44);
+    func_80084690(m);
+    {
+        T2SVec *sv0 = &D_1F8000C0_3e6c;
+
+        D_1F8000C0_3e6c.vx = ((seed >> 16) + dx) & 0x7FF;
+        seed = seed * 0x7D2B89DD + 1;
+        sv0->vy = ((seed >> 16) + dy) & 0x7FF;
+        seed = seed * 0x7D2B89DD + 1;
+        sv0->vz = ((seed >> 16) + dz) & 0x7FF;
+        seed = seed * 0x7D2B89DD + 1;
+        for (i = *(s16 *)(q + 2); i >= 0; i--) {
+            s32 x, y, z, zz;
+            gte_ldv0(&D_1F8000C0_3e6c);
+            seed = seed * 0x7D2B89DD + 1;
+            __asm__ volatile(".word 0x4A180001;" "nop");
+            {
+                T2SVec *sv = &D_1F8000C0_3e6c;
+
+                x = ((seed >> 16) + dx) & 0x7FF;
+                seed = seed * 0x7D2B89DD + 1;
+                y = ((seed >> 16) + dy) & 0x7FF;
+                seed = seed * 0x7D2B89DD + 1;
+                z = ((seed >> 16) + dz) & 0x7FF;
+                zz = v[2] + z;
+                if (zz > 10000) {
+                    if (!(v[1] + y < -0x2327)) {
+                        continue;
+                    }
+                    if (!(zz < 0x2CED)) {
+                        continue;
+                    }
+                }
+                D_1F8000C0_3e6c.vx = x;
+                sv->vy = y;
+                sv->vz = z;
+            }
+            T2_stflg_cad7(fl);
+            if (*fl >= 0) {
+                gte_stsxy(&p->x);
+                gte_stsz(sz);
+                if (p->x < 320) {
+                    if (*sz < 0x600) {
+                        p->wh = 0x20002;
+                    } else {
+                        p->wh = 0x10001;
+                    }
+                    p->code = 0x60FFFFFF;
+                    do {
+                        p->tag = D_800ED8C8[0x100] | 0x03000000;
+                        D_800ED8C8[0x100] = (u32)p;
+                    } while (0);
+                    p++;
+                }
+            }
+        }
+    }
+    D_800BF544 = p;
+}
 
 INCLUDE_ASM("asm/a04/nonmatchings/a04", func_8013B118);
 
