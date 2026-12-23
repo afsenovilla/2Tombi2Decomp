@@ -12394,7 +12394,244 @@ void func_80126270(u8 *a) {
     }
 }
 
-INCLUDE_ASM("asm/a07/nonmatchings/a07", f_UpdateCircusPaonAtWellActor);
+extern s16 D_1F800162;
+extern u8 D_800BFAE6;
+extern u8 D_800E7EE1;
+extern u8 D_800A3CF0[];
+extern u8 D_80134D58[];
+extern u8 D_80134D64[];
+static inline s32 PaonLure(u8 *a)
+{
+    s16 dx;
+    s16 dz;
+
+    if (!(D_800E7FFE_1cd3 & 0x8200) && D_1F800162 >= -0xABD) {
+        dx = D_1F800160_3621 - U_d0c0(a, 0x2E);
+        dz = D_1F800164_7d8c - U_d0c0(a, 0x36);
+        if (func_80084080(dx * dx + dz * dz) < 0x384) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+void f_UpdateCircusPaonAtWellActor(u8 *a)
+{
+    s32 n;
+    u8 *m;
+    u8 *q;
+    s32 r;
+
+    if (D_800BF816 != 0) {
+        a[5] = 0;
+        return;
+    }
+    func_8007778C(a);
+    switch (a[5]) {
+    case 0:
+        H(a, 0x2E) = 0x143C;
+        H(a, 0x32) = -0xA10;
+        H(a, 0x36) = 0x1AE0;
+        H(a, 0x56) = 0;
+        a[5]++;
+    case 1:
+        if (D_800BFAE6 == 0) {
+            break;
+        }
+        if (!PaonLure(a)) {
+            break;
+        }
+        if (H(a, 0x2E) == 0x143C && H(a, 0x36) == 0x1AE0) {
+            func_80074590(0x83, 0, 0);
+        }
+        { u8 *g = (u8 *)&D_800BF870; g[0x6B] |= 2; }
+        a[6] = 0;
+        a[5]++;
+        break;
+    case 2:
+        if (D_1F800137 != 0 || D_800E7EE1 != 0 || D_1F80027A != 0) {
+            func_80041768(a, 0, 4);
+            break;
+        }
+        r = f_UpdateCircusPaonApproach(a, 1);
+        if (H(a, 0x36) >= 0x33F4) {
+            *(u8 **)(D_800BF860_c64f + 0x10) = a;
+            func_80042354(1, 1);
+            func_80040D68(a, D_800A3CF0);
+            a[0x70] = 2;
+            a[6] = 0;
+            a[5] = 4;
+            break;
+        }
+        switch (r) {
+        case 1:
+            func_80074590(0x83, 0, 0);
+            func_80041768(a, 4, 4);
+            a[6] = 0;
+            a[5] = 3;
+            break;
+        case 2:
+            { u8 *g = (u8 *)&D_800BF870; g[0x6B] &= 0xFD; }
+            func_80041768(a, 0, 4);
+            a[5] = 1;
+            break;
+        case 3:
+            if (D_1F800137 != 0) {
+                break;
+            }
+            { u8 *g = (u8 *)&D_800BF870; g[0x6B] &= 0xFD; }
+            func_80042354(1, 2);
+            func_80041768(a, 0, 4);
+            func_8006E1C0(8);
+            func_8006CBA8(a + 0x2C);
+            a[6] = 0;
+            a[5] = 5;
+            break;
+        }
+        break;
+    case 3:
+        m = D_800BF860_c64f;
+        r = a[6];
+        switch (r) {
+        case 0:
+            n = a[0x79];
+            if (n != 1) {
+                break;
+            }
+            if (!f_IsCircusPaonNearTomba(a)) {
+                func_80041768(a, 0, 4);
+                a[5] = n;
+                break;
+            }
+            { u8 *g = (u8 *)&D_800BF870; g[0x6B] &= 0xFD; }
+            func_80042354(1, 2);
+            func_80041768(a, 3, 4);
+            *(u8 **)(m + 0x10) = a;
+            m[6] = 0;
+            m[5] = n;
+            a[6]++;
+            break;
+        case 1:
+            if (a[0x79] != 1) {
+                break;
+            }
+            if (D_800BF80E == 0) {
+                break;
+            }
+            func_8004D650(0x32, 1);
+            m[4] = 3;
+            func_80041768(a, 0, 4);
+            a[6]++;
+            break;
+        case 2:
+            if (func_80041438(a, func_80085690(H(a, 0x36) - 0x1888, 0x1194 - H(a, 0x2E)) & 0xFFF, 0x10) == 0) {
+                break;
+            }
+            D_800BF80F = 2;
+            a[6]++;
+            break;
+        case 3:
+            if (D_800BF80F != 0) {
+                break;
+            }
+            if (D_1F800160 < 0x1770 && D_1F800164 < 0x1D4C) {
+                u8 *t = D_800E7E80;
+                H(t, 0x2E) = 0x1770;
+                H(t, 0x36) = 0x1A2C;
+            }
+            func_8006E1C0(7);
+            func_8006CBD0(D_800E8008, D_80134D58);
+            H(a, 0x2E) = 0x143C;
+            H(a, 0x32) = -0xA10;
+            H(a, 0x36) = 0x1AE0;
+            H(a, 0x56) = 0;
+            D_800BF80F = 1;
+            H(a, 0x40) = 0;
+            a[6]++;
+            break;
+        case 4:
+            if (D_800BF80F != 0) {
+                break;
+            }
+            H(a, 0x40)++;
+            if (H(a, 0x40) < 0x1F) {
+                break;
+            }
+            func_8006E1E4();
+            func_80042310();
+            a[6] = 0;
+            a[5] = 1;
+            break;
+        }
+        break;
+    case 4:
+        func_80041098(a);
+        switch (a[6]) {
+        case 0:
+            if (a[0x70] != 0xFF) {
+                break;
+            }
+            a[0] = 2;
+            func_80040D68(a, D_80134D64);
+            a[0x70] = 2;
+            a[6]++;
+            break;
+        case 1:
+            if (a[0x70] != 0xFF) {
+                break;
+            }
+            H(a, 0x2E) = 0x65A;
+            H(a, 0x32) = -0xA00;
+            H(a, 0x36) = 0x14D4;
+            H(a, 0x56) = 0;
+            a[5] = 0;
+            a[0x5E] = 0;
+            a[0x28] |= 0x80;
+            break;
+        }
+        break;
+    case 5:
+        switch (a[6]) {
+        case 0:
+            if (func_80041438(a, func_80085690(H(a, 0x36) - 0x1888, 0x1194 - H(a, 0x2E)) & 0xFFF, 0x10) == 0) {
+                break;
+            }
+            D_800BF80F = 2;
+            a[6]++;
+            break;
+        case 1:
+            q = D_800BF808;
+            if (q[7] != 0) {
+                break;
+            }
+            D_800E8008[0x64] = 7;
+            func_8006CBD0(D_800E8008, D_80134D58);
+            H(a, 0x2E) = 0x143C;
+            H(a, 0x32) = -0xA10;
+            H(a, 0x36) = 0x1AE0;
+            H(a, 0x56) = 0;
+            H(a, 0x40) = 0;
+            q[7] = 1;
+            a[6]++;
+            break;
+        case 2:
+            if (D_800BF80F != 0) {
+                break;
+            }
+            H(a, 0x40)++;
+            if (H(a, 0x40) < 0x1F) {
+                break;
+            }
+            func_8006E1E4();
+            func_80042310();
+            a[6] = 0;
+            a[5] = 1;
+            break;
+        }
+        break;
+    }
+    func_8004190C(a);
+}
 
 extern u8 D_80131BC0[];
 extern u8 D_80140DC8[];
@@ -12471,7 +12708,6 @@ s32 func_80126DEC(u8 *a)
     return func_8012EE08(a + 0x2C, v, 0) != 0;
 }
 
-extern s16 D_1F800162;
 s32 func_80126E80(u8 *a)
 {
     if (!(D_800E7FFE_1cd3 & 0x8200)) {
@@ -13474,7 +13710,6 @@ void f_IsWarpDestination13Unlocked(void) {
     func_80078894(sp10);
 }
 
-extern u8 D_800A3CF0[];
 extern u8 D_8013543C[];
 extern u8 D_801355D4[];
 void f_UpdatePigTribeResidentBeforeClownStatue(u8 *a)
