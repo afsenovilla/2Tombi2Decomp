@@ -5490,7 +5490,6 @@ static inline s16 conv_sc2(u8 x)
     }
     return 0x36;
 }
-
 s32 f_SelectWhosTheLiarScenario2Response(u8 *a, s32 who)
 {
     u8 mine[8];
@@ -5641,7 +5640,6 @@ extern u8 *func_8006FB0C();
 extern void func_80041098(u8 *);
 extern void func_80040D68(u8 *, u8 *);
 extern void func_8004190C(u8 *);
-
 s32 f_RunWhosTheLiarBadgeInteraction(u8 *a, s32 flags, u8 *m0, u8 *m1)
 {
     u8 *p = 0;
@@ -6322,7 +6320,6 @@ void f_RunWhosTheLiarPuzzleSetupSequence(u8 *a) {
 
 extern u8 D_8013D454[];
 extern u8 D_8013D494[];
-
 void f_RunWhosTheLiarSisterAResponseSequence(u8 *a, s32 sc)
 {
     switch (a[6]) {
@@ -6541,7 +6538,6 @@ static inline void SisA_Advance(void)
 
     g[0x14C] = ((func_8009A450() % 3) << 4) | n;
 }
-
 void f_UpdateWhosTheLiarSisterActorA(u8 *a)
 {
     u8 *g;
@@ -6706,7 +6702,6 @@ void func_801189B4(u8 *a, s32 r)
 
 extern u8 D_8013D634[];
 extern u8 D_8013D674[];
-
 void f_RunWhosTheLiarSisterBResponseSequence(u8 *a, s32 sc)
 {
     switch (a[6]) {
@@ -6952,7 +6947,6 @@ void f_UpdateWhosTheLiarSisterActorB(u8 *a)
 extern u8 D_8013D78C[];
 extern u8 D_8013D7CC[];
 extern u8 D_800A3E38[];
-
 void f_RunWhosTheLiarSisterCResponseSequence(u8 *a, s32 sc)
 {
     switch (a[6]) {
@@ -8935,7 +8929,6 @@ static inline void PhamWobble(u8 *a)
         H(a, 0x56) += (func_8009A450() & 0x1FF) - 0x100;
     }
 }
-
 void f_UpdateKujaraPhamArrivalBehavior(u8 *a)
 {
     s32 r;
@@ -10637,7 +10630,6 @@ static inline s32 IceSeqB(u8 *a)
     }
     return 0;
 }
-
 void f_UpdateIceBlockAndSculptureQuestActor(u8 *a)
 {
     u8 *g;
@@ -11067,7 +11059,6 @@ extern u8 D_800BF9C3;
 extern s32 func_8007E038();
 extern u8 *f_SpawnWashingShedMinigameMechanismActor(void *a0, u8 a1);
 extern s32 f_UpdateKujaraWashingRetryMenu(void);
-
 s32 f_RunKujaraWashingMinigameSequence(u8 *t)
 {
     u8 *a = t;
@@ -11433,7 +11424,6 @@ extern u8 g_KujaraWashingExpertCompletionRewardScript[];
 extern u8 g_KujaraWashingExpertCompletedDialogueScript[];
 extern u8 g_KujaraWashingExpertPostRewardDialogueScript[];
 extern u8 g_KujaraWashingExpertFinalDialogueScript[];
-
 void f_RunKujaraWashingExpertInteraction(u8 *a)
 {
     switch (a[5]) {
@@ -11648,7 +11638,6 @@ extern u8 D_800BFA11;
 extern u8 D_8013B534[];
 extern u8 D_8013B894[];
 extern u8 g_KujaraWashingShedIntroScript[];
-
 void f_UpdateKujaraWashingExpertActor(u8 *a)
 {
     u8 *g;
@@ -21888,7 +21877,6 @@ extern C4 D_8010A2E0;
 extern u8 D_8013FF74[];
 extern u8 D_8013FF08[];
 extern SD D_8013FFE0;
-
 void func_8013951C(u8 *a)
 {
     u8 *s = a + 0x50;

@@ -1307,3 +1307,28 @@ Pitfalls: the Round 19 one: a one-line `static inline T f(void) { ... }` right a
 the definition and re-add its INCLUDE_ASM (round 38's a05 / a06: 7 commits did not link; fixed by splitting the
 helpers over lines). A leftover unused scratch extern adds a needless alias line. a0e func_80111FD8 is hand-written
 GTE (an `// ASM by design` candidate).
+
+## Round 39 forms (2026-12-23)
+
+Three Fable agents, 37 functions (~55 KB, many 0x500-0xF20), 88.9 %. Recipes:
+- `nearcopy.py PROGS --ratio 0.5 --near` gives usable templates up to ~110 words off (4 matches); trim the draft's
+  header (foreign externs fail the install).
+- gcc 2.8 cse: a store through a pointer forgets every pointer-based value but not symbol-addressed globals; a
+  retail reload right after an unrelated field store means the stores came first in the source.
+- `sh v0,X; lhu v0,X` at a join: the store is written in each arm and cross-jumped later.
+- `lhu; sll 16; sra 20` is `(s16)HU(f) >> 4`; `H(b,0x10) = H(a,0x42) * 16` keeps `lh`, `<< 4` gives `lhu`.
+- Byte flag ORed across calls: `a[0x29] |= f(...) != 0;` repeated; a u8 local loses the `andi`.
+- Countdown on the caller's variable: `while (--n != -1)` in place (an inline parameter folds it).
+- A local shared by two switch cases is one multi-block pseudo (later register than block temporaries); an SImode
+  `s32 k = 1;` local keeps a constant apart from QImode ones; the same early-exit block written in each `if` stops
+  cse across the tests; `switch (t = a[6])` with its own function-level `t` stores the switch value.
+- `a[7] += 0xFF` (`addiu 255`); `u8 t = a[7]; a[7] += 0xFF; if (t == 0)` for test-then-decrement.
+- 0/1 flag tested later with `move v0,v1` in the delay slot: an `s8` local. `if (Q != 0) { q = Q; ... }` for
+  `lw; beqz; move v1,v0`. Odd-size block copy: `__builtin_memcpy(d, D_sym, 0x3B)`; a rodata table copy:
+  `typedef struct { u8 *p[10]; } Tbl; Tbl tbl = D_x;`.
+- Compare before store to put the store in the delay slot: `s32 c = V < 16; *(s16 *)(m + 0x60) = 0; if (c)`.
+- Hidden extra parameters are common (a05 Who's-the-Liar sequences take `(u8 *a, s32 scenario)`).
+- regswap at 120 s closed three near misses of <= 10 words (a `do while (0)` wrap around a temporary, a call result
+  through a variable).
+Pitfalls: install_c drops a helper only referenced inside a `#define` (expand it); scratch prototypes must equal the
+target file's; a scratch declaring a callee whose definition names a later typedef fails ("parse error before *").

@@ -1373,7 +1373,6 @@ typedef struct {
     u16 clut;
 } T2Sprt16;
 extern T2Sprt16 *D_800BF544_e6cf;
-
 void func_8010BE30(u8 *a)
 {
     s32 w2 = a[0x10] * 2;

@@ -8553,7 +8553,6 @@ static inline void def4_go(u8 *b)
     b[6] = 2;
     func_80072EFC(b);
 }
-
 void func_8011DEF4(u8 *a)
 {
     u8 *g;
@@ -10717,7 +10716,6 @@ extern u8 D_800BF870_5a20[];
 extern u16 D_1F8000E2;
 extern T296c D_80141454[];
 #define SL(a, i) (((A296c *)(a))->p[i])
-
 void func_8012296C(u8 *a) {
     u8 *m = D_800E7E80;
     s32 i;
@@ -14780,7 +14778,6 @@ static inline void d424_next(u8 *b)
     b[6]++;
     func_8012F41C(b, 0xA, 8);
 }
-
 void func_8012D424(u8 *a)
 {
     s16 dx;
@@ -14961,7 +14958,6 @@ s32 func_8012EE00(u8 *a);
 void func_8012F56C(u8 *a);
 void func_8012F690();
 s32 func_8012F634(u8 *a);
-
 void func_8012DA04(u8 *a)
 {
     s32 f = 0;
@@ -15211,7 +15207,6 @@ static inline void e0a8_done(u8 *a)
     a[0x1B] &= 0xBF;
     H(a, 0x40) = UH(a, 0x32) - UH(a, 0x70);
 }
-
 void func_8012E0A8(u8 *a)
 {
     s32 f = 0;
@@ -17798,7 +17793,6 @@ void func_80133FF4(u8 *a);
 void func_80134350(u8 *a);
 void func_80134998(u8 *a);
 void func_80134CB4(u8 *a);
-
 void func_80133A88(u8 *a)
 {
     s8 **t;
@@ -18105,7 +18099,6 @@ void func_80135300(u8 *a, s32 i);
 s32 func_80135340(u8 *a);
 s32 func_801353C8(u8 *a, s32 sp);
 void func_80135570(u8 *a, s32 k);
-
 void func_80134350(u8 *a)
 {
     s32 f = 0;

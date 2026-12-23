@@ -5383,7 +5383,6 @@ void func_801187F4(u8 *a)
 }
 
 extern s16 D_1F8000D2;
-
 void func_80118CC4(u8 *a) {
     u8 *b = a + 0x50;
     s32 t;
@@ -16785,7 +16784,6 @@ extern u8 D_80146954[];
 extern u8 D_8014682C[];
 extern u8 D_80146674[];
 extern u8 D_8014683C[];
-
 void f_UpdateWaterTankGiantFishInteraction(u8 *a) {
     s32 d;
     s32 t;

@@ -3819,7 +3819,6 @@ static inline s16 ang_2dec(u8 *t)
     }
     return v;
 }
-
 void func_80112DEC(u8 *a) {
     u8 *t = D_800E7E80;
     Sv2dec sp;

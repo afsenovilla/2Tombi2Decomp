@@ -19165,7 +19165,6 @@ static inline void DongCase0(u8 *a)
     H(a, 0x84) = 0x88;
     H(a, 0x86) = 0xA6;
 }
-
 void f_UpdateDonglinMultiRoleQuestNpcActor(u8 *a)
 {
     u8 *g;

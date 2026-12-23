@@ -244,7 +244,6 @@ static inline void PutNum(u8 *dst, s32 n, s32 w)
         *dst++ = p[1];
     }
 }
-
 void func_8018A428(u8 *a)
 {
     s32 i;

@@ -9072,7 +9072,6 @@ static inline void Snd(s32 n, s32 v)
 {
     f_PlaySoundEffect(n, v, 0);
 }
-
 void f_UpdatePauseMenuItemsTab(u8 *a)
 {
     EqL *tbl = &D_800D1E68_c26f;
@@ -16902,7 +16901,6 @@ static inline void PickupMagic(u8 *a)
     f_PlaySoundEffect(0x28, 0, 0);
     src_IncreaseMagicGauge = 1;
 }
-
 void f_HandleOverworldItemPickup(u8 *a)
 {
     u8 *g;
@@ -17727,7 +17725,6 @@ static inline void PickupVisible(u8 *a)
         f_QueueClass5ActorForRender(a);
     }
 }
-
 void f_HandleSecondaryItemPickup(u8 *a)
 {
     switch (a[4]) {
@@ -27783,7 +27780,6 @@ s32 f_IntegerSquareRootRounded(u32 x);
 #define UH_1ff1(o) (*(u16 *)(a + (o)))
 #define P_03b1 (*(u8 **)(a + 0xDC))
 #define PH(o) (*(u16 *)(P_03b1 + (o)))
-
 void f_UpdateTombaSupportAttachmentAction(u8 *a) {
     s8 f;
 
@@ -40541,7 +40537,6 @@ void f_DrawMessageOptionsMenu(void);
 void f_DrawSoundOptionsMenu(void);
 void f_DrawScreenAdjustmentMenu(void);
 void f_DrawControlsOptionsMenu(void);
-
 void f_UpdateOptionsMenu(void)
 {
     u16 b;
@@ -41616,7 +41611,6 @@ typedef struct {
     s16 h84;
 } DlgAnim;
 extern DlgTbl6 D_800170F4;
-
 void f_UpdateDialogueTextAnimation(u8 *a)
 {
     DlgTbl6 tbl = D_800170F4;

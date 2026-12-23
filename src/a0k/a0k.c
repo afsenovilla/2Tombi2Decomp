@@ -2824,7 +2824,6 @@ static inline void inl_8010F948(u8 *a)
         break;
     }
 }
-
 void func_8010EF80(u8 *a) {
     s32 k;
 

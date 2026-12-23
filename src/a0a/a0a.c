@@ -195,7 +195,6 @@ INCLUDE_ASM("asm/a0a/nonmatchings/a0a", func_80109AE0);
 extern s32 func_80083E80();
 extern s32 func_80085690();
 extern s32 func_80083F50();
-
 void func_80109C00(u8 *a, u8 *b, u8 *c)
 {
     s16 dx, dz, dy, e, f;

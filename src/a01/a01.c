@@ -6261,7 +6261,6 @@ static inline void SetAnim(u8 *a, s32 k)
         func_80077C40(a, D_80139B24, k);
     }
 }
-
 void func_80116994(u8 *a)
 {
     u16 *m = (u16 *)(a + 0x60);
@@ -6792,7 +6791,6 @@ static inline s32 a01_tail(u8 *a)
     a[0x29] = 0;
     return (s16)func_80117188(a);
 }
-
 void func_80118070(u8 *a)
 {
     u8 *q = a + 0x60;
@@ -15097,7 +15095,6 @@ static inline void spawn_9394(u8 *a)
         p[0x2A] = a[0x2A];
     }
 }
-
 void func_80129394(u8 *a) {
     u16 *p;
     u8 *q;

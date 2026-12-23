@@ -3,6 +3,15 @@
 Update this file whenever something lands or a task is decided. Newest first.
 The step-by-step plan is docs/ROADMAP.md (tick its boxes as steps land).
 
+## 2026-12-23 (3): thirty-ninth round (3 Fable agents)
+
+37 functions (~55 KB): a05 12 (Who's-the-Liar, Kujara washing / Pham), a04 7, main 6 (f_UpdateOptionsMenu,
+f_UpdatePauseMenuItemsTab, item pickups, f_UpdateTombaSupportAttachmentAction 0xE1C), a01 3 (func_80118070 0xF20), a08
+2, a00, a06, a07, a0a, a0k, a0l, crd (func_8018A428 0xA90) 1 each. 6688 / 7009 functions, 88.9 % of the bytes; clean
+full build 29 / 29 twice (the per-commit link check was cut by a timeout). Near misses: main func_8006F2D0 2 (store
+order), a06 func_80130468 5, a05 func_801316C4 5, a01 func_80132FD0 16 (registers), f_UpdatePipeAreaInteractiveSceneryActor;
+main f_DrawPauseMenuItemsTab (select idiom). Recipes: AGENTS.md "Round 39 forms".
+
 ## 2026-12-23 (2): thirty-eighth round (3 Fable agents)
 
 39 functions + 1 nearcopy (a0k): a04 8, a06 9, a08 5, a05 3, game 4 (33 / 33 now), boot 3 (game code 13 / 13), demo

@@ -25938,7 +25938,6 @@ static inline void inl_move_c144(u8 *a)
         WW(a, 0x34) += dz;
     }
 }
-
 void f_UpdateTownCreatureInteractionLifecycle(u8 *a)
 {
     u16 *m = (u16 *)(a + 0x60);
