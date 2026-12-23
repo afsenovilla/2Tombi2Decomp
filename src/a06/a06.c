@@ -17154,9 +17154,162 @@ void f_RunTreasureHouseGuardIntroSequence(u8 *a) {
     }
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_8013203C);
-
+typedef struct {
+    s16 f0, f2, f4, f6;
+} Pose203C;
+typedef struct {
+    u8 pad[0xC0];
+    s16 *parts[16];
+} Act203C;
 extern u8 D_8014DAF8[];
+extern Pose203C D_801421D8[];
+extern Pose203C D_80142158[];
+
+void func_8013203C(u8 *a)
+{
+    s32 i, j;
+    s32 n;
+
+    switch (a[6]) {
+    case 0:
+        H(a, 0x40) = 0x3C;
+        a[0x5E] = 0;
+        a[6]++;
+        func_80077CFC(a, D_8014DAF8, 2, 4);
+        H(a, 0x44) = 0x1800;
+        break;
+    case 1:
+        if (--H(a, 0x40) == -1) {
+            a[6]++;
+        }
+        break;
+    case 2:
+        if (!(func_8009A450() & 1)) {
+            H(a, 0x40) = 0x10;
+            a[6]++;
+            break;
+        }
+        a[6] += 2;
+        n = H(a, 0x64);
+        if (n == 0) {
+            H(a, 0x40) = 0x10;
+            a[0xBE] = 1;
+            H(a, 0x64) = 1;
+        } else if (n == 2) {
+            H(a, 0x40) = 8;
+            a[0xBE] = 1;
+            H(a, 0x64) = 1;
+        } else {
+            a[0xBE] = 0;
+            if (func_8009A450() & 1) {
+                H(a, 0x64) = 2;
+                H(a, 0x40) = 8;
+            } else {
+                H(a, 0x64) = 0;
+                H(a, 0x40) = 0x10;
+            }
+        }
+        func_80074590(0x8F, 0, 0);
+        break;
+    case 3:
+        if (--H(a, 0x40) == -1) {
+            a[6] += 2;
+        }
+        break;
+    case 4:
+        if (--H(a, 0x40) == -1) {
+            a[6]++;
+            break;
+        }
+        if (a[0xBE] == 0) {
+            W_d1fb(a, 0x2C) += H(a, 0x48) * H(a, 0x44);
+            W_d1fb(a, 0x34) += H(a, 0x4C) * H(a, 0x44);
+        } else {
+            W_d1fb(a, 0x2C) -= H(a, 0x48) * H(a, 0x44);
+            W_d1fb(a, 0x34) -= H(a, 0x4C) * H(a, 0x44);
+        }
+        func_8004766C(a);
+        func_80049760(a);
+        H(a, 0x56) = D_1F8001A0_6940;
+        break;
+    case 5:
+        a[6]++;
+        n = H(a, 0x64);
+        if (n == 0 || n == 2) {
+            func_80077CFC(a, D_8014DAF8, 4, 4);
+            a[0xBF] = 0;
+        } else {
+            func_80077CFC(a, D_8014DAF8, 9, 4);
+            a[0xBF] = 1;
+        }
+        break;
+    case 6:
+        if (a[0x79] != 1) {
+            break;
+        }
+        a[6]++;
+        if (a[0xBF] == 0) {
+            for (i = 7, j = 0; i < 0x10; i++, j++) {
+                ((Act203C *)a)->parts[i][0] = D_801421D8[i].f2;
+                ((Act203C *)a)->parts[i][1] = D_801421D8[i].f4;
+                ((Act203C *)a)->parts[i][2] = D_801421D8[i].f6;
+                func_80051B04(((Act203C *)a)->parts[i], 0x1C, j + 7);
+            }
+            func_80077CFC(a, D_8014DAF8, 5, 4);
+        } else {
+            for (i = 7, j = 0; i < 0x10; i++, j++) {
+                ((Act203C *)a)->parts[i][0] = D_80142158[i].f2;
+                ((Act203C *)a)->parts[i][1] = D_80142158[i].f4;
+                ((Act203C *)a)->parts[i][2] = D_80142158[i].f6;
+                func_80051B04(((Act203C *)a)->parts[i], 0x1C, j + 0x10);
+            }
+            func_80077CFC(a, D_8014DAF8, 0xA, 4);
+        }
+        func_80074590(0x92, 0, 0);
+        a[0x5E] = 1;
+        break;
+    case 7:
+        if (a[0x79] != 1) {
+            break;
+        }
+        a[6]++;
+        if (a[0xBF] == 0) {
+            func_80077CFC(a, D_8014DAF8, 6, 4);
+        } else {
+            func_80077CFC(a, D_8014DAF8, 0xB, 4);
+        }
+        break;
+    case 8:
+        if (a[0x79] != 1) {
+            break;
+        }
+        a[6]++;
+        if (func_8009A450() & 1) {
+            H(a, 0x40) = 0x14;
+        } else {
+            H(a, 0x40) = 0x28;
+        }
+        break;
+    case 9:
+        if (--H(a, 0x40) != -1) {
+            break;
+        }
+        a[6]++;
+        if (a[0xBF] == 0) {
+            func_80077CFC(a, D_8014DAF8, 7, 4);
+        } else {
+            func_80077CFC(a, D_8014DAF8, 0xC, 4);
+        }
+        break;
+    case 10:
+        if (a[0x79] == 1) {
+            a[6] = 0;
+            a[0x5E] = 0;
+        }
+        break;
+    }
+}
+
 static inline u8 *GS_256c(void)
 {
     return (u8 *)&D_800BF870;
