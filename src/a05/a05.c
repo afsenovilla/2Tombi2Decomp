@@ -5474,9 +5474,94 @@ s32 f_SelectWhosTheLiarScenario0Response(void *a0, s32 k)
     return D_8013CEFC[c];
 }
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", f_SelectWhosTheLiarScenario2Response);
-
 extern u8 D_800BFA15;
+extern s32 func_8009A450();
+static inline s16 conv_sc2(u8 x)
+{
+    switch (x) {
+    case 8:
+        return 0x32;
+    case 4:
+        return 0x34;
+    case 2:
+        return 0x33;
+    case 1:
+        return 0x35;
+    }
+    return 0x36;
+}
+
+s32 f_SelectWhosTheLiarScenario2Response(u8 *a, s32 who)
+{
+    u8 mine[8];
+    u8 cnt[2];
+    u8 oth[4];
+    u8 n = 0;
+    s32 i, j;
+    u32 bits;
+    s16 r;
+
+    cnt[1] = 0;
+    cnt[0] = 0;
+    for (i = 0; i < 2; i++) {
+        mine[i] = 0xFF;
+        oth[i] = 0xFF;
+        oth[i + 2] = 0xFF;
+    }
+    bits = D_800BFA15;
+    for (i = 0; i < 4; i++) {
+        if ((bits & 3) == who) {
+            mine[n++] = 1 << i;
+        }
+        bits >>= 2;
+    }
+    for (j = 0; j < 2; j++) {
+        s32 k = j + 1;
+        u8 w;
+
+        bits = D_800BF870.pad1[0x1A4];
+        w = (who + k) % 3;
+        for (i = 0; i < 4; i++) {
+            if ((bits & 3) == w) {
+                oth[j * 2 + cnt[j]] = 1 << i;
+                cnt[j]++;
+            }
+            bits >>= 2;
+        }
+    }
+    bits = D_800BF9BC;
+    if ((bits & 0x30) == who << 4) {
+        if (n == 0) {
+            i = (func_8009A450() & 1) * 2;
+            bits = conv_sc2(oth[i + 1]);
+            r = bits;
+        } else if (n == 1) {
+            if ((func_8009A450() & 3) == 0) {
+                r = 0x36;
+            } else if (oth[1] != 0xFF) {
+                r = conv_sc2(oth[1]);
+            } else {
+                r = conv_sc2(oth[3]);
+            }
+        } else {
+            if (cnt[0] == 1 && cnt[1] == 1) {
+                r = 0x36;
+            } else if (cnt[0] == 2) {
+                r = conv_sc2(oth[1]);
+            } else {
+                r = conv_sc2(oth[3]);
+            }
+        }
+    } else {
+        if (n != 0) {
+            r = conv_sc2(mine[0]);
+        } else {
+            r = 0x36;
+        }
+    }
+    return r;
+}
+
 extern u8 D_8013CF84[];
 extern u8 D_8013CFB4[];
 extern u8 D_8013CFDC[];
@@ -6447,7 +6532,6 @@ extern u8 D_801098B0[];
 extern u8 D_8013D52C[];
 extern u8 D_8013D564[];
 extern SisTbl5 D_8010989C_4f03;
-extern s32 func_8009A450();
 extern s32 func_8007778C();
 extern s32 f_RunWhosTheLiarBadgeInteraction(u8 *, s32, u8 *, u8 *);
 static inline void SisA_Advance(void)
