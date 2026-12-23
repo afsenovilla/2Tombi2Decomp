@@ -3,6 +3,19 @@
 Update this file whenever something lands or a task is decided. Newest first.
 The step-by-step plan is docs/ROADMAP.md (tick its boxes as steps land).
 
+## 2026-12-23 (6): forty-first round, relaunched (3 Fable agents) -- last round asked for
+
+12 more functions (19 in the round): a07 f_UpdateCircusClownPerformanceAndHelpSequence 0x15C8, a00
+f_AnimateWindmillCollapseMainSequence 0x10B0, a06 f_RunPotatoBugLeafEatingCompletionSequence 0xAE0, func_80137284,
+f_UpdateForestGhostAndRockCrabActor, a0b func_80109ACC, a0c func_8010A138, main func_8002ECD8, func_80025D98,
+func_80025B78, crd func_8018C4B4, func_8018C790. 6734 / 7010 functions, 91.5 % of the bytes; clean full build 29 / 29
+twice, all 12 commits link. Near misses: a04 func_8012BC40 2 words (case 2 load order), func_801129C0 4,
+func_80112B50 ~20 lines; a00 f_HandleA00InteriorSceneEffectActor 5 lines (v0/v1); a01 func_8010D568 ~10; a06
+f_RunDonglinQuestNpcJumpTravelSequence 4, f_RunCapturedForestGhostSpiritsEyeInsertion 13 (registers); a0b
+func_8010A6E0 5 short; crd func_8018CE40 8 (D_800BF544 load position), func_8018D418 2 short; main func_8006F2D0 2,
+f_DrawPauseMenuStatusTab 2 short, func_80030264 (t0-t2 rotate), f_DrawAreaTransitionRotatingFramebufferTiles 7.
+Recipes: AGENTS.md "Round 41 forms".
+
 ## 2026-12-23 (5): forty-first round (3 Fable agents, stopped by the account's weekly Fable limit)
 
 7 functions: main 4 (func_80071DFC, func_800336DC, func_8002AB5C, func_8002DF68), a07 2 (f_UpdateCircusPaonAtWellActor

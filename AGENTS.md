@@ -1357,3 +1357,29 @@ Three Fable agents, 27 functions (~43 KB), 90.4 % of the bytes. Recipes:
   `func_80050DE4 // type:func` (split out of the never-returning `main()` func_80050B08). D_8001005C may be another
   cut table. Test types only after the rest of a function matches (scores mislead before).
 Candidates for `// ASM by design`: a0e func_80110CA4, a0e func_80111FD8 (hand-written GTE).
+
+## Round 41 forms (2026-12-23)
+
+Three Fable agents (cut by the weekly limit, then relaunched): 19 functions, 90.4 -> 91.5 % of the bytes.
+- `do { stmt; } while (0);` around one statement is a scheduling barrier; loads after it are not hoisted above it
+  (a04 func_8012BC40 9 -> 2 words, a00 f_HandleA00InteriorSceneEffectActor 14 -> 5).
+- `__builtin_abs(x - y)` ties the result to the minuend's register; `t = x - y; if (t < 0) t = -t;` on a reused local
+  ties it to the subtrahend.
+- An empty `case 2: break;` (or a hidden `case 0: break;`) explains an unbalanced compare tree; put a case with a
+  real body first for `beq X,end; j default`.
+- Cross-jump compares modes: QImode `a[5] = 6` and SImode `n = 6; a[5] = n;` do not merge.
+- 8-byte rodata local initialiser (`lwl/lwr` x2): `typedef struct { u8 v[8]; } T; extern T D_x; T v = D_x;`.
+- Matched helpers defined later in a file appear inlined in earlier functions: copy them as multi-line static inlines.
+- A `move aN,aM` before an inlined body means the helper writes that parameter (even in a dead branch); a flag-OR
+  before those copies is a second inline level; one stack slot shared by every call site means no inline.
+- `lw v0; move a1,v0; addiu v0,v0,16; sw v0` is `p = (*(T **)&D_800BF544)++`.
+- crd frame time at 30 fps: `h = t / 108000; sprintf(buf, fmt, h % 1000, t / 1800 - h * 60, t / 30 - (t / 1800) * 60)`.
+- Dead re-assignments after the last call (`y = u; x = w;`) keep cse copies (`move a1,t1`).
+- Scheduler: a load into a single-set pseudo is launched next to its use; one into a multi-set variable keeps source
+  order. Comparison operand order is evaluation order (`(s16)py > cy - q`, not `cy - q < py`).
+- `(u32)(f() * k) >> 12` for `srl` after a sine multiply; `e = X + 0x40; g = r + e;` stops reassociation.
+- install_c pitfall: scratch externs with types other than the target file's are renamed in the outer function only,
+  not inside inline helpers (+8 bytes, a link DIFF although ccheck said OK): use the file's exact types and cast.
+  `gte_lddqa` / `gte_lddqb0` are defined in main.c, not gte.h (missing macros compile as calls).
+- Family "slope platform push" (a0b func_80109ACC, a0c func_8010A138): template for a0b func_8010A6E0 (5 short).
+Near misses: /tmp scratches lost with the container; see STATUS 2026-12-23 (6) for the list.

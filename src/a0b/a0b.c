@@ -238,7 +238,6 @@ void func_80109630(u8 *a, u8 *b, u8 *c)
 extern u8 D_800E7EAA;
 extern u8 D_1F800182;
 extern u8 D_80118274[];
-
 void func_80109ACC(u8 *a, u8 *b, u8 *c)
 {
     s16 dx, dy;

@@ -15495,7 +15495,6 @@ void f_UpdatePotatoBugLinkedTargetMovement(u8 *a)
 }
 
 s32 f_StepPotatoBugYawTowardTarget(u8 *p, s32 a1, s32 step);
-
 void f_RunPotatoBugLeafEatingCompletionSequence(u8 *a)
 {
     u8 *q = P_7be1(a, 0x10);
@@ -16656,7 +16655,6 @@ extern u8 D_8014D97C[];
         break;                                                                                                         \
     }                                                                                                                  \
     func_800518FC(a);
-
 void f_UpdateForestGhostAndRockCrabActor(u8 *a)
 {
     u8 *s;
@@ -20498,7 +20496,6 @@ extern u8 D_8010A220[];
         dy_ = ty - UH(g_, 0x32);                                                                                       \
         H(a, 0x4A) = -func_80083E80(-func_80085690((s16)dy_, (s16)d_)) >> 4;                                           \
     }
-
 s32 func_80137284(u8 *a)
 {
     u8 *g = D_800E7E80;

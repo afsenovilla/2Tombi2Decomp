@@ -3795,7 +3795,6 @@ extern u32 *g_RenderOrderingTables;
 extern u8 D_1F800135_2429;
 extern E_5B78 D_8009D284_084f[];
 void f_DrawUiSpriteResource(void *res, s16 x, s16 y, u8 c, s16 idx);
-
 void func_80025B78(u8 *a) {
     O_5B78 o;
     RECT_5B78 r;
@@ -3852,7 +3851,6 @@ void func_80025B78(u8 *a) {
 
 extern u8 D_800ED058_93c7[];
 extern u8 g_PresentationBusyFlags;
-
 void func_80025D98(void)
 {
     u8 *s = D_800ED058_93c7;
@@ -6588,7 +6586,6 @@ static inline s32 ProjZ_ECD8(void)
     gte_stopz(otz);
     return 0;
 }
-
 void func_8002ECD8(u8 *a0)
 {
     s16 rot[8];

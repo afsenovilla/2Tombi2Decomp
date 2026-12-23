@@ -12060,7 +12060,6 @@ static inline s32 ClownChance(u8 *tbl)
 {
     return tbl[func_8009A450() & 7];
 }
-
 void f_UpdateCircusClownPerformanceAndHelpSequence(u8 *a) {
     u8 *g;
     u8 *q;

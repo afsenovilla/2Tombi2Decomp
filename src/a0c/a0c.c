@@ -427,7 +427,6 @@ void func_80109E04(u8 *a, u8 *b, u8 *c)
 
 extern u8 D_1F800182_5650;
 extern u8 D_80118C38[];
-
 void func_8010A138(u8 *a, u8 *b, u8 *c)
 {
     s16 dz;

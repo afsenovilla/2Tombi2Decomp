@@ -955,7 +955,6 @@ static inline void DrawIcon_C4B4(s16 id, s16 x, s16 y, s32 mode)
     }
     DrawIconB_C4B4(x, y, id, 5);
 }
-
 void func_8018C4B4(u8 *a0, s32 mode, s32 x, s32 y)
 {
     s16 ids[8];
@@ -1006,7 +1005,6 @@ extern char D_8018A104[];
 extern char D_8018A10C[];
 extern char D_8018A110[];
 char *func_80078798();
-
 void func_8018C790(s32 x, s32 y, s32 mode, u8 *e)
 {
     Rect_C790 r;

@@ -15272,7 +15272,6 @@ static inline void WmFace(s16 *e)
     t = D_1F800218;
     e[0x15] = func_80085690(-(s16)(U(t, 0x36) - (u16)e[5]), (s16)(U(t, 0x2E) - (u16)e[1]));
 }
-
 void f_AnimateWindmillCollapseMainSequence(u8 *a)
 {
     u8 *cam = D_800E8008;
