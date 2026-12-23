@@ -38033,7 +38033,142 @@ void func_80075F0C(u8 *a, s16 b)
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", func_80075FF8);
+#define V D_1F8000C0
+#define HS(p, o) (*(s16 *)((u8 *)(p) + (o)))
+#define HU(p, o) (*(u16 *)((u8 *)(p) + (o)))
+#define PC(i) (*(u8 **)(a + 0xC0 + (i) * 4))
+
+s32 func_80075FF8(u8 *a, u16 *seq, s16 n) {
+    s32 hdr;
+    u8 *p;
+    s32 i;
+    s32 flags;
+    s32 mask = 0xFFFFFF;
+    hdr = (*(s32 **)(a + 0x3C))[*seq];
+    *(s32 *)(a + 0x38) &= 0x7FFFFFFF;
+    flags = hdr >> 24;
+    hdr &= mask;
+    a[8] = flags;
+    p = *(u8 **)(a + 0x3C) + hdr;
+    if (flags & 0x40) {
+        if (flags & 0x80) {
+            V[0] = (s8)*p++ << 4;
+            V[0] |= *p >> 4;
+            V[1] = (s8)(*p++ << 4) << 4;
+            V[1] |= *p++;
+            V[2] = (s8)*p++ << 4;
+            V[2] |= *p >> 4;
+            HS(a, 0x90) = (V[0] - HS(a, 0x88)) / n;
+            HS(a, 0x92) = (V[1] - HS(a, 0x8A)) / n;
+            HS(a, 0x94) = (V[2] - HS(a, 0x8C)) / n;
+            p += 5;
+
+        }
+        a[8] &= 0x3F;
+        for (i = 0; i < a[9] && i < a[8]; i++) {
+            s32 x, y, z;
+            V[0] = *p++ << 4;
+            V[0] |= *p >> 4;
+            V[1] = (*p++ & 0xF) << 8;
+            V[1] |= *p++;
+            V[2] = *p++ << 4;
+            V[2] |= *p >> 4;
+            HU(PC(i), 0x38) = (*p++ & 0xF) << 8;
+            HU(PC(i), 0x38) |= *p++;
+            HU(PC(i), 0x38) <<= 3;
+            HU(PC(i), 0x3A) = *p++ << 4;
+            HU(PC(i), 0x3A) |= *p >> 4;
+            HU(PC(i), 0x3A) <<= 3;
+            HU(PC(i), 0x3C) = (*p++ & 0xF) << 8;
+            HU(PC(i), 0x3C) |= *p++;
+            HU(PC(i), 0x3C) <<= 3;
+            x = (u16)V[0] - HU(PC(i), 8);
+            V[0] = x;
+            y = (u16)V[1] - HU(PC(i), 0xA);
+            V[1] = y;
+            z = (u16)V[2] - HU(PC(i), 0xC);
+            V[2] = z;
+            if ((s16)x > 0x800) {
+                V[0] = x - 0x1000;
+            } if (V[0] < -0x800) {
+                V[0] += 0x1000;
+            } if ((s16)y > 0x800) {
+                V[1] = y - 0x1000;
+            } if (V[1] < -0x800) {
+                V[1] += 0x1000;
+            } if ((s16)z > 0x800) {
+                V[2] = z - 0x1000;
+            } if (V[2] < -0x800) {
+                V[2] += 0x1000;
+            } HS(PC(i), 0x10) = V[0] / n;
+            HS(PC(i), 0x12) = V[1] / n;
+            HS(PC(i), 0x14) = V[2] / n;
+
+        }
+
+    } else {
+        if (a[8] & 0x80) {
+            V[0] = (s8)*p++ << 4;
+            V[0] |= *p >> 4;
+            V[1] = (s8)(*p++ << 4) << 4;
+            V[1] |= *p++;
+            V[2] = (s8)*p++ << 4;
+            V[2] |= *p >> 4;
+            HS(a, 0x90) = (V[0] - HS(a, 0x88)) / n;
+            HS(a, 0x92) = (V[1] - HS(a, 0x8A)) / n;
+            HS(a, 0x94) = (V[2] - HS(a, 0x8C)) / n;
+            hdr = 1;
+
+        } else {
+            hdr = 0;
+
+        }
+        a[8] &= 0x3F;
+        for (i = 0; i < a[9] && i < a[8]; i++) {
+            s32 x, y, z;
+            if ((i + hdr) & 1) {
+                V[0] = (*p++ & 0xF) << 8;
+                V[0] |= *p++;
+                V[1] = *p++ << 4;
+                V[1] |= *p >> 4;
+                V[2] = (*p++ & 0xF) << 8;
+                V[2] |= *p++;
+
+            } else {
+                V[0] = *p++ << 4;
+                V[0] |= *p >> 4;
+                V[1] = (*p++ & 0xF) << 8;
+                V[1] |= *p++;
+                V[2] = *p++ << 4;
+                V[2] |= *p >> 4;
+
+            }
+            x = (u16)V[0] - HU(PC(i), 8);
+            V[0] = x;
+            y = (u16)V[1] - HU(PC(i), 0xA);
+            V[1] = y;
+            z = (u16)V[2] - HU(PC(i), 0xC);
+            V[2] = z;
+            if ((s16)x > 0x800) {
+                V[0] = x - 0x1000;
+            } if (V[0] < -0x800) {
+                V[0] += 0x1000;
+            } if ((s16)y > 0x800) {
+                V[1] = y - 0x1000;
+            } if (V[1] < -0x800) {
+                V[1] += 0x1000;
+            } if ((s16)z > 0x800) {
+                V[2] = z - 0x1000;
+            } if (V[2] < -0x800) {
+                V[2] += 0x1000;
+            } HS(PC(i), 0x10) = V[0] / n;
+            HS(PC(i), 0x12) = V[1] / n;
+            HS(PC(i), 0x14) = V[2] / n;
+
+        }
+
+    }
+}
 
 #define PF_6904(m, o) (*(u16 *)(*(u8 **)((m) + 0xC0) + (o)))
 #define HI_6904(m, o) PF_6904(m, o) = *p++ << 4; PF_6904(m, o) |= *p >> 4
