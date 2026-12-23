@@ -9006,7 +9006,329 @@ s32 f_FindConfiguredItemUseTarget(s32 idx)
     return 0;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_ResolvePauseMenuContextualItemAction);
+extern u8 src_EventSaveTheCrab;
+extern u8 src_EventImThirsty;
+extern u8 src_BadgeOfLiarsUseable;
+extern u8 src_KujaraAreaProgress;
+extern u8 src_DeliveredAnemones;
+extern u8 *D_800BF854;
+extern u8 D_80117228[];
+extern u8 D_801126C0[];
+u8 *f_SpawnBackEquipmentProxyActor(void *owner, u8 item, s16 clut);
+
+s32 f_ResolvePauseMenuContextualItemAction(u8 *a, s32 item, s32 mode)
+{
+    s32 r = 0;
+    u8 *p;
+    s32 ret;
+    s32 one;
+
+    switch (item) {
+    case 0x63:
+        switch (src_CurrentArea[0]) {
+        case 0:
+            if (src_EventSaveTheCrab != 0xFF) {
+                r = f_FindConfiguredItemUseTarget(0);
+                if (r != 0) {
+                    if (mode != 1) {
+                        p = f_SpawnBackEquipmentProxyActor(a, 0, 1);
+                        if (p != 0) {
+                            *(u8 **)(p + 0x1C) = D_80117228;
+                        }
+                    }
+                }
+            }
+            if (r == 0) {
+                r = f_TryUseQuestItemOnConfiguredTarget(a, item, mode, 0x10);
+            }
+            break;
+        case 1:
+            if (src_InsideWeaponlessInterior != 0) {
+                if (src_EventImThirsty != 0xFF) {
+                    r = f_FindConfiguredItemUseTarget(1);
+                }
+                break;
+            }
+            r = f_TryUseQuestItemOnArea1Target(a, item, mode);
+            if (r == 0) {
+                r = f_TryUseQuestItemOnConfiguredTarget(a, item, mode, 0x11);
+            }
+            break;
+        case 5:
+            r = f_TryUseQuestItemOnConfiguredTarget(a, item, mode, 0x12);
+            break;
+        case 7:
+            r = f_TryUseQuestItemOnConfiguredTarget(a, item, mode, 0x13);
+            break;
+        case 8:
+            r = f_TryUseQuestItemOnConfiguredTarget(a, item, mode, 0x14);
+            break;
+        }
+        break;
+    case 0x64:
+        switch (src_CurrentArea[0]) {
+        case 0:
+            r = f_TryUseQuestItemOnConfiguredTarget(a, item, mode, 0x10);
+            break;
+        case 1:
+            if (src_InsideWeaponlessInterior != 0) {
+                if (src_EventImThirsty != 0xFF) {
+                    r = f_FindConfiguredItemUseTarget(1);
+                }
+                break;
+            }
+            r = f_TryUseQuestItemOnArea1Target(a, item, mode);
+            if (r == 0) {
+                r = f_TryUseQuestItemOnConfiguredTarget(a, item, mode, 0x11);
+            }
+            break;
+        case 5:
+            r = f_FindConfiguredItemUseTarget(0xD);
+            if (r != 0) {
+                if (mode != 1) {
+                    p = f_SpawnBackEquipmentProxyActor(a, 0, 1);
+                    if (p != 0) {
+                        *(u8 **)(p + 0x1C) = D_801126C0;
+                        f_AddItemWithoutMessage(0x61, 1);
+                    }
+                }
+            } else {
+                r = f_TryUseQuestItemOnConfiguredTarget(a, item, mode, 0x12);
+            }
+            break;
+        case 7:
+            r = f_TryUseQuestItemOnConfiguredTarget(a, item, mode, 0x13);
+            break;
+        case 8:
+            r = f_TryUseQuestItemOnConfiguredTarget(a, item, mode, 0x14);
+            break;
+        }
+        break;
+    case 0x65:
+        switch (src_CurrentArea[0]) {
+        case 0:
+            r = f_TryUseQuestItemOnConfiguredTarget(a, item, mode, 0x10);
+            break;
+        case 1:
+            if (src_InsideWeaponlessInterior != 0) {
+                if (src_EventImThirsty != 0xFF) {
+                    r = f_FindConfiguredItemUseTarget(1);
+                }
+                break;
+            }
+            r = f_TryUseQuestItemOnArea1Target(a, item, mode);
+            if (r == 0) {
+                r = f_TryUseQuestItemOnConfiguredTarget(a, item, mode, 0x11);
+            }
+            break;
+        case 4:
+            r = f_TryUseQuestItemOnArea4Target(a, item, mode);
+            break;
+        case 5:
+            r = f_TryUseQuestItemOnConfiguredTarget(a, item, mode, 0x12);
+            break;
+        case 6:
+            r = f_TryUseQuestItemOnArea6Target(a, item, mode);
+            break;
+        case 7:
+            r = f_TryUseQuestItemOnConfiguredTarget(a, item, mode, 0x13);
+            break;
+        case 8:
+            r = f_TryUseQuestItemOnConfiguredTarget(a, item, mode, 0x14);
+            break;
+        }
+        break;
+    case 0x62:
+        switch (src_CurrentArea[0]) {
+        case 0:
+            r = f_TryUseQuestItemOnConfiguredTarget(a, item, mode, 0x10);
+            break;
+        case 1:
+            if (src_InsideWeaponlessInterior != 0) {
+                if (src_EventImThirsty != 0xFF) {
+                    r = f_FindConfiguredItemUseTarget(1);
+                }
+                break;
+            }
+            r = f_TryUseQuestItemOnArea1Target(a, item, mode);
+            if (r == 0) {
+                r = f_TryUseQuestItemOnConfiguredTarget(a, item, mode, 0x11);
+            }
+            break;
+        case 5:
+            r = f_FindConfiguredItemUseTarget(0xD);
+            if (r != 0) {
+                if (mode != 1) {
+                    p = f_SpawnBackEquipmentProxyActor(a, 0, 2);
+                    if (p != 0) {
+                        *(u8 **)(p + 0x1C) = D_801126C0;
+                        f_AddItemWithoutMessage(0x62, 1);
+                    }
+                }
+            } else {
+                r = f_TryUseQuestItemOnConfiguredTarget(a, item, mode, 0x12);
+            }
+            break;
+        case 7:
+            r = f_TryUseQuestItemOnConfiguredTarget(a, item, mode, 0x13);
+            break;
+        case 8:
+            r = f_TryUseQuestItemOnConfiguredTarget(a, item, mode, 0x14);
+            break;
+        }
+        break;
+    case 0x59:
+    case 0x5A:
+    case 0x5B:
+    case 0x5C:
+    case 0x66:
+    case 0x67:
+    case 0x68:
+        switch (src_CurrentArea[0]) {
+        case 5:
+            if (src_CurrentArea[0xA1] != 0xFF) {
+                r = f_FindConfiguredItemUseTarget(0x16);
+            }
+            break;
+        case 6:
+            if (src_CurrentArea[0xA2] != 0xFF) {
+                r = f_FindConfiguredItemUseTarget(0x17);
+            }
+            break;
+        case 7:
+            if (src_CurrentArea[0xA3] != 0xFF) {
+                r = f_FindConfiguredItemUseTarget(0x1B);
+            }
+            break;
+        case 8:
+            if (src_CurrentArea[0xA4] != 0xFF) {
+                r = f_FindConfiguredItemUseTarget(0x1E);
+            }
+            break;
+        }
+        break;
+    case 0x78:
+    case 0x7B:
+    case 0x7E:
+        r = f_FindConfiguredItemUseTarget(5);
+        break;
+    case 0x77:
+        if (src_CurrentArea[0] == 0) {
+            if (src_CurrentArea[0x92] != 0) {
+                u8 k = D_800BF854[0xBF];
+                if (k == 1 && (src_CurrentArea[0x17A] & 0xF) != 0xF) {
+                    r = f_FindConfiguredItemUseTarget(2);
+                    if (r != 0) {
+                        if (mode == k) {
+                            goto retz;
+                        }
+                        func_801252C0(a, 3, 0);
+                    }
+                }
+            }
+        } else if (src_CurrentArea[0] == 2) {
+            r = f_FindConfiguredItemUseTarget(5);
+        }
+        break;
+    case 0x7C:
+    case 0x7D:
+        {
+            u8 area = src_CurrentArea[0];
+            if (area == 2) {
+                r = f_FindConfiguredItemUseTarget(5);
+                break;
+            }
+            r = 0;
+            if (area == 1) {
+                r = func_80112784();
+                if (mode == area) {
+                    goto retz;
+                } else if (r != 0) {
+                    func_80112808(item);
+                    ret = 0;
+                } else {
+                    ret = 4;
+                }
+                goto out;
+            }
+        }
+        break;
+    case 0x79:
+    case 0x7A:
+        r = f_FindConfiguredItemUseTarget(3);
+        r |= f_FindConfiguredItemUseTarget(5);
+        break;
+    case 0x85:
+        r = f_FindConfiguredItemUseTarget(3);
+        r |= f_FindConfiguredItemUseTarget(6);
+        break;
+    case 0x7F:
+    case 0x80:
+    case 0x92:
+        r = f_FindConfiguredItemUseTarget(4);
+        r |= f_FindConfiguredItemUseTarget(0x15);
+        break;
+    case 0x81:
+    case 0x82:
+        r = f_FindConfiguredItemUseTarget(3);
+        break;
+    case 0x83:
+    case 0x84:
+        r = f_FindConfiguredItemUseTarget(0xF);
+        break;
+    case 0x4C:
+        r = f_FindConfiguredItemUseTarget(7);
+        break;
+    case 0x87:
+        if (src_BadgeOfLiarsUseable != 0) {
+            r = f_FindConfiguredItemUseTarget(0xA);
+            r |= f_FindConfiguredItemUseTarget(0xB);
+            r |= f_FindConfiguredItemUseTarget(0xC);
+        } else {
+            r = 0;
+        }
+        break;
+    case 0x86:
+        if (src_KujaraAreaProgress & 0x20) {
+            r = f_FindConfiguredItemUseTarget(0xE);
+        } else {
+            r = 0;
+        }
+        break;
+    case 0x3E:
+    case 0x3F:
+        if ((src_DeliveredAnemones & 0xF) != 0xF) {
+            r = f_FindConfiguredItemUseTarget(0x19);
+        } else {
+            r = 0;
+        }
+        break;
+    case 0x40:
+    case 0x41:
+    case 0x42:
+    case 0x43:
+    case 0x44:
+        r = f_FindConfiguredItemUseTarget(0x1C);
+        break;
+    case 0x88:
+        r = f_FindConfiguredItemUseTarget(0x1D);
+        break;
+    }
+    one = 1;
+    if (mode == one) {
+    retz:
+        ret = r == 0;
+    } else if (r != 0) {
+        src_StartMenuIndex[2] = one;
+        src_StartMenuIndex[3] = item;
+        f_RemoveItemWithoutMessage(item, 1);
+        ret = 0;
+    } else {
+        ret = 4;
+    }
+out:
+    return ret;
+}
 
 static inline u8 *GS(void)
 {
