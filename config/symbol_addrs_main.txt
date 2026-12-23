@@ -1502,3 +1502,4 @@ StStartFrame = 0x801026FC; // ghidra
 StEmu_Idx = 0x80102708; // ghidra
 StSTART_FLAG = 0x80102720; // ghidra
 StRingBase = 0x80102724; // ghidra
+jtbl_800100D8 = 0x800100D8; // type:jtbl size:0x30

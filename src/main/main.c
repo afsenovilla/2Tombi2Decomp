@@ -603,7 +603,406 @@ s32 f_ReadDiscBytesFromSector(void *a, s32 b, s32 c, void *d)
     return c;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_ApplyActiveColliderBlockingResponse);
+typedef struct {
+    s32 x;
+    s32 y;
+    s32 z;
+    s32 pad;
+} BlkVec;
+extern s16 src_CurrentHp;
+extern u32 D_1F800208_9c07;
+extern u8 *D_1F800280_e69d;
+extern u8 D_800E7FC6;
+extern u8 D_1F80027B;
+extern u8 D_1F80023A;
+extern u16 D_1F800200_d47a;
+extern u16 D_1F800202_eb01;
+extern u16 D_1F800204_6927;
+extern u8 src_InventoryEquippedWeapon[];
+s32 f_PlaySoundEffect();
+s32 f_SpawnImpactTransientEffect(s32 kind, u8 *pos, s16 flag, u16 *rot);
+u8 *f_SpawnMovingTransientEffectAtFixedPosition(s32 id, u8 *pos, s16 y, u16 *vel);
+s32 f_SpawnTransientEffectAtFixedPosition(s32 arg0, s32 arg1, s32 arg2);
+void f_SpawnEffectTemplateInstances(s32 bank, s16 *pos, s16 life, s16 opts);
+void f_UpdateAP(u8 *src, s32 n, s32 kind);
+#define H(p, o) (*(u16 *)((u8 *)(p) + (o)))
+#define VSET(v) (H(&v, 2) = H(a, 0x2E), H(&v, 6) = H(a, 0x32) + 0x5A, H(&v, 0xA) = H(a, 0x36))
+#define SET3(p, x, y, z) ((p)[0] = (x), (p)[4] = (y), (p)[5] = (z))
+/* func_80023320, inlined */
+static inline void BlkGrab(u8 *a, u8 *b, u8 *c, s32 flags)
+{
+    u8 *t = a + 0x60;
+    u16 x;
+    u16 y;
+    u16 z;
+    u16 v;
+
+    if (src_CurrentHp == 0 || D_1F800137_104c != 0) {
+        return;
+    }
+    if (flags & 0x100) {
+        x = H(b, 0x2E);
+        y = H(b, 0x32);
+        z = H(b, 0x36);
+        D_1F800208_9c07 = (u32)b;
+    } else {
+        x = H(c, 0x2C);
+        y = H(c, 0x30);
+        z = H(c, 0x34);
+        D_1F800208_9c07 = (u32)c & 0x7FFFFFFF;
+        D_1F800280_e69d = b;
+    }
+    H(t, 0x18) = H(t, 8);
+    D_800E7FC6 = 4;
+    v = H(a, 0x2E);
+    D_1F80027B = 1;
+    a[0x29] = 1;
+    H(t, 0) = v - x;
+    H(t, 2) = H(a, 0x32) - y;
+    H(t, 4) = H(a, 0x36) - z;
+    D_1F800200_d47a = H(a, 0x2E);
+    D_1F800202_eb01 = H(a, 0x32);
+    D_1F800204_6927 = H(a, 0x36);
+    if (flags & 0x1000) {
+        D_1F80023A = 0;
+    } else {
+        D_1F80023A = 1;
+    }
+    f_PlaySoundEffect(0xC, 0, 0);
+}
+static inline void BlkMoving(s32 id, u8 *a)
+{
+    f_SpawnMovingTransientEffectAtFixedPosition(id, a + 0x2C, -0x50, (u16 *)(a + 0x54));
+}
+static inline void BlkFixed(s32 id, u8 *a)
+{
+    f_SpawnTransientEffectAtFixedPosition(id, (s32)(a + 0x2C), -0x50);
+}
+
+s32 f_ApplyActiveColliderBlockingResponse(u8 *a, u8 *b, u8 *p, s32 k)
+{
+    s32 r = 0;
+    u8 *q = a + 0x60;
+    BlkVec v0;
+    u8 *pos;
+
+    a[0x2B] = 2;
+    switch (a[2]) {
+    case 10:
+        f_PlaySoundEffect(0xD, 0, 0);
+        if (k & 0xFE) {
+            f_SpawnImpactTransientEffect(2, a + 0x2C, 0, (u16 *)(a + 0x68));
+        } else {
+            b[0x2B] = H(a, 0x56) >> 4;
+            if ((k & 1) || a[0x5E] == 0) {
+                b[0] = 3;
+                b[4] = 2;
+                b[5] = 0;
+                b[6] = 0;
+            } else {
+                b[0] = 2;
+                b[4] = 2;
+                b[5] = 2;
+                b[6] = 0;
+            }
+            f_SpawnImpactTransientEffect(1, a + 0x2C, 0, (u16 *)(a + 0x68));
+        }
+        break;
+    case 1:
+        f_PlaySoundEffect(0xD, 0, 0);
+        r = 0x20;
+        if (k & 0xDE) {
+            f_SpawnImpactTransientEffect(2, a + 0x2C, a[0x5E], (u16 *)(a + 0x68));
+        } else {
+            b[0x2B] = H(a, 0x56) >> 4;
+            if ((k & 1) || a[0x5E] == 0) {
+                b[0] = 3;
+                b[4] = 2;
+                b[5] = 0;
+                b[6] = 0;
+            } else {
+                b[0] = 2;
+                b[4] = 2;
+                b[5] = 2;
+                b[6] = 0;
+            }
+            f_SpawnImpactTransientEffect(1, a + 0x2C, a[0x5E], (u16 *)(a + 0x68));
+        }
+        break;
+    case 3:
+        f_PlaySoundEffect(0xD, 0, 0);
+        r = 0x30;
+        if (k & 0x400) {
+            b[0x2B] = H(a, 0x56) >> 4;
+            b[0] = 2;
+            b[4] = 2;
+            b[5] = 2;
+            b[6] = 0;
+            f_SpawnImpactTransientEffect(1, a + 0x2C, a[0x5E], (u16 *)(a + 0x68));
+        } else if ((k & 0x300) && a[0x29] == 0) {
+            BlkGrab(a, b, p, k);
+            f_SpawnImpactTransientEffect(2, a + 0x2C, a[0x5E], (u16 *)(a + 0x68));
+        } else if (k & 0xCE) {
+            f_SpawnImpactTransientEffect(2, a + 0x2C, a[0x5E], (u16 *)(a + 0x68));
+        } else {
+            b[0x2B] = H(a, 0x56) >> 4;
+            if (k & 1) {
+                b[0] = 3;
+                b[4] = 2;
+                b[5] = 0;
+                b[6] = 0;
+            } else {
+                b[0] = 2;
+                b[4] = 2;
+                b[5] = 2;
+                b[6] = 0;
+            }
+            f_SpawnImpactTransientEffect(1, a + 0x2C, a[0x5E], (u16 *)(a + 0x68));
+        }
+        break;
+    case 11:
+        r = 0x100;
+        f_PlaySoundEffect(0xD, 0, 0);
+        if (k & 0x800) {
+            b[0x2B] = H(a, 0x56) >> 4;
+            b[0] = 3;
+            b[4] = 2;
+            b[5] = 0xA;
+            b[6] = 0;
+            f_SpawnImpactTransientEffect(1, a + 0x2C, 0, (u16 *)(a + 0x68));
+        } else {
+            b[0x2B] = 0xA;
+            f_SpawnImpactTransientEffect(2, a + 0x2C, 0, (u16 *)(a + 0x68));
+        }
+        break;
+    case 0:
+        f_PlaySoundEffect(0xD, 0, 0);
+        if (k & 0xF6) {
+            f_SpawnImpactTransientEffect(2, a + 0x2C, a[0x5E], (u16 *)(a + 0x68));
+        } else {
+            b[0x2B] = H(a, 0x56) >> 4;
+            if (k & 1) {
+                b[0] = 3;
+                b[4] = 2;
+                b[5] = 0;
+                b[6] = 0;
+            } else {
+                b[0] = 2;
+                b[4] = 2;
+                b[5] = 2;
+                b[6] = 0;
+                f_UpdateAP(src_InventoryEquippedWeapon, 0xC8, 1);
+            }
+            f_SpawnImpactTransientEffect(1, a + 0x2C, 0, (u16 *)(a + 0x68));
+        }
+        break;
+    case 2:
+        r = 0x10;
+        if (k & 0x400) {
+            b[0x2B] = H(a, 0x56) >> 4;
+            b[0] = 2;
+            b[4] = 2;
+            b[5] = 2;
+            b[6] = 0;
+            f_SpawnImpactTransientEffect(1, a + 0x2C, a[0x5E], (u16 *)(a + 0x68));
+        } else if ((k & 0x300) && a[0x29] == 0) {
+            BlkGrab(a, b, p, k);
+            f_SpawnImpactTransientEffect(2, a + 0x2C, a[0x5E], (u16 *)(a + 0x68));
+        } else {
+            f_PlaySoundEffect(0xD, 0, 0);
+            if (k & 0xEE) {
+                f_SpawnImpactTransientEffect(2, a + 0x2C, a[0x5E], (u16 *)(a + 0x68));
+            } else if (a[0x5E] != 0) {
+                b[0x2B] = H(a, 0x56) >> 4;
+                b[0] = 3;
+                b[4] = 2;
+                b[5] = 0;
+                b[6] = 0;
+                f_SpawnImpactTransientEffect(1, a + 0x2C, a[0x5E], (u16 *)(a + 0x68));
+            } else {
+                b[0x2B] = 0xA;
+                f_SpawnImpactTransientEffect(2, a + 0x2C, a[0x5E], (u16 *)(a + 0x68));
+            }
+        }
+        break;
+    case 4:
+        f_PlaySoundEffect(0x2E, 0, 0);
+        r = 0x40;
+        if (k & 0xBE) {
+            f_SpawnMovingTransientEffectAtFixedPosition(0x16, a + 0x2C, -0x50, (u16 *)(a + 0x54));
+        } else {
+            b[0x2B] = H(q, 8) >> 4;
+            if ((k & 1) || a[0x5E] == 0) {
+                b[0] = 3;
+                b[4] = 2;
+                b[5] = 0;
+                b[6] = 0;
+            } else {
+                b[0] = 2;
+                b[4] = 2;
+                b[5] = 2;
+                b[6] = 0;
+            }
+            f_SpawnMovingTransientEffectAtFixedPosition(0x16, a + 0x2C, -0x50, (u16 *)(a + 0x54));
+        }
+        break;
+    case 5:
+        f_PlaySoundEffect(0x2C, 0, 0);
+        f_PlaySoundEffect(0x2D, 0, 0);
+        r = 0x42;
+        a[0] = 2;
+        if (!(k & 0xBC)) {
+            b[0x2B] = H(q, 8) >> 4;
+            if ((k & 1) || a[0x5E] == 0) {
+                b[0] = 3;
+                b[4] = 2;
+                b[5] = 4;
+                b[6] = 0;
+            } else {
+                b[0] = 2;
+                b[4] = 2;
+                b[5] = 7;
+                b[6] = 0;
+            }
+        }
+        BlkMoving(0x17, a);
+        BlkFixed(0x18, a);
+        f_SpawnEffectTemplateInstances(*(s32 *)(*(u8 **)(a + 0xC0) + 0x40), (s16 *)(a + 0x2C), 0x400, 0x15);
+        f_PlaySoundEffect(0xC, 0, 0);
+        break;
+    case 6:
+        f_PlaySoundEffect(0x2C, 0, 0);
+        r = 0x42;
+        if (k & 0xBC) {
+            if (a[0x5E] == 1) {
+                a[0x2B] = 1;
+            } else {
+                a[0] = 2;
+                f_PlaySoundEffect(0x2D, 0, 0);
+                f_SpawnEffectTemplateInstances(*(s32 *)(*(u8 **)(a + 0xC0) + 0x40), (s16 *)(a + 0x2C), 0x400, 0x15);
+                f_PlaySoundEffect(0xC, 0, 0);
+            }
+        } else {
+            b[0x2B] = H(q, 8) >> 4;
+            if (k & 1) {
+                if (a[0x5E] == 1) {
+                    a[0x2B] = 1;
+                } else {
+                    a[0] = 2;
+                    f_PlaySoundEffect(0x2D, 0, 0);
+                    f_SpawnEffectTemplateInstances(*(s32 *)(*(u8 **)(a + 0xC0) + 0x40), (s16 *)(a + 0x2C), 0x400, 0x15);
+                    f_PlaySoundEffect(0xC, 0, 0);
+                }
+                b[0] = 3;
+                b[4] = 2;
+                b[5] = 4;
+                b[6] = 0;
+            } else {
+                if (a[0x5E] == 0) {
+                    a[0] = 2;
+                    f_PlaySoundEffect(0x2D, 0, 0);
+                } else {
+                    a[0x2B] = 1;
+                }
+                b[0] = 2;
+                b[4] = 2;
+                b[5] = 7;
+                b[6] = 0;
+            }
+        }
+        BlkFixed(0x18, a);
+        BlkMoving(0x17, a);
+        break;
+    case 7:
+        f_PlaySoundEffect(0x31, 0, 0);
+        r = 0x80;
+        if (k & 0x7E) {
+            VSET(v0);
+            f_SpawnImpactTransientEffect(2, a + 0x2C, a[0x5E], (u16 *)(a + 0x68));
+        } else {
+            a[0x2B] = 1;
+            b[0x2B] = H(q, 8) >> 4;
+            if ((k & 1) || a[0x5E] == 0) {
+                b[0] = 3;
+                b[4] = 2;
+                b[5] = 6;
+                b[6] = 0;
+            } else {
+                b[0] = 2;
+                b[4] = 2;
+                b[5] = 2;
+                b[6] = 0;
+            }
+            VSET(v0);
+            f_SpawnImpactTransientEffect(1, (u8 *)&v0, a[0x5E], (u16 *)(a + 0x68));
+        }
+        break;
+    case 8:
+        f_PlaySoundEffect(0x31, 0, 0);
+        r = 0x84;
+        if (k & 0x7A) {
+            BlkVec v;
+
+            VSET(v);
+            f_SpawnImpactTransientEffect(2, (u8 *)&v, a[0x5E], (u16 *)(a + 0x68));
+            pos = (u8 *)&v;
+            f_SpawnTransientEffectAtFixedPosition(a[2] + 0xC, (s32)pos, -0x50);
+        } else {
+            BlkVec v;
+
+            a[0x2B] = 1;
+            b[0x2B] = H(q, 8) >> 4;
+            if ((k & 1) || a[0x5E] == 0) {
+                b[0] = 3;
+                b[4] = 2;
+                b[5] = 5;
+                b[6] = 0;
+            } else {
+                b[0] = 2;
+                b[4] = 2;
+                b[5] = 8;
+                b[6] = 0;
+            }
+            VSET(v);
+            f_SpawnImpactTransientEffect(1, (u8 *)&v, a[0x5E], (u16 *)(a + 0x68));
+            pos = (u8 *)&v;
+            f_SpawnTransientEffectAtFixedPosition(a[2] + 0xC, (s32)pos, -0x50);
+        }
+        break;
+    case 9:
+        f_PlaySoundEffect(0x31, 0, 0);
+        r = 0x84;
+        if (k & 0x7A) {
+            BlkVec v;
+
+            VSET(v);
+            f_SpawnImpactTransientEffect(2, (u8 *)&v, a[0x5E], (u16 *)(a + 0x68));
+            pos = (u8 *)&v;
+            f_SpawnTransientEffectAtFixedPosition(a[2] + 0xC, (s32)pos, -0x50);
+        } else {
+            BlkVec v;
+
+            b[0x2B] = H(q, 8) >> 4;
+            if (k & 1) {
+                b[0] = 3;
+                b[4] = 2;
+                b[5] = 5;
+                b[6] = 0;
+            } else {
+                b[0] = 2;
+                b[4] = 2;
+                b[5] = 8;
+                b[6] = 0;
+            }
+            VSET(v);
+            f_SpawnImpactTransientEffect(1, (u8 *)&v, a[0x5E], (u16 *)(a + 0x68));
+            pos = (u8 *)&v;
+            f_SpawnTransientEffectAtFixedPosition(a[2] + 0xC, (s32)pos, -0x50);
+        }
+        break;
+    }
+    return r;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/main", f_ApplyActiveColliderImpactResponse);
 
@@ -2225,14 +2624,6 @@ void func_800232F4(void *arg0) {
 }
 
 extern s16 D_800E7FEE;
-extern u32 D_1F800208_9c07;
-extern u8 *D_1F800280_e69d;
-extern u8 D_800E7FC6;
-extern u8 D_1F80027B;
-extern u8 D_1F80023A;
-extern u16 D_1F800200_d47a;
-extern u16 D_1F800202_eb01;
-extern u16 D_1F800204_6927;
 s32 f_PlaySoundEffect();
 #define H(p, o) (*(u16 *)((u8 *)(p) + (o)))
 void func_80023320(u8 *a, u8 *b, u8 *c, s32 flags)
@@ -2932,7 +3323,6 @@ void f_InitializeHudTombaAnimation(u8 *a)
 }
 
 extern u8 src_CurrentArea[];
-extern s16 src_CurrentHp;
 extern u8 src_ShowHealth;
 extern u32 D_800BF80C;
 extern u8 src_EventWormyCharles;
@@ -6446,7 +6836,6 @@ void func_800308C0(u8 *a)
     }
 }
 
-extern u8 src_InventoryEquippedWeapon[];
 void func_80030A3C(u8 *a)
 {
     s16 *p = (s16 *)(a + 0x50);
