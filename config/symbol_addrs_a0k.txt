@@ -64,3 +64,4 @@ g_BerryNutsHostCompletedEventDialogueScript = 0x8011D458; // ghidra
 g_BerryNutsHostIncompleteEventDialogueScript = 0x8011D4A8; // ghidra
 g_TinyMouseNpcMode6DialogueScript = 0x8011D4F8; // ghidra
 g_TinyMouseNpcMode6SpecialSequenceScript = 0x8011D528; // ghidra
+func_8010CD70 = 0x8010CD70; // type:func size:0x654

@@ -1728,8 +1728,6 @@ void func_8010CC34(u8 *a)
 
 INCLUDE_ASM("asm/a0k/nonmatchings/a0k", func_8010CD70);
 
-INCLUDE_ASM("asm/a0k/nonmatchings/a0k", func_8010CF30);
-
 void func_8010D3C4(u8 *a) {
     switch (a[6]) {
     case 0:
