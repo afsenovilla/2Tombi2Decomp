@@ -15187,7 +15187,176 @@ void f_BeginPotatoBugEatsLeavesEvent(u8 *a) {
     }
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", f_UpdatePotatoBugLinkedTargetMovement);
+extern u16 D_1F800160_71b4_70bb;
+extern u16 D_1F800164_d75f_59c5;
+extern s32 func_80084080(s32);
+extern s32 func_8010F450(u8 *, u8 *, u8 *);
+
+void f_UpdatePotatoBugLinkedTargetMovement(u8 *a)
+{
+    u8 *b = P_7be1(a, 0x10);
+    u8 *c = P_7be1(b, 0xC4);
+    s16 ang;
+    s32 raw;
+    s32 sv;
+    u8 k;
+    s16 dx;
+    s16 dz;
+    u16 v;
+
+
+
+    sv = H(c, 8);
+    raw = UH(c, 8);
+    if (sv >= 0x800) {
+        ang = raw | 0xF000;
+    } else {
+        ang = raw;
+    }
+    W_d1fb(a, 0x30) += H(a, 0x4A) << 8;
+    func_8010F450(a, b, c);
+    switch (a[6]) {
+    case 0:
+        if (a[0x46] == 0) {
+            H(a, 0x58) = ang;
+        } else {
+            H(a, 0x58) = ang - 0x800;
+        }
+        if (a[0x5F] == 0) {
+            a[0xBF] = 1;
+            a[6] = 8;
+        } else if (a[0x5F] == 1) {
+            a[6] = 6;
+        } else {
+            k = 2;
+            if (ang != 0) {
+                k = ang > 0;
+            }
+            if (a[0x46] == k) {
+                a[6]++;
+            }
+        }
+        if (!(D_800E7FFE & 0x8200)) {
+            dx = D_1F800160_71b4_70bb - UH(a, 0x2E);
+            dz = D_1F800164_d75f_59c5 - UH(a, 0x36);
+            if (func_80084080(dx * dx + dz * dz) < 0x2BD) {
+                goto tail;
+            }
+        }
+        a[6] = 9;
+        a[7] = 0;
+        break;
+    case 1:
+        if (H(a, 0xE) != 0) {
+            break;
+        }
+        H(a, 0x60) = 0;
+        H(P_7be1(a, 0xC0), 0) = 0x8C;
+        if (a[0x46] == 0) {
+            a[6]++;
+        } else {
+            a[6] = 3;
+        }
+        break;
+    case 2:
+        H(a, 0x58) -= 0x80;
+        if ((s16)ang - 0x800 >= H(a, 0x58)) {
+            H(a, 0x58) = ang - 0x800;
+            a[0x46] = 1;
+            a[6] = 4;
+        }
+        break;
+    case 3:
+        H(a, 0x58) += 0x80;
+        if (H(a, 0x58) >= (s16)ang) {
+            H(a, 0x58) = ang;
+            a[0x46] = 0;
+            a[6]++;
+        }
+        break;
+    case 4:
+        if (H(a, 0xE) == 0) {
+            a[6]++;
+        }
+        break;
+    case 5:
+        if (H(a, 0xE) == 0) {
+            break;
+        }
+        if (a[0x46] != 0) {
+            H(a, 0x44) = -0x800;
+        } else {
+            H(a, 0x44) = 0x800;
+        }
+        H(a, 0x60) = 1;
+        a[6] = 0;
+        break;
+    case 6:
+        H(a, 0x58) = ang - 0x800;
+        if (H(a, 0xE) != 0) {
+            break;
+        }
+        H(a, 0x60) = 0;
+        H(P_7be1(a, 0xC0), 0) = 0x8C;
+        a[6]++;
+        break;
+    case 7:
+        H(a, 0x58) = ang - 0x800;
+        if ((s16)ang > 0) {
+            a[6] = 3;
+        }
+        break;
+    case 8:
+        H(a, 0x58) = ang;
+        if (a[0x5F] == 0) {
+            a[5] = 2;
+            a[6] = 0;
+            H(a, 0x66) = 2;
+        } else {
+        tail:
+            if ((u32)(a[0xE] - 1) < 3) {
+                break;
+            }
+        }
+        W_d1fb(a, 0x2C) += H(a, 0x44) * H(a, 0x48);
+        W_d1fb(a, 0x34) += H(a, 0x44) * H(a, 0x4C);
+        break;
+    case 9:
+        if (a[0x46] == 0) {
+            H(a, 0x58) = ang;
+        } else {
+            H(a, 0x58) = ang - 0x800;
+        }
+        switch (a[7]) {
+        case 0:
+            if (H(a, 0xE) != 0) {
+                break;
+            }
+            H(a, 0x60) = 0;
+            H(P_7be1(a, 0xC0), 0) = 0x8C;
+            a[7]++;
+            break;
+        case 1:
+            if (D_800E7FFE & 0x8200) {
+                break;
+            }
+            dx = D_1F800160_71b4_70bb - UH(a, 0x2E);
+            dz = D_1F800164_d75f_59c5 - UH(a, 0x36);
+            if (func_80084080(dx * dx + dz * dz) < 0x2BD) {
+                a[7]++;
+            }
+            break;
+        case 2:
+            if (H(a, 0xE) != 0) {
+                break;
+            }
+            H(a, 0x60) = 1;
+            a[6] = 0;
+            break;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/a06/nonmatchings/a06", f_RunPotatoBugLeafEatingCompletionSequence);
 
