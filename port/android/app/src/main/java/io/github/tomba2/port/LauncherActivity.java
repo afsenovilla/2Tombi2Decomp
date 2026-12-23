@@ -362,6 +362,8 @@ public class LauncherActivity extends Activity {
             }
             r.addView(Look.text(this, t("btn." + b), 15, Look.TEXT), new LinearLayout.LayoutParams(0, -2, 1));
             final Look.Btn k = new Look.Btn(this, source(b), Look.Btn.KEY, null);
+            k.setSingleLine(true);
+            k.setEllipsize(android.text.TextUtils.TruncateAt.END);
             k.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) {
                 stopCapture();
                 capture = k; captureName = b;
