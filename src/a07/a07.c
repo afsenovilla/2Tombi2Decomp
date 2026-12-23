@@ -3781,7 +3781,149 @@ void func_80112CE8(u8 *a, s16 b)
     }
 }
 
-INCLUDE_ASM("asm/a07/nonmatchings/a07", func_80112DEC);
+typedef struct {
+    s16 a, x, b, y, c, z;
+} Sv2dec;
+extern u16 D_80131E18_91bf[][3];
+static inline void snap_2dec(u8 *a, u8 *c)
+{
+    u8 *t = D_800E7E80;
+    s32 an = (U_d0c0(a, 0x52) + 0x800) & 0xFFF;
+    s16 r = -(func_80083F50(H(a, 0xA)) * (H(c, 0x1E) + W_d1fb(a, 0x58))) >> 12;
+    s16 x, z;
+    x = U_d0c0(t, 0x2E) + ((func_80083F50(an) * r) >> 12);
+    z = U_d0c0(t, 0x36) - ((func_80083E80(an) * r) >> 12);
+    H(c, 2) = x;
+    H(c, 0xA) = z;
+    a[0x66] |= 1;
+}
+static inline s16 ang_2dec(u8 *t)
+{
+    s32 neg = 0;
+    s16 d = U_d0c0(t, 0x36) - 0x2968;
+    s16 v = d;
+    s32 q;
+    if (d < 0) {
+        neg = 1;
+        v = -d;
+    }
+    q = v / 4;
+    v = q;
+    if (q > 0x300) {
+        v = 0x300;
+    }
+    if (!neg) {
+        v = 0x800 - v;
+    } else {
+        v += 0x800;
+    }
+    return v;
+}
+
+void func_80112DEC(u8 *a) {
+    u8 *t = D_800E7E80;
+    Sv2dec sp;
+
+    switch (a[2]) {
+    case 0: {
+        u8 *e = D_800E8008;
+        u8 *c;
+        H(e, 0x6C) = 0x500;
+        H(e, 0x6E) = 0x100;
+        c = D_1F8000D0;
+        a[0x65] = 0;
+        W_d1fb(a, 0x58) = 0;
+        H(c, 0x1E) = -0xA0A;
+        H(a, 0x68) = 0;
+        a[3] = 0;
+        H(a, 0xA) = 0x178;
+        H(a, 0x52) = U_d0c0(t, 0x56) + 0x800;
+        MEMBER_AT(s16, a, 0xE) = U_d0c0(t, 0x32) + ((func_80083E80(H(a, 0xA)) * H(c, 0x1E)) >> 12);
+        if ((u32)(D_1F800236 - 5) < 2) {
+            H(a, 0xA) = 0x160;
+            W_d1fb(a, 0x58) = 0x320;
+            a[2] = 5;
+            snap_2dec(a, c);
+            func_80112CE8(a, H(a, 0x3E));
+            func_8006E3B0(a, t + 0x2C);
+            break;
+        }
+        if (D_800BF871 == 3) {
+            H(c, 2) = D_80131E18_91bf[1][0];
+            H(c, 6) = D_80131E18_91bf[1][1];
+            H(c, 0xA) = D_80131E18_91bf[1][2];
+            a[2] = 2;
+            a[3] = 0;
+        } else {
+            snap_2dec(a, c);
+            a[2] = 3;
+        }
+        break;
+    }
+    case 1:
+        func_8006E3F4(a, t + 0x2C);
+        func_80112B1C(a, t, (s16)(U_d0c0(a, 0x52) + 0x800));
+        func_80112CE8(a, H(t, 0x32));
+        H(a, 0x52) = ang_2dec(t);
+        H(a, 0xA) = 0x178;
+        if (t[0x17A] != 0) {
+            W_d1fb(a, 0x58) = 0x360;
+        } else {
+            W_d1fb(a, 0x58) = 0;
+        }
+        break;
+    case 2: {
+        u8 *g;
+        s16 (*tab)[3];
+        s32 i;
+        func_8006E3F4(a, t + 0x2C);
+        tab = D_80131DBC;
+        g = D_800BF808;
+        if (tab[g[0xF]][0] == 0) {
+            i = H(t, 0x36) > 0x36B0;
+            sp.x = D_80131E18_91bf[i][0];
+            sp.y = D_80131E18_91bf[i][1];
+            sp.z = D_80131E18_91bf[i][2];
+            func_8006CEC4(D_1F8000D0, &sp, 0xE0);
+        } else if (g[0xF] == 0xA) {
+            i = H(t, 0x36) > 0x2710;
+            sp.x = D_80131E0C[i][0];
+            sp.y = D_80131E0C[i][1];
+            sp.z = D_80131E0C[i][2];
+            func_8006CEC4(D_1F8000D0, &sp, 0);
+        } else {
+            sp.x = tab[g[0xF]][0];
+            sp.y = tab[g[0xF]][1];
+            sp.z = tab[g[0xF]][2];
+            func_8006CEC4(D_1F8000D0, &sp, 0);
+        }
+        break;
+    }
+    case 3:
+        if (D_1F800137 == 0) {
+            a[2] = 1;
+            a[3] = 0;
+        }
+        func_8006E3F4(a, t + 0x2C);
+        func_80112CE8(a, H(t, 0x32));
+        break;
+    case 4:
+        a[2]++;
+        func_8006CBA8(t + 0x2C);
+        W_d1fb(a, 0x58) = 0x320;
+        H(a, 0xA) = 0x160;
+    case 5:
+        func_8006E3F4(a, t + 0x2C);
+        func_80112B1C(a, t, (s16)(U_d0c0(a, 0x52) + 0x800));
+        func_80112CE8(a, H(a, 0x3E));
+        MEMBER_AT(s16, a, 0x52) = ang_2dec(t);
+        if (D_1F800137 == 0) {
+            a[2] = 1;
+            a[3] = 0;
+        }
+        break;
+    }
+}
 
 extern u8 D_1F8000D0[];
 void func_80113394(u8 *a, s32 ang) {
