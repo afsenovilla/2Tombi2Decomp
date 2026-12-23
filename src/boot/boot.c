@@ -6,8 +6,6 @@ INCLUDE_ASM("asm/boot/nonmatchings/boot", func_80010D54);
 
 INCLUDE_ASM("asm/boot/nonmatchings/boot", func_800111B4);
 
-INCLUDE_ASM("asm/boot/nonmatchings/boot", func_8001138C);
-
 typedef struct { s16 x, y, w, h; } RECT544;
 typedef struct {
     u32 *vlcbuf[2];
@@ -19,7 +17,54 @@ typedef struct {
     RECT544 slice;
     s32 isdone;
 } DecEnv544;
+typedef struct { RECT544 disp; RECT544 screen; u8 isinter, isrgb24, pad0, pad1; } DispEnvB;
+typedef struct { u8 pos[4]; u32 size; char name[16]; } CdlFileB;
 extern DecEnv544 D_80038460;
+extern char *D_800253E8;
+extern s32 D_800253EC;
+extern s32 D_800253F0;
+extern char D_80010014[];
+extern char D_80010024[];
+extern char D_8001003C[];
+void func_80011544(void);
+
+s32 func_8001138C(void)
+{
+    DispEnvB disp;
+    CdlFileB file;
+
+    if (CdSearchFile(&file, D_800253E8) == 0) {
+        printf(D_80010014);
+        return 1;
+    }
+    func_80011654(&D_80038460, 0, 0, 0, 0x100);
+    func_800116CC(&file, func_80011544);
+    if (func_8001174C(&D_80038460) == -1) {
+        printf(D_80010024);
+        return 1;
+    }
+loop:
+        DecDCTin(D_80038460.vlcbuf[D_80038460.vlcid], 0);
+        DecDCTout(D_80038460.imgbuf[D_80038460.imgid], D_80038460.slice.w * D_80038460.slice.h / 2);
+        if (func_8001174C(&D_80038460) == -1) {
+            printf(D_8001003C);
+            return 1;
+        }
+        func_800117D0(&D_80038460, 0);
+        VSync(0);
+        SetDefDispEnv(&disp, 0, D_80038460.rectid == 0 ? 256 : 0, 0x140, 0xF0);
+        disp.screen.x = 0;
+        disp.screen.y = 8;
+        disp.screen.w = 0x100;
+        disp.screen.h = 0xE0;
+        PutDispEnv(&disp);
+        if (++D_800253F0 >= 3) {
+            SetDispMask(1);
+        }
+    if (D_800253EC != 1) goto loop;
+    return 1;
+}
+
 void func_80011544(void) {
     RECT544 snap_rect;
     s32 id;
@@ -122,7 +167,6 @@ typedef struct {
     u16 width;
     u16 height;
 } StHeader;
-extern s32 D_800253EC;
 void func_800117D0(DecEnv *dec)
 {
     volatile u32 cnt = 0x800000;
