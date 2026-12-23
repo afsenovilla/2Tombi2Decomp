@@ -3201,12 +3201,34 @@ void f_DrawBerryNutsTimerAndScoreHud(void) {
 
 INCLUDE_ASM("asm/a0k/nonmatchings/a0k", f_DrawActiveBerryNutsFieldEntries);
 
-INCLUDE_ASM("asm/a0k/nonmatchings/a0k", f_IsBerryNutsFieldEntryInViewCone);
+extern u16 D_1F8000C0_f634[];
+extern s32 D_1F8000A0[];
+
+s32 f_IsBerryNutsFieldEntryInViewCone(u8 *e)
+{
+    s16 dx, dy, dz;
+    s32 d;
+    s32 k;
+    u16 len;
+
+    dx = U(e, 4) - D_1F8000C0_f634[0];
+    dy = U(e, 6) - D_1F8000C0_f634[1];
+    dz = U(e, 8) - D_1F8000C0_f634[2];
+    d = func_800781E0(dx, dz);
+    if (d <= 0x1200) {
+        if (d >= 0x200) {
+            d = func_80077FB0(dx * dx + dy * dy + dz * dz);
+            k = D_1F8000A0[0] * dx + D_1F8000A0[1] * dy + D_1F8000A0[2] * dz;
+            d &= 0xFFFF;
+            return k >= (d << 2) * 0x368;
+        }
+    }
+    return 0;
+}
 
 typedef struct { s16 h[16]; } CamT;
 extern u8 *D_801187CC[];
 extern CamT D_1F8000D0_b4b6;
-extern s32 D_1F8000A0[];
 static inline s32 chk(u8 *e, s32 i, u8 *q)
 {
     if (e[0] == 0xFF) {
