@@ -20534,7 +20534,86 @@ void f_InitializeRenderScratchTransforms(void) {
     r->w8 = r->h1E << 16;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", func_80050B08);
+typedef struct {
+    u32 ot[0x800];
+    u8 disp[0x14];
+    u8 draw[0x5C];
+} FrameBuf;
+extern FrameBuf D_800E80A8_29fc[];
+extern FrameBuf *g_RenderOrderingTables_b8a5;
+extern u8 D_800BFE68[];
+extern u8 *D_800BF4F4;
+extern u8 D_1F80019C_2e23;
+extern u8 D_1F800235_2634;
+void func_800499E8();
+void func_800506B4();
+
+s32 func_80050B08(void)
+{
+    u8 result[8];
+    u8 param[8];
+
+    __main();
+    ResetCallback();
+    CdInit();
+    ResetGraph(3);
+    SetGraphDebug(0);
+    SetDispMask(1);
+    SetVideoMode(0);
+    f_InitializeResidentRuntimeState();
+    f_InitializeDisplaySystem();
+    f_InitializeRenderScratchTransforms();
+    func_80096A70();
+    SpuSetTransferStartAddr(0x1010);
+    SpuWrite0(0x20000);
+    SpuIsTransferCompleted(1);
+    param[0] = 0x80;
+    CdControl(0xE, param, 0);
+    VSync(3);
+    f_InitializeAudioSystem();
+    DecDCTReset(0);
+    func_8001CC00();
+    f_InitializeControllerInput();
+    VSync(1);
+    f_InitializeCooperativeWorkerScheduler();
+    f_OpenCooperativeWorkerThread(0, func_800499E8);
+    VSyncCallback(func_800506B4);
+    D_800BF544_37fb = D_800BFE68 + (1 - D_1F800135_2429) * 0x14000;
+    g_RenderOrderingTables_b8a5 = &D_800E80A8_29fc[D_1F800135_2429];
+    ClearOTagR(g_RenderOrderingTables_b8a5, 0x800);
+    for (;;) {
+        D_800BF4F4 = D_800BF544_37fb;
+        D_800E809C_da0a = 0;
+        D_800BF544_37fb = (u8 *)((u32)(D_800BFE68 + D_1F800135_2429 * 0x14000) & 0xFFFFFF);
+        f_UpdateControllerInput();
+        f_DispatchCooperativeWorkers();
+        DrawSync(0);
+        while (D_800E809C_da0a < D_1F800235_2634) {
+        }
+        f_UpdateCooperativeWorkerDelayTimers();
+        switch (D_1F80019C_2e23) {
+        case 0:
+            PutDispEnv(g_RenderOrderingTables_b8a5->disp);
+            PutDrawEnv(g_RenderOrderingTables_b8a5->draw);
+            DrawOTag(&g_RenderOrderingTables_b8a5->ot[0x7FF]);
+            D_1F800135_2429 = 1 - D_1F800135_2429;
+            g_RenderOrderingTables_b8a5 = &D_800E80A8_29fc[D_1F800135_2429];
+            ClearOTagR(g_RenderOrderingTables_b8a5, 0x800);
+            break;
+        case 1:
+            break;
+        case 2:
+            PutDispEnv(g_RenderOrderingTables_b8a5->disp);
+            D_1F80019C_2e23 = 1;
+            D_1F800135_2429 = 1 - D_1F800135_2429;
+            g_RenderOrderingTables_b8a5 = &D_800E80A8_29fc[D_1F800135_2429];
+            break;
+        case 3:
+            ClearOTagR(g_RenderOrderingTables_b8a5, 0x800);
+            break;
+        }
+    }
+}
 
 extern u8 D_800F2418_9a6f[];
 
