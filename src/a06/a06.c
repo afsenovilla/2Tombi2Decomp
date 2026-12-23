@@ -15494,7 +15494,315 @@ void f_UpdatePotatoBugLinkedTargetMovement(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", f_RunPotatoBugLeafEatingCompletionSequence);
+s32 f_StepPotatoBugYawTowardTarget(u8 *p, s32 a1, s32 step);
+
+void f_RunPotatoBugLeafEatingCompletionSequence(u8 *a)
+{
+    u8 *q = P_7be1(a, 0x10);
+    u8 *t = P_7be1(q + (H(a, 0x66) << 2), 0xC0);
+    s32 done = 0;
+    s16 dx, dy, dz;
+    u8 *u;
+    s16 ang;
+    s32 px, py, pz, ty, tz;
+
+    switch (a[6]) {
+    case 0:
+        a[0] = 2;
+        H(a, 0x40) = 0x10;
+        H(a, 0x7A) = UH(a, 0x2E);
+        H(a, 0x7C) = UH(a, 0x32);
+        H(a, 0x7E) = UH(a, 0x36);
+        a[6]++;
+        break;
+    case 1: {
+        dx = UH(a, 0x7A) - UH(t, 0x2C);
+        dy = UH(a, 0x7C) - UH(t, 0x30);
+        dz = UH(a, 0x7E) - UH(t, 0x34);
+        if ((u32)(a[0xE] - 1) >= 3) {
+            if (H(a, 0x40) != 0) {
+                H(a, 0x40)--;
+            }
+            H(a, 0x54) -= 0x10;
+            if (H(a, 0x54) <= 0x400) {
+                H(a, 0x54) = 0x400;
+            }
+            done = f_StepPotatoBugYawTowardTarget(a, 0, 0x40);
+            if (H(a, 0x40) == 0 && done != 0) {
+                if (P_7be1(a, 0x10) == D_1F800240) {
+                    P_7be1(a, 0x14) = D_1F800248;
+                    a[6]++;
+                } else if (P_7be1(a, 0x10) == D_1F800248) {
+                    P_7be1(a, 0x14) = D_1F80024C;
+                    a[6]++;
+                } else {
+                    a[6] = 5;
+                }
+            }
+        }
+        px = dx * H(a, 0x40);
+        py = dy * H(a, 0x40);
+        pz = dz * H(a, 0x40);
+        H(a, 0x2E) = UH(t, 0x2C) + (px >> 4);
+        H(a, 0x32) = UH(t, 0x30) + (py >> 4);
+        H(a, 0x36) = UH(t, 0x34) + (pz >> 4);
+        break;
+    }
+    case 2:
+        H(a, 0x2E) = UH(t, 0x2C);
+        H(a, 0x32) = UH(t, 0x30);
+        H(a, 0x36) = UH(t, 0x34);
+        if ((u32)(a[0xE] - 1) >= 3) {
+            H(a, 0x56) -= 0x40;
+            if (H(a, 0x56) <= 0x200) {
+                s16 v;
+                H(a, 0x56) = 0x200;
+                v = H(P_7be1(a, 0xC0), 2);
+                a[6]++;
+                a[7] = 0;
+                H(a, 0x40) = 0x40;
+                H(a, 0x64) = 0;
+                H(a, 0x50) = v >> 3;
+            }
+        }
+        break;
+    case 3: {
+        u = P_7be1(P_7be1(a, 0x14), 0xCC);
+        dx = UH(t, 0x2C) - UH(u, 0x2C);
+        dy = UH(t, 0x30) - UH(u, 0x30);
+        dz = UH(t, 0x34) - UH(u, 0x34);
+        ang = func_80085690(-dy, dz);
+        if ((u32)(a[0xE] - 1) >= 3) {
+            if (H(a, 0x40) != 0) {
+                H(a, 0x40)--;
+            }
+            switch (a[7]) {
+            case 0:
+                UH(P_7be1(a, 0xC0), 2) -= UH(a, 0x50);
+                H(a, 0x56) += 0x40;
+                if (H(a, 0x56) >= 0x400) {
+                    H(a, 0x56) = 0x400;
+                    H(P_7be1(a, 0xC0), 2) = 0;
+                    H(a, 0x4E) = H(a, 0x54) >> 3;
+                    a[7]++;
+                }
+                break;
+            case 1:
+                H(a, 0x54) -= UH(a, 0x4E);
+                if (H(a, 0x54) <= 0) {
+                    H(a, 0x54) = 0;
+                    a[7]++;
+                }
+                break;
+            case 2:
+                if (H(a, 0x40) < 0x10) {
+                    done = 1;
+                    H(a, 0x64) = 0;
+                    a[7] += done;
+                }
+                break;
+            case 3:
+                done = 1;
+                H(a, 0x54) += UH(a, 0x4E);
+                if (H(a, 0x54) >= 0x400) {
+                    H(a, 0x54) = 0x400;
+                    a[7] += done;
+                }
+                break;
+            case 4:
+                done = 1;
+                UH(P_7be1(a, 0xC0), 2) += UH(a, 0x50);
+                H(a, 0x56) += 0x40;
+                if (H(a, 0x56) >= 0x600) {
+                    H(a, 0x56) = 0x600;
+                    H(P_7be1(a, 0xC0), 2) = -0x50;
+                    a[7] += done;
+                }
+                break;
+            case 5:
+                done = 2;
+                break;
+            }
+            if (done == 0) {
+                if (H(a, 0x64) == 0) {
+                    if (f_StepPotatoBugYawTowardTarget(a, ang, 0x40) != 0) {
+                        H(a, 0x64) = 1;
+                    }
+                }
+            } else {
+                s32 sv, raw;
+                t = P_7be1(P_7be1(a, 0x14), 0xC4);
+                sv = H(t, 8);
+                raw = UH(t, 8);
+                if (sv >= 0x800) {
+                    ang = raw | 0xF000;
+                } else {
+                    ang = raw;
+                }
+                if (f_StepPotatoBugYawTowardTarget(a, ang, 0x40) != 0 && done == 2) {
+                    if (P_7be1(a, 0x10) == D_1F800240) {
+                        P_7be1(a, 0x10) = D_1F800248;
+                    } else {
+                        P_7be1(a, 0x10) = D_1F80024C;
+                    }
+                    H(a, 0x66) = 3;
+                    H(a, 0x42) = 0x20;
+                    a[7] = 0;
+                    a[6]++;
+                }
+            }
+        }
+        if (H(a, 0x64) != 0) {
+            H(a, 0x58) = ang;
+        }
+        px = dx * H(a, 0x40);
+        py = dy * H(a, 0x40);
+        pz = dz * H(a, 0x40);
+        H(a, 0x2E) = UH(u, 0x2C) + (px >> 6);
+        H(a, 0x32) = UH(u, 0x30) + (py >> 6);
+        H(a, 0x36) = UH(u, 0x34) + (pz >> 6);
+        break;
+    }
+    case 4: {
+        s32 oy, oz, r, sw;
+        s16 x, y, z;
+        u = P_7be1(q, 0xC4);
+        oy = -(func_80083E80(H(u, 8)) * 580) >> 12;
+        r = -(func_80083F50(H(u, 8)) * 540) >> 12;
+        oz = (func_80083E80(H(u, 0xA)) * (s16)r) >> 12;
+        H(a, 0x7A) = UH(u, 0x2C) + (-(func_80083F50(H(u, 0xA)) * (s16)r) >> 12);
+        H(a, 0x7C) = UH(u, 0x30) + oy;
+        H(a, 0x7E) = UH(u, 0x34) + oz;
+        dx = UH(t, 0x2C) - UH(a, 0x7A);
+        dy = UH(t, 0x30) - UH(a, 0x7C);
+        dz = UH(t, 0x34) - UH(a, 0x7E);
+        if ((u32)(a[0xE] - 1) >= 3) {
+            if (H(a, 0x42) != 0) {
+                H(a, 0x42)--;
+            }
+            sw = a[7];
+            switch (sw) {
+            case 0:
+                H(a, 0x54) += 0x40;
+                if (H(a, 0x54) >= 0x500) {
+                    H(a, 0x54) = 0x500;
+                    done = 1;
+                }
+                {
+                s16 v, lim;
+                v = UH(a, 0x56) + 0x40;
+                lim = UH(u, 0xA) + 0x800;
+                H(a, 0x56) = v;
+                if (v >= lim) {
+                    H(a, 0x56) = lim;
+                    if (done != 0) {
+                        a[0xBF] = 0;
+                        a[7]++;
+                    }
+                }
+                }
+                break;
+            case 1:
+                if (H(a, 0x42) == 0) {
+                    H(a, 0x48) = func_80083F50(H(u, 0xA) + 0x800) >> 4;
+                    H(a, 0x4C) = -func_80083E80(H(u, 0xA) + 0x800) >> 4;
+                    H(a, 0x4A) = 0x1000;
+                    a[0x46] = 0;
+                    H(a, 0x44) = 0x800;
+                    a[5] = sw;
+                    a[6] = 0;
+                }
+                break;
+            }
+        }
+        px = dx * H(a, 0x42);
+        py = dy * H(a, 0x42);
+        pz = dz * H(a, 0x42);
+        H(a, 0x2E) = UH(a, 0x7A) + (px >> 5);
+        H(a, 0x32) = UH(a, 0x7C) + (py >> 5);
+        H(a, 0x36) = UH(a, 0x7E) + (pz >> 5);
+        break;
+    }
+    case 5:
+        H(a, 0x32) = UH(t, 0x30);
+        if (D_800E7FFE & 0x8200) {
+            break;
+        }
+        {
+            s32 ex = (s16)(D_1F800160 - UH(a, 0x2E));
+            s32 ez = (s16)(D_1F800164 - UH(a, 0x36));
+            if (func_80084080(ex * ex + ez * ez) >= 0x191) {
+                break;
+            }
+        }
+        D_800BF841 = 1;
+        func_8006E1C0(8);
+        func_8006CBA8(a + 0x2C);
+        P_7be1(a, 0x14) = 0;
+        H(a, 0x52) = (0x4B1A - *(s32 *)(t + 0x34)) / 16;
+        a[7] = 0;
+        a[6]++;
+    case 6:
+        func_8006CBA8(a + 0x2C);
+        H(a, 0x32) += 0x10;
+        if (H(a, 0x32) >= -0xD98) {
+            H(a, 0x32) = -0xD98;
+        }
+        switch (a[7]) {
+        case 0:
+            UH(P_7be1(a, 0xC0), 2) += 5;
+            H(a, 0x36) += UH(a, 0x52);
+            if (H(P_7be1(a, 0xC0), 2) >= 0) {
+                done++;
+                H(P_7be1(a, 0xC0), 2) = 0;
+                H(a, 0x36) = 0x4B1A;
+            }
+            H(a, 0x54) -= 0x40;
+            if (H(a, 0x54) <= 0) {
+                H(a, 0x54) = 0;
+                done++;
+            }
+            if (done == 2) {
+                a[7]++;
+            }
+            break;
+        case 1:
+            H(a, 0x56) -= 0x40;
+            if (H(a, 0x56) <= 0x400) {
+                H(a, 0x56) = 0x400;
+                a[7]++;
+            }
+            break;
+        case 2:
+            if (H(a, 0x32) == -0xD98) {
+                func_80074590(0x1C, 0, 0);
+                a[7]++;
+            }
+            break;
+        case 3:
+            if (H(a, 0xE) == 0) {
+                s16 yy = -0xD98;
+                H(a, 0x2E) = 0x2380;
+                P_7be1(a, 0x10) = 0;
+                H(a, 0x32) = yy;
+                H(a, 0x36) = 0x4B1A;
+                H(P_7be1(a, 0xC0), 0) = 0x8C;
+                func_80041194(a, H(a, 0x86) - H(a, 0x84), 0, 0);
+                H(a, 0x32) = yy;
+                H(a, 0x60) = 0;
+                a[0] = 1;
+                a[5] = 3;
+                a[6] = 0;
+                D_800BF841 = 0;
+                func_8006E1E4();
+                func_8006EA00();
+                func_80040C00(0x6B);
+            }
+            break;
+        }
+        break;
+    }
+}
 
 extern u8 D_800BF9CD;
 extern u8 D_8014835C[];
