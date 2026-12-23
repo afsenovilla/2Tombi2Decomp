@@ -5382,7 +5382,177 @@ void func_801187F4(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_80118CC4);
+extern s16 D_1F8000D2;
+
+void func_80118CC4(u8 *a) {
+    u8 *b = a + 0x50;
+    s32 t;
+    s32 r;
+
+    switch (a[4]) {
+    case 0:
+        a[4] = 1;
+        a[5] = 0;
+        a[6] = 0;
+        a[7] = 0;
+        H(b, 2) = 0x1000;
+        H(b, 0xC) = 0;
+        H(b, 0x18) = 0;
+        b[7] = 0;
+        b[0x13] = 0;
+        if (D_800BF8E3 == 0xFF) {
+            a[4] = 2;
+        }
+        break;
+    case 1:
+        if (D_800BF816 == 0) {
+            a[4] = 3;
+            break;
+        }
+        switch (a[5]) {
+        case 0:
+            a[5] = 1;
+        case 1:
+            if (H(b, 2) > 0) {
+                H(b, 2) -= 0x44;
+            } else {
+                a[5]++;
+            }
+            break;
+        case 2:
+            r = func_80083E80(D_1F80017C_0fe7);
+            H(b, 2) = (r >> 4) + (func_8009A450() & 0x1FF);
+            if (a[6] >= 3 && a[7] >= 3) {
+                a[5]++;
+            }
+            break;
+        case 3:
+            if (H(b, 2) < 0x1000) {
+                H(b, 2) += 0x199;
+            } else {
+                a[5]++;
+            }
+            break;
+        case 4:
+            if (a[6] >= 4 && a[7] >= 4) {
+                a[4] = 2;
+                a[5] = 0;
+            }
+            break;
+        }
+        switch (a[6]) {
+        case 0:
+            t = 0x1000 - H(b, 2);
+            if (t < 0) {
+                t = 0;
+            } else if (t >= 0x1000) {
+                t = 0xFFF;
+            }
+            b[4] = b[8] = (t * 0xE0) >> 12;
+            b[5] = b[9] = (t * 0x50) >> 12;
+            b[6] = b[0xA] = (t * 0x98) >> 12;
+            if (a[5] >= 2) {
+                a[6]++;
+            }
+            break;
+        case 1:
+            H(b, 0xC) += 0x2D;
+            if (H(b, 0xC) >= 0x1000) {
+                H(b, 0xC) = 0x1000;
+                a[6]++;
+            }
+            break;
+        case 2:
+            b[9] -= b[9] >> 2;
+            b[0xA] -= b[0xA] >> 2;
+            b[4] >>= 1;
+            b[5] >>= 1;
+            b[6] >>= 1;
+            if (b[6] < 0x10) {
+                a[6]++;
+            }
+            break;
+        case 3:
+            b[8] = func_8009A450() | 0x80;
+            if (a[5] >= 3) {
+                a[6]++;
+            }
+            break;
+        case 4:
+            break;
+        }
+        switch (a[7]) {
+        case 0:
+            t = 0x1000 - H(b, 2);
+            if (t < 0) {
+                t = 0;
+            } else if (t >= 0x1000) {
+                t = 0xFFF;
+            }
+            b[0x10] = b[0x14] = (t * 0xE0) >> 12;
+            b[0x11] = b[0x15] = (t * 0x50) >> 12;
+            b[0x12] = b[0x16] = (t * 0x98) >> 12;
+            if (a[5] >= 2) {
+                a[7]++;
+            }
+            break;
+        case 1:
+            H(b, 0x18) += 0x2D;
+            if (H(b, 0x18) >= 0x1000) {
+                H(b, 0x18) = 0x1000;
+                a[7]++;
+            }
+            break;
+        case 2:
+            b[0x15] -= b[0x15] >> 2;
+            b[0x16] -= b[0x16] >> 2;
+            b[0x10] >>= 1;
+            b[0x11] >>= 1;
+            b[0x12] >>= 1;
+            if (b[0x12] < 0x10) {
+                a[7]++;
+            }
+            break;
+        case 3:
+            b[0x14] = func_8009A450() | 0x80;
+            if (a[5] >= 3) {
+                a[7]++;
+            }
+            break;
+        case 4:
+            break;
+        }
+        a[1] = 1;
+        break;
+    case 2:
+        if (D_800BF816 == 0) {
+            a[4] = 3;
+            break;
+        }
+        if (D_1F8000D2 >= 0x394F) {
+            a[1] = 0;
+            break;
+        }
+        switch (a[5]) {
+        case 0:
+            W_d1fb(b, 4) = 0;
+            W_d1fb(b, 0x10) = 0;
+            W_d1fb(b, 8) = 0;
+            W_d1fb(b, 0x14) = 0;
+            H(b, 0xC) = 0x1000;
+            H(b, 0x18) = 0x1000;
+            a[5] = 1;
+        case 1:
+            b[8] = b[0x14] = (func_8009A450() & 0x7F) - 0x80;
+            break;
+        }
+        a[1] = 1;
+        break;
+    case 3:
+        func_8007A624(a);
+        break;
+    }
+}
 
 typedef struct { SV_7a9b v[4]; } V4;
 typedef struct { s32 w[3]; } X3;
