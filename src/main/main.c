@@ -37556,7 +37556,92 @@ void func_80071CF4(u8 *a, s32 x, s16 y, s32 i)
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", func_80071DFC);
+typedef struct { u8 pad[0x2E]; u16 f2E; u16 p30; u16 f32; u16 p34; u16 f36; } F72W;
+typedef struct { u8 pad[0x60]; s16 v[16]; } F71D;
+extern F72W src_InventoryEquippedWeapon_0fd2;
+extern u8 src_Status;
+extern s32 D_800BF83C;
+
+void func_80071DFC(u8 *a)
+{
+    char buf[8];
+    struct { u8 a, b; s16 h; } q;
+    struct { s16 x, y, w, h; } r;
+    s16 pos[4];
+    F72W *w = &src_InventoryEquippedWeapon_0fd2;
+    void *g;
+    s32 c;
+    s16 i;
+    s32 x, y;
+    u8 *s;
+
+    switch (a[5]) {
+    case 0:
+        a[5] = 1;
+        for (i = 0; i < 0x10; i++) {
+            ((F71D *)a)->v[i] = 0;
+        }
+        *(s16 *)(a + 0x82) = 8;
+        *(s16 *)(a + 0x42) = 0;
+        a[0x5E] = 0;
+        a[0x5F] = *(s16 *)(a + 0xE) / 2;
+        if (*(u16 *)(a + 0xE) & 1) {
+            c = a[0x5F] << 3;
+        } else {
+            c = (a[0x5F] << 3) - 4;
+        }
+        a[0x5F] = c;
+    case 1:
+        a[0x5E]++;
+        if (!(a[0x5E] & 1)) {
+            ++*(s16 *)(a + 0x42);
+        }
+        if (--*(s16 *)(a + 0x40) == 0) {
+            a[4] = 3;
+            D_800BF83C = 0;
+            break;
+        }
+        SetRotMatrix(D_1F8000F8_95c0);
+        SetTransMatrix(D_1F8000F8_95c0);
+        if (a[3] == 0) {
+            D_1F8000C0[0] = w->f2E;
+            if (src_Status & 4) {
+                D_1F8000C0[1] = w->f32 - 0x8C;
+            } else {
+                D_1F8000C0[1] = w->f32 - 0xC8;
+            }
+            D_1F8000C0[2] = w->f36;
+        } else {
+            D_1F8000C0[0] = *(u16 *)(*(u8 **)(a + 0x10) + 0x2E);
+            D_1F8000C0[1] = *(u16 *)(*(u8 **)(a + 0x10) + 0x32) - 0xC8;
+            D_1F8000C0[2] = *(u16 *)(*(u8 **)(a + 0x10) + 0x36);
+        }
+        c = func_8003F7A0(D_1F8000C0, pos);
+        x = (u16)pos[0] - a[0x5F];
+        y = pos[1];
+        q.b = c;
+        q.a = 0;
+        q.h = *(u16 *)(a + 0x5C);
+        r.w = 0;
+        r.h = 0;
+        g = D_800ECF58_449d;
+        i = 0;
+        s = a + 0x44;
+        for (; i < *(s16 *)(a + 0xE); i++) {
+            if (i == 0) {
+                func_80071C48(a, (s16)x, (s16)y);
+            } else {
+                func_80071CF4(a, (s16)x, (s16)y, i);
+            }
+            r.x = *(u16 *)(a + 0x2E);
+            r.y = *(u16 *)(a + 0x32);
+            buf[0] = *s++;
+            buf[1] = 0;
+            f_DrawPackedUiQuadFrame(&r, D_80017334_ae99[(s16)(atoi(buf) + 0x69)], g, &q);
+        }
+        break;
+    }
+}
 
 void func_80072114(u8 *src, s32 n)
 {
@@ -37621,10 +37706,6 @@ void func_800721DC(u8 *a, s16 x, s16 y)
     }
 }
 
-typedef struct { u8 pad[0x2E]; u16 f2E; u16 p30; u16 f32; u16 p34; u16 f36; } F72W;
-extern F72W src_InventoryEquippedWeapon_0fd2;
-extern u8 src_Status;
-extern s32 D_800BF83C;
 void func_80072308(u8 *a)
 {
     s32 pad[2];
