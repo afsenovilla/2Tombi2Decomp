@@ -3581,7 +3581,145 @@ done:
     return 2;
 }
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_ResolveActiveColliderType0Contact);
+typedef struct { u8 pad[0xC0]; u8 *parts[4]; } T;
+#define P(p, o) (*(u8 **)((u8 *)(p) + (o)))
+extern s32 func_80020DB8();
+static inline s32 seesaw(u8 *a, u8 *b)
+{
+    u8 *c = P(b, 0xC4);
+    s16 dx = UH(a, 0x2E) - UH(c, 0x2C);
+    s16 dz = UH(a, 0x36) - UH(c, 0x34);
+    s32 sp;
+
+    if ((func_80084080(dx * dx + dz * dz) & 0xFFFF) > H_f12c(a, 0x80) + 0x244) {
+        return 0;
+    }
+    if (H_f12c(a, 0x32) < (s16)(UH(c, 0x30) - ((func_80083E80(H_f12c(c, 8)) * dz) >> 12) - (UH(a, 0x84) + 0x50))) {
+        return 0;
+    }
+    if (H_f12c(b, 0x78) != 0) {
+        return 1;
+    }
+    b[0x29] = 4;
+    if (a[0x5E] != 0) {
+        sp = 0x1200;
+    } else {
+        sp = 0x800;
+    }
+    if (dz > 0) {
+        H_f12c(b, 0x48) = -sp;
+    } else {
+        H_f12c(b, 0x48) = sp;
+    }
+    return 1;
+}
+
+void f_ResolveActiveColliderType0Contact(u8 *a, u8 *b)
+{
+    u8 *q = a + 0x60;
+    s32 idx;
+    s32 r;
+
+    if (D_800E7FEB != 0 && D_1F800184_6cc7 == b) {
+        if (seesaw(a, b)) {
+            func_80074590(0x82, 0, 0);
+            func_8001E860(a, b, 0, 0);
+            goto end;
+        }
+    }
+    idx = 2;
+    r = func_80020DB8(a, b, P(b, 0xC8));
+    if (r < 0) {
+        if (!(UH(b, 0x60) & idx)) {
+            return;
+        }
+        idx = 3;
+        r = func_80020DB8(a, b, P(b, 0xCC));
+        if (r < 0) {
+            return;
+        }
+    }
+    if (D_800E7FEB != 0) {
+        func_8001E860(a, b, ((T *)b)->parts[idx], 0);
+    } else {
+        if (a[0x5F] == 0x10) {
+            switch ((s32)(a[0x46] >> 1)) {
+            case 2:
+            case 3:
+                if (r == 3) {
+                    u8 *p = b + idx * 4;
+                    H_f12c(a, 0x2E) = UH(P(p, 0xC0), 0x2C);
+                    H_f12c(a, 0x36) = UH(P(p, 0xC0), 0x34);
+                    H_f12c(a, 0x32) = UH(a, 0x84) + (UH(P(p, 0xC0), 0x30) + (UH(b, 0x86) - UH(b, 0x84)));
+                    break;
+                }
+            case 0:
+            case 1:
+                {
+                    s32 x = (func_80083F50(H_f12c(q, 8) + 0x800) * (H_f12c(a, 0x80) + H_f12c(b, 0x80))) >> 12;
+                    s32 z = func_80083E80(H_f12c(q, 8) + 0x800) * (H_f12c(a, 0x80) + H_f12c(b, 0x80));
+                    u8 *p = b + idx * 4;
+                    H_f12c(a, 0x2E) = UH(P(p, 0xC0), 0x2C) + x;
+                    H_f12c(a, 0x36) = UH(P(p, 0xC0), 0x34) - (z >> 12);
+                }
+                break;
+            }
+        } else {
+            switch (a[0x46]) {
+            case 0:
+            case 1:
+            case 2:
+            case 3:
+                r = 1;
+                break;
+            case 6:
+            case 7:
+                r = 3;
+                break;
+            case 8:
+                r = 2;
+                break;
+            }
+            switch (r) {
+            case 1:
+                {
+                    s32 d = UH(a, 0x32) - UH(((T *)b)->parts[idx], 0x30);
+                    s16 ad;
+                    s16 sd;
+                    s32 v;
+                    sd = d;
+                    ad = d;
+                    if (sd < 0) {
+                        ad = -d;
+                    }
+                    if (ad < (s16)UH(b, 0x84) >> 2) {
+                        b[0x47] = 5;
+                    } else if (sd < 0) {
+                        b[0x47] = 7;
+                    } else {
+                        b[0x47] = 6;
+                    }
+                    b[0x46] = D_1F80009C >> 4;
+                }
+                break;
+            case 2:
+                b[0x47] = 3;
+                break;
+            case 3:
+                b[0x47] = 2;
+                break;
+            }
+            if (a[0x5E] != 0) {
+                b[0x47] |= 0x80;
+            }
+            b[0x2B] = idx;
+        }
+        func_8001E860(a, b, ((T *)b)->parts[idx], 0x1200);
+    }
+    func_80074590(0x82, 0, 0);
+end:
+    D_1F800182_5650 = 0;
+}
 
 extern u8 **D_1F800148;
 extern u8 D_1F800150;
