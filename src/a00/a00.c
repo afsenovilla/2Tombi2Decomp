@@ -15231,7 +15231,347 @@ void f_AnimateWindmillCollapseOpening(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_AnimateWindmillCollapseMainSequence);
+#define P_8014(i) (*(u8 **)((a + (i) * 4) + 0xC0))
+#define P0_62a6 P_8014(0)
+#define LAST_91d6 (*({ s32 k_ = a[8] - 1; (u8 **)((a + k_ * 4) + 0xC0); }))
+extern s16 D_800E7EAC_e32b[];
+extern u8 D_8014A1D4[];
+extern s16 D_8014A134;
+extern s16 D_8014A1E8;
+extern u8 D_8014A1EC[];
+extern u8 D_8014A204[];
+extern u8 D_8014A210[];
+extern u8 D_8014A21C[];
+extern u8 D_8014A234[];
+extern s16 D_8014A246;
+static inline u8 *WmSpawn(s32 kind, s16 *v, u8 *parent)
+{
+    u8 *n = func_8003116C(kind, v, -0x64);
+
+    if (n != 0) {
+        W_d1fb(n, 0x10) = (s32)parent;
+        n[0x28] |= 0x80;
+        return n;
+    }
+    return 0;
+}
+static inline void WmTick(u8 *a)
+{
+    if (a[0x5F] == 0) {
+        func_80074590(6, 4, 0x1E);
+        a[0x5F] = D_8014A258[(U(P0_62a6, 0x16) >> 6) & 7];
+    } else {
+        a[0x5F]--;
+    }
+}
+static inline void WmFace(s16 *e)
+{
+    u8 *t;
+
+    f_AdvanceWindmillCollapseEffectPoint(e, 1, 2);
+    t = D_1F800218;
+    e[0x15] = func_80085690(-(s16)(U(t, 0x36) - (u16)e[5]), (s16)(U(t, 0x2E) - (u16)e[1]));
+}
+
+void f_AnimateWindmillCollapseMainSequence(u8 *a)
+{
+    u8 *cam = D_800E8008;
+    s16 sv[6];
+    s32 i;
+    u8 *q;
+    u8 *t;
+    s16 *e;
+    s32 r;
+
+    switch (a[5]) {
+    case 0:
+        switch (a[6]) {
+        case 0:
+            a[0x5F] = 0;
+            a[6]++;
+            H_f12c(LAST_91d6, 0x3A) = -U(P0_62a6, 2);
+            for (i = 1; i < 5; i++) {
+                H_f12c(P_8014(i), 8) = -0x380;
+            }
+            H_f12c(P0_62a6, 0xE) = 0;
+            break;
+        case 1:
+            if (D_800BF9DE == 7) {
+                u8 *n = func_80072DDC(P0_62a6, 0x82, 3, 7);
+
+                if (n != 0) {
+                    W_d1fb(n, 0x1C) = (s32)f_HandleInteriorEffectActor;
+                    n[3] = 3;
+                    H_f12c(n, 0x54) = 0;
+                    H_f12c(n, 0x56) = 0;
+                    H_f12c(n, 0x58) = 0;
+                }
+                a[6] = 0;
+                a[5]++;
+            }
+            break;
+        }
+        break;
+    case 1:
+        H_f12c(a, 0x42) = 0;
+        a[5]++;
+        func_8006CBD0(cam, D_8014A1D4);
+        H_f12c(cam, 0x3E) = U(a, 0x32) + U(P0_62a6, 2);
+        break;
+    case 2:
+        if (D_800BF9DE == 7) {
+            break;
+        }
+        if (++H_f12c(P0_62a6, 0xE) > 0x20) {
+            H_f12c(P0_62a6, 0xE) = 0x20;
+        }
+        U(P0_62a6, 2) += U(P0_62a6, 0xE);
+        U(LAST_91d6, 0x3A) -= U(P0_62a6, 0xE);
+        if (H_f12c(a, 0x42) == 0) {
+            if (H_f12c(P0_62a6, 2) >= -0x3E7) {
+                func_8006CBD0(cam, D_8014A1E0);
+                H_f12c(P0_62a6, 2) = D_8014A134;
+                H_f12c(LAST_91d6, 0x3A) = -U(P0_62a6, 2);
+                H_f12c(P0_62a6, 0xE) = 8;
+                H_f12c(a, 0x42) = 1;
+            }
+            H_f12c(cam, 0x3E) = U(a, 0x32) + U(P0_62a6, 2);
+        } else if (H_f12c(P0_62a6, 2) >= -0x383) {
+            if (H_f12c(cam, 0x3E) > D_8014A1E8) {
+                H_f12c(cam, 0x3E) = D_8014A1E8;
+            }
+        } else {
+            H_f12c(cam, 0x3E) = U(a, 0x32) + U(P0_62a6, 2);
+        }
+        if (H_f12c(P0_62a6, 2) >= -0x13F) {
+            H_f12c(P0_62a6, 2) = -0x140;
+            H_f12c(LAST_91d6, 0x3A) = 0x140;
+            a[5]++;
+            cam[0x76] = 1;
+            H_f12c(a, 0x40) = 0x14;
+            D_800BF9DE = 9;
+            func_80074590(0x8E, 0, 0x18);
+            sv[1] = U(a, 0x2E);
+            sv[3] = U(a, 0x32) + U(P0_62a6, 2);
+            sv[5] = U(a, 0x36);
+            for (i = 0; i < 8; i++) {
+                u8 *m = WmSpawn(D_8014A240[0], sv, P0_62a6);
+
+                if (m != 0) {
+                    m[7] = i;
+                }
+            }
+        } else if (!(D_1F80017C_0fe7 & 7)) {
+            func_80074590(0x9A, 0, 0);
+        }
+        break;
+    case 3:
+        if (--H_f12c(a, 0x40) == 0) {
+            a[5]++;
+            cam[0x76] = 0;
+        }
+        break;
+    case 4:
+        H_f12c(a, 0x40) = 0x1E;
+        a[5]++;
+        func_8006CBD0(cam, D_8014A1EC);
+        func_8006CC1C(cam, D_8014A1EC + 0xC, 0x40);
+        break;
+    case 5:
+        if (--H_f12c(a, 0x40) == 0) {
+            H_f12c(a, 0x40) = 0x1E;
+            a[5]++;
+        }
+        break;
+    case 6:
+        if (H_f12c(a, 0x40) == 0) {
+            func_80074590(0x1A, 0xA, 0);
+            D_800BF9DE = 0xA;
+            for (i = 1; i < 5; i++) {
+                U(P_8014(i), 8) += 8;
+                if (H_f12c(P_8014(i), 8) >= 0) {
+                    H_f12c(P_8014(i), 8) = 0;
+                }
+            }
+            if (H_f12c(P_8014(1), 8) >= 0) {
+                a[5]++;
+            }
+        } else {
+            U(a, 0x40)--;
+        }
+        func_8006CDCC(cam);
+        break;
+    case 7:
+        a[5]++;
+        func_8006CC1C(cam, D_8014A204, 0x80);
+        H_f12c(P0_62a6, 0x10) = 0;
+        H_f12c(a, 0x40) = 0x14;
+        break;
+    case 8:
+        if (--H_f12c(a, 0x40) == 0) {
+            func_80074590(0x90, -2, 0x28);
+            a[5]++;
+            f_EmitWindmillCollapseParticles(a, 1);
+            D_800BF9DE = 0xB;
+        }
+        func_8006CDCC(cam);
+        break;
+    case 9:
+        if (func_8006CDCC(cam) != 0) {
+            H_f12c(a, 0x40) = 0x3C;
+            a[5]++;
+            sv[1] = U(a, 0x2E);
+            sv[3] = U(a, 0x32) + U(P0_62a6, 2);
+            sv[5] = U(a, 0x36);
+            WmSpawn(D_8014A244, sv, P0_62a6);
+        }
+        f_EmitWindmillCollapseParticles(a, 0);
+        break;
+    case 10:
+        if (--H_f12c(a, 0x40) == 0) {
+            a[5]++;
+        }
+        f_EmitWindmillCollapseParticles(a, 0);
+        break;
+    case 11:
+        D_800E7E80[5] = 0x22;
+        D_800E7E80[6] = 0;
+        D_800BF9DE = 0xC;
+        a[5]++;
+        H_f12c(P0_62a6, 0x16) = 0;
+        H_f12c(P0_62a6, 0x12) = 1;
+        a[0x5F] = 0;
+    case 12:
+        WmTick(a);
+        f_EmitWindmillCollapseParticles(a, 0);
+        U(P0_62a6, 0xA) += U(P0_62a6, 0x16);
+        U(P0_62a6, 0x16) += U(P0_62a6, 0x12);
+        e = D_800E7EAC_e32b;
+        f_AdvanceWindmillCollapseEffectPoint(e, 1, 2);
+        t = D_1F800218;
+        r = func_80085690(-(s16)(U(t, 0x36) - (u16)e[5]), (s16)(U(t, 0x2E) - (u16)e[1]));
+        q = (u8 *)e - 0x2C;
+        H_f12c(q, 0x56) = r;
+        if (H_f12c(P0_62a6, 0x16) > 0x30) {
+            a[5]++;
+            D_800BF9DE = 0xD;
+            func_80054D14(q, 0x71, 0);
+            func_8006CBD0(cam, D_8014A210);
+            sv[1] = U(a, 0x2E);
+            sv[3] = U(a, 0x32) + U(P0_62a6, 2);
+            sv[5] = U(a, 0x36);
+            WmSpawn(D_8014A246, sv, P0_62a6);
+        }
+        break;
+    case 13:
+        WmTick(a);
+        U(P0_62a6, 0xA) += U(P0_62a6, 0x16);
+        U(P0_62a6, 0x16) += U(P0_62a6, 0x12);
+        WmFace(D_800E7EAC_e32b);
+        if (H_f12c(P0_62a6, 0x16) > 0xF0) {
+            D_800BF9DE = 0xE;
+            H_f12c(a, 0x40) = 0x1E;
+            a[5]++;
+        }
+        break;
+    case 14:
+        WmTick(a);
+        U(P0_62a6, 0xA) += U(P0_62a6, 0x16);
+        WmFace(D_800E7EAC_e32b);
+        if (--H_f12c(a, 0x40) == 0) {
+            a[5]++;
+        }
+        break;
+    case 15:
+        WmTick(a);
+        U(P0_62a6, 0xA) += U(P0_62a6, 0x16);
+        U(P0_62a6, 0x16) += U(P0_62a6, 0x12);
+        if (H_f12c(P0_62a6, 0x16) > 0x180) {
+            D_800BF9DE = 0xF;
+            H_f12c(P0_62a6, 0x16) = 0x180;
+            H_f12c(a, 0x40) = 0x8C;
+            a[5]++;
+        }
+        WmFace(D_800E7EAC_e32b);
+        break;
+    case 16:
+        WmTick(a);
+        U(P0_62a6, 0xA) += U(P0_62a6, 0x16);
+        U(P0_62a6, 2) -= 0x10;
+        U(LAST_91d6, 0x3A) += 0x10;
+        H_f12c(LAST_91d6, 0xA) = -U(P0_62a6, 0xA);
+        if (H_f12c(P0_62a6, 2) >= -0x513) {
+            H_f12c(cam, 0x3E) = U(a, 0x32) + U(P0_62a6, 2);
+            WmFace(D_800E7EAC_e32b);
+        } else {
+            D_800BF9DE = 0x10;
+            func_80054D14(D_800E7E80, 0x56, 0);
+            H_f12c(cam, 0x3E) = U(D_800E7E80, 0x32) - 0x12C;
+            D_1F800184 = 0;
+            a[5]++;
+        }
+        break;
+    case 17:
+        WmTick(a);
+        if (D_800E7E80[0x29] != 0) {
+            func_80054D14(D_800E7E80, 0x17, 4);
+        }
+        H_f12c(cam, 0x3E) = U(D_800E7E80, 0x32) - 0x12C;
+        U(P0_62a6, 0xA) += U(P0_62a6, 0x16);
+        U(P0_62a6, 2) -= 0x10;
+        U(LAST_91d6, 0x3A) += 0x10;
+        H_f12c(LAST_91d6, 0xA) = -U(P0_62a6, 0xA);
+        if (H_f12c(P0_62a6, 2) < -0x980) {
+            H_f12c(P0_62a6, 2) = -0x980;
+            a[5]++;
+            cam[0x76] = 1;
+            H_f12c(a, 0x40) = 0x3C;
+            D_800BF9DE = 0x11;
+            func_80054D14(D_800E7E80, 0xB9, 2);
+        }
+        break;
+    case 18:
+        if (!(D_1F80017C_0fe7 & 3)) {
+            func_80074590(0x2F, -8, 0);
+        }
+        WmTick(a);
+        if (--H_f12c(a, 0x40) == 0) {
+            a[5]++;
+            cam[0x76] = 0;
+            H_f12c(a, 0x40) = 0x3C;
+            func_8006CBD0(cam, D_8014A21C);
+            H_f12c(cam, 0x3A) = U(a, 0x2E);
+            H_f12c(cam, 0x42) = U(a, 0x36);
+            H_f12c(cam, 0x3E) = U(a, 0x32) + U(P0_62a6, 2);
+            D_800BF9DE = 0x12;
+            func_80054D14(D_800E7E80, 2, 2);
+        }
+        break;
+    case 19:
+        WmTick(a);
+        U(P0_62a6, 0xA) += U(P0_62a6, 0x16);
+        if (--H_f12c(a, 0x40) == 0) {
+            H_f12c(a, 0x40) = 0x20;
+            a[5]++;
+        }
+        break;
+    case 20:
+        WmTick(a);
+        U(P0_62a6, 0xA) += U(P0_62a6, 0x16);
+        U(cam, 0x3E) += 0x10;
+        if (--H_f12c(a, 0x40) == 0) {
+            a[5]++;
+            D_800BF9DE = 0x13;
+            func_8006CBD0(cam, D_8014A234);
+        }
+        break;
+    case 21:
+        if (D_800BF9DE >= 0x17) {
+            a[4] = 3;
+        }
+        break;
+    }
+}
 
 #define CH(p, o) (*(s16 *)((u8 *)(p) + (o)))
 #define CPART(a, i) (((PartsOwner *)(a))->parts[i])
