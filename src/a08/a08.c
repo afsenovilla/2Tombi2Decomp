@@ -752,7 +752,46 @@ void func_8010C22C(u8 *a, u8 *b)
     func_8001E860(a, b, 0, 0);
 }
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_8010C378);
+extern s32 func_80084080();
+extern s32 func_80085690();
+s32 func_8010C378(u8 *a, u8 *b, u8 *c)
+{
+    s16 dx = U(a, 0x2E) - U(c, 0x2C);
+    s16 dz = U(a, 0x36) - U(c, 0x34);
+    s32 d = func_80084080(dx * dx + dz * dz);
+    s16 dy;
+    s16 h;
+    s16 e;
+    s16 y0;
+    s16 t;
+    s32 ang;
+
+    if ((u16)d > H(a, 0x80) + H(b, 0x80)) {
+        return -1;
+    }
+    dy = U(a, 0x32) - U(c, 0x30);
+    h = U(b, 0x84) + U(a, 0x84);
+    if ((u16)(dy + h) > H(a, 0x86) + H(b, 0x86)) {
+        return -1;
+    }
+    ang = func_80085690(-dz, dx);
+    e = U(a, 0x80) + U(b, 0x80) - d;
+    y0 = dy;
+    D_1F80009C = ang;
+    if (dy < 0) {
+        dy = -dy;
+    } else {
+        h = (U(b, 0x86) - U(b, 0x84)) + (U(a, 0x86) - U(a, 0x84));
+    }
+    t = h - dy;
+    if (y0 < -(H(a, 0x84) / 2)) {
+        return e >= t;
+    }
+    if (e < t) {
+        return 2;
+    }
+    return 3;
+}
 
 static inline void push_inl(u8 *a, u8 *b) {
     s32 s = (func_80083F50(D_1F80009C) * (H(a, 0x80) + H(b, 0x80))) >> 12;
@@ -5769,7 +5808,56 @@ void func_801198CC(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_80119A48);
+#define gte_lddq60() __asm__ volatile("addiu $10, $0, 6; ctc2 $10, $27; addiu $10, $0, 0; ctc2 $10, $28" : : : "$10")
+void func_80119A48(u8 *a0)
+{
+    SVecL u;
+    SVecL v;
+    SVecL w;
+    u8 *a = a0;
+    s32 seed = 0x12D687;
+    s32 *p90 = &D_1F800090_3460;
+    SVecL *pv;
+    s32 *p84 = &D_1F800084;
+    s32 *p88 = &D_1F800088;
+    u8 *tbl = D_8009D5FC;
+    s32 i;
+    s32 r, n, ang, k, h;
+    s32 t;
+    s32 m;
+
+    gte_lddq60();
+    *p90 = *(s32 *)(a + 0x50) - 0x1F4;
+    for (i = 0; i < 0x50; i++) {
+        r = seed & 0x3F;
+        seed = seed * 5 + 1;
+        n = seed & 0xF;
+        seed = seed * 5 + 1;
+        ang = (seed & 0xFF) - 0x200;
+        seed = seed * 5 + 1;
+        w.y = -0xD80;
+        t = seed + (D_1F80017C_0fe7 << 8);
+        seed = seed * 5 + 1;
+        t &= 0xFFF;
+        w.x = i * 286 / 80;
+        k = (t * 13) >> 12;
+        w.z = i * 573 / 80;
+        m = (r + 0x20) * k;
+        h = 0x28 - n;
+        w.x += 0x25AC;
+        w.z += 0x1600;
+        v.x = w.x + ((func_80083F50(ang) * m) >> 12);
+        v.z = w.z + ((func_80083E80(ang) * m) >> 12);
+        v.y = w.y + (h + k) * k;
+        pv = &v;
+        func_800318A0(pv, D_800A1CD4, a + 0x48);
+        LDV0(pv);
+        if (func_800317CC(-0x28) == 0) {
+            *p88 = *p84;
+            func_80027A4C(tbl + k * 16, D_8009D5F8);
+        }
+    }
+}
 
 extern s16 D_1F800162;
 typedef struct { s16 v[9]; } FxParam914;

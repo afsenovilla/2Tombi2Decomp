@@ -12523,7 +12523,114 @@ void func_80125284(void *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", f_RunForestEntranceGhostGateProgressSequence);
+extern u8 D_800BFA14;
+extern s16 *D_80145C64[];
+extern s16 *D_80146594[];
+extern s16 *D_80146EC4[];
+extern s16 *D_801477F4[];
+extern u8 D_80147824[];
+u8 *f_SpawnTreasureHouseGuardQuestActor();
+#define GATE_FRAME(a, tbl) \
+    { \
+    s16 **tb = (tbl); \
+    s16 *v = tb[H(a, 0xE)]; \
+    u8 *m = *(u8 **)(*(u8 **)((a) + 0xC0) + 0x40); \
+    s32 i; s32 n; u8 *idx; u8 *d; \
+    n = U(m, 0); \
+    d = m + 0xC; \
+    for (i = 0; i < n; d += 0x24, i++) { \
+        idx = D_80147824 + i * 3; \
+        k = idx[0]; \
+        s = (s16 *)((u8 *)v + k * 6); \
+        H(d, 0x14) = *s++; \
+        H(d, 0x16) = s[0]; \
+        H(d, 0x18) = s[1]; \
+        k = idx[1]; \
+        s = (s16 *)((u8 *)v + k * 6); \
+        H(d, 0x1C) = *s++; \
+        H(d, 0x1E) = s[0]; \
+        H(d, 0x1A) = s[1]; \
+        k = idx[2]; \
+        s = (s16 *)((u8 *)v + k * 6); \
+        H(d, 0x20) = *s++; \
+        H(d, 0x22) = s[0]; \
+        H(d, 0x24) = s[1]; \
+    } }
+void f_RunForestEntranceGhostGateProgressSequence(u8 *a)
+{
+    s32 cnt;
+    s32 k;
+    s16 *s;
+
+    switch (a[6]) {
+    case 0:
+        if (D_800BF854 != 0) {
+            H(a, 0xE) = 0;
+            a[6]++;
+        }
+        return;
+    case 1:
+        cnt = H(a, 0xE);
+        if (cnt == 7) {
+            H(a, 0x40) = 0x10;
+            a[6]++;
+        } else if (cnt >= 0xC) {
+            a[6] += 2;
+            return;
+        }
+        if (D_800BF854 == 1) {
+            GATE_FRAME(a, D_80145C64);
+        } else if (D_800BF854 == 2) {
+            GATE_FRAME(a, D_80146594);
+        } else if (D_800BF854 == 3) {
+            GATE_FRAME(a, D_80146EC4);
+        }
+        break;
+    case 2:
+        if (--H(a, 0x40) == 0) {
+            a[6]--;
+        }
+        return;
+    case 3:
+        if ((D_800BFA14 & 7) == 7) {
+            H(a, 0xE) = 0;
+            a[6]++;
+        } else {
+            D_800BF854 = 0;
+            a[6] = 0;
+        }
+        return;
+    case 4:
+        if (func_80042728() != 0) {
+            a[6]++;
+        }
+        return;
+    case 5:
+        if (H(a, 0xE) == 4) {
+            a[6]++;
+            f_SpawnTreasureHouseGuardQuestActor(a, 0);
+            return;
+        }
+        GATE_FRAME(a, D_801477F4);
+        break;
+    case 6:
+        if (*(u8 *)0x1F800137 == 0) {
+            a[6]++;
+        }
+        return;
+    case 7:
+        if (H(a, 0xE) >= 0xC) {
+            a[6] = 0;
+            a[5]++;
+            return;
+        }
+        GATE_FRAME(a, D_801477F4);
+        break;
+    default:
+        return;
+    }
+    H(a, 0xE)++;
+}
 
 INCLUDE_ASM("asm/a06/nonmatchings/a06", func_801259F8);
 
@@ -12611,7 +12718,6 @@ void f_RunForestEntranceGhostGateCompletionSequence(u8 *a) {
     }
 }
 
-extern u8 D_800BFA14;
 u8 *f_SpawnTreasureHouseGuardQuestActor(s32 a, s32 b);
 void f_UpdateForestEntranceGhostGateActor(u8 *a)
 {
@@ -21225,7 +21331,118 @@ s32 f_RunDonglinQuestNpcTurnAndModelSwap(u8 *a)
     return 0;
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", f_RunDonglinQuestNpcJumpTravelSequence);
+typedef struct { s16 lo, hi; } Fx32;
+extern s32 D_800ECF90_f1f0;
+static inline void RestoreNpc(u8 *a) {
+    a[0x78] = 0;
+    W_d1fb(a, 0x3C) = D_800ECF90;
+    W_d1fb(a, 0x7C) = (s32)D_8014D014;
+    func_80041768(a, 0, 0);
+}
+s32 f_RunDonglinQuestNpcJumpTravelSequence(u8 *a)
+{
+    s32 dx, dy, dz;
+
+    Fx32 pos[3];
+    u8 *q;
+
+    switch (a[0x78]) {
+    case 0:
+        if (func_80041438(a, (a[0x47] == 1) << 11, 0x80) == 0) {
+            return 0;
+        }
+        a[0x78]++;
+        break;
+    case 1:
+        a[0x78]++;
+        func_80041768(a, 0x63, 3);
+        if (a[0x5E] == 0) {
+            { s32 x; s32 z; s32 y;
+            y = -0x14D8;
+            H(a, 0x64) = y;
+            H(a, 0x40) = 0x10;
+            H(a, 0x50) = -0x2000;
+            H(a, 0x52) = 0x400;
+            H(a, 0x42) = 4;
+            x = 0x2378; z = 0x211C;
+            dx = x - H(a, 0x2E);
+            dy = y - H(a, 0x32);
+            dz = z - H(a, 0x36); }
+        } else if (a[0x5E] == 1) {
+            { s32 x; s32 z; s32 y;
+            y = -0x14D8;
+            H(a, 0x64) = y;
+            H(a, 0x40) = 0x10;
+            H(a, 0x50) = -0x2000;
+            H(a, 0x52) = 0x400;
+            H(a, 0x42) = 4;
+            x = 0x27B3; z = 0x2114;
+            dx = x - H(a, 0x2E);
+            dy = y - H(a, 0x32);
+            dz = z - H(a, 0x36); }
+        } else {
+            { s32 x; s32 z; s32 y;
+            y = -0x1304;
+            H(a, 0x64) = y;
+            H(a, 0x40) = 0x20;
+            H(a, 0x50) = -0x2000;
+            H(a, 0x52) = 0x200;
+            H(a, 0x42) = 0x14;
+            x = 0x259D; z = 0x2088;
+            dx = x - H(a, 0x2E);
+            dy = y - H(a, 0x32);
+            dz = z - H(a, 0x36); }
+            func_80074590(0xE, 5, -0x28);
+        }
+        H(a, 0x48) = (dx << 4) / H(a, 0x40);
+        H(a, 0x4A) = (dy << 4) / H(a, 0x40);
+        H(a, 0x4C) = (dz << 4) / H(a, 0x40);
+        break;
+    case 2:
+        if (H(a, 0x42) == 0) {
+            u8 *g;
+            func_80041768(a, 0x65, 0xC);
+            g = D_800E8008;
+            H(g, 0x6E) = 0x80;
+            U(g, 0x3E) = U(a, 0x32);
+            a[0x5F] = 0;
+        } else {
+            H(a, 0x42)--;
+        }
+        W_d1fb(a, 0x2C) += H(a, 0x48) << 12;
+        W_d1fb(a, 0x30) += H(a, 0x4A) << 12;
+        W_d1fb(a, 0x34) += H(a, 0x4C) << 12;
+        W_d1fb(a, 0x30) += H(a, 0x50) << 8;
+        U(a, 0x50) += U(a, 0x52);
+        if (--H(a, 0x40) == 0) {
+            a[0x78]++;
+        }
+        break;
+    case 3:
+        W_d1fb(a, 0x30) += H(a, 0x50) << 8;
+        U(a, 0x50) += U(a, 0x52);
+        if (H(a, 0x32) >= H(a, 0x64)) {
+            H(a, 0x32) = H(a, 0x64);
+            H(a, 0x58) = 0;
+            a[0x78]++;
+            func_80041768(a, 2, 6);
+            func_80074590(0xE, 5, -0x28);
+            pos[0].hi = U(a, 0x2E);
+            pos[1].hi = U(a, 0x32) + 0x78;
+            pos[2].hi = U(a, 0x36);
+            q = func_8003116C(0, pos, -0x40);
+            q[0x28] |= 0x80;
+        }
+        break;
+    case 4:
+        if (a[0x79] == 1) {
+            RestoreNpc(a);
+            return 1;
+        }
+        break;
+    }
+    return 0;
+}
 
 typedef struct { u8 pad[0x6C]; s16 h6C, h6E, h70; } Cam8008;
 extern Cam8008 D_800E8008_7f9d;

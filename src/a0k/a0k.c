@@ -3199,14 +3199,70 @@ void f_DrawBerryNutsTimerAndScoreHud(void) {
     }
 }
 
-INCLUDE_ASM("asm/a0k/nonmatchings/a0k", f_DrawActiveBerryNutsFieldEntries);
+extern u8 D_8011FC38[];
+void f_DrawActiveBerryNutsFieldEntries(u8 *a)
+{
+    u8 *st = a + 0x60;
+    u8 *e = *(u8 **)(st + 0xC);
+    s32 i;
+    s32 bit;
+    s8 **g;
 
-INCLUDE_ASM("asm/a0k/nonmatchings/a0k", f_IsBerryNutsFieldEntryInViewCone);
+    for (i = 0; i < H(st, 0xA); i++, e += 0x10) {
+        bit = 1 << i;
+        if ((W(st, 0x10) & bit) && !(W(st, 0x14) & bit)) {
+            W(a, 0x2C) = H(e, 4) << 16;
+            W(a, 0x30) = H(e, 6) << 16;
+            W(a, 0x34) = H(e, 8) << 16;
+            a[0xB] = 0x11;
+            H(a, 0x7A) = 0x1300;
+            H(a, 0x7C) = 0x1300;
+            H(a, 0x7E) = 0x1300;
+            a[0x47] = 0;
+            H(a, 0x5A) = 0;
+            a[0xD] = 2;
+            W(a, 0x18) = 0x2C808080;
+            func_801160A4(H(e, 4), H(e, 6), H(e, 8), a + 0x18);
+            H(a, 0x5C) = 0;
+            g = D_800ECF58;
+            W(a, 0x3C) = (s32)g[10];
+            if (e[3] == 0) {
+                func_80077B38(a, D_8011FC38, 2);
+            } else {
+                func_80077B38(a, D_8011FC38, 4);
+            }
+            func_8003C2D4(a);
+        }
+    }
+}
+
+extern u16 D_1F8000C0_f634[];
+extern s32 D_1F8000A0[];
+s32 f_IsBerryNutsFieldEntryInViewCone(u8 *e)
+{
+    s16 dx, dy, dz;
+    s32 d;
+    s32 k;
+    u16 len;
+
+    dx = U(e, 4) - D_1F8000C0_f634[0];
+    dy = U(e, 6) - D_1F8000C0_f634[1];
+    dz = U(e, 8) - D_1F8000C0_f634[2];
+    d = func_800781E0(dx, dz);
+    if (d <= 0x1200) {
+        if (d >= 0x200) {
+            d = func_80077FB0(dx * dx + dy * dy + dz * dz);
+            k = D_1F8000A0[0] * dx + D_1F8000A0[1] * dy + D_1F8000A0[2] * dz;
+            d &= 0xFFFF;
+            return k >= (d << 2) * 0x368;
+        }
+    }
+    return 0;
+}
 
 typedef struct { s16 h[16]; } CamT;
 extern u8 *D_801187CC[];
 extern CamT D_1F8000D0_b4b6;
-extern s32 D_1F8000A0[];
 static inline s32 chk(u8 *e, s32 i, u8 *q)
 {
     if (e[0] == 0xFF) {
@@ -4087,7 +4143,6 @@ void f_UpdateTinyMouseLinkedCutsceneProp(u8 *a) {
 }
 
 extern void *D_800ECF80;
-extern u8 D_8011FC38[];
 /* func_801120BC, inlined */
 static inline void inl_801120BC(void *arg0) {
     if ((u8) D_800BF871 < 4U) {

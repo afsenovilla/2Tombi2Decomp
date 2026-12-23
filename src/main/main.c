@@ -12663,7 +12663,54 @@ void f_DrawAreaTransitionFramebufferTiles(void) {
 
 INCLUDE_ASM("asm/main/nonmatchings/main", f_DrawRotatedAreaTransitionFramebufferTile);
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_DrawAreaTransitionRotatingFramebufferTiles);
+extern s32 D_800A3B18;
+void f_DrawAreaTransitionRotatingFramebufferTiles(void)
+{
+    SVec_E264 v;
+    struct { s16 x, y, w, h; } r;
+    W_E264 *w;
+    u8 *p;
+    u8 *q;
+    s32 x;
+    s32 ww;
+    s32 hh;
+    u16 *c = D_1F80008C_3e5b;
+
+    w = (W_E264 *)src_InventoryEquippedWeapon;
+    v.vx = w->x;
+    v.vy = w->y;
+    v.vz = w->z;
+    f_SetEffectProjectionTransform(6);
+    gte_ldv0(&v);
+    f_ProjectEffectPointToScreenAndDepth(0);
+    x = 0;
+    ww = 0x40;
+    hh = 0xFF;
+    c[0] += (rcos(D_800A3B18) << 5) >> 12;
+    c[1] += (rsin(D_800A3B18) << 5) >> 12;
+    D_800A3B18 += 0x249;
+    p = D_800BF544_37fb;
+    SetDrawStp(p, 0);
+    addPrim_E264(g_RenderOrderingTables, p);
+    p += sizeof(DrMode_E264);
+    D_800BF544_37fb = p;
+    for (; x < 0x140; x += 0x40) {
+        r.x = x;
+        r.y = 0;
+        r.w = ww;
+        r.h = hh;
+        f_DrawRotatedAreaTransitionFramebufferTile(&r, 0xC);
+    }
+    do {
+    q = D_800BF544_37fb;
+    SetDrawMode(q, 0, 0, 0, 0);
+    AddPrim(g_RenderOrderingTables, ((DrMode_E264 *)q)++);
+    D_800BF544_37fb = q;
+    } while (0);
+    SetDrawStp(q, 1);
+    addPrim_E264(g_RenderOrderingTables + 0x7FF, q);
+    D_800BF544_37fb = q + sizeof(DrMode_E264);
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/main", f_DrawAreaTransitionGradientScanlines);
 
@@ -16538,7 +16585,74 @@ found:
 
 INCLUDE_ASM("asm/main/nonmatchings/main", f_ResolveActorRadialTerrainContact);
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_ResolveTerrainProbeHorizontalSurfaceBySideMask);
+extern u8 *D_1F8001D8_1e03;
+extern s16 D_1F8001C6;
+s16 f_ResolveTerrainProbeHorizontalSurfaceBySideMask(u16 mask, s16 step, s16 a2)
+{
+    u16 m2;
+    s32 i;
+    s32 k;
+    s16 n;
+    s32 w;
+    s32 r;
+    u16 f;
+
+    m2 = 0x700;
+    if (step == 0) {
+        m2 = mask;
+    }
+    i = 0;
+    k = f_ProjectProbeWithinTerrainCell();
+    D_1F8001EC = (s16 *)(D_1F8001D8_1e03 + D_1F8001E0[1] * 8);
+    n = D_1F8001E0[2];
+    w = D_1F8001E0[3] >> 8;
+    for (; i < (u16)n; i++) {
+        f = D_1F8001EC[0];
+        if ((f & mask) && (f & m2)) {
+            r = f_EvaluateTerrainHorizontalSurface((s16)k, (s16)w, step, (s16)a2);
+            if (step != 0 && r < 0) {
+                *(u16 *)D_1F8001BE += 0x14;
+                r = f_EvaluateTerrainHorizontalSurface((s16)k, (s16)w, step, (s16)a2);
+                *(u16 *)D_1F8001BE -= 0x14;
+            }
+            switch (r) {
+            case 0:
+                return 0;
+            case 2:
+                mask |= 0x8000;
+            case 1:
+                i = (u16)n;
+                break;
+            }
+        }
+        D_1F8001EC += 4;
+    }
+    if (i == (u16)n) {
+        return 0;
+    }
+    if (*D_1F8001E0 & 4) {
+        u16 t = D_1F8001C2;
+
+        D_1F8001C2 = D_1F8001C6;
+        D_1F8001C6 = t;
+    }
+    if (*D_1F8001E0 & 1) {
+        D_1F8001C6 = 0x3F - D_1F8001C6;
+    }
+    if (*D_1F8001E0 & 2) {
+        D_1F8001C2 = 0x3F - D_1F8001C2;
+    }
+    if (step != 0) {
+        if ((*(u16 *)D_1F8001A6 & 0x400) && *(s16 *)D_1F8001BE - 0x20 < (s16)D_1F8001A4) {
+            *(s16 *)D_1F8001C4 = D_1F8001A4 - *(u16 *)D_1F8001BE;
+        } else {
+            *(s16 *)D_1F8001C4 = 0;
+            *(u16 *)D_1F8001A6 &= ~0x400;
+        }
+    }
+    __asm__("" : : "r"(mask));
+    return (s16)mask;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/main", f_EvaluateTerrainHorizontalSurface);
 
@@ -16595,7 +16709,78 @@ INCLUDE_ASM("asm/main/nonmatchings/main", func_80046A44);
 
 INCLUDE_ASM("asm/main/nonmatchings/main", f_ResolveActorDirectionalTerrainContact);
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_ResolveTerrainProbeSurfaceBySideMask);
+s32 f_ResolveTerrainProbeSurfaceBySideMask(u16 mask, s16 flag)
+{
+    s32 first;
+    s32 i;
+    s32 k;
+    s16 n;
+    u16 w;
+    s32 t;
+    s32 r;
+    u16 f;
+
+    k = f_ProjectProbeWithinTerrainCell();
+    first = 1;
+    i = 0;
+    w = *(volatile u16 *)&D_1F8001E0[3] >> 8;
+    D_1F8001EC = (s16 *)(D_1F8001D8_1e03 + D_1F8001E0[1] * 8);
+    n = D_1F8001E0[2];
+    for (; i < (u16)n; i++) {
+        if (flag == 0) {
+            f = D_1F8001EC[0];
+            if (f & 1) {
+                r = f_EvaluateTerrainVerticalSurface(k, first);
+                if (r != -1) {
+                    return r;
+                }
+                first = 0;
+                goto next;
+            } else if (f & 2) {
+                r = func_800459D0(k);
+                if (r != -1) {
+                    return r;
+                }
+                goto next;
+            }
+        }
+        if (*(u16 *)D_1F8001EC & mask) {
+            r = f_EvaluateTerrainHorizontalSurface((s16)k, (s16)w, 0, flag);
+            switch (r) {
+            case 0:
+                return 0;
+            case 2:
+                mask |= 0x8000;
+            case 1:
+                i = (u16)n;
+                break;
+            }
+        }
+next:
+        __asm__("" : : "r"(w));
+        D_1F8001EC += 4;
+    }
+    if (i == (u16)n) {
+        if (first) {
+            D_1F8001A4 = 0;
+        }
+        *(u16 *)D_1F8001A6 = 0;
+        return 0;
+    }
+    if (*D_1F8001E0 & 4) {
+        u16 t = D_1F8001C2;
+
+        D_1F8001C2 = D_1F8001C6;
+        D_1F8001C6 = t;
+    }
+    if (*D_1F8001E0 & 1) {
+        D_1F8001C6 = 0x3F - D_1F8001C6;
+    }
+    if (*D_1F8001E0 & 2) {
+        D_1F8001C2 = 0x3F - D_1F8001C2;
+    }
+    return (s16)mask;
+}
 
 s32 f_ClassifyActorDirectionalTerrainContact(u8 *arg0, s32 arg1, s32 arg2, s32 arg3)
 {
@@ -16654,7 +16839,6 @@ s32 f_ClassifyActorDirectionalTerrainContact(u8 *arg0, s32 arg1, s32 arg2, s32 a
     return 0;
 }
 
-extern s16 D_1F8001C6;
 void f_SelectAreaPlaneCollisionTables(u8 i);
 s32 f_ResolveActorAreaPlanePosition(u8 *a)
 {
