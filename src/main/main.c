@@ -20536,6 +20536,153 @@ void f_InitializeRenderScratchTransforms(void) {
 
 INCLUDE_ASM("asm/main/nonmatchings/main", func_80050B08);
 
+extern u8 D_800F2418_9a6f[];
+
+void func_80050DE4(void)
+{
+    u8 *p = D_800F2418_9a6f;
+
+    switch (p[0]) {
+    case 0:
+        switch (D_800BF870_9d28) {
+        case 0:
+            func_8013FB4C(p);
+            break;
+        case 1:
+            func_8012F89C(p);
+            break;
+        case 2:
+            func_80124678(p);
+            break;
+        case 3:
+            func_8010F174(p);
+            break;
+        case 4:
+            func_801175D0(p);
+            break;
+        case 5:
+            func_80136CB0(p);
+            break;
+        case 6:
+            func_8013E144(p);
+            break;
+        case 7:
+            func_8012EB50(p);
+            break;
+        case 8:
+            func_8012B3E8(p);
+            break;
+        case 10:
+            func_80111238(p);
+            break;
+        case 11:
+            func_80113F68(p);
+            break;
+        case 12:
+            func_80114CCC(p);
+            break;
+        case 13:
+            func_80114560(p);
+            break;
+        case 14:
+            func_80115270(p);
+            break;
+        case 15:
+            func_80116534(p);
+            break;
+        case 16:
+            func_8010D21C(p);
+            break;
+        case 17:
+            func_8010C4FC(p);
+            break;
+        case 18:
+            func_8010C980(p);
+            break;
+        case 19:
+            func_8010B960(p);
+            break;
+        case 20:
+            func_801173A8(p);
+            break;
+        case 21:
+            func_8010B8EC(p);
+            break;
+        }
+        p[0] = 1;
+        break;
+    case 1:
+        switch (D_800BF870_9d28) {
+        case 0:
+            func_8013EFA8(p);
+            break;
+        case 1:
+            func_8012EE14(p);
+            break;
+        case 2:
+            func_80123E1C(p);
+            break;
+        case 3:
+            func_8010E964(p);
+            break;
+        case 4:
+            func_80116CCC(p);
+            break;
+        case 5:
+            func_80136488(p);
+            break;
+        case 6:
+            func_8013D6D8(p);
+            break;
+        case 7:
+            func_8012E2F4(p);
+            break;
+        case 8:
+            func_8012AB30(p);
+            break;
+        case 10:
+            func_80110A14(p);
+            break;
+        case 11:
+            func_80113770(p);
+            break;
+        case 12:
+            func_801144D4(p);
+            break;
+        case 13:
+            func_80113D68(p);
+            break;
+        case 14:
+            func_80114A78(p);
+            break;
+        case 15:
+            func_80115DEC(p);
+            break;
+        case 16:
+            func_8010C9FC(p);
+            break;
+        case 17:
+            func_8010BCDC(p);
+            break;
+        case 18:
+            func_8010C160(p);
+            break;
+        case 19:
+            func_8010B140(p);
+            break;
+        case 20:
+            func_80116B9C(p);
+            break;
+        case 21:
+            func_8010B200(p);
+            break;
+        }
+        break;
+    case 2:
+        break;
+    }
+}
+
 void f_UpdateActorScaledPartTransforms(u8 *a)
 {
     s32 i;
