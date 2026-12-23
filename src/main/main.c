@@ -3787,7 +3787,68 @@ void func_80025934(u8 *a, s32 flag, s32 c)
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", func_80025B78);
+typedef struct { s16 a, b; } E_5B78;
+typedef struct { s16 x, y, w, h; } RECT_5B78;
+typedef struct { u8 b0; u8 z; s16 w; } O_5B78;
+typedef struct { u8 pad[0x22]; u8 list[10]; } Hud_5B78;
+extern u32 *g_RenderOrderingTables;
+extern u8 D_1F800135_2429;
+extern E_5B78 D_8009D284_084f[];
+void f_DrawUiSpriteResource(void *res, s16 x, s16 y, u8 c, s16 idx);
+
+void func_80025B78(u8 *a) {
+    O_5B78 o;
+    RECT_5B78 r;
+    u8 *p;
+    u8 *q;
+    E_5B78 *t;
+    s32 i;
+    s32 n;
+    s32 id;
+    E_5B78 *e;
+    E_5B78 *e_f;
+
+    p = D_800BF544_37fb;
+    r.x = 0;
+    r.y = D_1F800135_2429 << 8;
+    r.w = 0x140;
+    r.h = 0xF0;
+    SetDrawArea(p, &r);
+    AddPrim(g_RenderOrderingTables + 8, p);
+    o.z = 8;
+    o.b0 = 0;
+    o.w = 0;
+    r.w = 0;
+    r.h = 0;
+    D_800BF544_37fb += 0xC;
+    r.x = (s8)a[6] + 0xA0;
+    r.y = 0xD4;
+    t = D_8009D284_084f;
+    i = ((Hud_5B78 *)a)->list[a[8]];
+    f_DrawUiSpriteResource(*(s32 *)(a + 0x3C), r.x, r.y, o.z, t[i].b);
+    i = a[8] - 1;
+    if (i < 0) {
+        i = a[7] - 1;
+    }
+    e = &t[((Hud_5B78 *)a)->list[i]];
+    r.x -= 0x20;
+    f_DrawUiSpriteResource(*(s32 *)(a + 0x3C), r.x, r.y, o.z, e->b);
+    i = a[8] + 1;
+    if (i >= a[7]) {
+        i = 0;
+    }
+    e_f = &t[((Hud_5B78 *)a)->list[i]];
+    r.x += 0x40;
+    f_DrawUiSpriteResource(*(s32 *)(a + 0x3C), r.x, r.y, o.z, e_f->b);
+    q = D_800BF544_37fb;
+    r.x = 0x90;
+    r.y = D_1F800135_2429 << 8;
+    r.w = 0x20;
+    r.h = 0xE0;
+    SetDrawArea(q, &r);
+    AddPrim(g_RenderOrderingTables + o.z, q);
+    D_800BF544_37fb += 0xC;
+}
 
 extern u8 D_800ED058_93c7[];
 extern u8 g_PresentationBusyFlags;
@@ -12359,7 +12420,6 @@ void f_DrawCurrentAreaEnvironment(void *a)
 
 extern u8 D_8009D46C[];
 extern u32 *g_UiPrimitiveCursor;
-extern u32 *g_RenderOrderingTables;
 void f_SetScaleMatrix(void *arg0, s16 arg1, s16 arg2, s16 arg3);
 void f_SetIdentityMatrix(s32 *m);
 void f_DrawTemplateEffectSlot(u8 *a)
@@ -12495,7 +12555,6 @@ typedef struct { PTag_E030 tag; u8 r0, g0, b0, code; s16 x0, y0; u8 u0, v0; u16 
 #define getTPage_(tp, abr, x, y) ((((tp) & 0x3) << 7) | (((abr) & 0x3) << 5) | (((y) & 0x100) >> 4) | (((x) & 0x3ff) >> 6) | (((y) & 0x200) << 2))
 extern s32 D_800A3B10;
 extern s32 D_800A3B14;
-extern u8 D_1F800135_2429;
 void f_DrawAreaTransitionWarpedFrameStrips(void)
 {
     u8 *p;
