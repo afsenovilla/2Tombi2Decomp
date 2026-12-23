@@ -6260,7 +6260,55 @@ void func_801189B4(u8 *a, s32 r)
     D_800BF9BC = t.b[w] | w;
 }
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", f_RunWhosTheLiarSisterBResponseSequence);
+extern u8 D_8013D634[];
+extern u8 D_8013D674[];
+
+void f_RunWhosTheLiarSisterBResponseSequence(u8 *a, s32 sc)
+{
+    switch (a[6]) {
+    case 0:
+        func_80040D68(a, D_8013D634);
+        a[0x70] = 2;
+        a[7] = 0;
+        a[6]++;
+        break;
+    case 1:
+        if (a[0x70] == 0xFF) {
+            switch (a[7]) {
+            case 0:
+                switch (sc) {
+                case 0:
+                    a[0x7A] = f_SelectWhosTheLiarScenario0Response(a, 1);
+                    break;
+                case 1:
+                    a[0x7A] = f_SelectWhosTheLiarScenario1Response(a, 1);
+                    break;
+                case 2:
+                    a[0x7A] = f_SelectWhosTheLiarScenario2Response(a, 1);
+                    break;
+                }
+                func_80040D68(a, D_8013D674);
+                a[0x70] = 2;
+                a[7]++;
+                break;
+            case 1:
+                D_800BF9EB = 1;
+                a[6]++;
+                break;
+            }
+        }
+        func_80041098(a);
+        break;
+    case 2:
+        if (D_800BF9EB == 0x5A) {
+            a[7] = 0;
+            a[6] = 0;
+            a[5]++;
+        }
+        break;
+    }
+    func_8004190C(a);
+}
 
 extern u8 D_8013D694[];
 extern u8 D_8013D6B4[];
@@ -6320,8 +6368,6 @@ void f_RunWhosTheLiarSisterBReactionSequence(u8 *a)
 
 extern u8 D_8013D58C[];
 extern u8 D_8013D5DC[];
-extern u8 D_8013D634[];
-extern u8 D_8013D674[];
 extern u8 D_8013D6C4[];
 extern u8 D_8013D704[];
 void f_UpdateWhosTheLiarSisterActorB(u8 *a)
