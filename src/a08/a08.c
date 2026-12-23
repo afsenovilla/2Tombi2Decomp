@@ -752,7 +752,47 @@ void func_8010C22C(u8 *a, u8 *b)
     func_8001E860(a, b, 0, 0);
 }
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_8010C378);
+extern s32 func_80084080();
+extern s32 func_80085690();
+
+s32 func_8010C378(u8 *a, u8 *b, u8 *c)
+{
+    s16 dx = U(a, 0x2E) - U(c, 0x2C);
+    s16 dz = U(a, 0x36) - U(c, 0x34);
+    s32 d = func_80084080(dx * dx + dz * dz);
+    s16 dy;
+    s16 h;
+    s16 e;
+    s16 y0;
+    s16 t;
+    s32 ang;
+
+    if ((u16)d > H(a, 0x80) + H(b, 0x80)) {
+        return -1;
+    }
+    dy = U(a, 0x32) - U(c, 0x30);
+    h = U(b, 0x84) + U(a, 0x84);
+    if ((u16)(dy + h) > H(a, 0x86) + H(b, 0x86)) {
+        return -1;
+    }
+    ang = func_80085690(-dz, dx);
+    e = U(a, 0x80) + U(b, 0x80) - d;
+    y0 = dy;
+    D_1F80009C = ang;
+    if (dy < 0) {
+        dy = -dy;
+    } else {
+        h = (U(b, 0x86) - U(b, 0x84)) + (U(a, 0x86) - U(a, 0x84));
+    }
+    t = h - dy;
+    if (y0 < -(H(a, 0x84) / 2)) {
+        return e >= t;
+    }
+    if (e < t) {
+        return 2;
+    }
+    return 3;
+}
 
 static inline void push_inl(u8 *a, u8 *b) {
     s32 s = (func_80083F50(D_1F80009C) * (H(a, 0x80) + H(b, 0x80))) >> 12;
