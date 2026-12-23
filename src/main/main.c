@@ -39293,7 +39293,328 @@ void f_CommitPendingSettings(void)
     f_UpdateControlsLayout(s[6]);
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_UpdateOptionsMenu);
+typedef struct {
+    u8 pad0[0x2008];
+    u16 h2008;
+    u16 h200A;
+    u8 pad1[0x206C];
+    u16 h4078;
+    u16 h407A;
+} DispPair;
+extern u8 src_SettingsPointer[];
+void f_DrawOptionsControlLegend(void);
+void f_DrawOptionsCategoryMenu(void);
+void f_DrawMessageOptionsMenu(void);
+void f_DrawSoundOptionsMenu(void);
+void f_DrawScreenAdjustmentMenu(void);
+void f_DrawControlsOptionsMenu(void);
+
+void f_UpdateOptionsMenu(void)
+{
+    u16 b;
+    u16 b3;
+    u16 h;
+    u16 t;
+    if (g_ButtonsPressedThisFrame & 0x1000) {
+        f_PlaySoundEffect(0x11, 0, 0);
+        (*(u8 **)D_1F800138)[0x6B] = 2;
+        f_UpdateSettings();
+        return;
+    }
+    f_DrawOptionsControlLegend();
+    switch ((*(u16 *)((*(u8 **)D_1F800138) + (0x50)))) {
+    case 0:
+        f_DrawOptionsCategoryMenu();
+        b = g_ButtonsPressedThisFrame;
+        if (b & 0x2000) {
+            f_PlaySoundEffect(0x14, -9, 0);
+            (*(u8 **)D_1F800138)[0x6B] = 1;
+            src_StartMenuIndex[0] = 0;
+            D_1F800136 = 1;
+            f_UpdateSettings();
+        } else if (b & 0x4000) {
+            f_PlaySoundEffect(0x11, 0, 0);
+            (*(s16 *)((*(u8 **)D_1F800138) + (0x50))) = src_StartMenuIndex[0] + 1;
+            (*(s16 *)((*(u8 **)D_1F800138) + (0x60))) = 0;
+            src_StartMenuIndex[0] = 0;
+        } else if (b & 0x10) {
+            if (src_StartMenuIndex[0] != 0) {
+                src_StartMenuIndex[0]--;
+                f_PlaySoundEffect(0x15, 0, 0);
+            }
+        } else if (b & 0x40) {
+            if (src_StartMenuIndex[0] < 3) {
+                src_StartMenuIndex[0]++;
+                f_PlaySoundEffect(0x15, 0, 0);
+            }
+        }
+        break;
+    case 1:
+        f_DrawMessageOptionsMenu();
+        b = g_ButtonsPressedThisFrame;
+        if (b & 0x2000) {
+            f_PlaySoundEffect(0x14, -9, 0);
+            (*(s16 *)((*(u8 **)D_1F800138) + (0x50))) = 0;
+            src_StartMenuIndex[0] = 0;
+        } else if (b & 0x10) {
+            if (src_StartMenuIndex[0] != 0) {
+                f_PlaySoundEffect(0x15, 0, 0);
+                src_StartMenuIndex[0]--;
+            }
+        } else if (b & 0x40) {
+            if (src_StartMenuIndex[0] == 0) {
+                f_PlaySoundEffect(0x15, 0, 0);
+                src_StartMenuIndex[0]++;
+            }
+        } else if (b & 0x20) {
+            if (src_StartMenuIndex[0] == 0) {
+                if (src_SettingsPointer[1] < 2) {
+                    src_SettingsPointer[1]++;
+                    f_PlaySoundEffect(0x15, 0, 0);
+                }
+            } else {
+                if (src_SettingsPointer[2] == 0) {
+                    src_SettingsPointer[2]++;
+                    f_PlaySoundEffect(0x15, 0, 0);
+                }
+            }
+        } else if (b & 0x80) {
+            if (src_StartMenuIndex[0] == 0) {
+                if (src_SettingsPointer[1] != 0) {
+                    src_SettingsPointer[1]--;
+                    f_PlaySoundEffect(0x15, 0, 0);
+                }
+            } else {
+                if (src_SettingsPointer[2] != 0) {
+                    src_SettingsPointer[2]--;
+                    f_PlaySoundEffect(0x15, 0, 0);
+                }
+            }
+        }
+        break;
+    case 2:
+        f_DrawSoundOptionsMenu();
+        b = g_ButtonsPressedThisFrame;
+        if (b & 0x2000) {
+            f_PlaySoundEffect(0x14, -9, 0);
+            (*(s16 *)((*(u8 **)D_1F800138) + (0x50))) = 0;
+            src_StartMenuIndex[0] = 1;
+        } else if (b & 0x10) {
+            if (src_StartMenuIndex[0] != 0) {
+                f_PlaySoundEffect(0x15, 0, 0);
+                src_StartMenuIndex[0]--;
+            }
+        } else if (b & 0x40) {
+            if (src_StartMenuIndex[0] < 2) {
+                f_PlaySoundEffect(0x15, 0, 0);
+                src_StartMenuIndex[0]++;
+            }
+        } else if (b & 0x20) {
+            if (src_StartMenuIndex[0] == 0) {
+                if (src_SettingsPointer[3] == 0) {
+                    src_SettingsPointer[3]++;
+                    f_UpdateMusicSettings();
+                    f_PlaySoundEffect(0x15, 0, 0);
+                }
+            } else if (src_StartMenuIndex[0] == 1) {
+                if (src_SettingsPointer[4] < 9) {
+                    src_SettingsPointer[4]++;
+                    f_UpdateMusicSettings();
+                    f_PlaySoundEffect(0x15, 0, 0);
+                }
+            } else {
+                if (src_SettingsPointer[5] < 9) {
+                    src_SettingsPointer[5]++;
+                    f_UpdateMusicSettings();
+                    f_PlaySoundEffect(0x15, 0, 0);
+                }
+            }
+        } else if (b & 0x80) {
+            if (src_StartMenuIndex[0] == 0) {
+                if (src_SettingsPointer[3] != 0) {
+                    src_SettingsPointer[3]--;
+                    f_UpdateMusicSettings();
+                    f_PlaySoundEffect(0x15, 0, 0);
+                }
+            } else if (src_StartMenuIndex[0] == 1) {
+                if (src_SettingsPointer[4] != 0) {
+                    src_SettingsPointer[4]--;
+                    f_UpdateMusicSettings();
+                    f_PlaySoundEffect(0x15, 0, 0);
+                }
+            } else {
+                if (src_SettingsPointer[5] != 0) {
+                    src_SettingsPointer[5]--;
+                    f_UpdateMusicSettings();
+                    f_PlaySoundEffect(0x15, 0, 0);
+                }
+            }
+        }
+        break;
+    case 3:
+        D_1F800136 = 1;
+        f_DrawScreenAdjustmentMenu();
+        b3 = g_ButtonsPressedThisFrame;
+        if (b3 & 0x2000) {
+            f_PlaySoundEffect(0x14, -9, 0);
+            D_1F800136 = 2;
+            (*(s16 *)((*(u8 **)D_1F800138) + (0x50))) = 0;
+            src_StartMenuIndex[0] = 2;
+        } else if (b3 & 0x10) {
+            {
+                u8 *m = (*(u8 **)D_1F800138);
+                s32 c = D_800E7E72 > 0;
+                *(s16 *)(m + 0x60) = 0;
+                if (c) {
+                    u8 *e;
+                    f_PlaySoundEffect(0x15, 0, 0);
+                    e = (u8 *)D_800E80A8;
+                    D_800E7E72--;
+                    (((DispPair *)e)->h200A)--;
+                    (((DispPair *)e)->h407A)--;
+                }
+            }
+        } else {
+            h = g_ButtonsHeld;
+            if (h & 0x10) {
+                t = (*(u16 *)((*(u8 **)D_1F800138) + (0x60))) + 1;
+                (*(u16 *)((*(u8 **)D_1F800138) + (0x60))) = t;
+                if ((s16)t >= 8 && (t & 1)) {
+                    if (D_800E7E72 > 0) {
+                        u8 *e;
+                        e = (u8 *)D_800E80A8;
+                        D_800E7E72--;
+                        (*(u16 *)(e + (0x200A)))--;
+                        (*(u16 *)(e + (0x407A)))--;
+                    }
+                }
+            } else if (b3 & 0x40) {
+                {
+                    u8 *m = (*(u8 **)D_1F800138);
+                    s32 c = D_800E7E72 < 16;
+                    *(s16 *)(m + 0x60) = 0;
+                    if (c) {
+                        u8 *e;
+                        f_PlaySoundEffect(0x15, 0, 0);
+                        e = (u8 *)D_800E80A8;
+                        D_800E7E72++;
+                        (((DispPair *)e)->h200A)++;
+                        (((DispPair *)e)->h407A)++;
+                    }
+                }
+            } else if (h & 0x40) {
+                t = (*(u16 *)((*(u8 **)D_1F800138) + (0x60))) + 1;
+                (*(u16 *)((*(u8 **)D_1F800138) + (0x60))) = t;
+                if ((s16)t >= 8 && (t & 1)) {
+                    if (D_800E7E72 < 16) {
+                        u8 *e;
+                        e = (u8 *)D_800E80A8;
+                        D_800E7E72++;
+                        (*(u16 *)(e + (0x200A)))++;
+                        (*(u16 *)(e + (0x407A)))++;
+                    }
+                }
+            } else if (b3 & 0x20) {
+                {
+                    u8 *m = (*(u8 **)D_1F800138);
+                    s32 c = D_800E7E70 < 8;
+                    *(s16 *)(m + 0x60) = 0;
+                    if (c) {
+                        u8 *e;
+                        f_PlaySoundEffect(0x15, 0, 0);
+                        e = (u8 *)D_800E80A8;
+                        D_800E7E70++;
+                        (((DispPair *)e)->h2008)++;
+                        (((DispPair *)e)->h4078)++;
+                    }
+                }
+            } else if (h & 0x20) {
+                t = (*(u16 *)((*(u8 **)D_1F800138) + (0x60))) + 1;
+                (*(u16 *)((*(u8 **)D_1F800138) + (0x60))) = t;
+                if ((s16)t >= 8 && (t & 1)) {
+                    if (D_800E7E70 < 8) {
+                        u8 *e;
+                        e = (u8 *)D_800E80A8;
+                        D_800E7E70++;
+                        (*(u16 *)(e + (0x2008)))++;
+                        (*(u16 *)(e + (0x4078)))++;
+                    }
+                }
+            } else if (b3 & 0x80) {
+                {
+                    u8 *m = (*(u8 **)D_1F800138);
+                    s32 c = D_800E7E70 < -7;
+                    *(s16 *)(m + 0x60) = 0;
+                    if (!c) {
+                        u8 *e;
+                        f_PlaySoundEffect(0x15, 0, 0);
+                        e = (u8 *)D_800E80A8;
+                        D_800E7E70--;
+                        (((DispPair *)e)->h2008)--;
+                        (((DispPair *)e)->h4078)--;
+                    }
+                }
+            } else if (h & 0x80) {
+                t = (*(u16 *)((*(u8 **)D_1F800138) + (0x60))) + 1;
+                (*(u16 *)((*(u8 **)D_1F800138) + (0x60))) = t;
+                if ((s16)t >= 8 && (t & 1)) {
+                    if (D_800E7E70 >= -7) {
+                        u8 *e;
+                        e = (u8 *)D_800E80A8;
+                        D_800E7E70--;
+                        (*(u16 *)(e + (0x2008)))--;
+                        (*(u16 *)(e + (0x4078)))--;
+                    }
+                }
+            }
+        }
+        break;
+    case 4:
+        f_DrawControlsOptionsMenu();
+        b = g_ButtonsPressedThisFrame;
+        if (b & 0x2000) {
+            f_PlaySoundEffect(0x14, -9, 0);
+            (*(s16 *)((*(u8 **)D_1F800138) + (0x50))) = 0;
+            src_StartMenuIndex[0] = 3;
+        } else if (b & 0x10) {
+            if (src_StartMenuIndex[0] != 0) {
+                f_PlaySoundEffect(0x15, 0, 0);
+                src_StartMenuIndex[0]--;
+            }
+        } else if (b & 0x40) {
+            if (src_StartMenuIndex[0] == 0) {
+                f_PlaySoundEffect(0x15, 0, 0);
+                src_StartMenuIndex[0]++;
+            }
+        } else if (b & 0x20) {
+            if (src_StartMenuIndex[0] == 0) {
+                if (src_SettingsPointer[7] == 0) {
+                    f_PlaySoundEffect(0x15, 0, 0);
+                    src_SettingsPointer[7]++;
+                }
+            } else {
+                if (src_SettingsPointer[6] == 0) {
+                    f_PlaySoundEffect(0x15, 0, 0);
+                    src_SettingsPointer[6]++;
+                }
+            }
+        } else if (b & 0x80) {
+            if (src_StartMenuIndex[0] == 0) {
+                if (src_SettingsPointer[7] != 0) {
+                    f_PlaySoundEffect(0x15, 0, 0);
+                    src_SettingsPointer[7]--;
+                    f_StartControllerVibration(0, 1, 0xFF, 2);
+                }
+            } else {
+                if (src_SettingsPointer[6] != 0) {
+                    f_PlaySoundEffect(0x15, 0, 0);
+                    src_SettingsPointer[6]--;
+                }
+            }
+        }
+        break;
+    }
+}
 
 void f_ResolveStartMenuAction(u8 a)
 {
@@ -40614,7 +40935,6 @@ void f_DrawOptionsCategoryMenu(void)
     f_DrawOptionsMenuBackdrop();
 }
 
-extern u8 src_SettingsPointer[];
 extern u8 D_800172B0[];
 extern u8 D_800172C0[];
 extern u8 D_800172D0[];
