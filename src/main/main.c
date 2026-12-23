@@ -8532,7 +8532,113 @@ s32 f_FindConfiguredItemUseTarget(s32 idx)
 
 INCLUDE_ASM("asm/main/nonmatchings/main", f_ResolvePauseMenuContextualItemAction);
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_ResolvePauseMenuItemAction);
+static inline u8 *GS(void)
+{
+    return (u8 *)&D_800BF870;
+}
+
+s32 f_ResolvePauseMenuItemAction(u8 *a, s32 item, s32 mode)
+{
+    s32 r;
+    s32 c;
+
+    if (src_PtrItemDataType_0c9f[item].type == 0) {
+        return f_ResolvePauseMenuEquipmentAction(a, item, mode);
+    } else if (src_PtrItemDataType_0c9f[item].type == 1) {
+        switch (item) {
+        case 0x61:
+            return f_ResolvePauseMenuBackEquipmentAction(a, item, mode);
+        case 0x58:
+            return f_TogglePauseMenuGoldenPowder(a, item, mode);
+        case 0x59:
+        case 0x5A:
+        case 0x5B:
+        case 0x5C:
+            if (mode == 1) {
+                if (f_ResolvePauseMenuContextualItemAction(a, item, 1) == 0) {
+                    goto ret0;
+                }
+                if (f_UsePauseMenuRecoveryItem(a, item, 1) == 0) {
+                    goto ret0;
+                }
+                return 1;
+            }
+            do {
+                r = f_ResolvePauseMenuContextualItemAction(a, item, mode);
+            } while (0);
+            if (r != 0) {
+                r = f_UsePauseMenuRecoveryItem(a, item, mode);
+            }
+            return r;
+        case 0x5D:
+        case 0x5E:
+            if (mode == 1) {
+                /* mode is 1 here: the folded use only keeps the flag out of v0 (matching form) */
+                c = (u32)GS()[0xE] < (u32)(GS()[0xF] + mode - 1);
+                return c ^ 1;
+            } else {
+                c = GS()[0xE] < GS()[0xF];
+                if (c) {
+                    f_RemoveItemWithoutMessage(item, 1);
+                    func_8004DC84(item, 4);
+                    goto ret0;
+                }
+                return 4;
+            }
+        case 0x6F:
+        case 0x70:
+        case 0x71:
+        case 0x72:
+        case 0x73:
+        case 0x74:
+            if ((GS()[0x11] & 4) || (*(u16 *)(GS() + 0x2E) & 0x200) || GS()[3] != 0) {
+                if (mode == 1) {
+                    return 1;
+                }
+                return 4;
+            }
+            if (mode == 1) {
+                goto ret0;
+            }
+            func_8004DC84(item, 2);
+        ret0:
+            return 0;
+        case 0x5F:
+        case 0x60:
+        case 0x98:
+        case 0xA6:
+        case 0xA7:
+            return f_UsePauseMenuTravelItem(a, item, mode);
+        case 0x66:
+        case 0x67:
+        case 0x68:
+            if (mode == 1) {
+                if (f_ResolvePauseMenuContextualItemAction(a, item, 1) == 0) {
+                    goto ret0;
+                }
+                if (f_ResolvePauseMenuConsumableAction(a, item, 1) == 0) {
+                    goto ret0;
+                }
+                return 1;
+            }
+            r = f_ResolvePauseMenuContextualItemAction(a, item, mode);
+            if (r != 0) {
+                r = f_ResolvePauseMenuConsumableAction(a, item, mode);
+            }
+            return r;
+        case 0x69:
+        case 0x6A:
+        case 0x6B:
+        case 0x6C:
+        case 0x6D:
+        case 0x6E:
+            return f_ResolvePauseMenuConsumableAction(a, item, mode);
+        default:
+            return f_ResolvePauseMenuContextualItemAction(a, item, mode);
+        }
+    }
+    return 4;
+}
 
 typedef struct { u8 type; u8 b1; u8 order; u8 pad[9]; } ItemDef;
 typedef struct { u8 pad[0x244]; u8 have[0x100]; u8 rank[0x100]; } Save;
