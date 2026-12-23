@@ -1180,7 +1180,132 @@ void func_8010D490(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8010D720);
+extern u8 *D_1F800184;
+extern s32 func_8010AF84();
+
+void func_8010D720(u8 *a)
+{
+    u8 **l;
+    u8 *b;
+
+    l = D_1F800148;
+    D_1F800182_5650 = D_1F800150;
+    while (D_1F800182_5650 != 0) {
+        b = *l;
+        D_1F800182_5650--;
+        l++;
+        if (!(b[0] & 1)) {
+            continue;
+        }
+        switch (b[2]) {
+        case 3:
+            func_8010BFAC(a, b, W(b, 0xC0));
+            break;
+        case 0xE:
+        case 0xF:
+            func_8001FAE0(a, b);
+            break;
+        case 0xC:
+            func_80020868(a, b);
+            break;
+        case 0x12:
+            func_8002311C(a, b);
+            break;
+        case 0x44:
+            if (!(b[0] & 2) && func_80022F04(a, b) != 0) {
+                if (D_800BF808[0xE] == 0 || a[0x164] == 4) {
+                    do { b[0x29] = 1; } while (0);
+                } else if (H(b, 0x32) > H(a, 0x32)) {
+                    UH(a, 0x32) = UH(b, 0x32);
+                }
+            }
+            break;
+        case 0x18:
+            func_80020B08(a, b);
+            break;
+        case 0x1F:
+            func_80023764(a, b);
+            break;
+        case 0x2F:
+        case 0x30:
+            {
+                u8 s = b[0x29];
+                if (func_8010AF84(a, b) == 1) {
+                    if (W(a, 0x158) != 0) {
+                        break;
+                    }
+                    if (b[2] == 0x30) {
+                        break;
+                    }
+                    if (b[0x29] & 1) {
+                        break;
+                    }
+                    if ((a[0x5F] & 1) == a[0x147] && a[0x46] == 0xC6) {
+                        a[0x5F] |= 8;
+                        b[0x5F] = b[0x5F] | ((3 - (a[0x5F] & 1)) << 4) | 0x80;
+                        D_800BF808[0x16] = 0;
+                    }
+                }
+                b[0x29] |= s;
+            }
+            break;
+        case 0x38:
+            {
+                u16 t;
+                if ((u16)(UH(a, 0x36) - UH(b, 0x36) + (UH(a, 0x80) + UH(b, 0x80))) > H(a, 0x82) + H(b, 0x82)) {
+                    break;
+                }
+                if ((u16)(UH(a, 0x2E) - UH(b, 0x2E) + 0x258) >= 0x4B1) {
+                    break;
+                }
+                if ((u16)(UH(a, 0x32) - UH(b, 0x32) + (UH(a, 0x84) + UH(b, 0x84))) > H(a, 0x86) + H(b, 0x86)) {
+                    break;
+                }
+                b[0x2B] = 1;
+                if (D_1F800137 != 0) {
+                    break;
+                }
+                D_1F80018E = -0x3F00;
+                t = UH(a, 0x140);
+                D_1F800184 = b;
+                D_800BF808[0x38] = 0x4A;
+                D_1F80018C = t - 0x400;
+            }
+            break;
+        case 0x41:
+            func_8010B424(a, b);
+            break;
+        case 9:
+        case 0x32:
+            func_8001FC50(a, b);
+            break;
+        case 0x67:
+            {
+                s16 dx = UH(a, 0x2E) - UH(b, 0x2E);
+                s16 dz = UH(a, 0x36) - UH(b, 0x36);
+                u16 d = func_80084080(dx * dx + dz * dz);
+                if (d > H(a, 0x80) + 0xC8) {
+                    break;
+                }
+                if ((u16)(UH(a, 0x84) + (UH(a, 0x32) - UH(b, 0x32) + 0x140)) > H(a, 0x86) + 0x140) {
+                    break;
+                }
+                {
+                    u8 one = 1;
+                    {
+                        u8 *q = b;
+                        do { q[0x29] = one; } while (0);
+                    }
+                }
+                func_8001F830(a, b);
+            }
+            break;
+        case 0x5B:
+            func_8010C410(a, b);
+            break;
+        }
+    }
+}
 
 extern u8 *D_800F2738;
 /* func_8010EC7C, inlined */
@@ -1459,7 +1584,6 @@ void func_8010E7EC(void *arg0, void *arg1) {
 }
 
 #define P(p, o) (*(u8 **)((u8 *)(p) + (o)))
-extern u8 *D_1F800184;
 void func_8010E88C(u8 *a, u8 *b) {
     u16 t;
     if ((u16)(UH(a, 0x36) - UH(b, 0x36) + (UH(a, 0x80) + UH(b, 0x80))) > H(a, 0x82) + H(b, 0x82)) {
@@ -1484,7 +1608,6 @@ void func_8010E88C(u8 *a, u8 *b) {
 
 #define P(p, o) (*(u8 **)((u8 *)(p) + (o)))
 extern u8 D_800BF81E;
-extern s32 func_8010AF84();
 void func_8010E974(u8 *a, u8 *b) {
     u8 s = b[0x29];
     if (func_8010AF84(a, b) == 1) {
