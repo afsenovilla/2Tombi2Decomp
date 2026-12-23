@@ -16633,9 +16633,226 @@ void func_8012ED0C(u8 *a) {
     }
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", f_UpdateForestGhostAndRockCrabActor);
-
+extern u8 D_80142120[];
 extern u8 D_8014D97C[];
+#define PULSE_F54(a)                                                                                                   \
+    func_8004190C(a);                                                                                                  \
+    switch (H(a, 0x7E)) {                                                                                              \
+    case 0:                                                                                                            \
+        UH(a, 0xB8) += 0x10;                                                                                           \
+        UH(a, 0xBA) += 0x10;                                                                                           \
+        UH(a, 0xBC) += 0x10;                                                                                           \
+        if (UH(a, 0xB8) >= 0x1200) {                                                                                   \
+            H(a, 0x7E)++;                                                                                              \
+        }                                                                                                              \
+        break;                                                                                                         \
+    case 1:                                                                                                            \
+        UH(a, 0xB8) -= 0x10;                                                                                           \
+        UH(a, 0xBA) -= 0x10;                                                                                           \
+        UH(a, 0xBC) -= 0x10;                                                                                           \
+        if (UH(a, 0xB8) <= 0x1000) {                                                                                   \
+            H(a, 0x7E)--;                                                                                              \
+        }                                                                                                              \
+        break;                                                                                                         \
+    }                                                                                                                  \
+    func_800518FC(a);
+
+void f_UpdateForestGhostAndRockCrabActor(u8 *a)
+{
+    u8 *s;
+    u8 *st;
+    u8 *g;
+    s32 v;
+
+    switch (a[4]) {
+    case 0:
+        s = D_800ECF58_742e;
+        if (func_800519E0(a, 7, W_d1fb(s, 0x58), D_80142120) != 0) {
+            break;
+        }
+        v = W_d1fb(s, 0x5C);
+        H(a, 0x80) = 0x50;
+        H(a, 0x82) = 0xA0;
+        H(a, 0x84) = 0x64;
+        H(a, 0x86) = 0xC8;
+        a[0x1B] = 1;
+        a[0] = 1;
+        a[0x5E] = 0;
+        a[0x29] = 0;
+        a[0xD] |= 1;
+        W_d1fb(a, 0x3C) = v;
+        a[4]++;
+        if (a[3] < 3) {
+            func_8004766C(a);
+            func_80049760(a);
+            {
+                u16 x = D_1F8001A0_6940;
+                u16 y = D_1F8001A2_7766;
+                H(a, 0x7E) = 0;
+                H(a, 0x60) = x;
+                H(a, 0x62) = y;
+            }
+            func_80119B20(a);
+        }
+        H(a, 0x6A) = 0;
+        H(a, 0x64) = UH(a, 0x2E);
+        H(a, 0x66) = UH(a, 0x32);
+        H(a, 0x68) = UH(a, 0x36);
+        if (a[3] == 0) {
+            a[0xBE] = 0;
+            func_8004130C(a, 0);
+            func_80077C40(a, D_8014D97C, 1);
+            a[5] = 1;
+        } else if ((u8)(a[3] - 1) < 2) {
+            a[0xBE] = 1;
+            func_8004130C(a, 0);
+            func_80077C40(a, D_8014D97C, 0);
+            a[5] = 0;
+        } else {
+            func_80077C40(a, D_8014D97C, 1);
+            a[5] = 3;
+            a[0] = 2;
+        }
+        break;
+    case 1:
+        if (D_800BF809 != 0 || D_1F800137 != 0) {
+            if (func_8007778C(a) != 0) {
+                PULSE_F54(a)
+            }
+        }
+        switch (a[5]) {
+        case 0:
+            func_8007778C(a);
+            func_8012E4D0(a);
+            break;
+        case 1:
+            func_8007778C(a);
+            func_8012E7A8(a);
+            break;
+        case 3:
+            a[1] = 1;
+            func_8012E984(a);
+            break;
+        case 4:
+            a[1] = 1;
+            func_8012ED0C(a);
+            break;
+        }
+        if (a[1] != 0) {
+            PULSE_F54(a)
+        }
+        break;
+    case 2:
+        func_8007778C(a);
+        switch (a[5]) {
+        case 0:
+        case 5:
+        case 6:
+        case 8:
+            switch (a[6]) {
+            case 0:
+                a[6]++;
+                a[0] = 1;
+                if (a[3] == 0) {
+                    H(a, 0x40) = 0;
+                } else {
+                    H(a, 0x40) = 0x10;
+                    func_80077C40(a, D_8014D97C, 2);
+                }
+            case 1:
+                H(a, 0x40)--;
+                if (H(a, 0x40) == -1) {
+                    a[4] = 1;
+                    if (a[3] == 0) {
+                        a[5] = 1;
+                    } else {
+                        a[5] = 0;
+                        func_80077C40(a, D_8014D97C, 1);
+                    }
+                    a[6] = 0;
+                }
+                break;
+            }
+            break;
+        case 4:
+        case 7:
+            switch (a[6]) {
+            case 0:
+                a[6]++;
+                if (a[0x5E] == 0) {
+                    a[0xD] &= 0xFE;
+                    func_8004ED94(0x3C, 0x41);
+                    a[0x5E] = 1;
+                    func_80074590(0x91, 0, 0);
+                }
+                a[0] = 1;
+                if (a[3] == 0) {
+                    H(a, 0x40) = 0;
+                } else {
+                    H(a, 0x40) = 0x10;
+                    func_80077C40(a, D_8014D97C, 2);
+                }
+            case 1:
+                H(a, 0x40)--;
+                if (H(a, 0x40) == -1) {
+                    a[4] = 1;
+                    if (a[3] == 0) {
+                        a[5] = 1;
+                    } else {
+                        a[5] = 0;
+                        func_80077C40(a, D_8014D97C, 1);
+                    }
+                    a[6] = 0;
+                }
+                break;
+            }
+            break;
+        case 1:
+            switch (a[6]) {
+            case 0:
+                a[6] = 1;
+                func_80077C40(a, D_8014D97C, 3);
+                func_80074590(0x95, 0, 0);
+                break;
+            case 1:
+                break;
+            case 2:
+                if (D_1F800160_71b4 < 0x4930) {
+                    g = D_800E7E80;
+                    H(g, 0x2E) = 0x4930;
+                    H(g, 0x36) = 0x27B0;
+                }
+                break;
+            }
+            break;
+        case 2:
+            a[5] = 3;
+            break;
+        case 3:
+            if (D_800E7FEE == 0) {
+                a[0] = 2;
+                a[4] = 3;
+                func_8003116C(0x706, a + 0x2C, -0x20);
+            } else {
+                a[0] = 2;
+                a[4] = 3;
+                f_SpawnCapturedForestGhostQuestActor(a, a[3]);
+                st = (u8 *)&D_800BF870;
+                st[0x1A4] |= 1 << a[3];
+                func_8003116C(0x706, a + 0x2C, -0x20);
+            }
+            break;
+        }
+        if (a[1] != 0) {
+            PULSE_F54(a)
+        }
+        break;
+    case 3:
+        func_8007A624(a);
+        break;
+    }
+}
+
 void func_8012F694(u8 *a)
 {
     switch (a[6]) {
