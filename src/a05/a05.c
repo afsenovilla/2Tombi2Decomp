@@ -1378,7 +1378,10 @@ void func_8010DB50(void)
 }
 
 extern u8 *D_800E7FD8;
-static inline u8 *GS(void) { return (u8 *)&D_800BF870; }
+static inline u8 *GS(void)
+{
+    return (u8 *)&D_800BF870;
+}
 
 void func_8010DDAC(void)
 {

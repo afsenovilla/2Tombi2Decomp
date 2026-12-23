@@ -2152,7 +2152,10 @@ INCLUDE_ASM("asm/a06/nonmatchings/a06", func_801102A4);
 #define W_d1fb(p, o) (*(s32 *)((u8 *)(p) + (o)))
 extern s16 D_1F800150_058c;
 extern u8 *D_800F2738;
-static inline u8 *TombaBase(void) { return D_800E7E80; }
+static inline u8 *TombaBase(void)
+{
+    return D_800E7E80;
+}
 
 void func_8011065C(void)
 {
