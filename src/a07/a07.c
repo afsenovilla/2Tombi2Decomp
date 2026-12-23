@@ -5797,9 +5797,57 @@ void func_80117AB8(s32 n, XY *pt, s32 *z, u8 *uv)
     }
 }
 
-INCLUDE_ASM("asm/a07/nonmatchings/a07", func_80117D4C);
-
 extern u8 D_1F8000F8_89f4[];
+
+void func_80117D4C(u8 *a) {
+    s32 xy[16];
+    s32 otz[16];
+    u8 col[16];
+    s16 v[4];
+    s16 *q = (s16 *)(a + 0x60);
+    s32 *o;
+    s32 i, ang, z1, z2, sh, k;
+    s32 h, d1, d2;
+    s16 t;
+    u8 c;
+    func_80084660(D_1F8000F8_89f4);
+    func_80084690(D_1F8000F8_89f4);
+    ang = 0;
+    i = 0;
+    h = q[2] + 0xC80;
+    d1 = q[1] - 0x24A0;
+    d2 = q[1] - 0x2E9E;
+    v[0] = 0x26A0;
+    for (; i < 8; i++) {
+        v[1] = ((func_80083E80(ang) * h) >> 12) - 0xC80;
+        t = i * d1 / 8 + 0x24A0;
+        v[2] = t;
+        c = (t - 0x24A0) * 216 / 2558;
+        col[i] = c;
+        otz[i] = func_8003F7A0(v, &xy[i]);
+        t = i * d2 / 8 + 0x2E9E;
+        v[2] = t;
+        k = 15 - i;
+        c = (t - 0x24A0) * 216 / 2558;
+        col[k] = c;
+        otz[k] = func_8003F7A0(v, &xy[k]);
+        o = &otz[i];
+        sh = *o >> 10;
+        *o = (*o >> sh) + (sh << 9);
+        if ((u32)(*o - 4) >= 0x7FC) {
+            *o = -1;
+        }
+        o = &otz[k];
+        sh = *o >> 10;
+        *o = (*o >> sh) + (sh << 9);
+        if ((u32)(*o - 4) >= 0x7FC) {
+            *o = -1;
+        }
+        ang += 0x80;
+    }
+    func_80117AB8(0x10, (XY *)xy, otz, col);
+}
+
 void func_80117FE0(u8 *a) {
     s32 xy[16];
     s32 otz[16];
