@@ -10928,12 +10928,163 @@ void f_RunKujaraWashingExpertInteraction(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", f_UpdateKujaraWashingExpertActor);
+extern s32 D_800ECFB8;
+extern s32 D_800BF858;
+extern u8 D_800BFA11;
+extern u8 D_8013B534[];
+extern u8 D_8013B894[];
+extern u8 g_KujaraWashingShedIntroScript[];
+
+void f_UpdateKujaraWashingExpertActor(u8 *a)
+{
+    u8 *g;
+    s32 r;
+    s32 n;
+    u8 v;
+
+    switch (a[4]) {
+    case 0:
+        if (!(D_800BFE56 & 0x20)) {
+            r = func_800519E0(a, 0xF, D_800ECFB8, D_8013B534);
+        } else {
+            r = func_800519E0(a, 0xF, D_800ECFB8, D_8013B894);
+        }
+        if (r != 0) {
+            break;
+        }
+        W(a, 0x3C) = D_800ECF90;
+        a[0] = 9;
+        H(a, 0x84) = 0x80;
+        H(a, 0x86) = 0x100;
+        a[0xB] = 0xF;
+        a[0x2B] = 0;
+        a[0x29] = 0;
+        a[4]++;
+        switch (a[3]) {
+        case 0:
+            func_80077C40(a, D_80140F7C_8010, 6);
+            H(a, 0x80) = 0x64;
+            H(a, 0x82) = 0xC8;
+            break;
+        case 1:
+            g = (u8 *)&D_800BF870;
+            v = g[0x153];
+            if (v & 0x80) {
+                D_800BF858 = 0xA8C;
+                a[5] = 4;
+                H(a, 0x2E) = 0x3A80;
+                H(a, 0x32) = -0x2C8C;
+                H(a, 0x36) = 0x41D0;
+                a[0x2A] = 0;
+                func_80041194(a, (s16)(UH(a, 0x86) - UH(a, 0x84)), 0, 0);
+                H(a, 0x80) = 0x40;
+                H(a, 0x82) = 0x80;
+                func_80077C40(a, D_80140F7C_8010, 1);
+                break;
+            }
+            if (v == 0) {
+                if (g[0xBE] == 0xFF) {
+                    if (g[0xBF] == 0) {
+                        a[5] = 7;
+                    } else if (g[0xBF] == 0xFF) {
+                        a[5] = 9;
+                    } else {
+                        a[5] = 3;
+                    }
+                } else if (g[0xBD] == 0xFF) {
+                    a[5] = 6;
+                    func_80077C40(a, D_80140F7C_8010, 0x14);
+                    H(a, 0x2E) = 0x3B60;
+                    H(a, 0x32) = -0x2C72;
+                    H(a, 0x36) = 0x46D2;
+                    H(a, 0x80) = 0x64;
+                    H(a, 0x82) = 0xC8;
+                    break;
+                } else if (g[0xBD] == 0) {
+                    a[5] = 0;
+                } else {
+                    a[5] = 3;
+                }
+                func_80077C40(a, D_80140F7C_8010, 1);
+                H(a, 0x80) = 0x64;
+                H(a, 0x82) = 0xC8;
+            } else if (v == 1) {
+                n = g[0x15A];
+                if (n == 2) {
+                    a[5] = 5;
+                } else if (n == 9) {
+                    if (g[0xBF] == 0xFF) {
+                        a[5] = 0xA;
+                    } else {
+                        a[5] = 8;
+                    }
+                } else {
+                    a[5] = 1;
+                }
+                func_80077C40(a, D_80140F7C_8010, 1);
+                H(a, 0x80) = 0x64;
+                H(a, 0x82) = 0xC8;
+            } else {
+                if (g[0xBF] == 0xFF) {
+                    a[5] = 0xB;
+                } else {
+                    a[5] = 2;
+                }
+                func_80077C40(a, D_80140F7C_8010, 1);
+                H(a, 0x80) = 0x64;
+                H(a, 0x82) = 0xC8;
+            }
+            break;
+        }
+        break;
+    case 1:
+        func_8007778C(a);
+        switch (a[3]) {
+        case 0:
+            switch (a[6]) {
+            case 0:
+                if (a[0x2B] == 3) {
+                    a[6]++;
+                    D_800BFA11 = 1;
+                    func_80042354(1, 3);
+                }
+                break;
+            case 1:
+                a[6]++;
+                func_80040CDC(a, D_80140F7C_8010, g_KujaraWashingShedIntroScript);
+                a[0x70] = 1;
+                break;
+            case 2:
+                func_80041098(a);
+                if (a[0x70] == 0xFF) {
+                    a[6]++;
+                    func_80042310();
+                    a[4] = 3;
+                }
+                break;
+            }
+            break;
+        case 1:
+            f_RunKujaraWashingExpertInteraction(a);
+            break;
+        }
+        if (a[1] != 0) {
+            func_8004190C(a);
+            func_800518FC(a);
+        }
+        a[0x2B] = 0;
+        break;
+    case 2:
+        break;
+    case 3:
+        func_8007A624(a);
+        break;
+    }
+}
 
 extern u8 D_8013E798[];
 extern u8 D_8013EDD0[];
 extern u8 D_8013EE10[];
-extern u8 D_800BFA11;
 void f_RunKujaraWashingShedUnlockDialogue(u8 *p)
 {
     s32 s = p[6];
@@ -15559,7 +15710,6 @@ void f_UpdateKujaraWashingTargetBehavior(u8 *a) {
 }
 
 extern G5 D_8013F1E8[];
-extern s32 D_800BF858;
 void f_UpdateKujaraWashingTargetActor(u8 *a) {
     s32 i;
     u8 *q;
