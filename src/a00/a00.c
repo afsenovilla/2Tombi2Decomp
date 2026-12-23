@@ -25912,9 +25912,208 @@ s32 f_UpdateTownCreatureVariantActivation(u8 *a) {
     return res;
 }
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_UpdateTownCreatureInteractionLifecycle);
-
+typedef struct { u8 b0 : 6; u8 b6 : 1; u8 b7 : 1; } Bits1B;
+typedef struct { u8 b0 : 1; u8 b1 : 1; u8 b2 : 6; } BitsD;
 extern s8 D_8014BF5E;
+static inline s32 inl_gone(u8 *a)
+{
+    u8 *q = a + 0x60;
+    s16 y = H_f12c(a, 0x32);
+
+    if (y > 0) return 1;
+    if (q[6] == 0x81) return y >= -0x81;
+    return D_800E7EAA >= 0xC;
+}
+static inline void inl_move_c144(u8 *a)
+{
+    s32 dx, dz;
+
+    dx = H_f12c(a, 0x48) * H_f12c(a, 0x4E);
+    dz = H_f12c(a, 0x4C) * H_f12c(a, 0x4E);
+    if (UH(a, 0x62) & 1) {
+        WW(a, 0x2C) -= dx;
+        WW(a, 0x34) -= dz;
+    } else {
+        WW(a, 0x2C) += dx;
+        WW(a, 0x34) += dz;
+    }
+}
+
+void f_UpdateTownCreatureInteractionLifecycle(u8 *a)
+{
+    u16 *m = (u16 *)(a + 0x60);
+    s16 v[6];
+    s32 r;
+
+    switch (a[5]) {
+    case 4:
+        if ((WW(a, 4) & 0xFFFF00) == 0x400) {
+            func_80077E20(a, 0x20, 0x30, 0xFF);
+        }
+    case 5:
+        if ((WW(a, 4) & 0xFFFF00) == 0x500) {
+            func_80077E20(a, 0xFF, 0x30, 0x30);
+        }
+    case 0:
+    case 6:
+        if (inl_gone(a)) {
+            a[4] = 3;
+            break;
+        }
+        if ((D_1F800137 == 0 || D_800BF89C == 2) && D_800BF809 == 0) {
+            switch (a[6]) {
+            case 0:
+                if ((u32)(((((a[0x2B] << 4) - 0x800) & 0xFFF) - m[0] + 0x400) & 0xFFF) >= 0x801) {
+                    m[1] &= 0xFFFE;
+                } else {
+                    m[1] |= 1;
+                }
+                func_80074590(0x88, 0, 0);
+                H_f12c(a, 6) = 1;
+            case 1:
+                r = (s16)f_UpdateTownCreatureKnockbackBounce(a);
+                if (a[5] == 4) {
+                    if (r != 0) {
+                        H_f12c(a, 6) = 2;
+                        H_f12c(a, 0x42) = 0x5A;
+                    }
+                } else {
+                    func_80076D68(a);
+                    if (r != 0) {
+                        H_f12c(a, 6) = 3;
+                    }
+                }
+                {
+                    u16 *q = (u16 *)(a + 0x60);
+                    if (D_8014BF5E-- < 0) {
+                        s32 k = (q[4] >> 8) & 0xF;
+                        if (k == 1 || (k == 2 && H_f12c(a, 0x4E) > 0x500)) {
+                            v[1] = UH(a, 0x2E);
+                            v[3] = q[5];
+                            v[5] = UH(a, 0x36);
+                            func_8003116C(8, v, -0x50);
+                            D_8014BF5E = 10;
+                        }
+                        q[4] = 0;
+                    }
+                }
+                break;
+            case 2:
+                UH(a, 0x32) += 0x10;
+                f_UpdateTownCreatureTerrainContact(a);
+                if (H_f12c(a, 0x42)-- <= 0) {
+                    H_f12c(a, 6) = 3;
+                }
+                break;
+            case 3:
+                if (a[0xD] & 2) {
+                    a[0x18] += (0x80 - a[0x18]) >> 3;
+                    a[0x19] += (0x80 - a[0x19]) >> 3;
+                    a[0x1A] += (0x80 - a[0x1A]) >> 3;
+                }
+                r = (s16)f_UpdateTownCreaturePostKnockbackRecovery(a);
+                func_80076D68(a);
+                if (r != 0) {
+                    a[0] = 1;
+                    a[0xD] &= 0xFD;
+                    do { a[0x1B] &= 0xBF; } while (0);
+                    a[0x2B] = 0;
+                    a[3] = 0;
+                    WW(a, 4) = 1;
+                }
+                break;
+            }
+        }
+        if (a[0x2A] == 1 && H_f12c(a, 0x2E) > 0x31A8) {
+            H_f12c(a, 0x2E) = 0x31A8;
+        }
+        break;
+    case 1:
+        switch (a[6]) {
+        case 0:
+            func_80026100(4);
+            f_SetTownCreatureAnimation(a, 2, 4);
+            H_f12c(a, 0x84) = 0x14;
+            H_f12c(a, 0x86) = 0x64;
+            func_80074590(0x89, 0, 0);
+            do { a[0x1B] &= 0xBF; } while (0);
+            do { a[0xD] &= 0xFD; } while (0);
+            a[6] = 1;
+        case 1:
+            func_80076D68(a);
+            break;
+        }
+        break;
+    case 11:
+        if (func_80080750(a, WW(a, 0xC0), 1) != 0) {
+            a[4] = 3;
+            return;
+        }
+        a[5] = 2;
+        goto c2;
+    case 10:
+        if ((s16)f_SpawnPigBallPickup(a) != 0) {
+            a[4] = 3;
+            return;
+        }
+        a[5] = 2;
+    case 8:
+        if ((WW(a, 4) & 0xFFFF00) == 0x800) {
+            func_80077E20(a, 0xFF, 0x30, 0x30);
+        }
+    case 7:
+        if ((WW(a, 4) & 0xFFFF00) == 0x700) {
+            func_80077E20(a, 0x20, 0x30, 0xFF);
+        }
+    case 2:
+    c2:
+        switch (a[6]) {
+        case 0:
+            f_SetTownCreatureAnimation(a, 2, 4);
+            if (func_80077768(a[0x2B] << 4, (s16)m[0], 0) != 0) {
+                m[1] &= 0xFFFE;
+            } else {
+                m[1] |= 1;
+            }
+            H_f12c(a, 0x4E) = -0x2000;
+            H_f12c(a, 0x50) = -0x28;
+            a[0x29] = 0;
+            a[6] = 1;
+            func_80074590(0x88, 0, 0);
+            break;
+        case 1:
+            inl_move_c144(a);
+            UH(a, 0x32) += UH(a, 0x50);
+            UH(a, 0x58) += 0xCC;
+            if (a[0x29] != 0 || func_800495DC(a, 0, 0) != 0) {
+                func_800315D4(a + 0x2C);
+                func_80074590(0x1B, 0, 0);
+                a[4] = 3;
+                return;
+            }
+            H_f12c(a, 0x50) += 4;
+            if (H_f12c(a, 0x50) > 0x3C) {
+                H_f12c(a, 0x50) = 0x3C;
+            }
+            func_80076D68(a);
+            break;
+        default:
+            a[4] = 3;
+            return;
+        }
+        break;
+    }
+    if (f_IsTownCreatureOutsideActiveRegion(a) == 0 && func_800777FC(a) != 0) {
+        func_800518FC(a);
+        if (a[0x29] != 0) {
+            a[0xB] = (a[0xB] & 0xC0) | 0x80;
+        } else {
+            a[0xB] &= 0x3F;
+        }
+    }
+    a[0x29] = 0;
+}
+
 void f_UpdateCrabBasketCarrierSequence(u8 *a);
 static inline s32 inl_out(u8 *a) {
     u8 *q = a + 0x60;
