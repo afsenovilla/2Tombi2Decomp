@@ -7,9 +7,13 @@
 # Needs: the matching build (python3 tools/build.py: build/*.elf, build/*.bin, asm/ are read at build time only),
 # gcc-mingw-w64-i686, cmake, ninja, zip.  SDL2_MINGW_DIR is the i686-w64-mingw32 folder of
 # SDL2-devel-2.30.11-mingw.tar.gz; without it the tarball is downloaded into build/sdl2-mingw (sha256 checked).
+# LAUNCHER_EXE=FILE: the Qt launcher (tools/port_launcher.py, the artifact of .github/workflows/launcher-exe.yml) goes in
+# as tomba2-launcher.exe; without it the plain Win32 one (port/tools/launcher/tomba2_launcher.c) does.
 # The zip and the executables are build products: never commit them.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+LAUNCHER_EXE=${LAUNCHER_EXE:-}
+[ -z "$LAUNCHER_EXE" ] || [ -f "$LAUNCHER_EXE" ] || { echo "no $LAUNCHER_EXE"; exit 1; }
 OUT=${1:?usage: tools/port_win_package.sh OUT.zip [SDL2_MINGW_DIR]}
 SDL=${2:-}
 SDL_VER=2.30.11
@@ -35,6 +39,7 @@ sed 's/$/\r/' port/README-windows.txt > "$dir/README.txt"
 lic=$(dirname "$SDL")/LICENSE.txt
 [ -f "$lic" ] && sed 's/$/\r/' "$lic" > "$dir/LICENSE-SDL2.txt"
 i686-w64-mingw32-strip "$dir/tomba2-view.exe" "$dir/tomba2-launcher.exe"
+if [ -n "$LAUNCHER_EXE" ]; then cp "$LAUNCHER_EXE" "$dir/tomba2-launcher.exe"; else echo "note: the plain Win32 launcher (no LAUNCHER_EXE)"; fi   # after strip: it would cut the PyInstaller archive
 rm -f "$OUT"
 out_abs=$(cd "$(dirname "$OUT")" && pwd)/$(basename "$OUT")
 (cd "$stage" && zip -q -r -9 "$out_abs" Tomba2-port-win32)

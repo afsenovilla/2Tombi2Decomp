@@ -1,0 +1,73 @@
+# The PC launcher (tools/port_launcher.py, docs/PORT.md "The launcher") as a Windows executable, made with PyInstaller and
+# uploaded as the artifact tomba2-launcher.  It holds no game data and no game program: tools/port_win_package.sh puts it
+# next to tomba2.exe in the release zip (LAUNCHER_EXE=...).
+name: launcher-exe
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - tools/port_launcher.py
+      - tools/launcher_look.py
+      - tools/test_port_launcher.py
+      - .github/workflows/launcher-exe.yml
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        shell: bash
+        # PyInstaller's bootloader is built here: antivirus programs flag the prebuilt one (as in Tombi-Decomp's port2-exe.yml)
+        run: PYINSTALLER_COMPILE_BOOTLOADER=1 python -m pip install --no-binary pyinstaller "pyinstaller==6.11.1" pyinstaller-hooks-contrib "PySide6-Essentials==6.8.1"
+      - name: Test
+        shell: bash
+        run: QT_QPA_PLATFORM=offscreen python tools/test_port_launcher.py
+      - name: Build
+        shell: bash
+        run: |
+          mkdir -p build
+          # Python modules only PySide6's own start-up code (inside its DLL) imports: PyInstaller does not see them
+          HID=(); for m in __future__ argparse ast enum functools inspect keyword operator pathlib re tempfile textwrap types typing zipfile; do HID+=(--hidden-import $m); done
+          QT_QPA_PLATFORM=offscreen python tools/port_launcher.py --write-ico build/launcher.ico
+          pyinstaller --onefile --windowed --name tomba2-launcher --distpath build/exe --workpath build/pyi --specpath build \
+            --paths tools --icon launcher.ico "${HID[@]}" --exclude-module tkinter --exclude-module _tkinter \
+            --exclude-module PySide6.QtNetwork --exclude-module PySide6.QtQml --exclude-module PySide6.QtQuick \
+            --exclude-module PySide6.QtOpenGL tools/port_launcher.py
+      - name: Start it
+        shell: pwsh
+        # from the source first, then the exe: the first one that closes by itself shows Python's and Qt's messages
+        run: |
+          $env:QT_DEBUG_PLUGINS = "1"; $env:PYTHONFAULTHANDLER = "1"; $env:QT_FORCE_STDERR_LOGGING = "1"
+          function Try-Run($exe, $argv) {
+            $o = @{ FilePath = $exe; PassThru = $true; RedirectStandardError = "err.txt"; RedirectStandardOutput = "out.txt" }
+            if ($argv) { $o.ArgumentList = $argv }
+            $p = Start-Process @o
+            $null = $p.Handle
+            if ($p.WaitForExit(20000)) { Get-Content out.txt, err.txt -Tail 60; throw "$exe closed by itself (code $($p.ExitCode))" }
+            # still open: it must be the launcher's window, not a "Failed to execute script" box
+            $t = @(Get-Process | Where-Object { $_.MainWindowTitle } | ForEach-Object { $_.MainWindowTitle }); "windows: $($t -join ' | ')"
+            Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+            $r = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+            $b = New-Object System.Drawing.Bitmap $r.Width, $r.Height
+            [System.Drawing.Graphics]::FromImage($b).CopyFromScreen(0, 0, 0, 0, $b.Size)
+            $b.Save("$pwd/build/exe/window.png")
+            taskkill /T /F /PID $p.Id
+            if ($t -notcontains "Tomba! 2 (PC port)") { throw "$exe did not open its window" }
+          }
+          Try-Run python "-X faulthandler tools/port_launcher.py"
+          Try-Run build/exe/tomba2-launcher.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tomba2-launcher
+          path: build/exe/tomba2-launcher.exe
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: window-picture
+          path: build/exe/window.png

@@ -21,7 +21,9 @@
   took (docs/EMU.md).
 - The Windows release zip (built by `tools/port_win_package.sh`, never committed) carries `SDL2.dll` from
   [SDL 2.30.11](https://github.com/libsdl-org/SDL) (zlib licence, Sam Lantinga; its LICENSE.txt goes into the zip as
-  LICENSE-SDL2.txt). `port/tools/launcher/tomba2_launcher.c` plays the role of Tombi-Decomp's launcher (MIT).
+  LICENSE-SDL2.txt). `port/tools/launcher/tomba2_launcher.c` plays the role of Tombi-Decomp's launcher (MIT);
+  `tools/port_launcher.py` and `tools/launcher_look.py` are adapted from its `tools/port_launcher.py` (MIT, same author).
+  The Windows launcher executable bundles Python (PSF licence) and Qt / PySide6 (LGPL v3).
 - Library C (files under `src/*/psyq/`) is adapted from these MIT-licensed decompilations of Sony's Psy-Q libraries;
   each file says where it came from (`// Source: ...`):
   [psx_tomba](https://github.com/hansbonini/psx_tomba) (MIT per its README; its base headers are fetched into

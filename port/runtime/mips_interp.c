@@ -30,7 +30,7 @@ static inline u32 ma(u32 a) {
 }
 #define MA(a) ma(a)
 /* KUSEG pointer cells: the game keeps its primitive buffer pointer masked with 0xFFFFFF (main() = func_80050B08,
-   still assembly: `D_800BF544 = (D_800BFE68 + i * 0x14000) & 0xFFFFFF` every frame) and the native C draws through
+   kept interpreted by gen_t2.py STAY_RETAIL: `D_800BF544 = (D_800BFE68 + i * 0x14000) & 0xFFFFFF` every frame) and the native C draws through
    it.  The port stores the KSEG0 view of the same byte instead, so native code never touches 0x10000-0x1FFFFF (on
    Windows the host has its own memory there); the 24-bit OT links the native C stores are masked by gen_t2.py
    (kuseg_link_stores) and DrawOTag ignores the 0x80 an interpreted link store can leave in a tag's length byte. */
