@@ -16604,7 +16604,239 @@ s32 func_80130F84(u8 *a) {
     return 0;
 }
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", f_UpdateWaterTankGiantFishInteraction);
+extern u8 D_800BF8E0;
+extern u8 D_800A3D70[];
+extern u8 D_80146694[];
+extern u8 D_80146654[];
+extern u8 D_801467FC[];
+extern u8 D_80146644[];
+extern u8 D_801468F4[];
+extern u8 D_80146954[];
+extern u8 D_8014682C[];
+extern u8 D_80146674[];
+extern u8 D_8014683C[];
+
+void f_UpdateWaterTankGiantFishInteraction(u8 *a) {
+    s32 d;
+    s32 t;
+    u8 *r;
+
+    a[1] = 1;
+    func_80077E7C(a);
+    switch (a[5]) {
+    case 0: {
+        u8 *g = (u8 *)&D_800BF870;
+        a[0x47] = 1;
+        if (g[0xCE] != 0xFF) {
+            a[5] = 1;
+            break;
+        }
+        if (!(g[0x1CF] & 0x20)) {
+            if (!(g[0x1CF] & 0x10)) {
+                a[5] = 3;
+            } else {
+                H(a, 0x2E) = 0x2E6B;
+                H(a, 0x32) = -0xE54;
+                H(a, 0x36) = 0x1768;
+                a[5] = 6;
+            }
+        } else {
+            H(a, 0x2E) = 0x2DBB;
+            H(a, 0x32) = -0xE54;
+            H(a, 0x36) = 0x1698;
+            a[5] = 8;
+        }
+        break;
+    }
+    case 1:
+        if (a[0x2B] == 3) {
+            func_80042354(1, 2);
+            func_80040D68(a, D_800A3D70);
+            a[0x70] = 2;
+            a[6] = 0;
+            a[5] = 2;
+        }
+        break;
+    case 2:
+        func_80041098(a);
+        if (a[0x70] != 0xFF) {
+            break;
+        }
+        switch (t = a[6]) {
+        case 0: {
+            u8 *g = (u8 *)&D_800BF870;
+            if (g[0x6E] == 0) {
+                func_80040D68(a, D_80146694);
+                if (g[0x2E3] == 0) {
+                    a[6] = 1;
+                } else {
+                    a[6] = 2;
+                }
+            } else if (g[0x2E3] == 0) {
+                a[0x7A] = 0xC;
+                func_80040D68(a, D_80146654);
+                a[6] = 1;
+            } else {
+                func_80040D68(a, D_801467FC);
+                a[6] = 2;
+            }
+            a[0x70] = 2;
+            break;
+        }
+        case 2:
+            if (D_800BF8DF == 0xFF) {
+                a[0x7A] = 0xF;
+            } else {
+                a[0x7A] = 0xE;
+            }
+            func_80040D68(a, D_80146644);
+            a[0x70] = 2;
+            a[6]++;
+            break;
+        case 1:
+        case 3:
+            a[5] = t;
+            break;
+        }
+        break;
+    case 3: {
+        u8 *g = (u8 *)&D_800BF870;
+        if (g[0x1CF] & 8) {
+            if (g[0xCE] != 0xFF) {
+                break;
+            }
+            func_80054198(D_800E7E80);
+            func_80042354(1, 2);
+            func_80040D68(a, D_801468F4);
+            a[0x70] = 2;
+            a[6] = 0;
+            a[5] = 5;
+        } else if (a[0x2B] == 3) {
+            func_80042354(1, 2);
+            func_80040D68(a, D_800A3D70);
+            a[0x70] = 2;
+            a[6] = 0;
+            a[5] = 4;
+        }
+        break;
+    }
+    case 4:
+        func_80041098(a);
+        if (a[0x70] != 0xFF) {
+            break;
+        }
+        switch (a[6]) {
+        case 0:
+            if (D_800BF8DF == 0xFF) {
+                a[0x7A] = 0xF;
+            } else {
+                a[0x7A] = 0xE;
+            }
+            func_80040D68(a, D_80146644);
+            a[0x70] = 2;
+            a[6]++;
+            break;
+        case 1:
+            a[5] = 3;
+            break;
+        }
+        break;
+    case 5:
+        if (a[6] == 0) {
+            func_80041098(a);
+            if (a[0x70] == 0xFF) {
+                a[0x47] = 1;
+                a[5] = 6;
+            }
+        }
+        break;
+    case 6:
+        if (a[0x2B] == 3) {
+            func_80042354(1, 2);
+            func_80040D68(a, D_800A3D70);
+            a[0x70] = 2;
+            a[6] = 0;
+            a[5] = 7;
+        }
+        break;
+    case 7:
+        func_80041098(a);
+        if (a[0x70] != 0xFF) {
+            break;
+        }
+        switch (a[6]) {
+        case 0:
+            func_80040D68(a, D_80146954);
+            a[0x70] = 2;
+            a[6]++;
+            break;
+        case 1:
+            a[5] = 8;
+            break;
+        }
+        break;
+    case 8:
+        if (a[0x2B] == 3) {
+            func_80042354(1, 2);
+            func_80040D68(a, D_800A3D70);
+            a[0x70] = 2;
+            a[6] = 0;
+            a[5] = 9;
+        }
+        break;
+    case 9:
+        func_80041098(a);
+        if (a[0x70] != 0xFF) {
+            break;
+        }
+        switch (a[6]) {
+        case 0:
+            if (D_800BF8E0 == 0) {
+                func_80040D68(a, D_8014682C);
+                a[6] = 1;
+            } else {
+                a[0x7A] = 9;
+                func_80040D68(a, D_80146674);
+                a[6] = 2;
+            }
+            a[0x70] = 2;
+            break;
+        case 1:
+            func_80040D68(a, D_8014683C);
+            a[0x70] = 2;
+            a[6] = 2;
+            break;
+        case 2:
+            a[5] = 8;
+            break;
+        }
+        break;
+    }
+    switch (a[0x46]) {
+    case 0:
+    case 2:
+    case 3:
+    case 4:
+    case 6:
+    case 7:
+    case 9:
+        if (!(D_1F80017C_0fe7 & 0x1F) && a[0x47] != 0) {
+            if (a[5] < 6) {
+                d = -0x3C;
+            } else {
+                d = 0x64;
+            }
+            H(a, 0x32) += d;
+            r = (u8 *)func_8011B344(a + 0x2C, -0xA, 0x14, 0xC8);
+            H(a, 0x32) -= d;
+            if (r != 0) {
+                r[0x28] |= 0x80;
+            }
+        }
+        break;
+    }
+    func_8004190C(a);
+}
 
 #define HU(p,o) (*(u16 *)((u8 *)(p) + (o)))
 s32 func_8013169C(u8 *a) {
@@ -16738,12 +16970,9 @@ s32 func_80131964(u8 *a) {
     return 0;
 }
 
-extern u8 D_800BF8E0;
 extern u8 D_800BFB58;
-extern u8 D_8014683C[];
 extern u8 D_801468DC[];
 extern u8 D_80146ACC[];
-extern u8 D_80146674[];
 void f_UpdateSleepingGiantFishInteraction(u8 *a) {
     u8 *g;
     u8 *e;
@@ -20380,7 +20609,6 @@ void f_RunWaterTempleMermaidInteraction(u8 *a) {
 }
 
 extern u8 D_800BF937;
-extern u8 D_800A3D70[];
 extern u8 D_80147108[];
 extern u8 D_80146ED8[];
 extern u8 D_80146EC8[];
