@@ -13517,7 +13517,76 @@ s32 func_80128DF0(u8 *a) {
     return 0;
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_80128F98);
+extern u8 D_1F80017C_0fe7_7bca;
+
+s32 func_80128F98(u8 *a)
+{
+    s32 r;
+    s32 c;
+    u16 t;
+
+    switch (a[6]) {
+    case 0:
+        if (D_800E7FF4 & 4) {
+            return;
+        }
+        r = func_8009A450() % 3;
+        if (r == 0) {
+            H(a, 0x42) = 0x20;
+            a[6] = 2;
+            break;
+        }
+        if (r == 1) {
+            H(a, 0x44) = 0xC00;
+            a[6] = 1;
+            a[0x46] = (D_1F80017C_0fe7_7bca + D_1F800146) & 1;
+            H(a, 0x4E) = -0x200;
+            if (func_8009A450() & 1) {
+                if (D_1F800137 != 1) {
+                    func_80074590(0x81, 0, -0x28);
+                }
+            }
+        } else {
+            H(a, 0x44) = 0x1800;
+            a[6] = 1;
+            a[0x46] = (D_1F80017C_0fe7_7bca + D_1F800146) & 1;
+            H(a, 0x4E) = -0x400;
+        }
+        break;
+    case 1:
+        if (a[0x46] == 0) {
+            W_d1fb(a, 0x2C) += H(a, 0x44) * H(a, 0x48);
+            W_d1fb(a, 0x34) += H(a, 0x44) * H(a, 0x4C);
+            H(a, 0x44) += H(a, 0x4E);
+            if (H(a, 0x2E) <= H(a, 0x64)) {
+                H(a, 0x2E) = H(a, 0x64);
+                a[6] = 0;
+                H(a, 0x36) = H(a, 0x68);
+                return 1;
+            }
+        } else {
+            W_d1fb(a, 0x2C) -= H(a, 0x44) * H(a, 0x48);
+            W_d1fb(a, 0x34) -= H(a, 0x44) * H(a, 0x4C);
+            H(a, 0x44) += H(a, 0x4E);
+            if (H(a, 0x2E) >= H(a, 0x64)) {
+                H(a, 0x2E) = H(a, 0x64);
+                a[6] = 0;
+                H(a, 0x36) = H(a, 0x68);
+                return 1;
+            }
+        }
+        func_8004766C(a);
+        func_8004954C(a, H(a, 0x80), 0);
+        break;
+    case 2:
+        if (--H(a, 0x42) == 0) {
+            a[6] = 0;
+            return 1;
+        }
+        break;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/a06/nonmatchings/a06", func_80129218);
 
@@ -21699,7 +21768,6 @@ void f_UpdateReleasedSnowFireflyMotion(u8 *a)
 }
 
 extern s32 D_800BF85C;
-extern u8 D_1F80017C_0fe7_7bca;
 void f_UpdateCapturedSnowFireflyMotion(u8 *a)
 {
     switch (a[5]) {
