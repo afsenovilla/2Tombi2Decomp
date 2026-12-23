@@ -10288,10 +10288,290 @@ s32 func_80120378(u8 *a)
     return 0;
 }
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", f_UpdateIceBlockAndSculptureQuestActor);
-
-extern u8 D_8013E454[];
 extern u8 D_800BF9C5;
+extern u8 D_8013B5B4[];
+extern u8 D_8013B724[];
+extern u8 D_8013E454[];
+extern u8 D_8013E474[];
+extern u8 D_8013E51C[];
+extern u8 D_8013E618[];
+extern u8 D_8013E6F8[];
+extern u8 D_8013E738[];
+extern u8 D_8013E778[];
+static inline s32 IceSeqA(u8 *a)
+{
+    switch (a[6]) {
+    case 0:
+        a[6]++;
+        break;
+    case 1:
+        if (a[0x2B] == 3) {
+            a[6]++;
+            func_80042354(1, 1);
+        }
+        break;
+    case 2:
+        a[6]++;
+        func_80040CDC(a, D_80140F7C_8010, D_8013E474);
+        a[0x70] = 1;
+        break;
+    case 3:
+        func_80041098(a);
+        if (a[0x70] == 0xFF) {
+            a[6] = 0;
+            func_80042310();
+            return 1;
+        }
+        break;
+    }
+    return 0;
+}
+static inline s32 IceSeqB(u8 *a)
+{
+    switch (a[6]) {
+    case 0:
+        if (a[0x2B] == 3) {
+            a[6]++;
+            func_80042354(1, 1);
+        }
+        break;
+    case 1:
+        a[6]++;
+        func_80040CDC(a, D_80140F7C_8010, D_8013E6F8);
+        a[0x70] = 1;
+        break;
+    case 2:
+        func_80041098(a);
+        if (a[0x70] == 0xFF) {
+            a[6] = 0;
+            func_80042310();
+            return 1;
+        }
+        break;
+    }
+    return 0;
+}
+
+void f_UpdateIceBlockAndSculptureQuestActor(u8 *a)
+{
+    u8 *g;
+    s32 r;
+    u32 n;
+
+    switch (a[4]) {
+    case 0:
+        if (!(D_800BFE56 & 0x20)) {
+            r = func_800519E0(a, 0x10, D_800ECF94, D_8013B5B4);
+        } else {
+            r = func_800519E0(a, 0x10, D_800ECF94, D_8013B724);
+        }
+        if (r != 0) {
+            break;
+        }
+        W(a, 0x3C) = D_800ECF90;
+        a[0] = 9;
+        H(a, 0x80) = 0xAA;
+        H(a, 0x82) = 0x154;
+        H(a, 0x84) = 0x80;
+        H(a, 0x86) = 0x100;
+        a[0x2B] = 0;
+        a[0x29] = 0;
+        H(a, 0x54) = 0;
+        H(a, 0x58) = 0;
+        a[4]++;
+        g = (u8 *)&D_800BF870;
+        n = g[0x155];
+        if (n >= 7) {
+            if (g[0xB8] == 0xFF) {
+                a[5] = 7;
+            } else {
+                a[5] = 6;
+            }
+            H(a, 0x56) = 0;
+            func_80077C40(a, D_80140F7C_8010, 3);
+        } else if (n == 5) {
+            if (g[0xB8] == 0) {
+                a[5] = 4;
+            } else {
+                a[5] = 5;
+            }
+            H(a, 0x56) = 0;
+            func_80077C40(a, D_80140F7C_8010, 3);
+        } else if (n == 4) {
+            a[5] = 3;
+            H(a, 0x56) = -0x200;
+            func_80077C40(a, D_80140F7C_8010, 0x17);
+        } else if (n == 3) {
+            a[5] = 2;
+            H(a, 0x56) = -0x200;
+            func_80077C40(a, D_80140F7C_8010, 0x17);
+        } else if (n == 2) {
+            a[5] = 1;
+            H(a, 0x56) = -0x200;
+            func_80077C40(a, D_80140F7C_8010, 0x19);
+        } else {
+            a[5] = 0;
+            H(a, 0x56) = 0;
+            func_80077C40(a, D_80140F7C_8010, 3);
+        }
+        break;
+    case 1:
+        switch (a[5]) {
+        case 0:
+            switch (a[6]) {
+            case 0:
+                if (a[0x2B] == 3) {
+                    a[6]++;
+                    func_80042354(1, 1);
+                } else if (D_800BF9C5 == 2) {
+                    H(a, 0x56) = -0x200;
+                    a[5]++;
+                    func_80077C40(a, D_80140F7C_8010, 0x19);
+                }
+                break;
+            case 1:
+                a[6]++;
+                func_80040CDC(a, D_80140F7C_8010, D_8013E454);
+                a[0x70] = 1;
+                break;
+            case 2:
+                func_80041098(a);
+                if (a[0x70] == 0xFF) {
+                    a[6] = 0;
+                    func_80042310();
+                }
+                break;
+            }
+            break;
+        case 1:
+            if (IceSeqA(a)) {
+                a[5]++;
+            }
+            break;
+        case 2:
+            switch (a[6]) {
+            case 0:
+                a[6]++;
+                func_80077C40(a, D_80140F7C_8010, 0x17);
+                H(a, 0x56) = -0xC8;
+                break;
+            case 1:
+                if (a[0x2B] == 3) {
+                    a[6]++;
+                    func_80042354(1, 1);
+                }
+                break;
+            case 2:
+                a[6]++;
+                func_80040CDC(a, D_80140F7C_8010, D_8013E51C);
+                a[0x70] = 1;
+                break;
+            case 3:
+                func_80041098(a);
+                if (a[0x70] == 0xFF) {
+                    a[6] = 0;
+                    func_80042310();
+                }
+                break;
+            }
+            break;
+        case 3:
+            if (func_80120378(a) != 0) {
+                if (D_800BF928 == 0) {
+                    a[5] = 4;
+                } else {
+                    a[5] = 6;
+                }
+            }
+            break;
+        case 4:
+            switch (a[6]) {
+            case 0:
+                if (a[0x2B] == 3) {
+                    a[6]++;
+                    func_80042354(1, 1);
+                }
+                break;
+            case 1:
+                a[6]++;
+                func_80040CDC(a, D_80140F7C_8010, D_8013E618);
+                a[0x70] = 1;
+                break;
+            case 2:
+                func_80041098(a);
+                if (a[0x70] == 0xFF) {
+                    a[6] = 0;
+                    func_80042310();
+                }
+                break;
+            }
+            break;
+        case 5:
+            if (IceSeqB(a)) {
+                a[5]++;
+            }
+            break;
+        case 6:
+            switch (a[6]) {
+            case 0:
+                if (a[0x2B] == 3) {
+                    a[6]++;
+                    func_80042354(1, 1);
+                }
+                break;
+            case 1:
+                a[6]++;
+                func_80040CDC(a, D_80140F7C_8010, D_8013E738);
+                a[0x70] = 1;
+                break;
+            case 2:
+                func_80041098(a);
+                if (a[0x70] == 0xFF) {
+                    a[6] = 0;
+                    func_80042310();
+                }
+                break;
+            }
+            break;
+        case 7:
+            switch (a[6]) {
+            case 0:
+                if (a[0x2B] == 3) {
+                    a[6]++;
+                    func_80042354(1, 1);
+                }
+                break;
+            case 1:
+                a[6]++;
+                func_80040CDC(a, D_80140F7C_8010, D_8013E778);
+                a[0x70] = 1;
+                break;
+            case 2:
+                func_80041098(a);
+                if (a[0x70] == 0xFF) {
+                    a[6] = 0;
+                    func_80042310();
+                }
+                break;
+            }
+            break;
+        }
+        a[1] = 1;
+        func_80077E7C(a);
+        func_8004190C(a);
+        func_800518FC(a);
+        if (H(P(a, 0x38), 2) != 0 && (D_1F80017C_0fe7 & 0x1F) == 0) {
+            func_801327A4(a);
+        }
+        break;
+    case 2:
+        break;
+    case 3:
+        func_8007A624(a);
+        break;
+    }
+}
+
 s32 func_80120B48(u8 *p)
 {
     s32 s = p[6];
@@ -10327,7 +10607,6 @@ s32 func_80120B48(u8 *p)
     return 0;
 }
 
-extern u8 D_8013E474[];
 s32 func_80120C64(u8 *p)
 {
     switch (p[6]) {
@@ -10358,7 +10637,6 @@ s32 func_80120C64(u8 *p)
     return 0;
 }
 
-extern u8 D_8013E51C[];
 s32 func_80120D50(u8 *p)
 {
     switch (p[6]) {
@@ -10391,7 +10669,6 @@ s32 func_80120D50(u8 *p)
     return 0;
 }
 
-extern u8 D_8013E618[];
 s32 func_80120E58(u8 *p)
 {
     switch (p[6]) {
@@ -10422,7 +10699,6 @@ s32 func_80120E58(u8 *p)
 
 typedef struct { s16 x, y, w, h; } ClutRect;
 extern u8 D_80140F7C_8010[];
-extern u8 D_8013E6F8[];
 typedef struct { s16 m[3][3]; s16 pad; s32 t[3]; } AreaMatrix;
 typedef struct { s16 x, y, z, pad; } AreaSVec;
 typedef struct { u8 pad[0x28]; AreaMatrix m; } AreaScratchD0;
@@ -10451,7 +10727,6 @@ s32 func_80120F34(u8 *p) {
     return 0;
 }
 
-extern u8 D_8013E738[];
 s32 func_80121010(u8 *p) {
     switch (p[6]) {
     case 0:
@@ -10477,7 +10752,6 @@ s32 func_80121010(u8 *p) {
     return 0;
 }
 
-extern u8 D_8013E778[];
 s32 func_801210EC(u8 *p) {
     switch (p[6]) {
     case 0:
