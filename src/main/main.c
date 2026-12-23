@@ -18767,7 +18767,55 @@ void func_8004FB20(void) {
     memset(&D_800BF548, 0, 0x2BC);
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", func_8004FB4C);
+typedef struct { s16 x, y, w, h; } Rect_FB4C;
+void func_8005019C(s16 *q, s32 f, u8 b, s32 ot);
+
+void func_8004FB4C(u8 *a)
+{
+    Rect_FB4C r;
+    Rect_FB4C clip;
+    u32 *p;
+    u32 *ot;
+
+    r = *(Rect_FB4C *)a;
+    r.x -= 4;
+    r.w += 8;
+    switch (a[0xA]) {
+    case 1:
+    case 2:
+        p = g_UiPrimitiveCursor;
+        g_UiPrimitiveCursor = p + 3;
+        clip.x = 0;
+        clip.y = D_1F800135_2429 << 8;
+        clip.w = 0x140;
+        clip.h = 0xF0;
+        SetDrawArea(p, &clip);
+        do {
+            ot = g_RenderOrderingTables;
+            *p = ot[3] | 0x02000000;
+        } while (0);
+        ot[3] = (u32)p;
+        func_8004EB94(a + 0x10, (s16)(*(u16 *)(a + 2) + a[0xB]));
+        if (a[0xA] == 1) {
+            func_8004EB94(a + 0x3D, (s16)(*(u16 *)(a + 2) + a[0xB] - 8));
+        }
+        p = g_UiPrimitiveCursor;
+        g_UiPrimitiveCursor = p + 3;
+        clip.x = r.x;
+        clip.y = r.y + (D_1F800135_2429 << 8);
+        clip.w = r.w;
+        clip.h = r.h;
+        SetDrawArea(p, &clip);
+        ot = g_RenderOrderingTables;
+        *p = ot[3] | 0x02000000;
+        ot[3] = (u32)p;
+        break;
+    default:
+        func_8004EB94(a + 0x10, (s16)(*(u16 *)(a + 2) + a[0xB]));
+        break;
+    }
+    func_8005019C(&r, a[0x88], 0, 3);
+}
 
 typedef struct { s16 x, y, w, h; } RECT_FD30;
 void func_8004FD30(void)
