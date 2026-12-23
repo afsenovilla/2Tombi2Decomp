@@ -725,7 +725,6 @@ extern void func_80022C78();
 extern s32 func_80084080();
 extern s32 func_80085690();
 extern s32 func_80077768();
-
 void func_8010C03C(u8 *a, u8 *b)
 {
     s16 dx, dz, dy, oy, hh, pen, ady;
@@ -1201,7 +1200,6 @@ void func_8010CDB4(u8 *a, u8 *b, u8 *c)
 
 extern u8 D_800E7EAA;
 extern u8 D_8013FF48[];
-
 void func_8010D270(u8 *a, u8 *b, u8 *c)
 {
     s16 dx, dy;
@@ -1511,7 +1509,6 @@ ret0:
 }
 
 extern s32 func_80054E24();
-
 s32 func_8010DB48(u8 *a, u8 *b, u8 *c)
 {
     s16 dx, dz, dy, oy, hh;
@@ -2161,7 +2158,6 @@ static inline void Grab(u8 *t, u8 *b)
         }
     }
 }
-
 void func_8010F75C(u8 *a)
 {
     u8 *b;
@@ -2509,7 +2505,6 @@ static inline void Hit43(u8 *a, u8 *b)
         D_1F800182_5650 = 0;
     }
 }
-
 void func_8010FF6C(void)
 {
     u8 *a;
@@ -19492,7 +19487,6 @@ static inline void dcc_trail(u8 *a)
         e[0x28] |= 0x80;
     }
 }
-
 s32 func_80135DCC(u8 *a)
 {
     u8 *t = D_1F800214_120a;
@@ -21955,7 +21949,6 @@ extern u8 D_1F800135;
 extern u8 D_800D3E68[];
 extern u8 D_800E7E68_0fa0[];
 #define T2_stflg_cad7(r) __asm__ volatile("cfc2	$12, $31;" "nop;" "sw	$12, %0" : "=m"(*(r)) : : "$12")
-
 void func_8013AD90(u8 *a)
 {
     s16 v[4];

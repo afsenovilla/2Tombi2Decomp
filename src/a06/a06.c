@@ -12556,7 +12556,6 @@ u8 *f_SpawnTreasureHouseGuardQuestActor();
         H(d, 0x22) = s[0]; \
         H(d, 0x24) = s[1]; \
     } }
-
 void f_RunForestEntranceGhostGateProgressSequence(u8 *a)
 {
     s32 cnt;
@@ -21340,7 +21339,6 @@ static inline void RestoreNpc(u8 *a) {
     W_d1fb(a, 0x7C) = (s32)D_8014D014;
     func_80041768(a, 0, 0);
 }
-
 s32 f_RunDonglinQuestNpcJumpTravelSequence(u8 *a)
 {
     s32 dx, dy, dz;

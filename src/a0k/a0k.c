@@ -3200,7 +3200,6 @@ void f_DrawBerryNutsTimerAndScoreHud(void) {
 }
 
 extern u8 D_8011FC38[];
-
 void f_DrawActiveBerryNutsFieldEntries(u8 *a)
 {
     u8 *st = a + 0x60;
@@ -3239,7 +3238,6 @@ void f_DrawActiveBerryNutsFieldEntries(u8 *a)
 
 extern u16 D_1F8000C0_f634[];
 extern s32 D_1F8000A0[];
-
 s32 f_IsBerryNutsFieldEntryInViewCone(u8 *e)
 {
     s16 dx, dy, dz;

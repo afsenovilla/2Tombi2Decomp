@@ -139,7 +139,7 @@ STATUS.md is the dated log; this file is the distilled, current knowledge.
 
 - Agents per round follow the user's latest word (round 29: one agent; round 30-31: three Opus; round 32: five
   Fable; round 33's five hit the 5-hour limit in 8 minutes: integrate what they committed; since 2026-12-22
-  evening the user's choice is TWO agents per round; from round 38 THREE; round 41 hit the weekly Fable limit: the agents' model then has to change). Always time-boxed, short context, no long regswap / permute loops.
+  evening the user's choice is TWO agents per round; from round 38 THREE, from round 43 at most TWO (2026-12-23); round 41 hit the weekly Fable limit: the agents' model then has to change). Always time-boxed, short context, no long regswap / permute loops.
 
 - One coordinator, five hand-matching agents on disjoint scopes (since round 8: main game code; a00-a01; a02-a03;
   a04-a08; a09-a0l + game/demo/opn/sop/crd + boot game code; the library only in tools passes or an occasional
@@ -1390,3 +1390,26 @@ Three Fable agents (cut by the weekly limit, then relaunched): 19 functions, 90.
   `gte_lddqa` / `gte_lddqb0` are defined in main.c, not gte.h (missing macros compile as calls).
 - Family "slope platform push" (a0b func_80109ACC, a0c func_8010A138): template for a0b func_8010A6E0 (5 short).
 Near misses: /tmp scratches lost with the container; see STATUS 2026-12-23 (6) for the list.
+
+## Round 42 forms (2026-12-23)
+
+Three Fable agents (cut by the 5-hour limit, relaunched): 20 functions, 91.5 -> 92.1 % of the bytes. From now on at
+most TWO agents per round (the user's choice, 2026-12-23 20:12 UTC).
+- Narrow locals: real `s16` locals instead of `s32` + `(s16)` casts (radial terrain contact 136 -> ~30 words); a raw
+  `move` then an op on the source means a narrow destination from an `s32`; a narrow parameter can be reused as a local.
+- `lui` of one symbol at each use in a loop: a hoisted address pseudo with no register (loophoist.py life threshold).
+- Two `i * K / 80` divisions in one block: which highpart gets HI depends on live length; splitting a statement moves it.
+- The scheduler halves priority per register death: `r += 0x20; r *= k;` schedules early, `m = (r + 0x20) * k` late.
+- A pointer to a stack vector kept across a loop: `pv = &v;` inside the loop just before its first use.
+- GTE `li t2,6; ctc2 t2,$27; li t2,0; ctc2 t2,$28` is one inline asm block clobbering $10.
+- `((T *)b)->parts[idx]` gives `addu v0,a1,v0` and stable s-registers where `P(b + idx*4, 0xC0)` does not.
+- u8 post-decrement test: `(c = a[6], a[6] = c + 0xFF, c == 0)` with `u8 c`.
+- Buffer-room check: `lim &= 0xFFFFFF; if (!((u32)D_800BF544 < lim - 0x8000)) return;`.
+- a0b func_801110BC is the template of the wrap-around particle renderers (a04 func_8013AD90 matched from it).
+- addPrim written with OT-tag bitfields (`unsigned addr:24; unsigned len:8;`) gives retail's mask hoist and load order.
+- A `u16` loop counter stops cse reusing its zero register for a literal 0 argument.
+- sched1 moves `p += K` above a call when p already crosses calls.
+- install_c pitfalls: `#define Name(a, b) { \` is taken for a definition (put `{ \` on the next line, upper-case
+  name); a reported aliases_<prog>.ld change goes in the same commit (a0k 7e98abf did not link alone); scratch
+  externs must use the target file's types, also inside inline helpers.
+- ccheck scores swing when allocation flips: rank variants by the last line of `--sbs --real`.

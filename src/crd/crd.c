@@ -1110,7 +1110,6 @@ extern u8 D_1F800135;
 extern CrdMenu_CE40 D_800BF498_0e58;
 extern s32 D_800174AC[];
 extern s32 D_800174B0[];
-
 void func_8018CE40(u8 *a)
 {
     Rect_CE40 r;

@@ -1790,7 +1790,6 @@ extern s32 func_80083E80();
 extern s32 func_80083F50();
 extern s32 func_80084080();
 extern s32 func_80085690();
-
 s32 func_8010DFD8(u8 *a, u8 *b, s32 mode)
 {
     s32 ox = (func_80083F50(H_f12c(b, 0x56)) * H_f12c(b, 0x7C)) >> 12;
@@ -2447,7 +2446,6 @@ void f_ResolveTombaOrientedWallContact(u8 *a, u8 *b, u8 *c)
 
 extern u8 D_800E7EAA;
 extern u8 D_80146F04[];
-
 void f_ResolveActiveColliderOrientedWallContact(u8 *a, u8 *b, u8 *c)
 {
     s16 dx, dy;
@@ -3613,7 +3611,6 @@ static inline s32 seesaw(u8 *a, u8 *b)
     }
     return 1;
 }
-
 void f_ResolveActiveColliderType0Contact(u8 *a, u8 *b)
 {
     u8 *q = a + 0x60;

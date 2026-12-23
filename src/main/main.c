@@ -12664,7 +12664,6 @@ void f_DrawAreaTransitionFramebufferTiles(void) {
 INCLUDE_ASM("asm/main/nonmatchings/main", f_DrawRotatedAreaTransitionFramebufferTile);
 
 extern s32 D_800A3B18;
-
 void f_DrawAreaTransitionRotatingFramebufferTiles(void)
 {
     SVec_E264 v;
@@ -16588,7 +16587,6 @@ INCLUDE_ASM("asm/main/nonmatchings/main", f_ResolveActorRadialTerrainContact);
 
 extern u8 *D_1F8001D8_1e03;
 extern s16 D_1F8001C6;
-
 s16 f_ResolveTerrainProbeHorizontalSurfaceBySideMask(u16 mask, s16 step, s16 a2)
 {
     u16 m2;

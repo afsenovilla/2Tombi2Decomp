@@ -14,6 +14,18 @@ native C its empty wait for the vblank counter never ends. gen_t2.py `STAY_RETAI
 title -> New Game (7000 vblanks) are identical to `--interp-range all`. Run the port after each round.
 Open for the launcher: controller remapping (needs a viewer option), disc art, more languages.
 
+## 2026-12-23 (7): forty-second round (3 Fable agents, relaunched once) -- last round asked for
+
+20 functions: a04 9 (func_8010D270, func_8010DB48, func_8010C03C, func_8010F75C, func_8010FF6C, func_80135DCC,
+func_8013AD90, ...), a00 3 (f_ResolveActiveColliderOrientedWallContact, f_ResolveActiveColliderType0Contact,
+func_8010DFD8), a08 2, a06 2 (f_RunDonglinQuestNpcJumpTravelSequence, f_RunForestEntranceGhostGateProgressSequence),
+a0k 2 (berry nuts field), main 3 (f_DrawAreaTransitionRotatingFramebufferTiles, two terrain probe resolvers), crd
+func_8018CE40. 6754 / 7010 functions, 92.1 % of the bytes; clean full build 29 / 29 twice; one intermediate commit
+(a0k 7e98abf) needs the next one's alias line. Near misses: a08 func_8010D334 2, func_80116F70 2; a04 func_8012BC40
+2; main f_ResolveActorRadialTerrainContact 3 lines, f_EvaluateTerrainHorizontalSurface 3 lines; a0l
+f_DrawEndingIllustrationBackground 6. The user now wants at most two agents per round. Recipes: AGENTS.md
+"Round 42 forms".
+
 ## 2026-12-23 (6): forty-first round, relaunched (3 Fable agents) -- last round asked for
 
 12 more functions (19 in the round): a07 f_UpdateCircusClownPerformanceAndHelpSequence 0x15C8, a00

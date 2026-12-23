@@ -754,7 +754,6 @@ void func_8010C22C(u8 *a, u8 *b)
 
 extern s32 func_80084080();
 extern s32 func_80085690();
-
 s32 func_8010C378(u8 *a, u8 *b, u8 *c)
 {
     s16 dx = U(a, 0x2E) - U(c, 0x2C);
@@ -5810,7 +5809,6 @@ void func_801198CC(u8 *a)
 }
 
 #define gte_lddq60() __asm__ volatile("addiu $10, $0, 6; ctc2 $10, $27; addiu $10, $0, 0; ctc2 $10, $28" : : : "$10")
-
 void func_80119A48(u8 *a0)
 {
     SVecL u;
