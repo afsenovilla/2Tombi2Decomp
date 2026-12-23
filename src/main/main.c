@@ -12321,7 +12321,7 @@ void func_8003FED8(void *arg0) {
     }
 }
 
-void f_HandleOverworldItemPickup(u8 *a);
+void f_HandleOverworldItemPickup();
 void f_HandleSecondaryItemPickup(u8 *a);
 void f_UpdatePersistentChestOpeningAndSpawnDrop(u8 *a)
 {
@@ -16873,7 +16873,223 @@ l:
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_HandleOverworldItemPickup);
+void f_QueueClass5ActorForRender(s32 arg0);
+void func_8004B150(u8 *a, s32 mode);
+void func_8004B208(u8 *a, s32 b);
+void f_UpdateActorScaledModelTransforms(u8 *a);
+s32 f_GrantPickupAP(s32 a, s32 b);
+s32 f_GrantPickupMagicGauge(s32 arg0);
+void f_SetWorldOrOtherPickupCollectedBit(s32 n, u8 other);
+void f_SetAppleCollectedBit(s32 n);
+void f_UpdateAP();
+static inline void PickupAP(u8 *a, s32 n)
+{
+    u8 *g = src_CurrentArea;
+
+    *(s32 *)(g + 4) += n;
+    f_UpdateAP(a, n, 0);
+}
+static inline void PickupMagic(u8 *a)
+{
+    u8 *e = (u8 *)f_SpawnTransientEffect(0x1F, -0x8C);
+
+    if (e != 0) {
+        e[0x28] |= 0x80;
+        *(u16 *)(e + 0x2C) = *(u16 *)(a + 0x2E);
+        *(u16 *)(e + 0x2E) = *(u16 *)(a + 0x32);
+        *(u16 *)(e + 0x30) = *(u16 *)(a + 0x36);
+    }
+    f_PlaySoundEffect(0x28, 0, 0);
+    src_IncreaseMagicGauge = 1;
+}
+
+void f_HandleOverworldItemPickup(u8 *a)
+{
+    u8 *g;
+
+    switch (a[4]) {
+    case 0:
+        a[4] = 1;
+        if ((a[0x28] & 0x7F) == 0) {
+            f_InitializeSpriteGroundPickupFromRewardSelector(a);
+        } else {
+            f_InitializeModelGroundPickupFromRewardSelector(a);
+        }
+        break;
+    case 1:
+        if (a[0x28] & 0x80) {
+            g = src_StartMenuIndex;
+            if (g[0xE] == 0 || g[0xF] != *(s16 *)(a + 0x6A)) {
+                break;
+            }
+            a[1] = 1;
+            f_QueueClass5ActorForRender(a);
+        } else if (f_TestAndQueueActorForRender(a) == 0) {
+            f_QueueClass5ActorForRender(a);
+        }
+        switch (a[0x5E]) {
+        case 0:
+            if (a[5] == 0) {
+                a[5]++;
+                a[0] = 1;
+                a[0x18] = 0;
+            }
+            if ((*(u16 *)0x1F80017C & 0x1F) == 0) {
+                a[0xD] |= 0x20;
+            } else {
+                a[0xD] &= 0xDF;
+            }
+            f_AdvanceActorTimedFrameSequence(a);
+            break;
+        case 1:
+            func_80049A60(a, 0);
+            f_AdvanceActorTimedFrameSequence(a);
+            break;
+        case 2:
+            if (a[5] == 0) {
+                a[5]++;
+                a[0] = 1;
+                f_PlaceActorOnTerrainSurface(a, *(s16 *)(a + 0x86) - *(s16 *)(a + 0x84), 0, 0);
+                a[0x18] = 0;
+            }
+            if ((*(u16 *)0x1F80017C & 0x1F) == 0) {
+                a[0xD] |= 0x20;
+            } else {
+                a[0xD] &= 0xDF;
+            }
+            f_AdvanceActorTimedFrameSequence(a);
+            break;
+        case 3:
+            if (a[5] == 0) {
+                a[5]++;
+                a[0] = 1;
+                a[0x18] = 0xFF;
+                a[0x19] = 0xFF;
+                a[0x1A] = 0xFF;
+            }
+            if ((*(u16 *)0x1F80017C & 0x1F) == 0) {
+                a[0xD] |= 2;
+            } else {
+                a[0xD] &= 0xFD;
+            }
+            f_UpdateActorScaledModelTransforms(a);
+            break;
+        case 4:
+            func_80049A60(a, 1);
+            f_UpdateActorScaledModelTransforms(a);
+            break;
+        case 5:
+            if (a[5] == 0) {
+                a[5]++;
+                a[0] = 1;
+                f_PlaceActorOnTerrainSurface(a, *(s16 *)(a + 0x86) - *(s16 *)(a + 0x84), 0, 0);
+                a[0x18] = 0xFF;
+                a[0x19] = 0xFF;
+                a[0x1A] = 0xFF;
+            }
+            if ((*(u16 *)0x1F80017C & 0x1F) == 0) {
+                a[0xD] |= 2;
+            } else {
+                a[0xD] &= 0xFD;
+            }
+            f_UpdateActorScaledModelTransforms(a);
+            break;
+        case 6:
+            if (src_CurrentArea[0] == 2) {
+                func_80128034(a, 0);
+            } else if (src_CurrentArea[0] == 7) {
+                func_8012AB88(a, 0);
+            }
+            f_AdvanceActorTimedFrameSequence(a);
+            break;
+        }
+        a[0x29] = 0;
+        a[0x2B] = 0;
+        break;
+    case 2:
+        switch (a[5]) {
+        case 0:
+            switch (a[3]) {
+            case 0:
+                if (f_GrantPickupHealth(a, 1) != 0) {
+                    a[5]++;
+                }
+                break;
+            case 1:
+                if (f_GrantPickupHealth(a, 2) != 0) {
+                    a[5]++;
+                }
+                break;
+            case 4:
+                PickupAP(a, 100);
+                a[5]++;
+                break;
+            case 5:
+                PickupAP(a, 200);
+                a[5]++;
+                break;
+            case 6:
+                PickupAP(a, 500);
+                a[5]++;
+                break;
+            case 7:
+                PickupAP(a, 1000);
+                a[5]++;
+                break;
+            case 8:
+                PickupAP(a, 5000);
+                a[5]++;
+                break;
+            case 9:
+                PickupAP(a, 10000);
+                a[5]++;
+                break;
+            case 10:
+                PickupAP(a, 20000);
+                a[5]++;
+                break;
+            case 11:
+                PickupAP(a, 100000);
+                a[5]++;
+                break;
+            case 15:
+                if (f_GrantHalfPotOfLifePickup(a) != 0) {
+                    a[5]++;
+                }
+                break;
+            case 16:
+                if (f_GrantPotOfLifePickup(a) != 0) {
+                    a[5]++;
+                }
+                break;
+            case 17:
+                PickupMagic(a);
+                a[5]++;
+                break;
+            default:
+                if (f_GrantNonGemPickupReward(a) != 0) {
+                    a[5]++;
+                }
+                break;
+            }
+            break;
+        case 1:
+            if (*(s16 *)(a + 0x60) != 0) {
+                if (!(*(u16 *)(a + 0x64) & 4)) {
+                    f_SetWorldOrOtherPickupCollectedBit(*(s16 *)(a + 0x62), 0);
+                } else {
+                    ((void (*)())f_SetAppleCollectedBit)(*(s16 *)(a + 0x62), 0);
+                }
+            }
+            a[4] = 3;
+            break;
+        }
+        break;
+    case 3:
+        f_DestroyActor(a);
+        break;
+    }
+}
 
 s32 f_DespawnGrabbedItem(s32 arg0) {
     s32 temp_v0;
@@ -17901,7 +18117,7 @@ s32 func_8004D0D4(u8 *a, u8 *b, s32 bit)
     return 1;
 }
 
-void f_HandleOverworldItemPickup(u8 *);
+void f_HandleOverworldItemPickup();
 u8 *f_SpawnClusterRewardPickup(s32 unused, u8 *r, s32 leave) {
     u8 *a;
     a = f_AllocateActor(0, r[0], r[1], r[2] & 0x7F);
