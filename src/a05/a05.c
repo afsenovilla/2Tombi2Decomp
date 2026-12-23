@@ -10118,7 +10118,225 @@ void f_RunKujaraWashingExpertFusePrompt(void *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", f_RunKujaraWashingExpertInteraction);
+extern u8 D_800BF92E;
+extern u8 D_800BF9C3;
+extern u8 g_WashTheKujaraStartScript[];
+extern u8 g_KujaraWashingPreMinigameScript[];
+extern u8 g_KujaraWashingFuseInstallScript[];
+extern u8 g_KujaraWashingMissingFuseScript[];
+extern u8 g_KujaraWashingExpertStartScript[];
+extern u8 g_KujaraWashingExpertCompletionRewardScript[];
+extern u8 g_KujaraWashingExpertCompletedDialogueScript[];
+extern u8 g_KujaraWashingExpertPostRewardDialogueScript[];
+extern u8 g_KujaraWashingExpertFinalDialogueScript[];
+
+void f_RunKujaraWashingExpertInteraction(u8 *a)
+{
+    switch (a[5]) {
+    case 0:
+        switch (a[6]) {
+        case 0:
+            if (a[0x2B] == 3) {
+                a[6]++;
+                func_80042354(1, 1);
+            }
+            break;
+        case 1:
+            a[6]++;
+            func_80040CDC(a, D_80140F7C_8010, g_WashTheKujaraStartScript);
+            a[0x70] = 1;
+            break;
+        case 2:
+            func_80041098(a);
+            if (a[0x70] == 0xFF) {
+                a[6]++;
+            }
+            break;
+        }
+        break;
+    case 1:
+        f_RunKujaraWashingLevelAdvanceDialogue(a);
+        break;
+    case 2:
+        f_RunKujaraWashingResultDialogue(a);
+        break;
+    case 3:
+        switch (a[6]) {
+        case 0:
+            if (a[0x2B] == 3) {
+                a[6]++;
+                func_80042354(1, 1);
+            }
+            break;
+        case 1:
+            a[6]++;
+            func_80040CDC(a, D_80140F7C_8010, g_KujaraWashingPreMinigameScript);
+            a[0x70] = 1;
+            break;
+        case 2:
+            func_80041098(a);
+            if (a[0x70] == 0xFF) {
+                a[6]++;
+                func_80042310();
+            }
+            break;
+        }
+        break;
+    case 4:
+        f_RunKujaraWashingMinigameSequence(a);
+        break;
+    case 5:
+        f_RunKujaraWashingExpertFusePrompt(a);
+        break;
+    case 6:
+        switch (a[6]) {
+        case 0:
+            if (a[0x2B] == 3) {
+                a[6]++;
+                func_80042354(1, 1);
+            }
+            break;
+        case 1:
+            a[6]++;
+            if (D_800BFB02 != 0) {
+                func_80040CDC(a, D_80140F7C_8010, g_KujaraWashingFuseInstallScript);
+            } else {
+                func_80040CDC(a, D_80140F7C_8010, g_KujaraWashingMissingFuseScript);
+            }
+            a[0x70] = 1;
+            break;
+        case 2:
+            func_80041098(a);
+            if (a[0x70] == 0xFF) {
+                if (D_800BF92E == 0xFF) {
+                    a[5] = 7;
+                }
+                a[6] = 0;
+                func_80042310();
+            }
+            break;
+        }
+        break;
+    case 7:
+        switch (a[6]) {
+        case 0:
+            if (a[0x2B] == 3) {
+                a[6]++;
+                func_80042354(1, 1);
+            }
+            break;
+        case 1:
+            a[6]++;
+            func_80040CDC(a, D_80140F7C_8010, g_KujaraWashingExpertStartScript);
+            a[0x70] = 1;
+            break;
+        case 2:
+            func_80041098(a);
+            if (a[0x70] == 0xFF) {
+                a[6]++;
+            }
+            break;
+        }
+        break;
+    case 8:
+        switch (a[6]) {
+        case 0:
+            if (D_800BF80F == 0) {
+                a[6]++;
+                func_80042354(1, 1);
+                if (D_800BF870.pad1[0x159] < 9) {
+                    D_800BF870.pad1[0x159]++;
+                }
+                D_800BF870.pad1[0x152] = 0;
+            }
+            break;
+        case 1:
+            a[6]++;
+            func_80040CDC(a, D_80140F7C_8010, g_KujaraWashingExpertCompletionRewardScript);
+            a[0x70] = 1;
+            break;
+        case 2:
+            func_80041098(a);
+            if (a[0x70] == 0xFF) {
+                a[5] = 9;
+                a[6] = 0;
+                func_80042310();
+            }
+            break;
+        }
+        break;
+    case 9:
+        switch (a[6]) {
+        case 0:
+            if (a[0x2B] == 3) {
+                a[6]++;
+                func_80042354(1, 1);
+            }
+            break;
+        case 1:
+            a[6]++;
+            func_80040CDC(a, D_80140F7C_8010, g_KujaraWashingExpertCompletedDialogueScript);
+            a[0x70] = 1;
+            break;
+        case 2:
+            func_80041098(a);
+            if (a[0x70] == 0xFF) {
+                a[6] = 0;
+                func_80042310();
+            }
+            break;
+        }
+        break;
+    case 10:
+        switch (a[6]) {
+        case 0:
+            if (D_800BF80F == 0) {
+                a[6]++;
+                func_80042354(1, 1);
+                D_800BF9C3 = 0;
+            }
+            break;
+        case 1:
+            a[6]++;
+            func_80040CDC(a, D_80140F7C_8010, g_KujaraWashingExpertPostRewardDialogueScript);
+            a[0x70] = 1;
+            break;
+        case 2:
+            func_80041098(a);
+            if (a[0x70] == 0xFF) {
+                a[5] = 9;
+                a[6] = 0;
+                func_80042310();
+            }
+            break;
+        }
+        break;
+    case 11:
+        switch (a[6]) {
+        case 0:
+            if (D_800BF80F == 0) {
+                a[6]++;
+                func_80042354(1, 1);
+                D_800BF9C3 = 0;
+            }
+            break;
+        case 1:
+            a[6]++;
+            func_80040CDC(a, D_80140F7C_8010, g_KujaraWashingExpertFinalDialogueScript);
+            a[0x70] = 1;
+            break;
+        case 2:
+            func_80041098(a);
+            if (a[0x70] == 0xFF) {
+                a[5] = 9;
+                a[6] = 0;
+                func_80042310();
+            }
+            break;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/a05/nonmatchings/a05", f_UpdateKujaraWashingExpertActor);
 
@@ -10126,7 +10344,6 @@ extern u8 D_8013E798[];
 extern u8 D_8013EDD0[];
 extern u8 D_8013EE10[];
 extern u8 D_800BFA11;
-extern u8 D_800BF9C3;
 void f_RunKujaraWashingShedUnlockDialogue(u8 *p)
 {
     s32 s = p[6];
@@ -10244,7 +10461,6 @@ void f_RunKujaraWashingPreMinigameDialogue(u8 *p)
 
 extern u8 D_8013EC00[];
 extern u8 D_8013EBD0[];
-extern u8 D_800BF92E;
 void f_RunWashingMachineFuseInteraction(u8 *p)
 {
     switch (p[6]) {
