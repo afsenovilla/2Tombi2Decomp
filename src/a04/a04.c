@@ -11994,7 +11994,132 @@ s16 func_80126718(u8 *a, s32 lim, s32 spd) {
     return r;
 }
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", func_80126A20);
+s16 func_80126A20(u8 *a)
+{
+    s16 v[6];
+    s16 r = 0;
+    u8 *m = a + 0x60;
+
+    UH(a, 0x32) += UH(a, 0x50);
+    switch (a[7]) {
+    case 0:
+        inl_80127EF0(a, 0x15, 5);
+        H(a, 0x50) = 0x14;
+        H(a, 0x4E) = 0;
+        H(a, 0x42) = 0x23;
+        a[7]++;
+    case 1:
+        UH(a, 0x4E) += (0x500 - H(a, 0x4E)) >> 6;
+        func_80124A08(a);
+        if (UH(WW(a, 0x38), 4) != 0) {
+            UH(m, 2) ^= 1;
+            H(a, 0x4E) = 0;
+            UH(a, 0x56) += 0x800;
+            H(a, 0x58) = -H(a, 0x58);
+            inl_80127EF0(a, 0x16, 0);
+            H(a, 0x42) = 0xE;
+            a[7]++;
+        }
+        break;
+    case 2:
+        func_80124A08(a);
+        if (H(a, 0x42)-- <= 0) {
+            inl_80127EF0(a, 0x17, 3);
+            a[7]++;
+            H(a, 0x50) = -0x1F;
+            H(a, 0x4E) = -0x1B6C;
+            a[7]++;
+        }
+        break;
+    case 3:
+        UH(a, 0x50) += 4;
+        if (H(a, 0x4E) < 0) {
+            H(a, 0x4E) += 0x100;
+            if (H(a, 0x4E) >= -0x9FF) {
+                H(a, 0x4E) = -0xA00;
+            }
+        }
+        if (side6718(a)) {
+            r = -1;
+        }
+        func_80124A08(a);
+        if (H(a, 0x50) >= 0) {
+            a[7]++;
+        }
+        break;
+    case 4:
+        H(a, 0x50) += 4;
+        if (H(a, 0x50) < 0x3C) {
+            H(a, 0x50) += 4;
+        }
+        if (side6718(a)) {
+            r = -1;
+        }
+        func_80124A08(a);
+        if (a[0x29] == 0) {
+            break;
+        }
+        H(a, 0x4E) = -0x1400;
+        H(a, 0x50) = 0x14;
+        H(a, 0x42) = 0x1E;
+        inl_80127EF0(a, 0x18, 4);
+        {
+            s16 *q = v;
+            v[1] = UH(a, 0x2E);
+            v[3] = UH(a, 0x32) + 0x50;
+            v[5] = UH(a, 0x36);
+            if (D_800BFE56 & 0x10) {
+                func_8003116C(0, q, -0x32);
+            } else {
+                func_8003116C(0x502, q, -0x32);
+            }
+        }
+        a[7]++;
+    case 5:
+        func_80124A08(a);
+        UH(a, 0x4E) += (-0x800 - H(a, 0x4E)) >> 7;
+        if ((UH(a, 0x42) & 3) == 0) {
+            s16 *q = v;
+            v[1] = UH(a, 0x2E);
+            v[3] = UH(a, 0x32) + 0x50;
+            v[5] = UH(a, 0x36);
+            if (D_800BFE56 & 0x10) {
+                func_8003116C(0, q, -0x32);
+            } else {
+                func_8003116C(0x502, q, -0x32);
+            }
+        }
+        if (H(a, 0x42)-- > 0) {
+            break;
+        }
+        H(a, 0x42) = 0xA;
+        H(a, 0x50) = 0x14;
+        inl_80127EF0(a, 0x19, 5);
+        a[7]++;
+    case 6:
+        H(a, 0x4E) = -H(a, 0x4E) >> 5;
+        func_80124A08(a);
+        if (H(a, 0x42)-- <= 0) {
+            r = 1;
+        }
+        break;
+    }
+    if (UH(a, 0x62) & 1) {
+        WW(a, 0x2C) -= H(a, 0x48) * H(a, 0x4E);
+        WW(a, 0x34) -= H(a, 0x4C) * H(a, 0x4E);
+    } else {
+        WW(a, 0x2C) += H(a, 0x48) * H(a, 0x4E);
+        WW(a, 0x34) += H(a, 0x4C) * H(a, 0x4E);
+    }
+    if (r == -1) {
+        a[5] = 0xD;
+        a[6] = 0;
+    } else if (r != 0) {
+        a[7] = 0;
+        a[6]++;
+    }
+    return r;
+}
 
 s16 func_801270EC(u8 *a) {
     s16 r = 0;
