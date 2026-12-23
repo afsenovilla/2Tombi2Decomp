@@ -17365,7 +17365,94 @@ void f_UpdateKujarasFavoriteRewardIdleHover(u8 *a) {
     }
 }
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", f_RunKujarasFavoriteLiftDeliverySequence);
+void f_RunKujarasFavoriteLiftDeliverySequence(u8 *a)
+{
+    u8 *g = D_800E7E80;
+    u8 *h = D_800E8008;
+    s32 x, y, z;
+    s32 n;
+
+    switch (a[5]) {
+    case 0:
+        if (func_80041438(g, -0x400, 0x100) != 0) {
+            a[5]++;
+        }
+        func_8004BD64(a, 1, W(g, 0xDC), 0, a + 0x60);
+        break;
+    case 1:
+        h[0x64] = 8;
+        a[5]++;
+        g[5] = 0;
+        g[6] = 0;
+        g[7] = 0;
+        H(a, 0x60) = 0;
+        H(a, 0x62) = 0;
+        H(a, 0x64) = 0;
+    case 2:
+        D_1F800190 = 0x20;
+        if (H(g, 0x36) >= 0x3189) {
+            D_1F800190 = 0;
+            g[5] = 0x1E;
+            g[6] = 2;
+            g[7] = 0;
+            a[5]++;
+        }
+        func_8004BD64(a, 1, W(g, 0xDC), 0, a + 0x60);
+        func_8006CBA8(g + 0x2C);
+        break;
+    case 3:
+        if (func_80041438(g, 0x800, 0x100) != 0) {
+            g[5] = 0x21;
+            g[6] = 0;
+            func_80054D14(g, 0x73, 6);
+            H(a, 0x40) = 0x1E;
+            a[5]++;
+        }
+        func_8004BD64(a, 1, W(g, 0xDC), 0, a + 0x60);
+        break;
+    case 4:
+        if (--H(a, 0x40) == -1) {
+            a[5]++;
+        }
+        func_8004BD64(a, 0, W(g, 0xDC), W(g, 0xD0), 0);
+        break;
+    case 5:
+        H(a, 0x40) = 0x20;
+        H(a, 0x48) = ((0x920 - H(a, 0x2E)) << 8) / H(a, 0x40);
+        H(a, 0x4A) = ((-0x2BFC - H(a, 0x32)) << 8) / H(a, 0x40);
+        H(a, 0x4C) = ((0x31A8 - H(a, 0x36)) << 8) / H(a, 0x40);
+        H(a, 0x50) = -0x1800;
+        H(a, 0x52) = 0x180;
+        func_8004ED0C(0x2E, 6);
+        func_8004D650(0x2E, 1);
+        D_800BF9BB = 1;
+        a[5]++;
+    case 6:
+        W(a, 0x2C) += H(a, 0x48) << 8;
+        W(a, 0x30) += H(a, 0x4A) << 8;
+        W(a, 0x34) += H(a, 0x4C) << 8;
+        W(a, 0x30) += H(a, 0x50) << 8;
+        H(a, 0x50) += UH(a, 0x52);
+        if (--H(a, 0x40) == -1) {
+            a[5]++;
+            H(a, 0x40) = 0x2D;
+            D_800BF9BB = 2;
+            func_80054D14(g, 2, 0);
+        }
+        break;
+    case 7:
+        if (--H(a, 0x40) == -1) {
+            a[3] = 3;
+            a[5] = 0;
+            a[6] = 0;
+            D_800BF9BB = 3;
+        }
+        func_8006CBA8(a + 0x2C);
+        break;
+    }
+    func_8007778C(a);
+    func_800517F8(a);
+}
 
 void f_RunKujarasFavoritePostLiftExitSequence(u8 *a)
 {
