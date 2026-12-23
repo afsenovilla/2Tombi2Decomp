@@ -4944,7 +4944,68 @@ void func_8011731C(u8 *s, s32 dv, s16 dz, s32 du)
     D_800BF544_37fb = t;
 }
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_80117628);
+typedef struct { s8 r, g, b; } C3;
+typedef struct { s32 w[6]; } TA;
+typedef struct { s32 w[9]; } TB;
+#define gte_ldfcdir(r0, r1, r2) __asm__ volatile("ctc2	%0, $21;" "ctc2	%1, $22;" "ctc2	%2, $23" : : "r"(r0), "r"(r1), "r"(r2))
+extern C3 D_801098D4;
+extern TA D_801098D8;
+extern TB D_801098F0;
+extern u8 D_80145000[];
+extern u8 D_800A1CD4[];
+extern u8 D_800A1CCC[];
+
+void func_80117628(u8 *a)
+{
+    SV_7a9b pos;
+    SV_7a9b rot;
+    C3 col;
+    TA ta;
+    TB tb;
+    s16 *q = (s16 *)(a + 0x60);
+    s32 *dq = &D_1F800090_3460;
+    s32 i;
+    s32 k;
+    u8 m;
+
+    col = D_801098D4;
+    ta = D_801098D8;
+    tb = D_801098F0;
+    pos.vx = UH(a, 0x2E);
+    pos.vy = UH(a, 0x32);
+    pos.vz = UH(a, 0x36);
+    col.g = (q[2] << 6) / 312;
+    gte_ldfcdir(0, 0, 0);
+    i = 0;
+    k = q[4];
+    H(a, 0x58) = 0;
+    *dq = k;
+    for (; i < 4; i++) {
+        func_80031F84(&pos, &col, a + 0x54);
+        func_8011731C(D_80145000, ((u8 *)q)[1], 0, ((u8 *)q)[0]);
+        UH(a, 0x5A) += 0x400;
+    }
+    gte_ldfcdir(0, 0, 0x1000 - q[4]);
+    i = 0;
+    *dq = (q[4] >> 2) + 0xC00;
+    H(a, 0x58) = 0x800;
+    m = 0x80;
+    col.g = m;
+    for (; i < 4; i++) {
+        func_80031F84(&pos, &col, a + 0x54);
+        func_8011731C(D_80145000, m - ((u8 *)q)[1], 0, m - ((u8 *)q)[0]);
+        UH(a, 0x5A) += 0x400;
+    }
+    *dq = q[4];
+    func_800318A0(&pos, D_800A1CD4, D_800A1CCC);
+    func_80027768(ta.w[((u8 *)q)[2]], 0, 0, 0);
+    rot.vx = 0;
+    rot.vz = 0;
+    rot.vy = func_80085690(pos.vx - D_1F8000D0_399c[1], pos.vz - D_1F8000D0_399c[5]);
+    { s16 c = 0x22; pos.vy = pos.vy + c - (u16)q[2]; }
+    func_800318A0(&pos, D_800A1CD4, &rot);
+    func_80027768(tb.w[((u8 *)q)[3]], 0, 0, 0);
+}
 
 INCLUDE_ASM("asm/a08/nonmatchings/a08", func_80117920);
 
@@ -5707,7 +5768,6 @@ typedef struct {
     s16 c;
     s16 d;
 } SV;
-extern u8 D_800A1CD4[];
 extern u8 D_80144C10[];
 void func_8011B654(u8 *p)
 {
