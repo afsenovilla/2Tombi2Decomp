@@ -22579,10 +22579,299 @@ void f_SetTombaJumpLaunchVelocity(u8 *t, s32 boost)
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_UpdateTombaHorizontalMovementSpeed);
-
 extern u16 D_800A455C[][4];
 extern u16 D_800A4574[4];
+#define H44 (*(s16 *)(a + 0x44))
+#define U44 (*(u16 *)(a + 0x44))
+#define H15E (*(s16 *)(a + 0x15E))
+#define U15E (*(u16 *)(a + 0x15E))
+#define H96 (*(s16 *)(a + 0x96))
+#define U17E (*(u16 *)(a + 0x17E))
+
+void f_UpdateTombaHorizontalMovementSpeed(u8 *a, s32 cmd) {
+    u16 *tbl;
+    s16 acc;
+    s16 dec;
+    s16 top;
+    s16 brk;
+    s16 brk2;
+    s16 brk0;
+    s32 half;
+    u8 m;
+    s32 k;
+    s32 v;
+    u16 u;
+
+    if (a[0x174] & 0x30) {
+        tbl = D_800A4574;
+    } else {
+        tbl = D_800A455C[a[0x6D]];
+    }
+    acc = tbl[0];
+    dec = tbl[1];
+    brk = tbl[3];
+    top = tbl[2];
+    brk2 = brk - 0x240;
+    brk0 = brk;
+    if (U17E & 0x30) {
+        half = (*(u16 *)(a + 0x6A) & 0xF00) == 0x500;
+    } else {
+        half = 0;
+    }
+    if (src_StartMenuIndex[0xE] != 0 && src_StartMenuIndex[0x45] != 0) {
+        H15E = 0xC0F;
+        top = 0xC0F;
+    } else {
+        if (a[0x165] != 0) {
+            acc = (acc * 19) >> 4;
+            dec = dec * 3;
+            top = (top * 19) >> 4;
+            H15E = ((s16)tbl[2] * 19) >> 4;
+        } else {
+            switch ((s8)a[0x14B]) {
+            case 1:
+                H15E = 0xC0F;
+                break;
+            case 2:
+                H15E = 0x110F;
+                break;
+            case 0:
+            default:
+                H15E = tbl[2];
+                break;
+            }
+        }
+    }
+    if (half) {
+        acc /= 8;
+        do {
+            brk /= 2;
+        } while (0);
+        brk2 /= 2;
+    }
+    if (a[0x145] != 0) {
+        if (U17E & 0x60) {
+            dec = dec * 16;
+        } else {
+            dec = dec * 2;
+        }
+    }
+    switch (cmd & 3) {
+    case 0:
+        if (a[0x5F] != 0 && !(a[0x5F] & 1)) {
+            a[0x149] = 0;
+            if (!(a[0x5F] & 8)) {
+                H44 -= brk;
+                if (H44 < 0) {
+                    H44 = 0;
+                }
+                return;
+            }
+            if (H44 > 0xD00) {
+                H44 -= brk2;
+                if (H44 < 0xD00) {
+                    H44 = 0xD00;
+                }
+            } else {
+                H44 += dec;
+                if (H44 > 0xD00) {
+                    H44 = 0xD00;
+                }
+            }
+            return;
+        }
+        m = a[0x149];
+        if (m & 2) {
+            if (!(m & 1)) {
+                H44 += acc;
+            }
+            a[0x149] = 0;
+            return;
+        }
+        k = m;
+        if (k == 5) {
+            if (half) {
+                H44 += brk;
+                if (H44 < -(top / 2)) {
+                    return;
+                }
+                if (a[0x145] == 0) {
+                    H44 = top / 4;
+                }
+            } else {
+                H44 += brk;
+                if (H44 < 0) {
+                    return;
+                }
+                if (a[0x145] == 0) {
+                    H44 = top;
+                }
+            }
+            a[0x149] = 0;
+            return;
+        }
+        v = H44;
+        if (v <= 0) {
+            goto slow0;
+        }
+        {
+            if (v < acc) {
+                H44 = acc;
+            } else if (H15E < v) {
+                H44 -= brk2;
+                if (H44 < H15E) {
+                    H44 = H15E;
+                }
+            } else {
+                H44 += dec;
+                if (H15E < H44) {
+                    H44 = H15E;
+                }
+            }
+            a[0x149] = 0;
+            return;
+        }
+        do {
+        } while (0);
+    slow0:
+        if (a[0x145] == 0 && k == 1 && !(-(top * 3 / 4) < v)) {
+            s32 q = __builtin_abs(H44) / brk0;
+            a[0x149] = (m & 1) | 4;
+            H96 = q - 7;
+            if (H96 <= 0) {
+                H96 = 1;
+            }
+            H44 += brk;
+            return;
+        }
+        if (a[0x145] != 0 && (U17E & 0x60)) {
+            H44 += dec;
+        } else {
+            H44 += brk;
+        }
+        a[0x149] = 0;
+        return;
+    case 1:
+        if (a[0x5F] != 0 && (a[0x5F] & 1)) {
+            a[0x149] = 1;
+            if (!(a[0x5F] & 8)) {
+                H44 += brk;
+                if (H44 > 0) {
+                    H44 = 0;
+                }
+                return;
+            }
+            if (H44 < -0xD00) {
+                H44 += brk2;
+                if (H44 > -0xD00) {
+                    H44 = -0xD00;
+                }
+            } else {
+                H44 -= dec;
+                if (H44 < -0xD00) {
+                    H44 = -0xD00;
+                }
+            }
+            return;
+        }
+        m = a[0x149];
+        if (m & 2) {
+            if (m & 1) {
+                H44 -= acc;
+            }
+            a[0x149] = 1;
+            return;
+        }
+        k = m;
+        if (k == 4) {
+            if (half) {
+                H44 -= brk;
+                if (top / 2 < H44) {
+                    return;
+                }
+                if (a[0x145] == 0) {
+                    H44 = -top / 4;
+                }
+            } else {
+                H44 -= brk;
+                if (H44 > 0) {
+                    return;
+                }
+                if (a[0x145] == 0) {
+                    H44 = -top;
+                }
+            }
+            a[0x149] = 1;
+            return;
+        }
+        v = H44;
+        if (v >= 0) {
+            goto slow1;
+        }
+        {
+            if (-acc < v) {
+                H44 = -acc;
+            } else if (v < -H15E) {
+                H44 += brk2;
+                if (H44 > -H15E) {
+                    H44 = -H15E;
+                }
+            } else {
+                H44 -= dec;
+                if (H44 < -H15E) {
+                    H44 = -H15E;
+                }
+            }
+            a[0x149] = 1;
+            return;
+        }
+        do {
+        } while (0);
+    slow1:
+        if (a[0x145] == 0 && k == 0 && !(v < top * 3 / 4)) {
+            s32 q = __builtin_abs(H44) / brk0;
+            a[0x149] = (m & 1) | 4;
+            H96 = q - 7;
+            if (H96 <= 0) {
+                H96 = 1;
+            }
+            H44 -= brk;
+            return;
+        }
+        if (a[0x145] != 0 && (U17E & 0x60)) {
+            H44 -= dec;
+        } else {
+            H44 -= brk;
+        }
+        a[0x149] = 1;
+        return;
+    case 2:
+    case 3:
+        if ((cmd & 8) && (U17E & 0x60) && a[0x145] != 0) {
+            brk = tbl[3] + 0x80;
+        } else if ((a[0x5F] & 3) != (cmd & 3) && a[0x145] != 0) {
+            brk = brk2;
+            a[0x149] = cmd & 1;
+        }
+        if (H44 > 0) {
+            H44 -= brk;
+            if (H44 > 0) {
+                return;
+            }
+            H44 = 0;
+            a[0x149] = cmd & 3;
+        } else {
+            H44 += brk;
+            if (H44 < 0) {
+                return;
+            }
+            H44 = 0;
+            a[0x149] = cmd & 3;
+        }
+        break;
+    }
+}
+
 #define U8(p, o) (*(u8 *)((u8 *)(p) + (o)))
 #define S8(p, o) (*(s8 *)((u8 *)(p) + (o)))
 #define H(p, o) (*(u16 *)((u8 *)(p) + (o)))
