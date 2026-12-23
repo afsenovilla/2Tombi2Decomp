@@ -1784,7 +1784,70 @@ void f_ResolveActiveColliderType65Contact(u8 *a, u8 *b) {
     }
 }
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", func_8010DFD8);
+extern s32 D_1F800098;
+extern u8 D_1F800253;
+extern s32 func_80083E80();
+extern s32 func_80083F50();
+extern s32 func_80084080();
+extern s32 func_80085690();
+
+s32 func_8010DFD8(u8 *a, u8 *b, s32 mode)
+{
+    s32 ox = (func_80083F50(H_f12c(b, 0x56)) * H_f12c(b, 0x7C)) >> 12;
+    s32 oz = (func_80083E80(H_f12c(b, 0x56)) * H_f12c(b, 0x7C)) >> 12;
+    s16 dx = U(a, 0x2E) - (ox += U(b, 0x2E));
+    s16 dz = U(a, 0x36) - (U(b, 0x36) - oz);
+    s32 d = func_80084080(dx * dx + dz * dz);
+    s16 dy;
+    s16 h;
+    s16 e;
+    s16 k;
+    s16 y0;
+    s16 t;
+    s32 ang;
+    s32 bt;
+
+    if ((u16)d > H_f12c(a, 0x80) + H_f12c(b, 0x80)) {
+        return -1;
+    }
+    dy = U(a, 0x32) - (U(b, 0x32) + U(b, 0x7E));
+    h = U(b, 0x84) + U(a, 0x84);
+    if ((u16)(dy + h) > H_f12c(a, 0x86) + H_f12c(b, 0x86)) {
+        return -1;
+    }
+    ang = func_80085690(-dz, dx);
+    e = U(a, 0x80) + U(b, 0x80) - d;
+    y0 = dy;
+    D_1F80009C = ang;
+    if (dy < 0) {
+        dy = -dy;
+    } else {
+        h = (U(b, 0x86) - U(b, 0x84)) + (U(a, 0x86) - U(a, 0x84));
+    }
+    t = h - dy;
+    if (y0 < -((k = U(a, 0x84)) / 2)) {
+        return e >= t;
+    }
+    if (e < t) {
+        return 2;
+    }
+    if (U(a, 0x17E) & 0x200) {
+        return 3;
+    }
+    if (D_1F800098 != 0) {
+        return 3;
+    }
+    if (mode != 0) {
+        return 3;
+    }
+    bt = U(b, 0x86) - U(b, 0x84);
+    D_1F800253 = 4;
+    U(a, 0x32) = U(b, 0x32) + bt + (U(a, 0x86) - k);
+    if (a[0x145] == 1 && H_f12c(a, 0x4A) < 0) {
+        H_f12c(a, 0x4A) = 0;
+    }
+    return 3;
+}
 
 static inline s32 TestSpecialCylinderPart(u8 *a, u8 *c)
 {
@@ -1944,7 +2007,6 @@ void f_ResolveTombaType13ActorContact(u8 *a, u8 *b)
     }
 }
 
-extern u8 D_1F800253;
 s32 f_ResolveTombaRotatedPartContact(u8 *a, u8 *b, u8 *c)
 {
     s16 dx, dz, dy, oy, hh;
@@ -2193,8 +2255,6 @@ s32 f_ResolveTombaBoxPartContact(u8 *a, u8 *b, u8 *c, s32 flag)
 }
 
 extern s32 D_1F800094;
-extern s32 func_80083E80();
-extern s32 func_80083F50();
 extern void func_80022C78();
 #define UH(p, o) (*(u16 *)((u8 *)(p) + (o)))
 void f_ResolveTombaOrientedWallContact(u8 *a, u8 *b, u8 *c)
@@ -3316,7 +3376,6 @@ s32 f_ResolveTombaSelectedCompoundContact(u8 *a, u8 *b, u8 *c)
     a[0] |= 4;
 }
 
-extern s32 D_1F800098;
 extern s16 D_1F80018C_67a7;
 extern s16 D_1F80018E_814b;
 extern u8 *D_1F800184_6cc7;
