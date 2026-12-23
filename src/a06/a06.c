@@ -15191,7 +15191,181 @@ INCLUDE_ASM("asm/a06/nonmatchings/a06", f_UpdatePotatoBugLinkedTargetMovement);
 
 INCLUDE_ASM("asm/a06/nonmatchings/a06", f_RunPotatoBugLeafEatingCompletionSequence);
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", f_RunPotatoBugScriptedTravelSequence);
+extern u8 D_800BF9CD;
+extern u8 D_8014835C[];
+extern u8 D_80148368[];
+
+void f_RunPotatoBugScriptedTravelSequence(u8 *a)
+{
+    u8 *g = D_800E7E80;
+    u8 *cam = D_800E8008;
+
+    switch (a[6]) {
+    case 0:
+        if (H(a, 0xE) != 0) {
+            break;
+        }
+        D_800BF9D3 = 1;
+        H(a, 0x60) = 1;
+        a[6]++;
+    case 1:
+        if (H(a, 0xE) == 0) {
+            break;
+        }
+        H(a, 0x40) = 3;
+        a[7] = 0;
+        a[6]++;
+    case 2:
+        if ((u32)(a[0xE] - 1) < 3) {
+            break;
+        }
+        H(a, 0x36) -= 8;
+        switch (a[7]) {
+        case 0:
+            if (H(a, 0xE) != 0) {
+                break;
+            }
+            if (--H(a, 0x40) == 0) {
+                a[6]++;
+            } else {
+                a[7]++;
+            }
+            break;
+        case 1:
+            if (H(a, 0xE) != 0) {
+                a[7] = 0;
+            }
+            break;
+        }
+        break;
+    case 3:
+        func_8006E1C0(7);
+        func_8006CBA8(D_1F8000DC);
+        func_8006CC1C(cam, D_8014835C, 0x1E);
+        a[6]++;
+    case 4:
+        if (func_8006CDCC(cam) != 0) {
+            H(a, 0x36) = 0x3CF0;
+            if (D_800BF9CD & 1) {
+                H(a, 0x40) = 0x3C28;
+            } else {
+                H(a, 0x40) = 0x3AB6;
+            }
+            a[6]++;
+        }
+        if ((u32)(a[0xE] - 1) >= 3) {
+            H(a, 0x36) -= 8;
+        }
+        break;
+    case 5:
+        if ((u32)(a[0xE] - 1) < 3) {
+            break;
+        }
+        H(a, 0x36) -= 8;
+        if (H(a, 0x36) <= H(a, 0x40)) {
+            a[6]++;
+        }
+        break;
+    case 6:
+        H(a, 0x32) += 0x10;
+        if (H(a, 0x32) >= -0xC80) {
+            H(a, 0x32) = -0xC80;
+            a[6]++;
+        }
+        if ((u32)(a[0xE] - 1) >= 3) {
+            H(a, 0x36) -= 8;
+        }
+        break;
+    case 7:
+        if (D_800BF80F == 2) {
+            a[6]++;
+        }
+        if ((u32)(a[0xE] - 1) >= 3) {
+            H(a, 0x36) -= 8;
+        }
+        break;
+    case 8:
+        if (D_800BF80F != 1) {
+            break;
+        }
+        if (D_800BF9D3 == 1) {
+            func_8006E1C0(7);
+            func_8006CBD0(cam, D_80148368);
+        }
+        H(g, 0x36) -= 0x82;
+        H(a, 0x32) = -0xC80;
+        H(a, 0x36) = 0x36B0;
+        H(a, 0x60) = 0;
+        H(P_7be1(a, 0xC0), 0) = 0x8C;
+        a[6]++;
+        break;
+    case 9:
+        if (D_800BF80F != 0) {
+            break;
+        }
+        if (D_800BF9D3 != 1) {
+            a[5] = 5;
+            a[6] = 0;
+            break;
+        }
+        H(a, 0x50) = 0x40;
+        a[6]++;
+        break;
+    case 10:
+        H(a, 0x56) += H(a, 0x50);
+        if (H(a, 0x56) >= 0x800) {
+            H(a, 0x56) = 0x800;
+            H(a, 0x60) = 1;
+            H(a, 0x40) = H(g, 0x36) - H(a, 0x36);
+            a[6]++;
+        }
+        break;
+    case 11:
+        if ((u32)(a[0xE] - 1) >= 3) {
+            H(a, 0x56) += H(a, 0x50);
+            if (H(a, 0x56) >= 0x1000) {
+                H(a, 0x56) = 0x1000;
+                a[6]++;
+            }
+        }
+        H(a, 0x2E) = H(g, 0x2E) + ((func_80083F50(H(a, 0x56) - 0x400) * H(a, 0x40)) >> 12);
+        H(a, 0x36) = H(g, 0x36) + ((-func_80083E80(H(a, 0x56) - 0x400) * H(a, 0x40)) >> 12);
+        break;
+    case 12:
+        H(a, 0x56) -= H(a, 0x50);
+        if (H(a, 0x56) <= 0xC00) {
+            H(a, 0x56) = 0xC00;
+            a[6]++;
+        }
+        break;
+    case 13:
+        if ((u32)(a[0xE] - 1) < 3) {
+            break;
+        }
+        H(a, 0x36) += 8;
+        if (H(a, 0x36) >= 0x3A34) {
+            s32 y;
+            D_800BF9D3 = 0;
+            func_8006E1E4();
+            func_80042310();
+            y = -0xD98;
+            H(a, 0x2E) = 0x2380;
+            H(a, 0x36) = 0x4B1A;
+            H(a, 0x32) = y;
+            H(P_7be1(a, 0xC0), 0) = 0x8C;
+            func_80041194(a, H(a, 0x86) - H(a, 0x84), 0, 0);
+            a[0] = 1;
+            H(a, 0x32) = y;
+            H(a, 0x60) = 0;
+            a[5] = 3;
+            a[6] = 0;
+        }
+        break;
+    }
+    if (a[6] < 8) {
+        H(g, 0x58) = -0x100;
+    }
+}
 
 void f_RunPotatoBugPostEventDepartureSequence(u8 *a)
 {
