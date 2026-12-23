@@ -2,7 +2,174 @@
 #include "game.h"
 #include "m2c.h"
 
-INCLUDE_ASM("asm/demo/nonmatchings/demo", func_801062E4);
+typedef struct { u8 pad[0x48]; u16 a48, a4A, a4C, a4E; u16 a50; u8 pad2[0x16]; u8 b68; u8 b69, b6A; u8 b6B; u8 b6C, b6D, b6E; } DSt;
+typedef struct { s16 x, y, w, h; } DRect;
+extern DSt *D_1F800138_67bf;
+extern u8 D_800BE0E4;
+extern u16 D_800E7E68;
+extern u16 D_800ECF54[];
+extern u8 D_1F80019A;
+extern u8 D_1F80019D;
+extern u8 D_80108F9C[];
+extern u8 D_80044F58[];
+extern u8 D_800BF84A;
+extern u8 D_1F800134;
+extern u8 D_800BF808[];
+extern u16 D_1F800198;
+void func_80106690(void);
+
+void func_801062E4(void)
+{
+    DRect r;
+    DSt *p;
+    DSt *q;
+    s32 k;
+
+    r.x = 0;
+    r.y = 0;
+    r.w = 0x140;
+    r.h = 0x200;
+    func_800810F0(&r, 0, 0, 0);
+    p = D_1F800138_67bf;
+    D_800BE0E4 = 0;
+    D_800E7E68 = 0;
+    D_800ECF54[0] = 0;
+    D_800ECF54[1] = 0;
+    D_1F80019A = 0;
+    D_1F80019D = 0;
+    p->a48 = 0;
+    p->b6E = 0;
+    func_8005082C(0, 0, 0);
+    while (1) {
+        switch (D_1F800138_67bf->a48) {
+        case 0:
+            { DSt *p0 = D_1F800138_67bf;
+            p0->b68 = 0;
+            p0->a48++; }
+            D_1F800138_67bf->a4A = 0;
+            func_80045080(D_80108F9C, 2);
+            func_80044BD4(D_80044F58, 2, 0, 0);
+            func_8007982C();
+            func_80075240();
+            func_8001CF00(1);
+        case 1:
+            if (func_80106F80(0) != 0) {
+                DSt *pa = D_1F800138_67bf;
+                pa->a4A = 0;
+                pa->a48++;
+            } else if (D_800E7E68 != 0) {
+                D_1F80019D = 1;
+            }
+            break;
+        case 2:
+            { s32 r2 = func_8010696C();
+            if (r2 == 1) {
+                DSt *p1 = D_1F800138_67bf;
+                p1->a48 = 7;
+                p1->a4A = 0;
+                p1->a4C = 0;
+            } else if (r2 == 2) {
+                DSt *p2 = D_1F800138_67bf;
+                if (p2->b68 == 0) {
+                    p2->a48 = 3;
+                    p2->b68 = 2;
+                } else {
+                    DSt *q2;
+                    p2->b68 = 0;
+                    q2 = D_1F800138_67bf;
+                    p2->a48 = 4;
+                    q2->a50 = 0;
+                    q2->b6B = 0;
+                    D_800BF84A = 0;
+                    func_8001CF2C();
+                }
+                D_1F800138_67bf->a4A = 0;
+            }
+            }
+            func_80075A80();
+            break;
+        case 3:
+            { s32 r3 = func_80106AC4();
+            if (r3 == 1) {
+                DSt *p1 = D_1F800138_67bf;
+                p1->a48 = 7;
+                p1->a4A = 0;
+                p1->a4C = 0;
+            } else if (r3 == 2) {
+                DSt *p2 = D_1F800138_67bf;
+                if (p2->b68 == 2) {
+                    p2->a48 = 5;
+                    p2->b68 = 0;
+                    D_1F800134 = 0;
+                } else {
+                    DSt *q2;
+                    p2->b68 = 0;
+                    q2 = D_1F800138_67bf;
+                    p2->a48 = 6;
+                    q2->b6B = 0;
+                    D_1F800138_67bf->a50 = 0;
+                    D_800BF808[0] = 0;
+                    func_800750D8(0xC, 1);
+                }
+            } else if (r3 == 3) {
+                DSt *p3 = D_1F800138_67bf;
+                p3->a48 = 2;
+                p3->b68 = 0;
+            }
+            }
+            func_80075A80();
+            break;
+        case 4: {
+            DSt *p4;
+            func_8007BF20(0, 0);
+            p4 = D_1F800138_67bf;
+            if (p4->b6B == 1) {
+                p4->a48 = 2;
+                p4->b68 = 1;
+                func_8001CF2C();
+            } else if (p4->b6B == 2) {
+                p4->a48 = 2;
+                p4->b68 = 0;
+                func_8001CF2C();
+            } else if (p4->b6B == 7) {
+                p4->a48 = 5;
+                D_1F800134 = 1;
+                func_8001CF2C();
+            }
+            func_80075A80();
+            break;
+        }
+        case 5:
+            func_80052078(2);
+            break;
+        case 6: {
+            DSt *p6;
+            func_8007B45C();
+            if (D_1F800138_67bf->a50 == 3) {
+                func_80106824(1, 1);
+                ((void (*)())func_80106690)(1);
+            }
+            p6 = D_1F800138_67bf;
+            if (p6->b6B == 1) {
+                p6->a48 = 3;
+                p6->b68 = 3;
+                func_8001CF2C();
+            } else if ((k = p6->b6B) == 2) {
+                p6->a48 = 3;
+                p6->b68 = k;
+                func_8001CF2C();
+            }
+            func_80075A80();
+            break;
+        }
+        case 7:
+            func_80106C24();
+            break;
+        }
+        D_1F800198++;
+        func_80051F80(1);
+    }
+}
 
 typedef struct { u32 tag; u8 r, g, b, code; s16 x, y; u8 u, v; u16 clut; s16 w, h; } DSprt;
 extern u8 *D_800BF544;
@@ -105,7 +272,6 @@ void func_80106824(s32 a, s32 b)
 }
 
 extern u8 *D_1F800138;
-extern u16 D_800E7E68;
 s32 func_8010696C(void)
 {
     u8 *p;
@@ -222,7 +388,6 @@ s32 func_80106AC4(void)
 
 #define G ((u8 *)&D_800BF870)
 #define W(o) (*(u16 *)(D_1F800138 + (o)))
-extern u8 D_1F80019A;
 extern u16 D_1F80017C;
 extern u8 D_8010770C[];
 extern u8 D_800452C0[];
@@ -341,7 +506,6 @@ extern MovieDef D_80107718[];
 extern DecEnv D_1F800000;
 extern u8 D_1F800135;
 extern u8 D_1F80019C;
-extern u8 D_1F80019D;
 extern s32 D_1F800034;
 extern s16 D_800E809C;
 extern u8 D_7FFFFF[];
