@@ -19464,7 +19464,105 @@ s32 func_80135910(u8 *a) {
 
 INCLUDE_ASM("asm/a04/nonmatchings/a04", func_80135AC4);
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", func_80135DCC);
+extern u8 *D_1F800214_120a;
+static inline void dcc_trail(u8 *a)
+{
+    s16 v[6];
+    u8 *c = P_7be1(a, 0x14);
+    u8 *e;
+    s32 r;
+    s32 q;
+
+    H(c, 0x2E) = UH(a, 0x2E) + 0x11;
+    H(c, 0x32) = UH(a, 0x32) + 0x11;
+    H(c, 0x36) = UH(a, 0x36) + 0x11;
+    H(c, 0x56) = UH(a, 0x56);
+    H(c, 0x58) = UH(a, 0x58);
+    v[1] = UH(a, 0xAC) + (-H(a, 0x98) >> 4);
+    v[3] = UH(a, 0xB0) + (-H(a, 0x9E) >> 4) + (func_8009A450() & 0x1F);
+    r = func_8009A450() & 0x3F;
+    q = UH(a, 0xB4) + (-H(a, 0xA4) >> 4) + 0x20;
+    v[5] = q - r;
+    e = (u8 *)func_8003116C(0x511, v, 0);
+    if (e != NULL) {
+        e[0x28] |= 0x80;
+    }
+    e = (u8 *)func_8003116C(0x512, v, 0);
+    if (e != NULL) {
+        e[0x28] |= 0x80;
+    }
+}
+
+s32 func_80135DCC(u8 *a)
+{
+    u8 *t = D_1F800214_120a;
+    s32 z;
+    s32 m;
+    s32 w;
+    u8 *g;
+    s32 q, r;
+    s32 d;
+
+    H(t, 0x56) = func_80085690(-(s16)(UH(a, 0x36) - UH(t, 0x36)), (s16)(UH(a, 0x2E) - UH(t, 0x2E))) & 0xFFF;
+    r = func_80085690(-(s16)(UH(a, 0x36) - D_1F800164_7d8c), (s16)(UH(a, 0x2E) - D_1F800160_3621));
+    g = D_800E7E80;
+    H(g, 0x56) = r & 0xFFF;
+    if ((D_1F80017C_0fe7 & 0xF) == 0) {
+        func_80074590(0x38, 0xD, 0);
+    }
+    switch (a[0x78]) {
+    case 0:
+        UH(a, 0x50) += 0x50;
+        H(a, 0x32) = (func_80083E80(H(a, 0x50)) >> 6) - 0x1BBC;
+        UH(a, 0x44) += 0x80;
+        if (H(a, 0x44) >= 0x4000) {
+            H(a, 0x44) = 0x4000;
+        }
+        UH(a, 0x64) += H(a, 0x44) >> 8;
+        UH(a, 0x66) -= 1;
+        H(a, 0x2E) = D_1F800160_3621 + func_80083F50(H(a, 0x64)) * H(a, 0x66) / 4096;
+        m = func_80083E80(H(a, 0x64)) * H(a, 0x66) / 4096;
+        d = D_1F800164_7d8c;
+        z = d + m;
+        q = (s16)D_1F800160_3621 - H(a, 0x2E);
+        d = (s16)z - (s16)d;
+        H(a, 0x36) = z;
+        w = func_80085690(d, q) + 0x300;
+        w -= H(a, 0x44) >> 7;
+        H(a, 0x56) = w;
+        if (H(a, 0x68) <= H(a, 0x64)) {
+            a[0] = 2;
+            H(a, 0x4A) = 0;
+            H(a, 0x4C) = H(a, 0x44) / 2;
+            a[0x78]++;
+        }
+        dcc_trail(a);
+        break;
+    case 1:
+        if ((s16)D_1F800164_7d8c <= H(a, 0x36)) {
+            func_800440E4(g, 0xC4, 8);
+            func_80041768(D_1F800214_120a, 0xD, 8);
+            a[0x78]++;
+        }
+    case 2:
+        UH(a, 0x4A) += 0x158;
+        if (H(a, 0x4A) >= 0x5000) {
+            H(a, 0x4A) = 0x5000;
+        }
+        UH(a, 0x2E) += 0xC;
+        W(a, 0x30) -= H(a, 0x4A) << 8;
+        W(a, 0x34) += H(a, 0x4C) << 8;
+        UH(a, 0x56) -= 0x20;
+        UH(a, 0x58) -= 0x18;
+        dcc_trail(a);
+        if (H(a, 0x32) < -0x2327) {
+            D_800BFA00 = 6;
+            return 1;
+        }
+        break;
+    }
+    return 0;
+}
 
 typedef struct { u8 pad[0x3C]; u8 *p3C; } S808;
 extern S808 D_800BF808_bf2e;
@@ -19866,7 +19964,6 @@ void func_80136CB8(u8 *a)
     }
 }
 
-extern u8 *D_1F800214_120a;
 s32 func_80136E68(u8 *a)
 {
     u8 *p;
