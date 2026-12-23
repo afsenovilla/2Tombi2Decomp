@@ -6438,7 +6438,167 @@ void f_RunWhosTheLiarSharedPuzzleRoundSequence(u8 *a)
     func_8004190C(a);
 }
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", f_UpdateWhosTheLiarSisterActorA);
+typedef struct {
+    u8 b[5];
+} SisTbl5;
+extern u8 D_801003B8[];
+extern u8 D_801098A4[];
+extern u8 D_801098B0[];
+extern u8 D_8013D52C[];
+extern u8 D_8013D564[];
+extern SisTbl5 D_8010989C_4f03;
+extern s32 func_8009A450();
+extern s32 func_8007778C();
+extern s32 f_RunWhosTheLiarBadgeInteraction(u8 *, s32, u8 *, u8 *);
+static inline void SisA_Advance(void)
+{
+    u8 *g = (u8 *)&D_800BF870;
+    s32 n = (g[0x14C] + 1) & 3;
+
+    g[0x14C] = ((func_8009A450() % 3) << 4) | n;
+}
+
+void f_UpdateWhosTheLiarSisterActorA(u8 *a)
+{
+    u8 *g;
+    s32 r;
+    u8 k;
+
+    switch (a[4]) {
+    case 0:
+        if (f_InitializeWhosTheLiarSisterActorA(a) == 0) {
+            break;
+        }
+        g = (u8 *)&D_800BF870;
+        g[0x17B] = 0;
+        g[0x14D] = 0;
+        func_80040CDC(a, D_80140F7C_8010, D_800A3D18);
+        a[0x7B] = 5;
+        func_80041718(a, 5, 0);
+        if (g[0xBA] != 0xFF) {
+            *(s16 *)(a + 0x56) = 0;
+            a[5] = 0;
+        } else {
+            *(s16 *)(a + 0x2E) = 0x3C8C;
+            *(s16 *)(a + 0x32) = -0x1FB4;
+            *(s16 *)(a + 0x36) = 0x2D0A;
+            *(s16 *)(a + 0x56) = 0;
+            a[5] = 10;
+        }
+        a[4]++;
+        break;
+    case 1:
+        {
+            u8 *buf = D_801003B8;
+            u8 *g2 = (u8 *)&D_800BF870;
+
+            func_8009B0C0(buf, D_801098A4, g2[0x14C]);
+            func_8009B0C0(buf, D_801098B0, g2[0x1A5]);
+        }
+        func_8007778C(a);
+        switch (a[5]) {
+        case 0:
+            f_RunThreeSistersSharedConversation(a);
+            break;
+        case 1:
+            f_RunWhosTheLiarPuzzleSetupSequence(a);
+            break;
+        case 2:
+            f_RunWhosTheLiarSisterAResponseSequence(a, 0);
+            break;
+        case 3:
+            r = f_RunWhosTheLiarBadgeInteraction(a, 0, D_8013D454, D_8013D494);
+            if (r != 0) {
+                if (r == -1) {
+                    SisA_Advance();
+                } else {
+                    u8 tbl[5];
+
+                    do {
+                        *(SisTbl5 *)tbl = D_8010989C_4f03;
+                    } while (0);
+                    k = func_8009A450() % 5;
+                    D_800BF9BC = tbl[k] | k;
+                }
+            }
+            break;
+        case 4:
+            f_RunWhosTheLiarSisterAResponseSequence(a, 1);
+            break;
+        case 5:
+            if (f_RunWhosTheLiarBadgeInteraction(a, 1, D_8013D454, D_8013D494) == -1) {
+                SisA_Advance();
+            }
+            break;
+        case 6:
+            f_RunWhosTheLiarSharedPuzzleRoundSequence(a);
+            break;
+        case 7:
+            f_RunWhosTheLiarSisterAResponseSequence(a, 2);
+            break;
+        case 8:
+            if (f_RunWhosTheLiarBadgeInteraction(a, 2, D_8013D454, D_8013D494) == -1) {
+                SisA_Advance();
+            }
+            break;
+        case 9:
+            switch (a[6]) {
+            case 0:
+                func_80040D68(a, D_8013D52C);
+                a[0x70] = 2;
+                a[6]++;
+                break;
+            case 1:
+                if (a[0x70] == 0xFF) {
+                    a[7] = 0;
+                    a[6] = 0;
+                    a[5] = 10;
+                }
+                func_80041098(a);
+                break;
+            }
+            func_8004190C(a);
+            break;
+        case 10:
+            switch (a[6]) {
+            case 0:
+                if (func_8007778C(a) == 0) {
+                    goto tail;
+                }
+                if (a[0x2B] == 3) {
+                    func_80042354(1, 1);
+                    a[0x7A] = 0x40;
+                    func_80040D68(a, D_8013D564);
+                    a[0x70] = 2;
+                    a[6]++;
+                }
+                break;
+            case 1:
+                a[1] = 1;
+                func_80077E7C(a);
+                if (a[0x70] == 0xFF) {
+                    a[6] = 0;
+                }
+                break;
+            }
+            func_80041098(a);
+            func_8004190C(a);
+            break;
+        }
+    tail:
+        if (a[1] != 0) {
+            func_800518FC(a);
+        }
+        a[0x2B] = 0;
+        break;
+    case 2:
+        break;
+    case 3:
+        D_800BF9BD = 0;
+        func_8007A624(a);
+        break;
+    }
+}
 
 typedef struct { u8 b[5]; } Liar5;
 extern Liar5 D_8010989C;
@@ -7674,7 +7834,6 @@ void func_8011A95C(u8 *a)
 }
 
 extern s32 func_8011BFA4();
-extern s32 func_8009A450();
 extern s32 func_8011BB94();
 void func_8011ACC4(u8 *a) {
     s32 r;
