@@ -7448,7 +7448,6 @@ typedef struct {
 } DebrisFall;
 extern DebrisStart D_801488C4[];
 extern DebrisFall D_801488D4[];
-
 void f_UpdateWindmillExplosionDebris(u8 *a) {
     switch (a[6]) {
     case 0:
@@ -11618,7 +11617,6 @@ static inline s16 *LPick(u8 v, s8 k)
     }
     return p;
 }
-
 void f_HandleLaunchedTownActorChild(u8 *a) {
     u8 *o = *(u8 **)(a + 0x10);
     s16 *p;
@@ -20559,7 +20557,6 @@ static inline void SegFinal(u8 *a, s32 n, s32 sel)
     LAST(a)[0x3F] = 8;
     f_ConfigureSegmentedTownActorMorph(a, n, sel);
 }
-
 void f_UpdateSegmentedTownActorSequence(u8 *a) {
     s32 i;
     s32 k = 0x200;

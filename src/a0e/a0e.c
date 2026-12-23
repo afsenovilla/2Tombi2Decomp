@@ -3427,7 +3427,6 @@ extern u32 D_8011CE5C;
 extern s32 func_8009A450();
 extern s32 func_80083E80(s32);
 extern s32 func_80083F50(s32);
-
 void func_801104D0(u8 *a) {
     s32 *op = &D_1F800084_8c7c;
     s32 *op2 = &D_1F800088;

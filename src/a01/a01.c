@@ -19545,7 +19545,6 @@ void func_80132F5C(void) {
 
 extern u16 D_1F8000E2;
 void func_8012D9E8();
-
 void func_80132FD0(u8 *a) {
     u8 *b = a + 0x60;
     s32 y;

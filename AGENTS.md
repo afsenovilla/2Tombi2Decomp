@@ -1332,3 +1332,28 @@ Three Fable agents, 37 functions (~55 KB, many 0x500-0xF20), 88.9 %. Recipes:
   through a variable).
 Pitfalls: install_c drops a helper only referenced inside a `#define` (expand it); scratch prototypes must equal the
 target file's; a scratch declaring a callee whose definition names a later typedef fails ("parse error before *").
+
+## Round 40 forms (2026-12-23)
+
+Three Fable agents, 27 functions (~43 KB), 90.4 % of the bytes. Recipes:
+- `do { } while (0)` has three effects: local-alloc's copy propagation stops at the loop notes; refs inside count
+  double for global-alloc priority (wrapping a switch that uses `x` five times made `x` outrank `y`); it is a
+  scheduling barrier. Retail evidently used do-while(0) macros (clamps, effect emitters).
+- Cross-jump of a one-statement tail happens only when the store follows a label; the labelled copy is deleted.
+  `label: __asm__ volatile(""); a[0x2B] = 0; break;` keeps the labelled copy as the shared one.
+- A switch-compare constant is reused by a case store only with `a[6]++`, not `a[6] = 1`.
+- A block-local pointer crossing a call takes s0 before global allocation: declare it inside the arm that uses it.
+- Hidden empty case: an unbalanced compare tree means an extra `case X: break;` (gcc balances by case count).
+- In-place accumulation fixes registers (`y = 0x3200; y *= d*d; y -= 0xC80000; y >>= 16; y += base;`).
+- Angle wrap: `s16 ang; sv = H(c,8); raw = UH(c,8); if (sv >= 0x800) ang = raw | 0xF000; else ang = raw;`.
+- `d <= 0 || d <= 0x80` folds: nest the ifs for `blez; slti; beqz`; `H << 1` gives `lhu`, `* 2` gives `lh`.
+- Struct copy from a global + offset: `typedef struct { u8 pad[0x2C]; V v; } G; v = ((G *)D)->v;`.
+- Reload a value cse would keep: end the block with `if (c) goto L; {...; return;} do { } while (0); L:`.
+- One `ret` variable and one `return ret;` for `j ret; sltiu v0` / `li v0,4` / `move v0,zero` tails; a function
+  whose garbage result a caller returns: `s32` with no return statement.
+- Pause-menu tabs: per-section `s16 c = layer` locals, `u8 bx = a[0xE]; s32 x = (s8)bx;`, one `u8 *p =
+  src_CurrentArea` per section; f_FormatIntegerText is `s32`.
+- splat fixes in main: `jtbl_800100D8 // type:jtbl size:0x30` (a table cut at a false D_80010100) and
+  `func_80050DE4 // type:func` (split out of the never-returning `main()` func_80050B08). D_8001005C may be another
+  cut table. Test types only after the rest of a function matches (scores mislead before).
+Candidates for `// ASM by design`: a0e func_80110CA4, a0e func_80111FD8 (hand-written GTE).

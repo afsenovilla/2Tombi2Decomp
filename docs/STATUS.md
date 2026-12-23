@@ -3,6 +3,15 @@
 Update this file whenever something lands or a task is decided. Newest first.
 The step-by-step plan is docs/ROADMAP.md (tick its boxes as steps land).
 
+## 2026-12-23 (4): fortieth round (3 Fable agents) -- 90 % of the bytes
+
+27 functions (~43 KB): a06 14 (potato bug, treasure house guard), main 8 (collider blocking / impact responses,
+f_UpdateTombaHorizontalMovementSpeed, `main()` func_80050B08 + the split-out func_80050DE4, a jtbl fix), a00 3
+(f_UpdateSegmentedTownActorSequence 0xA50), a01 func_80132FD0, a0e func_801104D0. 6715 / 7010 functions, 90.4 % of the
+bytes; clean full build 29 / 29 twice, all 27 commits link. Near misses: a01 f_UpdatePipeAreaInteractiveSceneryActor 4
+(one register), a07 f_UpdateClownStatueDestructionSequence 2, main f_DrawPauseMenuStatusTab 2 short, func_8006F2D0 2,
+a00 f_AdvanceFeedChicksActorSpline 3; a06 func_80129218 / 8012945C (case 2 merge). Recipes: AGENTS.md "Round 40 forms".
+
 ## 2026-12-23 (3): thirty-ninth round (3 Fable agents)
 
 37 functions (~55 KB): a05 12 (Who's-the-Liar, Kujara washing / Pham), a04 7, main 6 (f_UpdateOptionsMenu,

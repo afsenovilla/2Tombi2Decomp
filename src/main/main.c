@@ -678,7 +678,6 @@ static inline void BlkFixed(s32 id, u8 *a)
 {
     f_SpawnTransientEffectAtFixedPosition(id, (s32)(a + 0x2C), -0x50);
 }
-
 s32 f_ApplyActiveColliderBlockingResponse(u8 *a, u8 *b, u8 *p, s32 k)
 {
     s32 r = 0;
@@ -1013,7 +1012,6 @@ static inline void ImpFixed(s32 id, u8 *a)
 {
     f_SpawnTransientEffectAtFixedPosition(id, (s32)(a + 0x2C), -0x50);
 }
-
 s32 f_ApplyActiveColliderImpactResponse(u8 *a, u8 *b, u8 *p, s32 k)
 {
     s32 r = 0;
@@ -9015,7 +9013,6 @@ extern u8 *D_800BF854;
 extern u8 D_80117228[];
 extern u8 D_801126C0[];
 u8 *f_SpawnBackEquipmentProxyActor(void *owner, u8 item, s16 clut);
-
 s32 f_ResolvePauseMenuContextualItemAction(u8 *a, s32 item, s32 mode)
 {
     s32 r = 0;
@@ -20869,7 +20866,6 @@ extern u8 D_1F80019C_2e23;
 extern u8 D_1F800235_2634;
 void func_800499E8();
 void func_800506B4();
-
 s32 func_80050B08(void)
 {
     u8 result[8];
@@ -20938,7 +20934,6 @@ s32 func_80050B08(void)
 }
 
 extern u8 D_800F2418_9a6f[];
-
 void func_80050DE4(void)
 {
     u8 *p = D_800F2418_9a6f;
@@ -21885,7 +21880,6 @@ s16 f_CalculateYawFromPositionToPoint(s16 *pos, s16 x, s16 z);
 #define OUT (&D_1F800000[5])
 #define CAM D_1F8000D0_fb20
 #define V D_1F8000C0
-
 void func_800527C8(u8 *a)
 {
     u8 *t = src_InventoryEquippedWeapon;
@@ -23864,7 +23858,6 @@ extern u16 D_800A4574[4];
 #define U15E (*(u16 *)(a + 0x15E))
 #define H96 (*(s16 *)(a + 0x96))
 #define U17E (*(u16 *)(a + 0x17E))
-
 void f_UpdateTombaHorizontalMovementSpeed(u8 *a, s32 cmd) {
     u16 *tbl;
     s16 acc;
@@ -39602,7 +39595,6 @@ void func_80075F0C(u8 *a, s16 b)
 #define HS(p, o) (*(s16 *)((u8 *)(p) + (o)))
 #define HU(p, o) (*(u16 *)((u8 *)(p) + (o)))
 #define PC(i) (*(u8 **)(a + 0xC0 + (i) * 4))
-
 s32 func_80075FF8(u8 *a, u16 *seq, s16 n) {
     s32 hdr;
     u8 *p;

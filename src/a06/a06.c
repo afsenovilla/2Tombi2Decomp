@@ -2043,7 +2043,6 @@ static inline u8 *GS91C(void)
 {
     return (u8 *)&D_800BF870;
 }
-
 void func_8010F91C(u8 *a)
 {
     u8 **l = D_1F80013C;
@@ -2329,7 +2328,6 @@ extern s16 D_1F800144_138c;
 extern u8 *D_800F2738;
 extern u8 D_800BF91F;
 extern u8 D_80142288[];
-
 void func_801102A4(void)
 {
     u8 *a;
@@ -8082,7 +8080,6 @@ void func_8011CEDC(u8 *a);
     H(a, 0x48) += H(a, 0x4E); \
     if (H(a, 0x48) > 0x1600) { H(a, 0x48) = 0x1600; } \
     else if (H(a, 0x48) < -0x1600) { H(a, 0x48) = -0x1600; }
-
 void func_8011BF84(u8 *a)
 {
     u8 *g = D_800E7E80;
@@ -15191,7 +15188,6 @@ extern u16 D_1F800160_71b4_70bb;
 extern u16 D_1F800164_d75f_59c5;
 extern s32 func_80084080(s32);
 extern s32 func_8010F450(u8 *, u8 *, u8 *);
-
 void f_UpdatePotatoBugLinkedTargetMovement(u8 *a)
 {
     u8 *b = P_7be1(a, 0x10);
@@ -15363,7 +15359,6 @@ INCLUDE_ASM("asm/a06/nonmatchings/a06", f_RunPotatoBugLeafEatingCompletionSequen
 extern u8 D_800BF9CD;
 extern u8 D_8014835C[];
 extern u8 D_80148368[];
-
 void f_RunPotatoBugScriptedTravelSequence(u8 *a)
 {
     u8 *g = D_800E7E80;
@@ -16511,7 +16506,6 @@ static inline s32 TurnE60(u8 *a)
     }
     return 0;
 }
-
 void func_8012FE60(u8 *a)
 {
     s32 sh;
@@ -16670,7 +16664,6 @@ static inline s32 Turn468(u8 *a)
     }
     return 0;
 }
-
 void func_80130468(u8 *a)
 {
     s32 t;
@@ -17507,7 +17500,6 @@ typedef struct {
 extern u8 D_8014DAF8[];
 extern Pose203C D_801421D8[];
 extern Pose203C D_80142158[];
-
 void func_8013203C(u8 *a)
 {
     s32 i, j;
@@ -17729,7 +17721,6 @@ static inline void WakeGuard(u8 *a)
     }
     func_8004190C(a);
 }
-
 void f_UpdateTreasureHouseGuardActor(u8 *a)
 {
     VGuard v;
@@ -18313,7 +18304,6 @@ static inline void Move38A8(u8 *a)
         }
     }
 }
-
 void func_801338A8(u8 *a)
 {
     V38A8 v;
@@ -18581,7 +18571,6 @@ static inline void Wobble4564(u8 *a)
     }
     func_8013D6BC(n);
 }
-
 void func_80134564(u8 *a)
 {
     s32 n;
@@ -19276,7 +19265,6 @@ typedef struct {
     V5E7C v;
 } G5E7C;
 extern u8 *func_800310F4();
-
 void func_80135E7C(u8 *a)
 {
     V5E7C v;
@@ -19524,7 +19512,6 @@ static inline s32 Kill6848(u8 *a)
     }
     return 0;
 }
-
 void func_80136848(u8 *a)
 {
     u8 *b = P_7be1(a, 0x10);
