@@ -9051,7 +9051,335 @@ s32 f_IsPauseMenuEquipmentChoiceBlocked(s32 i)
     return 0;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_UpdatePauseMenuItemsTab);
+typedef struct {
+    s16 group;
+    s16 n;
+    s16 items[4];
+} EqG;
+typedef struct {
+    s16 n;
+    EqG g[6];
+} EqL;
+extern u16 g_ButtonsHeld;
+extern EqL D_800D1E68_c26f;
+extern u8 src_PtrItemDataType_520b[];
+void f_PlaySequencedMusic(s32 arg);
+void f_RemoveItemWithoutMessage(s32 item, s32 count);
+u8 *func_800525D0(void *owner, s32 slot);
+void f_AssignPauseMenuItemSortRanksByName();
+#define PMH18 (*(u16 *)(a + 0x18))
+static inline void Snd(s32 n, s32 v)
+{
+    f_PlaySoundEffect(n, v, 0);
+}
+
+void f_UpdatePauseMenuItemsTab(u8 *a)
+{
+    EqL *tbl = &D_800D1E68_c26f;
+    s32 item;
+    s32 chg;
+    s32 r;
+    u16 b;
+    u16 h;
+    u16 t;
+    s32 start;
+    s32 mode;
+    s32 res;
+    u8 *g4;
+    u8 *g5;
+    s32 it;
+    u8 *g3;
+
+    switch (a[1]) {
+    case 0:
+        a[0x20] = 0;
+        a[1]++;
+    case 1:
+        chg = 0;
+        item = f_GetPauseMenuItemAtCell(a, a[0x1F], a[0x1D]);
+        b = g_ButtonsPressedThisFrame;
+        if (b & 0xC00) {
+            a[1] = 5;
+            Snd(0x11, 0);
+            break;
+        }
+        if (b & 0x4000) {
+            if (item == 999) {
+                a[1] = 4;
+                Snd(0x11, 0);
+                break;
+            }
+            r = f_ResolvePauseMenuItemAction(a, item, 0);
+            if (r == 0) {
+                if ((u32)(item - 0x5F) < 2) {
+                    a[1]++;
+                    a[0x27]++;
+                } else {
+                    a[0] = 2;
+                }
+                Snd(0x11, 0);
+                break;
+            } else if (r == 1) {
+                a[0] = 2;
+                Snd(0x11, 0);
+                break;
+            } else if (r == 2) {
+                f_PlaySoundEffect(0x11, 0, 0);
+            } else if (r == 3) {
+                f_PlaySequencedMusic(1);
+            } else if (r == 4) {
+                f_PlaySoundEffect(0x12, 0, 0);
+            }
+        } else if (b & 0x2000) {
+            a[9] = 0;
+            f_ClosePauseMenuPanel(a);
+            return;
+        } else if (b & 0x8000) {
+            if (item == 999) {
+                f_PlaySoundEffect(0x14, 0, 0);
+            } else {
+                a[0x20] = 4;
+            }
+        } else if (b & 0x20) {
+            if (a[0x1D] == 1) {
+                f_PlaySoundEffect(0x12, 0, 0);
+            } else if (f_GetPauseMenuItemAtCell(a, a[0x1F], 1) < 0) {
+                f_PlaySoundEffect(0x12, 0, 0);
+            } else {
+                a[0x1D] = 1;
+                f_PlaySoundEffect(0x15, 0, 0);
+                chg = 1;
+            }
+        } else if (b & 0x80) {
+            if (a[0x1D] == 0) {
+                f_PlaySoundEffect(0x12, 0, 0);
+            } else {
+                a[0x1D] = 0;
+                f_PlaySoundEffect(0x15, 0, 0);
+                chg = 1;
+            }
+        }
+        b = g_ButtonsPressedThisFrame;
+        if (b & 0x200) {
+            if (f_PagePauseMenuItemCursorDown(a) != 0) {
+                Snd(4, 5);
+                chg = 1;
+            } else {
+                f_PlaySoundEffect(0x12, 0, 0);
+            }
+        } else if (b & 0x100) {
+            if (f_PagePauseMenuItemCursorUp(a) != 0) {
+                Snd(4, 5);
+                chg = 1;
+            } else {
+                f_PlaySoundEffect(0x12, 0, 0);
+            }
+        } else if (b & 0x40) {
+            PMH18 = 0;
+            if (f_MovePauseMenuItemCursorDown(a, 0) != 0) {
+                Snd(0x15, 0);
+                chg = 1;
+            } else {
+                f_PlaySoundEffect(0x12, 0, 0);
+            }
+        } else {
+            h = g_ButtonsHeld;
+            if (h & 0x40) {
+                t = PMH18 + 1;
+                PMH18 = t;
+                if ((s16)t >= 9 && (t & 1)) {
+                    if (f_MovePauseMenuItemCursorDown(a, 0) != 0) {
+                        Snd(0x15, 0);
+                        chg = 1;
+                    }
+                }
+            } else if (b & 0x10) {
+                PMH18 = 0;
+                r = f_MovePauseMenuItemCursorUp(a, 0);
+                if (r == 0) {
+                    f_PlaySoundEffect(0x12, 0, 0);
+                } else if (r > 0) {
+                    Snd(0x15, 0);
+                    chg = 1;
+                } else {
+                    a[9] = 0;
+                    f_ClosePauseMenuPanel(a);
+                }
+            } else if (h & 0x10) {
+                t = PMH18 + 1;
+                PMH18 = t;
+                if ((s16)t >= 9 && (t & 1)) {
+                    if (f_MovePauseMenuItemCursorUp(a, 0) > 0) {
+                        Snd(0x15, 0);
+                        chg = 1;
+                    }
+                }
+            }
+        }
+        a[0x1C] = a[0x1F] - a[0x1E];
+        item = f_GetPauseMenuItemAtCell(a, a[0x1F], a[0x1D]);
+        if (item == 999) {
+            a[0x20] = 5;
+        } else if (chg) {
+            a[0x20] = src_PtrItemDataType_520b[item * 12];
+        }
+        break;
+    case 2:
+        b = g_ButtonsPressedThisFrame;
+        if (b & 0x4000) {
+            if (f_IsPauseMenuEquipmentGroupBlocked(tbl->g[a[0x2D]].group) != 0) {
+                Snd(0x12, 0);
+                break;
+            }
+            a[1]++;
+            a[0x27]++;
+            f_PlaySoundEffect(0x11, 0, 0);
+        } else if (b & 0x2000) {
+            a[0x2D] = 0;
+            a[1]--;
+            a[0x27]--;
+            f_PlaySequencedMusic(1);
+        } else if (b & 0x10) {
+            PMH18 = 0;
+            if (a[0x2D] != 0) {
+                a[0x2D]--;
+                Snd(0x15, 0);
+                break;
+            }
+        } else {
+            h = g_ButtonsHeld;
+            if (h & 0x10) {
+                t = PMH18 + 1;
+                PMH18 = t;
+                if ((s16)t >= 7 && (t & 1)) {
+                    if (a[0x2D] != 0) {
+                        a[0x2D]--;
+                        Snd(0x15, 0);
+                        break;
+                    }
+                }
+            } else if (b & 0x40) {
+                PMH18 = 0;
+                if (a[0x2D] < tbl->n - 1) {
+                    a[0x2D]++;
+                    Snd(0x15, 0);
+                    break;
+                }
+            } else if (h & 0x40) {
+                t = PMH18 + 1;
+                PMH18 = t;
+                if ((s16)t >= 7 && (t & 1)) {
+                    if (a[0x2D] < tbl->n - 1) {
+                        a[0x2D]++;
+                        Snd(0x15, 0);
+                        break;
+                    }
+                }
+            }
+        }
+        break;
+    case 3:
+        b = g_ButtonsPressedThisFrame;
+        if (b & 0x4000) {
+            f_GetPauseMenuEquipmentGroupRange(tbl->g[a[0x2D]].group, &start);
+            if (f_IsPauseMenuEquipmentChoiceBlocked(start + tbl->g[a[0x2D]].items[a[0x2E]]) != 0) {
+                Snd(0x12, 0);
+                break;
+            }
+            f_ResolvePauseMenuEquipmentIcon(tbl->g[a[0x2D]].group, tbl->g[a[0x2D]].items[a[0x2E]], &mode,
+                                            &res);
+            g3 = src_StartMenuIndex;
+            g3[2] = 3;
+            *(u16 *)(g3 + 0x32) = mode << 8;
+            *(u16 *)(g3 + 0x32) |= res;
+            it = f_GetPauseMenuItemAtCell(a, a[0x1F], a[0x1D]);
+            g3[1] = 1;
+            g3[3] = it;
+            if ((it & 0xFF) == 0x60) {
+                f_RemoveItemWithoutMessage(0x60, 1);
+            } else if ((it & 0xFF) == 0x5F) {
+                func_800525D0(0, 0);
+            }
+            a[0] = 2;
+            Snd(0x11, 0);
+            break;
+        } else if (b & 0x2000) {
+            a[0x2E] = 0;
+            a[1]--;
+            a[0x27]--;
+            f_PlaySequencedMusic(1);
+        } else if (b & 0x10) {
+            PMH18 = 0;
+            if (a[0x2E] != 0) {
+                a[0x2E]--;
+                Snd(0x15, 0);
+                break;
+            }
+        } else {
+            h = g_ButtonsHeld;
+            if (h & 0x10) {
+                t = PMH18 + 1;
+                PMH18 = t;
+                if ((s16)t >= 7 && (t & 1)) {
+                    if (a[0x2E] != 0) {
+                        a[0x2E]--;
+                        Snd(0x15, 0);
+                        break;
+                    }
+                }
+            } else if (b & 0x40) {
+                PMH18 = 0;
+                if (a[0x2E] < tbl->g[a[0x2D]].n - 1) {
+                    a[0x2E]++;
+                    Snd(0x15, 0);
+                    break;
+                }
+            } else if (h & 0x40) {
+                t = PMH18 + 1;
+                PMH18 = t;
+                if ((s16)t >= 7 && (t & 1)) {
+                    if (a[0x2E] < tbl->g[a[0x2D]].n - 1) {
+                        a[0x2E]++;
+                        Snd(0x15, 0);
+                    }
+                }
+            }
+        }
+        break;
+    case 4:
+        g4 = src_CurrentArea;
+        g4[0x30] = 1 - g4[0x30];
+        switch (g4[0x30]) {
+        case 0:
+            f_AssignPauseMenuItemSortRanksByType(a);
+            break;
+        case 1:
+            ((void (*)())f_AssignPauseMenuItemSortRanksByName)(a);
+            break;
+        }
+        a[1] = 1;
+        break;
+    case 5:
+        g5 = src_CurrentArea;
+        g5[0x30] = 1 - g5[0x30];
+        switch (g5[0x30]) {
+        case 0:
+            f_AssignPauseMenuItemSortRanksByType(a);
+            break;
+        case 1:
+            ((void (*)())f_AssignPauseMenuItemSortRanksByName)(a);
+            break;
+        }
+        a[1] = 1;
+        item = f_GetPauseMenuItemAtCell(a, a[0x1F], a[0x1D]);
+        if (item == 999) {
+            a[0x20] = 5;
+        } else {
+            a[0x20] = src_PtrItemDataType_520b[item * 12];
+        }
+        break;
+    }
+}
 
 typedef struct { u8 b0; u8 kind; u8 b2; u8 b3; char *text; u8 pad[4]; } ItemDef_76EC;
 typedef struct { u8 pad[0x244]; u8 counts[0x100]; } Gs_76EC;
@@ -9531,7 +9859,6 @@ s32 f_MovePauseMenuHintCursorUp(u8 *a)
     return 0;
 }
 
-extern u16 g_ButtonsHeld;
 void f_UpdatePauseMenuHelpTab(u8 *a)
 {
     s32 act;
