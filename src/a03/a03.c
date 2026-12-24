@@ -2248,7 +2248,215 @@ u32 *f_DrawTrolleyMeshTriangles(u32 *f, u32 *ot, s32 n)
     return f;
 }
 
-INCLUDE_ASM("asm/a03/nonmatchings/a03", f_DrawTrolleyMeshQuads);
+typedef struct {
+    s16 x, y, z;
+    u8 u, v;
+    u8 r, g, b;
+    u8 pad[5];
+} MqVert;
+typedef struct {
+    u32 tag;
+    u32 rgb0;
+    u16 x0, y0;
+    u32 uv0;
+    u32 rgb1;
+    u16 x1, y1;
+    u32 uv1;
+    u32 rgb2;
+    u16 x2, y2;
+    u32 uv2;
+    u32 rgb3;
+    u16 x3, y3;
+    u32 uv3;
+} MqGT4;
+#define MQ_ldv3(r0)                                                                                                    \
+    __asm__ volatile("lw $12, 0x18(%0);"                                                                               \
+                     "lwc2 $0, 0x14(%0);"                                                                              \
+                     "mtc2 $12, $1;"                                                                                   \
+                     "srl $12, $12, 16;"                                                                               \
+                     "mtc2 $12, $3;"                                                                                   \
+                     "lwc2 $2, 0x1C(%0);"                                                                              \
+                     "lw $12, 0x24(%0);"                                                                               \
+                     "lwc2 $4, 0x20(%0);"                                                                              \
+                     "mtc2 $12, $5"                                                                                    \
+                     :                                                                                                 \
+                     : "r"(r0)                                                                                         \
+                     : "$12")
+#define MQ_ldv4(r0)                                                                                                    \
+    __asm__ volatile("lw $12, 0x24(%0);"                                                                               \
+                     "lwc2 $0, 0x28(%0);"                                                                              \
+                     "srl $12, $12, 16;"                                                                               \
+                     "mtc2 $12, $1"                                                                                    \
+                     :                                                                                                 \
+                     : "r"(r0)                                                                                         \
+                     : "$12")
+#define MQ_rtpt() __asm__ volatile(".word 0x4A280030")
+#define MQ_rtps() __asm__ volatile(".word 0x4A180001")
+#define MQ_avsz4() __asm__ volatile(".word 0x4B68002E")
+#define MQ_stflg(r0) __asm__ volatile("cfc2 $12, $31;" "nop;" "sw $12, 0( %0 )" : : "r"(r0) : "$12", "memory")
+#define MQ_stsxy3(r0)                                                                                                  \
+    __asm__ volatile("swc2 $12, 8( %0 );" "swc2 $13, 20( %0 );" "swc2 $14, 32( %0 )" : : "r"(r0) : "memory")
+#define MQ_st(reg, r0) __asm__ volatile("swc2 $" #reg ", 0( %0 )" : : "r"(r0) : "memory")
+#define MQ_ldrgb(v) __asm__ volatile("mtc2 %0, $6" : : "r"(v))
+#define MQ_CUE(zz, fld)                                                                                                \
+    gte_lddp(zz - 0x1D4C);                                                                                             \
+    MQ_ldrgb(p->fld);                                                                                                  \
+    gte_dpcs();                                                                                                        \
+    MQ_st(22, &p->fld);
+#define FB(o) (((u8 *)f)[o])
+#define FH(o) (*(s16 *)((u8 *)f + (o)))
+
+u32 *f_DrawTrolleyMeshQuads(u32 *f, u32 *ot, s32 n)
+{
+    s32 z[4];
+    MqVert v[4];
+    s32 *otz = (s32 *)0x1F800004;
+    MqGT4 *p = D_800BF544;
+    s32 *flg = (s32 *)0x1F800000;
+    u32 c;
+    u32 fl;
+    u32 t;
+    s32 a, b, e;
+
+    while (n-- != 0) {
+        MQ_ldv3(f);
+        c = f[0];
+        p->rgb0 = c & 0xFFF0F0F0;
+        MQ_rtpt();
+        c <<= 4;
+        c &= 0xF0F0F0;
+        p->rgb1 = c;
+        c = f[1];
+        MQ_stflg(flg);
+        fl = c >> 24;
+        if (c == 0) {
+            e = 1;
+        }
+        MQ_stsxy3(p);
+        p->rgb2 = c & 0xF0F0F0;
+        MQ_ldv4(f);
+        c <<= 4;
+        c &= 0xF0F0F0;
+        p->rgb3 = c;
+        MQ_rtps();
+        p->uv0 = f[2];
+        MQ_stflg(flg);
+        MQ_st(14, &p->x3);
+        if ((p->x0 < 320 || p->x1 < 320 || p->x2 < 320 || p->x3 < 320) &&
+            (p->y0 < 240 || p->y1 < 240 || p->y2 < 240 || p->y3 < 240)) {
+            p->uv1 = f[3];
+            MQ_st(16, &z[0]);
+            MQ_st(17, &z[1]);
+            MQ_st(18, &z[2]);
+            MQ_st(19, &z[3]);
+            t = f[4];
+            p->uv2 = t;
+            t >>= 16;
+            p->uv3 = t;
+            { s32 lo, lo2; lo = z[1]; if (z[0] < lo) lo = z[0];
+            lo2 = z[3]; if (z[2] < lo2) lo2 = z[2]; if (lo2 < lo) lo = lo2; }
+            a = z[1];
+            if (a < z[0]) {
+                a = z[0];
+            }
+            b = z[3];
+            if (b < z[2]) {
+                b = z[2];
+            }
+            if (b < a) {
+                b = a;
+            }
+            if (b >= 900) {
+                if (fl & 1) {
+                    if (b < 0xDAC) {
+                        v[0].x = FH(0x14);
+                        v[0].y = FH(0x16);
+                        v[0].z = FH(0x18);
+                        v[0].u = FB(8);
+                        v[0].v = FB(9);
+                        v[0].r = FB(0) & 0xF0;
+                        v[0].g = FB(1) & 0xF0;
+                        v[0].b = FB(2) & 0xF0;
+                        v[1].x = FH(0x1C);
+                        v[1].y = FH(0x1E);
+                        v[1].z = FH(0x1A);
+                        v[1].u = FB(0xC);
+                        v[1].v = FB(0xD);
+                        v[1].r = FB(0) << 4;
+                        v[1].g = FB(1) << 4;
+                        v[1].b = FB(2) << 4;
+                        v[2].x = FH(0x20);
+                        v[2].y = FH(0x22);
+                        v[2].z = FH(0x24);
+                        v[2].u = FB(0x10);
+                        v[2].v = FB(0x11);
+                        v[2].r = FB(4) & 0xF0;
+                        v[2].g = FB(5) & 0xF0;
+                        v[2].b = FB(6) & 0xF0;
+                        v[3].x = FH(0x28);
+                        v[3].y = FH(0x2A);
+                        v[3].z = FH(0x26);
+                        v[3].u = FB(0x12);
+                        v[3].v = FB(0x13);
+                        v[3].r = FB(4) << 4;
+                        v[3].g = FB(5) << 4;
+                        v[3].b = FB(6) << 4;
+                        p = (MqGT4 *)f_DrawSubdividedTrolleyTexturedQuad(f, p, 2, &v[0], &v[1], &v[2], &v[3]);
+                    } else if (b < 0x157C) {
+                        p = (MqGT4 *)f_SubdivideProjectedTrolleyQuad(f, p, &z[0], 0);
+                    } else {
+                        MQ_avsz4();
+                        MQ_st(7, otz);
+                        e = *otz >> 10;
+                        *otz = (*otz >> e) + (e << 9);
+                        if ((u32)(*otz - 4) >= 0x7FC) {
+                            *otz = -1;
+                        }
+                        if (*otz < 0x800) {
+                            if (*otz >= 0x601) {
+                                MQ_CUE(z[0], rgb0)
+                                MQ_CUE(z[1], rgb1)
+                                MQ_CUE(z[2], rgb2)
+                                MQ_CUE(z[3], rgb3)
+                            }
+                            do { u32 *o2 = ot + *otz; p->tag = *o2 | 0x0C000000; *o2 = (u32)p; } while (0);
+ p++;
+                        }
+                    }
+                } else if (b < 0xDAC) {
+                    p = (MqGT4 *)f_SubdivideProjectedTrolleyQuad(f, p, &z[0], 1);
+                } else {
+                    MQ_avsz4();
+                    MQ_st(7, otz);
+                    e = *otz >> 10;
+                    *otz = (*otz >> e) + (e << 9);
+                    if ((u32)(*otz - 4) >= 0x7FC) {
+                        *otz = -1;
+                    }
+                    if (*otz < 0x800) {
+ if (*otz >= 5) {
+                        *otz += 0x5A;
+                        if (*otz >= 0x800) {
+                            *otz = 0x7FF;
+                        }
+                        if (*otz >= 0x601) {
+                            MQ_CUE(z[0], rgb0)
+                            MQ_CUE(z[1], rgb1)
+                            MQ_CUE(z[2], rgb2)
+                            MQ_CUE(z[3], rgb3)
+                        }
+                        do { u32 *o2 = ot + *otz; p->tag = *o2 | 0x0C000000; *o2 = (u32)p; } while (0);
+ p++;
+                    }
+                    }
+                }
+            }
+        }
+        f += 11;
+    }
+    D_800BF544 = p;
+    return f;
+}
 
 #define gte_SetRotMatrix(r0) __asm__ volatile("lw	$12, 0( %0 );" "lw	$13, 4( %0 );" "ctc2	$12, $0;" "ctc2	$13, $1;" "lw	$12, 8( %0 );" "lw	$13, 12( %0 );" "lw	$14, 16( %0 );" "ctc2	$12, $2;" "ctc2	$13, $3;" "ctc2	$14, $4" : : "r"(r0) : "$12", "$13", "$14")
 #define gte_SetTransMatrix(r0) __asm__ volatile("lw	$12, 20( %0 );" "lw	$13, 24( %0 );" "ctc2	$12, $5;" "lw	$14, 28( %0 );" "ctc2	$13, $6;" "ctc2	$14, $7" : : "r"(r0) : "$12", "$13", "$14")
