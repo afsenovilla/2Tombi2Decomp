@@ -111,8 +111,9 @@ jobs:
         run: QT_QPA_PLATFORM=offscreen python tools/test_port_launcher.py
       - name: Launcher
         run: |
+          HID=(); for m in __future__ argparse ast enum functools inspect keyword operator pathlib re tempfile textwrap types typing zipfile; do HID+=(--hidden-import $m); done
           pyinstaller --onefile --windowed --name tomba2-launcher --distpath build/linux --workpath build/pyi --specpath build \
-            --paths tools --add-data "../port/fonts:fonts" --add-data "../VERSION:." --exclude-module tkinter --exclude-module _tkinter \
+            --paths tools --add-data "../port/fonts:fonts" --add-data "../VERSION:." "${HID[@]}" --exclude-module tkinter --exclude-module _tkinter \
             --exclude-module PySide6.QtNetwork --exclude-module PySide6.QtQml --exclude-module PySide6.QtQuick \
             --exclude-module PySide6.QtOpenGL tools/port_launcher.py
       - name: Start it
