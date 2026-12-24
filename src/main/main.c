@@ -11011,7 +11011,200 @@ void f_DrawPauseMenuPigBagStatus(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_DrawPauseMenuStatusTab);
+typedef struct {
+    u8 b0;
+    u8 b1;
+    s16 h2;
+} StCol;
+typedef struct {
+    s16 x;
+    s16 y;
+    s16 w;
+    s16 h;
+} StRect;
+typedef struct {
+    u8 b0;
+    u8 pad;
+    u16 x;
+    u16 w;
+    s16 idx;
+} StEnt;
+extern StEnt D_800A27C4[];
+extern char D_80010688[];
+extern char D_80010690[];
+extern char str_str_AP[];
+extern char *D_800A3A90[];
+extern char *D_800A3A84;
+extern char *D_800A3A98;
+extern char *D_800A3A9C;
+extern void *D_80017678;
+extern void *D_80017418;
+extern void *D_8001741C;
+extern void *D_80017420;
+extern void *D_80017674;
+extern void *D_80017788;
+extern void *D_80017414;
+extern s16 D_800A24F4[];
+extern u8 src_PigBagsStatusAmount;
+extern s16 D_800A27F4[];
+void *f_GetAreaDisplayName(s32 i);
+u8 *f_GetWarpSectionDisplayName(s32 a, s32 b);
+void f_DrawTallMenuText(s16 x, s32 y, s16 c, s32 d, s32 e);
+#define SA src_CurrentArea
+#define RES (*(void **)(a + 4))
+#define ST_SPRITE ((void (*)())f_DrawUiSpriteResource)
+#define ST_MARKER ((void (*)())f_DrawPauseMenuEquippedMarker)
+#define ST_SMALL ((void (*)())f_DrawSmallMenuText)
+#define ST_TALL ((void (*)())f_DrawTallMenuText)
+#define ST_ENTRY ((void (*)())f_DrawPauseMenuItemEntry)
+#define ST_FORMAT ((s32 (*)())f_FormatIntegerText)
+
+void f_DrawPauseMenuStatusTab(u8 *a)
+{
+    StCol col;
+    StRect rect;
+    char buf[16];
+    s32 found = 0;
+    s32 i;
+    StEnt *e;
+    s32 x;
+    s32 y;
+    s32 layer;
+    s16 cB;
+    s16 cC;
+    s16 cE;
+    s32 c1;
+    s16 d;
+    u8 bx;
+    u8 by;
+    u8 *pB;
+    u8 *pC;
+    u8 *pD;
+    u8 *pE;
+    s32 any;
+    s16 k;
+
+    bx = a[0xE];
+    by = a[0x12];
+    layer = a[0x16];
+    col.h2 = 0;
+    rect.h = 0;
+    x = (s8)bx;
+    y = (s8)by;
+    col.b1 = layer;
+    rect.y = y + 0xC;
+    for (i = 0; i < 6; i++) {
+        e = &D_800A27C4[i];
+        if ((u32)i >= 2 || a[8] == 2) {
+            col.b0 = e->b0;
+            rect.x = e->x + x;
+            rect.w = e->w;
+            f_DrawPackedUiQuadFrame(&rect, D_80017334_ae99[e->idx], RES, &col);
+        }
+    }
+    if (a[8] != 2) {
+        return;
+    }
+    func_80025934(D_800ED058_93c7, 1, cB = layer);
+    pB = src_CurrentArea;
+    if (pB[0x12] != 0) {
+        ST_SMALL(0x30, 0x6A, 0, D_80010688, cB);
+        found = 1;
+    }
+    if (pB[0xAE] != 0xFF && pB[0xC] >= 9) {
+        ST_FORMAT(pB[0xC] - pB[0xD], buf);
+        found = 1;
+        ST_TALL(0x26, 0x66, 0, buf, cB);
+    }
+    if (found) {
+        ST_SPRITE(RES, 0x1C, 0x6C, layer, 0xD2);
+    }
+    ST_TALL(0x14, 0x7C, 0, str_str_AP, cC = layer);
+    pC = src_CurrentArea;
+    ST_TALL((s16)(0x68 - ST_FORMAT(*(s32 *)(pC + 4), buf) * 8), 0x7C, 0, buf, cC);
+    ST_SMALL(0x50, 0x30, 0, D_800A3A90[0], cC);
+    ST_SMALL(0x50, 0x38, 0, f_GetAreaDisplayName(SA[0]), cC);
+    ST_SMALL(0x50, 0x50, 0, D_800A3A90[1], cC);
+    ST_SMALL(0x50, 0x58, 0, f_GetWarpSectionDisplayName(SA[0], pC[1]), cC);
+    ST_SMALL(0xC8, 0x30, 0, D_800A3A90[4], cC);
+    any = 0;
+    col.b0 = 0;
+    col.h2 = 0;
+    rect.x = x + 0xD4;
+    rect.y = y + 0x44;
+    rect.w = 0;
+    rect.h = 0;
+    if (pC[0x11] & 8) {
+        f_DrawPackedUiQuadFrame(&rect, D_80017678, RES, &col);
+        any = 1;
+        rect.x += 0x14;
+    }
+    if (pC[0x11] & 2) {
+        f_DrawPackedUiQuadFrame(&rect, D_80017418, RES, &col);
+        any = 1;
+        rect.x += 0x14;
+    }
+    if (pC[0x11] & 1) {
+        f_DrawPackedUiQuadFrame(&rect, D_8001741C, RES, &col);
+        any = 1;
+        rect.x += 0x14;
+    }
+    if (pC[0x11] & 4) {
+        f_DrawPackedUiQuadFrame(&rect, D_80017420, RES, &col);
+        any = 1;
+        rect.x += 0x14;
+    }
+    if (*(u16 *)(pC + 0x2E) & 0x200) {
+        f_DrawPackedUiQuadFrame(&rect, D_80017674, RES, &col);
+        any = 1;
+        rect.x += 0x14;
+    }
+    if (*(s32 *)(pC + 0x10) & 0x3000) {
+        f_DrawPackedUiQuadFrame(&rect, D_80017788, RES, &col);
+        any = 1;
+        rect.x += 0x14;
+    }
+    if (!any) {
+        f_DrawPackedUiQuadFrame(&rect, D_80017414, RES, &col);
+        ST_SMALL(0xE8, 0x3C, 0, D_800A3A90[5], cC);
+    }
+    ST_SMALL(0xC8, 0x58, 0, D_800A3A90[11], cC);
+    c1 = cC + 1;
+    ST_SPRITE(RES, 0xD0, 0x6A, c1, D_800A24F4[pC[0x1C]]);
+    ST_MARKER(a, 0xD8, 0x66, cC);
+    ST_ENTRY(a, pC[0x1C], 0xDC, 0x66, 4, cC);
+    ST_SPRITE(RES, 0xD0, 0x7E, c1, D_800A24F4[pC[0x1D] + 0xA]);
+    ST_MARKER(a, 0xD8, 0x7A, cC);
+    ST_ENTRY(a, pC[0x1D] + 0xA, 0xDC, 0x7A, 4, cC);
+    if (pC[0x1F] != 0 && pC[0x1F] != 0x6C) {
+        ST_SPRITE(RES, 0xD0, 0x92, c1, D_800A24F4[pC[0x1F]]);
+        ST_ENTRY(a, pC[0x1F], 0xDC, 0x8E, 4, cC);
+        ST_MARKER(a, 0xD8, 0x8E, cC);
+    }
+    pD = src_CurrentArea;
+    if (pD[0x1E] != 0) {
+        k = D_800A24F4[pD[0x1E]];
+        ST_SPRITE(RES, 0xD0, 0xA6, (d = layer) + 1, k);
+        k = 2;
+        if (src_PtrItemDataType_520b[pD[0x1E] * 12] == 2) {
+            k = 3;
+        }
+        ST_ENTRY(a, pD[0x1E], 0xDC, 0xA2, k, d);
+        ST_MARKER(a, 0xD8, 0xA2, d);
+    }
+    if (src_PigBagsStatusAmount != 0) {
+        ST_SMALL(0x70, 0x70, 0, D_800A3A9C, layer);
+        f_DrawPauseMenuPigBagStatus(a);
+    } else {
+        ST_SMALL(0x70, 0x70, 0, D_800A3A98, layer);
+    }
+    ST_SMALL(0x14, 0x98, 0, D_800A3A84, cE = layer);
+    ST_SMALL(0x44, 0xA4, 0, D_80010690, cE);
+    pE = src_CurrentArea;
+    ST_SMALL((s16)(0x44 - ST_FORMAT(*(s16 *)(pE + 0x3A), buf) * 8), 0xA4, 0, buf, cE);
+    ST_SMALL((s16)(0x64 - ST_FORMAT(*(s16 *)(pE + 0x38), buf) * 8), 0xA4, 0, buf, cE);
+    f_DrawPauseMenuControlLegend(a, D_800A27F4, cE + 7);
+}
 
 extern u8 D_800E806E;
 extern u8 D_800BF843;
