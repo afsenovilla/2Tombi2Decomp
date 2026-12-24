@@ -14659,7 +14659,233 @@ void func_80129AF8(s32 xy0, s32 xy1, s32 col, s32 otz) {
     D_800BF544_37fb += sizeof(DrMode);
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", f_UpdateLaughingCryingDoorTriggerActor);
+extern s32 D_800ECFD0;
+extern u8 D_80148034[];
+static inline void ClampOtz_blue(s32 *z)
+{
+    *z = (*z >> (*z >> 10)) + ((*z >> 10) << 9);
+    if ((u32)(*z - 4) >= 0x7FC) {
+        *z = -1;
+    }
+}
+/* func_8012A384, inlined */
+static inline void Land_a384(u8 *a)
+{
+    if (a[0x5E] == 0) {
+        a[0x2A] = 0;
+        func_80041194(a, *(s16 *)(a + 0x86) - *(s16 *)(a + 0x84), 0, 0);
+        return;
+    }
+    func_8004766C(a);
+    func_80049760(a);
+    *(s16 *)(a + 0x60) = D_1F8001A0;
+    *(s16 *)(a + 0x62) = D_1F8001A2;
+    *(s16 *)(a + 0x56) = *(s16 *)(a + 0x60);
+    ((void (*)(void *))func_8011AD34)(a);
+}
+/* func_8012A410, inlined */
+static inline void Anim_a410(u8 *a)
+{
+    if (a[3] == 0) {
+        func_80051B04(*(void **)(a + 0xC0), 0xC, 7);
+        func_80077C40(a, D_8014E4D4, 0);
+    } else if (a[3] == 1) {
+        func_80051B04(*(void **)(a + 0xC0), 0xC, 9);
+        func_80077C40(a, D_8014E4D4, 4);
+    } else {
+        func_80051B04(*(void **)(a + 0xC0), 0xC, 8);
+        func_80077C40(a, D_8014E4D4, 1);
+    }
+}
+/* func_8012A4B0, inlined */
+static inline void Event_a4b0(u8 *a)
+{
+    if (a[3] == 0) {
+        func_80058304(D_800E7E80, 0xA);
+    } else if (a[3] == 1) {
+        func_80040B48(0x56);
+        func_80058304(D_800E7E80, 0xD);
+    } else {
+        func_80040B48(0x57);
+        func_80058304(D_800E7E80, 0xE);
+    }
+    a[4] = 4;
+    a[5] = 0;
+    a[0] = 2;
+    func_800315D4(a + 0x2C);
+}
+
+void f_UpdateLaughingCryingDoorTriggerActor(u8 *a)
+{
+    s16 v[3];
+
+    switch (a[4]) {
+    case 0:
+        {
+            s32 r;
+            s32 g;
+            H(a, 0x7E) = a[3] & 0xF;
+            a[3] >>= 4;
+            H(a, 0x7C) = a[3];
+            a[0x5E] = D_80148034[H(a, 0x7E)];
+            if (a[3] == 0) {
+                r = func_80051B70(a, 0xC, 7);
+            } else if (a[3] == 1) {
+                r = func_80051B70(a, 0xC, 9);
+            } else {
+                r = func_80051B70(a, 0xC, 8);
+            }
+            if (r != 0) {
+                break;
+            }
+            g = D_800ECFD0;
+            a[0] = 1;
+            H(a, 0x80) = 0x64;
+            H(a, 0x82) = 0xC8;
+            H(a, 0x86) = 0xAA;
+            H(a, 0x84) = 0;
+            a[0x2B] = 0;
+            *(s32 *)(a + 0x3C) = g;
+            a[4]++;
+            Anim_a410(a);
+            Land_a384(a);
+            a[0x18] = 0;
+            H(a, 0x64) = U(a, 0x2E);
+            H(a, 0x66) = U(a, 0x32);
+            H(a, 0x68) = U(a, 0x36);
+            H(a, 0x6E) = U(a, 0x32) - 0x2BC;
+        }
+        break;
+    case 1:
+        if (func_8007778C(a) == 0) {
+            break;
+        }
+        if ((D_800E7FF4 & 4) && D_1F80027A != 0) {
+            if (a[0x5E] == 0) {
+                break;
+            }
+            {
+                s32 ox;
+                s32 oy;
+                s32 oz;
+                u8 *m = D_1F8000F8_89f4;
+                H(a, 0x6C) = U(a, 0x64);
+                H(a, 0x70) = U(a, 0x68);
+                func_80084660(m);
+                func_80084690(m);
+                v[0] = U(a, 0x2E);
+                v[1] = U(a, 0x32);
+                v[2] = U(a, 0x36);
+                oz = func_8003F7A0(v, &ox);
+                func_8003F7A0(a + 0x6C, &oy);
+                ClampOtz_blue(&oz);
+                if (oz > 0) {
+                    if (a[3] == 2) {
+                        func_80129AF8(ox, oy, 0xFF0040, oz);
+                    } else {
+                        func_80129AF8(ox, oy, 0xFF, oz);
+                    }
+                }
+            }
+        } else {
+            switch (a[3]) {
+            case 0:
+                break;
+            case 1:
+                func_80129218(a);
+                break;
+            case 2:
+                func_8012945C(a);
+                break;
+            }
+            a[0x18] = func_80076D68(a);
+            func_800518FC(a);
+            if (a[0x5E] == 0) {
+                break;
+            }
+            {
+                s32 ox;
+                s32 oy;
+                s32 oz;
+                u8 *m = D_1F8000F8_89f4;
+                H(a, 0x6C) = U(a, 0x64);
+                H(a, 0x70) = U(a, 0x68);
+                func_80084660(m);
+                func_80084690(m);
+                v[0] = U(a, 0x2E);
+                v[1] = U(a, 0x32);
+                v[2] = U(a, 0x36);
+                oz = func_8003F7A0(v, &ox);
+                func_8003F7A0(a + 0x6C, &oy);
+                ClampOtz_blue(&oz);
+                if (oz > 0) {
+                    if (a[3] == 2) {
+                        func_80129AF8(ox, oy, 0xFF0040, oz);
+                    } else {
+                        func_80129AF8(ox, oy, 0xFF, oz);
+                    }
+                }
+            }
+        }
+        break;
+    case 2:
+        switch (a[5]) {
+        case 0:
+        case 4:
+        case 5:
+        case 6:
+            func_801296A0(a);
+            break;
+        case 1:
+            if (a[6] == 0) {
+                a[6] = 1;
+            }
+            break;
+        case 2:
+            a[5] = 3;
+            break;
+        case 3:
+            Event_a4b0(a);
+            break;
+        }
+        func_8007778C(a);
+        func_80076D68(a);
+        func_800518FC(a);
+        if (a[0x5E] == 0) {
+            break;
+        }
+        {
+            s32 ox;
+            s32 oy;
+            s32 oz;
+            u8 *m = D_1F8000F8_89f4;
+            H(a, 0x6C) = U(a, 0x64);
+            H(a, 0x70) = U(a, 0x68);
+            func_80084660(m);
+            func_80084690(m);
+            v[0] = U(a, 0x2E);
+            v[1] = U(a, 0x32);
+            v[2] = U(a, 0x36);
+            oz = func_8003F7A0(v, &ox);
+            func_8003F7A0(a + 0x6C, &oy);
+            ClampOtz_blue(&oz);
+            if (oz > 0) {
+                if (a[3] == 2) {
+                    func_80129AF8(ox, oy, 0xFF0040, oz);
+                } else {
+                    func_80129AF8(ox, oy, 0xFF, oz);
+                }
+            }
+        }
+        break;
+    case 3:
+        func_8007A624(a);
+        break;
+    case 4:
+        func_80129858(a);
+        break;
+    }
+}
 
 s32 func_8012A2B8(u8 *a)
 {
@@ -14734,12 +14960,6 @@ void func_8012A548(void *arg0) {
     }
 }
 
-static inline void ClampOtz_blue(s32 *z) {
-    *z = (*z >> (*z >> 10)) + ((*z >> 10) << 9);
-    if ((u32)(*z - 4) >= 0x7FC) {
-        *z = -1;
-    }
-}
 void f_UpdateMoreBlueQuestPickup(u8 *a) {
     s16 v[3];
 
