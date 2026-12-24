@@ -1577,3 +1577,33 @@ Two Fable agents: 3 big functions (~7.6 KB), 94.5 -> 94.8 % of the bytes. Port: 
   replace it with a K&R prototype first.
 - a0c func_80111E1C / func_80111964: splat says "Handwritten function" (t6-t8, lwc2 / ctc2): `// ASM by design`
   candidates.
+
+## Round 48 forms (2026-12-24)
+
+Two Fable agents: 8 functions (~8 KB), 94.8 -> 95.0 % of the bytes. Port: 200 frames OK, 6000 frames `--no-kuseg`
+with only the allowed sites.
+- The three pause-menu tabs (main f_DrawPauseMenuStatusTab / EventsTab / ItemsTab) matched once f_DrawPackedUiQuadFrame
+  was in. Pitfall: their callees have narrow prototypes in main.c (f_DrawSmallMenuText, f_DrawUiSpriteResource,
+  f_DrawPauseMenuEquippedMarker, f_DrawPauseMenuItemEntry, the scroll arrows, func_80037894; f_FormatIntegerText
+  returns u8): a scratch matched with K&R declarations links DIFF after install although ccheck and `--no-protos` say
+  OK. Declare the real prototypes and call through `#define X ((void (*)())f)`.
+- Global-alloc priority is `refs * floor_log2(refs) / live`, refs counted at flow with `loop_depth` per reference:
+  `do { } while (0)` wraps raise refs selectively; a loop counter shared by four loops reaches 32 refs and wins s1;
+  statements duplicated in both arms add refs and are cross-jumped away later.
+- cse follows a taken branch only when a BARRIER sits directly before the target label: `do { goto end; } while (0);`
+  right before an else label stops the else arm reusing a constant register (no code emitted).
+- `move aN,sM` for a constant argument is post-reload CSE; jump2 treats `move a1,s4` and `li a1,1` as equal through
+  REG_EQUAL notes and merges tails that look different.
+- `lui` of a scratchpad read in a delay slot: `extern s32 D_1F800080;` (separate `high` insn); the cast literal
+  `*(s32 *)0x1F800080` gives an adjacent `lui; lw` pair. Both forms coexist between sibling functions.
+- Outer-loop shift giv `y << 16`: reduced only when the inner `(s16)y` uses are not hoisted; the giv increment goes
+  next to the biv (`for (; i < 7; y += 0x14, i++)`).
+- A spilled address re-materialised as `lui t0; addiu t0`: read the first use through a short-lived second pseudo.
+- GTE: inline_c.h `_b` macros keep placeholder words; define local macros with the real command words (`.word
+  0x4A180001` rtps, `.word 0x4B68002E` avsz4) when retail fills the nop slots. a0e func_80110CA4 / func_80111FD8 are
+  compiled C (matched), not ASM by design; a0c func_80111964 / func_80111E1C likely the same.
+- Two loops sharing a variable double its loop-movable savings: one variable per loop (or share it, to get retail's).
+- Struct-member stores and scalar derefs do not alias in gcc 2.8 (reordered); cast-style accesses keep source order.
+- regs_someone_prefers: a higher-priority pseudo avoids hard registers preferred by lower-priority conflicting
+  pseudos (`-dg`, x.i.greg).
+- tools/prio.py's variable-name column is sometimes shifted by one row: trust the refs / live / register columns.

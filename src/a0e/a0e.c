@@ -3840,7 +3840,6 @@ extern MX_ca4 D_1F800000;
 extern u8 D_1F8000F8[];
 extern void *D_800BF544;
 extern u32 *D_800ED8C8;
-
 void func_80110CA4(u8 *a) {
     SV_ca4 v0;
     SV_ca4 v1;
@@ -4360,7 +4359,6 @@ typedef struct {
     s16 vx, vy, vz, pad;
 } SV_fd8;
 extern s32 D_1F800084[];
-
 void func_80111FD8(u8 *a) {
     u8 *b = a;
     SV_fd8 pad[4];

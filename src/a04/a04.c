@@ -16504,7 +16504,6 @@ s32 func_8012CA80(void *arg0) {
 }
 
 typedef struct { u8 pad[0x6C]; s16 h6C; } TS6C;
-
 void func_8012CB18(u8 *a) {
     s32 v;
     s16 lo;

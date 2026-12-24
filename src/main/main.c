@@ -9334,7 +9334,6 @@ ok:
 s32 f_FindConfiguredItemUseTarget(s32 idx);
 u8 *f_SpawnBackEquipmentProxyActor(void *owner, u8 item, s16 clut);
 void f_AddItemWithoutMessage();
-
 s32 f_TryUseQuestItemOnConfiguredTarget(s32 a0, s32 a1, s32 a2, s32 a3) {
     s32 r;
     u8 *p;
@@ -9373,7 +9372,6 @@ extern u8 src_UsingItem;
 extern u8 D_80111ECC[];
 s32 f_FindConfiguredItemUseTarget(s32 idx);
 u8 *f_SpawnBackEquipmentProxyActor(void *owner, u8 item, s16 clut);
-
 s32 f_TryUseQuestItemOnArea1Target(s32 a0, s32 a1, s32 a2) {
     s32 r;
     u8 *p;
@@ -10874,7 +10872,6 @@ void f_DrawPackedUiQuadFrame();
 #define IT_UP ((void (*)())f_DrawPauseMenuScrollUpArrow)
 #define IT_DOWN ((void (*)())f_DrawPauseMenuScrollDownArrow)
 #define IT_SEP ((void (*)())func_80037894)
-
 void f_DrawPauseMenuItemsTab(u8 *a)
 {
     struct { u8 a, b; s16 h; } q;
@@ -11233,7 +11230,6 @@ void f_DrawPackedUiQuadFrame();
 #define EV_DOWN ((void (*)())f_DrawPauseMenuScrollDownArrow)
 #define EV_SMALL ((void (*)())f_DrawSmallMenuText)
 #define EV_FORMAT ((s32 (*)())f_FormatIntegerText)
-
 void f_DrawPauseMenuEventsTab(u8 *a)
 {
     StCol col;
@@ -11467,7 +11463,6 @@ void f_DrawTallMenuText(s16 x, s32 y, s16 c, s32 d, s32 e);
 #define ST_TALL ((void (*)())f_DrawTallMenuText)
 #define ST_ENTRY ((void (*)())f_DrawPauseMenuItemEntry)
 #define ST_FORMAT ((s32 (*)())f_FormatIntegerText)
-
 void f_DrawPauseMenuStatusTab(u8 *a)
 {
     StCol col;

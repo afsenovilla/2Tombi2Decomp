@@ -3,6 +3,17 @@
 Update this file whenever something lands or a task is decided. Newest first.
 The step-by-step plan is docs/ROADMAP.md (tick its boxes as steps land).
 
+## 2026-12-24 (6): forty-eighth round (2 Fable agents)
+
+8 functions (~8 KB): main 5 (f_DrawPauseMenuStatusTab, f_DrawPauseMenuEventsTab, f_DrawPauseMenuItemsTab,
+f_TryUseQuestItemOnConfiguredTarget, f_TryUseQuestItemOnArea1Target), a04 func_8012CB18, a0e 2 (func_80110CA4 0x778,
+func_80111FD8, GTE drawers in C). 6826 / 7010 functions, 95.0 % of the bytes; clean full build 29 / 29 twice, all 8
+commits link (the container restarted after the agents finished); port 200 frames OK and 6000 frames `--no-kuseg` with
+only the allowed sites. Near misses: a08 func_8012EEC8 1 word; main func_8004EB94 1 extra (loop constants hoisted),
+func_8006DCF4 3, func_80030264 9; a05 func_801316C4 2; a00 f_HandleA00InteriorSceneEffectActor 5; a07
+f_UpdateCircusThrownQuestObject 5; a0k func_8011562C 210 (registers only; func_80114F1C is its GT3 sibling).
+Recipes: AGENTS.md "Round 48 forms".
+
 ## 2026-12-24 (5): forty-seventh round (2 Fable agents)
 
 3 functions (~7.6 KB): main f_DrawPackedUiQuadFrame (0x524, unblocks the pause-menu tabs), a0d
