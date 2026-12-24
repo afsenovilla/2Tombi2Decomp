@@ -10784,7 +10784,162 @@ void f_DrawPauseMenuEquipmentChoices(u8 *a, s32 b)
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_DrawPauseMenuItemsTab);
+typedef struct { u8 a; u8 pad; u16 x; u16 y; u16 w; s16 res; } TabE;
+typedef struct { s32 f0; void *f4; } PMt;
+extern TabE D_800A2644[];
+extern s16 D_800A24F4[];
+extern s32 D_800A3A68_b989[];
+extern s16 D_800A2680[];
+void f_DrawPackedUiQuadFrame();
+#define IT_ENTRY ((void (*)())f_DrawPauseMenuItemEntry)
+#define IT_SPRITE ((void (*)())f_DrawUiSpriteResource)
+#define IT_MARKER ((void (*)())f_DrawPauseMenuEquippedMarker)
+#define IT_SMALL ((void (*)())f_DrawSmallMenuText)
+#define IT_UP ((void (*)())f_DrawPauseMenuScrollUpArrow)
+#define IT_DOWN ((void (*)())f_DrawPauseMenuScrollDownArrow)
+#define IT_SEP ((void (*)())func_80037894)
+
+void f_DrawPauseMenuItemsTab(u8 *a)
+{
+    struct { u8 a, b; s16 h; } q;
+    struct { s16 x, y, w, h; } r;
+    u16 dv;
+    s16 d1, d2;
+    s32 i, j;
+    s32 id;
+    s32 y;
+    s32 c;
+    s32 half;
+    s32 ox, oy;
+    u8 t1, t2;
+    ItemDef *it;
+
+    t1 = a[0xC];
+    t2 = a[0x10];
+    dv = a[0x14];
+    q.h = 0;
+    r.h = 0;
+    ox = (s8)t1;
+    oy = (s8)t2;
+    q.b = dv + 7;
+    for (i = 2; i < 6; i++) {
+        q.a = D_800A2644[i].a;
+        r.x = D_800A2644[i].x + ox;
+        r.y = D_800A2644[i].y + oy;
+        r.w = D_800A2644[i].w;
+        f_DrawPackedUiQuadFrame(&r, D_80017334_ae99[D_800A2644[i].res], *(void **)(a + 4), &q);
+    }
+    if (a[8] != 0) {
+        return;
+    }
+    if (a[9] == 0) {
+        q.b = dv;
+        i = 0;
+        while (1) {
+            q.a = D_800A2644[i].a;
+            r.x = D_800A2644[i].x + ox;
+            r.y = D_800A2644[i].y + oy;
+            r.w = D_800A2644[i].w;
+            f_DrawPackedUiQuadFrame(&r, D_80017334_ae99[D_800A2644[i].res], *(void **)(a + 4), &q);
+            i++;
+            if (i >= 2) {
+                break;
+            }
+        }
+    } else {
+        id = f_GetPauseMenuItemAtCell(a, a[0x1F], a[0x1D]);
+        if (id != 0x3E7 && src_PtrItemDataType[id].type == 0) {
+            y = a[0x1C] * 20 + 0x35;
+        } else {
+            y = a[0x1C] * 20 + 0x39;
+        }
+        c = (a[0x1D] == 0) ? 0x54 : 0xE4;
+        q.a = 0;
+        q.h = 0;
+        r.x = c;
+        r.y = y;
+        q.b = dv;
+        *(s32 *)&r.w = 0;
+        f_DrawPackedUiQuadFrame(&r, D_800174C8, ((PMt *)a)->f4, &q);
+    }
+    if (a[0x27] != 0) {
+        f_DrawPauseMenuEquipmentGroups(a, 0x14);
+    }
+    if (a[0x27] == 2) {
+        f_DrawPauseMenuEquipmentChoices(a, 0x14);
+    }
+    y = 0x30;
+    half = (a[0x24] + 1) >> 1;
+    d1 = dv;
+    for (i = 0; i < 7; i++, y += 0x14) {
+        if (i >= half - a[0x1E]) {
+            break;
+        }
+        for (j = 0; j < 2; j++) {
+            id = f_GetPauseMenuItemAtCell(a, i + a[0x1E], j);
+            if (id < 0 || id == 0x3E7) {
+                break;
+            }
+            {
+                it = &src_PtrItemDataType[id];
+                if (it->type == 0) {
+                    c = (f_ResolvePauseMenuEquipmentAction(a, id, 1) == 0) ? 4 : 8;
+                    IT_ENTRY(a, (s16)id, (s16)j, (s16)y, c, d1 + 3);
+                    c = (j == 0) ? 0x1B : 0xAB;
+                    IT_SPRITE(*(void **)(a + 4), c, y + 4, d1 + 4, D_800A24F4[id]);
+                    if ((it->b1 == 0 && id == src_CurrentArea[0x1C]) || (it->b1 == 1 && id == src_CurrentArea[0x1D] + 0xA) || (it->b1 == 2 && id == src_CurrentArea[0x1F])) {
+                        c = (j == 0) ? 0x24 : 0xB4;
+                        IT_MARKER(a, c, y, d1 + 3);
+                    }
+                }
+            }
+        }
+    }
+    if (half < a[0x1E] + 7 && ((a[0x24] + 1) >> 1) >= a[0x1E]) {
+        IT_SEP(a, (s16)(y - 4), dv);
+        y += 4;
+    } else {
+        y += 4;
+    }
+    d2 = dv;
+    for (; i < 7; y += 0x14, i++) {
+        if (i >= a[0x22]) {
+            break;
+        }
+        for (j = 0; j < 2; j++) {
+            id = f_GetPauseMenuItemAtCell(a, i + a[0x1E], j);
+            if (id < 0) {
+                break;
+            }
+            {
+                if (id == 0x3E7) {
+                    c = (j == 0) ? 0x2C : 0xBC;
+                    IT_SMALL((s16)c, (s16)y, 1, D_800A3A68_b989[4], d2);
+                    break;
+                }
+                if (src_PtrItemDataType[id].type == 1) {
+                    c = (f_ResolvePauseMenuItemAction(a, id, 1) == 0) ? 2 : 5;
+                } else {
+                    c = 3;
+                }
+                IT_ENTRY(a, (s16)id, (s16)j, (s16)y, c, d2 + 3);
+                c = (j == 0) ? 0x1B : 0xAB;
+                IT_SPRITE(*(void **)(a + 4), c, y + 4, d2 + 4, D_800A24F4[id]);
+                if ((src_PtrItemDataType[id].b1 == 3 && id == src_CurrentArea[0x1E]) || (id == 0x58 && src_CurrentArea[0x5E5] != 0)) {
+                    c = (j == 0) ? 0x24 : 0xB4;
+                    IT_MARKER(a, (s16)c, y, d2 + 3);
+                }
+            }
+        }
+    }
+    if (a[0x1E] != 0) {
+        IT_UP(a, dv);
+    }
+    if (a[0x1E] + 6 < a[0x22]) {
+        IT_DOWN(a, dv);
+    }
+    f_DrawPauseMenuControlLegend(a, D_800A2680, dv + 7);
+}
 
 typedef struct { u8 kind; u8 pad1; u8 slot; u8 pad[9]; } Ent_84EC;
 typedef struct { u8 pad[0x44]; u8 cnt[0x100]; } Gs_84EC;
@@ -11223,7 +11378,6 @@ extern void *D_80017420;
 extern void *D_80017674;
 extern void *D_80017788;
 extern void *D_80017414;
-extern s16 D_800A24F4[];
 extern u8 src_PigBagsStatusAmount;
 extern s16 D_800A27F4[];
 void *f_GetAreaDisplayName(s32 i);
