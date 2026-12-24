@@ -22759,7 +22759,139 @@ void func_8013AD90(u8 *a)
     D_800BF544 = p;
 }
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", func_8013B118);
+typedef struct { s16 vx, vy, vz, pad; } B118Vec;
+typedef struct { s32 v[4]; } B118Ids4;
+typedef struct { B118Vec v[9]; } B118Pts9;
+typedef struct { B118Vec v[6]; } B118Pts6;
+typedef struct { s32 v[6]; } B118Ids6;
+typedef struct { B118Vec v[2]; } B118Pts2;
+typedef struct { s8 r, g, b; } B118Col;
+typedef struct { u8 b[4]; } B118B4;
+extern B118Ids4 D_8010A3DC;
+extern B118Pts9 D_8010A3EC;
+extern B118Pts6 D_8010A434;
+extern B118Ids6 D_8010A464;
+extern B118Pts2 D_8010A47C;
+extern B118Col D_8010A48C;
+extern B118B4 D_8010A490;
+extern B118Vec D_8010A494;
+extern s32 D_1F800090;
+extern u8 D_800A1CCC[];
+extern u8 D_80143B4C[];
+extern u8 D_80143270[];
+extern u8 D_80143198[];
+
+void func_8013B118(u8 *arg)
+{
+    u8 *a = arg;
+    u8 *q = a + 0x50;
+    s32 *p84 = &D_1F800084;
+    s32 *p88 = &D_1F800088;
+    s32 *d = &D_1F800090;
+
+    func_800329E0(6);
+    if (D_800E7EAA >= 0x2C) {
+        B118Ids4 ids = D_8010A3DC;
+        B118Pts9 pts = D_8010A3EC;
+        B118Vec *pp;
+        u32 seed;
+        s32 ang;
+        s32 i;
+
+        gte_ldfcdir(0, 0, 0);
+        *d = 0;
+        for (i = 0; i < 9; i++) {
+            gte_ldv0(&pts.v[i]);
+            if (func_80032EB8(0) == 0) {
+                *p84 *= 3;
+                *p88 = *p84;
+                func_800328EC(ids.v[pts.v[i].pad]);
+            }
+        }
+        seed = 0x140B;
+        ang = 0;
+        {
+        s16 v[3];
+
+        v[0] = 0x4E00;
+        for (i = 0; i < 0x40; i++, ang += 0x40) {
+            v[0] = (func_80083F50(ang * 2) * 150 >> 12) + 0x4E00;
+            v[1] = (func_80083E80(ang) * 150 >> 12) - 0x17BE;
+            v[2] = seed + 0x140B;
+            gte_ldv0(v);
+            if (func_80032EB8(0) == 0) {
+                *p88 = *p84;
+                func_800328EC(ids.v[i & 3]);
+            }
+            seed = (seed & 0xFFFF) * 5 + 0x7B;
+            while ((seed & 0xFFFF) >= 0x47D6) {
+                seed -= 0x47D6;
+            }
+        }
+        }
+        return;
+    }
+    if (!(D_800BFE56 & 0x10)) {
+        func_8013AD90(a);
+        if (a[5] == 0) {
+            if (!(*(s16 *)(q + 8) < 0x1000)) {
+                goto tail;
+            }
+            *(u16 *)(q + 8) += 0xCC;
+        } else {
+            if (*(s16 *)(q + 8) > 0) {
+                *(u16 *)(q + 8) -= 0x80;
+            }
+        }
+        *(s16 *)(q + 6) += 4;
+        if (*(s16 *)(q + 6) >= 0x40) {
+            *(s16 *)(q + 6) -= 0x40;
+        }
+        gte_ldfcdir(0, 0, 0);
+        *d = *(s16 *)(q + 8) + (func_8009A450() & 0x1FF);
+        {
+            B118Pts6 pts = D_8010A434;
+            B118Ids6 ids = D_8010A464;
+            s32 i;
+            B118Vec *pp;
+
+            for (i = 0; i < 6; i++) {
+                func_800318A0(&pts.v[i], q + 0xC, D_800A1CCC);
+                func_80027768(ids.v[i], 0, -0xA0, *(s16 *)(q + 6));
+            }
+        }
+    } else {
+        if (D_1F80017C_0fe7 & 1) {
+            *(u16 *)(q + 6) = (*(u16 *)(q + 6) + 0x20) & 0xF8;
+        }
+        gte_ldfcdir(0, 0, 0);
+        {
+            B118Pts2 pts = D_8010A47C;
+            B118Col col;
+            B118Vec *pp;
+            s32 i;
+
+            D_1F800090 = 0;
+            col = D_8010A48C;
+            for (i = 0; i < 2; i++) {
+                func_800318A0(&pts.v[i], &col, D_800A1CCC);
+                func_80027768(D_80143B4C, 0, 0, *(s16 *)(q + 6));
+            }
+        }
+    }
+tail:
+    if ((u32)(D_1F800207_9c67 - 2) < 3) {
+        B118B4 b4 = D_8010A490;
+        B118Vec v8 = D_8010A494;
+
+        gte_ldfcdir(0, 0, 0);
+        func_800318A0(&v8, &b4, D_800A1CCC);
+        *d = *(s16 *)(q + 0x12) + (func_8009A450() & 0x7F);
+        func_80027768(D_80143270, 0, -0x64, 0);
+        *d = *(s16 *)(q + 0x16) + (func_8009A450() & 0x7F);
+        func_80027768(D_80143198, 0, -0x64, 0);
+    }
+}
 
 typedef struct { s16 x, y, z, w; } P8;
 typedef struct { s32 a, b; } W8;
@@ -23274,7 +23406,6 @@ typedef struct {
 } Tbl8013C9D0;
 #define LDV0_8013C9D0(r0) __asm__ volatile("lwc2	$0, 0( %0 );" "lwc2	$1, 4( %0 )" : : "r"(r0))
 extern Tbl8013C9D0 D_8010A49C;
-extern s32 D_1F800090;
 void func_8013C9D0(u8 *a0)
 {
     u8 *a = a0;
