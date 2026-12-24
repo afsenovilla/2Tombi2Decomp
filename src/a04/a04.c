@@ -19457,7 +19457,78 @@ s32 func_80135910(u8 *a) {
     return 0;
 }
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", func_80135AC4);
+s32 func_80135AC4(u8 *a)
+{
+    u8 *g;
+    u8 *c;
+    u8 *p;
+    s32 t;
+    s32 t2;
+    s16 dx, dz;
+
+    switch (a[0x78]) {
+    case 0:
+        g = D_800BF808_1760;
+        t = W(a, 0x14);
+        W(a, 0x14) = W(g, 0x58);
+        W(g, 0x58) = t;
+        func_80041718(a, 0x16, 4);
+        H(a, 0x40) = 0;
+        a[0x78]++;
+    case 1:
+        H(a, 0x36) = 0x238C - H(a, 0x40) * 9;
+        H(a, 0x2E) = 0x10C2 - H(a, 0x40) / 3;
+        if (++H(a, 0x40) >= 0x12) {
+            a[0x78]++;
+        }
+    case 2:
+        if (a[0x79] != 1) {
+            break;
+        }
+        c = D_800E8008;
+        c[0x64] = 1;
+        W(c, 0x38) = 0x12E00000;
+        W(c, 0x3C) = 0xE4B90000;
+        W(c, 0x40) = 0x24270000;
+        H(c, 0x6E) = 0x130;
+        H(c, 0x70) = 0x1060;
+        c[0x66] = 0;
+        H(c, 0x6C) = 0x700;
+        dx = U(a, 0x2E) - (u16)D_1F800160_71b4;
+        dz = U(a, 0x36) - (u16)D_1F800164_d75f;
+        H(a, 0x64) = func_80085690(dz, dx) & 0xFFF;
+        H(a, 0x66) = func_80084080(dx * dx + dz * dz);
+        H(a, 0x50) = -0x800;
+        H(a, 0x68) = U(a, 0x64) + 0x1180;
+        func_80041718(a, 0x17, 4);
+        a[0x78]++;
+        break;
+    case 3:
+        t2 = (func_80085690(H(a, 0x36) - D_1F800164_d75f, D_1F800160_71b4 - H(a, 0x2E)) & 0xFFF) + 0x300;
+        H(a, 0x56) += 0x10;
+        if (H(a, 0x56) >= t2) {
+            H(a, 0x56) = t2;
+        }
+        H(a, 0x50) += 0x38;
+        if (H(a, 0x50) >= -0x400) {
+            H(a, 0x50) = -0x400;
+        }
+        W(a, 0x30) += H(a, 0x50) << 8;
+        if (H(a, 0x32) < -0x1BBB) {
+            H(a, 0x32) = -0x1BBC;
+            H(a, 0x50) = 0;
+            return 1;
+        }
+        p = *(u8 **)(a + 0x14);
+        H(p, 0x2E) = U(a, 0x2E) + 0x11;
+        H(p, 0x32) = U(a, 0x32) + 0x11;
+        H(p, 0x36) = U(a, 0x36) + 0x11;
+        H(p, 0x56) = U(a, 0x56);
+        H(p, 0x58) = U(a, 0x58);
+        break;
+    }
+    return 0;
+}
 
 extern u8 *D_1F800214_120a;
 static inline void dcc_trail(u8 *a)
