@@ -945,6 +945,8 @@ struct-member form of a cast access, regswap `member` toggles every one)
   view cone; its packet buffers (0x14000 bytes) have no overflow check and Tomba's actor sits right behind them. Packet
   pointers may be KSEG0 or masked: the interpreter must compare them in one form
   (`room_test`; a03 f_DrawTrolleyScreenTrail and a04 func_8013AD90 run there: if one ever runs as native C it needs the same).
+- Launcher fonts (PC and Android): `port/fonts` (Chewy, Grandstander; free, with their licences). New text on a launcher uses
+  them (`Look.text` / `Look.fonts` in Java, the app font in Qt); they have no □ △ ○ ✕, those fall back to the system's.
 - PC launcher (2026-12-23, docs/PORT.md §0.2.1): `tools/port_launcher.py` + `tools/launcher_look.py` (Qt, adapted from
   Tombi-Decomp's); tests `QT_QPA_PLATFORM=offscreen python3 tools/test_port_launcher.py`; the exe comes from
   `.github/workflows/launcher-exe.yml` and goes into the zip with `LAUNCHER_EXE=FILE bash tools/port_win_package.sh

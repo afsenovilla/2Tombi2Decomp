@@ -3,6 +3,12 @@
 Update this file whenever something lands or a task is decided. Newest first.
 The step-by-step plan is docs/ROADMAP.md (tick its boxes as steps land).
 
+## 2026-12-24 (2): the launchers' letters
+
+The PC and Android launchers use two free fonts of `port/fonts` instead of the system's: Chewy (titles, tabs, Play) and
+Grandstander (the rest; its two weights are instances of the variable font with a taller line). Every page looked at in
+Spanish and English (PC offscreen, Android 10 emulator). The log and the options field stay monospaced.
+
 ## 2026-12-24: compressed discs and vibration
 
 The Android app adds `.7z` and `.chd` discs (`port/android/unpack.c`; `.zip` was there); the port vibrates the controller,

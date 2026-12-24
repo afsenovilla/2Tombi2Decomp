@@ -29,8 +29,8 @@ final class Ask {
         l.setGravity(Gravity.CENTER);
         int m = Look.px(a, 28);
         l.setPadding(m, m * 3 / 4, m, m * 3 / 4);
-        TextView t = Look.text(a, title, 19, Look.EDGE);
-        t.setTypeface(Look.BOLD);
+        TextView t = Look.text(a, title, 22, Look.EDGE);
+        t.setTypeface(Look.TITLE);
         t.setGravity(Gravity.CENTER);
         l.addView(t);
         if (more != null) { TextView s = Look.text(a, more, 15, Look.EDGE); s.setGravity(Gravity.CENTER); l.addView(s); }

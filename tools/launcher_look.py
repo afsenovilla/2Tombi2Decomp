@@ -139,7 +139,7 @@ def launcher_qss():
 QWidget { color: %(text)s; }
 QScrollArea, #scrollBody { background: transparent; border: none; }
 QToolTip { background: %(p)s; color: %(e)s; border: 1px solid %(e)s; padding: 4px 8px; }
-#cardTitle { font-size: 12.5pt; font-weight: 700; }
+#cardTitle { font-family: "Chewy"; font-size: 15pt; }
 #cellTitle { font-weight: 600; }
 #muted { color: %(muted)s; }
 #warn { color: #ff8a7a; }
@@ -256,12 +256,20 @@ def hbox(*widgets, spacing=8, margins=(0, 0, 0, 0), stretch_last=False):
     return w, lay
 
 
+def load_fonts():
+    """The launcher's letters (port/fonts, in the exe beside its modules): Chewy for titles, Grandstander for the rest."""
+    here = getattr(sys, "_MEIPASS", None)
+    d = os.path.join(here, "fonts") if here else os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "port", "fonts")
+    for n in ("Chewy-Regular", "Grandstander-Regular", "Grandstander-Bold"):
+        if QFontDatabase.addApplicationFont(os.path.join(d, n + ".ttf")) < 0:
+            print("no font " + n, file=sys.stderr)
+
+
 def lettering(p, r, text, color, px, align=Qt.AlignCenter):
     """Text as the game's menu letters: fat, light at the top, with a dark outline; shrunk to the width of r."""
     f = QFont(QGuiApplication.font())
-    fams = set(QFontDatabase.families())
-    f.setFamily(next((x for x in ("Comic Sans MS", "Chalkboard SE", "Comic Neue") if x in fams), f.family()))
-    f.setWeight(QFont.Black)
+    f.setFamily("Chewy")
+    px = round(px * 1.12)                               # a narrow face with small letters
     f.setPixelSize(px)
     while px > 9 and QFontMetricsF(f).horizontalAdvance(text) > r.width() - 8:
         px -= 1
@@ -269,6 +277,7 @@ def lettering(p, r, text, color, px, align=Qt.AlignCenter):
     m = QFontMetricsF(f)
     x = r.x() + 4 if align & Qt.AlignLeft else r.center().x() - m.horizontalAdvance(text) / 2
     path = QPainterPath()
+    path.setFillRule(Qt.WindingFill)
     path.addText(QPointF(x, r.center().y() + (m.ascent() - m.descent()) / 2), f, text)
     c = QColor(color)
     pen = QPen(c.darker(420), max(3.0, px / 4.5))

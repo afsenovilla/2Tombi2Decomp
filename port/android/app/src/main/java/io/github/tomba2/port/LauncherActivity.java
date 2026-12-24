@@ -72,6 +72,7 @@ public class LauncherActivity extends Activity {
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
+        Look.fonts(this);
         prefs = getSharedPreferences("launcher", MODE_PRIVATE);
         if (b != null) page = b.getInt("page");
         lang = Text.lang(prefs);
@@ -209,8 +210,8 @@ public class LauncherActivity extends Activity {
         p.bottomMargin = 10 * d;
         col.addView(l, p);
         if (title != null) {
-            TextView v = Look.text(this, title, 17, Look.TABS[page]);
-            v.setTypeface(Look.BOLD);
+            TextView v = Look.text(this, title, 21, Look.TABS[page]);
+            v.setTypeface(Look.TITLE);
             l.addView(v);
         }
         return l;

@@ -29,7 +29,14 @@ final class Look {
             ACCENT = 0xffd9a441, INPUT = 0xff100f0d, INPUT_LINE = 0xff6a5c40, CURSOR = 0xffff3fb0, WARN = 0xffff8a7a;
     static final int[] TABS = {0xffffd52e, 0xff7fe34b, 0xff55c8ff, 0xffff6fb5, 0xffff9a3c};
     static final int DOT_OK = 0xff5fd23c, DOT_BAD = 0xffff5a4a, DOT_BUSY = 0xffffb02e, DOT_INFO = 0xffa89c7c;
-    static final Typeface BLACK = Typeface.create("sans-serif-black", Typeface.NORMAL), BOLD = Typeface.create("sans-serif-medium", Typeface.BOLD);
+    /** port/fonts, in the app's assets: Chewy for titles, Grandstander for the rest */
+    static Typeface TITLE, BOLD, PLAIN;
+    static void fonts(Context c) {
+        if (TITLE != null) return;
+        PLAIN = Typeface.createFromAsset(c.getAssets(), "Grandstander-Regular.ttf");
+        BOLD = Typeface.createFromAsset(c.getAssets(), "Grandstander-Bold.ttf");
+        TITLE = Typeface.createFromAsset(c.getAssets(), "Chewy-Regular.ttf");
+    }
 
     /** the sprites of the player's disc by name (MenuArt.SPRITES), empty until it is read */
     static final Map<String, Bitmap> ART = new HashMap<>();
@@ -50,7 +57,8 @@ final class Look {
     /** text as the game's menu letters: fat, light at the top, with a dark outline; shrunk to the width of r */
     static void lettering(Canvas c, RectF r, String text, int color, float size) {
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-        p.setTypeface(BLACK);
+        size *= 1.12f;                                       // a narrow face with small letters
+        p.setTypeface(TITLE);
         p.setTextSize(size);
         float w = p.measureText(text), room = r.width() - size * 0.5f;
         if (w > room) { size *= room / w; p.setTextSize(size); w = p.measureText(text); }
@@ -149,6 +157,8 @@ final class Look {
     // ---- views
     static TextView text(Context c, String s, float size, int color) {
         TextView t = new TextView(c);
+        fonts(c);
+        t.setTypeface(PLAIN);
         t.setText(s);
         t.setTextSize(size);
         t.setTextColor(color);
@@ -182,6 +192,7 @@ final class Look {
             this.kind = kind;
             d = dp(c, 1);
             setText(s);
+            fonts(c);
             setTextSize(14);
             setTypeface(BOLD);
             setGravity(Gravity.CENTER);
@@ -230,6 +241,8 @@ final class Look {
             this.on = on;
             d = dp(c, 1);
             setText(s);
+            fonts(c);
+            setTypeface(PLAIN);
             setTextSize(15);
             setTextColor(TEXT);
             setGravity(Gravity.CENTER_VERTICAL);
