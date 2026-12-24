@@ -637,7 +637,99 @@ done:
     return 2;
 }
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_8010B9FC);
+#define FU(p, o) (*(u16 *)((p) + (o)))
+#define FS(p, o) (*(s16 *)((p) + (o)))
+#define FW(p, o) (*(s32 *)((p) + (o)))
+
+s32 func_8010B9FC(u8 *a, u8 *b)
+{
+    s16 dx, dz, dy, e, f;
+    u16 h, bh, ah;
+    u16 r;
+    s16 lim;
+    s32 k;
+
+    dx = FU(a, 0x2E) - FU(b, 0x2E);
+    dz = FU(a, 0x36) - FU(b, 0x36);
+    r = func_80084080(dx * dx + dz * dz);
+    if (r > FS(a, 0x80) + FS(b, 0x80)) {
+        return -1;
+    }
+    dy = FU(a, 0x32) - FU(b, 0x32);
+    bh = FU(b, 0x84); ah = FU(a, 0x84); h = bh + ah;
+    if ((u16)(dy + h) > FS(a, 0x86) + FS(b, 0x86)) {
+        return -1;
+    }
+    if (dy < 0) {
+        dy = -dy;
+        e = h;
+        f = -h;
+    } else {
+        f = e = FU(b, 0x86) - bh + (FU(a, 0x86) - ah);
+    }
+    D_1F80009C = func_80085690(-dz, dx);
+    if (f < 0 && e - dy < 0x1A) {
+        if (a[0x145] & 1) {
+            return -1;
+        }
+        FW(a, 0x30) = (FS(b, 0x32) + f) << 16;
+        func_80022C78(a);
+        return 2;
+    }
+    if (FS(a, 0x2E) > FS(b, 0x2E)) {
+        dx = 0x50;
+    } else {
+        dx = 0xA0;
+    }
+    if (dy < dx) {
+        if (FS(a, 0x4A) < 0) {
+            FS(a, 0x4A) = 0;
+        }
+        if ((s16)r < FS(a, 0x80) + FS(b, 0x80) - 0x32 && b[0x29] == 0) {
+            FS(a, 0x32) = FU(b, 0x32) - FU(a, 0x84);
+            func_80022C78(a);
+            if (FS(a, 0x16E) == 0) {
+                return 2;
+            }
+            if (D_1F800137 == 0) {
+                D_1F800137 = 2;
+                b[0x46] = 2;
+            }
+            func_80053D90(a);
+            a[4] = 4;
+            a[0x146] = 0;
+            a[5] = 0x21;
+            a[6] = 0;
+            a[7] = 0;
+            func_80054D14(a, 4, 3);
+            if (FS(a, 0x2E) > FS(b, 0x2E)) {
+                b[0x29] = 3;
+            } else {
+                b[0x29] = 2;
+            }
+        }
+        return 2;
+    }
+    if (FS(a, 0x80) + FS(b, 0x80) - (s16)r < (k = e - dy)) {
+        if (!(a[0] & 4)) {
+            s32 m = (func_80083F50(D_1F80009C) * (FS(a, 0x80) + FS(b, 0x80))) >> 12;
+            s32 t = func_80083E80(D_1F80009C) * (FS(a, 0x80) + FS(b, 0x80));
+            FS(a, 0x2E) = FU(b, 0x2E) + m;
+            FS(a, 0x36) = FU(b, 0x36) - (t >> 12);
+        }
+        if (k >= 0x92) {
+            a[0x60] = 1;
+        }
+        a[0x5F] = func_80077768((s16)D_1F80009C, FS(a, 0x140), 1) + 2;
+        return 1;
+    }
+    if (a[0x145] & 1) {
+        return -1;
+    }
+    FW(a, 0x30) = (FS(b, 0x32) + f) << 16;
+    func_80022C78(a);
+    return 2;
+}
 
 s32 func_8010BDE4(u8 *a, u8 *b)
 {
