@@ -922,6 +922,7 @@ def make_app():
     app.setStyle(QStyleFactory.create("Fusion"))
     L.load_fonts()
     f = QFont("Grandstander")
+    f.setHintingPreference(QFont.PreferNoHinting)       # Windows bends the small letters otherwise
     f.setPointSizeF(10)
     app.setFont(f)
     app.setApplicationName("Tomba! 2 launcher")
