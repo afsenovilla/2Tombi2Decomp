@@ -10966,7 +10966,197 @@ void f_UpdatePauseMenuEventsTab(u8 *a)
     a[0x1C] = a[0x1F] - a[0x1E];
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_DrawPauseMenuEventsTab);
+typedef struct {
+    u8 b0;
+    u8 b1;
+    s16 h2;
+} StCol;
+typedef struct {
+    s16 x;
+    s16 y;
+    s16 w;
+    s16 h;
+} StRect;
+typedef struct {
+    u8 b0;
+    u8 pad;
+    u16 x;
+    u16 w;
+    u16 idx;
+    s16 i2;
+} StEnt_f26d;
+extern StEnt_f26d D_800A2704[];
+extern char D_80010684[];
+extern char *D_800A3A7C_4852[];
+extern void *D_800174C0;
+extern u8 *g_PauseMenuLeftEventsPtr;
+extern u8 *g_PauseMenuRightEventsPtr;
+extern u8 g_EventDefinitions[];
+extern s16 D_800A2740[];
+s32 f_GetMenuTextLength(u8 *arg0);
+void f_DrawPackedUiSpriteFrame();
+void f_DrawPackedUiQuadFrame();
+#define SA src_CurrentArea
+#define RES (*(void **)(a + 4))
+#define EV_UP ((void (*)())f_DrawPauseMenuScrollUpArrow)
+#define EV_DOWN ((void (*)())f_DrawPauseMenuScrollDownArrow)
+#define EV_SMALL ((void (*)())f_DrawSmallMenuText)
+#define EV_FORMAT ((s32 (*)())f_FormatIntegerText)
+
+void f_DrawPauseMenuEventsTab(u8 *a)
+{
+    StCol col;
+    StRect rect;
+    char buf[16];
+    s16 y;
+    s16 x;
+    s32 layer;
+    s32 i;
+    StEnt_f26d *e;
+    s32 xx;
+    s32 ev;
+    s32 st;
+    s32 m;
+    s32 idx;
+    u8 *d;
+    s16 c;
+    s16 c2;
+    s32 yv;
+    s32 ry;
+    void *res;
+    u8 *p;
+    u8 *q;
+    void *spr;
+
+    x = (s8)a[0xD];
+    y = (s8)a[0x11];
+    layer = a[0x15];
+    col.h2 = 0;
+    rect.h = 0;
+    col.b1 = layer + 7;
+    for (i = 2; i < 6; i++) {
+        e = &D_800A2704[i];
+        col.b0 = e->b0;
+        rect.x = e->x + x;
+        rect.y = e->w + y;
+        rect.w = e->idx;
+        f_DrawPackedUiQuadFrame(&rect, D_80017334_ae99[e->i2], RES, &col);
+    }
+    if (a[8] != 1) {
+        return;
+    }
+    if (a[9] == 0) {
+        col.b1 = layer;
+        for (i = 0; i < 2; i++) {
+            e = &D_800A2704[i];
+            col.b0 = e->b0;
+            rect.x = e->x + x;
+            rect.y = e->w + y;
+            rect.w = e->idx;
+            f_DrawPackedUiQuadFrame(&rect, D_80017334_ae99[e->i2], RES, &col);
+        }
+    } else {
+        xx = 0xE4;
+        if (a[0x1D] == 0) {
+            xx = 0x54;
+        }
+        spr = D_800174C8;
+        m = a[0x1C] * 20 + 0x44;
+        col.b1 = layer;
+        col.b0 = 0;
+        col.h2 = 0;
+        rect.x = xx;
+        rect.y = m;
+        res = RES;
+        *(s32 *)&rect.w = 0;
+        f_DrawPackedUiQuadFrame(&rect, spr, res, &col);
+    }
+    c = layer;
+    EV_SMALL((s16)(0x48 - f_GetMenuTextLength(D_800A3A7C_4852[4]) * 8), 0x2C, 2, D_800A3A7C_4852[4], c);
+    EV_SMALL(0x94, 0x2C, 2, D_800A3A7C_4852[3], c);
+    EV_SMALL(0x68, 0x2C, 0, D_80010684, c);
+    {
+    s32 v;
+    q = src_CurrentArea;
+    v = *(s16 *)(q + 0x3A);
+    p = src_CurrentArea;
+    EV_SMALL((s16)(0x68 - EV_FORMAT(v, buf) * 8), 0x2C, 2, buf, c);
+    }
+    EV_SMALL((s16)(0x8C - EV_FORMAT(*(s16 *)(p + 0x38), buf) * 8), 0x2C, 2, buf, c);
+    for (i = 0; i < 6; i++) {
+        yv = i * 20 + 0x3C;
+        idx = i + a[0x1E];
+        if (idx >= a[0xA]) {
+            break;
+        }
+        ev = g_PauseMenuLeftEventsPtr[idx * 3 + 1];
+        xx = 0x28;
+        st = p[ev + 0x44];
+        m = yv;
+        if (st != 0) {
+            if (st == 0xFF) {
+                spr = D_800174C0;
+                col.b1 = layer;
+                col.b0 = 0;
+                col.h2 = 0;
+                rect.x = x + 0x1C;
+                rect.y = m + (s16)(y + 8);
+                res = RES;
+                *(s32 *)&rect.w = 0;
+                f_DrawPackedUiSpriteFrame(&rect, spr, res, &col);
+                m = 6;
+            } else {
+                m = 3;
+            }
+            d = &g_EventDefinitions[ev * 12];
+            if (d[3] != 0) {
+                EV_SMALL(xx, (s16)(i * 20 + 0x3C), m, *(char **)(d + 8), c);
+            } else {
+                EV_SMALL(xx, (s16)(i * 20 + 0x40), m, *(char **)(d + 8), c);
+            }
+        }
+    }
+    c2 = layer;
+    for (i = 0; i < 6; i++) {
+        idx = i + a[0x1E];
+        if (idx >= a[0xB]) {
+            break;
+        }
+        ev = g_PauseMenuRightEventsPtr[idx * 3 + 1];
+        st = p[ev + 0x44];
+        xx = 0xB8;
+        if (st != 0) {
+            if (st == 0xFF) {
+                spr = D_800174C0;
+                col.b1 = layer;
+                col.b0 = 0;
+                col.h2 = 0;
+                rect.x = x + 0xAC;
+                ry = i * 20 + 0x3C;
+                rect.y = ry + (s16)(y + 8);
+                res = RES;
+                *(s32 *)&rect.w = 0;
+                f_DrawPackedUiQuadFrame(&rect, spr, res, &col);
+                m = 6;
+            } else {
+                m = 3;
+            }
+            d = &g_EventDefinitions[ev * 12];
+            if (d[3] != 0) {
+                EV_SMALL(xx, (s16)(i * 20 + 0x3C), m, *(char **)(d + 8), c2);
+            } else {
+                EV_SMALL(xx, (s16)(i * 20 + 0x40), m, *(char **)(d + 8), c2);
+            }
+        }
+    }
+    if (a[0x1E] != 0) {
+        EV_UP(a, layer);
+    }
+    if (a[0x1E] + 6 < a[0x21]) {
+        EV_DOWN(a, layer);
+    }
+    f_DrawPauseMenuControlLegend(a, D_800A2740, layer + 7);
+}
 
 s32 f_GetPigBagStatusIcon(s32 id)
 {
@@ -11011,17 +11201,6 @@ void f_DrawPauseMenuPigBagStatus(u8 *a)
     }
 }
 
-typedef struct {
-    u8 b0;
-    u8 b1;
-    s16 h2;
-} StCol;
-typedef struct {
-    s16 x;
-    s16 y;
-    s16 w;
-    s16 h;
-} StRect;
 typedef struct {
     u8 b0;
     u8 pad;
