@@ -17520,7 +17520,98 @@ void func_8012D5B8(u8 *a)
 
 INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8012D67C);
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8012D908);
+#define STEP() H(a, 0x58) += H(a, 0x4C); H(a, 0x4C) += H(a, 0x52)
+#define SWAP(st) \
+        H(a, 0x74) = st; \
+        H(a, 0x4C) = H(a, 0x48); \
+        H(a, 0x48) = -H(a, 0x48); \
+        H(a, 0x52) = -H(a, 0x52); \
+        H(a, 0x48) -= H(a, 0x52);
+
+void func_8012D908(u8 *arg)
+{
+    u8 *a = arg;
+    s32 c1;
+    s32 c2;
+    s16 v;
+    s16 d;
+    s32 w;
+    s32 n;
+    s32 m;
+    s32 h;
+    s32 t;
+
+    switch (H(a, 0x74)) {
+    case 0:
+        c1 = func_80077768(a[0x2B] << 4, H(a, 0x56), 0) != 0;
+        h = H(a, 0x58);
+        c2 = h >= 0;
+        if (H(a, 0x58) >= 0) v = H(a, 0x58); else v = -H(a, 0x58);
+        if (c1 != c2) {
+            v += 0x9C;
+        } else {
+            v = 0x9C - v;
+            if (v < 0) {
+                v = 0;
+            }
+        }
+        d = v >> 3;
+        if (func_80077768(a[0x2B] << 4, H(a, 0x56), 0) != 0) {
+            H(a, 0x48) = -0x18;
+            H(a, 0x4C) = d;
+            H(a, 0x52) = -2;
+            if (c1 != c2) {
+                H(a, 0x74) = 3;
+            } else {
+                H(a, 0x74) = 1;
+            }
+        } else {
+            H(a, 0x4C) = -d;
+            H(a, 0x48) = 0x18;
+            H(a, 0x52) = 2;
+            if (c1 != c2) {
+                H(a, 0x74) = 4;
+            } else {
+                H(a, 0x74) = 2;
+            }
+        }
+        if (a[0x29] != 0) {
+            H(a, 0x52) <<= 1;
+        }
+        break;
+    case 3:
+        STEP();
+        if (H(a, 0x58) >= 0) {
+            H(a, 0x74) = 1;
+        }
+        break;
+    case 1:
+        STEP();
+        if (H(a, 0x58) <= 0) {
+            SWAP(2)
+        }
+        break;
+    case 4:
+        STEP();
+        if (H(a, 0x58) <= 0) {
+            H(a, 0x74) = 2;
+        }
+        break;
+    case 2:
+        STEP();
+        if (H(a, 0x58) >= 0) {
+            SWAP(1)
+        }
+        break;
+    }
+    if (H(a, 0x74) > 0 && H(a, 0x48) * H(a, 0x52) <= 0) {
+        H(a, 0x58) = 0;
+        H(a, 0x4C) = 0;
+        H(a, 0x48) = 0;
+        H(a, 0x52) = 0;
+        H(a, 0x74) = -1;
+    }
+}
 
 #define H_d43e(o) (*(s16 *)(a + (o)))
 void func_8012DBA0(u8 *a)
