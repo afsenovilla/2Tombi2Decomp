@@ -5481,7 +5481,171 @@ void f_UpdateFishermensTownProgressTriggers(u8 *a) {
     }
 }
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_UpdateFishermensTownAmbientAudio);
+typedef struct {
+    u16 x, y, z;
+    s16 range;
+    s16 shift;
+    s16 base;
+    s16 weight;
+    u8 state;
+    u8 fF;
+    s32 handle;
+    u8 lo;
+    u8 hi;
+    u8 pad[2];
+} AmbSrc;
+extern AmbSrc D_80148074[];
+extern s32 D_801480EC;
+extern s32 D_801480F0;
+extern u16 D_1F800160_3621;
+extern u16 D_1F800162_b816;
+extern u16 D_1F800164_d75f_59c5;
+
+void f_UpdateFishermensTownAmbientAudio(u8 *a)
+{
+    s16 i;
+    u8 area;
+    s32 vol;
+    AmbSrc *e;
+    u32 pan;
+    s32 v;
+    s16 dx, dz, dy;
+    u32 d;
+    s32 lv;
+    s32 k;
+    s32 id;
+    u8 *g;
+
+    area = D_800E7EAA;
+    vol = 0x7FFC;
+    switch (a[4]) {
+    case 0:
+        func_800752B4(6);
+        i = 0;
+        do {
+            D_80148074[i].state = 0;
+            D_80148074[i].fF = 0;
+            i++;
+        } while ((u16)i < 5);
+        a[4] = 1;
+    case 1:
+        if ((u8)(area - 0x12) < 9) {
+            if (--D_801480EC < 0) {
+                if (D_801480F0 != 0) {
+                    func_80074AF0(D_801480F0);
+                }
+                id = func_8009A450();
+                k = 0x96;
+                if (id >= 9) {
+                    k = 0x97;
+                }
+                D_801480EC = k;
+                D_801480F0 = func_80074590(0x9D, 0, 0);
+            }
+        }
+        v = ((s16)D_1F800162_b816 + 0x1B58) >> 6;
+        if (v < 0) {
+            v = 0;
+        } else if (v >= 0x80) {
+            v = 0x7F;
+        }
+        func_8007496C(D_801480F0, v, v);
+        g = (u8 *)&D_800BF870;
+        for (i = 0; (u16)i < 5; i++) {
+            e = &D_80148074[i];
+            if (area < e->lo || area > e->hi || D_800BF816 != 0) {
+                goto zero;
+            }
+            {
+                dx = e->x - D_1F800160_3621;
+                dy = e->y - D_1F800162_b816;
+                dz = e->z - D_1F800164_d75f_59c5;
+                d = func_80078240(dx, dy, dz);
+                if (d < e->range) {
+                    lv = e->base - (d >> e->shift);
+                    if (lv < 0) {
+                        pan = 0;
+                        lv = pan;
+                    } else {
+                        if (lv >= 0x80) {
+                            lv = 0x7F;
+                        }
+                        pan = func_80074A60(lv, func_80085690(dz, dx));
+                    }
+                    switch (i) {
+                    case 0:
+                        break;
+                    case 1:
+                    case 2:
+                        if (g[0x87] != 0) {
+                            pan = 0;
+                            lv = pan;
+                        }
+                        break;
+                    case 4:
+                        if (g[0x170] >= 0x10) {
+                            pan = 0;
+                            lv = pan;
+                        }
+                        break;
+                    }
+                    vol -= (e->weight * lv) >> 7;
+                } else {
+                zero:
+                    pan = 0;
+                }
+            }
+            if (D_1F800137 == 1) {
+                pan >>= 1;
+                pan &= 0x7FFF7FFF;
+            }
+            switch (e->state) {
+            case 0:
+                e->state = 1;
+                if (e->handle != 0) {
+                    func_80074AF0(e->handle);
+                }
+                switch (i) {
+                case 0:
+                    e->handle = func_80074590(0x86, 0, -0x7F);
+                    break;
+                case 1:
+                    e->handle = func_80074590(0x86, 0, -0x7F);
+                    break;
+                case 2:
+                    e->handle = func_80074590(0x86, 0, -0x7F);
+                    break;
+                case 3:
+                    e->handle = func_80074590(0x80, 0, -0x7F);
+                    break;
+                case 4:
+                    if (g[0x170] < 0x10) {
+                        e->handle = func_80074590(0x93, 0, -0x7F);
+                    }
+                    break;
+                }
+                break;
+            case 1:
+                if (func_8007496C(e->handle, pan >> 16, pan & 0xFFFF) == 0) {
+                    e->state = 0;
+                } else {
+                    func_80074A38(e->handle);
+                }
+                break;
+            }
+        }
+        vol >>= 2;
+        if (vol < 0) {
+            vol = 0;
+        }
+        func_80075D24(vol);
+        break;
+    case 2:
+    case 3:
+        func_8007ADD0(a);
+        break;
+    }
+}
 
 void f_UpdateFishermensTownSceneController(u8 *a) {
     u8 *g;
@@ -8089,9 +8253,6 @@ void f_UpdateWindmillFallingActor(u8 *a) {
 }
 
 typedef struct { u16 x, y, z; } GcPos;
-extern u16 D_1F800160_3621;
-extern u16 D_1F800162_b816;
-extern u16 D_1F800164_d75f_59c5;
 extern GcPos D_801488EC[];
 extern GcPos D_80148900[];
 static inline void GcSetMove(u8 *a, s32 x, s32 y, s32 z, s16 n)
