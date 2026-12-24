@@ -1728,7 +1728,117 @@ void f_DrawEndingIllustrationBackground(void)
     }
 }
 
-INCLUDE_ASM("asm/a0l/nonmatchings/a0l", f_UpdateEndingIllustrationPanels);
+extern s32 D_8011A6C4;
+extern s32 D_8011A6C8;
+extern s32 D_8011A6D0;
+
+s32 f_UpdateEndingIllustrationPanels(s32 kind)
+{
+    u8 *p;
+    u8 *q;
+    s32 ret;
+    s32 clA;
+    s32 clB;
+    s32 j;
+    s32 i;
+    s32 c;
+    s32 tx;
+    s32 t;
+    s32 x;
+    s32 col;
+    s32 k;
+
+    f_DrawEndingIllustrationBackground();
+    switch (kind) {
+    case 0:
+        clA = 0x3F68;
+        clB = 0x3F28;
+        break;
+    default:
+        clA = 0x3FE8;
+        clB = 0x3FA8;
+        break;
+    }
+    if (D_8011A6D0 == 0) {
+        D_8011A6CC += 6;
+        if (D_8011A6CC >= 0x100) {
+            D_8011A6D0 = 1;
+        }
+    } else if (D_8011A6CC > 0) {
+        D_8011A6CC -= 4;
+    }
+    D_8011A6C4 = D_8011A6C8 * 2 - 0x5A;
+    if (D_8011A6C4 >= 0x100) {
+        D_8011A6C4 = 0xFF;
+    } else if (D_8011A6C4 < 0) {
+        D_8011A6C4 = 0;
+    }
+    if (D_8011A6C8++ >= 0xE6) {
+        ret = 1;
+    } else {
+        ret = 0;
+    }
+    for (j = 0; j < 2; j++) {
+        if (j == 0) {
+            c = D_8011A6C4 >> 1;
+        } else {
+            c = (0x100 - D_8011A6C4) >> 1;
+        }
+        col = (c << 16) | (c << 8) | c;
+        for (i = 0, t = 0, x = 0; i < 3; t += 0x40, x += 0x80, i++) {
+            p = D_800BF544;
+            *(s32 *)(p + 4) = col;
+            *(s32 *)(p + 0x10) = 0x1000080;
+            ((Sprt_E030 *)p)->y0 = 0;
+            ((Sprt_E030 *)p)->v0 = 0;
+            if (j == 1) {
+                ((Sprt_E030 *)p)->clut = clB;
+            } else {
+                ((Sprt_E030 *)p)->clut = clA;
+            }
+            if (kind == 1) {
+                if (i == 0) {
+                    ((Sprt_E030 *)p)->u0 = 0x40;
+                    ((Sprt_E030 *)p)->w = 0x40;
+                    ((Sprt_E030 *)p)->x0 = 0;
+                } else {
+                    ((Sprt_E030 *)p)->u0 = 0;
+                    ((Sprt_E030 *)p)->x0 = x - 0x40;
+                }
+            } else {
+                ((Sprt_E030 *)p)->u0 = 0;
+                ((Sprt_E030 *)p)->x0 = x;
+            }
+            func_80083CC0(p);
+            if (j == 0) {
+                func_80083C70(p, 1);
+            } else {
+                func_80083C70(p, 0);
+            }
+            func_80083C30(D_800ED8C8 + 0x10, p);
+            p += sizeof(Sprt_E030);
+            D_800BF544 = p;
+            if (kind == 1) {
+                tx = t + 0x2C0;
+            } else {
+                tx = t + 0x240;
+            }
+            p = D_800BF544;
+            func_80083DE0(p, 1, 1, getTPage_(1, 1, tx, 0), 0);
+            func_80083C30(D_800ED8C8 + 0x10, p);
+            p += sizeof(DrMode_E030);
+            D_800BF544 = p;
+        }
+    }
+    do {
+    q = D_800BF544;
+    func_80083DB0(q, 1);
+    addPrim_E030(D_800ED8C8 + 0x1FFC, q);
+    q += sizeof(DrMode_E030);
+    D_800BF544 = q;
+    } while (0);
+    return ret;
+}
 
 extern u16 D_1F800160_3621;
 extern u16 D_1F800162;
@@ -1762,9 +1872,6 @@ void func_8010CF6C(u8 *a0)
     }
 }
 
-extern s32 D_8011A6C4;
-extern s32 D_8011A6C8;
-extern s32 D_8011A6D0;
 void f_ResetEndingIllustrationState(void) {
     D_8011A6C4 = 0;
     D_8011A6C8 = 0;
