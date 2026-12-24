@@ -99,20 +99,23 @@ public class GameActivity extends SDLActivity {
     private InputDevice used;            // the controller in the player's hands, null after a touch
     /** the PS1 pad's motors, 0..255 each (app_main.c): the controller vibrates, or the phone when it is played by touch or the
      *  controller has no motor; Android has one strength, so the stronger motor counts */
-    @SuppressWarnings("deprecation")
     void rumble(int small, int big) {
         final int amp = Math.min(255, Math.max(big, small * 5 / 8));       // the small motor is the weaker one
         ui.post(new Runnable() { @Override public void run() { vibrate(amp); } });
     }
     private android.os.Vibrator vibrating;
+    private String motor = "";
     @SuppressWarnings("deprecation")
     private void vibrate(int amp) {
         try {
             if (vibrating != null) { vibrating.cancel(); vibrating = null; }
             if (amp <= 0 || quit != null || !hasWindowFocus()) return;
             android.os.Vibrator v = used != null ? used.getVibrator() : null;
-            if (v == null || !v.hasVibrator()) v = (android.os.Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
-            if (v == null || !v.hasVibrator()) return;
+            boolean own = v != null && v.hasVibrator();
+            if (!own) v = (android.os.Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
+            if (v == null) return;
+            String who = "[app] vibration: " + (own ? used.getName() : v.hasVibrator() ? "the phone" : "this device has no motor") + "\n";
+            if (!who.equals(motor)) Logs.write(Logs.log(this), motor = who, true);
             if (android.os.Build.VERSION.SDK_INT >= 26) v.vibrate(android.os.VibrationEffect.createOneShot(2000, amp));
             else v.vibrate(2000);
             vibrating = v;

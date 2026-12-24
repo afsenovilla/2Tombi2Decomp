@@ -83,14 +83,16 @@ public class LauncherActivity extends Activity {
     @Override protected void onResume() {
         super.onResume();
         shown = this;
-        if (Logs.running(this).exists()) {
+        boolean told = Logs.running(this).exists();
+        if (told) {
             String code = Logs.ended(this).exists() ? Logs.read(Logs.ended(this)).trim() : gameAlive() ? null : "?";
             if (code != null) {
                 Logs.running(this).delete();
                 if (code.equals("0")) say(t("s.ended"), Look.DOT_INFO);
                 else say(t("s.stopped", lastError()), Look.DOT_BAD);
             } else say(t("s.running"), Look.DOT_OK);
-        } else if (info == null && !copying) checkDisc();
+        }
+        if (info == null && !copying) checkDisc(told);       // also after a game: Android may have ended the launcher meanwhile
         build();
     }
     @Override protected void onPause() { if (shown == this) shown = null; super.onPause(); }
@@ -529,22 +531,24 @@ public class LauncherActivity extends Activity {
     private void later(final Then r) { onUi(this, new Runnable() { @Override public void run() { LauncherActivity a = shown != null ? shown : LauncherActivity.this; if (!a.isDestroyed()) r.run(a); } }); }
 
     private void sayDisc() { say(t("s." + info.state, info.detail), info.good() ? Look.DOT_OK : Look.DOT_BAD); }
-    private void checkDisc() {
+    private void checkDisc() { checkDisc(false); }
+    /** quiet: the message about the last game stays */
+    private void checkDisc(final boolean quiet) {
         final File f = disc();
-        if (!f.exists()) { say(t("s.nodisc"), Look.DOT_INFO); return; }
-        say(t("s.checking"), Look.DOT_BUSY);
+        if (!f.exists()) { if (!quiet) say(t("s.nodisc"), Look.DOT_INFO); return; }
+        if (!quiet) say(t("s.checking"), Look.DOT_BUSY);
         new Thread() { @Override public void run() {
             Disc.Info i = new Disc.Info();
             try (FileInputStream in = new FileInputStream(f)) { i = Disc.identify(in.getChannel()); } catch (IOException e) { i.detail = String.valueOf(e.getMessage()); }
             final Disc.Info r = i;
-            later(new Then() { @Override public void run(LauncherActivity a) { a.found(r); } });
+            later(new Then() { @Override public void run(LauncherActivity a) { a.found(r, quiet && r.good()); } });
         } }.start();
     }
-    private void found(Disc.Info i) {
+    private void found(Disc.Info i, boolean quiet) {
         info = i;
         Look.ART.clear();
         Look.ART.putAll(i.art);
-        sayDisc();
+        if (!quiet) sayDisc();
         build();
     }
 
@@ -570,7 +574,7 @@ public class LauncherActivity extends Activity {
             final Told x = err;
             final Disc.Info r = i;
             later(new Then() { @Override public void run(LauncherActivity a) {
-                if (x == null && r.good()) { a.found(r); return; }
+                if (x == null && r.good()) { a.found(r, false); return; }
                 String s = x != null ? a.t(x.getMessage(), x.args) : a.t("s." + r.state, r.detail);
                 if (a.disc().exists() && info == null) a.checkDisc();
                 a.say(s, x != null && x.getMessage().equals("s.cancelled") ? Look.DOT_INFO : Look.DOT_BAD);

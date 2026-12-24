@@ -25,5 +25,5 @@ target_link_libraries(main PRIVATE SDL2::SDL2 log dl m)
 set(CHDR ${PORT}/third_party/libchdr)
 add_library(disc SHARED unpack.c ${PORT}/third_party/lzma-7z/lzma7z.c ${CHDR}/unity.c ${CHDR}/src/libchdr_codec_avhuff.c)
 target_include_directories(disc PRIVATE ${CHDR}/include)
-target_compile_definitions(disc PRIVATE ZSTD_DISABLE_ASM _FILE_OFFSET_BITS=64)
+target_compile_definitions(disc PRIVATE ZSTD_DISABLE_ASM)          # no _FILE_OFFSET_BITS=64: Android 6 has no 64-bit fseeko for 32-bit code
 target_compile_options(disc PRIVATE -O2 -g0 -w -fvisibility=hidden)
