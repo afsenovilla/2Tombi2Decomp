@@ -17,8 +17,8 @@ Recipes: AGENTS.md "Round 45 forms".
 
 ## 2026-12-24 (4): the release workflow
 
-`.github/workflows/release.yml` builds and publishes a version on request, as in Tombi-Decomp (docs/PORT.md §0.10). Open: the
-owner adds its two secrets; until then it stops at "Matching build".
+`.github/workflows/release.yml` builds and publishes a version on request, as in Tombi-Decomp (docs/PORT.md §0.10). The disc's
+secret is there; open: the owner adds ANDROID_KEYSTORE_B64 (without it only "publish" off works, with a throwaway key).
 
 ## 2026-12-24 (3): release 0.1.0-beta prepared (the owner: everything goes out as a beta)
 

@@ -18,7 +18,15 @@ permissions:
 concurrency:
   group: release
 jobs:
+  key:
+    runs-on: ubuntu-24.04
+    steps:
+      - env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+        run: |
+          [ -n "$KS" ] || [ "${{ inputs.publish }}" = false ] || { echo "::error::the repository secret ANDROID_KEYSTORE_B64 is missing (Settings > Secrets and variables > Actions)"; exit 1; }
   launchers:
+    needs: key
     uses: ./.github/workflows/launcher-exe.yml
   packages:
     needs: launchers
@@ -62,8 +70,8 @@ jobs:
         env:
           KS: ${{ secrets.ANDROID_KEYSTORE_B64 }}
         run: |
-          [ -n "$KS" ] || { echo "::error::the repository secret ANDROID_KEYSTORE_B64 is missing (Settings > Secrets and variables > Actions)"; exit 1; }
-          printf %s "$KS" | base64 -d > "$RUNNER_TEMP/key.jks"
+          # without the secret (only with "publish" off) the APK is signed with a throwaway key
+          [ -z "$KS" ] || printf %s "$KS" | base64 -d > "$RUNNER_TEMP/key.jks"
           P=out/tomba2-port-$(cat VERSION); mkdir out; chmod +x launchers/tomba2-linux/tomba2-*
           bash tools/port_linux_package.sh "$P-linux-x64.tar.gz" launchers/tomba2-linux
           DISC=none LAUNCHER_EXE=launchers/tomba2-launcher/tomba2-launcher.exe bash tools/port_win_package.sh "$P-windows-x64.zip"
