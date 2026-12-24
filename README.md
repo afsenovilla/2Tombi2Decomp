@@ -24,16 +24,16 @@ bytes of the disc; everything else is still built from the original assembly, so
 byte-identical at every step.
 
 <!-- progress:start -->
-**Whole game: 92.1 % of the code matches byte for byte** (2604700 of 2827992 bytes, 6754 of 7010 functions; 2026-12-23).
+**Whole game: 92.8 % of the code matches byte for byte** (2623184 of 2827992 bytes, 6768 of 7010 functions; 2026-12-24).
 
 | Part | Functions | Bytes | Matching (bytes) |
 |---|---:|---:|---|
 | 1. Psy-Q library (MAIN + boot) | 756 / 873 | 98136 / 174272 | 🟩🟩🟩🟩🟩🟩⬜⬜⬜⬜ 56.3 % |
-| 2. MAIN.EXE engine | 1138 / 1170 | 374036 / 409140 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩⬜ 91.4 % |
+| 2. MAIN.EXE engine | 1142 / 1170 | 380372 / 409140 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩⬜ 93.0 % |
 | 3. boot + game/demo/opn/sop/crd | 152 / 153 | 69828 / 70648 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 98.8 % |
 | 4a. small areas a0g-a0j | 158 / 158 | 61632 / 61632 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 100.0 % |
-| 4b. medium areas + bosses | 992 / 1019 | 475476 / 502332 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩⬜ 94.7 % |
-| 4c. big areas a00-a08 | 3558 / 3637 | 1525592 / 1609968 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩⬜ 94.8 % |
+| 4b. medium areas + bosses | 994 / 1019 | 478612 / 502332 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 95.3 % |
+| 4c. big areas a00-a08 | 3566 / 3637 | 1534604 / 1609968 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 95.3 % |
 
 <details>
 <summary><b>Per program</b> (game code, without the Psy-Q library)</summary>
@@ -41,24 +41,24 @@ byte-identical at every step.
 | Program | Functions | Bytes | Matching (bytes) |
 |---|---:|---:|---|
 | SCUS_944.54: boot | 13 / 13 | 3300 / 3300 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 100.0 % |
-| MAIN.EXE: engine | 1138 / 1170 | 374036 / 409140 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩⬜ 91.4 % |
+| MAIN.EXE: engine | 1142 / 1170 | 380372 / 409140 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩⬜ 93.0 % |
 | GAME.BIN | 33 / 33 | 11236 / 11236 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 100.0 % |
 | DEMO.BIN | 15 / 15 | 5152 / 5152 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 100.0 % |
 | OPN.BIN: opening | 16 / 16 | 12860 / 12860 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 100.0 % |
 | SOP.BIN | 41 / 41 | 14328 / 14328 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 100.0 % |
 | CRD.BIN: credits | 34 / 35 | 22952 / 23772 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 96.6 % |
-| A00.BIN: area overlay | 506 / 511 | 241916 / 247424 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 97.8 % |
+| A00.BIN: area overlay | 508 / 511 | 244348 / 247424 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 98.8 % |
 | A01.BIN: area overlay | 402 / 406 | 168044 / 173892 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 96.6 % |
 | A02.BIN: area overlay | 305 / 305 | 122524 / 122524 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 100.0 % |
 | A03.BIN: area overlay | 37 / 43 | 21568 / 35128 | 🟩🟩🟩🟩🟩🟩⬜⬜⬜⬜ 61.4 % |
-| A04.BIN: area overlay | 460 / 474 | 203412 / 218464 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩⬜ 93.1 % |
-| A05.BIN: area overlay | 448 / 470 | 184968 / 200480 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩⬜ 92.3 % |
+| A04.BIN: area overlay | 462 / 474 | 205216 / 218464 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩⬜ 93.9 % |
+| A05.BIN: area overlay | 451 / 470 | 188364 / 200480 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩⬜ 94.0 % |
 | A06.BIN: area overlay | 507 / 519 | 219652 / 227456 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 96.6 % |
 | A07.BIN: area overlay | 369 / 373 | 152372 / 159552 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 95.5 % |
-| A08.BIN: area overlay | 524 / 536 | 211136 / 225048 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩⬜ 93.8 % |
+| A08.BIN: area overlay | 525 / 536 | 212516 / 225048 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩⬜ 94.4 % |
 | A09.BIN: area overlay | 51 / 51 | 20364 / 20364 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 100.0 % |
 | A0A.BIN: area overlay | 132 / 133 | 64040 / 64328 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 99.6 % |
-| A0B.BIN: area overlay | 103 / 107 | 58644 / 61368 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 95.6 % |
+| A0B.BIN: area overlay | 104 / 107 | 60216 / 61368 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 98.1 % |
 | A0C.BIN: area overlay | 116 / 121 | 59756 / 63832 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩⬜ 93.6 % |
 | A0D.BIN: area overlay | 103 / 106 | 52940 / 57812 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩⬜ 91.6 % |
 | A0E.BIN: area overlay | 110 / 114 | 57152 / 60716 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩⬜ 94.1 % |
@@ -68,7 +68,7 @@ byte-identical at every step.
 | A0I.BIN: area overlay | 33 / 33 | 14624 / 14624 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 100.0 % |
 | A0J.BIN: area overlay | 52 / 52 | 16836 / 16836 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 100.0 % |
 | A0K.BIN: area overlay | 135 / 138 | 56760 / 61688 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩⬜ 92.0 % |
-| A0L.BIN: area overlay | 102 / 109 | 34480 / 40884 | 🟩🟩🟩🟩🟩🟩🟩🟩⬜⬜ 84.3 % |
+| A0L.BIN: area overlay | 103 / 109 | 36044 / 40884 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩⬜ 88.2 % |
 
 </details>
 <!-- progress:end -->

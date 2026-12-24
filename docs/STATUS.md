@@ -44,6 +44,16 @@ sites allowed are f_InitializeCooperativeWorkerScheduler and a01 func_801267E8 (
 Checked after round 42: the zip's exe under Wine against Linux, 16:9 attract (6000 frames) and New Game (5000), 4:3
 attract (4000): sampled frames identical.
 
+## 2026-12-24: forty-third round (2 Fable agents)
+
+14 functions (~20 KB): main 4 (func_8002CD18 0x944, func_8006F2D0, func_80059ED8, f_DrawActorSpriteParts), a00 2
+(Fishermen's town ambient audio and hazards), a04 2 (func_80135AC4, func_8010E9AC), a05 3 (func_8012A634,
+func_8012ABFC, f_UpdateIceBlockAndSculptureActor), a08 func_80117920, a0b func_80110A98, a0l func_8010C1D8.
+6768 / 7010 functions, 92.8 % of the bytes; clean full build 29 / 29 twice, all 14 commits link; port built and run
+700 frames to the title. Near misses: main func_8006E464 16 words, func_8004C930 (c930k.c 4 short); a08
+func_8010D334 2, func_80116F70 2; a04 func_8012BC40 2; a0b func_8010A6E0 ~6 short; a0l
+f_DrawEndingIllustrationBackground 6. Recipes: AGENTS.md "Round 43 forms".
+
 ## 2026-12-23 (7): the PC launcher
 
 The port has a launcher window like Tombi-Decomp's: tools/port_launcher.py (Qt, tests in tools/test_port_launcher.py, exe by .github/workflows/launcher-exe.yml, `LAUNCHER_EXE=` of tools/port_win_package.sh; docs/PORT.md §0.2.1).

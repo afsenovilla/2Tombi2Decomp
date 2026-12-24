@@ -5044,7 +5044,128 @@ void func_80117628(u8 *a)
     func_80027768(tb.w[((u8 *)q)[3]], 0, 0, 0);
 }
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_80117920);
+typedef struct { s16 x, y, z, pad; } SVecL;
+extern u8 D_8009D5FC[];
+extern s32 D_8009D5F8;
+extern u8 D_80143C5C[];
+#define LDV0(r0) __asm__ volatile("lwc2	$0, 0( %0 );" "lwc2	$1, 4( %0 )" : : "r"(r0))
+#define GTE_LDDQ60_SPLIT() \
+    { \
+        __asm__ volatile("addiu $10, $0, 6; ctc2 $10, $27" : : : "$10"); \
+        __asm__ volatile("addiu $10, $0, 0; ctc2 $10, $28" : : : "$10"); \
+    }
+void func_80117920(u8 *a0)
+{
+    SVecL u;
+    SVecL v;
+    SVecL w;
+    u8 *a = a0;
+    s32 seed;
+    s32 *p90 = &D_1F800090_3460;
+    s32 *p84 = &D_1F800084;
+    s32 *p88 = &D_1F800088;
+    u8 *tbl;
+    s32 i;
+    s32 j;
+    s32 l;
+    s32 r, n, ang, k, h;
+    s32 t;
+    s32 m;
+    s32 c;
+
+    GTE_LDDQ60_SPLIT();
+    tbl = D_80143C5C;
+    c = (u16)(D_1F80017C_0fe7 % 6u);
+    for (i = 0; i < 8; i++) {
+        if (i & 1) {
+            u.x = (i * -0x432) / 8;
+            u.z = (i * 0x217) / 8;
+        } else {
+            u.x = (i * 0x440) / 8;
+            u.z = (i * -0x21F) / 8;
+        }
+        u.y = i * 0x28;
+        u.x += 0x33CA;
+        u.y -= 0x2970;
+        u.z += 0x1E0F;
+        func_800318A0(&u, D_800A1CD4, a + 0x48);
+        LDV0(&u);
+        if (func_800317CC(*(s16 *)(a + 0x32)) == 0) {
+            *p90 = 0;
+            *p84 <<= 2;
+            *p88 = *p84;
+            func_800328BC(a, tbl + c * 8);
+        }
+        c++;
+        if (c >= 6) {
+            c = 0;
+        }
+    }
+    if (a[5] >= 0x24) {
+        GTE_LDDQ60_SPLIT();
+        tbl = D_80143C5C;
+        c = (u16)(D_1F80017C_0fe7 % 6u);
+        for (j = 0; j < 8; j++) {
+            u.x = 0x2DC2;
+            u.y = (j * -0x677) / 8 - 0x21FF;
+            u.z = 0x2134;
+            func_800318A0(&u, D_800A1CD4, a + 0x48);
+            LDV0(&u);
+            if (func_800317CC(*(s16 *)(a + 0x32)) == 0) {
+                *p90 = 0;
+                *p84 <<= 1;
+                *p88 = *p84;
+                func_800328BC(a, tbl + c * 8);
+            }
+            c++;
+            if (c >= 6) {
+                c = 0;
+            }
+        }
+    }
+    seed = 0x12D687;
+    GTE_LDDQ60_SPLIT();
+    tbl = D_8009D5FC;
+    for (l = 0; l < 10; l++) {
+        r = seed & 0x3F;
+        seed = seed * 5 + 1;
+        n = seed & 0x3F;
+        seed = seed * 5 + 1;
+        ang = seed;
+        seed = seed * 5 + 1;
+        t = seed + (D_1F80017C_0fe7 << 8);
+        seed = seed * 5 + 1;
+        t &= 0xFFF;
+        h = 0x30 - n;
+        k = (t * 13) >> 12;
+        m = r * k;
+        if (l & 1) {
+            w.x = (l * -0x432) / 10;
+            w.z = (l * 0x217) / 10;
+        } else {
+            w.x = (l * 0x440) / 10;
+            w.z = (l * -0x21F) / 10;
+        }
+        w.y = l << 5;
+        w.x += 0x33C8;
+        w.y -= 0x28DA;
+        w.z += 0x1E0B;
+        v.x = w.x + ((func_80083F50(ang) * m) >> 12);
+        v.z = w.z + ((func_80083E80(ang) * m) >> 12);
+        v.y = w.y + (h + k * 3) * k;
+        {
+            SVecL *pv = &v;
+
+            func_800318A0(pv, D_800A1CD4, a + 0x48);
+            LDV0(pv);
+            if (func_800317CC(*(s16 *)(a + 0x32)) == 0) {
+                *p90 = 0;
+                *p88 = *p84;
+                func_80027A4C(tbl + k * 16, D_8009D5F8);
+            }
+        }
+    }
+}
 
 typedef struct { s16 m[3][3]; s32 t[3]; } Mat;
 typedef struct { u8 pad[0x3C]; s32 x, y, z; } CamT;
@@ -5658,9 +5779,6 @@ void func_8011920C(u8 *a)
     }
 }
 
-typedef struct { s16 x, y, z, pad; } SVecL;
-extern u8 D_8009D5FC[];
-extern s32 D_8009D5F8;
 #define LDV0(r0) __asm__ volatile("lwc2	$0, 0( %0 );" "lwc2	$1, 4( %0 )" : : "r"(r0))
 void func_80119578(u8 *a)
 {

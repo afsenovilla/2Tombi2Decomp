@@ -1432,3 +1432,30 @@ Android (docs/PORT.md §0.9): the same C in an SDL2 app; no `memfd_create` befor
 a switched stack, and the emulator runs without KVM with `ANDROID_I_WANT_MY_TCG=yes`.
 Vibration needs `PadInfoMode(0, 2, 0) != 0`: the game never calls PadSetAct for a pad without an extended id. In the
 Android launcher, `setSingleLine` on a view that draws its own frame moves the frame off with the scrolled text: `setMaxLines(1)`.
+
+## Round 43 forms (2026-12-24)
+
+Two Fable agents: 14 functions (~20 KB), 92.1 -> 92.8 % of the bytes. Port check after the round: 700 frames to the
+title, KUSEG sites only the allowed ones.
+- An OT insert written `do { u32 *o = OT; o += *sz; p->tag = *o | K; *o = (u32)p; } while (0);` stops the loop-tail
+  increments being hoisted above it (and fixed the s-register of the primitive pointer against its giv).
+- Retail reuses function-level locals across loops: a loop variable in the wrong s-register may be an earlier variable.
+- A value built in place in an s-register across calls wants a fresh variable used in one basic block only.
+- In-place signed divide by a power of two (`bgez; addu; sra`) is explicit: `if (i < 0) i += 0xFFFFF; i >>= 20;`.
+- `slt` between a pointer giv and `base + N` with no entry test: an index loop (`b[i].field`), not a pointer loop.
+- `lui; addiu` rematerialised in a loop: a pointer local (`s32 *p88 = &D_1F800088;`) that got no hard register.
+- Fixed-point vector copy then `lhu` of its high half: a union `{ s32 w; struct { u16 lo; s16 hi; } h; }`.
+- Splitting one GTE asm macro into two `__asm__` statements lengthens a live range (an s4 / s5 tie flips).
+- Unfolded inline argument: retail computing `a0 + 0x58` into a saved register means a caller local `p = a0 + 0x58`.
+- Inline-instance locals and block-scope aggregates are reused temp stack slots; a nested-inline struct copy can make
+  the frame 8 bytes bigger than the same copy written in the block.
+- `case N: a[4]++` (cse-folded, no `li` of its own) vs `a[4] = N+1` (cross-jumped with another arm).
+- Same small constant loaded twice: route the second store through an `s32` local assigned early (`two = 2;`).
+- `lw v0; beqz v0; move v1,v0` is `if (PW(a,0x14) != 0) { h = PW(a,0x14); ... }`.
+- `if (A || B) ok = 1; else ok = 0;` for `bnez A -> li v1,1`; `ok = (A || B)` loads 0 first.
+- A store through a register base kills cse's equivalences of the other fields: a re-read of a field just stored
+  means another store sat between in source order.
+- Division by an `s16` inline parameter or a local set to a constant is `li; div`, not a magic multiply.
+- install_c pitfalls: a block-scope prototype of the function being installed in the target file gives "parse error
+  before `void'" (replace the INCLUDE_ASM by hand); `gte_MulMatrix0` needs `#include "psyq/gtemac.h"` or it compiles
+  as a call; scratch macro bodies are not alias-renamed.

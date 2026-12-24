@@ -6248,7 +6248,47 @@ void func_8002C920(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", func_8002CD18);
+typedef struct {
+    u8 b[8];
+} B8_CD18;
+typedef struct {
+    u8 b[4];
+} B4_CD18;
+extern u8 D_800A0EBC[];
+extern u8 D_800A0FB8[];
+extern s16 src_ClothesEffect;
+extern B8_CD18 D_800102A4;
+extern B4_CD18 D_800102AC;
+extern B4_CD18 D_800102B0;
+void func_8002CD18(u8 *a0)
+{
+    u8 *a = a0;
+    u8 *p = a0 + 0x58;
+    B8_CD18 zero = D_800102A4;
+    B4_CD18 sc1 = D_800102AC;
+    B4_CD18 sc2 = D_800102AC;
+    u8 buf[8];
+
+    memset(buf, 0, 8);
+    *(s32 *)D_1F800090 = 0;
+    gte_ldfcdir(0, 0, 0);
+    SetRT_C138(p, sc1.b, (s16 *)D_800A1CCC);
+    f_DrawPackedGouraudQuadStream(D_800A0EBC, 0, 0x12C, 0);
+    SetRT_C138(a0 + 0x2C, sc2.b, (s16 *)D_800A1CCC);
+    if (D_1F800236_18be == 1) {
+        f_DrawPackedGouraudQuadStream(D_800A0FB8, 0, 0x12C, *(s16 *)(a0 + 0x50));
+        if (src_ClothesEffect < 0) {
+            B4_CD18 sc = D_800102B0;
+
+            SetRT_C138(&zero, sc.b, (s16 *)(a0 + 0x48));
+        } else {
+            SetRT_C138(&zero, D_800A1CD4, (s16 *)(a0 + 0x48));
+        }
+        f_DrawPackedGouraudQuadStream(D_8009FAE8, 0, 0x64, 0);
+    } else if (D_1F800236_18be == 2) {
+        f_DrawPackedGouraudQuadStream(D_800A0FB8, 1, 0x12C, *(s16 *)(a + 0x50));
+    }
+}
 
 extern s32 D_800A2064;
 extern u8 D_800A172C[];
@@ -6544,7 +6584,6 @@ void func_8002E458(u8 *a)
 
 INCLUDE_ASM("asm/main/nonmatchings/main", func_8002E680);
 
-extern s16 src_ClothesEffect;
 /* f_SetEffectProjectionTransform, inlined */
 static inline void SetProj_ECD8(s32 dqa)
 {
@@ -7438,7 +7477,7 @@ s32 f_SpawnImpactTransientEffect(s32 kind, u8 *pos, s16 flag, u16 *rot)
 extern u8 D_800E7E80_f78d[];
 typedef struct { u8 pad[0xC0]; u8 *parts[64]; } PartOwner;
 extern PartOwner *D_1F800214_50e7;
-void func_80059ED8(u8 *);
+void func_80059ED8(u8 *a);
 void func_8002AB5C(u8 *a);
 void func_80029B40(u8 *a);
 void func_80029F6C(u8 *);
@@ -12263,7 +12302,123 @@ void f_DrawActorSpritePartsWithTransformMatrix(u8 *a) {
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_DrawActorSpriteParts);
+extern u32 *g_UiPrimitiveCursor;
+void f_DrawActorSpriteParts(u8 *a, s32 mode)
+{
+    SVec_B220 v[4];
+    s32 z;
+    u8 *prim = (u8 *)0x1F800000;
+    s16 *t;
+    u8 *e;
+    u8 *d;
+    s32 n;
+    s32 sh;
+    s32 *zp;
+    u32 *p;
+    u32 *o;
+
+    t = *(s16 **)(a + 0x38);
+    if (t == NULL) {
+        return;
+    }
+    e = *(u8 * volatile *)(a + 0x3C) + (*t << 2);
+    d = *(u8 * volatile *)(a + 0x3C) + *(s16 *)(e + 2);
+    n = *(s16 *)e;
+    do {
+        f_BuildActorSpriteQuadVertices(v, 0, d);
+        z = PQ4_project(prim, (u8 *)v);
+        if ((*(u16 *)(prim + 8) < 320 || *(u16 *)(prim + 0x10) < 320 || *(u16 *)(prim + 0x18) < 320 || *(u16 *)(prim + 0x20) < 320) &&
+            (*(u16 *)(prim + 0xA) < 240 || *(u16 *)(prim + 0x12) < 240 || *(u16 *)(prim + 0x1A) < 240 || *(u16 *)(prim + 0x22) < 240)) {
+            z += (s8)a[8];
+            zp = &z;
+            sh = *zp >> 10;
+            *zp = (*zp >> sh) + (sh << 9);
+            if ((u32)(*zp - 4) >= 0x7FC) {
+                *zp = -1;
+            }
+            if (z >= 0) {
+                f_ApplyActorSpriteUvOrientation(prim, d, mode);
+                if (*(u16 *)(a + 0x5C) != 0) {
+                    *(u16 *)(prim + 0xE) = *(u16 *)(a + 0x5C);
+                }
+                switch (a[0xD]) {
+                case 0:
+                    prim[7] = 0x2D;
+                    break;
+                case 1:
+                    prim[7] = 0x2F;
+                    break;
+                case 2:
+                    *(s32 *)(prim + 4) = *(s32 *)(a + 0x18);
+                    prim[7] = 0x2C;
+                    break;
+                case 3:
+                    *(s32 *)(prim + 4) = *(s32 *)(a + 0x18);
+                    prim[7] = 0x2E;
+                    break;
+                case 32:
+                    prim[7] = 0x2D;
+                    if (a[0x18] != 0) {
+                        *(u16 *)(prim + 0xE) = 0x407B;
+                    } else {
+                        *(u16 *)(prim + 0xE) = 0x403B;
+                    }
+                    break;
+                    case 4:
+                    case 5:
+                    case 6:
+                    case 7:
+                    case 8:
+                    case 9:
+                    case 10:
+                    case 11:
+                    case 12:
+                    case 13:
+                    case 14:
+                    case 15:
+                    case 16:
+                    case 17:
+                    case 18:
+                    case 19:
+                    case 20:
+                    case 21:
+                    case 22:
+                    case 23:
+                    case 24:
+                    case 25:
+                    case 26:
+                    case 27:
+                    case 28:
+                    case 29:
+                    case 30:
+                    case 31:
+                    break;
+                }
+                do {
+                    p = g_UiPrimitiveCursor;
+                } while (0);
+                o = g_RenderOrderingTables + z;
+                do {
+                    *p = *o | 0x09000000;
+                    *o = (u32)p;
+                } while (0);
+                p++;
+                *p++ = ((u32 *)prim)[1];
+                *p++ = ((u32 *)prim)[2];
+                *p++ = ((u32 *)prim)[3];
+                *p++ = ((u32 *)prim)[4];
+                *p++ = ((u32 *)prim)[5];
+                *p++ = ((u32 *)prim)[6];
+                *p++ = ((u32 *)prim)[7];
+                *p++ = ((u32 *)prim)[8];
+                *p++ = ((u32 *)prim)[9];
+                g_UiPrimitiveCursor = p;
+            }
+        }
+        __asm__ volatile("" : : "r"(a));
+        d += 0x10;
+    } while (--n != 0);
+}
 
 void f_DrawActorModelByRenderMode(u8 *a)
 {
@@ -12416,7 +12571,6 @@ void f_DrawCurrentAreaEnvironment(void *a)
 }
 
 extern u8 D_8009D46C[];
-extern u32 *g_UiPrimitiveCursor;
 void f_SetScaleMatrix(void *arg0, s16 arg1, s16 arg2, s16 arg3);
 void f_SetIdentityMatrix(s32 *m);
 void f_DrawTemplateEffectSlot(u8 *a)
@@ -26483,7 +26637,157 @@ void func_80059D28(void)
     rand();
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", func_80059ED8);
+extern u16 D_800BF812;
+extern u16 D_1F800210_5f28;
+extern u16 D_1F8001A6_3d2d;
+static inline void SetGround(u8 *a, s16 x, s16 y, s16 z, s16 rx, s16 rz)
+{
+    H_f12c(a, 0x48) = x;
+    H_f12c(a, 0x4A) = y;
+    H_f12c(a, 0x4C) = z;
+    H_f12c(a, 0x56) = rx;
+    H_f12c(a, 0x58) = rz;
+}
+void func_80059ED8(u8 *a)
+{
+    u8 *b = *(u8 **)(a + 0x10);
+    s32 m;
+    s32 x, y, z, r;
+
+    switch (a[4]) {
+    case 0:
+        if (b[0x181] == 0) {
+            D_1F80019E = 0;
+        }
+        H_f12c(a, 0x54) = 0;
+        a[4]++;
+        if (H_f12c(b, 0x17E) >= 0) {
+            H_f12c(a, 0x40) = 0x50;
+            H_f12c(a, 0x42) = 0x6E;
+        } else {
+            H_f12c(a, 0x40) = 0x28;
+            H_f12c(a, 0x42) = 0x37;
+        }
+        H_f12c(a, 0xE) = 0;
+        a[0x2B] = 0;
+        a[0x46] = 0;
+        a[0x5F] = 0;
+        break;
+    case 1:
+        if (b[0] == 0) {
+            break;
+        }
+        a[1] = b[1];
+        if (a[1] == 0) {
+            break;
+        }
+        if (src_GoldenPowder != 0 && __builtin_abs(H_f12c(b, 0x44)) >= 0xC01 && (D_1F80017C_0fe7 & 7) == 0) {
+            f_SpawnFlaggedTransientEffectAtFixedPosition(0x2C, b + 0x2C, -0x14);
+        }
+        if (H_f12c(b, 0x17E) >= 0) {
+            H_f12c(a, 0x40) = 0x50;
+            H_f12c(a, 0x42) = 0x6E;
+        } else {
+            H_f12c(a, 0x40) = 0x28;
+            H_f12c(a, 0x42) = 0x37;
+        }
+        W_d1fb(a, 0x2C) = W_d1fb(b, 0x2C);
+        W_d1fb(a, 0x30) = W_d1fb(b, 0x30);
+        W_d1fb(a, 0x34) = W_d1fb(b, 0x34);
+        a[0x2A] = b[0x2A];
+        if (b[0x29] != 0 && b[0x78] == 0) {
+            if (((U(b, 0x6A) >> 8) & 0xF) == 2) {
+                goto off;
+            }
+            H_f12c(a, 0x48) = U(b, 0x2E);
+            H_f12c(a, 0x4A) = U(b, 0x32) + U(b, 0x84);
+            H_f12c(a, 0x4C) = U(b, 0x36);
+            H_f12c(a, 0x56) = U(b, 0x140);
+            H_f12c(a, 0x58) = U(b, 0x142);
+        } else if (b[0x16B] == 8) {
+            x = U(a, 0x2E);
+            z = U(a, 0x36);
+            H_f12c(a, 0x48) = x;
+            y = D_800BF812;
+            r = D_1F800210_5f28;
+            H_f12c(a, 0x4C) = z;
+            H_f12c(a, 0x58) = 0;
+            H_f12c(a, 0x56) = r;
+            H_f12c(a, 0x4A) = y;
+        } else {
+            if (f_QueryActorTerrainSurface(a, H_f12c(a, 0x32)) == 0) {
+                goto off;
+            }
+            m = ((s16)D_1F8001A6_3d2d >> 8) & 0xF;
+            if (m == 2 || m == 7 || ((s16)D_1F8001A6_3d2d & 0x8000) || H_f12c(a, 0x32) > (s16)D_1F8001A4) {
+                goto off;
+            }
+            SetGround(a, U(a, 0x2E), D_1F8001A4, U(a, 0x36), D_1F8001A0_6940, D_1F8001A2);
+        }
+        goto done;
+    off:
+        a[1] = 0;
+    done:
+        if (a[1] != 0) {
+            H_f12c(a, 0x4E) = 0x80 - ((H_f12c(a, 0x4A) - H_f12c(b, 0x32) - 0x78) >> 2);
+            if (H_f12c(a, 0x4E) < 0) {
+                H_f12c(a, 0x4E) = 0;
+                a[1] = 0;
+            } else if (H_f12c(a, 0x4E) >= 0x81) {
+                H_f12c(a, 0x4E) = 0x80;
+            }
+            H_f12c(a, 0x50) = 0x100 - ((H_f12c(a, 0x4A) - H_f12c(b, 0x32) - 0x78) >> 2);
+            if (H_f12c(a, 0x50) < 0) {
+                H_f12c(a, 0x50) = 0;
+                a[1] = 0;
+            } else if (H_f12c(a, 0x50) >= 0x101) {
+                H_f12c(a, 0x50) = 0x100;
+            }
+        }
+        if (src_CurrentArea[3] != 0) {
+            break;
+        }
+        if (D_800BF80D != 0) {
+            break;
+        }
+        if (W_d1fb(b, 0x158) != 0) {
+            break;
+        }
+        switch (src_CurrentArea[0]) {
+        case 0:
+            if (src_InsideWeaponlessInterior == 0) {
+                func_8010C5A8(a, b);
+            }
+            break;
+        case 4:
+            if (src_InsideWeaponlessInterior == 0) {
+                func_80115AFC(a, b);
+            }
+            break;
+        case 6:
+            if (src_InsideWeaponlessInterior == 0) {
+                func_80114294(a, b);
+            }
+            break;
+        case 8:
+            if (b[0x16B] == 0) {
+                func_8011332C(a, b);
+            }
+            break;
+        case 11:
+            func_8010BC10(a, b);
+            break;
+        case 14:
+            func_8010B238(a, b);
+            break;
+        }
+        break;
+    case 2:
+    case 3:
+        f_DestroyActor(a);
+        break;
+    }
+}
 
 typedef struct {
     u8 anim;
@@ -34222,7 +34526,6 @@ void f_LoadTombaCloseRangeWeaponRetractionRate(u8 *a)
     }
 }
 
-extern u16 D_1F8001A6_3d2d;
 s32 f_ClassifyGrappleWeaponTerrainContact(u8 *a, s32 flag)
 {
     s32 r;
@@ -36936,7 +37239,215 @@ void func_8006F138(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", func_8006F2D0);
+typedef struct {
+    s16 x, y, z, m;
+} E_F2D0;
+#define UB(p, o) (*(u8 *)((u8 *)(p) + (o)))
+#define SH(p, o) (*(s16 *)((u8 *)(p) + (o)))
+#define UH_6e7a(p, o) (*(u16 *)((u8 *)(p) + (o)))
+#define PW(p, o) (*(u8 **)((u8 *)(p) + (o)))
+extern u8 *D_800ECF5C;
+extern E_F2D0 D_800A4BA8[];
+void func_8006F2D0(u8 *a)
+{
+    u8 *t;
+    u8 *h;
+    u8 *base;
+    s32 *tbl;
+    s32 i;
+    s32 ok;
+    s32 two;
+    s32 k;
+    u16 f;
+
+    switch (a[4]) {
+    case 0:
+        a[8] = 2;
+        two = 2;
+        a[1] = 0;
+        a[0x2A] = 0;
+        if (D_800ED098 < 2) {
+            a[4] = 3;
+            break;
+        }
+        a[9] = two;
+        a[4]++;
+        base = D_800ECF5C;
+        a[0xB] = 0xF;
+        a[0xD] = 0;
+        SH(a, 0x54) = 0;
+        SH(a, 0x56) = 0;
+        SH(a, 0x58) = 0;
+        tbl = (s32 *)(base + 4);
+        i = 0;
+        if (a[8] != 0) do {
+            PW(a, 0xC0 + i * 4) = (u8 *)f_AllocateActorModelPart();
+            SH(PW(a, 0xC0 + i * 4), 6) = -1;
+            SH(PW(a, 0xC0 + i * 4), 0) = D_800A4BA8[i].x;
+            SH(PW(a, 0xC0 + i * 4), 2) = D_800A4BA8[i].y;
+            SH(PW(a, 0xC0 + i * 4), 4) = D_800A4BA8[i].z;
+            SH(PW(a, 0xC0 + i * 4), 8) = 0;
+            SH(PW(a, 0xC0 + i * 4), 0xA) = 0;
+            SH(PW(a, 0xC0 + i * 4), 0xC) = 0;
+            PW(PW(a, 0xC0 + i * 4), 0x40) = base + tbl[D_800A4BA8[i].m];
+            i++;
+        } while (i < a[8]);
+        PW(a, 0x10) = 0;
+        PW(a, 0x14) = 0;
+        a[0x46] = 0xFF;
+        break;
+    case 1:
+        if (D_1F800137_104c != 0 || D_800BF80D != 0) {
+            if (PW(a, 0x14) != 0) {
+                h = PW(a, 0x14);
+                if (h[4] < 2) {
+                    h[4] = 3;
+                }
+                PW(a, 0x14) = 0;
+            }
+            if (PW(a, 0x10) != 0) {
+                h = PW(a, 0x10);
+                if (h[4] < 2) {
+                    h[4] = 3;
+                }
+                PW(a, 0x10) = 0;
+            }
+            f_ConsumeMovementHintCompletionRequest();
+            break;
+        }
+        t = src_InventoryEquippedWeapon;
+        if ((t[0x29] != 0 && t[0x16A] == 0) || t[0x181] != 0) {
+            SH(a, 0x2E) = UH_6e7a(t, 0x2E);
+            SH(a, 0x32) = UH_6e7a(t, 0x32) - 0x12C;
+            SH(a, 0x36) = UH_6e7a(t, 0x36);
+            a[0x2A] = t[0x2A];
+            f = D_1F80018E;
+            if (f & 0x1030) {
+                if (f & 0x1000) {
+                    if (f & 0x100) {
+                        SH(PW(a, 0xC4), 0xC) = 0x200;
+                        a[1] = 2;
+                    } else {
+                        SH(PW(a, 0xC4), 0xC) = 0xE00;
+                        a[1] = 1;
+                    }
+                    SH(PW(a, 0xC4), 0xA) = D_1F800194;
+                } else if (f & 0x20) {
+                    a[1] = 2;
+                    SH(PW(a, 0xC4), 0xA) = D_1F80018C_c065;
+                    SH(PW(a, 0xC4), 0xC) = 0x200;
+                } else {
+                    a[1] = 1;
+                    SH(PW(a, 0xC4), 0xA) = D_1F80018C_c065 + 0x800;
+                    SH(PW(a, 0xC4), 0xC) = 0xE00;
+                }
+            } else if ((SH(t, 0x16C) & 0xC000) == 0xC000) {
+                f_ResolveActorAreaPlanePosition(a);
+                f = D_1F8001A8;
+                if (f & 2) {
+                    if (func_80047B5C(a, 1) == 0) {
+                        goto none;
+                    }
+                    SH(PW(a, 0xC4), 0xA) = D_1F8001A2;
+                    SH(PW(a, 0xC4), 0xC) = 0x200;
+                    a[1] = 2;
+                } else if ((f & 4) && func_80047B5C(a, 0) != 0) {
+                    SH(PW(a, 0xC4), 0xA) = D_1F8001A2;
+                    SH(PW(a, 0xC4), 0xC) = 0xE00;
+                    a[1] = 1;
+                } else {
+                none:
+                    a[1] = 0;
+                }
+            }
+            if (a[1] != 0) {
+                if (t[0x147] == 0) {
+                    SH(PW(a, 0xC0), 8) = 0x200;
+                    SH(PW(a, 0xC0), 0xA) = UH_6e7a(t, 0x140);
+                } else {
+                    SH(PW(a, 0xC0), 8) = 0xE00;
+                    SH(PW(a, 0xC0), 0xA) = UH_6e7a(t, 0x140) + 0x800;
+                }
+                if (SH(PW(a, 0xC4), 0xC) == 0xE00) {
+                    SH(PW(a, 0xC0), 2) = D_800A4BA8[0].y;
+                    SH(PW(a, 0xC4), 2) = D_800A4BA8[1].y;
+                } else {
+                    SH(PW(a, 0xC0), 2) = D_800A4BA8[1].y;
+                    SH(PW(a, 0xC4), 2) = D_800A4BA8[0].y;
+                }
+                func_8006F138(a);
+                if (f_IsMovementHintSeen(a[1] - 1) != 0) {
+                    if (PW(a, 0x14) != 0) {
+                h = PW(a, 0x14);
+                        if (h[4] < 2) {
+                            h[4] = 3;
+                        }
+                        PW(a, 0x14) = 0;
+                    }
+                } else {
+                    if (PW(a, 0x14) == 0) {
+                        PW(a, 0x14) = f_SpawnMovementHintActor(a[1] - 1, 0);
+                        f_UnlockMovementHint(a[1] - 1);
+                    } else if (PW(a, 0x14)[4] >= 2) {
+                        PW(a, 0x14) = 0;
+                    }
+                }
+            } else {
+                if (PW(a, 0x14) != 0) {
+                h = PW(a, 0x14);
+                    if (h[4] < 2) {
+                        h[4] = 3;
+                    }
+                    PW(a, 0x14) = 0;
+                }
+            }
+        } else {
+            if (PW(a, 0x14) != 0) {
+                h = PW(a, 0x14);
+                if (h[4] < 2) {
+                    h[4] = 3;
+                    PW(a, 0x14) = 0;
+                }
+                PW(a, 0x14) = 0;
+            }
+            a[1] = 0;
+        }
+        f_ConsumeMovementHintCompletionRequest();
+        if (t[0x29] != 0 || D_800BF840 == 0x47) {
+            ok = 1;
+        } else {
+            ok = 0;
+        }
+        if (a[1] == 0 && ok && t[0x16A] == 0 && (D_800BF840 & 0x40) && (k = D_800BF840 & 0xF, f_IsMovementHintSeen(k) == 0) && !(t[0x61] & 1)) {
+            if (PW(a, 0x10) == 0) {
+                PW(a, 0x10) = f_SpawnMovementHintActor(k, 0);
+                f_UnlockMovementHint(k);
+                a[0x46] = k;
+            } else if (h = PW(a, 0x10), h[4] >= 2) {
+                PW(a, 0x10) = 0;
+            } else if (a[0x46] != k) {
+                h[4] = 3;
+                PW(a, 0x10) = 0;
+            }
+        } else {
+            if (PW(a, 0x10) != 0) {
+                h = PW(a, 0x10);
+                if (h[4] < 2) {
+                    h[4] = 3;
+                }
+                PW(a, 0x10) = 0;
+            }
+        }
+        break;
+    case 2:
+        a[4]++;
+        break;
+    case 3:
+        f_DestroyActor(a);
+        break;
+    }
+    D_800BF840 = 0;
+}
 
 void f_StartActorTimedFrameSequence(u8 *actor, u16 **table, s32 index);
 void f_HandleLinkedItemPickup(u8 *a);
