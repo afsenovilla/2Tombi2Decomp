@@ -1661,7 +1661,72 @@ void func_8010C7F4(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a0l/nonmatchings/a0l", f_DrawEndingIllustrationBackground);
+typedef struct { unsigned addr : 24; unsigned len : 8; } PTag_E030;
+typedef struct { PTag_E030 tag; u32 code[2]; } DrMode_E030;
+typedef struct { PTag_E030 tag; u8 r0, g0, b0, code; s16 x0, y0; u8 u0, v0; u16 clut; s16 w, h; } Sprt_E030;
+#define setaddr_E030(p, _addr) (((PTag_E030 *)(p))->addr = (u32)(_addr))
+#define getaddr_E030(p) (u32)(((PTag_E030 *)(p))->addr)
+#define addPrim_E030(ot, p) setaddr_E030(p, getaddr_E030(ot)), setaddr_E030(ot, p)
+#define getTPage_(tp, abr, x, y) ((((tp) & 0x3) << 7) | (((abr) & 0x3) << 5) | (((y) & 0x100) >> 4) | (((x) & 0x3ff) >> 6) | (((y) & 0x200) << 2))
+extern s32 D_80115898;
+extern s32 D_8011589C;
+extern s32 D_8011A6CC;
+extern u8 D_1F800135;
+extern s32 func_80083F50();
+extern s32 func_80083E80();
+
+void f_DrawEndingIllustrationBackground(void)
+{
+    u8 *p;
+    s32 amp;
+    s16 sx;
+    s16 sy;
+    u16 x;
+    u16 ty;
+
+    amp = 0x180;
+    D_80115898 += 0x88;
+    D_8011589C += 0x20;
+    if (D_8011A6CC < 0) {
+        amp = 0;
+    } else {
+        amp = (D_8011A6CC * amp) >> 8;
+    }
+    sx = (func_80083F50(D_80115898) * amp * 3) >> 18;
+    sy = (func_80083E80(D_80115898) * amp) >> 18;
+    p = D_800BF544;
+    func_80083DB0(p, 0);
+    addPrim_E030(D_800ED8C8, p);
+    ty = (D_1F800135 == 0) << 8;
+    p += sizeof(DrMode_E030);
+    D_800BF544 = p;
+    for (x = 0; x < 0x140;) {
+        s32 tp;
+        p = D_800BF544;
+        ((Sprt_E030 *)p)->b0 = 0x80;
+        ((Sprt_E030 *)p)->g0 = 0x80;
+        ((Sprt_E030 *)p)->r0 = 0x80;
+        ((Sprt_E030 *)p)->x0 = x + sx;
+        ((Sprt_E030 *)p)->y0 = sy;
+        ((Sprt_E030 *)p)->v0 = 0;
+        ((Sprt_E030 *)p)->u0 = 0;
+        ((Sprt_E030 *)p)->clut = 0;
+        ((Sprt_E030 *)p)->w = 0x40;
+        ((Sprt_E030 *)p)->h = 0x100;
+        func_80083CC0(p);
+        func_80083C70(p, 1);
+        addPrim_E030(D_800ED8C8, p);
+        p += sizeof(Sprt_E030);
+        D_800BF544 = p;
+            tp = getTPage_(2, 0, x, ty);
+            func_80083DE0(p, 1, 1, tp, 0);
+            x += 0x40;
+            func_80083C30(D_800ED8C8, p);
+            __asm__ volatile("");
+            p += sizeof(DrMode_E030);
+            D_800BF544 = p;
+    }
+}
 
 INCLUDE_ASM("asm/a0l/nonmatchings/a0l", f_UpdateEndingIllustrationPanels);
 
@@ -1699,7 +1764,6 @@ void func_8010CF6C(u8 *a0)
 
 extern s32 D_8011A6C4;
 extern s32 D_8011A6C8;
-extern s32 D_8011A6CC;
 extern s32 D_8011A6D0;
 void f_ResetEndingIllustrationState(void) {
     D_8011A6C4 = 0;
@@ -3539,7 +3603,6 @@ typedef struct { u8 pad[0x60]; s16 v[16]; } F71D;
 typedef struct { u8 pad[0x5C]; u16 f5C; } A5C;
 extern void *D_800ECF58_pq1;
 extern void *D_80017334[];
-extern s32 func_80083E80();
 extern s32 func_8003F7A0();
 extern s32 func_8009A1F0();
 static inline u8 *GS(void)
@@ -4211,7 +4274,6 @@ typedef struct {
 } MovieDef;
 extern MovieDef D_8011A6AC[];
 extern DecEnv D_1F800000;
-extern u8 D_1F800135;
 extern u8 D_1F80019C;
 extern u8 D_1F80019D;
 extern s32 D_1F800034;
