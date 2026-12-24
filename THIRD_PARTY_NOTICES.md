@@ -26,6 +26,9 @@
   libraries (each with its `VENDORED.txt`): the [LZMA SDK](https://www.7-zip.org/sdk.html) (`port/third_party/lzma-7z`,
   public domain, Igor Pavlov) and [libchdr](https://github.com/rtissera/libchdr) (`port/third_party/libchdr`,
   BSD-3-Clause, with its copies of miniz (MIT), zstd (BSD-3-Clause), dr_flac and the LZMA SDK (public domain)).
+- The launchers' fonts (`port/fonts`, from [Google Fonts](https://github.com/google/fonts)): Chewy (Sideshow, Apache-2.0,
+  unchanged) and Grandstander (The Grandstander Project Authors, SIL OFL 1.1; two static weights with a taller line). The
+  licences are beside them and go into the APK and the launcher executable.
 - The Windows release zip (built by `tools/port_win_package.sh`, never committed) carries `SDL2.dll` from
   [SDL 2.30.11](https://github.com/libsdl-org/SDL) (zlib licence, Sam Lantinga; its LICENSE.txt goes into the zip as
   LICENSE-SDL2.txt). `port/tools/launcher/tomba2_launcher.c` plays the role of Tombi-Decomp's launcher (MIT);

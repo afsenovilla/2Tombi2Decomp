@@ -211,6 +211,10 @@ commits), the file dialog by hand, long play past A00.
 
 ### 0.2.1 The launcher (2026-12-23)
 
+Letters (2026-12-24): `port/fonts` (licences there), shared with the Android app: Chewy for titles, tabs and Play, Grandstander
+for the rest. `launcher_look.load_fonts()` registers them; the exe carries them (`--add-data` in the workflow).
+Android: the folder is an assets folder, `Look.fonts()`.
+
 `tools/port_launcher.py` (Qt / PySide6; look in `tools/launcher_look.py`, both adapted from Tombi-Decomp's launcher)
 replaces the plain Win32 dialog of stage 3 as `tomba2-launcher.exe`. Pages: Play (disc image: browse or drop, checked by
 serial and MAIN.EXE SHA-1; memory cards: folder, import `.mcd/.mcr/.mc/.srm/.gme` with a backup of the replaced card,

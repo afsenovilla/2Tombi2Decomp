@@ -10,6 +10,7 @@ on:
       - tools/launcher_look.py
       - tools/launcher_art.py
       - tools/test_port_launcher.py
+      - port/fonts/**
       - .github/workflows/launcher-exe.yml
 permissions:
   contents: read
@@ -36,7 +37,7 @@ jobs:
           HID=(); for m in __future__ argparse ast enum functools inspect keyword operator pathlib re tempfile textwrap types typing zipfile; do HID+=(--hidden-import $m); done
           QT_QPA_PLATFORM=offscreen python tools/port_launcher.py --write-ico build/launcher.ico
           pyinstaller --onefile --windowed --name tomba2-launcher --distpath build/exe --workpath build/pyi --specpath build \
-            --paths tools --icon launcher.ico "${HID[@]}" --exclude-module tkinter --exclude-module _tkinter \
+            --paths tools --add-data "../port/fonts:fonts" --icon launcher.ico "${HID[@]}" --exclude-module tkinter --exclude-module _tkinter \
             --exclude-module PySide6.QtNetwork --exclude-module PySide6.QtQml --exclude-module PySide6.QtQuick \
             --exclude-module PySide6.QtOpenGL tools/port_launcher.py
       - name: Start it

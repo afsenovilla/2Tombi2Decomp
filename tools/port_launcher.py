@@ -920,10 +920,8 @@ def make_app():
     QApplication.setHighDpiScaleFactorRoundingPolicy(Qt.HighDpiScaleFactorRoundingPolicy.PassThrough)
     app = QApplication.instance() or QApplication(sys.argv[:1])
     app.setStyle(QStyleFactory.create("Fusion"))
-    f = QFont(app.font())
-    if os.name == "nt":
-        fams = set(QFontDatabase.families())
-        f.setFamily(next((x for x in ("Segoe UI Variable Text", "Segoe UI") if x in fams), f.family()))
+    L.load_fonts()
+    f = QFont("Grandstander")
     f.setPointSizeF(10)
     app.setFont(f)
     app.setApplicationName("Tomba! 2 launcher")
