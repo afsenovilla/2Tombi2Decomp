@@ -2408,10 +2408,282 @@ void f_UpdateWaterTempleTombaSwimming(u8 *a) {
     }
 }
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", f_UpdateWaterTempleTombaSwimPlaneSwitcherAction);
-
 extern s32 D_1F800084;
 extern u16 D_800ECF54;
+s32 func_8012DE84(u8 *a, s16 y);
+
+void f_UpdateWaterTempleTombaSwimPlaneSwitcherAction(u8 *arg)
+{
+    u8 *a = arg;
+    s32 s;
+    s32 k;
+
+    switch (a[6]) {
+    case 0:
+        H(a, 0x58) = 0;
+        func_80054198(a);
+        a[6]++;
+        func_80054D14(a, 0xDD, 6);
+    case 1:
+    case 3:
+        {
+            s32 t = D_1F800194;
+            t &= 0xFFF;
+            if ((H(a, 0x56) = func_800776F8(t, H(a, 0x56), 0x100)) == t) {
+                a[6]++;
+            }
+        }
+        func_80076D68(a);
+        snap_inl(a);
+        break;
+    case 2:
+        func_80055E28(a, 0);
+        s = f_TryStartWaterTempleSwimPlaneChange(a);
+        if (!(s & 1)) {
+            a[0x61] = 0;
+            a[6]++;
+            a[0x147] = a[0x14A] & 1;
+            func_80054198(a);
+            if (a[0x147] != 0) {
+                D_1F800194 = (U(a, 0x140) - 0x800) & 0xFFF;
+            } else {
+                D_1F800194 = U(a, 0x140);
+            }
+        } else {
+            a[0] |= 4;
+            if (D_1F800196 == (s16)D_1F800194) {
+                a[0x147] = 0;
+            } else {
+                a[0x147] = 1;
+            }
+            func_80054198(a);
+            func_8004766C(a);
+            k = D_1F80018E_f9ee & 0x100;
+            func_8004960C(a, k != 0);
+            if (s == 1) {
+                a[0x61] = 0x11;
+                s = a[0x16C] >> 4;
+                D_800BF840 = 0x80;
+            } else {
+                a[0x61] = 0x21;
+                s = (U(a, 0x16C) & 0xF00) >> 8;
+                D_800BF840 = 0x81;
+            }
+            if (s & 8) {
+                a[6] = 9;
+                H(a, 0x40) = 0xA;
+            } else {
+                if (s & 4) {
+                    H(a, 0x40) = -0x3800;
+                } else {
+                    H(a, 0x40) = -0x2800;
+                }
+                a[6] = 6;
+            }
+            H(a, 0x140) = D_1F800196;
+        }
+        func_80076D68(a);
+        snap_inl(a);
+        break;
+    case 4:
+        H(a, 0x172) = 0x1E;
+        a[5] = 0x1D;
+        a[0x61] = 0;
+        a[6] = 1;
+        a[0] &= 3;
+        func_80076D68(a);
+        f_UpdateWaterTempleTombaWaterSurfaceMotion(a, 0);
+        snap_inl(a);
+        break;
+    case 5:
+        break;
+    case 6:
+        {
+            s32 t = U(a, 0x40);
+            s32 c = a[0x147];
+            a[7] = 0;
+            H(a, 0x6A) = 0;
+            a[0x181] = 0;
+            H(a, 0x182) = 0;
+            H(a, 0x58) = 0;
+            H(a, 0x4A) = t;
+            if (c == 0) {
+                H(a, 0x44) = 0x1400;
+            } else {
+                H(a, 0x44) = -0x1400;
+            }
+        }
+        func_80054D14(a, 0x63, 0);
+        a[0x29] = 0;
+        a[6]++;
+    case 7:
+        func_80076D68(a);
+        func_80056B48(a, 1);
+        func_80054650(a, 1);
+        func_80055D5C(a);
+        func_800574E0(a, 0x11);
+        if (a[0x144] == 1) {
+            a[0x144] = 2;
+        }
+        if (a[0x145] == 2) {
+            func_80054D14(a, 0x64, 3);
+        }
+        if (H(a, 0x4A) >= -0x13FF) {
+            W_d1fb(a, 0x158) = func_80024548(a, 1);
+        }
+        if (W_d1fb(a, 0x158) != 0) {
+            W_d1fb(a, 0x10) = D_1F800084;
+            a[0x145] = 0;
+            a[0x144] = 0;
+            a[0x14A] = a[0x147] | 2;
+            func_80074590(5, 0, 0);
+            a[6] = 0xB;
+            func_80054D14(a, 0x40, 2);
+            H(a, 0x40) = 3;
+            break;
+        }
+        if (a[0x29] != 0) {
+            a[0x144] = 0;
+            func_80054D14(a, 0x65, 2);
+            H(a, 0x44) = 0;
+            a[5] = 0xA;
+            a[6]++;
+            break;
+        }
+        if (a[0x181] != 0) {
+            a[0x144] = 0;
+            func_80054D14(a, 0xDC, 6);
+            H(a, 0x44) = 0;
+            a[7] = 0;
+            H(a, 0x40) = 6;
+            a[6]++;
+            snap_inl(a);
+        }
+        break;
+    case 8:
+        func_80076D68(a);
+        if (--H(a, 0x40) == 0) {
+            H(a, 0x40) = 3;
+            a[6]++;
+        }
+        f_UpdateWaterTempleTombaWaterSurfaceMotion(a, 0);
+        snap_inl(a);
+        break;
+    case 9:
+        if (a[0x147] & 1) {
+            H(a, 0x44) = -0x1000;
+        } else {
+            H(a, 0x44) = 0x1000;
+        }
+        a[6]++;
+        func_80054D14(a, 0xDB, 6);
+        snap_inl(a);
+    case 10:
+        func_80076D68(a);
+        func_80056B48(a, 0);
+        f_UpdateWaterTempleTombaWaterSurfaceMotion(a, 0);
+        func_80055D5C(a);
+        snap_inl(a);
+        if ((u16)(D_1F80017C_0fe7 % 7) == 0) {
+            func_80074590(0x33, 0, 0);
+        }
+        if (H(a, 0x40) == 0) {
+            if ((H(a, 0x16C) & 0xC000) == 0xC000) {
+                a[0x61] = 0x21;
+                a[5] = 0x2B;
+                a[6] = 1;
+                break;
+            }
+        } else {
+            H(a, 0x40)--;
+        }
+        if (!(U(a, 0x6A) & 0x10)) {
+            a[6] = 4;
+            func_80054D14(a, 0xDC, 8);
+        }
+        break;
+    case 11:
+        func_80076D68(a);
+        if (--H(a, 0x40) != 0) {
+            break;
+        }
+        func_80054198(a);
+        H(a, 0x6A) = 0;
+        func_80054D14(a, 0x41, 0);
+        a[6]++;
+        break;
+    case 12:
+        W_d1fb(a, 0x2C) += H(a, 0x48) << 12;
+        W_d1fb(a, 0x34) += H(a, 0x4C) << 12;
+        W_d1fb(a, 0x30) += H(a, 0x4A) << 12;
+        U(a, 0x2E) += (func_80083F50(H(a, 0x56)) * 2) >> 12;
+        U(a, 0x36) -= (func_80083E80(H(a, 0x56)) * 2) >> 12;
+        func_80076D68(a);
+        if (H(a, 0x17E) >= 0) {
+            k = 0x4A;
+        } else {
+            k = 0x25;
+        }
+        s = func_80046A44(a, k, (s16)-U(a, 0x68), k);
+        if (s == 0) {
+            break;
+        }
+        func_80048654(a);
+        {
+            s32 p = D_1F8001A0_b0de_1f9a;
+            s32 q = D_1F8001A2_7766;
+            H(a, 0x140) = p;
+            H(a, 0x58) = q + 0x400;
+            if ((u32)(s - 2) < 2) {
+                func_80074590(4, 0, 0);
+                a[7] = 0;
+                a[6]++;
+            } else {
+                if (!(D_1F80017C_0fe7 & 3)) {
+                    func_80074590(5, 3, -0x3C);
+                }
+            }
+        }
+        break;
+    case 13:
+        func_8006483C(a, 1);
+        func_80054650(a);
+        if (a[0x29] != 0) {
+            H(a, 0x4A) = 0;
+            a[5] = 0xA;
+            a[0x144] = 0;
+            W_d1fb(a, 0x158) = 0;
+            a[0x164] = 0;
+            a[7] = 0;
+            H(a, 0x44) = 0;
+            a[0x145] = 0;
+            a[6]++;
+            func_8005314C(a);
+            func_80054D14(a, 0x16, 6);
+        } else if (a[0x181] != 0) {
+            H(a, 0x4A) = 0;
+            a[0x144] = 0;
+            W_d1fb(a, 0x158) = 0;
+            a[0x164] = 0;
+            a[7] = 0;
+            H(a, 0x44) = 0;
+            a[0x145] = 0;
+            a[6]++;
+            func_8005314C(a);
+            func_80054D14(a, 0xDC, 6);
+            snap_inl(a);
+        }
+        break;
+    case 14:
+        if ((D_800ECF54 & 0xA0) || func_80076D68(a) != 2) {
+            a[6] = 9;
+        }
+        f_UpdateWaterTempleTombaWaterSurfaceMotion(a, 0);
+        snap_inl(a);
+        break;
+    }
+}
+
 void f_UpdateWaterTempleTombaSwimPlaneTransitionAction(u8 *a) {
     s32 s;
 
@@ -3222,7 +3494,7 @@ void f_HandleWaterTempleTombaSwimmingState(void) {
 }
 
 void f_HandleWaterTempleTombaSwimPlaneSwitcherState(void) {
-    f_UpdateWaterTempleTombaSwimPlaneSwitcherAction();
+    ((void (*)())f_UpdateWaterTempleTombaSwimPlaneSwitcherAction)();
 }
 
 void f_HandleWaterTempleTombaSwimPlaneTransitionState(void) {
