@@ -1073,7 +1073,6 @@ INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8010C990);
     (a)[4] = 2; \
     (a)[5] = 2; \
     (a)[6] = 0
-
 s32 func_8010CDEC(u8 *a, u8 *b)
 {
     s16 dx, dz, dy, e, f;
@@ -1142,7 +1141,80 @@ s32 func_8010CDEC(u8 *a, u8 *b)
     return 3;
 }
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8010D0C4);
+extern u8 D_80140E38_20a1;
+extern u8 **D_80140E3C_e8b9;
+
+void func_8010D0C4(void)
+{
+    u8 **l;
+    u8 **m;
+    u8 *x;
+    u8 *y;
+    u8 n = D_80140E38_20a1;
+
+    D_1F800183 = n;
+    if (n < 2) {
+        return;
+    }
+    l = D_80140E3C_e8b9;
+    for (D_1F800183 = n - 1; D_1F800183 != 0; D_1F800183--) {
+        x = *l++;
+        if (x[0] & 1) {
+            m = l;
+            for (D_1F800182_5650 = D_1F800183; D_1F800182_5650 != 0;) {
+                y = *m;
+                D_1F800182_5650--;
+                m++;
+                if (!(y[0] & 1)) {
+                    continue;
+                }
+                switch (x[2]) {
+                case 0x2D:
+                    switch (y[2]) {
+                    case 8:
+                    case 0x2F:
+                    case 0x30:
+                        func_8010CDEC(x, y);
+                        break;
+                    }
+                    break;
+                case 8:
+                case 0x2E:
+                    switch (y[2]) {
+                    case 8:
+                    case 0x2E:
+                        func_8010C990(x, y, 0);
+                        break;
+                    case 0x2F:
+                    case 0x30:
+                        func_8010C990(x, y, 1);
+                        break;
+                    case 0x2D:
+                        func_8010CDEC(y, x);
+                        break;
+                    }
+                    break;
+                case 0x2F:
+                case 0x30:
+                    switch (y[2]) {
+                    case 0x2D:
+                        func_8010CDEC(y, x);
+                        break;
+                    case 8:
+                    case 0x2E:
+                        func_8010C990(y, x, 1);
+                        break;
+                    case 0x2F:
+                    case 0x30:
+                        func_8010C990(x, y, 2);
+                        break;
+                    }
+                    break;
+                }
+            }
+        }
+    }
+}
 
 void func_8010D308(void)
 {
@@ -20005,7 +20077,6 @@ u8 *func_801339A4(void *parent)
 
 typedef struct { u16 x, y, z; } PtMarker;
 extern PtMarker D_8013F4D4[];
-
 void f_UpdateWhosTheLiarRoundMarkerMotion(u8 *a)
 {
     PtMarker *p;

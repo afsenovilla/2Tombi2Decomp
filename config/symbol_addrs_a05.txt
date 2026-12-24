@@ -137,3 +137,4 @@ g_KujaraWashingExpertCompletionRewardScript = 0x8013ED18; // ghidra
 g_KujaraWashingExpertCompletedDialogueScript = 0x8013ED98; // ghidra
 g_KujaraWashingExpertPostRewardDialogueScript = 0x8013EDD0; // ghidra
 g_KujaraWashingExpertFinalDialogueScript = 0x8013EE10; // ghidra
+jtbl_80109150 = 0x80109150; // type:jtbl
