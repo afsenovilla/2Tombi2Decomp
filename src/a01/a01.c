@@ -17293,7 +17293,173 @@ void func_8012D7D0(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a01/nonmatchings/a01", func_8012D9E8);
+typedef struct {
+    u32 tag;
+    u32 rgb0;
+    u16 x0, y0;
+    u32 uv0;
+    u32 rgb1;
+    u16 x1, y1;
+    u32 uv1;
+    u32 rgb2;
+    u16 x2, y2;
+    u32 uv2;
+    u32 rgb3;
+    u16 x3, y3;
+    u32 uv3;
+} T2PolyGT4;
+typedef struct { s16 vx, vy, vz, pad; } T2SVec;
+typedef struct { s32 vx, vy, vz, pad; } T2Vec;
+typedef struct { s16 m[3][3]; s32 t[3]; } Mat;
+typedef struct { u8 pad[0x3C]; s32 x, y, z; } CamT;
+extern u8 D_800BFA55;
+#define gte_SetRotMatrix(r0) __asm__ volatile("lw	$12, 0( %0 );" "lw	$13, 4( %0 );" "ctc2	$12, $0;" "ctc2	$13, $1;" "lw	$12, 8( %0 );" "lw	$13, 12( %0 );" "lw	$14, 16( %0 );" "ctc2	$12, $2;" "ctc2	$13, $3;" "ctc2	$14, $4" : : "r"(r0) : "$12", "$13", "$14")
+#define gte_SetTransMatrix(r0) __asm__ volatile("lw	$12, 20( %0 );" "lw	$13, 24( %0 );" "ctc2	$12, $5;" "lw	$14, 28( %0 );" "ctc2	$13, $6;" "ctc2	$14, $7" : : "r"(r0) : "$12", "$13", "$14")
+extern u32 *D_800ED8C8_065b;
+extern Mat D_1F800000_8be2;
+extern Mat D_1F8000F8_3b13;
+extern s32 D_1F800014[];
+extern CamT D_1F8000D0_b4b6;
+extern u8 D_80137E24[];
+extern T2PolyGT4 *D_800BF544_8297;
+extern s32 D_1F800088;
+extern s32 D_1F800080_e4a3;
+extern s32 D_801387A8[];
+extern s32 D_80138790[];
+extern s32 D_8011587C[];
+extern s32 D_80115864[];
+#define T2_rtpt4() __asm__ volatile("nop;nop;nop;nop;.word 0x4A280030;nop;nop;nop;nop")
+#define T2_rtps4() __asm__ volatile("nop;nop;nop;nop;.word 0x4A180001;nop;nop;nop;nop")
+#define T2_avsz4n() __asm__ volatile("nop;nop;nop;.word 0x4B68002E")
+extern s32 func_80084080();
+extern u8 D_800BFA55;
+extern u8 D_800BFA55;
+extern s32 func_8003F7A0();
+extern s32 func_8009A1F0();
+
+void func_8012D9E8(u8 *a)
+{
+    T2SVec v[4];
+    T2Vec sc;
+    T2SVec pos;
+    s32 flg;
+    s32 otz;
+    T2PolyGT4 *p = D_800BF544_8297;
+    u8 *z = a + 0x60;
+    s32 k = 8;
+    s32 sh = (s8)(UH(a, 0x40) >> 8) << 5;
+    Mat *m;
+    u8 *q;
+    s32 w;
+    s32 uv;
+    s32 t;
+    u32 *ot;
+
+    m = &D_1F800000_8be2;
+    func_80085480(a + 0x54, m);
+    sc.vx = H(z, 8);
+    sc.vy = H(z, 0xA);
+    sc.vz = H(z, 0xC);
+    func_80084520(m, &sc);
+    gte_MulMatrix0(&D_1F8000F8_3b13, &D_1F800000_8be2, &D_1F800000_8be2);
+    pos.vx = UH(a, 0x2E);
+    pos.vy = UH(a, 0x32);
+    pos.vz = UH(a, 0x36);
+    gte_ldv0(&pos);
+    gte_rtv0();
+    gte_stlvnl(D_1F800014);
+    m->t[0] += D_1F8000D0_b4b6.x;
+    m->t[1] += D_1F8000D0_b4b6.y;
+    m->t[2] += D_1F8000D0_b4b6.z;
+    gte_SetRotMatrix(m);
+    gte_SetTransMatrix(m);
+    q = D_80137E24;
+    do {
+        w = W(q, 4);
+        v[0].vx = (s8)q[0x1C] * k;
+        v[0].vy = (s8)q[0x1E] * k;
+        v[0].vz = (s8)q[0xF] * k;
+        v[1].vx = (s8)q[0x1D] * k;
+        v[1].vy = (s8)q[0x1F] * k;
+        v[1].vz = (s8)q[0x13] * k;
+        v[2].vx = (s8)q[0x20] * k;
+        v[2].vy = (s8)q[0x22] * k;
+        v[2].vz = (s8)q[0x17] * k;
+        v[3].vx = (s8)q[0x21] * k;
+        v[3].vy = (s8)q[0x23] * k;
+        v[3].vz = (s8)q[0x1B] * k;
+        gte_ldv3(&v[0], &v[1], &v[2]);
+        T2_rtpt4();
+        gte_stflg(&flg);
+        if (flg >= 0) {
+            gte_stsxy3_gt4(p);
+            gte_ldv0(&v[3]);
+            T2_rtps4();
+            gte_stflg(&flg);
+            if (flg >= 0) {
+                gte_stsxy(&p->x3);
+                T2_avsz4n();
+                gte_stotz(&otz);
+                t = otz >> 10;
+                otz = (otz >> t) + (t << 9);
+                if ((u32)(otz - 4) >= 0x7FC) {
+                    otz = -1;
+                }
+                if (otz >= 0) {
+                    otz -= 100;
+                    if (otz < 4) {
+                        otz = 4;
+                    }
+                    p->rgb0 = (W(q, 0xC) & 0xFFFFFF) | 0x3E000000;
+                    p->uv0 = W(q, 0);
+                    p->uv1 = w & 0x7FFFFF;
+                    uv = W(q, 8);
+                    p->uv2 = uv;
+                    p->uv3 = uv >> 16;
+                    p->rgb1 = W(q, 0x10);
+                    p->rgb2 = W(q, 0x14);
+                    p->rgb3 = W(q, 0x18);
+                    ((u8 *)&p->uv0)[0] += sh;
+                    ((u8 *)&p->uv1)[0] += sh;
+                    ((u8 *)&p->uv2)[0] += sh;
+                    ((u8 *)&p->uv3)[0] += sh;
+                    do {
+                        u32 *e = D_800ED8C8_065b;
+                        e += otz;
+                        p->tag = *e | 0x0C000000;
+                        *e = (u32)p;
+                    } while (0);
+                    p++;
+                }
+            }
+        }
+        q += 0x24;
+    } while (w > 0);
+    D_800BF544_8297 = p;
+    {
+        u8 *z2 = a + 0x60;
+        s32 n = (s8)(UH(a, 0x40) >> 8);
+        s32 *sc1 = &D_1F800080_e4a3;
+        s32 *sc2 = &D_1F800084;
+
+        func_800329E0(6);
+        gte_ldv0(z2);
+        if (func_800317CC(0) != 0) {
+            return;
+        }
+        *sc1 -= 100;
+        if (*sc1 < 4) {
+            *sc1 = 4;
+        }
+        *sc2 = (*sc2 * H(z2, 0x10)) >> 11;
+        D_1F800088 = *sc2;
+        if (a[3] == 8) {
+            func_800328EC(D_801387A8[n]);
+        } else {
+            func_800328EC(D_80138790[n]);
+        }
+    }
+}
 
 extern u8 D_801387C0[];
 extern u8 D_80138160[];
@@ -17464,7 +17630,6 @@ void func_8012E370(u8 *a)
     }
 }
 
-extern s32 D_1F800088;
 void func_8012E4B4(u8 *a)
 {
     s16 v[4];
@@ -18013,7 +18178,6 @@ typedef struct {
 #define T2_dpcs() __asm__ volatile("nop; nop; .word 0x4A780010")
 #define T2_strgb(r0) __asm__ volatile("swc2 $22, 0( %0 )" : : "r"(r0) : "memory")
 extern void *D_800BF544_ff0c;
-extern s32 D_1F800080_e4a3;
 extern u8 D_801388EC_a723;
 extern u8 D_801388EE_86ce;
 u32 *func_8012F8D8(u32 *f, u32 *ot, s32 n)
@@ -18182,21 +18346,6 @@ u32 *func_8012F8D8(u32 *f, u32 *ot, s32 n)
     return f;
 }
 
-typedef struct {
-    u32 tag;
-    u32 rgb0;
-    u16 x0, y0;
-    u32 uv0;
-    u32 rgb1;
-    u16 x1, y1;
-    u32 uv1;
-    u32 rgb2;
-    u16 x2, y2;
-    u32 uv2;
-    u32 rgb3;
-    u16 x3, y3;
-    u32 uv3;
-} T2PolyGT4;
 #define T2_ldv3p(r0)                                                                                                   \
     __asm__ volatile("lw $12, 0x18(%0);"                                                                               \
                      "lwc2 $0, 0x14(%0);"                                                                              \
