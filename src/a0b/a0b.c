@@ -655,7 +655,91 @@ void func_8010A550(u8 *a, u8 *b)
     }
 }
 
-INCLUDE_ASM("asm/a0b/nonmatchings/a0b", func_8010A6E0);
+void func_8010A6E0(u8 *a, u8 *b, u8 *c)
+{
+    volatile s32 q;
+    s16 dx;
+    s16 vx, vy;
+    s16 t, ay;
+    s32 d;
+    s32 g, lim;
+    s32 cy, py, ucy;
+
+    if ((u16)(UH(a, 0x36) - UH(c, 0x34) + 0x258) > 0x258) {
+        return;
+    }
+    d = UH(a, 0x2E) - UH(c, 0x2C);
+    g = UH(b, 0x80);
+    lim = H(b, 0x82);
+    t = g + d;
+    dx = d;
+    if (lim < (u16)t) {
+        return;
+    }
+    g += UH(a, 0x32) - UH(c, 0x30);
+    if (lim < (u16)g) {
+        return;
+    }
+    __asm__ volatile("" : : "r"(b));
+    vx = (func_80083F50(H(c, 0xC)) * H(b, 0x80)) >> 12;
+    vy = -(func_80083E80(H(c, 0xC)) * H(b, 0x80)) >> 12;
+    t = vx;
+    ay = vy;
+    if (vx < 0) {
+        t = -vx;
+    }
+    if (vy < 0) {
+        ay = -vy;
+    }
+    if (ay == 0) {
+        q = 0;
+    } else {
+        s16 t2;
+
+        if (dx < 0) {
+            t2 = -dx;
+        } else {
+            t2 = dx;
+        }
+        if (t2 > t) {
+            return;
+        }
+        q = (-dx * vy) / vx;
+    }
+    cy = H(c, 0x30);
+    py = H(a, 0x32);
+    ucy = UH(c, 0x30);
+    if (py < cy + q) {
+        s32 w, r, e, f, cmp;
+
+        e = q - 0x40;
+        f = cy + e;
+        cmp = py + (H(a, 0x86) - H(a, 0x84)) < f;
+        w = UH(a, 0x86);
+        r = UH(a, 0x84);
+        if (cmp) {
+            return;
+        }
+        {
+            s32 qq = q;
+            a[0x29] = 1;
+            H(a, 0x32) = ucy + (qq - 0x40) - (w - r);
+        }
+    } else {
+        s32 r, cmp;
+
+        cmp = cy + q < py - H(a, 0x84);
+        r = UH(a, 0x84);
+        if (cmp) {
+            return;
+        }
+        {
+            s32 qq = q;
+            a[0x29] = 1;
+            H(a, 0x32) = r + (ucy + qq);
+        }
+    }
+}
 
 #define W(p, o) (*(s32 *)((u8 *)(p) + (o)))
 extern s8 D_800BF808[];
