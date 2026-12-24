@@ -5141,7 +5141,184 @@ void f_InitializeClownStatueActor(PartsOwner *a)
     *(s16 *)(a->pad + 0x52) = *(s16 *)(a->pad + 0x36);
 }
 
-INCLUDE_ASM("asm/a07/nonmatchings/a07", f_UpdateClownStatueDestructionSequence);
+typedef struct {
+    s16 p0, x, p1, y, p2, z;
+} SPos;
+#define PARTS(a) (((struct { u8 pad[0xC0]; u8 *parts[16]; } *)(a))->parts)
+extern u8 D_800BFA29;
+static inline void StatueBurst(u8 *a)
+{
+    SPos p;
+
+    p.x = U_d0c0(PARTS(a)[0], 0x2C);
+    p.y = U_d0c0(PARTS(a)[0], 0x30);
+    p.z = U_d0c0(PARTS(a)[0], 0x34);
+    func_80027144(*(s32 *)(PARTS(a)[0] + 0x40), &p, 0x800, 8);
+    p.x = U_d0c0(PARTS(a)[1], 0x2C);
+    p.y = U_d0c0(PARTS(a)[1], 0x30);
+    p.z = U_d0c0(PARTS(a)[1], 0x34);
+    func_80027144(*(s32 *)(PARTS(a)[1] + 0x40), &p, 0xC00, 8);
+    p.x = U_d0c0(PARTS(a)[2], 0x2C);
+    p.y = U_d0c0(PARTS(a)[2], 0x30);
+    p.z = U_d0c0(PARTS(a)[2], 0x34);
+    func_80027144(*(s32 *)(PARTS(a)[2] + 0x40), &p, 0x800, 8);
+}
+
+void f_UpdateClownStatueDestructionSequence(u8 *a) {
+    SPos p1, p2, p3, p4;
+    u8 *o;
+    u8 *g;
+    u32 m;
+    s32 h;
+
+    switch (a[5]) {
+    case 0:
+        func_8007778C(a);
+        if (D_800BFA29 != 0) {
+            *(u8 **)(a + 0x10) = D_800BF860_c64f;
+            H(a, 0x60) = 0;
+            a[6] = 0;
+            a[5]++;
+        }
+        break;
+    case 1:
+        o = *(u8 **)(a + 0x10);
+        a[1] = 1;
+        switch (H(o, 0x40)) {
+        case 0x14:
+            break;
+        case 0x50:
+            D_800BFA29 = 2;
+        case 0x98:
+        case 0xE0:
+        case 0x114:
+            H(a, 0x32) += 0xFA;
+            func_8003116C(0x801, a + 0x2C, -0x14);
+            H(a, 0x32) -= 0xFA;
+            break;
+        case 0x96:
+            D_800BFA29 = 3;
+            break;
+        case 0x9B:
+        case 0xAA:
+        case 0xB9:
+            p1.x = 0x154A;
+            p1.y = -0xF3C;
+            p1.z = 0x348C;
+            func_8003116C(0x804, &p1, -0x14);
+            break;
+        case 0xCD:
+            D_800BFA29 = 4;
+            break;
+        case 0xC8:
+        case 0xDC:
+            p2.x = 0x14C8;
+            p2.y = -0x10EA;
+            p2.z = 0x34A8;
+            func_8003116C(0x804, &p2, -0x14);
+            break;
+        case 0xE1:
+            D_800BFA29 = 5;
+            break;
+        case 0xEB:
+        case 0xF5:
+            p3.x = 0x14C8;
+            p3.y = -0x10EA;
+            p3.z = 0x34A8;
+            func_8003116C(0x804, &p3, -0x14);
+            do {
+            p4.x = 0x14CD;
+            p4.y = -0xD1C;
+            p4.z = 0x345C;
+            func_8003116C(0x804, &p4, -0x14);
+            } while (0);
+            break;
+        case 0x121:
+            D_800BFA29 = 6;
+            break;
+        case 0xFA:
+        case 0x10E:
+        case 0x13B:
+        case 0x145:
+            StatueBurst(a);
+            break;
+        case 0x158:
+            D_800BFA29 = 7;
+            a[6] = 1;
+            break;
+        }
+        if ((u16)(U_d0c0(o, 0x40) - 0x14) < 0x182) {
+            g = D_800E8008;
+            H(g, 0x3A) = U_d0c0(o, 0x4E);
+            H(g, 0x3E) = U_d0c0(o, 0x50);
+            H(g, 0x42) = U_d0c0(o, 0x52);
+            if (H(o, 0x40) != 0x195) {
+                if (H(o, 0x40) < 0xBF) {
+                    m = 7;
+                } else {
+                    m = 0xF;
+                }
+                do {
+                h = m;
+                h >>= 1;
+                H(g, 0x3A) += h - (m & func_8009A450());
+                H(g, 0x3E) += h - (m & func_8009A450());
+                H(g, 0x42) += h - (m & func_8009A450());
+                switch (a[6]) {
+                case 0:
+                    H(a, 0x2E) = U_d0c0(a, 0x4E);
+                    H(a, 0x32) = U_d0c0(a, 0x50);
+                    H(a, 0x36) = U_d0c0(a, 0x52);
+                    H(a, 0x2E) += h - (m & func_8009A450());
+                    H(a, 0x32) += h - (m & func_8009A450());
+                    H(a, 0x36) += h - (m & func_8009A450());
+                    break;
+                case 1:
+                    StatueBurst(a);
+                    {
+                        u8 c6;
+                        s32 k4;
+                        c6 = a[6];
+                        __asm__ volatile("");
+                        k4 = -0x1400;
+                        __asm__ volatile("");
+                        H(a, 0x4A) = k4;
+                        c6++;
+                        a[6] = c6;
+                    }
+                case 2:
+                    H(a, 0x4A) += 0x180;
+                    if (H(a, 0x4A) >= 0) {
+                        StatueBurst(a);
+                        a[6]++;
+                    }
+                    *(s32 *)(a + 0x30) += H(a, 0x4A) << 8;
+                    break;
+                case 3:
+                    H(a, 0x4A) += 0xA0;
+                    *(s32 *)(a + 0x30) += H(a, 0x4A) << 8;
+                    if (H(a, 0x32) >= -0xEA6) {
+                        StatueBurst(a);
+                        StatueBurst(a);
+                        a[6]++;
+                    }
+                    break;
+                case 4:
+                    a[8] = 0;
+                    if (func_8012B44C()) {
+                        a[4] = 3;
+                    }
+                    break;
+                }
+                } while (0);
+            }
+        }
+        break;
+    }
+    if (a[1] != 0) {
+        func_800517F8(a);
+    }
+}
 
 void func_80116538(PartsOwner *a)
 {
@@ -15671,7 +15848,6 @@ void f_UpdateTriangleGearRewardPresentation(u8 *a)
     func_8004B374(a, 0);
 }
 
-extern u8 D_800BFA29;
 #define W_bd21(p,o) (*(s32 *)((u8 *)(p) + (o)))
 void f_UpdateEarthPigBagRewardPresentation(u8 *a) {
     u8 *e = D_800E8008;
