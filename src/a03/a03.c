@@ -1866,7 +1866,157 @@ void func_8010F174(u8 *a)
 
 INCLUDE_ASM("asm/a03/nonmatchings/a03", f_DrawSubdividedTrolleyTexturedQuad);
 
-INCLUDE_ASM("asm/a03/nonmatchings/a03", f_SubdivideProjectedTrolleyQuad);
+typedef struct {
+    u8 u, v;
+} SubUV;
+typedef struct {
+    s16 x, y;
+    s32 pad;
+} SubXY;
+typedef struct {
+    u32 tag;
+    u32 rgb0;
+    s16 x0, y0;
+    u8 u0, v0;
+    u16 clut;
+    u32 rgb1;
+    s16 x1, y1;
+    u8 u1, v1;
+    u16 tpage;
+    u32 rgb2;
+    s16 x2, y2;
+    u8 u2, v2;
+    u16 pad2;
+    u32 rgb3;
+    s16 x3, y3;
+    u8 u3, v3;
+    u16 pad3;
+} SubGT4;
+#define XY(p, f) (*(s32 *)&(p)->f)
+#define UV(p, f) (*(u16 *)&(p)->f)
+#define SUB_ldrgb(p, o) __asm__ volatile("lw $12, " #o "( %0 );" "nop;" "mtc2 $12, $6" : : "r"(p) : "$12")
+extern u32 *D_800ED8C8_065b;
+extern s32 D_8011C0E0;
+
+SubGT4 *f_SubdivideProjectedTrolleyQuad(u8 *src, SubGT4 *p, s32 *z, s32 cue)
+{
+    SubUV uv[9];
+    s32 xy[4];
+    u32 rgb[4];
+    SubXY mid[5];
+    u32 rgbm[5];
+    u32 *ot;
+    s32 a, b, e;
+    u32 *o;
+
+    xy[0] = XY(p, x0);
+    xy[1] = XY(p, x1);
+    xy[2] = XY(p, x2);
+    xy[3] = XY(p, x3);
+    *(u16 *)&uv[0] = UV(p, u0);
+    *(u16 *)&uv[1] = UV(p, u1);
+    *(u16 *)&uv[2] = UV(p, u2);
+    *(u16 *)&uv[3] = UV(p, u3);
+    ot = D_800ED8C8_065b;
+    if (cue != 0) {
+        e = 0xDAC - z[0];
+        gte_lddp(e);
+        SUB_ldrgb(p, 4);
+        gte_dpcs();
+        gte_strgb(&p->rgb0);
+        e = 0xDAC - z[1];
+        gte_lddp(e);
+        SUB_ldrgb(p, 16);
+        gte_dpcs();
+        gte_strgb(&p->rgb1);
+        e = 0xDAC - z[2];
+        gte_lddp(e);
+        SUB_ldrgb(p, 28);
+        gte_dpcs();
+        gte_strgb(&p->rgb2);
+        e = 0xDAC - z[3];
+        gte_lddp(e);
+        SUB_ldrgb(p, 40);
+        gte_dpcs();
+        gte_strgb(&p->rgb3);
+    }
+    rgb[0] = p->rgb0;
+    rgb[1] = p->rgb1;
+    rgb[2] = p->rgb2;
+    rgb[3] = p->rgb3;
+    mid[0].x = (p->x0 + p->x1) >> 1;
+    mid[1].x = (p->x2 + p->x3) >> 1;
+    mid[2].x = (p->x0 + p->x2) >> 1;
+    mid[3].x = (p->x1 + p->x3) >> 1;
+    mid[4].x = (mid[0].x + mid[1].x) >> 1;
+    mid[0].y = (p->y0 + p->y1) >> 1;
+    mid[1].y = (p->y2 + p->y3) >> 1;
+    mid[2].y = (p->y0 + p->y2) >> 1;
+    mid[3].y = (p->y1 + p->y3) >> 1;
+    mid[4].y = (mid[0].y + mid[1].y) >> 1;
+    uv[4].u = (p->u0 + p->u1) >> 1;
+    uv[5].u = (p->u2 + p->u3) >> 1;
+    uv[6].u = (p->u0 + p->u2) >> 1;
+    uv[7].u = (p->u1 + p->u3) >> 1;
+    uv[8].u = (uv[4].u + uv[5].u) >> 1;
+    uv[4].v = (p->v0 + p->v1) >> 1;
+    uv[5].v = (p->v2 + p->v3) >> 1;
+    uv[6].v = (p->v0 + p->v2) >> 1;
+    uv[7].v = (p->v1 + p->v3) >> 1;
+    uv[8].v = (uv[4].v + uv[5].v) >> 1;
+    rgbm[0] = ((p->rgb0 & 0xFEFEFE) + (p->rgb1 & 0xFEFEFE)) >> 1;
+    rgbm[1] = ((p->rgb2 & 0xFEFEFE) + (p->rgb3 & 0xFEFEFE)) >> 1;
+    rgbm[2] = ((p->rgb0 & 0xFEFEFE) + (p->rgb2 & 0xFEFEFE)) >> 1;
+    rgbm[3] = ((p->rgb1 & 0xFEFEFE) + (p->rgb3 & 0xFEFEFE)) >> 1;
+    rgbm[4] = ((rgbm[0] & 0xFEFEFE) + (rgbm[1] & 0xFEFEFE)) >> 1;
+    D_8011C0E0++;
+    a = z[1];
+    if (a < z[0]) {
+        a = z[0];
+    }
+    b = z[3];
+    if (b < z[2]) {
+        b = z[2];
+    }
+    if (b < a) {
+        b = a;
+    }
+    b >>= 2;
+    e = (b - 0xE9) >> 10;
+    b = (b >> e) + (e << 9);
+    if ((u32)(b - 4) >= 0x7FC) {
+        b = -1;
+    }
+    if ((u32)(b - 6) < 0x7CA) {
+#define EMIT(c, m1, m2, r1, r2)                                                                                        \
+    XY(p, x0) = xy[c];                                                                                                 \
+    XY(p, x1) = *(s32 *)&mid[m1];                                                                                      \
+    XY(p, x2) = *(s32 *)&mid[m2];                                                                                      \
+    XY(p, x3) = *(s32 *)&mid[4];                                                                                       \
+    UV(p, u0) = *(u16 *)&uv[c];                                                                                        \
+    UV(p, u1) = *(u16 *)&uv[4 + m1];                                                                                   \
+    UV(p, u2) = *(u16 *)&uv[4 + m2];                                                                                   \
+    UV(p, u3) = *(u16 *)&uv[8];                                                                                        \
+    p->rgb0 = rgb[c];                                                                                                  \
+    p->rgb1 = rgbm[m1];                                                                                                \
+    p->rgb2 = rgbm[m2];                                                                                                \
+    p->rgb3 = rgbm[4];                                                                                                 \
+    p->clut = *(u16 *)(src + 0xA);                                                                                     \
+    p->tpage = *(u16 *)(src + 0xE);                                                                                    \
+    *((u8 *)p + 7) = 0x3C;                                                                                             \
+    do {                                                                                                               \
+        o = ot + b;                                                                                                    \
+        p->tag = *o | 0x0C000000;                                                                                      \
+        *o = (u32)p;                                                                                                   \
+        p++;                                                                                                           \
+    } while (0);
+        EMIT(0, 0, 2, 0, 0)
+        EMIT(1, 0, 3, 0, 0)
+        EMIT(3, 1, 3, 0, 0)
+        EMIT(2, 1, 2, 0, 0)
+    }
+    return p;
+}
 
 typedef struct {
     u32 tag;
@@ -1969,7 +2119,6 @@ INCLUDE_ASM("asm/a03/nonmatchings/a03", f_DrawTrolleyMeshQuads);
 extern u8 D_1F8000F8[];
 extern void *D_800ED8C8;
 extern s32 D_8011C0E4;
-extern s32 D_8011C0E0;
 typedef struct {
     u8 pad0[6];
     u8 count;
