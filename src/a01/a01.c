@@ -15628,7 +15628,258 @@ void f_SynchronizePullAndOpenGateAssembly(u8 *a)
     f_UpdatePullAndOpenGateSegment(a);
 }
 
-INCLUDE_ASM("asm/a01/nonmatchings/a01", f_UpdatePipeAreaInteractiveSceneryActor);
+typedef struct {
+    u8 f0;
+    u16 f2;
+    u16 f4;
+} PipeEnt;
+extern PipeEnt D_801379B4[];
+extern PipeEnt D_801379E0[];
+extern s16 D_80137A0C[];
+extern u16 D_1F8000E2;
+
+void f_UpdatePipeAreaInteractiveSceneryActor(u8 *a) {
+    u8 *t = D_800E7E80;
+    s32 k;
+
+    switch (a[4]) {
+    case 0: {
+        /* k holds the game-state pointer first, then its byte 1 */
+        func_80129394(a);
+        if (a[0x47] == 2) {
+            if (a[3] != 0 && a[3] != 4) {
+                a[0xB] = 6;
+            }
+        }
+        k = (s32)&D_800BF870;
+        if (((u8 *)k)[1] < 0xF) {
+            if (H(a, 0x76) == 0) {
+                a[4] = 1;
+                break;
+            }
+            k = ((u8 *)k)[1];
+            if (k == H(a, 0x74)) {
+                k -= 7;
+                a[0x29] = 1;
+                a[5] = 1;
+                a[0x46] = D_801379B4[k].f0;
+                H(Q(a, 0xC0), 0x3A) = D_801379B4[k].f2;
+                H(a, 0x86) = D_801379B4[k].f4;
+                func_801291F4(a);
+                a[4] = 4;
+                a[0x29] = 1;
+                Q(t, 0x158) = a;
+                {
+                    u8 *q = Q(a, 0xC0);
+                    s32 f = t[0x147];
+                    t[5] = 4;
+                    t[6] = 0;
+                    t[7] = 0;
+                    t[0x15C] = 0;
+                    t[0x164] = 1;
+                    Q(t, 0x10) = q;
+                    t[0x14A] = f | 2;
+                }
+                H(t, 0x152) = U(a, 0x80) + U(t, 0x80) - 0xC;
+                H(t, 0x156) = U(t, 0x32) - U(Q(a, 0xC0), 0x30);
+                break;
+            }
+            if (k == H(a, 0x72)) {
+                k -= 7;
+                a[0x29] = 0;
+                a[5] = 0;
+                a[0x46] = D_801379E0[k].f0;
+                H(Q(a, 0xC0), 0x3A) = D_801379E0[k].f2;
+                H(a, 0x86) = D_801379E0[k].f4;
+                func_801291F4(a);
+            }
+            a[4] = 1;
+            break;
+        }
+        if (H(a, 0x76) != 0 && ((u8 *)k)[1] == H(a, 0x74)) {
+            a[4] = 5;
+            a[5] = 1;
+            a[0x29] = 1;
+            Q(t, 0x158) = a;
+            {
+                u8 *q = Q(a, 0xC0);
+                s32 f = t[0x147];
+                t[5] = 4;
+                t[6] = 0;
+                t[7] = 0;
+                t[0x15C] = 0;
+                t[0x164] = 1;
+                Q(t, 0x10) = q;
+                t[0x14A] = f | 2;
+            }
+            H(t, 0x152) = U(a, 0x80) + U(t, 0x80) - 0xC;
+            H(t, 0x156) = U(t, 0x32) - U(Q(a, 0xC0), 0x30);
+            break;
+        }
+        a[4] = 1;
+        break;
+    }
+    case 1:
+        if (D_1F80027A == 0) {
+            if (a[3] == 7) {
+                if (D_800BF9FC & 0x40) {
+                    a[0] = 1;
+                } else {
+                    a[0] = 2;
+                }
+            }
+            if (a[0x47] != 2) {
+                if (a[0x2B] != 0) {
+                    s32 v = (u16)(U(Q(a, 0xC0), 0x3A) / 320);
+                    if (v == 0) {
+                        v = 1;
+                    } else if (v >= 5) {
+                        v = 4;
+                    }
+                    H(a, 0x7C) = 0;
+                    H(a, 0x7E) = v << 3;
+                    func_80074590(0x81, 0, 0);
+                } else {
+                    H(a, 0x7C) = (U(a, 0x7C) + 0x1E0) & 0xFFF;
+                    if (H(a, 0x7C) < 0x1E0) {
+                        if (H(a, 0x7E) != 0) {
+                            H(a, 0x7E) -= 8;
+                        }
+                    }
+                }
+            }
+            f_SynchronizePullAndOpenGateAssembly(a);
+        }
+        if (a[3] >= 0xB) {
+            s32 i = D_80137A0C[a[3] - 0xB];
+            if (*(u8 *)D_1F800207 < D_80135BA0[i].lo || D_80135BA0[i].hi < *(u8 *)D_1F800207) {
+                goto clear;
+            }
+            func_801291F4(a);
+            goto set1;
+        }
+        func_801291F4(a);
+        if (a[0x47] == 3) {
+            goto face;
+        }
+        if (a[0x47] == 2) {
+            a[1] = Q(a, 0x10)[1];
+            a[1] |= Q(a, 0x14)[1];
+            if (a[1] == 0) {
+                goto clear;
+            }
+            if (a[3] == 0 || a[3] == 4) {
+                goto shown;
+            }
+            a[0x2B] = 0;
+            break;
+        }
+        k = a[3];
+        if ((u32)(k - 7) < 2) {
+            if (a[0x47] == 0) {
+                a[1] = 0;
+                goto clear;
+            }
+            if (D_1F800137 != 0) {
+                goto set1;
+            }
+            if (D_800E7EAA != 0x10) {
+                goto face;
+            }
+            if (*(s16 *)D_1F800160 >= 0x34BD) {
+                goto set1;
+            }
+            goto face;
+        }
+        if ((k & 0xFF) != 2) {
+            goto face;
+        }
+        if (D_1F800137 == 0) {
+            goto face;
+        }
+    set1:
+        a[1] = 1;
+    shown:
+        func_80077EBC(a);
+        a[0x2B] = 0;
+        break;
+    face:
+        func_800778E4(a, (s16)(D_1F8000E2 - U(a, 0x32)));
+    clear:
+        __asm__ volatile("");
+        a[0x2B] = 0;
+        break;
+    case 2:
+        break;
+    case 3:
+        func_8007A624(a);
+        break;
+    case 4:
+        switch (a[6]) {
+        case 0:
+            D_1F800190 = 0x10;
+            a[6]++;
+            break;
+        case 1:
+            if (D_800BF80F == 0) {
+                D_1F800137 = 0;
+                a[4] = 1;
+                a[6] = 0;
+            }
+            break;
+        }
+        func_801291F4(a);
+        func_800778E4(a, (s16)(D_1F8000E2 - U(a, 0x32)));
+        break;
+    case 5:
+        switch (a[6]) {
+        case 0:
+            if (t[5] != 4) {
+                a[6] = 1;
+                H(a, 0x40) = 0x10;
+                if (t[0x147] & 1) {
+                    D_1F800190 = 0x20;
+                } else {
+                    D_1F800190 = 0x80;
+                }
+            } else {
+                D_1F800190 = 0x40;
+            }
+            break;
+        case 1:
+            if (--H(a, 0x40) == 0) {
+                D_1F800137 = 0;
+                a[4] = 1;
+                a[6] = 0;
+            }
+            break;
+        }
+        func_801291F4(a);
+        func_800778E4(a, (s16)(D_1F8000E2 - U(a, 0x32)));
+        break;
+    case 6:
+        switch (a[6]) {
+        case 0:
+            a[6]++;
+            D_1F800190 = 0x10;
+            break;
+        case 1:
+            if (H(a, 0x32) + 0x258 >= (s16)D_1F800162) {
+                u8 *w = (u8 *)D_800BF808;
+                w[7] = 2;
+                w[0x31] = 3;
+                H(w, 0x32) = 0x100;
+                H(w, 0x32) = (U(a, 0x74) - 8) | 0x100;
+                a[6]++;
+            }
+            break;
+        }
+        f_SynchronizePullAndOpenGateAssembly(a);
+        func_801291F4(a);
+        func_800778E4(a, (s16)(D_1F8000E2 - U(a, 0x32)));
+        break;
+    }
+}
 
 void f_UpdatePipeAreaMudballSurpriseCarrierActor();
 void func_8012AB50(u8 *a) {
@@ -19543,7 +19794,6 @@ void func_80132F5C(void) {
     }
 }
 
-extern u16 D_1F8000E2;
 void func_8012D9E8();
 void func_80132FD0(u8 *a) {
     u8 *b = a + 0x60;
