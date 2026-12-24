@@ -1457,3 +1457,32 @@ title, KUSEG sites only the allowed ones.
 - install_c pitfalls: a block-scope prototype of the function being installed in the target file gives "parse error
   before `void'" (replace the INCLUDE_ASM by hand); `gte_MulMatrix0` needs `#include "psyq/gtemac.h"` or it compiles
   as a call; scratch macro bodies are not alias-renamed.
+
+## Round 44 forms (2026-12-24)
+
+Two Fable agents: 15 functions (~17 KB), 92.8 -> 93.2 % of the bytes. Port: 200 frames OK, 6000 frames `--no-kuseg`
+with only the allowed sites.
+- Struct-member stores (`((ActP *)a)->f2E`, a struct with pad arrays) let loads be scheduled above them where
+  `*(u16 *)(a + 0x2E)` does not; this closed the three main terrain-contact siblings. A struct-member access also
+  forces a re-read of a fixed-address field that the cast form loads once.
+- `or a2,v0,a0` vs `or a2,a0,v0`: combine drops the extension of an `s16` operand and puts the SUBREG first, so
+  retail's operand was an `s32`.
+- Pad mask association: `D_800E7E68 & ((D_1F800170 | 0xF0) | D_1F800172 | D_1F800174)`.
+- A mask in a register (`li a0,-64; and`): assign the constant to a variable in separate case arms.
+- abs and cse: `if (x < 0) t = -x; else t = x;` stops cse sharing the sign extension (two-predecessor join);
+  `t = x; if (x < 0) t = -x;` lets it share.
+- Sum into the subtrahend's variable: `d2 = A; v2 = B; d2 -= v2; v2 = g + d2;` gives `addu v1,a2,v0`.
+- 0/1 helper form with a single shared `return 0` blocks jump.c's store-flag conversion; inlined it gives `and`/`sllv`.
+- Shared `return 0` label inside the first check: `if (!f(a)) { ret0: return 0; }`, `goto ret0` from the second.
+- `(u32)(f() & 0xF) < 3` with if / else stores gives `sltiu; bnez; li v0,1; li v0,2`.
+- Hoisted `lw` of a global: load it into a local first. A constant set through a local before loads gets its `li`
+  hoisted: keep `{ s32 four = 4; D_1F800253 = four; }` after the loads.
+- dbr merges identical first insns of both arms (`w + 0x60` in each arm lands in the delay slot).
+- A single `sb` tail is not cross-jumped (two identical insns are needed): write that store in each arm.
+- Finding which pass changes an insn: `cc1 -da`, follow the insn uid through .cse / .combine / .sched / .lreg.
+- Inlined later-defined helpers: a06 func_8012A2B8 / 8012A384 / 8012A410 / 8012A4B0 / 8012A548; a04 func_8012C9E0 /
+  8012CA80 / 8012C8AC.
+- install_c pitfalls: a callee defined later with narrow parameters needs `((s32 (*)())f)(...)` (its inserted
+  prototype changed a word: ccheck OK, link DIFF); no scratch prototype for a callee called elsewhere with another
+  argument count; a helper install_c already renamed (`inl_CA80_92e2`) clashes on a second install: give the helper
+  a fresh name in the scratch.

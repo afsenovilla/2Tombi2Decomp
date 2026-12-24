@@ -4172,7 +4172,6 @@ extern u8 D_800BF80A;
 extern s16 D_1F800164_d75f;
 extern u8 D_8013C5E0[];
 void func_80114178(u8 *a, s32 k, s32 m, s32 flag);
-
 void func_80113D24(u8 *a)
 {
     u8 *g;

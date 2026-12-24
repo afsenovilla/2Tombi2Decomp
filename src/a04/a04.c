@@ -15220,7 +15220,6 @@ static inline s32 inl_CA80(u8 *a)
     }
     return 0;
 }
-
 void func_8012A80C(u8 *a)
 {
     u8 *g;
@@ -15278,7 +15277,6 @@ void func_8012A80C(u8 *a)
 }
 
 extern u8 D_800BF821;
-
 void func_8012AB58(u8 *a, s32 k)
 {
     u8 *g = D_800E7E80;
@@ -15432,7 +15430,6 @@ static inline void inl_C8AC(u8 *a, s32 k)
     v.z = *(s16 *)(a + 0x36);
     func_8003116C(0x502, &v, -0x32);
 }
-
 void func_8012AF9C(u8 *a)
 {
     u8 *g = D_800E7E80;
@@ -15613,7 +15610,6 @@ static inline s32 inl_CA80_92e2(u8 *a)
     }
     return 0;
 }
-
 void func_8012B8B4(u8 *a)
 {
     if (a[5] == 0) {

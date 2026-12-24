@@ -16741,7 +16741,6 @@ typedef struct { u8 pad[0x2E]; u16 f2E; u8 p30[2]; u16 f32; u8 p34[2]; u16 f36; 
 extern s16 D_1F8001C6;
 extern u8 D_1F800258;
 s16 f_ResolveTerrainProbeHorizontalSurfaceBySideMask(u16 mask, s16 step, s16 a2);
-
 s32 f_ResolveActorRadialTerrainContact(u8 *a, s16 rad, s16 dx, s16 ang)
 {
     s16 dz;
@@ -16995,7 +16994,6 @@ s32 f_TestActorRadialTerrainContact(u8 *a, s16 rad, s32 dy, s16 ang)
 
 typedef struct { u8 pad[0x2E]; u16 f2E; u8 p30[2]; u16 f32; u8 p34[2]; u16 f36; u8 p38[0x1E]; s16 f56; } ActQ;
 s16 f_ResolveTerrainProbeHorizontalSurfaceBySideMask();
-
 s32 func_80046A44(u8 *a, s16 rad, s16 dy, s16 r2)
 {
     s16 dx;
@@ -17079,7 +17077,6 @@ s32 func_80046A44(u8 *a, s16 rad, s16 dy, s16 r2)
 }
 
 s32 f_ResolveTerrainProbeSurfaceBySideMask(u16 mask, s16 flag);
-
 s32 f_ResolveActorDirectionalTerrainContact(u8 *a, s16 rad, s16 dy, s16 ang)
 {
     s16 dx;

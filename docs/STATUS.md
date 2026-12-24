@@ -38,6 +38,17 @@ sites allowed are f_InitializeCooperativeWorkerScheduler and a01 func_801267E8 (
 Checked after round 42: the zip's exe under Wine against Linux, 16:9 attract (6000 frames) and New Game (5000), 4:3
 attract (4000): sampled frames identical.
 
+## 2026-12-24 (2): forty-fourth round (2 Fable agents)
+
+15 functions (~17 KB): main 3 (f_ResolveActorDirectionalTerrainContact, f_ResolveActorRadialTerrainContact,
+func_80046A44), a04 4 (func_8012A80C, func_8012AB58, func_8012B8B4, func_8012AF9C 0x918), a06 5 (func_80129218 /
+8012945C twins, func_8012A2B8, f_UpdateLaughingCryingDoorTriggerActor, ...), a05 func_80113D24, a0b func_8010A6E0,
+a0c func_8010AB14. 6782 / 7010 functions, 93.2 % of the bytes; clean full build 29 / 29 twice, all 13 commits link;
+port 200 frames OK and 6000 frames `--no-kuseg` with only the allowed sites. Near misses: a08 func_8012EEC8 1 word;
+a07 f_UpdateClownStatueDestructionSequence 2; a04 func_8012BC40 2; a05 func_801136A8 8; main
+f_ResolveActorPartCylinderContactClass 24; a03 f_UpdateTrolleyRaceCamera 64 (same length). Recipes: AGENTS.md
+"Round 44 forms".
+
 ## 2026-12-24: forty-third round (2 Fable agents)
 
 14 functions (~20 KB): main 4 (func_8002CD18 0x944, func_8006F2D0, func_80059ED8, f_DrawActorSpriteParts), a00 2

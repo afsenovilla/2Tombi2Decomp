@@ -14390,7 +14390,6 @@ static inline void Next9218(u8 *a, s32 k)
     a[5]++;
     func_80077C40(a, D_8014E4D4, k);
 }
-
 void func_80129218(u8 *a)
 {
     switch (a[5]) {
@@ -14446,7 +14445,6 @@ static inline void Next945C(u8 *a, s32 k)
     a[5]++;
     func_80077C40(a, D_8014E4D4, k);
 }
-
 void func_8012945C(u8 *a)
 {
     switch (a[5]) {
@@ -14714,7 +14712,6 @@ static inline void Event_a4b0(u8 *a)
     a[0] = 2;
     func_800315D4(a + 0x2C);
 }
-
 void f_UpdateLaughingCryingDoorTriggerActor(u8 *a)
 {
     s16 v[3];
