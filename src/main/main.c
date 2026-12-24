@@ -9331,7 +9331,43 @@ ok:
     return 0;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_TryUseQuestItemOnConfiguredTarget);
+s32 f_FindConfiguredItemUseTarget(s32 idx);
+u8 *f_SpawnBackEquipmentProxyActor(void *owner, u8 item, s16 clut);
+void f_AddItemWithoutMessage();
+
+s32 f_TryUseQuestItemOnConfiguredTarget(s32 a0, s32 a1, s32 a2, s32 a3) {
+    s32 r;
+    u8 *p;
+
+    r = f_FindConfiguredItemUseTarget(a3);
+    if (r != 0 && a2 != 1) {
+        do {
+            do {
+                if (a1 != 0x62) {
+                    goto other;
+                }
+            } while (0);
+            p = f_SpawnBackEquipmentProxyActor(a0, 1, 2);
+        } while (0);
+        if (p != 0) {
+            *(s32 *)(p + 0x14) = D_1F800080;
+            f_AddItemWithoutMessage(0x62, 1);
+        }
+        goto end;
+    other:
+        p = f_SpawnBackEquipmentProxyActor(a0, 1, 1);
+        if (p != 0) {
+            *(s32 *)(p + 0x14) = D_1F800080;
+            if (src_CurrentArea[0] == 0 && src_CurrentArea[0x48] != 0xFF) {
+                f_AddItemWithoutMessage(0x28, 1);
+            } else {
+                f_AddItemWithoutMessage(0x61, 1);
+            }
+        }
+    end:;
+    }
+    return r;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/main", f_TryUseQuestItemOnArea1Target);
 
