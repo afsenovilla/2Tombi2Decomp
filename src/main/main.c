@@ -45164,7 +45164,6 @@ u8 *f_SpawnResidentMessageActor(s32 variant, s32 idx)
 #define B_3321(o) (*(u8 *)(SP + (o)))
 #define H_0e62(o) (*(u16 *)(SP + (o)))
 #define W_62e5(o) (*(u32 *)(SP + (o)))
-
 void f_DrawPackedUiQuadFrame(s16 *pos, s16 *idx, u8 *base, u8 *cfg) {
     s32 tint;
     s32 semi;

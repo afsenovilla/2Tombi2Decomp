@@ -1552,3 +1552,28 @@ with only the allowed sites.
   (/tmp/r46/a/sc.py); scan.py can report a worse scratch than the best one of a function.
 - cc1 dumps: cpp + `cc1 -quiet -w -funsigned-char -O2 -G0 -dJ -dd -dR` from /opt/oldgcc/gcc-2.8.1-psx.
 - main f_DrawPackedUiQuadFrame (blocks the three pause-menu tabs) is decoded in part: STATUS 2026-12-24 (4).
+
+## Round 47 forms (2026-12-24)
+
+Two Fable agents: 3 big functions (~7.6 KB), 94.5 -> 94.8 % of the bytes. Port: 200 frames OK, 6000 frames
+`--no-kuseg` with only the allowed sites.
+- main f_DrawPackedUiQuadFrame (0x524, it blocked the pause-menu tabs) matched: scratch-struct quad code at 0x1F800000
+  wants every field op as its own re-read statement, with the order brute-forced per switch case in a mini function
+  (cc1 only); the matching order was "x +=, y +=, u / v decrements, then the copies".
+- `do { ot = ...; *p = *ot | tag; *ot = (u32)p; p++; } while (0);` around an OT link stops the `lui %hi(cursor)` hoist.
+- v0 / v1 swap between an `lbu; +1; sb` pair and an `li; sh` pair is local-alloc priority: `c = a[6];
+  __asm__ volatile(""); k = K; __asm__ volatile(""); H(a,0x4A) = k; c++; a[6] = c;` (closed the clown statue).
+- Reload vs `move` of a field read twice is reload_cse, steered by the order of the surrounding stores: enumerate.
+- Big state machines from a template: a0d f_UpdateEarthEvilPigSplitActor (0xF0C) from a0a f_UpdateEvilPigRushAttack plus
+  the init of a0d f_UpdateEvilPigBattleActor, keeping only the externs it uses.
+- Params and constants (REG_EQUIV pseudos) get a doubled live length in global alloc: a user copy of a param takes
+  another register. A struct-member load lets a stack store sink into the jal delay slot.
+- `bnez x; li A (delay); li B` is `c = (x == 0) ? B : A`; a loop ending `beqz exit; j top` is `while (1) { ...; if (i >=
+  N) break; }`; read retail branch targets of inner loops (`--sbs --real`) before trusting the diff.
+- Loop threshold with a call fits 29 (not 26); a single `(x << 16)` giv in an outer loop is "not worth while": retail
+  `lui K; addu sN,sN,v0` at the increment means two un-hoisted `(s16)x` uses reached the outer loop
+  (main f_DrawPauseMenuItemsTab 2 words short on this).
+- install_c pitfall: a stale `extern M2C_UNK f;` further down fails with "redeclared as different kind of symbol":
+  replace it with a K&R prototype first.
+- a0c func_80111E1C / func_80111964: splat says "Handwritten function" (t6-t8, lwc2 / ctc2): `// ASM by design`
+  candidates.

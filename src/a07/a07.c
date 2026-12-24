@@ -5163,7 +5163,6 @@ static inline void StatueBurst(u8 *a)
     p.z = U_d0c0(PARTS(a)[2], 0x34);
     func_80027144(*(s32 *)(PARTS(a)[2] + 0x40), &p, 0x800, 8);
 }
-
 void f_UpdateClownStatueDestructionSequence(u8 *a) {
     SPos p1, p2, p3, p4;
     u8 *o;

@@ -3,6 +3,16 @@
 Update this file whenever something lands or a task is decided. Newest first.
 The step-by-step plan is docs/ROADMAP.md (tick its boxes as steps land).
 
+## 2026-12-24 (5): forty-seventh round (2 Fable agents)
+
+3 functions (~7.6 KB): main f_DrawPackedUiQuadFrame (0x524, unblocks the pause-menu tabs), a0d
+f_UpdateEarthEvilPigSplitActor (0xF0C), a07 f_UpdateClownStatueDestructionSequence (0x9BC). 6818 / 7010 functions,
+94.8 % of the bytes; clean full build 29 / 29 twice, all 3 commits link; port 200 frames OK and 6000 frames
+`--no-kuseg` with only the allowed sites. Near misses: a08 func_8012EEC8 1 word; main f_DrawPauseMenuItemsTab 2 words
+short (outer-loop shift giv), func_80030264 9; a07 f_UpdateCircusThrownQuestObject 5 (one barrier; /tmp/r47/b/thr_xB2.c);
+a05 func_801316C4 2; a0l f_UpdateEndingArea5MysteryCameraSequence 2; a06 func_8010CE50 2. Recipes: AGENTS.md
+"Round 47 forms".
+
 ## 2026-12-24 (4): forty-sixth round (2 Fable agents)
 
 18 functions (~22 KB): a03 3 trolley drawers (f_SubdivideProjectedTrolleyQuad, f_DrawSubdividedTrolleyTexturedQuad,
