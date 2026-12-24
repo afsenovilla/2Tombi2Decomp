@@ -1864,7 +1864,145 @@ void func_8010F174(u8 *a)
     *(u16 *)(a + 0xA) = t;
 }
 
-INCLUDE_ASM("asm/a03/nonmatchings/a03", f_DrawSubdividedTrolleyTexturedQuad);
+typedef struct {
+    s16 x, y, z;
+    u8 u, v;
+    u8 r, g, b;
+    u8 pad[5];
+} DqVert;
+typedef struct {
+    u32 tag;
+    u8 r0, g0, b0, code;
+    s16 x0, y0;
+    u8 u0, v0;
+    u16 clut;
+    u8 r1, g1, b1, p1;
+    s16 x1, y1;
+    u8 u1, v1;
+    u16 tpage;
+    u8 r2, g2, b2, p2;
+    s16 x2, y2;
+    u8 u2, v2;
+    u16 pad2;
+    u8 r3, g3, b3, p3;
+    s16 x3, y3;
+    u8 u3, v3;
+    u16 pad3;
+} DqGT4;
+extern u32 *D_800ED8C8_065b;
+extern s32 D_8011C0E4;
+#define AVG(D_, P_, Q_)                                                                                                   \
+    (D_).x = ((P_)->x + (Q_)->x) >> 1;                                                                                    \
+    (D_).y = ((P_)->y + (Q_)->y) >> 1;                                                                                    \
+    (D_).z = ((P_)->z + (Q_)->z) >> 1;                                                                                    \
+    (D_).u = ((P_)->u + (Q_)->u) >> 1;                                                                                    \
+    (D_).v = ((P_)->v + (Q_)->v) >> 1;                                                                                    \
+    (D_).r = ((P_)->r + (Q_)->r) >> 1;                                                                                    \
+    (D_).g = ((P_)->g + (Q_)->g) >> 1;                                                                                    \
+    (D_).b = ((P_)->b + (Q_)->b) >> 1;
+
+DqGT4 *f_DrawSubdividedTrolleyTexturedQuad(u8 *src, DqGT4 *p, s32 depth, DqVert *v0, DqVert *v1, DqVert *v2,
+                                           DqVert *v3)
+{
+    DqVert m[5];
+    s32 pp;
+    s32 flag;
+    s32 z0, z1, z2, z3;
+    s32 a, b, e, otz, d;
+    u32 *ot;
+    u32 *o;
+
+    if (depth != 0) {
+        AVG(m[0], v0, v1)
+        AVG(m[1], v2, v3)
+        AVG(m[2], v0, v2)
+        AVG(m[3], v1, v3)
+        AVG(m[4], &m[1], &m[2])
+        d = depth - 1;
+        p = f_DrawSubdividedTrolleyTexturedQuad(src, p, d, v0, &m[0], &m[2], &m[4]);
+        p = f_DrawSubdividedTrolleyTexturedQuad(src, p, d, &m[0], v1, &m[4], &m[3]);
+        p = f_DrawSubdividedTrolleyTexturedQuad(src, p, d, &m[2], &m[4], v2, &m[1]);
+        p = f_DrawSubdividedTrolleyTexturedQuad(src, p, d, &m[4], &m[3], &m[1], v3);
+    } else {
+        D_8011C0E4++;
+        func_80084730(v0, v1, v2, v3, &p->x0, &p->x1, &p->x2, &p->x3, &pp, &flag);
+        if (!((u16)p->x0 < 320 || (u16)p->x1 < 320 || (u16)p->x2 < 320 || (u16)p->x3 < 320)) {
+            return p;
+        }
+        if (!((u16)p->y0 < 240 || (u16)p->y1 < 240 || (u16)p->y2 < 240 || (u16)p->y3 < 240)) {
+            return p;
+        }
+        func_800846B0(&z0, &z1, &z2, &z3);
+        a = z1;
+        if (a < z0) {
+            a = z0;
+        }
+        b = z3;
+        if (b < z2) {
+            b = z2;
+        }
+        if (b < a) {
+            b = a;
+        }
+        otz = b >> 2;
+        e = (otz - 0xE9) >> 10;
+        otz = (otz >> e) + (e << 9);
+        if ((u32)(otz - 4) >= 0x7FC) {
+            otz = -1;
+        }
+        if (flag >= 0) {
+            if (otz < 6) {
+                return p;
+            }
+            if (otz < 0x7D0) {
+                ot = D_800ED8C8_065b;
+                if (otz < 5) {
+                    otz = 5;
+                }
+                p->clut = *(u16 *)(src + 0xA);
+                p->tpage = *(u16 *)(src + 0xE);
+                p->code = 0x3C;
+                p->r0 = v0->r;
+                p->g0 = v0->g;
+                p->b0 = v0->b;
+                p->u0 = v0->u;
+                p->v0 = v0->v;
+                p->r1 = v1->r;
+                p->g1 = v1->g;
+                p->b1 = v1->b;
+                p->u1 = v1->u;
+                p->v1 = v1->v;
+                p->r2 = v2->r;
+                p->g2 = v2->g;
+                p->b2 = v2->b;
+                p->u2 = v2->u;
+                p->v2 = v2->v;
+                p->r3 = v3->r;
+                p->g3 = v3->g;
+                p->b3 = v3->b;
+                p->u3 = v3->u;
+                p->v3 = v3->v;
+                if (z0 < 0x514) {
+                    p->r0 = p->g0 = p->b0 = 0;
+                }
+                if (z1 < 0x514) {
+                    p->r1 = p->g1 = p->b1 = 0;
+                }
+                if (z2 < 0x514) {
+                    p->r2 = p->g2 = p->b2 = 0;
+                }
+                if (z3 < 0x514) {
+                    p->r3 = p->g3 = p->b3 = 0;
+                }
+                o = ot + otz;
+                p->tag = *o | 0x0C000000;
+                *o = (u32)p;
+                p++;
+            }
+        }
+    }
+    return p;
+}
 
 typedef struct {
     u8 u, v;
@@ -1895,7 +2033,6 @@ typedef struct {
 #define XY(p, f) (*(s32 *)&(p)->f)
 #define UV(p, f) (*(u16 *)&(p)->f)
 #define SUB_ldrgb(p, o) __asm__ volatile("lw $12, " #o "( %0 );" "nop;" "mtc2 $12, $6" : : "r"(p) : "$12")
-extern u32 *D_800ED8C8_065b;
 extern s32 D_8011C0E0;
 
 SubGT4 *f_SubdivideProjectedTrolleyQuad(u8 *src, SubGT4 *p, s32 *z, s32 cue)
@@ -2118,7 +2255,6 @@ INCLUDE_ASM("asm/a03/nonmatchings/a03", f_DrawTrolleyMeshQuads);
 #define gte_ldfcdir(r0, r1, r2) __asm__ volatile("ctc2	%0, $21;" "ctc2	%1, $22;" "ctc2	%2, $23" : : "r"(r0), "r"(r1), "r"(r2))
 extern u8 D_1F8000F8[];
 extern void *D_800ED8C8;
-extern s32 D_8011C0E4;
 typedef struct {
     u8 pad0[6];
     u8 count;
