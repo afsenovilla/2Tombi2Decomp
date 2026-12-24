@@ -45160,7 +45160,170 @@ u8 *f_SpawnResidentMessageActor(s32 variant, s32 idx)
     return 0;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_DrawPackedUiQuadFrame);
+#define SP sp
+#define B_3321(o) (*(u8 *)(SP + (o)))
+#define H_0e62(o) (*(u16 *)(SP + (o)))
+#define W_62e5(o) (*(u32 *)(SP + (o)))
+
+void f_DrawPackedUiQuadFrame(s16 *pos, s16 *idx, u8 *base, u8 *cfg) {
+    s32 tint;
+    s32 semi;
+    s32 clut;
+    s32 n;
+    u8 *s;
+    s32 w, h;
+    s32 x, y;
+    s32 f, c, t;
+    u32 *p;
+    u32 *ot;
+    s16 *e;
+    u8 *sp = (u8 *)0x1F800000;
+
+    f = *(u16 *)(cfg + 2);
+    c = cfg[0];
+    clut = f & 0x7FFF;
+    cfg[0] = c & 0xF;
+    semi = f & 0x8000;
+    tint = c & 0xF0;
+    e = (s16 *)(base + *idx * 4);
+    n = e[0];
+    s = base + e[1];
+    do {
+        W_62e5(0xC) = *(u32 *)s;
+        W_62e5(0x14) = *(u32 *)(s + 4);
+        H_0e62(0x1C) = *(u16 *)(s + 8);
+        H_0e62(0x24) = *(u16 *)(s + 0xC);
+        B_3321(7) = 0x2C;
+        if (semi != 0) {
+            B_3321(7) = 0x2E;
+        }
+        if (tint != 0) {
+            B_3321(6) = tint;
+            B_3321(5) = tint;
+            B_3321(4) = tint;
+        } else {
+            B_3321(7) |= 1;
+        }
+        if (clut != 0) {
+            H_0e62(0xE) = *(u16 *)(cfg + 2);
+        }
+        t = *(u16 *)((u8 *)pos + 4);
+        if (pos[2] > 0) {
+            w = t;
+        } else if (pos[2] < 0) {
+            w = s[0xA] + t;
+        } else {
+            w = s[0xA];
+        }
+        t = *(u16 *)((u8 *)pos + 6);
+        if (pos[3] > 0) {
+            h = t;
+        } else if (pos[3] < 0) {
+            h = s[0xB] + t;
+        } else {
+            h = s[0xB];
+        }
+        switch (cfg[0]) {
+        case 0:
+            W_62e5(8) = *(u32 *)pos;
+            H_0e62(8) += (s8)s[0xE];
+            H_0e62(0xA) += (s8)s[0xF];
+            H_0e62(0x1A) = H_0e62(0xA) + h;
+            H_0e62(0x10) = H_0e62(8) + w;
+            H_0e62(0x12) = H_0e62(0xA);
+            H_0e62(0x18) = H_0e62(8);
+            H_0e62(0x20) = H_0e62(0x10);
+            H_0e62(0x22) = H_0e62(0x1A);
+            break;
+        case 1:
+            W_62e5(0x10) = *(u32 *)pos;
+            H_0e62(0x10) += (s8)s[0xE];
+            H_0e62(0x12) += (s8)s[0xF];
+            B_3321(0xC)--;
+            B_3321(0x14)--;
+            B_3321(0x1C)--;
+            H_0e62(0xA) = H_0e62(0x12);
+            H_0e62(8) = H_0e62(0x10) + w;
+            H_0e62(0x1A) = H_0e62(0xA) + h;
+            H_0e62(0x18) = H_0e62(8);
+            H_0e62(0x20) = H_0e62(0x10);
+            H_0e62(0x22) = H_0e62(0x1A);
+            B_3321(0x24)--;
+            break;
+        case 2:
+            W_62e5(0x18) = *(u32 *)pos;
+            H_0e62(0x18) += (s8)s[0xE];
+            H_0e62(0x1A) += (s8)s[0xF];
+            B_3321(0xD)--;
+            B_3321(0x15)--;
+            B_3321(0x1D)--;
+            H_0e62(8) = H_0e62(0x18);
+            H_0e62(0xA) = H_0e62(0x1A) + h;
+            H_0e62(0x10) = H_0e62(8) + w;
+            H_0e62(0x12) = H_0e62(0xA);
+            H_0e62(0x20) = H_0e62(0x10);
+            B_3321(0x25)--;
+            H_0e62(0x22) = H_0e62(0x1A);
+            break;
+        case 3:
+            W_62e5(0x20) = *(u32 *)pos;
+            H_0e62(0x20) += (s8)s[0xE];
+            H_0e62(0x22) += (s8)s[0xF];
+            B_3321(0xC)--;
+            B_3321(0x14)--;
+            B_3321(0x1C)--;
+            B_3321(0x24)--;
+            B_3321(0xD)--;
+            H_0e62(0xA) = H_0e62(0x22) + h;
+            H_0e62(8) = H_0e62(0x20) + w;
+            H_0e62(0x10) = H_0e62(0x20);
+            H_0e62(0x12) = H_0e62(0xA);
+            H_0e62(0x18) = H_0e62(8);
+            H_0e62(0x1A) = H_0e62(0x22);
+            B_3321(0x15)--;
+            B_3321(0x1D)--;
+            B_3321(0x25)--;
+            break;
+        case 4:
+            break;
+        case 5:
+            W_62e5(0x18) = *(u32 *)pos;
+            H_0e62(0x18) += (s8)s[0xE];
+            H_0e62(0x1A) += (s8)s[0xF];
+            B_3321(0xD)++;
+            B_3321(0x15)++;
+            B_3321(0x1D)++;
+            H_0e62(8) = H_0e62(0x18);
+            H_0e62(0xA) = H_0e62(0x1A) + h;
+            H_0e62(0x10) = H_0e62(8) + w;
+            H_0e62(0x12) = H_0e62(0xA);
+            H_0e62(0x20) = H_0e62(0x10);
+            B_3321(0x25)++;
+            H_0e62(0x22) = H_0e62(0x1A);
+            break;
+        }
+        p = g_UiPrimitiveCursor;
+        do {
+            ot = g_RenderOrderingTables + cfg[1];
+            *p = *ot | 0x09000000;
+            *ot = (u32)p;
+            p++;
+        } while (0);
+        s += 0x10;
+        n--;
+        *p = W_62e5(4);
+        *++p = W_62e5(0x8);
+        *++p = W_62e5(0xC);
+        *++p = W_62e5(0x10);
+        *++p = W_62e5(0x14);
+        *++p = W_62e5(0x18);
+        *++p = W_62e5(0x1C);
+        *++p = W_62e5(0x20);
+        *++p = W_62e5(0x24);
+        p++;
+        g_UiPrimitiveCursor = p;
+    } while (n != 0);
+}
 
 typedef struct { u8 flags; u8 otz; u16 clut; } UiAttr;
 void f_DrawPackedUiSpriteFrame(s32 *pos, s16 *idx, u8 *base, UiAttr *attr) {
