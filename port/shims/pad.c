@@ -3,12 +3,24 @@
  * controller port registers; port/tools/gen_port.py leaves those files out (GAME_SKIP) and this file provides
  * the Psy-Q API on top of host input.  Each vblank fills the receive buffers the game registered with
  * PadInitDirect exactly like the driver does: [0] = 0 (ok), [1] = 0x41 (digital pad), [2..3] = buttons,
- * active low.  The game reads them in readPadPort / updatePadInput. */
+ * active low.  The game reads them in readPadPort / updatePadInput.
+ * With vibration on (port_rumble_pct) the pad says it is a DualShock (still with its analog mode off: the game asks for
+ * PadInfoMode's extended id), and the motors the game sets (f_StartControllerVibration, f_UpdateControllerVibration)
+ * go to the player's controller or phone through the viewer (runtime/window.c). */
 #include "port_runtime.h"
 
 typedef unsigned char u8; typedef unsigned short u16;
 static u8 *buf[2];
 static int started;
+static const u8 *act_data;     /* PadSetAct: the game's two motor bytes, read every vblank as the driver does */
+int port_rumble_pct = -1;      /* --rumble N: strength in percent, 0 = a pad without motors; default: 100 with --window, else 0 */
+static int rumble_on(void) { extern int port_window; return port_rumble_pct < 0 ? port_window : port_rumble_pct > 0; }
+/* the motors now, scaled: the small one (on / off on the console) | the big one (0..255) << 8 */
+static int rumble_scaled(int v) { v = v * (port_rumble_pct < 0 ? 100 : port_rumble_pct) / 100; return v > 255 ? 255 : v; }
+int port_pad_motors(void) {
+    if (!act_data || !started || !rumble_on()) return 0;
+    return (act_data[0] & 1 ? rumble_scaled(255) : 0) | rumble_scaled(act_data[1]) << 8;
+}
 u16 port_pad_buttons[2];       /* active high, PSX bit order: 0 Select,3 Start,4 Up,5 Right,6 Down,7 Left,
                                   8 L2,9 R2,10 L1,11 R1,12 Triangle,13 Circle,14 Cross,15 Square */
 int port_autostart;
@@ -114,11 +126,16 @@ int PadInfoMode(int port, int term, int offs) {
     if (port_verbose > 1 && port == 0 && buf[0])
         port_printf("[pad] frame %d: game reads %04x\n", port_frame, (~(buf[0][2] | buf[0][3] << 8)) & 0xFFFF);
     if (term == 1) return 4;      /* InfoModeCurID: standard digital pad */
+    if (term == 2 && port == 0 && rumble_on()) return 7;      /* InfoModeCurExID: a DualShock */
     return 0;                      /* no analog modes, no actuators */
 }
 int PadInfoAct(int port, int act, int term) { return 0; }
 int PadInfoComb(int port, int a, int b) { return 0; }
-int PadSetAct(int port, u8 *data, int len) { return 1; }
+int PadSetAct(int port, u8 *data, int len) {
+    if (port_verbose) port_printf("[pad] frame %d: motors %d, %d\n", port_frame, data[0], data[1]);
+    if (port == 0 && len >= 2) act_data = data;
+    return 1;
+}
 int PadSetActAlign(int port, u8 *data) { return 1; }
 int PadSetMainMode(int port, int offs, int lock) { return 1; }
 int PadChkMtap(void) { return 0; }

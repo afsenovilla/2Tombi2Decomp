@@ -1428,3 +1428,5 @@ result works only because port/wasm/link_ir.py returns the last call's result. M
 that retail leaves in `$v0` by another way than a call is lost there and on i386.
 Android (docs/PORT.md §0.9): the same C in an SDL2 app; no `memfd_create` before Android 11 (seccomp), no JNI calls from
 a switched stack, and the emulator runs without KVM with `ANDROID_I_WANT_MY_TCG=yes`.
+Vibration needs `PadInfoMode(0, 2, 0) != 0`: the game never calls PadSetAct for a pad without an extended id. In the
+Android launcher, `setSingleLine` on a view that draws its own frame moves the frame off with the scrolled text: `setMaxLines(1)`.

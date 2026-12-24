@@ -20,3 +20,10 @@ target_compile_options(main PRIVATE -O2 -g0 -w -fno-strict-aliasing -fwrapv -ffp
 target_compile_definitions(main PRIVATE WASM_RT_NONCONFORMING_UNCHECKED_STACK_EXHAUSTION=1 WASM_RT_SKIP_SIGNAL_RECOVERY=1
   WASM_RT_TRAP_HANDLER=port_w2c_trap)
 target_link_libraries(main PRIVATE SDL2::SDL2 log dl m)
+
+# the launcher's reader of .7z and .chd discs, in a library of its own: the launcher's process does not load the game
+set(CHDR ${PORT}/third_party/libchdr)
+add_library(disc SHARED unpack.c ${PORT}/third_party/lzma-7z/lzma7z.c ${CHDR}/unity.c ${CHDR}/src/libchdr_codec_avhuff.c)
+target_include_directories(disc PRIVATE ${CHDR}/include)
+target_compile_definitions(disc PRIVATE ZSTD_DISABLE_ASM _FILE_OFFSET_BITS=64)
+target_compile_options(disc PRIVATE -O2 -g0 -w -fvisibility=hidden)

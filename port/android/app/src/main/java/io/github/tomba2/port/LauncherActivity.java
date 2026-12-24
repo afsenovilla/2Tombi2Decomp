@@ -324,7 +324,7 @@ public class LauncherActivity extends Activity {
         choices(c, null, new String[]{t("f.sharp"), t("f.smooth")}, prefs.getBoolean("linear", false) ? 1 : 0, new Pick() { @Override public void run(int i) { prefs.edit().putBoolean("linear", i == 1).apply(); } });
     }
 
-    private static final int[] ALPHAS = {25, 40, 60, 80, 100}, SIZES = {80, 100, 120, 140};
+    private static final int[] ALPHAS = {25, 40, 60, 80, 100}, SIZES = {80, 100, 120, 140}, RUMBLE = {0, 50, 100, 150};
     static void touchSettings(SharedPreferences p, TouchPad t) {
         t.setStyle(p.getInt("touch_style", 0));
         t.setOpacity(p.getInt("touch_alpha", 60) / 100f);
@@ -334,7 +334,7 @@ public class LauncherActivity extends Activity {
     private void percents(LinearLayout c, String label, final int[] v, final String key, int def) {
         String[] n = new String[v.length];
         int at = 0, now = prefs.getInt(key, def);
-        for (int i = 0; i < v.length; i++) { n[i] = v[i] + " %"; if (v[i] == now) at = i; }
+        for (int i = 0; i < v.length; i++) { n[i] = v[i] == 0 ? t("off") : v[i] + " %"; if (v[i] == now) at = i; }
         choices(c, label, n, at, new Pick() { @Override public void run(int i) { prefs.edit().putInt(key, v[i]).apply(); } });
     }
     private void buildControls(LinearLayout left, LinearLayout right) {
@@ -348,6 +348,9 @@ public class LauncherActivity extends Activity {
         add(c, Look.row(this, 0, new Look.Btn(this, t("b.move"), Look.Btn.NORMAL, new View.OnClickListener() { @Override public void onClick(View v) {
             startActivity(new Intent(LauncherActivity.this, TouchEditActivity.class));
         } })), 12);
+        c = card(left, t("c.rumble"));
+        percents(c, null, RUMBLE, "rumble", 100);
+        muted(c, t("l.rumble"));
 
         c = card(right, t("c.pad"));
         muted(c, t("l.pad"));
@@ -362,7 +365,7 @@ public class LauncherActivity extends Activity {
             }
             r.addView(Look.text(this, t("btn." + b), 15, Look.TEXT), new LinearLayout.LayoutParams(0, -2, 1));
             final Look.Btn k = new Look.Btn(this, source(b), Look.Btn.KEY, null);
-            k.setSingleLine(true);
+            k.setMaxLines(1);              // not setSingleLine: its scrolled text takes the drawn frame along
             k.setEllipsize(android.text.TextUtils.TruncateAt.END);
             k.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) {
                 stopCapture();
@@ -575,7 +578,7 @@ public class LauncherActivity extends Activity {
             } });
         } }.start();
     }
-    /** the picked file (or the image inside a .zip) into `to`; a wrong disc is told before it is copied when it can be read in place */
+    /** the picked file, or the image inside a compressed one, into `to`; a wrong disc is told before it is copied when it can be read in place */
     private Disc.Info copyDisc(Uri u, File to) throws Exception {
         String name = "";
         long size = -1;
@@ -586,19 +589,31 @@ public class LauncherActivity extends Activity {
                 if (b >= 0 && !c.isNull(b)) size = c.getLong(b);
             }
         } catch (RuntimeException ignored) { }
-        byte[] head = new byte[8];
-        try (InputStream in = open(u)) { int n = 0, k; while (n < 8 && (k = in.read(head, n, 8 - n)) > 0) n += k; }
+        int kind;
+        try (InputStream in = open(u)) { kind = packed(in); }
         if (name.endsWith(".cue")) throw new Told("s.cue");
-        if (head[0] == '7' && head[1] == 'z' || head[0] == 'R' && head[1] == 'a' && head[2] == 'r' || new String(head, "ISO-8859-1").equals("MComprHD")) throw new Told("s.packed");
-        if (head[0] == 'P' && head[1] == 'K' && head[2] == 3) {
+        if (kind == RAR) throw new Told("s.packed");
+        if (kind == SEVEN || kind == CHD) {
+            File whole = new File(to.getPath() + "1");
+            try {
+                String r = "noseek";
+                try (ParcelFileDescriptor p = getContentResolver().openFileDescriptor(u, "r")) { if (p != null) r = unpack(p.getFd(), to, kind); } catch (IOException | RuntimeException ignored) { }
+                if (r.equals("noseek")) {                            // a provider that only streams: copied first
+                    try (InputStream in = open(u)) { copy(in, whole, size); }
+                    r = unpack(whole, to, kind);
+                }
+                return unpacked(r, to);
+            } finally { whole.delete(); }
+        }
+        if (kind == ZIP) {
             try (ZipInputStream z = new ZipInputStream(open(u))) {
                 ZipEntry e;
                 while ((e = z.getNextEntry()) != null) {
                     String n = e.getName().toLowerCase(Locale.ROOT);
-                    if (e.isDirectory() || !(n.endsWith(".bin") || n.endsWith(".img") || n.endsWith(".iso")) || e.getSize() >= 0 && e.getSize() < 64 << 20) continue;
+                    if (e.isDirectory() || !(n.endsWith(".bin") || n.endsWith(".img") || n.endsWith(".iso") || n.endsWith(".chd") || n.endsWith(".7z")) || e.getSize() >= 0 && e.getSize() < 64 << 20) continue;
                     copy(z, to, e.getSize());
                     if (to.length() < 64 << 20) continue;           // an audio track
-                    return checked(to);
+                    return unpacked("", to);
                 }
             }
             throw new Told("s.nozip");
@@ -610,6 +625,47 @@ public class LauncherActivity extends Activity {
         } catch (IOException | RuntimeException ignored) { }        // a provider without random access: checked after the copy
         try (InputStream in = open(u)) { copy(in, to, size); }
         return checked(to);
+    }
+    private static final int PLAIN = 0, ZIP = 1, SEVEN = 2, CHD = 3, RAR = 4;
+    private static int packed(InputStream in) throws IOException {
+        byte[] b = new byte[8];
+        int n = 0, k;
+        while (n < 8 && (k = in.read(b, n, 8 - n)) > 0) n += k;
+        String s = new String(b, "ISO-8859-1");
+        return s.startsWith("PK\u0003") ? ZIP : s.startsWith("7z\u00bc\u00af") ? SEVEN : s.equals("MComprHD") ? CHD : s.startsWith("Rar!") ? RAR : PLAIN;
+    }
+    /** `to` was written with the result r (unpack.c); when it is a compressed image itself (a .chd in a .7z) that one is unpacked too */
+    private Disc.Info unpacked(String r, File to) throws IOException {
+        for (int depth = 0; ; depth++) {
+            if (r.startsWith("space ")) throw new Told("s.space", r.substring(6));
+            if (r.equals("cancelled")) throw new Told("s.cancelled");
+            if (r.equals("none")) throw new Told("s.nozip");
+            if (r.equals("method")) throw new Told("s.packed");
+            if (!r.isEmpty()) throw new Told("s.unpackerr", r);
+            int kind;
+            try (FileInputStream in = new FileInputStream(to)) { kind = packed(in); }
+            if (kind != SEVEN && kind != CHD || depth == 2) return checked(to);
+            File from = new File(to.getPath() + "2");
+            from.delete();
+            if (!to.renameTo(from)) throw new IOException("rename");
+            try { r = unpack(from, to, kind); } finally { from.delete(); }
+        }
+    }
+    private String unpack(File from, File to, int kind) throws IOException {
+        try (ParcelFileDescriptor p = ParcelFileDescriptor.open(from, ParcelFileDescriptor.MODE_READ_ONLY)) { return unpack(p.getFd(), to, kind); }
+    }
+    private String unpack(int fd, File to, int kind) {
+        if (cancel) return "cancelled";
+        final boolean[] over = {false};
+        Runnable tell = new Runnable() { @Override public void run() {
+            if (over[0]) return;
+            if (cancel) Disc.cancelUnpack();
+            LauncherActivity a = shown != null ? shown : LauncherActivity.this;
+            if (!a.isDestroyed()) a.say(a.t("s.unpacking", Disc.nativePercent()), Look.DOT_BUSY);
+            ui.postDelayed(this, 250);
+        } };
+        ui.postDelayed(tell, 250);
+        try { return Disc.unpack(fd, to.getPath(), kind == CHD); } finally { over[0] = true; ui.removeCallbacks(tell); }
     }
     private InputStream open(Uri u) throws IOException {
         InputStream in = getContentResolver().openInputStream(u);
@@ -684,6 +740,7 @@ public class LauncherActivity extends Activity {
         String[] wh = shape.split(":");
         if (Integer.parseInt(wh[0]) * 3 > Integer.parseInt(wh[1]) * 4) { a.add("--widescreen"); a.add(shape); }
         if (prefs.getBoolean("linear", false)) a.add("--linear");
+        a.add("--rumble"); a.add("" + prefs.getInt("rumble", 100));
         if (prefs.getBoolean("debug_menu", false)) { a.add("--debug-menu"); if (prefs.getBoolean("noclip", false)) a.add("--noclip"); }
         for (String o : prefs.getString("options", "").trim().split("\\s+")) if (!o.isEmpty()) a.add(o);
         Logs.ended(this).delete();

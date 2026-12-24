@@ -170,6 +170,7 @@ int port_main(int argc, char **argv) {
             port_ws_pad = port_ws_parse(argv[++i]);
             if (port_ws_pad < 0) port_fatal("--widescreen %s: a shape such as 16:9 or 2560x1080", argv[i]);
         }
+        else if (streq(argv[i], "--rumble") && i + 1 < argc) { extern int port_rumble_pct; port_rumble_pct = atoi_(argv[++i]); if (port_rumble_pct > 200) port_rumble_pct = 200; }
         else if (streq(argv[i], "--no-interp")) port_interp = 0;
         else if (streq(argv[i], "--interp") && i + 1 < argc) {
             extern u32p port_force_interp[8]; u32 v = hex_(argv[++i]);
@@ -194,7 +195,7 @@ int port_main(int argc, char **argv) {
         else if (streq(argv[i], "-v")) port_verbose++;
         else {
             port_printf("usage: %s [--disc IMAGE.bin|.cue|.iso] [--exe MAIN.EXE] [--data DIR] [--no-verify] [--save-dir DIR] [--frames N] [--dump-frames DIR] [--dump-every N] [--dump-vram]\n"
-                        "       [--window [--viewer PATH] [--viewer-arg ARG]... [--renderer direct3d|direct3d11|opengl|software] [--fullscreen] [--linear]] [--widescreen 16:9]\n"
+                        "       [--window [--viewer PATH] [--viewer-arg ARG]... [--renderer direct3d|direct3d11|opengl|software] [--fullscreen] [--linear]] [--widescreen 16:9] [--rumble 0-200]\n"
                         "         (SDL2 window: the tomba2-view process; paced)\n"
                         "       [--realtime] [--hz 50|60] [--trace-cd] [--no-interp] [--interp ADDR] [--trace-interp]\n"
                         "       [--entry ADDR] [--pad-script FRAME:BUTTONS[:LEN[xCOUNT/PERIOD]],...] [--autostart N] [-v]\n"

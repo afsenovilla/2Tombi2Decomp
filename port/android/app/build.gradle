@@ -17,7 +17,7 @@ android {
         versionName project.findProperty('versionName') ?: 'dev'
         // both kinds of devices in one APK; x86_64 only for the emulator (-Pabis=x86_64)
         ndk { abiFilters(*(project.findProperty('abis') ?: 'arm64-v8a,armeabi-v7a').split(',')) }
-        externalNativeBuild { cmake { arguments "-DSDL2_SOURCE=${sdl2}"; targets 'main', 'SDL2' } }
+        externalNativeBuild { cmake { arguments "-DSDL2_SOURCE=${sdl2}"; targets 'main', 'SDL2', 'disc' } }
     }
     signingConfigs {
         if (project.findProperty('keystore')) own {

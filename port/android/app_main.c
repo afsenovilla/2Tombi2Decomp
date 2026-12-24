@@ -49,6 +49,19 @@ void port_app_exit(int code) {
     for (;;) pause();
 }
 
+/* the pad's motors, 0..255 each (tomba2_view.c, on SDL's thread) */
+void port_app_rumble(int small, int big) {
+    JNIEnv *env = SDL_AndroidGetJNIEnv();
+    jobject act = env ? (jobject)SDL_AndroidGetActivity() : NULL;
+    if (!act) return;
+    jclass c = (*env)->GetObjectClass(env, act);
+    jmethodID m = (*env)->GetMethodID(env, c, "rumble", "(II)V");
+    if (m) (*env)->CallVoidMethod(env, act, m, small, big);
+    if ((*env)->ExceptionCheck(env)) (*env)->ExceptionClear(env);
+    (*env)->DeleteLocalRef(env, c);
+    (*env)->DeleteLocalRef(env, act);
+}
+
 static void *game_thread(void *arg) { (void)arg; port_app_exit(port_main(game.argc, game.argv)); return NULL; }
 
 JNIEXPORT void JNICALL Java_io_github_tomba2_port_GameActivity_nativePadState(JNIEnv *env, jclass c, jint bits) {

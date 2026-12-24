@@ -290,7 +290,7 @@ Discs: docs/DISCS.md. Plan and numbers: docs/PLAN.md. **Step-by-step roadmap: do
   i386 build whose gpu.c has `-msse2 -mfpmath=sse` (x87 rounds some pixels differently).
 - Android app (docs/PORT.md §0.9): `KEYSTORE=... bash tools/port_android_package.sh OUT.apk [abis]` (port/android; the
   viewer and host.c are shared with the PC and wasm builds: check those after touching them). Never commit the APK, the
-  key or the icon.
+  key or the icon. Compressed discs: port/android/unpack.c; vibration: `--rumble N`, port/shims/pad.c `port_pad_motors`.
 - A matched function that waits in an empty loop for a vblank counter must stay interpreted: gen_t2.py `STAY_RETAIL`
   (main(), 2026-12-23: the port hung at frame 3 from round 40 on). After each round build the port and run 200 frames, then 6000 with
   `--no-kuseg`: a new site in its tally is a function that breaks on Windows (gen_t2.py `KUSEG_PARAMS`, STATUS 2026-12-23 (8)).

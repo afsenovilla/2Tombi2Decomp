@@ -96,14 +96,37 @@ public class GameActivity extends SDLActivity {
         if (b == sent) return;
         try { nativePadState(b); sent = b; } catch (UnsatisfiedLinkError ignored) { }      // the library is not there yet
     }
-    private void padUsed() {
+    private InputDevice used;            // the controller in the player's hands, null after a touch
+    /** the PS1 pad's motors, 0..255 each (app_main.c): the controller vibrates, or the phone when it is played by touch or the
+     *  controller has no motor; Android has one strength, so the stronger motor counts */
+    @SuppressWarnings("deprecation")
+    void rumble(int small, int big) {
+        final int amp = Math.min(255, Math.max(big, small * 5 / 8));       // the small motor is the weaker one
+        ui.post(new Runnable() { @Override public void run() { vibrate(amp); } });
+    }
+    private android.os.Vibrator vibrating;
+    @SuppressWarnings("deprecation")
+    private void vibrate(int amp) {
+        try {
+            if (vibrating != null) { vibrating.cancel(); vibrating = null; }
+            if (amp <= 0 || quit != null || !hasWindowFocus()) return;
+            android.os.Vibrator v = used != null ? used.getVibrator() : null;
+            if (v == null || !v.hasVibrator()) v = (android.os.Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
+            if (v == null || !v.hasVibrator()) return;
+            if (android.os.Build.VERSION.SDK_INT >= 26) v.vibrate(android.os.VibrationEffect.createOneShot(2000, amp));
+            else v.vibrate(2000);
+            vibrating = v;
+        } catch (RuntimeException e) { vibrating = null; }                 // a controller that went away
+    }
+    private void padUsed(InputDevice d) {
+        used = d;
         if (touch != null && touchAuto && touch.getVisibility() == View.VISIBLE) { touch.releaseAll(); touch.setVisibility(View.GONE); }
     }
     @Override public boolean dispatchKeyEvent(KeyEvent e) {
         int code = e.getKeyCode();
         boolean down = e.getAction() == KeyEvent.ACTION_DOWN;
         if (!PadMap.systemKey(code) && PadMap.fromController(e.getDevice(), e.getSource())) {
-            if (down) padUsed();
+            if (down) padUsed(e.getDevice());
             pad.key(code, down);
             send();
             return true;
@@ -117,17 +140,19 @@ public class GameActivity extends SDLActivity {
     @Override public boolean dispatchGenericMotionEvent(MotionEvent e) {
         if ((e.getSource() & InputDevice.SOURCE_JOYSTICK) == InputDevice.SOURCE_JOYSTICK && e.getActionMasked() == MotionEvent.ACTION_MOVE) {
             pad.motion(e);
-            if (pad.targets() != 0) padUsed();
+            if (pad.targets() != 0) padUsed(e.getDevice());
             send();
             return true;
         }
         return super.dispatchGenericMotionEvent(e);
     }
     @Override public boolean dispatchTouchEvent(MotionEvent e) {
+        if (e.getActionMasked() == MotionEvent.ACTION_DOWN) used = null;
         if (touch != null && e.getActionMasked() == MotionEvent.ACTION_DOWN && touch.getVisibility() != View.VISIBLE && !controller()) touch.setVisibility(View.VISIBLE);
         return super.dispatchTouchEvent(e);
     }
     @Override protected void onPause() {
+        vibrate(0);
         if (touch != null) touch.releaseAll();
         pad = new PadMap(getIntent().getStringExtra(PADMAP));
         send();
@@ -147,6 +172,7 @@ public class GameActivity extends SDLActivity {
         if (isFinishing() || quit != null) return;
         int lang = getIntent().getIntExtra(LANG, 0);
         hold(true);
+        vibrate(0);
         quit = Ask.show(this, Text.get(lang, "q.quit"), Text.get(lang, "q.quit2"), Text.get(lang, "yes"),
                 new Runnable() { @Override public void run() { gameEnded(0); } }, Text.get(lang, "no"),
                 new Runnable() { @Override public void run() { quit = null; hold(false); } });
