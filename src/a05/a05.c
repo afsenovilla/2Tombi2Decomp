@@ -15485,7 +15485,6 @@ INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8012A244);
 
 typedef union { s32 w; struct { u16 lo; s16 hi; } h; } Fx12;
 typedef struct { Fx12 x, y, z; } V12;
-
 void func_8012A634(u8 *a)
 {
     V12 v;
@@ -15931,7 +15930,6 @@ static inline void IceAnim(u8 *a)
         H(a, 0xE)--;
     }
 }
-
 void f_UpdateIceBlockAndSculptureActor(u8 *a)
 {
     u8 s;

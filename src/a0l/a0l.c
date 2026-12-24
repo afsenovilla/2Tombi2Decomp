@@ -1482,7 +1482,6 @@ extern s32 D_80115864[];
 #define T2_rtpt4() __asm__ volatile("nop;nop;nop;nop;.word 0x4A280030;nop;nop;nop;nop")
 #define T2_rtps4() __asm__ volatile("nop;nop;nop;nop;.word 0x4A180001;nop;nop;nop;nop")
 #define T2_avsz4n() __asm__ volatile("nop;nop;nop;.word 0x4B68002E")
-
 void func_8010C1D8(u8 *a)
 {
     T2SVec v[4];

@@ -5054,7 +5054,6 @@ extern u8 D_80143C5C[];
         __asm__ volatile("addiu $10, $0, 6; ctc2 $10, $27" : : : "$10"); \
         __asm__ volatile("addiu $10, $0, 0; ctc2 $10, $28" : : : "$10"); \
     }
-
 void func_80117920(u8 *a0)
 {
     SVecL u;

@@ -3699,7 +3699,6 @@ extern s32 D_8011AA40;
 #define gte_ldv0(r0) __asm__ volatile("lwc2	$0, 0( %0 );" "lwc2	$1, 4( %0 )" : : "r"(r0))
 #define T2_rtps_b648() __asm__ volatile("nop;nop;.word 0x4A180001")
 #define gte_stsxy(r0) __asm__ volatile("swc2	$14, 0( %0 )" : : "r"(r0) : "memory")
-
 void func_80110A98(u8 *a)
 {
     SV98 v;

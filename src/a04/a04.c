@@ -1796,7 +1796,6 @@ void func_8010E814(u8 *a, u8 *b)
 extern u8 **D_1F800148;
 extern s16 D_1F800150_058c;
 extern s32 D_1F80008C_f832;
-
 void func_8010E9AC(void)
 {
     u8 **l = D_1F80013C;

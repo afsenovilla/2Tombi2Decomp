@@ -1903,7 +1903,6 @@ extern u16 D_80146EF8[];
 extern u8 D_800A4FE0[];
 extern u8 D_1F80027B_3a5a;
 extern s32 D_1F800080_e4a3;
-
 void f_HandleFishermensTownTombaHazardsAndBounds(u8 *a)
 {
     s16 v[8];
@@ -5693,7 +5692,6 @@ extern s32 D_801480F0;
 extern u16 D_1F800160_3621;
 extern u16 D_1F800162_b816;
 extern u16 D_1F800164_d75f_59c5;
-
 void f_UpdateFishermensTownAmbientAudio(u8 *a)
 {
     s16 i;

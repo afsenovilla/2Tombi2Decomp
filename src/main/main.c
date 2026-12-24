@@ -6260,7 +6260,6 @@ extern s16 src_ClothesEffect;
 extern B8_CD18 D_800102A4;
 extern B4_CD18 D_800102AC;
 extern B4_CD18 D_800102B0;
-
 void func_8002CD18(u8 *a0)
 {
     u8 *a = a0;
@@ -12304,7 +12303,6 @@ void f_DrawActorSpritePartsWithTransformMatrix(u8 *a) {
 }
 
 extern u32 *g_UiPrimitiveCursor;
-
 void f_DrawActorSpriteParts(u8 *a, s32 mode)
 {
     SVec_B220 v[4];
@@ -26650,7 +26648,6 @@ static inline void SetGround(u8 *a, s16 x, s16 y, s16 z, s16 rx, s16 rz)
     H_f12c(a, 0x56) = rx;
     H_f12c(a, 0x58) = rz;
 }
-
 void func_80059ED8(u8 *a)
 {
     u8 *b = *(u8 **)(a + 0x10);
@@ -37251,7 +37248,6 @@ typedef struct {
 #define PW(p, o) (*(u8 **)((u8 *)(p) + (o)))
 extern u8 *D_800ECF5C;
 extern E_F2D0 D_800A4BA8[];
-
 void func_8006F2D0(u8 *a)
 {
     u8 *t;
