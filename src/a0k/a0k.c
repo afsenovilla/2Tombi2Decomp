@@ -5000,7 +5000,91 @@ void func_80112F78(u8 *a)
     func_8003116C(0x35, v, -0x5A);
 }
 
-INCLUDE_ASM("asm/a0k/nonmatchings/a0k", f_DrawBerryNutsScorePopup);
+typedef struct { u8 pad[0x60]; s16 v[16]; } F71D;
+typedef struct { u8 pad[0x54]; u16 f54; u16 f56; u16 f58; u16 f5A; } AP;
+extern u8 D_1F8000F8[];
+extern void *D_800ECF58_pq1;
+extern s32 func_8003F7A0();
+extern s32 func_8009A1F0();
+
+void f_DrawBerryNutsScorePopup(u8 *a)
+{
+    char buf[8];
+    struct { u8 a, b; s16 h; } q;
+    struct { s16 x, y, w, h; } r;
+    s16 pos[4];
+    void *g;
+    s32 c;
+    s16 i;
+    s32 x, y;
+    u8 *s;
+
+    switch (a[5]) {
+    case 0:
+        a[5]++;
+        for (i = 0; i < 0x10; i++) {
+            ((F71D *)a)->v[i] = 0;
+        }
+        *(s16 *)(a + 0x5A) = -0x30;
+        *(s16 *)(a + 0x82) = 8;
+        *(s16 *)(a + 0x42) = 0;
+        a[0x5E] = 0;
+        a[0x5F] = *(s16 *)(a + 0xE) / 2;
+        if (*(u16 *)(a + 0xE) & 1) {
+            c = a[0x5F] << 3;
+        } else {
+            c = (a[0x5F] << 3) - 4;
+        }
+        a[0x5F] = c;
+    case 1:
+        a[0x5E]++;
+        if (!(a[0x5E] & 1)) {
+            ++*(s16 *)(a + 0x42);
+        }
+        if (--*(s16 *)(a + 0x40) == 0) {
+            a[4] = 3;
+            break;
+        }
+        func_80084660(D_1F8000F8);
+        func_80084690(D_1F8000F8);
+        if (*(s16 *)(a + 0x5A) <= 0) {
+            ((AP *)a)->f54 += (u16)D_1F80026C_8e3f;
+            ((AP *)a)->f58 += (u16)D_1F800270_84dc;
+        } else {
+            s32 n = *(s16 *)(a + 0x42);
+            s32 dx = D_1F80026C_8e3f / n;
+            s32 dz = D_1F800270_84dc / n;
+            ((AP *)a)->f54 += dx;
+            ((AP *)a)->f58 += dz;
+        }
+        *(u16 *)(a + 0x56) += *(u16 *)(a + 0x5A);
+        *(u16 *)(a + 0x5A) += 3;
+        c = func_8003F7A0(a + 0x54, pos);
+        x = (u16)pos[0] - a[0x5F];
+        y = pos[1];
+        q.b = c;
+        q.a = 0;
+        q.h = *(u16 *)(a + 0x5C);
+        r.w = 0;
+        r.h = 0;
+        g = D_800ECF58_pq1;
+        i = 0;
+        s = a + 0x44;
+        for (; i < *(s16 *)(a + 0xE); i++) {
+            if (i == 0) {
+                func_80071C48(a, (s16)x, (s16)y);
+            } else {
+                func_80071CF4(a, (s16)x, (s16)y, i);
+            }
+            r.x = *(u16 *)(a + 0x2E);
+            r.y = *(u16 *)(a + 0x32);
+            buf[0] = *s++;
+            buf[1] = 0;
+            func_8007E1B8(&r, D_80017334[(s16)(func_8009A1F0(buf) + 0x69)], g, &q);
+        }
+        break;
+    }
+}
 
 void f_UpdateBerryNutsScorePopupActor(u8 *a)
 {
@@ -6007,7 +6091,6 @@ typedef struct { u8 pad[0x56]; s16 h56; } G7E80;
 typedef struct { u8 pad[0x3C]; s32 t[3]; } CamD0;
 #define gte_ldfcdir(r0, r1, r2) __asm__ volatile("ctc2	%0, $21;" "ctc2	%1, $22;" "ctc2	%2, $23" : : "r"(r0), "r"(r1), "r"(r2))
 extern G7E80 D_800E7E80_79e3;
-extern u8 D_1F8000F8[];
 extern s32 D_800ED8C8;
 void func_80115F1C(u8 *a)
 {
