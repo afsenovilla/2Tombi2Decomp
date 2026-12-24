@@ -10,7 +10,9 @@ cd "$(dirname "$0")/.."
 OUT=$(realpath -m "$1"); ABIS=${2:-arm64-v8a,armeabi-v7a}
 : "${ANDROID_HOME:?}" "${SDL2_SOURCE:?}"
 [ "${SKIP_WASM:-0}" = 1 ] || python3 port/wasm/build.py --until w2c
-python3 -I tools/android_icon.py game/usa.img port/android/app/src/main/res
+# PUBLIC=1: a published APK holds no picture of the game, its icon is the painted 2
+if [ "${PUBLIC:-0}" = 1 ]; then QT_QPA_PLATFORM=offscreen python3 tools/port_launcher.py --write-android-icon port/android/app/src/main/res
+else python3 -I tools/android_icon.py game/usa.img port/android/app/src/main/res; fi
 ARGS=()
 if [ -n "${KEYSTORE:-}" ]; then
   [ -f "$KEYSTORE" ] || keytool -genkeypair -keystore "$KEYSTORE" -storepass tomba2-port -keypass tomba2-port -alias tomba2 -keyalg RSA -keysize 2048 \
@@ -18,7 +20,7 @@ if [ -n "${KEYSTORE:-}" ]; then
   ARGS+=("-Pkeystore=$(realpath "$KEYSTORE")")
 fi
 gradle -q -p port/android assembleRelease "-Psdl2Source=$SDL2_SOURCE" "-Pabis=$ABIS" "-PversionCode=$(git rev-list --count HEAD)" \
-  "-PversionName=$(git log -1 --format=%cd --date=format:%Y.%m.%d)-$(git rev-parse --short HEAD)" "${ARGS[@]}"
+  "-PversionName=$(cat VERSION)$([ "${PUBLIC:-0}" = 1 ] || echo "-$(git rev-parse --short HEAD)")" "${ARGS[@]}"
 mkdir -p "$(dirname "$OUT")"
 cp port/android/app/build/outputs/apk/release/app-release.apk "$OUT"
 ls -l "$OUT"

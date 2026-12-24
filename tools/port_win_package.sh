@@ -43,7 +43,8 @@ lic=$(dirname "$SDL")/LICENSE.txt
 i686-w64-mingw32-strip "$dir/tomba2-view.exe" "$dir/tomba2-launcher.exe"
 if [ -n "$LAUNCHER_EXE" ]; then cp "$LAUNCHER_EXE" "$dir/tomba2-launcher.exe"; else echo "note: the plain Win32 launcher (no LAUNCHER_EXE)"; fi   # after strip: it would cut the PyInstaller archive
 if [ -n "$LAUNCHER_EXE" ]; then for f in Chewy-LICENSE Grandstander-OFL; do sed 's/$/\r/' "port/fonts/$f.txt" > "$dir/LICENSE-font-${f%%-*}.txt"; done; fi
-DISC=${DISC:-game/usa.img}
+cp THIRD_PARTY_NOTICES.md "$dir/"
+DISC=${DISC:-game/usa.img}      # DISC=none: a published zip holds no picture of the game, the exe keeps its painted 2
 if [ -n "$LAUNCHER_EXE" ] && [ -f "$DISC" ]; then QT_QPA_PLATFORM=offscreen python3 tools/port_launcher.py --set-exe-icon "$dir/tomba2-launcher.exe" "$DISC"; fi
 rm -f "$OUT"
 out_abs=$(cd "$(dirname "$OUT")" && pwd)/$(basename "$OUT")

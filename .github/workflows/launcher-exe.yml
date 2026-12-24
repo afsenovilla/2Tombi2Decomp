@@ -1,6 +1,7 @@
 # The PC launcher (tools/port_launcher.py, docs/PORT.md "The launcher") as a Windows executable, made with PyInstaller and
 # uploaded as the artifact tomba2-launcher.  It holds no game data and no game program: tools/port_win_package.sh puts it
-# next to tomba2.exe in the release zip (LAUNCHER_EXE=...).
+# next to tomba2.exe in the release zip (LAUNCHER_EXE=...).  Job linux: the same launcher and the viewer (tomba2-view, SDL2
+# linked in) for Linux, artifact tomba2-linux, which tools/port_linux_package.sh puts next to tomba2.
 name: launcher-exe
 on:
   workflow_dispatch:
@@ -11,6 +12,8 @@ on:
       - tools/launcher_art.py
       - tools/test_port_launcher.py
       - port/fonts/**
+      - port/tools/view/**
+      - VERSION
       - .github/workflows/launcher-exe.yml
 permissions:
   contents: read
@@ -37,7 +40,7 @@ jobs:
           HID=(); for m in __future__ argparse ast enum functools inspect keyword operator pathlib re tempfile textwrap types typing zipfile; do HID+=(--hidden-import $m); done
           QT_QPA_PLATFORM=offscreen python tools/port_launcher.py --write-ico build/launcher.ico
           pyinstaller --onefile --windowed --name tomba2-launcher --distpath build/exe --workpath build/pyi --specpath build \
-            --paths tools --add-data "../port/fonts:fonts" --icon launcher.ico "${HID[@]}" --exclude-module tkinter --exclude-module _tkinter \
+            --paths tools --add-data "../port/fonts:fonts" --add-data "../VERSION:." --icon launcher.ico "${HID[@]}" --exclude-module tkinter --exclude-module _tkinter \
             --exclude-module PySide6.QtNetwork --exclude-module PySide6.QtQml --exclude-module PySide6.QtQuick \
             --exclude-module PySide6.QtOpenGL tools/port_launcher.py
       - name: Start it
@@ -73,3 +76,58 @@ jobs:
         with:
           name: window-picture
           path: build/exe/window.png
+  linux:
+    runs-on: ubuntu-22.04          # the oldest glibc offered: newer systems run what is built here
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: |
+          sudo apt-get update -q
+          # what SDL2 can use (it opens the libraries at run time) and what Qt's X11 / Wayland windows need inside the launcher
+          sudo apt-get install -q -y cmake ninja-build xvfb imagemagick libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxi-dev \
+            libxfixes-dev libxss-dev libwayland-dev libxkbcommon-dev wayland-protocols libegl-dev libgl-dev libgles-dev libdrm-dev \
+            libgbm-dev libpulse-dev libasound2-dev libpipewire-0.3-dev libdbus-1-dev libudev-dev libdecor-0-dev \
+            libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-render-util0 libxcb-shape0 libxcb-xinerama0 \
+            libxcb-xkb1 libxkbcommon-x11-0
+          python -m pip install "pyinstaller==6.11.1" pyinstaller-hooks-contrib "PySide6-Essentials==6.8.1"
+      - name: Viewer
+        run: |
+          V=2.30.11
+          curl -sSL -o "$RUNNER_TEMP/sdl.tgz" "https://github.com/libsdl-org/SDL/releases/download/release-$V/SDL2-$V.tar.gz"
+          echo "8b8d4aef2038533da814965220f88f77d60dfa0f32685f80ead65e501337da7f  $RUNNER_TEMP/sdl.tgz" | sha256sum -c -
+          tar xzf "$RUNNER_TEMP/sdl.tgz" -C "$RUNNER_TEMP"
+          S="$RUNNER_TEMP/SDL2-$V" B="$RUNNER_TEMP/sdl-build" P="$RUNNER_TEMP/sdl"
+          cmake -S "$S" -B "$B" -G Ninja -DCMAKE_BUILD_TYPE=Release -DSDL_SHARED=OFF -DSDL_STATIC=ON -DSDL_TEST=OFF -DCMAKE_INSTALL_PREFIX="$P" | tail -90
+          cmake --build "$B" --target install > /dev/null
+          mkdir -p build/linux
+          gcc -O2 -Wall -o build/linux/tomba2-view port/tools/view/tomba2_view.c $("$P/bin/sdl2-config" --cflags --static-libs)
+          cp "$S/LICENSE.txt" build/linux/LICENSE-SDL2.txt
+          ldd build/linux/tomba2-view
+          ! ldd build/linux/tomba2-view | grep -E "SDL|X11|pulse|asound|wayland"
+      - name: Test
+        run: QT_QPA_PLATFORM=offscreen python tools/test_port_launcher.py
+      - name: Launcher
+        run: |
+          pyinstaller --onefile --windowed --name tomba2-launcher --distpath build/linux --workpath build/pyi --specpath build \
+            --paths tools --add-data "../port/fonts:fonts" --add-data "../VERSION:." --exclude-module tkinter --exclude-module _tkinter \
+            --exclude-module PySide6.QtNetwork --exclude-module PySide6.QtQml --exclude-module PySide6.QtQuick \
+            --exclude-module PySide6.QtOpenGL tools/port_launcher.py
+      - name: Start it
+        run: |
+          mkdir -p build/pic
+          xvfb-run -a -s "-screen 0 1100x800x24" bash -c \
+            'build/linux/tomba2-launcher > build/pic/out.txt 2>&1 & p=$!; sleep 15; import -window root build/pic/window-linux.png; kill -0 $p || { cat build/pic/out.txt; exit 1; }; kill $p'
+          cat build/pic/out.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tomba2-linux
+          path: build/linux
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: window-picture-linux
+          path: build/pic
