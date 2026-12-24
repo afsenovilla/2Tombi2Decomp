@@ -42,4 +42,4 @@ command -v mips-linux-gnu-objdump >/dev/null || ln -sf "$(command -v mipsel-linu
 [ "$BUILD" = 1 ] || { log "done (--no-build)"; exit 0; }
 log "5/5 matching build"
 python3 tools/build.py
-[ -s game/eu/MAIN.EXE ] && python3 tools/build.py --version eu
+if [ -s game/eu/MAIN.EXE ]; then python3 tools/build.py --version eu; fi

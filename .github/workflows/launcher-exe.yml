@@ -5,6 +5,7 @@
 name: launcher-exe
 on:
   workflow_dispatch:
+  workflow_call:                   # release.yml builds the launchers with it
   push:
     paths:
       - tools/port_launcher.py

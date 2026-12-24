@@ -1,0 +1,107 @@
+# Publishes a version of the port (docs/PORT.md §0.10), as Tombi-Decomp's release.yml does: Actions > release > Run workflow.
+# It builds the launchers (launcher-exe.yml) and the game for Windows, Linux and Android from master, checks that no game data
+# is inside, and makes the GitHub release v<VERSION> with docs/releases/<VERSION>.md as its text (X.Y.Z-word: a pre-release).
+# Only on request, never by itself.  With "publish" off the three files are left as the artifact "packages".
+# Repository secrets (Settings > Secrets and variables > Actions):
+#   GAME_FILES_URL_T2_USA  the owner's USA disc, as in the cloud environment: the matching build reads it, it is not kept
+#   ANDROID_KEYSTORE_B64   the APK's signing key in base64 (without the same key an update does not install over the last one)
+name: release
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: "publish the release (off: only build the files)"
+        type: boolean
+        default: true
+permissions:
+  contents: read
+concurrency:
+  group: release
+jobs:
+  launchers:
+    uses: ./.github/workflows/launcher-exe.yml
+  packages:
+    needs: launchers
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0                # the APK's versionCode is the number of commits
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.14.3"
+      - name: Tools
+        run: |
+          sudo chmod 777 /opt
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq binutils-mipsel-linux-gnu ninja-build cmake unzip zip curl p7zip-full megatools gcc-multilib \
+            gcc-mingw-w64-i686 clang-18 lld-18 llvm-18 libegl1 libgl1 libxkbcommon0 libfontconfig1 libdbus-1-3 >/dev/null
+          echo /usr/lib/llvm-18/bin >> "$GITHUB_PATH"
+          python -m pip install -q "PySide6-Essentials==6.8.1" Pillow
+          bash tools/setup_native.sh
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "build-tools;34.0.0" "cmake;3.22.1" "ndk;27.2.12479018" >/dev/null
+          V=2.30.11
+          curl -sSL -o "$RUNNER_TEMP/sdl.tgz" "https://github.com/libsdl-org/SDL/releases/download/release-$V/SDL2-$V.tar.gz"
+          echo "8b8d4aef2038533da814965220f88f77d60dfa0f32685f80ead65e501337da7f  $RUNNER_TEMP/sdl.tgz" | sha256sum -c -
+          tar xzf "$RUNNER_TEMP/sdl.tgz" -C "$RUNNER_TEMP"
+          echo "SDL2_SOURCE=$RUNNER_TEMP/SDL2-$V" >> "$GITHUB_ENV"
+      - uses: actions/download-artifact@v4
+        with:
+          path: launchers
+      - name: Matching build
+        env:
+          GAME_FILES_URL_T2_USA: ${{ secrets.GAME_FILES_URL_T2_USA }}
+        run: |
+          [ -n "$GAME_FILES_URL_T2_USA" ] || { echo "::error::the repository secret GAME_FILES_URL_T2_USA is missing (Settings > Secrets and variables > Actions)"; exit 1; }
+          bash tools/session_bootstrap.sh > "$RUNNER_TEMP/build.log" 2>&1 || { tail -30 "$RUNNER_TEMP/build.log"; exit 1; }
+          tail -30 "$RUNNER_TEMP/build.log"
+      - name: Packages
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+        run: |
+          [ -n "$KS" ] || { echo "::error::the repository secret ANDROID_KEYSTORE_B64 is missing (Settings > Secrets and variables > Actions)"; exit 1; }
+          printf %s "$KS" | base64 -d > "$RUNNER_TEMP/key.jks"
+          P=out/tomba2-port-$(cat VERSION); mkdir out; chmod +x launchers/tomba2-linux/tomba2-*
+          bash tools/port_linux_package.sh "$P-linux-x64.tar.gz" launchers/tomba2-linux
+          DISC=none LAUNCHER_EXE=launchers/tomba2-launcher/tomba2-launcher.exe bash tools/port_win_package.sh "$P-windows-x64.zip"
+          PUBLIC=1 KEYSTORE="$RUNNER_TEMP/key.jks" bash tools/port_android_package.sh "$P-android.apk"
+          rm "$RUNNER_TEMP/key.jks"
+      - name: Check
+        run: |
+          python -I tools/scan_game_data.py out/*
+          mkdir "$RUNNER_TEMP/n" "$RUNNER_TEMP/i"
+          # the attract demo, native against the original code: the same pictures
+          (build/port/tomba2 --frames 2400 --dump-frames "$RUNNER_TEMP/n" --dump-every 200 > "$RUNNER_TEMP/n.log" 2>&1) & a=$!
+          (build/port/tomba2 --frames 2400 --interp-range all --dump-frames "$RUNNER_TEMP/i" --dump-every 200 > "$RUNNER_TEMP/i.log" 2>&1) & b=$!
+          wait $a; wait $b
+          [ "$(ls "$RUNNER_TEMP/n" | wc -l)" -ge 12 ] && diff -r "$RUNNER_TEMP/n" "$RUNNER_TEMP/i" && echo "same pictures"
+          ls -l out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: packages
+          path: out
+          if-no-files-found: error
+  publish:
+    if: inputs.publish
+    needs: packages
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: packages
+          path: out
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=$(cat VERSION); N=docs/releases/$V.md
+          [ -s "$N" ] || { echo "::error::no $N"; exit 1; }
+          case "$V" in *-*) PRE=--prerelease;; *) PRE=--latest;; esac
+          # an existing release is never touched: this fails when v$V is there
+          gh release create "v$V" --target "$GITHUB_SHA" --title "Tomba! 2 port ${V//-/ }" $PRE --notes-file "$N" out/*

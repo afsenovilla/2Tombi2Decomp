@@ -581,8 +581,10 @@ either: the icon is the painted 2 (the sprites still come from the player's disc
 3. `bash tools/port_linux_package.sh tomba2-port-X.Y.Z-linux-x64.tar.gz DIR` (DIR = the unpacked `tomba2-linux`)
 4. `PUBLIC=1 KEYSTORE=... bash tools/port_android_package.sh tomba2-port-X.Y.Z-android.apk`
 5. `python3 -I tools/scan_game_data.py FILES`: no 32-byte block of the disc's programs or data may be in them.
-6. `python3 -I tools/release_link.py`: a link that opens GitHub's new-release page filled in; the owner adds the files and publishes
-   (a cloud session may not create releases: HTTP 403).
+6. Publishing: GitHub > Actions > `release` > Run workflow (`.github/workflows/release.yml`, as in Tombi-Decomp) does all of the
+   above from master and makes the release `v<VERSION>` (`X.Y.Z-word`: a pre-release). It needs the repository secrets
+   `GAME_FILES_URL_T2_USA` and `ANDROID_KEYSTORE_B64`. The owner presses it: a cloud session may not create releases (HTTP 403).
+   By hand instead: `python3 -I tools/release_link.py` prints a link to GitHub's new-release page filled in.
 
 ## 1. Status: stage 1, milestone P0 (2026-11-27)
 
