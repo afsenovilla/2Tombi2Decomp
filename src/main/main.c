@@ -6248,7 +6248,48 @@ void func_8002C920(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", func_8002CD18);
+typedef struct {
+    u8 b[8];
+} B8_CD18;
+typedef struct {
+    u8 b[4];
+} B4_CD18;
+extern u8 D_800A0EBC[];
+extern u8 D_800A0FB8[];
+extern s16 src_ClothesEffect;
+extern B8_CD18 D_800102A4;
+extern B4_CD18 D_800102AC;
+extern B4_CD18 D_800102B0;
+
+void func_8002CD18(u8 *a0)
+{
+    u8 *a = a0;
+    u8 *p = a0 + 0x58;
+    B8_CD18 zero = D_800102A4;
+    B4_CD18 sc1 = D_800102AC;
+    B4_CD18 sc2 = D_800102AC;
+    u8 buf[8];
+
+    memset(buf, 0, 8);
+    *(s32 *)D_1F800090 = 0;
+    gte_ldfcdir(0, 0, 0);
+    SetRT_C138(p, sc1.b, (s16 *)D_800A1CCC);
+    f_DrawPackedGouraudQuadStream(D_800A0EBC, 0, 0x12C, 0);
+    SetRT_C138(a0 + 0x2C, sc2.b, (s16 *)D_800A1CCC);
+    if (D_1F800236_18be == 1) {
+        f_DrawPackedGouraudQuadStream(D_800A0FB8, 0, 0x12C, *(s16 *)(a0 + 0x50));
+        if (src_ClothesEffect < 0) {
+            B4_CD18 sc = D_800102B0;
+
+            SetRT_C138(&zero, sc.b, (s16 *)(a0 + 0x48));
+        } else {
+            SetRT_C138(&zero, D_800A1CD4, (s16 *)(a0 + 0x48));
+        }
+        f_DrawPackedGouraudQuadStream(D_8009FAE8, 0, 0x64, 0);
+    } else if (D_1F800236_18be == 2) {
+        f_DrawPackedGouraudQuadStream(D_800A0FB8, 1, 0x12C, *(s16 *)(a + 0x50));
+    }
+}
 
 extern s32 D_800A2064;
 extern u8 D_800A172C[];
@@ -6544,7 +6585,6 @@ void func_8002E458(u8 *a)
 
 INCLUDE_ASM("asm/main/nonmatchings/main", func_8002E680);
 
-extern s16 src_ClothesEffect;
 /* f_SetEffectProjectionTransform, inlined */
 static inline void SetProj_ECD8(s32 dqa)
 {
