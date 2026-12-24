@@ -19786,7 +19786,91 @@ void func_80132BE4(u8 *a) {
     }
 }
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_80132DE4);
+#define FU(p, o) (*(u16 *)((p) + (o)))
+#define FS(p, o) (*(s16 *)((p) + (o)))
+#define FW(p, o) (*(s32 *)((p) + (o)))
+
+s32 func_80132DE4(u8 *a, s16 x, s16 z, s32 flags)
+{
+    s32 done;
+
+    switch (a[6]) {
+    case 0:
+        if (!(flags & 0x80) && !(func_8009A450() & 3)) {
+            func_80074590(0x8A, 0, -0x14);
+            FS(a, 0x4A) = -0x2800;
+            FS(a, 0x50) = 0x380;
+            func_80077C40(a, D_80142108, 3);
+            a[6] = 1;
+        } else {
+            a[6] = 2;
+        }
+        break;
+    case 1:
+        FW(a, 0x30) += FS(a, 0x4A) << 8;
+        FU(a, 0x4A) += FU(a, 0x50);
+        if (FS(a, 0x32) >= -0x2F8E) {
+            FS(a, 0x32) = -0x2F8E;
+            a[6]++;
+        }
+        break;
+    case 2:
+        FS(a, 0x60) = func_80085690(FS(a, 0x36) - z, x - FS(a, 0x2E)) & 0xFFF;
+        func_80077C40(a, D_80142108, 1);
+        a[6]++;
+        break;
+    case 3:
+        if (func_80041438(a, FS(a, 0x60), 0x100)) {
+            func_80077C40(a, D_80142108, 2);
+            FS(a, 0x48) = func_80083F50(FS(a, 0x60)) >> 4;
+            FS(a, 0x4C) = -func_80083E80(FS(a, 0x60)) >> 4;
+            FS(a, 0x44) = 0x1800;
+            a[6]++;
+        }
+        break;
+    case 4:
+        if (!(D_1F80017C_0fe7 & 7)) {
+            func_80074590(0x89, 0, -0x14);
+        }
+        FW(a, 0x2C) += FS(a, 0x48) * FS(a, 0x44);
+        FW(a, 0x34) += FS(a, 0x4C) * FS(a, 0x44);
+        done = 0;
+        if (!(flags & 2)) {
+            if (!(flags & 1)) {
+                done = FS(a, 0x2E) >= x;
+            } else {
+                if (FS(a, 0x2E) <= x) {
+                    done = 1;
+                }
+            }
+        } else {
+            if (!(flags & 1)) {
+                if (FS(a, 0x36) >= z) {
+                    done = 1;
+                }
+            } else {
+                if (FS(a, 0x36) <= z) {
+                    done = 1;
+                }
+            }
+        }
+        if (done) {
+            FS(a, 0x2E) = x;
+            FS(a, 0x36) = z;
+            func_80077C40(a, D_80142108, 1);
+            FS(a, 0x60) = func_80085690(FS(a, 0x36) - D_1F800164_d75f, D_1F800160_71b4 - FS(a, 0x2E)) & 0xFFF;
+            a[6]++;
+        }
+        break;
+    case 5:
+        if (func_80041438(a, FS(a, 0x60), 0x100)) {
+            func_80077C40(a, D_80142108, 0);
+            return 1;
+        }
+        break;
+    }
+    return 0;
+}
 
 void func_8013311C(u8 *a) {
     switch (a[5]) {
