@@ -17031,7 +17031,62 @@ void f_CollectRockCrabItemPickup(void *arg0) {
     M2C_FIELD(arg0, s8 *, 4) = 3;
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_8012E4D0);
+typedef struct { u16 x, y, z; } PtE4D0;
+extern u8 D_8014D97C[];
+extern PtE4D0 *D_80148C2C[];
+#define VH(p, o) (*(volatile s16 *)((u8 *)(p) + (o)))
+
+void func_8012E4D0(u8 *a)
+{
+    s32 old;
+    s32 r;
+    u16 *p;
+    s32 vx, vy, vz;
+    s32 n;
+
+    switch (a[6]) {
+    case 0:
+        r = func_8009A450() & 3;
+        old = a[0xBE];
+        H(a, 0x6A) = r;
+        p = (u16 *)D_80148C2C[a[3]]; p += r * 3;
+        UH(a, 0x64) = *p++;
+        UH(a, 0x66) = p[0];
+        UH(a, 0x68) = p[1];
+        a[0xBE] = func_80077768((s16)func_80085690(-(s16)(UH(a, 0x68) - UH(a, 0x36)), (s16)(UH(a, 0x64) - UH(a, 0x2E))), H(a, 0x60), 0);
+        if (a[0xBE] != old) {
+            H(a, 0x40) = 0x10;
+            a[6]++;
+        } else {
+            a[6] = 2;
+        }
+        break;
+    case 1:
+        if (--H(a, 0x40) == 0) {
+            a[6]++;
+            func_8004130C(a, 0);
+        } else {
+            UH(a, 0x56) += 0x80;
+        }
+        break;
+    case 2:
+        a[6]++;
+        func_80077CFC(a, D_8014D97C, 1, 4);
+        H(a, 0x40) = 0x2D;
+        H(a, 0x4E) = ((H(a, 0x64) - H(a, 0x2E)) << 8) / H(a, 0x40);
+        H(a, 0x50) = ((H(a, 0x66) - H(a, 0x32)) << 8) / H(a, 0x40);
+        H(a, 0x52) = ((H(a, 0x68) - H(a, 0x36)) << 8) / H(a, 0x40);
+        break;
+    case 3:
+        if (--H(a, 0x40) == 0) {
+            a[6] = 0;
+        }
+        *(s32 *)(a + 0x2C) += H(a, 0x4E) << 8;
+        *(s32 *)(a + 0x30) += H(a, 0x50) << 8;
+        *(s32 *)(a + 0x34) += H(a, 0x52) << 8;
+        break;
+    }
+}
 
 extern s16 D_1F800162;
 #define H(p,o) (*(s16 *)((u8 *)(p) + (o)))
@@ -17214,7 +17269,6 @@ void func_8012ED0C(u8 *a) {
 }
 
 extern u8 D_80142120[];
-extern u8 D_8014D97C[];
 #define PULSE_F54(a)                                                                                                   \
     func_8004190C(a);                                                                                                  \
     switch (H(a, 0x7E)) {                                                                                              \
