@@ -159,7 +159,85 @@ u8 *a;
     }
 }
 
-INCLUDE_ASM("asm/a0e/nonmatchings/a0e", func_80109870);
+#define FU(p, o) (*(u16 *)((p) + (o)))
+#define FS(p, o) (*(s16 *)((p) + (o)))
+
+void func_80109870(u8 *a, u8 *b)
+{
+    s16 dx, dz, dy, e, f;
+    u16 h, bh, ah;
+    u16 r;
+    s16 rs;
+    s32 s, k;
+    s32 m, t;
+    s32 ang;
+
+    dx = FU(a, 0x2E) - FU(b, 0x2E);
+    dz = FU(a, 0x36) - FU(b, 0x36);
+    r = func_80084080(dx * dx + dz * dz);
+    if (r > FS(a, 0x80) + FS(b, 0x80)) {
+        return;
+    }
+    dy = FU(a, 0x32) - FU(b, 0x32);
+    bh = FU(b, 0x84); ah = FU(a, 0x84); h = bh + ah;
+    if ((u16)(dy + h) > FS(a, 0x86) + FS(b, 0x86)) {
+        return;
+    }
+    if (dy < 0) {
+        dy = -dy;
+        e = h;
+        f = -h;
+    } else {
+        f = e = FU(b, 0x86) - bh + (FU(a, 0x86) - ah);
+    }
+    rs = r;
+    s = FS(a, 0x80) + FS(b, 0x80) - rs;
+    k = e - dy;
+    if (s < k) {
+        s32 d;
+        ang = func_80085690(-dz, dx);
+        D_1F80009C = ang;
+        m = (func_80083F50(ang) * (FS(a, 0x80) + FS(b, 0x80))) >> 12;
+        t = func_80083E80(D_1F80009C) * (FS(a, 0x80) + FS(b, 0x80));
+        d = (s16)D_1F80009C;
+        FS(a, 0x2E) = FU(b, 0x2E) + m;
+        FS(a, 0x36) = FU(b, 0x36) - (t >> 12);
+        a[0x5F] = func_80077768(d, FS(a, 0x140), 1) + 2;
+        return;
+    }
+    if (a[0x145] & 1) {
+        return;
+    }
+    *(s32 *)(a + 0x30) = (FS(b, 0x32) + f) << 16;
+    if (rs < FS(a, 0x80) + FS(b, 0x80) - 100) {
+        if (a[0x145] == 0) {
+            b[0x29] = 1;
+            if (a[5] == 0x18) {
+                a[0x29] = 1;
+                return;
+            }
+        } else {
+            b[0x29] = 2;
+            if (a[4] < 2) {
+                s32 v;
+                if (a[5] == 0x18) {
+                    return;
+                }
+                v = FU(a, 0x4A);
+                a[0x29] = 1;
+                a[0x145] = 0;
+                FU(a, 0x4A) = 0;
+                a[0x148] = 0;
+                a[5] = 0x18;
+                a[6] = 0xE;
+                a[7] = 0;
+                FS(a, 0x50) = -v;
+                return;
+            }
+        }
+    }
+    func_80022C78(a);
+}
 
 extern u8 **D_1F80013C;
 extern u8 D_1F800144;
