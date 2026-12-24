@@ -16503,7 +16503,35 @@ s32 func_8012CA80(void *arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", func_8012CB18);
+typedef struct { u8 pad[0x6C]; s16 h6C; } TS6C;
+
+void func_8012CB18(u8 *a) {
+    s32 v;
+    s16 lo;
+    s32 b;
+    s16 w;
+
+    v = U(a, 0x6C) + 1;
+    H(a, 0x6C) = v;
+    b = v & 0xFF;
+    lo = b;
+    if (b >= 0x80) {
+        lo = 0x80;
+    }
+    w = v & -0x100;
+    w |= lo;
+    ((TS6C *)a)->h6C = w;
+    if (D_800E7E68 & (D_1F800170 | 0xF0 | D_1F800172 | D_1F800174)) {
+        if ((w & 0xFF) < 0xA) {
+            H(a, 0x6C) = (w + 0x100) & -0x100;
+            if (H(a, 0x6C) >= 0x500) {
+                a[0x5F] = a[0xBE] + 2;
+            }
+        } else {
+            H(a, 0x6C) = 0;
+        }
+    }
+}
 
 extern u8 D_801415BC[];
 extern u8 D_80141B0C[];
