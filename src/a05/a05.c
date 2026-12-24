@@ -15691,7 +15691,107 @@ void func_8012AA64(u8 *a) {
     }
 }
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8012ABFC);
+extern u8 D_1F80027A;
+/* func_8012B118, inlined */
+static inline s32 Chk8012B118(u8 *p)
+{
+    s32 v = D_1F800207_9c67;
+
+    if (v < 4 && v != 0) {
+        if (p[0x2A] < 4) {
+            func_8010E5C4(p);
+            return 1;
+        }
+    } else if (p[0x2A] == D_1F800207_9c67) {
+        func_8010E5C4(p);
+        return 1;
+    }
+    return 0;
+}
+void func_8012ABFC(u8 *a)
+{
+    u8 *q;
+
+    switch (a[4]) {
+    case 0:
+        func_8012A0C8(a);
+        break;
+    case 1:
+        if (a[0xBF] == 0 || D_1F800207_9c67 >= 4) {
+            func_8007778C(a);
+        }
+        if (Chk8012B118(a)) {
+            if (!(a[3] & 0x80) && D_1F80027A == 0) {
+                func_8012A634(a);
+            }
+            func_800517F8(a);
+        }
+        a[0x5F] = 0;
+        a[0x29] = 0;
+        break;
+    case 2:
+        func_8007778C(a);
+        func_800518FC(a);
+        switch (a[5]) {
+        case 0:
+        case 1:
+        case 2:
+        case 3:
+        case 4:
+        case 6:
+        case 7:
+            func_8012AA64(a);
+            break;
+        case 5:
+        case 8:
+            switch (a[6]) {
+            case 0:
+                func_801327F8(a, 0);
+                func_801327F8(a, 1);
+                func_801327F8(a, 2);
+                func_8003116C(0x24, a + 0x2C, -0x14);
+                func_80074590(0x83, 0, 0);
+                a[6]++;
+                break;
+            case 1:
+                UH(a, 0xB8) += 0x100;
+                if (UH(a, 0xB8) >= 0x1400) {
+                    q = *(u8 **)(a + 0x10);
+                    if (q != NULL) {
+                        q[5] = 0;
+                        q[4] = 2;
+                    }
+                    a[4] = 3;
+                }
+                break;
+            }
+            UH(a, 0xBA) = UH(a, 0xBC) = UH(a, 0xB8);
+            break;
+        }
+        Chk8012B118(a);
+        a[0x5F] = 0;
+        a[0x29] = 0;
+        break;
+    case 3:
+        func_8007A624(a);
+        break;
+    case 4:
+        switch (a[5]) {
+        case 0:
+            a[5]++;
+            break;
+        case 1:
+            q = *(u8 **)(a + 0x10);
+            if (q != NULL) {
+                q[5] = 0;
+                q[4] = 2;
+            }
+            a[4] = 3;
+            break;
+        }
+        break;
+    }
+}
 
 typedef struct { s16 x, y, z; u8 kind, flags; } T233;
 extern T233 D_8013EFF0[];
