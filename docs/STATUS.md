@@ -41,8 +41,9 @@ Recipes: AGENTS.md "Round 45 forms".
 
 ## 2026-12-24 (4): the release workflow
 
-`.github/workflows/release.yml` builds and publishes a version on request, as in Tombi-Decomp (docs/PORT.md §0.10). The disc's
-secret is there and a trial run (51629992251, "publish" off) is green: 29 / 29 matching build, the three packages; open: the owner adds ANDROID_KEYSTORE_B64 (without it only "publish" off works, with a throwaway key).
+`.github/workflows/release.yml` builds and publishes a version when `VERSION` changes on master (after the owner's yes) or by hand (docs/PORT.md §0.10). Both
+secrets are there. **v0.1.0-beta published 2026-12-24** (run 51634818121, master 7416f39, Round 46). Next version: notes in
+docs/releases/, then the new VERSION in the same push, after the owner's yes.
 
 ## 2026-12-24 (3): release 0.1.0-beta prepared (the owner: everything goes out as a beta)
 

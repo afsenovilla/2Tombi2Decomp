@@ -1,12 +1,15 @@
-# Publishes a version of the port (docs/PORT.md §0.10), as Tombi-Decomp's release.yml does: Actions > release > Run workflow.
+# Publishes a version of the port (docs/PORT.md §0.10), when a new VERSION reaches master, or by Actions > release > Run workflow.
 # It builds the launchers (launcher-exe.yml) and the game for Windows, Linux and Android from master, checks that no game data
 # is inside, and makes the GitHub release v<VERSION> with docs/releases/<VERSION>.md as its text (X.Y.Z-word: a pre-release).
-# Only on request, never by itself.  With "publish" off the three files are left as the artifact "packages".
+# So VERSION changes only once the owner has approved that version.  Run with "publish" off, the three files are left as the artifact "packages".
 # Repository secrets (Settings > Secrets and variables > Actions):
 #   GAME_FILES_URL_T2_USA  the owner's USA disc, as in the cloud environment: the matching build reads it, it is not kept
 #   ANDROID_KEYSTORE_B64   the APK's signing key in base64 (without the same key an update does not install over the last one)
 name: release
 on:
+  push:
+    branches: [master]
+    paths: [VERSION]
   workflow_dispatch:
     inputs:
       publish:
@@ -18,15 +21,29 @@ permissions:
 concurrency:
   group: release
 jobs:
-  key:
+  decide:
     runs-on: ubuntu-24.04
+    outputs:
+      publish: ${{ steps.d.outputs.publish }}
     steps:
-      - env:
+      - uses: actions/checkout@v4
+      - id: d
+        env:
+          GH_TOKEN: ${{ github.token }}
           KS: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          PUBLISH: ${{ github.event_name == 'push' || inputs.publish }}
         run: |
-          [ -n "$KS" ] || [ "${{ inputs.publish }}" = false ] || { echo "::error::the repository secret ANDROID_KEYSTORE_B64 is missing (Settings > Secrets and variables > Actions)"; exit 1; }
+          echo "publish=$PUBLISH" >> "$GITHUB_OUTPUT"
+          [ "$PUBLISH" = true ] || exit 0
+          V=$(cat VERSION)
+          [ -s "docs/releases/$V.md" ] || { echo "::error::no docs/releases/$V.md"; exit 1; }
+          if gh release view "v$V" >/dev/null 2>&1; then echo "::error::v$V is already published"; exit 1; fi
+          # never an APK signed with another key: phones would refuse the next update
+          [ -n "$KS" ] || { echo "::error::the repository secret ANDROID_KEYSTORE_B64 is missing (Settings > Secrets and variables > Actions)"; exit 1; }
+          sum=$(printf %s "$KS" | base64 -d | sha256sum | cut -c1-64)
+          [ "$sum" = d81c211c7e3e72389cadb1d9baf225ee470ed22a696ee72588a257e4e91200db ] || { echo "::error::ANDROID_KEYSTORE_B64 is not the project's key"; exit 1; }
   launchers:
-    needs: key
+    needs: decide
     uses: ./.github/workflows/launcher-exe.yml
   packages:
     needs: launchers
@@ -93,8 +110,8 @@ jobs:
           path: out
           if-no-files-found: error
   publish:
-    if: inputs.publish
-    needs: packages
+    if: needs.decide.outputs.publish == 'true'
+    needs: [decide, packages]
     runs-on: ubuntu-24.04
     permissions:
       contents: write
