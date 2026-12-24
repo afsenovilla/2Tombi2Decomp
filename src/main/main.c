@@ -16861,7 +16861,121 @@ s32 f_TestActorRadialTerrainContact(u8 *a, s16 rad, s32 dy, s16 ang)
 
 INCLUDE_ASM("asm/main/nonmatchings/main", func_80046A44);
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_ResolveActorDirectionalTerrainContact);
+typedef struct { u8 pad[0x2E]; u16 f2E; u8 p30[2]; u16 f32; u8 p34[2]; u16 f36; } ActP;
+s32 f_ResolveTerrainProbeSurfaceBySideMask(u16 mask, s16 flag);
+
+s32 f_ResolveActorDirectionalTerrainContact(u8 *a, s16 rad, s16 dy, s16 ang)
+{
+    s16 dx;
+    s16 dz;
+    s16 res;
+    s16 m;
+    s32 cnt;
+    s32 v;
+    s32 c, s;
+    s16 q;
+    s32 w;
+
+    dz = (-rsin(ang) * rad) >> 12;
+    dx = (rcos(ang) * rad) >> 12;
+    res = 0;
+    cnt = 10;
+    do {
+        *(s16 *)D_1F8001BC = ((ActP *)a)->f2E + dx;
+        *(s16 *)D_1F8001BE = ((ActP *)a)->f32 + dy;
+        *(s16 *)D_1F8001C0 = ((ActP *)a)->f36 + dz;
+        if (f_FindTerrainCellForActorProbe(a) == 0) {
+            return 0;
+        }
+        if (res == 0) {
+            m = (-ratan2(D_1F8001B8 - D_1F8001B4, D_1F8001B6 - D_1F8001B2) - ang + 0x400) & 0xFFF;
+            if (rad < 0) {
+                m = (m + 0x800) & 0xFFF;
+            }
+            if (m >= 0x800) {
+                m = 8;
+            } else {
+                m = 4;
+            }
+        }
+        res = ((s32 (*)())f_ResolveTerrainProbeSurfaceBySideMask)(m, res);
+        if (res == 0) {
+            return 0;
+        }
+        v = *(u16 *)D_1F8001A6;
+        w = v & 0xF;
+        switch (w) {
+        case 1:
+            w = v & 0xF00;
+            switch (w) {
+            case 0x100:
+                if (src_TimeStopped != 0) {
+                    *(u16 *)D_1F8001A6 = v & 0xFF;
+                    ((ActP *)a)->f32 += *(u16 *)D_1F8001C4;
+                    return 1;
+                }
+            case 0x600:
+            case 0x700:
+                return -1;
+            default:
+                ((ActP *)a)->f32 += *(u16 *)D_1F8001C4;
+                return 1;
+            }
+        case 2:
+            if ((v & 0xF00) == 0x100) {
+                return -2;
+            }
+            ((ActP *)a)->f32 += *(u16 *)D_1F8001C4;
+            return 2;
+        case 4:
+            v = -0x40;
+            goto body;
+        case 8:
+            v = -0x40;
+        body:
+            ((ActP *)a)->f2E = *(u16 *)D_1F8001BC & v;
+            ((ActP *)a)->f36 = *(u16 *)D_1F8001C0 & v;
+            ((ActP *)a)->f2E += *(u16 *)&D_1F8001C2;
+            ((ActP *)a)->f36 += *(u16 *)&D_1F8001C6;
+            if (res & 0x8000) {
+                res = 1;
+                cnt--;
+            } else {
+                res = 0;
+            }
+            if (res != 0) {
+                ((ActP *)a)->f2E -= dx;
+                ((ActP *)a)->f36 -= dz;
+                c = (rcos(ang) * (rad - 1)) >> 12;
+                s = (-rsin(ang) * (rad - 1)) >> 12;
+                dx = c;
+                q = (ang + 0x200) & 0xFFF;
+                dz = s;
+                if (q < 0x401) {
+                    dx = c - 1;
+                } else if (q < 0x800) {
+                    dz = s + 1;
+                } else if (q < 0xC01) {
+                    dx = c + 1;
+                } else {
+                    dz = s - 1;
+                }
+            } else {
+                ((ActP *)a)->f2E -= dx;
+                ((ActP *)a)->f36 -= dz;
+                return m;
+            }
+            break;
+        }
+        if (cnt != 0) {
+            if (res == 0) {
+                return 0;
+            }
+            continue;
+        }
+        return m;
+    } while (1);
+}
 
 s32 f_ResolveTerrainProbeSurfaceBySideMask(u16 mask, s16 flag)
 {
