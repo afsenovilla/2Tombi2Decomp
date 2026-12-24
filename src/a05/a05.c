@@ -19928,7 +19928,52 @@ u8 *func_801339A4(void *parent)
     return NULL;
 }
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", f_UpdateWhosTheLiarRoundMarkerMotion);
+typedef struct { u16 x, y, z; } PtMarker;
+extern PtMarker D_8013F4D4[];
+
+void f_UpdateWhosTheLiarRoundMarkerMotion(u8 *a)
+{
+    PtMarker *p;
+    PtMarker *q;
+    u8 *o;
+    s16 dx;
+    s16 dz;
+    s32 ang;
+    s16 d;
+
+    p = &D_8013F4D4[H(a, 0x80)];
+    q = &D_8013F4D4[H(a, 0x82)];
+    o = *(u8 **)(a + 0x10);
+    switch (a[5]) {
+    case 0:
+        if (o[0xBF] != 0) {
+            UH(a, 0x2E) = p->x;
+            UH(a, 0x32) = p->y;
+            UH(a, 0x36) = p->z;
+            dz = q->z - p->z;
+            dx = q->x - p->x;
+            ang = func_80085690(dz, dx) & 0xFFF;
+            H(a, 0x48) = func_80083F50(ang) >> 4;
+            H(a, 0x4C) = func_80083E80(ang) >> 4;
+            H(a, 0x4A) = func_80084080(dx * dx + dz * dz);
+            H(a, 0x44) = (H(a, 0x4A) << 8) / o[0xBF];
+            a[5]++;
+        }
+        break;
+    case 1:
+        func_8007778C(a);
+        *(s32 *)(a + 0x2C) += H(a, 0x48) * H(a, 0x44);
+        *(s32 *)(a + 0x34) += H(a, 0x4C) * H(a, 0x44);
+        dx = q->x - UH(a, 0x2E);
+        dz = q->z - UH(a, 0x36);
+        d = func_80084080(dx * dx + dz * dz);
+        UH(a, 0x32) = q->y - (func_80083E80((0x800 / H(a, 0x4A)) * (H(a, 0x4A) - d)) >> 4);
+        if (o[0xBF] == 0) {
+            a[4] = 3;
+        }
+        break;
+    }
+}
 
 extern s32 D_800ECF80;
 extern M2C_UNK D_80140E40;
