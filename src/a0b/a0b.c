@@ -3685,16 +3685,175 @@ void func_80110800(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a0b/nonmatchings/a0b", func_80110A98);
+typedef struct { s16 x, y, z, pad; } SV98;
+typedef struct { u32 tag; u32 code; s32 xy; } Tile98;
+typedef struct { u8 t; s8 st; u8 pad[2]; s32 w; } Ring98;
+extern s32 D_1F800080;
+extern u32 *D_800ED8C8_065b;
+extern Tile98 *D_800BF544_234a;
+extern u8 D_8011AA44[];
+extern u8 D_8011A9E4[];
+extern s32 D_8011AA40;
+#define gte_ldfcdir(r0, r1, r2) __asm__ volatile("ctc2	%0, $21;" "ctc2	%1, $22;" "ctc2	%2, $23" : : "r"(r0), "r"(r1), "r"(r2))
+#define gte_ldv0m(p) __asm__ volatile("lwc2	$0, %0;" "lwc2	$1, %1" : : "m"(((s32 *)(p))[0]), "m"(((s32 *)(p))[1]))
+#define gte_ldv0(r0) __asm__ volatile("lwc2	$0, 0( %0 );" "lwc2	$1, 4( %0 )" : : "r"(r0))
+#define T2_rtps_b648() __asm__ volatile("nop;nop;.word 0x4A180001")
+#define gte_stsxy(r0) __asm__ volatile("swc2	$14, 0( %0 )" : : "r"(r0) : "memory")
+
+void func_80110A98(u8 *a)
+{
+    SV98 v;
+    SV98 pts[12];
+    s32 cols[12];
+    u8 wd[12];
+    s32 *p84 = &D_1F800084_8c7c;
+    s32 *p90 = &D_1F800090;
+    s32 *p88 = &D_1F800088;
+    s32 *sz = &D_1F800080;
+    Ring98 *b = (Ring98 *)(a + 0x50);
+    s32 ys, as, hk, rk;
+    s32 i, ang, acc, ang2;
+    s32 *c;
+    Tile98 *pp;
+    s16 sa, sb;
+    s32 n;
+
+    if (a[4] == 1) {
+        s32 k = a[5];
+        ys = k * 8;
+        as = (k * 800) / 64;
+        hk = (k * 600) / 64;
+        rk = k * 4;
+    } else {
+        ys = 0x200;
+        as = 0x320;
+        hk = 0x258;
+        rk = a[5] * 4;
+    }
+    func_800329E0(6);
+    gte_ldfcdir(0, 0, 0);
+    for (i = 0; i < 4; i++) {
+        u8 *t;
+        s32 q, x;
+        ang = b[i].t;
+        if (ang == 0) {
+            continue;
+        }
+        ang *= 48;
+        ang += H(a, 0x4E);
+        t = (u8 *)b[i].w;
+        if (t == 0) {
+            s32 m = b[i].st;
+            if (m == 0) {
+                t = D_8011AA44;
+            } else if (m == 1) {
+                t = D_8011A9E4;
+                b[i].st = 2;
+            } else {
+                b[i].st = 0x40;
+                continue;
+            }
+        }
+        v.x = UH(a, 0x2C) + ((func_80083F50(ang) << 5) >> 12);
+        v.z = UH(a, 0x30) + ((func_80083E80(ang) << 5) >> 12);
+        v.y = UH(a, 0x2E) - ((b[i].t * ys) >> 7);
+        gte_ldv0(&v);
+        if (func_800317CC(H(a, 0x32)) != 0) {
+            continue;
+        }
+        x = b[i].t * b[i].t;
+        q = (x >> 7) * 2 + 0x40;
+        if (a[4] == 2) {
+            *p90 = q + ((0x40 - a[5]) << 6);
+        } else {
+            *p90 = q;
+        }
+        x = (*p84 * q) >> 8;
+        *p88 = x;
+        *p84 = x;
+        b[i].w = func_80027A4C(t, D_8011AA40);
+    }
+    c = cols;
+    ang2 = H(a, 0x4E);
+    i = 0;
+    acc = 0;
+    for (; i < 12; i++) {
+        s32 sn = func_80083F50(ang2);
+        pts[i].x = UH(a, 0x2C) + ((sn << 5) >> 12);
+        pts[i].z = UH(a, 0x30) + ((func_80083E80(ang2) << 5) >> 12);
+        pts[i].y = UH(a, 0x2E) - acc / 12;
+        if (i == 0 || i == 11) {
+            *c = 0;
+        } else if (i == 1 || i == 10) {
+            *c = 0x303030;
+        } else if (i == 2 || i == 9) {
+            *c = 0x606060;
+        } else {
+            s32 g = ((func_80083F50(ang2) >> 4) & 0x7F) + 0x80;
+            *c = (g << 16) | (g << 8) | g;
+        }
+        wd[i] = (((i * i) / 8 + 6) * a[6]) >> 7;
+        c++;
+        acc += as;
+        ang2 += 0x200;
+    }
+    func_80029664(pts, 12, cols, wd);
+    pp = D_800BF544_234a;
+    func_800329E0(6);
+    gte_ldv0m(a + 0x2C);
+    if (func_800317CC(-0x14) != 0) {
+        return;
+    }
+    sa = 0;
+    sb = 0;
+    acc = (a[6] * 75) >> 6;
+    UH(a, 0x48) += 0x14;
+    UH(a, 0x4A) += 1;
+    while (acc-- > 0) {
+        s32 r, x, z, an2;
+        sa = sa * 5 + 1;
+        r = (sa + H(a, 0x48)) & 0x3FF;
+        sb = sb * 123 + 1;
+        i = r * r * rk;
+        if (i < 0) {
+            i += 0xFFFFF;
+        }
+        i >>= 20;
+        i += 0x3C;
+        ang = H(a, 0x4E);
+        ang += r;
+        ang *= 4;
+        ang += sb;
+        x = (func_80083F50(ang) * i) >> 12;
+        z = (func_80083E80(ang) * i) >> 12;
+        v.x = UH(a, 0x2C) + x;
+        v.z = UH(a, 0x30) + z;
+        v.y = UH(a, 0x2E) - ((r * hk) >> 10);
+        an2 = (r * 0x1800) / 600;
+        an2 += H(a, 0x4E);
+        v.x += (func_80083F50(an2) << 5) >> 12;
+        v.z += (func_80083E80(an2) << 5) >> 12;
+        gte_ldv0(&v);
+        T2_rtps_b648();
+        gte_stsxy(&pp->xy);
+        pp->code = 0x68FFFFFF;
+        do {
+            u32 *o = D_800ED8C8_065b;
+            o += *sz;
+            pp->tag = *o | 0x02000000;
+            *o = (u32)pp;
+        } while (0);
+        pp++;
+    }
+    D_800BF544_234a = pp;
+}
 
 typedef struct { s16 vx, vy, vz, pad; } T2SVec;
 typedef struct { u32 tag; u32 code; u16 x, y; u32 wh; } T2Tile;
 extern u8 D_1F8000D0_b839[];
-extern s32 D_1F800080;
 extern T2SVec D_1F8000C0_3e6c;
 extern s32 D_1F800014[];
 extern s32 D_8011C030;
-extern u32 *D_800ED8C8_065b;
 extern void *D_800BF544;
 #define T2_stflg_cad7(r) __asm__ volatile("cfc2	$12, $31;" "nop;" "sw	$12, %0" : "=m"(*(r)) : : "$12")
 void func_801110BC(u8 *a)
