@@ -3,6 +3,7 @@
 #include "m2c.h"
 #include "gte.h"
 #include "actor.h"
+#include "psyq/gtemac.h"
 
 extern volatile u8 D_800BE0E4;
 void f_CloseCooperativeWorkerThread(s32);
@@ -4686,7 +4687,125 @@ void func_800275D4(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_DrawPackedGouraudQuadStream);
+typedef struct { s16 vx, vy, vz, pad; } SV_7a9b;
+extern s32 func_80084080();
+extern s32 func_80085690();
+extern s32 func_80023A04();
+extern s32 func_8001F40C();
+extern s32 func_80077768();
+extern s32 func_80040C00();
+extern s32 D_1F800090_3460;
+extern void func_8007A624();
+extern void func_80051B04();
+extern s32 func_8009A450();
+extern void func_80054198(e);
+extern void func_80042354(s32, s32);
+extern void func_80054D14(u8 *, s32, s32);
+extern void func_80040B48(s32);
+extern void func_8004D604(s32, s32);
+extern void func_8004ED94(s32, s32);
+extern void func_80051B04(void *, s32, s32);
+extern void func_80042310();
+extern s32 f_TrySelectStarvingTravelerMealItem();
+extern u8 *func_8006FB0C();
+extern s32 func_80048360();
+extern u8 *func_8007A980(s32, s32, s32);
+extern s32 func_80084080(s32);
+extern s32 func_8011B344();
+extern s32 func_80083E80(s32);
+extern void func_80042354();
+extern void func_80040D68();
+extern s32 func_80135388();
+extern void func_801356F8();
+extern u8 *func_80072DDC();
+extern s32 func_800519E0();
+extern u8 *func_8003116C();
+extern s32 func_80083F50(s32);
+extern s32 func_8013910C();
+extern void func_80041718();
+
+void f_DrawPackedGouraudQuadStream(u8 *s, s32 dv, s16 dz, s32 du)
+{
+    SV_7a9b v[4];
+    s32 flag;
+    s32 otz;
+    u8 *t = D_800BF544_37fb;
+    s32 *dq = &D_1F800090_3460;
+    s32 *flg;
+    u32 *ot;
+    s32 n;
+    s32 uv;
+
+    dv <<= 22;
+    flg = &flag;
+    do {
+        n = *(s32 *)(s + 4);
+        v[0].vx = s[0x1C] << 8;
+        v[0].vy = (s32)(s[0x1E] << 24) >> 16;
+        v[0].vz = (s32)(s[0xF] << 24) >> 16;
+        v[1].vx = s[0x1D] << 8;
+        v[1].vy = s[0x1F] << 8;
+        v[1].vz = s[0x13] << 8;
+        v[2].vx = s[0x20] << 8;
+        v[2].vy = s[0x22] << 8;
+        v[2].vz = s[0x17] << 8;
+        gte_ldv3(&v[0], &v[1], &v[2]);
+        v[3].vx = s[0x21] << 8;
+        v[3].vy = s[0x23] << 8;
+        v[3].vz = s[0x1B] << 8;
+        __asm__ volatile(".word 0x4A280030");
+        gte_stflg(flg);
+        if (flag < 0) {
+            continue;
+        }
+        gte_stsxy3_gt4(t);
+        gte_ldv0(&v[3]);
+        *(s32 *)(t + 0xC) = *(s32 *)s + dv;
+        __asm__ volatile(".word 0x4A180001");
+        gte_stflg(flg);
+        if (flag < 0) {
+            continue;
+        }
+        gte_stsxy(t + 0x2C);
+        *(s32 *)(t + 0x18) = n & 0x7FFFFF;
+        __asm__ volatile(".word 0x4B68002E");
+        gte_stotz(&otz);
+        otz += dz;
+        otz = (otz >> (otz >> 10)) + ((otz >> 10) << 9);
+        if ((u32)(otz - 4) >= 0x7FC) {
+            otz = -1;
+        }
+        if (otz < 0) {
+            continue;
+        }
+        uv = *(s32 *)(s + 8);
+        *(s32 *)(t + 0x24) = uv;
+        *(s32 *)(t + 0x30) = uv >> 16;
+        t[0xC] += du;
+        t[0x18] += du;
+        t[0x24] += du;
+        t[0x30] += du;
+        gte_lddp(*dq);
+        gte_ldrgb3(s + 0xC, s + 0x10, s + 0x14);
+        gte_dpct();
+        gte_strgb3(t + 4, t + 0x10, t + 0x1C);
+        if (n & 0x40000000) {
+            t[7] = 0x3E;
+        } else {
+            t[7] = 0x3C;
+        }
+        gte_ldrgb(s + 0x18);
+        gte_dpcs();
+        gte_strgb(t + 0x28);
+        do {
+            { u32 *b = D_800ED8C8; ot = b + otz; }
+            *(u32 *)t = *ot | 0xC000000;
+            *ot = (u32)t;
+        } while (0);
+        t += 0x34;
+    } while (s += 0x24, n > 0);
+    D_800BF544_37fb = t;
+}
 
 typedef struct {
     u32 tag;
