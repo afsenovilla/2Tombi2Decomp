@@ -14364,6 +14364,27 @@ s32 func_80128F98(u8 *a)
 }
 
 extern u8 D_8014E4D4[];
+/* func_8012A2B8, inlined */
+static inline s32 Chk9218(u8 *a)
+{
+    if (H(a, 0x7C) == 1) {
+        if (a[3] == 2) {
+            return 1;
+        }
+        if ((func_8009A450() % 3) & 1) {
+            return 1;
+        }
+    } else {
+        if (a[3] == 1) {
+            return 1;
+        }
+        if ((func_8009A450() % 3) & 1) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
 static inline void Next9218(u8 *a, s32 k)
 {
     a[5]++;
@@ -14372,9 +14393,6 @@ static inline void Next9218(u8 *a, s32 k)
 
 void func_80129218(u8 *a)
 {
-    s32 f;
-    s32 r;
-
     switch (a[5]) {
     case 0:
         H(a, 0x40) = 0x96;
@@ -14389,28 +14407,7 @@ void func_80129218(u8 *a)
         }
         break;
     case 2:
-        if (H(a, 0x7C) == 1) {
-            if (a[3] == 2) {
-                f = 1;
-            } else {
-                if (!((func_8009A450() % 3) & 1)) {
-                    goto zero;
-                }
-                f = 1;
-            }
-        } else {
-            if (a[3] == 1) {
-                f = 1;
-            } else {
-                r = func_8009A450();
-                f = 1;
-                if (!((r % 3) & 1)) {
-                zero:
-                    f = 0;
-                }
-            }
-        }
-        if (f != 0) {
+        if (Chk9218(a) != 0) {
           a[5]++;
             func_80077C40(a, D_8014E4D4, 5);
             H(a, 0x40) = 8;
@@ -14452,9 +14449,6 @@ static inline void Next945C(u8 *a, s32 k)
 
 void func_8012945C(u8 *a)
 {
-    s32 f;
-    s32 r;
-
     switch (a[5]) {
     case 0:
         H(a, 0x40) = 0x96;
@@ -14469,28 +14463,7 @@ void func_8012945C(u8 *a)
         }
         break;
     case 2:
-        if (H(a, 0x7C) == 1) {
-            if (a[3] == 2) {
-                f = 1;
-            } else {
-                if (!((func_8009A450() % 3) & 1)) {
-                    goto zero;
-                }
-                f = 1;
-            }
-        } else {
-            if (a[3] == 1) {
-                f = 1;
-            } else {
-                r = func_8009A450();
-                f = 1;
-                if (!((r % 3) & 1)) {
-                zero:
-                    f = 0;
-                }
-            }
-        }
-        if (f != 0) {
+        if (Chk9218(a) != 0) {
           a[5]++;
             func_80077C40(a, D_8014E4D4, 2);
             H(a, 0x40) = 8;
@@ -14688,7 +14661,25 @@ void func_80129AF8(s32 xy0, s32 xy1, s32 col, s32 otz) {
 
 INCLUDE_ASM("asm/a06/nonmatchings/a06", f_UpdateLaughingCryingDoorTriggerActor);
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_8012A2B8);
+s32 func_8012A2B8(u8 *a)
+{
+    if (H(a, 0x7C) == 1) {
+        if (a[3] == 2) {
+            return 1;
+        }
+        if ((func_8009A450() % 3) & 1) {
+            return 1;
+        }
+    } else {
+        if (a[3] == 1) {
+            return 1;
+        }
+        if ((func_8009A450() % 3) & 1) {
+            return 1;
+        }
+    }
+    return 0;
+}
 
 s32 func_8011AD34(void);
 void func_8012A384(u8 *a)
