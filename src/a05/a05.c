@@ -1065,7 +1065,6 @@ void func_8010C6E0(void) {
 
 #define FU(p, o) (*(u16 *)((p) + (o)))
 #define FS(p, o) (*(s16 *)((p) + (o)))
-
 s32 func_8010C990(u8 *a, u8 *b, s32 flags)
 {
     s16 dx, dz, dy, e, f;
@@ -17545,7 +17544,6 @@ static inline void d67c_set(u8 *q, s16 t, u16 z)
     FS(q, 0x62) = FU(q, 0x32) - FU(q, 0x66);
     func_801339A4(q);
 }
-
 void func_8012D67C(u8 *a)
 {
     switch (a[4]) {
@@ -17629,7 +17627,6 @@ void func_8012D67C(u8 *a)
         H(a, 0x48) = -H(a, 0x48); \
         H(a, 0x52) = -H(a, 0x52); \
         H(a, 0x48) -= H(a, 0x52);
-
 void func_8012D908(u8 *arg)
 {
     u8 *a = arg;
@@ -20251,7 +20248,6 @@ void func_80132BE4(u8 *a) {
 #define FU(p, o) (*(u16 *)((p) + (o)))
 #define FS(p, o) (*(s16 *)((p) + (o)))
 #define FW(p, o) (*(s32 *)((p) + (o)))
-
 s32 func_80132DE4(u8 *a, s16 x, s16 z, s32 flags)
 {
     s32 done;
@@ -23066,7 +23062,6 @@ extern C36 D_8010A2A8;
 extern C4 D_8010A2CC;
 extern s16 D_1F8000D2;
 extern u8 D_8013FA40[];
-
 void func_80138E88(u8 *a)
 {
     E *e = (E *)(a + 0x2C);

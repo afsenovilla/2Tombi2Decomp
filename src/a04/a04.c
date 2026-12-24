@@ -1694,7 +1694,6 @@ extern s32 func_80022F04();
 extern s32 f_TestTombaOverlapsEvilPig(u8 *a);
 extern u8 *f_SpawnEvilPigBattleProjectile(u8 *a, s32 kind, s32 dir);
 extern s32 func_8009A450();
-
 void func_8010E2D0(u8 *a, u8 *b, u8 *c)
 {
     volatile s32 q;
@@ -4062,7 +4061,6 @@ typedef struct { u8 pad[0x58]; s16 f58; u8 pad2[0xE6]; s16 f140; s16 f142; } T27
 extern u8 *D_1F800138_5432;
 extern s16 D_1F800210_55c7;
 void func_80115EB0(void);
-
 void func_801127EC(u8 *a)
 {
     u8 *g;
@@ -4160,7 +4158,6 @@ static inline void T2bTail(u8 *a)
         D_800BF81E = 1;
     }
 }
-
 void func_80112B50(u8 *a)
 {
     s32 r = 0;

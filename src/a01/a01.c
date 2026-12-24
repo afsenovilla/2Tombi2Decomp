@@ -17336,7 +17336,6 @@ extern u8 D_800BFA55;
 extern u8 D_800BFA55;
 extern s32 func_8003F7A0();
 extern s32 func_8009A1F0();
-
 void func_8012D9E8(u8 *a)
 {
     T2SVec v[4];

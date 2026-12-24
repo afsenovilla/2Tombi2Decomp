@@ -640,7 +640,6 @@ done:
 #define FU(p, o) (*(u16 *)((p) + (o)))
 #define FS(p, o) (*(s16 *)((p) + (o)))
 #define FW(p, o) (*(s32 *)((p) + (o)))
-
 s32 func_8010B9FC(u8 *a, u8 *b)
 {
     s16 dx, dz, dy, e, f;
@@ -1013,7 +1012,6 @@ static inline s32 c90c_chk(u8 *a, u8 *c)
     D_1F80009C = func_80085690(-dz, dx);
     return 1;
 }
-
 s32 func_8010C90C(u8 *a, u8 *b)
 {
     s16 dx, dz, dy, e, f;
@@ -2411,7 +2409,6 @@ void f_UpdateWaterTempleTombaSwimming(u8 *a) {
 extern s32 D_1F800084;
 extern u16 D_800ECF54;
 s32 func_8012DE84(u8 *a, s16 y);
-
 void f_UpdateWaterTempleTombaSwimPlaneSwitcherAction(u8 *arg)
 {
     u8 *a = arg;

@@ -1521,3 +1521,32 @@ with only the allowed sites.
 - Loop givs: step the struct pointer in the for-increment; `u8 *idx = &TBL[i * 3];` inside the body.
 - a0l func_801122B4 is the template of the "move Tomba to point" steps; `nearcopy.py --ratio 0.5 --near` gave usable
   templates for a0l / a0k UI functions.
+
+## Round 46 forms (2026-12-24)
+
+Two Fable agents: 18 functions (~22 KB), 93.7 -> 94.5 % of the bytes. Port: 200 frames OK, 6000 frames `--no-kuseg`
+with only the allowed sites.
+- Pitfall (broke main's build): a scratch copied from a nearcopy template of another program carried that
+  program's whole `extern func_...` block into main.c; sync_src renamed those to main's names and they clashed with
+  the definitions ("conflicting types"). ccheck and install_c's build passed; only the split build failed. Keep only
+  the externs the function uses.
+- A parameter copy (`void f(u8 *arg) { u8 *a = arg;`) blocks jump2's preset conversion of `if (c) X = 3; else X = 1;`
+  (REG_EQUIV notes on the stores): retail `beq L1; <store>; j X; li v0,3; L1: j X; li v0,1`.
+- A shared store in the delay slot of the `beqz` before an if / else: one store before the `if`, right after the loads.
+- `lhu` value / `lh` test with the copy in the `bgez` delay slot: `if (H58 >= 0) v = H58; else v = -H58;` (`s16 v`).
+- An unfolded `lui; addiu lo; addiu 0x3C`: a pointer local then `e + 5`.
+- nearcopy `--ratio 0.5 --near` templates matched three times after edits (a01 func_8012D9E8 <- a0l func_8010C1D8,
+  main f_DrawPackedGouraudQuadStream <- a08 func_8011731C, a04 func_8010E2D0 <- a0b func_8010A6E0).
+- Packet-emit macro `do { u32 *o2 = ot + *otz; ...; *o2 = p; p++; } while (0);` fixed an s6 / s7 swap.
+- Address-taken scalars are laid out after other addressable locals; an array declared first is laid out first.
+- Dead `slt; move` pairs in retail: an unused min computed before the max code.
+- One function-wide variable reused for two things forces one register: split it (a04 func_80112B50).
+- `s32 *sc1 = &D_1F800080;` declared before calls keeps each `lui` in an s-register across them.
+- `if (A && B)` range tests merge into one `sltiu`; nested ifs keep two compares.
+- A chain assignment forwards the stored value (`H(0x1A) = (H(0xA) += d) + h;`); two statements re-read it.
+- `x += (s8)p[i]` gives `lbu; sll 24; sra 24`; `y = x + (s8)p[i]` gives `lb`.
+- Macro parameter names must not equal struct field names used in the macro body.
+- Compare shape with registers blanked before permuting statements when registers are shifted globally
+  (/tmp/r46/a/sc.py); scan.py can report a worse scratch than the best one of a function.
+- cc1 dumps: cpp + `cc1 -quiet -w -funsigned-char -O2 -G0 -dJ -dd -dR` from /opt/oldgcc/gcc-2.8.1-psx.
+- main f_DrawPackedUiQuadFrame (blocks the three pause-menu tabs) is decoded in part: STATUS 2026-12-24 (4).

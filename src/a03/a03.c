@@ -1900,7 +1900,6 @@ extern s32 D_8011C0E4;
     (D_).r = ((P_)->r + (Q_)->r) >> 1;                                                                                    \
     (D_).g = ((P_)->g + (Q_)->g) >> 1;                                                                                    \
     (D_).b = ((P_)->b + (Q_)->b) >> 1;
-
 DqGT4 *f_DrawSubdividedTrolleyTexturedQuad(u8 *src, DqGT4 *p, s32 depth, DqVert *v0, DqVert *v1, DqVert *v2,
                                            DqVert *v3)
 {
@@ -2034,7 +2033,6 @@ typedef struct {
 #define UV(p, f) (*(u16 *)&(p)->f)
 #define SUB_ldrgb(p, o) __asm__ volatile("lw $12, " #o "( %0 );" "nop;" "mtc2 $12, $6" : : "r"(p) : "$12")
 extern s32 D_8011C0E0;
-
 SubGT4 *f_SubdivideProjectedTrolleyQuad(u8 *src, SubGT4 *p, s32 *z, s32 cue)
 {
     SubUV uv[9];
@@ -2305,7 +2303,6 @@ typedef struct {
     MQ_st(22, &p->fld);
 #define FB(o) (((u8 *)f)[o])
 #define FH(o) (*(s16 *)((u8 *)f + (o)))
-
 u32 *f_DrawTrolleyMeshQuads(u32 *f, u32 *ot, s32 n)
 {
     s32 z[4];

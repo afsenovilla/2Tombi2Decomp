@@ -161,7 +161,6 @@ u8 *a;
 
 #define FU(p, o) (*(u16 *)((p) + (o)))
 #define FS(p, o) (*(s16 *)((p) + (o)))
-
 void func_80109870(u8 *a, u8 *b)
 {
     s16 dx, dz, dy, e, f;

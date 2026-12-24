@@ -3,6 +3,20 @@
 Update this file whenever something lands or a task is decided. Newest first.
 The step-by-step plan is docs/ROADMAP.md (tick its boxes as steps land).
 
+## 2026-12-24 (4): forty-sixth round (2 Fable agents)
+
+18 functions (~22 KB): a03 3 trolley drawers (f_SubdivideProjectedTrolleyQuad, f_DrawSubdividedTrolleyTexturedQuad,
+f_DrawTrolleyMeshQuads), a04 3 (func_80112B50, func_801127EC, func_8010E2D0), a01 func_8012D9E8, main
+f_DrawPackedGouraudQuadStream, a05 6 (func_80132DE4, func_80138E88, func_8010C990, func_801136A8, func_8012D908,
+func_8012D67C), a08 3 (func_8010C90C, func_8010B9FC, f_UpdateWaterTempleTombaSwimPlaneSwitcherAction 0xA18), a0e
+func_80109870. 6815 / 7010 functions, 94.5 % of the bytes; clean full build 29 / 29 after one fix (8e85e86 carried a
+foreign extern block that sync_src renamed into conflicting prototypes; AGENTS.md "Round 46 forms"); port 200 frames
+OK and 6000 frames `--no-kuseg` with only the allowed sites. Near misses: a0l f_UpdateEndingArea5MysteryCameraSequence
+2 (order); main func_80030264 9; a04 func_801129C0 5; a00 f_HandleA00InteriorSceneEffectActor 5, chicks 3; a08
+func_8012DFDC 13 (three separate `return 1` sites). main f_DrawPackedUiQuadFrame (0x524, blocks the pause-menu tabs):
+signature `(s16 *pos, s16 *idx, u8 *base, u8 *cfg)`, POLY_FT4 at scratchpad 0x1F800000 copied to g_UiPrimitiveCursor,
+prologue / case 0 / an explicit empty `case 4` decoded, cases 1, 2, 3, 5 open (draft /tmp/r46/a/).
+
 ## 2026-12-24 (3): forty-fifth round (2 Fable agents)
 
 15 functions (~16 KB): a04 func_8012BC40 (0xA18, the old 2-word near miss) and func_8013B118, a01
