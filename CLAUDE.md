@@ -285,7 +285,7 @@ Discs: docs/DISCS.md. Plan and numbers: docs/PLAN.md. **Step-by-step roadmap: do
   every area A00..A0L is reachable headless for tests, e.g. after the Load Game route from the user's card); all
   inert without the option. Warp = 0x800BF83A area << 8 | arrival, 0x800BF839 = 1, 0x1F800236 = 7.
 - PC launcher: tools/port_launcher.py (Qt, look = Tomba! 2's pause menu, painted in code; its few sprites and the icon (the Crying Fruit) are read from the player's disc by tools/launcher_art.py, never committed; tests in tools/test_port_launcher.py, exe by .github/workflows/launcher-exe.yml, `LAUNCHER_EXE=` of tools/port_win_package.sh; docs/PORT.md §0.2.1).
-- Releases (Windows, Linux, Android): docs/PORT.md §0.10; drafts by `tools/release_draft.sh`, only the owner publishes.
+- Releases (Windows, Linux, Android): docs/PORT.md §0.10; `tools/release_link.py`, only the owner publishes.
 - Launcher fonts (PC and Android): `port/fonts`, docs/PORT.md §0.2.1.
 - Widescreen (docs/PORT.md §0.7): `--widescreen 16:9` (launcher: Graphics > Shape); gen_t2.py widens the screen-X culls,
   view cones and sky tiles of native C, mips_interp.c those of retail code; packet buffers move to 0x80800000.
