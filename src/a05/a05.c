@@ -15483,7 +15483,156 @@ void func_8012A0C8(u8 *a) {
 
 INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8012A244);
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8012A634);
+typedef union { s32 w; struct { u16 lo; s16 hi; } h; } Fx12;
+typedef struct { Fx12 x, y, z; } V12;
+
+void func_8012A634(u8 *a)
+{
+    V12 v;
+    s16 oz;
+    s16 w;
+
+    switch (a[5]) {
+    case 0:
+        if (a[0x5F] & 0x80) {
+            H(a, 0x40) = 0x14;
+            a[6] = 0;
+            a[5]++;
+        }
+        break;
+    case 1:
+        if (!(a[0x5F] & 0x80)) {
+            goto clr;
+        }
+        if (H(a, 0x40) != 0) {
+            H(a, 0x40)--;
+            break;
+        }
+        if ((a[0x5F] & 0xF0) == 0xA0) {
+            H(a, 0x44) = -0x600;
+            H(a, 0x4E) = -0x80;
+        } else {
+            H(a, 0x44) = 0x600;
+            H(a, 0x4E) = 0x80;
+        }
+        H(a, 0x40) = 5;
+        a[5] = 2;
+        break;
+    case 2:
+        H(a, 0x44) += H(a, 0x4E);
+        if (H(a, 0x4E) > 0) {
+            if (H(a, 0x44) > 0x1400) {
+                H(a, 0x44) = 0x1400;
+            }
+        } else if (H(a, 0x44) < -0x1400) {
+            H(a, 0x44) = -0x1400;
+        }
+        if (H(a, 0x40) != 0) {
+            if (--H(a, 0x40) == 0) {
+                func_80074590(0x81, 0, 0);
+            }
+        }
+        if (a[0x5F] & 3) {
+            if (H(a, 0x44) >= 0) {
+                if (!(a[0x5F] & 1)) {
+                    H(a, 0x44) = 0;
+                    a[5] = 0;
+                }
+            } else if (a[0x5F] & 1) {
+                H(a, 0x44) = 0;
+                a[5] = 0;
+            }
+        }
+        if (H(a, 0x44) == 0) {
+            break;
+        }
+        oz = UH(a, 0x36);
+        func_80041A1C(a, 1);
+        func_8004766C(a);
+        if (oz == H(a, 0x36)) {
+            a[0x5F] |= 8;
+        } else {
+            if (H(a, 0x44) != 0) {
+                if (H(a, 0x44) >= 0) {
+                    w = UH(a, 0x80);
+                } else {
+                    w = -UH(a, 0x80);
+                }
+                a[0x5F] |= func_80045CAC(a, w, (s16)(UH(a, 0x86) - UH(a, 0x84) - 0x18), H(a, 0x60)) << 3;
+            }
+            switch (a[0x2A]) {
+            case 2:
+                if (H(a, 0x36) < 0x3585) {
+                    goto chk;
+                }
+                break;
+            case 6:
+                if (H(a, 0x36) >= 0x1AF4) {
+                    goto chk;
+                }
+                break;
+            case 8:
+                if ((u16)(UH(a, 0x36) - 0x1A90) < 0xF3D) {
+                    goto chk;
+                }
+                break;
+            default:
+                goto chk;
+            }
+            H(a, 0x44) = 0x1000;
+            a[0x5F] |= 8;
+        }
+    chk:
+        if (a[0x5F] & 8) {
+            s32 t = H(a, 0x44);
+
+            if (t < 0) {
+                t = -t;
+            }
+            if (t >= 0x1000) {
+                a[4] = 2;
+                a[5] = 0;
+                a[6] = 0;
+                a[7] = 2;
+                a[0] = 2;
+                break;
+            }
+        clr:
+            a[5] = 0;
+        }
+        break;
+    }
+    func_8012A244(a);
+    if (a[0x29] & 0xC0) {
+        if (H(a, 0x50) != 0) {
+            if (H(a, 0x50) >= 0x100) {
+                v = *(V12 *)(a + 0x2C);
+                v.y.h.hi += 0xA0;
+                func_8003116C(0xD, &v, -100);
+                if (a[2] == 0x2F) {
+                    if (H(a, 0x66) != 0) {
+                        H(a, 0x66) = 0;
+                        goto skip;
+                    }
+                    func_80074590(0x32, -5, 0);
+                } else {
+                    func_80074590(0x32, -8, 0);
+                }
+            }
+        skip:
+            H(a, 0x50) = 0;
+        }
+        if (a[0x29] & 0x80) {
+            H(a, 0x62) = 0;
+        }
+        func_8004139C(a + 0x58, H(a, 0x62), 0x40);
+    } else {
+        H(a, 0x50) += 0x20;
+        if (H(a, 0x50) >= 0x1000) {
+            H(a, 0x50) = 0x1000;
+        }
+    }
+}
 
 #define PW(o) (*(u8 **)(a + (o)))
 void func_8012AA64(u8 *a) {
