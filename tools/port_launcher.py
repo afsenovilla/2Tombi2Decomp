@@ -29,6 +29,13 @@ MAIN_SHA1 = "f41c4065788e8c838cbd8b22f0fff6d4bc7de49a"     # MAIN.EXE of SCUS-94
 SERIALS = {"SCUS-94454": "USA"}                            # what the port runs
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FROZEN = bool(getattr(sys, "frozen", False))
+if FROZEN and sys.platform.startswith("linux"):         # what the launcher starts must not load the exe's own libraries
+    _old = os.environ.pop("LD_LIBRARY_PATH_ORIG", None)
+    os.environ.pop("LD_LIBRARY_PATH", None)
+    if _old:
+        os.environ["LD_LIBRARY_PATH"] = _old
+with open(os.path.join(getattr(sys, "_MEIPASS", None) or ROOT, "VERSION")) as _f:
+    VERSION = _f.read().strip()
 CARD_SIZE = 128 * 1024
 CARDS = ("tomba2_mc0.mcd", "tomba2_mc1.mcd")               # port/shims/card.c
 LANGS = {"en": "English", "es": "Español"}
@@ -682,7 +689,7 @@ class App(QMainWindow):
             parts.append({"opengl": "OpenGL", "software": "Software"}.get(s["renderer"], "Direct3D"))
         if s["debug_menu"]:
             parts.append(self.tr_("sum.debug"))
-        self.summary.setText("  ·  ".join(parts))
+        self.summary.setText("  ·  ".join(parts + ["v" + VERSION]))
         self.noclip_cb.setEnabled(s["debug_menu"])
         self.play_btn.setEnabled(not run and self.disc_state in ("ok", "iso"))
         self.stop_btn.setVisible(run)
@@ -847,7 +854,7 @@ class App(QMainWindow):
         try:
             os.makedirs(self.saves_dir(), exist_ok=True)
             with open(self.log_path, "w", encoding="utf-8", errors="replace") as log:
-                log.write("[launcher] %s\n" % subprocess.list2cmdline(cmd))
+                log.write("[launcher] version %s\n[launcher] %s\n" % (VERSION, subprocess.list2cmdline(cmd)))
                 log.flush()
                 # the working directory: F12's screenshots land there
                 self.proc = subprocess.Popen(cmd, cwd=self.base, stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT,
@@ -933,6 +940,12 @@ def main():
     app = make_app()
     if sys.argv[1:2] == ["--write-ico"]:
         L.write_ico(sys.argv[2])
+        return 0
+    if sys.argv[1:2] == ["--write-android-icon"]:       # the painted 2, for a published APK
+        for n, px in (("mdpi", 48), ("hdpi", 72), ("xhdpi", 96), ("xxhdpi", 144), ("xxxhdpi", 192)):
+            d = os.path.join(sys.argv[2], "mipmap-" + n)
+            os.makedirs(d, exist_ok=True)
+            L.icon_pixmap(px).save(os.path.join(d, "ic_launcher.png"))
         return 0
     if sys.argv[1:2] == ["--set-exe-icon"]:
         state, detail, sprites = read_disc(sys.argv[3])

@@ -34,7 +34,7 @@ fi
 cmake -S port -B build/port-win -G Ninja -DCMAKE_TOOLCHAIN_FILE="$PWD/port/cmake/mingw-i686.cmake" -DPORT_SDL2_MINGW="$SDL" >/dev/null
 cmake --build build/port-win
 stage=$(mktemp -d)
-dir=$stage/Tomba2-port-win32
+dir=$stage/Tomba2-port-windows
 mkdir -p "$dir"
 cp build/port-win/tomba2.exe build/port-win/tomba2-view.exe build/port-win/tomba2-launcher.exe "$SDL/bin/SDL2.dll" "$dir/"
 sed 's/$/\r/' port/README-windows.txt > "$dir/README.txt"
@@ -43,11 +43,12 @@ lic=$(dirname "$SDL")/LICENSE.txt
 i686-w64-mingw32-strip "$dir/tomba2-view.exe" "$dir/tomba2-launcher.exe"
 if [ -n "$LAUNCHER_EXE" ]; then cp "$LAUNCHER_EXE" "$dir/tomba2-launcher.exe"; else echo "note: the plain Win32 launcher (no LAUNCHER_EXE)"; fi   # after strip: it would cut the PyInstaller archive
 if [ -n "$LAUNCHER_EXE" ]; then for f in Chewy-LICENSE Grandstander-OFL; do sed 's/$/\r/' "port/fonts/$f.txt" > "$dir/LICENSE-font-${f%%-*}.txt"; done; fi
-DISC=${DISC:-game/usa.img}
+cp THIRD_PARTY_NOTICES.md "$dir/"
+DISC=${DISC:-game/usa.img}      # DISC=none: a published zip holds no picture of the game, the exe keeps its painted 2
 if [ -n "$LAUNCHER_EXE" ] && [ -f "$DISC" ]; then QT_QPA_PLATFORM=offscreen python3 tools/port_launcher.py --set-exe-icon "$dir/tomba2-launcher.exe" "$DISC"; fi
 rm -f "$OUT"
 out_abs=$(cd "$(dirname "$OUT")" && pwd)/$(basename "$OUT")
-(cd "$stage" && zip -q -r -9 "$out_abs" Tomba2-port-win32)
+(cd "$stage" && zip -q -r -9 "$out_abs" Tomba2-port-windows)
 rm -rf "$stage"
 unzip -l "$out_abs"
 sha256sum "$out_abs"

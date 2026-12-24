@@ -29,6 +29,18 @@ func_8006DCF4 3, f_DrawAreaTransitionGradientScanlines 4; a04 func_801129C0 4, f
 f_HandleA00InteriorSceneEffectActor 5; a05 func_801316C4 5; a03 f_DrawTrolleyRaceHud decoded but far (frame 64 vs 72).
 Recipes: AGENTS.md "Round 45 forms".
 
+## 2026-12-24 (4): the release workflow
+
+`.github/workflows/release.yml` builds and publishes a version on request, as in Tombi-Decomp (docs/PORT.md §0.10). The disc's
+secret is there and a trial run (51629992251, "publish" off) is green: 29 / 29 matching build, the three packages; open: the owner adds ANDROID_KEYSTORE_B64 (without it only "publish" off works, with a throwaway key).
+
+## 2026-12-24 (3): release 0.1.0-beta prepared (the owner: everything goes out as a beta)
+
+Windows zip, Linux tar.gz (new) and Android APK: docs/PORT.md §0.10, notes in docs/releases/0.1.0-beta.md. Checked at Round 45: 6000
+attract frames native = `--interp-range all` = the Windows exe under Wine (60 dumps); the Linux tar's launcher starts the game
+(xvfb); the APK in the Android 10 emulator; no game data in the files. Not tried: a real phone, a Linux desktop,
+the game from start to end. The Android launcher no longer reports an error when Android or the player ended the game.
+
 ## 2026-12-24 (2): the launchers' letters
 
 The PC and Android launchers use two free fonts of `port/fonts` instead of the system's: Chewy (titles, tabs, Play) and

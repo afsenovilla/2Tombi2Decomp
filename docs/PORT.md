@@ -567,6 +567,25 @@ APK (it holds the game's code), the key, or the icon (`tools/android_icon.py` ma
   buttons and remapping, pause in the background, Back to the launcher, moving the touch buttons, every page in both
   languages, a card imported and its game loaded. The ARM code was checked with qemu only (§0.8); no real phone yet.
 
+### 0.10 Releases (2026-12-24)
+
+Same shape as Tombi-Decomp's: tag `vX.Y.Z`, one file per system, published only when the owner says so. `VERSION` (repo root)
+is the number the launchers show (`X.Y.Z-beta`: a pre-release); notes in `docs/releases/X.Y.Z.md`. The published files hold **no picture of the game**
+either: the icon is the painted 2 (the sprites still come from the player's disc once it is picked). After the matching build:
+
+1. Push; the `launcher-exe` workflow builds the Windows launcher (artifact `tomba2-launcher`) and, on Ubuntu 22.04, the Linux
+   launcher and viewer (artifact `tomba2-linux`; SDL2 linked in, only glibc needed; `tomba2` is static).
+   Windows is as in Tombi-Decomp's `windows-x64`: a 64-bit launcher, the game a 32-bit program (it needs the PlayStation's
+   addresses), for 64-bit Windows only.
+2. `DISC=none LAUNCHER_EXE=... bash tools/port_win_package.sh tomba2-port-X.Y.Z-windows-x64.zip`
+3. `bash tools/port_linux_package.sh tomba2-port-X.Y.Z-linux-x64.tar.gz DIR` (DIR = the unpacked `tomba2-linux`)
+4. `PUBLIC=1 KEYSTORE=... bash tools/port_android_package.sh tomba2-port-X.Y.Z-android.apk`
+5. `python3 -I tools/scan_game_data.py FILES`: no 32-byte block of the disc's programs or data may be in them.
+6. Publishing: GitHub > Actions > `release` > Run workflow (`.github/workflows/release.yml`, as in Tombi-Decomp) does all of the
+   above from master and makes the release `v<VERSION>` (`X.Y.Z-word`: a pre-release). It needs the repository secrets
+   `GAME_FILES_URL_T2_USA` and `ANDROID_KEYSTORE_B64`. The owner presses it: a cloud session may not create releases (HTTP 403).
+   By hand instead: `python3 -I tools/release_link.py` prints a link to GitHub's new-release page filled in.
+
 ## 1. Status: stage 1, milestone P0 (2026-11-27)
 
 ```

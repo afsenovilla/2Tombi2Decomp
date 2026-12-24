@@ -89,8 +89,9 @@ public class LauncherActivity extends Activity {
             String code = Logs.ended(this).exists() ? Logs.read(Logs.ended(this)).trim() : gameAlive() ? null : "?";
             if (code != null) {
                 Logs.running(this).delete();
-                if (code.equals("0")) say(t("s.ended"), Look.DOT_INFO);
-                else say(t("s.stopped", lastError()), Look.DOT_BAD);
+                // "?": no exit code; without an error in the log Android or the player ended it
+                if (code.equals("0") || (code.equals("?") && lastError() == null)) say(t("s.ended"), Look.DOT_INFO);
+                else say(t("s.stopped", lastError() == null ? t("s.nolog") : lastError()), Look.DOT_BAD);
             } else say(t("s.running"), Look.DOT_OK);
         }
         if (info == null && !copying) checkDisc(told);       // also after a game: Android may have ended the launcher meanwhile
@@ -107,7 +108,7 @@ public class LauncherActivity extends Activity {
     private String lastError() {
         String last = null;
         for (String l : Logs.read(Logs.log(this)).split("\n")) if (l.contains("FATAL")) last = l;
-        return last == null ? t("s.nolog") : last;
+        return last;
     }
 
     // ---------------------------------------------------------------------------------------- the window

@@ -80,7 +80,7 @@ What works, what does not (yet)
 Works: the title screen, the attract demos, New Game into the first area (A00) and free play there, music,
 voices and sound effects, saving and loading on the memory cards. Most of the game's code is native, the
 rest runs in a built-in interpreter of the original code. The intro and ending movies are skipped. Later areas are not tested much
-yet: if the game stops, the launcher shows the error; please report it with tomba2.log.
+yet, and nobody has played it from start to end: if the game stops, the launcher shows the error; please report it with tomba2.log.
 
 Report a problem
 ----------------
