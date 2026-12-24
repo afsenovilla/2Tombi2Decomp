@@ -2770,7 +2770,72 @@ s32 func_8010EBF0(void *arg0) {
     return 1;
 }
 
-INCLUDE_ASM("asm/a0l/nonmatchings/a0l", func_8010EC30);
+extern u16 D_801163EC[];
+extern u16 D_1F80017C;
+extern s32 func_80084080();
+extern s32 func_80085690();
+#define S16(p, o) (*(s16 *)((u8 *)(p) + (o)))
+#define U16(p, o) (*(u16 *)((u8 *)(p) + (o)))
+
+s32 func_8010EC30(u8 *a)
+{
+    u8 *g = D_800E7E80_f78d;
+    u16 *t = D_801163EC + S16(a, 0x72) * 3;
+    s16 h;
+    u8 snd;
+    s32 vol;
+
+    switch (a[0x78]) {
+    case 0:
+        g[5] = 0x21;
+        g[6] = 0;
+        S16(a, 0x48) = t[0] - U16(g, 0x2E);
+        S16(a, 0x4A) = t[1] - U16(g, 0x32);
+        S16(a, 0x4C) = t[2] - U16(g, 0x36);
+        S16(a, 0x64) = (s16)func_80084080(S16(a, 0x4C) * S16(a, 0x4C) + S16(a, 0x48) * S16(a, 0x48)) / 28;
+        if (S16(a, 0x64) == 0) {
+            S16(a, 0x64) = 1;
+        }
+        S16(a, 0x64) = 0x1000 / S16(a, 0x64);
+        S16(a, 0x44) = 0x1000;
+        S16(g, 0x56) = func_80085690(-S16(a, 0x4C), S16(a, 0x48)) & 0xFFF;
+        func_80054DAC(g, 0xC, 4);
+        a[0x78]++;
+        break;
+    case 1:
+        S16(a, 0x44) -= U16(a, 0x64);
+        if (S16(a, 0x44) <= 0) {
+            S16(a, 0x44) = 0;
+        }
+        S16(g, 0x2E) = t[0] - S16(a, 0x44) * S16(a, 0x48) / 0x1000;
+        S16(g, 0x32) = t[1] - S16(a, 0x44) * S16(a, 0x4A) / 0x1000;
+        S16(g, 0x36) = t[2] - S16(a, 0x44) * S16(a, 0x4C) / 0x1000;
+        if (S16(a, 0x44) == 0) {
+            return 1;
+        }
+        h = S16(a, 0x68);
+        if (h != 0) {
+            snd = S16(a, 0x6A);
+            vol = (S16(a, 0x6A) & 0xFF00) >> 8;
+            if (h & 0x3F) {
+                if (!(D_1F80017C & h)) {
+                    func_80074590(snd, 0, (s8)vol);
+                }
+            } else if (h & 0x80) {
+                if ((*(u8 **)(g + 0x38))[4] != 0) {
+                    if (!(h & 0x40)) {
+                        S16(a, 0x68) = h | 0x40;
+                        func_80074590(snd, 0, (s8)vol);
+                    }
+                } else {
+                    S16(a, 0x68) = h & 0xFFBF;
+                }
+            }
+        }
+        break;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/a0l/nonmatchings/a0l", func_8010EF28);
 
@@ -3495,7 +3560,6 @@ void func_80110918(PartsOwner *a)
 
 #define UH(p, o) (*(u16 *)((u8 *)(p) + (o)))
 #define P(p, o) (*(u8 **)((u8 *)(p) + (o)))
-extern u16 D_1F80017C;
 void func_80110A44(u8 *a) {
     s32 pos[4];
     s16 *v;
