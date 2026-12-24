@@ -12263,7 +12263,124 @@ void f_DrawActorSpritePartsWithTransformMatrix(u8 *a) {
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_DrawActorSpriteParts);
+extern u32 *g_UiPrimitiveCursor;
+
+void f_DrawActorSpriteParts(u8 *a, s32 mode)
+{
+    SVec_B220 v[4];
+    s32 z;
+    u8 *prim = (u8 *)0x1F800000;
+    s16 *t;
+    u8 *e;
+    u8 *d;
+    s32 n;
+    s32 sh;
+    s32 *zp;
+    u32 *p;
+    u32 *o;
+
+    t = *(s16 **)(a + 0x38);
+    if (t == NULL) {
+        return;
+    }
+    e = *(u8 * volatile *)(a + 0x3C) + (*t << 2);
+    d = *(u8 * volatile *)(a + 0x3C) + *(s16 *)(e + 2);
+    n = *(s16 *)e;
+    do {
+        f_BuildActorSpriteQuadVertices(v, 0, d);
+        z = PQ4_project(prim, (u8 *)v);
+        if ((*(u16 *)(prim + 8) < 320 || *(u16 *)(prim + 0x10) < 320 || *(u16 *)(prim + 0x18) < 320 || *(u16 *)(prim + 0x20) < 320) &&
+            (*(u16 *)(prim + 0xA) < 240 || *(u16 *)(prim + 0x12) < 240 || *(u16 *)(prim + 0x1A) < 240 || *(u16 *)(prim + 0x22) < 240)) {
+            z += (s8)a[8];
+            zp = &z;
+            sh = *zp >> 10;
+            *zp = (*zp >> sh) + (sh << 9);
+            if ((u32)(*zp - 4) >= 0x7FC) {
+                *zp = -1;
+            }
+            if (z >= 0) {
+                f_ApplyActorSpriteUvOrientation(prim, d, mode);
+                if (*(u16 *)(a + 0x5C) != 0) {
+                    *(u16 *)(prim + 0xE) = *(u16 *)(a + 0x5C);
+                }
+                switch (a[0xD]) {
+                case 0:
+                    prim[7] = 0x2D;
+                    break;
+                case 1:
+                    prim[7] = 0x2F;
+                    break;
+                case 2:
+                    *(s32 *)(prim + 4) = *(s32 *)(a + 0x18);
+                    prim[7] = 0x2C;
+                    break;
+                case 3:
+                    *(s32 *)(prim + 4) = *(s32 *)(a + 0x18);
+                    prim[7] = 0x2E;
+                    break;
+                case 32:
+                    prim[7] = 0x2D;
+                    if (a[0x18] != 0) {
+                        *(u16 *)(prim + 0xE) = 0x407B;
+                    } else {
+                        *(u16 *)(prim + 0xE) = 0x403B;
+                    }
+                    break;
+                    case 4:
+                    case 5:
+                    case 6:
+                    case 7:
+                    case 8:
+                    case 9:
+                    case 10:
+                    case 11:
+                    case 12:
+                    case 13:
+                    case 14:
+                    case 15:
+                    case 16:
+                    case 17:
+                    case 18:
+                    case 19:
+                    case 20:
+                    case 21:
+                    case 22:
+                    case 23:
+                    case 24:
+                    case 25:
+                    case 26:
+                    case 27:
+                    case 28:
+                    case 29:
+                    case 30:
+                    case 31:
+                    break;
+                }
+                do {
+                    p = g_UiPrimitiveCursor;
+                } while (0);
+                o = g_RenderOrderingTables + z;
+                do {
+                    *p = *o | 0x09000000;
+                    *o = (u32)p;
+                } while (0);
+                p++;
+                *p++ = ((u32 *)prim)[1];
+                *p++ = ((u32 *)prim)[2];
+                *p++ = ((u32 *)prim)[3];
+                *p++ = ((u32 *)prim)[4];
+                *p++ = ((u32 *)prim)[5];
+                *p++ = ((u32 *)prim)[6];
+                *p++ = ((u32 *)prim)[7];
+                *p++ = ((u32 *)prim)[8];
+                *p++ = ((u32 *)prim)[9];
+                g_UiPrimitiveCursor = p;
+            }
+        }
+        __asm__ volatile("" : : "r"(a));
+        d += 0x10;
+    } while (--n != 0);
+}
 
 void f_DrawActorModelByRenderMode(u8 *a)
 {
@@ -12416,7 +12533,6 @@ void f_DrawCurrentAreaEnvironment(void *a)
 }
 
 extern u8 D_8009D46C[];
-extern u32 *g_UiPrimitiveCursor;
 void f_SetScaleMatrix(void *arg0, s16 arg1, s16 arg2, s16 arg3);
 void f_SetIdentityMatrix(s32 *m);
 void f_DrawTemplateEffectSlot(u8 *a)
