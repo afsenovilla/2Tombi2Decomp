@@ -4356,7 +4356,80 @@ void func_80111E14(void)
     }
 }
 
-INCLUDE_ASM("asm/a0e/nonmatchings/a0e", func_80111FD8);
+typedef struct {
+    s16 vx, vy, vz, pad;
+} SV_fd8;
+extern s32 D_1F800084[];
+
+void func_80111FD8(u8 *a) {
+    u8 *b = a;
+    SV_fd8 pad[4];
+    SV_fd8 v;
+    u8 *p;
+    s32 uo;
+    s32 sn, cs;
+    s32 i;
+    u16 *sxy;
+    s32 *z90;
+    s32 *q84;
+    s32 *q88;
+    s32 *q80;
+
+    uo = (*(s16 *)(b + 0x5A) * 9) >> 12;
+    p = (u8 *)D_800BF544;
+    uo <<= 4;
+    q84 = D_1F800084;
+    q88 = &D_1F800088;
+    q80 = &D_1F800080;
+    sxy = (u16 *)&D_1F80008C;
+    z90 = &D_1F800090;
+    gte_ldfcdir(0, 0, 0);
+    *z90 = 0;
+    func_800329E0(1);
+    cs = func_80083F50(*(s16 *)(b + 0x56));
+    sn = func_80083E80(*(s16 *)(b + 0x56));
+    for (i = -0xC0; i < 0xC0; i += 0x80) {
+        v.vy = *(u16 *)(b + 0x32);
+        v.vx = *(u16 *)(b + 0x2E) + ((sn * i) >> 12);
+        v.vz = *(u16 *)(b + 0x36) + ((cs * i) >> 12);
+        gte_ldv0(&v);
+        if (func_800317CC(-0x1E) == 0) {
+            s32 h;
+            s32 w;
+            s32 t84;
+            s32 m;
+            h = *(s16 *)(b + 0x84);
+            *(u16 *)(p + 0x1A) = 0x2A;
+            w = (*q84 * 80) >> 16;
+            *(u16 *)(p + 0xE) = 0x34F3;
+            t84 = *q84;
+            m = h * t84;
+            *(u16 *)(p + 0x8) = *(u16 *)(p + 0x20) = sxy[0] + w + 1;
+            *q88 = t84;
+            *(u16 *)(p + 0x14) = *(u16 *)(p + 0x2C) = sxy[0] - w - 1;
+            h = m >> 16;
+            h = (h * 5) >> 2;
+            *(u16 *)(p + 0xA) = *(u16 *)(p + 0x16) = sxy[1] - h;
+            *(u16 *)(p + 0x22) = *(u16 *)(p + 0x2E) = sxy[1];
+            *(u8 *)(p + 0xC) = *(u8 *)(p + 0x24) = uo + 1;
+            *(u8 *)(p + 0x18) = *(u8 *)(p + 0x30) = uo + 0xE;
+            *(u8 *)(p + 0xD) = *(u8 *)(p + 0x19) = 0xD0;
+            *(u8 *)(p + 0x25) = *(u8 *)(p + 0x31) = 0xFE;
+            *(u32 *)(p + 0x28) = 0xA0A0A0;
+            *(u32 *)(p + 0x1C) = 0xA0A0A0;
+            *(u32 *)(p + 0x10) = 0xA0A0A0;
+            *(u32 *)(p + 0x4) = 0xA0A0A0;
+            p[7] = 0x3E;
+            do {
+                u32 *o2 = D_800ED8C8 + *q80;
+                *(u32 *)(p + 0x0) = *o2 | 0x0C000000;
+                *o2 = (u32)p;
+            } while (0);
+            p += 0x34;
+        }
+    }
+    D_800BF544 = p;
+}
 
 extern u8 D_800A0B38[];
 extern u8 D_8011CE64[];
@@ -4552,7 +4625,6 @@ void func_80112600(u8 *a)
 
 #define gte_ldfcdir(r0, r1, r2) __asm__ volatile("ctc2	%0, $21;" "ctc2	%1, $22;" "ctc2	%2, $23" : : "r"(r0), "r"(r1), "r"(r2))
 #define gte_ldv0m(p) __asm__ volatile("lwc2	$0, %0;" "lwc2	$1, %1" : : "m"(((s32 *)(p))[0]), "m"(((s32 *)(p))[1]))
-extern s32 D_1F800084[];
 extern s32 D_1F800090_81f3[];
 extern u8 D_8011CDA0[];
 extern u8 D_8011CD58[];
