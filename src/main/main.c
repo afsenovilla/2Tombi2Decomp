@@ -7438,7 +7438,7 @@ s32 f_SpawnImpactTransientEffect(s32 kind, u8 *pos, s16 flag, u16 *rot)
 extern u8 D_800E7E80_f78d[];
 typedef struct { u8 pad[0xC0]; u8 *parts[64]; } PartOwner;
 extern PartOwner *D_1F800214_50e7;
-void func_80059ED8(u8 *);
+void func_80059ED8(u8 *a);
 void func_8002AB5C(u8 *a);
 void func_80029B40(u8 *a);
 void func_80029F6C(u8 *);
@@ -26483,7 +26483,158 @@ void func_80059D28(void)
     rand();
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", func_80059ED8);
+extern u16 D_800BF812;
+extern u16 D_1F800210_5f28;
+extern u16 D_1F8001A6_3d2d;
+static inline void SetGround(u8 *a, s16 x, s16 y, s16 z, s16 rx, s16 rz)
+{
+    H_f12c(a, 0x48) = x;
+    H_f12c(a, 0x4A) = y;
+    H_f12c(a, 0x4C) = z;
+    H_f12c(a, 0x56) = rx;
+    H_f12c(a, 0x58) = rz;
+}
+
+void func_80059ED8(u8 *a)
+{
+    u8 *b = *(u8 **)(a + 0x10);
+    s32 m;
+    s32 x, y, z, r;
+
+    switch (a[4]) {
+    case 0:
+        if (b[0x181] == 0) {
+            D_1F80019E = 0;
+        }
+        H_f12c(a, 0x54) = 0;
+        a[4]++;
+        if (H_f12c(b, 0x17E) >= 0) {
+            H_f12c(a, 0x40) = 0x50;
+            H_f12c(a, 0x42) = 0x6E;
+        } else {
+            H_f12c(a, 0x40) = 0x28;
+            H_f12c(a, 0x42) = 0x37;
+        }
+        H_f12c(a, 0xE) = 0;
+        a[0x2B] = 0;
+        a[0x46] = 0;
+        a[0x5F] = 0;
+        break;
+    case 1:
+        if (b[0] == 0) {
+            break;
+        }
+        a[1] = b[1];
+        if (a[1] == 0) {
+            break;
+        }
+        if (src_GoldenPowder != 0 && __builtin_abs(H_f12c(b, 0x44)) >= 0xC01 && (D_1F80017C_0fe7 & 7) == 0) {
+            f_SpawnFlaggedTransientEffectAtFixedPosition(0x2C, b + 0x2C, -0x14);
+        }
+        if (H_f12c(b, 0x17E) >= 0) {
+            H_f12c(a, 0x40) = 0x50;
+            H_f12c(a, 0x42) = 0x6E;
+        } else {
+            H_f12c(a, 0x40) = 0x28;
+            H_f12c(a, 0x42) = 0x37;
+        }
+        W_d1fb(a, 0x2C) = W_d1fb(b, 0x2C);
+        W_d1fb(a, 0x30) = W_d1fb(b, 0x30);
+        W_d1fb(a, 0x34) = W_d1fb(b, 0x34);
+        a[0x2A] = b[0x2A];
+        if (b[0x29] != 0 && b[0x78] == 0) {
+            if (((U(b, 0x6A) >> 8) & 0xF) == 2) {
+                goto off;
+            }
+            H_f12c(a, 0x48) = U(b, 0x2E);
+            H_f12c(a, 0x4A) = U(b, 0x32) + U(b, 0x84);
+            H_f12c(a, 0x4C) = U(b, 0x36);
+            H_f12c(a, 0x56) = U(b, 0x140);
+            H_f12c(a, 0x58) = U(b, 0x142);
+        } else if (b[0x16B] == 8) {
+            x = U(a, 0x2E);
+            z = U(a, 0x36);
+            H_f12c(a, 0x48) = x;
+            y = D_800BF812;
+            r = D_1F800210_5f28;
+            H_f12c(a, 0x4C) = z;
+            H_f12c(a, 0x58) = 0;
+            H_f12c(a, 0x56) = r;
+            H_f12c(a, 0x4A) = y;
+        } else {
+            if (f_QueryActorTerrainSurface(a, H_f12c(a, 0x32)) == 0) {
+                goto off;
+            }
+            m = ((s16)D_1F8001A6_3d2d >> 8) & 0xF;
+            if (m == 2 || m == 7 || ((s16)D_1F8001A6_3d2d & 0x8000) || H_f12c(a, 0x32) > (s16)D_1F8001A4) {
+                goto off;
+            }
+            SetGround(a, U(a, 0x2E), D_1F8001A4, U(a, 0x36), D_1F8001A0_6940, D_1F8001A2);
+        }
+        goto done;
+    off:
+        a[1] = 0;
+    done:
+        if (a[1] != 0) {
+            H_f12c(a, 0x4E) = 0x80 - ((H_f12c(a, 0x4A) - H_f12c(b, 0x32) - 0x78) >> 2);
+            if (H_f12c(a, 0x4E) < 0) {
+                H_f12c(a, 0x4E) = 0;
+                a[1] = 0;
+            } else if (H_f12c(a, 0x4E) >= 0x81) {
+                H_f12c(a, 0x4E) = 0x80;
+            }
+            H_f12c(a, 0x50) = 0x100 - ((H_f12c(a, 0x4A) - H_f12c(b, 0x32) - 0x78) >> 2);
+            if (H_f12c(a, 0x50) < 0) {
+                H_f12c(a, 0x50) = 0;
+                a[1] = 0;
+            } else if (H_f12c(a, 0x50) >= 0x101) {
+                H_f12c(a, 0x50) = 0x100;
+            }
+        }
+        if (src_CurrentArea[3] != 0) {
+            break;
+        }
+        if (D_800BF80D != 0) {
+            break;
+        }
+        if (W_d1fb(b, 0x158) != 0) {
+            break;
+        }
+        switch (src_CurrentArea[0]) {
+        case 0:
+            if (src_InsideWeaponlessInterior == 0) {
+                func_8010C5A8(a, b);
+            }
+            break;
+        case 4:
+            if (src_InsideWeaponlessInterior == 0) {
+                func_80115AFC(a, b);
+            }
+            break;
+        case 6:
+            if (src_InsideWeaponlessInterior == 0) {
+                func_80114294(a, b);
+            }
+            break;
+        case 8:
+            if (b[0x16B] == 0) {
+                func_8011332C(a, b);
+            }
+            break;
+        case 11:
+            func_8010BC10(a, b);
+            break;
+        case 14:
+            func_8010B238(a, b);
+            break;
+        }
+        break;
+    case 2:
+    case 3:
+        f_DestroyActor(a);
+        break;
+    }
+}
 
 typedef struct {
     u8 anim;
@@ -34222,7 +34373,6 @@ void f_LoadTombaCloseRangeWeaponRetractionRate(u8 *a)
     }
 }
 
-extern u16 D_1F8001A6_3d2d;
 s32 f_ClassifyGrappleWeaponTerrainContact(u8 *a, s32 flag)
 {
     s32 r;
