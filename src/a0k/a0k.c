@@ -5006,7 +5006,6 @@ extern u8 D_1F8000F8[];
 extern void *D_800ECF58_pq1;
 extern s32 func_8003F7A0();
 extern s32 func_8009A1F0();
-
 void f_DrawBerryNutsScorePopup(u8 *a)
 {
     char buf[8];

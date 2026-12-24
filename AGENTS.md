@@ -1488,3 +1488,36 @@ with only the allowed sites.
   prototype changed a word: ccheck OK, link DIFF); no scratch prototype for a callee called elsewhere with another
   argument count; a helper install_c already renamed (`inl_CA80_92e2`) clashes on a second install: give the helper
   a fresh name in the scratch.
+
+## Round 45 forms (2026-12-24)
+
+Two Fable agents: 15 functions (~16 KB), 93.2 -> 93.7 % of the bytes. Port: 200 frames OK, 6000 frames `--no-kuseg`
+with only the allowed sites.
+- Re-score old near-miss scratches at the start of a round (/tmp/r45/a/scan.py reads build/queue_<progs>.csv and
+  scores the newest scratch of each pending function): it gave two of agent a's three matches.
+- `permlines.py --exhaustive` over 4-7 independent stores / loads is the quickest fix for a scheduling tie (source
+  order breaks ties; func_8012BC40 matched in 1 s; ~5000 orders take ~110 s).
+- A variable reused for two things explains a pointer in an unexpected register (a01 pipe: `k = (s32)&D_800BF870;
+  ... k = ((u8 *)k)[1];`).
+- A reg-reg copy survives only when its source is a pseudo live across blocks: a stray `move` means the source is a
+  function-wide (or reused) variable. `move v0,a0; ... move s0,v0` in a prologue: `u8 *a = arg;`.
+- `s32 *d = &D_X;` as a declaration initialiser at the top lets cse share the `lui` with a later `D_X = 0`.
+- Stack slots: an address-taken block aggregate moves up one scope when an expression statement runs at its level
+  (a for-increment), so it is not reused; retail reusing it means an inner block or a do-while. An unused aggregate
+  still gets a slot (a probe for free slots).
+- loop.c's move threshold starts at 58 without calls (29 with) and drops by 3 per moved movable (loophoist.py's fixed
+  52 / 26 model is off).
+- `do { } while (0)` wrappers are phony loops: givs inside are not reduced and priorities change.
+- A scalar global load scheduled past a `p[n]` store: declare it as an array (`extern s32 X_a[] __asm__("X");`).
+- cse flushes its table after 1000 insns of one extended block: a constant reloaded mid-function marks that point.
+- `addu v0,s5,v0` for a pointer array at +0xC0 only from `((T *)b)->parts[i]`.
+- Division by a field just set to a constant (`li v0,45; div`, then `lh` re-reads): direct stores, no locals.
+- Call-argument loads retail puts before preceding stores: read the argument into a block local before the stores.
+- `return` of a tested value: `{ s32 v = a[0xBF] & 1; if (v != 0) return v; }` with a fresh block local.
+- Pair-collision dispatchers (nested `switch (x[2])` / `switch (y[2])` over D_1F800183 / D_1F800182) match from the
+  asm in retail block order; templates a06 func_8010F870, a05 func_8010D0C4.
+- install_c `jtbl: no retail table for $L...`: add `jtbl_ADDR = 0xADDR; // type:jtbl` to config/symbol_addrs_<prog>.txt
+  and re-split that program (a05 jtbl_80109150).
+- Loop givs: step the struct pointer in the for-increment; `u8 *idx = &TBL[i * 3];` inside the body.
+- a0l func_801122B4 is the template of the "move Tomba to point" steps; `nearcopy.py --ratio 0.5 --near` gave usable
+  templates for a0l / a0k UI functions.

@@ -15706,7 +15706,6 @@ static inline s32 BcHit(u8 *a)
     }
     return 0;
 }
-
 void func_8012BC40(u8 *a)
 {
     u8 *g = D_800E7E80;
@@ -23115,7 +23114,6 @@ extern u8 D_800A1CCC[];
 extern u8 D_80143B4C[];
 extern u8 D_80143270[];
 extern u8 D_80143198[];
-
 void func_8013B118(u8 *arg)
 {
     u8 *a = arg;

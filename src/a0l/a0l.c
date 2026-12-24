@@ -1674,7 +1674,6 @@ extern s32 D_8011A6CC;
 extern u8 D_1F800135;
 extern s32 func_80083F50();
 extern s32 func_80083E80();
-
 void f_DrawEndingIllustrationBackground(void)
 {
     u8 *p;
@@ -1731,7 +1730,6 @@ void f_DrawEndingIllustrationBackground(void)
 extern s32 D_8011A6C4;
 extern s32 D_8011A6C8;
 extern s32 D_8011A6D0;
-
 s32 f_UpdateEndingIllustrationPanels(s32 kind)
 {
     u8 *p;
@@ -2776,7 +2774,6 @@ extern s32 func_80084080();
 extern s32 func_80085690();
 #define S16(p, o) (*(s16 *)((u8 *)(p) + (o)))
 #define U16(p, o) (*(u16 *)((u8 *)(p) + (o)))
-
 s32 func_8010EC30(u8 *a)
 {
     u8 *g = D_800E7E80_f78d;
@@ -2838,7 +2835,6 @@ s32 func_8010EC30(u8 *a)
 }
 
 typedef struct { u8 pad[0xC0]; u8 *parts[8]; } ActEF28;
-
 s32 func_8010EF28(u8 *a)
 {
     u8 *g = D_800E7E80_f78d;
@@ -3838,7 +3834,6 @@ static inline u8 *GS(void)
 {
     return D_800BF808;
 }
-
 void func_80111298(u8 *a)
 {
     char buf[8];

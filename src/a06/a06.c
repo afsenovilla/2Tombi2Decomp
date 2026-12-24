@@ -1627,7 +1627,6 @@ static inline s32 hit_e548(u8 *a, u8 *c, s32 rad)
     D_1F80009C = func_80085690(-dz, dx);
     return 1;
 }
-
 void func_8010E548(u8 *a, u8 *b)
 {
     s32 i;
@@ -12686,7 +12685,6 @@ void f_RunForestEntranceGhostGateProgressSequence(u8 *a)
 typedef struct { s16 x0, y0, z0, z1, x1, y1, x2, y2, z2; s16 pad[9]; } Tri59F8;
 typedef struct { u16 n; u8 pad[0x1E]; Tri59F8 t[1]; } Mesh59F8;
 extern u16 *D_80146EC4_4a13[];
-
 s32 func_801259F8(u8 *a)
 {
     u16 *src;
@@ -17035,7 +17033,6 @@ typedef struct { u16 x, y, z; } PtE4D0;
 extern u8 D_8014D97C[];
 extern PtE4D0 *D_80148C2C[];
 #define VH(p, o) (*(volatile s16 *)((u8 *)(p) + (o)))
-
 void func_8012E4D0(u8 *a)
 {
     s32 old;

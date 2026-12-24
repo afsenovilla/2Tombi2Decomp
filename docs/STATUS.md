@@ -3,6 +3,18 @@
 Update this file whenever something lands or a task is decided. Newest first.
 The step-by-step plan is docs/ROADMAP.md (tick its boxes as steps land).
 
+## 2026-12-24 (3): forty-fifth round (2 Fable agents)
+
+15 functions (~16 KB): a04 func_8012BC40 (0xA18, the old 2-word near miss) and func_8013B118, a01
+f_UpdatePipeAreaInteractiveSceneryActor, a0l 5 (func_80111298, ending illustration background / panels,
+func_8010EC30, func_8010EF28), a0k f_DrawBerryNutsScorePopup, a06 3 (func_801259F8, func_8010E548, func_8012E4D0), a05
+3 (f_UpdateWhosTheLiarRoundMarkerMotion, func_8010CDEC, func_8010D0C4 + jtbl_80109150). 6797 / 7010 functions, 93.7 %
+of the bytes; clean full build 29 / 29 twice, all 15 commits link; port 200 frames OK and 6000 frames `--no-kuseg`
+with only the allowed sites. Near misses: a06 func_8010CE50 2 words; a00 f_AdvanceFeedChicksActorSpline 3; main
+func_8006DCF4 3, f_DrawAreaTransitionGradientScanlines 4; a04 func_801129C0 4, func_801127EC 5; a00
+f_HandleA00InteriorSceneEffectActor 5; a05 func_801316C4 5; a03 f_DrawTrolleyRaceHud decoded but far (frame 64 vs 72).
+Recipes: AGENTS.md "Round 45 forms".
+
 ## 2026-12-24 (2): the launchers' letters
 
 The PC and Android launchers use two free fonts of `port/fonts` instead of the system's: Chewy (titles, tabs, Play) and

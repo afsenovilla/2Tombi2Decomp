@@ -1143,7 +1143,6 @@ s32 func_8010CDEC(u8 *a, u8 *b)
 
 extern u8 D_80140E38_20a1;
 extern u8 **D_80140E3C_e8b9;
-
 void func_8010D0C4(void)
 {
     u8 **l;

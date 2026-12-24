@@ -15637,7 +15637,6 @@ extern PipeEnt D_801379B4[];
 extern PipeEnt D_801379E0[];
 extern s16 D_80137A0C[];
 extern u16 D_1F8000E2;
-
 void f_UpdatePipeAreaInteractiveSceneryActor(u8 *a) {
     u8 *t = D_800E7E80;
     s32 k;
