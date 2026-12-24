@@ -12632,7 +12632,67 @@ void f_RunForestEntranceGhostGateProgressSequence(u8 *a)
     H(a, 0xE)++;
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_801259F8);
+typedef struct { s16 x0, y0, z0, z1, x1, y1, x2, y2, z2; s16 pad[9]; } Tri59F8;
+typedef struct { u16 n; u8 pad[0x1E]; Tri59F8 t[1]; } Mesh59F8;
+extern u16 *D_80146EC4_4a13[];
+
+s32 func_801259F8(u8 *a)
+{
+    u16 *src;
+    s32 v;
+    Mesh59F8 *m;
+    s32 i;
+    s32 n;
+
+    switch (a[0x78]) {
+    case 0:
+        a[0x78]++;
+        *(s16 *)(a + 0xE) = 0;
+    case 1:
+        if (*(s16 *)(a + 0xE) >= 0xC) {
+            a[0x78]++;
+            a[0xD] |= 3;
+            func_80074590(0x90, 0, 0);
+            return 0;
+        }
+        src = D_80146EC4_4a13[*(s16 *)(a + 0xE)];
+        m = *(Mesh59F8 **)(*(u8 **)(a + 0xC0) + 0x40);
+        n = m->n;
+        for (i = 0; i < n; m = (Mesh59F8 *)((u8 *)m + 0x24), i++) {
+            u8 *idx = &D_80147824[i * 3];
+
+            v = idx[0];
+            v = (s32)src + v * 6;
+            m->t[0].x0 = *(u16 *)v;
+            v += 2;
+            m->t[0].y0 = ((u16 *)v)[0];
+            m->t[0].z0 = ((u16 *)v)[1];
+            v = idx[1];
+            v = (s32)src + v * 6;
+            m->t[0].x1 = *(u16 *)v;
+            v += 2;
+            m->t[0].y1 = ((u16 *)v)[0];
+            m->t[0].z1 = ((u16 *)v)[1];
+            v = idx[2];
+            v = (s32)src + v * 6;
+            m->t[0].x2 = *(u16 *)v;
+            v += 2;
+            m->t[0].y2 = ((u16 *)v)[0];
+            m->t[0].z2 = ((u16 *)v)[1];
+        }
+        (*(s16 *)(a + 0xE))++;
+        break;
+    case 2:
+        a[0x18] -= 8;
+        a[0x19] -= 8;
+        a[0x1A] -= 8;
+        if (a[0x18] == 0) {
+            return 1;
+        }
+        break;
+    }
+    return 0;
+}
 
 typedef struct {
     u8 pad[0x64];
