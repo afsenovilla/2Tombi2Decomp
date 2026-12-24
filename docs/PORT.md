@@ -570,11 +570,13 @@ APK (it holds the game's code), the key, or the icon (`tools/android_icon.py` ma
 ### 0.10 Releases (2026-12-24)
 
 Same shape as Tombi-Decomp's: tag `vX.Y.Z`, one file per system, published only when the owner says so. `VERSION` (repo root)
-is the number the launchers show; notes in `docs/releases/X.Y.Z.md`. The published files hold **no picture of the game**
+is the number the launchers show (`X.Y.Z-beta`: a pre-release); notes in `docs/releases/X.Y.Z.md`. The published files hold **no picture of the game**
 either: the icon is the painted 2 (the sprites still come from the player's disc once it is picked). After the matching build:
 
 1. Push; the `launcher-exe` workflow builds the Windows launcher (artifact `tomba2-launcher`) and, on Ubuntu 22.04, the Linux
    launcher and viewer (artifact `tomba2-linux`; SDL2 linked in, only glibc needed; `tomba2` is static).
+   Windows is as in Tombi-Decomp's `windows-x64`: a 64-bit launcher, the game a 32-bit program (it needs the PlayStation's
+   addresses), for 64-bit Windows only.
 2. `DISC=none LAUNCHER_EXE=... bash tools/port_win_package.sh tomba2-port-X.Y.Z-windows-x64.zip`
 3. `bash tools/port_linux_package.sh tomba2-port-X.Y.Z-linux-x64.tar.gz DIR` (DIR = the unpacked `tomba2-linux`)
 4. `PUBLIC=1 KEYSTORE=... bash tools/port_android_package.sh tomba2-port-X.Y.Z-android.apk`

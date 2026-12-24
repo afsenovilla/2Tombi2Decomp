@@ -11,11 +11,16 @@ A work-in-progress **matching decompilation** of *Tombi! 2* (*Tomba! 2: The Evil
 compiles, with the original compiler, into exactly the machine code on the disc.
 
 It follows the method and the tools of [Tombi-Decomp](https://github.com/afsenovilla/Tombi-Decomp), the first
-game, fully matched and ported to PC and Android. A native port of the second game is the long-term goal; the
+game, fully matched and ported to PC and Android. A native port of the second game is in beta; the
 decompilation comes first and stays byte for byte.
 
 > This repository contains no game data, executables, disc images or Sony SDK files.
 > You need your own legally obtained copy of the game; the build reads it from `game/`.
+
+## Play the port (beta)
+
+For Windows, Linux and Android: [releases](https://github.com/afsenovilla/2Tombi2Decomp/releases). It needs your own disc image
+of the USA version (SCUS-94454). Every option: [docs/PORT.md](docs/PORT.md).
 
 ## Progress
 
