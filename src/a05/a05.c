@@ -1065,7 +1065,82 @@ void func_8010C6E0(void) {
 
 INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8010C990);
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8010CDEC);
+#define F16_ea3e(p, o) (*(s16 *)((u8 *)(p) + (o)))
+#define FU16_f30b(p, o) (*(u16 *)((u8 *)(p) + (o)))
+#define BLK(a, ang) \
+    (a)[0x2B] = (ang) >> 4; \
+    (a)[0] = 2; \
+    (a)[4] = 2; \
+    (a)[5] = 2; \
+    (a)[6] = 0
+
+s32 func_8010CDEC(u8 *a, u8 *b)
+{
+    s16 dx, dz, dy, e, f;
+    u16 h, bh, ah;
+    u16 r;
+    s16 s, k;
+    s32 m, t;
+    s32 ang;
+
+    dx = FU16_f30b(a, 0x2E) - FU16_f30b(b, 0x2E);
+    dz = FU16_f30b(a, 0x36) - FU16_f30b(b, 0x36);
+    r = func_80084080(dx * dx + dz * dz);
+    if (r > F16_ea3e(a, 0x80) + F16_ea3e(b, 0x80)) {
+        return -1;
+    }
+    dy = FU16_f30b(a, 0x32) - FU16_f30b(b, 0x32);
+    bh = FU16_f30b(b, 0x84); ah = FU16_f30b(a, 0x84); h = bh + FU16_f30b(a, 0x86) - ah;
+    if ((u16)(dy + h) > F16_ea3e(a, 0x86) + F16_ea3e(b, 0x86)) {
+        return -1;
+    }
+    s = FU16_f30b(a, 0x80) + FU16_f30b(b, 0x80) - r;
+    if (dy < 0) {
+        dy = -dy;
+        e = h;
+        f = -h;
+    } else {
+        f = e = ah + (FU16_f30b(b, 0x86) - bh);
+    }
+    k = e - dy;
+    ang = func_80085690(-dz, dx);
+    D_1F80009C_baed = ang;
+    if (s < k) {
+        if (s >= 0x29) {
+            BLK(a, ang);
+        } else {
+            s32 d;
+            m = (func_80083F50(ang) * (F16_ea3e(a, 0x80) + F16_ea3e(b, 0x80))) >> 12;
+            t = func_80083E80(D_1F80009C_baed) * (F16_ea3e(a, 0x80) + F16_ea3e(b, 0x80));
+            d = (s16)D_1F80009C_baed;
+            F16_ea3e(a, 0x2E) = FU16_f30b(b, 0x2E) + m;
+            F16_ea3e(a, 0x36) = FU16_f30b(b, 0x36) - (t >> 12);
+            a[0x5F] = func_80077768(d, F16_ea3e(a, 0x60), 1) + 2;
+        }
+        return 0;
+    }
+    if (f <= 0) {
+        {
+            s32 v = a[0xBF] & 1;
+            if (v != 0) {
+                return v;
+            }
+        }
+        if (k >= 0x29) {
+            BLK(a, ang);
+        } else {
+            F16_ea3e(a, 0x32) = FU16_f30b(b, 0x32) + f;
+            a[0x29] = 1;
+        }
+        return 2;
+    }
+    if (k >= 0x29) {
+        BLK(a, ang);
+    } else {
+        F16_ea3e(a, 0x32) = FU16_f30b(b, 0x32) + f;
+    }
+    return 3;
+}
 
 INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8010D0C4);
 
