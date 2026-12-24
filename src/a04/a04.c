@@ -1690,7 +1690,107 @@ void func_8010E0FC(void) {
     }
 }
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", func_8010E2D0);
+extern s32 func_80022F04();
+extern s32 f_TestTombaOverlapsEvilPig(u8 *a);
+extern u8 *f_SpawnEvilPigBattleProjectile(u8 *a, s32 kind, s32 dir);
+extern s32 func_8009A450();
+
+void func_8010E2D0(u8 *a, u8 *b, u8 *c)
+{
+    volatile s32 q;
+    s16 dx;
+    s16 vx, vy;
+    s16 t, ay;
+    s32 d;
+    s32 g, lim;
+    s32 cy, py, ucy;
+
+    if ((u16)(UH(a, 0x2E) - UH(c, 0x2C) + 0x258) > 0x258) {
+        return;
+    }
+    d = UH(a, 0x36) - UH(c, 0x34);
+    g = UH(b, 0x80);
+    lim = H(b, 0x82);
+    t = g + d;
+    do {
+        dx = d;
+    } while (0);
+    if (lim < (u16)t) {
+        return;
+    }
+    g += UH(a, 0x32) - UH(c, 0x30);
+    if (lim < (u16)g) {
+        return;
+    }
+    __asm__ volatile("" : : "r"(b));
+    vx = (func_80083F50(H(c, 0xC)) * H(b, 0x80)) >> 12;
+    vy = -(func_80083E80(H(c, 0xC)) * H(b, 0x80)) >> 12;
+    t = vx;
+    ay = vy;
+    if (vx < 0) {
+        t = -vx;
+    }
+    if (vy < 0) {
+        ay = -vy;
+    }
+    if (ay == 0) {
+        q = 0;
+    } else {
+        s16 t2;
+
+        if (dx < 0) {
+            t2 = -dx;
+        } else {
+            t2 = dx;
+        }
+        if (t2 > t) {
+            return;
+        }
+        q = (dx * vy) / vx;
+    }
+    py = H(a, 0x32);
+    cy = H(c, 0x30);
+    ucy = UH(c, 0x30);
+    if (py - 0x40 < cy - q) {
+        s32 w, r, e, f, cmp;
+
+        e = q + 0x40;
+        f = cy - e;
+        cmp = py + (H(a, 0x86) - H(a, 0x84)) < f;
+        w = UH(a, 0x86);
+        r = UH(a, 0x84);
+        if (cmp) {
+            return;
+        }
+        if (H(a, 0x4A) < 0) {
+            return;
+        }
+        {
+            s32 qq = q;
+            a[0x29] = 1;
+            H(a, 0x32) = ucy - (qq + 0x40) - (w - r);
+        }
+    } else {
+        s32 r, cmp, e, f;
+
+        e = q - 0x40;
+        f = cy - e;
+        cmp = f < py - H(a, 0x84);
+        r = UH(a, 0x84);
+        if (cmp) {
+            return;
+        }
+        if (H(a, 0x4A) >= 0) {
+            return;
+        }
+        {
+            s32 qq = q;
+            a[0x29] = 0x80;
+            qq -= 0x40;
+            H(a, 0x32) = r + (ucy - qq);
+        }
+    }
+}
 
 s32 func_8010E554(u8 *a, u8 *b)
 {
@@ -2266,7 +2366,6 @@ extern s32 func_8001FAE0();
 extern void func_8010CDB4();
 extern s32 func_8010DB48();
 extern s32 func_80020868();
-extern s32 func_80022F04();
 extern s32 func_80020B08();
 extern s32 func_8001EC3C();
 extern s32 func_8010C8B4();
@@ -5431,7 +5530,6 @@ extern u8 D_80140370[];
 extern SV D_1F8000C0_d117;
 extern SV D_1F8000C8;
 extern s32 func_8003116C();
-extern s32 func_8009A450();
 extern void func_800844C0();
 void func_80115AFC(u8 *a, u8 *b) {
     s16 v[6];
