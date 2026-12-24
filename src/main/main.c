@@ -16737,10 +16737,144 @@ found:
     return 0;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_ResolveActorRadialTerrainContact);
+typedef struct { u8 pad[0x2E]; u16 f2E; u8 p30[2]; u16 f32; u8 p34[2]; u16 f36; } ActP;
+extern s16 D_1F8001C6;
+extern u8 D_1F800258;
+s16 f_ResolveTerrainProbeHorizontalSurfaceBySideMask(u16 mask, s16 step, s16 a2);
+
+s32 f_ResolveActorRadialTerrainContact(u8 *a, s16 rad, s16 dx, s16 ang)
+{
+    s16 dz;
+    s16 r2;
+    u16 ndz;
+    s32 i;
+    s16 m;
+    s16 cont;
+    s16 r;
+    u16 res;
+    s32 cnt;
+    s16 t;
+    s32 t2;
+    s32 rs;
+    s32 x, z;
+    u32 pz;
+    s32 n;
+    s32 nx;
+    s32 tmp;
+    s32 c6;
+
+    n = (-rsin(ang) * rad) >> 12;
+    res = 0;
+    cnt = 10;
+    tmp = (rcos(ang) * rad) >> 12;
+    cont = 0;
+    r2 = rad;
+    i = 0;
+    dz = n;
+    ndz = -n;
+    *(s16 *)D_1F8001BE = ((ActP *)a)->f32 + dx;
+    dx = tmp;
+    nx = -tmp;
+    while (1) {
+        {
+            *(s16 *)D_1F8001BC = ((ActP *)a)->f2E + dx;
+            *(s16 *)D_1F8001C0 = ((ActP *)a)->f36 + dz;
+            if (f_FindTerrainCellForActorProbe(a) == 0) {
+                return 0;
+            }
+            t = -ratan2(D_1F8001B8 - D_1F8001B4, D_1F8001B6 - D_1F8001B2);
+            if (cont == 0) {
+                if (i == 0) {
+                    t2 = (s16)(t - ang + 0x400) & 0xFFF;
+                    m = t2;
+                    if (r2 < 0) {
+                        r2 = -r2;
+                        m = (t2 + 0x800) & 0xFFF;
+                    }
+                    if (m >= 0x800) {
+                        m = 8;
+                    } else {
+                        m = 4;
+                    }
+                } else {
+                    if (m == 4) {
+                        m = 8;
+                    } else {
+                        m = 4;
+                    }
+                }
+            }
+            r = ((s32 (*)())f_ResolveTerrainProbeHorizontalSurfaceBySideMask)(m, 0, cont);
+            rs = r;
+            cont = r;
+            if (rs != 0) {
+                res = r & 0x7FFF;
+                x = *(u16 *)D_1F8001BC & ~0x3F;
+                z = *(u16 *)D_1F8001C0 & ~0x3F;
+                ((ActP *)a)->f2E = x;
+                ((ActP *)a)->f36 = z;
+                ((ActP *)a)->f2E += D_1F8001C2;
+                ((ActP *)a)->f36 += D_1F8001C6;
+                if (rs & 0x8000) {
+                    cont = 1;
+                    cnt--;
+                } else {
+                    cont = 0;
+                }
+                if (cont != 0) {
+                    ((ActP *)a)->f2E -= dx;
+                    ((ActP *)a)->f36 -= dz;
+                    dx = (rcos(ang) * r2) >> 12;
+                    dz = (u32)(-rsin(ang) * r2) >> 12;
+                    if (dx > 0) {
+                        dx--;
+                    } else {
+                        dx++;
+                    }
+                    if (dz > 0) {
+                        dz--;
+                    } else {
+                        dz++;
+                    }
+                    if (i != 0) {
+                        dx = -dx;
+                        dz = -dz;
+                    }
+                } else {
+                    if (dx > 0) {
+                        dx--;
+                    } else {
+                        dx++;
+                    }
+                    if (dz > 0) {
+                        dz--;
+                    } else {
+                        dz++;
+                    }
+                    ((ActP *)a)->f2E -= dx;
+                    ((ActP *)a)->f36 -= dz;
+                }
+            } else {
+                dx = nx;
+                dz = ndz;
+            }
+        }
+        if (cnt != 0 && cont != 0) {
+            continue;
+        }
+        if (res != 0) {
+            D_1F800258 = 1;
+            return i == 0;
+        }
+        i++;
+        if (i >= 2) {
+            break;
+        }
+    }
+    return 0;
+}
 
 extern u8 *D_1F8001D8_1e03;
-extern s16 D_1F8001C6;
 s16 f_ResolveTerrainProbeHorizontalSurfaceBySideMask(u16 mask, s16 step, s16 a2)
 {
     u16 m2;
@@ -16861,7 +16995,6 @@ s32 f_TestActorRadialTerrainContact(u8 *a, s16 rad, s32 dy, s16 ang)
 
 INCLUDE_ASM("asm/main/nonmatchings/main", func_80046A44);
 
-typedef struct { u8 pad[0x2E]; u16 f2E; u8 p30[2]; u16 f32; u8 p34[2]; u16 f36; } ActP;
 s32 f_ResolveTerrainProbeSurfaceBySideMask(u16 mask, s16 flag);
 
 s32 f_ResolveActorDirectionalTerrainContact(u8 *a, s16 rad, s16 dy, s16 ang)
