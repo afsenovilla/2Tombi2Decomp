@@ -9369,7 +9369,47 @@ s32 f_TryUseQuestItemOnConfiguredTarget(s32 a0, s32 a1, s32 a2, s32 a3) {
     return r;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_TryUseQuestItemOnArea1Target);
+extern u8 src_UsingItem;
+extern u8 D_80111ECC[];
+s32 f_FindConfiguredItemUseTarget(s32 idx);
+u8 *f_SpawnBackEquipmentProxyActor(void *owner, u8 item, s16 clut);
+
+s32 f_TryUseQuestItemOnArea1Target(s32 a0, s32 a1, s32 a2) {
+    s32 r;
+    u8 *p;
+
+    r = f_FindConfiguredItemUseTarget(8);
+    r |= f_FindConfiguredItemUseTarget(9);
+    if (r != 0 && a2 != 1) {
+        do {
+            do {
+                if (a1 != 0x62) {
+                    goto other;
+                }
+            } while (0);
+            p = f_SpawnBackEquipmentProxyActor(a0, 0, 2);
+        } while (0);
+        if (p != 0) {
+            *(s32 *)(p + 0x14) = *(s32 *)0x1F800080;
+            *(u8 **)(p + 0x1C) = D_80111ECC;
+            src_UsingItem = 1;
+            f_AddItemWithoutMessage(0x62, 1);
+        }
+        do {
+            goto end;
+        } while (0);
+    other:
+        p = f_SpawnBackEquipmentProxyActor(a0, 0, 1);
+        if (p != 0) {
+            *(s32 *)(p + 0x14) = *(s32 *)0x1F800080;
+            *(u8 **)(p + 0x1C) = D_80111ECC;
+            src_UsingItem = 1;
+            f_AddItemWithoutMessage(0x61, 1);
+        }
+    end:;
+    }
+    return r;
+}
 
 /* Area 6: quest item 0x18 used on its target spawns the back-equipment proxy and gives item 0x61. */
 s32 f_TryUseQuestItemOnArea6Target(u8 *a, s32 unused, s32 mode)
@@ -40684,7 +40724,6 @@ u8 *func_8007413C(u8 *a)
 
 s32 f_TestAndQueueActorForRender();
 u8 *f_SpawnResidentMessageActor(s32 variant, s32 idx);
-extern u8 src_UsingItem;
 extern u8 src_EventAdventurersChest;
 extern u16 D_800A4CEC[];
 extern s16 D_800A4CF8[];
