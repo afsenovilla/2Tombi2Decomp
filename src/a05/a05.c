@@ -17518,7 +17518,109 @@ void func_8012D5B8(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8012D67C);
+#define FW(p, o) (*(s32 *)((p) + (o)))
+extern u8 D_8013F81C[];
+extern u16 D_8013F230[];
+extern u16 D_1F8001A0_a[] __asm__("D_1F8001A0");
+void func_8013A5F0(u8 *a);
+u8 *func_801339A4(void *parent);
+s32 func_8012DFA0(u8 *a);
+void func_8012DE08(u8 *a);
+void func_8012D908(u8 *arg);
+void func_8012DBA0(u8 *a);
+void func_8012DD44(u8 *a);
+void func_8012DE94(u8 *a);
+void func_8012DF18(u8 *p);
+void func_8012DF8C(void *arg0);
+static inline void d67c_set(u8 *q, s16 t, u16 z)
+{
+    FS(q, 0x4C) = 0;
+    FS(q, 0x48) = 0;
+    FS(q, 0x52) = 0;
+    FS(q, 0x66) = t;
+    FS(q, 0x64) = z;
+    FS(q, 0x74) = -1;
+    FS(q, 0x76) = -1;
+    FS(q, 0x68) = t;
+    FS(q, 0x62) = FU(q, 0x32) - FU(q, 0x66);
+    func_801339A4(q);
+}
+
+void func_8012D67C(u8 *a)
+{
+    switch (a[4]) {
+    case 0:
+        a[4] = 1;
+        FW(a, 0x3C) = D_800ECF80;
+        if (D_800BF873 != 0) {
+            a[0x5E] = 0;
+            func_80077B38(a, D_80140E40_ebd8, 0xC);
+            a[0xB] = 0x10;
+            FS(a, 0x84) = 0x28;
+            a[0xD] = 0;
+            FS(a, 0x86) = 0x50;
+        } else {
+            a[0x5E] = 1;
+            func_80077B38(a, D_80140E40_ebd8, 8);
+            a[0xB] = 0x15;
+            FS(a, 0x84) = 0x64;
+            FS(a, 0x86) = 0x8C;
+            FW(a, 0x78) = (s32)D_8013F81C;
+            a[0xD] = 1;
+            FW(a, 0x7C) = (s32)func_8013A5F0;
+        }
+        FS(a, 0x80) = 0x28;
+        FS(a, 0x82) = 0x50;
+        a[8] = 0xF0;
+        FS(a, 0x5C) = 0;
+        a[0x47] = 0;
+        FS(a, 0x5A) = 0;
+        a[0] = 1;
+        a[0x29] = 0;
+        a[0x2B] = 0;
+        func_80048750(a);
+        FS(a, 0x56) = D_1F8001A0_a[0];
+        FS(a, 0x60) = FU(a, 0x2E);
+        d67c_set(a, D_8013F230[a[3]], FU(a, 0x36));
+        break;
+    case 1:
+        if (func_8012DFA0(a) != 0) {
+            func_8007778C(a);
+            func_80077B5C(a);
+        }
+        if (D_800BF873 == 0) {
+            func_8012DE08(a);
+            func_8012D908(a);
+            func_8012DBA0(a);
+            func_8012DD44(a);
+            a[0x2B] = 0;
+        }
+        break;
+    case 2:
+        func_8007778C(a);
+        switch (a[5]) {
+        case 4:
+            func_8012DE94(a);
+            break;
+        case 5:
+            func_8012DF18(a);
+            break;
+        case 0:
+        case 6:
+            func_8012DF8C(a);
+            break;
+        case 1:
+        case 2:
+        case 3:
+            break;
+        }
+        func_80077B5C(a);
+        break;
+    case 3:
+        func_8007A624(a);
+        break;
+    }
+}
 
 #define STEP() H(a, 0x58) += H(a, 0x4C); H(a, 0x4C) += H(a, 0x52)
 #define SWAP(st) \
