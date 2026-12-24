@@ -4688,42 +4688,7 @@ void func_800275D4(u8 *a)
 }
 
 typedef struct { s16 vx, vy, vz, pad; } SV_7a9b;
-extern s32 func_80084080();
-extern s32 func_80085690();
-extern s32 func_80023A04();
-extern s32 func_8001F40C();
-extern s32 func_80077768();
-extern s32 func_80040C00();
 extern s32 D_1F800090_3460;
-extern void func_8007A624();
-extern void func_80051B04();
-extern s32 func_8009A450();
-extern void func_80054198(e);
-extern void func_80042354(s32, s32);
-extern void func_80054D14(u8 *, s32, s32);
-extern void func_80040B48(s32);
-extern void func_8004D604(s32, s32);
-extern void func_8004ED94(s32, s32);
-extern void func_80051B04(void *, s32, s32);
-extern void func_80042310();
-extern s32 f_TrySelectStarvingTravelerMealItem();
-extern u8 *func_8006FB0C();
-extern s32 func_80048360();
-extern u8 *func_8007A980(s32, s32, s32);
-extern s32 func_80084080(s32);
-extern s32 func_8011B344();
-extern s32 func_80083E80(s32);
-extern void func_80042354();
-extern void func_80040D68();
-extern s32 func_80135388();
-extern void func_801356F8();
-extern u8 *func_80072DDC();
-extern s32 func_800519E0();
-extern u8 *func_8003116C();
-extern s32 func_80083F50(s32);
-extern s32 func_8013910C();
-extern void func_80041718();
-
 void f_DrawPackedGouraudQuadStream(u8 *s, s32 dv, s16 dz, s32 du)
 {
     SV_7a9b v[4];
