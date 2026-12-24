@@ -2,7 +2,8 @@
  * --window: an SDL2 window in a separate 64-bit process (port/tools/view/tomba2_view.c, built as tomba2-view when
  * SDL2 is found).  The game binary is i386 and freestanding (no libc, no dynamic loader), so it cannot link
  * SDL itself; instead it forks the viewer and talks to it through three pipes:
- *   viewer stdin : frames, each "TBFR" + u32 width + u32 height + RGB24 pixels (the DISPENV display area)
+ *   viewer stdin : frames, each "TBFR" + u32 width + u32 height + RGB24 pixels (the DISPENV display area); the
+ *                  height's upper 16 bits are the pad's motors (small | big << 8, shims/pad.c port_pad_motors)
  *   viewer fd 3  : audio, raw s16le stereo 44.1 kHz (the same stream as --pipe-audio)
  *   viewer fd 4  : pad, one u16 per host frame (PSX bit order, active high) for port 1
  * The viewer closing the window ends the frame pipe; the game then exits.  --window implies --realtime. */
@@ -21,6 +22,7 @@ u16 port_window_pad;                /* last pad state received from the viewer (
 extern int port_spawn(const char *path, char *const argv[], int fds[3]);
 extern int port_write_all(int fd, const void *b, int n);
 extern int port_realtime;
+extern int port_pad_motors(void);
 extern void port_pipe_video_fd(int fd);   /* gpu.c */
 extern void port_pipe_audio_fd(int fd);   /* sound.c */
 
@@ -65,7 +67,7 @@ void port_window_fds_set(int v, int a, int p) { fd_video = v; fd_audio = a; fd_p
 /* called by gpu.c with the displayed frame */
 void port_window_frame(const u8 *rgb, int w, int h) {
     if (fd_video < 0) return;
-    u32 hdr[3] = { 0x52464254u /* "TBFR" */, (u32)w, (u32)h };
+    u32 hdr[3] = { 0x52464254u /* "TBFR" */, (u32)w, (u32)h | (u32)port_pad_motors() << 16 };
     if (port_write_all(fd_video, hdr, 12) != 12 || port_write_all(fd_video, rgb, w * h * 3) != w * h * 3) {
         port_printf("[port] viewer closed: exiting\n");
         port_quit(0);

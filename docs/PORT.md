@@ -545,12 +545,19 @@ APK (it holds the game's code), the key, or the icon (`tools/android_icon.py` ma
   switched stacks (`port_app_exit` uses a new thread).
 - **Java side** (`io.github.tomba2.port`): `LauncherActivity` + `Look` = the PC launcher's look and pages (sprites read
   from the player's disc), for touch and for a controller (L1 / R1 change the page, Start plays); `Disc` copies and
-  verifies the disc (`.bin` / `.img` / `.iso`, or one of these inside a `.zip`); `GameActivity` (process `:game`, ended
+  verifies the disc (`.bin` / `.img` / `.iso` / `.chd`, or one of these inside a `.zip` or `.7z`): the game always reads a
+  plain image, a compressed one is unpacked when it is added (`unpack.c`, `libdisc.so`; LZMA SDK and libchdr in
+  `port/third_party`; `.7z` with LZMA, LZMA2 or no compression, checked by CRC); `GameActivity` (process `:game`, ended
   with the game) holds SDL's surface, the touch controls and the pad. `TouchPad`, `TouchEditActivity`, `PadMap` and
   `Immersive` are adapted from Tombi-Decomp's app (MIT).
+- **Vibration** (also on a PC): with `--rumble N` (percent; default 100 with `--window`, 0 headless) the pad says it is a
+  DualShock (`PadInfoMode` extended id, `shims/pad.c`); the two motor bytes the game sets with `PadSetAct` travel to the
+  viewer in the upper 16 bits of each frame's height. The PC viewer uses SDL's controller rumble; Android vibrates the
+  controller, or the phone when the last input was a touch. The game's own switch is Options > Controls > Vibration, which
+  also makes a test buzz (headless check: `-v` prints `[pad] ... motors`).
 - **Files**: the app's own folder on the shared storage (`Android/data/io.github.tomba2.port/files`): `disc/`,
   `saves/` (the PC port's two `.mcd` cards, import / export in the launcher). The log is on the Log page.
-- **Against Tombi-Decomp's app, not there yet**: `.7z` / `.chd` discs, second screen, vibration, picture filters.
+- **Against Tombi-Decomp's app, not there yet**: second screen, picture filters.
 - **Emulator without KVM**: `ANDROID_I_WANT_MY_TCG=yes` lets it start with a software CPU; x86_64 APK, 5-15 frames/s.
 - Checked there (Android 10): disc import and verification, attract demo in the screen's shape, touch buttons, controller
   buttons and remapping, pause in the background, Back to the launcher, moving the touch buttons, every page in both

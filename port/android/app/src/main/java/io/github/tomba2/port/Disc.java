@@ -28,6 +28,19 @@ final class Disc {
         boolean good() { return state == OK || state == ISO; }
     }
 
+    // ---- compressed images (port/android/unpack.c)
+    static native String nativeUnpack(int fd, String to, boolean chd);
+    static native void nativeCancel(boolean on);
+    static native int nativePercent();
+    private static boolean loaded;
+    /** the image inside a .7z, or a .chd, written to `to` as a plain one; "" or the reason (unpack.c) */
+    static String unpack(int fd, String to, boolean chd) {
+        if (!loaded) { System.loadLibrary("disc"); loaded = true; }
+        nativeCancel(false);
+        return nativeUnpack(fd, to, chd);
+    }
+    static void cancelUnpack() { if (loaded) nativeCancel(true); }
+
     private final FileChannel f;
     private int ss, uo;
     private final Map<String, int[]> root;

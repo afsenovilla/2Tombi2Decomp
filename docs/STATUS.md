@@ -3,6 +3,13 @@
 Update this file whenever something lands or a task is decided. Newest first.
 The step-by-step plan is docs/ROADMAP.md (tick its boxes as steps land).
 
+## 2026-12-24: compressed discs and vibration
+
+The Android app adds `.7z` and `.chd` discs (`port/android/unpack.c`; `.zip` was there); the port vibrates the controller,
+on Android also the phone (`--rumble N`, docs/PORT.md §0.9). Checked: the unpacked images are identical to the disc, damaged
+and unsupported archives give their reason (address sanitizer build), frames without vibration are unchanged. Not
+checked: a real controller or phone vibrating. The PC launcher does not read compressed discs yet.
+
 ## 2026-12-23 (10): the port on Android
 
 `port/android` + `tools/port_android_package.sh OUT.apk`: one APK (arm64-v8a + armeabi-v7a, Android 6+) with the PC

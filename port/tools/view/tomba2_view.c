@@ -1,7 +1,7 @@
 /* tomba2-view: the SDL2 window of the port (copied from Tombi-Decomp's port/tools/view/tombi_view.c, MIT, same
  * author; 60 Hz NTSC frames, 320x240) (`tomba2 --window`).  A separate host-native (64-bit) process, because the
  * game binary is i386 and freestanding; see port/runtime/window.c for the protocol:
- *   stdin : frames "TBFR" u32 w, u32 h, w*h RGB24 bytes
+ *   stdin : frames "TBFR" u32 w, u32 h | motors << 16 (small | big << 8: the pad vibrates), w*h RGB24 bytes
  *   fd 3  : audio, s16le stereo 44100 Hz
  *   fd 4  : we write one u16 per frame: pad 1 buttons in PSX bit order, active high
  * Keyboard: arrows = d-pad, X = Cross, Z = Square, S = Triangle, D = Circle, Q/W = L1/R1, A/E = L2/R2,
@@ -157,7 +157,7 @@ static int audio_thread(void *arg) {
 static pipe_t video_fd;
 static SDL_mutex *frame_lock;
 static SDL_sem *frame_sem;
-static unsigned char *mbox_rgb; static size_t mbox_cap; static int mbox_w, mbox_h, mbox_new, video_eof;
+static unsigned char *mbox_rgb; static size_t mbox_cap; static int mbox_w, mbox_h, mbox_new, mbox_motors, video_eof;
 static unsigned frames_in, frames_shown, frames_skipped;
 static const char *dump_dir; static unsigned dump_every = 1;   /* --dump DIR[:N]: every Nth received frame as DIR/view_NNNNNN.ppm */
 static void dump_frame(unsigned idx, const unsigned char *rgb, int w, int h) {
@@ -188,6 +188,8 @@ static int video_thread(void *arg) {
             memcpy(hdr, b, 12);
             if (++resyncs <= 10) fprintf(stderr, "tomba2-view: frame stream out of step: %ld bytes skipped to the next header\n", skipped);
         }
+        int motors = (int)(hdr[2] >> 16);
+        hdr[2] &= 0xFFFF;
         if (hdr[1] == 0 || hdr[1] > 1024 || hdr[2] == 0 || hdr[2] > 512) {
             fprintf(stderr, "tomba2-view: bad frame header %ux%u\n", hdr[1], hdr[2]); break;
         }
@@ -198,7 +200,7 @@ static int video_thread(void *arg) {
         if (dump_dir && (frames_in + 1) % dump_every == 0) dump_frame(frames_in + 1, rgb, w, h);   /* numbered like the game: its first vblank is frame 1 */
         SDL_LockMutex(frame_lock);
         if (n > mbox_cap) { mbox_rgb = realloc(mbox_rgb, n); mbox_cap = n; }
-        memcpy(mbox_rgb, rgb, n); mbox_w = w; mbox_h = h;
+        memcpy(mbox_rgb, rgb, n); mbox_w = w; mbox_h = h; mbox_motors = motors;
         if (mbox_new) frames_skipped++;
         mbox_new = 1; frames_in++;
         SDL_UnlockMutex(frame_lock);
@@ -283,8 +285,12 @@ static int SDLCALL app_events(void *u, SDL_Event *e) {   /* called on the activi
     if (e->type == SDL_APP_DIDENTERFOREGROUND) { if (dev) SDL_PauseAudioDevice(dev, 0); port_host_pause(0); return 0; }
     return 1;
 }
+extern void port_app_rumble(int small, int big);          /* app_main.c: the activity vibrates the controller or the phone */
+static void rumble(SDL_GameController *c, int small, int big) { (void)c; port_app_rumble(small, big); }
 int port_view_main(int argc, char **argv, int video, int audio, int pad_fd) {
 #else
+/* 2 s at most, in case the game stops there; SDL's low frequency motor is the big one */
+static void rumble(SDL_GameController *c, int small, int big) { if (c) SDL_GameControllerRumble(c, (Uint16)(big * 257), (Uint16)(small * 257), small || big ? 2000 : 0); }
 int main(int argc, char **argv) {
 #endif
     int scale = 2, fullscreen = 0, stats = 0, linear = 0, base_w = 320;
@@ -385,7 +391,8 @@ int main(int argc, char **argv) {
     frame_lock = SDL_CreateMutex(); frame_sem = SDL_CreateSemaphore(0);
     SDL_CreateThread(video_thread, "video", NULL);
     unsigned char *rgb = NULL; size_t rgb_cap = 0;
-    int running = 1;
+    int running = 1, motors_now = 0;
+    Uint32 motors_t0 = 0;
     Uint32 stats_t0 = SDL_GetTicks(); unsigned stats_in = 0, stats_shown = 0, stats_skipped = 0;
     while (running) {
         SDL_Event e;
@@ -428,12 +435,16 @@ int main(int argc, char **argv) {
         /* the newest frame from the reader thread (waits for one: at most one vblank) */
         if (SDL_SemWaitTimeout(frame_sem, 100) != 0 && !video_eof) continue;
         SDL_LockMutex(frame_lock);
-        int w = mbox_w, h = mbox_h, fresh = mbox_new;
+        int w = mbox_w, h = mbox_h, fresh = mbox_new, motors = mbox_motors;
         size_t n = (size_t)w * h * 3;
         if (fresh) { if (n > rgb_cap) { rgb = realloc(rgb, n); rgb_cap = n; } memcpy(rgb, mbox_rgb, n); mbox_new = 0; }
         SDL_UnlockMutex(frame_lock);
         if (!fresh) { if (video_eof) break; continue; }
         frames_shown++;
+        if (motors != motors_now || (motors && SDL_GetTicks() - motors_t0 >= 1000)) {   /* told again before the 2 s run out */
+            motors_now = motors; motors_t0 = SDL_GetTicks();
+            rumble(ctrl, motors & 255, motors >> 8);
+        }
         if (!tex || tw != w || th != h) {
             if (tex) SDL_DestroyTexture(tex);
             /* XRGB8888: the native format of the Direct3D / OpenGL / software renderers (RGB24 is converted by SDL on

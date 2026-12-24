@@ -32,8 +32,8 @@ final class Text {
         t("help.debug", "For tests: walk through walls, fly, go to any area...", "Para pruebas: atravesar paredes, volar, ir a cualquier zona...");
         t("help.log", "What the game said the last time. Send it if something goes wrong.", "Lo que dijo el juego la última vez. Envíalo si algo falla.");
         t("c.disc", "Your game", "Tu juego");
-        t("l.disc", "Your own disc image of Tomba! 2 USA (SCUS-94454): .bin, .img, .iso, or a .zip with it. It is copied into the app (about 400 MB). With a .bin / .cue, pick the .bin; an .iso has no music or voices.",
-                "La imagen de tu propio disco de Tomba! 2 USA (SCUS-94454): .bin, .img, .iso o un .zip que la tenga. Se copia dentro de la app (unos 400 MB). Con .bin / .cue, elige el .bin; un .iso no tiene música ni voces.");
+        t("l.disc", "Your own disc image of Tomba! 2 USA (SCUS-94454): .bin, .img, .iso or .chd, or a .zip or .7z with it. It is copied into the app (about 400 MB). With a .bin / .cue, pick the .bin; an .iso has no music or voices.",
+                "La imagen de tu propio disco de Tomba! 2 USA (SCUS-94454): .bin, .img, .iso o .chd, o un .zip o .7z que la tenga. Se copia dentro de la app (unos 400 MB). Con .bin / .cue, elige el .bin; un .iso no tiene música ni voces.");
         t("b.disc", "Pick the disc…", "Elegir el disco…"); t("b.disc2", "Another disc…", "Otro disco…"); t("b.cancel", "Cancel", "Cancelar");
         t("b.play", "Play", "Jugar");
         t("s.nodisc", "Pick your disc image.", "Elige la imagen de tu disco."); t("s.checking", "Checking the disc…", "Comprobando el disco…");
@@ -47,8 +47,11 @@ final class Text {
                 "Es SCUS-94454, pero su MAIN.EXE no es el original (imagen parcheada o dañada): el port no puede usarla.");
         t("s.4", "Not a PlayStation disc image: {0}", "No es una imagen de disco de PlayStation: {0}");
         t("s.cue", "That is the .cue: pick the .bin next to it.", "Eso es el .cue: elige el .bin que está a su lado.");
-        t("s.nozip", "There is no disc image (.bin, .img or .iso) in that .zip.", "En ese .zip no hay ninguna imagen de disco (.bin, .img o .iso).");
-        t("s.packed", "Unpack it first: the app reads .bin, .img, .iso and .zip.", "Descomprímelo antes: la app lee .bin, .img, .iso y .zip.");
+        t("s.nozip", "There is no disc image (.bin, .img, .iso or .chd) in that file.", "En ese archivo no hay ninguna imagen de disco (.bin, .img, .iso o .chd).");
+        t("s.packed", "The app cannot open this kind of archive: unpack it first, or use .zip, .7z or .chd.", "La app no abre este tipo de archivo comprimido: descomprímelo antes, o usa .zip, .7z o .chd.");
+        t("s.unpacking", "Unpacking the disc… {0} %", "Descomprimiendo el disco… {0} %"); t("s.unpackerr", "The disc could not be unpacked: {0}", "No se pudo descomprimir el disco: {0}");
+        t("off", "Off", "No"); t("c.rumble", "Vibration", "Vibración");
+        t("l.rumble", "The controller vibrates, or the phone if you play by touch. The game has its own option too.", "Vibra el mando, o el móvil si juegas con los botones táctiles. El juego tiene además su propia opción.");
         t("s.space", "Not enough room: {0} MB more are needed.", "No hay sitio: faltan {0} MB.");
         t("s.copyerr", "The file could not be copied: {0}", "No se pudo copiar el archivo: {0}");
         t("s.ended", "The game was closed.", "El juego se ha cerrado."); t("s.running", "The game is still open.", "El juego sigue abierto.");
