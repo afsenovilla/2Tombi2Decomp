@@ -15378,15 +15378,17 @@ skip:
     g[0x2A] = a[0x2A];
 }
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", func_8012AF9C);
-
 typedef struct { s16 p0, x, p4, y, p8, z; } HV;
 typedef struct { u8 pad[0x6C]; u16 f6C; } A6C;
+typedef struct { u8 pad[0x44]; u16 f44; } A44;
+u8 func_8012A480(u8 *a);
 extern u16 D_1F800170;
 extern u16 D_800E7F00;
 #define F6C (((A6C *)a)->f6C)
+extern u8 D_80141AB4[];
+extern u8 D_80141ABC[];
 /* func_8012CA80, inlined */
-static inline s32 inl_CA80_92e2(u8 *a)
+static inline s32 inl_CA80_af9c(u8 *a)
 {
     u8 f = a[0x5F];
     s32 v;
@@ -15429,6 +15431,187 @@ static inline void inl_C8AC(u8 *a, s32 k)
     v.y = *(s16 *)(a + 0x32) + 0x50;
     v.z = *(s16 *)(a + 0x36);
     func_8003116C(0x502, &v, -0x32);
+}
+
+void func_8012AF9C(u8 *a)
+{
+    u8 *g = D_800E7E80;
+
+    switch (a[5]) {
+    case 0:
+        if (a[0x5E] & 8) {
+            a[5] = 1;
+            a[6] = 0;
+            H(a, 0x42) = 0;
+            U(a, 0x6A) = U(g, 0x80) + U(a, 0x80);
+            break;
+        }
+        if (a[3] == 2) {
+            if (H(a, 0x40) == 0) {
+                func_80051B04(*(s32 *)(a + 0xC0), 0xC, D_80141AB4[D_80141ABC[H(a, 0xE)]]);
+                U(a, 0xE) = (U(a, 0xE) + 1) & 0xF;
+                if (U(a, 0xE) == 0) {
+                    U(a, 0x40) = (func_8009A450() & 0x3F) + 0xA;
+                }
+            } else {
+                U(a, 0x40) = U(a, 0x40) - 1;
+            }
+            if (!(H(g, 0x17E) & 0x8200) && func_8002300C(g, a, 0x384) != 0 && H(a, 0x36) + 0x190 < D_1F800164_d75f) {
+                a[3] = 3;
+                H(a, 0x44) = 0x1500;
+                a[0x46] = 1;
+                a[0xBE] = 0;
+                func_80051B04(*(s32 *)(a + 0xC0), 0xC, D_80141AB4[0]);
+                break;
+            }
+        }
+        if (a[6] == 0) {
+            if (((s32 (*)())func_8012A480)(a) != 0) {
+                a[6] = 1;
+            }
+        }
+        inl_CA80_af9c(a);
+        break;
+    case 1:
+        if (a[6] == 0) {
+            ((A44 *)a)->f44 = ((A44 *)g)->f44;
+            U(a, 0x58) += (s16)((A44 *)g)->f44 >> 5;
+            func_80041A1C(a, 0);
+            func_80041AC0(a);
+            inl_C8AC(a, 1);
+            inl_C9E0(a);
+            func_8012A480(a);
+            if (inl_CA80_af9c(a)) {
+                break;
+            }
+            U(a, 0x42)++;
+            if (H(a, 0x42) >= 0x1F) {
+                H(a, 0x42) = 0;
+                a[6]++;
+                U(a, 0x6A) = U(g, 0x80) + U(a, 0x80);
+                g[0] = 6;
+                g[5] = 0x18;
+                g[6] = 0xA;
+                g[7] = 0;
+                if (H(a, 0x44) < 0) {
+                    a[0xBE] = 1;
+                    H(a, 0x64) = 0;
+                } else {
+                    a[0xBE] = 0;
+                    H(a, 0x64) = 0x800;
+                }
+            } else if (!(a[0x5E] & 8)) {
+                H(a, 0x42) = 0;
+                a[5] = 3;
+                if (H(a, 0x44) < 0) {
+                    a[0xBE] = 1;
+                } else {
+                    a[0xBE] = 0;
+                }
+            }
+        } else {
+            U(a, 0x42)++;
+            if (H(a, 0x42) >= 0x10) {
+                a[6] = 0;
+                a[5]++;
+            } else if (func_80055824() != 0) {
+                D_800E7E80[0] = 1;
+                g[5] = 2;
+                g[6] = 0;
+                g[7] = 0;
+                a[5] = 3;
+                a[6] = 0;
+            }
+            func_8012A598(a);
+            inl_C8AC(a, 1);
+            func_8012A80C(a);
+        }
+        break;
+    case 2:
+        {
+        s32 t;
+        s32 w;
+        s32 x;
+        s32 t2;
+        func_8012A598(a);
+        inl_C8AC(a, 1);
+        t = F6C + 1;
+        F6C = t;
+        x = t & 0xFF;
+        w = x;
+        x = x < 0x80;
+        if (!x) {
+            w = 0x80;
+        }
+        t2 = (t & ~0xFF) | w;
+        F6C = t2;
+        if (D_800E7E68 & ((D_1F800170 | 0xF0) | D_1F800172 | D_1F800174)) {
+            x = t2 & 0xFF;
+            if (x < 0xA) {
+                F6C = (t2 + 0x100) & ~0xFF;
+                if ((s16)F6C >= 0x500) {
+                    a[0x5F] = a[0xBE] + 2;
+                }
+            } else {
+                F6C = 0;
+            }
+        }
+        func_8012A80C(a);
+        }
+        break;
+    case 3:
+        {
+        s16 d = __builtin_abs(H(a, 0x44)) - 0x100;
+        if (d <= 0) {
+            d = 0;
+        }
+        if (a[0xBE] == 0) {
+            H(a, 0x44) = d;
+        } else {
+            H(a, 0x44) = -d;
+        }
+        U(a, 0x58) += (s16)U(a, 0x44) >> 5;
+        func_80041A1C(a, 0);
+        func_80041AC0(a);
+        inl_C8AC(a, 1);
+        inl_C9E0(a);
+        func_8012A480(a);
+        if (inl_CA80_af9c(a)) {
+            break;
+        }
+        if (H(a, 0x44) == 0) {
+            a[5] = 0;
+            a[6] = 0;
+        }
+        }
+        break;
+    }
+}
+
+#define F6C (((A6C *)a)->f6C)
+/* func_8012CA80, inlined */
+static inline s32 inl_CA80_92e2(u8 *a)
+{
+    u8 f = a[0x5F];
+    s32 v;
+
+    if ((f & 0x80) || (f != 0 && (f & 1) == a[0xBE])) {
+        a[0] = 2;
+        a[4] = 2;
+        a[6] = 0;
+        if (a[0x5F] & 0x80) {
+            a[5] = 3;
+        } else {
+            a[5] = 2;
+            if (a[0xBE] == 0) {
+                a[0x2B] = (H(a, 0x60) + 0x800) >> 4;
+            } else {
+                a[0x2B] = U(a, 0x60) >> 4;
+            }
+        }
+        return 1;
+    }
+    return 0;
 }
 
 void func_8012B8B4(u8 *a)
@@ -15582,8 +15765,6 @@ void func_8012C8AC(u8 *a, s32 k)
     func_8003116C(0x502, &v, -0x32);
 }
 
-extern u8 D_80141AB4[];
-extern u8 D_80141ABC[];
 void func_8012C934(u8 *a, s32 k)
 {
     if (k != 0) {
