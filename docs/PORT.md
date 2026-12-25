@@ -358,6 +358,31 @@ frame dumps are the same bytes as without it (`--dump-frames` adds `mid_NNNNNN.p
 - Found on the way: retail code called with more than eight arguments got garbage for the 9th and 10th (libgte's RotTransPers4, `func_80084730`): the
   trolley race (A03) crashed when it started. `port_args_9`, gen_t2.py `TEN_ARGS` for the wasm build.
 
+### 0.2.10 The game's speed before its picture; the log as a file (2026-12-25)
+
+First report from a real phone (Android 12, 0.2.0-beta): slow motion in the game at `--internal-res 4`, normal at 1x, movies fine. The software GPU
+draws on the game's thread, so a picture that takes too long makes the vblanks late. Attract demos at 20:9, 3000 frames, wasm2c build on 4 cores:
+
+| | 0.2.0 way (1 thread) | 4 threads |
+|---|---|---|
+| 2x | 14.7 s | 11.1 s |
+| 4x | 39.2 s | 16.7 s |
+| 4x, `--fps60` | 69.2 s | 32.0 s |
+
+- **Threads** (`shims/gpu_hd.inc`): the N x drawing commands are noted down with their drawing state (`HdCmd`) and drawn by `hd_flush` in 16 bands of rows,
+  each by one thread; so is the conversion to RGB. Commands read textures from VRAM late, so everything that writes to VRAM flushes first: fills, copies, uploads inside a list,
+  drawing outside the frame buffers, a texture that lies in them, the end of a list. **New code that writes to VRAM inside a list needs `hd_flush()` first.**
+  Wasm builds (Android, tomba2w): `port_host_parallel` in `port/wasm/host.c`, up to 4 helpers (processors - 2; `TOMBA2_THREADS=N` for tests), each with a copy of the wasm2c
+  instance, i.e. the same memory and its own stack pointer. The i386 builds (Windows, Linux) draw on one thread. Every `hd_` / `mid_` dump is the same bytes as before (wasm).
+- **`shims/gpu_pace.inc`**: when 16 of 120 vblanks come more than a vblank late, the picture gets cheaper: `--internal-res` down to 2, then `--fps60` off, then 1x; up again (at
+  most four times a run) when five windows in a row had none late and the estimated cost fits. Not judged: movies and loading (nothing drawn), fast forward, rewind, the debug menu's half
+  speed. The log has a line for each change ("too slow", "there is room"). `--no-auto-res`: as asked. Only in paced runs, so dumps never change.
+- 1x triangles go by spans and an unchanged picture is not sent again at 1x either: same bytes on wasm; on i386 up to 160 pixels of a frame differ (x87 rounding).
+- The Android game thread asks for the priority of a drawing thread (-8).
+- The log's line every 100 frames has the speed: `60.0 vblank/s, 7.4 ms of work each, 2x, fps60`.
+- Android, Log page: Share sends `tomba2-log.txt` as a file (`LogProvider`; Discord refuses more than 2000 characters of text), Save writes it where the player says, and Copy
+  takes a summary of at most 1900 characters (device, options, errors, last lines; `Logs.summary`).
+
 ### 0.3 Stage 4 (2026-11-28): the user's first real-Windows run
 
 The user's report: "it starts, but it is full of graphical errors, and it does not save the game"; their

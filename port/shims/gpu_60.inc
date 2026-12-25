@@ -312,6 +312,7 @@ static int f60_ready(int *y) {
     PutDrawEnv(n->env);
     const u32 *p = n->words;
     for (int i = 0; i < n->nl; p += n->len[i++]) gp0(p, n->len[i]);
+    hd_flush();
     if (f60_tex) for (int y = 0; y < 512; y++) memcpy(vram[y] + 320, f60_vram[y] + 320, 704 * 2);
     f60_mid = 0; fbv = vram; fbs = side; hdp = hd;
     hd_lo = lo; hd_hi = hi;

@@ -3,6 +3,13 @@
 Update this file whenever something lands or a task is decided. Newest first.
 The step-by-step plan is docs/ROADMAP.md (tick its boxes as steps land).
 
+## 2026-12-25 (8): slow motion at 4x on a phone, the log as a .txt
+
+First report from a real phone: 4x internal resolution was too slow. Now drawn by several threads in the wasm build, and the resolution / 60 fps go down by themselves when
+the machine cannot keep up; the Android log is shared and saved as a file (docs/PORT.md §0.2.10). Checked: dumps identical to the serial version (3x + fps60 + 16:9, 4x + texture
+pack, 2x), the Android 10 emulator (step down in the log, saved .txt, the chosen app gets read permission), 6000 frames `--no-kuseg`. Not checked: a real phone, Discord
+itself. Not released: `VERSION` is still 0.2.0-beta, notes ready in docs/releases/0.2.1-beta.md.
+
 ## 2026-12-25 (7): HD textures, shaders, movies, edited discs
 
 Texture packs (docs/PORT.md §0.2.6), RetroArch shaders (§0.2.7), the three movies (§0.2.8), discs edited with Tomba2Edit (§0.2.9); the first two in both

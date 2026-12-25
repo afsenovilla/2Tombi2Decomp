@@ -92,6 +92,10 @@ void port_vblank(void) {
         if (!vblank_epoch_us) { vblank_epoch_us = now; vblank_n = 0; }
         vblank_n++;
         unsigned long long due = vblank_epoch_us + (unsigned long long)vblank_n * 1000000ull / hz;
+        {   /* fast forward, going back in time and the debug menu's half speed are no slowness of the machine */
+            extern void port_gpu_pace(unsigned busy, int late, unsigned period); extern int port_rewind_active, port_debug_slow(void);
+            if (vb_last_us && !port_turbo && !port_rewind_active && !port_debug_slow()) port_gpu_pace((unsigned)(now - vb_last_us), now > due + period, (unsigned)period);
+        }
         if (now > due + period) { vblank_epoch_us = now - (unsigned long long)vblank_n * 1000000ull / hz; due = now; }
         else if (due > now) { port_texpack_idle(due > now + 2500 ? (int)(due - now) - 1500 : 1000); port_sleep_until_us(due); }
         else port_texpack_idle(1000);
@@ -111,8 +115,17 @@ void port_vblank(void) {
     port_gpu_vblank();
     if (port_frame % 100 == 0) {
         extern int port_gpu_lists(void), port_gpu_packets(void);
-        port_printf("[port] frame %d: %d CD reads (%d sectors), %d ordering tables drawn (%d packets), %d interpreted calls\n",
+        port_printf("[port] frame %d: %d CD reads (%d sectors), %d ordering tables drawn (%d packets), %d interpreted calls",
                     port_frame, cd_reads, cd_sectors, port_gpu_lists(), port_gpu_packets(), port_mips_calls());
+        static unsigned long long speed_t0;
+        if (port_realtime) {                 /* how fast it really goes, for the log a player sends */
+            extern unsigned port_gpu_pace_busy(void); extern int port_internal_res, port_fps60;
+            unsigned long long t = port_time_us(); unsigned v = t > speed_t0 ? (unsigned)(1000000000ull / (t - speed_t0)) : 0, b = port_gpu_pace_busy();
+            if (speed_t0) port_printf("; %u.%u vblank/s, %u.%u ms of work each, %dx%s", v / 10, v % 10, b / 1000, b / 100 % 10,
+                                      port_internal_res, port_fps60 ? ", fps60" : "");
+            speed_t0 = t;
+        } else speed_t0 = 0;
+        port_printf("\n");
     }
     if (port_max_frames && port_frame >= port_max_frames) {
         extern void port_stub_report(void);

@@ -75,8 +75,8 @@ final class Text {
         t("c.filter", "Filter", "Filtro"); t("f.sharp", "Sharp", "Nítido"); t("f.smooth", "Smooth", "Suave"); t("f.scanlines", "Scan lines", "Líneas de tele");
         t("f.aperture", "Colour grille", "Rejilla de color"); t("f.tv", "Old TV", "Tele antigua");
         t("c.res", "Resolution", "Resolución");
-        t("l.reshint", "The 3D is drawn in more detail: 4x is 960 lines. It needs a fast phone and more battery: if the game slows down, lower it.",
-                "El 3D se dibuja con más detalle: 4x son 960 líneas. Necesita un móvil rápido y gasta más batería: si el juego va lento, bájala.");
+        t("l.reshint", "The 3D is drawn in more detail: 4x is 960 lines. It needs a fast phone and more battery: if yours cannot keep up, the game lowers it by itself.",
+                "El 3D se dibuja con más detalle: 4x son 960 líneas. Necesita un móvil rápido y gasta más batería: si el tuyo no llega, el juego la baja solo.");
         t("c.rewind", "Rewind", "Rebobinar"); t("on", "On", "Sí");
         t("l.rewindhint", "Go back in time while you hold a button: on the screen, or on the controller. About a minute at most. What you have saved on the memory card stays saved.",
                 "Vuelve atrás en el tiempo mientras mantienes un botón, en la pantalla o en el mando. Un minuto como mucho. Lo que hayas guardado en la tarjeta de memoria sigue guardado.");
@@ -95,8 +95,8 @@ final class Text {
         t("l.noclip", "Walk through walls", "Atravesar paredes");
         t("l.cheathint", "They work from the moment you play. What they change goes into your save if you save the game.", "Funcionan desde que empiezas a jugar. Lo que cambian se queda en tu partida si la guardas.");
         t("c.fps60", "60 pictures a second (experimental)", "60 imágenes por segundo (experimental)");
-        t("l.fps60hint", "The game draws 30; the port works out one more between every two, so everything moves smoothly. The game's speed does not change. Now and then something may flicker, and it needs a faster device.",
-                "El juego dibuja 30; el port calcula una más entre cada dos, y todo se mueve más suave. La velocidad del juego no cambia. De vez en cuando algo puede parpadear, y necesita un aparato más rápido.");
+        t("l.fps60hint", "The game draws 30; the port works out one more between every two, so everything moves smoothly. The game's speed does not change. Now and then something may flicker, and it needs a faster device; if yours cannot keep up, it goes off by itself.",
+                "El juego dibuja 30; el port calcula una más entre cada dos, y todo se mueve más suave. La velocidad del juego no cambia. De vez en cuando algo puede parpadear, y necesita un aparato más rápido; si el tuyo no llega, se quita solo.");
         t("b.edit", "Edit…", "Editar…"); t("e.save", "Save {0} · {1} · {2} AP", "Partida {0} · {1} · {2} AP"); t("e.tomba", "Tomba", "Tomba"); t("e.items", "Items", "Objetos"); t("e.events", "Events", "Eventos");
         t("e.hint", "The card as it was is kept beside the new one. Giving yourself items or events of the story may leave the game stuck: be careful with those.",
                 "La tarjeta anterior se guarda al lado de la nueva. Si te das objetos o eventos de la historia, la partida puede quedarse atascada: cuidado con esos.");
@@ -151,7 +151,9 @@ final class Text {
         t("b.texsave", "Save them as .zip…", "Sacarlas en un .zip…");
         t("l.texdumphint", "To make a pack: each one is kept as a PNG when it appears in the game. Repaint them at 2x, 4x or 8x with the same names.", "Para hacer un pack: cada una se guarda como PNG cuando sale en el juego. Repíntalas a 2x, 4x u 8x con los mismos nombres.");
         t("c.adv", "Additional options", "Opciones adicionales"); t("l.adv", "Options of the game program, for tests.", "Opciones del programa del juego, para pruebas.");
-        t("c.log", "Last lines of the log", "Últimas líneas del registro"); t("b.copylog", "Copy log", "Copiar registro"); t("b.share", "Share…", "Compartir…"); t("s.copied", "Log copied.", "Registro copiado.");
+        t("c.log", "Last lines of the log", "Últimas líneas del registro"); t("b.copylog", "Copy summary", "Copiar resumen"); t("b.savelog", "Save .txt…", "Guardar .txt…"); t("b.share", "Share .txt…", "Compartir .txt…");
+        t("s.copied", "Summary copied.", "Resumen copiado."); t("s.logsaved", "Log saved.", "Registro guardado.");
+        t("l.loghint", "The .txt is the whole log. The summary fits in one chat message.", "El .txt lleva el registro entero. El resumen cabe en un mensaje de chat.");
         t("btn.up", "Up", "Arriba"); t("btn.down", "Down", "Abajo"); t("btn.left", "Left", "Izquierda"); t("btn.right", "Right", "Derecha"); t("btn.cross", "Cross", "Cruz");
         t("btn.circle", "Circle", "Círculo"); t("btn.square", "Square", "Cuadrado"); t("btn.triangle", "Triangle", "Triángulo"); t("btn.start", "Start", "Start"); t("btn.select", "Select", "Select");
         t("btn.turbo", "Fast forward (hold)", "Avance rápido (mantener)"); t("btn.rewind", "Rewind (hold)", "Rebobinar (mantener)"); t("btn.l1", "L1", "L1"); t("btn.r1", "R1", "R1"); t("btn.l2", "L2", "L2"); t("btn.r2", "R2", "R2");

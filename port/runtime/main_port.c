@@ -180,6 +180,7 @@ int port_main(int argc, char **argv) {
             extern int port_internal_res; int n = atoi_(argv[++i]);
             port_internal_res = n < 1 ? 1 : n > 4 ? 4 : n;
         }
+        else if (streq(argv[i], "--no-auto-res")) { extern int port_auto_res; port_auto_res = 0; }     /* shims/gpu_pace.inc */
         else if (streq(argv[i], "--movies")) port_movies = 1;
         else if (streq(argv[i], "--skip-movies")) port_movies = 0;
         else if (streq(argv[i], "--texture-pack") && i + 1 < argc) { extern const char *port_texpack_dir; port_texpack_dir = argv[++i]; }     /* shims/texpack.inc */
@@ -211,7 +212,7 @@ int port_main(int argc, char **argv) {
         else if (streq(argv[i], "-v")) port_verbose++;
         else {
             port_printf("usage: %s [--disc IMAGE.bin|.cue|.iso] [--exe MAIN.EXE] [--data DIR] [--no-verify] [--save-dir DIR] [--frames N] [--dump-frames DIR] [--dump-every N] [--dump-vram]\n"
-                        "       [--window [--viewer PATH] [--viewer-arg ARG]... [--renderer direct3d|direct3d11|opengl|software] [--fullscreen] [--linear | --filter sharp|smooth|scanlines|aperture|tv]] [--widescreen 16:9] [--internal-res 1-4] [--fps60] [--movies | --skip-movies] [--shader PRESET [--shader-params \"NAME=VALUE;...\"]] [--texture-pack DIR] [--dump-textures DIR] [--rewind-mb 0-64] [--rumble 0-200]\n"
+                        "       [--window [--viewer PATH] [--viewer-arg ARG]... [--renderer direct3d|direct3d11|opengl|software] [--fullscreen] [--linear | --filter sharp|smooth|scanlines|aperture|tv]] [--widescreen 16:9] [--internal-res 1-4] [--fps60] [--no-auto-res] [--movies | --skip-movies] [--shader PRESET [--shader-params \"NAME=VALUE;...\"]] [--texture-pack DIR] [--dump-textures DIR] [--rewind-mb 0-64] [--rumble 0-200]\n"
                         "         (SDL2 window: the tomba2-view process; paced)\n"
                         "       [--realtime] [--hz 50|60] [--trace-cd] [--no-interp] [--interp ADDR] [--trace-interp]\n"
                         "       [--entry ADDR] [--pad-script FRAME:BUTTONS[:LEN[xCOUNT/PERIOD]],...] [--autostart N] [-v]\n"

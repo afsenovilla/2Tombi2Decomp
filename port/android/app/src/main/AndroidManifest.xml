@@ -29,5 +29,7 @@
         <activity android:name=".GameActivity" android:process=":game" android:screenOrientation="sensorLandscape" android:exported="false"
             android:alwaysRetainTaskState="true" android:preferMinimalPostProcessing="true"
             android:configChanges="layoutDirection|locale|orientation|uiMode|screenLayout|screenSize|smallestScreenSize|density|keyboard|keyboardHidden|navigation" />
+        <!-- the log as a file for the app the player shares it with -->
+        <provider android:name=".LogProvider" android:authorities="${applicationId}.log" android:exported="false" android:grantUriPermissions="true" />
     </application>
 </manifest>

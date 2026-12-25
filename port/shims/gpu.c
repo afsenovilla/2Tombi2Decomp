@@ -124,6 +124,28 @@ int port_internal_res = 1;
 #include "texpack.inc"
 #include "gpu_hd.inc"
 
+/* one row of a triangle, columns x..end: a copy of the loop per kind of polygon */
+typedef struct { const Vtx *a; float drdx, dgdx, dbdx, dudx, dvdx; u16 flat; float r, g, b, u, v; } TriSpan;     /* r..v: the row's part of the values */
+static inline __attribute__((always_inline)) void tri_row(const TriSpan *q, int y, int x, int end, int shade, int tex, int raw, int semi) {
+    const Vtx *a = q->a;
+    for (; x <= end; x++) {
+        float fx = (float)(x - a->x);
+        int r = a->r, g = a->g, b = a->b;
+        if (shade) {
+            r = (int)(a->r + q->drdx * fx + q->r + 0.5f); g = (int)(a->g + q->dgdx * fx + q->g + 0.5f);
+            b = (int)(a->b + q->dbdx * fx + q->b + 0.5f);
+            if (r < 0) r = 0; if (r > 255) r = 255; if (g < 0) g = 0; if (g > 255) g = 255;
+            if (b < 0) b = 0; if (b > 255) b = 255;
+        }
+        if (tex) {
+            int u = (int)(a->u + q->dudx * fx + q->u + 0.5f), v = (int)(a->v + q->dvdx * fx + q->v + 0.5f);
+            u16 t = texel(u, v);
+            if (!t) continue;
+            if (!raw) t = modulate(t, r, g, b);
+            plot(x, y, t, semi && (t & 0x8000));
+        } else plot(x, y, shade ? rgb24to15((u32)r | ((u32)g << 8) | ((u32)b << 16)) : q->flat, semi);
+    }
+}
 static void tri(const Vtx *a, const Vtx *b, const Vtx *c, int shade, int tex, int semi, int raw) {
     /* edge functions on integer pixel centres, top-left fill rule */
     long long area = (long long)(b->x - a->x) * (c->y - a->y) - (long long)(c->x - a->x) * (b->y - a->y);
@@ -145,43 +167,29 @@ static void tri(const Vtx *a, const Vtx *b, const Vtx *c, int shade, int tex, in
     GRAD(r, drdx, drdy) GRAD(g, dgdx, dgdy) GRAD(b, dbdx, dbdy) GRAD(u, dudx, dudy) GRAD(v, dvdx, dvdy)
     #undef GRAD
     hd_tri(a, b, c, inv, shade, tex, semi, raw);
-    /* edge e(p) = (q1-q0) x (p-q0); inside when e > 0, or e == 0 on a top/left edge */
+    /* edge e(p) = (q1-q0) x (p-q0); inside when e > 0, or e == 0 on a top/left edge.  With area > 0 every edge function
+       is positive inside (cyclic cross products): along a row each one bounds the columns from one side */
     const Vtx *E[3][2] = { { b, c }, { c, a }, { a, b } };
-    int bias[3];
-    for (int k = 0; k < 3; k++) {
-        int dx = E[k][1]->x - E[k][0]->x, dy = E[k][1]->y - E[k][0]->y;
-        int topleft = (dy < 0) || (dy == 0 && dx > 0);
-        bias[k] = topleft ? 0 : -1;
-    }
-    u16 flat = shade ? 0 : rgb24to15((u32)a->r | ((u32)a->g << 8) | ((u32)a->b << 16));
+    hd_wrote(miny, maxy + 1);
+    TriSpan q = { a, drdx, dgdx, dbdx, dudx, dvdx, shade ? 0 : rgb24to15((u32)a->r | ((u32)a->g << 8) | ((u32)a->b << 16)) };
     for (int y = miny; y <= maxy; y++) {
-        for (int x = minx; x <= maxx; x++) {
-            int in = 1;
-            for (int k = 0; k < 3 && in; k++) {
-                long long e = (long long)(E[k][1]->x - E[k][0]->x) * (y - E[k][0]->y)
-                            - (long long)(E[k][1]->y - E[k][0]->y) * (x - E[k][0]->x);
-                /* with area > 0 every edge function is positive inside (cyclic cross products) */
-                if (e + bias[k] < 0) in = 0;
-            }
-            if (!in) continue;
-            float fx = (float)(x - a->x), fy = (float)(y - a->y);
-            int r = a->r, g = a->g, bb = a->b;
-            if (shade) {
-                r = (int)(a->r + drdx * fx + drdy * fy + 0.5f); g = (int)(a->g + dgdx * fx + dgdy * fy + 0.5f);
-                bb = (int)(a->b + dbdx * fx + dbdy * fy + 0.5f);
-                if (r < 0) r = 0; if (r > 255) r = 255; if (g < 0) g = 0; if (g > 255) g = 255;
-                if (bb < 0) bb = 0; if (bb > 255) bb = 255;
-            }
-            if (tex) {
-                int u = (int)(a->u + dudx * fx + dudy * fy + 0.5f), v = (int)(a->v + dvdx * fx + dvdy * fy + 0.5f);
-                u16 t = texel(u, v);
-                if (!t) continue;
-                if (!raw) t = modulate(t, r, g, bb);
-                plot(x, y, t, semi && (t & 0x8000));
-            } else {
-                u16 c = shade ? rgb24to15((u32)r | ((u32)g << 8) | ((u32)bb << 16)) : flat;
-                plot(x, y, c, semi);
-            }
+        int l = minx, r = maxx;
+        for (int k = 0; k < 3; k++) {
+            int ex = E[k][1]->x - E[k][0]->x, ey = E[k][1]->y - E[k][0]->y;
+            int e = ex * (y - E[k][0]->y) + ey * E[k][0]->x - (ey < 0 || (ey == 0 && ex > 0) ? 0 : 1);     /* e - ey * x >= 0 */
+            if (ey > 0) { int t = hd_div(e, ey); if (t < r) r = t; }
+            else if (ey < 0) { int t = -hd_div(e, -ey); if (t > l) l = t; }
+            else if (e < 0) r = l - 1;
+        }
+        if (l > r) continue;
+        float fy = (float)(y - a->y);
+        q.r = drdy * fy; q.g = dgdy * fy; q.b = dbdy * fy; q.u = dudy * fy; q.v = dvdy * fy;
+        switch (tex ? 1 + (raw ? 0 : shade ? 2 : 1) : shade ? 4 : 0) {
+        case 0: tri_row(&q, y, l, r, 0, 0, 0, semi); break;
+        case 1: tri_row(&q, y, l, r, 0, 1, 1, semi); break;
+        case 2: tri_row(&q, y, l, r, 0, 1, 0, semi); break;
+        case 3: tri_row(&q, y, l, r, 1, 1, 0, semi); break;
+        case 4: tri_row(&q, y, l, r, 1, 0, 0, semi); break;
         }
     }
 }
@@ -191,7 +199,8 @@ static void rect(int x0, int y0, int w, int h, u32 col, int tex, int u0, int v0,
     if (ws && !tex && x0 <= 0 && x0 + w >= 320) { x0 = cx1; w = cx2 + 1 - cx1; }   /* a fade, a bar: the whole width */
     u16 flat = rgb24to15(col);
     int r = col & 255, g = (col >> 8) & 255, b = (col >> 16) & 255;
-    hd_rect(x0, y0, w, h, col & 0xFFFFFF, r, g, b, tex, u0, v0, semi, raw);
+    hd_rect(x0, y0, w, h, col & 0xFFFFFF, tex, u0, v0, semi, raw);
+    hd_wrote(gs.y1, gs.y2 + 1);
     for (int j = 0; j < h; j++) {
         int y = y0 + j;
         if (y < gs.y1 || y > gs.y2) continue;
@@ -210,6 +219,7 @@ static void rect(int x0, int y0, int w, int h, u32 col, int tex, int u0, int v0,
 static void line(int x0, int y0, u32 c0, int x1, int y1, u32 c1, int shade, int semi) {
     int dx = x1 - x0, dy = y1 - y0, adx = dx < 0 ? -dx : dx, ady = dy < 0 ? -dy : dy;
     if (adx > 1023 || ady > 511) return;
+    if (gs.x2 > 319) hd_flush();
     int n = adx > ady ? adx : ady;
     for (int i = 0; i <= n; i++) {
         int x = n ? x0 + (dx * i + (dx >= 0 ? n / 2 : -n / 2)) / n : x0;
@@ -228,6 +238,7 @@ static void line(int x0, int y0, u32 c0, int x1, int y1, u32 c1, int shade, int 
 static void fill(u32 col, u32 xy, u32 wh) {
     int x = xy & 0x3F0, y = (xy >> 16) & 0x1FF, w = ((wh & 0x3FF) + 15) & ~15, h = (wh >> 16) & 0x1FF;
     u16 c = rgb24to15(col);
+    hd_flush();
     u16 (*to)[1024] = into(x);
     for (int j = 0; j < h; j++) for (int i = 0; i < w; i++) to[(y + j) & 511][(x + i) & 1023] = c;
     hd_sync(x, y, w, h); if (!f60_mid) tx_wrote(x, y, w, h, 0);
@@ -240,6 +251,7 @@ static void side_copy(int sx, int sy, int dx, int dy, int w, int h) {     /* a f
 static void copy(u32 s, u32 d, u32 wh) {
     int sx = s & 1023, sy = (s >> 16) & 511, dx = d & 1023, dy = (d >> 16) & 511;
     int w = ((wh & 0xFFFF) - 1) & 1023, h = (((wh >> 16) - 1) & 511); w++; h++;
+    hd_flush();
     u16 (*to)[1024] = into(dx), (*from)[1024] = sx < 320 ? fbv : vram;
     for (int j = 0; j < h; j++) for (int i = 0; i < w; i++)
         to[(dy + j) & 511][(dx + i) & 1023] = from[(sy + j) & 511][(sx + i) & 1023];
@@ -332,6 +344,7 @@ static int gp0(const u32 *p, int n) {
     if (cmd >= 0xA0 && cmd < 0xC0) {                         /* CPU -> VRAM inside a packet */
         if (n < 3) return 0;
         int x = p[1] & 1023, y = (p[1] >> 16) & 511, w = p[2] & 0xFFFF, h = p[2] >> 16, i = 0;
+        hd_flush();
         u16 (*to)[1024] = into(x);
         const u16 *s = (const u16 *)(p + 3); int avail = (n - 3) * 2;
         for (int j = 0; j < h; j++) for (int q = 0; q < w; q++, i++) if (i < avail) to[(y + j) & 511][(x + q) & 1023] = s[i];
@@ -345,6 +358,7 @@ static int gp0(const u32 *p, int n) {
 }
 
 #include "gpu_60.inc"
+#include "gpu_pace.inc"
 
 static void packet(const u32 *p, int n) {
     while (n > 0) {
@@ -518,10 +532,11 @@ void DrawOTag(u32 *ot) {
         p = (u32 *)(0x80000000u | next);
     }
     gpu_prims += n;
+    hd_flush();
     if (port_verbose > 1) port_printf("[port] DrawOTag %p: %d packets\n", ot, n);
 }
 void DrawOTagEnv(u32 *ot, void *env) { PutDrawEnv(env); DrawOTag(ot); }
-void DrawPrim(void *p) { u32 *w = KSEG0(p); if (w[0] >> 24) packet(w + 1, w[0] >> 24); }
+void DrawPrim(void *p) { u32 *w = KSEG0(p); if (w[0] >> 24) packet(w + 1, w[0] >> 24); hd_flush(); }
 
 /* libgpu helpers that are not in LIB_KEEP (their Psy-Q C ports clash with the shared headers) */
 u32 get_mode(int dfe, int dtd, u16 tpage) {
@@ -772,7 +787,7 @@ void DrawOTag2(u32 *ot) { DrawOTag(ot); }
 int SetGraphQueue(int m) { return 0; }
 void *GetODE(void) { return 0; }
 void _GPU_ResetCallback(void) {}
-int GPU_cw(u32 w) { u32 c = w; packet(&c, 1); return 0; }
+int GPU_cw(u32 w) { u32 c = w; packet(&c, 1); hd_flush(); return 0; }
 
 /* --rewind-mb (runtime/rewind.c) */
 void port_gpu_rw(void) {

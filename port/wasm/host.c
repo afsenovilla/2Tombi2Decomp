@@ -15,9 +15,9 @@
 #include <sys/syscall.h>
 #include <time.h>
 #include <unistd.h>
+#include <pthread.h>
 #ifdef __ANDROID__
 #include <dlfcn.h>
-#include <pthread.h>
 #endif
 #include <dirent.h>
 #include <sys/stat.h>
@@ -309,6 +309,51 @@ u32 w2c_env_port_spawn(struct w2c_env *e, u32 path, u32 argv, u32 fds) {
     out[0] = v[1]; out[1] = a[1]; out[2] = p[0];
     memcpy(P(fds), out, sizeof out);
     return (u32)pid;
+}
+
+/* ------------------------------------------------------------------------------------------- threads */
+/* fn(0) .. fn(n - 1) by the caller and up to four threads (shims/gpu_hd.inc: the bands of a picture).  Each thread has a
+ * copy of the instance: the same memory and table, its own stack pointer (stacks: `size` bytes each, in the module) */
+#define MAX_WORKERS 4
+static struct { pthread_mutex_t lock; pthread_cond_t work, idle; u32 fn, n, next, done; int workers; } pool =
+    { PTHREAD_MUTEX_INITIALIZER, PTHREAD_COND_INITIALIZER, PTHREAD_COND_INITIALIZER, 0, 0, 0, 0, -1 };
+static w2c_tomba2 worker_inst[MAX_WORKERS];
+/* takes pieces while there are any; the lock is held at the call and at the return */
+static void pool_work(w2c_tomba2 *in) {
+    while (pool.next < pool.n) {
+        u32 i = pool.next++, fn = pool.fn;
+        pthread_mutex_unlock(&pool.lock);
+        w2c_tomba2_port_wasm_job(in, fn, i);
+        pthread_mutex_lock(&pool.lock);
+        if (++pool.done == pool.n) pthread_cond_signal(&pool.idle);
+    }
+}
+static void *pool_thread(void *in) {
+    pthread_mutex_lock(&pool.lock);
+    for (;;) { pool_work(in); pthread_cond_wait(&pool.work, &pool.lock); }
+    return NULL;
+}
+void w2c_env_port_host_parallel(struct w2c_env *e, u32 fn, u32 n, u32 stacks, u32 size) {
+    pthread_mutex_lock(&pool.lock);
+    if (pool.workers < 0) {              /* the first time: one processor is left to the viewer */
+        long want = sysconf(_SC_NPROCESSORS_ONLN) - 2;
+        const char *s = getenv("TOMBA2_THREADS");
+        if (s) want = atoi(s) - 1;
+        for (pool.workers = 0; pool.workers < want && pool.workers < MAX_WORKERS; pool.workers++) {
+            w2c_tomba2 *in = &worker_inst[pool.workers];
+            pthread_t t;
+            *in = inst;
+            *w2c_tomba2_0x5F_stack_pointer(in) = (stacks + ((u32)pool.workers + 1) * size) & ~15u;
+            if (pthread_create(&t, NULL, pool_thread, in)) break;
+            pthread_detach(t);
+        }
+        fprintf(stderr, "[port] drawing with %d threads\n", pool.workers + 1);
+    }
+    pool.fn = fn; pool.n = n; pool.next = pool.done = 0;
+    if (pool.workers) pthread_cond_broadcast(&pool.work);
+    pool_work(&inst);
+    while (pool.done < pool.n) pthread_cond_wait(&pool.idle, &pool.lock);
+    pthread_mutex_unlock(&pool.lock);
 }
 
 /* ------------------------------------------------------------------------------------------- start */

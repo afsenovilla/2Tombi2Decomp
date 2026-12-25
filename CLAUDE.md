@@ -294,6 +294,8 @@ Discs: docs/DISCS.md. Plan and numbers: docs/PLAN.md. **Step-by-step roadmap: do
 - 60 pictures a second (`--fps60`, `mid_` dumps): docs/PORT.md §0.2.4. Cheats (`--cheats hp,ap,robe,jump,noclip`), the save format and `tools/tomba2_save.py CARD.mcd [BLOCK ap=N item.ID=N event.ID=0-2 -o OUT.mcd]`: §0.2.5.
 - HD textures (`--texture-pack DIR`, `--dump-textures DIR`), RetroArch shaders (`--shader PRESET`), movies (`--movies` / `--skip-movies`; off without a window), discs edited
   with Tomba2Edit (runtime/modcheck.c): docs/PORT.md §0.2.6-0.2.9.
+- The picture never slows the game: internal resolution / 60 fps step down by themselves (`shims/gpu_pace.inc`, `--no-auto-res`), N x drawing is threaded in the wasm builds; code that
+  writes to VRAM inside a drawing list calls `hd_flush()` first (docs/PORT.md §0.2.10).
 - Internal resolution (`--internal-res 1-4`), picture filters (`--filter`), rewind (`--rewind-mb 64`, `--pad-script F:rewind:LEN`): docs/PORT.md §0.2.3. New port state goes
   into its file's `port_*_rw`; no large static arrays (the Windows image must end below 0x1F800000).
 - Launcher fonts (PC and Android): `port/fonts`, docs/PORT.md §0.2.1.

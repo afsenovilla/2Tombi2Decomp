@@ -31,6 +31,7 @@ int port_debug_noclip;        /* the menu's line, or --noclip */
 int port_debug_nomenu;        /* only --cheats: the button combination does not open the menu */
 int port_debug_hooks;         /* port_lookup asks port_debug_hook (noclip or fly on) */
 static int menu_open, cursor, fly, inf_hp, inf_ap, inf_robe, air_jump, overlay, speed, saved_realtime = -1;
+int port_debug_slow(void) { return speed == 1; }
 static int w_area = 1, w_spawn = 0;
 static u16 prev, swallow;
 static int fps_x100, fps_n0;

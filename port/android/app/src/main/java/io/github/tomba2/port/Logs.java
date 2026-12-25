@@ -29,6 +29,26 @@ final class Logs {
             return new String(b, 0, n, StandardCharsets.UTF_8);
         } catch (IOException e) { return ""; }
     }
+    /** what matters for a report in as much as a chat takes in one message (Discord: 2000 characters): the first lines
+     *  (device, options), what went wrong, and the last lines */
+    static String summary(String all) {
+        final int max = 1900;
+        String[] l = all.split("\n");
+        boolean[] in = new boolean[l.length];
+        int n = 0;
+        for (int pass = 0; pass < 3; pass++) for (int k = 0; k < l.length; k++) {
+            int i = pass == 0 ? k : l.length - 1 - k;
+            if (pass == 0 && i >= 2 || pass == 1 && !l[i].contains("FATAL") && !l[i].contains("too slow") && !l[i].contains("renderer")) continue;
+            if (l[i].length() > 300) l[i] = l[i].substring(0, 300) + "...";
+            if (in[i]) continue;
+            if (n + l[i].length() + 1 > max) { if (pass == 2) break; continue; }
+            in[i] = true;
+            n += l[i].length() + 1;
+        }
+        StringBuilder b = new StringBuilder();
+        for (int i = 0; i < l.length; i++) if (in[i]) b.append(l[i]).append('\n');
+        return b.toString();
+    }
     static String device(Context c) {
         String v = "?";
         try { v = c.getPackageManager().getPackageInfo(c.getPackageName(), 0).versionName; } catch (Exception ignored) { }

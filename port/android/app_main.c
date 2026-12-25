@@ -9,6 +9,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/resource.h>
+#include <sys/syscall.h>
 #include <unistd.h>
 
 int port_main(int argc, char **argv);                                                       /* host.c */
@@ -62,7 +64,12 @@ void port_app_rumble(int small, int big) {
     (*env)->DeleteLocalRef(env, act);
 }
 
-static void *game_thread(void *arg) { (void)arg; port_app_exit(port_main(game.argc, game.argv)); return NULL; }
+static void *game_thread(void *arg) {
+    (void)arg;
+    setpriority(PRIO_PROCESS, (id_t)syscall(SYS_gettid), -8);       /* Android's own value for a thread that draws (THREAD_PRIORITY_URGENT_DISPLAY) */
+    port_app_exit(port_main(game.argc, game.argv));
+    return NULL;
+}
 
 JNIEXPORT void JNICALL Java_io_github_tomba2_port_GameActivity_nativePadState(JNIEnv *env, jclass c, jint bits) {
     (void)env; (void)c;

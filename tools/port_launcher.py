@@ -108,10 +108,10 @@ TEXT = {
         "c.picture": "Picture", "l.renderer": "Renderer", "r.auto": "Automatic", "r.software": "Software (slower)",
         "l.renderhint": "Change it only if the picture looks wrong or the game window does not open.",
         "l.filter": "Filter", "f.sharp": "Sharp", "f.smooth": "Smooth", "f.scanlines": "Scan lines", "f.aperture": "Colour grille", "f.tv": "Old TV",
-        "l.res": "Resolution", "l.reshint": "The 3D is drawn in more detail: 4x is 960 lines. It needs a faster computer: if the game slows down, lower it.",
+        "l.res": "Resolution", "l.reshint": "The 3D is drawn in more detail: 4x is 960 lines. It needs a faster computer: if yours cannot keep up, the game lowers it by itself.",
         "l.fps60": "60 pictures a second (experimental)",
         "l.fps60hint": "The game draws 30; the port works out one more between every two, so everything moves smoothly. The game's speed does not change. "
-        "Now and then something may flicker, and it needs a faster computer.",
+        "Now and then something may flicker, and it needs a faster computer; if yours cannot keep up, it goes off by itself.",
         "b.edit": "Edit…", "e.title": "Edit saved games", "e.hint": "Change your AP, vitality, items and events. The card as it was is kept beside the new one. "
         "Giving yourself items or events of the story may leave it stuck: be careful with those.",
         "e.save": "Save {0:02d} · {1} played · {2} AP", "e.tomba": "Tomba", "e.items": "Items", "e.events": "Events", "e.search": "Search…",
@@ -202,10 +202,10 @@ TEXT = {
         "c.picture": "Imagen", "l.renderer": "Dibujado", "r.auto": "Automático", "r.software": "Software (más lento)",
         "l.renderhint": "Cámbialo solo si la imagen se ve mal o no se abre la ventana del juego.",
         "l.filter": "Filtro", "f.sharp": "Nítido", "f.smooth": "Suave", "f.scanlines": "Líneas de tele", "f.aperture": "Rejilla de color", "f.tv": "Tele antigua",
-        "l.res": "Resolución", "l.reshint": "El 3D se dibuja con más detalle: 4x son 960 líneas. Necesita un ordenador más rápido: si el juego va lento, bájala.",
+        "l.res": "Resolución", "l.reshint": "El 3D se dibuja con más detalle: 4x son 960 líneas. Necesita un ordenador más rápido: si el tuyo no llega, el juego la baja solo.",
         "l.fps60": "60 imágenes por segundo (experimental)",
         "l.fps60hint": "El juego dibuja 30; el port calcula una más entre cada dos, y todo se mueve más suave. La velocidad del juego no cambia. "
-        "De vez en cuando algo puede parpadear, y necesita un ordenador más rápido.",
+        "De vez en cuando algo puede parpadear, y necesita un ordenador más rápido; si el tuyo no llega, se quita solo.",
         "b.edit": "Editar…", "e.title": "Editar partidas", "e.hint": "Cambia tus AP, la vitalidad, los objetos y los eventos. La tarjeta anterior se guarda al lado de la nueva. "
         "Si te das objetos o eventos de la historia, la partida puede quedarse atascada: cuidado con esos.",
         "e.save": "Partida {0:02d} · {1} jugadas · {2} AP", "e.tomba": "Tomba", "e.items": "Objetos", "e.events": "Eventos", "e.search": "Buscar…",

@@ -33,6 +33,9 @@ __attribute__((export_name("port_wasm_fault"))) void port_wasm_fault(unsigned ad
                 port_frame, port_mips_cur_pc, port_mips_cur_entry, port_last_resolve_name ? port_last_resolve_name : "-", port_last_resolve_addr);
 }
 
+/* one piece of the work of port_host_parallel (shims/gpu_hd.inc), on a thread of the host's with a stack of its own */
+__attribute__((export_name("port_wasm_job"))) void port_wasm_job(void (*fn)(int), int i) { fn(i); }
+
 static char args[65536];
 __attribute__((export_name("port_wasm_args"))) char *port_wasm_args(void) { return args; }
 extern int port_main(int argc, char **argv);

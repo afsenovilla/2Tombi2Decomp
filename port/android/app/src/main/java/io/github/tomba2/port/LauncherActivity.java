@@ -53,7 +53,7 @@ public class LauncherActivity extends Activity {
             FILTERS = {"sharp", "smooth", "scanlines", "aperture", "tv"};         // tomba2_view.c --filter
     private static final String[] SHOWN = {"up", "down", "left", "right", "cross", "circle", "square", "triangle", "l1", "r1", "l2", "r2", "start", "select", "turbo", "rewind"};
     static final String[] CARDS = {"tomba2_mc0.mcd", "tomba2_mc1.mcd"};
-    private static final int CARD_SIZE = 128 * 1024, PICK_DISC = 1, PICK_TEXTURES = 2, SAVE_TEXTURES = 3, IMPORT = 10, EXPORT = 20;
+    private static final int CARD_SIZE = 128 * 1024, PICK_DISC = 1, PICK_TEXTURES = 2, SAVE_TEXTURES = 3, SAVE_LOG = 4, IMPORT = 10, EXPORT = 20;
 
     /** what goes on in this process, kept when the screen is built again */
     private static Disc.Info info;
@@ -629,16 +629,24 @@ public class LauncherActivity extends Activity {
         for (int i = 0; i < l.length; i++) if (i >= l.length - 40 || l[i].contains("FATAL")) b.append(l[i]).append('\n');
         add(c, Look.row(this, 8, new Look.Btn(this, t("b.copylog"), Look.Btn.NORMAL, new View.OnClickListener() { @Override public void onClick(View v) {
             ClipboardManager m = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
-            if (m != null) m.setPrimaryClip(ClipData.newPlainText("tomba2.log", tail(all)));
+            if (m != null) m.setPrimaryClip(ClipData.newPlainText("tomba2.log", Logs.summary(all)));
             android.widget.Toast.makeText(LauncherActivity.this, t("s.copied"), android.widget.Toast.LENGTH_SHORT).show();
+        } }), new Look.Btn(this, t("b.savelog"), Look.Btn.NORMAL, new View.OnClickListener() { @Override public void onClick(View v) {
+            go(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("text/plain").putExtra(Intent.EXTRA_TITLE, LogProvider.NAME), SAVE_LOG);
         } }), new Look.Btn(this, t("b.share"), Look.Btn.NORMAL, new View.OnClickListener() { @Override public void onClick(View v) {
-            go(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_SUBJECT, "tomba2.log").putExtra(Intent.EXTRA_TEXT, tail(all)), null), 0);
+            go(Intent.createChooser(LogProvider.share(LauncherActivity.this, all), null).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION), 0);
         } })), 6);
+        muted(c, t("l.loghint"));
         logView = Look.text(this, b.toString(), 11, Look.TEXT);
         logView.setTypeface(Typeface.MONOSPACE);
         add(c, logView, 8);
     }
-    private static String tail(String s) { return s.length() > 100000 ? s.substring(0, 20000) + "\n...\n" + s.substring(s.length() - 80000) : s; }   // what an Intent can carry
+    private void saveLog(Uri u) {
+        try (OutputStream o = getContentResolver().openOutputStream(u)) {
+            o.write(Logs.read(Logs.log(this)).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            Ask.show(this, t("s.logsaved"), null, t("ok"), null, null, null);
+        } catch (IOException | RuntimeException e) { Ask.show(this, t("s.copyerr", e.getMessage()), null, t("ok"), null, null, null); }
+    }
 
     private void say(String s, int dot) {
         status = s;
@@ -694,6 +702,7 @@ public class LauncherActivity extends Activity {
         if (code == PICK_DISC) importDisc(u);
         else if (code == PICK_TEXTURES) importTextures(u);
         else if (code == SAVE_TEXTURES) exportTextures(u);
+        else if (code == SAVE_LOG) saveLog(u);
         else if (code >= EXPORT) exportCard(code - EXPORT, u);
         else if (code >= IMPORT) importCard(code - IMPORT, u);
     }
