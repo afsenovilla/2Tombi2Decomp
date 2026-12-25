@@ -3441,7 +3441,51 @@ void func_801107B0(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a0d/nonmatchings/a0d", func_801108F0);
+extern u32 *D_800BF544_5fe3;
+extern u32 *D_800ED8C8;
+
+void func_801108F0(u8 *a0)
+{
+    u8 *a = a0;
+    u32 *p = D_800BF544_5fe3;
+    s16 v[4];
+    Ent *e;
+    s32 i;
+    s32 r, s, c;
+    u32 *ot;
+    u32 d;
+    u8 *base;
+
+    func_800329E0(6);
+    __asm__("" : "=r"(base) : "0"(a + 0x34)); /* retail: addiu v0 + move s2,v0 */
+    e = (Ent *)base;
+    for (i = 0; i < 0x15; i++) {
+        r = e[i].c << 4;
+        s = func_80083F50(i * 0xC3) * e[i].b;
+        c = func_80083E80(i * 0xC3) * e[i].b;
+        v[0] = H(a, 0x2C) + ((s * r) >> 19);
+        v[2] = H(a, 0x30) + ((c * r) >> 19);
+        v[1] = H(a, 0x2E) - ((func_80083E80(r) * e[i].a) >> 8);
+        gte_ldv0(v);
+        gte_rtps();
+        gte_stsxy(p + 2);
+        d = e[i].d;
+        do {
+            p[1] = (d << 16) | ((d << 7) & 0x7F00) | (d >> 1) | 0x68000000;
+        } while (0);
+        ot = D_800ED8C8;
+        do {
+            p[0] = *ot | 0x02000000;
+        } while (0);
+        do {
+            do {
+                *ot = (u32)p;
+            } while (0);
+        } while (0);
+        p += 3;
+    }
+    D_800BF544_5fe3 = p;
+}
 
 typedef struct {
     u8 a, b;
@@ -3773,8 +3817,6 @@ extern Mat D_1F8000F8_3b13;
 extern s32 D_1F800014[];
 extern CamT D_1F8000D0_b4b6;
 extern s32 D_1F800080_e4a3;
-extern u32 *D_800BF544_5fe3;
-extern u32 *D_800ED8C8;
 extern u32 D_80125A4C_a3af[];
 void func_80111708(u8 *a)
 {
