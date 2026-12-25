@@ -2253,7 +2253,6 @@ extern u8 D_1F80019C;
 extern u16 D_1F800210;
 extern u8 D_800BF870_5a20[];
 void func_80110F38(void);
-
 void func_8010F0F8(u8 *a) {
     u8 *g;
     u8 *g2;

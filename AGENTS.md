@@ -1637,3 +1637,35 @@ functions are all worked near misses. Port: 200 frames OK, 6000 frames `--no-kus
 - install_c pitfall: when the installed function takes parameters and a later function declares it in a block as
   `extern void F();`, cast_calls rewrites that to `extern void ((void (*)())F)();` ("parse error before `void'"):
   fix that line by hand and build with `--no-split`. permlines.py does not move lines containing `{ ... }` blocks.
+
+## Round 50 forms (2026-12-25)
+
+Five Opus agents again: 9 functions (~3.7 KB), 95.2 -> 95.3 %. Five of them needed empty / register asm forms (an
+exception to the no-register-asm rule, as in round 23); gen_t2.py drops an empty asm and keeps a function with asm
+outputs or a register binding interpreted, and the port check stayed clean.
+- Missing `move a0,sN` before a call (post-reload CSE deletes it because a0 still holds the parameter):
+  `__asm__ volatile("" : : : "$4");` just before the call (a0c func_80117AC8).
+- Parameter in a1 with a temporary in a0 (`move a1,a0` at entry): `register u16 *t __asm__("$4");` (a0a
+  func_80109AE0). Two saved registers swapped: `register s32 t __asm__("$17") = ...;` (a0b func_801127BC).
+- A call-argument load that retail puts before another load: `register s32 h __asm__("$4"); h = H(a, 0x52);` first.
+- A loop giv start built in v0 and copied (`addiu v0,X,K; move sN,v0`): `__asm__("" : "=r"(base) : "0"(a + 0x34));`.
+- `(subreg:QI one)` (round 49) solved: `__asm__("" : "+r"(one));` at the block start hides one == 1 from cse.
+- Retail reloading values after an if that skips a block: `__asm__ volatile("" ::: "memory");` at the join.
+- A global load scheduled before earlier pointer stores: write those stores as struct members
+  (`((S16F *)((u8 *)p + o))->v = x;`): gcc 2.8 lets a struct-member store and a fixed-address global pass each other.
+- abs: `t = __builtin_abs(x); if (t >= K)` gives the single bgez / negu form; in-place sign-extend `v = w << 16; v >>=
+  16;` stays in one register.
+- A store-guarded early return: `if (cond) store; else return;` in each arm, not a flag.
+- A temp with two uses: `C2 = expr; sx = C2;` (not `sx = expr; C2 = sx;`); a shared case tail with a reused
+  register: write the case in full and let jump2 cross-jump it. Sum operand order: `h = A - B; h = C + h;`.
+- u16 locals are HImode pseudos in gcc 2.8.1 MIPS; the zero_extend becomes `andi` unless combine merges it in-block.
+- Inline parameters the body assigns get a copy per call (stops a table index being hoisted); an `s16` flag
+  parameter let loop.c hoist like retail (crd func_8018D418 117 -> 6).
+- A register shifted by one over a whole function can come from global alloc's first pass skipping a register a
+  conflicting pseudo prefers: compute that pseudo's sign extension first. Diagnose with cpp + `cc1 -dg -dl -dc`
+  (the `.greg` conflicts / preferences lines, the `.combine` dump).
+- permlines `--exhaustive` over constant stores around an element-pointer computation fixed a v1 / a0 choice (a06
+  func_80134C0C).
+- Pitfalls: an old scratch calling an undefined macro (`ABS`) compiles as `jal ABS` and its score means nothing;
+  regswap rewrites can change behaviour (a03 tr26.regswap.c reads a stale ot[4]; "reuse row for col"): check them;
+  `do { } while (0)` around statements of a0k's fog macro blows the function up.

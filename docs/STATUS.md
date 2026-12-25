@@ -3,6 +3,16 @@
 Update this file whenever something lands or a task is decided. Newest first.
 The step-by-step plan is docs/ROADMAP.md (tick its boxes as steps land).
 
+## 2026-12-25 (2): fiftieth round (5 Opus agents, same as round 49)
+
+9 functions (~3.7 KB): a04 func_8010CBFC, a05 func_8011C1D4 and func_8010F0F8, a06 func_80134C0C, a0a func_80109AE0,
+a0b func_801127BC, a0c func_80117AC8, a0d func_801108F0, a0l f_UpdateEndingArea5MysteryCameraSequence. 6842 / 7010
+functions, 95.3 % of the bytes; clean full build 29 / 29 twice, all 9 commits link; port 200 frames OK and 6000 frames
+`--no-kuseg` with only the allowed sites. The main and crd + a00 + a01 + a03 agents matched nothing. Near misses: main
+func_8006DCF4 1 word, f_ResolveActorPartCylinderContactClass 12; crd func_8018D418 6 (was 117); a04 func_801129C0 2;
+a05 func_801316C4 2; a06 func_8010CE50 2, func_801402B0 2; a07 func_80110A30 3; a08 func_80116F70 2, func_8010D334 2;
+a0c func_8011353C 2. Scratches in /tmp/r50/<agent>/ (lost with the container). Recipes: AGENTS.md "Round 50 forms".
+
 ## 2026-12-25: forty-ninth round (5 Opus agents, the user's trial)
 
 7 functions (~5.4 KB): main func_8007AA38, a05 func_80137BDC, a06 f_RunCapturedForestGhostSpiritsEyeInsertion, a08

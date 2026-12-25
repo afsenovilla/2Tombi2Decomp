@@ -471,7 +471,6 @@ extern s32 func_80083F50();
 extern s32 func_80083E80();
 extern s32 func_80085690();
 extern s32 func_80084080();
-
 void f_UpdateEndingArea5MysteryCameraSequence(u8 *a)
 {
     u8 *t;

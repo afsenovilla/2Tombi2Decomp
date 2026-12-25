@@ -6670,7 +6670,6 @@ void func_8011796C(u8 *a) {
 }
 
 void func_801172B0();
-
 s32 func_80117AC8(u8 *a)
 {
     u8 *n;

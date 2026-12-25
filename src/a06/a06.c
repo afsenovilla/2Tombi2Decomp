@@ -20190,7 +20190,6 @@ void func_80134B60(u8 *a)
 typedef struct { u16 *p; s32 pad; } T4C0C;
 extern T4C0C D_80148E70_08ad[];
 extern u8 *func_800310F4();
-
 void func_80134C0C(u8 *a)
 {
     u16 *p;

@@ -197,7 +197,6 @@ static inline u16 Get(u16 *t, s32 n)
 {
     return t[n];
 }
-
 void func_80109AE0(u8 *a)
 {
     u8 *g;

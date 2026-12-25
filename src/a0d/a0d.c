@@ -3443,7 +3443,6 @@ void func_801107B0(u8 *a)
 
 extern u32 *D_800BF544_5fe3;
 extern u32 *D_800ED8C8;
-
 void func_801108F0(u8 *a0)
 {
     u8 *a = a0;
