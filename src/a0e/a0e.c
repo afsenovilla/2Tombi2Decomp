@@ -4055,7 +4055,35 @@ void func_80110CA4(u8 *a) {
     func_801104D0(a);
 }
 
-INCLUDE_ASM("asm/a0e/nonmatchings/a0e", func_8011141C);
+extern B4 D_80109218;
+extern s16 D_1F8000D0_8636[];
+extern u8 D_8011B894[];
+
+void func_8011141C(u8 *a)
+{
+    B4 s = D_80109218;
+    s32 *g = &D_1F800090;
+    s32 t;
+    s32 v;
+
+    t = a[7];
+    t -= 15;
+    t = t * t;
+    t = 225 - t;
+    t = (t * 3) >> 5;
+    s.b[1] = t;
+    s.b[0] = (a[7] >> 2) + 6;
+    s.b[1] = s.b[1] * 2; s.b[0] = s.b[0] * 2;
+    gte_ldfcdir(0, 0, 0);
+    if (a[7] >= 16) {
+        *g = (a[7] - 16) << 8;
+    } else {
+        *g = 0;
+    }
+    *(s16 *)(a + 0x4A) = func_80085690(*(s16 *)(a + 0x2C) - D_1F8000D0_8636[1], *(s16 *)(a + 0x30) - D_1F8000D0_8636[5]);
+    func_800318A0(a + 0x2C, &s, a + 0x48);
+    func_80027768(D_8011B894, 0, *(s16 *)(a + 0x32), 0);
+}
 
 typedef struct { s16 x, y, z, w; } Drop8;
 void func_80111548(u8 *a)
