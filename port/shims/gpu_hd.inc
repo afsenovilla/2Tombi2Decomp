@@ -1,4 +1,4 @@
-/* --internal-res N (docs/PORT.md 0.7.1), part of gpu.c: the two frame buffers (VRAM x 0..319 and, with --widescreen,
+/* --internal-res N (docs/PORT.md 0.2.3), part of gpu.c: the two frame buffers (VRAM x 0..319 and, with --widescreen,
  * their side columns) kept a second time at N x N pixels per VRAM pixel.  Everything drawn into them is drawn here too,
  * at the finer grid: polygons get their edges and texture steps at N x, sprites and lines are the same pixels N times
  * larger.  VRAM itself stays the console's, pixel for pixel: textures, CLUTs, read-backs and the plain frame dumps come

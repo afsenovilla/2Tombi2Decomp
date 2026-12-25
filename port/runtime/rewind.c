@@ -1,4 +1,4 @@
-/* --rewind-mb N (docs/PORT.md 0.7.2): while the rewind button is held the game goes back in time, one vblank per vblank;
+/* --rewind-mb N (docs/PORT.md 0.2.3): while the rewind button is held the game goes back in time, one vblank per vblank;
  * let go and it plays on from there.  After Tombi-Decomp's port2/runtime/rewind.c (MIT, same author): a list of the
  * memory the game's future depends on, a copy of the newest state, and a ring of XOR differences that lead back from it.
  *
