@@ -189,7 +189,58 @@ s32 func_801097FC(u8 *a, u8 *b, u8 *c) {
     return 3;
 }
 
-INCLUDE_ASM("asm/a0a/nonmatchings/a0a", func_80109AE0);
+extern u8 D_1F800137;
+extern u8 D_800BF808_1760[];
+extern u16 D_80118E68[];
+extern u16 D_80118E78[];
+static inline u16 Get(u16 *t, s32 n)
+{
+    return t[n];
+}
+
+void func_80109AE0(u8 *a)
+{
+    u8 *g;
+    u16 v;
+    register u16 *t __asm__("$4");
+    s32 i;
+
+    if (D_1F800137 != 0) {
+        return;
+    }
+    g = D_800BF808_1760;
+    if (((s8 *)g)[5] != 0) {
+        return;
+    }
+    if (!(*(s16 *)(a + 0x6A) & 0x8000)) {
+        return;
+    }
+    g[0x16] = 0;
+    a[4] = 2;
+    a[5] = 3;
+    a[0] |= 4;
+    *(s16 *)(a + 0x6A) = 0;
+    a[6] = 0;
+    a[7] = 0;
+    if (a[0x2A] == 3) {
+        t = D_80118E68;
+        i = *(s16 *)(a + 0x2E) < 0xEC0;
+    } else {
+        t = D_80118E78;
+        i = (*(s16 *)(a + 0x2E) < 0x19DE) ^ 1;
+    }
+    *(u16 *)(a + 0x7A) = Get(t, i * 4);
+    *(u16 *)(a + 0x7C) = Get(t, i * 4 + 1);
+    *(u16 *)(a + 0x7E) = Get(t, i * 4 + 2);
+    i = Get(t, i * 4 + 3);
+    do {
+        a[0x2A] = (u32)i >> 8;
+    } while (0);
+    do {
+        a[0x147] = i & 1;
+    } while (0);
+    func_80058304(a, 1);
+}
 
 #define W(p, o) (*(s32 *)((u8 *)(p) + (o)))
 extern s32 func_80083E80();
@@ -901,7 +952,6 @@ void func_8010B474(u8 *a, u8 *b, s32 ang)
 
 extern u8 D_800BF821;
 extern s16 D_1F8000EE_5d06;
-extern u8 D_800BF808_1760[];
 extern u8 D_1F8000D0_b839[];
 void func_8010B698(u8 *a)
 {
@@ -1932,7 +1982,6 @@ typedef struct {
 } Half;
 extern s16 D_1F800240;
 extern s16 D_1F800244;
-extern u8 D_1F800137;
 extern u16 D_1F8000F2;
 extern s32 D_800BF850;
 extern u8 D_800E8008[];
