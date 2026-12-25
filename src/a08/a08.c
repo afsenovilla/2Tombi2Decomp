@@ -16558,7 +16558,238 @@ void func_8012EE20(void *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_8012EEC8);
+typedef struct { s32 pad[3]; s32 ch[8]; } Par_eec8;
+#define H_ee(p, o) (*(s16 *)((u8 *)(p) + (o)))
+#define U_ee(p, o) (*(u16 *)((u8 *)(p) + (o)))
+#define W_ee(p, o) (*(s32 *)((u8 *)(p) + (o)))
+#define P_ee(p, o) (*(u8 **)((u8 *)(p) + (o)))
+extern u8 D_800E7FC5;
+
+void func_8012EEC8(u8 *a) {
+    s32 t;
+    s32 r;
+    u16 tt;
+
+    switch (a[4]) {
+    case 0:
+        func_80051B70(a, 0xC, 0x6A);
+        U_ee(P_ee(a, 0xC0), 2) -= 0x46;
+        H_ee(a, 0x80) = 0x96;
+        H_ee(a, 0x82) = 0x12C;
+        H_ee(a, 0x84) = 0x46;
+        H_ee(a, 0x86) = 0x8C;
+        a[4]++;
+        if (a[3] == 0) {
+            a[0xD] |= 4;
+            P_ee(a, 0xC0)[0x3F] = 5;
+            H_ee(a, 0x2E) = 0x24BA;
+            H_ee(a, 0x32) = -0x24C4;
+            H_ee(a, 0x36) = 0x22A4;
+            a[0x2A] = 0x1C;
+            H_ee(a, 0x56) = 0x2D2;
+            if (a[0x47] == 0) {
+                H_ee(a, 0x44) = 0xE00;
+            } else {
+                s32 k = 0x1800;
+                H_ee(a, 0x44) = k;
+            }
+            H_ee(a, 0x7C) = -0x1C40;
+            H_ee(a, 0x7E) = 0x25EC;
+            a[0x46] = 1;
+            a[0xBE] = 0;
+            a[0] = 2;
+        } else {
+            H_ee(a, 0x2E) = 0x3318;
+            H_ee(a, 0x32) = -0x1380;
+            H_ee(a, 0x36) = 0x10B4;
+            a[0x2A] = 0x23;
+            H_ee(a, 0x56) = 0x12E;
+            if (a[0x47] == 0) {
+                H_ee(a, 0x44) = -0xE00;
+            } else {
+                s32 k = -0x1800;
+                H_ee(a, 0x44) = k;
+            }
+            a[0xBE] = 1;
+            H_ee(a, 0x7C) = -0xC00;
+            H_ee(a, 0x7E) = 0x1F54;
+            a[0x46] = 0;
+            a[0] = 1;
+        }
+        a[0x2B] = 0;
+        a[0x29] = 0;
+        H_ee(a, 0x54) = 0;
+        H_ee(a, 0x58) = 0;
+        H_ee(a, 0x48) = func_80083F50(H_ee(a, 0x56)) >> 4;
+        H_ee(a, 0x4A) = 0;
+        H_ee(a, 0x4C) = -func_80083E80(H_ee(a, 0x56)) >> 4;
+        H_ee(a, 0x50) = 0;
+        H_ee(a, 0x7A) = U_ee(a, 0x32);
+        break;
+    case 1:
+        func_8012FB28(a);
+        if (D_800BF809 != 0) {
+            return;
+        }
+        if (D_1F800137 != 0) {
+            return;
+        }
+        switch (a[5]) {
+        case 0:
+            func_8012FBB4(a, 0x32, 0xC8);
+            W_ee(a, 0x2C) += H_ee(a, 0x48) * H_ee(a, 0x44);
+            W_ee(a, 0x30) += H_ee(a, 0x4A) * H_ee(a, 0x44);
+            W_ee(a, 0x34) += H_ee(a, 0x4C) * H_ee(a, 0x44);
+            H_ee(a, 0x32) += 8;
+            if (a[3] == 0) {
+                if (H_ee(a, 0x2E) >= H_ee(a, 0x7E)) {
+                    H_ee(a, 0x2E) = U_ee(a, 0x7E);
+                    H_ee(a, 0x4A) = 0;
+                    H_ee(a, 0x52) = 0x40;
+                    a[5]++;
+                    break;
+                }
+            } else {
+                if (H_ee(a, 0x2E) <= H_ee(a, 0x7E)) {
+                    H_ee(a, 0x2E) = U_ee(a, 0x7E);
+                    H_ee(a, 0x4A) = 0;
+                    H_ee(a, 0x52) = -0x40;
+                    a[5]++;
+                    break;
+                }
+            }
+            if (a[0x46] != 0) {
+                break;
+            }
+            func_8004766C(a);
+            func_8012DE84(a, H_ee(a, 0x32));
+            if (H_ee(a, 0x7A) >= D_1F8001A4_f18c - 0x1F4) {
+                H_ee(a, 0x7A) = D_1F8001A4_f18c;
+                func_80049674(a);
+                {
+                    u16 x = D_1F8001A0_b0de_1f9a;
+                    u16 y = D_1F8001A2;
+                    H_ee(a, 0x60) = x;
+                    H_ee(a, 0x56) = x;
+                    H_ee(a, 0x62) = y;
+                }
+            }
+            if (H_ee(a, 0x58) < D_1F8001A2) {
+                H_ee(a, 0x58) += 0x20;
+                if (H_ee(a, 0x58) >= D_1F8001A2) {
+                    H_ee(a, 0x58) = D_1F8001A2;
+                }
+            } else if (D_1F8001A2 < H_ee(a, 0x58)) {
+                H_ee(a, 0x58) -= 0x20;
+                if (D_1F8001A2 >= H_ee(a, 0x58)) {
+                    H_ee(a, 0x58) = D_1F8001A2;
+                }
+            }
+            break;
+        case 1:
+            H_ee(a, 0x58) += H_ee(a, 0x52);
+            if (a[3] == 0) {
+                if (H_ee(a, 0x58) >= 0x400) {
+                    H_ee(a, 0x58) = 0x400;
+                    a[0] = 2;
+                    a[5]++;
+                    break;
+                }
+            } else {
+                if (H_ee(a, 0x58) < -0x3FF) {
+                    H_ee(a, 0x58) = -0x400;
+                    a[0] = 2;
+                    a[5]++;
+                    break;
+                }
+            }
+        case 2:
+            H_ee(a, 0x4A) += 0x200;
+            if (H_ee(a, 0x4A) >= 0x2800) {
+                H_ee(a, 0x4A) = 0x2800;
+            }
+            H_ee(a, 0x32) += H_ee(a, 0x4A) >> 8;
+            if (H_ee(a, 0x32) >= H_ee(a, 0x7C) - 0x96) {
+                if (a[3] == 0) {
+                    func_8012FC74(a, 0xA);
+                    if (a[0x46] == 0) {
+                        H_ee(a, 0x7C) += 0x140;
+                    }
+                }
+                a[5] = 3;
+            }
+            break;
+        case 3:
+            H_ee(a, 0x32) += H_ee(a, 0x4A) >> 8;
+            if (H_ee(a, 0x32) >= H_ee(a, 0x7C)) {
+                if (a[0x46] != 0) {
+                    a[0x46] = 0;
+                    a[5]++;
+                } else {
+                    a[4] = 3;
+                }
+            }
+            break;
+        case 4:
+            if (H_ee(a, 0x4A) <= 0) {
+                a[0] = 1;
+                a[0xD] = 0;
+                a[5]++;
+                P_ee(a, 0xC0)[0x3F] = 0;
+            }
+        case 5:
+            H_ee(a, 0x4A) -= 0x200;
+            if (H_ee(a, 0x4A) < -0x1FFF) {
+                H_ee(a, 0x4A) = -0x2000;
+            }
+            H_ee(a, 0x58) -= H_ee(a, 0x52);
+            if (H_ee(a, 0x58) < -0xFF) {
+                H_ee(a, 0x58) = -0x100;
+            }
+            H_ee(a, 0x32) += H_ee(a, 0x4A) >> 8;
+            W_ee(a, 0x2C) += (H_ee(a, 0x48) * H_ee(a, 0x44)) >> 1;
+            W_ee(a, 0x34) += (H_ee(a, 0x4C) * H_ee(a, 0x44)) >> 1;
+            func_8004766C(a);
+            if (H_ee(a, 0x32) <= H_ee(a, 0x7C)) {
+                H_ee(a, 0x32) = U_ee(a, 0x7C);
+                tt = U_ee(a, 0x7C);
+                do {
+                H_ee(a, 0x7C) = -0x1380;
+                H_ee(a, 0x7E) = 0x32C8;
+                H_ee(a, 0x4A) = 0;
+                H_ee(a, 0x50) = 0;
+                a[5] = 0;
+                } while (0);
+                H_ee(a, 0x7A) = tt;
+            }
+            break;
+        }
+        if (a[1] != 0) {
+            func_800517F8(a);
+        }
+        break;
+    case 2:
+        func_8007778C(a);
+        if (a[5] == 1) {
+            if (a[6] == 0 && D_800E7FC5 != 0) {
+                func_80051B04(P_ee(a, 0xC0), 0xC, 0x69);
+                a[6]++;
+            }
+        } else {
+            func_8012F5F0(a);
+        }
+        a[0x29] = 0;
+        a[0x5F] = 0;
+        if (a[1] != 0) {
+            func_800517F8(a);
+        }
+        break;
+    case 3:
+        ((Par_eec8 *)P_ee(a, 0x10))->ch[a[0x5E]] = 0;
+        func_8007A624(a);
+        break;
+    }
+}
 
 #define UH(p,o) (*(u16 *)((u8 *)(p) + (o)))
 #define W_bd21(p,o) (*(s32 *)((u8 *)(p) + (o)))
