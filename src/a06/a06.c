@@ -7843,7 +7843,6 @@ typedef struct {
 extern EyeVec D_80144E10_f546[];
 extern u8 D_800BF841;
 extern s16 D_801003F8;
-
 void f_RunCapturedForestGhostSpiritsEyeInsertion(u8 *a)
 {
     EyeVec *tbl;

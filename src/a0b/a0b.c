@@ -6714,7 +6714,6 @@ s32 func_80116B1C(void *arg0) {
 
 #define S_1781(o) (*(s16 *)(a + (o)))
 #define U_b590(o) (*(u16 *)(a + (o)))
-
 void func_80116B50(u8 *a) {
     s16 *p = (s16 *)(a + 0x60);
     s32 v;

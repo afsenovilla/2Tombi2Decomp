@@ -4058,7 +4058,6 @@ void func_80110CA4(u8 *a) {
 extern B4 D_80109218;
 extern s16 D_1F8000D0_8636[];
 extern u8 D_8011B894[];
-
 void func_8011141C(u8 *a)
 {
     B4 s = D_80109218;

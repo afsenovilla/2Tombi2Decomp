@@ -1607,3 +1607,33 @@ with only the allowed sites.
 - regs_someone_prefers: a higher-priority pseudo avoids hard registers preferred by lower-priority conflicting
   pseudos (`-dg`, x.i.greg).
 - tools/prio.py's variable-name column is sometimes shifted by one row: trust the refs / live / register columns.
+
+## Round 49 forms (2026-12-25)
+
+Five Opus agents (the user's trial against the two-Fable rounds): 7 functions (~5.4 KB), 95.0 -> 95.2 % of the bytes
+(round 48, two Fable agents: 8 functions, ~8 KB). One agent (crd + a00 + a01 + a03) matched nothing: its 9 pending
+functions are all worked near misses. Port: 200 frames OK, 6000 frames `--no-kuseg` with only the allowed sites.
+- An element pointer `T *e = &tbl[idx];` for several field reads, with the index re-read in later tests rather than
+  kept in a local, fixed registers shifted by one across a whole function (a06 eye insertion).
+- `move` instead of `andi 0xffff` after `X = U(src)`: read the source field again, not the field just stored.
+- Unreachable `return K;` before a final `label: return K;` (and `default: return K;`) let gcc cross-jump retail's
+  separate `li v0,K` tail: drop them (a08 func_8012DFDC).
+- A narrow parameter reassigned in place (`b &= 0xFF` on a `u16` parameter) reproduces retail's `move v1,a1 ... move
+  a1,v1` copy and keeps per-call `andi` for a `u8` callee parameter (main func_8007AA38).
+- Function-level locals used by a macro expanded several times share one pseudo; declare them in the macro's own
+  `{ }` for fresh pseudos.
+- Retail loading all source values before a run of stores: the source copied them into block locals first.
+- getTPage in its full form (`((2&3)<<7)|((0&3)<<5)|(((ty+y)&0x100)>>4)|...`) gives retail's or-order.
+- A prio.py near tie between a constant pseudo and a pointer: `permlines --exhaustive` over the constant's stores can
+  flip it (a05 func_80137BDC). A GTE-asm address copy's direction follows the variable the asm uses.
+- A mid-function `return 0` block reached by later failures: `goto fail` everywhere, one `fail: return 0;`.
+- With `s32 one = 1` live, cse puts `(subreg:QI one)` into a byte store of 1 (retail keeps `li`): unsolved.
+- `t = a[7]; t -= 15;` puts the load and the subtraction in one register.
+- Making externs volatile kept argument loads before an unrelated scratchpad store (a0c func_8011353C 6 -> 2).
+- A bare `nop` at a branch-target label in retail: `__asm__ volatile("nop");` at the start of that block.
+- Global alloc places LO_REG-preferring pseudos (mult products) after GR_REGS pseudos of similar priority.
+- a0k fog drawers (func_8011562C 44 words, func_80114F1C 50): fog as a macro with block locals and a0k func_8011626C's
+  formula; read `D_1F8000C0[1]` / `[0]` directly.
+- install_c pitfall: when the installed function takes parameters and a later function declares it in a block as
+  `extern void F();`, cast_calls rewrites that to `extern void ((void (*)())F)();` ("parse error before `void'"):
+  fix that line by hand and build with `--no-split`. permlines.py does not move lines containing `{ ... }` blocks.

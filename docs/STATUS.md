@@ -3,6 +3,16 @@
 Update this file whenever something lands or a task is decided. Newest first.
 The step-by-step plan is docs/ROADMAP.md (tick its boxes as steps land).
 
+## 2026-12-25: forty-ninth round (5 Opus agents, the user's trial)
+
+7 functions (~5.4 KB): main func_8007AA38, a05 func_80137BDC, a06 f_RunCapturedForestGhostSpiritsEyeInsertion, a08
+func_8012DFDC and func_8012EEC8, a0b func_80116B50, a0e func_8011141C. 6833 / 7010 functions, 95.2 % of the bytes;
+clean full build 29 / 29 twice, all 7 commits link; port 200 frames OK and 6000 frames `--no-kuseg` with only the
+allowed sites. For comparison: round 48 (two Fable agents) gave 8 functions, ~8 KB. Near misses: a01 func_8010D568 8
+words (was 174); a0d func_801108F0 1, a0c func_80117AC8 1, func_8011353C 2; a06 func_8010CE50 2, func_801402B0 2,
+func_80134C0C 3; a08 func_80116F70 2, func_8010D334 2; a05 func_8010F0F8 2, func_801316C4 2, func_8011C1D4 7; a0k
+func_8011562C 44 (was 210). Recipes: AGENTS.md "Round 49 forms".
+
 ## 2026-12-24 (6): forty-eighth round (2 Fable agents)
 
 8 functions (~8 KB): main 5 (f_DrawPauseMenuStatusTab, f_DrawPauseMenuEventsTab, f_DrawPauseMenuItemsTab,

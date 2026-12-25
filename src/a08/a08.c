@@ -16564,7 +16564,6 @@ typedef struct { s32 pad[3]; s32 ch[8]; } Par_eec8;
 #define W_ee(p, o) (*(s32 *)((u8 *)(p) + (o)))
 #define P_ee(p, o) (*(u8 **)((u8 *)(p) + (o)))
 extern u8 D_800E7FC5;
-
 void func_8012EEC8(u8 *a) {
     s32 t;
     s32 r;

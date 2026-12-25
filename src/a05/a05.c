@@ -22575,7 +22575,6 @@ typedef struct { s16 x, y, z, pad; } QSV;
 #define Q_stsxy(r0) __asm__ volatile("swc2 $14, 0(%0)" : : "r"(r0) : "memory")
 #define Q_stotz(r0) __asm__ volatile("swc2 $7, 0(%0)" : : "r"(r0) : "memory")
 extern u8 *D_800BF544_37fb;
-
 void func_80137BDC(QSV *p0, QSV *p1, s32 unused, u32 col) {
     QSV v0, v1;
     u8 *p;
