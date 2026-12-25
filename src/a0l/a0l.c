@@ -463,7 +463,129 @@ void f_UpdateEndingArea4CameraSequence(u8 *a)
     func_8006E3B0(a, a + 0x38);
 }
 
-INCLUDE_ASM("asm/a0l/nonmatchings/a0l", f_UpdateEndingArea5MysteryCameraSequence);
+#define W(p, o) (*(s32 *)((u8 *)(p) + (o)))
+extern u8 D_800BF9EB;
+extern u8 D_1F8000D0[];
+extern u8 *D_1F80024C;
+extern s32 func_80083F50();
+extern s32 func_80083E80();
+extern s32 func_80085690();
+extern s32 func_80084080();
+
+void f_UpdateEndingArea5MysteryCameraSequence(u8 *a)
+{
+    u8 *t;
+    u8 *cam;
+    s16 dx;
+    s16 dz;
+    s32 x;
+    s32 z;
+    CamEnt *e;
+
+    switch (a[2]) {
+    case 0:
+        e = D_80114F68;
+        D_800BFA55 = 0;
+        H(a, 0x6A) = 6;
+        a[2]++;
+        a[0x64] |= 0x80;
+        func_8006CBD0(a, e + 5);
+        func_8001D71C(0xD);
+        H(a, 0x68) = 0x3C;
+        break;
+    case 1:
+        if (!(D_800BE0E4 & 0x80) || --H(a, 0x68) == 0) {
+            D_800BF9EB = 1;
+            a[2]++;
+        }
+        break;
+    case 2:
+        if (D_800BFA57 == 1) {
+            func_8006CBD0(a, &D_80114F68[H(a, 0x6A)++]);
+            a[2]++;
+        }
+        break;
+    case 3:
+        if (D_800BFA57 == 4) {
+            func_8006CBD0(a, &D_80114F68[H(a, 0x6A)++]);
+            H(a, 0x68) = 0x3C;
+            a[2]++;
+        }
+        break;
+    case 4:
+        if (--H(a, 0x68) == 0) {
+            a[2]++;
+            func_8006CBD0(a, &D_80114F68[H(a, 0x6A)++]);
+            t = D_1F80024C;
+            func_8006CBA8(t + 0x2C);
+            {
+                u8 *c = D_1F8000D0;
+                dz = U(c, 0xA) - U(t, 0x36);
+                dx = U(c, 2) - U(t, 0x2E);
+            }
+            H(a, 0x52) = func_80085690(-dz, dx) & 0xFFF;
+            W(a, 0x58) = func_80084080(dx * dx + dz * dz);
+            H(a, 0x7C) = 0;
+            H(a, 0x7A) = 0;
+            H(a, 0x78) = 0;
+        }
+        break;
+    case 5:
+        t = D_1F80024C;
+        {
+            s32 m = func_80083F50(H(a, 0x52)) * W(a, 0x58);
+            register s32 h __asm__("$4");
+            h = H(a, 0x52);
+            x = U(t, 0x2E);
+            x += m >> 12;
+            z = U(t, 0x36) - ((func_80083E80(h) * W(a, 0x58)) >> 12);
+        }
+        cam = D_1F8000D0;
+        H(cam, 2) = x;
+        H(cam, 0xA) = z;
+        x = 0;
+        if (H(a, 0x52) > 0x80) {
+            if (++H(a, 0x78) > 0x10) {
+                H(a, 0x78) = 0x10;
+            }
+        } else {
+            if (--H(a, 0x78) < 4) {
+                H(a, 0x78) = 4;
+            }
+            H(a, 0x3E) -= 4;
+            if (H(a, 0x3E) < H(t, 0x32) - 0xC8) {
+                H(a, 0x3E) = U(t, 0x32) - 0xC8;
+                x = 1;
+            }
+            H(cam, 6) += 8;
+            if (H(t, 0x32) - 0x190 < H(cam, 6)) {
+                H(cam, 6) = U(t, 0x32) - 0x190;
+                x |= 2;
+            }
+        }
+        W(a, 0x58) -= H(a, 0x78);
+        if (W(a, 0x58) < 0x320) {
+            W(a, 0x58) = 0x320;
+        }
+        H(a, 0x52) -= H(a, 0x78);
+        if (H(a, 0x52) < 0) {
+            H(a, 0x52) = 0;
+        }
+        if (x == 3) {
+            D_800BFA55 = 1;
+            H(a, 0x68) = 0x96;
+        }
+        break;
+    case 6:
+        if (--H(a, 0x68) == 0) {
+            a[2]++;
+            D_800BF808[7] = 2;
+            D_800BF808[0x31] = 8;
+        }
+        break;
+    }
+    func_8006E3B0(a, a + 0x38);
+}
 
 extern u8 D_800BF871;
 extern u8 D_800BF84C;
@@ -1608,7 +1730,6 @@ typedef struct { u32 w[4]; } T2Tab4;
 extern T2Tab4 D_80109068;
 extern s32 D_1F800084[];
 extern s32 D_1F800090;
-extern u8 D_1F8000D0[];
 extern s16 D_1F800160;
 extern s16 D_1F800162_a8d4;
 extern s16 D_1F800164;
@@ -1672,8 +1793,6 @@ extern s32 D_80115898;
 extern s32 D_8011589C;
 extern s32 D_8011A6CC;
 extern u8 D_1F800135;
-extern s32 func_80083F50();
-extern s32 func_80083E80();
 void f_DrawEndingIllustrationBackground(void)
 {
     u8 *p;
@@ -2391,7 +2510,6 @@ typedef struct {
 } LVec;
 extern SVec D_1F8000C0;
 extern LVec D_1F8000A0;
-extern u8 *D_1F80024C;
 extern u8 D_800BFA56;
 extern u8 D_80117338[];
 extern u8 D_8011AF2C[];
@@ -2770,8 +2888,6 @@ s32 func_8010EBF0(void *arg0) {
 
 extern u16 D_801163EC[];
 extern u16 D_1F80017C;
-extern s32 func_80084080();
-extern s32 func_80085690();
 #define S16(p, o) (*(s16 *)((u8 *)(p) + (o)))
 #define U16(p, o) (*(u16 *)((u8 *)(p) + (o)))
 s32 func_8010EC30(u8 *a)
