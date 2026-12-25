@@ -27,3 +27,8 @@ add_library(disc SHARED ${PORT}/tools/unpack/unpack.c ${PORT}/third_party/lzma-7
 target_include_directories(disc PRIVATE ${CHDR}/include)
 target_compile_definitions(disc PRIVATE ZSTD_DISABLE_ASM)          # no _FILE_OFFSET_BITS=64: Android 6 has no 64-bit fseeko for 32-bit code
 target_compile_options(disc PRIVATE -O2 -g0 -w -fvisibility=hidden)
+
+# the launcher's shader previews: the viewer's engine without a window
+add_library(shader SHARED shader_preview.c)
+target_compile_options(shader PRIVATE -O2 -g0 -w -fvisibility=hidden)
+target_link_libraries(shader PRIVATE EGL log dl m)

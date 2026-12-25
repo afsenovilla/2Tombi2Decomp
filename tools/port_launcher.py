@@ -24,6 +24,8 @@ except ImportError as _e:
 import launcher_art as A
 import launcher_look as L
 import launcher_saves
+import launcher_shaders
+import shader_presets
 import tomba2_save
 from launcher_look import hbox, wrap_label
 
@@ -54,7 +56,8 @@ PAD_NAMES = {"leftshoulder": "LB", "rightshoulder": "RB", "lefttrigger+": "LT", 
              "rightstick": "R3", "start": "Start", "back": "Back", "guide": "Guide"}
 DEFAULTS = {"language": "en", "disc": "", "save_dir": "", "scale": 3, "fullscreen": False, "shape": "auto", "renderer": "",
             "res": 1, "filter": "sharp", "fps60": False, "rewind": False, "cheat_hp": False, "cheat_ap": False, "cheat_robe": False,
-            "cheat_jump": False, "debug_menu": False, "noclip": False, "options": "", "keys": DEFAULT_KEYS, "pad": DEFAULT_PAD, "updates": True}
+            "cheat_jump": False, "debug_menu": False, "noclip": False, "options": "", "keys": DEFAULT_KEYS, "pad": DEFAULT_PAD, "updates": True,
+            "shader": "off", "shader_params": {}, "shader_favs": [], "textures": False, "texture_dir": "", "dump_textures": False}
 CHEATS = {"cheat_hp": "hp", "cheat_ap": "ap", "cheat_robe": "robe", "cheat_jump": "jump", "noclip": "noclip"}   # tomba2 --cheats
 FILTERS = ["sharp", "smooth", "scanlines", "aperture", "tv"]        # tomba2_view.c --filter
 SHAPES = ["auto", "4:3", "16:9", "16:10", "21:9"]
@@ -131,6 +134,25 @@ TEXT = {
         "c.cheats": "Cheats", "l.cheat_hp": "Vitality never goes down", "l.cheat_ap": "Maximum AP (9,999,999)", "l.cheat_robe": "Endless power for the Evil Pig Robes",
         "l.cheat_jump": "Jump again in the air", "l.noclip": "Walk through walls",
         "l.cheathint": "They work from the moment you play. What they change goes into your save if you save the game.",
+        "c.shaders": "RetroArch shaders", "l.shaders": "Looks for the whole picture, from a clean smoothing to a complete TV tube. With one on, the filter above is not used.",
+        "b.shpick": "Choose…", "b.shoff": "Turn off", "b.shuse": "Use this one", "b.shdl": "Download the shaders (26 MB)", "b.shredl": "Download again",
+        "l.shhint": "They are the free ones of libretro and RetroArch; they are not part of this port, so they are downloaded once.",
+        "b.hari": "Add Hari's for 1080p", "l.hari": "83 CRT presets by Hari over guest.r's shaders, made for 1080p screens (about 1 MB). They need a good graphics card.",
+        "s.shdl": "Downloading the shaders… {0}", "s.shok": "{0} shaders ready.", "s.shfail": "They could not be downloaded: {0}",
+        "l.shfav": "Favourite", "l.shfavs": "Favourites", "l.shcur": "Recommended", "l.shall": "All", "l.shnoparams": "This shader has no settings.",
+        "l.shbusy": "Making the preview from your game…", "l.shnoprev": "Pick your disc on the Play page to see previews here.", "l.shprevfail": "This shader does not work here.",
+        "sh.off": "None", "shd.off": "The picture without a shader.", "shd.any": "From libretro's collection.",
+        "shd.pixel_aa": "Sharp pixels without jagged edges.", "shd.bandlimit": "Smoothed pixels that do not shimmer in motion.",
+        "shd.crt_1tap": "Light CRT: simple scan lines.", "shd.zfast": "Light CRT with a curved screen, as through S-Video.",
+        "shd.blurpi": "Soft CRT, made for modest computers.", "shd.consumer": "Home TV, with mask and curved screen. Heavy.",
+        "shd.royale": "The most complete CRT. Very heavy: good graphics cards only.", "shd.royale_pal": "crt-royale fed a PAL TV signal, with its colour bleed. Very heavy.",
+        "shd.hari_ag": "Colour stripes and fine scan lines, as on a Trinitron. For 1080p screens. Heavy.",
+        "shd.hari_slot": "Slot mask of a home TV, with scan lines. For 1080p screens. Heavy.",
+        "shd.hari_ntsc": "The softness and colour bleed of a composite video cable. For 1080p screens. Heavy.",
+        "shd.hari_4x": "For a resolution of 4x: it keeps the sharper 3D and adds only the mask, no scan lines. Heavy.",
+        "c.textures": "HD textures", "l.textures": "A folder of pictures, made by somebody, that take the place of the game's. The port brings none.",
+        "l.texuse": "Use a texture pack", "l.texdir": "The pack's folder (unzipped)", "l.texdump": "Save the game's textures while I play",
+        "l.texdumphint": "To make a pack: each one goes to a folder as a PNG when it appears in the game. Repaint them at 2x, 4x or 8x with the same names.",
         "c.adv": "Additional options", "l.adv": "Options of the game program added to the command line, for tests.",
         "c.cmd": "Command", "c.log": "Last lines of the log", "c.logfile": "Log file: {0}",
         "sum.window": "{0}x window", "sum.full": "fullscreen", "sum.debug": "debug menu", "f.images": "PlayStation disc images", "f.cards": "Memory cards", "f.all": "All files",
@@ -205,6 +227,25 @@ TEXT = {
         "c.cheats": "Trucos", "l.cheat_hp": "La vitalidad nunca baja", "l.cheat_ap": "AP al máximo (9.999.999)", "l.cheat_robe": "Poder sin fin para los trajes de los cerdos malvados",
         "l.cheat_jump": "Volver a saltar en el aire", "l.noclip": "Atravesar paredes",
         "l.cheathint": "Funcionan desde que empiezas a jugar. Lo que cambian se queda en tu partida si la guardas.",
+        "c.shaders": "Shaders de RetroArch", "l.shaders": "Cambian el aspecto de toda la imagen, desde un suavizado limpio hasta un tubo de tele completo. Con uno puesto no se usa el filtro de arriba.",
+        "b.shpick": "Elegir…", "b.shoff": "Quitar", "b.shuse": "Usar este", "b.shdl": "Descargar los shaders (26 MB)", "b.shredl": "Volver a descargar",
+        "l.shhint": "Son los libres de libretro y RetroArch; no forman parte de este port, así que se descargan una vez.",
+        "b.hari": "Añadir los de Hari para 1080p", "l.hari": "83 ajustes CRT de Hari sobre los shaders de guest.r, pensados para pantallas 1080p (1 MB, más o menos). Necesitan una buena tarjeta gráfica.",
+        "s.shdl": "Descargando los shaders… {0}", "s.shok": "{0} shaders listos.", "s.shfail": "No se han podido descargar: {0}",
+        "l.shfav": "Favorito", "l.shfavs": "Favoritos", "l.shcur": "Recomendados", "l.shall": "Todos", "l.shnoparams": "Este shader no tiene ajustes.",
+        "l.shbusy": "Haciendo la vista previa con tu juego…", "l.shnoprev": "Elige tu disco en la página Jugar para ver aquí la vista previa.", "l.shprevfail": "Este shader no funciona aquí.",
+        "sh.off": "Ninguno", "shd.off": "La imagen sin shader.", "shd.any": "De la colección de libretro.",
+        "shd.pixel_aa": "Píxeles nítidos sin dientes de sierra.", "shd.bandlimit": "Píxeles suavizados, sin parpadeo al moverse.",
+        "shd.crt_1tap": "CRT ligero: líneas de barrido simples.", "shd.zfast": "CRT ligero con la pantalla curva, como por S-Video.",
+        "shd.blurpi": "CRT suave, pensado para equipos modestos.", "shd.consumer": "Tele de casa, con máscara y pantalla curva. Pesado.",
+        "shd.royale": "El CRT más completo. Muy pesado: solo para buenas tarjetas gráficas.", "shd.royale_pal": "crt-royale con la señal de una tele PAL y su sangrado de color. Muy pesado.",
+        "shd.hari_ag": "Bandas de color y líneas de barrido finas, como en un Trinitron. Para pantallas 1080p. Pesado.",
+        "shd.hari_slot": "Máscara de ranuras de una tele de casa, con líneas de barrido. Para pantallas 1080p. Pesado.",
+        "shd.hari_ntsc": "La suavidad y el sangrado de color de un cable de vídeo compuesto. Para pantallas 1080p. Pesado.",
+        "shd.hari_4x": "Para una resolución de 4x: conserva la nitidez del 3D y solo añade la máscara, sin líneas de barrido. Pesado.",
+        "c.textures": "Texturas HD", "l.textures": "Una carpeta de imágenes, hechas por alguien, que sustituyen a las del juego. El port no trae ninguna.",
+        "l.texuse": "Usar un pack de texturas", "l.texdir": "La carpeta del pack (descomprimida)", "l.texdump": "Guardar las texturas del juego mientras juego",
+        "l.texdumphint": "Para hacer un pack: cada una va a una carpeta como PNG cuando sale en el juego. Repíntalas a 2x, 4x u 8x con los mismos nombres.",
         "c.adv": "Opciones adicionales", "l.adv": "Opciones del programa del juego que se añaden a la línea de comandos, para pruebas.",
         "c.cmd": "Comando", "c.log": "Últimas líneas del registro", "c.logfile": "Archivo del registro: {0}",
         "sum.window": "ventana {0}x", "sum.full": "pantalla completa", "sum.debug": "menú de depuración", "f.images": "Imágenes de disco de PlayStation", "f.cards": "Tarjetas de memoria", "f.all": "Todos los archivos",
@@ -286,6 +327,9 @@ def load_settings(base):
         s["renderer"] = ""
     if s["shape"] not in SHAPES:
         s["shape"] = "auto"
+    s["shader_params"] = {c: {n: float(x) for n, x in v.items() if type(x) in (int, float)}
+                          for c, v in s["shader_params"].items() if isinstance(v, dict)}
+    s["shader_favs"] = [c for c in s["shader_favs"] if isinstance(c, str)]
     if s["filter"] not in FILTERS:
         s["filter"] = "sharp"
     s["scale"] = min(6, max(1, s["scale"]))
@@ -313,16 +357,8 @@ def version_key(v):
 def newer_release(url=RELEASES):
     """(version, page) of the newest published release when it is newer than this one, else None; also when the question
     fails (offline...): it is only a notice.  Nothing about the player goes with it."""
-    import ssl, urllib.request
     try:
-        ctx = ssl.create_default_context()
-        if not ctx.cert_store_stats()["x509_ca"]:       # Linux: Python looks where the system it was built on has them
-            for f in ("/etc/ssl/certs/ca-certificates.crt", "/etc/pki/tls/certs/ca-bundle.crt", "/etc/ssl/ca-bundle.pem", "/etc/ssl/cert.pem"):
-                if os.path.exists(f):
-                    ctx.load_verify_locations(f)
-                    break
-        req = urllib.request.Request(url, headers={"Accept": "application/vnd.github+json", "User-Agent": "tomba2-port-launcher"})
-        with urllib.request.urlopen(req, timeout=8, context=ctx) as f:
+        with shader_presets.open_url(url, {"Accept": "application/vnd.github+json"}, 8) as f:
             found = [(version_key(j["tag_name"]), j["tag_name"].lstrip("v"), j["html_url"]) for j in json.load(f)
                      if not j["draft"] and version_key(j["tag_name"])]
         key, name, page = max(found)
@@ -459,6 +495,10 @@ def split_options(text):
     return list(lx)
 
 
+def dump_dir():
+    return os.path.join(base_dir(), "textures-original")
+
+
 def picture_shape(shape):
     """The W:H for the game's --widescreen, "auto" being the shape of the player's screen; "" for 4:3 or narrower."""
     if shape == "auto":
@@ -476,8 +516,15 @@ def build_command(s, saves):
         cmd.append("--fullscreen")
     if s["renderer"]:
         cmd += ["--renderer", s["renderer"]]
-    if s["filter"] != "sharp":
+    shader = shader_presets.view_args(base_dir(), s["shader"], s["shader_params"].get(s["shader"]))
+    if shader:
+        cmd += shader
+    elif s["filter"] != "sharp":
         cmd += ["--filter", s["filter"]]
+    if s["textures"] and s["texture_dir"]:
+        cmd += ["--texture-pack", s["texture_dir"]]
+    if s["dump_textures"]:
+        cmd += ["--dump-textures", dump_dir()]
     if s["res"] > 1:
         cmd += ["--internal-res", str(s["res"])]
     if s["fps60"]:
@@ -566,6 +613,8 @@ class PadButton(QPushButton):
 
 
 class App(QMainWindow):
+    NO_CONSOLE = NO_CONSOLE
+
     def __init__(self):
         super().__init__()
         self.base = base_dir()
@@ -574,6 +623,7 @@ class App(QMainWindow):
         self.page, self.proc, self.starting = "play", None, False
         self.disc_state, self.check_id = None, 0
         self.unpacker = self.pad_proc = self.update = None
+        self.shader_loading = False
         self.status = ("", "info")
         self.bridge = L.Bridge()
         self.wheel_guard = L.WheelGuard(self)
@@ -814,7 +864,8 @@ class App(QMainWindow):
         c.addWidget(self.check("fps60", self.tr_("l.fps60")))
         c.addWidget(wrap_label(self.tr_("l.fps60hint"), "muted"))
         c.addWidget(QLabel(self.tr_("l.filter")))
-        c.addWidget(self.segmented("filter", [(self.tr_("f." + n), n) for n in FILTERS]))
+        self.filters = self.segmented("filter", [(self.tr_("f." + n), n) for n in FILTERS])
+        c.addWidget(self.filters)
         c.addWidget(QLabel(self.tr_("l.renderer")))
         cb = QComboBox()
         names = {"": self.tr_("r.auto"), "software": self.tr_("r.software"), "opengl": "OpenGL", "direct3d": "Direct3D 9",
@@ -825,6 +876,27 @@ class App(QMainWindow):
         cb.setMinimumWidth(220)
         c.addWidget(hbox(cb, None)[0])
         c.addWidget(wrap_label(self.tr_("l.renderhint"), "muted"))
+        c = self.card(f, self.tr_("c.shaders"))
+        c.addWidget(wrap_label(self.tr_("l.shaders"), "muted"))
+        self.shader_lbl = QLabel()
+        self.shader_lbl.setObjectName("cellTitle")
+        self.shader_off = self.button(self.tr_("b.shoff"), lambda: self.setv("shader", "off"))
+        w, lay = hbox(self.shader_lbl, self.shader_off, self.button(self.tr_("b.shpick"), self.pick_shader))
+        lay.setStretch(0, 1)
+        c.addWidget(w)
+        c = self.card(f, self.tr_("c.textures"))
+        c.addWidget(wrap_label(self.tr_("l.textures"), "muted"))
+        self.tex_check = self.check("textures", self.tr_("l.texuse"))
+        c.addWidget(self.tex_check)
+        self.tex_edit = QLineEdit(self.s["texture_dir"])
+        self.tex_edit.setReadOnly(True)
+        self.tex_edit.setPlaceholderText(self.tr_("l.texdir"))
+        w, lay = hbox(self.tex_edit, self.button(self.tr_("b.browse"), self.pick_textures))
+        lay.setStretch(0, 1)
+        c.addWidget(w)
+        c.addWidget(self.check("dump_textures", self.tr_("l.texdump")))
+        c.addWidget(wrap_label(self.tr_("l.texdumphint"), "muted"))
+        c.addWidget(hbox(self.button(self.tr_("b.open"), self.open_dump), None)[0])
         f.addStretch(1)
 
     def build_controls(self, f):
@@ -962,6 +1034,10 @@ class App(QMainWindow):
         self.summary.setText("  ·  ".join(parts + ["v" + VERSION]))
         self.update_lbl.setText('<a href="%s" style="color: #a3281c">%s</a>' % (self.update[1], self.tr_("s.newver", self.update[0]))
                                 if self.update else "")
+        on = shader_presets.preset_path(self.base, s["shader"]) is not None
+        self.shader_lbl.setText(launcher_shaders.shader_name(s["shader"]) if on else self.tr_("sh.off"))
+        self.shader_off.setVisible(on)
+        self.filters.setEnabled(not on)
         self.disc_btn.setText(self.tr_("b.cancel" if self.unpacker else "b.browse"))
         self.disc_btn.setEnabled(not run)
         self.play_btn.setEnabled(not run and not self.unpacker and self.disc_state in ("ok", "iso"))
@@ -1177,6 +1253,32 @@ class App(QMainWindow):
         threading.Thread(target=work, daemon=True).start()
 
     # ---- memory cards
+    def viewer(self):
+        return helper("tomba2-view")
+
+    def pick_shader(self):
+        if self.shader_loading:                 # its window was closed while the shaders were coming
+            return self.box(self.tr_("s.shdl", ""))
+        disc, saves = self.s["disc"], os.path.join(self.base, "shaders", "previews")
+        still = (lambda out: shader_presets.still_cmd(game_binary(), disc, saves, out)) if self.disc_state in ("ok", "iso") else None
+        d = launcher_shaders.ShaderPicker(self, self.s["shader"], self.s["shader_params"], self.s["shader_favs"], still)
+        if d.exec():
+            self.s["shader_params"] = d.params
+            self.setv("shader", d.choice)
+        self.setv("shader_favs", d.favourites)
+
+    def pick_textures(self):
+        p = QFileDialog.getExistingDirectory(self, self.tr_("c.textures"), self.s["texture_dir"] or self.base)
+        if p:
+            self.s["texture_dir"] = os.path.normpath(p)
+            self.tex_edit.setText(self.s["texture_dir"])
+            self.setv("textures", True)
+            self.tex_check.setChecked(True)
+
+    def open_dump(self):
+        os.makedirs(dump_dir(), exist_ok=True)
+        QDesktopServices.openUrl(QUrl.fromLocalFile(dump_dir()))
+
     def pick_saves(self):
         if self.running():
             return self.box(self.tr_("s.cardbusy"))

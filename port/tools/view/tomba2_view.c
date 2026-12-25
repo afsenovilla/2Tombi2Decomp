@@ -14,6 +14,8 @@
  *   --renderer direct3d|direct3d11|direct3d12|opengl|opengles2|software  (SDL's render driver; default: SDL's own
  *          choice, direct3d on Windows; `tomba2 --renderer X` passes it too)  --linear (smooth scaling; default nearest)
  *          --filter sharp|smooth|scanlines|aperture|tv (a picture tube's look, drawn over the scaled picture)
+ *          --shader PRESET [--shader-params "NAME=VALUE;..."] (a RetroArch preset, with OpenGL: view_gl.inc)
+ *          --shader-preview IN.png OUT.bmp WxH (one picture through --shader, no window: the launcher's previews)
  * At start the viewer prints its SDL version, video driver, render driver (and the others available), the display
  * mode and the texture format to stderr (the game's log, tomba2.log on Windows), so a report shows them.
  *   --dump DIR[:N]  (test) every Nth received frame as DIR/view_NNNNNN.ppm, to compare with the game's --dump-frames
@@ -417,6 +419,68 @@ static int pad_events(void) {
 }
 #endif
 
+#include "view_gl.inc"
+
+/* a window with an OpenGL context for the preset, or NULL (then the plain renderer draws, without it) */
+static SDL_Window *gl_window(int w, int h, Uint32 flags, SDL_GLContext *ctx) {
+#ifdef __ANDROID__
+    int es = 1;
+#else
+    int es = getenv("PORT_GL_ES") != NULL;
+#endif
+    if (es) {
+        SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_ES);
+        SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3);
+        SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 0);
+    }
+    SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
+    SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 0);
+    SDL_GL_SetAttribute(SDL_GL_STENCIL_SIZE, 0);
+    SDL_Window *win = SDL_CreateWindow("Tomba! 2 (PC port)", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, w, h, flags | SDL_WINDOW_OPENGL);
+    *ctx = win ? SDL_GL_CreateContext(win) : NULL;
+    if (*ctx && gl_start(SDL_GL_GetProcAddress)) { SDL_GL_SetSwapInterval(1); return win; }
+    fprintf(stderr, "tomba2-view: no OpenGL for the shader (%s): plain picture\n", SDL_GetError());
+    if (*ctx) SDL_GL_DeleteContext(*ctx);
+    if (win) SDL_DestroyWindow(win);
+    *ctx = NULL;
+    SDL_GL_ResetAttributes();
+    return NULL;
+}
+#ifndef __ANDROID__
+static int shader_preview(const char *in, const char *out, const char *size) {
+    int w, h, W = 0, H = 0, ok = 0;
+    SDL_GLContext ctx;
+    sscanf(size, "%dx%d", &W, &H);
+    if (W < 16 || H < 16 || W > 4096 || H > 4096 || SDL_Init(SDL_INIT_VIDEO) < 0) return 2;
+    u8 *src = port_png_rgba(in, &w, &h), *dst = malloc((size_t)W * H * 4);
+    if (!src || !dst || !gl_window(64, 64, SDL_WINDOW_HIDDEN, &ctx)) return 2;
+    ok = gl_preview(src, w, h, dst, W, H);
+    SDL_Surface *sf = SDL_CreateRGBSurfaceWithFormatFrom(dst, W, H, 32, W * 4, SDL_PIXELFORMAT_RGBA32);
+    if (sf) sf = SDL_ConvertSurfaceFormat(sf, SDL_PIXELFORMAT_RGB24, 0);
+    if (!sf || SDL_SaveBMP(sf, out) != 0) return 2;
+    SDL_Quit();
+    return ok ? 0 : 1;                                  /* 1: the preset did not load, the picture is the plain one */
+}
+#endif
+
+/* TOMBA2_STILL=FILE: every 20 s the picture on the screen (width and height, then RGB) for the Android launcher's shader
+   previews; not a dark one, and not the first ones, which are the title */
+static void keep_still(const unsigned char *rgb, int w, int h) {
+    static const char *path;
+    static int n;
+    char tmp[1024];
+    unsigned long long sum = 0;
+    Uint32 head[2] = { (Uint32)w, (Uint32)h };
+    if (!n++) path = getenv("TOMBA2_STILL");
+    if (!path || n % 1200) return;
+    for (size_t i = 0; i < (size_t)w * h * 3; i += 97) sum += rgb[i];
+    if (sum * 97 / ((size_t)w * h * 3) < 50) return;
+    snprintf(tmp, sizeof tmp, "%s.tmp", path);
+    FILE *f = fopen(tmp, "wb");
+    if (!f) return;
+    int ok = fwrite(head, 4, 2, f) == 2 && fwrite(rgb, 3, (size_t)w * h, f) == (size_t)w * h;
+    if (fclose(f) == 0 && ok) rename(tmp, path);
+}
 static void shot(const unsigned char *rgb, int w, int h) {   /* F12: tomba2_shot_NNN.bmp */
     static int n;
     char path[64];
@@ -456,6 +520,7 @@ int main(int argc, char **argv) {
 #endif
     int scale = 2, fullscreen = 0, stats = 0, linear = 0, base_w = 320;
     const char *renderer = NULL;
+    const char *preview[3] = { NULL, NULL, NULL };
 #ifdef __ANDROID__
     video_fd = video; audio_fd = audio; fullscreen = 1;
 #else
@@ -477,6 +542,9 @@ int main(int argc, char **argv) {
         else if (!strcmp(argv[i], "--renderer") && i + 1 < argc) renderer = argv[++i];
         else if (!strcmp(argv[i], "--linear")) linear = 1;
         else if (!strcmp(argv[i], "--filter") && i + 1 < argc) { linear = parse_filter(argv[++i]); }
+        else if (!strcmp(argv[i], "--shader") && i + 1 < argc) { port_shader_path = argv[++i]; if (!*port_shader_path) port_shader_path = NULL; }
+        else if (!strcmp(argv[i], "--shader-params") && i + 1 < argc) shader_params(argv[++i]);
+        else if (!strcmp(argv[i], "--shader-preview") && i + 3 < argc) { preview[0] = argv[++i]; preview[1] = argv[++i]; preview[2] = argv[++i]; }
         else if (!strcmp(argv[i], "--keys") && i + 1 < argc) parse_keys(argv[++i]);
         else if (!strcmp(argv[i], "--pad-map") && i + 1 < argc) parse_pad(argv[++i]);
 #ifndef __ANDROID__
@@ -494,6 +562,9 @@ int main(int argc, char **argv) {
 #endif
         else fprintf(stderr, "tomba2-view: unknown option %s\n", argv[i]);
     }
+#ifndef __ANDROID__
+    if (preview[0]) return shader_preview(preview[0], preview[1], preview[2]);
+#endif
     { const char *e = getenv("PORT_PIPE_CHUNK"); if (e) pipe_chunk = (size_t)atol(e); }
     if (renderer && *renderer) SDL_SetHint(SDL_HINT_RENDER_DRIVER, renderer);
     SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, linear ? "1" : "0");
@@ -504,40 +575,45 @@ int main(int argc, char **argv) {
 #ifdef __ANDROID__
     SDL_SetEventFilter(app_events, NULL);
 #endif
-    SDL_Window *win = SDL_CreateWindow("Tomba! 2 (PC port)", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
-                                       base_w * scale, 240 * scale, SDL_WINDOW_RESIZABLE | (fullscreen ? SDL_WINDOW_FULLSCREEN_DESKTOP : 0));
+    Uint32 win_flags = SDL_WINDOW_RESIZABLE | (fullscreen ? SDL_WINDOW_FULLSCREEN_DESKTOP : 0);
+    SDL_GLContext gl = NULL;
+    SDL_Window *win = port_shader_path ? gl_window(base_w * scale, 240 * scale, win_flags | SDL_WINDOW_ALLOW_HIGHDPI, &gl) : NULL;
+    if (!win) win = SDL_CreateWindow("Tomba! 2 (PC port)", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, base_w * scale, 240 * scale, win_flags);
     if (!win) { fprintf(stderr, "tomba2-view: SDL_CreateWindow: %s\n", SDL_GetError()); return 1; }
-    SDL_Renderer *ren = SDL_CreateRenderer(win, -1, SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC);
-    if (!ren) ren = SDL_CreateRenderer(win, -1, 0);
-    if (!ren) ren = SDL_CreateRenderer(win, -1, SDL_RENDERER_SOFTWARE);
-    if (!ren && renderer) {   /* the asked driver failed: SDL's own choice */
-        fprintf(stderr, "tomba2-view: render driver %s failed (%s); trying the default\n", renderer, SDL_GetError());
-        SDL_SetHint(SDL_HINT_RENDER_DRIVER, "");
+    SDL_Renderer *ren = NULL;
+    if (!gl) {
         ren = SDL_CreateRenderer(win, -1, SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC);
+        if (!ren) ren = SDL_CreateRenderer(win, -1, 0);
         if (!ren) ren = SDL_CreateRenderer(win, -1, SDL_RENDERER_SOFTWARE);
-    }
-    if (!ren) { fprintf(stderr, "tomba2-view: SDL_CreateRenderer: %s\n", SDL_GetError()); return 1; }
-    /* the picture (4:3, or the --widescreen shape) keeps its shape in any window size (bars instead of stretching) */
-    SDL_RenderSetLogicalSize(ren, base_w, 240);
-    {   /* what this machine gave us, for tomba2.log */
-        SDL_version v; SDL_GetVersion(&v);
-        SDL_RendererInfo ri; SDL_GetRendererInfo(ren, &ri);
-        char avail[256] = "";
-        for (int i = 0; i < SDL_GetNumRenderDrivers(); i++) {
-            SDL_RendererInfo di;
-            if (SDL_GetRenderDriverInfo(i, &di) == 0 && strlen(avail) + strlen(di.name) + 2 < sizeof avail) {
-                if (avail[0]) strcat(avail, " ");
-                strcat(avail, di.name);
-            }
+        if (!ren && renderer) {   /* the asked driver failed: SDL's own choice */
+            fprintf(stderr, "tomba2-view: render driver %s failed (%s); trying the default\n", renderer, SDL_GetError());
+            SDL_SetHint(SDL_HINT_RENDER_DRIVER, "");
+            ren = SDL_CreateRenderer(win, -1, SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC);
+            if (!ren) ren = SDL_CreateRenderer(win, -1, SDL_RENDERER_SOFTWARE);
         }
-        SDL_DisplayMode dm; int have_dm = SDL_GetCurrentDisplayMode(SDL_GetWindowDisplayIndex(win), &dm) == 0;
-        fprintf(stderr, "tomba2-view: SDL %d.%d.%d, video driver %s, renderer %s (%s%s; max texture %dx%d; available: %s)\n",
-                v.major, v.minor, v.patch, SDL_GetCurrentVideoDriver(), ri.name,
-                ri.flags & SDL_RENDERER_ACCELERATED ? "accelerated" : "software",
-                ri.flags & SDL_RENDERER_PRESENTVSYNC ? ", vsync" : "", ri.max_texture_width, ri.max_texture_height, avail);
-        if (have_dm) fprintf(stderr, "tomba2-view: display %dx%d at %d Hz, %s; window %dx%d%s, scaling %s\n", dm.w, dm.h,
-                             dm.refresh_rate, SDL_GetPixelFormatName(dm.format), base_w * scale, 240 * scale,
-                             fullscreen ? " (fullscreen)" : "", linear ? "linear" : "nearest");
+        if (!ren) { fprintf(stderr, "tomba2-view: SDL_CreateRenderer: %s\n", SDL_GetError()); return 1; }
+        /* the picture (4:3, or the --widescreen shape) keeps its shape in any window size (bars instead of stretching) */
+        SDL_RenderSetLogicalSize(ren, base_w, 240);
+        {   /* what this machine gave us, for tomba2.log */
+            SDL_version v; SDL_GetVersion(&v);
+            SDL_RendererInfo ri; SDL_GetRendererInfo(ren, &ri);
+            char avail[256] = "";
+            for (int i = 0; i < SDL_GetNumRenderDrivers(); i++) {
+                SDL_RendererInfo di;
+                if (SDL_GetRenderDriverInfo(i, &di) == 0 && strlen(avail) + strlen(di.name) + 2 < sizeof avail) {
+                    if (avail[0]) strcat(avail, " ");
+                    strcat(avail, di.name);
+                }
+            }
+            SDL_DisplayMode dm; int have_dm = SDL_GetCurrentDisplayMode(SDL_GetWindowDisplayIndex(win), &dm) == 0;
+            fprintf(stderr, "tomba2-view: SDL %d.%d.%d, video driver %s, renderer %s (%s%s; max texture %dx%d; available: %s)\n",
+                    v.major, v.minor, v.patch, SDL_GetCurrentVideoDriver(), ri.name,
+                    ri.flags & SDL_RENDERER_ACCELERATED ? "accelerated" : "software",
+                    ri.flags & SDL_RENDERER_PRESENTVSYNC ? ", vsync" : "", ri.max_texture_width, ri.max_texture_height, avail);
+            if (have_dm) fprintf(stderr, "tomba2-view: display %dx%d at %d Hz, %s; window %dx%d%s, scaling %s\n", dm.w, dm.h,
+                                 dm.refresh_rate, SDL_GetPixelFormatName(dm.format), base_w * scale, 240 * scale,
+                                 fullscreen ? " (fullscreen)" : "", linear ? "linear" : "nearest");
+        }
     }
     SDL_Texture *tex = NULL; int tw = 0, th = 0;
 
@@ -580,7 +656,10 @@ int main(int argc, char **argv) {
                     SDL_SetWindowFullscreen(win, fullscreen ? SDL_WINDOW_FULLSCREEN_DESKTOP : 0);
                 } else { keys |= key_mask(e.key.keysym.scancode); tapped |= key_mask(e.key.keysym.scancode); }
                 break;
-            case SDL_RENDER_DEVICE_RESET: tex = mask = NULL; break;      /* Direct3D, a new GL context: the textures are gone */
+            case SDL_RENDER_DEVICE_RESET:
+                tex = mask = NULL;
+                if (gl) { gl = SDL_GL_GetCurrentContext(); gl_forget(); gl_frame_tex = 0; gl_frame_w = 0; if (gl) gl_start(SDL_GL_GetProcAddress); }
+                break;      /* Direct3D, a new GL context: the textures are gone */
             case SDL_KEYUP: keys &= ~key_mask(e.key.keysym.scancode); break;
             case SDL_CONTROLLERBUTTONDOWN: tapped |= ctrl_tap(e.cbutton.button); break;
             case SDL_CONTROLLERDEVICEREMOVED:
@@ -598,12 +677,21 @@ int main(int argc, char **argv) {
         size_t n = (size_t)w * h * 3;
         if (fresh) { if (n > rgb_cap) { rgb = realloc(rgb, n); rgb_cap = n; } memcpy(rgb, mbox_rgb, n); mbox_new = 0; }
         SDL_UnlockMutex(frame_lock);
-        if (!fresh && !(again && tex)) { if (video_eof) break; continue; }
+        if (!fresh && !(again && (gl ? gl_frame_w : tex != NULL))) { if (video_eof) break; continue; }
         frames_shown++;
+        if (fresh) keep_still(rgb, w, h);
         if (motors != motors_now || (motors && SDL_GetTicks() - motors_t0 >= 1000)) {   /* told again before the 2 s run out */
             motors_now = motors; motors_t0 = SDL_GetTicks();
             rumble(ctrl, motors & 255, motors >> 8);
         }
+        if (gl) {
+            int W, H;
+            if (tw != w || th != h) { tw = w; th = h; if (!fullscreen) SDL_SetWindowSize(win, base_w * scale, 240 * scale); }
+            if (fresh) gl_upload(rgb, w, h, 0);
+            SDL_GL_GetDrawableSize(win, &W, &H);
+            if (W > 0 && H > 0) gl_draw(W, H, base_w, 240);
+            SDL_GL_SwapWindow(win);
+        } else {
         if (!tex || tw != w || th != h) {
             if (tex) SDL_DestroyTexture(tex);
             /* XRGB8888: the native format of the Direct3D / OpenGL / software renderers (RGB24 is converted by SDL on
@@ -623,6 +711,7 @@ int main(int argc, char **argv) {
         SDL_RenderClear(ren);
         draw_picture(ren, tex, base_w);
         SDL_RenderPresent(ren);
+        }
         if (pad_fd != NO_PIPE) {
             Uint16 p = keys | ctrl_mask(ctrl) | tapped;
             tapped = 0;

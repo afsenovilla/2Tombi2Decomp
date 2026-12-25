@@ -41,6 +41,9 @@ public class GameActivity extends SDLActivity {
         try {
             android.system.Os.setenv("TOMBA2_LOG", Logs.log(this).getAbsolutePath(), true);
             android.system.Os.setenv("TOMBA2_DIR", getFilesDir().getAbsolutePath(), true);
+            java.io.File still = new java.io.File(getFilesDir(), ShaderActivity.STILL);
+            still.getParentFile().mkdirs();
+            android.system.Os.setenv("TOMBA2_STILL", still.getAbsolutePath(), true);
         } catch (Exception e) { Logs.write(Logs.log(this), "[app] " + e + "\n", true); }
         pad = new PadMap(getIntent().getStringExtra(PADMAP));
         final Thread.UncaughtExceptionHandler prev = Thread.getDefaultUncaughtExceptionHandler();

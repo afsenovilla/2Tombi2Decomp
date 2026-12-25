@@ -24,6 +24,9 @@ IMPORT(BOOL, ReadFile, (HANDLE, void *, DWORD, DWORD *, void *), "_ReadFile@20")
 IMPORT(BOOL, WriteFile, (HANDLE, const void *, DWORD, DWORD *, void *), "_WriteFile@20");
 IMPORT(BOOL, CloseHandle, (HANDLE), "_CloseHandle@4");
 IMPORT(BOOL, GetFileSizeEx, (HANDLE, long long *), "_GetFileSizeEx@8");
+IMPORT(HANDLE, FindFirstFileA, (const char *, void *), "_FindFirstFileA@8");
+IMPORT(BOOL, FindNextFileA, (HANDLE, void *), "_FindNextFileA@8");
+IMPORT(BOOL, FindClose, (HANDLE), "_FindClose@4");
 IMPORT(BOOL, CreateDirectoryA, (const char *, void *), "_CreateDirectoryA@8");
 IMPORT(HANDLE, GetStdHandle, (DWORD), "_GetStdHandle@4");
 IMPORT(void, ExitProcess, (unsigned), "_ExitProcess@4");
@@ -117,6 +120,25 @@ int port_write_all(int fd, const void *b, int n) {
     return n;
 }
 void port_close(int fd) { HANDLE h = hof(fd); if (h && fd >= 3) { CloseHandle(h); fds[fd] = 0; } }
+/* the names in a folder (shims/texpack.inc): as in sys_linux_i386.c */
+int port_dir(const char *path, char *buf, int cap) {
+    static struct { DWORD attr, t[6], hi, lo, r[2]; char name[260], alt[14]; char pad[16]; } f;       /* WIN32_FIND_DATAA */
+    char p[1024]; int n = slen(path), o = 0;
+    if (n > 1000) return -1;
+    for (int i = 0; i < n; i++) p[i] = path[i];
+    p[n] = '\\'; p[n + 1] = '*'; p[n + 2] = 0;
+    HANDLE h = FindFirstFileA(p, &f);
+    if (h == INVALID_HANDLE) return -1;
+    do {
+        int l = slen(f.name);
+        if (o + l + 2 > cap) break;
+        for (int i = 0; i < l; i++) buf[o++] = f.name[i];
+        if (f.attr & 0x10) buf[o++] = '/';
+        buf[o++] = 0;
+    } while (FindNextFileA(h, &f));
+    FindClose(h);
+    return o;
+}
 int port_mkdir(const char *p) { return CreateDirectoryA(p, 0) ? 0 : -1; }
 struct overlapped { unsigned long internal, internal_high, off, off_high; HANDLE ev; };
 static int last_error;
@@ -185,7 +207,7 @@ struct startupinfo {
     unsigned char *res2; HANDLE in, out, err;
 };
 struct procinfo { HANDLE process, thread; DWORD pid, tid; };
-static char cmdline[2048];
+static char cmdline[8192];
 static void cat(const char *s) { int n = slen(cmdline), k = 0; while (s[k] && n < (int)sizeof cmdline - 1) cmdline[n++] = s[k++]; cmdline[n] = 0; }
 static void cat_u(unsigned v) { char b[12]; int k = 0; do { b[k++] = '0' + v % 10; v /= 10; } while (v); char r[12]; int j = 0; while (k) r[j++] = b[--k]; r[j] = 0; cat(r); }
 int port_spawn(const char *path, char *const argv[], int out_fds[3]) {
@@ -408,7 +430,7 @@ __asm__(".text\n.globl __chkstk_ms\n.globl ___chkstk_ms\n__chkstk_ms:\n___chkstk
 int port_verbose, port_kuseg_strict;
 char **port_envp;
 extern int port_main(int argc, char **argv);
-static char *argv_buf[64];
+static char *argv_buf[160];
 static char cmd_copy[4096];
 
 /* GetCommandLineA -> argv: quotes group words, a backslash before a quote escapes it (enough for file paths) */
@@ -474,7 +496,7 @@ __attribute__((used, noreturn)) void start(void) {
     if (fds[2] == INVALID_HANDLE) fds[2] = 0;
     const char *c = GetCommandLineA();
     int n = 0; while (c[n] && n < (int)sizeof cmd_copy - 1) { cmd_copy[n] = c[n]; n++; } cmd_copy[n] = 0;
-    int argc = split_args(cmd_copy, argv_buf, 64);
+    int argc = split_args(cmd_copy, argv_buf, 160);
     for (int i = 1; i < argc; i++) {
         if (argv_buf[i][0] == '-' && argv_buf[i][1] == 'v' && !argv_buf[i][2]) port_verbose++;
         const char *a = argv_buf[i], *b = "--kuseg-mirror"; int k = 0;

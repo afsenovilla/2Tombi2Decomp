@@ -305,7 +305,7 @@ static int f60_ready(int *y) {
         for (int i = 0; i < 240; i++) memcpy(f60_vram[(n->y + i) & 511], vram[(d[1] + i) & 511], 320 * 2);
         if (port_ws_pad) for (int i = 0; i < 240; i++) memcpy(f60_side[(n->y + i) & 511], side[(d[1] + i) & 511], sizeof side[0]);
         if (HN > 1) for (int i = 0; i < 240 && n->y + i < 512 && d[1] + i < 512; i++)
-            memcpy(f60_hd + (n->y + i) * HN * HD_STRIDE, hd + (d[1] + i) * HN * HD_STRIDE, HD_STRIDE * HN * 2);
+            memcpy(f60_hd + (n->y + i) * HN * HD_STRIDE, hd + (d[1] + i) * HN * HD_STRIDE, HD_STRIDE * HN * 4);
     }
     f60_tex = 0; f60_mid = 1; fbv = f60_vram; fbs = f60_side; hdp = f60_hd;
     int lo = hd_lo, hi = hd_hi;

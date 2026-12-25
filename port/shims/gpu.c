@@ -119,6 +119,9 @@ typedef struct { int x, y, r, g, b, u, v, hx, hy; } Vtx;     /* hx, hy: half a p
 /* what is displayed (PutDispEnv, SetDispMask) */
 static u8 cur_drawenv[0x5C], cur_dispenv[0x14];
 static int disp_mask;
+int port_internal_res = 1;
+#define HN port_internal_res
+#include "texpack.inc"
 #include "gpu_hd.inc"
 
 static void tri(const Vtx *a, const Vtx *b, const Vtx *c, int shade, int tex, int semi, int raw) {
@@ -188,7 +191,7 @@ static void rect(int x0, int y0, int w, int h, u32 col, int tex, int u0, int v0,
     if (ws && !tex && x0 <= 0 && x0 + w >= 320) { x0 = cx1; w = cx2 + 1 - cx1; }   /* a fade, a bar: the whole width */
     u16 flat = rgb24to15(col);
     int r = col & 255, g = (col >> 8) & 255, b = (col >> 16) & 255;
-    hd_rect(x0, y0, w, h, flat, r, g, b, tex, u0, v0, semi, raw);
+    hd_rect(x0, y0, w, h, col & 0xFFFFFF, r, g, b, tex, u0, v0, semi, raw);
     for (int j = 0; j < h; j++) {
         int y = y0 + j;
         if (y < gs.y1 || y > gs.y2) continue;
@@ -219,7 +222,7 @@ static void line(int x0, int y0, u32 c0, int x1, int y1, u32 c1, int shade, int 
             int b = ((c0 >> 16) & 255) + (((int)((c1 >> 16) & 255) - (int)((c0 >> 16) & 255)) * i) / n;
             c = r | (g << 8) | (b << 16);
         }
-        plot(x, y, rgb24to15(c), semi); hd_plot(x, y, rgb24to15(c), semi);
+        plot(x, y, rgb24to15(c), semi); hd_plot(x, y, c & 0xFFFFFF, semi);
     }
 }
 static void fill(u32 col, u32 xy, u32 wh) {
@@ -227,7 +230,7 @@ static void fill(u32 col, u32 xy, u32 wh) {
     u16 c = rgb24to15(col);
     u16 (*to)[1024] = into(x);
     for (int j = 0; j < h; j++) for (int i = 0; i < w; i++) to[(y + j) & 511][(x + i) & 1023] = c;
-    hd_sync(x, y, w, h);
+    hd_sync(x, y, w, h); if (!f60_mid) tx_wrote(x, y, w, h, 0);
     if (port_ws_pad && x == 0 && w == 320) side_fill(y, h, c);
 }
 static void side_copy(int sx, int sy, int dx, int dy, int w, int h) {     /* a frame buffer copied whole takes its sides along */
@@ -240,7 +243,7 @@ static void copy(u32 s, u32 d, u32 wh) {
     u16 (*to)[1024] = into(dx), (*from)[1024] = sx < 320 ? fbv : vram;
     for (int j = 0; j < h; j++) for (int i = 0; i < w; i++)
         to[(dy + j) & 511][(dx + i) & 1023] = from[(sy + j) & 511][(sx + i) & 1023];
-    side_copy(sx, sy, dx, dy, w, h); hd_copy(sx, sy, dx, dy, w, h);
+    side_copy(sx, sy, dx, dy, w, h); hd_copy(sx, sy, dx, dy, w, h); if (!f60_mid) tx_wrote(dx, dy, w, h, sx >= 320);
 }
 
 /* ------------------------------------------------------------------ GP0 decoder */
@@ -271,7 +274,7 @@ static int gp0(const u32 *p, int n) {
                 if (i == 1) tpage = uv >> 16;
             } else v[i].u = v[i].v = 0;
         }
-        if (tex) use_texture(clut, tpage);
+        if (tex) { use_texture(clut, tpage); tx_use_poly(v, nv); } else tx_cur = 0;
         if (tex && raw) shade = 0;
         if (ws && quad && !tex && v[0].y == v[1].y && v[2].y == v[3].y && v[0].x == v[2].x && v[1].x == v[3].x) {
             int l = v[0].x < v[1].x ? 0 : 1;             /* a flat box over the whole width (a fade): the sides too */
@@ -311,6 +314,7 @@ static int gp0(const u32 *p, int n) {
         }
         if (size == 0) { w = p[k] & 0x3FF; h = (p[k] >> 16) & 0x1FF; k++; }
         else { w = h = size == 1 ? 1 : size == 2 ? 8 : 16; }
+        if (tex && w && h) tx_use(u, v, w > 255 ? 255 : (u + w - 1) & 255, h > 255 ? 255 : (v + h - 1) & 255); else tx_cur = 0;
         rect(a.x, a.y, w, h, p[0] & 0xFFFFFF, tex, u, v, semi, raw);
         return need;
     }
@@ -331,7 +335,7 @@ static int gp0(const u32 *p, int n) {
         u16 (*to)[1024] = into(x);
         const u16 *s = (const u16 *)(p + 3); int avail = (n - 3) * 2;
         for (int j = 0; j < h; j++) for (int q = 0; q < w; q++, i++) if (i < avail) to[(y + j) & 511][(x + q) & 1023] = s[i];
-        hd_sync(x, y, w, h);
+        hd_sync(x, y, w, h); if (!f60_mid) tx_wrote(x, y, w, h, 1);
         return n;
     }
     if (cmd >= 0xC0 && cmd < 0xE0) return n;                 /* VRAM -> CPU: nothing to do */
@@ -441,7 +445,7 @@ static void tex_patch_apply(int x, int y, int w, int h) {
 int LoadImage(RECT *r, u32 *p) {
     u16 *s = (u16 *)KSEG0(p);
     for (int j = 0; j < r->h; j++) for (int i = 0; i < r->w; i++) vram[(r->y + j) & 511][(r->x + i) & 1023] = *s++;
-    hd_sync(r->x, r->y, r->w, r->h); f60_wrote(r->x, r->y, r->w, r->h);
+    hd_sync(r->x, r->y, r->w, r->h); f60_wrote(r->x, r->y, r->w, r->h); tx_wrote(r->x, r->y, r->w, r->h, 1);
     tex_patch_apply(r->x, r->y, r->w, r->h);
     if (port_ws_pad && r->x == 0 && r->w >= 320) side_fill(r->y, r->h, 0);
     return 0;
@@ -465,13 +469,13 @@ u16 LoadClut2(u32 *clut, int x, int y) {
 int MoveImage(RECT *r, int x, int y) {
     for (int j = 0; j < r->h; j++) for (int i = 0; i < r->w; i++)
         vram[(y + j) & 511][(x + i) & 1023] = vram[(r->y + j) & 511][(r->x + i) & 1023];
-    side_copy(r->x, r->y, x, y, r->w, r->h); hd_copy(r->x, r->y, x, y, r->w, r->h); f60_wrote(x, y, r->w, r->h);
+    side_copy(r->x, r->y, x, y, r->w, r->h); hd_copy(r->x, r->y, x, y, r->w, r->h); f60_wrote(x, y, r->w, r->h); tx_wrote(x, y, r->w, r->h, r->x >= 320);
     return 0;
 }
 int ClearImage(RECT *r, u8 R, u8 G, u8 B) {
     u16 c = (R >> 3) | ((G >> 3) << 5) | ((B >> 3) << 10);
     for (int j = 0; j < r->h; j++) for (int i = 0; i < r->w; i++) vram[(r->y + j) & 511][(r->x + i) & 1023] = c;
-    hd_sync(r->x, r->y, r->w, r->h); f60_wrote(r->x, r->y, r->w, r->h);
+    hd_sync(r->x, r->y, r->w, r->h); f60_wrote(r->x, r->y, r->w, r->h); tx_wrote(r->x, r->y, r->w, r->h, 0);
     if (port_ws_pad && r->x == 0 && r->w >= 320) side_fill(r->y, r->h, c);
     return 0;
 }
@@ -714,6 +718,7 @@ static void f60_look(int on, int y) {
     else { d[1] = f60_y0; fbv = vram; fbs = side; hdp = hd; }
 }
 void port_gpu_vblank(void) {
+    if (tx_on) tx_vblank();
     static int was_mid;
     int mid_y = 0, mid = f60_ready(&mid_y);
     if (port_pipe_path) pipe_frame();
@@ -774,12 +779,13 @@ void port_gpu_rw(void) {
     PORT_RW(gs); PORT_RW(ws); PORT_RW(cx1); PORT_RW(cx2); PORT_RW(tp_x); PORT_RW(tp_y); PORT_RW(tp_depth); PORT_RW(clut_x); PORT_RW(clut_y);
     PORT_RW(cur_drawenv); PORT_RW(cur_dispenv); PORT_RW(disp_mask);
     port_rw_add(vram, sizeof vram, PORT_RW_VRAM, 0);
+    if (tx_on) { PORT_RW(tx_up); PORT_RW(tx_nup); }
     if (port_ws_pad) port_rw_add(side, sizeof side, PORT_RW_VRAM, 1);
 }
 /* bytes [off, off + n) of VRAM / the side columns are another moment's: the --internal-res buffer follows (it keeps no
    history of its own, so the picture is the console's until the game draws it again) */
 void port_gpu_rw_restored(int s, u32 off, u32 n) {
-    f60_drop();
+    f60_drop(); tx_epoch++;
     if (s) { hd_sync_side(off / sizeof side[0], (off + n - 1) / sizeof side[0] - off / sizeof side[0] + 1); return; }
     hd_sync(off / 2 % 1024, off / 2048, n / 2, 1);
 }

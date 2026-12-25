@@ -1,7 +1,7 @@
 /* Psy-Q library replacements for the port prototype (headless).
  * Grouped like the Psy-Q libraries: libapi (BIOS: events, threads, critical sections), libetc (VSync,
  * callbacks), libgpu (VRAM transfers, ordering tables, environments), libgte (matrix helpers on the software
- * GTE), libcd (a virtual disc made of the extracted files in game/usa), libpress (movies skipped).
+ * GTE), libcd (a virtual disc made of the extracted files in game/usa), libpress (mdec.c).
  * From Tombi-Decomp's port/shims/psyq.c (MIT, same author), cut down and adapted to Tomba! 2 (Psy-Q 4.4 names, the
  * virtual disc).  A shim replaces the Psy-Q function of the same name: gen_t2.py maps its retail address here. */
 #include "port_runtime.h"
@@ -18,7 +18,7 @@ void *port_vsync_event_fn;          /* OpenEvent(RCntCNT3 / VBlank, ...) handler
 static void (*vsync_cb)(void);
 static void *vsync_cbs[4];
 static int cd_reads, cd_sectors;
-static void cd_vblank(void);
+static void cd_vblank(void), st_vblank(void), st_rw(void);
 static void cd_rw(void);
 int port_frame;
 int port_max_frames;
@@ -59,6 +59,7 @@ void port_quit(int code) {
         if (port_show_fps >= 2) vb_hist_print("at exit");
     }
     { extern unsigned port_packet_peak; port_printf("[port] the fullest frame: %u of %u packet bytes\n", port_packet_peak, port_ws_pad ? PORT_WS_PACKETS_HALF : 0x14000); }
+    { extern void port_texpack_quit(void); port_texpack_quit(); }
     port_low_report();
     { extern void port_interp_profile_write(void); port_interp_profile_write(); }
     { extern void port_audio_quit(void); port_audio_quit(); }
@@ -77,8 +78,9 @@ static void call_psx(void *fn) {
 static int vs_frame, vs_last;
 void port_psyq_rw(void) {
     PORT_RW(port_vsync_event_fn); PORT_RW(vsync_cb); PORT_RW(vsync_cbs); PORT_RW(vs_frame); PORT_RW(vs_last);
-    cd_rw();
+    cd_rw(); st_rw();
 }
+void port_texpack_idle(int us);      /* shims/texpack.inc: reads a texture pack's images in the time left over */
 void port_vblank(void) {
     { extern void port_rewind_vblank(void); port_rewind_vblank(); }
     if (port_realtime) {
@@ -91,14 +93,16 @@ void port_vblank(void) {
         vblank_n++;
         unsigned long long due = vblank_epoch_us + (unsigned long long)vblank_n * 1000000ull / hz;
         if (now > due + period) { vblank_epoch_us = now - (unsigned long long)vblank_n * 1000000ull / hz; due = now; }
-        else if (due > now) port_sleep_until_us(due);
+        else if (due > now) { port_texpack_idle(due > now + 2500 ? (int)(due - now) - 1500 : 1000); port_sleep_until_us(due); }
+        else port_texpack_idle(1000);
         { unsigned long long t = port_time_us(); if (!vb_total_t0) vb_total_t0 = t; vb_total_n++;
           if (vb_last_us) { unsigned long long d = t - vb_last_us; vb_hist[vb_bucket(d)]++; if (d > vb_max_us) vb_max_us = d; }
           vb_last_us = t; }
     }
+    else port_texpack_idle(0);
     port_frame++; vs_frame++;
     { extern void port_pad_vblank(void); port_pad_vblank(); }
-    cd_vblank();
+    cd_vblank(); st_vblank();
     { extern void port_card_vblank(void); port_card_vblank(); }
     { extern void port_audio_vblank(void); port_audio_vblank(); }
     for (int i = 0; i < 4; i++) if (vsync_cbs[i]) call_psx(vsync_cbs[i]);
@@ -245,3 +249,4 @@ MATRIX *RotMatrixZ(int r, MATRIX *m) {
 }
 
 #include "cd_virtual.inc"
+#include "movie.inc"

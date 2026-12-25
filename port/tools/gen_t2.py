@@ -358,6 +358,16 @@ def kuseg_params(name, body):
     return body
 
 
+# The movie players look the file up in one call (state 4) and read its position from the same uninitialised local in the
+# next (state 5): on the PlayStation the stack slot still holds it, in native code only by luck (the ending movie was lost)
+KEPT_LOCALS = {"func_80106F80": "u8 buf[0x18];", "func_80112660": "u8 buf[0x18];"}
+def kept_locals(name, body):
+    k = next((k for k in KEPT_LOCALS if (name or "").endswith(k)), None)        # overlays: demo_func_80106F80
+    if k and KEPT_LOCALS[k] in body:
+        body = body.replace(KEPT_LOCALS[k], "static " + KEPT_LOCALS[k] + " /* PORT: kept between calls */", 1)
+    return body
+
+
 def kuseg_link_stores(body):
     def sub(m):
         KUSEG_LINK_STORES[0] += 1
@@ -418,6 +428,7 @@ def emit(items, syms, funcs, rename, drop, native, arity=None, forwarded=None, f
                 body = kuseg_link_stores(body)
                 body = kuseg_field38(body)
                 body = kuseg_params(name, body)
+                body = kept_locals(name, body)
                 body = widescreen(name, body)
                 rk = ret_kind(head, name) if not re.search(r"\bstatic\b", head) else 0
                 if WASM:

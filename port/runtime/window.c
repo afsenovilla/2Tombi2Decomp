@@ -14,7 +14,7 @@ typedef unsigned char u8; typedef unsigned short u16; typedef unsigned int u32;
 
 const char *port_window_viewer;     /* --viewer PATH (default: tomba2-view next to the game binary) */
 int port_window;                    /* --window */
-const char *port_viewer_args[16];   /* --viewer-arg ARG (repeatable): passed to the viewer (--scale N, --fullscreen, --keys ...) */
+const char *port_viewer_args[32];   /* --viewer-arg ARG (repeatable): passed to the viewer (--scale N, --fullscreen, --keys ...) */
 int port_viewer_args_count;
 static int fd_video = -1, fd_audio = -1, fd_pad = -1;
 static int viewer_pid;
@@ -42,7 +42,7 @@ void port_window_start(const char *argv0) {
         path = viewer_path;
     }
     static char pad[8];
-    char *argv[20] = { (char *)path };
+    char *argv[36] = { (char *)path };
     for (int i = 0; i < port_viewer_args_count; i++) argv[i + 1] = (char *)port_viewer_args[i];
     int n = port_viewer_args_count + 1;
     if (port_ws_pad) {                  /* the shape of the picture */

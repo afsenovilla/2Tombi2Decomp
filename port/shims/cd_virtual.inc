@@ -217,9 +217,9 @@ CdlFILE *CdSearchFile(CdlFILE *fp, char *name) {
         f->lba = cd_next_lba;
         cd_next_lba += f->nsec + 16;
         f->img_lba = ilba;
-        {   /* an XA file: its sectors on the image (the head position the game sees stays the virtual one) */
+        {   /* an XA file or a movie: its sectors on the image (the head position the game sees stays the virtual one) */
             int nm = 0; while (f->name[nm]) nm++;
-            if (nm > 3 && f->name[nm - 3] == '.' && f->name[nm - 2] == 'X' && f->name[nm - 1] == 'A') {
+            if ((nm > 3 && f->name[nm - 3] == '.' && f->name[nm - 2] == 'X' && f->name[nm - 1] == 'A') || (nm > 4 && f->name[nm - 4] == '.' && f->name[nm - 3] == 'S' && f->name[nm - 2] == 'T' && f->name[nm - 1] == 'R')) {
                 if (!port_disc_mode) { isz = 0; f->img_lba = iso_find(f->name, &isz); }
                 if (f->img_lba >= 0) { f->nsec = (isz + 2047) / 2048; cd_next_lba = f->lba + f->nsec + 16; }
             }
@@ -338,34 +338,3 @@ static void cd_vblank(void) {
         cd_call(cd_ready_cb, 1 /* CdlDataReady */, (u32)res);
     }
 }
-/* streaming (movies): not supported yet; StGetNext reports no frame */
-int CdRead2(int mode) { return 1; }
-void StSetRing(void *a, int b) {}
-void StClearRing(void) {}
-void StUnSetRing(void) {}
-int StFreeRing(void *a) { return 0; }
-/* Movies are skipped (no MDEC yet; T1's trick): StGetNext hands the player a sector header whose frame number is past
-   the end of every movie, so DEMO.BIN's player (func_801075F8: `frameCount >= limit` -> state 7) and the boot exe's
-   take their own "movie finished" path at once. */
-static struct { u16 id, type, secCount, nSectors; u32 frameCount, bsHeadSize; u16 width, height; } fake_st_header;
-static u32 fake_st_frame[16];
-int StGetNext(void **a, void **b) {
-    fake_st_header.frameCount = 0x7FFFFFFF;
-    fake_st_header.width = 320; fake_st_header.height = 240;
-    *a = fake_st_frame; *b = &fake_st_header;
-    if (port_verbose) port_printf("[port] movie skipped (StGetNext reports the last frame, frame %d)\n", port_frame);
-    return 0;
-}
-void StSetStream(int a, int b, int c, void *d, void *e) {}
-void StSetMask(int a, int b, int c) {}
-/* MDEC (movies) */
-void DecDCTReset(int m) {}
-int DecDCTin(void *p, int m) { return 0; }
-int DecDCTout(void *p, int n) { return 0; }
-int DecDCTinSync(int m) { return 0; }
-int DecDCToutSync(int m) { return 0; }
-void *DecDCToutCallback(void *f) { return 0; }
-void *DecDCTinCallback(void *f) { return 0; }
-int DecDCTvlc(void *a, void *b) { return 0; }
-int DecDCTvlcSize(int n) { return 0; }
-int DecDCTBufSize(void *p) { return 0; }

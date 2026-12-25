@@ -10,7 +10,8 @@ typedef unsigned char u8; typedef unsigned short u16; typedef unsigned int u32;
 extern void port_setup_memory(void);
 extern int port_realtime, port_hz;
 extern const char *port_data_dir;      /* shims/psyq.c: the extracted disc files (game/usa) */
-extern int port_skip_movies;
+extern int port_movies;             /* shims/movie.inc */
+extern void port_logo_movie(void);
 u32p port_mips_call(u32p entry, const u32p *args);
 
 static int streq(const char *a, const char *b) { while (*a && *a == *b) { a++; b++; } return *a == *b; }
@@ -156,14 +157,14 @@ int port_main(int argc, char **argv) {
         else if (streq(argv[i], "--headless")) { extern int port_window; port_window = 0; }
         else if (streq(argv[i], "--viewer") && i + 1 < argc) { extern const char *port_window_viewer; port_window_viewer = argv[++i]; }
         else if (streq(argv[i], "--viewer-arg") && i + 1 < argc) {
-            extern const char *port_viewer_args[16]; extern int port_viewer_args_count;
-            if (port_viewer_args_count < 16) port_viewer_args[port_viewer_args_count++] = argv[++i]; else i++;
+            extern const char *port_viewer_args[32]; extern int port_viewer_args_count;
+            if (port_viewer_args_count < 32) port_viewer_args[port_viewer_args_count++] = argv[++i]; else i++;
         }
         else if (streq(argv[i], "--fullscreen") || streq(argv[i], "--linear") ||
-                 ((streq(argv[i], "--renderer") || streq(argv[i], "--filter")) && i + 1 < argc)) {   /* viewer options, also without --viewer-arg */
-            extern const char *port_viewer_args[16]; extern int port_viewer_args_count;
-            int two = streq(argv[i], "--renderer") || streq(argv[i], "--filter");
-            if (port_viewer_args_count < 15) {
+                 ((streq(argv[i], "--renderer") || streq(argv[i], "--filter") || streq(argv[i], "--shader") || streq(argv[i], "--shader-params")) && i + 1 < argc)) {   /* viewer options, also without --viewer-arg */
+            extern const char *port_viewer_args[32]; extern int port_viewer_args_count;
+            int two = !streq(argv[i], "--fullscreen") && !streq(argv[i], "--linear");
+            if (port_viewer_args_count < 31) {
                 port_viewer_args[port_viewer_args_count++] = argv[i];
                 if (two) port_viewer_args[port_viewer_args_count++] = argv[i + 1];
             }
@@ -178,6 +179,10 @@ int port_main(int argc, char **argv) {
             extern int port_internal_res; int n = atoi_(argv[++i]);
             port_internal_res = n < 1 ? 1 : n > 4 ? 4 : n;
         }
+        else if (streq(argv[i], "--movies")) port_movies = 1;
+        else if (streq(argv[i], "--skip-movies")) port_movies = 0;
+        else if (streq(argv[i], "--texture-pack") && i + 1 < argc) { extern const char *port_texpack_dir; port_texpack_dir = argv[++i]; }     /* shims/texpack.inc */
+        else if (streq(argv[i], "--dump-textures") && i + 1 < argc) { extern const char *port_texdump_dir; port_texdump_dir = argv[++i]; }
         else if (streq(argv[i], "--rewind-mb") && i + 1 < argc) { extern int port_rewind_mb; port_rewind_mb = atoi_(argv[++i]); }
         else if (streq(argv[i], "--rumble") && i + 1 < argc) { extern int port_rumble_pct; port_rumble_pct = atoi_(argv[++i]); if (port_rumble_pct > 200) port_rumble_pct = 200; }
         else if (streq(argv[i], "--no-interp")) port_interp = 0;
@@ -205,7 +210,7 @@ int port_main(int argc, char **argv) {
         else if (streq(argv[i], "-v")) port_verbose++;
         else {
             port_printf("usage: %s [--disc IMAGE.bin|.cue|.iso] [--exe MAIN.EXE] [--data DIR] [--no-verify] [--save-dir DIR] [--frames N] [--dump-frames DIR] [--dump-every N] [--dump-vram]\n"
-                        "       [--window [--viewer PATH] [--viewer-arg ARG]... [--renderer direct3d|direct3d11|opengl|software] [--fullscreen] [--linear | --filter sharp|smooth|scanlines|aperture|tv]] [--widescreen 16:9] [--internal-res 1-4] [--fps60] [--rewind-mb 0-64] [--rumble 0-200]\n"
+                        "       [--window [--viewer PATH] [--viewer-arg ARG]... [--renderer direct3d|direct3d11|opengl|software] [--fullscreen] [--linear | --filter sharp|smooth|scanlines|aperture|tv]] [--widescreen 16:9] [--internal-res 1-4] [--fps60] [--movies | --skip-movies] [--shader PRESET [--shader-params \"NAME=VALUE;...\"]] [--texture-pack DIR] [--dump-textures DIR] [--rewind-mb 0-64] [--rumble 0-200]\n"
                         "         (SDL2 window: the tomba2-view process; paced)\n"
                         "       [--realtime] [--hz 50|60] [--trace-cd] [--no-interp] [--interp ADDR] [--trace-interp]\n"
                         "       [--entry ADDR] [--pad-script FRAME:BUTTONS[:LEN[xCOUNT/PERIOD]],...] [--autostart N] [-v]\n"
@@ -213,6 +218,7 @@ int port_main(int argc, char **argv) {
             return 2;
         }
     }
+    { extern const char *port_texpack_dir; extern int port_internal_res; if (port_texpack_dir && port_internal_res < 2) port_internal_res = 2; }
     port_setup_memory();
     { extern int port_window; extern void port_window_start(const char *); if (port_window) port_window_start(argv[0]); }
     u32 sp = 0;
@@ -232,6 +238,7 @@ int port_main(int argc, char **argv) {
     init_io();
     port_printf("[port] %d native game functions, %d shimmed Psy-Q functions; starting %08x in the MIPS interpreter\n",
                 port_funcmap_count, port_libmap_count, entry);
+    port_logo_movie();
     static const u32p args[8];
     port_mips_call(entry, args);
     port_printf("[port] the entry point returned (frame %d)\n", port_frame);

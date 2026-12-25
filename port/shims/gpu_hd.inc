@@ -3,22 +3,26 @@
  * at the finer grid: polygons get their edges and texture steps at N x, sprites and lines are the same pixels N times
  * larger.  VRAM itself stays the console's, pixel for pixel: textures, CLUTs, read-backs and the plain frame dumps come
  * from it, and what the game puts there without drawing (LoadImage, a copy from elsewhere) is taken over enlarged.
+ * This buffer has 8 bits a channel, so light and the replaced textures of texpack.inc are not cut to the console's 5.
  * The idea of a separate target with 1x texture reads is Tombi-Decomp's --internal-res (OpenGL there). */
 #define HD_MAX 4
-int port_internal_res = 1;
-static u16 hd[(320 + 2 * PORT_WS_MAX) * HD_MAX * 512 * HD_MAX];
-static u16 f60_hd[sizeof hd / 2], *hdp = hd;          /* --fps60 (gpu_60.inc) draws its pictures into the second one */
-#define HN port_internal_res
+static u32 hd[(320 + 2 * PORT_WS_MAX) * HD_MAX * 512 * HD_MAX];      /* r | g << 8 | b << 16, bit 31: VRAM's bit 15 */
+static u32 f60_hd[sizeof hd / 4], *hdp = hd;          /* --fps60 (gpu_60.inc) draws its pictures into the second one */
 #define HD_STRIDE ((320 + 2 * port_ws_pad) * HN)
-static inline u16 *hd_row(int Y) { return hdp + Y * HD_STRIDE + port_ws_pad * HN; }    /* [x * N]: VRAM column x, -port_ws_pad.. */
+static inline u32 *hd_row(int Y) { return hdp + Y * HD_STRIDE + port_ws_pad * HN; }    /* [x * N]: VRAM column x, -port_ws_pad.. */
 
 /* the VRAM rows written since the last frame went to the window: the game shows each picture for two vblanks or more,
    and an unchanged one of this size is not worth converting and sending again */
 static int hd_lo, hd_hi = 512;
 static void hd_wrote(int y0, int y1) { if (y0 < hd_lo) hd_lo = y0; if (y1 > hd_hi) hd_hi = y1; }
 
-static void hd_block(int x, int y, u16 c) {
-    for (int j = 0; j < HN; j++) { u16 *d = hd_row(y * HN + j) + x * HN; for (int i = 0; i < HN; i++) d[i] = c; }
+static inline u32 hd_c(u32 c) {               /* a VRAM pixel in the 8 bits a channel of this buffer, as the window shows it */
+    u32 r = c & 31, g = c >> 5 & 31, b = c >> 10 & 31;
+    return (r << 3 | r >> 2) | (g << 3 | g >> 2) << 8 | (b << 3 | b >> 2) << 16 | (c & 0x8000) << 16;
+}
+static void hd_block(int x, int y, u16 v) {
+    u32 c = hd_c(v);
+    for (int j = 0; j < HN; j++) { u32 *d = hd_row(y * HN + j) + x * HN; for (int i = 0; i < HN; i++) d[i] = c; }
 }
 /* VRAM (or the side columns) was written without drawing: take it over */
 static void hd_sync(int x, int y, int w, int h) {
@@ -44,7 +48,7 @@ static void hd_copy(int sx, int sy, int dx, int dy, int w, int h) {
     hd_wrote(dy, dy + h);
     int sides = port_ws_pad && !sx && !dx && w == 320, pad = sides ? port_ws_pad * HN : 0;
     for (int J = 0; J < h * HN; J++)
-        memcpy(hd_row(dy * HN + J) + dx * HN - pad, hd_row(sy * HN + J) + sx * HN - pad, (w * HN + 2 * pad) * 2);
+        memcpy(hd_row(dy * HN + J) + dx * HN - pad, hd_row(sy * HN + J) + sx * HN - pad, (w * HN + 2 * pad) * 4);
 }
 
 /* the drawing area in this buffer; 0: it lies elsewhere in VRAM */
@@ -55,10 +59,24 @@ static int hd_clip(int *x1, int *y1, int *x2, int *y2) {
     *x1 = cx1 * HN; *x2 = r * HN + HN - 1; *y1 = gs.y1 * HN; *y2 = gs.y2 * HN + HN - 1;
     return *x1 <= *x2 && *y1 <= *y2;
 }
-static inline void hd_put(u16 *d, u16 c, int semi) {
-    if (gs.check_mask && (*d & 0x8000)) return;
-    if (semi) c = blend(*d, c, gs.abr);
-    *d = c | (gs.set_mask ? 0x8000 : 0);
+/* blend() with three channels of 8 bits at once */
+static inline u32 hd_blend(u32 a, u32 b, int mode) {
+    u32 keep = b & 0x80000000u, x, y, m;
+    if (mode == 0) return ((a & b & 0xFFFFFF) + (((a ^ b) & 0xFEFEFE) >> 1)) | keep;
+    if (mode == 2) {
+        x = ((a & 0xFF00FF) | 0x1000100) - (b & 0xFF00FF); m = x & 0x1000100; x &= m - (m >> 8);
+        y = ((a & 0xFF00) | 0x10000) - (b & 0xFF00); m = y & 0x10000; y &= m - (m >> 8);
+        return (x & 0xFF00FF) | (y & 0xFF00) | keep;
+    }
+    if (mode == 3) b = (b & 0xFCFCFC) >> 2;
+    x = (a & 0xFF00FF) + (b & 0xFF00FF); m = x & 0x1000100; x |= m - (m >> 8);
+    y = (a & 0xFF00) + (b & 0xFF00); m = y & 0x10000; y |= m - (m >> 8);
+    return (x & 0xFF00FF) | (y & 0xFF00) | keep;
+}
+static inline void hd_put(u32 *d, u32 c, int semi) {
+    if (gs.check_mask && (*d >> 31)) return;
+    if (semi) c = hd_blend(*d, c, gs.abr);
+    *d = c | (gs.set_mask ? 0x80000000u : 0);
 }
 static int hd_fix(float f) { return (int)((f > 30000 ? 30000 : f < -30000 ? -30000 : f) * 65536.0f); }
 static inline int hd_lim(u32 v, int lo, int hi) { int i = (s32)v >> 16; return i < lo ? lo : i > hi ? hi : i; }
@@ -69,15 +87,15 @@ static int hd_div(int a, int b) { int q = a / b; return q * b > a ? q - 1 : q; }
 static u8 hd_lit[256][32];
 typedef struct {
     u32 val[5], step[5]; int min[5], max[5];      /* r g b u v */
-    int mu, ou, mv, ov, semi;                     /* the texture window */
+    int mu, ou, mv, ov, semi, rgb[3];                     /* the texture window */
     const u8 *lr, *lg, *lb;
 } HdSpan;
-static inline __attribute__((always_inline)) void hd_textured(HdSpan *q, u16 *d, u16 *end, int depth, int light, int simple, int in) {
+static inline __attribute__((always_inline)) void hd_textured(HdSpan *q, u32 *d, u32 *end, int depth, int light, int simple, int in) {
     u32 u = q->val[3], v = q->val[4], us = q->step[3], vs = q->step[4], r = q->val[0], g = q->val[1], b = q->val[2];
     const u8 *lr = q->lr, *lg = q->lg, *lb = q->lb;
     const u16 *clut = &vram[clut_y][clut_x], *page = &vram[tp_y][tp_x];      /* 256 rows of a page never leave VRAM */
     #define LIM(v, k) (in ? (int)((v) >> 16) : hd_lim(v, q->min[k], q->max[k]))
-    const int set = gs.set_mask ? 0x8000 : 0;
+    const u32 set = gs.set_mask ? 0x80000000u : 0;
     for (; d <= end; d++, u += us, v += vs) {
         int U = (LIM(u, 3) & q->mu) | q->ou, V = (LIM(v, 4) & q->mv) | q->ov;
         const u16 *row = page + V * 1024;
@@ -89,12 +107,42 @@ static inline __attribute__((always_inline)) void hd_textured(HdSpan *q, u16 *d,
             r += q->step[0]; g += q->step[1]; b += q->step[2];
         }
         if (!t) continue;
-        if (light) t = lr[t & 31] | lg[(t >> 5) & 31] << 5 | lb[(t >> 10) & 31] << 10 | (t & 0x8000);
-        if (simple) *d = t | set; else hd_put(d, t, q->semi && (t & 0x8000));
+        t = lr[t & 31] | lg[(t >> 5) & 31] << 8 | lb[(t >> 10) & 31] << 16 | (t & 0x8000) << 16;
+        if (simple) *d = t | set; else hd_put(d, t, q->semi && (t >> 31));
     }
     #undef LIM
 }
-static void hd_span(HdSpan *q, u16 *d, u16 *end, int light) {
+/* the same with a replacement (texpack.inc): lev, side: the size that fits this polygon's distance */
+static void hd_replaced(HdSpan *q, u32 *d, u32 *end, int light, int raw, int skip, int s) {
+    const TxImage *m = tx_cur;
+    const int n = 8 * s;
+    int l[3] = { q->rgb[0], q->rgb[1], q->rgb[2] };
+    u32 val[5]; for (int k = 0; k < 5; k++) val[k] = q->val[k];
+    for (; d <= end; d++, val[3] += q->step[3], val[4] += q->step[4]) {
+        int u = (s32)val[3] >> 16, v = (s32)val[4] >> 16, fu = val[3] & 0xFFFF, fv = val[4] & 0xFFFF;
+        if (u < q->min[3]) u = q->min[3], fu = 0; else if (u > q->max[3]) u = q->max[3], fu = 0xFFFF;
+        if (v < q->min[4]) v = q->min[4], fv = 0; else if (v > q->max[4]) v = q->max[4], fv = 0xFFFF;
+        if (light == 2) for (int k = 0; k < 3; k++) { l[k] = hd_lim(val[k], q->min[k], q->max[k]); val[k] += q->step[k]; }
+        int iu = ((u & q->mu) | q->ou) - tx_ou, iv = ((v & q->mv) | q->ov) - tx_ov;
+        const u32 *t = (unsigned)iu < (unsigned)m->w && (unsigned)iv < (unsigned)m->h ? m->tile[(iv >> 3) * 32 + (iu >> 3)] : 0;
+        u32 c;
+        if (t) {
+            c = t[skip + ((iv & 7) * s + (fv * s >> 16)) * n + (iu & 7) * s + (fu * s >> 16)];
+            if (!c) continue;
+            c &= ~TX_SEEN;
+        } else {
+            c = texel(u, v);
+            if (!c) continue;
+            c = hd_c(c);
+        }
+        if (!raw) {
+            u32 r = (c & 255) * l[0] >> 7, g = (c >> 8 & 255) * l[1] >> 7, b = (c >> 16 & 255) * l[2] >> 7;
+            c = (r > 255 ? 255 : r) | (g > 255 ? 255 : g) << 8 | (b > 255 ? 255 : b) << 16 | (c & 0x80000000u);
+        }
+        hd_put(d, c, q->semi && c >> 31);
+    }
+}
+static void hd_span(HdSpan *q, u32 *d, u32 *end, int light) {
     #define KIND(D, L) case D * 3 + L: if (simple && in) hd_textured(q, d, end, D, L, 1, 1); \
                                     else if (simple) hd_textured(q, d, end, D, L, 1, 0); else hd_textured(q, d, end, D, L, 0, 0); break;
     int simple = !q->semi && !gs.check_mask, in = 1;
@@ -107,9 +155,9 @@ static void hd_span(HdSpan *q, u16 *d, u16 *end, int light) {
     #undef KIND
 }
 static void hd_span_init(HdSpan *q, int r, int g, int b, int semi) {
-    if (!hd_lit[255][31]) for (int l = 0; l < 256; l++) for (int c = 0; c < 32; c++) hd_lit[l][c] = (c * l) >> 7 > 31 ? 31 : (c * l) >> 7;
+    if (!hd_lit[255][31]) for (int l = 0; l < 256; l++) for (int c = 0; c < 32; c++) { int v = ((c << 3 | c >> 2) * l) >> 7; hd_lit[l][c] = v > 255 ? 255 : v; }
     q->mu = 255 & ~(gs.twmx * 8); q->ou = (gs.twox & gs.twmx) * 8; q->mv = 255 & ~(gs.twmy * 8); q->ov = (gs.twoy & gs.twmy) * 8;
-    q->semi = semi; q->lr = hd_lit[r & 255]; q->lg = hd_lit[g & 255]; q->lb = hd_lit[b & 255];
+    q->semi = semi; q->lr = hd_lit[r & 255]; q->lg = hd_lit[g & 255]; q->lb = hd_lit[b & 255]; q->rgb[0] = r; q->rgb[1] = g; q->rgb[2] = b;
 }
 
 /* the vertices as tri() ordered them (positive area); its fill rule at N x the coordinates */
@@ -141,7 +189,14 @@ static void hd_tri(const Vtx *a, const Vtx *b, const Vtx *c, float inv, int shad
     const int ax = a->x * n + a->hx * n / 2, ay = a->y * n + a->hy * n / 2, bx = b->x * n + b->hx * n / 2, by = b->y * n + b->hy * n / 2,
               cx = c->x * n + c->hx * n / 2, cy = c->y * n + c->hy * n / 2;
     const int E[3][4] = { { bx, by, cx, cy }, { cx, cy, ax, ay }, { ax, ay, bx, by } };
-    u16 flat = rgb24to15((u32)a->r | ((u32)a->g << 8) | ((u32)a->b << 16));
+    u32 flat = (u32)a->r | (u32)a->g << 8 | (u32)a->b << 16;
+    if (tex && raw) hd_span_init(&q, 128, 128, 128, semi);          /* 128: the texture as it is */
+    int skip = 0, size = 0;
+    if (tex && tx_cur && tx_cur->s) {                               /* the replacement's size with about a pixel of it a pixel here */
+        float most = 0;
+        for (int k = 3; k < 5; k++) { float e = dx[k] < 0 ? -dx[k] : dx[k], f = dy[k] < 0 ? -dy[k] : dy[k]; if (e > most) most = e; if (f > most) most = f; }
+        for (size = tx_cur->s; size > 1 && !(size & 1) && most * size > 1.5f * n; size /= 2) skip += 64 * size * size;
+    }
     float mid = (n - 1) * 0.5f;
     for (int Y = Y1; Y <= Y2; Y++) {
         int l = X1, r = X2;
@@ -155,44 +210,66 @@ static void hd_tri(const Vtx *a, const Vtx *b, const Vtx *c, float inv, int shad
         if (l > r) continue;
         float fx = (l - mid) / n - (a->x + a->hx * 0.5f), fy = (Y - mid) / n - (a->y + a->hy * 0.5f);
         for (int k = k0; k < k1; k++) val[k] = (u32)hd_fix(av[k] + dx[k] * fx + dy[k] * fy + 0.5f);
-        u16 *d = hd_row(Y) + l, *end = hd_row(Y) + r;
+        u32 *d = hd_row(Y) + l, *end = hd_row(Y) + r;
         if (!tex && !shade) { for (; d <= end; d++) hd_put(d, flat, semi); continue; }
+        if (size) { hd_replaced(&q, d, end, raw ? 0 : shade ? 2 : 1, raw, skip, size); continue; }
         if (tex) { hd_span(&q, d, end, raw ? 0 : shade ? 2 : 1); continue; }
         for (; d <= end; d++) {
             u32 R = hd_lim(val[0], min[0], max[0]), G = hd_lim(val[1], min[1], max[1]), B = hd_lim(val[2], min[2], max[2]);
             val[0] += step[0]; val[1] += step[1]; val[2] += step[2];
-            hd_put(d, rgb24to15(R | G << 8 | B << 16), semi);
+            hd_put(d, R | G << 8 | B << 16, semi);
         }
     }
 }
 /* one VRAM pixel of a line */
-static void hd_plot(int x, int y, u16 c, int semi) {
+static void hd_plot(int x, int y, u32 c, int semi) {
     if (HN == 1 || x < (ws ? cx1 : 0) || x > (ws ? cx2 : 319)) return;
     hd_wrote(y, y + 1);
-    for (int j = 0; j < HN; j++) { u16 *d = hd_row(y * HN + j) + x * HN; for (int i = 0; i < HN; i++) hd_put(d + i, c, semi); }
+    for (int j = 0; j < HN; j++) { u32 *d = hd_row(y * HN + j) + x * HN; for (int i = 0; i < HN; i++) hd_put(d + i, c, semi); }
 }
 
+static inline u32 hd_light(u32 c, int r, int g, int b) {
+    u32 x = (c & 255) * r >> 7, y = (c >> 8 & 255) * g >> 7, z = (c >> 16 & 255) * b >> 7;
+    return (x > 255 ? 255 : x) | (y > 255 ? 255 : y) << 8 | (z > 255 ? 255 : z) << 16 | (c & 0x80000000u);
+}
 /* a box or a sprite: rect()'s pixels, one source row at a time */
-static void hd_rect(int x0, int y0, int w, int h, u16 flat, int r, int g, int b, int tex, int u0, int v0, int semi, int raw) {
+static void hd_rect(int x0, int y0, int w, int h, u32 flat, int r, int g, int b, int tex, int u0, int v0, int semi, int raw) {
     int X1, Y1, X2, Y2;
     if (!hd_clip(&X1, &Y1, &X2, &Y2)) return;
     int x1 = X1 / HN, x2 = (X2 + 1) / HN - 1;      /* X1 is a multiple of HN, X2 + 1 too */
     int i0 = x0 < x1 ? x1 - x0 : 0, i1 = x0 + w - 1 > x2 ? x2 - x0 : w - 1;
     if (i0 > i1) return;
-    static u32 row[1024];                          /* 0x10000: transparent */
+    static u32 row[1024];                          /* TX_SEEN: something is there */
+    const TxImage *m = tex && tx_cur && tx_cur->s ? tx_cur : 0;
+    int s = m ? m->s : 0, skip = 0;
+    if (raw) r = g = b = 128;
+    for (; s > HN && !(s & 1); s /= 2) skip += 64 * s * s;
     for (int j = 0; j < h; j++) {
         int y = y0 + j;
         if (y < gs.y1 || y > gs.y2) continue;
         if (tex) for (int i = i0; i <= i1; i++) {
             u16 t = texel(u0 + i, v0 + j);
-            row[i] = !t ? 0x10000 : raw ? t : modulate(t, r, g, b);
+            row[i] = t ? hd_light(hd_c(t), r, g, b) | TX_SEEN : 0;
         }
         for (int J = 0; J < HN; J++) {
-            u16 *d = hd_row(y * HN + J) + (x0 + i0) * HN;
+            u32 *d = hd_row(y * HN + J) + (x0 + i0) * HN;
             for (int i = i0; i <= i1; i++, d += HN) {
-                u32 t = tex ? row[i] : flat;
-                if (t & 0x10000) continue;
-                for (int I = 0; I < HN; I++) hd_put(d + I, t, tex ? semi && (t & 0x8000) : semi);
+                u32 t = tex ? row[i] : flat | TX_SEEN;
+                if (m) {
+                    int iu = (((u0 + i) & 255 & ~(gs.twmx * 8)) | (gs.twox & gs.twmx) * 8) - tx_ou, iv = (((v0 + j) & 255 & ~(gs.twmy * 8)) | (gs.twoy & gs.twmy) * 8) - tx_ov;
+                    const u32 *p = (unsigned)iu < (unsigned)m->w && (unsigned)iv < (unsigned)m->h ? m->tile[(iv >> 3) * 32 + (iu >> 3)] : 0;
+                    if (p) {
+                        p += skip + ((iv & 7) * s + (2 * J + 1) * s / (2 * HN)) * 8 * s + (iu & 7) * s;
+                        for (int I = 0; I < HN; I++) {
+                            u32 c = p[(2 * I + 1) * s / (2 * HN)];
+                            if (c) hd_put(d + I, hd_light(c & ~TX_SEEN, r, g, b), semi && c >> 31);
+                        }
+                        continue;
+                    }
+                }
+                if (!(t & TX_SEEN)) continue;
+                t &= ~TX_SEEN;
+                for (int I = 0; I < HN; I++) hd_put(d + I, t, tex ? semi && t >> 31 : semi);
             }
         }
     }
@@ -206,10 +283,10 @@ static int hd_frame(u8 *rgb, int *w, int *h) {
     if (H > 256) return 0;
     int W = HD_STRIDE;
     for (int Y = 0; Y < H * HN; Y++) {
-        const u16 *s = hdp + (y0 * HN + Y) * W;
+        const u32 *s = hdp + (y0 * HN + Y) * W;
         for (int x = 0; x < W; x++, rgb += 3) {
-            u32 c = s[x], r = c & 31, g = (c >> 5) & 31, b = (c >> 10) & 31;
-            rgb[0] = r << 3 | r >> 2; rgb[1] = g << 3 | g >> 2; rgb[2] = b << 3 | b >> 2;
+            u32 c = s[x];
+            rgb[0] = c; rgb[1] = c >> 8; rgb[2] = c >> 16;
         }
     }
     *w = W; *h = H * HN;

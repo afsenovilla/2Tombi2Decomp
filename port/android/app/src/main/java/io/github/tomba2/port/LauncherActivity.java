@@ -53,7 +53,7 @@ public class LauncherActivity extends Activity {
             FILTERS = {"sharp", "smooth", "scanlines", "aperture", "tv"};         // tomba2_view.c --filter
     private static final String[] SHOWN = {"up", "down", "left", "right", "cross", "circle", "square", "triangle", "l1", "r1", "l2", "r2", "start", "select", "turbo", "rewind"};
     static final String[] CARDS = {"tomba2_mc0.mcd", "tomba2_mc1.mcd"};
-    private static final int CARD_SIZE = 128 * 1024, PICK_DISC = 1, IMPORT = 10, EXPORT = 20;
+    private static final int CARD_SIZE = 128 * 1024, PICK_DISC = 1, PICK_TEXTURES = 2, SAVE_TEXTURES = 3, IMPORT = 10, EXPORT = 20;
 
     /** what goes on in this process, kept when the screen is built again */
     private static Disc.Info info;
@@ -398,7 +398,99 @@ public class LauncherActivity extends Activity {
         String[] f = new String[FILTERS.length];
         for (int i = 0; i < f.length; i++) f[i] = t("f." + FILTERS[i]);
         choices(c, null, f, Math.max(0, Arrays.asList(FILTERS).indexOf(filter())), new Pick() { @Override public void run(int i) { prefs.edit().putString("filter", FILTERS[i]).apply(); } });
+        c = card(left, t("c.shaders"));
+        muted(c, t("l.shaders"));
+        String sh = prefs.getString("shader", "");
+        TextView on = Look.text(this, new Shaders(getFilesDir()).file(sh) == null ? t("sh.off") : Shaders.name(sh), 15, Look.TEXT);
+        on.setTypeface(Look.BOLD);
+        add(c, Look.row(this, 10, new Look.Btn(this, t("b.shpick"), Look.Btn.NORMAL, new View.OnClickListener() { @Override public void onClick(View v) {
+            startActivity(new Intent(LauncherActivity.this, ShaderActivity.class));
+        } }), on), 6);
+        c = card(right, t("c.textures"));
+        muted(c, t("l.textures"));
+        if (textures().isDirectory()) add(c, check("textures", t("l.texuse")), 0);
+        texturesBtn = new Look.Btn(this, texturing != null ? texturing : t(textures().isDirectory() ? "b.tex2" : "b.tex"), Look.Btn.NORMAL, new View.OnClickListener() { @Override public void onClick(View v) { pick(PICK_TEXTURES); } });
+        texturesBtn.setEnabled(texturing == null);
+        add(c, Look.row(this, 0, texturesBtn), 6);
+        add(c, check("dump_textures", t("l.texdump")), 8);
+        muted(c, t("l.texdumphint"));
+        Look.Btn out = new Look.Btn(this, t("b.texsave"), Look.Btn.NORMAL, new View.OnClickListener() { @Override public void onClick(View v) {
+            go(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/zip").putExtra(Intent.EXTRA_TITLE, "tomba2-textures.zip"), SAVE_TEXTURES);
+        } });
+        out.setEnabled(dumped().isDirectory() && texturing == null);
+        add(c, Look.row(this, 0, out), 6);
     }
+
+    // ---- texture packs: a .zip with the pictures goes into the app's folder, the game's own textures come out as one
+    private static volatile String texturing;                        // what the button says meanwhile, null: nothing goes on
+    private Look.Btn texturesBtn;
+    private File textures() { return new File(home(), "textures"); }
+    private File dumped() { return new File(home(), "textures-original"); }
+    private void texturesTold(final int n) { later(new Then() { @Override public void run(LauncherActivity a) {
+        if (texturing == null) return;
+        texturing = a.t("s.tex", n);
+        if (a.texturesBtn != null) a.texturesBtn.setText(texturing);
+    } }); }
+    private void texturesOver(final String text, final Object arg) { later(new Then() { @Override public void run(LauncherActivity a) {
+        texturing = null;
+        a.build();
+        Ask.show(a, a.t(text, arg), null, a.t("ok"), null, null, null);
+    } }); }
+    private void importTextures(final Uri u) {
+        if (texturing != null) return;
+        texturing = t("s.tex", 0);
+        build();
+        new Thread() { @Override public void run() {
+            File fresh = new File(home(), "textures.new");
+            Shaders.deleteTree(fresh);
+            int n = 0;
+            String error = null;
+            try (ZipInputStream z = new ZipInputStream(new java.io.BufferedInputStream(open(u)))) {
+                String root = fresh.getCanonicalPath() + File.separator;
+                byte[] b = new byte[1 << 16];
+                for (ZipEntry e; (e = z.getNextEntry()) != null; ) {
+                    if (e.isDirectory() || !e.getName().toLowerCase(Locale.ROOT).endsWith(".png")) continue;
+                    File f = new File(fresh, e.getName().replace('\\', '/'));
+                    if (!f.getCanonicalPath().startsWith(root)) continue;
+                    f.getParentFile().mkdirs();
+                    try (OutputStream o = new FileOutputStream(f)) { for (int k; (k = z.read(b)) > 0; ) o.write(b, 0, k); }
+                    if (++n % 50 == 0) texturesTold(n);
+                }
+                if (n > 0) {
+                    Shaders.deleteTree(textures());
+                    if (!fresh.renameTo(textures())) throw new IOException("rename");
+                    prefs.edit().putBoolean("textures", true).apply();
+                }
+            } catch (IOException | RuntimeException e) { error = "" + e.getMessage(); }
+            Shaders.deleteTree(fresh);
+            if (error != null) texturesOver("s.copyerr", error); else if (n == 0) texturesOver("s.texnone", 0); else texturesOver("s.texok", n);
+        } }.start();
+    }
+    private void exportTextures(final Uri u) {
+        if (texturing != null) return;
+        texturing = t("s.tex", 0);
+        build();
+        new Thread() { @Override public void run() {
+            int n = 0;
+            String error = null;
+            try (java.util.zip.ZipOutputStream z = new java.util.zip.ZipOutputStream(new java.io.BufferedOutputStream(getContentResolver().openOutputStream(u)))) {
+                z.setLevel(1);                                       // PNGs are compressed already
+                byte[] b = new byte[1 << 16];
+                File[] areas = dumped().listFiles();
+                if (areas != null) for (File a : areas) {
+                    File[] fs = a.listFiles();
+                    if (fs != null) for (File f : fs) {
+                        z.putNextEntry(new ZipEntry(a.getName() + "/" + f.getName()));
+                        try (InputStream in = new FileInputStream(f)) { for (int k; (k = in.read(b)) > 0; ) z.write(b, 0, k); }
+                        z.closeEntry();
+                        if (++n % 50 == 0) texturesTold(n);
+                    }
+                }
+            } catch (IOException | RuntimeException e) { error = "" + e.getMessage(); }
+            if (error != null) texturesOver("s.copyerr", error); else texturesOver("s.texsaved", n);
+        } }.start();
+    }
+
     private String filter() { return prefs.getString("filter", prefs.getBoolean("linear", false) ? "smooth" : "sharp"); }     // linear: until 0.1.0
 
     private static final int[] ALPHAS = {25, 40, 60, 80, 100}, SIZES = {80, 100, 120, 140}, RUMBLE = {0, 50, 100, 150};
@@ -600,6 +692,8 @@ public class LauncherActivity extends Activity {
         if (result != RESULT_OK || data == null || data.getData() == null) return;
         Uri u = data.getData();
         if (code == PICK_DISC) importDisc(u);
+        else if (code == PICK_TEXTURES) importTextures(u);
+        else if (code == SAVE_TEXTURES) exportTextures(u);
         else if (code >= EXPORT) exportCard(code - EXPORT, u);
         else if (code >= IMPORT) importCard(code - IMPORT, u);
     }
@@ -822,10 +916,15 @@ public class LauncherActivity extends Activity {
         }
         String[] wh = shape.split(":");
         if (Integer.parseInt(wh[0]) * 3 > Integer.parseInt(wh[1]) * 4) { a.add("--widescreen"); a.add(shape); }
-        if (!filter().equals("sharp")) { a.add("--filter"); a.add(filter()); }
+        int plain = a.size();
+        String shader = prefs.getString("shader", "");
+        new Shaders(getFilesDir()).args(shader, prefs.getString("shp:" + shader, ""), a);
+        if (a.size() == plain && !filter().equals("sharp")) { a.add("--filter"); a.add(filter()); }
         if (prefs.getInt("res", 1) > 1) { a.add("--internal-res"); a.add("" + prefs.getInt("res", 1)); }
         if (prefs.getBoolean("fps60", false)) a.add("--fps60");
         if (prefs.getBoolean("rewind", false)) { a.add("--rewind-mb"); a.add("64"); }
+        if (prefs.getBoolean("textures", false) && textures().isDirectory()) { a.add("--texture-pack"); a.add(textures().getPath()); }
+        if (prefs.getBoolean("dump_textures", false)) { a.add("--dump-textures"); a.add(dumped().getPath()); }
         a.add("--rumble"); a.add("" + prefs.getInt("rumble", 100));
         if (prefs.getBoolean("debug_menu", false)) a.add("--debug-menu");
         StringBuilder cheats = new StringBuilder();

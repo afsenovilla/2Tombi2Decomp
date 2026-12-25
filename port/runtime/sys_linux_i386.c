@@ -99,6 +99,31 @@ int port_write_all(int fd, const void *b, int n) {   /* a pipe write may be shor
     }
     return n;
 }
+/* the names in a folder, each ended by 0, a folder's own with a '/'; the bytes used, -1: cannot be read */
+int port_dir(const char *path, char *buf, int cap) {
+    static struct { unsigned long long ino, off; unsigned short len; unsigned char type; char name[1]; } __attribute__((packed)) *d;
+    static char raw[32768] __attribute__((aligned(8)));
+    int fd = (int)sys3(SYS_open, (long)path, 0x10000 /* O_DIRECTORY */, 0), n, o = 0;
+    if (fd < 0) return -1;
+    while ((n = (int)sys3(220 /* SYS_getdents64 */, fd, (long)raw, sizeof raw)) > 0)
+        for (int i = 0; i < n; i += d->len) {
+            d = (void *)(raw + i);
+            int l = slen(d->name), dir = d->type == 4;
+            if (d->type == 0 || d->type == 10) {                 /* unknown, a link: a folder opens as one */
+                char p[1024]; int k = 0, r;
+                for (const char *s = path; *s && k < 700; s++) p[k++] = *s;
+                p[k++] = '/'; for (int q = 0; q < l && k < 1023; q++) p[k++] = d->name[q];
+                p[k] = 0;
+                if ((r = (int)sys3(SYS_open, (long)p, 0x10000, 0)) >= 0) { dir = 1; sys3(SYS_close, r, 0, 0); }
+            }
+            if (o + l + 2 > cap) continue;
+            for (int q = 0; q < l; q++) buf[o++] = d->name[q];
+            if (dir) buf[o++] = '/';
+            buf[o++] = 0;
+        }
+    sys3(SYS_close, fd, 0, 0);
+    return o;
+}
 int port_mkdir(const char *p) { return (int)sys3(39 /* SYS_mkdir */, (long)p, 0755, 0); }
 void port_close(int fd) { sys3(SYS_close, fd, 0, 0); }
 int port_pwrite(int fd, const void *b, int n, long long off) {

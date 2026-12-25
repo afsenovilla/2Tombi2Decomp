@@ -19,6 +19,8 @@
 #include <dlfcn.h>
 #include <pthread.h>
 #endif
+#include <dirent.h>
+#include <sys/stat.h>
 #include "tomba2.h"
 
 static w2c_tomba2 inst;
@@ -190,6 +192,32 @@ u32 w2c_env_port_open(struct w2c_env *e, u32 p) { return open(P(p), O_RDONLY | O
 u32 w2c_env_port_create(struct w2c_env *e, u32 p) { return open(P(p), O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0644); }
 u32 w2c_env_port_open_pipe(struct w2c_env *e, u32 p) { return open(P(p), O_RDWR | O_CREAT | O_TRUNC | O_CLOEXEC, 0644); }
 void w2c_env_port_close(struct w2c_env *e, u32 fd) { close((int)fd); }
+/* the names in a folder (shims/texpack.inc): as in sys_linux_i386.c */
+u32 w2c_env_port_dir(struct w2c_env *e, u32 p, u32 buf, u32 cap) {
+    DIR *d = opendir(P(p));
+    if (!d) return (u32)-1;
+    char *b = P(buf); u32 o = 0;
+    for (struct dirent *f; (f = readdir(d));) {
+        struct stat st;
+        size_t l = strlen(f->d_name);
+        int dir = fstatat(dirfd(d), f->d_name, &st, 0) == 0 && S_ISDIR(st.st_mode);
+        if (o + l + 2 > cap) break;
+        memcpy(b + o, f->d_name, l); o += (u32)l;
+        if (dir) b[o++] = '/';
+        b[o++] = 0;
+    }
+    closedir(d);
+    return o;
+}
+/* memory for shims/texpack.inc: between the module's own and the scratchpad's address; 0: no more */
+u32 w2c_env_port_host_pages(struct w2c_env *e, u32 n) {
+    static u32 next;
+    if (!next) next = (u32)((inst.w2c_memory.size + 0xFFFFu) & ~(u64)0xFFFF);
+    n = (n + 0xFFFFu) & ~0xFFFFu;
+    if (next + (u64)n > 0x1F800000u || mprotect(P(next), n, PROT_READ | PROT_WRITE)) return 0;
+    next += n;
+    return next - n;
+}
 u32 w2c_env_port_mkdir(struct w2c_env *e, u32 p) { return mkdir(P(p), 0755); }
 u32 w2c_env_port_read(struct w2c_env *e, u32 fd, u32 b, u32 n) { return (u32)read((int)fd, P(b), n); }
 u32 w2c_env_port_write(struct w2c_env *e, u32 fd, u32 b, u32 n) { return (u32)write((int)fd, P(b), n); }
