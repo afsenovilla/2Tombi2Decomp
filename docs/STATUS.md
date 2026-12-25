@@ -3,6 +3,15 @@
 Update this file whenever something lands or a task is decided. Newest first.
 The step-by-step plan is docs/ROADMAP.md (tick its boxes as steps land).
 
+## 2026-12-25 (4): internal resolution, filters, rewind, on the PC and Android
+
+`--internal-res 1-4`, `--filter`, `--rewind-mb` and their options in both launchers (docs/PORT.md §0.2.3; `linear` of 0.1.0's settings becomes the
+`smooth` filter). Checked: plain dumps of 6000 frames the same bytes as before at 1x, 2x and 4x; rewind frame-exact
+(PORT.md); the Windows exe under Wine = Linux, `hd_` frames and a rewind included; in the window with the C key (Linux);
+in the Android 10 emulator with the touch button. Not checked: a real phone's speed at 2x and more, a physical controller, a real Windows PC. At 4x the cloud
+container fell to 40 vblanks a second with its software-drawn screen. Not released (`VERSION` still 0.1.0-beta). More launcher languages wait
+for the non-USA versions (the owner, 2026-12-25). Still only in Tombi! 1's: HD textures, 60 fps, cheats / mods, achievements, save editor.
+
 ## 2026-12-25 (3): the launchers, PC and Android on a par
 
 PC: controller mapping, `.zip` / `.7z` / `.chd` discs (`tomba2-unpack`). Both: fast forward while held, notice of a new version

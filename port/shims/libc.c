@@ -89,3 +89,5 @@ int printf(const char *f, VA_PARAMS) {
 }
 int puts(const char *s) { if (port_verbose) { port_puts(s); port_puts("\n"); } return 0; }
 int putchar(int c) { char b[2] = { (char)c, 0 }; if (port_verbose) port_puts(b); return c; }
+
+void port_libc_rw(void) { port_rw_add(&rand_next, sizeof rand_next, 0, 0); }      /* runtime/rewind.c */

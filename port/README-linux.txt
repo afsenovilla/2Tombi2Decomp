@@ -45,6 +45,7 @@ Keyboard              PlayStation
   Return              Start
   Backspace           Select
   Tab (held)          fast forward (up to 3x)
+  C (held)            rewind, if it is on (launcher: Controls)
   F1                  debug menu (only if it is enabled, below)
   F                   window size (2x / 3x)
   F11                 fullscreen on / off
@@ -53,7 +54,7 @@ Keyboard              PlayStation
 
 A game controller (Xbox, PlayStation, Steam Deck and most others) works too: d-pad or left stick, A = Cross, B = Circle,
 X = Square, Y = Triangle, LB / RB = L1 / R1, LT / RT = L2 / R2, Start, Back = Select,
-right stick pressed (R3) and held = fast forward. The keys and the buttons can be changed on the launcher's Controls page.
+right stick pressed (R3) and held = fast forward. Left stick pressed (L3) = rewind, if it is on. The keys and the buttons can be changed on the launcher's Controls page.
 
 New versions
 ------------

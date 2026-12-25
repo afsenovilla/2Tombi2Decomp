@@ -306,11 +306,17 @@ int CdIntToPos(int i, u8 *p) { lba_to_loc(i, p); return (int)p; }
 int CdPosToInt(u8 *p) { return loc_to_lba(p); }
 int port_cd_stats(int *sectors) { *sectors = cd_sectors; return cd_reads; }
 /* the data-ready path: up to 4 sectors per vblank (double speed is 150 sectors/s, 3 per PAL vblank) */
+static int half;                       /* half sectors owed to the XA stream */
+static void cd_rw(void) {
+    PORT_RW(cd_files); PORT_RW(n_cd_files); PORT_RW(cd_next_lba); PORT_RW(cd_pos); PORT_RW(cd_target); PORT_RW(cd_target_pending);
+    PORT_RW(cd_ready_cb); PORT_RW(cd_sync_cb); PORT_RW(cd_read_cb); PORT_RW(cd_data_cb); PORT_RW(cd_mode); PORT_RW(cd_last_com);
+    PORT_RW(cd_filter_file); PORT_RW(cd_filter_chan); PORT_RW(cd_reading); PORT_RW(cd_sector); PORT_RW(cd_result); PORT_RW(cd_sector_off);
+    PORT_RW(half);
+}
 static void cd_vblank(void) {
     if (cd_reading && !cd_ready_cb) {
         /* XA audio streaming: the head moves 150 sectors/s at double speed (75 at single), 2.5 per NTSC vblank;
            the audio sectors of the Setfilter channel are played (shims/audio.c) */
-        static int half;
         half += (cd_mode & 0x80) ? 300 / (port_hz > 0 ? port_hz : 60) : 150 / (port_hz > 0 ? port_hz : 60);
         int n = half / 2; half -= n * 2;
         for (int k = 0; k < n; k++, cd_pos++) {

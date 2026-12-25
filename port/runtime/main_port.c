@@ -118,7 +118,9 @@ static void init_io(void) {
     *(volatile u32 *)0x1F801070u = 0;             /* I_STAT */
 }
 
+char *port_stack_top;                     /* main()'s stack lies below this (threads.c) */
 int port_main(int argc, char **argv) {
+    port_stack_top = (char *)__builtin_frame_address(0);
     const char *exe = 0;   /* 0: MAIN.EXE from the disc image, else game/usa/MAIN.EXE */
     u32 entry_override = 0;
     for (int i = 1; i < argc; i++) {
@@ -157,19 +159,25 @@ int port_main(int argc, char **argv) {
             extern const char *port_viewer_args[16]; extern int port_viewer_args_count;
             if (port_viewer_args_count < 16) port_viewer_args[port_viewer_args_count++] = argv[++i]; else i++;
         }
-        else if ((streq(argv[i], "--renderer") || streq(argv[i], "--fullscreen") || streq(argv[i], "--linear")) &&
-                 (argv[i][2] != 'r' || i + 1 < argc)) {   /* viewer options, also without --viewer-arg */
+        else if (streq(argv[i], "--fullscreen") || streq(argv[i], "--linear") ||
+                 ((streq(argv[i], "--renderer") || streq(argv[i], "--filter")) && i + 1 < argc)) {   /* viewer options, also without --viewer-arg */
             extern const char *port_viewer_args[16]; extern int port_viewer_args_count;
+            int two = streq(argv[i], "--renderer") || streq(argv[i], "--filter");
             if (port_viewer_args_count < 15) {
                 port_viewer_args[port_viewer_args_count++] = argv[i];
-                if (argv[i][2] == 'r') port_viewer_args[port_viewer_args_count++] = argv[i + 1];
+                if (two) port_viewer_args[port_viewer_args_count++] = argv[i + 1];
             }
-            if (argv[i][2] == 'r') i++;
+            i += two;
         }
         else if (streq(argv[i], "--widescreen") && i + 1 < argc) {
             port_ws_pad = port_ws_parse(argv[++i]);
             if (port_ws_pad < 0) port_fatal("--widescreen %s: a shape such as 16:9 or 2560x1080", argv[i]);
         }
+        else if (streq(argv[i], "--internal-res") && i + 1 < argc) {     /* 1..4 (shims/gpu_hd.inc) */
+            extern int port_internal_res; int n = atoi_(argv[++i]);
+            port_internal_res = n < 1 ? 1 : n > 4 ? 4 : n;
+        }
+        else if (streq(argv[i], "--rewind-mb") && i + 1 < argc) { extern int port_rewind_mb; port_rewind_mb = atoi_(argv[++i]); }
         else if (streq(argv[i], "--rumble") && i + 1 < argc) { extern int port_rumble_pct; port_rumble_pct = atoi_(argv[++i]); if (port_rumble_pct > 200) port_rumble_pct = 200; }
         else if (streq(argv[i], "--no-interp")) port_interp = 0;
         else if (streq(argv[i], "--interp") && i + 1 < argc) {
@@ -195,7 +203,7 @@ int port_main(int argc, char **argv) {
         else if (streq(argv[i], "-v")) port_verbose++;
         else {
             port_printf("usage: %s [--disc IMAGE.bin|.cue|.iso] [--exe MAIN.EXE] [--data DIR] [--no-verify] [--save-dir DIR] [--frames N] [--dump-frames DIR] [--dump-every N] [--dump-vram]\n"
-                        "       [--window [--viewer PATH] [--viewer-arg ARG]... [--renderer direct3d|direct3d11|opengl|software] [--fullscreen] [--linear]] [--widescreen 16:9] [--rumble 0-200]\n"
+                        "       [--window [--viewer PATH] [--viewer-arg ARG]... [--renderer direct3d|direct3d11|opengl|software] [--fullscreen] [--linear | --filter sharp|smooth|scanlines|aperture|tv]] [--widescreen 16:9] [--internal-res 1-4] [--rewind-mb 0-64] [--rumble 0-200]\n"
                         "         (SDL2 window: the tomba2-view process; paced)\n"
                         "       [--realtime] [--hz 50|60] [--trace-cd] [--no-interp] [--interp ADDR] [--trace-interp]\n"
                         "       [--entry ADDR] [--pad-script FRAME:BUTTONS[:LEN[xCOUNT/PERIOD]],...] [--autostart N] [-v]\n"

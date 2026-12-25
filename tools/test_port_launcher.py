@@ -75,13 +75,22 @@ def main():
     s = P.load_settings(TMP)
     assert (s["disc"], s["options"], s["debug_menu"], s["scale"]) == (good, "-v", True, 3)
     assert s["shape"] == "auto" and P.picture_shape("4:3") == ""
-    cmd = P.build_command(dict(s, shape="16:9", fullscreen=True, linear=True, renderer="software", noclip=True,
+    cmd = P.build_command(dict(s, shape="16:9", fullscreen=True, filter="tv", res=3, rewind=True, renderer="software", noclip=True,
                                keys=dict(P.DEFAULT_KEYS, cross="Space"), pad=dict(P.DEFAULT_PAD, cross="b;y", circle="")), "S")
-    assert cmd[1:] == ["--disc", good, "--window", "--save-dir", "S", "--widescreen", "16:9", "--fullscreen", "--renderer", "software", "--linear",
+    assert cmd[1:] == ["--disc", good, "--window", "--save-dir", "S", "--widescreen", "16:9", "--fullscreen", "--renderer", "software", "--filter", "tv",
+                       "--internal-res", "3", "--rewind-mb", "64",
                        "--viewer-arg", "--scale", "--viewer-arg", "3", "--viewer-arg", "--keys", "--viewer-arg", "cross=Space",
                        "--viewer-arg", "--pad-map", "--viewer-arg", "cross=b;y,circle=",
                        "--debug-menu", "--noclip", "-v"]
     assert set(P.TEXT["en"]) == set(P.TEXT["es"])
+
+    # the settings of 0.1.0: "linear" was the only filter; a value from elsewhere keeps the default
+    os.makedirs(j("old"))
+    for old, new in (({"linear": True}, ("smooth", 1)), ({"linear": True, "filter": "tv", "res": 9}, ("tv", 4)), ({"filter": "x"}, ("sharp", 1))):
+        with open(j("old/tomba2-launcher.json"), "w") as f:
+            json.dump(old, f)
+        s2 = P.load_settings(j("old"))
+        assert (s2["filter"], s2["res"]) == new
 
     # compressed discs: a .zip here (.7z and .chd are tomba2-unpack's); damaged, without an image, of another kind
     P.MIN_IMAGE = 1000

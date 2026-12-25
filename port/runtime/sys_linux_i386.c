@@ -39,6 +39,11 @@ static long sys6(long n, long a, long b, long c, long d, long e, long f) {
                      : "=a"(r) : "a"(n), "b"(a), "c"(b), "d"(c), "S"(d), "D"(e), "g"(f) : "memory");
     return r;
 }
+/* runtime/rewind.c */
+void *port_pages(unsigned n) {
+    long r = sys6(SYS_mmap2, 0, n, 3, 0x4022 /* MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE */, -1, 0);
+    return r < 0 && r > -4096 ? (void *)0 : (void *)r;
+}
 
 void port_exit(int code) { for (;;) sys3(SYS_exit_group, code, 0, 0); }
 

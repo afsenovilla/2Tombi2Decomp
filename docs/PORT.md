@@ -255,6 +255,36 @@ The same on the PC and Android:
 - **New versions**: at start the launchers ask the GitHub API for the list of releases (pre-releases count), and show a link when one
   is newer than `VERSION`. No answer, no notice; there is a box to turn it off. It never downloads by itself.
 
+### 0.2.3 Internal resolution, filters, rewind (2026-12-25)
+
+The same on the PC and Android (launchers: Graphics; Controls > Rewind). All three are off by default, and off means the old path:
+the plain frame dumps are the same bytes with and without them.
+
+- **`--internal-res N`** (1..4, `shims/gpu_hd.inc`): the software GPU draws the two frame buffers (VRAM x 0..319 and the widescreen
+  side columns) a second time at N x N. VRAM stays the console's and every texture, CLUT and read-back comes from it, so the
+  game cannot tell. Polygons: the same fill rule on N x coordinates; a value is sampled at the middle of its VRAM pixel and kept
+  within the corners' range, so 1:1 sprites show whole texels, mirrored ones too, and nothing bleeds in from the next texture. Sprites and
+  lines: the same pixels, larger. What reaches the frame buffer without drawing (LoadImage, copies from elsewhere) is enlarged.
+  Movies and screens of another width go to the window at 1x. The vertices are still the GTE's whole pixels: cleaner edges and textures, not
+  smoother movement. `--dump-frames` adds `hd_NNNNNN.png`. A picture shown again is not sent again (a header of 0 x 0,
+  `runtime/window.c`). Cost here (one core of the cloud container, A00's opening): about 2.4 ms a vblank at 1x, 8 to 11 ms at 4x.
+- **`--filter sharp|smooth|scanlines|aperture|tv`** (`tomba2_view.c`; `smooth` = the old `--linear`): the tube looks are one
+  mask of the window's own pixels multiplied over the scaled picture, which is first added to itself for the light the mask takes. Plain SDL
+  drawing, no shaders: the same with every render driver. Under two window pixels a line the gaps between lines are left out.
+- **`--rewind-mb N`** (`runtime/rewind.c`, after Tombi-Decomp's; 0 = off, 64 at most): while bit 2 of the pad word is held (PC:
+  C / L3; Android: L3 / the touch button with two arrows to the left; `--pad-script F:rewind:LEN`) the game goes back one vblank per vblank, silent.
+  A state (13.7 MB in 95 regions; 15.2 with widescreen) is compared with the one before in 256-byte blocks and the differences go to
+  a ring: about 17 to 20 KB a vblank in A00's opening, so 64 MB hold about a minute. A new variable of the port that the game's
+  future depends on must be added to its file's `port_*_rw`. The threads' stacks are part of it: Tomba! 2's main() is
+  interpreted and its registers live on the native stack, so the work is done on a stack of its own with every thread
+  parked (`threads.c port_rw_run`; the wasm build copies the host's native stacks too, `port_host_ctx_save`). `port_frame` never goes
+  back, what VSync tells the game does. Not while a card file is open; what was saved stays saved. The
+  `--internal-res` buffer has no history: while going back the picture is the console's. The history is asked of the system (`port_pages`): as arrays it pushed
+  the Windows image over 0x1F800000 and the game did not start.
+- **How rewind is checked**: a run that goes back L vblanks from S must afterwards show, frame by frame, what a run without it
+  showed 2L - 1 vblanks earlier (the same script). Exact: A00's opening, 500 vblanks back over New Game's load and into the area again,
+  with `--internal-res 2 --widescreen 16:9`, and in the wasm build.
+
 ### 0.3 Stage 4 (2026-11-28): the user's first real-Windows run
 
 The user's report: "it starts, but it is full of graphical errors, and it does not save the game"; their

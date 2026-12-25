@@ -28,7 +28,7 @@ int port_autostart;
 int port_demo_takeover;        /* --demo-takeover F (test hook, see port_pad_vblank) */            /* headless test input: tap Start (and Cross) every autostart frames */
 
 /* --pad-script "FRAME:BUTTONS[:LEN[xCOUNT/PERIOD]],...": hold BUTTONS (names joined by '+': start select up down
-   left right cross circle square triangle l1 r1 l2 r2, turbo = fast forward, or a hex mask) from vblank FRAME for LEN vblanks (default
+   left right cross circle square triangle l1 r1 l2 r2, turbo = fast forward, rewind = go back in time, or a hex mask) from vblank FRAME for LEN vblanks (default
    4); with xCOUNT/PERIOD the press repeats COUNT times, every PERIOD vblanks. */
 #define MAX_SCRIPT 64
 static struct { int frame, len, count, period; u16 mask; } script[MAX_SCRIPT];
@@ -37,7 +37,7 @@ void port_pad_script_reset(void) { n_script = 0; port_autostart = 0; }   /* befo
 static const struct { const char *n; u16 m; } pad_names[] = {
     {"select", 0x0001}, {"start", 0x0008}, {"up", 0x0010}, {"right", 0x0020}, {"down", 0x0040}, {"left", 0x0080},
     {"l2", 0x0100}, {"r2", 0x0200}, {"l1", 0x0400}, {"r1", 0x0800}, {"triangle", 0x1000}, {"circle", 0x2000},
-    {"cross", 0x4000}, {"square", 0x8000}, {"turbo", 0x0002}, {0, 0}};
+    {"cross", 0x4000}, {"square", 0x8000}, {"turbo", 0x0002}, {"rewind", 0x0004}, {0, 0}};
 static int num(const char **p, int base) {
     int v = 0;
     for (;;) {
@@ -93,7 +93,8 @@ void port_pad_vblank(void) {
         port_turbo ^= 1;
         port_printf("[port] frame %d: fast forward %s\n", port_frame, port_turbo ? "on" : "off");
     }
-    port_pad_buttons[0] &= ~2;
+    { extern int port_rewind_held; port_rewind_held = (port_pad_buttons[0] >> 2) & 1; }      /* runtime/rewind.c */
+    port_pad_buttons[0] &= ~6;
     if (port_autostart && port_frame % port_autostart < 4)
         port_pad_buttons[0] = (port_frame / port_autostart) & 1 ? 0x4000 : 0x0008;
     else if (port_autostart)
@@ -145,3 +146,4 @@ int PadSetAct(int port, u8 *data, int len) {
 int PadSetActAlign(int port, u8 *data) { return 1; }
 int PadSetMainMode(int port, int offs, int lock) { return 1; }
 int PadChkMtap(void) { return 0; }
+void port_pad_rw(void) { PORT_RW(buf); PORT_RW(started); PORT_RW(act_data); }      /* runtime/rewind.c */

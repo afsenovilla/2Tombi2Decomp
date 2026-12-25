@@ -948,7 +948,9 @@ struct-member form of a cast access, regswap `member` toggles every one)
 - Releases: docs/PORT.md §0.10 (VERSION, packages, `tools/scan_game_data.py`, `.github/workflows/release.yml`); published files never
   hold a picture of the game; a new `VERSION` on master publishes, so it waits for the owner's yes. PyInstaller launchers need the hidden imports of the workflow (HID).
 - Launcher features go into both launchers (PC `tools/port_launcher.py`, Android `LauncherActivity`) in English and Spanish
-  (docs/PORT.md §0.2.2). The pad word between viewer and game has the free bits 1 (fast forward) and 2.
+  (docs/PORT.md §0.2.2). The pad word between viewer and game has two bits that are no button: 1 (fast forward) and 2 (rewind).
+  A variable of port/ that the game's future depends on goes into its file's `port_*_rw` list, or rewind forgets it (§0.2.3).
+  Large static arrays in port/: the Windows image starts at 0x10000000 and must end below 0x1F800000 (142 MB used); ask `port_pages` instead.
 - Launcher fonts (PC and Android): `port/fonts` (Chewy, Grandstander; free, with their licences). New text on a launcher uses
   them (`Look.text` / `Look.fonts` in Java, the app font in Qt); they have no □ △ ○ ✕, those fall back to the system's.
 - PC launcher (2026-12-23, docs/PORT.md §0.2.1): `tools/port_launcher.py` + `tools/launcher_look.py` (Qt, adapted from

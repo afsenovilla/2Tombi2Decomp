@@ -70,7 +70,14 @@ final class Text {
         t("c.shape", "Shape", "Forma"); t("shape.auto", "My screen's", "La de mi pantalla");
         t("l.shapehint", "A wider picture shows more of the scene on both sides; nothing is stretched. The menus and the videos stay 4:3.",
                 "Con una imagen más ancha se ve más escenario por los lados, sin estirar nada. Los menús y los vídeos siguen en 4:3.");
-        t("c.pixels", "Pixels", "Píxeles"); t("f.sharp", "Sharp", "Nítidos"); t("f.smooth", "Smooth", "Suavizados");
+        t("c.filter", "Filter", "Filtro"); t("f.sharp", "Sharp", "Nítido"); t("f.smooth", "Smooth", "Suave"); t("f.scanlines", "Scan lines", "Líneas de tele");
+        t("f.aperture", "Colour grille", "Rejilla de color"); t("f.tv", "Old TV", "Tele antigua");
+        t("c.res", "Resolution", "Resolución");
+        t("l.reshint", "The 3D is drawn in more detail: 4x is 960 lines. It needs a fast phone and more battery: if the game slows down, lower it.",
+                "El 3D se dibuja con más detalle: 4x son 960 líneas. Necesita un móvil rápido y gasta más batería: si el juego va lento, bájala.");
+        t("c.rewind", "Rewind", "Rebobinar"); t("on", "On", "Sí");
+        t("l.rewindhint", "Go back in time while you hold a button: on the screen, or on the controller. About a minute at most. What you have saved on the memory card stays saved.",
+                "Vuelve atrás en el tiempo mientras mantienes un botón, en la pantalla o en el mando. Un minuto como mucho. Lo que hayas guardado en la tarjeta de memoria sigue guardado.");
         t("c.touch", "Touch controls", "Controles táctiles"); t("touch.auto", "Without a controller", "Sin mando"); t("touch.on", "Always", "Siempre"); t("touch.off", "Never", "Nunca");
         t("l.style", "Style", "Estilo"); t("style.0", "Grey", "Grises"); t("style.1", "Outline", "Contorno"); t("style.2", "Parchment", "Pergamino"); t("style.3", "Round", "Redondo");
         t("l.alpha", "Opacity", "Opacidad"); t("l.size", "Size", "Tamaño"); t("b.move", "Move them…", "Moverlos…");
@@ -86,7 +93,7 @@ final class Text {
         t("c.log", "Last lines of the log", "Últimas líneas del registro"); t("b.copylog", "Copy log", "Copiar registro"); t("b.share", "Share…", "Compartir…"); t("s.copied", "Log copied.", "Registro copiado.");
         t("btn.up", "Up", "Arriba"); t("btn.down", "Down", "Abajo"); t("btn.left", "Left", "Izquierda"); t("btn.right", "Right", "Derecha"); t("btn.cross", "Cross", "Cruz");
         t("btn.circle", "Circle", "Círculo"); t("btn.square", "Square", "Cuadrado"); t("btn.triangle", "Triangle", "Triángulo"); t("btn.start", "Start", "Start"); t("btn.select", "Select", "Select");
-        t("btn.turbo", "Fast forward (hold)", "Avance rápido (mantener)"); t("btn.l1", "L1", "L1"); t("btn.r1", "R1", "R1"); t("btn.l2", "L2", "L2"); t("btn.r2", "R2", "R2");
+        t("btn.turbo", "Fast forward (hold)", "Avance rápido (mantener)"); t("btn.rewind", "Rewind (hold)", "Rebobinar (mantener)"); t("btn.l1", "L1", "L1"); t("btn.r1", "R1", "R1"); t("btn.l2", "L2", "L2"); t("btn.r2", "R2", "R2");
         t("q.quit", "Back to the launcher?", "¿Volver al launcher?"); t("q.quit2", "The game is not saved.", "La partida no se guarda.");
         t("edit.hint", "Drag the controls to where you want them", "Arrastra los controles a donde los quieras"); t("edit.reset", "Reset", "Restablecer"); t("edit.done", "Done", "Hecho");
     }

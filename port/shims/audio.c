@@ -143,6 +143,7 @@ static int turbo_squeeze(s16 (*out)[2], int n) {
     return m;
 }
 void port_audio_vblank(void) {
+    extern int port_rewind_active;
     int n = 44100 / (port_hz > 0 ? port_hz : 60);
     static s16 out[44100 / 50 + 8][2], sfx[44100 / 50 + 8][2];
     port_sound_mix(&sfx[0][0], n);        /* always: the game reads the voices' state (SpuGetAllKeysStatus, SsIsEos) */
@@ -169,6 +170,7 @@ void port_audio_vblank(void) {
             frac += step;
             q_r += frac >> 16; frac &= 0xFFFF;
         }
+        if (port_rewind_active) { out[i][0] = out[i][1] = 0; continue; }      /* going back is silent */
         out[i][0] = (s16)clamp16(((l * vl) >> 15) + sfx[i][0]);
         out[i][1] = (s16)clamp16(((r * vr) >> 15) + sfx[i][1]);
     }
@@ -185,6 +187,10 @@ void port_audio_vblank(void) {
         int m = turbo_squeeze(out, n);
         if (port_write_all(audio_fd, out, m * 4) != m * 4) audio_fd = -1;
     }
+}
+void port_audio_rw(void) {                  /* runtime/rewind.c */
+    PORT_RW(q); PORT_RW(q_r); PORT_RW(q_w); PORT_RW(hist); PORT_RW(port_xa_mute); PORT_RW(cd_mix); PORT_RW(cd_vol_l); PORT_RW(cd_vol_r);
+    PORT_RW(xa_playing); PORT_RW(xa_idle); PORT_RW(frac);
 }
 void port_audio_quit(void) {
     if (xa_sectors) port_printf("[port] audio: %lu XA sectors decoded, the XA queue ran dry %lu times while streaming\n",

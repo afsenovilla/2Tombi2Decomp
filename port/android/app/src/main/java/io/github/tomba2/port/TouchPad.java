@@ -21,7 +21,7 @@ import android.view.View;
  */
 final class TouchPad extends View {
     static final int SELECT = 0x1, START = 0x8, UP = 0x10, RIGHT = 0x20, DOWN = 0x40, LEFT = 0x80,
-            L2 = 0x100, R2 = 0x200, L1 = 0x400, R1 = 0x800, TRIANGLE = 0x1000, CIRCLE = 0x2000, CROSS = 0x4000, SQUARE = 0x8000, TURBO = 0x2;
+            L2 = 0x100, R2 = 0x200, L1 = 0x400, R1 = 0x800, TRIANGLE = 0x1000, CIRCLE = 0x2000, CROSS = 0x4000, SQUARE = 0x8000, TURBO = 0x2, REWIND = 0x4;
     static final int DPAD_BITS = UP | RIGHT | DOWN | LEFT;
 
     interface Listener { void changed(int bits); }
@@ -35,9 +35,10 @@ final class TouchPad extends View {
     /* face buttons: triangle (up), circle (right), cross (down), square (left) */
     private final float[] fx = new float[4], fy = new float[4];
     private static final int[] FACE = {TRIANGLE, CIRCLE, CROSS, SQUARE};
-    /* the rectangle buttons: L1 L2 R1 R2 SELECT START, fast forward (drawn as two arrows) */
-    private static final int[] RECT_BITS = {L1, L2, R2, R1, SELECT, START, TURBO};
-    private static final String[] RECT_LABELS = {"L1", "L2", "R2", "R1", "SELECT", "START", ""};
+    /* the rectangle buttons: L1 L2 R1 R2 SELECT START, fast forward and rewind (drawn as two arrows) */
+    private static final int[] RECT_BITS = {L1, L2, R2, R1, SELECT, START, TURBO, REWIND};
+    private static final String[] RECT_LABELS = {"L1", "L2", "R2", "R1", "SELECT", "START", "", ""};
+    private boolean rewind;                       // its button is there only when the launcher's option is on
     private final RectF[] rects = new RectF[RECT_BITS.length];
 
     // ---- fingers ----
@@ -63,6 +64,8 @@ final class TouchPad extends View {
         setHapticFeedbackEnabled(true);
     }
 
+    void setRewind(boolean on) { rewind = on; invalidate(); }
+    private boolean shown(int i) { return RECT_BITS[i] != REWIND || rewind; }
     void setListener(Listener l) { listener = l; }
     void setStyle(int s) { style = s; invalidate(); }
     /** 0..1: how much of the controls shows (the pressed ones a bit more) */
@@ -81,10 +84,10 @@ final class TouchPad extends View {
         layout(w, h);
     }
 
-    /* the seven groups the player can move (launcher: "Move the touch controls", TouchEditActivity): the d-pad, the face
-       buttons, L1 + L2, R2 + R1, Select, Start, fast forward.  Their offsets from the default place, in units of u (a hundredth of the
+    /* the eight groups the player can move (launcher: "Move the touch controls", TouchEditActivity): the d-pad, the face
+       buttons, L1 + L2, R2 + R1, Select, Start, fast forward, rewind.  Their offsets from the default place, in units of u (a hundredth of the
        screen's short side, so a layout fits any screen), and the size of everything (1 = 100 %). */
-    static final int GROUPS = 7;
+    static final int GROUPS = 8;
     private final float[] offX = new float[GROUPS], offY = new float[GROUPS];
     private float size = 1f;
     private int lastW, lastH;
@@ -131,7 +134,8 @@ final class TouchPad extends View {
         gx[4] = gx[2]; gy[4] = H - ph / 2 - 2.5f * u;              // Select under L1 / L2, Start under R2 / R1, on the bottom edge
         gx[5] = gx[3]; gy[5] = gy[4];
         gx[6] = gx[4] + pw / 2 + gap + fw / 2; gy[6] = gy[4];      // fast forward beside Select
-        float[] hw = {dR, fOff + fR, sw + gap / 2, sw + gap / 2, pw / 2, pw / 2, fw / 2}, hh = {dR, fOff + fR, sh / 2, sh / 2, ph / 2, ph / 2, ph / 2};
+        gx[7] = gx[5] - pw / 2 - gap - fw / 2; gy[7] = gy[4];      // rewind beside Start
+        float[] hw = {dR, fOff + fR, sw + gap / 2, sw + gap / 2, pw / 2, pw / 2, fw / 2, fw / 2}, hh = {dR, fOff + fR, sh / 2, sh / 2, ph / 2, ph / 2, ph / 2, ph / 2};
         for (int g = 0; g < GROUPS; g++) {   // moved by the player, kept whole on the screen
             gx[g] = Math.max(hw[g], Math.min(W - hw[g], gx[g] + offX[g] * u));
             gy[g] = Math.max(hh[g], Math.min(H - hh[g], gy[g] + offY[g] * u));
@@ -148,7 +152,7 @@ final class TouchPad extends View {
         rects[3].set(gx[3] + gap / 2, gy[3] - sh / 2, gx[3] + gap / 2 + sw, gy[3] + sh / 2);   // R1
         rects[4].set(gx[4] - pw / 2, gy[4] - ph / 2, gx[4] + pw / 2, gy[4] + ph / 2);          // SELECT
         rects[5].set(gx[5] - pw / 2, gy[5] - ph / 2, gx[5] + pw / 2, gy[5] + ph / 2);          // START
-        rects[6].set(gx[6] - fw / 2, gy[6] - ph / 2, gx[6] + fw / 2, gy[6] + ph / 2);
+        for (int i = 6; i < 8; i++) rects[i].set(gx[i] - fw / 2, gy[i] - ph / 2, gx[i] + fw / 2, gy[i] + ph / 2);
     }
 
     // ---- moving the groups (TouchEditActivity) ----
@@ -251,6 +255,7 @@ final class TouchPad extends View {
         float pad = 2.5f * u;
         for (int i = 0; i < rects.length; i++) {
             RectF r = rects[i];
+            if (!shown(i)) continue;
             if (x >= r.left - pad && x <= r.right + pad && y >= r.top - pad && y <= r.bottom + pad) return 2 + i;
         }
         if (dist(x, y, dcx, dcy) < dR * 1.45f) return 0;
@@ -334,6 +339,7 @@ final class TouchPad extends View {
         for (int i = 0; i < 4; i++) { boolean on = (bits & FACE[i]) != 0; fade = anyFace && !on ? FADE : 1f; drawFace(c, i, on); }
         boolean anyShoulder = (bits & (L1 | L2 | R1 | R2)) != 0, anyMid = (bits & (SELECT | START)) != 0;
         for (int i = 0; i < rects.length; i++) {
+            if (!shown(i)) continue;
             boolean on = (bits & RECT_BITS[i]) != 0;
             fade = !on && (i < 4 ? anyShoulder : i < 6 && anyMid) ? FADE : 1f;
             drawRect(c, i, on);
@@ -470,12 +476,12 @@ final class TouchPad extends View {
         text.setTextSize(small ? 2.9f * u : 3.8f * u);
         text.setColor(style == 2 ? a(on ? Look.EDGE : Look.PARCHMENT, 1.3f)
                 : a(on && style != 1 ? 0xff1a1a1a : 0xffffffff, 1.2f));
-        if (RECT_BITS[i] == TURBO) {
-            float h = r.height() * 0.24f, x = r.centerX();
+        if (i >= 6) {
+            float h = r.height() * 0.24f, x = r.centerX(), w = RECT_BITS[i] == TURBO ? h * 1.7f : -h * 1.7f;
             path.reset();
             for (int k = -1; k <= 0; k++) {
-                float x0 = x + k * h * 1.7f;
-                path.moveTo(x0, r.centerY() - h); path.lineTo(x0 + h * 1.7f, r.centerY()); path.lineTo(x0, r.centerY() + h); path.close();
+                float x0 = x + k * w;
+                path.moveTo(x0, r.centerY() - h); path.lineTo(x0 + w, r.centerY()); path.lineTo(x0, r.centerY() + h); path.close();
             }
             fill.setColor(text.getColor());
             c.drawPath(path, fill);

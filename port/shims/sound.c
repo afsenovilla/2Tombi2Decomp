@@ -473,3 +473,7 @@ void port_sound_mix(s16 *out, int n) {
         out += 2 * k; n -= k; seq_left -= k;
     }
 }
+void port_sound_rw(void) {                   /* runtime/rewind.c */
+    PORT_RW(spu_ram); PORT_RW(spu_xfer_addr); PORT_RW(voices); PORT_RW(voice_clock); PORT_RW(vabs); PORT_RW(vab_store); PORT_RW(spu_next);
+    PORT_RW(seqs); PORT_RW(master_l); PORT_RW(master_r); PORT_RW(seq_left); PORT_RW(seq_frac);
+}

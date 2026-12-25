@@ -99,7 +99,7 @@ __asm__(".text\n.globl port_w2c_switch\n.type port_w2c_switch,@function\nport_w2
 #ifndef CTX_SP
 #define CTX_SP 0             /* where in it the saved sp points */
 #endif
-#define NCTX 17                          /* runtime/threads.c: the main thread + MAX_TH */
+#define NCTX 18                          /* runtime/threads.c: the main thread + MAX_TH, and rewind's own */
 #define NATIVE_STACK ((size_t)8 << 20)
 #define MAIN_STACK ((size_t)64 << 20)
 static struct { void *sp, *stack; u32 ssp; } ctx[NCTX];
@@ -121,6 +121,29 @@ void w2c_env_port_host_switch(struct w2c_env *e, u32 from, u32 to, u32 top) {
     }
     *ssp = ctx[to].ssp;
     port_w2c_switch(&ctx[from].sp, ctx[to].sp);
+}
+
+/* rewind (runtime/threads.c): the parked threads' native stacks, each copied to the end of its slot of `cap` bytes */
+static char *main_top;
+static char *stack_top(int i) { return i ? (char *)ctx[i].stack + NATIVE_STACK : main_top; }
+u32 w2c_env_port_host_ctx_save(struct w2c_env *e, u32 info, u32 bufs, u32 cap) {
+    for (u32 i = 0; i < NCTX - 1; i++) {
+        uint64_t sp = (uintptr_t)ctx[i].sp;
+        size_t n = !ctx[i].sp || (i && !ctx[i].stack) ? 0 : (size_t)(stack_top((int)i) - (char *)ctx[i].sp);
+        if (n > cap) return 0;
+        u32 o[4] = { ctx[i].ssp, (u32)n, (u32)sp, (u32)(sp >> 32) };
+        memcpy(P(info + i * 16), o, 16);
+        if (n) memcpy(P(bufs + (i + 1) * cap - (u32)n), ctx[i].sp, n);
+    }
+    return 1;
+}
+void w2c_env_port_host_ctx_load(struct w2c_env *e, u32 info, u32 bufs, u32 cap) {
+    for (u32 i = 0; i < NCTX - 1; i++) {
+        u32 o[4];
+        memcpy(o, P(info + i * 16), 16);
+        ctx[i].ssp = o[0]; ctx[i].sp = (void *)(uintptr_t)((uint64_t)o[3] << 32 | o[2]);
+        if (o[1]) memcpy(ctx[i].sp, P(bufs + (i + 1) * cap - o[1]), o[1]);
+    }
 }
 
 /* ------------------------------------------------------------------------------------------- memory */
@@ -288,7 +311,8 @@ __attribute__((visibility("default"))) int port_main(int argc, char **argv) {
         if (n > (size_t)(end - o)) break;
         memcpy(o, argv[g_argc], n); o += n;
     }
-    port_w2c_call_on_stack(start_h, 0, (char *)stack_pages(MAIN_STACK) + MAIN_STACK);
+    main_top = (char *)stack_pages(MAIN_STACK) + MAIN_STACK;
+    port_w2c_call_on_stack(start_h, 0, main_top);
     return g_result;
 }
 #ifndef __ANDROID__

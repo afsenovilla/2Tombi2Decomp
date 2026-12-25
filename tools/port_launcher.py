@@ -41,17 +41,18 @@ CARDS = ("tomba2_mc0.mcd", "tomba2_mc1.mcd")               # port/shims/card.c
 LANGS = {"en": "English", "es": "Español"}
 RENDERERS = ["", "direct3d11", "direct3d12", "direct3d", "opengl", "software"] if os.name == "nt" else ["", "opengl", "software"]
 BUTTONS = ["up", "down", "left", "right", "cross", "circle", "square", "triangle",
-           "l1", "r1", "l2", "r2", "start", "select", "turbo"]
+           "l1", "r1", "l2", "r2", "start", "select", "turbo", "rewind"]
 DEFAULT_KEYS = {"up": "Up", "down": "Down", "left": "Left", "right": "Right", "cross": "X", "circle": "D", "square": "Z",
-                "triangle": "S", "l1": "Q", "r1": "W", "l2": "A", "r2": "E", "start": "Return", "select": "Backspace", "turbo": "Tab"}
+                "triangle": "S", "l1": "Q", "r1": "W", "l2": "A", "r2": "E", "start": "Return", "select": "Backspace", "turbo": "Tab", "rewind": "C"}
 # the controller, in SDL's names (port/tools/view/tomba2_view.c default_pad); ";" between several, "" = none
 DEFAULT_PAD = {"up": "dpup;lefty-", "down": "dpdown;lefty+", "left": "dpleft;leftx-", "right": "dpright;leftx+", "cross": "a",
                "circle": "b", "square": "x", "triangle": "y", "l1": "leftshoulder", "r1": "rightshoulder", "l2": "lefttrigger+",
-               "r2": "righttrigger+", "start": "start", "select": "back", "turbo": "rightstick"}
+               "r2": "righttrigger+", "start": "start", "select": "back", "turbo": "rightstick", "rewind": "leftstick"}
 PAD_NAMES = {"leftshoulder": "LB", "rightshoulder": "RB", "lefttrigger+": "LT", "righttrigger+": "RT", "leftstick": "L3",
              "rightstick": "R3", "start": "Start", "back": "Back", "guide": "Guide"}
 DEFAULTS = {"language": "en", "disc": "", "save_dir": "", "scale": 3, "fullscreen": False, "shape": "auto", "renderer": "",
-            "linear": False, "debug_menu": False, "noclip": False, "options": "", "keys": DEFAULT_KEYS, "pad": DEFAULT_PAD, "updates": True}
+            "res": 1, "filter": "sharp", "rewind": False, "debug_menu": False, "noclip": False, "options": "", "keys": DEFAULT_KEYS, "pad": DEFAULT_PAD, "updates": True}
+FILTERS = ["sharp", "smooth", "scanlines", "aperture", "tv"]        # tomba2_view.c --filter
 SHAPES = ["auto", "4:3", "16:9", "16:10", "21:9"]
 RELEASES = "https://api.github.com/repos/afsenovilla/2Tombi2Decomp/releases?per_page=20"
 MIN_IMAGE = 64 << 20                                       # smaller files of an archive are not the disc
@@ -98,7 +99,10 @@ TEXT = {
         "c.window": "Window", "l.scale": "Window size", "l.fullscreen": "Fullscreen (F11 in the game)",
         "c.picture": "Picture", "l.renderer": "Renderer", "r.auto": "Automatic", "r.software": "Software (slower)",
         "l.renderhint": "Change it only if the picture looks wrong or the game window does not open.",
-        "l.filter": "Pixels", "f.sharp": "Sharp", "f.smooth": "Smooth",
+        "l.filter": "Filter", "f.sharp": "Sharp", "f.smooth": "Smooth", "f.scanlines": "Scan lines", "f.aperture": "Colour grille", "f.tv": "Old TV",
+        "l.res": "Resolution", "l.reshint": "The 3D is drawn in more detail: 4x is 960 lines. It needs a faster computer: if the game slows down, lower it.",
+        "c.rewind": "Rewind", "l.rewind": "Go back in time while I hold a button",
+        "l.rewindhint": "About a minute at most. What you have saved on the memory card stays saved. Choose the key and the button below.",
         "c.keyboard": "Keyboard", "l.keys": "Click a key, then press the new one. Esc cancels.",
         "press": "Press a key…", "b.restore": "Restore defaults", "clash": "{0} is used by: {1}",
         "c.fixed": "Other keys in the game window", "l.fixed": "F: window size · F11: fullscreen · F12: screenshot · F1: debug menu (if it is on) · Esc: quit",
@@ -106,7 +110,7 @@ TEXT = {
         "c.pad": "Controller", "l.pad": "Xbox, PlayStation and most other controllers work. The letters are those of an Xbox one. "
         "To change a button, click it here and press the new one on the controller. Esc cancels.",
         "presspad": "Press a button…", "nopad": "No controller found: connect it and try again.", "nopadprog": "This needs the game's window program, which is missing: {0}",
-        "unbound": "(none)", "pad.dpad": "D-pad {0}", "pad.left": "Stick {0}", "pad.right": "Right stick {0}", "btn.turbo": "Fast forward (hold)",
+        "unbound": "(none)", "pad.dpad": "D-pad {0}", "pad.left": "Stick {0}", "pad.right": "Right stick {0}", "btn.turbo": "Fast forward (hold)", "btn.rewind": "Rewind (hold)",
         "c.debug": "Debug menu", "l.debug": "Enable the debug menu",
         "l.debughint": "In the game, Select + L1 + R1 or F1 opens it: walk through walls, fly, infinite vitality, maximum AP, "
         "warp to any area, position overlay and game speed. A warp skips the story, so an area may not behave as in a real playthrough: "
@@ -158,7 +162,10 @@ TEXT = {
         "c.window": "Ventana", "l.scale": "Tamaño de la ventana", "l.fullscreen": "Pantalla completa (F11 en el juego)",
         "c.picture": "Imagen", "l.renderer": "Dibujado", "r.auto": "Automático", "r.software": "Software (más lento)",
         "l.renderhint": "Cámbialo solo si la imagen se ve mal o no se abre la ventana del juego.",
-        "l.filter": "Píxeles", "f.sharp": "Nítidos", "f.smooth": "Suavizados",
+        "l.filter": "Filtro", "f.sharp": "Nítido", "f.smooth": "Suave", "f.scanlines": "Líneas de tele", "f.aperture": "Rejilla de color", "f.tv": "Tele antigua",
+        "l.res": "Resolución", "l.reshint": "El 3D se dibuja con más detalle: 4x son 960 líneas. Necesita un ordenador más rápido: si el juego va lento, bájala.",
+        "c.rewind": "Rebobinar", "l.rewind": "Volver atrás en el tiempo mientras mantengo un botón",
+        "l.rewindhint": "Un minuto como mucho. Lo que hayas guardado en la tarjeta de memoria sigue guardado. Elige la tecla y el botón aquí debajo.",
         "c.keyboard": "Teclado", "l.keys": "Pulsa una tecla de la lista y luego la nueva. Esc cancela.",
         "press": "Pulsa una tecla…", "b.restore": "Valores por defecto", "clash": "{0} se usa en: {1}",
         "c.fixed": "Otras teclas de la ventana del juego", "l.fixed": "F: tamaño de la ventana · F11: pantalla completa · F12: captura · F1: menú de depuración (si está activado) · Esc: salir",
@@ -166,7 +173,7 @@ TEXT = {
         "c.pad": "Mando", "l.pad": "Funcionan los mandos de Xbox, de PlayStation y casi todos los demás. Las letras son las de uno de Xbox. "
         "Para cambiar un botón, púlsalo aquí y luego pulsa el nuevo en el mando. Esc cancela.",
         "presspad": "Pulsa un botón…", "nopad": "No encuentro ningún mando: conéctalo y prueba otra vez.", "nopadprog": "Hace falta el programa de la ventana del juego, y no está: {0}",
-        "unbound": "(ninguno)", "pad.dpad": "Cruceta {0}", "pad.left": "Stick {0}", "pad.right": "Stick der. {0}", "btn.turbo": "Avance rápido (mantener)",
+        "unbound": "(ninguno)", "pad.dpad": "Cruceta {0}", "pad.left": "Stick {0}", "pad.right": "Stick der. {0}", "btn.turbo": "Avance rápido (mantener)", "btn.rewind": "Rebobinar (mantener)",
         "c.debug": "Menú de depuración", "l.debug": "Activar el menú de depuración",
         "l.debughint": "En el juego se abre con Select + L1 + R1 o F1: atravesar paredes, volar, vitalidad infinita, AP al máximo, "
         "ir a cualquier zona, posición en pantalla y velocidad del juego. Ir a una zona se salta la historia, así que puede no comportarse como en una partida real: "
@@ -240,6 +247,8 @@ def load_settings(base):
         except OSError:
             pass
     if isinstance(found, dict):
+        if found.get("linear") is True and "filter" not in found:      # until 0.1.0
+            found["filter"] = "smooth"
         for k, d in DEFAULTS.items():          # a value of the wrong type (a hand-edited file) keeps the default
             if type(found.get(k)) is type(d):
                 s[k] = found[k]
@@ -251,7 +260,10 @@ def load_settings(base):
         s["renderer"] = ""
     if s["shape"] not in SHAPES:
         s["shape"] = "auto"
+    if s["filter"] not in FILTERS:
+        s["filter"] = "sharp"
     s["scale"] = min(6, max(1, s["scale"]))
+    s["res"] = min(4, max(1, s["res"]))
     return s
 
 
@@ -438,8 +450,12 @@ def build_command(s, saves):
         cmd.append("--fullscreen")
     if s["renderer"]:
         cmd += ["--renderer", s["renderer"]]
-    if s["linear"]:
-        cmd.append("--linear")
+    if s["filter"] != "sharp":
+        cmd += ["--filter", s["filter"]]
+    if s["res"] > 1:
+        cmd += ["--internal-res", str(s["res"])]
+    if s["rewind"]:
+        cmd += ["--rewind-mb", "64"]
     cmd += ["--viewer-arg", "--scale", "--viewer-arg", str(s["scale"])]
     keys = ",".join("%s=%s" % (b, s["keys"][b]) for b in BUTTONS if s["keys"][b] != DEFAULT_KEYS[b])
     if keys:
@@ -762,8 +778,11 @@ class App(QMainWindow):
         c.addWidget(QLabel(self.tr_("l.shape")))
         c.addWidget(self.segmented("shape", [(self.tr_("shape.auto") if n == "auto" else n, n) for n in SHAPES]))
         c.addWidget(wrap_label(self.tr_("l.shapehint"), "muted"))
+        c.addWidget(QLabel(self.tr_("l.res")))
+        c.addWidget(self.segmented("res", [("%dx" % n, n) for n in range(1, 5)]))
+        c.addWidget(wrap_label(self.tr_("l.reshint"), "muted"))
         c.addWidget(QLabel(self.tr_("l.filter")))
-        c.addWidget(self.segmented("linear", [(self.tr_("f.sharp"), False), (self.tr_("f.smooth"), True)]))
+        c.addWidget(self.segmented("filter", [(self.tr_("f." + n), n) for n in FILTERS]))
         c.addWidget(QLabel(self.tr_("l.renderer")))
         cb = QComboBox()
         names = {"": self.tr_("r.auto"), "software": self.tr_("r.software"), "opengl": "OpenGL", "direct3d": "Direct3D 9",
@@ -777,6 +796,9 @@ class App(QMainWindow):
         f.addStretch(1)
 
     def build_controls(self, f):
+        c = self.card(f, self.tr_("c.rewind"))
+        c.addWidget(self.check("rewind", self.tr_("l.rewind")))
+        c.addWidget(wrap_label(self.tr_("l.rewindhint"), "muted"))
         c = self.card(f, self.tr_("c.keyboard"))
         c.addWidget(wrap_label(self.tr_("l.keys"), "muted"))
         self.key_btns = self.button_table(c, KeyButton)

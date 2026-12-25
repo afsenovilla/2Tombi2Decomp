@@ -331,3 +331,7 @@ void _ExitCard(void) {}
 int InitCARD2(int v) { return 1; }
 int StartCARD2(void) { return 1; }
 void _copy_memcard_patch(void) {}
+
+/* runtime/rewind.c: the cards themselves are not the game's state (what was saved stays saved) */
+void port_card_rw(void) { PORT_RW(events); PORT_RW(fds); PORT_RW(dirwalk); }
+int port_card_busy(void) { for (int i = 0; i < NFD; i++) if (fds[i].used) return 1; return 0; }

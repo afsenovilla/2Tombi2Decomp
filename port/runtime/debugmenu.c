@@ -259,9 +259,9 @@ static const u8 font[64][7] = {   /* ASCII 32..95, bit 4 = left column */
     {17,17,17,10,4,4,4}, {31,1,2,4,8,16,31}, {14,8,8,8,8,8,14}, {0,16,8,4,2,1,0}, {14,2,2,2,2,2,14}, {4,10,17,0,0,0,0},
     {0,0,0,0,0,0,31}};
 static u8 *fb;
-static int fb_w, fb_h, fb_sx;
+static int fb_w, fb_h, fb_sx, fb_sy;
 static void fill(int x, int y, int w, int h, u32 rgb) {   /* x, y in 320-wide units */
-    for (int j = y; j < y + h; j++) {
+    for (int j = y * fb_sy; j < (y + h) * fb_sy; j++) {
         if (j < 0 || j >= fb_h) continue;
         for (int i = x * fb_sx; i < (x + w) * fb_sx; i++) {
             if (i < 0 || i >= fb_w) continue;
@@ -271,7 +271,7 @@ static void fill(int x, int y, int w, int h, u32 rgb) {   /* x, y in 320-wide un
     }
 }
 static void shade(int x, int y, int w, int h) {   /* a darkened box */
-    for (int j = y; j < y + h; j++) {
+    for (int j = y * fb_sy; j < (y + h) * fb_sy; j++) {
         if (j < 0 || j >= fb_h) continue;
         for (int i = x * fb_sx; i < (x + w) * fb_sx; i++) {
             if (i < 0 || i >= fb_w) continue;
@@ -291,10 +291,10 @@ static void text(int x, int y, const char *s, u32 col) {
     }
 }
 /* the displayed frame as RGB24 (shims/gpu.c, before the TV window shift: rows 0..223 are what a TV shows) */
-void port_debug_draw(u8 *rgb, int w, int h) {
+void port_debug_draw(u8 *rgb, int w, int h, int n) {      /* n: the frame's --internal-res */
     char b[64];
     const u32 white = 0xFFFFFF, yellow = 0xFFFF40, green = 0x40FF40;
-    fb = rgb; fb_w = w; fb_h = h; fb_sx = w >= 512 ? 2 : 1;
+    fb = rgb; fb_w = w; fb_h = h; fb_sx = n > 1 ? n : w >= 512 ? 2 : 1; fb_sy = n;
     if (overlay) {
         shade(2, 2, 216, 30);
         fmt(b, sizeof b, "F%d %d.%02dVB/S %s-%d%s", port_frame, fps_x100 / 100, fps_x100 % 100, area_name(G_AREA <= 0x15 ? G_AREA : 0),

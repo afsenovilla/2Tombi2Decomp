@@ -23,8 +23,10 @@ static u16 vram[512][1024];
 static u16 side[512][2 * PORT_WS_MAX];
 static int ws;             /* the drawing area is a whole frame buffer's width: draw into the side columns too */
 static inline u16 *side_at(int x, int y) { return &side[y & 511][x < 0 ? x + port_ws_pad : x - 320 + port_ws_pad]; }
+static void hd_sync_side(int y, int h);
 static void side_fill(int y, int h, u16 c) {
     for (int j = 0; j < h; j++) for (int i = 0; i < 2 * port_ws_pad; i++) side[(y + j) & 511][i] = c;
+    hd_sync_side(y, h);
 }
 static int gpu_prims, gpu_lists;
 int port_gpu_packets(void) { return gpu_prims; }
@@ -108,6 +110,10 @@ static void use_texture(u32 clut, u32 tpage) {
 
 /* ------------------------------------------------------------------ triangles */
 typedef struct { int x, y, r, g, b, u, v; } Vtx;
+/* what is displayed (PutDispEnv, SetDispMask) */
+static u8 cur_drawenv[0x5C], cur_dispenv[0x14];
+static int disp_mask;
+#include "gpu_hd.inc"
 
 static void tri(const Vtx *a, const Vtx *b, const Vtx *c, int shade, int tex, int semi, int raw) {
     /* edge functions on integer pixel centres, top-left fill rule */
@@ -129,6 +135,7 @@ static void tri(const Vtx *a, const Vtx *b, const Vtx *c, int shade, int tex, in
         float dy = ((float)(c->f - a->f) * (b->x - a->x) - (float)(b->f - a->f) * (c->x - a->x)) * inv;
     GRAD(r, drdx, drdy) GRAD(g, dgdx, dgdy) GRAD(b, dbdx, dbdy) GRAD(u, dudx, dudy) GRAD(v, dvdx, dvdy)
     #undef GRAD
+    hd_tri(a, b, c, inv, shade, tex, semi, raw);
     /* edge e(p) = (q1-q0) x (p-q0); inside when e > 0, or e == 0 on a top/left edge */
     const Vtx *E[3][2] = { { b, c }, { c, a }, { a, b } };
     int bias[3];
@@ -175,6 +182,7 @@ static void rect(int x0, int y0, int w, int h, u32 col, int tex, int u0, int v0,
     if (ws && !tex && x0 <= 0 && x0 + w >= 320) { x0 = cx1; w = cx2 + 1 - cx1; }   /* a fade, a bar: the whole width */
     u16 flat = rgb24to15(col);
     int r = col & 255, g = (col >> 8) & 255, b = (col >> 16) & 255;
+    hd_rect(x0, y0, w, h, flat, r, g, b, tex, u0, v0, semi, raw);
     for (int j = 0; j < h; j++) {
         int y = y0 + j;
         if (y < gs.y1 || y > gs.y2) continue;
@@ -205,13 +213,14 @@ static void line(int x0, int y0, u32 c0, int x1, int y1, u32 c1, int shade, int 
             int b = ((c0 >> 16) & 255) + (((int)((c1 >> 16) & 255) - (int)((c0 >> 16) & 255)) * i) / n;
             c = r | (g << 8) | (b << 16);
         }
-        plot(x, y, rgb24to15(c), semi);
+        plot(x, y, rgb24to15(c), semi); hd_plot(x, y, rgb24to15(c), semi);
     }
 }
 static void fill(u32 col, u32 xy, u32 wh) {
     int x = xy & 0x3F0, y = (xy >> 16) & 0x1FF, w = ((wh & 0x3FF) + 15) & ~15, h = (wh >> 16) & 0x1FF;
     u16 c = rgb24to15(col);
     for (int j = 0; j < h; j++) for (int i = 0; i < w; i++) vram[(y + j) & 511][(x + i) & 1023] = c;
+    hd_sync(x, y, w, h);
     if (port_ws_pad && x == 0 && w == 320) side_fill(y, h, c);
 }
 static void side_copy(int sx, int sy, int dx, int dy, int w, int h) {     /* a frame buffer copied whole takes its sides along */
@@ -223,7 +232,7 @@ static void copy(u32 s, u32 d, u32 wh) {
     int w = ((wh & 0xFFFF) - 1) & 1023, h = (((wh >> 16) - 1) & 511); w++; h++;
     for (int j = 0; j < h; j++) for (int i = 0; i < w; i++)
         vram[(dy + j) & 511][(dx + i) & 1023] = vram[(sy + j) & 511][(sx + i) & 1023];
-    side_copy(sx, sy, dx, dy, w, h);
+    side_copy(sx, sy, dx, dy, w, h); hd_copy(sx, sy, dx, dy, w, h);
 }
 
 /* ------------------------------------------------------------------ GP0 decoder */
@@ -310,6 +319,7 @@ static int gp0(const u32 *p, int n) {
         int x = p[1] & 1023, y = (p[1] >> 16) & 511, w = p[2] & 0xFFFF, h = p[2] >> 16, i = 0;
         const u16 *s = (const u16 *)(p + 3); int avail = (n - 3) * 2;
         for (int j = 0; j < h; j++) for (int q = 0; q < w; q++, i++) if (i < avail) vram[(y + j) & 511][(x + q) & 1023] = s[i];
+        hd_sync(x, y, w, h);
         return n;
     }
     if (cmd >= 0xC0 && cmd < 0xE0) return n;                 /* VRAM -> CPU: nothing to do */
@@ -331,13 +341,11 @@ int GetGraphType(void) { return 0; }          /* retail consoles: 1 MB VRAM GPU 
 int GetGraphDebug(void) { return 0; }
 int SetGraphDebug(int l) { return 0; }
 int ResetGraph(int mode) { return 0; }
-static int disp_mask;
 void SetDispMask(int m) { disp_mask = m; }
 int DrawSync(int mode) { return 0; }
 void *DrawSyncCallback(void *f) { return 0; }
 
 /* DRAWENV: RECT clip; s16 ofs[2]; RECT tw; u16 tpage; u8 dtd, dfe, isbg, r0, g0, b0; DR_ENV dr_env */
-static u8 cur_drawenv[0x5C], cur_dispenv[0x14];
 void *PutDrawEnv(void *env) {
     u8 *e = env; RECT *clip = (RECT *)e, *tw = (RECT *)(e + 12); s16 *ofs = (s16 *)(e + 8);
     memcpy(cur_drawenv, env, sizeof cur_drawenv);
@@ -352,6 +360,7 @@ void *PutDrawEnv(void *env) {
     if (e[24]) {                                         /* isbg: clear the drawing area */
         u16 c = rgb24to15((u32)e[25] | ((u32)e[26] << 8) | ((u32)e[27] << 16));
         for (int y = gs.y1; y <= gs.y2; y++) for (int x = gs.x1; x <= gs.x2; x++) vram[y][x] = c;
+        hd_sync(gs.x1, gs.y1, gs.x2 + 1 - gs.x1, gs.y2 + 1 - gs.y1);
         if (ws) side_fill(gs.y1, gs.y2 + 1 - gs.y1, c);
     }
     return env;
@@ -408,6 +417,7 @@ static void tex_patch_apply(int x, int y, int w, int h) {
         if (px >= x + w || px + pw <= x || py >= y + h || py + ph <= y) continue;
         const u16 *d = tex_patches[i].data;
         for (int j = 0; j < ph; j++) for (int k = 0; k < pw; k++) vram[(py + j) & 511][(px + k) & 1023] = *d++;
+        hd_sync(px, py, pw, ph);
     }
 }
 /* the game passes some buffers as KUSEG addresses (masked with 0xFFFFFF): read them through KSEG0, always mapped */
@@ -415,6 +425,7 @@ static void tex_patch_apply(int x, int y, int w, int h) {
 int LoadImage(RECT *r, u32 *p) {
     u16 *s = (u16 *)KSEG0(p);
     for (int j = 0; j < r->h; j++) for (int i = 0; i < r->w; i++) vram[(r->y + j) & 511][(r->x + i) & 1023] = *s++;
+    hd_sync(r->x, r->y, r->w, r->h);
     tex_patch_apply(r->x, r->y, r->w, r->h);
     if (port_ws_pad && r->x == 0 && r->w >= 320) side_fill(r->y, r->h, 0);
     return 0;
@@ -438,12 +449,13 @@ u16 LoadClut2(u32 *clut, int x, int y) {
 int MoveImage(RECT *r, int x, int y) {
     for (int j = 0; j < r->h; j++) for (int i = 0; i < r->w; i++)
         vram[(y + j) & 511][(x + i) & 1023] = vram[(r->y + j) & 511][(r->x + i) & 1023];
-    side_copy(r->x, r->y, x, y, r->w, r->h);
+    side_copy(r->x, r->y, x, y, r->w, r->h); hd_copy(r->x, r->y, x, y, r->w, r->h);
     return 0;
 }
 int ClearImage(RECT *r, u8 R, u8 G, u8 B) {
     u16 c = (R >> 3) | ((G >> 3) << 5) | ((B >> 3) << 10);
     for (int j = 0; j < r->h; j++) for (int i = 0; i < r->w; i++) vram[(r->y + j) & 511][(r->x + i) & 1023] = c;
+    hd_sync(r->x, r->y, r->w, r->h);
     if (port_ws_pad && r->x == 0 && r->w >= 320) side_fill(r->y, r->h, c);
     return 0;
 }
@@ -551,8 +563,10 @@ static void chunk(int fd, const char *type, const u8 *data, u32 n) {
 }
 /* RGB8 PNG with stored (uncompressed) deflate blocks: no zlib needed */
 #define FRAME_W (1024 + 4 * PORT_WS_MAX)      /* the widest frame: 640 columns with their sides */
-static u8 png_buf[(FRAME_W * 3 + 1) * 512 + 65536];
-static u8 raw_rows[(FRAME_W * 3 + 1) * 512];
+#define HD_FRAME ((320 + 2 * PORT_WS_MAX) * HD_MAX * 256 * HD_MAX * 3)     /* bytes of the largest --internal-res frame */
+#define FRAME_BYTES (HD_FRAME > FRAME_W * 512 * 3 ? HD_FRAME : FRAME_W * 512 * 3)
+static u8 png_buf[FRAME_BYTES + 131072];
+static u8 raw_rows[FRAME_BYTES + 2048];
 static int write_png(const char *path, const u8 *rgb, int w, int h) {
     int fd = port_create(path);
     if (fd < 0) return -1;
@@ -577,7 +591,7 @@ static int write_png(const char *path, const u8 *rgb, int w, int h) {
     port_close(fd);
     return 0;
 }
-static u8 frame_rgb[FRAME_W * 512 * 3];
+static u8 frame_rgb[FRAME_BYTES];
 /* converts the displayed area (DISPENV.disp, 15-bit or 24-bit mode) to RGB8; returns its size */
 int port_gpu_frame(u8 *rgb, int *w, int *h) {
     RECT *d = (RECT *)cur_dispenv;
@@ -654,11 +668,12 @@ static void pipe_frame(void) {
    rows [screen.y, screen.y + screen.h) = the display's lines from 0, black outside (screen.h 0 = 240).  The plain
    --dump-frames dumps stay the whole DISPENV area (what tools/emu_compare.py compares). */
 int port_dump_tv;
-static u8 tv_rgb[FRAME_W * 512 * 3];
-static const u8 *tv_frame(const u8 *rgb, int w, int h) {
+static u8 tv_rgb[FRAME_BYTES];
+static const u8 *tv_frame(const u8 *rgb, int w, int h, int n) {     /* n: the frame's --internal-res */
     s16 *d = (s16 *)cur_dispenv;
     int sy = d[5], sh = d[7] ? d[7] : 240;
     if (sy < 0) sy = 0;
+    sy *= n; sh *= n;
     if (sy == 0 && sh >= h) return rgb;
     for (int y = 0; y < h; y++) {
         u8 *o = tv_rgb + y * w * 3;
@@ -674,23 +689,30 @@ void port_gpu_fds_get(int *win, int *pipe) { *win = window_fd; *pipe = pipe_fd; 
 void port_gpu_fds_set(int win, int pipe) { window_fd = win; pipe_fd = pipe; }
 /* --debug-menu: the overlay drawn into the RGB copy of the displayed frame (runtime/debugmenu.c) */
 extern int port_debug_menu;
-extern void port_debug_draw(u8 *rgb, int w, int h);
+extern void port_debug_draw(u8 *rgb, int w, int h, int n);
 void port_gpu_vblank(void) {
     if (port_pipe_path) pipe_frame();
     if (window_fd >= 0) {
         extern void port_window_frame(const u8 *rgb, int w, int h);
         int w, h;
-        port_gpu_frame(frame_rgb, &w, &h);
-        if (port_debug_menu) port_debug_draw(frame_rgb, w, h);
-        port_window_frame(tv_frame(frame_rgb, w, h), w, h);
+        if (!port_debug_menu && hd_unchanged()) { port_window_frame(0, 0, 0); goto shown; }
+        int n = hd_frame(frame_rgb, &w, &h) ? HN : 1;
+        if (n == 1) port_gpu_frame(frame_rgb, &w, &h);
+        if (port_debug_menu) port_debug_draw(frame_rgb, w, h, n);
+        port_window_frame(tv_frame(frame_rgb, w, h, n), w, h);
     }
+shown:
     if (!port_dump_dir || port_dump_every <= 0 || port_frame % port_dump_every) return;
     port_mkdir(port_dump_dir);       /* every time (cheap): a "made" flag would be restored by --load */
     char path[512]; int w, h;
     port_gpu_frame(frame_rgb, &w, &h);
-    if (port_debug_menu && window_fd < 0) port_debug_draw(frame_rgb, w, h);
+    if (port_debug_menu && window_fd < 0) port_debug_draw(frame_rgb, w, h, 1);
     path_for(path, "frame_");
-    if (write_png(path, port_dump_tv ? tv_frame(frame_rgb, w, h) : frame_rgb, w, h)) port_printf("[gpu] cannot write %s\n", path);
+    if (write_png(path, port_dump_tv ? tv_frame(frame_rgb, w, h, 1) : frame_rgb, w, h)) port_printf("[gpu] cannot write %s\n", path);
+    if (hd_frame(frame_rgb, &w, &h)) {        /* --internal-res: the same frame as the window gets it, beside the plain one */
+        path_for(path, "hd_");
+        write_png(path, frame_rgb, w, h);
+    }
     if (port_dump_vram) {
         for (int y = 0; y < 512; y++) for (int x = 0; x < 1024; x++) {
             u16 c = vram[y][x]; u8 *o = frame_rgb + (y * 1024 + x) * 3;
@@ -710,3 +732,17 @@ int SetGraphQueue(int m) { return 0; }
 void *GetODE(void) { return 0; }
 void _GPU_ResetCallback(void) {}
 int GPU_cw(u32 w) { u32 c = w; packet(&c, 1); return 0; }
+
+/* --rewind-mb (runtime/rewind.c) */
+void port_gpu_rw(void) {
+    PORT_RW(gs); PORT_RW(ws); PORT_RW(cx1); PORT_RW(cx2); PORT_RW(tp_x); PORT_RW(tp_y); PORT_RW(tp_depth); PORT_RW(clut_x); PORT_RW(clut_y);
+    PORT_RW(cur_drawenv); PORT_RW(cur_dispenv); PORT_RW(disp_mask);
+    port_rw_add(vram, sizeof vram, PORT_RW_VRAM, 0);
+    if (port_ws_pad) port_rw_add(side, sizeof side, PORT_RW_VRAM, 1);
+}
+/* bytes [off, off + n) of VRAM / the side columns are another moment's: the --internal-res buffer follows (it keeps no
+   history of its own, so the picture is the console's until the game draws it again) */
+void port_gpu_rw_restored(int s, u32 off, u32 n) {
+    if (s) { hd_sync_side(off / sizeof side[0], (off + n - 1) / sizeof side[0] - off / sizeof side[0] + 1); return; }
+    hd_sync(off / 2 % 1024, off / 2048, n / 2, 1);
+}

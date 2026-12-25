@@ -49,8 +49,9 @@ import java.util.zip.ZipInputStream;
  *  copied into the app's own folder, checked (Disc) and handed to the game (GameActivity) with the options chosen here.
  *  L1 / R1 change the page. */
 public class LauncherActivity extends Activity {
-    private static final String[] PAGES = {"play", "gfx", "controls", "debug", "log"}, SHAPES = {"auto", "4:3", "16:9", "16:10", "21:9"}, TOUCH = {"auto", "on", "off"};
-    private static final String[] SHOWN = {"up", "down", "left", "right", "cross", "circle", "square", "triangle", "l1", "r1", "l2", "r2", "start", "select", "turbo"};
+    private static final String[] PAGES = {"play", "gfx", "controls", "debug", "log"}, SHAPES = {"auto", "4:3", "16:9", "16:10", "21:9"}, TOUCH = {"auto", "on", "off"},
+            FILTERS = {"sharp", "smooth", "scanlines", "aperture", "tv"};         // tomba2_view.c --filter
+    private static final String[] SHOWN = {"up", "down", "left", "right", "cross", "circle", "square", "triangle", "l1", "r1", "l2", "r2", "start", "select", "turbo", "rewind"};
     static final String[] CARDS = {"tomba2_mc0.mcd", "tomba2_mc1.mcd"};
     private static final int CARD_SIZE = 128 * 1024, PICK_DISC = 1, IMPORT = 10, EXPORT = 20;
 
@@ -383,15 +384,22 @@ public class LauncherActivity extends Activity {
         names[0] = t("shape.auto");
         choices(c, null, names, Math.max(0, Arrays.asList(SHAPES).indexOf(prefs.getString("shape", "auto"))), new Pick() { @Override public void run(int i) { prefs.edit().putString("shape", SHAPES[i]).apply(); } });
         muted(c, t("l.shapehint"));
-        c = card(right, t("c.pixels"));
-        choices(c, null, new String[]{t("f.sharp"), t("f.smooth")}, prefs.getBoolean("linear", false) ? 1 : 0, new Pick() { @Override public void run(int i) { prefs.edit().putBoolean("linear", i == 1).apply(); } });
+        c = card(right, t("c.res"));
+        choices(c, null, new String[]{"1x", "2x", "3x", "4x"}, prefs.getInt("res", 1) - 1, new Pick() { @Override public void run(int i) { prefs.edit().putInt("res", i + 1).apply(); } });
+        muted(c, t("l.reshint"));
+        c = card(right, t("c.filter"));
+        String[] f = new String[FILTERS.length];
+        for (int i = 0; i < f.length; i++) f[i] = t("f." + FILTERS[i]);
+        choices(c, null, f, Math.max(0, Arrays.asList(FILTERS).indexOf(filter())), new Pick() { @Override public void run(int i) { prefs.edit().putString("filter", FILTERS[i]).apply(); } });
     }
+    private String filter() { return prefs.getString("filter", prefs.getBoolean("linear", false) ? "smooth" : "sharp"); }     // linear: until 0.1.0
 
     private static final int[] ALPHAS = {25, 40, 60, 80, 100}, SIZES = {80, 100, 120, 140}, RUMBLE = {0, 50, 100, 150};
     static void touchSettings(SharedPreferences p, TouchPad t) {
         t.setStyle(p.getInt("touch_style", 0));
         t.setOpacity(p.getInt("touch_alpha", 60) / 100f);
         t.setSize(p.getInt("touch_size", 100));
+        t.setRewind(p.getBoolean("rewind", false));
         t.setLayout(p.getString("touch_layout", ""));
     }
     private void percents(LinearLayout c, String label, final int[] v, final String key, int def) {
@@ -414,6 +422,9 @@ public class LauncherActivity extends Activity {
         c = card(left, t("c.rumble"));
         percents(c, null, RUMBLE, "rumble", 100);
         muted(c, t("l.rumble"));
+        c = card(left, t("c.rewind"));
+        choices(c, null, new String[]{t("off"), t("on")}, prefs.getBoolean("rewind", false) ? 1 : 0, new Pick() { @Override public void run(int i) { prefs.edit().putBoolean("rewind", i == 1).apply(); } });
+        muted(c, t("l.rewindhint"));
 
         c = card(right, t("c.pad"));
         muted(c, t("l.pad"));
@@ -804,7 +815,9 @@ public class LauncherActivity extends Activity {
         }
         String[] wh = shape.split(":");
         if (Integer.parseInt(wh[0]) * 3 > Integer.parseInt(wh[1]) * 4) { a.add("--widescreen"); a.add(shape); }
-        if (prefs.getBoolean("linear", false)) a.add("--linear");
+        if (!filter().equals("sharp")) { a.add("--filter"); a.add(filter()); }
+        if (prefs.getInt("res", 1) > 1) { a.add("--internal-res"); a.add("" + prefs.getInt("res", 1)); }
+        if (prefs.getBoolean("rewind", false)) { a.add("--rewind-mb"); a.add("64"); }
         a.add("--rumble"); a.add("" + prefs.getInt("rumble", 100));
         if (prefs.getBoolean("debug_menu", false)) { a.add("--debug-menu"); if (prefs.getBoolean("noclip", false)) a.add("--noclip"); }
         for (String o : prefs.getString("options", "").trim().split("\\s+")) if (!o.isEmpty()) a.add(o);
@@ -814,6 +827,6 @@ public class LauncherActivity extends Activity {
         startActivity(new Intent(this, GameActivity.class).putExtra(GameActivity.ARGS, a.toArray(new String[0])).putExtra(GameActivity.PADMAP, prefs.getString("padmap", ""))
                 .putExtra(GameActivity.TOUCH, prefs.getString("touch", "auto")).putExtra(GameActivity.STYLE, prefs.getInt("touch_style", 0))
                 .putExtra(GameActivity.ALPHA, prefs.getInt("touch_alpha", 60)).putExtra(GameActivity.SIZE, prefs.getInt("touch_size", 100))
-                .putExtra(GameActivity.LAYOUT, prefs.getString("touch_layout", "")).putExtra(GameActivity.LANG, lang));
+                .putExtra(GameActivity.LAYOUT, prefs.getString("touch_layout", "")).putExtra(GameActivity.LANG, lang).putExtra(GameActivity.REWIND, prefs.getBoolean("rewind", false)));
     }
 }

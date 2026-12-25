@@ -19,6 +19,7 @@ static void (*vsync_cb)(void);
 static void *vsync_cbs[4];
 static int cd_reads, cd_sectors;
 static void cd_vblank(void);
+static void cd_rw(void);
 int port_frame;
 int port_max_frames;
 static unsigned long long vblank_epoch_us;   /* absolute schedule: vblank n is due at epoch + n * 1e6 / hz */
@@ -72,7 +73,14 @@ static void call_psx(void *fn) {
     f();
 }
 
+/* what VSync tells the game: the vblanks it has seen, which go back with a rewind (port_frame never does) */
+static int vs_frame, vs_last;
+void port_psyq_rw(void) {
+    PORT_RW(port_vsync_event_fn); PORT_RW(vsync_cb); PORT_RW(vsync_cbs); PORT_RW(vs_frame); PORT_RW(vs_last);
+    cd_rw();
+}
 void port_vblank(void) {
+    { extern void port_rewind_vblank(void); port_rewind_vblank(); }
     if (port_realtime) {
         extern int port_turbo;
         static int turbo_was;
@@ -88,7 +96,7 @@ void port_vblank(void) {
           if (vb_last_us) { unsigned long long d = t - vb_last_us; vb_hist[vb_bucket(d)]++; if (d > vb_max_us) vb_max_us = d; }
           vb_last_us = t; }
     }
-    port_frame++;
+    port_frame++; vs_frame++;
     { extern void port_pad_vblank(void); port_pad_vblank(); }
     cd_vblank();
     { extern void port_card_vblank(void); port_card_vblank(); }
@@ -149,12 +157,11 @@ int InterruptCallback(int n, void *f) { return 0; }
 void _96_remove(void) {}
 
 int VSync(int mode) {
-    static int last;
-    if (mode < 0) return port_frame;
-    if (mode == 1) { int r = port_frame - last; return r; }
+    if (mode < 0) return vs_frame;
+    if (mode == 1) return vs_frame - vs_last;
     int n = mode == 0 ? 1 : mode;
     for (int i = 0; i < n; i++) port_vblank();
-    int r = port_frame - last; last = port_frame;
+    int r = vs_frame - vs_last; vs_last = vs_frame;
     return r;
 }
 
