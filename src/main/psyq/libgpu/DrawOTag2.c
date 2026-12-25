@@ -12,7 +12,7 @@ extern char D_8001BF80[];
 extern s32 (*D_800A599C)();
 extern u8 D_800A59A2;
 s32 VSync(s32);
-s32 func_800834D4(void);
+s32 f_CheckGpuTimeout(void);
 void _GPU_ResetCallback(void);
 
 s32 DrawOTag2(u32 *p) {
@@ -20,7 +20,7 @@ s32 DrawOTag2(u32 *p) {
     D_800A5ADC = VSync(-1) + 240;
     D_800A5AE0 = 0;
     while ((*D_800A5AB4 & 0x01000000) || !(*D_800A5AA8 & 0x04000000)) {
-        if (func_800834D4()) return -1;
+        if (f_CheckGpuTimeout()) return -1;
     }
     DMACallback(2, _GPU_ResetCallback);
     ((s32 (*)(u32 *))D_800A5998->f[6])(p);

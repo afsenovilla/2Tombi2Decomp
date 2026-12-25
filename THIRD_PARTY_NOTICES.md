@@ -2,7 +2,8 @@
 
 - Function names in `config/symbol_addrs_*.txt` marked `// t2e` come from
   [Tomba2Edit](https://github.com/SiergiejW/Tomba2Edit) by SiergiejW and the
-  [Tomba Club](https://tomba.club) community research it builds on (docs/TOMBA2EDIT.md).
+  [Tomba Club](https://tomba.club) community research it builds on (docs/TOMBA2EDIT.md). Tomba2Edit is MIT
+  licensed, Copyright (c) 2026 SiergiejW; names and facts are used with credit, no code is copied.
 - Names marked `// ghidra` in `config/symbol_addrs_*.txt`, the structs and enums of `include/t2research.h`, the
   `GR:` field comments of `include/actor.h` and `docs/ghidra_comments.tsv` come from the Tomba! 2 research Ghidra
   database by Tramontane, RiSNFoX and their Ghidra server team, used with their permission (2026-12-02) and

@@ -19,9 +19,19 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 VER = "eu" if "--eu" in sys.argv else ""
 
 
+def asmdir(prog):
+    return os.path.join(ROOT, "asm", *([VER] if VER else []), prog)
+
+
 def starts(prog):
+    """Function starts of a program: the --no-split single file, or every file of the split tree."""
     from funcstats import glabels
-    return glabels(os.path.join(ROOT, "asm", *([VER] if VER else []), prog, prog + ".s"))
+    one = os.path.join(asmdir(prog), prog + ".s")
+    files = [one] if os.path.exists(one) else glob.glob(os.path.join(asmdir(prog), "**", "*.s"), recursive=True)
+    out = set()
+    for f in files:
+        out |= glabels(f)
+    return out
 
 
 def main():
@@ -59,7 +69,7 @@ def main():
             stat["unmapped"] += 1; continue
         eu = code[i][1] + us - code[i][0]
         prog = img.lower()
-        if not os.path.exists(os.path.join(ROOT, "asm", *([VER] if VER else []), prog, prog + ".s")):
+        if not os.path.isdir(asmdir(prog)):
             stat["no program"] += 1; continue
         out[prog][eu] = name
         seen_names[name] += 1

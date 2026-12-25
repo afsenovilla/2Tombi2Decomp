@@ -3,6 +3,14 @@
 Update this file whenever something lands or a task is decided. Newest first.
 The step-by-step plan is docs/ROADMAP.md (tick its boxes as steps land).
 
+## 2026-12-25 (3): Tomba2Edit review (commit a22ada7, now MIT)
+
+8 new MAIN library-internal function names imported from its symbols_us.json (libgpu / libcd; files, main.yaml and
+callers renamed); clean build 29 / 29, port 200 frames and 6000 `--no-kuseg` unchanged. Its other 1100+ names are
+ours already (it bundles a snapshot of this repo); 11 names that differ keep ours; the USA -> ES / FR / DE / IT / JP
+maps and its docs are listed in docs/TOMBA2EDIT.md for later versions and field naming. tools/import_names.py now
+reads the split asm tree.
+
 ## 2026-12-25 (2): fiftieth round (5 Opus agents, same as round 49)
 
 9 functions (~3.7 KB): a04 func_8010CBFC, a05 func_8011C1D4 and func_8010F0F8, a06 func_80134C0C, a0a func_80109AE0,

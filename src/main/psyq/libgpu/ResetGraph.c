@@ -31,8 +31,8 @@ extern s32 D_800A5A2C[];
 extern char D_8001BE38[];
 extern char D_8001BE58[];
 extern s32 (*D_800A599C)();
-void func_80083AF8(void *, s32, s32);
-s32 func_80083214(s32);
+void memset2(void *, s32, s32);
+s32 f_ResetGpuBackend(s32);
 void GPU_cw(u32);
 #define GENV_VERSION (*(volatile u8 *)&D_800A59A0.version)
 
@@ -42,15 +42,15 @@ s32 ResetGraph(s32 mode) {
     case 0:
         printf(D_8001BE38, D_800A5958, &D_800A59A0);
     case 5:
-        func_80083AF8(&D_800A59A0, 0, 0x80);
+        memset2(&D_800A59A0, 0, 0x80);
         ResetCallback();
         GPU_cw((u32)D_800A5998 & 0xFFFFFF);
-        D_800A59A0.version = func_80083214(mode);
+        D_800A59A0.version = f_ResetGpuBackend(mode);
         D_800A59A0.queue = 1;
         D_800A59A0.w = D_800A5A20[GENV_VERSION];
         D_800A59A0.h = D_800A5A2C[GENV_VERSION];
-        func_80083AF8(&D_800A59A0.draw, -1, sizeof(DRAWENV));
-        func_80083AF8(&D_800A59A0.disp, -1, sizeof(DISPENV));
+        memset2(&D_800A59A0.draw, -1, sizeof(DRAWENV));
+        memset2(&D_800A59A0.disp, -1, sizeof(DISPENV));
         return D_800A59A0.version;
     }
     if (D_800A59A0.level >= 2) D_800A599C(D_8001BE58, mode);

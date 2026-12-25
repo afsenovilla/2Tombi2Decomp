@@ -2,7 +2,7 @@
 // FLAGS -O2 -G0
 // ASPSX 2.79
 #include "common.h"
-void func_80083AF8(s8 *arg0, s8 arg1, s32 arg2) {
+void memset2(s8 *arg0, s8 arg1, s32 arg2) {
     s32 var_v0;
     s8 *var_a0;
 

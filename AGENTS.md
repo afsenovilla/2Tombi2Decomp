@@ -974,6 +974,12 @@ struct-member form of a cast access, regswap `member` toggles every one)
   (2026-11-24) added globals and NPC field meanings (docs/TOMBA2EDIT.md, `T2E` comments in include/actor.h), no
   function names and nothing that matches. Re-check new releases for `decomp/` changes; `import_names.py` takes
   only function starts.
+  2026-12-25 review (commit a22ada7): now MIT (SiergiejW); its 5138 symbols are mostly ours already (it bundles a
+  snapshot of this repo's C, 283a67e). 8 new MAIN library-internal names imported (libgpu / libcd); renaming a
+  library function means renaming its file, its `config/main.yaml` entry and every reference (a symbol line alone
+  breaks INCLUDE_ASM paths). Skipped: `main` (a native `main` would clash with the port's host main) and
+  `SSSTART_OBJ_0` (a section label). 11 addresses where its names disagree with ours keep ours (one checked:
+  0x80074AF0 is the sound-handle stop, not its "directional stereo volume"). import_names.py reads the split asm tree.
 - Reference emulator (2026-11-28, docs/EMU.md): `tools/psxemu` is Tombi-Decomp's Python PlayStation adapted to T2
   with the HLE at the native port's shim boundary and the port's semantics (VSync / spin vblanks, the virtual disc
   with its LBAs from 1000, the pad script), so a port vs emulator difference is the port's native code or a shim's

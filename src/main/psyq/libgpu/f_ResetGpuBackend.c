@@ -96,7 +96,7 @@ s32 _param(s32 arg0);
 void _addque(int arg0, int arg1, int arg2);
 s32 _addque2(void (*arg0)(s32*, s32), s32* arg1, s32 arg2, s32 arg3);
 s32 _exeque(void);
-s32 func_80083214(s32 mode);
+s32 f_ResetGpuBackend(s32 mode);
 s32 _sync(s32 arg0);
 extern PsyqStamp libgpu_stamp;
 extern GPU _gpucb;
@@ -178,7 +178,7 @@ s32 _param(s32 arg0);
 void _addque(int arg0, int arg1, int arg2);
 s32 _addque2(void (*arg0)(s32*, s32), s32* arg1, s32 arg2, s32 arg3);
 s32 _exeque(void);
-s32 func_80083214(s32 mode)
+s32 f_ResetGpuBackend(s32 mode)
 {
     u_long** queue = &_qout;
     D_80090DB0 = SetIntrMask(0);

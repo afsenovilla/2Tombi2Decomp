@@ -5,7 +5,7 @@
 s32 CD_init(void);
 s32 CD_initvol(void);
 
-s32 func_80089930(void) {
+s32 f_InitializeCdHardwareAndVolume(void) {
     if (CD_init()) return 0;
     return CD_initvol() == 0;
 }

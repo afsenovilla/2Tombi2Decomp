@@ -5,7 +5,7 @@
 extern volatile u32 *D_800A5AA4;
 extern volatile u32 *D_800A5AA8;
 
-s32 func_80083618(s32 mode) {
+s32 f_ProbeGpuRevision(s32 mode) {
     *D_800A5AA8 = 0x10000007;
     if ((*D_800A5AA4 & 0xFFFFFF) != 2) {
         *D_800A5AA4 = 0xE1001000 | (*D_800A5AA8 & 0x3FFF);
