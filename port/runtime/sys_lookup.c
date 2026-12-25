@@ -16,10 +16,11 @@ static int ovl_disabled(int i) {
     }
     return 0;
 }
+static u32p slots[8]; static int n_slots;
+void port_lookup_rw(void) { PORT_RW(ovl_resident); PORT_RW(slots); PORT_RW(n_slots); }      /* runtime/rewind.c */
 static int ovl_slot(u32p vram) {
-    static u32p slots[8]; static int n;
-    for (int i = 0; i < n; i++) if (slots[i] == vram) return i;
-    if (n < 8) { slots[n] = vram; return n++; }
+    for (int i = 0; i < n_slots; i++) if (slots[i] == vram) return i;
+    if (n_slots < 8) { slots[n_slots] = vram; return n_slots++; }
     return 7;
 }
 void port_ovl_loaded(const char *file) {

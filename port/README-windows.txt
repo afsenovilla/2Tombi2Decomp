@@ -12,15 +12,16 @@ What you need
   a raw .bin (with or without its .cue), an .img, or an .iso. A raw .bin/.cue is best: an .iso has no
   music or voices (the XA audio is not in a 2048-byte image). The European / Spanish "Tombi! 2" discs are
   not supported yet: the port says so if you pick one.
-- If the image is in a .zip / .7z, unpack it first.
+- A .chd, or a .zip or .7z with the image inside, works too: the launcher unpacks it once (about 400 MB, in its
+  "disc" folder; the file you picked is not needed after that). Unpack other archives (.rar...) first.
 
 Starting the game
 -----------------
 1. Unzip this whole folder anywhere you can write to (Desktop, Documents, a games folder).
 2. Double-click tomba2-launcher.exe.
-3. The first time, press Browse and pick your disc image (.cue, .bin, .img or .iso), or drop the file on the
+3. The first time, press Browse and pick your disc image (.cue, .bin, .img, .iso, .chd, .zip or .7z), or drop the file on the
    window. The launcher checks it and remembers it.
-4. Press Play. The other pages have the window size, the shape of the picture (widescreen), the renderer, the keyboard, the debug menu and the log;
+4. Press Play. The other pages have the window size, the shape of the picture (widescreen), the renderer, the keyboard, the controller, the debug menu and the log;
    the launcher is in English and Spanish (top right).
 
 The game window opens; closing it (or Escape) quits. Your memory cards are saved in the "saves" folder next
@@ -45,6 +46,8 @@ Keyboard              PlayStation
   A / E               L2 / R2
   Return              Start
   Backspace           Select
+  Tab (held)          fast forward (up to 3x)
+  C (held)            rewind, if it is on (launcher: Controls)
   F1                  debug menu (only if it is enabled, below)
   F                   window size (2x / 3x)
   F11                 fullscreen on / off
@@ -52,11 +55,20 @@ Keyboard              PlayStation
   Escape              quit
 
 A game controller (Xbox / XInput and most others) works too: d-pad or left stick, A = Cross, B = Circle,
-X = Square, Y = Triangle, LB / RB = L1 / R1, LT / RT = L2 / R2, Start, Back = Select.
+X = Square, Y = Triangle, LB / RB = L1 / R1, LT / RT = L2 / R2, Start, Back = Select,
+right stick pressed (R3) and held = fast forward. Left stick pressed (L3) = rewind, if it is on. The keys and the buttons can be changed on the launcher's Controls page.
+
+The launcher also has cheats (Extras), an editor of saved games (Play > Edit, it keeps the card as it was as .bak1, .bak2...) and
+60 pictures a second (Graphics, experimental).
+
+New versions
+------------
+When it opens, the launcher asks GitHub whether there is a newer version and shows a link at the top. It sends nothing
+about you or the game, and downloads nothing by itself. The Play page has a box to turn it off.
 
 Options (advanced)
 ------------------
-The picture and keyboard options are on the launcher's Graphics and Controls pages; "Additional options"
+The picture and control options are on the launcher's Graphics and Controls pages; "Additional options"
 (Debug menu page) adds any other tomba2.exe option. tomba2.exe can also be run from a command prompt: tomba2.exe --disc "D:\Games\Tomba2.cue"
 --window (tomba2.exe --help lists the options).
 
@@ -98,4 +110,4 @@ The port's code comes from the 2tombi2decomp project and its sister project for 
 (Tombi-Decomp), MIT licence. SDL2 (SDL2.dll, the window, sound and controllers) is (c) Sam Lantinga,
 zlib licence (see LICENSE-SDL2.txt). The launcher is made with Python
 and Qt (PySide6, LGPL v3, https://www.qt.io). Tomba! 2 is (c) Whoopee Camp / Sony Computer Entertainment; this port
-contains none of its data.
+contains none of its data. tomba2-unpack uses the LZMA SDK (public domain) and libchdr (LICENSE-libchdr.txt).

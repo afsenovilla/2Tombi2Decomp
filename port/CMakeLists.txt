@@ -109,7 +109,21 @@ else()
   message(STATUS "SDL2 not found: no tomba2-view; the game still builds (headless)")
 endif()
 
-# 5. Windows: the double-click launcher (asks once for the disc image, runs tomba2.exe --window without a console,
+# 5. tomba2-unpack: the launcher's reader of .7z and .chd discs (port/tools/unpack/unpack.c), a host-native program with
+#    nothing to install next to it
+set(CHDR ${CMAKE_CURRENT_SOURCE_DIR}/third_party/libchdr)
+add_executable(tomba2-unpack tools/unpack/unpack.c third_party/lzma-7z/lzma7z.c ${CHDR}/unity.c ${CHDR}/src/libchdr_codec_avhuff.c)
+target_include_directories(tomba2-unpack PRIVATE ${CHDR}/include)
+target_compile_definitions(tomba2-unpack PRIVATE ZSTD_DISABLE_ASM _FILE_OFFSET_BITS=64)
+target_compile_options(tomba2-unpack PRIVATE -O2 -w)
+target_link_options(tomba2-unpack PRIVATE -static)
+if(WIN32)
+  target_link_options(tomba2-unpack PRIVATE -municode)
+else()
+  target_link_libraries(tomba2-unpack PRIVATE pthread)
+endif()
+
+# 6. Windows: the double-click launcher (asks once for the disc image, runs tomba2.exe --window without a console,
 #    docs/PORT.md §0.2); a normal mingw program, not freestanding.
 if(WIN32)
   add_executable(tomba2-launcher WIN32 tools/launcher/tomba2_launcher.c)

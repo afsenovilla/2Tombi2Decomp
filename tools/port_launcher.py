@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Launcher of the native port (tomba2-launcher.exe, docs/PORT.md "The launcher"): a window to pick the player's own
-disc image, set the picture, the keyboard, the memory cards and the debug menu, and play.  Qt (PySide6), after
+disc image (also in a .zip, .7z or .chd), set the picture, the keyboard, the controller, the memory cards and the debug menu, and play.  Qt (PySide6), after
 Tombi-Decomp's tools/port_launcher.py (MIT, same author), with the look of Tomba! 2's own pause menu (launcher_look.py).  No game data is bundled: tomba2 reads the disc image
 itself; the launcher only checks it (the serial in SYSTEM.CNF and the SHA-1 of MAIN.EXE) and builds the command line.
 
@@ -10,7 +10,7 @@ itself; the launcher only checks it (the serial in SYSTEM.CNF and the SHA-1 of M
 
 Settings: tomba2-launcher.json next to the exe (%APPDATA%\\Tomba2-port when that folder is not writable, ~/.config/
 tomba2-port from a checkout); the .ini of the first, plain Win32 launcher is read once, so its disc is kept."""
-import hashlib, json, os, re, shlex, shutil, struct, subprocess, sys, threading, time
+import hashlib, json, os, re, shlex, shutil, struct, subprocess, sys, threading, time, zipfile
 
 try:
     from PySide6.QtCore import Qt, QEvent, QTimer, QUrl
@@ -23,6 +23,8 @@ except ImportError as _e:
 
 import launcher_art as A
 import launcher_look as L
+import launcher_saves
+import tomba2_save
 from launcher_look import hbox, wrap_label
 
 MAIN_SHA1 = "f41c4065788e8c838cbd8b22f0fff6d4bc7de49a"     # MAIN.EXE of SCUS-94454 (config/main.yaml, port/runtime/main_port.c)
@@ -41,27 +43,43 @@ CARDS = ("tomba2_mc0.mcd", "tomba2_mc1.mcd")               # port/shims/card.c
 LANGS = {"en": "English", "es": "Español"}
 RENDERERS = ["", "direct3d11", "direct3d12", "direct3d", "opengl", "software"] if os.name == "nt" else ["", "opengl", "software"]
 BUTTONS = ["up", "down", "left", "right", "cross", "circle", "square", "triangle",
-           "l1", "r1", "l2", "r2", "start", "select"]
+           "l1", "r1", "l2", "r2", "start", "select", "turbo", "rewind"]
 DEFAULT_KEYS = {"up": "Up", "down": "Down", "left": "Left", "right": "Right", "cross": "X", "circle": "D", "square": "Z",
-                "triangle": "S", "l1": "Q", "r1": "W", "l2": "A", "r2": "E", "start": "Return", "select": "Backspace"}
+                "triangle": "S", "l1": "Q", "r1": "W", "l2": "A", "r2": "E", "start": "Return", "select": "Backspace", "turbo": "Tab", "rewind": "C"}
+# the controller, in SDL's names (port/tools/view/tomba2_view.c default_pad); ";" between several, "" = none
+DEFAULT_PAD = {"up": "dpup;lefty-", "down": "dpdown;lefty+", "left": "dpleft;leftx-", "right": "dpright;leftx+", "cross": "a",
+               "circle": "b", "square": "x", "triangle": "y", "l1": "leftshoulder", "r1": "rightshoulder", "l2": "lefttrigger+",
+               "r2": "righttrigger+", "start": "start", "select": "back", "turbo": "rightstick", "rewind": "leftstick"}
+PAD_NAMES = {"leftshoulder": "LB", "rightshoulder": "RB", "lefttrigger+": "LT", "righttrigger+": "RT", "leftstick": "L3",
+             "rightstick": "R3", "start": "Start", "back": "Back", "guide": "Guide"}
 DEFAULTS = {"language": "en", "disc": "", "save_dir": "", "scale": 3, "fullscreen": False, "shape": "auto", "renderer": "",
-            "linear": False, "debug_menu": False, "noclip": False, "options": "", "keys": DEFAULT_KEYS}
+            "res": 1, "filter": "sharp", "fps60": False, "rewind": False, "cheat_hp": False, "cheat_ap": False, "cheat_robe": False,
+            "cheat_jump": False, "debug_menu": False, "noclip": False, "options": "", "keys": DEFAULT_KEYS, "pad": DEFAULT_PAD, "updates": True}
+CHEATS = {"cheat_hp": "hp", "cheat_ap": "ap", "cheat_robe": "robe", "cheat_jump": "jump", "noclip": "noclip"}   # tomba2 --cheats
+FILTERS = ["sharp", "smooth", "scanlines", "aperture", "tv"]        # tomba2_view.c --filter
 SHAPES = ["auto", "4:3", "16:9", "16:10", "21:9"]
+RELEASES = "https://api.github.com/repos/afsenovilla/2Tombi2Decomp/releases?per_page=20"
+MIN_IMAGE = 64 << 20                                       # smaller files of an archive are not the disc
 PAGES = ["play", "gfx", "controls", "debug", "log"]
 
 TEXT = {
     "en": {
         "title": "Tomba! 2 (PC port)", "nav.play": "Play", "nav.gfx": "Graphics", "nav.controls": "Controls",
-        "nav.debug": "Debug", "nav.log": "Log", "uilang": "Launcher language",
+        "nav.debug": "Extras", "nav.log": "Log", "uilang": "Launcher language",
         "help.play": "Pick your disc and press Play. Your saved games are here too.",
         "l.shape": "Shape", "shape.auto": "My screen's",
         "l.shapehint": "A wider picture shows more of the scene on both sides; nothing is stretched. The menus and the videos stay 4:3.",
         "help.gfx": "How big the game window is and how the picture looks.",
-        "help.controls": "Choose the keys. A controller works as it is.",
-        "help.debug": "For tests: walk through walls, fly, go to any area...",
+        "help.controls": "Choose the keys and the buttons of your controller.",
+        "help.debug": "Cheats, the debug menu and options for tests.",
         "help.log": "What the game said the last time. Copy it if something goes wrong.",
-        "c.disc": "Your game", "l.disc": "Your own disc image of Tomba! 2 USA (SCUS-94454): .cue, .bin, .img or .iso. "
-        "You can also drop the file on this window. A .bin / .cue is best: an .iso has no music or voices.",
+        "c.disc": "Your game", "l.disc": "Your own disc image of Tomba! 2 USA (SCUS-94454): .cue, .bin, .img, .iso or .chd, or a .zip or .7z with it. "
+        "You can also drop the file on this window. An .iso has no music or voices. A compressed one is unpacked once (about 400 MB).",
+        "b.cancel": "Cancel", "s.unpacking": "Unpacking the disc… {0} %", "s.cancelled": "Cancelled.", "s.unpackerr": "The disc could not be unpacked: {0}",
+        "s.nozip": "There is no disc image (.bin, .img, .iso or .chd) in that file.",
+        "s.packed": "The launcher cannot open this kind of archive: unpack it first, or use .zip, .7z or .chd.",
+        "s.space": "Not enough room to unpack the disc: {0} MB more are needed.",
+        "c.version": "New versions", "l.updates": "Tell me here when there is a new version", "l.version": "You have version {0}.", "s.newver": "Version {0} is out",
         "b.browse": "Browse…", "b.play": "Play", "b.stop": "Close the game", "b.copylog": "Copy log",
         "s.nodisc": "Pick your disc image.", "s.checking": "Checking the disc…",
         "s.ok": "Tomba! 2 USA (SCUS-94454), verified.",
@@ -85,18 +103,34 @@ TEXT = {
         "c.window": "Window", "l.scale": "Window size", "l.fullscreen": "Fullscreen (F11 in the game)",
         "c.picture": "Picture", "l.renderer": "Renderer", "r.auto": "Automatic", "r.software": "Software (slower)",
         "l.renderhint": "Change it only if the picture looks wrong or the game window does not open.",
-        "l.filter": "Pixels", "f.sharp": "Sharp", "f.smooth": "Smooth",
+        "l.filter": "Filter", "f.sharp": "Sharp", "f.smooth": "Smooth", "f.scanlines": "Scan lines", "f.aperture": "Colour grille", "f.tv": "Old TV",
+        "l.res": "Resolution", "l.reshint": "The 3D is drawn in more detail: 4x is 960 lines. It needs a faster computer: if the game slows down, lower it.",
+        "l.fps60": "60 pictures a second (experimental)",
+        "l.fps60hint": "The game draws 30; the port works out one more between every two, so everything moves smoothly. The game's speed does not change. "
+        "Now and then something may flicker, and it needs a faster computer.",
+        "b.edit": "Edit…", "e.title": "Edit saved games", "e.hint": "Change your AP, vitality, items and events. The card as it was is kept beside the new one. "
+        "Giving yourself items or events of the story may leave it stuck: be careful with those.",
+        "e.save": "Save {0:02d} · {1} played · {2} AP", "e.tomba": "Tomba", "e.items": "Items", "e.events": "Events", "e.search": "Search…",
+        "e.write": "Save changes", "e.ap": "AP", "e.vitality": "Maximum vitality", "e.state0": "Not started", "e.state1": "Started", "e.state2": "Done",
+        "s.nosaves": "There are no saved games of Tomba! 2 on this card.", "s.edited": "Memory card {0} changed. The one before is {1}.",
+        "s.editdisc": "Pick your disc first: the names of the items and events are read from it.",
+        "c.rewind": "Rewind", "l.rewind": "Go back in time while I hold a button",
+        "l.rewindhint": "About a minute at most. What you have saved on the memory card stays saved. Choose the key and the button below.",
         "c.keyboard": "Keyboard", "l.keys": "Click a key, then press the new one. Esc cancels.",
         "press": "Press a key…", "b.restore": "Restore defaults", "clash": "{0} is used by: {1}",
-        "c.fixed": "Keys in the game window", "l.fixed": "F: window size · F11: fullscreen · F12: screenshot · F1: debug menu (if it is on) · Esc: quit",
+        "c.fixed": "Other keys in the game window", "l.fixed": "F: window size · F11: fullscreen · F12: screenshot · F1: debug menu (if it is on) · Esc: quit",
         "fixedkey": "{0} already has a use in the game window: choose another key.",
-        "c.pad": "Controller", "l.pad": "Xbox and most other controllers work without setting anything up: d-pad or left stick, "
-        "A = Cross, B = Circle, X = Square, Y = Triangle, LB / RB = L1 / R1, LT / RT = L2 / R2, Start, Back = Select.",
+        "c.pad": "Controller", "l.pad": "Xbox, PlayStation and most other controllers work. The letters are those of an Xbox one. "
+        "To change a button, click it here and press the new one on the controller. Esc cancels.",
+        "presspad": "Press a button…", "nopad": "No controller found: connect it and try again.", "nopadprog": "This needs the game's window program, which is missing: {0}",
+        "unbound": "(none)", "pad.dpad": "D-pad {0}", "pad.left": "Stick {0}", "pad.right": "Right stick {0}", "btn.turbo": "Fast forward (hold)", "btn.rewind": "Rewind (hold)",
         "c.debug": "Debug menu", "l.debug": "Enable the debug menu",
         "l.debughint": "In the game, Select + L1 + R1 or F1 opens it: walk through walls, fly, infinite vitality, maximum AP, "
         "warp to any area, position overlay and game speed. A warp skips the story, so an area may not behave as in a real playthrough: "
         "do not save over a good game.",
-        "l.noclip": "Start with noclip on (walk through walls)",
+        "c.cheats": "Cheats", "l.cheat_hp": "Vitality never goes down", "l.cheat_ap": "Maximum AP (9,999,999)", "l.cheat_robe": "Endless power for the Evil Pig Robes",
+        "l.cheat_jump": "Jump again in the air", "l.noclip": "Walk through walls",
+        "l.cheathint": "They work from the moment you play. What they change goes into your save if you save the game.",
         "c.adv": "Additional options", "l.adv": "Options of the game program added to the command line, for tests.",
         "c.cmd": "Command", "c.log": "Last lines of the log", "c.logfile": "Log file: {0}",
         "sum.window": "{0}x window", "sum.full": "fullscreen", "sum.debug": "debug menu", "f.images": "PlayStation disc images", "f.cards": "Memory cards", "f.all": "All files",
@@ -105,16 +139,21 @@ TEXT = {
     },
     "es": {
         "title": "Tombi! 2 (port para PC)", "nav.play": "Jugar", "nav.gfx": "Gráficos", "nav.controls": "Controles",
-        "nav.debug": "Debug", "nav.log": "Registro", "uilang": "Idioma del launcher",
+        "nav.debug": "Extras", "nav.log": "Registro", "uilang": "Idioma del launcher",
         "help.play": "Elige tu disco y pulsa Jugar. Aquí también están tus partidas guardadas.",
         "l.shape": "Forma", "shape.auto": "La de mi pantalla",
         "l.shapehint": "Con una imagen más ancha se ve más escenario por los lados, sin estirar nada. Los menús y los vídeos siguen en 4:3.",
         "help.gfx": "El tamaño de la ventana del juego y cómo se ve la imagen.",
-        "help.controls": "Elige las teclas. El mando funciona sin tocar nada.",
-        "help.debug": "Para pruebas: atravesar paredes, volar, ir a cualquier zona...",
+        "help.controls": "Elige las teclas y los botones de tu mando.",
+        "help.debug": "Trucos, el menú de depuración y opciones para pruebas.",
         "help.log": "Lo que dijo el juego la última vez. Cópialo si algo falla.",
-        "c.disc": "Tu juego", "l.disc": "La imagen de tu propio disco de Tomba! 2 USA (SCUS-94454): .cue, .bin, .img o .iso. "
-        "También puedes soltar el archivo en esta ventana. Mejor .bin / .cue: un .iso no tiene música ni voces.",
+        "c.disc": "Tu juego", "l.disc": "La imagen de tu propio disco de Tomba! 2 USA (SCUS-94454): .cue, .bin, .img, .iso o .chd, o un .zip o .7z que la tenga. "
+        "También puedes soltar el archivo en esta ventana. Un .iso no tiene música ni voces. Si está comprimida, se descomprime una vez (unos 400 MB).",
+        "b.cancel": "Cancelar", "s.unpacking": "Descomprimiendo el disco… {0} %", "s.cancelled": "Cancelado.", "s.unpackerr": "No se pudo descomprimir el disco: {0}",
+        "s.nozip": "En ese archivo no hay ninguna imagen de disco (.bin, .img, .iso o .chd).",
+        "s.packed": "El launcher no abre este tipo de archivo comprimido: descomprímelo antes, o usa .zip, .7z o .chd.",
+        "s.space": "No hay sitio para descomprimir el disco: faltan {0} MB.",
+        "c.version": "Versiones nuevas", "l.updates": "Avisarme aquí cuando haya una versión nueva", "l.version": "Tienes la versión {0}.", "s.newver": "Ha salido la versión {0}",
         "b.browse": "Elegir…", "b.play": "Jugar", "b.stop": "Cerrar el juego", "b.copylog": "Copiar registro",
         "s.nodisc": "Elige la imagen de tu disco.", "s.checking": "Comprobando el disco…",
         "s.ok": "Tomba! 2 USA (SCUS-94454), verificado.",
@@ -138,18 +177,34 @@ TEXT = {
         "c.window": "Ventana", "l.scale": "Tamaño de la ventana", "l.fullscreen": "Pantalla completa (F11 en el juego)",
         "c.picture": "Imagen", "l.renderer": "Dibujado", "r.auto": "Automático", "r.software": "Software (más lento)",
         "l.renderhint": "Cámbialo solo si la imagen se ve mal o no se abre la ventana del juego.",
-        "l.filter": "Píxeles", "f.sharp": "Nítidos", "f.smooth": "Suavizados",
+        "l.filter": "Filtro", "f.sharp": "Nítido", "f.smooth": "Suave", "f.scanlines": "Líneas de tele", "f.aperture": "Rejilla de color", "f.tv": "Tele antigua",
+        "l.res": "Resolución", "l.reshint": "El 3D se dibuja con más detalle: 4x son 960 líneas. Necesita un ordenador más rápido: si el juego va lento, bájala.",
+        "l.fps60": "60 imágenes por segundo (experimental)",
+        "l.fps60hint": "El juego dibuja 30; el port calcula una más entre cada dos, y todo se mueve más suave. La velocidad del juego no cambia. "
+        "De vez en cuando algo puede parpadear, y necesita un ordenador más rápido.",
+        "b.edit": "Editar…", "e.title": "Editar partidas", "e.hint": "Cambia tus AP, la vitalidad, los objetos y los eventos. La tarjeta anterior se guarda al lado de la nueva. "
+        "Si te das objetos o eventos de la historia, la partida puede quedarse atascada: cuidado con esos.",
+        "e.save": "Partida {0:02d} · {1} jugadas · {2} AP", "e.tomba": "Tomba", "e.items": "Objetos", "e.events": "Eventos", "e.search": "Buscar…",
+        "e.write": "Guardar cambios", "e.ap": "AP", "e.vitality": "Vitalidad máxima", "e.state0": "Sin empezar", "e.state1": "Empezado", "e.state2": "Completado",
+        "s.nosaves": "No hay partidas de Tomba! 2 en esta tarjeta.", "s.edited": "Tarjeta de memoria {0} cambiada. La anterior es {1}.",
+        "s.editdisc": "Elige antes tu disco: los nombres de los objetos y los eventos se leen de él.",
+        "c.rewind": "Rebobinar", "l.rewind": "Volver atrás en el tiempo mientras mantengo un botón",
+        "l.rewindhint": "Un minuto como mucho. Lo que hayas guardado en la tarjeta de memoria sigue guardado. Elige la tecla y el botón aquí debajo.",
         "c.keyboard": "Teclado", "l.keys": "Pulsa una tecla de la lista y luego la nueva. Esc cancela.",
         "press": "Pulsa una tecla…", "b.restore": "Valores por defecto", "clash": "{0} se usa en: {1}",
-        "c.fixed": "Teclas de la ventana del juego", "l.fixed": "F: tamaño de la ventana · F11: pantalla completa · F12: captura · F1: menú de depuración (si está activado) · Esc: salir",
+        "c.fixed": "Otras teclas de la ventana del juego", "l.fixed": "F: tamaño de la ventana · F11: pantalla completa · F12: captura · F1: menú de depuración (si está activado) · Esc: salir",
         "fixedkey": "{0} ya tiene un uso en la ventana del juego: elige otra tecla.",
-        "c.pad": "Mando", "l.pad": "Los mandos de Xbox y casi todos los demás funcionan sin configurar nada: cruceta o stick izquierdo, "
-        "A = Cruz, B = Círculo, X = Cuadrado, Y = Triángulo, LB / RB = L1 / R1, LT / RT = L2 / R2, Start, Back = Select.",
+        "c.pad": "Mando", "l.pad": "Funcionan los mandos de Xbox, de PlayStation y casi todos los demás. Las letras son las de uno de Xbox. "
+        "Para cambiar un botón, púlsalo aquí y luego pulsa el nuevo en el mando. Esc cancela.",
+        "presspad": "Pulsa un botón…", "nopad": "No encuentro ningún mando: conéctalo y prueba otra vez.", "nopadprog": "Hace falta el programa de la ventana del juego, y no está: {0}",
+        "unbound": "(ninguno)", "pad.dpad": "Cruceta {0}", "pad.left": "Stick {0}", "pad.right": "Stick der. {0}", "btn.turbo": "Avance rápido (mantener)", "btn.rewind": "Rebobinar (mantener)",
         "c.debug": "Menú de depuración", "l.debug": "Activar el menú de depuración",
         "l.debughint": "En el juego se abre con Select + L1 + R1 o F1: atravesar paredes, volar, vitalidad infinita, AP al máximo, "
         "ir a cualquier zona, posición en pantalla y velocidad del juego. Ir a una zona se salta la historia, así que puede no comportarse como en una partida real: "
         "no guardes encima de una partida buena.",
-        "l.noclip": "Empezar con noclip activado (atravesar paredes)",
+        "c.cheats": "Trucos", "l.cheat_hp": "La vitalidad nunca baja", "l.cheat_ap": "AP al máximo (9.999.999)", "l.cheat_robe": "Poder sin fin para los trajes de los cerdos malvados",
+        "l.cheat_jump": "Volver a saltar en el aire", "l.noclip": "Atravesar paredes",
+        "l.cheathint": "Funcionan desde que empiezas a jugar. Lo que cambian se queda en tu partida si la guardas.",
         "c.adv": "Opciones adicionales", "l.adv": "Opciones del programa del juego que se añaden a la línea de comandos, para pruebas.",
         "c.cmd": "Comando", "c.log": "Últimas líneas del registro", "c.logfile": "Archivo del registro: {0}",
         "sum.window": "ventana {0}x", "sum.full": "pantalla completa", "sum.debug": "menú de depuración", "f.images": "Imágenes de disco de PlayStation", "f.cards": "Tarjetas de memoria", "f.all": "Todos los archivos",
@@ -194,6 +249,14 @@ def game_binary():
     return os.path.join(ROOT, "build", "port-win" if os.name == "nt" else "port", exe)
 
 
+def helper(name):
+    """A program that comes with the game's: tomba2-view, tomba2-unpack."""
+    return os.path.join(os.path.dirname(game_binary()), name + (".exe" if os.name == "nt" else ""))
+
+
+NO_CONSOLE = subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0
+
+
 def load_settings(base):
     s = dict(DEFAULTS)
     found = {}
@@ -210,17 +273,23 @@ def load_settings(base):
         except OSError:
             pass
     if isinstance(found, dict):
+        if found.get("linear") is True and "filter" not in found:      # until 0.1.0
+            found["filter"] = "smooth"
         for k, d in DEFAULTS.items():          # a value of the wrong type (a hand-edited file) keeps the default
             if type(found.get(k)) is type(d):
                 s[k] = found[k]
     s["keys"] = {b: k if isinstance(k := s["keys"].get(b), str) and k else DEFAULT_KEYS[b] for b in BUTTONS}
+    s["pad"] = {b: k if isinstance(k := s["pad"].get(b), str) and re.fullmatch(r"[a-z0-9+;-]*", k) else DEFAULT_PAD[b] for b in BUTTONS}
     if s["language"] not in LANGS:
         s["language"] = "en"
     if s["renderer"] not in RENDERERS:
         s["renderer"] = ""
     if s["shape"] not in SHAPES:
         s["shape"] = "auto"
+    if s["filter"] not in FILTERS:
+        s["filter"] = "sharp"
     s["scale"] = min(6, max(1, s["scale"]))
+    s["res"] = min(4, max(1, s["res"]))
     return s
 
 
@@ -232,6 +301,119 @@ def save_settings(base, s):
         os.replace(p + ".tmp", p)
     except OSError:
         pass
+
+
+# ---------------------------------------------------------------------------------------------- new versions
+def version_key(v):
+    """0.1.0-beta < 0.1.0 < 0.1.1-beta; None for anything else"""
+    m = re.fullmatch(r"v?(\d+)\.(\d+)\.(\d+)(?:-([\w.-]+))?", v.strip())
+    return tuple(map(int, m.groups()[:3])) + (m.group(4) is None, m.group(4) or "") if m else None
+
+
+def newer_release(url=RELEASES):
+    """(version, page) of the newest published release when it is newer than this one, else None; also when the question
+    fails (offline...): it is only a notice.  Nothing about the player goes with it."""
+    import ssl, urllib.request
+    try:
+        ctx = ssl.create_default_context()
+        if not ctx.cert_store_stats()["x509_ca"]:       # Linux: Python looks where the system it was built on has them
+            for f in ("/etc/ssl/certs/ca-certificates.crt", "/etc/pki/tls/certs/ca-bundle.crt", "/etc/ssl/ca-bundle.pem", "/etc/ssl/cert.pem"):
+                if os.path.exists(f):
+                    ctx.load_verify_locations(f)
+                    break
+        req = urllib.request.Request(url, headers={"Accept": "application/vnd.github+json", "User-Agent": "tomba2-port-launcher"})
+        with urllib.request.urlopen(req, timeout=8, context=ctx) as f:
+            found = [(version_key(j["tag_name"]), j["tag_name"].lstrip("v"), j["html_url"]) for j in json.load(f)
+                     if not j["draft"] and version_key(j["tag_name"])]
+        key, name, page = max(found)
+        return (name, page) if key > version_key(VERSION) and page.startswith("https://github.com/") else None
+    except Exception:
+        return None
+
+
+# ---------------------------------------------------------------------------------------------- compressed discs
+class Unpacker:
+    """The image inside a .zip or .7z, or a .chd, written to `out` as a plain one.  .zip here; the others with tomba2-unpack
+    (port/tools/unpack/unpack.c).  run() -> "" or the TEXT key of the reason and its details."""
+
+    def __init__(self, src, out, percent):
+        self.src, self.out, self.percent = src, out, percent
+        self.cancelled, self.proc = False, None
+
+    @staticmethod
+    def kind(path):
+        """zip, 7z, chd, packed (an archive that cannot be read) or None (a plain file)"""
+        try:
+            with open(path, "rb") as f:
+                b = f.read(8)
+        except OSError:
+            return None
+        return next((k for m, k in ((b"PK\3\4", "zip"), (b"7z\xBC\xAF\x27\x1C", "7z"), (b"MComprHD", "chd"), (b"Rar!", "packed"),
+                                    (b"\x1F\x8B", "packed"), (b"\xFD7zXZ", "packed")) if b.startswith(m)), None)
+
+    def cancel(self):
+        self.cancelled = True
+        if self.proc:
+            self.proc.kill()
+
+    def run(self):
+        inner = self.out + ".chd"
+        try:
+            os.makedirs(os.path.dirname(self.out), exist_ok=True)
+            k = self.kind(self.src)
+            r = self.unzip(inner) if k == "zip" else self.other(self.src) if k in ("7z", "chd") else ("s.packed",)
+            if not r and k == "7z" and self.kind(self.out) == "chd":
+                os.replace(self.out, inner)
+                r = self.other(inner)
+        except Exception as e:                           # the disk, a damaged archive, one with a password...
+            r = ("s.unpackerr", e)
+        self.remove(inner)
+        return ("s.cancelled",) if self.cancelled else r
+
+    @staticmethod
+    def remove(path):
+        try:
+            os.remove(path)
+        except OSError:
+            pass
+
+    def unzip(self, inner):
+        with zipfile.ZipFile(self.src) as z:
+            found = [i for i in z.infolist() if i.filename.lower().endswith((".bin", ".img", ".iso", ".chd")) and i.file_size >= MIN_IMAGE]
+            if not found:
+                return ("s.nozip",)
+            i = max(found, key=lambda i: i.file_size)   # the data track
+            chd = i.filename.lower().endswith(".chd")
+            short = i.file_size + (32 << 20) - shutil.disk_usage(os.path.dirname(self.out)).free
+            if short > 0:
+                return ("s.space", (short >> 20) + 1)
+            done = 0
+            with z.open(i) as f, open(inner if chd else self.out, "wb") as o:
+                while b := f.read(1 << 20):              # the CRC is checked at the end
+                    if self.cancelled:
+                        return ("s.cancelled",)
+                    o.write(b)
+                    done += len(b)
+                    self.percent(done * 100 // i.file_size)
+        return self.other(inner) if chd else ""
+
+    def other(self, src):
+        p = self.proc = subprocess.Popen([helper("tomba2-unpack"), src, self.out], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                                         creationflags=NO_CONSOLE)
+        if self.cancelled:
+            p.kill()
+        last = ""
+        for line in p.stdout:
+            last = line.decode("utf-8", "replace").strip()
+            if last.startswith("percent "):
+                self.percent(int(last[8:]))
+        p.wait()
+        if last == "done" and p.returncode == 0:
+            return ""
+        why = last[6:] if last.startswith("error ") else "code %s" % p.returncode
+        if why.startswith("space "):
+            return ("s.space", why[6:])
+        return {"none": ("s.nozip",), "method": ("s.packed",)}.get(why, ("s.unpackerr", why))
 
 
 # ---------------------------------------------------------------------------------------------- disc and cards
@@ -294,16 +476,26 @@ def build_command(s, saves):
         cmd.append("--fullscreen")
     if s["renderer"]:
         cmd += ["--renderer", s["renderer"]]
-    if s["linear"]:
-        cmd.append("--linear")
+    if s["filter"] != "sharp":
+        cmd += ["--filter", s["filter"]]
+    if s["res"] > 1:
+        cmd += ["--internal-res", str(s["res"])]
+    if s["fps60"]:
+        cmd.append("--fps60")
+    if s["rewind"]:
+        cmd += ["--rewind-mb", "64"]
     cmd += ["--viewer-arg", "--scale", "--viewer-arg", str(s["scale"])]
     keys = ",".join("%s=%s" % (b, s["keys"][b]) for b in BUTTONS if s["keys"][b] != DEFAULT_KEYS[b])
     if keys:
         cmd += ["--viewer-arg", "--keys", "--viewer-arg", keys]
+    pad = ",".join("%s=%s" % (b, s["pad"][b]) for b in BUTTONS if s["pad"][b] != DEFAULT_PAD[b])
+    if pad:
+        cmd += ["--viewer-arg", "--pad-map", "--viewer-arg", pad]
     if s["debug_menu"]:
         cmd.append("--debug-menu")
-        if s["noclip"]:
-            cmd.append("--noclip")
+    cheats = ",".join(c for k, c in CHEATS.items() if s[k])
+    if cheats:
+        cmd += ["--cheats", cheats]
     return cmd + split_options(s["options"])
 
 
@@ -345,6 +537,34 @@ class KeyButton(QPushButton):
             self.set_capture(False)
 
 
+class PadButton(QPushButton):
+    """A button of the controller table: click, then the next thing pressed on a controller is the new one."""
+
+    def __init__(self, app, b):
+        super().__init__()
+        self.app, self.b, self.capture = app, b, False
+        self.setObjectName("keycap")
+        self.setCheckable(True)
+        self.setMinimumWidth(150)
+        self.clicked.connect(lambda: app.ask_pad(None if self.capture else self))
+
+    def set_capture(self, on):
+        self.capture = on
+        self.setChecked(on)
+        self.setText(self.app.tr_("presspad") if on else self.app.pad_text(self.b))
+
+    def keyPressEvent(self, e):
+        if self.capture and e.key() == Qt.Key_Escape:
+            self.app.ask_pad(None)
+        else:
+            super().keyPressEvent(e)
+
+    def focusOutEvent(self, e):
+        super().focusOutEvent(e)
+        if self.capture:
+            self.app.ask_pad(None)
+
+
 class App(QMainWindow):
     def __init__(self):
         super().__init__()
@@ -353,6 +573,7 @@ class App(QMainWindow):
         self.log_path = os.path.join(self.base, "tomba2.log")
         self.page, self.proc, self.starting = "play", None, False
         self.disc_state, self.check_id = None, 0
+        self.unpacker = self.pad_proc = self.update = None
         self.status = ("", "info")
         self.bridge = L.Bridge()
         self.wheel_guard = L.WheelGuard(self)
@@ -370,6 +591,8 @@ class App(QMainWindow):
         self.setStyleSheet(L.launcher_qss())
         self.build()
         self.check_disc()
+        if self.s["updates"]:
+            self.look_for_update()
 
     def tr_(self, key, *args):
         t = TEXT[self.s["language"]].get(key) or TEXT["en"].get(key) or key
@@ -484,7 +707,10 @@ class App(QMainWindow):
         cb.addItems(list(LANGS.values()))
         cb.setCurrentIndex(list(LANGS).index(self.s["language"]))
         cb.activated.connect(lambda i: QTimer.singleShot(0, lambda: self.set_language(list(LANGS)[i])))
-        v.addWidget(hbox(self.summary, None, cb, margins=(4, 8, 0, 9))[0])
+        self.update_lbl = QLabel()
+        self.update_lbl.setObjectName("strip")
+        self.update_lbl.setOpenExternalLinks(True)
+        v.addWidget(hbox(self.summary, None, self.update_lbl, cb, spacing=14, margins=(4, 8, 0, 9))[0])
         self.stack = QStackedWidget()
         self.stack.setContentsMargins(5, 5, 5, 5)
         v.addWidget(self.stack, 1)
@@ -505,13 +731,29 @@ class App(QMainWindow):
         self.refresh()
         self.play_btn.setFocus()
 
+    def look_for_update(self):
+        def done(found):
+            self.update = found
+            self.refresh()
+
+        def work():
+            r = newer_release()
+            self.from_thread(lambda: done(r))
+        threading.Thread(target=work, daemon=True).start()
+
+    def set_updates(self, on):
+        self.update = None
+        if on:
+            self.look_for_update()
+
     def set_language(self, code):
         if code != self.s["language"]:
+            self.ask_pad(None)
             self.setv("language", code)
             self.build()
             if self.running():
                 self.say(self.tr_("s.running"), "ok")
-            else:
+            elif not self.unpacker:
                 self.check_disc()
 
     def build_play(self, f):
@@ -519,7 +761,8 @@ class App(QMainWindow):
         c.addWidget(wrap_label(self.tr_("l.disc"), "muted"))
         self.disc_edit = QLineEdit(self.s["disc"])
         self.disc_edit.setReadOnly(True)
-        w, lay = hbox(self.disc_edit, self.button(self.tr_("b.browse"), self.pick_disc))
+        self.disc_btn = self.button(self.tr_("b.browse"), lambda: self.unpacker.cancel() if self.unpacker else self.pick_disc())
+        w, lay = hbox(self.disc_edit, self.disc_btn)
         lay.setStretch(0, 1)
         c.addWidget(w)
         self.dot = QLabel()
@@ -544,9 +787,16 @@ class App(QMainWindow):
             info = QLabel()
             info.setObjectName("muted")
             exp = self.button(self.tr_("b.export"), lambda n=n: self.export_card(n))
-            c.addWidget(hbox(t, info, None, self.button(self.tr_("b.import"), lambda n=n: self.import_card(n)), exp)[0])
-            self.card_ui.append((info, exp))
+            edit = self.button(self.tr_("b.edit"), lambda n=n: self.edit_card(n))
+            c.addWidget(hbox(t, info, None, self.button(self.tr_("b.import"), lambda n=n: self.import_card(n)), exp, edit)[0])
+            self.card_ui.append((info, exp, edit))
         self.refresh_cards()
+
+        c = self.card(f, self.tr_("c.version"))
+        c.addWidget(wrap_label(self.tr_("l.version", VERSION), "muted"))
+        cb = self.check("updates", self.tr_("l.updates"))
+        cb.toggled.connect(self.set_updates)
+        c.addWidget(cb)
         f.addStretch(1)
 
     def build_gfx(self, f):
@@ -558,8 +808,13 @@ class App(QMainWindow):
         c.addWidget(QLabel(self.tr_("l.shape")))
         c.addWidget(self.segmented("shape", [(self.tr_("shape.auto") if n == "auto" else n, n) for n in SHAPES]))
         c.addWidget(wrap_label(self.tr_("l.shapehint"), "muted"))
+        c.addWidget(QLabel(self.tr_("l.res")))
+        c.addWidget(self.segmented("res", [("%dx" % n, n) for n in range(1, 5)]))
+        c.addWidget(wrap_label(self.tr_("l.reshint"), "muted"))
+        c.addWidget(self.check("fps60", self.tr_("l.fps60")))
+        c.addWidget(wrap_label(self.tr_("l.fps60hint"), "muted"))
         c.addWidget(QLabel(self.tr_("l.filter")))
-        c.addWidget(self.segmented("linear", [(self.tr_("f.sharp"), False), (self.tr_("f.smooth"), True)]))
+        c.addWidget(self.segmented("filter", [(self.tr_("f." + n), n) for n in FILTERS]))
         c.addWidget(QLabel(self.tr_("l.renderer")))
         cb = QComboBox()
         names = {"": self.tr_("r.auto"), "software": self.tr_("r.software"), "opengl": "OpenGL", "direct3d": "Direct3D 9",
@@ -573,25 +828,12 @@ class App(QMainWindow):
         f.addStretch(1)
 
     def build_controls(self, f):
+        c = self.card(f, self.tr_("c.rewind"))
+        c.addWidget(self.check("rewind", self.tr_("l.rewind")))
+        c.addWidget(wrap_label(self.tr_("l.rewindhint"), "muted"))
         c = self.card(f, self.tr_("c.keyboard"))
         c.addWidget(wrap_label(self.tr_("l.keys"), "muted"))
-        g = QGridLayout()
-        g.setHorizontalSpacing(10)
-        g.setVerticalSpacing(6)
-        g.setColumnStretch(1, 1)
-        g.setColumnStretch(4, 1)
-        g.setColumnMinimumWidth(2, 24)
-        self.key_btns = {}
-        for i, b in enumerate(BUTTONS):
-            t = "btn." + b
-            lb = QLabel(self.tr_(t) if t in TEXT["en"] else b.upper())
-            if b in L.ART:
-                lb = hbox(self.pad_picture(b), lb, None)[0]
-            g.addWidget(lb, i % 7, i // 7 * 3)
-            kb = self.key_btns[b] = KeyButton(self, b)
-            kb.set_capture(False)
-            g.addWidget(kb, i % 7, i // 7 * 3 + 1)
-        c.addLayout(g)
+        self.key_btns = self.button_table(c, KeyButton)
         self.key_warn = wrap_label("", "warn")
         c.addWidget(self.key_warn)
         c.addWidget(hbox(None, self.button(self.tr_("b.restore"), self.restore_keys))[0])
@@ -601,14 +843,42 @@ class App(QMainWindow):
         c.addWidget(wrap_label(self.tr_("l.fixed"), "muted"))
         c = self.card(f, self.tr_("c.pad"))
         c.addWidget(wrap_label(self.tr_("l.pad"), "muted"))
+        self.pad_btns = self.button_table(c, PadButton)
+        self.pad_warn = wrap_label("", "warn")
+        self.pad_warn.hide()
+        c.addWidget(self.pad_warn)
+        c.addWidget(hbox(None, self.button(self.tr_("b.restore"), self.restore_pad))[0])
         f.addStretch(1)
 
+    def button_table(self, card, kind):
+        """The PS1 pad's buttons in two columns, each with its KeyButton or PadButton."""
+        g = QGridLayout()
+        g.setHorizontalSpacing(10)
+        g.setVerticalSpacing(6)
+        g.setColumnStretch(1, 1)
+        g.setColumnStretch(4, 1)
+        g.setColumnMinimumWidth(2, 24)
+        out, rows = {}, (len(BUTTONS) + 1) // 2
+        for i, b in enumerate(BUTTONS):
+            t = "btn." + b
+            lb = QLabel(self.tr_(t) if t in TEXT["en"] else b.upper())
+            if b in L.ART:
+                lb = hbox(self.pad_picture(b), lb, None)[0]
+            g.addWidget(lb, i % rows, i // rows * 3)
+            out[b] = kind(self, b)
+            out[b].set_capture(False)
+            g.addWidget(out[b], i % rows, i // rows * 3 + 1)
+        card.addLayout(g)
+        return out
+
     def build_debug(self, f):
+        c = self.card(f, self.tr_("c.cheats"))
+        for k in CHEATS:
+            c.addWidget(self.check(k, self.tr_("l." + k)))
+        c.addWidget(wrap_label(self.tr_("l.cheathint"), "muted"))
         c = self.card(f, self.tr_("c.debug"))
         c.addWidget(self.check("debug_menu", self.tr_("l.debug")))
         c.addWidget(wrap_label(self.tr_("l.debughint"), "muted"))
-        self.noclip_cb = self.check("noclip", self.tr_("l.noclip"))
-        c.addWidget(self.noclip_cb)
         c = self.card(f, self.tr_("c.adv"))
         c.addWidget(wrap_label(self.tr_("l.adv"), "muted"))
         e = QLineEdit(self.s["options"])
@@ -690,8 +960,11 @@ class App(QMainWindow):
         if s["debug_menu"]:
             parts.append(self.tr_("sum.debug"))
         self.summary.setText("  ·  ".join(parts + ["v" + VERSION]))
-        self.noclip_cb.setEnabled(s["debug_menu"])
-        self.play_btn.setEnabled(not run and self.disc_state in ("ok", "iso"))
+        self.update_lbl.setText('<a href="%s" style="color: #a3281c">%s</a>' % (self.update[1], self.tr_("s.newver", self.update[0]))
+                                if self.update else "")
+        self.disc_btn.setText(self.tr_("b.cancel" if self.unpacker else "b.browse"))
+        self.disc_btn.setEnabled(not run)
+        self.play_btn.setEnabled(not run and not self.unpacker and self.disc_state in ("ok", "iso"))
         self.stop_btn.setVisible(run)
         self.start_box.setVisible(run and self.starting)
         try:
@@ -700,14 +973,16 @@ class App(QMainWindow):
             self.cmd_text.setPlainText(self.tr_("s.badopts"))
 
     def refresh_cards(self):
-        for (info, exp), name in zip(self.card_ui, CARDS):
+        for (info, exp, edit), name in zip(self.card_ui, CARDS):
             try:
                 t = time.strftime("%Y-%m-%d %H:%M", time.localtime(os.path.getmtime(os.path.join(self.saves_dir(), name))))
                 info.setText(self.tr_("card.has", t))
                 exp.setEnabled(True)
+                edit.setEnabled(True)
             except OSError:
                 info.setText(self.tr_("card.none"))
                 exp.setEnabled(False)
+                edit.setEnabled(False)
 
     def refresh_keys(self):
         used = {}
@@ -730,9 +1005,82 @@ class App(QMainWindow):
         self.setv("keys", dict(DEFAULT_KEYS))
         self.refresh_keys()
 
+    # ---- controller
+    def pad_text(self, b):
+        def name(src):
+            m = re.fullmatch(r"(dp|left|right)(up|down|left|right|[xy][+-])", src)
+            if not m:
+                return PAD_NAMES.get(src, src.upper())
+            arrow = {"up": "↑", "down": "↓", "left": "←", "right": "→", "x-": "←", "x+": "→", "y-": "↑", "y+": "↓"}[m.group(2)]
+            return self.tr_({"dp": "pad.dpad", "left": "pad.left", "right": "pad.right"}[m.group(1)], arrow)
+        return " / ".join(name(x) for x in self.s["pad"][b].split(";") if x) or self.tr_("unbound")
+
+    def ask_pad(self, kb):
+        """Waits for a press on a controller for kb's button (None: stops waiting).  The game's window program reads the
+        controller, so a button has here the name it has in the game."""
+        if self.pad_proc:
+            self.pad_proc.kill()
+            self.pad_proc = None
+        for x in self.pad_btns.values():
+            x.set_capture(x is kb)
+        self.pad_note("")
+        if not kb:
+            return
+        try:
+            p = self.pad_proc = subprocess.Popen([helper("tomba2-view"), "--pad-events"], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                                                 stderr=subprocess.DEVNULL, creationflags=NO_CONSOLE)
+        except OSError:
+            self.ask_pad(None)
+            return self.pad_note(self.tr_("nopadprog", helper("tomba2-view")))
+        seen = []
+
+        def got(line):
+            if p is not self.pad_proc:
+                return                          # an answer to an older question
+            word, _, rest = line.partition(" ")
+            if word == "controller":
+                seen.append(rest)
+                self.pad_note("")
+            elif word == "source":
+                self.set_pad(kb.b, rest)
+            elif word == "end":                 # nobody pressed anything
+                self.ask_pad(None)
+
+        def none():
+            if p is self.pad_proc and not seen:
+                self.pad_note(self.tr_("nopad"))
+
+        def work():
+            for line in p.stdout:
+                self.from_thread(lambda line=line.decode("utf-8", "replace").strip(): got(line))
+            p.wait()
+            self.from_thread(lambda: got("end"))
+        threading.Thread(target=work, daemon=True).start()
+        QTimer.singleShot(3000, none)
+
+    def from_thread(self, fn):
+        try:
+            self.bridge.call.emit(fn)
+        except RuntimeError:                    # the window closed meanwhile
+            pass
+
+    def pad_note(self, text):
+        self.pad_warn.setText(text)
+        self.pad_warn.setVisible(bool(text))
+
+    def set_pad(self, b, src):
+        pad = {n: ";".join(x for x in v.split(";") if x != src) for n, v in self.s["pad"].items()}    # it works one thing only
+        pad[b] = src
+        self.setv("pad", pad)
+        self.ask_pad(None)
+
+    def restore_pad(self):
+        self.setv("pad", dict(DEFAULT_PAD))
+        self.ask_pad(None)
+
     # ---- disc
     def dragEnterEvent(self, e):
-        if any(u.isLocalFile() for u in e.mimeData().urls()) and not self.running():
+        if any(u.isLocalFile() for u in e.mimeData().urls()) and not self.running() and not self.unpacker:
             e.acceptProposedAction()
 
     def dropEvent(self, e):
@@ -740,27 +1088,76 @@ class App(QMainWindow):
 
     def pick_disc(self):
         p, _ = QFileDialog.getOpenFileName(self, self.tr_("c.disc"), os.path.dirname(self.s["disc"]),
-                                           "%s (*.cue *.bin *.img *.iso);;%s (*)" % (self.tr_("f.images"), self.tr_("f.all")))
+                                           "%s (*.cue *.bin *.img *.iso *.chd *.zip *.7z);;%s (*)" % (self.tr_("f.images"), self.tr_("f.all")))
         if p:
             self.set_disc(p)
 
     def set_disc(self, p):
         p = os.path.normpath(p)
+        if Unpacker.kind(p):
+            return self.unpack_disc(p)
         self.disc_edit.setText(p)
         self.setv("disc", p)
         self.show_page("play")
         self.check_disc()
 
-    def check_disc(self):
-        """Reads the image in a thread; only the answer to the last question counts."""
+    def unpack_disc(self, p):
+        """A compressed image: unpacked once to disc/tomba2.img beside the saves, checked, and used from there.  The disc that
+        was chosen stays when it does not work."""
+        if self.running() or self.unpacker:
+            return
+        self.show_page("play")
+        self.check_id += 1                       # an answer about the other disc would hide the progress
+        final = os.path.join(self.base, "disc", "tomba2.img")
+        tmp = final + ".part"
+
+        def percent(n):
+            if n != u.shown:
+                u.shown = n
+                self.from_thread(lambda: self.unpacker is u and self.say(self.tr_("s.unpacking", n), "busy"))
+
+        def done(r):
+            self.unpacker = None
+            if not r:
+                try:
+                    os.replace(tmp, final)
+                    return self.set_disc(final)
+                except OSError as e:
+                    r = ("s.unpackerr", e)
+            Unpacker.remove(tmp)
+            self.disc_state = state
+            self.say(self.tr_(*r), "info" if r[0] == "s.cancelled" else "bad")
+            if state is None:                    # it was still being checked
+                self.check_disc(quiet=True)
+            self.refresh()
+
+        def work():
+            r = u.run()
+            if not r:
+                st, detail, _ = read_disc(tmp)
+                if st not in ("ok", "iso"):
+                    r = ("s." + st, detail)
+            self.from_thread(lambda: done(r))
+        state = self.disc_state
+        u = self.unpacker = Unpacker(p, tmp, percent)
+        u.shown = None
+        self.say(self.tr_("s.unpacking", 0), "busy")
+        self.refresh()
+        self.unpack_thread = threading.Thread(target=work, daemon=True)
+        self.unpack_thread.start()
+
+    def check_disc(self, quiet=False):
+        """Reads the image in a thread; only the answer to the last question counts.  quiet: the message shown stays."""
         self.check_id += 1
         me, p = self.check_id, self.s["disc"]
         self.disc_state = None
         if not p or not os.path.isfile(p):
-            self.say(self.tr_("s.missing", p) if p else self.tr_("s.nodisc"), "bad" if p else "info")
+            if not quiet:
+                self.say(self.tr_("s.missing", p) if p else self.tr_("s.nodisc"), "bad" if p else "info")
             self.refresh()
             return
-        self.say(self.tr_("s.checking"), "busy")
+        if not quiet:
+            self.say(self.tr_("s.checking"), "busy")
         self.refresh()
 
         def done(state, detail, sprites):
@@ -770,16 +1167,13 @@ class App(QMainWindow):
             if sprites and not L.ART:            # the first good disc: the window again, with the game's sprites
                 L.set_art(sprites)
                 self.build()
-            if not self.running():
+            if not self.running() and not quiet:
                 self.say(self.tr_("s." + state, detail), "ok" if state in ("ok", "iso") else "bad")
             self.refresh()
 
         def work():
             r = read_disc(p)
-            try:
-                self.bridge.call.emit(lambda: done(*r))
-            except RuntimeError:               # the window closed meanwhile
-                pass
+            self.from_thread(lambda: done(*r))
         threading.Thread(target=work, daemon=True).start()
 
     # ---- memory cards
@@ -804,6 +1198,42 @@ class App(QMainWindow):
         if p:
             self.install_card(n, p)
 
+    @staticmethod
+    def free_backup(dst):
+        k = 1
+        while os.path.exists("%s.bak%d" % (dst, k)):
+            k += 1
+        return "%s.bak%d" % (dst, k)
+
+    def edit_card(self, n):
+        if self.running():
+            return self.box(self.tr_("s.cardbusy"))
+        try:
+            with A.Disc(self.s["disc"]) as d:
+                names = tomba2_save.Names(d.file("MAIN.EXE"))
+        except (OSError, ValueError, KeyError, struct.error):
+            return self.box(self.tr_("s.editdisc"))
+        dst = os.path.join(self.saves_dir(), CARDS[n])
+        try:
+            with open(dst, "rb") as f:
+                card = f.read()
+            if not tomba2_save.saves(bytearray(card)):
+                return self.box(self.tr_("s.nosaves"))
+            e = launcher_saves.SaveEditor(self, self.tr_, card, names)
+            if not e.exec() or not e.result_card:
+                return
+            if self.running():
+                return self.box(self.tr_("s.cardbusy"))
+            bak = self.free_backup(dst)
+            shutil.copy2(dst, bak)
+            with open(dst + ".tmp", "wb") as f:
+                f.write(e.result_card)
+            os.replace(dst + ".tmp", dst)
+        except OSError as e:
+            return self.box(self.tr_("s.carderr", e))
+        self.refresh_cards()
+        self.say(self.tr_("s.edited", n + 1, os.path.basename(bak)), "ok")
+
     def install_card(self, n, p):
         """p becomes card n; the card it replaces is kept beside it, never overwritten."""
         dst = os.path.join(self.saves_dir(), CARDS[n])
@@ -811,10 +1241,7 @@ class App(QMainWindow):
             data = read_card(p)
             os.makedirs(self.saves_dir(), exist_ok=True)
             if os.path.exists(dst):
-                k = 1
-                while os.path.exists("%s.bak%d" % (dst, k)):
-                    k += 1
-                bak = "%s.bak%d" % (dst, k)
+                bak = self.free_backup(dst)
                 if QMessageBox.question(self, self.tr_("title"), self.tr_("q.replace", n + 1, os.path.basename(bak))) \
                         != QMessageBox.Yes:
                     return
@@ -858,7 +1285,7 @@ class App(QMainWindow):
                 log.flush()
                 # the working directory: F12's screenshots land there
                 self.proc = subprocess.Popen(cmd, cwd=self.base, stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT,
-                                             creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0)
+                                             creationflags=NO_CONSOLE)
         except OSError as e:
             return self.box(self.tr_("s.cantrun", e))
         self.starting, self.stopping = True, False
@@ -919,6 +1346,11 @@ class App(QMainWindow):
 
     def closeEvent(self, e):
         self.stop()
+        self.ask_pad(None)
+        if self.unpacker:
+            self.unpacker.cancel()
+            self.unpack_thread.join(5)
+            Unpacker.remove(self.unpacker.out)
         save_settings(self.base, self.s)
         e.accept()
 

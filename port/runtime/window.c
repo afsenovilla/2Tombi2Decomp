@@ -3,6 +3,7 @@
  * SDL2 is found).  The game binary is i386 and freestanding (no libc, no dynamic loader), so it cannot link
  * SDL itself; instead it forks the viewer and talks to it through three pipes:
  *   viewer stdin : frames, each "TBFR" + u32 width + u32 height + RGB24 pixels (the DISPENV display area); the
+ *                  size 0 x 0, no pixels: the last one again; the
  *                  height's upper 16 bits are the pad's motors (small | big << 8, shims/pad.c port_pad_motors)
  *   viewer fd 3  : audio, raw s16le stereo 44.1 kHz (the same stream as --pipe-audio)
  *   viewer fd 4  : pad, one u16 per host frame (PSX bit order, active high) for port 1
@@ -64,11 +65,11 @@ void port_window_start(const char *argv0) {
 void port_window_fds_get(int *v, int *a, int *p) { *v = fd_video; *a = fd_audio; *p = fd_pad; }
 void port_window_fds_set(int v, int a, int p) { fd_video = v; fd_audio = a; fd_pad = p; }
 
-/* called by gpu.c with the displayed frame */
+/* called by gpu.c with the displayed frame; width and height 0: the one before once more */
 void port_window_frame(const u8 *rgb, int w, int h) {
     if (fd_video < 0) return;
     u32 hdr[3] = { 0x52464254u /* "TBFR" */, (u32)w, (u32)h | (u32)port_pad_motors() << 16 };
-    if (port_write_all(fd_video, hdr, 12) != 12 || port_write_all(fd_video, rgb, w * h * 3) != w * h * 3) {
+    if (port_write_all(fd_video, hdr, 12) != 12 || (w && port_write_all(fd_video, rgb, w * h * 3) != w * h * 3)) {
         port_printf("[port] viewer closed: exiting\n");
         port_quit(0);
     }

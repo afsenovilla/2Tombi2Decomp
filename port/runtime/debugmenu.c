@@ -28,8 +28,9 @@ typedef int s32;
 
 int port_debug_menu;          /* --debug-menu */
 int port_debug_noclip;        /* the menu's line, or --noclip */
+int port_debug_nomenu;        /* only --cheats: the button combination does not open the menu */
 int port_debug_hooks;         /* port_lookup asks port_debug_hook (noclip or fly on) */
-static int menu_open, cursor, fly, inf_hp, inf_ap, overlay, speed, saved_realtime = -1;
+static int menu_open, cursor, fly, inf_hp, inf_ap, inf_robe, air_jump, overlay, speed, saved_realtime = -1;
 static int w_area = 1, w_spawn = 0;
 static u16 prev, swallow;
 static int fps_x100, fps_n0;
@@ -46,6 +47,9 @@ static int warp_pending = -1;                         /* the menu's WARP NOW (ar
 #define G_ARRIVAL    G_(0x001, u8)
 #define G_AP         G_(0x004, s32)
 #define G_MAXHP      G_(0x00D, u8)
+#define G_ROBE       G_(0x00E, u8)    /* Evil Pig Robe power (f_AddEvilPigRobePower) and its maximum */
+#define G_MAXROBE    G_(0x00F, u8)
+#define JUMP_BUTTON  (*(u16 *)0x1F800172u)   /* the game's own controller setting */
 #define T_REQUEST    (*(u8 *)0x800BF839u)
 #define T_DEST       (*(u16 *)0x800BF83Au)
 #define T_MODE       (*(u8 *)0x1F800236u)
@@ -134,8 +138,27 @@ void port_debug_warp_arg(const char *s) {   /* FRAME:AREA:SPAWN (AREA in hex: 1 
     port_debug_menu = 1;
 }
 
+/* --cheats hp,ap,robe,jump,noclip (the launchers' Cheats card): on from the start, no menu unless --debug-menu */
+void port_debug_cheats_arg(const char *s) {
+    static const char *names[] = {"hp", "ap", "robe", "jump", "noclip"};
+    int *flags[] = {&inf_hp, &inf_ap, &inf_robe, &air_jump, &port_debug_noclip};
+    while (*s) {
+        int i, n;
+        for (i = 0; i < 5; i++) {
+            for (n = 0; names[i][n] && names[i][n] == s[n]; n++) {}
+            if (!names[i][n] && (s[n] == ',' || !s[n])) break;
+        }
+        if (i == 5) port_fatal("--cheats: a list of hp, ap, robe, jump, noclip");
+        *flags[i] = 1;
+        s += n;
+        if (*s) s++;
+    }
+    if (!port_debug_menu) port_debug_menu = port_debug_nomenu = 1;
+    port_debug_hooks = port_debug_noclip;
+}
+
 /* ---- menu lines ---- */
-enum { L_NOCLIP, L_FLY, L_HP, L_AP, L_AREA, L_SPAWN, L_WARP, L_OVERLAY, L_SPEED, N_LINES };
+enum { L_NOCLIP, L_FLY, L_HP, L_AP, L_ROBE, L_JUMP, L_AREA, L_SPAWN, L_WARP, L_OVERLAY, L_SPEED, N_LINES };
 static const char *onoff(int v) { return v ? "ON" : "OFF"; }
 static const char *area_name(int a) {
     static char b[4];
@@ -149,6 +172,8 @@ static void line_text(int i, char *b, int n) {
     case L_FLY: fmt(b, n, "FLY (DPAD L1 R1)    %s", onoff(fly)); break;
     case L_HP: fmt(b, n, "INFINITE VITALITY   %s", onoff(inf_hp)); break;
     case L_AP: fmt(b, n, "MAX AP (9999999)    %s", onoff(inf_ap)); break;
+    case L_ROBE: fmt(b, n, "ENDLESS ROBE POWER  %s", onoff(inf_robe)); break;
+    case L_JUMP: fmt(b, n, "JUMP IN THE AIR     %s", onoff(air_jump)); break;
     case L_AREA: fmt(b, n, "WARP AREA    < %s >", area_name(w_area)); break;
     case L_SPAWN: fmt(b, n, "WARP SPAWN   < %d >", w_spawn); break;
     case L_WARP: fmt(b, n, "WARP NOW            [X]"); break;
@@ -171,6 +196,8 @@ static void activate(int i) {
     case L_FLY: fly = !fly; say(fly ? "FLY ON" : "FLY OFF"); break;
     case L_HP: inf_hp = !inf_hp; say(inf_hp ? "INFINITE VITALITY ON" : "INFINITE VITALITY OFF"); break;
     case L_AP: inf_ap = !inf_ap; say(inf_ap ? "MAX AP ON" : "MAX AP OFF"); break;
+    case L_ROBE: inf_robe = !inf_robe; say(inf_robe ? "ENDLESS ROBE POWER ON" : "ENDLESS ROBE POWER OFF"); break;
+    case L_JUMP: air_jump = !air_jump; say(air_jump ? "JUMP IN THE AIR ON" : "JUMP IN THE AIR OFF"); break;
     case L_AREA: case L_SPAWN: case L_WARP: warp_pending = w_area << 8 | w_spawn; break;
     case L_OVERLAY: overlay = !overlay; break;
     case L_SPEED: speed = (speed + 1) % 3; break;
@@ -193,7 +220,7 @@ static int do_warp(int area, int spawn) {
 /* every vblank (pad.c), after the host input is merged: returns the buttons the game sees */
 void port_debug_pad(u16 *buttons) {
     u16 now = *buttons, press = now & ~prev;
-    int combo = (now & 0x0C01) == 0x0C01 && (prev & 0x0C01) != 0x0C01;
+    int combo = !port_debug_nomenu && (now & 0x0C01) == 0x0C01 && (prev & 0x0C01) != 0x0C01;
     prev = now;
     swallow &= now;
     {
@@ -215,6 +242,10 @@ void port_debug_pad(u16 *buttons) {
     if (in_gameplay()) {
         if (inf_hp) { if (G_MAXHP < 1) G_MAXHP = 4; P_(0x16E, s16) = G_MAXHP; P_(0x170, s16) = G_MAXHP; }
         if (inf_ap) G_AP = 9999999;
+        if (inf_robe) G_ROBE = G_MAXROBE;
+        /* in the air (state 2, step 1), a new press of the game's jump button starts the jump
+           state over, as f_ProcessTombaActionAndJumpInput does on the ground */
+        if (air_jump && !menu_open && !fly && (press & JUMP_BUTTON) && P_(5, u8) == 2 && P_(6, u8) == 1) { P_(5, u8) = 2; P_(6, u8) = 0; P_(7, u8) = 0; }
     }
     if (speed == 2 && saved_realtime < 0) { saved_realtime = port_realtime; port_realtime = 0; }
     if (speed != 2 && saved_realtime >= 0) { port_realtime = saved_realtime; saved_realtime = -1; }
@@ -259,9 +290,9 @@ static const u8 font[64][7] = {   /* ASCII 32..95, bit 4 = left column */
     {17,17,17,10,4,4,4}, {31,1,2,4,8,16,31}, {14,8,8,8,8,8,14}, {0,16,8,4,2,1,0}, {14,2,2,2,2,2,14}, {4,10,17,0,0,0,0},
     {0,0,0,0,0,0,31}};
 static u8 *fb;
-static int fb_w, fb_h, fb_sx;
+static int fb_w, fb_h, fb_sx, fb_sy;
 static void fill(int x, int y, int w, int h, u32 rgb) {   /* x, y in 320-wide units */
-    for (int j = y; j < y + h; j++) {
+    for (int j = y * fb_sy; j < (y + h) * fb_sy; j++) {
         if (j < 0 || j >= fb_h) continue;
         for (int i = x * fb_sx; i < (x + w) * fb_sx; i++) {
             if (i < 0 || i >= fb_w) continue;
@@ -271,7 +302,7 @@ static void fill(int x, int y, int w, int h, u32 rgb) {   /* x, y in 320-wide un
     }
 }
 static void shade(int x, int y, int w, int h) {   /* a darkened box */
-    for (int j = y; j < y + h; j++) {
+    for (int j = y * fb_sy; j < (y + h) * fb_sy; j++) {
         if (j < 0 || j >= fb_h) continue;
         for (int i = x * fb_sx; i < (x + w) * fb_sx; i++) {
             if (i < 0 || i >= fb_w) continue;
@@ -291,10 +322,10 @@ static void text(int x, int y, const char *s, u32 col) {
     }
 }
 /* the displayed frame as RGB24 (shims/gpu.c, before the TV window shift: rows 0..223 are what a TV shows) */
-void port_debug_draw(u8 *rgb, int w, int h) {
+void port_debug_draw(u8 *rgb, int w, int h, int n) {      /* n: the frame's --internal-res */
     char b[64];
     const u32 white = 0xFFFFFF, yellow = 0xFFFF40, green = 0x40FF40;
-    fb = rgb; fb_w = w; fb_h = h; fb_sx = w >= 512 ? 2 : 1;
+    fb = rgb; fb_w = w; fb_h = h; fb_sx = n > 1 ? n : w >= 512 ? 2 : 1; fb_sy = n;
     if (overlay) {
         shade(2, 2, 216, 30);
         fmt(b, sizeof b, "F%d %d.%02dVB/S %s-%d%s", port_frame, fps_x100 / 100, fps_x100 % 100, area_name(G_AREA <= 0x15 ? G_AREA : 0),

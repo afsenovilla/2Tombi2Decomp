@@ -12,7 +12,7 @@ import android.view.View;
 
 /**
  * The on-screen controls for devices without buttons (phones, tablets): a d-pad, the four face buttons, L1 / L2 /
- * R1 / R2 and Select / Start, drawn over the game's surface (GameActivity adds it; launcher: Controls > "Touch
+ * R1 / R2, Select / Start and fast forward, drawn over the game's surface (GameActivity adds it; launcher: Controls > "Touch
  * controls"; from Tombi-Decomp's port2/android, MIT, same author).  Multi-touch: each finger keeps the control it went down on (the d-pad follows the finger's direction
  * even past its edge, 8 ways; a finger on the face buttons slides from one to the next, and between two neighbours
  * presses both, for jump + attack); the buttons held go to the game as the pad's bits (PadMap.BITS, nativePadState) through the listener.  Sizes follow the screen's short side, so a phone and a tablet look alike.
@@ -21,7 +21,7 @@ import android.view.View;
  */
 final class TouchPad extends View {
     static final int SELECT = 0x1, START = 0x8, UP = 0x10, RIGHT = 0x20, DOWN = 0x40, LEFT = 0x80,
-            L2 = 0x100, R2 = 0x200, L1 = 0x400, R1 = 0x800, TRIANGLE = 0x1000, CIRCLE = 0x2000, CROSS = 0x4000, SQUARE = 0x8000;
+            L2 = 0x100, R2 = 0x200, L1 = 0x400, R1 = 0x800, TRIANGLE = 0x1000, CIRCLE = 0x2000, CROSS = 0x4000, SQUARE = 0x8000, TURBO = 0x2, REWIND = 0x4;
     static final int DPAD_BITS = UP | RIGHT | DOWN | LEFT;
 
     interface Listener { void changed(int bits); }
@@ -35,10 +35,11 @@ final class TouchPad extends View {
     /* face buttons: triangle (up), circle (right), cross (down), square (left) */
     private final float[] fx = new float[4], fy = new float[4];
     private static final int[] FACE = {TRIANGLE, CIRCLE, CROSS, SQUARE};
-    /* the rectangle buttons: L1 L2 R1 R2 SELECT START */
-    private static final int[] RECT_BITS = {L1, L2, R2, R1, SELECT, START};
-    private static final String[] RECT_LABELS = {"L1", "L2", "R2", "R1", "SELECT", "START"};
-    private final RectF[] rects = new RectF[6];
+    /* the rectangle buttons: L1 L2 R1 R2 SELECT START, fast forward and rewind (drawn as two arrows) */
+    private static final int[] RECT_BITS = {L1, L2, R2, R1, SELECT, START, TURBO, REWIND};
+    private static final String[] RECT_LABELS = {"L1", "L2", "R2", "R1", "SELECT", "START", "", ""};
+    private boolean rewind;                       // its button is there only when the launcher's option is on
+    private final RectF[] rects = new RectF[RECT_BITS.length];
 
     // ---- fingers ----
     private static final int MAXP = 10;
@@ -63,6 +64,8 @@ final class TouchPad extends View {
         setHapticFeedbackEnabled(true);
     }
 
+    void setRewind(boolean on) { rewind = on; invalidate(); }
+    private boolean shown(int i) { return RECT_BITS[i] != REWIND || rewind; }
     void setListener(Listener l) { listener = l; }
     void setStyle(int s) { style = s; invalidate(); }
     /** 0..1: how much of the controls shows (the pressed ones a bit more) */
@@ -81,15 +84,15 @@ final class TouchPad extends View {
         layout(w, h);
     }
 
-    /* the six groups the player can move (launcher: "Move the touch controls", TouchEditActivity): the d-pad, the face
-       buttons, L1 + L2, R2 + R1, Select, Start.  Their offsets from the default place, in units of u (a hundredth of the
+    /* the eight groups the player can move (launcher: "Move the touch controls", TouchEditActivity): the d-pad, the face
+       buttons, L1 + L2, R2 + R1, Select, Start, fast forward, rewind.  Their offsets from the default place, in units of u (a hundredth of the
        screen's short side, so a layout fits any screen), and the size of everything (1 = 100 %). */
-    static final int GROUPS = 6;
+    static final int GROUPS = 8;
     private final float[] offX = new float[GROUPS], offY = new float[GROUPS];
     private float size = 1f;
     private int lastW, lastH;
 
-    /** "x,y;x,y;..." of the six groups (GameActivity.EXTRA_TOUCH_LAYOUT, pref touch_layout); empty or bad: the defaults */
+    /** "x,y;x,y;..." of the groups (GameActivity.EXTRA_TOUCH_LAYOUT, pref touch_layout); empty or bad: the defaults */
     void setLayout(String saved) {
         for (int g = 0; g < GROUPS; g++) { offX[g] = 0; offY[g] = 0; }
         if (saved != null && !saved.isEmpty()) {
@@ -122,7 +125,7 @@ final class TouchPad extends View {
         dR = 17 * u * k;                     // the d-pad's radius
         fOff = 12 * u * k; fR = 6.8f * u * k;   // face buttons: their distance from the centre, their radius
         float sw = 15 * u * k, sh = 8.5f * u * k, top = m - 1 * u, gap = 2.5f * u * k;
-        float pw = 16 * u * k, ph = 6.5f * u * k;
+        float pw = 16 * u * k, ph = 6.5f * u * k, fw = 11 * u * k;
         float[] gx = new float[GROUPS], gy = new float[GROUPS];   // each group's centre, by default
         gx[0] = m + dR + 2 * u; gy[0] = H * 0.56f;                 // a bit below the middle of the height
         gx[1] = W - m - fOff - fR - 2 * u; gy[1] = gy[0];
@@ -130,7 +133,9 @@ final class TouchPad extends View {
         gx[3] = W - m - sw - gap / 2; gy[3] = gy[2];               // R2, R1 in the corner
         gx[4] = gx[2]; gy[4] = H - ph / 2 - 2.5f * u;              // Select under L1 / L2, Start under R2 / R1, on the bottom edge
         gx[5] = gx[3]; gy[5] = gy[4];
-        float[] hw = {dR, fOff + fR, sw + gap / 2, sw + gap / 2, pw / 2, pw / 2}, hh = {dR, fOff + fR, sh / 2, sh / 2, ph / 2, ph / 2};
+        gx[6] = gx[4] + pw / 2 + gap + fw / 2; gy[6] = gy[4];      // fast forward beside Select
+        gx[7] = gx[5] - pw / 2 - gap - fw / 2; gy[7] = gy[4];      // rewind beside Start
+        float[] hw = {dR, fOff + fR, sw + gap / 2, sw + gap / 2, pw / 2, pw / 2, fw / 2, fw / 2}, hh = {dR, fOff + fR, sh / 2, sh / 2, ph / 2, ph / 2, ph / 2, ph / 2};
         for (int g = 0; g < GROUPS; g++) {   // moved by the player, kept whole on the screen
             gx[g] = Math.max(hw[g], Math.min(W - hw[g], gx[g] + offX[g] * u));
             gy[g] = Math.max(hh[g], Math.min(H - hh[g], gy[g] + offY[g] * u));
@@ -147,6 +152,7 @@ final class TouchPad extends View {
         rects[3].set(gx[3] + gap / 2, gy[3] - sh / 2, gx[3] + gap / 2 + sw, gy[3] + sh / 2);   // R1
         rects[4].set(gx[4] - pw / 2, gy[4] - ph / 2, gx[4] + pw / 2, gy[4] + ph / 2);          // SELECT
         rects[5].set(gx[5] - pw / 2, gy[5] - ph / 2, gx[5] + pw / 2, gy[5] + ph / 2);          // START
+        for (int i = 6; i < 8; i++) rects[i].set(gx[i] - fw / 2, gy[i] - ph / 2, gx[i] + fw / 2, gy[i] + ph / 2);
     }
 
     // ---- moving the groups (TouchEditActivity) ----
@@ -249,6 +255,7 @@ final class TouchPad extends View {
         float pad = 2.5f * u;
         for (int i = 0; i < rects.length; i++) {
             RectF r = rects[i];
+            if (!shown(i)) continue;
             if (x >= r.left - pad && x <= r.right + pad && y >= r.top - pad && y <= r.bottom + pad) return 2 + i;
         }
         if (dist(x, y, dcx, dcy) < dR * 1.45f) return 0;
@@ -332,8 +339,9 @@ final class TouchPad extends View {
         for (int i = 0; i < 4; i++) { boolean on = (bits & FACE[i]) != 0; fade = anyFace && !on ? FADE : 1f; drawFace(c, i, on); }
         boolean anyShoulder = (bits & (L1 | L2 | R1 | R2)) != 0, anyMid = (bits & (SELECT | START)) != 0;
         for (int i = 0; i < rects.length; i++) {
+            if (!shown(i)) continue;
             boolean on = (bits & RECT_BITS[i]) != 0;
-            fade = !on && (i < 4 ? anyShoulder : anyMid) ? FADE : 1f;
+            fade = !on && (i < 4 ? anyShoulder : i < 6 && anyMid) ? FADE : 1f;
             drawRect(c, i, on);
         }
         fade = 1f;
@@ -468,6 +476,17 @@ final class TouchPad extends View {
         text.setTextSize(small ? 2.9f * u : 3.8f * u);
         text.setColor(style == 2 ? a(on ? Look.EDGE : Look.PARCHMENT, 1.3f)
                 : a(on && style != 1 ? 0xff1a1a1a : 0xffffffff, 1.2f));
+        if (i >= 6) {
+            float h = r.height() * 0.24f, x = r.centerX(), w = RECT_BITS[i] == TURBO ? h * 1.7f : -h * 1.7f;
+            path.reset();
+            for (int k = -1; k <= 0; k++) {
+                float x0 = x + k * w;
+                path.moveTo(x0, r.centerY() - h); path.lineTo(x0 + w, r.centerY()); path.lineTo(x0, r.centerY() + h); path.close();
+            }
+            fill.setColor(text.getColor());
+            c.drawPath(path, fill);
+            return;
+        }
         Paint.FontMetrics fm = text.getFontMetrics();
         c.drawText(RECT_LABELS[i], r.centerX(), r.centerY() - (fm.ascent + fm.descent) / 2, text);
     }

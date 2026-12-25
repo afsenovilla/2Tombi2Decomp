@@ -291,6 +291,9 @@ Discs: docs/DISCS.md. Plan and numbers: docs/PLAN.md. **Step-by-step roadmap: do
   inert without the option. Warp = 0x800BF83A area << 8 | arrival, 0x800BF839 = 1, 0x1F800236 = 7.
 - PC launcher: tools/port_launcher.py (Qt, look = Tomba! 2's pause menu, painted in code; its few sprites and the icon (the Crying Fruit) are read from the player's disc by tools/launcher_art.py, never committed; tests in tools/test_port_launcher.py, exe by .github/workflows/launcher-exe.yml, `LAUNCHER_EXE=` of tools/port_win_package.sh; docs/PORT.md §0.2.1).
 - Releases (Windows, Linux, Android): docs/PORT.md §0.10; `.github/workflows/release.yml` publishes when `VERSION` changes on master: only after the owner's yes.
+- 60 pictures a second (`--fps60`, `mid_` dumps): docs/PORT.md §0.2.4. Cheats (`--cheats hp,ap,robe,jump,noclip`), the save format and `tools/tomba2_save.py CARD.mcd [BLOCK ap=N item.ID=N event.ID=0-2 -o OUT.mcd]`: §0.2.5.
+- Internal resolution (`--internal-res 1-4`), picture filters (`--filter`), rewind (`--rewind-mb 64`, `--pad-script F:rewind:LEN`): docs/PORT.md §0.2.3. New port state goes
+  into its file's `port_*_rw`; no large static arrays (the Windows image must end below 0x1F800000).
 - Launcher fonts (PC and Android): `port/fonts`, docs/PORT.md §0.2.1.
 - Widescreen (docs/PORT.md §0.7): `--widescreen 16:9` (launcher: Graphics > Shape); gen_t2.py widens the screen-X culls,
   view cones and sky tiles of native C, mips_interp.c those of retail code; packet buffers move to 0x80800000.
@@ -299,7 +302,7 @@ Discs: docs/DISCS.md. Plan and numbers: docs/PLAN.md. **Step-by-step roadmap: do
   i386 build whose gpu.c has `-msse2 -mfpmath=sse` (x87 rounds some pixels differently).
 - Android app (docs/PORT.md §0.9): `KEYSTORE=... bash tools/port_android_package.sh OUT.apk [abis]` (port/android; the
   viewer and host.c are shared with the PC and wasm builds: check those after touching them). Never commit the APK, the
-  key or the icon. Compressed discs: port/android/unpack.c; vibration: `--rumble N`, port/shims/pad.c `port_pad_motors`.
+  key or the icon. Compressed discs (Android and PC, `tomba2-unpack`): port/tools/unpack/unpack.c; fast forward: bit 1 of the pad word, port/shims/pad.c `port_turbo`; vibration: `--rumble N`, port/shims/pad.c `port_pad_motors`.
 - A matched function that waits in an empty loop for a vblank counter must stay interpreted: gen_t2.py `STAY_RETAIL`
   (main(), 2026-12-23: the port hung at frame 3 from round 40 on). After each round build the port and run 200 frames, then 6000 with
   `--no-kuseg`: a new site in its tally is a function that breaks on Windows (gen_t2.py `KUSEG_PARAMS`, STATUS 2026-12-23 (8)).

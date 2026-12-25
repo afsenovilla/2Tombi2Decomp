@@ -3,13 +3,40 @@
 Update this file whenever something lands or a task is decided. Newest first.
 The step-by-step plan is docs/ROADMAP.md (tick its boxes as steps land).
 
-## 2026-12-25 (3): Tomba2Edit review (commit a22ada7, now MIT)
+## 2026-12-25 (6): Tomba2Edit review (commit a22ada7, now MIT)
 
 8 new MAIN library-internal function names imported from its symbols_us.json (libgpu / libcd; files, main.yaml and
 callers renamed); clean build 29 / 29, port 200 frames and 6000 `--no-kuseg` unchanged. Its other 1100+ names are
 ours already (it bundles a snapshot of this repo); 11 names that differ keep ours; the USA -> ES / FR / DE / IT / JP
 maps and its docs are listed in docs/TOMBA2EDIT.md for later versions and field naming. tools/import_names.py now
 reads the split asm tree.
+
+## 2026-12-25 (5): 60 pictures a second, cheats, saved-game editor
+
+`--fps60` (experimental, docs/PORT.md §0.2.4), `--cheats` and the editor (§0.2.5), all in both launchers; the Debug page is now Extras.
+Checked: plain dumps the same bytes with `--fps60` as without; the Windows exe under Wine = Linux with everything on (`mid_` and `hd_` frames, a rewind);
+an edited save in the game's own menus; the double jump by Tomba's position; the Android 10 emulator (launcher pages, editor, game started with the options).
+Not checked: a real phone, a real Windows PC, areas other than A00, A02, A05 and the demos with `--fps60`, the robe cheat with a robe worn. Not released (`VERSION`
+still 0.1.0-beta). Still only in Tombi! 1's: HD textures, mods, achievements, text patches, game library, Android second screen.
+
+## 2026-12-25 (4): internal resolution, filters, rewind, on the PC and Android
+
+`--internal-res 1-4`, `--filter`, `--rewind-mb` and their options in both launchers (docs/PORT.md §0.2.3; `linear` of 0.1.0's settings becomes the
+`smooth` filter). Checked: plain dumps of 6000 frames the same bytes as before at 1x, 2x and 4x; rewind frame-exact
+(PORT.md); the Windows exe under Wine = Linux, `hd_` frames and a rewind included; in the window with the C key (Linux);
+in the Android 10 emulator with the touch button. Not checked: a real phone's speed at 2x and more, a physical controller, a real Windows PC. At 4x the cloud
+container fell to 40 vblanks a second with its software-drawn screen. Not released (`VERSION` still 0.1.0-beta). More launcher languages wait
+for the non-USA versions (the owner, 2026-12-25). Still only in Tombi! 1's: HD textures, 60 fps, cheats / mods, achievements, save editor.
+
+## 2026-12-25 (3): the launchers, PC and Android on a par
+
+PC: controller mapping, `.zip` / `.7z` / `.chd` discs (`tomba2-unpack`). Both: fast forward while held, notice of a new version
+(docs/PORT.md §0.2.2). Checked: `.zip`, `.7z`, `.chd` and a `.chd` inside either give the disc's
+exact bytes (Linux; `tomba2-unpack.exe` under Wine for `.7z` / `.chd`, with accents in the path), damaged or locked archives and
+Cancel keep the disc chosen before; the mapping and `--pad-events` with SDL's virtual controller (Linux and Wine); fast forward
+in the window (Linux, Wine) and in the Android 10 emulator with the new touch button; 1500 attract frames native = Windows exe under Wine; the notice against the
+real list (PC) and a local copy of it (Android emulator, which has no way out). On Android 10 an app updated from a version without the
+INTERNET permission may get its notice only after a restart of the phone. Not checked: a physical controller, a real phone. Not released: `VERSION` is still 0.1.0-beta, the next one waits for the owner's yes.
 
 ## 2026-12-25 (2): fiftieth round (5 Opus agents, same as round 49)
 

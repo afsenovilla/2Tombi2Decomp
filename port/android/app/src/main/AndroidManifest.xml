@@ -7,6 +7,8 @@
     <uses-feature android:name="android.hardware.gamepad" android:required="false" />
     <uses-feature android:name="android.software.leanback" android:required="false" />
     <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- the notice of a new version (LauncherActivity.lookForUpdate) -->
+    <uses-permission android:name="android.permission.INTERNET" />
     <application android:label="@string/app_name" android:icon="@mipmap/ic_launcher" android:allowBackup="true" android:fullBackupContent="@xml/backup"
         android:dataExtractionRules="@xml/extraction" android:isGame="true" android:appCategory="game" android:hardwareAccelerated="true"
         android:theme="@android:style/Theme.NoTitleBar.Fullscreen">
@@ -19,6 +21,8 @@
             </intent-filter>
         </activity>
         <activity android:name=".TouchEditActivity" android:screenOrientation="sensorLandscape" android:exported="false"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode" />
+        <activity android:name=".SaveEditActivity" android:screenOrientation="sensorLandscape" android:exported="false" android:windowSoftInputMode="adjustPan"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode" />
         <activity android:name=".GameActivity" android:process=":game" android:screenOrientation="sensorLandscape" android:exported="false"
             android:alwaysRetainTaskState="true" android:preferMinimalPostProcessing="true"

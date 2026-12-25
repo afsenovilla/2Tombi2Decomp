@@ -1,5 +1,5 @@
 #!/bin/bash
-# Builds the Windows release zip of the port (docs/PORT.md §0.2): tomba2.exe, tomba2-view.exe, tomba2-launcher.exe,
+# Builds the Windows release zip of the port (docs/PORT.md §0.2): tomba2.exe, tomba2-view.exe, tomba2-unpack.exe, tomba2-launcher.exe,
 # SDL2.dll, README.txt, LICENSE-SDL2.txt.  No game data goes into it (the exe reads the player's disc image).
 #
 #   bash tools/port_win_package.sh OUT.zip [SDL2_MINGW_DIR]
@@ -36,14 +36,15 @@ cmake --build build/port-win
 stage=$(mktemp -d)
 dir=$stage/Tomba2-port-windows
 mkdir -p "$dir"
-cp build/port-win/tomba2.exe build/port-win/tomba2-view.exe build/port-win/tomba2-launcher.exe "$SDL/bin/SDL2.dll" "$dir/"
+cp build/port-win/tomba2.exe build/port-win/tomba2-view.exe build/port-win/tomba2-unpack.exe build/port-win/tomba2-launcher.exe "$SDL/bin/SDL2.dll" "$dir/"
 sed 's/$/\r/' port/README-windows.txt > "$dir/README.txt"
 lic=$(dirname "$SDL")/LICENSE.txt
 [ -f "$lic" ] && sed 's/$/\r/' "$lic" > "$dir/LICENSE-SDL2.txt"
-i686-w64-mingw32-strip "$dir/tomba2-view.exe" "$dir/tomba2-launcher.exe"
+i686-w64-mingw32-strip "$dir/tomba2-view.exe" "$dir/tomba2-unpack.exe" "$dir/tomba2-launcher.exe"
 if [ -n "$LAUNCHER_EXE" ]; then cp "$LAUNCHER_EXE" "$dir/tomba2-launcher.exe"; else echo "note: the plain Win32 launcher (no LAUNCHER_EXE)"; fi   # after strip: it would cut the PyInstaller archive
 if [ -n "$LAUNCHER_EXE" ]; then for f in Chewy-LICENSE Grandstander-OFL; do sed 's/$/\r/' "port/fonts/$f.txt" > "$dir/LICENSE-font-${f%%-*}.txt"; done; fi
 cp THIRD_PARTY_NOTICES.md "$dir/"
+sed 's/$/\r/' port/third_party/libchdr/LICENSE.txt > "$dir/LICENSE-libchdr.txt"
 DISC=${DISC:-game/usa.img}      # DISC=none: a published zip holds no picture of the game, the exe keeps its painted 2
 if [ -n "$LAUNCHER_EXE" ] && [ -f "$DISC" ]; then QT_QPA_PLATFORM=offscreen python3 tools/port_launcher.py --set-exe-icon "$dir/tomba2-launcher.exe" "$DISC"; fi
 rm -f "$OUT"

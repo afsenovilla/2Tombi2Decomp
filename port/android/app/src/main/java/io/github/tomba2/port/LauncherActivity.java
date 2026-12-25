@@ -40,6 +40,8 @@ import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 
@@ -47,8 +49,9 @@ import java.util.zip.ZipInputStream;
  *  copied into the app's own folder, checked (Disc) and handed to the game (GameActivity) with the options chosen here.
  *  L1 / R1 change the page. */
 public class LauncherActivity extends Activity {
-    private static final String[] PAGES = {"play", "gfx", "controls", "debug", "log"}, SHAPES = {"auto", "4:3", "16:9", "16:10", "21:9"}, TOUCH = {"auto", "on", "off"};
-    private static final String[] SHOWN = {"up", "down", "left", "right", "cross", "circle", "square", "triangle", "l1", "r1", "l2", "r2", "start", "select"};
+    private static final String[] PAGES = {"play", "gfx", "controls", "debug", "log"}, SHAPES = {"auto", "4:3", "16:9", "16:10", "21:9"}, TOUCH = {"auto", "on", "off"},
+            FILTERS = {"sharp", "smooth", "scanlines", "aperture", "tv"};         // tomba2_view.c --filter
+    private static final String[] SHOWN = {"up", "down", "left", "right", "cross", "circle", "square", "triangle", "l1", "r1", "l2", "r2", "start", "select", "turbo", "rewind"};
     static final String[] CARDS = {"tomba2_mc0.mcd", "tomba2_mc1.mcd"};
     private static final int CARD_SIZE = 128 * 1024, PICK_DISC = 1, IMPORT = 10, EXPORT = 20;
 
@@ -77,6 +80,7 @@ public class LauncherActivity extends Activity {
         if (b != null) page = b.getInt("page");
         lang = Text.lang(prefs);
         build();
+        lookForUpdate();
     }
     @Override protected void onSaveInstanceState(Bundle b) { super.onSaveInstanceState(b); b.putInt("page", page); }
     @Override public void onWindowFocusChanged(boolean f) { super.onWindowFocusChanged(f); if (f) Immersive.hideBars(getWindow()); }
@@ -277,6 +281,9 @@ public class LauncherActivity extends Activity {
 
     // ---- the pages
     private void buildPlay(LinearLayout left, LinearLayout right) {
+        if (newVersion != null && prefs.getBoolean("updates", true)) add(card(left, null), Look.row(this, 0, new Look.Btn(this, t("s.newver", newVersion), Look.Btn.NORMAL, new View.OnClickListener() { @Override public void onClick(View v) {
+            go(new Intent(Intent.ACTION_VIEW, Uri.parse(newPage)), 0);
+        } })), 0);
         LinearLayout c = card(left, t("c.disc"));
         dotView = new View(this) {
             @Override protected void onDraw(android.graphics.Canvas k) {
@@ -300,6 +307,16 @@ public class LauncherActivity extends Activity {
         add(c, Look.row(this, 0, b), 10);
         if (!disc().exists() || copying) muted(c, t("l.disc"));
 
+        c = card(left, t("c.version"));
+        muted(c, t("l.version", version()));
+        final Look.Check up = new Look.Check(this, t("l.updates"), prefs.getBoolean("updates", true));
+        up.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) {
+            prefs.edit().putBoolean("updates", !up.on).apply();
+            lookForUpdate();
+            build();
+        } });
+        add(c, up, 4);
+
         c = card(right, t("c.cards"));
         muted(c, t("l.cards"));
         for (int i = 0; i < 2; i++) {
@@ -314,8 +331,55 @@ public class LauncherActivity extends Activity {
                 go(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/octet-stream").putExtra(Intent.EXTRA_TITLE, CARDS[n]), EXPORT + n);
             } });
             ex.setEnabled(f.exists());
-            add(c, Look.row(this, 8, im, ex), 5);
+            Look.Btn ed = new Look.Btn(this, t("b.edit"), Look.Btn.NORMAL, new View.OnClickListener() { @Override public void onClick(View v) {
+                startActivity(new Intent(LauncherActivity.this, SaveEditActivity.class).putExtra(SaveEditActivity.CARD, new File(saves(), CARDS[n]).getPath()).putExtra(SaveEditActivity.DISC, disc().getPath()));
+            } });
+            ed.setEnabled(f.exists() && info != null && info.good() && !copying);
+            add(c, Look.row(this, 8, im, ex, ed), 5);
         }
+    }
+
+    // ---- the notice of a new version
+    private static String newVersion, newPage;                       // null: none known
+    private static boolean asked;
+    private String version() {
+        try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionName; } catch (android.content.pm.PackageManager.NameNotFoundException e) { return ""; }
+    }
+    private static final Pattern VERSION = Pattern.compile("v?(\\d+)\\.(\\d+)\\.(\\d+)(?:-([\\w.-]+))?");
+    /** 0.1.0-beta < 0.1.0 < 0.1.1-beta */
+    static boolean newer(String a, String b) {
+        Matcher x = VERSION.matcher(a), y = VERSION.matcher(b);
+        if (!x.matches() || !y.matches()) return false;
+        for (int i = 1; i <= 3; i++) { int d = Integer.parseInt(x.group(i)) - Integer.parseInt(y.group(i)); if (d != 0) return d > 0; }
+        String p = x.group(4), q = y.group(4);
+        return q != null && (p == null || p.compareTo(q) > 0);
+    }
+    /** asks GitHub once per start which versions are out; nothing about the player goes with it, and no answer is no notice */
+    private void lookForUpdate() {
+        if (asked || !prefs.getBoolean("updates", true)) return;
+        asked = true;
+        final String mine = version();
+        new Thread() { @Override public void run() {
+            try {
+                java.net.HttpURLConnection h = (java.net.HttpURLConnection) new java.net.URL("https://api.github.com/repos/afsenovilla/2Tombi2Decomp/releases?per_page=20").openConnection();
+                h.setConnectTimeout(8000); h.setReadTimeout(8000);
+                h.setRequestProperty("Accept", "application/vnd.github+json");
+                h.setRequestProperty("User-Agent", "tomba2-port-launcher");
+                java.io.ByteArrayOutputStream o = new java.io.ByteArrayOutputStream();
+                try (InputStream in = h.getInputStream()) { byte[] b = new byte[8192]; for (int n; (n = in.read(b)) > 0; ) o.write(b, 0, n); }
+                org.json.JSONArray all = new org.json.JSONArray(o.toString("UTF-8"));
+                String best = mine, page = null;
+                for (int i = 0; i < all.length(); i++) {
+                    org.json.JSONObject r = all.getJSONObject(i);
+                    String v = r.getString("tag_name"), u = r.getString("html_url");
+                    if (!r.getBoolean("draft") && u.startsWith("https://github.com/") && newer(v, best)) { best = v; page = u; }
+                }
+                if (page == null) return;
+                newVersion = best.startsWith("v") ? best.substring(1) : best;
+                newPage = page;
+                later(new Then() { @Override public void run(LauncherActivity a) { if (a.page == 0 && a.capture == null) a.build(); } });
+            } catch (Exception ignored) { asked = false; }           // offline: again the next time
+        } }.start();
     }
 
     private void buildGfx(LinearLayout left, LinearLayout right) {
@@ -324,15 +388,25 @@ public class LauncherActivity extends Activity {
         names[0] = t("shape.auto");
         choices(c, null, names, Math.max(0, Arrays.asList(SHAPES).indexOf(prefs.getString("shape", "auto"))), new Pick() { @Override public void run(int i) { prefs.edit().putString("shape", SHAPES[i]).apply(); } });
         muted(c, t("l.shapehint"));
-        c = card(right, t("c.pixels"));
-        choices(c, null, new String[]{t("f.sharp"), t("f.smooth")}, prefs.getBoolean("linear", false) ? 1 : 0, new Pick() { @Override public void run(int i) { prefs.edit().putBoolean("linear", i == 1).apply(); } });
+        c = card(right, t("c.res"));
+        choices(c, null, new String[]{"1x", "2x", "3x", "4x"}, prefs.getInt("res", 1) - 1, new Pick() { @Override public void run(int i) { prefs.edit().putInt("res", i + 1).apply(); } });
+        muted(c, t("l.reshint"));
+        c = card(left, t("c.fps60"));
+        choices(c, null, new String[]{t("off"), t("on")}, prefs.getBoolean("fps60", false) ? 1 : 0, new Pick() { @Override public void run(int i) { prefs.edit().putBoolean("fps60", i == 1).apply(); } });
+        muted(c, t("l.fps60hint"));
+        c = card(right, t("c.filter"));
+        String[] f = new String[FILTERS.length];
+        for (int i = 0; i < f.length; i++) f[i] = t("f." + FILTERS[i]);
+        choices(c, null, f, Math.max(0, Arrays.asList(FILTERS).indexOf(filter())), new Pick() { @Override public void run(int i) { prefs.edit().putString("filter", FILTERS[i]).apply(); } });
     }
+    private String filter() { return prefs.getString("filter", prefs.getBoolean("linear", false) ? "smooth" : "sharp"); }     // linear: until 0.1.0
 
     private static final int[] ALPHAS = {25, 40, 60, 80, 100}, SIZES = {80, 100, 120, 140}, RUMBLE = {0, 50, 100, 150};
     static void touchSettings(SharedPreferences p, TouchPad t) {
         t.setStyle(p.getInt("touch_style", 0));
         t.setOpacity(p.getInt("touch_alpha", 60) / 100f);
         t.setSize(p.getInt("touch_size", 100));
+        t.setRewind(p.getBoolean("rewind", false));
         t.setLayout(p.getString("touch_layout", ""));
     }
     private void percents(LinearLayout c, String label, final int[] v, final String key, int def) {
@@ -355,6 +429,9 @@ public class LauncherActivity extends Activity {
         c = card(left, t("c.rumble"));
         percents(c, null, RUMBLE, "rumble", 100);
         muted(c, t("l.rumble"));
+        c = card(left, t("c.rewind"));
+        choices(c, null, new String[]{t("off"), t("on")}, prefs.getBoolean("rewind", false) ? 1 : 0, new Pick() { @Override public void run(int i) { prefs.edit().putBoolean("rewind", i == 1).apply(); } });
+        muted(c, t("l.rewindhint"));
 
         c = card(right, t("c.pad"));
         muted(c, t("l.pad"));
@@ -412,19 +489,19 @@ public class LauncherActivity extends Activity {
         s.post(new Runnable() { @Override public void run() { s.scrollTo(0, y); } });
     }
 
+    private static final String[][] CHEATS = {{"cheat_hp", "hp"}, {"cheat_ap", "ap"}, {"cheat_robe", "robe"}, {"cheat_jump", "jump"}, {"noclip", "noclip"}};     // tomba2 --cheats
     private void buildDebug(LinearLayout left, LinearLayout right) {
-        LinearLayout c = card(left, t("c.debug"));
-        final Look.Check clip = check("noclip", t("l.noclip"));
+        LinearLayout c = card(left, t("c.cheats"));
+        for (String[] k : CHEATS) add(c, check(k[0], t("l." + k[0])), 0);
+        muted(c, t("l.cheathint"));
+        c = card(right, t("c.debug"));
         final Look.Check on = check("debug_menu", t("l.debug"));
         on.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) {
             on.on = !on.on;
             on.invalidate();
             prefs.edit().putBoolean("debug_menu", on.on).apply();
-            clip.setEnabled(on.on);
         } });
-        clip.setEnabled(on.on);
         add(c, on, 4);
-        add(c, clip, 0);
         muted(c, t("l.debughint"));
         c = card(right, t("c.adv"));
         muted(c, t("l.adv"));
@@ -745,9 +822,15 @@ public class LauncherActivity extends Activity {
         }
         String[] wh = shape.split(":");
         if (Integer.parseInt(wh[0]) * 3 > Integer.parseInt(wh[1]) * 4) { a.add("--widescreen"); a.add(shape); }
-        if (prefs.getBoolean("linear", false)) a.add("--linear");
+        if (!filter().equals("sharp")) { a.add("--filter"); a.add(filter()); }
+        if (prefs.getInt("res", 1) > 1) { a.add("--internal-res"); a.add("" + prefs.getInt("res", 1)); }
+        if (prefs.getBoolean("fps60", false)) a.add("--fps60");
+        if (prefs.getBoolean("rewind", false)) { a.add("--rewind-mb"); a.add("64"); }
         a.add("--rumble"); a.add("" + prefs.getInt("rumble", 100));
-        if (prefs.getBoolean("debug_menu", false)) { a.add("--debug-menu"); if (prefs.getBoolean("noclip", false)) a.add("--noclip"); }
+        if (prefs.getBoolean("debug_menu", false)) a.add("--debug-menu");
+        StringBuilder cheats = new StringBuilder();
+        for (String[] k : CHEATS) if (prefs.getBoolean(k[0], false)) cheats.append(cheats.length() > 0 ? "," : "").append(k[1]);
+        if (cheats.length() > 0) { a.add("--cheats"); a.add(cheats.toString()); }
         for (String o : prefs.getString("options", "").trim().split("\\s+")) if (!o.isEmpty()) a.add(o);
         Logs.ended(this).delete();
         Logs.write(Logs.running(this), "1", false);
@@ -755,6 +838,6 @@ public class LauncherActivity extends Activity {
         startActivity(new Intent(this, GameActivity.class).putExtra(GameActivity.ARGS, a.toArray(new String[0])).putExtra(GameActivity.PADMAP, prefs.getString("padmap", ""))
                 .putExtra(GameActivity.TOUCH, prefs.getString("touch", "auto")).putExtra(GameActivity.STYLE, prefs.getInt("touch_style", 0))
                 .putExtra(GameActivity.ALPHA, prefs.getInt("touch_alpha", 60)).putExtra(GameActivity.SIZE, prefs.getInt("touch_size", 100))
-                .putExtra(GameActivity.LAYOUT, prefs.getString("touch_layout", "")).putExtra(GameActivity.LANG, lang));
+                .putExtra(GameActivity.LAYOUT, prefs.getString("touch_layout", "")).putExtra(GameActivity.LANG, lang).putExtra(GameActivity.REWIND, prefs.getBoolean("rewind", false)));
     }
 }

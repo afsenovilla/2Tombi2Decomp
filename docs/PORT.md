@@ -236,8 +236,85 @@ PyInstaller's archive does not move).
   Win32 launcher (`port/tools/launcher/tomba2_launcher.c`), kept as the fallback. Never `strip` the PyInstaller exe. PySide6's start-up
   code inside its DLL imports standard modules PyInstaller does not see (`__future__`, ...): the workflow names them.
 - Settings: `tomba2-launcher.json` where the `.ini` was; the `.ini` is read once when there is no `.json`.
-- Not there yet (Tombi-Decomp's has them): controller remapping (the viewer has no option for it),
-  update check, other languages.
+- Not there yet (Tombi-Decomp's has them): other languages.
+
+### 0.2.2 Controller mapping, compressed discs, fast forward, new versions (2026-12-25)
+
+The same on the PC and Android:
+
+- **Controller** (PC): the viewer's `--pad-map cross=a,l2=lefttrigger+,up=dpup;lefty-` (SDL's names; an axis with `+` / `-`;
+  `;` between several sources). The launcher learns a button by starting `tomba2-view --pad-events`, which has no window and
+  prints `controller NAME` / `source NAME` lines, so the name is the one the game will see. Android: `PadMap`.
+- **Compressed discs**: `port/tools/unpack/unpack.c` is a JNI library in the app and the program `tomba2-unpack IN OUT` on the PC
+  (`percent N`, then `done` / `error REASON`; static, built by `port/CMakeLists.txt`); `.zip` is read by the launcher. The image
+  goes to `disc/tomba2.img` in the launcher's folder, is checked, and only then replaces the one before.
+- **Fast forward** while held: bit 1 of the pad word (PC: Tab / R3; Android: R3 / the touch button with two arrows;
+  `--pad-script F:turbo:LEN`). `shims/pad.c` takes it out before the game sees the pad; `shims/psyq.c` paces at
+  `PORT_TURBO` (3) times the speed, as far as the machine gets there; `shims/audio.c` squeezes each vblank's sound into the time it took.
+  Without the button nothing changes; headless runs are not paced, so it does nothing there.
+- **New versions**: at start the launchers ask the GitHub API for the list of releases (pre-releases count), and show a link when one
+  is newer than `VERSION`. No answer, no notice; there is a box to turn it off. It never downloads by itself.
+
+### 0.2.3 Internal resolution, filters, rewind (2026-12-25)
+
+The same on the PC and Android (launchers: Graphics; Controls > Rewind). All three are off by default, and off means the old path:
+the plain frame dumps are the same bytes with and without them.
+
+- **`--internal-res N`** (1..4, `shims/gpu_hd.inc`): the software GPU draws the two frame buffers (VRAM x 0..319 and the widescreen
+  side columns) a second time at N x N. VRAM stays the console's and every texture, CLUT and read-back comes from it, so the
+  game cannot tell. Polygons: the same fill rule on N x coordinates; a value is sampled at the middle of its VRAM pixel and kept
+  within the corners' range, so 1:1 sprites show whole texels, mirrored ones too, and nothing bleeds in from the next texture. Sprites and
+  lines: the same pixels, larger. What reaches the frame buffer without drawing (LoadImage, copies from elsewhere) is enlarged.
+  Movies and screens of another width go to the window at 1x. The vertices are still the GTE's whole pixels: cleaner edges and textures, not
+  smoother movement. `--dump-frames` adds `hd_NNNNNN.png`. A picture shown again is not sent again (a header of 0 x 0,
+  `runtime/window.c`). Cost here (one core of the cloud container, A00's opening): about 2.4 ms a vblank at 1x, 8 to 11 ms at 4x.
+- **`--filter sharp|smooth|scanlines|aperture|tv`** (`tomba2_view.c`; `smooth` = the old `--linear`): the tube looks are one
+  mask of the window's own pixels multiplied over the scaled picture, which is first added to itself for the light the mask takes. Plain SDL
+  drawing, no shaders: the same with every render driver. Under two window pixels a line the gaps between lines are left out.
+- **`--rewind-mb N`** (`runtime/rewind.c`, after Tombi-Decomp's; 0 = off, 64 at most): while bit 2 of the pad word is held (PC:
+  C / L3; Android: L3 / the touch button with two arrows to the left; `--pad-script F:rewind:LEN`) the game goes back one vblank per vblank, silent.
+  A state (13.7 MB in 95 regions; 15.2 with widescreen) is compared with the one before in 256-byte blocks and the differences go to
+  a ring: about 17 to 20 KB a vblank in A00's opening, so 64 MB hold about a minute. A new variable of the port that the game's
+  future depends on must be added to its file's `port_*_rw`. The threads' stacks are part of it: Tomba! 2's main() is
+  interpreted and its registers live on the native stack, so the work is done on a stack of its own with every thread
+  parked (`threads.c port_rw_run`; the wasm build copies the host's native stacks too, `port_host_ctx_save`). `port_frame` never goes
+  back, what VSync tells the game does. Not while a card file is open; what was saved stays saved. The
+  `--internal-res` buffer has no history: while going back the picture is the console's. The history is asked of the system (`port_pages`): as arrays it pushed
+  the Windows image over 0x1F800000 and the game did not start.
+- **How rewind is checked**: a run that goes back L vblanks from S must afterwards show, frame by frame, what a run without it
+  showed 2L - 1 vblanks earlier (the same script). Exact: A00's opening, 500 vblanks back over New Game's load and into the area again,
+  with `--internal-res 2 --widescreen 16:9`, and in the wasm build.
+
+### 0.2.4 60 pictures a second (`--fps60`, experimental, 2026-12-25)
+
+`shims/gpu_60.inc`, off by default (launchers: Graphics). The game draws 30 pictures a second and shows each for two vblanks, and it draws the
+next one as soon as the last is shown. So at the second vblank the port knows both, and shows one in between there: the newer
+picture's GP0 commands with every vertex half way back to where it was in the older. Nothing is delayed, no game code runs more often, VRAM and the plain
+frame dumps are the same bytes as without it (`--dump-frames` adds `mid_NNNNNN.png`); it is drawn into memory of its own.
+
+- **Which command is which**: the game writes its packets in the same order every time, so both lists are sorted by address and laid side by side
+  like `diff` does with lines (a table near the diagonal, `F60_BAND`): equal = same texture, CLUT and texture coordinates, cheapest where neighbours
+  move alike. Nearest-place matching alone was not enough: brick columns and twins of one model changed partners. Leftovers look for
+  an equal command near by; what still has none moves with the vertices it shares, else with its neighbour. A background of 16 x 16 tiles moves as
+  one, by a vote: equal sky tiles left holes otherwise. Under 60 % partners (a cut, an area change) there is no picture in between.
+- The game copies animated tiles inside VRAM between drawing commands: those copies are made again for the picture in between and undone after it.
+- With `--internal-res` its vertices may lie on half pixels. Cost here: about 5 ms per picture at 1x, more with the resolution.
+- **How it is checked**: `mid_` pixels outside the range of colours of both neighbours' surroundings (11 x 11). Median 0 to 1 per picture over A00
+  (walk, jumps, fight), A05 and the attract demos, the worst about 270 of 76800. What it cannot do: things that turn fast bend a little, animated textures stay at 30.
+
+### 0.2.5 Cheats and the saved-game editor (2026-12-25)
+
+- **`--cheats hp,ap,robe,jump,noclip`** (`runtime/debugmenu.c`; launchers: Extras; also lines of the debug menu): vitality at its maximum, 9999999 AP,
+  the Evil Pig Robe power (0x800BF87E) at its maximum (0x800BF87F), a new jump from the air (Tomba's state +5 = 2, +6 = +7 = 0 while it is state 2 step 1, on a
+  press of the game's own jump button, scratchpad 0x1F800172), no walls. Memory writes at the vblank, in gameplay only. Without `--debug-menu` the
+  button combination does nothing.
+- **Editor** (`tools/tomba2_save.py` with a command line, `tools/launcher_saves.py`; Android `SaveGame.java`, `SaveEditActivity.java`): AP,
+  maximum vitality, items, events. Names come from MAIN.EXE of the player's disc. The card before the change stays as `.bakN`.
+- **Save format**: one 8 KB block, file `BASCUSP94454T2-NN`; the title at +4 (Shift-JIS digits: slot +0x14, h +0x1C, min +0x24, s +0x2A, events done +0x30 /
+  started +0x38), icon frames to +0x380, then 0x5F4 bytes of the game state (0x800BF870), 3 at +0x5FE, xor of the 0x5FF bytes at +0x5FF. State: AP
+  s32 +4, time in 1/30 s +8, maximum vitality +0xD, robe power / maximum +0xE / +0xF, pig bags +0x13 (count) and +0x14.., number of other items +0x31 and of worn
+  ones +0x32, events started / done u16 +0x38 / +0x3A, a byte per event +0x44 (0, 1.., 0xFF), a byte per item +0x244, its place in the menu +0x344.
+  Checked in the game: an edited save is listed with its AP and events, the menu shows the items, amounts, events and 16 vitality.
 
 ### 0.3 Stage 4 (2026-11-28): the user's first real-Windows run
 
@@ -550,7 +627,7 @@ APK (it holds the game's code), the key, or the icon (`tools/android_icon.py` ma
 - **Java side** (`io.github.tomba2.port`): `LauncherActivity` + `Look` = the PC launcher's look and pages (sprites read
   from the player's disc), for touch and for a controller (L1 / R1 change the page, Start plays); `Disc` copies and
   verifies the disc (`.bin` / `.img` / `.iso` / `.chd`, or one of these inside a `.zip` or `.7z`): the game always reads a
-  plain image, a compressed one is unpacked when it is added (`unpack.c`, `libdisc.so`; LZMA SDK and libchdr in
+  plain image, a compressed one is unpacked when it is added (`port/tools/unpack/unpack.c`, `libdisc.so`; LZMA SDK and libchdr in
   `port/third_party`; `.7z` with LZMA, LZMA2 or no compression, checked by CRC); `GameActivity` (process `:game`, ended
   with the game) holds SDL's surface, the touch controls and the pad. `TouchPad`, `TouchEditActivity`, `PadMap` and
   `Immersive` are adapted from Tombi-Decomp's app (MIT).

@@ -20,7 +20,7 @@ import org.libsdl.app.SDLActivity;
  *  drawn over the picture (TouchPad), and both go to the game as the PS1 pad's bits.  Back asks before leaving. */
 public class GameActivity extends SDLActivity {
     static final String ARGS = "args", PADMAP = "padmap", TOUCH = "touch", STYLE = "touch_style", ALPHA = "touch_alpha", SIZE = "touch_size",
-            LAYOUT = "touch_layout", LANG = "lang";
+            LAYOUT = "touch_layout", LANG = "lang", REWIND = "rewind";
 
     static native void nativePadState(int bits);
     static native void nativeWait(boolean on);
@@ -58,6 +58,7 @@ public class GameActivity extends SDLActivity {
             touch.setStyle(getIntent().getIntExtra(STYLE, 0));
             touch.setOpacity(getIntent().getIntExtra(ALPHA, 60) / 100f);
             touch.setSize(getIntent().getIntExtra(SIZE, 100));
+            touch.setRewind(getIntent().getBooleanExtra(REWIND, false));
             touch.setLayout(getIntent().getStringExtra(LAYOUT));
             touch.setListener(new TouchPad.Listener() { @Override public void changed(int bits) { touchBits = bits; send(); } });
             touchAuto = mode.equals("auto");

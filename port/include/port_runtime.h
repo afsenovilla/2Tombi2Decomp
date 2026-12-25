@@ -93,9 +93,16 @@ int port_thread_open(void *fn);
 void port_thread_change(int handle);
 void port_thread_close(int handle);
 
+/* rewind (runtime/rewind.c): each file adds the variables that belong to the game's state */
+#define PORT_RW_STACK 1            /* arg: which stack (threads.c port_threads_rw_low) */
+#define PORT_RW_VRAM 2             /* arg: 0 VRAM, 1 the side columns (gpu.c port_gpu_rw_restored) */
+void port_rw_add(void *p, u32p n, int kind, int arg);
+#define PORT_RW(v) port_rw_add(&(v), sizeof (v), 0, 0)
+
 /* frame pacing / vblank */
 void port_vblank(void);          /* one emulated vertical blank: runs the game's VSync event handlers */
 extern int port_frame;
+#define PORT_TURBO 3               /* fast forward: times the normal speed (shims/pad.c port_turbo) */
 extern int port_max_frames;      /* stop after this many vblanks (0 = no limit) */
 extern int port_verbose;
 extern int port_kuseg_strict;    /* --kuseg-strict: Windows, stop when the KUSEG mirror is partly mapped */

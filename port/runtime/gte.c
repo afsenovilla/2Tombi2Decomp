@@ -462,3 +462,5 @@ void port_gte_ctc2(int r, unsigned long v) {
 unsigned long port_gte_cfc2(int r) { return r == 31 ? FLAG : (u32)C[r]; }
 
 void port_gte_unsupported(const char *ins) { port_fatal("GTE macro instruction not translated: %s", ins); }
+
+void port_gte_rw(void) { PORT_RW(port_gte_D); PORT_RW(port_gte_C); PORT_RW(port_gte_FLAG); }      /* runtime/rewind.c */

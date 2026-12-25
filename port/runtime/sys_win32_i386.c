@@ -42,6 +42,8 @@ IMPORT(BOOL, PeekNamedPipe, (HANDLE, void *, DWORD, DWORD *, DWORD *, DWORD *), 
 IMPORT(BOOL, CreateProcessA, (const char *, char *, void *, void *, BOOL, DWORD, void *, const char *, void *, void *), "_CreateProcessA@40");
 IMPORT(unsigned, timeBeginPeriod, (unsigned), "_timeBeginPeriod@4");
 IMPORT(unsigned, VirtualQuery, (const void *, void *, unsigned), "_VirtualQuery@12");
+/* runtime/rewind.c */
+void *port_pages(unsigned n) { return VirtualAlloc((void *)0, n, 0x3000 /* MEM_COMMIT | MEM_RESERVE */, 0x04); }
 IMPORT(void *, VirtualAllocEx, (HANDLE, void *, unsigned, DWORD, DWORD), "_VirtualAllocEx@20");
 IMPORT(BOOL, VirtualFree, (void *, unsigned, DWORD), "_VirtualFree@12");
 IMPORT(DWORD, ResumeThread, (HANDLE), "_ResumeThread@4");
