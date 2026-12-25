@@ -1048,7 +1048,36 @@ s32 func_8010C8B4(a, b) u8 *a; u8 *b; {
     return 3;
 }
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", func_8010CBFC);
+void func_8010CBFC(u8 *a, u8 *b) {
+    s16 dx, dz, dy, h, w, r;
+    u16 d, ar, br;
+
+    dx = FU16(a, 0x2E) - FU16(b, 0x2E);
+    dz = FU16(a, 0x36) - FU16(b, 0x36);
+    d = func_80084080(dx * dx + dz * dz);
+    ar = FU16(a, 0x80); br = FU16(b, 0x80);
+    if (d > F16(a, 0x80) + F16(b, 0x80)) {
+        return;
+    }
+    dy = FU16(a, 0x32) - FU16(b, 0x32);
+    h = FU16(b, 0x84) + FU16(a, 0x84);
+    if ((u16)(dy + h) > F16(a, 0x86) + F16(b, 0x86)) {
+        return;
+    }
+    w = (ar + (FU16(b, 0x36) + br)) - (FU16(b, 0x36) - br - ar);
+    r = w;
+    if (dy < -400) {
+        { s16 e = dy + 400; r = w - -(w * e) / h; }
+    }
+    __asm__ volatile("" ::: "memory");
+    if (F16(a, 0x36) < F16(b, 0x36) + F16(b, 0x80) + F16(a, 0x80) - r) {
+        return;
+    }
+    F16(a, 0x36) = FU16(a, 0x80) + (FU16(b, 0x36) + FU16(b, 0x80)) - r;
+    a[0x60] = 1;
+    a[0x5F] = 2;
+    b[0x2B] = 1;
+}
 
 #define UH(p, o) (*(u16 *)((u8 *)(p) + (o)))
 void func_8010CDB4(u8 *a, u8 *b, u8 *c)
