@@ -28,7 +28,7 @@ final class Disc {
         boolean good() { return state == OK || state == ISO; }
     }
 
-    // ---- compressed images (port/android/unpack.c)
+    // ---- compressed images (port/tools/unpack/unpack.c)
     static native String nativeUnpack(int fd, String to, boolean chd);
     static native void nativeCancel(boolean on);
     static native int nativePercent();

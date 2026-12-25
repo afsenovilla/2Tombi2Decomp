@@ -23,11 +23,12 @@ int port_pad_motors(void) {
 }
 u16 port_pad_buttons[2];       /* active high, PSX bit order: 0 Select,3 Start,4 Up,5 Right,6 Down,7 Left,
                                   8 L2,9 R2,10 L1,11 R1,12 Triangle,13 Circle,14 Cross,15 Square */
+int port_turbo;                /* fast forward while held (bit 1 of the viewer's or a script's pad word): psyq.c, audio.c */
 int port_autostart;
 int port_demo_takeover;        /* --demo-takeover F (test hook, see port_pad_vblank) */            /* headless test input: tap Start (and Cross) every autostart frames */
 
 /* --pad-script "FRAME:BUTTONS[:LEN[xCOUNT/PERIOD]],...": hold BUTTONS (names joined by '+': start select up down
-   left right cross circle square triangle l1 r1 l2 r2, or a hex mask) from vblank FRAME for LEN vblanks (default
+   left right cross circle square triangle l1 r1 l2 r2, turbo = fast forward, or a hex mask) from vblank FRAME for LEN vblanks (default
    4); with xCOUNT/PERIOD the press repeats COUNT times, every PERIOD vblanks. */
 #define MAX_SCRIPT 64
 static struct { int frame, len, count, period; u16 mask; } script[MAX_SCRIPT];
@@ -36,7 +37,7 @@ void port_pad_script_reset(void) { n_script = 0; port_autostart = 0; }   /* befo
 static const struct { const char *n; u16 m; } pad_names[] = {
     {"select", 0x0001}, {"start", 0x0008}, {"up", 0x0010}, {"right", 0x0020}, {"down", 0x0040}, {"left", 0x0080},
     {"l2", 0x0100}, {"r2", 0x0200}, {"l1", 0x0400}, {"r1", 0x0800}, {"triangle", 0x1000}, {"circle", 0x2000},
-    {"cross", 0x4000}, {"square", 0x8000}, {0, 0}};
+    {"cross", 0x4000}, {"square", 0x8000}, {"turbo", 0x0002}, {0, 0}};
 static int num(const char **p, int base) {
     int v = 0;
     for (;;) {
@@ -88,6 +89,11 @@ void port_pad_vblank(void) {
         u16 w;
         if (port_window_poll_pad(&w)) { if (n_script) port_pad_buttons[0] |= w; else port_pad_buttons[0] = w; }
     }
+    if (((port_pad_buttons[0] >> 1) & 1) != port_turbo) {
+        port_turbo ^= 1;
+        port_printf("[port] frame %d: fast forward %s\n", port_frame, port_turbo ? "on" : "off");
+    }
+    port_pad_buttons[0] &= ~2;
     if (port_autostart && port_frame % port_autostart < 4)
         port_pad_buttons[0] = (port_frame / port_autostart) & 1 ? 0x4000 : 0x0008;
     else if (port_autostart)

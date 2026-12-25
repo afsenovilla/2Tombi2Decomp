@@ -115,6 +115,33 @@ static void wav_header(u8 *h, u32 data) {
     h[40] = data; h[41] = data >> 8; h[42] = data >> 16; h[43] = data >> 24;
 }
 void port_sound_mix(s16 *out, int n);   /* sound.c: the SPU voices (sound effects, sequences) */
+/* Fast forward: the vblanks come faster than the player's sound card plays them, so each one's sound is squeezed into the
+   time it took (as a tape played faster: the music goes on, higher).  The time is measured: a slow machine may not reach
+   PORT_TURBO times the speed.  Not in --dump-audio, which is the game's own sound. */
+static int turbo_squeeze(s16 (*out)[2], int n) {
+    extern int port_turbo;
+    static unsigned long long last;
+    static int took, rest;                 /* us per vblank, smoothed; stereo frames still owed, in millionths */
+    if (!port_turbo) { last = 0; return n; }
+    unsigned long long now = port_time_us();
+    int period = n * 10000 / 441;
+    if (!last) { took = period / PORT_TURBO; rest = 0; }
+    else {
+        int d = now - last > (unsigned)period ? period : (int)(now - last);
+        took += (d - took) / 8;
+    }
+    last = now;
+    unsigned long long want = (unsigned long long)(unsigned)took * 44100 + (unsigned)rest;
+    int m = (int)(want / 1000000);
+    rest = (int)(want % 1000000);
+    if (m >= n || m < 1) return m < 1 ? 1 : n;
+    for (int i = 0; i < m; i++) {
+        int a = i * n / m, b = (i + 1) * n / m, l = 0, r = 0;
+        for (int k = a; k < b; k++) { l += out[k][0]; r += out[k][1]; }
+        out[i][0] = (s16)(l / (b - a)); out[i][1] = (s16)(r / (b - a));
+    }
+    return m;
+}
 void port_audio_vblank(void) {
     int n = 44100 / (port_hz > 0 ? port_hz : 60);
     static s16 out[44100 / 50 + 8][2], sfx[44100 / 50 + 8][2];
@@ -145,7 +172,6 @@ void port_audio_vblank(void) {
         out[i][0] = (s16)clamp16(((l * vl) >> 15) + sfx[i][0]);
         out[i][1] = (s16)clamp16(((r * vr) >> 15) + sfx[i][1]);
     }
-    if (audio_fd >= 0 && port_write_all(audio_fd, out, n * 4) != n * 4) audio_fd = -1;
     if (port_dump_audio) {
         if (dump_fd < 0) {
             dump_fd = port_create(port_dump_audio);
@@ -154,6 +180,10 @@ void port_audio_vblank(void) {
         }
         port_write(dump_fd, out, n * 4);
         dump_bytes += (unsigned long)n * 4;
+    }
+    if (audio_fd >= 0) {                    /* last: it changes the samples */
+        int m = turbo_squeeze(out, n);
+        if (port_write_all(audio_fd, out, m * 4) != m * 4) audio_fd = -1;
     }
 }
 void port_audio_quit(void) {

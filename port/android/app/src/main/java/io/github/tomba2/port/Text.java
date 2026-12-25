@@ -64,6 +64,8 @@ final class Text {
         t("s.badcard", "Not a memory card file (.mcd, .mcr, .mc, .srm or .gme of one 128 KB card).", "No es un archivo de tarjeta de memoria (.mcd, .mcr, .mc, .srm o .gme de una tarjeta de 128 KB).");
         t("q.replace", "Replace memory card {0}? The current one is kept as a copy.", "¿Sustituir la tarjeta de memoria {0}? La actual se guarda como copia.");
         t("s.imported", "Memory card {0} imported.", "Tarjeta de memoria {0} importada."); t("s.exported", "Memory card {0} exported.", "Tarjeta de memoria {0} exportada.");
+        t("c.version", "New versions", "Versiones nuevas"); t("l.version", "You have version {0}.", "Tienes la versión {0}.");
+        t("l.updates", "Tell me here when there is a new version", "Avisarme aquí cuando haya una versión nueva"); t("s.newver", "Version {0} is out: get it", "Ha salido la versión {0}: descargarla");
         t("yes", "Yes", "Sí"); t("no", "No", "No"); t("ok", "OK", "Vale");
         t("c.shape", "Shape", "Forma"); t("shape.auto", "My screen's", "La de mi pantalla");
         t("l.shapehint", "A wider picture shows more of the scene on both sides; nothing is stretched. The menus and the videos stay 4:3.",
@@ -84,7 +86,7 @@ final class Text {
         t("c.log", "Last lines of the log", "Últimas líneas del registro"); t("b.copylog", "Copy log", "Copiar registro"); t("b.share", "Share…", "Compartir…"); t("s.copied", "Log copied.", "Registro copiado.");
         t("btn.up", "Up", "Arriba"); t("btn.down", "Down", "Abajo"); t("btn.left", "Left", "Izquierda"); t("btn.right", "Right", "Derecha"); t("btn.cross", "Cross", "Cruz");
         t("btn.circle", "Circle", "Círculo"); t("btn.square", "Square", "Cuadrado"); t("btn.triangle", "Triangle", "Triángulo"); t("btn.start", "Start", "Start"); t("btn.select", "Select", "Select");
-        t("btn.l1", "L1", "L1"); t("btn.r1", "R1", "R1"); t("btn.l2", "L2", "L2"); t("btn.r2", "R2", "R2");
+        t("btn.turbo", "Fast forward (hold)", "Avance rápido (mantener)"); t("btn.l1", "L1", "L1"); t("btn.r1", "R1", "R1"); t("btn.l2", "L2", "L2"); t("btn.r2", "R2", "R2");
         t("q.quit", "Back to the launcher?", "¿Volver al launcher?"); t("q.quit2", "The game is not saved.", "La partida no se guarda.");
         t("edit.hint", "Drag the controls to where you want them", "Arrastra los controles a donde los quieras"); t("edit.reset", "Reset", "Restablecer"); t("edit.done", "Done", "Hecho");
     }

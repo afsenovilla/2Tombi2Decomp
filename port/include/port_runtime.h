@@ -96,6 +96,7 @@ void port_thread_close(int handle);
 /* frame pacing / vblank */
 void port_vblank(void);          /* one emulated vertical blank: runs the game's VSync event handlers */
 extern int port_frame;
+#define PORT_TURBO 3               /* fast forward: times the normal speed (shims/pad.c port_turbo) */
 extern int port_max_frames;      /* stop after this many vblanks (0 = no limit) */
 extern int port_verbose;
 extern int port_kuseg_strict;    /* --kuseg-strict: Windows, stop when the KUSEG mirror is partly mapped */

@@ -947,6 +947,8 @@ struct-member form of a cast access, regswap `member` toggles every one)
   (`room_test`; a03 f_DrawTrolleyScreenTrail and a04 func_8013AD90 run there: if one ever runs as native C it needs the same).
 - Releases: docs/PORT.md §0.10 (VERSION, packages, `tools/scan_game_data.py`, `.github/workflows/release.yml`); published files never
   hold a picture of the game; a new `VERSION` on master publishes, so it waits for the owner's yes. PyInstaller launchers need the hidden imports of the workflow (HID).
+- Launcher features go into both launchers (PC `tools/port_launcher.py`, Android `LauncherActivity`) in English and Spanish
+  (docs/PORT.md §0.2.2). The pad word between viewer and game has the free bits 1 (fast forward) and 2.
 - Launcher fonts (PC and Android): `port/fonts` (Chewy, Grandstander; free, with their licences). New text on a launcher uses
   them (`Look.text` / `Look.fonts` in Java, the app font in Qt); they have no □ △ ○ ✕, those fall back to the system's.
 - PC launcher (2026-12-23, docs/PORT.md §0.2.1): `tools/port_launcher.py` + `tools/launcher_look.py` (Qt, adapted from

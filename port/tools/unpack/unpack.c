@@ -1,4 +1,4 @@
-/* Compressed disc images in the Android launcher (Disc.unpack, LauncherActivity.copyDisc): the image inside a .7z, or a .chd,
+/* Compressed disc images in the launchers: the image inside a .7z, or a .chd,
  * written as the plain .bin the game reads.  Adapted from Tombi-Decomp's port2/android/un7z.c and port2/shims/cd_chd.c
  * (MIT, same author); the decoders are Igor Pavlov's LZMA SDK (public domain) and libchdr (BSD-3), port/third_party.
  *
@@ -8,21 +8,35 @@
  *
  * nativeUnpack(fd, out, chd) -> "" when `out` is written, "noseek" (a provider that only streams: copy the file first),
  * "none" (no disc image in the .7z), "method" (a compression this does not read), "space <MB missing>", "cancelled",
- * or the reason.  Runs on the launcher's copying thread, one at a time. */
+ * or the reason.  Runs on the launcher's copying thread, one at a time (Android: Disc.unpack, LauncherActivity.copyDisc).
+ *
+ * On the PC it is a program, tomba2-unpack IN OUT (tools/port_launcher.py): lines "percent N" and at the end "done" or
+ * "error REASON" on stdout; ended by the launcher to cancel. */
+#ifndef __ANDROID__
+#define _FILE_OFFSET_BITS 64
+#endif
 #include <errno.h>
+#ifdef __ANDROID__
 #include <jni.h>
+#endif
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <strings.h>
+#ifdef _WIN32
+#include <io.h>
+#include <windows.h>
+#define fsync _commit
+#else
 #include <sys/statvfs.h>
+#endif
 #include <unistd.h>
 #include <libchdr/cdrom.h>
 #include <libchdr/chd.h>
-#include "../third_party/lzma-7z/7z.h"
-#include "../third_party/lzma-7z/7zCrc.h"
-#include "../third_party/lzma-7z/Lzma2Dec.h"
-#include "../third_party/lzma-7z/LzmaDec.h"
+#include "../../third_party/lzma-7z/7z.h"
+#include "../../third_party/lzma-7z/7zCrc.h"
+#include "../../third_party/lzma-7z/Lzma2Dec.h"
+#include "../../third_party/lzma-7z/LzmaDec.h"
 
 #define MIN_IMAGE (64u << 20)          /* smaller files of an archive are not the disc (audio tracks, .cue, texts) */
 
@@ -31,17 +45,35 @@ static volatile int cancel;
 static char why[300];
 
 static const char *room(const char *out, unsigned long long size) {
+    unsigned long long have, need = size + (32u << 20);
+#ifdef _WIN32
+    wchar_t dir[1100];
+    ULARGE_INTEGER n;
+    if (!MultiByteToWideChar(CP_UTF8, 0, out, -1, dir, 1100)) return NULL;
+    for (wchar_t *slash = dir + wcslen(dir); slash > dir; slash--) if (*slash == '\\' || *slash == '/') { slash[1] = 0; break; }
+    if (!GetDiskFreeSpaceExW(dir, &n, NULL, NULL)) return NULL;
+    have = n.QuadPart;
+#else
     struct statvfs v;
     char dir[1100];
     snprintf(dir, sizeof dir, "%s", out);
     char *slash = strrchr(dir, '/');
     if (slash) *slash = 0;
-    if (statvfs(dir, &v)) return NULL;
-    unsigned long long have = (unsigned long long)v.f_bavail * v.f_frsize, need = size + (32u << 20);
+    if (statvfs(slash ? dir : ".", &v)) return NULL;
+    have = (unsigned long long)v.f_bavail * v.f_frsize;
+#endif
     if (have >= need) return NULL;
     snprintf(why, sizeof why, "space %llu", ((need - have) >> 20) + 1);
     return why;
 }
+#ifdef _WIN32
+static FILE *open_utf8(const char *path, const char *mode) {        /* the launcher's paths may have any letter */
+    wchar_t p[1100], m[8];
+    if (!MultiByteToWideChar(CP_UTF8, 0, path, -1, p, 1100) || !MultiByteToWideChar(CP_UTF8, 0, mode, -1, m, 8)) return NULL;
+    return _wfopen(p, m);
+}
+#define fopen open_utf8
+#endif
 static const char *finish(FILE *o, const char *err) {   /* the output on the disk, or the reason it is not */
     int bad = fflush(o) || fsync(fileno(o)), e = errno;
     if (fclose(o) && !bad) { bad = 1; e = errno; }
@@ -84,8 +116,8 @@ static const char *block(const CSzArEx *db, FILE *f, UInt32 fo, UInt64 from, UIn
     UInt32 first = p->FoStartPackStreamIndex[fo];
     UInt64 left = p->PackPositions[first + 1] - p->PackPositions[first], pos = 0, end = from + size;
     if (fseeko(f, (off_t)(db->dataPos + p->PackPositions[first]), SEEK_SET)) return "7z: damaged archive";
-    enum { IN = 1 << 18, OUT = 1 << 20 };
-    Byte *in = malloc(IN), *out = malloc(OUT);
+    enum { IN_SIZE = 1 << 18, OUT_SIZE = 1 << 20 };
+    Byte *in = malloc(IN_SIZE), *out = malloc(OUT_SIZE);
     CLzmaDec l1;
     CLzma2Dec l2;
     LzmaDec_CONSTRUCT(&l1);
@@ -100,12 +132,12 @@ static const char *block(const CSzArEx *db, FILE *f, UInt32 fo, UInt64 from, UIn
     while (!err && pos < end) {
         if (cancel) { err = "cancelled"; break; }
         if (at == have && left) {
-            have = fread(in, 1, left < IN ? (size_t)left : IN, f);
+            have = fread(in, 1, left < IN_SIZE ? (size_t)left : IN_SIZE, f);
             at = 0;
             if (!have) { err = "7z: the file is incomplete"; break; }
             left -= have;
         }
-        SizeT n = end - pos < OUT ? (SizeT)(end - pos) : OUT, k = have - at;
+        SizeT n = end - pos < OUT_SIZE ? (SizeT)(end - pos) : OUT_SIZE, k = have - at;
         if (c->MethodID == COPY) { if (n > k) n = k; memcpy(out, in + at, n); k = n; }
         else {
             ELzmaStatus st;
@@ -228,6 +260,7 @@ static const char *unchd(FILE *f, const char *to) {
     return err;
 }
 
+#ifdef __ANDROID__
 const char *unpack(int fd, const char *to, int is_chd) {
     done = total = 0;
     int own = dup(fd);
@@ -249,3 +282,55 @@ JNIEXPORT jstring JNICALL Java_io_github_tomba2_port_Disc_nativeUnpack(JNIEnv *e
 JNIEXPORT void JNICALL Java_io_github_tomba2_port_Disc_nativeCancel(JNIEnv *env, jclass c, jboolean on) { (void)env; (void)c; cancel = on; }
 /* 0..100 */
 JNIEXPORT jint JNICALL Java_io_github_tomba2_port_Disc_nativePercent(JNIEnv *env, jclass c) { (void)env; (void)c; return total > 0 ? (jint)(done * 100 / total) : 0; }
+#else
+#ifdef _WIN32
+#include <process.h>
+#define THREAD unsigned __stdcall
+#else
+#include <pthread.h>
+#define THREAD void *
+#endif
+static THREAD report(void *arg) {                       /* the progress, twice a second */
+    (void)arg;
+    for (int last = -1;; ) {
+        int now = total > 0 ? (int)(done * 100 / total) : 0;
+        if (now != last) { printf("percent %d\n", last = now); if (fflush(stdout)) exit(1); }        /* the launcher closed */
+#ifdef _WIN32
+        Sleep(500);
+#else
+        usleep(500000);
+#endif
+    }
+    return 0;
+}
+static int run(const char *in, const char *out) {
+    char magic[8] = "";
+    FILE *f = fopen(in, "rb");
+    if (!f) { printf("error %s\n", strerror(errno)); return 1; }
+    if (fread(magic, 1, 8, f) != 8) magic[0] = 0;
+    rewind(f);
+#ifdef _WIN32
+    _beginthreadex(NULL, 0, report, NULL, 0, NULL);
+#else
+    pthread_t t;
+    pthread_create(&t, NULL, report, NULL);
+#endif
+    const char *err = !memcmp(magic, "MComprHD", 8) ? unchd(f, out) : !memcmp(magic, "7z\xBC\xAF\x27\x1C", 6) ? un7z(f, out) : "none";
+    printf(err ? "error %s\n" : "done\n", err);
+    fflush(stdout);
+    return err != NULL;
+}
+#ifdef _WIN32
+int wmain(int argc, wchar_t **argv) {
+    static char a[2][3300];
+    if (argc != 3) { fprintf(stderr, "usage: tomba2-unpack IN.7z|IN.chd OUT.bin\n"); return 2; }
+    for (int i = 0; i < 2; i++) if (!WideCharToMultiByte(CP_UTF8, 0, argv[i + 1], -1, a[i], sizeof a[i], NULL, NULL)) return 2;
+    return run(a[0], a[1]);
+}
+#else
+int main(int argc, char **argv) {
+    if (argc != 3) { fprintf(stderr, "usage: tomba2-unpack IN.7z|IN.chd OUT.bin\n"); return 2; }
+    return run(argv[1], argv[2]);
+}
+#endif
+#endif

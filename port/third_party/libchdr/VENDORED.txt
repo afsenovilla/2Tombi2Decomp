@@ -1,4 +1,4 @@
-libchdr, vendored as source for the Android app's .chd discs (port/android/unpack.c).
+libchdr, vendored as source for the launchers' .chd discs (port/tools/unpack/unpack.c).
 
   upstream: https://github.com/rtissera/libchdr
   commit:   47d794151b2b64f6aba60304e6480f4f5a2bc24b (2026-10-11)

@@ -74,11 +74,15 @@ static void call_psx(void *fn) {
 
 void port_vblank(void) {
     if (port_realtime) {
-        unsigned long long now = port_time_us(), period = 1000000ull / (unsigned)port_hz;
+        extern int port_turbo;
+        static int turbo_was;
+        const unsigned hz = (unsigned)port_hz * (port_turbo ? PORT_TURBO : 1);
+        unsigned long long now = port_time_us(), period = 1000000ull / hz;
+        if (port_turbo != turbo_was) { turbo_was = port_turbo; vblank_epoch_us = 0; }
         if (!vblank_epoch_us) { vblank_epoch_us = now; vblank_n = 0; }
         vblank_n++;
-        unsigned long long due = vblank_epoch_us + (unsigned long long)vblank_n * 1000000ull / (unsigned)port_hz;
-        if (now > due + period) { vblank_epoch_us = now - (unsigned long long)vblank_n * 1000000ull / (unsigned)port_hz; due = now; }
+        unsigned long long due = vblank_epoch_us + (unsigned long long)vblank_n * 1000000ull / hz;
+        if (now > due + period) { vblank_epoch_us = now - (unsigned long long)vblank_n * 1000000ull / hz; due = now; }
         else if (due > now) port_sleep_until_us(due);
         { unsigned long long t = port_time_us(); if (!vb_total_t0) vb_total_t0 = t; vb_total_n++;
           if (vb_last_us) { unsigned long long d = t - vb_last_us; vb_hist[vb_bucket(d)]++; if (d > vb_max_us) vb_max_us = d; }

@@ -15,8 +15,8 @@ import java.util.List;
  */
 final class PadMap {
     static final String[] NAMES = {"select", "start", "up", "right", "down", "left", "l2", "r2", "l1", "r1",
-            "triangle", "circle", "cross", "square"};
-    static final int[] BITS = {0x1, 0x8, 0x10, 0x20, 0x40, 0x80, 0x100, 0x200, 0x400, 0x800, 0x1000, 0x2000, 0x4000, 0x8000};
+            "triangle", "circle", "cross", "square", "turbo"};       // turbo: fast forward while held (port/shims/pad.c)
+    static final int[] BITS = {0x1, 0x8, 0x10, 0x20, 0x40, 0x80, 0x100, 0x200, 0x400, 0x800, 0x1000, 0x2000, 0x4000, 0x8000, 0x2};
 
     static String[] defaults(int t) {
         switch (NAMES[t]) {
@@ -34,6 +34,7 @@ final class PadMap {
             case "circle": return new String[]{"k" + KeyEvent.KEYCODE_BUTTON_B};
             case "cross": return new String[]{"k" + KeyEvent.KEYCODE_BUTTON_A, "k" + KeyEvent.KEYCODE_DPAD_CENTER};
             case "square": return new String[]{"k" + KeyEvent.KEYCODE_BUTTON_X};
+            case "turbo": return new String[]{"k" + KeyEvent.KEYCODE_BUTTON_THUMBR};
             default: return new String[0];
         }
     }

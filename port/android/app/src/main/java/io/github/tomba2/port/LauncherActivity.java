@@ -40,6 +40,8 @@ import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 
@@ -48,7 +50,7 @@ import java.util.zip.ZipInputStream;
  *  L1 / R1 change the page. */
 public class LauncherActivity extends Activity {
     private static final String[] PAGES = {"play", "gfx", "controls", "debug", "log"}, SHAPES = {"auto", "4:3", "16:9", "16:10", "21:9"}, TOUCH = {"auto", "on", "off"};
-    private static final String[] SHOWN = {"up", "down", "left", "right", "cross", "circle", "square", "triangle", "l1", "r1", "l2", "r2", "start", "select"};
+    private static final String[] SHOWN = {"up", "down", "left", "right", "cross", "circle", "square", "triangle", "l1", "r1", "l2", "r2", "start", "select", "turbo"};
     static final String[] CARDS = {"tomba2_mc0.mcd", "tomba2_mc1.mcd"};
     private static final int CARD_SIZE = 128 * 1024, PICK_DISC = 1, IMPORT = 10, EXPORT = 20;
 
@@ -77,6 +79,7 @@ public class LauncherActivity extends Activity {
         if (b != null) page = b.getInt("page");
         lang = Text.lang(prefs);
         build();
+        lookForUpdate();
     }
     @Override protected void onSaveInstanceState(Bundle b) { super.onSaveInstanceState(b); b.putInt("page", page); }
     @Override public void onWindowFocusChanged(boolean f) { super.onWindowFocusChanged(f); if (f) Immersive.hideBars(getWindow()); }
@@ -277,6 +280,9 @@ public class LauncherActivity extends Activity {
 
     // ---- the pages
     private void buildPlay(LinearLayout left, LinearLayout right) {
+        if (newVersion != null && prefs.getBoolean("updates", true)) add(card(left, null), Look.row(this, 0, new Look.Btn(this, t("s.newver", newVersion), Look.Btn.NORMAL, new View.OnClickListener() { @Override public void onClick(View v) {
+            go(new Intent(Intent.ACTION_VIEW, Uri.parse(newPage)), 0);
+        } })), 0);
         LinearLayout c = card(left, t("c.disc"));
         dotView = new View(this) {
             @Override protected void onDraw(android.graphics.Canvas k) {
@@ -300,6 +306,16 @@ public class LauncherActivity extends Activity {
         add(c, Look.row(this, 0, b), 10);
         if (!disc().exists() || copying) muted(c, t("l.disc"));
 
+        c = card(left, t("c.version"));
+        muted(c, t("l.version", version()));
+        final Look.Check up = new Look.Check(this, t("l.updates"), prefs.getBoolean("updates", true));
+        up.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) {
+            prefs.edit().putBoolean("updates", !up.on).apply();
+            lookForUpdate();
+            build();
+        } });
+        add(c, up, 4);
+
         c = card(right, t("c.cards"));
         muted(c, t("l.cards"));
         for (int i = 0; i < 2; i++) {
@@ -316,6 +332,49 @@ public class LauncherActivity extends Activity {
             ex.setEnabled(f.exists());
             add(c, Look.row(this, 8, im, ex), 5);
         }
+    }
+
+    // ---- the notice of a new version
+    private static String newVersion, newPage;                       // null: none known
+    private static boolean asked;
+    private String version() {
+        try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionName; } catch (android.content.pm.PackageManager.NameNotFoundException e) { return ""; }
+    }
+    private static final Pattern VERSION = Pattern.compile("v?(\\d+)\\.(\\d+)\\.(\\d+)(?:-([\\w.-]+))?");
+    /** 0.1.0-beta < 0.1.0 < 0.1.1-beta */
+    static boolean newer(String a, String b) {
+        Matcher x = VERSION.matcher(a), y = VERSION.matcher(b);
+        if (!x.matches() || !y.matches()) return false;
+        for (int i = 1; i <= 3; i++) { int d = Integer.parseInt(x.group(i)) - Integer.parseInt(y.group(i)); if (d != 0) return d > 0; }
+        String p = x.group(4), q = y.group(4);
+        return q != null && (p == null || p.compareTo(q) > 0);
+    }
+    /** asks GitHub once per start which versions are out; nothing about the player goes with it, and no answer is no notice */
+    private void lookForUpdate() {
+        if (asked || !prefs.getBoolean("updates", true)) return;
+        asked = true;
+        final String mine = version();
+        new Thread() { @Override public void run() {
+            try {
+                java.net.HttpURLConnection h = (java.net.HttpURLConnection) new java.net.URL("https://api.github.com/repos/afsenovilla/2Tombi2Decomp/releases?per_page=20").openConnection();
+                h.setConnectTimeout(8000); h.setReadTimeout(8000);
+                h.setRequestProperty("Accept", "application/vnd.github+json");
+                h.setRequestProperty("User-Agent", "tomba2-port-launcher");
+                java.io.ByteArrayOutputStream o = new java.io.ByteArrayOutputStream();
+                try (InputStream in = h.getInputStream()) { byte[] b = new byte[8192]; for (int n; (n = in.read(b)) > 0; ) o.write(b, 0, n); }
+                org.json.JSONArray all = new org.json.JSONArray(o.toString("UTF-8"));
+                String best = mine, page = null;
+                for (int i = 0; i < all.length(); i++) {
+                    org.json.JSONObject r = all.getJSONObject(i);
+                    String v = r.getString("tag_name"), u = r.getString("html_url");
+                    if (!r.getBoolean("draft") && u.startsWith("https://github.com/") && newer(v, best)) { best = v; page = u; }
+                }
+                if (page == null) return;
+                newVersion = best.startsWith("v") ? best.substring(1) : best;
+                newPage = page;
+                later(new Then() { @Override public void run(LauncherActivity a) { if (a.page == 0 && a.capture == null) a.build(); } });
+            } catch (Exception ignored) { asked = false; }           // offline: again the next time
+        } }.start();
     }
 
     private void buildGfx(LinearLayout left, LinearLayout right) {

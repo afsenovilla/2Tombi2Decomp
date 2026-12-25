@@ -236,8 +236,24 @@ PyInstaller's archive does not move).
   Win32 launcher (`port/tools/launcher/tomba2_launcher.c`), kept as the fallback. Never `strip` the PyInstaller exe. PySide6's start-up
   code inside its DLL imports standard modules PyInstaller does not see (`__future__`, ...): the workflow names them.
 - Settings: `tomba2-launcher.json` where the `.ini` was; the `.ini` is read once when there is no `.json`.
-- Not there yet (Tombi-Decomp's has them): controller remapping (the viewer has no option for it),
-  update check, other languages.
+- Not there yet (Tombi-Decomp's has them): other languages.
+
+### 0.2.2 Controller mapping, compressed discs, fast forward, new versions (2026-12-25)
+
+The same on the PC and Android:
+
+- **Controller** (PC): the viewer's `--pad-map cross=a,l2=lefttrigger+,up=dpup;lefty-` (SDL's names; an axis with `+` / `-`;
+  `;` between several sources). The launcher learns a button by starting `tomba2-view --pad-events`, which has no window and
+  prints `controller NAME` / `source NAME` lines, so the name is the one the game will see. Android: `PadMap`.
+- **Compressed discs**: `port/tools/unpack/unpack.c` is a JNI library in the app and the program `tomba2-unpack IN OUT` on the PC
+  (`percent N`, then `done` / `error REASON`; static, built by `port/CMakeLists.txt`); `.zip` is read by the launcher. The image
+  goes to `disc/tomba2.img` in the launcher's folder, is checked, and only then replaces the one before.
+- **Fast forward** while held: bit 1 of the pad word (PC: Tab / R3; Android: R3 / the touch button with two arrows;
+  `--pad-script F:turbo:LEN`). `shims/pad.c` takes it out before the game sees the pad; `shims/psyq.c` paces at
+  `PORT_TURBO` (3) times the speed, as far as the machine gets there; `shims/audio.c` squeezes each vblank's sound into the time it took.
+  Without the button nothing changes; headless runs are not paced, so it does nothing there.
+- **New versions**: at start the launchers ask the GitHub API for the list of releases (pre-releases count), and show a link when one
+  is newer than `VERSION`. No answer, no notice; there is a box to turn it off. It never downloads by itself.
 
 ### 0.3 Stage 4 (2026-11-28): the user's first real-Windows run
 
@@ -550,7 +566,7 @@ APK (it holds the game's code), the key, or the icon (`tools/android_icon.py` ma
 - **Java side** (`io.github.tomba2.port`): `LauncherActivity` + `Look` = the PC launcher's look and pages (sprites read
   from the player's disc), for touch and for a controller (L1 / R1 change the page, Start plays); `Disc` copies and
   verifies the disc (`.bin` / `.img` / `.iso` / `.chd`, or one of these inside a `.zip` or `.7z`): the game always reads a
-  plain image, a compressed one is unpacked when it is added (`unpack.c`, `libdisc.so`; LZMA SDK and libchdr in
+  plain image, a compressed one is unpacked when it is added (`port/tools/unpack/unpack.c`, `libdisc.so`; LZMA SDK and libchdr in
   `port/third_party`; `.7z` with LZMA, LZMA2 or no compression, checked by CRC); `GameActivity` (process `:game`, ended
   with the game) holds SDL's surface, the touch controls and the pad. `TouchPad`, `TouchEditActivity`, `PadMap` and
   `Immersive` are adapted from Tombi-Decomp's app (MIT).

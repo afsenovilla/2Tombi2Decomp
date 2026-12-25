@@ -7,7 +7,8 @@
  * Keyboard: arrows = d-pad, X = Cross, Z = Square, S = Triangle, D = Circle, Q/W = L1/R1, A/E = L2/R2,
  * Return = Start, Backspace or Right Shift = Select, F = toggle 2x/3x window scale, F1 = debug menu (with --debug-menu), F11 = fullscreen, F12 = screenshot
  * (tomba2_shot_NNN.bmp in the working directory: the launcher's folder), Escape = quit.
- * A game controller (SDL_GameController) maps to the same buttons.  Can also be used alone on a recording:
+ * Tab held = fast forward (the bit PAD_TURBO of the pad word, shims/pad.c port_turbo).
+ * A game controller (SDL_GameController) maps to the same buttons (R3 = fast forward; --pad-map changes it).  Can also be used alone on a recording:
  *   build/port/tomba2 --frames 1200 --pad-script 1000:start | build/port/tomba2-view   (no audio / pad pipes).
  * Options (tomba2 --viewer-arg X passes them through): --scale 1|2|3  --fullscreen  --stats (pipe / audio counters per second)
  *   --renderer direct3d|direct3d11|direct3d12|opengl|opengles2|software  (SDL's render driver; default: SDL's own
@@ -16,7 +17,11 @@
  * mode and the texture format to stderr (the game's log, tomba2.log on Windows), so a report shows them.
  *   --dump DIR[:N]  (test) every Nth received frame as DIR/view_NNNNNN.ppm, to compare with the game's --dump-frames
  *   --keys up=Up,down=Down,left=Left,right=Right,cross=X,square=Z,triangle=S,circle=D,l1=Q,r1=W,l2=A,r2=E,
- *          start=Return,select=Backspace   (SDL key names, SDL_GetScancodeFromName; unnamed buttons keep the default)
+ *          start=Return,select=Backspace,turbo=Tab   (SDL key names, SDL_GetScancodeFromName; unnamed buttons keep the default)
+ *   --pad-map cross=a,l2=lefttrigger+,up=dpup;lefty-,turbo=   the controller: SDL's names of its buttons, or an axis with
+ *          + or - (past half way); `;` separates several, nothing = unused; unnamed buttons keep the default
+ *   --pad-events   no window: prints what is pressed on the controllers, one `--pad-map` source per line (the launcher's
+ *          Controls page asks for a button with it); ends after 30 s or when nobody reads
  * Windows: the audio and pad pipes cannot be fds 3 and 4; the game passes their handles as
  *   --audio-handle N --pad-handle N (runtime/sys_win32_i386.c), and stdin is read with ReadFile. */
 #include <SDL.h>
@@ -212,12 +217,14 @@ static int video_thread(void *arg) {
 }
 
 enum { P_SELECT = 1, P_START = 8, P_UP = 0x10, P_RIGHT = 0x20, P_DOWN = 0x40, P_LEFT = 0x80, P_L2 = 0x100, P_R2 = 0x200,
-       P_L1 = 0x400, P_R1 = 0x800, P_TRI = 0x1000, P_CIRCLE = 0x2000, P_CROSS = 0x4000, P_SQUARE = 0x8000 };
+       P_L1 = 0x400, P_R1 = 0x800, P_TRI = 0x1000, P_CIRCLE = 0x2000, P_CROSS = 0x4000, P_SQUARE = 0x8000,
+       PAD_TURBO = 2 };   /* no PS1 button: fast forward while held */
 
 /* key map: two scancodes per button (the second is a fixed alternative) */
-static const char *const button_names[14] = { "select", "start", "up", "right", "down", "left", "l2", "r2", "l1", "r1", "triangle", "circle", "cross", "square" };
-static const Uint16 button_bits[14] = { P_SELECT, P_START, P_UP, P_RIGHT, P_DOWN, P_LEFT, P_L2, P_R2, P_L1, P_R1, P_TRI, P_CIRCLE, P_CROSS, P_SQUARE };
-static SDL_Scancode keymap[14][2] = {
+#define N_KEYS 15
+static const char *const button_names[N_KEYS] = { "select", "start", "up", "right", "down", "left", "l2", "r2", "l1", "r1", "triangle", "circle", "cross", "square", "turbo" };
+static const Uint16 button_bits[N_KEYS] = { P_SELECT, P_START, P_UP, P_RIGHT, P_DOWN, P_LEFT, P_L2, P_R2, P_L1, P_R1, P_TRI, P_CIRCLE, P_CROSS, P_SQUARE, PAD_TURBO };
+static SDL_Scancode keymap[N_KEYS][2] = {
     { SDL_SCANCODE_BACKSPACE, SDL_SCANCODE_RSHIFT }, { SDL_SCANCODE_RETURN, SDL_SCANCODE_UNKNOWN },
     { SDL_SCANCODE_UP, SDL_SCANCODE_UNKNOWN }, { SDL_SCANCODE_RIGHT, SDL_SCANCODE_UNKNOWN },
     { SDL_SCANCODE_DOWN, SDL_SCANCODE_UNKNOWN }, { SDL_SCANCODE_LEFT, SDL_SCANCODE_UNKNOWN },
@@ -225,11 +232,12 @@ static SDL_Scancode keymap[14][2] = {
     { SDL_SCANCODE_Q, SDL_SCANCODE_UNKNOWN }, { SDL_SCANCODE_W, SDL_SCANCODE_UNKNOWN },
     { SDL_SCANCODE_S, SDL_SCANCODE_UNKNOWN }, { SDL_SCANCODE_D, SDL_SCANCODE_UNKNOWN },
     { SDL_SCANCODE_X, SDL_SCANCODE_UNKNOWN }, { SDL_SCANCODE_Z, SDL_SCANCODE_UNKNOWN },
+    { SDL_SCANCODE_TAB, SDL_SCANCODE_UNKNOWN },
 };
 static Uint16 key_mask(SDL_Scancode k) {
     Uint16 m = 0;
     if (k == SDL_SCANCODE_UNKNOWN) return 0;
-    for (int i = 0; i < 14; i++) if (keymap[i][0] == k || keymap[i][1] == k) m |= button_bits[i];
+    for (int i = 0; i < N_KEYS; i++) if (keymap[i][0] == k || keymap[i][1] == k) m |= button_bits[i];
     return m;
 }
 /* --keys up=Up,cross=X,...: SDL key names (SDL_GetScancodeFromName) */
@@ -241,20 +249,98 @@ static void parse_keys(const char *spec) {
         *eq = 0;
         SDL_Scancode sc = SDL_GetScancodeFromName(eq + 1);
         if (sc == SDL_SCANCODE_UNKNOWN) { fprintf(stderr, "tomba2-view: unknown key '%s' for %s\n", eq + 1, tok); continue; }
-        for (int i = 0; i < 14; i++) if (!strcmp(tok, button_names[i])) { keymap[i][0] = sc; keymap[i][1] = SDL_SCANCODE_UNKNOWN; }
+        for (int i = 0; i < N_KEYS; i++) if (!strcmp(tok, button_names[i])) { keymap[i][0] = sc; keymap[i][1] = SDL_SCANCODE_UNKNOWN; }
     }
 }
-static Uint16 ctrl_mask(SDL_GameControllerButton b) {
-    switch (b) {
-    case SDL_CONTROLLER_BUTTON_DPAD_UP: return P_UP; case SDL_CONTROLLER_BUTTON_DPAD_DOWN: return P_DOWN;
-    case SDL_CONTROLLER_BUTTON_DPAD_LEFT: return P_LEFT; case SDL_CONTROLLER_BUTTON_DPAD_RIGHT: return P_RIGHT;
-    case SDL_CONTROLLER_BUTTON_A: return P_CROSS; case SDL_CONTROLLER_BUTTON_B: return P_CIRCLE;
-    case SDL_CONTROLLER_BUTTON_X: return P_SQUARE; case SDL_CONTROLLER_BUTTON_Y: return P_TRI;
-    case SDL_CONTROLLER_BUTTON_LEFTSHOULDER: return P_L1; case SDL_CONTROLLER_BUTTON_RIGHTSHOULDER: return P_R1;
-    case SDL_CONTROLLER_BUTTON_START: return P_START; case SDL_CONTROLLER_BUTTON_BACK: return P_SELECT;
-    default: return 0;
+/* the controller: up to four sources per button, a controller button or an axis past half way */
+typedef struct { signed char kind, id; } source_t;                 /* kind: 0 none, 1 button, 2 axis +, 3 axis - */
+#define N_SOURCES 4
+static source_t padmap[N_KEYS][N_SOURCES];
+static const char default_pad[] = "select=back,start=start,up=dpup;lefty-,right=dpright;leftx+,down=dpdown;lefty+,left=dpleft;leftx-,"
+    "l2=lefttrigger+,r2=righttrigger+,l1=leftshoulder,r1=rightshoulder,triangle=y,circle=b,cross=a,square=x,turbo=rightstick";
+static int parse_source(char *t, source_t *out) {
+    size_t n = strlen(t);
+    if (n && (t[n - 1] == '+' || t[n - 1] == '-')) {
+        out->kind = t[n - 1] == '+' ? 2 : 3;
+        t[n - 1] = 0;
+        out->id = (signed char)SDL_GameControllerGetAxisFromString(t);
+        return out->id != SDL_CONTROLLER_AXIS_INVALID;
+    }
+    out->kind = 1;
+    out->id = (signed char)SDL_GameControllerGetButtonFromString(t);
+    return out->id != SDL_CONTROLLER_BUTTON_INVALID;
+}
+static void parse_pad(const char *spec) {
+    char name[16], src[32];
+    while (*spec) {
+        size_t n = strcspn(spec, "=,");
+        int t = -1, k = 0;
+        for (int i = 0; i < N_KEYS; i++) if (strlen(button_names[i]) == n && !strncmp(spec, button_names[i], n)) t = i;
+        snprintf(name, sizeof name, "%.*s", (int)n, spec);
+        if (t < 0) fprintf(stderr, "tomba2-view: --pad-map: no button '%s'\n", name);
+        else memset(padmap[t], 0, sizeof padmap[t]);
+        spec += n;
+        while (*spec && *spec != ',') {
+            spec++;                                                 /* '=' or ';' */
+            n = strcspn(spec, ";,");
+            snprintf(src, sizeof src, "%.*s", (int)n, spec);
+            spec += n;
+            if (t < 0 || !n || k == N_SOURCES) continue;
+            if (parse_source(src, &padmap[t][k])) k++;
+            else { padmap[t][k].kind = 0; fprintf(stderr, "tomba2-view: --pad-map: unknown source '%.*s' for %s\n", (int)n, spec - n, name); }
+        }
+        if (*spec) spec++;
     }
 }
+static Uint16 ctrl_mask(SDL_GameController *c) {                    /* what is held on it now */
+    Uint16 m = 0;
+    if (!c) return 0;
+    for (int i = 0; i < N_KEYS; i++)
+        for (int k = 0; k < N_SOURCES && padmap[i][k].kind; k++) {
+            source_t s = padmap[i][k];
+            int v = s.kind == 1 ? 0 : SDL_GameControllerGetAxis(c, (SDL_GameControllerAxis)s.id);
+            if (s.kind == 1 ? SDL_GameControllerGetButton(c, (SDL_GameControllerButton)s.id) : s.kind == 2 ? v > 16000 : v < -16000) m |= button_bits[i];
+        }
+    return m;
+}
+static Uint16 ctrl_tap(int button) {                               /* a press, even one shorter than a frame */
+    Uint16 m = 0;
+    for (int i = 0; i < N_KEYS; i++) for (int k = 0; k < N_SOURCES; k++) if (padmap[i][k].kind == 1 && padmap[i][k].id == button) m |= button_bits[i];
+    return m;
+}
+
+#ifndef __ANDROID__
+/* --pad-events */
+static int pad_events(void) {
+    SDL_SetHint(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS, "1");    /* the launcher has the focus */
+    SDL_SetHint(SDL_HINT_JOYSTICK_THREAD, "1");                     /* Windows: no window of ours pumps messages */
+    if (SDL_Init(SDL_INIT_GAMECONTROLLER) < 0) { printf("error %s\n", SDL_GetError()); return 1; }
+    signed char held[SDL_CONTROLLER_AXIS_MAX] = { 0 };
+    int bad = 0;
+    for (Uint32 t0 = SDL_GetTicks(); !bad && SDL_GetTicks() - t0 < 30000;) {
+        SDL_Event e;
+        if (!SDL_WaitEventTimeout(&e, 100)) continue;
+        if (e.type == SDL_CONTROLLERDEVICEADDED) {
+            SDL_GameController *c = SDL_GameControllerOpen(e.cdevice.which);
+            const char *n = c ? SDL_GameControllerName(c) : NULL;
+            printf("controller %s\n", n ? n : "?");
+        } else if (e.type == SDL_CONTROLLERBUTTONDOWN) {
+            const char *n = SDL_GameControllerGetStringForButton((SDL_GameControllerButton)e.cbutton.button);
+            if (n) printf("source %s\n", n);
+        } else if (e.type == SDL_CONTROLLERAXISMOTION && e.caxis.axis < SDL_CONTROLLER_AXIS_MAX) {
+            int v = e.caxis.value, a = e.caxis.axis;
+            if (v > -10000 && v < 10000) held[a] = 0;
+            else if ((v > 20000 || v < -20000) && !held[a]) {
+                held[a] = 1;
+                printf("source %s%c\n", SDL_GameControllerGetStringForAxis((SDL_GameControllerAxis)a), v > 0 ? '+' : '-');
+            }
+        }
+        bad = fflush(stdout) != 0;
+    }
+    SDL_Quit();
+    return 0;
+}
+#endif
 
 static void shot(const unsigned char *rgb, int w, int h) {   /* F12: tomba2_shot_NNN.bmp */
     static int n;
@@ -307,6 +393,7 @@ int main(int argc, char **argv) {
     audio_fd = fcntl(3, F_GETFD) >= 0 ? 3 : -1;
 #endif
 #endif
+    parse_pad(default_pad);
     for (int i = 1; i < argc; i++) {
         if (!strcmp(argv[i], "--scale") && i + 1 < argc) { scale = atoi(argv[++i]); if (scale < 1) scale = 1; if (scale > 6) scale = 6; }
         else if (!strcmp(argv[i], "--fullscreen")) fullscreen = 1;
@@ -315,6 +402,10 @@ int main(int argc, char **argv) {
         else if (!strcmp(argv[i], "--renderer") && i + 1 < argc) renderer = argv[++i];
         else if (!strcmp(argv[i], "--linear")) linear = 1;   /* every second: frames received / shown / skipped, audio fill, drops, pads */
         else if (!strcmp(argv[i], "--keys") && i + 1 < argc) parse_keys(argv[++i]);
+        else if (!strcmp(argv[i], "--pad-map") && i + 1 < argc) parse_pad(argv[++i]);
+#ifndef __ANDROID__
+        else if (!strcmp(argv[i], "--pad-events")) return pad_events();
+#endif
         else if (!strcmp(argv[i], "--dump") && i + 1 < argc) {   /* DIR[:N]: every Nth received frame as DIR/view_NNNNNN.ppm (test: compare with --dump-frames) */
             static char d[1024]; strncpy(d, argv[++i], sizeof d - 1);
             char *c = strrchr(d, ':'); if (c && c[1] >= '0' && c[1] <= '9') { dump_every = (unsigned)atoi(c + 1); *c = 0; }
@@ -387,7 +478,7 @@ int main(int argc, char **argv) {
     SDL_GameController *ctrl = NULL;
     for (int i = 0; i < SDL_NumJoysticks(); i++) if (SDL_IsGameController(i)) { ctrl = SDL_GameControllerOpen(i); break; }
 
-    Uint16 keys = 0, buttons = 0, tapped = 0;   /* tapped: pressed since the last sample, so a tap shorter than a frame is still sent once */
+    Uint16 keys = 0, tapped = 0;   /* tapped: pressed since the last sample, so a tap shorter than a frame is still sent once */
     frame_lock = SDL_CreateMutex(); frame_sem = SDL_CreateSemaphore(0);
     SDL_CreateThread(video_thread, "video", NULL);
     unsigned char *rgb = NULL; size_t rgb_cap = 0;
@@ -414,19 +505,9 @@ int main(int argc, char **argv) {
                 } else { keys |= key_mask(e.key.keysym.scancode); tapped |= key_mask(e.key.keysym.scancode); }
                 break;
             case SDL_KEYUP: keys &= ~key_mask(e.key.keysym.scancode); break;
-            case SDL_CONTROLLERBUTTONDOWN: buttons |= ctrl_mask(e.cbutton.button); tapped |= ctrl_mask(e.cbutton.button); break;
-            case SDL_CONTROLLERBUTTONUP: buttons &= ~ctrl_mask(e.cbutton.button); break;
-            case SDL_CONTROLLERAXISMOTION:
-                if (e.caxis.axis == SDL_CONTROLLER_AXIS_TRIGGERLEFT) { if (e.caxis.value > 16000) buttons |= P_L2; else buttons &= ~P_L2; }
-                if (e.caxis.axis == SDL_CONTROLLER_AXIS_TRIGGERRIGHT) { if (e.caxis.value > 16000) buttons |= P_R2; else buttons &= ~P_R2; }
-                if (e.caxis.axis == SDL_CONTROLLER_AXIS_LEFTX) {
-                    buttons &= ~(P_LEFT | P_RIGHT);
-                    if (e.caxis.value < -16000) buttons |= P_LEFT; else if (e.caxis.value > 16000) buttons |= P_RIGHT;
-                }
-                if (e.caxis.axis == SDL_CONTROLLER_AXIS_LEFTY) {
-                    buttons &= ~(P_UP | P_DOWN);
-                    if (e.caxis.value < -16000) buttons |= P_UP; else if (e.caxis.value > 16000) buttons |= P_DOWN;
-                }
+            case SDL_CONTROLLERBUTTONDOWN: tapped |= ctrl_tap(e.cbutton.button); break;
+            case SDL_CONTROLLERDEVICEREMOVED:
+                if (ctrl && SDL_JoystickInstanceID(SDL_GameControllerGetJoystick(ctrl)) == e.cdevice.which) { SDL_GameControllerClose(ctrl); ctrl = NULL; }
                 break;
             case SDL_CONTROLLERDEVICEADDED: if (!ctrl) ctrl = SDL_GameControllerOpen(e.cdevice.which); break;
             }
@@ -465,7 +546,7 @@ int main(int argc, char **argv) {
         SDL_RenderCopy(ren, tex, NULL, NULL);
         SDL_RenderPresent(ren);
         if (pad_fd != NO_PIPE) {
-            Uint16 p = keys | buttons | tapped;
+            Uint16 p = keys | ctrl_mask(ctrl) | tapped;
             tapped = 0;
 #ifdef __ANDROID__
             p |= (Uint16)(SDL_AtomicGet(&app_pad) | SDL_AtomicSet(&app_tapped, 0));

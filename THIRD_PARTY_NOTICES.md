@@ -22,7 +22,7 @@
 - The Android app (`port/android`): `TouchPad`, `TouchEditActivity`, `PadMap` and `Immersive` are adapted from
   Tombi-Decomp's app (MIT, same author and contributors). It is built with SDL 2.30.11 (zlib licence), whose source is not
   in this repository, and runs the output of [wabt](https://github.com/WebAssembly/wabt)'s wasm2c 1.0.36 (Apache-2.0).
-  Its reader of compressed discs (`port/android/unpack.c`) is adapted from Tombi-Decomp's too and uses two vendored
+- The reader of compressed discs of the app and the PC launcher (`port/tools/unpack/unpack.c`) is adapted from Tombi-Decomp's too and uses two vendored
   libraries (each with its `VENDORED.txt`): the [LZMA SDK](https://www.7-zip.org/sdk.html) (`port/third_party/lzma-7z`,
   public domain, Igor Pavlov) and [libchdr](https://github.com/rtissera/libchdr) (`port/third_party/libchdr`,
   BSD-3-Clause, with its copies of miniz (MIT), zstd (BSD-3-Clause), dr_flac and the LZMA SDK (public domain)).

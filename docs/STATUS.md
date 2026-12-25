@@ -3,6 +3,16 @@
 Update this file whenever something lands or a task is decided. Newest first.
 The step-by-step plan is docs/ROADMAP.md (tick its boxes as steps land).
 
+## 2026-12-25 (3): the launchers, PC and Android on a par
+
+PC: controller mapping, `.zip` / `.7z` / `.chd` discs (`tomba2-unpack`). Both: fast forward while held, notice of a new version
+(docs/PORT.md §0.2.2). Checked: `.zip`, `.7z`, `.chd` and a `.chd` inside either give the disc's
+exact bytes (Linux; `tomba2-unpack.exe` under Wine for `.7z` / `.chd`, with accents in the path), damaged or locked archives and
+Cancel keep the disc chosen before; the mapping and `--pad-events` with SDL's virtual controller (Linux and Wine); fast forward
+in the window (Linux, Wine) and in the Android 10 emulator with the new touch button; 1500 attract frames native = Windows exe under Wine; the notice against the
+real list (PC) and a local copy of it (Android emulator, which has no way out). On Android 10 an app updated from a version without the
+INTERNET permission may get its notice only after a restart of the phone. Not checked: a physical controller, a real phone. Not released: `VERSION` is still 0.1.0-beta, the next one waits for the owner's yes.
+
 ## 2026-12-25 (2): fiftieth round (5 Opus agents, same as round 49)
 
 9 functions (~3.7 KB): a04 func_8010CBFC, a05 func_8011C1D4 and func_8010F0F8, a06 func_80134C0C, a0a func_80109AE0,
