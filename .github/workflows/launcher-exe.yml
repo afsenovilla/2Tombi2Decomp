@@ -13,6 +13,8 @@ on:
       - tools/launcher_art.py
       - tools/launcher_saves.py
       - tools/tomba2_save.py
+      - tools/launcher_shaders.py
+      - tools/shader_presets.py
       - tools/test_port_launcher.py
       - port/fonts/**
       - port/tools/view/**

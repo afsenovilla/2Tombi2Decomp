@@ -282,8 +282,16 @@ void *CdSyncCallback(void *f) { void *o = cd_sync_cb; cd_sync_cb = f; return o; 
 void *CdReadyCallback(void *f) { void *o = cd_ready_cb; cd_ready_cb = f; return o; }
 void *CdReadCallback(void *f) { void *o = cd_read_cb; cd_read_cb = f; return o; }
 void *CdDataCallback(void *f) { void *o = cd_data_cb; cd_data_cb = f; return o; }
+/* something else than BIN/<X>.BIN goes where the overlays run: an edited disc's extra level (Tomba2Edit keeps its overlay
+   in TOMBA2.DAT).  No native code for it */
+static void cd_over_overlay(int lba, void *dst) {
+    CdFile *f;
+    if ((u32)dst < PORT_OVL_BASE || (u32)dst >= PORT_OVL_END || !(f = cd_find_lba(lba))) return;
+    if (!(f->name[0] == 'B' && f->name[1] == 'I' && f->name[2] == 'N' && f->name[3] == '/')) port_ovl_overwritten((u32)dst);
+}
 int CdGetSector(void *buf, int words) {
     u8 *d = buf; int n = words * 4;
+    if (cd_sector_off <= 12) cd_over_overlay(cd_pos - 1, buf);
     for (int i = 0; i < n; i++) d[i] = cd_sector_off + i < (int)sizeof cd_sector ? cd_sector[cd_sector_off + i] : 0;
     cd_sector_off += n;
     return 1;
@@ -295,6 +303,7 @@ int CdRead(int sectors, u32 *buf, int mode) {
     if (cd_target_pending) { cd_pos = cd_target; cd_target_pending = 0; }
     if (port_verbose || port_trace_cd) port_printf("[port] CdRead lba %d, %d sectors -> %p (frame %d)\n", cd_pos, sectors, buf, port_frame);
     if (port_cd_read_sectors(cd_pos, sectors, buf, bytes)) { port_printf("[port] CdRead failed at lba %d (frame %d)\n", cd_pos, port_frame); return 0; }
+    cd_over_overlay(cd_pos, buf);
     cd_pos += sectors; cd_reads++; cd_sectors += sectors;
     if (cd_read_cb) cd_call(cd_read_cb, 2 /* CdlComplete */, 0);
     return 1;

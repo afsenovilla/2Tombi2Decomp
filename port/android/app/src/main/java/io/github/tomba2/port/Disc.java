@@ -19,13 +19,13 @@ import java.util.regex.Pattern;
  *  game the port runs, and the sprites of Tomba! 2's pause menu, decoded in memory. */
 final class Disc {
     static final String MAIN_SHA1 = "f41c4065788e8c838cbd8b22f0fff6d4bc7de49a";    // MAIN.EXE of SCUS-94454
-    static final int OK = 0, ISO = 1, OTHER = 2, MODIFIED = 3, NOT_DISC = 4;
+    static final int OK = 0, ISO = 1, OTHER = 2, MODIFIED = 3, NOT_DISC = 4, PATCHED = 5;
 
     static final class Info {
         int state = NOT_DISC;
         String detail = "";
         final Map<String, Bitmap> art = new HashMap<>();
-        boolean good() { return state == OK || state == ISO; }
+        boolean good() { return state == OK || state == ISO || state == PATCHED; }
     }
 
     // ---- compressed images (port/tools/unpack/unpack.c)
@@ -118,8 +118,10 @@ final class Disc {
             byte[] exe = d.root.containsKey("MAIN.EXE") ? d.file("MAIN.EXE", 8 << 20) : new byte[0];
             StringBuilder h = new StringBuilder();
             for (byte b : MessageDigest.getInstance("SHA-1").digest(exe)) h.append(String.format(Locale.ROOT, "%02x", b & 255));
-            if (!h.toString().equals(MAIN_SHA1)) { r.state = MODIFIED; return r; }
-            r.state = d.ss == 2352 ? OK : ISO;
+            boolean edited = !h.toString().equals(MAIN_SHA1);
+            // edited with a tool such as Tomba2Edit: same size and load address; the port compares it routine by routine
+            if (edited && !(exe.length == 716800 && i32(exe, 0x18) == 0x80010000 && i32(exe, 0x1C) == 716800 - 0x800)) { r.state = MODIFIED; return r; }
+            r.state = edited ? PATCHED : d.ss == 2352 ? OK : ISO;
             try { new Art(d, exe).all(r.art); } catch (Exception e) { r.art.clear(); }    // only decoration
         } catch (Exception e) {
             r.detail = String.valueOf(e.getMessage());

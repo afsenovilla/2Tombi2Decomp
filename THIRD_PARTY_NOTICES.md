@@ -14,7 +14,8 @@
   (`src/main/main.c` f_AdvanceActorTimedFrameSequence, from its src/AnimAdvance.c).
 - The native port (`port/`) is adapted from Tombi-Decomp's `port/` and `port2/` (MIT, same author and contributors):
   the runtime (i386 address space, MIPS interpreter, threads, GTE), the software GPU, the Psy-Q shims, the SDL2
-  viewer (`port/tools/view/tomba2_view.c`, `port/runtime/window.c`), the memory card (`port/shims/card.c`), the Win32
+  viewer (`port/tools/view/tomba2_view.c`, its RetroArch shader reader `view_*.inc`), the software MDEC and movie streaming (`port/shims/mdec.c`,
+  `movie.inc`), the texture packs (`port/shims/texpack.inc`), the window (`port/runtime/window.c`), the memory card (`port/shims/card.c`), the Win32
   runtime (`port/runtime/sys_win32_i386.c`, `port/cmake/mingw-i686.cmake`), the software SPU and libsnd (`port/shims/sound.c`) and the generator design; each file says what it took (docs/PORT.md §3).
 - The reference emulator (`tools/psxemu/`: `cpu.py`, `gte.py`, `gpu.py` copied, `machine.py` adapted, and
   `tools/test_psxemu.py`) is Tombi-Decomp's `tools/psxemu` (MIT, same author and contributors); each file says what it
@@ -34,6 +35,10 @@
   LICENSE-SDL2.txt). `port/tools/launcher/tomba2_launcher.c` plays the role of Tombi-Decomp's launcher (MIT);
   `tools/port_launcher.py` and parts of `tools/launcher_look.py` are adapted from its `tools/port_launcher.py` (MIT, same author).
   The Windows launcher executable bundles Python (PSF licence) and Qt / PySide6 (LGPL v3).
+- RetroArch shader presets are not part of this repository or the releases: the launchers download libretro's
+  [GLSL shaders](https://github.com/libretro/glsl-shaders) and [Hari's 1080p pack](https://github.com/Hari-82/Hari-1080p-Shaders-Pack) when the
+  player asks for them (each under its own licence). `tools/shader_presets.py`, `tools/launcher_shaders.py` and the app's `Shaders`, `ShaderActivity` are
+  adapted from Tombi-Decomp (MIT, same author).
 - Library C (files under `src/*/psyq/`) is adapted from these MIT-licensed decompilations of Sony's Psy-Q libraries;
   each file says where it came from (`// Source: ...`):
   [psx_tomba](https://github.com/hansbonini/psx_tomba) (MIT per its README; its base headers are fetched into

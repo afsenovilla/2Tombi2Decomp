@@ -27,7 +27,14 @@ void port_ovl_loaded(const char *file) {
     for (int i = 1; i < port_ovls_count; i++) {
         const char *a = port_ovls[i].file, *b = file;
         while (*a && *a == *b) { a++; b++; }
-        if (!*a && !*b) { ovl_resident[ovl_slot(port_ovls[i].vram)] = i; return; }
+        if (!*a && !*b) { ovl_resident[ovl_slot(port_ovls[i].vram)] = i; port_modcheck_ovl(i); return; }
+    }
+}
+/* other data was read to an overlay's load address: its native code is out until the overlay is read again */
+void port_ovl_overwritten(u32p dst) {
+    for (int i = 0; i < n_slots; i++) if (slots[i] == dst && ovl_resident[i]) {
+        if (port_func_edited) port_printf("[port] frame %d: code at %08x that is not from BIN/: interpreted\n", port_frame, dst);
+        ovl_resident[i] = 0;
     }
 }
 /* the file of the overlay read last at a load address (0: none yet), for runtime/debugmenu.c */
@@ -64,7 +71,7 @@ static const PortFunc *find_ovl(u32p a) {
     }
     return 0;
 }
-const PortFunc *port_lookup_func(u32p a) {
+static const PortFunc *lookup_func(u32p a) {
     int lo = 0, hi = port_funcmap_count - 1;
     for (int i = 0; i < 8 && port_force_interp[i]; i++) if (port_force_interp[i] == a) return 0;
     if (a >= port_interp_lo && a < port_interp_hi) return 0;
@@ -75,6 +82,10 @@ const PortFunc *port_lookup_func(u32p a) {
         if (port_funcmap[m].addr < a) lo = m + 1; else hi = m - 1;
     }
     return 0;
+}
+const PortFunc *port_lookup_func(u32p a) {
+    const PortFunc *f = lookup_func(a);
+    return f && port_func_edited && port_func_edited[f - port_funcmap] ? 0 : f;     /* modcheck.c */
 }
 static void *port_lookup_1(u32p a);
 void *port_lookup(u32p a) {

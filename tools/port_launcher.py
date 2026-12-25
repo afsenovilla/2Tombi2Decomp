@@ -89,7 +89,8 @@ TEXT = {
         "s.iso": "Tomba! 2 USA (SCUS-94454), verified. This image has no music or voices (2048-byte sectors): use a .bin / .cue to hear them.",
         "s.missing": "The disc image is not there any more: {0}", "s.notdisc": "Not a PlayStation disc image: {0}",
         "s.other": "This disc is {0}. The port only runs Tomba! 2 USA (SCUS-94454).",
-        "s.modified": "SCUS-94454, but its MAIN.EXE is not the original one (a patched or damaged image): the port cannot run it.",
+        "s.patched": "Tomba! 2 USA (SCUS-94454), edited: the changes made to the disc are used.",
+        "s.modified": "SCUS-94454, but its MAIN.EXE is damaged or from another game: the port cannot run it.",
         "s.running": "Playing… (closing the game window ends it)", "s.ended": "The game was closed.",
         "s.stopped": "The game stopped with an error (code {0}): {1}", "s.nolog": "no message in the log",
         "s.nobin": "The game program is missing: {0}\n\nUnzip the whole archive into one folder.",
@@ -182,7 +183,8 @@ TEXT = {
         "s.iso": "Tomba! 2 USA (SCUS-94454), verificado. Esta imagen no tiene música ni voces (sectores de 2048 bytes): usa un .bin / .cue para oírlas.",
         "s.missing": "La imagen del disco ya no está: {0}", "s.notdisc": "No es una imagen de disco de PlayStation: {0}",
         "s.other": "Este disco es {0}. El port solo funciona con Tomba! 2 USA (SCUS-94454).",
-        "s.modified": "Es SCUS-94454, pero su MAIN.EXE no es el original (imagen parcheada o dañada): el port no puede usarla.",
+        "s.patched": "Tomba! 2 USA (SCUS-94454), modificado: se usan los cambios hechos en el disco.",
+        "s.modified": "Es SCUS-94454, pero su MAIN.EXE está dañado o es de otro juego: el port no puede usarlo.",
         "s.running": "Jugando… (cerrar la ventana del juego lo termina)", "s.ended": "El juego se ha cerrado.",
         "s.stopped": "El juego se paró con un error (código {0}): {1}", "s.nolog": "sin mensaje en el registro",
         "s.nobin": "Falta el programa del juego: {0}\n\nDescomprime el archivo entero en una carpeta.",
@@ -453,8 +455,18 @@ class Unpacker:
 
 
 # ---------------------------------------------------------------------------------------------- disc and cards
+PLAYABLE = ("ok", "iso", "patched")
+
+
+def edited_exe(exe):
+    """Whether this may be the USA MAIN.EXE edited with a tool such as Tomba2Edit (same size, entry point and load
+    address); the port itself then compares it routine by routine (port/runtime/modcheck.c)."""
+    return len(exe) == 716800 and exe[:8] == b"PS-X EXE" and exe[0x18:0x20] == struct.pack("<II", 0x80010000, 716800 - 0x800)
+
+
 def read_disc(path):
-    """(state, detail, sprites) of a disc image.  States: ok, iso (ok, but without XA audio), other (detail: its serial),
+    """(state, detail, sprites) of a disc image.  States: ok, iso (ok, but without XA audio), patched (an edited
+    disc the port can play), other (detail: its serial),
     modified, notdisc (detail: why).  sprites: what the window shows from the disc (launcher_look.SPRITES), or {}."""
     try:
         with A.Disc(path) as d:
@@ -465,14 +477,15 @@ def read_disc(path):
             if serial not in SERIALS:
                 return "other", serial, {}
             exe = d.file("MAIN.EXE", 8 << 20) if "MAIN.EXE" in d.root else b""
-            if hashlib.sha1(exe).hexdigest() != MAIN_SHA1:
+            edited = hashlib.sha1(exe).hexdigest() != MAIN_SHA1
+            if edited and not edited_exe(exe):
                 return "modified", serial, {}
             try:
                 art = A.MenuArt(d, exe)
                 sprites = {n: art.sprite(i, quad) for n, (i, quad) in L.SPRITES.items()}
             except (ValueError, KeyError, IndexError, struct.error):
                 sprites = {}             # only decoration
-            return ("ok" if d.ss == 2352 else "iso"), serial, sprites
+            return ("patched" if edited else "ok" if d.ss == 2352 else "iso"), serial, sprites
     except (OSError, ValueError, KeyError, struct.error, IndexError) as e:
         return "notdisc", str(e), {}
 
@@ -1040,7 +1053,7 @@ class App(QMainWindow):
         self.filters.setEnabled(not on)
         self.disc_btn.setText(self.tr_("b.cancel" if self.unpacker else "b.browse"))
         self.disc_btn.setEnabled(not run)
-        self.play_btn.setEnabled(not run and not self.unpacker and self.disc_state in ("ok", "iso"))
+        self.play_btn.setEnabled(not run and not self.unpacker and self.disc_state in PLAYABLE)
         self.stop_btn.setVisible(run)
         self.start_box.setVisible(run and self.starting)
         try:
@@ -1164,7 +1177,7 @@ class App(QMainWindow):
 
     def pick_disc(self):
         p, _ = QFileDialog.getOpenFileName(self, self.tr_("c.disc"), os.path.dirname(self.s["disc"]),
-                                           "%s (*.cue *.bin *.img *.iso *.chd *.zip *.7z);;%s (*)" % (self.tr_("f.images"), self.tr_("f.all")))
+                                           "%s (*.cue *.bin *.img *.iso *.car *.chd *.zip *.7z);;%s (*)" % (self.tr_("f.images"), self.tr_("f.all")))
         if p:
             self.set_disc(p)
 
@@ -1211,7 +1224,7 @@ class App(QMainWindow):
             r = u.run()
             if not r:
                 st, detail, _ = read_disc(tmp)
-                if st not in ("ok", "iso"):
+                if st not in PLAYABLE:
                     r = ("s." + st, detail)
             self.from_thread(lambda: done(r))
         state = self.disc_state
@@ -1244,7 +1257,7 @@ class App(QMainWindow):
                 L.set_art(sprites)
                 self.build()
             if not self.running() and not quiet:
-                self.say(self.tr_("s." + state, detail), "ok" if state in ("ok", "iso") else "bad")
+                self.say(self.tr_("s." + state, detail), "ok" if state in PLAYABLE else "bad")
             self.refresh()
 
         def work():
@@ -1260,7 +1273,7 @@ class App(QMainWindow):
         if self.shader_loading:                 # its window was closed while the shaders were coming
             return self.box(self.tr_("s.shdl", ""))
         disc, saves = self.s["disc"], os.path.join(self.base, "shaders", "previews")
-        still = (lambda out: shader_presets.still_cmd(game_binary(), disc, saves, out)) if self.disc_state in ("ok", "iso") else None
+        still = (lambda out: shader_presets.still_cmd(game_binary(), disc, saves, out)) if self.disc_state in PLAYABLE else None
         d = launcher_shaders.ShaderPicker(self, self.s["shader"], self.s["shader_params"], self.s["shader_favs"], still)
         if d.exec():
             self.s["shader_params"] = d.params
@@ -1372,7 +1385,7 @@ class App(QMainWindow):
         QMessageBox.warning(self, self.tr_("title"), text)
 
     def play(self):
-        if self.running() or self.disc_state not in ("ok", "iso"):
+        if self.running() or self.disc_state not in PLAYABLE:
             return
         try:
             cmd = build_command(self.s, self.saves_dir())

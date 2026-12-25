@@ -952,6 +952,9 @@ struct-member form of a cast access, regswap `member` toggles every one)
   A variable of port/ that the game's future depends on goes into its file's `port_*_rw` list, or rewind forgets it (§0.2.3).
   `--fps60` (`shims/gpu_60.inc`, §0.2.4) draws the last list of GP0 commands again: a new way to write into the frame buffers must go through
   `fbv` / `fbs` / `hdp`, and call `f60_wrote` when it is no drawing command. The save format and `--cheats`: §0.2.5.
+  Texture packs §0.2.6, shaders §0.2.7 (packs never committed), movies §0.2.8 (off without a window: `--movies`), edited discs §0.2.9 (`runtime/modcheck.c`:
+  a changed routine and all its callers are interpreted). A state machine that keeps an uninitialised local between calls needs gen_t2.py `KEPT_LOCALS`;
+  retail code that native C calls with nine or ten arguments needs `TEN_ARGS`. New `PORT_RW` regions: check `--rewind-mb` on the wasm build too.
   Large static arrays in port/: the Windows image starts at 0x10000000 and must end below 0x1F800000 (142 MB used); ask `port_pages` instead.
 - Launcher fonts (PC and Android): `port/fonts` (Chewy, Grandstander; free, with their licences). New text on a launcher uses
   them (`Look.text` / `Look.fonts` in Java, the app font in Qt); they have no □ △ ○ ✕, those fall back to the system's.

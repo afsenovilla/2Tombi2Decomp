@@ -162,6 +162,9 @@ void port_logo_movie(void) {
     CdlFILE file; u32 *bs; StHead *h; u8 speed = 0x80;
     int page = 0, n = 0;
     if (st_skip() || !CdSearchFile(&file, "\\MOVIE\\LOGO.STR;1")) return;
+    if (port_disc_read_file("SCUS_944.54", mem, 0x30000) > 0x1AC0 && *(u32 *)(mem + 0x1ABC) == 0x24020001u) return;    /* Tomba2Edit's
+                                                            "boot straight to the title": the call to the logo is gone */
+    for (int i = 0; i < 0x30000; i++) mem[i] = 0;
     logo_px = (u16 *)(mem + 0x30000);
     StSetRing(mem, 32);
     CdControl(2, file.pos, 0);

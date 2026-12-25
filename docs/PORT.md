@@ -96,8 +96,7 @@ What stage 2 changed (each item with its headless check):
   little later than in stage-1 runs and the frames after the first clip differ from those runs). CD mix / volume
   from SpuSetCommonAttr, CdlMute / CdlDemute. Checked: the A00 play script gives 1321 XA sectors decoded and 150 s
   of non-silent 44.1 kHz audio in 177 s (music: RMS 3000-9000, smooth waveform, 1-3.5k zero crossings/s); the
-  viewer receives it (`--viewer-arg --stats`: audio queued ~20 ms). Not yet: movie audio, the title music of the
-  skipped opening movie; no XA in the attract demos (as far as the port can tell, they stream none).
+  viewer receives it (`--viewer-arg --stats`: audio queued ~20 ms). No XA in the attract demos (as far as the port can tell, they stream none).
 - **Sound effects and sequences** (`shims/sound.c`, T1 `port/shims/sound.c`): a software SPU (24 voices, SPU
   ADPCM, ADSR, pitch) and libsnd at its API: `SsVabOpenHead` + `SsVabTransBody` (the game's bank loading,
   func_800753D4) place the banks in sound RAM, `SsUtKeyOnV` / `SsUtKeyOffV` / `SsUtSetDetVVol` play the effects
@@ -315,6 +314,49 @@ frame dumps are the same bytes as without it (`--dump-frames` adds `mid_NNNNNN.p
   s32 +4, time in 1/30 s +8, maximum vitality +0xD, robe power / maximum +0xE / +0xF, pig bags +0x13 (count) and +0x14.., number of other items +0x31 and of worn
   ones +0x32, events started / done u16 +0x38 / +0x3A, a byte per event +0x44 (0, 1.., 0xFF), a byte per item +0x244, its place in the menu +0x344.
   Checked in the game: an edited save is listed with its AP and events, the menu shows the items, amounts, events and 16 vitality.
+
+### 0.2.6 HD texture packs (2026-12-25)
+
+- `--texture-pack DIR` draws the images of DIR in place of the game's (`shims/texpack.inc`, after Tombi-Decomp's `port2/shims/texpack.c`); it needs
+  `--internal-res` 2 or more and raises it to 2. `--dump-textures DIR` writes each texture the first time it is drawn, `DIR/a00/<16 hex digits>.png` by
+  area, with the original's names: a pack is those files redrawn at 2x, 4x or 8x, in any subfolder (8 levels deep).
+- The name is a hash of the VRAM write that holds the texture, the part of it in the page and the CLUT: one image per palette, the same name in every
+  area. An empty 8x8 tile means "the original". Tiles are read in the time the pacing leaves over; until then the original is drawn. Texel windows, `mid_`
+  frames of `--fps60` and rewind work with it.
+- Launchers: Graphics > HD textures (a folder on the PC, a `.zip` on Android) and the dump switch (`textures-original`; Android exports it as a `.zip`).
+
+### 0.2.7 RetroArch shaders (2026-12-25)
+
+- Viewer options `--shader PRESET.glslp|.slangp`, `--shader-params "NAME=VALUE;..."`, `--shader-preview IN.png OUT.bmp WxH` (exit 0, 1 the preset failed,
+  2 other error); the game passes the first two on. `port/tools/view/view_*.inc` (OpenGL 2 / ES 3 by SDL_GL_GetProcAddress, from Tombi-Decomp);
+  `PORT_GL_ES=1` tests the ES path on a PC. A preset that fails leaves the plain picture. With a shader the filters of §0.2.3 are off.
+- The packs (libretro's GLSL one, Hari's for 1080p) are GPL and others: **never committed or shipped**, the launchers download them on the player's click
+  (`tools/shader_presets.py`, Android `Shaders.java`). The picker: `tools/launcher_shaders.py`, Android `ShaderActivity.java` with `shader_preview.c`
+  (`libshader.so`, an EGL pbuffer). Its preview is the player's own game: attract frame 2250 on the PC, the last picture played on Android
+  (`TOMBA2_STILL`, tomba2_view.c `keep_still`).
+
+### 0.2.8 Movies (2026-12-25)
+
+- `MOVIE/LOGO.STR` (played by the boot exe on the console, by `port_logo_movie` here), `OP.STR` (DEMO.BIN) and `END.STR` (A0L.BIN, the credits) play with
+  their sound: `shims/movie.inc` (the `St*` ring over the disc, 150 sectors a second) and `shims/mdec.c` (a software MDEC), both from Tombi-Decomp's `port2`. Start
+  skips them. An .iso has the pictures without sound; from extracted files there is no image to read audio from either.
+- On with a window, off without one, so scripted runs keep their frame numbers: `--movies` / `--skip-movies` say otherwise. The ending from a scripted
+  run: `--movies --debug-menu --debug-warp 3000:15:0` after New Game; END.STR starts near frame 17060.
+- The players find the file in one call and read its position in the next from the same uninitialised local; gen_t2.py `KEPT_LOCALS` makes it static
+  (without it the credits did not start).
+
+### 0.2.9 Edited discs (2026-12-25)
+
+- A USA disc edited with [Tomba2Edit](https://github.com/SiergiejW/Tomba2Edit) or by hand plays as edited (`runtime/modcheck.c`). Data needs nothing: native C reads the disc's own in
+  RAM. Code: the funcmap has the size and a hash of every native routine; one that differs on this disc runs in the interpreter, and so does every
+  routine that calls it, directly or not (native C calls native C without asking). Overlays are compared when they are first read.
+- MAIN.EXE with another SHA-1 is taken as an edited one if it loads at the same address and at least three quarters of its routines are the retail ones;
+  other versions of the game are still refused. The launchers accept one of the same size and load address (state `patched`).
+- Code read to an overlay's address from another file (Tomba2Edit's added levels keep theirs in TOMBA2.DAT) is always interpreted (`port_ovl_overwritten`).
+- Checked with discs made by Tomba2Edit's own modules (9b63092): boot to the title, skip the story intro, movement values, an added level; and with 36
+  neutral instruction changes in MAIN (150 of 1093 routines interpreted): 6000 attract / A00 frames and the trolley race the same bytes as the retail disc.
+- Found on the way: retail code called with more than eight arguments got garbage for the 9th and 10th (libgte's RotTransPers4, `func_80084730`): the
+  trolley race (A03) crashed when it started. `port_args_9`, gen_t2.py `TEN_ARGS` for the wasm build.
 
 ### 0.3 Stage 4 (2026-11-28): the user's first real-Windows run
 
@@ -688,7 +730,7 @@ Headless, a 9600-frame run takes about a minute (most of it in the interpreter).
 | 0 | crt0 (`__SN_ENTRY_POINT`, interpreted) clears the BSS, `InitHeap` (shim), `main` = `func_80050B08` (asm: interpreted) |
 | 3 | init: `SsInit` and the SPU set-up (silent), `InitCARD` / `_bu_init` (stubs), `PadInitDirect`, `VSyncCallback(func_800506B4)`; `CdSearchFile("\BIN\START.BIN")` |
 | 8-15 | `BIN/START.BIN` read through the game's own data-ready reader (`func_8001D7C4`: `CdReadyCallback` + `CdGetSector`, 2340-byte sectors whose header position the game checks); every file of the disc looked up (START.BIN's list) |
-| 122, 130 | `BIN/DEMO.BIN` (0x80106228) and `BIN/SOP.BIN` (0x80108F9C) loaded; `MOVIE/OP.STR` opened at 155 (the opening movie, skipped: §4) |
+| 122, 130 | `BIN/DEMO.BIN` (0x80106228) and `BIN/SOP.BIN` (0x80108F9C) loaded; `MOVIE/OP.STR` opened at 155 (the opening movie, skipped without a window: §0.2.8) |
 | ~200 | **the title screen** (logo, characters, "New Game / Load Game", copyright) |
 | no input: ~1300-3000 | **attract demo 1** in the Tomba village (3D scene, HUD, Tomba jumping) |
 | ~3100-3900, 4200-5600 | back to the title, then **attract demo 2** (a mine / fire area); crash at 5637 (§5) |
@@ -790,7 +832,7 @@ software SPU, its MDEC, its SDL window) are taken over one by one as they are ne
 
 | What | Where |
 |---|---|
-| boot exe `SCUS_944.54` | 0x80010000, entry 0x80018B6C; loads `MAIN.EXE` on the console. The port loads `MAIN.EXE` directly (the boot exe's own work, the legal screen, is skipped) |
+| boot exe `SCUS_944.54` | 0x80010000, entry 0x80018B6C; loads `MAIN.EXE` on the console. The port loads `MAIN.EXE` directly (the boot exe's legal screen is skipped, its LOGO.STR plays: §0.2.8) |
 | `MAIN.EXE` | 0x80010000-0x800BE800, entry `__SN_ENTRY_POINT` 0x800896E0 (crt0: BSS 0x800BE0D8-0x80106228, stack from `D_800A3F88`), main = `func_80050B08` |
 | `GAME.BIN`, `DEMO.BIN` | 0x80106228 |
 | `A00..A0L.BIN`, `SOP.BIN` | 0x80108F9C |
@@ -803,9 +845,8 @@ reads that file. `CdRead` copies at once; `ReadN` / `ReadS` deliver 4 sectors pe
 with a real sector header (BCD position, mode 2, form-1 subheader) in 2340-byte mode. `GetlocL` / `GetlocP` return
 the head position (also through `CdSync`'s result, where `func_8001CE04` reads it): the XA voice player
 (`func_8001CFC8`) waits until the head is inside the clip; while `ReadS` streams with no ready callback the head
-moves 3 sectors per vblank (the audio itself is not played yet). Movies: `StGetNext` returns a sector header whose
-frame number is past the end (T1's trick), so DEMO.BIN's player (`func_801075F8`: `frameCount >= limit`) ends the
-movie at once.
+moves 3 sectors per vblank (audio: `shims/audio.c`). Movies: §0.2.8; skipped, `StGetNext` returns a sector header whose frame
+number is past the end (T1's trick), so DEMO.BIN's player (`func_801075F8`: `frameCount >= limit`) ends the movie at once.
 
 ## 5. Open points (stage 3)
 
@@ -815,8 +856,7 @@ natively, the SDL2 window and 60 Hz pacing, XA audio, sound effects, the memory 
 1. **Check on real hardware**: `bash port/play.sh` on a desktop Linux and on WSL2 (window, keyboard / controller,
    sound latency, the pacing line at exit); a save at a save point and a load from the title (the card shim is
    only checked as far as "No data" here).
-2. **Movies** (`OP.STR`, `LOGO.STR`, `END.STR`: skipped): T1 `port2/shims/mdec.c` + the `St*` ring over the disc
-   image, with the movie's XA audio through `shims/audio.c`.
+2. **Movies**: done (§0.2.8).
 3. **More of the game**: scripted runs into other areas (A01..A0L, the area overlays are native already) and
    their boss / minigame overlays; each crash hunted with `--no-ovl-native` frame diffs, `--ovl-interp`,
    `--interp-range` and gdb (§0). MAIN's 21 functions the host compiler rejects and the overlays' 20 (generated

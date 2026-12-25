@@ -43,8 +43,10 @@ final class Text {
         t("s.1", "Tomba! 2 USA (SCUS-94454), verified. This image has no music or voices: use a .bin to hear them.",
                 "Tomba! 2 USA (SCUS-94454), verificado. Esta imagen no tiene música ni voces: usa un .bin para oírlas.");
         t("s.2", "This disc is {0}. The port only runs Tomba! 2 USA (SCUS-94454).", "Este disco es {0}. El port solo funciona con Tomba! 2 USA (SCUS-94454).");
-        t("s.3", "SCUS-94454, but its MAIN.EXE is not the original one (a patched or damaged image): the port cannot run it.",
-                "Es SCUS-94454, pero su MAIN.EXE no es el original (imagen parcheada o dañada): el port no puede usarla.");
+        t("s.3", "SCUS-94454, but its MAIN.EXE is damaged or from another game: the port cannot run it.",
+                "Es SCUS-94454, pero su MAIN.EXE está dañado o es de otro juego: el port no puede usarlo.");
+        t("s.5", "Tomba! 2 USA (SCUS-94454), edited: the changes made to the disc are used.",
+                "Tomba! 2 USA (SCUS-94454), modificado: se usan los cambios hechos en el disco.");
         t("s.4", "Not a PlayStation disc image: {0}", "No es una imagen de disco de PlayStation: {0}");
         t("s.cue", "That is the .cue: pick the .bin next to it.", "Eso es el .cue: elige el .bin que está a su lado.");
         t("s.nozip", "There is no disc image (.bin, .img, .iso or .chd) in that file.", "En ese archivo no hay ninguna imagen de disco (.bin, .img, .iso o .chd).");

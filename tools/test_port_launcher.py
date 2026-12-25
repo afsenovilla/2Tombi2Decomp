@@ -23,9 +23,9 @@ def image(path, serial, exe, raw=True):
     pvd = bytearray(2048)
     pvd[:6], pvd[156:190] = b"\1CD001", rec(b"\0", 20, 2048)
     secs = {16: bytes(pvd), 20: rec(b"\0", 20, 2048) + rec(b"SYSTEM.CNF;1", 21, len(cnf)) + rec(b"MAIN.EXE;1", 22, len(exe)),
-            21: cnf, 22: exe[:2048], 23: exe[2048:]}
+            21: cnf, **{22 + k: exe[2048 * k:2048 * k + 2048] for k in range(len(exe) // 2048 + 1)}}
     with open(path, "wb") as f:
-        for n in range(24):
+        for n in range(23 + len(exe) // 2048 + 1):
             d = secs.get(n, b"").ljust(2048, b"\0")
             f.write(b"\0" * 24 + d + b"\0" * 280 if raw else d)
     return path
@@ -51,6 +51,8 @@ def main():
     assert P.read_disc(image(j("a.iso"), b"SCUS_944.54", exe, raw=False))[0] == "iso"
     assert P.read_disc(image(j("eu.bin"), b"SCES_021.47", exe)) == ("other", "SCES-02147", {})
     assert P.read_disc(image(j("mod.bin"), b"SCUS_944.54", exe + b"y"))[0] == "modified"
+    whole = b"PS-X EXE" + b"\0" * 16 + struct.pack("<II", 0x80010000, 714752) + b"z" * (716800 - 32)      # Tomba2Edit
+    assert P.read_disc(image(j("edit.bin"), b"SCUS_944.54", whole))[0] == "patched"
     for name, data in (("junk.bin", b"junk" * 9999), ("empty.bin", b""), ("bad.cue", b"nothing")):
         with open(j(name), "wb") as f:
             f.write(data)
@@ -82,6 +84,11 @@ def main():
                        "--viewer-arg", "--scale", "--viewer-arg", "3", "--viewer-arg", "--keys", "--viewer-arg", "cross=Space",
                        "--viewer-arg", "--pad-map", "--viewer-arg", "cross=b;y,circle=",
                        "--debug-menu", "--cheats", "hp,noclip", "-v"]
+    # a pack of textures, and the original ones into a folder
+    cmd = P.build_command(dict(s, textures=True, texture_dir="T", dump_textures=True), "S")
+    assert cmd[6:10] == ["--texture-pack", "T", "--dump-textures", P.dump_dir()]
+    # a shader that is on disk takes the filter's place; one that is not (yet) leaves the filter
+    assert "--shader" not in P.build_command(dict(s, shader="crt/none.glslp"), "S")
     assert set(P.TEXT["en"]) == set(P.TEXT["es"])
 
     # the settings of 0.1.0: "linear" was the only filter; a value from elsewhere keeps the default

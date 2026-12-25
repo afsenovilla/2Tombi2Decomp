@@ -59,6 +59,14 @@ right stick pressed (R3) and held = fast forward. Left stick pressed (L3) = rewi
 The launcher also has cheats (Extras), an editor of saved games (Play > Edit, it keeps the card as it was as .bak1, .bak2...) and
 60 pictures a second (Graphics, experimental).
 
+Shaders, HD textures and edited discs
+-------------------------------------
+Graphics > Shaders has RetroArch's shaders, from a clean smoothing to a whole CRT, with a preview made from your game. They are
+not part of the port: the launcher downloads them (26 MB) when you press the button.
+Graphics > HD textures takes a folder of images made to replace the game's; none comes with the port. To make a pack, switch on
+"save the game's textures", play, and redraw the PNG files at 2x, 4x or 8x under the same names.
+Discs edited with Tomba2Edit (USA version) work: pick the edited .bin / .cue. The changes to the code run a little slower.
+
 New versions
 ------------
 When it opens, the launcher asks GitHub whether there is a newer version and shows a link at the top. It sends nothing
@@ -89,7 +97,7 @@ What works, what does not (yet)
 -------------------------------
 Works: the title screen, the attract demos, New Game into the first area (A00) and free play there, music,
 voices and sound effects, saving and loading on the memory cards. Most of the game's code is native, the
-rest runs in a built-in interpreter of the original code. The intro and ending movies are skipped. Later areas are not tested much
+rest runs in a built-in interpreter of the original code. The logo, intro and ending movies play (Start skips them). Later areas are not tested much
 yet, and nobody has played it from start to end: if the game stops, the launcher shows the error; please report it with tomba2.log.
 
 Report a problem

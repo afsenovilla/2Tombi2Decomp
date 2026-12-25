@@ -467,19 +467,19 @@ static int shader_preview(const char *in, const char *out, const char *size) {
    previews; not a dark one, and not the first ones, which are the title */
 static void keep_still(const unsigned char *rgb, int w, int h) {
     static const char *path;
-    static int n;
+    static int n, kept;
     char tmp[1024];
     unsigned long long sum = 0;
     Uint32 head[2] = { (Uint32)w, (Uint32)h };
     if (!n++) path = getenv("TOMBA2_STILL");
-    if (!path || n % 1200) return;
+    if (!path || n % (kept ? 1200 : 300)) return;
     for (size_t i = 0; i < (size_t)w * h * 3; i += 97) sum += rgb[i];
     if (sum * 97 / ((size_t)w * h * 3) < 50) return;
     snprintf(tmp, sizeof tmp, "%s.tmp", path);
     FILE *f = fopen(tmp, "wb");
     if (!f) return;
     int ok = fwrite(head, 4, 2, f) == 2 && fwrite(rgb, 3, (size_t)w * h, f) == (size_t)w * h;
-    if (fclose(f) == 0 && ok) rename(tmp, path);
+    if (fclose(f) == 0 && ok && !rename(tmp, path)) kept = 1;
 }
 static void shot(const unsigned char *rgb, int w, int h) {   /* F12: tomba2_shot_NNN.bmp */
     static int n;

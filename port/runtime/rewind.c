@@ -21,7 +21,7 @@ int port_rewind_held;             /* pad.c */
 int port_rewind_active;           /* this vblank went back: audio.c is silent */
 
 #define BLK 256
-#define MAXREG 128
+#define MAXREG 192
 #define REF_MAX (24u << 20)
 #define RING_MAX (64u << 20)
 #define MAXREC 16384
@@ -42,7 +42,7 @@ static u32 ring_cap, roff[MAXREC], rlen[MAXREC], kept;
 static int rfirst, rcount, have_ref, back = -1;           /* back: vblanks gone back while held, -1 = playing */
 
 void port_rw_add(void *p, u32 n, int kind, int arg) {
-    if (nreg == MAXREG || total + n + BLK > REF_MAX) port_fatal("rewind: too much state");
+    if (nreg == MAXREG || total + n + BLK > REF_MAX) port_fatal("rewind: too much state (%d regions, %u bytes)", nreg, total + n);
     reg[nreg].p = p; reg[nreg].n = n; reg[nreg].kind = kind; reg[nreg].arg = arg; reg[nreg].off = total;
     total += (n + BLK - 1) / BLK * BLK;
     nreg++;

@@ -158,6 +158,7 @@ static int ws_cull(u32 pc, u32 rs) {
     return !(p >> 26 == 0x0C && ((p >> 16) & 31) == rs);
 }
 
+int port_args_9[2];                    /* arguments 9 and 10 (RotTransPers4 has ten: the trolley race's track) */
 u32 port_mips_call(u32 entry, const u32 *args) {
     u32 saved_pc = port_mips_cur_pc, saved_entry = port_mips_cur_entry;
     u32 stack[MIPS_STACK_WORDS];
@@ -165,7 +166,7 @@ u32 port_mips_call(u32 entry, const u32 *args) {
     for (int i = 0; i < 32; i++) r[i] = 0;
     r[29] = (u32)&stack[MIPS_STACK_WORDS - 16];
     for (int i = 0; i < 4; i++) { r[4 + i] = args[i]; ((u32 *)r[29])[i] = args[i]; }
-    for (int i = 4; i < 8; i++) ((u32 *)r[29])[i] = args[i];
+    for (int i = 4; i < 10; i++) ((u32 *)r[29])[i] = i < 8 ? args[i] : (u32)port_args_9[i - 8];
     r[31] = RA_SENTINEL;
     calls_interp++;
     if (port_interp_profile) prof_at(entry)->calls++;
@@ -383,6 +384,9 @@ u32 port_mips_call(u32 entry, const u32 *args) {
 u32 port_mips_pending;
 u32 port_mips_entry(u32 a0, u32 a1, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6, u32 a7) {
     u32 args[8] = {a0, a1, a2, a3, a4, a5, a6, a7};
+#ifndef __wasm__
+    { u32 *sp = __builtin_frame_address(0); port_args_9[0] = (int)sp[10]; port_args_9[1] = (int)sp[11]; }      /* cdecl: after the return address and eight */
+#endif
     u32 pc = port_mips_pending;
     return port_mips_call(pc, args);
 }

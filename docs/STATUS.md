@@ -3,6 +3,14 @@
 Update this file whenever something lands or a task is decided. Newest first.
 The step-by-step plan is docs/ROADMAP.md (tick its boxes as steps land).
 
+## 2026-12-25 (6): HD textures, shaders, movies, edited discs
+
+Texture packs (docs/PORT.md §0.2.6), RetroArch shaders (§0.2.7), the three movies (§0.2.8), discs edited with Tomba2Edit (§0.2.9); the first two in both
+launchers. Fixed: the trolley race crashed at its start in 0.1.0-beta (ten-argument libgte call); rewind failed on Android once the movies' state was added
+(MAXREG). Checked: Linux i386 and wasm2c builds against each other (movies, trolley race, 4x pack, rewind: a few edge pixels of x87 rounding), the ending
+with its credits, edited discs (§0.2.9), the Android 10 emulator, the Windows exe under Wine. Not checked: a real phone, a real Windows PC, shader speed on
+a real graphics card. The owner approved publishing 0.2.0-beta with this.
+
 ## 2026-12-25 (5): 60 pictures a second, cheats, saved-game editor
 
 `--fps60` (experimental, docs/PORT.md §0.2.4), `--cheats` and the editor (§0.2.5), all in both launchers; the Debug page is now Extras.
