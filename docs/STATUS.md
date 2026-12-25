@@ -3,6 +3,14 @@
 Update this file whenever something lands or a task is decided. Newest first.
 The step-by-step plan is docs/ROADMAP.md (tick its boxes as steps land).
 
+## 2026-12-25 (5): 60 pictures a second, cheats, saved-game editor
+
+`--fps60` (experimental, docs/PORT.md §0.2.4), `--cheats` and the editor (§0.2.5), all in both launchers; the Debug page is now Extras.
+Checked: plain dumps the same bytes with `--fps60` as without; the Windows exe under Wine = Linux with everything on (`mid_` and `hd_` frames, a rewind);
+an edited save in the game's own menus; the double jump by Tomba's position; the Android 10 emulator (launcher pages, editor, game started with the options).
+Not checked: a real phone, a real Windows PC, areas other than A00, A02, A05 and the demos with `--fps60`, the robe cheat with a robe worn. Not released (`VERSION`
+still 0.1.0-beta). Still only in Tombi! 1's: HD textures, mods, achievements, text patches, game library, Android second screen.
+
 ## 2026-12-25 (4): internal resolution, filters, rewind, on the PC and Android
 
 `--internal-res 1-4`, `--filter`, `--rewind-mb` and their options in both launchers (docs/PORT.md §0.2.3; `linear` of 0.1.0's settings becomes the

@@ -331,7 +331,11 @@ public class LauncherActivity extends Activity {
                 go(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/octet-stream").putExtra(Intent.EXTRA_TITLE, CARDS[n]), EXPORT + n);
             } });
             ex.setEnabled(f.exists());
-            add(c, Look.row(this, 8, im, ex), 5);
+            Look.Btn ed = new Look.Btn(this, t("b.edit"), Look.Btn.NORMAL, new View.OnClickListener() { @Override public void onClick(View v) {
+                startActivity(new Intent(LauncherActivity.this, SaveEditActivity.class).putExtra(SaveEditActivity.CARD, new File(saves(), CARDS[n]).getPath()).putExtra(SaveEditActivity.DISC, disc().getPath()));
+            } });
+            ed.setEnabled(f.exists() && info != null && info.good() && !copying);
+            add(c, Look.row(this, 8, im, ex, ed), 5);
         }
     }
 
@@ -387,6 +391,9 @@ public class LauncherActivity extends Activity {
         c = card(right, t("c.res"));
         choices(c, null, new String[]{"1x", "2x", "3x", "4x"}, prefs.getInt("res", 1) - 1, new Pick() { @Override public void run(int i) { prefs.edit().putInt("res", i + 1).apply(); } });
         muted(c, t("l.reshint"));
+        c = card(left, t("c.fps60"));
+        choices(c, null, new String[]{t("off"), t("on")}, prefs.getBoolean("fps60", false) ? 1 : 0, new Pick() { @Override public void run(int i) { prefs.edit().putBoolean("fps60", i == 1).apply(); } });
+        muted(c, t("l.fps60hint"));
         c = card(right, t("c.filter"));
         String[] f = new String[FILTERS.length];
         for (int i = 0; i < f.length; i++) f[i] = t("f." + FILTERS[i]);
@@ -482,19 +489,19 @@ public class LauncherActivity extends Activity {
         s.post(new Runnable() { @Override public void run() { s.scrollTo(0, y); } });
     }
 
+    private static final String[][] CHEATS = {{"cheat_hp", "hp"}, {"cheat_ap", "ap"}, {"cheat_robe", "robe"}, {"cheat_jump", "jump"}, {"noclip", "noclip"}};     // tomba2 --cheats
     private void buildDebug(LinearLayout left, LinearLayout right) {
-        LinearLayout c = card(left, t("c.debug"));
-        final Look.Check clip = check("noclip", t("l.noclip"));
+        LinearLayout c = card(left, t("c.cheats"));
+        for (String[] k : CHEATS) add(c, check(k[0], t("l." + k[0])), 0);
+        muted(c, t("l.cheathint"));
+        c = card(right, t("c.debug"));
         final Look.Check on = check("debug_menu", t("l.debug"));
         on.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) {
             on.on = !on.on;
             on.invalidate();
             prefs.edit().putBoolean("debug_menu", on.on).apply();
-            clip.setEnabled(on.on);
         } });
-        clip.setEnabled(on.on);
         add(c, on, 4);
-        add(c, clip, 0);
         muted(c, t("l.debughint"));
         c = card(right, t("c.adv"));
         muted(c, t("l.adv"));
@@ -817,9 +824,13 @@ public class LauncherActivity extends Activity {
         if (Integer.parseInt(wh[0]) * 3 > Integer.parseInt(wh[1]) * 4) { a.add("--widescreen"); a.add(shape); }
         if (!filter().equals("sharp")) { a.add("--filter"); a.add(filter()); }
         if (prefs.getInt("res", 1) > 1) { a.add("--internal-res"); a.add("" + prefs.getInt("res", 1)); }
+        if (prefs.getBoolean("fps60", false)) a.add("--fps60");
         if (prefs.getBoolean("rewind", false)) { a.add("--rewind-mb"); a.add("64"); }
         a.add("--rumble"); a.add("" + prefs.getInt("rumble", 100));
-        if (prefs.getBoolean("debug_menu", false)) { a.add("--debug-menu"); if (prefs.getBoolean("noclip", false)) a.add("--noclip"); }
+        if (prefs.getBoolean("debug_menu", false)) a.add("--debug-menu");
+        StringBuilder cheats = new StringBuilder();
+        for (String[] k : CHEATS) if (prefs.getBoolean(k[0], false)) cheats.append(cheats.length() > 0 ? "," : "").append(k[1]);
+        if (cheats.length() > 0) { a.add("--cheats"); a.add(cheats.toString()); }
         for (String o : prefs.getString("options", "").trim().split("\\s+")) if (!o.isEmpty()) a.add(o);
         Logs.ended(this).delete();
         Logs.write(Logs.running(this), "1", false);

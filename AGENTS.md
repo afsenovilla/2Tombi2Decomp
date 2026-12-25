@@ -950,6 +950,8 @@ struct-member form of a cast access, regswap `member` toggles every one)
 - Launcher features go into both launchers (PC `tools/port_launcher.py`, Android `LauncherActivity`) in English and Spanish
   (docs/PORT.md §0.2.2). The pad word between viewer and game has two bits that are no button: 1 (fast forward) and 2 (rewind).
   A variable of port/ that the game's future depends on goes into its file's `port_*_rw` list, or rewind forgets it (§0.2.3).
+  `--fps60` (`shims/gpu_60.inc`, §0.2.4) draws the last list of GP0 commands again: a new way to write into the frame buffers must go through
+  `fbv` / `fbs` / `hdp`, and call `f60_wrote` when it is no drawing command. The save format and `--cheats`: §0.2.5.
   Large static arrays in port/: the Windows image starts at 0x10000000 and must end below 0x1F800000 (142 MB used); ask `port_pages` instead.
 - Launcher fonts (PC and Android): `port/fonts` (Chewy, Grandstander; free, with their licences). New text on a launcher uses
   them (`Look.text` / `Look.fonts` in Java, the app font in Qt); they have no □ △ ○ ✕, those fall back to the system's.

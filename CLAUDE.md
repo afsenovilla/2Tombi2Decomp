@@ -290,6 +290,7 @@ Discs: docs/DISCS.md. Plan and numbers: docs/PLAN.md. **Step-by-step roadmap: do
   inert without the option. Warp = 0x800BF83A area << 8 | arrival, 0x800BF839 = 1, 0x1F800236 = 7.
 - PC launcher: tools/port_launcher.py (Qt, look = Tomba! 2's pause menu, painted in code; its few sprites and the icon (the Crying Fruit) are read from the player's disc by tools/launcher_art.py, never committed; tests in tools/test_port_launcher.py, exe by .github/workflows/launcher-exe.yml, `LAUNCHER_EXE=` of tools/port_win_package.sh; docs/PORT.md §0.2.1).
 - Releases (Windows, Linux, Android): docs/PORT.md §0.10; `.github/workflows/release.yml` publishes when `VERSION` changes on master: only after the owner's yes.
+- 60 pictures a second (`--fps60`, `mid_` dumps): docs/PORT.md §0.2.4. Cheats (`--cheats hp,ap,robe,jump,noclip`), the save format and `tools/tomba2_save.py CARD.mcd [BLOCK ap=N item.ID=N event.ID=0-2 -o OUT.mcd]`: §0.2.5.
 - Internal resolution (`--internal-res 1-4`), picture filters (`--filter`), rewind (`--rewind-mb 64`, `--pad-script F:rewind:LEN`): docs/PORT.md §0.2.3. New port state goes
   into its file's `port_*_rw`; no large static arrays (the Windows image must end below 0x1F800000).
 - Launcher fonts (PC and Android): `port/fonts`, docs/PORT.md §0.2.1.

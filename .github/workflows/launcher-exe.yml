@@ -11,6 +11,8 @@ on:
       - tools/port_launcher.py
       - tools/launcher_look.py
       - tools/launcher_art.py
+      - tools/launcher_saves.py
+      - tools/tomba2_save.py
       - tools/test_port_launcher.py
       - port/fonts/**
       - port/tools/view/**

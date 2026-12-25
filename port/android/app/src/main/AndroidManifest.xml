@@ -22,6 +22,8 @@
         </activity>
         <activity android:name=".TouchEditActivity" android:screenOrientation="sensorLandscape" android:exported="false"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode" />
+        <activity android:name=".SaveEditActivity" android:screenOrientation="sensorLandscape" android:exported="false" android:windowSoftInputMode="adjustPan"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode" />
         <activity android:name=".GameActivity" android:process=":game" android:screenOrientation="sensorLandscape" android:exported="false"
             android:alwaysRetainTaskState="true" android:preferMinimalPostProcessing="true"
             android:configChanges="layoutDirection|locale|orientation|uiMode|screenLayout|screenSize|smallestScreenSize|density|keyboard|keyboardHidden|navigation" />

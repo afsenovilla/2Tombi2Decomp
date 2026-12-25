@@ -75,13 +75,13 @@ def main():
     s = P.load_settings(TMP)
     assert (s["disc"], s["options"], s["debug_menu"], s["scale"]) == (good, "-v", True, 3)
     assert s["shape"] == "auto" and P.picture_shape("4:3") == ""
-    cmd = P.build_command(dict(s, shape="16:9", fullscreen=True, filter="tv", res=3, rewind=True, renderer="software", noclip=True,
+    cmd = P.build_command(dict(s, shape="16:9", fullscreen=True, filter="tv", res=3, rewind=True, renderer="software", fps60=True, cheat_hp=True, noclip=True,
                                keys=dict(P.DEFAULT_KEYS, cross="Space"), pad=dict(P.DEFAULT_PAD, cross="b;y", circle="")), "S")
     assert cmd[1:] == ["--disc", good, "--window", "--save-dir", "S", "--widescreen", "16:9", "--fullscreen", "--renderer", "software", "--filter", "tv",
-                       "--internal-res", "3", "--rewind-mb", "64",
+                       "--internal-res", "3", "--fps60", "--rewind-mb", "64",
                        "--viewer-arg", "--scale", "--viewer-arg", "3", "--viewer-arg", "--keys", "--viewer-arg", "cross=Space",
                        "--viewer-arg", "--pad-map", "--viewer-arg", "cross=b;y,circle=",
-                       "--debug-menu", "--noclip", "-v"]
+                       "--debug-menu", "--cheats", "hp,noclip", "-v"]
     assert set(P.TEXT["en"]) == set(P.TEXT["es"])
 
     # the settings of 0.1.0: "linear" was the only filter; a value from elsewhere keeps the default
@@ -183,6 +183,46 @@ def main():
     P.QMessageBox.question = lambda *a: P.QMessageBox.Yes
     w.install_card(0, j("c.mcr"))
     assert os.path.exists(dst + ".bak1")
+
+    # the saved-game editor: a made-up save and a made-up MAIN.EXE with four items and two events
+    V, base = P.tomba2_save, 0x80010000 - 0x800
+    game = bytearray(0xA5000)
+    struct.pack_into("<I", game, 0x18, 0x80010000)
+    for table, i, kind, name in ((V.ITEM_TABLE, 0, 0, b"Ball"), (V.ITEM_TABLE, 1, 0, b"Hook"), (V.ITEM_TABLE, 88, 1, b"Powder"), (V.ITEM_TABLE, 0x17, 2, b"Bag"),
+                                 (V.EVENT_TABLE, 1, 0, b"Find\nit!"), (V.EVENT_TABLE, 2, 0, b"Run!")):
+        o, t = table + 12 * i - base, 0x1000 + 32 * i + (table == V.EVENT_TABLE) * 0x8000
+        game[o] = kind
+        struct.pack_into("<I", game, o + 4, base + t)
+        game[t:t + len(name)] = name
+    names = V.Names(bytes(game))
+    assert (names.items, names.events) == ({0: "Ball", 1: "Hook", 88: "Powder"}, {1: "Find it!", 2: "Run!"})
+    mc = bytearray(P.CARD_SIZE)
+    mc[0x80], mc[0x8A:0x98], mc[V.BLOCK + V.STATE + V.SIZE - 2] = 0x51, b"BASCUSP94454T2", 3
+    one = V.Save(mc, 1)
+    one.finish()
+    assert len(V.saves(mc)) == 1
+    before = bytes(mc)
+    for i, k in ((0, 1), (88, 5), (1, 1)):
+        one.set_item(i, k, names.kinds)
+    one.set_event(1, 2)
+    assert V.saves(mc) == [] and (one.u8(V.WORN), one.u8(V.OTHERS), one.u8(V.ORDER), one.u8(V.ORDER + 1)) == (2, 1, 1, 0)
+    assert (one.get(V.STARTED, "<H"), one.get(V.DONE, "<H")) == (1, 1)
+    for i in (0, 1, 88):
+        one.set_item(i, 0, names.kinds)
+    one.set_event(1, 0)
+    one.finish()
+    assert bytes(mc) == before
+    ed = P.launcher_saves.SaveEditor(w, w.tr_, before, names)
+    ed.show()
+    ed.write()
+    assert ed.result_card is None
+    ed.rows[1][2][2].step(3)
+    ed.rows[2][1][2].click()
+    ed.filter("pow")
+    assert [r[1].isHidden() for r in ed.rows[1]] == [True, True, False]
+    ed.write()
+    new = V.saves(bytearray(ed.result_card))[0]
+    assert (new.item(88), new.event(2), new.event(1)) == (3, 1, 0)
 
     # a stand-in for tomba2: prints the viewer's line, then fails / waits to be closed
     P.build_command = lambda s, saves: [sys.executable, "-c", "print('tomba2-view: SDL 2', flush=True)\nprint('[port] FATAL: boom')\nraise SystemExit(3)"]

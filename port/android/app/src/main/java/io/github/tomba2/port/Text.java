@@ -25,11 +25,11 @@ final class Text {
 
     static {
         t("nav.play", "Play", "Jugar"); t("nav.gfx", "Graphics", "Gráficos"); t("nav.controls", "Controls", "Controles");
-        t("nav.debug", "Debug", "Debug"); t("nav.log", "Log", "Registro");
+        t("nav.debug", "Extras", "Extras"); t("nav.log", "Log", "Registro");
         t("help.play", "Pick your disc and press Play. Your saved games are here too.", "Elige tu disco y pulsa Jugar. Aquí también están tus partidas guardadas.");
         t("help.gfx", "The shape of the picture and how it looks.", "La forma de la imagen y cómo se ve.");
         t("help.controls", "Touch controls, or the buttons of your controller.", "Controles táctiles, o los botones de tu mando.");
-        t("help.debug", "For tests: walk through walls, fly, go to any area...", "Para pruebas: atravesar paredes, volar, ir a cualquier zona...");
+        t("help.debug", "Cheats, the debug menu and options for tests.", "Trucos, el menú de depuración y opciones para pruebas.");
         t("help.log", "What the game said the last time. Send it if something goes wrong.", "Lo que dijo el juego la última vez. Envíalo si algo falla.");
         t("c.disc", "Your game", "Tu juego");
         t("l.disc", "Your own disc image of Tomba! 2 USA (SCUS-94454): .bin, .img, .iso or .chd, or a .zip or .7z with it. It is copied into the app (about 400 MB). With a .bin / .cue, pick the .bin; an .iso has no music or voices.",
@@ -88,7 +88,19 @@ final class Text {
         t("c.debug", "Debug menu", "Menú de depuración"); t("l.debug", "Enable the debug menu", "Activar el menú de depuración");
         t("l.debughint", "In the game, Select + L1 + R1 opens it: walk through walls, fly, infinite vitality, maximum AP, warp to any area, position overlay and game speed. A warp skips the story, so an area may not behave as in a real playthrough: do not save over a good game.",
                 "En el juego se abre con Select + L1 + R1: atravesar paredes, volar, vitalidad infinita, AP al máximo, ir a cualquier zona, posición en pantalla y velocidad del juego. Ir a una zona se salta la historia, así que puede no comportarse como en una partida real: no guardes encima de una partida buena.");
-        t("l.noclip", "Start with noclip on (walk through walls)", "Empezar con noclip activado (atravesar paredes)");
+        t("c.cheats", "Cheats", "Trucos"); t("l.cheat_hp", "Vitality never goes down", "La vitalidad nunca baja"); t("l.cheat_ap", "Maximum AP (9,999,999)", "AP al máximo (9.999.999)");
+        t("l.cheat_robe", "Endless power for the Evil Pig Robes", "Poder sin fin para los trajes de los cerdos malvados"); t("l.cheat_jump", "Jump again in the air", "Volver a saltar en el aire");
+        t("l.noclip", "Walk through walls", "Atravesar paredes");
+        t("l.cheathint", "They work from the moment you play. What they change goes into your save if you save the game.", "Funcionan desde que empiezas a jugar. Lo que cambian se queda en tu partida si la guardas.");
+        t("c.fps60", "60 pictures a second (experimental)", "60 imágenes por segundo (experimental)");
+        t("l.fps60hint", "The game draws 30; the port works out one more between every two, so everything moves smoothly. The game's speed does not change. Now and then something may flicker, and it needs a faster device.",
+                "El juego dibuja 30; el port calcula una más entre cada dos, y todo se mueve más suave. La velocidad del juego no cambia. De vez en cuando algo puede parpadear, y necesita un aparato más rápido.");
+        t("b.edit", "Edit…", "Editar…"); t("e.save", "Save {0} · {1} · {2} AP", "Partida {0} · {1} · {2} AP"); t("e.tomba", "Tomba", "Tomba"); t("e.items", "Items", "Objetos"); t("e.events", "Events", "Eventos");
+        t("e.hint", "The card as it was is kept beside the new one. Giving yourself items or events of the story may leave the game stuck: be careful with those.",
+                "La tarjeta anterior se guarda al lado de la nueva. Si te das objetos o eventos de la historia, la partida puede quedarse atascada: cuidado con esos.");
+        t("e.write", "Save changes", "Guardar cambios"); t("e.leave", "Leave without saving the changes?", "¿Salir sin guardar los cambios?"); t("e.ap", "AP", "AP"); t("e.vitality", "Maximum vitality", "Vitalidad máxima");
+        t("e.state0", "Not started", "Sin empezar"); t("e.state1", "Started", "Empezado"); t("e.state2", "Done", "Completado");
+        t("s.nosaves", "There are no saved games of Tomba! 2 on this card.", "No hay partidas de Tomba! 2 en esta tarjeta.");
         t("c.adv", "Additional options", "Opciones adicionales"); t("l.adv", "Options of the game program, for tests.", "Opciones del programa del juego, para pruebas.");
         t("c.log", "Last lines of the log", "Últimas líneas del registro"); t("b.copylog", "Copy log", "Copiar registro"); t("b.share", "Share…", "Compartir…"); t("s.copied", "Log copied.", "Registro copiado.");
         t("btn.up", "Up", "Arriba"); t("btn.down", "Down", "Abajo"); t("btn.left", "Left", "Izquierda"); t("btn.right", "Right", "Derecha"); t("btn.cross", "Cross", "Cruz");

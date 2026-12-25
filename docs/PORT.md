@@ -285,6 +285,37 @@ the plain frame dumps are the same bytes with and without them.
   showed 2L - 1 vblanks earlier (the same script). Exact: A00's opening, 500 vblanks back over New Game's load and into the area again,
   with `--internal-res 2 --widescreen 16:9`, and in the wasm build.
 
+### 0.2.4 60 pictures a second (`--fps60`, experimental, 2026-12-25)
+
+`shims/gpu_60.inc`, off by default (launchers: Graphics). The game draws 30 pictures a second and shows each for two vblanks, and it draws the
+next one as soon as the last is shown. So at the second vblank the port knows both, and shows one in between there: the newer
+picture's GP0 commands with every vertex half way back to where it was in the older. Nothing is delayed, no game code runs more often, VRAM and the plain
+frame dumps are the same bytes as without it (`--dump-frames` adds `mid_NNNNNN.png`); it is drawn into memory of its own.
+
+- **Which command is which**: the game writes its packets in the same order every time, so both lists are sorted by address and laid side by side
+  like `diff` does with lines (a table near the diagonal, `F60_BAND`): equal = same texture, CLUT and texture coordinates, cheapest where neighbours
+  move alike. Nearest-place matching alone was not enough: brick columns and twins of one model changed partners. Leftovers look for
+  an equal command near by; what still has none moves with the vertices it shares, else with its neighbour. A background of 16 x 16 tiles moves as
+  one, by a vote: equal sky tiles left holes otherwise. Under 60 % partners (a cut, an area change) there is no picture in between.
+- The game copies animated tiles inside VRAM between drawing commands: those copies are made again for the picture in between and undone after it.
+- With `--internal-res` its vertices may lie on half pixels. Cost here: about 5 ms per picture at 1x, more with the resolution.
+- **How it is checked**: `mid_` pixels outside the range of colours of both neighbours' surroundings (11 x 11). Median 0 to 1 per picture over A00
+  (walk, jumps, fight), A05 and the attract demos, the worst about 270 of 76800. What it cannot do: things that turn fast bend a little, animated textures stay at 30.
+
+### 0.2.5 Cheats and the saved-game editor (2026-12-25)
+
+- **`--cheats hp,ap,robe,jump,noclip`** (`runtime/debugmenu.c`; launchers: Extras; also lines of the debug menu): vitality at its maximum, 9999999 AP,
+  the Evil Pig Robe power (0x800BF87E) at its maximum (0x800BF87F), a new jump from the air (Tomba's state +5 = 2, +6 = +7 = 0 while it is state 2 step 1, on a
+  press of the game's own jump button, scratchpad 0x1F800172), no walls. Memory writes at the vblank, in gameplay only. Without `--debug-menu` the
+  button combination does nothing.
+- **Editor** (`tools/tomba2_save.py` with a command line, `tools/launcher_saves.py`; Android `SaveGame.java`, `SaveEditActivity.java`): AP,
+  maximum vitality, items, events. Names come from MAIN.EXE of the player's disc. The card before the change stays as `.bakN`.
+- **Save format**: one 8 KB block, file `BASCUSP94454T2-NN`; the title at +4 (Shift-JIS digits: slot +0x14, h +0x1C, min +0x24, s +0x2A, events done +0x30 /
+  started +0x38), icon frames to +0x380, then 0x5F4 bytes of the game state (0x800BF870), 3 at +0x5FE, xor of the 0x5FF bytes at +0x5FF. State: AP
+  s32 +4, time in 1/30 s +8, maximum vitality +0xD, robe power / maximum +0xE / +0xF, pig bags +0x13 (count) and +0x14.., number of other items +0x31 and of worn
+  ones +0x32, events started / done u16 +0x38 / +0x3A, a byte per event +0x44 (0, 1.., 0xFF), a byte per item +0x244, its place in the menu +0x344.
+  Checked in the game: an edited save is listed with its AP and events, the menu shows the items, amounts, events and 16 vitality.
+
 ### 0.3 Stage 4 (2026-11-28): the user's first real-Windows run
 
 The user's report: "it starts, but it is full of graphical errors, and it does not save the game"; their

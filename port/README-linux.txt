@@ -56,6 +56,9 @@ A game controller (Xbox, PlayStation, Steam Deck and most others) works too: d-p
 X = Square, Y = Triangle, LB / RB = L1 / R1, LT / RT = L2 / R2, Start, Back = Select,
 right stick pressed (R3) and held = fast forward. Left stick pressed (L3) = rewind, if it is on. The keys and the buttons can be changed on the launcher's Controls page.
 
+The launcher also has cheats (Extras), an editor of saved games (Play > Edit, it keeps the card as it was as .bak1, .bak2...) and
+60 pictures a second (Graphics, experimental).
+
 New versions
 ------------
 When it opens, the launcher asks GitHub whether there is a newer version and shows a link at the top. It sends nothing

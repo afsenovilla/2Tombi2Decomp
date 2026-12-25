@@ -7,9 +7,10 @@
 #define HD_MAX 4
 int port_internal_res = 1;
 static u16 hd[(320 + 2 * PORT_WS_MAX) * HD_MAX * 512 * HD_MAX];
+static u16 f60_hd[sizeof hd / 2], *hdp = hd;          /* --fps60 (gpu_60.inc) draws its pictures into the second one */
 #define HN port_internal_res
 #define HD_STRIDE ((320 + 2 * port_ws_pad) * HN)
-static inline u16 *hd_row(int Y) { return hd + Y * HD_STRIDE + port_ws_pad * HN; }    /* [x * N]: VRAM column x, -port_ws_pad.. */
+static inline u16 *hd_row(int Y) { return hdp + Y * HD_STRIDE + port_ws_pad * HN; }    /* [x * N]: VRAM column x, -port_ws_pad.. */
 
 /* the VRAM rows written since the last frame went to the window: the game shows each picture for two vblanks or more,
    and an unchanged one of this size is not worth converting and sending again */
@@ -25,7 +26,7 @@ static void hd_sync(int x, int y, int w, int h) {
     if (y + h > 512) hd_wrote(0, 512); else hd_wrote(y, y + h);
     for (int j = 0; j < h; j++) for (int i = 0; i < w; i++) {
         int px = (x + i) & 1023, py = (y + j) & 511;
-        if (px < 320) hd_block(px, py, vram[py][px]);
+        if (px < 320) hd_block(px, py, fbv[py][px]);
     }
 }
 static void hd_sync_side(int y, int h) {
@@ -117,7 +118,8 @@ static void hd_tri(const Vtx *a, const Vtx *b, const Vtx *c, float inv, int shad
     if (!hd_clip(&X1, &Y1, &X2, &Y2)) return;
     int lo = a->y, hi = a->y;
     if (b->y < lo) lo = b->y; if (b->y > hi) hi = b->y; if (c->y < lo) lo = c->y; if (c->y > hi) hi = c->y;
-    if (lo * n > Y1) Y1 = lo * n; if (hi * n < Y2) Y2 = hi * n;
+    hi = hi * n + (a->hy | b->hy | c->hy ? n / 2 : 0);
+    if (lo * n > Y1) Y1 = lo * n; if (hi < Y2) Y2 = hi;
     /* values (r g b u v): start, steps per pixel in 16.16, and the range the corners span: a value is taken at the
        middle of its VRAM pixel, so that a sprite drawn 1:1 shows whole texels, and never leaves the polygon's own
        part of the texture page */
@@ -135,20 +137,23 @@ static void hd_tri(const Vtx *a, const Vtx *b, const Vtx *c, float inv, int shad
         if (cv[k] < min[k]) min[k] = cv[k]; if (cv[k] > max[k]) max[k] = cv[k];
         step[k] = (u32)hd_fix(dx[k] / n);
     }
-    const Vtx *E[3][2] = { { b, c }, { c, a }, { a, b } };
+    /* the corners at N x (half VRAM pixels only from gpu_60.inc) */
+    const int ax = a->x * n + a->hx * n / 2, ay = a->y * n + a->hy * n / 2, bx = b->x * n + b->hx * n / 2, by = b->y * n + b->hy * n / 2,
+              cx = c->x * n + c->hx * n / 2, cy = c->y * n + c->hy * n / 2;
+    const int E[3][4] = { { bx, by, cx, cy }, { cx, cy, ax, ay }, { ax, ay, bx, by } };
     u16 flat = rgb24to15((u32)a->r | ((u32)a->g << 8) | ((u32)a->b << 16));
     float mid = (n - 1) * 0.5f;
     for (int Y = Y1; Y <= Y2; Y++) {
         int l = X1, r = X2;
         for (int k = 0; k < 3; k++) {
-            int ex = E[k][1]->x - E[k][0]->x, ey = E[k][1]->y - E[k][0]->y;
-            int e = ex * (Y - E[k][0]->y * n) + ey * E[k][0]->x * n - (ey < 0 || (ey == 0 && ex > 0) ? 0 : 1);   /* e - ey * X >= 0 */
+            int ex = E[k][2] - E[k][0], ey = E[k][3] - E[k][1];
+            int e = ex * (Y - E[k][1]) + ey * E[k][0] - (ey < 0 || (ey == 0 && ex > 0) ? 0 : 1);   /* e - ey * X >= 0 */
             if (ey > 0) { int q = hd_div(e, ey); if (q < r) r = q; }
             else if (ey < 0) { int q = -hd_div(e, -ey); if (q > l) l = q; }
             else if (e < 0) r = l - 1;
         }
         if (l > r) continue;
-        float fx = (l - mid) / n - a->x, fy = (Y - mid) / n - a->y;
+        float fx = (l - mid) / n - (a->x + a->hx * 0.5f), fy = (Y - mid) / n - (a->y + a->hy * 0.5f);
         for (int k = k0; k < k1; k++) val[k] = (u32)hd_fix(av[k] + dx[k] * fx + dy[k] * fy + 0.5f);
         u16 *d = hd_row(Y) + l, *end = hd_row(Y) + r;
         if (!tex && !shade) { for (; d <= end; d++) hd_put(d, flat, semi); continue; }
@@ -201,7 +206,7 @@ static int hd_frame(u8 *rgb, int *w, int *h) {
     if (H > 256) return 0;
     int W = HD_STRIDE;
     for (int Y = 0; Y < H * HN; Y++) {
-        const u16 *s = hd + (y0 * HN + Y) * W;
+        const u16 *s = hdp + (y0 * HN + Y) * W;
         for (int x = 0; x < W; x++, rgb += 3) {
             u32 c = s[x], r = c & 31, g = (c >> 5) & 31, b = (c >> 10) & 31;
             rgb[0] = r << 3 | r >> 2; rgb[1] = g << 3 | g >> 2; rgb[2] = b << 3 | b >> 2;

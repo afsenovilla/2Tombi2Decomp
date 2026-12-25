@@ -23,6 +23,8 @@ except ImportError as _e:
 
 import launcher_art as A
 import launcher_look as L
+import launcher_saves
+import tomba2_save
 from launcher_look import hbox, wrap_label
 
 MAIN_SHA1 = "f41c4065788e8c838cbd8b22f0fff6d4bc7de49a"     # MAIN.EXE of SCUS-94454 (config/main.yaml, port/runtime/main_port.c)
@@ -51,7 +53,9 @@ DEFAULT_PAD = {"up": "dpup;lefty-", "down": "dpdown;lefty+", "left": "dpleft;lef
 PAD_NAMES = {"leftshoulder": "LB", "rightshoulder": "RB", "lefttrigger+": "LT", "righttrigger+": "RT", "leftstick": "L3",
              "rightstick": "R3", "start": "Start", "back": "Back", "guide": "Guide"}
 DEFAULTS = {"language": "en", "disc": "", "save_dir": "", "scale": 3, "fullscreen": False, "shape": "auto", "renderer": "",
-            "res": 1, "filter": "sharp", "rewind": False, "debug_menu": False, "noclip": False, "options": "", "keys": DEFAULT_KEYS, "pad": DEFAULT_PAD, "updates": True}
+            "res": 1, "filter": "sharp", "fps60": False, "rewind": False, "cheat_hp": False, "cheat_ap": False, "cheat_robe": False,
+            "cheat_jump": False, "debug_menu": False, "noclip": False, "options": "", "keys": DEFAULT_KEYS, "pad": DEFAULT_PAD, "updates": True}
+CHEATS = {"cheat_hp": "hp", "cheat_ap": "ap", "cheat_robe": "robe", "cheat_jump": "jump", "noclip": "noclip"}   # tomba2 --cheats
 FILTERS = ["sharp", "smooth", "scanlines", "aperture", "tv"]        # tomba2_view.c --filter
 SHAPES = ["auto", "4:3", "16:9", "16:10", "21:9"]
 RELEASES = "https://api.github.com/repos/afsenovilla/2Tombi2Decomp/releases?per_page=20"
@@ -61,13 +65,13 @@ PAGES = ["play", "gfx", "controls", "debug", "log"]
 TEXT = {
     "en": {
         "title": "Tomba! 2 (PC port)", "nav.play": "Play", "nav.gfx": "Graphics", "nav.controls": "Controls",
-        "nav.debug": "Debug", "nav.log": "Log", "uilang": "Launcher language",
+        "nav.debug": "Extras", "nav.log": "Log", "uilang": "Launcher language",
         "help.play": "Pick your disc and press Play. Your saved games are here too.",
         "l.shape": "Shape", "shape.auto": "My screen's",
         "l.shapehint": "A wider picture shows more of the scene on both sides; nothing is stretched. The menus and the videos stay 4:3.",
         "help.gfx": "How big the game window is and how the picture looks.",
         "help.controls": "Choose the keys and the buttons of your controller.",
-        "help.debug": "For tests: walk through walls, fly, go to any area...",
+        "help.debug": "Cheats, the debug menu and options for tests.",
         "help.log": "What the game said the last time. Copy it if something goes wrong.",
         "c.disc": "Your game", "l.disc": "Your own disc image of Tomba! 2 USA (SCUS-94454): .cue, .bin, .img, .iso or .chd, or a .zip or .7z with it. "
         "You can also drop the file on this window. An .iso has no music or voices. A compressed one is unpacked once (about 400 MB).",
@@ -101,6 +105,15 @@ TEXT = {
         "l.renderhint": "Change it only if the picture looks wrong or the game window does not open.",
         "l.filter": "Filter", "f.sharp": "Sharp", "f.smooth": "Smooth", "f.scanlines": "Scan lines", "f.aperture": "Colour grille", "f.tv": "Old TV",
         "l.res": "Resolution", "l.reshint": "The 3D is drawn in more detail: 4x is 960 lines. It needs a faster computer: if the game slows down, lower it.",
+        "l.fps60": "60 pictures a second (experimental)",
+        "l.fps60hint": "The game draws 30; the port works out one more between every two, so everything moves smoothly. The game's speed does not change. "
+        "Now and then something may flicker, and it needs a faster computer.",
+        "b.edit": "Edit…", "e.title": "Edit saved games", "e.hint": "Change your AP, vitality, items and events. The card as it was is kept beside the new one. "
+        "Giving yourself items or events of the story may leave it stuck: be careful with those.",
+        "e.save": "Save {0:02d} · {1} played · {2} AP", "e.tomba": "Tomba", "e.items": "Items", "e.events": "Events", "e.search": "Search…",
+        "e.write": "Save changes", "e.ap": "AP", "e.vitality": "Maximum vitality", "e.state0": "Not started", "e.state1": "Started", "e.state2": "Done",
+        "s.nosaves": "There are no saved games of Tomba! 2 on this card.", "s.edited": "Memory card {0} changed. The one before is {1}.",
+        "s.editdisc": "Pick your disc first: the names of the items and events are read from it.",
         "c.rewind": "Rewind", "l.rewind": "Go back in time while I hold a button",
         "l.rewindhint": "About a minute at most. What you have saved on the memory card stays saved. Choose the key and the button below.",
         "c.keyboard": "Keyboard", "l.keys": "Click a key, then press the new one. Esc cancels.",
@@ -115,7 +128,9 @@ TEXT = {
         "l.debughint": "In the game, Select + L1 + R1 or F1 opens it: walk through walls, fly, infinite vitality, maximum AP, "
         "warp to any area, position overlay and game speed. A warp skips the story, so an area may not behave as in a real playthrough: "
         "do not save over a good game.",
-        "l.noclip": "Start with noclip on (walk through walls)",
+        "c.cheats": "Cheats", "l.cheat_hp": "Vitality never goes down", "l.cheat_ap": "Maximum AP (9,999,999)", "l.cheat_robe": "Endless power for the Evil Pig Robes",
+        "l.cheat_jump": "Jump again in the air", "l.noclip": "Walk through walls",
+        "l.cheathint": "They work from the moment you play. What they change goes into your save if you save the game.",
         "c.adv": "Additional options", "l.adv": "Options of the game program added to the command line, for tests.",
         "c.cmd": "Command", "c.log": "Last lines of the log", "c.logfile": "Log file: {0}",
         "sum.window": "{0}x window", "sum.full": "fullscreen", "sum.debug": "debug menu", "f.images": "PlayStation disc images", "f.cards": "Memory cards", "f.all": "All files",
@@ -124,13 +139,13 @@ TEXT = {
     },
     "es": {
         "title": "Tombi! 2 (port para PC)", "nav.play": "Jugar", "nav.gfx": "Gráficos", "nav.controls": "Controles",
-        "nav.debug": "Debug", "nav.log": "Registro", "uilang": "Idioma del launcher",
+        "nav.debug": "Extras", "nav.log": "Registro", "uilang": "Idioma del launcher",
         "help.play": "Elige tu disco y pulsa Jugar. Aquí también están tus partidas guardadas.",
         "l.shape": "Forma", "shape.auto": "La de mi pantalla",
         "l.shapehint": "Con una imagen más ancha se ve más escenario por los lados, sin estirar nada. Los menús y los vídeos siguen en 4:3.",
         "help.gfx": "El tamaño de la ventana del juego y cómo se ve la imagen.",
         "help.controls": "Elige las teclas y los botones de tu mando.",
-        "help.debug": "Para pruebas: atravesar paredes, volar, ir a cualquier zona...",
+        "help.debug": "Trucos, el menú de depuración y opciones para pruebas.",
         "help.log": "Lo que dijo el juego la última vez. Cópialo si algo falla.",
         "c.disc": "Tu juego", "l.disc": "La imagen de tu propio disco de Tomba! 2 USA (SCUS-94454): .cue, .bin, .img, .iso o .chd, o un .zip o .7z que la tenga. "
         "También puedes soltar el archivo en esta ventana. Un .iso no tiene música ni voces. Si está comprimida, se descomprime una vez (unos 400 MB).",
@@ -164,6 +179,15 @@ TEXT = {
         "l.renderhint": "Cámbialo solo si la imagen se ve mal o no se abre la ventana del juego.",
         "l.filter": "Filtro", "f.sharp": "Nítido", "f.smooth": "Suave", "f.scanlines": "Líneas de tele", "f.aperture": "Rejilla de color", "f.tv": "Tele antigua",
         "l.res": "Resolución", "l.reshint": "El 3D se dibuja con más detalle: 4x son 960 líneas. Necesita un ordenador más rápido: si el juego va lento, bájala.",
+        "l.fps60": "60 imágenes por segundo (experimental)",
+        "l.fps60hint": "El juego dibuja 30; el port calcula una más entre cada dos, y todo se mueve más suave. La velocidad del juego no cambia. "
+        "De vez en cuando algo puede parpadear, y necesita un ordenador más rápido.",
+        "b.edit": "Editar…", "e.title": "Editar partidas", "e.hint": "Cambia tus AP, la vitalidad, los objetos y los eventos. La tarjeta anterior se guarda al lado de la nueva. "
+        "Si te das objetos o eventos de la historia, la partida puede quedarse atascada: cuidado con esos.",
+        "e.save": "Partida {0:02d} · {1} jugadas · {2} AP", "e.tomba": "Tomba", "e.items": "Objetos", "e.events": "Eventos", "e.search": "Buscar…",
+        "e.write": "Guardar cambios", "e.ap": "AP", "e.vitality": "Vitalidad máxima", "e.state0": "Sin empezar", "e.state1": "Empezado", "e.state2": "Completado",
+        "s.nosaves": "No hay partidas de Tomba! 2 en esta tarjeta.", "s.edited": "Tarjeta de memoria {0} cambiada. La anterior es {1}.",
+        "s.editdisc": "Elige antes tu disco: los nombres de los objetos y los eventos se leen de él.",
         "c.rewind": "Rebobinar", "l.rewind": "Volver atrás en el tiempo mientras mantengo un botón",
         "l.rewindhint": "Un minuto como mucho. Lo que hayas guardado en la tarjeta de memoria sigue guardado. Elige la tecla y el botón aquí debajo.",
         "c.keyboard": "Teclado", "l.keys": "Pulsa una tecla de la lista y luego la nueva. Esc cancela.",
@@ -178,7 +202,9 @@ TEXT = {
         "l.debughint": "En el juego se abre con Select + L1 + R1 o F1: atravesar paredes, volar, vitalidad infinita, AP al máximo, "
         "ir a cualquier zona, posición en pantalla y velocidad del juego. Ir a una zona se salta la historia, así que puede no comportarse como en una partida real: "
         "no guardes encima de una partida buena.",
-        "l.noclip": "Empezar con noclip activado (atravesar paredes)",
+        "c.cheats": "Trucos", "l.cheat_hp": "La vitalidad nunca baja", "l.cheat_ap": "AP al máximo (9.999.999)", "l.cheat_robe": "Poder sin fin para los trajes de los cerdos malvados",
+        "l.cheat_jump": "Volver a saltar en el aire", "l.noclip": "Atravesar paredes",
+        "l.cheathint": "Funcionan desde que empiezas a jugar. Lo que cambian se queda en tu partida si la guardas.",
         "c.adv": "Opciones adicionales", "l.adv": "Opciones del programa del juego que se añaden a la línea de comandos, para pruebas.",
         "c.cmd": "Comando", "c.log": "Últimas líneas del registro", "c.logfile": "Archivo del registro: {0}",
         "sum.window": "ventana {0}x", "sum.full": "pantalla completa", "sum.debug": "menú de depuración", "f.images": "Imágenes de disco de PlayStation", "f.cards": "Tarjetas de memoria", "f.all": "Todos los archivos",
@@ -454,6 +480,8 @@ def build_command(s, saves):
         cmd += ["--filter", s["filter"]]
     if s["res"] > 1:
         cmd += ["--internal-res", str(s["res"])]
+    if s["fps60"]:
+        cmd.append("--fps60")
     if s["rewind"]:
         cmd += ["--rewind-mb", "64"]
     cmd += ["--viewer-arg", "--scale", "--viewer-arg", str(s["scale"])]
@@ -465,8 +493,9 @@ def build_command(s, saves):
         cmd += ["--viewer-arg", "--pad-map", "--viewer-arg", pad]
     if s["debug_menu"]:
         cmd.append("--debug-menu")
-        if s["noclip"]:
-            cmd.append("--noclip")
+    cheats = ",".join(c for k, c in CHEATS.items() if s[k])
+    if cheats:
+        cmd += ["--cheats", cheats]
     return cmd + split_options(s["options"])
 
 
@@ -758,8 +787,9 @@ class App(QMainWindow):
             info = QLabel()
             info.setObjectName("muted")
             exp = self.button(self.tr_("b.export"), lambda n=n: self.export_card(n))
-            c.addWidget(hbox(t, info, None, self.button(self.tr_("b.import"), lambda n=n: self.import_card(n)), exp)[0])
-            self.card_ui.append((info, exp))
+            edit = self.button(self.tr_("b.edit"), lambda n=n: self.edit_card(n))
+            c.addWidget(hbox(t, info, None, self.button(self.tr_("b.import"), lambda n=n: self.import_card(n)), exp, edit)[0])
+            self.card_ui.append((info, exp, edit))
         self.refresh_cards()
 
         c = self.card(f, self.tr_("c.version"))
@@ -781,6 +811,8 @@ class App(QMainWindow):
         c.addWidget(QLabel(self.tr_("l.res")))
         c.addWidget(self.segmented("res", [("%dx" % n, n) for n in range(1, 5)]))
         c.addWidget(wrap_label(self.tr_("l.reshint"), "muted"))
+        c.addWidget(self.check("fps60", self.tr_("l.fps60")))
+        c.addWidget(wrap_label(self.tr_("l.fps60hint"), "muted"))
         c.addWidget(QLabel(self.tr_("l.filter")))
         c.addWidget(self.segmented("filter", [(self.tr_("f." + n), n) for n in FILTERS]))
         c.addWidget(QLabel(self.tr_("l.renderer")))
@@ -840,11 +872,13 @@ class App(QMainWindow):
         return out
 
     def build_debug(self, f):
+        c = self.card(f, self.tr_("c.cheats"))
+        for k in CHEATS:
+            c.addWidget(self.check(k, self.tr_("l." + k)))
+        c.addWidget(wrap_label(self.tr_("l.cheathint"), "muted"))
         c = self.card(f, self.tr_("c.debug"))
         c.addWidget(self.check("debug_menu", self.tr_("l.debug")))
         c.addWidget(wrap_label(self.tr_("l.debughint"), "muted"))
-        self.noclip_cb = self.check("noclip", self.tr_("l.noclip"))
-        c.addWidget(self.noclip_cb)
         c = self.card(f, self.tr_("c.adv"))
         c.addWidget(wrap_label(self.tr_("l.adv"), "muted"))
         e = QLineEdit(self.s["options"])
@@ -926,7 +960,6 @@ class App(QMainWindow):
         if s["debug_menu"]:
             parts.append(self.tr_("sum.debug"))
         self.summary.setText("  ·  ".join(parts + ["v" + VERSION]))
-        self.noclip_cb.setEnabled(s["debug_menu"])
         self.update_lbl.setText('<a href="%s" style="color: #a3281c">%s</a>' % (self.update[1], self.tr_("s.newver", self.update[0]))
                                 if self.update else "")
         self.disc_btn.setText(self.tr_("b.cancel" if self.unpacker else "b.browse"))
@@ -940,14 +973,16 @@ class App(QMainWindow):
             self.cmd_text.setPlainText(self.tr_("s.badopts"))
 
     def refresh_cards(self):
-        for (info, exp), name in zip(self.card_ui, CARDS):
+        for (info, exp, edit), name in zip(self.card_ui, CARDS):
             try:
                 t = time.strftime("%Y-%m-%d %H:%M", time.localtime(os.path.getmtime(os.path.join(self.saves_dir(), name))))
                 info.setText(self.tr_("card.has", t))
                 exp.setEnabled(True)
+                edit.setEnabled(True)
             except OSError:
                 info.setText(self.tr_("card.none"))
                 exp.setEnabled(False)
+                edit.setEnabled(False)
 
     def refresh_keys(self):
         used = {}
@@ -1163,6 +1198,42 @@ class App(QMainWindow):
         if p:
             self.install_card(n, p)
 
+    @staticmethod
+    def free_backup(dst):
+        k = 1
+        while os.path.exists("%s.bak%d" % (dst, k)):
+            k += 1
+        return "%s.bak%d" % (dst, k)
+
+    def edit_card(self, n):
+        if self.running():
+            return self.box(self.tr_("s.cardbusy"))
+        try:
+            with A.Disc(self.s["disc"]) as d:
+                names = tomba2_save.Names(d.file("MAIN.EXE"))
+        except (OSError, ValueError, KeyError, struct.error):
+            return self.box(self.tr_("s.editdisc"))
+        dst = os.path.join(self.saves_dir(), CARDS[n])
+        try:
+            with open(dst, "rb") as f:
+                card = f.read()
+            if not tomba2_save.saves(bytearray(card)):
+                return self.box(self.tr_("s.nosaves"))
+            e = launcher_saves.SaveEditor(self, self.tr_, card, names)
+            if not e.exec() or not e.result_card:
+                return
+            if self.running():
+                return self.box(self.tr_("s.cardbusy"))
+            bak = self.free_backup(dst)
+            shutil.copy2(dst, bak)
+            with open(dst + ".tmp", "wb") as f:
+                f.write(e.result_card)
+            os.replace(dst + ".tmp", dst)
+        except OSError as e:
+            return self.box(self.tr_("s.carderr", e))
+        self.refresh_cards()
+        self.say(self.tr_("s.edited", n + 1, os.path.basename(bak)), "ok")
+
     def install_card(self, n, p):
         """p becomes card n; the card it replaces is kept beside it, never overwritten."""
         dst = os.path.join(self.saves_dir(), CARDS[n])
@@ -1170,10 +1241,7 @@ class App(QMainWindow):
             data = read_card(p)
             os.makedirs(self.saves_dir(), exist_ok=True)
             if os.path.exists(dst):
-                k = 1
-                while os.path.exists("%s.bak%d" % (dst, k)):
-                    k += 1
-                bak = "%s.bak%d" % (dst, k)
+                bak = self.free_backup(dst)
                 if QMessageBox.question(self, self.tr_("title"), self.tr_("q.replace", n + 1, os.path.basename(bak))) \
                         != QMessageBox.Yes:
                     return
