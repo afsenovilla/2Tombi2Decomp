@@ -16078,7 +16078,89 @@ s32 func_8012DE84(u8 *a, s16 y) {
     return 1;
 }
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_8012DFDC);
+s32 func_8012DFDC(u8 c)
+{
+    s32 r;
+    s32 t;
+
+    if (D_800BF871 < 9) {
+        r = 0;
+    } else if (D_800BF871 < 0x10) {
+        return 1;
+    } else if (D_800BF871 < 0x15) {
+        r = 2;
+    } else {
+        return 1;
+    }
+    switch (r) {
+    case 0:
+        if (c == 7) {
+            if (D_1F800160 < 0x1D4C) {
+                goto zero;
+            }
+            t = D_1F800160 < 0x2AF9;
+        chk1:
+            if (t) {
+                goto one;
+            }
+        zero:
+            return 0;
+        }
+        if (c < 0xB) {
+            t = D_1F800207 < 0xB;
+            goto chk1;
+        }
+        if (D_1F800207 >= 0xB) {
+            goto one;
+        }
+        if (D_1F800207 == 7) {
+            goto one;
+        }
+        goto zero;
+    case 2:
+        switch (c) {
+        case 0x14:
+        case 0x16:
+        case 0x17:
+            t = D_1F800160 < 0x32C8;
+        chk0:
+            if (!t) {
+                goto one;
+            }
+            goto zero;
+        case 0x15:
+        case 0x18:
+        case 0x19:
+            t = D_1F800162 < -0x1C1F;
+            goto chk1;
+        case 0x1A:
+        case 0x1B:
+            t = D_1F800207 < 0x1A;
+            goto chk0;
+        case 0x1C:
+        case 0x1D:
+            t = D_1F800162 < -0x18FF;
+            goto chk1;
+        case 0x1F:
+            if ((u32)(D_1F800207 - 0x1C) < 2) {
+                goto one;
+            }
+            if (D_1F800207 == 0x23) {
+                goto one;
+            }
+            goto zero;
+        case 0x1E:
+        case 0x21:
+        case 0x22:
+        case 0x23:
+            if (D_1F800207 < 0x1C) {
+                return 0;
+            }
+        }
+    }
+one:
+    return 1;
+}
 
 s32 func_8012E168(u8 *p)
 {
