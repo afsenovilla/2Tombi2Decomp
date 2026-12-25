@@ -9120,7 +9120,49 @@ s32 func_8011BFA4(u8 *a, s32 f) {
     return r;
 }
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8011C1D4);
+s32 func_8011C1D4(u8 *a, s32 m) {
+    s32 one;
+    s32 v;
+    s32 n;
+    if (S_c10a(a, 0x7C) == 0) goto fail;
+    one = 1;
+    if (a[0xBF] == 0) goto ok;
+fail:
+    return 0;
+ok:
+    if (a[0x29] == one) {
+        goto fail;
+    }
+    U(a, 0x32) += 8;
+    func_8004766C(a);
+    if (func_80049250(a, 0, S_c10a(a, 0x84)) == one) {
+        goto fail;
+    }
+    a[0xBF] = 2;
+    S_c10a(a, 0x50) = 0x180;
+    if (m == 0) {
+        __asm__("" : "+r"(one));
+        a[5] = 1;
+        S_c10a(a, 0x66) = 0;
+        S_c10a(a, 0x68) = one;
+        a[6] = 4;
+        a[7] = 2;
+    } else if (m == one) {
+        a[5] = 3;
+        a[6] = 4;
+        a[7] = one;
+    } else {
+        if (a[6] == one) {
+            a[6] = 3;
+        } else if (a[6] == 2) {
+            a[6] = 4;
+        } else {
+            goto fail;
+        }
+        a[7] = 0;
+    }
+    return 1;
+}
 
 void func_8011C2E4(u8 *a) {
     s32 ang;
