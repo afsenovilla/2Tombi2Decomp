@@ -6,20 +6,20 @@ extern volatile s32 *D_800A5AA8;
 extern volatile s32 *D_800A5AB4;
 extern volatile s32 D_800A5AC8;
 extern volatile s32 D_800A5ACC;
-void func_800834A0(void);
-s32 func_800834D4(void);
+void set_alarm(void);
+s32 f_CheckGpuTimeout(void);
 s32 func_80082FB4(void);
 
 s32 func_80083364(s32 mode) {
     s32 n;
     if (!mode) {
-        func_800834A0();
+        set_alarm();
         while (D_800A5AC8 != D_800A5ACC) {
             func_80082FB4();
-            if (func_800834D4()) return -1;
+            if (f_CheckGpuTimeout()) return -1;
         }
         while ((*D_800A5AB4 & 0x01000000) || !(*D_800A5AA8 & 0x04000000)) {
-            if (func_800834D4()) return -1;
+            if (f_CheckGpuTimeout()) return -1;
         }
         return 0;
     }

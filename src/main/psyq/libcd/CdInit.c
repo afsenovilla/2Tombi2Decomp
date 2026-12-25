@@ -8,7 +8,7 @@ extern void *D_800ABFC0;
 extern void *D_800ABF24;
 extern s32 D_800ABF28;
 extern char D_8001C0F0[];
-s32 func_80089930(void);
+s32 f_InitializeCdHardwareAndVolume(void);
 void func_8008996C(void);
 void func_80089994(void);
 void func_800899BC(void);
@@ -16,7 +16,7 @@ s32 printf(const char *, ...);
 
 int CdInit(void) {
     int i = 4;
-    while (func_80089930() != 1) {
+    while (f_InitializeCdHardwareAndVolume() != 1) {
         if (!i--) {
             printf(D_8001C0F0);
             return 0;

@@ -16,7 +16,7 @@ extern char D_8001BFE0[];
 s32 VSync(s32);
 s32 SetIntrMask(s32);
 
-s32 func_800834D4(void) {
+s32 f_CheckGpuTimeout(void) {
     s32 m;
     if (D_800A5ADC < VSync(-1) || D_800A5AE0++ > 0xF0000) {
         *D_800A5AA8;

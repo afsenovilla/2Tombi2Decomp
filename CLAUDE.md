@@ -202,7 +202,8 @@ Discs: docs/DISCS.md. Plan and numbers: docs/PLAN.md. **Step-by-step roadmap: do
   effort (STATUS "2026-11-23 (4)").
 - `python3 -I tools/import_names.py /opt/tomba2edit --write [--eu]`: names from Tomba2Edit (docs/TOMBA2EDIT.md).
   Release 0.5.0 (2026-11-24): no new names, no C export; globals and NPC field meanings in docs/TOMBA2EDIT.md and
-  include/actor.h (`T2E` comments).
+  include/actor.h (`T2E` comments). Review 2026-12-25 (now MIT, SiergiejW: keep the notice when copying): 8 library names
+  imported; renaming a library function renames its file, main.yaml entry and callers; never import `main`.
 - Round 12 (2026-11-25): sibling.py needs a program list (none = nothing searched); Round 12 forms and install_c
   pitfalls in AGENTS.md. Round 13 (2026-11-26): writing new functions straight from the retail asm beats drafts and
   near-miss work (AGENTS.md "Round 13 forms"); near misses left are mostly scheduling / hoist order. Round 14: skeleton

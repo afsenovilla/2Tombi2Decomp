@@ -2,7 +2,7 @@
 
 [SiergiejW/Tomba2Edit](https://github.com/SiergiejW/Tomba2Edit): a modding / translation / asset tool for Tomba! 2
 (PyQt6), built on Tomba Club research ([wiki](https://tomba.club/wiki/Tomba!_2:_The_Evil_Swine_Return/Technical_information)).
-Reviewed 2026-11-13 (commit 1f0b0c6) and again 2026-11-24 (release 0.5.0, commit b3fd4a6; section below). The repo has **no license file**: we read it, use the facts it states (names,
+Reviewed 2026-11-13 (commit 1f0b0c6) and again 2026-11-24 (release 0.5.0, commit b3fd4a6; section below). Since December 2026 it is **MIT** (Copyright (c) 2026 SiergiejW; it had no license before): we still mostly use the facts it states (names,
 addresses, format descriptions) with credit, and copy none of its code or data files. Clone it outside this repo:
 `git clone --depth 1 https://github.com/SiergiejW/Tomba2Edit /opt/tomba2edit` (the bootstrap does).
 
@@ -67,3 +67,30 @@ bytes, so it gives no matches; what it adds is meaning:
   comments in include/actor.h (`T2E`).
 - Item routines: give 0x8004D4C4 / 0x8004D4F4 / 0x8004D338, take 0x8004D604 / 0x8004D650 / 0x8004D688, pickups
   0x8006FB0C / 0x8006FF10 (already named).
+
+## Review 2026-12-25 (commit a22ada7, MIT)
+
+- License: MIT, Copyright (c) 2026 SiergiejW. Anything copied from it must keep that notice (THIRD_PARTY_NOTICES.md).
+- It now bundles a source snapshot of this repository (`decomp/2Tombi2Decomp.zip`, our commit 283a67e) to show C next
+  to its Ghidra export: no new C for the functions still pending here.
+- `decomp/symbols_us.json`: 5138 entries (1136 real names). Against our configs: 1111 equal, 13 addresses we had not
+  named, 11 different. Imported 8 (all MAIN library internals): f_TransferImageToVram 0x80082734,
+  f_TransferImageFromVram 0x80082970, f_ResetGpuBackend 0x80083214, set_alarm 0x800834A0, f_CheckGpuTimeout 0x800834D4,
+  f_ProbeGpuRevision 0x80083618, memset2 0x80083AF8, f_InitializeCdHardwareAndVolume 0x80089930 (files, main.yaml and
+  callers renamed; build 29 / 29, port 200 / 6000 frames unchanged). Not imported: `main` 0x80050B08 (would clash with
+  the port's host `main`), `SSSTART_OBJ_0` (a section label), `copFunction` and `f_UpdateDialogueTextAnimation`
+  (not function starts of our split), A0A `f_UpdateEvilPigBagOfferingSequence` 0x8010E7A4 (glabel func_8010E7A4: open).
+- The 11 different names (e.g. MAIN 0x8007C654 / 0x8007C688 Berry-nuts vs Ice-candy glyphs swapped, A08 0x8013036C /
+  0x80130424 clamshell pair swapped, MAIN 0x80074AF0, 0x80075D24, 0x8007ADD0, A0F 0x8010D394 / 0x8010DD30, MAIN
+  0x8007C3CC, 0x8007C780) keep ours: 0x80074AF0's matched C is a sound-handle stop, not its "directional stereo
+  volume", so its newer names are not reliably better. Check the others against the C before renaming any.
+- `decomp/builds/*.json`: USA -> build maps for EU, ES, FR, DE, IT, JP retail, JP and US demos, prototypes 0928 and
+  1111 (code runs per image; 933-946 K words mapped for the retail builds). Only EU is used here (`import_names.py
+  --eu`); the others are the starting point if those versions get configs (`tools/gen_configs.py --out config/<ver>`).
+- Its `docs/` describe formats and game logic useful for naming fields and for the port: `npc-events.md` (the
+  script command table with handler names and actor field use: state +0x04..+0x06, dialogue selector +0x7A, rest
+  animation +0x7B, camera block 0x800E8008), `collision-editing.md`, `anmp-sequences.md`, `warp-destinations.md`
+  (pipe destination +0x74 / +0x76), `npc-item-scan.md` (src_LastUsedItem 0x800BF80B), `skip-intro.md`,
+  `version-support.md` (layouts of all builds), `disc-images.md`. Its FMV playback (intro / ending) is for the
+  port's video work.
+
