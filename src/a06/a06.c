@@ -7837,7 +7837,106 @@ u8 *f_SpawnCapturedForestGhostQuestActor(u8 *a, s32 k) {
     return p;
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", f_RunCapturedForestGhostSpiritsEyeInsertion);
+typedef struct {
+    s16 x, y, z;
+} EyeVec;
+extern EyeVec D_80144E10_f546[];
+extern u8 D_800BF841;
+extern s16 D_801003F8;
+
+void f_RunCapturedForestGhostSpiritsEyeInsertion(u8 *a)
+{
+    EyeVec *tbl;
+    s32 dx;
+    u8 *st;
+    s32 dy;
+
+    switch (a[5]) {
+    case 0:
+        a[5]++;
+        func_80074590(0x94, -0xA, -0x1E);
+        D_1F800137 = 2;
+        D_800BF841 = 1;
+        D_800E806C_5739 = 8;
+        func_8006CBA8(a + 0x2C);
+        H(a, 0x44) = -0x3000;
+        H(a, 0x40) = 0x28;
+        H(a, 0x60) = UH(a, 0x2E);
+        H(a, 0x62) = UH(a, 0x32);
+        H(a, 0x64) = UH(a, 0x36);
+        dy = D_80144E10_f546[a[3]].y - H(a, 0x32);
+        H(a, 0x4A) = (dy << 8) / (dy / (-H(a, 0x44) >> 8) + 1);
+    case 1:
+        tbl = D_80144E10_f546;
+        if (H(a, 0x32) < tbl[a[3]].y) {
+            W_d1fb(a, 0x30) += H(a, 0x4A) << 8;
+        }
+        W_d1fb(a, 0x2C) += H(a, 0x44) * H(a, 0x48);
+        W_d1fb(a, 0x34) += H(a, 0x44) * H(a, 0x4C);
+        func_8004766C(a);
+        func_80049760(a);
+        if (--H(a, 0x40) == 0) {
+            s32 dz;
+            u8 *p;
+            p = D_800E8008;
+            p[0x64] = 2;
+            H(p, 0x6E) = 0x80;
+            H(p, 0x70) = -0x140;
+            H(p, 0x6C) = D_801003F8 * 5;
+            H(p, 0x3A) = tbl[a[3]].x;
+            H(p, 0x3E) = tbl[a[3]].y + 0x64;
+            H(p, 0x42) = tbl[a[3]].z;
+            H(a, 0x2E) = 0x47EA;
+            H(a, 0x32) = -0x9B9;
+            a[5]++;
+            H(a, 0x36) = 0x266A;
+            { EyeVec *e = &tbl[a[3]];
+            dy = e->y - H(a, 0x32);
+            dx = e->x - H(a, 0x2E);
+            dz = e->z - H(a, 0x36);
+            if (a[3] == 0) { H(a, 0x40) = 0x5A; } else if (a[3] == 1) { H(a, 0x40) = 0x1E; } else { H(a, 0x40) = 0x5A; } }
+            H(a, 0x48) = (dx << 8) / H(a, 0x40);
+            H(a, 0x4A) = (dy << 8) / H(a, 0x40);
+            H(a, 0x4C) = (dz << 8) / H(a, 0x40);
+        } else {
+            func_8006CBA8(a + 0x2C);
+        }
+        break;
+    case 2:
+        W_d1fb(a, 0x2C) += H(a, 0x48) << 8;
+        W_d1fb(a, 0x30) += H(a, 0x4A) << 8;
+        W_d1fb(a, 0x34) += H(a, 0x4C) << 8;
+        if (--H(a, 0x40) == 0) {
+            a[5]++;
+            D_800BF854 = a[3] + 1;
+            func_80074590(8, -0xF, -0x28);
+            if (a[3] == 0) {
+                func_8004ED94(0x3D, 0x41);
+                func_80040B48(0x1C);
+            } else if (a[3] == 1) {
+                func_8004ED94(0x3E, 0x41);
+            } else {
+                func_8004ED94(0x3F, 0x41);
+                func_80040C00(0x1C);
+            }
+        }
+        break;
+    case 3:
+        st = D_800BF808_1760;
+        if (W_d1fb(st, 0x4C) == 0) {
+            a[5] = 0;
+            a[0x5E] = 1;
+            D_1F800137 = 0;
+            st[0x39] = 0;
+            func_8006EA00();
+            D_800E806C_5739 = 0;
+        } else if (W_d1fb(st, 0x4C) == 0xFF) {
+            a[5] = 0;
+            a[0x5E] = 2;
+        }
+        break;
+    }
+}
 
 extern u8 *D_800BF860;
 static inline void SetOrbitMove(u8 *a, s32 x, s32 y, s32 z, s16 n) {
@@ -8120,7 +8219,6 @@ void func_8011BC18(u8 *a)
 
 #define HU(p, o) (*(u16 *)((u8 *)(p) + (o)))
 #define W_5ed0(p, o) (*(u8 **)((u8 *)(p) + (o)))
-extern u8 D_800BF841;
 extern s32 D_80144E24;
 extern s16 D_800E7FEE;
 extern void func_80074590();
@@ -10692,7 +10790,6 @@ void func_80120FB4(u8 *a) {
 
 extern u16 D_800BF89E;
 extern u8 D_800BFB20;
-extern s16 D_801003F8;
 extern u8 D_80144FF0[];
 extern u8 D_80144FF8[];
 void f_RunGhostStickerMode0CaptureSequence(u8 *a)
