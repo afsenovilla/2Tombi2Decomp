@@ -9,7 +9,7 @@ Texture packs (docs/PORT.md §0.2.6), RetroArch shaders (§0.2.7), the three mov
 launchers. Fixed: the trolley race crashed at its start in 0.1.0-beta (ten-argument libgte call); rewind failed on Android once the movies' state was added
 (MAXREG). Checked: Linux i386 and wasm2c builds against each other (movies, trolley race, 4x pack, rewind: a few edge pixels of x87 rounding), the ending
 with its credits, edited discs (§0.2.9), the Android 10 emulator, the Windows exe under Wine. Not checked: a real phone, a real Windows PC, shader speed on
-a real graphics card. The owner approved publishing 0.2.0-beta with this.
+a real graphics card. Published as v0.2.0-beta (docs/releases/0.2.0-beta.md).
 
 ## 2026-12-25 (6): Tomba2Edit review (commit a22ada7, now MIT)
 
