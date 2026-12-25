@@ -22564,7 +22564,74 @@ void func_80137A50(u8 *a) {
     }
 }
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_80137BDC);
+typedef struct { s16 x, y, z, pad; } QSV;
+#define Q_ldv3(r0, r1, r2) __asm__ volatile("lwc2 $0, 0(%0);" "lwc2 $1, 4(%0);" "lwc2 $2, 0(%1);" "lwc2 $3, 4(%1);" "lwc2 $4, 0(%2);" "lwc2 $5, 4(%2)" : : "r"(r0), "r"(r1), "r"(r2))
+#define Q_ldv0(r0) __asm__ volatile("lwc2 $0, 0(%0);" "lwc2 $1, 4(%0)" : : "r"(r0))
+#define Q_rtpt() __asm__ volatile(".word 0x4A280030")
+#define Q_rtps() __asm__ volatile(".word 0x4A180001")
+#define Q_avsz4() __asm__ volatile(".word 0x4B68002E")
+#define Q_stflg(r0) __asm__ volatile("cfc2 $12, $31;" "nop;" "sw $12, 0(%0)" : : "r"(r0) : "$12", "memory")
+#define Q_stsxy3(r0) __asm__ volatile("swc2 $12, 8(%0);" "swc2 $13, 20(%0);" "swc2 $14, 32(%0)" : : "r"(r0) : "memory")
+#define Q_stsxy(r0) __asm__ volatile("swc2 $14, 0(%0)" : : "r"(r0) : "memory")
+#define Q_stotz(r0) __asm__ volatile("swc2 $7, 0(%0)" : : "r"(r0) : "memory")
+extern u8 *D_800BF544_37fb;
+
+void func_80137BDC(QSV *p0, QSV *p1, s32 unused, u32 col) {
+    QSV v0, v1;
+    u8 *p;
+    s32 *fp;
+    s32 *zp;
+    u32 *o;
+    s32 e;
+
+    v0.x = p0->x;
+    v0.y = p0->y + 100;
+    v0.z = p0->z;
+    v1.x = p1->x;
+    v1.y = p1->y + 100;
+    v1.z = p1->z;
+    p = D_800BF544_37fb;
+    fp = &D_1F800080_e4a3;
+    zp = fp;
+    Q_ldv3(p0, &v0, p1);
+    *(u32 *)(p + 4) = col;
+    p[0x18] = 0;
+    p[0x19] = 0xFF;
+    Q_rtpt();
+    *(u32 *)(p + 0x10) = col;
+    p[0x30] = 0x26;
+    p[0x31] = 0xFF;
+    Q_stflg(fp);
+    if (D_1F800080_e4a3 < 0) return;
+    Q_stsxy3(p);
+    p[0xD] = 0xF0;
+    p[0xC] = 0;
+    p[0x24] = 0x26;
+    p[0x25] = 0xF0;
+    Q_ldv0(&v1);
+    *(u32 *)(p + 0x1C) = col;
+    *(u16 *)(p + 0x1A) = 0x2F;
+    Q_rtps();
+    *(u32 *)(p + 0x28) = col;
+    *(u16 *)(p + 0xE) = 0x3DFF;
+    Q_stflg(fp);
+    if (D_1F800080_e4a3 < 0) return;
+    Q_stsxy(p + 0x2C);
+    p[7] = 0x3E;
+    Q_avsz4();
+    Q_stotz(zp);
+    e = D_1F800080_e4a3 >> 10;
+    D_1F800080_e4a3 = (D_1F800080_e4a3 >> e) + (e << 9);
+    if ((u32)(D_1F800080_e4a3 - 4) >= 0x7FC) {
+        D_1F800080_e4a3 = -1;
+    }
+    if (D_1F800080_e4a3 < 0) return;
+    o = D_800ED8C8_065b + D_1F800080_e4a3;
+    *(u32 *)p = *o | 0x0C000000;
+    *o = (u32)p;
+    p += 0x34;
+    D_800BF544_37fb = p;
+}
 
 typedef struct { s16 x, y, z, w; } V226;
 extern V226 D_80140070[][16];
