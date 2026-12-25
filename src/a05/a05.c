@@ -2246,7 +2246,78 @@ s32 func_8010F034(void *a)
     return 0;
 }
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8010F0F8);
+typedef struct { s16 v; } S16F;
+#define SH_3f39(p, o) (((S16F *)((u8 *)(p) + (o)))->v)
+extern s32 D_1F800184_12b4;
+extern u8 D_1F80019C;
+extern u16 D_1F800210;
+extern u8 D_800BF870_5a20[];
+void func_80110F38(void);
+
+void func_8010F0F8(u8 *a) {
+    u8 *g;
+    u8 *g2;
+    u8 *p;
+    s32 t;
+    s32 v;
+
+    func_8006F0E4();
+    a[1] = 1;
+    func_8010E5A8();
+    g = D_800BF808;
+    if (g[0xE] != 0 && (t = g[0xF]) == 2) {
+        D_1F800137 = t;
+        D_1F800184_12b4 = 0;
+        a[0x16B] = 8; //P
+        { register s32 k = 0xA81; D_1F800210 = k; H(a, 0x140) = k; }
+        SH_3f39(a, 0x142) = 0; //P
+        SH_3f39(a, 0x58) = 0; //P
+        p = D_1F800138_5432; //P
+        H(p, 0x4C) = 3; //P
+        H(p, 0x4E) = 1; //P
+        g[0x10] = t; //P
+        func_80054198(a);
+        func_80055284(a);
+        func_80054D14(a, 2, 0);
+        a[4] = 4;
+        a[5] = 0x21;
+        a[6] = 0;
+        D_1F80019C = 3;
+        func_8001CF2C();
+        func_80044BD4(func_80110F38, 0x1E, 0, 3);
+        D_1F80019C = 0;
+        func_80074F24(D_800BF870_5a20[0]);
+    } else {
+        func_80055D5C(a);
+        H(a, 0x142) = 0;
+        H(a, 0x58) = 0;
+        func_80054198(a);
+        func_80055284(a);
+        g2 = D_800BF870_5a20;
+        v = g2[1];
+        if (v == 0) {
+            D_1F800137 = 2;
+            a[4] = 4;
+            a[5] = 0x21;
+            a[6] = 0;
+        } else if (v == 3) {
+            D_1F800137 = 2;
+            a[4] = 4;
+            a[5] = 0x29;
+            a[6] = 1;
+        } else if (v == 4) {
+            D_1F800137 = 2;
+        } else if ((u32)(g2[0x153] - 1) < 2) {
+            D_1F800137 = 2;
+            a[5] = 0x21;
+            a[4] = 4;
+            a[6] = 0;
+            H(a, 0x56) = 0x800;
+        }
+        func_80054D14(a, 2, 0);
+    }
+    func_8003315C(a);
+}
 
 #define W(p, o) (*(s32 *)((u8 *)(p) + (o)))
 extern u16 D_1F80017C_0fe7;
@@ -3106,9 +3177,6 @@ u8 *func_8011105C(void) {
 }
 
 extern u8 D_800BF841_5a20;
-extern s32 D_1F800184_12b4;
-extern u8 D_1F80019C;
-extern u16 D_1F800210;
 void func_80111A74(void);
 #define PH_94d5(o) (*(s16 *)(p + (o)))
 void func_801110A4(void) {
@@ -4929,7 +4997,6 @@ s32 func_801145F0(u8 *p)
     return 0;
 }
 
-extern u8 D_800BF870_5a20[];
 s32 func_8012B118();
 s32 func_801146E8(u8 *a)
 {
