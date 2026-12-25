@@ -474,7 +474,8 @@ static void keep_still(const unsigned char *rgb, int w, int h) {
     if (!n++) path = getenv("TOMBA2_STILL");
     if (!path || n % (kept ? 1200 : 300)) return;
     for (size_t i = 0; i < (size_t)w * h * 3; i += 97) sum += rgb[i];
-    if (sum * 97 / ((size_t)w * h * 3) < 50) return;
+    sum = sum * 97 / ((size_t)w * h * 3);
+    if (sum < 50 || sum > 200) return;                       /* a fade; the white logo movie */
     snprintf(tmp, sizeof tmp, "%s.tmp", path);
     FILE *f = fopen(tmp, "wb");
     if (!f) return;
