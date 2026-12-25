@@ -43911,7 +43911,28 @@ s32 f_AllocateActorRecordByType(u8 type, u8 b, s32 c)
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", func_8007AA38);
+void *func_8007AA38(u8 *a, u16 b, s32 c, s32 d)
+{
+    if (a[0xA] != d) {
+        return 0;
+    }
+    {
+    u32 t = (b >> 8) & 0x7F;
+    b &= 0xFF;
+    switch (t) {
+    case 0:
+        return f_AllocateActorFromPool0(a, b, c, d);
+    case 1:
+        return f_AllocateActorFromPool1(a, b, c, d);
+    case 2:
+        return f_AllocateActorFromPool2(a, b, c, d);
+    case 3:
+        return f_AllocateActorFromPool3(a, b, c, d);
+    case 4:
+        return f_AllocateActorFromPool4(a, b, c, d);
+    }
+    }
+}
 
 s32 f_AllocateActorModelPart(void)
 {
