@@ -4151,7 +4151,54 @@ void func_801127EC(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a04/nonmatchings/a04", func_801129C0);
+extern u8 D_80140360[];
+
+void func_801129C0(u8 *a, s32 f)
+{
+    register s32 k __asm__("$4");
+    s32 t;
+    u8 *tbl;
+
+    if (a[2] == 0) {
+        a[0x177] |= 1;
+    }
+    switch (a[7]) {
+    case 0:
+        H(a, 0x40) = 0;
+        H(a, 0x150) = 0;
+        a[7]++;
+    case 1:
+        H(a, 0x14C) = D_80140360[H(a, 0x40) * 2];
+        a[7]++;
+        break;
+    case 2:
+        if (f == 1 && --H(a, 0x14C) == 0) {
+            a[7] = f;
+            H(a, 0x40) = (U(a, 0x40) + 1) & 7;
+        }
+        tbl = D_80140360;
+        k = (tbl + H(a, 0x40) * 2)[1];
+        if (H(a, 0x150) != k) {
+            {
+                s32 n = 0;
+                if (k == 1) {
+                    n = (u32)n < a[0x147];
+                }
+                { s32 m = n << 1;
+                t = k + m; }
+                t <<= 10;
+            }
+            H(a, 0x14E) = func_800776F8((s16)t, H(a, 0x14E), 0x80);
+            if (H(a, 0x14E) == t) {
+                H(a, 0x150) = (tbl + H(a, 0x40) * 2)[1];
+            }
+        }
+        break;
+    default:
+        a[7] = 0;
+        break;
+    }
+}
 
 typedef struct { u8 pad[0x40]; s16 f40; u16 f42; } T2bAct;
 extern u16 D_1F800170;
