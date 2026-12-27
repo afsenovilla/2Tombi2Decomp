@@ -4510,7 +4510,38 @@ void func_80113020(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a0c/nonmatchings/a0c", func_8011353C);
+extern s32 D_8011C6F0;
+
+void func_8011353C(u8 *a)
+{
+    s16 w[4];
+    u8 *t = *(u8 **)(a + 0x78);
+
+    if (t == 0) {
+        return;
+    }
+    func_800329E0(6);
+    w[0] = U(a, 0x2E);
+    w[1] = U(a, 0x32);
+    w[2] = U(a, 0x36);
+    gte_ldv0(w);
+    if (func_800317CC(-0x14) == 0) {
+        volatile s32 *p = &D_8011C6F0;
+        volatile s32 *q = D_1F800084;
+        register s32 v __asm__("$6");
+        s32 k;
+        u8 *h;
+
+        /* sched1 keeps the a0 copy after the two address highs only as a birthing set whose source lives on */
+        __asm__("" : "=r"(h) : "0"(t));
+        __asm__("" : : "r"(t));
+        v = *q;
+        k = *p;
+        *(volatile s32 *)D_1F800090 = 0;
+        D_1F800088 = v;
+        func_80027A4C(h, k);
+    }
+}
 
 #define P(p, o) (*(u8 **)((u8 *)(p) + (o)))
 extern s32 func_8002B278();
