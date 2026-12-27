@@ -25748,7 +25748,42 @@ void func_801401D8(u8 *a) {
     func_80027768(D_8014C6FC, 0, -0x14, M2C_FIELD(a, s32 *, 0x5C));
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_801402B0);
+typedef struct { u8 b[4]; } B4;
+extern B4 D_8010A480;
+
+void func_801402B0(u8 *a)
+{
+    B4 c = D_8010A480;
+    u8 *p = a;
+    s32 t;
+    s32 t3;
+
+    gte_ldfcdir(0, 0, 0);
+    func_800329E0(6);
+    __asm__ volatile("lwc2	$0, 0x2C( %0 );" "lwc2	$1, 0x30( %0 )" : : "r"(p));
+    if (func_800317CC(0) == 0) {
+        s32 v;
+        register s32 k __asm__("$7");
+        register s32 z __asm__("$4");
+        register s32 w __asm__("$6");
+        register u8 *q __asm__("$2");
+
+        /* retail's order (a0, a2, the scratchpad high, a3's high, the load) needs every one of these as an
+           unflagged hard-register set in this source order: sched1 ranks them by luid only */
+        __asm__("" : "=r"(z) : "0"(0));
+        __asm__("" : "=r"(w) : "0"(0xFFFFFF));
+        q = (u8 *)0x1F800000;
+        __asm__("" : "=r"(q) : "0"(q));
+        k = 0x808040;
+        v = *(s32 *)(q + 0x84);
+        D_1F800088 = v;
+        t = a[7];
+        t3 = t * 3;
+        t *= 4;
+        func_8002E680(z, t3, w, k);
+        func_8002E680(t3, t, 0x808040, 0);
+    }
+}
 
 void func_80140380(u8 *a) {
     switch (a[4]) {
