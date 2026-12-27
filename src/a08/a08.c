@@ -1130,12 +1130,142 @@ void func_8010CD84(u8 *a, u8 *b)
     a[0x5F] = func_80077768((s16)D_1F80009C, *(s16 *)(a + 0x140), 1) + 2;
 }
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_8010CED8);
+#define S8(p, o) (*(s8 *)((u8 *)(p) + (o)))
+extern s32 func_80083E80();
+extern s32 func_80083F50();
+extern void func_80022C78();
+extern s32 func_80077768();
+extern s32 func_80074590();
+extern s32 func_800538E0();
+
+void func_8010CED8(u8 *a, u8 *b)
+{
+    s16 dx, dz, dy, oy, hh, pen, ady;
+    u16 r;
+    s32 t;
+    s32 v;
+    s32 an;
+    s32 sa;
+
+    dx = U(a, 0x2E) - U(b, 0x2E);
+    dz = U(a, 0x36) - U(b, 0x36);
+    r = func_80084080(dx * dx + dz * dz);
+    if (r > H(a, 0x80) + H(b, 0x80)) {
+        return;
+    }
+    dy = U(a, 0x32) - U(b, 0x32);
+    {
+    u16 bh = U(b, 0x84);
+    u16 ah = U(a, 0x84);
+    do {
+        hh = bh + ah;
+    } while (0);
+    ady = dy;
+    { register s32 s __asm__("$4"); s = (u16)(dy + hh);
+    if (s > (s16)(U(a, 0x86)) + H(b, 0x86)) { return; } }
+    if (0) {
+        return;
+    }
+    if (dy < 0) {
+        ady = -dy;
+        pen = hh;
+        oy = -hh;
+    } else {
+        pen = (U(b, 0x86) - bh) + (U(a, 0x86) - ah);
+        oy = pen;
+    }
+    }
+    D_1F80009C = func_80085690(-dz, dx);
+    if (oy < 0 && pen - ady < 0x28) {
+        goto vertical;
+    }
+    if (H(a, 0x80) + H(b, 0x80) - (s16)r < pen - ady) {
+        if (pen - ady >= 0x92) {
+            a[0x60] = 1;
+        }
+        v = func_80077768(*(s16 *)&D_1F80009C, H(a, 0x140), 1) + 2;
+        a[0x5F] = v;
+        if (a[0] & 4) {
+            return;
+        }
+        if (v & 1) {
+            an = U(a, 0x140);
+        } else {
+            an = U(a, 0x140) + 0x800;
+        }
+        if (b[3] == 5) {
+            sa = an << 16;
+            sa >>= 16;
+            dx = (u32)(func_80083F50(sa) * (H(a, 0x80) + H(b, 0x80) - 6)) >> 12;
+            dz = (u32)(func_80083E80(sa) * (H(a, 0x80) + H(b, 0x80) - 6)) >> 12;
+        } else {
+            sa = an << 16;
+            sa >>= 16;
+            dx = (u32)(func_80083F50(sa) * (H(a, 0x80) + H(b, 0x80))) >> 12;
+            dz = (u32)(func_80083E80(sa) * (H(a, 0x80) + H(b, 0x80))) >> 12;
+        }
+        U(a, 0x2E) = U(b, 0x2E) + dx;
+        U(a, 0x36) = U(b, 0x36) - dz;
+        return;
+    }
+vertical:
+    *(s32 *)(a + 0x30) = (H(b, 0x32) + oy) << 16;
+    if (a[0x145] & 1) {
+        return;
+    }
+    H(a, 0x44) = (s16)U(a, 0x44) >> 1;
+    if (a[0x46] == 0xE5) {
+        if (S8(b, 0x29) < 2) {
+            b[0x29] = 2;
+            return;
+        }
+        if (b[0x29] < 2) {
+            return;
+        }
+        if (++S8(b, 0x29) < 4) {
+            return;
+        }
+        func_80022C78(a);
+        a[5] = 2;
+        a[6] = 1;
+        a[7] = 0;
+        a[0x145] = 1;
+        a[0x144] = 0;
+        a[0x29] = 0;
+        func_80074590(0x1D, 0, 0);
+        H(a, 0x58) = 0;
+        func_80054D14(a, 0x13, 2);
+        if (a[0x181] == 0) {
+            func_800538E0(a, a + 0x2C, 0);
+        } else {
+            a[0x181] = 0;
+        }
+        func_80074590(0xD, -6, 0);
+        return;
+    }
+    b[0x29] = 1;
+    a[0x29] = 1;
+    if (a[4] < 2) {
+        if (a[5] == 0x18) {
+            return;
+        }
+        if (a[5] == 0x17 && H(a, 0x4A) < 0) {
+            return;
+        }
+        H(a, 0x4A) = -0x4000;
+        a[0x145] = 0;
+        H(a, 0x50) = 0;
+        a[0x148] = 0;
+        a[5] = 0x18;
+        a[6] = 0xF;
+        a[7] = 0;
+        return;
+    }
+    func_80022C78(a);
+}
 
 typedef struct { u8 pad[0x17E]; u16 f17E; } TS;
 #define UH(p, o) (*(u16 *)((u8 *)(p) + (o)))
-extern s32 func_80083E80();
-extern s32 func_80083F50();
 extern s32 func_80022F04();
 extern s32 func_8001F830();
 #define PUSH(ang) \
@@ -2135,7 +2265,6 @@ void func_8010F614(u8 *a, u8 *b)
 #define W_d1fb(p, o) (*(s32 *)((u8 *)(p) + (o)))
 #define P(p, o) (*(u8 **)((u8 *)(p) + (o)))
 extern s32 func_8001F40C();
-extern s32 func_80077768();
 void func_8010F6A4(u8 *a, u8 *b) {
     s32 r = func_8001F40C(a, b, 1);
     if (r < 0) {
