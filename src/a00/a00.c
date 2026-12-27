@@ -16590,7 +16590,160 @@ void f_UpdateA00InteriorTransitionActor(u8 *m, u8 *b)
     }
 }
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_HandleA00InteriorSceneEffectActor);
+typedef struct {
+    u8 v[8];
+} IeB8;
+#define PT_893e(i) (*(u8 **)((a + (i) * 4) + 0xC0))
+extern u8 D_8014A1A4[];
+extern u8 *D_800ECFA0;
+extern s16 *D_8014A190[];
+extern IeB8 D_80109C70;
+extern u8 D_80149EE4[];
+
+void f_HandleA00InteriorSceneEffectActor(u8 *a)
+{
+    s32 i;
+    u8 *base;
+    s16 *src;
+    u8 **p;
+    s32 *tbl;
+    u8 *q;
+    u16 n;
+
+    switch (a[4]) {
+    case 0:
+        if ((a[3] == 4 && D_800BF8BC == 0xFF) || (a[8] = D_8014A1A4[a[3] * 2], D_800ED098 < a[8])) {
+            a[4] = 3;
+            break;
+        }
+        a[9] = a[8];
+        a[4]++;
+        base = D_800ECFA0;
+        a[0xD] = 0;
+        a[0xB] = 0;
+        src = D_8014A190[a[3]];
+        tbl = (s32 *)(base + 4);
+        for (i = 0; i < a[8]; i++) {
+            PT_893e(i) = func_8007AAE8();
+            H_f12c(PT_893e(i), 6) = *src++;
+            H_f12c(PT_893e(i), 0) = *src++;
+            H_f12c(PT_893e(i), 2) = *src++;
+            H_f12c(PT_893e(i), 4) = *src++;
+            H_f12c(PT_893e(i), 8) = *src++;
+            H_f12c(PT_893e(i), 0xA) = *src++;
+            H_f12c(PT_893e(i), 0xC) = *src++;
+            W_d1fb(PT_893e(i), 0x40) = (s32)(base + tbl[*src++]);
+        }
+        H_f12c(a, 0x54) = 0;
+        H_f12c(a, 0x58) = 0;
+        switch (a[3]) {
+        case 0:
+            H_f12c(a, 0x56) = 0;
+            a[0x46] = 1;
+            a[0xBF] = 1;
+            for (i = 0; i < a[8]; i++) {
+                PT_893e(0)[0x3F] = 0;
+            }
+            break;
+        case 1:
+            H_f12c(a, 0x56) = 0x820;
+            a[0x46] = 1;
+            a[0xBF] = 1;
+            for (i = 0; i < a[8]; i++) {
+                PT_893e(0)[0x3F] = 0;
+            }
+            break;
+        case 2:
+            H_f12c(a, 0x56) = -0x600;
+            a[0x46] = 1;
+            a[0xBF] = 1;
+            for (i = 0; i < a[8]; i++) {
+                PT_893e(0)[0x3F] = 0;
+            }
+            break;
+        case 3:
+            H_f12c(a, 0x56) = -0x600;
+            H_f12c(a, 0x42) = 0;
+            if (D_800BF8BC == 0xFF) {
+                for (i = 0; i < 4; i++) {
+                    n = D_800ED098;
+                    p = D_800E7E74;
+                    q = (u8 *)W_d1fb(a + ((i + 8) << 2), 0xC0);
+                    D_800ED098 = n + 1;
+                    D_800E7E74 = p - 1;
+                    p[-1] = q;
+                }
+                a[9] -= 4;
+                a[8] -= 4;
+            }
+            break;
+        case 4:
+            D_1F800218 = a;
+            H_f12c(a, 0x56) = -0x600;
+            a[0xB] = 3;
+            H_f12c(a, 0x60) = 0xD;
+            H_f12c(a, 0x62) = 0x34B7;
+            H_f12c(a, 0x64) = -0x6FB0;
+            H_f12c(a, 0x66) = -0x6FA8;
+            H_f12c(a, 0x68) = -0x68B0;
+            H_f12c(a, 0x6A) = -0x68A8;
+            H_f12c(a, 0x6C) = 0x28;
+            H_f12c(a, 0x6E) = 0x28;
+            H_f12c(a, 0x70) = 0;
+            break;
+        }
+        break;
+    case 1:
+        switch (a[3]) {
+        case 0:
+            f_UpdateA00InteriorTransitionActor(a, PT_893e(1));
+            func_800517F8(a);
+            break;
+        case 1:
+            f_UpdateA00InteriorTransitionActor(a, PT_893e(1));
+            func_800517F8(a);
+            break;
+        case 2:
+            if (D_1F800162 < -0xDDE) {
+                a[0xBF] = 0;
+            } else {
+                a[0xBF] = 1;
+            }
+            f_UpdateA00InteriorTransitionActor(a, PT_893e(1));
+            f_AnimateWindmillCollapseFinale(a);
+            func_800517F8(a);
+            break;
+        case 3:
+            f_AnimateWindmillCollapseOpening(a);
+            func_80051C8C(a);
+            {
+                register s32 f __asm__("$2");
+                IeB8 v;
+
+f = D_1F80017C_0fe7;
+ do { v = D_80109C70; } while (0);
+ if (!(f & 3)) {
+                    func_80081218(&v, D_80149EE4 + H_f12c(a, 0x42) * 0x20);
+                    if (++H_f12c(a, 0x42) >= 3) {
+                        H_f12c(a, 0x42) = 0;
+                    }
+                }
+            }
+            break;
+        case 4:
+            f_AnimateWindmillCollapseMainSequence(a);
+            func_80051C8C(a);
+            break;
+        }
+        a[1] = 1;
+        break;
+    case 2:
+        break;
+    case 3:
+        func_8007A624(a);
+        break;
+    }
+}
 
 u8 *f_SpawnA00InteriorSceneEffectChild(u8 *a, s32 b, s32 i) {
     u8 *p = func_8003116C(D_8014A240[i], b, -0x64);
