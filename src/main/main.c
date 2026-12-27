@@ -13547,7 +13547,54 @@ void f_DrawAreaTransitionRotatingFramebufferTiles(void)
     D_800BF544_37fb = q + sizeof(DrMode_E264);
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_DrawAreaTransitionGradientScanlines);
+extern u16 D_1F800198;
+
+void f_DrawAreaTransitionGradientScanlines(void)
+{
+    u8 *p = D_800BF544_37fb;
+    u8 *q = p;
+    s32 i;
+    s32 seed;
+    u32 x;
+    s32 t;
+    s32 c0, c1;
+    u32 *ot;
+
+    i = 0;
+    seed = 0xFEDCBA97;
+    for (; i < 0xFF; i++) {
+        x = ((seed >> 16) + D_1F800198 * 16) & 0x3FF;
+        t = x * 15; x = (s32)(t << 6) >> 10;
+        t = D_1F80008C_f832;
+        c0 = (t >> 2) + 0x40;
+        c1 = (t >> 2) + 0x78;
+        x -= 0x140;
+        if (c0 > 0xFF) c0 = 0xFF;
+        __asm__(""); /* one more insn in c0's life: global alloc then ranks the packet pointer first */
+        if (c1 > 0xFF) c1 = 0xFF;
+        *(u32 *)(q + 0xC) = c0 | (c1 << 8) | 0xFF0000;
+        *(s16 *)(q + 8) = x - 0x140;
+        *(s16 *)(q + 0x18) = x + 0x140;
+        q[3] = 7;
+        *(u32 *)(q + 4) = 0xFFFFFF;
+        *(u32 *)(q + 0x14) = 0xFFFFFF;
+        *(s16 *)(q + 0x1A) = i;
+        *(s16 *)(q + 0x12) = i;
+        *(s16 *)(q + 0xA) = i;
+        *(s16 *)(q + 0x10) = x;
+        q[7] = 0x58;
+        *(u32 *)(q + 0x1C) = 0x55555555;
+        q[0x17] = 0;
+        q += 0x20;
+        seed += seed >> 2;
+        ot = g_RenderOrderingTables;
+        *(u32 *)p = (*(u32 *)p & 0xFF000000) | (ot[0x7FF] & 0xFFFFFF);
+        ot[0x7FF] = (ot[0x7FF] & 0xFF000000) | ((u32)p & 0xFFFFFF);
+        p += 0x20;
+    }
+    D_800BF544_37fb = p;
+    D_1F80008C_f832 = (D_1F80008C_f832 + ((0x40 - D_1F80008C_f832) >> 5)) & 0xFF;
+}
 
 extern u32 *D_800BF544_5fe3;
 typedef struct { unsigned addr : 24; unsigned len : 8; } PTag_F264;
@@ -16929,7 +16976,6 @@ s32 f_TurnTombaTowardScriptActor(u8 *p)
 
 typedef struct { u8 pad[0x56]; s16 h56; } ScwW;
 extern u16 D_801FE070;
-extern u16 D_1F800198;
 extern ScwW *D_1F800138_0205;
 void f_StartCooperativeWorker(void (*entry)(), u8 b, u8 c, s32 mode)
 {
