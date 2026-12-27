@@ -1132,7 +1132,206 @@ void func_8010CD84(u8 *a, u8 *b)
 
 INCLUDE_ASM("asm/a08/nonmatchings/a08", func_8010CED8);
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_8010D334);
+typedef struct { u8 pad[0x17E]; u16 f17E; } TS;
+#define UH(p, o) (*(u16 *)((u8 *)(p) + (o)))
+extern s32 func_80083E80();
+extern s32 func_80083F50();
+extern s32 func_80022F04();
+extern s32 func_8001F830();
+#define PUSH(ang) \
+    { \
+        s32 px = (func_80083F50(ang) * (H(a, 0x80) + H(b, 0x80))) >> 12; \
+        s32 pz = func_80083E80(ang) * (H(a, 0x80) + H(b, 0x80)); \
+        H(a, 0x2E) = UH(b, 0x2E) + px; \
+        H(a, 0x36) = UH(b, 0x36) - (pz >> 12); \
+    }
+#define LIFTTAIL(top, max, tail) \
+    { \
+        s32 t = (top); \
+        s32 cur; \
+        s32 d; \
+        s32 y = H(a, 0x32); \
+        cur = UH(a, 0x32); \
+        if (y < (s16)t) { \
+            d = t - cur; \
+            t = d; \
+            d <<= 16; d >>= 16; \
+            if (d > (max)) { \
+                t = (max); \
+            } \
+            H(a, 0x32) = cur + t; \
+            d = 0; \
+            D_1F800253 = 4; \
+            if (a[0x145] == 1) { \
+                tail; \
+            } \
+        } \
+    }
+
+void func_8010D334(u8 *a, u8 *b)
+{
+    s16 dx, dz;
+    s32 dy;
+    s32 va, vb;
+    s32 k;
+
+    switch (b[3]) {
+    case 0:
+    case 5:
+        if (D_800BF873 != 0) {
+            func_8001EC3C(a, b);
+        }
+        break;
+    case 1:
+        if (D_800BF873 != 0) {
+            break;
+        }
+        dx = UH(a, 0x2E) - UH(b, 0x2E);
+        dz = UH(a, 0x36) - UH(b, 0x36);
+        if ((func_80084080(dx * dx + dz * dz) & 0xFFFF) > H(a, 0x80) + H(b, 0x80)) {
+            break;
+        }
+        dy = UH(a, 0x32) - UH(b, 0x32);
+        if (UH(a, 0x17E) & 0x100) {
+            dy += UH(a, 0x84) + UH(b, 0x84);
+            if ((dy & 0xFFFF) > H(a, 0x86) + H(b, 0x84)) {
+                break;
+            }
+        } else {
+            dy += UH(a, 0x84) + UH(b, 0x84);
+            if ((dy & 0xFFFF) > H(a, 0x86) + H(b, 0x86)) {
+                break;
+            }
+        }
+        D_1F80009C = func_80085690(-dz, dx);
+        if (!(((TS *)a)->f17E & 0x100)) {
+            if (!(a[0] & 4)) {
+                PUSH(D_1F80009C);
+            }
+            if (D_1F800137 != 0) {
+                break;
+            }
+            if (a[0] & 6) {
+                break;
+            }
+            k = D_1F80009C;
+            a[4] = 2;
+            a[5] = 2;
+            a[0] = 3;
+            a[6] = 0;
+            H(a, 0x172) = 0x78;
+            k >>= 4;
+            a[0x2B] = k;
+        } else {
+            if (a[0x164] != 0) {
+                break;
+            }
+            H(a, 0x44) = H(a, 0x44) >> 1;
+            LIFTTAIL(UH(b, 0x32) + (UH(a, 0x86) - UH(a, 0x84)), 6, H(a, 0x4A) += 0x200);
+        }
+        break;
+    case 2:
+        if (D_800BF873 != 0) {
+            break;
+        }
+        if (a[0x181] != 0) {
+            break;
+        }
+        if (func_80022F04(a, b) == 0) {
+            break;
+        }
+        a[0x5F] = 2;
+        PUSH(H(a, 0x140) + 0x800);
+        if (!(UH(a, 0x17E) & 0x100)) {
+            if (D_1F800137 != 0) {
+                break;
+            }
+            if (a[0] & 6) {
+                break;
+            }
+            k = D_1F80009C;
+            a[0] = 3;
+            a[4] = 2;
+            a[5] = 2;
+            a[6] = 0;
+            H(a, 0x172) = 0x78;
+            k >>= 4;
+            a[0x2B] = k;
+        } else {
+            LIFTTAIL(UH(b, 0x32) + (UH(a, 0x86) - UH(a, 0x84)) + (UH(b, 0x86) - UH(b, 0x84)), 0x10, H(a, 0x4A) = 0);
+        }
+        break;
+    case 3:
+        if (D_800BF873 != 0) {
+            break;
+        }
+        if (a[0x181] != 0) {
+            break;
+        }
+        if (func_8001F830(a, b) == 0) {
+            break;
+        }
+        if (UH(a, 0x17E) & 0x100) {
+            if (a[0x164] != 0) {
+                break;
+            }
+            H(a, 0x44) = H(a, 0x44) >> 1;
+            LIFTTAIL(UH(b, 0x32) + (UH(a, 0x86) - UH(a, 0x84)) + (UH(b, 0x86) - UH(b, 0x84)), 0x10, H(a, 0x4A) = 0);
+        } else {
+            if (D_1F800137 != 0) {
+                break;
+            }
+            if (a[0] & 6) {
+                break;
+            }
+            k = D_1F80009C;
+            a[4] = 2;
+            a[5] = 2;
+            a[0] = 3;
+            a[6] = 0;
+            H(a, 0x172) = 0x78;
+            k >>= 4;
+            a[0x2B] = k;
+        }
+        break;
+    case 4:
+        if (D_800BF873 != 0) {
+            break;
+        }
+        if (a[0x181] != 0) {
+            break;
+        }
+        if (func_80022F04(a, b) == 0) {
+            break;
+        }
+        if (!(UH(a, 0x17E) & 0x100)) {
+            if (!(a[0] & 4)) {
+                PUSH(D_1F80009C);
+            }
+            if (D_1F800137 != 0) {
+                break;
+            }
+            if (a[0] & 6) {
+                break;
+            }
+            k = D_1F80009C;
+            a[4] = 2;
+            a[5] = 2;
+            a[0] = 3;
+            a[6] = 0;
+            H(a, 0x172) = 0x78;
+            k >>= 4;
+            a[0x2B] = k;
+        } else {
+            if (a[0x164] != 0) {
+                break;
+            }
+            H(a, 0x44) = H(a, 0x44) >> 1;
+            LIFTTAIL(UH(b, 0x32) + (UH(a, 0x86) - UH(a, 0x84)) + (UH(b, 0x86) - UH(b, 0x84)), 6, H(a, 0x4A) += 0x200);
+        }
+        break;
+    }
+}
 
 #define HU(p,o) (*(u16 *)((u8 *)(p) + (o)))
 #define W_bd21(p,o) (*(s32 *)((u8 *)(p) + (o)))
