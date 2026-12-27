@@ -3,6 +3,17 @@
 Update this file whenever something lands or a task is decided. Newest first.
 The step-by-step plan is docs/ROADMAP.md (tick its boxes as steps land).
 
+## 2026-12-27: fifty-first round (1 Fable agent)
+
+8 functions (~7.6 KB): main func_8006DCF4, a00 f_HandleA00InteriorSceneEffectActor, a04 func_801129C0, a05
+func_801316C4 and func_801274F8, a07 func_80110A30, a08 func_8010D334 and func_8010CED8. 6850 / 7010 functions, 95.6 %
+of the bytes; clean full build 29 / 29 twice, all 8 commits link; port 200 frames OK and 6000 frames `--no-kuseg`
+with only the allowed sites. One Fable agent gave about twice the bytes of five Opus agents in round 50. Seven of the
+eight need a register binding or an empty asm (kept interpreted by the port). Near misses (order only): a0c
+func_8011353C 2, a06 func_8010CE50 2, func_801402B0 2, a08 func_80116F70 2, a00 f_AdvanceFeedChicksActorSpline 3, crd
+func_8018D418 1 short, main f_DrawAreaTransitionGradientScanlines 4, a06 func_80122EA0 4. Recipes: AGENTS.md "Round 51
+forms".
+
 ## 2026-12-25 (8): slow motion at 4x on a phone, the log as a .txt
 
 First report from a real phone: 4x internal resolution was too slow. Now drawn by several threads in the wasm build, and the resolution / 60 fps go down by themselves when

@@ -4152,7 +4152,6 @@ void func_801127EC(u8 *a)
 }
 
 extern u8 D_80140360[];
-
 void func_801129C0(u8 *a, s32 f)
 {
     register s32 k __asm__("$4");

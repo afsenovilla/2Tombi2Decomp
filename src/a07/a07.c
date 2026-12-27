@@ -2861,7 +2861,6 @@ static inline s32 e3d8_probe(s32 *pos, u8 *a) {
     v[2] = 0;
     return func_8012F1BC(pos, v, 0);
 }
-
 void func_80110A30(u8 *a) {
     s16 *v;
     s32 c;

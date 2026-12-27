@@ -1686,3 +1686,25 @@ outputs or a register binding interpreted, and the port check stayed clean.
 - Pitfalls: an old scratch calling an undefined macro (`ABS`) compiles as `jal ABS` and its score means nothing;
   regswap rewrites can change behaviour (a03 tr26.regswap.c reads a stale ot[4]; "reuse row for col"): check them;
   `do { } while (0)` around statements of a0k's fog macro blows the function up.
+
+## Round 51 forms (2026-12-27)
+
+One Fable agent: 8 functions (~7.6 KB), 95.3 -> 95.6 % (round 50, five Opus agents: 9 functions, ~3.7 KB).
+- cse keeps the register that outlives the block: after `if (r == ang)` or a copy `t = d` it substitutes one for the
+  other, and the winner is the pseudo whose life leaves the extended basic block and ends later (`make_regs_eqv`).
+  Make a variable win with a dead set outside the block: `s32 ang = 0;` at the top (a07 func_80110A30) or `d = 0;`
+  after the other's last use (a08 func_8010D334); flow deletes it, no code is added.
+- `move a0,v1; ...; addiu a0,a0,K`: `s32 q = ang; __asm__("" : "+r"(q)); f(q + K);` with the dead init above.
+- A 16-bit clamp `subu v0,a,b; move t,v0; sll; sra`: `d = t - cur; t = d; d <<= 16; d >>= 16; if (d > max) t = max;`
+  (the `(s16)d` cast reads the copy); needs the dead `d = 0;` or a `$2` binding on the copy (main func_8006DCF4).
+- `sltu v1,v1,v0` with v1 known zero: `n = 0; if (c) n = (u32)n < a[0x147];`.
+- An order-only miss can be a register conflict: sched2 cannot hoist a load past `li v0,1; sb v0` when the load
+  also targets v0. Bind the constant where retail has it (`register s32 one __asm__("$3") = 1;`, a05 func_801274F8),
+  with permlines `--exhaustive` if needed (a05 func_801316C4: 2 words over all 359 orders unbound).
+- local-alloc ties `t = k + m` to the operand dying there; when retail has three registers split it (`m = n << 1;
+  t = k + m;`) and bind the one that still ties (a04 func_801129C0: `k` in `$4`). A `(u16)(a + b)` sum in the wrong
+  register: `{ register s32 s __asm__("$4"); s = (u16)(dy + hh); ... }` (a08 func_8010CED8).
+- Diagnosis: cpp + cc1 `-dj -ds -dc -df -dl -dg -dS` under the file's set-up; read `.cse` and `.sched` for one block
+  (a tools/ command that prints one block's insns per pass is the tool idea of this round).
+- Pitfall: a scratch prototype that clashes with the target's own earlier declaration makes install_c fail
+  ("conflicting types"): drop it.

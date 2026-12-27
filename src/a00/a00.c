@@ -16599,7 +16599,6 @@ extern u8 *D_800ECFA0;
 extern s16 *D_8014A190[];
 extern IeB8 D_80109C70;
 extern u8 D_80149EE4[];
-
 void f_HandleA00InteriorSceneEffectActor(u8 *a)
 {
     s32 i;

@@ -14733,7 +14733,6 @@ void f_UpdateAquaticPlantActor(u8 *a) {
 }
 
 typedef struct { u8 f0, f1, f2, f3, f4; } TA;
-
 void func_801274F8(u8 *a) {
     s32 x, y; u8 st;
     if (D_800BFE56 & 0x20) {
@@ -19703,7 +19702,6 @@ void func_80131520(PartsOwner *a, s32 b)
 }
 
 #define C_c2b3(p, o) (*(u8 **)((u8 *)(p) + (o)))
-
 void func_801316C4(u8 *a) {
     register s32 one __asm__("$4"); u8 t;
     switch (a[5]) {

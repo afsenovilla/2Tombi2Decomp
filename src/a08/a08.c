@@ -1137,7 +1137,6 @@ extern void func_80022C78();
 extern s32 func_80077768();
 extern s32 func_80074590();
 extern s32 func_800538E0();
-
 void func_8010CED8(u8 *a, u8 *b)
 {
     s16 dx, dz, dy, oy, hh, pen, ady;
@@ -1297,7 +1296,6 @@ extern s32 func_8001F830();
             } \
         } \
     }
-
 void func_8010D334(u8 *a, u8 *b)
 {
     s16 dx, dz;
