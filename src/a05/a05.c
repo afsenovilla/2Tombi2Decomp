@@ -19662,7 +19662,38 @@ void func_80131520(PartsOwner *a, s32 b)
     }
 }
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_801316C4);
+#define C_c2b3(p, o) (*(u8 **)((u8 *)(p) + (o)))
+
+void func_801316C4(u8 *a) {
+    register s32 one __asm__("$4"); u8 t;
+    switch (a[5]) {
+    case 0:
+        one = 1;
+        H(a, 0x40) = 0x20;
+        a[5] = one;
+        H(a, 0x4A) = -0x3000;
+        t = a[0x5E];
+        if (t == 0) { H(a, 0x50) = 0x380; } else { H(a, 0x50) = 0x480; }
+        H(a, 0x48) = 0x10;
+        break;
+    case 1:
+        W(a, 0x30) += H(a, 0x4A) << 8;
+        UH(a, 0x4A) += UH(a, 0x50);
+        UH(C_c2b3(a, 0xC0), 4) -= UH(a, 0x48);
+        UH(C_c2b3(a, 0xC0), 0xC) += 0x40;
+        UH(C_c2b3(a, 0xC8), 4) += UH(a, 0x48);
+        UH(C_c2b3(a, 0xC8), 0xC) -= 0x40;
+        UH(C_c2b3(a, 0xC4), 0xA) -= 0x20;
+        UH(C_c2b3(a, 0xC4), 0xC) -= 0x40;
+        H(a, 0x40)--;
+        if (H(a, 0x40) == -1) {
+            a[4] = 3;
+        }
+        break;
+    }
+    func_800518FC(a);
+    a[1] = 1;
+}
 
 typedef struct {
     u8 pad0[4];
