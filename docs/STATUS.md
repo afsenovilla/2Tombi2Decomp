@@ -3,6 +3,13 @@
 Update this file whenever something lands or a task is decided. Newest first.
 The step-by-step plan is docs/ROADMAP.md (tick its boxes as steps land).
 
+## 2026-12-27 (2): fifty-second round (1 Fable agent, cut by the weekly Fable limit)
+
+3 functions: a0c func_8011353C, a06 func_801402B0, main f_DrawAreaTransitionGradientScanlines (round 51's 2 / 2 / 4
+word near misses). The agent stopped early on the account's Fable limit (resets 2026-12-28 15:00 UTC). 6853 / 7010
+functions, 95.6 % of the bytes; clean full build 29 / 29 twice, all 3 commits link; port 200 frames OK and 6000
+frames `--no-kuseg` with only the allowed sites. Its scratches are in /tmp/r52/a/. Recipes: AGENTS.md "Round 52 forms".
+
 ## 2026-12-27: fifty-first round (1 Fable agent)
 
 8 functions (~7.6 KB): main func_8006DCF4, a00 f_HandleA00InteriorSceneEffectActor, a04 func_801129C0, a05

@@ -25750,7 +25750,6 @@ void func_801401D8(u8 *a) {
 
 typedef struct { u8 b[4]; } B4;
 extern B4 D_8010A480;
-
 void func_801402B0(u8 *a)
 {
     B4 c = D_8010A480;

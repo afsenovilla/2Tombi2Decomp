@@ -1708,3 +1708,12 @@ One Fable agent: 8 functions (~7.6 KB), 95.3 -> 95.6 % (round 50, five Opus agen
   (a tools/ command that prints one block's insns per pass is the tool idea of this round).
 - Pitfall: a scratch prototype that clashes with the target's own earlier declaration makes install_c fail
   ("conflicting types"): drop it.
+
+## Round 52 forms (2026-12-27)
+
+One Fable agent, stopped by the weekly Fable limit after 3 functions (round 51's closest near misses).
+- Volatile pointer locals to the globals (`volatile s32 *p = &D_8011C6F0;`) plus a register binding and an empty asm
+  copy `__asm__("" : "=r"(h) : "0"(t));` fixed a0c func_8011353C's lui-before-move order.
+- Register bindings of three temporaries (`$7`, `$4`, `$6`) fixed a06 func_801402B0's order-only miss.
+- One empty `__asm__("");` adds an insn to a pseudo's life, so global alloc ranks the other pseudo (the packet
+  pointer) first (main f_DrawAreaTransitionGradientScanlines).

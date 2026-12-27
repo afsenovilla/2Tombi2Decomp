@@ -13548,7 +13548,6 @@ void f_DrawAreaTransitionRotatingFramebufferTiles(void)
 }
 
 extern u16 D_1F800198;
-
 void f_DrawAreaTransitionGradientScanlines(void)
 {
     u8 *p = D_800BF544_37fb;

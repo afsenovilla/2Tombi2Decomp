@@ -70,7 +70,7 @@ Discs: docs/DISCS.md. Plan and numbers: docs/PLAN.md. **Step-by-step roadmap: do
   The library compiler also hoists more loop invariants around loops with calls (a `loop_has_call` patch of cc1
   reproduces it per file: `// CC gcc-2.7.2-loop4`, `gcc-2.8.1-loop2`, `gcc-2.8.1-nocse-loop2`, made and sha1
   checked by tools/setup_native.sh; AGENTS.md "Compilers" item 5).
-- What is left (2026-12-27, 6850 / 7010 functions, 95.6 % of the bytes): mostly actor state machines (the NPC ones of
+- What is left (2026-12-27, 6853 / 7010 functions, 95.6 % of the bytes): mostly actor state machines (the NPC ones of
   one skeleton are nearly done: `tools/npcsm.py --list`; AGENTS.md "Round 10 / 11 forms") and dispatchers built from matched handlers (AGENTS.md
   "Order of work" item 3), the big areas a00-a08 above all.
 - Agents' commits do not always link on their own (alias lines committed later): verify with a clean full build
@@ -244,7 +244,8 @@ Discs: docs/DISCS.md. Plan and numbers: docs/PLAN.md. **Step-by-step roadmap: do
   functions, 94.8 %: AGENTS.md "Round 47 forms". Round 48: 8 functions, 95.0 % (pause-menu tabs): AGENTS.md "Round 48 forms". Round 49
   (five Opus agents, the user's one-round trial): 7 functions, 95.2 %: AGENTS.md "Round 49 forms". Round 50 (five Opus agents
   again): 9 functions, 95.3 %, register / empty asm forms: AGENTS.md "Round 50 forms". Round 51 (one Fable
-  agent): 8 functions, ~7.6 KB, 95.6 %; cse / dead-set recipes: AGENTS.md "Round 51 forms".
+  agent): 8 functions, ~7.6 KB, 95.6 %; cse / dead-set recipes: AGENTS.md "Round 51 forms". Round 52: one Fable agent cut
+  by the weekly Fable limit, 3 functions: AGENTS.md "Round 52 forms".
 - `python3 -I tools/import_ghidra.py DUMPDIR [--write] [--conflicts F] [--header include/t2research.h] [--comments
   docs/ghidra_comments.tsv]` (2026-12-02): names (`// ghidra`, old `D_` kept as aliases), structs and comments of
   the research Ghidra database (Tramontane, RiSNFoX and team, used with permission; dump by tools/ghidra/*.java;

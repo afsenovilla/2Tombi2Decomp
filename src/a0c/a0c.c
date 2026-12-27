@@ -4511,7 +4511,6 @@ void func_80113020(u8 *a)
 }
 
 extern s32 D_8011C6F0;
-
 void func_8011353C(u8 *a)
 {
     s16 w[4];
