@@ -37742,7 +37742,77 @@ void func_8006DC38(u8 *a)
     a[0x66] |= 1;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", func_8006DCF4);
+void func_8006DCF4(u8 *a) {
+    u8 *g;
+    u8 *c;
+    u8 *p;
+    s32 v;
+    s32 d;
+    u16 a26, c12;
+    u8 *c2;
+    s32 t;
+
+    if (!(a[0x74] & 4)) {
+        g = src_InventoryEquippedWeapon;
+        if (g[0x61] == 0 || (g[0x61] & 1)) {
+            switch (g[0x164]) {
+            case 0:
+            case 4:
+                v = 0x140;
+                if (g[0x145] != 0) {
+                    v = *(u16 *)(g + 0x4A);
+                    if (*(s16 *)(g + 0x4A) < 0) v = -v;
+                    if (g[0x165] != 0) v -= 0x4000;
+                    else v -= 0x3A80;
+                    v = 0x140 - ((s16)v >> 5);
+                }
+                break;
+            case 1:
+            case 11:
+                p = *(u8 **)(g + 0x158);
+                if (p[0xC] != 4) goto c3;
+                v = p[2];
+                if (v == 0) goto c3;
+                v = 0x44C;
+                break;
+            case 9:
+                v = -0x140;
+                break;
+            case 3:
+            c3:
+                v = 0x2BC;
+                break;
+            case 12:
+                { register s32 r __asm__("$2"); t = *(u16 *)(g + 0x32) - D_1F800202_a80; r = t; t <<= 16; t >>= 16; if (t > 0x1F4) r = 0x1F4; v = r; }
+                break;
+            default:
+                return;
+            }
+        } else {
+            v = 0x300;
+        }
+        c = D_1F8000D0_b839;
+        a26 = *(u16 *)(a + 0x26);
+        c12 = *(u16 *)(c + 0x12);
+        d = *(u16 *)(c + 6) + v - a26 - c12;
+        if ((u16)(d + 0xA) >= 0x15) {
+            *(s32 *)(c + 4) -= (d << 16) >> 3;
+        } else {
+            *(u16 *)(c + 6) = a26 + (c12 - v);
+            a[0x66] |= 2;
+        }
+        if (a[0x74] & 2) {
+            c2 = D_1F8000D0_b839;
+            if (*(s16 *)(a + 0x4A) <= *(s16 *)(c2 + 6)) *(u16 *)(c2 + 6) = *(u16 *)(a + 0x4A);
+            else return;
+        } else if (a[0x74] & 8) {
+            c2 = D_1F8000D0_b839;
+            if (*(s16 *)(a + 0x4A) >= *(s16 *)(c2 + 6)) *(u16 *)(c2 + 6) = *(u16 *)(a + 0x4A);
+            else return;
+        } else return;
+    }
+    a[0x66] |= 2;
+}
 
 void func_8006DEF0(u8 *a)
 {
