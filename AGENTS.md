@@ -1957,3 +1957,26 @@ Two Fable agents (~150 tool calls each): 13 library functions, ~8.5 KB, 97.6 -> 
   (needs a main.yaml split).
 - Tool ideas: `-fno-schedule-insns` in libsweep / libnear / pzsweep and an all-set-ups score; a sonyret thread rule per
   branch for a `beq` whose target is the `j ret; li v0,K` block (boot func_800123B0).
+
+## Round 62 forms (2026-12-28)
+
+Two Fable agents (one cut by the 5-hour limit): 8 library functions, ~5.6 KB, 97.9 -> 98.1 %.
+- Opaque tied copy: `__asm__("" : "=r"(copy) : "0"(orig));` makes a second pseudo that cse and local / global alloc
+  cannot merge (only a `move`): retail keeping a parameter in its register for some uses and a copy for others
+  (_SsContNrpn2). With `"0"(&GLOBAL.field)` it keeps `la reg` for two stores where 2.7.2 folds the constant pointer
+  (_SsVmPBVoice); an extra `"r"(t)` input orders a load before it. Bind the copy with `register short x __asm__("$6");`
+  when it must sit in one register (_SsSndTempo).
+- An empty asm reading `$4` after a call ends a0's life where Sony's delay-slot liveness follows both branch arms
+  (func_800876A0). Single exit through a v0 variable plus inverted flag tests lets jump's if-conversion and
+  cross-jumping give Sony's threaded returns without a sonyret rule (boot func_800123B0).
+- gcc 2.7.2 global alloc is directional: a pseudo respects another's preferred register only if born while that one
+  was live (prio.py does not model it). Signed magic division: 2.7.2 `mult; sra sign; mfhi; addu`, 2.8.1 `mult; mfhi;
+  addu; sra; sra sign`.
+- `*(array + i)` under 2.8.1 -mno-split-addresses gives the symbol its own `la`, hoisted and strength-reduced into a
+  walking pointer (_SsVmFlush). An unsigned 16-bit value used with no `andi` / `sll 16`: copy it once into an int-wide
+  local (SsUtKeyOnV).
+- Psy-Q 4.4 vs psy-q-decomp VERSION 43: _SsVabOpenHeadWithMode clears D_80105CF0 after the magic and rounds `(size +
+  63) & ~63`; SsUtKeyOnV stores `_svm_voice[v].unk36 = _svm_cur.volume` before _SsVmDoAllocate.
+- An empty asm as the first statement of an `else if` arm keeps the branch slot's nop. Raising strength_reduce's
+  threshold (0xE1595) changes nothing: the -fp scan_loop patch is enough. psy-q-decomp seqread.c does not compile
+  against our SeqStruct: rewrite those bodies with our field names.

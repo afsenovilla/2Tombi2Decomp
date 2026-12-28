@@ -3,6 +3,16 @@
 Update this file whenever something lands or a task is decided. Newest first.
 The step-by-step plan is docs/ROADMAP.md (tick its boxes as steps land).
 
+## 2026-12-28 (10): sixty-second round (two Fable agents; agent b cut by the 5-hour limit)
+
+8 library functions, ~5.6 KB (6965 -> 6973 / 7010, 98.1 % of the bytes): libsnd _SsContNrpn2, _SsSndTempo,
+_SsVmPBVoice, _SsVmFlush, _SsVabOpenHeadWithMode, SsUtKeyOnV; libpad func_800876A0; region boot func_800123B0 (the
+last two from agent b, stopped by the account's 5-hour limit without a report). Clean full build 29 / 29 twice, all
+8 commits link; port 200 frames OK and 6000 frames `--no-kuseg` with only the allowed sites. Near misses
+(/tmp/r62/a): _SsVmSetSeqVol 33 (sv1.c, gcc-2.8.1-nocse-fp -fsigned-char), _SsVmSetVol 9 short (vm_vol_43.c),
+_SpuSetAnyVoice, _SsVmKeyOn, _SsInitSoundSeq. Not started: SpuSetVoiceAttr, _SsGetSeqData, _SsContDataEntry (seqread.c
+needs our SeqStruct names). Recipes: AGENTS.md "Round 62 forms".
+
 ## 2026-12-28 (9): sixty-first round (two Fable agents, ~150 tool calls each)
 
 13 library functions, ~8.5 KB (6952 -> 6965 / 7010, 97.9 % of the bytes): libpad _padInitSioMode, libgpu PutDispEnv
