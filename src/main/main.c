@@ -7369,7 +7369,69 @@ void func_800300D8(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", func_80030264);
+extern u8 D_8009F428[];
+extern u8 D_8009F620[];
+
+void func_80030264(u8 *a0)
+{
+    u8 *a = a0;
+    s32 *z = (s32 *)D_1F800090_81f3;
+    s32 n = *(s16 *)(a + 0x50);
+
+    if (a[4] == 1) {
+        s16 pos[4];
+
+        if (n < 0) {
+            n = 0;
+        }
+        pos[0] = *(u16 *)(a + 0x2C);
+        pos[2] = *(u16 *)(a + 0x30);
+        pos[1] = *(u16 *)(a + 0x2E) - n * 10;
+        gte_ldfcdir(0, 0, 0);
+        *z = 0;
+        SetRT_C138(pos, D_800A1CD4, (s16 *)(a + 0x48));
+        f_DrawPackedGouraudQuadStream(D_8009F428, 0, *(s16 *)(a + 0x32), 0);
+    } else {
+        s16 pos[4];
+        s16 rot[4];
+        s32 seed = 0x12D687;
+        s32 i;
+        s32 ang, a1, a2, r, y, x, zz;
+
+        gte_ldfcdir(0, 0, 0);
+        *z = 0;
+        for (i = 0; i < 10; i++) {
+            ang = seed + n;
+            seed = seed * 5 + 1;
+            a1 = seed & 0xFFF;
+            seed = seed * 5 + 1;
+            a2 = seed & 0xFFF;
+            seed = seed * 5 + 1;
+            r = (seed & 0x1FF) - 0x100;
+            seed = seed * 5 + 1;
+            if (r < 0) {
+                r -= 0x40;
+            } else {
+                r += 0x40;
+            }
+            r = (r * n) >> 9;
+            y = (rsin(a1) * r) >> 12;
+            r = (rcos(a1) * r) >> 12;
+            x = (r * rsin(a2)) >> 12;
+            zz = (r * rcos(a2)) >> 12;
+            pos[0] = *(u16 *)(a + 0x2C) + x;
+            __asm__("" : "+r"(y) : "r"(x));
+            y -= i * 0x14;
+            pos[1] = *(u16 *)(a + 0x2E) + y;
+            pos[2] = *(u16 *)(a + 0x30) + zz;
+            rot[1] = ang << 1;
+            rot[0] = ang;
+            rot[2] = ang >> 2;
+            SetRT_C138(pos, D_800A1CD4, rot);
+            f_DrawPackedGouraudQuadStream(D_8009F620, 0, *(s16 *)(a + 0x32), 0);
+        }
+    }
+}
 
 void f_ResolveEffectByteStreamPayload(void *arg0);
 void func_800308C0(u8 *a)
