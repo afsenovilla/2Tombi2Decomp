@@ -9997,7 +9997,73 @@ void f_UpdateFeedChicksActorEndpointTransit(u8 *a) {
     }
 }
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_AdvanceFeedChicksActorSpline);
+#define H_3360(p,o) (*(s16 *)((u8 *)(p) + (o)))
+#define U(p,o) (*(u16 *)((u8 *)(p) + (o)))
+#define W_bd21(p,o) (*(s32 *)((u8 *)(p) + (o)))
+
+s32 f_AdvanceFeedChicksActorSpline(u8 *a) {
+    s32 w[4];
+    s16 *p;
+    s16 *q;
+    s16 r;
+    s16 j;
+    s16 i;
+    s32 t;
+    s16 n;
+    s16 **tab = D_80149460_90c1;
+
+    n = 0x13;
+    r = 0;
+    p = tab[a[3]];
+    H_3360(a, 0x62) += H_3360(a, 0x64);
+    p += H_3360(a, 0x60) * 3;
+    if (H_3360(a, 0x62) >= 0x80) {
+        s32 lim = 0x130000; /* n << 16, loaded before the stores */
+        u16 c;
+
+        __asm__("" : "+r"(lim));
+        H_3360(a, 0x62) -= 0x80;
+        c = U(a, 0x60);
+        __asm__ volatile("");
+        r = p[1];
+        p += 3;
+        H_3360(a, 0x60) = c + 1;
+        if ((s32)(H_3360(a, 0x60) << 16) > lim) {
+            __asm__("" : : "r"(lim));
+            H_3360(a, 0x60) = 0;
+            p = tab[a[3]];
+        }
+        r -= p[1];
+    }
+    t = H_3360(a, 0x62);
+    w[0] = (-t * (t - 0x80) * (t - 0x100) >> 5) / 6;
+    w[1] = (t + 0x80) * (t - 0x80) * (t - 0x100) >> 6;
+    w[2] = -t * (t + 0x80) * (t - 0x100) >> 6;
+    w[3] = (t * (t + 0x80) * (t - 0x80) >> 5) / 6;
+    if (H_3360(a, 0x60) == 0) {
+        i = n;
+    } else {
+        i = H_3360(a, 0x60) - 1;
+    }
+    q = D_80149460_90c1[a[3]];
+    q += i * 3;
+    W_bd21(a, 0x2C) = w[0] * *q++;
+    W_bd21(a, 0x30) = w[0] * *q++;
+    W_bd21(a, 0x34) = w[0] * *q++;
+    for (j = 1; j < 4; j++) {
+        i++;
+        if (i > n) {
+            i = 0;
+            q = D_80149460_90c1[a[3]];
+        }
+        do {
+            W_bd21(a, 0x2C) += w[j] * *q++;
+        } while (0);
+        W_bd21(a, 0x30) += w[j] * *q++;
+        W_bd21(a, 0x34) += w[j] * *q++;
+    }
+    return r > 0 ? 1 : (r < 0 ? 2 : 0);
+}
 
 extern s16 D_1F8001A0;
 s32 f_ResolveFeedChicksActorFacingAngle(u8 *a, s16 mode);
