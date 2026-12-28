@@ -38293,7 +38293,162 @@ void f_ApproachCameraPositionAndRebuildView(void *arg0, M2C_UNK arg1) {
     f_RebuildCameraViewTransform(arg0);
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", func_8006E464);
+extern u16 D_1F8000EE_76bf;
+extern u8 D_1F8000D0_e464[];
+#define TAIL(ANG, DIST) \
+    { register s32 pr __asm__("$7") = rcos(ANG) * (DIST); register s32 q __asm__("$2") = pr >> 12; px = D_1F800160 + q; } \
+    { register s32 pr __asm__("$7") = rsin(ANG) * (DIST); register s32 q __asm__("$2") = pr >> 12; pz = D_1F800164 - q; } \
+    do { \
+    v = D_1F8000D0_e464; \
+    dz = U(D_1F8000D0_e464, 0xA); \
+    dx = U(v, 2); \
+    dz = pz - dz; \
+    } while (0); \
+    dz <<= 16; dz >>= 16; ndz = -dz; \
+    dx = px - dx; dx <<= 16; dx >>= 16; \
+    an = ratan2(ndz, dx); \
+    { s32 p1 = dx * dx; s32 p2 = dz * dz; register s32 q __asm__("$8"); q = p2; __asm__("" : "+r"(q)); r = SquareRoot0(p1 + q); } \
+    W_d1fb(v, 0) += (rcos(an) * r) >> 1; \
+    W_d1fb(v, 8) -= (rsin(an) * r) >> 1; \
+    if (r < 0x191) { \
+        c[0x66] |= 1; \
+    } \
+    __asm__("" : "+r"(v));
+
+void func_8006E464(u8 *c)
+{
+    u8 *g = src_InventoryEquippedWeapon;
+    u8 m;
+    s16 d;
+    s16 d2;
+    s32 off;
+    s16 t;
+    s32 x;
+    s16 ang;
+    s32 px, pz;
+    register s32 ndz __asm__("$4");
+    s32 vx, vz;
+    s32 dx, dz;
+    s16 an;
+    s16 r;
+    register u8 *v __asm__("$18");
+
+    if (c[0x76] != 0) {
+        return;
+    }
+    m = g[0x61];
+    if (m != 0 && (c[0x72] & 0x80)) {
+        return;
+    }
+    d = -D_1F8000EE_76bf;
+    d2 = d;
+    if (c[0x72] & 0x40) {
+#line 9000
+        TAIL(H_f12c(c, 0x8C), d)
+    } else if (m == 0 || (m & 1)) {
+        if (g[0x17A] != 0) {
+            off = 0;
+            d2 = d - 0x258;
+        } else if (c[0x72] & 2) {
+            if (c[0x72] & 1) {
+                goto neg;
+            }
+            goto pos;
+        } else {
+            switch (g[0x164]) {
+            case 0:
+            case 12:
+            plain:
+                if (H_f12c(g, 0x140) == H_f12c(g, 0x56)) {
+                    goto pos;
+                }
+                goto neg;
+            case 1:
+            case 9:
+            case 11:
+                if (W_d1fb(g, 0x158) == 0) {
+                    goto plain;
+                }
+                if (H_f12c(g, 0x140) == H_f12c(g, 0x56)) {
+                    goto neg;
+                }
+                goto pos;
+            case 3:
+                if (c[0x77] != 0) {
+                    goto plain;
+                }
+                if (src_CurrentArea[0] == 6) {
+                    goto plain;
+                }
+                if (H_f12c(g, 0x140) == H_f12c(g, 0x56)) {
+                    off = U(c, 0x56) - (g[0x168] << 6);
+                } else {
+                    off = (g[0x168] << 6) - U(c, 0x56);
+                }
+                break;
+            default:
+                if (H_f12c(g, 0x140) != H_f12c(g, 0x56)) {
+                    goto neg;
+                }
+            pos:
+                off = U(c, 0x56);
+                break;
+            neg:
+                off = -U(c, 0x56);
+                break;
+            }
+        }
+        H_f12c(c, 0x8C) = off + (U(g, 0x140) + U(c, 0x52));
+#line 9000
+        TAIL(H_f12c(c, 0x8C), d2)
+    } else {
+        switch (m >> 4) {
+        case 1:
+            if (g[0x61] & 1) {
+                t = (D_1F800196 + 0x200) & 0xFFF;
+            } else {
+                t = (D_1F800196 + ((((s16)D_1F800196 - H_f12c(g, 0x140)) & 0xFFF) >> 1)) & 0xFFF;
+            }
+            break;
+        case 2:
+            if (g[0x61] & 1) {
+                if (f_TestWrappedAngleSide(H_f12c(g, 0x56), H_f12c(g, 0x140), 0) == 0) {
+                    goto def;
+                }
+                t = (U(g, 0x140) + 0x600) & 0xFFF;
+            } else {
+                s32 e = (s16)D_1F800194 != (s16)D_1F800196;
+                s32 b = U(g, 0x140);
+                if (e) {
+                    t = (b + 0x200) & 0xFFF;
+                } else {
+                    t = (b + 0x600) & 0xFFF;
+                }
+            }
+            break;
+        case 3:
+            t = (D_1F800196 + (s16)D_1F800196 / 2) & 0xFFF;
+            break;
+        case 4:
+            t = (D_1F800196 + 0x200) & 0xFFF;
+            break;
+        case 8:
+            if (g[0x147] == 0) {
+                t = (U(g, 0x140) + 0x400) & 0xFFF;
+            } else {
+                t = (U(g, 0x140) + 0x400) & 0xFFF;
+            }
+            break;
+        default:
+        def:
+            t = (U(g, 0x140) + 0x200) & 0xFFF;
+            break;
+        }
+        ang = t;
+#line 9000
+        TAIL(ang, d2)
+    }
+}
 
 void f_ResetFishermensTownCameraOrbit(void *arg0) {
     M2C_FIELD(arg0, s32 *, 0x24) = 0;
