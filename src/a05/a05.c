@@ -3831,7 +3831,81 @@ void f_UpdateKujaraSummitSceneController(u8 *a) {
     }
 }
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_801121AC);
+typedef struct { u8 a; u8 b; s16 c; s32 pad; } QHud;
+typedef struct { s16 x; s16 y; s32 z; s32 pad[8]; } RHud;
+typedef struct { u8 pad[0x54]; u32 f54; } G808;
+extern s32 D_800BF858;
+extern s8 *D_800ECF58_3138[];
+extern void *D_80017334_ae99[];
+extern void *D_80017768[];
+extern u16 D_8013C3A4[];
+extern u8 D_8013C3B4[];
+extern u16 D_8013C398[];
+extern u32 *D_80140E44;
+extern G808 D_800BF808_2f96;
+
+void func_801121AC(void) {
+    QHud q;
+    RHud r;
+    s32 d[5];
+    s32 i;
+    s32 t;
+    u16 n;
+    s32 k;
+    s32 j;
+
+    t = D_800BF858;
+    d[0] = t / 1800;
+    t %= 1800;
+    d[1] = t / 300;
+    d[2] = t / 30 - (t / 300) * 10;
+    t %= 30;
+    d[4] = (t * 100 / 30) % 10;
+    d[3] = t / 3;
+    q.b = 0;
+    q.a = 0;
+    r.z = 0;
+    q.c = 0x28DE;
+    r.y = 0xD0;
+    for (i = 0; i < 5; i++) {
+        r.x = D_8013C3A4[i];
+        k = D_8013C3B4[d[i]];
+        func_8007E6DC(&r, D_80017334_ae99[k], D_800ECF58_3138[0], &q);
+    }
+    q.c = 0;
+    r.x = D_8013C3A4[5];
+    func_8007E6DC(&r, D_80017768[0], D_800ECF58_3138[0], &q);
+    r.x = D_8013C3A4[6];
+    func_8007E6DC(&r, D_80017768[-1], D_800ECF58_3138[0], &q);
+    q.b = 0;
+    q.a = 0;
+    r.z = 0;
+    r.y = 0xD0;
+    n = D_1F80017C_0fe7 % 10;
+    {
+    register u32 *spr __asm__("$16");
+    spr = D_80140E44;
+    k = n / 5;
+    spr += k;
+    for (i = 0; i < 6;) {
+        if (i < D_800BF808_2f96.f54) {
+            q.c = 0;
+        } else {
+            q.c = -0x8000;
+            __asm__("");
+        }
+        {
+            register RHud *a0r __asm__("$4") = &r;
+            register u32 *a1r __asm__("$5") = spr;
+            register QHud *a3r __asm__("$7") = &q;
+            __asm__("" : : "r"(a0r), "r"(a1r), "r"(a3r));
+            r.x = D_8013C398[i];
+            i++;
+            func_8007E6DC(a0r, a1r, D_800ECF58_3138[10], a3r);
+        }
+    }
+}
+}
 
 extern u8 D_800BF9CA;
 extern char D_801097F0[];
@@ -12372,7 +12446,6 @@ void f_RunKujaraWashingExpertInteraction(u8 *a)
 }
 
 extern s32 D_800ECFB8;
-extern s32 D_800BF858;
 extern u8 D_800BFA11;
 extern u8 D_8013B534[];
 extern u8 D_8013B894[];
