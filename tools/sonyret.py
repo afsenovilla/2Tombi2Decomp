@@ -12,6 +12,8 @@ branches to one final `jr ra; nop` instead, as a gcc without that insn does:
   4. (`// RETURN sony thread`) a branch to a `L: j $LSRn; D` block (or `L: D` falling into / jumping to `$LSRn`),
      D one insn whose destination is dead on the branch's fall-through path, becomes `bCOND a,b,$LSRn; D`: Sony's
      compiler threaded jumps to the return and filled the delay slot from the target (`bnez v0,ret; li v0,1`).
+     A branch whose delay slot gcc filled from the fall-through (X) is threaded too when gcc's reorg predicts it
+     taken (bne, bgez, bgtz): `bCOND a,b,$LSRn; D` then X inline (X's register dead at the return or D's).
 Units: labels, plain insns (reorder mode), `.set noreorder` groups (branch + delay slot), other lines.
 """
 import re
@@ -19,6 +21,11 @@ import re
 INV = {"beq": "bne", "bne": "beq", "blez": "bgtz", "bgtz": "blez", "bltz": "bgez", "bgez": "bltz"}
 STORES = {"sb", "sh", "sw", "swl", "swr", "swc2", "sdc2"}
 LOADS = {"lb", "lbu", "lh", "lhu", "lw", "lwl", "lwr"}
+# conditions gcc's reorg predicts taken (mostly_true_jump: NE, GE / GT against zero); Sony's compiler stole the
+# return block's insn into their delay slot and jumped to the return label (gcc 2.8.1 cannot: its return is an insn)
+TAKEN = {"bne", "bgez", "bgtz"}
+# registers dead at the return of a function returning at most 32 bits (not v0)
+TEMPS = {"$%d" % n for n in list(range(3, 16)) + [24, 25]} | {"$1"}
 LAB = re.compile(r"^(\$?[\w.]+):$")
 
 
@@ -231,15 +238,28 @@ def thread_returns(units, lab):
             m = re.match(r"(\w+)\t(.*),(\$\w+)$", first(u))
             if not m or m.group(1) not in INV or m.group(3) == lab:
                 continue
-            if u["k"] == "grp" and u["ins"][1] != "nop":
+            x = u["ins"][1] if u["k"] == "grp" and u["ins"][1] != "nop" else None
+            if x and m.group(1) not in TAKEN:
                 continue
             d = ret_block(units, m.group(3), lab)
-            if not d:
+            if not d or d == x:
                 continue
             _, w, r = regs(d)
-            if w is None or w in regs(first(u))[2] or not dead_after(units, i, w):
+            if w is None or (w in regs(first(u))[2] and not x):
                 continue
-            units[i] = {"k": "grp", "ins": ["%s\t%s,%s" % (m.group(1), m.group(2), lab), d]}
+            if x:
+                # the slot insn came from the fall-through: it goes back inline after the new branch
+                xo, xw, xr = regs(x)
+                if xo in STORES or xo[0] in "bj" or xw is None or xw in r or w in xr:
+                    continue
+                if xw != w and xw not in TEMPS:
+                    continue
+                if xw != w and not dead_after(units, i, w):
+                    continue
+            elif not dead_after(units, i, w):
+                continue
+            units[i:i + 1] = [{"k": "grp", "ins": ["%s\t%s,%s" % (m.group(1), m.group(2), lab), d]}] + \
+                ([{"k": "ins", "t": x}] if x else [])
             changed = True
             break
     return units
