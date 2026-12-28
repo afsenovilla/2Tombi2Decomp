@@ -29,15 +29,15 @@ bytes of the disc; everything else is still built from the original assembly, so
 byte-identical at every step.
 
 <!-- progress:start -->
-**Whole game: 96.3 % of the code matches byte for byte** (2724376 of 2827992 bytes, 6881 of 7010 functions; 2026-12-28).
+**Whole game: 96.7 % of the code matches byte for byte** (2734048 of 2827992 bytes, 6909 of 7010 functions; 2026-12-28).
 
 | Part | Functions | Bytes | Matching (bytes) |
 |---|---:|---:|---|
-| 1. Psy-Q library (MAIN + boot) | 767 / 873 | 100220 / 174272 | 🟩🟩🟩🟩🟩🟩⬜⬜⬜⬜ 57.5 % |
-| 2. MAIN.EXE engine | 1158 / 1170 | 395444 / 409140 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 96.7 % |
+| 1. Psy-Q library (MAIN + boot) | 793 / 873 | 108004 / 174272 | 🟩🟩🟩🟩🟩🟩⬜⬜⬜⬜ 62.0 % |
+| 2. MAIN.EXE engine | 1159 / 1170 | 396124 / 409140 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 96.8 % |
 | 3. boot + game/demo/opn/sop/crd | 153 / 153 | 70648 / 70648 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 100.0 % |
 | 4a. small areas a0g-a0j | 158 / 158 | 61632 / 61632 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 100.0 % |
-| 4b. medium areas + bosses | 1017 / 1019 | 499192 / 502332 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 99.4 % |
+| 4b. medium areas + bosses | 1018 / 1019 | 500400 / 502332 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 99.6 % |
 | 4c. big areas a00-a08 | 3628 / 3637 | 1597240 / 1609968 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 99.2 % |
 
 <details>
@@ -46,7 +46,7 @@ byte-identical at every step.
 | Program | Functions | Bytes | Matching (bytes) |
 |---|---:|---:|---|
 | SCUS_944.54: boot | 13 / 13 | 3300 / 3300 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 100.0 % |
-| MAIN.EXE: engine | 1158 / 1170 | 395444 / 409140 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 96.7 % |
+| MAIN.EXE: engine | 1159 / 1170 | 396124 / 409140 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 96.8 % |
 | GAME.BIN | 33 / 33 | 11236 / 11236 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 100.0 % |
 | DEMO.BIN | 15 / 15 | 5152 / 5152 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 100.0 % |
 | OPN.BIN: opening | 16 / 16 | 12860 / 12860 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 100.0 % |
@@ -64,7 +64,7 @@ byte-identical at every step.
 | A09.BIN: area overlay | 51 / 51 | 20364 / 20364 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 100.0 % |
 | A0A.BIN: area overlay | 133 / 133 | 64328 / 64328 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 100.0 % |
 | A0B.BIN: area overlay | 107 / 107 | 61368 / 61368 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 100.0 % |
-| A0C.BIN: area overlay | 119 / 121 | 60692 / 63832 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 95.1 % |
+| A0C.BIN: area overlay | 120 / 121 | 61900 / 63832 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 97.0 % |
 | A0D.BIN: area overlay | 106 / 106 | 57812 / 57812 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 100.0 % |
 | A0E.BIN: area overlay | 114 / 114 | 60716 / 60716 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 100.0 % |
 | A0F.BIN: area overlay | 140 / 140 | 71340 / 71340 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 100.0 % |

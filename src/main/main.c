@@ -20572,7 +20572,6 @@ static inline void setmove3(u8 *a, s32 x, s32 y, s32 z, s16 n) {
     }
     SH(a, 0x4C) = ((z - SH(a, 0x36)) << 4) / SH(a, 0x40);
 }
-
 void func_8004C930(u8 *a) {
     u8 *p = src_InventoryEquippedWeapon;
     s32 st = a[4];

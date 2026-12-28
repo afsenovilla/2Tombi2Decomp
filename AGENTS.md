@@ -1786,3 +1786,31 @@ Five Opus agents, one on the Psy-Q library: 18 functions (12 library), 96.1 -> 9
   pt,m2c`. 28 psy-q-decomp libsnd files fail to compile in pzsweep (adsr.c held _SsUtBuildADSR).
 - Tool ideas: sonyret `thread` for a branch whose delay slot came from the fall-through (_SsVmVSetUp,
   SpuRGetAllKeysStatus); libsweep skipping a missing t1 source; loophoist simulating `threshold -= 3`.
+
+## Round 55 forms (2026-12-28)
+
+Five Opus agents, two on the library: 28 functions, 96.3 -> 96.7 %. The library is where the bytes are now.
+- pzsweep compiles psy-q-decomp at `-DVERSION=40`; this game's library is 4.3 / 4.4: three functions matched as they
+  stand at 43 (SsPitchFromNote, _spu_note2pitch, _spu_pitch2note) and VSync needed the `>= 41` path. A `--version`
+  option for pzsweep is the tool idea. ccheck's `--flags` goes to cc1: put `#define VERSION` in the scratch.
+- New library flag axes: `-fno-rerun-cse-after-loop` (setIntr), `-fsigned-char` (libc2; it overrides cc.py's
+  `-funsigned-char`). libpad: early functions 2.7.2, those with a `la` base plus stores 2.8.1 -mno-split-addresses.
+- Sony's `x++ > K` on a global keeps a copy of the old value: `old = X; cpy = old; __asm__ volatile("" : "=r"(cpy) :
+  "0"(cpy)); X = old + 1;` and compare cpy (CD_sync, CD_datasync). gcc 2.7.2 rejects `"+r"`: use `"=r"(x) : "0"(x)`.
+  A volatile asm is a full barrier for 2.7.2's scheduler.
+- tools/sonyret.py `thread` (`// RETURN sony thread`) now threads branches gcc's reorg predicts taken (bne, bgez,
+  bgtz) whose slot came from the fall-through, works on 2.7.2's single-return code, and handles reorg's redundant
+  slot insns; `__asm__("#sony taken OP");` at file scope adds OP (SpuRGetAllKeysStatus: bltz).
+- Narrow parameter extended in place: declare it s32 and write `x = (s8)x;` first (Snd_SetPlayMode).
+- Reload inheritance stops only at labels and calls: retail reloading a spilled local after a test means an if / else
+  with duplicated tails that jump2 merges after reload (a0c func_80111964, 219 -> 150 words).
+- A spurious strength-reduced base (`s1 = p + 0x24`): one `__asm__("" : "+r"(p));` after the last increment stops p
+  being a biv; check with `--flags='-O2 -G0 -funsigned-char -fno-strength-reduce'`.
+- `a = b = v` stores the inner target first. The greg dump's ";; N regs to allocate:" line is global alloc's order;
+  priorities are floor_log2(n) x n / L from the lreg lines.
+- Try the plain compare form first (`if (SH(a, 0x32) > D_1F800162)`): it fixed a load order bindings could not.
+- A scalar global load floats above struct-member stores; raw cast stores keep it after them. Read a global the
+  second time through `*(u32 *volatile *)&D` to defeat cse across OT links. ~50 empty asms at a big loop's top keep
+  low-savings invariants inside.
+- install_lib drops whole-line `//` comments (the `// Source:` credit: add it back) and file-scope asms the function
+  does not name (install such files by hand).

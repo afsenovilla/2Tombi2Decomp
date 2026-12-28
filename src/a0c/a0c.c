@@ -4041,7 +4041,6 @@ extern s32 D_1F80008C;
 extern s32 D_1F800090_3460;
 extern u8 *D_800BF544_37fb;
 extern u32 *D_800ED8C8;
-
 void func_80111964(s32 *pts, s32 count, s32 *uvs, u8 *widths)
 {
     s32 *otz = &D_1F800080_e4a3;

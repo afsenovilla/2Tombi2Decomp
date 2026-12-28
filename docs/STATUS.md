@@ -3,6 +3,20 @@
 Update this file whenever something lands or a task is decided. Newest first.
 The step-by-step plan is docs/ROADMAP.md (tick its boxes as steps land).
 
+## 2026-12-28 (3): fifty-fifth round (5 Opus agents, two on the library)
+
+28 functions in the census (6881 -> 6909 / 7010, 96.7 % of the bytes): game main func_8004C930, a0c func_80111964;
+library (main unless noted) libpad func_8008831C, func_80087530, func_800875DC, func_80086DB4, PadEnableCom,
+_padStartCom, func_80087458; libsnd _SsVmVSetUp, Snd_SetPlayMode, SsPitchFromNote; libspu SpuRGetAllKeysStatus,
+_spu_note2pitch, _spu_pitch2note; libetc setIntr and VSync, libc2 _putchar and putchar, libcd CD_sync and CD_datasync
+(each in main and boot), libc2 atoi. The three psy-q-decomp ones matched as they stand at `VERSION 43` (pzsweep
+compiles at 40). tools/sonyret.py `thread` extended (predicted-taken branches, one-return code, redundant slot insns,
+`__asm__("#sony taken OP");` file marker). Clean full build 29 / 29 twice, all 20 commits link; port 200 frames OK and
+6000 frames `--no-kuseg` with only the allowed sites. Near misses: main func_8006E464 2, a08 func_80116F70 2,
+func_8011AD6C 8, a03 camera 3, a00 pair contact 24 (same length), libpad func_80089194 2, func_800867CC 2 slots,
+func_80087410 4, _spu_FsetRXXa 2 (maspsx nop after mfhi: needs a tool option), CD_ready 8, trapIntr 8. Recipes:
+AGENTS.md "Round 55 forms".
+
 ## 2026-12-28 (2): fifty-fourth round (5 Opus agents, one of them on the library)
 
 18 functions: game main func_8004EB94 and func_80030264, crd func_8018D418 (crd done), a00
