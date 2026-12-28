@@ -226,7 +226,7 @@ def ret_block(units, target, lab):
     return None
 
 
-def thread_returns(units, lab):
+def thread_returns(units, lab, taken=TAKEN):
     """rule 4: branches to a one-insn return block go straight to the return label with that insn in the delay
     slot."""
     changed = True
@@ -239,7 +239,7 @@ def thread_returns(units, lab):
             if not m or m.group(1) not in INV or m.group(3) == lab:
                 continue
             x = u["ins"][1] if u["k"] == "grp" and u["ins"][1] != "nop" else None
-            if x and m.group(1) not in TAKEN:
+            if x and m.group(1) not in taken:
                 continue
             d = ret_block(units, m.group(3), lab)
             if not d or d == x:
@@ -265,9 +265,17 @@ def thread_returns(units, lab):
     return units
 
 
-def rewrite_function(body, n, first_mode=False, thread=False):
+def rewrite_function(body, n, first_mode=False, thread=False, taken=TAKEN):
     units = parse(body)
     rets = [i for i, u in enumerate(units) if first(u) == "j\t$31"]
+    if len(rets) == 1 and thread:
+        # one return already (gcc 2.7.2): rule 4 alone, to the labels right before it
+        j = rets[0] - 1
+        while j >= 0 and units[j]["k"] in ("lab", "raw"):
+            if units[j]["k"] == "lab":
+                units = thread_returns(units, units[j]["name"], taken)
+            j -= 1
+        return emit(units)
     if len(rets) < 2:
         return body
     lab = "$LSR%d" % n
@@ -355,16 +363,19 @@ def rewrite_function(body, n, first_mode=False, thread=False):
     if first_mode:
         units = early_first(units, lab)
     if thread:
-        units = thread_returns(units, lab)
+        units = thread_returns(units, lab, taken)
     return emit(units)
 
 
-def sony_return(s, first_mode=False, thread=False):
-    """cc1 output -> one shared `jr ra; nop` per function."""
+def sony_return(s, first_mode=False, thread=False, taken_extra=()):
+    """cc1 output -> one shared `jr ra; nop` per function. taken_extra: more branch opcodes treated as predicted
+    taken by rule 4 (SpuRGetAllKeysStatus: a file-scope `__asm__("#sony taken bltz");`)."""
+    # a file-scope `__asm__("#sony taken bltz");` in the C adds bltz to the predicted-taken branches
+    taken = TAKEN | set(taken_extra) | set(re.findall(r"#\s*sony taken (\w+)", s))
     out, pos, n = [], 0, 0
     for m in re.finditer(r"(?ms)^\t\.ent\t(\S+)\n.*?^\t\.end\t\1\n", s):
         n += 1
-        out.append(s[pos:m.start()] + rewrite_function(m.group(0), n, first_mode, thread))
+        out.append(s[pos:m.start()] + rewrite_function(m.group(0), n, first_mode, thread, taken))
         pos = m.end()
     out.append(s[pos:])
     return "".join(out)

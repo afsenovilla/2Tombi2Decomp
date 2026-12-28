@@ -2,6 +2,7 @@
 // FLAGS -O2 -G0 -mno-split-addresses
 // AS gnu
 // RETURN sony thread
+// Source: psyz (github.com/Xeeynamo/psyz, MIT) decomp/src/libsnd/vm_vsu.c, function _SsVmVSetUp.
 #include "common.h"
 typedef struct {
     u8 pad0;
