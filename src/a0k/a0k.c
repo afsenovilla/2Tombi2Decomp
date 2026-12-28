@@ -6084,7 +6084,196 @@ s32 func_80114EAC(u8 *a)
 
 INCLUDE_ASM("asm/a0k/nonmatchings/a0k", func_80114F1C);
 
-INCLUDE_ASM("asm/a0k/nonmatchings/a0k", func_8011562C);
+typedef struct {
+    u32 tag;
+    u32 rgb0;
+    u16 x0, y0;
+    u32 uv0;
+    u32 rgb1;
+    u16 x1, y1;
+    u32 uv1;
+    u32 rgb2;
+    u16 x2, y2;
+    u32 uv2;
+    u32 rgb3;
+    u16 x3, y3;
+    u32 uv3;
+} T2PolyGT4;
+#define T2_ldv3p(r0)                                                                                                   \
+    __asm__ volatile("lw $12, 0x18(%0);"                                                                               \
+                     "lwc2 $0, 0x14(%0);"                                                                              \
+                     "mtc2 $12, $1;"                                                                                   \
+                     "srl $12, $12, 16;"                                                                               \
+                     "mtc2 $12, $3;"                                                                                   \
+                     "lwc2 $2, 0x1C(%0);"                                                                              \
+                     "lw $12, 0x24(%0);"                                                                               \
+                     "lwc2 $4, 0x20(%0);"                                                                              \
+                     "mtc2 $12, $5"                                                                                    \
+                     :                                                                                                 \
+                     : "r"(r0)                                                                                         \
+                     : "$12")
+#define T2_ldv1p(r0)                                                                                                   \
+    __asm__ volatile("lw $12, 0x24(%0);"                                                                               \
+                     "lwc2 $0, 0x28(%0);"                                                                              \
+                     "srl $12, $12, 16;"                                                                               \
+                     "mtc2 $12, $1"                                                                                    \
+                     :                                                                                                 \
+                     : "r"(r0)                                                                                         \
+                     : "$12")
+#define T2_rtps() __asm__ volatile(".word 0x4A180001")
+#define T2_rtpt() __asm__ volatile(".word 0x4A280030")
+#define T2_nclip() __asm__ volatile(".word 0x4B400006")
+#define T2_stflg(r0) __asm__ volatile("cfc2 $12, $31;" "nop;" "sw $12, 0( %0 )" : : "r"(r0) : "$12", "memory")
+#define T2_stopz(r0) __asm__ volatile("swc2 $24, 0( %0 )" : : "r"(r0) : "memory")
+#define T2_stsxy(r0) __asm__ volatile("swc2 $14, 0( %0 )" : : "r"(r0) : "memory")
+#define T2_stsxy3_gt4(r0)                                                                                              \
+    __asm__ volatile("swc2 $12, 8( %0 );" "swc2 $13, 20( %0 );" "swc2 $14, 32( %0 )" : : "r"(r0) : "memory")
+#define T2_stsz0(r0) __asm__ volatile("swc2 $16, 0( %0 )" : : "r"(r0) : "memory")
+#define T2_stsz1(r0) __asm__ volatile("swc2 $17, 0( %0 )" : : "r"(r0) : "memory")
+#define T2_stsz2(r0) __asm__ volatile("swc2 $18, 0( %0 )" : : "r"(r0) : "memory")
+#define T2_stsz3(r0) __asm__ volatile("swc2 $19, 0( %0 )" : : "r"(r0) : "memory")
+extern void *D_800BF544;
+extern s16 D_1F800160_71b4;
+extern s16 D_1F800162;
+extern s16 D_1F800164_d75f;
+#define F_lddp(r0) __asm__ volatile("mtc2 %0, $8" : : "r"(r0))
+#define F_ldrgb(r0) __asm__ volatile("mtc2 %0, $6" : : "r"(*(r0)))
+#define F_dpcs() __asm__ volatile("nop;" "nop;" ".word 0x4A780010")
+#define F_strgb2(r0) __asm__ volatile("swc2 $22, 0( %0 )" : : "r"(r0) : "memory")
+#define FOG_562C(c, X, Y, Z) \
+    { \
+    u32 *q = (c); s32 x = (X); s32 y = (Y); s32 z = (Z); \
+ \
+    s32 s = D_1F8000C0[1]; \
+    s32 co; \
+    register s32 p1 __asm__("$9"); s32 p2; \
+    s32 dx, a, b, d, t; \
+    dx = x - D_1F800160_71b4; \
+    z -= D_1F800164_d75f; \
+    co = D_1F8000C0[0]; \
+    { register s32 m __asm__("$9"); m = dx * s; a = m + z * co; } \
+    a >>= 12; \
+    b = -dx * co + z * s; \
+    b >>= 12; \
+    a <<= 1; \
+    b <<= 1; \
+    if (b < 0) { \
+        b <<= 1; \
+    } \
+    p1 = a * s; \
+    p2 = b * co; \
+    __asm__ volatile(""); \
+    dx = p1 - p2; \
+    dx >>= 12; \
+    z = a * co + b * s; \
+    z >>= 12; \
+    if (dx < 0) { \
+        dx = -dx; \
+    } \
+    if (z < 0) { \
+        z = -z; \
+    } \
+    if (dx < z) { \
+        dx ^= z; \
+        z ^= dx; \
+        dx ^= z; \
+    } \
+    t = z + (z >> 1); \
+    d = dx - (dx >> 5) - (dx >> 7) + (t >> 2) + (t >> 6); \
+    d -= d >> 2; \
+    d += abs(y - D_1F800162 - 0x100); \
+    if (d < 0) { \
+        d = 0; \
+    } \
+    F_lddp(d); \
+    F_ldrgb(c); \
+    F_dpcs(); \
+    F_strgb2(q); \
+    }
+
+u32 *func_8011562C(u32 *f, u32 *ot, s32 n)
+{
+    s32 sz[4];
+    s32 *otz = (s32 *)0x1F800004;
+    T2PolyGT4 *p = D_800BF544;
+    s32 *flg = (s32 *)0x1F800000;
+    u32 c;
+    s32 b, a, v, e;
+    u32 *o;
+
+    while (n-- != 0) {
+        T2_ldv3p(f);
+        c = f[0];
+        p->rgb0 = c & 0xFFF0F0F0;
+        T2_rtpt();
+        c <<= 4;
+        c &= 0xF0F0F0;
+        p->rgb1 = c;
+        c = f[1];
+        T2_stflg(flg);
+        if (*flg >= 0) {
+            T2_nclip();
+            p->uv0 = f[2];
+            T2_stopz(flg);
+            if (*flg > 0) {
+                T2_stsxy3_gt4(p);
+                T2_ldv1p(f);
+                p->rgb2 = c & 0xF0F0F0;
+                T2_rtps();
+                p->rgb3 = (c << 4) & 0xF0F0F0;
+                p->uv1 = f[3];
+                T2_stflg(flg);
+                if (*flg >= 0) {
+                    T2_stsxy(&p->x3);
+                    if ((p->x0 < 320 || p->x1 < 320 || p->x2 < 320 || p->x3 < 320) &&
+                        (p->y0 < 240 || p->y1 < 240 || p->y2 < 240 || p->y3 < 240)) {
+                        T2_stsz0(&sz[0]);
+                        T2_stsz1(&sz[1]);
+                        T2_stsz2(&sz[2]);
+                        T2_stsz3(&sz[3]);
+                        a = sz[1];
+                        if (a < sz[0]) {
+                            a = sz[0];
+                        }
+                        b = sz[3];
+                        if (b < sz[2]) {
+                            b = sz[2];
+                        }
+                        if (b < a) {
+                            b = a;
+                        }
+                        *otz = b >> 2;
+                        if ((u32)(*otz + 0x18F) < 0x1B7) {
+                            *otz = 0x28;
+                        }
+do {                         e = *otz >> 10;
+                        *otz = (*otz >> e) + (e << 9);
+                        if ((u32)(*otz - 4) >= 0x7FC) {
+                            *otz = -1;
+                        } } while (0);
+                        if (*otz >= 0) {
+                            v = f[4];
+                            p->uv2 = v;
+                            p->uv3 = (u32)v >> 16;
+                            FOG_562C(&p->rgb0, ((s16 *)f)[0xA], ((s16 *)f)[0xB], ((s16 *)f)[0xC]);
+                            FOG_562C(&p->rgb1, ((s16 *)f)[0xE], ((s16 *)f)[0xF], ((s16 *)f)[0xD]);
+                            FOG_562C(&p->rgb2, ((s16 *)f)[0x10], ((s16 *)f)[0x11], ((s16 *)f)[0x12]);
+                            FOG_562C(&p->rgb3, ((s16 *)f)[0x14], ((s16 *)f)[0x15], ((s16 *)f)[0x13]);
+                            o = ot + *otz;
+                            p->tag = *o | 0x0C000000;
+                            *o = (u32)p;
+                            __asm__ volatile("");
+                            p++;
+                        }
+                    }
+                }
+            }
+        }
+        f += 11;
+    }
+    D_800BF544 = p;
+    return f;
+}
 
 typedef struct { u8 pad[0x56]; s16 h56; } G7E80;
 typedef struct { u8 pad[0x3C]; s32 t[3]; } CamD0;
@@ -6137,9 +6326,6 @@ void func_80115F1C(u8 *a)
     }
 }
 
-extern s16 D_1F800160_71b4;
-extern s16 D_1F800162;
-extern s16 D_1F800164_d75f;
 #define Q_lddp(r0) __asm__ volatile("mtc2 %0, $8" : : "r"(r0))
 #define Q_ldrgb(r0) __asm__ volatile("mtc2 %0, $6" : : "r"(r0))
 #define Q_dpcs() __asm__ volatile("nop;" "nop;" ".word 0x4A780010")
@@ -6278,7 +6464,6 @@ typedef struct {
 #define T2_stsz1(r0) __asm__ volatile("swc2 $17, 0( %0 )" : : "r"(r0) : "memory")
 #define T2_stsz2(r0) __asm__ volatile("swc2 $18, 0( %0 )" : : "r"(r0) : "memory")
 #define T2_stsz3(r0) __asm__ volatile("swc2 $19, 0( %0 )" : : "r"(r0) : "memory")
-extern void *D_800BF544;
 #define T2_ldv3t(r0)                                                                                                   \
     __asm__ volatile("lwc2 $0, 0x10(%0);"                                                                              \
                      "lw $12, 0x14(%0);"                                                                               \
@@ -6415,21 +6600,6 @@ u32 *func_801163E0(u32 *f, u32 *ot, s32 n)
     return f;
 }
 
-typedef struct {
-    u32 tag;
-    u32 rgb0;
-    u16 x0, y0;
-    u32 uv0;
-    u32 rgb1;
-    u16 x1, y1;
-    u32 uv1;
-    u32 rgb2;
-    u16 x2, y2;
-    u32 uv2;
-    u32 rgb3;
-    u16 x3, y3;
-    u32 uv3;
-} T2PolyGT4;
 #define T2_ldv3p(r0)                                                                                                   \
     __asm__ volatile("lw $12, 0x18(%0);"                                                                               \
                      "lwc2 $0, 0x14(%0);"                                                                              \
