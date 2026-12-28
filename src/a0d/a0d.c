@@ -219,7 +219,118 @@ void func_80109B0C(u8 *a, u8 *b)
     }
 }
 
-INCLUDE_ASM("asm/a0d/nonmatchings/a0d", func_80109C54);
+#define UH(p, o) (*(u16 *)((u8 *)(p) + (o)))
+#define P(p, o) (*(u8 **)((u8 *)(p) + (o)))
+
+void func_80109C54(u8 *a, u8 *b)
+{
+    s32 i;
+    register u8 *p __asm__("$4");
+    s32 d, e, y, cy, r, h6, k;
+    s16 dx, dy;
+    u8 st;
+    s32 st2;
+
+    i = 0;
+    if ((u16)(UH(a, 0x80) + (UH(a, 0x36) - UH(P(b, 0xC0), 0x34) + 0x190)) > H(a, 0x82) + 0x320) {
+        return;
+    }
+    H(b, 0x60) = -1;
+    if (b[8] == 0) {
+        return;
+    }
+    do {
+        do {
+            p = ((u8 **)(b + 0xC0))[i];
+        } while (0);
+        if (p[0x3F] == 1) {
+            continue;
+        }
+        d = UH(a, 0x2E) - UH(p, 0x2C);
+        dx = d;
+        if ((u16)(UH(a, 0x80) + (d + 0x60)) > H(a, 0x82) + 0xC0) {
+            continue;
+        }
+        y = UH(a, 0x32);
+        cy = UH(p, 0x30);
+        r = UH(a, 0x84);
+        h6 = UH(a, 0x86);
+        e = y - cy;
+        dy = e;
+        if ((u16)(r + e) > H(a, 0x86) + 0x50) {
+            continue;
+        }
+        if ((s16)y + (s16)r <= (s16)cy + 0x50) {
+            __asm__("" : : "r"(y), "r"(d));
+            if (H(b, 0x60) != -1) {
+                continue;
+            }
+            st2 = a[0x145];
+            __asm__("" : "+r"(st2));
+            if (st2 & 1) {
+                continue;
+            }
+            st2 = (u8)st2;
+            if (st2 == 2) {
+                b[0x29] = st2;
+            } else {
+                b[0x29] = 1;
+            }
+            {
+                s32 c30 = UH(((u8 **)(b + 0xC0))[i], 0x30);
+                s32 r4 = UH(a, 0x84);
+                a[0x29] = 1;
+                H(a, 0x4A) = 0;
+                H(a, 0x32) = c30 - r4;
+            }
+            H(b, 0x60) = i;
+            continue;
+        }
+        if ((s16)d < 0) {
+            dx = -d;
+        }
+        if ((s16)e < 0) {
+            dy = -e;
+            k = r;
+        } else {
+            k = h6 - r + 0x50;
+        }
+        {
+            s32 m = dx - 0x60;
+            s32 kk = (s16)k;
+            s32 hh = H(a, 0x80);
+            s32 w = UH(a, 0x80);
+            if (hh - m < kk - dy) {
+                s32 c, x, m2;
+                p = ((u8 **)(b + 0xC0))[i];
+                c = H(a, 0x2E) > H(p, 0x2C);
+                x = UH(p, 0x2C);
+                if (c) {
+                    m2 = w + 0x60;
+                    H(a, 0x2E) = x + m2;
+                } else {
+                    m2 = w + 0x60;
+                    H(a, 0x2E) = x - m2;
+                }
+                continue;
+            }
+        }
+        {
+            register s32 h6 __asm__("$3");
+            s32 h4;
+            s32 tt;
+            h6 = UH(a, 0x86);
+            h4 = UH(a, 0x84);
+            D_1F800253 = 4;
+            tt = h6 - h4;
+            tt += 0x50;
+            H(a, 0x32) = UH(((u8 **)(b + 0xC0))[i], 0x30) + tt;
+        }
+        if (a[0x145] == 1 && H(a, 0x4A) < 0) {
+            H(a, 0x4A) = 0;
+        }
+    } while (++i < b[8]);
+}
 
 extern u8 **D_1F80013C;
 extern u8 D_1F800144;
