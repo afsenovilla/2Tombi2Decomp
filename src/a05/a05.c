@@ -16260,7 +16260,119 @@ void func_8012A0C8(u8 *a) {
     }
 }
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8012A244);
+#define ABS(x) ((x) < 0 ? -(x) : (x))
+
+s32 func_8012A244(u8 *a)
+{
+    register s32 w __asm__("$18");
+    register s32 h __asm__("$19");
+    s16 x;
+    s16 z;
+    register s32 s __asm__("$22");
+    register s32 c __asm__("$21");
+    s32 r0;
+    u8 flags;
+    s32 v;
+
+    if (a[0x29] & 0x80) {
+        goto end;
+    }
+    H(a, 0x32) = UH(a, 0x32) + 0x10 + (H(a, 0x50) >> 4);
+    if (a[0x2A] == 1 && H(a, 0x36) >= 0x2AF9 && H(a, 0x36) < 0x2D50 && H(a, 0x32) >= -0x23E0) {
+        H(a, 0x32) = -0x23E0;
+        return a[0x29] |= 0x40;
+    }
+    {
+        register s32 t __asm__("$4") = H(a, 0x62);
+        s32 u;
+        w = UH(a, 0x80);
+        h = UH(a, 0x86);
+        u = UH(a, 0x84);
+        w -= 0x46;
+        __asm__("" : : "r"(w));
+        h -= u;
+        func_80083F50(t);
+    }
+    x = -((s16)h * func_80083E80(H(a, 0x62))) >> 12;
+    c = func_80083E80(H(a, 0x62));
+    s = func_80083F50(H(a, 0x62));
+    r0 = func_800492B0(a, (s16)x, (s16)((((s16)h * s) << 4) >> 16), H(a, 0x60));
+    flags = r0 == 1;
+    if (func_800492B0(a, (s16)((((s16)w * s - ((s16)h * c)) << 4) >> 16), (s16)((((s16)w * c + ((s16)h * s)) << 4) >> 16), H(a, 0x60)) == 1) {
+        flags |= 2;
+    }
+    x = (-(s16)w * s - ((s16)h * c)) >> 12;
+    z = (-(s16)w * c + ((s16)h * s)) >> 12;
+    if (func_800492B0(a, (s16)x, (s16)z, H(a, 0x60)) == 1) {
+        flags |= 4;
+    }
+    switch (flags) {
+    case 0:
+        if (r0 == 2) {
+            a[4] = r0;
+            a[5] = 0;
+            a[6] = 0;
+            a[7] = r0;
+            a[0] = r0;
+        }
+        return 0;
+    case 1:
+    case 2:
+    case 3:
+        v = w << 16;
+        __asm__("" : "+r"(v));
+        v >>= 16;
+        goto calc;
+    case 6:
+        if (H(a, 0x44) >= 0) {
+            v = w << 16;
+            v >>= 16;
+            goto calc;
+        }
+    case 4:
+    case 5:
+        v = w << 16;
+        v >>= 16;
+        v = -v;
+    calc:
+        {
+            s32 hh = (s16)h;
+            x = (u32)(v * s - hh * c) >> 12;
+            z = (u32)(v * c + hh * s) >> 12;
+        }
+        break;
+    case 7:
+        {
+            s32 hh = (s16)h;
+            x = (u32)-(hh * c) >> 12;
+            z = (u32)(hh * s) >> 12;
+        }
+        break;
+    }
+    __asm__("" : : "r"(w), "r"(h));
+    if (func_800455C0(a, (s16)x, (s16)z, H(a, 0x60)) != 0) {
+        a[0x29] |= 0x40;
+        func_80049674(a);
+        H(a, 0x60) = D_1F8001A0;
+        {
+            s32 t = __builtin_abs(H(a, 0x44));
+            if (t >= 0x300) {
+                H(a, 0x62) = D_1F8001A2;
+            }
+        }
+        if (!(D_1F8001A6 & 0xF00)) {
+            if (!(a[3] & 0x40) && (a[3] & 0x1F) != 0x18) {
+                a[4] = 2;
+                a[5] = 0;
+                a[6] = 0;
+                a[7] = 2;
+                a[0] = 2;
+            }
+        }
+    }
+end:
+    return a[0x29];
+}
 
 typedef union { s32 w; struct { u16 lo; s16 hi; } h; } Fx12;
 typedef struct { Fx12 x, y, z; } V12;
