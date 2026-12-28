@@ -11715,7 +11715,42 @@ void func_80122E30(u8 *p)
     }
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_80122EA0);
+typedef struct { s16 v; } S16S;
+static inline void setv(u8 *a, s32 x, s16 n) {
+    { s32 q = ((x - *(s16 *)(a + 0x2E)) << 4) / n;
+    { register s32 t __asm__("$3") = n; *(s16 *)(a + 0x40) = t; }
+    ((struct { u8 pad[0x48]; s16 v; } *)a)->v = q; }
+    { register s32 m __asm__("$4") = *(s16 *)(a + 0x36); register s32 e __asm__("$3") = *(s16 *)(a + 0x40); *(s16 *)(a + 0x4C) = (((s16)D_1F800164 - m) << 4) / e; }
+}
+
+s32 func_80122EA0(u8 *a) {
+    s32 one = 1;
+    switch (a[0x78]) {
+    case 0:
+        do {
+            a[0x78] = one;
+        } while (0);
+        setv(a, (s16)D_1F800160, 0x10);
+        func_80041768(a, 3, 4);
+        break;
+    case 1:
+        if (*(s16 *)(a + 0x40) == 0) {
+            *(s16 *)(a + 0xB8) = 0;
+            *(s16 *)(a + 0xBA) = 0;
+            *(s16 *)(a + 0xBC) = 0;
+            func_8004D4C4(0x5F, 1);
+            return 1;
+        }
+        (*(u16 *)(a + 0x40))--;
+        *(s32 *)(a + 0x2C) += *(s16 *)(a + 0x48) << 12;
+        *(s32 *)(a + 0x34) += *(s16 *)(a + 0x4C) << 12;
+        *(u16 *)(a + 0xB8) -= 0x100;
+        *(u16 *)(a + 0xBA) -= 0x100;
+        *(u16 *)(a + 0xBC) -= 0x100;
+        break;
+    }
+    return 0;
+}
 
 extern u8 D_800BF931;
 extern u8 D_800A43E8[];
