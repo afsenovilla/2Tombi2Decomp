@@ -3,6 +3,16 @@
 Update this file whenever something lands or a task is decided. Newest first.
 The step-by-step plan is docs/ROADMAP.md (tick its boxes as steps land).
 
+## 2026-12-28 (8): sixtieth round (two Fable agents, ~150 tool calls each)
+
+4 library functions, ~3 KB (6948 -> 6952 / 7010, 97.6 % of the bytes): libcd CdSearchFile (main and boot), libsnd
+_SsStart (main func_80090750) and _SsGetMetaEvent. The game agent matched nothing. Clean full build 29 / 29 twice, all
+3 commits link; port 200 frames OK and 6000 frames `--no-kuseg` with only the allowed sites. Near misses (/tmp/r60/a,
+/tmp/r60/b): libpad _padInitSioMode 2, libspu _spu_FsetRXXa 2 (main and boot), _SsSndTempo / _SsSndCrescendo 1 word
+length, a03 f_UpdateTrolleyRaceCamera 2, a06 func_8010CE50 2, a08 func_8011AD6C 8, a0c func_80111E1C 310 (right
+length and frame, register choices). psy-q-decomp VERSION 43 scores per function: /tmp/r60/b/pzall.txt. Recipes:
+AGENTS.md "Round 60 forms".
+
 ## 2026-12-28 (7): fifty-ninth round (two Fable agents, ~150 tool calls each)
 
 9 functions, ~5 KB (6939 -> 6948 / 7010, 97.5 % of the bytes). Game: a08 func_80116F70, main

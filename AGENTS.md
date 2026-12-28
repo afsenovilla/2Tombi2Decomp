@@ -1904,3 +1904,25 @@ Two Fable agents (~150 tool calls each): 9 functions, ~5 KB, 97.3 -> 97.5 %.
 - regswap's `do { } while (0)` wraps are scheduler barriers: re-test results with the wraps removed.
 - Open tool ideas: old-gas div order (`div; bnez; nop; break 7`) under `// AS gnu` (ratan2, _spu_FsetRXXa); sonyret
   `thread` for a branch around the return (ratan2); a post-sched1 insn-order dump (/tmp/r59/a/s1.py).
+
+## Round 60 forms (2026-12-28)
+
+Two Fable agents (~150 tool calls each): 4 library functions, ~3 KB, 97.5 -> 97.6 %.
+- Old-gas div order (`div; bnez; nop; break 7; li at,-1; bne; lui at,0x8000; bne; nop; break 6; mflo`) under
+  `// AS gnu` needs no tool change: a file-scope `__asm__` that redefines the `div` / `divu` / `rem` / `remu` macros
+  (copy the block of src/main/psyq/libsnd/_SsGetMetaEvent.c). install_lib.py drops file-scope asm: install such files
+  by hand. Should unblock ratan2, _spu_FsetRXXa, _SsSndTempo, _SsSndCrescendo, _SsInitSoundSeq, SsUtKeyOnV.
+- The 2.7.2 unused frame slot is a dead pseudo left by a 3-insn combine (lreg dump: used in one insn, no hard reg):
+  compute the address into a pointer local that is assigned again later (`q = &D[i]; n = *q;`, _padInitSioMode), or
+  read the `u_char` twin of a signed-char compare through `*(volatile u_char *)p` (CdSearchFile).
+- An empty slot after an early return (`beq; move v0,zero / j end; nop`): an `__asm__ volatile("");` at the branch
+  target after its first store stops reorg filling the branch slot early (CdSearchFile).
+- Static library functions can hide behind `func_` names (_SsStart = func_80090750): `#define` the source name.
+- psy-q-decomp headers have CRLF line ends: strip `\r` before preprocessing them outside pzsweep.
+- Other old gcc builds (2.7.2-cdk, 2.7.2.3, 2.8.0) do not explain the library: all score worse.
+- Game (a0c func_80111E1C): a parameter register reused for a later loop pointer means the source reuses the parameter
+  variable as the pointer; sched1 normalises statement order inside a block (only dependences move insns);
+  local-alloc ranks tied quantities (sum the chain's refs by hand: prio.py is misleading there); an insn that kills a
+  register is scheduled at once (a `k*16` lands before its first user wherever it is written); write `K*16+16`, not
+  `(K+1)*16` (cse kills the biv); fold reassociates constants inside one expression: split into temporaries; an
+  unused `s32 pad[8];` local makes a 32-byte frame hole. cc1 dump of one function: /tmp/r60/a/ldump.py.
