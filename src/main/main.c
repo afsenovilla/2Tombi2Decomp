@@ -26834,7 +26834,131 @@ void f_SetTombaMiniatureForm(u8 *a, s32 mini)
     D_800E802A = g;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_RebuildTombaAppearanceModelParts);
+extern u16 D_800A3FA8_4469[];
+extern u16 D_800A4030[];
+extern u16 D_800A40C8[];
+extern u16 D_800A4160[];
+extern u16 D_800A41E8[];
+extern u16 D_800A4270[];
+extern u8 *D_800ED014_bc3e;
+extern u8 **D_800E7E74_8854;
+s32 f_AllocateActorModelPart(void);
+#define PARTS(a) ((u8 **)((a) + 0xC0))
+#define PH_166e(p, o) (*(s16 *)((p) + (o)))
+#define PW_3656(p, o) (*(u8 **)((p) + (o)))
+
+s32 f_RebuildTombaAppearanceModelParts(u8 *a)
+{
+    s32 kind;
+    s32 n;
+    u16 *tbl;
+    u8 *base;
+    s32 *offs;
+    s32 i;
+    s32 j;
+    u8 *part;
+
+    kind = *(u16 *)(a + 0x17E) & 0xF;
+    switch (kind) {
+    default:
+    case 0:
+        n = 0x11;
+        tbl = D_800A3FA8_4469;
+        break;
+    case 1:
+        n = 0x11;
+        tbl = D_800A4030;
+        break;
+    case 2:
+        n = 0x13;
+        tbl = D_800A40C8;
+        break;
+    case 3:
+    case 10:
+        n = 0x11;
+        tbl = D_800A4160;
+        break;
+    case 4:
+    case 5:
+    case 6:
+    case 7:
+    case 8:
+        n = 0x11;
+        tbl = D_800A41E8;
+        break;
+    case 9:
+        n = 0x11;
+        tbl = D_800A4270;
+        break;
+    }
+    base = D_800ED014_bc3e;
+    offs = (s32 *)(base + 4);
+    if (n - a[9] > 0) {
+        j = 0;
+        for (i = 0; i < n;) {
+            if (i >= a[9]) {
+                PARTS(a)[i] = (u8 *)f_AllocateActorModelPart();
+                part = PARTS(a)[i];
+                if (kind == 2) {
+                    kind = 0;
+                    j = 0x15;
+                }
+            } else {
+                part = PARTS(a)[i];
+            }
+            PH_166e(part, 6) = *tbl++;
+            i++;
+            PH_166e(part, 0) = *tbl++;
+            PH_166e(part, 2) = *tbl++;
+            { s32 t1 = *tbl++;
+            PH_166e(part, 0x38) = 0x1000;
+            PH_166e(part, 0x3A) = 0x1000;
+            PH_166e(part, 0x3C) = 0x1000;
+            PH_166e(part, 8) = 0;
+            PH_166e(part, 0xA) = 0;
+            PH_166e(part, 0xC) = 0;
+            PH_166e(part, 4) = t1;
+            PW_3656(part, 0x40) = base + offs[j++]; }
+        }
+    } else {
+        for (i = 0; i < n; i++) {
+            part = PARTS(a)[i];
+            PH_166e(part, 6) = *tbl++;
+            PH_166e(part, 0) = *tbl++;
+            PH_166e(part, 2) = *tbl++;
+            { s32 t2 = *tbl++;
+            PH_166e(part, 0x38) = 0x1000;
+            PH_166e(part, 0x3A) = 0x1000;
+            PH_166e(part, 0x3C) = 0x1000;
+            PH_166e(part, 8) = 0;
+            PH_166e(part, 0xA) = 0;
+            PH_166e(part, 0xC) = 0;
+            PH_166e(part, 4) = t2;
+            PW_3656(part, 0x40) = base + offs[i]; }
+        }
+        if (a[9] == n) {
+            goto done;
+        }
+        for (i = n; i < a[9]; i++) {
+            part = PARTS(a)[i];
+            D_800ED098++;
+            D_800E7E74_8854--;
+            *D_800E7E74_8854 = part;
+        }
+    }
+    a[9] = n;
+done:
+    if (*(u16 *)(a + 0x17E) & 0x200) {
+        PW_3656(PARTS(a)[0], 0x40) = 0;
+        PW_3656(PARTS(a)[2], 0x40) = 0;
+        PW_3656(PARTS(a)[3], 0x40) = 0;
+        PW_3656(PARTS(a)[5], 0x40) = 0;
+        PW_3656(PARTS(a)[6], 0x40) = 0;
+        PW_3656(PARTS(a)[10], 0x40) = 0;
+        PW_3656(PARTS(a)[13], 0x40) = 0;
+    }
+    return 1;
+}
 
 typedef struct { u8 unk0; u8 pad1[0x1E]; u8 u1F; u8 pad20[0xE]; s16 s2E; } GsStat_82F8;
 extern GsStat_82F8 D_800BF870_82f8;
