@@ -21629,7 +21629,58 @@ u8 *f_AppendItemNameToPopupText(u8 *out, u8 *src)
     return out;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", func_8004EB94);
+void func_8004EB94(u8 *s, s32 y) {
+    u8 *p;
+    s32 x;
+    u8 col;
+    u32 *ot;
+
+    if (*s == 0xFF) {
+        return;
+    }
+    x = 0xA0 - f_MeasureEncodedMessageLine(s, 0) / 2;
+    p = (u8 *)g_UiPrimitiveCursor;
+    col = 0;
+    while (*s != 0xFF) {
+        if ((u8)(*s + 0x10) < 8) {
+            col = *s + 0x10;
+            s++;
+            continue;
+        } else {
+            if (*s != 0xFB) {
+                p[7] = 0x75;
+                *(u16 *)(p + 0xE) = ((col + 0x1F0) << 6) | 0x3F;
+                *(s16 *)(p + 8) = x;
+                *(s16 *)(p + 0xA) = y;
+                p[0xC] = (*s & 0x1F) << 3;
+                p[0xD] = (*s >> 5) << 3;
+                ot = g_RenderOrderingTables; 
+                /* nine empty asms: loop.c counts them as insns, so only 0xFB and 0x75 are hoisted */
+                __asm__("");
+                __asm__("");
+                __asm__("");
+                __asm__("");
+                __asm__("");
+                __asm__("");
+                __asm__("");
+                __asm__("");
+                __asm__("");
+
+                *(u32 *)p = ot[3] | 0x03000000;
+                ot[3] = (u32)p;
+                __asm__("");
+                p += 0x10;
+            }
+            x += 8;
+        }
+        s++;
+    }
+    g_UiPrimitiveCursor = (u32 *)(p + 0xC);
+    SetDrawMode(p, 0, 0, 0x1F, 0);
+    ot = g_RenderOrderingTables;
+    *(u32 *)p = ot[3] | 0x02000000;
+    ot[3] = (u32)p;
+}
 
 void f_QueueItemMessage(s32 item, s32 kind)
 {
