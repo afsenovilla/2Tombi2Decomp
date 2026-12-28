@@ -1814,3 +1814,29 @@ Five Opus agents, two on the library: 28 functions, 96.3 -> 96.7 %. The library 
   low-savings invariants inside.
 - install_lib drops whole-line `//` comments (the `// Source:` credit: add it back) and file-scope asms the function
   does not name (install such files by hand).
+
+## Round 56 forms (2026-12-28)
+
+Five Opus agents (four on the library, ~90 tool calls each): 12 functions, 96.7 -> 96.9 %.
+- A product in the wrong temporary (`mflo t1` for t0) is often a pseudo global alloc put in LO that reload moved:
+  `__asm__("" : "+r"(p2));` keeps it out of LO, then bind it (`register s32 q __asm__("$8"); q = p2;`, main
+  func_8006E464). Diagnose with cc1 `-dl -dg`: "Need N reg of class", "Spilling reg R", "Register P now in R".
+- install_c pitfall: a scratch extern clashing with a struct-typed declaration in main.c fails ("incompatible types
+  in assignment" at main.c:9000): rename it `NAME_xxxx` and add the alias line by hand.
+- libcd ReadAttr (4.4: waits on `done` with a VSync timeout of 120, unlike psyz / psy-q-decomp's 4.0): a base
+  register at `&D+0x28` with `addiu -40` comes from a block-scoped `volatile CdRd *p = &D; p->done = 0;` (regswap's
+  ptrlocal). Out-of-line blocks follow an unconditional jump: put a `timeout:` label inside the switch before `case 0`.
+- Under `// AS gnu` GNU as fills the delay slots: where retail leaves one empty, `__asm__ volatile(".set
+  noreorder\n.set reorder");` between the store and the jump stops the swap. A return value computed before the
+  restores: `s32 ret = f() > 0; __asm__ volatile("" : "=r"(ret) : "0"(ret)); return ret;`.
+- A "2.8.1 near miss with only delay-slot differences" can simply be 2.7.2 + `// AS gnu` (libpad func_800867CC).
+  libcard is 2.7.2 + GNU as (`_card_format` loop4). libgpu `_dws` / `_drs` / `_addque2` / `_exeque` =
+  gcc-2.8.1-nocse `-mno-split-addresses` + GNU as (`_exeque` loop2). A field reached as `anchor-8` then `+8`:
+  `((volatile GEnvT *)&g_GpuType)->busy = 0;`.
+- reload_cse deletes `move a0,sN` only on a fall-through from the prologue: where a call's move survives shows retail's
+  block layout before cross-jumping.
+- libsnd `-1` byte stores hoisted as `li t2,-1` want `-fsigned-char`. `x = *p++ << 16 | *p++ << 8 | *p++;` reads one
+  byte three times under 2.8.1: three statements. gcc 2.7.2 can leave a frame with no saves after loops (`vars= N`).
+- Tool ideas: an `// AS gnu-aspsxdiv` set-up (GNU as macro expansion with ASPSX's `div; bnez; nop; break 7`) for
+  _SsGetMetaEvent and ratan2; pzsweep `--near-any-size` (other-length near misses: SsSetTableSize, _SsVmKeyOnNow,
+  _SsSetControlChange) and `--version`; pzsweep `--files` takes paths relative to the source root (`gpu`, not `libgpu`).

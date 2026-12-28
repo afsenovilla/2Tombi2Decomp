@@ -29,12 +29,12 @@ bytes of the disc; everything else is still built from the original assembly, so
 byte-identical at every step.
 
 <!-- progress:start -->
-**Whole game: 96.7 % of the code matches byte for byte** (2734048 of 2827992 bytes, 6909 of 7010 functions; 2026-12-28).
+**Whole game: 96.9 % of the code matches byte for byte** (2740548 of 2827992 bytes, 6921 of 7010 functions; 2026-12-28).
 
 | Part | Functions | Bytes | Matching (bytes) |
 |---|---:|---:|---|
-| 1. Psy-Q library (MAIN + boot) | 793 / 873 | 108004 / 174272 | 🟩🟩🟩🟩🟩🟩⬜⬜⬜⬜ 62.0 % |
-| 2. MAIN.EXE engine | 1159 / 1170 | 396124 / 409140 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 96.8 % |
+| 1. Psy-Q library (MAIN + boot) | 804 / 873 | 113332 / 174272 | 🟩🟩🟩🟩🟩🟩🟩⬜⬜⬜ 65.0 % |
+| 2. MAIN.EXE engine | 1160 / 1170 | 397296 / 409140 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 97.1 % |
 | 3. boot + game/demo/opn/sop/crd | 153 / 153 | 70648 / 70648 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 100.0 % |
 | 4a. small areas a0g-a0j | 158 / 158 | 61632 / 61632 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 100.0 % |
 | 4b. medium areas + bosses | 1018 / 1019 | 500400 / 502332 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 99.6 % |
@@ -46,7 +46,7 @@ byte-identical at every step.
 | Program | Functions | Bytes | Matching (bytes) |
 |---|---:|---:|---|
 | SCUS_944.54: boot | 13 / 13 | 3300 / 3300 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 100.0 % |
-| MAIN.EXE: engine | 1159 / 1170 | 396124 / 409140 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 96.8 % |
+| MAIN.EXE: engine | 1160 / 1170 | 397296 / 409140 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 97.1 % |
 | GAME.BIN | 33 / 33 | 11236 / 11236 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 100.0 % |
 | DEMO.BIN | 15 / 15 | 5152 / 5152 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 100.0 % |
 | OPN.BIN: opening | 16 / 16 | 12860 / 12860 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 100.0 % |

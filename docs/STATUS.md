@@ -3,6 +3,17 @@
 Update this file whenever something lands or a task is decided. Newest first.
 The step-by-step plan is docs/ROADMAP.md (tick its boxes as steps land).
 
+## 2026-12-28 (4): fifty-sixth round (5 Opus agents, four on the library, short budget)
+
+12 functions in the census (6909 -> 6921 / 7010, 96.9 % of the bytes): main func_8006E464; libcd CdRead and CdReadBreak
+(main and boot); libpad func_800867CC; libcard func_8009C2B0 and _card_format (libcard is finished: what is left is
+asm by design); libgpu _dws / _drs (main f_TransferImageToVram / f_TransferImageFromVram, boot func_80014A10 /
+func_80014C4C, from psx_tomba sys.c). Clean full build 29 / 29 twice, all 9 commits link; port 200 frames OK and 6000
+frames `--no-kuseg` with only the allowed sites. Near misses: CD_ready 4, a08 func_80116F70 2 (order only), libpad
+func_80089194 2, func_80087410 4, func_80088DCC 12, libgpu _exeque func_80082FB4 16, boot get_tmd_addr 25, libsnd
+SsSetTableSize (/tmp/r56/b/sst.c: body lines up, frame left), _SsGetMetaEvent (needs GNU as expansions plus ASPSX's
+division: a new set-up). main func_800861E0 is data words, not code. Recipes: AGENTS.md "Round 56 forms".
+
 ## 2026-12-28 (3): fifty-fifth round (5 Opus agents, two on the library)
 
 28 functions in the census (6881 -> 6909 / 7010, 96.7 % of the bytes): game main func_8004C930, a0c func_80111964;

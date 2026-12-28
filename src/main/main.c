@@ -38314,7 +38314,6 @@ extern u8 D_1F8000D0_e464[];
         c[0x66] |= 1; \
     } \
     __asm__("" : "+r"(v));
-
 void func_8006E464(u8 *c)
 {
     u8 *g = src_InventoryEquippedWeapon;
