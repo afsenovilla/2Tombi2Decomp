@@ -23052,7 +23052,50 @@ void func_80138220(u8 *a) {
     }
 }
 
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_80138404);
+typedef struct { u8 b[4]; } C4;
+#define gte_ldfc3(r0, r1, r2) __asm__ volatile("ctc2	%0, $21;" "ctc2	%1, $22;" "ctc2	%2, $23" : : "r"(r0), "r"(r1), "r"(r2))
+extern C4 D_8010A1AC_ff9d;
+
+void func_80138404(u8 *a)
+{
+    C4 c = D_8010A1AC_ff9d;
+    u8 *p = a + 0x50;
+    volatile u8 *d;
+    u8 *sc = (u8 *)0x1F800000;
+    register u8 *a0 __asm__("$4");
+    register u8 *a2 __asm__("$6");
+    s32 v, w, x, y, t;
+
+    v = FS(p, 0x10);
+    w = FS(p, 0x12);
+    x = FS(p, 0x14);
+    y = FS(p, 0x16);
+    gte_ldfc3(0, 0, 0);
+    a0 = a + 0x2C;
+    a2 = a + 0x48;
+    d = D_8013FE54;
+    t = FW(p, 0xC);
+    d[0x83] = v - 8;
+    d[0x13] = v - 8;
+    d[0x7B] = w - 8;
+    d[0x5F] = w - 8;
+    d[0xAB] = x - 8;
+    d[0x57] = x - 8;
+    d[0x1B] = v;
+    d[0x63] = w;
+    d[0x5B] = x;
+    d[0x33] = y;
+    d[0xA7] = y - 8;
+    d[0x37] = y - 8;
+    FW(sc, 0x90) = t;
+    d[0x87] = v;
+    d[0x7F] = w;
+    d[0xA3] = x;
+    __asm__ volatile("");
+    ((u8 *)d)[0x9F] = y;
+    func_800318A0(a0, p, a2);
+    func_80027768((u8 *)d, 0, -0x14, a[0x29]);
+}
 
 typedef struct { s16 x, y, z, w; } Q8;
 typedef struct { u16 *t[8]; } Tbl;
@@ -23356,7 +23399,6 @@ void func_80138C64(u8 *a) {
 }
 
 typedef struct { u8 b[36]; } C36;
-typedef struct { u8 b[4]; } C4;
 typedef struct { u8 ang, pad, sh1, sh2; s16 a, b; } E;
 #define gte_ldfc3(r0, r1, r2) __asm__ volatile("ctc2	%0, $21;" "ctc2	%1, $22;" "ctc2	%2, $23" : : "r"(r0), "r"(r1), "r"(r2))
 extern C36 D_8010A2A8;
@@ -23542,7 +23584,6 @@ void func_80139260(u8 *a)
 typedef struct { s16 vx, vy, vz, pad; } SV_7a9b;
 typedef struct { s32 w[4]; } X4;
 typedef struct { s32 n; u8 d[4]; } SD;
-extern C4 D_8010A1AC_ff9d;
 extern X4 D_8010A2D0;
 extern C4 D_8010A2E0;
 extern u8 D_8013FF74[];
