@@ -40,6 +40,16 @@ patch_cc1 gcc-2.8.1-psx gcc-2.8.1-loop2 1e6d934a67650c9f9d9b8e9792df19e3252ce36d
   1f4a6ea4628c05cdd1dd16f155f4e6405367e345 0xDC87D:02
 patch_cc1 gcc-2.8.1-nocse gcc-2.8.1-nocse-loop2 2e7a0f71ade51e18a1d05322d55b0986540b76f4 \
   0204821eb2eeadab4fa91b7a1517617d3feb3bb0 0xDC87D:02
+# Register-count variants (round 61, 2026-12-28): the same scan_loop threshold, `(call ? 1 : 2) * (1 + n_non_fixed_regs)`,
+# with the `add $1,%eax` immediate raised: Sony's compiler acts as if more registers were non-fixed (the 32 FP ones).
+# gcc-2.8.1-fp / gcc-2.8.1-nocse-fp: 0xDC892 = 0x21; gcc-2.7.2-fp: 0xC6C7B = 0x26. Every matched library file of main
+# and boot (710) still matches under 0x26 on all three; _SsVmAlloc / _SsVmInit match only with them.
+patch_cc1 gcc-2.8.1-psx gcc-2.8.1-fp 1e6d934a67650c9f9d9b8e9792df19e3252ce36d \
+  5224e3a7db3939f54bc8d5ce46e52cb67758e0ba 0xDC892:21
+patch_cc1 gcc-2.8.1-nocse gcc-2.8.1-nocse-fp 2e7a0f71ade51e18a1d05322d55b0986540b76f4 \
+  b87831de0fb3b221eeda1dbc3bb8e813c3b41bc0 0xDC892:21
+patch_cc1 gcc-2.7.2-psx gcc-2.7.2-fp 2eb81ff2bb8a3a3515f7a6ec4676a48f7cca45bf \
+  d440a83e8ecf19aec7f852db18ae2488496f0841 0xC6C7B:26
 [ -d /opt/maspsx ] || git clone -q https://github.com/mkst/maspsx.git /opt/maspsx
 command -v mipsel-linux-gnu-as >/dev/null || apt-get install -y binutils-mipsel-linux-gnu
 # PSY-Q headers used by the functions ported from psx_tomba (Sony copyright: not stored in this repo)

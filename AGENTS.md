@@ -1926,3 +1926,34 @@ Two Fable agents (~150 tool calls each): 4 library functions, ~3 KB, 97.5 -> 97.
   register is scheduled at once (a `k*16` lands before its first user wherever it is written); write `K*16+16`, not
   `(K+1)*16` (cse kills the biv); fold reassociates constants inside one expression: split into temporaries; an
   unused `s32 pad[8];` local makes a 32-byte frame hole. cc1 dump of one function: /tmp/r60/a/ldump.py.
+
+## Round 61 forms (2026-12-28)
+
+Two Fable agents (~150 tool calls each): 13 library functions, ~8.5 KB, 97.6 -> 97.9 %.
+- New compilers (tools/setup_native.sh): scan_loop's threshold is `(call ? 1 : 2) * (1 + n_non_fixed_regs)`; Sony's
+  library compiler acts as if more registers were non-fixed. `// CC gcc-2.8.1-fp` / `gcc-2.8.1-nocse-fp` (0xDC892 =
+  0x21) and `gcc-2.7.2-fp` (0xC6C7B = 0x26). All 710 matched library files still match under 0x26 on all three, so
+  they may replace the loop2 / loop4 variants; _SsVmAlloc (nocse-fp, -fsigned-char) and _SsVmInit (2.8.1-fp) match
+  only with them. Re-score library near misses that hoist an invariant retail keeps inside, or the reverse.
+- New flag axis `-fno-schedule-insns` (sched1 off, sched2 on): PutDispEnv is gcc-2.8.1-nocse -mno-split-addresses
+  -fno-schedule-insns + AS gnu. With sched1 off write the source in retail's insn order (operands into locals first,
+  products split from sums); a call through a pointer loads the function first: push the argument through
+  `__asm__ volatile("" : "=r"(x) : "0"(x));` for the argument-first order.
+- Score every variant under every set-up: ratan2 and _spu_FsetRXXa were stuck at 2 words under 2.7.2 and matched under
+  2.8.1. psy-q-decomp VERSION 43 libsnd fits with SpuVoice padded to 0x38 and -fsigned-char.
+- `__asm__("" : : "r"(p));` adds a reference (raises global-alloc priority with no code; fixed s1 / s2 swaps under 2.7.2
+  and 2.8.1). Keep v0 busy around a load that retail puts in v1: `register s32 z __asm__("$2"); __asm__("" : "=r"(z));
+  ... __asm__("" : : "r"(z));`. A product into a temporary instead of the sum's saved register: bind it to `$2`.
+- An `if` without `else` lets cse carry a field load past the join: write `x + (c ? a : b)` where retail reloads.
+- gcc 2.7.2 merges the first `return K` with the last identical one: make the last different RTL (`r = -3; goto ret;`).
+  `ret0a: __asm__ volatile(""); ret0: return 0;` keeps `move v0,zero` out of the slots of branches to ret0a only.
+- Early `return 0` as `beqz a0,ret; move v0,zero` (2.8.1-nocse): `register long r0 __asm__("$2"); if (dy == 0) { r0 = 0;
+  if (dx == 0) return r0; }` (ratan2, under `#ifdef MIPSEL` so the port compiles plain C).
+- lh then lhu of one field without cse (2.7.2): read the unsigned twin through `*(volatile unsigned short *)&f`.
+  Final global stores before the restores (2.8.1): an empty `__asm__ volatile("");` before the closing brace.
+- Library strings are `extern char D_xxxx[]`, never literals (a literal lands in the file's own rodata). File-static
+  psy-q-decomp arrays have no symbol: use the retail address (`extern long D_80105DC0[];`).
+- libetc main func_800861E0 / boot func_8001872C are 8 bytes of data in .text; SysDeqIntRP.s hides func_80087410
+  (needs a main.yaml split).
+- Tool ideas: `-fno-schedule-insns` in libsweep / libnear / pzsweep and an all-set-ups score; a sonyret thread rule per
+  branch for a `beq` whose target is the `j ret; li v0,K` block (boot func_800123B0).

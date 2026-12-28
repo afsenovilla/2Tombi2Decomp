@@ -3,6 +3,17 @@
 Update this file whenever something lands or a task is decided. Newest first.
 The step-by-step plan is docs/ROADMAP.md (tick its boxes as steps land).
 
+## 2026-12-28 (9): sixty-first round (two Fable agents, ~150 tool calls each)
+
+13 library functions, ~8.5 KB (6952 -> 6965 / 7010, 97.9 % of the bytes): libpad _padInitSioMode, libgpu PutDispEnv
+(main and boot), libapi firstfile, region boot func_800127E0, libspu _spu_FsetRXXa (main and boot), libsnd
+_SsSndCrescendo, _SsVmDoAllocate, vmNoiseOn, libgte ratan2, and in the integration _SsVmAlloc and _SsVmInit with the
+new register-count compilers (tools/setup_native.sh: gcc-2.8.1-fp, gcc-2.8.1-nocse-fp, gcc-2.7.2-fp). Clean full build
+29 / 29 twice, all 9 commits link, full build 29 / 29 after the two installs; port 200 frames OK and 6000 frames
+`--no-kuseg` with only the allowed sites. Near misses (/tmp/r61/a, /tmp/r61/b): boot region func_800123B0 2 (needs a
+sonyret `beq` thread rule), libpad func_800876A0 3, _SsSndTempo 1 short, _SsVmSetSeqVol 34 (try gcc-2.8.1-nocse-fp
+-fsigned-char), _SpuSetAnyVoice 3 extra, a03 camera 2, a08 func_8011AD6C 8. Recipes: AGENTS.md "Round 61 forms".
+
 ## 2026-12-28 (8): sixtieth round (two Fable agents, ~150 tool calls each)
 
 4 library functions, ~3 KB (6948 -> 6952 / 7010, 97.6 % of the bytes): libcd CdSearchFile (main and boot), libsnd
