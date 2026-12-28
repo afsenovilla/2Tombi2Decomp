@@ -6174,7 +6174,6 @@ extern s16 D_1F800164_d75f;
     F_dpcs(); \
     F_strgb2(q); \
     }
-
 u32 *func_80114F1C(u32 *f, u32 *ot, s32 n)
 {
     s32 sz[3];
@@ -6350,7 +6349,6 @@ typedef struct {
     F_dpcs(); \
     F_strgb2(q); \
     }
-
 u32 *func_8011562C(u32 *f, u32 *ot, s32 n)
 {
     s32 sz[4];

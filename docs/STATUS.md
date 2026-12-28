@@ -3,6 +3,16 @@
 Update this file whenever something lands or a task is decided. Newest first.
 The step-by-step plan is docs/ROADMAP.md (tick its boxes as steps land).
 
+## 2026-12-28: fifty-third round (5 Opus agents)
+
+11 functions (~15.7 KB, the best round since round 46): main func_80029F6C; a01 func_80128B08 and func_8010D568; a05
+func_8011BCB0, func_80138404 and func_8012A244; a06 func_80122EA0; a07 f_UpdateCircusThrownQuestObject; a0k
+func_8011562C and func_80114F1C; a0d func_80109C54. 6864 / 7010 functions, 96.1 % of the bytes; clean full build 29 /
+29 twice, all 11 commits link; port 200 frames OK and 6000 frames `--no-kuseg` with only the allowed sites. a04 has
+nothing pending. Near misses: a03 f_UpdateTrolleyRaceCamera 9 (was 64, /tmp/r53/b/cam_best.c), a06 func_8010CE50 2,
+a08 func_8011B510 2, func_80116F70 2, a05 func_801121AC 11, a0c func_80111964 70, a08 func_80116904 214 (layout now
+lines up), main func_80029664 96, func_8004EB94 1. Recipes: AGENTS.md "Round 53 forms".
+
 ## 2026-12-27 (2): fifty-second round (1 Fable agent, cut by the weekly Fable limit)
 
 3 functions: a0c func_8011353C, a06 func_801402B0, main f_DrawAreaTransitionGradientScanlines (round 51's 2 / 2 / 4

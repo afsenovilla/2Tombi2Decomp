@@ -221,7 +221,6 @@ void func_80109B0C(u8 *a, u8 *b)
 
 #define UH(p, o) (*(u16 *)((u8 *)(p) + (o)))
 #define P(p, o) (*(u8 **)((u8 *)(p) + (o)))
-
 void func_80109C54(u8 *a, u8 *b)
 {
     s32 i;

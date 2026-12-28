@@ -1608,7 +1608,6 @@ static inline void Snap(u8 *a, u8 *b, u8 *c, s32 f, s16 t)
     H(a, 0x32) = U(c, 0x30) - t + (U(a, 0x86) - U(a, 0x84));
     func_8001E860(a, b, c, f);
 }
-
 void func_8010D568(u8 *a, u8 *b, u8 *c) {
     s16 dx, dz;
     s16 sn, cs;
@@ -15161,7 +15160,6 @@ s32 func_80133F38(u8 *poly, u8 *v, s32 dz);
 #define H8(p, o) (*(s16 *)((u8 *)(p) + (o)))
 #define UH8(p, o) (*(u16 *)((u8 *)(p) + (o)))
 #define B8(o) (((u8 *)PP)[o])
-
 void func_80128B08(u8 *a)
 {
     SVec_8B08 *VV = (SVec_8B08 *)0x1F800034;

@@ -5705,7 +5705,6 @@ static inline void SetRTZ_9F6C(void *src, void *pos, s16 *rot)
     gte_SetRotMatrix(D_1F800000);
     gte_SetTransMatrix(D_1F800000);
 }
-
 void func_80029F6C(u8 *a0)
 {
     u8 *a = a0;

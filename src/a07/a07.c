@@ -16193,7 +16193,6 @@ u8 *func_8012B44C(void)
 extern const s16 D_801361E4[];
 extern const s16 D_801361EA[];
 extern const s16 D_801361F0[];
-
 void f_UpdateCircusThrownQuestObject(u8 *a)
 {
     s16 dx;

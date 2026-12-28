@@ -11722,7 +11722,6 @@ static inline void setv(u8 *a, s32 x, s16 n) {
     ((struct { u8 pad[0x48]; s16 v; } *)a)->v = q; }
     { register s32 m __asm__("$4") = *(s16 *)(a + 0x36); register s32 e __asm__("$3") = *(s16 *)(a + 0x40); *(s16 *)(a + 0x4C) = (((s16)D_1F800164 - m) << 4) / e; }
 }
-
 s32 func_80122EA0(u8 *a) {
     s32 one = 1;
     switch (a[0x78]) {

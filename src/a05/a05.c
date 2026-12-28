@@ -9081,7 +9081,6 @@ s32 func_8011BB94(u8 *a)
 }
 
 extern s16 D_800E7FFE;
-
 s32 func_8011BCB0(u8 *a) {
     s32 d;
     s32 r;
@@ -16261,7 +16260,6 @@ void func_8012A0C8(u8 *a) {
 }
 
 #define ABS(x) ((x) < 0 ? -(x) : (x))
-
 s32 func_8012A244(u8 *a)
 {
     register s32 w __asm__("$18");
@@ -23167,7 +23165,6 @@ void func_80138220(u8 *a) {
 typedef struct { u8 b[4]; } C4;
 #define gte_ldfc3(r0, r1, r2) __asm__ volatile("ctc2	%0, $21;" "ctc2	%1, $22;" "ctc2	%2, $23" : : "r"(r0), "r"(r1), "r"(r2))
 extern C4 D_8010A1AC_ff9d;
-
 void func_80138404(u8 *a)
 {
     C4 c = D_8010A1AC_ff9d;

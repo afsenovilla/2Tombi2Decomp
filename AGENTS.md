@@ -1717,3 +1717,42 @@ One Fable agent, stopped by the weekly Fable limit after 3 functions (round 51's
 - Register bindings of three temporaries (`$7`, `$4`, `$6`) fixed a06 func_801402B0's order-only miss.
 - One empty `__asm__("");` adds an insn to a pseudo's life, so global alloc ranks the other pseudo (the packet
   pointer) first (main f_DrawAreaTransitionGradientScanlines).
+
+## Round 53 forms (2026-12-28)
+
+Five Opus agents: 11 functions (~15.7 KB), 95.6 -> 96.1 %. Almost all use register bindings or empty asm.
+- Global-alloc rank by refs: `__asm__("" : : "r"(x));` adds a ref and no code, raising x in global alloc's order
+  (floor_log2(refs) x refs / live length); a second set and test (`hit = f(); if (hit)`) does the same (a0k
+  func_80114F1C, a0d func_80109C54, a01 func_80128B08). Put it where it cannot block a delay slot.
+- REG_EQUIV halves priority: a pseudo set once to a constant / address or an unmodified parameter gets its live
+  length doubled. A local copy (`u8 *a = a0;`) is not equiv and ranks normally (main func_80029F6C).
+- Binding a second variable to the same hard register keeps it live, so local-alloc cannot tie an unwanted pseudo
+  to it (a0k fog: `p1` and the product both in `$9`). Binding a call's argument register (`register s32 a1r
+  __asm__("$5") = ex; f(ez, a1r);`) fixes which argument chain comes first (a07 thrown object).
+- When retail spills CSE products while variables stay in saved registers, binding those variables reproduces
+  global alloc's choice at once (a05 func_8012A244: 207 -> 0 words).
+- Hard-register locals: the scheduler moves them across calls (calls do not end a block); `__asm__("" : : "r"(w));`
+  right after the set pins it. A hard-register local that dies in a sign extension is extended in place; an asm
+  input after its last use forces a temporary. `(s16)` of a bound variable extends in place: do not bind it.
+  Binding a loop counter kills strength reduction.
+- Cross-jumped twin blocks (`v = w<<16; v >>= 16; goto calc;`): `__asm__("" : "+r"(v));` between the shifts keeps
+  them apart with no code.
+- A non-volatile store wanted in a jal delay slot after volatile stores: write it non-volatile behind
+  `__asm__ volatile("");`, binding the call's argument registers.
+- `__asm__("" : : "r"(dy));` after a compare keeps dy live so the compare takes v0 and the store fills the delay slot
+  (a05 func_8011BCB0).
+- Sign-extension temporary in the wrong register: reuse a variable assigned right after (`kind = az << 16; sz = kind
+  >> 16; kind = sx < sz;`, a01 func_8010D568).
+- An inline helper's arguments (global loads too) are evaluated before its body's stores: read the global inside the
+  helper when retail loads it after a store (a06 func_80122EA0, main func_80029F6C).
+- `do { } while (0)` adds loop notes that act as a scheduling barrier and weight refs: removing one can let a load
+  move up (a08 func_8011B510) or swap registers over the whole function (a03 camera).
+- gcc 2.8's scheduler does not keep a volatile load in order with non-volatile stores.
+- `(H(b,o) & 7) < 3` on an s16 field gives lhu + slti (u16: sltiu); retail's lh came from an s32 passed as `(s16)d`.
+- Hard-coded registers inside a GTE asm must not be clobbers if retail's reload uses them; reload picks spill
+  registers round-robin, so one reload more or less swaps t0 / t1 after it.
+- Diagnosis: cc1 `-dR` (sched2: "ready list", "greater potential hazard") explains sched ties; `.lreg` / `.greg` give
+  refs and live lengths. Tool ideas: print the sched2 tie-break for the first differing insn, and each allocno's
+  refs / live length / priority.
+- Pitfalls: a multi-line `#define F(...) { ...` with code on its first line is read by install_c as a function: put
+  the `{` on its own line. Scratch externs must use the program's alias names (`D_1F800020_edd9`).
