@@ -15015,7 +15015,187 @@ s32 func_80128864(u8 *a, s16 b, u8 *p) {
     return 0;
 }
 
-INCLUDE_ASM("asm/a01/nonmatchings/a01", func_80128B08);
+typedef struct {
+    u32 tag;
+    u8 r0, g0, b0, code;
+    s16 x0, y0;
+    u16 uv0;
+    u16 clut;
+    u8 r1, g1, b1, p1;
+    s16 x1, y1;
+    u16 uv1;
+    u16 tpage;
+    u8 r2, g2, b2, p2;
+    s16 x2, y2;
+    u16 uv2;
+    u16 pad1;
+    u8 r3, g3, b3, p3;
+    s16 x3, y3;
+    u16 uv3;
+    u16 pad2;
+} SprGT4_8B08;
+typedef struct { s16 vx, vy, vz, pad; } SVec_8B08;
+s32 func_80133F38(u8 *poly, u8 *v, s32 dz);
+#define H8(p, o) (*(s16 *)((u8 *)(p) + (o)))
+#define UH8(p, o) (*(u16 *)((u8 *)(p) + (o)))
+#define B8(o) (((u8 *)PP)[o])
+
+void func_80128B08(u8 *a)
+{
+    SVec_8B08 *VV = (SVec_8B08 *)0x1F800034;
+    SprGT4_8B08 *PP = (SprGT4_8B08 *)0x1F800000;
+    s32 hit = 0;
+    u8 *o;
+    s32 h;
+    s32 i;
+    s32 nh;
+    s32 n;
+    s32 dz;
+    u16 t0, t1;
+    u16 u0, u1, u2, u3;
+
+    h = H8(a, 0x6C);
+    h = h / 2;
+    o = *(u8 **)(a + 0xC0);
+    nh = -h;
+    VV[0].vx = nh;
+    VV[1].vx = h;
+    VV[2].vx = nh;
+    VV[3].vx = h;
+    if (a[0x47] != 2) {
+        PP->code = 0x3C;
+        PP->tpage = UH8(a, 0x60);
+        PP->clut = UH8(a, 0x62);
+        t0 = UH8(a, 0x68);
+        t1 = UH8(a, 0x6A);
+        PP->uv0 = t0;
+        PP->uv1 = t1;
+        B8(0x24) = B8(0xC);
+        B8(0x30) = B8(0x18);
+        B8(0x25) = B8(0xD) + 10;
+        B8(0x31) = B8(0x19) + 10;
+        VV[0].vy = UH8(o, 0x3A);
+        VV[0].vz = 0;
+        VV[1].vy = UH8(o, 0x3A);
+        VV[1].vz = 0;
+        VV[2].vy = UH8(o, 0x3A) + 0x32;
+        VV[2].vz = 0x14;
+        VV[3].vy = UH8(o, 0x3A) + 0x32;
+        VV[3].vz = 0x14;
+        dz = func_80128864(a, UH8(o, 0x30) + VV[0].vy, (u8 *)PP);
+        if (a[3] >= 0xB) {
+            dz = 0x20;
+        }
+        func_80133F38((u8 *)0x1F800000, (u8 *)0x1F800034, (s16)dz);
+        u0 = UH8(a, 0x64);
+        u1 = UH8(a, 0x66);
+        u2 = UH8(a, 0x68);
+        u3 = UH8(a, 0x6A);
+        VV[2].vz = 0;
+        VV[3].vz = 0;
+        VV[0].vy = UH8(o, 0x3A) - 0x50;
+        VV[1].vy = UH8(o, 0x3A) - 0x50;
+        VV[2].vy = UH8(o, 0x3A);
+        VV[3].vy = UH8(o, 0x3A);
+        n = (u16)(UH8(o, 0x3A) / 80);
+        PP->uv0 = u0;
+        PP->uv1 = u1;
+        PP->uv2 = u2;
+        PP->uv3 = u3;
+        for (i = 0; i <= n + 2; i++) {
+            if (H8(a, 0x7E) != 0) {
+                s32 r, q;
+                s32 nh2;
+                r = (H8(a, 0x7E) * func_80083E80(H8(a, 0x7C))) >> 12;
+                q = ((s16)r * func_80083E80(((i + 1) << 11) / (n + 1))) >> 12;
+                nh2 = -h;
+                VV[0].vx = q + nh2;
+                VV[1].vx = q + h;
+                r = ((s16)r * func_80083E80((i << 11) / (n + 1))) >> 12;
+                VV[2].vx = r + nh2;
+                VV[3].vx = r + h;
+                if (a[0x29] != 0) {
+                    s32 y = *(s32 *)(o + 0x30);
+                    s32 py = D_1F800162_a8d4;
+                    if (py >= y + VV[0].vy && py < y + VV[2].vy) {
+                        if (!(D_800E7E80[0x147] & 1)) {
+                            H8(D_800E7E80, 0x152) = UH8(a, 0x82) - (UH8(a, 0x80) + r);
+                        } else {
+                            H8(D_800E7E80, 0x152) = UH8(a, 0x80) + r;
+                        }
+                    }
+                }
+            }
+            dz = func_80128864(a, UH8(o, 0x30) + VV[0].vy, (u8 *)PP);
+            if (a[3] >= 0xB) {
+                dz = 0x20;
+            }
+            hit = func_80133F38((u8 *)PP, (u8 *)VV, (s16)dz);
+            if (hit) {
+                i++;
+                VV[0].vy -= 0xA0;
+                VV[1].vy -= 0xA0;
+                VV[2].vy -= 0xA0;
+                VV[3].vy -= 0xA0;
+            } else {
+                VV[0].vy -= 0x50;
+                VV[1].vy -= 0x50;
+                VV[2].vy -= 0x50;
+                VV[3].vy -= 0x50;
+            }
+        }
+        if (!hit) {
+            func_80133F38((u8 *)PP, (u8 *)VV, (s16)dz);
+        }
+    } else {
+        u16 w0, w1, w2, w3;
+        u32 r1, r2;
+        if (a[3] == 1) {
+            dz = 0x10;
+        } else if (a[3] == 4) {
+            dz = 0x5C;
+        } else {
+            dz = 0;
+        }
+        PP->code = 0x3D;
+        PP->tpage = UH8(a, 0x60);
+        PP->clut = UH8(a, 0x62);
+        w0 = UH8(a, 0x64);
+        w1 = UH8(a, 0x66);
+        w2 = UH8(a, 0x68);
+        w3 = UH8(a, 0x6A);
+        r1 = UH8(o, 0x3A);
+        VV[0].vz = 0;
+        VV[0].vy = (r1 >> 1) - 0x50;
+        r2 = UH8(o, 0x3A);
+        VV[1].vz = 0;
+        VV[2].vz = 0;
+        VV[3].vz = 0;
+        VV[1].vy = (r2 >> 1) - 0x50;
+        VV[2].vy = VV[0].vy + 0x50;
+        VV[3].vy = VV[1].vy + 0x50;
+        n = (u16)(UH8(o, 0x3A) / 80);
+        PP->uv0 = w0;
+        PP->uv1 = w1;
+        PP->uv2 = w2;
+        PP->uv3 = w3;
+        for (i = 0; i < n; i++) {
+            hit = func_80133F38((u8 *)PP, (u8 *)VV, (s16)dz);
+            if (hit) {
+                i++;
+                VV[0].vy -= 0xA0;
+                VV[1].vy -= 0xA0;
+                VV[2].vy -= 0xA0;
+                VV[3].vy -= 0xA0;
+            } else {
+                VV[0].vy -= 0x50;
+                VV[1].vy -= 0x50;
+                VV[2].vy -= 0x50;
+                VV[3].vy -= 0x50;
+            }
+        }
+    }
+}
 
 extern AreaSVec D_1F8000C0;
 extern AreaScratchD0 D_1F8000D0;
