@@ -20553,7 +20553,71 @@ void f_HandleSecondaryItemPickup(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", func_8004C930);
+typedef struct { u16 v; } U16F;
+typedef struct { s32 v; } S32F;
+#define SH(p, o) (*(s16 *)((u8 *)(p) + (o)))
+#define UH_6e7a(p, o) (*(u16 *)((u8 *)(p) + (o)))
+#define SW(p, o) (*(s32 *)((u8 *)(p) + (o)))
+void f_QueueClass5ActorForRender(s32 arg0);
+s32 f_DestroyActor();
+static inline void setmove3(u8 *a, s32 x, s32 y, s32 z, s16 n) {
+    register s32 ay __asm__("$3");
+    SH(a, 0x40) = n;
+    SH(a, 0x48) = ((x - SH(a, 0x2E)) << 4) / n;
+    ay = SH(a, 0x32);
+    ay += 200;
+    {
+        register s32 ty __asm__("$5") = y - ay;
+        SH(a, 0x4A) = (ty << 4) / SH(a, 0x40);
+    }
+    SH(a, 0x4C) = ((z - SH(a, 0x36)) << 4) / SH(a, 0x40);
+}
+
+void func_8004C930(u8 *a) {
+    u8 *p = src_InventoryEquippedWeapon;
+    s32 st = a[4];
+    
+
+    switch (st) {
+    case 0:
+        f_InitializeSpriteGroundPickupFromRewardSelector(a);
+        a[4]++;
+        setmove3(a, SH(p, 0x2E), SH(p, 0x32), SH(p, 0x36), 30);
+        SH(a, 0x50) = -0x2800;
+        SH(a, 0x52) = 0x280;
+        break;
+    case 1:
+        switch (a[5]) {
+        case 0:
+            SW(a, 0x2C) += SH(a, 0x48) << 12;
+            SW(a, 0x30) += SH(a, 0x4A) << 12;
+            SW(a, 0x34) += SH(a, 0x4C) << 12;
+            SW(a, 0x30) += SH(a, 0x50) << 8;
+            UH_6e7a(a, 0x50) += UH_6e7a(a, 0x52);
+            if (--SH(a, 0x40) == 0) {
+                a[0] = st;
+                a[5]++;
+            }
+            break;
+        case 1:
+            SW(a, 0x30) += SH(a, 0x50) << 8;
+((U16F *)(a + 0x50))->v += UH_6e7a(a, 0x52);
+if (SH(a, 0x32) > D_1F800162_a8d4) { a[4] = 2; a[5] = 0; }
+            break;
+        }
+        a[1] = 1;
+        f_QueueClass5ActorForRender(a);
+        break;
+    case 2:
+        if (f_GrantNonGemPickupReward(a)) {
+            a[4] = 3;
+        }
+        break;
+    case 3:
+        f_DestroyActor(a);
+        break;
+    }
+}
 
 u8 *f_SpawnAreaIndexedPersistentPickupOnce(void *area, u8 idx)
 {
