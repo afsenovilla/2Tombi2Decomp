@@ -1,7 +1,10 @@
 /* Names used by library C taken from other projects (psx_tomba, Tombi-Decomp) for addresses this
  * program knows under another name; addresses read off the retail code by tools/libsweep.py. */
 D_1F800080_ddd3 = 0x1F800080;
+D_1F800080_e4a3 = 0x1F800080;
 D_1F800084_66c9 = 0x1F800084;
+D_1F800084_8c7c = 0x1F800084;
+D_1F800090_3460 = 0x1F800090;
 D_1F800098 = 0x1F800098;
 D_1F80009C = 0x1F80009C;
 D_1F8000D0_3bb0 = 0x1F8000D0;
@@ -33,6 +36,7 @@ D_1F800250 = 0x1F800250;
 D_1F800253 = 0x1F800253;
 D_1F800259 = 0x1F800259;
 D_1F80025B = 0x1F80025B;
+D_800BF544_37fb = 0x800BF544;
 D_800BF808_1760 = 0x800BF808;
 D_800BF808_76d5 = 0x800BF808;
 D_800BF808_d2d8 = 0x800BF808;

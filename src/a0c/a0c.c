@@ -4035,7 +4035,146 @@ void func_801116A8(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a0c/nonmatchings/a0c", func_80111964);
+extern s32 D_1F800080_e4a3;
+extern s32 D_1F800084_8c7c;
+extern s32 D_1F80008C;
+extern s32 D_1F800090_3460;
+extern u8 *D_800BF544_37fb;
+extern u32 *D_800ED8C8;
+
+void func_80111964(s32 *pts, s32 count, s32 *uvs, u8 *widths)
+{
+    s32 *otz = &D_1F800080_e4a3;
+    s32 *flg = &D_1F800080_e4a3;
+    s32 *p84 = &D_1F800084_8c7c;
+    s32 *p88 = &D_1F800088;
+    s32 *p8C = &D_1F80008C;
+    s32 *q8C = &D_1F80008C;
+    s32 *r8C = &D_1F80008C;
+    u8 *p = D_800BF544_37fb;
+    s32 *p90 = &D_1F800090_3460;
+    s32 i;
+    s32 *pp;
+    s32 fl;
+    s32 dx, dy, ex, ey;
+    s32 ang;
+    s32 v;
+    u32 *e;
+    u32 *e_f;
+
+    i = 0;
+    func_800329E0(6);
+    fl = 1;
+    dy = 0;
+    dx = 0;
+    ey = 0;
+    ex = 0;
+    D_1F800084_8c7c = 0;
+    D_1F800088 = 0;
+    pp = pts;
+    do {
+        do {
+            fl <<= 1;
+        } while (0);
+        if (pp[0] == 0) {
+            fl |= 1;
+        } else {
+            gte_ldv0(pp);
+            gte_rtps();
+            gte_stflg(flg);
+            if (*flg < 0) {
+                fl |= 1;
+            } else {
+                gte_stsz(otz);
+                v = *otz;
+                { register s32 t __asm__("$2"); t = v >> 2; v >>= 12; *otz = (t >> v) + (v << 9); }
+                if ((u32)(*otz - 4) >= 0x7FC) {
+                    *otz = -1;
+                }
+                if (*otz <= 0) {
+                    fl |= 1;
+                } else {
+                    gte_stsxy(p90);
+                    gte_stopz(p88);
+                }
+            }
+        }
+        if (i != 0) {
+            ang = func_80085690(H(p90, 2) - H(p8C, 2), H(p90, 0) - H(p8C, 0)) + 0x400;
+            dx = (*widths * func_80083F50(ang) + 0x800) >> 12;
+            dy = (*widths * func_80083E80(ang) + 0x800) >> 12;
+            if (i == 1) {
+                ex = (dx * *p84) >> 16;
+                ey = (dy * *p84) >> 16;
+            }
+            dx = (dx * *p88) >> 16;
+            dy = (dy * *p88) >> 16;
+        }
+        fl &= 3;
+        if (fl == 0 && *otz > 0 && *otz < 0x800) {
+            *(volatile u16 *)(p + 8) = UH(q8C, 0) - ex;
+            *(volatile u16 *)(p + 0xA) = UH(q8C, 2) - ey;
+            *(volatile u16 *)(p + 0x10) = UH(p90, 0) - dx;
+            *(volatile u16 *)(p + 0x12) = UH(p90, 2) - dy;
+            W(p, 0x18) = *q8C;
+            W(p, 0x20) = *p90;
+            *(u16 *)(p + 0x2C) = UH(q8C, 0) + ex;
+            *(u16 *)(p + 0x2E) = UH(q8C, 2) + ey;
+            *(u16 *)(p + 0x34) = UH(p90, 0) + dx;
+            *(u16 *)(p + 0x36) = UH(p90, 2) + dy;
+            W(p, 0x3C) = *q8C;
+            W(p, 0x44) = *p90;
+            W(p, 0x30) = 0;
+            W(p, 0x28) = 0;
+            W(p, 0xC) = 0;
+            W(p, 4) = 0;
+            do {
+                W(p, 0x14) = W(p, 0x38) = uvs[0];
+            } while (0);
+            do {
+                W(p, 0x1C) = W(p, 0x40) = uvs[1];
+            } while (0);
+            do {
+                p[0x2B] = p[7] = 0x3A;
+            } while (0);
+            e = D_800ED8C8 + *otz;
+            do {
+                W(p, 0) = *e | 0x08000000;
+            } while (0);
+            *e = (u32)p;
+            e = D_800ED8C8 + *otz;
+            do {
+                W(p, 0x24) = *e | 0x08000000;
+            } while (0);
+            *e = (u32)(p + 0x24);
+            do {
+                __asm__ volatile("");
+                p += 0x48;
+                func_80083DE0(p, 0, 1, 0x75, 0);
+            } while (0);
+            { s32 z = *otz; e_f = D_800ED8C8 + z; }
+            W(p, 0) = *e_f | 0x02000000;
+            *e_f = (u32)p;
+            p += 0xC;
+            __asm__("" : "+r"(p));
+        }
+        ex = dx;
+        ey = dy;
+        widths++;
+        uvs++;
+        pp += 2;
+        *r8C = *p90;
+        *p84 = *p88;
+        i++;
+    } while (i < count);
+    __asm__("" : : "r"(otz));
+    __asm__("" : : "r"(otz));
+    __asm__("" : : "r"(otz));
+    __asm__("" : : "r"(otz));
+    __asm__("" : : "r"(otz));
+    __asm__("" : : "r"(otz));
+    D_800BF544_37fb = p;
+}
 
 INCLUDE_ASM("asm/a0c/nonmatchings/a0c", func_80111E1C);
 
@@ -4335,7 +4474,6 @@ typedef struct {
     u8 u3, v3;
     u16 pad2;
 } AreaPolyFT4;
-extern u32 *D_800ED8C8;
 AreaPolyFT4 *func_80112EE4(AreaPolyFT4 *p, s32 x, s32 y, s32 w, s32 h, s16 c, s16 cy) {
     u32 rgbc;
     u16 clut;
