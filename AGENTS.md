@@ -1864,3 +1864,17 @@ Five Opus agents (four library, ~60 tool calls each): 15 functions, 96.9 -> 97.2
   after the switch (func_80089194).
 - A split-address `la` sharing its lui with a `%lo` load is placed by cc1 right after the lui, ahead of a volatile asm
   written before it; a `register ... __asm__("$2")` local that no asm uses is not a binding.
+
+## Round 58 forms (2026-12-28)
+
+Four Opus library agents (~50 tool calls each): 3 functions, 97.2 -> 97.3 %.
+- gcc 2.7.2: a call's constant arguments come before a saved-register `la` only if the pointer local is not set before
+  the call: pass the global to that call and assign the local after it (CD_newmedia). libcd ISO code needs `signed
+  char` for path / name bytes: `#define char signed char` after the `u_char` typedef.
+- libsnd: try gcc-2.7.2-psx + AS gnu with the psy-q-decomp source as written (repeated array indexing) before the
+  2.8.1 set-ups (_SsVmSelectToneAndVag). A field retail reads with lbu only to store a byte: declare its low byte as a
+  u8 field (2.7.2 keeps lhu through a cast). If 2.8.1 moves the prologue `sw`s into a global load's delay slot and
+  retail does not, the compiler is 2.7.2.
+- libgpu PutDispEnv is the table-driven 4.4+ version (width classes, `D_800A5A9C` multipliers, `D_800A5A74` ranges):
+  write it from the asm; `?:` for the screen.w scaling gives retail's length.
+- `tools/ptsrc.py` has no command line: `python3 -c "import ptsrc; ptsrc.cut(NAME)"` from tools/ (`[0]` is the source).

@@ -3,6 +3,15 @@
 Update this file whenever something lands or a task is decided. Newest first.
 The step-by-step plan is docs/ROADMAP.md (tick its boxes as steps land).
 
+## 2026-12-28 (6): fifty-eighth round (4 Opus library agents, very short budget)
+
+3 functions (6936 -> 6939 / 7010, 97.3 % of the bytes): libcd CD_newmedia (main func_8008BBE8, boot func_8001B074),
+libsnd _SsVmSelectToneAndVag. Clean full build 29 / 29 twice, all 3 commits link; port 200 frames OK and 6000 frames
+`--no-kuseg` with only the allowed sites. Near misses: libpad _padSioRW2 2 (/tmp/r58/c/rw2c.c), libsnd
+_SsSetControlChange 5 (/tmp/r58/b/cc3.c), libcd CdSearchFile (/tmp/r58/d/sf3.c, dead 16-byte slot), libgpu PutDispEnv
+31 (/tmp/r58/e/t1.regswap.c; the table-driven 4.4+ version, written from the asm). libpress DecDCTvlc* are asm by
+design. Recipes: AGENTS.md "Round 58 forms". This ends the rounds the owner asked for on 2026-12-28 (until 14:50 UTC).
+
 ## 2026-12-28 (5): fifty-seventh round (5 Opus agents, four on the library, very short budget)
 
 15 functions (6921 -> 6936 / 7010, 97.2 % of the bytes), all library: libsnd SsSetTableSize, _SsVmKeyOnNow; libpad
