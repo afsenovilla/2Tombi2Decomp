@@ -3,6 +3,19 @@
 Update this file whenever something lands or a task is decided. Newest first.
 The step-by-step plan is docs/ROADMAP.md (tick its boxes as steps land).
 
+## 2026-12-28 (2): fifty-fourth round (5 Opus agents, one of them on the library)
+
+18 functions: game main func_8004EB94 and func_80030264, crd func_8018D418 (crd done), a00
+f_AdvanceFeedChicksActorSpline, a05 func_801121AC, a08 func_8011B510; library 12 (main libsnd note2pitch,
+note2pitch2, SsUtSetVVol, _SsUtBuildADSR, _SsSetPitchBend, _SsContNrpn1, _SsSeqPlay, _SsVmPitchBend, _SsVmKeyOff;
+libetc func_8008651C in main and func_80018A68 in boot). 6881 / 7010 in the census, 96.3 % of the bytes; clean full
+build 29 / 29 twice, all 16 commits link; port 200 frames OK and 6000 frames `--no-kuseg` with only the allowed sites.
+The library agent's automatic sweeps found nothing; everything was hand work. Near misses: a03
+f_UpdateTrolleyRaceCamera 3, main func_8004C930 3, a00 f_ResolveActorPairType3Contact 2 short, a06 func_8010CE50 2
+(a sched2 luid tie the source cannot change), a08 func_80116F70 2, func_8011AD6C 8; library func_80087410 4 (hidden
+inside SysDeqIntRP.s: needs a main.yaml split), _spu_FsetRXXa 2, _SsVmVSetUp 1, SpuRGetAllKeysStatus 1 (both need a
+sonyret `thread` extension). Recipes: AGENTS.md "Round 54 forms".
+
 ## 2026-12-28: fifty-third round (5 Opus agents)
 
 11 functions (~15.7 KB, the best round since round 46): main func_80029F6C; a01 func_80128B08 and func_8010D568; a05

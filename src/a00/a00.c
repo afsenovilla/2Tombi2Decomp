@@ -10000,7 +10000,6 @@ void f_UpdateFeedChicksActorEndpointTransit(u8 *a) {
 #define H_3360(p,o) (*(s16 *)((u8 *)(p) + (o)))
 #define U(p,o) (*(u16 *)((u8 *)(p) + (o)))
 #define W_bd21(p,o) (*(s32 *)((u8 *)(p) + (o)))
-
 s32 f_AdvanceFeedChicksActorSpline(u8 *a) {
     s32 w[4];
     s16 *p;

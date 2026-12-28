@@ -3843,7 +3843,6 @@ extern u8 D_8013C3B4[];
 extern u16 D_8013C398[];
 extern u32 *D_80140E44;
 extern G808 D_800BF808_2f96;
-
 void func_801121AC(void) {
     QHud q;
     RHud r;
@@ -3905,6 +3904,7 @@ void func_801121AC(void) {
         }
     }
 }
+
 }
 
 extern u8 D_800BF9CA;

@@ -7371,7 +7371,6 @@ void func_800300D8(u8 *a)
 
 extern u8 D_8009F428[];
 extern u8 D_8009F620[];
-
 void func_80030264(u8 *a0)
 {
     u8 *a = a0;

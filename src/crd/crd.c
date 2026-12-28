@@ -1312,7 +1312,6 @@ static inline void DrawTile_D418(s16 x, s16 y, s32 id, s16 flag, u8 kind)
     id = D_80017334[id];
     func_8007E6DC(&pr.x, id, D_800ECF58, &pr);
 }
-
 void func_8018D418(u8 *a)
 {
     s16 id;

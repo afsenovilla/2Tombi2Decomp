@@ -1756,3 +1756,33 @@ Five Opus agents: 11 functions (~15.7 KB), 95.6 -> 96.1 %. Almost all use regist
   refs / live length / priority.
 - Pitfalls: a multi-line `#define F(...) { ...` with code on its first line is read by install_c as a function: put
   the `{` on its own line. Scratch externs must use the program's alias names (`D_1F800020_edd9`).
+
+## Round 54 forms (2026-12-28)
+
+Five Opus agents, one on the Psy-Q library: 18 functions (12 library), 96.1 -> 96.3 %. A library agent pays again
+(12 functions against 1-2 per game agent; the game queues are nearly empty).
+- Too many loop invariants hoisted: empty `__asm__("");` statements in the loop body count as loop insns, and each
+  moved invariant raises move_movables' bar by 3 (main func_8004EB94: nine of them).
+- Spill-slot order follows pseudo creation order: an induction expression (`y -= i * 0x14`) instead of a carried
+  variable gives a later pseudo and a higher slot. sched1 moves arithmetic across calls: `__asm__("" : "+r"(y) :
+  "r"(x));` with x set after the call pins it (main func_80030264).
+- An asm in a macro expanded into cross-jumped tails keeps its source line: put `#line 9000` before each use.
+- A wrong temporary register for an address lui: keep the hard register busy around the init (`{ register s32 z
+  __asm__("$2"); __asm__("" : "=r"(z)); c = (T *)D_X; __asm__("" : : "r"(z)); }`).
+- A call delay slot filled from after the call / argument order: bind the argument registers in a block before the
+  call, one `__asm__("" : : "r"(a0r), "r"(a1r), "r"(a3r));`, then the store (a05 func_801121AC; reorg stops at an asm).
+- `__asm__ volatile("" : : : "memory");` at the top of an else arm stops cse carrying field loads into the arm.
+- A global's lui placed after the value as in retail: store through a pointer local set at the top (a08 func_8011B510);
+  binding a variable whose register a call argument reuses pins the argument move right after its last use.
+- sched1 boosts an insn setting a pseudo with one set (birthing, priority 7f000001 in `-dS`): set the variable twice
+  to un-boost it. sched2 ties of equal priority go to the higher INSN_LUID; a reload insn takes its user's position.
+- Scratch prototypes of functions the target program never declares change register choice: match with them
+  dropped (ccheck's `--no-protos` warning).
+- Library: an array-indexed global load `D[i]` is moved above the prologue stores under 2.8.1; `*(D + i)` keeps it
+  after them (_SsSeqPlay). libsnd voice manager (`_SsVm*`, note2pitch*) = 2.8.1 `-mno-split-addresses`
+  (`gcc-2.8.1-loop2` with loops, nocse when `andi` is redone per use); sequence readers (`_SsCont*`,
+  `_SsSetPitchBend`) = 2.7.2. `__asm__("" : "+r"(x))` on an s32 copy plus a callee without prototype gives `andi;
+  sltiu`. libsweep's default `--source` includes `t1` and crashes without build/t1match_<prog>.csv: pass `--source
+  pt,m2c`. 28 psy-q-decomp libsnd files fail to compile in pzsweep (adsr.c held _SsUtBuildADSR).
+- Tool ideas: sonyret `thread` for a branch whose delay slot came from the fall-through (_SsVmVSetUp,
+  SpuRGetAllKeysStatus); libsweep skipping a missing t1 source; loophoist simulating `threshold -= 3`.

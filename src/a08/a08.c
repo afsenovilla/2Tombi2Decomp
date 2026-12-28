@@ -7094,7 +7094,6 @@ void func_8011B4A8(u8 *p)
 }
 
 #define AREA_gte_ldv0(r0) __asm__ volatile("lwc2	$0, 0( %0 );" "lwc2	$1, 4( %0 )" : : "r"(r0))
-
 void func_8011B510(u8 *a) {
     u8 *b = a;
     s32 t;
