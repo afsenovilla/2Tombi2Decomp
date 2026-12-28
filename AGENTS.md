@@ -1840,3 +1840,27 @@ Five Opus agents (four on the library, ~90 tool calls each): 12 functions, 96.7 
 - Tool ideas: an `// AS gnu-aspsxdiv` set-up (GNU as macro expansion with ASPSX's `div; bnez; nop; break 7`) for
   _SsGetMetaEvent and ratan2; pzsweep `--near-any-size` (other-length near misses: SsSetTableSize, _SsVmKeyOnNow,
   _SsSetControlChange) and `--version`; pzsweep `--files` takes paths relative to the source root (`gpu`, not `libgpu`).
+
+## Round 57 forms (2026-12-28)
+
+Five Opus agents (four library, ~60 tool calls each): 15 functions, 96.9 -> 97.2 %.
+- gcc 2.7.2 frame with no saves after loops: combine folds the first exit test `i < n` (i known 0) and leaves the slt
+  pseudo's refs, which get a stack slot. Write loops as `i = 0; if (n > 0) do { ... } while (++i < n);`
+  (SsSetTableSize). Retail's `move t1,a1; sh a1,D`: int parameters stored first, then converted into short locals.
+- psy-q-decomp `.i` files as scratches: drop the `typedef ... u8 / s16 ...` lines. install_lib's relocation rename
+  can leave `_svm_*` names on a re-run: sed them to the `D_` names by hand (map in STATUS round 57 / the agent notes:
+  _svm_cur D_80105CF8, _svm_voice D_801054C8, _ss_score D_80104C30, ...). 4.4's SpuVoice is 0x38 bytes (`s16 unk36`).
+- Nested `do { } while (0)` wraps add loop depth to a pseudo's ref weight: four of them lifted objid above obj in
+  get_tmd_addr. A value in a branch slot after a call: `int d = f(); obj = tmd->obj; if (d == 2)`.
+- libgpu queue: `extern volatile QItem g_GpuOperationQueue[]` keeps arg / func / index stores in order; the saved
+  mask is not volatile; `volatile s32 *row = &D[idx * 24]; row[i] = param[i];`. `_exeque` calls
+  `que[i].func(que[i].param, que[i].arg)` directly (a function-pointer local loads it first).
+- libcd: stores off the struct base while loads use hoisted field addresses: a function-scope `T *ip = (T *)&g;` for
+  the stores; a block anchored on a field: take the base from a field pointer (`q = (T *)((u8 *)a - 0x20)`). 4.4's
+  cb_read / cd_read_retry / CD_newmedia differ from psy-q-decomp's 4.0; psyz iso9660.c is closer for CD_newmedia.
+- libpad: the SIO block as a pointer to a struct of volatile members lets the global-pointer loads move above the
+  register stores under 2.7.2 (casts block it). `volatile u8` read into s32 gives lbu + andi and copies an empty
+  loop's exit test ahead. Cross-jump direction: write each copy of a call in full, end cases with `break`, one return
+  after the switch (func_80089194).
+- A split-address `la` sharing its lui with a `%lo` load is placed by cc1 right after the lui, ahead of a volatile asm
+  written before it; a `register ... __asm__("$2")` local that no asm uses is not a binding.

@@ -3,6 +3,17 @@
 Update this file whenever something lands or a task is decided. Newest first.
 The step-by-step plan is docs/ROADMAP.md (tick its boxes as steps land).
 
+## 2026-12-28 (5): fifty-seventh round (5 Opus agents, four on the library, very short budget)
+
+15 functions (6921 -> 6936 / 7010, 97.2 % of the bytes), all library: libsnd SsSetTableSize, _SsVmKeyOnNow; libpad
+func_80089194, _padSioRW; libcd CD_ready, cd_read_retry (main func_8008C5D8 / boot func_8001BA64), cb_read (main
+func_8008C294 / boot func_8001B720), each in main and boot; libgpu _addque2 and _exeque (main func_80082D04 /
+func_80082FB4, boot func_80014FE0 / func_80015290), boot get_tmd_addr func_80016280. The game agent matched nothing.
+Clean full build 29 / 29 twice, all 15 commits link; port 200 frames OK and 6000 frames `--no-kuseg` with only the
+allowed sites. Near misses: libcd CD_newmedia func_8008BBE8 10 (psyz iso9660.c), libpad func_800892A4 11,
+func_80088DCC 12; game a08 func_80116F70 2, a03 camera 3, a08 func_8011AD6C 8, main f_RebuildTombaAppearanceModelParts
+10. Recipes: AGENTS.md "Round 57 forms".
+
 ## 2026-12-28 (4): fifty-sixth round (5 Opus agents, four on the library, short budget)
 
 12 functions in the census (6909 -> 6921 / 7010, 96.9 % of the bytes): main func_8006E464; libcd CdRead and CdReadBreak
