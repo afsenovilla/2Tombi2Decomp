@@ -5633,7 +5633,76 @@ void func_80116D3C(u8 *a) {
     }
 }
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_80116F70);
+typedef struct { u16 a, b; } Pair6F70;
+#define WU(p,o) (*(u32 *)((u8 *)(p) + (o)))
+extern u16 D_80143CF8[];
+extern u8 D_80143CFC[];
+
+void func_80116F70(u8 *a) {
+    u8 *o = *(u8 **)(a + 0x10);
+    s32 p; u8 t; s32 y; s32 x;
+    switch (a[4]) {
+    case 0:
+        H(a, 0x32) = -0x28;
+        y = (s32)D_80143CF8;
+        x = *(u16 *)y;
+        W_bd21(a, 0x38) = 0;
+        y = ((u16 *)y)[1];
+        a[4] = 1;
+        a[6] = 0x32;
+        a[5] = 0;
+        W_bd21(a, 0x50) = 0;
+        W_bd21(a, 0x58) = 0x1000;
+        H(a, 0x44) = x;
+        H(a, 0x46) = y;
+    case 1:
+    case 2:
+        p = W_bd21(a, 0x38);
+        W_bd21(a, 0x34) = p;
+        if (p == 0) {
+            p = (s32)D_80143CFC;
+            W_bd21(a, 0x38) = p;
+            W_bd21(a, 0x34) = p;
+        }
+        if (a[4] == 1) {
+            switch (a[5]) {
+            case 0:
+                W_bd21(a, 0x50) += 0x22;
+                WU(a, 0x58) >>= 1;
+                if (WU(a, 0x50) >= 0x400) {
+                    W_bd21(a, 0x54) = 0;
+                    a[5]++;
+                }
+                break;
+            case 1:
+                x = W_bd21(a, 0x54);
+                W_bd21(a, 0x50) = ((func_80083E80(x) << 9) >> 12) + 0x400;
+                W_bd21(a, 0x54) += 0x199;
+                break;
+            }
+            if (o[4] >= 2 || (t = a[6]--, t == 0)) {
+                a[4] = 2;
+            } else {
+                H(a, 0x2E) = HU(o, 0x32) - 0x6E;
+                H(a, 0x2C) = HU(o, 0x2E) - ((H(o, 0x98) * 5) >> 9);
+                H(a, 0x30) = HU(o, 0x36) - ((H(o, 0xA4) * 5) >> 9);
+            }
+        } else {
+            W_bd21(a, 0x58) += 0x200;
+            y = W_bd21(a, 0x50);
+            if ((u32)y < 0x81) {
+                a[4] = 3;
+                return;
+            }
+            W_bd21(a, 0x50) = y - 0x66;
+        }
+        a[1] = o[1];
+        break;
+    case 3:
+        func_8007A624(a);
+        break;
+    }
+}
 
 #define SH(o) (*(s16 *)(a + (o)))
 #define UH_1ff1(o) (*(u16 *)(a + (o)))
