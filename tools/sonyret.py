@@ -14,6 +14,9 @@ branches to one final `jr ra; nop` instead, as a gcc without that insn does:
      compiler threaded jumps to the return and filled the delay slot from the target (`bnez v0,ret; li v0,1`).
      A branch whose delay slot gcc filled from the fall-through (X) is threaded too when gcc's reorg predicts it
      taken (bne, bgez, bgtz): `bCOND a,b,$LSRn; D` then X inline (X's register dead at the return or D's).
+     When D already ran on the straight-line path into the branch (an earlier threaded slot), the branch goes to
+     $LSRn with a nop slot (reorg's redundant_insn). Code with one return (gcc 2.7.2) threads to the labels before
+     its `j $31`.
 Units: labels, plain insns (reorder mode), `.set noreorder` groups (branch + delay slot), other lines.
 """
 import re
@@ -114,6 +117,51 @@ def dead_after(units, i, reg):
             if n == 0 and (op in INV or op[0] in "bj") and u["k"] == "ins":
                 return False     # a reorder-mode branch: its delay slot is the assembler's
         if u["k"] == "grp":
+            return False
+    return False
+
+
+def dead_from(units, start, reg, depth=0):
+    """Is reg dead from unit `start` on? Follows branches (both ways) and jumps; the end of the function reads
+    v0 / v1. Conservative: a call, unknown text or a deep path is live."""
+    if reg in ("$0", None):
+        return True
+    if depth > 8:
+        return False
+    for k in range(start, len(units)):
+        u = units[k]
+        if u["k"] == "lab":
+            continue
+        if u["k"] == "raw":
+            if u["t"].strip() and not u["t"].strip().startswith((".", "#")):
+                return False
+            continue
+        ins = u["ins"] if u["k"] == "grp" else [u["t"]]
+        op, w, r = regs(ins[0])
+        if reg in r:
+            return False
+        if op in INV or op == "j":
+            slot = ins[1] if len(ins) > 1 else None
+            if slot and slot != "nop":
+                so, sw, sr = regs(slot)
+                if reg in sr:
+                    return False
+                if sw == reg:
+                    return True
+            tgt = ins[0].split(",")[-1].split()[-1]
+            if tgt == "$31":
+                return reg not in ("$2", "$3", "$29")
+            t = next((n for n, x in enumerate(units) if x["k"] == "lab" and x["name"] == tgt), None)
+            if t is None or not dead_from(units, t + 1, reg, depth + 1):
+                return False
+            if op == "j":
+                return True
+            continue
+        if op[0] in "bj":
+            return False
+        if w == reg:
+            return True
+        if len(ins) > 1:
             return False
     return False
 
@@ -226,7 +274,26 @@ def ret_block(units, target, lab):
     return None
 
 
-def thread_returns(units, lab, taken=TAKEN):
+def redundant(units, i, d):
+    """Did insn d run earlier on the straight-line path into unit i, its registers unchanged since?"""
+    _, w, r = regs(d)
+    for u in reversed(units[:i]):
+        if u["k"] == "lab":
+            return False
+        if u["k"] == "raw":
+            if u["t"].strip() and not u["t"].strip().startswith((".", "#")):
+                return False
+            continue
+        for insn in reversed(u["ins"] if u["k"] == "grp" else [u["t"]]):
+            if insn == d:
+                return True
+            op, w2, _ = regs(insn)
+            if op.startswith("jal") or (w2 is not None and (w2 == w or w2 in r)):
+                return False
+    return False
+
+
+def thread_returns(units, lab, taken=TAKEN, single=False):
     """rule 4: branches to a one-insn return block go straight to the return label with that insn in the delay
     slot."""
     changed = True
@@ -244,8 +311,13 @@ def thread_returns(units, lab, taken=TAKEN):
             d = ret_block(units, m.group(3), lab)
             if not d or d == x:
                 continue
+            if not x and redundant(units, i, d):
+                # the return block's insn already ran on this straight-line path (reorg's redundant_insn)
+                units[i] = {"k": "grp", "ins": ["%s\t%s,%s" % (m.group(1), m.group(2), lab), "nop"]}
+                changed = True
+                break
             _, w, r = regs(d)
-            if w is None or (w in regs(first(u))[2] and not x):
+            if w is None:
                 continue
             if x:
                 # the slot insn came from the fall-through: it goes back inline after the new branch
@@ -256,7 +328,7 @@ def thread_returns(units, lab, taken=TAKEN):
                     continue
                 if xw != w and not dead_after(units, i, w):
                     continue
-            elif not dead_after(units, i, w):
+            elif not dead_after(units, i, w) and not (single and dead_from(units, i + 1, w)):
                 continue
             units[i:i + 1] = [{"k": "grp", "ins": ["%s\t%s,%s" % (m.group(1), m.group(2), lab), d]}] + \
                 ([{"k": "ins", "t": x}] if x else [])
@@ -269,11 +341,12 @@ def rewrite_function(body, n, first_mode=False, thread=False, taken=TAKEN):
     units = parse(body)
     rets = [i for i, u in enumerate(units) if first(u) == "j\t$31"]
     if len(rets) == 1 and thread:
-        # one return already (gcc 2.7.2): rule 4 alone, to the labels right before it
+        # one return already (gcc 2.7.2): rule 4 alone, to the labels right before it (and its epilogue)
         j = rets[0] - 1
-        while j >= 0 and units[j]["k"] in ("lab", "raw"):
+        epi = re.compile(r"(lw\t\$(31|1[6-9]|2[0-3]|30),-?\d+\(\$sp\)|addu\t\$sp,\$sp,\d+)$")
+        while j >= 0 and (units[j]["k"] in ("lab", "raw") or units[j]["k"] == "ins" and epi.match(units[j]["t"])):
             if units[j]["k"] == "lab":
-                units = thread_returns(units, units[j]["name"], taken)
+                units = thread_returns(units, units[j]["name"], taken, True)
             j -= 1
         return emit(units)
     if len(rets) < 2:
