@@ -1603,7 +1603,129 @@ void func_8010D3E0(u8 *a, u8 *b) {
     D_1F800182_5650 = 0;
 }
 
-INCLUDE_ASM("asm/a01/nonmatchings/a01", func_8010D568);
+static inline void Snap(u8 *a, u8 *b, u8 *c, s32 f, s16 t)
+{
+    H(a, 0x32) = U(c, 0x30) - t + (U(a, 0x86) - U(a, 0x84));
+    func_8001E860(a, b, c, f);
+}
+
+void func_8010D568(u8 *a, u8 *b, u8 *c) {
+    s16 dx, dz;
+    s16 sn, cs;
+    u16 ax, az;
+    s16 m;
+    s16 d;
+    s32 x, y;
+    s16 t;
+    s32 kind;
+    s32 q;
+
+    if ((u16)(U(a, 0x36) - U(c, 0x34) + 0x258) >= 0x259) {
+        return;
+    }
+    ax = U(b, 0x80) + (dx = U(a, 0x2E) - U(c, 0x2C));
+    if (H(b, 0x82) < (u16)ax) {
+        return;
+    }
+    az = U(b, 0x80) + (dz = U(a, 0x32) - U(c, 0x30));
+    if (H(b, 0x82) < (u16)az) {
+        return;
+    }
+    sn = (func_80083F50(H(b, 0x58)) * H(b, 0x80)) >> 12;
+    cs = -(func_80083E80(H(b, 0x58)) * H(b, 0x80)) >> 12;
+    ax = sn;
+    az = cs;
+    if (sn < 0) {
+        ax = -sn;
+    }
+    if (cs < 0) {
+        az = -cs;
+    }
+    {
+        register s32 sx __asm__("$2") = (s16) ax;
+        register s32 sz __asm__("$6");
+        kind = az << 16;
+        sz = kind >> 16;
+        kind = sx < sz;
+        if (sx == 0) {
+            kind = 3;
+        } else if (sz == 0) {
+            kind = 2;
+        }
+    }
+    t = 0;
+    switch (kind) {
+    case 0:
+        if (dx < 0) {
+            m = -dx;
+        } else {
+            m = dx;
+        }
+        if (m > (s16)ax) {
+            return;
+        }
+        t = (dx * cs) / sn;
+        d = U(a, 0x32) - (U(c, 0x30) - t);
+        az = U(a, 0x84) + (d + 0x40);
+        if (az > H(a, 0x86) + 0x80) {
+            return;
+        }
+        break;
+    case 1:
+        if (dz < 0) {
+            m = -dz;
+        } else {
+            m = dz;
+        }
+        if (m > (s16)az) {
+            return;
+        }
+        q = (dz * sn) / cs;
+        d = U(a, 0x2E) - (U(c, 0x2C) - q);
+        ax = U(a, 0x80) + (d + 0x40);
+        if (ax > H(a, 0x82) + 0x80) {
+            return;
+        }
+        break;
+    case 2:
+        x = U(a, 0x32);
+        y = U(c, 0x30);
+        x -= y;
+        y = U(a, 0x84);
+        x += 0x40;
+        az = y + x;
+        x = H(a, 0x86);
+        if (x + 0x80 < az) {
+            return;
+        }
+        break;
+    case 3:
+        x = U(a, 0x2E);
+        y = U(c, 0x2C);
+        x -= y;
+        y = U(a, 0x80);
+        x += 0x40;
+        ax = y + x;
+        x = H(a, 0x82);
+        if (x + 0x80 < ax) {
+            return;
+        }
+        break;
+    }
+    if (a[0x5F] == 0x10) {
+        s32 k = U(b, 0x58);
+        k <<= 4;
+        if (H(a, 0x2E) < 0x4B00) {
+            if ((s16)k >= -0x7F) {
+                Snap(a, b, c, 0x200, t - 0x40);
+                D_1F800182_5650 = 0;
+                return;
+            }
+        }
+    }
+    func_8001E860(a, b, c, 0);
+    D_1F800182_5650 = 0;
+}
 
 typedef struct { u8 pad[0x44]; s16 h44; } A44;
 #define W(p, o) (*(s32 *)((u8 *)(p) + (o)))
