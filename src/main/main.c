@@ -26846,7 +26846,6 @@ s32 f_AllocateActorModelPart(void);
 #define PARTS(a) ((u8 **)((a) + 0xC0))
 #define PH_166e(p, o) (*(s16 *)((p) + (o)))
 #define PW_3656(p, o) (*(u8 **)((p) + (o)))
-
 s32 f_RebuildTombaAppearanceModelParts(u8 *a)
 {
     s32 kind;

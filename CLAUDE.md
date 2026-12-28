@@ -70,7 +70,7 @@ Discs: docs/DISCS.md. Plan and numbers: docs/PLAN.md. **Step-by-step roadmap: do
   The library compiler also hoists more loop invariants around loops with calls (a `loop_has_call` patch of cc1
   reproduces it per file: `// CC gcc-2.7.2-loop4`, `gcc-2.8.1-loop2`, `gcc-2.8.1-nocse-loop2`, made and sha1
   checked by tools/setup_native.sh; AGENTS.md "Compilers" item 5).
-- What is left (2026-12-28, 6939 / 7010 functions, 97.3 % of the bytes): mostly actor state machines (the NPC ones of
+- What is left (2026-12-28, 6948 / 7010 functions, 97.5 % of the bytes): mostly actor state machines (the NPC ones of
   one skeleton are nearly done: `tools/npcsm.py --list`; AGENTS.md "Round 10 / 11 forms") and dispatchers built from matched handlers (AGENTS.md
   "Order of work" item 3), the big areas a00-a08 above all.
 - Agents' commits do not always link on their own (alias lines committed later): verify with a clean full build
@@ -250,7 +250,7 @@ Discs: docs/DISCS.md. Plan and numbers: docs/PLAN.md. **Step-by-step roadmap: do
   library): 18 functions (12 library), 96.3 %: AGENTS.md "Round 54 forms"; keep a library agent while game queues are short. Round 55 (two library
   agents): 28 functions, 96.7 %; psy-q-decomp at VERSION 43, sonyret `thread` extended: AGENTS.md "Round 55 forms". Round 56 (four library
   agents, short budget): 12 functions, 96.9 %; libcard done: AGENTS.md "Round 56 forms". Round 57: 15 library
-  functions, 97.2 %: AGENTS.md "Round 57 forms". Round 58: 3 functions, 97.3 %: AGENTS.md "Round 58 forms".
+  functions, 97.2 %: AGENTS.md "Round 57 forms". Round 58: 3 functions, 97.3 %: AGENTS.md "Round 58 forms". Round 59 (two Fable agents): 9 functions, 97.5 %: AGENTS.md "Round 59 forms".
 - `python3 -I tools/import_ghidra.py DUMPDIR [--write] [--conflicts F] [--header include/t2research.h] [--comments
   docs/ghidra_comments.tsv]` (2026-12-02): names (`// ghidra`, old `D_` kept as aliases), structs and comments of
   the research Ghidra database (Tramontane, RiSNFoX and team, used with permission; dump by tools/ghidra/*.java;

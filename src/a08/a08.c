@@ -5637,7 +5637,6 @@ typedef struct { u16 a, b; } Pair6F70;
 #define WU(p,o) (*(u32 *)((u8 *)(p) + (o)))
 extern u16 D_80143CF8[];
 extern u8 D_80143CFC[];
-
 void func_80116F70(u8 *a) {
     u8 *o = *(u8 **)(a + 0x10);
     s32 p; u8 t; s32 y; s32 x;

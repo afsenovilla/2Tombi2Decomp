@@ -3,6 +3,17 @@
 Update this file whenever something lands or a task is decided. Newest first.
 The step-by-step plan is docs/ROADMAP.md (tick its boxes as steps land).
 
+## 2026-12-28 (7): fifty-ninth round (two Fable agents, ~150 tool calls each)
+
+9 functions, ~5 KB (6939 -> 6948 / 7010, 97.5 % of the bytes). Game: a08 func_80116F70, main
+f_RebuildTombaAppearanceModelParts. Library: libpad _padSioRW2, func_800892A4, _padRecvAtLoadInfo, func_80088DCC;
+libetc trapIntr (main func_80085D8C, boot func_800182D8); libsnd _SsSetControlChange. Clean full build 29 / 29 twice,
+all 8 commits link; port 200 frames OK and 6000 frames `--no-kuseg` with only the allowed sites. Near misses
+(/tmp/r59/a, /tmp/r59/b): a03 f_UpdateTrolleyRaceCamera 2 (NEAR_a03_camera_2w_natural.c), a06 func_8010CE50 2, a08
+func_8011AD6C 8, libpad _padInitSioMode (1 word short, dead frame slot), libspu _spu_FsetRXXa (needs old-gas div
+order), libcd CdSearchFile (dead 16-byte slot), libgpu PutDispEnv (right length, register choices only), libgte
+ratan2 (div order + sonyret branch-around-return). Recipes: AGENTS.md "Round 59 forms".
+
 ## 2026-12-28 (6): fifty-eighth round (4 Opus library agents, very short budget)
 
 3 functions (6936 -> 6939 / 7010, 97.3 % of the bytes): libcd CD_newmedia (main func_8008BBE8, boot func_8001B074),

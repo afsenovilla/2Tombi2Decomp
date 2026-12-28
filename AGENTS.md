@@ -1878,3 +1878,29 @@ Four Opus library agents (~50 tool calls each): 3 functions, 97.2 -> 97.3 %.
 - libgpu PutDispEnv is the table-driven 4.4+ version (width classes, `D_800A5A9C` multipliers, `D_800A5A74` ranges):
   write it from the asm; `?:` for the screen.w scaling gives retail's length.
 - `tools/ptsrc.py` has no command line: `python3 -c "import ptsrc; ptsrc.cut(NAME)"` from tools/ (`[0]` is the source).
+
+## Round 59 forms (2026-12-28)
+
+Two Fable agents (~150 tool calls each): 9 functions, ~5 KB, 97.3 -> 97.5 %.
+- Re-score library near misses under every set-up before hand work: func_800892A4 (11 words under 2.7.2) matched
+  unchanged under gcc-2.8.1-nocse `-mno-split-addresses` (/tmp/r59/b/allset.sh: 6 compilers x 4 flag sets, ~40 s;
+  tool idea `ccheck --all-setups`).
+- 2.7.2 vs 2.8.1 in a switch: only 2.8.1 fills a `beqz` slot with its target's first insn and shares a case constant
+  with a store in the case body.
+- 2.7.2 reloads a byte field it just tested when a QI store through the same pointer came between (cse drops all
+  memory): `i = p[0x44]; p[0x45]++; if (i != 0xFF) buf[p[0x44]] = r;`. A volatile read swaps v0 / v1 instead.
+- Shared return tails under 2.7.2: `return c ? x : K;` keeps the earlier case's tail (func_80088DCC, after 50 if /
+  return variants failed). The last plain `return 0;` after an explicit `ret0:` label becomes the shared block: make
+  later ones `goto ret0;`.
+- Under `// AS gnu`, a `li` in a branch slot right after a load-delay nop was set before the test in C.
+- trapIntr (2.8.1-nocse): loop invariants hoist in order of appearance; `one = 1; h = env->handlers;` at the top of the
+  outer loop orders `li s3,1` before `addiu s4,s1,4`.
+- Game: a temporary reused in another basic block is a global-alloc pseudo and gets its register after block-local ones
+  (sharing two temporaries fixed a08 func_80116F70); conversely give each loop its own block-scoped temporary (main
+  Rebuild). An `i++` at the top of the retail loop body goes in the body, not the `for` increment. `acc2 = acc + e;
+  G = acc2;` splits a long pseudo (3-address arithmetic is not tied by local-alloc).
+- gcc 2.8.1's schedulers treat a struct-member store through a varying address and a scalar global as independent;
+  the cast form `*(s16 *)((u8 *)p + o)` is not struct-flagged and keeps source order.
+- regswap's `do { } while (0)` wraps are scheduler barriers: re-test results with the wraps removed.
+- Open tool ideas: old-gas div order (`div; bnez; nop; break 7`) under `// AS gnu` (ratan2, _spu_FsetRXXa); sonyret
+  `thread` for a branch around the return (ratan2); a post-sched1 insn-order dump (/tmp/r59/a/s1.py).
