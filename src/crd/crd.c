@@ -1285,7 +1285,105 @@ void func_8018D26C(CrdMenu *unused)
     }
 }
 
-INCLUDE_ASM("asm/crd/nonmatchings/crd", func_8018D418);
+typedef struct {
+    u32 w[4];
+} Tile_D418;
+typedef struct {
+    u32 w[3];
+} Mode_D418;
+extern u8 *D_800A3A4C[];
+extern s16 D_8018A124[];
+extern u8 D_8018A11C[];
+static inline void DrawTile_D418(s16 x, s16 y, s32 id, s16 flag, u8 kind)
+{
+    Prim_C4B4 pr;
+
+    if (flag) {
+        pr.b0 = 0x20;
+    } else {
+        pr.b0 = 0;
+    }
+    pr.b1 = kind;
+    pr.h2 = 0;
+    pr.h = 0;
+    pr.w = 0;
+    pr.x = x;
+    pr.y = y;
+    id = D_80017334[id];
+    func_8007E6DC(&pr.x, id, D_800ECF58, &pr);
+}
+
+void func_8018D418(u8 *a)
+{
+    s16 id;
+    s32 row;
+    s16 id2;
+    s16 sel;
+    s32 col;
+    s32 x;
+    s32 y;
+    u8 *p;
+    u32 *q;
+    u32 *ot;
+    u32 *ot_f;
+
+    { register s32 k __asm__("$3") = 0x34;
+    Prim_C4B4 pr;
+    if (a[0x3C] & 1) {
+        k = 0x35;
+    }
+    { register s32 r __asm__("$5") = k; __asm__("" : "+r"(r)); pr.b0 = 0; __asm__ volatile("");
+    { s16 *px = &pr.x; __asm__("" : "+r"(px));
+    pr.b1 = 5;
+    pr.x = 0x30;
+    pr.y = 0x18;
+    { register s32 t __asm__("$2"); u8 *tb = (u8 *)D_80017334; __asm__ volatile(""); t = r << 2;
+    pr.h2 = 0;
+    pr.h = 0;
+    pr.w = 0;
+    func_8007E6DC(px, *(s32 *)(tb + t), D_800ECF58, &pr); } } } }
+    func_8005019C(D_8018A11C, 0x40, 0, 5);
+    func_80033AFC(0x4000, 0x14, 0x3C, 5);
+    func_80033AFC(0x8000, 0x60, 0x3C, 5);
+    func_80033AFC(0x2000, 0xAC, 0x3C, 5);
+    func_80033AFC(0x1000, 0xF8, 0x3C, 5);
+    func_80079324(0x1C, 0x38, 0x12, D_800A2854[0x2A], 5);
+    func_80079324(0x68, 0x38, 0x12, D_800A3A4C[6], 5);
+    func_80079324(0xB4, 0x38, 0x12, D_800A2854[0x29], 5);
+    if (a[0] == 1) {
+        func_80079324(0x100, 0x38, 0x12, D_800A2854[0x2B], 5);
+    } else {
+        func_80079324(0x100, 0x38, 0x12, D_800A3A4C[6], 5);
+    }
+    p = (u8 *)(*(Tile_D418 **)&D_800BF544)++;
+    p[3] = 3;
+    *(u32 *)(p + 4) = 0x10101;
+    p[7] = 0x62;
+    *(s16 *)(p + 8) = D_8018A124[0];
+    *(s16 *)(p + 0xA) = D_8018A124[1];
+    *(s16 *)(p + 0xC) = D_8018A124[2];
+    *(s16 *)(p + 0xE) = D_8018A124[3];
+    do {
+        ot = D_800ED8C8;
+        *(u32 *)p = ot[5] | 0x03000000;
+        ot[5] = (u32)p;
+    } while (0);
+    q = (u32 *)(*(Mode_D418 **)&D_800BF544)++;
+    func_80083DE0(q, 0, 0, 0, 0);
+    ot_f = D_800ED8C8;
+    *q = ot_f[5] | 0x02000000;
+    ot_f[5] = (u32)q;
+    id2 = 0xEE;
+    if (a[0x3C] & 1) {
+        id2 = 0xEF;
+    }
+    sel = 0;
+    for (row = 0; row < 5; row++) {
+        for (col = 0; col < 7; col++) {
+            DrawTile_D418(col * 0x30 + 0x18, row * 0x30 + 0x18, id2, sel, 6);
+        }
+    }
+}
 
 typedef struct { s16 n; s16 pad; CrdEntry e[15]; } CrdList;
 extern u8 *D_800A2930;
