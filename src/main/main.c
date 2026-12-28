@@ -5633,7 +5633,123 @@ void func_80029B40(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", func_80029F6C);
+extern s32 D_1F800020_edd9[];
+extern u8 D_800A1EF0[];
+extern u8 D_800A1FA4[];
+extern u8 D_800A1FC8[];
+extern u8 D_800A1FEC[];
+extern u8 D_8009F3E0[];
+extern u8 D_8009F398[];
+void f_SetIdentityMatrix(s32 *m);
+void func_80051B34(void *arg0, void *arg1);
+/* func_80031D24, inlined */
+static inline void SetRTY_1D24(void *pos, u8 *scale, s16 *rot)
+{
+    s32 v[3];
+
+    RotMatrix_gte(rot, D_1F800000);
+    f_SetIdentityMatrix(D_1F800020_edd9);
+    RotMatrixY(rot[3], D_1F800020_edd9);
+    MulMatrix(D_1F800000, D_1F800020_edd9);
+    v[0] = scale[0] * 4;
+    v[1] = scale[1] * 4;
+    v[2] = scale[2] * 4;
+    ScaleMatrix(D_1F800000, v);
+    gte_SetRotMatrix(D_1F8000F8);
+    gte_ldclmv(D_1F800000);
+    gte_rtir();
+    gte_stclmv(D_1F800000);
+    gte_ldclmv(D_1F800002);
+    gte_rtir();
+    gte_stclmv(D_1F800002);
+    gte_ldclmv(D_1F800004);
+    gte_rtir();
+    gte_stclmv(D_1F800004);
+    gte_ldv0(pos);
+    gte_rtv0();
+    gte_stlvnl(D_1F800014);
+    D_1F800000[5] += D_1F8000D0_42d8[15];
+    D_1F800000[6] += D_1F8000D0_42d8[16];
+    D_1F800000[7] += D_1F8000D0_42d8[17];
+    gte_SetRotMatrix(D_1F800000);
+    gte_SetTransMatrix(D_1F800000);
+}
+static inline void SetRTZ_9F6C(void *src, void *pos, s16 *rot)
+{
+    s32 v[3];
+
+    func_80051B34(src, D_1F800000);
+    f_SetIdentityMatrix(D_1F800020_edd9);
+    RotMatrixZ(rot[3], D_1F800020_edd9);
+    MulMatrix(D_1F800000, D_1F800020_edd9);
+    v[0] = D_800A1CD4[0] * 4;
+    v[1] = D_800A1CD4[1] * 4;
+    v[2] = D_800A1CD4[2] * 4;
+    ScaleMatrix(D_1F800000, v);
+    gte_SetRotMatrix(D_1F8000F8);
+    gte_ldclmv(D_1F800000);
+    gte_rtir();
+    gte_stclmv(D_1F800000);
+    gte_ldclmv(D_1F800002);
+    gte_rtir();
+    gte_stclmv(D_1F800002);
+    gte_ldclmv(D_1F800004);
+    gte_rtir();
+    gte_stclmv(D_1F800004);
+    gte_ldv0(pos);
+    gte_rtv0();
+    gte_stlvnl(D_1F800014);
+    D_1F800000[5] += D_1F8000D0_42d8[15];
+    D_1F800000[6] += D_1F8000D0_42d8[16];
+    D_1F800000[7] += D_1F8000D0_42d8[17];
+    gte_SetRotMatrix(D_1F800000);
+    gte_SetTransMatrix(D_1F800000);
+}
+
+void func_80029F6C(u8 *a0)
+{
+    u8 *a = a0;
+    s16 pos[4];
+    s16 rot[4];
+    u8 *o;
+    u8 *q;
+    u8 *b;
+    u8 *c;
+    s32 d;
+    s32 i;
+    s32 *z = (s32 *)D_1F800090;
+
+    o = *(u8 **)(a + 0x10);
+    q = o + 0x60;
+    func_80029664(a + 0x38, 4, D_800A1EF0 + a[3] * 20, D_800A1FA4 + a[3] * 4);
+    __asm__ volatile("");
+    if ((u8)(a[5] - 2) < 2 && (H_f12c(b = a + 0x2C, 0xA) & 7) < 3) {
+        c = D_800A1FC8 + a[3] * 4;
+        pos[0] = U(b, 4);
+        pos[1] = U(b, 6);
+        pos[2] = U(b, 8);
+        rot[0] = 0;
+        rot[1] = U(q, 8);
+        rot[2] = U(b, 0xA) - 0x400;
+        rot[3] = 0;
+        d = H_f12c(b, 0xA) << 5;
+        gte_ldfcdir(c[0] << 4, c[1] << 4, c[2] << 4);
+        *z = 0xFFF;
+        for (i = 0; i < 4; i++) {
+            if (a[3] < 6) {
+                b = (u8 *)(u32)a[6];
+                b = (u8 *)((u32)b * 4);
+                b += (u32)D_800A1FEC;
+                SetRTY_1D24(pos, b, rot);
+                f_DrawPackedGouraudQuadStream(D_8009F3E0, 0, 0, (s16)d);
+            } else {
+                SetRTZ_9F6C(o + 0x98, pos, rot);
+                f_DrawPackedGouraudQuadStream(D_8009F398, 0, 0, (s16)d);
+            }
+            rot[3] += 0x400;
+        }
+    }
+}
 
 extern int rand(void);
 s32 f_DestroyActor();
@@ -7188,7 +7304,6 @@ void func_8002FC40(u8 *a)
     }
 }
 
-extern u8 D_8009F3E0[];
 typedef struct { u8 b[4]; } B4_FDD0;
 extern B4_FDD0 D_800102EC;
 void func_8002FDD0(u8 *a)
@@ -7377,44 +7492,11 @@ void func_80030A3C(u8 *a)
     }
 }
 
-extern s32 D_1F800020_edd9[];
 void f_SetIdentityMatrix(s32 *m);
 typedef struct { u8 b[12]; } B12_0D68;
 typedef struct { u8 b[9]; } B9_0D68;
 extern B12_0D68 D_800102F0;
 extern B9_0D68 D_800102FC;
-/* func_80031D24, inlined */
-static inline void SetRTY_1D24(void *pos, u8 *scale, s16 *rot)
-{
-    s32 v[3];
-
-    RotMatrix_gte(rot, D_1F800000);
-    f_SetIdentityMatrix(D_1F800020_edd9);
-    RotMatrixY(rot[3], D_1F800020_edd9);
-    MulMatrix(D_1F800000, D_1F800020_edd9);
-    v[0] = scale[0] * 4;
-    v[1] = scale[1] * 4;
-    v[2] = scale[2] * 4;
-    ScaleMatrix(D_1F800000, v);
-    gte_SetRotMatrix(D_1F8000F8);
-    gte_ldclmv(D_1F800000);
-    gte_rtir();
-    gte_stclmv(D_1F800000);
-    gte_ldclmv(D_1F800002);
-    gte_rtir();
-    gte_stclmv(D_1F800002);
-    gte_ldclmv(D_1F800004);
-    gte_rtir();
-    gte_stclmv(D_1F800004);
-    gte_ldv0(pos);
-    gte_rtv0();
-    gte_stlvnl(D_1F800014);
-    D_1F800000[5] += D_1F8000D0_42d8[15];
-    D_1F800000[6] += D_1F8000D0_42d8[16];
-    D_1F800000[7] += D_1F8000D0_42d8[17];
-    gte_SetRotMatrix(D_1F800000);
-    gte_SetTransMatrix(D_1F800000);
-}
 void func_80030D68(u8 *a0)
 {
     u8 *a = a0;
@@ -7564,7 +7646,7 @@ extern PartOwner *D_1F800214_50e7;
 void func_80059ED8(u8 *a);
 void func_8002AB5C(u8 *a);
 void func_80029B40(u8 *a);
-void func_80029F6C(u8 *);
+void func_80029F6C(u8 *a0);
 u8 *f_SpawnLinkedActorTrailEffect(u8 *owner, u8 kind)
 {
     u8 *a = f_AllocateActorRecordByType(0, 6, 1);
