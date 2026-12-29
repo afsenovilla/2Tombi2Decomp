@@ -17898,7 +17898,128 @@ s16 f_ResolveTerrainProbeHorizontalSurfaceBySideMask(u16 mask, s16 step, s16 a2)
     return (s16)mask;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_EvaluateTerrainHorizontalSurface);
+s32 f_EvaluateTerrainHorizontalSurface(s16 k, s16 w, s16 a2, s16 a3)
+{
+    u16 hi;
+    s32 r = 0;
+    s16 v;
+    u16 f;
+    s32 y1;
+    s32 y2;
+    s32 y3;
+
+    {
+    u16 dd = D_1F8001EC[2];
+    if (D_1F8001EC[2] > 0) {
+        D_1F8001A4 = D_1F8001EC[1];
+        hi = (u16)D_1F8001EC[1] + (u16)D_1F8001EC[2];
+    } else {
+        hi = D_1F8001EC[1];
+        D_1F8001A4 = hi + dd;
+    }
+    }
+    f = D_1F8001EC[0];
+    if (f & 0x80) {
+        if (f & 0x40) {
+            y1 = *(s16 *)D_1F8001BE;
+            if ((s16)hi < y1) {
+                return 0;
+            }
+            if (y1 >= (s16)D_1F8001A4) {
+                if (*D_1F8001E0 & 8) {
+                    v = D_1F8001EC[1] + ((D_1F8001EC[2] * D_1F8001C2) >> 6);
+                } else {
+                    v = D_1F8001EC[1] + (D_1F8001EC[2] * (D_1F8001C2 - k)) / (s16)(k ^ 0x3F);
+                }
+                if (*(s16 *)D_1F8001BE < v) {
+                    if (a3 == 0) {
+                        return 0;
+                    }
+                }
+                r = 1;
+            }
+        } else {
+            y2 = *(s16 *)D_1F8001BE;
+            if ((s16)hi < y2) {
+                return 0;
+            }
+            if (y2 >= (s16)D_1F8001A4) {
+                if (*D_1F8001E0 & 8) {
+                    v = D_1F8001EC[1] + ((D_1F8001EC[2] * D_1F8001C2) >> 6);
+                } else {
+                    v = D_1F8001EC[1] + (D_1F8001EC[2] * (D_1F8001C2 - k)) / (s16)(k ^ 0x3F);
+                }
+                if (*(s16 *)D_1F8001BE > v) {
+                    if (a3 == 0) {
+                        return 0;
+                    }
+                }
+                r = 1;
+            }
+        }
+        if (r == 1) {
+            if (a2 != 0 && (*(u16 *)D_1F8001A6 & 0x400) && *(s16 *)D_1F8001BE - 0x20 < (s16)D_1F8001A4) {
+                *(s16 *)D_1F8001C4 = D_1F8001A4 - D_1F8001EC[1];
+            } else {
+                *(s16 *)D_1F8001C4 = *(u16 *)D_1F8001BE - D_1F8001EC[1];
+            }
+            if (*D_1F8001E0 & 8) {
+                s16 q = (*(s16 *)D_1F8001C4 << 6) / D_1F8001EC[2];
+
+                D_1F8001C2 = q;
+                D_1F8001C6 = k + (((w - k) * q) >> 6);
+            } else {
+                s16 q = k + (*(s16 *)D_1F8001C4 * (s16)(k ^ 0x3F)) / D_1F8001EC[2];
+
+                D_1F8001C2 = q;
+                D_1F8001C6 = (w * q) / (s16)(k ^ 0x3F);
+            }
+            *(u16 *)D_1F8001A6 = D_1F8001EC[0];
+            D_1F8001E8 = (u8 *)D_1F8001DC + (u16)D_1F8001EC[3] * 3;
+            return 1;
+        }
+    } else {
+    y3 = *(s16 *)D_1F8001BE;
+    if ((s16)hi < y3) {
+        return 0;
+    }
+    if (y3 >= (s16)D_1F8001A4) {
+    if (f & 0x20) {
+        if (f & 0x40) {
+            D_1F8001C2 = 0x40;
+            D_1F8001C6 = w + 1;
+        } else if (*D_1F8001E0 & 8) {
+            D_1F8001C2 = -1;
+            D_1F8001C6 = k - 1;
+        } else {
+            D_1F8001C2 = k - 1;
+            if (w != 0) {
+                D_1F8001C6 = -1;
+            } else {
+                D_1F8001C6 = 0;
+            }
+        }
+        r = 2;
+    } else {
+        if (f & 0x40) {
+            D_1F8001C2 = 0x3F;
+            D_1F8001C6 = w;
+        } else if (*D_1F8001E0 & 8) {
+            D_1F8001C2 = 0;
+            D_1F8001C6 = k;
+        } else {
+            D_1F8001C2 = k;
+            D_1F8001C6 = 0;
+        }
+        r = 1;
+    }
+    *(u16 *)D_1F8001A6 = D_1F8001EC[0];
+    D_1F8001E8 = (u8 *)D_1F8001DC + (u16)D_1F8001EC[3] * 3;
+    return r;
+    }
+    }
+    return -1;
+}
 
 s32 f_TestActorRadialTerrainContact(u8 *a, s16 rad, s32 dy, s16 ang)
 {
