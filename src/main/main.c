@@ -18382,7 +18382,114 @@ void f_SelectAreaPlaneVerticalProfile(void)
 
 INCLUDE_ASM("asm/main/nonmatchings/main", f_ComputeAreaPlaneCellCorrection);
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_ProjectProbeWithinTerrainCell);
+#define C2 (*(u16 *)&D_1F8001C2)
+#define C6 (*(u16 *)&D_1F8001C6)
+#define BC (*(u16 *)D_1F8001BC)
+#define C0 (*(u16 *)D_1F8001C0)
+
+s32 f_ProjectProbeWithinTerrainCell(void)
+{
+    u16 sx, sz, w, h;
+    s32 hi;
+    u16 lo;
+    s32 r;
+    s32 t;
+
+    C2 = (BC - D_1F8001AA) & 0x3F;
+    sx = C2;
+    C6 = (C0 - D_1F8001AC) & 0x3F;
+    sz = C6;
+    w = *D_1F8001E0;
+    switch (w & 3) {
+    case 2:
+        C2 = C2 ^ 0x3F;
+        break;
+    case 3:
+        C2 = C2 ^ 0x3F;
+        C6 = C6 ^ 0x3F;
+        break;
+    case 1:
+        C6 = C6 ^ 0x3F;
+        break;
+    }
+    if (w & 4) {
+        t = C2;
+        C2 = C6;
+        C6 = t;
+    }
+    h = D_1F8001E0[3];
+    hi = h >> 8;
+    __asm__("" : "=r"(hi) : "0"(hi));
+    lo = h & 0xFF;
+    r = lo;
+    if (w & 8) {
+        s32 v = D_1F8001C2;
+        C2 = 0;
+        C6 = C6 - (lo + (((hi - r) * v) >> 6));
+    } else {
+        s32 ra;
+        s32 hb;
+        s32 q;
+        t = D_1F8001C2;
+        __asm__("" : "=r"(r) : "0"(r));
+        ra = (u16)r;
+        /* the two arms below are the same code: they merge after reload (cross-jump), which keeps `t`, `ra`
+           and the address of D_1F8001C2 live across a block end (global-alloc: a1, a0, t0); the empty asm
+           keeps `ra` out of v0 */
+        __asm__("" : : "r"(ra) : "$2");
+        if (t < 0) {
+            hb = (u16)hi;
+            q = (hb * (t - ra)) / (lo ^ 0x3F);
+            C6 = C6 - q;
+            C2 = 0;
+        } else {
+            s32 hb2, q2;
+            hb2 = (u16)hi;
+            q2 = (hb2 * (t - ra)) / (lo ^ 0x3F);
+            C6 = C6 - q2;
+            C2 = 0;
+        }
+    }
+    if (w & 4) {
+        t = C2;
+        C2 = C6;
+        C6 = t;
+    }
+    switch (w & 3) {
+    case 0:
+        C2 = -C2;
+        C6 = -C6;
+        break;
+    case 1:
+        C2 = -C2;
+        break;
+    case 2:
+        C6 = -C6;
+        break;
+    }
+    BC = BC + C2;
+    C0 = C0 + C6;
+    C2 = sx + C2;
+    C6 = sz + C6;
+    switch (w & 3) {
+    case 2:
+        C2 = C2 ^ 0x3F;
+        break;
+    case 3:
+        C2 = C2 ^ 0x3F;
+        C6 = C6 ^ 0x3F;
+        break;
+    case 1:
+        C6 = C6 ^ 0x3F;
+        break;
+    }
+    if (w & 4) {
+        t = C2;
+        C2 = C6;
+        C6 = t;
+    }
+    return r;
+}
 
 void func_80048654(u8 *a)
 {
