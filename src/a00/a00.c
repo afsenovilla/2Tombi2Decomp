@@ -3427,7 +3427,118 @@ void f_ResolveActorPairType0Contact(u8 *a, u8 *b)
     }
 }
 
-INCLUDE_ASM("asm/a00/nonmatchings/a00", f_ResolveActorPairType3Contact);
+typedef struct { u8 pad[0x80]; s16 f80; s16 f82; s16 f84; s16 f86; } SA;
+
+s32 f_ResolveActorPairType3Contact(u8 *a, u8 *b, u8 *c, s32 flag)
+{
+    s16 ox;
+    s16 oz;
+    s16 off;
+    s16 dx;
+    s16 dz;
+    s32 dy;
+    s16 h;
+    s16 top;
+    s32 yo;
+    s32 cy;
+    s32 at;
+    s32 at0;
+    s32 d;
+    s32 x, z;
+    s32 bh;
+    s32 py;
+
+    off = 0;
+    if (b[3] == 5) {
+        off = -0x46;
+    }
+    yo = 0;
+    if (flag & 1) {
+        ox = (func_80083F50(H_f12c(a, 0x56)) * H_f12c(a, 0x7C)) >> 12;
+        oz = (func_80083E80(H_f12c(a, 0x56)) * H_f12c(a, 0x7C)) >> 12;
+        dx = U(a, 0x2E) + ox - (U(c, 0x2C) + off);
+        dz = U(a, 0x36) - oz - U(c, 0x34);
+        d = func_80084080(dx * dx + dz * dz);
+        if ((u16)d > H_f12c(a, 0x82) - H_f12c(a, 0x80) + H_f12c(b, 0x80)) {
+            return 0;
+        }
+        __asm__ volatile("");
+        __asm__ volatile("");
+        __asm__ volatile("");
+        __asm__ volatile("");
+        __asm__ volatile("");
+        __asm__ volatile("");
+        __asm__ volatile("");
+        __asm__ volatile("");
+        __asm__ volatile("");
+        __asm__ volatile("");
+        __asm__ volatile("");
+        __asm__ volatile("");
+        yo = U(a, 0x7E);
+        py = U(a, 0x32);
+        cy = U(c, 0x30);
+        at0 = U(a, 0x86);
+        bh = U(b, 0x84);
+        py += yo;
+    } else {
+        dx = U(a, 0x2E) - (U(c, 0x2C) + off);
+        dz = U(a, 0x36) - U(c, 0x34);
+        ox = 0;
+        oz = 0;
+        d = func_80084080(dx * dx + dz * dz);
+        if ((u16)d > H_f12c(a, 0x82) - H_f12c(a, 0x80) + H_f12c(b, 0x80)) {
+            return 0;
+        }
+        py = U(a, 0x32);
+        cy = U(c, 0x30);
+        at0 = U(a, 0x86);
+        bh = U(b, 0x84);
+    }
+    py -= cy;
+    __asm__ volatile("");
+    __asm__("" : "=r"(at) : "0"(at0));
+    __asm__ volatile("");
+    bh += at - U(a, 0x84);
+    h = bh;
+    {
+        s32 t = bh;
+        bh = py + t;
+    }
+    if ((u16)bh > (s16)at + H_f12c(b, 0x86)) {
+        __asm__ volatile("");
+        return 0;
+    }
+    dy = py;
+    top = h;
+    if ((s16)dy < 0) {
+        dy = -dy;
+        h = -h;
+    } else {
+        __asm__ volatile("" : : : "memory");
+        top = U(a, 0x84) + (U(b, 0x86) - U(b, 0x84));
+        h = top;
+        __asm__("" : : "r"(h), "r"(h));
+    }
+    D_1F80009C = func_80085690(-dz, dx);
+    if (((SA *)a)->f82 - H_f12c(a, 0x80) + H_f12c(b, 0x80) - (s16)d < (s16)top - (s16)dy) {
+        if (a[0xC] == 2) {
+            a[0x5F] = func_80077768((s16)D_1F80009C, H_f12c(a, 0x60), 1) + 2;
+        }
+        x = (func_80083F50(D_1F80009C) * (H_f12c(a, 0x80) + H_f12c(b, 0x80))) >> 12;
+        z = (func_80083E80(D_1F80009C) * (H_f12c(a, 0x80) + H_f12c(b, 0x80))) >> 12;
+        U(a, 0x2E) = x + (U(c, 0x2C) + off) - ox;
+        U(a, 0x36) = U(c, 0x34) - z - oz;
+        return 1;
+    }
+    if ((s16)h <= 0) {
+        s32 t = W_d1fb(c, 0x30);
+        a[0x29] = 1;
+        W_d1fb(a, 0x30) = (t + (s16)h - (s16)yo) << 16;
+        return 2;
+    }
+    W_d1fb(a, 0x30) = (W_d1fb(c, 0x30) + (s16)h - (s16)yo) << 16;
+    return 3;
+}
 
 s32 f_CheckTombaCircularPlatformContact(u8 *a, u8 *b, u8 *c)
 {
