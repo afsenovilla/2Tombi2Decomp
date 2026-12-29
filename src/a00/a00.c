@@ -3428,7 +3428,6 @@ void f_ResolveActorPairType0Contact(u8 *a, u8 *b)
 }
 
 typedef struct { u8 pad[0x80]; s16 f80; s16 f82; s16 f84; s16 f86; } SA;
-
 s32 f_ResolveActorPairType3Contact(u8 *a, u8 *b, u8 *c, s32 flag)
 {
     s16 ox;

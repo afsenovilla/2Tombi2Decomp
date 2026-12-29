@@ -29,7 +29,7 @@ bytes of the disc; everything else is still built from the original assembly, so
 byte-identical at every step.
 
 <!-- progress:start -->
-**Whole game: 99.1 % of the code matches byte for byte** (2803900 of 2827992 bytes, 6993 of 7011 functions; 2026-12-29).
+**Whole game: 99.2 % of the code matches byte for byte** (2804892 of 2827992 bytes, 6994 of 7011 functions; 2026-12-29).
 
 | Part | Functions | Bytes | Matching (bytes) |
 |---|---:|---:|---|
@@ -38,7 +38,7 @@ byte-identical at every step.
 | 3. boot + game/demo/opn/sop/crd | 153 / 153 | 70648 / 70648 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 100.0 % |
 | 4a. small areas a0g-a0j | 158 / 158 | 61632 / 61632 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 100.0 % |
 | 4b. medium areas + bosses | 1018 / 1019 | 500400 / 502332 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 99.6 % |
-| 4c. big areas a00-a08 | 3632 / 3637 | 1601056 / 1609968 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 99.4 % |
+| 4c. big areas a00-a08 | 3633 / 3637 | 1602048 / 1609968 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 99.5 % |
 
 <details>
 <summary><b>Per program</b> (game code, without the Psy-Q library)</summary>
@@ -52,7 +52,7 @@ byte-identical at every step.
 | OPN.BIN: opening | 16 / 16 | 12860 / 12860 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 100.0 % |
 | SOP.BIN | 41 / 41 | 14328 / 14328 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 100.0 % |
 | CRD.BIN: credits | 35 / 35 | 23772 / 23772 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 100.0 % |
-| A00.BIN: area overlay | 510 / 511 | 246432 / 247424 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 99.6 % |
+| A00.BIN: area overlay | 511 / 511 | 247424 / 247424 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 100.0 % |
 | A01.BIN: area overlay | 406 / 406 | 173892 / 173892 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 100.0 % |
 | A02.BIN: area overlay | 305 / 305 | 122524 / 122524 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 100.0 % |
 | A03.BIN: area overlay | 41 / 43 | 28828 / 35128 | 🟩🟩🟩🟩🟩🟩🟩🟩⬜⬜ 82.1 % |

@@ -2067,3 +2067,27 @@ Two Fable agents plus the coordinator: 7 functions, ~6.9 KB, 98.9 -> 99.1 %.
   in two arms that should cross-jump lose the merged tail: use function-scope ones.
 - Tool ideas: /tmp/r65/b/ordn.sh (insn order after combine / sched / sched2), /tmp/r65/b/rescore.sh PROG NAME (every old
   scratch of a function, in parallel); a `tools/schedorder.py` with the ready-list trace of one block.
+
+## Round 66 forms (2026-12-29)
+
+Two Fable agents: 1 function (a00 f_ResolveActorPairType3Contact), 99.1 -> 99.2 %.
+- `sll; sra` on a saved register is `(s16)var` of an `s32` variable: keep locals int and cast at the uses (only true
+  16-bit values s16); the join's v0 / v1 / a0 / a1 then come out without register binding.
+- `bh = py + bh` expands as `(plus bh py)`; `{ s32 t = bh; bh = py + t; }` gives `addu a0,a1,a0` (cse folds the dead
+  copy). `h = bh;` (s16 from s32) then a change of `bh` leaves a real `move`. A pseudo set twice in a block is not
+  block-local to local-alloc (no tie to its operands).
+- `__asm__ volatile("");` first in a `return 0` arm stops reorg taking `move v0,zero` into the slot; the slot gets the
+  target's first insn. An empty asm is one insn with no refs: it lengthens every live pseudo's life and lowers its
+  global-alloc priority ("life padding"); `__asm__("" : : "r"(h), "r"(h));` adds two refs in one insn. Ties within 1 %
+  move with every hack: count refs / life from prio.py (its name column can be shifted: go by hard register).
+- A store through a bare `*(u32 *)p` makes cse forget every global (the next one is reloaded); stores at `p + off` do
+  not, and the stored value is forwarded into the next `| K` (OT link chains).
+- A hoisted compare nobody reads (`sltiu sN` in a preheader) is an `if` whose arms became identical only after reload
+  (`if (a < 0x40) x += t; else x += t;`, _SsContDataEntry); arms equal in the source vanish before the loop pass.
+- loop.c with a call: threshold 29 minus 3 per movable already moved; a movable needs `T x savings x life >= loop
+  insns`, so insn order decides which of two equal tests is hoisted (loophoist.py lacks the -3 per move: its bounds can
+  contradict). `i[arr]` gives `addu idx,base` (index first). `u16 x = p[n]` tested as `(s16)x > 0` gives one `lh` +
+  `lhu` pair. gcc 2.8.1 emits divide checks at output time: an arm with a `div` is one basic block for local-alloc.
+- `s32 r; __asm__("" : "=r"(r) : "0"(lo));`: an opaque SImode copy (`(u16)r` keeps its `andi`, `return r` is a move);
+  it also blocks reorg moving the copy into a later slot.
+- Rank short scratches by ccheck's `score N`, not raw words (/tmp/r66/b/top.sh PROG FUNC N files...).
