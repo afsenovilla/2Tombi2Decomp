@@ -1980,3 +1980,33 @@ Two Fable agents (one cut by the 5-hour limit): 8 library functions, ~5.6 KB, 97
 - An empty asm as the first statement of an `else if` arm keeps the branch slot's nop. Raising strength_reduce's
   threshold (0xE1595) changes nothing: the -fp scan_loop patch is enough. psy-q-decomp seqread.c does not compile
   against our SeqStruct: rewrite those bodies with our field names.
+
+## Round 63 forms (2026-12-29)
+
+Two Fable agents (~150 tool calls each): 6 library functions, ~12.2 KB, 98.1 -> 98.5 %.
+- libcd CD_cw and StCdInterrupt are gcc 2.8.1, not 2.7.2: byte loops kept as `addu v0,s0,a0` with an index compare
+  (2.7.2 strength-reduces them to a pointer compare). Score every psx_tomba / psy-q-decomp cut under the 2.8.1 set-ups
+  before tuning under 2.7.2 (StCdInterrupt: 465 words under 2.7.2, 11 under 2.8.1-nocse, no source change).
+- `func_` library targets can be psx_tomba functions under their own names (boot func_800163F4 = unpack_packet): cut
+  with `ptsrc.cut('unpack_packet')`, rename, score. Psy-Q 4.4 unpack_packet takes each mode twice (`case X: case X |
+  0x20000:`). Tool idea: libsweep / pzsweep matching by size and score, not by name.
+- Tables that are rows of one array: declare one 2-D array (`extern s32 D_800AC100[3][0x40]`) and read `*(T[row] +
+  i)`: cse derives the second row's address from the first as retail does. A table used once in a loop is hoisted
+  only by the -fp compilers; write `*(T + i)` so the `la` is its own insn.
+- `__asm__("" : : : "memory");` makes cse forget memory: a field is reloaded with no store between (with an int
+  temporary, `t = q[5]; x == t >> 7` gives `lbu; sra 7`; `(u8) >> 7` and volatile give `srl`).
+- gcc 2.7.2 keeps the surviving `v0 = 0; j end` block where the code falls into it: write the bare exits as `goto
+  ret0;` to the `return 0;` placed where retail has the lone block. A pointer local reused across blocks goes to
+  global alloc: give each case its own local.
+- The loop threshold Sony used looks far higher than the -fp variants for loops without calls: the same cc1 byte at
+  0x65-0x67 (2.8.1) / 0x66-0x6A (2.7.2) reproduces _SsVmSetVol's hoists, but 9 of 726 matched files fail at 0x68
+  (/tmp/r63/a/thchk.txt), and loops with calls want something else. Test compilers x272-*, x281psx-*, x281nocse-* in
+  /opt/oldgcc (scratch only, /tmp/r63/a/mkcc.sh), not in setup_native.sh.
+- libsnd looks like a hybrid: 2.8.1's combine, parameter copies and delay-slot liveness with 2.7.2-like prologue save
+  placement (inferred from _SsVmSetVol, not confirmed). A stack-passed u16 parameter tested and reassigned: `int pan =
+  pan_;` under 2.8.1. `(T *)(idx * 2 + (int)base)` puts the index first in `addu`. `la a0,SYM; bnez` means the constant
+  arm is the `else` in the source. Score 2.8.1 with retail's offset symbol (`D_80105D40[arg]`), not `_spu_RQ[arg - K]`.
+- install_lib.py can say NO MATCH for a ccheck-OK scratch with an `#ifdef` block and a typedef before the function:
+  write the file by hand with `nearcopy.fix_names(text, prog)` (callee `D_<addr>` -> `func_<addr>`).
+- Not functions: libetc func_800861BC / boot func_80018708 need a yaml split (as SysDeqIntRP); libgte func_80083FF0 is
+  8 bytes of data.

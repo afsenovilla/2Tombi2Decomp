@@ -3,6 +3,18 @@
 Update this file whenever something lands or a task is decided. Newest first.
 The step-by-step plan is docs/ROADMAP.md (tick its boxes as steps land).
 
+## 2026-12-29: sixty-third round (two Fable agents, ~150 tool calls each)
+
+6 library functions, ~12.2 KB (6973 -> 6979 / 7010, 98.5 % of the bytes): libpad func_800883C4, libcd StCdInterrupt
+and CD_cw (main and boot), boot libgpu func_800163F4 (psx_tomba's unpack_packet). The libsnd / libspu / libgte agent
+matched nothing. Clean full build 29 / 29 twice, all 4 commits link; port 200 frames OK and 6000 frames `--no-kuseg`
+with only the allowed sites. StCdInterrupt carries a MIPS lwl / lwr block move under `#ifdef MIPSEL` (plain struct
+copy in the `#else`). Near misses (/tmp/r63/a, /tmp/r63/b): _SsVmSetVol 9 (x281psx-66, a test compiler with a higher
+loop threshold), _SpuSetAnyVoice 1 extra, _SsContDataEntry 2 short (x272-68), _SsVmSetSeqVol 33, _SsVmKeyOn 1 short,
+libc2 prnt 14 short (needs a rewrite), a03 camera 2, a06 func_8010CE50 2, a08 func_8011AD6C 8. Left in this scope:
+libsnd _SsGetSeqData, _SsInitSoundSeq, SpuSetVoiceAttr, sprintf, boot region func_80011A78 (17-state machine). Recipes:
+AGENTS.md "Round 63 forms".
+
 ## 2026-12-28 (10): sixty-second round (two Fable agents; agent b cut by the 5-hour limit)
 
 8 library functions, ~5.6 KB (6965 -> 6973 / 7010, 98.1 % of the bytes): libsnd _SsContNrpn2, _SsSndTempo,
