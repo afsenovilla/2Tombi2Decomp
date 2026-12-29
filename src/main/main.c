@@ -3011,7 +3011,6 @@ s32 f_ResolveActorPairCylinderContactClass(u8 *a, u8 *b, s32 mode)
 typedef struct { u8 pad[0x80]; s16 f80; s16 f82; s16 f84; s16 f86; } SA;
 #define S_8f13(p) ((SA *)(p))
 #define W_d1fb(p, o) (*(s32 *)((u8 *)(p) + (o)))
-
 s32 f_ResolveActorPartCylinderContactClass(u8 *a, u8 *b, u8 *c, s32 mode)
 {
     s16 ox;
@@ -18476,7 +18475,6 @@ INCLUDE_ASM("asm/main/nonmatchings/main", f_ComputeAreaPlaneCellCorrection);
 #define C6 (*(u16 *)&D_1F8001C6)
 #define BC (*(u16 *)D_1F8001BC)
 #define C0 (*(u16 *)D_1F8001C0)
-
 s32 f_ProjectProbeWithinTerrainCell(void)
 {
     u16 sx, sz, w, h;

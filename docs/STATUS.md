@@ -3,6 +3,17 @@
 Update this file whenever something lands or a task is decided. Newest first.
 The step-by-step plan is docs/ROADMAP.md (tick its boxes as steps land).
 
+## 2026-12-29 (5): round 67 (one Fable agent, the close near misses)
+
+- 2 functions, ~1.7 KB (main f_ProjectProbeWithinTerrainCell 0x2F4, f_ResolveActorPartCylinderContactClass 0x3B4):
+  6996 / 7011, 99.2 % of the bytes. Clean full build 29 / 29 twice; port 200 frames and 6000 `--no-kuseg` (only the
+  known sites).
+- Still near: main f_EvaluateTerrainHorizontalSurface 20 words (/tmp/r67/NEAR_main_f_EvaluateTerrainHorizontalSurface_20w.c,
+  `_s12_1extra.c` closest in shape: the first EC pointer / `lo` registers swapped, one extra `andi`); libsnd
+  _SsContDataEntry 94 words (/tmp/r67/NEAR_main__SsContDataEntry_94w.c: retail spills the hoisted range test at 0x68
+  and `(arg2*25)<<8` at 0x6C; move the set-up lines back to the top); a03 f_DrawTrolleyScreenTrail score 63 (not
+  worked). Recipes: AGENTS.md "Round 67 forms".
+
 ## 2026-12-29 (4): sixty-sixth round (two Fable agents)
 
 1 function, 0x3E0 bytes (6993 -> 6994 / 7011, 99.2 % of the bytes): a00 f_ResolveActorPairType3Contact, rewritten from

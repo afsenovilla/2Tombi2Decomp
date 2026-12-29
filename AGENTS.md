@@ -2091,3 +2091,24 @@ Two Fable agents: 1 function (a00 f_ResolveActorPairType3Contact), 99.1 -> 99.2 
 - `s32 r; __asm__("" : "=r"(r) : "0"(lo));`: an opaque SImode copy (`(u16)r` keeps its `andi`, `return r` is a move);
   it also blocks reorg moving the copy into a later slot.
 - Rank short scratches by ccheck's `score N`, not raw words (/tmp/r66/b/top.sh PROG FUNC N files...).
+
+### Round 67 forms
+
+- Duplicated arms as a block boundary: `if (t < 0) { X } else { X' }` (X' the same code under other locals) is merged by
+  the post-reload cross-jump with no residue; the pseudos live across it go to global-alloc (retail's `lui t0` / `lh a1`
+  in an arm local-alloc fills with v0..a1). Use a sign test (cse learns nothing). Asm statements inside the arms stop
+  the cross-jump: put them before the split.
+- Clobber-only empty asm `__asm__("" : : "r"(x) : "$2");` makes v0 conflict with everything live there, emits nothing.
+- One function-scope temporary for several swaps gives one register (a1) without a register-asm variable.
+- `move v0,tN` in a delay slot with a `(u16)r` use elsewhere: `u16 lo; s32 r; r = lo;` (an asm copy cannot fill a
+  slot); make r opaque in place only in the arm that needs the `andi`.
+- Commutative operand order: expand puts the destination first when it is an operand (`hu = dy + hu` ->
+  `addu a0,a0,a1`); for `addu a0,a1,a0` give the sum a new destination tied to the dying operand
+  (`dy = d2; hh = (u16)(dy + hu);`).
+- In-place accumulation in one multi-set `s32` (`d2 = U(a,0x32); d2 += oy; d2 -= U(c,0x30);`) keeps one register across
+  a cross-jumped join; the copy into an `s16` sinks to the branch's delay slot. Tied sum of two u16 loads:
+  `u16 hu = U(b,0x84) + (U(a,0x86) - U(a,0x84)); h = hu;` -> `addu a0,a0,v0; move s0,a0`.
+- Pitfalls: union locals do not give a subreg store (`or t3,t3,a3`); forced labels `__asm__("" : : "i"(&&L))` upset
+  the whole function; a variable re-assigned in several arms is one global pseudo with summed refs (use one per arm
+  when retail's registers differ per arm); ccheck `--flags` cannot carry `-D` values with spaces or `;` (write
+  variant files).
