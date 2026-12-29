@@ -7046,7 +7046,98 @@ void func_8011A7E8(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_8011AD6C);
+void func_8011AD6C(u8 *a0)
+{
+    u8 *a = a0;
+    SV_7a9b pos;
+    u8 *tbl = D_8009D5FC;
+    s32 sq;
+    s32 sc;
+    s32 yaw = H(a, 0x48);
+    s32 seed;
+    s32 *dq = &D_1F800090_3460;
+    s32 *p84 = &D_1F800084;
+    s32 *p88 = &D_1F800088;
+    u8 *s = a + 0x50;
+    register s32 k __asm__("$4");
+    s32 kt;
+    s32 h;
+    s32 n;
+    s32 x, y, z, c, sn, rx, rz, d, sp, px, pz;
+    s32 r2;
+    s32 r;
+
+    h = H(a, 0x4E);
+    sc = (h * 5) >> 9;
+    sq = sc * sc;
+    seed = W_d1fb(a, 0x48);
+    if (UH(s, 0) & 1) {
+        kt = h * 13; __asm__("" : "+r"(kt)); k = kt >> 13;
+    } else {
+        kt = h * 13; __asm__("" : "+r"(kt)); k = kt >> 12;
+    }
+    if (UH(s, 0) & 2) {
+        sq = -sc >> 14;
+        gte_ldfcdir(0, 0, 0xF00);
+        *dq = 0x400;
+    } else {
+        gte_ldfcdir(0, 0, 0);
+        *dq = 0;
+    }
+    __asm__("" : : "r"(h));
+    {
+    register s32 kp __asm__("$2");
+    kp = k * 16;
+    tbl += kp;
+    }
+    func_800329E0(6);
+    for (n = H(s, 0xA); n > 0; n--) {
+        r = seed >> 8;
+        seed = seed * 5 + 1;
+        x = seed >> 8;
+        seed = seed * 5 + 1;
+        z = seed >> 8;
+        seed = seed * 5 + 1;
+        { s16 m = UH(s, 0xE); r &= m; r -= m >> 1; }
+        { s16 m = UH(s, 0xC); x &= m; x -= m >> 1; __asm__("" : "=r"(y) : "0"(r) : "memory"); }
+        { s16 m = UH(s, 0x10); z &= m; z -= m >> 1; }
+        c = func_80083F50(0xED2);
+        rx = x * c - z * func_80083E80(0xED2);
+        sn = func_80083E80(0xED2);
+        c = func_80083F50(0xED2);
+        rz = x * sn + z * c;
+        r = seed >> 26;
+        seed = seed * 5 + 1;
+        r2 = seed >> 8;
+        seed = seed * 5 + 1;
+        {
+            s32 rs_t = (seed >> 8) & 0xF;
+            sp = rs_t;
+        }
+        d = r - H(s, 8);
+        { s16 m = UH(s, 4); yaw += H(s, 2) + (r2 & m) - (m >> 1); }
+        sp += H(s, 6);
+
+        px = (func_80083E80(yaw) * sp) >> 12;
+        pz = (func_80083F50(yaw) * sp) >> 12;
+        rx >>= 12;
+        rz >>= 12;
+        if (UH(s, 0) & 2) {
+            pz = 0;
+            d = 0;
+            px = 0;
+        }
+        pos.vx = UH(a, 0x2C) + rx + px * sc;
+        pos.vy = UH(a, 0x2E) + y + d * sc + sq;
+        pos.vz = UH(a, 0x30) + rz + pz * sc;
+        LDV0(&pos);
+        if (func_800317CC(-0x50) == 0) {
+            *p84 = (*p84 * H(s, 0x12)) >> 8;
+            *p88 = *p84;
+            func_80027A4C(tbl, D_8009D5F8);
+        }
+    }
+}
 
 #define W(p, o) M2C_FIELD(p, u32 *, o)
 typedef struct {
