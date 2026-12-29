@@ -103,6 +103,7 @@ spu_madr = 0x80026DDC;
 spu_bcr = 0x80026DE0;
 mdec_iq = 0x800272D8;
 mdec_coef = 0x8002735C;
+D_800384A1 = 0x800384A1;
 GPU_CTLBUF = 0x800384F0;
 GPU_QITEM = 0x800385F8;
 Stframe_no = 0x80039E60;
