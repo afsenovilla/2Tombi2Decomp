@@ -1064,7 +1064,82 @@ s32 func_8010CAE8(u8 *a, u8 *b, u8 *c) {
     return 3;
 }
 
-INCLUDE_ASM("asm/a06/nonmatchings/a06", func_8010CE50);
+typedef struct { u8 pad[0x80]; s16 f80; } SA;
+#define A80(p) (((SA *)(p))->f80)
+#define F16_ea3e(p, o) (*(s16 *)((u8 *)(p) + (o)))
+#define FU16_f30b(p, o) (*(u16 *)((u8 *)(p) + (o)))
+
+s32 func_8010CE50(u8 *a, u8 *c, s16 rad, s32 flags)
+{
+    s16 dx, dz, dy, e, f;
+    s32 ah, hh;
+    u16 r;
+    s32 cz;
+    u8 *sc;
+    s32 h;
+    s32 s, k, m, t, hi, ang, zz;
+
+    cz = 0;
+    hi = flags & 0x8000;
+    h = flags & 0x7FFF;
+    if (!hi) {
+        cz = 0xC8;
+    }
+    dx = FU16_f30b(a, 0x2E) - FU16_f30b(c, 0x2C);
+    zz = cz + FU16_f30b(c, 0x34);
+    dz = FU16_f30b(a, 0x36) - zz;
+    cz = zz;
+    r = func_80084080(dx * dx + dz * dz);
+    if (r > A80(a) + rad) {
+        return -1;
+    }
+    dy = FU16_f30b(a, 0x32) - FU16_f30b(c, 0x30);
+    ah = FU16_f30b(a, 0x84); hh = h + ah;
+    if ((u16)(dy + hh) > F16_ea3e(a, 0x86) + h * 2) {
+        return -1;
+    }
+    if (dy < 0) {
+        dy = -dy;
+        e = hh;
+        f = -hh;
+    } else {
+        f = e = h + (FU16_f30b(a, 0x86) - ah);
+    }
+    ang = func_80085690(-dz, dx);
+    s = A80(a) + rad - (s16)r;
+    k = e - dy;
+    D_1F80009C = ang;
+    if (s < k) {
+        if (!(a[0] & 4)) {
+            m = (func_80083F50(ang) * (A80(a) + rad)) >> 12;
+            t = func_80083E80(D_1F80009C) * (A80(a) + rad);
+            F16_ea3e(a, 0x2E) = FU16_f30b(c, 0x2C) + m;
+            F16_ea3e(a, 0x36) = cz - (t >> 12);
+        }
+        a[0x5F] = func_80077768((s16)D_1F80009C, F16_ea3e(a, 0x140), 1) + 2;
+        return 1;
+    }
+    if (f <= 0) {
+        if (a[0x145] & 1) {
+            return -1;
+        }
+        *(s32 *)(a + 0x30) = (F16_ea3e(c, 0x30) + f) << 16;
+        func_80022C78(a);
+        return 2;
+    }
+    if (D_1F800098 != 0) {
+        return 3;
+    }
+    {
+        s32 y = F16_ea3e(c, 0x30) + f;
+        D_1F800253 = 4;
+        *(s32 *)(a + 0x30) = y << 16;
+    }
+    if (a[0x145] == 1 && F16_ea3e(a, 0x4A) < 0) {
+        F16_ea3e(a, 0x4A) = 0;
+    }
+    return 3;
+}
 
 extern s32 D_1F800184;
 void func_8010D134(u8 *a, u8 *b)
