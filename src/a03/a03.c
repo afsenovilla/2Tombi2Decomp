@@ -1044,7 +1044,6 @@ typedef struct { u8 pad0[2]; s16 x; u8 pad4[2]; s16 y; u8 pad8[2]; s16 z; } CamT
 #define HIST ((V3 *)D_8011BCD8)[D_8011C0D8]
 extern u8 D_1F8000D0[];
 extern u8 D_800E8008[];
-
 void f_UpdateTrolleyRaceCamera(u8 *a) {
     V3 sv2;
     TrkMat m2;

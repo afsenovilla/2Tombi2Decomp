@@ -2039,3 +2039,31 @@ Two Fable agents (~150 tool calls each): 7 library functions, ~10.7 KB, 98.5 -> 
   `nearcopy.fix_names(text, prog)[0]` and /tmp/r62/a/hinst.sh. include/pt is git-ignored: committed files cannot
   include pt/common.h.
 - A higher scan_loop byte (0x65 / 0x66 on 2.8.1) matches _SsVmSetVol only: not adopted until the all-files check passes.
+
+## Round 65 forms (2026-12-29)
+
+Two Fable agents plus the coordinator: 7 functions, ~6.9 KB, 98.9 -> 99.1 %.
+- New per-file library compilers (tools/setup_native.sh): `// CC gcc-2.8.1-fp66` (scan_loop byte 0x66: loops without
+  calls hoist more, _SsVmSetVol), `gcc-2.8.1-nocse-fp-scr` (local-alloc rewrites a SCRATCH operand in place as gcc
+  2.7.2 did; stock 2.8.1 spills hi and re-allocates each highpart pseudo to a GR register: retail's `mfhi t0` instead
+  of `mfhi v1`, _SsVmSetSeqVol), `gcc-2.8.1-nocse-scr-nop` (no-op moves kept through sched2: a dead `a2 = a2` argument
+  move takes the slot next to a call, _SsGetSeqData). Every matched 2.8.1 library file also matches under -scr; -nop
+  breaks 5. /tmp/r65/a/mkscr.py and mknop.py make more twins.
+- Hard-register variables: `register s32 d __asm__("$6")` puts a value in an argument register with no move;
+  `register u8 d8 __asm__("$6"); d8 = *p++; d = d8;` keeps `lbu; andi 0xff`. `__asm__("" : "=r"(x) : "0"(x));`
+  makes x's nonzero bits unknown, so a later `& 0xFF` / `(u16)` is kept. A reference asm naming a variable eight times
+  raises its refs enough to swap allocation order.
+- A K&R definition (`unsigned char arg2;`) gives retail's parameter copy without an asm. One temporary per case lets
+  combine drop adds whose low byte is known zero.
+- `MEMBER`-style struct reads (`((SA *)a)->f80`) are independent of a scalar-global store for the schedulers; the cast
+  form is not (a06 func_8010CE50). sched1 "birthing": an insn whose destination pseudo is set once and live sinks to its
+  first use; multi-set destinations stay in source order. Ties go by insn order; the `lui` order after sched2 is the
+  order after sched1.
+- `__asm__("" : "=r"(y) : "0"(r) : "memory");` is an opaque copy sched1 cannot sink past the next load (a08).
+  `__asm__("" : : "m"(GLOBAL));` emits only the global's `lui`, raises its priority and pins it: it orders `lui`s
+  (a03). For a table go through a pointer reset afterwards: `{ s32 *pb = (s32 *)T; __asm__("" : : "m"(*pb)); pb = 0; }`.
+  Two `"m"` operands of one global materialise an `addiu`. A second C name for a symbol (`__asm__("X")`) is not cse'd.
+- Narrow locals stay HImode pseudos: `u16 r = lo;` stays a real `move` reorg can put in a slot. Block-scope temporaries
+  in two arms that should cross-jump lose the merged tail: use function-scope ones.
+- Tool ideas: /tmp/r65/b/ordn.sh (insn order after combine / sched / sched2), /tmp/r65/b/rescore.sh PROG NAME (every old
+  scratch of a function, in parallel); a `tools/schedorder.py` with the ready-list trace of one block.

@@ -3,6 +3,20 @@
 Update this file whenever something lands or a task is decided. Newest first.
 The step-by-step plan is docs/ROADMAP.md (tick its boxes as steps land).
 
+## 2026-12-29 (3): sixty-fifth round (two Fable agents) and three per-file cc1 variants
+
+7 functions, ~6.9 KB (6986 -> 6993 / 7011, 99.1 % of the bytes; 7011 because main's SysDeqIntRP split held a second
+function): game a03 f_UpdateTrolleyRaceCamera, a06 func_8010CE50, a08 func_8011AD6C (the long-standing 2-8 word near
+misses); libsnd _SsVmSetVol, _SsVmSetSeqVol, _SsGetSeqData with three new per-file compilers in tools/setup_native.sh
+(sha1 checked): gcc-2.8.1-fp66 (scan_loop byte 0xDC892 = 0x66), gcc-2.8.1-nocse-fp-scr (local-alloc assigns SCRATCH
+operands in place, 20 bytes at 0x118A90: retail's `mfhi t0`), gcc-2.8.1-nocse-scr-nop (sched.c keeps no-op moves,
+0x1540C0); libpad func_80087410 split out of SysDeqIntRP.s in config/main.yaml (`[0x77C10, c,
+psyq/libpad/func_80087410]`). Clean full build 29 / 29 twice, all 5 commits link; port 200 frames OK and 6000 frames
+`--no-kuseg` with only the allowed sites. All 285 matched 2.8.1 library files also match under their -scr twins (the
+-scr patch could replace the base library compilers: not done, per-file for now); -nop breaks 5. Near misses: main
+f_ProjectProbeWithinTerrainCell 6 (/tmp/r65/b), f_ResolveActorPartCylinderContactClass 9, a07 func_80114ADC 13,
+_SsContDataEntry 1 extra (/tmp/r65/a, x281nocse-scr), _SsVmKeyOn (needs a rewrite). Recipes: AGENTS.md "Round 65 forms".
+
 ## 2026-12-29 (2): sixty-fourth round (two Fable agents, ~150 tool calls each)
 
 7 library functions, ~10.7 KB (6979 -> 6986 / 7010, 98.9 % of the bytes): boot region func_80011A78, libc2 prnt (main

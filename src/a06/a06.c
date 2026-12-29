@@ -1068,7 +1068,6 @@ typedef struct { u8 pad[0x80]; s16 f80; } SA;
 #define A80(p) (((SA *)(p))->f80)
 #define F16_ea3e(p, o) (*(s16 *)((u8 *)(p) + (o)))
 #define FU16_f30b(p, o) (*(u16 *)((u8 *)(p) + (o)))
-
 s32 func_8010CE50(u8 *a, u8 *c, s16 rad, s32 flags)
 {
     s16 dx, dz, dy, e, f;
