@@ -2010,3 +2010,32 @@ Two Fable agents (~150 tool calls each): 6 library functions, ~12.2 KB, 98.1 -> 
   write the file by hand with `nearcopy.fix_names(text, prog)` (callee `D_<addr>` -> `func_<addr>`).
 - Not functions: libetc func_800861BC / boot func_80018708 need a yaml split (as SysDeqIntRP); libgte func_80083FF0 is
   8 bytes of data.
+
+## Round 64 forms (2026-12-29)
+
+Two Fable agents (~150 tool calls each): 7 library functions, ~10.7 KB, 98.5 -> 98.9 %.
+- "2.7.2 prologue with 2.8.1 code" is plain 2.8.1: `ARRAY[i]` gives `(plus (symbol_ref) (reg))`, which sched sees as
+  independent of the stack saves (they sink below the load). Reg-first keeps them above, as retail: `{ int off = i *
+  4; p = *(T **)((char *)ARRAY + off); }` under -mno-split-addresses (_SsVmSetVol, _SsInitSoundSeq, _SsGetSeqData).
+- cse drops in-struct memory on any struct store at a varying address (QI stores drop everything); a post-increment's
+  store is queued to the end of its statement. Where retail reloads `p->ptr`, give each `*p->ptr++` its own statement:
+  `t1 = *p->ptr++; t2 = *p->ptr++; p->x = t2 | (t1 << 8);`. 2.8.1 miscompiles several `*p->ptr++` in one expression.
+- 2.7.2 reorg cannot fill a slot from the target when the fall-through starts with a conditional branch; 2.8.1 can:
+  redo such 2.7.2 near misses under 2.8.1. `register T *p __asm__("$4")` on a local copy gives retail's `move t1,a0`.
+  Reference-only asm takes at most 10 operands and is a scheduling barrier: put it at the start or end of an arm.
+  gcc 2.7.2 volatile counter: `x += 1`, not `x++` (re-read).
+- A state machine with `li v0,-1` before every compare (constants not hoisted) is a `goto top;` loop, not do / while.
+  `switch (r) {...} r = N;`: reorg steals `r = N` into each `j end` slot; write `r = N; break;` per case when the
+  stolen copy lands wrong. Globals with their own `lui at` under -mno-split-addresses are separate symbols.
+- libc2 prnt is 4.3BSD `_doprnt` (`u_char *fmt`, output code inside the switch before `case '\0'`); `isascii` as
+  `(v = (c), v = (unsigned)v <= 0177)` with one int per call site gives retail's `lbu; sltiu 128`. Psy-Q 4.4 va_arg
+  loads before stepping: `#define va_arg(AP, T) (*((T *)(AP))++)`.
+- Sony's compiler gives a small struct copy v0 / v1 / a0 (2.8.1 takes free t registers): one `__asm__` with "=m"
+  outputs, a `register T *src __asm__("$5")` source and clobbers "$2","$3","$4".
+- A global's `lui` is emitted when the destination is expanded, before the right-hand side (unless it is a call); the
+  surviving `lui` of a block is the first emitted. Insn order after combine / sched / sched2 from the cc1 dumps:
+  /tmp/r64/b/ord.sh (tool idea: tools/schedorder.py FILE FUNC --match REGEX).
+- install_lib.py says NO MATCH for some ccheck-OK scratches (flattened header, `#ifdef`): hand-install with
+  `nearcopy.fix_names(text, prog)[0]` and /tmp/r62/a/hinst.sh. include/pt is git-ignored: committed files cannot
+  include pt/common.h.
+- A higher scan_loop byte (0x65 / 0x66 on 2.8.1) matches _SsVmSetVol only: not adopted until the all-files check passes.

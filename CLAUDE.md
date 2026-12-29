@@ -72,7 +72,7 @@ Discs: docs/DISCS.md. Plan and numbers: docs/PLAN.md. **Step-by-step roadmap: do
   checked by tools/setup_native.sh; AGENTS.md "Compilers" item 5).
   Register-count variants (round 61): `// CC gcc-2.8.1-fp`, `gcc-2.8.1-nocse-fp`, `gcc-2.7.2-fp` (the same threshold
   with more non-fixed registers; every matched library file still matches under them).
-- What is left (2026-12-29, 6979 / 7010 functions, 98.5 % of the bytes): mostly actor state machines (the NPC ones of
+- What is left (2026-12-29, 6986 / 7010 functions, 98.9 % of the bytes): mostly actor state machines (the NPC ones of
   one skeleton are nearly done: `tools/npcsm.py --list`; AGENTS.md "Round 10 / 11 forms") and dispatchers built from matched handlers (AGENTS.md
   "Order of work" item 3), the big areas a00-a08 above all.
 - Agents' commits do not always link on their own (alias lines committed later): verify with a clean full build
@@ -252,7 +252,7 @@ Discs: docs/DISCS.md. Plan and numbers: docs/PLAN.md. **Step-by-step roadmap: do
   library): 18 functions (12 library), 96.3 %: AGENTS.md "Round 54 forms"; keep a library agent while game queues are short. Round 55 (two library
   agents): 28 functions, 96.7 %; psy-q-decomp at VERSION 43, sonyret `thread` extended: AGENTS.md "Round 55 forms". Round 56 (four library
   agents, short budget): 12 functions, 96.9 %; libcard done: AGENTS.md "Round 56 forms". Round 57: 15 library
-  functions, 97.2 %: AGENTS.md "Round 57 forms". Round 58: 3 functions, 97.3 %: AGENTS.md "Round 58 forms". Round 59 (two Fable agents): 9 functions, 97.5 %: AGENTS.md "Round 59 forms". Round 60: 4 library functions, 97.6 %; old-gas div order by `__asm__` macros: AGENTS.md "Round 60 forms". Round 61: 13 library functions, 97.9 %; register-count compilers `gcc-2.8.1-fp`, `gcc-2.8.1-nocse-fp`, `gcc-2.7.2-fp` (setup_native.sh) and the `-fno-schedule-insns` flag axis: AGENTS.md "Round 61 forms". Round 62: 8 library functions, 98.1 %; opaque tied copies `__asm__("" : "=r"(c) : "0"(x))`: AGENTS.md "Round 62 forms". Round 63: 6 library functions, ~12 KB, 98.5 %; libcd is 2.8.1, psx_tomba names behind `func_` targets: AGENTS.md "Round 63 forms".
+  functions, 97.2 %: AGENTS.md "Round 57 forms". Round 58: 3 functions, 97.3 %: AGENTS.md "Round 58 forms". Round 59 (two Fable agents): 9 functions, 97.5 %: AGENTS.md "Round 59 forms". Round 60: 4 library functions, 97.6 %; old-gas div order by `__asm__` macros: AGENTS.md "Round 60 forms". Round 61: 13 library functions, 97.9 %; register-count compilers `gcc-2.8.1-fp`, `gcc-2.8.1-nocse-fp`, `gcc-2.7.2-fp` (setup_native.sh) and the `-fno-schedule-insns` flag axis: AGENTS.md "Round 61 forms". Round 62: 8 library functions, 98.1 %; opaque tied copies `__asm__("" : "=r"(c) : "0"(x))`: AGENTS.md "Round 62 forms". Round 63: 6 library functions, ~12 KB, 98.5 %; libcd is 2.8.1, psx_tomba names behind `func_` targets: AGENTS.md "Round 63 forms". Round 64: 7 library functions, ~10.7 KB, 98.9 %; reg-first array addresses keep 2.8.1's prologue saves up: AGENTS.md "Round 64 forms".
 - `python3 -I tools/import_ghidra.py DUMPDIR [--write] [--conflicts F] [--header include/t2research.h] [--comments
   docs/ghidra_comments.tsv]` (2026-12-02): names (`// ghidra`, old `D_` kept as aliases), structs and comments of
   the research Ghidra database (Tramontane, RiSNFoX and team, used with permission; dump by tools/ghidra/*.java;

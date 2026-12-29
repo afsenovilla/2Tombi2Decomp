@@ -3,6 +3,21 @@
 Update this file whenever something lands or a task is decided. Newest first.
 The step-by-step plan is docs/ROADMAP.md (tick its boxes as steps land).
 
+## 2026-12-29 (2): sixty-fourth round (two Fable agents, ~150 tool calls each)
+
+7 library functions, ~10.7 KB (6979 -> 6986 / 7010, 98.9 % of the bytes): boot region func_80011A78, libc2 prnt (main
+and boot) and sprintf, libspu _SpuSetAnyVoice and SpuSetVoiceAttr (gcc-2.7.2-fp), libsnd _SsInitSoundSeq. Clean full
+build 29 / 29 twice, all 7 commits link; port 200 frames OK and 6000 frames `--no-kuseg` with only the allowed sites
+(prnt / sprintf carry file-scope div macros and a MIPS asm block under `#ifdef MIPSEL`). Not landed:
+- _SsVmSetVol matches only under a test compiler, gcc-2.8.1-psx with byte 0xDC892 = 0x65 / 0x66 (x281psx-66, cc1 sha1
+  f3db73c35f36b6a11e527d0cd94894128201bc50; file /tmp/r64/a/ready/_SsVmSetVol.c). Adding it to setup_native.sh needs
+  the all-files check (/tmp/r63/a/thchk.sh) first: at 0x68, 9 of 726 matched files fail.
+- main libpad static 0x80087410 (0x48 bytes, hidden in the SysDeqIntRP.s split): /tmp/r64/b/func_80087410.c equals
+  retail by objdump; needs `[0x77C10, c, psyq/libpad/func_80087410]` in config/main.yaml and a re-split.
+Near misses: _SsVmSetSeqVol 8 (/tmp/r64/a/sv4b.c, four mfhi t0 / v1), _SsGetSeqData 2 short (gsd6.c), _SsContDataEntry,
+_SsVmKeyOn, a03 camera 3 (/tmp/r64/b/NEAR_a03_camera_3w.c), a06 func_8010CE50 2, a08 func_8011AD6C 8. Recipes:
+AGENTS.md "Round 64 forms".
+
 ## 2026-12-29: sixty-third round (two Fable agents, ~150 tool calls each)
 
 6 library functions, ~12.2 KB (6973 -> 6979 / 7010, 98.5 % of the bytes): libpad func_800883C4, libcd StCdInterrupt
