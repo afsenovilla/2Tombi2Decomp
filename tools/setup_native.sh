@@ -50,6 +50,20 @@ patch_cc1 gcc-2.8.1-nocse gcc-2.8.1-nocse-fp 2e7a0f71ade51e18a1d05322d55b0986540
   b87831de0fb3b221eeda1dbc3bb8e813c3b41bc0 0xDC892:21
 patch_cc1 gcc-2.7.2-psx gcc-2.7.2-fp 2eb81ff2bb8a3a3515f7a6ec4676a48f7cca45bf \
   d440a83e8ecf19aec7f852db18ae2488496f0841 0xC6C7B:26
+# Per-file variants of round 65 (2026-12-29):
+# gcc-2.8.1-fp66: the scan_loop byte raised to 0x66 (loops without calls hoist more; _SsVmSetVol only: at 0x68 9 of
+# 726 matched files differ).
+# -scr: local-alloc assigns a SCRATCH operand in place (PUT_CODE / REGNO, gcc 2.7.2's form) instead of 2.8.1's detached
+# gen_rtx (REG), so a block-local highpart stays in hi and its use reloads through the spill register (retail's
+# `mfhi t0`); 20 bytes at 0x118A90. All 285 matched 2.8.1 library files still match under their -scr twins.
+# -nop: sched.c no longer deletes no-op moves after reload (0x1540C0: `je` -> `nop; jmp`); _SsGetSeqData only (5
+# matched files differ under it).
+patch_cc1 gcc-2.8.1-psx gcc-2.8.1-fp66 1e6d934a67650c9f9d9b8e9792df19e3252ce36d \
+  f3db73c35f36b6a11e527d0cd94894128201bc50 0xDC892:66
+patch_cc1 gcc-2.8.1-nocse-fp gcc-2.8.1-nocse-fp-scr b87831de0fb3b221eeda1dbc3bb8e813c3b41bc0 \
+  85c6a48a4ab6fd28ad99428e19cc973aea10df83 0x118A90:8b 0x118A91:5d 0x118A92:94 0x118A93:8b 0x118A94:07 0x118A95:66 0x118A96:c7 0x118A97:00 0x118A98:34 0x118A99:00 0x118A9A:89 0x118A9B:50 0x118A9C:04 0x118A9D:90 0x118A9E:90 0x118A9F:90 0x118AA0:90 0x118AA1:90 0x118AA2:90 0x118AA3:90
+patch_cc1 gcc-2.8.1-nocse gcc-2.8.1-nocse-scr-nop 2e7a0f71ade51e18a1d05322d55b0986540b76f4 \
+  1303b16a31d27d01c600c7caf9ec7f0cb8ca2f28 0x118A90:8b 0x118A91:5d 0x118A92:94 0x118A93:8b 0x118A94:07 0x118A95:66 0x118A96:c7 0x118A97:00 0x118A98:34 0x118A99:00 0x118A9A:89 0x118A9B:50 0x118A9C:04 0x118A9D:90 0x118A9E:90 0x118A9F:90 0x118AA0:90 0x118AA1:90 0x118AA2:90 0x118AA3:90 0x1540C0:90 0x1540C1:e9
 [ -d /opt/maspsx ] || git clone -q https://github.com/mkst/maspsx.git /opt/maspsx
 command -v mipsel-linux-gnu-as >/dev/null || apt-get install -y binutils-mipsel-linux-gnu
 # PSY-Q headers used by the functions ported from psx_tomba (Sony copyright: not stored in this repo)
