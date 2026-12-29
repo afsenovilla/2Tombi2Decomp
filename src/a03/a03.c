@@ -1036,7 +1036,161 @@ void f_SpawnTrolleyWheelSpark(u8 *a, s32 k) {
     p[6] += ((n[6] >> 3) * v) >> 12;
 }
 
-INCLUDE_ASM("asm/a03/nonmatchings/a03", f_UpdateTrolleyRaceCamera);
+typedef struct { s16 x, y, z, w; } V3;
+typedef struct { u8 pad0[0x3A]; s16 x; u8 pad3C[2]; s16 y; u8 pad40[2]; s16 z; } CamS;
+typedef struct { u8 pad0[2]; s16 x; u8 pad4[2]; s16 y; u8 pad8[2]; s16 z; } CamT;
+#define q dz
+#define d dx
+#define HIST ((V3 *)D_8011BCD8)[D_8011C0D8]
+extern u8 D_1F8000D0[];
+extern u8 D_800E8008[];
+
+void f_UpdateTrolleyRaceCamera(u8 *a) {
+    V3 sv2;
+    TrkMat m2;
+    V3 sv;
+    TrkMat m;
+    register u8 *t __asm__("$23") = a + 0x60;
+    CamS *c;
+    s32 dist;
+    s32 k;
+    s32 x, y, z;
+    s32 dx, dy, dz;
+    s32 len;
+    s32 e;
+    TrkNode *n;
+    V3 *p;
+    register TrkNode *n_f __asm__("$4");
+
+    { register s32 z __asm__("$2"); __asm__("" : "=r"(z)); c = (CamS *)D_800E8008; __asm__("" : : "r"(z)); }
+    d = (s16)U16(t, 0xC) >> 4;
+    dist = H16(t, 0xA) + d;
+    if (t[0x12] & 1) {
+        do {
+            e = d + 0x3E8;
+        } while (0);
+        {
+            register s32 a1r __asm__("$5");
+            register s16 *a2r __asm__("$6");
+            register TrkMat *a3r __asm__("$7");
+            register TrkNode *a0r __asm__("$4");
+            a1r = dist + e;
+            a2r = (s16 *)&sv;
+            a3r = &m;
+            a0r = *(TrkNode **)(a + 0x60);
+            __asm__("" : : "r"(a0r), "r"(a1r), "r"(a2r), "r"(a3r));
+            f_SampleAirborneTrolleyTrack(a0r, a1r, a2r, a3r);
+            d = -d;
+            __asm__("" : : "r"(d));
+        }
+        c->x = sv.x;
+        c->y = sv.y + *(u16 *)&D_8011C0DC;
+        c->z = sv.z;
+        x = H16(a, 0x2E);
+        y = H16(a, 0x32);
+        z = H16(a, 0x36);
+        q = -0xC8;
+        x += (H16(a, 0x98) * q) >> 12;
+        z += (H16(a, 0xA4) * q) >> 12;
+        k = d;
+        n = *(TrkNode **)(a + 0x60);
+        if ((n >= &D_80111B48[279] && n <= &D_80111B48[310]) || (n >= &D_80111B48[480] && n <= &D_80111B48[500])) {
+            s32 dy2;
+            c->x += (x - c->x) >> 2;
+            dy2 = H16(a, 0x32) - c->y;
+            c->z += (z - c->z) >> 2;
+            c->y += dy2 >> 1;
+        } else {
+            y += (H16(a, 0x9E) * q) >> 9;
+            dx = sv.x - H16(a, 0x2E);
+            dy = sv.y - H16(a, 0x32);
+            dz = sv.z - H16(a, 0x36);
+            len = func_80077FB0(dx * dx + dy * dy + dz * dz) & 0xFFFF;
+            {
+                s32 tx = dx * -1000 / len;
+                s32 ty = dy * -1000 / len;
+                s32 tz = dz * -1000 / len;
+                dx = tx + H16(a, 0x2E);
+                dy = ty + H16(a, 0x32);
+                dz = tz + H16(a, 0x36);
+            }
+            do {
+                x = (x + dx) >> 1;
+                y = (y + dy) >> 1;
+            } while (0);
+            z = (z + dz) >> 1;
+        }
+        f_SampleAirborneTrolleyTrack(*(TrkNode **)t, dist - 0x5DC, (s16 *)&sv2, &m2);
+        {
+            CamT *s = (CamT *)D_1F8000D0;
+            V3 *hb = (V3 *)D_8011BCD8;
+            s32 hi = D_8011C0D8;
+            s->x = hb[hi].x;
+            s->y = hb[hi].y + *(u16 *)&D_8011BAE8;
+            s->z = hb[hi].z;
+        }
+        n_f = *(TrkNode **)t;
+        if ((u32)((n_f - D_80111B48) - 0xFD) < 0xB) {
+            y -= 0xC8;
+        }
+        if ((n_f >= &D_80111B48[279] && n_f <= &D_80111B48[310]) || (n_f >= &D_80111B48[480] && n_f <= &D_80111B48[500])) {
+            CamT *s = (CamT *)D_1F8000D0;
+            s->x += (x - s->x) >> 4;
+            s->y += (y - s->y) >> 4;
+            s->z += (z - s->z) >> 4;
+        } else {
+            CamT *s = (CamT *)D_1F8000D0;
+            s->x += (x - s->x) >> 3;
+            s->y += (y - s->y) >> 3;
+            s->z += (z - s->z) >> 3;
+        }
+    } else {
+        CamT *s;
+        s32 v;
+        V3 *p3;
+        f_SampleGroundedTrolleyTrack(*(TrkNode **)(a + 0x60), dist + 0x3E8, (s16 *)&sv, &m);
+        s = (CamT *)D_1F8000D0;
+        c->x += (sv.x - c->x) >> 2;
+        { s32 yy = H16(a, 0x32) + D_8011C0DC;
+        c->z += (sv.z - c->z) >> 2;
+        c->y += (yy - c->y) >> 2; }
+        v = (s16)U16(a, 0x4A) >> 4;
+        k = v * 3;
+        {
+        V3 *hb = (V3 *)D_8011BCD8;
+        s32 hi = D_8011C0D8;
+        s->x = hb[hi].x;
+        s->y = hb[hi].y + *(u16 *)&D_8011BAE8;
+        s->z = hb[hi].z;
+        }
+        s->x += (c->x - s->x) >> 3;
+        s->y += (c->y - s->y) >> 3;
+        s->z += (c->z - s->z) >> 3;
+    }
+    __asm__("" : : "m"(D_8011C0DC));
+    {
+        s32 *pb = (s32 *)D_8011BCD8;
+        __asm__("" : : "m"(*pb));
+        pb = 0;
+    }
+    {
+        s32 i = D_8011C0D8;
+        s32 d = D_8011C0DC;
+        V3 *h = &((V3 *)D_8011BCD8)[i];
+        h->x = H16(a, 0x2E);
+        d += (k - d) / 2;
+        h->y = H16(a, 0x32);
+        h->z = H16(a, 0x36);
+        i++;
+        __asm__("" : : "r"(d));
+        __asm__("" : : "r"(d));
+        __asm__("" : : "r"(d));
+        __asm__("" : : "r"(d));
+        __asm__("" : : "r"(i));
+        D_8011C0D8 = i & 7;
+        D_8011C0DC = d;
+    }
+}
 
 typedef struct {
     u16 type;
@@ -1737,7 +1891,6 @@ void func_8010E92C(s32 arg0) {
 
 extern s32 D_800A3F90;
 extern s32 D_800A3F94;
-extern u8 D_1F8000D0[];
 void f_CollectTrolleyMeshCellsInTriangle(u8 *a, s32 *p0, s32 *p1, s32 *p2);
 void f_BuildVisibleTrolleyMeshCellList(u8 *a) {
     u8 *s = D_1F8000D0;
