@@ -2649,7 +2649,183 @@ void f_DrawVisibleTrolleyMeshCells(TrkPartList *a)
     }
 }
 
-INCLUDE_ASM("asm/a03/nonmatchings/a03", f_DrawTrolleyScreenTrail);
+typedef struct {
+    u32 tag;
+    u8 r0, g0, b0, code;
+    s16 x0, y0;
+    u32 c1;
+    s16 x1, y1;
+    u32 c2;
+    s16 x2, y2;
+    u32 c3;
+    s16 x3, y3;
+} TrG4;
+typedef struct {
+    u32 c[16];
+} TrCols;
+extern TrG4 *D_800BF544_5ffa;
+extern TrCols D_80108FDC;
+extern u8 D_1F800135;
+extern u8 D_800D3E68[];
+#define H(k, o) (*(s16 *)((u8 *)&p[k] + (o)))
+#define W_0e12(k, o) (*(u32 *)((u8 *)&p[k] + (o)))
+
+void f_DrawTrolleyScreenTrail(s32 arg0, s16 *pts, s32 arg2)
+{
+    TrCols col;
+    u32 k;
+    u32 m;
+    TrG4 *p;
+    TrG4 *q;
+    TrG4 *q0;
+    TrG4 *r;
+    s32 flags;
+    s32 pw, ph;
+    s32 x0, y0, x1, y1;
+    s32 w, h;
+    s32 i;
+    s32 ang;
+    s32 w4, h4, pw4, ph4;
+    u32 lim;
+    u32 *ot;
+    u32 *ot2;
+    u32 *ot1;
+    u32 *c;
+
+    p = D_800BF544_5ffa;
+    flags = 0;
+    col = D_80108FDC;
+    if (D_1F800135 == 0) {
+        lim = (u32)D_800D3E68;
+    } else {
+        lim = (u32)&D_800E7E68;
+    }
+    lim &= 0xFFFFFF;
+    if ((u32)D_800BF544_5ffa < lim - 0x1218) {
+        ph = 0;
+        pw = 0;
+        x0 = pts[0];
+        y0 = pts[1];
+        q0 = p + 1;
+        *(s16 *)((u8 *)q0 + 0x18) = x0;
+        H(0, 0x18) = x0;
+        *(s16 *)((u8 *)q0 + 0x1A) = y0;
+        H(0, 0x1A) = y0;
+        c = col.c;
+        if (x0 == 0 && y0 == 0) {
+            flags = 1;
+        }
+        for (i = 1, k = 0x08000000; i < 11; i++) {
+            flags <<= 1;
+            x1 = pts[i * 2];
+            y1 = pts[i * 2 + 1];
+            flags &= 3;
+            if (x1 == 0 && y1 == 0) {
+                flags |= 1;
+            }
+            if (x1 == x0 && y1 == y0) {
+                flags |= 1;
+            }
+            ang = func_80085690(y1 - y0, x1 - x0) + 0x400;
+            w = (func_80083F50(ang) * 2 + 0x800) >> 12;
+            h = (func_80083E80(ang) * 2 + 0x800) >> 12;
+            pw4 = pw * 4;
+            w4 = w * 4;
+            ph4 = ph * 4;
+            h4 = h * 4;
+            if (flags == 0) {
+                q = p + 1;
+                *(u32 *)((u8 *)q + 0xC) = 0;
+                *(u32 *)((u8 *)q + 4) = 0;
+                W_0e12(0, 0xC) = 0;
+                W_0e12(0, 4) = 0;
+                W_0e12(0, 0x14) = W_0e12(1, 0x14) = c[i - 1];
+                W_0e12(0, 0x1C) = W_0e12(1, 0x1C) = c[i];
+                W_0e12(3, 0xC) = 0;
+                W_0e12(3, 4) = 0;
+                W_0e12(2, 0xC) = 0;
+                W_0e12(2, 4) = 0;
+                W_0e12(2, 0x14) = W_0e12(3, 0x14) = (c[i - 1] >> 1) & (m = 0xFF7F7F7F);
+                __asm__("" : "+r"(m));
+                W_0e12(2, 0x1C) = W_0e12(3, 0x1C) = (c[i] >> 1) & m;
+                if (i == 1) {
+                    H(0, 0x8) = x0 - w;
+                    H(0, 0xA) = y0 - h;
+                    H(1, 0x8) = x0 + w;
+                    H(1, 0xA) = y0 + h;
+                    H(2, 0x8) = x0 - w4;
+                    H(2, 0xA) = y0 - h4;
+                    H(3, 0x8) = x0 + w4;
+                    H(3, 0xA) = y0 + h4;
+                } else {
+                    H(0, 0x8) = x0 - pw;
+                    H(0, 0xA) = y0 - ph;
+                    H(1, 0x8) = x0 + pw;
+                    H(1, 0xA) = y0 + ph;
+                    H(2, 0x8) = x0 - pw4;
+                    H(2, 0xA) = y0 - ph4;
+                    H(3, 0x8) = x0 + pw4;
+                    H(3, 0xA) = y0 + ph4;
+                }
+                do {
+                H(0, 0x10) = x1 - w;
+                H(0, 0x12) = y1 - h;
+                H(1, 0x10) = x1 + w;
+                H(1, 0x12) = y1 + h;
+                H(2, 0x10) = x1 - w4;
+                H(2, 0x12) = y1 - h4;
+                H(3, 0x10) = x1 + w4;
+                H(3, 0x12) = y1 + h4;
+                H(1, 0x18) = x0;
+                H(0, 0x18) = x0;
+                H(1, 0x1A) = y0;
+                H(0, 0x1A) = y0;
+                H(1, 0x20) = x1;
+                H(0, 0x20) = x1;
+                H(1, 0x22) = y1;
+                H(0, 0x22) = y1;
+                H(3, 0x18) = x0;
+                H(2, 0x18) = x0;
+                H(3, 0x1A) = y0;
+                H(2, 0x1A) = y0;
+                H(3, 0x20) = x1;
+                H(2, 0x20) = x1;
+                H(3, 0x22) = y1;
+                H(2, 0x22) = y1;
+                ((u8 *)&p[0])[7] = 0x3A;
+                ((u8 *)&p[1])[7] = 0x3A;
+                ((u8 *)&p[2])[7] = 0x3A;
+                ((u8 *)&p[3])[7] = 0x3A;
+                } while (0);
+                ot1 = D_800ED8C8_065b;
+                *(u32 *)p = ot1[4] | k;
+                ot1[4] = (u32)p;
+                do {
+                ot2 = D_800ED8C8_065b;
+                W_0e12(1, 0) = ot2[4] | k;
+                ot2[4] = (u32)&p[1];
+                } while (0);
+                r = p + 2;
+                W_0e12(2, 0) = ot2[4] | k;
+                ot2[4] = (u32)r;
+                W_0e12(3, 0) = ot2[4] | k;
+                ot2[4] = (u32)&p[3];
+                __asm__("" : : "r"(k), "r"(k));
+                p += 4;
+            }
+            pw = w;
+            x0 = x1;
+            y0 = y1;
+            ph = h;
+        }
+        func_80083DE0(p, 0, 1, 0x35, 0);
+        ot = D_800ED8C8_065b;
+        *(u32 *)p = ot[4] | 0x02000000;
+        ot[4] = (u32)p;
+        p = (TrG4 *)((u8 *)p + 0xC);
+        D_800BF544_5ffa = p;
+    }
+}
 
 extern s32 D_1F800080;
 void f_UpdateTrolleyTrailActor(u8 *a)
