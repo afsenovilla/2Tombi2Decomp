@@ -2112,3 +2112,22 @@ Two Fable agents: 1 function (a00 f_ResolveActorPairType3Contact), 99.1 -> 99.2 
   the whole function; a variable re-assigned in several arms is one global pseudo with summed refs (use one per arm
   when retail's registers differ per arm); ccheck `--flags` cannot carry `-D` values with spaces or `;` (write
   variant files).
+
+### Round 68 forms
+
+- A reduced giv spilled to the stack (retail `sw/lw N(sp)` for `p + 1`) = two identical DEST_REG givs: a pointer local
+  `q = p + 1` used in the body's first block plus a fresh `(u32)&p[1]` after the join; no pre-loop biv.
+- `do { } while (0)` wraps are barriers for both sched passes (they pin a rematerialised `lui`, stop a load rising above
+  a store), but a `lui` inside the wrap is hoisted out of the fake loop and becomes a local pseudo.
+- Nops after loads show the source order of stores (a chained `W(0,x) = W(1,x) = c[i]` came before the zero stores).
+- `for (i = 1, k = K; ...)` puts a constant that looks hoisted after the loop init.
+- One local per OT link (`ot1 = D_...; ...` then `ot2 = D_...; ...`, later links share `ot2`) gives a v1 / a0 pair.
+- Retail `move v0,a1` = a second read of the same memory made a copy by post-reload cse: `u16 dd = p[2]; if (p[2] > 0)
+  { G = p[1]; hi = (u16)p[1] + (u16)p[2]; } else { hi = p[1]; G = hi + dd; }` with `u16 hi` (HImode adds, no `andi`).
+- loop.c movables decide the preheader order: threshold 29 with a call (58 under loop2), minus 3 per moved movable,
+  savings = uses; it moves if `T * savings * life >= loop insns`. To keep one test inside, pad the loop's insn count
+  with `__asm__("");` lines. libsnd _SsContDataEntry is a loop2 + scr file (without scr the call arms do not merge).
+- gcc drops a dead duplicated arm with `+=` but not with `-=`; identical `temp = 0` arms merge early.
+- Pitfalls: the trolley trail's `__asm__("" : : "r"(k), "r"(k));` and `(m = 0xFF7F7F7F)` + `__asm__("" : "+r"(m));`
+  are load-bearing; scripts that call ccheck need absolute scratch paths, and a ranking that cuts the line prefix hides
+  an "OK".

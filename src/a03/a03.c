@@ -2669,7 +2669,6 @@ extern u8 D_1F800135;
 extern u8 D_800D3E68[];
 #define H(k, o) (*(s16 *)((u8 *)&p[k] + (o)))
 #define W_0e12(k, o) (*(u32 *)((u8 *)&p[k] + (o)))
-
 void f_DrawTrolleyScreenTrail(s32 arg0, s16 *pts, s32 arg2)
 {
     TrCols col;

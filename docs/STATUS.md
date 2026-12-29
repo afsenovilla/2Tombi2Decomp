@@ -3,6 +3,16 @@
 Update this file whenever something lands or a task is decided. Newest first.
 The step-by-step plan is docs/ROADMAP.md (tick its boxes as steps land).
 
+## 2026-12-29 (6): round 68 (one Fable agent, the three near misses left)
+
+- 2 functions, ~2.5 KB (a03 f_DrawTrolleyScreenTrail 0x460, main f_EvaluateTerrainHorizontalSurface 0x5C8): 6998 /
+  7011, 99.3 % of the bytes. Clean full build 29 / 29 twice; port 200 frames and 6000 `--no-kuseg` (only the known
+  sites).
+- Still near: libsnd _SsContDataEntry 59 words, same length (/tmp/r68/NEAR_main__SsContDataEntry_59w.c, `// CC
+  x281nocseloop2-scr-nop`, a test compiler not in setup_native.sh yet: loop2 + scr + nop; left: frame 152 vs 160, the
+  `cnt == 2` block's registers; it compiles differently with prototypes dropped). The other 12 are far (STATUS
+  2026-12-29 (4)). Recipes: AGENTS.md "Round 68 forms".
+
 ## 2026-12-29 (5): round 67 (one Fable agent, the close near misses)
 
 - 2 functions, ~1.7 KB (main f_ProjectProbeWithinTerrainCell 0x2F4, f_ResolveActorPartCylinderContactClass 0x3B4):
