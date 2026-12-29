@@ -1,6 +1,8 @@
 // CC gcc-2.8.1-nocse
 // FLAGS -O2 -G0 -mno-split-addresses -fsigned-char
 // AS gnu
+// Source: psx_tomba src/psyq/libc2/sprintf.c (MIT), adapted to Psy-Q 4.4 (va_arg loads before it steps; the
+// format pointer steps from a local copy; unsigned length byte of the `#s` form)
 #include "common.h"
 typedef enum { false, true } bool;
 #define NULL 0
