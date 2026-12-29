@@ -74,7 +74,7 @@ Discs: docs/DISCS.md. Plan and numbers: docs/PLAN.md. **Step-by-step roadmap: do
   with more non-fixed registers; every matched library file still matches under them).
   Per-file variants (round 65): `gcc-2.8.1-fp66`, `gcc-2.8.1-nocse-fp-scr` (SCRATCH assigned in place: `mfhi t0`),
   `gcc-2.8.1-nocse-scr-nop` (no-op moves kept through sched2).
-- What is left (2026-12-29, 6994 / 7011 functions, 99.2 % of the bytes; the 16 left and their reachability: STATUS 2026-12-29 (4)): mostly actor state machines (the NPC ones of
+- What is left (2026-12-29, 6994 / 7011 functions, 99.2 % of the bytes; the ones left and their reachability: STATUS 2026-12-29 (4)): mostly actor state machines (the NPC ones of
   one skeleton are nearly done: `tools/npcsm.py --list`; AGENTS.md "Round 10 / 11 forms") and dispatchers built from matched handlers (AGENTS.md
   "Order of work" item 3), the big areas a00-a08 above all.
 - Agents' commits do not always link on their own (alias lines committed later): verify with a clean full build

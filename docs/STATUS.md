@@ -8,7 +8,7 @@ The step-by-step plan is docs/ROADMAP.md (tick its boxes as steps land).
 1 function, 0x3E0 bytes (6993 -> 6994 / 7011, 99.2 % of the bytes): a00 f_ResolveActorPairType3Contact, rewritten from
 the asm (24 words -> 0; it carries empty / opaque asm statements for register priorities). Clean full build 29 / 29
 twice, the commit links; port 200 frames OK and 6000 frames `--no-kuseg` with only the allowed sites.
-What is left that is not asm by design (16 game / library functions), with the agents' view of reachability:
+What is left that the agents worked on (14 of the 17 in the census), with their view of reachability:
 - Reachable, near: libsnd _SsContDataEntry (94 words, same length, gcc-2.8.1-nocse-scr-nop: callee-saved numbering
   and one extra frame slot; /tmp/r66/a/NEAR_main__SsContDataEntry_94w_samelen.c); main f_ProjectProbeWithinTerrainCell
   6, f_ResolveActorPartCylinderContactClass 9, f_EvaluateTerrainHorizontalSurface 20 (head only); a03
