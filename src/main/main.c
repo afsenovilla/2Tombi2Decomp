@@ -3008,7 +3008,97 @@ s32 f_ResolveActorPairCylinderContactClass(u8 *a, u8 *b, s32 mode)
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_ResolveActorPartCylinderContactClass);
+typedef struct { u8 pad[0x80]; s16 f80; s16 f82; s16 f84; s16 f86; } SA;
+#define S_8f13(p) ((SA *)(p))
+#define W_d1fb(p, o) (*(s32 *)((u8 *)(p) + (o)))
+
+s32 f_ResolveActorPartCylinderContactClass(u8 *a, u8 *b, u8 *c, s32 mode)
+{
+    s16 ox;
+    s16 oz;
+    s16 dx;
+    s32 oy;
+    s16 dz;
+    s16 dist;
+    s16 dy;
+    s16 h;
+    s16 h2;
+    s32 v;
+    s32 hh;
+    u16 hu;
+    s32 d2;
+
+    if (mode & 1) {
+        ox = (rcos(H_f12c(a, 0x56)) * H_f12c(a, 0x7C)) >> 12;
+        oz = (rsin(H_f12c(a, 0x56)) * H_f12c(a, 0x7C)) >> 12;
+        dx = U(a, 0x2E) + ox - U(c, 0x2C);
+        dz = U(a, 0x36) - oz - U(c, 0x34);
+        dist = SquareRoot0(dx * dx + dz * dz);
+        __asm__ volatile("");
+        if ((u16)dist > H_f12c(a, 0x82) - H_f12c(a, 0x80) + H_f12c(b, 0x80)) {
+            return 0;
+        }
+        oy = U(a, 0x7E);
+        d2 = U(a, 0x32);
+        d2 += oy;
+        d2 -= U(c, 0x30);
+        hu = U(b, 0x84) + (U(a, 0x86) - U(a, 0x84));
+        h = hu;
+        dy = d2;
+        hh = (u16)(dy + hu);
+        if (H_f12c(a, 0x86) + H_f12c(b, 0x86) < hh) {
+            return 0;
+        }
+    } else {
+        dx = U(a, 0x2E) - U(c, 0x2C);
+        dz = U(a, 0x36) - U(c, 0x34);
+        oy = 0;
+        ox = 0;
+        oz = 0;
+        dist = SquareRoot0(dx * dx + dz * dz);
+        if ((u16)dist > H_f12c(a, 0x82) - H_f12c(a, 0x80) + H_f12c(b, 0x80)) {
+            return 0;
+        }
+        d2 = U(a, 0x32);
+        d2 -= U(c, 0x30);
+        hu = U(b, 0x84) + (U(a, 0x86) - U(a, 0x84));
+        h = hu;
+        dy = d2;
+        hh = (u16)(dy + hu);
+        if (H_f12c(a, 0x86) + H_f12c(b, 0x86) < hh) {
+            return 0;
+        }
+    }
+    h2 = h;
+    if (dy < 0) {
+        dy = -dy;
+        h = -h;
+    } else {
+        h2 = U(a, 0x84) + (U(b, 0x86) - U(b, 0x84));
+        h = h2;
+    }
+    D_1F80009C = ratan2(-dz, dx);
+    if (S_8f13(a)->f82 - S_8f13(a)->f80 + S_8f13(b)->f80 - dist < h2 - dy) {
+        if (a[0xC] == 2) {
+            a[0x5F] = f_TestWrappedAngleSide(*(s16 *)&D_1F80009C, H_f12c(a, 0x60), 1) + 2;
+        }
+        {
+            s32 cc = (rcos(D_1F80009C) * (H_f12c(a, 0x80) + H_f12c(b, 0x80))) >> 12;
+            s32 ss = (rsin(D_1F80009C) * (H_f12c(a, 0x80) + H_f12c(b, 0x80))) >> 12;
+            U(a, 0x2E) = U(c, 0x2C) + cc - ox;
+            U(a, 0x36) = U(c, 0x34) - ss - oz;
+        }
+        return 1;
+    }
+    if (h <= 0) {
+        v = W_d1fb(c, 0x30);
+        a[0x29] = 1;
+        W_d1fb(a, 0x30) = (v + h - (s16)oy) << 16;
+        return 2;
+    }
+    W_d1fb(a, 0x30) = (W_d1fb(c, 0x30) + h - (s16)oy) << 16;
+    return 3;
+}
 
 s32 func_800240FC(u8 *a, u8 *b)
 {
