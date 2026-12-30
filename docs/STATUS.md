@@ -3,6 +3,17 @@
 Update this file whenever something lands or a task is decided. Newest first.
 The step-by-step plan is docs/ROADMAP.md (tick its boxes as steps land).
 
+## 2026-12-30: rounds 69 and 70 (one Fable agent each, one after the other)
+
+- Round 69: no match; f_ComputeAreaPlaneCellCorrection 46 -> 2 words, f_FindAreaPlaneCollisionCell's body solved (head
+  only left). Round 70: both matched (main f_ComputeAreaPlaneCellCorrection 0x22C, f_FindAreaPlaneCollisionCell 0x378):
+  7000 / 7011, 99.4 % of the bytes. Clean full build 29 / 29 twice; port 200 frames and 6000 `--no-kuseg` (only the
+  known sites).
+- Near: main f_DrawRotatedAreaTransitionFramebufferTile score 58, one word short
+  (/tmp/r70/NEAR_main_f_DrawRotatedAreaTransitionFramebufferTile_58w.c: a surviving `move v1,a3` copy of y in the
+  corner 1 / 2 block, the ROT blocks' registers (m3 - m2 in m3's v1), then the tail order); libsnd _SsContDataEntry 59
+  words (/tmp/r68/). The other 9 are far (STATUS 2026-12-29 (4)). Recipes: AGENTS.md "Round 69 / 70 forms".
+
 ## 2026-12-29 (6): round 68 (one Fable agent, the three near misses left)
 
 - 2 functions, ~2.5 KB (a03 f_DrawTrolleyScreenTrail 0x460, main f_EvaluateTerrainHorizontalSurface 0x5C8): 6998 /

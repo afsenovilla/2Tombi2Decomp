@@ -2131,3 +2131,26 @@ Two Fable agents: 1 function (a00 f_ResolveActorPairType3Contact), 99.1 -> 99.2 
 - Pitfalls: the trolley trail's `__asm__("" : : "r"(k), "r"(k));` and `(m = 0xFF7F7F7F)` + `__asm__("" : "+r"(m));`
   are load-bearing; scripts that call ccheck need absolute scratch paths, and a ranking that cuts the line prefix hides
   an "OK".
+
+### Round 69 / 70 forms
+
+- A dummy asm output pair `{ s32 dm; __asm__("" : "=r"(dm)); __asm__("" : : "r"(dm)); }` keeps a register busy with no
+  hard-register clobber (a `"$2"` clobber also denies v0 to the reload of a LO-spilled `mult` product); one dead `"=r"`
+  asm alone is deleted.
+- A global pointer read into a local as the first statement gives the early `lui; lw` pair. An empty asm use after an
+  if / else lengthens a life and lowers its global-alloc priority. Pointer locals for two HImode globals + an asm use of
+  the first load put all the `lui`s before the loads.
+- A lui's place in a sched2 tie is its sched1 output order: a store's left side expands first, so
+  `G = (a, b, ..., v);` emits G's lui before the whole comma chain while the store stays last.
+- A non-volatile dummy asm with an output pinned to a free hard register and `"m"(G)` inputs
+  (`register s32 dm __asm__("$25"); __asm__("" : "=r"(dm) : "m"(G), "m"(G));` + one `"r"(dm)` use at the end) is a
+  late no-code user of G's lui; each `"m"` adds a reference that raises the lui pseudo's priority.
+- `x = col = expr;` (s16 col, s32 x) gives two real moves from one temporary; a value reused for a second shift needs
+  its own local. A clobber-only `({ __asm__("" : : : "$5"); 0; })` inside a condition, where only the wanted pseudo is
+  live, flips an a1 / a2 pair function-wide.
+- gcc fact: mult results are LO-preferred pseudos (mflo added by reload), so combine_regs cannot tie a following
+  general result to them; retail `mflo rX; subu rX,rX,rY` in one register means a multi-set / multi-use variable there.
+- Pitfalls: cast a u16 to an s32 local before an asm input (zero-extension copies); `"lo"` is not a valid clobber;
+  tools/prio.py names can be shifted (read the .lreg / .greg dumps); scratch externs typed differently from main.c's
+  pass ccheck but fail install_c's link (use main.c's types); any asm insn between a sched1-hoisted `a0 = arg` and its
+  call costs a word (dbr's delay-slot search stops at asm); a volatile `"m"` asm is a barrier for both sched passes.

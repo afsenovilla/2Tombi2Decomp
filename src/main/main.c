@@ -18562,7 +18562,6 @@ s32 func_80047B5C(u8 *a, s32 b)
 #define BC (*(u16 *)D_1F8001BC)
 #define C0 (*(u16 *)D_1F8001C0)
 #define E0 (*(u16 **)&D_1F8001E0)
-
 s32 f_FindAreaPlaneCollisionCell(void) {
     s16 col, row;
     s32 x, zz;
@@ -18720,7 +18719,6 @@ void f_SelectAreaPlaneVerticalProfile(void)
 #define C6 (*(u16 *)&D_1F8001C6)
 #define BC (*(u16 *)D_1F8001BC)
 #define C0 (*(u16 *)D_1F8001C0)
-
 void f_ComputeAreaPlaneCellCorrection(void)
 {
     u16 sx, sz, w, h;
