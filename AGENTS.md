@@ -2299,3 +2299,26 @@ Two Fable agents: 1 function (a00 f_ResolveActorPairType3Contact), 99.1 -> 99.2 
   the spilled one.
 - install_c pitfall: it renames a clashing extern but not its uses inside scratch macros: give such externs a private
   `__asm__("...")` alias in the scratch.
+
+## Round 78 forms
+
+- Tail order of a do-while: `k++; } while (k < 4);` with a non-volatile `__asm__("" : : "r"(kn));` as the first
+  statement of the next wrap. A non-volatile input-only asm survives to the end and is not a barrier; a dead
+  `"=r"` dummy asm is deleted too early to matter.
+- sched.c never clears LOG_LINKS: sched1 dependences survive into sched2. Local-alloc rewrites `K = A; test A` into
+  `test K` after sched1. A store beats a load on potential hazard.
+- Statement expressions are expanded at parse time: lower pseudo numbers and UIDs, which flips global-alloc ties.
+  One comma statement (products, the stores, then `({ q0 = ...; q1 = ...; ... })` with every division) fixed a
+  t2 / t3 tie. loop.c luids count non-line notes; a BLOCK_END lengthens a movable's life (a 0x92492493 magic
+  hoisted): keep all its users inside the same statement expression.
+- Dead ends: an opaque tied copy (10 words off); moving any division (406-422 words).
+- install_c / ptsrc pitfalls: a comment holding `=` between the last preprocessor line and a definition makes
+  ptsrc.items skip the function; a one-line `#define M(...) { ... }` is taken for a definition (end it `} (void)0`);
+  a failed install leaves its alias line (`git checkout` the aliases file).
+- Census: 8-byte data after matched C in a c segment is split as a `textbin` subsegment (not `data`: the build
+  differs). The INCLUDE_ASM of a dlabel was never counted; check `progress.py` per address before calling census
+  entries data. Splat's "handwritten instruction" on `ctc2` / `mtc2` in a function with a gcc frame is inline GTE,
+  not asm by design.
+- Tool ideas: a schedorder tool printing sched1 LOG_LINKS vs sched2 order; ptsrc.items should strip comments before
+  its `=` test.
+

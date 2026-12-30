@@ -25,4 +25,3 @@ int rcos(int a) {
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/psyq/libgte/rcos", func_80083FF0);

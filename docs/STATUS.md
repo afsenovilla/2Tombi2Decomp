@@ -3,6 +3,20 @@
 Update this file whenever something lands or a task is decided. Newest first.
 The step-by-step plan is docs/ROADMAP.md (tick its boxes as steps land).
 
+## 2026-12-30 (9): round 78 (one Fable agent): a0c func_80111E1C, the census leftovers checked
+
+- 1 function: a0c func_80111E1C (0x78C, from 8 words off): the last statements of the k loop as `k++; } while (k <
+  4);` with a non-volatile `__asm__("" : : "r"(kn));` first in the link wrap, and one comma statement from the py1 /
+  py2 products through the eight UH stores ending in a statement expression with all four divisions. 7009 / 7011,
+  99.9 % of the bytes. Clean full build 29 / 29 twice; port 200 frames and 6000 `--no-kuseg` (only the known sites).
+- Correction of (7) / (8): the 8-byte data words after matched C (main rcos.c func_80083FF0, func_800861BC.c
+  func_800861E0, boot func_80018708.c func_8001872C, `.word 0x..7350, 0x00440000`) were never in the census. They are
+  now `textbin` subsegments (`*_tail`) in config/main.yaml and config/boot.yaml and their INCLUDE_ASMs are gone
+  (sha1 OK). The two census entries left are real code: a07 func_80114ADC (0x21C) and a08 func_80116904 (0x438),
+  game functions with inline GTE `ctc2` (splat's "handwritten instruction"), gcc prologues and frames: C with GTE
+  macros is possible (func_80114ADC was 13 words off in round 26/65 scratches). Not asm by design.
+  Recipes: AGENTS.md "Round 78 forms".
+
 ## 2026-12-30 (8): round 77 (one Fable agent): a03 f_DrawTrolleyRaceHud
 
 - 1 function, 0x143C bytes: a03 f_DrawTrolleyRaceHud, written fresh from the asm. 7008 / 7011, 99.9 % of the bytes.
