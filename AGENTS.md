@@ -2195,3 +2195,24 @@ Two Fable agents: 1 function (a00 f_ResolveActorPairType3Contact), 99.1 -> 99.2 
 - A loop-invariant division's place right before its sibling division is load-bearing (earlier = more of it hoisted).
 - Local-alloc ties (equal refs and life) go to the quantity born first: diagnose with a one-insn life change (swap two
   neighbouring statements) before trying other forms.
+
+### Round 73 forms
+
+- sched.c: once `pending_lists_length > 32` a store becomes a memory barrier; phony-loop notes reset the count.
+  `schedule_select`: in the top priority group store > load > other, and a load waits one tick after a store (read the
+  `-dS` / `-dR` ready lists this way).
+- loop.c: `kn = k + 1; k = kn;` is a biv only when the two insns are adjacent. `threshold -= 3` after every moved
+  movable (early movables hoist, later ones do not). Identical duplicate arms (`if (f) {A} else {A}`) are matching
+  movables and double savings x lifetime; their hoisted flag survives as dead code (arms cross-jumped only after
+  reload). A multi-set variable is never a movable.
+- Measure a compiler's loop threshold by padding the loop with `__asm__("")`: gcc-2.7.2-psx T0 = 29, gcc-2.7.2-fp 66;
+  giv reduction has its own size bound, so the two bounds can rule a compiler out.
+- combine folds `(u8)(x + temp)` into a plain store only when every set of temp has a zero low byte and the statement
+  is `+=`; an `s32 temp` with a `(u16)` cast at the set keeps the dead computation, a `u16 temp` deletes the case.
+- cse `make_regs_eqv`: after `data = arg2`, earlier uses keep arg2 (and `move sX,sY` survives) only if arg2's last use
+  is later than data's; a late (even dead) use of arg2 flips it.
+- gcc 2.7.2: an `s32` multi-set local for a byte field gives `lbu` compared in place and `sb` of the same register; a
+  `u8` local adds `andi`; no local gives `li v0,1; sb v0`.
+- reorg.c (2.7.2): a conditional branch takes the insn at the target of a following unconditional jump
+  (`fill_simple_delay_slots`) only when that jump goes to the branch's own label; otherwise `fill_eager_delay_slots`,
+  target thread first for a not-predicted branch unless the fall-through is owned.

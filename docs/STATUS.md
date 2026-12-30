@@ -3,6 +3,15 @@
 Update this file whenever something lands or a task is decided. Newest first.
 The step-by-step plan is docs/ROADMAP.md (tick its boxes as steps land).
 
+## 2026-12-30 (4): round 73 (one Fable agent): no match
+
+- 7002 / 7011, 99.5 % (unchanged). a0c func_80111E1C still 8 words (/tmp/r73/NEAR_a0c_func_80111E1C_8w.c, Round 73
+  header: 4 words the t2 / t3 tie, 4 the tail order `sw a1,64(sp)` / `slti` / `sw t7` / `lw t7`; every single
+  statement move and wrap range tried). libsnd _SsContDataEntry: most likely stock gcc 2.7.2, not 2.8.1
+  (/tmp/r73/NEAR_main__SsContDataEntry_158w.c, `// CC gcc-2.7.2-psx`, `// AS gnu`, no pads: retail's prologue saves
+  and loop hoists, 7 words short; left: switch delay slots, `lt` / range flag in s5 vs spilled, the cnt == 2 block, one
+  spill slot). Recipes: AGENTS.md "Round 73 forms".
+
 ## 2026-12-30 (3): round 72 (one Fable agent): no match
 
 - 7002 / 7011, 99.5 % (unchanged). a0c func_80111E1C 310 -> 8 words, same length and frame
