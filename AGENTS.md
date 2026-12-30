@@ -2178,3 +2178,20 @@ Two Fable agents: 1 function (a00 f_ResolveActorPairType3Contact), 99.1 -> 99.2 
 - Pitfalls: a scratch extern clashing with main's type gets an alias but a `static inline` helper is compiled with
   main's type (`lb` for `lh`): declare main's type and cast at the use. /tmp/r70/dump.sh-style cc1 dumps do not
   reproduce ccheck's allocation for gte.h files; loophoist.py prints no per-movable lines for do-while(0) variants.
+
+### Round 72 forms
+
+- Loop counter around a `do { } while (0)`: `kn = k + 1;` before the wrap, `k++;` after it, `while (kn < 4)`: cse1
+  stops at NOTE_INSN_LOOP_END so k stays a biv, cse2 turns `k++` into `k = kn` (retail's `addiu a1,t8,1` before,
+  `sw a1; slti` after). `k = kn` in the source loses the biv.
+- The first insn after a phony loop's notes is a barrier for both sched passes: one statement outside and the next as
+  the wrap's first statement pins a store order. Phony loops are not scanned for movables: a constant retail loads
+  before the barrier is set before the wrap in the source.
+- Refs inside a wrap weigh one loop depth more (local-alloc / global priorities change; it also moved reload's spill
+  registers t5-t7 -> t6-t8 and gave `mfhi s0`).
+- `__asm__("" : : "r"(v), "r"(v));` right after the barrier insn lowers a quantity's local-alloc priority with no code
+  (one operand or another place: 2-5 extra words). Plain `__asm__("")` is a sched barrier, an asm with operands is not;
+  any insn added inside a real loop moves loop.c's thresholds: pad only inside a phony wrap or outside loops.
+- A loop-invariant division's place right before its sibling division is load-bearing (earlier = more of it hoisted).
+- Local-alloc ties (equal refs and life) go to the quantity born first: diagnose with a one-insn life change (swap two
+  neighbouring statements) before trying other forms.

@@ -3,6 +3,16 @@
 Update this file whenever something lands or a task is decided. Newest first.
 The step-by-step plan is docs/ROADMAP.md (tick its boxes as steps land).
 
+## 2026-12-30 (3): round 72 (one Fable agent): no match
+
+- 7002 / 7011, 99.5 % (unchanged). a0c func_80111E1C 310 -> 8 words, same length and frame
+  (/tmp/r72/NEAR_a0c_func_80111E1C_8w.c): 6 words are a local-alloc tie (t2 / t3 between uq0's mfhi temporary and
+  py1's product, equal refs and life, broken by birth order; swapping the two statements fixes the registers but swaps
+  the mults), 2 words a sched2 tie (`sw a1,0x40(sp)` / `slti`). libsnd _SsContDataEntry still 59 words
+  (/tmp/r72/NEAR_main__SsContDataEntry_59w.c: the struct's first halfword is allocated after the block-move scratches;
+  the slot at 0x70 may be a caller-save slot). Tools idea: print rank_for_schedule's tie-break (relation to the last
+  scheduled insn, then luid) to settle sched2 ties. Recipes: AGENTS.md "Round 72 forms".
+
 ## 2026-12-30 (2): round 71 (one Fable agent)
 
 - 2 functions, ~2.4 KB (main f_DrawRotatedAreaTransitionFramebufferTile 0x44C, func_80029664 0x4DC): 7002 / 7011,
