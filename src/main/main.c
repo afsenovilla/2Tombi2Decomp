@@ -18590,7 +18590,105 @@ void f_SelectAreaPlaneVerticalProfile(void)
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_ComputeAreaPlaneCellCorrection);
+#define C2 (*(u16 *)&D_1F8001C2)
+#define C6 (*(u16 *)&D_1F8001C6)
+#define BC (*(u16 *)D_1F8001BC)
+#define C0 (*(u16 *)D_1F8001C0)
+
+void f_ComputeAreaPlaneCellCorrection(void)
+{
+    u16 sx, sz, w, h;
+    u16 *e;
+    u16 *pb;
+    u16 *pa;
+    register s32 dm __asm__("$25");
+    s32 hi;
+    u16 lo;
+    s32 r;
+    s32 t;
+
+    pb = (u16 *)D_1F8001BC;
+    pa = &D_1F8001AA;
+    C2 = (e = D_1F8001E0,
+          sx = (*pb - *pa) & 0x3F,
+          sz = (C0 - D_1F8001AC) & 0x3F,
+          w = *e,
+          ({ __asm__("" : "=r"(dm) : "m"(D_1F8001C2), "m"(D_1F8001C2), "m"(D_1F8001C2)); 0; }),
+          sx);
+    C6 = sz;
+    switch (w & 3) {
+    case 2:
+        C2 = sx ^ 0x3F;
+        break;
+    case 3:
+        C2 = sx ^ 0x3F;
+        C6 = sz ^ 0x3F;
+        break;
+    case 1:
+        C6 = sz ^ 0x3F;
+        break;
+    }
+    if (w & 4) {
+        t = C2;
+        C2 = C6;
+        C6 = t;
+    }
+    h = D_1F8001E0[3];
+    hi = h >> 8;
+    __asm__("" : "=r"(hi) : "0"(hi));
+    lo = h & 0xFF;
+    r = lo;
+    if (w & 8) {
+        s32 v = D_1F8001C2;
+
+        C2 = 0;
+        C6 = C6 - (lo + (((hi - r) * v) >> 6));
+    } else {
+        s32 ra;
+        s32 hb;
+        s32 q;
+        t = D_1F8001C2;
+
+        __asm__("" : "=r"(r) : "0"(r));
+        ra = (u16)r;
+        { s32 dm; __asm__("" : "=r"(dm)); __asm__("" : : "r"(dm)); }
+        /* the two arms below are the same code: they merge after reload (cross-jump), which keeps `t`, `ra`
+           and the address of D_1F8001C2 live across a block end (global-alloc: a1, a0, t0); the empty asm
+           keeps `ra` out of v0 */
+                if (t < 0) {
+            hb = (u16)hi;
+            q = (hb * (t - ra)) / (lo ^ 0x3F);
+            C6 = C6 - q;
+            C2 = 0;
+        } else {
+            s32 hb2, q2;
+            hb2 = (u16)hi;
+            q2 = (hb2 * (t - ra)) / (lo ^ 0x3F);
+            C6 = C6 - q2;
+            C2 = 0;
+        }
+    }
+    if (w & 4) {
+        t = C2;
+        C2 = C6;
+        C6 = t;
+    }
+    __asm__("" : : "r"(r));
+    __asm__("" : : "r"(dm));
+    switch (w & 3) {
+
+    case 0:
+        C2 = -C2;
+        C6 = -C6;
+        break;
+    case 1:
+        C2 = -C2;
+        break;
+    case 2:
+        C6 = -C6;
+        break;
+    }
+}
 
 #define C2 (*(u16 *)&D_1F8001C2)
 #define C6 (*(u16 *)&D_1F8001C6)
