@@ -5594,7 +5594,130 @@ void func_80029530(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", func_80029664);
+extern s32 D_1F8000F8_95c0[];
+
+void func_80029664(s16 *v0, s32 n, s32 *c, u8 *w)
+{
+    s32 i = 0;
+    s16 *v;
+    u8 *p = D_800BF544_37fb;
+    s32 *z = &D_1F800080;
+    s32 *p84 = &D_1F800084_8c7c;
+    s32 *p88 = &D_1F800088;
+    s32 *p8c = &D_1F80008C_f832;
+    s32 *p90 = &D_1F800090_3460;
+    s32 *flg = &D_1F800080;
+    s32 flags;
+    s32 ang;
+    register s32 dx0 __asm__("$21");
+    register s32 dy0 __asm__("$22");
+    s32 dx1, dy1;
+    u8 *p2;
+
+    gte_SetRotMatrix(D_1F8000F8_95c0);
+    gte_SetTransMatrix(D_1F8000F8_95c0);
+    __asm__ volatile("ctc2 %0, $27" : : "r"(6));
+    __asm__ volatile("addiu $10, $0, 0; ctc2 $10, $28");
+    flags = 1;
+    dy1 = 0;
+    dx1 = 0;
+    dy0 = 0;
+    dx0 = 0;
+    *p84 = 0;
+    *p88 = 0;
+    v = v0;
+    do {
+        flags <<= 1;
+        if (*(s32 *)v == 0) {
+            flags |= 1;
+        } else {
+            gte_ldv0(v);
+            gte_rtps();
+            gte_stflg(flg);
+            if (*flg < 0) {
+                flags |= 1;
+            } else {
+                gte_stsz(z);
+                {
+                    s32 e = *z;
+                    s32 a;
+                    __asm__("");
+                    a = e >> 2;
+                    e >>= 12;
+                    *z = (a >> e) + (e << 9);
+                }
+                if ((u32)(*z - 4) >= 0x7FC) {
+                    *z = -1;
+                }
+                if (*z <= 0) {
+                    flags |= 1;
+                } else {
+                    gte_stsxy(p90);
+                    gte_stopz(p88);
+                }
+            }
+        }
+        if (i != 0) {
+            ang = ratan2(H_f12c(p90, 2) - H_f12c(p8c, 2), H_f12c(p90, 0) - H_f12c(p8c, 0)) + 0x400;
+            dx1 = (*w * rcos(ang) + 0x800) >> 12;
+            dy1 = (*w * rsin(ang) + 0x800) >> 12;
+            if (i == 1) {
+                dx0 = (dx1 * *p84) >> 16;
+                dy0 = (dy1 * *p84) >> 16;
+            }
+            dx1 = (dx1 * *p88) >> 16;
+            dy1 = (dy1 * *p88) >> 16;
+        }
+        flags &= 3;
+        if (flags == 0 && *z > 0 && *z < 0x800) {
+            p2 = p + 0x24;
+            H_f12c(p, 0x8) = U(p8c, 0) - dx0;
+            H_f12c(p, 0xA) = U(p8c, 2) - dy0;
+            H_f12c(p, 0x10) = U(p90, 0) - dx1;
+            H_f12c(p, 0x12) = U(p90, 2) - dy1;
+            W_d1fb(p, 0x18) = *p8c;
+            W_d1fb(p, 0x20) = *p90;
+            H_f12c(p, 0x2C) = U(p8c, 0) + dx0;
+            H_f12c(p, 0x2E) = U(p8c, 2) + dy0;
+            H_f12c(p, 0x34) = U(p90, 0) + dx1;
+            H_f12c(p, 0x36) = U(p90, 2) + dy1;
+            W_d1fb(p, 0x3C) = *p8c;
+            W_d1fb(p, 0x44) = *p90;
+            W_d1fb(p, 0x4) = W_d1fb(p, 0xC) = W_d1fb(p, 0x28) = W_d1fb(p, 0x30) = 0;
+            W_d1fb(p, 0x14) = W_d1fb(p, 0x38) = c[0];
+            W_d1fb(p, 0x1C) = W_d1fb(p, 0x40) = c[1];
+            p[7] = p2[7] = 0x3A;
+            do {
+                u32 *o1 = g_RenderOrderingTables + *z;
+                *(u32 *)p = *o1 | 0x08000000;
+                *o1 = (u32)p;
+            } while (0);
+            do {
+                u32 *o2 = g_RenderOrderingTables + *z;
+                *(u32 *)p2 = *o2 | 0x08000000;
+                *o2 = (u32)p2;
+            } while (0);
+            p += 0x48;
+            SetDrawMode(p, 0, 1, 0x35, 0);
+            do {
+                u32 *o3 = g_RenderOrderingTables + *z;
+                *(u32 *)p = *o3 | 0x02000000;
+                *o3 = (u32)p;
+            } while (0);
+            p += 0xC;
+            __asm__("" : "=r"(p) : "0"(p));
+        }
+        dx0 = dx1;
+        dy0 = dy1;
+        w++;
+        c++;
+        v += 4;
+        *p8c = *p90;
+        *p84 = *p88;
+        i++;
+    } while (i < n);
+    D_800BF544_37fb = p;
+}
 
 typedef struct { s32 a, b; } Hist_9B40;
 s32 f_DestroyActor();
@@ -5976,7 +6099,6 @@ void func_8002A834(u8 *a0)
     }
 }
 
-extern s32 D_1F8000F8_95c0[];
 extern s32 D_1F800090_81f3[];
 extern u8 D_800A2014[];
 extern u8 D_8009FAE8[];
