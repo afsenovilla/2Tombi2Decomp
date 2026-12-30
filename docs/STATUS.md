@@ -3,6 +3,17 @@
 Update this file whenever something lands or a task is decided. Newest first.
 The step-by-step plan is docs/ROADMAP.md (tick its boxes as steps land).
 
+## 2026-12-30 (2): round 71 (one Fable agent)
+
+- 2 functions, ~2.4 KB (main f_DrawRotatedAreaTransitionFramebufferTile 0x44C, func_80029664 0x4DC): 7002 / 7011,
+  99.5 % of the bytes. Clean full build 29 / 29 twice; port 200 frames and 6000 `--no-kuseg` (only the known sites).
+- Still near: libsnd _SsContDataEntry 59 words (/tmp/r71/NEAR_main__SsContDataEntry_59w.c: retail's frame has an
+  untouched slot at 0x70 after the two spill slots, a third reload slot whose store was dropped?; the block-move
+  scratches v0,t0,t1,t2 were allocated before the struct's first halfword in t3). The other 8 are far: a0c
+  func_80111E1C (310 words; round 71 recipes 6 / 7 may apply), libsnd _SsVmKeyOn, main
+  f_ApplyActorTintToPrimitiveRange, func_8002E680, a03 f_DrawTrolleyRaceHud and the rest of STATUS 2026-12-29 (4).
+  Recipes: AGENTS.md "Round 71 forms".
+
 ## 2026-12-30: rounds 69 and 70 (one Fable agent each, one after the other)
 
 - Round 69: no match; f_ComputeAreaPlaneCellCorrection 46 -> 2 words, f_FindAreaPlaneCollisionCell's body solved (head

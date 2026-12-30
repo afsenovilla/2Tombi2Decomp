@@ -5595,7 +5595,6 @@ void func_80029530(u8 *a)
 }
 
 extern s32 D_1F8000F8_95c0[];
-
 void func_80029664(s16 *v0, s32 n, s32 *c, u8 *w)
 {
     s32 i = 0;
@@ -13873,7 +13872,6 @@ static inline void RotateTransitionTileCorner(s32 *px, s32 *py, s32 ang)
     *px = nx + cx;
     *py = ny + cy;
 }
-
 void f_DrawRotatedAreaTransitionFramebufferTile(RT_Rect *r, s32 ang)
 {
     u8 *p = D_800BF544_37fb;

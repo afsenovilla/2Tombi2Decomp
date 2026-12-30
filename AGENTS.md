@@ -2154,3 +2154,27 @@ Two Fable agents: 1 function (a00 f_ResolveActorPairType3Contact), 99.1 -> 99.2 
   tools/prio.py names can be shifted (read the .lreg / .greg dumps); scratch externs typed differently from main.c's
   pass ccheck but fail install_c's link (use main.c's types); any asm insn between a sched1-hoisted `a0 = arg` and its
   call costs a word (dbr's delay-slot search stops at asm); a volatile `"m"` asm is a barrier for both sched passes.
+
+### Round 71 forms
+
+- Loads over stores: a load through a struct pointer is independent (both sched passes) of a store to a scalar stack
+  variable, not of one to a stack array / struct; cse invalidates on every store. "All `lh` first, then moves, then
+  the stores" = plain `x1 = r->x + r->w; y1 = r->y; x2 = r->x; ...` into address-taken scalar locals.
+- Scalars whose address goes to a `static inline` helper with pointer parameters stay on the stack in declaration
+  order; `u16 t = x0;` temporaries then give the `lhu N(sp)` reads grouped before the `sh` stores.
+- Mult register order: `nx = m0 + m1; ny = m3 - m2; nx >>= 12; ny >>= 12;` (separate statements) gave retail's
+  registers where one-expression forms did not. A LO-preferred mult product with an alternate class is left to
+  global-alloc; an extra `"r"` asm use makes it GR-preferred and local.
+- `p[0x14] = p[0x24] = 0x3F;` emits the right-hand store first: retail's reversed `sb` pairs are chained assignments.
+- A `lui tN,%hi(G)` in a reload register right before its `lw`, emitted again after a call, is a HIGH pseudo loop.c
+  hoisted from a real loop and left without a register: it needs a real `do { } while` (a goto loop gives it a saved
+  register).
+- `__asm__("" : "=r"(p) : "0"(p));` after a cursor increment stops `p` being a biv (no reduced giv for `p + 0x24`
+  rebasing every offset, frame 8 smaller), no code.
+- Unfilled load-delay nops that sched2 could have filled: a `do { } while (0)` around each OT link statement. One
+  block-scope pointer per link (`{ u32 *o1 = OT + *z; ... }`) gives the in-place `addu v1,v1,v0`.
+- `__asm__("");` between a load and the next statement lengthens only that quantity's life (swapped v0 / v1 in
+  `e = *z; a = e >> 2; e >>= 12;`). A local set right after `p` (`s32 *z = &D_1F800080;`) gives an early `lui; addiu`.
+- Pitfalls: a scratch extern clashing with main's type gets an alias but a `static inline` helper is compiled with
+  main's type (`lb` for `lh`): declare main's type and cast at the use. /tmp/r70/dump.sh-style cc1 dumps do not
+  reproduce ccheck's allocation for gte.h files; loophoist.py prints no per-movable lines for do-while(0) variants.
