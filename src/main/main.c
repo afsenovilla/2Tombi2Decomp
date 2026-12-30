@@ -13688,7 +13688,115 @@ void f_DrawTemplateEffectSlot(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_ApplyActorTintToPrimitiveRange);
+#define TINT_UP(o, src) \
+    { \
+        s32 s = p[(o) + 6] + src; \
+        u8 v = s; \
+        if (s >= 0x100) { \
+            v = 0xFF; \
+        } \
+        p[(o) + 6] = v; \
+    }
+#define TINT_UP1(o, src) \
+    { \
+        s32 s = src + p[(o) + 6]; \
+        u8 v = s; \
+        if (s >= 0x100) { \
+            v = 0xFF; \
+        } \
+        p[(o) + 6] = v; \
+    }
+#define TINT_DN(o, src) \
+    { \
+        s32 d = p[(o) + 6] - 0x7F; \
+        s32 s = src + d; \
+        u8 v = s; \
+        if (s < 0) { \
+            v = 0; \
+        } \
+        p[(o) + 6] = v; \
+    }
+#define TINT_CH1(c, o0) \
+    t = a[c]; \
+    if (t > 0x80) { \
+        TINT_UP1(o0, t) \
+    } else if ((s8)t >= 0) { \
+        TINT_DN(o0, (u8)t) \
+    }
+#define TINT_CH3(c, o0, o1, o2) \
+    t = a[c]; \
+    if (t > 0x80) { \
+        TINT_UP1(o0, t) \
+        TINT_UP(o1, a[c]) \
+        TINT_UP(o2, a[c]) \
+    } else if ((s8)t >= 0) { \
+        TINT_DN(o0, (u8)t) \
+        TINT_DN(o1, a[c]) \
+        TINT_DN(o2, a[c]) \
+    }
+#define TINT_CH4(c, o0, o1, o2, o3) \
+    t = a[c]; \
+    if (t > 0x80) { \
+        TINT_UP1(o0, t) \
+        TINT_UP(o1, a[c]) \
+        TINT_UP(o2, a[c]) \
+        TINT_UP(o3, a[c]) \
+    } else if ((s8)t >= 0) { \
+        TINT_DN(o0, (u8)t) \
+        TINT_DN(o1, a[c]) \
+        TINT_DN(o2, a[c]) \
+        TINT_DN(o3, a[c]) \
+    }
+
+void f_ApplyActorTintToPrimitiveRange(u8 *a, u8 *p0, u8 *end)
+{
+    u32 t;
+    u8 *p = p0;
+
+    while (p < end) {
+        switch (p[7] & 0xFC) {
+        case 0x34:
+            TINT_CH3(0x18, -2, 0xA, 0x16)
+            TINT_CH3(0x19, -1, 0xB, 0x17)
+            TINT_CH3(0x1A, 0, 0xC, 0x18)
+            p += 0x28;
+            break;
+        case 0x3C:
+            TINT_CH4(0x18, -2, 0xA, 0x16, 0x22)
+            TINT_CH4(0x19, -1, 0xB, 0x17, 0x23)
+            TINT_CH4(0x1A, 0, 0xC, 0x18, 0x24)
+            p += 0x34;
+            break;
+        case 0x24:
+            TINT_CH1(0x18, -2)
+            TINT_CH1(0x19, -1)
+            TINT_CH1(0x1A, 0)
+            p += 0x20;
+            break;
+        case 0x2C:
+            TINT_CH1(0x18, -2)
+            TINT_CH1(0x19, -1)
+            TINT_CH1(0x1A, 0)
+            p += 0x28;
+            break;
+        case 0x30:
+            p += 0x1C;
+            break;
+        case 0x38:
+            p += 0x24;
+            break;
+        case 0x20:
+            p += 0x14;
+            break;
+        case 0x28:
+            p += 0x18;
+            break;
+        }
+    }
+    /* t is live from the entry (combine then keeps the `& 0xFF` of the first darkening term,
+       and t conflicts with both scratch registers) */
+    __asm__ volatile("" : : "r"(t));
+}
 
 void f_DrawCurrentAreaTilemapLayer(void)
 {
