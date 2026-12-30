@@ -4175,7 +4175,134 @@ void func_80111964(s32 *pts, s32 count, s32 *uvs, u8 *widths)
     D_800BF544_37fb = p;
 }
 
-INCLUDE_ASM("asm/a0c/nonmatchings/a0c", func_80111E1C);
+#define gte_ldfcdir(r0, r1, r2) __asm__ volatile("ctc2	%0, $21;" "ctc2	%1, $22;" "ctc2	%2, $23" : : "r"(r0), "r"(r1), "r"(r2))
+#define gte_ldv0(r0) __asm__ volatile("lwc2	$0, 0( %0 );" "lwc2	$1, 4( %0 )" : : "r"(r0))
+extern s32 D_80126B08[];
+extern u8 D_80126968_8daf[];
+#define GX0(V, A, J) { s32 b_ = (J) * 16; s32 t_ = ((func_80083F50(A) * ((J) * 2 - 1)) >> 12) - 8; V = b_ + t_; } (void)0
+#define GX1(V, A, J) { s32 b_ = (J) * 16 + 16; s32 t_ = ((func_80083F50(A) * ((J) * 2 + 1)) >> 12) - 8; V = b_ + t_; } (void)0
+#define GY0(V, A, K) { s32 b_ = (K) * 16; s32 t_ = ((func_80083E80(A) * ((K) * 2 - 1)) >> 12) - 8; V = b_ + t_; } (void)0
+#define GY1(V, A, K) { s32 b_ = (K) * 16 + 16; s32 t_ = ((func_80083E80(A) * ((K) * 2 + 1)) >> 12) - 8; V = b_ + t_; } (void)0
+
+/* Load-bearing forms (AGENTS.md "Round 72 forms", "Round 78 forms"): the two do-while(0) wraps (sched barriers)
+ * with the kn assignment between them; the empty asm naming y1 twice (local-alloc priority); the empty asm naming kn (kn
+ * stays alive while the loop test reads k, so the dependence of the test on the k store that sched1 records is
+ * still there in sched2: the k store comes before the slti); one comma statement from the py1 product to the four
+ * divisions in a statement expression (the division temporaries are numbered before the py1 product, which breaks
+ * the global-alloc tie t2 / t3; all four inside, so the block notes stay out of the magic constant life). */
+void func_80111E1C(u8 *a)
+{
+    u8 *p = D_800BF544_37fb;
+    u8 *s = a + 0x50;
+    s32 *otz = &D_1F800080_e4a3;
+    s32 *p84 = &D_1F800084_8c7c;
+    s32 *p8C = &D_1F80008C;
+    s32 t, uo, vo;
+    s32 i, k, kn; s32 tp;
+    s32 n0, n1, n2, n3;
+    s32 c;
+    s32 a00, a01, a10, a11;
+    s32 x0, x1, x2, x3, y0, y1, y2, y3;
+    u32 *e;
+    s32 pad[8];
+    s32 uq0, uq1, vq0, vq1;
+    s32 px0, px1, px2, px3, py0, py1, py2;
+
+    t = (s16)UH(s, 4) >> 1;
+    uo = (t & 3) << 6;
+    vo = (t & 0xC) << 4;
+    func_800329E0(6);
+    gte_ldv0(D_80126968_8daf);
+    if (func_800317CC(H(a, 0x32)) != 0) {
+        return;
+    }
+    gte_ldfcdir(0, 0, 0);
+    { s32 m = (D_1F800084_8c7c * H(s, 2)) >> 8;
+    D_1F800090_3460 = H(a, 0x50);
+    D_1F800084_8c7c = D_1F800088 = m; }
+    i = 0;
+    a = (u8 *)D_80126B08;
+    for (; i < 0x31; i++, a += 4) {
+        if (i & 1) { s32 r = func_8009A450() >> 9; { s32 v = W(a, 0) + 0x44; W(a, 0) = v + r; } }
+        else { s32 r = func_8009A450() >> 9; { s32 v = W(a, 0) - 0x44; W(a, 0) = v - r; } }
+    }
+    c = (0x1000 - H(s, 0)) >> 5;
+    for (i = -3; i < 4; i++) {
+        k = -3;
+        do {
+            n0 = (k + 3) * 7 + 3;
+            a00 = D_80126B08[n0 + i];
+            n1 = (k + 3) * 7 + 4;
+            a01 = D_80126B08[n1 + i];
+            n2 = (k + 4) * 7 + 3;
+            a10 = D_80126B08[n2 + i];
+            n3 = (k + 4) * 7 + 4;
+            a11 = D_80126B08[n3 + i];
+            GX0(x0, a00, i);
+            GX0(x2, a10, i);
+            GX1(x1, a01, i);
+            GX1(x3, a11, i);
+            GY0(y0, a00, k);
+            GY0(y1, a01, k);
+            GY1(y2, a10, k);
+            GY1(y3, a11, k);
+            px0 = (x0 * *p84) >> 16;
+            px1 = (x1 * *p84) >> 16;
+            px2 = (x2 * *p84) >> 16;
+            px3 = (x3 * *p84) >> 16;
+            py0 = (y0 * *p84) >> 16;
+            py1 = (y1 * *p84) >> 16,
+            py2 = (y2 * *p84) >> 16,
+            UH(p, 8) = UH(p8C, 0) + px0,
+            UH(p, 0x14) = UH(p8C, 0) + px1,
+            UH(p, 0x20) = UH(p8C, 0) + px2,
+            UH(p, 0x2C) = UH(p8C, 0) + px3,
+            UH(p, 0xA) = UH(p8C, 2) + py0,
+            UH(p, 0x16) = UH(p8C, 2) + py1,
+            UH(p, 0x22) = UH(p8C, 2) + py2,
+            UH(p, 0x2E) = UH(p8C, 2) + ((y3 * *p84) >> 16),
+            ({
+                uq0 = ((i + 3) * 64) / 7;
+                uq1 = ((i + 3) * 64 + 64) / 7 - 1;
+                vq0 = ((k + 3) * 64) / 7;
+                vq1 = ((k + 3) * 64 + 64) / 7 - 1;
+            });
+            p[0xC] = p[0x24] = uq0;
+            p[0x18] = p[0x30] = uq1;
+            p[0xD] = p[0x19] = vq0;
+            p[0x25] = p[0x31] = vq1;
+            p[0x2A] = c;
+            tp = 0x2E;
+            do {
+            p[0x29] = c;
+            __asm__("" : : "r"(y1), "r"(y1));
+            p[4] = p[5] = p[6] = p[0x10] = p[0x11] = p[0x12] = p[0x1C] = p[0x1D] = p[0x1E] = p[0x28] = c;
+            UH(p, 0x1A) = tp;
+            UH(p, 0xE) = 0x3FFE;
+            p[7] = 0x3E;
+            p[0xC] += uo;
+            p[0x18] += uo;
+            p[0x24] += uo;
+            p[0x30] += uo;
+            p[0xD] += vo;
+            p[0x19] += vo;
+            p[0x25] += vo;
+            p[0x31] += vo;
+            } while (0);
+            kn = k + 1;
+            do {
+            __asm__("" : : "r"(kn));
+            e = D_800ED8C8 + *otz;
+            W(p, 0) = *e | 0x0C000000;
+            *e = (u32)p;
+            } while (0);
+            p += 0x34;
+            k++;
+        } while (k < 4);
+    }
+    D_800BF544_37fb = p;
+    func_80111964(D_80126968_8daf, 0x20, D_80126A68, D_80126AE8);
+}
 
 void func_801125A8(u8 *a)
 {
