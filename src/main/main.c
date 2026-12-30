@@ -13727,7 +13727,81 @@ void f_DrawAreaTransitionFramebufferTiles(void) {
     f_ProjectEffectPointToScreenAndDepth(0);
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_DrawRotatedAreaTransitionFramebufferTile);
+typedef struct { s16 x, y, w, h; } RT_Rect;
+typedef struct { unsigned addr : 24; unsigned len : 8; } RT_Tag;
+static inline void RotateTransitionTileCorner(s32 *px, s32 *py, s32 ang)
+{
+    s32 cx, cy, c, sn, dx, dy, m0, m1, m2, m3, nx, ny;
+    cx = ((s16 *)D_1F80008C)[0];
+    cy = ((s16 *)D_1F80008C)[1];
+    c = rcos(ang);
+    sn = rsin(ang);
+    dx = *px - cx;
+    dx += dx >> 7;
+    dy = *py - cy;
+    dy += dy >> 7;
+    m0 = dx * c;
+    m1 = dy * sn;
+    m2 = dx * sn;
+    m3 = dy * c;
+    nx = m0 + m1;
+    ny = m3 - m2;
+    nx >>= 12;
+    ny >>= 12;
+    *px = nx + cx;
+    *py = ny + cy;
+}
+
+void f_DrawRotatedAreaTransitionFramebufferTile(RT_Rect *r, s32 ang)
+{
+    u8 *p = D_800BF544_37fb;
+    s32 ty = (D_1F800135_2429 == 0) << 8;
+    s32 x0, y0, x1, y1, x2, y2, x3, y3;
+    u32 *ot;
+
+    SetPolyFT4(p);
+    SetSemiTrans(p, 1);
+    x0 = r->x;
+    y0 = r->y;
+    x1 = r->x + r->w;
+    y1 = r->y;
+    x2 = r->x;
+    y2 = r->y + r->h;
+    x3 = r->x + r->w;
+    y3 = r->y + r->h;
+    RotateTransitionTileCorner(&x0, &y0, ang);
+    RotateTransitionTileCorner(&x1, &y1, ang);
+    RotateTransitionTileCorner(&x2, &y2, ang);
+    RotateTransitionTileCorner(&x3, &y3, ang);
+    {
+        u16 tx0 = x0, ty0 = y0;
+        u16 tx1 = x1, ty1 = y1;
+        u16 tx2 = x2, ty2 = y2;
+        u16 tx3 = x3, ty3 = y3;
+        *(s16 *)(p + 0x08) = tx0;
+        *(s16 *)(p + 0x0A) = ty0;
+        *(s16 *)(p + 0x10) = tx1;
+        *(s16 *)(p + 0x12) = ty1;
+        *(s16 *)(p + 0x18) = tx2;
+        *(s16 *)(p + 0x1A) = ty2;
+        *(s16 *)(p + 0x20) = tx3;
+        *(s16 *)(p + 0x22) = ty3;
+    }
+    p[0x14] = p[0x24] = 0x3F;
+    p[0x0C] = p[0x1C] = 0;
+    p[0x0D] = p[0x15] = 0;
+    p[0x1D] = p[0x25] = 0xFF;
+    *(u16 *)(p + 0x16) = ((2 & 0x3) << 7) | ((0 & 0x3) << 5) | (((ty + r->y) & 0x100) >> 4) | ((r->x & 0x3FF) >> 6) | (((ty + r->y) & 0x200) << 2);
+    p[4] = 0x80;
+    p[5] = 0x80;
+    p[6] = 0x80;
+    MEMBER_AT(u16, p, 0x0E) = 0;
+    ot = g_RenderOrderingTables;
+    ((RT_Tag *)p)->addr = ((RT_Tag *)ot)->addr;
+    ((RT_Tag *)ot)->addr = (u32)p;
+    p += 0x28;
+    D_800BF544_37fb = p;
+}
 
 extern s32 D_800A3B18;
 void f_DrawAreaTransitionRotatingFramebufferTiles(void)
