@@ -6991,7 +6991,197 @@ void func_8002E458(u8 *a)
     ((void (*)())func_8002847C)(D_8009FBE4, 0, 0);
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", func_8002E680);
+extern s16 D_800A20A8[];
+extern s16 D_1F80008C_dc97[];
+#define E680_P16(o) (*(s16 *)(p + (o)))
+#define E680_P32(o) (*(u32 *)(p + (o)))
+
+void func_8002E680(s32 rx, s32 ry, u32 c1, u32 c2)
+{
+    s32 z;
+    s32 w0;
+    s32 w1;
+    s32 w2;
+    s32 w3;
+    u32 *ot;
+    s16 *c;
+    s32 cx;
+    s32 cy;
+    s32 ny0;
+    s32 ny1;
+    s32 nx0;
+    s32 nx1;
+    s32 py0;
+    s32 py1;
+    s32 px0;
+    s32 px1;
+    s32 ang;
+    s32 i;
+    u8 *p;
+    u8 *start;
+    u8 *q;
+    s32 sn;
+    s32 cs;
+
+    z = D_1F800080;
+    c = D_1F80008C_dc97;
+    cx = c[0];
+    cy = c[1];
+    w0 = (rx * D_1F800084_8c7c) >> 16;
+    w1 = (rx * D_1F800088) >> 16;
+    w2 = (ry * D_1F800084_8c7c) >> 16;
+    w3 = (ry * D_1F800088) >> 16;
+    ot = &g_RenderOrderingTables[z];
+    c1 = (c1 & 0xFFFFFF) | 0x3A000000;
+    c2 = (c2 & 0xFFFFFF) | 0x3A000000;
+    ny0 = (w1 * rsin(0x66)) >> 12;
+    ny1 = (w3 * rsin(0x66)) >> 12;
+    nx0 = (w0 * rcos(0x66)) >> 12;
+    nx1 = (w2 * rcos(0x66)) >> 12;
+    py1 = 0;
+    px1 = 0;
+    py0 = 0;
+    px0 = 0;
+    ang = 0x66;
+    p = D_800BF544_37fb;
+    start = p;
+    for (i = 0; i < 5; i++) {
+        sn = rsin(ang);
+        cs = rcos(ang);
+        if (i != 0) {
+            px0 = nx0;
+            px1 = nx1;
+            py0 = ny0;
+            py1 = ny1;
+        }
+        E680_P32(0x4) = c1;
+        E680_P32(0x14) = c1;
+        E680_P32(0x28) = c1;
+        E680_P32(0x38) = c1;
+        E680_P32(0x4C) = c1;
+        E680_P32(0x5C) = c1;
+        E680_P32(0x70) = c1;
+        E680_P32(0x80) = c1;
+        E680_P32(0xC) = c2;
+        E680_P32(0x1C) = c2;
+        E680_P32(0x30) = c2;
+        E680_P32(0x40) = c2;
+        E680_P32(0x54) = c2;
+        E680_P32(0x64) = c2;
+        E680_P32(0x78) = c2;
+        E680_P32(0x88) = c2;
+        nx0 = (w0 * cs) >> 12;
+        nx1 = (w2 * cs) >> 12;
+        ny0 = (w1 * sn) >> 12;
+        ny1 = (w3 * sn) >> 12;
+        if (i == 0) {
+            px0 = nx0;
+            px1 = nx1;
+            py0 = -ny0;
+            py1 = -ny1;
+        }
+        E680_P16(0x8) = cx + px0;
+        E680_P16(0x2E) = cy + px0;
+        E680_P16(0x50) = cx - px0;
+        E680_P16(0x76) = cy - px0;
+        E680_P16(0xA) = cy + py0;
+        E680_P16(0x2C) = cx + py0;
+        E680_P16(0x52) = cy + py0;
+        E680_P16(0x74) = cx - py0;
+        E680_P16(0x10) = cx + px1;
+        E680_P16(0x36) = cy + px1;
+        E680_P16(0x58) = cx - px1;
+        E680_P16(0x7E) = cy - px1;
+        E680_P16(0x12) = cy + py1;
+        E680_P16(0x34) = cx + py1;
+        E680_P16(0x5A) = cy + py1;
+        E680_P16(0x7C) = cx - py1;
+        E680_P16(0x18) = cx + nx0;
+        E680_P16(0x3E) = cy + nx0;
+        E680_P16(0x60) = cx - nx0;
+        E680_P16(0x86) = cy - nx0;
+        E680_P16(0x1A) = cy + ny0;
+        E680_P16(0x3C) = cx + ny0;
+        E680_P16(0x62) = cy + ny0;
+        E680_P16(0x84) = cx - ny0;
+        E680_P16(0x20) = cx + nx1;
+        E680_P16(0x46) = cy + nx1;
+        E680_P16(0x68) = cx - nx1;
+        E680_P16(0x8E) = cy - nx1;
+        E680_P16(0x22) = cy + ny1;
+        E680_P16(0x44) = cx + ny1;
+        E680_P16(0x6A) = cy + ny1;
+        E680_P16(0x8C) = cx - ny1;
+        E680_P32(0) = (u32)(p + 0x24) | 0x08000000;
+        E680_P32(0x24) = (u32)(p + 0x48) | 0x08000000;
+        E680_P32(0x48) = (u32)(p + 0x6C) | 0x08000000;
+        E680_P32(0x6C) = (u32)(p + 0x90) | 0x08000000;
+        p += 0x90;
+        if (i != 0) {
+            E680_P32(0x4) = c1;
+            E680_P32(0x14) = c1;
+            E680_P32(0x28) = c1;
+            E680_P32(0x38) = c1;
+            E680_P32(0x4C) = c1;
+            E680_P32(0x5C) = c1;
+            E680_P32(0x70) = c1;
+            E680_P32(0x80) = c1;
+            E680_P32(0xC) = c2;
+            E680_P32(0x1C) = c2;
+            E680_P32(0x30) = c2;
+            E680_P32(0x40) = c2;
+            E680_P32(0x54) = c2;
+            E680_P32(0x64) = c2;
+            E680_P32(0x78) = c2;
+            E680_P32(0x88) = c2;
+            E680_P16(0x8) = cx + px0;
+            E680_P16(0x2E) = cy - px0;
+            E680_P16(0x50) = cx - px0;
+            E680_P16(0x76) = cy + px0;
+            E680_P16(0xA) = cy - py0;
+            E680_P16(0x2C) = cx + py0;
+            E680_P16(0x52) = cy - py0;
+            E680_P16(0x74) = cx - py0;
+            E680_P16(0x10) = cx + px1;
+            E680_P16(0x36) = cy - px1;
+            E680_P16(0x58) = cx - px1;
+            E680_P16(0x7E) = cy + px1;
+            E680_P16(0x12) = cy - py1;
+            E680_P16(0x34) = cx + py1;
+            E680_P16(0x5A) = cy - py1;
+            E680_P16(0x7C) = cx - py1;
+            E680_P16(0x18) = cx + nx0;
+            E680_P16(0x3E) = cy - nx0;
+            E680_P16(0x60) = cx - nx0;
+            E680_P16(0x86) = cy + nx0;
+            E680_P16(0x1A) = cy - ny0;
+            E680_P16(0x3C) = cx + ny0;
+            E680_P16(0x62) = cy - ny0;
+            E680_P16(0x84) = cx - ny0;
+            E680_P16(0x20) = cx + nx1;
+            E680_P16(0x46) = cy - nx1;
+            E680_P16(0x68) = cx - nx1;
+            E680_P16(0x8E) = cy + nx1;
+            E680_P16(0x22) = cy - ny1;
+            E680_P16(0x44) = cx + ny1;
+            E680_P16(0x6A) = cy - ny1;
+            E680_P16(0x8C) = cx - ny1;
+            E680_P32(0) = (u32)(p + 0x24) | 0x08000000;
+            E680_P32(0x24) = (u32)(p + 0x48) | 0x08000000;
+            E680_P32(0x48) = (u32)(p + 0x6C) | 0x08000000;
+            E680_P32(0x6C) = (u32)(p + 0x90) | 0x08000000;
+            p += 0x90;
+        }
+        ang = D_800A20A8[i];
+    }
+    *(u32 *)(p - 0x24) = (*(u32 *)(p - 0x24) & 0xFF000000) | *ot;
+    SetDrawMode(p, 0, 1, 0x35, 0);
+    *(u32 *)p = (u32)start | 0x02000000;
+    q = p;
+    p += 0x1B0;
+    *ot = (u32)q;
+    D_800BF544_37fb = p;
+}
 
 /* f_SetEffectProjectionTransform, inlined */
 static inline void SetProj_ECD8(s32 dqa)
