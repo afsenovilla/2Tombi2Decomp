@@ -18559,7 +18559,133 @@ s32 func_80047B5C(u8 *a, s32 b)
     return 1;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/main", f_FindAreaPlaneCollisionCell);
+#define BC (*(u16 *)D_1F8001BC)
+#define C0 (*(u16 *)D_1F8001C0)
+#define E0 (*(u16 **)&D_1F8001E0)
+
+s32 f_FindAreaPlaneCollisionCell(void) {
+    s16 col, row;
+    s32 x, zz;
+    s32 cz;
+    s32 az;
+    u8 *tb;
+    u16 *p;
+    u16 *c;
+    u16 fl;
+    s32 b;
+    u32 idx;
+
+    cz = *(s16 *)D_1F8001C0;
+    az = *(s16 *)&D_1F8001AC;
+    tb = *(u8 **)&D_1F8001CC;
+    x = col = (*(s16 *)D_1F8001BC - *(s16 *)&D_1F8001AA) >> 6;
+    p = (u16 *)(tb + x * 4);
+    zz = (cz - az) >> 6;
+    row = zz;
+    b = p[0];
+    if (zz < b) {
+        return 0;
+    }
+    fl = p[1] + zz - b;
+    if (x < (D_1F8001AE >> 6) - 2) {
+        if (fl >= p[3]) {
+            return 0;
+        }
+    }
+    *(s32 *)D_1F80008C = fl;
+    c = (u16 *)(*(u8 **)&D_1F8001D0 + fl * 8);
+    fl = c[0];
+    *(u16 **)&D_1F8001E4 = c;
+    E0 = c;
+    *(u16 *)&D_1F8001A8 = fl;
+    if ((fl & 0xC000) != 0xC000) {
+        *(u16 *)&D_1F8001A8 = 0;
+    }
+    while (fl & 0x8000) {
+        if (fl & 0x4000) {
+            u16 *e = E0;
+            s32 i;
+            u16 n;
+            s32 lim;
+            s32 wl, wh;
+            E0 = (u16 *)(*(u8 **)&D_1F8001D4 + e[1] * 8);
+            if (fl & 1) {
+                for (i = 1; i < e[2]; i++) {
+                    u16 *g = E0 + 4;
+                    E0 = g;
+                    lim = *(u16 *)D_1F8001BE - 0x20;
+                    if ((u16)(g[2] - lim) < g[3]) {
+                        break;
+                    }
+                }
+                wh = e[3] >> 8;
+                wl = e[3] & 0xFF;
+                if (i == wl || i == wh || i == e[2]) {
+                    E0 = (u16 *)(*(u8 **)&D_1F8001D4 + e[1] * 8);
+                }
+            }
+            fl = *E0;
+            continue;
+        }
+        if (fl & 4) {
+            switch (fl & 3) {
+            case 1:
+                col++;
+                BC = (BC + 0x40) & -0x40;
+                break;
+            case 0:
+                col--;
+                { s32 t = BC; BC = (t & -0x40) - 1; }
+                break;
+            case 2:
+                row--;
+                { s32 t = C0; C0 = (t & -0x40) - 1; }
+                break;
+            case 3:
+                row++;
+                C0 = (C0 + 0x40) & -0x40;
+                break;
+            }
+        } else if (({ __asm__("" : : : "$5"); 0; }), D_1F8001AE >= D_1F8001B0) {
+            if (fl & 1) {
+                row++;
+                C0 = (C0 + 0x40) & -0x40;
+            } else {
+                row--;
+                { s32 t = C0; C0 = (t & -0x40) - 1; }
+            }
+        } else if (fl & 2) {
+            col++;
+            BC = (BC + 0x40) & -0x40;
+        } else {
+            col--;
+            { s32 t = BC; BC = (t & -0x40) - 1; }
+        }
+        p = (u16 *)(*(u8 **)&D_1F8001CC + col * 4);
+        {
+            s32 b2 = p[0];
+            u16 *c2; u16 t;
+            if (b2 == 0xFFFF) {
+                return 0;
+            }
+            if (row < b2) {
+                return 0;
+            }
+            fl = p[1] + row - b2;
+            idx = fl;
+            if (idx >= p[3]) {
+                return 0;
+            }
+            c2 = (u16 *)(*(u8 **)&D_1F8001D0 + idx * 8);
+            fl = c2[0];
+            *(s32 *)D_1F80008C = idx;
+            *(u16 **)&D_1F8001E4 = c2;
+            E0 = c2;
+            *(u16 *)&D_1F8001A8 = fl;
+        }
+    }
+    return 1;
+}
 
 /* Walks the cell's vertical-surface records against the probe Y and selects the terrain profile. */
 void f_SelectAreaPlaneVerticalProfile(void)
