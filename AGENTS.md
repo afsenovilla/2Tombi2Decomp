@@ -2254,3 +2254,25 @@ Two Fable agents: 1 function (a00 f_ResolveActorPairType3Contact), 99.1 -> 99.2 
   `int o2 = score->channel * 2; *(s16 *)((char *)score->vol + o2)`).
 - Pitfalls: the gcc 2.7.2 variants do not accept `-mno-split-addresses` (ccheck prints neither DIFF nor OK);
   tools/install_lib.py drops a scratch's `// Source:` line (re-add it by hand); a K&R definition changed nothing.
+
+### Round 76 forms
+
+- Block-scoped locals per macro expansion (`{ s32 s = ...; u8 v = s; if (...) v = K; p[o] = v; }` in each clamp macro)
+  give each site its own pseudos (function-level ones take the same registers everywhere and let the arms' last stores
+  cross-jump): 559 -> 96 words on f_ApplyActorTintToPrimitiveRange.
+- `s32 d = p[o] - 0x7F; s32 s = src + d;` keeps `addiu -127` on the loaded byte (`src + (p[o] - 0x7F)` re-associates).
+- Copy the pointer parameter to a local (`u8 *p = p0;`): the biv stays in the incoming register and the reduced mem giv
+  takes the next one. The reduced giv's base is the last address in the loop text (combine_givs walks in reverse):
+  retail's base `p+6` means the source used only `p`.
+- A `& 0xFF` retail keeps on an `lbu`-loaded value: combine drops it through reg_nonzero_bits, not tracked for a pseudo
+  live at entry; `__asm__ volatile("" : : "r"(t));` after the loop makes t live from entry (before the loop it steals
+  the giv's register).
+- Stores scheduled between `mult` and `mflo` are in the products' basic block (put them before the following `if`).
+- tools/prio.py ties: priority = floor_log2(refs) * refs / live; with equal refs statement order decides; a 16th ref
+  jumps the log factor. A parameter reused in one statement (`c1 = (c1 & 0xFFFFFF) | 0x3A000000;`) keeps the `and` in
+  the argument register.
+- `lui a1,%hi(S); addiu t1,a1,%lo(S); lh x,%lo(S)(a1); lh y,2(t1)` = `s16 *c = D_S; cx = c[0]; cy = c[1];`. A separate
+  early local for a table index (`z = D_1F800080;` first) fixes the lui order. `move v0,s0; addiu s0,s0,N; sw v0,0(ot)`
+  = `q = p; p += N; *ot = (u32)q;`.
+- Last scheduling diffs: a throwaway search over interleavings of a few statement groups (ccheck 4 at a time, 660-2100
+  variants in 2-7 minutes) took func_8002E680 from 22 words to 0.

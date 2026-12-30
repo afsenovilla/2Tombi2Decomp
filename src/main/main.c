@@ -6995,7 +6995,6 @@ extern s16 D_800A20A8[];
 extern s16 D_1F80008C_dc97[];
 #define E680_P16(o) (*(s16 *)(p + (o)))
 #define E680_P32(o) (*(u32 *)(p + (o)))
-
 void func_8002E680(s32 rx, s32 ry, u32 c1, u32 c2)
 {
     s32 z;
@@ -13937,7 +13936,6 @@ void f_DrawTemplateEffectSlot(u8 *a)
         TINT_DN(o2, a[c]) \
         TINT_DN(o3, a[c]) \
     }
-
 void f_ApplyActorTintToPrimitiveRange(u8 *a, u8 *p0, u8 *end)
 {
     u32 t;

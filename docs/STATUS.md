@@ -3,6 +3,19 @@
 Update this file whenever something lands or a task is decided. Newest first.
 The step-by-step plan is docs/ROADMAP.md (tick its boxes as steps land).
 
+## 2026-12-30 (7): round 76 (one Fable agent, the user's hour)
+
+- 2 functions, ~3.5 KB: main f_ApplyActorTintToPrimitiveRange (0x980, from 559 words off), func_8002E680 (0x658, a
+  statement-order search took the last 22 words); main libapi SysDeqIntRP marked asm by design (a 3-instruction BIOS
+  call stub). 7007 / 7011, 99.7 % of the bytes. Clean full build 29 / 29 twice; port 200 frames and 6000 `--no-kuseg`
+  (only the known sites).
+- Left: a03 f_DrawTrolleyRaceHud (0x143C; /tmp/r45/a/hud20.c 1137 words off, 14 short), a0c func_80111E1C (8 words,
+  /tmp/r73/). The other census leftovers are not code: the INCLUDE_ASMs after matched C in main psyq/libetc/
+  func_800861BC.c (func_800861E0), psyq/libgte/rcos.c (func_80083FF0) and boot psyq/libetc/func_80018708.c
+  (func_8001872C) are 8-byte data words (`.word 0x..7350, 0x00440000`); the split / census should stop counting them
+  (tools idea). Tools idea too: a statement-group interleaving search (mark groups, enumerate orders, ccheck 4 at a
+  time; ~5.6 files/s). Recipes: AGENTS.md "Round 76 forms".
+
 ## 2026-12-30 (6): round 75 (one Fable agent): libsnd _SsVmKeyOn
 
 - 1 function, 0x51C bytes: libsnd _SsVmKeyOn (800939A0), `// CC gcc-2.8.1-nocse-loop2-scr-blk` (round 74's variant),
