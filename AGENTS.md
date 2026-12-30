@@ -2216,3 +2216,28 @@ Two Fable agents: 1 function (a00 f_ResolveActorPairType3Contact), 99.1 -> 99.2 
 - reorg.c (2.7.2): a conditional branch takes the insn at the target of a following unconditional jump
   (`fill_simple_delay_slots`) only when that jump goes to the branch's own label; otherwise `fill_eager_delay_slots`,
   target thread first for a not-predicted branch unless the fall-through is owned.
+
+### Round 74 forms
+
+- cc1 variant `gcc-2.8.1-nocse-loop2-scr-blk` (setup_native.sh): block moves (movstrsi_internal) with no function
+  unit, as 2.7.2: sched2 no longer puts the block move last as a potential hazard. All matched 2.8.1 library files
+  still match with it: try it on library near misses with struct copies. Disabling `potential_hazard` wholesale is
+  not safe (prologue scheduling changes everywhere); only the per-insn unit patch is.
+- Unaligned struct argument with its first halfword in t3 (retail `lhu t3`, movstrsi scratches v0,t0,t1,t2): 2.7.2's
+  expand_call starts that register word with `(clobber R)` (R allocated globally after the scratches); in 2.8.1 set a
+  function-scope `s32 w = *(u16 *)&vagAtr` in both arms (a multi-block pseudo cse substitutes for expand_call's load).
+- User code after the stack-argument stores: only from a last extra zero-size argument (`struct { } e;` passed as
+  `({ w = ...; __asm__(...); e; })` to an unprototyped callee): no code, no stack. Register arguments are precomputed
+  before the stack stores.
+- `__asm__("" : "=m"(SOME_GLOBAL) : "r"(w))` keeps a single-use load past combine, no code. An asm with an output is
+  not volatile and still cross-jumps, but ASM_OPERANDS carry the source line: both arms on one physical line. An asm
+  with no output is volatile and never cross-jumps; a tied `"=r"(w) : "0"(w)` makes cse lose w.
+- A reference-count asm at a loop exit hides reorg's redundant-insn skip: put it in the preheader
+  (`if (n != 0) { __asm__(...); do { ... } while (...); }`).
+- An unused extra spill slot (retail frame 160, slot 0x70): `{ s32 pad; __asm__("" : : "g"(pad)); }` as the function's
+  last statement (highest pseudo, live across every call uninitialised, priority 0: it takes the last stack slot).
+- A callee `(*(void (**)())((char *)TABLE + k))(...)` reads k at the late pointer load: `k = i << 2` can be computed
+  inside the last argument. Reg-first table address `{ int off = arg0 * 4; p = *(T **)((char *)TAB + off) + arg1; }`
+  gives retail's prologue save order (also Round 64 forms).
+- sched2 priorities (2.8.1): priority = max(prev + cost - 1); only a true dependence on a load adds 1; anti / output
+  links and asm consumers add nothing, so a store after a BLK move always ties with it.

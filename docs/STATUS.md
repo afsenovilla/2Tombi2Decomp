@@ -3,6 +3,20 @@
 Update this file whenever something lands or a task is decided. Newest first.
 The step-by-step plan is docs/ROADMAP.md (tick its boxes as steps land).
 
+## 2026-12-30 (5): round 74 (one Fable agent): libsnd _SsContDataEntry and the `-blk` cc1 variant
+
+- 1 function, 0x37C bytes: libsnd _SsContDataEntry (8008E410), `// CC gcc-2.8.1-nocse-loop2-scr-blk`, `// FLAGS -O2 -G0
+  -mno-split-addresses`, `// AS gnu` (psy-q-decomp's seqread.c shape). 7003 / 7011, 99.5 % of the bytes. Clean full
+  build 29 / 29 twice; port 200 frames and 6000 `--no-kuseg` (only the known sites).
+- New cc1 variant (tools/setup_native.sh): `gcc-2.8.1-nocse-loop2-scr-blk` = nocse-loop2 + the scr patch + `-blk`:
+  movstrsi_internal (insn code 201) with no function unit, as in gcc 2.7.2's mips.md (2.8.1's `type store` makes
+  sched2 prefer the block move as a potential hazard and put it last). 2 bytes at 0x275690 (the function_units_used()
+  jump-table entry for code 201 points at the default). The agent checked that every matched 2.8.1 library file of
+  main (196) and boot (107) still matches with these 2 bytes in every gcc-2.8.1-* cc1: Sony's library compiler likely
+  has this trait throughout (try `-blk` on library near misses with struct copies).
+- Left (8): a0c func_80111E1C 8 words (/tmp/r73/); the rest far (STATUS 2026-12-29 (4)). Recipes: AGENTS.md "Round
+  74 forms".
+
 ## 2026-12-30 (4): round 73 (one Fable agent): no match
 
 - 7002 / 7011, 99.5 % (unchanged). a0c func_80111E1C still 8 words (/tmp/r73/NEAR_a0c_func_80111E1C_8w.c, Round 73

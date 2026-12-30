@@ -64,6 +64,12 @@ patch_cc1 gcc-2.8.1-nocse-fp gcc-2.8.1-nocse-fp-scr b87831de0fb3b221eeda1dbc3bb8
   85c6a48a4ab6fd28ad99428e19cc973aea10df83 0x118A90:8b 0x118A91:5d 0x118A92:94 0x118A93:8b 0x118A94:07 0x118A95:66 0x118A96:c7 0x118A97:00 0x118A98:34 0x118A99:00 0x118A9A:89 0x118A9B:50 0x118A9C:04 0x118A9D:90 0x118A9E:90 0x118A9F:90 0x118AA0:90 0x118AA1:90 0x118AA2:90 0x118AA3:90
 patch_cc1 gcc-2.8.1-nocse gcc-2.8.1-nocse-scr-nop 2e7a0f71ade51e18a1d05322d55b0986540b76f4 \
   1303b16a31d27d01c600c7caf9ec7f0cb8ca2f28 0x118A90:8b 0x118A91:5d 0x118A92:94 0x118A93:8b 0x118A94:07 0x118A95:66 0x118A96:c7 0x118A97:00 0x118A98:34 0x118A99:00 0x118A9A:89 0x118A9B:50 0x118A9C:04 0x118A9D:90 0x118A9E:90 0x118A9F:90 0x118AA0:90 0x118AA1:90 0x118AA2:90 0x118AA3:90 0x1540C0:90 0x1540C1:e9
+# Round 74: -blk = movstrsi_internal (insn code 201) with no function unit, as gcc 2.7.2's mips.md (`type multi`; 2.8.1
+# says `store`, so sched2 prefers the block move as a potential hazard and puts it last). The function_units_used()
+# jump-table entry for code 201 points at the default: 2 bytes at 0x275690 (all matched 2.8.1 library files still
+# match with them). libsnd _SsContDataEntry.
+patch_cc1 gcc-2.8.1-nocse-loop2 gcc-2.8.1-nocse-loop2-scr-blk 0204821eb2eeadab4fa91b7a1517617d3feb3bb0 \
+  58af502d86e6e8c1f37789069b2e13e3c8959401 0x118A90:8b 0x118A91:5d 0x118A92:94 0x118A93:8b 0x118A94:07 0x118A95:66 0x118A96:c7 0x118A97:00 0x118A98:34 0x118A99:00 0x118A9A:89 0x118A9B:50 0x118A9C:04 0x118A9D:90 0x118A9E:90 0x118A9F:90 0x118AA0:90 0x118AA1:90 0x118AA2:90 0x118AA3:90 0x275690:ee 0x275691:1b
 [ -d /opt/maspsx ] || git clone -q https://github.com/mkst/maspsx.git /opt/maspsx
 command -v mipsel-linux-gnu-as >/dev/null || apt-get install -y binutils-mipsel-linux-gnu
 # PSY-Q headers used by the functions ported from psx_tomba (Sony copyright: not stored in this repo)
