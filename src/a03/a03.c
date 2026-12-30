@@ -470,7 +470,253 @@ void f_SetTrolleyHudSegmentEnabled(s32 i, s32 on) {
     }
 }
 
-INCLUDE_ASM("asm/a03/nonmatchings/a03", f_DrawTrolleyRaceHud);
+typedef struct HudRec {
+    s16 u, v, w, h;
+    u16 clut;
+} HudRec;
+extern HudRec D_8011195C[];
+extern u8 D_80111B40[];
+extern s32 D_80111B44_hud[] __asm__("D_80111B44");
+extern u32 *D_800BF544_hud[] __asm__("D_800BF544");
+extern u16 D_800BF9B8_hud[] __asm__("D_800BF9B8");
+extern u32 *D_800ED8C8_hud __asm__("D_800ED8C8");
+extern u8 D_800BF9F8;
+extern u8 D_800E7EAB;
+extern u8 *D_1F800208;
+extern u8 D_1F800135;
+extern s32 D_1F80020C;
+extern s32 D_1F800080;
+extern s32 D_1F800084;
+extern s32 D_1F800088;
+extern s16 D_1F80008C[];
+extern s32 D_1F800090;
+extern u16 D_1F80017C;
+#define HUD_PKT D_800BF544_hud[0]
+#define HUD_BLINK D_80111B44_hud[0]
+#define HUD_BEST D_800BF9B8_hud[0]
+#define HUD_GS ((u8 *)&D_800BF870)
+#define HUD_T (&D_8011195C[22])
+#define HUD_DIG(n) (&D_8011195C[30 + (s16)(n)])
+#define HUD_LINK(p, K) \
+    do { \
+        u32 *ot = D_800ED8C8_hud; \
+        (p)[0] = ot[3] | (K); \
+        ot[3] = (u32)(p); \
+    } while (0)
+#define HUD_SPR(p, COL, XY, RP) \
+    { \
+        HudRec *r; \
+        s32 c = (COL); \
+        s32 xy = (XY); \
+        (p)[1] = c; \
+        (p)[2] = xy; \
+        r = (RP); \
+        (p)[3] = ((r)->clut << 16) | ((r)->v << 8) | (r)->u; \
+        (p)[4] = ((r)->h << 16) | (r)->w; \
+        HUD_LINK(p, 0x04000000); \
+        (p) += 5; \
+    }
+#define HUD_SPRQ(p, COL, XY, RP) \
+    { \
+        HudRec *r = (RP); \
+        u32 *q = (p); \
+        q[1] = (COL); \
+        q[2] = (XY); \
+        q[3] = ((r)->clut << 16) | ((r)->v << 8) | (r)->u; \
+        q[4] = ((r)->h << 16) | (r)->w; \
+        HUD_LINK(q, 0x04000000); \
+        (p) = q + 5; \
+    }
+#define HUD_NOTES2 \
+    { \
+        s32 pad; \
+    }
+#define HUD_NOTES16 \
+    HUD_NOTES2 \
+    HUD_NOTES2 \
+    HUD_NOTES2 \
+    HUD_NOTES2 \
+    HUD_NOTES2 \
+    HUD_NOTES2 \
+    HUD_NOTES2 \
+    HUD_NOTES2
+
+void f_DrawTrolleyRaceHud(void) {
+    u32 *p;
+    u8 *g;
+    u8 *e;
+    u8 *a;
+    s32 spd;
+    s32 i;
+    s32 j;
+    s32 k2;
+    s16 val;
+    s32 bits;
+    s32 n;
+    s16 tm;
+    s16 best;
+    s16 m;
+    s16 s;
+    s16 d;
+    s16 o;
+    s16 f;
+    s32 k;
+    s32 half;
+    s32 seg;
+    u8 *gs;
+
+    p = HUD_PKT;
+    g = D_1F800208;
+    a = g + 0x60;
+    if (g[4] == 1) {
+        s32 v = *(s16 *)(a + 0xC);
+        spd = v * 11 / 512;
+        if (v < 0x780) {
+            s32 rn = func_8009A450();
+            s32 v2 = spd - 2;
+            spd = v2 + (rn >> 14);
+            if (spd < 0) {
+                spd = 0;
+            }
+        }
+    } else {
+        spd = 0;
+    }
+    val = spd;
+    for (i = 0; i < 3;) {
+        HUD_SPRQ(p, 0x64808080, (s16)(i * 16 + 0xF0) | 0xC80000, &D_8011195C[7 + val / D_80111B40[i]]);
+        {
+            s32 dv = D_80111B40[i++];
+            val = val % dv;
+        }
+    }
+    HUD_SPR(p, 0x64808080, 0xC80120, &D_8011195C[17]);
+    func_80083DE0(p, 0, 0, 0xE, 0);
+    HUD_LINK(p, 0x02000000);
+    p += 3;
+    bits = D_800BF9F8;
+    if (D_1F800135 != 0) {
+        bits |= D_800E7EAB;
+    }
+    for (j = 0; j < 5; j++) {
+        if (!((bits >> j) & 1)) {
+            HUD_SPRQ(p, 0x66808080, (s16)(j * 16 + 16) | 0xC80000, &D_8011195C[HUD_BLINK >> 2]);
+        } else {
+            HUD_SPRQ(p, 0x64808080, (s16)(j * 16 + 16) | 0xC80000, &D_8011195C[HUD_BLINK >> 2]);
+        }
+    }
+    if (++HUD_BLINK >= 0x58) {
+        HUD_BLINK = 0x48;
+    }
+    func_80083DE0(p, 0, 0, 0x6E, 0);
+    HUD_LINK(p, 0x02000000);
+    p += 3;
+    n = D_1F80020C & 7;
+    if (n != 0) {
+        n--;
+        if (n >= 3) {
+            HUD_SPR(p, 0x66808080, 0x380020, &D_8011195C[n]);
+        } else {
+            HUD_SPR(p, 0x66808080, (s16)((0x140 - D_8011195C[n].w) / 2) | 0x380000, &D_8011195C[n]);
+        }
+    }
+    HUD_PKT = p;
+    func_80083DE0(p, 0, 0, 0x2E, 0);
+    HUD_LINK(p, 0x02000000);
+    HUD_PKT = p + 3;
+    e = D_800E7E80;
+    tm = ((u16 *)e)[0x20];
+    best = HUD_BEST;
+    p = HUD_PKT;
+    HUD_SPR(p, 0x64808080, 0x200010, &HUD_T[0]);
+    HUD_SPR(p, 0x64808080, 0x200018, &HUD_T[1]);
+    HUD_SPR(p, 0x64808080, 0x200020, &HUD_T[2]);
+    HUD_SPR(p, 0x64808080, 0x200028, &HUD_T[3]);
+    m = tm / 1800;
+    HUD_SPR(p, 0x64808080, 0x200038, HUD_DIG(m % 10));
+    HUD_SPR(p, 0x64808080, 0x200040, &HUD_T[6]);
+    s = (s16)(tm / 30) % 60;
+    d = s / 10;
+    o = s % 10;
+    HUD_SPR(p, 0x64808080, 0x200048, HUD_DIG(d % 10));
+    HUD_SPR(p, 0x64808080, 0x200050, HUD_DIG(o));
+    HUD_SPR(p, 0x64808080, 0x200058, &HUD_T[7]);
+    f = tm % 30;
+    s = f * 100 / 30;
+    d = s / 10;
+    o = s % 10;
+    HUD_SPR(p, 0x64808080, 0x200060, HUD_DIG(d % 10));
+    HUD_SPR(p, 0x64808080, 0x200068, HUD_DIG(o));
+    if (best != 0) {
+        HUD_NOTES16;
+        HUD_NOTES16;
+        HUD_NOTES16;
+        HUD_NOTES16;
+        HUD_SPR(p, 0x64808080, 0x2000D0, &HUD_T[4]);
+        HUD_SPR(p, 0x64808080, 0x2000D8, &HUD_T[3]);
+        HUD_SPR(p, 0x64808080, 0x2000E0, &HUD_T[5]);
+        HUD_SPR(p, 0x64808080, 0x2000E8, &HUD_T[0]);
+        m = best / 1800;
+        HUD_SPR(p, 0x64808080, 0x2000F8, HUD_DIG(m % 10));
+        HUD_SPR(p, 0x64808080, 0x200100, &HUD_T[6]);
+        s = (s16)(best / 30) % 60;
+        d = s / 10;
+        o = s % 10;
+        HUD_SPR(p, 0x64808080, 0x200108, HUD_DIG(d % 10));
+        HUD_SPR(p, 0x64808080, 0x200110, HUD_DIG(o));
+        HUD_SPR(p, 0x64808080, 0x200118, &HUD_T[7]);
+        f = best % 30;
+        s = f * 100 / 30;
+        d = s / 10;
+        o = s % 10;
+        HUD_SPR(p, 0x64808080, 0x200120, HUD_DIG(d % 10));
+        HUD_SPR(p, 0x64808080, 0x200128, HUD_DIG(o));
+    }
+    HUD_PKT = p;
+    func_80083DE0(p, 0, 0, 0x1F, 0);
+    HUD_LINK(p, 0x02000000);
+    HUD_PKT = p + 3;
+    gs = HUD_GS;
+    if (gs[0x99] != 0xFF) {
+        k = *(s16 *)(e + 0x40);
+        k += k << 4;
+        k /= *(s16 *)(gs + 0x186);
+        half = k ^ 1;
+        k >>= 1;
+        k = 8 - k;
+        half &= 1;
+        if (k < 0) {
+            k = 0;
+            half = 0;
+        } else if (k >= 9) {
+            k = 8;
+            half = 0;
+        }
+        seg = k;
+        D_1F800080 = 3;
+        D_1F800084 = 0x10000;
+        D_1F800088 = 0x10000;
+        D_1F80008C[0] = 0x1C;
+        D_1F80008C[1] = 0xC0;
+        D_1F800090 = 0;
+        for (k2 = 7; k2 >= 0; k2--) {
+            if (seg > 0) {
+                f_SetTrolleyHudSegmentEnabled(k2, 1);
+                seg--;
+            } else if (seg == 0) {
+                if (half != 0 && (D_1F80017C & 1)) {
+                    f_SetTrolleyHudSegmentEnabled(k2, 1);
+                } else {
+                    f_SetTrolleyHudSegmentEnabled(k2, 0);
+                }
+                seg--;
+            } else {
+                f_SetTrolleyHudSegmentEnabled(k2, 0);
+            }
+        }
+        func_80027A4C(D_80111AEC + 4, *(s32 *)D_80111AEC);
+    }
+}
 
 extern M2C_UNK D_800F2418;
 void f_DrawTrolleyRaceOverlayFrame(void) {
@@ -485,7 +731,6 @@ void f_DrawTrolleyRaceOverlayFrame(void) {
 
 typedef struct { s32 w[8]; } Blk20;
 #define U16(p, o) (*(u16 *)((u8 *)(p) + (o)))
-extern s32 D_1F80020C;
 extern u8 D_800BF80F;
 extern s32 D_8011BAE8;
 extern u8 *D_8011BB34;
@@ -602,7 +847,6 @@ typedef struct TrkNode {
 extern TrkNode D_80111B48[];
 typedef struct { s32 obj; s32 idx; u8 pad8[8]; s32 a, b, c; s32 f1C; } TrkSeed_B738;
 extern TrkSeed_B738 D_8011BA48[];
-extern u8 D_800BF9F8;
 void f_SpawnUncollectedTrolleySeeds(void) {
     CameraTarget2 c;
     TrkSeed_B738 *e;
@@ -636,7 +880,6 @@ loop: {
     if (i < 5) goto loop;
 }
 
-extern u8 *D_1F800208;
 extern TrkNode *D_8011BB50;
 extern s32 D_8011BB54;
 extern s32 D_8011BB58;
@@ -2665,7 +2908,6 @@ typedef struct {
 } TrCols;
 extern TrG4 *D_800BF544_5ffa;
 extern TrCols D_80108FDC;
-extern u8 D_1F800135;
 extern u8 D_800D3E68[];
 #define H(k, o) (*(s16 *)((u8 *)&p[k] + (o)))
 #define W_0e12(k, o) (*(u32 *)((u8 *)&p[k] + (o)))
@@ -2826,7 +3068,6 @@ void f_DrawTrolleyScreenTrail(s32 arg0, s16 *pts, s32 arg2)
     }
 }
 
-extern s32 D_1F800080;
 void f_UpdateTrolleyTrailActor(u8 *a)
 {
     s32 *z = &D_1F800080;
