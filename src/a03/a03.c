@@ -540,7 +540,6 @@ extern u16 D_1F80017C;
     HUD_NOTES2 \
     HUD_NOTES2 \
     HUD_NOTES2
-
 void f_DrawTrolleyRaceHud(void) {
     u32 *p;
     u8 *g;

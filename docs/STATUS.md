@@ -3,6 +3,17 @@
 Update this file whenever something lands or a task is decided. Newest first.
 The step-by-step plan is docs/ROADMAP.md (tick its boxes as steps land).
 
+## 2026-12-30 (8): round 77 (one Fable agent): a03 f_DrawTrolleyRaceHud
+
+- 1 function, 0x143C bytes: a03 f_DrawTrolleyRaceHud, written fresh from the asm. 7008 / 7011, 99.9 % of the bytes.
+  Clean full build 29 / 29 twice; port builds, 200 frames and 6000 `--no-kuseg` (only the known sites); the race
+  itself (where the HUD is drawn) was not run in the port.
+- Compiler fact: retail game code was compiled with `-g` (line-number notes count towards cse's 1000-item flush). The
+  match carries 32 empty `{ s32 pad; }` blocks (64 block notes, no code; 61-69 notes match) at the top of the
+  `if (best != 0)` body as a stand-in for the notes. `-g` does not help a0c func_80111E1C (still 8 words).
+- Left: a0c func_80111E1C (8 words, /tmp/r73/) and two 8-byte data words the census counts as functions (STATUS
+  2026-12-30 (7)). Recipes: AGENTS.md "Round 77 forms".
+
 ## 2026-12-30 (7): round 76 (one Fable agent, the user's hour)
 
 - 2 functions, ~3.5 KB: main f_ApplyActorTintToPrimitiveRange (0x980, from 559 words off), func_8002E680 (0x658, a

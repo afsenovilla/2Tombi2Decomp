@@ -2276,3 +2276,26 @@ Two Fable agents: 1 function (a00 f_ResolveActorPairType3Contact), 99.1 -> 99.2 
   = `q = p; p += N; *ot = (u32)q;`.
 - Last scheduling diffs: a throwaway search over interleavings of a few statement groups (ccheck 4 at a time, 660-2100
   variants in 2-7 minutes) took func_8002E680 from 22 words to 0.
+
+### Round 77 forms
+
+- Retail game code was compiled with `-g`: line-number notes count towards cse's 1000-item flush (cse_basic_block
+  counts every chain item, notes included), so a block over ~1000 items matches only with the right note count. Test
+  with `// FLAGS -O2 -G0 -g` (each no-op `0;` line adds a note); without `-g` an empty `{ s32 pad; }` block adds two
+  (BLOCK_BEG / END), `;` none. The visible flush is cse2's (count on the chain after cse1 and loop, `cc1 -dL`); cse1
+  stops at every NOTE_INSN_LOOP_END. Flush signature: mid-block fresh `lui` constants plus one `move tX,sY` copy of a
+  `%hi` register.
+- An array-style reference (`extern T X_a[] __asm__("X"); X_a[0]`, or `((u16 *)e)[0x20]`) keeps a load / store in
+  order with `p[n]` packet stores; a scalar global or `*(u16 *)(e + 0x40)` floats past them.
+- `addiu v0,s0,12; move s0,v0; ... sw s0,%lo(G)` = `G = p; f(p, ...); LINK(p); G = p + 3; <loads>; p = G;` written
+  straight. An address local `e = D_X;` placed just before its first use is rematerialised per use when unallocated
+  (as a top initialiser it leaves a junk `lui` in the prologue).
+- Sprite macro order `{ HudRec *r; s32 c = COL; s32 xy = XY; p[1] = c; p[2] = xy; r = RP; ... }` gives colour,
+  position, record address; in loops `u32 *q = p; ... p = q + 5` stops loop.c reducing `p + 4..16` to givs.
+- Two-digit values: `o = s % 10;` right after `d = s / 10;`. `x*17` in place: `k += k << 4; k /= y;` as separate
+  statements. `bne ...; move s1,zero` in the slot with s1's save last in the prologue: the zero is an `else` arm, not an
+  initialiser. A `seg--` shared in a jal delay slot: `seg--` in each arm after the if / else call.
+- s16 locals loaded from u16 globals and used directly are re-read and re-extended after a cse flush; that pseudo is
+  the spilled one.
+- install_c pitfall: it renames a clashing extern but not its uses inside scratch macros: give such externs a private
+  `__asm__("...")` alias in the scratch.
