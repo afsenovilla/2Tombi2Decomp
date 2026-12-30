@@ -29,11 +29,11 @@ bytes of the disc; everything else is still built from the original assembly, so
 byte-identical at every step.
 
 <!-- progress:start -->
-**Whole game: 99.5 % of the code matches byte for byte** (2813880 of 2827992 bytes, 7003 of 7011 functions; 2026-12-30).
+**Whole game: 99.5 % of the code matches byte for byte** (2815188 of 2827992 bytes, 7004 of 7011 functions; 2026-12-30).
 
 | Part | Functions | Bytes | Matching (bytes) |
 |---|---:|---:|---|
-| 1. Psy-Q library (MAIN + boot) | 872 / 874 | 172948 / 174272 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 99.2 % |
+| 1. Psy-Q library (MAIN + boot) | 873 / 874 | 174256 / 174272 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 100.0 % |
 | 2. MAIN.EXE engine | 1168 / 1170 | 405084 / 409140 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 99.0 % |
 | 3. boot + game/demo/opn/sop/crd | 153 / 153 | 70648 / 70648 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 100.0 % |
 | 4a. small areas a0g-a0j | 158 / 158 | 61632 / 61632 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 100.0 % |

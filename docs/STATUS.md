@@ -3,6 +3,15 @@
 Update this file whenever something lands or a task is decided. Newest first.
 The step-by-step plan is docs/ROADMAP.md (tick its boxes as steps land).
 
+## 2026-12-30 (6): round 75 (one Fable agent): libsnd _SsVmKeyOn
+
+- 1 function, 0x51C bytes: libsnd _SsVmKeyOn (800939A0), `// CC gcc-2.8.1-nocse-loop2-scr-blk` (round 74's variant),
+  psy-q-decomp VERSION 43 vm_key.c adapted (263 words -> 0). 7004 / 7011, 99.5 % of the bytes. Clean full build
+  29 / 29 twice; port 200 frames and 6000 `--no-kuseg` (only the known sites).
+- Left (7): a0c func_80111E1C 8 words (/tmp/r73/); main f_ApplyActorTintToPrimitiveRange, func_8002E680, a03
+  f_DrawTrolleyRaceHud and the rest of STATUS 2026-12-29 (4), all far. The libsnd library is done.
+  Recipes: AGENTS.md "Round 75 forms".
+
 ## 2026-12-30 (5): round 74 (one Fable agent): libsnd _SsContDataEntry and the `-blk` cc1 variant
 
 - 1 function, 0x37C bytes: libsnd _SsContDataEntry (8008E410), `// CC gcc-2.8.1-nocse-loop2-scr-blk`, `// FLAGS -O2 -G0

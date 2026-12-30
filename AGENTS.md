@@ -2241,3 +2241,16 @@ Two Fable agents: 1 function (a00 f_ResolveActorPairType3Contact), 99.1 -> 99.2 
   gives retail's prologue save order (also Round 64 forms).
 - sched2 priorities (2.8.1): priority = max(prev + cost - 1); only a true dependence on a load adds 1; anti / output
   links and asm consumers add nothing, so a store after a BLK move always ties with it.
+
+### Round 75 forms
+
+- `lbu` + `sll 24 / sra 24` before an `sh`, with `lb` for compares: signed char struct fields (`s8`; the tools default
+  to unsigned char). Fixed 263 -> 38 words of libsnd _SsVmKeyOn at once.
+- A constant reloaded through `t0` at every use (`li t0,1; sb t0` and `li t0,1; sllv`) is one user local set once
+  before the loop that lost global allocation (REG_EQUIV constant), not a loop movable: `s32 one; one = 1;`.
+- A u16 stack parameter used with no `andi` (`mult s4,..`, `bnez s4`) is an int local copied from the parameter; the
+  order of the stack `lhu`s follows the order of those local initialisers.
+- Reg-first table addresses again fixed a whole library prologue (`_ss_score`, `score->vol[...]` as
+  `int o2 = score->channel * 2; *(s16 *)((char *)score->vol + o2)`).
+- Pitfalls: the gcc 2.7.2 variants do not accept `-mno-split-addresses` (ccheck prints neither DIFF nor OK);
+  tools/install_lib.py drops a scratch's `// Source:` line (re-add it by hand); a K&R definition changed nothing.
