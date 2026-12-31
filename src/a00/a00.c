@@ -2297,6 +2297,7 @@ s32 f_ResolveTombaRotatedPartContact(Tomba *tomba, Actor *actor, u8 *c)
     s16 cx, cz, cy;
     s32 sx, sz;
 
+    /* where the body is */
     rad = (rsin(S16_AT(c, 0xC)) * 110) >> 12;
     sx = (rcos(actor->rotY) * rad) >> 12;
     sz = (rsin(actor->rotY) * rad) >> 12;
@@ -2305,10 +2306,12 @@ s32 f_ResolveTombaRotatedPartContact(Tomba *tomba, Actor *actor, u8 *c)
     cz = U16_AT(c, 0x34) + sz;
     dz = AS_U16(tomba->z) - cz;
     r = SquareRoot0(dx * dx + dz * dz);
+    /* too far */
     if (r > tomba->radius + actor->radius) {
         return 0;
     }
     k = 0;
+    /* a lower height while he is sliding */
     if (tomba->subState != 0xF) {
         k = 0x24;
         if (AS_S16(tomba->appearanceFlags) >= 0) {
@@ -2329,6 +2332,7 @@ s32 f_ResolveTombaRotatedPartContact(Tomba *tomba, Actor *actor, u8 *c)
         return 0;
     }
     }
+    /* from above or from below */
     if (dy < 0) {
         oy = -hh;
     } else {
@@ -2350,6 +2354,7 @@ s32 f_ResolveTombaRotatedPartContact(Tomba *tomba, Actor *actor, u8 *c)
         tomba->speed = 0;
         return 1;
     }
+    /* on it */
     if (oy <= 0) {
         if (tomba->airState & 1) {
             return 0;
@@ -2375,6 +2380,7 @@ s32 f_ResolveTombaRotatedPartContact(Tomba *tomba, Actor *actor, u8 *c)
                 tomba->y = cy + oy;
             }
         } else {
+            /* under it */
             tomba->y = cy + oy - k;
         }
         return 2;

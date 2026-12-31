@@ -588,15 +588,17 @@ void f_UpdateTombaWaterSurfaceMotion(Tomba *tomba, s32 arg1)
 
     s32 k;
 
+    /* not while he jumps */
     if (tomba->airState & 1) {
         return;
     }
     d = -0x14;
+    /* d = how high he floats */
     if (AS_S16(tomba->appearanceFlags) < 0) {
         d = -0xA;
     }
     switch (tomba->subStep) {
-    case 0:
+    case 0: /* into the water: the faster he falls the deeper he goes */
         f_ApplyTombaStatusCommand(tomba, 2);
         t = AS_U16(tomba->velY) - 0x3200;
         if (t < 0) {
@@ -608,7 +610,7 @@ void f_UpdateTombaWaterSurfaceMotion(Tomba *tomba, s32 arg1)
             tomba->unk50 = t / 2 + 0x1400;
         }
         tomba->subStep++;
-    case 1:
+    case 1: /* going down */
         POS_Y(tomba) += tomba->unk50 << 8;
         t = AS_U16(tomba->unk50) - 0x180;
         tomba->unk50 = t;
@@ -616,7 +618,7 @@ void f_UpdateTombaWaterSurfaceMotion(Tomba *tomba, s32 arg1)
             tomba->subStep++;
         }
         break;
-    case 2:
+    case 2: /* splash, by area */
         if (g_GameState.area == 0) {
             k = 0x10E;
         } else if (g_GameState.area == 6) {
@@ -629,7 +631,7 @@ void f_UpdateTombaWaterSurfaceMotion(Tomba *tomba, s32 arg1)
         f_SpawnFlaggedTransientEffectAtFixedPosition(k, POS(tomba), -0xA);
     s2:
         tomba->subStep++;
-    case 3:
+    case 3: /* going up */
     case 4:
         POS_Y(tomba) -= tomba->unk50 << 8;
         if (tomba->subStep == 3) {
@@ -640,6 +642,7 @@ void f_UpdateTombaWaterSurfaceMotion(Tomba *tomba, s32 arg1)
         if (tomba->unk50 >= 0x1000) {
             tomba->unk50 = 0x1000;
         }
+        /* at the surface */
         if (g_WaterHeight + d >= tomba->y) {
             tomba->y = *(u16 *)&g_WaterHeight;
             if (g_GameState.area == 0) {
@@ -658,7 +661,7 @@ void f_UpdateTombaWaterSurfaceMotion(Tomba *tomba, s32 arg1)
             tomba->unk50 = 0;
         }
         break;
-    case 5:
+    case 5: /* a small sway while he swims */
         POS_Y(tomba) += tomba->unk50 << 8;
         t = AS_U16(tomba->unk50) + 0x80;
         tomba->unk50 = t;
@@ -667,7 +670,7 @@ void f_UpdateTombaWaterSurfaceMotion(Tomba *tomba, s32 arg1)
             tomba->subStep--;
         }
         break;
-    case 6:
+    case 6: /* still */
         if (g_WaterHeight + d < tomba->y) {
             POS_Y(tomba) -= tomba->unk50 << 8;
             t = AS_U16(tomba->unk50) + 0x100;
@@ -695,6 +698,7 @@ void f_UpdateTombaWaterSurfaceMotion(Tomba *tomba, s32 arg1)
         } else {
             arg1 = 3;
         }
+        /* ripples behind him */
         if (!(g_FrameCounter & arg1)) {
             sp[1] = AS_U16(tomba->x) + ((rcos(tomba->rotY + 0x800) * 100) >> 12);
             sp[3] = *(u16 *)&g_WaterHeight + 0x1E;
@@ -703,6 +707,7 @@ void f_UpdateTombaWaterSurfaceMotion(Tomba *tomba, s32 arg1)
         }
         break;
     }
+    /* unk148 = his head is under the water */
     if (g_WaterHeight + tomba->bodyHeight / 2 < tomba->y) {
         tomba->unk148 = 1;
     } else {
@@ -5444,6 +5449,7 @@ u32 *func_80113DE0(u32 *f, u32 *ot, s32 n)
     s32 b, a, v, e;
     u32 *o;
 
+    /* One quad = 11 words. */
     while (n-- != 0) {
         T2_ldv3p(f);
         w = f[0];
@@ -5455,6 +5461,7 @@ u32 *func_80113DE0(u32 *f, u32 *ot, s32 n)
         p->rgb1 = (w << 4) & 0xF0F0F0;
         c = f[1];
         T2_stflg(flg);
+        /* behind the camera or facing away: skip */
         if (*flg >= 0) {
             T2_nclip();
             p->uv0 = f[2];
@@ -5469,6 +5476,7 @@ u32 *func_80113DE0(u32 *f, u32 *ot, s32 n)
                 T2_stflg(flg);
                 if (*flg >= 0) {
                     T2_stsxy(&p->x3);
+                    /* off the screen: skip */
                     if ((p->x0 < 320 || p->x1 < 320 || p->x2 < 320 || p->x3 < 320) &&
                         (p->y0 < 240 || p->y1 < 240 || p->y2 < 240 || p->y3 < 240)) {
                         mode = c >> 24;
@@ -5522,6 +5530,7 @@ u32 *func_80113DE0(u32 *f, u32 *ot, s32 n)
                             } while (0);
                             break;
                         }
+                        /* further away: coarser steps */
                         do {
                             e = *otz >> 10;
                             *otz = (*otz >> e) + (e << 9);
@@ -5529,6 +5538,7 @@ u32 *func_80113DE0(u32 *f, u32 *ot, s32 n)
                         if ((u32)(*otz - 4) >= 0x7FC) {
                             *otz = -1;
                         }
+                        /* link it */
                         if (*otz >= 0) {
                             v = f[4];
                             p->uv2 = v;

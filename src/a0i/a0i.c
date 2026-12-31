@@ -1235,6 +1235,7 @@ u32 *func_8010B6C4(u32 *f, u32 *ot, s32 n)
     s32 b, a, v, e;
     u32 *o;
 
+    /* One quad = 11 words. */
     while (n-- != 0) {
         T2_ldv3p(f);
         w = f[0];
@@ -1243,6 +1244,7 @@ u32 *func_8010B6C4(u32 *f, u32 *ot, s32 n)
         p->rgb1 = (w << 4) & 0xF0F0F0;
         c = f[1];
         T2_stflg(flg);
+        /* behind the camera or facing away: skip */
         if (*flg >= 0) {
             T2_nclip();
             p->uv0 = f[2];
@@ -1257,6 +1259,7 @@ u32 *func_8010B6C4(u32 *f, u32 *ot, s32 n)
                 T2_stflg(flg);
                 if (*flg >= 0) {
                     T2_stsxy(&p->x3);
+                    /* off the screen: skip */
                     if ((p->x0 < 320 || p->x1 < 320 || p->x2 < 320 || p->x3 < 320) &&
                         (p->y0 < 240 || p->y1 < 240 || p->y2 < 240 || p->y3 < 240)) {
                         mode = c >> 24;
@@ -1311,6 +1314,7 @@ u32 *func_8010B6C4(u32 *f, u32 *ot, s32 n)
                         if ((u32)(*otz + 399) < 439) {
                             *otz = 40;
                         }
+                        /* further away: coarser steps */
                         do {
                             e = *otz >> 10;
                             *otz = (*otz >> e) + (e << 9);
@@ -1318,6 +1322,7 @@ u32 *func_8010B6C4(u32 *f, u32 *ot, s32 n)
                         if ((u32)(*otz - 4) >= 0x7FC) {
                             *otz = -1;
                         }
+                        /* link it */
                         if (*otz >= 0) {
                             v = f[4];
                             p->uv2 = v;
