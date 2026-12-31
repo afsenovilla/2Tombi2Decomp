@@ -17141,6 +17141,7 @@ u32 *f_DrawDepthCuedGt3Batch(u32 *f, u32 *ot, s32 n, s32 dp)
 
     rgb = 0x34808080;
     T2_ldrgb(&rgb);
+    /* One triangle = 9 words. */
     while (n-- != 0) {
         T2_ldv3t(f);
         p->rgb0 = f[0];
@@ -17149,12 +17150,14 @@ u32 *f_DrawDepthCuedGt3Batch(u32 *f, u32 *ot, s32 n, s32 dp)
         p->uv1 = f[3];
         c = f[1];
         T2_stflg((s32 *)0x1F800000);
+        /* behind the camera or facing away: skip */
         if (*(s32 *)0x1F800000 >= 0) {
             T2_nclip();
             p->rgb1 = c & 0xF0F0F0;
             T2_stopz((s32 *)0x1F800000);
             if (*(s32 *)0x1F800000 > 0) {
                 T2_stsxy3_gt3(p);
+                /* off the screen: skip */
                 if ((p->x0 < 320 || p->x1 < 320 || p->x2 < 320) && (p->y0 < 240 || p->y1 < 240 || p->y2 < 240)) {
                     __asm__ volatile("nop");
                     p->rgb2 = (c << 4) & 0xF0F0F0;
@@ -17162,6 +17165,7 @@ u32 *f_DrawDepthCuedGt3Batch(u32 *f, u32 *ot, s32 n, s32 dp)
                     T2_stsz2(&D_1F800088);
                     T2_stsz3(&D_1F80008C_s32);
                     mode = (c >> 24) & 3;
+                    /* depth by the furthest corner, the nearest, or the average */
                     switch (mode) {
                     case 1:
                     case 3:
@@ -17201,11 +17205,13 @@ u32 *f_DrawDepthCuedGt3Batch(u32 *f, u32 *ot, s32 n, s32 dp)
                     }
                     b = *otz >> 10;
                     *otz = (*otz >> b) + (b << 9);
+                    /* on the ordering table */
                     if ((u32)(*otz - 4) >= 0x7FC) {
                         *otz = -1;
                     }
                     if (*otz >= 0) {
                         p->uv2 = ((u16 *)f)[0x11];
+                        /* how far each corner fades: the same for all (dp), or by its distance to Tomba */
                         if (dp != 0) {
                             d0 = d1 = d2 = dp;
                         } else {
@@ -17234,6 +17240,7 @@ u32 *f_DrawDepthCuedGt3Batch(u32 *f, u32 *ot, s32 n, s32 dp)
                         T2_ldrgb(p->rgb2);
                         T2_dpcs();
                         T2_strgb(&p->rgb2);
+                        /* link it */
                         do {
                             o = ot + *otz;
                             p->tag = *o | 0x09000000;
@@ -17265,6 +17272,7 @@ u32 *f_DrawDepthCuedGt4Batch(u32 *f, u32 *ot, s32 n, s32 dp)
 
     rgb = 0x3C808080;
     T2_ldrgb(&rgb);
+    /* One quad = 11 words: two colours, four texture words, vertices. */
     while (n-- != 0) {
         T2_ldv3p(f);
         w = f[0];
@@ -17273,6 +17281,7 @@ u32 *f_DrawDepthCuedGt4Batch(u32 *f, u32 *ot, s32 n, s32 dp)
         p->rgb1 = (w << 4) & 0xF0F0F0;
         c = f[1];
         T2_stflg((s32 *)0x1F800000);
+        /* behind the camera or facing away: skip */
         if (*(s32 *)0x1F800000 >= 0) {
             T2_nclip();
             p->uv0 = f[2];
@@ -17287,10 +17296,13 @@ u32 *f_DrawDepthCuedGt4Batch(u32 *f, u32 *ot, s32 n, s32 dp)
                 T2_stflg((s32 *)0x1F800000);
                 if (*(s32 *)0x1F800000 >= 0) {
                     T2_stsxy(&p->x3);
+                    /* off the screen: skip */
                     if ((p->x0 < 320 || p->x1 < 320 || p->x2 < 320 || p->x3 < 320) &&
                         (p->y0 < 240 || p->y1 < 240 || p->y2 < 240 || p->y3 < 240)) {
                         mode = c >> 24;
                         T2_stsz0(&D_1F800084);
+                        /* bits 0-1 of the top byte of the second colour: depth by the furthest corner, the
+                         * nearest, or the average */
                         T2_stsz1(&D_1F800088);
                         T2_stsz2(&D_1F80008C_s32);
                         T2_stsz3(&D_1F800090_s32);
@@ -17333,7 +17345,7 @@ u32 *f_DrawDepthCuedGt4Batch(u32 *f, u32 *ot, s32 n, s32 dp)
                             }
                             *otz = b >> 2;
                             break;
-                        default:
+                        default: /* further away: coarser steps */
                             T2_avsz4();
                             T2_stotz(otz);
                             break;
@@ -17343,10 +17355,12 @@ u32 *f_DrawDepthCuedGt4Batch(u32 *f, u32 *ot, s32 n, s32 dp)
                         if ((u32)(*otz - 4) >= 0x7FC) {
                             *otz = -1;
                         }
+                        /* on the ordering table */
                         if (*otz >= 0) {
                             v = f[4];
                             p->uv2 = v;
                             p->uv3 = (u32)v >> 16;
+                            /* how far each corner fades: the same for all (dp), or by its distance to Tomba */
                             if (dp != 0) {
                                 d0 = d1 = d2 = d3 = dp;
                             } else {
@@ -17383,6 +17397,7 @@ u32 *f_DrawDepthCuedGt4Batch(u32 *f, u32 *ot, s32 n, s32 dp)
                             T2_ldrgb(p->rgb3);
                             T2_dpcs();
                             T2_strgb(&p->rgb3);
+                            /* link it */
                             do {
                                 o = ot + *otz;
                                 p->tag = *o | 0x0C000000;
