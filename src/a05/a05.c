@@ -810,6 +810,7 @@ s32 func_8010BFAC(Tomba *tomba, Actor *actor, u8 *c) {
     dx = tomba->x - U16_AT(c, 0x2C);
     dz = tomba->z - U16_AT(c, 0x34);
     r = SquareRoot0(dx * dx + dz * dz);
+    /* Inside the circle? And within the height? */
     if (r > tomba->radius + actor->radius) {
         return 0;
     }
@@ -823,11 +824,13 @@ s32 func_8010BFAC(Tomba *tomba, Actor *actor, u8 *c) {
         e = h;
         f = -h;
     } else {
+        /* s = how deep from the side, e - dy = how deep from above or below: the smaller one decides. */
         f = e = (actor->height - bh) + (tomba->height - ah);
     }
     ang = ratan2(-dz, dx);
     s = tomba->radius + actor->radius - (s16)r;
     g_ContactAngle_s32 = ang;
+    /* From the side: push him out. */
     if (s < e - dy || s < 3) {
         m = (rcos(ang) * (tomba->radius + actor->radius)) >> 12;
         t = rsin(g_ContactAngle_s32) * (tomba->radius + actor->radius);
@@ -836,6 +839,7 @@ s32 func_8010BFAC(Tomba *tomba, Actor *actor, u8 *c) {
         tomba->unk60 = 1;
         tomba->contactSide = f_TestWrappedAngleSide((s16)g_ContactAngle_s32, tomba->planeYaw, 1) + 2;
         if (f_TestWrappedAngleSide(tomba->rotY, (s16)g_ContactAngle_s32, 0) != 0) {
+            /* This thing hits him (action 0x13). */
             if (actor->contactSide == 1) {
                 if (tomba->state == 1 && tomba->subState != 0x13) {
                     s32 d = g_ContactAngle_s32;
@@ -845,6 +849,7 @@ s32 func_8010BFAC(Tomba *tomba, Actor *actor, u8 *c) {
                     tomba->hitAngle = d >> 4;
                 }
             } else if (tomba->dashing != 0) {
+                /* He ran into it fast: he bounces off, and it learns from which side. */
                 if (D_1F800098 != 1) {
                     goto ret1;
                 }
@@ -877,6 +882,7 @@ s32 func_8010BFAC(Tomba *tomba, Actor *actor, u8 *c) {
     ret1:
         return 1;
     }
+    /* From above: he stands on it. */
     if (tomba->airState & 1) {
         return 0;
     }
@@ -884,6 +890,7 @@ s32 func_8010BFAC(Tomba *tomba, Actor *actor, u8 *c) {
     POS_Y(tomba) = (S32_AT(c, 0x30) + f) << 16;
     actor->speed = tomba->speed;
     actor->onGround = 1;
+    /* It throws him up (action 0x17); with the jump button held, higher. */
     if (actor->unk62 != 0 && !(tomba->flags & 4) && tomba->airState == 2 && tomba->state < 2) {
         if (f_IsJumpButtonHeld() != 0) {
             tomba->airState = 0;

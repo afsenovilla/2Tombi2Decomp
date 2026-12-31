@@ -281,6 +281,7 @@ void func_80109ACC(Actor *actor, Actor *other, u8 *c)
     d -= v;
     g += d;
     dy = d;
+    /* vx, vy: half the wall along each axis; mode 0 closer to flat, 1 closer to upright, 2 flat, 3 upright. */
     if (lim < (u16)g) {
         return;
     }
@@ -307,6 +308,7 @@ void func_80109ACC(Actor *actor, Actor *other, u8 *c)
         mode = 2;
     }
     v = mode;
+    /* Does it touch the surface at that place? */
     switch (v) {
     case 0:
         {
@@ -330,6 +332,7 @@ void func_80109ACC(Actor *actor, Actor *other, u8 *c)
             if ((s16)g + 0x80 < uf) {
                 return;
             }
+            /* contactSide 0x10: it rests on the wall, so lift it. */
             if (actor->contactSide == 0x10) {
                 if ((s16)py > (s16)cy - (s16)q) {
                     actor->y = cy - (q - 0x40) + (g - r);
@@ -388,6 +391,7 @@ void func_80109ACC(Actor *actor, Actor *other, u8 *c)
         break;
     }
     v = (U16_AT(c, 0xC) >> 4) & 0xFF;
+    /* dir = the side of the wall that was hit; from it, which way the blow pushes the wall. */
     dir = v;
     if (mode & 1) {
         if (vy > 0) {

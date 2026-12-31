@@ -1560,24 +1560,26 @@ void f_UpdateTombaClingOrientation0(u8 *a, u8 *b, s32 skip)
     u8 *p;
     s16 ang;
 
+    /* b = what he clings to. f: only keep him in place. */
     a[0x160] = 0;
     if (skip == 0) {
+        /* +0x40 counts frames, +0x147 is the side he faces. */
         switch (a[7]) {
-        case 0:
+        case 0: /* pushing off to turn round it */
             f_AccelerateTombaClingTurn(a);
             f_AdvanceActorSkeletalAnimation(a);
             break;
-        case 1:
+        case 1: /* slowing down */
             f_DecelerateTombaClingTurn(a);
             f_AdvanceActorSkeletalAnimation(a);
             break;
-        case 2:
+        case 2: /* hang still */
             a[0x5E] = 0;
             S16_AT(a, 0x42) = 0;
             f_SetTombaAnimationIfChanged(a, 0x29, 4);
             S16_AT(a, 0x40) = 0x5A;
             a[7]++;
-        case 3:
+        case 3: /* still; from time to time he looks round */
             if (--S16_AT(a, 0x40) == 0) {
                 S16_AT(a, 0x40) = 0x5A;
                 a[7]++;
@@ -1590,7 +1592,7 @@ void f_UpdateTombaClingOrientation0(u8 *a, u8 *b, s32 skip)
             func_8010C628(a, b);
             f_AdvanceActorSkeletalAnimation(a);
             break;
-        case 4:
+        case 4: /* looking round */
             if (--S16_AT(a, 0x40) == 0) {
                 a[7]--;
                 S16_AT(a, 0x40) = ((rand() & 3) + 3) * 30;
@@ -1602,7 +1604,7 @@ void f_UpdateTombaClingOrientation0(u8 *a, u8 *b, s32 skip)
             func_8010C628(a, b);
             f_AdvanceActorSkeletalAnimation(a);
             break;
-        case 5:
+        case 5: /* climbing up or down */
             f_AdvanceActorSkeletalAnimation(a);
             if (g_ButtonsHeld & PAD_UP) {
                 if (!(g_FrameCounter & 3)) {
@@ -1623,7 +1625,7 @@ void f_UpdateTombaClingOrientation0(u8 *a, u8 *b, s32 skip)
                 S16_AT(a, 0x40) = 0x5A;
             }
             break;
-        case 6:
+        case 6: /* just caught: go on with the direction held */
             if (g_ButtonsHeld & PAD_DIRECTIONS) {
                 if ((g_ButtonsHeld & g_ForwardButton) && a[0x147] == 0) {
                     a[7] = 0;
@@ -1658,6 +1660,7 @@ void f_UpdateTombaClingOrientation0(u8 *a, u8 *b, s32 skip)
         }
     }
     p = *(u8 **)(a + 0x10);
+    /* Follow the support. */
     if (*(s32 *)(a + 0x158) != 0) {
         ang = S16_AT(a, 0x56) + 0x800;
         S16_AT(a, 0x2E) = S16_AT(p, 0x2C) + ((rcos(ang) * S16_AT(a, 0x152)) >> 12);

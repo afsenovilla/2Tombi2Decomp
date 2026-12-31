@@ -717,7 +717,7 @@ extern u16 D_1F8001A8;
 void f_UpdateTombaSwimming(u8 *a) {
     f_AdvanceActorSkeletalAnimation(a);
     switch (a[6]) {
-    case 0:
+    case 0: /* start */
         a[0x16A] = 0;
         S16_AT(a, 0x50) = 0;
         a[0x17B] = 1;
@@ -729,7 +729,7 @@ void f_UpdateTombaSwimming(u8 *a) {
         a[7] = 0;
         a[6]++;
         f_SetTombaAnimationIfChanged(a, 0xDC, 4);
-    case 1:
+    case 1: /* still, or in one direction only by the current */
         f_ReadTombaDirectionalInput(a, 1);
         if (!(a[0x14A] & 2)) {
             a[6]++;
@@ -743,6 +743,7 @@ void f_UpdateTombaSwimming(u8 *a) {
         f_ProcessTombaActionAndJumpInput(a);
         S16_AT(a, 0x16C) = 0;
         S16_AT(a, 0x6A) = 0;
+        /* The ground below him, for whoever asks. */
         if (f_QueryActorTerrainSurface(a, S16_AT(a, 0x32)) != 0) {
             s32 p = g_GroundFlags;
             s32 q = D_1F8001A8;
@@ -750,7 +751,7 @@ void f_UpdateTombaSwimming(u8 *a) {
             S16_AT(a, 0x16C) = q;
         }
         break;
-    case 2:
+    case 2: /* swimming; a dash gives a stroke */
         f_ReadTombaDirectionalInput(a, 1);
         if (a[0x14A] & 2) {
             f_SetTombaAnimationIfChanged(a, 0xDC, 6);
@@ -783,7 +784,7 @@ void f_UpdateTombaSwimming(u8 *a) {
             f_PlaySoundEffect(0x33, 0, 0);
         }
         break;
-    case 3:
+    case 3: /* stroke: each press within 8 frames makes him faster */
         f_AdvanceActorSkeletalAnimation(a);
         f_ReadTombaDirectionalInput(a, 1);
         if (a[0x14A] & 2) {
