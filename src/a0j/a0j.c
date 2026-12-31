@@ -1019,6 +1019,7 @@ u32 *f_DrawPackedColorGt4Batch(u32 *f, u32 *ot, s32 n)
     s32 b, a, v, e;
     u32 *o;
 
+    /* one face: project three corners, its colours are 4 bits a channel packed in two words */
     while (n-- != 0) {
         T2_ldv3p(f);
         c = f[0];
@@ -1027,10 +1028,12 @@ u32 *f_DrawPackedColorGt4Batch(u32 *f, u32 *ot, s32 n)
         p->rgb1 = (c << 4) & 0xF0F0F0;
         c = f[1];
         T2_stflg(flg);
+        /* behind the camera */
         if (*flg >= 0) {
             T2_nclip();
             p->uv0 = f[2];
             T2_stopz(flg);
+            /* turned away from it; otherwise the fourth corner */
             if (*flg > 0) {
                 T2_stsxy3_gt4(p);
                 T2_ldv1p(f);
@@ -1041,10 +1044,12 @@ u32 *f_DrawPackedColorGt4Batch(u32 *f, u32 *ot, s32 n)
                 T2_stflg(flg);
                 if (*flg >= 0) {
                     T2_stsxy(&p->x3);
+                    /* outside the 320 x 240 screen */
                     if ((p->x0 < 320 || p->x1 < 320 || p->x2 < 320 || p->x3 < 320) &&
                         (p->y0 < 240 || p->y1 < 240 || p->y2 < 240 || p->y3 < 240)) {
                         p->uv1 = f[3];
                         mode = c >> 24;
+                        /* the depth: 1 = its furthest corner, 2 = the nearest, 0 = the average */
                         if (mode != 0) {
                             T2_stsz0(&sz[0]);
                             T2_stsz1(&sz[1]);
@@ -1092,6 +1097,7 @@ u32 *f_DrawPackedColorGt4Batch(u32 *f, u32 *ot, s32 n)
                                     *otz = -1;
                                 }
                             } while (0);
+                            /* link it into the drawing list at that depth */
                             if (*otz >= 0) {
                                 do {
                                     o = ot + *otz;

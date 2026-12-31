@@ -3146,17 +3146,18 @@ void f_UpdateEarthEvilPigSplitAttack(u8 *a)
     Actor *p;
 
     switch (a[6]) {
-    case 0:
+    case 0: /* which side Tomba is on */
         if (f_TestWrappedAngleSide((s16)f_CalculateYawFromPositionToPoint(a + 0x2C, g_TombaX, g_TombaZ), *(s16 *)(a + 0x60), 0) != 0) {
             a[0xBE] = 1;
         } else {
             a[0xBE] = 0;
         }
         a[6]++;
-    case 1:
+    case 1: /* turn to that side */
         if (g_UsingItem != 0) {
             break;
         }
+        /* Tomba is upon it: the next attack at once */
         if (f_TestTombaOverlapsEvilPig(a) != 0) {
             a[0] = 2;
             f_SetActorAnimationIfChanged(a, 3, 4);
@@ -3177,7 +3178,7 @@ void f_UpdateEarthEvilPigSplitAttack(u8 *a)
             a[6]++;
         }
         break;
-    case 2:
+    case 2: /* the movement; at its end the two effects */
         if (g_UsingItem != 0) {
             break;
         }
@@ -3200,7 +3201,7 @@ void f_UpdateEarthEvilPigSplitAttack(u8 *a)
             *(s16 *)(a + 0x32) -= 0x96;
         }
         break;
-    case 3:
+    case 3: /* it gets smaller */
         *(u16 *)(a + 0xB8) -= 0x80;
         if (*(u16 *)(a + 0xB8) <= 0x800) {
             *(u16 *)(a + 0xB8) = 0x800;
@@ -3210,6 +3211,7 @@ void f_UpdateEarthEvilPigSplitAttack(u8 *a)
             *(s16 *)(a + 0xBC) = t;
             *(s16 *)(a + 0xBA) = t;
         }
+        /* the second one appears, and this one becomes the first */
         if (--*(s16 *)(a + 0x40) == 0) {
             p = f_AllocateActor(a, 4, 2, 0x40);
             D_1F800260_u8Ptr = p;
@@ -4673,6 +4675,7 @@ u32 *f_DrawWavingGt3Batch(u32 *f, u32 *ot, s32 n)
     s32 b, e;
     u32 *o;
 
+    /* one face */
     while (n-- != 0) {
         T2_ldv3t(f);
         p->rgb0 = f[0];
@@ -4681,16 +4684,20 @@ u32 *f_DrawWavingGt3Batch(u32 *f, u32 *ot, s32 n)
         p->uv1 = f[3];
         c = f[1];
         T2_stflg(flg);
+        /* behind the camera */
         if (*flg >= 0) {
             T2_nclip();
             p->rgb1 = c & 0xF0F0F0;
             T2_stopz(flg);
+            /* turned away from it */
             if (*flg > 0) {
                 T2_stsxy3_gt3(p);
+                /* outside the 320 x 240 screen */
                 if ((p->x0 < 320 || p->x1 < 320 || p->x2 < 320) && (p->y0 < 240 || p->y1 < 240 || p->y2 < 240)) {
                     __asm__ volatile("nop");
                     p->rgb2 = (c << 4) & 0xF0F0F0;
                     mode = c >> 24;
+                    /* the depth: 1 = its furthest corner, 2 = the nearest, 0 = the average */
                     switch (mode & 3) {
                     case 1:
                         T2_stsz1(&sa[0]);
@@ -4740,6 +4747,7 @@ u32 *f_DrawWavingGt3Batch(u32 *f, u32 *ot, s32 n)
                     }
                     if (*otz >= 0) {
                         p->uv2 = ((u16 *)f)[17];
+                        /* wave: the byte left over next to each corner is its phase; drawn further back */
                         if (mode & 4) {
                             p->y0 += rsin(D_8011CC68 + ((s16 *)f)[8] * 4) >> 10;
                             p->y1 += rsin(D_8011CC68 + ((s16 *)f)[12] * 4) >> 10;
@@ -4794,6 +4802,7 @@ u32 *f_DrawWavingGt4Batch(u32 *f, u32 *ot, s32 n)
     u32 *o;
     u32 c_f;
 
+    /* one face: project three corners */
     while (n-- != 0) {
         T2_ldv3p(f);
         c = f[0];
@@ -4802,10 +4811,12 @@ u32 *f_DrawWavingGt4Batch(u32 *f, u32 *ot, s32 n)
         p->rgb1 = (c << 4) & 0xF0F0F0;
         c_f = f[1];
         T2_stflg(flg);
+        /* behind the camera */
         if (*flg >= 0) {
             T2_nclip();
             p->uv0 = f[2];
             T2_stopz(flg);
+            /* turned away from it; otherwise the fourth corner */
             if (*flg > 0) {
                 T2_stsxy3_gt4(p);
                 T2_ldv1p(f);
@@ -4816,9 +4827,11 @@ u32 *f_DrawWavingGt4Batch(u32 *f, u32 *ot, s32 n)
                 T2_stflg(flg);
                 if (*flg >= 0) {
                     T2_stsxy(&p->x3);
+                    /* outside the 320 x 240 screen */
                     if ((p->x0 < 320 || p->x1 < 320 || p->x2 < 320 || p->x3 < 320) &&
                         (p->y0 < 240 || p->y1 < 240 || p->y2 < 240 || p->y3 < 240)) {
                         mode = c_f >> 24;
+                        /* the depth: 1 = its furthest corner, 2 = the nearest, 0 = the average */
                         switch (mode & 3) {
                         case 1:
                             T2_stsz0(&sa[0]);
@@ -4872,6 +4885,7 @@ u32 *f_DrawWavingGt4Batch(u32 *f, u32 *ot, s32 n)
                             v = f[4];
                             p->uv2 = v;
                             p->uv3 = (u32)v >> 16;
+                            /* wave: the byte left over next to each corner is its phase; drawn further back */
                             if (mode & 4) {
                                 p->y0 += rsin(D_8011CC68 + ((s16 *)f)[10] * 4) >> 10;
                                 p->y1 += rsin(D_8011CC68 + ((s16 *)f)[14] * 4) >> 10;
@@ -5040,6 +5054,7 @@ u32 *f_DrawPackedColorGt4Batch(u32 *f, u32 *ot, s32 n)
     s32 b, a, v, e;
     u32 *o;
 
+    /* one face: project three corners, its colours are 4 bits a channel packed in two words */
     while (n-- != 0) {
         T2_ldv3p(f);
         c = f[0];
@@ -5048,10 +5063,12 @@ u32 *f_DrawPackedColorGt4Batch(u32 *f, u32 *ot, s32 n)
         p->rgb1 = (c << 4) & 0xF0F0F0;
         c = f[1];
         T2_stflg(flg);
+        /* behind the camera */
         if (*flg >= 0) {
             T2_nclip();
             p->uv0 = f[2];
             T2_stopz(flg);
+            /* turned away from it; otherwise the fourth corner */
             if (*flg > 0) {
                 T2_stsxy3_gt4(p);
                 T2_ldv1p(f);
@@ -5062,10 +5079,12 @@ u32 *f_DrawPackedColorGt4Batch(u32 *f, u32 *ot, s32 n)
                 T2_stflg(flg);
                 if (*flg >= 0) {
                     T2_stsxy(&p->x3);
+                    /* outside the 320 x 240 screen */
                     if ((p->x0 < 320 || p->x1 < 320 || p->x2 < 320 || p->x3 < 320) &&
                         (p->y0 < 240 || p->y1 < 240 || p->y2 < 240 || p->y3 < 240)) {
                         p->uv1 = f[3];
                         mode = c >> 24;
+                        /* the depth: 1 = its furthest corner, 2 = the nearest, 0 = the average */
                         if (mode != 0) {
                             T2_stsz0(&sz[0]);
                             T2_stsz1(&sz[1]);
@@ -5113,6 +5132,7 @@ u32 *f_DrawPackedColorGt4Batch(u32 *f, u32 *ot, s32 n)
                                     *otz = -1;
                                 }
                             } while (0);
+                            /* link it into the drawing list at that depth */
                             if (*otz >= 0) {
                                 do {
                                     o = ot + *otz;

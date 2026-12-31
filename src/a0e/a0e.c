@@ -1120,13 +1120,13 @@ void f_UpdateAreaCamera(u8 *a)
     Half v[3];
 
     switch (a[3]) {
-    case 0:
+    case 0: /* behind Tomba */
         g_CameraUp = 2;
         S16_AT(a, 0x56) = 0;
         g_CameraDistance_s16_2 = -0x8CA;
         a[3]++;
         break;
-    case 1:
+    case 1: /* nothing special until the battle asks for it */
         if (D_1F800246_u8 == 0) {
             chk(a, g_Tomba);
             break;
@@ -1140,9 +1140,10 @@ void f_UpdateAreaCamera(u8 *a)
         }
         f_ApproachCameraPositionAndRebuildView(a, a + 0x38);
         break;
-    case 2:
+    case 2: /* the battle; D_1F800246 = 1 while it goes on */
     {
         u8 s = D_1F800246_u8;
+        /* it is over */
         if (s == 0) {
             u8 *d = g_Camera_u8Array_3;
             u8 *g;
@@ -1150,6 +1151,7 @@ void f_UpdateAreaCamera(u8 *a)
             S16_AT(d, 0x1E) = -0x8CA;
             g = (u8 *)&g_SceneState;
             g[0x19] = 2;
+            /* the pig is beaten: look at it, and put Tomba in his place for the scene */
             if (S32_AT(g, 0x48) == 1) {
                 u8 *q;
                 s16 *t;
@@ -1190,6 +1192,7 @@ void f_UpdateAreaCamera(u8 *a)
                     }
                 }
             } else {
+                /* not beaten: back to following Tomba */
                 a[0x64] &= 0x7F;
                 a[3]++;
                 f_UpdateCameraFollowTomba();
@@ -1204,7 +1207,7 @@ void f_UpdateAreaCamera(u8 *a)
         f_ApproachCameraPositionAndRebuildView(a, a + 0x38);
         break;
     }
-    case 3:
+    case 3: /* a short wait */
         if (--S16_AT(a, 0x68) == 0) {
             u8 *g = (u8 *)&g_SceneState;
             if (g[0x39] != 0) {
@@ -1215,13 +1218,14 @@ void f_UpdateAreaCamera(u8 *a)
         }
         chk(a, g_Tomba);
         break;
-    case 4:
+    case 4: /* the scene: towards the last point of view */
         f_SnapCameraPositionAndRebuildView(a, a + 0x38);
         v[0].hi = 0x3DEB;
         v[1].hi = -0x10DA;
         v[2].hi = 0x2B96;
         f_ApproachFixedPosition3D(g_Camera_u8Array_3, v, 0xF0);
         if (S16_AT(a, 0x68) == 0) {
+            /* seen before: cross skips it */
             if (D_800BFA5B != 0 && (g_ButtonsPressedThisFrame & PAD_CROSS)) {
                 g_Area0SpawnedIndexedPickupMask = 2;
             }
@@ -1233,7 +1237,7 @@ void f_UpdateAreaCamera(u8 *a)
             S16_AT(a, 0x68)--;
         }
         break;
-    case 5:
+    case 5: /* already there */
     {
         u8 *d = g_Camera_u8Array_3;
         u8 *q;
@@ -1245,6 +1249,7 @@ void f_UpdateAreaCamera(u8 *a)
         S16_AT(a, 0x3E) = U16_AT(q, 0x2E) - 0x1F4;
         S16_AT(a, 0x42) = U16_AT(q, 0x30);
         f_SnapCameraPositionAndRebuildView(a, a + 0x38);
+        /* the end of the scene */
         if (--S16_AT(a, 0x68) == 0) {
             D_800BFA5B = 1;
             g_Area0SpawnedIndexedPickupMask = 0x80;
@@ -5784,6 +5789,7 @@ u32 *f_DrawPackedColorGt4Batch(u32 *f, u32 *ot, s32 n)
     s32 b, a, v, e;
     u32 *o;
 
+    /* one face: project three corners, its colours are 4 bits a channel packed in two words */
     while (n-- != 0) {
         T2_ldv3p(f);
         c = f[0];
@@ -5792,10 +5798,12 @@ u32 *f_DrawPackedColorGt4Batch(u32 *f, u32 *ot, s32 n)
         p->rgb1 = (c << 4) & 0xF0F0F0;
         c = f[1];
         T2_stflg(flg);
+        /* behind the camera */
         if (*flg >= 0) {
             T2_nclip();
             p->uv0 = f[2];
             T2_stopz(flg);
+            /* turned away from it; otherwise the fourth corner */
             if (*flg > 0) {
                 T2_stsxy3_gt4(p);
                 T2_ldv1p(f);
@@ -5806,10 +5814,12 @@ u32 *f_DrawPackedColorGt4Batch(u32 *f, u32 *ot, s32 n)
                 T2_stflg(flg);
                 if (*flg >= 0) {
                     T2_stsxy(&p->x3);
+                    /* outside the 320 x 240 screen */
                     if ((p->x0 < 320 || p->x1 < 320 || p->x2 < 320 || p->x3 < 320) &&
                         (p->y0 < 240 || p->y1 < 240 || p->y2 < 240 || p->y3 < 240)) {
                         p->uv1 = f[3];
                         mode = c >> 24;
+                        /* the depth: 1 = its furthest corner, 2 = the nearest, 0 = the average */
                         if (mode != 0) {
                             T2_stsz0(&sz[0]);
                             T2_stsz1(&sz[1]);
@@ -5857,6 +5867,7 @@ u32 *f_DrawPackedColorGt4Batch(u32 *f, u32 *ot, s32 n)
                                     *otz = -1;
                                 }
                             } while (0);
+                            /* link it into the drawing list at that depth */
                             if (*otz >= 0) {
                                 do {
                                     o = ot + *otz;

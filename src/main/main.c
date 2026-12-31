@@ -9681,7 +9681,7 @@ s32 f_UpdatePauseMenu(void)
     Actor *m = g_PauseMenuState;
 
     switch (m->flags) {
-    case 0:
+    case 0: /* opening */
         switch (m->active) {
         case 0:
             f_PlaySequencedMusic(0);
@@ -9701,24 +9701,27 @@ s32 f_UpdatePauseMenu(void)
             break;
         }
         break;
-    case 1:
+    case 1: /* draw it all, then the pad */
         f_DrawPauseMenuFrame(m);
         f_DrawPauseMenuItemsTab(m);
         f_DrawPauseMenuEventsTab(m);
         f_DrawPauseMenuStatusTab(m);
         f_DrawPauseMenuHelpTab(m);
         switch (m->partCount) {
-        case 0:
+        case 0: /* choosing a tab */
             pad = g_ButtonsPressedThisFrame;
+            /* leave */
             if (pad & 0x3000) {
                 m->flags = 2;
                 f_PlaySequencedMusic(1);
                 break;
             }
+            /* into the tab; the status tab has nothing to choose */
             if (pad & 0x4040) {
                 if (m->partFrame == 2) {
                     f_PlaySoundEffect(0x14, 0, 0);
                 } else if (m->partFrame == 3) {
+                    /* no hints yet */
                     if (U8_AT(m, 0x23) == 0) {
                         f_PlaySoundEffect(0x14, 0, 0);
                     } else {
@@ -9732,6 +9735,7 @@ s32 f_UpdatePauseMenu(void)
             } else if (pad & 0x8000) {
                 f_PlaySoundEffect(0x14, 0, 0);
             } else if (pad & 0x20) {
+                /* the next tab */
                 if (m->partFrame < 3) {
                     m->partFrame++;
                     f_InitializePauseMenuTabLayout(m);
@@ -9740,6 +9744,7 @@ s32 f_UpdatePauseMenu(void)
                     f_PlaySoundEffect(0x12, 0, 0);
                 }
             } else if (pad & 0x80) {
+                /* the one before */
                 if (m->partFrame != 0) {
                     m->partFrame--;
                     f_InitializePauseMenuTabLayout(m);
@@ -9749,7 +9754,7 @@ s32 f_UpdatePauseMenu(void)
                 }
             }
             break;
-        case 1:
+        case 1: /* inside a tab */
             if (g_ButtonsPressedThisFrame & PAD_TRIANGLE) {
                 m->flags = 2;
                 f_ClosePauseMenuPanel(m);
@@ -9774,6 +9779,7 @@ s32 f_UpdatePauseMenu(void)
     case 2:
         break;
     }
+    /* closed: apply what has been changed */
     if (m->flags == 2) {
         f_CommitPauseMenuItemChanges(m);
         return 1;
@@ -27307,6 +27313,7 @@ void f_UpdateTombaGroundMovementAnimation(Tomba *tomba, s32 blend)
     s16 x;
     s32 fr;
 
+    /* against something: pushing it */
     if (tomba->airState == 0 && tomba->unk60 != 0 && tomba->contactSide != 0 && !(tomba->directionInput & 2) && (tomba->contactSide & 1) == tomba->facing) {
         if (tomba->speed < 0) {
             x = -tomba->speed;
@@ -27321,6 +27328,7 @@ void f_UpdateTombaGroundMovementAnimation(Tomba *tomba, s32 blend)
             return;
         }
     }
+    /* braking */
     if (tomba->moveSide & 4) {
         anim = 0x6E;
         if (tomba->animation != anim) {
@@ -27331,6 +27339,7 @@ void f_UpdateTombaGroundMovementAnimation(Tomba *tomba, s32 blend)
         }
         return;
     }
+    /* on a slope of kind 5, looking down */
     if ((tomba->directionInput & 2) && (tomba->groundFlags & 0xF00) == 0x500) {
         if (tomba->dashing != 0) {
             anim = 0x11;
@@ -27338,6 +27347,7 @@ void f_UpdateTombaGroundMovementAnimation(Tomba *tomba, s32 blend)
             anim = 2;
         }
     } else {
+        /* from the speed: walk, trot, run; each trousers have their own */
         if (tomba->speed < 0) {
             x = -tomba->speed;
         } else {
@@ -27359,6 +27369,7 @@ void f_UpdateTombaGroundMovementAnimation(Tomba *tomba, s32 blend)
     if (tomba->animation == (u8)anim) {
         return;
     }
+    /* after braking, the movement without its first part */
     if (tomba->animation == 0x6E) {
         switch (anim) {
         case 4:
@@ -27374,6 +27385,7 @@ void f_UpdateTombaGroundMovementAnimation(Tomba *tomba, s32 blend)
         f_StartActorSkeletalAnimation(tomba, D_80017FE8, anim);
         tomba->animation = anim;
     } else if (blend == 0) {
+        /* from the dash, only when a foot is on the ground */
         if (tomba->animation == 0x10) {
             if (anim != 0x10) {
                 if (!(U16_AT(tomba->sequence, 6) & 0x4000)) {
@@ -27385,6 +27397,7 @@ void f_UpdateTombaGroundMovementAnimation(Tomba *tomba, s32 blend)
             }
             tomba->animation = anim;
         } else {
+            /* to the dash at once; otherwise go on from the same foot */
             if (anim == 0x10) {
                 fr = 1;
                 x = 2;
@@ -31857,7 +31870,7 @@ void f_UpdateTombaClingAttackAction(Tomba *tomba)
     s32 r;
 
     switch (tomba->step) {
-    case 0:
+    case 0: /* start: from 0x175, a charged attack or an ordinary one */
         tomba->unkBF = 0;
         tomba->mirrored = 0;
         f_ResetTombaControlState(tomba);
@@ -31868,6 +31881,7 @@ void f_UpdateTombaClingAttackAction(Tomba *tomba)
             f_SetTombaWeaponAnimation(tomba, 1, 1);
             func_80054B34(tomba, 1, tomba->unk160);
             tomba->step = 2;
+            /* stop at once when something takes him off */
             if (C3B0((u8 *)tomba)) {
                 tomba->supportState = 0;
             }
@@ -31881,6 +31895,7 @@ void f_UpdateTombaClingAttackAction(Tomba *tomba)
             tomba->supportState = 0;
             break;
         }
+        /* jump off */
         if (f_CanStartTombaJumpFromInput(tomba)) {
             tomba->facing = 1 - tomba->facing;
             f_UpdateTombaModelOrientationFromFacing(tomba);
@@ -31891,7 +31906,7 @@ void f_UpdateTombaClingAttackAction(Tomba *tomba)
             f_ClearTombaInteractionState(tomba);
         }
         break;
-    case 1:
+    case 1: /* the attack */
         m = f_AdvanceActorSkeletalAnimation(tomba);
         if (C3B0((u8 *)tomba)) {
             tomba->supportState = 0;
@@ -31910,13 +31925,16 @@ void f_UpdateTombaClingAttackAction(Tomba *tomba)
         if (m == 0) {
             break;
         }
+        /* the button again? */
         if (f_IsTombaAttackAnimationDone(tomba)) {
             break;
         }
         r = f_PollTombaAttackButton(tomba, 0);
+        /* held: charge */
         if (r == 2) {
             tomba->supportState = r;
             f_SetTombaWeaponAnimation(tomba, 1, 1);
+            /* no: back to clinging */
             tomba->step++;
             break;
         }
@@ -31925,7 +31943,7 @@ void f_UpdateTombaClingAttackAction(Tomba *tomba)
         tomba->subStep = 0;
         tomba->supportState = 0;
         break;
-    case 2:
+    case 2: /* charging: he can still aim */
         f_ReadTombaDirectionalInput(tomba, 0);
         tomba->directionInput = D_800A46C4[tomba->facing * 16 + tomba->directionInput];
         func_80054B34(tomba, 1, tomba->unk160);
@@ -31949,7 +31967,7 @@ void f_UpdateTombaClingAttackAction(Tomba *tomba)
         case 2:
             f_AdvanceActorSkeletalAnimation(tomba);
             break;
-        case 0:
+        case 0: /* the button is free: attack */
             tomba->unkBF = 0;
             tomba->supportState = 3;
             f_SetTombaWeaponAnimation(tomba, 0, 8);
@@ -31957,7 +31975,7 @@ void f_UpdateTombaClingAttackAction(Tomba *tomba)
             tomba->mirrored = 0;
             tomba->step = 1;
             break;
-        case -1:
+        case -1: /* not possible any more */
             tomba->subState = 4;
             tomba->step = 0;
             tomba->subStep = 0;
@@ -32739,7 +32757,7 @@ void f_UpdateTombaDownwardDirectionalPlaneAction(Tomba *tomba)
     s16 v;
 
     switch (tomba->step) {
-    case 0:
+    case 0: /* stand at the crossing */
         tomba->unk61 = 0x30;
         f_ResetTombaControlState(tomba);
         ((Pos_E8FC *)tomba)->x = D_1F800188;
@@ -32747,7 +32765,7 @@ void f_UpdateTombaDownwardDirectionalPlaneAction(Tomba *tomba)
         f_SetTombaAnimationIfChanged(tomba, 2, 4);
         tomba->step++;
         D_1F800194 = D_1F80018C_u16 & 0xFFF;
-    case 1:
+    case 1: /* turn to the new direction */
     case 3:
         t = D_1F800194 & 0xFFF;
         v = f_StepWrappedAngleToward(t, tomba->rotY, 0x100);
@@ -32759,7 +32777,7 @@ void f_UpdateTombaDownwardDirectionalPlaneAction(Tomba *tomba)
         tomba->y += 8;
         f_UpdateTombaLostGroundSupportMotion(tomba, 1);
         break;
-    case 2:
+    case 2: /* the player chooses: down again, or along this plane */
         f_ReadTombaDirectionalInput(tomba, 0);
         if (f_TryStartTombaDirectionalPlaneAction(tomba) != 2) {
             tomba->unk61 = 0;
@@ -32772,6 +32790,7 @@ void f_UpdateTombaDownwardDirectionalPlaneAction(Tomba *tomba)
                 D_1F800194 = tomba->planeYaw;
             }
         } else {
+            /* down */
             D_800BF840 = 0x81;
             tomba->unk61 = 0x31;
             tomba->step = 5;
@@ -32783,7 +32802,7 @@ void f_UpdateTombaDownwardDirectionalPlaneAction(Tomba *tomba)
         tomba->y += 8;
         f_UpdateTombaLostGroundSupportMotion(tomba, 1);
         break;
-    case 4:
+    case 4: /* the end: back to walking */
         tomba->unk61 = 0;
         tomba->subState = 0;
         tomba->step = 0;
@@ -32793,7 +32812,7 @@ void f_UpdateTombaDownwardDirectionalPlaneAction(Tomba *tomba)
         tomba->y += 8;
         f_UpdateTombaLostGroundSupportMotion(tomba, 1);
         break;
-    case 5:
+    case 5: /* the jump down */
         tomba->zone = 0;
         g_TombaZone = 0;
         tomba->rotZ = 0;
@@ -32803,7 +32822,7 @@ void f_UpdateTombaDownwardDirectionalPlaneAction(Tomba *tomba)
         tomba->onGround = 0;
         tomba->speed = 0xA00;
         tomba->step++;
-    case 6:
+    case 6: /* in the air */
         f_AdvanceActorSkeletalAnimation(tomba);
         f_AdvanceTombaAlongMovementVector(tomba, 1);
         f_UpdateTombaMovementOrientation(tomba);
@@ -32811,6 +32830,7 @@ void f_UpdateTombaDownwardDirectionalPlaneAction(Tomba *tomba)
         if (tomba->airState == 2) {
             f_SetTombaAnimationIfChanged(tomba, 0x64, 6);
         }
+        /* on the ground */
         if (tomba->onGround != 0) {
             f_SetTombaAnimationIfChanged(tomba, 0x17, 1);
             tomba->speed = 0;
@@ -32818,7 +32838,7 @@ void f_UpdateTombaDownwardDirectionalPlaneAction(Tomba *tomba)
             tomba->step++;
         }
         break;
-    case 7:
+    case 7: /* the landing; a jump, or the pad, cuts it short */
         if (f_IsJumpButtonPressed() != 0) {
             tomba->unk61 = 0;
             tomba->subState = 2;
@@ -37985,6 +38005,8 @@ void func_80068610(Actor *actor, void *arg1) {
 extern u8 D_800A49E0[];
 extern s16 D_800E7EFA;
 extern s16 D_800E7EFC;
+/* One of several things that come down from above Tomba and then turn around him, up and down, each one with
+ * its own speed and size from D_800A49E0. */
 void func_80068698(Actor *actor)
 {
     u8 *p = (u8 *)&actor->unk60;
@@ -37992,6 +38014,7 @@ void func_80068698(Actor *actor)
 
     switch (st) {
     case 0: {
+        /* set up from the table */
         u8 *t;
         s32 ang;
 
@@ -38015,12 +38038,13 @@ void func_80068698(Actor *actor)
         actor->active = st;
         func_80068610(actor, p);
         switch (actor->subState) {
-        case 0:
+        case 0: /* fall, first faster and faster */
             U16_AT(p, 2)++;
             if (S16_AT(p, 2) >= 9) {
                 S16_AT(p, 2) = 8;
             }
             actor->x += U16_AT(p, 2);
+            /* near him: slow down */
             if (actor->x > (s16)g_TombaY - 0x8C) {
                 U16_AT(p, 8)--;
                 if (S16_AT(p, 8) == 0) {
@@ -38032,7 +38056,7 @@ void func_80068698(Actor *actor)
                 actor->xFrac += U16_AT(p, 0);
                 actor->yFrac += U16_AT(p, 4);
             }
-        case 1:
+        case 1: /* around him */
             if (S16_AT(p, 2) >= 0) {
                 s32 az = actor->yFrac;
                 s32 ez = g_TombaZ_s8Array;
@@ -38048,6 +38072,7 @@ void func_80068698(Actor *actor)
                 s32 cc;
                 s32 ss;
 
+                /* its distance to him, never more than there is room for */
                 if (lim < 0x96) {
                     if (dist < 0x96) {
                         dist += 2;
@@ -38062,6 +38087,7 @@ void func_80068698(Actor *actor)
                     }
                 }
                 U16_AT(p, 0x10) += 8;
+                /* the turn gets faster until its own speed */
                 if (S16_AT(p, 0xC) < S16_AT(p, 0x10)) {
                     S16_AT(p, 0x10) = U16_AT(p, 0xC);
                 }
@@ -38074,6 +38100,7 @@ void func_80068698(Actor *actor)
                 s32 y;
 
                 actor->velY += 0x40;
+                /* every other one goes lower */
                 if (actor->zone & 1) {
                     y = U16_AT(p, 0x12) - D_800E7EFC * 2;
                 } else {
@@ -41317,7 +41344,7 @@ void f_UpdateCameraController(void)
         c[0] = 1;
         func_8006EA7C(c);
         break;
-    case 1:
+    case 1: /* the mode has just changed */
         if (c[1] != 0) {
             if (c[1] != c[0]) {
                 break;
@@ -41328,8 +41355,9 @@ void f_UpdateCameraController(void)
             c[3] = 0;
         }
         c[0x66] = 0;
+        /* the camera's way of moving */
         switch (c[0x64] & 0x3F) {
-        case 0:
+        case 0: /* follow Tomba; three areas have their own way, and 0x80 leaves it to the area */
             switch (g_GameState.area) {
             case 2:
                 func_80115F58(c);
@@ -41349,7 +41377,7 @@ void f_UpdateCameraController(void)
                 break;
             }
             break;
-        case 1:
+        case 1: /* go to a fixed point */
             switch (g_GameState.area) {
             case 2:
                 func_80116918(c);
@@ -41365,7 +41393,7 @@ void f_UpdateCameraController(void)
                 break;
             }
             break;
-        case 2:
+        case 2: /* other ways to reach the point at + 0x38 */
             f_MoveCameraPositionAndRebuildView(c, c + 0x38);
             break;
         case 3:
@@ -41374,7 +41402,7 @@ void f_UpdateCameraController(void)
         case 4:
             func_8006E2FC(c, c + 0x38);
             break;
-        case 5:
+        case 5: /* at once on Tomba */
             f_SnapCameraPositionAndRebuildView(c, g_Tomba_x);
             break;
         case 6:
@@ -41384,14 +41412,14 @@ void f_UpdateCameraController(void)
         case 8:
             f_ApproachCameraPositionAndRebuildView(c, c + 0x38);
             break;
-        case 9:
+        case 9: /* the opening */
             func_8018B924(c);
             break;
         case 10:
             func_8010D89C(c);
             break;
         case 11:
-        case 12:
+        case 12: /* back to following him */
             c[0x64] = 0;
             c[2] = 0;
             c[3] = 0;
@@ -46429,6 +46457,7 @@ void func_80079014(u32 *src, s32 idx)
     u32 *ot2;
     u32 *ot3;
 
+    /* the first one */
     p = g_UiPrimitiveCursor;
     __asm__ volatile("");
 
@@ -46466,6 +46495,7 @@ void func_80079014(u32 *src, s32 idx)
     *p++ = 0x01000000;
     __asm__ volatile("");
     ot2 = g_RenderOrderingTables + idx;
+    /* the second one */
     __asm__ volatile("");
     *p = *ot2 | 0x10000000;
     __asm__ volatile("");
@@ -46494,6 +46524,7 @@ void func_80079014(u32 *src, s32 idx)
     *p++ = 0x01000000;
     __asm__ volatile("");
     ot3 = g_RenderOrderingTables + idx;
+    /* the third one: only half of it comes from src, the rest is empty */
     __asm__ volatile("");
     *p = *ot3 | 0x10000000;
     __asm__ volatile("");

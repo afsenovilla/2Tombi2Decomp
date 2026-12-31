@@ -427,7 +427,7 @@ void f_UpdateTombaWisdomTowerRockAction(Tomba *tomba)
     s16 k;
 
     switch (tomba->step) {
-    case 0:
+    case 0: /* on top of the rock: the way it starts to roll */
         tomba->airState = 0;
         tomba->supportState = 0;
         f_ClearTombaInteractionState(tomba);
@@ -438,6 +438,7 @@ void f_UpdateTombaWisdomTowerRockAction(Tomba *tomba)
         tomba->y += 8;
         f_ResolveTombaGroundTerrainContact(tomba);
         tomba->onGround = 0;
+        /* the player chose no side: the way he was moving, or he faces */
         if (tomba->targetYaw == 0) {
             if (tomba->speed == 0) {
                 if (tomba->facing != 0) {
@@ -451,10 +452,12 @@ void f_UpdateTombaWisdomTowerRockAction(Tomba *tomba)
                 tomba->speed -= 0x200;
             }
         } else if (tomba->targetYaw > 0) {
+            /* the side he chose */
             tomba->speed = 0x1400;
         } else {
             tomba->speed = -0x1400;
         }
+        /* the angle he walks at on top of it */
         if (tomba->facing == 0) {
             tomba->supportX = 0x40;
             tomba->supportY = 0x40;
@@ -467,20 +470,23 @@ void f_UpdateTombaWisdomTowerRockAction(Tomba *tomba)
         tomba->directionInput = c;
         tomba->moveSide = c; }
         tomba->step++;
-    case 1:
+    case 1: /* rolling */
         if (tomba->timer++ >= 0xC) {
             tomba->timer = 0;
         }
         f_AdvanceTombaAlongMovementVector(tomba, 0);
         f_UpdateTombaMovementOrientation(tomba);
         f_AdvanceActorSkeletalAnimation(tomba);
+        /* kept on the ground, more strongly when it is fast */
         tomba->y += 8;
         POS_Y(tomba) += (__builtin_abs(tomba->speed) / 2) << 8;
         f_ResolveTombaGroundTerrainContact(tomba);
         f_UpdateTombaLostGroundSupportMotion(tomba, 1);
+        /* faster or slower with the pad */
         tomba->speed += tomba->targetYaw >> 1;
         { s32 t = (tomba->speed >> 15) & 1;
         k = 0x7C0;
+        /* the way has changed: turn round on it, a little each frame */
         if (tomba->facing != t) {
             s16 v;
             tomba->unk177 |= 1;
@@ -499,6 +505,7 @@ void f_UpdateTombaWisdomTowerRockAction(Tomba *tomba)
                 tomba->supportY = v;
             }
         } }
+        /* the highest speed */
         if (tomba->speed > 0x4000) {
             tomba->speed = 0x4000;
         } else if (tomba->speed < -0x4000) {
@@ -506,6 +513,7 @@ void f_UpdateTombaWisdomTowerRockAction(Tomba *tomba)
         }
         if (tomba->onGround != 0) {
             tomba->contactAction = 0;
+            /* jump off */
             if (f_IsJumpButtonPressed() != 0) {
                 tomba->subState = 2;
                 tomba->step = 0;
@@ -513,6 +521,7 @@ void f_UpdateTombaWisdomTowerRockAction(Tomba *tomba)
             } else if (f_TryStartTombaContactAction(tomba) == 0 || tomba->speed == 0) {
                 s32 x = tomba->speed;
                 s32 t = __builtin_abs(x);
+                /* no longer on the rock: slowly he just walks, fast he falls */
                 if (t < 0x1500) {
                     tomba->step = 4;
                     tomba->subStep = 0;
@@ -537,7 +546,7 @@ void f_UpdateTombaWisdomTowerRockAction(Tomba *tomba)
             f_DetachTombaFromSupport(tomba, 0);
         }
         break;
-    case 2:
+    case 2: /* the fall */
         if ((tomba->speed += 0xE0) >= 0) {
             tomba->speed = 0;
         }
@@ -556,6 +565,7 @@ void f_UpdateTombaWisdomTowerRockAction(Tomba *tomba)
                 tomba->subStep = 1;
             }
             f_ResolveTombaGroundTerrainContact(tomba);
+            /* on the ground */
             if (tomba->onGround != 0) {
                 f_PlayTombaTerrainContactSound(tomba);
                 if (tomba->unk144 < 2) {
@@ -567,7 +577,7 @@ void f_UpdateTombaWisdomTowerRockAction(Tomba *tomba)
             }
         }
         break;
-    case 3:
+    case 3: /* stands up */
         if (f_AdvanceActorSkeletalAnimation(tomba) != 2) {
             tomba->contactAction = 0;
             tomba->subState = 0;
@@ -575,7 +585,7 @@ void f_UpdateTombaWisdomTowerRockAction(Tomba *tomba)
             tomba->subStep = 0;
         }
         break;
-    case 4:
+    case 4: /* off the rock: he runs on until he stops */
         f_AdvanceTombaAlongMovementVector(tomba, 0);
         f_UpdateTombaMovementOrientation(tomba);
         f_AdvanceActorSkeletalAnimation(tomba);
@@ -600,12 +610,14 @@ void f_UpdateTombaWisdomTowerRockAction(Tomba *tomba)
         }
         f_UpdateTombaLostGroundSupportMotion(tomba, 0);
         if (tomba->onGround != 0) {
+            /* jump */
             if (f_IsJumpButtonPressed() != 0) {
                 tomba->contactAction = 0;
                 tomba->subState = 2;
                 tomba->step = 0;
                 tomba->subStep = 0;
             } else {
+                /* nearly stopped: the end, or back on a rock */
                 if (__builtin_abs(tomba->speed) < 0xA00) {
                     if (f_TryStartTombaContactAction(tomba) == 0) {
                         tomba->contactAction = 0;
@@ -1483,6 +1495,7 @@ u32 *f_DrawPackedColorGt4Batch(u32 *f, u32 *ot, s32 n)
     s32 b, a, v, e;
     u32 *o;
 
+    /* one face: project three corners, its colours are 4 bits a channel packed in two words */
     while (n-- != 0) {
         T2_ldv3p(f);
         c = f[0];
@@ -1491,10 +1504,12 @@ u32 *f_DrawPackedColorGt4Batch(u32 *f, u32 *ot, s32 n)
         p->rgb1 = (c << 4) & 0xF0F0F0;
         c = f[1];
         T2_stflg(flg);
+        /* behind the camera */
         if (*flg >= 0) {
             T2_nclip();
             p->uv0 = f[2];
             T2_stopz(flg);
+            /* turned away from it; otherwise the fourth corner */
             if (*flg > 0) {
                 T2_stsxy3_gt4(p);
                 T2_ldv1p(f);
@@ -1505,10 +1520,12 @@ u32 *f_DrawPackedColorGt4Batch(u32 *f, u32 *ot, s32 n)
                 T2_stflg(flg);
                 if (*flg >= 0) {
                     T2_stsxy(&p->x3);
+                    /* outside the 320 x 240 screen */
                     if ((p->x0 < 320 || p->x1 < 320 || p->x2 < 320 || p->x3 < 320) &&
                         (p->y0 < 240 || p->y1 < 240 || p->y2 < 240 || p->y3 < 240)) {
                         p->uv1 = f[3];
                         mode = c >> 24;
+                        /* the depth: 1 = its furthest corner, 2 = the nearest, 0 = the average */
                         if (mode != 0) {
                             T2_stsz0(&sz[0]);
                             T2_stsz1(&sz[1]);
@@ -1556,6 +1573,7 @@ u32 *f_DrawPackedColorGt4Batch(u32 *f, u32 *ot, s32 n)
                                     *otz = -1;
                                 }
                             } while (0);
+                            /* link it into the drawing list at that depth */
                             if (*otz >= 0) {
                                 do {
                                     o = ot + *otz;

@@ -244,7 +244,7 @@ void f_UpdateEndingArea1CameraSequence(u8 *a)
     switch (a[2]) {
     case 0:
         switch (a[3]) {
-        case 0:
+        case 0: /* the first point of view for a while */
             a[0x64] |= 0x80;
             D_800BFA55 = 0;
             S16_AT(a, 0x6A) = 0;
@@ -260,13 +260,14 @@ void f_UpdateEndingArea1CameraSequence(u8 *a)
                 D_800BFA55 = 1;
             }
             break;
-        case 2:
+        case 2: /* the first path of the camera: one point each frame */
             f_SetCameraTransform(a, &D_80113D08[S16_AT(a, 0x6A)++]);
             a[3]++;
             break;
         case 3:
             t = D_80113D08;
             m = -1;
+            /* a point with k = 0 ends it */
             if (S16_AT(a, 0x6A) != m) {
                 f_SetCameraTransform(a, &t[S16_AT(a, 0x6A)]);
                 S16_AT(a, 0x6A)++;
@@ -274,12 +275,13 @@ void f_UpdateEndingArea1CameraSequence(u8 *a)
                     S16_AT(a, 0x6A) = m;
                 }
             }
+            /* fade out */
             if (S16_AT(a, 0x6A) == m) {
                 a[3]++;
                 g_InteriorTransitionGate = 2;
             }
             break;
-        case 4:
+        case 4: /* in the dark, go to the second path */
             if (g_InteriorTransitionGate == 0) {
                 D_800BFA55 = 4;
                 a[3] = 0;
@@ -291,6 +293,7 @@ void f_UpdateEndingArea1CameraSequence(u8 *a)
         }
         break;
     case 1:
+        /* fade in */
         switch (a[3]) {
         case 0:
             g_InteriorTransitionGate = 1;
@@ -303,7 +306,7 @@ void f_UpdateEndingArea1CameraSequence(u8 *a)
                 D_800BFA55 = 5;
             }
             break;
-        case 2:
+        case 2: /* the second path */
             t2 = D_801131BC;
             m2 = -1;
             if (S16_AT(a, 0x6A) != m2) {
@@ -313,6 +316,7 @@ void f_UpdateEndingArea1CameraSequence(u8 *a)
                     S16_AT(a, 0x6A) = m2;
                 }
             }
+            /* before it ends, on to the next area */
             if (S16_AT(a, 0x6A) >= 0xDD) {
                 a[3] = 0;
                 a[2]++;
@@ -322,7 +326,7 @@ void f_UpdateEndingArea1CameraSequence(u8 *a)
                 S16_AT(g, 0x32) = 0x1502;
             }
             break;
-        case 3:
+        case 3: /* never reached: the area changes first */
             t2 = D_801131BC;
             m2 = -1;
             if (S16_AT(a, 0x6A) != m2) {
@@ -497,7 +501,7 @@ void f_UpdateEndingArea5MysteryCameraSequence(u8 *a)
     CamEnt *e;
 
     switch (a[2]) {
-    case 0:
+    case 0: /* the first point of view, and the voice */
         e = D_80114F68;
         D_800BFA55 = 0;
         S16_AT(a, 0x6A) = 6;
@@ -507,13 +511,13 @@ void f_UpdateEndingArea5MysteryCameraSequence(u8 *a)
         f_PlayOrStopVoiceLine(0xD);
         S16_AT(a, 0x68) = 0x3C;
         break;
-    case 1:
+    case 1: /* when the voice ends, the talk begins */
         if (!(g_StreamedAudioStatusFlags & 0x80) || --S16_AT(a, 0x68) == 0) {
             D_800BF9EB = 1;
             a[2]++;
         }
         break;
-    case 2:
+    case 2: /* the points of view the talk asks for */
         if (D_800BFA57 == 1) {
             f_SetCameraTransform(a, &D_80114F68[S16_AT(a, 0x6A)++]);
             a[2]++;
@@ -526,7 +530,7 @@ void f_UpdateEndingArea5MysteryCameraSequence(u8 *a)
             a[2]++;
         }
         break;
-    case 4:
+    case 4: /* then around him: from where the camera is, its angle and distance to him */
         if (--S16_AT(a, 0x68) == 0) {
             a[2]++;
             f_SetCameraTransform(a, &D_80114F68[S16_AT(a, 0x6A)++]);
@@ -544,7 +548,7 @@ void f_UpdateEndingArea5MysteryCameraSequence(u8 *a)
             S16_AT(a, 0x78) = 0;
         }
         break;
-    case 5:
+    case 5: /* one step of the turn */
         t = D_1F80024C;
         {
             s32 m = rcos(S16_AT(a, 0x52)) * S32_AT(a, 0x58);
@@ -558,6 +562,7 @@ void f_UpdateEndingArea5MysteryCameraSequence(u8 *a)
         S16_AT(cam, 2) = x;
         S16_AT(cam, 0xA) = z;
         x = 0;
+        /* the turn gets faster, then slower at the end */
         if (S16_AT(a, 0x52) > 0x80) {
             if (++S16_AT(a, 0x78) > 0x10) {
                 S16_AT(a, 0x78) = 0x10;
@@ -567,6 +572,7 @@ void f_UpdateEndingArea5MysteryCameraSequence(u8 *a)
                 S16_AT(a, 0x78) = 4;
             }
             S16_AT(a, 0x3E) -= 4;
+            /* lower the camera to its last height */
             if (S16_AT(a, 0x3E) < S16_AT(t, 0x32) - 0xC8) {
                 S16_AT(a, 0x3E) = U16_AT(t, 0x32) - 0xC8;
                 x = 1;
@@ -578,6 +584,7 @@ void f_UpdateEndingArea5MysteryCameraSequence(u8 *a)
             }
         }
         S32_AT(a, 0x58) -= S16_AT(a, 0x78);
+        /* nearer */
         if (S32_AT(a, 0x58) < 0x320) {
             S32_AT(a, 0x58) = 0x320;
         }
@@ -585,12 +592,13 @@ void f_UpdateEndingArea5MysteryCameraSequence(u8 *a)
         if (S16_AT(a, 0x52) < 0) {
             S16_AT(a, 0x52) = 0;
         }
+        /* in its place: the scene can end */
         if (x == 3) {
             D_800BFA55 = 1;
             S16_AT(a, 0x68) = 0x96;
         }
         break;
-    case 6:
+    case 6: /* the end of the area */
         if (--S16_AT(a, 0x68) == 0) {
             a[2]++;
             g_SceneState[7] = 2;
@@ -890,6 +898,8 @@ typedef struct {
     u16 x3, y3;
     u32 uv3;
 } T2PolyGT4;
+/* As f_DrawPackedColorGt4Batch of the other areas; here kind 2 also sorts by the furthest corner, 100
+ * further back. */
 u32 *func_8010AD40(u32 *f, u32 *ot, s32 n)
 {
     s32 sz[8];
@@ -902,6 +912,7 @@ u32 *func_8010AD40(u32 *f, u32 *ot, s32 n)
     s32 b, a, v, e;
     u32 *o;
 
+    /* one face: project three corners, its colours are 4 bits a channel packed in two words */
     while (n-- != 0) {
         T2_ldv3p(f);
         w = f[0];
@@ -910,10 +921,12 @@ u32 *func_8010AD40(u32 *f, u32 *ot, s32 n)
         p->rgb1 = (w << 4) & 0xF0F0F0;
         c = f[1];
         T2_stflg(flg);
+        /* behind the camera */
         if (*flg >= 0) {
             T2_nclip();
             p->uv0 = f[2];
             T2_stopz(flg);
+            /* turned away from it; otherwise the fourth corner */
             if (*flg > 0) {
                 T2_stsxy3_gt4(p);
                 T2_ldv1p(f);
@@ -924,9 +937,11 @@ u32 *func_8010AD40(u32 *f, u32 *ot, s32 n)
                 T2_stflg(flg);
                 if (*flg >= 0) {
                     T2_stsxy(&p->x3);
+                    /* outside the 320 x 240 screen */
                     if ((p->x0 < 320 || p->x1 < 320 || p->x2 < 320 || p->x3 < 320) &&
                     (p->y0 < 240 || p->y1 < 240 || p->y2 < 240 || p->y3 < 240)) {
                         mode = (c >> 24) & 3;
+                        /* the depth */
                         switch (mode) {
                         case 1:
                             T2_stsz0(&sz[0]);
@@ -980,6 +995,7 @@ u32 *func_8010AD40(u32 *f, u32 *ot, s32 n)
                         if ((u32)(*otz - 4) >= 0x7FC) {
                             *otz = -1;
                         }
+                        /* link it into the drawing list at that depth */
                         if (*otz >= 0) {
                             v = f[4];
                             p->uv2 = v;
@@ -1517,6 +1533,8 @@ extern T2PolyGT4 *g_UiPrimitiveCursor_T2PolyGT4Ptr;
 extern s32 D_1F800088;
 extern s32 D_8011587C[];
 extern s32 D_80115864[];
+/* Draws a small model whose picture has eight frames, side by side in the texture, and a flat effect with
+ * the same frame over it. */
 void func_8010C1D8(u8 *a)
 {
     T2SVec v[4];
@@ -1524,6 +1542,7 @@ void func_8010C1D8(u8 *a)
     T2SVec pos;
     s32 flg;
     s32 otz;
+    /* sh = the frame's place in the texture */
     T2PolyGT4 *p = g_UiPrimitiveCursor_T2PolyGT4Ptr;
     u8 *z = a + 0x60;
     s32 k = 8;
@@ -1535,6 +1554,7 @@ void func_8010C1D8(u8 *a)
     s32 t;
     u32 *ot;
 
+    /* its matrix: rotation, scale, position and the camera */
     if (D_800BFA55 < 4) {
         return;
     }
@@ -1557,6 +1577,8 @@ void func_8010C1D8(u8 *a)
     gte_SetRotMatrix(m);
     gte_SetTransMatrix(m);
     q = D_801154E0;
+    /* one face: corners from its bytes, eight times larger; the last face has the top bit of its second word
+     * set */
     do {
         w = S32_AT(q, 4);
         v[0].vx = (s8)q[0x1C] * k;
@@ -1574,6 +1596,7 @@ void func_8010C1D8(u8 *a)
         gte_ldv3(&v[0], &v[1], &v[2]);
         T2_rtpt4();
         gte_stflg(&flg);
+        /* behind the camera */
         if (flg >= 0) {
             gte_stsxy3_gt4(p);
             gte_ldv0(&v[3]);
@@ -1585,9 +1608,11 @@ void func_8010C1D8(u8 *a)
                 gte_stotz(&otz);
                 t = otz - 100;
                 otz = (t >> (t >> 10)) + ((t >> 10) << 9);
+                /* the depth, a little nearer than it is */
                 if ((u32)(otz - 4) >= 0x7FC) {
                     otz = -1;
                 }
+                /* the colours and the place in the texture */
                 if (otz >= 0) {
                     p->rgb0 = (S32_AT(q, 0xC) & 0xFFFFFF) | 0x3E000000;
                     p->uv0 = S32_AT(q, 0);
@@ -1620,6 +1645,7 @@ void func_8010C1D8(u8 *a)
         u8 *sc2 = (u8 *)0x1F800000;
         s32 n = (s8)(U16_AT(a, 0x40) >> 8);
 
+        /* the effect, its size from the distance */
         if (D_800BFA55 < 4) {
             return;
         }
@@ -1782,6 +1808,7 @@ s32 f_UpdateEndingIllustrationPanels(s32 kind)
     s32 k;
 
     f_DrawEndingIllustrationBackground();
+    /* the colours of each panel */
     switch (kind) {
     case 0:
         clA = 0x3F68;
@@ -1792,6 +1819,7 @@ s32 f_UpdateEndingIllustrationPanels(s32 kind)
         clB = 0x3FA8;
         break;
     }
+    /* comes in, then goes slowly */
     if (D_8011A6D0 == 0) {
         D_8011A6CC += 6;
         if (D_8011A6CC >= 0x100) {
@@ -1801,16 +1829,19 @@ s32 f_UpdateEndingIllustrationPanels(s32 kind)
         D_8011A6CC -= 4;
     }
     D_8011A6C4 = D_8011A6C8 * 2 - 0x5A;
+    /* how much of the second look is seen */
     if (D_8011A6C4 >= 0x100) {
         D_8011A6C4 = 0xFF;
     } else if (D_8011A6C4 < 0) {
         D_8011A6C4 = 0;
     }
+    /* long enough */
     if (D_8011A6C8++ >= 0xE6) {
         ret = 1;
     } else {
         ret = 0;
     }
+    /* each panel is drawn twice, one look over the other */
     for (j = 0; j < 2; j++) {
         if (j == 0) {
             c = D_8011A6C4 >> 1;
@@ -1818,6 +1849,7 @@ s32 f_UpdateEndingIllustrationPanels(s32 kind)
             c = (0x100 - D_8011A6C4) >> 1;
         }
         col = (c << 16) | (c << 8) | c;
+        /* three pieces side by side */
         for (i = 0, t = 0, x = 0; i < 3; t += 0x40, x += 0x80, i++) {
             p = g_UiPrimitiveCursor;
             *(s32 *)(p + 4) = col;
@@ -1829,6 +1861,7 @@ s32 f_UpdateEndingIllustrationPanels(s32 kind)
             } else {
                 ((Sprt_E030 *)p)->clut = clA;
             }
+            /* the second panel is 320 wide from the middle of its first piece */
             if (kind == 1) {
                 if (i == 0) {
                     ((Sprt_E030 *)p)->u0 = 0x40;
@@ -1851,6 +1884,7 @@ s32 f_UpdateEndingIllustrationPanels(s32 kind)
             AddPrim(g_RenderOrderingTables + 0x10, p);
             p += sizeof(Sprt_E030);
             g_UiPrimitiveCursor = p;
+            /* and its place in video memory */
             if (kind == 1) {
                 tx = t + 0x2C0;
             } else {
@@ -1863,6 +1897,7 @@ s32 f_UpdateEndingIllustrationPanels(s32 kind)
             g_UiPrimitiveCursor = p;
         }
     }
+    /* set the mask bit again */
     do {
     q = g_UiPrimitiveCursor;
     SetDrawStp(q, 1);
@@ -3040,6 +3075,8 @@ static inline s16 *at(s16 *t, Actor *actor)
 {
     return &t[actor->timer2 * 3];
 }
+/* The one who carries Tomba in the first scene of the ending, along a path from a table; in area 5 it only
+ * stands there. */
 void func_8010F56C(Actor *actor)
 {
     u8 *g;
@@ -3049,6 +3086,7 @@ void func_8010F56C(Actor *actor)
     switch (actor->state) {
     case 0:
         g = g_FileTable_u8Array_2;
+        /* its model */
         if (f_InitializeMultiPartActorModel(actor, 0x12, *(s32 *)(g + 0x14), D_800A43E8) != 0) {
             break;
         }
@@ -3058,6 +3096,7 @@ void func_8010F56C(Actor *actor)
         S16_AT(actor, 0x84) = 0x88;
         S16_AT(actor, 0x86) = 0x110;
         actor->state++;
+        /* what it does in each area */
         switch (g_AreaSection) {
         case 1:
             actor->timer2 = 0;
@@ -3076,6 +3115,7 @@ void func_8010F56C(Actor *actor)
         }
         break;
     case 1:
+        /* the view is covered: only drawn */
         if (D_800BF841 != 0) {
             actor->active = 1;
             f_QueueClass2Or9ActorForRender(actor);
@@ -3084,6 +3124,7 @@ void func_8010F56C(Actor *actor)
         f_AdvanceActorAnimationAndStoreCompletion(actor);
         switch (g_AreaSection) {
         case 1:
+            /* each step waits for the scene (D_800BFA55) */
             switch (actor->subState) {
             case 0:
                 if (D_800BFA55 != 1) {
@@ -3092,14 +3133,14 @@ void func_8010F56C(Actor *actor)
                 actor->subState++;
                 follow(actor, D_801164B0, 0x17C);
                 break;
-            case 1:
+            case 1: /* the first path */
                 follow(actor, D_801164B0, 0x17C);
                 if (D_800BFA55 == 4) {
                     actor->timer2 = 0;
                     actor->subState++;
                 }
                 break;
-            case 2:
+            case 2: /* the start of the second one */
                 p = D_80116D98;
                 actor->x = p[0];
                 S16_AT(actor, 0x32) = p[1];
@@ -3112,7 +3153,7 @@ void func_8010F56C(Actor *actor)
                     actor->subState++;
                 }
                 break;
-            case 4:
+            case 4: /* the second path, looking where it goes */
                 p_f = at(D_80116D98, actor);
                 S16_AT(actor, 0x56) = f_CalculateYawFromPositionToPoint(POS(actor), p_f[0], p_f[2]);
                 if (actor->timer2 >= 0xDD) {
@@ -3129,6 +3170,7 @@ void func_8010F56C(Actor *actor)
                 v[0] = -5;
                 v[1] = -0x6E;
                 v[2] = 0;
+                /* Tomba goes with it */
                 ApplyMatrix((u8 *)actor->matrix, v, o);
                 {
                 u8 *pl = g_Tomba_u8Array;
@@ -3676,6 +3718,8 @@ void func_80110A44(Actor *actor) {
 }
 
 #define M(p, o) MEMBER_AT(s16, p, o)
+/* The thing Tomba stands on in the last scene of the ending: it sways, shakes, leaves at full speed and in
+ * the end throws him off. */
 void func_80110BA0(u8 *a)
 {
     Tomba *tomba = g_Tomba_u8Array;
@@ -3684,7 +3728,7 @@ void func_80110BA0(u8 *a)
     s32 k;
 
     switch (a[5]) {
-    case 0:
+    case 0: /* remember where he stands on it */
         S16_AT(a, 0x4E) = 0;
         S16_AT(a, 0x50) = 0;
         S16_AT(a, 0x48) = 0;
@@ -3696,7 +3740,7 @@ void func_80110BA0(u8 *a)
         S16_AT(a, 0x62) = U16_AT(a, 0x32);
         S16_AT(a, 0x64) = U16_AT(a, 0x36);
         f_SetTombaAnimationIfChanged(tomba, 0xEE, 0);
-    case 1:
+    case 1: /* sway until the scene goes on (D_800BFA57) */
         if (D_800BFA57 >= 3) {
             S16_AT(a, 0x40) = 0x8C;
             a[5]++;
@@ -3711,7 +3755,7 @@ void func_80110BA0(u8 *a)
         S16_AT(a, 0x50) += 0x40;
         S32_AT(a, 0x30) += rsin(S16_AT(a, 0x50)) << 5;
         break;
-    case 3:
+    case 3: /* calm down */
         S16_AT(a, 0x4E) += 8;
         if (S16_AT(a, 0x4E) >= 0x100) {
             S16_AT(a, 0x40) = 0x3C;
@@ -3720,7 +3764,7 @@ void func_80110BA0(u8 *a)
             S32_AT(a, 0x30) += rsin(S16_AT(a, 0x50)) << 4;
         }
         break;
-    case 4:
+    case 4: /* shake at the place */
         if (--S16_AT(a, 0x40) == -1) {
             S16_AT(a, 0x48) = 0x3C00;
             a[5]++;
@@ -3729,7 +3773,7 @@ void func_80110BA0(u8 *a)
             S16_AT(a, 0x32) = U16_AT(a, 0x62) + (g_FrameCounter & 1) * 10;
         }
         break;
-    case 5:
+    case 5: /* leave */
         if (D_800BFA55 == 1) {
             S16_AT(a, 0x40) = 0x64;
             a[5]++;
@@ -3737,7 +3781,7 @@ void func_80110BA0(u8 *a)
         MEMBER_AT(s32, a, 0x2C) -= S16_AT(a, 0x48) << 8;
         S16_AT(a, 0x32) = U16_AT(a, 0x62) + (g_FrameCounter & 1) * 10;
         break;
-    case 6:
+    case 6: /* the last stretch */
         if (--S16_AT(a, 0x40) == -1) {
             S16_AT(a, 0x4A) = -0x3000;
             a[5]++;
@@ -3746,7 +3790,7 @@ void func_80110BA0(u8 *a)
             S16_AT(a, 0x32) = U16_AT(a, 0x62) + (g_FrameCounter & 1) * 10;
         }
         break;
-    case 7:
+    case 7: /* it tips over and falls */
         S16_AT(a, 0x58) += 0x80;
         S16_AT(a, 0x56) += 0x20;
         if (S16_AT(a, 0x58) > 0x500) {
@@ -3764,6 +3808,7 @@ void func_80110BA0(u8 *a)
     }
     S16_AT(S32_AT(a, 0xC4), 8) += U16_AT(a, 0x4E);
     S16_AT(S32_AT(a, 0xC8), 8) += U16_AT(a, 0x4E);
+    /* he goes with it */
     if (S16_AT(a, 0x58) <= 0x200) {
         g_ScratchVectorA.vx = tomba->unk4E;
         g_ScratchVectorA.vy = tomba->unk50;
@@ -3777,6 +3822,7 @@ void func_80110BA0(u8 *a)
         g_TombaY_s16 = M((u8 *)tomba, 0x32);
         g_TombaZ_s8Array = M((u8 *)tomba, 0x36);
     } else {
+        /* thrown off: he flies on his own */
         switch (a[6]) {
         case 0:
             a[6]++;

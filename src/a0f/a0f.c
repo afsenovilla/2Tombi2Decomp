@@ -5460,6 +5460,7 @@ u32 *f_DrawScrollingTextureGt3Batch(u32 *f, u32 *ot, s32 n)
     s32 b, e;
     u32 *o;
 
+    /* one face */
     while (n-- != 0) {
         T2_ldv3t(f);
         p->rgb0 = f[0];
@@ -5468,16 +5469,20 @@ u32 *f_DrawScrollingTextureGt3Batch(u32 *f, u32 *ot, s32 n)
         p->uv1 = f[3];
         c = f[1];
         T2_stflg(flg);
+        /* behind the camera */
         if (*flg >= 0) {
             T2_nclip();
             p->rgb1 = c & 0xF0F0F0;
             T2_stopz(flg);
+            /* turned away from it */
             if (*flg > 0) {
                 T2_stsxy3_gt3(p);
+                /* outside the 320 x 240 screen */
                 if ((p->x0 < 320 || p->x1 < 320 || p->x2 < 320) && (p->y0 < 240 || p->y1 < 240 || p->y2 < 240)) {
                     __asm__ volatile("nop");
                     p->rgb2 = (c << 4) & 0xF0F0F0;
                     mode = c >> 24;
+                    /* the depth: 1 = its furthest corner, 2 = the nearest, 0 = the average */
                     switch (mode & 3) {
                     case 1:
                         T2_stsz1(&sa[0]);
@@ -5527,6 +5532,7 @@ u32 *f_DrawScrollingTextureGt3Batch(u32 *f, u32 *ot, s32 n)
                     }
                     if (*otz >= 0) {
                         p->uv2 = ((u16 *)f)[17];
+                        /* move the texture */
                         if (mode & 4) {
                             ((u8 *)&p->uv0)[0] += D_8012092E;
                             ((u8 *)&p->uv1)[0] += D_8012092E;
@@ -5589,6 +5595,7 @@ u32 *f_DrawScrollingTextureGt4Batch(u32 *f, u32 *ot, s32 n)
     u32 *o;
     u32 c_f;
 
+    /* one face: project three corners */
     while (n-- != 0) {
         T2_ldv3p(f);
         c = f[0];
@@ -5597,10 +5604,12 @@ u32 *f_DrawScrollingTextureGt4Batch(u32 *f, u32 *ot, s32 n)
         p->rgb1 = (c << 4) & 0xF0F0F0;
         c_f = f[1];
         T2_stflg(flg);
+        /* behind the camera */
         if (*flg >= 0) {
             T2_nclip();
             p->uv0 = f[2];
             T2_stopz(flg);
+            /* turned away from it; otherwise the fourth corner */
             if (*flg > 0) {
                 T2_stsxy3_gt4(p);
                 T2_ldv1p(f);
@@ -5611,9 +5620,11 @@ u32 *f_DrawScrollingTextureGt4Batch(u32 *f, u32 *ot, s32 n)
                 T2_stflg(flg);
                 if (*flg >= 0) {
                     T2_stsxy(&p->x3);
+                    /* outside the 320 x 240 screen */
                     if ((p->x0 < 320 || p->x1 < 320 || p->x2 < 320 || p->x3 < 320) &&
                         (p->y0 < 240 || p->y1 < 240 || p->y2 < 240 || p->y3 < 240)) {
                         mode = c_f >> 24;
+                        /* the depth: 1 = its furthest corner, 2 = the nearest, 0 = the average */
                         switch (mode & 3) {
                         case 1:
                             T2_stsz0(&sa[0]);
@@ -5665,6 +5676,7 @@ u32 *f_DrawScrollingTextureGt4Batch(u32 *f, u32 *ot, s32 n)
                             v = f[4];
                             p->uv2 = v;
                             p->uv3 = (u32)v >> 16;
+                            /* move the texture */
                             if (mode & 4) {
                                 ((u8 *)&p->uv0)[0] += D_8012092E;
                                 ((u8 *)&p->uv1)[0] += D_8012092E;
@@ -5875,6 +5887,7 @@ u32 *f_DrawPackedColorGt4Batch(u32 *f, u32 *ot, s32 n)
     s32 b, a, v, e;
     u32 *o;
 
+    /* one face: project three corners, its colours are 4 bits a channel packed in two words */
     while (n-- != 0) {
         T2_ldv3p(f);
         c = f[0];
@@ -5883,10 +5896,12 @@ u32 *f_DrawPackedColorGt4Batch(u32 *f, u32 *ot, s32 n)
         p->rgb1 = (c << 4) & 0xF0F0F0;
         c = f[1];
         T2_stflg(flg);
+        /* behind the camera */
         if (*flg >= 0) {
             T2_nclip();
             p->uv0 = f[2];
             T2_stopz(flg);
+            /* turned away from it; otherwise the fourth corner */
             if (*flg > 0) {
                 T2_stsxy3_gt4(p);
                 T2_ldv1p(f);
@@ -5897,10 +5912,12 @@ u32 *f_DrawPackedColorGt4Batch(u32 *f, u32 *ot, s32 n)
                 T2_stflg(flg);
                 if (*flg >= 0) {
                     T2_stsxy(&p->x3);
+                    /* outside the 320 x 240 screen */
                     if ((p->x0 < 320 || p->x1 < 320 || p->x2 < 320 || p->x3 < 320) &&
                         (p->y0 < 240 || p->y1 < 240 || p->y2 < 240 || p->y3 < 240)) {
                         p->uv1 = f[3];
                         mode = c >> 24;
+                        /* the depth: 1 = its furthest corner, 2 = the nearest, 0 = the average */
                         if (mode != 0) {
                             T2_stsz0(&sz[0]);
                             T2_stsz1(&sz[1]);
@@ -5948,6 +5965,7 @@ u32 *f_DrawPackedColorGt4Batch(u32 *f, u32 *ot, s32 n)
                                     *otz = -1;
                                 }
                             } while (0);
+                            /* link it into the drawing list at that depth */
                             if (*otz >= 0) {
                                 do {
                                     o = ot + *otz;

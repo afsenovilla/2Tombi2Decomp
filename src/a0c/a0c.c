@@ -442,6 +442,7 @@ void func_8010A138(Actor *actor, Actor *other, u8 *c)
     s32 d;
     s32 g, lim;
 
+    /* is it between the ends of the bar? */
     if ((u16)(AS_U16(actor->x) - U16_AT(c, 0x2C) + 0x258) > 0x258) {
         return;
     }
@@ -459,6 +460,7 @@ void func_8010A138(Actor *actor, Actor *other, u8 *c)
     v = U16_AT(c, 0x30);
     d -= v;
     v = g + d;
+    /* half of the bar, along and up */
     if (lim < (u16)v) {
         return;
     }
@@ -477,6 +479,7 @@ void func_8010A138(Actor *actor, Actor *other, u8 *c)
     if ((s16)v < 0) {
         v = -v;
     }
+    /* the bar is level */
     if ((s16)v == 0) {
         s32 cy, py, r, e, w, f;
 
@@ -490,6 +493,7 @@ void func_8010A138(Actor *actor, Actor *other, u8 *c)
         if (actor->height + 0x80 < v) {
             return;
         }
+        /* 0x10 = a weapon; what counts as a hit depends on its kind */
         if (actor->contactSide == 0x10) {
             switch (actor->animation >> 1) {
             case 0:
@@ -515,6 +519,7 @@ void func_8010A138(Actor *actor, Actor *other, u8 *c)
             }
         }
     } else {
+        /* it is tilted: the height of the bar at this point */
         s16 t2 = dz;
         s32 q;
         s32 cy, r, e, w, f;
@@ -536,6 +541,7 @@ void func_8010A138(Actor *actor, Actor *other, u8 *c)
         if (actor->height + 0x80 < v) {
             return;
         }
+        /* the same test with that height */
         if (actor->contactSide == 0x10) {
             switch (actor->animation >> 1) {
             case 0:
@@ -560,9 +566,11 @@ void func_8010A138(Actor *actor, Actor *other, u8 *c)
     }
     v = (U16_AT(c, 0xC) >> 4) & 0xFF;
     dir = v;
+    /* the side of the bar that was hit */
     if (dz < 0) {
         dir = (v + 0x80) & 0xFF;
     }
+    /* the direction of the blow, from the kind of weapon */
     if (actor->animation & 8) {
         v = 0x40;
     } else {
@@ -574,11 +582,13 @@ void func_8010A138(Actor *actor, Actor *other, u8 *c)
     } else {
         sp = 0xA00;
     }
+    /* the bar turns that way */
     if ((u32)v < 0x80) {
         other->speed = sp;
     } else {
         other->speed = -sp;
     }
+    /* with 0x200 the weapon bounces */
     if (flag) {
         f_ApplyActiveColliderImpactResponse(actor, other, c, 0x200);
     } else {
@@ -4152,6 +4162,7 @@ void func_80111964(s32 *pts, s32 count, s32 *uvs, u8 *widths)
     D_1F800084_s32 = 0;
     D_1F800088 = 0;
     pp = pts;
+    /* one point; the last two bits of fl say whether this one and the one before can be drawn */
     do {
         do {
             fl <<= 1;
@@ -4167,6 +4178,7 @@ void func_80111964(s32 *pts, s32 count, s32 *uvs, u8 *widths)
             } else {
                 gte_stsz(otz);
                 v = *otz;
+                /* its depth */
                 { register s32 t __asm__("$2"); t = v >> 2; v >>= 12; *otz = (t >> v) + (v << 9); }
                 if ((u32)(*otz - 4) >= 0x7FC) {
                     *otz = -1;
@@ -4179,6 +4191,7 @@ void func_80111964(s32 *pts, s32 count, s32 *uvs, u8 *widths)
                 }
             }
         }
+        /* across the line from the last point to this one: the width, smaller with the distance */
         if (i != 0) {
             ang = ratan2(S16_AT(p90, 2) - S16_AT(p8C, 2), S16_AT(p90, 0) - S16_AT(p8C, 0)) + 0x400;
             dx = (*widths * rcos(ang) + 0x800) >> 12;
@@ -4191,6 +4204,7 @@ void func_80111964(s32 *pts, s32 count, s32 *uvs, u8 *widths)
             dy = (dy * *p88) >> 16;
         }
         fl &= 3;
+        /* two quads, one for each half: dark at the edges, bright in the middle */
         if (fl == 0 && *otz > 0 && *otz < 0x800) {
             *(volatile u16 *)(p + 8) = U16_AT(q8C, 0) - ex;
             *(volatile u16 *)(p + 0xA) = U16_AT(q8C, 2) - ey;
@@ -4218,6 +4232,7 @@ void func_80111964(s32 *pts, s32 count, s32 *uvs, u8 *widths)
                 p[0x2B] = p[7] = 0x3A;
             } while (0);
             e = g_RenderOrderingTables + *otz;
+            /* link them, and their drawing mode */
             do {
                 S32_AT(p, 0) = *e | 0x08000000;
             } while (0);
@@ -4242,6 +4257,7 @@ void func_80111964(s32 *pts, s32 count, s32 *uvs, u8 *widths)
         ey = dy;
         widths++;
         uvs++;
+        /* this point is the last one now */
         pp += 2;
         *r8C = *p90;
         *p84 = *p88;
@@ -4290,24 +4306,29 @@ void func_80111E1C(u8 *a)
     s32 px0, px1, px2, px3, py0, py1, py2;
 
     t = (s16)U16_AT(s, 4) >> 1;
+    /* which of the 16 pictures of the texture */
     uo = (t & 3) << 6;
     vo = (t & 0xC) << 4;
     f_SetEffectProjectionTransform(6);
     gte_ldv0(D_80126968_u8Array);
+    /* the centre, behind the camera */
     if (f_ProjectEffectPointToScreenAndDepth(S16_AT(a, 0x32)) != 0) {
         return;
     }
     gte_ldfcdir(0, 0, 0);
+    /* the size on the screen */
     { s32 m = (D_1F800084_s32 * S16_AT(s, 2)) >> 8;
     D_1F800090_s32 = S16_AT(a, 0x50);
     D_1F800084_s32 = D_1F800088 = m; }
     i = 0;
     a = (u8 *)D_80126B08;
+    /* the edge trembles */
     for (; i < 0x31; i++, a += 4) {
         if (i & 1) { s32 r = rand() >> 9; { s32 v = S32_AT(a, 0) + 0x44; S32_AT(a, 0) = v + r; } }
         else { s32 r = rand() >> 9; { s32 v = S32_AT(a, 0) - 0x44; S32_AT(a, 0) = v - r; } }
     }
     c = (0x1000 - S16_AT(s, 0)) >> 5;
+    /* a net of 7 x 7 quads from the 50 points */
     for (i = -3; i < 4; i++) {
         k = -3;
         do {
@@ -4319,6 +4340,7 @@ void func_80111E1C(u8 *a)
             a10 = D_80126B08[n2 + i];
             n3 = (k + 4) * 7 + 4;
             a11 = D_80126B08[n3 + i];
+            /* its four corners on the screen */
             GX0(x0, a00, i);
             GX0(x2, a10, i);
             GX1(x1, a01, i);
@@ -4354,6 +4376,7 @@ void func_80111E1C(u8 *a)
             p[0x25] = p[0x31] = vq1;
             p[0x2A] = c;
             tp = 0x2E;
+            /* all of it in one grey (c), darker as it ends */
             do {
             p[0x29] = c;
             __asm__("" : : "r"(y1), "r"(y1));
@@ -5328,6 +5351,7 @@ u32 *f_DrawPackedColorGt4Batch(u32 *f, u32 *ot, s32 n)
     s32 b, a, v, e;
     u32 *o;
 
+    /* one face: project three corners, its colours are 4 bits a channel packed in two words */
     while (n-- != 0) {
         T2_ldv3p(f);
         c = f[0];
@@ -5336,10 +5360,12 @@ u32 *f_DrawPackedColorGt4Batch(u32 *f, u32 *ot, s32 n)
         p->rgb1 = (c << 4) & 0xF0F0F0;
         c = f[1];
         T2_stflg(flg);
+        /* behind the camera */
         if (*flg >= 0) {
             T2_nclip();
             p->uv0 = f[2];
             T2_stopz(flg);
+            /* turned away from it; otherwise the fourth corner */
             if (*flg > 0) {
                 T2_stsxy3_gt4(p);
                 T2_ldv1p(f);
@@ -5350,10 +5376,12 @@ u32 *f_DrawPackedColorGt4Batch(u32 *f, u32 *ot, s32 n)
                 T2_stflg(flg);
                 if (*flg >= 0) {
                     T2_stsxy(&p->x3);
+                    /* outside the 320 x 240 screen */
                     if ((p->x0 < 320 || p->x1 < 320 || p->x2 < 320 || p->x3 < 320) &&
                         (p->y0 < 240 || p->y1 < 240 || p->y2 < 240 || p->y3 < 240)) {
                         p->uv1 = f[3];
                         mode = c >> 24;
+                        /* the depth: 1 = its furthest corner, 2 = the nearest, 0 = the average */
                         if (mode != 0) {
                             T2_stsz0(&sz[0]);
                             T2_stsz1(&sz[1]);
@@ -5401,6 +5429,7 @@ u32 *f_DrawPackedColorGt4Batch(u32 *f, u32 *ot, s32 n)
                                     *otz = -1;
                                 }
                             } while (0);
+                            /* link it into the drawing list at that depth */
                             if (*otz >= 0) {
                                 do {
                                     o = ot + *otz;

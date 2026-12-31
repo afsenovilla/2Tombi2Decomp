@@ -2565,6 +2565,9 @@ extern Spd0K D_801186C8[];
 extern Spd0K D_801186D8[];
 extern u8 g_EventAnnoyingMushroom;
 s16 f_StepWrappedAngleToward();
+/* His speed and direction in the Berry Nuts minigame, from the pad: he speeds up little by little, brakes,
+ * and skids when the pad says the other way. unk5E counts what he has run into; until it wears off he uses
+ * other speeds. */
 void func_8010E7EC(u8 *a)
 {
     Spd0K *e;
@@ -2574,6 +2577,7 @@ void func_8010E7EC(u8 *a)
     s32 four;
     u16 ang2;
 
+    /* the values, better once the Annoying Mushroom event is done */
     if (g_EventAnnoyingMushroom == 0xFF) {
         e = &D_801186C8[U8_AT(a, 0x5E)];
     } else {
@@ -2584,6 +2588,7 @@ void func_8010E7EC(u8 *a)
     b = e->b;
     max = e->max;
     dec2 = dec - 0x240;
+    /* slowed down: only for a time */
     if (U8_AT(a, 0x5E) != 0) {
         U8_AT(a, 0x14B) = 3;
         U8_AT(a, 0x147) &= 0x7F;
@@ -2593,6 +2598,7 @@ void func_8010E7EC(u8 *a)
             U16_AT(a, 0x44) = D_801186C8[U8_AT(a, 0x5E)].max;
         }
     }
+    /* the highest speed for this push of the pad */
     switch ((s8)U8_AT(a, 0x14B)) {
     case 0:
     case 1:
@@ -2607,6 +2613,7 @@ void func_8010E7EC(u8 *a)
         break;
     }
     f = U8_AT(a, 0x147);
+    /* the pad is free: slow down until he stops */
     if (f & 0x80) {
         U16_AT(a, 0x44) -= dec;
         if (S16_AT(a, 0x44) <= 0) {
@@ -2618,8 +2625,10 @@ void func_8010E7EC(u8 *a)
     }
     ang = (((f & 0x7F) << 5) - g_CameraYaw + 0x1000) & 0xFFF;
     ang2 = ang;
+    /* the direction asked for is nearly the opposite one */
     if ((u32)(((ang - U16_AT(a, 0x56)) & 0xFFF) - 0x601) < 0x3FF) {
         four = 4;
+        /* already skidding */
         if (U8_AT(a, 0x149) == four) {
             U16_AT(a, 0x44) -= dec;
             if (S16_AT(a, 0x44) <= 0) {
@@ -2631,6 +2640,7 @@ void func_8010E7EC(u8 *a)
             S16_AT(a, 0x56) = f_StepWrappedAngleToward(ang, S16_AT(a, 0x56), 0x80);
             return;
         }
+        /* fast: start to skid; slow: brake while he turns */
         if (S16_AT(a, 0x44) >= (s16)max * 3 / 4) {
             f_PlaySoundEffect(0x81, 0, 0);
             U8_AT(a, 0x149) = four;
@@ -2644,11 +2654,13 @@ void func_8010E7EC(u8 *a)
         }
         U16_AT(a, 0x140) = S16_AT(a, 0x56) = f_StepWrappedAngleToward(ang, S16_AT(a, 0x56), 0x30);
     } else {
+        /* the first frame after standing still */
         if (U8_AT(a, 0x149) == 2) {
             U8_AT(a, 0x149) = 0;
             U16_AT(a, 0x44) += acc;
             U16_AT(a, 0x140) = S16_AT(a, 0x56) = f_StepWrappedAngleToward(ang, S16_AT(a, 0x56), 0x20);
         } else if (U8_AT(a, 0x149) == 4) {
+            /* finish the skid */
             U16_AT(a, 0x44) -= dec;
             if (S16_AT(a, 0x44) <= 0) {
                 U16_AT(a, 0x44) = max;
@@ -2658,6 +2670,7 @@ void func_8010E7EC(u8 *a)
             }
             S16_AT(a, 0x56) = f_StepWrappedAngleToward(ang, S16_AT(a, 0x56), 0x80);
         } else {
+            /* speed up to the limit, or down to it */
             if (S16_AT(a, 0x44) < (s16)acc) {
                 U16_AT(a, 0x44) = acc;
             } else if (S16_AT(a, 0x15E) < S16_AT(a, 0x44)) {
@@ -2850,14 +2863,16 @@ static inline void inl_8010F948(Tomba *tomba)
         break;
     }
 }
+/* What Tomba does in the village (seen from above), by his action number. The ones from 0x1E on belong to
+ * scenes. */
 void func_8010EF80(Tomba *tomba) {
     s32 k;
 
     switch (tomba->subState) {
-    case 0x0:
+    case 0x0: /* on foot */
         func_8010E0F4(tomba);
         break;
-    case 0x1:
+    case 0x1: /* other movements */
         func_8010E3B8(tomba);
         return;
     case 0x2:
@@ -2866,13 +2881,13 @@ void func_8010EF80(Tomba *tomba) {
     case 0x4:
         inl_8010F948(tomba);
         return;
-    case 0x11:
+    case 0x11: /* the pause menu's items */
         f_UpdateTombaEquipmentChangeAction(tomba);
         return;
     case 0x12:
         f_UpdateFreeRoamItemUseAction(tomba);
         break;
-    case 0x38:
+    case 0x38: /* laughing and crying */
         func_8010C7D4(tomba);
         return;
     case 0x39:
@@ -2881,20 +2896,20 @@ void func_8010EF80(Tomba *tomba) {
     case 0x3A:
         f_UpdateTombaClothesTransformationAction(tomba);
         return;
-    case 0x1B:
+    case 0x1B: /* the pig robe's power */
         f_UpdateTombaEvilPigRobePower(tomba);
         if (g_UsingItem != 0) {
             return;
         }
         g_ScriptedInteractionMode = 0;
         goto set20;
-    case 0x1E:
+    case 0x1E: /* turn to a direction */
         f_UpdateFreeRoamTurnToTargetYaw(tomba);
         break;
-    case 0x1F:
+    case 0x1F: /* walk somewhere */
         func_8010CD70(tomba);
         break;
-    case 0x20:
+    case 0x20: /* the scene is over: control back */
         switch (tomba->step) {
         case 0:
             f_SetTombaAnimationIfChanged(tomba, 2, 6);
@@ -2912,7 +2927,7 @@ void func_8010EF80(Tomba *tomba) {
         f_AdvanceActorSkeletalAnimation(tomba);
         fall_step(tomba);
         return;
-    case 0x21:
+    case 0x21: /* stand still */
         switch (tomba->step) {
         case 0:
             tomba->step++;
@@ -2922,7 +2937,7 @@ void func_8010EF80(Tomba *tomba) {
             break;
         }
         break;
-    case 0x22:
+    case 0x22: /* play a movement once, falling if there is no ground */
         switch (tomba->step) {
         case 0:
             g_TombaCutsceneControl_u8 = 0;
@@ -2950,7 +2965,7 @@ void func_8010EF80(Tomba *tomba) {
             break;
         }
         break;
-    case 0x23:
+    case 0x23: /* stop, then turn */
         S16_AT(tomba, 0x58) = 0;
         g_TombaCutsceneControl_u8 = 0;
         tomba->subState = 0x1E;
@@ -2963,7 +2978,7 @@ void func_8010EF80(Tomba *tomba) {
     case 0x25:
         func_8010D550(tomba);
         return;
-    case 0x26:
+    case 0x26: /* play a movement once, then stand */
         switch (tomba->step) {
         case 0:
             g_TombaCutsceneControl_u8 = 0;
@@ -2984,7 +2999,7 @@ void func_8010EF80(Tomba *tomba) {
             goto land;
         }
         break;
-    case 0x27:
+    case 0x27: /* moved by the scene: walk or stand, from its speed */
         f_AdvanceActorSkeletalAnimation(tomba);
         if (tomba->speed == 0) {
             k = 2;
@@ -2996,14 +3011,14 @@ void func_8010EF80(Tomba *tomba) {
         }
         f_SetTombaAnimationIfChanged(tomba, k, 2);
         goto fall;
-    add:
+    add: /* falling */
         tomba->unk50 += 0x360;
         if (tomba->unk50 > 0x3E00) {
             tomba->unk50 = 0x3E00;
         }
         POS_Y(tomba) += tomba->unk50 << 8;
         break;
-    case 0x28:
+    case 0x28: /* the way into the minigame */
         f_AdvanceActorSkeletalAnimation(tomba);
         if (g_GameplayPhase == 5 && tomba->step == 0) {
             if (g_GameState.area == 7) {
@@ -3020,6 +3035,7 @@ void func_8010EF80(Tomba *tomba) {
     default:
         return;
     }
+    /* no scene any more: action 0x20 ends it */
     if (g_ScriptedInteractionMode == 0) {
     set20:
         tomba->subState = 0x20;
@@ -3414,6 +3430,8 @@ static inline void init(Actor *actor, s16 v)
     actor->rotY = v;
     f_UpdateActorUnscaledModelTransforms(actor);
 }
+/* An Adventurer's chest: it says how many Adventure Points it asks for, and opens for a Tomba who has them.
+ * All five complete an event. */
 void func_8011014C(Actor *actor)
 {
     PosV v;
@@ -3437,11 +3455,12 @@ void func_8011014C(Actor *actor)
         break;
     case 1:
         f_TestAndQueueActorForRender(actor);
+        /* closed */
         switch (actor->subState) {
         case 0x63:
             actor->flags = 1;
             actor->subState = 0;
-        case 0:
+        case 0: /* Tomba is in front: the message with its number; the first one starts the event */
             if (actor->hitAngle != 1) {
                 break;
             }
@@ -3455,17 +3474,17 @@ void func_8011014C(Actor *actor)
                 actor->subState += 2;
             }
             break;
-        case 1:
+        case 1: /* wait for the notice of the event */
             if (f_IsEventPresentationComplete() == 0) {
                 break;
             }
             goto inc;
-        case 2:
+        case 2: /* the attack button */
             if (g_ButtonsPressedThisFrame & g_AttackButton) {
                 actor->subState = 3;
             }
             break;
-        case 3:
+        case 3: /* take the message away */
             {
                 u8 *q = actor->unk14;
                 if (q[4] < 2) {
@@ -3473,6 +3492,7 @@ void func_8011014C(Actor *actor)
                     actor->unk14 = NULL;
                 }
             }
+            /* not enough points */
             if (g_TotalAP < D_8011C770[actor->subtype]) {
                 actor->flags = 2;
                 actor->subState = 0x63;
@@ -3480,6 +3500,7 @@ void func_8011014C(Actor *actor)
                 break;
             }
             p = f_AllocateActor(actor, 0, 5, 4);
+            /* open: what is inside appears */
             if (p != NULL) {
                 p->callback = D_8004C930;
                 p->x = actor->x;
@@ -3495,7 +3516,7 @@ void func_8011014C(Actor *actor)
         inc:
             actor->subState++;
             break;
-        case 4:
+        case 4: /* taken: the chest breaks */
             if ((actor->unk14)[4] < 2) {
                 break;
             }
@@ -3511,6 +3532,7 @@ void func_8011014C(Actor *actor)
             f_PlaySoundEffect(0xC, 0, 0);
             f_UpdateEvent(0x39);
             g = (u8 *)&g_GameState;
+            /* which ones are open; five of five = done */
             g[0x1B3] |= 1 << actor->subtype;
             if (g[0x7E] == 0) {
                 f_StartEvent(0x3A);
@@ -4873,7 +4895,7 @@ void f_UpdateTinyTombaVillageAvatarActor(u8 *a)
     V3 v;
 
     switch (a[4]) {
-    case 0:
+    case 0: /* it stands on the small Tomba, over him */
         g = (u8 *)g_FileTable;
         if (f_InitializeMultiPartActorModel(a, 0xF, *(s32 *)(g + 0x48), D_8011CB3C) != 0) {
             break;
@@ -4896,16 +4918,18 @@ void f_UpdateTinyTombaVillageAvatarActor(u8 *a)
         }
         S16_AT(a, 0x84) = 0x5A;
         a[0xBF] = 0;
+        /* the minigame: the way in is already done */
         if (g_AreaSection == 5) {
             a[5] = 3;
             S16_AT(a, 0x40) = 0x5A;
         }
         break;
-    case 1:
+    case 1: /* 0-1 the jump, 2 the camera comes down, 3-4 ready, 5 playing, 6 the camera goes up again */
         a[1] = 1;
         f_AdvanceActorAnimationAndStoreCompletion(a);
         switch (a[5]) {
         case 0:
+            /* the host has said go: jump */
             if (D_800BFA53 == 1) {
                 S16_AT(a, 0x4A) = -0x3000;
                 a[5]++;
@@ -4918,6 +4942,7 @@ void f_UpdateTinyTombaVillageAvatarActor(u8 *a)
             if ((S16_AT(a, 0x4A) += 0x360) > 0x3000) {
                 S16_AT(a, 0x4A) = 0x3000;
             }
+            /* on the ground */
             if ((S16_AT(a, 0x62) += S16_AT(a, 0x4A) >> 8) >= -0x61F) {
                 f_PlaySoundEffect(0xD, -4, 0);
                 S16_AT(a, 0x62) = -0x620;
@@ -4952,7 +4977,7 @@ void f_UpdateTinyTombaVillageAvatarActor(u8 *a)
                 a[5]++;
             }
             break;
-        case 6:
+        case 6: /* the time is over */
             if ((D_1F800240 += 0x50) >= 0x320) {
                 D_1F800240 = 0x320;
             }
@@ -4970,6 +4995,7 @@ void f_UpdateTinyTombaVillageAvatarActor(u8 *a)
             S16_AT(c, 0x16) = S16_AT(a, 0x36);
         }
         f_UpdateActorScaledOffsetModelTransforms(a);
+        /* his movement: 4 = pushing, otherwise walk or stand */
         if (tomba->moveSide == 4) {
             f_SetActorAnimationIfChanged(a, 4, 5);
             if (tomba->speed == 0) {
@@ -4984,6 +5010,7 @@ void f_UpdateTinyTombaVillageAvatarActor(u8 *a)
                 break;
             }
             f_SetActorAnimationIfChanged(a, 2, 5);
+            /* a step sound and dust every 4 or 8 frames */
             if (tomba->speed >= 0x1800) {
                 break;
             }
@@ -5544,7 +5571,7 @@ s32 f_UpdateBerryNutsMinigameController(u8 *a)
     s32 r;
 
     switch (a[7]) {
-    case 0:
+    case 0: /* the start: "ready" and the hint of the buttons */
         if (D_800BF85C == 1) {
             PTR_AT(a, 0x14) = (u8 *)f_SpawnMovementHintActor(0x36, 3);
             if (PTR_AT(a, 0x14) != 0) {
@@ -5553,7 +5580,7 @@ s32 f_UpdateBerryNutsMinigameController(u8 *a)
             PTR_AT(a, 0x10) = (u8 *)f_SpawnBerryNutsResultPresentationActor(a, 2);
         }
         break;
-    case 1:
+    case 1: /* "go" */
         if (D_800BF85C == 2) {
             S16_AT(a, 0x40) = 0x1E;
             a[7]++;
@@ -5567,15 +5594,16 @@ s32 f_UpdateBerryNutsMinigameController(u8 *a)
             g_ScriptedInteractionMode = 0;
         }
         break;
-    case 2:
+    case 2: /* take the letters away */
         if (--S16_AT(a, 0x40) == -1) {
             a[7]++;
             if (PTR_AT(a, 0x10) != 0) {
                 PTR_AT(a, 0x10)[4] = 3;
             }
         }
-    case 3:
+    case 3: /* playing: s3_54 = how it ended, s3_50 = the time left */
         g = g_SceneState;
+        /* won, 0x80 = time over with the event already done, 0x10 = time over */
         if (S32_AT(g, 0x54) == 0xFF) {
             g_MinigameMenu = 1;
             f_SpawnBerryNutsResultPresentationActor(a, 0);
@@ -5595,6 +5623,7 @@ s32 f_UpdateBerryNutsMinigameController(u8 *a)
             a[7]++;
             g_ScriptedInteractionMode = 2;
         } else {
+            /* count the time */
             t = S32_AT(g, 0x50);
             if (t == 0) {
                 if (g_EventTinyMousesBerryNuts != 0xFF) {
@@ -5605,6 +5634,7 @@ s32 f_UpdateBerryNutsMinigameController(u8 *a)
             } else if (g_ScriptedInteractionMode == 0) {
                 n = t - 1;
                 S32_AT(g, 0x50) = n;
+                /* the last seconds: a sound each one */
                 if (n < 0x97) {
                     q = n / 30;
                     if (n % 30 == 0) {
@@ -5614,13 +5644,14 @@ s32 f_UpdateBerryNutsMinigameController(u8 *a)
                     }
                 }
                 gs = (u8 *)&g_GameState;
+                /* for the event 100 is enough */
                 if (gs[0x8A] != 0xFF && U16_AT(gs, 0x1B6) >= 100) {
                     D_800BF85C = 0xFF;
                 }
             }
         }
         break;
-    case 4:
+    case 4: /* show the result, then go back, or ask whether to play again */
         if (--S16_AT(a, 0x40) == -1) {
             gs3 = (u8 *)&g_GameState;
             if (gs3[0x153] == 1 || (gs3[0x153] == 3 && gs3[0x8C] != 0xFF)) {
@@ -5636,7 +5667,7 @@ s32 f_UpdateBerryNutsMinigameController(u8 *a)
     case 5:
         a[7]++;
         goto do_exit;
-    case 7:
+    case 7: /* the question */
         if (--S16_AT(a, 0x40) == -1) {
             a[7]++;
             g_SceneState[7] |= 0x80;
@@ -5646,12 +5677,14 @@ s32 f_UpdateBerryNutsMinigameController(u8 *a)
         r = f_UpdateBerryNutsRetryMenu();
         if (r != 0) {
             a[7]++;
+            /* yes: from the beginning */
             if (r == 1) {
                 f_RestartBerryNutsMinigame();
                 gs2 = (u8 *)&g_GameState;
                 gs2[0x153] = 0x80;
                 U16_AT(gs2, 0x1B6) = 0;
             } else {
+                /* no */
             do_exit:
                 return ((s32 (*)())f_ExitBerryNutsMinigame)();
             }
@@ -5767,7 +5800,7 @@ extern u8 g_BerryNutsHostCompletedEventDialogueScript[];
 void f_UpdateBerryNutsHostDialogue(Actor *actor)
 {
     switch (actor->subState) {
-        case 0:
+        case 0: /* the first talk */
             switch (actor->step) {
             case 0:
                 if (actor->hitAngle == 3) {
@@ -5790,7 +5823,7 @@ void f_UpdateBerryNutsHostDialogue(Actor *actor)
                 break;
             }
             break;
-        case 1:
+        case 1: /* speak to him again: he offers the minigame */
             switch (actor->step) {
             case 0:
                 if (actor->hitAngle == 3) {
@@ -5800,6 +5833,7 @@ void f_UpdateBerryNutsHostDialogue(Actor *actor)
                 break;
             case 1:
                 actor->step = 2;
+                /* the first time, and later */
                 if (D_800BFA28 == 0) {
                     f_InitializeActorScript(actor, D_8001B4DC, g_BerryNutsHostFirstVisitSequenceScript);
                 } else {
@@ -5812,10 +5846,10 @@ void f_UpdateBerryNutsHostDialogue(Actor *actor)
                 break;
             }
             break;
-        case 2:
+        case 2: /* before the game */
             f_RunBerryNutsHostPreGameDialogue(actor);
             break;
-        case 3:
+        case 3: /* the game was left */
             switch (actor->step) {
             case 0:
                 if (g_InteriorTransitionGate == 0) {
@@ -5838,10 +5872,10 @@ void f_UpdateBerryNutsHostDialogue(Actor *actor)
                 break;
             }
             break;
-        case 4:
+        case 4: /* the spoon */
             f_RunBerryNutsHostSpoonHandoffDialogue(actor);
             break;
-        case 5:
+        case 5: /* the talk of every day, after the harvest */
             switch (actor->step) {
             case 0:
                 if (actor->hitAngle == 3) {
@@ -5859,7 +5893,7 @@ void f_UpdateBerryNutsHostDialogue(Actor *actor)
                 break;
             }
             break;
-        case 6:
+        case 6: /* after a game with 200 points or more */
             switch (actor->step) {
             case 0:
                 if (g_InteriorTransitionGate == 0) {
@@ -5882,7 +5916,7 @@ void f_UpdateBerryNutsHostDialogue(Actor *actor)
                 break;
             }
             break;
-        case 7:
+        case 7: /* after a game with fewer points */
             switch (actor->step) {
             case 0:
                 if (g_InteriorTransitionGate == 0) {
@@ -5905,7 +5939,7 @@ void f_UpdateBerryNutsHostDialogue(Actor *actor)
                 break;
             }
             break;
-        case 8:
+        case 8: /* after a game when the event is already done */
             switch (actor->step) {
             case 0:
                 if (g_InteriorTransitionGate == 0) {
@@ -5928,7 +5962,7 @@ void f_UpdateBerryNutsHostDialogue(Actor *actor)
                 break;
             }
             break;
-        case 99:
+        case 99: /* the minigame is being played */
             f_UpdateBerryNutsMinigameController(actor);
             actor->active = 0;
             break;
@@ -6016,7 +6050,7 @@ void f_UpdateTinyMouseVillageNpcActor(Actor *actor)
     u8 k;
 
     switch (actor->state) {
-    case 0:
+    case 0: /* set up; the shadow is another actor */
         g = g_FileTable;
         if (f_InitializeMultiPartActorModel(actor, 0xF, g[0x12], D_8011CBB4) != 0) {
             break;
@@ -6034,6 +6068,7 @@ void f_UpdateTinyMouseVillageNpcActor(Actor *actor)
         if (p != NULL) {
             *(void **)(p + 0x1C) = f_UpdateTinyMouseVillageLinkedShadow;
         }
+        /* kinds 1 to 4 and 6 are not there during the minigame, 5 = the one who has it */
         switch (actor->subtype) {
         case 1:
             if (g_MinigameMenu & 0x80) {
@@ -6064,14 +6099,16 @@ void f_UpdateTinyMouseVillageNpcActor(Actor *actor)
             }
             f_StartActorSkeletalAnimation(actor, D_8001B4DC, 3);
             break;
-        case 5:
+        case 5: /* what the host says depends on how the player comes in */
             s = (u8 *)&g_GameState;
             v = s[0x153];
+            /* 0x80: the minigame starts, 0x708 = its time */
             if (v & 0x80) {
                 D_800BF858 = 0x708;
                 actor->subState = 0x63;
             } else {
                 s[0x1E2] = 0;
+                /* not from the minigame: from the events */
                 if (v == 0) {
                     if (s[0x8C] != 0) {
                         actor->subState = 5;
@@ -6083,10 +6120,12 @@ void f_UpdateTinyMouseVillageNpcActor(Actor *actor)
                         actor->subState = 0;
                     }
                 } else if (v == 1 || v == 3) {
+                    /* from the minigame, with a result */
                     k = s[0x8C];
                     if (k == 0xFF) {
                         actor->subState = 8;
                     } else if (k != 0) {
+                        /* 200 points or more, or fewer */
                         if (*(u16 *)(s + 0x1B4) >= 0xC8) {
                             actor->subState = 6;
                         } else {
@@ -6096,6 +6135,7 @@ void f_UpdateTinyMouseVillageNpcActor(Actor *actor)
                         actor->subState = 2;
                     }
                 } else {
+                    /* from the minigame without finishing it */
                     k = s[0x8C];
                     if (k == 0xFF) {
                         actor->subState = 8;
@@ -6123,7 +6163,7 @@ void f_UpdateTinyMouseVillageNpcActor(Actor *actor)
             break;
         }
         break;
-    case 1:
+    case 1: /* each one's talk */
         f_TestAndQueueActorForRender(actor);
         switch (actor->subtype) {
         case 1:
@@ -6132,7 +6172,7 @@ void f_UpdateTinyMouseVillageNpcActor(Actor *actor)
         case 2:
             f_RunTinyMouseNpcMode2Dialogue(actor);
             break;
-        case 3:
+        case 3: /* kind 3: always the same */
             switch (actor->step) {
             case 0:
                 if (actor->hitAngle == 3) {
@@ -6159,6 +6199,7 @@ void f_UpdateTinyMouseVillageNpcActor(Actor *actor)
             break;
         case 5:
             f_UpdateBerryNutsHostDialogue(actor);
+            /* the sounds of two of his movements */
             if (actor->unk0E == 1) {
                 s16 m = S16_AT(actor->sequence, 2);
                 if (m == 1) {
@@ -6757,6 +6798,7 @@ static inline void K_depth_4647(s32 z, u32 *c)
     K_dpcs();
     K_strgb2(c);
 }
+/* As f_DrawPackedColorGt4Batch of the other areas, but each corner gets darker with the depth. */
 u32 *func_80116708(u32 *f, u32 *ot, s32 n)
 {
     s32 sz[4];
@@ -6768,6 +6810,7 @@ u32 *func_80116708(u32 *f, u32 *ot, s32 n)
     s32 b, a, v, e;
     u32 *o;
 
+    /* one face: project three corners, its colours are 4 bits a channel packed in two words */
     while (n-- != 0) {
         T2_ldv3p(f);
         c = f[0];
@@ -6776,10 +6819,12 @@ u32 *func_80116708(u32 *f, u32 *ot, s32 n)
         p->rgb1 = (c << 4) & 0xF0F0F0;
         c = f[1];
         T2_stflg(flg);
+        /* behind the camera */
         if (*flg >= 0) {
             T2_nclip();
             p->uv0 = f[2];
             T2_stopz(flg);
+            /* turned away from it; otherwise the fourth corner */
             if (*flg > 0) {
                 T2_stsxy3_gt4(p);
                 T2_ldv1p(f);
@@ -6790,10 +6835,12 @@ u32 *func_80116708(u32 *f, u32 *ot, s32 n)
                 T2_stflg(flg);
                 if (*flg >= 0) {
                     T2_stsxy(&p->x3);
+                    /* outside the 320 x 240 screen */
                     if ((p->x0 < 320 || p->x1 < 320 || p->x2 < 320 || p->x3 < 320) &&
                         (p->y0 < 240 || p->y1 < 240 || p->y2 < 240 || p->y3 < 240)) {
                         p->uv1 = f[3];
                         mode = c >> 24;
+                        /* the depth: 1 = its furthest corner, 2 = the nearest, 0 = the average */
                         if (mode != 0) {
                             T2_stsz0(&sz[0]);
                             T2_stsz1(&sz[1]);
@@ -6841,6 +6888,7 @@ u32 *func_80116708(u32 *f, u32 *ot, s32 n)
                                     *otz = -1;
                                 }
                             } while (0);
+                            /* link it into the drawing list at that depth */
                             if (*otz >= 0) {
                                 do {
                                     o = ot + *otz;

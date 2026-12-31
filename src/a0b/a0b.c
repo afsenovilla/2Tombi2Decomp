@@ -3179,19 +3179,20 @@ void f_UpdateEvilPigProjectileAttack(u8 *a)
         return;
     }
     switch (a[6]) {
-    case 0:
+    case 0: /* which side Tomba is on */
         if (f_TestWrappedAngleSide((s16)f_CalculateYawFromPositionToPoint(a + 0x2C, g_TombaX, g_TombaZ), S16_AT(a, 0x60), 0) != 0) {
             a[0xBE] = 1;
         } else {
             a[0xBE] = 0;
         }
+        /* there are already two in the battle: do nothing this time */
         if (D_1F80025A >= 2) {
             S16_AT(a, 0x40) = 1;
             a[6] = 3;
             break;
         }
         a[6]++;
-    case 1:
+    case 1: /* turn to that side */
         if (a[0xBE] == 0) {
             g = U16_AT(a, 0x60);
         } else {
@@ -3205,7 +3206,7 @@ void f_UpdateEvilPigProjectileAttack(u8 *a)
             a[6]++;
         }
         break;
-    case 2:
+    case 2: /* a step back while the arm goes back */
         if (a[0xBE] == 0) {
             k = U16_AT(a, 0x60) & 0xFFF;
         } else {
@@ -3217,6 +3218,7 @@ void f_UpdateEvilPigProjectileAttack(u8 *a)
         }
         S32_AT(a, 0x2C) += (rcos(k) * S16_AT(a, 0x44)) >> 4;
         S32_AT(a, 0x34) -= (rsin(k) * S16_AT(a, 0x44)) >> 4;
+        /* a wall behind */
         if (a[0x5F] == 0) {
             s16 h = (S16_AT(a, 0x86) - S16_AT(a, 0x84)) / 2;
             s16 q = S16_AT(a, 0x84) / 2;
@@ -3232,6 +3234,7 @@ void f_UpdateEvilPigProjectileAttack(u8 *a)
             }
         }
         f_ResolveActorAreaPlanePositionAndDirection(a);
+        /* the ground behind */
         if (a[0x29] == 0) {
             s16 ang;
             if (a[0xBE] == 0) {
@@ -3253,6 +3256,7 @@ void f_UpdateEvilPigProjectileAttack(u8 *a)
             g = U16_AT(a, 0x60) + 0x800;
         }
         S16_AT(a, 0x56) = f_StepWrappedAngleToward(g & 0xFFF, S16_AT(a, 0x56), 0x100);
+        /* frame 9 of the movement: throw it */
         if (U16_AT(*(u8 **)(a + 0x38), 2) == 9) {
             a[6]++;
             f_PlaySoundEffect(0x86, 0, 0);
@@ -3260,14 +3264,14 @@ void f_UpdateEvilPigProjectileAttack(u8 *a)
             S16_AT(a, 0x40) = 0x28;
         }
         break;
-    case 3:
+    case 3: /* wait */
         if (--S16_AT(a, 0x40) == 0) {
             a[6]++;
             f_SetActorAnimationIfChanged(a, 0, 6);
             S16_AT(a, 0x40) = 0x3C;
         }
         break;
-    case 4:
+    case 4: /* Tomba is upon the pig: the next attack at once */
         if (S16_AT(a, 0x40) < 0xA && f_TestTombaOverlapsEvilPig(a) != 0) {
             a[0] = 2;
             f_SetActorAnimationIfChanged(a, 3, 4);
@@ -3278,6 +3282,7 @@ void f_UpdateEvilPigProjectileAttack(u8 *a)
             break;
         }
         if (--S16_AT(a, 0x40) == 0) {
+            /* the next one: another attack, or this one again */
             if (S16_AT(a, 0x64) != 2) {
                 a[5] = 0;
                 a[6] = 0;
@@ -5185,6 +5190,7 @@ u32 *f_DrawPackedColorGt4Batch(u32 *f, u32 *ot, s32 n)
     s32 b, a, v, e;
     u32 *o;
 
+    /* one face: project three corners, its colours are 4 bits a channel packed in two words */
     while (n-- != 0) {
         T2_ldv3p(f);
         c = f[0];
@@ -5193,10 +5199,12 @@ u32 *f_DrawPackedColorGt4Batch(u32 *f, u32 *ot, s32 n)
         p->rgb1 = (c << 4) & 0xF0F0F0;
         c = f[1];
         T2_stflg(flg);
+        /* behind the camera */
         if (*flg >= 0) {
             T2_nclip();
             p->uv0 = f[2];
             T2_stopz(flg);
+            /* turned away from it; otherwise the fourth corner */
             if (*flg > 0) {
                 T2_stsxy3_gt4(p);
                 T2_ldv1p(f);
@@ -5207,10 +5215,12 @@ u32 *f_DrawPackedColorGt4Batch(u32 *f, u32 *ot, s32 n)
                 T2_stflg(flg);
                 if (*flg >= 0) {
                     T2_stsxy(&p->x3);
+                    /* outside the 320 x 240 screen */
                     if ((p->x0 < 320 || p->x1 < 320 || p->x2 < 320 || p->x3 < 320) &&
                         (p->y0 < 240 || p->y1 < 240 || p->y2 < 240 || p->y3 < 240)) {
                         p->uv1 = f[3];
                         mode = c >> 24;
+                        /* the depth: 1 = its furthest corner, 2 = the nearest, 0 = the average */
                         if (mode != 0) {
                             T2_stsz0(&sz[0]);
                             T2_stsz1(&sz[1]);
@@ -5258,6 +5268,7 @@ u32 *f_DrawPackedColorGt4Batch(u32 *f, u32 *ot, s32 n)
                                     *otz = -1;
                                 }
                             } while (0);
+                            /* link it into the drawing list at that depth */
                             if (*otz >= 0) {
                                 do {
                                     o = ot + *otz;
@@ -7245,7 +7256,7 @@ void f_UpdateLastEvilPigBattleProjectile(u8 *a)
     u16 b;
 
     switch (a[4]) {
-    case 0:
+    case 0: /* small at first; the effect that draws it is another actor */
         a[0xB] = 0xFF;
         *(u16 *)(a + 0xB8) = 0x200;
         *(s16 *)(a + 0x80) = 0xF;
@@ -7272,11 +7283,12 @@ void f_UpdateLastEvilPigBattleProjectile(u8 *a)
             a[4] = 3;
         }
         break;
-    case 1:
+    case 1: /* the battle is over (D_1F800259): the end */
         if (D_1F800259 != 0) {
             a[0] = 2;
             a[4] = 2;
         } else if (g_UsingItem == 0) {
+            /* 0 falling, 1 rolling on the ground */
             switch (a[5]) {
             case 0:
                 w = *(s16 *)(a + 0x44);
@@ -7289,6 +7301,7 @@ void f_UpdateLastEvilPigBattleProjectile(u8 *a)
                 } else {
                     t = w;
                 }
+                /* the side it was thrown to */
                 if (a[0xBE] == 0) {
                     *(s16 *)(a + 0x44) = t;
                 } else {
@@ -7306,12 +7319,13 @@ void f_UpdateLastEvilPigBattleProjectile(u8 *a)
                 if (f_ResolveActorAreaPlanePositionAndDirection(a) < 0) {
                     *(s16 *)(a + 0x40) = 0;
                 }
+                /* on the ground */
                 if (inl_801180E8(a) != 0) {
                     *(u16 *)(a + 0x4A) = 0;
                     a[5]++;
                 }
                 break;
-            case 1:
+            case 1: /* faster and faster */
                 w = *(s16 *)(a + 0x44);
                 if (w < 0) {
                     w = -w;
@@ -7335,15 +7349,18 @@ void f_UpdateLastEvilPigBattleProjectile(u8 *a)
                     *(s16 *)(a + 0x40) = 0;
                 }
                 *(u16 *)(a + 0x32) += 0xA;
+                /* follow the ground down */
                 if (inl_801180E8(a) == 0) {
                     *(u16 *)(a + 0x32) += 0x14;
                 }
                 break;
             }
+            /* its time is over */
             if (*(s16 *)(a + 0x40) == 0) {
                 a[0] = 2;
                 a[4] = 2;
             } else {
+                /* a sound every 32 frames while it grows */
                 if (!(--*(s16 *)(a + 0x40) & 0x1F)) {
                     f_PlaySoundEffect(0x8C, 0, 0);
                 }
@@ -7353,6 +7370,7 @@ void f_UpdateLastEvilPigBattleProjectile(u8 *a)
                 }
             }
             b = *(u16 *)(a + 0xB8);
+            /* its size for the contacts */
             do {
                 w = (b * 0xF) >> 9;
                 *(s16 *)(a + 0x80) = w;
@@ -7367,14 +7385,14 @@ void f_UpdateLastEvilPigBattleProjectile(u8 *a)
         a[1] = 1;
         f_QueueClass2Or9ActorForRender(a);
         break;
-    case 2:
+    case 2: /* end the effect first */
         o = *(u8 **)(a + 0x10);
         if (o != NULL) {
             o[4] = 2;
             *(u8 **)(a + 0x10) = NULL;
             break;
         }
-    case 3:
+    case 3: /* one less in the battle */
         D_1F80025A--;
         f_DestroyActor(a);
         break;

@@ -1036,7 +1036,7 @@ void f_UpdateCourageTowerInteriorEntranceActor(Actor *actor)
     u8 k;
 
     switch (actor->state) {
-    case 0:
+    case 0: /* the model, zone and walking strip of each door, from two tables */
         if (f_InitializeSinglePartActorModel(actor, 0xC, D_8010D2AC[actor->subtype].m) != 0) {
             break;
         }
@@ -1061,6 +1061,8 @@ void f_UpdateCourageTowerInteriorEntranceActor(Actor *actor)
         actor->animation = 1;
         actor->onGround = 0;
         actor->behaviour = 0;
+        /* where each door goes: unk66 = the kind of door, unk68 = for laughing or for crying, unk6A = the
+         * door at the other side */
         switch (actor->subtype) {
         case 0:
             actor->flags = 2;
@@ -1147,7 +1149,7 @@ void f_UpdateCourageTowerInteriorEntranceActor(Actor *actor)
             break;
         }
         break;
-    case 1:
+    case 1: /* what each door does; the number is the message shown near it */
         switch (actor->subtype) {
         case 0:
             f_UpdateCourageTowerExitDoorSequence(actor);
@@ -1213,7 +1215,7 @@ void f_UpdateCourageTowerInteriorEntranceActor(Actor *actor)
             func_8010B08C(actor);
             inl_8010B91C(actor, 0x89);
             break;
-        case 16:
+        case 16: /* only for a small Tomba */
             if (g_Tomba_statusFlags & 4) {
                 func_8010AC00(actor);
                 inl_8010B91C(actor, 0x8A);
@@ -1755,6 +1757,7 @@ u32 *func_8010C3A4(u32 *f, u32 *ot, s32 n)
     return f;
 }
 
+/* As f_DrawPackedColorGt4Batch of the other areas, but what is very near is put at depth 40 at least. */
 u32 *func_8010C664(u32 *f, u32 *ot, s32 n)
 {
     s32 sz[4];
@@ -1766,6 +1769,7 @@ u32 *func_8010C664(u32 *f, u32 *ot, s32 n)
     s32 b, a, v, e;
     u32 *o;
 
+    /* one face: project three corners, its colours are 4 bits a channel packed in two words */
     while (n-- != 0) {
         T2_ldv3p(f);
         c = f[0];
@@ -1774,10 +1778,12 @@ u32 *func_8010C664(u32 *f, u32 *ot, s32 n)
         p->rgb1 = (c << 4) & 0xF0F0F0;
         c = f[1];
         T2_stflg(flg);
+        /* behind the camera */
         if (*flg >= 0) {
             T2_nclip();
             p->uv0 = f[2];
             T2_stopz(flg);
+            /* turned away from it; otherwise the fourth corner */
             if (*flg > 0) {
                 T2_stsxy3_gt4(p);
                 T2_ldv1p(f);
@@ -1788,10 +1794,12 @@ u32 *func_8010C664(u32 *f, u32 *ot, s32 n)
                 T2_stflg(flg);
                 if (*flg >= 0) {
                     T2_stsxy(&p->x3);
+                    /* outside the 320 x 240 screen */
                     if ((p->x0 < 320 || p->x1 < 320 || p->x2 < 320 || p->x3 < 320) &&
                         (p->y0 < 240 || p->y1 < 240 || p->y2 < 240 || p->y3 < 240)) {
                         p->uv1 = f[3];
                         mode = c >> 24;
+                        /* the depth: 1 = its furthest corner, 2 = the nearest, 0 = the average */
                         if (mode != 0) {
                             T2_stsz0(&sz[0]);
                             T2_stsz1(&sz[1]);
@@ -1830,6 +1838,7 @@ u32 *func_8010C664(u32 *f, u32 *ot, s32 n)
                             do {
                                 T2_stotz(otz);
                             } while (0);
+                            /* never nearer than 40 */
                             do {
                                 if ((u32)(*otz + 399) < 439) {
                                     *otz = 40;
@@ -1842,6 +1851,7 @@ u32 *func_8010C664(u32 *f, u32 *ot, s32 n)
                                     *otz = -1;
                                 }
                             } while (0);
+                            /* link it into the drawing list at that depth */
                             if (*otz >= 0) {
                                 do {
                                     o = ot + *otz;
