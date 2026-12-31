@@ -28,7 +28,7 @@ static inline s32 inl_9C48(Tomba *tomba, s32 anim, s32 blend)
         return 0;
     }
     tomba->animation = anim;
-    func_80054790(tomba, anim);
+    f_SetTombaHandModels(tomba, anim);
     if ((s16)blend == 0) {
         f_StartActorSkeletalAnimation(tomba, D_8011C0E8, anim);
     } else {
@@ -393,7 +393,7 @@ s32 f_SetTrolleyActorAnimation(Actor *actor, s32 anim, s32 blend)
         return 0;
     }
     actor->animation = anim;
-    func_80054790(actor, anim);
+    f_SetTombaHandModels(actor, anim);
     if ((s16)blend == 0) {
         f_StartActorSkeletalAnimation(actor, D_8011C0E8, anim);
     } else {

@@ -223,7 +223,8 @@ void func_8018A300(u8 *a, s32 arg1)
     }
 }
 
-s32 func_8018AAA4(u8 *a, s32 target, s32 cur)
+/* Turns cur towards target in steps that get shorter as the angles close up. */
+s32 f_StepCameraAngleToward(u8 *a, s32 target, s32 cur)
 {
     s32 d, r;
     s16 e;
@@ -275,7 +276,8 @@ s32 func_8018AAA4(u8 *a, s32 target, s32 cur)
 
 typedef struct { s16 x, y, z, w; } OpnPoint;
 extern OpnPoint D_8018D390[];
-s32 func_8018AB78(u8 *a, u8 *b)
+/* Turns the camera towards the next path point. Returns 1 when it is within 0x50. */
+s32 f_AimCameraAtPathPoint(u8 *a, u8 *b)
 {
     OpnPoint *p;
     OpnCam *c;
@@ -356,16 +358,16 @@ void func_8018AC84(u8 *a, u8 *b)
         break;
     case 1:
         S16_AT(b, 0x74) = 1;
-        S16_AT(b, 0x6A) = func_8018AAA4(b, S16_AT(b, 0x66), S16_AT(b, 0x6A));
-        S16_AT(b, 0x6C) = func_8018AAA4(b, S16_AT(b, 0x68), S16_AT(b, 0x6C));
-        if (func_8018AB78(a, b) != 0) {
+        S16_AT(b, 0x6A) = f_StepCameraAngleToward(b, S16_AT(b, 0x66), S16_AT(b, 0x6A));
+        S16_AT(b, 0x6C) = f_StepCameraAngleToward(b, S16_AT(b, 0x68), S16_AT(b, 0x6C));
+        if (f_AimCameraAtPathPoint(a, b) != 0) {
             S16_AT(b, 0x72)++;
             if (S16_AT(b, 0x7A) != 0) {
                 a[3]++;
                 S16_AT(b, 0x74) = 0;
-                func_8018AB78(a, b);
+                f_AimCameraAtPathPoint(a, b);
             } else {
-                func_8018AB78(a, b);
+                f_AimCameraAtPathPoint(a, b);
             }
         }
         opn_steer(a, 0x48, U16_AT(b, 0x6A), 5, 11);
@@ -401,22 +403,22 @@ void func_8018AC84(u8 *a, u8 *b)
         S16_AT(a, 0x68) = 1;
         a[3]++;
         S16_AT(b, 0x72)++;
-        func_8018AB78(a, b);
+        f_AimCameraAtPathPoint(a, b);
         break;
     case 5:
         S16_AT(b, 0x74) = 1;
-        S16_AT(b, 0x6A) = func_8018AAA4(b, S16_AT(b, 0x66), S16_AT(b, 0x6A));
-        S16_AT(b, 0x6C) = func_8018AAA4(b, S16_AT(b, 0x68), S16_AT(b, 0x6C));
-        if (func_8018AB78(a, b) != 0) {
+        S16_AT(b, 0x6A) = f_StepCameraAngleToward(b, S16_AT(b, 0x66), S16_AT(b, 0x6A));
+        S16_AT(b, 0x6C) = f_StepCameraAngleToward(b, S16_AT(b, 0x68), S16_AT(b, 0x6C));
+        if (f_AimCameraAtPathPoint(a, b) != 0) {
             S16_AT(b, 0x72)++;
             if (S16_AT(b, 0x7A) != 0) {
                 a[3]++;
                 S16_AT(b, 0x74) = 5;
                 S16_AT(a, 0x6A) = 0x3C;
                 D_800BF9ED = 0x4B;
-                func_8018AB78(a, b);
+                f_AimCameraAtPathPoint(a, b);
             } else {
-                func_8018AB78(a, b);
+                f_AimCameraAtPathPoint(a, b);
             }
         }
         if (S16_AT(a, 0x68) == 0) {
@@ -441,7 +443,7 @@ void func_8018AC84(u8 *a, u8 *b)
                 S16_AT(a, 0x6A) = 0x3C;
                 a[3]++;
                 S16_AT(b, 0x72)++;
-                func_8018AB78(a, b);
+                f_AimCameraAtPathPoint(a, b);
             }
         } else {
             S16_AT(a, 0x6A)--;
@@ -464,14 +466,14 @@ void func_8018AC84(u8 *a, u8 *b)
         }
         break;
     case 8:
-        S16_AT(b, 0x6A) = func_8018AAA4(b, S16_AT(b, 0x66), S16_AT(b, 0x6A));
-        S16_AT(b, 0x6C) = func_8018AAA4(b, S16_AT(b, 0x68), S16_AT(b, 0x6C));
-        if (func_8018AB78(a, b) != 0) {
+        S16_AT(b, 0x6A) = f_StepCameraAngleToward(b, S16_AT(b, 0x66), S16_AT(b, 0x6A));
+        S16_AT(b, 0x6C) = f_StepCameraAngleToward(b, S16_AT(b, 0x68), S16_AT(b, 0x6C));
+        if (f_AimCameraAtPathPoint(a, b) != 0) {
             S16_AT(b, 0x72)++;
             if (S16_AT(b, 0x7A) != 0) {
                 a[3]++;
             } else {
-                func_8018AB78(a, b);
+                f_AimCameraAtPathPoint(a, b);
             }
         }
         opn_steer(a, 0x48, U16_AT(b, 0x6A), 5, 11);
@@ -539,7 +541,7 @@ void func_8018B924(u8 *a) {
         }
         S16_AT(a, 0x4A) = 0xC00;
         S16_AT(a, 0x46) = 0;
-        func_8018AB78(a, b);
+        f_AimCameraAtPathPoint(a, b);
         S16_AT(b, 0x6A) = S16_AT(b, 0x66);
         S16_AT(b, 0x6C) = S16_AT(b, 0x68);
         S16_AT(a, 0x68) = 0x1E;

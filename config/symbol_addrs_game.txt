@@ -1,0 +1,2 @@
+
+f_UpdateGameplayFrame = 0x80108B0C; // type:func

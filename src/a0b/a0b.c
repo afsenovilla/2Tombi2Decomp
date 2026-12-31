@@ -836,7 +836,8 @@ extern s16 g_ActorListBCount_s16;
 extern u8 g_ActorListBCount;
 extern u8 g_ActorLoopCount2;
 extern u8 **g_ActorListB;
-void func_8010ACA8(void)
+/* Tests the list A actors against the list B actors. */
+void f_ResolveListAListBContacts(void)
 {
     u8 **l = g_ActorListA;
     Actor *e;
@@ -1004,7 +1005,8 @@ static inline void inl_list13C_8010B128(Tomba *tomba)
         }
     }
 }
-void func_8010B128(void)
+/* The contact tests of this area: Tomba and the actor lists against each other. */
+void f_RunAreaActorContacts(void)
 {
     Tomba *tomba = g_Tomba;
     u16 v;
@@ -1035,7 +1037,7 @@ void func_8010B128(void)
     }
     func_8010AE50();
     func_8010B010();
-    func_8010ACA8();
+    f_ResolveListAListBContacts();
     if (g_ScriptedInteractionMode == 0 && g_SceneState[5] == 0) {
         v = tomba->groundFlags;
         m = v & 0xF00;
@@ -1145,7 +1147,8 @@ void func_8010B680(Tomba *tomba)
     }
 }
 
-s32 func_8010B734(void) {
+/* Looks for an actor that Tomba can hold on to or stand on. */
+s32 f_FindTombaSupportActor(void) {
     return 0;
 }
 
@@ -1498,7 +1501,8 @@ static inline void cam_inl(u8 *a)
         S16_AT(a, 0x26) = -0x320;
     }
 }
-void func_8010C0A4(u8 *a)
+/* Camera rules of this area, run after the normal camera update. */
+void f_UpdateAreaCamera(u8 *a)
 {
     u8 *g;
 
@@ -1550,10 +1554,12 @@ void func_8010C0A4(u8 *a)
     }
 }
 
-void func_8010C300(void) {
+/* Runs when Tomba goes into an interior of this area. */
+void f_EnterWeaponlessInterior(void) {
 }
 
-void func_8010C308(void) {
+/* Runs when Tomba comes out of an interior of this area. */
+void f_LeaveWeaponlessInterior(void) {
 }
 
 typedef struct {
@@ -5355,7 +5361,8 @@ void f_CollectMeshCellsInTriangle(u8 *g, T2Pt32 *p0, T2Pt32 *p1, T2Pt32 *p2)
 }
 
 extern u16 *g_FileTableEntry8;
-void func_80113F68(u8 *a)
+/* Reads the size of the area's mesh grid from its header. */
+void f_InitializeMeshCellGrid(u8 *a)
 {
     u16 *p = g_FileTableEntry8;
     u16 t;
@@ -5525,7 +5532,8 @@ void f_DrawWrappedTilemapLayer(u8 *a)
 
 typedef struct { s16 h[7]; } E8013F238;
 extern E8013F238 D_8011C120[];
-void func_801144F4(Actor *actor, s32 i)
+/* Allocates model part i and fills it from the table row i. */
+void f_AddActorModelPartFromTable(Actor *actor, s32 i)
 {
     u8 **slot;
     u8 *e = f_AllocateActorModelPart();
@@ -5584,7 +5592,7 @@ void func_80114608(u8 *a)
         a[4] = 1;
         a[0xB] = 0;
         a[0xD] = 0;
-        func_801144F4(a, 0);
+        f_AddActorModelPartFromTable(a, 0);
         a[0x46] = 1;
         S16_AT(a, 0xBC) = 0x1000;
         S16_AT(a, 0xBA) = 0x1000;
@@ -5603,7 +5611,7 @@ void func_80114608(u8 *a)
             S16_AT(a, 0x42)++;
             if (S16_AT(a, 0x42) >= a[0x46] * 2) {
                 S16_AT(f4608_part(a, a[0x46] - 1), 0x3A) = 0x1000;
-                func_801144F4(a, a[0x46]);
+                f_AddActorModelPartFromTable(a, a[0x46]);
                 a[0x46]++;
                 if (a[0x46] >= 4) {
                     a[5]++;
@@ -6315,7 +6323,7 @@ void f_UpdateEvilPigDefeatAndRewardSequence(u8 *a)
     switch (a[6]) {
     case 0:
         if (f_UpdateEvilPigCaptureDeformation(a) != 0) {
-            func_8004D298(g_GameState.area - 10);
+            f_MarkEvilPigBagItemUsed(g_GameState.area - 10);
             p[4] = 3;
             S16_AT(a, 0x40) = 0x1E;
             a[6]++;
@@ -6656,13 +6664,14 @@ s32 f_LowerActorToBattleFloor(u8 *p)
     }
 }
 
-s32 func_80116B1C(void *arg0) {
+/* Ends the effect that f_LowerActorToBattleFloor started and plays the landing sound. */
+s32 f_EndBattleFloorEffect(void *arg0) {
     S8_AT(VOIDP_AT(arg0, 0x38), 4) = 2;
     f_PlaySoundEffect(0x37, 0x16, 0);
     return 1;
 }
 
-void func_80116B50(Actor *actor) {
+void f_InitializeEvilPigBattleProjectile(Actor *actor) {
     s16 *p = (s16 *)((u8 *)&actor->unk60);
     s32 v;
     s32 w;
@@ -6818,7 +6827,7 @@ void f_UpdateEvilPigBattleProjectile(u8 *a)
 
     switch (a[4]) {
     case 0:
-        func_80116B50(a);
+        f_InitializeEvilPigBattleProjectile(a);
         break;
     case 1:
         if (a[3] == 0) {

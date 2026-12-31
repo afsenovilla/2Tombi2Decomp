@@ -2039,7 +2039,8 @@ static inline void func_8010F288_inl(Tomba *tomba)
         func_8010B104(tomba);
     }
 }
-void func_8010EF9C(void)
+/* The contact tests of this area: Tomba and the actor lists against each other. */
+void f_RunAreaActorContacts(void)
 {
     Tomba *tomba = g_Tomba;
 
@@ -2313,7 +2314,8 @@ void f_SnapActorOntoListACylinders(Actor *a0)
 }
 
 extern s32 D_1F800080;
-s32 func_8010F8D4(u8 *a)
+/* Looks for an actor that Tomba can hold on to or stand on. */
+s32 f_FindTombaSupportActor(u8 *a)
 {
     u8 **l = g_ActorListBPrevious;
     u8 *p;
@@ -2342,7 +2344,7 @@ s32 f_TryStartWaterTempleSwimPlaneChange(Tomba *tomba) {
     }
     f_ResolveActorAreaPlanePosition(tomba);
     if ((S32_AT(tomba, 0x148) & 0xA0000) == 0xA0000) {
-        func_80047B5C(tomba, 1);
+        f_ResolveAreaPlaneSideWallContact(tomba, 1);
         if (D_1F8001A8 & 2) {
             tomba->unk61 = 0x20;
             D_1F80018E = 0x1100;
@@ -2355,7 +2357,7 @@ s32 f_TryStartWaterTempleSwimPlaneChange(Tomba *tomba) {
             return 3;
         }
     }
-    func_80047B5C(tomba, 0);
+    f_ResolveAreaPlaneSideWallContact(tomba, 0);
     k = D_1F8001A8;
     if (k & 8) {
         D_1F80018E = 0x2000;
@@ -2931,11 +2933,11 @@ void f_UpdateWaterTempleTombaSwimPlaneSwitcherAction(Actor *arg)
         } else {
             k = 0x25;
         }
-        s = func_80046A44(a, k, (s16)-U16_AT(a, 0x68), k);
+        s = f_ResolveActorForwardSurfaceContact(a, k, (s16)-U16_AT(a, 0x68), k);
         if (s == 0) {
             break;
         }
-        func_80048654(a);
+        f_SetTombaVelocityFromSurface(a);
         {
             s32 p = g_GroundYaw_u16_2;
             s32 q = g_GroundPitch_u16;
@@ -3037,7 +3039,7 @@ void f_UpdateWaterTempleTombaSwimPlaneTransitionAction(u8 *a) {
             if (S16_AT(a, 0x40) != 0) {
                 S16_AT(a, 0x40)--;
             } else {
-                func_80047B5C(a, 0);
+                f_ResolveAreaPlaneSideWallContact(a, 0);
                 if (D_1F8001A8 & 8) {
                     D_1F80018E = 0x2000;
                     D_1F800194 = g_GroundPitch_u16 & 0xFFF;
@@ -3166,7 +3168,7 @@ void f_UpdateWaterTempleTombaSwimPlaneTransitionAction(u8 *a) {
             S16_AT(a, 0x44) = 0;
             a[6]++;
             if ((S16_AT(a, 0x16C) & 0xC000) == 0xC000) {
-                func_80047B5C(a, 0);
+                f_ResolveAreaPlaneSideWallContact(a, 0);
                 if (D_1F8001A8 & 8) {
                     D_1F80018E = 0x2000;
                     D_1F800194 = g_GroundPitch_u16 & 0xFFF;
@@ -3192,7 +3194,7 @@ void f_UpdateWaterTempleTombaSwimPlaneTransitionAction(u8 *a) {
             a[7] = 0;
             if ((S16_AT(a, 0x16C) & 0xC000) == 0xC000) {
                 a[6]++;
-                func_80047B5C(a, 0);
+                f_ResolveAreaPlaneSideWallContact(a, 0);
                 if (D_1F8001A8 & 8) {
                     D_1F80018E = 0x2000;
                     D_1F800194 = g_GroundPitch_u16 & 0xFFF;
@@ -3853,7 +3855,8 @@ void func_80113628(Tomba *tomba, u8 *b)
     tomba->rotZ = 0x20;
 }
 
-s32 func_801136C4(Tomba *tomba)
+/* Updates Tomba on a moving support of this area. */
+s32 f_UpdateTombaSupportAttachment(Tomba *tomba)
 {
     u8 *b = tomba->supportTarget;
 
@@ -3980,7 +3983,8 @@ extern u8 g_CameraState_u8Array_9[];
 extern u8 g_Tomba_u8Array_7[];
 extern s32 D_1F800184_s32_4;
 extern s16 g_Camera_s16Array_10[];
-void func_8011399C(void)
+/* Runs when Tomba comes out of an interior of this area. */
+void f_LeaveWeaponlessInterior(void)
 {
     u8 *g = g_SceneState_u8Array_18;
     u8 *cam = g_CameraState_u8Array_9;
@@ -4515,7 +4519,8 @@ extern s16 g_Camera_s16Array_18[];
     } else { \
         a[0x74] = 0; \
     }
-void func_80114A70(u8 *a)
+/* Camera rules of this area, run after the normal camera update. */
+void f_UpdateAreaCamera(u8 *a)
 {
     u8 *b = g_Tomba_u8Array_8;
     u8 *g = g_SceneState_u8Array_19;
@@ -5386,7 +5391,7 @@ void func_80116254(Actor *actor) {
 }
 
 void f_UpdateWaterTempleQuestItemPickupActor();
-s32 func_8011629C(Actor *actor)
+s32 f_SpawnWaterTempleQuestItemPickupActor(Actor *actor)
 {
     Actor *p = f_AllocateActor(actor, 1, 5, 3);
 
@@ -5485,7 +5490,7 @@ void func_8011655C(Actor *actor) {
     f_SetPickupWhiteTintEnabled(actor, 0);
 }
 
-void func_801165EC(Actor *actor) {
+void f_QueueBlinkingPickupForRender(Actor *actor) {
     f_TestAndQueueActorForRender();
     f_UpdatePickupBlinkRenderFlag(actor, 0);
 }
@@ -7007,7 +7012,7 @@ extern s16 g_TombaY;
 typedef struct { s16 v[9]; } FxParam914;
 typedef struct { FxParam914 e[10]; } FxTable914;
 extern FxTable914 D_80109AA4;
-/* func_8011BD98, inlined (its parameters in another order) */
+/* f_SpawnEffect914AtPoint, inlined (its parameters in another order) */
 static inline void Spawn914(s16 *pos, s32 k, s32 life)
 {
     FxTable914 t;
@@ -7337,7 +7342,7 @@ void f_UpdateFlickeringEffectActor(u8 *a) {
     }
 }
 
-s32 func_8011B344(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+s32 f_SpawnRippleEffect(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     void *temp_v0;
 
     temp_v0 = f_SpawnTransientEffectAtFixedPosition(0x917, arg0, (s16) arg1);
@@ -7392,7 +7397,8 @@ void func_8011B398(Actor *actor)
 
 extern s32 D_1F800090[];
 void f_UpdateWaterTempleQuestPropActor();
-void func_8011B4A8(u8 *p)
+/* Draws the effect's current quads at its place, rotation and scale. */
+void f_DrawEffectGouraudQuadStream(u8 *p)
 {
     u8 buf[0x30];
     s32 *d;
@@ -7439,7 +7445,8 @@ void func_8011B510(Actor *actor) {
     AS_S32(b->sequence) = t;
 }
 
-void func_8011B5EC(u8 *p)
+/* Draws the effect's current quads at its place, rotation and scale. */
+void f_DrawEffectGouraudQuadStream2(u8 *p)
 {
     u8 buf[0x30];
     s32 *d;
@@ -7688,7 +7695,7 @@ void func_8011BCC8(Actor *arg) {
     }
 }
 
-void func_8011BD98(s32 k, s16 *pos, s32 life)
+void f_SpawnEffect914AtPoint(s32 k, s16 *pos, s32 life)
 {
     Spawn914(pos, k, life);
 }
@@ -7951,7 +7958,7 @@ void f_UpdateWaterTempleAquaticPlantActor(Actor *actor) {
     temp_v1 = actor->state;
     switch (temp_v1) {                              /* switch 1; irregular */
     case 0:                                         /* switch 1 */
-        func_8011C890(actor);
+        f_InitializeWaterTempleAquaticPlantActor(actor);
         return;
     case 1:                                         /* switch 1 */
         f_TestAndQueueActorForRender(actor);
@@ -7986,7 +7993,7 @@ void f_UpdateWaterTempleAquaticPlantActor(Actor *actor) {
     }
 }
 
-void func_8011C890(Actor *actor)
+void f_InitializeWaterTempleAquaticPlantActor(Actor *actor)
 {
     if (f_InitializeSinglePartActorModel(actor, 0xC, 0x67) == 0) {
         u8 *c;
@@ -9734,7 +9741,7 @@ void func_8011FDD0(Actor *actor) {
     }
 }
 
-void func_8011FECC(Actor *actor) {
+void f_UpdateInteriorEntranceIndicator(Actor *actor) {
     if (g_Tomba_statusFlags & 4) {
         f_UpdateInteriorEntranceDoorTransition();
     }
@@ -10920,7 +10927,7 @@ extern u8 D_800BFAE9;
 extern void f_BeginScriptedInteractionAudio(s32, s32);
 extern void f_SetTombaAnimationIfChanged(Actor *, s32, s32);
 extern void f_StartEvent(s32);
-void func_801294B4(s16 a0);
+void f_SpawnWaterTempleQuestPropActorType12(s16 a0);
 extern void f_RemoveItemWithMessage(s32, s32);
 extern void f_QueueResourceMessage(s32, s32);
 extern void f_SetActorPartModel(void *, s32, s32);
@@ -10951,7 +10958,7 @@ s32 f_InsertPigNosePanelIntoTempleTower(u8 *a)
             tomba->unk61 = 0;
             f_SetTombaAnimationIfChanged(tomba, 0x72, 0);
             f_StartEvent(0x3B);
-            func_801294B4(a[3]);
+            f_SpawnWaterTempleQuestPropActorType12(a[3]);
             f_RemoveItemWithMessage(0x35, 1);
             return 0;
         }
@@ -11613,7 +11620,7 @@ s32 func_801238A0(void *arg0) {
 }
 
 void f_UpdateWaterTempleMechanismActor();
-u8 *func_801238D0(Actor *a0, u8 a1)
+u8 *f_SpawnWaterTempleMechanismActor(Actor *a0, u8 a1)
 {
     u8 *r = f_AllocateActorRecordByType(1, 4, 0);
 
@@ -13200,16 +13207,16 @@ void f_RunGiantFishCutsceneMode7Motion(Actor *actor) {
         v[1] = -0x2138;
         v[0] = 0x31F2;
         v[2] = 0x1E4A;
-        func_8011BD98(5, v, 2);
+        f_SpawnEffect914AtPoint(5, v, 2);
         v[0] = 0x3515;
         v[2] = 0x1CBA;
-        func_8011BD98(5, v, 2);
+        f_SpawnEffect914AtPoint(5, v, 2);
         v[0] = 0x3062;
         v[2] = 0x1B27;
-        func_8011BD98(5, v, 2);
+        f_SpawnEffect914AtPoint(5, v, 2);
         v[0] = 0x3385;
         v[2] = 0x1997;
-        func_8011BD98(5, v, 2);
+        f_SpawnEffect914AtPoint(5, v, 2);
     }
     actor->active = 1;
     f_UpdateActorUnscaledModelTransforms(actor);
@@ -14215,7 +14222,7 @@ s32 func_80128CE4(Actor *a0)
 }
 
 void f_UpdateWaterTempleQuestPropActor();
-u8 *func_80128D1C(Actor *a0)
+u8 *f_SpawnWaterTempleQuestPropActorType5(Actor *a0)
 {
     Actor *r = f_AllocateActor(a0, 0x80, 3, 0x10);
 
@@ -14226,7 +14233,8 @@ u8 *func_80128D1C(Actor *a0)
     return r;
 }
 
-void func_80128D60(Actor *actor)
+/* Sets the actor up as a sprite with a timed frame sequence. */
+void f_InitializeTimedSpriteActor(Actor *actor)
 {
     AS_S32(actor->resource) = g_FileTableEntry10;
     f_StartActorTimedFrameSequence(actor, D_801486EC, 0x9);
@@ -14358,7 +14366,7 @@ void func_801290DC(Actor *actor) {
     AS_S32(actor->linked) = f_SpawnTransientEffectAtFixedPosition(0x90B, POS(actor), -0x20);
 }
 
-u8 *func_801291BC(Actor *a0)
+u8 *f_SpawnWaterTempleQuestPropActorTypeB(Actor *a0)
 {
     Actor *r = f_AllocateActor(a0, 1, 3, 0x10);
 
@@ -14461,7 +14469,7 @@ void func_80129424(Actor *actor)
     f_TestAndQueueActorForRender(actor);
 }
 
-void func_801294B4(s16 a0)
+void f_SpawnWaterTempleQuestPropActorType12(s16 a0)
 {
     Actor *r = f_AllocateActor(0, 0, 3, 0x10);
 
@@ -14491,7 +14499,8 @@ typedef struct {
     s16 pad8;
     s16 c;
 } S13AE38;
-void func_80129508(Actor *actor)
+/* Sets the actor up as a sprite with a timed frame sequence. */
+void f_InitializeTimedSpriteActor2(Actor *actor)
 {
     AS_S32(actor->resource) = g_FileTableEntry10;
     f_StartActorTimedFrameSequence(actor, D_801486EC, 0xC);
@@ -14545,7 +14554,8 @@ u8 *f_SpawnRoundCogGateLinkedProp(Actor *a0)
     return r;
 }
 
-void func_801296A0(Actor *actor)
+/* Gives the actor its one-part model, turned by a fixed angle. */
+void f_InitializeStaticModelActor(Actor *actor)
 {
     if (f_InitializeSinglePartActorModel(actor, 0xC, 0x6E) == 0) {
         actor->rotZ = 0;
@@ -14563,7 +14573,8 @@ void func_801296E0(void *arg0) {
     f_UpdateActorUnscaledModelTransforms();
 }
 
-void func_80129720(Actor *actor)
+/* Gives the actor its one-part model, turned by a fixed angle. */
+void f_InitializeStaticModelActor2(Actor *actor)
 {
     if (f_InitializeSinglePartActorModel(actor, 0xC, 0x6D) == 0) {
         actor->rotZ = 0;
@@ -14577,7 +14588,7 @@ void func_80129760(void *arg0) {
     f_UpdateActorUnscaledModelTransforms();
 }
 
-u8 *func_80129784(Actor *a0)
+u8 *f_SpawnWaterTempleQuestPropActorType16(Actor *a0)
 {
     Actor *r = f_AllocateActor(0, 0, 3, 0x10);
 
@@ -14590,7 +14601,8 @@ u8 *func_80129784(Actor *a0)
     return r;
 }
 
-void func_801297E8(Actor *actor)
+/* Sets the actor up as a sprite with a timed frame sequence. */
+void f_InitializeTimedSpriteActor3(Actor *actor)
 {
     AS_S32(actor->resource) = g_FileTableEntry10;
     f_StartActorTimedFrameSequence(actor, D_801486EC, 5);
@@ -15064,7 +15076,8 @@ extern u8 D_80145A6D;
 extern u16 D_80145A6E;
 extern Mat g_ViewMatrix;
 u32 *f_DrawWaterTempleOverlayGt3Batch();
-void func_8012A7CC(u8 *a)
+/* Draws the mesh cells of this area that the camera sees. */
+void f_DrawAreaEnvironment(u8 *a)
 {
     u16 *i;
     u16 *end;
@@ -15171,7 +15184,8 @@ extern s32 D_800A3F94;
 extern u16 *g_FileTableEntry19_u16Ptr;
 extern u16 *g_FileTableEntry8;
 void f_CollectMeshCellsInTriangle(u8 *a, s32 *p0, s32 *p1, s32 *p2);
-void func_8012AB30(u8 *a)
+/* Builds the camera's view triangle on the ground and lists the mesh cells inside it. */
+void f_CollectVisibleMeshCells(u8 *a)
 {
     T2Pt32 v0, v1, v2;
     T2CamD0 *c;
@@ -15304,7 +15318,8 @@ void f_CollectMeshCellsInTriangle(u8 *a, s32 *p0, s32 *p1, s32 *p2) {
     }
 }
 
-void func_8012B3E8(u8 *a)
+/* Reads the size of the area's mesh grid from its header. */
+void f_InitializeMeshCellGrid(u8 *a)
 {
     u16 *p = g_FileTableEntry8;
     u16 t;
@@ -15529,7 +15544,7 @@ void f_UpdateLastEvilPigAccessActor(Actor *actor)
             func_8003FD10(actor);
             break;
         case 1:
-            func_8003FED8(actor);
+            f_ShakeActorPart0(actor);
             break;
         case 2:
             f_UpdatePersistentChestOpeningAndSpawnDrop(actor);
@@ -15558,7 +15573,7 @@ void f_UpdateLastEvilPigAccessActor(Actor *actor)
             func_8003FE00(actor);
             break;
         case 3:
-            func_8003FED8(actor);
+            f_ShakeActorPart0(actor);
             break;
         case 4:
             break;
@@ -16022,7 +16037,7 @@ void f_UpdateNishikiBirdNestActor(Actor *actor)
 }
 
 s32 func_8012C8AC(Actor *actor) {
-    func_80128D1C(actor);
+    f_SpawnWaterTempleQuestPropActorType5(actor);
     return 1;
 }
 
@@ -16490,7 +16505,7 @@ void func_8012D560(Actor *actor) {
     actor->y = (u16) (actor->y + 0x64);
     f_SpawnEffectTemplateInstances(S32_AT(actor->parts[0], 0x40), temp_s1, 0x800, -0x7FE8);
     f_PlaySoundEffect(0xC, 0, 0);
-    if (func_801238D0(actor, 5) != 0) {
+    if (f_SpawnWaterTempleMechanismActor(actor, 5) != 0) {
         g_GameState.pad1[0x1C7] += 1;
     }
 }
@@ -16604,7 +16619,7 @@ void func_8012D8F4(Actor *actor) {
         break;
     case 2:
         if (actor->velY == 0) {
-            func_8011B344(POS(actor), -0xA, 0x14, 0x64);
+            f_SpawnRippleEffect(POS(actor), -0xA, 0x14, 0x64);
         }
         actor->y = (u16) ((u16) actor->unk64 + (rsin(actor->velY) >> 7));
         actor->velY = (s16) (((u16) actor->velY + 0x40) & 0xFFF);
@@ -17694,7 +17709,7 @@ s32 func_8012FB64(u8 a)
     return 1;
 }
 
-extern s32 func_8011B344();
+extern s32 f_SpawnRippleEffect();
 extern s32 rsin(s32);
 s32 func_8012FBB4(Actor *actor, s32 x, s32 y)
 {
@@ -17703,7 +17718,7 @@ s32 func_8012FBB4(Actor *actor, s32 x, s32 y)
 
     if (actor->active != 0) {
         if (t == 0 || t == 0x800) {
-            q = (u8 *)func_8011B344(POS(actor), -10, (s16)x, (s16)y);
+            q = (u8 *)f_SpawnRippleEffect(POS(actor), -10, (s16)x, (s16)y);
             if (q != NULL) {
                 *(u16 *)(q + 0x2E) = U16_AT(actor, 0x7A);
             }
@@ -17725,7 +17740,7 @@ void func_8012FC74(Actor *actor, s32 a1)
         v.a = actor->x;
         v.c = actor->z;
         v.b = actor->unk7C;
-        func_8011BD98(9, &v, a1);
+        f_SpawnEffect914AtPoint(9, &v, a1);
         f_PlaySoundEffect(7, 7, -0x28);
     }
 }
@@ -18302,7 +18317,7 @@ s32 func_80130BA0(Actor *actor)
 
     switch (actor->interaction) {
     case 0:
-        b = func_80129784(actor);
+        b = f_SpawnWaterTempleQuestPropActorType16(actor);
         if (b != 0) {
             actor->unk14 = b;
             f_StartTombaScriptedAnimation(tomba, 0xCF, 2);
@@ -18692,7 +18707,7 @@ void f_UpdateWaterTankGiantFishInteraction(Actor *actor) {
                 d = 0x64;
             }
             actor->y += d;
-            r = (u8 *)func_8011B344(POS(actor), -0xA, 0x14, 0xC8);
+            r = (u8 *)f_SpawnRippleEffect(POS(actor), -0xA, 0x14, 0xC8);
             actor->y -= d;
             if (r != 0) {
                 r[0x28] |= 0x80;
@@ -19228,7 +19243,7 @@ s32 func_8013263C(u8 *a)
         if (tomba->clothes == 0) {
             f_QueueItemMessage(0x11, 0);
         } else {
-            func_8004EDDC(tomba->clothes, 0x11);
+            f_QueueTwoPartPopupMessage(tomba->clothes, 0x11);
         }
         tomba->clothes = 0x11;
         tomba->subState = 0x3A;
@@ -19508,8 +19523,8 @@ void func_80132DD4(u8 *a) {
             f = (a[0xBE] ^ (a[0x5F] & 1)) ^ 1;
         }
         f |= (s16)f_AdvanceActorAndTestTerrainAhead(a);
-        if (func_80135424(a, 0, 0, 8) == -1) break;
-        func_801354F4(a);
+        if (f_HoverActorAboveGround(a, 0, 0, 8) == -1) break;
+        f_AlignActorYawToGround(a);
         if (f) {
             S16_AT(a, 0x40) = 10;
             f_SetActorAnimationAndBounds(a, 1, 10);
@@ -19519,8 +19534,8 @@ void func_80132DD4(u8 *a) {
     case 2:
         S16_AT(a, 0x44) -= 0x100;
         f_AdvanceActorAndTestTerrainAhead(a);
-        if (func_80135424(a, 0, 0, 8) == -1) break;
-        func_801354F4(a);
+        if (f_HoverActorAboveGround(a, 0, 0, 8) == -1) break;
+        f_AlignActorYawToGround(a);
         if (--S16_AT(a, 0x40) == 0) {
             a[5] = 10;
             a[6] = 0;
@@ -19542,7 +19557,7 @@ void func_80132F90(u8 *a) {
         f_SetActorAnimationAndBounds(a, 0xD, 6);
         a[0x5E] = 1;
         a[6]++;
-        func_80134B2C(a, 0, 3);
+        f_SpawnActorFootstepEffect(a, 0, 3);
         break;
     case 1:
         S16_AT(a, 0x32) += 0x14;
@@ -19569,8 +19584,8 @@ void func_80132F90(u8 *a) {
             f |= (a[0xBE] ^ (a[0x5F] & 1)) ^ 1;
         }
         f |= (s16)f_AdvanceActorAndTestTerrainAhead(a);
-        if (func_80135424(a, 0xC8, 0, 8) == -1) break;
-        func_801354F4(a);
+        if (f_HoverActorAboveGround(a, 0xC8, 0, 8) == -1) break;
+        f_AlignActorYawToGround(a);
         if (f) {
             a[5] = 9;
             a[6] = 0;
@@ -19654,8 +19669,8 @@ void func_8013342C(u8 *a) {
         break;
     case 2:
         f = (s16)f_AdvanceActorAndTestTerrainAhead(a);
-        if (func_80135424(a, 0, 1, 5) == -1) break;
-        func_801354F4(a);
+        if (f_HoverActorAboveGround(a, 0, 1, 5) == -1) break;
+        f_AlignActorYawToGround(a);
         if (a[0x5F] & 2) {
             f |= (a[0xBE] ^ (a[0x5F] & 1)) ^ 1;
         }
@@ -19676,26 +19691,26 @@ void func_8013342C(u8 *a) {
         a[6]++;
         break;
     case 3:
-        func_80134B2C(a, 3, 1);
+        f_SpawnActorFootstepEffect(a, 3, 1);
         S16_AT(a, 0x44) -= 0x100;
         f_AdvanceActorAndTestTerrainAhead(a);
-        if (func_80135424(a, 0, 1, 5) == -1) break;
-        func_801354F4(a);
+        if (f_HoverActorAboveGround(a, 0, 1, 5) == -1) break;
+        f_AlignActorYawToGround(a);
         if (f_StepActorHalfTurn(a) != 0) {
             S16_AT(a, 0x44) = -S16_AT(a, 0x44);
             a[6]++;
         }
         break;
     case 4:
-        func_80134B2C(a, 3, 2);
+        f_SpawnActorFootstepEffect(a, 3, 2);
         S16_AT(a, 0x44) += 0x100;
         if (S16_AT(a, 0x44) >= 0) {
             S16_AT(a, 0x44) = -0x80;
         }
         f_AdvanceActorAndTestTerrainAhead(a);
-        f = func_80135424(a, 0, 1, 5);
+        f = f_HoverActorAboveGround(a, 0, 1, 5);
         if (f == -1) break;
-        func_801354F4(a);
+        f_AlignActorYawToGround(a);
         if (f != 0) {
             a[5] = 10;
             a[6] = 0;
@@ -19718,7 +19733,7 @@ void func_801336F0(u8 *a) {
         a[0x5E] = 1;
         S16_AT(a, 0x40) = 0x2D;
         a[6]++;
-        func_80134B2C(a, 0, 3);
+        f_SpawnActorFootstepEffect(a, 0, 3);
         break;
     case 1:
         S16_AT(a, 0x40)--;
@@ -19773,7 +19788,7 @@ void func_801336F0(u8 *a) {
         a[6]++;
     case 6:
         if (S16_AT(a, 0x7A) >= S16_AT(a, 0x32) - 0x8C) {
-            func_80134B2C(a, 0xA, 0);
+            f_SpawnActorFootstepEffect(a, 0xA, 0);
             a[0x5E] = 0;
             a[6]++;
         }
@@ -19792,7 +19807,7 @@ void func_801336F0(u8 *a) {
             a[6] = 8;
             a[0xBF]++;
         }
-        func_801354F4(a);
+        f_AlignActorYawToGround(a);
         break;
     case 8:
         f_AdvanceActorAndTestTerrainAhead(a);
@@ -19822,7 +19837,7 @@ void func_801336F0(u8 *a) {
                 a[4] = 3;
                 return;
             }
-            func_80134B2C(a, 0xA, 0);
+            f_SpawnActorFootstepEffect(a, 0xA, 0);
             if (a[0x2A] == 0x1C && S16_AT(a, 0x32) < -0x1D4C) {
                 f_ResolveAreaPlaneSurfaceAnglesAtHeight(a, S16_AT(a, 0x32));
                 a[0x47] = 1;
@@ -19838,7 +19853,7 @@ void func_801336F0(u8 *a) {
             S16_AT(a, 0x7A) = (*(u16 *)&g_GroundHeight_s16);
             a[6]++;
         }
-        func_801354F4(a);
+        f_AlignActorYawToGround(a);
         break;
     case 9:
         S16_AT(a, 0x44) -= 0x100;
@@ -19857,7 +19872,7 @@ void func_801336F0(u8 *a) {
         S16_AT(a, 0x32) -= 0x14;
         if (S16_AT(a, 0x32) > S16_AT(a, 0x7A) + 0x28) break;
         S16_AT(a, 0x32) = S16_AT(a, 0x7A) + 0x28;
-        func_80134B2C(a, 0, 3);
+        f_SpawnActorFootstepEffect(a, 0, 3);
         if (a[0x47] == 0) {
             a[5] = 0xA;
             a[6] = 1;
@@ -19880,7 +19895,7 @@ void func_80133CB8(u8 *a) {
         break;
     case 1:
         if (S16_AT(a, 0x7A) >= S16_AT(a, 0x32) - 0x8C) {
-            func_80134B2C(a, 0, 3);
+            f_SpawnActorFootstepEffect(a, 0, 3);
             a[6]++;
         }
     case 2:
@@ -20041,7 +20056,7 @@ void func_8013404C(u8 *a) {
                 a[4] = 3;
                 return;
             }
-            func_80134B2C(a, 0, 3);
+            f_SpawnActorFootstepEffect(a, 0, 3);
             if (a[0x2A] == 0x1C && S16_AT(a, 0x32) < -0x1D4C) {
                 a[0x47] = 1;
             } else {
@@ -20053,7 +20068,7 @@ void func_8013404C(u8 *a) {
             S16_AT(a, 0x50) = 0x180;
             a[6]++;
         }
-        func_801354F4(a);
+        f_AlignActorYawToGround(a);
         break;
     case 2:
         S16_AT(a, 0x4A) -= S16_AT(a, 0x50);
@@ -20269,7 +20284,7 @@ s32 f_AdvanceActorAndTestTerrainAhead(Actor *actor)
     return actor->y < g_GroundHeight_s16 - 0x1F4;
 }
 
-void func_80134B2C(Actor *actor, s32 k, s32 mode) {
+void f_SpawnActorFootstepEffect(Actor *actor, s32 k, s32 mode) {
     s16 w[6];
     s16 v[3];
     s16 ang;
@@ -20281,7 +20296,7 @@ void func_80134B2C(Actor *actor, s32 k, s32 mode) {
         v[0] = actor->x;
         v[2] = actor->z;
         v[1] = U16_AT(actor, 0x7A);
-        func_8011BD98(9, v, k);
+        f_SpawnEffect914AtPoint(9, v, k);
         f_PlaySoundEffect(7, 7, -0x28);
         break;
     case 1:
@@ -20311,7 +20326,7 @@ void func_80134B2C(Actor *actor, s32 k, s32 mode) {
         w[1] = actor->x;
         w[5] = actor->z;
         w[3] = U16_AT(actor, 0x7A);
-        func_8011B344(w, -0xA, 0x14, 0x64);
+        f_SpawnRippleEffect(w, -0xA, 0x14, 0x64);
         f_PlaySoundEffect(0x88, 8, -0x32);
         break;
     }
@@ -20547,7 +20562,8 @@ s32 func_80135388(Actor *actor)
 }
 
 extern u16 D_80146E44[];
-s32 func_80135424(Actor *actor, s32 x, s32 k, s32 sh)
+/* Makes the actor bob a little above the ground. */
+s32 f_HoverActorAboveGround(Actor *actor, s32 x, s32 k, s32 sh)
 {
     s16 v;
     s16 w;
@@ -20568,7 +20584,8 @@ s32 func_80135424(Actor *actor, s32 x, s32 k, s32 sh)
 }
 
 extern s8 g_GroundYaw[];
-void func_801354F4(Actor *actor) {
+/* Takes the heading from the ground; the actor faces along it, or the other way when mirrored. */
+void f_AlignActorYawToGround(Actor *actor) {
     u16 temp_a0;
 
     if (actor->unkBF != 0) {
@@ -20595,7 +20612,7 @@ s32 f_BobActorOnWater(Actor *actor, s32 x, s32 y)
 
     if (actor->active != 0) {
         if (t == 0 || t == 0x20) {
-            q = (u8 *)func_8011B344(POS(actor), -10, (s16)x, (s16)y);
+            q = (u8 *)f_SpawnRippleEffect(POS(actor), -10, (s16)x, (s16)y);
             if (q != NULL) {
                 *(u16 *)(q + 0x2E) = U16_AT(actor, 0x7A);
             }
@@ -20793,7 +20810,7 @@ void func_801356F8(u8 *a) {
             break;
         case 9:
             func_801371CC(a);
-            if (a[3] == 0 && func_8011629C(a) != 0) {
+            if (a[3] == 0 && f_SpawnWaterTempleQuestItemPickupActor(a) != 0) {
                 S32_AT(S32_AT(a, 0xD4), 0x40) = 0;
                 D_800BFA33_u8 = 1;
             }
@@ -21398,7 +21415,7 @@ void func_80136F5C(Actor *actor)
             break;
         }
         func_801371CC(actor);
-        if (actor->subtype == 0 && func_8011629C(actor) != 0) {
+        if (actor->subtype == 0 && f_SpawnWaterTempleQuestItemPickupActor(actor) != 0) {
             S32_AT(actor->parts[5], 0x40) = 0;
             D_800BFA33 = 1;
         }
@@ -21730,21 +21747,21 @@ void func_80137B18(Actor *actor, s32 idx, s32 kind) {
         v[0] = AS_U16(actor->x);
         v[2] = AS_U16(actor->z);
         v[1] = U16_AT(actor, 0x7A);
-        func_8011BD98(8, v, 0xA);
+        f_SpawnEffect914AtPoint(8, v, 0xA);
         f_PlaySoundEffect(7, 7, -0x28);
         break;
     case 2:
         v[0] = AS_U16(actor->x);
         v[2] = AS_U16(actor->z);
         v[1] = U16_AT(actor, 0x7A);
-        func_8011BD98(8, v, 0xA);
+        f_SpawnEffect914AtPoint(8, v, 0xA);
         f_PlaySoundEffect(7, 7, -0x28);
         break;
     case 3:
         v[0] = U16_AT(S32_AT(&((u8 *)actor)[idx << 2], 0xC0), 0x2C);
         v[2] = U16_AT(S32_AT(&((u8 *)actor)[idx << 2], 0xC0), 0x34);
         v[1] = U16_AT(actor, 0x7A);
-        func_8011BD98(8, v, 0x10);
+        f_SpawnEffect914AtPoint(8, v, 0x10);
         f_PlaySoundEffect(7, 7, -0x28);
         break;
     }
@@ -22977,7 +22994,7 @@ void f_UpdateWaterTempleRaftNpcActor(Actor *actor)
             AS_VOIDP(actor->unk14) = f_SpawnLastEvilPigAccessActorFromTable(actor, 0);
             break;
         case 1:
-            func_801291BC(actor);
+            f_SpawnWaterTempleQuestPropActorTypeB(actor);
             actor->rotY = 0x2A8;
             actor->renderKind = (actor->renderKind & 0xC0) | 0x80;
             break;
@@ -23891,7 +23908,7 @@ s32 func_8013BF30(Actor *actor)
     default:
         return 0;
     case 0:
-        r = func_801238D0(actor, 4);
+        r = f_SpawnWaterTempleMechanismActor(actor, 4);
         if (r != 0) {
             D_800BFA38 = 2;
             AS_VOIDP(actor->unk14) = r;
@@ -24345,7 +24362,7 @@ s32 func_8013CBFC(Actor *actor)
             v[0] = U16_AT(AS_S32(actor->parts[6]), 0x2C);
             v[1] = -0x2208;
             v[2] = U16_AT(AS_S32(actor->parts[6]), 0x34);
-            func_8011BD98(7, v, 0x10);
+            f_SpawnEffect914AtPoint(7, v, 0x10);
         }
         if (actor->timer == 0) {
             f_SetActorAnimation(actor, 0, 4);
@@ -24540,7 +24557,8 @@ void f_UpdateGiantFishWakeupActor(Actor *actor)
     }
 }
 
-s32 func_8013D4EC(void *arg0) {
+/* Counts +0x72 down. Returns 1 at zero or when a scene takes control of Tomba. */
+s32 f_TickActorDelay(void *arg0) {
     u16 temp_v0;
 
     if ((g_TombaCutsceneControl != 0) || (temp_v0 = U16_AT(arg0, 0x72), U16_AT(arg0, 0x72) = (u16) (temp_v0 - 1), ((temp_v0 << 0x10) <= 0))) {
@@ -25001,7 +25019,8 @@ static inline u8 crd_card_event_wait(void)
 }
 typedef struct { s16 x; s16 y; u16 w; s16 h; } CrdRect;
 typedef struct { u8 b[0x5F4]; } CrdSaveBlk;
-u8 func_8013E038(CrdMenu *a)
+/* Asks the card in the current port for its state, one step a frame. */
+u8 f_PollMemoryCardPort(CrdMenu *a)
 {
     s32 port = a->x3D << 4;
     s32 one = 1;
@@ -26164,7 +26183,7 @@ void func_8014095C(void)
             break;
         }
     }
-    func_8013E038(a);
+    f_PollMemoryCardPort(a);
     switch (a[0]) {
     case 0x64:
         func_8013F8B4(a);

@@ -389,7 +389,8 @@ extern s16 g_ActorListBCount_s16;
 extern u8 g_ActorListBCount;
 extern u8 g_ActorLoopCount2;
 extern u8 **g_ActorListB;
-void func_8010A2D4(void)
+/* Tests the list A actors against the list B actors. */
+void f_ResolveListAListBContacts(void)
 {
     u8 **l = g_ActorListA;
     Actor *e;
@@ -434,7 +435,8 @@ void func_8010A2D4(void)
 }
 
 extern u8 *g_ActiveWorldActors;
-void func_8010A47C(void)
+/* Tests every active world actor against the list A actors of variant 0x6A. */
+void f_ResolveActiveActorListAContacts(void)
 {
     Actor *p;
     u8 **l;
@@ -584,7 +586,8 @@ static inline void inl_list148_8010A7A8(Tomba *tomba)
         }
     }
 }
-void func_8010A7A8(void)
+/* The contact tests of this area: Tomba and the actor lists against each other. */
+void f_RunAreaActorContacts(void)
 {
     Tomba *tomba = g_Tomba;
     u16 v, m;
@@ -612,9 +615,9 @@ void func_8010A7A8(void)
         }
         break;
     }
-    func_8010A47C();
+    f_ResolveActiveActorListAContacts();
     func_8010A5F8();
-    func_8010A2D4();
+    f_ResolveListAListBContacts();
     if (g_ScriptedInteractionMode == 0 && g_SceneState[5] == 0) {
         v = tomba->groundFlags;
         m = v & 0xF00;
@@ -635,7 +638,8 @@ void func_8010A7A8(void)
 extern u8 **g_ActorListBPrevious;
 extern u8 g_ActorListBPreviousCount;
 extern void *D_1F800080;
-void *func_8010AB94(Tomba *tomba)
+/* Looks for an actor that Tomba can hold on to or stand on. */
+void *f_FindTombaSupportActor(Tomba *tomba)
 {
     u8 **l = g_ActorListBPrevious;
     u8 *p;
@@ -704,7 +708,8 @@ void f_ResolveTombaRotatedCircularSupportContact(Tomba *tomba, u8 *b)
     }
 }
 
-void func_8010ADA8(Tomba *tomba, u8 *b)
+/* Lets Tomba hold on to the actor's first part when the support point touches it. */
+void f_TryAttachTombaToPart0Support(Tomba *tomba, u8 *b)
 {
     u16 t, u;
     if (b[0x47] != 2 && f_TestTombaSupportPointAgainstPartBounds(tomba, b, *(void **)(b + 0xC0)) != 0) {
@@ -719,7 +724,8 @@ void func_8010ADA8(Tomba *tomba, u8 *b)
     }
 }
 
-void func_8010AE24(Tomba *tomba, Actor *actor)
+/* Tomba against the actor's first model part. */
+void f_ResolveTombaActorPart0Contact(Tomba *tomba, Actor *actor)
 {
     if (actor->unk47 == 2) {
         f_ResolveTombaPartCylinderContact(tomba, actor, actor->parts[0]);
@@ -729,7 +735,7 @@ void func_8010AE24(Tomba *tomba, Actor *actor)
 }
 
 extern u8 *D_800E7FD8;
-void func_8010AE6C(Actor *actor, Actor *other)
+void f_ResolveActiveColliderPart0Contact(Actor *actor, Actor *other)
 {
     if (other->unk47 != 2 && (actor->variant != 0 || other != D_800E7FD8)) {
         f_ResolveActiveColliderPartContact(actor, other, other->parts[0], 0x1200);
@@ -1011,7 +1017,8 @@ void f_InitializeTombaForEvilPigBattle(Tomba *tomba) {
     }
 }
 
-s32 func_8010BA04(Tomba *tomba, s32 arg1) {
+/* Updates Tomba hanging on an actor of this area. */
+s32 f_UpdateTombaClingAttachment(Tomba *tomba, s32 arg1) {
     s32 var_a3;
     void *temp_a1;
 
@@ -1135,7 +1142,8 @@ extern u8 *D_1F80024C_u8Ptr_2;
 extern u8 g_SceneState_u8Array_22[];
 extern u8 g_Camera_u8Array_5[];
 void func_8010BC78(u8 *a, u8 *b);
-void func_8010BE48(u8 *a)
+/* Camera rules of this area, run after the normal camera update. */
+void f_UpdateAreaCamera(u8 *a)
 {
     u8 *g;
     u8 *m;
@@ -1204,10 +1212,12 @@ void func_8010BE48(u8 *a)
     }
 }
 
-void func_8010C098(void) {
+/* Runs when Tomba goes into an interior of this area. */
+void f_EnterWeaponlessInterior(void) {
 }
 
-void func_8010C0A0(void) {
+/* Runs when Tomba comes out of an interior of this area. */
+void f_LeaveWeaponlessInterior(void) {
 }
 
 typedef struct { s16 x, y, z, pad; } SVecC0A8;
@@ -2192,7 +2202,7 @@ void f_UpdateEvilPigBattleSceneController(Actor *actor) {
         f_UpdateEvilPigBattleTextureAnimation(0);
         f_ConfigureSoundEffectVoicePartitions(0);
         f_SetCommonAudioMixTarget(0x1FFF);
-        func_80113330();
+        f_InitializeParticleSphere();
         return;
     case 1:
         if (f_UpdateInteriorSceneHandoff(actor) != 0) {
@@ -4689,7 +4699,8 @@ void func_80113068(u8 *a)
 
 extern s16 D_80129854[];
 extern s32 D_80129954[];
-void func_80113330(void)
+/* Fills 32 particles with points of a random sphere and warm colours. */
+void f_InitializeParticleSphere(void)
 {
     s16 *p = D_80129854;
     s32 *c = D_80129954;
@@ -5634,7 +5645,8 @@ extern s16 D_80120934;
 #define TWA(INIT, p, r, X, Y, W, H) do { INIT; (r).x = (X); (r).y = (Y); (r).w = (W); (r).h = (H); (p)[3] = 2; *(u32 *)((p) + 4) = 0xE2000000 | (((u8)(r).y >> 3) << 15) | (((u8)(r).x >> 3) << 10) | ((((-(r).h) & 0xFF) >> 3) << 5) | (((-(r).w) & 0xFF) >> 3); *(u32 *)((p) + 8) = 0; } while (0)
 #define TWB(INIT, p, r, X, Y, W, H) do { INIT; (r).w = (W); (r).h = (H); (r).x = (X); (r).y = (Y); (p)[3] = 2; *(u32 *)((p) + 4) = 0xE2000000 | (((u8)(r).y >> 3) << 15) | (((u8)(r).x >> 3) << 10) | ((((-(r).h) & 0xFF) >> 3) << 5) | (((-(r).w) & 0xFF) >> 3); *(u32 *)((p) + 8) = 0; } while (0)
 #define T2_Link(p, k, c)                                                                                                   do {                                                                                                                       u32 *o_ = g_RenderOrderingTables;                                                                                                  *(u32 *)(p) = o_[k] | (c);                                                                                             o_[k] = (u32)(p);                                                                                                  } while (0)
-void func_80115364(u8 *a)
+/* Draws the mesh cells of this area that the camera sees. */
+void f_DrawAreaEnvironment(u8 *a)
 {
     T2Rect r;
     u8 *p;
@@ -5906,7 +5918,8 @@ void f_DrawOverlayModelPrimitiveBatches(u32 *p, void *b)
 extern s32 D_800A3F90;
 extern s32 D_800A3F94;
 void f_CollectMeshCellsInTriangle();
-void func_80115DEC(u8 *a)
+/* Builds the camera's view triangle on the ground and lists the mesh cells inside it. */
+void f_CollectVisibleMeshCells(u8 *a)
 {
     s32 v[6];
     u8 *c = g_Camera_u8Array;
@@ -6018,7 +6031,8 @@ void f_CollectMeshCellsInTriangle(u8 *g, T2Pt32 *p0, T2Pt32 *p1, T2Pt32 *p2)
 }
 
 extern u16 *g_FileTableEntry8;
-void func_80116534(u8 *a)
+/* Reads the size of the area's mesh grid from its header. */
+void f_InitializeMeshCellGrid(u8 *a)
 {
     u16 *p = g_FileTableEntry8;
     u16 t;
@@ -6033,7 +6047,8 @@ void func_80116534(u8 *a)
 extern u8 *g_FileTableEntry11;
 extern s16 g_CameraYaw_s16;
 extern s16 D_1F8000F0_s16;
-void func_80116560(u8 *a)
+/* Reads the backdrop layer header, then scrolls the layer with the camera. */
+void f_UpdateTilemapLayerScroll(u8 *a)
 {
     s32 pad;
     u8 *p = g_FileTableEntry11;
@@ -6628,7 +6643,8 @@ void func_801175C0(u8 *a)
 extern AreaSVec g_ScratchVectorA_AreaSVec;
 extern AreaScratchD0 g_Camera;
 extern AreaMatrix g_ScratchMatrix0;
-void func_80117984(u8 *a) {
+/* Draws the actor with the matrix of its first model part times the camera's. */
+void f_DrawActorWithPart0Transform(u8 *a) {
     g_ScratchVectorA_AreaSVec.x = S16_AT(PTR_AT(a, 0xC0), 0x2C);
     g_ScratchVectorA_AreaSVec.y = S16_AT(PTR_AT(a, 0xC0), 0x30);
     g_ScratchVectorA_AreaSVec.z = S16_AT(PTR_AT(a, 0xC0), 0x34);
@@ -7569,7 +7585,7 @@ void f_UpdateEvilPigDefeatAndRewardSequence(u8 *a)
     switch (a[6]) {
     case 0:
         if (f_UpdateEvilPigCaptureDeformation(a) != 0) {
-            func_8004D298(g_GameState.area - 10);
+            f_MarkEvilPigBagItemUsed(g_GameState.area - 10);
             p[4] = 3;
             S16_AT(a, 0x40) = 0x1E;
             a[6]++;
@@ -7909,7 +7925,8 @@ s32 f_LowerActorToBattleFloor(u8 *p)
     }
 }
 
-s32 func_8011A328(void *arg0) {
+/* Ends the effect that f_LowerActorToBattleFloor started and plays the landing sound. */
+s32 f_EndBattleFloorEffect(void *arg0) {
     S8_AT(VOIDP_AT(arg0, 0x38), 4) = 2;
     f_PlaySoundEffect(0x37, 0x16, 0);
     return 1;

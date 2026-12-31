@@ -39,7 +39,8 @@ void f_ClampTombaToSceneFloor(Tomba *tomba)
     }
 }
 
-s32 func_801092D8(void) {
+/* Looks for an actor that Tomba can hold on to or stand on. */
+s32 f_FindTombaSupportActor(void) {
     return *(s32 *)0x1F800080;
 }
 
@@ -645,10 +646,12 @@ void func_8010A768(u8 *a)
     }
 }
 
-void func_8010A7D0(void) {
+/* Runs when Tomba goes into an interior of this area. */
+void f_EnterWeaponlessInterior(void) {
 }
 
-void func_8010A7D8(void) {
+/* Runs when Tomba comes out of an interior of this area. */
+void f_LeaveWeaponlessInterior(void) {
 }
 
 typedef struct { u16 lo; u16 hi; } Fix;
@@ -1005,7 +1008,8 @@ typedef struct {
     u32 *tbl;
     u16 list[1];
 } PartList;
-void func_8010B0B8(PartList *a)
+/* Draws the mesh cells of this area that the camera sees. */
+void f_DrawAreaEnvironment(PartList *a)
 {
     u16 *p;
     u16 *end;
@@ -1058,7 +1062,8 @@ typedef struct {
 extern T2CamD0 g_Camera_T2CamD0;
 extern s32 D_800A3F90;
 extern s32 D_800A3F94;
-void func_8010B200(u8 *a)
+/* Builds the camera's view triangle on the ground and lists the mesh cells inside it. */
+void f_CollectVisibleMeshCells(u8 *a)
 {
     T2Pt32 v0, v1, v2;
     T2CamD0 *c;
@@ -1194,7 +1199,8 @@ void func_8010B61C(u8 *a, s32 *p0, s32 *p1, s32 *p2) {
 }
 
 extern u16 *g_FileTableEntry8;
-void func_8010B8EC(u8 *a)
+/* Reads the size of the area's mesh grid from its header. */
+void f_InitializeMeshCellGrid(u8 *a)
 {
     u16 *p = g_FileTableEntry8;
     u16 t;
@@ -3983,13 +3989,13 @@ void func_801115A4(u8 *a)
     a[1] = 1;
 }
 
-/* func_80111BF4, inlined */
+/* f_InitializeStaticModelActor, inlined */
 static inline void inl_80111BF4(void *a)
 {
     f_InitializeSinglePartActorModel(a, 0xC, 0x5);
     f_UpdateActorUnscaledModelTransforms(a);
 }
-/* func_80111DB0, inlined */
+/* f_InitializeStaticModelActor2, inlined */
 static inline void inl_80111DB0(void *a)
 {
     f_InitializeSinglePartActorModel(a, 0xC, 0x6);
@@ -4079,7 +4085,7 @@ static inline void inl_80111FA4(u8 *a)
         *(s16 *)(a + 0x62) = w;
     }
 }
-/* func_80112130, inlined */
+/* f_InitializeTimedSpriteActor, inlined */
 static inline void inl_80112130(u8 *a)
 {
     *(void **)(a + 0x3C) = g_FileTableEntry10;
@@ -4199,7 +4205,8 @@ void func_80111744(u8 *a)
     }
 }
 
-void func_80111BF4(Actor *actor)
+/* Gives the actor its one-part model, turned by a fixed angle. */
+void f_InitializeStaticModelActor(Actor *actor)
 {
     f_InitializeSinglePartActorModel(actor, 0xC, 0x5);
     f_UpdateActorUnscaledModelTransforms(actor);
@@ -4244,7 +4251,8 @@ void func_80111CFC(Actor *actor)
     actor->z = *(s16 *)(o + 0x36) + g_ScratchVectorOut.vz;
 }
 
-void func_80111DB0(Actor *actor)
+/* Gives the actor its one-part model, turned by a fixed angle. */
+void f_InitializeStaticModelActor2(Actor *actor)
 {
     f_InitializeSinglePartActorModel(actor, 0xC, 0x6);
     f_UpdateActorUnscaledModelTransforms(actor);
@@ -4364,7 +4372,8 @@ void func_8011208C(u8 *a)
     *(s16 *)(a + 0x66) += 0x30;
 }
 
-void func_80112130(Actor *actor)
+/* Sets the actor up as a sprite with a timed frame sequence. */
+void f_InitializeTimedSpriteActor(Actor *actor)
 {
     actor->resource = g_FileTableEntry10;
     f_StartActorTimedFrameSequence(actor, D_8011A6D4, 0x7);
@@ -4674,7 +4683,7 @@ void f_StartEndingStrRingStream(s32 a, s32 b)
     DecDCToutCallback(b);
     StSetRing(buf + 0x28000, 0x20);
     StSetStream(0, 1, -1, 0, 0);
-    func_80112D98(a);
+    f_StartStrDiscRead(a);
 }
 
 typedef struct {
@@ -4722,7 +4731,8 @@ u32 *func_80112CDC(DecEnv *dec, u32 limit)
     return addr;
 }
 
-void func_80112D98(s32 a)
+/* Seeks to a disc position and starts streaming from it. */
+void f_StartStrDiscRead(s32 a)
 {
     s32 n = 0x1C0;
 

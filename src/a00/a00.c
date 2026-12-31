@@ -26536,7 +26536,8 @@ s32 f_GetA00GridCellValue(s32 x, s32 y) {
 }
 
 extern s8 *D_8014C804;
-void func_8013FB4C(u8 *a)
+/* Reads the size of the area's mesh grid from its header. */
+void f_InitializeMeshCellGrid(u8 *a)
 {
     s8 **t = g_FileTable;
     u16 *p = (u16 *)t[8];

@@ -1,0 +1,3 @@
+
+f_AimCameraAtPathPoint = 0x8018AB78; // type:func
+f_StepCameraAngleToward = 0x8018AAA4; // type:func

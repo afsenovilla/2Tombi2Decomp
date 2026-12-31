@@ -107,7 +107,8 @@ void f_SnapListCActorsOntoCylinders(void)
 extern s16 g_ActorListACount_s16;
 extern s16 g_ActorListBCount_s16;
 extern u8 **g_ActorListB;
-void func_801094F8(void)
+/* Tests the list A actors against the list B actors. */
+void f_ResolveListAListBContacts(void)
 {
     u8 **q;
     u8 **p;
@@ -158,7 +159,8 @@ void func_8010963C(void)
 }
 
 extern u8 *g_ActiveWorldActors;
-void func_801096E8(void)
+/* Tests every active world actor against the list B actors. */
+void f_ResolveActiveActorListBContacts(void)
 {
     Actor *a;
     u8 **p;
@@ -322,9 +324,9 @@ void f_DispatchStrengthTowerTombaContacts(void)
     }
     f_ResolveFlag40ActorClass5Contacts();
     inl_8010A034();
-    func_801096E8();
+    f_ResolveActiveActorListBContacts();
     f_SnapListCActorsOntoCylinders();
-    func_801094F8();
+    f_ResolveListAListBContacts();
     func_8010963C();
     inl_80109D28(tomba);
 }
@@ -476,7 +478,8 @@ void f_ResolveActiveActorListAContacts(void)
 
 extern u8 g_ActorListBPreviousCount;
 extern s32 D_1F800080;
-s32 func_8010A1AC(void)
+/* Looks for an actor that Tomba can hold on to or stand on. */
+s32 f_FindTombaSupportActor(void)
 {
     for (g_ActorLoopCount = g_ActorListBPreviousCount; g_ActorLoopCount != 0; g_ActorLoopCount--) {
     }
@@ -1570,7 +1573,8 @@ void f_CollectMeshCellsInTriangle(u8 *g, T2Pt16 *p0, T2Pt16 *p1, T2Pt16 *p2)
 }
 
 extern u16 *g_FileTableEntry8;
-void func_8010C4FC(u8 *a)
+/* Reads the size of the area's mesh grid from its header. */
+void f_InitializeMeshCellGrid(u8 *a)
 {
     u16 *p = g_FileTableEntry8;
     u16 t;

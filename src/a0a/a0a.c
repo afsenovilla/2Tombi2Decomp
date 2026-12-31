@@ -516,7 +516,8 @@ static inline void inl_list_8010A554(Tomba *tomba)
         }
     }
 }
-void func_8010A554(void)
+/* The contact tests of this area: Tomba and the actor lists against each other. */
+void f_RunAreaActorContacts(void)
 {
     Tomba *tomba = g_Tomba;
 
@@ -549,7 +550,8 @@ void func_8010A554(void)
     func_80109AE0(tomba);
 }
 
-void func_8010A788(Tomba *tomba, Actor *actor)
+/* Tomba against the actor's first model part. */
+void f_ResolveTombaActorPart0Contact(Tomba *tomba, Actor *actor)
 {
     if (actor->unk47 == 2) {
         f_ResolveTombaPartCylinderContact(tomba, actor, actor->parts[0]);
@@ -559,7 +561,7 @@ void func_8010A788(Tomba *tomba, Actor *actor)
 }
 
 extern u8 *D_800E7FD8;
-void func_8010A7D0(Actor *actor, Actor *other)
+void f_ResolveActiveColliderPart0Contact(Actor *actor, Actor *other)
 {
     if (other->unk47 != 2 && (actor->variant != 0 || other != D_800E7FD8)) {
         f_ResolveActiveColliderPartContact(actor, other, other->parts[0], 0x1200);
@@ -567,7 +569,8 @@ void func_8010A7D0(Actor *actor, Actor *other)
 }
 
 extern void *D_1F800080;
-void func_8010A824(Tomba *tomba, u8 *b)
+/* Lets Tomba hold on to the actor's first part when the support point touches it. */
+void f_TryAttachTombaToPart0Support(Tomba *tomba, u8 *b)
 {
     u16 t, u;
     if (b[0x47] != 2 && f_TestTombaSupportPointAgainstPartBounds(tomba, b, *(void **)(b + 0xC0)) != 0) {
@@ -611,7 +614,8 @@ void func_8010A8A0(Tomba *tomba)
 
 extern u8 **g_ActorListBPrevious;
 extern u8 g_ActorListBPreviousCount;
-void *func_8010A988(Tomba *tomba)
+/* Looks for an actor that Tomba can hold on to or stand on. */
+void *f_FindTombaSupportActor(Tomba *tomba)
 {
     u8 **l = g_ActorListBPrevious;
     u8 *p;
@@ -866,7 +870,8 @@ void f_InitializeTombaForEvilPigBattle(Tomba *tomba) {
     }
 }
 
-s32 func_8010B3DC(Tomba *tomba, s32 arg1) {
+/* Updates Tomba hanging on an actor of this area. */
+s32 f_UpdateTombaClingAttachment(Tomba *tomba, s32 arg1) {
     s32 var_a3;
     void *temp_a1;
 
@@ -878,7 +883,8 @@ s32 func_8010B3DC(Tomba *tomba, s32 arg1) {
     return var_a3;
 }
 
-s32 func_8010B42C(Tomba *tomba)
+/* Updates Tomba on a moving support of this area. */
+s32 f_UpdateTombaSupportAttachment(Tomba *tomba)
 {
     u8 *b = tomba->supportTarget;
 
@@ -950,7 +956,8 @@ void f_UpdateEvilPigBattleCameraTracking2(u8 *a, u8 *b, s32 ang)
 extern u8 g_CameraUp;
 extern s16 g_CameraDistance_s16_2;
 extern u8 g_Camera_u8Array[];
-void func_8010B698(u8 *a)
+/* Camera rules of this area, run after the normal camera update. */
+void f_UpdateAreaCamera(u8 *a)
 {
     u8 *g;
     u8 *m;
@@ -1002,10 +1009,12 @@ void func_8010B698(u8 *a)
     }
 }
 
-void func_8010B824(void) {
+/* Runs when Tomba goes into an interior of this area. */
+void f_EnterWeaponlessInterior(void) {
 }
 
-void func_8010B82C(void) {
+/* Runs when Tomba comes out of an interior of this area. */
+void f_LeaveWeaponlessInterior(void) {
 }
 
 typedef struct {
@@ -3331,7 +3340,8 @@ extern s16 D_8011BF14;
 extern s16 D_8011BF16;
 extern u16 D_8011BF18;
 extern s16 D_8011BF1A;
-void func_8011024C(PartList *a)
+/* Draws the mesh cells of this area that the camera sees. */
+void f_DrawAreaEnvironment(PartList *a)
 {
     u16 *p = a->list;
     u16 *end;
@@ -3595,7 +3605,8 @@ typedef struct {
 extern T2CamD0 g_Camera_T2CamD0;
 extern s32 D_800A3F90;
 extern s32 D_800A3F94;
-void func_80110A14(u8 *a)
+/* Builds the camera's view triangle on the ground and lists the mesh cells inside it. */
+void f_CollectVisibleMeshCells(u8 *a)
 {
     T2SVec v0, v1, v2;
     T2CamD0 *c = &g_Camera_T2CamD0;
@@ -3718,7 +3729,8 @@ void f_CollectMeshCellsInTriangle(u8 *g, T2Pt16 *p0, T2Pt16 *p1, T2Pt16 *p2)
 }
 
 extern u16 *g_FileTableEntry8;
-void func_80111238(u8 *a)
+/* Reads the size of the area's mesh grid from its header. */
+void f_InitializeMeshCellGrid(u8 *a)
 {
     u16 *p = g_FileTableEntry8;
     u16 t;
@@ -5647,7 +5659,8 @@ extern AreaSVec g_ScratchVectorA_AreaSVec;
 typedef struct { u8 pad[0x28]; AreaMatrix m; } AreaScratchD0;
 extern AreaScratchD0 g_Camera_AreaScratchD0;
 extern AreaMatrix g_ScratchMatrix0;
-void func_80115338(u8 *a) {
+/* Draws the actor with the matrix of its first model part times the camera's. */
+void f_DrawActorWithPart0Transform(u8 *a) {
     g_ScratchVectorA_AreaSVec.x = S16_AT(PTR_AT(a, 0xC0), 0x2C);
     g_ScratchVectorA_AreaSVec.y = S16_AT(PTR_AT(a, 0xC0), 0x30);
     g_ScratchVectorA_AreaSVec.z = S16_AT(PTR_AT(a, 0xC0), 0x34);
@@ -6661,7 +6674,7 @@ void f_UpdateEvilPigDefeatAndRewardSequence(u8 *a)
     switch (a[6]) {
     case 0:
         if (f_UpdateEvilPigCaptureDeformation(a) != 0) {
-            func_8004D298(g_GameState.area - 10);
+            f_MarkEvilPigBagItemUsed(g_GameState.area - 10);
             p[4] = 3;
             S16_AT(a, 0x40) = 0x1E;
             a[6]++;
@@ -6984,7 +6997,8 @@ s32 f_LowerActorToBattleFloor(u8 *p)
     }
 }
 
-s32 func_80118004(void *arg0) {
+/* Ends the effect that f_LowerActorToBattleFloor started and plays the landing sound. */
+s32 f_EndBattleFloorEffect(void *arg0) {
     S8_AT(VOIDP_AT(arg0, 0x38), 4) = 2;
     f_PlaySoundEffect(0x37, 0x16, 0);
     return 1;

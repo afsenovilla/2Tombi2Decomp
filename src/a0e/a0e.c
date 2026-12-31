@@ -356,7 +356,8 @@ void func_80109DB8(Tomba *tomba)
 }
 
 extern u8 *g_ActiveWorldActors;
-void func_80109F44(void)
+/* Tests every active world actor against the list A actors of variant 0x6A. */
+void f_ResolveActiveActorListAContacts(void)
 {
     Actor *p;
     u8 **l;
@@ -451,7 +452,8 @@ static inline void inl_8010A59C(Tomba *tomba)
         }
     }
 }
-void func_8010A1D4(void)
+/* The contact tests of this area: Tomba and the actor lists against each other. */
+void f_RunAreaActorContacts(void)
 {
     Tomba *tomba = g_Tomba;
 
@@ -478,7 +480,7 @@ void func_8010A1D4(void)
         }
         break;
     }
-    func_80109F44();
+    f_ResolveActiveActorListAContacts();
     func_8010A0C0();
     func_80109CEC();
     func_80109B30();
@@ -569,7 +571,8 @@ void func_8010A59C(Tomba *tomba)
     }
 }
 
-s32 func_8010A660(void) {
+/* Looks for an actor that Tomba can hold on to or stand on. */
+s32 f_FindTombaSupportActor(void) {
     return 0;
 }
 
@@ -1102,7 +1105,8 @@ static inline void chk(u8 *a, Tomba *tomba)
         }
     }
 }
-void func_8010B78C(u8 *a)
+/* Camera rules of this area, run after the normal camera update. */
+void f_UpdateAreaCamera(u8 *a)
 {
     Tomba *pl = g_Tomba;
     Half v[3];
@@ -1245,10 +1249,12 @@ void func_8010B78C(u8 *a)
     }
 }
 
-void func_8010BCB8(void) {
+/* Runs when Tomba goes into an interior of this area. */
+void f_EnterWeaponlessInterior(void) {
 }
 
-void func_8010BCC0(void) {
+/* Runs when Tomba comes out of an interior of this area. */
+void f_LeaveWeaponlessInterior(void) {
 }
 
 void func_8010BCC8(u8 *a)
@@ -4187,7 +4193,8 @@ extern Mat g_ViewMatrix_Mat;
 extern s32 D_1F800014_s32Array[];
 extern CamT g_Camera_CamT_2;
 extern RingVec D_80126B8C[];
-void func_801117CC(u8 *a)
+/* Draws a flat ring that fades as it grows. */
+void f_DrawExpandingFadingRing(u8 *a)
 {
     Mat *m = &g_ScratchMatrix0_Mat;
     s32 s = S16_AT(a, 0x50);
@@ -5568,7 +5575,8 @@ typedef struct {
     u32 *tbl;
     u16 list[1];
 } PartList;
-void func_80114320(PartList *a)
+/* Draws the mesh cells of this area that the camera sees. */
+void f_DrawAreaEnvironment(PartList *a)
 {
     u16 *p;
     u16 *end;
@@ -5945,7 +5953,8 @@ void f_CollectMeshCellsInTriangle(u8 *g, T2Pt32 *p0, T2Pt32 *p1, T2Pt32 *p2)
 }
 
 extern u16 *g_FileTableEntry8;
-void func_80115270(u8 *a)
+/* Reads the size of the area's mesh grid from its header. */
+void f_InitializeMeshCellGrid(u8 *a)
 {
     u16 *p = g_FileTableEntry8;
     u16 t;
@@ -6584,7 +6593,7 @@ void f_UpdateEvilPigDefeatAndRewardSequence(u8 *a)
     switch (a[6]) {
     case 0:
         if (f_UpdateEvilPigCaptureDeformation(a) != 0) {
-            func_8004D298(g_GameState.area - 10);
+            f_MarkEvilPigBagItemUsed(g_GameState.area - 10);
             p[4] = 3;
             S16_AT(a, 0x40) = 0x1E;
             a[6]++;
@@ -6908,7 +6917,8 @@ s32 f_LowerActorToBattleFloor(u8 *p)
     }
 }
 
-s32 func_80117390(void *arg0) {
+/* Ends the effect that f_LowerActorToBattleFloor started and plays the landing sound. */
+s32 f_EndBattleFloorEffect(void *arg0) {
     S8_AT(VOIDP_AT(arg0, 0x38), 4) = 2;
     f_PlaySoundEffect(0x37, 0x16, 0);
     return 1;

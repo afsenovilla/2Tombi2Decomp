@@ -2692,7 +2692,8 @@ static inline void func_801121D0_inl(void)
         }
     }
 }
-void func_801109F8(void)
+/* The contact tests of this area: Tomba and the actor lists against each other. */
+void f_RunAreaActorContacts(void)
 {
     Tomba *tomba = g_Tomba;
 
@@ -2729,7 +2730,8 @@ void func_801109F8(void)
     func_8010B59C(tomba);
 }
 
-u8 *func_80110B7C(Tomba *tomba)
+/* Looks for an actor that Tomba can hold on to or stand on. */
+u8 *f_FindTombaSupportActor(Tomba *tomba)
 {
     u8 **pp = g_ActorListBPrevious;
     u8 *p;
@@ -2883,7 +2885,8 @@ void func_80110FE0(Tomba *tomba)
     }
 }
 
-void func_80111084(Actor *actor, Actor *other)
+/* Tests Tomba against each part of the actor until one touches. */
+void f_ResolveTombaActorPartContacts(Actor *actor, Actor *other)
 {
     s32 i;
 
@@ -2894,7 +2897,8 @@ void func_80111084(Actor *actor, Actor *other)
     }
 }
 
-void func_80111108(Tomba *tomba, Actor *actor)
+/* Tests Tomba against each part of the actor until one touches. */
+void f_ResolveTombaActorPartContacts2(Tomba *tomba, Actor *actor)
 {
     s32 i;
 
@@ -3160,7 +3164,7 @@ void func_80111AC4(Tomba *tomba, Actor *actor)
     }
 }
 
-void func_80111B58(Tomba *a0, Actor *a1)
+void f_ResolveTombaActorImpactContact(Tomba *a0, Actor *a1)
 {
     s32 r = f_ClassifyTombaActorCylinderContact(a0, a1, 1);
 
@@ -3301,7 +3305,7 @@ void f_ResolveTombaRotatedCircularSupportContact(Tomba *tomba, u8 *b)
     }
 }
 
-s32 func_80112018(Actor *actor, Actor *other) {
+s32 f_ResolveActorPairBlockingContact(Actor *actor, Actor *other) {
     if (f_TestActorCylinderOverlap(actor, other) == 0) {
         return 0;
     }
@@ -3312,7 +3316,7 @@ s32 func_80112018(Actor *actor, Actor *other) {
     return 1;
 }
 
-s32 func_80112084(Actor *actor, Actor *other) {
+s32 f_ResolveActorPairBlockingContact2(Actor *actor, Actor *other) {
     if (f_TestActorCylinderOverlap(actor, other) == 0) {
         return 0;
     }
@@ -3323,7 +3327,7 @@ s32 func_80112084(Actor *actor, Actor *other) {
     return 1;
 }
 
-s32 func_801120F0(Actor *actor, Actor *other) {
+s32 f_ResolveActorPairBlockingContact3(Actor *actor, Actor *other) {
     if (f_TestActorCylinderOverlap(actor, other) == 0) {
         return 0;
     }
@@ -3659,7 +3663,7 @@ void func_80112C60(Tomba *tomba) {
             f_ApplyTombaFacingYaw(tomba);
             f_SetTombaAnimationIfChanged(tomba, 2, 0);
             f_StopVoicePlayback();
-            func_80114840();
+            f_EnterWeaponlessInterior();
             goto end;
         }
         if (g[0xF] == 4) {
@@ -3673,7 +3677,7 @@ void func_80112C60(Tomba *tomba) {
             f_ApplyTombaFacingYaw(tomba);
             f_SetTombaAnimationIfChanged(tomba, 2, 0);
             f_StopVoicePlayback();
-            func_80114840();
+            f_EnterWeaponlessInterior();
             g_AreaSection = 0x13;
             goto end;
         }
@@ -4126,7 +4130,8 @@ s32 func_80113C30(Tomba *tomba, u8 *b)
 }
 
 extern u8 g_Camera_u8Array[];
-void func_80113E3C(Tomba *tomba) {
+/* Updates Tomba climbing in this area. */
+void f_UpdateTombaVerticalClimb(Tomba *tomba) {
     s32 k;
 
     switch (tomba->step) {
@@ -4393,7 +4398,8 @@ void func_80114654(u8 *a)
     }
 }
 
-void func_80114730(Tomba *a0, s32 a1)
+/* Updates Tomba hanging on an actor of this area. */
+void f_UpdateTombaClingAttachment(Tomba *a0, s32 a1)
 {
     u8 *q = a0->supportTarget;
 
@@ -4402,7 +4408,8 @@ void func_80114730(Tomba *a0, s32 a1)
     }
 }
 
-s32 func_80114784(Tomba *tomba)
+/* Updates Tomba on a moving support of this area. */
+s32 f_UpdateTombaSupportAttachment(Tomba *tomba)
 {
     u8 *b = tomba->supportTarget;
 
@@ -4433,7 +4440,8 @@ extern u8 g_CameraState_mode_u8;
 extern u8 D_1F80019C;
 extern u16 D_1F800210;
 void f_RunResourceChunkLoadWorker(void);
-void func_80114840(void) {
+/* Runs when Tomba goes into an interior of this area. */
+void f_EnterWeaponlessInterior(void) {
     Tomba *tomba = g_Tomba;
     u8 *g;
 
@@ -4850,7 +4858,8 @@ static inline s32 Inl51D8(u8 *a, u8 *b)
         return 0;
     }
 }
-void func_801151D8(u8 *a)
+/* Camera rules of this area, run after the normal camera update. */
+void f_UpdateAreaCamera(u8 *a)
 {
     u8 *b = g_Tomba_u8Array_6;
     u8 *g = g_SceneState_u8Array_4;
@@ -4888,7 +4897,8 @@ void f_RunResourceChunkLoadWorker(void) {
     f_TerminateCurrentCooperativeWorker();
 }
 
-void func_80115438(void)
+/* Runs when Tomba comes out of an interior of this area. */
+void f_LeaveWeaponlessInterior(void)
 {
     u8 *s = g_SceneState_u8Array;
     Tomba *tomba;
@@ -4989,7 +4999,7 @@ extern u8 g_DonglinForestExteriorSections0To5Placements[];
 extern u8 g_DonglinForestExteriorSections6To8Placements[];
 extern u8 g_DonglinForestExteriorSections9PlusPlacements[];
 extern u8 *g_DonglinForestPlacementTablesByScene[];
-u8 *func_80128028(Actor *a, s32 i);
+u8 *f_SpawnLastEvilPigAccessActor(Actor *a, s32 i);
 u8 *f_AllocateActor();
 static inline u8 *GS06(void)
 {
@@ -5118,7 +5128,7 @@ void f_SpawnDonglinForestSceneActorsFromPlacementTable(Actor *actor, s32 mode)
             }
             goto next;
         case 15:
-            func_80128028(0, 0);
+            f_SpawnLastEvilPigAccessActor(0, 0);
             goto next;
         }
         p = f_AllocateActor(actor, e[0], e[1], e[2]);
@@ -5824,7 +5834,7 @@ void func_80116E48(Actor *actor) {
     case 2:
         if (D_800BFA22 >= 0x2D) {
             actor->step++;
-            func_801197EC(actor);
+            f_SpawnDonglinInteriorQuestObjectActorTypeF(actor);
         }
         break;
     case 3:
@@ -6314,7 +6324,7 @@ void func_80117F34(Actor *actor) {
         if (D_800BFA22 >= 0x31) {
             actor->state = 3;
             f_AddItemWithMessage(0x19, 1);
-            func_8004B2E8(actor);
+            f_SpawnEffect1FAtTomba(actor);
         }
         break;
     }
@@ -6438,7 +6448,8 @@ extern u32 *g_RenderOrderingTables_u32Ptr;
 #define primSetAddr(p, a) (((PrimTag *)(p))->addr = (u32)(a))
 #define primGetAddr(p) ((u32)((PrimTag *)(p))->addr)
 #define primAdd(ot, p) primSetAddr(p, primGetAddr(ot)), primSetAddr(ot, p)
-void func_8011847C(u8 *a, u8 *b, s32 col) {
+/* Draws a line between two world points. */
+void f_DrawWorldLine(u8 *a, u8 *b, s32 col) {
     s32 v[3];
     LineG3 *p;
     DrMode *q;
@@ -6514,7 +6525,7 @@ void func_80118664(Actor *actor)
             v1.x = q->x;
             v1.y = q->y;
             v1.z = q->z;
-            func_8011847C(&v0, &v1, 0x103050);
+            f_DrawWorldLine(&v0, &v1, 0x103050);
         }
     } else if (actor->behaviour == 1) {
         i = 0;
@@ -6533,7 +6544,7 @@ void func_80118664(Actor *actor)
             v1.x = q->x + 0x99;
             v1.y = q->y + 0xF9;
             v1.z = q->z;
-            func_8011847C(&v0, &v1, 0x103050);
+            f_DrawWorldLine(&v0, &v1, 0x103050);
         }
     } else {
         i = 0;
@@ -6552,13 +6563,13 @@ void func_80118664(Actor *actor)
             v1.x = q->x;
             v1.y = q->y;
             v1.z = q->z;
-            func_8011847C(&v0, &v1, 0x103050);
+            f_DrawWorldLine(&v0, &v1, 0x103050);
         }
     }
     v0.x = 0x1CC1;
     v0.y = -0xA28;
     v0.z = 0x1A40;
-    func_8011847C(&v1, &v0, 0x103050);
+    f_DrawWorldLine(&v1, &v0, 0x103050);
 }
 
 extern u8 D_800BF9CB;
@@ -7141,7 +7152,8 @@ void func_801196E4(u8 *a)
 }
 
 void func_80136848();
-void func_80119764(Actor *actor)
+/* Sets the actor up as a sprite with a timed frame sequence. */
+void f_InitializeTimedSpriteActor(Actor *actor)
 {
     AS_S32(actor->resource) = g_FileTableEntry10;
     f_StartActorTimedFrameSequence(actor, D_8014CEF0, 6);
@@ -7158,7 +7170,7 @@ void func_801197C0(void *arg0) {
     S8_AT(arg0, 1) = 1;
 }
 
-s32 func_801197EC(Actor *a0)
+s32 f_SpawnDonglinInteriorQuestObjectActorTypeF(Actor *a0)
 {
     Actor *r = f_AllocateActor(a0, 1, 3, 0x10);
 
@@ -7265,7 +7277,7 @@ void func_80119A50(Actor *actor) {
 }
 
 void f_UpdateDonglinInteriorQuestObjectActor();
-u8 *func_80119B20(Actor *actor)
+u8 *f_SpawnDonglinInteriorQuestObjectActorType7(Actor *actor)
 {
     Actor *r = f_AllocateActor(actor, 0, 3, 0x10);
 
@@ -7434,7 +7446,7 @@ void func_8011A024(Actor *actor)
     f_UpdateActorUnscaledModelTransforms(actor);
 }
 
-u8 *func_8011A08C(Actor *a0, u8 a1)
+u8 *f_SpawnDonglinInteriorQuestObjectActorTypeB(Actor *a0, u8 a1)
 {
     u8 *r = f_AllocateActorRecordByType(0, 3, 1);
 
@@ -8942,7 +8954,7 @@ void func_8011D100(Actor *actor)
 
 extern s16 D_80144E9C[];
 extern s32 f_InitializeSinglePartActorModel(Actor *, s32, s32);
-u8 *func_8012A900(Actor *a0);
+u8 *f_SpawnMoreBlueQuestPickup(Actor *a0);
 extern s32 f_TestAndQueueActorForRender();
 extern void func_8011D100();
 extern s32 f_UpdateActorUnscaledModelTransforms();
@@ -8969,7 +8981,7 @@ void func_8011D520(Actor *actor)
         if (actor->subtype == 0) {
             g = (u8 *)&g_GameState;
             if (g[0x63] != 0xFF && g[0x274] == 0) {
-                func_8012A900(actor);
+                f_SpawnMoreBlueQuestPickup(actor);
             }
         }
         break;
@@ -9243,7 +9255,7 @@ void f_UpdateDonglinAquaticPlantActor(Actor *actor) {
     temp_v1 = actor->state;
     switch (temp_v1) {                              /* switch 1; irregular */
     case 0:                                         /* switch 1 */
-        func_8011E040(actor);
+        f_InitializeDonglinAquaticPlantActor(actor);
         return;
     case 1:                                         /* switch 1 */
         f_TestAndQueueActorForRender(actor);
@@ -9281,7 +9293,7 @@ void f_UpdateDonglinAquaticPlantActor(Actor *actor) {
 void f_UpdateAquaticPlantCollisionBounds(Actor *arg0);
 extern u16 g_GroundYaw_u16;
 extern u16 g_GroundPitch_u16;
-void func_8011E040(Actor *actor)
+void f_InitializeDonglinAquaticPlantActor(Actor *actor)
 {
     if (f_InitializeSinglePartActorModel(actor, 0xC, 0xB) == 0) {
         u8 *c;
@@ -10754,7 +10766,8 @@ extern AreaSVec g_ScratchVectorA;
 typedef struct { u8 pad[0x28]; AreaMatrix m; } AreaScratchD0;
 extern AreaScratchD0 g_Camera;
 extern AreaMatrix g_ScratchMatrix0_AreaMatrix;
-void func_80120D2C(u8 *a) {
+/* Draws the actor with the matrix of its first model part times the camera's. */
+void f_DrawActorWithPart0Transform(u8 *a) {
     g_ScratchVectorA.x = S16_AT(PTR_AT(a, 0xC0), 0x2C);
     g_ScratchVectorA.y = S16_AT(PTR_AT(a, 0xC0), 0x30);
     g_ScratchVectorA.z = S16_AT(PTR_AT(a, 0xC0), 0x34);
@@ -13105,7 +13118,7 @@ void f_UpdateForestEntranceGhostGateActor(Actor *actor)
     }
 }
 
-s32 func_80125FC8(Actor *a0)
+s32 f_SpawnDonglinInteriorQuestObjectActorType10(Actor *a0)
 {
     Actor *r = f_AllocateActor(a0, 0, 3, 0x10);
 
@@ -14093,7 +14106,8 @@ rs_ret:
     return 0;
 }
 
-s32 func_80127FEC(void *arg0) {
+/* Counts +0x72 down. Returns 1 at zero or when a scene takes control of Tomba. */
+s32 f_TickActorDelay(void *arg0) {
     u16 temp_v0;
 
     if ((g_TombaCutsceneControl != 0) || (temp_v0 = U16_AT(arg0, 0x72), U16_AT(arg0, 0x72) = (u16) (temp_v0 - 1), ((temp_v0 << 0x10) <= 0))) {
@@ -14105,7 +14119,7 @@ s32 func_80127FEC(void *arg0) {
 typedef struct { s16 x0; s16 id; u8 k; u8 p5; s16 v6; s16 v8; } Entry10;
 extern Entry10 D_80147D58[];
 void f_UpdateLastEvilPigAccessActor();
-u8 *func_80128028(Actor *actor, s32 i)
+u8 *f_SpawnLastEvilPigAccessActor(Actor *actor, s32 i)
 {
     Entry10 *t = D_80147D58;
     Entry10 *e = &t[i];
@@ -14217,7 +14231,7 @@ void f_UpdateLastEvilPigAccessActor(Actor *actor)
             func_8003FD10(actor);
             break;
         case 1:
-            func_8003FED8(actor);
+            f_ShakeActorPart0(actor);
             break;
         case 2:
             f_UpdatePersistentChestOpeningAndSpawnDrop(actor);
@@ -14250,7 +14264,7 @@ void f_UpdateLastEvilPigAccessActor(Actor *actor)
             func_8003FE00(actor);
             break;
         case 3:
-            func_8003FED8(actor);
+            f_ShakeActorPart0(actor);
             break;
         case 4:
             break;
@@ -15432,7 +15446,7 @@ void f_UpdateMoreBlueQuestPickup(Actor *actor) {
     }
 }
 
-u8 *func_8012A900(Actor *a0)
+u8 *f_SpawnMoreBlueQuestPickup(Actor *a0)
 {
     u8 *r = f_AllocateActorRecordByType(1, 2, 0);
 
@@ -15472,7 +15486,7 @@ s32 func_8012A958(u8 *a)
             return 0;
         }
         f_PlaySoundEffect(0x86, 0x24, 0);
-        *(u8 **)(a + 0x14) = func_8011A08C(a, a[0x5F] != 0x3E);
+        *(u8 **)(a + 0x14) = f_SpawnDonglinInteriorQuestObjectActorTypeB(a, a[0x5F] != 0x3E);
         a[0x78]++;
         break;
     case 3:
@@ -17594,7 +17608,7 @@ void f_UpdateForestGhostAndRockCrabActor(Actor *actor)
                 actor->unk60 = x;
                 actor->unk62 = y;
             }
-            func_80119B20(actor);
+            f_SpawnDonglinInteriorQuestObjectActorType7(actor);
         }
         actor->unk6A = 0;
         actor->unk64 = AS_U16(actor->x);
@@ -17945,7 +17959,7 @@ s32 func_8012FAF0(Actor *actor)
 }
 
 s32 f_QuantizeActorDistanceToPoint();
-void func_8013B7DC(Actor *p);
+void f_TestTombaSideOfActor(Actor *p);
 static inline s32 Turn_FBF0(Actor *actor)
 {
     switch (actor->subStep) {
@@ -18002,7 +18016,7 @@ void func_8012FBF0(u8 *a)
                     break;
                 case 3:
                     a[6] = 0;
-                    if (((s32 (*)())func_8013B7DC)(a) == a[0xBE]) {
+                    if (((s32 (*)())f_TestTombaSideOfActor)(a) == a[0xBE]) {
                         a[5] = k;
                     } else {
                         a[5] = 1;
@@ -18098,7 +18112,7 @@ void func_8012FE60(Actor *actor)
     case 1:
         ang = f_CalculatePitchToPoint(actor, g_Tomba_x_u8Array);
         n = (g_FrameCounter_u16 + (actor->subtype & 0xF) * 24) & 0x3F;
-        if (((s32 (*)())func_8013B7DC)(actor) == actor->mirrored) {
+        if (((s32 (*)())f_TestTombaSideOfActor)(actor) == actor->mirrored) {
             f_StepAngleTowardTarget((u8 *)&actor->unk66, ang, 0x20);
             if (__builtin_abs(actor->unk66 - ang) < 0xC9) {
                 actor->speed += 0x38;
@@ -18167,7 +18181,7 @@ void func_8012FE60(Actor *actor)
         break;
     case 3:
         if (TurnE60(actor)) {
-            if (((s32 (*)())func_8013B7DC)(actor) != actor->mirrored) {
+            if (((s32 (*)())f_TestTombaSideOfActor)(actor) != actor->mirrored) {
                 k = 0;
             } else {
                 k = func_8012FAF0(actor);
@@ -18368,7 +18382,7 @@ void func_80130A2C(Actor *actor) {
 
 extern s32 D_1F80023C;
 s32 f_CalculatePitchToPoint(Actor *a, u8 *b);
-void func_8013B7DC(Actor *p);
+void f_TestTombaSideOfActor(Actor *p);
 void f_MoveActorAlongPitchedVelocity(Actor *a, s16 ang, s16 spd);
 void func_80130BB4(Actor *actor) {
     Tomba *tomba = g_Tomba;
@@ -18378,7 +18392,7 @@ void func_80130BB4(Actor *actor) {
     case 0:
         actor->flags = 2;
         actor->unk66 = f_CalculatePitchToPoint(actor, o + 0x2C);
-        actor->mirrored = ((s32 (*)())func_8013B7DC)(actor);
+        actor->mirrored = ((s32 (*)())f_TestTombaSideOfActor)(actor);
         actor->speed = 0x800;
         actor->step++;
     case 1:
@@ -19644,7 +19658,7 @@ void func_8013304C(Actor *actor) {
             actor->step = 0;
             if (!(g_Tomba_appearanceFlags & 0x8200)) {
                 k = actor->mirrored;
-                if (k != ((s32 (*)())func_8013B7DC)(actor)) {
+                if (k != ((s32 (*)())f_TestTombaSideOfActor)(actor)) {
                     actor->subState = 6;
                     break;
                 }
@@ -19665,7 +19679,7 @@ void func_80133274(u8 *a) {
         a[5] = 4;
         return;
     }
-    if (!(g_Tomba_appearanceFlags & 0x8200) && a[0xBE] != ((s32(*)())func_8013B7DC)(a)) {
+    if (!(g_Tomba_appearanceFlags & 0x8200) && a[0xBE] != ((s32(*)())f_TestTombaSideOfActor)(a)) {
         a[6] = 0;
         a[5] = 6;
         return;
@@ -20005,7 +20019,7 @@ void func_801338A8(u8 *a)
         }
         Move38A8(a);
         if (S16_AT(a, 0x44) == 0) {
-            if (!(g_Tomba_appearanceFlags & 0x8200) && a[0xBE] != ((s32 (*)())func_8013B7DC)(a)) {
+            if (!(g_Tomba_appearanceFlags & 0x8200) && a[0xBE] != ((s32 (*)())f_TestTombaSideOfActor)(a)) {
                 a[6] = 0;
                 a[5] = 6;
             } else if ((rand() & 3) == 0 || ++S16_AT(a, 0x42) >= 3) {
@@ -20818,7 +20832,7 @@ void func_80135A20(Actor *actor) {
         actor->scaleY = AS_U16(actor->scaleZ) = AS_U16(actor->scaleX);
         break;
     case 3:
-        if (((s32 (*)())func_8013B7DC)(p) != p->mirrored) {
+        if (((s32 (*)())f_TestTombaSideOfActor)(p) != p->mirrored) {
             actor->step = 0;
             actor->subState = 4;
             break;
@@ -20953,7 +20967,7 @@ void func_80135E7C(u8 *a)
             break;
         }
         if (--S16_AT(a, 0x42) <= 0) {
-            if (((s32 (*)())func_8013B7DC)(a) != a[0xBE]) {
+            if (((s32 (*)())f_TestTombaSideOfActor)(a) != a[0xBE]) {
                 a[6] = 5;
                 S16_AT(a, 0x66) -= S16_AT(a, 0x68);
             } else {
@@ -20964,7 +20978,7 @@ void func_80135E7C(u8 *a)
         S16_AT(a, 0x44) += 0xC0;
         break;
     case 4:
-        if (((s32 (*)())func_8013B7DC)(a) == a[0xBE]) {
+        if (((s32 (*)())f_TestTombaSideOfActor)(a) == a[0xBE]) {
             v = ((G5E7C *)g_Tomba)->v;
             v.yh -= 0x28;
             S16_AT(a, 0x66) = f_CalculatePitchToPoint(a, (u8 *)&v);
@@ -21756,7 +21770,8 @@ void f_UpdateMoreBlueForPictureNpcActor(Actor *actor)
     }
 }
 
-s32 func_80137E18(void *arg0) {
+/* Counts +0x72 down. Returns 1 at zero or when a scene takes control of Tomba. */
+s32 f_TickActorDelay2(void *arg0) {
     u16 temp_v0;
 
     if ((g_TombaCutsceneControl != 0) || (temp_v0 = U16_AT(arg0, 0x72), U16_AT(arg0, 0x72) = (u16) (temp_v0 - 1), ((temp_v0 << 0x10) <= 0))) {
@@ -23673,7 +23688,7 @@ s32 f_ConsumeLightCuttingBoxItem(void) {
  * LightCuttingBoxCutscene to ten, and returns true. */
 s32 f_GrantSnowFireflyBoxItem(void) {
     f_AddItemWithMessage(0x50, 1);
-    func_8004B2E8();
+    f_SpawnEffect1FAtTomba();
     D_800BFA20_s8 = 0xA;
     return 1;
 }
@@ -23802,7 +23817,8 @@ s32 f_QuantizeActorDistanceToPoint(Actor *actor, u8 *b, s32 f)
     return d >> 8;
 }
 
-void func_8013B7DC(Actor *actor)
+/* Tests on which side of the actor's heading Tomba is. */
+void f_TestTombaSideOfActor(Actor *actor)
 {
     u16 cz = g_TombaZ_s8Array;
     u16 cx = g_TombaX_s8Array;
@@ -24410,7 +24426,8 @@ void f_ConvertVramRectToGrayscale(RECT16 *a) {
 
 typedef struct { s16 m[3][3]; s32 t[3]; } Mat;
 extern Mat g_ViewMatrix;
-void func_8013CD34(u8 *a)
+/* Draws the mesh cells of this area that the camera sees. */
+void f_DrawAreaEnvironment(u8 *a)
 {
     u16 *i;
     u16 *end;
@@ -24727,7 +24744,8 @@ extern Cam8013D6D8 g_Camera_Cam_3;
 extern s32 D_800A3F90;
 extern s32 D_800A3F94;
 void f_CollectGridCellsInsideTriangle(u8 *a, s32 *p0, s32 *p1, s32 *p2);
-void func_8013D6D8(u8 *a)
+/* Builds the camera's view triangle on the ground and lists the mesh cells inside it. */
+void f_CollectVisibleMeshCells(u8 *a)
 {
     s32 p[6];
     s32 ang;
@@ -24868,7 +24886,8 @@ s32 func_8013E0F4(s32 x, u32 y)
 }
 
 extern s8 *D_8014CE6C;
-void func_8013E144(u8 *a)
+/* Reads the size of the area's mesh grid from its header. */
+void f_InitializeMeshCellGrid(u8 *a)
 {
     s8 **t = g_FileTable;
     u16 *p = (u16 *)t[8];
@@ -25059,7 +25078,8 @@ extern Mat g_ScratchMatrix0_Mat_2;
 extern s32 D_1F800014[];
 extern CamT g_Camera_CamT;
 extern RingVec D_8014CE70[];
-void func_8013E738(u8 *a)
+/* Draws a flat ring that fades as it grows. */
+void f_DrawExpandingFadingRing(u8 *a)
 {
     Mat *m = &g_ScratchMatrix0_Mat_2;
     s32 s = S16_AT(a, 0x50);
@@ -26617,7 +26637,8 @@ void func_8014183C(Actor *actor)
 extern u8 *g_FileTableEntry11;
 extern s16 D_1F8000F0;
 extern s16 g_CameraYaw_s16;
-void func_8014189C(u8 *a)
+/* Reads the backdrop layer header, then scrolls the layer with the camera. */
+void f_UpdateTilemapLayerScroll(u8 *a)
 {
     s32 pad;
     u8 *p = g_FileTableEntry11;

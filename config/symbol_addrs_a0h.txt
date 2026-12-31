@@ -25,3 +25,7 @@ f_ResolveActiveActorListAContacts = 0x8010A0AC; // type:func
 f_CollectVisibleMeshCells = 0x8010BCDC; // type:func
 f_DrawOverlayModelPrimitiveBatches = 0x8010BC94; // type:func
 f_DrawModelPrimitives = 0x8010B5BC; // type:func
+f_ResolveListAListBContacts = 0x801094F8; // type:func
+f_ResolveActiveActorListBContacts = 0x801096E8; // type:func
+f_FindTombaSupportActor = 0x8010A1AC; // type:func
+f_InitializeMeshCellGrid = 0x8010C4FC; // type:func

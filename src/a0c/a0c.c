@@ -1120,7 +1120,8 @@ static inline void inl_8010BA30(Tomba *tomba)
         }
     }
 }
-void func_8010B558(void)
+/* The contact tests of this area: Tomba and the actor lists against each other. */
+void f_RunAreaActorContacts(void)
 {
     Tomba *tomba = g_Tomba;
 
@@ -1156,7 +1157,8 @@ void func_8010B558(void)
 extern u8 **g_ActorListBPrevious;
 extern u8 g_ActorListBPreviousCount;
 extern void *D_1F800080;
-void *func_8010B888(Tomba *tomba)
+/* Looks for an actor that Tomba can hold on to or stand on. */
+void *f_FindTombaSupportActor(Tomba *tomba)
 {
     u8 **l = g_ActorListBPrevious;
     u8 *p;
@@ -1280,7 +1282,7 @@ void f_DamageTombaOnRadialContact(Tomba *tomba, Actor *actor)
     }
 }
 
-void func_8010BC58(Tomba *tomba, Actor *actor)
+void f_ResolveTombaActorImpactContact(Tomba *tomba, Actor *actor)
 {
     s32 r = f_ClassifyTombaActorCylinderContact(tomba, actor, 1);
     if (r >= 0) {
@@ -1289,7 +1291,7 @@ void func_8010BC58(Tomba *tomba, Actor *actor)
 }
 
 extern s8 g_ActorLoopCount_u8[];
-void func_8010BCA4(Actor *actor, M2C_UNK arg1) {
+void f_ResolveActorPairBlockingContact(Actor *actor, M2C_UNK arg1) {
     if ((f_TestActorCylinderOverlap() != 0) && !(f_ApplyActiveColliderBlockingResponse(actor, arg1, 0, 0) & 0x80)) {
         *((s8 *)g_ActorLoopCount_u8) = 0;
     }
@@ -1703,7 +1705,8 @@ s32 func_8010CCCC(Tomba *tomba, u8 *b)
     return 0;
 }
 
-s32 func_8010CDA4(Tomba *tomba)
+/* Updates Tomba on a moving support of this area. */
+s32 f_UpdateTombaSupportAttachment(Tomba *tomba)
 {
     u8 *b = tomba->supportTarget;
     u8 *o;
@@ -1732,7 +1735,8 @@ s32 func_8010CDA4(Tomba *tomba)
     return 0;
 }
 
-void func_8010CE90(Tomba *tomba, void *b)
+/* Updates Tomba hanging on an actor of this area. */
+void f_UpdateTombaClingAttachment(Tomba *tomba, void *b)
 {
     u8 *c = tomba->supportTarget;
     if (c[2] == 0x47) {
@@ -1854,7 +1858,8 @@ extern u8 *D_1F80024C_u8Ptr_3;
 extern u8 g_SceneState_u8Array_21[];
 extern u8 g_Camera_u8Array_2[];
 void func_8010D108(u8 *a, u8 *b);
-void func_8010D2D8(u8 *a)
+/* Camera rules of this area, run after the normal camera update. */
+void f_UpdateAreaCamera(u8 *a)
 {
     Tomba *tomba;
     u8 *g;
@@ -1882,7 +1887,7 @@ void func_8010D2D8(u8 *a)
         if (f_ApproachCameraPositionHorizontal(a, POS(tomba)) != 0) {
             a[0x66] |= 1;
         }
-        func_8006D654(a);
+        f_UpdateCameraVerticalTarget(a);
         f_ApproachCameraPositionVertical(a, a + 8);
         f_ClampCameraHeightForArea(a);
         if (a[0x76] == 0 && tomba->itemLock == 0) {
@@ -1944,10 +1949,12 @@ void func_8010D2D8(u8 *a)
     }
 }
 
-void func_8010D5E4(void) {
+/* Runs when Tomba goes into an interior of this area. */
+void f_EnterWeaponlessInterior(void) {
 }
 
-void func_8010D5EC(void) {
+/* Runs when Tomba comes out of an interior of this area. */
+void f_LeaveWeaponlessInterior(void) {
 }
 
 typedef struct {
@@ -5506,7 +5513,8 @@ void f_CollectMeshCellsInTriangle(u8 *g, T2Pt32 *p0, T2Pt32 *p1, T2Pt32 *p2)
 }
 
 extern u16 *g_FileTableEntry8;
-void func_80114CCC(u8 *a)
+/* Reads the size of the area's mesh grid from its header. */
+void f_InitializeMeshCellGrid(u8 *a)
 {
     u16 *p = g_FileTableEntry8;
     u16 t;
@@ -6232,7 +6240,7 @@ void f_UpdateEvilPigDefeatAndRewardSequence(u8 *a)
     switch (a[6]) {
     case 0:
         if (f_UpdateEvilPigCaptureDeformation(a) != 0) {
-            func_8004D298(g_GameState.area - 10);
+            f_MarkEvilPigBagItemUsed(g_GameState.area - 10);
             p[4] = 3;
             S16_AT(a, 0x40) = 0x1E;
             a[6]++;
@@ -6575,7 +6583,8 @@ s32 f_LowerActorToBattleFloor(u8 *p)
     }
 }
 
-s32 func_801170E8(void *arg0) {
+/* Ends the effect that f_LowerActorToBattleFloor started and plays the landing sound. */
+s32 f_EndBattleFloorEffect(void *arg0) {
     S8_AT(VOIDP_AT(arg0, 0x38), 4) = 2;
     f_PlaySoundEffect(0x37, 0x16, 0);
     return 1;
@@ -6646,9 +6655,9 @@ typedef struct {
 extern u8 D_8011C13C[];
 extern u8 D_801270BC[];
 extern u8 D_1F80025A;
-void func_80117788(Actor *a);
+void f_AimActorVelocityAtTomba(Actor *a);
 s32 f_StepActorHalfTurn(T787C *a);
-s32 func_80117B84(Actor *a);
+s32 f_TestTombaOnActorFacingSide(Actor *a);
 void func_801172B0(u8 *a)
 {
     u8 *g;
@@ -6683,7 +6692,7 @@ void func_801172B0(u8 *a)
             *(u16 *)(a + 0x60) = v;
             *(u16 *)(a + 0x56) = v;
         }
-        if (func_80117B84(a) != 0) {
+        if (f_TestTombaOnActorFacingSide(a) != 0) {
             *(u16 *)(a + 0x56) = (g_GroundYaw + 0x800) & 0xFFF;
             a[0xBE] ^= 1;
         }
@@ -6715,13 +6724,13 @@ void func_801172B0(u8 *a)
                 switch (a[6]) {
                 case 0:
                     if (--S16_AT(a, 0x40) <= 0) {
-                        if (func_80117B84(a) != 0) {
+                        if (f_TestTombaOnActorFacingSide(a) != 0) {
                             S16_AT(a, 0x6E) = 0;
                             a[6]++;
                         } else {
                             a[6] = 2;
                             S16_AT(a, 0x40) = 0x7F;
-                            func_80117788(a);
+                            f_AimActorVelocityAtTomba(a);
                         }
                     }
                     func_8011796C(a);
@@ -6730,7 +6739,7 @@ void func_801172B0(u8 *a)
                     if (f_StepActorHalfTurn(a) != 0) {
                         S16_AT(a, 0x40) = 0x7F;
                         a[6]++;
-                        func_80117788(a);
+                        f_AimActorVelocityAtTomba(a);
                     }
                     func_8011796C(a);
                     break;
@@ -6802,7 +6811,8 @@ void func_801172B0(u8 *a)
     }
 }
 
-void func_80117788(Actor *actor)
+/* Points the actor's velocity at Tomba. */
+void f_AimActorVelocityAtTomba(Actor *actor)
 {
     s16 dx, dz, dy;
     s16 ang;
@@ -6915,7 +6925,8 @@ body:
     return 1;
 }
 
-s32 func_80117B84(Actor *actor) {
+/* Is Tomba on the side the actor faces? */
+s32 f_TestTombaOnActorFacingSide(Actor *actor) {
     u16 z = g_TombaZ_u16;
     u16 x = g_TombaX_u16;
     return f_TestWrappedAngleSide((s16)-ratan2((s16)(z - actor->z), (s16)(x - actor->x)), actor->rotY, 0) != 0;

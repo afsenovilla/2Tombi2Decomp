@@ -338,8 +338,8 @@ void func_80106B98(void)
     case 0:
         f_ResetResidentRuntimeSystems();
         f_ResetAreaTransientState();
-        func_800263E8();
-        func_80072A78();
+        f_SpawnAreaEffects();
+        f_SpawnAreaActors();
         f_ResetAudioMixerState();
         f_InitializeTombaAreaEntryState();
         f_InitializeAreaCameraState();
@@ -362,14 +362,14 @@ void func_80106B98(void)
             f_ApplyCurrentAreaClearColor();
         }
         U16_AT(g_CurrentCooperativeWorker, 0x4E) = 1;
-        func_80108B0C();
+        f_UpdateGameplayFrame();
         break;
     case 4:
-        func_8006C7C4();
+        f_LeaveCurrentAreaInterior();
         f_ApplyCurrentAreaClearColor();
         U16_AT(g_CurrentCooperativeWorker, 0x4E) = 1;
     case 1:
-        func_80108B0C();
+        f_UpdateGameplayFrame();
         if ((s8)g_SceneState[5] == 3) {
             if (g_SceneState[7] == 0) {
                 f_StopAllAudioPlayback();
@@ -454,7 +454,7 @@ void func_80106B98(void)
         }
         break;
     case 9:
-        func_80108B0C();
+        f_UpdateGameplayFrame();
         if (g_IntroCutscene == 2 && (g_ButtonsPressedThisFrame & 8)) {
             { u8 *p7 = g_CurrentCooperativeWorker;
             U16_AT(p7, 0x4E)++;
@@ -463,7 +463,7 @@ void func_80106B98(void)
         }
         break;
     case 10:
-        func_80108B0C();
+        f_UpdateGameplayFrame();
         c = -(g_CurrentCooperativeWorker[0x6E] * 8);
         f_DrawFullscreenOverlay((c << 16) | (c << 8) | c, 0, 0);
         g_CurrentCooperativeWorker[0x6E]--;
@@ -496,7 +496,7 @@ void func_801070B4(void)
     switch (*(u16 *)(p + 0x4E)) {
     case 0:
         *(u16 *)(p + 0x4E) = 1;
-        func_8006C77C();
+        f_EnterCurrentAreaInterior();
         f_SetDoubleBufferedClearColor(0, 0, 0);
     case 1:
         func_80108BE4();
@@ -530,7 +530,7 @@ void func_801070B4(void)
 extern u8 D_1F800136_u8;
 extern u16 g_FrameCounter;
 typedef struct { u8 pad0[8]; s32 frames; } GameFrames;
-/* func_80108B0C, inlined */
+/* f_UpdateGameplayFrame, inlined */
 static inline void inl_80108B0C(void)
 {
     g_FrameCounter++;
@@ -538,21 +538,21 @@ static inline void inl_80108B0C(void)
     if (D_1F800136_u8 == 0) {
         f_DispatchTombaAreaUpdate();
         f_UpdateActiveWorldActors();
-        func_80026368();
+        f_UpdateAreaEffects();
         f_UpdateSecondaryActorLists();
         f_UpdateGameplayHudAndEventNotifications();
         f_UpdatePopupManager();
-        func_80026C88();
-        func_80022A80();
+        f_UpdateTemplateEffects();
+        f_RunCurrentAreaActorContacts();
         f_UpdateCameraController();
-        func_80050DE4();
-        func_8001CAC0();
+        f_UpdateVisibleMeshCells();
+        f_UpdateCurrentAreaTilemapLayer();
     }
     if (D_1F800136_u8 < 2) {
         func_8003F9A8();
     }
     func_8010810C();
-    func_80077D8C();
+    f_UpdateDelayedSceneSound();
     f_UpdateAudioSystem();
 }
 /* func_80108BE4, inlined */
@@ -563,19 +563,19 @@ static inline void inl_80108BE4(void)
     if (D_1F800136_u8 == 0) {
         f_DispatchTombaAreaUpdate();
         f_UpdateActiveWorldActors();
-        func_80026368();
+        f_UpdateAreaEffects();
         func_8007B04C();
         f_UpdateGameplayHudAndEventNotifications();
         f_UpdatePopupManager();
-        func_80026C88();
-        func_80022A80();
+        f_UpdateTemplateEffects();
+        f_RunCurrentAreaActorContacts();
         f_UpdateCameraController();
     }
     if (D_1F800136_u8 < 2) {
         func_8003FA44();
     }
     func_8010810C();
-    func_80077D8C();
+    f_UpdateDelayedSceneSound();
     f_UpdateAudioSystem();
 }
 void func_80107230(void)
@@ -589,8 +589,8 @@ void func_80107230(void)
         (*(u16 *)(p + 0x4E))++;
         f_ResetResidentRuntimeSystems();
         f_ResetAreaTransientState();
-        func_800263E8();
-        func_80072A78();
+        f_SpawnAreaEffects();
+        f_SpawnAreaActors();
         f_ResetAudioMixerState();
         f_InitializeTombaAreaEntryState();
         f_InitializeAreaCameraState();
@@ -607,7 +607,7 @@ void func_80107230(void)
         }
         break;
     case 2:
-        func_8006C77C();
+        f_EnterCurrentAreaInterior();
         (*(u16 *)(g_CurrentCooperativeWorker + 0x4E))++;
     case 3:
         inl_80108BE4();
@@ -616,7 +616,7 @@ void func_80107230(void)
         }
         break;
     case 4:
-        func_8006C7C4();
+        f_LeaveCurrentAreaInterior();
         *(u16 *)(g_CurrentCooperativeWorker + 0x4E) = 1;
         break;
     case 5:
@@ -639,7 +639,7 @@ void func_8010766C(void)
         p[0x6B] = 0;
         f_ResetResidentRuntimeSystems();
         f_ResetAreaTransientState();
-        func_800263E8();
+        f_SpawnAreaEffects();
         f_ResetAudioMixerState();
         f_InitializeTombaAreaEntryState();
         f_InitializeAreaCameraState();
@@ -675,8 +675,8 @@ void func_80107790(void)
         }
         f_ResetResidentRuntimeSystems();
         f_ResetAreaTransientState();
-        func_800263E8();
-        func_80072A78();
+        f_SpawnAreaEffects();
+        f_SpawnAreaActors();
         f_ResetAudioMixerState();
         f_InitializeTombaAreaEntryState();
         f_InitializeAreaCameraState();
@@ -1270,28 +1270,29 @@ void func_80108A60(void)
     }
 }
 
-void func_80108B0C(void)
+/* One frame of play: Tomba, actors, effects, messages, contacts and camera. */
+void f_UpdateGameplayFrame(void)
 {
     g_FrameCounter++;
     ((GameFrames *)&g_GameState)->frames++;
     if (D_1F800136_u8 == 0) {
         f_DispatchTombaAreaUpdate();
         f_UpdateActiveWorldActors();
-        func_80026368();
+        f_UpdateAreaEffects();
         f_UpdateSecondaryActorLists();
         f_UpdateGameplayHudAndEventNotifications();
         f_UpdatePopupManager();
-        func_80026C88();
-        func_80022A80();
+        f_UpdateTemplateEffects();
+        f_RunCurrentAreaActorContacts();
         f_UpdateCameraController();
-        func_80050DE4();
-        func_8001CAC0();
+        f_UpdateVisibleMeshCells();
+        f_UpdateCurrentAreaTilemapLayer();
     }
     if (D_1F800136_u8 < 2) {
         func_8003F9A8();
     }
     func_8010810C();
-    func_80077D8C();
+    f_UpdateDelayedSceneSound();
     f_UpdateAudioSystem();
 }
 
@@ -1302,19 +1303,19 @@ void func_80108BE4(void)
     if (D_1F800136_u8 == 0) {
         f_DispatchTombaAreaUpdate();
         f_UpdateActiveWorldActors();
-        func_80026368();
+        f_UpdateAreaEffects();
         func_8007B04C();
         f_UpdateGameplayHudAndEventNotifications();
         f_UpdatePopupManager();
-        func_80026C88();
-        func_80022A80();
+        f_UpdateTemplateEffects();
+        f_RunCurrentAreaActorContacts();
         f_UpdateCameraController();
     }
     if (D_1F800136_u8 < 2) {
         func_8003FA44();
     }
     func_8010810C();
-    func_80077D8C();
+    f_UpdateDelayedSceneSound();
     f_UpdateAudioSystem();
 }
 
@@ -1323,19 +1324,19 @@ void func_80108CAC(void)
     g_FrameCounter++;
     ((GameFrames *)&g_GameState)->frames++;
     if (D_1F800136_u8 == 0) {
-        func_80026368();
+        f_UpdateAreaEffects();
         f_UpdateSecondaryActorLists();
         f_DispatchTombaAreaUpdate();
         f_UpdateGameplayHudAndEventNotifications();
         f_UpdatePopupManager();
         f_UpdateCameraController();
-        func_80050DE4();
+        f_UpdateVisibleMeshCells();
     }
     if (D_1F800136_u8 < 2) {
         func_8010B328();
     }
     func_8010810C();
-    func_80077D8C();
+    f_UpdateDelayedSceneSound();
     f_UpdateAudioSystem();
 }
 
@@ -1377,8 +1378,8 @@ void func_80108DF4(void)
 
     f_ResetResidentRuntimeSystems();
     f_ResetAreaTransientState();
-    func_800263E8();
-    func_80072A78();
+    f_SpawnAreaEffects();
+    f_SpawnAreaActors();
     f_ResetAudioMixerState();
     f_InitializeTombaAreaEntryState();
     f_InitializeAreaCameraState();

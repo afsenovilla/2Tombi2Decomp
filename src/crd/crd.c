@@ -142,7 +142,9 @@ static inline void crd_draw_label(u8 *str, CrdRect *r, s32 sel)
 
 extern u16 g_ButtonsHeld;
 
-u8 func_8018A1E8(CrdMenu *a)
+/* Asks the card in the current port for its state, one step a frame. */
+
+u8 f_PollMemoryCardPort(CrdMenu *a)
 {
     s32 port = a->x3D << 4;
     s32 one = 1;
@@ -333,7 +335,8 @@ fail:
     return 0;
 }
 
-void func_8018B020(CrdMenu *a)
+/* Opens the save file of the selected slot and reads its 0x600 bytes of game data. */
+void f_ReadSelectedSaveBlock(CrdMenu *a)
 {
     char name[0x20];
     s32 ok;
@@ -486,7 +489,8 @@ void func_8018B478(CrdMenu *a)
     }
 }
 
-void func_8018B660(CrdMenu *a)
+/* Opens the save file of the selected slot and reads its 0x600 bytes of game data. */
+void f_ReadSelectedSaveBlock2(CrdMenu *a)
 {
     char name[0x20];
     s32 ok;
@@ -2156,13 +2160,13 @@ void func_8018F660(CrdMenu *a)
         a->x3D = a->x46;
         break;
     case 2:
-        func_8018B020(a);
+        f_ReadSelectedSaveBlock(a);
         break;
     case 5:
         func_8018B478(a);
         break;
     case 8:
-        func_8018B660(a);
+        f_ReadSelectedSaveBlock2(a);
         break;
     case 3:
         func_8018B1A4(a);
@@ -2300,7 +2304,7 @@ void func_8018FBCC(void)
     u8 j;
     a->x3E = 0;
     func_8018F660(a);
-    func_8018A1E8(a);
+    f_PollMemoryCardPort(a);
     switch (D_800BF498.x0) {
     case 0:
         func_8018DC2C(a);

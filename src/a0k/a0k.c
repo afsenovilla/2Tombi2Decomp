@@ -459,7 +459,8 @@ static inline void inl_list148_8010A1F8(Tomba *tomba)
         }
     }
 }
-void func_8010A1F8(void)
+/* The contact tests of this area: Tomba and the actor lists against each other. */
+void f_RunAreaActorContacts(void)
 {
     Tomba *tomba = g_Tomba;
 
@@ -817,7 +818,8 @@ static inline void inl_8010B5EC_c(u8 *a, s16 b)
         a[0x66] |= 2;
     }
 }
-void func_8010AD0C(u8 *a)
+/* The camera of an area where Tomba walks in every direction. */
+void f_UpdateFreeRoamCamera(u8 *a)
 {
     u8 *c;
     Tomba *tomba = g_Tomba;
@@ -896,7 +898,8 @@ void func_8010AD0C(u8 *a)
     }
 }
 
-void func_8010B2F0(u8 *a)
+/* Follows Tomba from a fixed direction (areas with free movement). */
+void f_UpdateFreeRoamFixedYawCamera(u8 *a)
 {
     Tomba *tomba = g_Tomba;
     s16 v[8];
@@ -937,10 +940,12 @@ void func_8010B2F0(u8 *a)
     }
 }
 
-void func_8010B460(void) {
+/* Runs when Tomba goes into an interior of this area. */
+void f_EnterWeaponlessInterior(void) {
 }
 
-void func_8010B468(void) {
+/* Runs when Tomba comes out of an interior of this area. */
+void f_LeaveWeaponlessInterior(void) {
 }
 
 /* Puts the camera on a circle around Tomba at angle ang. */
@@ -1014,7 +1019,8 @@ typedef struct { s16 a, b, c, d; } SpeedRow8010A8D0;
 extern SpeedRow8010A8D0 D_800A455C_SpeedRowArray[];
 extern SpeedRow8010A8D0 D_800A4574_SpeedRow;
 extern s32 D_8011FC18[];
-void func_8010B760(Tomba *tomba) {
+/* f_UpdateFreeRoamMovementSpeed with every limit a quarter higher. */
+void f_UpdateFreeRoamDashSpeed(Tomba *tomba) {
     SpeedRow8010A8D0 *p;
     u32 acc;
     s32 four = 4;
@@ -1292,7 +1298,8 @@ extern void f_LoadActorScript(Actor *, u8 *);
 extern void f_QueueClass2Or9ActorForRender(Actor *);
 extern s32 f_StepActorYawTowardAngle(Actor *, s32, s32);
 extern void f_AdvanceActorAnimationAndStoreCompletion(Actor *);
-s32 func_8010BEF8(Tomba *tomba)
+/* Starts the interaction that a contact asked for in D_1F80018E. Returns 2 if one starts. */
+s32 f_TryStartFreeRoamInteraction(Tomba *tomba)
 {
     u8 **pp;
     u8 *o;
@@ -1640,7 +1647,7 @@ void func_8010C9D8(Tomba *tomba) {
     case 1:
         tomba->unk14B = 3;
         tomba->facing = (u8) (tomba->facing & 0x7F);
-        func_8010B760(tomba);
+        f_UpdateFreeRoamDashSpeed(tomba);
         f_UpdateTombaGroundMovementAnimation(tomba, 0);
         func_8010C674(tomba, 0);
         f_AdvanceActorSkeletalAnimation(tomba);
@@ -1693,7 +1700,8 @@ void func_8010C9D8(Tomba *tomba) {
     }
 }
 
-void func_8010CC34(Tomba *tomba)
+/* Turns Tomba to g_TombaTargetYaw and then waits (areas with free movement). */
+void f_UpdateFreeRoamTurnToTargetYaw(Tomba *tomba)
 {
     u16 ang;
 
@@ -2335,7 +2343,7 @@ extern u8 D_800BF81E;
 static inline s32 func_8010E3B8_jump(Tomba *tomba) {
     s32 r;
     if (g_ButtonsPressedThisFrame & g_AttackButton) {
-        r = func_8010BEF8(tomba);
+        r = f_TryStartFreeRoamInteraction(tomba);
         if (r != 0) {
             if (r == 1) {
                 tomba->flags = 3;
@@ -2370,7 +2378,7 @@ void func_8010E0F4(Tomba *tomba) {
     case 2:
     case 3:
         f_ReadFreeRoamDirectionInput(tomba);
-        func_8010B760(tomba);
+        f_UpdateFreeRoamDashSpeed(tomba);
         func_8010C674(tomba, 0);
         if (!func_8010E3B8_jump(tomba)) {
             if (tomba->facing & 0x80) {
@@ -2434,7 +2442,7 @@ void func_8010E3B8(Tomba *tomba) {
         tomba->step++;
     case 1:
         f_ReadFreeRoamDirectionInput(tomba);
-        func_8010B760(tomba);
+        f_UpdateFreeRoamDashSpeed(tomba);
         f_UpdateTombaGroundMovementAnimation(tomba, 0);
         func_8010C674(tomba, 0);
         f_AdvanceActorSkeletalAnimation(tomba);
@@ -2861,7 +2869,7 @@ void func_8010EF80(Tomba *tomba) {
         g_ScriptedInteractionMode = 0;
         goto set20;
     case 0x1E:
-        func_8010CC34(tomba);
+        f_UpdateFreeRoamTurnToTargetYaw(tomba);
         break;
     case 0x1F:
         func_8010CD70(tomba);
@@ -2927,7 +2935,7 @@ void func_8010EF80(Tomba *tomba) {
         g_TombaCutsceneControl_u8 = 0;
         tomba->subState = 0x1E;
         tomba->step++;
-        func_8010CC34(tomba);
+        f_UpdateFreeRoamTurnToTargetYaw(tomba);
         return;
     case 0x24:
         func_8010D3C4(tomba);
@@ -4203,7 +4211,7 @@ static inline void inl_80112218(Actor *actor)
     actor->heightOffset = 0x190;
     actor->height = 0x190;
 }
-/* func_80112394, inlined */
+/* f_InitializeTimedSpriteActor, inlined */
 static inline void inl_80112394(Actor *actor)
 {
     actor->resource = g_FileTableEntry10;
@@ -4213,7 +4221,7 @@ static inline void inl_80112394(Actor *actor)
     actor->unk5A = 0;
     actor->unk47 = 0;
 }
-/* func_80112488, inlined */
+/* f_InitializeTimedSpriteActor2, inlined */
 static inline void inl_80112488(Actor *actor)
 {
     *(s8 **)((u8 *)&actor->resource) = g_FileTable[0];
@@ -4236,7 +4244,7 @@ static inline void inl_80112598(Actor *actor)
     actor->unk60 = 0;
     f_PlaySoundEffect(0x1C, -0xF, -0x32);
 }
-/* func_8011273C, inlined */
+/* f_InitializeStaticModelActor, inlined */
 static inline void inl_8011273C(Actor *actor)
 {
     f_InitializeSinglePartActorModel(actor, 0xC, 0x29);
@@ -4244,7 +4252,7 @@ static inline void inl_8011273C(Actor *actor)
     actor->rotY = 0;
     actor->rotZ = 0;
 }
-/* func_801127C0, inlined */
+/* f_InitializeTimedSpriteActor3, inlined */
 static inline void inl_801127C0(Actor *actor)
 {
     actor->resource = g_FileTableEntry10;
@@ -4634,7 +4642,8 @@ u8 *f_SpawnTinyMouseNpcLinkedPresentationProp(Actor *actor)
     return r;
 }
 
-void func_80112394(Actor *actor)
+/* Sets the actor up as a sprite with a timed frame sequence. */
+void f_InitializeTimedSpriteActor(Actor *actor)
 {
     actor->resource = g_FileTableEntry10;
     f_StartActorTimedFrameSequence(actor, D_8011FC38, 2);
@@ -4668,7 +4677,8 @@ s32 f_SpawnMinittaMushroomRewardActor(Actor *actor)
     return 0;
 }
 
-void func_80112488(Actor *actor)
+/* Sets the actor up as a sprite with a timed frame sequence. */
+void f_InitializeTimedSpriteActor2(Actor *actor)
 {
     *(s8 **)((u8 *)&actor->resource) = g_FileTable[0];
     f_StartActorTimedFrameSequence(actor, D_80017334, 0x164);
@@ -4771,7 +4781,8 @@ s32 f_ConsumeSpoonAndSpawnTinyMousePresentation(Actor *actor)
     return 0;
 }
 
-void func_8011273C(Actor *actor)
+/* Gives the actor its one-part model, turned by a fixed angle. */
+void f_InitializeStaticModelActor(Actor *actor)
 {
     f_InitializeSinglePartActorModel(actor, 0xC, 0x29);
     actor->rotX = 0;
@@ -4793,7 +4804,8 @@ s32 f_SpawnGoldenStarRewardActor(Actor *actor)
     return 0;
 }
 
-void func_801127C0(Actor *actor)
+/* Sets the actor up as a sprite with a timed frame sequence. */
+void f_InitializeTimedSpriteActor3(Actor *actor)
 {
     actor->resource = g_FileTableEntry10;
     f_StartActorTimedFrameSequence(actor, D_8011FC38, 0x1);
@@ -6466,7 +6478,8 @@ typedef struct { u8 pad[0x3C]; s32 t[3]; } CamD0;
 #define gte_ldfcdir(r0, r1, r2) __asm__ volatile("ctc2	%0, $21;" "ctc2	%1, $22;" "ctc2	%2, $23" : : "r"(r0), "r"(r1), "r"(r2))
 extern G7E80 g_Tomba_G7E80;
 extern s32 g_RenderOrderingTables;
-void func_80115F1C(u8 *a)
+/* Draws the mesh cells of this area that the camera sees. */
+void f_DrawAreaEnvironment(u8 *a)
 {
     u8 *rs_cb = a;
     struct { s16 m[3][3]; s32 t[3]; } m;
@@ -6845,7 +6858,8 @@ void func_80116AE8(s32 d, u32 *p) {
     AREA_gte_strgb(p);
 }
 
-void func_80116B14(u32 *a, s32 b)
+/* Draws a model with the drawing routines of this area. */
+void f_DrawAreaModelBatches(u32 *a, s32 b)
 {
     u8 pad[0x20];
     u32 w;
@@ -6877,7 +6891,8 @@ typedef struct {
 extern T2CamD0 g_Camera_T2CamD0;
 extern s32 D_800A3F90;
 extern s32 D_800A3F94;
-void func_80116B9C(u8 *a)
+/* Builds the camera's view triangle on the ground and lists the mesh cells inside it. */
+void f_CollectVisibleMeshCells(u8 *a)
 {
     T2Pt32 v0, v1, v2;
     T2CamD0 *c;
@@ -6985,7 +7000,8 @@ void f_CollectMeshCellsInTriangle(u8 *a, s32 *p0, s32 *p1, s32 *p2) {
 }
 
 extern u16 *g_FileTableEntry8;
-void func_801173A8(u8 *a)
+/* Reads the size of the area's mesh grid from its header. */
+void f_InitializeMeshCellGrid(u8 *a)
 {
     u16 *p = g_FileTableEntry8;
     u16 t;

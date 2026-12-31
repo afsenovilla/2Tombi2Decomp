@@ -548,7 +548,8 @@ static inline void inl_8010A7B8(Tomba *tomba)
         g_WaterHeight = -0x4B0;
     }
 }
-void func_8010A500(void)
+/* The contact tests of this area: Tomba and the actor lists against each other. */
+void f_RunAreaActorContacts(void)
 {
     Tomba *tomba = g_Tomba;
 
@@ -639,7 +640,7 @@ void func_8010A970(Tomba *tomba, Actor *actor)
 }
 
 extern s8 g_ActorLoopCount_u8[];
-void func_8010A9F0(Actor *actor, M2C_UNK arg1) {
+void f_ResolveActorPairBlockingContact(Actor *actor, M2C_UNK arg1) {
     if ((f_TestActorCylinderOverlap() != 0) && !(f_ApplyActiveColliderBlockingResponse(actor, arg1, 0, 0) & 0x80)) {
         *((s8 *)g_ActorLoopCount_u8) = 0;
     }
@@ -673,7 +674,8 @@ void func_8010AA48(Tomba *tomba)
 
 extern u8 **g_ActorListBPrevious;
 extern u8 g_ActorListBPreviousCount;
-void *func_8010AB3C(Tomba *tomba)
+/* Looks for an actor that Tomba can hold on to or stand on. */
+void *f_FindTombaSupportActor(Tomba *tomba)
 {
     u8 **l = g_ActorListBPrevious;
     u8 *p;
@@ -786,7 +788,8 @@ extern u8 g_CameraUp;
 extern s16 g_CameraDistance_s16_2;
 extern u8 g_SceneState_u8Array[];
 extern u8 g_Camera_u8Array[];
-void func_8010AF40(u8 *a)
+/* Camera rules of this area, run after the normal camera update. */
+void f_UpdateAreaCamera(u8 *a)
 {
     u8 *g;
     u8 *m;
@@ -842,10 +845,12 @@ void func_8010AF40(u8 *a)
     }
 }
 
-void func_8010B100(void) {
+/* Runs when Tomba goes into an interior of this area. */
+void f_EnterWeaponlessInterior(void) {
 }
 
-void func_8010B108(void) {
+/* Runs when Tomba comes out of an interior of this area. */
+void f_LeaveWeaponlessInterior(void) {
 }
 
 typedef struct {
@@ -3487,7 +3492,7 @@ void f_UpdateEvilPigBattleIntroduction(Actor *actor)
 }
 
 extern u8 *volatile D_1F800260;
-s32 func_80110618(Actor *actor, s32 k)
+s32 f_SpawnEarthEvilPigSplitActor(Actor *actor, s32 k)
 {
     Actor *p = f_AllocateActor(actor, 4, 2, 0x40);
     D_1F800260 = p;
@@ -3877,7 +3882,8 @@ void func_80111244(u8 *a)
 
 extern s16 D_8012594C[];
 extern s32 D_80125A4C[];
-void func_80111418(void)
+/* Fills 32 particles with points of a random sphere and warm colours. */
+void f_InitializeParticleSphere(void)
 {
     s16 *p = D_8012594C;
     s32 *c = D_80125A4C;
@@ -4500,7 +4506,7 @@ void func_801129FC(void)
     for (i = 0; i < 6; i++) {
         f_SpawnTransientEffectAtShortPosition(0xE01, &D_8011CB40[i], D_8011CB40[i].pad);
     }
-    func_80111418();
+    f_InitializeParticleSphere();
 }
 
 void func_80112A58(u8 *a)
@@ -4853,7 +4859,8 @@ typedef struct {
     u32 *tbl;
     u16 list[1];
 } PartList;
-void func_80113628(PartList *a)
+/* Draws the mesh cells of this area that the camera sees. */
+void f_DrawAreaEnvironment(PartList *a)
 {
     u16 *p = a->list;
     u16 *end;
@@ -5224,7 +5231,8 @@ void f_CollectMeshCellsInTriangle(u8 *g, T2Pt32 *p0, T2Pt32 *p1, T2Pt32 *p2)
 }
 
 extern u16 *g_FileTableEntry8;
-void func_80114560(u8 *a)
+/* Reads the size of the area's mesh grid from its header. */
+void f_InitializeMeshCellGrid(u8 *a)
 {
     u16 *p = g_FileTableEntry8;
     u16 t;
@@ -5921,7 +5929,7 @@ void f_UpdateEvilPigDefeatAndRewardSequence(u8 *a)
     switch (a[6]) {
     case 0:
         if (f_UpdateEvilPigCaptureDeformation(a) != 0) {
-            func_8004D298(g_GameState.area - 10);
+            f_MarkEvilPigBagItemUsed(g_GameState.area - 10);
             p[4] = 3;
             S16_AT(a, 0x40) = 0x1E;
             a[6]++;
@@ -6260,7 +6268,8 @@ s32 f_LowerActorToBattleFloor(u8 *p)
     }
 }
 
-s32 func_8011694C(void *arg0) {
+/* Ends the effect that f_LowerActorToBattleFloor started and plays the landing sound. */
+s32 f_EndBattleFloorEffect(void *arg0) {
     S8_AT(VOIDP_AT(arg0, 0x38), 4) = 2;
     f_PlaySoundEffect(0x37, 0x16, 0);
     return 1;

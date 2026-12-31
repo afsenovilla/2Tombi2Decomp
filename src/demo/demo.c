@@ -409,8 +409,8 @@ void func_80106C24(void)
         f_StartCooperativeWorker(D_800452C0, G[0], 1, 2);
         f_ResetResidentRuntimeSystems();
         f_ResetAreaTransientState();
-        func_800263E8();
-        func_80072A78();
+        f_SpawnAreaEffects();
+        f_SpawnAreaActors();
         f_ResetAudioMixerState();
         f_InitializeTombaAreaEntryState();
         f_InitializeAreaCameraState();
@@ -448,20 +448,20 @@ void func_80106E28(void)
     if (D_1F800136 == 0) {
         f_DispatchTombaAreaUpdate();
         f_UpdateActiveWorldActors();
-        func_80026368();
+        f_UpdateAreaEffects();
         f_UpdateSecondaryActorLists();
         f_UpdateGameplayHudAndEventNotifications();
         f_UpdatePopupManager();
-        func_80026C88();
-        func_80022A80();
+        f_UpdateTemplateEffects();
+        f_RunCurrentAreaActorContacts();
         f_UpdateCameraController();
-        func_80050DE4();
-        func_8001CAC0();
+        f_UpdateVisibleMeshCells();
+        f_UpdateCurrentAreaTilemapLayer();
     }
     if (D_1F800136 < 2) {
         func_8003F9A8();
     }
-    func_80077D8C();
+    f_UpdateDelayedSceneSound();
     f_UpdateAudioSystem();
 }
 
@@ -469,18 +469,18 @@ void func_80106EE4(void)
 {
     g_FrameCounter++;
     if (D_1F800136 == 0) {
-        func_80026368();
+        f_UpdateAreaEffects();
         f_UpdateSecondaryActorLists();
         f_DispatchTombaAreaUpdate();
         f_UpdateGameplayHudAndEventNotifications();
         f_UpdatePopupManager();
         f_UpdateCameraController();
-        func_80050DE4();
+        f_UpdateVisibleMeshCells();
     }
     if (D_1F800136 < 2) {
         func_8010B328();
     }
-    func_80077D8C();
+    f_UpdateDelayedSceneSound();
     f_UpdateAudioSystem();
 }
 
@@ -652,7 +652,7 @@ void f_StartStrRingStream(s32 a, s32 b)
     DecDCToutCallback(b);
     StSetRing(buf + 0x18000, 0x20);
     StSetStream(0, 1, -1, 0, 0);
-    func_801076B0(a);
+    f_StartStrDiscRead(a);
 }
 
 typedef struct {
@@ -695,7 +695,8 @@ u32 *func_801075F8(DecEnv *dec, u32 limit)
     return addr;
 }
 
-void func_801076B0(s32 a)
+/* Seeks to a disc position and starts streaming from it. */
+void f_StartStrDiscRead(s32 a)
 {
     s32 n = 0x1C0;
 

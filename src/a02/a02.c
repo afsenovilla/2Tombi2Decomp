@@ -130,7 +130,7 @@ s32 f_TestActorGroundContactAtCurrentPosition(Actor *actor) {
         y = actor->height - actor->heightOffset;
         g_ScratchVectorA.z = 0;
         g_ScratchVectorA.y = y;
-        if (func_80125C5C(POS(actor), &g_ScratchVectorA, 0) > 0) {
+        if (f_FindMeshGroundHeight(POS(actor), &g_ScratchVectorA, 0) > 0) {
             actor->onGround = 1;
         }
     }
@@ -142,7 +142,8 @@ extern SpeedRow8010A8D0 D_800A455C_SpeedRowArray[];
 extern SpeedRow8010A8D0 D_800A4574_SpeedRow;
 extern u8 g_SceneState_u8Array[];
 extern u16 g_CameraYaw_u16;
-void func_8010A8D0(Tomba *tomba) {
+/* f_UpdateFreeRoamMovementSpeed with every limit a quarter higher. */
+void f_UpdateFreeRoamDashSpeed(Tomba *tomba) {
     SpeedRow8010A8D0 *p;
     u32 acc;
     s32 four = 4;
@@ -423,7 +424,8 @@ extern u8 g_ActorListAPreviousCount;
 extern u8 g_ActorLoopCount_u8;
 extern u8 **g_ActorListBPrevious;
 extern u8 g_ActorListBPreviousCount;
-s32 func_8010B068(Tomba *tomba)
+/* Starts the interaction that a contact asked for in D_1F80018E. Returns 2 if one starts. */
+s32 f_TryStartFreeRoamInteraction(Tomba *tomba)
 {
     u8 **pp;
     u8 *o;
@@ -630,19 +632,19 @@ s32 f_ResolveFreeRoamTombaGround(Tomba *tomba) {
     g_ScratchVectorA.x = 0;
     g_ScratchVectorA.y = tomba->bodyHeight;
     g_ScratchVectorA.z = 0;
-    tomba->onGround = func_80125C5C(p, &g_ScratchVectorA, 1);
+    tomba->onGround = f_FindMeshGroundHeight(p, &g_ScratchVectorA, 1);
     if (tomba->onGround == 0) {
         s = (-rsin(tomba->rotY) * (s16)r) >> 12;
         c = (rcos(tomba->rotY) * (s16)r) >> 12;
         g_ScratchVectorA.x = c;
         g_ScratchVectorA.y = tomba->bodyHeight;
         g_ScratchVectorA.z = s;
-        tomba->onGround = func_80125C5C(p, &g_ScratchVectorA, 1);
+        tomba->onGround = f_FindMeshGroundHeight(p, &g_ScratchVectorA, 1);
         if (tomba->onGround == 0) {
             g_ScratchVectorA.x = -c;
             g_ScratchVectorA.y = tomba->bodyHeight;
             g_ScratchVectorA.z = -s;
-            tomba->onGround = func_80125C5C(p, &g_ScratchVectorA, 1);
+            tomba->onGround = f_FindMeshGroundHeight(p, &g_ScratchVectorA, 1);
             if (tomba->onGround == 0) {
                 g_WaterHeight = g_GroundHeight;
                 goto end;
@@ -745,7 +747,7 @@ void func_8010BABC(u8 *a) {
     case 1:
         a[0x14B] = 3;
         a[0x147] &= 0x7F;
-        func_8010A8D0(a);
+        f_UpdateFreeRoamDashSpeed(a);
         f_UpdateTombaGroundMovementAnimation(a, 0);
         c = (rcos(S16_AT(a, 0x56)) * S16_AT(a, 0x44)) >> 4;
         sn = (rsin(S16_AT(a, 0x56)) * S16_AT(a, 0x44)) >> 4;
@@ -802,7 +804,8 @@ void func_8010BABC(u8 *a) {
     }
 }
 
-void func_8010BD80(Tomba *tomba)
+/* Turns Tomba to g_TombaTargetYaw and then waits (areas with free movement). */
+void f_UpdateFreeRoamTurnToTargetYaw(Tomba *tomba)
 {
     u16 ang;
 
@@ -1464,7 +1467,7 @@ static inline s32 d288_grab(Tomba *tomba) {
     s32 r;
 
     if (g_ButtonsPressedThisFrame & g_AttackButton) {
-        r = func_8010B068(tomba);
+        r = f_TryStartFreeRoamInteraction(tomba);
         if (r != 0) {
             if (r == 1) {
                 tomba->flags = 3;
@@ -1505,7 +1508,7 @@ void func_8010D288(Tomba *tomba) {
     case 2:
     case 3:
         f_ReadFreeRoamDirectionInput(tomba);
-        func_8010A8D0(tomba);
+        f_UpdateFreeRoamDashSpeed(tomba);
         c = (rcos(tomba->rotY) * tomba->speed) >> 4;
         sn = (rsin(tomba->rotY) * tomba->speed) >> 4;
         POS_X(tomba) += c;
@@ -1604,7 +1607,7 @@ void func_8010D6B4(Tomba *tomba) {
         tomba->step++;
     case 1:
         f_ReadFreeRoamDirectionInput(tomba);
-        func_8010A8D0(tomba);
+        f_UpdateFreeRoamDashSpeed(tomba);
         f_UpdateTombaGroundMovementAnimation(tomba, 0);
         c = (rcos(tomba->rotY) * tomba->speed) >> 4;
         sn = (rsin(tomba->rotY) * tomba->speed) >> 4;
@@ -1680,7 +1683,7 @@ void func_8010D6B4(Tomba *tomba) {
 
 u8 *f_AllocateWorldActor();
 void f_UpdateFreeRoamWeaponActor(Actor *);
-void func_8010DA78(u8 *a)
+void f_SpawnFreeRoamWeaponActor(u8 *a)
 {
     u8 *p;
     s32 k;
@@ -1940,7 +1943,7 @@ static inline s32 e3d8_probe(s32 *pos, Tomba *tomba) {
     v[0] = 0;
     v[1] = S16_AT(tomba, 0x62);
     v[2] = 0;
-    return func_80125C5C(pos, v, 0);
+    return f_FindMeshGroundHeight(pos, v, 0);
 }
 void func_8010E3D8(u8 *a) {
     s16 *v;
@@ -2246,7 +2249,7 @@ void func_8010ED88(Tomba *tomba) {
         }
         break;
     case 0x3:
-        func_8010DA78(tomba);
+        f_SpawnFreeRoamWeaponActor(tomba);
         break;
     case 0x4:
         inl_8010F948(tomba);
@@ -2320,7 +2323,7 @@ void func_8010F01C(Tomba *tomba) {
         }
         return;
     case 0x3:
-        func_8010DA78(tomba);
+        f_SpawnFreeRoamWeaponActor(tomba);
         return;
     case 0x4:
         inl_8010F948(tomba);
@@ -2357,7 +2360,7 @@ void func_8010F01C(Tomba *tomba) {
         g_ScriptedInteractionMode = 0;
         goto set20;
     case 0x1E:
-        func_8010BD80(tomba);
+        f_UpdateFreeRoamTurnToTargetYaw(tomba);
         break;
     case 0x1F:
         func_8010BEBC(tomba);
@@ -2423,7 +2426,7 @@ void func_8010F01C(Tomba *tomba) {
         g_TombaCutsceneControl = 0;
         tomba->subState = 0x1E;
         tomba->step++;
-        func_8010BD80(tomba);
+        f_UpdateFreeRoamTurnToTargetYaw(tomba);
         return;
     case 0x24:
         func_8010C510(tomba);
@@ -2907,7 +2910,8 @@ void func_801101D4(Tomba *tomba, Actor *actor, s32 k)
     }
 }
 
-void func_80110370(Tomba *tomba, Actor *actor)
+/* Asks for interaction 0x1400 when Tomba is near the actor and faces it. */
+void f_ArmTombaFacingInteraction1400(Tomba *tomba, Actor *actor)
 {
     s16 ang;
 
@@ -3770,7 +3774,7 @@ static inline void inl_80112A98(Tomba *tomba)
             if (e->allocClass == 9) {
                 func_801106F0(tomba, e);
             } else if (e->variant == 8) {
-                func_80110370(tomba, e);
+                f_ArmTombaFacingInteraction1400(tomba, e);
             }
         }
     }
@@ -3823,7 +3827,8 @@ static inline void inl_80112C58(void) {
         }
     }
 }
-void func_801122A4(void) {
+/* The contact tests of this area: Tomba and the actor lists against each other. */
+void f_RunAreaActorContacts(void) {
     Tomba *tomba = g_Tomba;
 
     f_PrepareTombaCollisionFrame(tomba);
@@ -3981,7 +3986,7 @@ void f_ResolveTombaListAContacts(Tomba *tomba)
             if (e->allocClass == 9) {
                 func_801106F0(tomba, e);
             } else if (e->variant == 8) {
-                func_80110370(tomba, e);
+                f_ArmTombaFacingInteraction1400(tomba, e);
             }
         }
     }
@@ -5016,7 +5021,7 @@ extern u8 D_80139100[];
 extern u8 g_Camera[];
 extern u8 g_ScratchMatrix0[];
 extern u8 D_80129A7C[];
-/* func_80114CC8, inlined */
+/* f_SpawnCoalMiningTownScenePropActorType1, inlined */
 static inline void inl_80114CC8(Actor *actor) {
     Actor *p;
 
@@ -5032,7 +5037,7 @@ static inline void inl_80114CC8(Actor *actor) {
         p->z = actor->z;
     }
 }
-/* func_80114D80, inlined */
+/* f_InitializeTimedSpriteActor, inlined */
 static inline void inl_80114D80(Actor *actor) {
     actor->resource = g_FileTableEntry10;
     f_StartActorTimedFrameSequence(actor, D_80139100, 0x16);
@@ -5045,7 +5050,7 @@ static inline void inl_80114D80(Actor *actor) {
     actor->unk47 = 0;
     actor->partFrame = 0;
 }
-/* func_80114E9C, inlined */
+/* f_InitializeTimedSpriteActor2, inlined */
 static inline void inl_80114E9C(Actor *actor) {
     actor->resource = g_FileTableEntry10;
     f_StartActorTimedFrameSequence(actor, D_80139100, 0x14);
@@ -5075,7 +5080,7 @@ static inline void inl_8011501C(Actor *actor) {
         f_UpdateActorUnscaledModelTransforms(actor);
     }
 }
-/* func_80115148, inlined */
+/* f_InitializeStaticModelActor, inlined */
 static inline void inl_80115148(Actor *actor) {
     if (f_InitializeSinglePartActorModel(actor, 0xC, 0x3E) == 0) {
         actor->renderMode = 0;
@@ -5188,7 +5193,7 @@ void f_UpdateCoalMiningTownScenePropActor(Actor *actor)
 }
 
 void f_UpdateCoalMiningTownScenePropActor();
-void func_80114CC8(Actor *actor) {
+void f_SpawnCoalMiningTownScenePropActorType1(Actor *actor) {
     Actor *p;
 
     if (f_InitializeSinglePartActorModel(actor, 0xC, 0x26) == 0) {
@@ -5209,7 +5214,8 @@ void func_80114D54(Actor *actor) {
     f_UpdateActorUnscaledModelTransforms(actor);
 }
 
-void func_80114D80(Actor *actor) {
+/* Sets the actor up as a sprite with a timed frame sequence. */
+void f_InitializeTimedSpriteActor(Actor *actor) {
     actor->resource = g_FileTableEntry10;
     f_StartActorTimedFrameSequence(actor, D_80139100, 0x16);
     actor->renderMode = 1;
@@ -5243,7 +5249,8 @@ void func_80114DE4(u8 *a) {
     S32_AT(a, 0xB4) = S16_AT(a, 0x36);
 }
 
-void func_80114E9C(Actor *actor) {
+/* Sets the actor up as a sprite with a timed frame sequence. */
+void f_InitializeTimedSpriteActor2(Actor *actor) {
     actor->resource = g_FileTableEntry10;
     f_StartActorTimedFrameSequence(actor, D_80139100, 0x14);
     actor->renderMode = 1;
@@ -5262,7 +5269,7 @@ void func_80114F00(void *arg0) {
 }
 
 void f_UpdateCoalMiningTownScenePropActor();
-void func_80114F24(Actor *actor) {
+void f_SpawnCoalMiningTownScenePropActorType3(Actor *actor) {
     Actor *p = f_AllocateActor(actor, 1, 3, 0x10);
 
     p->callback = f_UpdateCoalMiningTownScenePropActor;
@@ -5319,7 +5326,7 @@ void func_80115090(Actor *actor) {
 }
 
 void f_UpdateCoalMiningTownScenePropActor();
-u8 *func_801150EC(s32 a) {
+u8 *f_SpawnCoalMiningTownScenePropActorTypeC(s32 a) {
     u8 *p = f_AllocateActorRecordByType(1, 3, 1);
 
     if (p == NULL) {
@@ -5334,7 +5341,8 @@ u8 *func_801150EC(s32 a) {
 
 extern s32 g_SpawnedPickup;
 #define PLAYER (*(u8 **)&g_SpawnedPickup)
-void func_80115148(Actor *actor) {
+/* Gives the actor its one-part model, turned by a fixed angle. */
+void f_InitializeStaticModelActor(Actor *actor) {
     if (f_InitializeSinglePartActorModel(actor, 0xC, 0x3E) == 0) {
         actor->renderMode = 0;
         actor->rotX = 0;
@@ -5393,7 +5401,8 @@ extern V3u D_80129B8C[];
 extern V3u D_80129BA4[];
 extern s16 g_CameraDistance;
 void f_SetCameraPositionAroundTomba(u8 *a, s32 ang);
-void func_801152A8(void) {
+/* Runs when Tomba goes into an interior of this area. */
+void f_EnterWeaponlessInterior(void) {
     Tomba *tomba = g_Tomba;
     u8 *c;
     u8 *g;
@@ -5455,7 +5464,8 @@ void func_801152A8(void) {
 
 void f_SetCameraPositionAroundTomba(u8 *a, s32 ang);
 extern u16 *D_80129B6C_u16PtrArray[];
-void func_801154DC(void)
+/* Runs when Tomba comes out of an interior of this area. */
+void f_LeaveWeaponlessInterior(void)
 {
     Tomba *tomba = g_Tomba;
     u8 *cam;
@@ -5793,7 +5803,8 @@ static inline void inl_801167C4(u8 *a, s32 ang) {
     c[5] = z;
     a[0x66] |= 1;
 }
-void func_80115F58(u8 *a) {
+/* The camera of an area where Tomba walks in every direction. */
+void f_UpdateFreeRoamCamera(u8 *a) {
     Tomba *tomba = g_Tomba;
     Pos pos;
     s32 k;
@@ -6010,7 +6021,8 @@ void f_ApplyCoalMiningTownInteriorPlacementTransform(u8 *t, s32 i)
     U16_AT(t, 0x56) = U16_AT(p, 6);
 }
 
-void func_80116918(u8 *a) {
+/* Follows Tomba from a fixed direction (areas with free movement). */
+void f_UpdateFreeRoamFixedYawCamera(u8 *a) {
     Tomba *tomba = g_Tomba;
     s16 v[6];
 
@@ -7244,7 +7256,7 @@ extern s16 D_8012A120[];
 extern s16 D_8012A140[];
 extern u8 D_80129DD0[];
 extern u8 D_80129DDC[];
-s32 func_80119E68();
+s32 f_SpawnRewardInPlaceOfPickup();
 void func_80118C54(u8 *a) {
     u8 *e = g_CameraState_u8Array;
     u8 *g;
@@ -7262,7 +7274,7 @@ void func_80118C54(u8 *a) {
     case 0:
         g = (u8 *)&g_GameState;
         if (!(g[0x18E] & 0x80)) {
-            func_80119E68(a, 0);
+            f_SpawnRewardInPlaceOfPickup(a, 0);
             S16_AT(a, 0x60) = -1;
             g[0x18E] = 2;
             S16_AT(a, 0x42) = 6;
@@ -7278,10 +7290,10 @@ void func_80118C54(u8 *a) {
                 g[0x19F] &= 0xFD;
                 S16_AT(a, 0x60) = 0x82;
             }
-            func_80119E68(a, 2);
+            f_SpawnRewardInPlaceOfPickup(a, 2);
         } else if (S16_AT(a, 0x60) == 0x92) {
             S16_AT(a, 0x60) = 0x93;
-            func_80119E68(a, 2);
+            f_SpawnRewardInPlaceOfPickup(a, 2);
         } else {
             if (g[0x1A6] == 0) {
                 k = rand() & 1;
@@ -7293,7 +7305,7 @@ void func_80118C54(u8 *a) {
                 g2 = (u8 *)&g_GameState;
                 g2[0x1A6] |= 2;
                 S16_AT(a, 0x60) = 0x4A;
-                func_80119E68(a, 2);
+                f_SpawnRewardInPlaceOfPickup(a, 2);
             } else {
                 k = rand() & 0xF;
                 x = D_8012A120[k];
@@ -7320,9 +7332,9 @@ void func_80118C54(u8 *a) {
                     m = 1;
                     S16_AT(a, 0x62) = m;
                     S16_AT(a, 0x60) |= 0x80;
-                    func_80119E68(a, m);
+                    f_SpawnRewardInPlaceOfPickup(a, m);
                 } else {
-                    func_80119E68(a, 2);
+                    f_SpawnRewardInPlaceOfPickup(a, 2);
                 }
             }
         }
@@ -7421,7 +7433,7 @@ typedef struct { s16 pad0; s16 x; s16 pad4; s16 y; s16 pad8; s16 z; } V91B0;
 extern u8 D_80129DE8[];
 extern u8 D_80129DF4[];
 extern u8 g_EventTheFuelThatBurnsWell;
-s32 func_80119E68();
+s32 f_SpawnRewardInPlaceOfPickup();
 void func_801191B0(u8 *a)
 {
     u8 *cam = g_CameraState_u8Array;
@@ -7431,7 +7443,7 @@ void func_801191B0(u8 *a)
 
     switch (s = a[6]) {
     case 0:
-        func_80119E68(a, 2);
+        f_SpawnRewardInPlaceOfPickup(a, 2);
         S16_AT(a, 0x42) = 6;
         f_StartCameraTransformInterpolation(cam, D_80129DF4, 0x1E);
         a[6]++;
@@ -7526,7 +7538,7 @@ void func_80119390(Actor *actor) {
 
 extern u8 D_80129E00[];
 extern u8 D_80129E0C[];
-s32 func_80119E68();
+s32 f_SpawnRewardInPlaceOfPickup();
 void func_80119510(u8 *a)
 {
     u8 *cam = g_CameraState_u8Array;
@@ -7535,7 +7547,7 @@ void func_80119510(u8 *a)
     switch (a[6]) {
     case 0:
         S16_AT(a, 0x60) = 0x48;
-        func_80119E68(a, 2);
+        f_SpawnRewardInPlaceOfPickup(a, 2);
         S16_AT(a, 0x42) = 6;
         f_StartCameraTransformInterpolation(cam, D_80129E0C, 0x1E);
         a[6]++;
@@ -7818,14 +7830,15 @@ s32 func_80119DEC(Actor *actor) {
     return 0;
 }
 
-u8 *func_8011C94C(Actor *arg0, s8 arg1);
-s32 func_80119E68(Actor *actor, s32 k, Actor *other) {
+u8 *f_SpawnCharlesActor(Actor *arg0, s8 arg1);
+/* Puts a new reward actor of kind k where the spawned pickup is. */
+s32 f_SpawnRewardInPlaceOfPickup(Actor *actor, s32 k, Actor *other) {
     u8 *t = g_SpawnedPickup_u8Ptr;
     u8 *g;
 
     switch (k) {
     case 0:
-        other = func_8011C94C(actor, 0);
+        other = f_SpawnCharlesActor(actor, 0);
         break;
     case 1:
         other = f_SpawnLinkedRewardPickupActor(actor, actor->unk60);
@@ -8211,7 +8224,7 @@ void f_UpdateClayPotAndSpatulaPropActor(Actor *actor) {
 }
 
 void f_UpdateClayPotAndSpatulaPropActor();
-s32 func_8011AAC0(u8 *a) {
+s32 f_SpawnClayPotAndSpatulaPropActor(u8 *a) {
     u8 t;
     Actor *p = f_AllocateActor(0, 129, 4, 36);
 
@@ -8245,7 +8258,8 @@ void func_8011AB34(Actor *actor) {
     }
 }
 
-void func_8011ABC8(Actor *actor) {
+/* Gives the actor its one-part model, turned by a fixed angle. */
+void f_InitializeStaticModelActor2(Actor *actor) {
     if (f_InitializeSinglePartActorModel(actor, 0xC, 0x33) == 0) {
         actor->flags = 2;
         actor->rotX = 0;
@@ -9140,7 +9154,7 @@ s32 func_8011C810(u8 *a) {
 }
 
 void f_UpdateCharlesActor();
-u8 *func_8011C94C(Actor *actor, s8 arg1) {
+u8 *f_SpawnCharlesActor(Actor *actor, s8 arg1) {
     void *temp_v0;
 
     temp_v0 = f_AllocateActorRecordByType(3, 9, 0);
@@ -10872,7 +10886,7 @@ void func_8011F9B4(u8 *a) {
 }
 
 void f_UpdateTabbyHouseResidentActor();
-void *func_8011FFFC(void) {
+void *f_SpawnTabbyHouseResidentActor(void) {
     void *temp_v0;
 
     temp_v0 = f_AllocateActorRecordByType(3, 9, 0);
@@ -10882,7 +10896,7 @@ void *func_8011FFFC(void) {
     S16_AT(temp_v0, 0x2E) = 0x38A4;
     S16_AT(temp_v0, 0x32) = -0xD0C;
     S16_AT(temp_v0, 0x36) = 0x2D8A;
-    S32_AT(temp_v0, 0x14) = func_801150EC(temp_v0);
+    S32_AT(temp_v0, 0x14) = f_SpawnCoalMiningTownScenePropActorTypeC(temp_v0);
     return temp_v0;
 }
 
@@ -11359,7 +11373,7 @@ extern u8 D_8012BD74;
 extern u8 D_8012BDC4;
 extern u8 D_8012BE74;
 void func_8011B8AC(Actor *arg0, s8 arg1);
-void *func_8011FFFC(void);
+void *f_SpawnTabbyHouseResidentActor(void);
 static inline void func_80120F70_aim(Actor *actor, Tomba *tomba, s32 z, s32 x) {
     Actor *o = g_CurrentScriptActor_s8Array;
 
@@ -11397,7 +11411,7 @@ void f_RunGranTrolleyRailRepairCutscene(Actor *actor) {
                 actor->scriptStatus = 2;
                 break;
             case 2:
-                actor->unk14 = ((u8 *(*)(u8 *))func_8011FFFC)(actor);
+                actor->unk14 = ((u8 *(*)(u8 *))f_SpawnTabbyHouseResidentActor)(actor);
                 f_LoadActorScript(actor, &D_8012BD54);
                 actor->scriptStatus = 2;
                 break;
@@ -11882,8 +11896,8 @@ void func_80121DA4(u8 *a) {
 }
 
 extern u8 D_800BFA1E;
-void func_801221EC(Actor *arg0);
-void func_80122264(Actor *arg0);
+void f_PlaySequenceCueSound(Actor *arg0);
+void f_PlaySequenceCueSound2(Actor *arg0);
 void func_80121ED8(Actor *actor) {
     if (actor->scriptFlags == 0xFF) {
         switch (actor->behaviour) {
@@ -11917,12 +11931,12 @@ void func_80121ED8(Actor *actor) {
     switch (actor->behaviour) {
     case 0:
         if (actor->step == 0) {
-            func_801221EC(actor);
+            f_PlaySequenceCueSound(actor);
         }
         break;
     case 2:
         if (actor->step == 1) {
-            func_80122264(actor);
+            f_PlaySequenceCueSound2(actor);
         }
         break;
     }
@@ -11984,7 +11998,8 @@ s32 func_801221A8(void) {
     return 0;
 }
 
-void func_801221EC(Actor *actor) {
+/* Plays a sound each time the animation raises its cue. */
+void f_PlaySequenceCueSound(Actor *actor) {
     if (actor->timer != 0) {
         if (U16_AT(actor->sequence, 4) != 0) {
             f_PlaySoundEffect(0xA, -3, 0);
@@ -11995,7 +12010,8 @@ void func_801221EC(Actor *actor) {
     }
 }
 
-void func_80122264(Actor *actor) {
+/* Plays a sound each time the animation raises its cue. */
+void f_PlaySequenceCueSound2(Actor *actor) {
     if (actor->timer != 0) {
         if (U16_AT(actor->sequence, 2) != 0) {
             f_PlaySoundEffect(0x33, 0xC, 0);
@@ -12864,7 +12880,8 @@ extern Cam80123E1C g_Camera_Cam_2;
 extern s32 D_800A3F90;
 extern s32 D_800A3F94;
 void f_CollectMeshCellsInTriangle(u8 *a, s32 *p0, s32 *p1, s32 *p2);
-void func_80123E1C(u8 *a) {
+/* Builds the camera's view triangle on the ground and lists the mesh cells inside it. */
+void f_CollectVisibleMeshCells(u8 *a) {
     s32 p[6];
     s32 ang;
     s32 s;
@@ -12973,7 +12990,8 @@ void f_CollectMeshCellsInTriangle(u8 *a, s32 *p0, s32 *p1, s32 *p2) {
 }
 
 extern u16 *g_FileTableEntry8;
-void func_80124678(u8 *a)
+/* Reads the size of the area's mesh grid from its header. */
+void f_InitializeMeshCellGrid(u8 *a)
 {
     u16 *p = g_FileTableEntry8;
     u16 t;
@@ -13819,7 +13837,8 @@ s32 f_ResolveMeshWallCollisions(s32 *pos, s16 *off)
 }
 
 extern u16 g_GroundFlags;
-s32 func_80125C5C(s32 *pos, s16 *off, s16 mode)
+/* Finds the mesh triangle under a point: g_GroundHeight, g_GroundFlags. */
+s32 f_FindMeshGroundHeight(s32 *pos, s16 *off, s16 mode)
 {
     s32 *v = D_1F8001C8;
     ColTable *t;

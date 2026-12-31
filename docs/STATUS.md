@@ -3,6 +3,19 @@
 Update this file whenever something lands or a task is decided. Newest first.
 The step-by-step plan is docs/ROADMAP.md (tick its boxes as steps land).
 
+## 2026-12-31 (5): 388 more functions named (batch 2 of the `func_` names)
+
+- 2865 of 6122 functions are still `func_`, 6032 mentions in src/. 296 of the new names got a short comment.
+- MAIN calls the routines of the current area through tables indexed by area (0x8009D1D4 contacts, 0x8009D22C support actor,
+  0x800A4AF8 / 0x800A4B50 enter / leave interior, 0x800A4AA0 camera) and through `switch (g_GameState.area)`: their targets are now
+  `f_RunAreaActorContacts`, `f_FindTombaSupportActor`, `f_EnterWeaponlessInterior`, `f_LeaveWeaponlessInterior`, `f_UpdateAreaCamera`,
+  `f_DrawAreaEnvironment`, `f_CollectVisibleMeshCells`... in every overlay (the ones named before keep their name).
+- `f_SpawnX` = allocates the actor that `f_UpdateX` runs (`TypeN`: the subtype it sets, in hex); `f_InitializeX` = called only from state 0
+  of `f_UpdateX`.
+- What is left is mostly single use: one character's states and helpers, and Tomba's states in MAIN. Each needs its own reading.
+- samecode "same code", full build 29 / 29; port: attract 6000 frames and warps into 11 areas (a00-a04 a06 a07 a0d a0f a0k a0l) with
+  identical frames and positions. EU, wasm and Android not built.
+
 ## 2026-12-31 (4): 513 more functions named (batch 1 of the `func_` names, most used first)
 
 - 3253 of 6122 functions are still `func_` (3766 before), 6963 mentions of them in src/ (8777 before). New names come only

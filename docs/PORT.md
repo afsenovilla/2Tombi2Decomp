@@ -27,9 +27,9 @@ build/port/tomba2 --frames 10600 --dump-frames DIR --dump-every 50 --pad-script 
 
 What stage 2 changed (each item with its headless check):
 
-- **The attract-demo-2 crash (frame 5637) is fixed**: MAIN's C `func_800633B0(a)` dispatches to the resident area
-  overlay (`func_8010ACB8(a)` in A01, ...) and those read `$a1`, the second argument func_800633B0's own callers
-  passed (`((s32 (*)(u8 *, s32))func_800633B0)(a, 0)`). gen_t2.py took arities only from MAIN's asm, so the call
+- **The attract-demo-2 crash (frame 5637) is fixed**: MAIN's C `f_UpdateTombaAreaClingAttachment(a)` dispatches to the resident area
+  overlay (`func_8010ACB8(a)` in A01, ...) and those read `$a1`, the second argument f_UpdateTombaAreaClingAttachment's own callers
+  passed (`((s32 (*)(u8 *, s32))f_UpdateTombaAreaClingAttachment)(a, 0)`). gen_t2.py took arities only from MAIN's asm, so the call
   was not forwarded and A01 read garbage, spawned an actor on a non-model bank and crashed 1600 frames later.
   Arities now also come from every other program's asm (the highest of all copies of a name): 46 calls forwarded
   (was 28). Attract mode runs 20000 frames without a crash.
@@ -484,7 +484,7 @@ build/port/tomba2 --frames 2760 --trace-pos 10 --demo-takeover 2550 \
   jumped onto it at x 9347 z 5427 and climbed (y -1839 at frame 2720). `--no-ovl-native` crashed at 2626 (SIGSEGV in
   native code). A bisection of `--interp-range LO-80200000` (LO from 0x80010000 to 0x80100000, 4 runs at a time,
   about 20 s each) ended at `func_80058918` (Tomba's state machine); its RAM against the interpreted run differed
-  first at frame 2605 in the player's sub-state (+6: 0 native, 1 retail) in state 21, `func_80065374(a)`: MAIN's
+  first at frame 2605 in the player's sub-state (+6: 0 native, 1 retail) in state 21, `f_UpdateTombaAreaVerticalClimb(a)`: MAIN's
   dispatcher to the area's climb code, `func_8010AECC()` in A00, which A00's symbols name
   `f_UpdateA00TombaVerticalClimb` and which reads the player in `$a0`. gen_t2.py found no arity for the name
   `func_8010AECC` (no program has a function by that name), so the call was not forwarded and A00's code read a

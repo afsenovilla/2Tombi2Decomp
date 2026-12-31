@@ -181,7 +181,8 @@ void func_801095B8(void)
 }
 
 extern u8 g_Tomba[];
-void func_80109708(void)
+/* The contact tests of this area: Tomba and the actor lists against each other. */
+void f_RunAreaActorContacts(void)
 {
     Tomba *pl = g_Tomba;
     f_PrepareTombaCollisionFrame(pl);
@@ -209,7 +210,8 @@ extern s32 D_1F800184;
 extern u16 D_1F800210;
 extern u8 g_ActorListBPreviousCount;
 extern s32 D_1F800080;
-s32 func_80109790(void)
+/* Looks for an actor that Tomba can hold on to or stand on. */
+s32 f_FindTombaSupportActor(void)
 {
     for (g_ActorLoopCount_u8 = g_ActorListBPreviousCount; g_ActorLoopCount_u8 != 0; g_ActorLoopCount_u8--) {
     }

@@ -878,6 +878,8 @@ struct-member form of a cast access, regswap `member` toggles every one)
 - Functions without a name: `python3 -I tools/unnamed.py --copies` (copies of a named function: same name, without words of the
   other area; unique within a program and never a name of MAIN's), then `tools/unnamed.py --body 600` (families, most used
   first). After renaming, look for the old `func_` names in port/ and docs/PORT.md.
+- Safe names without reading much: the target of a MAIN area table or `switch (g_GameState.area)` (named after the dispatcher),
+  the allocator of an actor whose callback has a name (`f_SpawnX` for `f_UpdateX`), the state 0 helper of one actor (`f_InitializeX`).
 - A global shared by programs is named once in `config/global_names.ld`; the same address with another C type is an alias
   `g_Name_s16`, `g_Name_u8Ptr`. MAIN's functions are renamed in config/symbol_addrs_main.txt only: build.py hands their
   names to every overlay and sync_src.py renames the references. boot is a separate executable and shares nothing.

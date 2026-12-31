@@ -1,0 +1,4 @@
+
+f_PollMemoryCardPort = 0x8018A1E8; // type:func
+f_ReadSelectedSaveBlock = 0x8018B020; // type:func
+f_ReadSelectedSaveBlock2 = 0x8018B660; // type:func

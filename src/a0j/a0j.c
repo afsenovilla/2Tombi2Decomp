@@ -98,7 +98,8 @@ void f_SnapListCActorsOntoCylinders(void)
 extern s16 g_ActorListACount_s16;
 extern s16 g_ActorListBCount_s16;
 extern u8 **g_ActorListB;
-void func_8010945C(void)
+/* Tests the list A actors against the list B actors. */
+void f_ResolveListAListBContacts(void)
 {
     u8 **q;
     u8 **p;
@@ -129,7 +130,8 @@ void func_8010945C(void)
 }
 
 extern u8 *g_ActiveWorldActors;
-void func_801095A0(void)
+/* Tests every active world actor against the list B actors. */
+void f_ResolveActiveActorListBContacts(void)
 {
     Actor *a;
     u8 **p;
@@ -283,9 +285,9 @@ void f_DispatchGoldenTowerTombaContacts(void)
     }
     f_ResolveFlag40ActorClass5Contacts();
     inl_8010A034();
-    func_801095A0();
+    f_ResolveActiveActorListBContacts();
     f_SnapListCActorsOntoCylinders();
-    func_8010945C();
+    f_ResolveListAListBContacts();
     inl_80109D28(tomba);
 }
 
@@ -417,7 +419,8 @@ void f_ResolveActiveActorListAContacts(void)
     }
 }
 
-s32 func_80109F40(void) {
+/* Looks for an actor that Tomba can hold on to or stand on. */
+s32 f_FindTombaSupportActor(void) {
     return *(s32 *)0x1F800080;
 }
 
@@ -1252,7 +1255,8 @@ void f_CollectMeshCellsInTriangle(u8 *g, T2Pt16 *p0, T2Pt16 *p1, T2Pt16 *p2)
     }
 }
 
-void func_8010B960(u8 *a)
+/* Reads the size of the area's mesh grid from its header. */
+void f_InitializeMeshCellGrid(u8 *a)
 {
     u16 *p = g_FileTableEntry8;
     u16 t;
@@ -1287,7 +1291,7 @@ s32 f_GrantGoldenPowderRewardSequence(u8 *a)
         t = --S16_AT(a, 0x40);
         if (t == -1) {
             f_AddItemWithMessage(0x58, 1);
-            func_8004B2E8();
+            f_SpawnEffect1FAtTomba();
             return 1;
         }
         if (t & 1) {
@@ -1511,7 +1515,7 @@ void f_UpdateGoldenTowerPigElderActor(u8 *a)
 }
 
 #undef TALK
-s32 func_8010C1D4(Actor *actor)
+s32 f_SpawnGoldenPowderPresentationActorType2(Actor *actor)
 {
     Actor *r = f_AllocateActor(actor, 0, 3, 0x10);
 
@@ -1561,7 +1565,8 @@ s32 func_8010C23C(u8 *a)
     }
 }
 
-s32 func_8010C320(Actor *actor)
+/* When Tomba talks to the actor: runs its dialogue script once. Returns 1 when it ends. */
+s32 f_RunActorDialogueOnTalk(Actor *actor)
 {
     switch (actor->step) {
     case 0:
@@ -1585,7 +1590,8 @@ s32 func_8010C320(Actor *actor)
     return 0;
 }
 
-s32 func_8010C3D4(Actor *actor)
+/* When Tomba talks to the actor: runs its dialogue script once. Returns 1 when it ends. */
+s32 f_RunActorDialogueOnTalk2(Actor *actor)
 {
     switch (actor->step) {
     case 0:
@@ -1609,7 +1615,8 @@ s32 func_8010C3D4(Actor *actor)
     return 0;
 }
 
-s32 func_8010C488(Actor *actor)
+/* When Tomba talks to the actor: runs its dialogue script once. Returns 1 when it ends. */
+s32 f_RunActorDialogueOnTalk3(Actor *actor)
 {
     switch (actor->step) {
     case 0:
@@ -1633,7 +1640,8 @@ s32 func_8010C488(Actor *actor)
     return 0;
 }
 
-s32 func_8010C53C(Actor *actor)
+/* When Tomba talks to the actor: runs its dialogue script once. Returns 1 when it ends. */
+s32 f_RunActorDialogueOnTalk4(Actor *actor)
 {
     switch (actor->step) {
     case 0:
@@ -1791,7 +1799,7 @@ s32 f_ShowTimedMovementHint(u8 *a, s16 id)
     }
 }
 
-/* func_8010CDCC, inlined */
+/* f_SpawnGoldenPowderPresentationActorType1, inlined */
 static inline void inl_8010CDCC(Actor *actor)
 {
     Actor *r;
@@ -1809,7 +1817,7 @@ static inline void inl_8010CDCC(Actor *actor)
         r->z = actor->z;
     }
 }
-/* func_8010CE8C, inlined */
+/* f_InitializeTimedSpriteActor, inlined */
 static inline void inl_8010CE8C(Actor *actor)
 {
     actor->resource = g_FileTableEntry10;
@@ -1821,7 +1829,7 @@ static inline void inl_8010CE8C(Actor *actor)
     actor->unk47 = 0;
     actor->partFrame = 0xC0;
 }
-/* func_8010CF3C, inlined */
+/* f_InitializeTimedSpriteActor2, inlined */
 static inline void inl_8010CF3C(Actor *actor)
 {
     actor->resource = g_FileTableEntry10;
@@ -1942,7 +1950,7 @@ void f_UpdateGoldenPowderPresentationActor(Actor *actor)
     }
 }
 
-void func_8010CDCC(Actor *actor)
+void f_SpawnGoldenPowderPresentationActorType1(Actor *actor)
 {
     Actor *r;
 
@@ -1964,7 +1972,8 @@ void func_8010CE6C(void) {
     f_TestAndQueueActorForRender();
 }
 
-void func_8010CE8C(Actor *actor)
+/* Sets the actor up as a sprite with a timed frame sequence. */
+void f_InitializeTimedSpriteActor(Actor *actor)
 {
     actor->resource = g_FileTableEntry10;
     f_StartActorTimedFrameSequence(actor, D_8010D8AC, 5);
@@ -1987,7 +1996,8 @@ void func_8010CEEC(void *arg0) {
     f_AdvanceActorTimedFrameSequence(arg0);
 }
 
-void func_8010CF3C(Actor *actor)
+/* Sets the actor up as a sprite with a timed frame sequence. */
+void f_InitializeTimedSpriteActor2(Actor *actor)
 {
     actor->resource = g_FileTableEntry10;
     f_StartActorTimedFrameSequence(actor, D_8010D8AC, 6);

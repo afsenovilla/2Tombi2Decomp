@@ -492,3 +492,4 @@ g_FishermensTownPlacementTablesByScene = 0x80148064; // ghidra
 g_A00IndexedPersistentPickupDefinitions_Area00 = 0x801485BC; // ghidra
 g_A00AquaticPlantIndexedPickupMap = 0x8014A6D8; // ghidra
 f_UpdateTilemapLayerScroll = 0x8011534C; // type:func
+f_InitializeMeshCellGrid = 0x8013FB4C; // type:func

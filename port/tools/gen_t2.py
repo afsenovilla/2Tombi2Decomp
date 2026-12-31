@@ -758,7 +758,7 @@ _ALL_BY_ADDR = []
 
 def all_arity_by_addr():
     """{address: max asm arity} over the functions of every program (an overlay function MAIN calls by its address
-    name while the overlay names it otherwise: func_80065374 dispatches to `func_8010AECC()`, A00's
+    name while the overlay names it otherwise: f_UpdateTombaAreaVerticalClimb dispatches to `func_8010AECC()`, A00's
     f_UpdateA00TombaVerticalClimb(a), with the player still in $a0)."""
     if not _ALL_BY_ADDR:
         out = {}
@@ -970,7 +970,7 @@ def sources(outdir, progs):
             for k, v in prefix.items():
                 if k in arity:
                     arity[v] = arity[k]
-            # functions of other programs (the overlays MAIN dispatches to: func_800633B0 calls A01's
+            # functions of other programs (the overlays MAIN dispatches to: f_UpdateTombaAreaClingAttachment calls A01's
             # func_8010ACB8(a) with its own second argument still in $a1): the highest arity of any copy
             for nm, k in other_arities(prog).items():
                 if nm not in arity:
@@ -983,7 +983,7 @@ def sources(outdir, progs):
                     if a < OVL_BASE and nm not in arity and a in by_addr:
                         arity[nm] = by_addr[a]
             # any other `func_XXXXXXXX` name: the arity of every program's function at that address (MAIN's
-            # func_80065374 calls func_8010AECC(), which A00 names f_UpdateA00TombaVerticalClimb and which reads
+            # f_UpdateTombaAreaVerticalClimb calls func_8010AECC(), which A00 names f_UpdateA00TombaVerticalClimb and which reads
             # $a0: the net climb in A00 stuck without it)
             by_any = all_arity_by_addr()
             for nm in set(re.findall(r"\bfunc_([0-9A-Fa-f]{8})\b", pre)):
