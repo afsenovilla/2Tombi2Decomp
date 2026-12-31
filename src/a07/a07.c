@@ -4867,7 +4867,68 @@ void func_8011490C(u8 *a) {
     }
 }
 
-INCLUDE_ASM("asm/a07/nonmatchings/a07", func_80114ADC);
+typedef struct { s16 x, y, z, p; } SV_ee19;
+#define gte_ldv0(r0) __asm__ volatile("lwc2	$0, 0( %0 );" "lwc2	$1, 4( %0 )" : : "r"(r0))
+#define gte_dq() __asm__ volatile("addiu	$10, $0, 6;" "ctc2	$10, $27;" "addiu	$10, $0, 0;" "ctc2	$10, $28" : : : "$10")
+extern u8 D_800A1CD4[];
+extern u8 D_80132DD8[];
+extern s32 D_80132DD4;
+#define STEP seed = seed * 5 + 1
+
+void func_80114ADC(u8 *a)
+{
+    SV_ee19 pad;
+    SV_ee19 o;
+    SV_ee19 v;
+    s32 seed;
+    s32 i;
+    s32 rad, ang, dy, c1, c2, fog, k, sc, t1, t2, rr;
+    SV_ee19 *po;
+    s32 *p84, *p88, *p90;
+    u8 *a_p = a;
+    u8 *pt;
+    seed = W_d1fb(a_p, 0x54);
+    gte_dq();
+    p84 = &D_1F800084;
+    p90 = &D_1F800090_3460;
+    p88 = &D_1F800088;
+    i = 0;
+    pt = D_80132DD8;
+    po = &o;
+    for (; i < 0x16; i++) {
+        rad = seed & 0x1F;
+        STEP;
+        dy = -(seed & 0x3F);
+        STEP;
+        ang = seed;
+        STEP;
+        t1 = seed & 0xFF;
+        STEP;
+        t2 = seed & 0xFF;
+        STEP;
+        sc = W_d1fb(a_p, 0x50);
+        v.x = U_d0c0(a_p, 0x2C);
+        v.y = U_d0c0(a_p, 0x2E);
+        v.z = U_d0c0(a_p, 0x30);
+        rr = (rad + 8) * sc;
+        fog = seed & 0x7FF;
+        STEP;
+        c1 = t1 + 0x80;
+        c2 = t2 + 0x80;
+        o.x = v.x + ((func_80083F50(ang) * rr) >> 12);
+        o.z = v.z + ((func_80083E80(ang) * rr) >> 12);
+        o.y = v.y + (dy + sc * 2) * sc;
+        func_800318A0(po, D_800A1CD4, a_p + 0x48);
+        gte_ldv0(po);
+        if (func_800317CC(H(a_p, 0x32)) == 0) {
+            k = *p84;
+            *p90 = fog;
+            *p88 = (k * c2) >> 8;
+            *p84 = (k * c1) >> 8;
+            func_80027A4C(pt, D_80132DD4);
+        }
+    }
+}
 
 #define W_211f(p, o) (*(u32 *)((u8 *)(p) + (o)))
 typedef struct { u8 v[6][4]; } Tab64;
