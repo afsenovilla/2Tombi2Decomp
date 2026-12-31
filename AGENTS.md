@@ -875,6 +875,9 @@ struct-member form of a cast access, regswap `member` toggles every one)
 - An imported name is a claim about an address: compare it with docs/ghidra_comments.tsv (same name at another address = wrong
   place) and with the code (an `Update...Actor` with no `switch (actor->state)` is suspect). Eleven were wrong (STATUS
   2026-12-31 (3)); corrected lines in config/symbol_addrs_*.txt carry no `t2e` tag, so import_names.py leaves them alone.
+- Functions without a name: `python3 -I tools/unnamed.py --copies` (copies of a named function: same name, without words of the
+  other area; unique within a program and never a name of MAIN's), then `tools/unnamed.py --body 600` (families, most used
+  first). After renaming, look for the old `func_` names in port/ and docs/PORT.md.
 - A global shared by programs is named once in `config/global_names.ld`; the same address with another C type is an alias
   `g_Name_s16`, `g_Name_u8Ptr`. MAIN's functions are renamed in config/symbol_addrs_main.txt only: build.py hands their
   names to every overlay and sync_src.py renames the references. boot is a separate executable and shares nothing.

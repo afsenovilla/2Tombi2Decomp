@@ -5471,7 +5471,8 @@ void f_ResolveA00ActiveActorCollisionCandidates(void) {
     }
 }
 
-void func_8011534C(u8 *a)
+/* Reads the backdrop layer header, then scrolls the layer with the camera. */
+void f_UpdateTilemapLayerScroll(u8 *a)
 {
     s32 pad;
     u8 *p = g_FileTableEntry11;

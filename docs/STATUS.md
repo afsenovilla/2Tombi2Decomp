@@ -3,6 +3,22 @@
 Update this file whenever something lands or a task is decided. Newest first.
 The step-by-step plan is docs/ROADMAP.md (tick its boxes as steps land).
 
+## 2026-12-31 (4): 513 more functions named (batch 1 of the `func_` names, most used first)
+
+- 3253 of 6122 functions are still `func_` (3766 before), 6963 mentions of them in src/ (8777 before). New names come only
+  from the code: copies of functions that had a name (the words of the other area dropped), then the most used
+  functions and families, read one by one. 275 of the definitions got a short comment.
+- Same name in several overlays = same code. A second identical copy inside one overlay ends in 2 or 3
+  (`f_UpdateEvilPigBattleCameraTracking2`). "FreeRoam" = the areas a02 / a07 / a0k, where Tomba walks in every direction.
+- `tools/unnamed.py`: unnamed copies of named functions (`--copies`), unnamed families by use (`--body N` shows the C).
+  Most of the 51 copies it still lists were left on purpose (NPC-specific models, short adapters whose callees differ).
+- To review when the new Tomba2Edit is out: its names against these (check the code and docs/ghidra_comments.tsv).
+- Port: gen_t2.py matched MAIN's calls of overlay addresses (`func_8010B960()`) by name first, so a function named in one
+  overlay could be hidden by another overlay's `func_`; it now takes the highest arity at the address. a00
+  `f_UpdateWindItUpBridgeSequence` runs interpreted since pass 1 (`actor->linked->sequence` does not compile on the host).
+- samecode "same code", full build 29 / 29; port: attract 6000 frames and warps into 11 areas (a00 a02 a05 a07 a08 a0a a0b a0c
+  a0e a0i a0j) with identical frames and positions. EU, wasm and Android not built.
+
 ## 2026-12-31 (3): 11 wrong function names corrected (reported by an outside reviewer)
 
 - The Tomba2Edit import had put ten names on the last helper functions of an overlay instead of on the actor routine they

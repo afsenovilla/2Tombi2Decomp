@@ -827,7 +827,7 @@ void f_DispatchCircusActorContacts(Tomba *tomba)
                 f_TestAndMarkTombaActorCylinderOverlap(tomba, b);
                 break;
             case 31:
-                func_80023764(tomba, b);
+                f_MarkActorOnTombaRadialContact(tomba, b);
                 break;
             case 74:
                 func_8010AFFC(tomba, b);
@@ -952,7 +952,7 @@ void f_DispatchCircusSupportContacts(Actor *actor)
             switch (p->variant) {
             case 0xE ... 0xF:
             case 0x32:
-                func_800241FC(actor, p);
+                f_ResolveActorPairContactMode0(actor, p);
                 break;
             case 0x4A:
                 func_8010B1E0(actor, p);
@@ -979,10 +979,10 @@ void f_DispatchCircusSupportContacts(Actor *actor)
                     if (actor->variant != 5) {
                         f_SnapActorOntoCylinderTop(actor, p);
                     } else {
-                        func_800241FC(actor, p);
+                        f_ResolveActorPairContactMode0(actor, p);
                     }
                 } else if (p->variant == 0x54) {
-                    func_800241FC(actor, p);
+                    f_ResolveActorPairContactMode0(actor, p);
                 }
             }
         }
@@ -1227,7 +1227,8 @@ void func_8010D0B4(Tomba *tomba) {
 typedef struct { u16 acc, inc, max, dec; } SpeedTbl;
 extern SpeedTbl D_800A455C[];
 extern SpeedTbl D_800A4574;
-void func_8010D49C(Tomba *tomba)
+/* Speeds Tomba up or down by the pants worn and turns Tomba towards the direction pressed. */
+void f_UpdateFreeRoamMovementSpeed(Tomba *tomba)
 {
     SpeedTbl *t;
     u32 acc;
@@ -1299,7 +1300,7 @@ void func_8010D49C(Tomba *tomba)
 }
 
 typedef struct { s16 pad; s16 x; s16 pad2; s16 y; s16 pad3; s16 z; } PosV;
-void func_8010D6A8(u8 *a)
+void f_UpdateTombaFootstepEffects(u8 *a)
 {
     PosV v;
     PosV w;
@@ -1427,7 +1428,8 @@ s32 func_8010D84C(Tomba *tomba)
 
 extern AreaPadAnalog g_ControllerTypeId;
 extern u16 g_ButtonsHeld;
-void func_8010DAB4(Tomba *tomba) {
+/* Direction pressed, for areas with free movement: the stick, or eight directions of the d-pad (0x80 = none). */
+void f_ReadFreeRoamDirectionInput(Tomba *tomba) {
     AreaPadAnalog *p = &g_ControllerTypeId;
     u8 m;
 
@@ -1473,7 +1475,7 @@ void func_8010DAB4(Tomba *tomba) {
     tomba->unk14B = 3;
 }
 
-void func_8010DC3C(Actor *actor)
+void f_UpdateFreeRoamWeaponActor(Actor *actor)
 {
     u8 *t = (u8 *)&actor->unk60;
     Tomba *tomba = g_Tomba;
@@ -1528,7 +1530,7 @@ void func_8010DC3C(Actor *actor)
         actor->state++;
         break;
     case 3:
-        func_8007AB44(actor);
+        f_FreeWorldActor(actor);
         break;
     }
 }
@@ -1584,7 +1586,8 @@ extern u16 g_GroundFlags;
 extern s16 g_ScratchVectorA[];
 extern T8010DF90 D_80131C70[];
 extern T8010DF90 D_80131C58[];
-u8 func_8010DF90(Tomba *tomba) {
+/* Finds the ground under Tomba in areas with free movement: below the body first, then ahead and behind. */
+u8 f_ResolveFreeRoamTombaGround(Tomba *tomba) {
     s16 *v;
     u8 *pos;
     s16 r;
@@ -1604,19 +1607,19 @@ u8 func_8010DF90(Tomba *tomba) {
         v[0] = 0;
         v[1] = S16_AT(tomba, 0x62);
         v[2] = 0;
-        tomba->onGround = func_8012F1BC(pos, v, 1);
+        tomba->onGround = f_FindMeshGroundHeight(pos, v, 1);
         if (tomba->onGround == 0) {
             z = (-rsin(tomba->rotY) * r) >> 12;
             x = (rcos(tomba->rotY) * r) >> 12;
             v[0] = x;
             v[1] = S16_AT(tomba, 0x62);
             v[2] = z;
-            tomba->onGround = func_8012F1BC(pos, v, 1);
+            tomba->onGround = f_FindMeshGroundHeight(pos, v, 1);
             if (tomba->onGround == 0) {
                 v[0] = -x;
                 v[1] = S16_AT(tomba, 0x62);
                 v[2] = -z;
-                tomba->onGround = func_8012F1BC(pos, v, 1);
+                tomba->onGround = f_FindMeshGroundHeight(pos, v, 1);
                 if (tomba->onGround == 0) {
                     g_WaterHeight = g_GroundHeight;
                     goto end;
@@ -1668,7 +1671,7 @@ end:
 extern u8 g_TombaCutsceneControl;
 static inline void fall_step(Tomba *tomba)
 {
-    func_8010DF90(tomba);
+    f_ResolveFreeRoamTombaGround(tomba);
     if (tomba->onGround != 0) {
         if (tomba->unk50 > 0x1400) {
             f_PlaySoundEffect(3, 0, 0);
@@ -1759,13 +1762,13 @@ void func_8010E448(u8 *a) {
         if ((u32)(a[0x29] - 2) >= 2) {
             g_ScratchVectorA_AreaSVec.y = U16_AT(a, 0x62);
             g_ScratchVectorA_AreaSVec.z = 0;
-            func_8012EE08(a + 0x2C, &g_ScratchVectorA_AreaSVec, 0);
+            f_ResolveMeshWallCollisions(a + 0x2C, &g_ScratchVectorA_AreaSVec, 0);
         }
         f_AdvanceActorSkeletalAnimation(a);
         S16_AT(a, 0x32) += 0xA;
-        func_8010DF90(a);
+        f_ResolveFreeRoamTombaGround(a);
         if (a[0x29] != 0) {
-            func_8010D6A8(a);
+            f_UpdateTombaFootstepEffects(a);
             if (a[0x29] != 0) {
                 if (S16_AT(a, 0x50) > 0x1400) {
                     f_PlaySoundEffect(3, 0, 0);
@@ -1832,7 +1835,7 @@ void func_8010E728(Tomba *tomba)
         break;
     }
     f_AdvanceActorSkeletalAnimation(tomba);
-    func_8010DF90(tomba);
+    f_ResolveFreeRoamTombaGround(tomba);
     if (tomba->onGround != 0) {
         if (tomba->unk50 > 0x1400) {
             f_PlaySoundEffect(3, 0, 0);
@@ -2108,7 +2111,7 @@ void func_8010F08C(u8 *a)
         }
         break;
     }
-    func_8010DF90(a);
+    f_ResolveFreeRoamTombaGround(a);
     if (a[0x29] != 0) {
         if (*(s16 *)(a + 0x50) > 0x1400) {
             f_PlaySoundEffect(3, 0, 0);
@@ -2491,7 +2494,7 @@ void func_8010FC30(Tomba *tomba) {
     case 1:
     case 2:
     case 3:
-        func_8010DAB4(tomba);
+        f_ReadFreeRoamDirectionInput(tomba);
         func_8010D0B4(tomba);
         s = (rcos(tomba->rotY) * tomba->speed) >> 4;
         c = rsin(tomba->rotY) * tomba->speed;
@@ -2501,7 +2504,7 @@ void func_8010FC30(Tomba *tomba) {
         if ((u32)(tomba->onGround - 2) >= 2) {
             g_ScratchVectorA_AreaSVec.y = tomba->bodyHeight;
             g_ScratchVectorA_AreaSVec.z = 0;
-            func_8012EE08(POS(tomba), &g_ScratchVectorA_AreaSVec, 0);
+            f_ResolveMeshWallCollisions(POS(tomba), &g_ScratchVectorA_AreaSVec, 0);
         }
         if (!inl_8010FC30(tomba)) {
             if (tomba->facing & 0x80) {
@@ -2535,7 +2538,7 @@ void func_8010FC30(Tomba *tomba) {
         }
         break;
     }
-    func_8010DF90(tomba);
+    f_ResolveFreeRoamTombaGround(tomba);
     if (tomba->onGround != 0) {
         if (tomba->unk50 > 0x1400) {
             f_PlaySoundEffect(3, 0, 0);
@@ -2584,7 +2587,7 @@ void func_8010FF78(Tomba *tomba) {
         tomba->subStep = 0;
         tomba->step++;
     case 1:
-        func_8010DAB4(tomba);
+        f_ReadFreeRoamDirectionInput(tomba);
         func_8010D0B4(tomba);
         f_UpdateTombaGroundMovementAnimation(tomba, 0);
         s = (rcos(tomba->rotY) * tomba->speed) >> 4;
@@ -2595,7 +2598,7 @@ void func_8010FF78(Tomba *tomba) {
         if ((u32)(tomba->onGround - 2) >= 2) {
             g_ScratchVectorA_AreaSVec.y = tomba->bodyHeight;
             g_ScratchVectorA_AreaSVec.z = 0;
-            func_8012EE08(POS(tomba), &g_ScratchVectorA_AreaSVec, 0);
+            f_ResolveMeshWallCollisions(POS(tomba), &g_ScratchVectorA_AreaSVec, 0);
         }
         f_AdvanceActorSkeletalAnimation(tomba);
         if (!inl_8010FF78(tomba)) {
@@ -2619,8 +2622,8 @@ void func_8010FF78(Tomba *tomba) {
                 n[0x28] |= 0x80;
             }
         }
-        func_8010D6A8(tomba);
-        func_8010DF90(tomba);
+        f_UpdateTombaFootstepEffects(tomba);
+        f_ResolveFreeRoamTombaGround(tomba);
         if (tomba->onGround != 0) {
             if (tomba->unk50 > 0x1400) {
                 f_PlaySoundEffect(3, 0, 0);
@@ -2640,7 +2643,7 @@ void func_8010FF78(Tomba *tomba) {
     }
 }
 
-void func_8010DC3C();
+void f_UpdateFreeRoamWeaponActor();
 void func_80110258(u8 *a)
 {
     u8 *p;
@@ -2649,13 +2652,13 @@ void func_80110258(u8 *a)
     k = a[6];
     switch (k) {
     case 0:
-        p = func_8007AB20();
+        p = f_AllocateWorldActor();
         if (p != NULL) {
             *(s16 *)(p + 0x2E) = S16_AT(a, 0x2E);
             *(s16 *)(p + 0x32) = S16_AT(a, 0x32);
             *(s16 *)(p + 0x36) = S16_AT(a, 0x36);
             *(s16 *)(p + 0x56) = S16_AT(a, 0x56);
-            *(void **)(p + 0x1C) = func_8010DC3C;
+            *(void **)(p + 0x1C) = f_UpdateFreeRoamWeaponActor;
             p[2] = 7;
         }
         a[0x146] = 1;
@@ -2711,8 +2714,8 @@ void func_801103D8(u8 *a) {
     AreaSVec *v;
     switch (a[6]) {
     case 0:
-        func_8010DAB4(a);
-        func_8010D49C(a);
+        f_ReadFreeRoamDirectionInput(a);
+        f_UpdateFreeRoamMovementSpeed(a);
         if (S16_AT(a, 0x44) != 0) {
             if (b[3] == 0) {
                 S16_AT(PTR_AT(b, 0xC0), 0xC) += S16_AT(a, 0x44) >> 5;
@@ -2728,7 +2731,7 @@ void func_801103D8(u8 *a) {
         v->x = 0;
         v->y = S16_AT(b, 0x86) - S16_AT(b, 0x84);
         v->z = 0;
-        func_8012EE08(b + 0x2C, v, 1);
+        f_ResolveMeshWallCollisions(b + 0x2C, v, 1);
         dx = (rcos(S16_AT(b, 0x56) + 0x800) * (S16_AT(a, 0x80) + S16_AT(b, 0x80) - 0x1E)) >> 12;
         dz = (rsin(S16_AT(b, 0x56) + 0x800) * (S16_AT(a, 0x80) + S16_AT(b, 0x80) - 0x1E)) >> 12;
         S16_AT(a, 0x2E) = S16_AT(b, 0x2E) + dx;
@@ -2737,7 +2740,7 @@ void func_801103D8(u8 *a) {
         if ((u32)(a[0x29] - 2) >= 2) {
             v->y = U16_AT(a, 0x62);
             v->z = 0;
-            func_8012EE08(a + 0x2C, v, 0);
+            f_ResolveMeshWallCollisions(a + 0x2C, v, 0);
         }
         S16_AT(b, 0x2E) = S16_AT(a, 0x2E) - dx;
         S16_AT(b, 0x36) = S16_AT(a, 0x36) + dz;
@@ -2786,7 +2789,8 @@ void func_801103D8(u8 *a) {
 
 extern u8 D_1F80027A;
 extern u8 g_ItemUseState;
-void func_80110850(Tomba *tomba)
+/* Tomba uses an item in an area with free movement: message, animation, effect. */
+void f_UpdateFreeRoamItemUseAction(Tomba *tomba)
 {
     u8 s;
 
@@ -2848,7 +2852,7 @@ static inline s32 e3d8_probe(s32 *pos, u8 *a) {
     v[0] = 0;
     v[1] = S16_AT(a, 0x62);
     v[2] = 0;
-    return func_8012F1BC(pos, v, 0);
+    return f_FindMeshGroundHeight(pos, v, 0);
 }
 void func_80110A30(u8 *a) {
     s16 *v;
@@ -3027,7 +3031,7 @@ static inline s32 probe_10f8(s32 *pos, u8 *a) {
     v[0] = 0;
     v[1] = S16_AT(a, 0x62);
     v[2] = 0;
-    return func_8012F1BC(pos, v, 0);
+    return f_FindMeshGroundHeight(pos, v, 0);
 }
 void func_801110F8(u8 *a) {
     s16 dx, dz;
@@ -3301,7 +3305,7 @@ void f_UpdateCircusRestrictedTombaActionState(Tomba *tomba) {
         f_UpdateTombaEquipmentChangeAction(tomba);
         break;
     case 0x12:
-        func_80110850(tomba);
+        f_UpdateFreeRoamItemUseAction(tomba);
         if (g_ScriptedInteractionMode != 0) {
             tomba->flags = 3;
             tomba->state = 4;
@@ -3396,7 +3400,7 @@ void f_UpdateCircusTombaActionState(u8 *a) {
         f_UpdateTombaEquipmentChangeAction(a);
         return;
     case 0x12:
-        func_80110850(a);
+        f_UpdateFreeRoamItemUseAction(a);
         TAIL;
     case 0x38:
         func_8010E244(a);
@@ -3516,7 +3520,7 @@ void f_UpdateCircusTombaActionState(u8 *a) {
             if (g_GameState.area == 7) {
                 S16_AT(a, 0x32) += 0xA;
             }
-            if (((s32 (*)())func_8010DF90)(a) != 0) {
+            if (((s32 (*)())f_ResolveFreeRoamTombaGround)(a) != 0) {
                 a[6]++;
                 D_800E7EFE = 1;
             }
@@ -3531,7 +3535,8 @@ void f_UpdateCircusTombaActionState(u8 *a) {
 }
 
 extern u8 g_InteriorTransitionGate;
-void func_80112220(Tomba *tomba) {
+/* Tomba's update in areas with free movement; the pad is swapped for the script's during scenes. */
+void f_UpdateFreeRoamTombaPlayer(Tomba *tomba) {
     u16 held;
     u16 pad;
 
@@ -3551,7 +3556,7 @@ void func_80112220(Tomba *tomba) {
             }
         }
         f_UpdateCircusRestrictedTombaActionState(tomba);
-        func_800597AC(tomba);
+        f_UpdateTombaModelTransforms(tomba);
         g_ButtonsPressedThisFrame = held;
         g_ButtonsHeld = pad;
         break;
@@ -3573,7 +3578,7 @@ void func_80112220(Tomba *tomba) {
             g_ControllerTypeId.y = 0;
         }
         f_UpdateCircusTombaActionState(tomba);
-        func_800597AC(tomba);
+        f_UpdateTombaModelTransforms(tomba);
         g_ButtonsPressedThisFrame = held;
         g_ButtonsHeld = pad;
         break;
@@ -3608,13 +3613,13 @@ extern u8 g_AreaSection;
 extern s16 D_1F8001C6;
 extern s32 D_1F800184_s32_2;
 extern u8 *g_CurrentCooperativeWorker_s8Array;
-u8 *func_80115334(void);
+u8 *f_SpawnFreeRoamMovementHintController(void);
 u8 *f_SpawnLinkedActorShadow();
 void func_8010F954();
 void func_80112428(Tomba *tomba) {
     s32 n;
     u8 *t;
-    func_80115334();
+    f_SpawnFreeRoamMovementHintController();
     tomba->active = 1;
     S16_AT(tomba, 0x6A) = 0;
     n = g_AreaSection;
@@ -3717,7 +3722,7 @@ void func_80112508(void)
 
 extern u8 g_SceneState_u8Array[];
 extern u16 *D_80131D88_u16PtrArray[];
-extern void func_80113394();
+extern void f_SetCameraPositionAroundTomba();
 void func_80112770(void)
 {
     Tomba *tomba = g_Tomba;
@@ -3770,7 +3775,7 @@ void func_80112770(void)
     *(s32 *)(cam + 0x58) = 0;
     r = AS_U16(tomba->rotY);
     U16_AT(cam, 0x52) = r + 0x800;
-    func_80113394(cam, (r + 0x1000) & 0xFFF);
+    f_SetCameraPositionAroundTomba(cam, (r + 0x1000) & 0xFFF);
     f_SnapCameraPositionAndRebuildView(cam, POS(tomba));
 }
 
@@ -3814,7 +3819,8 @@ void func_801128BC(void)
     U16_AT(cam, 0x52) = r + 0x800;
 }
 
-s32 func_801129A8(s32 arg0, s32 arg1, s32 arg2) {
+/* Turns arg1 towards arg0 in steps that get shorter as the angles close up. */
+s32 f_StepAngleTowardEased(s32 arg0, s32 arg1, s32 arg2) {
     s32 var_v0;
     s16 temp_a0;
 
@@ -4088,7 +4094,8 @@ void func_80112DEC(u8 *a) {
     }
 }
 
-void func_80113394(u8 *a, s32 ang) {
+/* Puts the camera on a circle around Tomba at angle ang. */
+void f_SetCameraPositionAroundTomba(u8 *a, s32 ang) {
     Tomba *tomba = g_Tomba;
     u8 *sc;
     s16 r;
@@ -4102,7 +4109,7 @@ void func_80113394(u8 *a, s32 ang) {
     a[0x66] |= 1;
 }
 
-void func_80113470(u8 *t, s32 i)
+void f_ApplyInteriorPlacementTransform(u8 *t, s32 i)
 {
     u8 *p;
     u32 o;
@@ -4620,7 +4627,7 @@ void func_801140A0(void) {
     g_UiPrimitiveCursor_u8Ptr += 0xC;
 }
 
-void func_8012E2A0(void);
+void f_GrayOutAreaPalettesWhileTimeStopped(void);
 /* Top-level Circus Village scene controller: spawns outdoor/interior placement tables, prunes retired
  * children, updates animated VRAM tiles, initializes persistent pickups, and configures area audio. */
 void f_UpdateCircusSceneController(Actor *actor)
@@ -4632,7 +4639,7 @@ void f_UpdateCircusSceneController(Actor *actor)
         actor->state = 1;
         f_SpawnCircusSceneActorsFromPlacementTable(actor, 0);
         f_StreamCircusAnimatedVramTiles(0);
-        func_8012E2A0();
+        f_GrayOutAreaPalettesWhileTimeStopped();
         f_SpawnPersistentPickupPlacementTable(0x16, 0);
         g = g_SceneState;
         if (g[0xE] != 0 && g[0xF] == 0xC) {
@@ -4663,7 +4670,8 @@ typedef struct {
     u8 b[6][4];
 } FlickerTbl;
 extern FlickerTbl D_801094E8;
-void func_801143C0(u8 *a) {
+/* Short effect that flickers and then removes itself. */
+void f_UpdateFlickeringEffectActor(u8 *a) {
     FlickerTbl t = D_801094E8;
 
     switch (a[4]) {
@@ -5033,7 +5041,8 @@ void func_801150DC(Actor *actor)
 }
 
 extern u8 g_Tomba_active;
-void func_80115174(Actor *actor) {
+/* Shows or hides the movement hint actor while Tomba moves freely. */
+void f_UpdateFreeRoamMovementHintController(Actor *actor) {
     u8 *p;
     s32 s;
     s32 k;
@@ -5095,15 +5104,15 @@ void func_80115174(Actor *actor) {
     D_800BF840 = 0;
 }
 
-void func_80115174();
-u8 *func_80115334(void)
+void f_UpdateFreeRoamMovementHintController();
+u8 *f_SpawnFreeRoamMovementHintController(void)
 {
     u8 *a = f_AllocateActorRecordByType(0, 3, 1);
 
     if (a == NULL) {
         return NULL;
     }
-    *(void **)(a + 0x1C) = func_80115174;
+    *(void **)(a + 0x1C) = f_UpdateFreeRoamMovementHintController;
     a[2] = 1;
     a[0x28] |= 0x80;
     return a;
@@ -5137,7 +5146,8 @@ void func_80115388(Actor *actor) {
     f_AdvanceActorAnimationAndStoreCompletion(actor);
 }
 
-void func_8011545C(u8 *a, u8 *b) {
+/* One leaf of an interior door: opens, waits for the room change and closes again. */
+void f_RunInteriorDoorPartSequence(u8 *a, u8 *b) {
     u8 *t;
 
     switch (a[5]) {
@@ -5294,11 +5304,11 @@ void func_80115618(Actor *actor)
             }
             break;
         case 9:
-            func_8011545C(actor, PT((u8 *)actor, 1));
+            f_RunInteriorDoorPartSequence(actor, PT((u8 *)actor, 1));
             S16_AT(PT((u8 *)actor, 2), 0xA) = S16_AT(PT((u8 *)actor, 1), 0xA);
             break;
         case 10:
-            func_8011545C(actor, PT((u8 *)actor, 1));
+            f_RunInteriorDoorPartSequence(actor, PT((u8 *)actor, 1));
             break;
         case 2:
         case 3:
@@ -6369,13 +6379,13 @@ void func_80117D4C(Actor *actor) {
         v[2] = t;
         c = (t - 0x24A0) * 216 / 2558;
         col[i] = c;
-        otz[i] = func_8003F7A0(v, &xy[i]);
+        otz[i] = f_ProjectPointToScreen(v, &xy[i]);
         t = i * d2 / 8 + 0x2E9E;
         v[2] = t;
         k = 15 - i;
         c = (t - 0x24A0) * 216 / 2558;
         col[k] = c;
-        otz[k] = func_8003F7A0(v, &xy[k]);
+        otz[k] = f_ProjectPointToScreen(v, &xy[k]);
         o = &otz[i];
         sh = *o >> 10;
         *o = (*o >> sh) + (sh << 9);
@@ -6421,7 +6431,7 @@ void func_80117FE0(Actor *actor) {
         v[1] = q[3] + ty;
         v[2] = q[4] + tz;
         col[i] = (u32)f_ApproximateVectorLength3D(tx, ty, tz) >> 4;
-        r = func_8003F7A0(v, &xy[i]);
+        r = f_ProjectPointToScreen(v, &xy[i]);
         o = &otz[i];
         sh = r >> 10;
         *o = (r >> sh) + (sh << 9);
@@ -8299,7 +8309,7 @@ extern PartPose D_80133228[3];
 typedef struct { u8 pad[0x5E]; u8 pose; u8 pad2[0xC0 - 0x5F]; s16 *parts[3]; } PosedActor;
 typedef struct { s16 x, y, z, pad; } RingVec;
 typedef struct { s16 pos; s16 vel; } RiseMotion;
-void func_8011BC60(PosedActor *a, s32 b, s32 c) {
+void f_SetMagicFlowerModelState(PosedActor *a, s32 b, s32 c) {
     s32 i;
 
     for (i = 0; i < 3; i++) {
@@ -8320,7 +8330,7 @@ void func_8011BC60(PosedActor *a, s32 b, s32 c) {
 
 extern u8 D_8001B7B0[];
 void D_8004C930();
-void func_8011BD6C(Actor *actor, s32 b) {
+void f_UpdateMagicFlowerWateringSequence(Actor *actor, s32 b) {
     u16 v;
     Actor *p;
 
@@ -8328,7 +8338,7 @@ void func_8011BD6C(Actor *actor, s32 b) {
     case 0:
         if (actor->onGround == 1) {
             actor->subState++;
-            func_8011BC60(actor, 0, b);
+            f_SetMagicFlowerModelState(actor, 0, b);
             f_StartActorSkeletalAnimation(actor, D_8001B7B0, 0);
             g_GameState.pad1[0x1A2] |= 1 << actor->subtype;
             f_QueueResourceMessage(0x5B, 0x41);
@@ -8423,7 +8433,7 @@ void func_8011C02C(u8 *a)
                     a[0x5E] = 0;
                     f_StartActorSkeletalAnimation(a, D_8001B7B0, 0);
                 } else {
-                    func_8011BC60(a, 1, 0x12);
+                    f_SetMagicFlowerModelState(a, 1, 0x12);
                     f_StartActorSkeletalAnimation(a, D_8001B7B0, 1);
                 }
             }
@@ -8477,7 +8487,7 @@ void func_8011C02C(u8 *a)
                 }
                 break;
             }
-            func_8011BD6C(a, 0x12);
+            f_UpdateMagicFlowerWateringSequence(a, 0x12);
             f_UpdateActorScaledOffsetModelTransforms(a);
         }
         a[0x29] = 0;
@@ -9183,7 +9193,7 @@ s32 func_8011D9A0(void) {
 
 extern u8 D_801318E8[];
 extern u8 D_801333F0[];
-void func_8011DCEC(Actor *a);
+void f_AdvanceActorResponseScript(Actor *a);
 void func_8011DD48(Actor *a);
 void func_8011D9B4(Actor *actor)
 {
@@ -9241,7 +9251,7 @@ void func_8011D9B4(Actor *actor)
             func_8011DC14(actor);
             break;
         case 1:
-            func_8011DCEC(actor);
+            f_AdvanceActorResponseScript(actor);
             break;
         case 2:
             func_8011DD48(actor);
@@ -9297,7 +9307,7 @@ void func_8011DC14(Actor *actor)
 }
 
 extern void *D_80133610[];
-void func_8011DCEC(Actor *actor)
+void f_AdvanceActorResponseScript(Actor *actor)
 {
     if (actor->scriptFlags == 0xFF) {
         f_LoadActorScript(actor, D_80133610[actor->behaviour]);
@@ -9451,7 +9461,7 @@ void func_8011E13C(Actor *actor) {
             func_8011DFF8(actor);
             break;
         case 1:
-            func_8011E310(actor);
+            f_AdvanceActorResponseScript3(actor);
             break;
         case 2:
             func_8011E36C(actor);
@@ -9495,7 +9505,7 @@ void func_8011E248(Actor *actor)
 }
 
 extern void *D_801337B0[];
-void func_8011E310(Actor *actor)
+void f_AdvanceActorResponseScript3(Actor *actor)
 {
     if (actor->scriptFlags == 0xFF) {
         f_LoadActorScript(actor, D_801337B0[actor->behaviour]);
@@ -11595,7 +11605,7 @@ void func_80121FF8(Actor *actor) {
 }
 
 void func_801224E8(Actor *arg0);
-void func_80122558(Actor *a);
+void f_AdvanceActorResponseScript2(Actor *a);
 void func_801222A4(u8 *a);
 void func_801220F8(Actor *actor)
 {
@@ -11627,7 +11637,7 @@ void func_801220F8(Actor *actor)
             func_801224E8(actor);
             break;
         case 1:
-            func_80122558(actor);
+            f_AdvanceActorResponseScript2(actor);
             break;
         case 2:
             func_801222A4(actor);
@@ -11746,7 +11756,7 @@ void func_801224E8(Actor *actor) {
 }
 
 extern void *D_801346CC[];
-void func_80122558(Actor *actor)
+void f_AdvanceActorResponseScript2(Actor *actor)
 {
     if (actor->scriptFlags == 0xFF) {
         f_LoadActorScript(actor, D_801346CC[actor->behaviour]);
@@ -11821,7 +11831,7 @@ void func_801225EC(u8 *a)
         }
         break;
     case 3:
-        func_80041A1C(a, 1);
+        f_AdvanceActorAlongVelocity(a, 1);
         if (--*(s16 *)(a + 0x40) == 0) {
             *(s16 *)(a + 0x44) = -*(s16 *)(a + 0x44);
             *(s16 *)(a + 0x40) = *(s16 *)(a + 0x42);
@@ -11829,7 +11839,7 @@ void func_801225EC(u8 *a)
         }
         break;
     case 4:
-        func_80041A1C(a, 1);
+        f_AdvanceActorAlongVelocity(a, 1);
         if (--*(s16 *)(a + 0x40) == 0) {
             *(s16 *)(a + 0x44) = 0;
             a[5] = 1;
@@ -11969,7 +11979,7 @@ void func_80122ABC(u8 *a)
         }
         break;
     case 3:
-        func_80041A1C(a, 1);
+        f_AdvanceActorAlongVelocity(a, 1);
         if (--*(s16 *)(a + 0x40) == 0) {
             *(s16 *)(a + 0x44) = -*(s16 *)(a + 0x44);
             *(s16 *)(a + 0x40) = *(s16 *)(a + 0x42);
@@ -11977,7 +11987,7 @@ void func_80122ABC(u8 *a)
         }
         break;
     case 4:
-        func_80041A1C(a, 1);
+        f_AdvanceActorAlongVelocity(a, 1);
         if (--*(s16 *)(a + 0x40) == 0) {
             *(s16 *)(a + 0x44) = 0;
             a[5] = 1;
@@ -12475,7 +12485,7 @@ static inline void ClownArc(Actor *actor)
     u8 *g = D_800BF864_u8Ptr;
     u8 *q;
 
-    func_80041A1C(actor, 1);
+    f_AdvanceActorAlongVelocity(actor, 1);
     q = g + 0x60;
     if ((u16)(actor->z - 0x24A0) < 0x9FF) {
         actor->y = ((rsin(((actor->z - 0x24A0) << 11) / 0x9FE) << 7) >> 12) - 0xD0C;
@@ -12490,7 +12500,7 @@ static inline void ClownArcG(Actor *actor, u8 *g)
 {
     u8 *q;
 
-    func_80041A1C(actor, 1);
+    f_AdvanceActorAlongVelocity(actor, 1);
     q = g + 0x60;
     if ((u16)(actor->z - 0x24A0) < 0x9FF) {
         actor->y = ((rsin(((actor->z - 0x24A0) << 11) / 0x9FE) << 7) >> 12) - 0xD0C;
@@ -13473,7 +13483,7 @@ s32 func_80125BAC(u8 *a)
 void func_80125CA0(Actor *actor) {
     u8 *g = D_800BF864_u8Ptr;
     u8 *q;
-    func_80041A1C(actor, 1);
+    f_AdvanceActorAlongVelocity(actor, 1);
     q = g + 0x60;
     if ((u16)(actor->z - 0x24A0) < 0x9FF) {
         actor->y = ((rsin(((actor->z - 0x24A0) << 11) / 0x9FE) << 7) >> 12) - 0xD0C;
@@ -13526,7 +13536,7 @@ static inline s32 func_80126DEC_inl(Actor *actor)
     g_ScratchVectorA_AreaSVec.x = x >> 12;
     v->y = actor->height - actor->heightOffset;
     v->z = z;
-    return func_8012EE08(POS(actor), v, 0) != 0;
+    return f_ResolveMeshWallCollisions(POS(actor), v, 0) != 0;
 }
 s32 func_80125E40(Actor *actor, s32 f)
 {
@@ -14003,7 +14013,7 @@ s32 func_80126DEC(u8 *a)
     g_ScratchVectorA_AreaSVec.x = x >> 12;
     v->y = *(s16 *)(a + 0x86) - *(s16 *)(a + 0x84);
     v->z = z;
-    return func_8012EE08(a + 0x2C, v, 0) != 0;
+    return f_ResolveMeshWallCollisions(a + 0x2C, v, 0) != 0;
 }
 
 s32 func_80126E80(u8 *a)
@@ -17082,7 +17092,8 @@ do {
 }
 
 extern s32 D_1F80008C_s32;
-u32 *func_8012CDF4(u32 *f, u32 *ot, s32 n, s32 dp)
+/* GT3 batch with every vertex colour faded towards the far colour by dp. */
+u32 *f_DrawDepthCuedGt3Batch(u32 *f, u32 *ot, s32 n, s32 dp)
 {
     s32 rgb;
     T2PolyGT3 *p = g_UiPrimitiveCursor;
@@ -17204,7 +17215,8 @@ u32 *func_8012CDF4(u32 *f, u32 *ot, s32 n, s32 dp)
     return f;
 }
 
-u32 *func_8012D2B4(u32 *f, u32 *ot, s32 n, s32 dp)
+/* GT4 batch with every vertex colour faded towards the far colour by dp. */
+u32 *f_DrawDepthCuedGt4Batch(u32 *f, u32 *ot, s32 n, s32 dp)
 {
     s32 rgb;
     T2PolyGT4 *p = g_UiPrimitiveCursor;
@@ -17357,7 +17369,8 @@ u32 *func_8012D2B4(u32 *f, u32 *ot, s32 n, s32 dp)
 typedef struct {
     s16 x, y, w, h;
 } RECT16;
-void func_8012D880(RECT16 *a) {
+/* Turns the palettes in a VRAM rectangle grey, 16 colours at a time. */
+void f_ConvertVramRectToGrayscale(RECT16 *a) {
     RECT16 r;
     u16 buf[16];
     s32 i, j, k;
@@ -17422,7 +17435,7 @@ void func_8012DA14(u8 *a)
         for (; i < end; i++) {
             m = tbl + *i;
             w = *m;
-            func_8012D2B4(func_8012CDF4(m + 1, ot, w & 0xFFFF, 0), ot, w >> 16, 0);
+            f_DrawDepthCuedGt4Batch(f_DrawDepthCuedGt3Batch(m + 1, ot, w & 0xFFFF, 0), ot, w >> 16, 0);
         }
     } else {
         end = (u16 *)(a + 0x10 + a[6] * 2);
@@ -17634,7 +17647,8 @@ u32 *func_8012DE60(u32 *f, u32 *ot, s32 n)
 }
 
 extern s16 *D_1F80028C;
-void func_8012E1A0(u32 *a0, void *a1)
+/* Draws a model; while time is stopped, faded by its distance from Tomba. */
+void f_DrawTimeStopAwareModelBatches(u32 *a0, void *a1)
 {
     u32 *s1;
     s32 s0;
@@ -17649,7 +17663,7 @@ void func_8012E1A0(u32 *a0, void *a1)
         { s32 x = o[0x17]; s32 y = o[0x19]; s32 z = o[0x1B]; s0 = f_ApproximateVectorLength3D(x - g_TombaX_s8Array, y - g_TombaY, z - g_TombaZ_s8Array) << 1; }
         gte_ldfcdir(0, 0, 0);
         w = *s1;
-        func_8012D2B4(func_8012CDF4(a0, a1, w & 0xFFFF, s0), a1, w >> 16, s0);
+        f_DrawDepthCuedGt4Batch(f_DrawDepthCuedGt3Batch(a0, a1, w & 0xFFFF, s0), a1, w >> 16, s0);
     } else {
         w = *s1;
         f_DrawOverlayGt4Batch(f_DrawOverlayGt3Batch(a0, a1, w & 0xFFFF), a1, w >> 16);
@@ -17660,13 +17674,14 @@ typedef struct {
     u8 x[8];
 } S8;
 extern S8 D_80136248[];
-void func_8012E2A0(void)
+/* Turns the area's palettes grey while time is stopped. */
+void f_GrayOutAreaPalettesWhileTimeStopped(void)
 {
     u32 i;
 
     if (g_TimeStopped) {
         for (i = 0; i < 5; i++) {
-            func_8012D880(&D_80136248[i]);
+            f_ConvertVramRectToGrayscale(&D_80136248[i]);
         }
     }
 }
@@ -17723,7 +17738,7 @@ void func_8012E2F4(u8 *a) {
     p[4] /= 640;
     p[5] /= 640;
     a[6] = 0;
-    func_8012E610(a, &p[0], &p[2], &p[4]);
+    f_CollectMeshCellsInTriangle(a, &p[0], &p[2], &p[4]);
 }
 
 extern s8 *g_FileTable_s8PtrArray_2[];
@@ -17753,7 +17768,8 @@ static inline void tri_span_e610(u8 *a, s32 y, s32 l, s32 r) {
         }
     }
 }
-void func_8012E610(u8 *a, s32 *p0, s32 *p1, s32 *p2) {
+/* Lists the mesh cells inside a triangle, row by row (used for the area the camera sees). */
+void f_CollectMeshCellsInTriangle(u8 *a, s32 *p0, s32 *p1, s32 *p2) {
     s32 x0 = p0[0], y0 = p0[1];
     s32 x1 = p1[0], y1 = p1[1];
     s32 x2 = p2[0], y2 = p2[1];
@@ -17804,7 +17820,8 @@ void func_8012EB50(u8 *a)
 }
 
 extern s32 D_8013FF48[];
-void func_8012EB7C(u8 *a, s32 *b) {
+/* Pushes the point across the triangle edge that it crossed least. */
+void f_PushPointAcrossTriangleEdge(u8 *a, s32 *b) {
     s32 i;
     s32 j;
     s32 m;
@@ -17939,7 +17956,8 @@ extern ColTable D_8013F718;
 extern ColTable D_8013F724;
 extern s32 D_8013FF58[];
 extern s32 D_1F8001C8[];
-s32 func_8012EE08(s32 *pos, s16 *off, s32 flag)
+/* Pushes a position out of the wall triangles around it. Returns 1 if it touched any. */
+s32 f_ResolveMeshWallCollisions(s32 *pos, s16 *off, s32 flag)
 {
     s32 best = 0;
     s32 ret = best;
@@ -18035,7 +18053,7 @@ s32 func_8012EE08(s32 *pos, s16 *off, s32 flag)
         if (hit == NULL) {
             break;
         }
-        func_8012EB7C(hit, v);
+        f_PushPointAcrossTriangleEdge(hit, v);
         ret = 1;
         found[n++] = hit;
     }
@@ -18044,7 +18062,8 @@ s32 func_8012EE08(s32 *pos, s16 *off, s32 flag)
     return ret;
 }
 
-s32 func_8012F1BC(s32 *pos, s16 *off, s16 flag)
+/* Finds the highest mesh triangle under a point: g_GroundHeight, g_GroundFlags. Returns 1 if there is one. */
+s32 f_FindMeshGroundHeight(s32 *pos, s16 *off, s16 flag)
 {
     s32 fl = 0;
     s32 *v = D_1F8001C8;
@@ -18214,7 +18233,8 @@ s32 func_8012F480(s32 *pos, s16 *off)
 extern u8 *g_FileTableEntry11;
 extern s16 D_1F8000F0;
 extern s16 g_CameraYaw_s16;
-void func_8012F6EC(u8 *a)
+/* Reads the backdrop layer header, then scrolls the layer with the camera. */
+void f_UpdateTilemapLayerScroll(u8 *a)
 {
     s32 pad;
     u8 *p = g_FileTableEntry11;
@@ -18285,7 +18305,8 @@ typedef struct {
     u16 clut;
 } T2Sprt16b;
 extern T2Sprt16b *g_UiPrimitiveCursor_T2Sprt16bPtr;
-void func_8012F938(u8 *a)
+/* Draws the scrolling backdrop: a screen of 16x16 tiles from a map that wraps round. */
+void f_DrawWrappedTilemapLayer(u8 *a)
 {
     s32 w2 = a[0x10] * 2;
     s32 size = w2 * a[0x11];
@@ -18500,7 +18521,8 @@ s32 func_8012FFD4(Actor *actor) {
     return 0;
 }
 
-s32 func_80130374(u8 *a)
+/* Walks Tomba to the script's point (+0x74, +0x76). Returns 1 on arrival. */
+s32 f_WalkTombaToPoint(u8 *a)
 {
     Tomba *tomba = g_Tomba;
     u8 *p;
@@ -18586,7 +18608,7 @@ s32 func_80130374(u8 *a)
     return 0;
 }
 
-s32 func_80130730(u8 *a)
+s32 f_MoveTombaAlongArcToAngle(u8 *a)
 {
     Tomba *tomba = g_Tomba;
     u16 dx = g_TombaX_u16 - U16_AT(a, 0x2E);
@@ -18646,7 +18668,8 @@ s32 func_80130730(u8 *a)
     return 0;
 }
 
-s32 func_801309E0(u8 *a)
+/* Moves the camera to a scripted transform, at once or over some frames. Returns 1 when done. */
+s32 f_RunScriptedCameraMove(u8 *a)
 {
     u8 *g = g_CameraState_u8Array;
     u8 s = a[0x78];
@@ -18721,7 +18744,7 @@ s32 f_SnapCircusActorToGround(Actor *actor) {
     return 0;
 }
 
-s32 func_80130C20(u8 *a) {
+s32 f_ApplyActorInteriorTransitionRequest(u8 *a) {
     u16 f;
     s16 g;
 
@@ -18828,7 +18851,7 @@ s32 f_TestCircusActorForwardCollision(Actor *actor)
     g_ScratchVectorA_AreaSVec.x = x >> 12;
     v->y = actor->height - actor->heightOffset;
     v->z = z;
-    return func_8012EE08(POS(actor), v, 1) != 0;
+    return f_ResolveMeshWallCollisions(POS(actor), v, 1) != 0;
 }
 
 /* Performs the Circus vertical ground probe and caches successful contact in actor field 0x29. */
@@ -18838,7 +18861,7 @@ s32 f_TestCircusActorGroundContact(Actor *actor)
         g_ScratchVectorA[0] = 0;
         g_ScratchVectorA[1] = actor->height - actor->heightOffset;
         g_ScratchVectorA[2] = 0;
-        if (func_8012F1BC(POS(actor), g_ScratchVectorA, 0) > 0) {
+        if (f_FindMeshGroundHeight(POS(actor), g_ScratchVectorA, 0) > 0) {
             actor->onGround = 1;
         }
     }
@@ -18867,7 +18890,8 @@ extern Range D_8013FDF0[];
 extern Range D_8013FE1C[];
 extern Range D_8013FE98[];
 extern u8 *g_AreaVoiceDiscBaseSector;
-void func_80130FB8(s16 kind, s16 idx)
+/* Starts line idx of streamed-audio table kind: turns its table entry into a disc sector range. */
+void f_PlayAreaStreamedAudioSegment(s16 kind, s16 idx)
 {
     Range *t;
     s32 n, base;

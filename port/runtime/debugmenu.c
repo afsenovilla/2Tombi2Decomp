@@ -97,7 +97,7 @@ static u32 noclip_dir(u32 a0, u32 a1, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6, u3
     if (port_debug_noclip && a0 == (u32)PLAYER) return 0;
     return call_orig(orig_dir, 0x80046E2Cu, a0, a1, a2, a3, a4, a5, a6, a7);
 }
-/* fly: the player's update is skipped as the game itself does while 0x800BF841 is set (func_80059D28: no call of
+/* fly: the player's update is skipped as the game itself does while 0x800BF841 is set (f_DispatchTombaAreaUpdate: no call of
    func_8005950C / the area's own player update); the d-pad moves the position from the vblank (fly_move) */
 #define FREEZE (*(u8 *)0x800BF841u)
 static int frozen;

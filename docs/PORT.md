@@ -179,7 +179,7 @@ What stage 3 changed (each with its check):
   native code stores (`*o = (u32)p;` -> `& 0xFFFFFF`, 96 sites, T1's rule) and `DrawOTag` ignores a 0x80 an
   interpreted link store leaves in a tag's length byte; the GPU shims (`LoadImage`, `SetDrawMode`, `SetDrawArea`,
   `DrawPrim`, `ClearOTag(R)`, ...) take KUSEG buffers through KSEG0; (2) the actor animation pointer at +0x38, whose
-  bit 31 is a flag ("blend in progress", cleared by func_80075FF8 with `& 0x7FFFFFFF`, tested `>= 0` by
+  bit 31 is a flag ("blend in progress", cleared by f_BeginActorAnimationBlend with `& 0x7FFFFFFF`, tested `>= 0` by
   f_AdvanceActorSkeletalAnimation), so it holds the KUSEG view of the animation data (0x00018456 for MAIN's tables,
   0x0014D3F0 for A00's): gen_t2.py `kuseg_field38` reads it through `port_kptr` (port_prelude.h) wherever it is
   dereferenced (89 sites + A01's `->p38`; stores, comparisons, address-of left alone). Check: Linux with
@@ -418,7 +418,7 @@ build/port/tomba2 --frames 1700 --save-dir S --dump-frames D2 --dump-every 10 --
   equal on every input `tools/emu_shimcheck.py` tries. The A00 script still runs the same route (47 s headless).
   MulMatrix0, ApplyMatrix and ApplyMatrixSV are interpreted too: their results were equal, but the retail code loads
   its matrix into the GTE rotation registers and leaves it there, and game code runs RTPT on it afterwards
-  (func_8007FDB0, the area models: attract demo 1 frame 1219). Found by `emu_compare.py --ram-at`, then the first
+  (f_DrawModelGt3Batch, the area models: attract demo 1 frame 1219). Found by `emu_compare.py --ram-at`, then the first
   differing store to the scratchpad word 0x1F800080 (NCLIP results): a gdb `watch` in the port (`port_frame`,
   `port_mips_cur_pc`, `info symbol $pc`) against `cpu.set_store_hook` in the emulator loaded from `--save-state` at
   1218. After the fix the attract route's RAM equals the emulator's up to frame 1220; at 1221 the sound engine's voice
@@ -511,7 +511,7 @@ build/port/tomba2 --frames 2760 --trace-pos 10 --demo-takeover 2550 \
   unchanged (212 frames), the native function count is unchanged (4484).
 - **`void` definitions whose result is read** (the open point of stage 2): a C definition that matched the retail
   bytes as `void` may still leave a value in `$v0` that its callers use (`func_8006032C` leaves the byte it stored
-  last, tested through `((s16)((s32 (*)(u8 *, s32))func_8006032C)(a, k)) == 0`; `func_800493E8` its callee's
+  last, tested through `((s16)((s32 (*)(u8 *, s32))func_8006032C)(a, k)) == 0`; `f_SnapActorToTerrainAlongFacing` its callee's
   result, read by asm callers in A01 / A04 / A05 / A06 / A08 / A0C). gen_t2.py `void_results_used` finds every
   function whose result some caller reads (an asm caller that reads `$v0` after the `jal` before writing it, a C
   cast with a non-void result, a non-void prototype in any program), and those of them that are `void` in C stay
@@ -583,11 +583,11 @@ MIT, same author: copied and adapted, the same keys, lines, 5x7 font and hook po
   (f_ProjectActorOntoAreaPlane: T2 keeps Tomba on 2.5D planes; dropping it would leave him off any plane) and other
   actors' bodies (the barrel NPC in A00 at x 6000). Found with a store trace in the interpreter: when blocked the
   speed (+0x44) is 0, the position is never pushed back.
-- **Fly**: while it is on and in gameplay the byte 0x800BF841 (D_800BF808 + 0x39) is set: `func_80059D28` then
+- **Fly**: while it is on and in gameplay the byte 0x800BF841 (D_800BF808 + 0x39) is set: `f_DispatchTombaAreaUpdate` then
   skips the player update (func_8005950C or the area's own: A02, A03, A07, A0K), as the game itself does; the
   vblank moves the position (4 units per vblank, 16 with Cross) and zeroes the speed. The camera follows, Tomba is
   drawn in his last pose. Off (or a warp) clears the byte; Tomba then falls / lands from where he is. (A
-  `port_lookup` hook of func_8005950C does not work: func_80059D28 calls it directly, native to native.)
+  `port_lookup` hook of func_8005950C does not work: f_DispatchTombaAreaUpdate calls it directly, native to native.)
 - **Overlay**: drawn into the RGB copy of the displayed frame that the window or a frame dump gets (shims/gpu.c,
   before the TV window shift), never into VRAM, so the game cannot read it back (T1 filled VRAM).
 - **Every area** (`--debug-warp 1500:AREA:SPAWN` after the Load Game route of §0.3 from the user's card, then
@@ -626,7 +626,7 @@ helps the port most, the interpreter counts its work per address.
 First profile (2026-11-28, 69 runs, 8.71 G interpreted instructions): pending 66.9 %, library 18.7 %, asm by design
 12.3 %, matched-but-interpreted 2.1 %. 667 pending functions ran; the top 10 hold 69.4 % of their instructions, the
 top 50 92.0 % (0xD224 bytes), the top 200 99.1 %. By scope: main 74.3 %, a09-a0l+ 12.7 %, a00-a01 7.2 %, a04-a08
-3.3 %, a02-a03 2.5 %. Hottest: f_DrawPackedUiSpriteFrame (19.3 %), func_8008007C (14.2 %), func_80044D8C (11.1 %),
+3.3 %, a02-a03 2.5 %. Hottest: f_DrawPackedUiSpriteFrame (19.3 %), f_DrawModelGt4Batch (14.2 %), func_80044D8C (11.1 %),
 f_BuildActorModelPartPrimitives (8.2 %), f_TestActorVisibilityAndQueueForRender (4.6 %), f_DrawMenuTextGlyphs
 (2.5 %); per area the bosses / set pieces (a0d func_801131B0, a0f func_80114E70, a01 func_8013000C, a03
 f_DrawTrolleyMeshQuads). The list follows the runs: story events past the first minutes of each area are not in it.

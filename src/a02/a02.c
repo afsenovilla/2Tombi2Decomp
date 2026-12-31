@@ -9,7 +9,9 @@ extern u8 g_ScriptedInteractionMode;
 extern u8 D_800BF840;
 extern u8 g_Tomba_active;
 
-void func_8010A528(Actor *actor) {
+/* Shows or hides the movement hint actor while Tomba moves freely. */
+
+void f_UpdateFreeRoamMovementHintController(Actor *actor) {
     u8 *p;
     s32 s;
     s32 k;
@@ -71,15 +73,15 @@ void func_8010A528(Actor *actor) {
     D_800BF840 = 0;
 }
 
-void func_8010A528();
-u8 *func_8010A6E8(void)
+void f_UpdateFreeRoamMovementHintController();
+u8 *f_SpawnFreeRoamMovementHintController(void)
 {
     u8 *a = f_AllocateActorRecordByType(0, 3, 1);
 
     if (a == NULL) {
         return NULL;
     }
-    *(void **)(a + 0x1C) = func_8010A528;
+    *(void **)(a + 0x1C) = f_UpdateFreeRoamMovementHintController;
     a[2] = 1;
     a[0x28] |= 0x80;
     return a;
@@ -111,7 +113,7 @@ s32 f_ProbeA02ActorForwardSceneCollision(Actor *actor) {
     v[0] = (rcos(S16_AT(actor, 0x56)) * actor->radius) >> 12;
     v[1] = actor->height - S16_AT(actor, 0x84);
     v[2] = z;
-    return func_801258A4(POS(actor), v) != 0;
+    return f_ResolveMeshWallCollisions(POS(actor), v) != 0;
 }
 
 typedef struct { s16 x, y, z, pad; } AreaSVec;
@@ -265,7 +267,7 @@ extern u8 D_1F80027A;
 extern u8 g_ItemUseState;
 static inline void fall_step(Tomba *tomba)
 {
-    func_8010B634(tomba);
+    f_ResolveFreeRoamTombaGround(tomba);
     if (tomba->onGround != 0) {
         if (tomba->unk50 > 0x1E00) {
             f_PlaySoundEffect(3, 0, 0);
@@ -279,7 +281,8 @@ static inline void fall_step(Tomba *tomba)
         POS_Y(tomba) += tomba->unk50 << 8;
     }
 }
-void func_8010ACB8(Tomba *tomba)
+/* Speeds Tomba up or down by the pants worn and turns Tomba towards the direction pressed. */
+void f_UpdateFreeRoamMovementSpeed(Tomba *tomba)
 {
     SpeedTbl *t;
     u32 acc;
@@ -352,7 +355,7 @@ void func_8010ACB8(Tomba *tomba)
 
 typedef struct { s16 pad; s16 x; s16 pad2; s16 y; s16 pad3; s16 z; } PosV;
 extern u8 g_Tomba[];
-void func_8010AEC4(u8 *a)
+void f_UpdateTombaFootstepEffects(u8 *a)
 {
     PosV v;
     PosV w;
@@ -495,7 +498,8 @@ typedef struct {
 } AreaPadAnalog;
 extern AreaPadAnalog g_ControllerTypeId;
 extern u16 g_ButtonsHeld;
-void func_8010B2D0(Tomba *tomba) {
+/* Direction pressed, for areas with free movement: the stick, or eight directions of the d-pad (0x80 = none). */
+void f_ReadFreeRoamDirectionInput(Tomba *tomba) {
     AreaPadAnalog *p = &g_ControllerTypeId;
     u8 m;
 
@@ -541,7 +545,7 @@ void func_8010B2D0(Tomba *tomba) {
     tomba->unk14B = 3;
 }
 
-void func_8010B458(Actor *actor)
+void f_UpdateFreeRoamWeaponActor(Actor *actor)
 {
     u8 *t = (u8 *)&actor->unk60;
     Tomba *tomba = g_Tomba;
@@ -596,7 +600,7 @@ void func_8010B458(Actor *actor)
         actor->state++;
         break;
     case 3:
-        func_8007AB44(actor);
+        f_FreeWorldActor(actor);
         break;
     }
 }
@@ -606,7 +610,8 @@ extern AreaState808_7 g_SceneState;
 extern s16 g_WaterHeight;
 extern s16 g_GroundHeight;
 extern s16 g_GroundFlags_s16;
-s32 func_8010B634(Tomba *tomba) {
+/* Finds the ground under Tomba in areas with free movement: below the body first, then ahead and behind. */
+s32 f_ResolveFreeRoamTombaGround(Tomba *tomba) {
     u16 r;
     u8 *p;
     u8 *g;
@@ -719,7 +724,7 @@ void func_8010B8B8(u8 *a)
     }
 }
 
-s32 func_801258A4(s32 *pos, s16 *off);
+s32 f_ResolveMeshWallCollisions(s32 *pos, s16 *off);
 void func_8010BABC(u8 *a) {
     s16 *v;
     s32 c;
@@ -750,11 +755,11 @@ void func_8010BABC(u8 *a) {
         v[0] = 0;
         v[1] = S16_AT(a, 0x62);
         v[2] = 0;
-        func_801258A4((s32 *)(a + 0x2C), v);
+        f_ResolveMeshWallCollisions((s32 *)(a + 0x2C), v);
         f_AdvanceActorSkeletalAnimation(a);
         U16_AT(a, 0x32) += 10;
-        func_8010B634(a);
-        if (a[0x29] != 0 && (func_8010AEC4(a), a[0x29] != 0)) {
+        f_ResolveFreeRoamTombaGround(a);
+        if (a[0x29] != 0 && (f_UpdateTombaFootstepEffects(a), a[0x29] != 0)) {
             if (S16_AT(a, 0x50) > 0x1E00) {
                 f_PlaySoundEffect(3, 0, 0);
             }
@@ -818,7 +823,7 @@ void func_8010BD80(Tomba *tomba)
         break;
     }
     f_AdvanceActorSkeletalAnimation(tomba);
-    func_8010B634(tomba);
+    f_ResolveFreeRoamTombaGround(tomba);
     if (tomba->onGround != 0) {
         if (tomba->unk50 > 0x1E00) {
             f_PlaySoundEffect(3, 0, 0);
@@ -1104,7 +1109,7 @@ void func_8010C6E4(u8 *a)
         }
         break;
     }
-    func_8010B634(a);
+    f_ResolveFreeRoamTombaGround(a);
     if (a[0x29] != 0) {
         if (*(s16 *)(a + 0x50) > 0x1E00) {
             f_PlaySoundEffect(3, 0, 0);
@@ -1499,7 +1504,7 @@ void func_8010D288(Tomba *tomba) {
     case 1:
     case 2:
     case 3:
-        func_8010B2D0(tomba);
+        f_ReadFreeRoamDirectionInput(tomba);
         func_8010A8D0(tomba);
         c = (rcos(tomba->rotY) * tomba->speed) >> 4;
         sn = (rsin(tomba->rotY) * tomba->speed) >> 4;
@@ -1509,7 +1514,7 @@ void func_8010D288(Tomba *tomba) {
         v[0] = 0;
         v[1] = S16_AT(tomba, 0x62);
         v[2] = 0;
-        func_801258A4((s32 *)(POS(tomba)), v);
+        f_ResolveMeshWallCollisions((s32 *)(POS(tomba)), v);
         if (d288_grab(tomba) == 0) {
             if (tomba->facing & 0x80) {
                 if (g_ScriptedInteractionMode == 0) {
@@ -1545,7 +1550,7 @@ void func_8010D288(Tomba *tomba) {
         }
         break;
     }
-    func_8010B634(tomba);
+    f_ResolveFreeRoamTombaGround(tomba);
     if (tomba->onGround != 0) {
         if (tomba->unk50 > 0x1E00) {
             f_PlaySoundEffect(3, 0, 0);
@@ -1598,7 +1603,7 @@ void func_8010D6B4(Tomba *tomba) {
         tomba->subStep = 0;
         tomba->step++;
     case 1:
-        func_8010B2D0(tomba);
+        f_ReadFreeRoamDirectionInput(tomba);
         func_8010A8D0(tomba);
         f_UpdateTombaGroundMovementAnimation(tomba, 0);
         c = (rcos(tomba->rotY) * tomba->speed) >> 4;
@@ -1609,7 +1614,7 @@ void func_8010D6B4(Tomba *tomba) {
         v[0] = 0;
         v[1] = S16_AT(tomba, 0x62);
         v[2] = 0;
-        func_801258A4((s32 *)(POS(tomba)), v);
+        f_ResolveMeshWallCollisions((s32 *)(POS(tomba)), v);
         f_AdvanceActorSkeletalAnimation(tomba);
         if (d288_grab(tomba) == 0 && tomba->moveSide == 2) {
             tomba->subState = 0;
@@ -1633,8 +1638,8 @@ void func_8010D6B4(Tomba *tomba) {
                 e[0x28] |= 0x80;
             }
         }
-        func_8010AEC4(tomba);
-        func_8010B634(tomba);
+        f_UpdateTombaFootstepEffects(tomba);
+        f_ResolveFreeRoamTombaGround(tomba);
         if (tomba->onGround != 0) {
             if (tomba->unk50 > 0x1E00) {
                 f_PlaySoundEffect(3, 0, 0);
@@ -1673,8 +1678,8 @@ void func_8010D6B4(Tomba *tomba) {
     }
 }
 
-u8 *func_8007AB20();
-void func_8010B458(Actor *);
+u8 *f_AllocateWorldActor();
+void f_UpdateFreeRoamWeaponActor(Actor *);
 void func_8010DA78(u8 *a)
 {
     u8 *p;
@@ -1683,13 +1688,13 @@ void func_8010DA78(u8 *a)
     k = a[6];
     switch (k) {
     case 0:
-        p = func_8007AB20();
+        p = f_AllocateWorldActor();
         if (p != NULL) {
             *(s16 *)(p + 0x2E) = S16_AT(a, 0x2E);
             *(s16 *)(p + 0x32) = S16_AT(a, 0x32);
             *(s16 *)(p + 0x36) = S16_AT(a, 0x36);
             *(s16 *)(p + 0x56) = S16_AT(a, 0x56);
-            *(void **)(p + 0x1C) = func_8010B458;
+            *(void **)(p + 0x1C) = f_UpdateFreeRoamWeaponActor;
             p[2] = 7;
         }
         a[0x146] = 1;
@@ -1744,8 +1749,8 @@ void func_8010DBE4(u8 *a)
 
     switch (a[6]) {
     case 0:
-        func_8010B2D0(a);
-        func_8010ACB8(a);
+        f_ReadFreeRoamDirectionInput(a);
+        f_UpdateFreeRoamMovementSpeed(a);
         if (S16_AT(a, 0x44) != 0) {
             f_AdvanceActorSkeletalAnimation(a);
             if (!(g_FrameCounter & 0x1F)) {
@@ -1768,7 +1773,7 @@ void func_8010DBE4(u8 *a)
         g_ScratchVectorA.x = 0;
         g_ScratchVectorA.y = S16_AT(t, 0x86) - S16_AT(t, 0x84);
         g_ScratchVectorA.z = 0;
-        func_801258A4(t + 0x2C, &g_ScratchVectorA);
+        f_ResolveMeshWallCollisions(t + 0x2C, &g_ScratchVectorA);
         x = (rcos(S16_AT(t, 0x56) + 0x400) * (S16_AT(a, 0x80) + S16_AT(t, 0x80) + 0x1E)) >> 12;
         z = (rsin(S16_AT(t, 0x56) + 0x400) * (S16_AT(a, 0x80) + S16_AT(t, 0x80) + 0x1E)) >> 12;
         S16_AT(a, 0x2E) = S16_AT(t, 0x2E) + x;
@@ -1776,7 +1781,7 @@ void func_8010DBE4(u8 *a)
         g_ScratchVectorA.x = 0;
         g_ScratchVectorA.y = S16_AT(a, 0x62);
         g_ScratchVectorA.z = 0;
-        func_801258A4(a + 0x2C, &g_ScratchVectorA);
+        f_ResolveMeshWallCollisions(a + 0x2C, &g_ScratchVectorA);
         {
             u32 m, n;
             s16 h = S16_AT(a, 0x2E);
@@ -1918,7 +1923,7 @@ void func_8010E1F4(Tomba *tomba) {
         }
         POS_X(tomba) += tomba->speed << 8;
         POS_Y(tomba) += tomba->velY << 8;
-        if (func_8010B634(tomba) != 0) {
+        if (f_ResolveFreeRoamTombaGround(tomba) != 0) {
             f_PlaySoundEffect(3, 0, 0);
             tomba->airState = 0;
             tomba->speed = 0;
@@ -2135,7 +2140,8 @@ void func_8010EA30(Tomba *tomba)
     }
 }
 
-void func_8010EBA8(Tomba *tomba)
+/* Tomba uses an item in an area with free movement: message, animation, effect. */
+void f_UpdateFreeRoamItemUseAction(Tomba *tomba)
 {
     u8 s;
 
@@ -2258,7 +2264,7 @@ void func_8010ED88(Tomba *tomba) {
         f_UpdateTombaEquipmentChangeAction(tomba);
         break;
     case 0x12:
-        func_8010EBA8(tomba);
+        f_UpdateFreeRoamItemUseAction(tomba);
         if (g_ScriptedInteractionMode != 0) {
             if (g_ItemUseState < 4) {
                 tomba->flags = 3;
@@ -2332,7 +2338,7 @@ void func_8010F01C(Tomba *tomba) {
         f_UpdateTombaEquipmentChangeAction(tomba);
         return;
     case 0x12:
-        func_8010EBA8(tomba);
+        f_UpdateFreeRoamItemUseAction(tomba);
         break;
     case 0x38:
         func_8010B8B8(tomba);
@@ -2399,7 +2405,7 @@ void func_8010F01C(Tomba *tomba) {
                 tomba->velY = 0;
             } else {
             fall:
-                func_8010B634(tomba);
+                f_ResolveFreeRoamTombaGround(tomba);
                 if (tomba->onGround == 0) {
                     goto add;
                 }
@@ -2438,7 +2444,7 @@ void func_8010F01C(Tomba *tomba) {
             if ((s32)D_1F800184 == 1) {
                 goto zero;
             }
-            func_8010B634(tomba);
+            f_ResolveFreeRoamTombaGround(tomba);
             if (tomba->onGround == 0) {
                 goto add;
             }
@@ -2471,7 +2477,7 @@ void func_8010F01C(Tomba *tomba) {
             if (g_GameState.area == 7) {
                 tomba->y += 0xA;
             }
-            if (func_8010B634(tomba) != 0) {
+            if (f_ResolveFreeRoamTombaGround(tomba) != 0) {
                 tomba->step++;
                 D_800E7EFE = 1;
             }
@@ -2488,7 +2494,8 @@ void func_8010F01C(Tomba *tomba) {
 }
 
 extern u8 g_InteriorTransitionGate;
-void func_8010F63C(Tomba *tomba) {
+/* Tomba's update in areas with free movement; the pad is swapped for the script's during scenes. */
+void f_UpdateFreeRoamTombaPlayer(Tomba *tomba) {
     u16 held;
     u16 pad;
 
@@ -2508,7 +2515,7 @@ void func_8010F63C(Tomba *tomba) {
             }
         }
         func_8010ED88(tomba);
-        func_800597AC(tomba);
+        f_UpdateTombaModelTransforms(tomba);
         g_ButtonsPressedThisFrame = held;
         g_ButtonsHeld = pad;
         break;
@@ -2530,7 +2537,7 @@ void func_8010F63C(Tomba *tomba) {
             g_ControllerTypeId.y = 0;
         }
         func_8010F01C(tomba);
-        func_800597AC(tomba);
+        f_UpdateTombaModelTransforms(tomba);
         g_ButtonsPressedThisFrame = held;
         g_ButtonsHeld = pad;
         break;
@@ -2639,7 +2646,7 @@ void func_8010F9E4(Tomba *tomba) {
     u8 *e;
     s32 m;
 
-    func_8010A6E8();
+    f_SpawnFreeRoamMovementHintController();
     tomba->active = 1;
     m = g_GameplayPhase;
     tomba->groundFlags = 0;
@@ -3533,7 +3540,7 @@ void func_80111974(Tomba *tomba) {
                 func_8011053C(tomba, e);
                 break;
             case 31:
-                func_80023764(tomba, e);
+                f_MarkActorOnTombaRadialContact(tomba, e);
                 break;
             case 26:
                 func_8010FFF4(tomba, e);
@@ -3681,7 +3688,7 @@ void func_80112140(Actor *actor)
         if (e->flags & 1) {
             switch (e->variant) {
             case 0xE: case 0xF: case 0x19: case 0x22: case 0x25: case 0x27:
-                func_800241FC(actor, e);
+                f_ResolveActorPairContactMode0(actor, e);
                 break;
             }
         }
@@ -3694,7 +3701,7 @@ void func_80112140(Actor *actor)
         l++;
         if (e->flags & 1) {
             if (e->allocClass == 9) {
-                func_800241FC(actor, e);
+                f_ResolveActorPairContactMode0(actor, e);
             } else if (e->variant == 8) {
                 f_SnapActorOntoCylinderTop(actor, e);
             }
@@ -3748,7 +3755,7 @@ static inline void inl_80112738(Tomba *tomba) {
         }
     }
 }
-/* func_80112A98, inlined */
+/* f_ResolveTombaListAContacts, inlined */
 static inline void inl_80112A98(Tomba *tomba)
 {
     u8 **l = g_ActorListA;
@@ -3959,7 +3966,8 @@ void func_80112958(Tomba *tomba, Actor *actor) {
     }
 }
 
-void func_80112A98(Tomba *tomba)
+/* Tests Tomba against the list A actors that block or carry. */
+void f_ResolveTombaListAContacts(Tomba *tomba)
 {
     u8 **l = g_ActorListA;
     Actor *e;
@@ -5384,7 +5392,7 @@ extern u8 *D_80129B6C[];
 extern V3u D_80129B8C[];
 extern V3u D_80129BA4[];
 extern s16 g_CameraDistance;
-void func_801167C4(u8 *a, s32 ang);
+void f_SetCameraPositionAroundTomba(u8 *a, s32 ang);
 void func_801152A8(void) {
     Tomba *tomba = g_Tomba;
     u8 *c;
@@ -5440,12 +5448,12 @@ void func_801152A8(void) {
         S16_AT(c, 0x52) = 0x1C00;
         S32_AT(c, 0x58) = 0x160;
         S16_AT(c, 0xE) = AS_U16(tomba->y) + ((rsin(S16_AT(c, 0xA)) * (g_CameraDistance + S32_AT(c, 0x58))) >> 12);
-        func_801167C4(c, (U16_AT(c, 0x52) + 0x800) & 0xFFF);
+        f_SetCameraPositionAroundTomba(c, (U16_AT(c, 0x52) + 0x800) & 0xFFF);
     }
     f_SnapCameraPositionAndRebuildView(c, POS(tomba));
 }
 
-void func_801167C4(u8 *a, s32 ang);
+void f_SetCameraPositionAroundTomba(u8 *a, s32 ang);
 extern u16 *D_80129B6C_u16PtrArray[];
 void func_801154DC(void)
 {
@@ -5495,11 +5503,12 @@ void func_801154DC(void)
     }
     *(s32 *)(cam + 0x58) = 0;
     S16_AT(cam, 0xA) = 0x178;
-    func_801167C4(cam, (U16_AT(cam, 0x52) + 0x800) & 0xFFF);
+    f_SetCameraPositionAroundTomba(cam, (U16_AT(cam, 0x52) + 0x800) & 0xFFF);
     f_SnapCameraPositionAndRebuildView(cam, POS(tomba));
 }
 
-s32 func_80115620(s32 arg0, s32 arg1, s32 arg2) {
+/* Turns arg1 towards arg0 in steps that get shorter as the angles close up. */
+s32 f_StepAngleTowardEased(s32 arg0, s32 arg1, s32 arg2) {
     s32 var_v0;
     s16 temp_a0;
 
@@ -5712,7 +5721,7 @@ end:
 
 void func_80115D84(u8 *a, Tomba *tomba) {
     if (D_1F8001C6 != 0) {
-        S16_AT(a, 0x52) = func_80115620(tomba->rotY, S16_AT(a, 0x52), 2);
+        S16_AT(a, 0x52) = f_StepAngleTowardEased(tomba->rotY, S16_AT(a, 0x52), 2);
         return;
     }
     if (g_InteriorTransitionGate != 0 || tomba->itemLock != 0) {
@@ -5726,7 +5735,7 @@ void func_80115D84(u8 *a, Tomba *tomba) {
             return;
         }
         if (func_80115AAC(a) == 0) {
-            S16_AT(a, 0x52) = func_80115620(tomba->rotY, S16_AT(a, 0x52), 1);
+            S16_AT(a, 0x52) = f_StepAngleTowardEased(tomba->rotY, S16_AT(a, 0x52), 1);
         }
         return;
     case 1:
@@ -5742,10 +5751,10 @@ void func_80115D84(u8 *a, Tomba *tomba) {
             break;
         }
         if (func_80115AAC(a) == 0) {
-            S16_AT(a, 0x52) = func_80115620(tomba->rotY, S16_AT(a, 0x52), 0);
+            S16_AT(a, 0x52) = f_StepAngleTowardEased(tomba->rotY, S16_AT(a, 0x52), 0);
         } else if (a[0x65] == 2) {
             a[3]++;
-            S16_AT(a, 0x52) = func_80115620(S16_AT(a, 0x6A), S16_AT(a, 0x52), 0);
+            S16_AT(a, 0x52) = f_StepAngleTowardEased(S16_AT(a, 0x6A), S16_AT(a, 0x52), 0);
         }
         return;
     case 3:
@@ -5753,7 +5762,7 @@ void func_80115D84(u8 *a, Tomba *tomba) {
             break;
         }
         if (func_80115AAC(a) == 0) {
-            S16_AT(a, 0x52) = func_80115620(S16_AT(a, 0x6A), S16_AT(a, 0x52), 0);
+            S16_AT(a, 0x52) = f_StepAngleTowardEased(S16_AT(a, 0x6A), S16_AT(a, 0x52), 0);
         }
         return;
     default:
@@ -5770,7 +5779,7 @@ static inline s32 Idx5(u8 *g)
 {
     return g[0xF] - 5;
 }
-/* func_801167C4, inlined */
+/* f_SetCameraPositionAroundTomba, inlined */
 static inline void inl_801167C4(u8 *a, s32 ang) {
     Tomba *tomba = g_Tomba;
     s16 *c;
@@ -5966,7 +5975,8 @@ void func_801167A8(void)
     c->unk6E = 0xA0;
 }
 
-void func_801167C4(u8 *a, s32 ang) {
+/* Puts the camera on a circle around Tomba at angle ang. */
+void f_SetCameraPositionAroundTomba(u8 *a, s32 ang) {
     Tomba *tomba = g_Tomba;
     u8 *sc;
     s16 r;
@@ -7212,16 +7222,16 @@ void func_80118880(PartsOwner80118880 *a) {
 
 s32 func_80118B50(Actor *actor) {
     if (actor->timer != 0) {
-        if ((func_80119694(actor, (s32) actor->x, (s32) actor->z) << 0x10) != 0) {
+        if ((f_MovePickupToPoint(actor, (s32) actor->x, (s32) actor->z) << 0x10) != 0) {
             actor->subState = 3;
         }
     } else if (g_GameState.pad1[0x18D] & 0x80) {
-        if ((func_80119694(actor, (s32) (s16) ((u16) actor->x - 0x14A), (s32) (s16) ((u16) actor->z - 0x10E)) << 0x10) != 0) {
+        if ((f_MovePickupToPoint(actor, (s32) (s16) ((u16) actor->x - 0x14A), (s32) (s16) ((u16) actor->z - 0x10E)) << 0x10) != 0) {
             actor->subState = 1;
             actor->step = 0;
             actor->behaviour = 4;
         }
-    } else if ((func_80119694(actor, (s32) (s16) ((u16) actor->x - 0x118), (s32) (s16) ((u16) actor->z - 0x10E)) << 0x10) != 0) {
+    } else if ((f_MovePickupToPoint(actor, (s32) (s16) ((u16) actor->x - 0x118), (s32) (s16) ((u16) actor->z - 0x10E)) << 0x10) != 0) {
         g_GameState.pad1[0x18D] = 3;
         actor->subState = 0;
     }
@@ -7562,7 +7572,8 @@ void func_80119510(u8 *a)
 }
 
 extern u8 *g_SpawnedPickup_u8Ptr;
-s32 func_80119694(Actor *actor, s16 x, s16 z)
+/* Carries the spawned pickup to (x, z). Returns 1 on arrival. */
+s32 f_MovePickupToPoint(Actor *actor, s16 x, s16 z)
 {
     u8 *p = g_SpawnedPickup_u8Ptr;
     s16 dx;
@@ -7932,11 +7943,11 @@ void func_8011A10C(Actor *actor) {
 
 void func_8011A1F0(Actor *actor) {
     if (actor->timer != 0) {
-        if ((s16)func_80119694(actor, actor->x, actor->z) != 0) {
+        if ((s16)f_MovePickupToPoint(actor, actor->x, actor->z) != 0) {
             actor->subState = 0;
             actor->step = 3;
         }
-    } else if ((s16)func_80119694(actor, actor->x, (s16)(actor->z - 0x1C2)) != 0) {
+    } else if ((s16)f_MovePickupToPoint(actor, actor->x, (s16)(actor->z - 0x1C2)) != 0) {
         actor->subState = 1;
         actor->step = 0;
         actor->behaviour = 5;
@@ -7981,7 +7992,7 @@ void func_8011A348(Actor *actor) {
     GameState *g;
 
     if (actor->timer != 0) {
-        if ((s16)func_80119694(actor, actor->x, actor->z) != 0) {
+        if ((s16)f_MovePickupToPoint(actor, actor->x, actor->z) != 0) {
             g = &g_GameState;
             if (g->pad1[0x19A] == 0) {
                 g->pad1[0x19A]++;
@@ -7994,7 +8005,7 @@ void func_8011A348(Actor *actor) {
                 actor->step = 3;
             }
         }
-    } else if ((s16)func_80119694(actor, actor->x, (s16)(actor->z - 0x1C2)) != 0) {
+    } else if ((s16)f_MovePickupToPoint(actor, actor->x, (s16)(actor->z - 0x1C2)) != 0) {
         g_GameState.pad1[0x19A]++;
         actor->subState = 0;
         actor->step = 3;
@@ -10066,7 +10077,7 @@ extern u8 D_8012B130[];
 extern u8 D_8012B100[];
 extern u8 D_8012AF14[];
 void func_8011EF70(Actor *arg0);
-void func_8011EFC8(Actor *a);
+void f_AdvanceActorResponseScript(Actor *a);
 void func_8011E7C8(Actor *actor)
 {
     u8 *g;
@@ -10135,7 +10146,7 @@ void func_8011E7C8(Actor *actor)
             func_8011EF70(actor);
             break;
         case 1:
-            func_8011EFC8(actor);
+            f_AdvanceActorResponseScript(actor);
             break;
         case 2:
             func_8011EAD4(actor);
@@ -10312,7 +10323,7 @@ void func_8011EF70(Actor *actor) {
 }
 
 extern void *D_8012B370[];
-void func_8011EFC8(Actor *actor)
+void f_AdvanceActorResponseScript(Actor *actor)
 {
     if (actor->scriptFlags == 0xFF) {
         f_LoadActorScript(actor, D_8012B370[actor->behaviour]);
@@ -12852,7 +12863,7 @@ typedef struct {
 extern Cam80123E1C g_Camera_Cam_2;
 extern s32 D_800A3F90;
 extern s32 D_800A3F94;
-void func_80124138(u8 *a, s32 *p0, s32 *p1, s32 *p2);
+void f_CollectMeshCellsInTriangle(u8 *a, s32 *p0, s32 *p1, s32 *p2);
 void func_80123E1C(u8 *a) {
     s32 p[6];
     s32 ang;
@@ -12893,7 +12904,7 @@ void func_80123E1C(u8 *a) {
     p[4] /= 640;
     p[5] /= 640;
     a[6] = 0;
-    func_80124138(a, &p[0], &p[2], &p[4]);
+    f_CollectMeshCellsInTriangle(a, &p[0], &p[2], &p[4]);
 }
 
 extern s8 *g_FileTable_s8PtrArray[];
@@ -12923,7 +12934,8 @@ static inline void tri_span_e610(u8 *a, s32 y, s32 l, s32 r) {
         }
     }
 }
-void func_80124138(u8 *a, s32 *p0, s32 *p1, s32 *p2) {
+/* Lists the mesh cells inside a triangle, row by row (used for the area the camera sees). */
+void f_CollectMeshCellsInTriangle(u8 *a, s32 *p0, s32 *p1, s32 *p2) {
     s32 x0 = p0[0], y0 = p0[1];
     s32 x1 = p1[0], y1 = p1[1];
     s32 x2 = p2[0], y2 = p2[1];
@@ -13221,7 +13233,7 @@ typedef struct {
     u32 *tbl;
     u16 list[1];
 } PartList;
-void func_80124CB8(PartList *a)
+void f_DrawModelPrimitives(PartList *a)
 {
     u16 *p = a->list;
     u16 *end;
@@ -13526,7 +13538,7 @@ if (mode == 1) {
     return f;
 }
 
-void func_8012555C(u32 *p, void *b)
+void f_DrawOverlayModelPrimitiveBatches(u32 *p, void *b)
 {
     u32 lo = *p;
     u32 packed;
@@ -13560,7 +13572,8 @@ void func_801255C0(s32 arg0) {
 }
 
 extern s32 D_801390E0[];
-void func_80125618(u8 *a, s32 *b) {
+/* Pushes the point across the triangle edge that it crossed least. */
+void f_PushPointAcrossTriangleEdge(u8 *a, s32 *b) {
     s32 i;
     s32 j;
     s32 m;
@@ -13699,7 +13712,8 @@ extern ColTable D_801385C4;
 extern ColTable D_801385D0;
 extern s32 D_1F8001C8[];
 extern s32 D_801390F0[];
-s32 func_801258A4(s32 *pos, s16 *off)
+/* Pushes a position out of the wall triangles around it. Returns 1 if it touched any. */
+s32 f_ResolveMeshWallCollisions(s32 *pos, s16 *off)
 {
     s32 best = 0;
     s32 ret = best;
@@ -13795,7 +13809,7 @@ s32 func_801258A4(s32 *pos, s16 *off)
         if (hit == NULL) {
             break;
         }
-        func_80125618(hit, v);
+        f_PushPointAcrossTriangleEdge(hit, v);
         ret = 1;
         found[n++] = hit;
     }
@@ -14075,7 +14089,8 @@ s32 func_80126240(Actor *actor) {
 
 extern u16 g_TombaX_u16;
 extern u16 g_TombaZ_u16;
-s32 func_801265AC(u8 *a)
+/* Walks Tomba to the script's point (+0x74, +0x76). Returns 1 on arrival. */
+s32 f_WalkTombaToPoint(u8 *a)
 {
     Tomba *tomba = g_Tomba;
     u8 *p;
@@ -14161,7 +14176,7 @@ s32 func_801265AC(u8 *a)
     return 0;
 }
 
-s32 func_80126968(u8 *a)
+s32 f_MoveTombaAlongArcToAngle(u8 *a)
 {
     Tomba *tomba = g_Tomba;
     u16 dx = g_TombaX_u16 - U16_AT(a, 0x2E);
@@ -14384,7 +14399,7 @@ typedef struct {
     u16 pad2;
 } AreaPolyFT4;
 extern u32 *g_RenderOrderingTables;
-AreaPolyFT4 *func_80127034(AreaPolyFT4 *p, s32 x, s32 y, s32 w, s32 h, s16 c, s16 cy) {
+AreaPolyFT4 *f_DrawEvilPigPortalCrossQuads(AreaPolyFT4 *p, s32 x, s32 y, s32 w, s32 h, s16 c, s16 cy) {
     u32 rgbc;
     u16 clut;
     s16 x0, x1;
@@ -14489,13 +14504,13 @@ void func_80127170(Actor *actor)
         acc += rand() & 0x1F;
         ax = ((dx * 7) >> 3) + sxy.x;
         ay = ((dy * 7) >> 3) + sxy.y;
-        pp = func_80127034(pp, (s16)ax, (s16)ay, 12, 12, (s16)(acc + 0x30), 6);
+        pp = f_DrawEvilPigPortalCrossQuads(pp, (s16)ax, (s16)ay, 12, 12, (s16)(acc + 0x30), 6);
         ax = ((dx * 3) >> 3) + sxy.x;
         ay = ((dy * 3) >> 3) + sxy.y;
-        pp = func_80127034(pp, (s16)ax, (s16)ay, 0x20, 0x20, (s16)(acc + 0x30), 6);
+        pp = f_DrawEvilPigPortalCrossQuads(pp, (s16)ax, (s16)ay, 0x20, 0x20, (s16)(acc + 0x30), 6);
         ax = ((dx * 3) >> 1) + sxy.x;
         ay = ((dy * 3) >> 1) + sxy.y;
-        pp = func_80127034(pp, (s16)ax, (s16)ay, 0x30, 0x30, (s16)(acc + 0x28), 7);
+        pp = f_DrawEvilPigPortalCrossQuads(pp, (s16)ax, (s16)ay, 0x30, 0x30, (s16)(acc + 0x28), 7);
         g_UiPrimitiveCursor = pp;
     }
     b = actor;
@@ -14520,7 +14535,7 @@ void func_80127170(Actor *actor)
     *p88 = (u32)xx >> 8;
     *p84 = (u32)yy >> 8;
     }
-    AS_S32(actor->sequence) = func_800328BC(actor, t);
+    AS_S32(actor->sequence) = f_DrawActorSpriteStream(actor, t);
     c = actor;
     q84 = p84;
     q88 = p88;

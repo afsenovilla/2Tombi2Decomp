@@ -536,10 +536,10 @@ static inline void inl_80108B0C(void)
     g_FrameCounter++;
     ((GameFrames *)&g_GameState)->frames++;
     if (D_1F800136_u8 == 0) {
-        func_80059D28();
-        func_80069B28();
+        f_DispatchTombaAreaUpdate();
+        f_UpdateActiveWorldActors();
         func_80026368();
-        func_8007A904();
+        f_UpdateSecondaryActorLists();
         f_UpdateGameplayHudAndEventNotifications();
         f_UpdatePopupManager();
         func_80026C88();
@@ -561,8 +561,8 @@ static inline void inl_80108BE4(void)
     g_FrameCounter++;
     ((GameFrames *)&g_GameState)->frames++;
     if (D_1F800136_u8 == 0) {
-        func_80059D28();
-        func_80069B28();
+        f_DispatchTombaAreaUpdate();
+        f_UpdateActiveWorldActors();
         func_80026368();
         func_8007B04C();
         f_UpdateGameplayHudAndEventNotifications();
@@ -1275,10 +1275,10 @@ void func_80108B0C(void)
     g_FrameCounter++;
     ((GameFrames *)&g_GameState)->frames++;
     if (D_1F800136_u8 == 0) {
-        func_80059D28();
-        func_80069B28();
+        f_DispatchTombaAreaUpdate();
+        f_UpdateActiveWorldActors();
         func_80026368();
-        func_8007A904();
+        f_UpdateSecondaryActorLists();
         f_UpdateGameplayHudAndEventNotifications();
         f_UpdatePopupManager();
         func_80026C88();
@@ -1300,8 +1300,8 @@ void func_80108BE4(void)
     g_FrameCounter++;
     ((GameFrames *)&g_GameState)->frames++;
     if (D_1F800136_u8 == 0) {
-        func_80059D28();
-        func_80069B28();
+        f_DispatchTombaAreaUpdate();
+        f_UpdateActiveWorldActors();
         func_80026368();
         func_8007B04C();
         f_UpdateGameplayHudAndEventNotifications();
@@ -1324,8 +1324,8 @@ void func_80108CAC(void)
     ((GameFrames *)&g_GameState)->frames++;
     if (D_1F800136_u8 == 0) {
         func_80026368();
-        func_8007A904();
-        func_80059D28();
+        f_UpdateSecondaryActorLists();
+        f_DispatchTombaAreaUpdate();
         f_UpdateGameplayHudAndEventNotifications();
         f_UpdatePopupManager();
         f_UpdateCameraController();

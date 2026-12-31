@@ -37,3 +37,5 @@ f_DrawEvilPigPortalCrossQuads = 0x8010D7D4; // type:func ghidra
 f_PlayEvilPigDoorStreamedAudioSegment = 0x8010DF68; // type:func ghidra
 g_EvilFlamePigPlatePlacements = 0x8010E004; // ghidra
 g_EvilPigDoorPlacementTablesByScene = 0x8010E044; // ghidra
+f_ResolveTombaType65ActorContact = 0x80109078; // type:func
+f_ResolveActiveColliderType65Contact = 0x801091CC; // type:func

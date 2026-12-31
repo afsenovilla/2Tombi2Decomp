@@ -1,0 +1,3 @@
+
+f_CollectMeshCellsInTriangle = 0x8010A3AC; // type:func
+f_DrawModelPrimitives = 0x80109FE0; // type:func

@@ -125,7 +125,8 @@ extern u8 g_ActorListACount;
             }                                            \
         }                                                \
     }
-void func_8010949C(void)
+/* Puts the list C actors that stand on a list A cylinder on top of it. */
+void f_SnapListCActorsOntoCylinders(void)
 {
     u8 **l = g_ActorListC;
     u8 *e;
@@ -207,7 +208,7 @@ static inline void inl_80109F34(Tomba *tomba)
                 f_ResolveTombaPlaneTransitionActorContact(tomba, b);
                 break;
             case 31:
-                func_80023764(tomba, b);
+                f_MarkActorOnTombaRadialContact(tomba, b);
                 break;
             case 18:
             case 32:
@@ -272,12 +273,13 @@ void f_DispatchWisdomTowerTombaContacts(void)
     f_ResolveFlag40ActorClass5Contacts();
     inl_8010A034();
     func_801092E8();
-    func_8010949C();
+    f_SnapListCActorsOntoCylinders();
     inl_80109D28(tomba);
 }
 
 extern u16 D_800BF812;
-void func_80109AD8(Tomba *tomba)
+/* Stops Tomba at the area's lowest floor. */
+void f_ClampTombaToAreaFloor(Tomba *tomba)
 {
     u16 limit = D_800BF812;
 
@@ -289,7 +291,8 @@ void func_80109AD8(Tomba *tomba)
     }
 }
 
-void func_80109B38(Tomba *tomba)
+/* Stops Tomba at the floor height the scene state gives, if it gives one. */
+void f_ClampTombaToSceneFloor(Tomba *tomba)
 {
     u8 *s = g_SceneState;
     u16 limit;
@@ -305,7 +308,8 @@ void func_80109B38(Tomba *tomba)
     }
 }
 
-void func_80109BA8(Tomba *tomba)
+/* Tests Tomba against the list A actors that block or carry. */
+void f_ResolveTombaListAContacts(Tomba *tomba)
 {
     u8 **l = g_ActorListA;
     Actor *e;
@@ -325,7 +329,8 @@ void func_80109BA8(Tomba *tomba)
     }
 }
 
-void func_80109C6C(Actor *a0)
+/* Tests Tomba against the list B actors, each with its variant's contact handler. */
+void f_ResolveTombaListBContacts(Actor *a0)
 {
     Tomba *tomba = a0;
     u8 **p;
@@ -346,7 +351,7 @@ void func_80109C6C(Actor *a0)
                 f_ResolveTombaPlaneTransitionActorContact(tomba, b);
                 break;
             case 31:
-                func_80023764(tomba, b);
+                f_MarkActorOnTombaRadialContact(tomba, b);
                 break;
             case 18:
             case 32:
@@ -357,7 +362,8 @@ void func_80109C6C(Actor *a0)
     }
 }
 
-void func_80109D6C(void)
+/* Tests every active world actor against the list A actors of variant 8. */
+void f_ResolveActiveActorListAContacts(void)
 {
     Actor *a;
     u8 **p;
@@ -381,7 +387,8 @@ void func_80109D6C(void)
     }
 }
 
-void func_80109E6C(Actor *actor)
+/* Puts the actor on top of any list A cylinder it stands on. */
+void f_SnapActorOntoListACylinders(Actor *actor)
 {
     u8 **l;
     Actor *e;
@@ -848,7 +855,8 @@ void f_UpdateWisdomTowerInteriorEntranceActor(u8 *a)
     }
 }
 
-s32 func_8010ACA0(u8 *a, s16 id)
+/* Shows movement hint id for 90 frames. */
+s32 f_ShowTimedMovementHint(u8 *a, s16 id)
 {
     u8 *o;
 
@@ -1338,7 +1346,7 @@ typedef struct {
     u32 *tbl;
     u16 list[1];
 } PartList;
-void func_8010BA40(PartList *a)
+void f_DrawModelPrimitives(PartList *a)
 {
     u16 *p = a->list;
     u16 *end;
@@ -1364,7 +1372,8 @@ void func_8010BA40(PartList *a)
     }
 }
 
-u32 *func_8010BB40(u32 *f, u32 *ot, s32 n)
+/* Draws n GT3 model faces (packed colours) through the GTE into ot. Returns the data after them. */
+u32 *f_DrawPackedColorGt3Batch(u32 *f, u32 *ot, s32 n)
 {
     s32 sz[3];
     s32 *otz = (s32 *)0x1F800004;
@@ -1453,7 +1462,8 @@ u32 *func_8010BB40(u32 *f, u32 *ot, s32 n)
     return f;
 }
 
-u32 *func_8010BDE4(u32 *f, u32 *ot, s32 n)
+/* Draws n GT4 model faces (packed colours) through the GTE into ot. Returns the data after them. */
+u32 *f_DrawPackedColorGt4Batch(u32 *f, u32 *ot, s32 n)
 {
     s32 sz[4];
     s32 *otz = (s32 *)0x1F800004;
@@ -1559,7 +1569,7 @@ u32 *func_8010BDE4(u32 *f, u32 *ot, s32 n)
     return f;
 }
 
-void func_8010C118(u32 *p, void *b)
+void f_DrawOverlayModelPrimitiveBatches(u32 *p, void *b)
 {
     u32 lo = *p;
     u32 packed;
@@ -1567,7 +1577,7 @@ void func_8010C118(u32 *p, void *b)
     packed = lo;
     lo = packed & 0xFFFF;
     p += 4;
-    func_8010BDE4(func_8010BB40(p, b, lo), b, packed >> 16);
+    f_DrawPackedColorGt4Batch(f_DrawPackedColorGt3Batch(p, b, lo), b, packed >> 16);
 }
 
 typedef struct {
@@ -1585,7 +1595,8 @@ typedef struct {
 extern T2CamD0 g_Camera;
 extern s32 D_800A3F90;
 extern s32 D_800A3F94;
-void func_8010C160(u8 *a)
+/* Builds the camera's view triangle on the ground and lists the mesh cells inside it. */
+void f_CollectVisibleMeshCells(u8 *a)
 {
     T2SVec v0, v1, v2;
     T2CamD0 *c = &g_Camera;
@@ -1620,7 +1631,7 @@ void func_8010C160(u8 *a)
     v2.vx /= 640;
     v2.vy /= 640;
     a[6] = 0;
-    func_8010C440(a, &v0, &v1, &v2);
+    f_CollectMeshCellsInTriangle(a, &v0, &v1, &v2);
 }
 
 typedef struct {
@@ -1628,7 +1639,8 @@ typedef struct {
 } T2Pt16;
 extern s32 g_FileTable[];
 typedef struct { u8 pad0[0x10]; s16 list[1]; } TriGrid;
-void func_8010C440(u8 *g, T2Pt16 *p0, T2Pt16 *p1, T2Pt16 *p2)
+/* Lists the mesh cells inside a triangle, row by row (used for the area the camera sees). */
+void f_CollectMeshCellsInTriangle(u8 *g, T2Pt16 *p0, T2Pt16 *p1, T2Pt16 *p2)
 {
     s32 x0, y0, x1, y1, x2, y2, t;
     s32 dx01, dx02, dy01, dy02;

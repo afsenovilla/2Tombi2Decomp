@@ -23,7 +23,7 @@ typedef struct {
 typedef struct { s16 x, y, z, pad; } RingVec;
 typedef struct { s16 pos; s16 vel; } RiseMotion;
 
-void func_80109078(Tomba *tomba, Actor *actor) {
+void f_ResolveTombaType65ActorContact(Tomba *tomba, Actor *actor) {
     s32 t, u;
 
     if (g_ScriptedInteractionMode != 0 || g_SceneState[5] != 0) {
@@ -48,7 +48,7 @@ void func_80109078(Tomba *tomba, Actor *actor) {
 
 extern s8 D_800BF80D;
 extern u8 g_ActorLoopCount_u8;
-void func_801091CC(Actor *actor, Actor *other) {
+void f_ResolveActiveColliderType65Contact(Actor *actor, Actor *other) {
     u8 *q = (u8 *)&actor->unk60;
     u32 k;
     s32 s;
@@ -114,10 +114,10 @@ void func_80109398(Tomba *tomba)
                 f_ResolveTombaType12ActorContact(tomba, e);
                 break;
             case 0x1F:
-                func_80023764(tomba, e);
+                f_MarkActorOnTombaRadialContact(tomba, e);
                 break;
             case 0x65:
-                func_80109078(tomba, e);
+                f_ResolveTombaType65ActorContact(tomba, e);
                 break;
             case 0x66:
                 f_ArmTombaFacingInteraction45(tomba, e);
@@ -167,7 +167,7 @@ void func_801095B8(void)
                     f_ResolveActiveColliderOffsetActorContact(p, e);
                     break;
                 case 0x65:
-                    func_801091CC(p, e);
+                    f_ResolveActiveColliderType65Contact(p, e);
                     break;
                 case 0x12:
                 case 0x1F:
@@ -2475,7 +2475,7 @@ void func_8010D910(Actor *actor)
     r = rand();
     t = POS_Z(actor);
     *d = ((0x100 - S32_AT(actor, 0x50)) << 4) + (r & 0x3FF);
-    AS_S32(actor->sequence) = func_800328BC(actor, t);
+    AS_S32(actor->sequence) = f_DrawActorSpriteStream(actor, t);
     c = actor;
     q84 = p84;
     q88 = p88;

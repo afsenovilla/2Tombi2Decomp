@@ -7,7 +7,9 @@
 
 extern u16 D_800BF812;
 
-void func_80109208(Tomba *tomba)
+/* Stops Tomba at the area's lowest floor. */
+
+void f_ClampTombaToAreaFloor(Tomba *tomba)
 {
     u16 limit = D_800BF812;
 
@@ -20,7 +22,8 @@ void func_80109208(Tomba *tomba)
 }
 
 extern u8 g_SceneState[];
-void func_80109268(Tomba *tomba)
+/* Stops Tomba at the floor height the scene state gives, if it gives one. */
+void f_ClampTombaToSceneFloor(Tomba *tomba)
 {
     u8 *s = g_SceneState;
     u16 limit;
@@ -1029,7 +1032,7 @@ void func_8010B0B8(PartList *a)
     }
 }
 
-void func_8010B1B8(u32 *p, void *b)
+void f_DrawOverlayModelPrimitiveBatches(u32 *p, void *b)
 {
     u32 lo = *p;
     u32 packed;
@@ -1206,7 +1209,8 @@ void func_8010B8EC(u8 *a)
 extern u8 *g_FileTableEntry11;
 extern s16 D_1F8000F0;
 extern s16 g_CameraYaw;
-void func_8010B918(u8 *a)
+/* Reads the backdrop layer header, then scrolls the layer with the camera. */
+void f_UpdateTilemapLayerScroll(u8 *a)
 {
     s32 pad;
     u8 *p = g_FileTableEntry11;
@@ -1397,7 +1401,8 @@ typedef struct {
     u16 clut;
 } T2Sprt16;
 extern T2Sprt16 *g_UiPrimitiveCursor_T2Sprt16Ptr;
-void func_8010BE30(u8 *a)
+/* Draws the scrolling backdrop: a screen of 16x16 tiles from a map that wraps round. */
+void f_DrawWrappedTilemapLayer(u8 *a)
 {
     s32 w2 = a[0x10] * 2;
     s32 size = w2 * a[0x11];
@@ -1673,7 +1678,7 @@ void func_8010C7F4(u8 *a)
         gte_ldv0(v);
         if (f_ProjectEffectPointToScreenAndDepth(0) == 0) {
             *q88 = *p = *p * 2;
-            func_8002847C(tab.w[i & 3], 0, 0);
+            f_DrawScaledGt4SpriteStream(tab.w[i & 3], 0, 0);
         }
     }
 }
@@ -3558,7 +3563,7 @@ extern s16 g_AreaVabId;
 extern M2C_UNK D_801179E0;
 extern M2C_UNK D_80118AA8;
 extern M2C_UNK D_80119AA0;
-void func_80110774(void) {
+void f_OpenAreaSequencedMusic(void) {
     f_OpenSequencedMusicSlot(0xA, &D_801179E0, 0x16, g_AreaVabId);
     f_OpenSequencedMusicSlot(0xB, &D_80118AA8, 0x10, g_AreaVabId);
     f_OpenSequencedMusicSlot(0xC, &D_80119AA0, 0x10, g_AreaVabId);
@@ -3846,7 +3851,7 @@ typedef struct { u8 pad[0x60]; s16 v[16]; } F71D;
 typedef struct { u8 pad[0x5C]; u16 f5C; } A5C;
 extern void *g_FileTable_voidPtr;
 extern void *D_80017334[];
-extern s32 func_8003F7A0();
+extern s32 f_ProjectPointToScreen();
 extern s32 atoi();
 static inline u8 *GS(void)
 {
@@ -3899,7 +3904,7 @@ void func_80111298(u8 *a)
         g_ScratchVectorA_s16Array[1] = *(u16 *)(a + 0x56) + (rsin(*(s16 *)(a + 0x5A)) * 48 >> 12);
         g_ScratchVectorA_s16Array[2] = *(u16 *)(a + 0x58);
         *(u16 *)(a + 0x5A) = (*(u16 *)(a + 0x5A) + 0x100) & 0xFFF;
-        c = func_8003F7A0(g_ScratchVectorA_s16Array, pos);
+        c = f_ProjectPointToScreen(g_ScratchVectorA_s16Array, pos);
         x = (u16)pos[0] - a[0x5F];
         y = pos[1];
         q.b = c;

@@ -1,0 +1,4 @@
+
+f_UploadStrFrameSlice = 0x801072F4; // type:func
+f_DecodeNextStrFrame = 0x8010755C; // type:func
+f_StartStrRingStream = 0x801074BC; // type:func

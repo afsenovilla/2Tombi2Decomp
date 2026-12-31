@@ -137,7 +137,7 @@ static inline void crd_draw_label(u8 *str, CrdRect *r, s32 sel)
     f_DrawTallMenuText((s16)(r->x + r->w), r->y, col, str, 3);
     r->w *= 2;
     r->w += strlen(str) << 3;
-    func_8005019C(r, mode, 0, 3);
+    f_DrawUiFrame(r, mode, 0, 3);
 }
 
 extern u16 g_ButtonsHeld;
@@ -1055,7 +1055,7 @@ void func_8018C790(s32 x, s32 y, s32 mode, u8 *e)
     r.y = y;
     r.w = 0x108;
     r.h = 0x20;
-    func_8005019C(&r, mode == 1 ? 0x60 : 0x40, 0, 5);
+    f_DrawUiFrame(&r, mode == 1 ? 0x60 : 0x40, 0, 5);
 }
 
 extern u8 *D_800A2854[];
@@ -1092,7 +1092,7 @@ void func_8018CCCC(u8 *a)
         f_DrawTallMenuText((s16)(r.x + r.w), r.y, col, str, 3);
         r.w *= 2;
         r.w += strlen(str) << 3;
-        func_8005019C(&r, mode, 0, 3);
+        f_DrawUiFrame(&r, mode, 0, 3);
     }
 }
 
@@ -1255,7 +1255,7 @@ void func_8018D26C(CrdMenu *unused)
     u8 *s;
     if (*D_800BF498.x10 != 0) {
         f_DrawTallMenuText(0x64, 8, 0, D_800BF498.x10, 4);
-        func_8005019C(D_8018A114, 0x40, 0, 4);
+        f_DrawUiFrame(D_8018A114, 0x40, 0, 4);
     }
     s = D_800BF498.xC;
     if (*s != 0) {
@@ -1276,7 +1276,7 @@ void func_8018D26C(CrdMenu *unused)
             break;
         }
         f_DrawTallMenuText(r.x, r.y, 0, D_800BF498.xC, 4);
-        func_8005019C(&r, 0x40, 0, 4);
+        f_DrawUiFrame(&r, 0x40, 0, 4);
     }
 }
 
@@ -1336,7 +1336,7 @@ void func_8018D418(u8 *a)
     pr.h = 0;
     pr.w = 0;
     f_DrawPackedUiSpriteFrame(px, *(s32 *)(tb + t), g_FileTable, &pr); } } } }
-    func_8005019C(D_8018A11C, 0x40, 0, 5);
+    f_DrawUiFrame(D_8018A11C, 0x40, 0, 5);
     f_DrawPauseMenuButtonIcon(0x4000, 0x14, 0x3C, 5);
     f_DrawPauseMenuButtonIcon(0x8000, 0x60, 0x3C, 5);
     f_DrawPauseMenuButtonIcon(0x2000, 0xAC, 0x3C, 5);

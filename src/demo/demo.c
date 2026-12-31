@@ -446,10 +446,10 @@ void func_80106E28(void)
 {
     g_FrameCounter++;
     if (D_1F800136 == 0) {
-        func_80059D28();
-        func_80069B28();
+        f_DispatchTombaAreaUpdate();
+        f_UpdateActiveWorldActors();
         func_80026368();
-        func_8007A904();
+        f_UpdateSecondaryActorLists();
         f_UpdateGameplayHudAndEventNotifications();
         f_UpdatePopupManager();
         func_80026C88();
@@ -470,8 +470,8 @@ void func_80106EE4(void)
     g_FrameCounter++;
     if (D_1F800136 == 0) {
         func_80026368();
-        func_8007A904();
-        func_80059D28();
+        f_UpdateSecondaryActorLists();
+        f_DispatchTombaAreaUpdate();
         f_UpdateGameplayHudAndEventNotifications();
         f_UpdatePopupManager();
         f_UpdateCameraController();
@@ -512,7 +512,7 @@ extern u8 D_7FFFFF[];
 extern char D_80106264[];
 extern char D_8010627C[];
 extern char D_801062A8[];
-void func_801072F4(void);
+void f_UploadStrFrameSlice(void);
 s32 func_80106F80(s32 idx)
 {
     u8 buf[0x18];
@@ -549,8 +549,8 @@ s32 func_80106F80(s32 idx)
         break;
     case 5:
         func_80107400(&g_ScratchMatrix0, 0, 0, 0, 0x100);
-        func_801074BC((s32)buf, (s32)func_801072F4);
-        if (func_8010755C(&g_ScratchMatrix0, (s16)D_80107718[idx].unk8) == -1) {
+        f_StartStrRingStream((s32)buf, (s32)f_UploadStrFrameSlice);
+        if (f_DecodeNextStrFrame(&g_ScratchMatrix0, (s16)D_80107718[idx].unk8) == -1) {
             printf(D_80106264);
             *(s16 *)(g_CurrentCooperativeWorker_s8Array + 0x4A) = 7;
             return 0;
@@ -559,7 +559,7 @@ s32 func_80106F80(s32 idx)
     case 6:
         DecDCTin(g_ScratchMatrix0.vlcbuf[g_ScratchMatrix0.vlcid], 0);
         DecDCTout(g_ScratchMatrix0.imgbuf[g_ScratchMatrix0.imgid], g_ScratchMatrix0.slice.w * g_ScratchMatrix0.slice.h / 2);
-        if (func_8010755C(&g_ScratchMatrix0, (s16)D_80107718[idx].unk8) == -1) {
+        if (f_DecodeNextStrFrame(&g_ScratchMatrix0, (s16)D_80107718[idx].unk8) == -1) {
             printf(D_8010627C);
             *(s16 *)(g_CurrentCooperativeWorker_s8Array + 0x4A) = 7;
         }
@@ -601,7 +601,7 @@ typedef struct {
     u16 width;
     u16 height;
 } StHeader;
-void func_801072F4(void)
+void f_UploadStrFrameSlice(void)
 {
     Rect16 r;
     s32 id;
@@ -644,7 +644,7 @@ void func_80107400(DecEnv *d, s16 x0, s16 y0, s16 x1, s16 y1)
     d->slice.h = 0xF0;
 }
 
-void func_801074BC(s32 a, s32 b)
+void f_StartStrRingStream(s32 a, s32 b)
 {
     u8 *buf = D_80107718[g_CurrentCooperativeWorker_s8Array[0x69]].buf;
 
@@ -659,7 +659,7 @@ typedef struct {
     u32 *vlcbuf[2];
     s32 vlcid;
 } VlcEnv;
-s32 func_8010755C(VlcEnv *dec, s32 b)
+s32 f_DecodeNextStrFrame(VlcEnv *dec, s32 b)
 {
     s32 cnt = 2000;
     u32 *next;

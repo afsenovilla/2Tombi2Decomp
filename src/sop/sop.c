@@ -95,7 +95,7 @@ void func_801092B4(void)
         if (g_GameState.pad1[0x143] != 5) {
             func_8010BFFC(&D_800ED018);
         }
-        func_80109FE0(&D_800F2418);
+        f_DrawModelPrimitives(&D_800F2418);
         f_DrawPresentationActorList();
         if (g_GameState.pad1[0x143] != 5) {
             func_8010C26C(&D_800ED018);
@@ -256,7 +256,7 @@ void func_80109860(void)
 }
 
 void func_801098E8(void) {
-    func_80109FE0(&D_800F2418);
+    f_DrawModelPrimitives(&D_800F2418);
     f_DrawPresentationActorList();
     if (g_KujaraSummitProgress != 5) {
         func_8010C26C(&D_800ED018);
@@ -532,7 +532,7 @@ typedef struct {
     u32 *tbl;
     u16 list[1];
 } PartList;
-void func_80109FE0(PartList *a)
+void f_DrawModelPrimitives(PartList *a)
 {
     u16 *p = a->list;
     u16 *end;
@@ -613,7 +613,7 @@ void func_8010A0E0(u8 *a)
     v2.vx /= 640;
     v2.vy /= 640;
     a[6] = 0;
-    func_8010A3AC(a, &v0, &v1, &v2);
+    f_CollectMeshCellsInTriangle(a, &v0, &v1, &v2);
 }
 
 typedef struct { u8 pad[0x10]; u16 cells[1]; } GridCellList;
@@ -642,7 +642,8 @@ static inline void tri_span_70a8(u8 *a, s32 y, s32 l, s32 r) {
         }
     }
 }
-void func_8010A3AC(u8 *a, s32 *p0, s32 *p1, s32 *p2) {
+/* Lists the mesh cells inside a triangle, row by row (used for the area the camera sees). */
+void f_CollectMeshCellsInTriangle(u8 *a, s32 *p0, s32 *p1, s32 *p2) {
     s32 x0 = p0[0], y0 = p0[1];
     s32 x1 = p1[0], y1 = p1[1];
     s32 x2 = p2[0], y2 = p2[1];
@@ -1403,7 +1404,7 @@ void func_8010BF54(u8 *a)
 
     D_1F800090 = 0;
     for (i = 0; i < 2; i++) {
-        func_80031D24(a + 0x2C, &v, a + 0x48);
+        f_SetEffectRenderTransformSpinY(a + 0x2C, &v, a + 0x48);
         f_DrawPackedGouraudQuadStream(D_8010CC08, 0, 0, *q);
         *(s16 *)(a + 0x4E) += 0x800;
     }

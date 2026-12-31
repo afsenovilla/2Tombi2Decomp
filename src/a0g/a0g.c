@@ -78,7 +78,8 @@ extern u8 g_ActorListACount;
             }                                            \
         }                                                \
     }
-void func_80109378(void)
+/* Puts the list C actors that stand on a list A cylinder on top of it. */
+void f_SnapListCActorsOntoCylinders(void)
 {
     u8 **l = g_ActorListC;
     u8 *e;
@@ -129,7 +130,7 @@ void func_8010959C(void)
                 g_ActorLoopCount_u8--;
                 p++;
                 if ((b->flags & 1) && (b->variant == 12 || b->variant == 31)) {
-                    func_8002421C(a, b);
+                    f_ResolveActorPairContactMode1(a, b);
                 }
             }
         }
@@ -190,7 +191,7 @@ void func_8010978C(void)
 
 extern u8 g_SceneState[];
 extern u8 g_Tomba[];
-/* func_80109D28, inlined */
+/* f_ClampTombaToSceneFloor, inlined */
 static inline void inl_80109D28(Tomba *tomba)
 {
     u8 *s = g_SceneState;
@@ -206,7 +207,7 @@ static inline void inl_80109D28(Tomba *tomba)
         }
     }
 }
-/* func_80109E70, inlined */
+/* f_ResolveTombaListAContacts, inlined */
 static inline void inl_80109E70(Tomba *tomba)
 {
     u8 **l = g_ActorListA;
@@ -226,7 +227,7 @@ static inline void inl_80109E70(Tomba *tomba)
         }
     }
 }
-/* func_80109F34, inlined */
+/* f_ResolveTombaListBContacts, inlined */
 static inline void inl_80109F34(Tomba *tomba)
 {
     u8 **p;
@@ -250,13 +251,13 @@ static inline void inl_80109F34(Tomba *tomba)
                 f_ResolveTombaType12ActorContact(tomba, b);
                 break;
             case 31:
-                func_80023764(tomba, b);
+                f_MarkActorOnTombaRadialContact(tomba, b);
                 break;
             }
         }
     }
 }
-/* func_8010A034, inlined */
+/* f_ResolveActiveActorListAContacts, inlined */
 static inline void inl_8010A034(void)
 {
     Actor *a;
@@ -312,14 +313,15 @@ void f_DispatchCourageTowerTombaContacts(void)
     f_ResolveFlag40ActorClass5Contacts();
     inl_8010A034();
     func_8010978C();
-    func_80109378();
+    f_SnapListCActorsOntoCylinders();
     func_8010959C();
     func_801096E0();
     inl_80109D28(tomba);
 }
 
 extern u16 D_800BF812;
-void func_80109CC8(Tomba *tomba)
+/* Stops Tomba at the area's lowest floor. */
+void f_ClampTombaToAreaFloor(Tomba *tomba)
 {
     u16 limit = D_800BF812;
 
@@ -331,7 +333,8 @@ void func_80109CC8(Tomba *tomba)
     }
 }
 
-void func_80109D28(Tomba *tomba)
+/* Stops Tomba at the floor height the scene state gives, if it gives one. */
+void f_ClampTombaToSceneFloor(Tomba *tomba)
 {
     u8 *s = g_SceneState;
     u16 limit;
@@ -347,7 +350,8 @@ void func_80109D28(Tomba *tomba)
     }
 }
 
-void func_80109D98(Actor *actor)
+/* Puts the actor on top of any list A cylinder it stands on. */
+void f_SnapActorOntoListACylinders(Actor *actor)
 {
     u8 **l;
     Actor *e;
@@ -366,7 +370,8 @@ void func_80109D98(Actor *actor)
     }
 }
 
-void func_80109E70(Tomba *tomba)
+/* Tests Tomba against the list A actors that block or carry. */
+void f_ResolveTombaListAContacts(Tomba *tomba)
 {
     u8 **l = g_ActorListA;
     Actor *e;
@@ -386,7 +391,8 @@ void func_80109E70(Tomba *tomba)
     }
 }
 
-void func_80109F34(Tomba *tomba)
+/* Tests Tomba against the list B actors, each with its variant's contact handler. */
+void f_ResolveTombaListBContacts(Tomba *tomba)
 {
     u8 **p;
     Actor *b;
@@ -409,14 +415,15 @@ void func_80109F34(Tomba *tomba)
                 f_ResolveTombaType12ActorContact(tomba, b);
                 break;
             case 31:
-                func_80023764(tomba, b);
+                f_MarkActorOnTombaRadialContact(tomba, b);
                 break;
             }
         }
     }
 }
 
-void func_8010A034(void)
+/* Tests every active world actor against the list A actors of variant 8. */
+void f_ResolveActiveActorListAContacts(void)
 {
     Actor *a;
     u8 **p;
@@ -991,7 +998,7 @@ typedef struct { u8 m, k; } Pair0G;
 extern Pair0G D_8010D2AC[];
 extern Ent0G D_8010D2D4[];
 extern u8 g_Tomba_statusFlags;
-/* func_8010B91C, inlined */
+/* f_ShowTimedMovementHint, inlined */
 static inline void inl_8010B91C(u8 *a, s16 id)
 {
     u8 *o;
@@ -1233,7 +1240,8 @@ void f_UpdateCourageTowerInteriorEntranceActor(Actor *actor)
     }
 }
 
-s32 func_8010B91C(u8 *a, s16 id)
+/* Shows movement hint id for 90 frames. */
+s32 f_ShowTimedMovementHint(u8 *a, s16 id)
 {
     u8 *o;
 
@@ -1619,7 +1627,7 @@ typedef struct {
     u32 *tbl;
     u16 list[1];
 } PartList;
-void func_8010C2A4(PartList *a)
+void f_DrawModelPrimitives(PartList *a)
 {
     u16 *p = a->list;
     u16 *end;
@@ -1846,7 +1854,7 @@ u32 *func_8010C664(u32 *f, u32 *ot, s32 n)
     return f;
 }
 
-void func_8010C9B4(u32 *p, void *b)
+void f_DrawOverlayModelPrimitiveBatches(u32 *p, void *b)
 {
     u32 lo = *p;
     u32 packed;
@@ -1872,7 +1880,8 @@ typedef struct {
 extern T2CamD0 g_Camera;
 extern s32 D_800A3F90;
 extern s32 D_800A3F94;
-void func_8010C9FC(u8 *a)
+/* Builds the camera's view triangle on the ground and lists the mesh cells inside it. */
+void f_CollectVisibleMeshCells(u8 *a)
 {
     T2SVec v0, v1, v2;
     T2CamD0 *c = &g_Camera;
@@ -1907,7 +1916,7 @@ void func_8010C9FC(u8 *a)
     v2.vx /= 640;
     v2.vy /= 640;
     a[6] = 0;
-    func_8010CCDC(a, &v0, &v1, &v2);
+    f_CollectMeshCellsInTriangle(a, &v0, &v1, &v2);
 }
 
 typedef struct {
@@ -1915,7 +1924,8 @@ typedef struct {
 } T2Pt16;
 extern s32 g_FileTable[];
 typedef struct { u8 pad0[0x10]; s16 list[1]; } TriGrid;
-void func_8010CCDC(u8 *g, T2Pt16 *p0, T2Pt16 *p1, T2Pt16 *p2)
+/* Lists the mesh cells inside a triangle, row by row (used for the area the camera sees). */
+void f_CollectMeshCellsInTriangle(u8 *g, T2Pt16 *p0, T2Pt16 *p1, T2Pt16 *p2)
 {
     s32 x0, y0, x1, y1, x2, y2, t;
     s32 dx01, dx02, dy01, dy02;

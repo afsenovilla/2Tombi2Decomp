@@ -233,7 +233,7 @@ int rcos(int a) { return rsin(a + 1024); }
    Sony's code rounds (ratan2 off by one on 44 % of inputs, SquareRoot0 an exact isqrt against the table
    approximation, RotMatrix elements off by 1-2), and MulMatrix0 / ApplyMatrix / ApplyMatrixSV computed in C where
    the retail code loads its matrix into the GTE's rotation registers and leaves it there (with V0, IR, MAC): game
-   code that runs RTPS / RTPT afterwards uses that matrix (func_8007FDB0's model vertices, attract demo frame 1219).
+   code that runs RTPS / RTPT afterwards uses that matrix (f_DrawModelGt3Batch's model vertices, attract demo frame 1219).
    Found with the reference emulator (tools/emu_shimcheck.py, tools/emu_compare.py, docs/EMU.md).  Kept: rsin, rcos,
    RotMatrixX / Y / Z (plain C in Sony's library too, equal on every input checked) and the register loads. */
 MATRIX *RotMatrixX(int r, MATRIX *m) {

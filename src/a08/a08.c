@@ -23,7 +23,7 @@ typedef struct {
 typedef struct { s16 x, y, z, pad; } RingVec;
 typedef struct { s16 pos; s16 vel; } RiseMotion;
 
-void func_8010A51C(Tomba *tomba, Actor *actor) {
+void f_ResolveTombaType65ActorContact(Tomba *tomba, Actor *actor) {
     s32 t, u;
 
     if (g_ScriptedInteractionMode != 0 || g_SceneState_s8Array[5] != 0) {
@@ -48,7 +48,7 @@ void func_8010A51C(Tomba *tomba, Actor *actor) {
 
 extern s8 D_800BF80D;
 extern u8 g_ActorLoopCount_u8;
-void func_8010A670(Actor *actor, Actor *other) {
+void f_ResolveActiveColliderType65Contact(Actor *actor, Actor *other) {
     u8 *q = (u8 *)&actor->unk60;
     u32 k;
     s32 s;
@@ -418,7 +418,7 @@ extern u8 g_TimeStopped;
 extern u8 g_TombaSupportTransitionClass_s8Array;
 /* func_8010F110, inlined */
 static inline void func_8010F110_inl(Tomba *tomba) {
-    if (func_8012DE84(tomba, tomba->y) != 0) {
+    if (f_ResolveAreaPlaneSurfaceAnglesAtHeight(tomba, tomba->y) != 0) {
         g_WaterHeight_s16 = g_GroundHeight_s16;
     }
     if (g_ScriptedInteractionMode == 0) {
@@ -1648,7 +1648,8 @@ extern u8 g_ActorListACount;
             }                                            \
         }                                                \
     }
-void func_8010E080(void)
+/* Puts the list C actors that stand on a list A cylinder on top of it. */
+void f_SnapListCActorsOntoCylinders(void)
 {
     u8 **l = g_ActorListC;
     u8 *e;
@@ -1703,7 +1704,7 @@ void func_8010E2A4(void)
                     switch (b->variant) {
                     case 12:
                     case 31:
-                        func_8002421C(a, b);
+                        f_ResolveActorPairContactMode1(a, b);
                         break;
                     case 0x54:
                         if (f_ResolveActorPairCylinderContactClass(a, b, 4) == 2) {
@@ -1856,10 +1857,10 @@ void func_8010E7C0(Tomba *tomba) {
             func_8010B9FC(tomba, b);
             break;
         case 31:
-            func_80023764(tomba, b);
+            f_MarkActorOnTombaRadialContact(tomba, b);
             break;
         case 101:
-            func_8010A51C(tomba, b);
+            f_ResolveTombaType65ActorContact(tomba, b);
             break;
         case 79:
             if (b->subtype == 2) goto c24;
@@ -2003,7 +2004,7 @@ void func_8010ED98(void) {
                 { s32 t = b->subtype; if (t < 6) { if (t != 0) f_ResolveActiveColliderActorContact(a, b, 0); } }
                 break;
             case 101:
-                func_8010A670(a, b);
+                f_ResolveActiveColliderType65Contact(a, b);
                 break;
             case 18:
             case 77:
@@ -2064,14 +2065,14 @@ void func_8010EF9C(void)
     f_ResolveFlag40ActorClass5Contacts();
     func_8010EA88();
     func_8010ED98();
-    func_8010E080();
+    f_SnapListCActorsOntoCylinders();
     func_8010E2A4();
     func_8010E420();
     func_8010F288_inl(tomba);
 }
 
 void func_8010F110(Tomba *tomba) {
-    if (func_8012DE84(tomba, tomba->y) != 0) {
+    if (f_ResolveAreaPlaneSurfaceAnglesAtHeight(tomba, tomba->y) != 0) {
         g_WaterHeight_s16 = g_GroundHeight_s16;
     }
     if (g_ScriptedInteractionMode == 0) {
@@ -2292,7 +2293,8 @@ typedef struct {
 typedef struct {
     u8 x[8];
 } S8;
-void func_8010F7FC(Actor *a0)
+/* Puts the actor on top of any list A cylinder it stands on. */
+void f_SnapActorOntoListACylinders(Actor *a0)
 {
     u8 **list;
     Actor *e;
@@ -2401,7 +2403,7 @@ void f_UpdateWaterTempleTombaWaterSurfaceMotion(Tomba *tomba, s32 b) {
     case 0:
         f_ApplyTombaStatusCommand(tomba, 2);
         tomba->unk182 = 0;
-        if (func_8012DE84(tomba, tomba->y) != 0) {
+        if (f_ResolveAreaPlaneSurfaceAnglesAtHeight(tomba, tomba->y) != 0) {
             g_WaterHeight_s16 = g_GroundHeight_s16;
         }
         if ((AS_U16(tomba->groundFlags) & 0xF00) == 0x200) {
@@ -2567,7 +2569,7 @@ static inline s32 snap_inl(Tomba *tomba) {
 
     tomba->unk16C = 0;
     tomba->groundFlags = 0;
-    if (func_8012DE84(tomba, tomba->y) != 0) {
+    if (f_ResolveAreaPlaneSurfaceAnglesAtHeight(tomba, tomba->y) != 0) {
         if (g_WaterHeight_s16 < g_GroundHeight_s16 - 0x1F4) {
             r = 0;
         } else {
@@ -2713,7 +2715,7 @@ void f_UpdateWaterTempleTombaSwimming(u8 *a) {
 
 extern s32 D_1F800084;
 extern u16 g_ButtonsHeld;
-s32 func_8012DE84(Actor *a, s16 y);
+s32 f_ResolveAreaPlaneSurfaceAnglesAtHeight(Actor *a, s16 y);
 /* Runs overlay action 0x2A, the swimming form of a plane switch. It aligns to terrain yaw, resolves the
  * destination plane, performs airborne or surface-guided movement, and hands off to the generic plane-switch
  * state, action 0x2B, or ordinary swimming. */
@@ -2764,7 +2766,7 @@ void f_UpdateWaterTempleTombaSwimPlaneSwitcherAction(Actor *arg)
             f_ResetTombaControlState(a);
             f_ResolveActorAreaPlanePosition(a);
             k = D_1F80018E_u16 & 0x100;
-            func_8004960C(a, k != 0);
+            f_SetTombaZoneFromTerrainCellLink(a, k != 0);
             if (s == 1) {
                 a[0x61] = 0x11;
                 s = a[0x16C] >> 4;
@@ -3070,7 +3072,7 @@ void f_UpdateWaterTempleTombaSwimPlaneTransitionAction(u8 *a) {
         break;
     case 4:
         f_ResolveActorAreaPlanePosition(a);
-        func_8004960C(a, 0);
+        f_SetTombaZoneFromTerrainCellLink(a, 0);
         S16_AT(a, 0x140) = D_1F800196;
         snap_inl(a);
         f_AdvanceActorSkeletalAnimation(a);
@@ -3169,7 +3171,7 @@ void f_UpdateWaterTempleTombaSwimPlaneTransitionAction(u8 *a) {
                     D_1F80018E = 0x2000;
                     D_1F800194 = g_GroundPitch_u16 & 0xFFF;
                     D_1F800196 = g_GroundYaw_u16_2 & 0xFFF;
-                    func_8004960C(a, 0);
+                    f_SetTombaZoneFromTerrainCellLink(a, 0);
                     a[0x61] = 0x20;
                     S16_AT(a, 0x140) = D_1F800196;
                     S16_AT(a, 0x40) = 2;
@@ -3195,7 +3197,7 @@ void f_UpdateWaterTempleTombaSwimPlaneTransitionAction(u8 *a) {
                     D_1F80018E = 0x2000;
                     D_1F800194 = g_GroundPitch_u16 & 0xFFF;
                     D_1F800196 = g_GroundYaw_u16_2 & 0xFFF;
-                    func_8004960C(a, 0);
+                    f_SetTombaZoneFromTerrainCellLink(a, 0);
                     a[0x61] = 0x20;
                     S16_AT(a, 0x140) = D_1F800196;
                     S16_AT(a, 0x40) = 2;
@@ -3277,7 +3279,7 @@ void f_UpdateWaterTempleTombaAirborneWaterMotion(Tomba *tomba, s32 b) {
     f_UpdateTombaMovementOrientation(tomba);
     tomba->unk16C = 0;
     tomba->groundFlags = 0;
-    if (func_8012DE84(tomba, tomba->y) != 0) {
+    if (f_ResolveAreaPlaneSurfaceAnglesAtHeight(tomba, tomba->y) != 0) {
         if (g_WaterHeight_s16 < g_GroundHeight_s16 - 0x1F4) {
             r = 0;
         } else {
@@ -3468,14 +3470,14 @@ void f_UpdateWaterTempleTombaSceneEntrySwimAction(u8 *a) {
 
 extern s16 g_FreeModelPartCount;
 extern u8 D_80068FBC[];
-u8 *func_8007AB20();
+u8 *f_AllocateWorldActor();
 u8 *f_AllocateActorModelPart();
 u8 *func_80112970(Tomba *tomba, u8 *b, s32 c) {
     u8 *p;
     u8 *r;
     s32 i;
 
-    p = func_8007AB20();
+    p = f_AllocateWorldActor();
     if (p == NULL) {
         return NULL;
     }
@@ -4921,10 +4923,10 @@ void f_UpdateWaterTempleSceneController(Actor *actor) {
             f_SpawnWaterTempleSceneActorsFromPlacementTable(actor, actor->subtype);
             actor->subState = 3;
         }
-        func_8012AADC();
+        f_GrayOutAreaPalettesWhileTimeStopped();
         f_SpawnTransientEffect(0x901, 0);
         f_StreamWaterTempleAnimatedVramTiles(0);
-        func_8011B900();
+        f_InitializeUnitCircleLookup();
         break;
     case 1:
         if (f_UpdateInteriorSceneHandoff(actor) != 0) {
@@ -6129,7 +6131,7 @@ void func_80117920(Actor *a0)
             *p90 = 0;
             *p84 <<= 2;
             *p88 = *p84;
-            func_800328BC(a, tbl + c * 8);
+            f_DrawActorSpriteStream(a, tbl + c * 8);
         }
         c++;
         if (c >= 6) {
@@ -6150,7 +6152,7 @@ void func_80117920(Actor *a0)
                 *p90 = 0;
                 *p84 <<= 1;
                 *p88 = *p84;
-                func_800328BC(a, tbl + c * 8);
+                f_DrawActorSpriteStream(a, tbl + c * 8);
             }
             c++;
             if (c >= 6) {
@@ -6525,7 +6527,7 @@ void func_801187F4(u8 *a)
         }
         flags[i] = 5;
     }
-    func_80029664(pts, 0x24, cols, flags);
+    f_DrawTaperedRibbon(pts, 0x24, cols, flags);
     f_SetEffectProjectionTransform(6);
     ang = S16_AT(a, 0x4A);
     for (i = 0; i < 12; i++) {
@@ -6562,7 +6564,7 @@ void func_801187F4(u8 *a)
                 *p84 >>= 1;
                 *p88 = *p84;
                 f_DrawProjectedSpriteDefinitionStream(D_801099EC.d, D_801099EC.n);
-                func_80029664(pts, 3, &x, &c);
+                f_DrawTaperedRibbon(pts, 3, &x, &c);
             }
         }
         ang += 0x155;
@@ -6759,9 +6761,9 @@ void func_8011920C(u8 *a)
 
     gte_ldfcdir(0, 0, 0);
     *p90 = S16_AT(s, 2);
-    func_800321D8(&v.v[0], &col, &v.v[1]);
+    f_SetEffectRenderTransformZYX(&v.v[0], &col, &v.v[1]);
     f_DrawPackedGouraudQuadStream(D_8014464C, 0, -0x64, 0);
-    func_800321D8(&v.v[2], &col, &v.v[3]);
+    f_SetEffectRenderTransformZYX(&v.v[2], &col, &v.v[3]);
     f_DrawPackedGouraudQuadStream(D_8014464C, 0, -0x64, 0);
     {
         X3 x = D_80109A94;
@@ -6779,11 +6781,11 @@ void func_8011920C(u8 *a)
         w[1].vx = 0x37AD;
         w[1].vy = -0x2370;
         w[1].vz = 0x1E7A;
-        func_80029664(w, 2, &x, &c);
+        f_DrawTaperedRibbon(w, 2, &x, &c);
         f_SetEffectProjectionTransform(6);
         LDV0(w);
         if (f_ProjectEffectPointToScreenAndDepth(0) == 0) {
-            { s32 u = S32_AT(s, 8); *p88 = *p84; func_8002E680(0, 0xF, u, 0x28); }
+            { s32 u = S32_AT(s, 8); *p88 = *p84; f_DrawGradientEllipseRing(0, 0xF, u, 0x28); }
         }
         x.w[0] = x.w[1] = S32_AT(s, 0x10);
         t = S16_AT(s, 0x18);
@@ -6796,11 +6798,11 @@ void func_8011920C(u8 *a)
         w[1].vx = 0x3A4E;
         w[1].vy = -0x2370;
         w[1].vz = 0x23DE;
-        func_80029664(w, 2, &x, &c);
+        f_DrawTaperedRibbon(w, 2, &x, &c);
         f_SetEffectProjectionTransform(6);
         LDV0(w);
         if (f_ProjectEffectPointToScreenAndDepth(0) == 0) {
-            { s32 u = S32_AT(s, 0x14); *p88 = *p84; func_8002E680(0, 0xF, u, 0x28); }
+            { s32 u = S32_AT(s, 0x14); *p88 = *p84; f_DrawGradientEllipseRing(0, 0xF, u, 0x28); }
         }
     }
 }
@@ -7299,7 +7301,8 @@ typedef struct {
     u8 b[6][4];
 } FlickerTbl;
 extern FlickerTbl D_80109B60;
-void func_8011B124(u8 *a) {
+/* Short effect that flickers and then removes itself. */
+void f_UpdateFlickeringEffectActor(u8 *a) {
     FlickerTbl t = D_80109B60;
 
     switch (a[4]) {
@@ -7431,7 +7434,7 @@ void func_8011B510(Actor *actor) {
         *p88 = (x << 1) >> 12; //P
         *p84 = (u32)y >> 12; //P
         }
-        t = func_800328BC(actor, t);
+        t = f_DrawActorSpriteStream(actor, t);
     }
     AS_S32(b->sequence) = t;
 }
@@ -7511,7 +7514,7 @@ void func_8011B7E4(Actor *actor) {
     gte_ldfcdir(0, 0, 0);
     *d = 0;
     for (i = 0; i < 4; i++) {
-        func_80031AC4(POS(actor), (u8 *)&actor->unk50, (u8 *)&actor->velX);
+        f_SetEffectRenderTransformSpinX(POS(actor), (u8 *)&actor->unk50, (u8 *)&actor->velX);
         f_DrawPackedGouraudQuadStream(AS_S32(actor->resource), 0, actor->y, 0);
         actor->unk4E += 0x400;
     }
@@ -7540,7 +7543,7 @@ void func_8011B878(Actor *actor)
     }
 }
 
-void func_8011B900(void) {
+void f_InitializeUnitCircleLookup(void) {
     s32 i;
     s32 ang;
     RingVec *p;
@@ -7633,7 +7636,7 @@ void func_8011BB40(Actor *actor)
 typedef struct { s16 x, y, z, pad; } AreaSVec;
 extern u8 D_80143D48[];
 extern s32 D_80143D44;
-void func_8011BC14(u8 *a) {
+void f_DrawProjectedEffectSpriteStream(u8 *a) {
     AreaSVec v;
     u8 *p;
     s32 r, k;
@@ -7771,7 +7774,7 @@ typedef struct { u8 pad[0x48]; s32 unk48; } AreaState808;
 extern s8 g_FrameCounter[];
 typedef struct { s16 x, y, z; } AreaVec3s;
 extern AreaVec3s D_8014527C[];
-void func_8011C148(u8 *a) {
+void f_UpdateAquaticPlantIdle(u8 *a) {
     s16 i;
 
     switch (a[6]) {
@@ -7789,7 +7792,7 @@ void func_8011C148(u8 *a) {
         }
         break;
     }
-    if ((s16)func_8011CC48(a)) {
+    if ((s16)f_ClassifyAquaticPlantContact(a)) {
         f_ConfigureAquaticPlantMotion(a, 0);
         a[5] = 3;
         a[6] = 0;
@@ -7868,7 +7871,7 @@ void func_8011C260(Actor *actor)
     }
 }
 
-void func_8011C4BC(Actor *actor)
+void f_UpdateAquaticPlantGrabMotion(Actor *actor)
 {
     s32 r = 0;
     s32 t;
@@ -7926,7 +7929,7 @@ void func_8011C4BC(Actor *actor)
             actor->step = 1;
             actor->unk6C = 1;
         }
-    } else if ((s16)func_8011CC48(actor)) {
+    } else if ((s16)f_ClassifyAquaticPlantContact(actor)) {
         U16_AT(actor->parts[0], 0x38) = actor->unk64;
         U16_AT(actor->parts[0], 0x3A) = actor->unk66;
         f_ConfigureAquaticPlantMotion(actor, 0);
@@ -7936,7 +7939,7 @@ void func_8011C4BC(Actor *actor)
     if (actor->unk50 > 0x20) {
         actor->unk50--;
     }
-    func_8011CCAC(actor);
+    f_UpdateAquaticPlantCollisionBounds(actor);
 }
 
 /* Main Water Temple aquatic-plant lifecycle, dispatching active, hit, destruction, render, and cleanup
@@ -7956,16 +7959,16 @@ void f_UpdateWaterTempleAquaticPlantActor(Actor *actor) {
             temp_v1_2 = actor->subState;
             switch (temp_v1_2) {                    /* switch 2; irregular */
             case 0:                                 /* switch 2 */
-                func_8011C148(actor);
+                f_UpdateAquaticPlantIdle(actor);
                 break;
             case 3:                                 /* switch 2 */
-                func_8011C4BC(actor);
+                f_UpdateAquaticPlantGrabMotion(actor);
                 break;
             case 4:                                 /* switch 2 */
-                func_8011C974(actor);
+                f_ReleaseAquaticPlantGrab(actor);
                 break;
             }
-            func_8011CA98(actor);
+            f_UpdateAquaticPlantRotationKick(actor);
             func_8011C260(actor);
             actor->onGround = 0;
         }
@@ -8008,7 +8011,7 @@ void func_8011C890(Actor *actor)
         actor->contactSide = 0;
         actor->state++;
         S16_AT(c, 0x3C) = S16_AT(c, 0x38);
-        func_8011CCAC(actor);
+        f_UpdateAquaticPlantCollisionBounds(actor);
         if (f_ResolveActorTerrainSurfaceOrientation(actor) != 0) {
             u16 x = g_GroundYaw_u16_2;
             u16 y = g_GroundPitch_u16;
@@ -8019,7 +8022,7 @@ void func_8011C890(Actor *actor)
     }
 }
 
-void func_8011C974(Actor *actor)
+void f_ReleaseAquaticPlantGrab(Actor *actor)
 {
     if (actor->onGround == 0) {
         f_ConfigureAquaticPlantMotion(actor, 1);
@@ -8047,7 +8050,7 @@ void f_DestroyWaterTempleAquaticPlant(Actor *actor) {
     actor->state = 3;
 }
 
-void func_8011CA98(Actor *actor)
+void f_UpdateAquaticPlantRotationKick(Actor *actor)
 {
     switch (S16_AT(actor, 0x78)) {
     case 1:
@@ -8103,7 +8106,7 @@ void f_ConfigureAquaticPlantMotion(Actor *actor, s16 b)
     }
 }
 
-s32 func_8011CC48(Actor *actor)
+s32 f_ClassifyAquaticPlantContact(Actor *actor)
 {
     s16 v;
 
@@ -8123,7 +8126,7 @@ s32 func_8011CC48(Actor *actor)
     return 0;
 }
 
-void func_8011CCAC(Actor *actor) {
+void f_UpdateAquaticPlantCollisionBounds(Actor *actor) {
     s32 temp_v0_2;
     u32 temp_v0;
 
@@ -9841,7 +9844,7 @@ void func_801201C4(Actor *actor) {
 
 extern PartPose D_80145400[3];
 extern PartPose D_80145418[3];
-void func_8012022C(PosedActor *a, s32 b, s32 c) {
+void f_SetMagicFlowerModelState(PosedActor *a, s32 b, s32 c) {
     s32 i;
 
     for (i = 0; i < 3; i++) {
@@ -9862,7 +9865,7 @@ void func_8012022C(PosedActor *a, s32 b, s32 c) {
 
 extern u8 D_8001B7B0[];
 void D_8004C930();
-void func_80120338(Actor *actor, s32 b) {
+void f_UpdateMagicFlowerWateringSequence(Actor *actor, s32 b) {
     u16 v;
     Actor *p;
 
@@ -9870,7 +9873,7 @@ void func_80120338(Actor *actor, s32 b) {
     case 0:
         if (actor->onGround == 1) {
             actor->subState++;
-            func_8012022C(actor, 0, b);
+            f_SetMagicFlowerModelState(actor, 0, b);
             f_StartActorSkeletalAnimation(actor, D_8001B7B0, 0);
             g_GameState.pad1[0x1A2] |= 1 << actor->subtype;
             f_QueueResourceMessage(0x5B, 0x41);
@@ -9945,7 +9948,7 @@ void func_80120338(Actor *actor, s32 b) {
 extern u8 g_FileTable[];
 extern u8 g_UsingItem;
 extern u8 D_80145400_u8Array[];
-void func_801205F8(u8 *a)
+void f_HandleMagicFlowerActor(u8 *a)
 {
     s32 s = a[4];
     u8 *g;
@@ -9965,7 +9968,7 @@ void func_801205F8(u8 *a)
                     a[0x5E] = 0;
                     f_StartActorSkeletalAnimation(a, D_8001B7B0, 0);
                 } else {
-                    func_8012022C(a, 1, 0x1F);
+                    f_SetMagicFlowerModelState(a, 1, 0x1F);
                     f_StartActorSkeletalAnimation(a, D_8001B7B0, 1);
                 }
             }
@@ -10009,7 +10012,7 @@ void func_801205F8(u8 *a)
                 }
                 break;
             }
-            func_80120338(a, 0x1F);
+            f_UpdateMagicFlowerWateringSequence(a, 0x1F);
             f_UpdateActorScaledOffsetModelTransforms(a);
         }
         a[0x29] = 0;
@@ -10035,7 +10038,7 @@ void func_80120848(void) {
     s32 h;
 
     s = D_800A29B8;
-    w = func_80073750(s);
+    w = f_MeasureTwoLineText(s);
     if (w < 0) {
         h = 0x20;
         w = -w;
@@ -10055,7 +10058,7 @@ void func_80120848(void) {
         r.x = 0x78;
         r.w = 0x50;
     }
-    func_8005019C(&r, 7, 1, 1);
+    f_DrawUiFrame(&r, 7, 1, 1);
 }
 
 extern u8 D_800BFA4F;
@@ -10139,7 +10142,7 @@ extern u8 *g_CurrentCooperativeWorker;
 static inline void draw_name(u8 *name)
 {
     struct { s16 x; s16 y; s16 w; s16 h; } r;
-    s32 n = func_80073750(name);
+    s32 n = f_MeasureTwoLineText(name);
     s32 x;
 
     if (n < 0) {
@@ -10153,7 +10156,7 @@ static inline void draw_name(u8 *name)
     r.y = 0x50;
     r.w = n * 8;
     f_DrawTallMenuText((s16)x, 0x50, 0, (s32)name, 0);
-    func_8005019C(&r, 7, 1, 0);
+    f_DrawUiFrame(&r, 7, 1, 0);
 }
 void func_80120BC8(u8 *a)
 {
@@ -12236,7 +12239,7 @@ typedef struct {
     u32 *tbl;
     u16 list[1];
 } PartList;
-s32 func_80124C14(DoorActor *a, s16 *d) {
+s32 f_InitializeEvilPigDoorActor(DoorActor *a, s16 *d) {
     s32 i;
     s32 n;
     s16 x, y;
@@ -12308,7 +12311,7 @@ done:
         actor->state = 3;
         return;
     }
-    if (func_80124C14(actor, b) != 0) {
+    if (f_InitializeEvilPigDoorActor(actor, b) != 0) {
     dead:
         actor->state = 3;
         return;
@@ -13129,7 +13132,7 @@ void f_RunGiantFishCutsceneMode6Motion(Actor *actor)
         }
     case 2:
         actor->active = 1;
-        func_80041A1C(actor, 1);
+        f_AdvanceActorAlongVelocity(actor, 1);
         if (S16_AT(actor, 0x36) < 0x44C) {
             D_800BFA3B = 0x11;
             actor->subState++;
@@ -13137,7 +13140,7 @@ void f_RunGiantFishCutsceneMode6Motion(Actor *actor)
         break;
     case 3:
         actor->active = 1;
-        func_80041A1C(actor, 1);
+        f_AdvanceActorAlongVelocity(actor, 1);
         if (S16_AT(actor, 0x2E) <= 0 || S16_AT(actor, 0x36) <= 0) {
             S16_AT(actor, 0x36) = 0;
             S16_AT(actor, 0x2E) = 0;
@@ -14725,7 +14728,8 @@ typedef struct {
     u16 uv2;
     u16 pad;
 } T2PolyGT3;
-u32 *func_80129BAC(u32 *f, u32 *ot, s32 n, s32 dp)
+/* GT3 batch with every vertex colour faded towards the far colour by dp. */
+u32 *f_DrawDepthCuedGt3Batch(u32 *f, u32 *ot, s32 n, s32 dp)
 {
     s32 rgb;
     T2PolyGT3 *p = g_UiPrimitiveCursor;
@@ -14863,7 +14867,8 @@ typedef struct {
     u32 uv3;
 } T2PolyGT4;
 extern void *g_UiPrimitiveCursor_voidPtr;
-u32 *func_8012A06C(u32 *f, u32 *ot, s32 n, s32 dp)
+/* GT4 batch with every vertex colour faded towards the far colour by dp. */
+u32 *f_DrawDepthCuedGt4Batch(u32 *f, u32 *ot, s32 n, s32 dp)
 {
     s32 rgb;
     T2PolyGT4 *p = g_UiPrimitiveCursor_voidPtr;
@@ -15016,7 +15021,8 @@ u32 *func_8012A06C(u32 *f, u32 *ot, s32 n, s32 dp)
 typedef struct {
     s16 x, y, w, h;
 } RECT16;
-void func_8012A638(RECT16 *a) {
+/* Turns the palettes in a VRAM rectangle grey, 16 colours at a time. */
+void f_ConvertVramRectToGrayscale(RECT16 *a) {
     RECT16 r;
     u16 buf[16];
     s32 i, j, k;
@@ -15084,7 +15090,7 @@ void func_8012A7CC(u8 *a)
         for (; i < end; i++) {
             m = tbl + *i;
             w = *m;
-            func_8012A06C(func_80129BAC(m + 1, ot, w & 0xFFFF, 0), ot, w >> 16, 0);
+            f_DrawDepthCuedGt4Batch(f_DrawDepthCuedGt3Batch(m + 1, ot, w & 0xFFFF, 0), ot, w >> 16, 0);
         }
     } else {
         end = (u16 *)(a + 0x10 + a[6] * 2);
@@ -15111,7 +15117,8 @@ void func_8012A7CC(u8 *a)
 
 extern s16 g_TombaX_s16_3;
 extern s16 *D_1F80028C;
-void func_8012A9DC(u32 *a0, void *a1)
+/* Draws a model; while time is stopped, faded by its distance from Tomba. */
+void f_DrawTimeStopAwareModelBatches(u32 *a0, void *a1)
 {
     u32 *s1;
     s32 s0;
@@ -15126,7 +15133,7 @@ void func_8012A9DC(u32 *a0, void *a1)
         { s32 x = o[0x17]; s32 y = o[0x19]; s32 z = o[0x1B]; s0 = f_ApproximateVectorLength3D(x - g_TombaX_s16_3, y - g_TombaY, z - g_TombaZ_s16_2) << 1; }
         gte_ldfcdir(0, 0, 0);
         w = *s1;
-        func_8012A06C(func_80129BAC(a0, a1, w & 0xFFFF, s0), a1, w >> 16, s0);
+        f_DrawDepthCuedGt4Batch(f_DrawDepthCuedGt3Batch(a0, a1, w & 0xFFFF, s0), a1, w >> 16, s0);
     } else {
         w = *s1;
         f_DrawWaterTempleOverlayGt4Batch(f_DrawWaterTempleOverlayGt3Batch(a0, a1, w & 0xFFFF), a1, w >> 16);
@@ -15134,13 +15141,14 @@ void func_8012A9DC(u32 *a0, void *a1)
 }
 
 extern S8 D_80145A70[];
-void func_8012AADC(void)
+/* Turns the area's palettes grey while time is stopped. */
+void f_GrayOutAreaPalettesWhileTimeStopped(void)
 {
     u32 i;
 
     if (g_TimeStopped) {
         for (i = 0; i < 6; i++) {
-            func_8012A638(&D_80145A70[i]);
+            f_ConvertVramRectToGrayscale(&D_80145A70[i]);
         }
     }
 }
@@ -15162,7 +15170,7 @@ extern s32 D_800A3F90;
 extern s32 D_800A3F94;
 extern u16 *g_FileTableEntry19_u16Ptr;
 extern u16 *g_FileTableEntry8;
-void func_8012AEC0(u8 *a, s32 *p0, s32 *p1, s32 *p2);
+void f_CollectMeshCellsInTriangle(u8 *a, s32 *p0, s32 *p1, s32 *p2);
 void func_8012AB30(u8 *a)
 {
     T2Pt32 v0, v1, v2;
@@ -15229,7 +15237,7 @@ void func_8012AB30(u8 *a)
     v2.vx /= 640;
     v2.vy /= 640;
     a[6] = 0;
-    func_8012AEC0(a, &v0, &v1, &v2);
+    f_CollectMeshCellsInTriangle(a, &v0, &v1, &v2);
 }
 
 typedef struct { u8 pad[0x10]; u16 cells[1]; } GridCellList;
@@ -15258,7 +15266,8 @@ static inline void tri_span_8012AEC0(u8 *a, s32 y, s32 l, s32 r) {
         }
     }
 }
-void func_8012AEC0(u8 *a, s32 *p0, s32 *p1, s32 *p2) {
+/* Lists the mesh cells inside a triangle, row by row (used for the area the camera sees). */
+void f_CollectMeshCellsInTriangle(u8 *a, s32 *p0, s32 *p1, s32 *p2) {
     s32 x0 = p0[0], y0 = p0[1];
     s32 x1 = p1[0], y1 = p1[1];
     s32 x2 = p2[0], y2 = p2[1];
@@ -16627,7 +16636,7 @@ void func_8012DA44(u8 *a) {
         S16_AT(a, 0x86) = 0x5A;
         S16_AT(a, 0x4A) = 0;
         S16_AT(a, 0x60) = 0;
-        func_8012DE84(a, S16_AT(a, 0x32));
+        f_ResolveAreaPlaneSurfaceAnglesAtHeight(a, S16_AT(a, 0x32));
         S16_AT(a, 0x64) = g_GroundHeight;
         if (S16_AT(a, 0x32) < S16_AT(a, 0x64)) {
             a[5] = 1;
@@ -16731,7 +16740,7 @@ extern s16 D_1F8001BC;
 extern s16 D_1F8001BE_s16;
 extern s16 D_1F8001C0;
 extern u8 *D_1F8001E0;
-s32 func_8012DE84(Actor *actor, s16 y) {
+s32 f_ResolveAreaPlaneSurfaceAnglesAtHeight(Actor *actor, s16 y) {
     u8 *p;
     s8 h;
     s32 x;
@@ -16861,7 +16870,7 @@ s32 func_8012E168(Actor *actor)
 }
 
 void func_8012DA44();
-s32 func_8012E1A4(Actor *actor) {
+s32 f_SpawnPigBallPickup(Actor *actor) {
     u8 *g = (u8 *)&g_GameState;
     Actor *e;
 
@@ -17346,7 +17355,7 @@ void func_8012EEC8(Actor *actor) {
                 break;
             }
             f_ResolveActorAreaPlanePosition(actor);
-            func_8012DE84(actor, actor->y);
+            f_ResolveAreaPlaneSurfaceAnglesAtHeight(actor, actor->y);
             if (S16_AT(actor, 0x7A) >= g_GroundHeight_s16 - 0x1F4) {
                 S16_AT(actor, 0x7A) = g_GroundHeight_s16;
                 f_ApplyTerrainProfileOrientationToActor(actor);
@@ -19266,7 +19275,7 @@ s32 func_80132794(void *arg0) {
 
 extern u8 D_801416E4[];
 extern u8 D_80146DDC[];
-s32 func_801352CC(Actor *a);
+s32 f_IsTombaOnActorFacingSide2(Actor *a);
 s32 func_80135354(Actor *a0);
 void func_80134F68(u8 *a);
 void func_8013500C(Actor *arg0);
@@ -19283,7 +19292,7 @@ void func_801327A8(Actor *actor)
         }
         AS_S32(actor->resource) = *(s32 *)(g + 0x68);
         f_SetActorPartModel(actor->parts[1], 0x19, 0x10);
-        func_80135630(actor, 0, 0);
+        f_SetActorAnimationAndBounds(actor, 0, 0);
         actor->unk6E = -1;
         actor->state++;
         actor->flags = 1;
@@ -19300,7 +19309,7 @@ void func_801327A8(Actor *actor)
         S16_AT(actor, 0x78) = 0;
         actor->zone = D_80146DDC[actor->subtype];
         f_ResolveActorAreaPlanePosition(actor);
-        func_8012DE84(actor, actor->y);
+        f_ResolveAreaPlaneSurfaceAnglesAtHeight(actor, actor->y);
         actor->y = g_GroundHeight_s16 + 0x28;
         S16_AT(actor, 0x7A) = g_GroundHeight_s16;
         actor->unk7C = actor->x;
@@ -19309,7 +19318,7 @@ void func_801327A8(Actor *actor)
         actor->unk60 = g_GroundYaw_s16;
         actor->rotY = g_GroundYaw_s16;
         actor->mirrored = 0;
-        if (func_801352CC(actor) != 0) {
+        if (f_IsTombaOnActorFacingSide2(actor) != 0) {
             actor->rotY = (g_GroundYaw_s16 + 0x800) & 0xFFF;
             actor->mirrored ^= 1;
         }
@@ -19386,7 +19395,7 @@ void func_801327A8(Actor *actor)
             func_801350D8(actor);
             break;
         case 10:
-            if ((s16)func_8012E1A4(actor) != 0) {
+            if ((s16)f_SpawnPigBallPickup(actor) != 0) {
                 actor->state = 3;
                 return;
             }
@@ -19423,26 +19432,26 @@ void func_801327A8(Actor *actor)
 }
 
 s32 func_80135158();
-s32 func_80134904(Actor *a);
+s32 f_ClassifyTombaDistanceInFront(Actor *a);
 extern u8 D_80146DE4[][16];
 extern u8 D_80146E14[][16];
 void func_80132BC8(u8 *a) {
     s32 r, k, t;
 
     if (func_80135158(a) == -1) return;
-    r = func_80134904(a);
-    func_80135574(a, 0x14, 0xC8);
+    r = f_ClassifyTombaDistanceInFront(a);
+    f_BobActorOnWater(a, 0x14, 0xC8);
     switch (a[6]) {
     case 0:
-        func_80135630(a, 2, 2);
+        f_SetActorAnimationAndBounds(a, 2, 2);
         S16_AT(a, 0x40) = 0x1E;
         a[6]++;
         break;
     case 1:
         if (--S16_AT(a, 0x40) > 0) break;
-        func_80135630(a, 1, 2);
+        f_SetActorAnimationAndBounds(a, 1, 2);
         S16_AT(a, 0x40) = 0x5A;
-        if (func_801352CC(a) != 0) {
+        if (f_IsTombaOnActorFacingSide2(a) != 0) {
             S16_AT(a, 0x6E) = 0;
             a[6]++;
         } else {
@@ -19450,12 +19459,12 @@ void func_80132BC8(u8 *a) {
         }
         break;
     case 2:
-        if (func_80134814(a) != 0) {
+        if (f_StepActorHalfTurn(a) != 0) {
             a[6]++;
         }
         break;
     case 3:
-        if (func_801352CC(a) != 0) {
+        if (f_IsTombaOnActorFacingSide2(a) != 0) {
             S16_AT(a, 0x6E) = 0;
             a[6] = 2;
             break;
@@ -19489,7 +19498,7 @@ void func_80132DD4(u8 *a) {
     case 0:
         if (func_80135158(a) == -1) break;
         S16_AT(a, 0x44) = 0xC00;
-        func_80135630(a, 3, 6);
+        f_SetActorAnimationAndBounds(a, 3, 6);
         a[6]++;
         break;
     case 1:
@@ -19498,18 +19507,18 @@ void func_80132DD4(u8 *a) {
         } else if (a[0x5F] & 2) {
             f = (a[0xBE] ^ (a[0x5F] & 1)) ^ 1;
         }
-        f |= (s16)func_801349CC(a);
+        f |= (s16)f_AdvanceActorAndTestTerrainAhead(a);
         if (func_80135424(a, 0, 0, 8) == -1) break;
         func_801354F4(a);
         if (f) {
             S16_AT(a, 0x40) = 10;
-            func_80135630(a, 1, 10);
+            f_SetActorAnimationAndBounds(a, 1, 10);
             a[6]++;
         }
         break;
     case 2:
         S16_AT(a, 0x44) -= 0x100;
-        func_801349CC(a);
+        f_AdvanceActorAndTestTerrainAhead(a);
         if (func_80135424(a, 0, 0, 8) == -1) break;
         func_801354F4(a);
         if (--S16_AT(a, 0x40) == 0) {
@@ -19522,7 +19531,7 @@ void func_80132DD4(u8 *a) {
 }
 
 s32 func_80135158();
-s32 func_80134904(Actor *a);
+s32 f_ClassifyTombaDistanceInFront(Actor *a);
 void func_80132F90(u8 *a) {
     s32 st = a[6];
     s32 f = 0;
@@ -19530,7 +19539,7 @@ void func_80132F90(u8 *a) {
     switch (st) {
     case 0:
         if (func_80135158(a) == -1) break;
-        func_80135630(a, 0xD, 6);
+        f_SetActorAnimationAndBounds(a, 0xD, 6);
         a[0x5E] = 1;
         a[6]++;
         func_80134B2C(a, 0, 3);
@@ -19541,13 +19550,13 @@ void func_80132F90(u8 *a) {
         S16_AT(a, 0x32) = S16_AT(a, 0x7A) + 0xC8;
         S16_AT(a, 0x44) = 0x1800;
         S16_AT(a, 0x42) = 0xF;
-        func_80135630(a, 4, 6);
+        f_SetActorAnimationAndBounds(a, 4, 6);
         a[6]++;
         break;
     case 2:
-        func_80134904(a);
+        f_ClassifyTombaDistanceInFront(a);
         if (S16_AT(a, 0x70) < 0x259 && --S16_AT(a, 0x42) <= 0) {
-            func_80135630(a, 1, 6);
+            f_SetActorAnimationAndBounds(a, 1, 6);
             S16_AT(a, 0x78) = 0;
             S16_AT(a, 0x40) = 0;
             a[5] = 8;
@@ -19559,7 +19568,7 @@ void func_80132F90(u8 *a) {
         } else if (a[0x5F] & 2) {
             f |= (a[0xBE] ^ (a[0x5F] & 1)) ^ 1;
         }
-        f |= (s16)func_801349CC(a);
+        f |= (s16)f_AdvanceActorAndTestTerrainAhead(a);
         if (func_80135424(a, 0xC8, 0, 8) == -1) break;
         func_801354F4(a);
         if (f) {
@@ -19580,10 +19589,10 @@ void func_801331A8(u8 *a) {
     s16 r;
 
     if (func_80135158(a) == -1) return;
-    func_80135574(a, 0x14, 0xC8);
+    f_BobActorOnWater(a, 0x14, 0xC8);
     switch (a[6]) {
     case 0:
-        func_80135630(a, 7, 6);
+        f_SetActorAnimationAndBounds(a, 7, 6);
         S16_AT(a, 0x40) = 0x2D;
         a[6]++;
         S16_AT(pos, 2) = S16_AT(a, 0x2E) + ((rcos(S16_AT(a, 0x56)) * 90) >> 12);
@@ -19624,27 +19633,27 @@ void func_801331A8(u8 *a) {
 }
 
 s32 func_80135158();
-s32 func_80134904(Actor *a);
+s32 f_ClassifyTombaDistanceInFront(Actor *a);
 void func_8013342C(u8 *a) {
     s32 f;
 
     switch (a[6]) {
     case 0:
         if (func_80135158(a) == -1) break;
-        func_80135630(a, 4, 6);
+        f_SetActorAnimationAndBounds(a, 4, 6);
         S16_AT(a, 0x40) = 1;
         a[6]++;
         break;
     case 1:
         if (func_80135158(a) == -1) break;
-        if ((s16)func_80135574(a, 0x64, 0x12C) == 0) break;
+        if ((s16)f_BobActorOnWater(a, 0x64, 0x12C) == 0) break;
         if (--S16_AT(a, 0x40) > 0) break;
         S16_AT(a, 0x44) = 0x1E00;
         S16_AT(a, 0x40) = 0x32;
         a[6]++;
         break;
     case 2:
-        f = (s16)func_801349CC(a);
+        f = (s16)f_AdvanceActorAndTestTerrainAhead(a);
         if (func_80135424(a, 0, 1, 5) == -1) break;
         func_801354F4(a);
         if (a[0x5F] & 2) {
@@ -19654,25 +19663,25 @@ void func_8013342C(u8 *a) {
         if (f == 0) {
             if (--S16_AT(a, 0x40) <= 0) {
                 f = 1;
-            } else if (func_801352CC(a) != 0) {
-                func_80134904(a);
+            } else if (f_IsTombaOnActorFacingSide2(a) != 0) {
+                f_ClassifyTombaDistanceInFront(a);
                 if (S16_AT(a, 0x70) >= 0xC8) {
                     f = 1;
                 }
             }
             if (f == 0) break;
         }
-        func_80135630(a, 0xC, 0xA);
+        f_SetActorAnimationAndBounds(a, 0xC, 0xA);
         S16_AT(a, 0x6E) = 0;
         a[6]++;
         break;
     case 3:
         func_80134B2C(a, 3, 1);
         S16_AT(a, 0x44) -= 0x100;
-        func_801349CC(a);
+        f_AdvanceActorAndTestTerrainAhead(a);
         if (func_80135424(a, 0, 1, 5) == -1) break;
         func_801354F4(a);
-        if (func_80134814(a) != 0) {
+        if (f_StepActorHalfTurn(a) != 0) {
             S16_AT(a, 0x44) = -S16_AT(a, 0x44);
             a[6]++;
         }
@@ -19683,7 +19692,7 @@ void func_8013342C(u8 *a) {
         if (S16_AT(a, 0x44) >= 0) {
             S16_AT(a, 0x44) = -0x80;
         }
-        func_801349CC(a);
+        f_AdvanceActorAndTestTerrainAhead(a);
         f = func_80135424(a, 0, 1, 5);
         if (f == -1) break;
         func_801354F4(a);
@@ -19697,7 +19706,7 @@ void func_8013342C(u8 *a) {
 }
 
 s32 func_80135158();
-s32 func_80134904(Actor *a);
+s32 f_ClassifyTombaDistanceInFront(Actor *a);
 extern s16 g_GroundFlags_s16;
 void func_801336F0(u8 *a) {
     s32 r;
@@ -19705,7 +19714,7 @@ void func_801336F0(u8 *a) {
     switch (a[6]) {
     case 0:
         if (func_80135158(a) == -1) break;
-        func_80135630(a, 0xD, 6);
+        f_SetActorAnimationAndBounds(a, 0xD, 6);
         a[0x5E] = 1;
         S16_AT(a, 0x40) = 0x2D;
         a[6]++;
@@ -19716,7 +19725,7 @@ void func_801336F0(u8 *a) {
         S16_AT(a, 0x32) += 0x14;
         if (S16_AT(a, 0x32) < S16_AT(a, 0x7A) + 0xC8) break;
         S16_AT(a, 0x32) = S16_AT(a, 0x7A) + 0xC8;
-        func_80135630(a, 1, 6);
+        f_SetActorAnimationAndBounds(a, 1, 6);
         a[6]++;
         break;
     case 2:
@@ -19730,7 +19739,7 @@ void func_801336F0(u8 *a) {
             break;
         }
         if (--S16_AT(a, 0x40) > 0) break;
-        func_80134904(a);
+        f_ClassifyTombaDistanceInFront(a);
         if (S16_AT(a, 0x70) >= 0x12D) {
             a[5] = 9;
             a[6] = 1;
@@ -19738,7 +19747,7 @@ void func_801336F0(u8 *a) {
         }
         a[6]++;
     case 3:
-        if (func_801352CC(a) != 0) {
+        if (f_IsTombaOnActorFacingSide2(a) != 0) {
             S16_AT(a, 0x6E) = 0;
             a[6]++;
             break;
@@ -19746,7 +19755,7 @@ void func_801336F0(u8 *a) {
         a[6] = 5;
         break;
     case 4:
-        if (func_80134814(a) != 0) {
+        if (f_StepActorHalfTurn(a) != 0) {
             a[6]++;
         }
         break;
@@ -19759,7 +19768,7 @@ void func_801336F0(u8 *a) {
         S16_AT(a, 0x4A) = -0x2400;
         S16_AT(a, 0x44) = (u32)(rsin(S16_AT(a, 0x58)) * 3) >> 1;
         a[0xBF] = 1;
-        func_80135630(a, 0xF, 4);
+        f_SetActorAnimationAndBounds(a, 0xF, 4);
         S16_AT(a, 0x40) = 1;
         a[6]++;
     case 6:
@@ -19769,15 +19778,15 @@ void func_801336F0(u8 *a) {
             a[6]++;
         }
     case 7:
-        func_801349CC(a);
+        f_AdvanceActorAndTestTerrainAhead(a);
         S16_AT(a, 0x4A) += 0x180;
         if (S16_AT(a, 0x4A) >= 0) {
-            func_80135630(a, 0x10, 4);
+            f_SetActorAnimationAndBounds(a, 0x10, 4);
             S16_AT(a, 0x58) = 0;
             a[6] = 8;
             a[0xBF]++;
-        } else if (func_800493E8(a, 0, -0x8C) != 0) {
-            func_80135630(a, 0x10, 4);
+        } else if (f_SnapActorToTerrainAlongFacing(a, 0, -0x8C) != 0) {
+            f_SetActorAnimationAndBounds(a, 0x10, 4);
             S16_AT(a, 0x4A) = 0;
             S16_AT(a, 0x58) = 0;
             a[6] = 8;
@@ -19786,7 +19795,7 @@ void func_801336F0(u8 *a) {
         func_801354F4(a);
         break;
     case 8:
-        func_801349CC(a);
+        f_AdvanceActorAndTestTerrainAhead(a);
         S16_AT(a, 0x4A) += 0x180;
         if (S16_AT(a, 0x4A) >= 0x1000) {
             S16_AT(a, 0x4A) = 0x1000;
@@ -19815,7 +19824,7 @@ void func_801336F0(u8 *a) {
             }
             func_80134B2C(a, 0xA, 0);
             if (a[0x2A] == 0x1C && S16_AT(a, 0x32) < -0x1D4C) {
-                func_8012DE84(a, S16_AT(a, 0x32));
+                f_ResolveAreaPlaneSurfaceAnglesAtHeight(a, S16_AT(a, 0x32));
                 a[0x47] = 1;
             } else if (a[3] >= 4 && g_GroundHeight_s16 >= -0x1388) {
                 if (a[1] != 0) {
@@ -19836,11 +19845,11 @@ void func_801336F0(u8 *a) {
         if (S16_AT(a, 0x44) <= 0) {
             S16_AT(a, 0x44) = 0;
         }
-        func_801349CC(a);
+        f_AdvanceActorAndTestTerrainAhead(a);
         S16_AT(a, 0x4A) -= 0x140;
         if (S16_AT(a, 0x4A) > 0) break;
         a[0xBF] = 0;
-        func_80135630(a, 1, 6);
+        f_SetActorAnimationAndBounds(a, 1, 6);
         a[6]++;
         break;
     case 10:
@@ -19866,7 +19875,7 @@ void func_80133CB8(u8 *a) {
     if (func_80135158(a) == -1) return;
     switch (a[6]) {
     case 0:
-        func_80135630(a, 1, 6);
+        f_SetActorAnimationAndBounds(a, 1, 6);
         a[6]++;
         break;
     case 1:
@@ -19878,13 +19887,13 @@ void func_80133CB8(u8 *a) {
         S16_AT(a, 0x32) -= 0x14;
         if (S16_AT(a, 0x32) > S16_AT(a, 0x7A) + 0x28) break;
         S16_AT(a, 0x32) = S16_AT(a, 0x7A) + 0x28;
-        func_80135630(a, 5, 6);
+        f_SetActorAnimationAndBounds(a, 5, 6);
         S16_AT(a, 0x40) = 0x3C;
         a[0x5E] = 0;
         a[6] = 3;
         break;
     case 3:
-        func_80135574(a, 0x14, 0xC8);
+        f_BobActorOnWater(a, 0x14, 0xC8);
         if (U16_AT(S32_AT(a, 0x38), 4) != 1) break;
         o = f_SpawnTransientEffectAtFixedPosition(0x904, a + 0x2C, -10);
         if (o != NULL) {
@@ -19893,7 +19902,7 @@ void func_80133CB8(u8 *a) {
         a[6]++;
         break;
     case 4:
-        func_80135574(a, 0x14, 0xC8);
+        f_BobActorOnWater(a, 0x14, 0xC8);
         if (--S16_AT(a, 0x40) > 0) break;
         if (S16_AT(a, 0x78) == 0) {
             a[5] = 10;
@@ -19903,7 +19912,7 @@ void func_80133CB8(u8 *a) {
             a[5] = 0;
             a[6] = 0;
             f_SetActorPartModel(S32_AT(a, 0xC4), 0x19, 0x10);
-            func_80135630(a, 0, 6);
+            f_SetActorAnimationAndBounds(a, 0, 6);
             S16_AT(a, 0x78) = 0;
         }
         break;
@@ -19911,23 +19920,23 @@ void func_80133CB8(u8 *a) {
 }
 
 s32 func_80135158();
-s32 func_80134904(Actor *a);
+s32 f_ClassifyTombaDistanceInFront(Actor *a);
 void func_80133E8C(u8 *a) {
     s32 st;
     s16 dx, dz;
 
     if (func_80135158(a) == -1) return;
-    func_80135574(a, 0x14, 0xC8);
+    f_BobActorOnWater(a, 0x14, 0xC8);
     st = a[6];
     switch (st) {
     case 0:
-        func_80135630(a, 2, S16_AT(a, 0x40));
+        f_SetActorAnimationAndBounds(a, 2, S16_AT(a, 0x40));
     case 1:
         S16_AT(a, 0x40) = 0x5A;
         a[6] = 2;
         break;
     case 2:
-        if (func_80134904(a) != 0) goto hit;
+        if (f_ClassifyTombaDistanceInFront(a) != 0) goto hit;
         if (--S16_AT(a, 0x40) != 0) break;
         dx = U16_AT(a, 0x7C) - U16_AT(a, 0x2E);
         dz = U16_AT(a, 0x7E) - U16_AT(a, 0x36);
@@ -19947,7 +19956,7 @@ void func_80133E8C(u8 *a) {
         S16_AT(a, 0x40) = 0x1E;
         break;
     case 3:
-        if (func_80134814(a) != 0) {
+        if (f_StepActorHalfTurn(a) != 0) {
             a[5] = 3;
             a[6] = 0;
         }
@@ -19972,7 +19981,7 @@ void func_8013404C(u8 *a) {
             a[0x1B] |= 0x40;
         }
         f_SetActorPartModel(S32_AT(a, 0xC4), 0x19, 0xF);
-        func_80135630(a, 0x12, 0);
+        f_SetActorAnimationAndBounds(a, 0x12, 0);
         f_ApplyAreaPlaneDirectionToActor(a);
         if (S16_AT(a, 0x6E) != -1) {
             v = (*(u16 *)&g_GroundYaw_s16);
@@ -20004,7 +20013,7 @@ void func_8013404C(u8 *a) {
         if (S16_AT(a, 0x32) >= S16_AT(a, 0x7A)) {
             a[6] = 3;
             a[0x46] = 0;
-            func_80135630(a, 0x11, 8);
+            f_SetActorAnimationAndBounds(a, 0x11, 8);
             break;
         }
         a[6]++;
@@ -20040,7 +20049,7 @@ void func_8013404C(u8 *a) {
             }
             a[0x46] = 0;
             S16_AT(a, 0x7A) = (*(u16 *)&g_GroundHeight_s16);
-            func_80135630(a, 0x11, 8);
+            f_SetActorAnimationAndBounds(a, 0x11, 8);
             S16_AT(a, 0x50) = 0x180;
             a[6]++;
         }
@@ -20060,14 +20069,14 @@ void func_8013404C(u8 *a) {
         break;
     case 4:
         if (a[0x46] == 0) {
-            func_8012DE84(a, S16_AT(a, 0x32));
+            f_ResolveAreaPlaneSurfaceAnglesAtHeight(a, S16_AT(a, 0x32));
             if ((u16)(U16_AT(a, 0x7A) - (*(u16 *)&g_GroundHeight_s16) + 0x140) < 0x281) {
                 S16_AT(a, 0x7A) = (*(u16 *)&g_GroundHeight_s16);
-                func_80135574(a, 0x64, 0x12C);
+                f_BobActorOnWater(a, 0x64, 0x12C);
             } else {
                 S16_AT(a, 0x4A) = 0;
                 a[6] = 1;
-                func_80135630(a, 0x12, 4);
+                f_SetActorAnimationAndBounds(a, 0x12, 4);
             }
         } else {
             S16_AT(a, 0x32) += 8;
@@ -20084,7 +20093,7 @@ void func_8013404C(u8 *a) {
             if (a[0x47] == 0) {
                 a[5] = 1;
                 a[6] = 1;
-                func_80135630(a, 1, 6);
+                f_SetActorAnimationAndBounds(a, 1, 6);
                 S16_AT(a, 0x40) = 0x1E;
             } else {
                 a[5] = 8;
@@ -20093,7 +20102,7 @@ void func_8013404C(u8 *a) {
         } else {
             a[5] = 8;
             a[6] = 8;
-            func_80135630(a, 0x10, 8);
+            f_SetActorAnimationAndBounds(a, 0x10, 8);
             S16_AT(a, 0x44) = 0x800;
             S16_AT(a, 0x40) = 0;
             a[0xBF] = 2;
@@ -20114,7 +20123,7 @@ void func_801345B4(Actor *actor) {
         actor->zone = g_TombaZone_s8Array;
         actor->tintCode &= 0xBF;
         f_SetActorPartModel(AS_S32(actor->parts[1]), 0x19, 0xF);
-        func_80135630(actor, 0x14, 0);
+        f_SetActorAnimationAndBounds(actor, 0x14, 0);
         if (f_TestWrappedAngleSide(actor->hitAngle << 4, actor->rotY, 0) != 0) {
             actor->velX = -rcos(actor->rotY) >> 4;
             actor->velZ = rsin(actor->rotY) >> 4;
@@ -20162,7 +20171,8 @@ void func_801345B4(Actor *actor) {
     }
 }
 
-s32 func_80134814(T4814 *a)
+/* Turns the actor half a circle, 0x80 a frame. Returns 1 when it has turned round. */
+s32 f_StepActorHalfTurn(T4814 *a)
 {
     switch (a->x6E) {
     case 0:
@@ -20199,7 +20209,8 @@ s32 func_80134814(T4814 *a)
 
 extern s16 g_Tomba_appearanceFlags;
 extern s32 func_80135388();
-s32 func_80134904(Actor *actor)
+/* 0 = Tomba is not in front or too far, then 1, 2, 3 the closer Tomba is. */
+s32 f_ClassifyTombaDistanceInFront(Actor *actor)
 {
     s16 dx, dz;
     s16 d;
@@ -20226,7 +20237,8 @@ s32 func_80134904(Actor *actor)
     return 3;
 }
 
-s32 func_801349CC(Actor *actor)
+/* Moves the actor and tests the terrain ahead. Returns 1 at a wall or a long drop. */
+s32 f_AdvanceActorAndTestTerrainAhead(Actor *actor)
 {
     s16 v;
     s16 ang;
@@ -20311,7 +20323,7 @@ extern s16 D_80146E88[][3];
 s32 func_80134CEC(Actor *actor) {
     s16 *t;
 
-    func_8012DE84(actor, actor->y);
+    f_ResolveAreaPlaneSurfaceAnglesAtHeight(actor, actor->y);
     if (S16_AT(actor, 0x7A) < g_GroundHeight_s16 - 0x1F4) {
         actor->subState = 8;
         actor->step = 8;
@@ -20356,8 +20368,8 @@ void func_80134E44(u8 *a) {
     s32 r;
 
     if (func_80135158(a) == -1) return;
-    r = func_80134904(a);
-    func_80135574(a, 100, 300);
+    r = f_ClassifyTombaDistanceInFront(a);
+    f_BobActorOnWater(a, 100, 300);
     switch (a[6]) {
     case 0:
         if (r > 0) {
@@ -20373,7 +20385,7 @@ void func_80134E44(u8 *a) {
         if (--S16_AT(a, 0x40) == 0) {
             S16_AT(a, 0x40) = 6;
             f_SetActorPartModel(*(s32 *)(a + 0xC4), 0x19, 1);
-            func_80135630(a, 1, 6);
+            f_SetActorAnimationAndBounds(a, 1, 6);
             a[6]++;
         }
         break;
@@ -20389,10 +20401,10 @@ void func_80134E44(u8 *a) {
 void func_80134F68(u8 *a)
 {
     if (func_80135158(a) != -1) {
-        func_80135574(a, 0x14, 0xC8);
+        f_BobActorOnWater(a, 0x14, 0xC8);
         switch (a[6]) {
         case 0:
-            func_80135630(a, 2, 4);
+            f_SetActorAnimationAndBounds(a, 2, 4);
             a[6]++;
             break;
         case 1:
@@ -20410,12 +20422,12 @@ void func_8013500C(Actor *actor) {
     u8 temp_v1;
 
     if (func_80135158() != -1) {
-        func_80135574(actor, 0x64, 0x12C);
+        f_BobActorOnWater(actor, 0x64, 0x12C);
         temp_v1 = actor->step;
         switch (temp_v1) {                          /* irregular */
         case 0:
             f_SetActorPartModel(AS_S32(actor->parts[1]), 0x19, 0x10);
-            func_80135630(actor, 0, 6);
+            f_SetActorAnimationAndBounds(actor, 0, 6);
             actor->step = (u8) (actor->step + 1);
             return;
         case 1:
@@ -20436,7 +20448,7 @@ void func_801350D8(Actor *actor) {
     if (actor->step == 0) {
         actor->tintCode = (u8) (actor->tintCode & 0xBF);
         f_SetActorPartModel(AS_S32(actor->parts[1]), 0x19, 0xF);
-        func_80135630(actor, 0x12, 4);
+        f_SetActorAnimationAndBounds(actor, 0x12, 4);
         f_AddEvilPigRobePower(8);
         f_PlaySoundEffect(0x85, 0, 0);
         actor->step = (u8) (actor->step + 1);
@@ -20455,7 +20467,7 @@ s32 func_80135158(Actor *a0)
 void func_80135194(Actor *actor) {
     s16 temp_v0;
 
-    if (((s32 (*)())func_80134904)() < 2) {
+    if (((s32 (*)())f_ClassifyTombaDistanceInFront)() < 2) {
         if (S16_AT(actor, 0x70) < 0x47F) {
             actor->scriptCommand = 1;
         } else {
@@ -20472,7 +20484,7 @@ block_4:
             actor->scriptCommand = 0;
         }
     }
-    func_80135630(actor, actor->scriptCommand + 8, 4);
+    f_SetActorAnimationAndBounds(actor, actor->scriptCommand + 8, 4);
 }
 
 s32 func_80135230(Actor *actor)
@@ -20485,7 +20497,8 @@ s32 func_80135230(Actor *actor)
 
 extern s8 g_TombaZ_s8Array_2[];
 extern s8 g_TombaX_s8Array_2[];
-s32 func_801352CC(Actor *actor) {
+/* Is Tomba on the side the actor faces? Always 0 while one of Tomba's 0x8200 appearance flags is set. */
+s32 f_IsTombaOnActorFacingSide2(Actor *actor) {
     s16 dz, dx;
 
     if (g_Tomba_appearanceFlags & 0x8200) {
@@ -20574,7 +20587,8 @@ void func_801354F4(Actor *actor) {
     }
 }
 
-s32 func_80135574(Actor *actor, s32 x, s32 y)
+/* Makes the actor bob on water and leaves a ripple twice in every 64 frames. */
+s32 f_BobActorOnWater(Actor *actor, s32 x, s32 y)
 {
     u8 *q;
     s16 t = g_FrameCounter_u16 & 0x3F;
@@ -20595,7 +20609,7 @@ s32 func_80135574(Actor *actor, s32 x, s32 y)
 }
 
 extern s16 D_80146E5C[];
-void func_80135630(Actor *actor, s32 k, s32 m)
+void f_SetActorAnimationAndBounds(Actor *actor, s32 k, s32 m)
 {
     s16 *p;
     s32 i = m;
@@ -20621,7 +20635,7 @@ extern u8 D_8014175C[];
 extern u8 D_80149588[];
 extern u8 D_80146E9C[];
 u8 *func_80138398(Actor *a0);
-s32 func_80137898(Actor *a);
+s32 f_IsTombaOnActorFacingSide(Actor *a);
 void func_801356F8(u8 *a) {
     s32 st = a[4];
     u8 *g;
@@ -20666,7 +20680,7 @@ void func_801356F8(u8 *a) {
         S16_AT(a, 0x60) = ang;
         S16_AT(a, 0x56) = ang;
         }
-        if (func_80137898(a) != 0) {
+        if (f_IsTombaOnActorFacingSide(a) != 0) {
             S16_AT(a, 0x56) = (g_GroundYaw_s16 + 0x800) & 0xFFF;
             a[0xBE] ^= 1;
         }
@@ -20679,7 +20693,7 @@ void func_801356F8(u8 *a) {
         } else {
             a[0x5E] = 1;
         }
-        func_8012DE84(a, S16_AT(a, 0x32));
+        f_ResolveAreaPlaneSurfaceAnglesAtHeight(a, S16_AT(a, 0x32));
         S16_AT(a, 0x7A) = g_GroundHeight_s16;
         S16_AT(a, 0x7C) = U16_AT(a, 0x2E);
         S16_AT(a, 0x7E) = U16_AT(a, 0x36);
@@ -20700,7 +20714,7 @@ void func_801356F8(u8 *a) {
                 if (t == -1) {
                     a[0xBF] = 1;
                     f_StartActorSkeletalAnimationBlend(a, D_80149588, 0, 0x10);
-                    func_8012DE84(a, S16_AT(a, 0x32));
+                    f_ResolveAreaPlaneSurfaceAnglesAtHeight(a, S16_AT(a, 0x32));
                     S16_AT(a, 0x7A) = g_GroundHeight_s16;
                 }
             }
@@ -20805,8 +20819,8 @@ void func_801356F8(u8 *a) {
 s32 func_80137500(Actor *a);
 void func_801379BC(Actor *a);
 void func_80137B18(Actor *a, s32 idx, s32 kind);
-s32 func_80137898(Actor *a);
-s32 func_80137410(T4814 *a);
+s32 f_IsTombaOnActorFacingSide(Actor *a);
+s32 f_StepActorHalfTurn3(T4814 *a);
 void func_80135CB8(u8 *a) {
     s32 d = 0;
     s32 r = func_80137500(a);
@@ -20863,16 +20877,16 @@ void func_80135CB8(u8 *a) {
     }
     if (d == 0) {
         if (S16_AT(a, 0x6E) == -1) {
-            if (func_80137898(a) != 0) {
+            if (f_IsTombaOnActorFacingSide(a) != 0) {
                 S16_AT(a, 0x6E) = 0;
             }
         } else {
-            func_80137410(a);
+            f_StepActorHalfTurn3(a);
         }
     }
 }
 
-s32 func_80137898(Actor *a);
+s32 f_IsTombaOnActorFacingSide(Actor *a);
 void func_80135EE8(u8 *a) {
     s32 r = func_80137500(a);
     s32 k;
@@ -20902,8 +20916,8 @@ void func_80135EE8(u8 *a) {
             a[7]++;
             break;
         case 2:
-            if (func_80137898(a) != 0) {
-                func_8012DE84(a, S16_AT(a, 0x32));
+            if (f_IsTombaOnActorFacingSide(a) != 0) {
+                f_ResolveAreaPlaneSurfaceAnglesAtHeight(a, S16_AT(a, 0x32));
                 v = *(u16 *)&g_GroundHeight_s16;
                 S16_AT(a, 0x40) = 6;
                 S16_AT(a, 0x7A) = v;
@@ -20915,7 +20929,7 @@ void func_80135EE8(u8 *a) {
                 if (--S16_AT(a, 0x40) != 0) break;
                 a[0] = 2;
                 a[0xBF] = 1;
-                func_8012DE84(a, S16_AT(a, 0x32));
+                f_ResolveAreaPlaneSurfaceAnglesAtHeight(a, S16_AT(a, 0x32));
                 {
                     u16 y = *(u16 *)&g_GroundHeight_s16;
                     a[5] = 0;
@@ -20979,7 +20993,7 @@ void func_80135EE8(u8 *a) {
             break;
         case 5:
             func_801379BC(a);
-            if (func_80137410(a) == 0) break;
+            if (f_StepActorHalfTurn3(a) == 0) break;
             f_StartActorSkeletalAnimationBlend(a, D_80149588, 1, 6);
             a[0] = 1;
             a[0xBF] = 0;
@@ -21478,7 +21492,8 @@ void func_8013731C(Actor *actor)
     f_StartActorSkeletalAnimation(actor, D_80149588, k + 7);
 }
 
-s32 func_80137410(T4814 *a)
+/* Turns the actor half a circle, 0x80 a frame. Returns 1 when it has turned round. */
+s32 f_StepActorHalfTurn3(T4814 *a)
 {
     switch (a->x6E) {
     case 0:
@@ -21603,7 +21618,7 @@ void func_80137780(Actor *actor)
         if (actor->behaviour != 0) {
             actor->unkBF = 1;
             f_StartActorSkeletalAnimationBlend(actor, D_80149588, 0, 8);
-            func_8012DE84(actor, actor->y);
+            f_ResolveAreaPlaneSurfaceAnglesAtHeight(actor, actor->y);
             {
             u16 y = g_GroundHeight;
             actor->step = 3;
@@ -21617,7 +21632,8 @@ void func_80137780(Actor *actor)
     }
 }
 
-s32 func_80137898(Actor *actor) {
+/* Is Tomba on the side the actor faces? Always 0 while one of Tomba's 0x8200 appearance flags is set. */
+s32 f_IsTombaOnActorFacingSide(Actor *actor) {
     s16 dz, dx;
 
     if (g_Tomba_appearanceFlags & 0x8200) {
@@ -21931,7 +21947,7 @@ u8 *func_80138398(Actor *a0)
 extern u8 D_801417EC[];
 extern u8 D_80149A50_u8Array[];
 extern u8 D_80146EA0[];
-s32 func_801391C4(Actor *a);
+s32 f_IsTombaOnActorFacingSide3(Actor *a);
 s32 func_8013900C(Actor *a0);
 void func_80138F00(Actor *arg0);
 void func_801383F0(Actor *actor)
@@ -21964,7 +21980,7 @@ void func_801383F0(Actor *actor)
         actor->unk60 = g_GroundYaw_s16;
         actor->rotY = g_GroundYaw_s16;
         actor->mirrored = 0;
-        if (func_801391C4(actor) != 0) {
+        if (f_IsTombaOnActorFacingSide3(actor) != 0) {
             actor->rotY = (g_GroundYaw_s16 + 0x800) & 0xFFF;
             actor->mirrored ^= 1;
         }
@@ -22131,7 +22147,7 @@ void func_80138784(u8 *a) {
         }
         break;
     case 4:
-        if (func_80138E10(a) != 0) {
+        if (f_StepActorHalfTurn2(a) != 0) {
             a[7] = 0;
         }
         break;
@@ -22149,7 +22165,7 @@ void func_80138B08(u8 *a)
 
     switch (a[6]) {
     case 0:
-        if (func_801391C4(a) != 0) {
+        if (f_IsTombaOnActorFacingSide3(a) != 0) {
             S16_AT(a, 0x6E) = 0;
             a[6]++;
         } else {
@@ -22158,7 +22174,7 @@ void func_80138B08(u8 *a)
         f_StartActorSkeletalAnimationBlend(a, D_80149A50_u8Array, 0, 2);
         break;
     case 1:
-        if (func_80138E10(a) == 0) {
+        if (f_StepActorHalfTurn2(a) == 0) {
             break;
         }
         a[6]++;
@@ -22200,7 +22216,7 @@ void func_80138B08(u8 *a)
 void func_80138CFC(Actor *actor)
 {
     if (actor->unk6E != -1) {
-        func_80138E10(actor);
+        f_StepActorHalfTurn2(actor);
     }
     switch (actor->step) {
     case 0:
@@ -22241,7 +22257,8 @@ typedef struct {
     u8 pad70[0x4E];
     u8 xBE;
 } T8E10;
-s32 func_80138E10(T8E10 *a)
+/* Turns the actor half a circle, 0x80 a frame. Returns 1 when it has turned round. */
+s32 f_StepActorHalfTurn2(T8E10 *a)
 {
     switch (a->x6E) {
     case 0:
@@ -22369,7 +22386,8 @@ s32 func_8013910C(Actor *actor)
     return 1;
 }
 
-s32 func_801391C4(Actor *actor) {
+/* Is Tomba on the side the actor faces? Always 0 while one of Tomba's 0x8200 appearance flags is set. */
+s32 f_IsTombaOnActorFacingSide3(Actor *actor) {
     s16 dz, dx;
 
     if (g_Tomba_appearanceFlags & 0x8200) {
@@ -24168,7 +24186,7 @@ s32 func_8013C860(u8 *p)
 
 extern u8 D_80141614[];
 void func_8013CAC0(Actor *arg0);
-void func_8013CB14(Actor *a);
+void f_AdvanceActorResponseScript(Actor *a);
 void f_Advance100YearOldManScriptState(Actor *p);
 /* Scripted 100-Year-Old Man lifecycle selected by event and 100-Year Amulet ownership, including pre-event,
  * turn, dialogue, and completion phases. */
@@ -24222,7 +24240,7 @@ void f_Update100YearOldManActor(Actor *actor)
             func_8013CAC0(actor);
             break;
         case 1:
-            func_8013CB14(actor);
+            f_AdvanceActorResponseScript(actor);
             break;
         case 2:
             f_Advance100YearOldManScriptState(actor);
@@ -24250,7 +24268,7 @@ void func_8013CAC0(Actor *actor) {
 }
 
 extern void *D_80147E24[];
-void func_8013CB14(Actor *actor)
+void f_AdvanceActorResponseScript(Actor *actor)
 {
     if (actor->scriptFlags == 0xFF) {
         f_LoadActorScript(actor, D_80147E24[actor->behaviour]);
@@ -24600,7 +24618,8 @@ extern Range D_8014846C[];
 extern Range D_801484C4[];
 extern Range D_8014851C[];
 extern u8 *g_AreaVoiceDiscBaseSector;
-void func_8013D670(s16 kind, s16 idx)
+/* Starts line idx of streamed-audio table kind: turns its table entry into a disc sector range. */
+void f_PlayAreaStreamedAudioSegment(s16 kind, s16 idx)
 {
     Range *t;
     s32 n, base;
@@ -24788,7 +24807,7 @@ void f_UpdateTooDarkToSeeCutsceneEffectMotion(u8 *a)
     }
 }
 
-void func_8011BC14();
+void f_DrawProjectedEffectSpriteStream();
 /* Lifecycle for one Too Dark to See reveal effect. It initializes the effect renderer and motion, keeps it
  * visible, adds escalating sound for variant 0 after cutscene state 0x13, and retires other variants once the
  * sequence passes that state. */
@@ -24798,7 +24817,7 @@ void f_UpdateTooDarkToSeeCutsceneEffectActor(u8 *a) {
         a[0xB] = 0x16;
         a[0xD] = 1;
         S32_AT(a, 0x78) = 0;
-        S32_AT(a, 0x7C) = (s32)func_8011BC14;
+        S32_AT(a, 0x7C) = (s32)f_DrawProjectedEffectSpriteStream;
         S16_AT(a, 0x60) = 0;
         S16_AT(a, 0x42) = 0;
         a[4]++;
@@ -25503,7 +25522,7 @@ void func_8013F150(u8 *a)
     s32 i, j;
 
     f_DrawTallMenuText(0x14, 0x12, 0, D_8010A4AC, 5);
-    func_8005019C(D_8010A4B4, 0x40, 0, 5);
+    f_DrawUiFrame(D_8010A4B4, 0x40, 0, 5);
     f_DrawPauseMenuButtonIcon(0x4000, 0x14, 0x3C, 5);
     f_DrawPauseMenuButtonIcon(0x8000, 0x60, 0x3C, 5);
     f_DrawPauseMenuButtonIcon(0x2000, 0xAC, 0x3C, 5);
@@ -25585,7 +25604,7 @@ void func_8013F40C(CrdMenu *a)
 
     if (*a->x10 != 0) {
         f_DrawTallMenuText(0x64, 8, 0, a->x10, 4);
-        func_8005019C(D_8010A4C4, 0x40, 0, 4);
+        f_DrawUiFrame(D_8010A4C4, 0x40, 0, 4);
     }
     s = a->xC;
     if (*s != 0) {
@@ -25595,7 +25614,7 @@ void func_8013F40C(CrdMenu *a)
         r.w = w * 8;
         r.h = n * 16;
         f_DrawTallMenuText(r.x, 0x52, 0, D_800BF498.xC, 4);
-        func_8005019C(&r, 0x40, 0, 4);
+        f_DrawUiFrame(&r, 0x40, 0, 4);
     }
 }
 
@@ -25630,7 +25649,7 @@ void func_8013F57C(u8 *a)
         f_DrawTallMenuText((s16)(r.x + r.w), r.y, col, str, 3);
         r.w *= 2;
         r.w += strlen(str) << 3;
-        func_8005019C(&r, mode, 0, 3);
+        f_DrawUiFrame(&r, mode, 0, 3);
     }
 }
 
@@ -25650,7 +25669,7 @@ static inline void crd_draw_label(u8 *str, CrdRect *r, s32 sel)
     f_DrawTallMenuText((s16)(r->x + r->w), r->y, col, str, 3);
     r->w *= 2;
     r->w += strlen(str) << 3;
-    func_8005019C(r, mode, 0, 3);
+    f_DrawUiFrame(r, mode, 0, 3);
 }
 void func_8013F6E4(u8 *a)
 {
@@ -26237,7 +26256,8 @@ void func_80140C00(u8 *p, u8 a1)
     p[0] = 0x6D;
 }
 
-s32 func_80140C4C(u8 *a)
+/* Moves the camera to a scripted transform, at once or over some frames. Returns 1 when done. */
+s32 f_RunScriptedCameraMove(u8 *a)
 {
     u8 *g = g_CameraState_u8Array;
     u8 s = a[0x78];

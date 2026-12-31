@@ -156,7 +156,7 @@ void f_UpdateTombaTrolleyRaceActor(u8 *a) {
                     } else {
                         *(u8 **)(a + 0x14) = f_SpawnMovementHintActor(0x28, 3);
                         ((u8 *)&D_800BF9F6)[5] = 3;
-                        func_8004FB20();
+                        f_ResetPopupManager();
                     }
                 } else if (gs[0x99] != gs[0x97]) {
                     if (S16_AT(a, 0x40) < S16_AT(gs, 0x148)) {
@@ -168,7 +168,7 @@ void f_UpdateTombaTrolleyRaceActor(u8 *a) {
                     } else {
                         *(u8 **)(a + 0x14) = f_SpawnMovementHintActor(0x28, 3);
                         gs[0x18B] = 3;
-                        func_8004FB20();
+                        f_ResetPopupManager();
                     }
                 } else {
                     if (S16_AT(a, 0x40) < S16_AT(gs, 0x148)) {
@@ -3329,7 +3329,7 @@ s32 f_UpdateTrolleyFinishMenu(void) {
     r.w = (0xA0 - m) * 2 + 0x30;
     r.h = 0x40;
     r.y = ys[0] - 4;
-    func_8005019C(&r, 0, 1, 1);
+    f_DrawUiFrame(&r, 0, 1, 1);
     return 0;
 }
 
@@ -3381,7 +3381,7 @@ loop:
     }
     f_DrawMenuSelectionCursor(k, ys[*(u8 *)g_SceneState] + 4, 0);
     r.h = 0x40;
-    func_8005019C(&r, 0, 1, 1);
+    f_DrawUiFrame(&r, 0, 1, 1);
     return 0;
 }
 

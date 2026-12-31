@@ -332,7 +332,7 @@ def retail_func_ptrs(text, addrs):
 # length byte, so the store keeps the 24-bit link the console stored.
 KUSEG_LINK_STORE_RE = re.compile(r"^(\s*\*\s*(o|ot|ot\d|o\d)\s*=\s*)\(\s*(u32|s32|int|u_long|unsigned long|unsigned int)\s*\)\s*(\w+)\s*;", re.M)
 KUSEG_LINK_STORES = [0]
-# The actor animation pointer at +0x38 is kept with bit 31 as a flag: func_80075FF8 (asm) clears it (`& 0x7FFFFFFF`,
+# The actor animation pointer at +0x38 is kept with bit 31 as a flag: f_BeginActorAnimationBlend (asm) clears it (`& 0x7FFFFFFF`,
 # "blend in progress", f_AdvanceActorSkeletalAnimation tests `>= 0`), which leaves the KUSEG view of the animation
 # data (0x0014D3F0 for A00's 0x8014D3F0, 0x00018456 for MAIN's) and the native C reads through it.  A read of a
 # pointer at +0x38 that is dereferenced goes through port_kptr (port_prelude.h: an address below 0x200000 is RAM, seen
@@ -795,9 +795,9 @@ STAY_RETAIL = {0x80050B08}
 def void_results_used():
     """{(scope, address)} (scope "main" or an overlay) of the functions some caller reads a result of: an asm caller
     that reads $v0 after the jal (before writing it), a C cast with a non-void result type
-    (`((s32 (*)(u8 *, s16, s16))func_800493E8)(...)`) or a prototype with one, in any program.  A C definition that
+    (`((s32 (*)(u8 *, s16, s16))f_SnapActorToTerrainAlongFacing)(...)`) or a prototype with one, in any program.  A C definition that
     is `void` but matched the retail bytes may still leave a value in $v0 its callers use (func_8006032C leaves the
-    byte it stored, func_800493E8 its callee's result): those definitions stay retail code (interpreted), whose
+    byte it stored, f_SnapActorToTerrainAlongFacing its callee's result): those definitions stay retail code (interpreted), whose
     $v0 is right by construction."""
     if _VOID_USED:
         return _VOID_USED[0]
@@ -913,7 +913,7 @@ def forward_indirect_calls(body, nparams, fixed):
                         break
                 m -= 1
             inner = body[m + 1:j].strip()
-            # (a cast to a `(void)` prototype says the callee takes nothing: `((u8 *(*)(void))func_8007AB20)()`)
+            # (a cast to a `(void)` prototype says the callee takes nothing: `((u8 *(*)(void))f_AllocateWorldActor)()`)
             call = m >= 0 and inner != "" and set(inner) - set("* ") != set() and \
                 not re.search(r"\(\s*void\s*\)", inner)
         if call:
@@ -989,8 +989,10 @@ def sources(outdir, progs):
             for nm in set(re.findall(r"\bfunc_([0-9A-Fa-f]{8})\b", pre)):
                 if True:
                     a = int(nm, 16)
-                    if "func_" + nm not in arity and a in by_any:
-                        arity["func_" + nm] = by_any[a]
+                    # (MAIN calling an overlay address: the highest arity there, also when another overlay still
+                    # has a function of fewer arguments under the plain `func_` name)
+                    if a in by_any and ("func_" + nm not in arity or (prog == "main" and a >= OVL_BASE)):
+                        arity["func_" + nm] = max(by_any[a], arity.get("func_" + nm, 0))
             for it in items:
                 if it[0] == "func" and it[1] and not re.search(r"\bstatic\b", it[2]):
                     arity[it[1]] = c_arity(it[2])
