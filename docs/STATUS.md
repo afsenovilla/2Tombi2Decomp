@@ -3,6 +3,17 @@
 Update this file whenever something lands or a task is decided. Newest first.
 The step-by-step plan is docs/ROADMAP.md (tick its boxes as steps land).
 
+## 2026-12-31 (8): comments inside the code (batch 3: the areas)
+
+- The areas a00-a08 and what was left of a0a-a0l and MAIN: every function of more than 100 lines is now explained inside, state by
+  state, except the table `f_PlayAreaStreamedAudioSegment`. 629 functions have comments inside (219 before), 3260 of 6112 one above.
+- 2808 of 6122 functions are still called `func_` (names only where the reading made them clear).
+- Found on the way: a08 func_80120BC8 is the stone that reads the first game's saves and gives the rewards (func_8014095C is its
+  card screen), a08 func_801214FC the gate that makes Tomba small or normal (status bit 4 = small).
+- samecode "same code", full build 29 / 29; port: same sources report, attract 6000 frames and warps into the 15 areas a00-a08 and
+  a0g-a0l identical to before. EU, wasm and Android not built.
+- Left if wanted: comments inside the functions of 100 lines or fewer, and the remaining `func_` names.
+
 ## 2026-12-31 (7): comments inside the code (batch 2)
 
 - Explained inside, state by state: the other 42 long functions of MAIN, the 19 of game / demo / opn / sop / crd (title, new

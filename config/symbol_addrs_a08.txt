@@ -223,3 +223,4 @@ f_SpawnWaterTempleQuestPropActorTypeB = 0x801291BC; // type:func
 f_SpawnWaterTempleQuestPropActorType12 = 0x801294B4; // type:func
 f_SpawnWaterTempleQuestPropActorType16 = 0x80129784; // type:func
 f_InitializeWaterTempleAquaticPlantActor = 0x8011C890; // type:func
+f_DrawExpandingFadingRing = 0x80117E84; // type:func

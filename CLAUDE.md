@@ -269,7 +269,7 @@ Discs: docs/DISCS.md. Plan and numbers: docs/PLAN.md. **Step-by-step roadmap: do
   accessors (common.h), `Actor` / `Tomba` with `AS_*`, `POS_*` (actor.h). Struct accesses change gcc's aliasing: always
   run samecode; the port's gen_t2.py matches source spellings: compare its sources_report.txt and a run's frames.
   Functions still called `func_`: `python3 -I tools/unnamed.py [--copies] [--body N]` (2865 of 6122 left 2026-12-31).
-  Comments: `python3 -I tools/add_comments.py SPEC.txt` (rules in AGENTS.md); 2808 `func_` left after batch 2 of comments (MAIN, title / opening / save screens and the bosses done).
+  Comments: `python3 -I tools/add_comments.py SPEC.txt` (rules in AGENTS.md); 2808 `func_` left after batch 3 of comments (every function over 100 lines of every program is explained inside).
   Imported names can sit on the wrong address (11 fixed 2026-12-31): check them against docs/ghidra_comments.tsv and the code.
 - `python3 -I tools/vermatch.py`: how much USA code is found in the EU / ES builds.
 - Native port (docs/PORT.md; stage 1 2026-11-27: title, attract demos, New Game into the A00 opening): `cmake -S

@@ -6316,7 +6316,7 @@ extern CamT g_Camera_CamT_2;
 extern RingVec D_80148668[];
 /* Draws a ring of seven triangles that grows from a point, each one twice, the light one and its dark shadow
  * a little lower; it fades as it grows. */
-void func_80117E84(u8 *arg0)
+void f_DrawExpandingFadingRing(u8 *arg0)
 {
     u8 *a = arg0;
     Mat *m = &g_ScratchMatrix0_Mat;
