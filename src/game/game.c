@@ -311,7 +311,6 @@ extern u8 g_IntroCutscene;
 extern u8 g_UsingItem;
 extern u8 g_CameraState_u8Array[];
 extern u8 g_Tomba[];
-#define P16(p, o) (*(u16 *)((p) + (o)))
 /* func_80108DA4, inlined */
 static inline void inl_80108DA4(void)
 {
@@ -334,7 +333,7 @@ void func_80106B98(void)
     u8 c;
     u8 *g;
 
-    switch (P16(g_CurrentCooperativeWorker, 0x4E)) {
+    switch (U16_AT(g_CurrentCooperativeWorker, 0x4E)) {
     case 0:
         f_ResetResidentRuntimeSystems();
         f_ResetAreaTransientState();
@@ -344,14 +343,14 @@ void func_80106B98(void)
         f_InitializeTombaAreaEntryState();
         f_InitializeAreaCameraState();
         { u8 *p1 = g_CurrentCooperativeWorker;
-        P16(p1, 0x4E) = 1;
+        U16_AT(p1, 0x4E) = 1;
         p1[0x6B] = 0; }
         if (GS()[0x2C] == 2) {
-            P16(g_CurrentCooperativeWorker, 0x4E) = 9;
+            U16_AT(g_CurrentCooperativeWorker, 0x4E) = 9;
         } else if (g_GameState.area == 8) {
             func_80114B90();
         } else if (*(u16 *)&g_GameState == 0x15) {
-            P16(g_CurrentCooperativeWorker, 0x4E) = 0xB;
+            U16_AT(g_CurrentCooperativeWorker, 0x4E) = 0xB;
             break;
         }
         f_PlayAreaBackgroundTrack(g_GameState.area);
@@ -361,13 +360,13 @@ void func_80106B98(void)
             func_801128BC();
             f_ApplyCurrentAreaClearColor();
         }
-        P16(g_CurrentCooperativeWorker, 0x4E) = 1;
+        U16_AT(g_CurrentCooperativeWorker, 0x4E) = 1;
         func_80108B0C();
         break;
     case 4:
         func_8006C7C4();
         f_ApplyCurrentAreaClearColor();
-        P16(g_CurrentCooperativeWorker, 0x4E) = 1;
+        U16_AT(g_CurrentCooperativeWorker, 0x4E) = 1;
     case 1:
         func_80108B0C();
         if ((s8)g_SceneState[5] == 3) {
@@ -376,17 +375,17 @@ void func_80106B98(void)
                 if (g_Tomba_health != 0) {
                     g_Travelling = 1;
                     D_1F800194 = g_Tomba_health;
-                    P16(g_CurrentCooperativeWorker, 0x4E) = 0;
+                    U16_AT(g_CurrentCooperativeWorker, 0x4E) = 0;
                 } else {
-                    P16(g_CurrentCooperativeWorker, 0x4E)++;
+                    U16_AT(g_CurrentCooperativeWorker, 0x4E)++;
                 }
             }
         } else if (g_SceneState[0x31] != 0 && g_SceneState[7] == 0) {
             if (g_SceneState[0x31] == 8) {
                 { u8 *p2 = g_CurrentCooperativeWorker;
-                P16(p2, 0x4A) = 3;
-                P16(p2, 0x4C) = 0;
-                P16(p2, 0x4E) = 0; }
+                U16_AT(p2, 0x4A) = 3;
+                U16_AT(p2, 0x4C) = 0;
+                U16_AT(p2, 0x4E) = 0; }
             } else {
                 inl_80108DA4();
             }
@@ -394,16 +393,16 @@ void func_80106B98(void)
         break;
     case 2:
         f_ApplyTombaStatusCommand(g_Tomba, 0xC);
-        P16(g_CurrentCooperativeWorker, 0x4E)++;
+        U16_AT(g_CurrentCooperativeWorker, 0x4E)++;
     case 3:
         f_StopAllAudioPlayback();
         if (g_GameState.area == 8) {
             func_80114B90();
         }
         { u8 *p3 = g_CurrentCooperativeWorker;
-        P16(p3, 0x4A) = 2;
-        P16(p3, 0x4C) = 0;
-        P16(p3, 0x4E) = 0; }
+        U16_AT(p3, 0x4A) = 2;
+        U16_AT(p3, 0x4C) = 0;
+        U16_AT(p3, 0x4E) = 0; }
         f_SetDoubleBufferedClearColor(0, 0, 0);
         break;
     case 6:
@@ -413,7 +412,7 @@ void func_80106B98(void)
         }
         f_StopAllAudioPlayback();
         g = g_SceneState;
-        g_GameState.area = (P16(g, 0x32) >> 8) & 0x1F;
+        g_GameState.area = (U16_AT(g, 0x32) >> 8) & 0x1F;
         ((u8 *)&g_GameState)[1] = g[0x32] & 0x3F;
         if (g[0x31] == 7) {
             func_80114B90();
@@ -422,23 +421,23 @@ void func_80106B98(void)
         if (g[0x31] != 3) {
             { u8 *p4 = g_CurrentCooperativeWorker;
             s32 t;
-            P16(p4, 0x48) = 2;
+            U16_AT(p4, 0x48) = 2;
             t = g_GameplayPhase;
-            P16(p4, 0x4A) = 5;
-            P16(p4, 0x4E) = 0;
-            P16(p4, 0x4C) = t; }
+            U16_AT(p4, 0x4A) = 5;
+            U16_AT(p4, 0x4E) = 0;
+            U16_AT(p4, 0x4C) = t; }
         } else {
             f_ResetControllerVibration();
             { u8 *p5 = g_CurrentCooperativeWorker;
-            P16(p5, 0x48) = 2;
-            P16(p5, 0x4A) = 1;
-            P16(p5, 0x4C) = 1;
-            P16(p5, 0x4E) = 0; }
+            U16_AT(p5, 0x48) = 2;
+            U16_AT(p5, 0x4A) = 1;
+            U16_AT(p5, 0x4C) = 1;
+            U16_AT(p5, 0x4E) = 0; }
         }
         break;
     case 7:
         if (f_StartIndexedAreaPoolLoad(1) != 0) {
-            P16(g_CurrentCooperativeWorker, 0x4E)++;
+            U16_AT(g_CurrentCooperativeWorker, 0x4E)++;
         }
         break;
     case 8:
@@ -446,7 +445,7 @@ void func_80106B98(void)
             g_IntroCutscene = 4;
             g_GameplayPhase = 0;
             g_SceneState[0x31] = 3;
-            P16(g_SceneState, 0x32) = 0;
+            U16_AT(g_SceneState, 0x32) = 0;
             { St138 *m = g_CurrentCooperativeWorker_St138Ptr;
             { s32 one = 1; m->a4A = one; }
             m->a4C = 2;
@@ -457,7 +456,7 @@ void func_80106B98(void)
         func_80108B0C();
         if (g_IntroCutscene == 2 && (g_ButtonsPressedThisFrame & 8)) {
             { u8 *p7 = g_CurrentCooperativeWorker;
-            P16(p7, 0x4E)++;
+            U16_AT(p7, 0x4E)++;
             g_UsingItem = 1;
             p7[0x6E] = 0x1F; }
         }
@@ -469,7 +468,7 @@ void func_80106B98(void)
         g_CurrentCooperativeWorker[0x6E]--;
         { u8 *p8 = g_CurrentCooperativeWorker;
         if (p8[0x6E] == 0) {
-            P16(p8, 0x4E) = 7;
+            U16_AT(p8, 0x4E) = 7;
             f_StopVoicePlayback();
         } }
         break;
@@ -1114,10 +1113,10 @@ s32 func_801086E0(void) {
     void *temp_v0;
 
     temp_v0 = *(void **)0x1F800138;
-    M2C_FIELD(temp_v0, s16 *, 0x48) = 2;
-    M2C_FIELD(temp_v0, s16 *, 0x4A) = 0;
-    M2C_FIELD(temp_v0, s16 *, 0x4C) = 0;
-    M2C_FIELD(temp_v0, s8 *, 0x69) = 0;
+    S16_AT(temp_v0, 0x48) = 2;
+    S16_AT(temp_v0, 0x4A) = 0;
+    S16_AT(temp_v0, 0x4C) = 0;
+    S8_AT(temp_v0, 0x69) = 0;
     func_8007A8E0();
     return f_UpdateSettings();
 }
@@ -1343,9 +1342,9 @@ s32 func_80108D64(void) {
     void *temp_v0;
 
     temp_v0 = *(void **)0x1F800138;
-    M2C_FIELD(temp_v0, s16 *, 0x4A) = 3;
-    M2C_FIELD(temp_v0, s16 *, 0x4C) = 0;
-    M2C_FIELD(temp_v0, s16 *, 0x4E) = 0;
+    S16_AT(temp_v0, 0x4A) = 3;
+    S16_AT(temp_v0, 0x4C) = 0;
+    S16_AT(temp_v0, 0x4E) = 0;
     return (s32) temp_v0;
 }
 
@@ -1407,7 +1406,7 @@ extern s8 D_1F800136[];
 extern s8 g_CurrentCooperativeWorker_s8Array[];
 extern s8 D_800BF819;
 s32 func_80108F24(void) {
-    M2C_FIELD(*((void **)g_CurrentCooperativeWorker_s8Array), s8 *, 0x6B) = 0;
+    S8_AT(*((void **)g_CurrentCooperativeWorker_s8Array), 0x6B) = 0;
     *((s8 *)D_1F800136) = 0;
     D_800BF819 = 8;
     return f_RestoreGameplayClearColor();

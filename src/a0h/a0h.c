@@ -3,8 +3,6 @@
 #include "m2c.h"
 #include "gte.h"
 
-#define H(p, o) (*(s16 *)((u8 *)(p) + (o)))
-#define U(p, o) (*(u16 *)((u8 *)(p) + (o)))
 extern u16 g_ContactAngle;
 extern u8 g_ScriptedInteractionMode;
 extern u16 D_1F80018E;
@@ -19,20 +17,20 @@ void func_801090DC(u8 *a, u8 *b)
     s32 m;
     s32 c;
     s32 x, y;
-    if (f_TestActorCylinderOverlapWithRadius(a, b, H(b, 0x80) * 4) == 0) {
+    if (f_TestActorCylinderOverlapWithRadius(a, b, S16_AT(b, 0x80) * 4) == 0) {
         return;
     }
     k = g_ContactAngle + 0x800;
     b[0x2B] = 1;
     if (g_ScriptedInteractionMode == 0) {
-        m = U(a, 0x140) - 0x400;
-        g = ratan2(-(s16)(U(b, 0x36) - U(a, 0x36)), (s16)(U(b, 0x2E) - U(a, 0x2E))) << 4;
+        m = U16_AT(a, 0x140) - 0x400;
+        g = ratan2(-(s16)(U16_AT(b, 0x36) - U16_AT(a, 0x36)), (s16)(U16_AT(b, 0x2E) - U16_AT(a, 0x2E))) << 4;
         if (abs((s16)(g - m * 16)) < 0x1000) {
             D_1F80018E = 0x4100;
-            D_1F80018C = U(a, 0x140) - 0x400;
+            D_1F80018C = U16_AT(a, 0x140) - 0x400;
             D_800BF840 = 0x42;
         } else {
-            c = U(a, 0x140) + 0x400;
+            c = U16_AT(a, 0x140) + 0x400;
             if (abs((s16)(g - c * 16)) < 0x1000) {
                 D_1F80018C = c;
                 D_1F80018E = 0x4200;
@@ -40,17 +38,17 @@ void func_801090DC(u8 *a, u8 *b)
             }
         }
     }
-    if (H(a, 0x80) + H(b, 0x80) + 0x50 < D_1F80008C) {
+    if (S16_AT(a, 0x80) + S16_AT(b, 0x80) + 0x50 < D_1F80008C) {
         return;
     }
     b[0x2B] = 2;
-    if (H(a, 0x80) + H(b, 0x80) < D_1F80008C) {
+    if (S16_AT(a, 0x80) + S16_AT(b, 0x80) < D_1F80008C) {
         return;
     }
-    x = (rcos((s16)k) * (H(a, 0x80) + H(b, 0x80))) >> 12;
-    y = (rsin((s16)k) * (H(a, 0x80) + H(b, 0x80))) >> 12;
-    U(a, 0x2E) = U(b, 0x2E) + x;
-    U(a, 0x36) = U(b, 0x36) - y;
+    x = (rcos((s16)k) * (S16_AT(a, 0x80) + S16_AT(b, 0x80))) >> 12;
+    y = (rsin((s16)k) * (S16_AT(a, 0x80) + S16_AT(b, 0x80))) >> 12;
+    U16_AT(a, 0x2E) = U16_AT(b, 0x2E) + x;
+    U16_AT(a, 0x36) = U16_AT(b, 0x36) - y;
 }
 
 extern u8 **g_ActorListC;
@@ -137,11 +135,6 @@ void func_801094F8(void)
     }
 }
 
-extern u8 g_ActorLoopCount;
-extern u8 g_ActorLoopCount;
-extern u8 g_ActorLoopCount;
-extern u8 g_ActorLoopCount;
-extern u8 g_ActorLoopCount;
 void func_8010963C(void)
 {
     u8 **l;
@@ -367,13 +360,13 @@ extern s8 g_ActorLoopCount_u8[];
 void func_80109D94(void *arg0, void *arg1) {
     if (f_TestActorCylinderOverlap() != 0) {
         if (f_ApplyActiveColliderImpactResponse(arg0, arg1, 0, 0x100) & 0x80) {
-            M2C_FIELD(arg0, s8 *, 0x2B) = 2;
-            M2C_FIELD(arg1, s8 *, 0) = 2;
-            M2C_FIELD(arg1, s8 *, 4) = 2;
-            M2C_FIELD(arg1, s8 *, 5) = 6;
-            M2C_FIELD(arg1, s8 *, 6) = 0;
+            S8_AT(arg0, 0x2B) = 2;
+            S8_AT(arg1, 0) = 2;
+            S8_AT(arg1, 4) = 2;
+            S8_AT(arg1, 5) = 6;
+            S8_AT(arg1, 6) = 0;
         }
-        M2C_FIELD(arg1, s8 *, 0x2B) = 1;
+        S8_AT(arg1, 0x2B) = 1;
         *((s8 *)g_ActorLoopCount_u8) = 0;
     }
 }
@@ -397,9 +390,6 @@ void func_80109E10(u8 *a)
     }
 }
 
-extern u8 **g_ActorListA;
-extern u8 g_ActorListACount;
-extern u8 g_ActorLoopCount;
 void func_80109EE8(void *a)
 {
     u8 **l = g_ActorListA;
@@ -477,7 +467,6 @@ void func_8010A0AC(void)
 }
 
 extern u8 g_ActorListBPreviousCount;
-extern u8 g_ActorLoopCount;
 extern s32 D_1F800080;
 s32 func_8010A1AC(void)
 {
@@ -489,10 +478,10 @@ s32 func_8010A1AC(void)
 /* Initializes Tomba movement, facing, animation, shadow, and control state for Mythical Tower of Strength. */
 void f_InitializeStrengthTowerTombaState(void *arg0) {
     f_SpawnTombaMovementHintController();
-    M2C_FIELD(arg0, s8 *, 1) = 1;
+    S8_AT(arg0, 1) = 1;
     f_UpdateTombaMovementOrientation(arg0);
-    M2C_FIELD(arg0, s16 *, 0x142) = 0;
-    M2C_FIELD(arg0, s16 *, 0x58) = 0;
+    S16_AT(arg0, 0x142) = 0;
+    S16_AT(arg0, 0x58) = 0;
     f_ResetTombaControlState(arg0);
     f_ApplyTombaFacingYaw(arg0);
     f_SetTombaAnimationIfChanged(arg0, 2, 0);
@@ -585,7 +574,6 @@ void f_LeaveStrengthTowerWeaponlessInterior(void)
 }
 
 extern u8 g_GameplayPhase;
-#define H(p, o) (*(s16 *)((u8 *)(p) + (o)))
 /* Runs the Strength Tower interior-door phases and requests destination warp 0x0405 after Tomba returns to
  * the entrance trigger. */
 void f_UpdateStrengthTowerExitDoorSequence(u8 *a)
@@ -593,11 +581,11 @@ void f_UpdateStrengthTowerExitDoorSequence(u8 *a)
     u8 *t;
     switch (a[5]) {
     case 0:
-        H(a, 0x40) = 0xF;
+        S16_AT(a, 0x40) = 0xF;
         a[5]++;
         break;
     case 1:
-        if (--H(a, 0x40) == -1) {
+        if (--S16_AT(a, 0x40) == -1) {
             a[5]++;
         }
         break;
@@ -629,7 +617,7 @@ void f_UpdateStrengthTowerExitDoorSequence(u8 *a)
             g_GameplayPhase = 1;
             g_SceneState[0x31] = 1;
             g_SceneState[7] = 2;
-            H(g_SceneState, 0x32) = 0x405;
+            S16_AT(g_SceneState, 0x32) = 0x405;
         }
         break;
     }
@@ -653,29 +641,29 @@ void f_UpdateStrengthTowerInteriorEntranceActor(u8 *a)
             break;
         }
         a[0xBF] = 1;
-        H(a, 0x50) = 0;
+        S16_AT(a, 0x50) = 0;
         a[4]++;
         a[0x28] |= 0x80;
-        H(a, 0x5A) = H(a, 0x56);
+        S16_AT(a, 0x5A) = S16_AT(a, 0x56);
         v = D_8010C58C[a[3]].b;
         if (v != 0) {
             a[0x2A] = v;
-            H(a, 0x60) = D_8010C590[a[3]].x - H(a, 0x2E);
-            H(a, 0x62) = D_8010C590[a[3]].y;
-            H(a, 0x64) = D_8010C590[a[3]].z - H(a, 0x36);
+            S16_AT(a, 0x60) = D_8010C590[a[3]].x - S16_AT(a, 0x2E);
+            S16_AT(a, 0x62) = D_8010C590[a[3]].y;
+            S16_AT(a, 0x64) = D_8010C590[a[3]].z - S16_AT(a, 0x36);
             a[0x5F] = D_8010C590[a[3]].k;
-            H(a, 0x82) = D_8010C590[a[3]].w;
-            H(a, 0x80) = H(a, 0x82) / 2;
+            S16_AT(a, 0x82) = D_8010C590[a[3]].w;
+            S16_AT(a, 0x80) = S16_AT(a, 0x82) / 2;
             w = D_8010C590[a[3]].h;
             a[0] = 1;
-            H(a, 0x86) = w;
-            H(a, 0x84) = (s16)w / 2;
+            S16_AT(a, 0x86) = w;
+            S16_AT(a, 0x84) = (s16)w / 2;
         }
         a[0x29] = 0;
         a[0x5E] = 0;
         if (a[3] == 0) {
             a[0x46] = 0;
-            H(a, 0x50) = -0x400;
+            S16_AT(a, 0x50) = -0x400;
             f_ApplyInteriorEntranceDoorMirroredYaw(a);
             a[0] = 2;
         }
@@ -689,12 +677,12 @@ void f_UpdateStrengthTowerInteriorEntranceActor(u8 *a)
             case 1:
                 *(u8 **)(a + 0x14) = f_SpawnMovementHintActor(0x6B, 2);
                 if (*(u8 **)(a + 0x14) != NULL) {
-                    H(a, 0xE) = 0x5A;
+                    S16_AT(a, 0xE) = 0x5A;
                     a[7]++;
                 }
                 break;
             case 2:
-                if (--H(a, 0xE) == -1) {
+                if (--S16_AT(a, 0xE) == -1) {
                     q = *(u8 **)(a + 0x14);
                     if (q[4] < 2) {
                         q[4] = 2;
@@ -744,7 +732,6 @@ s32 func_8010A854(u8 *a, s16 id)
     }
 }
 
-#define W(p, o) (*(s32 *)((u8 *)(p) + (o)))
 #define M(a) (*(u8 **)((a) + 0xC0))
 void f_SpawnStrengthTowerRadialBurstActors(u8 *a);
 /* Updates one member of the Strength Tower radial burst: randomized angular placement, scale and vertical
@@ -756,32 +743,32 @@ void f_UpdateStrengthTowerBurstActor(u8 *a)
         if (f_InitializeSinglePartActorModel(a, 0xC, a[3] + 1) != 0) {
             break;
         }
-        H(a, 0xB8) = 0x1000;
-        H(a, 0xBA) = 0x1000;
-        H(a, 0xBC) = 0x1000;
+        S16_AT(a, 0xB8) = 0x1000;
+        S16_AT(a, 0xBA) = 0x1000;
+        S16_AT(a, 0xBC) = 0x1000;
         a[4]++;
         if (a[3] == 0) {
-            H(a, 0x80) = 0x258;
-            H(a, 0x82) = 0x4B0;
-            H(a, 0x84) = 0x140;
+            S16_AT(a, 0x80) = 0x258;
+            S16_AT(a, 0x82) = 0x4B0;
+            S16_AT(a, 0x84) = 0x140;
             a[0] = 1;
-            H(a, 0x86) = 0x280;
+            S16_AT(a, 0x86) = 0x280;
             a[0x29] = 0;
             a[0x2B] = 0;
         } else {
-            H(a, 0x40) = 0x28;
-            H(a, 0x54) = rand() & 0xFFF;
-            H(a, 0x58) = rand() & 0xFFF;
-            H(a, 0x52) = (rand() & 0x7F) - 0x3F;
-            H(a, 0x44) = 0x400;
-            H(a, 0x4A) = 0;
-            H(a, 0x48) = rcos(H(a, 0x56)) >> 4;
-            H(a, 0x4C) = -rsin(H(a, 0x56)) >> 4;
-            H(M(a), 2) += 0x4B;
-            H(M(a), 4) = (s16)(H(M(a), 4) - 0xAA) - (rand() & 0x1F);
-            H(M(a), 0x38) = 0x3000;
-            H(M(a), 0x3A) = 0x3000;
-            H(M(a), 0x3C) = 0x3000;
+            S16_AT(a, 0x40) = 0x28;
+            S16_AT(a, 0x54) = rand() & 0xFFF;
+            S16_AT(a, 0x58) = rand() & 0xFFF;
+            S16_AT(a, 0x52) = (rand() & 0x7F) - 0x3F;
+            S16_AT(a, 0x44) = 0x400;
+            S16_AT(a, 0x4A) = 0;
+            S16_AT(a, 0x48) = rcos(S16_AT(a, 0x56)) >> 4;
+            S16_AT(a, 0x4C) = -rsin(S16_AT(a, 0x56)) >> 4;
+            S16_AT(M(a), 2) += 0x4B;
+            S16_AT(M(a), 4) = (s16)(S16_AT(M(a), 4) - 0xAA) - (rand() & 0x1F);
+            S16_AT(M(a), 0x38) = 0x3000;
+            S16_AT(M(a), 0x3A) = 0x3000;
+            S16_AT(M(a), 0x3C) = 0x3000;
         }
         f_UpdateActorScaledModelTransforms(a);
         break;
@@ -791,17 +778,17 @@ void f_UpdateStrengthTowerBurstActor(u8 *a)
         if (a[3] == 0) {
             break;
         }
-        W(a, 0x2C) += H(a, 0x48) * H(a, 0x44);
-        H(a, 0x32) += H(a, 0x4A) >> 8;
-        W(a, 0x34) += H(a, 0x4C) * H(a, 0x44);
-        if ((H(a, 0x44) -= 0x40) <= 0xC0) {
-            H(a, 0x44) = 0xC0;
+        S32_AT(a, 0x2C) += S16_AT(a, 0x48) * S16_AT(a, 0x44);
+        S16_AT(a, 0x32) += S16_AT(a, 0x4A) >> 8;
+        S32_AT(a, 0x34) += S16_AT(a, 0x4C) * S16_AT(a, 0x44);
+        if ((S16_AT(a, 0x44) -= 0x40) <= 0xC0) {
+            S16_AT(a, 0x44) = 0xC0;
         }
-        if ((H(a, 0x4A) += 0x100) >= 0x3000) {
-            H(a, 0x4A) = 0x3000;
+        if ((S16_AT(a, 0x4A) += 0x100) >= 0x3000) {
+            S16_AT(a, 0x4A) = 0x3000;
         }
-        H(M(a), 0xC) += H(a, 0x52);
-        if (H(a, 0x32) >= -0x11F8) {
+        S16_AT(M(a), 0xC) += S16_AT(a, 0x52);
+        if (S16_AT(a, 0x32) >= -0x11F8) {
             a[4] = 3;
         }
         f_UpdateActorScaledModelTransforms(a);
@@ -820,7 +807,6 @@ void f_UpdateStrengthTowerBurstActor(u8 *a)
     }
 }
 
-#define H(p, o) (*(s16 *)((u8 *)(p) + (o)))
 void f_UpdateStrengthTowerBurstActor();
 /* Creates twelve Strength Tower burst actors in four height bands and three angular groups around the owner. */
 void f_SpawnStrengthTowerRadialBurstActors(u8 *a)
@@ -833,11 +819,11 @@ void f_SpawnStrengthTowerRadialBurstActors(u8 *a)
             if (c != NULL) {
                 c[3] = j + 1;
                 *(void **)(c + 0x1C) = f_UpdateStrengthTowerBurstActor;
-                H(c, 0x56) = c[3] * 0x200 + 0xF1A;
-                H(c, 0x56) += (rand() & 0x3F) - 0x1F;
-                H(c, 0x2E) = H(a, 0x2E) + (rcos(H(c, 0x56)) >> 4);
-                H(c, 0x32) = H(a, 0x32) + (i - 2) * 200;
-                H(c, 0x36) = H(a, 0x36) + (-rsin(H(c, 0x56)) >> 4);
+                S16_AT(c, 0x56) = c[3] * 0x200 + 0xF1A;
+                S16_AT(c, 0x56) += (rand() & 0x3F) - 0x1F;
+                S16_AT(c, 0x2E) = S16_AT(a, 0x2E) + (rcos(S16_AT(c, 0x56)) >> 4);
+                S16_AT(c, 0x32) = S16_AT(a, 0x32) + (i - 2) * 200;
+                S16_AT(c, 0x36) = S16_AT(a, 0x36) + (-rsin(S16_AT(c, 0x56)) >> 4);
             }
         }
     }
@@ -922,10 +908,10 @@ extern u8 g_EventMythicalTowerOfStrength;
 void f_UpdateStrengthTowerSceneController(void *arg0) {
     u8 temp_v1;
 
-    temp_v1 = M2C_FIELD(arg0, u8 *, 4);
+    temp_v1 = U8_AT(arg0, 4);
     switch (temp_v1) {                              /* irregular */
     case 0:
-        M2C_FIELD(arg0, u8 *, 4) = 1U;
+        U8_AT(arg0, 4) = 1U;
         f_SpawnStrengthTowerActorsFromPlacementTable(arg0, 0U);
         f_SpawnPersistentPickupPlacementTable(0xE, 0);
         f_ConfigureSoundEffectVoicePartitions(0);
@@ -933,7 +919,7 @@ void f_UpdateStrengthTowerSceneController(void *arg0) {
         return;
     case 1:
         if (f_UpdateInteriorSceneHandoff(arg0) != 0) {
-            f_SpawnStrengthTowerActorsFromPlacementTable(arg0, M2C_FIELD(arg0, u8 *, 3));
+            f_SpawnStrengthTowerActorsFromPlacementTable(arg0, U8_AT(arg0, 3));
         }
         if (g_EventMythicalTowerOfStrength != 0xFF) {
             f_UpdateEvent(0x63);
@@ -961,29 +947,6 @@ typedef struct {
     u16 uv2;
     u16 pad;
 } T2PolyGT3;
-#define T2_ldv3t(r0)                                                                                                   \
-    __asm__ volatile("lwc2 $0, 0x10(%0);"                                                                              \
-                     "lw $12, 0x14(%0);"                                                                               \
-                     "lwc2 $2, 0x18(%0);"                                                                              \
-                     "mtc2 $12, $1;"                                                                                   \
-                     "lwc2 $4, 0x1C(%0);"                                                                              \
-                     "srl $12, $12, 16;"                                                                               \
-                     "mtc2 $12, $3;"                                                                                   \
-                     "lwc2 $5, 0x20(%0)"                                                                               \
-                     :                                                                                                 \
-                     : "r"(r0)                                                                                         \
-                     : "$12")
-#define T2_rtpt() __asm__ volatile(".word 0x4A280030")
-#define T2_nclip() __asm__ volatile(".word 0x4B400006")
-#define T2_avsz3() __asm__ volatile(".word 0x4B58002D")
-#define T2_stflg(r0) __asm__ volatile("cfc2 $12, $31;" "nop;" "sw $12, 0( %0 )" : : "r"(r0) : "$12", "memory")
-#define T2_stopz(r0) __asm__ volatile("swc2 $24, 0( %0 )" : : "r"(r0) : "memory")
-#define T2_stotz(r0) __asm__ volatile("swc2 $7, 0( %0 )" : : "r"(r0) : "memory")
-#define T2_stsxy3_gt3(r0)                                                                                              \
-    __asm__ volatile("swc2 $12, 8( %0 );" "swc2 $13, 20( %0 );" "swc2 $14, 32( %0 )" : : "r"(r0) : "memory")
-#define T2_stsz1(r0) __asm__ volatile("swc2 $17, 0( %0 )" : : "r"(r0) : "memory")
-#define T2_stsz2(r0) __asm__ volatile("swc2 $18, 0( %0 )" : : "r"(r0) : "memory")
-#define T2_stsz3(r0) __asm__ volatile("swc2 $19, 0( %0 )" : : "r"(r0) : "memory")
 extern void *g_UiPrimitiveCursor;
 typedef struct {
     u32 tag;
@@ -1000,33 +963,6 @@ typedef struct {
     u16 x3, y3;
     u32 uv3;
 } T2PolyGT4;
-#define T2_ldv3p(r0)                                                                                                   \
-    __asm__ volatile("lw $12, 0x18(%0);"                                                                               \
-                     "lwc2 $0, 0x14(%0);"                                                                              \
-                     "mtc2 $12, $1;"                                                                                   \
-                     "srl $12, $12, 16;"                                                                               \
-                     "mtc2 $12, $3;"                                                                                   \
-                     "lwc2 $2, 0x1C(%0);"                                                                              \
-                     "lw $12, 0x24(%0);"                                                                               \
-                     "lwc2 $4, 0x20(%0);"                                                                              \
-                     "mtc2 $12, $5"                                                                                    \
-                     :                                                                                                 \
-                     : "r"(r0)                                                                                         \
-                     : "$12")
-#define T2_ldv1p(r0)                                                                                                   \
-    __asm__ volatile("lw $12, 0x24(%0);"                                                                               \
-                     "lwc2 $0, 0x28(%0);"                                                                              \
-                     "srl $12, $12, 16;"                                                                               \
-                     "mtc2 $12, $1"                                                                                    \
-                     :                                                                                                 \
-                     : "r"(r0)                                                                                         \
-                     : "$12")
-#define T2_rtps() __asm__ volatile(".word 0x4A180001")
-#define T2_avsz4() __asm__ volatile(".word 0x4B68002E")
-#define T2_stsxy(r0) __asm__ volatile("swc2 $14, 0( %0 )" : : "r"(r0) : "memory")
-#define T2_stsxy3_gt4(r0)                                                                                              \
-    __asm__ volatile("swc2 $12, 8( %0 );" "swc2 $13, 20( %0 );" "swc2 $14, 32( %0 )" : : "r"(r0) : "memory")
-#define T2_stsz0(r0) __asm__ volatile("swc2 $16, 0( %0 )" : : "r"(r0) : "memory")
 u32 *func_8010AF58(u32 *f, u32 *ot, s32 n)
 {
     s32 sz[6];
@@ -1279,29 +1215,6 @@ void func_8010B5BC(PartList *a)
     }
 }
 
-#define T2_ldv3t(r0)                                                                                                   \
-    __asm__ volatile("lwc2 $0, 0x10(%0);"                                                                              \
-                     "lw $12, 0x14(%0);"                                                                               \
-                     "lwc2 $2, 0x18(%0);"                                                                              \
-                     "mtc2 $12, $1;"                                                                                   \
-                     "lwc2 $4, 0x1C(%0);"                                                                              \
-                     "srl $12, $12, 16;"                                                                               \
-                     "mtc2 $12, $3;"                                                                                   \
-                     "lwc2 $5, 0x20(%0)"                                                                               \
-                     :                                                                                                 \
-                     : "r"(r0)                                                                                         \
-                     : "$12")
-#define T2_rtpt() __asm__ volatile(".word 0x4A280030")
-#define T2_nclip() __asm__ volatile(".word 0x4B400006")
-#define T2_avsz3() __asm__ volatile(".word 0x4B58002D")
-#define T2_stflg(r0) __asm__ volatile("cfc2 $12, $31;" "nop;" "sw $12, 0( %0 )" : : "r"(r0) : "$12", "memory")
-#define T2_stopz(r0) __asm__ volatile("swc2 $24, 0( %0 )" : : "r"(r0) : "memory")
-#define T2_stotz(r0) __asm__ volatile("swc2 $7, 0( %0 )" : : "r"(r0) : "memory")
-#define T2_stsxy3_gt3(r0)                                                                                              \
-    __asm__ volatile("swc2 $12, 8( %0 );" "swc2 $13, 20( %0 );" "swc2 $14, 32( %0 )" : : "r"(r0) : "memory")
-#define T2_stsz1(r0) __asm__ volatile("swc2 $17, 0( %0 )" : : "r"(r0) : "memory")
-#define T2_stsz2(r0) __asm__ volatile("swc2 $18, 0( %0 )" : : "r"(r0) : "memory")
-#define T2_stsz3(r0) __asm__ volatile("swc2 $19, 0( %0 )" : : "r"(r0) : "memory")
 u32 *func_8010B6BC(u32 *f, u32 *ot, s32 n)
 {
     s32 sz[3];
@@ -1391,33 +1304,6 @@ u32 *func_8010B6BC(u32 *f, u32 *ot, s32 n)
     return f;
 }
 
-#define T2_ldv3p(r0)                                                                                                   \
-    __asm__ volatile("lw $12, 0x18(%0);"                                                                               \
-                     "lwc2 $0, 0x14(%0);"                                                                              \
-                     "mtc2 $12, $1;"                                                                                   \
-                     "srl $12, $12, 16;"                                                                               \
-                     "mtc2 $12, $3;"                                                                                   \
-                     "lwc2 $2, 0x1C(%0);"                                                                              \
-                     "lw $12, 0x24(%0);"                                                                               \
-                     "lwc2 $4, 0x20(%0);"                                                                              \
-                     "mtc2 $12, $5"                                                                                    \
-                     :                                                                                                 \
-                     : "r"(r0)                                                                                         \
-                     : "$12")
-#define T2_ldv1p(r0)                                                                                                   \
-    __asm__ volatile("lw $12, 0x24(%0);"                                                                               \
-                     "lwc2 $0, 0x28(%0);"                                                                              \
-                     "srl $12, $12, 16;"                                                                               \
-                     "mtc2 $12, $1"                                                                                    \
-                     :                                                                                                 \
-                     : "r"(r0)                                                                                         \
-                     : "$12")
-#define T2_rtps() __asm__ volatile(".word 0x4A180001")
-#define T2_avsz4() __asm__ volatile(".word 0x4B68002E")
-#define T2_stsxy(r0) __asm__ volatile("swc2 $14, 0( %0 )" : : "r"(r0) : "memory")
-#define T2_stsxy3_gt4(r0)                                                                                              \
-    __asm__ volatile("swc2 $12, 8( %0 );" "swc2 $13, 20( %0 );" "swc2 $14, 32( %0 )" : : "r"(r0) : "memory")
-#define T2_stsz0(r0) __asm__ volatile("swc2 $16, 0( %0 )" : : "r"(r0) : "memory")
 u32 *func_8010B960(u32 *f, u32 *ot, s32 n)
 {
     s32 sz[4];
@@ -1593,36 +1479,6 @@ typedef struct {
 } T2Pt16;
 extern s32 g_FileTable[];
 typedef struct { u8 pad0[0x10]; s16 list[1]; } TriGrid;
-#define TRI_ROW(L, R, N)                                                 \
-    {                                                                    \
-        s32 xe = (R) >> 16;                                              \
-        s32 xs = (L) >> 16;                                              \
-        s32 x;                                                           \
-        if (y >= 0 && y < *(s16 *)(g + 0xA)) {                          \
-            s16 *cell;                                                   \
-            if (xe >= *(s16 *)(g + 8)) {                                 \
-                xe = *(s16 *)(g + 8) - 1;                                \
-            }                                                            \
-            x = xs;                                                      \
-            if (x < 0) {                                                 \
-                x = 0;                                                   \
-            }                                                            \
-            cell = (s16 *)g_FileTable[8];                                 \
-            cell += 2;                                                   \
-            cell += x * *(s16 *)(g + 0xA) + y;                           \
-            while (x <= xe) {                                            \
-                if (*cell != -1) {                                       \
-                    u8 n = g[6];                                         \
-                    if (n < 0xFE) {                                      \
-                        g[6] = n + 1;                                    \
-                        ((TriGrid *)g)->list[n] = *cell;                  \
-                    }                                                    \
-                }                                                        \
-                x++;                                                     \
-                cell += *(s16 *)(g + 0xA);                               \
-            }                                                            \
-        }                                                                \
-    }
 void func_8010BFBC(u8 *g, T2Pt16 *p0, T2Pt16 *p1, T2Pt16 *p2)
 {
     s32 x0, y0, x1, y1, x2, y2, t;

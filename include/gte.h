@@ -144,4 +144,96 @@
 #undef gte_gpl0
 #define gte_gpl0() GTE_CMD(0x4BA0003E)
 
+/* The game's own GTE macros (T2_*): the loads, commands and stores its drawing code uses, one instruction per line
+ * and without Psy-Q's leading nops where the retail code has none. */
+#define T2_avsz3() __asm__ volatile(".word 0x4B58002D")
+#define T2_avsz4() __asm__ volatile(".word 0x4B68002E")
+#define T2_avsz4n() __asm__ volatile("nop;nop;nop;.word 0x4B68002E")
+#define T2_dpcs() __asm__ volatile("nop; nop; .word 0x4A780010")
+#define T2_lddp(r0) __asm__ volatile("mtc2 %0, $8" : : "r"(r0))
+#define T2_ldrgb(r0) __asm__ volatile("mtc2 %0, $6" : : "r"(r0))
+#define T2_ldv1p(r0)                                                                                                   \
+    __asm__ volatile("lw $12, 0x24(%0);"                                                                               \
+                     "lwc2 $0, 0x28(%0);"                                                                              \
+                     "srl $12, $12, 16;"                                                                               \
+                     "mtc2 $12, $1"                                                                                    \
+                     :                                                                                                 \
+                     : "r"(r0)                                                                                         \
+                     : "$12")
+#define T2_ldv3p(r0)                                                                                                   \
+    __asm__ volatile("lw $12, 0x18(%0);"                                                                               \
+                     "lwc2 $0, 0x14(%0);"                                                                              \
+                     "mtc2 $12, $1;"                                                                                   \
+                     "srl $12, $12, 16;"                                                                               \
+                     "mtc2 $12, $3;"                                                                                   \
+                     "lwc2 $2, 0x1C(%0);"                                                                              \
+                     "lw $12, 0x24(%0);"                                                                               \
+                     "lwc2 $4, 0x20(%0);"                                                                              \
+                     "mtc2 $12, $5"                                                                                    \
+                     :                                                                                                 \
+                     : "r"(r0)                                                                                         \
+                     : "$12")
+#define T2_ldv3t(r0)                                                                                                   \
+    __asm__ volatile("lwc2 $0, 0x10(%0);"                                                                              \
+                     "lw $12, 0x14(%0);"                                                                               \
+                     "lwc2 $2, 0x18(%0);"                                                                              \
+                     "mtc2 $12, $1;"                                                                                   \
+                     "lwc2 $4, 0x1C(%0);"                                                                              \
+                     "srl $12, $12, 16;"                                                                               \
+                     "mtc2 $12, $3;"                                                                                   \
+                     "lwc2 $5, 0x20(%0)"                                                                               \
+                     :                                                                                                 \
+                     : "r"(r0)                                                                                         \
+                     : "$12")
+#define T2_nclip() __asm__ volatile(".word 0x4B400006")
+#define T2_rtps() __asm__ volatile(".word 0x4A180001")
+#define T2_rtps4() __asm__ volatile("nop;nop;nop;nop;.word 0x4A180001;nop;nop;nop;nop")
+#define T2_rtpt() __asm__ volatile(".word 0x4A280030")
+#define T2_rtpt4() __asm__ volatile("nop;nop;nop;nop;.word 0x4A280030;nop;nop;nop;nop")
+#define T2_stflg(r0) __asm__ volatile("cfc2 $12, $31;" "nop;" "sw $12, 0( %0 )" : : "r"(r0) : "$12", "memory")
+#define T2_stflg_cad7(r) __asm__ volatile("cfc2	$12, $31;" "nop;" "sw	$12, %0" : "=m"(*(r)) : : "$12")
+#define T2_stopz(r0) __asm__ volatile("swc2 $24, 0( %0 )" : : "r"(r0) : "memory")
+#define T2_stotz(r0) __asm__ volatile("swc2 $7, 0( %0 )" : : "r"(r0) : "memory")
+#define T2_strgb(r0) __asm__ volatile("swc2 $22, 0( %0 )" : : "r"(r0) : "memory")
+#define T2_stsxy(r0) __asm__ volatile("swc2 $14, 0( %0 )" : : "r"(r0) : "memory")
+#define T2_stsxy3_f3(r0) __asm__ volatile("addu $12,%0,$0;" "swc2 $12,8($12);" "swc2 $13,12($12);" "swc2 $14,16($12)" : : "r"(r0) : "$12", "$13", "$14", "$15", "memory")
+#define T2_stsxy3_gt3(r0)                                                                                              \
+    __asm__ volatile("swc2 $12, 8( %0 );" "swc2 $13, 20( %0 );" "swc2 $14, 32( %0 )" : : "r"(r0) : "memory")
+#define T2_stsxy3_gt4(r0)                                                                                              \
+    __asm__ volatile("swc2 $12, 8( %0 );" "swc2 $13, 20( %0 );" "swc2 $14, 32( %0 )" : : "r"(r0) : "memory")
+#define T2_stsz0(r0) __asm__ volatile("swc2 $16, 0( %0 )" : : "r"(r0) : "memory")
+#define T2_stsz1(r0) __asm__ volatile("swc2 $17, 0( %0 )" : : "r"(r0) : "memory")
+#define T2_stsz2(r0) __asm__ volatile("swc2 $18, 0( %0 )" : : "r"(r0) : "memory")
+#define T2_stsz3(r0) __asm__ volatile("swc2 $19, 0( %0 )" : : "r"(r0) : "memory")
+#define TRI_ROW(L, R, N)                                                 \
+    {                                                                    \
+        s32 xe = (R) >> 16;                                              \
+        s32 xs = (L) >> 16;                                              \
+        s32 x;                                                           \
+        if (y >= 0 && y < *(s16 *)(g + 0xA)) {                          \
+            s16 *cell;                                                   \
+            if (xe >= *(s16 *)(g + 8)) {                                 \
+                xe = *(s16 *)(g + 8) - 1;                                \
+            }                                                            \
+            x = xs;                                                      \
+            if (x < 0) {                                                 \
+                x = 0;                                                   \
+            }                                                            \
+            cell = (s16 *)g_FileTable[8];                                 \
+            cell += 2;                                                   \
+            cell += x * *(s16 *)(g + 0xA) + y;                           \
+            while (x <= xe) {                                            \
+                if (*cell != -1) {                                       \
+                    u8 n = g[6];                                         \
+                    if (n < 0xFE) {                                      \
+                        g[6] = n + 1;                                    \
+                        ((TriGrid *)g)->list[n] = *cell;                  \
+                    }                                                    \
+                }                                                        \
+                x++;                                                     \
+                cell += *(s16 *)(g + 0xA);                               \
+            }                                                            \
+        }                                                                \
+    }
+
 #endif

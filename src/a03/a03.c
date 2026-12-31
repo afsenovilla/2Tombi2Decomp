@@ -3,8 +3,6 @@
 #include "m2c.h"
 #include "gte.h"
 
-#define H16(p, o) (*(s16 *)((u8 *)(p) + (o)))
-#define U16(p, o) (*(u16 *)((u8 *)(p) + (o)))
 extern u8 D_8011C0E8[];
 extern s8 g_SceneState[];
 extern s8 D_800BF80D;
@@ -56,11 +54,11 @@ void f_UpdateTombaTrolleyRaceActor(u8 *a) {
         f_InitializeTombaPlayerActor(a, 0);
         *(s32 *)(a + 0x3C) = g_FileTableEntry19;
         a[1] = 1;
-        U16(a, 0x56) = 0;
-        U16(a, 0x58) = 0;
+        U16_AT(a, 0x56) = 0;
+        U16_AT(a, 0x58) = 0;
         inl_9C48(a, 0xB, 0);
-        U16(a, 0x42) = 0x3C;
-        U16(a, 0x40) = 0;
+        U16_AT(a, 0x42) = 0x3C;
+        U16_AT(a, 0x40) = 0;
         g_TombaCutsceneControl = 0;
         a[6] = 0;
         a[0x2B] = 0;
@@ -70,7 +68,7 @@ void f_UpdateTombaTrolleyRaceActor(u8 *a) {
         break;
     case 1:
         if (a[5] != 0 && a[5] == a[4]) {
-            U16(a, 0x40)++;
+            U16_AT(a, 0x40)++;
         }
         t = *(u8 **)(a + 0x10);
         if (t[4] == 1) {
@@ -79,47 +77,47 @@ void f_UpdateTombaTrolleyRaceActor(u8 *a) {
                 k = a[6];
                 switch (k) {
                 case 0:
-                    if (!(tq[0x12] & 1) || (H16(*(u8 **)(t + 0x60), 6) & 0x8000)) {
+                    if (!(tq[0x12] & 1) || (S16_AT(*(u8 **)(t + 0x60), 6) & 0x8000)) {
                         goto inc;
                     }
-                    inl_9C48(a, 0xB - H16(tq, 0x16), 0);
-                    U16(a, 0x84) = 0x60;
+                    inl_9C48(a, 0xB - S16_AT(tq, 0x16), 0);
+                    U16_AT(a, 0x84) = 0x60;
                     break;
                 case 1:
-                    inl_9C48(a, 0xB - H16(tq, 0x16), 0);
-                    U16(a, 0x84) = 0x60;
-                    if (H16(t, 0x4A) < 0) {
+                    inl_9C48(a, 0xB - S16_AT(tq, 0x16), 0);
+                    U16_AT(a, 0x84) = 0x60;
+                    if (S16_AT(t, 0x4A) < 0) {
                         break;
                     }
-                    U16(a, 0x4A) = 0x1400;
+                    U16_AT(a, 0x4A) = 0x1400;
                     a[6]++;
                     inl_9C48(a, 1, 4);
                 case 2:
-                    U16(a, 0x84) += H16(a, 0x4A) >> 8;
-                    U16(a, 0x4A) -= 0xDB;
-                    if (H16(a, 0x4A) >= 0) {
+                    U16_AT(a, 0x84) += S16_AT(a, 0x4A) >> 8;
+                    U16_AT(a, 0x4A) -= 0xDB;
+                    if (S16_AT(a, 0x4A) >= 0) {
                         break;
                     }
                     goto inc;
                 case 3:
-                    U16(a, 0x84) += H16(a, 0x4A) >> 8;
-                    U16(a, 0x4A) -= 0xDB;
-                    if (H16(a, 0x84) < 0x60) {
+                    U16_AT(a, 0x84) += S16_AT(a, 0x4A) >> 8;
+                    U16_AT(a, 0x4A) -= 0xDB;
+                    if (S16_AT(a, 0x84) < 0x60) {
                         inl_9C48(a, 3, 4);
                     inc:
                         a[6]++;
                     }
                     break;
                 default:
-                    U16(a, 0x84) = 0x60;
-                    if ((tq[0x12] & 1) && !(H16(*(u8 **)tq, 6) & 0x8000)) {
+                    U16_AT(a, 0x84) = 0x60;
+                    if ((tq[0x12] & 1) && !(S16_AT(*(u8 **)tq, 6) & 0x8000)) {
                         a[6] = 0;
                     }
                     break;
                 }
                 f_AdvanceActorSkeletalAnimation(a);
             } else {
-                U16(a, 0x84) = 0x60;
+                U16_AT(a, 0x84) = 0x60;
             }
         }
         do {
@@ -140,16 +138,16 @@ void f_UpdateTombaTrolleyRaceActor(u8 *a) {
                 a[4] = 2;
                 a[5] = 4;
                 rec = (u16 *)((u8 *)&g_GameState + 0x146);
-                rec[0] = U16(a, 0x40);
+                rec[0] = U16_AT(a, 0x40);
                 f_CollectTrolleySeedsOfStrength(a);
                 gs = (u8 *)&g_GameState;
                 if (gs[0x97] != 0xFF) {
-                    if (H16(gs, 0x148) == 0) {
-                        rec[1] = U16(a, 0x40);
-                    } else if (H16(a, 0x40) < H16(gs, 0x148)) {
-                        U16(gs, 0x148) = U16(a, 0x40);
+                    if (S16_AT(gs, 0x148) == 0) {
+                        rec[1] = U16_AT(a, 0x40);
+                    } else if (S16_AT(a, 0x40) < S16_AT(gs, 0x148)) {
+                        U16_AT(gs, 0x148) = U16_AT(a, 0x40);
                     }
-                    if (H16(a, 0x40) < D_800BF9F6) {
+                    if (S16_AT(a, 0x40) < D_800BF9F6) {
                         D_800BF9F6 = 0x834;
                         *(u8 **)(a + 0x14) = f_SpawnMovementHintActor(0x18, 3);
                         ((u8 *)&D_800BF9F6)[5] = 4;
@@ -159,10 +157,10 @@ void f_UpdateTombaTrolleyRaceActor(u8 *a) {
                         func_8004FB20();
                     }
                 } else if (gs[0x99] != gs[0x97]) {
-                    if (H16(a, 0x40) < H16(gs, 0x148)) {
-                        rec[1] = U16(a, 0x40);
+                    if (S16_AT(a, 0x40) < S16_AT(gs, 0x148)) {
+                        rec[1] = U16_AT(a, 0x40);
                     }
-                    if (H16(a, 0x40) < H16(gs, 0x186)) {
+                    if (S16_AT(a, 0x40) < S16_AT(gs, 0x186)) {
                         *(u8 **)(a + 0x14) = f_SpawnMovementHintActor(0x18, 3);
                         gs[0x18B] = 4;
                     } else {
@@ -171,15 +169,15 @@ void f_UpdateTombaTrolleyRaceActor(u8 *a) {
                         func_8004FB20();
                     }
                 } else {
-                    if (H16(a, 0x40) < H16(gs, 0x148)) {
-                        rec[1] = U16(a, 0x40);
+                    if (S16_AT(a, 0x40) < S16_AT(gs, 0x148)) {
+                        rec[1] = U16_AT(a, 0x40);
                         *(u8 **)(a + 0x14) = f_SpawnMovementHintActor(0x19, 3);
                     }
                     gs[0x18B] = 3;
                 }
             } else if (a[5] == 1) {
                 p2 = (u8 *)&g_GameState;
-                if (p2[0x99] != 0xFF && H16(a, 0x40) == H16(p2, 0x186)) {
+                if (p2[0x99] != 0xFF && S16_AT(a, 0x40) == S16_AT(p2, 0x186)) {
                     f_QueueResourceMessage(0x35, 0x41);
                 }
                 D_800BF81E = 1;
@@ -189,11 +187,11 @@ void f_UpdateTombaTrolleyRaceActor(u8 *a) {
     case 2:
         switch (a[5]) {
         case 0:
-            U16(a, 0x42) = 0x5A;
+            U16_AT(a, 0x42) = 0x5A;
             a[5]++;
             break;
         case 1:
-            if (--H16(a, 0x42) == 0) {
+            if (--S16_AT(a, 0x42) == 0) {
                 a[5]++;
                 g_SceneState[0] = 0;
                 g_SceneState[7] = 2;
@@ -217,13 +215,13 @@ void f_UpdateTombaTrolleyRaceActor(u8 *a) {
             }
             break;
         case 4:
-            U16(a, 0x42) = 0x5A;
+            U16_AT(a, 0x42) = 0x5A;
             a[5]++;
             break;
         case 5:
-            if (--H16(a, 0x42) == 0) {
+            if (--S16_AT(a, 0x42) == 0) {
                 f_PlaySoundEffect(0x8B, 0, 0);
-                U16(a, 0x42) = 0x5A;
+                U16_AT(a, 0x42) = 0x5A;
                 if (*(u8 *)&D_800BF9FB == 3) {
                     a[5] = 1;
                 } else {
@@ -232,7 +230,7 @@ void f_UpdateTombaTrolleyRaceActor(u8 *a) {
             }
             break;
         case 6:
-            if (--H16(a, 0x42) == 0) {
+            if (--S16_AT(a, 0x42) == 0) {
                 a[5]++;
                 g_ScriptedInteractionMode = 2;
                 g_SceneState[7] = 2;
@@ -243,24 +241,22 @@ void f_UpdateTombaTrolleyRaceActor(u8 *a) {
         }
         if (g_TombaCutsceneControl != 0) {
             t = *(u8 **)(a + 0x10);
-            inl_9C48(a, 0xB - H16(t, 0x76), 0);
+            inl_9C48(a, 0xB - S16_AT(t, 0x76), 0);
             f_AdvanceActorSkeletalAnimation(a);
         }
         break;
     }
-    g_TombaX_s8Array = U16(a, 0x2E);
-    g_TombaY = U16(a, 0x32);
-    g_TombaZ_s8Array = U16(a, 0x36);
-    D_1F80016A = U16(a, 0x58);
-    D_1F800168 = U16(a, 0x56);
+    g_TombaX_s8Array = U16_AT(a, 0x2E);
+    g_TombaY = U16_AT(a, 0x32);
+    g_TombaZ_s8Array = U16_AT(a, 0x36);
+    D_1F80016A = U16_AT(a, 0x58);
+    D_1F800168 = U16_AT(a, 0x56);
 }
 
 typedef struct { u8 pad[0xC0]; u8 *parts[64]; } PartOwner;
 extern u8 g_ScratchMatrix0[];
 extern u8 g_ScratchMatrix1_u8Array[];
 extern u8 g_ScratchMatrix2[];
-#define H16(p, o) (*(s16 *)((u8 *)(p) + (o)))
-#define W32(p, o) (*(s32 *)((u8 *)(p) + (o)))
 /* Builds the root and per-part transforms for a model attached to the trolley/rider transform. */
 void f_UpdateTrolleyAttachedModelTransforms(u8 *a) {
     u8 *o = *(u8 **)(a + 0x10);
@@ -269,50 +265,50 @@ void f_UpdateTrolleyAttachedModelTransforms(u8 *a) {
     s32 i;
     s32 pad[8];
 
-    H16(a, 0x98) = H16(o, 0x98);
-    H16(a, 0x9E) = H16(o, 0x9E);
-    H16(a, 0xA4) = H16(o, 0xA4);
-    H16(a, 0x9A) = H16(o, 0x9A);
-    H16(a, 0xA0) = H16(o, 0xA0);
-    H16(a, 0xA6) = H16(o, 0xA6);
-    H16(a, 0x9C) = H16(o, 0x9C);
-    H16(a, 0xA2) = H16(o, 0xA2);
-    H16(a, 0xA8) = H16(o, 0xA8);
-    f_SetScaleMatrix(s, H16(a, 0xB8), H16(a, 0xBA), H16(a, 0xBC));
+    S16_AT(a, 0x98) = S16_AT(o, 0x98);
+    S16_AT(a, 0x9E) = S16_AT(o, 0x9E);
+    S16_AT(a, 0xA4) = S16_AT(o, 0xA4);
+    S16_AT(a, 0x9A) = S16_AT(o, 0x9A);
+    S16_AT(a, 0xA0) = S16_AT(o, 0xA0);
+    S16_AT(a, 0xA6) = S16_AT(o, 0xA6);
+    S16_AT(a, 0x9C) = S16_AT(o, 0x9C);
+    S16_AT(a, 0xA2) = S16_AT(o, 0xA2);
+    S16_AT(a, 0xA8) = S16_AT(o, 0xA8);
+    f_SetScaleMatrix(s, S16_AT(a, 0xB8), S16_AT(a, 0xBA), S16_AT(a, 0xBC));
     m = a + 0x98;
     MulMatrix2(s, m);
     i = 0;
-    H16(a, 0x2E) = H16(o, 0x2E) - ((H16(a, 0x9A) * H16(a, 0x84)) >> 12);
-    H16(a, 0x32) = H16(o, 0x32) - ((H16(a, 0xA0) * H16(a, 0x84)) >> 12);
-    H16(a, 0x36) = H16(o, 0x36) - ((H16(a, 0xA6) * H16(a, 0x84)) >> 12);
-    H16(a, 0x2E) += (H16(a, 0x98) * 37) >> 11;
-    H16(a, 0x32) += (H16(a, 0x9E) * 37) >> 11;
-    H16(a, 0x36) += (H16(a, 0xA4) * 37) >> 11;
+    S16_AT(a, 0x2E) = S16_AT(o, 0x2E) - ((S16_AT(a, 0x9A) * S16_AT(a, 0x84)) >> 12);
+    S16_AT(a, 0x32) = S16_AT(o, 0x32) - ((S16_AT(a, 0xA0) * S16_AT(a, 0x84)) >> 12);
+    S16_AT(a, 0x36) = S16_AT(o, 0x36) - ((S16_AT(a, 0xA6) * S16_AT(a, 0x84)) >> 12);
+    S16_AT(a, 0x2E) += (S16_AT(a, 0x98) * 37) >> 11;
+    S16_AT(a, 0x32) += (S16_AT(a, 0x9E) * 37) >> 11;
+    S16_AT(a, 0x36) += (S16_AT(a, 0xA4) * 37) >> 11;
     ApplyMatrix(m, a + 0x88, a + 0xAC);
-    W32(a, 0xAC) += H16(a, 0x2E);
-    W32(a, 0xB0) += H16(a, 0x32);
-    W32(a, 0xB4) += H16(a, 0x36);
+    S32_AT(a, 0xAC) += S16_AT(a, 0x2E);
+    S32_AT(a, 0xB0) += S16_AT(a, 0x32);
+    S32_AT(a, 0xB4) += S16_AT(a, 0x36);
     if (a[8] != 0) {
         u8 *s0 = s;
         u8 *s1 = g_ScratchMatrix1_u8Array;
         u8 *s2 = g_ScratchMatrix2;
         do {
-            s32 k = H16(((PartOwner *)a)->parts[i], 6);
-            f_SetScaleMatrix(s0, H16(((PartOwner *)a)->parts[i], 0x38), H16(((PartOwner *)a)->parts[i], 0x3A), H16(((PartOwner *)a)->parts[i], 0x3C));
+            s32 k = S16_AT(((PartOwner *)a)->parts[i], 6);
+            f_SetScaleMatrix(s0, S16_AT(((PartOwner *)a)->parts[i], 0x38), S16_AT(((PartOwner *)a)->parts[i], 0x3A), S16_AT(((PartOwner *)a)->parts[i], 0x3C));
             RotMatrix_gte(((PartOwner *)a)->parts[i] + 8, s1);
             MulMatrix0(s1, s0, s2);
             if (k < 0) {
                 MulMatrix0(a + 0x98, s2, ((PartOwner *)a)->parts[i] + 0x18);
                 ApplyRotMatrix(((PartOwner *)a)->parts[i], ((PartOwner *)a)->parts[i] + 0x2C);
-                W32(((PartOwner *)a)->parts[i], 0x2C) += W32(a, 0xAC);
-                W32(((PartOwner *)a)->parts[i], 0x30) += W32(a, 0xB0);
-                W32(((PartOwner *)a)->parts[i], 0x34) += W32(a, 0xB4);
+                S32_AT(((PartOwner *)a)->parts[i], 0x2C) += S32_AT(a, 0xAC);
+                S32_AT(((PartOwner *)a)->parts[i], 0x30) += S32_AT(a, 0xB0);
+                S32_AT(((PartOwner *)a)->parts[i], 0x34) += S32_AT(a, 0xB4);
             } else {
                 MulMatrix0(((PartOwner *)a)->parts[k] + 0x18, s2, ((PartOwner *)a)->parts[i] + 0x18);
                 ApplyRotMatrix(((PartOwner *)a)->parts[i], ((PartOwner *)a)->parts[i] + 0x2C);
-                W32(((PartOwner *)a)->parts[i], 0x2C) += W32(((PartOwner *)a)->parts[k], 0x2C);
-                W32(((PartOwner *)a)->parts[i], 0x30) += W32(((PartOwner *)a)->parts[k], 0x30);
-                W32(((PartOwner *)a)->parts[i], 0x34) += W32(((PartOwner *)a)->parts[k], 0x34);
+                S32_AT(((PartOwner *)a)->parts[i], 0x2C) += S32_AT(((PartOwner *)a)->parts[k], 0x2C);
+                S32_AT(((PartOwner *)a)->parts[i], 0x30) += S32_AT(((PartOwner *)a)->parts[k], 0x30);
+                S32_AT(((PartOwner *)a)->parts[i], 0x34) += S32_AT(((PartOwner *)a)->parts[k], 0x34);
             }
             i++;
         } while (i < a[8]);
@@ -743,7 +739,6 @@ void f_DrawTrolleyRaceOverlayFrame(void) {
 }
 
 typedef struct { s32 w[8]; } Blk20;
-#define U16(p, o) (*(u16 *)((u8 *)(p) + (o)))
 extern u8 g_InteriorTransitionGate;
 extern s32 D_8011BAE8;
 extern u8 *D_8011BB34;
@@ -782,7 +777,7 @@ void f_UpdatePlayerTrolleyActor(u8 *a) {
         case 3:
         case 4:
         case 5:
-            if (D_8011BB38[a[5] - 1] < H16(a, 0x36)) {
+            if (D_8011BB38[a[5] - 1] < S16_AT(a, 0x36)) {
                 g_TombaSupportOrbitRadius &= ~7;
                 if (a[5] < 5) {
                     if (a[5] == 4) {
@@ -804,13 +799,13 @@ void f_UpdatePlayerTrolleyActor(u8 *a) {
             }
             break;
         case 7:
-            H16(q, 0xE) = H16(q, 0xE) >> 1;
-            H16(q, 0x10) = H16(q, 0x10) >> 1;
-            U16(q, 0xC) += (0x3C0 - H16(q, 0xC)) >> 6;
-            if (H16(q, 0x16) < 0) {
-                U16(q, 0x16)++;
-            } else if (H16(q, 0x16) > 0) {
-                U16(q, 0x16)--;
+            S16_AT(q, 0xE) = S16_AT(q, 0xE) >> 1;
+            S16_AT(q, 0x10) = S16_AT(q, 0x10) >> 1;
+            U16_AT(q, 0xC) += (0x3C0 - S16_AT(q, 0xC)) >> 6;
+            if (S16_AT(q, 0x16) < 0) {
+                U16_AT(q, 0x16)++;
+            } else if (S16_AT(q, 0x16) > 0) {
+                U16_AT(q, 0x16)--;
             }
             break;
         }
@@ -826,9 +821,9 @@ void f_UpdatePlayerTrolleyActor(u8 *a) {
             *(void (**)(u8 *))(b + 0x1C) = f_UpdateDetachedTrolleyActor;
             *(u8 **)(b + 0x10) = t;
             *(u8 **)(t + 0x10) = b;
-            U16(b, 0x2E) = U16(a, 0x2E);
-            U16(b, 0x32) = U16(a, 0x32);
-            U16(b, 0x36) = U16(a, 0x36);
+            U16_AT(b, 0x2E) = U16_AT(a, 0x2E);
+            U16_AT(b, 0x32) = U16_AT(a, 0x32);
+            U16_AT(b, 0x36) = U16_AT(a, 0x36);
             b[3] = a[7];
             *(Blk20 *)(b + 0x98) = *(Blk20 *)(a + 0x98);
             a[1] = 1;
@@ -1335,8 +1330,8 @@ void f_UpdateTrolleyRaceCamera(u8 *a) {
     register TrkNode *n_f __asm__("$4");
 
     { register s32 z __asm__("$2"); __asm__("" : "=r"(z)); c = (CamS *)g_CameraState_u8Array; __asm__("" : : "r"(z)); }
-    d = (s16)U16(t, 0xC) >> 4;
-    dist = H16(t, 0xA) + d;
+    d = (s16)U16_AT(t, 0xC) >> 4;
+    dist = S16_AT(t, 0xA) + d;
     if (t[0x12] & 1) {
         do {
             e = d + 0x3E8;
@@ -1358,33 +1353,33 @@ void f_UpdateTrolleyRaceCamera(u8 *a) {
         c->x = sv.x;
         c->y = sv.y + *(u16 *)&D_8011C0DC;
         c->z = sv.z;
-        x = H16(a, 0x2E);
-        y = H16(a, 0x32);
-        z = H16(a, 0x36);
+        x = S16_AT(a, 0x2E);
+        y = S16_AT(a, 0x32);
+        z = S16_AT(a, 0x36);
         q = -0xC8;
-        x += (H16(a, 0x98) * q) >> 12;
-        z += (H16(a, 0xA4) * q) >> 12;
+        x += (S16_AT(a, 0x98) * q) >> 12;
+        z += (S16_AT(a, 0xA4) * q) >> 12;
         k = d;
         n = *(TrkNode **)(a + 0x60);
         if ((n >= &D_80111B48[279] && n <= &D_80111B48[310]) || (n >= &D_80111B48[480] && n <= &D_80111B48[500])) {
             s32 dy2;
             c->x += (x - c->x) >> 2;
-            dy2 = H16(a, 0x32) - c->y;
+            dy2 = S16_AT(a, 0x32) - c->y;
             c->z += (z - c->z) >> 2;
             c->y += dy2 >> 1;
         } else {
-            y += (H16(a, 0x9E) * q) >> 9;
-            dx = sv.x - H16(a, 0x2E);
-            dy = sv.y - H16(a, 0x32);
-            dz = sv.z - H16(a, 0x36);
+            y += (S16_AT(a, 0x9E) * q) >> 9;
+            dx = sv.x - S16_AT(a, 0x2E);
+            dy = sv.y - S16_AT(a, 0x32);
+            dz = sv.z - S16_AT(a, 0x36);
             len = f_IntegerSquareRootRounded(dx * dx + dy * dy + dz * dz) & 0xFFFF;
             {
                 s32 tx = dx * -1000 / len;
                 s32 ty = dy * -1000 / len;
                 s32 tz = dz * -1000 / len;
-                dx = tx + H16(a, 0x2E);
-                dy = ty + H16(a, 0x32);
-                dz = tz + H16(a, 0x36);
+                dx = tx + S16_AT(a, 0x2E);
+                dy = ty + S16_AT(a, 0x32);
+                dz = tz + S16_AT(a, 0x36);
             }
             do {
                 x = (x + dx) >> 1;
@@ -1423,10 +1418,10 @@ void f_UpdateTrolleyRaceCamera(u8 *a) {
         f_SampleGroundedTrolleyTrack(*(TrkNode **)(a + 0x60), dist + 0x3E8, (s16 *)&sv, &m);
         s = (CamT *)g_Camera;
         c->x += (sv.x - c->x) >> 2;
-        { s32 yy = H16(a, 0x32) + D_8011C0DC;
+        { s32 yy = S16_AT(a, 0x32) + D_8011C0DC;
         c->z += (sv.z - c->z) >> 2;
         c->y += (yy - c->y) >> 2; }
-        v = (s16)U16(a, 0x4A) >> 4;
+        v = (s16)U16_AT(a, 0x4A) >> 4;
         k = v * 3;
         {
         V3 *hb = (V3 *)D_8011BCD8;
@@ -1449,10 +1444,10 @@ void f_UpdateTrolleyRaceCamera(u8 *a) {
         s32 i = D_8011C0D8;
         s32 d = D_8011C0DC;
         V3 *h = &((V3 *)D_8011BCD8)[i];
-        h->x = H16(a, 0x2E);
+        h->x = S16_AT(a, 0x2E);
         d += (k - d) / 2;
-        h->y = H16(a, 0x32);
-        h->z = H16(a, 0x36);
+        h->y = S16_AT(a, 0x32);
+        h->z = S16_AT(a, 0x36);
         i++;
         __asm__("" : : "r"(d));
         __asm__("" : : "r"(d));
@@ -1567,9 +1562,6 @@ void f_UpdateTrolleySteeringInput(u8 *a) {
     }
 }
 
-#define F16(p, o) M2C_FIELD(p, s16 *, o)
-#define FU16(p, o) M2C_FIELD(p, u16 *, o)
-#define W(p, o) M2C_FIELD(p, s32 *, o)
 /* Updates track traversal, banking, speed, sparks, sounds, vibration, and landing for the light-alloy/Quick
  * the Trolley physics variant. */
 void f_UpdateUpgradedTrolleyPhysics(u8 *a) {
@@ -1595,10 +1587,10 @@ void f_UpdateUpgradedTrolleyPhysics(u8 *a) {
     if (q[0x12] & 1) {
         m = *(TrkMat *)(a + 0x98);
         ty = m.t[1];
-        F16(q, 0xA) += F16(q, 0xC) >> 4;
-        n = f_SampleAirborneTrolleyTrack(*(TrkNode **)(a + 0x60), F16(q, 0xA), (s16 *)(a + 0x64), &m);
+        S16_AT(q, 0xA) += S16_AT(q, 0xC) >> 4;
+        n = f_SampleAirborneTrolleyTrack(*(TrkNode **)(a + 0x60), S16_AT(q, 0xA), (s16 *)(a + 0x64), &m);
         *(TrkNode **)(a + 0x60) = n;
-        e = F16(q, 0xE);
+        e = S16_AT(q, 0xE);
         if (e >= 0x2AB) {
             ang = e;
         } else if (e < -0x2AA) {
@@ -1610,57 +1602,57 @@ void f_UpdateUpgradedTrolleyPhysics(u8 *a) {
         RotMatrixX(ang, &r);
         MulMatrix(&m, &r);
         f_ApplyTrolleyBankingTransformAdjustment(a, &m, ang);
-        if (F16(q, 0xE) > 0x1000) {
-            F16(q, 0xE) = 0x1000;
+        if (S16_AT(q, 0xE) > 0x1000) {
+            S16_AT(q, 0xE) = 0x1000;
         }
-        if (F16(q, 0xE) < -0x1000) {
-            F16(q, 0xE) = -0x1000;
+        if (S16_AT(q, 0xE) < -0x1000) {
+            S16_AT(q, 0xE) = -0x1000;
         }
-        e0 = F16(q, 0xE);
-        dd = (t = ratan2(m.m[2][0], m.m[0][0])) - FU16(q, 0x14);
+        e0 = S16_AT(q, 0xE);
+        dd = (t = ratan2(m.m[2][0], m.m[0][0])) - U16_AT(q, 0x14);
         if (dd < -0x800) {
             dd += 0x1000;
         } else if (dd > 0x800) {
             dd -= 0x1000;
         }
-        F16(q, 0xE) += F16(q, 0x10) >> 4;
-        F16(q, 0x10) += ((((F16(q, 0xC) * dd) >> 6) * 10) / 4) >> 5;
-        F16(q, 0x10) += F16(q, 0x16) * 12;
-        F16(q, 0x14) = t;
-        if ((s16)(e0 ^ FU16(q, 0xE)) < 0) {
-            v = (F16(q, 0x10) * 3) >> 3;
-            F16(q, 0x10) = v;
+        S16_AT(q, 0xE) += S16_AT(q, 0x10) >> 4;
+        S16_AT(q, 0x10) += ((((S16_AT(q, 0xC) * dd) >> 6) * 10) / 4) >> 5;
+        S16_AT(q, 0x10) += S16_AT(q, 0x16) * 12;
+        S16_AT(q, 0x14) = t;
+        if ((s16)(e0 ^ U16_AT(q, 0xE)) < 0) {
+            v = (S16_AT(q, 0x10) * 3) >> 3;
+            S16_AT(q, 0x10) = v;
             if (a[4] == 1 && __builtin_abs(v) > 0xC8) {
                 f_StartControllerVibration(0, 0, 0x90, 1);
             }
         }
-        if (F16(q, 0xE) > 0) {
-            F16(q, 0x10) -= 0x38;
+        if (S16_AT(q, 0xE) > 0) {
+            S16_AT(q, 0x10) -= 0x38;
         } else {
-            F16(q, 0x10) += 0x38;
+            S16_AT(q, 0x10) += 0x38;
         }
-        if (F16(q, 0x10) > 0) {
-            F16(q, 0x10) -= 3;
-            if (F16(q, 0x10) < 0) {
-                F16(q, 0x10) = 0;
+        if (S16_AT(q, 0x10) > 0) {
+            S16_AT(q, 0x10) -= 3;
+            if (S16_AT(q, 0x10) < 0) {
+                S16_AT(q, 0x10) = 0;
             }
         } else {
-            F16(q, 0x10) += 3;
-            if (F16(q, 0x10) > 0) {
-                F16(q, 0x10) = 0;
+            S16_AT(q, 0x10) += 3;
+            if (S16_AT(q, 0x10) > 0) {
+                S16_AT(q, 0x10) = 0;
             }
         }
-        if ((s16)(FU16(q, 0x10) ^ FU16(q, 0xE)) >= 0) {
-            F16(q, 0x10) -= F16(q, 0x10) >> 2;
+        if ((s16)(U16_AT(q, 0x10) ^ U16_AT(q, 0xE)) >= 0) {
+            S16_AT(q, 0x10) -= S16_AT(q, 0x10) >> 2;
         }
-        F16(q, 0xC) += (rsin(m.m[1][0] >> 2) * 41) >> 12;
-        e2 = F16(q, 0xE);
+        S16_AT(q, 0xC) += (rsin(m.m[1][0] >> 2) * 41) >> 12;
+        e2 = S16_AT(q, 0xE);
         d = __builtin_abs(e2);
         d -= 0x71;
         if (d > 0) {
             d *= 25;
-            F16(q, 0xC) -= d / 569;
-            if (F16(q, 0xE) < 0) {
+            S16_AT(q, 0xC) -= d / 569;
+            if (S16_AT(q, 0xE) < 0) {
                 k = 0xA0;
                 q[0x12] |= 4;
             } else {
@@ -1669,9 +1661,9 @@ void f_UpdateUpgradedTrolleyPhysics(u8 *a) {
             }
             f_SpawnTrolleyWheelSpark(a, k);
             if (a[4] == 1) {
-                F16(q, 0x1A) += F16(q, 0xC) >> 4;
-                if (F16(q, 0x1A) > 0x4E2) {
-                    F16(q, 0x1A) -= 0x4E2;
+                S16_AT(q, 0x1A) += S16_AT(q, 0xC) >> 4;
+                if (S16_AT(q, 0x1A) > 0x4E2) {
+                    S16_AT(q, 0x1A) -= 0x4E2;
                     f_PlaySoundEffect(0x82, 0, -0x41);
                 }
             }
@@ -1680,58 +1672,58 @@ void f_UpdateUpgradedTrolleyPhysics(u8 *a) {
             f_SpawnTrolleyWheelSpark(a, 0xA0);
             f_SpawnTrolleyWheelSpark(a, -0xA0);
             q[0x12] |= 6;
-            if (!(FU16(a, 0x40) & 3)) {
+            if (!(U16_AT(a, 0x40) & 3)) {
                 f_PlaySoundEffect(0x82, 0, -0x41);
             }
-            F16(q, 0xC) -= 0x20;
+            S16_AT(q, 0xC) -= 0x20;
         }
         if (a[4] == 1) {
-            F16(q, 0x18) += F16(q, 0xC) >> 4;
-            if (F16(q, 0x18) > 0x8CA) {
-                F16(q, 0x18) -= 0x8CA;
+            S16_AT(q, 0x18) += S16_AT(q, 0xC) >> 4;
+            if (S16_AT(q, 0x18) > 0x8CA) {
+                S16_AT(q, 0x18) -= 0x8CA;
                 f_PlaySoundEffect(0x80, 0, -0x14);
             }
         }
-        if (ty + F16(a, 0x4A) + 0x8D < m.t[1] && m.m[1][0] < 0) {
-            F16(q, 0xE) = 0;
-            F16(q, 0x10) = 0;
+        if (ty + S16_AT(a, 0x4A) + 0x8D < m.t[1] && m.m[1][0] < 0) {
+            S16_AT(q, 0xE) = 0;
+            S16_AT(q, 0x10) = 0;
             q[0x12] &= 0xFE;
-            F16(a, 0x4A) = m.t[1] - ty;
+            S16_AT(a, 0x4A) = m.t[1] - ty;
             f_ApplyTrolleyBankingTransformAdjustment(a, &m, 0);
             *(TrkMat *)(a + 0x98) = m;
             return;
         }
-        F16(a, 0x4A) = m.t[1] - ty;
+        S16_AT(a, 0x4A) = m.t[1] - ty;
         *(TrkMat *)(a + 0x98) = m;
     } else {
-        F16(q, 0xA) += F16(q, 0xC) >> 4;
-        *(TrkNode **)(a + 0x60) = f_SampleGroundedTrolleyTrack(*(TrkNode **)(a + 0x60), F16(q, 0xA), sv, &m2);
-        F16(a, 0xA8) = 0x1000;
-        F16(a, 0xA0) = 0x1000;
-        F16(a, 0x98) = 0x1000;
-        F16(a, 0xA6) = 0;
-        F16(a, 0xA4) = 0;
-        F16(a, 0xA2) = 0;
-        F16(a, 0x9E) = 0;
-        F16(a, 0x9C) = 0;
-        F16(a, 0x9A) = 0;
-        RotMatrixY(M2C_FIELD(*(TrkNode **)(a + 0x60), s16 *, 0xA) - 0x400, a + 0x98);
-        W(a, 0xAC) = sv[0];
-        W(a, 0xB4) = sv[2];
-        F16(q, 0xA) = sv[3];
-        W(a, 0xB0) += F16(a, 0x4A) >> 4;
-        F16(a, 0x4A) += 0x47;
-        if (a[4] == 1 && sv[1] < W(a, 0xB0)) {
+        S16_AT(q, 0xA) += S16_AT(q, 0xC) >> 4;
+        *(TrkNode **)(a + 0x60) = f_SampleGroundedTrolleyTrack(*(TrkNode **)(a + 0x60), S16_AT(q, 0xA), sv, &m2);
+        S16_AT(a, 0xA8) = 0x1000;
+        S16_AT(a, 0xA0) = 0x1000;
+        S16_AT(a, 0x98) = 0x1000;
+        S16_AT(a, 0xA6) = 0;
+        S16_AT(a, 0xA4) = 0;
+        S16_AT(a, 0xA2) = 0;
+        S16_AT(a, 0x9E) = 0;
+        S16_AT(a, 0x9C) = 0;
+        S16_AT(a, 0x9A) = 0;
+        RotMatrixY(S16_AT(*(TrkNode **)(a + 0x60), 0xA) - 0x400, a + 0x98);
+        S32_AT(a, 0xAC) = sv[0];
+        S32_AT(a, 0xB4) = sv[2];
+        S16_AT(q, 0xA) = sv[3];
+        S32_AT(a, 0xB0) += S16_AT(a, 0x4A) >> 4;
+        S16_AT(a, 0x4A) += 0x47;
+        if (a[4] == 1 && sv[1] < S32_AT(a, 0xB0)) {
             f_StartControllerVibration(0, 0, 0x90, 1);
             f_PlaySoundEffect(0x83, 0, 0);
-            F16(q, 0xE) = 0;
-            F16(q, 0x10) = 0;
-            F16(a, 0x4A) = 0;
+            S16_AT(q, 0xE) = 0;
+            S16_AT(q, 0x10) = 0;
+            S16_AT(a, 0x4A) = 0;
             q[0x12] |= 1;
-            z = -(abs(D_8011BAEC.h) + 0x17) - F16(a, 0x8A);
-            W(a, 0xAC) += (z * F16(a, 0x9A)) >> 12;
-            W(a, 0xB0) += (z * F16(a, 0xA0)) >> 12;
-            W(a, 0xB4) += (z * F16(a, 0xA6)) >> 12;
+            z = -(abs(D_8011BAEC.h) + 0x17) - S16_AT(a, 0x8A);
+            S32_AT(a, 0xAC) += (z * S16_AT(a, 0x9A)) >> 12;
+            S32_AT(a, 0xB0) += (z * S16_AT(a, 0xA0)) >> 12;
+            S32_AT(a, 0xB4) += (z * S16_AT(a, 0xA6)) >> 12;
         }
     }
 }
@@ -1761,10 +1753,10 @@ void f_UpdateStandardTrolleyPhysics(u8 *a) {
     if (q[0x12] & 1) {
         m = *(TrkMat *)(a + 0x98);
         ty = m.t[1];
-        F16(q, 0xA) += F16(q, 0xC) >> 4;
-        n = f_SampleAirborneTrolleyTrack(*(TrkNode **)(a + 0x60), F16(q, 0xA), (s16 *)(a + 0x64), &m);
+        S16_AT(q, 0xA) += S16_AT(q, 0xC) >> 4;
+        n = f_SampleAirborneTrolleyTrack(*(TrkNode **)(a + 0x60), S16_AT(q, 0xA), (s16 *)(a + 0x64), &m);
         *(TrkNode **)(a + 0x60) = n;
-        e = F16(q, 0xE);
+        e = S16_AT(q, 0xE);
         if (e >= 0x2AB) {
             ang = e;
         } else if (e < -0x2AA) {
@@ -1776,60 +1768,60 @@ void f_UpdateStandardTrolleyPhysics(u8 *a) {
         RotMatrixX(ang, &r);
         MulMatrix(&m, &r);
         f_ApplyTrolleyBankingTransformAdjustment(a, &m, ang);
-        if (F16(q, 0xE) > 0x1000) {
-            F16(q, 0xE) = 0x1000;
+        if (S16_AT(q, 0xE) > 0x1000) {
+            S16_AT(q, 0xE) = 0x1000;
         }
-        if (F16(q, 0xE) < -0x1000) {
-            F16(q, 0xE) = -0x1000;
+        if (S16_AT(q, 0xE) < -0x1000) {
+            S16_AT(q, 0xE) = -0x1000;
         }
-        e0 = F16(q, 0xE);
-        dd = (t = ratan2(m.m[2][0], m.m[0][0])) - FU16(q, 0x14);
+        e0 = S16_AT(q, 0xE);
+        dd = (t = ratan2(m.m[2][0], m.m[0][0])) - U16_AT(q, 0x14);
         if (dd < -0x800) {
             dd += 0x1000;
         } else if (dd > 0x800) {
             dd -= 0x1000;
         }
-        F16(q, 0xE) += F16(q, 0x10) >> 4;
-        F16(q, 0x10) += (((F16(q, 0xC) * dd) >> 6) * 3) >> 5;
-        F16(q, 0x10) += F16(q, 0x16) * 14;
-        F16(q, 0x14) = t;
-        if ((s16)(e0 ^ FU16(q, 0xE)) < 0) {
-            v = (F16(q, 0x10) * 4) >> 3;
-            F16(q, 0x10) = v;
+        S16_AT(q, 0xE) += S16_AT(q, 0x10) >> 4;
+        S16_AT(q, 0x10) += (((S16_AT(q, 0xC) * dd) >> 6) * 3) >> 5;
+        S16_AT(q, 0x10) += S16_AT(q, 0x16) * 14;
+        S16_AT(q, 0x14) = t;
+        if ((s16)(e0 ^ U16_AT(q, 0xE)) < 0) {
+            v = (S16_AT(q, 0x10) * 4) >> 3;
+            S16_AT(q, 0x10) = v;
             if (a[4] == 1 && __builtin_abs(v) > 0xC8) {
                 f_StartControllerVibration(0, 0, 0x90, 1);
             }
         }
-        if (F16(q, 0xE) > 0) {
-            F16(q, 0x10) -= 0x44;
+        if (S16_AT(q, 0xE) > 0) {
+            S16_AT(q, 0x10) -= 0x44;
         } else {
-            F16(q, 0x10) += 0x44;
+            S16_AT(q, 0x10) += 0x44;
         }
-        if (F16(q, 0x10) > 0) {
-            F16(q, 0x10) -= 3;
-            if (F16(q, 0x10) < 0) {
-                F16(q, 0x10) = 0;
+        if (S16_AT(q, 0x10) > 0) {
+            S16_AT(q, 0x10) -= 3;
+            if (S16_AT(q, 0x10) < 0) {
+                S16_AT(q, 0x10) = 0;
             }
         } else {
-            F16(q, 0x10) += 3;
-            if (F16(q, 0x10) > 0) {
-                F16(q, 0x10) = 0;
+            S16_AT(q, 0x10) += 3;
+            if (S16_AT(q, 0x10) > 0) {
+                S16_AT(q, 0x10) = 0;
             }
         }
-        if ((s16)(FU16(q, 0x10) ^ FU16(q, 0xE)) >= 0) {
-            F16(q, 0x10) -= (F16(q, 0x10) * 3) >> 3;
+        if ((s16)(U16_AT(q, 0x10) ^ U16_AT(q, 0xE)) >= 0) {
+            S16_AT(q, 0x10) -= (S16_AT(q, 0x10) * 3) >> 3;
         }
         if (m.m[1][0] < 0) {
-            F16(q, 0xC) += (rsin(m.m[1][0] >> 2) * 41) >> 12;
+            S16_AT(q, 0xC) += (rsin(m.m[1][0] >> 2) * 41) >> 12;
         } else {
-            F16(q, 0xC) += (rsin(m.m[1][0] >> 2) * 53) >> 12;
+            S16_AT(q, 0xC) += (rsin(m.m[1][0] >> 2) * 53) >> 12;
         }
-        e2 = F16(q, 0xE);
+        e2 = S16_AT(q, 0xE);
         d = __builtin_abs(e2);
         d -= 0x71;
         if (d > 0) {
-            F16(q, 0xC) -= (d * 40) / 569;
-            if (F16(q, 0xE) < 0) {
+            S16_AT(q, 0xC) -= (d * 40) / 569;
+            if (S16_AT(q, 0xE) < 0) {
                 k = 0xA0;
                 q[0x12] |= 4;
             } else {
@@ -1839,9 +1831,9 @@ void f_UpdateStandardTrolleyPhysics(u8 *a) {
             f_SpawnTrolleyWheelSpark(a, k);
             f_SpawnTrolleyWheelSpark(a, k);
             if (a[4] == 1) {
-                F16(q, 0x1A) += F16(q, 0xC) >> 4;
-                if (F16(q, 0x1A) > 0x4E2) {
-                    F16(q, 0x1A) -= 0x4E2;
+                S16_AT(q, 0x1A) += S16_AT(q, 0xC) >> 4;
+                if (S16_AT(q, 0x1A) > 0x4E2) {
+                    S16_AT(q, 0x1A) -= 0x4E2;
                     f_PlaySoundEffect(0x82, 0, -0x41);
                 }
             }
@@ -1852,65 +1844,62 @@ void f_UpdateStandardTrolleyPhysics(u8 *a) {
             f_SpawnTrolleyWheelSpark(a, 0xA0);
             f_SpawnTrolleyWheelSpark(a, -0xA0);
             q[0x12] |= 6;
-            if (!(FU16(a, 0x40) & 3)) {
+            if (!(U16_AT(a, 0x40) & 3)) {
                 f_PlaySoundEffect(0x82, 0, -0x41);
             }
-            F16(q, 0xC) -= 0x30;
+            S16_AT(q, 0xC) -= 0x30;
         }
         if (a[4] == 1) {
-            F16(q, 0x18) += F16(q, 0xC) >> 4;
-            if (F16(q, 0x18) > 0x8CA) {
-                F16(q, 0x18) -= 0x8CA;
+            S16_AT(q, 0x18) += S16_AT(q, 0xC) >> 4;
+            if (S16_AT(q, 0x18) > 0x8CA) {
+                S16_AT(q, 0x18) -= 0x8CA;
                 f_PlaySoundEffect(0x80, 0, -0x14);
             }
         }
-        if (ty + F16(a, 0x4A) + 0x8D < m.t[1] && m.m[1][0] < 0) {
-            F16(q, 0xE) = 0;
-            F16(q, 0x10) = 0;
+        if (ty + S16_AT(a, 0x4A) + 0x8D < m.t[1] && m.m[1][0] < 0) {
+            S16_AT(q, 0xE) = 0;
+            S16_AT(q, 0x10) = 0;
             q[0x12] &= 0xFE;
-            F16(a, 0x4A) = m.t[1] - ty;
+            S16_AT(a, 0x4A) = m.t[1] - ty;
             f_ApplyTrolleyBankingTransformAdjustment(a, &m, 0);
             *(TrkMat *)(a + 0x98) = m;
             return;
         }
-        F16(a, 0x4A) = m.t[1] - ty;
+        S16_AT(a, 0x4A) = m.t[1] - ty;
         *(TrkMat *)(a + 0x98) = m;
     } else {
-        F16(q, 0xA) += F16(q, 0xC) >> 4;
-        *(TrkNode **)(a + 0x60) = f_SampleGroundedTrolleyTrack(*(TrkNode **)(a + 0x60), F16(q, 0xA), sv, &m2);
-        F16(a, 0xA8) = 0x1000;
-        F16(a, 0xA0) = 0x1000;
-        F16(a, 0x98) = 0x1000;
-        F16(a, 0xA6) = 0;
-        F16(a, 0xA4) = 0;
-        F16(a, 0xA2) = 0;
-        F16(a, 0x9E) = 0;
-        F16(a, 0x9C) = 0;
-        F16(a, 0x9A) = 0;
-        RotMatrixY(M2C_FIELD(*(TrkNode **)(a + 0x60), s16 *, 0xA) - 0x400, a + 0x98);
-        W(a, 0xAC) = sv[0];
-        W(a, 0xB4) = sv[2];
-        F16(q, 0xA) = sv[3];
-        W(a, 0xB0) += F16(a, 0x4A) >> 4;
-        F16(a, 0x4A) += 0x47;
-        if (a[4] == 1 && sv[1] < W(a, 0xB0)) {
+        S16_AT(q, 0xA) += S16_AT(q, 0xC) >> 4;
+        *(TrkNode **)(a + 0x60) = f_SampleGroundedTrolleyTrack(*(TrkNode **)(a + 0x60), S16_AT(q, 0xA), sv, &m2);
+        S16_AT(a, 0xA8) = 0x1000;
+        S16_AT(a, 0xA0) = 0x1000;
+        S16_AT(a, 0x98) = 0x1000;
+        S16_AT(a, 0xA6) = 0;
+        S16_AT(a, 0xA4) = 0;
+        S16_AT(a, 0xA2) = 0;
+        S16_AT(a, 0x9E) = 0;
+        S16_AT(a, 0x9C) = 0;
+        S16_AT(a, 0x9A) = 0;
+        RotMatrixY(S16_AT(*(TrkNode **)(a + 0x60), 0xA) - 0x400, a + 0x98);
+        S32_AT(a, 0xAC) = sv[0];
+        S32_AT(a, 0xB4) = sv[2];
+        S16_AT(q, 0xA) = sv[3];
+        S32_AT(a, 0xB0) += S16_AT(a, 0x4A) >> 4;
+        S16_AT(a, 0x4A) += 0x47;
+        if (a[4] == 1 && sv[1] < S32_AT(a, 0xB0)) {
             f_StartControllerVibration(0, 0, 0x90, 1);
             f_PlaySoundEffect(0x83, 0, 0);
-            F16(q, 0xE) = 0;
-            F16(q, 0x10) = 0;
-            F16(a, 0x4A) = 0;
+            S16_AT(q, 0xE) = 0;
+            S16_AT(q, 0x10) = 0;
+            S16_AT(a, 0x4A) = 0;
             q[0x12] |= 1;
-            z = -(abs(D_8011BAEC.h) + 0x17) - F16(a, 0x8A);
-            W(a, 0xAC) += (z * F16(a, 0x9A)) >> 12;
-            W(a, 0xB0) += (z * F16(a, 0xA0)) >> 12;
-            W(a, 0xB4) += (z * F16(a, 0xA6)) >> 12;
+            z = -(abs(D_8011BAEC.h) + 0x17) - S16_AT(a, 0x8A);
+            S32_AT(a, 0xAC) += (z * S16_AT(a, 0x9A)) >> 12;
+            S32_AT(a, 0xB0) += (z * S16_AT(a, 0xA0)) >> 12;
+            S32_AT(a, 0xB4) += (z * S16_AT(a, 0xA6)) >> 12;
         }
     }
 }
 
-#define F16(p, o) M2C_FIELD(p, s16 *, o)
-#define FU16(p, o) M2C_FIELD(p, u16 *, o)
-#define FP(p, o) M2C_FIELD(p, u8 **, o)
 extern u8 D_80111BA8[];
 /* f_DetectTrolleyFinishRegion, inlined */
 static inline void inl_8010E834(u8 *a) {
@@ -1922,7 +1911,7 @@ static inline void inl_8010E834(u8 *a) {
     if (g[5] != 0) {
         return;
     }
-    if ((u16)(M2C_FIELD(q, u16 *, 0xE) + 0x2AA) >= 0x555) {
+    if ((u16)(U16_AT(q, 0xE) + 0x2AA) >= 0x555) {
         a[7] = 0;
         g[5] = 1;
         return;
@@ -1930,10 +1919,10 @@ static inline void inl_8010E834(u8 *a) {
     if (!(q[0x12] & 1)) {
         return;
     }
-    if (!(M2C_FIELD(M2C_FIELD(a, u8 **, 0x60), s16 *, 6) & 0x8000)) {
+    if (!(S16_AT(PTR_AT(a, 0x60), 6) & 0x8000)) {
         return;
     }
-    if (M2C_FIELD(f_SampleAirborneTrolleyTrack(M2C_FIELD(a, u8 **, 0x60), M2C_FIELD(q, s16 *, 0xA) - 0x3E8, b2, b1), s16 *, 6) & 0x8000) {
+    if (S16_AT(f_SampleAirborneTrolleyTrack(PTR_AT(a, 0x60), S16_AT(q, 0xA) - 0x3E8, b2, b1), 6) & 0x8000) {
         a[7] = 1;
         g[5] = 1;
     }
@@ -1946,52 +1935,52 @@ void f_UpdateTrolleyMovementAndCamera(u8 *a) {
     s32 d;
 
     q[0x12] &= 0xF1;
-    FU16(a, 0x40)++;
-    if (FP(a, 0x60) <= D_80111BA8) {
-        F16(q, 0xC) = 0x8D0;
-        F16(q, 0xE) = 0;
-        F16(q, 0x10) = 0;
-        F16(q, 0x16) = 0;
+    U16_AT(a, 0x40)++;
+    if (PTR_AT(a, 0x60) <= D_80111BA8) {
+        S16_AT(q, 0xC) = 0x8D0;
+        S16_AT(q, 0xE) = 0;
+        S16_AT(q, 0x10) = 0;
+        S16_AT(q, 0x16) = 0;
         q[0x12] |= 1;
     }
     if (a[4] == 1) {
         f_UpdateTrolleySteeringInput(a);
     } else {
-        F16(q, 0xE) = F16(q, 0xE) >> 1;
-        F16(q, 0x10) = F16(q, 0x10) >> 1;
-        F16(q, 0xC) += (0x3C0 - F16(q, 0xC)) >> 6;
-        if (F16(q, 0x16) < 0) {
-            F16(q, 0x16)++;
-        } else if (F16(q, 0x16) > 0) {
-            F16(q, 0x16)--;
+        S16_AT(q, 0xE) = S16_AT(q, 0xE) >> 1;
+        S16_AT(q, 0x10) = S16_AT(q, 0x10) >> 1;
+        S16_AT(q, 0xC) += (0x3C0 - S16_AT(q, 0xC)) >> 6;
+        if (S16_AT(q, 0x16) < 0) {
+            S16_AT(q, 0x16)++;
+        } else if (S16_AT(q, 0x16) > 0) {
+            S16_AT(q, 0x16)--;
         }
     }
     if (g_GameState.pad1[0x97] == 0xFF && g_GameState.pad1[0x96] == g_GameState.pad1[0x97]) {
         f_UpdateStandardTrolleyPhysics(a);
         r = a + 0x60;
-        if (F16(r, 0xC) < 0x8D0) {
-            F16(r, 0xC) = 0x8D0;
-        } else if (F16(r, 0xC) > 0x3510) {
-            F16(r, 0xC) = 0x3510;
+        if (S16_AT(r, 0xC) < 0x8D0) {
+            S16_AT(r, 0xC) = 0x8D0;
+        } else if (S16_AT(r, 0xC) > 0x3510) {
+            S16_AT(r, 0xC) = 0x3510;
         }
     } else {
         f_UpdateUpgradedTrolleyPhysics(a);
         r = a + 0x60;
-        if (F16(r, 0xC) < 0x8D0) {
-            F16(r, 0xC) = 0x8D0;
-        } else if (F16(r, 0xC) > 0x1A80) {
-            F16(r, 0xC) = 0x1A80;
+        if (S16_AT(r, 0xC) < 0x8D0) {
+            S16_AT(r, 0xC) = 0x8D0;
+        } else if (S16_AT(r, 0xC) > 0x1A80) {
+            S16_AT(r, 0xC) = 0x1A80;
         }
     }
     inl_8010E834(a);
-    F16(a, 0x2E) = FU16(a, 0xAC);
-    F16(a, 0x32) = FU16(a, 0xB0);
-    F16(a, 0x36) = FU16(a, 0xB4);
-    d = F16(q, 0xC) >> 2;
-    F16(FP(a, 0xC4), 0xC) += d;
-    F16(FP(a, 0xC8), 0xC) += d;
-    F16(FP(a, 0xCC), 0xC) += d;
-    F16(FP(a, 0xD0), 0xC) += d;
+    S16_AT(a, 0x2E) = U16_AT(a, 0xAC);
+    S16_AT(a, 0x32) = U16_AT(a, 0xB0);
+    S16_AT(a, 0x36) = U16_AT(a, 0xB4);
+    d = S16_AT(q, 0xC) >> 2;
+    S16_AT(PTR_AT(a, 0xC4), 0xC) += d;
+    S16_AT(PTR_AT(a, 0xC8), 0xC) += d;
+    S16_AT(PTR_AT(a, 0xCC), 0xC) += d;
+    S16_AT(PTR_AT(a, 0xD0), 0xC) += d;
     if (a[4] == 1) {
         a[1] = 1;
         f_QueueClass4ActorForRender(a);
@@ -2064,20 +2053,20 @@ void f_UpdateDetachedTrolleyActor(u8 *a) {
         a[6] = 0;
         switch (a[3]) {
         case 0:
-            if (H16(b, 0xE) < 0) {
-                H16(a, 0x4E) = (H16(a, 0x9C) * 15) >> 11;
-                H16(a, 0x50) = (H16(a, 0xA2) * 15) >> 11;
-                H16(a, 0x52) = (H16(a, 0xA8) * 15) >> 11;
+            if (S16_AT(b, 0xE) < 0) {
+                S16_AT(a, 0x4E) = (S16_AT(a, 0x9C) * 15) >> 11;
+                S16_AT(a, 0x50) = (S16_AT(a, 0xA2) * 15) >> 11;
+                S16_AT(a, 0x52) = (S16_AT(a, 0xA8) * 15) >> 11;
             } else {
-                H16(a, 0x4E) = (H16(a, 0x9C) * -30) >> 12;
-                H16(a, 0x50) = (H16(a, 0xA2) * -30) >> 12;
-                H16(a, 0x52) = (H16(a, 0xA8) * -30) >> 12;
+                S16_AT(a, 0x4E) = (S16_AT(a, 0x9C) * -30) >> 12;
+                S16_AT(a, 0x50) = (S16_AT(a, 0xA2) * -30) >> 12;
+                S16_AT(a, 0x52) = (S16_AT(a, 0xA8) * -30) >> 12;
             }
             break;
         case 1:
-            H16(a, 0x4E) = (H16(a, 0x9A) * 15) >> 11;
-            H16(a, 0x50) = (H16(a, 0xA0) * 15) >> 11;
-            H16(a, 0x52) = (H16(a, 0xA6) * 15) >> 11;
+            S16_AT(a, 0x4E) = (S16_AT(a, 0x9A) * 15) >> 11;
+            S16_AT(a, 0x50) = (S16_AT(a, 0xA0) * 15) >> 11;
+            S16_AT(a, 0x52) = (S16_AT(a, 0xA6) * 15) >> 11;
             break;
         }
         g_Tomba_target = a;
@@ -2086,16 +2075,16 @@ void f_UpdateDetachedTrolleyActor(u8 *a) {
         case 0:
             a[5]++;
         case 1:
-            H16(a, 0x4E) += H16(a, 0x4E) >> 5;
-            H16(a, 0x50) += H16(a, 0x50) >> 5;
-            H16(a, 0x52) += H16(a, 0x52) >> 5;
-            H16(a, 0x2E) += H16(a, 0x4E);
-            H16(a, 0x32) += H16(a, 0x50);
-            H16(a, 0x36) += H16(a, 0x52);
+            S16_AT(a, 0x4E) += S16_AT(a, 0x4E) >> 5;
+            S16_AT(a, 0x50) += S16_AT(a, 0x50) >> 5;
+            S16_AT(a, 0x52) += S16_AT(a, 0x52) >> 5;
+            S16_AT(a, 0x2E) += S16_AT(a, 0x4E);
+            S16_AT(a, 0x32) += S16_AT(a, 0x50);
+            S16_AT(a, 0x36) += S16_AT(a, 0x52);
             a[1] = 1;
-            W32(a, 0xAC) = H16(a, 0x2E);
-            W32(a, 0xB0) = H16(a, 0x32);
-            W32(a, 0xB4) = H16(a, 0x36);
+            S32_AT(a, 0xAC) = S16_AT(a, 0x2E);
+            S32_AT(a, 0xB0) = S16_AT(a, 0x32);
+            S32_AT(a, 0xB4) = S16_AT(a, 0x36);
             f_QueueClass4ActorForRender(a);
             f_UpdateActorUnscaledPartTransforms(a);
             break;
@@ -2116,7 +2105,7 @@ extern M2C_UNK D_8011B748;
 /* Returns true when the trolley's current track-node pointer has advanced beyond the finish-node address
  * 0x8011B748. */
 s32 f_HasTrolleyPassedFinishTrackNode(void *arg0) {
-    return (u32) &D_8011B748 < (u32) M2C_FIELD(arg0, u32 *, 0x60);
+    return (u32) &D_8011B748 < (u32) U32_AT(arg0, 0x60);
 }
 
 /* Sets the trolley finish flag once banking is near center and both the current and look-behind nodes carry
@@ -2130,7 +2119,7 @@ void f_DetectTrolleyFinishRegion(u8 *a) {
     if (g[5] != 0) {
         return;
     }
-    if ((u16)(M2C_FIELD(q, u16 *, 0xE) + 0x2AA) >= 0x555) {
+    if ((u16)(U16_AT(q, 0xE) + 0x2AA) >= 0x555) {
         a[7] = 0;
         g[5] = 1;
         return;
@@ -2138,10 +2127,10 @@ void f_DetectTrolleyFinishRegion(u8 *a) {
     if (!(q[0x12] & 1)) {
         return;
     }
-    if (!(M2C_FIELD(M2C_FIELD(a, u8 **, 0x60), s16 *, 6) & 0x8000)) {
+    if (!(S16_AT(PTR_AT(a, 0x60), 6) & 0x8000)) {
         return;
     }
-    if (M2C_FIELD(f_SampleAirborneTrolleyTrack(M2C_FIELD(a, u8 **, 0x60), M2C_FIELD(q, s16 *, 0xA) - 0x3E8, b2, b1), s16 *, 6) & 0x8000) {
+    if (S16_AT(f_SampleAirborneTrolleyTrack(PTR_AT(a, 0x60), S16_AT(q, 0xA) - 0x3E8, b2, b1), 6) & 0x8000) {
         a[7] = 1;
         g[5] = 1;
     }
@@ -2152,13 +2141,13 @@ void func_8010E8F4(s32 arg0) {
     void *temp_a0;
 
     temp_a0 = arg0 + 0x60;
-    temp_v1 = M2C_FIELD(temp_a0, s16 *, 0xC);
+    temp_v1 = S16_AT(temp_a0, 0xC);
     if (temp_v1 < 0x8D0) {
-        M2C_FIELD(temp_a0, s16 *, 0xC) = 0x8D0;
+        S16_AT(temp_a0, 0xC) = 0x8D0;
         return;
     }
     if (temp_v1 >= 0x1A81) {
-        M2C_FIELD(temp_a0, s16 *, 0xC) = 0x1A80;
+        S16_AT(temp_a0, 0xC) = 0x1A80;
     }
 }
 
@@ -2167,13 +2156,13 @@ void func_8010E92C(s32 arg0) {
     void *temp_a0;
 
     temp_a0 = arg0 + 0x60;
-    temp_v1 = M2C_FIELD(temp_a0, s16 *, 0xC);
+    temp_v1 = S16_AT(temp_a0, 0xC);
     if (temp_v1 < 0x8D0) {
-        M2C_FIELD(temp_a0, s16 *, 0xC) = 0x8D0;
+        S16_AT(temp_a0, 0xC) = 0x8D0;
         return;
     }
     if (temp_v1 >= 0x3511) {
-        M2C_FIELD(temp_a0, s16 *, 0xC) = 0x3510;
+        S16_AT(temp_a0, 0xC) = 0x3510;
     }
 }
 
@@ -2230,20 +2219,19 @@ void f_BuildVisibleTrolleyMeshCellList(u8 *a) {
 }
 
 extern s8 *g_FileTable[];
-#define GH(p, o) (*(s16 *)((u8 *)(p) + (o)))
 typedef struct { u8 pad[0x10]; u16 cells[1]; } GridCellList;
 static inline void tri_span_e610(u8 *a, s32 y, s32 l, s32 r) {
     s32 x;
     s16 *p;
     s32 off;
 
-    if (y >= 0 && y < GH(a, 0xA)) {
-        if (r >= GH(a, 8)) r = GH(a, 8) - 1;
+    if (y >= 0 && y < S16_AT(a, 0xA)) {
+        if (r >= S16_AT(a, 8)) r = S16_AT(a, 8) - 1;
         x = l;
         if (x < 0) x = 0;
         p = (s16 *)g_FileTable[8];
         p += 2;
-        off = x * GH(a, 0xA) + y;
+        off = x * S16_AT(a, 0xA) + y;
         while (p += off, x <= r) {
             if (*p != -1) {
                 u8 n = a[6];
@@ -2252,7 +2240,7 @@ static inline void tri_span_e610(u8 *a, s32 y, s32 l, s32 r) {
                     ((GridCellList *)a)->cells[n] = *p;
                 }
             }
-            off = GH(a, 0xA);
+            off = S16_AT(a, 0xA);
             x++;
         }
     }
@@ -2615,29 +2603,6 @@ typedef struct {
     u16 uv2;
     u16 pad;
 } T2PolyGT3;
-#define T2_ldv3t(r0)                                                                                                   \
-    __asm__ volatile("lwc2 $0, 0x10(%0);"                                                                              \
-                     "lw $12, 0x14(%0);"                                                                               \
-                     "lwc2 $2, 0x18(%0);"                                                                              \
-                     "mtc2 $12, $1;"                                                                                   \
-                     "lwc2 $4, 0x1C(%0);"                                                                              \
-                     "srl $12, $12, 16;"                                                                               \
-                     "mtc2 $12, $3;"                                                                                   \
-                     "lwc2 $5, 0x20(%0)"                                                                               \
-                     :                                                                                                 \
-                     : "r"(r0)                                                                                         \
-                     : "$12")
-#define T2_rtpt() __asm__ volatile(".word 0x4A280030")
-#define T2_nclip() __asm__ volatile(".word 0x4B400006")
-#define T2_avsz3() __asm__ volatile(".word 0x4B58002D")
-#define T2_stflg(r0) __asm__ volatile("cfc2 $12, $31;" "nop;" "sw $12, 0( %0 )" : : "r"(r0) : "$12", "memory")
-#define T2_stopz(r0) __asm__ volatile("swc2 $24, 0( %0 )" : : "r"(r0) : "memory")
-#define T2_stotz(r0) __asm__ volatile("swc2 $7, 0( %0 )" : : "r"(r0) : "memory")
-#define T2_stsxy3_gt3(r0)                                                                                              \
-    __asm__ volatile("swc2 $12, 8( %0 );" "swc2 $13, 20( %0 );" "swc2 $14, 32( %0 )" : : "r"(r0) : "memory")
-#define T2_stsz1(r0) __asm__ volatile("swc2 $17, 0( %0 )" : : "r"(r0) : "memory")
-#define T2_stsz2(r0) __asm__ volatile("swc2 $18, 0( %0 )" : : "r"(r0) : "memory")
-#define T2_stsz3(r0) __asm__ volatile("swc2 $19, 0( %0 )" : : "r"(r0) : "memory")
 extern void *g_UiPrimitiveCursor;
 /* Projects and emits a stream of trolley mesh triangles with clipping, backface handling, and ordering-table
  * insertion. */
@@ -3282,16 +3247,16 @@ void f_UpdateTrolleyCourseOverlayActor(u8 *a) {
         a[4] = 1;
         x = D_8011BB64.x;
         y = D_8011BB64.y;
-        M2C_FIELD(a, u8 **, 0x38) = NULL;
-        M2C_FIELD(a, s16 *, 0x32) = 0;
-        M2C_FIELD(a, s16 *, 0x44) = x;
-        M2C_FIELD(a, s16 *, 0x46) = y;
+        PTR_AT(a, 0x38) = NULL;
+        S16_AT(a, 0x32) = 0;
+        S16_AT(a, 0x44) = x;
+        S16_AT(a, 0x46) = y;
     case 1:
-        p = M2C_FIELD(a, u8 **, 0x38);
-        M2C_FIELD(a, u8 **, 0x34) = p;
+        p = PTR_AT(a, 0x38);
+        PTR_AT(a, 0x34) = p;
         if (p == NULL) {
-            M2C_FIELD(a, u8 **, 0x38) = D_8011BB68;
-            M2C_FIELD(a, u8 **, 0x34) = D_8011BB68;
+            PTR_AT(a, 0x38) = D_8011BB68;
+            PTR_AT(a, 0x34) = D_8011BB68;
         }
         a[1] = 1;
         break;

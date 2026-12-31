@@ -38,4 +38,14 @@ typedef signed int s32;
  * aliases a fixed scalar global, a `*(T *)(p + o)` cast access may; AGENTS.md "Aliasing"). */
 #define MEMBER_AT(T, p, o) (((struct { u8 pad[o]; T v; } *)(p))->v)
 
+/* The value of a type at byte offset o of p, for records that have no struct yet. */
+#define S8_AT(p, o) (*(s8 *)((u8 *)(p) + (o)))
+#define U8_AT(p, o) (*(u8 *)((u8 *)(p) + (o)))
+#define S16_AT(p, o) (*(s16 *)((u8 *)(p) + (o)))
+#define U16_AT(p, o) (*(u16 *)((u8 *)(p) + (o)))
+#define S32_AT(p, o) (*(s32 *)((u8 *)(p) + (o)))
+#define U32_AT(p, o) (*(u32 *)((u8 *)(p) + (o)))
+#define PTR_AT(p, o) (*(u8 **)((u8 *)(p) + (o)))
+#define VOIDP_AT(p, o) (*(void **)((u8 *)(p) + (o)))
+
 #endif

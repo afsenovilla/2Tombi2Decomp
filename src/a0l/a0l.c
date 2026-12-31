@@ -39,7 +39,6 @@ s32 func_801092D8(void) {
     return *(s32 *)0x1F800080;
 }
 
-#define H(p, o) (*(s16 *)((u8 *)(p) + (o)))
 typedef struct {
     s16 pad;
     s16 x, y, z;
@@ -83,7 +82,7 @@ void func_801092E8(u8 *a)
         break;
     case 3:
         a[1] = 1;
-        H(a, 0x56) = 0x800;
+        S16_AT(a, 0x56) = 0x800;
         f_SpawnLinkedActorShadow(a);
         f_BeginScriptedInteractionAudio(1, 6);
         break;
@@ -94,12 +93,12 @@ void func_801092E8(u8 *a)
         break;
     case 5:
         a[1] = 1;
-        H(a, 0x56) = 0x800;
+        S16_AT(a, 0x56) = 0x800;
         f_SpawnLinkedActorShadow(a);
         break;
     }
-    H(a, 0x142) = 0;
-    H(a, 0x58) = 0;
+    S16_AT(a, 0x142) = 0;
+    S16_AT(a, 0x58) = 0;
     f_ResetTombaControlState(a);
     f_SetTombaAnimationIfChanged(a, 2, 0);
     g_ScriptedInteractionMode = 1;
@@ -150,67 +149,67 @@ void f_UpdateEndingIllustrationTransition(u8 *a)
         a[3] = 0;
         a[2]++;
         f_ResetEndingIllustrationState();
-        H(a, 0x6A) = 0x1F;
+        S16_AT(a, 0x6A) = 0x1F;
         f_DrawFullscreenOverlay(0xFFFFFF, 0, 0);
         break;
     case 1:
         switch (a[3]) {
         case 0:
-            fade(H(a, 0x6A) << 3);
-            if (H(a, 0x6A) != 0) {
-                H(a, 0x6A)--;
+            fade(S16_AT(a, 0x6A) << 3);
+            if (S16_AT(a, 0x6A) != 0) {
+                S16_AT(a, 0x6A)--;
             }
             if (f_UpdateEndingIllustrationPanels(0) != 0) {
-                H(a, 0x6A) = 0x1F;
+                S16_AT(a, 0x6A) = 0x1F;
                 a[3]++;
             }
             break;
         case 1:
-            fade(-(H(a, 0x6A) << 3));
-            if (H(a, 0x6A) != 0) {
-                H(a, 0x6A)--;
+            fade(-(S16_AT(a, 0x6A) << 3));
+            if (S16_AT(a, 0x6A) != 0) {
+                S16_AT(a, 0x6A)--;
             }
             f_UpdateEndingIllustrationPanels(0);
-            if (H(a, 0x6A) == 0) {
+            if (S16_AT(a, 0x6A) == 0) {
                 a[3]++;
                 f_ResetEndingIllustrationState();
-                H(a, 0x68) = 0x14;
+                S16_AT(a, 0x68) = 0x14;
             }
             break;
         case 2:
-            if (--H(a, 0x68) == 0) {
-                H(a, 0x6A) = 0x1F;
+            if (--S16_AT(a, 0x68) == 0) {
+                S16_AT(a, 0x6A) = 0x1F;
                 a[3]++;
             }
             break;
         case 3:
-            fade(H(a, 0x6A) << 3);
-            if (H(a, 0x6A) != 0) {
-                H(a, 0x6A)--;
+            fade(S16_AT(a, 0x6A) << 3);
+            if (S16_AT(a, 0x6A) != 0) {
+                S16_AT(a, 0x6A)--;
             }
             if (f_UpdateEndingIllustrationPanels(1) != 0) {
-                H(a, 0x6A) = 0x1F;
+                S16_AT(a, 0x6A) = 0x1F;
                 a[3]++;
             }
             break;
         case 4:
-            fade(-(H(a, 0x6A) << 3));
-            if (H(a, 0x6A) != 0) {
-                H(a, 0x6A)--;
+            fade(-(S16_AT(a, 0x6A) << 3));
+            if (S16_AT(a, 0x6A) != 0) {
+                S16_AT(a, 0x6A)--;
             }
             f_UpdateEndingIllustrationPanels(1);
-            if (H(a, 0x6A) == 0) {
+            if (S16_AT(a, 0x6A) == 0) {
                 a[3]++;
             }
             break;
         case 5:
             p = g_CurrentCooperativeWorker_s8Array;
-            H(p, 0x4A) = 1;
-            H(p, 0x4C) = 2;
-            H(p, 0x4E) = 6;
+            S16_AT(p, 0x4A) = 1;
+            S16_AT(p, 0x4C) = 2;
+            S16_AT(p, 0x4E) = 6;
             g = g_SceneState;
             g[0x31] = 3;
-            H(g, 0x32) = 0x1501;
+            S16_AT(g, 0x32) = 0x1501;
             a[3]++;
             break;
         }
@@ -218,8 +217,6 @@ void f_UpdateEndingIllustrationTransition(u8 *a)
     }
 }
 
-#define H(p, o) (*(s16 *)((u8 *)(p) + (o)))
-#define U(p, o) (*(u16 *)((u8 *)(p) + (o)))
 typedef struct { s16 k; u8 pad[10]; } CamEnt;
 extern CamEnt D_80113D08[];
 extern CamEnt D_801131BC[];
@@ -241,34 +238,34 @@ void f_UpdateEndingArea1CameraSequence(u8 *a)
         case 0:
             a[0x64] |= 0x80;
             D_800BFA55 = 0;
-            H(a, 0x6A) = 0;
+            S16_AT(a, 0x6A) = 0;
             f_SetCameraTransform(a, D_80114EE4);
-            U(a, 0x68) = 0x3C;
+            U16_AT(a, 0x68) = 0x3C;
             a[3]++;
             f_SpawnTransientEffectAtFixedPosition(0x1600, a + 8, 0);
             break;
         case 1:
-            if (--H(a, 0x68) == 0) {
+            if (--S16_AT(a, 0x68) == 0) {
                 a[3]++;
-                f_SetCameraTransform(a, &D_80113D08[H(a, 0x6A)++]);
+                f_SetCameraTransform(a, &D_80113D08[S16_AT(a, 0x6A)++]);
                 D_800BFA55 = 1;
             }
             break;
         case 2:
-            f_SetCameraTransform(a, &D_80113D08[H(a, 0x6A)++]);
+            f_SetCameraTransform(a, &D_80113D08[S16_AT(a, 0x6A)++]);
             a[3]++;
             break;
         case 3:
             t = D_80113D08;
             m = -1;
-            if (H(a, 0x6A) != m) {
-                f_SetCameraTransform(a, &t[H(a, 0x6A)]);
-                H(a, 0x6A)++;
-                if (t[H(a, 0x6A)].k == 0) {
-                    H(a, 0x6A) = m;
+            if (S16_AT(a, 0x6A) != m) {
+                f_SetCameraTransform(a, &t[S16_AT(a, 0x6A)]);
+                S16_AT(a, 0x6A)++;
+                if (t[S16_AT(a, 0x6A)].k == 0) {
+                    S16_AT(a, 0x6A) = m;
                 }
             }
-            if (H(a, 0x6A) == m) {
+            if (S16_AT(a, 0x6A) == m) {
                 a[3]++;
                 g_InteriorTransitionGate = 2;
             }
@@ -277,7 +274,7 @@ void f_UpdateEndingArea1CameraSequence(u8 *a)
             if (g_InteriorTransitionGate == 0) {
                 D_800BFA55 = 4;
                 a[3] = 0;
-                H(a, 0x6A) = 0;
+                S16_AT(a, 0x6A) = 0;
                 a[2]++;
                 f_SetCameraTransform(a, D_801131BC);
             }
@@ -289,7 +286,7 @@ void f_UpdateEndingArea1CameraSequence(u8 *a)
         case 0:
             g_InteriorTransitionGate = 1;
             a[3]++;
-            f_SetCameraTransform(a, &D_801131BC[H(a, 0x6A)]);
+            f_SetCameraTransform(a, &D_801131BC[S16_AT(a, 0x6A)]);
             break;
         case 1:
             if (g_InteriorTransitionGate == 0) {
@@ -300,30 +297,30 @@ void f_UpdateEndingArea1CameraSequence(u8 *a)
         case 2:
             t2 = D_801131BC;
             m2 = -1;
-            if (H(a, 0x6A) != m2) {
-                f_SetCameraTransform(a, &t2[H(a, 0x6A)]);
-                H(a, 0x6A)++;
-                if (t2[H(a, 0x6A)].k == 0) {
-                    H(a, 0x6A) = m2;
+            if (S16_AT(a, 0x6A) != m2) {
+                f_SetCameraTransform(a, &t2[S16_AT(a, 0x6A)]);
+                S16_AT(a, 0x6A)++;
+                if (t2[S16_AT(a, 0x6A)].k == 0) {
+                    S16_AT(a, 0x6A) = m2;
                 }
             }
-            if (H(a, 0x6A) >= 0xDD) {
+            if (S16_AT(a, 0x6A) >= 0xDD) {
                 a[3] = 0;
                 a[2]++;
                 g = g_SceneState;
                 g[7] = 2;
                 g[0x31] = 3;
-                H(g, 0x32) = 0x1502;
+                S16_AT(g, 0x32) = 0x1502;
             }
             break;
         case 3:
             t2 = D_801131BC;
             m2 = -1;
-            if (H(a, 0x6A) != m2) {
-                f_SetCameraTransform(a, &t2[H(a, 0x6A)]);
-                H(a, 0x6A)++;
-                if (t2[H(a, 0x6A)].k == 0) {
-                    H(a, 0x6A) = m2;
+            if (S16_AT(a, 0x6A) != m2) {
+                f_SetCameraTransform(a, &t2[S16_AT(a, 0x6A)]);
+                S16_AT(a, 0x6A)++;
+                if (t2[S16_AT(a, 0x6A)].k == 0) {
+                    S16_AT(a, 0x6A) = m2;
                 }
             }
             break;
@@ -344,62 +341,62 @@ void f_UpdateEndingArea2CameraSequence(u8 *a)
     switch (a[2]) {
     case 0:
         D_800BFA55 = 0;
-        H(a, 0x6A) = 1;
+        S16_AT(a, 0x6A) = 1;
         a[2]++;
         a[0x64] |= 0x80;
         f_SetCameraTransform(a, D_80114EFC);
-        H(a, 0x68) = 0;
+        S16_AT(a, 0x68) = 0;
         break;
     case 1:
         if (D_800BFA57 == 1) {
             a[2]++;
-            f_SetCameraTransform(a, &D_80114EFC[H(a, 0x6A)++]);
+            f_SetCameraTransform(a, &D_80114EFC[S16_AT(a, 0x6A)++]);
         }
         break;
     case 2:
         if (D_800BFA57 == 3) {
-            f_StartCameraTransformInterpolation(a, &D_80114EFC[H(a, 0x6A)++], 0x1E);
+            f_StartCameraTransformInterpolation(a, &D_80114EFC[S16_AT(a, 0x6A)++], 0x1E);
             a[2]++;
         }
         break;
     case 3:
         f_UpdateCameraTransformInterpolation(a);
         if (D_800BFA57 == 5) {
-            f_StartCameraTransformInterpolation(a, &D_80114EFC[H(a, 0x6A)++], 0x1E);
+            f_StartCameraTransformInterpolation(a, &D_80114EFC[S16_AT(a, 0x6A)++], 0x1E);
             a[2]++;
         }
         break;
     case 4:
         f_UpdateCameraTransformInterpolation(a);
         if (D_800BFA57 == 6) {
-            H(a, 0x68) = 0x14;
+            S16_AT(a, 0x68) = 0x14;
             a[2]++;
         }
         break;
     case 5:
-        if (--H(a, 0x68) == 0) {
+        if (--S16_AT(a, 0x68) == 0) {
             a[2]++;
-            f_StartCameraTransformInterpolation(a, &D_80114EFC[H(a, 0x6A)++], 0x1E);
+            f_StartCameraTransformInterpolation(a, &D_80114EFC[S16_AT(a, 0x6A)++], 0x1E);
         }
         break;
     case 6:
         f_UpdateCameraTransformInterpolation(a);
         if (D_800BFA57 == 0xE) {
-            f_StartCameraTransformInterpolation(a, &D_80114EFC[H(a, 0x6A)++], 0x1E);
+            f_StartCameraTransformInterpolation(a, &D_80114EFC[S16_AT(a, 0x6A)++], 0x1E);
             a[2]++;
         }
         break;
     case 7:
         f_UpdateCameraTransformInterpolation(a);
         if (D_800BFA57 == 0xF) {
-            f_StartCameraTransformInterpolation(a, &D_80114EFC[H(a, 0x6A)++], 0x1E);
+            f_StartCameraTransformInterpolation(a, &D_80114EFC[S16_AT(a, 0x6A)++], 0x1E);
             a[2]++;
         }
         break;
     case 8:
         f_UpdateCameraTransformInterpolation(a);
         if (D_800BFA57 == 0x18) {
-            f_StartCameraTransformInterpolation(a, &D_80114EFC[H(a, 0x6A)++], 0x3C);
+            f_StartCameraTransformInterpolation(a, &D_80114EFC[S16_AT(a, 0x6A)++], 0x3C);
             a[2]++;
         }
         break;
@@ -423,28 +420,28 @@ void f_UpdateEndingArea4CameraSequence(u8 *a)
     switch (a[2]) {
     case 0:
         D_800BFA55 = 0;
-        H(a, 0x6A) = 1;
+        S16_AT(a, 0x6A) = 1;
         a[2]++;
         a[0x64] |= 0x80;
         f_SetCameraTransform(a, D_80114F68);
         f_PlayOrStopVoiceLine(0xC);
-        H(a, 0x68) = 0x3C;
+        S16_AT(a, 0x68) = 0x3C;
         break;
     case 1:
-        if (!(g_StreamedAudioStatusFlags & 0x80) || --H(a, 0x68) == 0) {
-            H(a, 0x68) = 0x3C;
+        if (!(g_StreamedAudioStatusFlags & 0x80) || --S16_AT(a, 0x68) == 0) {
+            S16_AT(a, 0x68) = 0x3C;
             a[2]++;
         }
         break;
     case 2:
-        if (--H(a, 0x68) == 0) {
-            f_StartCameraTransformInterpolation(a, &D_80114F68[H(a, 0x6A)++], 0x3C);
+        if (--S16_AT(a, 0x68) == 0) {
+            f_StartCameraTransformInterpolation(a, &D_80114F68[S16_AT(a, 0x6A)++], 0x3C);
             a[2]++;
         }
         break;
     case 3:
         if (f_UpdateCameraTransformInterpolation(a) != 0) {
-            f_SetCameraTransform(a, &D_80114F68[H(a, 0x6A)++]);
+            f_SetCameraTransform(a, &D_80114F68[S16_AT(a, 0x6A)++]);
             D_800BFA55 = 1;
             a[2]++;
         }
@@ -455,13 +452,13 @@ void f_UpdateEndingArea4CameraSequence(u8 *a)
         }
         break;
     case 5:
-        f_SetCameraTransform(a, &D_80114F68[H(a, 0x6A)++]);
+        f_SetCameraTransform(a, &D_80114F68[S16_AT(a, 0x6A)++]);
         D_800BFA55 = 2;
         a[2]++;
         break;
     case 6:
         if (D_800BFA55 == 3) {
-            f_SetCameraTransform(a, &D_80114F68[H(a, 0x6A)++]);
+            f_SetCameraTransform(a, &D_80114F68[S16_AT(a, 0x6A)++]);
             a[2]++;
         }
         break;
@@ -471,7 +468,6 @@ void f_UpdateEndingArea4CameraSequence(u8 *a)
     f_SnapCameraPositionAndRebuildView(a, a + 0x38);
 }
 
-#define W(p, o) (*(s32 *)((u8 *)(p) + (o)))
 extern u8 D_800BF9EB;
 extern u8 g_Camera[];
 extern u8 *D_1F80024C;
@@ -495,98 +491,98 @@ void f_UpdateEndingArea5MysteryCameraSequence(u8 *a)
     case 0:
         e = D_80114F68;
         D_800BFA55 = 0;
-        H(a, 0x6A) = 6;
+        S16_AT(a, 0x6A) = 6;
         a[2]++;
         a[0x64] |= 0x80;
         f_SetCameraTransform(a, e + 5);
         f_PlayOrStopVoiceLine(0xD);
-        H(a, 0x68) = 0x3C;
+        S16_AT(a, 0x68) = 0x3C;
         break;
     case 1:
-        if (!(g_StreamedAudioStatusFlags & 0x80) || --H(a, 0x68) == 0) {
+        if (!(g_StreamedAudioStatusFlags & 0x80) || --S16_AT(a, 0x68) == 0) {
             D_800BF9EB = 1;
             a[2]++;
         }
         break;
     case 2:
         if (D_800BFA57 == 1) {
-            f_SetCameraTransform(a, &D_80114F68[H(a, 0x6A)++]);
+            f_SetCameraTransform(a, &D_80114F68[S16_AT(a, 0x6A)++]);
             a[2]++;
         }
         break;
     case 3:
         if (D_800BFA57 == 4) {
-            f_SetCameraTransform(a, &D_80114F68[H(a, 0x6A)++]);
-            H(a, 0x68) = 0x3C;
+            f_SetCameraTransform(a, &D_80114F68[S16_AT(a, 0x6A)++]);
+            S16_AT(a, 0x68) = 0x3C;
             a[2]++;
         }
         break;
     case 4:
-        if (--H(a, 0x68) == 0) {
+        if (--S16_AT(a, 0x68) == 0) {
             a[2]++;
-            f_SetCameraTransform(a, &D_80114F68[H(a, 0x6A)++]);
+            f_SetCameraTransform(a, &D_80114F68[S16_AT(a, 0x6A)++]);
             t = D_1F80024C;
             f_SetCameraFocusPosition(t + 0x2C);
             {
                 u8 *c = g_Camera;
-                dz = U(c, 0xA) - U(t, 0x36);
-                dx = U(c, 2) - U(t, 0x2E);
+                dz = U16_AT(c, 0xA) - U16_AT(t, 0x36);
+                dx = U16_AT(c, 2) - U16_AT(t, 0x2E);
             }
-            H(a, 0x52) = ratan2(-dz, dx) & 0xFFF;
-            W(a, 0x58) = SquareRoot0(dx * dx + dz * dz);
-            H(a, 0x7C) = 0;
-            H(a, 0x7A) = 0;
-            H(a, 0x78) = 0;
+            S16_AT(a, 0x52) = ratan2(-dz, dx) & 0xFFF;
+            S32_AT(a, 0x58) = SquareRoot0(dx * dx + dz * dz);
+            S16_AT(a, 0x7C) = 0;
+            S16_AT(a, 0x7A) = 0;
+            S16_AT(a, 0x78) = 0;
         }
         break;
     case 5:
         t = D_1F80024C;
         {
-            s32 m = rcos(H(a, 0x52)) * W(a, 0x58);
+            s32 m = rcos(S16_AT(a, 0x52)) * S32_AT(a, 0x58);
             register s32 h __asm__("$4");
-            h = H(a, 0x52);
-            x = U(t, 0x2E);
+            h = S16_AT(a, 0x52);
+            x = U16_AT(t, 0x2E);
             x += m >> 12;
-            z = U(t, 0x36) - ((rsin(h) * W(a, 0x58)) >> 12);
+            z = U16_AT(t, 0x36) - ((rsin(h) * S32_AT(a, 0x58)) >> 12);
         }
         cam = g_Camera;
-        H(cam, 2) = x;
-        H(cam, 0xA) = z;
+        S16_AT(cam, 2) = x;
+        S16_AT(cam, 0xA) = z;
         x = 0;
-        if (H(a, 0x52) > 0x80) {
-            if (++H(a, 0x78) > 0x10) {
-                H(a, 0x78) = 0x10;
+        if (S16_AT(a, 0x52) > 0x80) {
+            if (++S16_AT(a, 0x78) > 0x10) {
+                S16_AT(a, 0x78) = 0x10;
             }
         } else {
-            if (--H(a, 0x78) < 4) {
-                H(a, 0x78) = 4;
+            if (--S16_AT(a, 0x78) < 4) {
+                S16_AT(a, 0x78) = 4;
             }
-            H(a, 0x3E) -= 4;
-            if (H(a, 0x3E) < H(t, 0x32) - 0xC8) {
-                H(a, 0x3E) = U(t, 0x32) - 0xC8;
+            S16_AT(a, 0x3E) -= 4;
+            if (S16_AT(a, 0x3E) < S16_AT(t, 0x32) - 0xC8) {
+                S16_AT(a, 0x3E) = U16_AT(t, 0x32) - 0xC8;
                 x = 1;
             }
-            H(cam, 6) += 8;
-            if (H(t, 0x32) - 0x190 < H(cam, 6)) {
-                H(cam, 6) = U(t, 0x32) - 0x190;
+            S16_AT(cam, 6) += 8;
+            if (S16_AT(t, 0x32) - 0x190 < S16_AT(cam, 6)) {
+                S16_AT(cam, 6) = U16_AT(t, 0x32) - 0x190;
                 x |= 2;
             }
         }
-        W(a, 0x58) -= H(a, 0x78);
-        if (W(a, 0x58) < 0x320) {
-            W(a, 0x58) = 0x320;
+        S32_AT(a, 0x58) -= S16_AT(a, 0x78);
+        if (S32_AT(a, 0x58) < 0x320) {
+            S32_AT(a, 0x58) = 0x320;
         }
-        H(a, 0x52) -= H(a, 0x78);
-        if (H(a, 0x52) < 0) {
-            H(a, 0x52) = 0;
+        S16_AT(a, 0x52) -= S16_AT(a, 0x78);
+        if (S16_AT(a, 0x52) < 0) {
+            S16_AT(a, 0x52) = 0;
         }
         if (x == 3) {
             D_800BFA55 = 1;
-            H(a, 0x68) = 0x96;
+            S16_AT(a, 0x68) = 0x96;
         }
         break;
     case 6:
-        if (--H(a, 0x68) == 0) {
+        if (--S16_AT(a, 0x68) == 0) {
             a[2]++;
             g_SceneState[7] = 2;
             g_SceneState[0x31] = 8;
@@ -776,52 +772,6 @@ typedef struct {
     u16 uv2;
     u16 pad;
 } T2PolyGT3;
-#define T2_ldv3t(r0)                                                                                                   \
-    __asm__ volatile("lwc2 $0, 0x10(%0);"                                                                              \
-                     "lw $12, 0x14(%0);"                                                                               \
-                     "lwc2 $2, 0x18(%0);"                                                                              \
-                     "mtc2 $12, $1;"                                                                                   \
-                     "lwc2 $4, 0x1C(%0);"                                                                              \
-                     "srl $12, $12, 16;"                                                                               \
-                     "mtc2 $12, $3;"                                                                                   \
-                     "lwc2 $5, 0x20(%0)"                                                                               \
-                     :                                                                                                 \
-                     : "r"(r0)                                                                                         \
-                     : "$12")
-#define T2_rtpt() __asm__ volatile(".word 0x4A280030")
-#define T2_nclip() __asm__ volatile(".word 0x4B400006")
-#define T2_avsz3() __asm__ volatile(".word 0x4B58002D")
-#define T2_stflg(r0) __asm__ volatile("cfc2 $12, $31;" "nop;" "sw $12, 0( %0 )" : : "r"(r0) : "$12", "memory")
-#define T2_stopz(r0) __asm__ volatile("swc2 $24, 0( %0 )" : : "r"(r0) : "memory")
-#define T2_stotz(r0) __asm__ volatile("swc2 $7, 0( %0 )" : : "r"(r0) : "memory")
-#define T2_stsxy3_gt3(r0)                                                                                              \
-    __asm__ volatile("swc2 $12, 8( %0 );" "swc2 $13, 20( %0 );" "swc2 $14, 32( %0 )" : : "r"(r0) : "memory")
-#define T2_stsz1(r0) __asm__ volatile("swc2 $17, 0( %0 )" : : "r"(r0) : "memory")
-#define T2_stsz2(r0) __asm__ volatile("swc2 $18, 0( %0 )" : : "r"(r0) : "memory")
-#define T2_stsz3(r0) __asm__ volatile("swc2 $19, 0( %0 )" : : "r"(r0) : "memory")
-#define T2_ldv3t(r0)                                                                                                   \
-    __asm__ volatile("lwc2 $0, 0x10(%0);"                                                                              \
-                     "lw $12, 0x14(%0);"                                                                               \
-                     "lwc2 $2, 0x18(%0);"                                                                              \
-                     "mtc2 $12, $1;"                                                                                   \
-                     "lwc2 $4, 0x1C(%0);"                                                                              \
-                     "srl $12, $12, 16;"                                                                               \
-                     "mtc2 $12, $3;"                                                                                   \
-                     "lwc2 $5, 0x20(%0)"                                                                               \
-                     :                                                                                                 \
-                     : "r"(r0)                                                                                         \
-                     : "$12")
-#define T2_rtpt() __asm__ volatile(".word 0x4A280030")
-#define T2_nclip() __asm__ volatile(".word 0x4B400006")
-#define T2_avsz3() __asm__ volatile(".word 0x4B58002D")
-#define T2_stflg(r0) __asm__ volatile("cfc2 $12, $31;" "nop;" "sw $12, 0( %0 )" : : "r"(r0) : "$12", "memory")
-#define T2_stopz(r0) __asm__ volatile("swc2 $24, 0( %0 )" : : "r"(r0) : "memory")
-#define T2_stotz(r0) __asm__ volatile("swc2 $7, 0( %0 )" : : "r"(r0) : "memory")
-#define T2_stsxy3_gt3(r0)                                                                                              \
-    __asm__ volatile("swc2 $12, 8( %0 );" "swc2 $13, 20( %0 );" "swc2 $14, 32( %0 )" : : "r"(r0) : "memory")
-#define T2_stsz1(r0) __asm__ volatile("swc2 $17, 0( %0 )" : : "r"(r0) : "memory")
-#define T2_stsz2(r0) __asm__ volatile("swc2 $18, 0( %0 )" : : "r"(r0) : "memory")
-#define T2_stsz3(r0) __asm__ volatile("swc2 $19, 0( %0 )" : : "r"(r0) : "memory")
 u32 *func_8010AA4C(u32 *f, u32 *ot, s32 n)
 {
     s32 sz[6];
@@ -913,15 +863,6 @@ u32 *func_8010AA4C(u32 *f, u32 *ot, s32 n)
     return f;
 }
 
-#define T2_rtpt() __asm__ volatile(".word 0x4A280030")
-#define T2_nclip() __asm__ volatile(".word 0x4B400006")
-#define T2_stflg(r0) __asm__ volatile("cfc2 $12, $31;" "nop;" "sw $12, 0( %0 )" : : "r"(r0) : "$12", "memory")
-#define T2_stopz(r0) __asm__ volatile("swc2 $24, 0( %0 )" : : "r"(r0) : "memory")
-#define T2_stotz(r0) __asm__ volatile("swc2 $7, 0( %0 )" : : "r"(r0) : "memory")
-#define T2_stsz1(r0) __asm__ volatile("swc2 $17, 0( %0 )" : : "r"(r0) : "memory")
-#define T2_stsz2(r0) __asm__ volatile("swc2 $18, 0( %0 )" : : "r"(r0) : "memory")
-#define T2_stsz3(r0) __asm__ volatile("swc2 $19, 0( %0 )" : : "r"(r0) : "memory")
-extern u8 *g_UiPrimitiveCursor;
 typedef struct {
     u32 tag;
     u32 rgb0;
@@ -937,60 +878,6 @@ typedef struct {
     u16 x3, y3;
     u32 uv3;
 } T2PolyGT4;
-#define T2_ldv3p(r0)                                                                                                   \
-    __asm__ volatile("lw $12, 0x18(%0);"                                                                               \
-                     "lwc2 $0, 0x14(%0);"                                                                              \
-                     "mtc2 $12, $1;"                                                                                   \
-                     "srl $12, $12, 16;"                                                                               \
-                     "mtc2 $12, $3;"                                                                                   \
-                     "lwc2 $2, 0x1C(%0);"                                                                              \
-                     "lw $12, 0x24(%0);"                                                                               \
-                     "lwc2 $4, 0x20(%0);"                                                                              \
-                     "mtc2 $12, $5"                                                                                    \
-                     :                                                                                                 \
-                     : "r"(r0)                                                                                         \
-                     : "$12")
-#define T2_ldv1p(r0)                                                                                                   \
-    __asm__ volatile("lw $12, 0x24(%0);"                                                                               \
-                     "lwc2 $0, 0x28(%0);"                                                                              \
-                     "srl $12, $12, 16;"                                                                               \
-                     "mtc2 $12, $1"                                                                                    \
-                     :                                                                                                 \
-                     : "r"(r0)                                                                                         \
-                     : "$12")
-#define T2_rtps() __asm__ volatile(".word 0x4A180001")
-#define T2_avsz4() __asm__ volatile(".word 0x4B68002E")
-#define T2_stsxy(r0) __asm__ volatile("swc2 $14, 0( %0 )" : : "r"(r0) : "memory")
-#define T2_stsxy3_gt4(r0)                                                                                              \
-    __asm__ volatile("swc2 $12, 8( %0 );" "swc2 $13, 20( %0 );" "swc2 $14, 32( %0 )" : : "r"(r0) : "memory")
-#define T2_stsz0(r0) __asm__ volatile("swc2 $16, 0( %0 )" : : "r"(r0) : "memory")
-#define T2_ldv3p(r0)                                                                                                   \
-    __asm__ volatile("lw $12, 0x18(%0);"                                                                               \
-                     "lwc2 $0, 0x14(%0);"                                                                              \
-                     "mtc2 $12, $1;"                                                                                   \
-                     "srl $12, $12, 16;"                                                                               \
-                     "mtc2 $12, $3;"                                                                                   \
-                     "lwc2 $2, 0x1C(%0);"                                                                              \
-                     "lw $12, 0x24(%0);"                                                                               \
-                     "lwc2 $4, 0x20(%0);"                                                                              \
-                     "mtc2 $12, $5"                                                                                    \
-                     :                                                                                                 \
-                     : "r"(r0)                                                                                         \
-                     : "$12")
-#define T2_ldv1p(r0)                                                                                                   \
-    __asm__ volatile("lw $12, 0x24(%0);"                                                                               \
-                     "lwc2 $0, 0x28(%0);"                                                                              \
-                     "srl $12, $12, 16;"                                                                               \
-                     "mtc2 $12, $1"                                                                                    \
-                     :                                                                                                 \
-                     : "r"(r0)                                                                                         \
-                     : "$12")
-#define T2_rtps() __asm__ volatile(".word 0x4A180001")
-#define T2_avsz4() __asm__ volatile(".word 0x4B68002E")
-#define T2_stsxy(r0) __asm__ volatile("swc2 $14, 0( %0 )" : : "r"(r0) : "memory")
-#define T2_stsxy3_gt4(r0)                                                                                              \
-    __asm__ volatile("swc2 $12, 8( %0 );" "swc2 $13, 20( %0 );" "swc2 $14, 32( %0 )" : : "r"(r0) : "memory")
-#define T2_stsz0(r0) __asm__ volatile("swc2 $16, 0( %0 )" : : "r"(r0) : "memory")
 u32 *func_8010AD40(u32 *f, u32 *ot, s32 n)
 {
     s32 sz[8];
@@ -1447,7 +1334,6 @@ void func_8010BB64(void) {
     g_UiPrimitiveCursor_G4Ptr = p;
 }
 
-#define C0(p) (*(u32 *)&(p)->r0)
 void func_8010BCA8(void) {
     s32 y = (-(D_1F8000F0 * 2280)) >> 12;
     G4 *p = g_UiPrimitiveCursor_G4Ptr;
@@ -1513,8 +1399,8 @@ void func_8010BE30(u8 *a)
 {
     s32 w2 = a[0x10] * 2;
     s32 size = w2 * a[0x11];
-    u16 sx = U(a, 0x28);
-    u16 sy = U(a, 0x2A);
+    u16 sx = U16_AT(a, 0x28);
+    u16 sy = U16_AT(a, 0x2A);
     s16 x0;
     s16 y0;
     s16 row, col, x, y, c;
@@ -1576,7 +1462,7 @@ void func_8010BE30(u8 *a)
             }
             p->xy = (((x & 0xFFF0) + (s16)sx) & 0xFFFF) | (yy << 16);
             p->uv = ((t << 4) & 0xF0) | ((t & 0xF0) << 8);
-            k = U(a, 6);
+            k = U16_AT(a, 6);
             p->rgbc = 0x7D808080;
             ((u8 *)p)[3] = 3;
             ((u8 *)p)[7] = 0x7C;
@@ -1591,7 +1477,7 @@ void func_8010BE30(u8 *a)
         }
     }
     last->tag = (last->tag & 0xFF000000) | g_RenderOrderingTables_u32Ptr[0x7FF];
-    SetDrawMode(p, 0, 0, U(a, 4), 0);
+    SetDrawMode(p, 0, 0, U16_AT(a, 4), 0);
     p->tag = (u32)start | 0x02000000;
     q = p;
     p = (T2Sprt16 *)((u32 *)p + 3);
@@ -1603,8 +1489,6 @@ typedef struct { s16 vx, vy, vz, pad; } T2SVec;
 typedef struct { s32 vx, vy, vz, pad; } T2Vec;
 typedef struct { s16 m[3][3]; s32 t[3]; } Mat;
 typedef struct { u8 pad[0x3C]; s32 x, y, z; } CamT;
-#define UH(p, o) (*(u16 *)((u8 *)(p) + (o)))
-#define W(p, o) (*(s32 *)((u8 *)(p) + (o)))
 extern Mat g_ScratchMatrix0_Mat_2;
 extern Mat g_ViewMatrix_Mat_2;
 extern s32 D_1F800014[];
@@ -1614,9 +1498,6 @@ extern T2PolyGT4 *g_UiPrimitiveCursor_T2PolyGT4Ptr;
 extern s32 D_1F800088;
 extern s32 D_8011587C[];
 extern s32 D_80115864[];
-#define T2_rtpt4() __asm__ volatile("nop;nop;nop;nop;.word 0x4A280030;nop;nop;nop;nop")
-#define T2_rtps4() __asm__ volatile("nop;nop;nop;nop;.word 0x4A180001;nop;nop;nop;nop")
-#define T2_avsz4n() __asm__ volatile("nop;nop;nop;.word 0x4B68002E")
 void func_8010C1D8(u8 *a)
 {
     T2SVec v[4];
@@ -1627,7 +1508,7 @@ void func_8010C1D8(u8 *a)
     T2PolyGT4 *p = g_UiPrimitiveCursor_T2PolyGT4Ptr;
     u8 *z = a + 0x60;
     s32 k = 8;
-    s32 sh = (s8)(UH(a, 0x40) >> 8) << 5;
+    s32 sh = (s8)(U16_AT(a, 0x40) >> 8) << 5;
     Mat *m;
     u8 *q;
     s32 w;
@@ -1640,14 +1521,14 @@ void func_8010C1D8(u8 *a)
     }
     m = &g_ScratchMatrix0_Mat_2;
     RotMatrix_gte(a + 0x54, m);
-    sc.vx = H(z, 8);
-    sc.vy = H(z, 0xA);
-    sc.vz = H(z, 0xC);
+    sc.vx = S16_AT(z, 8);
+    sc.vy = S16_AT(z, 0xA);
+    sc.vz = S16_AT(z, 0xC);
     ScaleMatrix(m, &sc);
     gte_MulMatrix0(&g_ViewMatrix_Mat_2, &g_ScratchMatrix0_Mat_2, &g_ScratchMatrix0_Mat_2);
-    pos.vx = UH(a, 0x2E);
-    pos.vy = UH(a, 0x32);
-    pos.vz = UH(a, 0x36);
+    pos.vx = U16_AT(a, 0x2E);
+    pos.vy = U16_AT(a, 0x32);
+    pos.vz = U16_AT(a, 0x36);
     gte_ldv0(&pos);
     gte_rtv0();
     gte_stlvnl(D_1F800014);
@@ -1658,7 +1539,7 @@ void func_8010C1D8(u8 *a)
     gte_SetTransMatrix(m);
     q = D_801154E0;
     do {
-        w = W(q, 4);
+        w = S32_AT(q, 4);
         v[0].vx = (s8)q[0x1C] * k;
         v[0].vy = (s8)q[0x1E] * k;
         v[0].vz = (s8)q[0xF] * k;
@@ -1689,15 +1570,15 @@ void func_8010C1D8(u8 *a)
                     otz = -1;
                 }
                 if (otz >= 0) {
-                    p->rgb0 = (W(q, 0xC) & 0xFFFFFF) | 0x3E000000;
-                    p->uv0 = W(q, 0);
+                    p->rgb0 = (S32_AT(q, 0xC) & 0xFFFFFF) | 0x3E000000;
+                    p->uv0 = S32_AT(q, 0);
                     p->uv1 = w & 0x7FFFFF;
-                    uv = W(q, 8);
+                    uv = S32_AT(q, 8);
                     p->uv2 = uv;
                     p->uv3 = uv >> 16;
-                    p->rgb1 = W(q, 0x10);
-                    p->rgb2 = W(q, 0x14);
-                    p->rgb3 = W(q, 0x18);
+                    p->rgb1 = S32_AT(q, 0x10);
+                    p->rgb2 = S32_AT(q, 0x14);
+                    p->rgb3 = S32_AT(q, 0x18);
                     ((u8 *)&p->uv0)[0] += sh;
                     ((u8 *)&p->uv1)[0] += sh;
                     ((u8 *)&p->uv2)[0] += sh;
@@ -1718,7 +1599,7 @@ void func_8010C1D8(u8 *a)
     {
         u8 *z2 = a + 0x60;
         u8 *sc2 = (u8 *)0x1F800000;
-        s32 n = (s8)(UH(a, 0x40) >> 8);
+        s32 n = (s8)(U16_AT(a, 0x40) >> 8);
 
         if (D_800BFA55 < 4) {
             return;
@@ -1728,8 +1609,8 @@ void func_8010C1D8(u8 *a)
         if (f_ProjectEffectPointToScreenAndDepth(-100) != 0) {
             return;
         }
-        W(sc2, 0x84) = (W(sc2, 0x84) * H(z2, 0x10)) >> 11;
-        D_1F800088 = W(sc2, 0x84);
+        S32_AT(sc2, 0x84) = (S32_AT(sc2, 0x84) * S16_AT(z2, 0x10)) >> 11;
+        D_1F800088 = S32_AT(sc2, 0x84);
         if (a[3] == 8) {
             f_DrawEffectPrimitiveListWithoutDepthCue(D_8011587C[n]);
         } else {
@@ -2168,12 +2049,12 @@ void f_UpdateEndingScriptController(u8 *a)
 
 extern u8 D_800BF841;
 s32 func_8010D460(void *arg0) {
-    D_800BF841 = M2C_FIELD(arg0, u8 *, 0x72);
+    D_800BF841 = U8_AT(arg0, 0x72);
     return 1;
 }
 
 s32 func_8010D474(void *arg0) {
-    M2C_FIELD(arg0, u8 *, 7) = (u8) (M2C_FIELD(arg0, u8 *, 7) + M2C_FIELD(arg0, u8 *, 0x72));
+    U8_AT(arg0, 7) = (u8) (U8_AT(arg0, 7) + U8_AT(arg0, 0x72));
     return 1;
 }
 
@@ -2212,12 +2093,11 @@ void f_UpdateEndingArea4Script(u8 *a)
 
 void func_8010D558(void *arg0) {
     f_RunActorScriptInterpreter();
-    if (M2C_FIELD(arg0, u8 *, 0x70) == 0xFF) {
-        M2C_FIELD(arg0, s8 *, 4) = 3;
+    if (U8_AT(arg0, 0x70) == 0xFF) {
+        S8_AT(arg0, 4) = 3;
     }
 }
 
-#define W(p, o) (*(s32 *)((u8 *)(p) + (o)))
 void func_8010C1D8(u8 *a);
 void func_8010D590(u8 *a)
 {
@@ -2230,31 +2110,31 @@ void func_8010D590(u8 *a)
     switch (a[4]) {
     case 0:
         a[0xB] = 0x20;
-        W(a, 0x18) = (s32)func_8010C1D8;
-        H(a, 0x80) = 0x46;
-        H(a, 0x82) = 0x8C;
+        S32_AT(a, 0x18) = (s32)func_8010C1D8;
+        S16_AT(a, 0x80) = 0x46;
+        S16_AT(a, 0x82) = 0x8C;
         a[0] = 2;
         a[4] = 1;
         a[5] = 0;
         a[6] = 0;
         a[7] = 0;
-        H(a, 0x40) = 0;
-        H(a, 0x42) = 0x100;
+        S16_AT(a, 0x40) = 0;
+        S16_AT(a, 0x42) = 0x100;
         a[0x29] = 0;
-        H(a, 0x44) = 0;
+        S16_AT(a, 0x44) = 0;
     case 1:
-        H(a, 0x40) += 0x100;
-        if (H(a, 0x40) >= 0x600) {
-            H(a, 0x40) -= 0x600;
+        S16_AT(a, 0x40) += 0x100;
+        if (S16_AT(a, 0x40) >= 0x600) {
+            S16_AT(a, 0x40) -= 0x600;
         }
-        h = H(a, 0x42);
+        h = S16_AT(a, 0x42);
         t = h * 704;
         v = (h * 24) / 32;
-        H(p, 0xC) = v;
-        H(p, 8) = v;
+        S16_AT(p, 0xC) = v;
+        S16_AT(p, 8) = v;
         if (v < 0x1000) {
-            H(p, 0xC) = 0x1000;
-            H(p, 8) = 0x1000;
+            S16_AT(p, 0xC) = 0x1000;
+            S16_AT(p, 8) = 0x1000;
         }
         switch (a[3]) {
         case 0:
@@ -2262,56 +2142,56 @@ void func_8010D590(u8 *a)
         case 2:
         case 3:
             do {
-                H(p, 0xA) = t / 32;
+                S16_AT(p, 0xA) = t / 32;
             } while (0);
             break;
         case 4:
-            H(p, 0xA) = t / 45;
+            S16_AT(p, 0xA) = t / 45;
             break;
         case 7:
-            H(p, 0xA) = -t / 45;
+            S16_AT(p, 0xA) = -t / 45;
             break;
         case 6:
-            H(p, 0xA) = t / 45;
+            S16_AT(p, 0xA) = t / 45;
             break;
         case 5:
             do {
-                H(p, 0xA) = t / 32;
+                S16_AT(p, 0xA) = t / 32;
             } while (0);
             break;
         }
-        H(p, 0) = U(a, 0x2E);
-        H(p, 4) = U(a, 0x36);
+        S16_AT(p, 0) = U16_AT(a, 0x2E);
+        S16_AT(p, 4) = U16_AT(a, 0x36);
         switch (a[3]) {
         case 4:
-            H(p, 2) = U(a, 0x32) - (H(a, 0x42) * 504) / 256;
+            S16_AT(p, 2) = U16_AT(a, 0x32) - (S16_AT(a, 0x42) * 504) / 256;
             break;
         case 7:
-            H(p, 2) = U(a, 0x32) + (H(a, 0x42) * 504) / 256;
+            S16_AT(p, 2) = U16_AT(a, 0x32) + (S16_AT(a, 0x42) * 504) / 256;
             break;
         case 6:
-            H(p, 2) = U(a, 0x32) - (H(a, 0x42) * 504) / 256;
+            S16_AT(p, 2) = U16_AT(a, 0x32) - (S16_AT(a, 0x42) * 504) / 256;
             break;
         case 0:
         case 1:
         case 2:
         case 3:
         case 5:
-            H(p, 2) = U(a, 0x32) - (H(a, 0x42) * 896) / 256;
+            S16_AT(p, 2) = U16_AT(a, 0x32) - (S16_AT(a, 0x42) * 896) / 256;
             break;
         }
-        H(p, 0x10) = H(a, 0x42) * 16;
+        S16_AT(p, 0x10) = S16_AT(a, 0x42) * 16;
         if (a[3] != 8) {
-            H(a, 0x84) = H(a, 0x86) = U(a, 0x32) - U(p, 2) + 0xC8;
+            S16_AT(a, 0x84) = S16_AT(a, 0x86) = U16_AT(a, 0x32) - U16_AT(p, 2) + 0xC8;
         } else {
-            H(a, 0x84) = 0;
-            H(a, 0x86) = abs(H(a, 0x32) - H(p, 2)) + 0xC8;
+            S16_AT(a, 0x84) = 0;
+            S16_AT(a, 0x86) = abs(S16_AT(a, 0x32) - S16_AT(p, 2)) + 0xC8;
         }
-        H(a, 0x80) = 0x64;
-        H(a, 0x82) = 0xC8;
-        H(a, 0x54) = 0;
-        H(a, 0x56) = -g_CameraYaw;
-        H(a, 0x58) = 0;
+        S16_AT(a, 0x80) = 0x64;
+        S16_AT(a, 0x82) = 0xC8;
+        S16_AT(a, 0x54) = 0;
+        S16_AT(a, 0x56) = -g_CameraYaw;
+        S16_AT(a, 0x58) = 0;
         f_MarkAndQueueActorForRenderByClass(a);
         break;
     case 2:
@@ -2337,19 +2217,19 @@ void func_8010D8F0(u8 *a)
             break;
         }
         *(s32 *)(a + 0x3C) = *(s32 *)(g + 0x4C);
-        H(a, 0x56) = D_80115CB4[g_GameState.pad1[0]];
+        S16_AT(a, 0x56) = D_80115CB4[g_GameState.pad1[0]];
         f_InitializeActorScript(a, D_8011B154, D_80115C9C[g_GameState.pad1[0]]);
         f_SetActorAnimation(a, 0, 0);
-        H(a, 0x80) = 0x8C;
-        H(a, 0x82) = 0x118;
-        H(a, 0x84) = 0x88;
-        H(a, 0x86) = 0x110;
+        S16_AT(a, 0x80) = 0x8C;
+        S16_AT(a, 0x82) = 0x118;
+        S16_AT(a, 0x84) = 0x88;
+        S16_AT(a, 0x86) = 0x110;
         a[0x70] = 1;
-        H(a, 0xB8) = 0xC00;
-        H(a, 0xBA) = 0xC00;
-        H(a, 0xBC) = 0xC00;
-        H(a, 0x50) = 0;
-        H(a, 0x60) = 0;
+        S16_AT(a, 0xB8) = 0xC00;
+        S16_AT(a, 0xBA) = 0xC00;
+        S16_AT(a, 0xBC) = 0xC00;
+        S16_AT(a, 0x50) = 0;
+        S16_AT(a, 0x60) = 0;
         a[4]++;
         break;
     case 1:
@@ -2357,7 +2237,7 @@ void func_8010D8F0(u8 *a)
         f_QueueClass2Or9ActorForRender(a);
         f_RunActorScriptInterpreter(a);
         if (D_800BF841 == 0) {
-            *(s32 *)(a + 0x30) += rsin(H(a, 0x50) += 0x40) << 5;
+            *(s32 *)(a + 0x30) += rsin(S16_AT(a, 0x50) += 0x40) << 5;
             f_AdvanceActorAnimationAndStoreCompletion(a);
         }
         switch (g_AreaSection) {
@@ -2365,13 +2245,13 @@ void func_8010D8F0(u8 *a)
             break;
         case 4:
             if (a[5] == 1) {
-                if ((H(a, 0x32) -= 8) < -0x833) {
+                if ((S16_AT(a, 0x32) -= 8) < -0x833) {
                     a[5]++;
                 }
             }
             break;
         case 5:
-            H(a, 0x56) = ratan2(H(a, 0x36) - g_TombaZ_s8Array, g_TombaX_s8Array - H(a, 0x2E)) & 0xFFF;
+            S16_AT(a, 0x56) = ratan2(S16_AT(a, 0x36) - g_TombaZ_s8Array, g_TombaX_s8Array - S16_AT(a, 0x2E)) & 0xFFF;
             break;
         }
         f_UpdateActorScaledOffsetModelTransforms(a);
@@ -2387,12 +2267,11 @@ void func_8010D8F0(u8 *a)
 s32 func_8010DB44(void *arg0) {
     void *temp_v1;
 
-    temp_v1 = M2C_FIELD(arg0, s16 *, 0x72) + arg0;
-    M2C_FIELD(temp_v1, u8 *, 4) = (u8) (M2C_FIELD(temp_v1, u8 *, 4) + 1);
+    temp_v1 = S16_AT(arg0, 0x72) + arg0;
+    U8_AT(temp_v1, 4) = (u8) (U8_AT(temp_v1, 4) + 1);
     return 1;
 }
 
-#define W(p, o) (*(s32 *)((u8 *)(p) + (o)))
 extern u8 *D_1F800248;
 extern s32 g_FileTable_s32Array[];
 extern u8 D_8011A738[];
@@ -2408,18 +2287,18 @@ void func_8010DB68(u8 *a)
     switch (s) {
     case 0:
         p = (u8 *)g_FileTable_s32Array;
-        if (f_InitializeMultiPartActorModel(a, 0xF, W(p, 0x94), D_80117868) == 0) {
-            W(a, 0x3C) = W(p, 0x38);
-            H(a, 0x56) = D_80116050[g_GameState.pad1[0]];
+        if (f_InitializeMultiPartActorModel(a, 0xF, S32_AT(p, 0x94), D_80117868) == 0) {
+            S32_AT(a, 0x3C) = S32_AT(p, 0x38);
+            S16_AT(a, 0x56) = D_80116050[g_GameState.pad1[0]];
             f_InitializeActorScript(a, D_8011A738, D_80116038[g_GameState.pad1[0]]);
             f_SetActorAnimation(a, 9, 0);
-            H(a, 0x80) = 0x60;
-            H(a, 0x82) = 0xC0;
-            H(a, 0x84) = 0x80;
-            H(a, 0x86) = 0xF0;
+            S16_AT(a, 0x80) = 0x60;
+            S16_AT(a, 0x82) = 0xC0;
+            S16_AT(a, 0x84) = 0x80;
+            S16_AT(a, 0x86) = 0xF0;
             a[0x70] = 1;
             a[0x5E] = 0;
-            H(a, 0x60) = 0;
+            S16_AT(a, 0x60) = 0;
             a[4]++;
             a[0xB] = (a[0xB] & 0xC0) | 0x80;
         }
@@ -2437,19 +2316,19 @@ void func_8010DB68(u8 *a)
         case 4:
             switch (a[5]) {
             case 1:
-                H(a, 0x44) = 0xC00;
-                H(a, 0x48) = rcos(H(a, 0x56)) >> 4;
-                H(a, 0x4C) = -rsin(H(a, 0x56)) >> 4;
-                H(a, 0x4A) = -0x2000;
-                H(a, 0x50) = 0x100;
+                S16_AT(a, 0x44) = 0xC00;
+                S16_AT(a, 0x48) = rcos(S16_AT(a, 0x56)) >> 4;
+                S16_AT(a, 0x4C) = -rsin(S16_AT(a, 0x56)) >> 4;
+                S16_AT(a, 0x4A) = -0x2000;
+                S16_AT(a, 0x50) = 0x100;
                 a[0xB] &= 0x3F;
                 a[5]++;
             case 2:
-                W(a, 0x30) += H(a, 0x4A) << 8;
-                W(a, 0x2C) += H(a, 0x48) * H(a, 0x44);
-                H(a, 0x4A) += H(a, 0x50);
-                W(a, 0x34) += H(a, 0x4C) * H(a, 0x44);
-                if (H(a, 0x32) >= -0x4B0) {
+                S32_AT(a, 0x30) += S16_AT(a, 0x4A) << 8;
+                S32_AT(a, 0x2C) += S16_AT(a, 0x48) * S16_AT(a, 0x44);
+                S16_AT(a, 0x4A) += S16_AT(a, 0x50);
+                S32_AT(a, 0x34) += S16_AT(a, 0x4C) * S16_AT(a, 0x44);
+                if (S16_AT(a, 0x32) >= -0x4B0) {
                     a[5]++;
                 }
                 break;
@@ -2461,30 +2340,30 @@ void func_8010DB68(u8 *a)
                 a[0xB] &= 0x3F;
                 a[5]++;
                 o = D_1F800248;
-                H(a, 0x4E) = U(a, 0x2E) - U(o, 0x2E);
-                H(a, 0x50) = U(a, 0x32) - U(o, 0x32);
-                H(a, 0x52) = U(a, 0x36) - U(o, 0x36);
+                S16_AT(a, 0x4E) = U16_AT(a, 0x2E) - U16_AT(o, 0x2E);
+                S16_AT(a, 0x50) = U16_AT(a, 0x32) - U16_AT(o, 0x32);
+                S16_AT(a, 0x52) = U16_AT(a, 0x36) - U16_AT(o, 0x36);
             case 1:
                 func_80111CFC(a);
-                H(a, 0x32) += 0x14;
+                S16_AT(a, 0x32) += 0x14;
                 break;
             case 2:
                 func_80111CFC(a);
                 break;
             case 3:
-                H(a, 0x44) = 0xC00;
-                H(a, 0x48) = rcos(H(a, 0x56)) >> 4;
-                H(a, 0x4C) = -rsin(H(a, 0x56)) >> 4;
-                H(a, 0x4A) = -0x2000;
-                H(a, 0x50) = 0x100;
-                H(a, 0x40) = 0x1E;
+                S16_AT(a, 0x44) = 0xC00;
+                S16_AT(a, 0x48) = rcos(S16_AT(a, 0x56)) >> 4;
+                S16_AT(a, 0x4C) = -rsin(S16_AT(a, 0x56)) >> 4;
+                S16_AT(a, 0x4A) = -0x2000;
+                S16_AT(a, 0x50) = 0x100;
+                S16_AT(a, 0x40) = 0x1E;
                 a[5]++;
             case 4:
-                W(a, 0x30) += H(a, 0x4A) << 8;
-                H(a, 0x4A) += H(a, 0x50);
-                W(a, 0x2C) += H(a, 0x48) * H(a, 0x44);
-                W(a, 0x34) += H(a, 0x4C) * H(a, 0x44);
-                if (--H(a, 0x40) <= 0) {
+                S32_AT(a, 0x30) += S16_AT(a, 0x4A) << 8;
+                S16_AT(a, 0x4A) += S16_AT(a, 0x50);
+                S32_AT(a, 0x2C) += S16_AT(a, 0x48) * S16_AT(a, 0x44);
+                S32_AT(a, 0x34) += S16_AT(a, 0x4C) * S16_AT(a, 0x44);
+                if (--S16_AT(a, 0x40) <= 0) {
                     a[5]++;
                 }
                 break;
@@ -2504,13 +2383,13 @@ void func_8010DB68(u8 *a)
 s32 func_8010DF90(void *arg0) {
     void *temp_v1;
 
-    temp_v1 = M2C_FIELD(arg0, s16 *, 0x72) + arg0;
-    M2C_FIELD(temp_v1, u8 *, 4) = (u8) (M2C_FIELD(temp_v1, u8 *, 4) + 1);
+    temp_v1 = S16_AT(arg0, 0x72) + arg0;
+    U8_AT(temp_v1, 4) = (u8) (U8_AT(temp_v1, 4) + 1);
     return 1;
 }
 
 s32 func_8010DFB4(void *arg0) {
-    M2C_FIELD(arg0, s8 *, 0x5E) = 1;
+    S8_AT(arg0, 0x5E) = 1;
     return 1;
 }
 
@@ -2688,7 +2567,7 @@ void func_8010E45C(u8 *a)
 }
 
 s32 func_8010E51C(void *arg0) {
-    g_Area0SpawnedIndexedPickupMask = (s32) M2C_FIELD(arg0, s16 *, 0x72);
+    g_Area0SpawnedIndexedPickupMask = (s32) S16_AT(arg0, 0x72);
     return 1;
 }
 
@@ -2703,10 +2582,10 @@ void func_8010E530(u8 *a)
 }
 
 void func_8010E598(void *arg0) {
-    if (M2C_FIELD(arg0, u8 *, 5) == 0) {
+    if (U8_AT(arg0, 5) == 0) {
         f_RunActorScriptInterpreter();
-        if (M2C_FIELD(arg0, u8 *, 0x70) == 0xFF) {
-            M2C_FIELD(arg0, u8 *, 5) = (u8) (M2C_FIELD(arg0, u8 *, 5) + 1);
+        if (U8_AT(arg0, 0x70) == 0xFF) {
+            U8_AT(arg0, 5) = (u8) (U8_AT(arg0, 5) + 1);
         }
     }
 }
@@ -2761,8 +2640,8 @@ void f_UpdateEndingCompletionBranchScript(u8 *a)
         if (a[0x70] == 0xFF) {
             a[5]++;
             g = (u8 *)&g_SceneState_Pos;
-            n = W(g, 0x50);
-            m = W(g, 0x54);
+            n = S32_AT(g, 0x50);
+            m = S32_AT(g, 0x54);
             if (n < 0x85) {
                 if (n < 0x64) {
                     a[0x7A] = 2;
@@ -2796,7 +2675,7 @@ void f_UpdateEndingCompletionBranchScript(u8 *a)
                     g2[0x31] = 8;
                 } else {
                     g2[0x31] = 3;
-                    H(g2, 0x32) = 0x1504;
+                    S16_AT(g2, 0x32) = 0x1504;
                 }
             }
         }
@@ -2819,10 +2698,10 @@ void f_UpdateEndingMysteryActor(u8 *a)
             break;
         }
         *(s32 *)(a + 0x3C) = *(s32 *)(g + 0x88);
-        H(a, 0x80) = 0x50;
-        H(a, 0x82) = 0xA0;
-        H(a, 0x84) = 0xA0;
-        H(a, 0x86) = 0x120;
+        S16_AT(a, 0x80) = 0x50;
+        S16_AT(a, 0x82) = 0xA0;
+        S16_AT(a, 0x84) = 0xA0;
+        S16_AT(a, 0x86) = 0x120;
         a[4]++;
         a[0xB] = (a[0xB] & 0xC0) | 0x80;
         s = (u8 *)&g_GameState;
@@ -2830,33 +2709,33 @@ void f_UpdateEndingMysteryActor(u8 *a)
         case 3:
             if (s[0xC9] == 0xFF) {
                 u8 *p = g_SceneState;
-                W(p, 0x54)++;
+                S32_AT(p, 0x54)++;
             }
             if (s[0xCA] == 0xFF) {
                 u8 *p = g_SceneState;
-                W(p, 0x54)++;
+                S32_AT(p, 0x54)++;
             }
             if (s[0xCC] == 0xFF) {
                 u8 *p = g_SceneState;
-                W(p, 0x54)++;
+                S32_AT(p, 0x54)++;
             }
             if (s[0xCD] == 0xFF) {
                 u8 *p = g_SceneState;
-                W(p, 0x54)++;
+                S32_AT(p, 0x54)++;
             }
             {
                 u8 *p = g_SceneState;
-                W(p, 0x50) = H(s, 0x3A) - W(p, 0x54);
+                S32_AT(p, 0x50) = S16_AT(s, 0x3A) - S32_AT(p, 0x54);
             }
             f_StartActorSkeletalAnimation(a, D_8011AD3C, 0);
             break;
         case 4:
             f_StartActorSkeletalAnimation(a, D_8011AD3C, 0);
-            H(a, 0x56) = f_CalculateYawFromPositionToPoint(a + 0x2C, g_TombaX_s8Array, g_TombaZ_s8Array);
+            S16_AT(a, 0x56) = f_CalculateYawFromPositionToPoint(a + 0x2C, g_TombaX_s8Array, g_TombaZ_s8Array);
             break;
         case 5:
             f_StartActorSkeletalAnimation(a, D_8011AD3C, 1);
-            H(a, 0x56) = f_CalculateYawFromPositionToPoint(a + 0x2C, g_TombaX_s8Array, g_TombaZ_s8Array);
+            S16_AT(a, 0x56) = f_CalculateYawFromPositionToPoint(a + 0x2C, g_TombaX_s8Array, g_TombaZ_s8Array);
             break;
         }
         break;
@@ -2872,7 +2751,7 @@ void f_UpdateEndingMysteryActor(u8 *a)
                 f_QueueClass2Or9ActorForRender(a);
                 return;
             }
-            H(a, 0x56) = f_StepWrappedAngleToward((s16)f_CalculateYawFromPositionToPoint(a + 0x2C, g_TombaX_s8Array, g_TombaZ_s8Array), H(a, 0x56), 0x80);
+            S16_AT(a, 0x56) = f_StepWrappedAngleToward((s16)f_CalculateYawFromPositionToPoint(a + 0x2C, g_TombaX_s8Array, g_TombaZ_s8Array), S16_AT(a, 0x56), 0x80);
             break;
         }
         a[1] = 1;
@@ -2904,7 +2783,7 @@ s32 func_8010EB90(u8 *a)
 extern s8 D_800BFA58;
 extern M2C_UNK g_Tomba;
 s32 func_8010EBF0(void *arg0) {
-    if (M2C_FIELD(arg0, u8 *, 0xBF) == 1) {
+    if (U8_AT(arg0, 0xBF) == 1) {
         D_800BFA58 = 0;
     } else {
         D_800BFA58 = 1;
@@ -2915,12 +2794,10 @@ s32 func_8010EBF0(void *arg0) {
 
 extern u16 D_801163EC[];
 extern u16 g_FrameCounter;
-#define S16(p, o) (*(s16 *)((u8 *)(p) + (o)))
-#define U16(p, o) (*(u16 *)((u8 *)(p) + (o)))
 s32 func_8010EC30(u8 *a)
 {
     u8 *g = g_Tomba_u8Array;
-    u16 *t = D_801163EC + S16(a, 0x72) * 3;
+    u16 *t = D_801163EC + S16_AT(a, 0x72) * 3;
     s16 h;
     u8 snd;
     s32 vol;
@@ -2929,34 +2806,34 @@ s32 func_8010EC30(u8 *a)
     case 0:
         g[5] = 0x21;
         g[6] = 0;
-        S16(a, 0x48) = t[0] - U16(g, 0x2E);
-        S16(a, 0x4A) = t[1] - U16(g, 0x32);
-        S16(a, 0x4C) = t[2] - U16(g, 0x36);
-        S16(a, 0x64) = (s16)SquareRoot0(S16(a, 0x4C) * S16(a, 0x4C) + S16(a, 0x48) * S16(a, 0x48)) / 28;
-        if (S16(a, 0x64) == 0) {
-            S16(a, 0x64) = 1;
+        S16_AT(a, 0x48) = t[0] - U16_AT(g, 0x2E);
+        S16_AT(a, 0x4A) = t[1] - U16_AT(g, 0x32);
+        S16_AT(a, 0x4C) = t[2] - U16_AT(g, 0x36);
+        S16_AT(a, 0x64) = (s16)SquareRoot0(S16_AT(a, 0x4C) * S16_AT(a, 0x4C) + S16_AT(a, 0x48) * S16_AT(a, 0x48)) / 28;
+        if (S16_AT(a, 0x64) == 0) {
+            S16_AT(a, 0x64) = 1;
         }
-        S16(a, 0x64) = 0x1000 / S16(a, 0x64);
-        S16(a, 0x44) = 0x1000;
-        S16(g, 0x56) = ratan2(-S16(a, 0x4C), S16(a, 0x48)) & 0xFFF;
+        S16_AT(a, 0x64) = 0x1000 / S16_AT(a, 0x64);
+        S16_AT(a, 0x44) = 0x1000;
+        S16_AT(g, 0x56) = ratan2(-S16_AT(a, 0x4C), S16_AT(a, 0x48)) & 0xFFF;
         f_SetTombaAnimation(g, 0xC, 4);
         a[0x78]++;
         break;
     case 1:
-        S16(a, 0x44) -= U16(a, 0x64);
-        if (S16(a, 0x44) <= 0) {
-            S16(a, 0x44) = 0;
+        S16_AT(a, 0x44) -= U16_AT(a, 0x64);
+        if (S16_AT(a, 0x44) <= 0) {
+            S16_AT(a, 0x44) = 0;
         }
-        S16(g, 0x2E) = t[0] - S16(a, 0x44) * S16(a, 0x48) / 0x1000;
-        S16(g, 0x32) = t[1] - S16(a, 0x44) * S16(a, 0x4A) / 0x1000;
-        S16(g, 0x36) = t[2] - S16(a, 0x44) * S16(a, 0x4C) / 0x1000;
-        if (S16(a, 0x44) == 0) {
+        S16_AT(g, 0x2E) = t[0] - S16_AT(a, 0x44) * S16_AT(a, 0x48) / 0x1000;
+        S16_AT(g, 0x32) = t[1] - S16_AT(a, 0x44) * S16_AT(a, 0x4A) / 0x1000;
+        S16_AT(g, 0x36) = t[2] - S16_AT(a, 0x44) * S16_AT(a, 0x4C) / 0x1000;
+        if (S16_AT(a, 0x44) == 0) {
             return 1;
         }
-        h = S16(a, 0x68);
+        h = S16_AT(a, 0x68);
         if (h != 0) {
-            snd = S16(a, 0x6A);
-            vol = (S16(a, 0x6A) & 0xFF00) >> 8;
+            snd = S16_AT(a, 0x6A);
+            vol = (S16_AT(a, 0x6A) & 0xFF00) >> 8;
             if (h & 0x3F) {
                 if (!(g_FrameCounter & h)) {
                     f_PlaySoundEffect(snd, 0, (s8)vol);
@@ -2964,11 +2841,11 @@ s32 func_8010EC30(u8 *a)
             } else if (h & 0x80) {
                 if ((*(u8 **)(g + 0x38))[4] != 0) {
                     if (!(h & 0x40)) {
-                        S16(a, 0x68) = h | 0x40;
+                        S16_AT(a, 0x68) = h | 0x40;
                         f_PlaySoundEffect(snd, 0, (s8)vol);
                     }
                 } else {
-                    S16(a, 0x68) = h & 0xFFBF;
+                    S16_AT(a, 0x68) = h & 0xFFBF;
                 }
             }
         }
@@ -2988,21 +2865,21 @@ s32 func_8010EF28(u8 *a)
         g_Tomba_u8Array[0] = 0;
         g[5] = 0x21;
         g[6] = 0;
-        S16(a, 0x48) = 0x1EF4 - U16(g, 0x2E);
-        S16(a, 0x4C) = 0x367A - U16(g, 0x36);
-        S16(a, 0x4A) = -0x2C00;
-        S16(a, 0x64) = (s16)SquareRoot0(S16(a, 0x4C) * S16(a, 0x4C) + S16(a, 0x48) * S16(a, 0x48)) / 24;
-        if (S16(a, 0x64) == 0) {
-            S16(a, 0x64) = 1;
+        S16_AT(a, 0x48) = 0x1EF4 - U16_AT(g, 0x2E);
+        S16_AT(a, 0x4C) = 0x367A - U16_AT(g, 0x36);
+        S16_AT(a, 0x4A) = -0x2C00;
+        S16_AT(a, 0x64) = (s16)SquareRoot0(S16_AT(a, 0x4C) * S16_AT(a, 0x4C) + S16_AT(a, 0x48) * S16_AT(a, 0x48)) / 24;
+        if (S16_AT(a, 0x64) == 0) {
+            S16_AT(a, 0x64) = 1;
         }
-        S16(a, 0x64) = 0x1000 / S16(a, 0x64);
-        S16(a, 0x44) = 0x1000;
-        S16(g, 0x56) = ratan2(-S16(a, 0x4C), S16(a, 0x48)) & 0xFFF;
+        S16_AT(a, 0x64) = 0x1000 / S16_AT(a, 0x64);
+        S16_AT(a, 0x44) = 0x1000;
+        S16_AT(g, 0x56) = ratan2(-S16_AT(a, 0x4C), S16_AT(a, 0x48)) & 0xFFF;
         f_SetTombaAnimation(g, 0x66, 2);
         a[0x78]++;
         break;
     case 1:
-        if (S16(a, 0x4A) >= 0) {
+        if (S16_AT(a, 0x4A) >= 0) {
             for (i = 0; i < g[9]; i++) {
                 f_SetActorPartModel(((ActEF28 *)g)->parts[i], 0x2F, i);
             }
@@ -3012,23 +2889,23 @@ s32 func_8010EF28(u8 *a)
             a[0x78]++;
         }
     case 2:
-        if (S16(a, 0x4A) >= 0xE00) {
+        if (S16_AT(a, 0x4A) >= 0xE00) {
             f_SetTombaAnimation(g, 0x19, 4);
             a[0x78]++;
         }
     case 3:
-        S16(a, 0x44) -= U16(a, 0x64);
-        if (S16(a, 0x44) <= 0) {
-            S16(a, 0x44) = 0;
+        S16_AT(a, 0x44) -= U16_AT(a, 0x64);
+        if (S16_AT(a, 0x44) <= 0) {
+            S16_AT(a, 0x44) = 0;
         }
-        S16(g, 0x2E) = 0x1EF4 - S16(a, 0x44) * S16(a, 0x48) / 0x1000;
-        S16(g, 0x36) = 0x367A - S16(a, 0x44) * S16(a, 0x4C) / 0x1000;
-        *(s32 *)(g + 0x30) += S16(a, 0x4A) << 8;
-        U16(a, 0x4A) += 0x180;
-        if (S16(g, 0x32) >= -0x3D2) {
-            S16(g, 0x32) = -0x3D2;
+        S16_AT(g, 0x2E) = 0x1EF4 - S16_AT(a, 0x44) * S16_AT(a, 0x48) / 0x1000;
+        S16_AT(g, 0x36) = 0x367A - S16_AT(a, 0x44) * S16_AT(a, 0x4C) / 0x1000;
+        *(s32 *)(g + 0x30) += S16_AT(a, 0x4A) << 8;
+        U16_AT(a, 0x4A) += 0x180;
+        if (S16_AT(g, 0x32) >= -0x3D2) {
+            S16_AT(g, 0x32) = -0x3D2;
         }
-        if (S16(a, 0x44) == 0 && S16(g, 0x32) == -0x3D2) {
+        if (S16_AT(a, 0x44) == 0 && S16_AT(g, 0x32) == -0x3D2) {
             return 1;
         }
         break;
@@ -3130,19 +3007,19 @@ extern s16 g_ScratchVectorA_s16Array[];
 extern s32 g_ScratchVectorOut_s32Array[];
 static inline void follow(u8 *a, s16 *t, s32 lim)
 {
-    if (H(a, 0x42) != -1) {
-        s16 *p = &t[H(a, 0x42) * 3];
-        H(a, 0x2E) = p[0];
-        H(a, 0x32) = p[1];
-        H(a, 0x36) = p[2];
-        if (++H(a, 0x42) >= lim) {
-            H(a, 0x42) = -1;
+    if (S16_AT(a, 0x42) != -1) {
+        s16 *p = &t[S16_AT(a, 0x42) * 3];
+        S16_AT(a, 0x2E) = p[0];
+        S16_AT(a, 0x32) = p[1];
+        S16_AT(a, 0x36) = p[2];
+        if (++S16_AT(a, 0x42) >= lim) {
+            S16_AT(a, 0x42) = -1;
         }
     }
 }
 static inline s16 *at(s16 *t, u8 *a)
 {
-    return &t[H(a, 0x42) * 3];
+    return &t[S16_AT(a, 0x42) * 3];
 }
 void func_8010F56C(u8 *a)
 {
@@ -3157,24 +3034,24 @@ void func_8010F56C(u8 *a)
             break;
         }
         *(s32 *)(a + 0x3C) = *(s32 *)(g + 0x18);
-        H(a, 0x80) = 0x8C;
-        H(a, 0x82) = 0x118;
-        H(a, 0x84) = 0x88;
-        H(a, 0x86) = 0x110;
+        S16_AT(a, 0x80) = 0x8C;
+        S16_AT(a, 0x82) = 0x118;
+        S16_AT(a, 0x84) = 0x88;
+        S16_AT(a, 0x86) = 0x110;
         a[4]++;
         switch (g_AreaSection) {
         case 1:
-            H(a, 0x42) = 0;
+            S16_AT(a, 0x42) = 0;
             f_StartActorSkeletalAnimation(a, D_8001B354, 3);
             f_SetTombaAnimationIfChanged(g_Tomba_u8Array, 0xE4, 0);
-            H(a, 0x2E) = 0x50;
-            H(a, 0x36) = -0x50;
-            H(a, 0x32) = 0;
+            S16_AT(a, 0x2E) = 0x50;
+            S16_AT(a, 0x36) = -0x50;
+            S16_AT(a, 0x32) = 0;
             D_1F800248 = a;
             break;
         case 5:
             f_StartActorSkeletalAnimation(a, D_8001B354, 5);
-            H(a, 0x56) = f_CalculateYawFromPositionToPoint(a + 0x2C, g_TombaX_s8Array, g_TombaZ_s8Array);
+            S16_AT(a, 0x56) = f_CalculateYawFromPositionToPoint(a + 0x2C, g_TombaX_s8Array, g_TombaZ_s8Array);
             a[0xB] = (a[0xB] & 0xC0) | 0x40;
             break;
         }
@@ -3199,16 +3076,16 @@ void func_8010F56C(u8 *a)
             case 1:
                 follow(a, D_801164B0, 0x17C);
                 if (D_800BFA55 == 4) {
-                    H(a, 0x42) = 0;
+                    S16_AT(a, 0x42) = 0;
                     a[5]++;
                 }
                 break;
             case 2:
                 p = D_80116D98;
-                H(a, 0x2E) = p[0];
-                H(a, 0x32) = p[1];
-                H(a, 0x36) = p[2];
-                H(a, 0x56) = f_CalculateYawFromPositionToPoint(a + 0x2C, p[0], p[2]);
+                S16_AT(a, 0x2E) = p[0];
+                S16_AT(a, 0x32) = p[1];
+                S16_AT(a, 0x36) = p[2];
+                S16_AT(a, 0x56) = f_CalculateYawFromPositionToPoint(a + 0x2C, p[0], p[2]);
                 a[5]++;
                 break;
             case 3:
@@ -3218,8 +3095,8 @@ void func_8010F56C(u8 *a)
                 break;
             case 4:
                 p_f = at(D_80116D98, a);
-                H(a, 0x56) = f_CalculateYawFromPositionToPoint(a + 0x2C, p_f[0], p_f[2]);
-                if (H(a, 0x42) >= 0xDD) {
+                S16_AT(a, 0x56) = f_CalculateYawFromPositionToPoint(a + 0x2C, p_f[0], p_f[2]);
+                if (S16_AT(a, 0x42) >= 0xDD) {
                     a[5]++;
                 }
             case 5:
@@ -3238,12 +3115,12 @@ void func_8010F56C(u8 *a)
                 u8 *pl = g_Tomba_u8Array;
                 s16 x, y, z;
 
-                H(pl, 0x2E) = x = H(a, 0x2E) + g_ScratchVectorOut_s32Array[0];
-                H(pl, 0x32) = y = H(a, 0x32) + o[1];
+                S16_AT(pl, 0x2E) = x = S16_AT(a, 0x2E) + g_ScratchVectorOut_s32Array[0];
+                S16_AT(pl, 0x32) = y = S16_AT(a, 0x32) + o[1];
                 g_TombaX_s8Array = x;
-                H(pl, 0x36) = z = H(a, 0x36) + o[2];
+                S16_AT(pl, 0x36) = z = S16_AT(a, 0x36) + o[2];
                 g_TombaY_s16 = y;
-                H(pl, 0x56) = H(a, 0x56);
+                S16_AT(pl, 0x56) = S16_AT(a, 0x56);
                 g_TombaZ_s8Array = z;
                 a[1] = 1;
                 f_QueueClass2Or9ActorForRender(a);
@@ -3340,7 +3217,6 @@ s16 f_CalculateYawFromPositionToPoint(void *, s16, s16);
 /* extern */
 M2C_UNK f_DestroyActor(void *);
 /* extern */
-extern u8 D_800BFA55;
 extern M2C_UNK g_FileTable_unk;
 extern M2C_UNK D_801174A0;
 extern M2C_UNK D_8011AEAC;
@@ -3398,7 +3274,6 @@ s16 f_CalculateYawFromPositionToPoint(void *, s16, s16);
 /* extern */
 M2C_UNK f_DestroyActor(void *);
 /* extern */
-extern u8 D_800BFA55;
 extern M2C_UNK D_80117590;
 extern M2C_UNK D_8011A738_unk;
 void func_8010FDB4(u8 *a)
@@ -3608,7 +3483,6 @@ void func_8011039C(u8 *a)
 /* extern */
 s16 f_StepWrappedAngleToward(s16, s16, M2C_UNK);
 /* extern */
-extern M2C_UNK g_FileTable_unk;
 extern M2C_UNK D_80117778;
 void func_80110548(u8 *a)
 {
@@ -3756,30 +3630,28 @@ void func_80110918(PartsOwner *a)
     D_1F800248 = (u8 *)a;
 }
 
-#define UH(p, o) (*(u16 *)((u8 *)(p) + (o)))
-#define P(p, o) (*(u8 **)((u8 *)(p) + (o)))
 void func_80110A44(u8 *a) {
     s32 pos[4];
     s16 *v;
     s32 *o;
-    if (H(a, 0x4E) >= 0x80 && !(g_FrameCounter & 3)) {
+    if (S16_AT(a, 0x4E) >= 0x80 && !(g_FrameCounter & 3)) {
         v = g_ScratchVectorA_s16Array;
         o = g_ScratchVectorOut_s32Array;
         v[0] = 200;
         v[1] = 200;
         v[2] = 200;
-        ApplyMatrix(P(a, 0xC0) + 0x18, v, o);
-        H(pos, 2) = UH(P(a, 0xC4), 0x2C) + *(u16 *)&o[0];
-        H(pos, 6) = UH(P(a, 0xC4), 0x30) + (u16)v[1];
-        H(pos, 10) = UH(P(a, 0xC4), 0x34) + *(u16 *)&o[2];
+        ApplyMatrix(PTR_AT(a, 0xC0) + 0x18, v, o);
+        S16_AT(pos, 2) = U16_AT(PTR_AT(a, 0xC4), 0x2C) + *(u16 *)&o[0];
+        S16_AT(pos, 6) = U16_AT(PTR_AT(a, 0xC4), 0x30) + (u16)v[1];
+        S16_AT(pos, 10) = U16_AT(PTR_AT(a, 0xC4), 0x34) + *(u16 *)&o[2];
         f_SpawnTransientEffectAtFixedPosition(8, pos, -0x32);
         v[0] = -200;
         v[1] = 200;
         v[2] = 200;
-        ApplyMatrix(P(a, 0xC0) + 0x18, v, o);
-        H(pos, 2) = UH(P(a, 0xC8), 0x2C) + *(u16 *)&o[0];
-        H(pos, 6) = UH(P(a, 0xC8), 0x30) + (u16)v[1];
-        H(pos, 10) = UH(P(a, 0xC8), 0x34) + *(u16 *)&o[2];
+        ApplyMatrix(PTR_AT(a, 0xC0) + 0x18, v, o);
+        S16_AT(pos, 2) = U16_AT(PTR_AT(a, 0xC8), 0x2C) + *(u16 *)&o[0];
+        S16_AT(pos, 6) = U16_AT(PTR_AT(a, 0xC8), 0x30) + (u16)v[1];
+        S16_AT(pos, 10) = U16_AT(PTR_AT(a, 0xC8), 0x34) + *(u16 *)&o[2];
         f_SpawnTransientEffectAtFixedPosition(8, pos, -0x32);
     }
 }
@@ -3794,94 +3666,94 @@ void func_80110BA0(u8 *a)
 
     switch (a[5]) {
     case 0:
-        H(a, 0x4E) = 0;
-        H(a, 0x50) = 0;
-        H(a, 0x48) = 0;
+        S16_AT(a, 0x4E) = 0;
+        S16_AT(a, 0x50) = 0;
+        S16_AT(a, 0x48) = 0;
         a[5]++;
-        H(t, 0x4E) = U(t, 0x2E) - U(a, 0x2E);
-        H(t, 0x50) = U(t, 0x32) - U(a, 0x32);
-        H(t, 0x52) = U(t, 0x36) - U(a, 0x36);
-        H(a, 0x60) = U(a, 0x2E);
-        H(a, 0x62) = U(a, 0x32);
-        H(a, 0x64) = U(a, 0x36);
+        S16_AT(t, 0x4E) = U16_AT(t, 0x2E) - U16_AT(a, 0x2E);
+        S16_AT(t, 0x50) = U16_AT(t, 0x32) - U16_AT(a, 0x32);
+        S16_AT(t, 0x52) = U16_AT(t, 0x36) - U16_AT(a, 0x36);
+        S16_AT(a, 0x60) = U16_AT(a, 0x2E);
+        S16_AT(a, 0x62) = U16_AT(a, 0x32);
+        S16_AT(a, 0x64) = U16_AT(a, 0x36);
         f_SetTombaAnimationIfChanged(t, 0xEE, 0);
     case 1:
         if (D_800BFA57 >= 3) {
-            H(a, 0x40) = 0x8C;
+            S16_AT(a, 0x40) = 0x8C;
             a[5]++;
         }
-        H(a, 0x50) += 0x40;
-        W(a, 0x30) += rsin(H(a, 0x50)) << 5;
+        S16_AT(a, 0x50) += 0x40;
+        S32_AT(a, 0x30) += rsin(S16_AT(a, 0x50)) << 5;
         break;
     case 2:
-        if (--H(a, 0x40) < 0) {
+        if (--S16_AT(a, 0x40) < 0) {
             a[5]++;
         }
-        H(a, 0x50) += 0x40;
-        W(a, 0x30) += rsin(H(a, 0x50)) << 5;
+        S16_AT(a, 0x50) += 0x40;
+        S32_AT(a, 0x30) += rsin(S16_AT(a, 0x50)) << 5;
         break;
     case 3:
-        H(a, 0x4E) += 8;
-        if (H(a, 0x4E) >= 0x100) {
-            H(a, 0x40) = 0x3C;
+        S16_AT(a, 0x4E) += 8;
+        if (S16_AT(a, 0x4E) >= 0x100) {
+            S16_AT(a, 0x40) = 0x3C;
             a[5]++;
         } else {
-            W(a, 0x30) += rsin(H(a, 0x50)) << 4;
+            S32_AT(a, 0x30) += rsin(S16_AT(a, 0x50)) << 4;
         }
         break;
     case 4:
-        if (--H(a, 0x40) == -1) {
-            H(a, 0x48) = 0x3C00;
+        if (--S16_AT(a, 0x40) == -1) {
+            S16_AT(a, 0x48) = 0x3C00;
             a[5]++;
         } else {
-            MEMBER_AT(s16, a, 0x2E) = U(a, 0x60) + ((rand() & 3) - 2) * 10;
-            H(a, 0x32) = U(a, 0x62) + (g_FrameCounter & 1) * 10;
+            MEMBER_AT(s16, a, 0x2E) = U16_AT(a, 0x60) + ((rand() & 3) - 2) * 10;
+            S16_AT(a, 0x32) = U16_AT(a, 0x62) + (g_FrameCounter & 1) * 10;
         }
         break;
     case 5:
         if (D_800BFA55 == 1) {
-            H(a, 0x40) = 0x64;
+            S16_AT(a, 0x40) = 0x64;
             a[5]++;
         }
-        MEMBER_AT(s32, a, 0x2C) -= H(a, 0x48) << 8;
-        H(a, 0x32) = U(a, 0x62) + (g_FrameCounter & 1) * 10;
+        MEMBER_AT(s32, a, 0x2C) -= S16_AT(a, 0x48) << 8;
+        S16_AT(a, 0x32) = U16_AT(a, 0x62) + (g_FrameCounter & 1) * 10;
         break;
     case 6:
-        if (--H(a, 0x40) == -1) {
-            H(a, 0x4A) = -0x3000;
+        if (--S16_AT(a, 0x40) == -1) {
+            S16_AT(a, 0x4A) = -0x3000;
             a[5]++;
         } else {
-            MEMBER_AT(s32, a, 0x2C) -= H(a, 0x48) << 8;
-            H(a, 0x32) = U(a, 0x62) + (g_FrameCounter & 1) * 10;
+            MEMBER_AT(s32, a, 0x2C) -= S16_AT(a, 0x48) << 8;
+            S16_AT(a, 0x32) = U16_AT(a, 0x62) + (g_FrameCounter & 1) * 10;
         }
         break;
     case 7:
-        H(a, 0x58) += 0x80;
-        H(a, 0x56) += 0x20;
-        if (H(a, 0x58) > 0x500) {
-            H(a, 0x58) = 0x500;
+        S16_AT(a, 0x58) += 0x80;
+        S16_AT(a, 0x56) += 0x20;
+        if (S16_AT(a, 0x58) > 0x500) {
+            S16_AT(a, 0x58) = 0x500;
         }
-        H(a, 0x4A) += 0x200;
-        if (H(a, 0x4A) > 0x1000) {
+        S16_AT(a, 0x4A) += 0x200;
+        if (S16_AT(a, 0x4A) > 0x1000) {
             a[5] = 0;
             a[0x5E] = 1;
             D_800BF841 = 1;
         }
-        W(a, 0x30) += H(a, 0x4A) << 8;
-        H(a, 0x36) -= 0xF;
+        S32_AT(a, 0x30) += S16_AT(a, 0x4A) << 8;
+        S16_AT(a, 0x36) -= 0xF;
         break;
     }
-    H(W(a, 0xC4), 8) += U(a, 0x4E);
-    H(W(a, 0xC8), 8) += U(a, 0x4E);
-    if (H(a, 0x58) <= 0x200) {
-        g_ScratchVectorA.vx = U(t, 0x4E);
-        g_ScratchVectorA.vy = U(t, 0x50);
-        g_ScratchVectorA.vz = U(t, 0x52);
+    S16_AT(S32_AT(a, 0xC4), 8) += U16_AT(a, 0x4E);
+    S16_AT(S32_AT(a, 0xC8), 8) += U16_AT(a, 0x4E);
+    if (S16_AT(a, 0x58) <= 0x200) {
+        g_ScratchVectorA.vx = U16_AT(t, 0x4E);
+        g_ScratchVectorA.vy = U16_AT(t, 0x50);
+        g_ScratchVectorA.vz = U16_AT(t, 0x52);
         ApplyMatrix(D_1F800248 + 0x98, &g_ScratchVectorA, &g_ScratchVectorOut);
         p = D_1F800248;
-        M(t, 0x2E) = U(p, 0x2E) + g_ScratchVectorOut.vx;
-        M(t, 0x32) = U(p, 0x32) + g_ScratchVectorOut.vy;
-        M(t, 0x36) = U(p, 0x36) + g_ScratchVectorOut.vz;
+        M(t, 0x2E) = U16_AT(p, 0x2E) + g_ScratchVectorOut.vx;
+        M(t, 0x32) = U16_AT(p, 0x32) + g_ScratchVectorOut.vy;
+        M(t, 0x36) = U16_AT(p, 0x36) + g_ScratchVectorOut.vz;
         g_TombaX_s8Array = M(t, 0x2E);
         g_TombaY_s16 = M(t, 0x32);
         g_TombaZ_s8Array = M(t, 0x36);
@@ -3890,21 +3762,21 @@ void func_80110BA0(u8 *a)
         case 0:
             a[6]++;
             f_SetTombaAnimationIfChanged(t, 0x40, 0);
-            H(a, 0x4A) = -0x3000;
-            H(a, 0x50) = 0x200;
+            S16_AT(a, 0x4A) = -0x3000;
+            S16_AT(a, 0x50) = 0x200;
             break;
         case 1:
-            W(t, 0x30) += H(a, 0x4A) << 8;
-            H(t, 0x36) += 0xA;
-            H(a, 0x4A) += H(a, 0x50);
-            if (H(a, 0x4A) > 0x4000) {
+            S32_AT(t, 0x30) += S16_AT(a, 0x4A) << 8;
+            S16_AT(t, 0x36) += 0xA;
+            S16_AT(a, 0x4A) += S16_AT(a, 0x50);
+            if (S16_AT(a, 0x4A) > 0x4000) {
                 a[6]++;
             }
             break;
         }
-        g_TombaX_s8Array = H(t, 0x2E);
-        g_TombaY_s16 = H(t, 0x32);
-        g_TombaZ_s8Array = H(t, 0x36);
+        g_TombaX_s8Array = S16_AT(t, 0x2E);
+        g_TombaY_s16 = S16_AT(t, 0x32);
+        g_TombaZ_s8Array = S16_AT(t, 0x36);
     }
 }
 
@@ -3926,18 +3798,18 @@ void func_80111094(u8 *a)
             func_80110BA0(a);
             f_UpdateActorUnscaledModelTransforms(a);
             func_80110A44(a);
-            if (H(a, 0x48) != 0 && !(g_FrameCounter & 7)) {
+            if (S16_AT(a, 0x48) != 0 && !(g_FrameCounter & 7)) {
                 id = 0xD;
-                if (H(a, 0x58) > 0) {
+                if (S16_AT(a, 0x58) > 0) {
                     id = 0xE;
                 }
                 g_ScratchVectorA_s16Array[0] = 100;
                 g_ScratchVectorA_s16Array[1] = -0x104;
                 g_ScratchVectorA_s16Array[2] = 0x1CA;
-                ApplyMatrix(P(a, 0xC0) + 0x18, g_ScratchVectorA_s16Array, g_ScratchVectorOut_s32Array);
-                H(pos, 2) = UH(P(a, 0xC0), 0x2C) + *(u16 *)&g_ScratchVectorOut_s32Array[0];
-                H(pos, 6) = UH(P(a, 0xC0), 0x30) + *(u16 *)&g_ScratchVectorOut_s32Array[1];
-                H(pos, 10) = UH(P(a, 0xC0), 0x34) + *(u16 *)&g_ScratchVectorOut_s32Array[2];
+                ApplyMatrix(PTR_AT(a, 0xC0) + 0x18, g_ScratchVectorA_s16Array, g_ScratchVectorOut_s32Array);
+                S16_AT(pos, 2) = U16_AT(PTR_AT(a, 0xC0), 0x2C) + *(u16 *)&g_ScratchVectorOut_s32Array[0];
+                S16_AT(pos, 6) = U16_AT(PTR_AT(a, 0xC0), 0x30) + *(u16 *)&g_ScratchVectorOut_s32Array[1];
+                S16_AT(pos, 10) = U16_AT(PTR_AT(a, 0xC0), 0x34) + *(u16 *)&g_ScratchVectorOut_s32Array[2];
                 f_SpawnTransientEffectAtFixedPosition(id, pos, -0x32);
             }
             a[1] = 1;
@@ -3946,10 +3818,10 @@ void func_80111094(u8 *a)
             switch (a[5]) {
             case 0:
                 a[5] = 1;
-                H(a, 0x40) = 0x78;
+                S16_AT(a, 0x40) = 0x78;
                 break;
             case 1:
-                if (--H(a, 0x40) == -1) {
+                if (--S16_AT(a, 0x40) == -1) {
                     a[5]++;
                     g_SceneState[7] = 2;
                     g_SceneState[0x31] = 8;
@@ -4073,18 +3945,18 @@ void func_801115A4(u8 *a)
 
     switch (a[5]) {
     case 0:
-        H(a, 0x4A) = -0x3000;
-        H(a, 0x50) = 0x280;
-        H(a, 0x40) = 0x20;
-        H(a, 0x60) = 0x40;
+        S16_AT(a, 0x4A) = -0x3000;
+        S16_AT(a, 0x50) = 0x280;
+        S16_AT(a, 0x40) = 0x20;
+        S16_AT(a, 0x60) = 0x40;
         a[5] = 1;
-        H(a, 0x62) = -0x10;
-        H(a, 0x64) = 0;
+        S16_AT(a, 0x62) = -0x10;
+        S16_AT(a, 0x64) = 0;
     case 1:
-        H(a, 0x36) -= 5;
-        W(a, 0x30) += H(a, 0x4A) << 8;
-        H(a, 0x4A) += H(a, 0x50);
-        if (--H(a, 0x40) == -1) {
+        S16_AT(a, 0x36) -= 5;
+        S32_AT(a, 0x30) += S16_AT(a, 0x4A) << 8;
+        S16_AT(a, 0x4A) += S16_AT(a, 0x50);
+        if (--S16_AT(a, 0x40) == -1) {
             a[5]++;
             D_800BFA58_u8 = 3;
         }
@@ -4096,9 +3968,9 @@ void func_801115A4(u8 *a)
             break;
         }
         ApplyMatrix(o + 0x98, a + 0x60, &g_ScratchVectorOut);
-        H(a, 0x2E) = U(W(o, 0xDC), 0x2C) + g_ScratchVectorOut.vx;
-        H(a, 0x32) = U(W(o, 0xDC), 0x30);
-        H(a, 0x36) = U(W(o, 0xDC), 0x34) + g_ScratchVectorOut.vz;
+        S16_AT(a, 0x2E) = U16_AT(S32_AT(o, 0xDC), 0x2C) + g_ScratchVectorOut.vx;
+        S16_AT(a, 0x32) = U16_AT(S32_AT(o, 0xDC), 0x30);
+        S16_AT(a, 0x36) = U16_AT(S32_AT(o, 0xDC), 0x34) + g_ScratchVectorOut.vz;
         break;
     }
     a[1] = 1;
@@ -4212,7 +4084,7 @@ static inline void inl_80112130(u8 *a)
 }
 /* func_80111C28, inlined */
 static inline void inl_80111C28(void *arg0) {
-    M2C_FIELD(arg0, s8 *, 1) = 1;
+    S8_AT(arg0, 1) = 1;
 }
 /* func_80111C34, inlined */
 static inline void inl_80111C34(u8 *a)
@@ -4237,7 +4109,7 @@ static inline void inl_80111C34(u8 *a)
 }
 /* func_80111DE4, inlined */
 static inline void inl_80111DE4(void *arg0) {
-    M2C_FIELD(arg0, s8 *, 1) = 1;
+    S8_AT(arg0, 1) = 1;
 }
 /* func_8011208C, inlined */
 static inline void inl_8011208C(u8 *a)
@@ -4327,7 +4199,7 @@ void func_80111BF4(void *a)
 }
 
 void func_80111C28(void *arg0) {
-    M2C_FIELD(arg0, s8 *, 1) = 1;
+    S8_AT(arg0, 1) = 1;
 }
 
 void func_80111C34(u8 *a)
@@ -4372,7 +4244,7 @@ void func_80111DB0(void *a)
 }
 
 void func_80111DE4(void *arg0) {
-    M2C_FIELD(arg0, s8 *, 1) = 1;
+    S8_AT(arg0, 1) = 1;
 }
 
 void func_80111DF0(u8 *a)
@@ -4496,7 +4368,7 @@ void func_80112130(u8 *a)
 }
 
 void func_80112180(void *arg0) {
-    M2C_FIELD(arg0, s8 *, 1) = 1;
+    S8_AT(arg0, 1) = 1;
 }
 
 /* Spawns one scripted ending presentation actor at a time, waits for retirement, and advances
@@ -4540,8 +4412,6 @@ extern void (*D_8009D52C[])(u8 *);
 extern void (*D_800A4AF8[])(void);
 extern void (*D_800A4B50[])(void);
 extern void (*D_800A4AA0[])(u8 *);
-#define S16(p, o) (*(s16 *)((u8 *)(p) + (o)))
-#define U16(p, o) (*(u16 *)((u8 *)(p) + (o)))
 s32 func_801122B4(u8 *a)
 {
     u8 *g = g_Tomba_u8Array;
@@ -4553,57 +4423,57 @@ s32 func_801122B4(u8 *a)
     s32 vol;
 
     o = *(u8 **)(a + 0x6C);
-    k = U16(o, 0xA);
+    k = U16_AT(o, 0xA);
     switch (a[0x78]) {
     case 0:
         g[5] = 0x21;
         g[6] = 0;
-        n = S16(a, 0x64) >> 8;
+        n = S16_AT(a, 0x64) >> 8;
         if (n == 0) {
             n = 10;
         }
-        S16(a, 0x48) = U16(a, 0x74) - U16(g, 0x2E);
-        S16(a, 0x4C) = U16(a, 0x76) - U16(g, 0x36);
-        S16(a, 0x64) = (s16)SquareRoot0(S16(a, 0x4C) * S16(a, 0x4C) + S16(a, 0x48) * S16(a, 0x48)) / n;
-        if (S16(a, 0x64) == 0) {
-            S16(a, 0x64) = 1;
+        S16_AT(a, 0x48) = U16_AT(a, 0x74) - U16_AT(g, 0x2E);
+        S16_AT(a, 0x4C) = U16_AT(a, 0x76) - U16_AT(g, 0x36);
+        S16_AT(a, 0x64) = (s16)SquareRoot0(S16_AT(a, 0x4C) * S16_AT(a, 0x4C) + S16_AT(a, 0x48) * S16_AT(a, 0x48)) / n;
+        if (S16_AT(a, 0x64) == 0) {
+            S16_AT(a, 0x64) = 1;
         }
-        S16(a, 0x64) = 0x1000 / S16(a, 0x64);
-        S16(a, 0x44) = 0x1000;
+        S16_AT(a, 0x64) = 0x1000 / S16_AT(a, 0x64);
+        S16_AT(a, 0x44) = 0x1000;
         n = k;
         if (n == -1) {
-            S16(g, 0x56) = ratan2(-S16(a, 0x4C), S16(a, 0x48)) & 0xFFF;
+            S16_AT(g, 0x56) = ratan2(-S16_AT(a, 0x4C), S16_AT(a, 0x48)) & 0xFFF;
         } else if (n == 0) {
             a[0x78] = 2;
             return 0;
         }
-        S16(a, 0x66) = ratan2(-S16(a, 0x4C), S16(a, 0x48)) & 0xFFF;
+        S16_AT(a, 0x66) = ratan2(-S16_AT(a, 0x4C), S16_AT(a, 0x48)) & 0xFFF;
         a[0x78]++;
     case 1:
-        if (f_StepActorYawTowardAngle(g, S16(a, 0x66), 0x100) != 0) {
+        if (f_StepActorYawTowardAngle(g, S16_AT(a, 0x66), 0x100) != 0) {
             a[0x78]++;
         }
         if ((s16)k == 1) {
             return 0;
         }
     case 2:
-        f_SetTombaAnimationIfChanged(g, U16(a, 0x72) & 0xFFF, 4);
-        S16(a, 0x44) -= U16(a, 0x64);
-        if (S16(a, 0x44) <= 0) {
-            S16(a, 0x44) = 0;
+        f_SetTombaAnimationIfChanged(g, U16_AT(a, 0x72) & 0xFFF, 4);
+        S16_AT(a, 0x44) -= U16_AT(a, 0x64);
+        if (S16_AT(a, 0x44) <= 0) {
+            S16_AT(a, 0x44) = 0;
         }
-        S16(g, 0x2E) = U16(o, 4) - S16(a, 0x44) * S16(a, 0x48) / 0x1000;
-        S16(g, 0x36) = U16(o, 6) - S16(a, 0x44) * S16(a, 0x4C) / 0x1000;
-        if (S16(a, 0x44) == 0) {
-            if (!(S16(a, 0x72) & 0x8000)) {
+        S16_AT(g, 0x2E) = U16_AT(o, 4) - S16_AT(a, 0x44) * S16_AT(a, 0x48) / 0x1000;
+        S16_AT(g, 0x36) = U16_AT(o, 6) - S16_AT(a, 0x44) * S16_AT(a, 0x4C) / 0x1000;
+        if (S16_AT(a, 0x44) == 0) {
+            if (!(S16_AT(a, 0x72) & 0x8000)) {
                 f_SetTombaAnimation(g, 2, 4);
             }
             return 1;
         }
-        h = S16(a, 0x68);
+        h = S16_AT(a, 0x68);
         if (h != 0) {
-            snd = S16(a, 0x6A);
-            vol = (S16(a, 0x6A) & 0xFF00) >> 8;
+            snd = S16_AT(a, 0x6A);
+            vol = (S16_AT(a, 0x6A) & 0xFF00) >> 8;
             if (h & 0x3F) {
                 if (!(g_FrameCounter & h)) {
                     f_PlaySoundEffect(snd, 0, (s8)vol);
@@ -4611,11 +4481,11 @@ s32 func_801122B4(u8 *a)
             } else if (h & 0x80) {
                 if ((*(u8 **)(g + 0x38))[4] != 0) {
                     if (!(h & 0x40)) {
-                        S16(a, 0x68) = h | 0x40;
+                        S16_AT(a, 0x68) = h | 0x40;
                         f_PlaySoundEffect(snd, 0, (s8)vol);
                     }
                 } else {
-                    S16(a, 0x68) = h & 0xFFBF;
+                    S16_AT(a, 0x68) = h & 0xFFBF;
                 }
             }
         }

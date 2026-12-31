@@ -6,15 +6,14 @@
 typedef struct { s16 x, y, w, h; } ClutRect;
 
 extern u8 D_1F800246_u8;
-#define H(p, o) (*(s16 *)((u8 *)(p) + (o)))
 
 void func_80109314(u8 *a, u8 *b)
 {
     s16 dx, dz;
     if (a[0] == 4 && a[0x2B] == 0) {
-        if (f_TestWrappedAngleSide(H(a, 0x56), (s16)f_CalculateYawFromPositionToPoint(a + 0x2C, H(b, 0x2E), H(b, 0x36)), 0) != 0) {
-            dx = H(a, 0x2E) - H(b, 0x2E);
-            dz = H(a, 0x36) - H(b, 0x36);
+        if (f_TestWrappedAngleSide(S16_AT(a, 0x56), (s16)f_CalculateYawFromPositionToPoint(a + 0x2C, S16_AT(b, 0x2E), S16_AT(b, 0x36)), 0) != 0) {
+            dx = S16_AT(a, 0x2E) - S16_AT(b, 0x2E);
+            dz = S16_AT(a, 0x36) - S16_AT(b, 0x36);
             if (SquareRoot0(dx * dx + dz * dz) > 0x100) {
                 a[0x2B] = 1;
                 D_1F800246_u8 = 0;
@@ -33,7 +32,6 @@ void func_80109314(u8 *a, u8 *b)
 }
 
 extern s32 g_ContactAngle;
-#define U(p, o) (*(u16 *)((u8 *)(p) + (o)))
 typedef struct { u8 pad[0x2E]; u16 x; u8 pad2[6]; u16 z; } ArenaXZ;
 void func_8010944C(u8 *a, u8 *b)
 {
@@ -42,7 +40,7 @@ void func_8010944C(u8 *a, u8 *b)
     if (r < 0) {
         return;
     }
-    b[0x5F] = f_TestWrappedAngleSide((s16)(*(u16 *)&g_ContactAngle + 0x800), H(b, 0x60), 1) + 2;
+    b[0x5F] = f_TestWrappedAngleSide((s16)(*(u16 *)&g_ContactAngle + 0x800), S16_AT(b, 0x60), 1) + 2;
     s = a[0x144];
     switch (s) {
     case 1:
@@ -53,13 +51,13 @@ void func_8010944C(u8 *a, u8 *b)
         break;
     case 2:
         if (b[0] & 0xA) {
-            if (U(a, 0x17E) & 0x200) {
+            if (U16_AT(a, 0x17E) & 0x200) {
                 return;
             }
-            x = (rcos(g_ContactAngle) * (H(a, 0x80) + H(b, 0x80))) >> 12;
-            y = (rsin(g_ContactAngle) * (H(a, 0x80) + H(b, 0x80))) >> 12;
-            U(b, 0x2E) = U(a, 0x2E) - x;
-            U(b, 0x36) = U(a, 0x36) + y;
+            x = (rcos(g_ContactAngle) * (S16_AT(a, 0x80) + S16_AT(b, 0x80))) >> 12;
+            y = (rsin(g_ContactAngle) * (S16_AT(a, 0x80) + S16_AT(b, 0x80))) >> 12;
+            U16_AT(b, 0x2E) = U16_AT(a, 0x2E) - x;
+            U16_AT(b, 0x36) = U16_AT(a, 0x36) + y;
             return;
         }
         z = g_ContactAngle;
@@ -70,57 +68,55 @@ void func_8010944C(u8 *a, u8 *b)
         b[0x2B] = (z + 0x800) >> 4;
         return;
     }
-    if (U(a, 0x17E) & 0x200) {
+    if (U16_AT(a, 0x17E) & 0x200) {
         return;
     }
-    t = (rcos(g_ContactAngle) * (H(a, 0x80) + H(b, 0x80))) >> 12;
-    u = (rsin(g_ContactAngle) * (H(a, 0x80) + H(b, 0x80))) >> 12;
-    ((ArenaXZ *)b)->x = U(a, 0x2E) - t;
-    ((ArenaXZ *)b)->z = U(a, 0x36) + u;
+    t = (rcos(g_ContactAngle) * (S16_AT(a, 0x80) + S16_AT(b, 0x80))) >> 12;
+    u = (rsin(g_ContactAngle) * (S16_AT(a, 0x80) + S16_AT(b, 0x80))) >> 12;
+    ((ArenaXZ *)b)->x = U16_AT(a, 0x2E) - t;
+    ((ArenaXZ *)b)->z = U16_AT(a, 0x36) + u;
     a[0x2B] = g_ContactAngle >> 4;
     f_TryApplyTombaActorDamage(a, b, 1, 0);
 }
 
 extern u8 D_1F800253;
-#define F16(p, o) M2C_FIELD(p, s16 *, o)
-#define FU16(p, o) M2C_FIELD(p, u16 *, o)
 s32 func_80109688(u8 *a, u8 *b) {
     s16 dx, dz, dy, d;
     u16 h, r, bh, ah;
     s32 y;
 
-    dx = F16(a, 0x2E) - F16(b, 0x2E);
-    dz = F16(a, 0x36) - F16(b, 0x36);
+    dx = S16_AT(a, 0x2E) - S16_AT(b, 0x2E);
+    dz = S16_AT(a, 0x36) - S16_AT(b, 0x36);
     r = SquareRoot0(dx * dx + dz * dz);
-    if (F16(a, 0x80) + F16(b, 0x80) < r) {
+    if (S16_AT(a, 0x80) + S16_AT(b, 0x80) < r) {
         return -1;
     }
     {
-        dy = FU16(a, 0x32) - FU16(b, 0x32);
-        bh = FU16(b, 0x84); ah = FU16(a, 0x84); h = bh + ah;
-        if ((u16)(dy + h) > F16(a, 0x86) + F16(b, 0x86)) {
+        dy = U16_AT(a, 0x32) - U16_AT(b, 0x32);
+        bh = U16_AT(b, 0x84); ah = U16_AT(a, 0x84); h = bh + ah;
+        if ((u16)(dy + h) > S16_AT(a, 0x86) + S16_AT(b, 0x86)) {
         fail:
             return -1;
         }
         if (dy < 0) {
             d = -h;
         } else {
-            d = (F16(b, 0x86) - bh) + (F16(a, 0x86) - ah);
+            d = (S16_AT(b, 0x86) - bh) + (S16_AT(a, 0x86) - ah);
         }
         if (d <= 0) {
             if (a[0x145] & 1) {
                 goto fail;
             }
             b[0x29] = 1;
-            M2C_FIELD(a, s32 *, 0x30) = (F16(b, 0x32) + d) << 16;
+            S32_AT(a, 0x30) = (S16_AT(b, 0x32) + d) << 16;
             f_ApplyTombaSupportedContactState(a);
             return 2;
         }
-        y = F16(b, 0x32) + d;
+        y = S16_AT(b, 0x32) + d;
         D_1F800253 = 4;
-        M2C_FIELD(a, s32 *, 0x30) = y << 16;
-        if (a[0x145] == 1 && F16(a, 0x4A) < 0) {
-            F16(a, 0x4A) = 0;
+        S32_AT(a, 0x30) = y << 16;
+        if (a[0x145] == 1 && S16_AT(a, 0x4A) < 0) {
+            S16_AT(a, 0x4A) = 0;
         }
         return 3;
     }
@@ -133,15 +129,15 @@ s32 func_801097FC(u8 *a, u8 *b, u8 *c) {
     u16 r;
     s32 ang, s, t, k, y;
 
-    dx = FU16(a, 0x2E) - FU16(c, 0x2C);
-    dz = FU16(a, 0x36) - FU16(c, 0x34);
+    dx = U16_AT(a, 0x2E) - U16_AT(c, 0x2C);
+    dz = U16_AT(a, 0x36) - U16_AT(c, 0x34);
     r = SquareRoot0(dx * dx + dz * dz);
-    if (r > F16(a, 0x80) + F16(b, 0x80)) {
+    if (r > S16_AT(a, 0x80) + S16_AT(b, 0x80)) {
         return -1;
     }
-    dy = FU16(a, 0x32) - FU16(c, 0x30);
-    bh = FU16(b, 0x84); ah = FU16(a, 0x84); h = bh + ah;
-    if ((u16)(dy + h) > F16(a, 0x86) + F16(b, 0x86)) {
+    dy = U16_AT(a, 0x32) - U16_AT(c, 0x30);
+    bh = U16_AT(b, 0x84); ah = U16_AT(a, 0x84); h = bh + ah;
+    if ((u16)(dy + h) > S16_AT(a, 0x86) + S16_AT(b, 0x86)) {
     fail:
         return -1;
     }
@@ -150,20 +146,20 @@ s32 func_801097FC(u8 *a, u8 *b, u8 *c) {
         e = h;
         f = -h;
     } else {
-        f = e = (FU16(b, 0x86) - bh) + (FU16(a, 0x86) - ah);
+        f = e = (U16_AT(b, 0x86) - bh) + (U16_AT(a, 0x86) - ah);
     }
     ang = ratan2(-dz, dx);
-    s = F16(a, 0x80) + F16(b, 0x80) - (s16)r;
+    s = S16_AT(a, 0x80) + S16_AT(b, 0x80) - (s16)r;
     k = e - dy;
     g_ContactAngle = ang;
     if (s < k) {
         if (!(a[0] & 4)) {
-                        e = (rcos(ang) * (F16(a, 0x80) + F16(b, 0x80))) >> 12;
-                        t = rsin(g_ContactAngle) * (F16(a, 0x80) + F16(b, 0x80));
-                        F16(a, 0x2E) = FU16(c, 0x2C) + e;
-            F16(a, 0x36) = FU16(c, 0x34) - (t >> 12);
+                        e = (rcos(ang) * (S16_AT(a, 0x80) + S16_AT(b, 0x80))) >> 12;
+                        t = rsin(g_ContactAngle) * (S16_AT(a, 0x80) + S16_AT(b, 0x80));
+                        S16_AT(a, 0x2E) = U16_AT(c, 0x2C) + e;
+            S16_AT(a, 0x36) = U16_AT(c, 0x34) - (t >> 12);
         }
-        a[0x5F] = f_TestWrappedAngleSide((s16)g_ContactAngle, F16(a, 0x140), 1) + 2;
+        a[0x5F] = f_TestWrappedAngleSide((s16)g_ContactAngle, S16_AT(a, 0x140), 1) + 2;
         if (k >= 0x92) {
             a[0x60] = 1;
         }
@@ -174,16 +170,16 @@ s32 func_801097FC(u8 *a, u8 *b, u8 *c) {
             goto fail;
         }
         b[0x29] = 1;
-        M2C_FIELD(a, s32 *, 0x30) = (F16(c, 0x30) + f) << 16;
+        S32_AT(a, 0x30) = (S16_AT(c, 0x30) + f) << 16;
         f_ApplyTombaSupportedContactState(a);
         return 2;
     }
     if (D_1F800098 == 0) {
-        y = F16(c, 0x30) + f;
+        y = S16_AT(c, 0x30) + f;
         D_1F800253 = 4;
-        M2C_FIELD(a, s32 *, 0x30) = y << 16;
-        if (a[0x145] == 1 && F16(a, 0x4A) < 0) {
-            F16(a, 0x4A) = 0;
+        S32_AT(a, 0x30) = y << 16;
+        if (a[0x145] == 1 && S16_AT(a, 0x4A) < 0) {
+            S16_AT(a, 0x4A) = 0;
         }
     }
     return 3;
@@ -241,7 +237,6 @@ void func_80109AE0(u8 *a)
     f_ApplyTombaStatusCommand(a, 1);
 }
 
-#define W(p, o) (*(s32 *)((u8 *)(p) + (o)))
 extern s32 rsin();
 extern s32 ratan2();
 extern s32 rcos();
@@ -254,22 +249,22 @@ void func_80109C00(u8 *a, u8 *b, u8 *c)
     s32 m;
     s32 y;
 
-    dx = U(a, 0x2E) - U(c, 0x2C);
-    dz = U(a, 0x36) - U(c, 0x34);
+    dx = U16_AT(a, 0x2E) - U16_AT(c, 0x2C);
+    dz = U16_AT(a, 0x36) - U16_AT(c, 0x34);
     r = SquareRoot0(dx * dx + dz * dz);
-    if (r > H(a, 0x80) + H(b, 0x80)) {
+    if (r > S16_AT(a, 0x80) + S16_AT(b, 0x80)) {
         return;
     }
     if (a[5] == 0xF) {
         m = 0;
-    } else if (H(a, 0x17E) >= 0) {
+    } else if (S16_AT(a, 0x17E) >= 0) {
         m = 0x48;
     } else {
         m = 0x24;
     }
-    dy = U(a, 0x32) - U(c, 0x30);
-    bh = U(b, 0x84); ah = U(a, 0x84); h = bh + (ah - m);
-    if ((u16)(dy + h) > H(a, 0x86) - m * 2 + H(b, 0x86)) {
+    dy = U16_AT(a, 0x32) - U16_AT(c, 0x30);
+    bh = U16_AT(b, 0x84); ah = U16_AT(a, 0x84); h = bh + (ah - m);
+    if ((u16)(dy + h) > S16_AT(a, 0x86) - m * 2 + S16_AT(b, 0x86)) {
         return;
     }
     if (dy < 0) {
@@ -277,16 +272,16 @@ void func_80109C00(u8 *a, u8 *b, u8 *c)
         e = h;
         f = -h;
     } else {
-        f = e = (U(b, 0x86) - bh) + (U(a, 0x86) - ah) - m;
+        f = e = (U16_AT(b, 0x86) - bh) + (U16_AT(a, 0x86) - ah) - m;
     }
     ang = ratan2(-dz, dx);
-    s = H(b, 0x80) + H(a, 0x80) - (s16)r;
+    s = S16_AT(b, 0x80) + S16_AT(a, 0x80) - (s16)r;
     k = e - dy;
     if (s < k) {
-        e = (rcos((s16)ang) * (H(a, 0x80) + H(b, 0x80))) >> 12;
-        t = rsin((s16)ang) * (H(a, 0x80) + H(b, 0x80));
-        H(a, 0x2E) = U(c, 0x2C) + e;
-        H(a, 0x36) = U(c, 0x34) - (t >> 12);
+        e = (rcos((s16)ang) * (S16_AT(a, 0x80) + S16_AT(b, 0x80))) >> 12;
+        t = rsin((s16)ang) * (S16_AT(a, 0x80) + S16_AT(b, 0x80));
+        S16_AT(a, 0x2E) = U16_AT(c, 0x2C) + e;
+        S16_AT(a, 0x36) = U16_AT(c, 0x34) - (t >> 12);
         return;
     }
     if (f <= 0) {
@@ -295,21 +290,21 @@ void func_80109C00(u8 *a, u8 *b, u8 *c)
         }
         f_ApplyTombaSupportedContactState(a);
         if (a[0x78] == 0) {
-            if (f_TestWrappedAngleSide((s16)ang, H(b, 0x56), 0) != 0) {
+            if (f_TestWrappedAngleSide((s16)ang, S16_AT(b, 0x56), 0) != 0) {
                 a[0x16A] = 3;
             } else {
                 a[0x16A] = 2;
             }
             f_SelectTombaContactAnimation6AOr6C(a, 0, 0);
         }
-        W(a, 0x30) = (W(c, 0x30) + f - m) << 16;
+        S32_AT(a, 0x30) = (S32_AT(c, 0x30) + f - m) << 16;
         return;
     }
-    y = W(c, 0x30) + f;
+    y = S32_AT(c, 0x30) + f;
     D_1F800253 = 4;
-    W(a, 0x30) = y << 16;
-    if (a[0x145] == 1 && H(a, 0x4A) < 0) {
-        H(a, 0x4A) = 0;
+    S32_AT(a, 0x30) = y << 16;
+    if (a[0x145] == 1 && S16_AT(a, 0x4A) < 0) {
+        S16_AT(a, 0x4A) = 0;
     }
 }
 
@@ -642,18 +637,18 @@ extern u16 g_ButtonsHeld;
 extern s16 g_ForwardButton;
 extern s16 g_BackwardButton;
 void func_8010AA94(u8 *a, u8 *b) {
-    if (++H(a, 0x42) >= 6) {
+    if (++S16_AT(a, 0x42) >= 6) {
         if ((g_ButtonsHeld & g_ForwardButton) && a[0x147] == 0) {
             a[7] = 0;
-            H(a, 0x154) = 0;
-            H(a, 0x42) = 0;
+            S16_AT(a, 0x154) = 0;
+            S16_AT(a, 0x42) = 0;
             a[0] |= 4;
             f_SetTombaAnimationIfChanged(a, 0x37, 0);
             return;
         } else if ((g_ButtonsHeld & g_BackwardButton) && a[0x147] == 1) {
             a[7] = 0;
-            H(a, 0x154) = 0;
-            H(a, 0x42) = 0;
+            S16_AT(a, 0x154) = 0;
+            S16_AT(a, 0x42) = 0;
             a[0] |= 4;
             f_SetTombaAnimationIfChanged(a, 0x37, 0);
             return;
@@ -674,7 +669,7 @@ void func_8010AA94(u8 *a, u8 *b) {
         f_SetTombaAnimationIfChanged(a, 0x3D, 0);
         f_UpdateTombaClingVerticalMotion(a, b, 1);
     } else {
-        if (H(a, 0x42) >= 0x97) {
+        if (S16_AT(a, 0x42) >= 0x97) {
             D_800BF840 = 0x48;
         }
         f_UpdateTombaClingVerticalMotion(a, b, 3);
@@ -700,13 +695,13 @@ s32 func_8010AC84(u8 *a, u8 *b, s32 skip) {
             break;
         case 2:
             a[0x5E] = 0;
-            H(a, 0x42) = 0;
+            S16_AT(a, 0x42) = 0;
             f_SetTombaAnimationIfChanged(a, 0x29, 4);
-            H(a, 0x40) = 0x5A;
+            S16_AT(a, 0x40) = 0x5A;
             a[7]++;
         case 3:
-            if (--H(a, 0x40) == 0) {
-                H(a, 0x40) = 0x5A;
+            if (--S16_AT(a, 0x40) == 0) {
+                S16_AT(a, 0x40) = 0x5A;
                 a[7]++;
                 if (!(rand() & 1)) {
                     f_SetTombaAnimationIfChanged(a, 0x28, 0);
@@ -718,11 +713,11 @@ s32 func_8010AC84(u8 *a, u8 *b, s32 skip) {
             f_AdvanceActorSkeletalAnimation(a);
             break;
         case 4:
-            if (--H(a, 0x40) == 0) {
+            if (--S16_AT(a, 0x40) == 0) {
                 a[7]--;
-                H(a, 0x40) = ((rand() & 3) + 3) * 30;
-                if (H(a, 0x42) < 8) {
-                    H(a, 0x42) = 8;
+                S16_AT(a, 0x40) = ((rand() & 3) + 3) * 30;
+                if (S16_AT(a, 0x42) < 8) {
+                    S16_AT(a, 0x42) = 8;
                 }
                 f_SetTombaAnimationIfChanged(a, 0x29, 4);
             }
@@ -745,9 +740,9 @@ s32 func_8010AC84(u8 *a, u8 *b, s32 skip) {
                 f_UpdateTombaClingVerticalMotion(a, b, 1);
             } else {
                 a[7] = 3;
-                H(a, 0x42) = 8;
+                S16_AT(a, 0x42) = 8;
                 f_SetTombaAnimationIfChanged(a, 0x29, 4);
-                H(a, 0x40) = 0x5A;
+                S16_AT(a, 0x40) = 0x5A;
                 f_UpdateTombaClingVerticalMotion(a, b, 3);
             }
             break;
@@ -755,14 +750,14 @@ s32 func_8010AC84(u8 *a, u8 *b, s32 skip) {
             if (g_ButtonsHeld & 0xF0) {
                 if ((g_ButtonsHeld & g_ForwardButton) && a[0x147] == 0) {
                     a[7] = 0;
-                    H(a, 0x154) = 0;
-                    H(a, 0x42) = 0;
+                    S16_AT(a, 0x154) = 0;
+                    S16_AT(a, 0x42) = 0;
                     a[0] |= 4;
                     f_SetTombaAnimationIfChanged(a, 0x37, 0);
                 } else if ((g_ButtonsHeld & g_BackwardButton) && a[0x147] == 1) {
                     a[7] = 0;
-                    H(a, 0x154) = 0;
-                    H(a, 0x42) = 0;
+                    S16_AT(a, 0x154) = 0;
+                    S16_AT(a, 0x42) = 0;
                     a[0] |= 4;
                     f_SetTombaAnimationIfChanged(a, 0x37, 0);
                 } else if (g_ButtonsHeld & 0x10) {
@@ -778,8 +773,8 @@ s32 func_8010AC84(u8 *a, u8 *b, s32 skip) {
                     f_UpdateTombaClingVerticalMotion(a, b, 3);
                 }
             } else {
-                H(a, 0x40) = 0x5A;
-                H(a, 0x42) = 8;
+                S16_AT(a, 0x40) = 0x5A;
+                S16_AT(a, 0x42) = 8;
                 a[7] = 3;
                 f_SetTombaAnimationIfChanged(a, 0xA9, 0);
                 f_UpdateTombaClingVerticalMotion(a, b, 3);
@@ -791,13 +786,13 @@ s32 func_8010AC84(u8 *a, u8 *b, s32 skip) {
     }
     p = *(u8 **)(a + 0x10);
     if (*(s32 *)(a + 0x158) != 0) {
-        ang = H(a, 0x56) + 0x800;
-        H(a, 0x2E) = H(p, 0x2C) + ((rcos(ang) * H(a, 0x152)) >> 12);
-        H(a, 0x36) = H(p, 0x34) - ((rsin(ang) * H(a, 0x152)) >> 12);
-        H(a, 0x32) = H(p, 0x30) + H(a, 0x156);
+        ang = S16_AT(a, 0x56) + 0x800;
+        S16_AT(a, 0x2E) = S16_AT(p, 0x2C) + ((rcos(ang) * S16_AT(a, 0x152)) >> 12);
+        S16_AT(a, 0x36) = S16_AT(p, 0x34) - ((rsin(ang) * S16_AT(a, 0x152)) >> 12);
+        S16_AT(a, 0x32) = S16_AT(p, 0x30) + S16_AT(a, 0x156);
         return 0;
     }
-    H(a, 0x32) = H(p, 0x30) + H(a, 0x156);
+    S16_AT(a, 0x32) = S16_AT(p, 0x30) + S16_AT(a, 0x156);
     return 1;
 }
 
@@ -810,8 +805,8 @@ s32 func_8010B0FC(u8 *a, u8 *b)
     f_UpdateTombaSupportSwingMotion(a, 1);
     f_AdvanceActorSkeletalAnimation(a);
     if (f_ResolveTombaGroundTerrainContact(a) & 1) {
-        H(a, 0x4A) = 0;
-        H(a, 0x50) = 0;
+        S16_AT(a, 0x4A) = 0;
+        S16_AT(a, 0x50) = 0;
         a[0x148] = 0;
         b[0x29] = 0;
         a[0x164] = 0;
@@ -822,26 +817,26 @@ s32 func_8010B0FC(u8 *a, u8 *b)
         return 0;
     }
     if (a[0x169] == 0 && (g_ButtonsHeld & (g_JumpButton | 0x50))) {
-        s32 s = (rcos(H(a, 0x56)) * H(a, 0x152)) >> 12;
-        s32 c = rsin(H(a, 0x56)) * H(a, 0x152);
-        H(a, 0x2E) = U(e, 0x2C) - s;
-        H(a, 0x36) = U(e, 0x34) + (c >> 12);
-        H(a, 0x32) = U(a, 0x64) + (U(e, 0x30) + U(a, 0x156));
+        s32 s = (rcos(S16_AT(a, 0x56)) * S16_AT(a, 0x152)) >> 12;
+        s32 c = rsin(S16_AT(a, 0x56)) * S16_AT(a, 0x152);
+        S16_AT(a, 0x2E) = U16_AT(e, 0x2C) - s;
+        S16_AT(a, 0x36) = U16_AT(e, 0x34) + (c >> 12);
+        S16_AT(a, 0x32) = U16_AT(a, 0x64) + (U16_AT(e, 0x30) + U16_AT(a, 0x156));
         return g_ButtonsHeld;
     } else {
-        s32 s = (rcos(H(a, 0x56)) * H(a, 0x152)) >> 12;
-        s32 c = rsin(H(a, 0x56)) * H(a, 0x152);
+        s32 s = (rcos(S16_AT(a, 0x56)) * S16_AT(a, 0x152)) >> 12;
+        s32 c = rsin(S16_AT(a, 0x56)) * S16_AT(a, 0x152);
         s16 r;
         s32 s2, c2;
-        H(a, 0x2E) = U(e, 0x2C) - s;
-        H(a, 0x36) = U(e, 0x34) + (c >> 12);
-        r = (rsin(H(a, 0x58)) * H(a, 0x64)) >> 12;
-        s2 = (rcos(H(a, 0x56)) * r) >> 12;
-        c2 = rsin(H(a, 0x56)) * r;
-        H(a, 0x2E) = U(a, 0x2E) - s2;
-        H(a, 0x36) = U(a, 0x36) + (c2 >> 12);
-        H(a, 0x32) = U(e, 0x30) + U(a, 0x156);
-        H(a, 0x32) = U(a, 0x32) + ((rcos(H(a, 0x58)) * H(a, 0x64)) >> 12);
+        S16_AT(a, 0x2E) = U16_AT(e, 0x2C) - s;
+        S16_AT(a, 0x36) = U16_AT(e, 0x34) + (c >> 12);
+        r = (rsin(S16_AT(a, 0x58)) * S16_AT(a, 0x64)) >> 12;
+        s2 = (rcos(S16_AT(a, 0x56)) * r) >> 12;
+        c2 = rsin(S16_AT(a, 0x56)) * r;
+        S16_AT(a, 0x2E) = U16_AT(a, 0x2E) - s2;
+        S16_AT(a, 0x36) = U16_AT(a, 0x36) + (c2 >> 12);
+        S16_AT(a, 0x32) = U16_AT(e, 0x30) + U16_AT(a, 0x156);
+        S16_AT(a, 0x32) = U16_AT(a, 0x32) + ((rcos(S16_AT(a, 0x58)) * S16_AT(a, 0x64)) >> 12);
     }
     return 0;
 }
@@ -851,10 +846,10 @@ extern u8 D_800BFA1A;
 void func_8010B338(void *arg0) {
     *((s8 *)g_ScriptedAudioMixBoost_s8Array) = 1;
     f_SpawnTombaMovementHintController();
-    M2C_FIELD(arg0, s8 *, 1) = 1;
+    S8_AT(arg0, 1) = 1;
     f_UpdateTombaMovementOrientation(arg0);
-    M2C_FIELD(arg0, s16 *, 0x142) = 0;
-    M2C_FIELD(arg0, s16 *, 0x58) = 0;
+    S16_AT(arg0, 0x142) = 0;
+    S16_AT(arg0, 0x58) = 0;
     f_ResetTombaControlState(arg0);
     f_ApplyTombaFacingYaw(arg0);
     f_SetTombaAnimationIfChanged(arg0, 2, 0);
@@ -862,7 +857,7 @@ void func_8010B338(void *arg0) {
     if (!(D_800BFA1A & 1)) {
         f_BeginScriptedInteractionAudio(1, 5);
         f_StopVoicePlayback();
-        M2C_FIELD(arg0, s8 *, 4) = 4;
+        S8_AT(arg0, 4) = 4;
     }
 }
 
@@ -870,9 +865,9 @@ s32 func_8010B3DC(s32 arg0, s32 arg1) {
     s32 var_a3;
     void *temp_a1;
 
-    temp_a1 = M2C_FIELD(arg0, void **, 0x158);
+    temp_a1 = VOIDP_AT(arg0, 0x158);
     var_a3 = 0;
-    if ((M2C_FIELD(temp_a1, u8 *, 0xC) == 4) && (M2C_FIELD(temp_a1, u8 *, 2) == 0x17)) {
+    if ((U8_AT(temp_a1, 0xC) == 4) && (U8_AT(temp_a1, 2) == 0x17)) {
         var_a3 = func_8010AC84(arg0, (s32) temp_a1, arg1);
     }
     return var_a3;
@@ -901,8 +896,6 @@ typedef struct {
 } Cam;
 extern Cam g_Camera;
 extern u16 g_CameraDistance;
-#define U(p, o) (*(u16 *)((u8 *)(p) + (o)))
-#define W(p, o) (*(s32 *)((u8 *)(p) + (o)))
 void func_8010B474(u8 *a, u8 *b, s32 ang)
 {
     Cam *c;
@@ -914,7 +907,7 @@ void func_8010B474(u8 *a, u8 *b, s32 ang)
     if (ang != 0) {
         if (D_1F800246_u8 == 2) {
             dist = 0x258;
-            if (W(a, 0x60) < 0x190) {
+            if (S32_AT(a, 0x60) < 0x190) {
                 return;
             }
             h = 0x190;
@@ -923,27 +916,27 @@ void func_8010B474(u8 *a, u8 *b, s32 ang)
             h = 0x320;
         }
         t = ang + 0x800;
-        t = U(b, 0x56) + t;
+        t = U16_AT(b, 0x56) + t;
     } else {
         h = 0x190;
-        t = U(b, 0x56) + 0x800;
+        t = U16_AT(b, 0x56) + 0x800;
         dist = -g_CameraDistance;
     }
     c = &g_Camera;
     d = c->at[1].hi + h - c->pos[1].hi;
     if ((u16)(d + 10) >= 0x15) {
-        W(c, 4) -= (d << 16) >> 3;
+        S32_AT(c, 4) -= (d << 16) >> 3;
     } else {
         c->at[1].hi = c->pos[1].hi - h;
         a[0x66] |= 2;
     }
-    x = U(b, 0x2E) + ((rcos(t) * dist) >> 12);
-    z = U(b, 0x36) - ((rsin(t) * dist) >> 12) - g_Camera.at[2].hi;
+    x = U16_AT(b, 0x2E) + ((rcos(t) * dist) >> 12);
+    z = U16_AT(b, 0x36) - ((rsin(t) * dist) >> 12) - g_Camera.at[2].hi;
     x = x - g_Camera.at[0].hi;
     t = ratan2(-z, x);
     dist = SquareRoot0(x * x + z * z);
-    W(&g_Camera, 0) += rcos(t) * dist;
-    W(&g_Camera, 8) -= rsin(t) * dist;
+    S32_AT(&g_Camera, 0) += rcos(t) * dist;
+    S32_AT(&g_Camera, 8) -= rsin(t) * dist;
     if (dist < 0x191) {
         a[0x66] |= 1;
     }
@@ -960,7 +953,7 @@ void func_8010B698(u8 *a)
     switch (a[3]) {
     case 0:
         g_CameraUp = 2;
-        H(a, 0x56) = 0;
+        S16_AT(a, 0x56) = 0;
         g_CameraDistance_s16_2 = -0x8CA;
         a[3]++;
         break;
@@ -977,10 +970,10 @@ void func_8010B698(u8 *a)
             a[0x64] &= 0x7F;
             a[3]++;
             g_CameraUp = 2;
-            H(a, 0x56) = 0;
+            S16_AT(a, 0x56) = 0;
             g_CameraDistance_s16_2 = -0x8CA;
             f_UpdateCameraFollowTomba();
-            H(a, 0x68) = 0xC;
+            S16_AT(a, 0x68) = 0xC;
         } else {
             if (D_1F800246_u8 == 1) {
                 func_8010B474(a, g_Tomba, 0);
@@ -989,7 +982,7 @@ void func_8010B698(u8 *a)
         }
         break;
     case 3:
-        if (--H(a, 0x68) == 0) {
+        if (--S16_AT(a, 0x68) == 0) {
             g = g_SceneState_u8Array;
             if (g[0x39] != 0) {
                 g[1] = 0;
@@ -1000,7 +993,7 @@ void func_8010B698(u8 *a)
         break;
     }
     m = g_Camera_u8Array;
-    if (H(m, 6) >= -0x7D0) {
+    if (S16_AT(m, 6) >= -0x7D0) {
     }
 }
 
@@ -1117,10 +1110,10 @@ void f_UpdateEvilPigBattleTextureAnimation(s32 arg0) {
 void f_UpdateEvilPigBattleSceneController(void *arg0) {
     u8 temp_v1;
 
-    temp_v1 = M2C_FIELD(arg0, u8 *, 4);
+    temp_v1 = U8_AT(arg0, 4);
     switch (temp_v1) {                              /* irregular */
     case 0:
-        M2C_FIELD(arg0, u8 *, 4) = 1U;
+        U8_AT(arg0, 4) = 1U;
         f_SpawnEvilPigBattleSceneActorsFromPlacementTable(arg0, 0U);
         f_UpdateEvilPigBattleTextureAnimation(0);
         f_ResetEvilPigBattleIntroEffects();
@@ -1129,7 +1122,7 @@ void f_UpdateEvilPigBattleSceneController(void *arg0) {
         return;
     case 1:
         if (f_UpdateInteriorSceneHandoff(arg0) != 0) {
-            f_SpawnEvilPigBattleSceneActorsFromPlacementTable(arg0, M2C_FIELD(arg0, u8 *, 3));
+            f_SpawnEvilPigBattleSceneActorsFromPlacementTable(arg0, U8_AT(arg0, 3));
         }
         f_PruneRetiredInteriorSceneChildren(arg0);
         f_StartEvilPigBattleIntroEffect();
@@ -1154,7 +1147,7 @@ void func_8010BBB4(u8 *a, u8 *b, s32 ang)
     if (ang != 0) {
         if (D_1F800246_u8 == 2) {
             dist = 0x258;
-            if (W(a, 0x60) < 0x190) {
+            if (S32_AT(a, 0x60) < 0x190) {
                 return;
             }
             h = 0x190;
@@ -1163,27 +1156,27 @@ void func_8010BBB4(u8 *a, u8 *b, s32 ang)
             h = 0x320;
         }
         t = ang + 0x800;
-        t = U(b, 0x56) + t;
+        t = U16_AT(b, 0x56) + t;
     } else {
         h = 0x190;
-        t = U(b, 0x56) + 0x800;
+        t = U16_AT(b, 0x56) + 0x800;
         dist = -g_CameraDistance;
     }
     c = &g_Camera;
     d = c->at[1].hi + h - c->pos[1].hi;
     if ((u16)(d + 10) >= 0x15) {
-        W(c, 4) -= (d << 16) >> 3;
+        S32_AT(c, 4) -= (d << 16) >> 3;
     } else {
         c->at[1].hi = c->pos[1].hi - h;
         a[0x66] |= 2;
     }
-    x = U(b, 0x2E) + ((rcos(t) * dist) >> 12);
-    z = U(b, 0x36) - ((rsin(t) * dist) >> 12) - g_Camera.at[2].hi;
+    x = U16_AT(b, 0x2E) + ((rcos(t) * dist) >> 12);
+    z = U16_AT(b, 0x36) - ((rsin(t) * dist) >> 12) - g_Camera.at[2].hi;
     x = x - g_Camera.at[0].hi;
     t = ratan2(-z, x);
     dist = SquareRoot0(x * x + z * z);
-    W(&g_Camera, 0) += rcos(t) * dist;
-    W(&g_Camera, 8) -= rsin(t) * dist;
+    S32_AT(&g_Camera, 0) += rcos(t) * dist;
+    S32_AT(&g_Camera, 8) -= rsin(t) * dist;
     if (dist < 0x191) {
         a[0x66] |= 1;
     }
@@ -1191,7 +1184,6 @@ void func_8010BBB4(u8 *a, u8 *b, s32 ang)
 
 extern void *g_EvilPigIntroPickupModelsByArea[];
 extern u8 *D_1F800248;
-#define W(p, o) (*(s32 *)((u8 *)(p) + (o)))
 /* Initializes the current area's indexed Pig Bag display model, keeps it positioned relative to Tomba during
  * the offering sequence, then launches and retires it when the bag is consumed. */
 void f_UpdateEvilPigBagDisplayActor(u8 *a)
@@ -1202,27 +1194,27 @@ void f_UpdateEvilPigBagDisplayActor(u8 *a)
     switch (s) {
     case 0:
         if (f_InitializeSinglePartActorModel(a, 0xC, g_EvilPigIntroPickupModelsByArea[g_GameState.area - 10]) == 0) {
-            H(a, 0x54) = 0;
+            S16_AT(a, 0x54) = 0;
             a[4]++;
-            H(a, 0x56) = f_CalculateYawFromPositionToPoint(a + 0x2C, (s16)g_Camera.at[0].hi, (s16)g_Camera.at[2].hi) - 0x400;
-            H(a, 0x58) = 0;
-            H(a, 0x4A) = 0;
+            S16_AT(a, 0x56) = f_CalculateYawFromPositionToPoint(a + 0x2C, (s16)g_Camera.at[0].hi, (s16)g_Camera.at[2].hi) - 0x400;
+            S16_AT(a, 0x58) = 0;
+            S16_AT(a, 0x4A) = 0;
             **(s16 **)(a + 0xC0) = 0x28;
         }
         break;
     case 1:
-        H(a, 0x56) = f_CalculateYawFromPositionToPoint(a + 0x2C, (s16)g_Camera.at[0].hi, (s16)g_Camera.at[2].hi) - 0x400;
+        S16_AT(a, 0x56) = f_CalculateYawFromPositionToPoint(a + 0x2C, (s16)g_Camera.at[0].hi, (s16)g_Camera.at[2].hi) - 0x400;
         f_TestAndQueueActorForRender(a);
         switch (a[5]) {
         case 0:
-            f_PositionActorFromModelParts(a, 0, W(pl, 0xDC), W(pl, 0xD0), 0);
+            f_PositionActorFromModelParts(a, 0, S32_AT(pl, 0xDC), S32_AT(pl, 0xD0), 0);
             break;
         case 1:
-            H(a, 0x4A) -= 0x200;
-            if (H(a, 0x4A) < -0x3000) {
-                H(a, 0x4A) = -0x3000;
+            S16_AT(a, 0x4A) -= 0x200;
+            if (S16_AT(a, 0x4A) < -0x3000) {
+                S16_AT(a, 0x4A) = -0x3000;
             }
-            W(a, 0x30) += H(a, 0x4A) << 8;
+            S32_AT(a, 0x30) += S16_AT(a, 0x4A) << 8;
             if (a[1] == 0) {
                 a[4] = 3;
                 f_SetCameraMode(7);
@@ -1240,7 +1232,6 @@ void f_UpdateEvilPigBagDisplayActor(u8 *a)
     }
 }
 
-#define H(p, o) (*(s16 *)((u8 *)(p) + (o)))
 /* Tests Tomba's active collision volume against the Evil Pig's horizontal radius and vertical bounds. Returns
  * true when the two actor volumes overlap. */
 s32 f_TestTombaOverlapsEvilPig(u8 *a)
@@ -1248,10 +1239,10 @@ s32 f_TestTombaOverlapsEvilPig(u8 *a)
     u8 *p = g_Tomba;
     s16 dx, dz;
     if (p[0x144] == 1) {
-        dx = H(p, 0x2E) - H(a, 0x2E);
-        dz = H(p, 0x36) - H(a, 0x36);
-        if ((u16)SquareRoot0(dx * dx + dz * dz) <= H(p, 0x80) + H(a, 0x80) + 0x122) {
-            return (u16)(H(p, 0x32) - H(a, 0x32) + 0x258 + (H(p, 0x84) + H(a, 0x84))) <= H(p, 0x86) + H(a, 0x84) + 0x258;
+        dx = S16_AT(p, 0x2E) - S16_AT(a, 0x2E);
+        dz = S16_AT(p, 0x36) - S16_AT(a, 0x36);
+        if ((u16)SquareRoot0(dx * dx + dz * dz) <= S16_AT(p, 0x80) + S16_AT(a, 0x80) + 0x122) {
+            return (u16)(S16_AT(p, 0x32) - S16_AT(a, 0x32) + 0x258 + (S16_AT(p, 0x84) + S16_AT(a, 0x84))) <= S16_AT(p, 0x86) + S16_AT(a, 0x84) + 0x258;
         }
     }
     return 0;
@@ -1553,26 +1544,26 @@ void f_UpdateEvilPigRelocationAttack(u8 *a)
             a[0] = 2;
             f_SetActorAnimationIfChanged(a, 3, 2);
         }
-        if (U(*(u8 **)(a + 0x38), 2) & 0x8000) {
+        if (U16_AT(*(u8 **)(a + 0x38), 2) & 0x8000) {
             f_PlaySoundEffect(0x80, 0, 0);
             a[0] = 2;
-            H(a, 0x40) = 0x10;
+            S16_AT(a, 0x40) = 0x10;
             a[0x1A] = 0x80;
             a[0x19] = 0x80;
             a[0x18] = 0x80;
-            H(a, 0x4A) = 0;
+            S16_AT(a, 0x4A) = 0;
             a[6]++;
             a[0xD] |= 2;
         }
         break;
     case 2:
-        if ((H(a, 0x4A) -= 0x300) < -0x3000) {
-            H(a, 0x4A) = -0x3000;
+        if ((S16_AT(a, 0x4A) -= 0x300) < -0x3000) {
+            S16_AT(a, 0x4A) = -0x3000;
         }
-        W(a, 0x30) += H(a, 0x4A) << 8;
-        if (--H(a, 0x40) == 0) {
+        S32_AT(a, 0x30) += S16_AT(a, 0x4A) << 8;
+        if (--S16_AT(a, 0x40) == 0) {
             a[1] = 0;
-            H(a, 0x40) = 0x28;
+            S16_AT(a, 0x40) = 0x28;
             a[6]++;
         }
         a[0x19] = a[0x1A] = a[0x18] -= 8;
@@ -1582,124 +1573,124 @@ void f_UpdateEvilPigRelocationAttack(u8 *a)
         if (g_UsingItem != 0) {
             break;
         }
-        if (--H(a, 0x40) != 0) {
+        if (--S16_AT(a, 0x40) != 0) {
             break;
         }
-        k = f_SelectEvilPigArenaTarget(a, H(a, 0x64));
+        k = f_SelectEvilPigArenaTarget(a, S16_AT(a, 0x64));
         switch (g_GameState.area) {
         case 10:
         case 11:
         case 13:
             t = D_8011BA78; e = &t[k];
-            H(a, 0x2E) = e->x;
-            H(a, 0x32) = e->y;
-            H(a, 0x36) = e->z;
+            S16_AT(a, 0x2E) = e->x;
+            S16_AT(a, 0x32) = e->y;
+            S16_AT(a, 0x36) = e->z;
             a[0x2A] = e->k;
-            if (D_800E7FC5 == 0 && H(a, 0x32) > g_TombaY) {
-                U(a, 0x32) = *(u16 *)&g_TombaY;
+            if (D_800E7FC5 == 0 && S16_AT(a, 0x32) > g_TombaY) {
+                U16_AT(a, 0x32) = *(u16 *)&g_TombaY;
             }
             func_80048894(a);
-            if (H(a, 0x32) > g_GroundHeight) {
-                U(a, 0x32) = *(u16 *)&g_GroundHeight;
+            if (S16_AT(a, 0x32) > g_GroundHeight) {
+                U16_AT(a, 0x32) = *(u16 *)&g_GroundHeight;
             }
-            U(a, 0x32) = (u16)(U(a, 0x32) - 0x168) - (u16)(U(a, 0x86) - U(a, 0x84));
-            switch (H(a, 0x64)) {
+            U16_AT(a, 0x32) = (u16)(U16_AT(a, 0x32) - 0x168) - (u16)(U16_AT(a, 0x86) - U16_AT(a, 0x84));
+            switch (S16_AT(a, 0x64)) {
             case 0:
             case 1:
             case 2:
             case 5:
-                U(a, 0x32) -= (rand() & 0x30) * 8;
+                U16_AT(a, 0x32) -= (rand() & 0x30) * 8;
                 break;
             case 3:
-                U(a, 0x32) -= 0x64;
+                U16_AT(a, 0x32) -= 0x64;
                 break;
             case 4:
-                U(a, 0x32) -= 0xC8;
+                U16_AT(a, 0x32) -= 0xC8;
                 break;
             }
             break;
         case 14:
             t2 = D_8011BA78; e2 = &t2[k];
-            H(a, 0x2E) = e2->x;
-            H(a, 0x32) = e2->y;
-            H(a, 0x36) = e2->z;
+            S16_AT(a, 0x2E) = e2->x;
+            S16_AT(a, 0x32) = e2->y;
+            S16_AT(a, 0x36) = e2->z;
             a[0x2A] = e2->k;
             func_80048894(a);
-            if (H(a, 0x32) > g_GroundHeight) {
-                U(a, 0x32) = *(u16 *)&g_GroundHeight;
+            if (S16_AT(a, 0x32) > g_GroundHeight) {
+                U16_AT(a, 0x32) = *(u16 *)&g_GroundHeight;
             }
-            U(a, 0x32) = (u16)(U(a, 0x32) - 0x168) - (u16)(U(a, 0x86) - U(a, 0x84));
-            switch (H(a, 0x64)) {
+            U16_AT(a, 0x32) = (u16)(U16_AT(a, 0x32) - 0x168) - (u16)(U16_AT(a, 0x86) - U16_AT(a, 0x84));
+            switch (S16_AT(a, 0x64)) {
             case 0:
-                U(a, 0x32) -= (rand() & 0x30) * 9;
+                U16_AT(a, 0x32) -= (rand() & 0x30) * 9;
                 break;
             case 1:
             case 2:
             case 5:
-                U(a, 0x32) -= (rand() & 0x30) * 8;
+                U16_AT(a, 0x32) -= (rand() & 0x30) * 8;
                 break;
             case 3:
-                U(a, 0x32) -= 0x64;
+                U16_AT(a, 0x32) -= 0x64;
                 break;
             case 4:
-                U(a, 0x32) -= 0xC8;
+                U16_AT(a, 0x32) -= 0xC8;
                 break;
             }
             break;
         case 12:
         case 15:
             t3 = D_8011BA78; e3 = &t3[k];
-            H(a, 0x2E) = e3->x;
-            H(a, 0x32) = e3->y;
-            H(a, 0x36) = e3->z;
+            S16_AT(a, 0x2E) = e3->x;
+            S16_AT(a, 0x32) = e3->y;
+            S16_AT(a, 0x36) = e3->z;
             a[0x2A] = e3->k;
-            U(a, 0x32) = (u16)(U(a, 0x32) - 0x168) - (u16)(U(a, 0x86) - U(a, 0x84));            break;
+            U16_AT(a, 0x32) = (u16)(U16_AT(a, 0x32) - 0x168) - (u16)(U16_AT(a, 0x86) - U16_AT(a, 0x84));            break;
         }
-        H(a, 0x40) = 0x10;
+        S16_AT(a, 0x40) = 0x10;
         f_SetActorAnimationIfChanged(a, 4, 4);
         a[6]++;
         MEMBER_AT(s16, a, 0x4A) = 0x3000;
-        H(a, 0x56) = f_StepWrappedAngleToward((s16)f_CalculateYawFromPositionToPoint(a + 0x2C, g_TombaX, g_TombaZ), H(a, 0x56), 0x80);
+        S16_AT(a, 0x56) = f_StepWrappedAngleToward((s16)f_CalculateYawFromPositionToPoint(a + 0x2C, g_TombaX, g_TombaZ), S16_AT(a, 0x56), 0x80);
         func_80041AC0(a);
         f_PlaySoundEffect(0x81, 0, 0);
-        if (g_GameState.area == 0xD && H(a, 0x6E) >= 2) {
+        if (g_GameState.area == 0xD && S16_AT(a, 0x6E) >= 2) {
             q = *(u8 **)(a + 0xE0);
-            if (W(q, 0x40) == 0 && D_1F80025B == 0) {
+            if (S32_AT(q, 0x40) == 0 && D_1F80025B == 0) {
                 g = (u8 *)&g_SceneState;
-                W(q, 0x40) = W(g, 0x58);
-                W(*(u8 **)(a + 0xE8), 0x40) = W(g, 0x60);
+                S32_AT(q, 0x40) = S32_AT(g, 0x58);
+                S32_AT(*(u8 **)(a + 0xE8), 0x40) = S32_AT(g, 0x60);
             }
         }
         break;
     case 4:
-        if ((H(a, 0x4A) -= 0x300) < 0) {
-            H(a, 0x4A) = 0;
+        if ((S16_AT(a, 0x4A) -= 0x300) < 0) {
+            S16_AT(a, 0x4A) = 0;
         }
-        W(a, 0x30) += H(a, 0x4A) << 8;
-        if (--H(a, 0x40) == 0) {
+        S32_AT(a, 0x30) += S16_AT(a, 0x4A) << 8;
+        if (--S16_AT(a, 0x40) == 0) {
             a[6]++;
             a[0xD] &= 0xFD;
         }
         a[0x19] = a[0x1A] = a[0x18] += 8;
-        H(a, 0x56) = f_StepWrappedAngleToward((s16)f_CalculateYawFromPositionToPoint(a + 0x2C, g_TombaX, g_TombaZ), H(a, 0x56), 0x80);
+        S16_AT(a, 0x56) = f_StepWrappedAngleToward((s16)f_CalculateYawFromPositionToPoint(a + 0x2C, g_TombaX, g_TombaZ), S16_AT(a, 0x56), 0x80);
         break;
     case 5:
         a[0] = 1;
         f_SetActorAnimationIfChanged(a, 0, 6);
-        switch (H(a, 0x64)) {
+        switch (S16_AT(a, 0x64)) {
         case 0:
             a[5] = 0;
             break;
         case 1:
         case 2:
             if (g_GameState.area == 0xF) {
-                if (H(a, 0x6E) < 3) {
+                if (S16_AT(a, 0x6E) < 3) {
                     a[5] = 6;
                 } else {
                     a[5] = 5;
                 }
             } else {
-                if (H(a, 0x6E) < 2) {
+                if (S16_AT(a, 0x6E) < 2) {
                     a[5] = 6;
                 } else {
                     a[5] = 5;
@@ -1716,7 +1707,7 @@ void f_UpdateEvilPigRelocationAttack(u8 *a)
         }
         a[6] = 0;
         a[7] = 0;
-        H(a, 0x56) = f_StepWrappedAngleToward((s16)f_CalculateYawFromPositionToPoint(a + 0x2C, g_TombaX, g_TombaZ), H(a, 0x56), 0x80);
+        S16_AT(a, 0x56) = f_StepWrappedAngleToward((s16)f_CalculateYawFromPositionToPoint(a + 0x2C, g_TombaX, g_TombaZ), S16_AT(a, 0x56), 0x80);
         break;
     }
 }
@@ -1729,11 +1720,11 @@ static inline s16 rush_pitch(u8 *a, s16 x, s16 y, s16 z)
 {
     s32 dx, dy, dz;
     s32 s2, c2;
-    dx = x - H(a, 0x2E);
-    dy = y - H(a, 0x32);
-    dz = z - H(a, 0x36);
-    s2 = rcos(-H(a, 0x56));
-    c2 = rsin(-H(a, 0x56));
+    dx = x - S16_AT(a, 0x2E);
+    dy = y - S16_AT(a, 0x32);
+    dz = z - S16_AT(a, 0x36);
+    s2 = rcos(-S16_AT(a, 0x56));
+    c2 = rsin(-S16_AT(a, 0x56));
     return ratan2(dy, (s2 * dx + c2 * dz) >> 12);
 }
 /* Runs the directional Evil Pig rush state, including facing selection, launch animation/effect, terrain
@@ -1758,7 +1749,7 @@ void f_UpdateEvilPigRushAttack(u8 *a)
             a[7] = 0;
             break;
         }
-        if (f_TestWrappedAngleSide((s16)f_CalculateYawFromPositionToPoint(a + 0x2C, g_TombaX, g_TombaZ), H(a, 0x60), 0) != 0) {
+        if (f_TestWrappedAngleSide((s16)f_CalculateYawFromPositionToPoint(a + 0x2C, g_TombaX, g_TombaZ), S16_AT(a, 0x60), 0) != 0) {
             a[0xBE] = 1;
         } else {
             a[0xBE] = 0;
@@ -1773,20 +1764,20 @@ void f_UpdateEvilPigRushAttack(u8 *a)
             break;
         }
         f_SetActorAnimationIfChanged(a, 7, 2);
-        H(a, 0x44) = 0x3000;
+        S16_AT(a, 0x44) = 0x3000;
         a[6]++;
         {
             s16 m;
             s16 t = rush_pitch(a, g_TombaX, g_TombaY_s16, g_TombaZ);
-            H(a, 0x6C) = t;
+            S16_AT(a, 0x6C) = t;
             m = __builtin_abs(t);
             if (m > 0x80) {
                 m = 0x80;
             }
             if (t < 0) {
-                H(a, 0x6C) = -m;
+                S16_AT(a, 0x6C) = -m;
             } else {
-                H(a, 0x6C) = m;
+                S16_AT(a, 0x6C) = m;
             }
         }
         break;
@@ -1801,14 +1792,14 @@ void f_UpdateEvilPigRushAttack(u8 *a)
             break;
         }
         if (a[0xBE] == 0) {
-            g = U(a, 0x60);
+            g = U16_AT(a, 0x60);
         } else {
-            g = U(a, 0x60) + 0x800;
+            g = U16_AT(a, 0x60) + 0x800;
         }
-        H(a, 0x56) = f_StepWrappedAngleToward(g & 0xFFF, H(a, 0x56), 0x80);
-        if (U(*(u8 **)(a + 0x38), 2) & 0x8000) {
+        S16_AT(a, 0x56) = f_StepWrappedAngleToward(g & 0xFFF, S16_AT(a, 0x56), 0x80);
+        if (U16_AT(*(u8 **)(a + 0x38), 2) & 0x8000) {
             f_SetActorAnimationIfChanged(a, 8, 5);
-            H(a, 0x40) = 0x28;
+            S16_AT(a, 0x40) = 0x28;
             a[6]++;
             D_1F800250 = 1;
             f_SpawnTransientEffect(D_8011BCE0[g_GameState.area - 10], 0);
@@ -1816,39 +1807,39 @@ void f_UpdateEvilPigRushAttack(u8 *a)
         }
         break;
     case 2:
-        s = (rcos(H(a, 0x6C)) * H(a, 0x44)) >> 12;
-        c = (rsin(H(a, 0x6C)) * H(a, 0x44)) >> 12;
+        s = (rcos(S16_AT(a, 0x6C)) * S16_AT(a, 0x44)) >> 12;
+        c = (rsin(S16_AT(a, 0x6C)) * S16_AT(a, 0x44)) >> 12;
         if (a[0xBE] != 0) {
             s = -s;
         }
-        W(a, 0x2C) += H(a, 0x48) * s;
-        W(a, 0x30) += c << 8;
-        W(a, 0x34) += H(a, 0x4C) * s;
+        S32_AT(a, 0x2C) += S16_AT(a, 0x48) * s;
+        S32_AT(a, 0x30) += c << 8;
+        S32_AT(a, 0x34) += S16_AT(a, 0x4C) * s;
         if (a[0x5F] == 0) {
-            s16 h = (H(a, 0x86) - H(a, 0x84)) / 2;
-            s16 q = H(a, 0x84) / 2;
-            s16 d = U(a, 0x80);
+            s16 h = (S16_AT(a, 0x86) - S16_AT(a, 0x84)) / 2;
+            s16 q = S16_AT(a, 0x84) / 2;
+            s16 d = U16_AT(a, 0x80);
             s16 ang;
             if (a[0xBE] == 0) {
-                ang = U(a, 0x60);
+                ang = U16_AT(a, 0x60);
             } else {
-                ang = U(a, 0x60) + 0x800;
+                ang = U16_AT(a, 0x60) + 0x800;
             }
             if (f_ResolveActorRadialTerrainContact(a, d, h, ang) != 0 || f_ResolveActorRadialTerrainContact(a, d, (s16)-q, ang) != 0) {
                 a[0x5F] = a[0xBE] + 2;
             }
         }
         if (func_80041AC0(a) < 0) {
-            H(a, 0x40) = 1;
+            S16_AT(a, 0x40) = 1;
         }
         if (a[0x29] == 0) {
             s16 ang;
             if (a[0xBE] == 0) {
-                ang = U(a, 0x60);
+                ang = U16_AT(a, 0x60);
             } else {
-                ang = U(a, 0x60) + 0x800;
+                ang = U16_AT(a, 0x60) + 0x800;
             }
-            a[0x29] = f_ProbeActorTerrainAtOffset(a, 0, (s16)(U(a, 0x86) - U(a, 0x84) + 0x50), ang);
+            a[0x29] = f_ProbeActorTerrainAtOffset(a, 0, (s16)(U16_AT(a, 0x86) - U16_AT(a, 0x84) + 0x50), ang);
             if (a[0x29] != 0) {
                 a[0x29] &= 1;
                 if (a[0x29] != 0) {
@@ -1856,38 +1847,38 @@ void f_UpdateEvilPigRushAttack(u8 *a)
                 }
             }
         }
-        if (--H(a, 0x40) == 0 || (a[0x5F] != 0 && (a[0x5F] & 1) == a[0xBE])) {
+        if (--S16_AT(a, 0x40) == 0 || (a[0x5F] != 0 && (a[0x5F] & 1) == a[0xBE])) {
             a[6]++;
         }
-        if (U(*(u8 **)(a + 0x38), 2) != 0) {
-            U(a, 0x56) -= __builtin_abs(H(a, 0x44) >> 4);
+        if (U16_AT(*(u8 **)(a + 0x38), 2) != 0) {
+            U16_AT(a, 0x56) -= __builtin_abs(S16_AT(a, 0x44) >> 4);
             break;
         }
         if (a[0xBE] == 0) {
-            g = U(a, 0x60);
+            g = U16_AT(a, 0x60);
         } else {
-            g = U(a, 0x60) + 0x800;
+            g = U16_AT(a, 0x60) + 0x800;
         }
-        H(a, 0x56) = f_StepWrappedAngleToward(g & 0xFFF, H(a, 0x56), 0x40);
+        S16_AT(a, 0x56) = f_StepWrappedAngleToward(g & 0xFFF, S16_AT(a, 0x56), 0x40);
         break;
     case 3:
-        s = (rcos(H(a, 0x6C)) * H(a, 0x44)) >> 12;
-        c = (rsin(H(a, 0x6C)) * H(a, 0x44)) >> 12;
+        s = (rcos(S16_AT(a, 0x6C)) * S16_AT(a, 0x44)) >> 12;
+        c = (rsin(S16_AT(a, 0x6C)) * S16_AT(a, 0x44)) >> 12;
         if (a[0xBE] != 0) {
             s = -s;
         }
-        W(a, 0x2C) += H(a, 0x48) * s;
-        W(a, 0x30) += c << 8;
-        W(a, 0x34) += H(a, 0x4C) * s;
+        S32_AT(a, 0x2C) += S16_AT(a, 0x48) * s;
+        S32_AT(a, 0x30) += c << 8;
+        S32_AT(a, 0x34) += S16_AT(a, 0x4C) * s;
         if (a[0x5F] == 0) {
-            s16 h = (H(a, 0x86) - H(a, 0x84)) / 2;
-            s16 q = H(a, 0x84) / 2;
-            s16 d = U(a, 0x80);
+            s16 h = (S16_AT(a, 0x86) - S16_AT(a, 0x84)) / 2;
+            s16 q = S16_AT(a, 0x84) / 2;
+            s16 d = U16_AT(a, 0x80);
             s16 ang;
             if (a[0xBE] == 0) {
-                ang = U(a, 0x60);
+                ang = U16_AT(a, 0x60);
             } else {
-                ang = U(a, 0x60) + 0x800;
+                ang = U16_AT(a, 0x60) + 0x800;
             }
             if (f_ResolveActorRadialTerrainContact(a, d, h, ang) != 0 || f_ResolveActorRadialTerrainContact(a, d, (s16)-q, ang) != 0) {
                 a[0x5F] = a[0xBE] + 2;
@@ -1897,11 +1888,11 @@ void f_UpdateEvilPigRushAttack(u8 *a)
         if (a[0x29] == 0) {
             s16 ang;
             if (a[0xBE] == 0) {
-                ang = U(a, 0x60);
+                ang = U16_AT(a, 0x60);
             } else {
-                ang = U(a, 0x60) + 0x800;
+                ang = U16_AT(a, 0x60) + 0x800;
             }
-            a[0x29] = f_ProbeActorTerrainAtOffset(a, 0, (s16)(U(a, 0x86) - U(a, 0x84) + 0x50), ang);
+            a[0x29] = f_ProbeActorTerrainAtOffset(a, 0, (s16)(U16_AT(a, 0x86) - U16_AT(a, 0x84) + 0x50), ang);
             if (a[0x29] != 0) {
                 a[0x29] &= 1;
                 if (a[0x29] != 0) {
@@ -1910,28 +1901,28 @@ void f_UpdateEvilPigRushAttack(u8 *a)
             }
         }
         {
-            s16 m = __builtin_abs(H(a, 0x44)) - 0x200;
+            s16 m = __builtin_abs(S16_AT(a, 0x44)) - 0x200;
             if (m < 0) {
                 a[6]++;
                 m = 0;
                 D_1F800250 = 0;
             }
-            if (H(a, 0x44) < 0) {
-                H(a, 0x44) = -m;
+            if (S16_AT(a, 0x44) < 0) {
+                S16_AT(a, 0x44) = -m;
             } else {
-                H(a, 0x44) = m;
+                S16_AT(a, 0x44) = m;
             }
         }
-        if (U(*(u8 **)(a + 0x38), 2) != 0) {
-            U(a, 0x56) -= __builtin_abs(H(a, 0x44) >> 4);
+        if (U16_AT(*(u8 **)(a + 0x38), 2) != 0) {
+            U16_AT(a, 0x56) -= __builtin_abs(S16_AT(a, 0x44) >> 4);
             break;
         }
         if (a[0xBE] == 0) {
-            g = U(a, 0x60);
+            g = U16_AT(a, 0x60);
         } else {
-            g = U(a, 0x60) + 0x800;
+            g = U16_AT(a, 0x60) + 0x800;
         }
-        H(a, 0x56) = f_StepWrappedAngleToward(g & 0xFFF, H(a, 0x56), 0x40);
+        S16_AT(a, 0x56) = f_StepWrappedAngleToward(g & 0xFFF, S16_AT(a, 0x56), 0x40);
         break;
     case 4:
         if (f_TestTombaOverlapsEvilPig(a) != 0) {
@@ -1943,8 +1934,8 @@ void f_UpdateEvilPigRushAttack(u8 *a)
             a[7] = 0;
             break;
         }
-        if (H(a, 0x64) == 4) {
-            H(a, 0x64) = 3;
+        if (S16_AT(a, 0x64) == 4) {
+            S16_AT(a, 0x64) = 3;
             a[6] = 0;
             break;
         }
@@ -1955,7 +1946,7 @@ void f_UpdateEvilPigRushAttack(u8 *a)
             a[5] = 4;
         }
         a[6] = 0;
-        H(a, 0x64) = 0;
+        S16_AT(a, 0x64) = 0;
         break;
     }
 }
@@ -2040,41 +2031,41 @@ void f_UpdateEvilPigHitAndCaptureState(u8 *a, u8 *b)
             if (a[5] == 2) {
                 if (b[0x147] != 0) {
                     a[0xBE] = 0;
-                    H(a, 0x44) = -0x1000;
+                    S16_AT(a, 0x44) = -0x1000;
                 } else {
                     a[0xBE] = 1;
-                    H(a, 0x44) = 0x1000;
+                    S16_AT(a, 0x44) = 0x1000;
                 }
-            } else if (f_TestWrappedAngleSide(H(a, 0x60), a[0x2B] << 4, 0) != 0) {
+            } else if (f_TestWrappedAngleSide(S16_AT(a, 0x60), a[0x2B] << 4, 0) != 0) {
                 a[0xBE] = 0;
-                H(a, 0x44) = -0x1000;
+                S16_AT(a, 0x44) = -0x1000;
             } else {
                 a[0xBE] = 1;
-                H(a, 0x44) = 0x1000;
+                S16_AT(a, 0x44) = 0x1000;
             }
-            H(a, 0x4A) = -0x3400;
+            S16_AT(a, 0x4A) = -0x3400;
             a[6]++;
             f_SetActorAnimationIfChanged(a, 9, 4);
             f_ApplyActorOrientationToRotation(a, 0);
             break;
         case 1:
-            if ((H(a, 0x4A) += 0x360) > 0) {
+            if ((S16_AT(a, 0x4A) += 0x360) > 0) {
                 a[0x18] = a[0x19] = a[0x1A] = 0x80;
                 a[6]++;
                 a[0xD] |= 2;
             }
-            W(a, 0x30) += H(a, 0x4A) << 8;
+            S32_AT(a, 0x30) += S16_AT(a, 0x4A) << 8;
             f_AdvanceActorSkeletalAnimation(a);
             func_80041A1C(a, 1);
             if (a[0x5F] == 0) {
-                s16 h = (H(a, 0x86) - H(a, 0x84)) / 2;
-                s16 q = H(a, 0x84) / 2;
-                s16 d = U(a, 0x80);
+                s16 h = (S16_AT(a, 0x86) - S16_AT(a, 0x84)) / 2;
+                s16 q = S16_AT(a, 0x84) / 2;
+                s16 d = U16_AT(a, 0x80);
                 s16 ang;
                 if (a[0xBE] == 0) {
-                    ang = U(a, 0x60);
+                    ang = U16_AT(a, 0x60);
                 } else {
-                    ang = U(a, 0x60) + 0x800;
+                    ang = U16_AT(a, 0x60) + 0x800;
                 }
                 if (f_ResolveActorRadialTerrainContact(a, d, h, ang) != 0 || f_ResolveActorRadialTerrainContact(a, d, (s16)-q, ang) != 0) {
                     a[0x5F] = a[0xBE] + 2;
@@ -2084,22 +2075,22 @@ void f_UpdateEvilPigHitAndCaptureState(u8 *a, u8 *b)
             f_ApplyActorOrientationToRotation(a, 0);
             break;
         case 2:
-            H(a, 0x4A) += 0x360;
-            if (H(a, 0x4A) > 0x3000) {
-                H(a, 0x4A) = 0x3000;
+            S16_AT(a, 0x4A) += 0x360;
+            if (S16_AT(a, 0x4A) > 0x3000) {
+                S16_AT(a, 0x4A) = 0x3000;
             }
             f_AdvanceActorSkeletalAnimation(a);
             func_80041A1C(a, 1);
-            W(a, 0x30) += H(a, 0x4A) << 8;
+            S32_AT(a, 0x30) += S16_AT(a, 0x4A) << 8;
             if (a[0x5F] == 0) {
-                s16 h = (H(a, 0x86) - H(a, 0x84)) / 2;
-                s16 q = H(a, 0x84) / 2;
-                s16 d = U(a, 0x80);
+                s16 h = (S16_AT(a, 0x86) - S16_AT(a, 0x84)) / 2;
+                s16 q = S16_AT(a, 0x84) / 2;
+                s16 d = U16_AT(a, 0x80);
                 s16 ang;
                 if (a[0xBE] == 0) {
-                    ang = U(a, 0x60);
+                    ang = U16_AT(a, 0x60);
                 } else {
-                    ang = U(a, 0x60) + 0x800;
+                    ang = U16_AT(a, 0x60) + 0x800;
                 }
                 if (f_ResolveActorRadialTerrainContact(a, d, h, ang) != 0 || f_ResolveActorRadialTerrainContact(a, d, (s16)-q, ang) != 0) {
                     a[0x5F] = a[0xBE] + 2;
@@ -2113,13 +2104,13 @@ void f_UpdateEvilPigHitAndCaptureState(u8 *a, u8 *b)
                 a[0] = 2;
                 a[0x2B] = 0;
                 a[4] = 1;
-                H(a, 0x40) = 0x3C;
+                S16_AT(a, 0x40) = 0x3C;
                 f_SelectNextEvilPigAttack(a);
                 a[5] = 1;
                 a[6] = 3;
                 a[7] = 0;
-                H(a, 0x54) = 0;
-                H(a, 0x58) = 0;
+                S16_AT(a, 0x54) = 0;
+                S16_AT(a, 0x58) = 0;
             }
             break;
         }
@@ -2127,59 +2118,59 @@ void f_UpdateEvilPigHitAndCaptureState(u8 *a, u8 *b)
     case 1:
         switch (a[6]) {
         case 0:
-            H(a, 0x80) = 0x64;
-            H(a, 0x82) = 0xC8;
+            S16_AT(a, 0x80) = 0x64;
+            S16_AT(a, 0x82) = 0xC8;
             if (g_GameState.area == 0xD) {
-                H(a, 0x84) = 0x10E;
-                H(a, 0x86) = 0x208;
+                S16_AT(a, 0x84) = 0x10E;
+                S16_AT(a, 0x86) = 0x208;
             } else {
-                H(a, 0x84) = 0x64;
-                H(a, 0x86) = 0xC8;
+                S16_AT(a, 0x84) = 0x64;
+                S16_AT(a, 0x86) = 0xC8;
             }
             D_1F800250 = 0;
             D_1F800246_u8 = 1;
             f_SetActorAnimation(a, 5, 4);
             a[6]++;
             f_PlaySoundEffect(0x87, 0, 0);
-            H(a, 0x40) = 0x5A;
+            S16_AT(a, 0x40) = 0x5A;
             /* fallthrough */
         case 1:
-            if (H(a, 0x40) == 0) {
+            if (S16_AT(a, 0x40) == 0) {
                 if (g_GameState.area == 0xF) {
                     f_PlaySoundEffect(0x8C, 0, 0);
                 }
-                if (U(b, 4) != 0x301 || (b[5] == 3 && b[6] >= 3)) {
+                if (U16_AT(b, 4) != 0x301 || (b[5] == 3 && b[6] >= 3)) {
                     a[6]++;
                 } else if (b[0] == 1 && b[5] == 3 && b[6] < 3) {
-                    H(a, 0x2E) = H(b, 0x2E);
-                    H(a, 0x36) = H(b, 0x36);
+                    S16_AT(a, 0x2E) = S16_AT(b, 0x2E);
+                    S16_AT(a, 0x36) = S16_AT(b, 0x36);
                     {
                         u8 e = b[0x2A];
-                        H(a, 0x58) = 0;
+                        S16_AT(a, 0x58) = 0;
                         a[0] = 8;
                         a[0x2A] = e;
                     }
-                    b[0x2B] = U(b, 0x140) >> 4;
+                    b[0x2B] = U16_AT(b, 0x140) >> 4;
                     if (f_TryApplyTombaActorDamage(b, a, 1, 1) == 0) {
                         b[4] = 2;
                         b[5] = 2;
                         b[6] = 0;
                         b[7] = 0;
-                        H(b, 0x172) = 0x78;
+                        S16_AT(b, 0x172) = 0x78;
                     }
                 }
             } else {
-                H(a, 0x40)--;
+                S16_AT(a, 0x40)--;
             }
             /* fallthrough */
         case 2:
         {
-            s16 r = f_StepWrappedAngleToward((s16)f_CalculateYawFromPositionToPoint(a + 0x2C, D_1F800240, D_1F800244), H(a, 0x56), 0x80);
+            s16 r = f_StepWrappedAngleToward((s16)f_CalculateYawFromPositionToPoint(a + 0x2C, D_1F800240, D_1F800244), S16_AT(a, 0x56), 0x80);
             s16 x = D_1F800240;
-            H(a, 0x56) = r;
-            H(b, 0x56) = r;
+            S16_AT(a, 0x56) = r;
+            S16_AT(b, 0x56) = r;
             v[0].hi = x;
-            v[1].hi = U(b, 0x32);
+            v[1].hi = U16_AT(b, 0x32);
             v[2].hi = D_1F800244;
         }
             f_SetCameraFocusPosition(v);
@@ -2202,40 +2193,40 @@ void f_UpdateEvilPigHitAndCaptureState(u8 *a, u8 *b)
                 g[1] = 1;
             }
             D_1F800246_u8 = 2;
-            H(b, 0x56) = H(a, 0x56) = f_StepWrappedAngleToward((s16)f_CalculateYawFromPositionToPoint(a + 0x2C, D_1F800240, D_1F800244), H(a, 0x56), 0x80);
+            S16_AT(b, 0x56) = S16_AT(a, 0x56) = f_StepWrappedAngleToward((s16)f_CalculateYawFromPositionToPoint(a + 0x2C, D_1F800240, D_1F800244), S16_AT(a, 0x56), 0x80);
             f_SetActorAnimation(a, 6, 4);
             a[6]++;
             v[0].hi = D_1F800240;
-            v[1].hi = U(b, 0x32);
+            v[1].hi = U16_AT(b, 0x32);
             v[2].hi = D_1F800244;
             f_SetCameraFocusPosition(v);
-            H(a, 0x44) = 0x40;
-            H(a, 0x40) = 0x5A;
-            if (((((0xC00 - g_CameraYaw) & 0xFFF) - U(a, 0x56)) & 0xFFF) < 0x800) {
-                H(a, 0x6A) = 0x200;
+            S16_AT(a, 0x44) = 0x40;
+            S16_AT(a, 0x40) = 0x5A;
+            if (((((0xC00 - g_CameraYaw) & 0xFFF) - U16_AT(a, 0x56)) & 0xFFF) < 0x800) {
+                S16_AT(a, 0x6A) = 0x200;
             } else {
-                H(a, 0x6A) = -0x200;
+                S16_AT(a, 0x6A) = -0x200;
             }
             break;
         case 1:
-            H(a, 0x58) = (U(a, 0x58) + 0x200) & 0xFFF;
-            s = (rcos(H(a, 0x56)) * H(a, 0x44)) >> 12;
-            c = rsin(H(a, 0x56));
-            H(a, 0x2E) += s;
-            H(a, 0x36) += -(c * H(a, 0x44)) >> 12;
+            S16_AT(a, 0x58) = (U16_AT(a, 0x58) + 0x200) & 0xFFF;
+            s = (rcos(S16_AT(a, 0x56)) * S16_AT(a, 0x44)) >> 12;
+            c = rsin(S16_AT(a, 0x56));
+            S16_AT(a, 0x2E) += s;
+            S16_AT(a, 0x36) += -(c * S16_AT(a, 0x44)) >> 12;
             if (a[0x2B] == 0) {
-                func_8010BBB4(g_CameraState_u8Array, a, H(a, 0x6A));
+                func_8010BBB4(g_CameraState_u8Array, a, S16_AT(a, 0x6A));
             }
             if (a[0x5E] != 0) {
                 D_1F800246_u8 = 0;
                 a[6] = 4;
                 a[7] = 0;
-            } else if (H(a, 0x40) == 0) {
+            } else if (S16_AT(a, 0x40) == 0) {
                 a[0] = 8;
                 a[6] = 7;
                 a[7] = 0;
             } else {
-                H(a, 0x40)--;
+                S16_AT(a, 0x40)--;
             }
             break;
         case 2:
@@ -2243,62 +2234,62 @@ void f_UpdateEvilPigHitAndCaptureState(u8 *a, u8 *b)
             s16 t;
             s16 k;
             s32 m;
-            H(a, 0xB8) -= 0x80;
-            if (H(a, 0xB8) < 0xC00) {
-                H(a, 0xB8) = 0xC00;
+            S16_AT(a, 0xB8) -= 0x80;
+            if (S16_AT(a, 0xB8) < 0xC00) {
+                S16_AT(a, 0xB8) = 0xC00;
             }
-            t = H(a, 0x6A);
+            t = S16_AT(a, 0x6A);
             m = __builtin_abs(t) + 0x20;
             k = m;
             {
-                s16 bb = H(a, 0xB8);
-                s16 r58 = (U(a, 0x58) + 0x200) & 0xFFF;
-                H(a, 0xBA) = bb;
-                H(a, 0xBC) = bb;
-                H(a, 0x58) = r58;
+                s16 bb = S16_AT(a, 0xB8);
+                s16 r58 = (U16_AT(a, 0x58) + 0x200) & 0xFFF;
+                S16_AT(a, 0xBA) = bb;
+                S16_AT(a, 0xBC) = bb;
+                S16_AT(a, 0x58) = r58;
             }
             if ((s16)m > 0x380) {
                 k = 0x380;
             }
             if (t < 0) {
-                H(a, 0x6A) = -k;
+                S16_AT(a, 0x6A) = -k;
             } else {
-                H(a, 0x6A) = k;
+                S16_AT(a, 0x6A) = k;
             }
-            func_8010BBB4(g_CameraState_u8Array, a, H(a, 0x6A));
+            func_8010BBB4(g_CameraState_u8Array, a, S16_AT(a, 0x6A));
             break;
         }
         case 3:
             a[1] = 2;
-            H(a, 0xB8) = 0x1000;
-            H(a, 0xBA) = 0x1000;
-            H(a, 0xBC) = 0x1000;
-            func_8010BBB4(g_CameraState_u8Array, a, H(a, 0x6A));
+            S16_AT(a, 0xB8) = 0x1000;
+            S16_AT(a, 0xBA) = 0x1000;
+            S16_AT(a, 0xBC) = 0x1000;
+            func_8010BBB4(g_CameraState_u8Array, a, S16_AT(a, 0x6A));
             break;
         case 4:
         case 6:
             if (a[6] == 6) {
-                func_8010BBB4(g_CameraState_u8Array, a, H(a, 0x6A));
+                func_8010BBB4(g_CameraState_u8Array, a, S16_AT(a, 0x6A));
             }
             f_SetCameraFocusPosition(a + 0x2C);
             switch (a[7]) {
             case 0:
                 if (a[6] == 4) {
-                    H(a, 0x4A) = -0x1000;
-                    H(a, 0x44) = -0x1400;
-                    H(a, 0x50) = 0x200;
+                    S16_AT(a, 0x4A) = -0x1000;
+                    S16_AT(a, 0x44) = -0x1400;
+                    S16_AT(a, 0x50) = 0x200;
                     f_PlaySoundEffect(0xE, 0, 0);
                 } else {
-                    H(a, 0x44) = -0x3000;
-                    H(a, 0x4A) = 0;
-                    H(a, 0x50) = 0x40;
+                    S16_AT(a, 0x44) = -0x3000;
+                    S16_AT(a, 0x4A) = 0;
+                    S16_AT(a, 0x50) = 0x40;
                 }
-                H(a, 0x40) = 0x10;
+                S16_AT(a, 0x40) = 0x10;
                 a[7]++;
                 goto end;
             case 1:
-                H(a, 0x58) -= 0x200;
-                if ((H(a, 0x4A) += H(a, 0x50)) > 0) {
+                S16_AT(a, 0x58) -= 0x200;
+                if ((S16_AT(a, 0x4A) += S16_AT(a, 0x50)) > 0) {
                     a[0x18] = a[0x19] = a[0x1A] = 0x80;
                     a[7]++;
                     a[0xD] |= 2;
@@ -2306,10 +2297,10 @@ void f_UpdateEvilPigHitAndCaptureState(u8 *a, u8 *b)
                 break;
             case 2:
                 a[0x19] = a[0x1A] = (a[0x18] -= 8);
-                if (--H(a, 0x40) == 0) {
+                if (--S16_AT(a, 0x40) == 0) {
                     if (a[6] == 6) {
                         D_1F800246_u8 = 0;
-                        if (g_GameState.area == 0xE && H(a, 0x6E) == 1) {
+                        if (g_GameState.area == 0xE && S16_AT(a, 0x6E) == 1) {
                             g_ScriptedInteractionMode = 2;
                             g_Area0SpawnedIndexedPickupMask = 1;
                             a[6] = 9;
@@ -2321,51 +2312,51 @@ void f_UpdateEvilPigHitAndCaptureState(u8 *a, u8 *b)
                     }
                     a[7] = 0;
                 }
-                H(a, 0x58) -= 0x200;
-                H(a, 0x4A) += 0x200;
-                if (H(a, 0x4A) > 0x2000) {
-                    H(a, 0x4A) = 0x2000;
+                S16_AT(a, 0x58) -= 0x200;
+                S16_AT(a, 0x4A) += 0x200;
+                if (S16_AT(a, 0x4A) > 0x2000) {
+                    S16_AT(a, 0x4A) = 0x2000;
                 }
                 break;
             default:
                 goto end;
             }
-            W(a, 0x30) += H(a, 0x4A) << 8;
-            W(a, 0x2C) += (rcos(H(a, 0x56)) * H(a, 0x44)) >> 4;
-            W(a, 0x34) -= (rsin(H(a, 0x56)) * H(a, 0x44)) >> 4;
+            S32_AT(a, 0x30) += S16_AT(a, 0x4A) << 8;
+            S32_AT(a, 0x2C) += (rcos(S16_AT(a, 0x56)) * S16_AT(a, 0x44)) >> 4;
+            S32_AT(a, 0x34) -= (rsin(S16_AT(a, 0x56)) * S16_AT(a, 0x44)) >> 4;
             break;
         case 5:
             a[0x2B] = 0;
             a[1] = 2;
             f_SelectNextEvilPigAttack(a);
-            H(a, 0x40) = 0x5A;
+            S16_AT(a, 0x40) = 0x5A;
             a[4] = 1;
             a[5] = 1;
             a[0] = 2;
             a[6] = 3;
             a[7] = 0;
-            H(a, 0x54) = 0;
-            H(a, 0x58) = 0;
-            H(a, 0x56) = 0;
+            S16_AT(a, 0x54) = 0;
+            S16_AT(a, 0x58) = 0;
+            S16_AT(a, 0x56) = 0;
             break;
         case 7:
         {
             s32 t;
             f_SetCameraFocusPosition(a + 0x2C);
-            H(a, 0x44) -= 8;
-            if (H(a, 0x44) < 0x10) {
-                H(a, 0x44) = 0x10;
+            S16_AT(a, 0x44) -= 8;
+            if (S16_AT(a, 0x44) < 0x10) {
+                S16_AT(a, 0x44) = 0x10;
             }
-            t = (U(a, 0x58) + (U(a, 0x44) << 3)) & 0xFFF;
-            H(a, 0x58) = t;
-            if (H(a, 0x44) == 0x10 && (u32)((t + 0x80) & 0xFFF) < 0x101) {
-                H(a, 0x58) = 0;
+            t = (U16_AT(a, 0x58) + (U16_AT(a, 0x44) << 3)) & 0xFFF;
+            S16_AT(a, 0x58) = t;
+            if (S16_AT(a, 0x44) == 0x10 && (u32)((t + 0x80) & 0xFFF) < 0x101) {
+                S16_AT(a, 0x58) = 0;
                 a[6]++;
             }
-            s = (rcos(H(a, 0x56)) * H(a, 0x44)) >> 12;
-            c = rsin(H(a, 0x56));
-            H(a, 0x2E) += s;
-            H(a, 0x36) += -(c * H(a, 0x44)) >> 12;
+            s = (rcos(S16_AT(a, 0x56)) * S16_AT(a, 0x44)) >> 12;
+            c = rsin(S16_AT(a, 0x56));
+            S16_AT(a, 0x2E) += s;
+            S16_AT(a, 0x36) += -(c * S16_AT(a, 0x44)) >> 12;
             break;
         }
         case 8:
@@ -2378,8 +2369,8 @@ void f_UpdateEvilPigHitAndCaptureState(u8 *a, u8 *b)
             a[5] = 1;
             a[6] = 0;
             a[7] = 0;
-            H(a, 0x54) = 0;
-            H(a, 0x58) = 0;
+            S16_AT(a, 0x54) = 0;
+            S16_AT(a, 0x58) = 0;
             break;
         case 9:
             a[1] = 2;
@@ -2416,15 +2407,15 @@ void f_UpdateEvilPigShadowActor(u8 *a)
     switch (a[4]) {
     case 0:
         a[4] = 1;
-        H(a, 0x54) = 0;
+        S16_AT(a, 0x54) = 0;
         if (*(u16 *)(p + 0xB8) == 0x800) {
-            H(a, 0x40) = 0x50;
-            H(a, 0x42) = 0x6E;
+            S16_AT(a, 0x40) = 0x50;
+            S16_AT(a, 0x42) = 0x6E;
         } else {
-            H(a, 0x40) = 0xA0;
-            H(a, 0x42) = 0xDC;
+            S16_AT(a, 0x40) = 0xA0;
+            S16_AT(a, 0x42) = 0xDC;
         }
-        H(a, 0xE) = 0;
+        S16_AT(a, 0xE) = 0;
         a[0x2B] = 0;
         a[0x46] = 0;
         break;
@@ -2433,47 +2424,47 @@ void f_UpdateEvilPigShadowActor(u8 *a)
             a[4] = 3;
             break;
         }
-        if ((W(p, 0) & 0xFF0C) != 0x100) {
+        if ((S32_AT(p, 0) & 0xFF0C) != 0x100) {
             break;
         }
-        W(a, 0x2C) = W(p, 0x2C);
-        W(a, 0x30) = W(p, 0x30);
-        W(a, 0x34) = W(p, 0x34);
+        S32_AT(a, 0x2C) = S32_AT(p, 0x2C);
+        S32_AT(a, 0x30) = S32_AT(p, 0x30);
+        S32_AT(a, 0x34) = S32_AT(p, 0x34);
         a[0x2A] = p[0x2A];
-        r = f_QueryActorTerrainSurface(a, H(a, 0x32));
-        if (r == 1 && H(a, 0x32) <= g_GroundHeight) {
+        r = f_QueryActorTerrainSurface(a, S16_AT(a, 0x32));
+        if (r == 1 && S16_AT(a, 0x32) <= g_GroundHeight) {
             s16 y = g_GroundHeight;
-            s16 x = H(a, 0x2E);
-            s16 z = H(a, 0x36);
+            s16 x = S16_AT(a, 0x2E);
+            s16 z = S16_AT(a, 0x36);
             u16 c0 = g_GroundYaw;
             u16 c1 = g_GroundPitch;
-            H(a, 0x4A) = y;
+            S16_AT(a, 0x4A) = y;
             a[1] = r;
-            H(a, 0x48) = x;
-            H(a, 0x4C) = z;
-            H(a, 0x56) = c0;
-            H(a, 0x58) = c1;
+            S16_AT(a, 0x48) = x;
+            S16_AT(a, 0x4C) = z;
+            S16_AT(a, 0x56) = c0;
+            S16_AT(a, 0x58) = c1;
         } else {
             a[1] = 0;
         }
         if (a[1] == 0) {
             break;
         }
-        v = 0x80 - ((H(a, 0x4A) - H(p, 0x32)) >> 4);
-        H(a, 0x4E) = v;
+        v = 0x80 - ((S16_AT(a, 0x4A) - S16_AT(p, 0x32)) >> 4);
+        S16_AT(a, 0x4E) = v;
         if (v < 0) {
-            H(a, 0x4E) = 0;
+            S16_AT(a, 0x4E) = 0;
             a[1] = 0;
         } else if (v > 0x80) {
-            H(a, 0x4E) = 0x80;
+            S16_AT(a, 0x4E) = 0x80;
         }
-        v = 0x100 - ((H(a, 0x4A) - H(p, 0x32)) >> 4);
-        H(a, 0x50) = v;
+        v = 0x100 - ((S16_AT(a, 0x4A) - S16_AT(p, 0x32)) >> 4);
+        S16_AT(a, 0x50) = v;
         if (v < 0) {
-            H(a, 0x50) = 0;
+            S16_AT(a, 0x50) = 0;
             a[1] = 0;
         } else if (v > 0x100) {
-            H(a, 0x50) = 0x100;
+            S16_AT(a, 0x50) = 0x100;
         }
         break;
     case 2:
@@ -2483,7 +2474,6 @@ void f_UpdateEvilPigShadowActor(u8 *a)
     }
 }
 
-#define P(p, o) (*(u8 **)((u8 *)(p) + (o)))
 extern u8 g_TombaCutsceneControl;
 extern u8 g_InteriorTransitionGate;
 extern u8 D_801193B8[];
@@ -2528,11 +2518,11 @@ void func_8010E7A4(u8 *a)
         if (g_TombaCutsceneControl != 0) {
             a[6]++;
             (*(u8 **)(a + 0x14))[5] = 1;
-            H(a, 0x40) = 10;
+            S16_AT(a, 0x40) = 10;
         }
         break;
     case 4:
-        if (--H(a, 0x40) == 0) {
+        if (--S16_AT(a, 0x40) == 0) {
             a[6]++;
             pl[6] = 0;
             f_SetTombaAnimationIfChanged(pl, 2, 5);
@@ -2542,38 +2532,38 @@ void func_8010E7A4(u8 *a)
         if (g_TombaCutsceneControl != 0) {
             a[6]++;
             pl[6] = 0;
-            H(a, 0x40) = 100;
+            S16_AT(a, 0x40) = 100;
         }
         break;
     case 6:
-        if (--H(a, 0x40) == 0) {
+        if (--S16_AT(a, 0x40) == 0) {
             a[6]++;
             pl[6] = 0;
             f_SetTombaAnimationIfChanged(pl, 1, 5);
-            H(a, 0x40) = 20;
+            S16_AT(a, 0x40) = 20;
         }
         break;
     case 7:
-        if (H(a, 0x40) == 0) {
+        if (S16_AT(a, 0x40) == 0) {
             if (g_TombaCutsceneControl != 0) {
                 a[6]++;
                 pl[6] = 0;
             }
         } else {
-            H(a, 0x40)--;
+            S16_AT(a, 0x40)--;
         }
         break;
     case 8:
         if (g_CameraState_u8Array[0x64] != 7) {
             a[6] = 0;
-            H(a, 0x6A) = 0;
+            S16_AT(a, 0x6A) = 0;
             a[5]++;
             f_SetCameraTransform(g_CameraState_u8Array, D_801193B8);
-            t = &D_8011AD8C[H(a, 0x6A) * 3];
-            U(a, 0x2E) = t[0];
-            U(a, 0x32) = t[1];
-            U(a, 0x36) = t[2];
-            H(a, 0x6A)++;
+            t = &D_8011AD8C[S16_AT(a, 0x6A) * 3];
+            U16_AT(a, 0x2E) = t[0];
+            U16_AT(a, 0x32) = t[1];
+            U16_AT(a, 0x36) = t[2];
+            S16_AT(a, 0x6A)++;
             f_SetCameraMode(7);
         }
         break;
@@ -2600,20 +2590,20 @@ void f_UpdateEvilPigCenterEffectAttack(u8 *a)
             goto hit;
         }
         k = f_CalculateYawFromPositionToPoint(a + 0x2C, 0x12C0, 0x1162) & 0xFFF;
-        t = f_StepWrappedAngleToward(k, H(a, 0x56), 0x80);
-        H(a, 0x56) = t;
+        t = f_StepWrappedAngleToward(k, S16_AT(a, 0x56), 0x80);
+        S16_AT(a, 0x56) = t;
         if (t == k) {
             a[6]++;
             f_SetActorAnimationIfChanged(a, 0xC, 6);
         }
         break;
     case 1:
-        if (U(*(u8 **)(a + 0x38), 2) == 0xA) {
+        if (U16_AT(*(u8 **)(a + 0x38), 2) == 0xA) {
             a[6]++;
             f_PlaySoundEffect(0x86, 0, 0);
-            v.x = U(*(u8 **)(a + 0xDC), 0x2C);
-            v.y = U(*(u8 **)(a + 0xDC), 0x30);
-            v.z = U(*(u8 **)(a + 0xDC), 0x34);
+            v.x = U16_AT(*(u8 **)(a + 0xDC), 0x2C);
+            v.y = U16_AT(*(u8 **)(a + 0xDC), 0x30);
+            v.z = U16_AT(*(u8 **)(a + 0xDC), 0x34);
             f_SpawnTransientEffectAtShortPosition(0xB06, &v, 0);
         }
         break;
@@ -2621,15 +2611,15 @@ void f_UpdateEvilPigCenterEffectAttack(u8 *a)
         if (a[0x79] == 1) {
             a[6]++;
             f_SetActorAnimationIfChanged(a, 0, 6);
-            H(a, 0x40) = 6;
+            S16_AT(a, 0x40) = 6;
         }
         break;
     case 3:
-        if (--H(a, 0x40) == 0) {
-            H(a, 0x40) = 0x46;
+        if (--S16_AT(a, 0x40) == 0) {
+            S16_AT(a, 0x40) = 0x46;
             a[6]++;
         }
-        H(a, 0x56) = f_StepWrappedAngleToward((s16)f_CalculateYawFromPositionToPoint(a + 0x2C, g_TombaX, g_TombaZ), H(a, 0x56), 0x80);
+        S16_AT(a, 0x56) = f_StepWrappedAngleToward((s16)f_CalculateYawFromPositionToPoint(a + 0x2C, g_TombaX, g_TombaZ), S16_AT(a, 0x56), 0x80);
         break;
     case 4:
         if (f_TestTombaOverlapsEvilPig(a) != 0) {
@@ -2642,14 +2632,14 @@ void f_UpdateEvilPigCenterEffectAttack(u8 *a)
             a[7] = 0;
             break;
         }
-        if (--H(a, 0x40) == 0) {
-            if (H(a, 0x64) != 2) {
+        if (--S16_AT(a, 0x40) == 0) {
+            if (S16_AT(a, 0x64) != 2) {
                 a[5] = 0;
             }
             a[6] = 0;
-            H(a, 0x64) = 0;
+            S16_AT(a, 0x64) = 0;
         }
-        H(a, 0x56) = f_StepWrappedAngleToward((s16)f_CalculateYawFromPositionToPoint(a + 0x2C, g_TombaX, g_TombaZ), H(a, 0x56), 0x80);
+        S16_AT(a, 0x56) = f_StepWrappedAngleToward((s16)f_CalculateYawFromPositionToPoint(a + 0x2C, g_TombaX, g_TombaZ), S16_AT(a, 0x56), 0x80);
         break;
     }
 }
@@ -2658,11 +2648,11 @@ static inline s16 leap_pitch(u8 *a, s16 x, s16 y, s16 z)
 {
     s32 dx, dy, dz;
     s32 s2, c2;
-    dx = x - H(a, 0x2E);
-    dy = y - H(a, 0x32);
-    dz = z - H(a, 0x36);
-    s2 = rcos(-H(a, 0x56));
-    c2 = rsin(-H(a, 0x56));
+    dx = x - S16_AT(a, 0x2E);
+    dy = y - S16_AT(a, 0x32);
+    dz = z - S16_AT(a, 0x36);
+    s2 = rcos(-S16_AT(a, 0x56));
+    c2 = rsin(-S16_AT(a, 0x56));
     return ratan2(dy, (s2 * dx + c2 * dz) >> 12);
 }
 /* Runs A0A attack state 6: chooses a side relative to Tomba, computes a bounded launch angle, performs an
@@ -2677,7 +2667,7 @@ void f_UpdateEvilPigLeapingAttack(u8 *a)
     }
     switch (a[6]) {
     case 0:
-        if (f_TestWrappedAngleSide((s16)f_CalculateYawFromPositionToPoint(a + 0x2C, g_TombaX, g_TombaZ), H(a, 0x60), 0) != 0) {
+        if (f_TestWrappedAngleSide((s16)f_CalculateYawFromPositionToPoint(a + 0x2C, g_TombaX, g_TombaZ), S16_AT(a, 0x60), 0) != 0) {
             a[0xBE] = 1;
         } else {
             a[0xBE] = 0;
@@ -2685,15 +2675,15 @@ void f_UpdateEvilPigLeapingAttack(u8 *a)
         a[6]++;
     case 1:
         if (a[0xBE] == 0) {
-            k = U(a, 0x60) & 0xFFF;
+            k = U16_AT(a, 0x60) & 0xFFF;
         } else {
-            k = (U(a, 0x60) + 0x800) & 0xFFF;
+            k = (U16_AT(a, 0x60) + 0x800) & 0xFFF;
         }
-        H(a, 0x56) = f_StepWrappedAngleToward(k, H(a, 0x56), 0x100);
-        if (H(a, 0x56) == k) {
+        S16_AT(a, 0x56) = f_StepWrappedAngleToward(k, S16_AT(a, 0x56), 0x100);
+        if (S16_AT(a, 0x56) == k) {
             f_SetActorAnimationIfChanged(a, 0xD, 4);
             a[6]++;
-            H(a, 0x44) = 0;
+            S16_AT(a, 0x44) = 0;
             {
                 s16 t = leap_pitch(a, g_TombaX, *(u16 *)&g_TombaY_s16 + 0xC8, g_TombaZ);
                 s16 m = t;
@@ -2702,33 +2692,33 @@ void f_UpdateEvilPigLeapingAttack(u8 *a)
                 } else if (t > 0x400) {
                     m = 0x400;
                 }
-                H(a, 0x70) = m;
-                H(a, 0x62) = m >> 1;
+                S16_AT(a, 0x70) = m;
+                S16_AT(a, 0x62) = m >> 1;
             }
         }
         break;
     case 2:
-        H(a, 0x58) = f_StepWrappedAngleToward(H(a, 0x62), H(a, 0x58), 0x80);
+        S16_AT(a, 0x58) = f_StepWrappedAngleToward(S16_AT(a, 0x62), S16_AT(a, 0x58), 0x80);
         if (a[0xBE] == 0) {
-            k = U(a, 0x60) & 0xFFF;
+            k = U16_AT(a, 0x60) & 0xFFF;
         } else {
-            k = (U(a, 0x60) + 0x800) & 0xFFF;
+            k = (U16_AT(a, 0x60) + 0x800) & 0xFFF;
         }
-        H(a, 0x44) -= 0x80;
-        if (H(a, 0x44) < -0x1600) {
-            H(a, 0x44) = -0x1600;
+        S16_AT(a, 0x44) -= 0x80;
+        if (S16_AT(a, 0x44) < -0x1600) {
+            S16_AT(a, 0x44) = -0x1600;
         }
-        W(a, 0x2C) += (rcos(k) * H(a, 0x44)) >> 4;
-        W(a, 0x34) -= (rsin(k) * H(a, 0x44)) >> 4;
+        S32_AT(a, 0x2C) += (rcos(k) * S16_AT(a, 0x44)) >> 4;
+        S32_AT(a, 0x34) -= (rsin(k) * S16_AT(a, 0x44)) >> 4;
         if (a[0x5F] == 0) {
-            s16 h = (H(a, 0x86) - H(a, 0x84)) / 2;
-            s16 q = H(a, 0x84) / 2;
-            s16 d = U(a, 0x80);
+            s16 h = (S16_AT(a, 0x86) - S16_AT(a, 0x84)) / 2;
+            s16 q = S16_AT(a, 0x84) / 2;
+            s16 d = U16_AT(a, 0x80);
             s16 ang;
             if (a[0xBE] == 0) {
-                ang = U(a, 0x60);
+                ang = U16_AT(a, 0x60);
             } else {
-                ang = U(a, 0x60) + 0x800;
+                ang = U16_AT(a, 0x60) + 0x800;
             }
             if (f_ResolveActorRadialTerrainContact(a, d, h, ang) != 0 || f_ResolveActorRadialTerrainContact(a, d, (s16)-q, ang) != 0) {
                 a[0x5F] = a[0xBE] + 2;
@@ -2738,11 +2728,11 @@ void f_UpdateEvilPigLeapingAttack(u8 *a)
         if (a[0x29] == 0) {
             s16 ang;
             if (a[0xBE] == 0) {
-                ang = U(a, 0x60);
+                ang = U16_AT(a, 0x60);
             } else {
-                ang = U(a, 0x60) + 0x800;
+                ang = U16_AT(a, 0x60) + 0x800;
             }
-            a[0x29] = f_ProbeActorTerrainAtOffset(a, 0, (s16)(U(a, 0x86) - U(a, 0x84) + 0x50), ang);
+            a[0x29] = f_ProbeActorTerrainAtOffset(a, 0, (s16)(U16_AT(a, 0x86) - U16_AT(a, 0x84) + 0x50), ang);
             if (a[0x29] != 0) {
                 a[0x29] &= 1;
                 if (a[0x29] != 0) {
@@ -2753,16 +2743,16 @@ void f_UpdateEvilPigLeapingAttack(u8 *a)
         if (a[0x79] == 1) {
             func_801185FC(a, 0);
             a[6]++;
-            H(a, 0x44) = 0;
+            S16_AT(a, 0x44) = 0;
             f_SetActorAnimationIfChanged(a, 0xE, 4);
-            H(a, 0x40) = 0x28;
+            S16_AT(a, 0x40) = 0x28;
         }
         break;
     case 3:
-        if (H(a, 0x40) % 10 == 0) {
+        if (S16_AT(a, 0x40) % 10 == 0) {
             f_PlaySoundEffect(0x30, -0xC, 0);
         }
-        if (H(a, 0x40) < 0x14 && f_TestTombaOverlapsEvilPig(a) != 0) {
+        if (S16_AT(a, 0x40) < 0x14 && f_TestTombaOverlapsEvilPig(a) != 0) {
             a[0] = 2;
             f_SetActorAnimationIfChanged(a, 3, 4);
             f_SelectNextEvilPigAttack(a);
@@ -2771,21 +2761,21 @@ void f_UpdateEvilPigLeapingAttack(u8 *a)
             a[7] = 0;
             break;
         }
-        if (H(a, 0x40) == 0) {
-            H(a, 0x58) = f_StepWrappedAngleToward(0, H(a, 0x58), 0x80);
+        if (S16_AT(a, 0x40) == 0) {
+            S16_AT(a, 0x58) = f_StepWrappedAngleToward(0, S16_AT(a, 0x58), 0x80);
             if (a[0x79] == 1) {
-                if (H(a, 0x64) != 2) {
+                if (S16_AT(a, 0x64) != 2) {
                     a[5] = 0;
                     a[6] = 0;
                 } else {
                     a[6] = 0;
                 }
-                H(a, 0x64) = 0;
+                S16_AT(a, 0x64) = 0;
                 f_SetActorAnimationIfChanged(a, 0, 3);
-                H(a, 0x58) = 0;
+                S16_AT(a, 0x58) = 0;
             }
         } else {
-            H(a, 0x40)--;
+            S16_AT(a, 0x40)--;
         }
         break;
     }
@@ -2822,16 +2812,16 @@ void f_UpdateEvilPigBattleActor(u8 *a)
             if (f_InitializeMultiPartActorModel(a, 0x11, *(void **)(t + 0x48), D_8011BDD8) != 0) {
                 break;
             }
-            H(a, 0x80) = 0x5A;
-            H(a, 0x82) = 0xB4;
-            H(a, 0x84) = 0xAA;
-            H(a, 0x86) = 0x10E;
+            S16_AT(a, 0x80) = 0x5A;
+            S16_AT(a, 0x82) = 0xB4;
+            S16_AT(a, 0x84) = 0xAA;
+            S16_AT(a, 0x86) = 0x10E;
             a[0x1B] = 0;
-            H(a, 0x58) = 0;
-            H(a, 0x56) = 0;
-            H(a, 0x54) = 0;
+            S16_AT(a, 0x58) = 0;
+            S16_AT(a, 0x56) = 0;
+            S16_AT(a, 0x54) = 0;
             a[0x47] = 0;
-            H(a, 0x40) = 0;
+            S16_AT(a, 0x40) = 0;
             a[0x29] = 0;
             a[0x5E] = 0;
             a[1] = 0;
@@ -2870,25 +2860,25 @@ void f_UpdateEvilPigBattleActor(u8 *a)
             a[5] = 0;
             a[6] = 0;
             a[7] = 0;
-            H(a, 0x64) = 0;
-            H(a, 0x66) = 0;
-            H(a, 0x68) = 0;
-            H(a, 0x6A) = 0;
-            H(a, 0x6C) = 0;
-            H(a, 0x6E) = 3;
+            S16_AT(a, 0x64) = 0;
+            S16_AT(a, 0x66) = 0;
+            S16_AT(a, 0x68) = 0;
+            S16_AT(a, 0x6A) = 0;
+            S16_AT(a, 0x6C) = 0;
+            S16_AT(a, 0x6E) = 3;
             a[0x2A] = 0;
             f_SetActorAnimation(a, 0, 0);
             a[0] = 2;
-            H(a, 0x56) = f_CalculateYawFromPositionToPoint(a + 0x2C, g_TombaX, g_TombaZ);
+            S16_AT(a, 0x56) = f_CalculateYawFromPositionToPoint(a + 0x2C, g_TombaX, g_TombaZ);
             break;
         }
         break;
     case 1:
         a[1] = 1;
-        H(a, 0x80) = 0x5A;
-        H(a, 0x82) = 0xB4;
-        H(a, 0x84) = 0xAA;
-        H(a, 0x86) = 0x10E;
+        S16_AT(a, 0x80) = 0x5A;
+        S16_AT(a, 0x82) = 0xB4;
+        S16_AT(a, 0x84) = 0xAA;
+        S16_AT(a, 0x86) = 0x10E;
         if (a[0x2B] != 0) {
             a[0x2B]--;
         } else {
@@ -2918,7 +2908,7 @@ void f_UpdateEvilPigBattleActor(u8 *a)
                     a[7] = 0;
                     break;
                 }
-                H(a, 0x56) = f_StepWrappedAngleToward((s16)f_CalculateYawFromPositionToPoint(a + 0x2C, g_TombaX, g_TombaZ), H(a, 0x56), 0x80);
+                S16_AT(a, 0x56) = f_StepWrappedAngleToward((s16)f_CalculateYawFromPositionToPoint(a + 0x2C, g_TombaX, g_TombaZ), S16_AT(a, 0x56), 0x80);
                 break;
             case 1:
                 f_UpdateEvilPigRelocationAttack(a);
@@ -2936,17 +2926,17 @@ void f_UpdateEvilPigBattleActor(u8 *a)
                 switch (a[6]) {
                 case 0:
                     f_SetActorAnimationIfChanged(a, 0xA, 4);
-                    H(a, 0x40) = (rand() & 0x30) + 0x28;
+                    S16_AT(a, 0x40) = (rand() & 0x30) + 0x28;
                     a[6]++;
                     break;
                 case 1:
-                    if (--H(a, 0x40) == 0) {
+                    if (--S16_AT(a, 0x40) == 0) {
                         f_SetActorAnimationIfChanged(a, 0, 0xA);
                         a[5] = 0;
                         a[6] = 0;
-                        H(a, 0x64) = 0;
+                        S16_AT(a, 0x64) = 0;
                     }
-                    H(a, 0x56) = f_StepWrappedAngleToward((s16)f_CalculateYawFromPositionToPoint(a + 0x2C, g_TombaX, g_TombaZ), H(a, 0x56), 0x80);
+                    S16_AT(a, 0x56) = f_StepWrappedAngleToward((s16)f_CalculateYawFromPositionToPoint(a + 0x2C, g_TombaX, g_TombaZ), S16_AT(a, 0x56), 0x80);
                     break;
                 }
                 break;
@@ -2987,35 +2977,35 @@ void f_UpdateEvilPigBattleIntroduction(u8 *a)
         func_8010E7A4(a);
         break;
     case 1:
-        if (H(a, 0x6A) != -1) {
-            f_SetCameraTransform(g_CameraState_u8Array, D_801193B8 + H(a, 0x6A) * 12);
-            t = &D_8011AD8C[H(a, 0x6A) * 3];
-            U(a, 0x2E) = t[0];
-            U(a, 0x32) = t[1];
-            U(a, 0x36) = t[2];
-            H(a, 0x6A)++;
-            if (*(s16 *)(D_801193B8 + H(a, 0x6A) * 12) == 0) {
-                H(a, 0x6A) = -1;
+        if (S16_AT(a, 0x6A) != -1) {
+            f_SetCameraTransform(g_CameraState_u8Array, D_801193B8 + S16_AT(a, 0x6A) * 12);
+            t = &D_8011AD8C[S16_AT(a, 0x6A) * 3];
+            U16_AT(a, 0x2E) = t[0];
+            U16_AT(a, 0x32) = t[1];
+            U16_AT(a, 0x36) = t[2];
+            S16_AT(a, 0x6A)++;
+            if (*(s16 *)(D_801193B8 + S16_AT(a, 0x6A) * 12) == 0) {
+                S16_AT(a, 0x6A) = -1;
             }
         }
         switch (a[6]) {
         case 0:
             a[1] = 1;
-            if (H(a, 0x6A) >= 0xFB) {
+            if (S16_AT(a, 0x6A) >= 0xFB) {
                 f_SpawnTransientEffect(0xB03, 0);
                 f_SpawnTransientEffect(0xB04, 0);
                 a[6]++;
             }
             break;
         case 1:
-            H(a, 0x56) += 0x100;
-            if (H(a, 0x6A) >= 0x12C) {
+            S16_AT(a, 0x56) += 0x100;
+            if (S16_AT(a, 0x6A) >= 0x12C) {
                 a[6]++;
             }
             break;
         case 2:
-            H(a, 0x56) = f_StepWrappedAngleToward((s16)f_CalculateYawFromPositionToPoint(a + 0x2C, g_TombaX, g_TombaZ), H(a, 0x56), 0x80);
-            if (H(a, 0x6A) == -1) {
+            S16_AT(a, 0x56) = f_StepWrappedAngleToward((s16)f_CalculateYawFromPositionToPoint(a + 0x2C, g_TombaX, g_TombaZ), S16_AT(a, 0x56), 0x80);
+            if (S16_AT(a, 0x6A) == -1) {
                 a[0x70] = 2;
                 a[6]++;
             }
@@ -3034,7 +3024,7 @@ void f_UpdateEvilPigBattleIntroduction(u8 *a)
             f_RestorePreviousCameraMode();
             f_EndScriptedInteractionAudio();
             g = (u8 *)&g_GameState;
-            H(a, 0x58) = 0;
+            S16_AT(a, 0x58) = 0;
             g[0x1AA] |= 1;
             break;
         }
@@ -3062,29 +3052,6 @@ typedef struct {
     u16 uv2;
     u16 pad;
 } T2PolyGT3;
-#define T2_ldv3t(r0)                                                                                                   \
-    __asm__ volatile("lwc2 $0, 0x10(%0);"                                                                              \
-                     "lw $12, 0x14(%0);"                                                                               \
-                     "lwc2 $2, 0x18(%0);"                                                                              \
-                     "mtc2 $12, $1;"                                                                                   \
-                     "lwc2 $4, 0x1C(%0);"                                                                              \
-                     "srl $12, $12, 16;"                                                                               \
-                     "mtc2 $12, $3;"                                                                                   \
-                     "lwc2 $5, 0x20(%0)"                                                                               \
-                     :                                                                                                 \
-                     : "r"(r0)                                                                                         \
-                     : "$12")
-#define T2_rtpt() __asm__ volatile(".word 0x4A280030")
-#define T2_nclip() __asm__ volatile(".word 0x4B400006")
-#define T2_avsz3() __asm__ volatile(".word 0x4B58002D")
-#define T2_stflg(r0) __asm__ volatile("cfc2 $12, $31;" "nop;" "sw $12, 0( %0 )" : : "r"(r0) : "$12", "memory")
-#define T2_stopz(r0) __asm__ volatile("swc2 $24, 0( %0 )" : : "r"(r0) : "memory")
-#define T2_stotz(r0) __asm__ volatile("swc2 $7, 0( %0 )" : : "r"(r0) : "memory")
-#define T2_stsxy3_gt3(r0)                                                                                              \
-    __asm__ volatile("swc2 $12, 8( %0 );" "swc2 $13, 20( %0 );" "swc2 $14, 32( %0 )" : : "r"(r0) : "memory")
-#define T2_stsz1(r0) __asm__ volatile("swc2 $17, 0( %0 )" : : "r"(r0) : "memory")
-#define T2_stsz2(r0) __asm__ volatile("swc2 $18, 0( %0 )" : : "r"(r0) : "memory")
-#define T2_stsz3(r0) __asm__ volatile("swc2 $19, 0( %0 )" : : "r"(r0) : "memory")
 extern void *g_UiPrimitiveCursor;
 extern u8 D_8011BF14_u8;
 extern u8 D_8011BF16_u8;
@@ -3214,33 +3181,6 @@ typedef struct {
     u16 x3, y3;
     u32 uv3;
 } T2PolyGT4;
-#define T2_ldv3p(r0)                                                                                                   \
-    __asm__ volatile("lw $12, 0x18(%0);"                                                                               \
-                     "lwc2 $0, 0x14(%0);"                                                                              \
-                     "mtc2 $12, $1;"                                                                                   \
-                     "srl $12, $12, 16;"                                                                               \
-                     "mtc2 $12, $3;"                                                                                   \
-                     "lwc2 $2, 0x1C(%0);"                                                                              \
-                     "lw $12, 0x24(%0);"                                                                               \
-                     "lwc2 $4, 0x20(%0);"                                                                              \
-                     "mtc2 $12, $5"                                                                                    \
-                     :                                                                                                 \
-                     : "r"(r0)                                                                                         \
-                     : "$12")
-#define T2_ldv1p(r0)                                                                                                   \
-    __asm__ volatile("lw $12, 0x24(%0);"                                                                               \
-                     "lwc2 $0, 0x28(%0);"                                                                              \
-                     "srl $12, $12, 16;"                                                                               \
-                     "mtc2 $12, $1"                                                                                    \
-                     :                                                                                                 \
-                     : "r"(r0)                                                                                         \
-                     : "$12")
-#define T2_rtps() __asm__ volatile(".word 0x4A180001")
-#define T2_avsz4() __asm__ volatile(".word 0x4B68002E")
-#define T2_stsxy(r0) __asm__ volatile("swc2 $14, 0( %0 )" : : "r"(r0) : "memory")
-#define T2_stsxy3_gt4(r0)                                                                                              \
-    __asm__ volatile("swc2 $12, 8( %0 );" "swc2 $13, 20( %0 );" "swc2 $14, 32( %0 )" : : "r"(r0) : "memory")
-#define T2_stsz0(r0) __asm__ volatile("swc2 $16, 0( %0 )" : : "r"(r0) : "memory")
 u32 *func_8010FD74(u32 *f, u32 *ot, s32 n)
 {
     s32 sa[4];
@@ -3427,56 +3367,6 @@ void func_8011024C(PartList *a)
     D_8011BF16 = q->b;
 }
 
-#define T2_ldv3p(r0)                                                                                                   \
-    __asm__ volatile("lw $12, 0x18(%0);"                                                                               \
-                     "lwc2 $0, 0x14(%0);"                                                                              \
-                     "mtc2 $12, $1;"                                                                                   \
-                     "srl $12, $12, 16;"                                                                               \
-                     "mtc2 $12, $3;"                                                                                   \
-                     "lwc2 $2, 0x1C(%0);"                                                                              \
-                     "lw $12, 0x24(%0);"                                                                               \
-                     "lwc2 $4, 0x20(%0);"                                                                              \
-                     "mtc2 $12, $5"                                                                                    \
-                     :                                                                                                 \
-                     : "r"(r0)                                                                                         \
-                     : "$12")
-#define T2_ldv3t(r0)                                                                                                   \
-    __asm__ volatile("lwc2 $0, 0x10(%0);"                                                                              \
-                     "lw $12, 0x14(%0);"                                                                               \
-                     "lwc2 $2, 0x18(%0);"                                                                              \
-                     "mtc2 $12, $1;"                                                                                   \
-                     "lwc2 $4, 0x1C(%0);"                                                                              \
-                     "srl $12, $12, 16;"                                                                               \
-                     "mtc2 $12, $3;"                                                                                   \
-                     "lwc2 $5, 0x20(%0)"                                                                               \
-                     :                                                                                                 \
-                     : "r"(r0)                                                                                         \
-                     : "$12")
-#define T2_ldv1p(r0)                                                                                                   \
-    __asm__ volatile("lw $12, 0x24(%0);"                                                                               \
-                     "lwc2 $0, 0x28(%0);"                                                                              \
-                     "srl $12, $12, 16;"                                                                               \
-                     "mtc2 $12, $1"                                                                                    \
-                     :                                                                                                 \
-                     : "r"(r0)                                                                                         \
-                     : "$12")
-#define T2_rtpt() __asm__ volatile(".word 0x4A280030")
-#define T2_rtps() __asm__ volatile(".word 0x4A180001")
-#define T2_nclip() __asm__ volatile(".word 0x4B400006")
-#define T2_avsz3() __asm__ volatile(".word 0x4B58002D")
-#define T2_avsz4() __asm__ volatile(".word 0x4B68002E")
-#define T2_stflg(r0) __asm__ volatile("cfc2 $12, $31;" "nop;" "sw $12, 0( %0 )" : : "r"(r0) : "$12", "memory")
-#define T2_stopz(r0) __asm__ volatile("swc2 $24, 0( %0 )" : : "r"(r0) : "memory")
-#define T2_stotz(r0) __asm__ volatile("swc2 $7, 0( %0 )" : : "r"(r0) : "memory")
-#define T2_stsxy(r0) __asm__ volatile("swc2 $14, 0( %0 )" : : "r"(r0) : "memory")
-#define T2_stsxy3_gt4(r0)                                                                                              \
-    __asm__ volatile("swc2 $12, 8( %0 );" "swc2 $13, 20( %0 );" "swc2 $14, 32( %0 )" : : "r"(r0) : "memory")
-#define T2_stsxy3_gt3(r0)                                                                                              \
-    __asm__ volatile("swc2 $12, 8( %0 );" "swc2 $13, 20( %0 );" "swc2 $14, 32( %0 )" : : "r"(r0) : "memory")
-#define T2_stsz0(r0) __asm__ volatile("swc2 $16, 0( %0 )" : : "r"(r0) : "memory")
-#define T2_stsz1(r0) __asm__ volatile("swc2 $17, 0( %0 )" : : "r"(r0) : "memory")
-#define T2_stsz2(r0) __asm__ volatile("swc2 $18, 0( %0 )" : : "r"(r0) : "memory")
-#define T2_stsz3(r0) __asm__ volatile("swc2 $19, 0( %0 )" : : "r"(r0) : "memory")
 u32 *func_801103F4(u32 *f, u32 *ot, s32 n)
 {
     s32 sz[3];
@@ -3742,36 +3632,6 @@ typedef struct {
 } T2Pt16;
 extern s32 g_FileTable[];
 typedef struct { u8 pad0[0x10]; s16 list[1]; } TriGrid;
-#define TRI_ROW(L, R, N)                                                 \
-    {                                                                    \
-        s32 xe = (R) >> 16;                                              \
-        s32 xs = (L) >> 16;                                              \
-        s32 x;                                                           \
-        if (y >= 0 && y < *(s16 *)(g + 0xA)) {                          \
-            s16 *cell;                                                   \
-            if (xe >= *(s16 *)(g + 8)) {                                 \
-                xe = *(s16 *)(g + 8) - 1;                                \
-            }                                                            \
-            x = xs;                                                      \
-            if (x < 0) {                                                 \
-                x = 0;                                                   \
-            }                                                            \
-            cell = (s16 *)g_FileTable[8];                                 \
-            cell += 2;                                                   \
-            cell += x * *(s16 *)(g + 0xA) + y;                           \
-            while (x <= xe) {                                            \
-                if (*cell != -1) {                                       \
-                    u8 n = g[6];                                         \
-                    if (n < 0xFE) {                                      \
-                        g[6] = n + 1;                                    \
-                        ((TriGrid *)g)->list[n] = *cell;                  \
-                    }                                                    \
-                }                                                        \
-                x++;                                                     \
-                cell += *(s16 *)(g + 0xA);                               \
-            }                                                            \
-        }                                                                \
-    }
 void func_80110CF8(u8 *g, T2Pt16 *p0, T2Pt16 *p1, T2Pt16 *p2)
 {
     s32 x0, y0, x1, y1, x2, y2, t;
@@ -3870,20 +3730,20 @@ void func_80111264(u8 *a)
 
     switch (a[4]) {
     case 0:
-        H(a, 0x48) = 0xC0;
-        H(a, 0x4A) = 0xC0;
-        H(a, 0x32) = -0xA;
+        S16_AT(a, 0x48) = 0xC0;
+        S16_AT(a, 0x4A) = 0xC0;
+        S16_AT(a, 0x32) = -0xA;
         a[4] = 1;
     case 1:
-        w = W(a, 0x38);
-        W(a, 0x34) = w;
+        w = S32_AT(a, 0x38);
+        S32_AT(a, 0x34) = w;
         if (w == 0) {
-            W(a, 0x38) = (s32)D_8011BF30;
-            W(a, 0x34) = (s32)D_8011BF30;
+            S32_AT(a, 0x38) = (s32)D_8011BF30;
+            S32_AT(a, 0x34) = (s32)D_8011BF30;
         }
-        H(a, 0x2C) = U(o, 0x2E) + ((H(W(o, 0xC0), 0x1A) * 5) >> 8);
-        H(a, 0x2E) = U(o, 0x32) + ((H(W(o, 0xC0), 0x20) * 5) >> 8);
-        H(a, 0x30) = U(o, 0x36) + ((H(W(o, 0xC0), 0x26) * 5) >> 8);
+        S16_AT(a, 0x2C) = U16_AT(o, 0x2E) + ((S16_AT(S32_AT(o, 0xC0), 0x1A) * 5) >> 8);
+        S16_AT(a, 0x2E) = U16_AT(o, 0x32) + ((S16_AT(S32_AT(o, 0xC0), 0x20) * 5) >> 8);
+        S16_AT(a, 0x30) = U16_AT(o, 0x36) + ((S16_AT(S32_AT(o, 0xC0), 0x26) * 5) >> 8);
         a[7] = 0x80 - o[0x18];
         if (o[4] < 2) {
             a[1] = o[1];
@@ -3910,16 +3770,16 @@ void func_801113A0(u8 *a)
     case 0:
         a[4] = 1;
         a[7] = 0;
-        H(a, 0x4C) = -0x200;
-        s = rcos(H(a, 0x4A));
-        c = rsin(H(a, 0x4A));
+        S16_AT(a, 0x4C) = -0x200;
+        s = rcos(S16_AT(a, 0x4A));
+        c = rsin(S16_AT(a, 0x4A));
         s = (s * 200) >> 12;
         c = (c * 200) >> 12;
-        H(a, 0x2C) += s;
-        H(a, 0x30) += c;
-        H(a, 0x2E) -= 0x50;
+        S16_AT(a, 0x2C) += s;
+        S16_AT(a, 0x30) += c;
+        S16_AT(a, 0x2E) -= 0x50;
     case 1:
-        W(a, 0x50) = *(s32 *)&tbl.v[a[7] * 4];
+        S32_AT(a, 0x50) = *(s32 *)&tbl.v[a[7] * 4];
         a[7]++;
         if (a[7] >= 0xC) {
             a[4] = 2;
@@ -3957,7 +3817,7 @@ void func_80111564(u8 *a)
     }
     k = s[0];
     if (k & 0x80) {
-        W(a, 0x40) = 0;
+        S32_AT(a, 0x40) = 0;
         k &= 0x7F;
     } else {
         *(u8 **)(a + 0x40) = s + 1;
@@ -3968,9 +3828,9 @@ void func_80111564(u8 *a)
     c.b[0] = a[0x54];
     c.b[1] = a[0x58];
     cam = g_Camera_u8Array;
-    H(a, 0x4A) = ratan2(H(a, 0x2C) - H(cam, 2), H(a, 0x30) - H(cam, 0xA));
+    S16_AT(a, 0x4A) = ratan2(S16_AT(a, 0x2C) - S16_AT(cam, 2), S16_AT(a, 0x30) - S16_AT(cam, 0xA));
     f_SetEffectRenderTransform(a + 0x2C, &c, a + 0x48);
-    f_DrawPackedGouraudQuadStream(m, 0, H(a, 0x32), 0);
+    f_DrawPackedGouraudQuadStream(m, 0, S16_AT(a, 0x32), 0);
 }
 
 typedef struct { u8 a, b, c, d; } Ent;
@@ -4039,9 +3899,9 @@ void func_801117C8(u8 *a0)
             r = e[i].c << 4;
             s = rcos(i * 0xC3) * e[i].b;
             c = rsin(i * 0xC3) * e[i].b;
-            v[0] = H(a, 0x2C) + ((s * r) >> 19);
-            v[2] = H(a, 0x30) + ((c * r) >> 19);
-            v[1] = H(a, 0x2E) - ((rsin(r) * e[i].a) >> 8);
+            v[0] = S16_AT(a, 0x2C) + ((s * r) >> 19);
+            v[2] = S16_AT(a, 0x30) + ((c * r) >> 19);
+            v[1] = S16_AT(a, 0x2E) - ((rsin(r) * e[i].a) >> 8);
             gte_ldv0(v);
             gte_rtps();
             gte_stsxy(p + 2);
@@ -4136,31 +3996,31 @@ void func_80111B68(u8 *a)
     s32 r, sx, sz, k, o;
 
     c = D_801091C8;
-    ang = H(a, 0x4C);
+    ang = S16_AT(a, 0x4C);
     do {
         r = e[i * 4 + 2] * 16;
         sx = rcos(ang) * e[i * 4 + 1];
         sz = rsin(ang) * e[i * 4 + 1];
-        pos.x = U(a, 0x2C) + ((sx * r) >> 22);
-        pos.z = U(a, 0x30) + ((sz * r) >> 22);
-        pos.y = U(a, 0x2E) - ((rsin(r) * e[i * 4 + 0]) >> 10);
+        pos.x = U16_AT(a, 0x2C) + ((sx * r) >> 22);
+        pos.z = U16_AT(a, 0x30) + ((sz * r) >> 22);
+        pos.y = U16_AT(a, 0x2E) - ((rsin(r) * e[i * 4 + 0]) >> 10);
         k = i & 3;
         if (i & 1) {
-            rot.x = -U(a, 0x48);
-            rot.y = -U(a, 0x4A);
-            rot.z = -U(a, 0x4C);
+            rot.x = -U16_AT(a, 0x48);
+            rot.y = -U16_AT(a, 0x4A);
+            rot.z = -U16_AT(a, 0x4C);
         } else {
-            rot.x = U(a, 0x48);
-            rot.y = U(a, 0x4A);
-            rot.z = U(a, 0x4C);
+            rot.x = U16_AT(a, 0x48);
+            rot.y = U16_AT(a, 0x4A);
+            rot.z = U16_AT(a, 0x4C);
         }
         f_SetEffectRenderTransform(&pos, &c, &rot);
         if (k == 0) {
-            f_DrawModelPrimitiveStreamForCurrentArea(W(a, 0x3C), g_RenderOrderingTables_s32, 0);
+            f_DrawModelPrimitiveStreamForCurrentArea(S32_AT(a, 0x3C), g_RenderOrderingTables_s32, 0);
         } else if (k == 1) {
-            f_DrawModelPrimitiveStreamForCurrentArea(W(a, 0x34), g_RenderOrderingTables_s32, 0);
+            f_DrawModelPrimitiveStreamForCurrentArea(S32_AT(a, 0x34), g_RenderOrderingTables_s32, 0);
         } else {
-            f_DrawModelPrimitiveStreamForCurrentArea(W(a, 0x38), g_RenderOrderingTables_s32, 0);
+            f_DrawModelPrimitiveStreamForCurrentArea(S32_AT(a, 0x38), g_RenderOrderingTables_s32, 0);
         }
         i++;
         ang += 0x124;
@@ -4178,43 +4038,43 @@ void func_80111D3C(u8 *a)
 
     switch (a[4]) {
     case 0:
-        H(b, 0) = U(a, 0x2C);
-        H(b, 2) = U(a, 0x2E);
-        H(b, 4) = U(a, 0x30);
-        H(b, 6) = -0x8FC - (H(a, 0x2E) + 0x29D) / 2;
-        if (H(b, 6) > -0x190) {
-            H(b, 6) = -0x190;
+        S16_AT(b, 0) = U16_AT(a, 0x2C);
+        S16_AT(b, 2) = U16_AT(a, 0x2E);
+        S16_AT(b, 4) = U16_AT(a, 0x30);
+        S16_AT(b, 6) = -0x8FC - (S16_AT(a, 0x2E) + 0x29D) / 2;
+        if (S16_AT(b, 6) > -0x190) {
+            S16_AT(b, 6) = -0x190;
         }
-        H(b, 8) = 0;
-        H(b, 0xA) = 0x66;
-        H(b, 0xC) = 0;
-        H(a, 0x48) = 0;
-        H(a, 0x4A) = 0;
-        H(a, 0x4C) = 0;
-        H(a, 0x4A) = -ratan2(0x11A0 - H(b, 4), 0x12E0 - H(b, 0));
+        S16_AT(b, 8) = 0;
+        S16_AT(b, 0xA) = 0x66;
+        S16_AT(b, 0xC) = 0;
+        S16_AT(a, 0x48) = 0;
+        S16_AT(a, 0x4A) = 0;
+        S16_AT(a, 0x4C) = 0;
+        S16_AT(a, 0x4A) = -ratan2(0x11A0 - S16_AT(b, 4), 0x12E0 - S16_AT(b, 0));
         p = (u8 *)f_SpawnTransientEffectAtShortPosition(0xB02, a + 0x2C, 0);
         if (p != 0) {
-            H(p, 0x48) = 0x200;
-            H(p, 0x4A) = U(a, 0x4A);
-            H(p, 0x4C) = 0;
+            S16_AT(p, 0x48) = 0x200;
+            S16_AT(p, 0x4A) = U16_AT(a, 0x4A);
+            S16_AT(p, 0x4C) = 0;
         }
         a[4] = 1;
     case 1:
-        if ((W(a, 0x34) = W(a, 0x38)) == 0) {
-            W(a, 0x34) = W(a, 0x38) = (s32)D_8011C198;
+        if ((S32_AT(a, 0x34) = S32_AT(a, 0x38)) == 0) {
+            S32_AT(a, 0x34) = S32_AT(a, 0x38) = (s32)D_8011C198;
         }
-        H(a, 0x2C) = U(b, 0) + ((H(b, 8) * (0x12E0 - H(b, 0))) >> 11);
-        H(a, 0x2E) = U(b, 2) + ((H(b, 8) * (-0x29D - H(b, 2))) >> 11);
-        H(a, 0x30) = U(b, 4) + ((H(b, 8) * (0x11A0 - H(b, 4))) >> 11);
-        U(a, 0x2E) += (H(b, 6) * rsin(H(b, 8))) >> 12;
-        H(a, 0x4C) = -ratan2(rcos(H(b, 8)), 0x1000);
-        H(b, 0xC) += 8;
-        if (H(b, 0xC) >= 0x28) {
-            H(b, 0xC) -= 0x28;
+        S16_AT(a, 0x2C) = U16_AT(b, 0) + ((S16_AT(b, 8) * (0x12E0 - S16_AT(b, 0))) >> 11);
+        S16_AT(a, 0x2E) = U16_AT(b, 2) + ((S16_AT(b, 8) * (-0x29D - S16_AT(b, 2))) >> 11);
+        S16_AT(a, 0x30) = U16_AT(b, 4) + ((S16_AT(b, 8) * (0x11A0 - S16_AT(b, 4))) >> 11);
+        U16_AT(a, 0x2E) += (S16_AT(b, 6) * rsin(S16_AT(b, 8))) >> 12;
+        S16_AT(a, 0x4C) = -ratan2(rcos(S16_AT(b, 8)), 0x1000);
+        S16_AT(b, 0xC) += 8;
+        if (S16_AT(b, 0xC) >= 0x28) {
+            S16_AT(b, 0xC) -= 0x28;
         }
-        U(b, 8) += U(b, 0xA);
-        U(b, 0xA) -= (H(b, 0xA) - 0x33) >> 3;
-        if (H(b, 8) >= 0x800) {
+        U16_AT(b, 8) += U16_AT(b, 0xA);
+        U16_AT(b, 0xA) -= (S16_AT(b, 0xA) - 0x33) >> 3;
+        if (S16_AT(b, 8) >= 0x800) {
             SVecD3C v;
             v.x = 0x12E0;
             v.y = -0x29D;
@@ -4257,7 +4117,6 @@ void func_80111D3C(u8 *a)
     }
 }
 
-#define gte_ldv0m(p) __asm__ volatile("lwc2	$0, %0;" "lwc2	$1, %1" : : "m"(((s32 *)(p))[0]), "m"(((s32 *)(p))[1]))
 extern s32 D_1F800084[];
 extern s32 D_1F800088;
 extern T2Bytes4 D_801091CC;
@@ -4351,9 +4210,9 @@ void func_80112384(u8 *a0)
             r = e[i].c << 4;
             s = rcos(i * 0xC3) * e[i].b;
             c = rsin(i * 0xC3) * e[i].b;
-            v[0] = H(a, 0x2C) + ((s * r) >> 21);
-            v[2] = H(a, 0x30) + ((c * r) >> 21);
-            v[1] = H(a, 0x2E) - ((rsin(r) * e[i].a) >> 9);
+            v[0] = S16_AT(a, 0x2C) + ((s * r) >> 21);
+            v[2] = S16_AT(a, 0x30) + ((c * r) >> 21);
+            v[1] = S16_AT(a, 0x2E) - ((rsin(r) * e[i].a) >> 9);
             gte_ldv0(v);
             gte_rtps();
             gte_stsxy(p + 2);
@@ -4427,22 +4286,22 @@ void func_80112764(u8 *a)
             sp[i].t = rand() & 0xF;
         }
         a[4] = 1;
-        H(a, 0x48) = 0;
-        H(a, 0x4E) = 0;
+        S16_AT(a, 0x48) = 0;
+        S16_AT(a, 0x4E) = 0;
         a[5] = 0;
         a[6] = 0xE;
         a[7] = 0;
     case 1:
-        if (H(a, 0x48) < 0x400) {
-            H(a, 0x4E) += 0x199;
+        if (S16_AT(a, 0x48) < 0x400) {
+            S16_AT(a, 0x4E) += 0x199;
             a[5] += 10;
             a[6] += 10;
-            H(a, 0x48) += 0x66;
+            S16_AT(a, 0x48) += 0x66;
         } else {
-            H(a, 0x48) += 0x28;
+            S16_AT(a, 0x48) += 0x28;
         }
-        if (H(a, 0x48) >= 0x800) {
-            H(a, 0x48) = 0;
+        if (S16_AT(a, 0x48) >= 0x800) {
+            S16_AT(a, 0x48) = 0;
         }
         if (++a[5] >= 0x1C) {
             a[5] = 0;
@@ -4458,7 +4317,7 @@ void func_80112764(u8 *a)
             if (sp[i].t > 0) {
                 sp[i].t += 10;
                 if (sp[i].t >= 0x48) {
-                    if (H(a, 0x48) < 0x400) {
+                    if (S16_AT(a, 0x48) < 0x400) {
                         sp[i].t = rand() & 0xF;
                         sp[i].x = rand();
                         sp[i].y = rand();
@@ -4477,8 +4336,6 @@ void func_80112764(u8 *a)
     }
 }
 
-#define gte_ldfcdir(r0, r1, r2) __asm__ volatile("ctc2	%0, $21;" "ctc2	%1, $22;" "ctc2	%2, $23" : : "r"(r0), "r"(r1), "r"(r2))
-#define gte_ldv0m(p) __asm__ volatile("lwc2	$0, %0;" "lwc2	$1, %1" : : "m"(((s32 *)(p))[0]), "m"(((s32 *)(p))[1]))
 extern u8 D_8011E9FC[];
 extern u8 D_8011E9B4[];
 extern u8 D_8011EB2C[];
@@ -4543,15 +4400,15 @@ void func_80112C50(u8 *a)
 {
     u8 *t = D_1F80024C_u8Ptr;
     s32 i;
-    H(a, 0x2C) = H(t, 0x2E);
-    H(a, 0x2E) = H(t, 0x32);
-    H(a, 0x30) = H(t, 0x36);
+    S16_AT(a, 0x2C) = S16_AT(t, 0x2E);
+    S16_AT(a, 0x2E) = S16_AT(t, 0x32);
+    S16_AT(a, 0x30) = S16_AT(t, 0x36);
     switch (a[4]) {
     case 0:
         for (i = 0; i < 0x20; i++) {
-            D_80127984[i].a = H(a, 0x2C);
-            D_80127984[i].b = H(a, 0x2E);
-            D_80127984[i].c = H(a, 0x30);
+            D_80127984[i].a = S16_AT(a, 0x2C);
+            D_80127984[i].b = S16_AT(a, 0x2E);
+            D_80127984[i].c = S16_AT(a, 0x30);
             D_80127984[i].d = 0;
         }
         a[4] = 1;
@@ -4566,9 +4423,9 @@ void func_80112C50(u8 *a)
             D_80127984[i].c = D_80127984[i - 1].c;
             D_80127984[i].d = D_80127984[i - 1].d;
         }
-        D_80127984[0].a = H(a, 0x2C);
-        D_80127984[0].b = H(a, 0x2E);
-        D_80127984[0].c = H(a, 0x30);
+        D_80127984[0].a = S16_AT(a, 0x2C);
+        D_80127984[0].b = S16_AT(a, 0x2E);
+        D_80127984[0].c = S16_AT(a, 0x30);
         D_80127984[0].d = 1;
         a[1] = 1;
         a[5] += (0xFF - a[5]) >> 3;
@@ -4751,7 +4608,6 @@ AreaPolyFT4 *func_801130A0(AreaPolyFT4 *p, s32 x, s32 y, s32 w, s32 h, s16 c, s1
 
 }
 
-#define UH(p, o) (*(u16 *)((u8 *)(p) + (o)))
 extern u8 *D_8011EB74[];
 void func_801131DC(u8 *a)
 {
@@ -4770,9 +4626,9 @@ void func_801131DC(u8 *a)
 
     acc = 0;
     d = D_1F800090;
-    v[0] = UH(a, 0x2C);
-    v[1] = UH(a, 0x2E);
-    v[2] = UH(a, 0x30);
+    v[0] = U16_AT(a, 0x2C);
+    v[1] = U16_AT(a, 0x2E);
+    v[2] = U16_AT(a, 0x30);
     f_SetEffectProjectionTransform(6);
     gte_ldv0(v);
     gte_rtps();
@@ -4820,27 +4676,27 @@ void func_801131DC(u8 *a)
     b = a;
     p84 = D_1F800084;
     p88 = &D_1F800088;
-    if (W(a, 0x34) == 0) {
+    if (S32_AT(a, 0x34) == 0) {
         return;
     }
     f_SetEffectProjectionTransform(6);
     gte_ldfcdir(0, 0, 0);
     gte_ldv0m(b + 0x2C);
-    if (f_ProjectEffectPointToScreenAndDepth(H(a, 0x32)) != 0) {
+    if (f_ProjectEffectPointToScreenAndDepth(S16_AT(a, 0x32)) != 0) {
         f_ResolveEffectEightByteStreamPayload(a);
         return;
     }
     {
     s32 kk = *p84;
-    s32 xx = kk * W(a, 0x54);
-    s32 yy = kk * W(a, 0x50);
+    s32 xx = kk * S32_AT(a, 0x54);
+    s32 yy = kk * S32_AT(a, 0x50);
     *p88 = (u32)(xx << 1) >> 8;
     *p84 = (u32)(yy << 1) >> 8;
     }
     r = rand();
-    t = W(a, 0x34);
+    t = S32_AT(a, 0x34);
     *d = (r & 0x3FF) + 0x400;
-    W(a, 0x38) = func_800328BC(a, t);
+    S32_AT(a, 0x38) = func_800328BC(a, t);
     c = a;
     q84 = p84;
     q88 = p88;
@@ -4861,16 +4717,16 @@ void func_801131DC(u8 *a)
             s2 = rcos(k);
             c2 = rsin(k);
             {
-            s32 rr = H(c, 0x4E);
+            s32 rr = S16_AT(c, 0x4E);
             s32 tt = (cs * rr) >> 12;
             w[1] = (sn * rr) >> 12;
             w[0] = (s2 * tt) >> 12;
             w[2] = (c2 * tt) >> 12;
             }
-            w[0] += UH(c, 0x2C);
-            w[1] += UH(c, 0x2E);
-            w[2] += UH(c, 0x30);
-            z = 0x1000 - (W(c, 0x50) << 4);
+            w[0] += U16_AT(c, 0x2C);
+            w[1] += U16_AT(c, 0x2E);
+            w[2] += U16_AT(c, 0x30);
+            z = 0x1000 - (S32_AT(c, 0x50) << 4);
             gte_ldv0(w);
             if (f_ProjectEffectPointToScreenAndDepth(0) == 0) {
                 *q88 = *q84 = *q84 >> 2;
@@ -4890,19 +4746,18 @@ void func_80113700(void) {
 extern M2C_UNK D_80127974;
 /* Clears the four-byte A0A intro-effect state before the battle scene begins. */
 void f_ResetEvilPigBattleIntroEffects(void) {
-    M2C_FIELD(&D_80127974, s8 *, 0) = 0;
-    M2C_FIELD(&D_80127974, s8 *, 1) = 0;
-    M2C_FIELD(&D_80127974, s8 *, 2) = 0;
-    M2C_FIELD(&D_80127974, s8 *, 3) = 0;
+    S8_AT(&D_80127974, 0) = 0;
+    S8_AT(&D_80127974, 1) = 0;
+    S8_AT(&D_80127974, 2) = 0;
+    S8_AT(&D_80127974, 3) = 0;
 }
 
-extern M2C_UNK D_80127974;
 /* Spawns transient effect 0xB00 once and records that the A0A battle intro effect has started. */
 void f_StartEvilPigBattleIntroEffect(void) {
-    if (M2C_FIELD(&D_80127974, u8 *, 0) == 0) {
-        M2C_FIELD(&D_80127974, s16 *, 4) = 0;
+    if (U8_AT(&D_80127974, 0) == 0) {
+        S16_AT(&D_80127974, 4) = 0;
         f_SpawnTransientEffect(0xB00, 0);
-        M2C_FIELD(&D_80127974, u8 *, 0) = 1U;
+        U8_AT(&D_80127974, 0) = 1U;
     }
 }
 
@@ -5011,7 +4866,6 @@ void func_80113A20(u8 *a)
 }
 
 extern u8 D_8011C114[];
-#define P(p, o) (*(void **)((u8 *)(p) + (o)))
 void func_80113AC0(u8 *a)
 {
     u8 c;
@@ -5020,8 +4874,8 @@ void func_80113AC0(u8 *a)
         a[4] = 1;
         a[7] = 0x28;
     case 1:
-        if ((P(a, 0x34) = P(a, 0x38)) == 0) {
-            P(a, 0x34) = P(a, 0x38) = D_8011C114;
+        if ((VOIDP_AT(a, 0x34) = VOIDP_AT(a, 0x38)) == 0) {
+            VOIDP_AT(a, 0x34) = VOIDP_AT(a, 0x38) = D_8011C114;
         }
         *(s16 *)(a + 0x2E) -= 0x82;
         c = a[7];
@@ -5139,12 +4993,12 @@ void func_80113DDC(u8 *a)
     switch (a[4]) {
     case 0:
         a[4] = 1;
-        H(a, 0x50) = 0x1000;
-        H(a, 0x2C) = H(p, 0x2E);
-        y = H(a, 0x4E);
-        z = H(p, 0x36);
-        H(a, 0x2E) = y;
-        H(a, 0x30) = z;
+        S16_AT(a, 0x50) = 0x1000;
+        S16_AT(a, 0x2C) = S16_AT(p, 0x2E);
+        y = S16_AT(a, 0x4E);
+        z = S16_AT(p, 0x36);
+        S16_AT(a, 0x2E) = y;
+        S16_AT(a, 0x30) = z;
     case 1:
         if (p[4] >= 2) {
             a[4] = 3;
@@ -5316,8 +5170,8 @@ void func_801142EC(u8 *a)
 {
     s32 w2 = a[0x10] * 2;
     s32 size = w2 * a[0x11];
-    u16 sx = U(a, 0x28);
-    u16 sy = U(a, 0x2A);
+    u16 sx = U16_AT(a, 0x28);
+    u16 sy = U16_AT(a, 0x2A);
     s16 x0 = sx - 160;
     s16 y0 = sy - 120;
     s16 row, col, x, y, c;
@@ -5364,7 +5218,7 @@ void func_801142EC(u8 *a)
             }
             p->xy = (((x & 0xFFF0) + (s16)sx) & 0xFFFF) | (yy << 16);
             p->uv = ((t << 4) & 0xF0) | ((t & 0xF0) << 8);
-            k = U(a, 6);
+            k = U16_AT(a, 6);
             p->rgbc = 0x7D808080;
             ((u8 *)p)[3] = 3;
             ((u8 *)p)[7] = 0x7C;
@@ -5379,7 +5233,7 @@ void func_801142EC(u8 *a)
         }
     }
     last->tag = (last->tag & 0xFF000000) | g_RenderOrderingTables[0x7FF];
-    SetDrawMode(p, 0, 0, U(a, 4), 0);
+    SetDrawMode(p, 0, 0, U16_AT(a, 4), 0);
     p->tag = (u32)start | 0x02000000;
     q = p;
     p = (T2Sprt16 *)((u32 *)p + 3);
@@ -5430,19 +5284,19 @@ void func_80114630(u8 *a)
     e[2] = 0x17;
     e[3] = a[3];
     e[0x47] = 2;
-    P(a, 0x10) = b;
-    P(b, 0x10) = a;
-    P(a, 0x14) = c;
-    P(b, 0x14) = d;
-    P(c, 0x10) = a;
-    P(d, 0x10) = b;
-    P(e, 0x10) = d;
-    P(e, 0x14) = c;
-    P(e, 0x3C) = b;
-    P(c, 0x14) = d;
-    P(c, 0x3C) = e;
-    P(d, 0x14) = c;
-    P(d, 0x3C) = e;
+    VOIDP_AT(a, 0x10) = b;
+    VOIDP_AT(b, 0x10) = a;
+    VOIDP_AT(a, 0x14) = c;
+    VOIDP_AT(b, 0x14) = d;
+    VOIDP_AT(c, 0x10) = a;
+    VOIDP_AT(d, 0x10) = b;
+    VOIDP_AT(e, 0x10) = d;
+    VOIDP_AT(e, 0x14) = c;
+    VOIDP_AT(e, 0x3C) = b;
+    VOIDP_AT(c, 0x14) = d;
+    VOIDP_AT(c, 0x3C) = e;
+    VOIDP_AT(d, 0x14) = c;
+    VOIDP_AT(d, 0x3C) = e;
 }
 
 void func_80114784(u8 *a)
@@ -5664,7 +5518,7 @@ void func_80114E64(u8 *a)
     u16 u0, u1, u2, u3;
     u16 t0, t1;
 
-    h = H(a, 0x6C);
+    h = S16_AT(a, 0x6C);
     h = h / 2;
     o = *(u8 **)(a + 0xC0);
     nh = -h;
@@ -5674,45 +5528,45 @@ void func_80114E64(u8 *a)
     VV[3].vx = h;
     if (a[0x47] != 2) {
         PP->code = 0x2D;
-        PP->tpage = UH(a, 0x60);
-        PP->clut = UH(a, 0x62);
-        t0 = UH(a, 0x68);
-        t1 = UH(a, 0x6A);
+        PP->tpage = U16_AT(a, 0x60);
+        PP->clut = U16_AT(a, 0x62);
+        t0 = U16_AT(a, 0x68);
+        t1 = U16_AT(a, 0x6A);
         PP->uv0 = t0;
         PP->uv1 = t1;
         B(0x1C) = B(0xC);
         B(0x24) = B(0x14);
         B(0x1D) = B(0xD) + 10;
         B(0x25) = B(0x15) + 10;
-        VV[0].vy = UH(o, 0x3A);
+        VV[0].vy = U16_AT(o, 0x3A);
         VV[0].vz = 0;
-        VV[1].vy = UH(o, 0x3A);
+        VV[1].vy = U16_AT(o, 0x3A);
         VV[1].vz = 0;
-        VV[2].vy = UH(o, 0x3A) + 0x32;
+        VV[2].vy = U16_AT(o, 0x3A) + 0x32;
         VV[2].vz = 0x14;
-        VV[3].vy = UH(o, 0x3A) + 0x32;
+        VV[3].vy = U16_AT(o, 0x3A) + 0x32;
         VV[3].vz = 0x14;
         f_ProjectAndQueueFourVertexPrimitive(PP, (void *)0x1F800028, 0);
-        u0 = UH(a, 0x64);
-        u1 = UH(a, 0x66);
-        u2 = UH(a, 0x68);
-        u3 = UH(a, 0x6A);
+        u0 = U16_AT(a, 0x64);
+        u1 = U16_AT(a, 0x66);
+        u2 = U16_AT(a, 0x68);
+        u3 = U16_AT(a, 0x6A);
         VV[2].vz = 0;
         VV[3].vz = 0;
-        VV[0].vy = UH(o, 0x3A) - 0x50;
-        VV[1].vy = UH(o, 0x3A) - 0x50;
-        VV[2].vy = UH(o, 0x3A);
-        VV[3].vy = UH(o, 0x3A);
-        n = (u16)(UH(o, 0x3A) / 80);
+        VV[0].vy = U16_AT(o, 0x3A) - 0x50;
+        VV[1].vy = U16_AT(o, 0x3A) - 0x50;
+        VV[2].vy = U16_AT(o, 0x3A);
+        VV[3].vy = U16_AT(o, 0x3A);
+        n = (u16)(U16_AT(o, 0x3A) / 80);
         PP->uv0 = u0;
         PP->uv1 = u1;
         PP->uv2 = u2;
         PP->uv3 = u3;
         for (i = 0; i <= n + 2; i++) {
-            if (H(a, 0x7E) != 0) {
+            if (S16_AT(a, 0x7E) != 0) {
                 s32 r, q;
                 s32 nh2;
-                r = (H(a, 0x7E) * rsin(H(a, 0x7C))) >> 12;
+                r = (S16_AT(a, 0x7E) * rsin(S16_AT(a, 0x7C))) >> 12;
                 q = ((s16)r * rsin(((i + 1) << 11) / (n + 1))) >> 12;
                 nh2 = -h;
                 VV[0].vx = q + nh2;
@@ -5725,9 +5579,9 @@ void func_80114E64(u8 *a)
                     s32 py = g_TombaY;
                     if (py >= y + VV[0].vy && py < y + VV[2].vy) {
                         if (!(g[0x147] & 1)) {
-                            H(g, 0x152) = UH(a, 0x82) - (UH(a, 0x80) + r);
+                            S16_AT(g, 0x152) = U16_AT(a, 0x82) - (U16_AT(a, 0x80) + r);
                         } else {
-                            H(g, 0x152) = UH(a, 0x80) + r;
+                            S16_AT(g, 0x152) = U16_AT(a, 0x80) + r;
                         }
                     }
                 }
@@ -5743,17 +5597,17 @@ void func_80114E64(u8 *a)
         s32 t, t2; s32 r1, r2;
         u16 w0, w1, w2, w3;
         PP->code = 0x2D;
-        PP->tpage = UH(a, 0x60);
-        PP->clut = UH(a, 0x62);
-        w0 = UH(a, 0x64);
-        w1 = UH(a, 0x66);
-        w2 = UH(a, 0x68);
-        w3 = UH(a, 0x6A);
-        r1 = UH(o, 0x3A);
+        PP->tpage = U16_AT(a, 0x60);
+        PP->clut = U16_AT(a, 0x62);
+        w0 = U16_AT(a, 0x64);
+        w1 = U16_AT(a, 0x66);
+        w2 = U16_AT(a, 0x68);
+        w3 = U16_AT(a, 0x6A);
+        r1 = U16_AT(o, 0x3A);
         VV[0].vz = 0;
         t = (u32)r1 >> 1;
         VV[0].vy = t - 0x50;
-        r2 = UH(o, 0x3A);
+        r2 = U16_AT(o, 0x3A);
         VV[1].vz = 0;
         VV[2].vy = t;
         VV[2].vz = 0;
@@ -5761,7 +5615,7 @@ void func_80114E64(u8 *a)
         t2 = (u32)r2 >> 1;
         VV[1].vy = t2 - 0x50;
         VV[3].vy = t2;
-        n = (u16)(UH(o, 0x3A) / 80);
+        n = (u16)(U16_AT(o, 0x3A) / 80);
         PP->uv0 = w0;
         PP->uv1 = w1;
         PP->uv2 = w2;
@@ -5782,10 +5636,10 @@ typedef struct { u8 pad[0x28]; AreaMatrix m; } AreaScratchD0;
 extern AreaScratchD0 g_Camera_AreaScratchD0;
 extern AreaMatrix g_ScratchMatrix0;
 void func_80115338(u8 *a) {
-    g_ScratchVectorA_AreaSVec.x = M2C_FIELD(M2C_FIELD(a, u8 **, 0xC0), s16 *, 0x2C);
-    g_ScratchVectorA_AreaSVec.y = M2C_FIELD(M2C_FIELD(a, u8 **, 0xC0), s16 *, 0x30);
-    g_ScratchVectorA_AreaSVec.z = M2C_FIELD(M2C_FIELD(a, u8 **, 0xC0), s16 *, 0x34);
-    MulMatrix0(&g_Camera_AreaScratchD0.m, M2C_FIELD(a, u8 **, 0xC0) + 0x18, &g_ScratchMatrix0);
+    g_ScratchVectorA_AreaSVec.x = S16_AT(PTR_AT(a, 0xC0), 0x2C);
+    g_ScratchVectorA_AreaSVec.y = S16_AT(PTR_AT(a, 0xC0), 0x30);
+    g_ScratchVectorA_AreaSVec.z = S16_AT(PTR_AT(a, 0xC0), 0x34);
+    MulMatrix0(&g_Camera_AreaScratchD0.m, PTR_AT(a, 0xC0) + 0x18, &g_ScratchMatrix0);
     ApplyRotMatrix(&g_ScratchVectorA_AreaSVec, g_ScratchMatrix0.t);
     g_ScratchMatrix0.t[0] += g_Camera_AreaScratchD0.m.t[0];
     g_ScratchMatrix0.t[1] += g_Camera_AreaScratchD0.m.t[1];
@@ -5817,77 +5671,76 @@ void func_80115418(u8 *a)
     a[9] = 1;
     a[0] = 1;
     a[0xB] = 2;
-    H(a, 0x60) = 9;
-    H(a, 0x62) = 0x39F3;
-    H(a, 0x64) = 0x64A0;
-    H(a, 0x66) = 0x64AF;
-    H(a, 0x68) = 0x74A0;
-    H(a, 0x6A) = 0x74AF;
-    H(a, 0x6C) = 0x50;
+    S16_AT(a, 0x60) = 9;
+    S16_AT(a, 0x62) = 0x39F3;
+    S16_AT(a, 0x64) = 0x64A0;
+    S16_AT(a, 0x66) = 0x64AF;
+    S16_AT(a, 0x68) = 0x74A0;
+    S16_AT(a, 0x6A) = 0x74AF;
+    S16_AT(a, 0x6C) = 0x50;
     a[0x29] = 0;
     a[0x2B] = 0;
     a[0x5E] = 0;
-    H(a, 0x6E) = 0;
-    H(a, 0x7C) = 0;
-    H(a, 0x7E) = 0;
-    H(a, 0x7A) = 0;
+    S16_AT(a, 0x6E) = 0;
+    S16_AT(a, 0x7C) = 0;
+    S16_AT(a, 0x7E) = 0;
+    S16_AT(a, 0x7A) = 0;
     a[4]++;
     d = D_8011ECFC[a[3]];
     d += a[0x47];
     q = f_AllocateActorModelPart();
-    P(a, 0xC0) = q;
-    H(q, 6) = -1;
-    H(P(a, 0xC0), 0) = 0;
-    H(P(a, 0xC0), 4) = 0;
-    H(P(a, 0xC0), 8) = 0;
-    H(P(a, 0xC0), 0xA) = 0;
-    H(P(a, 0xC0), 0xC) = 0;
-    W(P(a, 0xC0), 0x40) = 0;
-    H(a, 0x88) = d->v[0];
-    H(a, 0x8A) = d->v[1];
-    H(a, 0x8C) = d->v[2];
-    H(a, 0x54) = d->v[3];
-    H(a, 0x56) = d->v[4];
-    H(a, 0x58) = d->v[5];
-    H(P(a, 0xC0), 0x3A) = d->v[6];
-    H(a, 0x80) = d->v[7];
-    H(a, 0x82) = d->v[8];
-    H(a, 0x84) = d->v[9];
-    H(a, 0x86) = d->v[10];
+    VOIDP_AT(a, 0xC0) = q;
+    S16_AT(q, 6) = -1;
+    S16_AT(VOIDP_AT(a, 0xC0), 0) = 0;
+    S16_AT(VOIDP_AT(a, 0xC0), 4) = 0;
+    S16_AT(VOIDP_AT(a, 0xC0), 8) = 0;
+    S16_AT(VOIDP_AT(a, 0xC0), 0xA) = 0;
+    S16_AT(VOIDP_AT(a, 0xC0), 0xC) = 0;
+    S32_AT(VOIDP_AT(a, 0xC0), 0x40) = 0;
+    S16_AT(a, 0x88) = d->v[0];
+    S16_AT(a, 0x8A) = d->v[1];
+    S16_AT(a, 0x8C) = d->v[2];
+    S16_AT(a, 0x54) = d->v[3];
+    S16_AT(a, 0x56) = d->v[4];
+    S16_AT(a, 0x58) = d->v[5];
+    S16_AT(VOIDP_AT(a, 0xC0), 0x3A) = d->v[6];
+    S16_AT(a, 0x80) = d->v[7];
+    S16_AT(a, 0x82) = d->v[8];
+    S16_AT(a, 0x84) = d->v[9];
+    S16_AT(a, 0x86) = d->v[10];
     if (a[0x47] == 2) {
-        UH(P(a, 0xC0), 2) = UH(P(a, 0xC0), 0x3A) >> 1;
+        U16_AT(VOIDP_AT(a, 0xC0), 2) = U16_AT(VOIDP_AT(a, 0xC0), 0x3A) >> 1;
         a[0] = 2;
     } else {
-        H(P(a, 0xC0), 2) = 0x140;
+        S16_AT(VOIDP_AT(a, 0xC0), 2) = 0x140;
     }
-    H(a, 0x4A) = 0;
-    H(a, 0x50) = 0x200;
-    H(P(a, 0xC0), 0x16) = H(P(a, 0xC0), 0x3A);
-    H(P(a, 0xC0), 0x12) = 0;
-    H(a, 0x78) = H(P(a, 0xC0), 2);
+    S16_AT(a, 0x4A) = 0;
+    S16_AT(a, 0x50) = 0x200;
+    S16_AT(VOIDP_AT(a, 0xC0), 0x16) = S16_AT(VOIDP_AT(a, 0xC0), 0x3A);
+    S16_AT(VOIDP_AT(a, 0xC0), 0x12) = 0;
+    S16_AT(a, 0x78) = S16_AT(VOIDP_AT(a, 0xC0), 2);
     if (a[0x47] == 2) {
-        o = P(a, 0x3C);
-        H(a, 0x54) = -D_1F8000F0;
+        o = VOIDP_AT(a, 0x3C);
+        S16_AT(a, 0x54) = -D_1F8000F0;
         RotMatrix_gte(a + 0x54, a + 0x98);
     } else {
-        o = P(a, 0x10);
-        H(a, 0x56) = -UH(o, 0x56) - g_CameraYaw;
+        o = VOIDP_AT(a, 0x10);
+        S16_AT(a, 0x56) = -U16_AT(o, 0x56) - g_CameraYaw;
         RotMatrix_gte(a + 0x54, a + 0x98);
     }
     func_80051D20(o, a + 0x88, a + 0x90);
-    H(a, 0x2E) = H(a, 0x90);
-    H(a, 0x32) = H(a, 0x92);
-    H(a, 0x36) = H(a, 0x94);
-    W(a, 0xAC) = H(a, 0x2E);
-    W(a, 0xB0) = H(a, 0x32);
-    W(a, 0xB4) = H(a, 0x36);
+    S16_AT(a, 0x2E) = S16_AT(a, 0x90);
+    S16_AT(a, 0x32) = S16_AT(a, 0x92);
+    S16_AT(a, 0x36) = S16_AT(a, 0x94);
+    S32_AT(a, 0xAC) = S16_AT(a, 0x2E);
+    S32_AT(a, 0xB0) = S16_AT(a, 0x32);
+    S32_AT(a, 0xB4) = S16_AT(a, 0x36);
     MulMatrix2(o + 0x98, a + 0x98);
     f_UpdateActorUnscaledPartTransforms(a);
 }
 
 extern s16 D_8011ED04[][2];
-#define PB700(p, o) (*(u8 **)((u8 *)(p) + (o)))
-#define HI(p) ((s32)(UH(p, 0x4A) << 16) >> 24)
+#define HI(p) ((s32)(U16_AT(p, 0x4A) << 16) >> 24)
 void func_80115700(u8 *a)
 {
     u8 *g = g_Tomba;
@@ -5897,32 +5750,32 @@ void func_80115700(u8 *a)
         switch (a[0x47]) {
         case 0:
         {
-            u8 *q = PB700(a, 0xC0);
-            u16 v = UH(q, 0x3A);
+            u8 *q = PTR_AT(a, 0xC0);
+            u16 v = U16_AT(q, 0x3A);
             if (v >= D_8011ED04[a[3]][0]) {
                 a[0x5E] = 2;
-                PB700(a, 0x10)[0x5E] = 0;
-                PB700(a, 0x14)[0x5E] = 2;
-                PB700(a, 0x3C)[0x5E] = 2;
+                PTR_AT(a, 0x10)[0x5E] = 0;
+                PTR_AT(a, 0x14)[0x5E] = 2;
+                PTR_AT(a, 0x3C)[0x5E] = 2;
             } else {
-                UH(q, 0x3A) = v + HI(a);
-                H(a, 0x86) = UH(PB700(a, 0xC0), 0x3A) + UH(a, 0x84);
+                U16_AT(q, 0x3A) = v + HI(a);
+                S16_AT(a, 0x86) = U16_AT(PTR_AT(a, 0xC0), 0x3A) + U16_AT(a, 0x84);
                 if (a[0x29] != 0) {
-                    UH(g, 0x156) += HI(a);
+                    U16_AT(g, 0x156) += HI(a);
                 }
             }
             break;
         }
         case 1:
-            UH(PB700(a, 0xC0), 0x3A) -= HI(a);
-            H(a, 0x86) = UH(PB700(a, 0xC0), 0x3A) + UH(a, 0x84);
+            U16_AT(PTR_AT(a, 0xC0), 0x3A) -= HI(a);
+            S16_AT(a, 0x86) = U16_AT(PTR_AT(a, 0xC0), 0x3A) + U16_AT(a, 0x84);
             break;
         case 2:
-            UH(PB700(a, 0xC0), 0x12) += HI(a);
-            if (H(PB700(a, 0xC0), 0x12) >= 0x50) {
-                UH(PB700(a, 0xC0), 0x12) -= 0x50;
+            U16_AT(PTR_AT(a, 0xC0), 0x12) += HI(a);
+            if (S16_AT(PTR_AT(a, 0xC0), 0x12) >= 0x50) {
+                U16_AT(PTR_AT(a, 0xC0), 0x12) -= 0x50;
             }
-            UH(PB700(a, 0xC0), 0x3A) = UH(PB700(a, 0xC0), 0x12) + UH(PB700(a, 0xC0), 0x16);
+            U16_AT(PTR_AT(a, 0xC0), 0x3A) = U16_AT(PTR_AT(a, 0xC0), 0x12) + U16_AT(PTR_AT(a, 0xC0), 0x16);
             break;
         }
         break;
@@ -5930,50 +5783,49 @@ void func_80115700(u8 *a)
         switch (a[0x47]) {
         case 1:
         {
-            u8 *q = PB700(a, 0xC0);
-            u16 v = UH(q, 0x3A);
+            u8 *q = PTR_AT(a, 0xC0);
+            u16 v = U16_AT(q, 0x3A);
             if (v >= D_8011ED04[a[3]][1]) {
                 a[0x5E] = 2;
-                PB700(a, 0x10)[0x5E] = 0;
-                PB700(a, 0x14)[0x5E] = 2;
-                PB700(a, 0x3C)[0x5E] = 2;
+                PTR_AT(a, 0x10)[0x5E] = 0;
+                PTR_AT(a, 0x14)[0x5E] = 2;
+                PTR_AT(a, 0x3C)[0x5E] = 2;
             } else {
-                UH(q, 0x3A) = v + HI(a);
-                H(a, 0x86) = UH(PB700(a, 0xC0), 0x3A) + UH(a, 0x84);
+                U16_AT(q, 0x3A) = v + HI(a);
+                S16_AT(a, 0x86) = U16_AT(PTR_AT(a, 0xC0), 0x3A) + U16_AT(a, 0x84);
                 if (a[0x29] != 0) {
-                    UH(g, 0x156) += HI(a);
+                    U16_AT(g, 0x156) += HI(a);
                 }
             }
             break;
         }
         case 0:
-            UH(PB700(a, 0xC0), 0x3A) -= HI(a);
-            H(a, 0x86) = UH(PB700(a, 0xC0), 0x3A) + UH(a, 0x84);
+            U16_AT(PTR_AT(a, 0xC0), 0x3A) -= HI(a);
+            S16_AT(a, 0x86) = U16_AT(PTR_AT(a, 0xC0), 0x3A) + U16_AT(a, 0x84);
             break;
         case 2:
-            UH(PB700(a, 0xC0), 0x12) -= HI(a);
-            if (H(PB700(a, 0xC0), 0x12) <= 0x50) {
-                UH(PB700(a, 0xC0), 0x12) += 0x50;
+            U16_AT(PTR_AT(a, 0xC0), 0x12) -= HI(a);
+            if (S16_AT(PTR_AT(a, 0xC0), 0x12) <= 0x50) {
+                U16_AT(PTR_AT(a, 0xC0), 0x12) += 0x50;
             }
-            UH(PB700(a, 0xC0), 0x3A) = UH(PB700(a, 0xC0), 0x12) + UH(PB700(a, 0xC0), 0x16);
+            U16_AT(PTR_AT(a, 0xC0), 0x3A) = U16_AT(PTR_AT(a, 0xC0), 0x12) + U16_AT(PTR_AT(a, 0xC0), 0x16);
             break;
         }
         break;
     }
 }
 
-#define S_c10a(p, o) (*(s16 *)((u8 *)(p) + (o)))
 #define P0(a) (*(u8 **)((a) + 0xC0))
 void func_80115958(u8 *a) {
     s32 n;
     if (a[0x5E] == 2) {
-        if (S_c10a(a, 0x4A) >= 0xF80) {
+        if (S16_AT(a, 0x4A) >= 0xF80) {
             a[7] = 1;
         }
-        if (S_c10a(a, 0x4A) > S_c10a(a, 0x50)) {
+        if (S16_AT(a, 0x4A) > S16_AT(a, 0x50)) {
             f_PlaySoundEffect(0x8F, 0, 0);
         }
-        S_c10a(a, 0x4A) = 0;
+        S16_AT(a, 0x4A) = 0;
         a[0x5E] = 0;
         a[6] = 0;
         return;
@@ -5985,43 +5837,43 @@ void func_80115958(u8 *a) {
             break;
         case 1:
             a[7] = 2;
-            S_c10a(a, 0x7A) = 8;
-            n = (u16)(U(P0(a), 0x3A) / 320);
+            S16_AT(a, 0x7A) = 8;
+            n = (u16)(U16_AT(P0(a), 0x3A) / 320);
             if (n == 0) {
                 n = 1;
             } else if (n >= 5) {
                 n = 4;
             }
-            S_c10a(a, 0x7C) = 0;
-            S_c10a(a, 0x7E) = n * 8;
-            if (S_c10a(a, 0x7E) != 0) {
-                S_c10a(a, 0x7E) -= 8;
+            S16_AT(a, 0x7C) = 0;
+            S16_AT(a, 0x7E) = n * 8;
+            if (S16_AT(a, 0x7E) != 0) {
+                S16_AT(a, 0x7E) -= 8;
             }
         case 2:
-            U(P0(a), 2) = U(a, 0x78) + (g_FrameCounter & 1) * 20;
-            if (--S_c10a(a, 0x7A) == 0) {
+            U16_AT(P0(a), 2) = U16_AT(a, 0x78) + (g_FrameCounter & 1) * 20;
+            if (--S16_AT(a, 0x7A) == 0) {
                 a[7] = 0;
             }
             break;
         }
         if (a[0x5E] == 1) {
-            U(P0(a), 2) = U(a, 0x78);
+            U16_AT(P0(a), 2) = U16_AT(a, 0x78);
             a[6]++;
         }
         break;
     case 1:
-        S_c10a(a, 0x4A) = 4;
+        S16_AT(a, 0x4A) = 4;
         a[6]++;
     case 2:
-        S_c10a(a, 0x4A) *= 2;
-        if (S_c10a(a, 0x4A) >= S_c10a(a, 0x50)) {
+        S16_AT(a, 0x4A) *= 2;
+        if (S16_AT(a, 0x4A) >= S16_AT(a, 0x50)) {
             a[6]++;
         }
         break;
     case 3:
-        U(a, 0x4A) += U(a, 0x50);
-        if (S_c10a(a, 0x4A) >= 0x1F00) {
-            S_c10a(a, 0x4A) = 0x1F00;
+        U16_AT(a, 0x4A) += U16_AT(a, 0x50);
+        if (S16_AT(a, 0x4A) >= 0x1F00) {
+            S16_AT(a, 0x4A) = 0x1F00;
             a[6]++;
         }
         if (a[0x5E] == 0) {
@@ -6034,9 +5886,9 @@ void func_80115958(u8 *a) {
         }
         break;
     case 5:
-        U(a, 0x4A) -= S_c10a(a, 0x50) / 2;
-        if (S_c10a(a, 0x4A) <= 0) {
-            S_c10a(a, 0x4A) = 0;
+        U16_AT(a, 0x4A) -= S16_AT(a, 0x50) / 2;
+        if (S16_AT(a, 0x4A) <= 0) {
+            S16_AT(a, 0x4A) = 0;
             a[6] = 0;
         }
         if (a[0x5E] == 1) {
@@ -6044,12 +5896,11 @@ void func_80115958(u8 *a) {
         }
         break;
     }
-    if (S_c10a(a, 0x4A) != 0) {
+    if (S16_AT(a, 0x4A) != 0) {
         func_80115700(a);
     }
 }
 
-#define L(a, o) (*(u8 **)((a) + (o)))
 void func_80115C24(u8 *a) {
     s32 n;
     s32 k = a[5];
@@ -6057,34 +5908,34 @@ void func_80115C24(u8 *a) {
     case 0:
         if (a[0x29] != 0) {
             a[5] = 1;
-            n = (u16)(U(P0(a), 0x3A) / 320);
+            n = (u16)(U16_AT(P0(a), 0x3A) / 320);
             if (n == 0) {
                 n = 1;
             } else if (n >= 5) {
                 n = 4;
             }
-            S_c10a(a, 0x7C) = 0;
-            S_c10a(a, 0x7E) = n * 8;
+            S16_AT(a, 0x7C) = 0;
+            S16_AT(a, 0x7E) = n * 8;
             switch (a[0x47]) {
             case 0:
                 a[0x5E] = 1;
                 a[0x46] = 0;
-                L(a, 0x10)[0x5E] = 1;
-                L(a, 0x10)[0x46] = 0;
-                L(a, 0x14)[0x5E] = 1;
-                L(a, 0x14)[0x46] = 0;
-                L(a, 0x3C)[0x5E] = 1;
-                L(a, 0x3C)[0x46] = 0;
+                PTR_AT(a, 0x10)[0x5E] = 1;
+                PTR_AT(a, 0x10)[0x46] = 0;
+                PTR_AT(a, 0x14)[0x5E] = 1;
+                PTR_AT(a, 0x14)[0x46] = 0;
+                PTR_AT(a, 0x3C)[0x5E] = 1;
+                PTR_AT(a, 0x3C)[0x46] = 0;
                 break;
             case 1:
                 a[0x5E] = 1;
                 a[0x46] = 1;
-                L(a, 0x10)[0x5E] = 1;
-                L(a, 0x10)[0x46] = 1;
-                L(a, 0x14)[0x5E] = 1;
-                L(a, 0x14)[0x46] = 1;
-                L(a, 0x3C)[0x5E] = 1;
-                L(a, 0x3C)[0x46] = 1;
+                PTR_AT(a, 0x10)[0x5E] = 1;
+                PTR_AT(a, 0x10)[0x46] = 1;
+                PTR_AT(a, 0x14)[0x5E] = 1;
+                PTR_AT(a, 0x14)[0x46] = 1;
+                PTR_AT(a, 0x3C)[0x5E] = 1;
+                PTR_AT(a, 0x3C)[0x46] = 1;
                 break;
             case 2:
                 break;
@@ -6098,15 +5949,15 @@ void func_80115C24(u8 *a) {
             switch (a[0x47]) {
             case 0:
                 a[0x5E] = 0;
-                L(a, 0x10)[0x5E] = 0;
-                L(a, 0x14)[0x5E] = 0;
-                L(a, 0x3C)[0x5E] = 0;
+                PTR_AT(a, 0x10)[0x5E] = 0;
+                PTR_AT(a, 0x14)[0x5E] = 0;
+                PTR_AT(a, 0x3C)[0x5E] = 0;
                 break;
             case 1:
                 a[0x5E] = 0;
-                L(a, 0x10)[0x5E] = 0;
-                L(a, 0x14)[0x5E] = 0;
-                L(a, 0x3C)[0x5E] = 0;
+                PTR_AT(a, 0x10)[0x5E] = 0;
+                PTR_AT(a, 0x14)[0x5E] = 0;
+                PTR_AT(a, 0x3C)[0x5E] = 0;
                 break;
             case 2:
                 break;
@@ -6123,24 +5974,24 @@ static inline void inl_80115FF4(u8 *a)
     u8 *m;
     s16 x, y, z;
     if (a[0x47] == 2) {
-        H(a, 0x54) = -D_1F8000F0;
+        S16_AT(a, 0x54) = -D_1F8000F0;
         m = *(u8 **)(a + 0x3C);
         RotMatrix_gte(a + 0x54, a + 0x98);
     } else {
         m = *(u8 **)(a + 0x10);
-        H(a, 0x56) = -U(m, 0x56) - g_CameraYaw;
+        S16_AT(a, 0x56) = -U16_AT(m, 0x56) - g_CameraYaw;
         RotMatrix_gte(a + 0x54, a + 0x98);
     }
     func_80051D20(m, a + 0x88, a + 0x90);
-    x = H(a, 0x90);
-    y = H(a, 0x92);
-    z = H(a, 0x94);
-    H(a, 0x2E) = x;
-    H(a, 0x32) = y;
-    H(a, 0x36) = z;
-    *(s32 *)(a + 0xAC) = H(a, 0x2E);
-    *(s32 *)(a + 0xB0) = H(a, 0x32);
-    *(s32 *)(a + 0xB4) = H(a, 0x36);
+    x = S16_AT(a, 0x90);
+    y = S16_AT(a, 0x92);
+    z = S16_AT(a, 0x94);
+    S16_AT(a, 0x2E) = x;
+    S16_AT(a, 0x32) = y;
+    S16_AT(a, 0x36) = z;
+    *(s32 *)(a + 0xAC) = S16_AT(a, 0x2E);
+    *(s32 *)(a + 0xB0) = S16_AT(a, 0x32);
+    *(s32 *)(a + 0xB4) = S16_AT(a, 0x36);
     MulMatrix2(m + 0x98, a + 0x98);
     f_UpdateActorUnscaledPartTransforms(a);
 }
@@ -6156,20 +6007,20 @@ void func_80115DF0(u8 *a)
     case 1:
         if (a[0x47] != 2) {
             if (a[0x2B] != 0) {
-                n = (u16)(U(*(u8 **)(a + 0xC0), 0x3A) / 320);
+                n = (u16)(U16_AT(*(u8 **)(a + 0xC0), 0x3A) / 320);
                 if (n == 0) {
                     n = 1;
                 } else if (n >= 5) {
                     n = 4;
                 }
-                U(a, 0x7C) = 0;
-                H(a, 0x7E) = n * 8;
+                U16_AT(a, 0x7C) = 0;
+                S16_AT(a, 0x7E) = n * 8;
                 f_PlaySoundEffect(0x8D, 0, 0);
             } else {
-                t = (U(a, 0x7C) + 0x1E0) & 0xFFF;
-                U(a, 0x7C) = t;
-                if ((s32)t < 0x1E0 && H(a, 0x7E) != 0) {
-                    H(a, 0x7E) -= 8;
+                t = (U16_AT(a, 0x7C) + 0x1E0) & 0xFFF;
+                U16_AT(a, 0x7C) = t;
+                if ((s32)t < 0x1E0 && S16_AT(a, 0x7E) != 0) {
+                    S16_AT(a, 0x7E) -= 8;
                 }
             }
         }
@@ -6192,24 +6043,24 @@ void func_80115FF4(u8 *a)
     u8 *m;
     s16 x, y, z;
     if (a[0x47] == 2) {
-        H(a, 0x54) = -D_1F8000F0;
+        S16_AT(a, 0x54) = -D_1F8000F0;
         m = *(u8 **)(a + 0x3C);
         RotMatrix_gte(a + 0x54, a + 0x98);
     } else {
         m = *(u8 **)(a + 0x10);
-        H(a, 0x56) = -U(m, 0x56) - g_CameraYaw;
+        S16_AT(a, 0x56) = -U16_AT(m, 0x56) - g_CameraYaw;
         RotMatrix_gte(a + 0x54, a + 0x98);
     }
     func_80051D20(m, a + 0x88, a + 0x90);
-    x = H(a, 0x90);
-    y = H(a, 0x92);
-    z = H(a, 0x94);
-    H(a, 0x2E) = x;
-    H(a, 0x32) = y;
-    H(a, 0x36) = z;
-    *(s32 *)(a + 0xAC) = H(a, 0x2E);
-    *(s32 *)(a + 0xB0) = H(a, 0x32);
-    *(s32 *)(a + 0xB4) = H(a, 0x36);
+    x = S16_AT(a, 0x90);
+    y = S16_AT(a, 0x92);
+    z = S16_AT(a, 0x94);
+    S16_AT(a, 0x2E) = x;
+    S16_AT(a, 0x32) = y;
+    S16_AT(a, 0x36) = z;
+    *(s32 *)(a + 0xAC) = S16_AT(a, 0x2E);
+    *(s32 *)(a + 0xB0) = S16_AT(a, 0x32);
+    *(s32 *)(a + 0xB4) = S16_AT(a, 0x36);
     MulMatrix2(m + 0x98, a + 0x98);
     f_UpdateActorUnscaledPartTransforms(a);
 }
@@ -6222,21 +6073,21 @@ void func_801160C4(u8 *a) {
         return;
     }
     if (a[0x2B] != 0) {
-        n = (u16)(M2C_FIELD(M2C_FIELD(a, u8 **, 0xC0), u16 *, 0x3A) / 320);
+        n = (u16)(U16_AT(PTR_AT(a, 0xC0), 0x3A) / 320);
         if (n == 0) {
             n = 1;
         } else if (n >= 5) {
             n = 4;
         }
-        M2C_FIELD(a, s16 *, 0x7C) = 0;
-        M2C_FIELD(a, s16 *, 0x7E) = n * 8;
+        S16_AT(a, 0x7C) = 0;
+        S16_AT(a, 0x7E) = n * 8;
         f_PlaySoundEffect(0x8D, 0, 0);
         return;
     }
-    x = (M2C_FIELD(a, u16 *, 0x7C) + 0x1E0) & 0xFFF;
-    M2C_FIELD(a, s16 *, 0x7C) = x;
-    if (x < 0x1E0 && M2C_FIELD(a, s16 *, 0x7E) != 0) {
-        M2C_FIELD(a, s16 *, 0x7E) -= 8;
+    x = (U16_AT(a, 0x7C) + 0x1E0) & 0xFFF;
+    S16_AT(a, 0x7C) = x;
+    if (x < 0x1E0 && S16_AT(a, 0x7E) != 0) {
+        S16_AT(a, 0x7E) -= 8;
     }
 }
 
@@ -6418,10 +6269,10 @@ s32 f_RunEvilPigRobeCaptureScripts(u8 *a)
         }
         a[0x70] = 1;
         r = g_Tomba_yaw;
-        H(a, 0xB8) = 0x1000;
-        H(a, 0xBA) = 0x1000;
-        H(a, 0xBC) = 0x1000;
-        H(a, 0x56) = r;
+        S16_AT(a, 0xB8) = 0x1000;
+        S16_AT(a, 0xBA) = 0x1000;
+        S16_AT(a, 0xBC) = 0x1000;
+        S16_AT(a, 0x56) = r;
         break;
     case 3:
         f_RunActorScriptInterpreter(a);
@@ -6429,7 +6280,7 @@ s32 f_RunEvilPigRobeCaptureScripts(u8 *a)
             return 1;
         }
         pl = g_Tomba;
-        f_PositionActorFromModelParts(a, 0, W(pl, 0xDC), W(pl, 0xD0), 0);
+        f_PositionActorFromModelParts(a, 0, S32_AT(pl, 0xDC), S32_AT(pl, 0xD0), 0);
         g_ScratchVectorA.x = -0x28;
         g_ScratchVectorA.y = -0x30;
         g_ScratchVectorA.z = 0;
@@ -6497,22 +6348,22 @@ void f_UpdateEvilPigRobeRewardActor(u8 *a)
     switch (a[4]) {
     case 0:
         if (f_InitializeMultiPartActorModel(a, 5, g_FileTable[g_EvilPigRobeModelResourcesByArea[g_GameState.area - 10]], D_80126A1C) == 0) {
-            W(a, 0x3C) = g_FileTable[g_EvilPigRobeSecondaryResourcesByArea[g_GameState.area - 10]];
+            S32_AT(a, 0x3C) = g_FileTable[g_EvilPigRobeSecondaryResourcesByArea[g_GameState.area - 10]];
             f_StartActorSkeletalAnimation(a, D_80017FC0, 0);
-            H(a, 0x54) = 0;
-            H(a, 0x56) = 0;
-            H(a, 0x58) = 0;
+            S16_AT(a, 0x54) = 0;
+            S16_AT(a, 0x56) = 0;
+            S16_AT(a, 0x58) = 0;
             a[0] = one;
-            H(a, 0x80) = 50;
-            H(a, 0x82) = 100;
-            H(a, 0x84) = 50;
-            H(a, 0x86) = 100;
+            S16_AT(a, 0x80) = 50;
+            S16_AT(a, 0x82) = 100;
+            S16_AT(a, 0x84) = 50;
+            S16_AT(a, 0x86) = 100;
             a[4]++;
         }
         break;
     case 1:
-        U(a, 0x32) += 8;
-        U(a, 0x56) += 0x40;
+        U16_AT(a, 0x32) += 8;
+        U16_AT(a, 0x56) += 0x40;
         f_TestAndQueueActorForRender(a);
         f_AdvanceActorAnimationAndStoreCompletion(a);
         f_UpdateActorScaledOffsetModelTransforms(a);
@@ -6522,11 +6373,11 @@ void f_UpdateEvilPigRobeRewardActor(u8 *a)
         case 0:
             f_AddItemWithMessage(g_EvilPigRobeItemsByArea[g_GameState.area - 10], 1);
             f_DespawnGrabbedItem(a);
-            H(a, 0x40) = 60;
+            S16_AT(a, 0x40) = 60;
             a[5]++;
             break;
         case 1:
-            if (--H(a, 0x40) == 0) {
+            if (--S16_AT(a, 0x40) == 0) {
                 a[6] = 0;
                 a[5]++;
                 f_BeginScriptedInteractionAudio(1, 3);
@@ -6592,7 +6443,6 @@ void f_UpdateEvilPigRobeRewardActor(u8 *a)
     }
 }
 
-#define U(p, o) (*(u16 *)((u8 *)(p) + (o)))
 /* Approaches the target Evil Pig in vertical and horizontal axes at a bounded rate and returns true when the
  * capture actor is within 0x40 units. */
 s32 f_MoveEvilPigCaptureActorTowardBoss(u8 *a, u8 *b)
@@ -6601,19 +6451,19 @@ s32 f_MoveEvilPigCaptureActorTowardBoss(u8 *a, u8 *b)
     u16 by;
     s32 ret;
     s32 sx, sz, t;
-    dy = H(a, 0x32) - H(b, 0x32);
+    dy = S16_AT(a, 0x32) - S16_AT(b, 0x32);
     m = ((dy >= 0) ? dy : -dy) - 0x30;
     if (m < 0) m = 0;
-    if (dy >= 0) H(b, 0x32) += m; else H(b, 0x32) -= m;
-    dx = H(a, 0x2E) - H(b, 0x2E);
-    dz = H(a, 0x36) - H(b, 0x36);
+    if (dy >= 0) S16_AT(b, 0x32) += m; else S16_AT(b, 0x32) -= m;
+    dx = S16_AT(a, 0x2E) - S16_AT(b, 0x2E);
+    dz = S16_AT(a, 0x36) - S16_AT(b, 0x36);
     ret = 1;
     if (SquareRoot0(dx * dx + dz * dz) >= 0x40) {
         ang = ratan2(-dz, dx);
         sx = (rcos(ang) * 0x30) >> 12;
         sz = rsin(ang);
-        H(b, 0x2E) += sx;
-        H(b, 0x36) += -(sz * 0x30) >> 12;
+        S16_AT(b, 0x2E) += sx;
+        S16_AT(b, 0x36) += -(sz * 0x30) >> 12;
         ret = 0;
     }
     return ret;
@@ -6631,32 +6481,31 @@ void f_UpdateEvilPigCaptureActorPresentation(void *arg0) {
 
     temp_s1 = *((void **)D_1F80024C);
     if (*((u8 *)D_1F800246) == 0) {
-        M2C_FIELD(arg0, u8 *, 5) = 0U;
-        M2C_FIELD(arg0, s8 *, 6) = 0;
-        M2C_FIELD(arg0, s8 *, 7) = 2;
-        M2C_FIELD(arg0, s16 *, 0x64) = 0;
-        M2C_FIELD(arg0, u16 *, 0x56) = (u16) M2C_FIELD(arg0, u16 *, 0x62);
+        U8_AT(arg0, 5) = 0U;
+        S8_AT(arg0, 6) = 0;
+        S8_AT(arg0, 7) = 2;
+        S16_AT(arg0, 0x64) = 0;
+        U16_AT(arg0, 0x56) = (u16) U16_AT(arg0, 0x62);
     } else {
-        M2C_FIELD(arg0, u16 *, 0x56) = f_StepWrappedAngleToward((s16) (f_CalculateYawFromPositionToPoint(arg0 + 0x2C, *((s16 *)g_TombaX_s8Array), *((s16 *)g_TombaZ_s8Array)) - 0x400), (s16) M2C_FIELD(arg0, u16 *, 0x56), 0x80);
-        M2C_FIELD(M2C_FIELD(arg0, void **, 0xC0), s16 *, 8) = f_StepWrappedAngleToward(0, M2C_FIELD(M2C_FIELD(arg0, void **, 0xC0), s16 *, 8), 0x80);
+        U16_AT(arg0, 0x56) = f_StepWrappedAngleToward((s16) (f_CalculateYawFromPositionToPoint(arg0 + 0x2C, *((s16 *)g_TombaX_s8Array), *((s16 *)g_TombaZ_s8Array)) - 0x400), (s16) U16_AT(arg0, 0x56), 0x80);
+        S16_AT(VOIDP_AT(arg0, 0xC0), 8) = f_StepWrappedAngleToward(0, S16_AT(VOIDP_AT(arg0, 0xC0), 8), 0x80);
         f_UpdateEvilPigCaptureDeformation(arg0);
-        if (M2C_FIELD(arg0, u8 *, 0x29) != 0) {
+        if (U8_AT(arg0, 0x29) != 0) {
             var_a0 = 0x88;
-            if (M2C_FIELD(temp_s1, s16 *, 0x6E) == 1) {
+            if (S16_AT(temp_s1, 0x6E) == 1) {
                 var_a0 = 0x89;
             }
             f_PlaySoundEffect(var_a0, 0, 0);
-            M2C_FIELD(arg0, s8 *, 6) = 0;
-            M2C_FIELD(arg0, s16 *, 0x64) = 0;
-            M2C_FIELD(arg0, s8 *, 7) = 3;
-            M2C_FIELD(arg0, u8 *, 5) = (u8) (M2C_FIELD(arg0, u8 *, 5) + 1);
+            S8_AT(arg0, 6) = 0;
+            S16_AT(arg0, 0x64) = 0;
+            S8_AT(arg0, 7) = 3;
+            U8_AT(arg0, 5) = (u8) (U8_AT(arg0, 5) + 1);
         }
     }
-    M2C_FIELD(arg0, s16 *, 0x32) = (s16) (M2C_FIELD(arg0, u16 *, 0x7C) + (rsin(M2C_FIELD(arg0, s16 *, 0x60)) >> 4));
-    M2C_FIELD(arg0, s16 *, 0x60) = (s16) (((u16) M2C_FIELD(arg0, s16 *, 0x60) + 0x40) & 0xFFF);
+    S16_AT(arg0, 0x32) = (s16) (U16_AT(arg0, 0x7C) + (rsin(S16_AT(arg0, 0x60)) >> 4));
+    S16_AT(arg0, 0x60) = (s16) (((u16) S16_AT(arg0, 0x60) + 0x40) & 0xFFF);
 }
 
-#define P(p, o) (*(u8 **)((u8 *)(p) + (o)))
 extern u8 D_1F800259;
 extern u8 D_800BF84C;
 /* Moves the capture actor into the Evil Pig, drives linked Pig and model states through capture, starts
@@ -6675,54 +6524,54 @@ void f_UpdateEvilPigCaptureApproachSequence(u8 *a)
             a[7] = 4;
             a[6]++;
             b[6] = 3;
-            H(a, 0x44) = -0x3000;
-            U(a, 0x66) = U(a, 0x2E);
-            U(a, 0x68) = U(a, 0x32);
-            U(a, 0x6A) = U(a, 0x36);
+            S16_AT(a, 0x44) = -0x3000;
+            U16_AT(a, 0x66) = U16_AT(a, 0x2E);
+            U16_AT(a, 0x68) = U16_AT(a, 0x32);
+            U16_AT(a, 0x6A) = U16_AT(a, 0x36);
         }
         break;
     case 1:
         r = f_UpdateEvilPigCaptureDeformation(a);
-        if (H(a, 0x44) > 0x3000) {
+        if (S16_AT(a, 0x44) > 0x3000) {
             done = 1;
         } else {
-            x = (rcos(H(a, 0x56) + 0x400) * H(a, 0x44)) >> 4;
-            z = rsin(H(a, 0x56) + 0x400) * H(a, 0x44);
-            W(a, 0x2C) += x;
-            t = U(a, 0x44) + 0x500;
+            x = (rcos(S16_AT(a, 0x56) + 0x400) * S16_AT(a, 0x44)) >> 4;
+            z = rsin(S16_AT(a, 0x56) + 0x400) * S16_AT(a, 0x44);
+            S32_AT(a, 0x2C) += x;
+            t = U16_AT(a, 0x44) + 0x500;
             done = (s16)t > 0x3000;
-            U(a, 0x44) = t;
-            W(a, 0x34) += -z >> 4;
+            U16_AT(a, 0x44) = t;
+            S32_AT(a, 0x34) += -z >> 4;
         }
         if (done && r) {
-            U(a, 0x2E) = U(a, 0x66);
-            U(a, 0x36) = U(a, 0x6A);
-            U(b, 0x6E)--;
+            U16_AT(a, 0x2E) = U16_AT(a, 0x66);
+            U16_AT(a, 0x36) = U16_AT(a, 0x6A);
+            U16_AT(b, 0x6E)--;
             a[7] = 6;
-            H(a, 0x64) = 0;
+            S16_AT(a, 0x64) = 0;
             a[6]++;
         }
         break;
     case 2:
-        U(a, 0x32) = H(a, 0x68) - 0x20 + (rand() & 0x3F);
+        U16_AT(a, 0x32) = S16_AT(a, 0x68) - 0x20 + (rand() & 0x3F);
         if (f_UpdateEvilPigCaptureDeformation(a) != 0) {
-            if (H(b, 0x6E) == 0) {
+            if (S16_AT(b, 0x6E) == 0) {
                 D_800BF84C = 1;
                 f_QueueBackgroundTrackAfterFade(0xFE);
                 D_1F800259 = 1;
                 a[5] = 3;
                 a[6] = 0;
                 a[7] = 9;
-                H(a, 0x64) = 0;
+                S16_AT(a, 0x64) = 0;
                 break;
             }
             f_PlaySoundEffect(0x83, 0, 0);
             a[7] = 5;
-            H(a, 0x64) = 0;
+            S16_AT(a, 0x64) = 0;
             a[6]++;
-            U(a, 0x2E) = U(a, 0x66);
-            U(a, 0x32) = U(a, 0x68);
-            U(a, 0x36) = U(a, 0x6A);
+            U16_AT(a, 0x2E) = U16_AT(a, 0x66);
+            U16_AT(a, 0x32) = U16_AT(a, 0x68);
+            U16_AT(a, 0x36) = U16_AT(a, 0x6A);
         }
         break;
     case 3:
@@ -6734,42 +6583,42 @@ void f_UpdateEvilPigCaptureApproachSequence(u8 *a)
             if (g_GameState.area == 15) {
                 k = 2;
             }
-            if (H(b, 0x6E) == k) {
+            if (S16_AT(b, 0x6E) == k) {
                 switch (g_GameState.area) {
                 case 10:
                 case 11:
                 case 15:
-                    W(P(b, 0xE0), 0x40) = 0;
-                    W(P(b, 0xE4), 0x40) = 0;
+                    S32_AT(PTR_AT(b, 0xE0), 0x40) = 0;
+                    S32_AT(PTR_AT(b, 0xE4), 0x40) = 0;
                     break;
                 case 12:
-                    W(P(b, 0xE4), 0x40) = 0;
-                    W(P(b, 0xE8), 0x40) = 0;
-                    W(P(b, 0xEC), 0x40) = 0;
-                    W(P(b, 0xF0), 0x40) = 0;
-                    W(P(b, 0xF4), 0x40) = 0;
-                    W(P(b, 0xF8), 0x40) = 0;
-                    W(P(b, 0xFC), 0x40) = 0;
-                    W(P(b, 0x100), 0x40) = 0;
+                    S32_AT(PTR_AT(b, 0xE4), 0x40) = 0;
+                    S32_AT(PTR_AT(b, 0xE8), 0x40) = 0;
+                    S32_AT(PTR_AT(b, 0xEC), 0x40) = 0;
+                    S32_AT(PTR_AT(b, 0xF0), 0x40) = 0;
+                    S32_AT(PTR_AT(b, 0xF4), 0x40) = 0;
+                    S32_AT(PTR_AT(b, 0xF8), 0x40) = 0;
+                    S32_AT(PTR_AT(b, 0xFC), 0x40) = 0;
+                    S32_AT(PTR_AT(b, 0x100), 0x40) = 0;
                     break;
                 case 13:
                 case 14:
-                    W(P(b, 0xE0), 0x40) = 0;
-                    W(P(b, 0xE4), 0x40) = 0;
-                    W(P(b, 0xE8), 0x40) = 0;
+                    S32_AT(PTR_AT(b, 0xE0), 0x40) = 0;
+                    S32_AT(PTR_AT(b, 0xE4), 0x40) = 0;
+                    S32_AT(PTR_AT(b, 0xE8), 0x40) = 0;
                     break;
                 }
             }
-            U(a, 0x40) = 0x14;
+            U16_AT(a, 0x40) = 0x14;
         }
         break;
     case 4:
-        if (--H(a, 0x40) == 0) {
+        if (--S16_AT(a, 0x40) == 0) {
             a[0x29] = 0;
             a[5] = 0;
             a[6] = 0;
             a[7] = 2;
-            H(a, 0x64) = 0;
+            S16_AT(a, 0x64) = 0;
         }
         break;
     }
@@ -6802,24 +6651,24 @@ void f_UpdateEvilPigDefeatAndRewardSequence(u8 *a)
         if (f_UpdateEvilPigCaptureDeformation(a) != 0) {
             func_8004D298(g_GameState.area - 10);
             p[4] = 3;
-            H(a, 0x40) = 0x1E;
+            S16_AT(a, 0x40) = 0x1E;
             a[6]++;
         }
         break;
     case 1:
-        if (--H(a, 0x40) == 0) {
-            H(a, 0x40) = 0x3C;
+        if (--S16_AT(a, 0x40) == 0) {
+            S16_AT(a, 0x40) = 0x3C;
             f_SpawnTransientEffectAtFixedPosition(g_EvilPigDefeatEffectsAByArea[g_GameState.area - 10], a + 0x2C, -0x50);
             a[6]++;
             f_PlaySoundEffect(0x84, 0, 0);
         }
         break;
     case 2:
-        if ((H(a, 0xB8) -= 0x80) < 0) {
-            H(a, 0xB8) = 0;
+        if ((S16_AT(a, 0xB8) -= 0x80) < 0) {
+            S16_AT(a, 0xB8) = 0;
         }
-        H(a, 0xBA) = H(a, 0xBC) = H(a, 0xB8);
-        if (--H(a, 0x40) == 0) {
+        S16_AT(a, 0xBA) = S16_AT(a, 0xBC) = S16_AT(a, 0xB8);
+        if (--S16_AT(a, 0x40) == 0) {
             a[6]++;
             f_UpdateEvent(g_EvilPigDefeatEventSelectorsByArea[g_GameState.area - 10]);
             switch (g_GameState.area) {
@@ -6859,56 +6708,56 @@ void f_UpdateEvilPigDefeatAndRewardSequence(u8 *a)
             f_SetTombaAnimationIfChanged(e, 0xC4, 0, t);
             f_UpdateTombaMovementOrientation(e);
             f_ApplyTombaFacingYaw(e);
-            H(a, 0x2E) = MEMBER_AT(u16, e, 0x2E);
-            H(a, 0x32) = MEMBER_AT(u16, e, 0x32) - 0x3E8;
+            S16_AT(a, 0x2E) = MEMBER_AT(u16, e, 0x2E);
+            S16_AT(a, 0x32) = MEMBER_AT(u16, e, 0x32) - 0x3E8;
             w = MEMBER_AT(u16, e, 0x36);
-            H(a, 0x4A) = 0x3000;
-            H(a, 0xB8) = 0x800;
-            H(a, 0xBC) = 0x800;
-            H(a, 0xBA) = 0x800;
+            S16_AT(a, 0x4A) = 0x3000;
+            S16_AT(a, 0xB8) = 0x800;
+            S16_AT(a, 0xBC) = 0x800;
+            S16_AT(a, 0xBA) = 0x800;
             a[6]++;
-            H(a, 0x36) = w;
+            S16_AT(a, 0x36) = w;
         }
         break;
     case 4:
-        if ((H(a, 0x4A) -= 0x200) < 0) {
-            H(a, 0x4A) = 0;
+        if ((S16_AT(a, 0x4A) -= 0x200) < 0) {
+            S16_AT(a, 0x4A) = 0;
             if (g_GameState.area == 0xF) {
                 g_ScriptedInteractionMode = 1;
                 f_InitializeActorScript(a, 0, D_80126F54);
                 a[0x70] = 2;
                 a[6] = 10;
             } else {
-                H(a, 0x40) = 0x14;
+                S16_AT(a, 0x40) = 0x14;
                 a[6]++;
             }
         }
-        W(a, 0x30) += H(a, 0x4A) << 8;
+        S32_AT(a, 0x30) += S16_AT(a, 0x4A) << 8;
         break;
     case 5:
-        if (--H(a, 0x40) == 0) {
+        if (--S16_AT(a, 0x40) == 0) {
             f_SpawnTransientEffectAtFixedPosition(g_EvilPigDefeatEffectsBByArea[g_GameState.area - 10], a + 0x2C, -0x1E);
             f_PlaySoundEffect(0x85, 0, 0);
-            H(a, 0x40) = 5;
+            S16_AT(a, 0x40) = 5;
             a[6]++;
         }
         break;
     case 6:
         a[1] = 1;
-        if (--H(a, 0x40) == 0) {
+        if (--S16_AT(a, 0x40) == 0) {
             a[6]++;
             if (g_GameState.area != 0xF) {
                 r = f_AllocateActor(0, 3, 5, 3);
                 if (r != NULL) {
-                    W(r, 0x1C) = (s32)f_UpdateEvilPigRobeRewardActor;
-                    H(r, 0x2E) = U(a, 0x2E);
-                    H(r, 0x32) = U(a, 0x32);
-                    H(r, 0x36) = U(a, 0x36);
+                    S32_AT(r, 0x1C) = (s32)f_UpdateEvilPigRobeRewardActor;
+                    S16_AT(r, 0x2E) = U16_AT(a, 0x2E);
+                    S16_AT(r, 0x32) = U16_AT(a, 0x32);
+                    S16_AT(r, 0x36) = U16_AT(a, 0x36);
                 }
             } else {
                 r = f_AllocateActor(0, 3, 3, 0x24);
                 if (r != NULL) {
-                    W(r, 0x1C) = (s32)D_80117FA4;
+                    S32_AT(r, 0x1C) = (s32)D_80117FA4;
                 }
             }
         }
@@ -6923,7 +6772,7 @@ void f_UpdateEvilPigDefeatAndRewardSequence(u8 *a)
     case 10:
         f_RunActorScriptInterpreter(a);
         if (a[0x70] == 0xFF) {
-            H(a, 0x40) = 0x14;
+            S16_AT(a, 0x40) = 0x14;
             a[6] = 5;
         }
         break;
@@ -6960,8 +6809,8 @@ s32 f_TestEvilPigCaptureActorVisible(u8 *a0)
 extern s16 D_1F800242;
 static inline void epc_circle(u8 *a)
 {
-    H(a, 0x2E) = ((rcos(H(a, 0x62)) * 1200) >> 12) + 0x12C0;
-    H(a, 0x36) = 0x1162 - ((rsin(H(a, 0x62)) * 1200) >> 12);
+    S16_AT(a, 0x2E) = ((rcos(S16_AT(a, 0x62)) * 1200) >> 12) + 0x12C0;
+    S16_AT(a, 0x36) = 0x1162 - ((rsin(S16_AT(a, 0x62)) * 1200) >> 12);
 }
 /* Main A0A capture-controller lifecycle. Initializes the capture model and camera focus, tracks hover/facing
  * state, dispatches approach and defeat phases, renders when visible, and publishes its position. */
@@ -6974,41 +6823,41 @@ void f_UpdateEvilPigCaptureControllerActor(u8 *a)
             if (f_InitializeSinglePartActorModel(a, 0xC, 3) != 0) {
                 break;
             }
-            H(a, 0x62) = 0x400;
-            H(a, 0x7C) = -0x4D8;
-            H(a, 0x80) = 0x190;
-            H(a, 0x82) = 0x320;
-            H(a, 0x84) = 0x64;
-            H(a, 0x86) = 0xC8;
-            H(a, 0x78) = 0x4B0;
-            H(a, 0x7A) = 0x12C0;
-            H(a, 0x7E) = 0x1162;
-            H(a, 0x32) = -0x4D8;
+            S16_AT(a, 0x62) = 0x400;
+            S16_AT(a, 0x7C) = -0x4D8;
+            S16_AT(a, 0x80) = 0x190;
+            S16_AT(a, 0x82) = 0x320;
+            S16_AT(a, 0x84) = 0x64;
+            S16_AT(a, 0x86) = 0xC8;
+            S16_AT(a, 0x78) = 0x4B0;
+            S16_AT(a, 0x7A) = 0x12C0;
+            S16_AT(a, 0x7E) = 0x1162;
+            S16_AT(a, 0x32) = -0x4D8;
             a[0] = 1;
             a[0x29] = 0;
-            H(a, 0x60) = 0;
-            H(a, 0x64) = 0;
-            H(a, 0x54) = 0;
-            H(a, 0x58) = 0;
-            H(a, 0x40) = 0;
+            S16_AT(a, 0x60) = 0;
+            S16_AT(a, 0x64) = 0;
+            S16_AT(a, 0x54) = 0;
+            S16_AT(a, 0x58) = 0;
+            S16_AT(a, 0x40) = 0;
             D_1F800248 = a;
-            H(a, 0x56) = MEMBER_AT(s16, a, 0x62);
-            H(a, 0x2E) = ((rcos(MEMBER_AT(s16, a, 0x62)) * 1200) >> 12) + 0x12C0;
-            H(a, 0x36) = 0x1162 - ((rsin(H(a, 0x62)) * 1200) >> 12);
+            S16_AT(a, 0x56) = MEMBER_AT(s16, a, 0x62);
+            S16_AT(a, 0x2E) = ((rcos(MEMBER_AT(s16, a, 0x62)) * 1200) >> 12) + 0x12C0;
+            S16_AT(a, 0x36) = 0x1162 - ((rsin(S16_AT(a, 0x62)) * 1200) >> 12);
             if (D_800BFA1A & 1) {
                 a[4]++;
             } else {
                 a[5]++;
-                H(a, 0x32) -= 0x7D0;
+                S16_AT(a, 0x32) -= 0x7D0;
             }
             f_SetCameraFocusPosition(a + 0x2C);
             break;
         case 1:
             break;
         case 2:
-            H(a, 0x32) += 0x10;
-            if (H(a, 0x7C) < H(a, 0x32)) {
-                H(a, 0x32) = H(a, 0x7C);
+            S16_AT(a, 0x32) += 0x10;
+            if (S16_AT(a, 0x7C) < S16_AT(a, 0x32)) {
+                S16_AT(a, 0x32) = S16_AT(a, 0x7C);
                 f_RestorePreviousCameraMode();
                 a[5]++;
             }
@@ -7022,8 +6871,8 @@ void f_UpdateEvilPigCaptureControllerActor(u8 *a)
                 a[4] = 1;
                 a[5] = 0;
             }
-            H(a, 0x32) = U(a, 0x7C) + (rsin(H(a, 0x60)) >> 4);
-            H(a, 0x60) = (U(a, 0x60) + 0x40) & 0xFFF;
+            S16_AT(a, 0x32) = U16_AT(a, 0x7C) + (rsin(S16_AT(a, 0x60)) >> 4);
+            S16_AT(a, 0x60) = (U16_AT(a, 0x60) + 0x40) & 0xFFF;
             if (f_TestAndQueueActorForRender(a) != 0) {
                 f_UpdateActorUnscaledModelTransforms(a);
             }
@@ -7034,24 +6883,24 @@ void f_UpdateEvilPigCaptureControllerActor(u8 *a)
         switch (a[5]) {
         case 0:
             epc_circle(a);
-            H(a, 0x62) = (U(a, 0x62) + 8) & 0xFFF;
+            S16_AT(a, 0x62) = (U16_AT(a, 0x62) + 8) & 0xFFF;
             f_UpdateEvilPigCaptureDeformation(a);
             if (D_1F800246_u8 == 0) {
-                H(a, 0x56) = H(a, 0x62);
+                S16_AT(a, 0x56) = S16_AT(a, 0x62);
             } else {
                 a[7] = 1;
                 a[5]++;
-                H(a, 0x56) = f_StepWrappedAngleToward((s16)(f_CalculateYawFromPositionToPoint(a + 0x2C, g_TombaX, g_TombaZ) - 0x400), H(a, 0x56), 0x80);
+                S16_AT(a, 0x56) = f_StepWrappedAngleToward((s16)(f_CalculateYawFromPositionToPoint(a + 0x2C, g_TombaX, g_TombaZ) - 0x400), S16_AT(a, 0x56), 0x80);
             }
-            H(W(a, 0xC0), 8) += 0x40;
-            H(W(a, 0xC0), 8) &= 0xFFF;
-            H(a, 0x32) = U(a, 0x7C) + (rsin(H(a, 0x60)) >> 4);
-            H(a, 0x60) = (U(a, 0x60) + 0x40) & 0xFFF;
+            S16_AT(S32_AT(a, 0xC0), 8) += 0x40;
+            S16_AT(S32_AT(a, 0xC0), 8) &= 0xFFF;
+            S16_AT(a, 0x32) = U16_AT(a, 0x7C) + (rsin(S16_AT(a, 0x60)) >> 4);
+            S16_AT(a, 0x60) = (U16_AT(a, 0x60) + 0x40) & 0xFFF;
             break;
         case 1:
             if (D_800BF841 == 0) {
                 epc_circle(a);
-                H(a, 0x62) = (U(a, 0x62) + 8) & 0xFFF;
+                S16_AT(a, 0x62) = (U16_AT(a, 0x62) + 8) & 0xFFF;
             }
             f_UpdateEvilPigCaptureActorPresentation(a);
             break;
@@ -7065,9 +6914,9 @@ void f_UpdateEvilPigCaptureControllerActor(u8 *a)
         if (a[1] == 0 && f_TestEvilPigCaptureActorVisible(a) != 0) {
             f_UpdateActorScaledModelTransforms(a);
         }
-        D_1F800240 = H(a, 0x2E);
-        D_1F800242 = H(a, 0x32);
-        D_1F800244 = H(a, 0x36);
+        D_1F800240 = S16_AT(a, 0x2E);
+        D_1F800242 = S16_AT(a, 0x32);
+        D_1F800244 = S16_AT(a, 0x36);
         break;
     case 2:
     case 3:
@@ -7122,13 +6971,11 @@ s32 func_80117F58(u8 *p)
 }
 
 s32 func_80118004(void *arg0) {
-    M2C_FIELD(M2C_FIELD(arg0, void **, 0x38), s8 *, 4) = 2;
+    S8_AT(VOIDP_AT(arg0, 0x38), 4) = 2;
     f_PlaySoundEffect(0x37, 0x16, 0);
     return 1;
 }
 
-#define S(o) (*(s16 *)(a + (o)))
-#define U_b590(o) (*(u16 *)(a + (o)))
 extern u8 D_8011BFB4[];
 void func_80113B78();
 void func_80118038(u8 *a) {
@@ -7136,31 +6983,31 @@ void func_80118038(u8 *a) {
     s16 k;
     if (a[3] == 0) {
         a[4] = 1;
-        S(0x66) = 0;
-        S(0x44) = 0x2000;
+        S16_AT(a, 0x66) = 0;
+        S16_AT(a, 0x44) = 0x2000;
         func_80041AC0(a);
-        S(0x40) = 1;
-        S(0x42) = 1;
-        S(0x84) = 0x28;
-        S(0x86) = 0x78;
+        S16_AT(a, 0x40) = 1;
+        S16_AT(a, 0x42) = 1;
+        S16_AT(a, 0x84) = 0x28;
+        S16_AT(a, 0x86) = 0x78;
     } else {
         n = a[3];
         if (n > 0x10) n = 0x10;
-        S(0x42) = n * 2;
-        S(0x40) = 0;
+        S16_AT(a, 0x42) = n * 2;
+        S16_AT(a, 0x40) = 0;
         a[0] = 1;
-        S(0x80) = n * 8 + 0x28;
-        S(0x82) = S(0x80) * 2;
-        S(0x84) = 0x28;
-        S(0x86) = 0x50;
-        S(0x64) = n * 32 + 0x28;
+        S16_AT(a, 0x80) = n * 8 + 0x28;
+        S16_AT(a, 0x82) = S16_AT(a, 0x80) * 2;
+        S16_AT(a, 0x84) = 0x28;
+        S16_AT(a, 0x86) = 0x50;
+        S16_AT(a, 0x64) = n * 32 + 0x28;
         k = a[3] * 20 + 0x100;
-        U_b590(0x62) = U_b590(0x84);
+        U16_AT(a, 0x62) = U16_AT(a, 0x84);
         if (k > 0x200) k = 0x200;
         a[0xB] = 0x16;
         *(void **)(a + 0x7C) = func_80113B78;
-        S(0x54) = k;
-        S(0x56) = k;
+        S16_AT(a, 0x54) = k;
+        S16_AT(a, 0x56) = k;
         a[4] = 1;
         a[0xD] = 1;
         *(u8 **)(a + 0x78) = D_8011BFB4;
@@ -7301,29 +7148,29 @@ u8 *func_801185FC(u8 *a, s32 n) {
         return NULL;
     }
     *(void (**)())(e + 0x1C) = func_80118158;
-    P(e, 0x10) = a;
+    PTR_AT(e, 0x10) = a;
     e[2] = 0x49;
     e[3] = n;
     if (n == 0) {
-        UH(e, 0x64) = UH(a, 0x70);
+        U16_AT(e, 0x64) = U16_AT(a, 0x70);
         e[0x2A] = a[0x2A];
-        UH(e, 0x60) = UH(a, 0x60);
+        U16_AT(e, 0x60) = U16_AT(a, 0x60);
         e[0x46] = a[0xBE];
         g_ScratchVectorA_SV.x = 0x96;
         v = &g_ScratchVectorA_SV;
         o = &g_ScratchVectorB;
         v->y = -0x14;
         v->z = 0;
-        ApplyMatrixSV(P(a, 0xC4) + 0x18, v, o);
-        UH(e, 0x2E) = UH(P(a, 0xC4), 0x2C) + (u16)g_ScratchVectorB.x;
-        UH(e, 0x32) = UH(P(a, 0xC4), 0x30) + (u16)o->y;
-        UH(e, 0x36) = UH(P(a, 0xC4), 0x34) + (u16)o->z;
+        ApplyMatrixSV(PTR_AT(a, 0xC4) + 0x18, v, o);
+        U16_AT(e, 0x2E) = U16_AT(PTR_AT(a, 0xC4), 0x2C) + (u16)g_ScratchVectorB.x;
+        U16_AT(e, 0x32) = U16_AT(PTR_AT(a, 0xC4), 0x30) + (u16)o->y;
+        U16_AT(e, 0x36) = U16_AT(PTR_AT(a, 0xC4), 0x34) + (u16)o->z;
     } else {
-        UH(e, 0x2E) = UH(a, 0x2E);
-        UH(e, 0x32) = UH(a, 0x32);
-        UH(e, 0x36) = UH(a, 0x36);
+        U16_AT(e, 0x2E) = U16_AT(a, 0x2E);
+        U16_AT(e, 0x32) = U16_AT(a, 0x32);
+        U16_AT(e, 0x36) = U16_AT(a, 0x36);
         e[0x2A] = a[0x2A];
-        UH(e, 0x60) = UH(a, 0x60);
+        U16_AT(e, 0x60) = U16_AT(a, 0x60);
     }
     return e;
 }
@@ -7367,22 +7214,21 @@ s32 func_801187E8(u8 *a)
 
 typedef struct { u8 pad0[0x10]; u8 *f10; u8 pad14[0x34]; s16 f48; u16 f4A; u16 f4C; u16 f4E; } Act88C0;
 typedef struct { u16 xl, xh, yl, yh, zl, zh; } Pos6;
-#define S_c10a(p, o) (*(s16 *)((u8 *)(p) + (o)))
 void func_801188C0(u8 *a) {
     u8 *g;
     u8 *b;
     s32 dx, dz;
     s32 pos[3];
     a[0] = 1;
-    S_c10a(a, 0x40) = 0x32;
+    S16_AT(a, 0x40) = 0x32;
     a[5]++;
     g = g_Tomba;
-    U(a, 0x2E) = U(g, 0x2E);
-    U(a, 0x32) = U(g, 0x32) - 0xA28;
-    U(a, 0x36) = U(g, 0x36);
+    U16_AT(a, 0x2E) = U16_AT(g, 0x2E);
+    U16_AT(a, 0x32) = U16_AT(g, 0x32) - 0xA28;
+    U16_AT(a, 0x36) = U16_AT(g, 0x36);
     a[0x2A] = g[0x2A];
     func_80048894(a);
-    S_c10a(a, 0x76) = g_GroundHeight_u16 - 0x32;
+    S16_AT(a, 0x76) = g_GroundHeight_u16 - 0x32;
     b = (u8 *)f_SpawnTransientEffect(0xB0A, 0);
     *(u8 **)(a + 0x10) = b;
     if (b != 0) {
@@ -7393,19 +7239,19 @@ void func_801188C0(u8 *a) {
         b[0x2A] = a[0x2A];
         dx = (rcos((s16)g_GroundYaw) << 7) >> 12;
         dz = -(rsin((s16)g_GroundYaw) << 7) >> 12;
-        pos[0] = W(a, 0x2C);
-        pos[1] = W(a, 0x30);
-        pos[2] = W(a, 0x34);
-        U(a, 0x2E) = ((Pos6 *)pos)->xh + dx;
-        U(a, 0x36) = ((Pos6 *)pos)->zh + dz;
+        pos[0] = S32_AT(a, 0x2C);
+        pos[1] = S32_AT(a, 0x30);
+        pos[2] = S32_AT(a, 0x34);
+        U16_AT(a, 0x2E) = ((Pos6 *)pos)->xh + dx;
+        U16_AT(a, 0x36) = ((Pos6 *)pos)->zh + dz;
         func_80048894(a);
-        U(b, 0x4C) = g_GroundPitch;
-        U(a, 0x2E) = ((Pos6 *)pos)->xh - dx;
-        U(a, 0x36) = ((Pos6 *)pos)->zh - dz;
+        U16_AT(b, 0x4C) = g_GroundPitch;
+        U16_AT(a, 0x2E) = ((Pos6 *)pos)->xh - dx;
+        U16_AT(a, 0x36) = ((Pos6 *)pos)->zh - dz;
         func_80048894(a);
-        U(b, 0x32) = g_GroundPitch;
-        U(a, 0x2E) = ((Pos6 *)pos)->xh;
-        U(a, 0x36) = ((Pos6 *)pos)->zh;
+        U16_AT(b, 0x32) = g_GroundPitch;
+        U16_AT(a, 0x2E) = ((Pos6 *)pos)->xh;
+        U16_AT(a, 0x36) = ((Pos6 *)pos)->zh;
     }
 }
 
@@ -7416,13 +7262,13 @@ void func_80118A5C(u8 *a) {
     s32 k;
     switch (a[4]) {
     case 0:
-        S_c10a(a, 0x80) = 0x78;
-        S_c10a(a, 0x82) = 0xF0;
-        S_c10a(a, 0x84) = 0xC8;
-        S_c10a(a, 0x86) = 0x154;
+        S16_AT(a, 0x80) = 0x78;
+        S16_AT(a, 0x82) = 0xF0;
+        S16_AT(a, 0x84) = 0xC8;
+        S16_AT(a, 0x86) = 0x154;
         a[4] = 1;
         a[0x5E] = 0;
-        S_c10a(a, 0x40) = D_80127170[a[3]];
+        S16_AT(a, 0x40) = D_80127170[a[3]];
         a[0xB] = 0x16;
         *(void **)(a + 0x7C) = func_80113C70;
         a[0xD] = 1;
@@ -7433,7 +7279,7 @@ void func_80118A5C(u8 *a) {
         switch (k) {
         case 0:
             if (g_UsingItem == 0) {
-                if (--S_c10a(a, 0x40) == 0) {
+                if (--S16_AT(a, 0x40) == 0) {
                     func_801188C0(a);
                     f_PlaySoundEffect(6, 0x16, 0);
                 }
@@ -7442,11 +7288,11 @@ void func_80118A5C(u8 *a) {
         case 1:
             f_TestAndQueueActorForRender(a);
             if (g_UsingItem == 0) {
-                U(a, 0x32) += 0x82;
-                if (--S_c10a(a, 0x40) <= 0 || S_c10a(a, 0x32) >= S_c10a(a, 0x76)) {
+                U16_AT(a, 0x32) += 0x82;
+                if (--S16_AT(a, 0x40) <= 0 || S16_AT(a, 0x32) >= S16_AT(a, 0x76)) {
                     f_PlaySoundEffect(0x8C, (s8)((1 - a[3]) * 2), 0);
                     func_80118CE0(a);
-                    S_c10a(a, 0x40) = 7;
+                    S16_AT(a, 0x40) = 7;
                     a[0x5E] = 1;
                     a[5]++;
                 }
@@ -7454,7 +7300,7 @@ void func_80118A5C(u8 *a) {
             break;
         case 2:
             f_TestAndQueueActorForRender(a);
-            if (--S_c10a(a, 0x40) == 0) {
+            if (--S16_AT(a, 0x40) == 0) {
                 a[0] = 2;
                 a[4] = 2;
             }

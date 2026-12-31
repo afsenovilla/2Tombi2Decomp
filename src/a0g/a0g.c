@@ -3,8 +3,6 @@
 #include "m2c.h"
 #include "gte.h"
 
-#define H(p, o) (*(s16 *)((u8 *)(p) + (o)))
-#define U(p, o) (*(u16 *)((u8 *)(p) + (o)))
 extern u16 g_ContactAngle;
 extern u8 g_ScriptedInteractionMode;
 extern u16 D_1F80018E;
@@ -19,20 +17,20 @@ void func_80109180(u8 *a, u8 *b)
     s32 m;
     s32 c;
     s32 x, y;
-    if (f_TestActorCylinderOverlapWithRadius(a, b, H(b, 0x80) * 4) == 0) {
+    if (f_TestActorCylinderOverlapWithRadius(a, b, S16_AT(b, 0x80) * 4) == 0) {
         return;
     }
     k = g_ContactAngle + 0x800;
     b[0x2B] = 1;
     if (g_ScriptedInteractionMode == 0) {
-        m = U(a, 0x140) - 0x400;
-        g = ratan2(-(s16)(U(b, 0x36) - U(a, 0x36)), (s16)(U(b, 0x2E) - U(a, 0x2E))) << 4;
+        m = U16_AT(a, 0x140) - 0x400;
+        g = ratan2(-(s16)(U16_AT(b, 0x36) - U16_AT(a, 0x36)), (s16)(U16_AT(b, 0x2E) - U16_AT(a, 0x2E))) << 4;
         if (abs((s16)(g - m * 16)) < 0x1000) {
             D_1F80018E = 0x4100;
-            D_1F80018C = U(a, 0x140) - 0x400;
+            D_1F80018C = U16_AT(a, 0x140) - 0x400;
             D_800BF840 = 0x42;
         } else {
-            c = U(a, 0x140) + 0x400;
+            c = U16_AT(a, 0x140) + 0x400;
             if (abs((s16)(g - c * 16)) < 0x1000) {
                 D_1F80018C = c;
                 D_1F80018E = 0x4200;
@@ -40,17 +38,17 @@ void func_80109180(u8 *a, u8 *b)
             }
         }
     }
-    if (H(a, 0x80) + H(b, 0x80) + 0x50 < D_1F80008C) {
+    if (S16_AT(a, 0x80) + S16_AT(b, 0x80) + 0x50 < D_1F80008C) {
         return;
     }
     b[0x2B] = 2;
-    if (H(a, 0x80) + H(b, 0x80) < D_1F80008C) {
+    if (S16_AT(a, 0x80) + S16_AT(b, 0x80) < D_1F80008C) {
         return;
     }
-    x = (rcos((s16)k) * (H(a, 0x80) + H(b, 0x80))) >> 12;
-    y = (rsin((s16)k) * (H(a, 0x80) + H(b, 0x80))) >> 12;
-    U(a, 0x2E) = U(b, 0x2E) + x;
-    U(a, 0x36) = U(b, 0x36) - y;
+    x = (rcos((s16)k) * (S16_AT(a, 0x80) + S16_AT(b, 0x80))) >> 12;
+    y = (rsin((s16)k) * (S16_AT(a, 0x80) + S16_AT(b, 0x80))) >> 12;
+    U16_AT(a, 0x2E) = U16_AT(b, 0x2E) + x;
+    U16_AT(a, 0x36) = U16_AT(b, 0x36) - y;
 }
 
 extern u8 **g_ActorListC;
@@ -137,11 +135,6 @@ void func_8010959C(void)
     }
 }
 
-extern u8 g_ActorLoopCount_u8;
-extern u8 g_ActorLoopCount_u8;
-extern u8 g_ActorLoopCount_u8;
-extern u8 g_ActorLoopCount_u8;
-extern u8 g_ActorLoopCount_u8;
 void func_801096E0(void)
 {
     u8 **l;
@@ -372,9 +365,6 @@ void func_80109D98(u8 *a)
     }
 }
 
-extern u8 **g_ActorListA;
-extern u8 g_ActorListACount;
-extern u8 g_ActorLoopCount_u8;
 void func_80109E70(void *a)
 {
     u8 **l = g_ActorListA;
@@ -450,7 +440,6 @@ void func_8010A034(void)
 }
 
 extern u8 g_ActorListBPreviousCount;
-extern u8 g_ActorLoopCount_u8;
 extern s32 D_1F800080;
 s32 func_8010A134(void)
 {
@@ -462,19 +451,16 @@ s32 func_8010A134(void)
 /* Initializes Tomba movement, facing, animation, shadow, and control state for Mythical Tower of Courage. */
 void f_InitializeCourageTowerTombaState(void *arg0) {
     f_SpawnTombaMovementHintController();
-    M2C_FIELD(arg0, s8 *, 1) = 1;
+    S8_AT(arg0, 1) = 1;
     f_UpdateTombaMovementOrientation(arg0);
-    M2C_FIELD(arg0, s16 *, 0x142) = 0;
-    M2C_FIELD(arg0, s16 *, 0x58) = 0;
+    S16_AT(arg0, 0x142) = 0;
+    S16_AT(arg0, 0x58) = 0;
     f_ResetTombaControlState(arg0);
     f_ApplyTombaFacingYaw(arg0);
     f_SetTombaAnimationIfChanged(arg0, 2, 0);
     f_SpawnLinkedActorShadow(arg0);
 }
 
-#define UH(p, o) (*(u16 *)((u8 *)(p) + (o)))
-#define W(p, o) (*(s32 *)((u8 *)(p) + (o)))
-#define P(p, o) (*(u8 **)((u8 *)(p) + (o)))
 extern s16 g_Camera_s16Array_5[];
 /* Updates the area camera position and bounds from Tomba's location for Mythical Tower of Courage. */
 void f_UpdateCourageTowerAreaCamera(u8 *a) {
@@ -485,21 +471,21 @@ void f_UpdateCourageTowerAreaCamera(u8 *a) {
     switch (a[2]) {
     case 0:
         c = g_Camera_s16Array_5;
-        H(a, 0x56) = 0;
+        S16_AT(a, 0x56) = 0;
         c[0xF] = -0x6D6;
         a[2]++;
         c[1] = 0xD69;
         c[5] = 0xE74;
-        c[3] = UH(g, 0x32) - 0xDC;
+        c[3] = U16_AT(g, 0x32) - 0xDC;
     case 1:
         f_ApproachCameraPositionAndRebuildView(a, g + 0x2C);
-        v = UH(g, 0x36) - 0xED8;
+        v = U16_AT(g, 0x36) - 0xED8;
         if (v < 0) {
             v = 0;
         }
         c2 = g_Camera_s16Array_5;
         c2[5] = 0xE74 - v / 2;
-        c2[3] = UH(g, 0x32) - 0xDC;
+        c2[3] = U16_AT(g, 0x32) - 0xDC;
         break;
     }
 }
@@ -556,22 +542,22 @@ s32 func_8010A36C(u8 *a) {
     u8 *g;
     switch (a[5]) {
     case 0:
-        H(a, 0x40) = 0xF;
+        S16_AT(a, 0x40) = 0xF;
         a[5] = 1;
-        H(a, 0x50) = 0x400;
+        S16_AT(a, 0x50) = 0x400;
         f_ApplyInteriorEntranceDoorMirroredYaw(a);
         g = g_Tomba;
         g[0x2A] = a[0x2A];
-        UH(g, 0x2E) = UH(a, 0x2E);
-        UH(g, 0x32) = UH(a, 0x84) + (UH(a, 0x32) + D_8010D2D4_TArray[a[3]].b) - UH(g, 0x84);
-        UH(g, 0x36) = UH(a, 0x36);
+        U16_AT(g, 0x2E) = U16_AT(a, 0x2E);
+        U16_AT(g, 0x32) = U16_AT(a, 0x84) + (U16_AT(a, 0x32) + D_8010D2D4_TArray[a[3]].b) - U16_AT(g, 0x84);
+        U16_AT(g, 0x36) = U16_AT(a, 0x36);
         g[4] = 4;
         g[5] = 0x24;
         g[6] = 0;
         g_TransitionDirection = 0;
         break;
     case 1:
-        if (--H(a, 0x40) == -1) {
+        if (--S16_AT(a, 0x40) == -1) {
             a[5]++;
             g_ScriptedInteractionMode = 0;
         }
@@ -597,22 +583,22 @@ s32 func_8010A4F4(u8 *a) {
     u8 *q;
     switch (a[5]) {
     case 0:
-        H(a, 0x40) = 0xF;
+        S16_AT(a, 0x40) = 0xF;
         a[5] = 1;
-        H(a, 0x50) = 0x400;
+        S16_AT(a, 0x50) = 0x400;
         f_ApplyInteriorEntranceDoorMirroredYaw(a);
         g = g_Tomba;
         g[0x2A] = a[0x2A];
-        UH(g, 0x2E) = UH(a, 0x2E);
-        UH(g, 0x32) = UH(a, 0x84) + (UH(a, 0x32) + D_8010D2D4_TArray[a[3]].b) - UH(g, 0x84);
-        UH(g, 0x36) = UH(a, 0x36);
+        U16_AT(g, 0x2E) = U16_AT(a, 0x2E);
+        U16_AT(g, 0x32) = U16_AT(a, 0x84) + (U16_AT(a, 0x32) + D_8010D2D4_TArray[a[3]].b) - U16_AT(g, 0x84);
+        U16_AT(g, 0x36) = U16_AT(a, 0x36);
         g[4] = 4;
         g[5] = 0x24;
         g[6] = 0;
         g_TransitionDirection = 0;
         break;
     case 1:
-        if (--H(a, 0x40) == -1) {
+        if (--S16_AT(a, 0x40) == -1) {
             a[5]++;
             g_ScriptedInteractionMode = 0;
         }
@@ -626,7 +612,7 @@ s32 func_8010A4F4(u8 *a) {
         q = g_SceneState;
         if (q[7] == 0) {
             a[5] = 0;
-            W(q, 0x48) = 0;
+            S32_AT(q, 0x48) = 0;
             return 1;
         }
         break;
@@ -635,7 +621,6 @@ s32 func_8010A4F4(u8 *a) {
 }
 
 extern u8 g_GameplayPhase;
-#define H(p, o) (*(s16 *)((u8 *)(p) + (o)))
 /* Runs the Courage Tower exit-door phases, closing and reopening the interior door before requesting warp
  * 0x0106. */
 void f_UpdateCourageTowerExitDoorSequence(u8 *a)
@@ -643,12 +628,12 @@ void f_UpdateCourageTowerExitDoorSequence(u8 *a)
     u8 *t = g_Tomba;
     switch (a[5]) {
     case 0:
-        H(a, 0x40) = 0xF;
+        S16_AT(a, 0x40) = 0xF;
         a[7] = 1;
         a[5]++;
         break;
     case 1:
-        if (--H(a, 0x40) == -1) {
+        if (--S16_AT(a, 0x40) == -1) {
             a[5]++;
         }
         break;
@@ -673,7 +658,7 @@ void f_UpdateCourageTowerExitDoorSequence(u8 *a)
             g_GameplayPhase = 1;
             g_SceneState[0x31] = 1;
             g_SceneState[7] = 2;
-            H(g_SceneState, 0x32) = 0x106;
+            S16_AT(g_SceneState, 0x32) = 0x106;
         }
         break;
     }
@@ -1043,21 +1028,21 @@ void f_UpdateCourageTowerInteriorEntranceActor(u8 *a)
             break;
         }
         a[0xBF] = 1;
-        H(a, 0x50) = 0;
+        S16_AT(a, 0x50) = 0;
         a[4]++;
         a[0x28] |= 0x80;
-        H(a, 0x5A) = U(a, 0x56);
+        S16_AT(a, 0x5A) = U16_AT(a, 0x56);
         k = D_8010D2AC[a[3]].k;
         if (k != 0) {
             a[0x2A] = k;
-            H(a, 0x60) = D_8010D2D4[a[3]].x - U(a, 0x2E);
-            H(a, 0x62) = D_8010D2D4[a[3]].y;
-            H(a, 0x64) = D_8010D2D4[a[3]].z - U(a, 0x36);
+            S16_AT(a, 0x60) = D_8010D2D4[a[3]].x - U16_AT(a, 0x2E);
+            S16_AT(a, 0x62) = D_8010D2D4[a[3]].y;
+            S16_AT(a, 0x64) = D_8010D2D4[a[3]].z - U16_AT(a, 0x36);
             a[0x5F] = D_8010D2D4[a[3]].b6;
-            H(a, 0x82) = D_8010D2D4[a[3]].w;
-            H(a, 0x80) = H(a, 0x82) / 2;
-            H(a, 0x86) = D_8010D2D4[a[3]].h;
-            H(a, 0x84) = H(a, 0x86) / 2;
+            S16_AT(a, 0x82) = D_8010D2D4[a[3]].w;
+            S16_AT(a, 0x80) = S16_AT(a, 0x82) / 2;
+            S16_AT(a, 0x86) = D_8010D2D4[a[3]].h;
+            S16_AT(a, 0x84) = S16_AT(a, 0x86) / 2;
             a[0] = 1;
         }
         a[0x46] = 1;
@@ -1066,84 +1051,84 @@ void f_UpdateCourageTowerInteriorEntranceActor(u8 *a)
         switch (a[3]) {
         case 0:
             a[0] = 2;
-            H(a, 0x50) = 0x400;
+            S16_AT(a, 0x50) = 0x400;
             f_ApplyInteriorEntranceDoorMirroredYaw(a);
             break;
         case 1:
-            H(a, 0x66) = 1;
-            H(a, 0x68) = 0;
-            H(a, 0x6A) = 1;
+            S16_AT(a, 0x66) = 1;
+            S16_AT(a, 0x68) = 0;
+            S16_AT(a, 0x6A) = 1;
             break;
         case 2:
-            H(a, 0x68) = 1;
-            H(a, 0x66) = 0;
-            H(a, 0x6A) = 3;
+            S16_AT(a, 0x68) = 1;
+            S16_AT(a, 0x66) = 0;
+            S16_AT(a, 0x6A) = 3;
             break;
         case 3:
-            H(a, 0x66) = 3;
-            H(a, 0x6A) = 2;
+            S16_AT(a, 0x66) = 3;
+            S16_AT(a, 0x6A) = 2;
             break;
         case 5:
-            H(a, 0x66) = 1;
-            H(a, 0x68) = 1;
-            H(a, 0x6A) = 9;
+            S16_AT(a, 0x66) = 1;
+            S16_AT(a, 0x68) = 1;
+            S16_AT(a, 0x6A) = 9;
             break;
         case 7:
-            H(a, 0x66) = 1;
-            H(a, 0x68) = 0;
-            H(a, 0x6A) = 1;
+            S16_AT(a, 0x66) = 1;
+            S16_AT(a, 0x68) = 0;
+            S16_AT(a, 0x6A) = 1;
             break;
         case 9:
-            H(a, 0x66) = 3;
-            H(a, 0x6A) = 5;
+            S16_AT(a, 0x66) = 3;
+            S16_AT(a, 0x6A) = 5;
             break;
         case 10:
-            H(a, 0x66) = 1;
-            H(a, 0x68) = 0;
-            H(a, 0x6A) = 1;
+            S16_AT(a, 0x66) = 1;
+            S16_AT(a, 0x68) = 0;
+            S16_AT(a, 0x6A) = 1;
             break;
         case 11:
-            H(a, 0x68) = 1;
-            H(a, 0x66) = 0;
-            H(a, 0x6A) = 0xD;
+            S16_AT(a, 0x68) = 1;
+            S16_AT(a, 0x66) = 0;
+            S16_AT(a, 0x6A) = 0xD;
             break;
         case 12:
-            H(a, 0x66) = 1;
-            H(a, 0x68) = 0;
-            H(a, 0x6A) = 1;
+            S16_AT(a, 0x66) = 1;
+            S16_AT(a, 0x68) = 0;
+            S16_AT(a, 0x6A) = 1;
             break;
         case 13:
-            H(a, 0x66) = 3;
-            H(a, 0x6A) = 0xB;
+            S16_AT(a, 0x66) = 3;
+            S16_AT(a, 0x6A) = 0xB;
             break;
         case 14:
-            H(a, 0x66) = 2;
-            H(a, 0x6A) = 0x10;
+            S16_AT(a, 0x66) = 2;
+            S16_AT(a, 0x6A) = 0x10;
             break;
         case 15:
-            H(a, 0x66) = 4;
-            H(a, 0x6A) = 1;
+            S16_AT(a, 0x66) = 4;
+            S16_AT(a, 0x6A) = 1;
             break;
         case 16:
-            H(a, 0x66) = 3;
-            H(a, 0x6A) = 0xE;
+            S16_AT(a, 0x66) = 3;
+            S16_AT(a, 0x6A) = 0xE;
             break;
         case 17:
-            H(a, 0x66) = 1;
-            H(a, 0x68) = 1;
-            H(a, 0x6A) = 0x13;
+            S16_AT(a, 0x66) = 1;
+            S16_AT(a, 0x68) = 1;
+            S16_AT(a, 0x6A) = 0x13;
             break;
         case 4:
         case 6:
         case 8:
         case 18:
-            H(a, 0x66) = 0;
-            H(a, 0x68) = 0;
-            H(a, 0x6A) = 1;
+            S16_AT(a, 0x66) = 0;
+            S16_AT(a, 0x68) = 0;
+            S16_AT(a, 0x6A) = 1;
             break;
         case 19:
-            H(a, 0x66) = 4;
-            H(a, 0x6A) = 0x11;
+            S16_AT(a, 0x66) = 4;
+            S16_AT(a, 0x6A) = 0x11;
             a[8] = 0;
             a[0xBF] = 0;
             break;
@@ -1352,10 +1337,10 @@ extern u8 g_EventMythicalTowerOfCourage;
 void f_UpdateCourageTowerSceneController(void *arg0) {
     u8 temp_v1;
 
-    temp_v1 = M2C_FIELD(arg0, u8 *, 4);
+    temp_v1 = U8_AT(arg0, 4);
     switch (temp_v1) {                              /* irregular */
     case 0:
-        M2C_FIELD(arg0, u8 *, 4) = 1U;
+        U8_AT(arg0, 4) = 1U;
         f_SpawnCourageTowerActorsFromPlacementTable(arg0, 0U);
         f_SpawnPersistentPickupPlacementTable(0xD, 0);
         f_ConfigureSoundEffectVoicePartitions(0);
@@ -1363,7 +1348,7 @@ void f_UpdateCourageTowerSceneController(void *arg0) {
         return;
     case 1:
         if (f_UpdateInteriorSceneHandoff(arg0) != 0) {
-            f_SpawnCourageTowerActorsFromPlacementTable(arg0, M2C_FIELD(arg0, u8 *, 3));
+            f_SpawnCourageTowerActorsFromPlacementTable(arg0, U8_AT(arg0, 3));
         }
         if (g_EventMythicalTowerOfCourage != 0xFF) {
             f_UpdateEvent(0x62);
@@ -1406,56 +1391,6 @@ typedef struct {
     u16 uv2;
     u16 pad;
 } T2PolyGT3;
-#define T2_ldv3p(r0)                                                                                                   \
-    __asm__ volatile("lw $12, 0x18(%0);"                                                                               \
-                     "lwc2 $0, 0x14(%0);"                                                                              \
-                     "mtc2 $12, $1;"                                                                                   \
-                     "srl $12, $12, 16;"                                                                               \
-                     "mtc2 $12, $3;"                                                                                   \
-                     "lwc2 $2, 0x1C(%0);"                                                                              \
-                     "lw $12, 0x24(%0);"                                                                               \
-                     "lwc2 $4, 0x20(%0);"                                                                              \
-                     "mtc2 $12, $5"                                                                                    \
-                     :                                                                                                 \
-                     : "r"(r0)                                                                                         \
-                     : "$12")
-#define T2_ldv3t(r0)                                                                                                   \
-    __asm__ volatile("lwc2 $0, 0x10(%0);"                                                                              \
-                     "lw $12, 0x14(%0);"                                                                               \
-                     "lwc2 $2, 0x18(%0);"                                                                              \
-                     "mtc2 $12, $1;"                                                                                   \
-                     "lwc2 $4, 0x1C(%0);"                                                                              \
-                     "srl $12, $12, 16;"                                                                               \
-                     "mtc2 $12, $3;"                                                                                   \
-                     "lwc2 $5, 0x20(%0)"                                                                               \
-                     :                                                                                                 \
-                     : "r"(r0)                                                                                         \
-                     : "$12")
-#define T2_ldv1p(r0)                                                                                                   \
-    __asm__ volatile("lw $12, 0x24(%0);"                                                                               \
-                     "lwc2 $0, 0x28(%0);"                                                                              \
-                     "srl $12, $12, 16;"                                                                               \
-                     "mtc2 $12, $1"                                                                                    \
-                     :                                                                                                 \
-                     : "r"(r0)                                                                                         \
-                     : "$12")
-#define T2_rtpt() __asm__ volatile(".word 0x4A280030")
-#define T2_rtps() __asm__ volatile(".word 0x4A180001")
-#define T2_nclip() __asm__ volatile(".word 0x4B400006")
-#define T2_avsz3() __asm__ volatile(".word 0x4B58002D")
-#define T2_avsz4() __asm__ volatile(".word 0x4B68002E")
-#define T2_stflg(r0) __asm__ volatile("cfc2 $12, $31;" "nop;" "sw $12, 0( %0 )" : : "r"(r0) : "$12", "memory")
-#define T2_stopz(r0) __asm__ volatile("swc2 $24, 0( %0 )" : : "r"(r0) : "memory")
-#define T2_stotz(r0) __asm__ volatile("swc2 $7, 0( %0 )" : : "r"(r0) : "memory")
-#define T2_stsxy(r0) __asm__ volatile("swc2 $14, 0( %0 )" : : "r"(r0) : "memory")
-#define T2_stsxy3_gt4(r0)                                                                                              \
-    __asm__ volatile("swc2 $12, 8( %0 );" "swc2 $13, 20( %0 );" "swc2 $14, 32( %0 )" : : "r"(r0) : "memory")
-#define T2_stsxy3_gt3(r0)                                                                                              \
-    __asm__ volatile("swc2 $12, 8( %0 );" "swc2 $13, 20( %0 );" "swc2 $14, 32( %0 )" : : "r"(r0) : "memory")
-#define T2_stsz0(r0) __asm__ volatile("swc2 $16, 0( %0 )" : : "r"(r0) : "memory")
-#define T2_stsz1(r0) __asm__ volatile("swc2 $17, 0( %0 )" : : "r"(r0) : "memory")
-#define T2_stsz2(r0) __asm__ volatile("swc2 $18, 0( %0 )" : : "r"(r0) : "memory")
-#define T2_stsz3(r0) __asm__ volatile("swc2 $19, 0( %0 )" : : "r"(r0) : "memory")
 extern void *g_UiPrimitiveCursor;
 u32 *func_8010BC40(u32 *f, u32 *ot, s32 n)
 {
@@ -1709,30 +1644,6 @@ void func_8010C2A4(PartList *a)
     }
 }
 
-#define T2_ldv3t(r0)                                                                                                   \
-    __asm__ volatile("lwc2 $0, 0x10(%0);"                                                                              \
-                     "lw $12, 0x14(%0);"                                                                               \
-                     "lwc2 $2, 0x18(%0);"                                                                              \
-                     "mtc2 $12, $1;"                                                                                   \
-                     "lwc2 $4, 0x1C(%0);"                                                                              \
-                     "srl $12, $12, 16;"                                                                               \
-                     "mtc2 $12, $3;"                                                                                   \
-                     "lwc2 $5, 0x20(%0)"                                                                               \
-                     :                                                                                                 \
-                     : "r"(r0)                                                                                         \
-                     : "$12")
-#define T2_rtpt() __asm__ volatile(".word 0x4A280030")
-#define T2_nclip() __asm__ volatile(".word 0x4B400006")
-#define T2_avsz3() __asm__ volatile(".word 0x4B58002D")
-#define T2_stflg(r0) __asm__ volatile("cfc2 $12, $31;" "nop;" "sw $12, 0( %0 )" : : "r"(r0) : "$12", "memory")
-#define T2_stopz(r0) __asm__ volatile("swc2 $24, 0( %0 )" : : "r"(r0) : "memory")
-#define T2_stotz(r0) __asm__ volatile("swc2 $7, 0( %0 )" : : "r"(r0) : "memory")
-#define T2_stsxy3_gt3(r0)                                                                                              \
-    __asm__ volatile("swc2 $12, 8( %0 );" "swc2 $13, 20( %0 );" "swc2 $14, 32( %0 )" : : "r"(r0) : "memory")
-#define T2_stsz1(r0) __asm__ volatile("swc2 $17, 0( %0 )" : : "r"(r0) : "memory")
-#define T2_stsz2(r0) __asm__ volatile("swc2 $18, 0( %0 )" : : "r"(r0) : "memory")
-#define T2_stsz3(r0) __asm__ volatile("swc2 $19, 0( %0 )" : : "r"(r0) : "memory")
-extern void *g_UiPrimitiveCursor;
 u32 *func_8010C3A4(u32 *f, u32 *ot, s32 n)
 {
     s32 sz[3];
@@ -1825,42 +1736,6 @@ u32 *func_8010C3A4(u32 *f, u32 *ot, s32 n)
     return f;
 }
 
-#define T2_ldv3p(r0)                                                                                                   \
-    __asm__ volatile("lw $12, 0x18(%0);"                                                                               \
-                     "lwc2 $0, 0x14(%0);"                                                                              \
-                     "mtc2 $12, $1;"                                                                                   \
-                     "srl $12, $12, 16;"                                                                               \
-                     "mtc2 $12, $3;"                                                                                   \
-                     "lwc2 $2, 0x1C(%0);"                                                                              \
-                     "lw $12, 0x24(%0);"                                                                               \
-                     "lwc2 $4, 0x20(%0);"                                                                              \
-                     "mtc2 $12, $5"                                                                                    \
-                     :                                                                                                 \
-                     : "r"(r0)                                                                                         \
-                     : "$12")
-#define T2_ldv1p(r0)                                                                                                   \
-    __asm__ volatile("lw $12, 0x24(%0);"                                                                               \
-                     "lwc2 $0, 0x28(%0);"                                                                              \
-                     "srl $12, $12, 16;"                                                                               \
-                     "mtc2 $12, $1"                                                                                    \
-                     :                                                                                                 \
-                     : "r"(r0)                                                                                         \
-                     : "$12")
-#define T2_rtpt() __asm__ volatile(".word 0x4A280030")
-#define T2_rtps() __asm__ volatile(".word 0x4A180001")
-#define T2_nclip() __asm__ volatile(".word 0x4B400006")
-#define T2_avsz4() __asm__ volatile(".word 0x4B68002E")
-#define T2_stflg(r0) __asm__ volatile("cfc2 $12, $31;" "nop;" "sw $12, 0( %0 )" : : "r"(r0) : "$12", "memory")
-#define T2_stopz(r0) __asm__ volatile("swc2 $24, 0( %0 )" : : "r"(r0) : "memory")
-#define T2_stotz(r0) __asm__ volatile("swc2 $7, 0( %0 )" : : "r"(r0) : "memory")
-#define T2_stsxy(r0) __asm__ volatile("swc2 $14, 0( %0 )" : : "r"(r0) : "memory")
-#define T2_stsxy3_gt4(r0)                                                                                              \
-    __asm__ volatile("swc2 $12, 8( %0 );" "swc2 $13, 20( %0 );" "swc2 $14, 32( %0 )" : : "r"(r0) : "memory")
-#define T2_stsz0(r0) __asm__ volatile("swc2 $16, 0( %0 )" : : "r"(r0) : "memory")
-#define T2_stsz1(r0) __asm__ volatile("swc2 $17, 0( %0 )" : : "r"(r0) : "memory")
-#define T2_stsz2(r0) __asm__ volatile("swc2 $18, 0( %0 )" : : "r"(r0) : "memory")
-#define T2_stsz3(r0) __asm__ volatile("swc2 $19, 0( %0 )" : : "r"(r0) : "memory")
-extern void *g_UiPrimitiveCursor;
 u32 *func_8010C664(u32 *f, u32 *ot, s32 n)
 {
     s32 sz[4];
@@ -2039,36 +1914,6 @@ typedef struct {
 } T2Pt16;
 extern s32 g_FileTable[];
 typedef struct { u8 pad0[0x10]; s16 list[1]; } TriGrid;
-#define TRI_ROW(L, R, N)                                                 \
-    {                                                                    \
-        s32 xe = (R) >> 16;                                              \
-        s32 xs = (L) >> 16;                                              \
-        s32 x;                                                           \
-        if (y >= 0 && y < *(s16 *)(g + 0xA)) {                          \
-            s16 *cell;                                                   \
-            if (xe >= *(s16 *)(g + 8)) {                                 \
-                xe = *(s16 *)(g + 8) - 1;                                \
-            }                                                            \
-            x = xs;                                                      \
-            if (x < 0) {                                                 \
-                x = 0;                                                   \
-            }                                                            \
-            cell = (s16 *)g_FileTable[8];                                 \
-            cell += 2;                                                   \
-            cell += x * *(s16 *)(g + 0xA) + y;                           \
-            while (x <= xe) {                                            \
-                if (*cell != -1) {                                       \
-                    u8 n = g[6];                                         \
-                    if (n < 0xFE) {                                      \
-                        g[6] = n + 1;                                    \
-                        ((TriGrid *)g)->list[n] = *cell;                  \
-                    }                                                    \
-                }                                                        \
-                x++;                                                     \
-                cell += *(s16 *)(g + 0xA);                               \
-            }                                                            \
-        }                                                                \
-    }
 void func_8010CCDC(u8 *g, T2Pt16 *p0, T2Pt16 *p1, T2Pt16 *p2)
 {
     s32 x0, y0, x1, y1, x2, y2, t;

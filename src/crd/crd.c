@@ -140,7 +140,6 @@ static inline void crd_draw_label(u8 *str, CrdRect *r, s32 sel)
 }
 
 extern u16 g_ButtonsHeld;
-#define H(p, o) (*(s16 *)((u8 *)(p) + (o)))
 
 u8 func_8018A1E8(CrdMenu *a)
 {
@@ -286,8 +285,6 @@ void func_8018A428(u8 *a)
     *(Blk80 *)(a + 0x200) = D_80190064;
 }
 
-extern u16 g_ButtonsHeld;
-#define H(p, o) (*(s16 *)((u8 *)(p) + (o)))
 extern char D_8018A090[];
 extern char D_8018A0A0[];
 s32 func_8018AEB8(u8 *buf, s32 port, u8 *st)
@@ -641,9 +638,6 @@ typedef struct {
     s32 head;
     char system[4];
 } CrdDir;
-#define BH(p, o) (*(s16 *)((u8 *)(p) + (o)))
-#define BU(p, o) (*(u16 *)((u8 *)(p) + (o)))
-#define BW(p, o) (*(s32 *)((u8 *)(p) + (o)))
 void func_8018BA68(CrdMenu *a)
 {
     char path[0x20];
@@ -720,7 +714,7 @@ void func_8018BA68(CrdMenu *a)
                     e[1] = 1;
                     e[2] = 1;
                     strcpy(e + 3, path);
-                    BH(e, 0x24) = BU(h, 0x2E);
+                    S16_AT(e, 0x24) = U16_AT(h, 0x2E);
                     e[0x21] = h[0x11];
                     e[0x22] = h[0];
                     e[0x23] = h[1];
@@ -728,10 +722,10 @@ void func_8018BA68(CrdMenu *a)
                     for (i = 0; i < 8; i++) {
                         (e + i)[0x28] = (h + i)[0x14];
                     }
-                    BH(e, 0x30) = BU(h, 0x3A);
-                    BH(e, 0x32) = BU(h, 0x38);
-                    BW(e, 0x34) = BW(h, 8);
-                    BW(e, 0x38) = BW(h, 4);
+                    S16_AT(e, 0x30) = U16_AT(h, 0x3A);
+                    S16_AT(e, 0x32) = U16_AT(h, 0x38);
+                    S32_AT(e, 0x34) = S32_AT(h, 8);
+                    S32_AT(e, 0x38) = S32_AT(h, 4);
                 }
                 total += dir.size;
             } while (nextfile(&dir) != 0);
@@ -839,8 +833,8 @@ void func_8018BF74(u8 *a)
             a[0x46] = 0xFF;
             a[0x47] = 0;
             a[0x52] = 0;
-            H(a, 0x54) = 0;
-            H(a, 0x56) = 0;
+            S16_AT(a, 0x54) = 0;
+            S16_AT(a, 0x56) = 0;
             a[3] = 0;
             a[2] = 0;
             a[1] = 0;
@@ -889,8 +883,8 @@ void func_8018BF74(u8 *a)
             a[0x46] = 0xFF;
             a[0x47] = 0;
             a[0x52] = 0;
-            H(a, 0x54) = 0;
-            H(a, 0x56) = 0;
+            S16_AT(a, 0x54) = 0;
+            S16_AT(a, 0x56) = 0;
             a[3] = 0;
             a[2] = 0;
             a[1] = 0;
@@ -1619,8 +1613,8 @@ void func_8018DFEC(u8 *a)
         a[0x46] = 0xFF;
         a[0x47] = 0;
         a[0x52] = 0;
-        H(a, 0x54) = 0;
-        H(a, 0x56) = 0;
+        S16_AT(a, 0x54) = 0;
+        S16_AT(a, 0x56) = 0;
         a[3] = 0;
         a[2] = 0;
         a[1] = 0;
@@ -1636,8 +1630,8 @@ void func_8018DFEC(u8 *a)
         a[0x46] = 0xFF;
         a[0x47] = 0;
         a[0x52] = 0;
-        H(a, 0x54) = 0;
-        H(a, 0x56) = 0;
+        S16_AT(a, 0x54) = 0;
+        S16_AT(a, 0x56) = 0;
         a[3] = 0;
         a[2] = 0;
         a[1] = 0;
@@ -1661,8 +1655,8 @@ void func_8018E2B4(u8 *a)
         a[0x46] = 0xFF;
         a[0x47] = 0;
         a[0x52] = 0;
-        H(a, 0x54) = 0;
-        H(a, 0x56) = 0;
+        S16_AT(a, 0x54) = 0;
+        S16_AT(a, 0x56) = 0;
         a[3] = 0;
         a[2] = 0;
         a[1] = 0;
@@ -1700,8 +1694,8 @@ void func_8018E2B4(u8 *a)
         a[0x50] = 0;
         a[0x47] = 0;
         a[0x52] = 0;
-        H(a, 0x54) = 0;
-        H(a, 0x56) = 0;
+        S16_AT(a, 0x54) = 0;
+        S16_AT(a, 0x56) = 0;
         a[3] = 0;
         a[2] = 0;
         a[1] = 0;
@@ -1737,8 +1731,8 @@ void func_8018E54C(u8 *a)
         a[0x46] = 0xFF;
         a[0x47] = 0;
         a[0x52] = 0;
-        H(a, 0x54) = 0;
-        H(a, 0x56) = 0;
+        S16_AT(a, 0x54) = 0;
+        S16_AT(a, 0x56) = 0;
         a[3] = 0;
         a[2] = 0;
         a[1] = 0;
@@ -1765,8 +1759,8 @@ void func_8018E6BC(u8 *a)
         a[0x46] = 0xFF;
         a[0x47] = 0;
         a[0x52] = 0;
-        H(a, 0x54) = 0;
-        H(a, 0x56) = 0;
+        S16_AT(a, 0x54) = 0;
+        S16_AT(a, 0x56) = 0;
         a[3] = 0;
         a[2] = 0;
         a[1] = 0;
@@ -1784,8 +1778,8 @@ void func_8018E6BC(u8 *a)
         a[0x50] = 0;
         a[0x47] = 0;
         a[0x52] = 0;
-        H(a, 0x54) = 0;
-        H(a, 0x56) = 0;
+        S16_AT(a, 0x54) = 0;
+        S16_AT(a, 0x56) = 0;
         a[3] = 0;
         a[2] = 0;
         a[1] = 0;
@@ -1793,7 +1787,7 @@ void func_8018E6BC(u8 *a)
         a[0x44] = a[0x45];
         return;
     }
-    if (H(a, 0x56) == 0 && (p & 0x4000)) {
+    if (S16_AT(a, 0x56) == 0 && (p & 0x4000)) {
         f_PlaySoundEffect(0x11, 0, 0);
         k = a[0x47] * 0x3C;
         if ((e + k)[6] == 1) {
@@ -1824,8 +1818,8 @@ void func_8018E95C(u8 *a)
         a[0x46] = 0xFF;
         a[0x47] = 0;
         a[0x52] = 0;
-        H(a, 0x54) = 0;
-        H(a, 0x56) = 0;
+        S16_AT(a, 0x54) = 0;
+        S16_AT(a, 0x56) = 0;
         a[3] = 0;
         a[2] = 0;
         a[1] = 0;
@@ -1895,8 +1889,8 @@ void func_8018EC00(u8 *a)
         a[0x46] = 0xFF;
         a[0x47] = 0;
         a[0x52] = 0;
-        H(a, 0x54) = 0;
-        H(a, 0x56) = 0;
+        S16_AT(a, 0x54) = 0;
+        S16_AT(a, 0x56) = 0;
         a[3] = 0;
         a[2] = 0;
         a[1] = 0;
@@ -1919,8 +1913,8 @@ void func_8018ED94(u8 *a)
         a[0x46] = 0xFF;
         a[0x47] = 0;
         a[0x52] = 0;
-        H(a, 0x54) = 0;
-        H(a, 0x56) = 0;
+        S16_AT(a, 0x54) = 0;
+        S16_AT(a, 0x56) = 0;
         a[3] = 0;
         a[2] = 0;
         a[1] = 0;
@@ -1938,8 +1932,8 @@ void func_8018ED94(u8 *a)
         a[0x50] = 0;
         a[0x47] = 0;
         a[0x52] = 0;
-        H(a, 0x54) = 0;
-        H(a, 0x56) = 0;
+        S16_AT(a, 0x54) = 0;
+        S16_AT(a, 0x56) = 0;
         a[3] = 0;
         a[2] = 0;
         a[1] = 0;
@@ -1947,7 +1941,7 @@ void func_8018ED94(u8 *a)
         a[0x44] = a[0x45];
         return;
     }
-    if (H(a, 0x56) == 0 && (p & 0x4000)) {
+    if (S16_AT(a, 0x56) == 0 && (p & 0x4000)) {
         f_PlaySoundEffect(0x11, 0, 0);
         CRD_MSG(0x40, D_800A2954);
         a[0x53] = 0;
@@ -1973,8 +1967,8 @@ void func_8018EFDC(u8 *a)
         a[0x46] = 0xFF;
         a[0x47] = 0;
         a[0x52] = 0;
-        H(a, 0x54) = 0;
-        H(a, 0x56) = 0;
+        S16_AT(a, 0x54) = 0;
+        S16_AT(a, 0x56) = 0;
         a[3] = 0;
         a[2] = 0;
         a[1] = 0;
@@ -2044,8 +2038,8 @@ void func_8018F280(u8 *a)
         a[0x46] = 0xFF;
         a[0x47] = 0;
         a[0x52] = 0;
-        H(a, 0x54) = 0;
-        H(a, 0x56) = 0;
+        S16_AT(a, 0x54) = 0;
+        S16_AT(a, 0x56) = 0;
         a[3] = 0;
         a[2] = 0;
         a[1] = 0;
@@ -2053,7 +2047,6 @@ void func_8018F280(u8 *a)
     }
 }
 
-#define H(p, o) (*(s16 *)((u8 *)(p) + (o)))
 void func_8018F414(u8 *a)
 {
     CrdMenu *s;
@@ -2080,8 +2073,8 @@ void func_8018F414(u8 *a)
         a[0x46] = ff;
         a[0x47] = 0;
         a[0x52] = 0;
-        H(a, 0x54) = 0;
-        H(a, 0x56) = 0;
+        S16_AT(a, 0x54) = 0;
+        S16_AT(a, 0x56) = 0;
         a[3] = 0;
         a[2] = 0;
         a[1] = 0;
@@ -2129,8 +2122,8 @@ void func_8018F548(u8 *a)
         a[0x46] = 0xFF;
         a[0x47] = 0;
         a[0x52] = 0;
-        H(a, 0x54) = 0;
-        H(a, 0x56) = 0;
+        S16_AT(a, 0x54) = 0;
+        S16_AT(a, 0x56) = 0;
         a[3] = 0;
         a[2] = 0;
         a[1] = 0;

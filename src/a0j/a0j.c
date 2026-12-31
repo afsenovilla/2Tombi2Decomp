@@ -1,9 +1,8 @@
 #include "common.h"
+#include "gte.h"
 #include "game.h"
 #include "m2c.h"
 
-#define S(p, o) (*(s16 *)((u8 *)(p) + (o)))
-#define U(p, o) (*(u16 *)((u8 *)(p) + (o)))
 extern u8 g_ScriptedInteractionMode;
 extern u16 D_1F80018C;
 extern u16 D_1F80018E;
@@ -15,22 +14,22 @@ void func_801090C4(u8 *a, u8 *b) {
     s16 base;
     s32 r;
     s32 w;
-    if (S(a, 0x17E) & 0x8200) {
+    if (S16_AT(a, 0x17E) & 0x8200) {
         return;
     }
-    if (f_TestActorCylinderOverlapWithRadius(a, b, S(b, 0x80) << 2) == 0) {
+    if (f_TestActorCylinderOverlapWithRadius(a, b, S16_AT(b, 0x80) << 2) == 0) {
         return;
     }
     b[0x2B] = 1;
     if (g_ScriptedInteractionMode == 0) {
-        base = U(a, 0x140) - 0x400;
-        r = ratan2(-(s16)(U(b, 0x36) - U(a, 0x36)), (s16)(U(b, 0x2E) - U(a, 0x2E))) << 4;
+        base = U16_AT(a, 0x140) - 0x400;
+        r = ratan2(-(s16)(U16_AT(b, 0x36) - U16_AT(a, 0x36)), (s16)(U16_AT(b, 0x2E) - U16_AT(a, 0x2E))) << 4;
         if (__builtin_abs((s16)(r - (base << 4))) < 0x1000) {
             D_1F80018E = 0x4100;
-            D_1F80018C = U(a, 0x140) - 0x400;
+            D_1F80018C = U16_AT(a, 0x140) - 0x400;
             D_800BF840 = 0x42;
         } else {
-            w = U(a, 0x140) + 0x400;
+            w = U16_AT(a, 0x140) + 0x400;
             if (__builtin_abs((s16)(r - (w << 4))) < 0x1000) {
                 D_1F80018C = w;
                 D_1F80018E = 0x4200;
@@ -38,7 +37,7 @@ void func_801090C4(u8 *a, u8 *b) {
             }
         }
     }
-    if (D_1F80008C <= S(a, 0x80) + S(b, 0x80) + 0x50) {
+    if (D_1F80008C <= S16_AT(a, 0x80) + S16_AT(b, 0x80) + 0x50) {
         b[0x2B] = 2;
     }
 }
@@ -127,11 +126,6 @@ void func_8010945C(void)
     }
 }
 
-extern u8 g_ActorLoopCount_u8;
-extern u8 g_ActorLoopCount_u8;
-extern u8 g_ActorLoopCount_u8;
-extern u8 g_ActorLoopCount_u8;
-extern u8 g_ActorLoopCount_u8;
 extern u8 *g_ActiveWorldActors;
 void func_801095A0(void)
 {
@@ -422,10 +416,10 @@ s32 func_80109F40(void) {
 /* Initializes Tomba movement, facing, animation, shadow, and control state for Golden Tower. */
 void f_InitializeGoldenTowerTombaState(void *arg0) {
     f_SpawnTombaMovementHintController();
-    M2C_FIELD(arg0, s8 *, 1) = 1;
+    S8_AT(arg0, 1) = 1;
     f_UpdateTombaMovementOrientation(arg0);
-    M2C_FIELD(arg0, s16 *, 0x142) = 0;
-    M2C_FIELD(arg0, s16 *, 0x58) = 0;
+    S16_AT(arg0, 0x142) = 0;
+    S16_AT(arg0, 0x58) = 0;
     f_ResetTombaControlState(arg0);
     f_ApplyTombaFacingYaw(arg0);
     f_SetTombaAnimationIfChanged(arg0, 2, 0);
@@ -600,17 +594,17 @@ void f_SpawnGoldenTowerActorsFromPlacementTable(Owner *a, s32 sel)
 void f_UpdateGoldenTowerSceneController(void *arg0) {
     u8 temp_v1;
 
-    temp_v1 = M2C_FIELD(arg0, u8 *, 4);
+    temp_v1 = U8_AT(arg0, 4);
     switch (temp_v1) {                              /* irregular */
     case 0:
-        M2C_FIELD(arg0, u8 *, 4) = 1U;
+        U8_AT(arg0, 4) = 1U;
         f_SpawnGoldenTowerActorsFromPlacementTable(arg0, 0U);
         f_ConfigureSoundEffectVoicePartitions(0);
         f_SetCommonAudioMixTarget(0x1FFF);
         return;
     case 1:
         if (f_UpdateInteriorSceneHandoff(arg0) != 0) {
-            f_SpawnGoldenTowerActorsFromPlacementTable(arg0, M2C_FIELD(arg0, u8 *, 3));
+            f_SpawnGoldenTowerActorsFromPlacementTable(arg0, U8_AT(arg0, 3));
         }
         f_PruneRetiredInteriorSceneChildren(arg0);
         return;
@@ -635,29 +629,6 @@ typedef struct {
     u16 uv2;
     u16 pad;
 } T2PolyGT3;
-#define T2_ldv3t(r0)                                                                                                   \
-    __asm__ volatile("lwc2 $0, 0x10(%0);"                                                                              \
-                     "lw $12, 0x14(%0);"                                                                               \
-                     "lwc2 $2, 0x18(%0);"                                                                              \
-                     "mtc2 $12, $1;"                                                                                   \
-                     "lwc2 $4, 0x1C(%0);"                                                                              \
-                     "srl $12, $12, 16;"                                                                               \
-                     "mtc2 $12, $3;"                                                                                   \
-                     "lwc2 $5, 0x20(%0)"                                                                               \
-                     :                                                                                                 \
-                     : "r"(r0)                                                                                         \
-                     : "$12")
-#define T2_rtpt() __asm__ volatile(".word 0x4A280030")
-#define T2_nclip() __asm__ volatile(".word 0x4B400006")
-#define T2_avsz3() __asm__ volatile(".word 0x4B58002D")
-#define T2_stflg(r0) __asm__ volatile("cfc2 $12, $31;" "nop;" "sw $12, 0( %0 )" : : "r"(r0) : "$12", "memory")
-#define T2_stopz(r0) __asm__ volatile("swc2 $24, 0( %0 )" : : "r"(r0) : "memory")
-#define T2_stotz(r0) __asm__ volatile("swc2 $7, 0( %0 )" : : "r"(r0) : "memory")
-#define T2_stsxy3_gt3(r0)                                                                                              \
-    __asm__ volatile("swc2 $12, 8( %0 );" "swc2 $13, 20( %0 );" "swc2 $14, 32( %0 )" : : "r"(r0) : "memory")
-#define T2_stsz1(r0) __asm__ volatile("swc2 $17, 0( %0 )" : : "r"(r0) : "memory")
-#define T2_stsz2(r0) __asm__ volatile("swc2 $18, 0( %0 )" : : "r"(r0) : "memory")
-#define T2_stsz3(r0) __asm__ volatile("swc2 $19, 0( %0 )" : : "r"(r0) : "memory")
 extern void *g_UiPrimitiveCursor;
 u32 *func_8010A3AC(u32 *f, u32 *ot, s32 n)
 {
@@ -774,33 +745,6 @@ typedef struct {
     u16 x3, y3;
     u32 uv3;
 } T2PolyGT4;
-#define T2_ldv3p(r0)                                                                                                   \
-    __asm__ volatile("lw $12, 0x18(%0);"                                                                               \
-                     "lwc2 $0, 0x14(%0);"                                                                              \
-                     "mtc2 $12, $1;"                                                                                   \
-                     "srl $12, $12, 16;"                                                                               \
-                     "mtc2 $12, $3;"                                                                                   \
-                     "lwc2 $2, 0x1C(%0);"                                                                              \
-                     "lw $12, 0x24(%0);"                                                                               \
-                     "lwc2 $4, 0x20(%0);"                                                                              \
-                     "mtc2 $12, $5"                                                                                    \
-                     :                                                                                                 \
-                     : "r"(r0)                                                                                         \
-                     : "$12")
-#define T2_ldv1p(r0)                                                                                                   \
-    __asm__ volatile("lw $12, 0x24(%0);"                                                                               \
-                     "lwc2 $0, 0x28(%0);"                                                                              \
-                     "srl $12, $12, 16;"                                                                               \
-                     "mtc2 $12, $1"                                                                                    \
-                     :                                                                                                 \
-                     : "r"(r0)                                                                                         \
-                     : "$12")
-#define T2_rtps() __asm__ volatile(".word 0x4A180001")
-#define T2_avsz4() __asm__ volatile(".word 0x4B68002E")
-#define T2_stsxy(r0) __asm__ volatile("swc2 $14, 0( %0 )" : : "r"(r0) : "memory")
-#define T2_stsxy3_gt4(r0)                                                                                              \
-    __asm__ volatile("swc2 $12, 8( %0 );" "swc2 $13, 20( %0 );" "swc2 $14, 32( %0 )" : : "r"(r0) : "memory")
-#define T2_stsz0(r0) __asm__ volatile("swc2 $16, 0( %0 )" : : "r"(r0) : "memory")
 u32 *func_8010A69C(u32 *f, u32 *ot, s32 n)
 {
     s32 sz[8];
@@ -1219,36 +1163,6 @@ typedef struct {
 } T2Pt16;
 extern s32 g_FileTable[];
 typedef struct { u8 pad0[0x10]; s16 list[1]; } TriGrid;
-#define TRI_ROW(L, R, N)                                                 \
-    {                                                                    \
-        s32 xe = (R) >> 16;                                              \
-        s32 xs = (L) >> 16;                                              \
-        s32 x;                                                           \
-        if (y >= 0 && y < *(s16 *)(g + 0xA)) {                          \
-            s16 *cell;                                                   \
-            if (xe >= *(s16 *)(g + 8)) {                                 \
-                xe = *(s16 *)(g + 8) - 1;                                \
-            }                                                            \
-            x = xs;                                                      \
-            if (x < 0) {                                                 \
-                x = 0;                                                   \
-            }                                                            \
-            cell = (s16 *)g_FileTable[8];                                 \
-            cell += 2;                                                   \
-            cell += x * *(s16 *)(g + 0xA) + y;                           \
-            while (x <= xe) {                                            \
-                if (*cell != -1) {                                       \
-                    u8 n = g[6];                                         \
-                    if (n < 0xFE) {                                      \
-                        g[6] = n + 1;                                    \
-                        ((TriGrid *)g)->list[n] = *cell;                  \
-                    }                                                    \
-                }                                                        \
-                x++;                                                     \
-                cell += *(s16 *)(g + 0xA);                               \
-            }                                                            \
-        }                                                                \
-    }
 void func_8010B420(u8 *g, T2Pt16 *p0, T2Pt16 *p1, T2Pt16 *p2)
 {
     s32 x0, y0, x1, y1, x2, y2, t;
@@ -1341,7 +1255,6 @@ void func_8010B960(u8 *a)
 extern s16 g_TombaX_s8Array;
 extern s16 g_TombaY;
 extern s16 g_TombaZ_s8Array;
-#define H(p, o) (*(s16 *)((u8 *)(p) + (o)))
 /* Runs a 60-frame Golden Powder reward presentation, creates its linked visual actor, emits timed effects and
  * sounds, then grants item 0x58 with the native acquired message. */
 s32 f_GrantGoldenPowderRewardSequence(u8 *a)
@@ -1352,14 +1265,14 @@ s32 f_GrantGoldenPowderRewardSequence(u8 *a)
     switch (a[0x78]) {
     case 0:
         a[0x78]++;
-        H(a, 0x40) = 0x3C;
+        S16_AT(a, 0x40) = 0x3C;
         c = f_AllocateActor(a, 0, 3, 0x10);
         if (c != NULL) {
             *(void **)(c + 0x1C) = f_UpdateGoldenPowderPresentationActor;
             c[3] = 3;
         }
     case 1:
-        t = --H(a, 0x40);
+        t = --S16_AT(a, 0x40);
         if (t == -1) {
             f_AddItemWithMessage(0x58, 1);
             func_8004B2E8();
@@ -1371,7 +1284,7 @@ s32 f_GrantGoldenPowderRewardSequence(u8 *a)
             v.z = g_TombaZ_s8Array;
             f_SpawnTransientEffectAtFixedPosition(0x2C, &v, -0x20);
         }
-        if (H(a, 0x40) % 20 == 0) {
+        if (S16_AT(a, 0x40) % 20 == 0) {
             f_PlaySoundEffect(0x38, 0x1E, 0);
         }
         return 0;
@@ -1520,10 +1433,10 @@ void f_UpdateGoldenTowerPigElderActor(u8 *a)
         *(s32 *)(a + 0x3C) = *(s32 *)(g + 0x38);
         f_StartActorSkeletalAnimation(a, D_8010D904, 0);
         a[0] = 9;
-        H(a, 0x80) = 0x8C;
-        H(a, 0x82) = 0x118;
-        H(a, 0x84) = 0x50;
-        H(a, 0x86) = 0x90;
+        S16_AT(a, 0x80) = 0x8C;
+        S16_AT(a, 0x82) = 0x118;
+        S16_AT(a, 0x84) = 0x50;
+        S16_AT(a, 0x86) = 0x90;
         a[0x2B] = 0;
         a[0x29] = 0;
         a[4]++;
@@ -1602,7 +1515,6 @@ void func_8010C218(void) {
     g_Area0SpawnedIndexedPickupMask = 1;
 }
 
-extern s32 g_Area0SpawnedIndexedPickupMask;
 s32 func_8010C228(void) {
     g_Area0SpawnedIndexedPickupMask = 2;
     return 1;
@@ -1637,7 +1549,6 @@ s32 func_8010C23C(u8 *a)
     }
 }
 
-extern u8 D_8010D5F4[];
 s32 func_8010C320(u8 *a)
 {
     switch (a[6]) {
@@ -1662,7 +1573,6 @@ s32 func_8010C320(u8 *a)
     return 0;
 }
 
-extern u8 D_8010D6DC[];
 s32 func_8010C3D4(u8 *a)
 {
     switch (a[6]) {
@@ -1687,7 +1597,6 @@ s32 func_8010C3D4(u8 *a)
     return 0;
 }
 
-extern u8 D_8010D7B4[];
 s32 func_8010C488(u8 *a)
 {
     switch (a[6]) {
@@ -1712,7 +1621,6 @@ s32 func_8010C488(u8 *a)
     return 0;
 }
 
-extern u8 D_8010D7E4[];
 s32 func_8010C53C(u8 *a)
 {
     switch (a[6]) {
@@ -1756,21 +1664,21 @@ void f_UpdateAdventurersClueTowerActor(u8 *a)
             break;
         }
         a[0xBF] = 1;
-        H(a, 0x50) = 0;
+        S16_AT(a, 0x50) = 0;
         a[4]++;
         a[0x28] |= 0x80;
-        H(a, 0x5A) = H(a, 0x56);
+        S16_AT(a, 0x5A) = S16_AT(a, 0x56);
         k = t[a[3] * 2 + 1];
         if (k != 0) {
             a[0x2A] = k;
-            H(a, 0x60) = D_8010D820[a[3]].x - H(a, 0x2E);
-            H(a, 0x62) = D_8010D820[a[3]].y;
-            H(a, 0x64) = D_8010D820[a[3]].z - H(a, 0x36);
+            S16_AT(a, 0x60) = D_8010D820[a[3]].x - S16_AT(a, 0x2E);
+            S16_AT(a, 0x62) = D_8010D820[a[3]].y;
+            S16_AT(a, 0x64) = D_8010D820[a[3]].z - S16_AT(a, 0x36);
             a[0x5F] = D_8010D820[a[3]].b6;
-            H(a, 0x82) = D_8010D820[a[3]].h8;
-            H(a, 0x80) = H(a, 0x82) / 2;
-            H(a, 0x86) = D_8010D820[a[3]].hA;
-            H(a, 0x84) = H(a, 0x86) / 2;
+            S16_AT(a, 0x82) = D_8010D820[a[3]].h8;
+            S16_AT(a, 0x80) = S16_AT(a, 0x82) / 2;
+            S16_AT(a, 0x86) = D_8010D820[a[3]].hA;
+            S16_AT(a, 0x84) = S16_AT(a, 0x86) / 2;
             a[0] = 1;
         }
         a[0x29] = 0;
@@ -1804,7 +1712,7 @@ void f_UpdateAdventurersClueTowerActor(u8 *a)
                     g = g_SceneState;
                     g[7] = 2;
                     g[0x31] = 1;
-                    H(g, 0x32) = 0x80B;
+                    S16_AT(g, 0x32) = 0x80B;
                 }
                 break;
             }
@@ -1814,12 +1722,12 @@ void f_UpdateAdventurersClueTowerActor(u8 *a)
                 break;
             case 1:
                 if ((*(u8 **)(a + 0x14) = f_SpawnMovementHintActor(0x6D, 2)) != NULL) {
-                    H(a, 0xE) = 0x5A;
+                    S16_AT(a, 0xE) = 0x5A;
                     a[7]++;
                 }
                 break;
             case 2:
-                if (--H(a, 0xE) == -1) {
+                if (--S16_AT(a, 0xE) == -1) {
                     u8 *p = *(u8 **)(a + 0x14);
 
                     if (p[4] < 2) {
@@ -1870,7 +1778,6 @@ s32 func_8010C958(u8 *a, s16 id)
     }
 }
 
-#define P(p, o) (*(void **)((u8 *)(p) + (o)))
 /* func_8010CDCC, inlined */
 static inline void inl_8010CDCC(u8 *a)
 {
@@ -1934,8 +1841,8 @@ static inline void inl_8010D094(u8 *a)
 static inline void inl_8010CEEC(void *arg0) {
     u8 temp_v0;
 
-    temp_v0 = M2C_FIELD(M2C_FIELD(arg0, void **, 0x10), u8 *, 1);
-    M2C_FIELD(arg0, u8 *, 1) = temp_v0;
+    temp_v0 = U8_AT(VOIDP_AT(arg0, 0x10), 1);
+    U8_AT(arg0, 1) = temp_v0;
     if (temp_v0 & 0xFF) {
         func_8010D1F0(arg0);
     }
@@ -1945,21 +1852,21 @@ static inline void inl_8010CEEC(void *arg0) {
 static inline void inl_8010CF94(u8 *a)
 {
     u8 *t = g_Tomba;
-    u8 *o = P(a, 0x10);
+    u8 *o = VOIDP_AT(a, 0x10);
     switch (a[5]) {
     case 0:
         if (g_Area0SpawnedIndexedPickupMask == 1) {
             f_QueueResourceMessage(0x6F, 0x42);
             a[5]++;
         }
-        f_PositionActorFromModelParts(a, 0, P(t, 0xDC), P(t, 0xD0), 0);
+        f_PositionActorFromModelParts(a, 0, VOIDP_AT(t, 0xDC), VOIDP_AT(t, 0xD0), 0);
         break;
     case 1:
         if (g_Area0SpawnedIndexedPickupMask == 2) {
             f_QueueResourceMessage(0x2C, 0x42);
             a[4] = 3;
         }
-        f_PositionActorFromModelParts(a, 0, P(o, 0xDC), P(o, 0xD0), 0);
+        f_PositionActorFromModelParts(a, 0, VOIDP_AT(o, 0xDC), VOIDP_AT(o, 0xD0), 0);
         *(s16 *)(a + 0x2E) -= 0x30;
         break;
     }
@@ -1968,10 +1875,10 @@ static inline void inl_8010CF94(u8 *a)
 /* func_8010D124, inlined */
 static inline void inl_8010D124(void *arg0) {
     if (g_GameState.pad1[0x29B] != 0) {
-        M2C_FIELD(arg0, s8 *, 4) = 3;
-        M2C_FIELD(&g_GameState, s8 *, 0x5E5) = 1;
+        S8_AT(arg0, 4) = 3;
+        S8_AT(&g_GameState, 0x5E5) = 1;
     }
-    M2C_FIELD(arg0, s8 *, 1) = 1;
+    S8_AT(arg0, 1) = 1;
 }
 /* Mode-selected Golden Powder presentation lifecycle. It creates and animates linked visuals, positions
  * message actors from model parts, queues resource messages, and records active Golden Powder after item 0x58
@@ -2044,8 +1951,6 @@ void func_8010CE6C(void) {
     f_TestAndQueueActorForRender();
 }
 
-extern void *g_FileTableEntry10;
-extern u8 D_8010D8AC[];
 void func_8010CE8C(u8 *a)
 {
     *(void **)(a + 0x3C) = g_FileTableEntry10;
@@ -2061,8 +1966,8 @@ void func_8010CE8C(u8 *a)
 void func_8010CEEC(void *arg0) {
     u8 temp_v0;
 
-    temp_v0 = M2C_FIELD(M2C_FIELD(arg0, void **, 0x10), u8 *, 1);
-    M2C_FIELD(arg0, u8 *, 1) = temp_v0;
+    temp_v0 = U8_AT(VOIDP_AT(arg0, 0x10), 1);
+    U8_AT(arg0, 1) = temp_v0;
     if (temp_v0 & 0xFF) {
         func_8010D1F0();
     }
@@ -2081,25 +1986,24 @@ void func_8010CF3C(u8 *a)
     a[8] = 0;
 }
 
-#define P(p, o) (*(void **)((u8 *)(p) + (o)))
 void func_8010CF94(u8 *a)
 {
     u8 *t = g_Tomba;
-    u8 *o = P(a, 0x10);
+    u8 *o = VOIDP_AT(a, 0x10);
     switch (a[5]) {
     case 0:
         if (g_Area0SpawnedIndexedPickupMask == 1) {
             f_QueueResourceMessage(0x6F, 0x42);
             a[5]++;
         }
-        f_PositionActorFromModelParts(a, 0, P(t, 0xDC), P(t, 0xD0), 0);
+        f_PositionActorFromModelParts(a, 0, VOIDP_AT(t, 0xDC), VOIDP_AT(t, 0xD0), 0);
         break;
     case 1:
         if (g_Area0SpawnedIndexedPickupMask == 2) {
             f_QueueResourceMessage(0x2C, 0x42);
             a[4] = 3;
         }
-        f_PositionActorFromModelParts(a, 0, P(o, 0xDC), P(o, 0xD0), 0);
+        f_PositionActorFromModelParts(a, 0, VOIDP_AT(o, 0xDC), VOIDP_AT(o, 0xD0), 0);
         *(s16 *)(a + 0x2E) -= 0x30;
         break;
     }
@@ -2125,10 +2029,10 @@ void func_8010D094(u8 *a)
 
 void func_8010D124(void *arg0) {
     if (g_GameState.pad1[0x29B] != 0) {
-        M2C_FIELD(arg0, s8 *, 4) = 3;
-        M2C_FIELD(&g_GameState, s8 *, 0x5E5) = 1;
+        S8_AT(arg0, 4) = 3;
+        S8_AT(&g_GameState, 0x5E5) = 1;
     }
-    M2C_FIELD(arg0, s8 *, 1) = 1;
+    S8_AT(arg0, 1) = 1;
 }
 
 typedef struct { u16 start; u16 len; } AudioSeg;

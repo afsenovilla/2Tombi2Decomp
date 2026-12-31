@@ -210,8 +210,8 @@ extern s8 g_CurrentCooperativeWorker_s8Array[];
 extern M2C_UNK D_800BE0F0;
 extern M2C_UNK D_800EF478;
 void func_80109750(void) {
-    f_ReadDiscBytesFromSector(&D_800EF478, M2C_FIELD(&D_800BE0F0, s32 *, 0) + M2C_FIELD(*((void **)g_CurrentCooperativeWorker_s8Array), u8 *, 0x6E), 0x800);
-    f_ReadDiscBytesFromSector((M2C_UNK *)0x8018A000, M2C_FIELD(&D_800BE0F0, s32 *, 8) + ((u32) M2C_FIELD(&D_800EF478, u32 *, 0) >> 0xB), M2C_FIELD(&D_800EF478, s32 *, 4) - M2C_FIELD(&D_800EF478, u32 *, 0));
+    f_ReadDiscBytesFromSector(&D_800EF478, S32_AT(&D_800BE0F0, 0) + U8_AT(*((void **)g_CurrentCooperativeWorker_s8Array), 0x6E), 0x800);
+    f_ReadDiscBytesFromSector((M2C_UNK *)0x8018A000, S32_AT(&D_800BE0F0, 8) + ((u32) U32_AT(&D_800EF478, 0) >> 0xB), S32_AT(&D_800EF478, 4) - U32_AT(&D_800EF478, 0));
     f_UploadAreaImageArchiveToVram(0x8018A000, 0x1F8000);
 }
 
@@ -295,29 +295,6 @@ typedef struct {
     u16 uv2;
     u16 pad;
 } T2PolyGT3;
-#define T2_ldv3t(r0)                                                                                                   \
-    __asm__ volatile("lwc2 $0, 0x10(%0);"                                                                              \
-                     "lw $12, 0x14(%0);"                                                                               \
-                     "lwc2 $2, 0x18(%0);"                                                                              \
-                     "mtc2 $12, $1;"                                                                                   \
-                     "lwc2 $4, 0x1C(%0);"                                                                              \
-                     "srl $12, $12, 16;"                                                                               \
-                     "mtc2 $12, $3;"                                                                                   \
-                     "lwc2 $5, 0x20(%0)"                                                                               \
-                     :                                                                                                 \
-                     : "r"(r0)                                                                                         \
-                     : "$12")
-#define T2_rtpt() __asm__ volatile(".word 0x4A280030")
-#define T2_nclip() __asm__ volatile(".word 0x4B400006")
-#define T2_avsz3() __asm__ volatile(".word 0x4B58002D")
-#define T2_stflg(r0) __asm__ volatile("cfc2 $12, $31;" "nop;" "sw $12, 0( %0 )" : : "r"(r0) : "$12", "memory")
-#define T2_stopz(r0) __asm__ volatile("swc2 $24, 0( %0 )" : : "r"(r0) : "memory")
-#define T2_stotz(r0) __asm__ volatile("swc2 $7, 0( %0 )" : : "r"(r0) : "memory")
-#define T2_stsxy3_gt3(r0)                                                                                              \
-    __asm__ volatile("swc2 $12, 8( %0 );" "swc2 $13, 20( %0 );" "swc2 $14, 32( %0 )" : : "r"(r0) : "memory")
-#define T2_stsz1(r0) __asm__ volatile("swc2 $17, 0( %0 )" : : "r"(r0) : "memory")
-#define T2_stsz2(r0) __asm__ volatile("swc2 $18, 0( %0 )" : : "r"(r0) : "memory")
-#define T2_stsz3(r0) __asm__ volatile("swc2 $19, 0( %0 )" : : "r"(r0) : "memory")
 extern void *g_UiPrimitiveCursor;
 u32 *func_801099B4(u32 *f, u32 *ot, s32 n)
 {
@@ -430,33 +407,6 @@ typedef struct {
     u16 x3, y3;
     u32 uv3;
 } T2PolyGT4;
-#define T2_ldv3p(r0)                                                                                                   \
-    __asm__ volatile("lw $12, 0x18(%0);"                                                                               \
-                     "lwc2 $0, 0x14(%0);"                                                                              \
-                     "mtc2 $12, $1;"                                                                                   \
-                     "srl $12, $12, 16;"                                                                               \
-                     "mtc2 $12, $3;"                                                                                   \
-                     "lwc2 $2, 0x1C(%0);"                                                                              \
-                     "lw $12, 0x24(%0);"                                                                               \
-                     "lwc2 $4, 0x20(%0);"                                                                              \
-                     "mtc2 $12, $5"                                                                                    \
-                     :                                                                                                 \
-                     : "r"(r0)                                                                                         \
-                     : "$12")
-#define T2_ldv1p(r0)                                                                                                   \
-    __asm__ volatile("lw $12, 0x24(%0);"                                                                               \
-                     "lwc2 $0, 0x28(%0);"                                                                              \
-                     "srl $12, $12, 16;"                                                                               \
-                     "mtc2 $12, $1"                                                                                    \
-                     :                                                                                                 \
-                     : "r"(r0)                                                                                         \
-                     : "$12")
-#define T2_rtps() __asm__ volatile(".word 0x4A180001")
-#define T2_avsz4() __asm__ volatile(".word 0x4B68002E")
-#define T2_stsxy(r0) __asm__ volatile("swc2 $14, 0( %0 )" : : "r"(r0) : "memory")
-#define T2_stsxy3_gt4(r0)                                                                                              \
-    __asm__ volatile("swc2 $12, 8( %0 );" "swc2 $13, 20( %0 );" "swc2 $14, 32( %0 )" : : "r"(r0) : "memory")
-#define T2_stsz0(r0) __asm__ volatile("swc2 $16, 0( %0 )" : : "r"(r0) : "memory")
 u32 *func_80109C80(u32 *f, u32 *ot, s32 n)
 {
     s32 sz[8];
@@ -665,20 +615,19 @@ void func_8010A0E0(u8 *a)
     func_8010A3AC(a, &v0, &v1, &v2);
 }
 
-#define GH(p, o) (*(s16 *)((u8 *)(p) + (o)))
 typedef struct { u8 pad[0x10]; u16 cells[1]; } GridCellList;
 static inline void tri_span_70a8(u8 *a, s32 y, s32 l, s32 r) {
     s32 x;
     s16 *p;
     s32 off;
 
-    if (y >= 0 && y < GH(a, 0xA)) {
-        if (r >= GH(a, 8)) r = GH(a, 8) - 1;
+    if (y >= 0 && y < S16_AT(a, 0xA)) {
+        if (r >= S16_AT(a, 8)) r = S16_AT(a, 8) - 1;
         x = l;
         if (x < 0) x = 0;
         p = *(s16 **)(a + 0xC);
         p += 2;
-        off = x * GH(a, 0xA) + y;
+        off = x * S16_AT(a, 0xA) + y;
         while (p += off, x <= r) {
             if (*p != -1) {
                 u8 n = a[6];
@@ -687,7 +636,7 @@ static inline void tri_span_70a8(u8 *a, s32 y, s32 l, s32 r) {
                     ((GridCellList *)a)->cells[n] = *p;
                 }
             }
-            off = GH(a, 0xA);
+            off = S16_AT(a, 0xA);
             x++;
         }
     }
@@ -742,7 +691,6 @@ void func_8010A8D4(u8 *a)
     *(u16 *)(a + 0xA) = t;
 }
 
-#define H(p, o) (*(s16 *)((u8 *)(p) + (o)))
 extern u8 D_8010C980[];
 extern u8 g_SceneState[];
 extern u8 g_InteriorTransitionGate;
@@ -752,10 +700,10 @@ s32 func_8010A900(u8 *a)
     case 0:
         g_KujaraSummitProgress = 6;
         f_SetCameraTransform(g_CameraState_u8Array, D_8010C980);
-        H(a, 0x2E) = 0x3ACA;
-        H(a, 0x32) = -0xE51;
-        H(a, 0x36) = 0x4EB5;
-        H(a, 0x56) = 0x800;
+        S16_AT(a, 0x2E) = 0x3ACA;
+        S16_AT(a, 0x32) = -0xE51;
+        S16_AT(a, 0x36) = 0x4EB5;
+        S16_AT(a, 0x56) = 0x800;
         f_SetTombaAnimationIfChanged(a, 2, 0);
         a[0x78]++;
         g_InteriorTransitionGate = 1;
@@ -768,8 +716,8 @@ s32 func_8010A900(u8 *a)
     case 2:
         g_KujaraSummitProgress = 7;
         f_SetTombaAnimationIfChanged(a, 0x63, 4);
-        H(a, 0x4A) = -0x3000;
-        H(a, 0x42) = 0x5A;
+        S16_AT(a, 0x4A) = -0x3000;
+        S16_AT(a, 0x42) = 0x5A;
         a[0x78]++;
         break;
     case 3:
@@ -778,22 +726,22 @@ s32 func_8010A900(u8 *a)
             a[0x78]++;
         }
     case 4:
-        if (--H(a, 0x42) == 0) {
-            H(a, 0x42) = 0xC8;
+        if (--S16_AT(a, 0x42) == 0) {
+            S16_AT(a, 0x42) = 0xC8;
             a[0x78]++;
         }
-        if (H(a, 0x4A) > 0) {
+        if (S16_AT(a, 0x4A) > 0) {
             f_SetTombaAnimationIfChanged(a, 0x64, 4);
         }
-        H(a, 0x4A) += 0x360;
-        if (H(a, 0x4A) > 0x3E00) {
-            H(a, 0x4A) = 0x3E00;
+        S16_AT(a, 0x4A) += 0x360;
+        if (S16_AT(a, 0x4A) > 0x3E00) {
+            S16_AT(a, 0x4A) = 0x3E00;
         }
-        *(s32 *)(a + 0x30) += H(a, 0x4A) << 8;
-        H(a, 0x2E) -= 0x10;
+        *(s32 *)(a + 0x30) += S16_AT(a, 0x4A) << 8;
+        S16_AT(a, 0x2E) -= 0x10;
         break;
     case 5:
-        if (--H(a, 0x42) == 0) {
+        if (--S16_AT(a, 0x42) == 0) {
             g_InteriorTransitionGate = 2;
             a[0x78]++;
         }
@@ -810,20 +758,19 @@ s32 func_8010A900(u8 *a)
     return 0;
 }
 
-#define S16(p, o) (*(s16 *)((u8 *)(p) + (o)))
 void func_8010AB38(u8 *a)
 {
     u8 *t = *(u8 **)(a + 0x10);
 
     switch (a[4]) {
     case 0:
-        S16(a, 0x40) = 0x50;
+        S16_AT(a, 0x40) = 0x50;
         a[4] = 1;
-        S16(a, 0x54) = 0;
-        S16(a, 0x42) = 0x6E;
-        S16(a, 0xE) = 0;
-        S16(a, 0x56) = 0;
-        S16(a, 0x58) = 0;
+        S16_AT(a, 0x54) = 0;
+        S16_AT(a, 0x42) = 0x6E;
+        S16_AT(a, 0xE) = 0;
+        S16_AT(a, 0x56) = 0;
+        S16_AT(a, 0x58) = 0;
         break;
     case 1:
         if (g_KujaraSummitProgress >= 5) {
@@ -833,27 +780,27 @@ void func_8010AB38(u8 *a)
         if ((a[1] = t[1]) == 0) {
             break;
         }
-        S16(a, 0x40) = 0x50;
-        S16(a, 0x42) = 0x6E;
+        S16_AT(a, 0x40) = 0x50;
+        S16_AT(a, 0x42) = 0x6E;
         *(s32 *)(a + 0x2C) = *(s32 *)(t + 0x2C);
         *(s32 *)(a + 0x30) = *(s32 *)(t + 0x30);
         *(s32 *)(a + 0x34) = *(s32 *)(t + 0x34);
-        S16(a, 0x48) = S16(t, 0x2E);
-        S16(a, 0x4A) = S16(t, 0x32) + S16(t, 0x84);
-        S16(a, 0x4C) = S16(t, 0x36);
-        S16(a, 0x4E) = 0x80 - ((S16(a, 0x4A) - S16(t, 0x32) - 0x78) >> 2);
-        if (S16(a, 0x4E) < 0) {
-            S16(a, 0x4E) = 0;
+        S16_AT(a, 0x48) = S16_AT(t, 0x2E);
+        S16_AT(a, 0x4A) = S16_AT(t, 0x32) + S16_AT(t, 0x84);
+        S16_AT(a, 0x4C) = S16_AT(t, 0x36);
+        S16_AT(a, 0x4E) = 0x80 - ((S16_AT(a, 0x4A) - S16_AT(t, 0x32) - 0x78) >> 2);
+        if (S16_AT(a, 0x4E) < 0) {
+            S16_AT(a, 0x4E) = 0;
             a[1] = 0;
-        } else if (S16(a, 0x4E) > 0x80) {
-            S16(a, 0x4E) = 0x80;
+        } else if (S16_AT(a, 0x4E) > 0x80) {
+            S16_AT(a, 0x4E) = 0x80;
         }
-        S16(a, 0x50) = 0x100 - ((S16(a, 0x4A) - S16(t, 0x32) - 0x78) >> 2);
-        if (S16(a, 0x50) < 0) {
-            S16(a, 0x50) = 0;
+        S16_AT(a, 0x50) = 0x100 - ((S16_AT(a, 0x4A) - S16_AT(t, 0x32) - 0x78) >> 2);
+        if (S16_AT(a, 0x50) < 0) {
+            S16_AT(a, 0x50) = 0;
             a[1] = 0;
-        } else if (S16(a, 0x50) > 0x100) {
-            S16(a, 0x50) = 0x100;
+        } else if (S16_AT(a, 0x50) > 0x100) {
+            S16_AT(a, 0x50) = 0x100;
         }
         break;
     case 2:
@@ -1002,39 +949,36 @@ s32 func_8010B078(u8 *a)
     }
 }
 
-#define S(p, o) (*(s16 *)((u8 *)(p) + (o)))
-#define U(p, o) (*(u16 *)((u8 *)(p) + (o)))
-#define W(p, o) (*(s32 *)((u8 *)(p) + (o)))
 extern u8 D_8001B860[];
 s32 func_8010B11C(u8 *a) {
     s32 r;
     switch (a[6]) {
     case 0:
         a[6] = 1;
-        S(a, 0x4E) = 0;
-        U(a, 0x90) = U(a, 0x2E);
-        U(a, 0x92) = U(a, 0x32);
-        U(a, 0x94) = U(a, 0x36);
+        S16_AT(a, 0x4E) = 0;
+        U16_AT(a, 0x90) = U16_AT(a, 0x2E);
+        U16_AT(a, 0x92) = U16_AT(a, 0x32);
+        U16_AT(a, 0x94) = U16_AT(a, 0x36);
     case 1:
-        U(a, 0xB8) += 0x80;
-        U(a, 0xBA) += 0x80;
-        U(a, 0xBC) += 0x80;
-        if (U(a, 0xB8) >= 0x1000) {
+        U16_AT(a, 0xB8) += 0x80;
+        U16_AT(a, 0xBA) += 0x80;
+        U16_AT(a, 0xBC) += 0x80;
+        if (U16_AT(a, 0xB8) >= 0x1000) {
             a[6]++;
         }
     case 2:
-        U(a, 0x2E) = U(a, 0x90);
-        U(a, 0x32) = U(a, 0x92);
-        U(a, 0x36) = U(a, 0x94);
-        W(a, 0x2C) += rcos(S(a, 0x4E)) * 0xA00;
-        r = rsin(S(a, 0x4E));
-        W(a, 0x34) += r * 0xA00;
-        U(a, 0x32) -= 2;
-        U(a, 0x36) -= 1;
-        U(a, 0x94) -= 1;
-        S(a, 0x56) = ratan2(S(a, 0x36) - S(a, 0x94), S(a, 0x90) - S(a, 0x2E));
-        U(a, 0x4E) += 0x80;
-        if (S(a, 0x4E) >= 0x1C00) {
+        U16_AT(a, 0x2E) = U16_AT(a, 0x90);
+        U16_AT(a, 0x32) = U16_AT(a, 0x92);
+        U16_AT(a, 0x36) = U16_AT(a, 0x94);
+        S32_AT(a, 0x2C) += rcos(S16_AT(a, 0x4E)) * 0xA00;
+        r = rsin(S16_AT(a, 0x4E));
+        S32_AT(a, 0x34) += r * 0xA00;
+        U16_AT(a, 0x32) -= 2;
+        U16_AT(a, 0x36) -= 1;
+        U16_AT(a, 0x94) -= 1;
+        S16_AT(a, 0x56) = ratan2(S16_AT(a, 0x36) - S16_AT(a, 0x94), S16_AT(a, 0x90) - S16_AT(a, 0x2E));
+        U16_AT(a, 0x4E) += 0x80;
+        if (S16_AT(a, 0x4E) >= 0x1C00) {
             a[6]++;
         }
         break;
@@ -1142,7 +1086,6 @@ void func_8010B4E0(u8 *a)
     }
 }
 
-#define H(p, o) (*(s16 *)((u8 *)(p) + (o)))
 extern s32 g_FileTableEntry4;
 extern s32 g_FileTableEntry20;
 extern u8 D_8010CB80[];
@@ -1158,9 +1101,9 @@ void func_8010B588(u8 *a)
         break;
     case 2:
         if (g_KujaraSummitProgress == 2) {
-            H(a, 0x2E) = 0x1144;
-            H(a, 0x36) = 0x4AB5;
-            H(a, 0x56) = 0x500;
+            S16_AT(a, 0x2E) = 0x1144;
+            S16_AT(a, 0x36) = 0x4AB5;
+            S16_AT(a, 0x56) = 0x500;
             a[6]++;
         }
         break;
@@ -1187,10 +1130,10 @@ void func_8010B588(u8 *a)
         break;
     case 5:
         if (g_KujaraSummitProgress == 6) {
-            H(a, 0x2E) = 0x4010;
-            H(a, 0x32) = -0xE42;
-            H(a, 0x36) = 0x4EB5;
-            H(a, 0x56) = 0x800;
+            S16_AT(a, 0x2E) = 0x4010;
+            S16_AT(a, 0x32) = -0xE42;
+            S16_AT(a, 0x36) = 0x4EB5;
+            S16_AT(a, 0x56) = 0x800;
             a[6]++;
             f_InitializeActorScript(a, D_80017FE8, D_8010CBD0);
             a[0x70] = 1;
@@ -1308,7 +1251,6 @@ void func_8010B990(u8 *a)
     }
 }
 
-#define H(p, o) (*(s16 *)((u8 *)(p) + (o)))
 void func_8010BAF8(u8 *a)
 {
     u8 *q;
@@ -1322,32 +1264,32 @@ void func_8010BAF8(u8 *a)
     case 0:
         a[5] = 1;
         q = func_8010B44C(*(u8 **)(a + 0x10));
-        H(q, 0x2E) = H(a, 0x2E);
-        H(q, 0x32) = H(a, 0x32);
-        H(q, 0x36) = H(a, 0x36);
+        S16_AT(q, 0x2E) = S16_AT(a, 0x2E);
+        S16_AT(q, 0x32) = S16_AT(a, 0x32);
+        S16_AT(q, 0x36) = S16_AT(a, 0x36);
     case 1:
         if (g_KujaraSummitProgress == 3) {
-            H(a, 0x40) = 0xA;
+            S16_AT(a, 0x40) = 0xA;
             a[5]++;
         }
         goto follow;
     case 2:
-        if (--H(a, 0x40) == 0) {
-            H(a, 0x4A) = -0x4000;
-            H(a, 0x50) = 0x400;
+        if (--S16_AT(a, 0x40) == 0) {
+            S16_AT(a, 0x4A) = -0x4000;
+            S16_AT(a, 0x50) = 0x400;
             a[5]++;
         }
     follow:
         q = *(u8 **)(a + 0x10);
-        H(a, 0x2E) = H(*(u8 **)(q + 0xDC), 0x2C);
-        H(a, 0x32) = H(*(u8 **)(q + 0xDC), 0x30) + 0x14;
-        H(a, 0x36) = H(*(u8 **)(q + 0xDC), 0x34) - 0x3C;
+        S16_AT(a, 0x2E) = S16_AT(*(u8 **)(q + 0xDC), 0x2C);
+        S16_AT(a, 0x32) = S16_AT(*(u8 **)(q + 0xDC), 0x30) + 0x14;
+        S16_AT(a, 0x36) = S16_AT(*(u8 **)(q + 0xDC), 0x34) - 0x3C;
         break;
     case 3:
-        H(a, 0x5A) += 0x80;
-        *(s32 *)(a + 0x30) += H(a, 0x4A) << 8;
-        H(a, 0x4A) += H(a, 0x50);
-        if (a[1] == 0 || H(a, 0x4A) == 0) {
+        S16_AT(a, 0x5A) += 0x80;
+        *(s32 *)(a + 0x30) += S16_AT(a, 0x4A) << 8;
+        S16_AT(a, 0x4A) += S16_AT(a, 0x50);
+        if (a[1] == 0 || S16_AT(a, 0x4A) == 0) {
             a[4] = s;
         }
         break;
@@ -1360,29 +1302,29 @@ void func_8010BC8C(void *arg0) {
     u8 temp_v1;
     void *temp_s0;
 
-    temp_v1 = M2C_FIELD(arg0, u8 *, 4);
+    temp_v1 = U8_AT(arg0, 4);
     switch (temp_v1) {                              /* irregular */
     case 0:
-        M2C_FIELD(arg0, u8 *, 4) = 1U;
-        if (M2C_FIELD(arg0, u8 *, 3) == 0) {
-            temp_s0 = M2C_FIELD(arg0, void **, 0x10);
-            M2C_FIELD(arg0, s32 *, 0x3C) = (s32) g_FileTableEntry10;
+        U8_AT(arg0, 4) = 1U;
+        if (U8_AT(arg0, 3) == 0) {
+            temp_s0 = VOIDP_AT(arg0, 0x10);
+            S32_AT(arg0, 0x3C) = (s32) g_FileTableEntry10;
             f_StartActorTimedFrameSequence(arg0, &D_8010D490, 0);
-            M2C_FIELD(arg0, s8 *, 0xD) = 0;
-            M2C_FIELD(arg0, s16 *, 0x5C) = 0;
-            M2C_FIELD(arg0, s8 *, 0xB) = 0x10;
-            M2C_FIELD(arg0, s16 *, 0x5A) = 0;
-            M2C_FIELD(arg0, s8 *, 0x47) = 0;
-            M2C_FIELD(arg0, s8 *, 8) = 0;
-            M2C_FIELD(arg0, u16 *, 0x2E) = (u16) M2C_FIELD(M2C_FIELD(temp_s0, void **, 0xDC), u16 *, 0x2C);
-            M2C_FIELD(arg0, s16 *, 0x32) = (s16) (M2C_FIELD(M2C_FIELD(temp_s0, void **, 0xDC), u16 *, 0x30) + 0x14);
-            M2C_FIELD(arg0, s16 *, 0x36) = (s16) (M2C_FIELD(M2C_FIELD(temp_s0, void **, 0xDC), u16 *, 0x34) - 0x50);
+            S8_AT(arg0, 0xD) = 0;
+            S16_AT(arg0, 0x5C) = 0;
+            S8_AT(arg0, 0xB) = 0x10;
+            S16_AT(arg0, 0x5A) = 0;
+            S8_AT(arg0, 0x47) = 0;
+            S8_AT(arg0, 8) = 0;
+            U16_AT(arg0, 0x2E) = (u16) U16_AT(VOIDP_AT(temp_s0, 0xDC), 0x2C);
+            S16_AT(arg0, 0x32) = (s16) (U16_AT(VOIDP_AT(temp_s0, 0xDC), 0x30) + 0x14);
+            S16_AT(arg0, 0x36) = (s16) (U16_AT(VOIDP_AT(temp_s0, 0xDC), 0x34) - 0x50);
             return;
         }
     case 2:
         return;
     case 1:
-        if (M2C_FIELD(arg0, u8 *, 3) == 0) {
+        if (U8_AT(arg0, 3) == 0) {
             func_8010BAF8(arg0);
             return;
         }
@@ -1542,7 +1484,6 @@ void func_8010BFFC(u8 *a)
     }
 }
 
-#define U(p, o) (*(u16 *)((u8 *)(p) + (o)))
 typedef struct { s16 x, y, w, h; } ClutRect;
 typedef struct {
     u8 *ptr;
@@ -1565,8 +1506,8 @@ void func_8010C26C(u8 *a)
 {
     s32 w2 = a[0x10] * 2;
     s32 size = w2 * a[0x11];
-    u16 sx = U(a, 0x28);
-    u16 sy = U(a, 0x2A);
+    u16 sx = U16_AT(a, 0x28);
+    u16 sy = U16_AT(a, 0x2A);
     s16 x0 = sx - 160;
     s16 y0 = sy - 120;
     s16 row, col, x, y, c;
@@ -1617,7 +1558,7 @@ void func_8010C26C(u8 *a)
             }
             p->xy = (((x & 0xFFF0) + (s16)sx) & 0xFFFF) | (yy << 16);
             p->uv = ((t << 4) & 0xF0) | ((t & 0xF0) << 8);
-            k = U(a, 6);
+            k = U16_AT(a, 6);
             p->rgbc = 0x7D808080;
             ((u8 *)p)[3] = 3;
             ((u8 *)p)[7] = 0x7C;
@@ -1632,7 +1573,7 @@ void func_8010C26C(u8 *a)
         }
     }
     last->tag = (last->tag & 0xFF000000) | g_RenderOrderingTables_u32Ptr[0x7FF];
-    SetDrawMode(p, 0, 0, U(a, 4), 0);
+    SetDrawMode(p, 0, 0, U16_AT(a, 4), 0);
     p->tag = (u32)start | 0x02000000;
     q = p;
     p = (T2Sprt16 *)((u32 *)p + 3);
@@ -1699,7 +1640,6 @@ void func_8010C6A0(void)
     }
 }
 
-#define W(p, o) (*(s32 *)((u8 *)(p) + (o)))
 extern s32 D_8010D394;
 extern s32 D_8010D398;
 extern s32 D_8010D320[];
@@ -1710,16 +1650,16 @@ s32 func_8010C79C(void)
     s32 y;
     s32 pad[2];
 
-    switch (U(p, 0x54)) {
+    switch (U16_AT(p, 0x54)) {
     case 0:
         p[0x6E] = 0;
         D_8010D394 = 0xE0;
-        U(p, 0x54) = 1;
+        U16_AT(p, 0x54) = 1;
         D_8010D398 = 0;
     case 1:
         D_8010D394--;
         if (D_8010D394 + 0x30C < -0x10) {
-            U(g_CurrentCooperativeWorker, 0x54)++;
+            U16_AT(g_CurrentCooperativeWorker, 0x54)++;
             break;
         }
         y = D_8010D394 + D_8010D398 * 30;

@@ -387,7 +387,6 @@ s32 func_80106AC4(void)
 }
 
 #define G ((u8 *)&g_GameState)
-#define W(o) (*(u16 *)(g_CurrentCooperativeWorker_s8Array + (o)))
 extern u16 g_FrameCounter;
 extern u8 D_8010770C[];
 extern u8 D_800452C0[];
@@ -430,13 +429,13 @@ void func_80106C24(void)
             func_80106E28();
         }
         if (--*(s16 *)(g_CurrentCooperativeWorker_s8Array + 0x5A) == 0 || (s16)f_ReadControllerButtons(0) != 0) {
-            W(0x4A)++;
+            U16_AT(g_CurrentCooperativeWorker_s8Array, 0x4A)++;
         }
         break;
     case 2:
         f_StopAllAudioPlayback();
         g_DemoInputPlaybackActive = 0;
-        W(0x48) = 0;
+        U16_AT(g_CurrentCooperativeWorker_s8Array, 0x48) = 0;
         break;
     }
 }
