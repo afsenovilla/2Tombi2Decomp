@@ -22,37 +22,37 @@ typedef struct {
     u8 pad0, pad1;
 } DISPENV;
 typedef struct { u8 version; u8 queue; u8 level; u8 reverse; s16 w; s16 h; u8 pad8[8]; DRAWENV draw; DISPENV disp; } GEnvT;
-extern GEnvT D_800A59A0;
+extern GEnvT g_GpuType;
 typedef struct { void *f[16]; } GPUF;
-extern GPUF *D_800A5998;
+extern GPUF *g_ActiveGpuEnvironment;
 extern u8 D_800A5958[];
 extern s32 D_800A5A20[];
 extern s32 D_800A5A2C[];
 extern char D_8001BE38[];
 extern char D_8001BE58[];
-extern s32 (*D_800A599C)();
+extern s32 (*g_GpuDebugPrinter)();
 void memset2(void *, s32, s32);
 s32 f_ResetGpuBackend(s32);
 void GPU_cw(u32);
-#define GENV_VERSION (*(volatile u8 *)&D_800A59A0.version)
+#define GENV_VERSION (*(volatile u8 *)&g_GpuType.version)
 
 s32 ResetGraph(s32 mode) {
     switch (mode & 7) {
     case 3:
     case 0:
-        printf(D_8001BE38, D_800A5958, &D_800A59A0);
+        printf(D_8001BE38, D_800A5958, &g_GpuType);
     case 5:
-        memset2(&D_800A59A0, 0, 0x80);
+        memset2(&g_GpuType, 0, 0x80);
         ResetCallback();
-        GPU_cw((u32)D_800A5998 & 0xFFFFFF);
-        D_800A59A0.version = f_ResetGpuBackend(mode);
-        D_800A59A0.queue = 1;
-        D_800A59A0.w = D_800A5A20[GENV_VERSION];
-        D_800A59A0.h = D_800A5A2C[GENV_VERSION];
-        memset2(&D_800A59A0.draw, -1, sizeof(DRAWENV));
-        memset2(&D_800A59A0.disp, -1, sizeof(DISPENV));
-        return D_800A59A0.version;
+        GPU_cw((u32)g_ActiveGpuEnvironment & 0xFFFFFF);
+        g_GpuType.version = f_ResetGpuBackend(mode);
+        g_GpuType.queue = 1;
+        g_GpuType.w = D_800A5A20[GENV_VERSION];
+        g_GpuType.h = D_800A5A2C[GENV_VERSION];
+        memset2(&g_GpuType.draw, -1, sizeof(DRAWENV));
+        memset2(&g_GpuType.disp, -1, sizeof(DISPENV));
+        return g_GpuType.version;
     }
-    if (D_800A59A0.level >= 2) D_800A599C(D_8001BE58, mode);
-    return ((s32 (*)(s32))D_800A5998->f[13])(1);
+    if (g_GpuType.level >= 2) g_GpuDebugPrinter(D_8001BE58, mode);
+    return ((s32 (*)(s32))g_ActiveGpuEnvironment->f[13])(1);
 }

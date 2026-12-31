@@ -3,13 +3,13 @@
 // AS gnu
 #include "common.h"
 typedef struct { u8 version; u8 x1; u8 level; u8 reverse; } GEnvT;
-extern GEnvT D_800A59A0;
-extern s32 (*D_800A599C)(const char *, ...);
+extern GEnvT g_GpuType;
+extern s32 (*g_GpuDebugPrinter)(const char *, ...);
 extern char D_8001BE6C[];
 
 s32 SetGraphDebug(s32 level) {
-    s32 prev = D_800A59A0.level;
-    D_800A59A0.level = level;
-    if (D_800A59A0.level) D_800A599C(D_8001BE6C, D_800A59A0.level, D_800A59A0.version, D_800A59A0.reverse);
+    s32 prev = g_GpuType.level;
+    g_GpuType.level = level;
+    if (g_GpuType.level) g_GpuDebugPrinter(D_8001BE6C, g_GpuType.level, g_GpuType.version, g_GpuType.reverse);
     return prev;
 }

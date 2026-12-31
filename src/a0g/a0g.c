@@ -5,8 +5,8 @@
 
 #define H(p, o) (*(s16 *)((u8 *)(p) + (o)))
 #define U(p, o) (*(u16 *)((u8 *)(p) + (o)))
-extern u16 D_1F80009C;
-extern u8 D_1F800137;
+extern u16 g_ContactAngle;
+extern u8 g_ScriptedInteractionMode;
 extern u16 D_1F80018E;
 extern u16 D_1F80018C;
 extern u8 D_800BF840;
@@ -19,14 +19,14 @@ void func_80109180(u8 *a, u8 *b)
     s32 m;
     s32 c;
     s32 x, y;
-    if (func_8002300C(a, b, H(b, 0x80) * 4) == 0) {
+    if (f_TestActorCylinderOverlapWithRadius(a, b, H(b, 0x80) * 4) == 0) {
         return;
     }
-    k = D_1F80009C + 0x800;
+    k = g_ContactAngle + 0x800;
     b[0x2B] = 1;
-    if (D_1F800137 == 0) {
+    if (g_ScriptedInteractionMode == 0) {
         m = U(a, 0x140) - 0x400;
-        g = func_80085690(-(s16)(U(b, 0x36) - U(a, 0x36)), (s16)(U(b, 0x2E) - U(a, 0x2E))) << 4;
+        g = ratan2(-(s16)(U(b, 0x36) - U(a, 0x36)), (s16)(U(b, 0x2E) - U(a, 0x2E))) << 4;
         if (abs((s16)(g - m * 16)) < 0x1000) {
             D_1F80018E = 0x4100;
             D_1F80018C = U(a, 0x140) - 0x400;
@@ -47,46 +47,46 @@ void func_80109180(u8 *a, u8 *b)
     if (H(a, 0x80) + H(b, 0x80) < D_1F80008C) {
         return;
     }
-    x = (func_80083F50((s16)k) * (H(a, 0x80) + H(b, 0x80))) >> 12;
-    y = (func_80083E80((s16)k) * (H(a, 0x80) + H(b, 0x80))) >> 12;
+    x = (rcos((s16)k) * (H(a, 0x80) + H(b, 0x80))) >> 12;
+    y = (rsin((s16)k) * (H(a, 0x80) + H(b, 0x80))) >> 12;
     U(a, 0x2E) = U(b, 0x2E) + x;
     U(a, 0x36) = U(b, 0x36) - y;
 }
 
-extern u8 **D_1F800154;
-extern u8 D_1F80015C;
-extern u8 D_1F800183;
-extern u8 D_1F800182;
-extern u8 D_1F800150;
-extern u8 **D_1F80013C;
-extern u8 D_1F800144;
+extern u8 **g_ActorListC;
+extern u8 g_ActorListCCount;
+extern u8 g_ActorLoopCount2;
+extern u8 g_ActorLoopCount_u8;
+extern u8 g_ActorListBCount;
+extern u8 **g_ActorListA;
+extern u8 g_ActorListACount;
 #define TOWER_SCAN_LIST(e)                                          \
     {                                                    \
         u8 **m;                                          \
         u8 *o;                                           \
-        D_1F800182 = D_1F800150;                         \
-        while (D_1F800182 != 0) {                        \
-            D_1F800182--;                                \
+        g_ActorLoopCount_u8 = g_ActorListBCount;                         \
+        while (g_ActorLoopCount_u8 != 0) {                        \
+            g_ActorLoopCount_u8--;                                \
         }                                                \
-        m = D_1F80013C;                                  \
-        D_1F800182 = D_1F800144;                         \
-        while (D_1F800182 != 0) {                        \
+        m = g_ActorListA;                                  \
+        g_ActorLoopCount_u8 = g_ActorListACount;                         \
+        while (g_ActorLoopCount_u8 != 0) {                        \
             o = *m;                                      \
-            D_1F800182--;                                \
+            g_ActorLoopCount_u8--;                                \
             m++;                                         \
             if ((o[0] & 1) && o[2] == 8) {               \
-                func_8002423C(e, o);                     \
+                f_SnapActorOntoCylinderTop(e, o);                     \
             }                                            \
         }                                                \
     }
 void func_80109378(void)
 {
-    u8 **l = D_1F800154;
+    u8 **l = g_ActorListC;
     u8 *e;
-    D_1F800183 = D_1F80015C;
-    while (D_1F800183 != 0) {
+    g_ActorLoopCount2 = g_ActorListCCount;
+    while (g_ActorLoopCount2 != 0) {
         e = *l;
-        D_1F800183--;
+        g_ActorLoopCount2--;
         l++;
         if (!(e[0] & 2)) {
             switch (e[2]) {
@@ -104,30 +104,30 @@ void func_80109378(void)
     }
 }
 
-extern s16 D_1F800144_138c;
-extern s16 D_1F800150_058c;
-extern u8 **D_1F800148;
+extern s16 g_ActorListACount_s16;
+extern s16 g_ActorListBCount_s16;
+extern u8 **g_ActorListB;
 void func_8010959C(void)
 {
     u8 **q;
     u8 **p;
     u8 *a;
     u8 *b;
-    q = D_1F80013C;
-    D_1F800183 = *(u8 *)&D_1F800144_138c;
-    if (D_1F800150_058c == 0) {
+    q = g_ActorListA;
+    g_ActorLoopCount2 = *(u8 *)&g_ActorListACount_s16;
+    if (g_ActorListBCount_s16 == 0) {
         return;
     }
-    while (D_1F800183 != 0) {
+    while (g_ActorLoopCount2 != 0) {
         a = *q;
-        D_1F800183--;
+        g_ActorLoopCount2--;
         q++;
         if (a[0] != 2 && !(a[0] & 8)) {
-            p = D_1F800148;
-            D_1F800182 = *(u8 *)&D_1F800150_058c;
-            while (D_1F800182 != 0) {
+            p = g_ActorListB;
+            g_ActorLoopCount_u8 = *(u8 *)&g_ActorListBCount_s16;
+            while (g_ActorLoopCount_u8 != 0) {
                 b = *p;
-                D_1F800182--;
+                g_ActorLoopCount_u8--;
                 p++;
                 if ((b[0] & 1) && (b[2] == 12 || b[2] == 31)) {
                     func_8002421C(a, b);
@@ -137,55 +137,55 @@ void func_8010959C(void)
     }
 }
 
-extern u8 D_1F800182;
-extern u8 D_1F800182;
-extern u8 D_1F800182;
-extern u8 D_1F800182;
-extern u8 D_1F800182;
+extern u8 g_ActorLoopCount_u8;
+extern u8 g_ActorLoopCount_u8;
+extern u8 g_ActorLoopCount_u8;
+extern u8 g_ActorLoopCount_u8;
+extern u8 g_ActorLoopCount_u8;
 void func_801096E0(void)
 {
     u8 **l;
-    u8 n = D_1F800144;
+    u8 n = g_ActorListACount;
     u8 k;
 
-    D_1F800183 = n;
+    g_ActorLoopCount2 = n;
     if (n < 2) {
         return;
     }
-    l = D_1F80013C;
-    for (D_1F800183 = n - 1; D_1F800183 != 0; D_1F800183--) {
+    l = g_ActorListA;
+    for (g_ActorLoopCount2 = n - 1; g_ActorLoopCount2 != 0; g_ActorLoopCount2--) {
         k = (*l++)[0];
         if (k != 2 && k != 7) {
-            for (D_1F800182 = D_1F800183; D_1F800182 != 0; D_1F800182--) {
+            for (g_ActorLoopCount_u8 = g_ActorLoopCount2; g_ActorLoopCount_u8 != 0; g_ActorLoopCount_u8--) {
             }
         }
     }
 }
 
-extern u8 *D_800F2738;
+extern u8 *g_ActiveWorldActors;
 void func_8010978C(void)
 {
     u8 *a;
     u8 **p;
     u8 *b;
-    if (D_1F800150_058c == 0) {
+    if (g_ActorListBCount_s16 == 0) {
         return;
     }
-    for (a = D_800F2738; a != NULL; a = *(u8 **)(a + 0x24)) {
+    for (a = g_ActiveWorldActors; a != NULL; a = *(u8 **)(a + 0x24)) {
         if ((a[0] & 1) && a[0x2B] == 0) {
-            p = D_1F800148;
-            D_1F800182 = *(u8 *)&D_1F800150_058c;
-            while (D_1F800182 != 0) {
+            p = g_ActorListB;
+            g_ActorLoopCount_u8 = *(u8 *)&g_ActorListBCount_s16;
+            while (g_ActorLoopCount_u8 != 0) {
                 b = *p;
-                D_1F800182--;
+                g_ActorLoopCount_u8--;
                 p++;
                 if (b[0] & 1) {
                     switch (b[2]) {
                     case 12:
-                        func_80023618(a, b);
+                        f_ResolveActiveColliderOffsetActorContact(a, b);
                         break;
                     case 18:
-                        func_800216B4(a, b, 0);
+                        f_ResolveActiveColliderActorContact(a, b, 0);
                         break;
                     }
                 }
@@ -194,12 +194,12 @@ void func_8010978C(void)
     }
 }
 
-extern u8 D_800BF808[];
-extern u8 D_800E7E80[];
+extern u8 g_SceneState[];
+extern u8 g_Tomba[];
 /* func_80109D28, inlined */
 static inline void inl_80109D28(u8 *a)
 {
-    u8 *s = D_800BF808;
+    u8 *s = g_SceneState;
     u16 limit;
 
     if (s[0xE] != 0) {
@@ -207,7 +207,7 @@ static inline void inl_80109D28(u8 *a)
         if (!(a[0x145] & 1)) {
             if (*(s16 *)(a + 0x32) >= (s16)limit - *(s16 *)(a + 0x62)) {
                 *(u16 *)(a + 0x32) = limit - *(u16 *)(a + 0x62);
-                func_80022C78(a);
+                f_ApplyTombaSupportedContactState(a);
             }
         }
     }
@@ -215,19 +215,19 @@ static inline void inl_80109D28(u8 *a)
 /* func_80109E70, inlined */
 static inline void inl_80109E70(void *a)
 {
-    u8 **l = D_1F80013C;
+    u8 **l = g_ActorListA;
     u8 *e;
 
-    D_1F800182 = D_1F800144;
-    while (D_1F800182 != 0) {
+    g_ActorLoopCount_u8 = g_ActorListACount;
+    while (g_ActorLoopCount_u8 != 0) {
         e = *l;
-        D_1F800182--;
+        g_ActorLoopCount_u8--;
         l++;
         if (e[0] & 1) {
             if (e[0xC] == 9) {
                 func_80109180(a, e);
             } else if (e[2] == 8) {
-                func_800205CC(a, e);
+                f_ResolveTombaType8ActorContact(a, e);
             }
         }
     }
@@ -237,23 +237,23 @@ static inline void inl_80109F34(u8 *a)
 {
     u8 **p;
     u8 *b;
-    p = D_1F800148;
-    D_1F800182 = D_1F800150;
-    while (D_1F800182 != 0) {
+    p = g_ActorListB;
+    g_ActorLoopCount_u8 = g_ActorListBCount;
+    while (g_ActorLoopCount_u8 != 0) {
         b = *p;
-        D_1F800182--;
+        g_ActorLoopCount_u8--;
         p++;
         if (b[0] & 1) {
             switch (b[2]) {
             case 14:
             case 15:
-                func_8001FAE0(a, b);
+                f_ArmTombaFacingInteraction44(a, b);
                 break;
             case 12:
-                func_80020868(a, b);
+                f_ResolveTombaPlaneTransitionActorContact(a, b);
                 break;
             case 18:
-                func_8002311C(a, b);
+                f_ResolveTombaType12ActorContact(a, b);
                 break;
             case 31:
                 func_80023764(a, b);
@@ -268,19 +268,19 @@ static inline void inl_8010A034(void)
     u8 *a;
     u8 **p;
     u8 *b;
-    if (D_1F800144_138c == 0) {
+    if (g_ActorListACount_s16 == 0) {
         return;
     }
-    for (a = D_800F2738; a != NULL; a = *(u8 **)(a + 0x24)) {
+    for (a = g_ActiveWorldActors; a != NULL; a = *(u8 **)(a + 0x24)) {
         if ((a[0] & 1) && a[0x2B] == 0) {
-            p = D_1F80013C;
-            D_1F800182 = *(u8 *)&D_1F800144_138c;
-            while (D_1F800182 != 0) {
+            p = g_ActorListA;
+            g_ActorLoopCount_u8 = *(u8 *)&g_ActorListACount_s16;
+            while (g_ActorLoopCount_u8 != 0) {
                 b = *p;
-                D_1F800182--;
+                g_ActorLoopCount_u8--;
                 p++;
                 if ((b[0] & 1) && b[2] == 8) {
-                    func_80021394(a, b, 0x100);
+                    f_ResolveActiveColliderConfiguredActorContact(a, b, 0x100);
                 }
             }
         }
@@ -288,9 +288,9 @@ static inline void inl_8010A034(void)
 }
 void f_DispatchCourageTowerTombaContacts(void)
 {
-    u8 *g = D_800E7E80;
+    u8 *g = g_Tomba;
 
-    func_8002288C(g);
+    f_PrepareTombaCollisionFrame(g);
     switch (g[0]) {
     case 0:
     case 6:
@@ -306,14 +306,14 @@ void f_DispatchCourageTowerTombaContacts(void)
     case 5:
     case 7:
     default:
-        func_80022760(g);
+        f_ResolveTombaClass5ActorContacts(g);
         inl_80109E70(g);
         if (*(u32 *)(g + 0x158) < 2) {
             inl_80109F34(g);
         }
         break;
     }
-    func_80022554();
+    f_ResolveFlag40ActorClass5Contacts();
     inl_8010A034();
     func_8010978C();
     func_80109378();
@@ -330,14 +330,14 @@ void func_80109CC8(u8 *a)
     if (!(a[0x145] & 1)) {
         if (*(s16 *)(a + 0x32) >= (s16)limit - *(s16 *)(a + 0x62)) {
             *(u16 *)(a + 0x32) = limit - *(u16 *)(a + 0x62);
-            func_80022C78(a);
+            f_ApplyTombaSupportedContactState(a);
         }
     }
 }
 
 void func_80109D28(u8 *a)
 {
-    u8 *s = D_800BF808;
+    u8 *s = g_SceneState;
     u16 limit;
 
     if (s[0xE] != 0) {
@@ -345,7 +345,7 @@ void func_80109D28(u8 *a)
         if (!(a[0x145] & 1)) {
             if (*(s16 *)(a + 0x32) >= (s16)limit - *(s16 *)(a + 0x62)) {
                 *(u16 *)(a + 0x32) = limit - *(u16 *)(a + 0x62);
-                func_80022C78(a);
+                f_ApplyTombaSupportedContactState(a);
             }
         }
     }
@@ -356,38 +356,38 @@ void func_80109D98(u8 *a)
     u8 **l;
     u8 *e;
 
-    for (D_1F800182 = D_1F800150; D_1F800182 != 0; D_1F800182--) {
+    for (g_ActorLoopCount_u8 = g_ActorListBCount; g_ActorLoopCount_u8 != 0; g_ActorLoopCount_u8--) {
     }
-    l = D_1F80013C;
-    D_1F800182 = D_1F800144;
-    while (D_1F800182 != 0) {
+    l = g_ActorListA;
+    g_ActorLoopCount_u8 = g_ActorListACount;
+    while (g_ActorLoopCount_u8 != 0) {
         e = *l;
-        D_1F800182--;
+        g_ActorLoopCount_u8--;
         l++;
         if ((e[0] & 1) && e[2] == 8) {
-            func_8002423C(a, e);
+            f_SnapActorOntoCylinderTop(a, e);
         }
     }
 }
 
-extern u8 **D_1F80013C;
-extern u8 D_1F800144;
-extern u8 D_1F800182;
+extern u8 **g_ActorListA;
+extern u8 g_ActorListACount;
+extern u8 g_ActorLoopCount_u8;
 void func_80109E70(void *a)
 {
-    u8 **l = D_1F80013C;
+    u8 **l = g_ActorListA;
     u8 *e;
 
-    D_1F800182 = D_1F800144;
-    while (D_1F800182 != 0) {
+    g_ActorLoopCount_u8 = g_ActorListACount;
+    while (g_ActorLoopCount_u8 != 0) {
         e = *l;
-        D_1F800182--;
+        g_ActorLoopCount_u8--;
         l++;
         if (e[0] & 1) {
             if (e[0xC] == 9) {
                 func_80109180(a, e);
             } else if (e[2] == 8) {
-                func_800205CC(a, e);
+                f_ResolveTombaType8ActorContact(a, e);
             }
         }
     }
@@ -397,23 +397,23 @@ void func_80109F34(u8 *a)
 {
     u8 **p;
     u8 *b;
-    p = D_1F800148;
-    D_1F800182 = D_1F800150;
-    while (D_1F800182 != 0) {
+    p = g_ActorListB;
+    g_ActorLoopCount_u8 = g_ActorListBCount;
+    while (g_ActorLoopCount_u8 != 0) {
         b = *p;
-        D_1F800182--;
+        g_ActorLoopCount_u8--;
         p++;
         if (b[0] & 1) {
             switch (b[2]) {
             case 14:
             case 15:
-                func_8001FAE0(a, b);
+                f_ArmTombaFacingInteraction44(a, b);
                 break;
             case 12:
-                func_80020868(a, b);
+                f_ResolveTombaPlaneTransitionActorContact(a, b);
                 break;
             case 18:
-                func_8002311C(a, b);
+                f_ResolveTombaType12ActorContact(a, b);
                 break;
             case 31:
                 func_80023764(a, b);
@@ -428,59 +428,59 @@ void func_8010A034(void)
     u8 *a;
     u8 **p;
     u8 *b;
-    if (D_1F800144_138c == 0) {
+    if (g_ActorListACount_s16 == 0) {
         return;
     }
-    for (a = D_800F2738; a != NULL; a = *(u8 **)(a + 0x24)) {
+    for (a = g_ActiveWorldActors; a != NULL; a = *(u8 **)(a + 0x24)) {
         if ((a[0] & 1) && a[0x2B] == 0) {
-            p = D_1F80013C;
-            D_1F800182 = *(u8 *)&D_1F800144_138c;
-            while (D_1F800182 != 0) {
+            p = g_ActorListA;
+            g_ActorLoopCount_u8 = *(u8 *)&g_ActorListACount_s16;
+            while (g_ActorLoopCount_u8 != 0) {
                 b = *p;
-                D_1F800182--;
+                g_ActorLoopCount_u8--;
                 p++;
                 if ((b[0] & 1) && b[2] == 8) {
-                    func_80021394(a, b, 0x100);
+                    f_ResolveActiveColliderConfiguredActorContact(a, b, 0x100);
                 }
             }
         }
     }
 }
 
-extern u8 D_1F800152;
-extern u8 D_1F800182;
+extern u8 g_ActorListBPreviousCount;
+extern u8 g_ActorLoopCount_u8;
 extern s32 D_1F800080;
 s32 func_8010A134(void)
 {
-    for (D_1F800182 = D_1F800152; D_1F800182 != 0; D_1F800182--) {
+    for (g_ActorLoopCount_u8 = g_ActorListBPreviousCount; g_ActorLoopCount_u8 != 0; g_ActorLoopCount_u8--) {
     }
     return D_1F800080;
 }
 
 void f_InitializeCourageTowerTombaState(void *arg0) {
-    func_8006F0E4();
+    f_SpawnTombaMovementHintController();
     M2C_FIELD(arg0, s8 *, 1) = 1;
-    func_80055D5C(arg0);
+    f_UpdateTombaMovementOrientation(arg0);
     M2C_FIELD(arg0, s16 *, 0x142) = 0;
     M2C_FIELD(arg0, s16 *, 0x58) = 0;
-    func_80054198(arg0);
-    func_80055284(arg0);
-    func_80054D14(arg0, 2, 0);
-    func_8003315C(arg0);
+    f_ResetTombaControlState(arg0);
+    f_ApplyTombaFacingYaw(arg0);
+    f_SetTombaAnimationIfChanged(arg0, 2, 0);
+    f_SpawnLinkedActorShadow(arg0);
 }
 
 #define UH(p, o) (*(u16 *)((u8 *)(p) + (o)))
 #define W(p, o) (*(s32 *)((u8 *)(p) + (o)))
 #define P(p, o) (*(u8 **)((u8 *)(p) + (o)))
-extern s16 D_1F8000D0_8636[];
+extern s16 g_Camera_s16Array_5[];
 void f_UpdateCourageTowerAreaCamera(u8 *a) {
-    u8 *g = D_800E7E80;
+    u8 *g = g_Tomba;
     s16 *c;
     s16 *c2;
     s16 v;
     switch (a[2]) {
     case 0:
-        c = D_1F8000D0_8636;
+        c = g_Camera_s16Array_5;
         H(a, 0x56) = 0;
         c[0xF] = -0x6D6;
         a[2]++;
@@ -488,19 +488,19 @@ void f_UpdateCourageTowerAreaCamera(u8 *a) {
         c[5] = 0xE74;
         c[3] = UH(g, 0x32) - 0xDC;
     case 1:
-        func_8006E3F4(a, g + 0x2C);
+        f_ApproachCameraPositionAndRebuildView(a, g + 0x2C);
         v = UH(g, 0x36) - 0xED8;
         if (v < 0) {
             v = 0;
         }
-        c2 = D_1F8000D0_8636;
+        c2 = g_Camera_s16Array_5;
         c2[5] = 0xE74 - v / 2;
         c2[3] = UH(g, 0x32) - 0xDC;
         break;
     }
 }
 
-extern u8 D_800BF816;
+extern u8 g_InsideWeaponlessInterior;
 extern s32 D_1F800184;
 extern u16 D_1F800210;
 typedef struct {
@@ -512,39 +512,39 @@ typedef struct {
     u8 pad142[0x29];
     u8 x16B;
 } Area7E80;
-extern Area7E80 D_800E7E80_eac2;
+extern Area7E80 g_Tomba_Area7E80;
 void f_EnterCourageTowerWeaponlessInterior(void)
 {
-    func_80054198(&D_800E7E80_eac2);
-    D_800BF816 = 1;
+    f_ResetTombaControlState(&g_Tomba_Area7E80);
+    g_InsideWeaponlessInterior = 1;
     D_1F800184 = 0;
-    D_800E7E80_eac2.x5 = 0x24;
-    D_800E7E80_eac2.x6 = 0;
-    D_800E7E80_eac2.x16B = 8;
-    D_1F800210 = D_800E7E80_eac2.x140;
+    g_Tomba_Area7E80.x5 = 0x24;
+    g_Tomba_Area7E80.x6 = 0;
+    g_Tomba_Area7E80.x16B = 8;
+    D_1F800210 = g_Tomba_Area7E80.x140;
 }
 
-extern u8 D_800E806C;
+extern u8 g_CameraState_mode;
 void f_LeaveCourageTowerWeaponlessInterior(void)
 {
     u8 *p;
 
-    D_800BF816 = 0;
-    D_800E806C = 0;
+    g_InsideWeaponlessInterior = 0;
+    g_CameraState_mode = 0;
     D_1F800184 = 0;
-    p = D_800E7E80;
+    p = g_Tomba;
     p[5] = 0x24;
     p[7] = 0;
     p[6] = 0;
-    func_80054198(p);
+    f_ResetTombaControlState(p);
     p[0x16B] = 0;
 }
 
 typedef struct { u16 a, b, c, d, e, f; } T8010D2D4;
-extern u8 D_800BF81F;
-extern u8 D_800E7EAA;
-extern s32 D_800BF850;
-extern T8010D2D4 D_8010D2D4_6f55[];
+extern u8 g_TransitionDirection;
+extern u8 g_Tomba_zone;
+extern s32 g_Area0SpawnedIndexedPickupMask;
+extern T8010D2D4 D_8010D2D4_TArray[];
 s32 func_8010A36C(u8 *a) {
     u8 *g;
     switch (a[5]) {
@@ -552,32 +552,32 @@ s32 func_8010A36C(u8 *a) {
         H(a, 0x40) = 0xF;
         a[5] = 1;
         H(a, 0x50) = 0x400;
-        func_80072EFC(a);
-        g = D_800E7E80;
+        f_ApplyInteriorEntranceDoorMirroredYaw(a);
+        g = g_Tomba;
         g[0x2A] = a[0x2A];
         UH(g, 0x2E) = UH(a, 0x2E);
-        UH(g, 0x32) = UH(a, 0x84) + (UH(a, 0x32) + D_8010D2D4_6f55[a[3]].b) - UH(g, 0x84);
+        UH(g, 0x32) = UH(a, 0x84) + (UH(a, 0x32) + D_8010D2D4_TArray[a[3]].b) - UH(g, 0x84);
         UH(g, 0x36) = UH(a, 0x36);
         g[4] = 4;
         g[5] = 0x24;
         g[6] = 0;
-        D_800BF81F = 0;
+        g_TransitionDirection = 0;
         break;
     case 1:
         if (--H(a, 0x40) == -1) {
             a[5]++;
-            D_1F800137 = 0;
+            g_ScriptedInteractionMode = 0;
         }
         break;
     case 2:
-        if (func_80072F14(a) != 0) {
+        if (f_CloseInteriorEntranceDoor(a) != 0) {
             a[5]++;
         }
         break;
     case 3:
-        if (D_800E7EAA != a[0x2A]) {
+        if (g_Tomba_zone != a[0x2A]) {
             a[5] = 0;
-            D_800BF850 = 0;
+            g_Area0SpawnedIndexedPickupMask = 0;
             return 1;
         }
         break;
@@ -593,30 +593,30 @@ s32 func_8010A4F4(u8 *a) {
         H(a, 0x40) = 0xF;
         a[5] = 1;
         H(a, 0x50) = 0x400;
-        func_80072EFC(a);
-        g = D_800E7E80;
+        f_ApplyInteriorEntranceDoorMirroredYaw(a);
+        g = g_Tomba;
         g[0x2A] = a[0x2A];
         UH(g, 0x2E) = UH(a, 0x2E);
-        UH(g, 0x32) = UH(a, 0x84) + (UH(a, 0x32) + D_8010D2D4_6f55[a[3]].b) - UH(g, 0x84);
+        UH(g, 0x32) = UH(a, 0x84) + (UH(a, 0x32) + D_8010D2D4_TArray[a[3]].b) - UH(g, 0x84);
         UH(g, 0x36) = UH(a, 0x36);
         g[4] = 4;
         g[5] = 0x24;
         g[6] = 0;
-        D_800BF81F = 0;
+        g_TransitionDirection = 0;
         break;
     case 1:
         if (--H(a, 0x40) == -1) {
             a[5]++;
-            D_1F800137 = 0;
+            g_ScriptedInteractionMode = 0;
         }
         break;
     case 2:
-        if (func_80072F14(a) != 0) {
+        if (f_CloseInteriorEntranceDoor(a) != 0) {
             a[5]++;
         }
         break;
     case 3:
-        q = D_800BF808;
+        q = g_SceneState;
         if (q[7] == 0) {
             a[5] = 0;
             W(q, 0x48) = 0;
@@ -627,11 +627,11 @@ s32 func_8010A4F4(u8 *a) {
     return 0;
 }
 
-extern u8 D_1F800236;
+extern u8 g_GameplayPhase;
 #define H(p, o) (*(s16 *)((u8 *)(p) + (o)))
 void f_UpdateCourageTowerExitDoorSequence(u8 *a)
 {
-    u8 *t = D_800E7E80;
+    u8 *t = g_Tomba;
     switch (a[5]) {
     case 0:
         H(a, 0x40) = 0xF;
@@ -644,7 +644,7 @@ void f_UpdateCourageTowerExitDoorSequence(u8 *a)
         }
         break;
     case 2:
-        if (func_80072F14(a) != 0) {
+        if (f_CloseInteriorEntranceDoor(a) != 0) {
             a[0] = 1;
             a[5]++;
         }
@@ -652,26 +652,26 @@ void f_UpdateCourageTowerExitDoorSequence(u8 *a)
     case 3:
         if (a[0x29] != 0 && t[0x29] != 0 && t[0x17B] == 0) {
             a[5]++;
-            D_1F800137 = 2;
+            g_ScriptedInteractionMode = 2;
             if (a[0xBF] != 0) {
-                func_80074590(0x17, 0, 0xF);
+                f_PlaySoundEffect(0x17, 0, 0xF);
             }
         }
         break;
     case 4:
-        if (func_80072E60(a) != 0) {
+        if (f_OpenInteriorEntranceDoor(a) != 0) {
             a[5]++;
-            D_1F800236 = 1;
-            D_800BF808[0x31] = 1;
-            D_800BF808[7] = 2;
-            H(D_800BF808, 0x32) = 0x106;
+            g_GameplayPhase = 1;
+            g_SceneState[0x31] = 1;
+            g_SceneState[7] = 2;
+            H(g_SceneState, 0x32) = 0x106;
         }
         break;
     }
 }
 
-extern u8 D_800BF80F;
-extern u8 D_800BF80E;
+extern u8 g_InteriorTransitionGate;
+extern u8 g_TombaCutsceneControl;
 static inline s32 StepA(u8 *a)
 {
     u8 *s;
@@ -679,18 +679,18 @@ static inline s32 StepA(u8 *a)
     switch (a[5]) {
     case 0:
         a[5] = 1;
-        D_800BF80F = 2;
+        g_InteriorTransitionGate = 2;
         if (a[0xBF] != 0) {
-            func_80074590(0x17, 0, 0xF);
+            f_PlaySoundEffect(0x17, 0, 0xF);
         }
         return 0;
     case 1:
-        if (func_80072E60(a) != 0) {
+        if (f_OpenInteriorEntranceDoor(a) != 0) {
             a[5]++;
         }
         return 0;
     case 2:
-        s = D_800BF808;
+        s = g_SceneState;
         if (s[7] == 0) {
             a[5] = 0;
             *(s16 *)(a + 0x50) = 0;
@@ -710,8 +710,8 @@ static inline s32 StepB(u8 *a, u8 *g)
     case 0:
         a[5] = 1;
         *(s16 *)(a + 0x40) = 8;
-        func_8004ED94(0x51, 0x41);
-        func_80074590(0x19, 0, 0xF);
+        f_QueueResourceMessage(0x51, 0x41);
+        f_PlaySoundEffect(0x19, 0, 0xF);
         return 0;
     case 1:
         if (--*(s16 *)(a + 0x40) == -1) {
@@ -719,8 +719,8 @@ static inline s32 StepB(u8 *a, u8 *g)
             g[4] = 4;
             g[5] = 0x24;
             g[6] = 0;
-            D_800BF81F = 0;
-            D_1F800137 = 0;
+            g_TransitionDirection = 0;
+            g_ScriptedInteractionMode = 0;
         }
         return 0;
     case 2:
@@ -735,11 +735,11 @@ static inline s32 StepB(u8 *a, u8 *g)
 void f_UpdateCourageTowerLaughingCryingDoorSequence(u8 *a)
 {
     u8 *s;
-    u8 *g = D_800E7E80;
+    u8 *g = g_Tomba;
 
     switch (a[0x5E]) {
     case 0:
-        s = D_800BF808;
+        s = g_SceneState;
         if (*(s32 *)(s + 0x48) != 0) {
             if (*(s32 *)(s + 0x4C) == a[3]) {
                 a[0x5E] = 1;
@@ -748,11 +748,11 @@ void f_UpdateCourageTowerLaughingCryingDoorSequence(u8 *a)
         } else if (g[0x2A] == a[0x2A] && g[5] == 0) {
             {
                 s32 e = *(s16 *)(a + 0x66);
-                D_1F800137 = 2;
+                g_ScriptedInteractionMode = 2;
                 if (e == 0) {
-                    func_80040B48(0x57);
+                    f_StartEvent(0x57);
                 } else if (e == 1) {
-                    func_80040B48(0x56);
+                    f_StartEvent(0x56);
                 }
             }
             if (g[0x174] & 1) {
@@ -786,13 +786,13 @@ void f_UpdateCourageTowerLaughingCryingDoorSequence(u8 *a)
         }
         break;
     case 2:
-        if (D_800BF80E != 0) {
+        if (g_TombaCutsceneControl != 0) {
             if (*(s16 *)(a + 0x66) == 0) {
-                func_80074590(0x81, 0, 0);
-                func_8004ED94(0x50, 0x41);
+                f_PlaySoundEffect(0x81, 0, 0);
+                f_QueueResourceMessage(0x50, 0x41);
             } else {
-                func_80074590(0x80, 0, 0);
-                func_8004ED94(0x4F, 0x41);
+                f_PlaySoundEffect(0x80, 0, 0);
+                f_QueueResourceMessage(0x4F, 0x41);
             }
             a[0x5E]++;
         }
@@ -801,19 +801,19 @@ void f_UpdateCourageTowerLaughingCryingDoorSequence(u8 *a)
         if (StepA(a) != 0) {
             a[0x5E] = 0;
             if (*(s16 *)(a + 0x66) == 0) {
-                func_80040C00(0x57);
+                f_UpdateEvent(0x57);
             } else if (*(s16 *)(a + 0x66) == 1) {
-                func_80040C00(0x56);
+                f_UpdateEvent(0x56);
             }
         }
         break;
     case 4:
-        if (D_800BF80E != 0) {
+        if (g_TombaCutsceneControl != 0) {
             a[0x5E]++;
         }
         break;
     case 5:
-        if (StepB(a, D_800E7E80) != 0) {
+        if (StepB(a, g_Tomba) != 0) {
             a[0x5E] = 0;
         }
         break;
@@ -827,18 +827,18 @@ static inline s32 Step(u8 *a)
     switch (a[5]) {
     case 0:
         a[5] = 1;
-        D_800BF80F = 2;
+        g_InteriorTransitionGate = 2;
         if (a[0xBF] != 0) {
-            func_80074590(0x17, 0, 0xF);
+            f_PlaySoundEffect(0x17, 0, 0xF);
         }
         return 0;
     case 1:
-        if (func_80072E60(a) != 0) {
+        if (f_OpenInteriorEntranceDoor(a) != 0) {
             a[5]++;
         }
         return 0;
     case 2:
-        s = D_800BF808;
+        s = g_SceneState;
         if (s[7] == 0) {
             a[5] = 0;
             *(s16 *)(a + 0x56) = *(s16 *)(a + 0x5A);
@@ -858,16 +858,16 @@ void func_8010AC00(u8 *a)
 
     switch (a[0x5E]) {
     case 0:
-        s = D_800BF808;
+        s = g_SceneState;
         if (*(s32 *)(s + 0x48) != 0) {
             if (*(s32 *)(s + 0x4C) == a[3]) {
                 a[0x5E] = 1;
                 a[7] = 1;
             }
         } else if (a[0x29] != 0) {
-            g = D_800E7E80;
+            g = g_Tomba;
             if (g[0x29] != 0 && g[0x17B] == 0) {
-                D_1F800137 = 2;
+                g_ScriptedInteractionMode = 2;
                 a[0x5E] = 2;
             }
         }
@@ -888,18 +888,18 @@ void func_8010AC00(u8 *a)
 void func_8010ADC4(u8 *a)
 {
     u8 *s;
-    u8 *g = D_800E7E80;
+    u8 *g = g_Tomba;
 
     switch (a[0x5E]) {
     case 0:
-        s = D_800BF808;
+        s = g_SceneState;
         if (*(s32 *)(s + 0x48) != 0) {
             if (*(s32 *)(s + 0x4C) == a[3]) {
                 a[0x5E] = 1;
                 a[7] = 1;
             }
         } else if (g[0x2A] == a[0x2A] && g[5] == 0) {
-            D_1F800137 = 2;
+            g_ScriptedInteractionMode = 2;
             if (g[0x174] & 4) {
                 a[0x5E] = 2;
             } else {
@@ -932,18 +932,18 @@ static inline s32 Step2(u8 *a)
     switch (a[5]) {
     case 0:
         a[5] = 1;
-        D_800BF80F = 2;
+        g_InteriorTransitionGate = 2;
         if (a[0xBF] != 0) {
-            func_80074590(0x17, 0, 0xF);
+            f_PlaySoundEffect(0x17, 0, 0xF);
         }
         return 0;
     case 1:
-        if (func_80072E60(a) != 0) {
+        if (f_OpenInteriorEntranceDoor(a) != 0) {
             a[5]++;
         }
         return 0;
     case 2:
-        s = D_800BF808;
+        s = g_SceneState;
         if (s[7] == 0) {
             a[5] = 0;
             *(s16 *)(a + 0x50) = 0;
@@ -960,18 +960,18 @@ static inline s32 Step2(u8 *a)
 void func_8010B08C(u8 *a)
 {
     u8 *s;
-    u8 *g = D_800E7E80;
+    u8 *g = g_Tomba;
 
     switch (a[0x5E]) {
     case 0:
-        s = D_800BF808;
+        s = g_SceneState;
         if (*(s32 *)(s + 0x48) != 0) {
             if (*(s32 *)(s + 0x4C) == a[3]) {
                 a[0x5E] = 1;
                 a[7] = 1;
             }
         } else if (g[0x2A] == a[0x2A] && g[5] == 0) {
-            D_1F800137 = 2;
+            g_ScriptedInteractionMode = 2;
             a[0x5E] = 2;
         }
         break;
@@ -992,7 +992,7 @@ typedef struct { u16 x, y, z; u8 b6, b7; u16 w, h; } Ent0G;
 typedef struct { u8 m, k; } Pair0G;
 extern Pair0G D_8010D2AC[];
 extern Ent0G D_8010D2D4[];
-extern u8 D_800E7FF4;
+extern u8 g_Tomba_statusFlags;
 /* func_8010B91C, inlined */
 static inline void inl_8010B91C(u8 *a, s16 id)
 {
@@ -1002,7 +1002,7 @@ static inline void inl_8010B91C(u8 *a, s16 id)
     case 0:
         break;
     case 1:
-        if ((*(u8 **)(a + 0x14) = (u8 *)func_8007E038(id, 2)) != NULL) {
+        if ((*(u8 **)(a + 0x14) = (u8 *)f_SpawnMovementHintActor(id, 2)) != NULL) {
             *(s16 *)(a + 0xE) = 0x5A;
             a[7]++;
         }
@@ -1025,7 +1025,7 @@ void f_UpdateCourageTowerInteriorEntranceActor(u8 *a)
 
     switch (a[4]) {
     case 0:
-        if (func_80051B70(a, 0xC, D_8010D2AC[a[3]].m) != 0) {
+        if (f_InitializeSinglePartActorModel(a, 0xC, D_8010D2AC[a[3]].m) != 0) {
             break;
         }
         a[0xBF] = 1;
@@ -1053,7 +1053,7 @@ void f_UpdateCourageTowerInteriorEntranceActor(u8 *a)
         case 0:
             a[0] = 2;
             H(a, 0x50) = 0x400;
-            func_80072EFC(a);
+            f_ApplyInteriorEntranceDoorMirroredYaw(a);
             break;
         case 1:
             H(a, 0x66) = 1;
@@ -1202,7 +1202,7 @@ void f_UpdateCourageTowerInteriorEntranceActor(u8 *a)
             inl_8010B91C(a, 0x89);
             break;
         case 16:
-            if (D_800E7FF4 & 4) {
+            if (g_Tomba_statusFlags & 4) {
                 func_8010AC00(a);
                 inl_8010B91C(a, 0x8A);
             }
@@ -1220,15 +1220,15 @@ void f_UpdateCourageTowerInteriorEntranceActor(u8 *a)
             inl_8010B91C(a, 0x8B);
             break;
         }
-        if (func_8007778C(a) != 0) {
-            func_800517F8(a);
+        if (f_TestAndQueueActorForRender(a) != 0) {
+            f_UpdateActorUnscaledModelTransforms(a);
         }
         a[0x29] = 0;
         break;
     case 2:
         break;
     case 3:
-        func_8007A624(a);
+        f_DestroyActor(a);
         break;
     }
 }
@@ -1241,7 +1241,7 @@ s32 func_8010B91C(u8 *a, s16 id)
     case 0:
         break;
     case 1:
-        if ((*(u8 **)(a + 0x14) = (u8 *)func_8007E038(id, 2)) != NULL) {
+        if ((*(u8 **)(a + 0x14) = (u8 *)f_SpawnMovementHintActor(id, 2)) != NULL) {
             *(s16 *)(a + 0xE) = 0x5A;
             a[7]++;
         }
@@ -1283,8 +1283,8 @@ typedef struct {
     u8 padA[2];
     u8 *list[15];
 } Owner;
-extern Spawn *D_8010D588[];
-extern Pos D_800BF808_76d5;
+extern Spawn *g_CourageTowerPlacementTablesByScene[];
+extern Pos g_SceneState_Pos;
 typedef struct { u8 x, y, z; s8 t; } Spark;
 typedef struct { s16 a, b, c, d; } S8;
 typedef struct { s16 x, y, z, pad; } SV;
@@ -1297,19 +1297,19 @@ void f_SpawnCourageTowerActorsFromPlacementTable(Owner *a, s32 sel)
     Spawn *e;
     u8 *p;
     a->count = 0;
-    e = D_8010D588[sel];
+    e = g_CourageTowerPlacementTablesByScene[sel];
     while (e->kind != 0xFF) {
         if (sel == 0 || a->count < 15) {
             switch (e->mode) {
             case 0:
                 break;
             case 1:
-                D_800BF808_76d5.x = e->x;
-                D_800BF808_76d5.y = e->y;
-                D_800BF808_76d5.z = e->z;
+                g_SceneState_Pos.x = e->x;
+                g_SceneState_Pos.y = e->y;
+                g_SceneState_Pos.z = e->z;
                 break;
             }
-            p = func_80072DDC(a, e->kind, e->b1, e->b2);
+            p = f_AllocateActor(a, e->kind, e->b1, e->b2);
             if (p != 0) {
                 *(s32 *)(p + 0x2C) = e->x << 16;
                 *(s32 *)(p + 0x30) = e->y << 16;
@@ -1329,7 +1329,7 @@ void f_SpawnCourageTowerActorsFromPlacementTable(Owner *a, s32 sel)
     }
 }
 
-extern u8 D_800BF916;
+extern u8 g_EventMythicalTowerOfCourage;
 void f_UpdateCourageTowerSceneController(void *arg0) {
     u8 temp_v1;
 
@@ -1338,21 +1338,21 @@ void f_UpdateCourageTowerSceneController(void *arg0) {
     case 0:
         M2C_FIELD(arg0, u8 *, 4) = 1U;
         f_SpawnCourageTowerActorsFromPlacementTable(arg0, 0U);
-        func_8004D8D8(0xD, 0);
-        func_800752B4(0);
-        func_80075D24(0x1FFF);
+        f_SpawnPersistentPickupPlacementTable(0xD, 0);
+        f_ConfigureSoundEffectVoicePartitions(0);
+        f_SetCommonAudioMixTarget(0x1FFF);
         return;
     case 1:
-        if (func_80026AD0(arg0) != 0) {
+        if (f_UpdateInteriorSceneHandoff(arg0) != 0) {
             f_SpawnCourageTowerActorsFromPlacementTable(arg0, M2C_FIELD(arg0, u8 *, 3));
         }
-        if (D_800BF916 != 0xFF) {
-            func_80040C00(0x62);
+        if (g_EventMythicalTowerOfCourage != 0xFF) {
+            f_UpdateEvent(0x62);
         }
-        func_80026A68(arg0);
+        f_PruneRetiredInteriorSceneChildren(arg0);
         return;
     case 3:
-        func_8007ADD0(arg0);
+        f_RetireSceneController(arg0);
         /* fallthrough */
     case 2:
         return;
@@ -1437,12 +1437,12 @@ typedef struct {
 #define T2_stsz1(r0) __asm__ volatile("swc2 $17, 0( %0 )" : : "r"(r0) : "memory")
 #define T2_stsz2(r0) __asm__ volatile("swc2 $18, 0( %0 )" : : "r"(r0) : "memory")
 #define T2_stsz3(r0) __asm__ volatile("swc2 $19, 0( %0 )" : : "r"(r0) : "memory")
-extern void *D_800BF544;
+extern void *g_UiPrimitiveCursor;
 u32 *func_8010BC40(u32 *f, u32 *ot, s32 n)
 {
     s32 sz[6];
     s32 *otz = (s32 *)0x1F800004;
-    T2PolyGT3 *p = D_800BF544;
+    T2PolyGT3 *p = g_UiPrimitiveCursor;
     s32 *flg = (s32 *)0x1F800000;
     u32 c;
     u32 mode;
@@ -1533,7 +1533,7 @@ u32 *func_8010BC40(u32 *f, u32 *ot, s32 n)
         }
         f += 9;
     }
-    D_800BF544 = p;
+    g_UiPrimitiveCursor = p;
     return f;
 }
 
@@ -1541,7 +1541,7 @@ u32 *func_8010BF28(u32 *f, u32 *ot, s32 n)
 {
     s32 sz[8];
     s32 *otz = (s32 *)0x1F800004;
-    T2PolyGT4 *p = D_800BF544;
+    T2PolyGT4 *p = g_UiPrimitiveCursor;
     s32 *flg = (s32 *)0x1F800000;
     u32 c;
     u32 w;
@@ -1649,14 +1649,14 @@ u32 *func_8010BF28(u32 *f, u32 *ot, s32 n)
         }
         f += 11;
     }
-    D_800BF544 = p;
+    g_UiPrimitiveCursor = p;
     return f;
 }
 
 #define gte_SetRotMatrix(r0) __asm__ volatile("lw	$12, 0( %0 );" "lw	$13, 4( %0 );" "ctc2	$12, $0;" "ctc2	$13, $1;" "lw	$12, 8( %0 );" "lw	$13, 12( %0 );" "lw	$14, 16( %0 );" "ctc2	$12, $2;" "ctc2	$13, $3;" "ctc2	$14, $4" : : "r"(r0) : "$12", "$13", "$14")
 #define gte_SetTransMatrix(r0) __asm__ volatile("lw	$12, 20( %0 );" "lw	$13, 24( %0 );" "ctc2	$12, $5;" "lw	$14, 28( %0 );" "ctc2	$13, $6;" "ctc2	$14, $7" : : "r"(r0) : "$12", "$13", "$14")
-extern u8 D_1F8000F8[];
-extern void *D_800ED8C8;
+extern u8 g_ViewMatrix[];
+extern void *g_RenderOrderingTables;
 typedef struct {
     u8 pad0[6];
     u8 count;
@@ -1677,10 +1677,10 @@ void func_8010C2A4(PartList *a)
         return;
     }
     end = &a->list[a->count];
-    ot = D_800ED8C8;
+    ot = g_RenderOrderingTables;
     tbl = a->tbl;
-    gte_SetRotMatrix(D_1F8000F8);
-    gte_SetTransMatrix(D_1F8000F8);
+    gte_SetRotMatrix(g_ViewMatrix);
+    gte_SetTransMatrix(g_ViewMatrix);
     for (; p < end; p++) {
         e = &tbl[*p];
         v = *e;
@@ -1713,12 +1713,12 @@ void func_8010C2A4(PartList *a)
 #define T2_stsz1(r0) __asm__ volatile("swc2 $17, 0( %0 )" : : "r"(r0) : "memory")
 #define T2_stsz2(r0) __asm__ volatile("swc2 $18, 0( %0 )" : : "r"(r0) : "memory")
 #define T2_stsz3(r0) __asm__ volatile("swc2 $19, 0( %0 )" : : "r"(r0) : "memory")
-extern void *D_800BF544;
+extern void *g_UiPrimitiveCursor;
 u32 *func_8010C3A4(u32 *f, u32 *ot, s32 n)
 {
     s32 sz[3];
     s32 *otz = (s32 *)0x1F800004;
-    T2PolyGT3 *p = D_800BF544;
+    T2PolyGT3 *p = g_UiPrimitiveCursor;
     s32 *flg = (s32 *)0x1F800000;
     u32 c;
     u32 mode;
@@ -1802,7 +1802,7 @@ u32 *func_8010C3A4(u32 *f, u32 *ot, s32 n)
         }
         f += 9;
     }
-    D_800BF544 = p;
+    g_UiPrimitiveCursor = p;
     return f;
 }
 
@@ -1841,12 +1841,12 @@ u32 *func_8010C3A4(u32 *f, u32 *ot, s32 n)
 #define T2_stsz1(r0) __asm__ volatile("swc2 $17, 0( %0 )" : : "r"(r0) : "memory")
 #define T2_stsz2(r0) __asm__ volatile("swc2 $18, 0( %0 )" : : "r"(r0) : "memory")
 #define T2_stsz3(r0) __asm__ volatile("swc2 $19, 0( %0 )" : : "r"(r0) : "memory")
-extern void *D_800BF544;
+extern void *g_UiPrimitiveCursor;
 u32 *func_8010C664(u32 *f, u32 *ot, s32 n)
 {
     s32 sz[4];
     s32 *otz = (s32 *)0x1F800004;
-    T2PolyGT4 *p = D_800BF544;
+    T2PolyGT4 *p = g_UiPrimitiveCursor;
     s32 *flg = (s32 *)0x1F800000;
     u32 c;
     u32 mode;
@@ -1947,7 +1947,7 @@ u32 *func_8010C664(u32 *f, u32 *ot, s32 n)
         }
         f += 11;
     }
-    D_800BF544 = p;
+    g_UiPrimitiveCursor = p;
     return f;
 }
 
@@ -1974,13 +1974,13 @@ typedef struct {
     s16 rx;
     u16 ry;
 } T2CamD0;
-extern T2CamD0 D_1F8000D0;
+extern T2CamD0 g_Camera;
 extern s32 D_800A3F90;
 extern s32 D_800A3F94;
 void func_8010C9FC(u8 *a)
 {
     T2SVec v0, v1, v2;
-    T2CamD0 *c = &D_1F8000D0;
+    T2CamD0 *c = &g_Camera;
     s32 ang, r, dx, dz;
     u16 t;
 
@@ -1989,14 +1989,14 @@ void func_8010C9FC(u8 *a)
     ang = (-(s16)t - D_800A3F94) & 0xFFF;
     v0.vx = c->x;
     v0.vy = c->y;
-    v1.vx = v0.vx + ((func_80083E80(ang) * D_800A3F90) >> 12);
-    v1.vy = v0.vy + ((func_80083F50(ang) * D_800A3F90) >> 12);
+    v1.vx = v0.vx + ((rsin(ang) * D_800A3F90) >> 12);
+    v1.vy = v0.vy + ((rcos(ang) * D_800A3F90) >> 12);
     ang = (D_800A3F94 - (s16)c->ry) & 0xFFF;
-    v2.vx = v0.vx + ((func_80083E80(ang) * D_800A3F90) >> 12);
-    v2.vy = v0.vy + ((func_80083F50(ang) * D_800A3F90) >> 12);
-    r = abs(func_80083E80(c->rx));
-    dx = (func_80083E80(-(s16)c->ry) * r) >> 12;
-    dz = (func_80083F50(-(s16)c->ry) * r) >> 12;
+    v2.vx = v0.vx + ((rsin(ang) * D_800A3F90) >> 12);
+    v2.vy = v0.vy + ((rcos(ang) * D_800A3F90) >> 12);
+    r = abs(rsin(c->rx));
+    dx = (rsin(-(s16)c->ry) * r) >> 12;
+    dz = (rcos(-(s16)c->ry) * r) >> 12;
     dx = (dx * D_800A3F90 * 5) >> 16;
     dz = (dz * D_800A3F90 * 5) >> 16;
     v1.vx -= dx;
@@ -2018,7 +2018,7 @@ void func_8010C9FC(u8 *a)
 typedef struct {
     s16 vx, vy;
 } T2Pt16;
-extern s32 D_800ECF58[];
+extern s32 g_FileTable[];
 typedef struct { u8 pad0[0x10]; s16 list[1]; } TriGrid;
 #define TRI_ROW(L, R, N)                                                 \
     {                                                                    \
@@ -2034,7 +2034,7 @@ typedef struct { u8 pad0[0x10]; s16 list[1]; } TriGrid;
             if (x < 0) {                                                 \
                 x = 0;                                                   \
             }                                                            \
-            cell = (s16 *)D_800ECF58[8];                                 \
+            cell = (s16 *)g_FileTable[8];                                 \
             cell += 2;                                                   \
             cell += x * *(s16 *)(g + 0xA) + y;                           \
             while (x <= xe) {                                            \
@@ -2127,10 +2127,10 @@ void func_8010CCDC(u8 *g, T2Pt16 *p0, T2Pt16 *p1, T2Pt16 *p2)
     }
 }
 
-extern u16 *D_800ECF78;
+extern u16 *g_FileTableEntry8;
 void func_8010D21C(u8 *a)
 {
-    u16 *p = D_800ECF78;
+    u16 *p = g_FileTableEntry8;
     u16 t;
 
     *(u16 **)(a + 0xC) = p;
@@ -2141,15 +2141,15 @@ void func_8010D21C(u8 *a)
 }
 
 extern u16 D_8010D5C0[][2];
-extern s32 D_1F80021C;
+extern s32 g_AreaVoiceDiscBaseSector;
 void f_PlayCourageTowerStreamedAudioSegment(s16 a, s16 b)
 {
     s32 base;
     u16 *t;
     if (a == 0) {
         t = D_8010D5C0[0];
-        base = D_1F80021C;
+        base = g_AreaVoiceDiscBaseSector;
         base += t[b * 2] * 32;
-        func_8001D2A8(3, base, base + (t[b * 2 + 1] + 1) * 32, 0);
+        f_StartStreamedAudioRange(3, base, base + (t[b * 2 + 1] + 1) * 32, 0);
     }
 }

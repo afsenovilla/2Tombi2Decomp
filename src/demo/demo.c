@@ -4,17 +4,17 @@
 
 typedef struct { u8 pad[0x48]; u16 a48, a4A, a4C, a4E; u16 a50; u8 pad2[0x16]; u8 b68; u8 b69, b6A; u8 b6B; u8 b6C, b6D, b6E; } DSt;
 typedef struct { s16 x, y, w, h; } DRect;
-extern DSt *D_1F800138_67bf;
-extern u8 D_800BE0E4;
-extern u16 D_800E7E68;
-extern u16 D_800ECF54[];
-extern u8 D_1F80019A;
+extern DSt *g_CurrentCooperativeWorker_DStPtr;
+extern u8 g_StreamedAudioStatusFlags;
+extern u16 g_ButtonsPressedThisFrame;
+extern u16 g_ButtonsHeld[];
+extern u8 g_DemoInputPlaybackActive;
 extern u8 D_1F80019D;
 extern u8 D_80108F9C[];
 extern u8 D_80044F58[];
-extern u8 D_800BF84A;
-extern u8 D_1F800134;
-extern u8 D_800BF808[];
+extern u8 g_StartMenuTransitionState;
+extern u8 g_RestoreSavedPositionOnAreaEntry;
+extern u8 g_SceneState[];
 extern u16 D_1F800198;
 void func_80106690(void);
 
@@ -29,137 +29,137 @@ void func_801062E4(void)
     r.y = 0;
     r.w = 0x140;
     r.h = 0x200;
-    func_800810F0(&r, 0, 0, 0);
-    p = D_1F800138_67bf;
-    D_800BE0E4 = 0;
-    D_800E7E68 = 0;
-    D_800ECF54[0] = 0;
-    D_800ECF54[1] = 0;
-    D_1F80019A = 0;
+    ClearImage(&r, 0, 0, 0);
+    p = g_CurrentCooperativeWorker_DStPtr;
+    g_StreamedAudioStatusFlags = 0;
+    g_ButtonsPressedThisFrame = 0;
+    g_ButtonsHeld[0] = 0;
+    g_ButtonsHeld[1] = 0;
+    g_DemoInputPlaybackActive = 0;
     D_1F80019D = 0;
     p->a48 = 0;
     p->b6E = 0;
-    func_8005082C(0, 0, 0);
+    f_SetDoubleBufferedClearColor(0, 0, 0);
     while (1) {
-        switch (D_1F800138_67bf->a48) {
+        switch (g_CurrentCooperativeWorker_DStPtr->a48) {
         case 0:
-            { DSt *p0 = D_1F800138_67bf;
+            { DSt *p0 = g_CurrentCooperativeWorker_DStPtr;
             p0->b68 = 0;
             p0->a48++; }
-            D_1F800138_67bf->a4A = 0;
-            func_80045080(D_80108F9C, 2);
-            func_80044BD4(D_80044F58, 2, 0, 0);
-            func_8007982C();
-            func_80075240();
-            func_8001CF00(1);
+            g_CurrentCooperativeWorker_DStPtr->a4A = 0;
+            f_LoadIndexedDiscResource(D_80108F9C, 2);
+            f_StartCooperativeWorker(D_80044F58, 2, 0, 0);
+            f_NewGameSetDefaultValues();
+            f_ResetAudioMixerState();
+            f_SetCdAudioMixEnabled(1);
         case 1:
             if (func_80106F80(0) != 0) {
-                DSt *pa = D_1F800138_67bf;
+                DSt *pa = g_CurrentCooperativeWorker_DStPtr;
                 pa->a4A = 0;
                 pa->a48++;
-            } else if (D_800E7E68 != 0) {
+            } else if (g_ButtonsPressedThisFrame != 0) {
                 D_1F80019D = 1;
             }
             break;
         case 2:
             { s32 r2 = func_8010696C();
             if (r2 == 1) {
-                DSt *p1 = D_1F800138_67bf;
+                DSt *p1 = g_CurrentCooperativeWorker_DStPtr;
                 p1->a48 = 7;
                 p1->a4A = 0;
                 p1->a4C = 0;
             } else if (r2 == 2) {
-                DSt *p2 = D_1F800138_67bf;
+                DSt *p2 = g_CurrentCooperativeWorker_DStPtr;
                 if (p2->b68 == 0) {
                     p2->a48 = 3;
                     p2->b68 = 2;
                 } else {
                     DSt *q2;
                     p2->b68 = 0;
-                    q2 = D_1F800138_67bf;
+                    q2 = g_CurrentCooperativeWorker_DStPtr;
                     p2->a48 = 4;
                     q2->a50 = 0;
                     q2->b6B = 0;
-                    D_800BF84A = 0;
-                    func_8001CF2C();
+                    g_StartMenuTransitionState = 0;
+                    f_StopVoicePlayback();
                 }
-                D_1F800138_67bf->a4A = 0;
+                g_CurrentCooperativeWorker_DStPtr->a4A = 0;
             }
             }
-            func_80075A80();
+            f_UpdateAudioSystem();
             break;
         case 3:
             { s32 r3 = func_80106AC4();
             if (r3 == 1) {
-                DSt *p1 = D_1F800138_67bf;
+                DSt *p1 = g_CurrentCooperativeWorker_DStPtr;
                 p1->a48 = 7;
                 p1->a4A = 0;
                 p1->a4C = 0;
             } else if (r3 == 2) {
-                DSt *p2 = D_1F800138_67bf;
+                DSt *p2 = g_CurrentCooperativeWorker_DStPtr;
                 if (p2->b68 == 2) {
                     p2->a48 = 5;
                     p2->b68 = 0;
-                    D_1F800134 = 0;
+                    g_RestoreSavedPositionOnAreaEntry = 0;
                 } else {
                     DSt *q2;
                     p2->b68 = 0;
-                    q2 = D_1F800138_67bf;
+                    q2 = g_CurrentCooperativeWorker_DStPtr;
                     p2->a48 = 6;
                     q2->b6B = 0;
-                    D_1F800138_67bf->a50 = 0;
-                    D_800BF808[0] = 0;
-                    func_800750D8(0xC, 1);
+                    g_CurrentCooperativeWorker_DStPtr->a50 = 0;
+                    g_SceneState[0] = 0;
+                    f_ControlStreamedAudioTrack(0xC, 1);
                 }
             } else if (r3 == 3) {
-                DSt *p3 = D_1F800138_67bf;
+                DSt *p3 = g_CurrentCooperativeWorker_DStPtr;
                 p3->a48 = 2;
                 p3->b68 = 0;
             }
             }
-            func_80075A80();
+            f_UpdateAudioSystem();
             break;
         case 4: {
             DSt *p4;
-            func_8007BF20(0, 0);
-            p4 = D_1F800138_67bf;
+            f_UpdateStartMenuTransition(0, 0);
+            p4 = g_CurrentCooperativeWorker_DStPtr;
             if (p4->b6B == 1) {
                 p4->a48 = 2;
                 p4->b68 = 1;
-                func_8001CF2C();
+                f_StopVoicePlayback();
             } else if (p4->b6B == 2) {
                 p4->a48 = 2;
                 p4->b68 = 0;
-                func_8001CF2C();
+                f_StopVoicePlayback();
             } else if (p4->b6B == 7) {
                 p4->a48 = 5;
-                D_1F800134 = 1;
-                func_8001CF2C();
+                g_RestoreSavedPositionOnAreaEntry = 1;
+                f_StopVoicePlayback();
             }
-            func_80075A80();
+            f_UpdateAudioSystem();
             break;
         }
         case 5:
-            func_80052078(2);
+            f_RestartCurrentWorkerForGameplayOverlay(2);
             break;
         case 6: {
             DSt *p6;
-            func_8007B45C();
-            if (D_1F800138_67bf->a50 == 3) {
+            f_UpdateOptionsMenu();
+            if (g_CurrentCooperativeWorker_DStPtr->a50 == 3) {
                 func_80106824(1, 1);
                 ((void (*)())func_80106690)(1);
             }
-            p6 = D_1F800138_67bf;
+            p6 = g_CurrentCooperativeWorker_DStPtr;
             if (p6->b6B == 1) {
                 p6->a48 = 3;
                 p6->b68 = 3;
-                func_8001CF2C();
+                f_StopVoicePlayback();
             } else if ((k = p6->b6B) == 2) {
                 p6->a48 = 3;
                 p6->b68 = k;
-                func_8001CF2C();
+                f_StopVoicePlayback();
             }
-            func_80075A80();
+            f_UpdateAudioSystem();
             break;
         }
         case 7:
@@ -167,20 +167,20 @@ void func_801062E4(void)
             break;
         }
         D_1F800198++;
-        func_80051F80(1);
+        f_YieldCurrentCooperativeWorker(1);
     }
 }
 
 typedef struct { u32 tag; u8 r, g, b, code; s16 x, y; u8 u, v; u16 clut; s16 w, h; } DSprt;
-extern u8 *D_800BF544;
-extern u32 *D_800ED8C8;
+extern u8 *g_UiPrimitiveCursor;
+extern u32 *g_RenderOrderingTables;
 void func_80106690(void)
 {
     DSprt *s;
     u32 *m;
 
-    s = (DSprt *)D_800BF544;
-    D_800BF544 = (u8 *)(s + 1);
+    s = (DSprt *)g_UiPrimitiveCursor;
+    g_UiPrimitiveCursor = (u8 *)(s + 1);
     s->code = 0x65;
     s->x = 0;
     s->y = -8;
@@ -190,19 +190,19 @@ void func_80106690(void)
     s->h = 0xF0;
     s->clut = 0x7FE8;
     do {
-        s->tag = D_800ED8C8[0x7FF] | 0x04000000;
-        D_800ED8C8[0x7FF] = (u32)s;
+        s->tag = g_RenderOrderingTables[0x7FF] | 0x04000000;
+        g_RenderOrderingTables[0x7FF] = (u32)s;
     } while (0);
-    m = (u32 *)D_800BF544;
-    D_800BF544 = (u8 *)(m + 3);
-    func_80083DE0(m, 0, 0, 0x9A, 0);
+    m = (u32 *)g_UiPrimitiveCursor;
+    g_UiPrimitiveCursor = (u8 *)(m + 3);
+    SetDrawMode(m, 0, 0, 0x9A, 0);
     do {
-        u32 *ot = D_800ED8C8;
+        u32 *ot = g_RenderOrderingTables;
         *m = ot[0x7FF] | 0x02000000;
         ot[0x7FF] = (u32)m;
     } while (0);
-    s = (DSprt *)D_800BF544;
-    D_800BF544 = (u8 *)(s + 1);
+    s = (DSprt *)g_UiPrimitiveCursor;
+    g_UiPrimitiveCursor = (u8 *)(s + 1);
     s->code = 0x65;
     s->x = 0x100;
     s->y = -8;
@@ -212,14 +212,14 @@ void func_80106690(void)
     s->h = 0xF0;
     s->clut = 0x7FE8;
     do {
-        s->tag = D_800ED8C8[0x7FF] | 0x04000000;
-        D_800ED8C8[0x7FF] = (u32)s;
+        s->tag = g_RenderOrderingTables[0x7FF] | 0x04000000;
+        g_RenderOrderingTables[0x7FF] = (u32)s;
     } while (0);
-    m = (u32 *)D_800BF544;
-    D_800BF544 = (u8 *)(m + 3);
-    func_80083DE0(m, 0, 0, 0x9C, 0);
+    m = (u32 *)g_UiPrimitiveCursor;
+    g_UiPrimitiveCursor = (u8 *)(m + 3);
+    SetDrawMode(m, 0, 0, 0x9C, 0);
     do {
-        u32 *ot = D_800ED8C8;
+        u32 *ot = g_RenderOrderingTables;
         *m = ot[0x7FF] | 0x02000000;
         ot[0x7FF] = (u32)m;
     } while (0);
@@ -229,7 +229,7 @@ typedef struct { u8 b0; u8 b1; s16 h2; } DAttr;
 typedef struct { s16 x; s16 y; s16 z; s16 w; } DPos;
 extern s16 D_80107704[][2];
 extern void *D_80017334[];
-extern void *D_800ECF58;
+extern void *g_FileTable;
 void func_80106824(s32 a, s32 b)
 {
     DAttr q;
@@ -251,8 +251,8 @@ void func_80106824(s32 a, s32 b)
     } else {
         f1 = 0;
     }
-    t = D_800ECF58;
-    func_8007E998(D_80107704[a][b], 0xB0, 4);
+    t = g_FileTable;
+    f_DrawMenuSelectionCursor(D_80107704[a][b], 0xB0, 4);
     q.b1 = 4;
     q.b0 = f0;
     q.h2 = 0;
@@ -260,7 +260,7 @@ void func_80106824(s32 a, s32 b)
     pos.y = 0xB4;
     pos.z = 0;
     pos.w = 0;
-    func_8007E1B8(&pos, D_80017334[i0], t, &q);
+    f_DrawPackedUiQuadFrame(&pos, D_80017334[i0], t, &q);
     q.b1 = 4;
     pos.x = 0xE6;
     q.b0 = f1;
@@ -268,55 +268,55 @@ void func_80106824(s32 a, s32 b)
     pos.y = 0xB4;
     pos.z = 0;
     pos.w = 0;
-    func_8007E1B8(&pos, D_80017334[i1], t, &q);
+    f_DrawPackedUiQuadFrame(&pos, D_80017334[i1], t, &q);
 }
 
-extern u8 *D_1F800138;
+extern u8 *g_CurrentCooperativeWorker_s8Array;
 s32 func_8010696C(void)
 {
     u8 *p;
     u16 b;
     u16 st; s32 one;
 
-    st = *(u16 *)(D_1F800138 + 0x4A);
+    st = *(u16 *)(g_CurrentCooperativeWorker_s8Array + 0x4A);
     do {
         do {
             one = 1;
         } while (0);
     } while (0);
     if (st == 0) {
-        *(s16 *)(D_1F800138 + 0x4A) = one;
-        *(s16 *)(D_1F800138 + 0x5A) = 450;
+        *(s16 *)(g_CurrentCooperativeWorker_s8Array + 0x4A) = one;
+        *(s16 *)(g_CurrentCooperativeWorker_s8Array + 0x5A) = 450;
     } else if (st != one) {
         return 0;
     }
     {
         ((void (*)())func_80106690)(0);
-        if (D_1F800138[0x68] == 0) {
+        if (g_CurrentCooperativeWorker_s8Array[0x68] == 0) {
             func_80106824(0, 0);
         } else {
             func_80106824(0, 1);
         }
-        p = D_1F800138;
+        p = g_CurrentCooperativeWorker_s8Array;
         if (--*(s16 *)(p + 0x5A) == 0) {
             return 1;
         }
-        b = D_800E7E68;
+        b = g_ButtonsPressedThisFrame;
         if (b & 0x20) {
             if (p[0x68] != 1) {
-                func_80074590(0x15, 0, 0);
+                f_PlaySoundEffect(0x15, 0, 0);
             }
-            D_1F800138[0x68] = 1;
-            *(s16 *)(D_1F800138 + 0x4A) = 0;
+            g_CurrentCooperativeWorker_s8Array[0x68] = 1;
+            *(s16 *)(g_CurrentCooperativeWorker_s8Array + 0x4A) = 0;
         } else if (b & 0x80) {
             if (p[0x68] != 0) {
-                func_80074590(0x15, 0, 0);
+                f_PlaySoundEffect(0x15, 0, 0);
             }
-            D_1F800138[0x68] = 0;
-            *(s16 *)(D_1F800138 + 0x4A) = 0;
+            g_CurrentCooperativeWorker_s8Array[0x68] = 0;
+            *(s16 *)(g_CurrentCooperativeWorker_s8Array + 0x4A) = 0;
         } else {
             if (b & 0x4008) {
-                func_80074590(0x11, 0, 0);
+                f_PlaySoundEffect(0x11, 0, 0);
                 return 2;
             }
             return 0;
@@ -333,51 +333,51 @@ s32 func_80106AC4(void)
     u16 st; s32 one;
     s32 k;
 
-    st = *(u16 *)(D_1F800138 + 0x4A);
+    st = *(u16 *)(g_CurrentCooperativeWorker_s8Array + 0x4A);
     do {
         do {
             one = 1;
         } while (0);
     } while (0);
     if (st == 0) {
-        *(s16 *)(D_1F800138 + 0x4A) = one;
-        *(s16 *)(D_1F800138 + 0x5A) = 450;
+        *(s16 *)(g_CurrentCooperativeWorker_s8Array + 0x4A) = one;
+        *(s16 *)(g_CurrentCooperativeWorker_s8Array + 0x5A) = 450;
     } else if (st != one) {
         return 0;
     }
     {
         ((void (*)())func_80106690)(0);
-        if (D_1F800138[0x68] == 2) {
+        if (g_CurrentCooperativeWorker_s8Array[0x68] == 2) {
             func_80106824(1, 0);
         } else {
             func_80106824(1, 1);
         }
-        p = D_1F800138;
+        p = g_CurrentCooperativeWorker_s8Array;
         if (--*(s16 *)(p + 0x5A) == 0) {
             return 1;
         }
-        b = D_800E7E68;
+        b = g_ButtonsPressedThisFrame;
         if (b & 0x20) {
             k = 3;
             if (p[0x68] != k) {
-                func_80074590(0x15, 0, 0);
+                f_PlaySoundEffect(0x15, 0, 0);
             }
-            D_1F800138[0x68] = k;
-            *(s16 *)(D_1F800138 + 0x4A) = 0;
+            g_CurrentCooperativeWorker_s8Array[0x68] = k;
+            *(s16 *)(g_CurrentCooperativeWorker_s8Array + 0x4A) = 0;
         } else if (b & 0x80) {
             k = 2;
             if (p[0x68] != k) {
-                func_80074590(0x15, 0, 0);
+                f_PlaySoundEffect(0x15, 0, 0);
             }
-            D_1F800138[0x68] = k;
-            *(s16 *)(D_1F800138 + 0x4A) = 0;
+            g_CurrentCooperativeWorker_s8Array[0x68] = k;
+            *(s16 *)(g_CurrentCooperativeWorker_s8Array + 0x4A) = 0;
         } else {
             if (b & 0x4008) {
-                func_80074590(0x11, 0, 0);
+                f_PlaySoundEffect(0x11, 0, 0);
                 return 2;
             }
             if (b & 0x2000) {
-                func_80074590(0x14, -9, 0);
+                f_PlaySoundEffect(0x14, -9, 0);
                 return 3;
             }
             return 0;
@@ -386,9 +386,9 @@ s32 func_80106AC4(void)
     }
 }
 
-#define G ((u8 *)&D_800BF870)
-#define W(o) (*(u16 *)(D_1F800138 + (o)))
-extern u16 D_1F80017C;
+#define G ((u8 *)&g_GameState)
+#define W(o) (*(u16 *)(g_CurrentCooperativeWorker_s8Array + (o)))
+extern u16 g_FrameCounter;
 extern u8 D_8010770C[];
 extern u8 D_800452C0[];
 extern u8 D_8010624C[];
@@ -397,45 +397,45 @@ void func_80106C24(void)
     u8 *p;
     s32 one;
 
-    p = D_1F800138;
+    p = g_CurrentCooperativeWorker_s8Array;
     one = 1;
     switch (*(u16 *)(p + 0x4A)) {
     case 0:
         *(u16 *)(p + 0x4A) = one;
         *(u16 *)(p + 0x5A) = 0x384;
         func_8007A8E0();
-        G[0] = D_8010770C[D_1F800138[0x6E] << 2];
+        G[0] = D_8010770C[g_CurrentCooperativeWorker_s8Array[0x6E] << 2];
         G[0x2C] = 4;
-        func_80044BD4(D_800452C0, G[0], 1, 2);
-        func_8007B18C();
-        func_800796DC();
+        f_StartCooperativeWorker(D_800452C0, G[0], 1, 2);
+        f_ResetResidentRuntimeSystems();
+        f_ResetAreaTransientState();
         func_800263E8();
         func_80072A78();
-        func_80075240();
-        func_800783DC();
-        func_80078610();
-        func_80079464(D_1F800138[0x6E]);
-        D_1F80019A = one;
-        if (++D_1F800138[0x6E] >= 3) {
-            D_1F800138[0x6E] = 0;
+        f_ResetAudioMixerState();
+        f_InitializeTombaAreaEntryState();
+        f_InitializeAreaCameraState();
+        f_InitializeDemoInputPlayback(g_CurrentCooperativeWorker_s8Array[0x6E]);
+        g_DemoInputPlaybackActive = one;
+        if (++g_CurrentCooperativeWorker_s8Array[0x6E] >= 3) {
+            g_CurrentCooperativeWorker_s8Array[0x6E] = 0;
         }
         break;
     case 1:
-        if (D_1F80017C & 0x10) {
-            func_80079374(0x100, 0x20, 0, D_8010624C, 0);
+        if (g_FrameCounter & 0x10) {
+            f_DrawTallMenuText(0x100, 0x20, 0, D_8010624C, 0);
         }
         if (G[0] == 3) {
             func_80106EE4();
         } else {
             func_80106E28();
         }
-        if (--*(s16 *)(D_1F800138 + 0x5A) == 0 || (s16)func_800524B4(0) != 0) {
+        if (--*(s16 *)(g_CurrentCooperativeWorker_s8Array + 0x5A) == 0 || (s16)f_ReadControllerButtons(0) != 0) {
             W(0x4A)++;
         }
         break;
     case 2:
-        func_80074BC4();
-        D_1F80019A = 0;
+        f_StopAllAudioPlayback();
+        g_DemoInputPlaybackActive = 0;
         W(0x48) = 0;
         break;
     }
@@ -444,17 +444,17 @@ void func_80106C24(void)
 extern u8 D_1F800136;
 void func_80106E28(void)
 {
-    D_1F80017C++;
+    g_FrameCounter++;
     if (D_1F800136 == 0) {
         func_80059D28();
         func_80069B28();
         func_80026368();
         func_8007A904();
-        func_80025588();
-        func_8004FE84();
+        f_UpdateGameplayHudAndEventNotifications();
+        f_UpdatePopupManager();
         func_80026C88();
         func_80022A80();
-        func_8006EC44();
+        f_UpdateCameraController();
         func_80050DE4();
         func_8001CAC0();
     }
@@ -462,26 +462,26 @@ void func_80106E28(void)
         func_8003F9A8();
     }
     func_80077D8C();
-    func_80075A80();
+    f_UpdateAudioSystem();
 }
 
 void func_80106EE4(void)
 {
-    D_1F80017C++;
+    g_FrameCounter++;
     if (D_1F800136 == 0) {
         func_80026368();
         func_8007A904();
         func_80059D28();
-        func_80025588();
-        func_8004FE84();
-        func_8006EC44();
+        f_UpdateGameplayHudAndEventNotifications();
+        f_UpdatePopupManager();
+        f_UpdateCameraController();
         func_80050DE4();
     }
     if (D_1F800136 < 2) {
         func_8010B328();
     }
     func_80077D8C();
-    func_80075A80();
+    f_UpdateAudioSystem();
 }
 
 typedef struct {
@@ -503,7 +503,7 @@ typedef struct {
     u32 unk8;
 } MovieDef;
 extern MovieDef D_80107718[];
-extern DecEnv D_1F800000;
+extern DecEnv g_ScratchMatrix0;
 extern u8 D_1F800135;
 extern u8 D_1F80019C;
 extern s32 D_1F800034;
@@ -523,67 +523,67 @@ s32 func_80106F80(s32 idx)
     u8 *p_f;
 
     if (D_1F80019D != 0) {
-        *(s16 *)(D_1F800138 + 0x4A) = 7;
+        *(s16 *)(g_CurrentCooperativeWorker_s8Array + 0x4A) = 7;
     }
-    switch (*(u16 *)(D_1F800138 + 0x4A)) {
+    switch (*(u16 *)(g_CurrentCooperativeWorker_s8Array + 0x4A)) {
     case 0:
-        p = D_1F800138;
+        p = g_CurrentCooperativeWorker_s8Array;
         p[0x69] = idx;
         c = 0x80;
         (MEMBER_AT(s16, p, 0x4A))++;
         do {
-        } while (func_80089BAC(0xE, &c, 0) == 0);
+        } while (CdControl(0xE, &c, 0) == 0);
         break;
     case 1:
     case 2:
     case 3:
-        (*(s16 *)(D_1F800138 + 0x4A))++;
+        (*(s16 *)(g_CurrentCooperativeWorker_s8Array + 0x4A))++;
         break;
     case 4:
-        func_8008B8F0(buf, D_80107718[idx].unk0);
-        p_f = D_1F800138;
+        CdSearchFile(buf, D_80107718[idx].unk0);
+        p_f = g_CurrentCooperativeWorker_s8Array;
         t = *(u16 *)(p_f + 0x4A);
         D_1F80019C = 1;
         *(s16 *)(p_f + 0x4A) = t + 1;
-        func_80075A30();
+        f_ApplyFullExternalAudioVolume();
         break;
     case 5:
-        func_80107400(&D_1F800000, 0, 0, 0, 0x100);
+        func_80107400(&g_ScratchMatrix0, 0, 0, 0, 0x100);
         func_801074BC((s32)buf, (s32)func_801072F4);
-        if (func_8010755C(&D_1F800000, (s16)D_80107718[idx].unk8) == -1) {
-            func_8009A730(D_80106264);
-            *(s16 *)(D_1F800138 + 0x4A) = 7;
+        if (func_8010755C(&g_ScratchMatrix0, (s16)D_80107718[idx].unk8) == -1) {
+            printf(D_80106264);
+            *(s16 *)(g_CurrentCooperativeWorker_s8Array + 0x4A) = 7;
             return 0;
         }
-        (*(s16 *)(D_1F800138 + 0x4A))++;
+        (*(s16 *)(g_CurrentCooperativeWorker_s8Array + 0x4A))++;
     case 6:
-        func_8009C784(D_1F800000.vlcbuf[D_1F800000.vlcid], 0);
-        func_8009C800(D_1F800000.imgbuf[D_1F800000.imgid], D_1F800000.slice.w * D_1F800000.slice.h / 2);
-        if (func_8010755C(&D_1F800000, (s16)D_80107718[idx].unk8) == -1) {
-            func_8009A730(D_8010627C);
-            *(s16 *)(D_1F800138 + 0x4A) = 7;
+        DecDCTin(g_ScratchMatrix0.vlcbuf[g_ScratchMatrix0.vlcid], 0);
+        DecDCTout(g_ScratchMatrix0.imgbuf[g_ScratchMatrix0.imgid], g_ScratchMatrix0.slice.w * g_ScratchMatrix0.slice.h / 2);
+        if (func_8010755C(&g_ScratchMatrix0, (s16)D_80107718[idx].unk8) == -1) {
+            printf(D_8010627C);
+            *(s16 *)(g_CurrentCooperativeWorker_s8Array + 0x4A) = 7;
         }
         n = 0x800000;
-        while (D_1F800000.isdone == 0) {
+        while (g_ScratchMatrix0.isdone == 0) {
             if (--n == 0) {
-                func_8009A730(D_801062A8);
-                D_1F800000.isdone = 1;
-                D_1F800000.rectid = D_1F800135;
-                D_1F800000.slice.x = D_1F800000.rect[D_1F800000.rectid].x;
-                D_1F800000.slice.y = D_1F800000.rect[D_1F800000.rectid].y;
+                printf(D_801062A8);
+                g_ScratchMatrix0.isdone = 1;
+                g_ScratchMatrix0.rectid = D_1F800135;
+                g_ScratchMatrix0.slice.x = g_ScratchMatrix0.rect[g_ScratchMatrix0.rectid].x;
+                g_ScratchMatrix0.slice.y = g_ScratchMatrix0.rect[g_ScratchMatrix0.rectid].y;
             }
         }        D_1F800034 = 0;
         D_1F80019C = 2;
         *(volatile s16 *)&D_800E809C = 1;
         break;
     case 7:
-        func_8001CF00(0);
-        func_8009C820(0);
-        func_8009C8BC(0);
-        func_8008CD40();
-        func_8008CCE0();
+        f_SetCdAudioMixEnabled(0);
+        DecDCTinSync(0);
+        DecDCToutCallback(0);
+        StUnSetRing();
+        StClearRing();
         do {
-        } while (func_80089E1C(9, 0, 0) == 0);
+        } while (CdControlB(9, 0, 0) == 0);
         D_1F80019C = 0;
         D_1F80019D = 0;
         return 1;
@@ -605,26 +605,26 @@ void func_801072F4(void)
 {
     Rect16 r;
     s32 id;
-    r = D_1F800000.slice;
-    id = D_1F800000.imgid;
-    D_1F800000.imgid = 1 - id;
-    D_1F800000.slice.x += 16;
-    if (D_1F800000.slice.x < D_1F800000.rect[D_1F800000.rectid].x + D_1F800000.rect[D_1F800000.rectid].w) {
-        func_8009C800(D_1F800000.imgbuf[D_1F800000.imgid], D_1F800000.slice.w * D_1F800000.slice.h / 2);
+    r = g_ScratchMatrix0.slice;
+    id = g_ScratchMatrix0.imgid;
+    g_ScratchMatrix0.imgid = 1 - id;
+    g_ScratchMatrix0.slice.x += 16;
+    if (g_ScratchMatrix0.slice.x < g_ScratchMatrix0.rect[g_ScratchMatrix0.rectid].x + g_ScratchMatrix0.rect[g_ScratchMatrix0.rectid].w) {
+        DecDCTout(g_ScratchMatrix0.imgbuf[g_ScratchMatrix0.imgid], g_ScratchMatrix0.slice.w * g_ScratchMatrix0.slice.h / 2);
     } else {
-        D_1F800000.isdone = 1;
-        D_1F800000.rectid = D_1F800135;
-        D_1F800000.slice.x = D_1F800000.rect[D_1F800000.rectid].x;
-        D_1F800000.slice.y = D_1F800000.rect[D_1F800000.rectid].y;
+        g_ScratchMatrix0.isdone = 1;
+        g_ScratchMatrix0.rectid = D_1F800135;
+        g_ScratchMatrix0.slice.x = g_ScratchMatrix0.rect[g_ScratchMatrix0.rectid].x;
+        g_ScratchMatrix0.slice.y = g_ScratchMatrix0.rect[g_ScratchMatrix0.rectid].y;
     }
-    func_80081218(&r, D_1F800000.imgbuf[id]);
+    LoadImage(&r, g_ScratchMatrix0.imgbuf[id]);
 }
 
 void func_80107400(DecEnv *d, s16 x0, s16 y0, s16 x1, s16 y1)
 {
     u8 *b;
     s32 i;
-    b = D_80107718[D_1F800138[0x69]].buf;
+    b = D_80107718[g_CurrentCooperativeWorker_s8Array[0x69]].buf;
     d->vlcid = 0;
     d->imgid = 0;
     d->rect[0].x = x0;
@@ -646,12 +646,12 @@ void func_80107400(DecEnv *d, s16 x0, s16 y0, s16 x1, s16 y1)
 
 void func_801074BC(s32 a, s32 b)
 {
-    u8 *buf = D_80107718[D_1F800138[0x69]].buf;
+    u8 *buf = D_80107718[g_CurrentCooperativeWorker_s8Array[0x69]].buf;
 
-    func_8009C620(0);
-    func_8009C8BC(b);
-    func_80089870(buf + 0x18000, 0x20);
-    func_8008CEB0(0, 1, -1, 0, 0);
+    DecDCTReset(0);
+    DecDCToutCallback(b);
+    StSetRing(buf + 0x18000, 0x20);
+    StSetStream(0, 1, -1, 0, 0);
     func_801076B0(a);
 }
 
@@ -670,8 +670,8 @@ s32 func_8010755C(VlcEnv *dec, s32 b)
         }
     }
     dec->vlcid = 1 - dec->vlcid;
-    func_8009CCE0(next, dec->vlcbuf[dec->vlcid]);
-    func_8008CF40(next);
+    DecDCTvlc(next, dec->vlcbuf[dec->vlcid]);
+    StFreeRing(next);
     return 0;
 }
 
@@ -681,13 +681,13 @@ u32 *func_801075F8(DecEnv *dec, u32 limit)
     StHeader *sector;
     s32 cnt = 2000;
 
-    while (func_8008D030(&addr, &sector)) {
+    while (StGetNext(&addr, &sector)) {
         if (--cnt == 0) {
             return 0;
         }
     }
     if (sector->frameCount >= limit) {
-        *(s16 *)(D_1F800138 + 0x4A) = 7;
+        *(s16 *)(g_CurrentCooperativeWorker_s8Array + 0x4A) = 7;
     }
     dec->rect[0].w = dec->rect[1].w = sector->width;
     dec->rect[0].h = dec->rect[1].h = sector->height;
@@ -700,7 +700,7 @@ void func_801076B0(s32 a)
     s32 n = 0x1C0;
 
     do {
-        while (func_80089BAC(2, a, 0) == 0) {
+        while (CdControl(2, a, 0) == 0) {
         }
-    } while (func_8008CC30(n) == 0);
+    } while (CdRead2(n) == 0);
 }

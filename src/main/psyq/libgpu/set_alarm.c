@@ -4,10 +4,10 @@
 #define set_alarm func_800834A0_hdr
 #include "psyq_all.h"
 #undef set_alarm
-extern s32 D_800A5ADC;
-extern s32 D_800A5AE0;
+extern s32 g_GpuTimeoutDeadline;
+extern s32 g_GpuTimeoutSpinCount;
 
 void set_alarm(void) {
-    D_800A5ADC = VSync(-1) + 0xF0;
-    D_800A5AE0 = 0;
+    g_GpuTimeoutDeadline = VSync(-1) + 0xF0;
+    g_GpuTimeoutSpinCount = 0;
 }

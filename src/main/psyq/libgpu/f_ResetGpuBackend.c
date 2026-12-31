@@ -2,7 +2,7 @@
 // FLAGS -O2 -G0 -mno-split-addresses
 // AS gnu
 // Source: psx_tomba's _reset (MIT), cut by tools/ptsrc.py and renamed.
-#define D_80090DB0 D_800A5AD8
+#define D_80090DB0 g_GpuResetSavedInterruptMask
 #define SKIP_ASM
 #include "pt/common.h"
 #include "psyq/libstamp.h"

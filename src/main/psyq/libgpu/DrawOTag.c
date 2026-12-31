@@ -5,13 +5,13 @@
 #include "psyq_all.h"
 #undef DrawOTag
 extern M2C_UNK D_8001BF80;
-extern void *D_800A5998;
-extern M2C_UNK (*D_800A599C)(M2C_UNK *, u32 *);
-extern u8 D_800A59A2;
+extern void *g_ActiveGpuEnvironment;
+extern M2C_UNK (*g_GpuDebugPrinter)(M2C_UNK *, u32 *);
+extern u8 g_GraphDebugLevel;
 
 void DrawOTag(u32 *p) {
-    if ((u8) D_800A59A2 >= 2U) {
-        D_800A599C(&D_8001BF80, p);
+    if ((u8) g_GraphDebugLevel >= 2U) {
+        g_GpuDebugPrinter(&D_8001BF80, p);
     }
-    M2C_FIELD(D_800A5998, M2C_UNK (**)(s32, u32 *, M2C_UNK, M2C_UNK), 8)(M2C_FIELD(D_800A5998, s32 *, 0x18), p, 0, 0);
+    M2C_FIELD(g_ActiveGpuEnvironment, M2C_UNK (**)(s32, u32 *, M2C_UNK, M2C_UNK), 8)(M2C_FIELD(g_ActiveGpuEnvironment, s32 *, 0x18), p, 0, 0);
 }

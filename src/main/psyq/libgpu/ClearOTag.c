@@ -2,8 +2,8 @@
 // FLAGS -O2 -G0 -mno-split-addresses
 // ASPSX 2.79
 #include "common.h"
-extern s32 (*D_800A599C)();
-extern u8 D_800A59A2;
+extern s32 (*g_GpuDebugPrinter)();
+extern u8 g_GraphDebugLevel;
 extern u32 D_800A5A60;
 extern u32 D_800A5A4C;
 extern char D_8001BF50[];
@@ -13,7 +13,7 @@ typedef struct { unsigned addr : 24; unsigned len : 8; } P_TAG;
 
 u32 *ClearOTag(u32 *ot, s32 n) {
     u32 *t;
-    if (D_800A59A2 >= 2) D_800A599C(D_8001BF50, ot, n);
+    if (g_GraphDebugLevel >= 2) g_GpuDebugPrinter(D_8001BF50, ot, n);
     while (--n) {
         setlen(ot, 0);
         setaddr(ot, ot + 1);

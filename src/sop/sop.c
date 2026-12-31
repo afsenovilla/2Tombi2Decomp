@@ -3,37 +3,37 @@
 #include "m2c.h"
 #include "gte.h"
 
-extern u8 *D_1F800138_5432;
-extern s32 D_800BE0F0_7eba[];
-extern u32 D_800EF478_cd0c[];
-extern s32 D_800A3EC8;
-extern u8 D_1F80019B;
-extern u16 D_800BF89E;
-extern s32 D_800ECF58_a4fb[];
+extern u8 *g_CurrentCooperativeWorker;
+extern s32 D_800BE0F0_s32Array[];
+extern u32 D_800EF478_u32Array[];
+extern s32 g_CurrentAreaResourceSector;
+extern u8 g_DiscReadPending_s8Array;
+extern u16 g_StoredAppearanceAndPhysics;
+extern s32 g_FileTable_s32Array[];
 
 void func_80109164(void) {
     s32 i;
     u32 *p;
     s32 n;
     u32 w;
-    D_1F800138_5432[0x6E] = 3;
-    func_8001DC40(D_800EF478_cd0c, D_800BE0F0_7eba[0] + D_1F800138_5432[0x6E], 0x800);
-    func_8001DC40(0x8018A000, D_800BE0F0_7eba[2] + (D_800EF478_cd0c[0] >> 11), D_800EF478_cd0c[1] - D_800EF478_cd0c[0]);
-    func_80044E84(0x8018A000, 0x1F8000);
-    func_8001DC40(0x8018A000, D_800BE0F0_7eba[4] + (D_800A3EC8 = D_800EF478_cd0c[2] >> 11), D_800EF478_cd0c[3] - D_800EF478_cd0c[2]);
-    func_80045258((D_800BF89E & 0xF) * 2, 0x2F);
-    n = D_800EF478_cd0c[4];
-    p = &D_800EF478_cd0c[5];
+    g_CurrentCooperativeWorker[0x6E] = 3;
+    f_ReadDiscBytesFromSector(D_800EF478_u32Array, D_800BE0F0_s32Array[0] + g_CurrentCooperativeWorker[0x6E], 0x800);
+    f_ReadDiscBytesFromSector(0x8018A000, D_800BE0F0_s32Array[2] + (D_800EF478_u32Array[0] >> 11), D_800EF478_u32Array[1] - D_800EF478_u32Array[0]);
+    f_UploadAreaImageArchiveToVram(0x8018A000, 0x1F8000);
+    f_ReadDiscBytesFromSector(0x8018A000, D_800BE0F0_s32Array[4] + (g_CurrentAreaResourceSector = D_800EF478_u32Array[2] >> 11), D_800EF478_u32Array[3] - D_800EF478_u32Array[2]);
+    f_LoadResourceChunkIntoGroup((g_StoredAppearanceAndPhysics & 0xF) * 2, 0x2F);
+    n = D_800EF478_u32Array[4];
+    p = &D_800EF478_u32Array[5];
     for (i = 0; i < n; i++) {
         w = *p;
-        D_800ECF58_a4fb[w >> 24] = (w & 0xFFFFFF) + 0x8018A000;
+        g_FileTable_s32Array[w >> 24] = (w & 0xFFFFFF) + 0x8018A000;
         p++;
     }
-    D_1F80019B = 1; __asm__ volatile("");
-    func_80051FB4();
+    g_DiscReadPending_s8Array = 1; __asm__ volatile("");
+    f_TerminateCurrentCooperativeWorker();
 }
 
-extern u8 D_800E8008[];
+extern u8 g_CameraState_u8Array[];
 extern M2C_UNK D_800ED018;
 extern M2C_UNK D_800F2418;
 extern u8 D_80100400[];
@@ -41,7 +41,7 @@ extern u8 D_1F800234;
 /* func_801097E4, inlined */
 static inline void inl_801097E4(void)
 {
-    u8 *c = D_800E8008;
+    u8 *c = g_CameraState_u8Array;
 
     switch (c[0]) {
     case 0:
@@ -51,7 +51,7 @@ static inline void inl_801097E4(void)
     case 1:
         switch (c[0x64]) {
         case 0:
-            func_8006E3B0(c, c + 0x38);
+            f_SnapCameraPositionAndRebuildView(c, c + 0x38);
             break;
         case 1:
             c[0x64] = 0;
@@ -63,17 +63,17 @@ static inline void inl_801097E4(void)
 /* func_80109934, inlined */
 static inline void inl_80109934(void)
 {
-    u8 *p = D_1F800138_5432;
+    u8 *p = g_CurrentCooperativeWorker;
 
     switch (*(u16 *)(p + 0x52)) {
     case 0:
         *(s16 *)(p + 0x62) = 0;
-        func_8001D71C(0xE);
-        (*(s16 *)(D_1F800138_5432 + 0x52))++;
+        f_PlayOrStopVoiceLine(0xE);
+        (*(s16 *)(g_CurrentCooperativeWorker + 0x52))++;
         break;
     case 1:
         if (func_8010C79C() != 0) {
-            (*(s16 *)(D_1F800138_5432 + 0x52))++;
+            (*(s16 *)(g_CurrentCooperativeWorker + 0x52))++;
         }
         break;
     case 2:
@@ -82,7 +82,7 @@ static inline void inl_80109934(void)
 }
 void func_801092B4(void)
 {
-    u8 *p = D_1F800138_5432;
+    u8 *p = g_CurrentCooperativeWorker;
 
     if (*(s16 *)(p + 0x60) == 0) {
         func_8002655C(D_80100400);
@@ -90,13 +90,13 @@ void func_801092B4(void)
         func_8007B008();
         D_1F800234 = 1;
         inl_801097E4();
-        func_80075A80();
-        if (D_800BF870.pad1[0x143] != 5) {
+        f_UpdateAudioSystem();
+        if (g_GameState.pad1[0x143] != 5) {
             func_8010BFFC(&D_800ED018);
         }
         func_80109FE0(&D_800F2418);
-        func_8003C048();
-        if (D_800BF870.pad1[0x143] != 5) {
+        f_DrawPresentationActorList();
+        if (g_GameState.pad1[0x143] != 5) {
             func_8010C26C(&D_800ED018);
         }
         D_1F800234 = 0;
@@ -114,11 +114,11 @@ typedef struct {
 extern SpawnDef D_8010C98C[];
 typedef struct { u8 pad[0x4C]; u16 a4C, a4E, a50, a52, a54; } St138b;
 extern u8 D_8010C95C[];
-extern u8 D_800F2418_9a6f[];
-extern u8 D_1F800137;
-extern u8 D_800BF839;
-extern u16 D_800E7E68;
-extern u8 D_800BF9B4;
+extern u8 D_800F2418_u8Array[];
+extern u8 g_ScriptedInteractionMode;
+extern u8 g_WarpRequested;
+extern u16 g_ButtonsPressedThisFrame;
+extern u8 g_KujaraSummitProgress;
 void func_80109164();
 /* func_80109860, inlined */
 static inline void inl_80109860(void)
@@ -129,7 +129,7 @@ static inline void inl_80109860(void)
 
     d = D_8010C98C;
     for (i = 0; i < 3; i++) {
-        r = func_8007A980(3, 3, 1);
+        r = f_AllocateActorRecordByType(3, 3, 1);
         *(s16 *)(r + 0x2E) = d->x;
         *(s16 *)(r + 0x32) = d->y;
         *(s16 *)(r + 0x36) = d->z;
@@ -143,32 +143,32 @@ void func_80109450(void)
     u8 c;
     St138b *y;
 
-    switch (*(u16 *)(D_1F800138_5432 + 0x50)) {
+    switch (*(u16 *)(g_CurrentCooperativeWorker + 0x50)) {
     case 0:
-        func_8007E9C8(0xFFFFFF, 0, 0);
-        func_80044BD4(func_80109164, 0, 0, 3);
-        func_8007B18C();
-        func_800796DC();
-        func_80078610();
-        func_8010A8D4(D_800F2418_9a6f);
+        f_DrawFullscreenOverlay(0xFFFFFF, 0, 0);
+        f_StartCooperativeWorker(func_80109164, 0, 0, 3);
+        f_ResetResidentRuntimeSystems();
+        f_ResetAreaTransientState();
+        f_InitializeAreaCameraState();
+        func_8010A8D4(D_800F2418_u8Array);
         inl_80109860();
-        func_8006CBD0(D_800E8008, D_8010C95C);
-        func_8006E3B0(D_800E8008, D_800E8008 + 0x38);
-        p = D_1F800138_5432;
+        f_SetCameraTransform(g_CameraState_u8Array, D_8010C95C);
+        f_SnapCameraPositionAndRebuildView(g_CameraState_u8Array, g_CameraState_u8Array + 0x38);
+        p = g_CurrentCooperativeWorker;
         (*(u16 *)(p + 0x50))++;
-        func_80075240();
-        q = D_1F800138_5432;
+        f_ResetAudioMixerState();
+        q = g_CurrentCooperativeWorker;
         *(s16 *)(q + 0x60) = 0x1E;
         *(s16 *)(q + 0x52) = 0;
         *(s16 *)(q + 0x54) = 0;
         q[0x6C] = 0x1F;
-        D_1F800137 = 1;
+        g_ScriptedInteractionMode = 1;
         break;
     case 1:
-        c = D_1F800138_5432[0x6C] * 8;
-        func_8007E9C8((c << 16) | (c << 8) | c, 0, 0);
-        D_1F800138_5432[0x6C]--;
-        r = D_1F800138_5432;
+        c = g_CurrentCooperativeWorker[0x6C] * 8;
+        f_DrawFullscreenOverlay((c << 16) | (c << 8) | c, 0, 0);
+        g_CurrentCooperativeWorker[0x6C]--;
+        r = g_CurrentCooperativeWorker;
         if (r[0x6C] == 0) {
             r[0x6C] = 0x1F;
             (*(u16 *)(r + 0x50))++;
@@ -176,16 +176,16 @@ void func_80109450(void)
         goto common;
     case 2:
         func_801092B4();
-        if (D_800BF839 != 0 || (D_800E7E68 & 8)) {
-            t = D_1F800138_5432;
+        if (g_WarpRequested != 0 || (g_ButtonsPressedThisFrame & 8)) {
+            t = g_CurrentCooperativeWorker;
             (*(u16 *)(t + 0x50))++;
         }
         break;
     case 3:
-        c = -(D_1F800138_5432[0x6C] * 8);
-        func_8007E9C8((c << 16) | (c << 8) | c, 0, 0);
-        D_1F800138_5432[0x6C]--;
-        w = D_1F800138_5432;
+        c = -(g_CurrentCooperativeWorker[0x6C] * 8);
+        f_DrawFullscreenOverlay((c << 16) | (c << 8) | c, 0, 0);
+        g_CurrentCooperativeWorker[0x6C]--;
+        w = g_CurrentCooperativeWorker;
         if (w[0x6C] == 0) {
             (*(u16 *)(w + 0x50))++;
         }
@@ -193,31 +193,31 @@ void func_80109450(void)
         func_801092B4();
         break;
     case 4:
-        func_8001CF2C();
-        y = (St138b *)D_1F800138_5432;
-        D_1F800137 = 0;
+        f_StopVoicePlayback();
+        y = (St138b *)g_CurrentCooperativeWorker;
+        g_ScriptedInteractionMode = 0;
         y->a4E = 0;
         y->a50 = 0;
         y->a52 = 0;
         y->a54 = 0;
         y->a4C++;
-        D_800BF870.pad1[0x143] = 0;
+        g_GameState.pad1[0x143] = 0;
         break;
     }
 }
 
-extern s8 D_1F800138[];
+extern s8 g_CurrentCooperativeWorker_s8Array[];
 extern M2C_UNK D_800BE0F0;
 extern M2C_UNK D_800EF478;
 void func_80109750(void) {
-    func_8001DC40(&D_800EF478, M2C_FIELD(&D_800BE0F0, s32 *, 0) + M2C_FIELD(*((void **)D_1F800138), u8 *, 0x6E), 0x800);
-    func_8001DC40((M2C_UNK *)0x8018A000, M2C_FIELD(&D_800BE0F0, s32 *, 8) + ((u32) M2C_FIELD(&D_800EF478, u32 *, 0) >> 0xB), M2C_FIELD(&D_800EF478, s32 *, 4) - M2C_FIELD(&D_800EF478, u32 *, 0));
-    func_80044E84(0x8018A000, 0x1F8000);
+    f_ReadDiscBytesFromSector(&D_800EF478, M2C_FIELD(&D_800BE0F0, s32 *, 0) + M2C_FIELD(*((void **)g_CurrentCooperativeWorker_s8Array), u8 *, 0x6E), 0x800);
+    f_ReadDiscBytesFromSector((M2C_UNK *)0x8018A000, M2C_FIELD(&D_800BE0F0, s32 *, 8) + ((u32) M2C_FIELD(&D_800EF478, u32 *, 0) >> 0xB), M2C_FIELD(&D_800EF478, s32 *, 4) - M2C_FIELD(&D_800EF478, u32 *, 0));
+    f_UploadAreaImageArchiveToVram(0x8018A000, 0x1F8000);
 }
 
 void func_801097E4(void)
 {
-    u8 *c = D_800E8008;
+    u8 *c = g_CameraState_u8Array;
 
     switch (c[0]) {
     case 0:
@@ -227,7 +227,7 @@ void func_801097E4(void)
     case 1:
         switch (c[0x64]) {
         case 0:
-            func_8006E3B0(c, c + 0x38);
+            f_SnapCameraPositionAndRebuildView(c, c + 0x38);
             break;
         case 1:
             c[0x64] = 0;
@@ -245,7 +245,7 @@ void func_80109860(void)
 
     d = D_8010C98C;
     for (i = 0; i < 3; i++) {
-        r = func_8007A980(3, 3, 1);
+        r = f_AllocateActorRecordByType(3, 3, 1);
         *(s16 *)(r + 0x2E) = d->x;
         *(s16 *)(r + 0x32) = d->y;
         *(s16 *)(r + 0x36) = d->z;
@@ -256,25 +256,25 @@ void func_80109860(void)
 
 void func_801098E8(void) {
     func_80109FE0(&D_800F2418);
-    func_8003C048();
-    if (D_800BF9B4 != 5) {
+    f_DrawPresentationActorList();
+    if (g_KujaraSummitProgress != 5) {
         func_8010C26C(&D_800ED018);
     }
 }
 
 void func_80109934(void)
 {
-    u8 *p = D_1F800138_5432;
+    u8 *p = g_CurrentCooperativeWorker;
 
     switch (*(u16 *)(p + 0x52)) {
     case 0:
         *(s16 *)(p + 0x62) = 0;
-        func_8001D71C(0xE);
-        (*(s16 *)(D_1F800138_5432 + 0x52))++;
+        f_PlayOrStopVoiceLine(0xE);
+        (*(s16 *)(g_CurrentCooperativeWorker + 0x52))++;
         break;
     case 1:
         if (func_8010C79C() != 0) {
-            (*(s16 *)(D_1F800138_5432 + 0x52))++;
+            (*(s16 *)(g_CurrentCooperativeWorker + 0x52))++;
         }
         break;
     case 2:
@@ -318,12 +318,12 @@ typedef struct {
 #define T2_stsz1(r0) __asm__ volatile("swc2 $17, 0( %0 )" : : "r"(r0) : "memory")
 #define T2_stsz2(r0) __asm__ volatile("swc2 $18, 0( %0 )" : : "r"(r0) : "memory")
 #define T2_stsz3(r0) __asm__ volatile("swc2 $19, 0( %0 )" : : "r"(r0) : "memory")
-extern void *D_800BF544;
+extern void *g_UiPrimitiveCursor;
 u32 *func_801099B4(u32 *f, u32 *ot, s32 n)
 {
     s32 sz[6];
     s32 *otz = (s32 *)0x1F800004;
-    T2PolyGT3 *p = D_800BF544;
+    T2PolyGT3 *p = g_UiPrimitiveCursor;
     s32 *flg = (s32 *)0x1F800000;
     u32 c;
     u32 mode;
@@ -411,7 +411,7 @@ u32 *func_801099B4(u32 *f, u32 *ot, s32 n)
         }
         f += 9;
     }
-    D_800BF544 = p;
+    g_UiPrimitiveCursor = p;
     return f;
 }
 
@@ -461,7 +461,7 @@ u32 *func_80109C80(u32 *f, u32 *ot, s32 n)
 {
     s32 sz[8];
     s32 *otz = (s32 *)0x1F800004;
-    T2PolyGT4 *p = D_800BF544;
+    T2PolyGT4 *p = g_UiPrimitiveCursor;
     s32 *flg = (s32 *)0x1F800000;
     u32 c;
     u32 w;
@@ -566,14 +566,14 @@ u32 *func_80109C80(u32 *f, u32 *ot, s32 n)
         }
         f += 11;
     }
-    D_800BF544 = p;
+    g_UiPrimitiveCursor = p;
     return f;
 }
 
 #define gte_SetRotMatrix(r0) __asm__ volatile("lw	$12, 0( %0 );" "lw	$13, 4( %0 );" "ctc2	$12, $0;" "ctc2	$13, $1;" "lw	$12, 8( %0 );" "lw	$13, 12( %0 );" "lw	$14, 16( %0 );" "ctc2	$12, $2;" "ctc2	$13, $3;" "ctc2	$14, $4" : : "r"(r0) : "$12", "$13", "$14")
 #define gte_SetTransMatrix(r0) __asm__ volatile("lw	$12, 20( %0 );" "lw	$13, 24( %0 );" "ctc2	$12, $5;" "lw	$14, 28( %0 );" "ctc2	$13, $6;" "ctc2	$14, $7" : : "r"(r0) : "$12", "$13", "$14")
-extern u8 D_1F8000F8[];
-extern void *D_800ED8C8;
+extern u8 g_ViewMatrix[];
+extern void *g_RenderOrderingTables;
 typedef struct {
     u8 pad0[6];
     u8 count;
@@ -594,10 +594,10 @@ void func_80109FE0(PartList *a)
         return;
     }
     end = &a->list[a->count];
-    ot = D_800ED8C8;
+    ot = g_RenderOrderingTables;
     tbl = a->tbl;
-    gte_SetRotMatrix(D_1F8000F8);
-    gte_SetTransMatrix(D_1F8000F8);
+    gte_SetRotMatrix(g_ViewMatrix);
+    gte_SetTransMatrix(g_ViewMatrix);
     for (; p < end; p++) {
         e = &tbl[*p];
         v = *e;
@@ -619,13 +619,13 @@ typedef struct {
     s16 rx;
     u16 ry;
 } T2CamD0;
-extern T2CamD0 D_1F8000D0_3bb0;
+extern T2CamD0 g_Camera_T2CamD0;
 extern s32 D_800A3F90;
 extern s32 D_800A3F94;
 void func_8010A0E0(u8 *a)
 {
     T2Pt32 v0, v1, v2;
-    T2CamD0 *c = &D_1F8000D0_3bb0;
+    T2CamD0 *c = &g_Camera_T2CamD0;
     s32 ang, r, dx, dz;
     u16 t;
     u16 *q;
@@ -639,14 +639,14 @@ void func_8010A0E0(u8 *a)
     ang = (-(s16)t - D_800A3F94) & 0xFFF;
     v0.vx = c->x;
     v0.vy = c->y;
-    v1.vx = v0.vx + ((func_80083E80(ang) * D_800A3F90) >> 12);
-    v1.vy = v0.vy + ((func_80083F50(ang) * D_800A3F90) >> 12);
+    v1.vx = v0.vx + ((rsin(ang) * D_800A3F90) >> 12);
+    v1.vy = v0.vy + ((rcos(ang) * D_800A3F90) >> 12);
     ang = (D_800A3F94 - (s16)c->ry) & 0xFFF;
-    v2.vx = v0.vx + ((func_80083E80(ang) * D_800A3F90) >> 12);
-    v2.vy = v0.vy + ((func_80083F50(ang) * D_800A3F90) >> 12);
-    r = abs(func_80083E80(c->rx));
-    dx = (func_80083E80(-(s16)c->ry) * r) >> 12;
-    dz = (func_80083F50(-(s16)c->ry) * r) >> 12;
+    v2.vx = v0.vx + ((rsin(ang) * D_800A3F90) >> 12);
+    v2.vy = v0.vy + ((rcos(ang) * D_800A3F90) >> 12);
+    r = abs(rsin(c->rx));
+    dx = (rsin(-(s16)c->ry) * r) >> 12;
+    dz = (rcos(-(s16)c->ry) * r) >> 12;
     dx = (dx * D_800A3F90 * 5) >> 16;
     dz = (dz * D_800A3F90 * 5) >> 16;
     v1.vx -= dx;
@@ -729,10 +729,10 @@ void func_8010A3AC(u8 *a, s32 *p0, s32 *p1, s32 *p2) {
     }
 }
 
-extern u16 *D_800ECF78;
+extern u16 *g_FileTableEntry8;
 void func_8010A8D4(u8 *a)
 {
-    u16 *p = D_800ECF78;
+    u16 *p = g_FileTableEntry8;
     u16 t;
 
     *(u16 **)(a + 0xC) = p;
@@ -744,37 +744,37 @@ void func_8010A8D4(u8 *a)
 
 #define H(p, o) (*(s16 *)((u8 *)(p) + (o)))
 extern u8 D_8010C980[];
-extern u8 D_800BF808[];
-extern u8 D_800BF80F;
+extern u8 g_SceneState[];
+extern u8 g_InteriorTransitionGate;
 s32 func_8010A900(u8 *a)
 {
     switch (a[0x78]) {
     case 0:
-        D_800BF9B4 = 6;
-        func_8006CBD0(D_800E8008, D_8010C980);
+        g_KujaraSummitProgress = 6;
+        f_SetCameraTransform(g_CameraState_u8Array, D_8010C980);
         H(a, 0x2E) = 0x3ACA;
         H(a, 0x32) = -0xE51;
         H(a, 0x36) = 0x4EB5;
         H(a, 0x56) = 0x800;
-        func_80054D14(a, 2, 0);
+        f_SetTombaAnimationIfChanged(a, 2, 0);
         a[0x78]++;
-        D_800BF80F = 1;
+        g_InteriorTransitionGate = 1;
         break;
     case 1:
-        if (D_800BF80F == 0) {
+        if (g_InteriorTransitionGate == 0) {
             a[0x78]++;
         }
         break;
     case 2:
-        D_800BF9B4 = 7;
-        func_80054D14(a, 0x63, 4);
+        g_KujaraSummitProgress = 7;
+        f_SetTombaAnimationIfChanged(a, 0x63, 4);
         H(a, 0x4A) = -0x3000;
         H(a, 0x42) = 0x5A;
         a[0x78]++;
         break;
     case 3:
         if (a[1] == 0) {
-            func_80074590(7, 0, 0);
+            f_PlaySoundEffect(7, 0, 0);
             a[0x78]++;
         }
     case 4:
@@ -783,7 +783,7 @@ s32 func_8010A900(u8 *a)
             a[0x78]++;
         }
         if (H(a, 0x4A) > 0) {
-            func_80054D14(a, 0x64, 4);
+            f_SetTombaAnimationIfChanged(a, 0x64, 4);
         }
         H(a, 0x4A) += 0x360;
         if (H(a, 0x4A) > 0x3E00) {
@@ -794,13 +794,13 @@ s32 func_8010A900(u8 *a)
         break;
     case 5:
         if (--H(a, 0x42) == 0) {
-            D_800BF80F = 2;
+            g_InteriorTransitionGate = 2;
             a[0x78]++;
         }
         break;
     case 6:
-        if (D_800BF808[7] == 0) {
-            D_800BF808[0x31] = 1;
+        if (g_SceneState[7] == 0) {
+            g_SceneState[0x31] = 1;
             a[0x78]++;
         }
         break;
@@ -826,7 +826,7 @@ void func_8010AB38(u8 *a)
         S16(a, 0x58) = 0;
         break;
     case 1:
-        if (D_800BF9B4 >= 5) {
+        if (g_KujaraSummitProgress >= 5) {
             a[4] = 2;
             break;
         }
@@ -860,14 +860,14 @@ void func_8010AB38(u8 *a)
         a[4]++;
         break;
     case 3:
-        func_8007A624(a);
+        f_DestroyActor(a);
         break;
     }
 }
 
-extern u8 D_800ECF58[];
+extern u8 g_FileTable[];
 extern u8 D_80017FE8[];
-extern u8 D_800E7E80[];
+extern u8 g_Tomba[];
 extern u8 D_800A3FA8[];
 extern u8 D_8010CA28[];
 u8 *func_8010AE30(void *a);
@@ -877,31 +877,31 @@ void func_8010ACFC(u8 *a)
 
     switch (a[4]) {
     case 0:
-        func_80067DA8(D_800E7E80);
-        t = D_800ECF58;
-        if (func_800519E0(a, 0x11, *(void **)(t + 0xBC), D_800A3FA8) != 0) {
+        f_RedrawPants(g_Tomba);
+        t = g_FileTable;
+        if (f_InitializeMultiPartActorModel(a, 0x11, *(void **)(t + 0xBC), D_800A3FA8) != 0) {
             break;
         }
         *(void **)(a + 0x3C) = *(void **)(t + 0x10);
         a[0x47] = 0xFF;
         a[4]++;
-        func_80040CDC(a, D_80017FE8, D_8010CA28);
-        func_80054D14(a, 8, 0);
+        f_InitializeActorScript(a, D_80017FE8, D_8010CA28);
+        f_SetTombaAnimationIfChanged(a, 8, 0);
         a[0x70] = 2;
         *(s16 *)(a + 0x84) = 0x8C;
         func_8010AE30(a);
         break;
     case 1:
-        if (func_8007778C(a) != 0) {
-            func_800518FC(a);
+        if (f_TestAndQueueActorForRender(a) != 0) {
+            f_UpdateActorScaledOffsetModelTransforms(a);
         }
-        func_80041098(a);
-        func_8004190C(a);
+        f_RunActorScriptInterpreter(a);
+        f_AdvanceActorAnimationAndStoreCompletion(a);
         break;
     case 2:
         break;
     case 3:
-        func_8007A624(a);
+        f_DestroyActor(a);
         break;
     }
 }
@@ -910,7 +910,7 @@ void func_8010AB38();
 extern u8 D_8002AB5C[];
 u8 *func_8010AE30(void *a)
 {
-    u8 *r = func_8007A980(0, 6, 1);
+    u8 *r = f_AllocateActorRecordByType(0, 6, 1);
 
     if (r == NULL) {
         return NULL;
@@ -928,8 +928,8 @@ s32 func_8010AE9C(u8 *a)
 {
     switch (a[0x78]) {
     case 0:
-        D_800BF9B4 = 2;
-        func_8006CBD0(D_800E8008, D_8010C968);
+        g_KujaraSummitProgress = 2;
+        f_SetCameraTransform(g_CameraState_u8Array, D_8010C968);
         a[0x78]++;
         goto end;
     case 1:
@@ -940,7 +940,7 @@ s32 func_8010AE9C(u8 *a)
         a[0x78]++;
         goto end;
     case 2:
-        D_800BF80F = 1;
+        g_InteriorTransitionGate = 1;
         return 1;
     end:
     default:
@@ -959,8 +959,8 @@ s32 func_8010AF60(u8 *a)
         if (--*(s16 *)(a + 0x42) != 0) {
             return 0;
         }
-        D_800BF9B4 = 3;
-        func_80054D14(a, 0xB4, 4);
+        g_KujaraSummitProgress = 3;
+        f_SetTombaAnimationIfChanged(a, 0xB4, 4);
         *(s16 *)(a + 0x42) = 0x28;
         a[0x78]++;
         break;
@@ -968,7 +968,7 @@ s32 func_8010AF60(u8 *a)
         if (--*(s16 *)(a + 0x42) != 0) {
             return 0;
         }
-        func_80054D14(a, 2, 6);
+        f_SetTombaAnimationIfChanged(a, 2, 6);
         *(s16 *)(a + 0x42) = 0x1E;
         a[0x78]++;
         break;
@@ -986,14 +986,14 @@ s32 func_8010B078(u8 *a)
 {
     switch (a[0x78]) {
     case 0:
-        D_800BF9B4 = 5;
-        func_8006CBD0(D_800E8008, D_8010C974);
+        g_KujaraSummitProgress = 5;
+        f_SetCameraTransform(g_CameraState_u8Array, D_8010C974);
         *(s16 *)(a + 0x42) = 10;
         a[0x78]++;
         goto end;
     case 1:
         if (--*(s16 *)(a + 0x42) == 0) {
-            D_800BF80F = 1;
+            g_InteriorTransitionGate = 1;
             return 1;
         }
     end:
@@ -1026,13 +1026,13 @@ s32 func_8010B11C(u8 *a) {
         U(a, 0x2E) = U(a, 0x90);
         U(a, 0x32) = U(a, 0x92);
         U(a, 0x36) = U(a, 0x94);
-        W(a, 0x2C) += func_80083F50(S(a, 0x4E)) * 0xA00;
-        r = func_80083E80(S(a, 0x4E));
+        W(a, 0x2C) += rcos(S(a, 0x4E)) * 0xA00;
+        r = rsin(S(a, 0x4E));
         W(a, 0x34) += r * 0xA00;
         U(a, 0x32) -= 2;
         U(a, 0x36) -= 1;
         U(a, 0x94) -= 1;
-        S(a, 0x56) = func_80085690(S(a, 0x36) - S(a, 0x94), S(a, 0x90) - S(a, 0x2E));
+        S(a, 0x56) = ratan2(S(a, 0x36) - S(a, 0x94), S(a, 0x90) - S(a, 0x2E));
         U(a, 0x4E) += 0x80;
         if (S(a, 0x4E) >= 0x1C00) {
             a[6]++;
@@ -1040,7 +1040,7 @@ s32 func_8010B11C(u8 *a) {
         break;
     case 3:
         a[6] = 0;
-        func_80077C40(a, D_8001B860, 2);
+        f_StartActorSkeletalAnimation(a, D_8001B860, 2);
         return 1;
     }
     return 0;
@@ -1054,12 +1054,12 @@ void func_8010B2D4(u8 *a)
 
     switch (a[4]) {
     case 0:
-        t = D_800ECF58;
-        if (func_800519E0(a, 0xC, *(void **)(t + 0x40), D_800A4BC8) != 0) {
+        t = g_FileTable;
+        if (f_InitializeMultiPartActorModel(a, 0xC, *(void **)(t + 0x40), D_800A4BC8) != 0) {
             break;
         }
         *(void **)(a + 0x3C) = *(void **)(t + 0x44);
-        func_80077C40(a, D_8001B860, 0);
+        f_StartActorSkeletalAnimation(a, D_8001B860, 0);
         *(s16 *)(a + 0xB8) = 0;
         *(s16 *)(a + 0xBA) = 0;
         *(s16 *)(a + 0xBC) = 0;
@@ -1067,17 +1067,17 @@ void func_8010B2D4(u8 *a)
         *(s16 *)(a + 0x32) -= 0x8C;
         break;
     case 1:
-        func_8007778C(a);
+        f_TestAndQueueActorForRender(a);
         switch (a[5]) {
         case 0:
             if (func_8010B11C(a) != 0) {
                 a[5]++;
-                func_80040CDC(a, D_8001B860, D_8010CAB8);
+                f_InitializeActorScript(a, D_8001B860, D_8010CAB8);
                 a[0x70] = 1;
             }
             break;
         case 1:
-            func_80041098(a);
+            f_RunActorScriptInterpreter(a);
             if (a[0x70] == 0xFF) {
                 a[5]++;
             }
@@ -1085,13 +1085,13 @@ void func_8010B2D4(u8 *a)
         case 2:
             break;
         }
-        func_8004190C(a);
-        func_800518FC(a);
+        f_AdvanceActorAnimationAndStoreCompletion(a);
+        f_UpdateActorScaledOffsetModelTransforms(a);
         break;
     case 2:
         break;
     case 3:
-        func_8007A624(a);
+        f_DestroyActor(a);
         break;
     }
 }
@@ -1100,7 +1100,7 @@ void func_8010B2D4();
 void func_8010BC8C();
 u8 *func_8010B44C(void *a)
 {
-    u8 *r = func_80072DDC(a, 3, 3, 0x1A);
+    u8 *r = f_AllocateActor(a, 3, 3, 0x1A);
 
     if (r != NULL) {
         *(void **)(r + 0x1C) = func_8010B2D4;
@@ -1115,24 +1115,24 @@ s32 func_8010B498(u8 *a)
     *(s16 *)(a + 0x32) = -0xF30;
     *(s16 *)(a + 0x36) = 0x4EB5;
     *(s16 *)(a + 0x56) = 0x800;
-    func_80077C40(a, D_8001B860, 0);
+    f_StartActorSkeletalAnimation(a, D_8001B860, 0);
     return 1;
 }
 
-extern void *D_800ECF80_1c35;
-extern u8 D_8010D490_65f3[];
+extern void *g_FileTableEntry10_voidPtr;
+extern u8 D_8010D490_u8Array[];
 void func_8010B4E0(u8 *a)
 {
     switch (a[5]) {
     case 0:
         if (((s32 (*)())func_8010B11C)() != 0) {
             a[5]++;
-            func_80040CDC(a, D_8001B860, D_8010CAB8);
+            f_InitializeActorScript(a, D_8001B860, D_8010CAB8);
             a[0x70] = 1;
         }
         break;
     case 1:
-        func_80041098(a);
+        f_RunActorScriptInterpreter(a);
         if (a[0x70] == 0xFF) {
             a[5]++;
         }
@@ -1143,8 +1143,8 @@ void func_8010B4E0(u8 *a)
 }
 
 #define H(p, o) (*(s16 *)((u8 *)(p) + (o)))
-extern s32 D_800ECF68;
-extern s32 D_800ECFA8;
+extern s32 g_FileTableEntry4;
+extern s32 g_FileTableEntry20;
 extern u8 D_8010CB80[];
 extern u8 D_8010CBD0[];
 extern u8 D_8010D39C[];
@@ -1153,11 +1153,11 @@ void func_8010B588(u8 *a)
     switch (a[6]) {
     case 0:
         a[6]++;
-        func_80040CDC(a, D_80017FE8, D_8010CB80);
+        f_InitializeActorScript(a, D_80017FE8, D_8010CB80);
         a[0x70] = 1;
         break;
     case 2:
-        if (D_800BF9B4 == 2) {
+        if (g_KujaraSummitProgress == 2) {
             H(a, 0x2E) = 0x1144;
             H(a, 0x36) = 0x4AB5;
             H(a, 0x56) = 0x500;
@@ -1165,40 +1165,40 @@ void func_8010B588(u8 *a)
         }
         break;
     case 3:
-        if (D_800BF9B4 == 3) {
-            *(s32 *)(a + 0x3C) = D_800ECFA8;
-            func_80077C40(a, D_8010D39C, 2);
-            func_80051B04(*(u8 **)(a + 0xC4), 0x12, 0xF);
-            func_80051B04(*(u8 **)(a + 0xD0), 0x12, 0x10);
-            func_80051B04(*(u8 **)(a + 0xDC), 0x12, 0x11);
+        if (g_KujaraSummitProgress == 3) {
+            *(s32 *)(a + 0x3C) = g_FileTableEntry20;
+            f_StartActorSkeletalAnimation(a, D_8010D39C, 2);
+            f_SetActorPartModel(*(u8 **)(a + 0xC4), 0x12, 0xF);
+            f_SetActorPartModel(*(u8 **)(a + 0xD0), 0x12, 0x10);
+            f_SetActorPartModel(*(u8 **)(a + 0xDC), 0x12, 0x11);
             a[6]++;
         }
         break;
     case 4:
         if (a[0x79] == 1) {
             a[6]++;
-            func_80074590(3, 0, 0);
-            *(s32 *)(a + 0x3C) = D_800ECF68;
-            func_80077CFC(a, D_80017FE8, 2, 6);
-            func_80051B04(*(u8 **)(a + 0xC4), 0x12, 1);
-            func_80051B04(*(u8 **)(a + 0xD0), 0x12, 4);
-            func_80051B04(*(u8 **)(a + 0xDC), 0x12, 7);
+            f_PlaySoundEffect(3, 0, 0);
+            *(s32 *)(a + 0x3C) = g_FileTableEntry4;
+            f_StartActorSkeletalAnimationBlend(a, D_80017FE8, 2, 6);
+            f_SetActorPartModel(*(u8 **)(a + 0xC4), 0x12, 1);
+            f_SetActorPartModel(*(u8 **)(a + 0xD0), 0x12, 4);
+            f_SetActorPartModel(*(u8 **)(a + 0xDC), 0x12, 7);
         }
         break;
     case 5:
-        if (D_800BF9B4 == 6) {
+        if (g_KujaraSummitProgress == 6) {
             H(a, 0x2E) = 0x4010;
             H(a, 0x32) = -0xE42;
             H(a, 0x36) = 0x4EB5;
             H(a, 0x56) = 0x800;
             a[6]++;
-            func_80040CDC(a, D_80017FE8, D_8010CBD0);
+            f_InitializeActorScript(a, D_80017FE8, D_8010CBD0);
             a[0x70] = 1;
         }
         break;
     case 1:
     case 6:
-        func_80041098(a);
+        f_RunActorScriptInterpreter(a);
         if (a[0x70] == 0xFF) {
             a[6]++;
         }
@@ -1213,12 +1213,12 @@ void func_8010B798(u8 *a)
 
     switch (a[4]) {
     case 0:
-        t = D_800ECF58;
-        if (func_800519E0(a, 0xF, *(void **)(t + 0x48), D_8010CB08) != 0) {
+        t = g_FileTable;
+        if (f_InitializeMultiPartActorModel(a, 0xF, *(void **)(t + 0x48), D_8010CB08) != 0) {
             break;
         }
         *(void **)(a + 0x3C) = *(void **)(t + 0x10);
-        func_80077C40(a, D_80017FE8, 2);
+        f_StartActorSkeletalAnimation(a, D_80017FE8, 2);
         *(s16 *)(a + 0x84) = 0x60;
         a[3] = 1;
         a[4]++;
@@ -1226,15 +1226,15 @@ void func_8010B798(u8 *a)
         func_8010AE30(a);
         break;
     case 1:
-        func_8007778C(a);
+        f_TestAndQueueActorForRender(a);
         func_8010B588(a);
-        func_8004190C(a);
-        func_800518FC(a);
+        f_AdvanceActorAnimationAndStoreCompletion(a);
+        f_UpdateActorScaledOffsetModelTransforms(a);
         break;
     case 2:
         break;
     case 3:
-        func_8007A624(a);
+        f_DestroyActor(a);
         break;
     }
 }
@@ -1248,7 +1248,7 @@ s32 func_8010B8AC(u8 *a)
         break;
     case 1:
         if (a[1] == 0) {
-            func_80074590(7, 0, 0);
+            f_PlaySoundEffect(7, 0, 0);
             a[0x78]++;
         }
     case 2:
@@ -1271,18 +1271,18 @@ void func_8010B990(u8 *a)
 
     switch (a[4]) {
     case 0:
-        t = D_800ECF58;
-        if (func_800519E0(a, 0xF, *(void **)(t + 0x4C), D_8010C9B0) != 0) {
+        t = g_FileTable;
+        if (f_InitializeMultiPartActorModel(a, 0xF, *(void **)(t + 0x4C), D_8010C9B0) != 0) {
             break;
         }
         *(void **)(a + 0x3C) = *(void **)(t + 0x50);
-        func_80077C40(a, D_8010D39C, 0);
+        f_StartActorSkeletalAnimation(a, D_8010D39C, 0);
         *(s16 *)(a + 0x56) = 0x400;
         *(s16 *)(a + 0x54) = 0x200;
         a[4]++;
         break;
     case 1:
-        if (D_800BF9B4 != 5) {
+        if (g_KujaraSummitProgress != 5) {
             break;
         }
         switch (a[5]) {
@@ -1290,20 +1290,20 @@ void func_8010B990(u8 *a)
             v.x = *(s16 *)(a + 0x2E);
             v.y = *(s16 *)(a + 0x32);
             v.z = *(s16 *)(a + 0x36) + 0x76C;
-            func_8003116C(0x2B, &v, 0);
+            f_SpawnTransientEffectAtFixedPosition(0x2B, &v, 0);
             a[5]++;
             break;
         case 1:
             *(s16 *)(a + 0x36) += 10;
-            func_8004190C(a);
-            func_800518FC(a);
-            func_8007778C(a);
+            f_AdvanceActorAnimationAndStoreCompletion(a);
+            f_UpdateActorScaledOffsetModelTransforms(a);
+            f_TestAndQueueActorForRender(a);
             break;
         }
         break;
     case 2:
     case 3:
-        func_8007A624(a);
+        f_DestroyActor(a);
         break;
     }
 }
@@ -1314,7 +1314,7 @@ void func_8010BAF8(u8 *a)
     u8 *q;
     s32 s;
 
-    if (func_8007778C(a) == 0) {
+    if (f_TestAndQueueActorForRender(a) == 0) {
         a[4] = 3;
     }
     s = a[5];
@@ -1326,7 +1326,7 @@ void func_8010BAF8(u8 *a)
         H(q, 0x32) = H(a, 0x32);
         H(q, 0x36) = H(a, 0x36);
     case 1:
-        if (D_800BF9B4 == 3) {
+        if (g_KujaraSummitProgress == 3) {
             H(a, 0x40) = 0xA;
             a[5]++;
         }
@@ -1354,7 +1354,7 @@ void func_8010BAF8(u8 *a)
     }
 }
 
-extern s32 D_800ECF80;
+extern s32 g_FileTableEntry10;
 extern M2C_UNK D_8010D490;
 void func_8010BC8C(void *arg0) {
     u8 temp_v1;
@@ -1366,8 +1366,8 @@ void func_8010BC8C(void *arg0) {
         M2C_FIELD(arg0, u8 *, 4) = 1U;
         if (M2C_FIELD(arg0, u8 *, 3) == 0) {
             temp_s0 = M2C_FIELD(arg0, void **, 0x10);
-            M2C_FIELD(arg0, s32 *, 0x3C) = (s32) D_800ECF80;
-            func_80077B38(arg0, &D_8010D490, 0);
+            M2C_FIELD(arg0, s32 *, 0x3C) = (s32) g_FileTableEntry10;
+            f_StartActorTimedFrameSequence(arg0, &D_8010D490, 0);
             M2C_FIELD(arg0, s8 *, 0xD) = 0;
             M2C_FIELD(arg0, s16 *, 0x5C) = 0;
             M2C_FIELD(arg0, s8 *, 0xB) = 0x10;
@@ -1388,14 +1388,14 @@ void func_8010BC8C(void *arg0) {
         }
         break;
     case 3:
-        func_8007A624(arg0);
+        f_DestroyActor(arg0);
         break;
     }
 }
 
 u8 *func_8010BDB8(void *a)
 {
-    u8 *r = func_80072DDC(a, 0, 3, 0x1E);
+    u8 *r = f_AllocateActor(a, 0, 3, 0x1E);
 
     if (r != NULL) {
         *(void **)(r + 0x1C) = func_8010BC8C;
@@ -1408,8 +1408,8 @@ void func_8010BE04(u8 *a)
 {
     u8 *o = *(u8 **)(a + 0x10);
 
-    *(void **)(a + 0x3C) = D_800ECF80_1c35;
-    func_80077B38(a, D_8010D490_65f3, 0);
+    *(void **)(a + 0x3C) = g_FileTableEntry10_voidPtr;
+    f_StartActorTimedFrameSequence(a, D_8010D490_u8Array, 0);
     a[0xD] = 0;
     *(s16 *)(a + 0x5C) = 0;
     a[0xB] = 0x10;
@@ -1441,7 +1441,7 @@ void func_8010BEAC(u8 *a)
         break;
     case 2:
     case 3:
-        func_8007A624(a);
+        f_DestroyActor(a);
         break;
     }
 }
@@ -1461,19 +1461,19 @@ void func_8010BF54(u8 *a)
     D_1F800090 = 0;
     for (i = 0; i < 2; i++) {
         func_80031D24(a + 0x2C, &v, a + 0x48);
-        func_80027768(D_8010CC08, 0, 0, *q);
+        f_DrawPackedGouraudQuadStream(D_8010CC08, 0, 0, *q);
         *(s16 *)(a + 0x4E) += 0x800;
     }
 }
 
-extern u8 *D_800ECF84;
+extern u8 *g_FileTableEntry11;
 extern s16 D_1F8000F0;
-extern s16 D_1F8000F2;
+extern s16 g_CameraYaw;
 extern u8 D_8010D390[];
 void func_8010BFFC(u8 *a)
 {
     s32 pad;
-    u8 *p = D_800ECF84;
+    u8 *p = g_FileTableEntry11;
     s32 x, y;
     u16 n;
     s32 i;
@@ -1519,7 +1519,7 @@ void func_8010BFFC(u8 *a)
         break;
     case 2: break;
     case 1:
-        { s32 k = D_1F8000F2; u16 w = *(u16 *)(a + 0x2C); x = ((w + 0x140) >> 1) - ((k * w) >> 12); }
+        { s32 k = g_CameraYaw; u16 w = *(u16 *)(a + 0x2C); x = ((w + 0x140) >> 1) - ((k * w) >> 12); }
         while (x < 0) {
             x += *(u16 *)(a + 0x30);
         }
@@ -1550,9 +1550,9 @@ typedef struct {
     s16 x;
     s16 y;
 } ClutCycle;
-extern ClutCycle D_8010D2FC_6d1b[];
-extern s8 D_8010D390_11b7[];
-extern u32 *D_800ED8C8_065b;
+extern ClutCycle D_8010D2FC_ClutCycleArray[];
+extern s8 D_8010D390_s8Array[];
+extern u32 *g_RenderOrderingTables_u32Ptr;
 typedef struct {
     u32 tag;
     u32 rgbc;
@@ -1560,7 +1560,7 @@ typedef struct {
     u16 uv;
     u16 clut;
 } T2Sprt16;
-extern T2Sprt16 *D_800BF544_e6cf;
+extern T2Sprt16 *g_UiPrimitiveCursor_T2Sprt16Ptr;
 void func_8010C26C(u8 *a)
 {
     s32 w2 = a[0x10] * 2;
@@ -1603,7 +1603,7 @@ void func_8010C26C(u8 *a)
         col -= a[0x10];
     }
     col <<= 1;
-    p = D_800BF544_e6cf;
+    p = g_UiPrimitiveCursor_T2Sprt16Ptr;
     start = p;
     for (y = y0; y < y0 + 0x100; y += 16) {
         c = col;
@@ -1631,26 +1631,26 @@ void func_8010C26C(u8 *a)
             row -= size;
         }
     }
-    last->tag = (last->tag & 0xFF000000) | D_800ED8C8_065b[0x7FF];
-    func_80083DE0(p, 0, 0, U(a, 4), 0);
+    last->tag = (last->tag & 0xFF000000) | g_RenderOrderingTables_u32Ptr[0x7FF];
+    SetDrawMode(p, 0, 0, U(a, 4), 0);
     p->tag = (u32)start | 0x02000000;
     q = p;
     p = (T2Sprt16 *)((u32 *)p + 3);
-    *(T2Sprt16 **)&D_800ED8C8_065b[0x7FF] = q;
-    D_800BF544_e6cf = p;
-    e = D_8010D2FC_6d1b;
+    *(T2Sprt16 **)&g_RenderOrderingTables_u32Ptr[0x7FF] = q;
+    g_UiPrimitiveCursor_T2Sprt16Ptr = p;
+    e = D_8010D2FC_ClutCycleArray;
     for (i = 0; i < 3; i++, e++) {
-        if (--D_8010D390_11b7[i] <= 0) {
+        if (--D_8010D390_s8Array[i] <= 0) {
             if (e->ptr[0] == 0xFF) {
                 e->ptr -= e->ptr[1];
             }
             data = e->clut + e->ptr[0] * 32;
-            D_8010D390_11b7[i] = e->ptr[1];
+            D_8010D390_s8Array[i] = e->ptr[1];
             r.x = e->x;
             r.y = e->y;
             r.w = 16;
             r.h = 1;
-            func_80081218(&r, data);
+            LoadImage(&r, data);
             e->ptr += 2;
         }
     }
@@ -1693,7 +1693,7 @@ void func_8010C6A0(void)
             r.y = e->y;
             r.w = 16;
             r.h = 1;
-            func_80081218(&r, data);
+            LoadImage(&r, data);
             e->ptr += 2;
         }
     }
@@ -1705,7 +1705,7 @@ extern s32 D_8010D398;
 extern s32 D_8010D320[];
 s32 func_8010C79C(void)
 {
-    u8 *p = D_1F800138_5432;
+    u8 *p = g_CurrentCooperativeWorker;
     s32 i;
     s32 y;
     s32 pad[2];
@@ -1719,7 +1719,7 @@ s32 func_8010C79C(void)
     case 1:
         D_8010D394--;
         if (D_8010D394 + 0x30C < -0x10) {
-            U(D_1F800138_5432, 0x54)++;
+            U(g_CurrentCooperativeWorker, 0x54)++;
             break;
         }
         y = D_8010D394 + D_8010D398 * 30;
@@ -1734,7 +1734,7 @@ s32 func_8010C79C(void)
             if (y + i * 30 >= 0xF0) {
                 break;
             }
-            func_80079374((s16)(0xA0 - ((func_80079528(D_8010D320[D_8010D398 + i]) << 3) >> 1)), (s16)(y + i * 30), 0,
+            f_DrawTallMenuText((s16)(0xA0 - ((f_GetMenuTextLength(D_8010D320[D_8010D398 + i]) << 3) >> 1)), (s16)(y + i * 30), 0,
                           D_8010D320[D_8010D398 + i], 1);
         }
         break;

@@ -45,7 +45,11 @@ def main():
     addr2name = {v: k for k, v in sym.items()}
     path = os.path.join(ROOT, "src", prog, prog + ".c")
     text = open(path).read()
-    # 1. renames
+    # 1. renames (an overlay's C also calls MAIN's functions by name)
+    if prog not in ("main", "boot"):
+        for k, v in symbols("main").items():
+            if k not in sym and not k.startswith("g_"):
+                addr2name.setdefault(v, k)
     def ren(m):
         ad = int(m.group(1), 16)
         return addr2name.get(ad, m.group(0))

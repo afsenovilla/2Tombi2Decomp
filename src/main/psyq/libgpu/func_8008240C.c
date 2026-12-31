@@ -1,6 +1,6 @@
 #include "common.h"
 
-extern s32 *D_800A5AA8;
+extern s32 *g_GpuGp1Register;
 s32 func_8008240C(void) {
-    return *D_800A5AA8;
+    return *g_GpuGp1Register;
 }

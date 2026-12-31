@@ -34,7 +34,7 @@ typedef struct {
     char name[0x20];
 } CdlDIR;
 extern int D_800ABFC4;
-extern int D_800AC2D4;
+extern int g_CachedIsoDirectoryId;
 extern CdlFILE D_80102768[64];
 extern CdlDIR D_80102D68[128];
 extern unsigned char D_80104368[0x800];
@@ -46,7 +46,7 @@ s32 func_8008BF50(s32 dirNum) {
     u8* entry;
     s32 i;
     short* namePtr;
-    if (dirNum == D_800AC2D4) {
+    if (dirNum == g_CachedIsoDirectoryId) {
         return 1;
     }
     if (D_8008C1EC(1, (D_80102D68 - 1)[dirNum].lba.addr, D_80104368) != 1) {
@@ -91,7 +91,7 @@ s32 func_8008BF50(s32 dirNum) {
             break;
         }
     }
-    D_800AC2D4 = dirNum;
+    g_CachedIsoDirectoryId = dirNum;
     if (i < 64) {
         D_80102768[i].name[0] = '\0';
     }

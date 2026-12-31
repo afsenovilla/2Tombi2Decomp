@@ -5,20 +5,20 @@
 
 /* The global game state at 0x800BF870 (USA). Fields are added as functions using them are matched. */
 typedef struct GameState {
-    /* 0x000 */ u8 unk0;            /* current area? (switches over it pick per-area code) */
-    /* 0x001 */ u8 pad1[0x243];     /* +0x004: s32 (func_8004B3F4 adds to it). Older drafts index pad1 past its end
+    /* 0x000 */ u8 area;            /* the current area, 0x00 (A00) to 0x15 (A0L) */
+    /* 0x001 */ u8 pad1[0x243];     /* +0x004: s32 (f_GrantPickupAP adds to it). Older drafts index pad1 past its end
                                      * (pad1[i] is offset i + 1): same code, the fields get names as they are found */
     /* 0x244 */ u8 itemCounts[0x300]; /* how many of each item (f_RemoveItemWith*Message) */
     /* 0x544 */ u8 appleBits[0x80]; /* collected-apple flags, one bit per apple (f_TestAppleCollectedBit) */
-    /* 0x5C4 */ s32 flags5C4;       /* bit flags set by func_8006F02C */
+    /* 0x5C4 */ s32 flags5C4;       /* bit flags set by f_UnlockMovementHint */
     /* 0x5C8 */ u8 pad5C8[0x10];
-    /* 0x5D8 */ s32 flags5D8;       /* bit flags set by func_8006F00C */
+    /* 0x5D8 */ s32 flags5D8;       /* bit flags set by f_MarkMovementHintSeen */
 } GameState;
 
-extern GameState D_800BF870;
+extern GameState g_GameState;
 
 /* The cooperative workers (threads for disc reads and streaming): three slots of 0x70 bytes at 0x801FE000 (USA),
- * each with a 0x800-byte stack from 0x801FEA00 (func_80051E00); slot 1 (0x801FE070) is the disc worker. Reached
+ * each with a 0x800-byte stack from 0x801FEA00 (f_InitializeCooperativeWorkerScheduler); slot 1 (0x801FE070) is the disc worker. Reached
  * through constant pointers, not symbols (lui/ori). f_OpenCooperativeWorkerThread / f_CloseCooperativeWorkerThread. */
 typedef struct WorkerState {
     /* 0x00 */ u16 busy;
@@ -56,10 +56,10 @@ typedef struct MessageBank {
     /* 0x2B4 */ u16 *offsets;
     /* 0x2B8 */ u8 *text;
 } MessageBank;
-extern MessageBank D_800BF548;
+extern MessageBank g_PopupManager;
 
 /* Camera state (0x90 bytes) at 0x800E8008, named g_CameraState (config/undefined_syms.ld; the drafts still call it
- * D_800E8008). f_SetCameraMode. */
+ * g_CameraState_u8Array). f_SetCameraMode. */
 typedef struct CameraState {
     /* 0x00 */ u8 pad0[4];
     /* 0x04 */ u8 unk4;

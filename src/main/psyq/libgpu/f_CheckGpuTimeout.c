@@ -3,33 +3,33 @@
 // AS gnu
 // EPILOGUE sony
 #include "common.h"
-extern volatile s32 *D_800A5AA8;
-extern volatile s32 *D_800A5AAC;
-extern volatile s32 *D_800A5AB4;
-extern volatile s32 *D_800A5AC4;
-extern volatile s32 D_800A5AC8;
-extern volatile s32 D_800A5ACC;
-extern s32 D_800A5AD8;
-extern s32 D_800A5ADC;
-extern s32 D_800A5AE0;
+extern volatile s32 *g_GpuGp1Register;
+extern volatile s32 *g_GpuDmaMadrRegister_s32Ptr;
+extern volatile s32 *g_GpuDmaChcrRegister;
+extern volatile s32 *g_DmaControlRegister;
+extern volatile s32 g_GpuQueueWriteIndex_vs32;
+extern volatile s32 g_GpuQueueReadIndex_vs32;
+extern s32 g_GpuResetSavedInterruptMask;
+extern s32 g_GpuTimeoutDeadline;
+extern s32 g_GpuTimeoutSpinCount;
 extern char D_8001BFE0[];
 s32 VSync(s32);
 s32 SetIntrMask(s32);
 
 s32 f_CheckGpuTimeout(void) {
     s32 m;
-    if (D_800A5ADC < VSync(-1) || D_800A5AE0++ > 0xF0000) {
-        *D_800A5AA8;
-        printf(D_8001BFE0, (D_800A5AC8 - D_800A5ACC) & 0x3F, *D_800A5AA8, *D_800A5AB4, *D_800A5AAC);
+    if (g_GpuTimeoutDeadline < VSync(-1) || g_GpuTimeoutSpinCount++ > 0xF0000) {
+        *g_GpuGp1Register;
+        printf(D_8001BFE0, (g_GpuQueueWriteIndex_vs32 - g_GpuQueueReadIndex_vs32) & 0x3F, *g_GpuGp1Register, *g_GpuDmaChcrRegister, *g_GpuDmaMadrRegister_s32Ptr);
         m = SetIntrMask(0);
-        D_800A5ACC = 0;
-        D_800A5AD8 = m;
-        D_800A5AC8 = D_800A5ACC;
-        *D_800A5AB4 = 0x401;
-        *D_800A5AC4 |= 0x800;
-        *D_800A5AA8 = 0x02000000;
-        *D_800A5AA8 = 0x01000000;
-        SetIntrMask(D_800A5AD8);
+        g_GpuQueueReadIndex_vs32 = 0;
+        g_GpuResetSavedInterruptMask = m;
+        g_GpuQueueWriteIndex_vs32 = g_GpuQueueReadIndex_vs32;
+        *g_GpuDmaChcrRegister = 0x401;
+        *g_DmaControlRegister |= 0x800;
+        *g_GpuGp1Register = 0x02000000;
+        *g_GpuGp1Register = 0x01000000;
+        SetIntrMask(g_GpuResetSavedInterruptMask);
         return -1;
     }
     return 0;

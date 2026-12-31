@@ -58,7 +58,7 @@ extern CrdMenu D_800BF498;
         s = &D_800BF498;                     \
         m = -1;                              \
         if (s->x18 != w) {                   \
-            func_8009A5B0(s->xC, msg);       \
+            strcpy(s->xC, msg);       \
             s->x18 = w;                      \
         }                                    \
         if (s->x1A != m) {                   \
@@ -79,23 +79,23 @@ extern CrdMenu D_800BF498;
             s->x18 = m;                      \
         }                                    \
         if (s->x1A != w) {                   \
-            func_8009A5B0(s->x10, msg);      \
+            strcpy(s->x10, msg);      \
             s->x1A = w;                      \
         }                                    \
     }
 /* Which of the four card events (D_800BF498.x1C..x28) fired, 1..4, or 0 */
 static inline u8 crd_card_event(void)
 {
-    if (func_80080840(D_800BF498.x1C) == 1) {
+    if (TestEvent(D_800BF498.x1C) == 1) {
         return 1;
     }
-    if (func_80080840(D_800BF498.x20) == 1) {
+    if (TestEvent(D_800BF498.x20) == 1) {
         return 2;
     }
-    if (func_80080840(D_800BF498.x24) == 1) {
+    if (TestEvent(D_800BF498.x24) == 1) {
         return 3;
     }
-    if (func_80080840(D_800BF498.x28) == 1) {
+    if (TestEvent(D_800BF498.x28) == 1) {
         return 4;
     }
     return 0;
@@ -103,16 +103,16 @@ static inline u8 crd_card_event(void)
 /* crd_card_event, or 2 once the wait counter x43 runs out */
 static inline u8 crd_card_event_wait(void)
 {
-    if (func_80080840(D_800BF498.x1C) == 1) {
+    if (TestEvent(D_800BF498.x1C) == 1) {
         return 1;
     }
-    if (func_80080840(D_800BF498.x20) == 1) {
+    if (TestEvent(D_800BF498.x20) == 1) {
         return 2;
     }
-    if (func_80080840(D_800BF498.x24) == 1) {
+    if (TestEvent(D_800BF498.x24) == 1) {
         return 3;
     }
-    if (func_80080840(D_800BF498.x28) == 1) {
+    if (TestEvent(D_800BF498.x28) == 1) {
         return 4;
     }
     if (++D_800BF498.x43 >= 0xFF) {
@@ -133,13 +133,13 @@ static inline void crd_draw_label(u8 *str, CrdRect *r, s32 sel)
         col = 6;
         mode = 0x60;
     }
-    func_80079374((s16)(r->x + r->w), r->y, col, str, 3);
+    f_DrawTallMenuText((s16)(r->x + r->w), r->y, col, str, 3);
     r->w *= 2;
-    r->w += func_8009A600(str) << 3;
+    r->w += strlen(str) << 3;
     func_8005019C(r, mode, 0, 3);
 }
 
-extern u16 D_800ECF54;
+extern u16 g_ButtonsHeld;
 #define H(p, o) (*(s16 *)((u8 *)(p) + (o)))
 
 u8 func_8018A1E8(CrdMenu *a)
@@ -149,7 +149,7 @@ u8 func_8018A1E8(CrdMenu *a)
     u8 r;
     switch (a->x40) {
     case 0:
-        func_8009BA90(port);
+        _card_info(port);
         a->x40 = one;
         a->x43 = 0;
         a->x41 = 0xFF;
@@ -165,22 +165,22 @@ u8 func_8018A1E8(CrdMenu *a)
                 a->x42 = 0;
                 break;
             }
-            func_80080840(D_800BF498.x2C);
-            func_80080840(D_800BF498.x30);
-            func_80080840(D_800BF498.x34);
-            func_80080840(D_800BF498.x38);
-            func_8009BAB0(port);
+            TestEvent(D_800BF498.x2C);
+            TestEvent(D_800BF498.x30);
+            TestEvent(D_800BF498.x34);
+            TestEvent(D_800BF498.x38);
+            _card_clear(port);
             while (1) {
-                if (func_80080840(D_800BF498.x2C) == 1) {
+                if (TestEvent(D_800BF498.x2C) == 1) {
                     break;
                 }
-                if (func_80080840(D_800BF498.x30) == 1) {
+                if (TestEvent(D_800BF498.x30) == 1) {
                     break;
                 }
-                if (func_80080840(D_800BF498.x34) == 1) {
+                if (TestEvent(D_800BF498.x34) == 1) {
                     break;
                 }
-                if (func_80080840(D_800BF498.x38) == 1) {
+                if (TestEvent(D_800BF498.x38) == 1) {
                     break;
                 }
             }
@@ -230,13 +230,13 @@ static inline void PutNum(u8 *dst, s32 n, s32 w)
     Tbl tbl = D_8018A02C;
     u8 *p = buf;
     do {
-        func_8009A5B0(p, tbl.p[n % 10]);
+        strcpy(p, tbl.p[n % 10]);
         p += 2;
         n /= 10;
     } while (n != 0);
     w *= 2;
     while (p - buf < w) {
-        func_8009A5B0(p, tbl.p[0]);
+        strcpy(p, tbl.p[0]);
         p += 2;
     }
     for (p -= 2; p >= buf; p -= 2) {
@@ -249,7 +249,7 @@ void func_8018A428(u8 *a)
     s32 i;
     u8 *p;
     u8 *q;
-    func_8009A420(a, 0, 0x380);
+    memset(a, 0, 0x380);
     a[0] = 0x53;
     a[1] = 0x43;
     a[2] = 0x11;
@@ -286,7 +286,7 @@ void func_8018A428(u8 *a)
     *(Blk80 *)(a + 0x200) = D_80190064;
 }
 
-extern u16 D_800ECF54;
+extern u16 g_ButtonsHeld;
 #define H(p, o) (*(s16 *)((u8 *)(p) + (o)))
 extern char D_8018A090[];
 extern char D_8018A0A0[];
@@ -302,14 +302,14 @@ s32 func_8018AEB8(u8 *buf, s32 port, u8 *st)
         return 0;
     }
     slot = port << 4;
-    func_8009B0C0(name, D_8018A090, slot, D_8018A0A0, st[0]);
+    sprintf(name, D_8018A090, slot, D_8018A0A0, st[0]);
     if (st[2] == 0) {
-        fd = func_800808B0(name, 0x10200);
+        fd = open(name, 0x10200);
         D_800BF498.x4 = fd;
         if (fd == -1) {
             goto fail;
         }
-        func_800808F0(fd);
+        close(fd);
         st[2] = 1;
         return 2;
     }
@@ -320,18 +320,18 @@ s32 func_8018AEB8(u8 *buf, s32 port, u8 *st)
         sum ^= *p++;
     }
     buf[0x97F] = sum;
-    D_800BF498.x4 = func_800808B0(name, 0x8002);
+    D_800BF498.x4 = open(name, 0x8002);
     if (D_800BF498.x4 == -1) {
         goto fail;
     }
-    func_80080840(D_800BF498.x1C);
-    func_80080840(D_800BF498.x20);
-    func_80080840(D_800BF498.x24);
-    func_80080840(D_800BF498.x28);
-    func_800808E0(D_800BF498.x4, buf, 0x980);
+    TestEvent(D_800BF498.x1C);
+    TestEvent(D_800BF498.x20);
+    TestEvent(D_800BF498.x24);
+    TestEvent(D_800BF498.x28);
+    write(D_800BF498.x4, buf, 0x980);
     return 1;
 fail:
-    func_800808F0(D_800BF498.x4);
+    close(D_800BF498.x4);
     return 0;
 }
 
@@ -351,22 +351,22 @@ void func_8018B020(CrdMenu *a)
     e = a->x8;
     if (a->x46 != 0xFF) {
         k = a->x47 * 0x3C;
-        func_8009B0C0(name, D_8018A090, a->x46 << 4, D_8018A0A0, (e + k)[4]);
+        sprintf(name, D_8018A090, a->x46 << 4, D_8018A0A0, (e + k)[4]);
         n = name;
         dst = a->x14;
         for (i = 0; i < 7; i++) {
-            a->x4 = func_800808B0(n, 0x8001);
+            a->x4 = open(n, 0x8001);
             if (a->x4 != -1) {
-                if (func_800808C0(a->x4, 0x380, 0) != -1) {
-                    func_80080840(D_800BF498.x1C);
-                    func_80080840(D_800BF498.x20);
-                    func_80080840(D_800BF498.x24);
-                    func_80080840(D_800BF498.x28);
-                    func_800808D0(a->x4, dst, 0x600);
+                if (lseek(a->x4, 0x380, 0) != -1) {
+                    TestEvent(D_800BF498.x1C);
+                    TestEvent(D_800BF498.x20);
+                    TestEvent(D_800BF498.x24);
+                    TestEvent(D_800BF498.x28);
+                    read(a->x4, dst, 0x600);
                     ok = 1;
                     goto done;
                 }
-                func_800808F0(a->x4);
+                close(a->x4);
             }
         }
         ok = 0;
@@ -397,7 +397,7 @@ void func_8018B1A4(CrdMenu *a)
     if (a->x3E == 0) {
         return;
     }
-    func_800808F0(a->x4);
+    close(a->x4);
     if (a->x3E == 1 && (p = a->x14)[0x5FE] == 3) {
         b = p;
         sum = 0;
@@ -405,9 +405,9 @@ void func_8018B1A4(CrdMenu *a)
             sum ^= *p++;
         }
         if (b[0x5FF] == sum) {
-            D_1F8001FF = D_800BF870.unk0;
-            D_1F800278 = *(u16 *)((u8 *)&D_800BF870 + 0x5E6);
-            *(CrdSaveBlk *)&D_800BF870 = *(CrdSaveBlk *)a->x14;
+            D_1F8001FF = g_GameState.area;
+            D_1F800278 = *(u16 *)((u8 *)&g_GameState + 0x5E6);
+            *(CrdSaveBlk *)&g_GameState = *(CrdSaveBlk *)a->x14;
             a->x3F = 0;
             a->x40 = 0;
             return;
@@ -419,22 +419,22 @@ void func_8018B1A4(CrdMenu *a)
         port = a->x46 << 4;
     }
     if (a->x3E == 4 && port != ff) {
-        func_80080840(D_800BF498.x2C);
-        func_80080840(D_800BF498.x30);
-        func_80080840(D_800BF498.x34);
-        func_80080840(D_800BF498.x38);
-        func_8009BAB0(port);
+        TestEvent(D_800BF498.x2C);
+        TestEvent(D_800BF498.x30);
+        TestEvent(D_800BF498.x34);
+        TestEvent(D_800BF498.x38);
+        _card_clear(port);
         while (1) {
-            if (func_80080840(D_800BF498.x2C) == 1) {
+            if (TestEvent(D_800BF498.x2C) == 1) {
                 break;
             }
-            if (func_80080840(D_800BF498.x30) == 1) {
+            if (TestEvent(D_800BF498.x30) == 1) {
                 break;
             }
-            if (func_80080840(D_800BF498.x34) == 1) {
+            if (TestEvent(D_800BF498.x34) == 1) {
                 break;
             }
-            if (func_80080840(D_800BF498.x38) == 1) {
+            if (TestEvent(D_800BF498.x38) == 1) {
                 break;
             }
         }
@@ -460,10 +460,10 @@ void func_8018B478(CrdMenu *a)
         return;
     }
     e = a->x8;
-    func_8009A420(a->x14, 0, 0x980);
+    memset(a->x14, 0, 0x980);
     func_8018A428(a->x14);
-    D_800BF870.pad1[0x17A] = 0;
-    *(CrdSaveBlk *)(a->x14 + 0x380) = *(CrdSaveBlk *)&D_800BF870;
+    g_GameState.pad1[0x17A] = 0;
+    *(CrdSaveBlk *)(a->x14 + 0x380) = *(CrdSaveBlk *)&g_GameState;
     switch (func_8018AEB8(a->x14, a->x46, e + (a->x47 * 0x3C + 4))) {
     case 0:
         if (a->x46 == 0xFF || ++a->x5A >= 3) {
@@ -504,22 +504,22 @@ void func_8018B660(CrdMenu *a)
     e = a->x8;
     if (a->x46 != 0xFF) {
         k = a->x47 * 0x3C;
-        func_8009B0C0(name, D_8018A090, a->x46 << 4, D_8018A0A0, (e + k)[4]);
+        sprintf(name, D_8018A090, a->x46 << 4, D_8018A0A0, (e + k)[4]);
         n = name;
         dst = a->x14;
         for (i = 0; i < 7; i++) {
-            a->x4 = func_800808B0(n, 0x8001);
+            a->x4 = open(n, 0x8001);
             if (a->x4 != -1) {
-                if (func_800808C0(a->x4, 0x380, 0) != -1) {
-                    func_80080840(D_800BF498.x1C);
-                    func_80080840(D_800BF498.x20);
-                    func_80080840(D_800BF498.x24);
-                    func_80080840(D_800BF498.x28);
-                    func_800808D0(a->x4, dst, 0x600);
+                if (lseek(a->x4, 0x380, 0) != -1) {
+                    TestEvent(D_800BF498.x1C);
+                    TestEvent(D_800BF498.x20);
+                    TestEvent(D_800BF498.x24);
+                    TestEvent(D_800BF498.x28);
+                    read(a->x4, dst, 0x600);
                     ok = 1;
                     goto done;
                 }
-                func_800808F0(a->x4);
+                close(a->x4);
             }
         }
         ok = 0;
@@ -549,7 +549,7 @@ void func_8018B7E4(CrdMenu *a)
         return;
     }
     e = a->x8;
-    func_800808F0(a->x4);
+    close(a->x4);
     if (a->x3E == 1 && (p = a->x14)[0x5FE] == 3) {
         b = p;
         sum = 0;
@@ -575,22 +575,22 @@ void func_8018B7E4(CrdMenu *a)
         a->x5B = a->x3E;
     }
     if (a->x3E == 4) {
-        func_80080840(D_800BF498.x2C);
-        func_80080840(D_800BF498.x30);
-        func_80080840(D_800BF498.x34);
-        func_80080840(D_800BF498.x38);
-        func_8009BAB0(port);
+        TestEvent(D_800BF498.x2C);
+        TestEvent(D_800BF498.x30);
+        TestEvent(D_800BF498.x34);
+        TestEvent(D_800BF498.x38);
+        _card_clear(port);
         while (1) {
-            if (func_80080840(D_800BF498.x2C) == 1) {
+            if (TestEvent(D_800BF498.x2C) == 1) {
                 break;
             }
-            if (func_80080840(D_800BF498.x30) == 1) {
+            if (TestEvent(D_800BF498.x30) == 1) {
                 break;
             }
-            if (func_80080840(D_800BF498.x34) == 1) {
+            if (TestEvent(D_800BF498.x34) == 1) {
                 break;
             }
-            if (func_80080840(D_800BF498.x38) == 1) {
+            if (TestEvent(D_800BF498.x38) == 1) {
                 break;
             }
         }
@@ -603,8 +603,8 @@ void func_8018B7E4(CrdMenu *a)
         goto small;
     }
     k = a->x47 * 0x3C;
-    func_8009B0C0(name, D_8018A090, port, D_8018A0A0, (e + k)[4]);
-    func_80080910(name);
+    sprintf(name, D_8018A090, port, D_8018A0A0, (e + k)[4]);
+    erase(name);
 two:
     a->x3E = 2;
     goto done;
@@ -669,35 +669,35 @@ void func_8018BA68(CrdMenu *a)
     case 0:
         for (i = 0; i < 15; i++) {
             tbl = (u8 *)&D_800BED90[a->x46][i];
-            func_8009A420(tbl, 0, 0x3C);
+            memset(tbl, 0, 0x3C);
             tbl = (u8 *)ent;
             e = tbl + i * 0x3C;
-            func_8009A420(e, 0, 0x3C);
+            memset(e, 0, 0x3C);
             e[0] = i;
             e[1] = 0;
         }
         total = 0;
         ((u8 *)a + a->x46)[0x4E] = 0;
-        func_8009B0C0(path, D_8018A0B0, port);
+        sprintf(path, D_8018A0B0, port);
         n = 0xF;
-        if (func_80080940(path, &dir) != 0) {
+        if (firstfile(path, &dir) != 0) {
             nm = (char *)&dir;
             do {
-                if (func_8009A640(D_8018A0A0, nm, 0xF) == 0) {
+                if (strncmp(D_8018A0A0, nm, 0xF) == 0) {
                     ((u8 *)a + a->x46)[0x4E]++;
-                    func_8009B0C0(path, D_8018A0BC, port, nm);
+                    sprintf(path, D_8018A0BC, port, nm);
                     pp = path;
                     for (i = 0; i < 7; i++) {
-                        fd = func_800808B0(pp, 1);
+                        fd = open(pp, 1);
                         if (fd != -1) {
-                            if (func_800808C0(fd, 0x380, 0) != -1) {
-                                if (func_800808D0(fd, hdr, 0x80) != -1) {
-                                    func_800808F0(fd);
+                            if (lseek(fd, 0x380, 0) != -1) {
+                                if (read(fd, hdr, 0x80) != -1) {
+                                    close(fd);
                                     ok = 1;
                                     goto done;
                                 }
                             }
-                            func_800808F0(fd);
+                            close(fd);
                         }
                     }
                     ok = 0;
@@ -713,13 +713,13 @@ void func_8018BA68(CrdMenu *a)
                     }
                     h = hdr;
                     if (nm[n] == '0') {
-                        e = tbl + func_8009A1F0(&nm[n + 1]) * 0x3C;
+                        e = tbl + atoi(&nm[n + 1]) * 0x3C;
                     } else {
-                        e = tbl + func_8009A1F0(&nm[n]) * 0x3C;
+                        e = tbl + atoi(&nm[n]) * 0x3C;
                     }
                     e[1] = 1;
                     e[2] = 1;
-                    func_8009A5B0(e + 3, path);
+                    strcpy(e + 3, path);
                     BH(e, 0x24) = BU(h, 0x2E);
                     e[0x21] = h[0x11];
                     e[0x22] = h[0];
@@ -734,7 +734,7 @@ void func_8018BA68(CrdMenu *a)
                     BW(e, 0x38) = BW(h, 4);
                 }
                 total += dir.size;
-            } while (func_80080900(&dir) != 0);
+            } while (nextfile(&dir) != 0);
         }
         free = 0xF - total / 0x2000;
         for (i = 0, pe = ent; i < free; pe++) {
@@ -755,7 +755,7 @@ void func_8018BA68(CrdMenu *a)
         a->x2++;
         break;
     case 1:
-        func_8009BA90(port);
+        _card_info(port);
         a->x43 = 0;
         a->x2++;
         break;
@@ -785,7 +785,7 @@ void func_8018BF74(u8 *a)
 
     switch (a[2]) {
     case 0:
-        func_8009BA90(port);
+        _card_info(port);
         a[0x43] = 0;
         (a + a[0x46])[0x4C] = 0;
         a[2]++;
@@ -800,22 +800,22 @@ void func_8018BF74(u8 *a)
                 break;
             }
         case 4:
-            func_80080840(D_800BF498.x2C);
-            func_80080840(D_800BF498.x30);
-            func_80080840(D_800BF498.x34);
-            func_80080840(D_800BF498.x38);
-            func_8009BAB0(port);
+            TestEvent(D_800BF498.x2C);
+            TestEvent(D_800BF498.x30);
+            TestEvent(D_800BF498.x34);
+            TestEvent(D_800BF498.x38);
+            _card_clear(port);
             while (1) {
-                if (func_80080840(D_800BF498.x2C) == 1) {
+                if (TestEvent(D_800BF498.x2C) == 1) {
                     break;
                 }
-                if (func_80080840(D_800BF498.x30) == 1) {
+                if (TestEvent(D_800BF498.x30) == 1) {
                     break;
                 }
-                if (func_80080840(D_800BF498.x34) == 1) {
+                if (TestEvent(D_800BF498.x34) == 1) {
                     break;
                 }
-                if (func_80080840(D_800BF498.x38) == 1) {
+                if (TestEvent(D_800BF498.x38) == 1) {
                     break;
                 }
             }
@@ -855,11 +855,11 @@ void func_8018BF74(u8 *a)
         a[0x40] = 0;
         break;
     case 2:
-        func_80080840(D_800BF498.x1C);
-        func_80080840(D_800BF498.x20);
-        func_80080840(D_800BF498.x24);
-        func_80080840(D_800BF498.x28);
-        func_8009BAA0(port);
+        TestEvent(D_800BF498.x1C);
+        TestEvent(D_800BF498.x20);
+        TestEvent(D_800BF498.x24);
+        TestEvent(D_800BF498.x28);
+        _card_load(port);
         a[0x43] = 0;
         a[2]++;
         break;
@@ -871,7 +871,7 @@ void func_8018BF74(u8 *a)
         case 4:
             if ((a + a[0x46])[0x4C] == 0) {
                 a[0x3E] = 0;
-                func_8009BA90(port);
+                _card_info(port);
                 a[0x43] = 0;
                 (a + a[0x46])[0x4C]++;
                 a[2] = 1;
@@ -921,7 +921,7 @@ typedef struct {
 } Pos_C4B4;
 extern Pos_C4B4 D_8018A0C8;
 extern s32 D_80017334[];
-extern s32 D_800ECF58;
+extern s32 g_FileTable;
 static inline void DrawIconB_C4B4(s16 x, s16 y, s16 id, s32 kind)
 {
     Prim_C4B4 pr;
@@ -946,7 +946,7 @@ static inline void DrawIconB_C4B4(s16 x, s16 y, s16 id, s32 kind)
     pr.w = 0;
     pr.x = x;
     pr.y = y;
-    func_8007E6DC(&pr.x, D_80017334[idx], D_800ECF58, &pr);
+    f_DrawPackedUiSpriteFrame(&pr.x, D_80017334[idx], g_FileTable, &pr);
 }
 static inline void DrawIcon_C4B4(s16 id, s16 x, s16 y, s32 mode)
 {
@@ -1004,7 +1004,7 @@ extern char D_8018A0FC[];
 extern char D_8018A104[];
 extern char D_8018A10C[];
 extern char D_8018A110[];
-char *func_80078798();
+char *f_GetWarpSectionDisplayName();
 void func_8018C790(s32 x, s32 y, s32 mode, u8 *e)
 {
     Rect_C790 r;
@@ -1021,26 +1021,26 @@ void func_8018C790(s32 x, s32 y, s32 mode, u8 *e)
     if (mode == 1) {
         col = 6;
     }
-    func_8009B0C0(D_801003B8, D_8018A0DC, e[0] + 1);
+    sprintf(D_801003B8, D_8018A0DC, e[0] + 1);
     c2 = col;
-    func_80079374((s16)(x + 4), (s16)(y + 0xA), c2, D_801003B8, 5);
+    f_DrawTallMenuText((s16)(x + 4), (s16)(y + 0xA), c2, D_801003B8, 5);
     if (e[2] == 1) {
         t = *(u32 *)(e + 0x34);
         h = t / 108000;
-        func_8009B0C0(D_801003B8, D_8018A0E4, h % 1000, t / 1800 - h * 60, t / 30 - (t / 1800) * 60);
-        func_80079374((s16)(x + 0x18), (s16)(y + 2), c2, D_801003B8, 5);
-        func_8009B0C0(D_801003B8, D_8018A0F4, *(s32 *)(e + 0x38));
-        func_80079324((s16)(x + 0x18), (s16)(y + 0x14), c2, D_801003B8, 5);
-        func_80079324((s16)(x + 0xB0), (s16)y, c2, D_8018A0FC, 5);
-        func_8009B0C0(D_801003B8, D_8018A104, (u16)(*(u16 *)(e + 0x30) % 1000U), (u16)(*(u16 *)(e + 0x32) % 1000U));
+        sprintf(D_801003B8, D_8018A0E4, h % 1000, t / 1800 - h * 60, t / 30 - (t / 1800) * 60);
+        f_DrawTallMenuText((s16)(x + 0x18), (s16)(y + 2), c2, D_801003B8, 5);
+        sprintf(D_801003B8, D_8018A0F4, *(s32 *)(e + 0x38));
+        f_DrawSmallMenuText((s16)(x + 0x18), (s16)(y + 0x14), c2, D_801003B8, 5);
+        f_DrawSmallMenuText((s16)(x + 0xB0), (s16)y, c2, D_8018A0FC, 5);
+        sprintf(D_801003B8, D_8018A104, (u16)(*(u16 *)(e + 0x30) % 1000U), (u16)(*(u16 *)(e + 0x32) % 1000U));
         y8 = y + 8;
-        func_80079324((s16)(x + 0xB0), (s16)y8, c2, D_801003B8, 5);
+        f_DrawSmallMenuText((s16)(x + 0xB0), (s16)y8, c2, D_801003B8, 5);
         func_8018C4B4(e, mode, x, y);
         if (e[0x27] != 0) {
             DrawIcon_C4B4(0xDB, x + 0x70, y8, mode);
             cnt = 0;
-            func_8009B0C0(D_801003B8, D_8018A10C, e[0x27]);
-            func_80079374((s16)(x + 0x7C), (s16)(y + 2), col, D_801003B8, 5);
+            sprintf(D_801003B8, D_8018A10C, e[0x27]);
+            f_DrawTallMenuText((s16)(x + 0x7C), (s16)(y + 2), col, D_801003B8, 5);
             for (i = 0; i < 8; i++) {
                 if ((e + i)[0x28] & 0x80) {
                     cnt++;
@@ -1048,13 +1048,13 @@ void func_8018C790(s32 x, s32 y, s32 mode, u8 *e)
             }
             if (cnt != 0) {
                 DrawIcon_C4B4(0x13D, x + 0x94, y + 8, mode);
-                func_8009B0C0(D_801003B8, D_8018A10C, cnt);
-                func_80079374((s16)(x + 0xA0), (s16)(y + 2), col, D_801003B8, 5);
+                sprintf(D_801003B8, D_8018A10C, cnt);
+                f_DrawTallMenuText((s16)(x + 0xA0), (s16)(y + 2), col, D_801003B8, 5);
             }
         }
-        func_80079324((s16)(x + 0x78), (s16)(y + 0x10), col, func_80078798(e[0x22], e[0x23]), 5);
+        f_DrawSmallMenuText((s16)(x + 0x78), (s16)(y + 0x10), col, f_GetWarpSectionDisplayName(e[0x22], e[0x23]), 5);
     } else {
-        func_80079374((s16)(x + 0x78), (s16)(y + 0xA), c2, D_8018A110, 5);
+        f_DrawTallMenuText((s16)(x + 0x78), (s16)(y + 0xA), c2, D_8018A110, 5);
     }
     r.x = x;
     r.y = y;
@@ -1081,7 +1081,7 @@ void func_8018CCCC(u8 *a)
             continue;
         }
         str = D_800A2854[ids[i]];
-        r.x = 0x50 - func_8009A600(str) * 4;
+        r.x = 0x50 - strlen(str) * 4;
         if (i != 0) {
             r.x += 0xA0;
         }
@@ -1094,9 +1094,9 @@ void func_8018CCCC(u8 *a)
             col = 6;
             mode = 0x60;
         }
-        func_80079374((s16)(r.x + r.w), r.y, col, str, 3);
+        f_DrawTallMenuText((s16)(r.x + r.w), r.y, col, str, 3);
         r.w *= 2;
-        r.w += func_8009A600(str) << 3;
+        r.w += strlen(str) << 3;
         func_8005019C(&r, mode, 0, 3);
     }
 }
@@ -1104,10 +1104,10 @@ void func_8018CCCC(u8 *a)
 typedef struct { s16 x, y, w, h; } Rect_CE40;
 typedef struct { u8 b0; u8 b1; s16 h2; s32 pad; s16 x, y, w, h; } Prim_CE40;
 typedef struct { u8 pad[0x52]; u8 sel; u8 x53; s16 x54; s16 x56; s16 x58; } CrdMenu_CE40;
-extern u32 *D_800BF544;
-extern u32 *D_800ED8C8;
+extern u32 *g_UiPrimitiveCursor;
+extern u32 *g_RenderOrderingTables;
 extern u8 D_1F800135;
-extern CrdMenu_CE40 D_800BF498_0e58;
+extern CrdMenu_CE40 D_800BF498_CrdMenu;
 extern s32 D_800174AC[];
 extern s32 D_800174B0[];
 void func_8018CE40(u8 *a)
@@ -1128,12 +1128,12 @@ void func_8018CE40(u8 *a)
 
     r.w = 0x140;
     r.h = 0xF0;
-    p = D_800BF544;
+    p = g_UiPrimitiveCursor;
     r.x = 0;
-    D_800BF544 = p + 3;
+    g_UiPrimitiveCursor = p + 3;
     r.y = D_1F800135 << 8;
-    func_80081CF8(p, &r);
-    ot = D_800ED8C8;
+    SetDrawArea(p, &r);
+    ot = g_RenderOrderingTables;
     *p = ot[5] | 0x02000000;
     ot[5] = (u32)p;
     m = *(s16 **)(a + 8);
@@ -1147,11 +1147,11 @@ void func_8018CE40(u8 *a)
             *(s16 *)(a + 0x56) += *(u16 *)(a + 0x58);
             if (*(s16 *)(a + 0x56) >= *(s16 *)(a + 0x54)) {
                 a[0x47]--;
-                if ((D_800ECF54 & 0x10) && a[0x47] != 0) {
-                    func_80074590(0x15, 0, 0);
-                    D_800BF498_0e58.sel = a[0x47] - 1;
-                    D_800BF498_0e58.x56 = 0x20;
-                    D_800BF498_0e58.x54 = 0x50;
+                if ((g_ButtonsHeld & 0x10) && a[0x47] != 0) {
+                    f_PlaySoundEffect(0x15, 0, 0);
+                    D_800BF498_CrdMenu.sel = a[0x47] - 1;
+                    D_800BF498_CrdMenu.x56 = 0x20;
+                    D_800BF498_CrdMenu.x54 = 0x50;
                 } else {
                     goto zero;
                 }
@@ -1160,11 +1160,11 @@ void func_8018CE40(u8 *a)
             *(s16 *)(a + 0x56) -= *(u16 *)(a + 0x58);
             if (*(s16 *)(a + 0x54) >= *(s16 *)(a + 0x56)) {
                 a[0x47]++;
-                if ((D_800ECF54 & 0x40) && a[0x47] < m[0] - 1) {
-                    func_80074590(0x15, 0, 0);
-                    D_800BF498_0e58.sel = a[0x47];
-                    D_800BF498_0e58.x56 = 0x50;
-                    D_800BF498_0e58.x54 = 0x20;
+                if ((g_ButtonsHeld & 0x40) && a[0x47] < m[0] - 1) {
+                    f_PlaySoundEffect(0x15, 0, 0);
+                    D_800BF498_CrdMenu.sel = a[0x47];
+                    D_800BF498_CrdMenu.x56 = 0x50;
+                    D_800BF498_CrdMenu.x54 = 0x20;
                 } else {
                 zero:
                     *(s16 *)(a + 0x54) = 0;
@@ -1200,11 +1200,11 @@ void func_8018CE40(u8 *a)
     r.x = 0x18;
     r.w = 0x118;
     r.h = 0x8D;
-    p = D_800BF544;
-    D_800BF544 = p + 3;
+    p = g_UiPrimitiveCursor;
+    g_UiPrimitiveCursor = p + 3;
     r.y = (D_1F800135 << 8) + 0x4B;
-    func_80081CF8(p, &r);
-    ot = D_800ED8C8;
+    SetDrawArea(p, &r);
+    ot = g_RenderOrderingTables;
     *p = ot[5] | 0x02000000;
     ot[5] = (u32)p;
     if (a[0x47] != 0) {
@@ -1216,7 +1216,7 @@ void func_8018CE40(u8 *a)
         pr.w = 0;
         pp->x = 0xE;
         pp->y = 0x62;
-        func_8007E6DC(&pr.x, D_800174AC[0], D_800ECF58, pp);
+        f_DrawPackedUiSpriteFrame(&pr.x, D_800174AC[0], g_FileTable, pp);
     }
     if (m[0] - a[0x47] >= 2) {
         pr.b1 = 5;
@@ -1227,7 +1227,7 @@ void func_8018CE40(u8 *a)
         pr.w = 0;
         pp_f->x = 0xE;
         pp_f->y = 0xC2;
-        func_8007E6DC(&pr.x, D_800174B0[0], D_800ECF58, pp_f);
+        f_DrawPackedUiSpriteFrame(&pr.x, D_800174B0[0], g_FileTable, pp_f);
     }
 }
 
@@ -1259,7 +1259,7 @@ void func_8018D26C(CrdMenu *unused)
     s32 w, n, y;
     u8 *s;
     if (*D_800BF498.x10 != 0) {
-        func_80079374(0x64, 8, 0, D_800BF498.x10, 4);
+        f_DrawTallMenuText(0x64, 8, 0, D_800BF498.x10, 4);
         func_8005019C(D_8018A114, 0x40, 0, 4);
     }
     s = D_800BF498.xC;
@@ -1280,7 +1280,7 @@ void func_8018D26C(CrdMenu *unused)
             r.y = 0x52;
             break;
         }
-        func_80079374(r.x, r.y, 0, D_800BF498.xC, 4);
+        f_DrawTallMenuText(r.x, r.y, 0, D_800BF498.xC, 4);
         func_8005019C(&r, 0x40, 0, 4);
     }
 }
@@ -1310,7 +1310,7 @@ static inline void DrawTile_D418(s16 x, s16 y, s32 id, s16 flag, u8 kind)
     pr.x = x;
     pr.y = y;
     id = D_80017334[id];
-    func_8007E6DC(&pr.x, id, D_800ECF58, &pr);
+    f_DrawPackedUiSpriteFrame(&pr.x, id, g_FileTable, &pr);
 }
 void func_8018D418(u8 *a)
 {
@@ -1340,21 +1340,21 @@ void func_8018D418(u8 *a)
     pr.h2 = 0;
     pr.h = 0;
     pr.w = 0;
-    func_8007E6DC(px, *(s32 *)(tb + t), D_800ECF58, &pr); } } } }
+    f_DrawPackedUiSpriteFrame(px, *(s32 *)(tb + t), g_FileTable, &pr); } } } }
     func_8005019C(D_8018A11C, 0x40, 0, 5);
-    func_80033AFC(0x4000, 0x14, 0x3C, 5);
-    func_80033AFC(0x8000, 0x60, 0x3C, 5);
-    func_80033AFC(0x2000, 0xAC, 0x3C, 5);
-    func_80033AFC(0x1000, 0xF8, 0x3C, 5);
-    func_80079324(0x1C, 0x38, 0x12, D_800A2854[0x2A], 5);
-    func_80079324(0x68, 0x38, 0x12, D_800A3A4C[6], 5);
-    func_80079324(0xB4, 0x38, 0x12, D_800A2854[0x29], 5);
+    f_DrawPauseMenuButtonIcon(0x4000, 0x14, 0x3C, 5);
+    f_DrawPauseMenuButtonIcon(0x8000, 0x60, 0x3C, 5);
+    f_DrawPauseMenuButtonIcon(0x2000, 0xAC, 0x3C, 5);
+    f_DrawPauseMenuButtonIcon(0x1000, 0xF8, 0x3C, 5);
+    f_DrawSmallMenuText(0x1C, 0x38, 0x12, D_800A2854[0x2A], 5);
+    f_DrawSmallMenuText(0x68, 0x38, 0x12, D_800A3A4C[6], 5);
+    f_DrawSmallMenuText(0xB4, 0x38, 0x12, D_800A2854[0x29], 5);
     if (a[0] == 1) {
-        func_80079324(0x100, 0x38, 0x12, D_800A2854[0x2B], 5);
+        f_DrawSmallMenuText(0x100, 0x38, 0x12, D_800A2854[0x2B], 5);
     } else {
-        func_80079324(0x100, 0x38, 0x12, D_800A3A4C[6], 5);
+        f_DrawSmallMenuText(0x100, 0x38, 0x12, D_800A3A4C[6], 5);
     }
-    p = (u8 *)(*(Tile_D418 **)&D_800BF544)++;
+    p = (u8 *)(*(Tile_D418 **)&g_UiPrimitiveCursor)++;
     p[3] = 3;
     *(u32 *)(p + 4) = 0x10101;
     p[7] = 0x62;
@@ -1363,13 +1363,13 @@ void func_8018D418(u8 *a)
     *(s16 *)(p + 0xC) = D_8018A124[2];
     *(s16 *)(p + 0xE) = D_8018A124[3];
     do {
-        ot = D_800ED8C8;
+        ot = g_RenderOrderingTables;
         *(u32 *)p = ot[5] | 0x03000000;
         ot[5] = (u32)p;
     } while (0);
-    q = (u32 *)(*(Mode_D418 **)&D_800BF544)++;
-    func_80083DE0(q, 0, 0, 0, 0);
-    ot_f = D_800ED8C8;
+    q = (u32 *)(*(Mode_D418 **)&g_UiPrimitiveCursor)++;
+    SetDrawMode(q, 0, 0, 0, 0);
+    ot_f = g_RenderOrderingTables;
     *q = ot_f[5] | 0x02000000;
     ot_f[5] = (u32)q;
     id2 = 0xEE;
@@ -1386,9 +1386,9 @@ void func_8018D418(u8 *a)
 
 typedef struct { s16 n; s16 pad; CrdEntry e[15]; } CrdList;
 extern u8 *D_800A2930;
-extern u8 *D_800A2934_4db7;
+extern u8 *D_800A2934_u8Ptr;
 extern u8 *D_800A294C;
-extern u8 *D_800A2950_0a39;
+extern u8 *D_800A2950_u8Ptr;
 void func_8018D74C(u8 *a)
 {
     CrdList *list = *(CrdList **)(a + 8);
@@ -1398,7 +1398,7 @@ void func_8018D74C(u8 *a)
 
     list->n = 0;
     for (i = 0; i < 15; i++) {
-        func_8009A420(&list->e[i], 0, 0x3C);
+        memset(&list->e[i], 0, 0x3C);
     }
     e = D_800BED90[a[0x46]];
     if (!(a[0x3C] & 1)) {
@@ -1409,7 +1409,7 @@ void func_8018D74C(u8 *a)
             }
         }
         if (list->n != 0) {
-            CRD_MSG2(0x3F, D_800A2950_0a39);
+            CRD_MSG2(0x3F, D_800A2950_u8Ptr);
             n = 0xA;
         } else {
             CRD_MSG(0x3E, D_800A294C);
@@ -1424,7 +1424,7 @@ void func_8018D74C(u8 *a)
             }
         }
         if (list->n != 0) {
-            CRD_MSG2(0x38, D_800A2934_4db7);
+            CRD_MSG2(0x38, D_800A2934_u8Ptr);
             n = 6;
         } else {
             CRD_MSG(0x37, D_800A2930);
@@ -1450,15 +1450,15 @@ void func_8018DB28(u8 *a)
     if (D_800BF498.x56 != 0) {
         return;
     }
-    if ((D_800ECF54 & 0x10) && a[0x47] != 0) {
-        func_80074590(0x15, 0, 0);
+    if ((g_ButtonsHeld & 0x10) && a[0x47] != 0) {
+        f_PlaySoundEffect(0x15, 0, 0);
         D_800BF498.sel = a[0x47] - 1;
         D_800BF498.x56 = 0x20;
         D_800BF498.x54 = 0x50;
         D_800BF498.x58 = 0;
     }
-    if (D_800BF498.x56 == 0 && (D_800ECF54 & 0x40) && a[0x47] < *n - 1) {
-        func_80074590(0x15, 0, 0);
+    if (D_800BF498.x56 == 0 && (g_ButtonsHeld & 0x40) && a[0x47] < *n - 1) {
+        f_PlaySoundEffect(0x15, 0, 0);
         D_800BF498.sel = a[0x47];
         D_800BF498.x56 = 0x50;
         D_800BF498.x54 = 0x20;
@@ -1466,8 +1466,8 @@ void func_8018DB28(u8 *a)
     }
 }
 
-extern u16 D_800E7E68;
-extern u8 *D_1F800138;
+extern u16 g_ButtonsPressedThisFrame;
+extern u8 *g_CurrentCooperativeWorker_s8Array;
 void func_8018DC2C(u8 *a)
 {
     u16 k;
@@ -1490,15 +1490,15 @@ void func_8018DC2C(u8 *a)
         }
         break;
     }
-    k = D_800E7E68;
+    k = g_ButtonsPressedThisFrame;
     if (k & 0x2000) {
         if (!(a[0x3C] & 1)) {
-            *(s16 *)(D_1F800138 + 0x50) = 2;
+            *(s16 *)(g_CurrentCooperativeWorker_s8Array + 0x50) = 2;
             return;
         }
-        *(s16 *)(D_1F800138 + 0x50) = 3;
+        *(s16 *)(g_CurrentCooperativeWorker_s8Array + 0x50) = 3;
     } else if (k & 0x1000) {
-        *(s16 *)(D_1F800138 + 0x50) = 3;
+        *(s16 *)(g_CurrentCooperativeWorker_s8Array + 0x50) = 3;
     }
 }
 
@@ -1517,12 +1517,12 @@ void func_8018DD38(u8 *a)
         if (a[0x44] == 0) {
             a[0x44] = 1;
         }
-        if ((D_800E7E68 & 0x80) && (mask & 1) && a[0x44] != 1) {
-            func_80074590(0x15, 0, 0);
+        if ((g_ButtonsPressedThisFrame & 0x80) && (mask & 1) && a[0x44] != 1) {
+            f_PlaySoundEffect(0x15, 0, 0);
             a[0x44] = 1;
         }
-        if ((D_800E7E68 & 0x20) && (mask & 2) && a[0x44] != 2) {
-            func_80074590(0x15, 0, 0);
+        if ((g_ButtonsPressedThisFrame & 0x20) && (mask & 2) && a[0x44] != 2) {
+            f_PlaySoundEffect(0x15, 0, 0);
             a[0x44] = 2;
         }
         if (!(a[0x44] & mask)) {
@@ -1533,21 +1533,21 @@ void func_8018DD38(u8 *a)
         a[0x44] = 0;
         CRD_MSG(0x31, D_800A2918);
     }
-    p = D_800E7E68;
+    p = g_ButtonsPressedThisFrame;
     if (p & 0x2000) {
         if (!(a[0x3C] & 1)) {
-            *(u16 *)(D_1F800138 + 0x50) = 2;
+            *(u16 *)(g_CurrentCooperativeWorker_s8Array + 0x50) = 2;
             return;
         }
-        *(u16 *)(D_1F800138 + 0x50) = 3;
+        *(u16 *)(g_CurrentCooperativeWorker_s8Array + 0x50) = 3;
         return;
     }
     if (p & 0x1000) {
-        *(u16 *)(D_1F800138 + 0x50) = 3;
+        *(u16 *)(g_CurrentCooperativeWorker_s8Array + 0x50) = 3;
         return;
     }
     if ((p & 0x4000) && a[0x44] != 0) {
-        func_80074590(0x11, 0, 0);
+        f_PlaySoundEffect(0x11, 0, 0);
         a[0x45] = a[0x44];
         a[0x46] = a[0x44] - 1;
         CRD_MSG(0x30, D_800A2914);
@@ -1594,11 +1594,11 @@ void func_8018DFEC(u8 *a)
                 s = &D_800BF498;
                 w2 = 0x32;
                 if (s->x18 != w) {
-                    func_8009A5B0(s->xC, D_800A2920);
+                    strcpy(s->xC, D_800A2920);
                     s->x18 = w;
                 }
                 if (s->x1A != w2) {
-                    func_8009A5B0(s->x10, D_800A291C);
+                    strcpy(s->x10, D_800A291C);
                     s->x1A = w2;
                 }
             }
@@ -1669,23 +1669,23 @@ void func_8018E2B4(u8 *a)
         a[0] = 0xF;
         return;
     }
-    if ((D_800E7E68 & 0x80) && a[0x53] != 0) {
-        func_80074590(0x15, 0, 0);
+    if ((g_ButtonsPressedThisFrame & 0x80) && a[0x53] != 0) {
+        f_PlaySoundEffect(0x15, 0, 0);
         a[0x53] = 0;
     }
-    if ((D_800E7E68 & 0x20) && a[0x53] == 0) {
-        func_80074590(0x15, 0, 0);
+    if ((g_ButtonsPressedThisFrame & 0x20) && a[0x53] == 0) {
+        f_PlaySoundEffect(0x15, 0, 0);
         a[0x53] = 1;
     }
     c = -1;
-    if (D_800E7E68 & 0x4000) {
+    if (g_ButtonsPressedThisFrame & 0x4000) {
         c = a[0x53];
-    } else if (D_800E7E68 & 0x2000) {
+    } else if (g_ButtonsPressedThisFrame & 0x2000) {
         c = 1;
     }
     switch (c) {
     case 0:
-        func_80074590(0x11, 0, 0);
+        f_PlaySoundEffect(0x11, 0, 0);
         CRD_MSG(0x4A, D_800A297C);
         a[0] = 5;
         a[2] = 0;
@@ -1693,7 +1693,7 @@ void func_8018E2B4(u8 *a)
         a[0x3F] = 0xA;
         break;
     case 1:
-        func_80074590(0x14, 0, 0);
+        f_PlaySoundEffect(0x14, 0, 0);
         a[0x4B] = 0xFC;
         a[0x4A] = 0xFC;
         a[0x46] = 0xFF;
@@ -1774,9 +1774,9 @@ void func_8018E6BC(u8 *a)
         return;
     }
     func_8018DB28(a);
-    p = D_800E7E68;
+    p = g_ButtonsPressedThisFrame;
     if (p & 0x2000) {
-        func_80074590(0x14, 0, 0);
+        f_PlaySoundEffect(0x14, 0, 0);
         CRD_MSG(0x30, D_800A2914);
         a[0x4B] = 0xFC;
         a[0x4A] = 0xFC;
@@ -1794,7 +1794,7 @@ void func_8018E6BC(u8 *a)
         return;
     }
     if (H(a, 0x56) == 0 && (p & 0x4000)) {
-        func_80074590(0x11, 0, 0);
+        f_PlaySoundEffect(0x11, 0, 0);
         k = a[0x47] * 0x3C;
         if ((e + k)[6] == 1) {
             CRD_MSG(0x3A, D_800A293C);
@@ -1832,23 +1832,23 @@ void func_8018E95C(u8 *a)
         a[0] = 0xF;
         return;
     }
-    if ((D_800E7E68 & 0x80) && a[0x53] != 0) {
-        func_80074590(0x15, 0, 0);
+    if ((g_ButtonsPressedThisFrame & 0x80) && a[0x53] != 0) {
+        f_PlaySoundEffect(0x15, 0, 0);
         a[0x53] = 0;
     }
-    if ((D_800E7E68 & 0x20) && a[0x53] == 0) {
-        func_80074590(0x15, 0, 0);
+    if ((g_ButtonsPressedThisFrame & 0x20) && a[0x53] == 0) {
+        f_PlaySoundEffect(0x15, 0, 0);
         a[0x53] = 1;
     }
     c = -1;
-    if (D_800E7E68 & 0x4000) {
+    if (g_ButtonsPressedThisFrame & 0x4000) {
         c = a[0x53];
-    } else if (D_800E7E68 & 0x2000) {
+    } else if (g_ButtonsPressedThisFrame & 0x2000) {
         c = 1;
     }
     switch (c) {
     case 0:
-        func_80074590(0x11, 0, 0);
+        f_PlaySoundEffect(0x11, 0, 0);
         CRD_MSG(0x3B, D_800A2940);
         a[0] = 8;
         a[2] = 0;
@@ -1856,7 +1856,7 @@ void func_8018E95C(u8 *a)
         a[0x3F] = 4;
         break;
     case 1:
-        func_80074590(0x14, 0, 0);
+        f_PlaySoundEffect(0x14, 0, 0);
         CRD_MSG2(0x38, D_800A2934);
         a[2] = 0;
         a[1] = 0;
@@ -1928,9 +1928,9 @@ void func_8018ED94(u8 *a)
         return;
     }
     func_8018DB28(a);
-    p = D_800E7E68;
+    p = g_ButtonsPressedThisFrame;
     if (p & 0x2000) {
-        func_80074590(0x14, 0, 0);
+        f_PlaySoundEffect(0x14, 0, 0);
         CRD_MSG(0x30, D_800A2914);
         a[0x4B] = 0xFC;
         a[0x4A] = 0xFC;
@@ -1948,7 +1948,7 @@ void func_8018ED94(u8 *a)
         return;
     }
     if (H(a, 0x56) == 0 && (p & 0x4000)) {
-        func_80074590(0x11, 0, 0);
+        f_PlaySoundEffect(0x11, 0, 0);
         CRD_MSG(0x40, D_800A2954);
         a[0x53] = 0;
         a[2] = 0;
@@ -1981,23 +1981,23 @@ void func_8018EFDC(u8 *a)
         a[0] = 0xF;
         return;
     }
-    if ((D_800E7E68 & 0x80) && a[0x53] != 0) {
-        func_80074590(0x15, 0, 0);
+    if ((g_ButtonsPressedThisFrame & 0x80) && a[0x53] != 0) {
+        f_PlaySoundEffect(0x15, 0, 0);
         a[0x53] = 0;
     }
-    if ((D_800E7E68 & 0x20) && a[0x53] == 0) {
-        func_80074590(0x15, 0, 0);
+    if ((g_ButtonsPressedThisFrame & 0x20) && a[0x53] == 0) {
+        f_PlaySoundEffect(0x15, 0, 0);
         a[0x53] = 1;
     }
     c = -1;
-    if (D_800E7E68 & 0x4000) {
+    if (g_ButtonsPressedThisFrame & 0x4000) {
         c = a[0x53];
-    } else if (D_800E7E68 & 0x2000) {
+    } else if (g_ButtonsPressedThisFrame & 0x2000) {
         c = 1;
     }
     switch (c) {
     case 0:
-        func_80074590(0x11, 0, 0);
+        f_PlaySoundEffect(0x11, 0, 0);
         CRD_MSG(0x47, D_800A2970);
         a[0] = 0xC;
         a[2] = 0;
@@ -2005,7 +2005,7 @@ void func_8018EFDC(u8 *a)
         a[0x3F] = 1;
         break;
     case 1:
-        func_80074590(0x14, 0, 0);
+        f_PlaySoundEffect(0x14, 0, 0);
         CRD_MSG2(0x3F, D_800A2950);
         a[2] = 0;
         a[1] = 0;
@@ -2064,7 +2064,7 @@ void func_8018F414(u8 *a)
         s = &D_800BF498;
         m = -1;
         if (s->x18 != w) {
-            func_8009A5B0(s->xC, D_800A2914);
+            strcpy(s->xC, D_800A2914);
             s->x18 = w;
         }
         if (s->x1A != m) {
@@ -2086,8 +2086,8 @@ void func_8018F414(u8 *a)
         a[2] = 0;
         a[1] = 0;
         a[0] = 0xF;
-    } else if (D_800E7E68 & 0x6000) {
-        func_80074590(0x11, 0, 0);
+    } else if (g_ButtonsPressedThisFrame & 0x6000) {
+        f_PlaySoundEffect(0x11, 0, 0);
         a[2] = 0;
         a[1] = 0;
         a[0] = a[3];
@@ -2108,7 +2108,7 @@ void func_8018F548(u8 *a)
         s = &D_800BF498;
         m = -1;
         if (s->x18 != w) {
-            func_8009A5B0(s->xC, D_800A2914);
+            strcpy(s->xC, D_800A2914);
             s->x18 = w;
         }
         if (s->x1A != m) {
@@ -2175,7 +2175,7 @@ void func_8018F660(CrdMenu *a)
         break;
     case 6:
         if (crd_card_event() != 0) {
-            func_800808F0(a->x4);
+            close(a->x4);
             a->x3F = 7;
         }
         break;
@@ -2183,7 +2183,7 @@ void func_8018F660(CrdMenu *a)
         func_8018B7E4(a);
         break;
     case 11:
-        if (func_8009C3F4(a->x46 << 4) == 0) {
+        if (_card_format(a->x46 << 4) == 0) {
             func_8001CBA8(a, a->x46);
             a->x3E = 2;
         } else {
@@ -2280,7 +2280,7 @@ void func_8018FA88(u8 n)
     D_800BF498.sel = 0;
     D_800BF498.x56 = 0;
     D_800BF498.x54 = 0;
-    *(u16 *)(D_1F800138 + 0x50) = 1;
+    *(u16 *)(g_CurrentCooperativeWorker_s8Array + 0x50) = 1;
     for (i = 0; i < 2; i++) {
         D_800BF498.x4A[i] = 0xFC;
         D_800BF498.x4C[i] = 0;
@@ -2289,7 +2289,7 @@ void func_8018FA88(u8 n)
     s = &D_800BF498;
     m = -1;
     if (s->x18 != w) {
-        func_8009A5B0(s->xC, D_800A2914);
+        strcpy(s->xC, D_800A2914);
         s->x18 = w;
     }
     if (s->x1A != m) {
@@ -2366,7 +2366,7 @@ void func_8018FBCC(void)
         case 1:
             if (a->x50 != 0) {
                 a->x50--;
-                if (D_800E7E68 & 0x6000) {
+                if (g_ButtonsPressedThisFrame & 0x6000) {
                     a->x50 = 0;
                 }
                 break;
@@ -2379,7 +2379,7 @@ void func_8018FBCC(void)
                 break;
             }
             func_8001CBA8(a, a->x46);
-            *(u16 *)(D_1F800138 + 0x50) = 5;
+            *(u16 *)(g_CurrentCooperativeWorker_s8Array + 0x50) = 5;
             break;
         }
         break;
@@ -2400,12 +2400,12 @@ void func_8018FBCC(void)
         case 1:
             if (a->x50 != 0) {
                 a->x50--;
-                if (D_800E7E68 & 0x6000) {
+                if (g_ButtonsPressedThisFrame & 0x6000) {
                     a->x50 = 0;
                 }
                 break;
             }
-            *(u16 *)(D_1F800138 + 0x50) = 4;
+            *(u16 *)(g_CurrentCooperativeWorker_s8Array + 0x50) = 4;
             break;
         }
         break;

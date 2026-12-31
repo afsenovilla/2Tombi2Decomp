@@ -18,14 +18,14 @@ typedef struct {
     s32 arg;
     s32 data[0x15];
 } QItem;
-extern GEnvT g_GpuType;
+extern GEnvT g_GpuType_GEnvT;
 extern volatile s32 g_GpuQueueWriteIndex;
 extern volatile s32 g_GpuQueueReadIndex;
 extern s32 g_GpuQueueInsertSavedInterruptMask;
 extern volatile QItem g_GpuOperationQueue[];
 extern volatile s32 D_80100C3C[];
-extern volatile u32 *g_GpuGp1Register;
-extern volatile u32 *g_GpuDmaChcrRegister;
+extern volatile u32 *g_GpuGp1Register_vu32Ptr;
+extern volatile u32 *g_GpuDmaChcrRegister_vu32Ptr;
 void set_alarm(void);
 s32 f_CheckGpuTimeout(void);
 s32 func_80082FB4(void);
@@ -43,12 +43,12 @@ s32 func_80082D04(void (*func)(s32 *, s32), s32 *param, s32 len, s32 arg) {
         func_80082FB4();
     }
     g_GpuQueueInsertSavedInterruptMask = SetIntrMask(0);
-    e = &g_GpuType;
+    e = &g_GpuType_GEnvT;
     e->busy = 1;
     if (e->queue == 0 ||
-        (g_GpuQueueWriteIndex == g_GpuQueueReadIndex && !(*g_GpuDmaChcrRegister & 0x01000000) &&
+        (g_GpuQueueWriteIndex == g_GpuQueueReadIndex && !(*g_GpuDmaChcrRegister_vu32Ptr & 0x01000000) &&
          e->drawSyncCb == NULL)) {
-        while (!(*g_GpuGp1Register & 0x04000000)) {
+        while (!(*g_GpuGp1Register_vu32Ptr & 0x04000000)) {
         }
         func(param, arg);
         SetIntrMask(g_GpuQueueInsertSavedInterruptMask);

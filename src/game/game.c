@@ -2,14 +2,14 @@
 #include "game.h"
 #include "m2c.h"
 
-extern u8 *D_1F800138_5432;
+extern u8 *g_CurrentCooperativeWorker;
 extern u16 D_1F800198;
 extern u8 D_1F800206;
-extern u8 D_1F800236;
+extern u8 g_GameplayPhase;
 extern u8 D_1F800234;
-extern u8 D_1F80019A;
-extern u8 D_1F800134;
-extern u8 D_800BE0E4;
+extern u8 g_DemoInputPlaybackActive;
+extern u8 g_RestoreSavedPositionOnAreaEntry;
+extern u8 g_StreamedAudioStatusFlags;
 s32 func_801086E0(void);
 void func_80108720(void);
 void func_80108784(void);
@@ -19,19 +19,19 @@ void func_8010637C(void)
     u8 *p;
 
     D_1F800206 = 0;
-    D_1F800236 = 0;
+    g_GameplayPhase = 0;
     D_1F800234 = 0;
-    D_1F80019A = 2;
-    p = D_1F800138_5432;
+    g_DemoInputPlaybackActive = 2;
+    p = g_CurrentCooperativeWorker;
     D_1F800198 = 0;
-    D_800BE0E4 = 0;
-    *(u16 *)(p + 0x48) = D_1F800134;
+    g_StreamedAudioStatusFlags = 0;
+    *(u16 *)(p + 0x48) = g_RestoreSavedPositionOnAreaEntry;
     *(u16 *)(p + 0x4A) = 0;
     *(u16 *)(p + 0x4C) = 0;
     *(u16 *)(p + 0x4E) = 0;
     *(u16 *)(p + 0x50) = 0;
     while (1) {
-        switch (*(u16 *)(D_1F800138_5432 + 0x48)) {
+        switch (*(u16 *)(g_CurrentCooperativeWorker + 0x48)) {
         case 0:
             func_801086E0();
             break;
@@ -43,14 +43,14 @@ void func_8010637C(void)
             break;
         }
         D_1F800198++;
-        func_80051F80(1);
+        f_YieldCurrentCooperativeWorker(1);
     }
 }
 
 typedef struct { u8 pad[0x48]; u16 a48, a4A, a4C, a4E; u16 a50; u8 pad2[0xA]; s16 a5C; u8 pad3[0xD]; u8 b6B; } GSt;
-extern GSt *D_1F800138_89bd;
-extern u16 D_800E7E68;
-extern u8 D_800BF84A;
+extern GSt *g_CurrentCooperativeWorker_GStPtr;
+extern u16 g_ButtonsPressedThisFrame;
+extern u8 g_StartMenuTransitionState;
 void func_80106478(void)
 {
     GSt *m_1;
@@ -74,161 +74,161 @@ void func_80106478(void)
     GSt *m2_3;
     u16 pad;
 
-    func_80075A80();
-    switch (D_1F800138_89bd->a4C) {
+    f_UpdateAudioSystem();
+    switch (g_CurrentCooperativeWorker_GStPtr->a4C) {
     case 0:
-        func_8001CF2C();
-        func_80075CEC(0x47FF);
-        m_1 = D_1F800138_89bd;
+        f_StopVoicePlayback();
+        f_SetStreamedAudioVolumeTarget(0x47FF);
+        m_1 = g_CurrentCooperativeWorker_GStPtr;
         m_1->a5C = 0x14A;
         m_1->a4C++;
-        func_800750D8(0x2C, 0);
+        f_ControlStreamedAudioTrack(0x2C, 0);
         func_8004D8B0();
         D_1F800206 = 0;
         break;
     case 1:
-        m_2 = D_1F800138_89bd;
-        if (--m_2->a5C == 0 || (m_2->a5C < 0x10E && D_800E7E68 != 0)) {
+        m_2 = g_CurrentCooperativeWorker_GStPtr;
+        if (--m_2->a5C == 0 || (m_2->a5C < 0x10E && g_ButtonsPressedThisFrame != 0)) {
             m_2->a4C++;
         }
-        func_8007E8DC(0xA0, 0x70, 0, 0x17A);
+        f_DrawUiQuadResource(0xA0, 0x70, 0, 0x17A);
         break;
     case 2:
-        func_8001CF2C();
-        func_800750A4(4);
-        m_3 = D_1F800138_89bd;
+        f_StopVoicePlayback();
+        f_PlayStreamedBackgroundTrack(4);
+        m_3 = g_CurrentCooperativeWorker_GStPtr;
         m_3->a4E = 1;
         m_3->b6B = 0;
         m_3->a4C++;
-        D_1F800138_89bd->a50 = 0;
+        g_CurrentCooperativeWorker_GStPtr->a50 = 0;
     case 3:
-        func_8007ED5C(D_1F800138_89bd->a4E);
-        if (D_800E7E68 & 0x4000) {
-            m_4 = D_1F800138_89bd;
+        f_DrawSaveConfirmationMenu(g_CurrentCooperativeWorker_GStPtr->a4E);
+        if (g_ButtonsPressedThisFrame & 0x4000) {
+            m_4 = g_CurrentCooperativeWorker_GStPtr;
             switch (m_4->a4E) {
             case 0:
-                func_80078824();
-                *(u16 *)((u8 *)D_1F800138_89bd + 0x4C) = 8;
-                D_800BF84A = 0;
+                f_SnapshotCurrentWarpSpawnForSave();
+                *(u16 *)((u8 *)g_CurrentCooperativeWorker_GStPtr + 0x4C) = 8;
+                g_StartMenuTransitionState = 0;
                 break;
             case 1:
                 m_4->a4C++;
                 break;
             }
-            m2_1 = D_1F800138_89bd;
+            m2_1 = g_CurrentCooperativeWorker_GStPtr;
             m2_1->b6B = 0;
             m2_1->a4E = 0;
-            D_1F800138_89bd->a50 = 0;
-            func_80074590(0x11, 0, 0);
+            g_CurrentCooperativeWorker_GStPtr->a50 = 0;
+            f_PlaySoundEffect(0x11, 0, 0);
         }
-        pad = D_800E7E68;
+        pad = g_ButtonsPressedThisFrame;
         if (pad & 0x10) {
-            m_5 = D_1F800138_89bd;
+            m_5 = g_CurrentCooperativeWorker_GStPtr;
             if (m_5->a4E != 0) {
                 m_5->a4E--;
-                func_80074590(0x15, 0, 0);
+                f_PlaySoundEffect(0x15, 0, 0);
             }
         } else if (pad & 0x40) {
-            m_6 = D_1F800138_89bd;
+            m_6 = g_CurrentCooperativeWorker_GStPtr;
             if (m_6->a4E == 0) {
                 m_6->a4E++;
-                func_80074590(0x15, 0, 0);
+                f_PlaySoundEffect(0x15, 0, 0);
             }
         }
         break;
     case 4:
-        func_8007EE74(D_1F800138_89bd->a4E);
-        pad = D_800E7E68;
+        f_DrawContinueMenu(g_CurrentCooperativeWorker_GStPtr->a4E);
+        pad = g_ButtonsPressedThisFrame;
         if (pad & 0x4000) {
-            m_7 = D_1F800138_89bd;
+            m_7 = g_CurrentCooperativeWorker_GStPtr;
             switch (m_7->a4E) {
             case 0:
                 m_7->a48 = 2;
                 m_7->a4A = 1;
                 m_7->a4C = 0;
-                func_8001CF2C();
+                f_StopVoicePlayback();
                 break;
             case 1:
                 m_7->a4C = 7;
-                D_800BF84A = 0;
-                func_8001CF2C();
+                g_StartMenuTransitionState = 0;
+                f_StopVoicePlayback();
                 break;
             case 2:
                 m_7->a4C++;
                 break;
             }
-            m2_2 = D_1F800138_89bd;
+            m2_2 = g_CurrentCooperativeWorker_GStPtr;
             m2_2->b6B = 0;
             m2_2->a4E = 0;
-            D_1F800138_89bd->a50 = 0;
-            func_80074590(0x11, 0, 0);
+            g_CurrentCooperativeWorker_GStPtr->a50 = 0;
+            f_PlaySoundEffect(0x11, 0, 0);
         } else if (pad & 0x2000) {
-            m_8 = D_1F800138_89bd;
+            m_8 = g_CurrentCooperativeWorker_GStPtr;
             m_8->a4E = 0;
             m_8->b6B = 0;
             m_8->a4C--;
-            func_80074590(0x14, -9, 0);
+            f_PlaySoundEffect(0x14, -9, 0);
         }
-        pad = D_800E7E68;
+        pad = g_ButtonsPressedThisFrame;
         if (pad & 0x10) {
-            m_9 = D_1F800138_89bd;
+            m_9 = g_CurrentCooperativeWorker_GStPtr;
             if (m_9->a4E != 0) {
                 m_9->a4E--;
-                func_80074590(0x15, 0, 0);
+                f_PlaySoundEffect(0x15, 0, 0);
             }
         } else if (pad & 0x40) {
-            m_10 = D_1F800138_89bd;
+            m_10 = g_CurrentCooperativeWorker_GStPtr;
             if (m_10->a4E < 2) {
                 m_10->a4E++;
-                func_80074590(0x15, 0, 0);
+                f_PlaySoundEffect(0x15, 0, 0);
             }
         }
         break;
     case 5:
-        func_8007EF60(D_1F800138_89bd->a4E);
-        pad = D_800E7E68;
+        f_DrawQuitConfirmationMenu(g_CurrentCooperativeWorker_GStPtr->a4E);
+        pad = g_ButtonsPressedThisFrame;
         if (pad & 0x4000) {
-            m_11 = D_1F800138_89bd;
+            m_11 = g_CurrentCooperativeWorker_GStPtr;
             switch (m_11->a4E) {
             case 0:
                 m_11->a4C++;
-                func_8001CF2C();
+                f_StopVoicePlayback();
                 break;
             case 1:
                 m_11->a4E = 0;
                 m_11->b6B = 0;
                 m_11->a4C--;
-                func_80074590(0x14, -9, 0);
+                f_PlaySoundEffect(0x14, -9, 0);
                 break;
             }
         } else if (pad & 0x10) {
-            m_12 = D_1F800138_89bd;
+            m_12 = g_CurrentCooperativeWorker_GStPtr;
             if (m_12->a4E != 0) {
                 m_12->a4E--;
-                func_80074590(0x15, 0, 0);
+                f_PlaySoundEffect(0x15, 0, 0);
             }
         } else if (pad & 0x40) {
-            m_13 = D_1F800138_89bd;
+            m_13 = g_CurrentCooperativeWorker_GStPtr;
             if (m_13->a4E == 0) {
                 m_13->a4E++;
-                func_80074590(0x15, 0, 0);
+                f_PlaySoundEffect(0x15, 0, 0);
             }
         }
         break;
     case 6:
-        m_14 = D_1F800138_89bd;
+        m_14 = g_CurrentCooperativeWorker_GStPtr;
         m_14->a4A = 4;
         m_14->a4C = 0;
         m_14->a4E = 0;
         break;
     case 7:
-        func_8007BF20(0, 1);
-        m_15 = D_1F800138_89bd;
+        f_UpdateStartMenuTransition(0, 1);
+        m_15 = g_CurrentCooperativeWorker_GStPtr;
         if (m_15->b6B == 7) {
-            func_8007B3F4();
+            f_CommitPendingSettings();
             { s32 one = 1;
-            D_1F800134 = one;
-            m2_3 = D_1F800138_89bd;
+            g_RestoreSavedPositionOnAreaEntry = one;
+            m2_3 = g_CurrentCooperativeWorker_GStPtr;
             m2_3->a4A = one; }
             m2_3->a4C = 0;
             m2_3->a4E = 0;
@@ -238,13 +238,13 @@ void func_80106478(void)
         }
         break;
     case 8:
-        func_8007BF20(0x81, 1);
-        m_16 = D_1F800138_89bd;
+        f_UpdateStartMenuTransition(0x81, 1);
+        m_16 = g_CurrentCooperativeWorker_GStPtr;
         if (m_16->b6B == 9) {
             m_16->b6B = 0;
             m_16->a4C = 4;
             m_16->a4E = 0;
-            D_1F800138_89bd->a50 = 0;
+            g_CurrentCooperativeWorker_GStPtr->a50 = 0;
         } else if ((u8)(m_16->b6B - 1) < 2) {
             m_16->a4C = 3;
             m_16->a4E = 1;
@@ -254,136 +254,136 @@ void func_80106478(void)
 }
 
 typedef struct { u8 pad[0x48]; u16 a48, a4A, a4C, a4E; } St138;
-extern St138 *D_1F800138_c102;
+extern St138 *g_CurrentCooperativeWorker_St138Ptr;
 extern u8 D_1F80019D;
 extern u8 D_1F80019C;
 extern s32 D_1F800250;
 void func_80106A24(void) {
-    switch (D_1F800138_c102->a4C) {
+    switch (g_CurrentCooperativeWorker_St138Ptr->a4C) {
     case 0:
-        func_80050894(0);
-        func_8001CF2C();
-        func_80075240();
-        func_8001CF00(1);
+        f_SetDoubleBufferedClearEnabled(0);
+        f_StopVoicePlayback();
+        f_ResetAudioMixerState();
+        f_SetCdAudioMixEnabled(1);
         D_1F80019D = 0;
         D_1F80019C = 0;
         D_1F800250 = 0;
-        D_800E7E68 = 0;
-        D_1F800138_c102->a4E = 0;
-        D_1F800138_c102->a4C++;
+        g_ButtonsPressedThisFrame = 0;
+        g_CurrentCooperativeWorker_St138Ptr->a4E = 0;
+        g_CurrentCooperativeWorker_St138Ptr->a4C++;
         break;
     case 1:
         if (func_80112660(0) != 0) {
-            D_1F800138_c102->a4C++;
-        } else if (D_1F800250 >= 0x466 && D_800E7E68 != 0) {
+            g_CurrentCooperativeWorker_St138Ptr->a4C++;
+        } else if (D_1F800250 >= 0x466 && g_ButtonsPressedThisFrame != 0) {
             D_1F80019D = 1;
         }
         break;
     case 2:
-        func_80075240();
-        func_8001CF00(1);
+        f_ResetAudioMixerState();
+        f_SetCdAudioMixEnabled(1);
         D_1F80019D = 0;
         D_1F80019C = 0;
         D_1F800250 = 0;
-        D_1F800138_c102->a4E = 0;
-        D_1F800138_c102->a4C++;
+        g_CurrentCooperativeWorker_St138Ptr->a4E = 0;
+        g_CurrentCooperativeWorker_St138Ptr->a4C++;
         break;
     case 3:
         if (func_80112660(1) != 0) {
-            D_1F800138_c102->a4C++;
+            g_CurrentCooperativeWorker_St138Ptr->a4C++;
         }
         break;
     case 4:
-        func_8001CF2C();
-        D_1F800138_c102->a4A = 4;
-        D_1F800138_c102->a4C = 0;
-        D_1F800138_c102->a4E = 0;
+        f_StopVoicePlayback();
+        g_CurrentCooperativeWorker_St138Ptr->a4A = 4;
+        g_CurrentCooperativeWorker_St138Ptr->a4C = 0;
+        g_CurrentCooperativeWorker_St138Ptr->a4E = 0;
         break;
     }
 }
 
-extern u8 D_800BF808[];
-extern s16 D_800E7FEE;
-extern u8 D_800BF880;
+extern u8 g_SceneState[];
+extern s16 g_Tomba_health;
+extern u8 g_Travelling;
 extern u16 D_1F800194;
-extern u8 D_1F80019B;
-extern u8 D_800BF89C;
-extern u8 D_800BF809;
-extern u8 D_800E8008[];
-extern u8 D_800E7E80[];
+extern u8 g_DiscReadPending_s8Array;
+extern u8 g_IntroCutscene;
+extern u8 g_UsingItem;
+extern u8 g_CameraState_u8Array[];
+extern u8 g_Tomba[];
 #define P16(p, o) (*(u16 *)((p) + (o)))
 /* func_80108DA4, inlined */
 static inline void inl_80108DA4(void)
 {
     u8 *p;
 
-    if (D_1F800236 >= 5) {
-        func_80050894(0);
+    if (g_GameplayPhase >= 5) {
+        f_SetDoubleBufferedClearEnabled(0);
     }
-    p = D_1F800138_5432;
+    p = g_CurrentCooperativeWorker;
     *(s16 *)(p + 0x4A) = 1;
     *(s16 *)(p + 0x4C) = 2;
     *(s16 *)(p + 0x4E) = 6;
 }
 static inline u8 *GS(void)
 {
-    return (u8 *)&D_800BF870;
+    return (u8 *)&g_GameState;
 }
 void func_80106B98(void)
 {
     u8 c;
     u8 *g;
 
-    switch (P16(D_1F800138_5432, 0x4E)) {
+    switch (P16(g_CurrentCooperativeWorker, 0x4E)) {
     case 0:
-        func_8007B18C();
-        func_800796DC();
+        f_ResetResidentRuntimeSystems();
+        f_ResetAreaTransientState();
         func_800263E8();
         func_80072A78();
-        func_80075240();
-        func_800783DC();
-        func_80078610();
-        { u8 *p1 = D_1F800138_5432;
+        f_ResetAudioMixerState();
+        f_InitializeTombaAreaEntryState();
+        f_InitializeAreaCameraState();
+        { u8 *p1 = g_CurrentCooperativeWorker;
         P16(p1, 0x4E) = 1;
         p1[0x6B] = 0; }
         if (GS()[0x2C] == 2) {
-            P16(D_1F800138_5432, 0x4E) = 9;
-        } else if (D_800BF870.unk0 == 8) {
+            P16(g_CurrentCooperativeWorker, 0x4E) = 9;
+        } else if (g_GameState.area == 8) {
             func_80114B90();
-        } else if (*(u16 *)&D_800BF870 == 0x15) {
-            P16(D_1F800138_5432, 0x4E) = 0xB;
+        } else if (*(u16 *)&g_GameState == 0x15) {
+            P16(g_CurrentCooperativeWorker, 0x4E) = 0xB;
             break;
         }
-        func_80074F24(D_800BF870.unk0);
+        f_PlayAreaBackgroundTrack(g_GameState.area);
         break;
     case 5:
-        if (D_800BF870.unk0 == 7) {
+        if (g_GameState.area == 7) {
             func_801128BC();
-            func_800508A8();
+            f_ApplyCurrentAreaClearColor();
         }
-        P16(D_1F800138_5432, 0x4E) = 1;
+        P16(g_CurrentCooperativeWorker, 0x4E) = 1;
         func_80108B0C();
         break;
     case 4:
         func_8006C7C4();
-        func_800508A8();
-        P16(D_1F800138_5432, 0x4E) = 1;
+        f_ApplyCurrentAreaClearColor();
+        P16(g_CurrentCooperativeWorker, 0x4E) = 1;
     case 1:
         func_80108B0C();
-        if ((s8)D_800BF808[5] == 3) {
-            if (D_800BF808[7] == 0) {
-                func_80074BC4();
-                if (D_800E7FEE != 0) {
-                    D_800BF880 = 1;
-                    D_1F800194 = D_800E7FEE;
-                    P16(D_1F800138_5432, 0x4E) = 0;
+        if ((s8)g_SceneState[5] == 3) {
+            if (g_SceneState[7] == 0) {
+                f_StopAllAudioPlayback();
+                if (g_Tomba_health != 0) {
+                    g_Travelling = 1;
+                    D_1F800194 = g_Tomba_health;
+                    P16(g_CurrentCooperativeWorker, 0x4E) = 0;
                 } else {
-                    P16(D_1F800138_5432, 0x4E)++;
+                    P16(g_CurrentCooperativeWorker, 0x4E)++;
                 }
             }
-        } else if (D_800BF808[0x31] != 0 && D_800BF808[7] == 0) {
-            if (D_800BF808[0x31] == 8) {
-                { u8 *p2 = D_1F800138_5432;
+        } else if (g_SceneState[0x31] != 0 && g_SceneState[7] == 0) {
+            if (g_SceneState[0x31] == 8) {
+                { u8 *p2 = g_CurrentCooperativeWorker;
                 P16(p2, 0x4A) = 3;
                 P16(p2, 0x4C) = 0;
                 P16(p2, 0x4E) = 0; }
@@ -393,43 +393,43 @@ void func_80106B98(void)
         }
         break;
     case 2:
-        func_80058304(D_800E7E80, 0xC);
-        P16(D_1F800138_5432, 0x4E)++;
+        f_ApplyTombaStatusCommand(g_Tomba, 0xC);
+        P16(g_CurrentCooperativeWorker, 0x4E)++;
     case 3:
-        func_80074BC4();
-        if (D_800BF870.unk0 == 8) {
+        f_StopAllAudioPlayback();
+        if (g_GameState.area == 8) {
             func_80114B90();
         }
-        { u8 *p3 = D_1F800138_5432;
+        { u8 *p3 = g_CurrentCooperativeWorker;
         P16(p3, 0x4A) = 2;
         P16(p3, 0x4C) = 0;
         P16(p3, 0x4E) = 0; }
-        func_8005082C(0, 0, 0);
+        f_SetDoubleBufferedClearColor(0, 0, 0);
         break;
     case 6:
-        if (D_800E7FEE != 0) {
-            D_800BF880 = 1;
-            D_1F800194 = D_800E7FEE;
+        if (g_Tomba_health != 0) {
+            g_Travelling = 1;
+            D_1F800194 = g_Tomba_health;
         }
-        func_80074BC4();
-        g = D_800BF808;
-        D_800BF870.unk0 = (P16(g, 0x32) >> 8) & 0x1F;
-        ((u8 *)&D_800BF870)[1] = g[0x32] & 0x3F;
+        f_StopAllAudioPlayback();
+        g = g_SceneState;
+        g_GameState.area = (P16(g, 0x32) >> 8) & 0x1F;
+        ((u8 *)&g_GameState)[1] = g[0x32] & 0x3F;
         if (g[0x31] == 7) {
             func_80114B90();
             g[0x31] = 3;
         }
         if (g[0x31] != 3) {
-            { u8 *p4 = D_1F800138_5432;
+            { u8 *p4 = g_CurrentCooperativeWorker;
             s32 t;
             P16(p4, 0x48) = 2;
-            t = D_1F800236;
+            t = g_GameplayPhase;
             P16(p4, 0x4A) = 5;
             P16(p4, 0x4E) = 0;
             P16(p4, 0x4C) = t; }
         } else {
-            func_8005245C();
-            { u8 *p5 = D_1F800138_5432;
+            f_ResetControllerVibration();
+            { u8 *p5 = g_CurrentCooperativeWorker;
             P16(p5, 0x48) = 2;
             P16(p5, 0x4A) = 1;
             P16(p5, 0x4C) = 1;
@@ -437,17 +437,17 @@ void func_80106B98(void)
         }
         break;
     case 7:
-        if (func_80045580(1) != 0) {
-            P16(D_1F800138_5432, 0x4E)++;
+        if (f_StartIndexedAreaPoolLoad(1) != 0) {
+            P16(g_CurrentCooperativeWorker, 0x4E)++;
         }
         break;
     case 8:
-        if (D_1F80019B != 0) {
-            D_800BF89C = 4;
-            D_1F800236 = 0;
-            D_800BF808[0x31] = 3;
-            P16(D_800BF808, 0x32) = 0;
-            { St138 *m = D_1F800138_c102;
+        if (g_DiscReadPending_s8Array != 0) {
+            g_IntroCutscene = 4;
+            g_GameplayPhase = 0;
+            g_SceneState[0x31] = 3;
+            P16(g_SceneState, 0x32) = 0;
+            { St138 *m = g_CurrentCooperativeWorker_St138Ptr;
             { s32 one = 1; m->a4A = one; }
             m->a4C = 2;
             m->a4E = 6; }
@@ -455,26 +455,26 @@ void func_80106B98(void)
         break;
     case 9:
         func_80108B0C();
-        if (D_800BF89C == 2 && (D_800E7E68 & 8)) {
-            { u8 *p7 = D_1F800138_5432;
+        if (g_IntroCutscene == 2 && (g_ButtonsPressedThisFrame & 8)) {
+            { u8 *p7 = g_CurrentCooperativeWorker;
             P16(p7, 0x4E)++;
-            D_800BF809 = 1;
+            g_UsingItem = 1;
             p7[0x6E] = 0x1F; }
         }
         break;
     case 10:
         func_80108B0C();
-        c = -(D_1F800138_5432[0x6E] * 8);
-        func_8007E9C8((c << 16) | (c << 8) | c, 0, 0);
-        D_1F800138_5432[0x6E]--;
-        { u8 *p8 = D_1F800138_5432;
+        c = -(g_CurrentCooperativeWorker[0x6E] * 8);
+        f_DrawFullscreenOverlay((c << 16) | (c << 8) | c, 0, 0);
+        g_CurrentCooperativeWorker[0x6E]--;
+        { u8 *p8 = g_CurrentCooperativeWorker;
         if (p8[0x6E] == 0) {
             P16(p8, 0x4E) = 7;
-            func_8001CF2C();
+            f_StopVoicePlayback();
         } }
         break;
     case 11:
-        func_8010957C(D_800E8008);
+        func_8010957C(g_CameraState_u8Array);
         break;
     }
 }
@@ -482,7 +482,7 @@ void func_80106B98(void)
 /* func_80108D80, inlined */
 static inline void inl_80108D80(void)
 {
-    u8 *p = D_1F800138_5432;
+    u8 *p = g_CurrentCooperativeWorker;
 
     *(s16 *)(p + 0x4A) = 1;
     *(s16 *)(p + 0x4C) = 2;
@@ -490,31 +490,31 @@ static inline void inl_80108D80(void)
 }
 void func_801070B4(void)
 {
-    u8 *p = D_1F800138_5432;
+    u8 *p = g_CurrentCooperativeWorker;
     u8 *q;
 
     switch (*(u16 *)(p + 0x4E)) {
     case 0:
         *(u16 *)(p + 0x4E) = 1;
         func_8006C77C();
-        func_8005082C(0, 0, 0);
+        f_SetDoubleBufferedClearColor(0, 0, 0);
     case 1:
         func_80108BE4();
-        if ((s8)D_800BF808[5] == 3) {
-            if (D_800BF808[7] == 0) {
-                func_80074BC4();
-                q = D_1F800138_5432;
+        if ((s8)g_SceneState[5] == 3) {
+            if (g_SceneState[7] == 0) {
+                f_StopAllAudioPlayback();
+                q = g_CurrentCooperativeWorker;
                 *(s16 *)(q + 0x4C) = 2;
-                if (D_800E7FEE != 0) {
-                    D_800BF880 = 1;
-                    D_1F800194 = D_800E7FEE;
+                if (g_Tomba_health != 0) {
+                    g_Travelling = 1;
+                    D_1F800194 = g_Tomba_health;
                     *(s16 *)(q + 0x4E) = 0;
                 } else {
                     *(s16 *)(q + 0x4E) = 2;
                 }
             }
-        } else if (D_800BF808[0x31] != 0 && D_800BF808[7] == 0) {
-            if (D_800BF808[0x31] == 8) {
+        } else if (g_SceneState[0x31] != 0 && g_SceneState[7] == 0) {
+            if (g_SceneState[0x31] == 8) {
                 inl_80108D80();
             } else {
                 inl_80108DA4();
@@ -527,79 +527,79 @@ void func_801070B4(void)
     }
 }
 
-extern u8 D_1F800136_8901;
-extern u16 D_1F80017C;
+extern u8 D_1F800136_u8;
+extern u16 g_FrameCounter;
 typedef struct { u8 pad0[8]; s32 frames; } GameFrames;
 /* func_80108B0C, inlined */
 static inline void inl_80108B0C(void)
 {
-    D_1F80017C++;
-    ((GameFrames *)&D_800BF870)->frames++;
-    if (D_1F800136_8901 == 0) {
+    g_FrameCounter++;
+    ((GameFrames *)&g_GameState)->frames++;
+    if (D_1F800136_u8 == 0) {
         func_80059D28();
         func_80069B28();
         func_80026368();
         func_8007A904();
-        func_80025588();
-        func_8004FE84();
+        f_UpdateGameplayHudAndEventNotifications();
+        f_UpdatePopupManager();
         func_80026C88();
         func_80022A80();
-        func_8006EC44();
+        f_UpdateCameraController();
         func_80050DE4();
         func_8001CAC0();
     }
-    if (D_1F800136_8901 < 2) {
+    if (D_1F800136_u8 < 2) {
         func_8003F9A8();
     }
     func_8010810C();
     func_80077D8C();
-    func_80075A80();
+    f_UpdateAudioSystem();
 }
 /* func_80108BE4, inlined */
 static inline void inl_80108BE4(void)
 {
-    D_1F80017C++;
-    ((GameFrames *)&D_800BF870)->frames++;
-    if (D_1F800136_8901 == 0) {
+    g_FrameCounter++;
+    ((GameFrames *)&g_GameState)->frames++;
+    if (D_1F800136_u8 == 0) {
         func_80059D28();
         func_80069B28();
         func_80026368();
         func_8007B04C();
-        func_80025588();
-        func_8004FE84();
+        f_UpdateGameplayHudAndEventNotifications();
+        f_UpdatePopupManager();
         func_80026C88();
         func_80022A80();
-        func_8006EC44();
+        f_UpdateCameraController();
     }
-    if (D_1F800136_8901 < 2) {
+    if (D_1F800136_u8 < 2) {
         func_8003FA44();
     }
     func_8010810C();
     func_80077D8C();
-    func_80075A80();
+    f_UpdateAudioSystem();
 }
 void func_80107230(void)
 {
     u8 *p;
 
-    switch (*(u16 *)(D_1F800138_5432 + 0x4E)) {
+    switch (*(u16 *)(g_CurrentCooperativeWorker + 0x4E)) {
     case 0:
-        p = D_1F800138_5432;
+        p = g_CurrentCooperativeWorker;
         p[0x6B] = 0;
         (*(u16 *)(p + 0x4E))++;
-        func_8007B18C();
-        func_800796DC();
+        f_ResetResidentRuntimeSystems();
+        f_ResetAreaTransientState();
         func_800263E8();
         func_80072A78();
-        func_80075240();
-        func_800783DC();
-        func_80078610();
-        func_80074F24(D_800BF870.unk0);
+        f_ResetAudioMixerState();
+        f_InitializeTombaAreaEntryState();
+        f_InitializeAreaCameraState();
+        f_PlayAreaBackgroundTrack(g_GameState.area);
         break;
     case 1:
         inl_80108B0C();
-        if (D_800BF808[0x31] != 0 && D_800BF808[7] == 0) {
-            if (D_800BF808[0x31] == 1) {
+        if (g_SceneState[0x31] != 0 && g_SceneState[7] == 0) {
+            if (g_SceneState[0x31] == 1) {
                 inl_80108DA4();
             } else {
                 inl_80108D80();
@@ -608,22 +608,22 @@ void func_80107230(void)
         break;
     case 2:
         func_8006C77C();
-        (*(u16 *)(D_1F800138_5432 + 0x4E))++;
+        (*(u16 *)(g_CurrentCooperativeWorker + 0x4E))++;
     case 3:
         inl_80108BE4();
-        if (D_800BF808[0x31] != 0 && D_800BF808[7] == 0) {
+        if (g_SceneState[0x31] != 0 && g_SceneState[7] == 0) {
             inl_80108DA4();
         }
         break;
     case 4:
         func_8006C7C4();
-        *(u16 *)(D_1F800138_5432 + 0x4E) = 1;
+        *(u16 *)(g_CurrentCooperativeWorker + 0x4E) = 1;
         break;
     case 5:
-        if (D_800BF870.unk0 == 7) {
+        if (g_GameState.area == 7) {
             func_801128BC();
         }
-        D_1F800138_c102->a4E = 1;
+        g_CurrentCooperativeWorker_St138Ptr->a4E = 1;
         inl_80108B0C();
         break;
     }
@@ -631,34 +631,34 @@ void func_80107230(void)
 
 void func_8010766C(void)
 {
-    u8 *p = D_1F800138_5432;
+    u8 *p = g_CurrentCooperativeWorker;
     u8 *q;
 
     if (*(u16 *)(p + 0x4E) == 0) {
         (*(u16 *)(p + 0x4E))++;
         p[0x6B] = 0;
-        func_8007B18C();
-        func_800796DC();
+        f_ResetResidentRuntimeSystems();
+        f_ResetAreaTransientState();
         func_800263E8();
-        func_80075240();
-        func_800783DC();
-        func_80078610();
-        func_80074F24(D_800BF870.unk0);
+        f_ResetAudioMixerState();
+        f_InitializeTombaAreaEntryState();
+        f_InitializeAreaCameraState();
+        f_PlayAreaBackgroundTrack(g_GameState.area);
         return;
     }
     func_80108CAC();
-    if ((s8)D_800BF808[5] == 3) {
-        if (D_800BF808[7] == 0) {
-            if (D_800E7FEE != 0) {
-                D_800BF880 = 1;
-                D_1F800194 = D_800E7FEE;
+    if ((s8)g_SceneState[5] == 3) {
+        if (g_SceneState[7] == 0) {
+            if (g_Tomba_health != 0) {
+                g_Travelling = 1;
+                D_1F800194 = g_Tomba_health;
             }
-            *(s16 *)(D_1F800138_5432 + 0x4E) = 0;
+            *(s16 *)(g_CurrentCooperativeWorker + 0x4E) = 0;
         }
-    } else if (D_800BF808[0x31] == 3 && D_800BF808[7] == 0) {
-        D_800BF808[0x31] = 2;
-        D_1F800236 = 2;
-        q = D_1F800138_5432;
+    } else if (g_SceneState[0x31] == 3 && g_SceneState[7] == 0) {
+        g_SceneState[0x31] = 2;
+        g_GameplayPhase = 2;
+        q = g_CurrentCooperativeWorker;
         *(s16 *)(q + 0x4A) = 1;
         *(s16 *)(q + 0x4C) = 2;
         *(s16 *)(q + 0x4E) = 6;
@@ -669,33 +669,33 @@ void func_80107790(void)
 {
     u8 *p;
 
-    if (*(u16 *)(D_1F800138_5432 + 0x4E) == 0) {
-        if (D_800BF870.unk0 == 5) {
-            D_800BF870.pad1[0] = 3;
+    if (*(u16 *)(g_CurrentCooperativeWorker + 0x4E) == 0) {
+        if (g_GameState.area == 5) {
+            g_GameState.pad1[0] = 3;
         }
-        func_8007B18C();
-        func_800796DC();
+        f_ResetResidentRuntimeSystems();
+        f_ResetAreaTransientState();
         func_800263E8();
         func_80072A78();
-        func_80075240();
-        func_800783DC();
-        func_80078610();
-        p = D_1F800138_5432;
+        f_ResetAudioMixerState();
+        f_InitializeTombaAreaEntryState();
+        f_InitializeAreaCameraState();
+        p = g_CurrentCooperativeWorker;
         *(s16 *)(p + 0x4E) = 1;
         p[0x6B] = 0;
-        func_80075024(D_800BF870.unk0);
+        f_PlayAreaRestartBackgroundTrack(g_GameState.area);
         return;
     }
     inl_80108B0C();
-    if ((s8)D_800BF808[5] == 3) {
-        if (D_800BF808[7] == 0) {
-            if (D_800E7FEE != 0) {
-                D_800BF870.pad1[0xF] = 1;
-                D_1F800194 = D_800E7FEE;
+    if ((s8)g_SceneState[5] == 3) {
+        if (g_SceneState[7] == 0) {
+            if (g_Tomba_health != 0) {
+                g_GameState.pad1[0xF] = 1;
+                D_1F800194 = g_Tomba_health;
             }
-            *(s16 *)(D_1F800138_5432 + 0x4E) = 0;
+            *(s16 *)(g_CurrentCooperativeWorker + 0x4E) = 0;
         }
-    } else if (D_800BF808[0x31] == 3 && D_800BF808[7] == 0) {
+    } else if (g_SceneState[0x31] == 3 && g_SceneState[7] == 0) {
         inl_80108DA4();
     }
 }
@@ -705,11 +705,11 @@ extern u8 D_80108F84[];
 extern u8 D_80108F90[];
 void func_801079AC(void)
 {
-    u8 *g = D_800E7E80;
-    u8 *e = D_800E8008;
+    u8 *g = g_Tomba;
+    u8 *e = g_CameraState_u8Array;
     u8 *o;
 
-    if (D_1F800236 == 2) {
+    if (g_GameplayPhase == 2) {
         g[0] = 0;
     } else {
         g[0] = 3;
@@ -718,83 +718,83 @@ void func_801079AC(void)
     *(s16 *)(g + 0x32) = -0x3E8;
     *(s16 *)(g + 0x36) = 0xBB8;
     *(s16 *)(g + 0x56) = 0xC00;
-    if (D_1F800236 < 3) {
-        func_8006CBD0(e, D_80108F78);
-        func_8006E3B0(e, e + 0x38);
-        o = func_800310F4(0x19, 0);
+    if (g_GameplayPhase < 3) {
+        f_SetCameraTransform(e, D_80108F78);
+        f_SnapCameraPositionAndRebuildView(e, e + 0x38);
+        o = f_SpawnTransientEffect(0x19, 0);
         *(s16 *)(o + 0x2C) = *(s16 *)(g + 0x2E);
         *(s16 *)(o + 0x2E) = *(s16 *)(g + 0x32) + 0x82;
         *(s16 *)(o + 0x30) = *(s16 *)(g + 0x36) + 0x1194;
     } else {
-        if (D_1F800236 == 3) {
-            func_8006CBD0(e, D_80108F84);
+        if (g_GameplayPhase == 3) {
+            f_SetCameraTransform(e, D_80108F84);
         } else {
-            func_8006CBD0(e, D_80108F90);
+            f_SetCameraTransform(e, D_80108F90);
         }
-        o = func_800310F4(0x23, 0);
+        o = f_SpawnTransientEffect(0x23, 0);
         *(s16 *)(o + 0x2C) = *(s16 *)(g + 0x2E);
         *(s16 *)(o + 0x2E) = *(s16 *)(g + 0x32);
         *(s16 *)(o + 0x30) = *(s16 *)(g + 0x36);
         *(s16 *)(e + 0x70) = 0xC00;
         func_8006EF38();
     }
-    func_80074BF8(8);
+    f_PlaySequencedMusic(8);
 }
 
 extern u8 D_800452C0[];
 /* func_80108E58, inlined */
 static inline void inl_80108E58(void)
 {
-    u8 c = D_1F800138_5432[0x6B] * 8;
+    u8 c = g_CurrentCooperativeWorker[0x6B] * 8;
 
-    func_8007E9C8((c << 16) | (c << 8) | c, 0, 4);
-    D_1F800138_5432[0x6B]--;
+    f_DrawFullscreenOverlay((c << 16) | (c << 8) | c, 0, 4);
+    g_CurrentCooperativeWorker[0x6B]--;
 }
 /* func_80108EBC, inlined */
 static inline void inl_80108EBC(void)
 {
-    u8 c = -(D_1F800138_5432[0x6B] * 8);
+    u8 c = -(g_CurrentCooperativeWorker[0x6B] * 8);
 
-    func_8007E9C8((c << 16) | (c << 8) | c, 1, 4);
-    D_1F800138_5432[0x6B]--;
+    f_DrawFullscreenOverlay((c << 16) | (c << 8) | c, 1, 4);
+    g_CurrentCooperativeWorker[0x6B]--;
 }
 void func_80107AFC(void)
 {
     u8 *p, *q, *r, *t, *w;
 
-    switch (*(u16 *)(D_1F800138_5432 + 0x4E)) {
+    switch (*(u16 *)(g_CurrentCooperativeWorker + 0x4E)) {
     case 0:
         D_1F800234 = 1;
         func_8007A810();
         func_800798F8();
         func_8007B0F0();
         func_801079AC();
-        p = D_1F800138_5432;
+        p = g_CurrentCooperativeWorker;
         p[0x6B] = 0x1F;
         (*(u16 *)(p + 0x4E))++;
-        func_8007E9C8(0xFFFFFF, 0, 4);
-        func_80044BD4(D_800452C0, D_800BF870.unk0, 0, 1);
+        f_DrawFullscreenOverlay(0xFFFFFF, 0, 4);
+        f_StartCooperativeWorker(D_800452C0, g_GameState.area, 0, 1);
         break;
     case 1:
         inl_80108E58();
-        q = D_1F800138_5432;
+        q = g_CurrentCooperativeWorker;
         if (q[0x6B] == 0) {
             (*(u16 *)(q + 0x4E))++;
         }
         goto common;
     case 2:
-        if (D_1F80019B != 0) {
-            r = D_1F800138_5432;
+        if (g_DiscReadPending_s8Array != 0) {
+            r = g_CurrentCooperativeWorker;
             r[0x6B] = 0x1F;
             (*(u16 *)(r + 0x4E))++;
         }
         goto common;
     case 3:
         inl_80108EBC();
-        t = D_1F800138_5432;
+        t = g_CurrentCooperativeWorker;
         if (t[0x6B] == 0) {
             (*(u16 *)(t + 0x4E))++;
-            func_80050894(0);
+            f_SetDoubleBufferedClearEnabled(0);
         }
     common:
         func_80059C60();
@@ -803,8 +803,8 @@ void func_80107AFC(void)
         func_8003FA1C();
         break;
     case 4:
-        func_80074E48();
-        w = D_1F800138_5432;
+        f_StopSequencedMusic();
+        w = g_CurrentCooperativeWorker;
         *(s16 *)(w + 0x48) = 2;
         *(s16 *)(w + 0x4A) = 1;
         *(s16 *)(w + 0x4C) = 1;
@@ -815,16 +815,16 @@ void func_80107AFC(void)
 
 void func_80107D3C(void)
 {
-    St138 *m = D_1F800138_c102;
+    St138 *m = g_CurrentCooperativeWorker_St138Ptr;
     switch (m->a4E) {
     case 0:
         D_1F800234 = 1;
         m->a4E++;
-        func_80044BD4(D_800452C0, D_800BF870.unk0, 0, 1);
+        f_StartCooperativeWorker(D_800452C0, g_GameState.area, 0, 1);
         break;
     case 1:
-        func_8003FB84();
-        D_1F800138_c102->a4E++;
+        f_InitializeAreaTransitionGradientScanlines();
+        g_CurrentCooperativeWorker_St138Ptr->a4E++;
         break;
     case 2:
         if (g_DiscReadPending != 0) {
@@ -833,7 +833,7 @@ void func_80107D3C(void)
             m->a4C = 1;
             m->a4E = 0;
         } else {
-            func_8003EA88();
+            f_DrawAreaTransitionGradientScanlines();
         }
         break;
     }
@@ -841,26 +841,26 @@ void func_80107D3C(void)
 
 void func_80107E20(void)
 {
-    switch (D_1F800138_c102->a4E) {
+    switch (g_CurrentCooperativeWorker_St138Ptr->a4E) {
     case 0:
-        func_80074BF8(9);
-        func_8003E264();
-        D_1F800138_c102->a4E++;
+        f_PlaySequencedMusic(9);
+        f_DrawAreaTransitionFramebufferTiles();
+        g_CurrentCooperativeWorker_St138Ptr->a4E++;
         D_1F800234 = 1;
-        func_80044BD4(D_800452C0, D_800BF870.unk0, 0, 1);
+        f_StartCooperativeWorker(D_800452C0, g_GameState.area, 0, 1);
         break;
     case 1:
-        func_8003E264();
-        D_1F800138_c102->a4E++;
+        f_DrawAreaTransitionFramebufferTiles();
+        g_CurrentCooperativeWorker_St138Ptr->a4E++;
         break;
     case 2:
-        func_8003E894();
+        f_DrawAreaTransitionRotatingFramebufferTiles();
         if (g_DiscReadPending != 0) {
-            func_80074E48();
-            D_1F800138_c102->a48 = 2;
-            D_1F800138_c102->a4A = 1;
-            D_1F800138_c102->a4C = 1;
-            D_1F800138_c102->a4E = 0;
+            f_StopSequencedMusic();
+            g_CurrentCooperativeWorker_St138Ptr->a48 = 2;
+            g_CurrentCooperativeWorker_St138Ptr->a4A = 1;
+            g_CurrentCooperativeWorker_St138Ptr->a4C = 1;
+            g_CurrentCooperativeWorker_St138Ptr->a4E = 0;
         }
         break;
     }
@@ -870,46 +870,46 @@ extern s16 D_1F800240;
 extern u8 D_80044F58[];
 void func_80107F3C(void)
 {
-    switch (D_1F800138_c102->a4E) {
+    switch (g_CurrentCooperativeWorker_St138Ptr->a4E) {
     case 0:
-        func_80074BF8(9);
-        func_8003E264();
+        f_PlaySequencedMusic(9);
+        f_DrawAreaTransitionFramebufferTiles();
         D_1F800234 = 1;
-        D_1F800138_c102->a4E++;
-        func_80044BD4(D_80044F58, (D_1F800240 + 0x1A) & 0xFF, 0, 1);
+        g_CurrentCooperativeWorker_St138Ptr->a4E++;
+        f_StartCooperativeWorker(D_80044F58, (D_1F800240 + 0x1A) & 0xFF, 0, 1);
         break;
     case 2:
-        func_8003E894();
-        if (D_1F80019B != 0) {
-            D_1F800138_c102->a4E++;
-            func_80074E48();
-            func_8001D71C(9);
-            func_8003FB94();
+        f_DrawAreaTransitionRotatingFramebufferTiles();
+        if (g_DiscReadPending_s8Array != 0) {
+            g_CurrentCooperativeWorker_St138Ptr->a4E++;
+            f_StopSequencedMusic();
+            f_PlayOrStopVoiceLine(9);
+            f_InitializeAreaTransitionStripCollapse();
         }
         break;
     case 3:
-        if (func_8003EBE0() != 0) {
-            func_8001CF2C();
-            D_1F800138_c102->a4E++;
+        if (f_UpdateAndDrawAreaTransitionStripCollapse() != 0) {
+            f_StopVoicePlayback();
+            g_CurrentCooperativeWorker_St138Ptr->a4E++;
         }
         break;
     case 4:
-        func_80074BF8(8);
-        func_8003E264();
-        D_1F800138_c102->a4E++;
-        func_80044BD4(D_800452C0, D_800BF870.unk0, 0, 1);
+        f_PlaySequencedMusic(8);
+        f_DrawAreaTransitionFramebufferTiles();
+        g_CurrentCooperativeWorker_St138Ptr->a4E++;
+        f_StartCooperativeWorker(D_800452C0, g_GameState.area, 0, 1);
         break;
     case 1:
     case 5:
-        func_8003E264();
-        D_1F800138_c102->a4E++;
+        f_DrawAreaTransitionFramebufferTiles();
+        g_CurrentCooperativeWorker_St138Ptr->a4E++;
         break;
     case 6:
-        func_8003E894();
-        if (D_1F80019B != 0) {
+        f_DrawAreaTransitionRotatingFramebufferTiles();
+        if (g_DiscReadPending_s8Array != 0) {
             St138 *m;
-            func_80074E48();
-            m = D_1F800138_c102;
+            f_StopSequencedMusic();
+            m = g_CurrentCooperativeWorker_St138Ptr;
             m->a48 = 2;
             m->a4A = 1;
             m->a4C = 1;
@@ -920,109 +920,109 @@ void func_80107F3C(void)
 }
 
 typedef struct { u8 pad[0x48]; u16 a48, a4A, a4C, a4E; s16 a50; u8 pad2[0x19]; u8 b6B; } St138b;
-extern St138b *D_1F800138_fbc9;
-extern u8 D_800BF4F8;
+extern St138b *g_CurrentCooperativeWorker_St138bPtr;
+extern u8 g_ControllerPort1Status;
 extern u16 D_1F800176;
-extern u8 D_800E7E84;
-extern u8 D_1F800137;
-extern u8 D_800BF819_cf3c;
+extern u8 g_Tomba_state;
+extern u8 g_ScriptedInteractionMode;
+extern u8 D_800BF819_u8;
 extern u8 D_1F800232;
 void func_8010810C(void)
 {
     u16 pad;
-    switch (D_1F800138_fbc9->b6B) {
+    switch (g_CurrentCooperativeWorker_St138bPtr->b6B) {
     case 0:
-        if (D_800BF808[7] != 0) return;
-        if (D_800BF808[0x44] != 0) return;
-        if (D_800BF89C != 4) return;
-        if (D_1F80019B == 0) return;
-        pad = D_800E7E68;
-        if ((pad & 8) || D_800BF4F8 != 0) {
-            if (!(D_800BE0E4 & 4)) {
-                func_8001CF78();
+        if (g_SceneState[7] != 0) return;
+        if (g_SceneState[0x44] != 0) return;
+        if (g_IntroCutscene != 4) return;
+        if (g_DiscReadPending_s8Array == 0) return;
+        pad = g_ButtonsPressedThisFrame;
+        if ((pad & 8) || g_ControllerPort1Status != 0) {
+            if (!(g_StreamedAudioStatusFlags & 4)) {
+                f_RequestStreamedAudioStop();
             }
-            D_1F800138_fbc9->b6B = 1;
-            D_1F800136_8901 = 1;
-            D_800BF808[0] = 0;
-            D_800BF808[0x42] = 0;
-            func_80074BF8(0);
+            g_CurrentCooperativeWorker_St138bPtr->b6B = 1;
+            D_1F800136_u8 = 1;
+            g_SceneState[0] = 0;
+            g_SceneState[0x42] = 0;
+            f_PlaySequencedMusic(0);
         } else if (pad & D_1F800176) {
-            if (D_800BF808[0x16] == 0) return;
-            if (D_800E7E84 != 1) return;
-            if (((s8)D_800BF808[5] | D_1F800137 | D_800BF808[0x31]) != 0) return;
-            if (D_800BF808[0x10] == 1) return;
-            if (D_800BF808[0x10] == 3) return;
-            D_1F800138_fbc9->b6B = 6;
-            D_1F800136_8901 = 1;
-            D_1F800138_fbc9->a50 = 0;
+            if (g_SceneState[0x16] == 0) return;
+            if (g_Tomba_state != 1) return;
+            if (((s8)g_SceneState[5] | g_ScriptedInteractionMode | g_SceneState[0x31]) != 0) return;
+            if (g_SceneState[0x10] == 1) return;
+            if (g_SceneState[0x10] == 3) return;
+            g_CurrentCooperativeWorker_St138bPtr->b6B = 6;
+            D_1F800136_u8 = 1;
+            g_CurrentCooperativeWorker_St138bPtr->a50 = 0;
         }
         break;
     case 1:
-        func_8007E9C8(0x808080, 0, 4);
+        f_DrawFullscreenOverlay(0x808080, 0, 4);
         func_801084F8();
         break;
     case 3:
-        func_8007B45C();
+        f_UpdateOptionsMenu();
         break;
     case 4:
-        func_8007BF20(0, 1);
+        f_UpdateStartMenuTransition(0, 1);
         break;
     case 5:
-        func_8007EF60(D_800BF808[0]);
-        pad = D_800E7E68;
+        f_DrawQuitConfirmationMenu(g_SceneState[0]);
+        pad = g_ButtonsPressedThisFrame;
         if (pad & 0x4000) {
-            switch (D_800BF808[0]) {
+            switch (g_SceneState[0]) {
             case 0:
-                func_80074BC4();
-                D_1F800138_fbc9->a4A = 4;
-                D_1F800138_fbc9->a4C = 0;
-                D_1F800138_fbc9->a4E = 0;
+                f_StopAllAudioPlayback();
+                g_CurrentCooperativeWorker_St138bPtr->a4A = 4;
+                g_CurrentCooperativeWorker_St138bPtr->a4C = 0;
+                g_CurrentCooperativeWorker_St138bPtr->a4E = 0;
                 break;
             case 1:
-                D_1F800138_fbc9->b6B = 0;
-                D_1F800136_8901 = 0;
-                D_800BF808[0x11] = 8;
-                func_80050970();
-                func_80074590(0x11, 0, 0);
+                g_CurrentCooperativeWorker_St138bPtr->b6B = 0;
+                D_1F800136_u8 = 0;
+                g_SceneState[0x11] = 8;
+                f_RestoreGameplayClearColor();
+                f_PlaySoundEffect(0x11, 0, 0);
                 break;
             }
         } else if (pad & 0x10) {
-            if (D_800BF808[0] != 0) {
-                D_800BF808[0]--;
-                func_80074590(0x15, 0, 0);
+            if (g_SceneState[0] != 0) {
+                g_SceneState[0]--;
+                f_PlaySoundEffect(0x15, 0, 0);
             }
         } else if (pad & 0x40) {
-            if (D_800BF808[0] == 0) {
-                D_800BF808[0]++;
-                func_80074590(0x15, 0, 0);
+            if (g_SceneState[0] == 0) {
+                g_SceneState[0]++;
+                f_PlaySoundEffect(0x15, 0, 0);
             }
         }
         break;
     case 6:
-        if (D_800BF870.unk0 == 3) {
+        if (g_GameState.area == 3) {
             func_8011185C();
-        } else if (D_800BF870.unk0 == 5) {
-            if (((u8 *)&D_800BF870)[0x153] & 0x80) {
+        } else if (g_GameState.area == 5) {
+            if (((u8 *)&g_GameState)[0x153] & 0x80) {
                 func_8010A704();
             } else {
                 func_80108624();
             }
-        } else if (D_800BF870.unk0 == 0x14 && (((u8 *)&D_800BF870)[0x153] & 0x80)) {
+        } else if (g_GameState.area == 0x14 && (((u8 *)&g_GameState)[0x153] & 0x80)) {
             func_80110938();
         } else {
             func_80108624();
         }
         break;
     case 7:
-        func_80074BC4();
-        D_1F800134 = 1;
-        D_1F800138_fbc9->a48 = 1;
-        D_1F800138_fbc9->a4A = 0;
-        D_1F800138_fbc9->a4C = 0;
-        D_1F800138_fbc9->a4E = 0;
+        f_StopAllAudioPlayback();
+        g_RestoreSavedPositionOnAreaEntry = 1;
+        g_CurrentCooperativeWorker_St138bPtr->a48 = 1;
+        g_CurrentCooperativeWorker_St138bPtr->a4A = 0;
+        g_CurrentCooperativeWorker_St138bPtr->a4C = 0;
+        g_CurrentCooperativeWorker_St138bPtr->a4E = 0;
         break;
     case 8:
-        func_8007BF20(1, 1);
+        f_UpdateStartMenuTransition(1, 1);
         break;
     case 10:
         func_80121040();
@@ -1030,61 +1030,61 @@ void func_8010810C(void)
     case 2:
     case 9:
     case 11:
-        D_1F800138_fbc9->b6B = 0;
-        D_1F800136_8901 = 0;
-        D_800BF819_cf3c = 8;
-        func_80050970();
+        g_CurrentCooperativeWorker_St138bPtr->b6B = 0;
+        D_1F800136_u8 = 0;
+        D_800BF819_u8 = 8;
+        f_RestoreGameplayClearColor();
         break;
     }
     D_1F800232 = 0;
-    D_800BF808[0x16] &= 2;
+    g_SceneState[0x16] &= 2;
 }
 
-extern u8 D_800BF808_cee0;
+extern u8 g_SceneState_u8;
 void func_801084F8(void)
 {
     u16 b;
     u8 *p;
     u8 k;
 
-    func_8007EAE4();
-    b = D_800E7E68;
+    f_DrawStartMenu();
+    b = g_ButtonsPressedThisFrame;
     if (b & 0x10) {
-        if (D_800BF808_cee0 != 0) {
-            D_800BF808_cee0--;
-            func_80074590(0x15, 0, 0);
+        if (g_SceneState_u8 != 0) {
+            g_SceneState_u8--;
+            f_PlaySoundEffect(0x15, 0, 0);
         }
     } else if (b & 0x40) {
-        if (D_800BF808_cee0 < 2) {
-            D_800BF808_cee0++;
-            func_80074590(0x15, 0, 0);
+        if (g_SceneState_u8 < 2) {
+            g_SceneState_u8++;
+            f_PlaySoundEffect(0x15, 0, 0);
         }
     } else if (b & 0x2008) {
-        D_1F800138_5432[0x6B] = 2;
-        func_80074BF8(1);
+        g_CurrentCooperativeWorker[0x6B] = 2;
+        f_PlaySequencedMusic(1);
     } else if (b & 0x4000) {
-        D_1F800138_5432[0x6B] = D_800BF808_cee0 + 3;
-        p = D_1F800138_5432;
+        g_CurrentCooperativeWorker[0x6B] = g_SceneState_u8 + 3;
+        p = g_CurrentCooperativeWorker;
         *(s16 *)(p + 0x50) = 0;
         k = p[0x6B];
         if (k == 3) {
-            D_800BF808_cee0 = 0;
+            g_SceneState_u8 = 0;
         } else {
             if (k == 4) {
-                D_800BF808_cee0 = 0;
+                g_SceneState_u8 = 0;
             } else {
-                D_800BF808_cee0 = 1;
+                g_SceneState_u8 = 1;
             }
-            func_8005082C(0, 0, 0);
+            f_SetDoubleBufferedClearColor(0, 0, 0);
         }
-        D_1F800136_8901 = 2;
-        func_80074590(0x11, 0, 0);
+        D_1F800136_u8 = 2;
+        f_PlaySoundEffect(0x11, 0, 0);
     }
 }
 
 void func_80108624(void)
 {
-    u8 *p = D_1F800138_5432;
+    u8 *p = g_CurrentCooperativeWorker;
     s32 s = *(u16 *)(p + 0x50);
 
     switch (s) {
@@ -1094,17 +1094,17 @@ void func_80108624(void)
         break;
     case 2:
         *(s16 *)(p + 0x50) = 3;
-        func_80050894(0);
-        D_1F800136_8901 = 2;
+        f_SetDoubleBufferedClearEnabled(0);
+        D_1F800136_u8 = 2;
         func_8007AC6C();
         break;
     case 3:
-        if (func_800346BC() != 0) {
-            *(s16 *)(D_1F800138_5432 + 0x50) = 0;
-            D_1F800138_5432[0x6B] = 0;
-            D_1F800136_8901 = 0;
-            D_800BF819_cf3c = 8;
-            func_80050970();
+        if (f_UpdatePauseMenu() != 0) {
+            *(s16 *)(g_CurrentCooperativeWorker + 0x50) = 0;
+            g_CurrentCooperativeWorker[0x6B] = 0;
+            D_1F800136_u8 = 0;
+            D_800BF819_u8 = 8;
+            f_RestoreGameplayClearColor();
         }
         break;
     }
@@ -1119,14 +1119,14 @@ s32 func_801086E0(void) {
     M2C_FIELD(temp_v0, s16 *, 0x4C) = 0;
     M2C_FIELD(temp_v0, s8 *, 0x69) = 0;
     func_8007A8E0();
-    return func_8007B38C();
+    return f_UpdateSettings();
 }
 
 extern u8 D_1F8001FF;
 extern s16 D_1F800278;
 void func_80108720(void)
 {
-    u8 *p = D_1F800138_5432;
+    u8 *p = g_CurrentCooperativeWorker;
 
     *(s16 *)(p + 0x48) = 2;
     *(s16 *)(p + 0x4A) = 1;
@@ -1134,15 +1134,15 @@ void func_80108720(void)
     p[0x69] = 0;
     D_1F8001FF = 0xFF;
     D_1F800278 = 0;
-    func_8007B3F4();
+    f_CommitPendingSettings();
     D_1F800206 = 0;
-    D_1F800236 = 0;
+    g_GameplayPhase = 0;
     D_1F800234 = 0;
 }
 
 void func_80108784(void)
 {
-    switch (*(u16 *)(D_1F800138_5432 + 0x4A)) {
+    switch (*(u16 *)(g_CurrentCooperativeWorker + 0x4A)) {
     case 0:
         func_8010882C();
         break;
@@ -1167,14 +1167,14 @@ void func_80108784(void)
 void func_8010882C(void)
 {
     u8 pad[0x10];
-    u8 *p = D_1F800138_5432;
+    u8 *p = g_CurrentCooperativeWorker;
 
     switch (*(u16 *)(p + 0x4C)) {
     case 0:
         switch (*(u16 *)(p + 0x4E)) {
         case 0:
-            func_8005082C(0, 0, 0);
-            p = D_1F800138_5432;
+            f_SetDoubleBufferedClearColor(0, 0, 0);
+            p = g_CurrentCooperativeWorker;
             *(s16 *)(p + 0x50) = 0;
             (*(s16 *)(p + 0x4E))++;
             break;
@@ -1193,13 +1193,13 @@ void func_8010882C(void)
 extern u8 D_80108F60[];
 void func_801088D8(void)
 {
-    switch (*(u16 *)(D_1F800138_5432 + 0x4C)) {
+    switch (*(u16 *)(g_CurrentCooperativeWorker + 0x4C)) {
     case 0:
-        func_8005245C();
-        func_80044BD4(D_800452C0, D_800BF870.unk0, 0, 2);
+        f_ResetControllerVibration();
+        f_StartCooperativeWorker(D_800452C0, g_GameState.area, 0, 2);
     case 1:
         D_1F800234 = 0;
-        *(s16 *)(D_1F800138_5432 + 0x4C) = D_80108F60[D_800BF870.unk0];
+        *(s16 *)(g_CurrentCooperativeWorker + 0x4C) = D_80108F60[g_GameState.area];
         break;
     case 2:
         func_80106B98();
@@ -1221,19 +1221,19 @@ void func_801088D8(void)
 
 void func_801089C4(void)
 {
-    switch (*(u16 *)(D_1F800138_5432 + 0x4C)) {
+    switch (*(u16 *)(g_CurrentCooperativeWorker + 0x4C)) {
     case 0:
-        func_80074BC4();
-        (*(s16 *)(D_1F800138_5432 + 0x4C))++;
+        f_StopAllAudioPlayback();
+        (*(s16 *)(g_CurrentCooperativeWorker + 0x4C))++;
         break;
     case 1:
-        D_1F800138_5432[0x69] = 0;
-        D_1F800138_5432[0x6A] = 0;
-        D_1F800138_5432[0x6B] = 0;
-        *(s16 *)(D_1F800138_5432 + 0x4A) = 0;
-        *(s16 *)(D_1F800138_5432 + 0x4C) = 0;
-        *(s16 *)(D_1F800138_5432 + 0x4E) = 0;
-        func_80052078(1);
+        g_CurrentCooperativeWorker[0x69] = 0;
+        g_CurrentCooperativeWorker[0x6A] = 0;
+        g_CurrentCooperativeWorker[0x6B] = 0;
+        *(s16 *)(g_CurrentCooperativeWorker + 0x4A) = 0;
+        *(s16 *)(g_CurrentCooperativeWorker + 0x4C) = 0;
+        *(s16 *)(g_CurrentCooperativeWorker + 0x4E) = 0;
+        f_RestartCurrentWorkerForGameplayOverlay(1);
         break;
     }
 }
@@ -1242,10 +1242,10 @@ void func_80108A60(void)
 {
     u8 *p;
 
-    switch (*(u16 *)(D_1F800138_5432 + 0x4C)) {
+    switch (*(u16 *)(g_CurrentCooperativeWorker + 0x4C)) {
     case 0:
     case 9:
-        p = D_1F800138_5432;
+        p = g_CurrentCooperativeWorker;
         *(s16 *)(p + 0x48) = 2;
         *(s16 *)(p + 0x4A) = 1;
         *(s16 *)(p + 0x4C) = 0;
@@ -1272,71 +1272,71 @@ void func_80108A60(void)
 
 void func_80108B0C(void)
 {
-    D_1F80017C++;
-    ((GameFrames *)&D_800BF870)->frames++;
-    if (D_1F800136_8901 == 0) {
+    g_FrameCounter++;
+    ((GameFrames *)&g_GameState)->frames++;
+    if (D_1F800136_u8 == 0) {
         func_80059D28();
         func_80069B28();
         func_80026368();
         func_8007A904();
-        func_80025588();
-        func_8004FE84();
+        f_UpdateGameplayHudAndEventNotifications();
+        f_UpdatePopupManager();
         func_80026C88();
         func_80022A80();
-        func_8006EC44();
+        f_UpdateCameraController();
         func_80050DE4();
         func_8001CAC0();
     }
-    if (D_1F800136_8901 < 2) {
+    if (D_1F800136_u8 < 2) {
         func_8003F9A8();
     }
     func_8010810C();
     func_80077D8C();
-    func_80075A80();
+    f_UpdateAudioSystem();
 }
 
 void func_80108BE4(void)
 {
-    D_1F80017C++;
-    ((GameFrames *)&D_800BF870)->frames++;
-    if (D_1F800136_8901 == 0) {
+    g_FrameCounter++;
+    ((GameFrames *)&g_GameState)->frames++;
+    if (D_1F800136_u8 == 0) {
         func_80059D28();
         func_80069B28();
         func_80026368();
         func_8007B04C();
-        func_80025588();
-        func_8004FE84();
+        f_UpdateGameplayHudAndEventNotifications();
+        f_UpdatePopupManager();
         func_80026C88();
         func_80022A80();
-        func_8006EC44();
+        f_UpdateCameraController();
     }
-    if (D_1F800136_8901 < 2) {
+    if (D_1F800136_u8 < 2) {
         func_8003FA44();
     }
     func_8010810C();
     func_80077D8C();
-    func_80075A80();
+    f_UpdateAudioSystem();
 }
 
 void func_80108CAC(void)
 {
-    D_1F80017C++;
-    ((GameFrames *)&D_800BF870)->frames++;
-    if (D_1F800136_8901 == 0) {
+    g_FrameCounter++;
+    ((GameFrames *)&g_GameState)->frames++;
+    if (D_1F800136_u8 == 0) {
         func_80026368();
         func_8007A904();
         func_80059D28();
-        func_80025588();
-        func_8004FE84();
-        func_8006EC44();
+        f_UpdateGameplayHudAndEventNotifications();
+        f_UpdatePopupManager();
+        f_UpdateCameraController();
         func_80050DE4();
     }
-    if (D_1F800136_8901 < 2) {
+    if (D_1F800136_u8 < 2) {
         func_8010B328();
     }
     func_8010810C();
     func_80077D8C();
-    func_80075A80();
+    f_UpdateAudioSystem();
 }
 
 s32 func_80108D64(void) {
@@ -1351,7 +1351,7 @@ s32 func_80108D64(void) {
 
 void func_80108D80(void)
 {
-    u8 *p = D_1F800138_5432;
+    u8 *p = g_CurrentCooperativeWorker;
 
     *(s16 *)(p + 0x4A) = 1;
     *(s16 *)(p + 0x4C) = 2;
@@ -1362,10 +1362,10 @@ void func_80108DA4(void)
 {
     u8 *p;
 
-    if (D_1F800236 >= 5) {
-        func_80050894(0);
+    if (g_GameplayPhase >= 5) {
+        f_SetDoubleBufferedClearEnabled(0);
     }
-    p = D_1F800138_5432;
+    p = g_CurrentCooperativeWorker;
     *(s16 *)(p + 0x4A) = 1;
     *(s16 *)(p + 0x4C) = 2;
     *(s16 *)(p + 0x4E) = 6;
@@ -1375,40 +1375,40 @@ void func_80108DF4(void)
 {
     u8 *p;
 
-    func_8007B18C();
-    func_800796DC();
+    f_ResetResidentRuntimeSystems();
+    f_ResetAreaTransientState();
     func_800263E8();
     func_80072A78();
-    func_80075240();
-    func_800783DC();
-    func_80078610();
-    p = D_1F800138_5432;
+    f_ResetAudioMixerState();
+    f_InitializeTombaAreaEntryState();
+    f_InitializeAreaCameraState();
+    p = g_CurrentCooperativeWorker;
     *(s16 *)(p + 0x4E) = 1;
     p[0x6B] = 0;
 }
 
 void func_80108E58(void)
 {
-    u8 c = D_1F800138_5432[0x6B] * 8;
+    u8 c = g_CurrentCooperativeWorker[0x6B] * 8;
 
-    func_8007E9C8((c << 16) | (c << 8) | c, 0, 4);
-    D_1F800138_5432[0x6B]--;
+    f_DrawFullscreenOverlay((c << 16) | (c << 8) | c, 0, 4);
+    g_CurrentCooperativeWorker[0x6B]--;
 }
 
 void func_80108EBC(void)
 {
-    u8 c = -(D_1F800138_5432[0x6B] * 8);
+    u8 c = -(g_CurrentCooperativeWorker[0x6B] * 8);
 
-    func_8007E9C8((c << 16) | (c << 8) | c, 1, 4);
-    D_1F800138_5432[0x6B]--;
+    f_DrawFullscreenOverlay((c << 16) | (c << 8) | c, 1, 4);
+    g_CurrentCooperativeWorker[0x6B]--;
 }
 
 extern s8 D_1F800136[];
-extern s8 D_1F800138[];
+extern s8 g_CurrentCooperativeWorker_s8Array[];
 extern s8 D_800BF819;
 s32 func_80108F24(void) {
-    M2C_FIELD(*((void **)D_1F800138), s8 *, 0x6B) = 0;
+    M2C_FIELD(*((void **)g_CurrentCooperativeWorker_s8Array), s8 *, 0x6B) = 0;
     *((s8 *)D_1F800136) = 0;
     D_800BF819 = 8;
-    return func_80050970();
+    return f_RestoreGameplayClearColor();
 }

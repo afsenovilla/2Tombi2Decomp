@@ -2,10 +2,10 @@
 // FLAGS -O2 -G0
 // ASPSX 2.79
 #include "common.h"
-extern s32 *D_800A5AA4;
-extern s32 *D_800A5AA8;
+extern s32 *g_GpuGp0Register_vu32Ptr;
+extern s32 *g_GpuGp1Register;
 
 s32 func_80082CB0(s32 arg0) {
-    *D_800A5AA8 = arg0 | 0x10000000;
-    return *D_800A5AA4 & 0xFFFFFF;
+    *g_GpuGp1Register = arg0 | 0x10000000;
+    return *g_GpuGp0Register_vu32Ptr & 0xFFFFFF;
 }

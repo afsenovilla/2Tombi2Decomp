@@ -26,7 +26,7 @@ typedef struct {
     LBA pathTableLBA;
 } IsoPVD;
 extern int D_800ABFC4;
-extern int g_CachedIsoDirectoryId;
+extern int g_CachedIsoDirectoryId_int;
 extern CdlDIR D_80102D68[128];
 extern unsigned char D_80104368[0x800];
 extern char D_8001C40C[], D_8001C438[], D_8001C440[], D_8001C470[], D_8001C494[], D_8001C4B4[], D_8001C4C8[];
@@ -91,7 +91,7 @@ s32 func_8008BBE8(void) {
         }
     } while (0);
 
-    g_CachedIsoDirectoryId = 0;
+    g_CachedIsoDirectoryId_int = 0;
     if (D_800ABFC4 > 1) {
         printf(D_8001C4C8, i);
     }

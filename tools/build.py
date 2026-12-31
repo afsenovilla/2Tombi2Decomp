@@ -72,6 +72,18 @@ def build(prog, split, jobs, cfg="config"):
         return _build(prog, split, jobs, cfg)
 
 
+def main_names(prog):
+    """An ld script with MAIN's function names for an overlay's link (its C calls the resident functions by name)."""
+    rx = r"(?m)^(\w+)\s*=\s*(0x[0-9A-Fa-f]+);(.*)$"
+    own = {n for n, _, _ in re.findall(rx, open(os.path.join(ROOT, "config", "symbol_addrs_%s.txt" % prog)).read())}
+    out = "build/main_names.%s.ld" % prog
+    with open(os.path.join(ROOT, out), "w") as f:
+        for n, a, rest in re.findall(rx, open(os.path.join(ROOT, "config", "symbol_addrs_main.txt")).read()):
+            if n not in own and "type:func" in rest:
+                f.write("PROVIDE(%s = %s);\n" % (n, a))
+    return out
+
+
 def _build(prog, split, jobs, cfg="config"):
     y = open(os.path.join(ROOT, cfg, prog + ".yaml")).read()
     sha = re.search(r"^sha1:\s*(\w+)", y, re.M).group(1)
@@ -117,6 +129,10 @@ def _build(prog, split, jobs, cfg="config"):
         list(ex.map(assemble, objs))
     elf = "%s/%s.elf" % (bdir, prog)
     extra = []
+    if cfg == "config" and prog != "boot":
+        extra += ["-T", "config/global_names.ld"]
+        if prog != "main":
+            extra += ["-T", main_names(prog)]
     al = os.path.join(cfg, "aliases_%s.ld" % prog)   # names library C from other projects uses (tools/libsweep.py)
     if os.path.exists(os.path.join(ROOT, al)):
         extra += ["-T", al]

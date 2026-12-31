@@ -18,27 +18,27 @@ typedef struct {
     s32 arg;
     s32 data[0x15];
 } QItem;
-extern GEnvT g_GpuType;
+extern GEnvT g_GpuType_GEnvT;
 extern volatile s32 g_GpuQueueWriteIndex;
 extern volatile s32 g_GpuQueueReadIndex;
 extern s32 g_GpuQueueDrainSavedInterruptMask;
 extern volatile QItem g_GpuOperationQueue[];
-extern volatile u32 *g_GpuGp1Register;
-extern volatile u32 *g_GpuDmaChcrRegister;
+extern volatile u32 *g_GpuGp1Register_vu32Ptr;
+extern volatile u32 *g_GpuDmaChcrRegister_vu32Ptr;
 s32 SetIntrMask(s32);
 s32 DMACallback(s32, s32 (*)());
 
 s32 func_80082FB4(void) {
-    if (*g_GpuDmaChcrRegister & 0x01000000) {
+    if (*g_GpuDmaChcrRegister_vu32Ptr & 0x01000000) {
         return 1;
     }
     g_GpuQueueDrainSavedInterruptMask = SetIntrMask(0);
     if (g_GpuQueueWriteIndex != g_GpuQueueReadIndex) {
-        while (!(*g_GpuDmaChcrRegister & 0x01000000)) {
-            if (((g_GpuQueueReadIndex + 1) & 0x3F) == g_GpuQueueWriteIndex && g_GpuType.drawSyncCb == NULL) {
+        while (!(*g_GpuDmaChcrRegister_vu32Ptr & 0x01000000)) {
+            if (((g_GpuQueueReadIndex + 1) & 0x3F) == g_GpuQueueWriteIndex && g_GpuType_GEnvT.drawSyncCb == NULL) {
                 DMACallback(2, 0);
             }
-            while (!(*g_GpuGp1Register & 0x04000000)) {
+            while (!(*g_GpuGp1Register_vu32Ptr & 0x04000000)) {
             }
             /* volatile queue + direct call: the func load comes last, after both arguments */
             g_GpuOperationQueue[g_GpuQueueReadIndex].func(g_GpuOperationQueue[g_GpuQueueReadIndex].param,
@@ -50,10 +50,10 @@ s32 func_80082FB4(void) {
         }
     }
     SetIntrMask(g_GpuQueueDrainSavedInterruptMask);
-    if (g_GpuQueueWriteIndex == g_GpuQueueReadIndex && !(*g_GpuDmaChcrRegister & 0x01000000) &&
-        g_GpuType.busy != 0 && g_GpuType.drawSyncCb != NULL) {
-        ((volatile GEnvT *)&g_GpuType)->busy = 0;
-        g_GpuType.drawSyncCb();
+    if (g_GpuQueueWriteIndex == g_GpuQueueReadIndex && !(*g_GpuDmaChcrRegister_vu32Ptr & 0x01000000) &&
+        g_GpuType_GEnvT.busy != 0 && g_GpuType_GEnvT.drawSyncCb != NULL) {
+        ((volatile GEnvT *)&g_GpuType_GEnvT)->busy = 0;
+        g_GpuType_GEnvT.drawSyncCb();
     }
     return (g_GpuQueueWriteIndex - g_GpuQueueReadIndex) & 0x3F;
 }

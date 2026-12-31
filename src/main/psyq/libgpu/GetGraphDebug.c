@@ -1,6 +1,6 @@
 #include "common.h"
 
-extern u8 D_800A59A2;
+extern u8 g_GraphDebugLevel;
 u8 GetGraphDebug(void) {
-    return D_800A59A2;
+    return g_GraphDebugLevel;
 }

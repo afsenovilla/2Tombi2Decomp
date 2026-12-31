@@ -7,10 +7,10 @@ typedef struct { s16 x, y, w, h; } RECT;
 extern s16 g_GpuVramWidth;
 extern s16 g_GpuVramHeight;
 extern volatile u32 *g_GpuGp0Register;
-extern volatile u32 *g_GpuGp1Register;
+extern volatile u32 *g_GpuGp1Register_vu32Ptr;
 extern volatile u32 *g_GpuDmaMadrRegister;
 extern volatile u32 *g_GpuDmaBcrRegister;
-extern volatile u32 *g_GpuDmaChcrRegister;
+extern volatile u32 *g_GpuDmaChcrRegister_vu32Ptr;
 void set_alarm(void);
 s32 f_CheckGpuTimeout(void);
 #define CLAMP(a, b, c) (a >= b ? (a > c ? c : a) : b)
@@ -30,25 +30,25 @@ s32 f_TransferImageFromVram(RECT *rect, u32 *p) {
     }
     i = size % 16;
     n = size / 16;
-    if (!(*g_GpuGp1Register & 0x04000000)) {
+    if (!(*g_GpuGp1Register_vu32Ptr & 0x04000000)) {
         while (1) {
             if (f_CheckGpuTimeout()) {
                 return -1;
-            } else if (*g_GpuGp1Register & 0x04000000) {
+            } else if (*g_GpuGp1Register_vu32Ptr & 0x04000000) {
                 break;
             }
         }
     }
-    *g_GpuGp1Register = 0x04000000;
+    *g_GpuGp1Register_vu32Ptr = 0x04000000;
     *g_GpuGp0Register = 0x01000000;
     *g_GpuGp0Register = 0xC0000000;
     *g_GpuGp0Register = *(u32 *)&rect->x;
     *g_GpuGp0Register = *(u32 *)&rect->w;
-    if (!(*g_GpuGp1Register & 0x08000000)) {
+    if (!(*g_GpuGp1Register_vu32Ptr & 0x08000000)) {
         while (1) {
             if (f_CheckGpuTimeout()) {
                 return -1;
-            } else if (*g_GpuGp1Register & 0x08000000) {
+            } else if (*g_GpuGp1Register_vu32Ptr & 0x08000000) {
                 break;
             }
         }
@@ -57,10 +57,10 @@ s32 f_TransferImageFromVram(RECT *rect, u32 *p) {
         *p++ = *g_GpuGp0Register;
     }
     if (n != 0) {
-        *g_GpuGp1Register = 0x04000003;
+        *g_GpuGp1Register_vu32Ptr = 0x04000003;
         *g_GpuDmaMadrRegister = (u32)p;
         *g_GpuDmaBcrRegister = (n << 16) | 0x10;
-        *g_GpuDmaChcrRegister = 0x01000200;
+        *g_GpuDmaChcrRegister_vu32Ptr = 0x01000200;
     }
     return 0;
 }

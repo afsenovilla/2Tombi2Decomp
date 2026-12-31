@@ -5,13 +5,13 @@
 #include "psyq_all.h"
 #undef DrawSync
 extern M2C_UNK D_8001BEDC;
-extern void *D_800A5998;
-extern M2C_UNK (*D_800A599C)(M2C_UNK *, s32);
-extern u8 D_800A59A2;
+extern void *g_ActiveGpuEnvironment;
+extern M2C_UNK (*g_GpuDebugPrinter)(M2C_UNK *, s32);
+extern u8 g_GraphDebugLevel;
 
 s32 DrawSync(s32 mode) {
-    if ((u8) D_800A59A2 >= 2U) {
-        D_800A599C(&D_8001BEDC, mode);
+    if ((u8) g_GraphDebugLevel >= 2U) {
+        g_GpuDebugPrinter(&D_8001BEDC, mode);
     }
-    return M2C_FIELD(D_800A5998, s32 (**)(s32), 0x3C)(mode);
+    return M2C_FIELD(g_ActiveGpuEnvironment, s32 (**)(s32), 0x3C)(mode);
 }

@@ -15,7 +15,7 @@ typedef struct {
     u32 dr_env[16]; /* 0x1C */
 } DRAWENV;
 typedef struct { u8 version; u8 queue; u8 level; u8 reverse; s16 w; s16 h; } GEnvT;
-extern GEnvT D_800A59A0;
+extern GEnvT g_GpuType;
 typedef struct { u32 tag; u32 code[15]; } DR_ENV;
 u32 f_EncodeGpuDrawAreaTopLeftCommand(s16, s16);
 u32 f_EncodeGpuDrawAreaBottomRightCommand(s16, s16);
@@ -44,8 +44,8 @@ void func_80081FB0(DR_ENV *dr_env, DRAWENV *env) {
     len = 7;
     if (env->isbg) {
         setRECT(&rect, env->clip.x, env->clip.y, env->clip.w, env->clip.h);
-        rect.w = CLAMP(rect.w, 0, D_800A59A0.w - 1);
-        rect.h = CLAMP(rect.h, 0, D_800A59A0.h - 1);
+        rect.w = CLAMP(rect.w, 0, g_GpuType.w - 1);
+        rect.h = CLAMP(rect.h, 0, g_GpuType.h - 1);
         if (rect.x & 0x3F || rect.w & 0x3F) {
             rect.x -= env->ofs[0];
             rect.y -= env->ofs[1];
