@@ -1,3 +1,5 @@
+/* BIN/A0B.BIN: an Evil Pig battle. An area overlay: its actors, its terrain and drawing rules, and its scenes.
+ * Only one area is in memory at a time, so the same address holds other code in another area. */
 #include "common.h"
 #include "game.h"
 #include "actor.h"
@@ -1705,6 +1707,8 @@ void f_UpdateEvilPigBattleCameraTracking(u8 *a, Actor *actor, s32 ang)
 
 extern void *g_EvilPigIntroPickupModelsByArea[];
 extern u8 *D_1F800248;
+/* Initializes the current area's indexed Pig Bag model, follows Tomba during the offering sequence, then
+ * launches and retires when the bag is consumed. */
 void f_UpdateEvilPigBagDisplayActor(Actor *actor)
 {
     Tomba *pl = g_Tomba;
@@ -4466,6 +4470,8 @@ typedef struct {
     u8 u3, v3;
     u16 pad2;
 } AreaPolyFT4;
+/* Emits two textured PSX quadrilateral primitives forming a crossed portal/effect slice and returns the
+ * advanced UI primitive cursor. */
 AreaPolyFT4 *f_DrawEvilPigPortalCrossQuads(AreaPolyFT4 *p, s32 x, s32 y, s32 w, s32 h, s16 c, s16 cy) {
     u32 rgbc;
     u16 clut;
@@ -5214,6 +5220,8 @@ u32 *f_DrawPackedColorGt4Batch(u32 *f, u32 *ot, s32 n)
     return f;
 }
 
+/* Draws an alternate packed model batch whose header stores GT3 count in the low halfword and GT4 count in the
+ * high halfword. */
 void f_DrawOverlayModelPrimitiveBatches(u32 *p, void *b)
 {
     u32 lo = *p;
@@ -5798,6 +5806,8 @@ void func_80114CEC(Actor *actor)
 }
 
 extern s16 D_80123EF8[];
+/* Copies indexed source vertices into the capture model's triangle-deformation buffer using a fixed vertex
+ * map. */
 void f_CopyEvilPigCaptureDeformationVertices(u16 *a, s16 *v)
 {
     s32 i;
@@ -5833,6 +5843,8 @@ extern u8 *D_80123DA0[];
 extern u8 *D_80123EE0[];
 #define EP_FRAME(a) (*(s16 *)((a) + 0x64))
 #define EP_MODEL(a) (*(u8 **)(*(u8 **)((a) + 0xC0) + 0x40))
+/* Dispatches table-driven capture-model deformation frames for presentation states 1 through 9 and reports
+ * sequence completion. */
 s32 f_UpdateEvilPigCaptureDeformation(Actor *actor)
 {
     switch (actor->subStep) {

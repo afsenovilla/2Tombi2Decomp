@@ -1,3 +1,4 @@
+/* BIN/SOP.BIN: the story intro. */
 #include "common.h"
 #include "game.h"
 #include "actor.h"

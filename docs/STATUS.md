@@ -3,6 +3,20 @@
 Update this file whenever something lands or a task is decided. Newest first.
 The step-by-step plan is docs/ROADMAP.md (tick its boxes as steps land).
 
+## 2026-12-31 (6): comments inside the code (batch 1)
+
+- 40 long functions of MAIN explained inside, state by state (before: none of the long ones): Tomba's actions (support, grab and
+  throw, change of track, equipment, defeat, horizontal speed, air, swimming, swing), terrain cells and slopes, animation
+  frames, vertical camera, weapon hits, pick-ups, items and options menus, UI quads. 132 more functions have a comment above
+  (3043 of 6112 now), and every src/<prog>/<prog>.c starts with what the program or area is.
+- The pad masks have names (`PAD_CROSS`, `PAD_UP`...; include/common.h) where g_ButtonsHeld / g_ButtonsPressedThisFrame are tested directly.
+- Corrected on the way: the six "PauseMenuEquipmentGroup / Choice" functions are the destinations of the travel items 0x5F / 0x60
+  (now `f_GetTravelRegionPlaces`, `f_ResolveTravelDestination`...); `airState` is 0 ground, 1 going up, 2 falling; `directionInput` bit 1
+  means that neither side is held. 13 `func_` named because reading them made it clear (2852 of 6122 left).
+- Next: MAIN's other long functions, then game / opn / sop / crd and the bosses; `tools/add_comments.py` inserts from a text file.
+- samecode "same code", full build 29 / 29; port: same sources report, attract 6000 frames and warps into a01 and a07
+  identical. EU, wasm and Android not built.
+
 ## 2026-12-31 (5): 388 more functions named (batch 2 of the `func_` names)
 
 - 2865 of 6122 functions are still `func_`, 6032 mentions in src/. 296 of the new names got a short comment.

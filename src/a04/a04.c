@@ -1,3 +1,5 @@
+/* BIN/A04.BIN: Kujara Ranch. An area overlay: its actors, its terrain and drawing rules, and its scenes. Only
+ * one area is in memory at a time, so the same address holds other code in another area. */
 #include "common.h"
 #include "game.h"
 #include "actor.h"
@@ -22,6 +24,9 @@ typedef struct {
 } ClutCycle;
 typedef struct { s16 x, y, z, pad; } RingVec;
 typedef struct { s16 pos; s16 vel; } RiseMotion;
+
+/* Handles Tomba contact with actor type 0x65. Normal contact sets the actor hit flag and global interaction
+ * state; alternate Tomba state repositions against the actor and records a facing contact class. */
 
 void f_ResolveTombaType65ActorContact(Tomba *tomba, Actor *actor) {
     s32 t, u;
@@ -48,6 +53,8 @@ void f_ResolveTombaType65ActorContact(Tomba *tomba, Actor *actor) {
 
 extern s8 D_800BF80D;
 extern u8 g_ActorLoopCount;
+/* Handles an active collider against actor type 0x65. It tests the expanded contact volume, optionally snaps
+ * the collider to the actor according to collider orientation, applies impact, and stops the candidate scan. */
 void f_ResolveActiveColliderType65Contact(Actor *actor, Actor *other) {
     u8 *q = (u8 *)&actor->unk60;
     u32 k;
@@ -2950,6 +2957,8 @@ void f_RunAreaActorContacts(void) {
 }
 
 extern void *D_1F800080;
+/* Checks Tomba against the actor's secondary circular support part and projects successful contact into the
+ * shared support/contact state. */
 void f_ResolveTombaSecondaryCircularSupportContact(Tomba *tomba, u8 *b)
 {
     if (f_TestTombaSupportPointAgainstPartBounds(tomba, b, *(void **)(b + 0xC0)) != 0) {
@@ -3033,6 +3042,8 @@ void func_80110950(Actor *actor, Actor *other) {
     }
 }
 
+/* Tests the target actor's primary part with the resident impact solver. On contact it applies impact, records
+ * facing and front/back contact class, and stops the candidate scan. */
 void f_ResolveActorPairImpactContact(Actor *actor, Actor *other)
 {
     s32 v;
@@ -4406,11 +4417,11 @@ void f_UpdateTombaClingOrientation0Input(u8 *a, u8 *b) {
     } else if ((g_ButtonsHeld & g_BackwardButton) && a[0x147] == 0) {
         a[7] = 6;
         f_SetTombaAnimationIfChanged(a, 0xA8, 0);
-    } else if (g_ButtonsHeld & 0x10) {
+    } else if (g_ButtonsHeld & PAD_UP) {
         a[7] = 5;
         f_SetTombaAnimationIfChanged(a, 0x34, 0);
         f_UpdateTombaClingVerticalMotion(a, b, 0);
-    } else if (g_ButtonsHeld & 0x40) {
+    } else if (g_ButtonsHeld & PAD_DOWN) {
         a[7] = 5;
         f_SetTombaAnimationIfChanged(a, 0x3D, 0);
         f_UpdateTombaClingVerticalMotion(a, b, 0x81);
@@ -4534,13 +4545,13 @@ void func_801133CC(u8 *a, u8 *b, s32 f, s32 g)
                 break;
             case 5:
                 f_AdvanceActorSkeletalAnimation(a);
-                if (g_ButtonsHeld & 0x10) {
+                if (g_ButtonsHeld & PAD_UP) {
                     if (!(g_FrameCounter_u16 & 3)) {
                         f_PlaySoundEffect(0x27, -5, -0x46);
                     }
                     f_SetTombaAnimationIfChanged(a, 0x34, 0);
                     f_UpdateTombaClingVerticalMotion(a, b, 0);
-                } else if (g_ButtonsHeld & 0x40) {
+                } else if (g_ButtonsHeld & PAD_DOWN) {
                     if (!(g_FrameCounter_u16 & 3)) {
                         f_PlaySoundEffect(0x27, -3, -0x46);
                     }
@@ -4554,7 +4565,7 @@ void func_801133CC(u8 *a, u8 *b, s32 f, s32 g)
                 }
                 break;
             case 6:
-                if (g_ButtonsHeld & 0xF0) {
+                if (g_ButtonsHeld & PAD_DIRECTIONS) {
                     if ((g_ButtonsHeld & g_ForwardButton) && a[0x147] == 0) {
                         a[7] = 0;
                         S16_AT(a, 0x154) = 0;
@@ -4567,11 +4578,11 @@ void func_801133CC(u8 *a, u8 *b, s32 f, s32 g)
                         S16_AT(a, 0x42) = 0;
                         a[0] |= 4;
                         f_SetTombaAnimationIfChanged(a, 0x37, 0);
-                    } else if (g_ButtonsHeld & 0x10) {
+                    } else if (g_ButtonsHeld & PAD_UP) {
                         a[7] = 5;
                         f_SetTombaAnimationIfChanged(a, 0x34, 0);
                         f_UpdateTombaClingVerticalMotion(a, b, 0);
-                    } else if (g_ButtonsHeld & 0x40) {
+                    } else if (g_ButtonsHeld & PAD_DOWN) {
                         a[7] = 5;
                         f_SetTombaAnimationIfChanged(a, 0x3D, 0);
                         f_UpdateTombaClingVerticalMotion(a, b, 0x81);
@@ -5182,9 +5193,9 @@ void func_801149B8(Tomba *tomba) {
             f_PlaySoundEffect(0x83, 0, 0);
             tomba->timer = 0;
         }
-        if (g_ButtonsHeld & 0xF0) {
+        if (g_ButtonsHeld & PAD_DIRECTIONS) {
             f_SelectTombaContactAnimation6AOr6C(tomba, 2, 1);
-            if (g_ButtonsPressedThisFrame & 0xF0) {
+            if (g_ButtonsPressedThisFrame & PAD_DIRECTIONS) {
                 v = abs(tomba->speed);
                 t = v;
                 if (v != 0) {
@@ -5324,9 +5335,9 @@ void func_801150C4(Tomba *tomba) {
             f_PlaySoundEffect(0x83, 0, 0);
             tomba->timer = 0;
         }
-        if (g_ButtonsHeld & 0xF0) {
+        if (g_ButtonsHeld & PAD_DIRECTIONS) {
             f_SelectTombaContactAnimation6AOr6C(tomba, 1, 1);
-            if (g_ButtonsPressedThisFrame & 0xF0) {
+            if (g_ButtonsPressedThisFrame & PAD_DIRECTIONS) {
                 v = abs(tomba->speed);
                 t = v;
                 if (v != 0) {
@@ -9032,6 +9043,8 @@ void func_8011C784(Actor *actor)
 
 typedef struct { s16 x, y, z; } AreaVec3s;
 extern AreaVec3s D_80141344[];
+/* Advances the plant's idle scale pattern every 16 frames after its initial delay, classifies current contact,
+ * and starts the grabbed-motion phase when contact is present. */
 void f_UpdateAquaticPlantIdle(u8 *a) {
     s16 i;
 
@@ -9129,6 +9142,8 @@ void func_8011CA8C(Actor *actor)
     }
 }
 
+/* Oscillates the child model's scale during the plant's grab phase, adjusts Tomba's depth on active contact,
+ * and transitions either back to idle or toward the release phase. */
 void f_UpdateAquaticPlantGrabMotion(Actor *actor)
 {
     s32 r = 0;
@@ -9311,6 +9326,8 @@ void f_InitializeAquaticPlantActor(Actor *actor)
     }
 }
 
+/* When the plant's active contact flag clears, configures return motion and re-enters the grabbed-motion phase
+ * in release mode. */
 void f_ReleaseAquaticPlantGrab(Actor *actor)
 {
     if (actor->onGround == 0) {
@@ -9338,6 +9355,8 @@ void f_CompleteAquaticPlantDestruction(Actor *actor) {
     actor->state = 3;
 }
 
+/* Applies a direction-dependent rotation kick to the child model, damps its angular velocity by eight each
+ * update, and resets the kick when a fresh hit arrives. */
 void f_UpdateAquaticPlantRotationKick(Actor *actor)
 {
     switch (S16_AT(actor, 0x78)) {
@@ -9364,6 +9383,8 @@ void f_UpdateAquaticPlantRotationKick(Actor *actor)
     }
 }
 
+/* Configures scale velocity, amplitude, center, and step size for the aquatic plant's idle, grabbed, and fast-
+ * return motion modes. */
 void f_ConfigureAquaticPlantMotion(Actor *actor, s16 b)
 {
     s32 v = (actor->unk62 << 5) + 0x30;
@@ -9392,6 +9413,8 @@ void f_ConfigureAquaticPlantMotion(Actor *actor, s16 b)
     }
 }
 
+/* Returns zero with no active contact; otherwise classifies the contact direction into rotation-kick state 1 or
+ * 2 and initializes the child model's angular velocity. */
 s32 f_ClassifyAquaticPlantContact(Actor *actor)
 {
     s16 v;
@@ -9412,6 +9435,7 @@ s32 f_ClassifyAquaticPlantContact(Actor *actor)
     return 0;
 }
 
+/* Recomputes the plant's horizontal and vertical contact bounds from the child model's current X/Y scale. */
 void f_UpdateAquaticPlantCollisionBounds(Actor *actor) {
     s32 temp_v0_2;
     u32 temp_v0;
@@ -12175,6 +12199,8 @@ typedef struct {
     u32 *tbl;
     u16 list[1];
 } PartList;
+/* Allocates and initializes the Evil Pig door's three model-part records, collision bounds, scale, color, and
+ * orientation from its placement/model table. Returns nonzero when insufficient model slots are available. */
 s32 f_InitializeEvilPigDoorActor(DoorActor *a, s16 *d) {
     s32 i;
     s32 n;
@@ -12269,6 +12295,8 @@ done:
 
 extern u8 D_800E806E;
 extern u16 D_1F8000D6;
+/* Runs the Evil Pig door opening transition: locks scene control, faces the door toward Tomba, rotates its two
+ * leaves apart, waits, sets the persistent opened bit, and restores scene control. */
 void f_OpenEvilPigDoor(u8 *a) {
     Tomba *tomba;
 
@@ -12322,6 +12350,8 @@ void f_OpenEvilPigDoor(u8 *a) {
     }
 }
 
+/* Moves and fades Tomba into an open Evil Pig door after contact, then starts the door's table-selected warp
+ * destination. */
 void f_EnterEvilPigDoor(Actor *actor) {
     Tomba *tomba = g_Tomba;
     u8 v;
@@ -12372,6 +12402,8 @@ void f_EnterEvilPigDoor(Actor *actor) {
 }
 
 extern u16 g_CameraState_u16Array[];
+/* Runs the Evil Pig door destruction cutscene. It sets the persistent destroyed bit, locks camera/player state,
+ * shakes and bursts all three model parts into effects, then removes the door and restores scene control. */
 void f_DestroyEvilPigDoor(u8 *a, u16 *b) {
     s16 v[8];
     u8 *p;
@@ -12457,6 +12489,8 @@ void f_DestroyEvilPigDoor(u8 *a, u16 *b) {
 
 extern ClutCycle D_80141584[];
 extern s8 D_801442D0[];
+/* Initializes or advances the compact animated-texture stream used by the Evil Pig door scene and uploads its
+ * selected frame. */
 void f_UpdateEvilPigDoorAnimatedTexture(s32 arg0) {
     ClutRect r;
     s32 i;
@@ -12490,6 +12524,8 @@ void f_UpdateEvilPigDoorAnimatedTexture(s32 arg0) {
 extern u8 g_Tomba_u8;
 extern u8 D_80141590[];
 extern u8 D_801415B0[];
+/* Full Evil Pig Door lifecycle callback. It initializes the door from persistent travel state, updates its
+ * animated texture, and routes open, enter, and destruction behavior. */
 void f_HandleEvilPigDoorActor(Actor *actor)
 {
     switch (actor->state) {
@@ -17759,6 +17795,7 @@ rs_ret:
 
 extern u8 D_80144A98[];
 extern u8 D_80141AF4[];
+/* Starts an animation and changes model part 2 to the one that goes with it. */
 void f_SetActorAnimationAndPart2Model(Actor *actor, s32 anim, s32 blend)
 {
     s32 v;
@@ -17821,6 +17858,7 @@ s32 func_8012F634(Actor *actor) {
     return actor->timer2 >= 3;
 }
 
+/* Sets the collision cylinder; variant 0x1C is half as big again. Negative values leave a part as it is. */
 void f_SetActorBoundsScaledByVariant(Actor *actor, s32 x, s32 z, s32 w)
 {
     if (x >= 0) {
@@ -20638,6 +20676,7 @@ s32 func_80134EBC(Actor *actor, s32 flag) {
 extern u8 D_80145770[];
 extern void f_StartActorSkeletalAnimation();
 extern void f_SetActorPartModel();
+/* Starts an animation; its first frame says which models parts 0 and 1 use. */
 void f_SetActorAnimationAndPartModels(Actor *actor, s32 b)
 {
     u16 t;
@@ -22933,6 +22972,8 @@ void func_801398DC(u8 *a)
 }
 
 void func_801398DC();
+/* Spawns the temporary Pig Ball pickup at the source actor when Ball to the Pigs bit 0x02 is clear and no Pig
+ * Ball actor is already active. Returns nonzero after a successful spawn. */
 s32 f_SpawnPigBallPickup(Actor *actor) {
     u8 *g = (u8 *)&g_GameState;
     Actor *e;

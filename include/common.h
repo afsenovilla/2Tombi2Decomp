@@ -48,4 +48,19 @@ typedef signed int s32;
 #define PTR_AT(p, o) (*(u8 **)((u8 *)(p) + (o)))
 #define VOIDP_AT(p, o) (*(void **)((u8 *)(p) + (o)))
 
+/* The buttons in g_ButtonsHeld and g_ButtonsPressedThisFrame (the pad's own bit order). */
+#define PAD_UP 0x10
+#define PAD_RIGHT 0x20
+#define PAD_DOWN 0x40
+#define PAD_LEFT 0x80
+#define PAD_DIRECTIONS 0xF0
+#define PAD_L2 0x100
+#define PAD_R2 0x200
+#define PAD_L1 0x400
+#define PAD_R1 0x800
+#define PAD_TRIANGLE 0x1000
+#define PAD_CIRCLE 0x2000
+#define PAD_CROSS 0x4000
+#define PAD_SQUARE 0x8000
+
 #endif

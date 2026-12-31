@@ -1,3 +1,6 @@
+/* BIN/A01.BIN: the Pipe Area, the large mine underground. An area overlay: its actors, its terrain and drawing
+ * rules, and its scenes. Only one area is in memory at a time, so the same address holds other code in another
+ * area. */
 #include "common.h"
 #include "game.h"
 #include "actor.h"
@@ -139,11 +142,11 @@ void func_8010A32C(u8 *a, u8 *b) {
     } else if ((g_ButtonsHeld & g_BackwardButton) && a[0x147] == 0) {
         a[7] = 6;
         f_SetTombaAnimationIfChanged(a, 0xA8, 0);
-    } else if (g_ButtonsHeld & 0x10) {
+    } else if (g_ButtonsHeld & PAD_UP) {
         a[7] = 5;
         f_SetTombaAnimationIfChanged(a, 0x34, 0);
         f_UpdateTombaClingVerticalMotion(a, b, 0);
-    } else if (g_ButtonsHeld & 0x40) {
+    } else if (g_ButtonsHeld & PAD_DOWN) {
         a[7] = 5;
         f_SetTombaAnimationIfChanged(a, 0x3D, 0);
         f_UpdateTombaClingVerticalMotion(a, b, 1);
@@ -207,13 +210,13 @@ s32 func_8010A530(u8 *a, u8 *b, s32 skip) {
             break;
         case 5:
             f_AdvanceActorSkeletalAnimation(a);
-            if (g_ButtonsHeld & 0x10) {
+            if (g_ButtonsHeld & PAD_UP) {
                 if (!(g_FrameCounter & 3)) {
                     f_PlaySoundEffect(0x27, -5, -0x46);
                 }
                 f_SetTombaAnimationIfChanged(a, 0x34, 0);
                 f_UpdateTombaClingVerticalMotion(a, b, 0);
-            } else if (g_ButtonsHeld & 0x40) {
+            } else if (g_ButtonsHeld & PAD_DOWN) {
                 if (!(g_FrameCounter & 3)) {
                     f_PlaySoundEffect(0x27, -3, -0x46);
                 }
@@ -228,7 +231,7 @@ s32 func_8010A530(u8 *a, u8 *b, s32 skip) {
             }
             break;
         case 6:
-            if (g_ButtonsHeld & 0xF0) {
+            if (g_ButtonsHeld & PAD_DIRECTIONS) {
                 if ((g_ButtonsHeld & g_ForwardButton) && a[0x147] == 0) {
                     a[7] = 0;
                     S16_AT(a, 0x154) = 0;
@@ -241,11 +244,11 @@ s32 func_8010A530(u8 *a, u8 *b, s32 skip) {
                     S16_AT(a, 0x42) = 0;
                     a[0] |= 4;
                     f_SetTombaAnimationIfChanged(a, 0x37, 0);
-                } else if (g_ButtonsHeld & 0x10) {
+                } else if (g_ButtonsHeld & PAD_UP) {
                     a[7] = 5;
                     f_SetTombaAnimationIfChanged(a, 0x34, 0);
                     f_UpdateTombaClingVerticalMotion(a, b, 0);
-                } else if (g_ButtonsHeld & 0x40) {
+                } else if (g_ButtonsHeld & PAD_DOWN) {
                     a[7] = 5;
                     f_SetTombaAnimationIfChanged(a, 0x3D, 0);
                     f_UpdateTombaClingVerticalMotion(a, b, 1);
@@ -853,6 +856,8 @@ typedef struct {
 } ClutCycle;
 typedef struct { s16 x, y, z, pad; } RingVec;
 typedef struct { s16 pos; s16 vel; } RiseMotion;
+/* Handles Tomba contact with actor type 0x65. Normal contact sets the actor hit flag and global interaction
+ * state; alternate Tomba state repositions against the actor and records a facing contact class. */
 void f_ResolveTombaType65ActorContact(Tomba *tomba, Actor *actor) {
     s32 t, u;
 
@@ -878,6 +883,8 @@ void f_ResolveTombaType65ActorContact(Tomba *tomba, Actor *actor) {
 
 extern s8 D_800BF80D;
 extern u8 g_ActorLoopCount;
+/* Handles an active collider against actor type 0x65. It tests the expanded contact volume, optionally snaps
+ * the collider to the actor according to collider orientation, applies impact, and stops the candidate scan. */
 void f_ResolveActiveColliderType65Contact(Actor *actor, Actor *other) {
     u8 *q = (u8 *)&actor->unk60;
     u32 k;
@@ -12797,6 +12804,8 @@ void func_80123CFC(u8 *a)
 }
 
 void func_80123CFC();
+/* Spawns the temporary Pig Ball pickup at the source actor when Ball to the Pigs bit 0x02 is clear and no Pig
+ * Ball actor is already active. Returns nonzero after a successful spawn. */
 s32 f_SpawnPigBallPickup(Actor *actor) {
     u8 *g = (u8 *)&g_GameState;
     Actor *e;
@@ -17153,6 +17162,8 @@ void func_8012C410(u8 *a) {
 
 extern PartPose D_80137A1C[3];
 extern PartPose D_80137A34[3];
+/* Configures the Magic Flower's three model parts from one of two coordinate/model-index tables and records
+ * whether the watered model state is active. */
 void f_SetMagicFlowerModelState(PosedActor *a, s32 b, s32 c) {
     s32 i;
 
@@ -17174,6 +17185,9 @@ void f_SetMagicFlowerModelState(PosedActor *a, s32 b, s32 c) {
 
 extern u8 D_8001B7B0[];
 void D_8004C930();
+/* Runs a Magic Flower watering and bloom sequence. It records the flower bit in g_MagicFlowersWatered, shows
+ * message 0x5B, changes the three-part model, spawns water/bloom effects, and handles the later contact
+ * animation. */
 void f_UpdateMagicFlowerWateringSequence(Actor *actor, s32 b) {
     u16 v;
     Actor *p;
@@ -17347,6 +17361,8 @@ typedef struct {
     u8 pad64[0x5C];
     u8 *parts[3];
 } DoorActor;
+/* Allocates and initializes the Evil Pig door's three model-part records, collision bounds, scale, color, and
+ * orientation from its placement/model table. Returns nonzero when insufficient model slots are available. */
 s32 f_InitializeEvilPigDoorActor(DoorActor *a, s16 *d) {
     s32 i;
     s32 n;
@@ -17440,6 +17456,8 @@ done:
 }
 
 extern u16 D_1F8000D6;
+/* Runs the Evil Pig door opening transition: locks scene control, faces the door toward Tomba, rotates its two
+ * leaves apart, waits, sets the persistent opened bit, and restores scene control. */
 void f_OpenEvilPigDoor(u8 *a) {
     Tomba *tomba;
 
@@ -17493,6 +17511,8 @@ void f_OpenEvilPigDoor(u8 *a) {
     }
 }
 
+/* Moves and fades Tomba into an open Evil Pig door after contact, then starts the door's table-selected warp
+ * destination. */
 void f_EnterEvilPigDoor(Actor *actor) {
     Tomba *tomba = g_Tomba;
     u8 v;
@@ -17544,6 +17564,8 @@ void f_EnterEvilPigDoor(Actor *actor) {
 
 extern u16 g_Camera_u16Array[];
 extern u16 g_CameraState_u16Array[];
+/* Runs the Evil Pig door destruction cutscene. It sets the persistent destroyed bit, locks camera/player state,
+ * shakes and bursts all three model parts into effects, then removes the door and restores scene control. */
 void f_DestroyEvilPigDoor(u8 *a, u16 *b) {
     s16 v[8];
     u8 *p;
@@ -17629,6 +17651,8 @@ void f_DestroyEvilPigDoor(u8 *a, u16 *b) {
 
 extern ClutCycle D_80137B3C[];
 extern s8 D_80138FF8[];
+/* Initializes or advances the compact animated-texture stream used by the Evil Pig door scene and uploads its
+ * selected frame. */
 void f_UpdateEvilPigDoorAnimatedTexture(s32 arg0) {
     ClutRect r;
     s32 i;
@@ -17659,6 +17683,8 @@ void f_UpdateEvilPigDoorAnimatedTexture(s32 arg0) {
     }
 }
 
+/* Full Evil Pig Door lifecycle callback. It initializes the door from persistent travel state, updates its
+ * animated texture, and routes open, enter, and destruction behavior. */
 void f_HandleEvilPigDoorActor(Actor *actor)
 {
     switch (actor->state) {

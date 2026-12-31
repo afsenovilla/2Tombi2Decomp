@@ -1,3 +1,5 @@
+/* BIN/A0D.BIN: the Earth Evil Pig battle. An area overlay: its actors, its terrain and drawing rules, and its
+ * scenes. Only one area is in memory at a time, so the same address holds other code in another area. */
 #include "common.h"
 #include "game.h"
 #include "actor.h"
@@ -598,6 +600,8 @@ void func_8010A7B8(u8 *a)
 }
 
 extern void *D_1F800080;
+/* Checks Tomba against the actor's secondary circular support part and projects successful contact into the
+ * shared support/contact state. */
 void f_ResolveTombaSecondaryCircularSupportContact(Tomba *tomba, u8 *b)
 {
     if (f_TestTombaSupportPointAgainstPartBounds(tomba, b, *(void **)(b + 0xC0)) != 0) {
@@ -994,6 +998,8 @@ void f_UpdateEvilPigBattleSceneController(Actor *actor) {
     }
 }
 
+/* Moves the shared battle camera toward an offset behind the Evil Pig, with area-specific planar/3D behavior
+ * and completion flags used by capture and attack presentations. */
 void f_UpdateEvilPigBattleCameraTracking2(u8 *a, Actor *actor, s32 ang)
 {
     Cam *c;
@@ -4327,6 +4333,8 @@ typedef struct {
     u8 u3, v3;
     u16 pad2;
 } AreaPolyFT4;
+/* Emits two textured PSX quadrilateral primitives forming a crossed portal/effect slice and returns the
+ * advanced UI primitive cursor. */
 AreaPolyFT4 *f_DrawEvilPigPortalCrossQuads(AreaPolyFT4 *p, s32 x, s32 y, s32 w, s32 h, s16 c, s16 cy) {
     u32 rgbc;
     u16 clut;
@@ -5084,6 +5092,8 @@ u32 *f_DrawPackedColorGt4Batch(u32 *f, u32 *ot, s32 n)
     return f;
 }
 
+/* Draws an alternate packed model batch whose header stores GT3 count in the low halfword and GT4 count in the
+ * high halfword. */
 void f_DrawOverlayModelPrimitiveBatches(u32 *p, void *b)
 {
     u32 lo = *p;

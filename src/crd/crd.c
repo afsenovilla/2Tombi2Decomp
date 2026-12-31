@@ -1,3 +1,4 @@
+/* BIN/CRD.BIN: the memory card screens (load and save). */
 #include "common.h"
 #include "game.h"
 #include "actor.h"
@@ -141,6 +142,8 @@ static inline void crd_draw_label(u8 *str, CrdRect *r, s32 sel)
 }
 
 extern u16 g_ButtonsHeld;
+
+/* Asks the card in the current port for its state, one step a frame. */
 
 /* Asks the card in the current port for its state, one step a frame. */
 
@@ -1146,7 +1149,7 @@ void func_8018CE40(u8 *a)
             *(s16 *)(a + 0x56) += *(u16 *)(a + 0x58);
             if (*(s16 *)(a + 0x56) >= *(s16 *)(a + 0x54)) {
                 a[0x47]--;
-                if ((g_ButtonsHeld & 0x10) && a[0x47] != 0) {
+                if ((g_ButtonsHeld & PAD_UP) && a[0x47] != 0) {
                     f_PlaySoundEffect(0x15, 0, 0);
                     D_800BF498_CrdMenu.sel = a[0x47] - 1;
                     D_800BF498_CrdMenu.x56 = 0x20;
@@ -1159,7 +1162,7 @@ void func_8018CE40(u8 *a)
             *(s16 *)(a + 0x56) -= *(u16 *)(a + 0x58);
             if (*(s16 *)(a + 0x54) >= *(s16 *)(a + 0x56)) {
                 a[0x47]++;
-                if ((g_ButtonsHeld & 0x40) && a[0x47] < m[0] - 1) {
+                if ((g_ButtonsHeld & PAD_DOWN) && a[0x47] < m[0] - 1) {
                     f_PlaySoundEffect(0x15, 0, 0);
                     D_800BF498_CrdMenu.sel = a[0x47];
                     D_800BF498_CrdMenu.x56 = 0x50;
@@ -1449,14 +1452,14 @@ void func_8018DB28(u8 *a)
     if (D_800BF498.x56 != 0) {
         return;
     }
-    if ((g_ButtonsHeld & 0x10) && a[0x47] != 0) {
+    if ((g_ButtonsHeld & PAD_UP) && a[0x47] != 0) {
         f_PlaySoundEffect(0x15, 0, 0);
         D_800BF498.sel = a[0x47] - 1;
         D_800BF498.x56 = 0x20;
         D_800BF498.x54 = 0x50;
         D_800BF498.x58 = 0;
     }
-    if (D_800BF498.x56 == 0 && (g_ButtonsHeld & 0x40) && a[0x47] < *n - 1) {
+    if (D_800BF498.x56 == 0 && (g_ButtonsHeld & PAD_DOWN) && a[0x47] < *n - 1) {
         f_PlaySoundEffect(0x15, 0, 0);
         D_800BF498.sel = a[0x47];
         D_800BF498.x56 = 0x50;
@@ -1516,11 +1519,11 @@ void func_8018DD38(u8 *a)
         if (a[0x44] == 0) {
             a[0x44] = 1;
         }
-        if ((g_ButtonsPressedThisFrame & 0x80) && (mask & 1) && a[0x44] != 1) {
+        if ((g_ButtonsPressedThisFrame & PAD_LEFT) && (mask & 1) && a[0x44] != 1) {
             f_PlaySoundEffect(0x15, 0, 0);
             a[0x44] = 1;
         }
-        if ((g_ButtonsPressedThisFrame & 0x20) && (mask & 2) && a[0x44] != 2) {
+        if ((g_ButtonsPressedThisFrame & PAD_RIGHT) && (mask & 2) && a[0x44] != 2) {
             f_PlaySoundEffect(0x15, 0, 0);
             a[0x44] = 2;
         }
@@ -1668,18 +1671,18 @@ void func_8018E2B4(u8 *a)
         a[0] = 0xF;
         return;
     }
-    if ((g_ButtonsPressedThisFrame & 0x80) && a[0x53] != 0) {
+    if ((g_ButtonsPressedThisFrame & PAD_LEFT) && a[0x53] != 0) {
         f_PlaySoundEffect(0x15, 0, 0);
         a[0x53] = 0;
     }
-    if ((g_ButtonsPressedThisFrame & 0x20) && a[0x53] == 0) {
+    if ((g_ButtonsPressedThisFrame & PAD_RIGHT) && a[0x53] == 0) {
         f_PlaySoundEffect(0x15, 0, 0);
         a[0x53] = 1;
     }
     c = -1;
-    if (g_ButtonsPressedThisFrame & 0x4000) {
+    if (g_ButtonsPressedThisFrame & PAD_CROSS) {
         c = a[0x53];
-    } else if (g_ButtonsPressedThisFrame & 0x2000) {
+    } else if (g_ButtonsPressedThisFrame & PAD_CIRCLE) {
         c = 1;
     }
     switch (c) {
@@ -1831,18 +1834,18 @@ void func_8018E95C(u8 *a)
         a[0] = 0xF;
         return;
     }
-    if ((g_ButtonsPressedThisFrame & 0x80) && a[0x53] != 0) {
+    if ((g_ButtonsPressedThisFrame & PAD_LEFT) && a[0x53] != 0) {
         f_PlaySoundEffect(0x15, 0, 0);
         a[0x53] = 0;
     }
-    if ((g_ButtonsPressedThisFrame & 0x20) && a[0x53] == 0) {
+    if ((g_ButtonsPressedThisFrame & PAD_RIGHT) && a[0x53] == 0) {
         f_PlaySoundEffect(0x15, 0, 0);
         a[0x53] = 1;
     }
     c = -1;
-    if (g_ButtonsPressedThisFrame & 0x4000) {
+    if (g_ButtonsPressedThisFrame & PAD_CROSS) {
         c = a[0x53];
-    } else if (g_ButtonsPressedThisFrame & 0x2000) {
+    } else if (g_ButtonsPressedThisFrame & PAD_CIRCLE) {
         c = 1;
     }
     switch (c) {
@@ -1980,18 +1983,18 @@ void func_8018EFDC(u8 *a)
         a[0] = 0xF;
         return;
     }
-    if ((g_ButtonsPressedThisFrame & 0x80) && a[0x53] != 0) {
+    if ((g_ButtonsPressedThisFrame & PAD_LEFT) && a[0x53] != 0) {
         f_PlaySoundEffect(0x15, 0, 0);
         a[0x53] = 0;
     }
-    if ((g_ButtonsPressedThisFrame & 0x20) && a[0x53] == 0) {
+    if ((g_ButtonsPressedThisFrame & PAD_RIGHT) && a[0x53] == 0) {
         f_PlaySoundEffect(0x15, 0, 0);
         a[0x53] = 1;
     }
     c = -1;
-    if (g_ButtonsPressedThisFrame & 0x4000) {
+    if (g_ButtonsPressedThisFrame & PAD_CROSS) {
         c = a[0x53];
-    } else if (g_ButtonsPressedThisFrame & 0x2000) {
+    } else if (g_ButtonsPressedThisFrame & PAD_CIRCLE) {
         c = 1;
     }
     switch (c) {
@@ -2084,7 +2087,7 @@ void func_8018F414(u8 *a)
         a[2] = 0;
         a[1] = 0;
         a[0] = 0xF;
-    } else if (g_ButtonsPressedThisFrame & 0x6000) {
+    } else if (g_ButtonsPressedThisFrame & (PAD_CIRCLE | PAD_CROSS)) {
         f_PlaySoundEffect(0x11, 0, 0);
         a[2] = 0;
         a[1] = 0;
@@ -2364,7 +2367,7 @@ void func_8018FBCC(void)
         case 1:
             if (a->x50 != 0) {
                 a->x50--;
-                if (g_ButtonsPressedThisFrame & 0x6000) {
+                if (g_ButtonsPressedThisFrame & (PAD_CIRCLE | PAD_CROSS)) {
                     a->x50 = 0;
                 }
                 break;
@@ -2398,7 +2401,7 @@ void func_8018FBCC(void)
         case 1:
             if (a->x50 != 0) {
                 a->x50--;
-                if (g_ButtonsPressedThisFrame & 0x6000) {
+                if (g_ButtonsPressedThisFrame & (PAD_CIRCLE | PAD_CROSS)) {
                     a->x50 = 0;
                 }
                 break;

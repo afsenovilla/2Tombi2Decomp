@@ -1,3 +1,5 @@
+/* BIN/A07.BIN: Circus Village. An area overlay: its actors, its terrain and drawing rules, and its scenes. Only
+ * one area is in memory at a time, so the same address holds other code in another area. */
 #include "common.h"
 #include "game.h"
 #include "actor.h"
@@ -1446,7 +1448,7 @@ void f_ReadFreeRoamDirectionInput(Tomba *tomba) {
         tomba->facing = ((u32)ratan2((s8)p->y, (s8)p->x) & 0xFFF) >> 5;
         return;
     }
-    switch (g_ButtonsHeld & 0xF0) {
+    switch (g_ButtonsHeld & PAD_DIRECTIONS) {
     case 0x20:
         tomba->facing = 0;
         break;
@@ -8324,6 +8326,8 @@ extern PartPose D_80133228[3];
 typedef struct { u8 pad[0x5E]; u8 pose; u8 pad2[0xC0 - 0x5F]; s16 *parts[3]; } PosedActor;
 typedef struct { s16 x, y, z, pad; } RingVec;
 typedef struct { s16 pos; s16 vel; } RiseMotion;
+/* Configures the Magic Flower's three model parts from one of two coordinate/model-index tables and records
+ * whether the watered model state is active. */
 void f_SetMagicFlowerModelState(PosedActor *a, s32 b, s32 c) {
     s32 i;
 
@@ -8345,6 +8349,9 @@ void f_SetMagicFlowerModelState(PosedActor *a, s32 b, s32 c) {
 
 extern u8 D_8001B7B0[];
 void D_8004C930();
+/* Runs a Magic Flower watering and bloom sequence. It records the flower bit in g_MagicFlowersWatered, shows
+ * message 0x5B, changes the three-part model, spawns water/bloom effects, and handles the later contact
+ * animation. */
 void f_UpdateMagicFlowerWateringSequence(Actor *actor, s32 b) {
     u16 v;
     Actor *p;
@@ -14926,7 +14933,7 @@ void func_80128980(Actor *actor) {
                     if (g[0x6C] != 0xFF) {
                         actor->dialogue = 0;
                     } else {
-                        f_GetPauseMenuEquipmentGroupRange(5, &v);
+                        f_GetTravelRegionPlaces(5, &v);
                         if (f_TestWarpDestinationUnlocked(v) == 0) {
                             actor->dialogue = 0x1D;
                         } else if (g[0xC1] == 0xFF) {
@@ -15031,7 +15038,7 @@ s32 func_80128DA0(Actor *actor)
 void f_IsWarpDestination13Unlocked(void) {
     s32 sp10;
 
-    f_GetPauseMenuEquipmentGroupRange(5, &sp10);
+    f_GetTravelRegionPlaces(5, &sp10);
     f_TestWarpDestinationUnlocked(sp10);
 }
 
@@ -18626,6 +18633,7 @@ s32 f_WalkTombaToPoint(u8 *a)
     return 0;
 }
 
+/* Moves Tomba along a circle around the actor to angle +0x72, step +0x76. Returns 1 on arrival. */
 s32 f_MoveTombaAlongArcToAngle(u8 *a)
 {
     Tomba *tomba = g_Tomba;
@@ -18762,6 +18770,8 @@ s32 f_SnapCircusActorToGround(Actor *actor) {
     return 0;
 }
 
+/* Copies an actor's requested interior transition and scratch transition value into global state, optionally
+ * waiting 16 ticks before reporting completion. */
 s32 f_ApplyActorInteriorTransitionRequest(u8 *a) {
     u16 f;
     s16 g;

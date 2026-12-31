@@ -1,3 +1,5 @@
+/* BIN/A02.BIN: Coal Mining Town. An area overlay: its actors, its terrain and drawing rules, and its scenes.
+ * Only one area is in memory at a time, so the same address holds other code in another area. */
 #include "common.h"
 #include "game.h"
 #include "actor.h"
@@ -8,6 +10,8 @@
 extern u8 g_ScriptedInteractionMode;
 extern u8 D_800BF840;
 extern u8 g_Tomba_active;
+
+/* Shows or hides the movement hint actor while Tomba moves freely. */
 
 /* Shows or hides the movement hint actor while Tomba moves freely. */
 
@@ -514,7 +518,7 @@ void f_ReadFreeRoamDirectionInput(Tomba *tomba) {
         tomba->facing = ((u32)ratan2((s8)p->y, (s8)p->x) & 0xFFF) >> 5;
         return;
     }
-    switch (g_ButtonsHeld & 0xF0) {
+    switch (g_ButtonsHeld & PAD_DIRECTIONS) {
     case 0x20:
         tomba->facing = 0;
         break;
@@ -13556,6 +13560,8 @@ if (mode == 1) {
     return f;
 }
 
+/* Draws an alternate packed model batch whose header stores GT3 count in the low halfword and GT4 count in the
+ * high halfword. */
 void f_DrawOverlayModelPrimitiveBatches(u32 *p, void *b)
 {
     u32 lo = *p;
@@ -14195,6 +14201,7 @@ s32 f_WalkTombaToPoint(u8 *a)
     return 0;
 }
 
+/* Moves Tomba along a circle around the actor to angle +0x72, step +0x76. Returns 1 on arrival. */
 s32 f_MoveTombaAlongArcToAngle(u8 *a)
 {
     Tomba *tomba = g_Tomba;
@@ -14418,6 +14425,8 @@ typedef struct {
     u16 pad2;
 } AreaPolyFT4;
 extern u32 *g_RenderOrderingTables;
+/* Emits two textured PSX quadrilateral primitives forming a crossed portal/effect slice and returns the
+ * advanced UI primitive cursor. */
 AreaPolyFT4 *f_DrawEvilPigPortalCrossQuads(AreaPolyFT4 *p, s32 x, s32 y, s32 w, s32 h, s16 c, s16 cy) {
     u32 rgbc;
     u16 clut;

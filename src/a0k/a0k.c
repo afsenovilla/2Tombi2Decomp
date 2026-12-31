@@ -1,3 +1,6 @@
+/* BIN/A0K.BIN: the Tiny Mouse Village and the Berry Nuts field. An area overlay: its actors, its terrain and
+ * drawing rules, and its scenes. Only one area is in memory at a time, so the same address holds other code in
+ * another area. */
 #include "common.h"
 #include "game.h"
 #include "actor.h"
@@ -8,6 +11,8 @@
 extern u8 g_ScriptedInteractionMode;
 extern u8 D_800BF840;
 extern u8 g_Tomba_active;
+
+/* Shows or hides the movement hint actor while Tomba moves freely. */
 
 /* Shows or hides the movement hint actor while Tomba moves freely. */
 
@@ -1390,7 +1395,7 @@ void f_ReadFreeRoamDirectionInput(Tomba *tomba) {
         tomba->facing = ((u32)ratan2((s8)p->y, (s8)p->x) & 0xFFF) >> 5;
         return;
     }
-    switch (g_ButtonsHeld & 0xF0) {
+    switch (g_ButtonsHeld & PAD_DIRECTIONS) {
     case 0x20:
         tomba->facing = 0;
         break;
@@ -3526,18 +3531,18 @@ s32 f_UpdateBerryNutsPauseMenu(void) {
     s32 m;
     u8 sel;
 
-    if (g_ButtonsPressedThisFrame & 0x4000) {
+    if (g_ButtonsPressedThisFrame & PAD_CROSS) {
         return *(u8 *)g_SceneState_s8Array + 1;
     }
-    if (g_ButtonsPressedThisFrame & 0x1000) {
+    if (g_ButtonsPressedThisFrame & PAD_TRIANGLE) {
         return 1;
     }
-    if (g_ButtonsPressedThisFrame & 0x40) {
+    if (g_ButtonsPressedThisFrame & PAD_DOWN) {
         if (*(u8 *)g_SceneState_s8Array < 2) {
             *(u8 *)g_SceneState_s8Array = *(u8 *)g_SceneState_s8Array + 1;
             f_PlaySoundEffect(0x15, 0, 0);
         }
-    } else if (g_ButtonsPressedThisFrame & 0x10) {
+    } else if (g_ButtonsPressedThisFrame & PAD_UP) {
         if (*(u8 *)g_SceneState_s8Array != 0) {
             *(u8 *)g_SceneState_s8Array = *(u8 *)g_SceneState_s8Array - 1;
             f_PlaySoundEffect(0x15, 0, 0);
@@ -3587,15 +3592,15 @@ s32 f_UpdateBerryNutsRetryMenu(void) {
     s32 k;
     u8 sel;
 
-    if (g_ButtonsPressedThisFrame & 0x4000) {
+    if (g_ButtonsPressedThisFrame & PAD_CROSS) {
         return *(u8 *)g_SceneState_s8Array + 1;
     }
-    if (g_ButtonsPressedThisFrame & 0x40) {
+    if (g_ButtonsPressedThisFrame & PAD_DOWN) {
         if (*(u8 *)g_SceneState_s8Array == 0) {
             *(u8 *)g_SceneState_s8Array = *(u8 *)g_SceneState_s8Array + 1;
             f_PlaySoundEffect(0x15, 0, 0);
         }
-    } else if (g_ButtonsPressedThisFrame & 0x10) {
+    } else if (g_ButtonsPressedThisFrame & PAD_UP) {
         if (*(u8 *)g_SceneState_s8Array != 0) {
             *(u8 *)g_SceneState_s8Array = *(u8 *)g_SceneState_s8Array - 1;
             f_PlaySoundEffect(0x15, 0, 0);

@@ -1,3 +1,5 @@
+/* BIN/A0L.BIN: the ending. An area overlay: its actors, its terrain and drawing rules, and its scenes. Only one
+ * area is in memory at a time, so the same address holds other code in another area. */
 #include "common.h"
 #include "game.h"
 #include "actor.h"
@@ -6,6 +8,8 @@
 #include "psyq/gtemac.h"
 
 extern u16 D_800BF812;
+
+/* Stops Tomba at the area's lowest floor. */
 
 /* Stops Tomba at the area's lowest floor. */
 
@@ -1036,6 +1040,8 @@ void f_DrawAreaEnvironment(PartList *a)
     }
 }
 
+/* Draws an alternate packed model batch whose header stores GT3 count in the low halfword and GT4 count in the
+ * high halfword. */
 void f_DrawOverlayModelPrimitiveBatches(u32 *p, void *b)
 {
     u32 lo = *p;

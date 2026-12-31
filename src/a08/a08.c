@@ -1,3 +1,5 @@
+/* BIN/A08.BIN: Water Temple. An area overlay: its actors, its terrain and drawing rules, and its scenes. Only
+ * one area is in memory at a time, so the same address holds other code in another area. */
 #include "common.h"
 #include "game.h"
 #include "actor.h"
@@ -22,6 +24,9 @@ typedef struct {
 } ClutCycle;
 typedef struct { s16 x, y, z, pad; } RingVec;
 typedef struct { s16 pos; s16 vel; } RiseMotion;
+
+/* Handles Tomba contact with actor type 0x65. Normal contact sets the actor hit flag and global interaction
+ * state; alternate Tomba state repositions against the actor and records a facing contact class. */
 
 void f_ResolveTombaType65ActorContact(Tomba *tomba, Actor *actor) {
     s32 t, u;
@@ -48,6 +53,8 @@ void f_ResolveTombaType65ActorContact(Tomba *tomba, Actor *actor) {
 
 extern s8 D_800BF80D;
 extern u8 g_ActorLoopCount_u8;
+/* Handles an active collider against actor type 0x65. It tests the expanded contact volume, optionally snaps
+ * the collider to the actor according to collider orientation, applies impact, and stops the candidate scan. */
 void f_ResolveActiveColliderType65Contact(Actor *actor, Actor *other) {
     u8 *q = (u8 *)&actor->unk60;
     u32 k;
@@ -2984,7 +2991,7 @@ void f_UpdateWaterTempleTombaSwimPlaneSwitcherAction(Actor *arg)
         }
         break;
     case 14:
-        if ((g_ButtonsHeld & 0xA0) || f_AdvanceActorSkeletalAnimation(a) != 2) {
+        if ((g_ButtonsHeld & (PAD_RIGHT | PAD_LEFT)) || f_AdvanceActorSkeletalAnimation(a) != 2) {
             a[6] = 9;
         }
         f_UpdateWaterTempleTombaWaterSurfaceMotion(a, 0);
@@ -7781,6 +7788,8 @@ typedef struct { u8 pad[0x48]; s32 unk48; } AreaState808;
 extern s8 g_FrameCounter[];
 typedef struct { s16 x, y, z; } AreaVec3s;
 extern AreaVec3s D_8014527C[];
+/* Advances the plant's idle scale pattern every 16 frames after its initial delay, classifies current contact,
+ * and starts the grabbed-motion phase when contact is present. */
 void f_UpdateAquaticPlantIdle(u8 *a) {
     s16 i;
 
@@ -7878,6 +7887,8 @@ void func_8011C260(Actor *actor)
     }
 }
 
+/* Oscillates the child model's scale during the plant's grab phase, adjusts Tomba's depth on active contact,
+ * and transitions either back to idle or toward the release phase. */
 void f_UpdateAquaticPlantGrabMotion(Actor *actor)
 {
     s32 r = 0;
@@ -8029,6 +8040,8 @@ void f_InitializeWaterTempleAquaticPlantActor(Actor *actor)
     }
 }
 
+/* When the plant's active contact flag clears, configures return motion and re-enters the grabbed-motion phase
+ * in release mode. */
 void f_ReleaseAquaticPlantGrab(Actor *actor)
 {
     if (actor->onGround == 0) {
@@ -8057,6 +8070,8 @@ void f_DestroyWaterTempleAquaticPlant(Actor *actor) {
     actor->state = 3;
 }
 
+/* Applies a direction-dependent rotation kick to the child model, damps its angular velocity by eight each
+ * update, and resets the kick when a fresh hit arrives. */
 void f_UpdateAquaticPlantRotationKick(Actor *actor)
 {
     switch (S16_AT(actor, 0x78)) {
@@ -8113,6 +8128,8 @@ void f_ConfigureAquaticPlantMotion(Actor *actor, s16 b)
     }
 }
 
+/* Returns zero with no active contact; otherwise classifies the contact direction into rotation-kick state 1 or
+ * 2 and initializes the child model's angular velocity. */
 s32 f_ClassifyAquaticPlantContact(Actor *actor)
 {
     s16 v;
@@ -9851,6 +9868,8 @@ void func_801201C4(Actor *actor) {
 
 extern PartPose D_80145400[3];
 extern PartPose D_80145418[3];
+/* Configures the Magic Flower's three model parts from one of two coordinate/model-index tables and records
+ * whether the watered model state is active. */
 void f_SetMagicFlowerModelState(PosedActor *a, s32 b, s32 c) {
     s32 i;
 
@@ -9872,6 +9891,9 @@ void f_SetMagicFlowerModelState(PosedActor *a, s32 b, s32 c) {
 
 extern u8 D_8001B7B0[];
 void D_8004C930();
+/* Runs a Magic Flower watering and bloom sequence. It records the flower bit in g_MagicFlowersWatered, shows
+ * message 0x5B, changes the three-part model, spawns water/bloom effects, and handles the later contact
+ * animation. */
 void f_UpdateMagicFlowerWateringSequence(Actor *actor, s32 b) {
     u16 v;
     Actor *p;
@@ -9955,6 +9977,9 @@ void f_UpdateMagicFlowerWateringSequence(Actor *actor, s32 b) {
 extern u8 g_FileTable[];
 extern u8 g_UsingItem;
 extern u8 D_80145400_u8Array[];
+/* Full Magic Flower lifecycle callback. It projects watered-state bits into model state, handles Tomba
+ * interaction and custom messages 0x61/0x62, runs the watering sequence, and refreshes collision and model
+ * state. */
 void f_HandleMagicFlowerActor(u8 *a)
 {
     s32 s = a[4];
@@ -10251,20 +10276,20 @@ void func_80120BC8(u8 *a)
             break;
         case 1:
             draw_name(D_800A29B4);
-            if (g_ButtonsPressedThisFrame & 0x2000) {
+            if (g_ButtonsPressedThisFrame & PAD_CIRCLE) {
                 a[5]++;
                 f_PlaySoundEffect(0x11, 0, 0);
             }
             break;
         case 2:
             func_80120848();
-            if (g_ButtonsPressedThisFrame & 0x4000) {
+            if (g_ButtonsPressedThisFrame & PAD_CROSS) {
                 a[5]++;
                 D_1F800136 = 2;
                 g_CurrentCooperativeWorker[0x6B] = 10;
                 *(s16 *)(g_CurrentCooperativeWorker + 0x50) = 0;
                 D_800BFA4F = 0;
-            } else if (g_ButtonsPressedThisFrame & 0x2000) {
+            } else if (g_ButtonsPressedThisFrame & PAD_CIRCLE) {
                 a[5] += 2;
                 f_PlaySequencedMusic(1);
             }
@@ -12246,6 +12271,8 @@ typedef struct {
     u32 *tbl;
     u16 list[1];
 } PartList;
+/* Allocates and initializes the Evil Pig door's three model-part records, collision bounds, scale, color, and
+ * orientation from its placement/model table. Returns nonzero when insufficient model slots are available. */
 s32 f_InitializeEvilPigDoorActor(DoorActor *a, s16 *d) {
     s32 i;
     s32 n;
@@ -16755,6 +16782,8 @@ extern s16 D_1F8001BC;
 extern s16 D_1F8001BE_s16;
 extern s16 D_1F8001C0;
 extern u8 *D_1F8001E0;
+/* Puts the actor on its track and reads the slope of the surface at height y into g_GroundYaw and
+ * g_GroundPitch. Returns 0 when there is none. */
 s32 f_ResolveAreaPlaneSurfaceAnglesAtHeight(Actor *actor, s16 y) {
     u8 *p;
     s8 h;
@@ -16885,6 +16914,8 @@ s32 func_8012E168(Actor *actor)
 }
 
 void func_8012DA44();
+/* Spawns the temporary Pig Ball pickup at the source actor when Ball to the Pigs bit 0x02 is clear and no Pig
+ * Ball actor is already active. Returns nonzero after a successful spawn. */
 s32 f_SpawnPigBallPickup(Actor *actor) {
     u8 *g = (u8 *)&g_GameState;
     Actor *e;
@@ -20626,6 +20657,7 @@ s32 f_BobActorOnWater(Actor *actor, s32 x, s32 y)
 }
 
 extern s16 D_80146E5C[];
+/* Starts an animation and takes the collision cylinder that goes with it. */
 void f_SetActorAnimationAndBounds(Actor *actor, s32 k, s32 m)
 {
     s16 *p;
@@ -25734,12 +25766,12 @@ void func_8013F8B4(u8 *a) {
         }
         break;
     }
-    if (g_ButtonsPressedThisFrame & 0x2000) {
+    if (g_ButtonsPressedThisFrame & PAD_CIRCLE) {
         func_8001CBA8(a, 0);
         func_8001CBA8(a, 1);
         S16_AT(g_CurrentCooperativeWorker, 0x50) = 2;
     }
-    if (g_ButtonsPressedThisFrame & 0x1000) {
+    if (g_ButtonsPressedThisFrame & PAD_TRIANGLE) {
         func_8001CBA8(a, 0);
         func_8001CBA8(a, 1);
         S16_AT(g_CurrentCooperativeWorker, 0x50) = 3;
@@ -25793,11 +25825,11 @@ void func_8013FA00(u8 *a)
         if (a[0x44] == 0) {
             a[0x44] = 1;
         }
-        if ((g_ButtonsPressedThisFrame & 0x80) && (mask & 1) && a[0x44] != 1) {
+        if ((g_ButtonsPressedThisFrame & PAD_LEFT) && (mask & 1) && a[0x44] != 1) {
             f_PlaySoundEffect(0x15, 0, 0);
             a[0x44] = 1;
         }
-        if ((g_ButtonsPressedThisFrame & 0x20) && (mask & 2) && a[0x44] != 2) {
+        if ((g_ButtonsPressedThisFrame & PAD_RIGHT) && (mask & 2) && a[0x44] != 2) {
             f_PlaySoundEffect(0x15, 0, 0);
             a[0x44] = 2;
         }
@@ -25809,7 +25841,7 @@ void func_8013FA00(u8 *a)
         a[0x44] = 0;
         CRD_MSG(0x31, D_800A2918);
     }
-    if (g_ButtonsPressedThisFrame & 0x2000) {
+    if (g_ButtonsPressedThisFrame & PAD_CIRCLE) {
         func_8001CBA8(a, 0);
         func_8001CBA8(a, 1);
         *(u16 *)(g_CurrentCooperativeWorker + 0x50) = 2;
@@ -25912,13 +25944,13 @@ void func_8013FEEC(u8 *a)
         a[0] = 0x6D;
         return;
     }
-    if (g_ButtonsPressedThisFrame & 0x80) {
+    if (g_ButtonsPressedThisFrame & PAD_LEFT) {
         if (a[0x53] != 0) {
             f_PlaySoundEffect(0x15, 0, 0);
             a[0x53] = 0;
         }
     }
-    if (g_ButtonsPressedThisFrame & 0x20) {
+    if (g_ButtonsPressedThisFrame & PAD_RIGHT) {
         if (a[0x53] == 0) {
             f_PlaySoundEffect(0x15, 0, 0);
             a[0x53] = 1;
@@ -26055,7 +26087,7 @@ void func_80140608(u8 *a)
         a[0x46] = ff;
         a[0x47] = 0;
         a[0] = 0x6D;
-    } else if (g_ButtonsPressedThisFrame & 0x6000) {
+    } else if (g_ButtonsPressedThisFrame & (PAD_CIRCLE | PAD_CROSS)) {
         f_PlaySoundEffect(0x11, 0, 0);
         a[1] = 0;
         a[0] = a[3];
@@ -26235,7 +26267,7 @@ void func_8014095C(void)
             }
             break;
         case 1:
-            if (g_ButtonsPressedThisFrame & 0x4000) {
+            if (g_ButtonsPressedThisFrame & PAD_CROSS) {
                 func_8001CBA8(a, 0);
                 func_8001CBA8(a, 1);
                 S16_AT(g_CurrentCooperativeWorker_u8Ptr, 0x50) = 3;

@@ -1,3 +1,4 @@
+/* BIN/GAME.BIN: the frame loop of the game itself, loaded next to an area overlay. */
 #include "common.h"
 #include "game.h"
 #include "actor.h"
@@ -104,7 +105,7 @@ void func_80106478(void)
         g_CurrentCooperativeWorker_GStPtr->a50 = 0;
     case 3:
         f_DrawSaveConfirmationMenu(g_CurrentCooperativeWorker_GStPtr->a4E);
-        if (g_ButtonsPressedThisFrame & 0x4000) {
+        if (g_ButtonsPressedThisFrame & PAD_CROSS) {
             m_4 = g_CurrentCooperativeWorker_GStPtr;
             switch (m_4->a4E) {
             case 0:

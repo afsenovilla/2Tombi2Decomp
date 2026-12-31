@@ -1,3 +1,5 @@
+/* BIN/A0C.BIN: the Ghost Evil Pig battle. An area overlay: its actors, its terrain and drawing rules, and its
+ * scenes. Only one area is in memory at a time, so the same address holds other code in another area. */
 #include "common.h"
 #include "game.h"
 #include "actor.h"
@@ -684,6 +686,8 @@ s32 func_8010A55C(Tomba *tomba, u8 *b, u8 *c)
 }
 
 extern s32 D_1F800088;
+/* Tests Tomba against a circular actor part using horizontal radius and vertical range, stores the contacted
+ * part and correction offsets, and terminates the current scan on success. */
 s32 f_CheckTombaCircularPlatformContact(Tomba *tomba, u8 *b, u8 *c)
 {
     s16 dx = AS_U16(tomba->supportX) - *(u16 *)(c + 0x2C);
@@ -1230,6 +1234,8 @@ void func_8010BA30(u8 *a)
     }
 }
 
+/* Checks Tomba against the actor's secondary circular support part and projects successful contact into the
+ * shared support/contact state. */
 void f_ResolveTombaSecondaryCircularSupportContact(Tomba *tomba, u8 *b)
 {
     if (f_TestTombaSupportPointAgainstPartBounds(tomba, b, *(void **)(b + 0xC0)) != 0) {
@@ -1477,7 +1483,7 @@ void f_UpdateTombaClingOrientation1(u8 *a, u8 *b, s32 skip)
             ((void (*)())f_UpdateTombaClingOrientation1Input)(a, b);
             break;
         case 6:
-            if (g_ButtonsHeld & 0xA0) {
+            if (g_ButtonsHeld & (PAD_RIGHT | PAD_LEFT)) {
                 if ((g_ButtonsHeld & g_ForwardButton) && a[0x147] == 0) {
                     a[7] = 0;
                     S16_AT(a, 0x154) = 0;
@@ -1535,11 +1541,11 @@ void func_8010C628(u8 *a, u8 *b) {
     } else if ((g_ButtonsHeld & g_BackwardButton) && a[0x147] == 0) {
         a[7] = 6;
         f_SetTombaAnimationIfChanged(a, 0xA8, 0);
-    } else if (g_ButtonsHeld & 0x10) {
+    } else if (g_ButtonsHeld & PAD_UP) {
         a[7] = 5;
         f_SetTombaAnimationIfChanged(a, 0x34, 0);
         f_UpdateTombaClingVerticalMotion(a, b, 0);
-    } else if (g_ButtonsHeld & 0x40) {
+    } else if (g_ButtonsHeld & PAD_DOWN) {
         a[7] = 5;
         f_SetTombaAnimationIfChanged(a, 0x3D, 0);
         f_UpdateTombaClingVerticalMotion(a, b, 1);
@@ -1596,13 +1602,13 @@ void f_UpdateTombaClingOrientation0(u8 *a, u8 *b, s32 skip)
             break;
         case 5:
             f_AdvanceActorSkeletalAnimation(a);
-            if (g_ButtonsHeld & 0x10) {
+            if (g_ButtonsHeld & PAD_UP) {
                 if (!(g_FrameCounter & 3)) {
                     f_PlaySoundEffect(0x27, -5, -0x46);
                 }
                 f_SetTombaAnimationIfChanged(a, 0x34, 0);
                 f_UpdateTombaClingVerticalMotion(a, b, 0);
-            } else if (g_ButtonsHeld & 0x40) {
+            } else if (g_ButtonsHeld & PAD_DOWN) {
                 if (!(g_FrameCounter & 3)) {
                     f_PlaySoundEffect(0x27, -3, -0x46);
                 }
@@ -1616,7 +1622,7 @@ void f_UpdateTombaClingOrientation0(u8 *a, u8 *b, s32 skip)
             }
             break;
         case 6:
-            if (g_ButtonsHeld & 0xF0) {
+            if (g_ButtonsHeld & PAD_DIRECTIONS) {
                 if ((g_ButtonsHeld & g_ForwardButton) && a[0x147] == 0) {
                     a[7] = 0;
                     S16_AT(a, 0x154) = 0;
@@ -1629,11 +1635,11 @@ void f_UpdateTombaClingOrientation0(u8 *a, u8 *b, s32 skip)
                     S16_AT(a, 0x42) = 0;
                     a[0] |= 4;
                     f_SetTombaAnimationIfChanged(a, 0x37, 0);
-                } else if (g_ButtonsHeld & 0x10) {
+                } else if (g_ButtonsHeld & PAD_UP) {
                     a[7] = 5;
                     f_SetTombaAnimationIfChanged(a, 0x34, 0);
                     f_UpdateTombaClingVerticalMotion(a, b, 0);
-                } else if (g_ButtonsHeld & 0x40) {
+                } else if (g_ButtonsHeld & PAD_DOWN) {
                     a[7] = 5;
                     f_SetTombaAnimationIfChanged(a, 0x3D, 0);
                     f_UpdateTombaClingVerticalMotion(a, b, 1);
@@ -2048,6 +2054,8 @@ void f_UpdateEvilPigBattleSceneController(Actor *actor) {
     }
 }
 
+/* Moves the shared battle camera toward an offset behind the Evil Pig, with area-specific planar/3D behavior
+ * and completion flags used by capture and attack presentations. */
 void f_UpdateEvilPigBattleCameraTracking2(u8 *a, Actor *actor, s32 ang)
 {
     Cam *c;
@@ -4638,6 +4646,8 @@ typedef struct {
     u8 u3, v3;
     u16 pad2;
 } AreaPolyFT4;
+/* Emits two textured PSX quadrilateral primitives forming a crossed portal/effect slice and returns the
+ * advanced UI primitive cursor. */
 AreaPolyFT4 *f_DrawEvilPigPortalCrossQuads(AreaPolyFT4 *p, s32 x, s32 y, s32 w, s32 h, s16 c, s16 cy) {
     u32 rgbc;
     u16 clut;
@@ -5366,6 +5376,8 @@ u32 *f_DrawPackedColorGt4Batch(u32 *f, u32 *ot, s32 n)
     return f;
 }
 
+/* Draws an alternate packed model batch whose header stores GT3 count in the low halfword and GT4 count in the
+ * high halfword. */
 void f_DrawOverlayModelPrimitiveBatches(u32 *p, void *b)
 {
     u32 lo = *p;
@@ -7287,7 +7299,7 @@ void f_UpdateGhostEvilPigGraspActor(u8 *a)
                 m = S16_AT(a, 0x42) & ~0xFF;
                 n = m | lo;
                 MEMBER_AT(s16, a, 0x42) = n;
-                if (g_ButtonsPressedThisFrame & 0xF0) {
+                if (g_ButtonsPressedThisFrame & PAD_DIRECTIONS) {
                     if ((n & 0xFF) < 0xA) {
                         S16_AT(a, 0x42) = (n + 0x100) & ~0xFF;
                     if (S16_AT(a, 0x42) >= 0x500) {
@@ -7328,7 +7340,7 @@ void f_UpdateGhostEvilPigGraspActor(u8 *a)
                 m = S16_AT(a, 0x42) & ~0xFF;
                 n = m | lo_f;
                 MEMBER_AT(s16, a, 0x42) = n;
-                if (g_ButtonsPressedThisFrame & 0xF0) {
+                if (g_ButtonsPressedThisFrame & PAD_DIRECTIONS) {
                     if ((n & 0xFF) < 0xA) {
                         S16_AT(a, 0x42) = (n + 0x100) & ~0xFF;
                     if (S16_AT(a, 0x42) >= 0x500) {

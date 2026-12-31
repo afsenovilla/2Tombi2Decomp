@@ -880,6 +880,9 @@ struct-member form of a cast access, regswap `member` toggles every one)
   first). After renaming, look for the old `func_` names in port/ and docs/PORT.md.
 - Safe names without reading much: the target of a MAIN area table or `switch (g_GameState.area)` (named after the dispatcher),
   the allocator of an actor whose callback has a name (`f_SpawnX` for `f_UpdateX`), the state 0 helper of one actor (`f_InitializeX`).
+- Comments (always in English): above a function, what it does and what it returns; inside, one short line per state, step or
+  piece of odd arithmetic, saying what happens in the game and not repeating the C. Only what the code shows; numbers of
+  unknown meaning stay numbers. `python3 -I tools/add_comments.py SPEC.txt` inserts them by anchor. Button tests: `PAD_*` (common.h).
 - A global shared by programs is named once in `config/global_names.ld`; the same address with another C type is an alias
   `g_Name_s16`, `g_Name_u8Ptr`. MAIN's functions are renamed in config/symbol_addrs_main.txt only: build.py hands their
   names to every overlay and sync_src.py renames the references. boot is a separate executable and shares nothing.

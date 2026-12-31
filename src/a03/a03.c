@@ -1,3 +1,5 @@
+/* BIN/A03.BIN: the trolley (mine cart) ride. An area overlay: its actors, its terrain and drawing rules, and
+ * its scenes. Only one area is in memory at a time, so the same address holds other code in another area. */
 #include "common.h"
 #include "game.h"
 #include "actor.h"
@@ -1517,13 +1519,13 @@ void f_UpdateTrolleySteeringInput(Actor *actor) {
             *(s16 *)(b + 0x16) = v;
             b[0x13] = 1;
         } else {
-            if (g_ButtonsPressedThisFrame & 0x80) {
+            if (g_ButtonsPressedThisFrame & PAD_LEFT) {
                 k = 2;
-            } else if (g_ButtonsPressedThisFrame & 0x20) {
+            } else if (g_ButtonsPressedThisFrame & PAD_RIGHT) {
                 k = 3;
-            } else if (g_ButtonsHeld & 0x80) {
+            } else if (g_ButtonsHeld & PAD_LEFT) {
                 k = 2;
-            } else if (g_ButtonsHeld & 0x20) {
+            } else if (g_ButtonsHeld & PAD_RIGHT) {
                 k = 3;
             } else {
                 k = 1;
@@ -3283,18 +3285,18 @@ s32 f_UpdateTrolleyFinishMenu(void) {
     s32 m;
     u8 sel;
 
-    if (g_ButtonsPressedThisFrame & 0x4000) {
+    if (g_ButtonsPressedThisFrame & PAD_CROSS) {
         return *(u8 *)g_SceneState + 1;
     }
-    if (g_ButtonsPressedThisFrame & 0x1000) {
+    if (g_ButtonsPressedThisFrame & PAD_TRIANGLE) {
         return 1;
     }
-    if (g_ButtonsPressedThisFrame & 0x40) {
+    if (g_ButtonsPressedThisFrame & PAD_DOWN) {
         if (*(u8 *)g_SceneState < 2) {
             *(u8 *)g_SceneState = *(u8 *)g_SceneState + 1;
             f_PlaySoundEffect(0x15, 0, 0);
         }
-    } else if (g_ButtonsPressedThisFrame & 0x10) {
+    } else if (g_ButtonsPressedThisFrame & PAD_UP) {
         if (*(u8 *)g_SceneState != 0) {
             *(u8 *)g_SceneState = *(u8 *)g_SceneState - 1;
             f_PlaySoundEffect(0x15, 0, 0);
@@ -3344,15 +3346,15 @@ s32 f_UpdateTrolleyRetryMenu(void) {
     s32 k;
     u8 sel;
 
-    if (g_ButtonsPressedThisFrame & 0x4000) {
+    if (g_ButtonsPressedThisFrame & PAD_CROSS) {
         return *(u8 *)g_SceneState + 1;
     }
-    if (g_ButtonsPressedThisFrame & 0x40) {
+    if (g_ButtonsPressedThisFrame & PAD_DOWN) {
         if (*(u8 *)g_SceneState == 0) {
             *(u8 *)g_SceneState = *(u8 *)g_SceneState + 1;
             f_PlaySoundEffect(0x15, 0, 0);
         }
-    } else if (g_ButtonsPressedThisFrame & 0x10) {
+    } else if (g_ButtonsPressedThisFrame & PAD_UP) {
         if (*(u8 *)g_SceneState != 0) {
             *(u8 *)g_SceneState = *(u8 *)g_SceneState - 1;
             f_PlaySoundEffect(0x15, 0, 0);

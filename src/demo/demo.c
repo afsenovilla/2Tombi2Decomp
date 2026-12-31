@@ -1,3 +1,4 @@
+/* BIN/DEMO.BIN: the title screen, the attract mode and the opening movie. */
 #include "common.h"
 #include "game.h"
 #include "actor.h"

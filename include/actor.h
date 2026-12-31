@@ -212,12 +212,12 @@ typedef struct Tomba {
     /* 0x140 */ s16 planeYaw;             /* direction of the track Tomba moves along */
     /* 0x142 */ s16 targetYaw;
     /* 0x144 */ u8 unk144;
-    /* 0x145 */ u8 airState;              /* 0 on the ground, 1 in the air, 2 just landed */
+    /* 0x145 */ u8 airState;              /* 0 on the ground, 1 going up, 2 falling */
     /* 0x146 */ u8 supportState;          /* not zero while attached to a support */
     /* 0x147 */ u8 facing;                /* 0 or 1: side Tomba looks to */
     /* 0x148 */ u8 unk148;
-    /* 0x149 */ u8 moveSide;              /* side of the current movement */
-    /* 0x14A */ u8 directionInput;        /* 2 / 3 while a direction is held */
+    /* 0x149 */ u8 moveSide;              /* bit 0: side of the movement; bit 1: standing; 4 in a skid */
+    /* 0x14A */ u8 directionInput;        /* bit 0: side; bit 1: neither side held; 4: up, 8: down */
     /* 0x14B */ u8 unk14B;
     /* 0x14C */ s16 supportX;             /* the point tested against supports */
     /* 0x14E */ s16 supportY;
@@ -245,7 +245,7 @@ typedef struct Tomba {
     /* 0x16E */ s16 health;
     /* 0x170 */ s16 shownHealth;          /* a difference with health starts the damage reaction */
     /* 0x172 */ s16 recoveryTimer;        /* cannot be hit while it runs */
-    /* 0x174 */ u8 statusFlags;           /* f_ApplyTombaStatusCommand */
+    /* 0x174 */ u8 statusFlags;           /* 1 laughing, 2 crying, 4 small, 0x10 / 0x20 always running */
     /* 0x175 */ u8 unk175;
     /* 0x176 */ u8 unk176;
     /* 0x177 */ u8 unk177;
@@ -255,7 +255,7 @@ typedef struct Tomba {
     /* 0x17B */ u8 forceUpdate;
     /* 0x17C */ u8 areaActionEnabled;
     /* 0x17D */ u8 unk17D;
-    /* 0x17E */ u16 appearanceFlags;      /* what the clothes change in looks and physics */
+    /* 0x17E */ u16 appearanceFlags;      /* what the clothes change in looks and physics; 0x8000: small */
     /* 0x180 */ u8 unk180;
     /* 0x181 */ u8 swimming;
     /* 0x182 */ s16 unk182;

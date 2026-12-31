@@ -1,3 +1,4 @@
+/* SCUS_944.54: the program the console starts. It shows the logo movie and loads MAIN.EXE. */
 #include "common.h"
 #include "game.h"
 #include "m2c.h"

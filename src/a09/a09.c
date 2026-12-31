@@ -1,3 +1,5 @@
+/* BIN/A09.BIN: the room of the Evil Pig doors. An area overlay: its actors, its terrain and drawing rules, and
+ * its scenes. Only one area is in memory at a time, so the same address holds other code in another area. */
 #include "common.h"
 #include "game.h"
 #include "actor.h"
@@ -22,6 +24,9 @@ typedef struct {
 } ClutCycle;
 typedef struct { s16 x, y, z, pad; } RingVec;
 typedef struct { s16 pos; s16 vel; } RiseMotion;
+
+/* Handles Tomba contact with actor type 0x65. Normal contact sets the actor hit flag and global interaction
+ * state; alternate Tomba state repositions against the actor and records a facing contact class. */
 
 void f_ResolveTombaType65ActorContact(Tomba *tomba, Actor *actor) {
     s32 t, u;
@@ -48,6 +53,8 @@ void f_ResolveTombaType65ActorContact(Tomba *tomba, Actor *actor) {
 
 extern s8 D_800BF80D;
 extern u8 g_ActorLoopCount_u8;
+/* Handles an active collider against actor type 0x65. It tests the expanded contact volume, optionally snaps
+ * the collider to the actor according to collider orientation, applies impact, and stops the candidate scan. */
 void f_ResolveActiveColliderType65Contact(Actor *actor, Actor *other) {
     u8 *q = (u8 *)&actor->unk60;
     u32 k;

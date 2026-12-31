@@ -1,3 +1,5 @@
+/* BIN/A0E.BIN: the Water Evil Pig battle. An area overlay: its actors, its terrain and drawing rules, and its
+ * scenes. Only one area is in memory at a time, so the same address holds other code in another area. */
 #include "common.h"
 #include "game.h"
 #include "actor.h"
@@ -1214,7 +1216,7 @@ void f_UpdateAreaCamera(u8 *a)
         v[2].hi = 0x2B96;
         f_ApproachFixedPosition3D(g_Camera_u8Array_3, v, 0xF0);
         if (S16_AT(a, 0x68) == 0) {
-            if (D_800BFA5B != 0 && (g_ButtonsPressedThisFrame & 0x4000)) {
+            if (D_800BFA5B != 0 && (g_ButtonsPressedThisFrame & PAD_CROSS)) {
                 g_Area0SpawnedIndexedPickupMask = 2;
             }
             if (g_Area0SpawnedIndexedPickupMask == 2) {
@@ -1416,6 +1418,8 @@ void f_UpdateEvilPigBattleSceneController(Actor *actor) {
     }
 }
 
+/* Moves the shared battle camera toward an offset behind the Evil Pig, with area-specific planar/3D behavior
+ * and completion flags used by capture and attack presentations. */
 void f_UpdateEvilPigBattleCameraTracking(u8 *a, Actor *actor, s32 ang)
 {
     Cam *c;
@@ -4907,6 +4911,8 @@ typedef struct {
     u8 u3, v3;
     u16 pad2;
 } AreaPolyFT4;
+/* Emits two textured PSX quadrilateral primitives forming a crossed portal/effect slice and returns the
+ * advanced UI primitive cursor. */
 AreaPolyFT4 *f_DrawEvilPigPortalCrossQuads(AreaPolyFT4 *p, s32 x, s32 y, s32 w, s32 h, s16 c, s16 cy) {
     u32 rgbc;
     u16 clut;
@@ -5214,6 +5220,7 @@ void func_801139B4(void) {
     f_DrawTaperedRibbon(&D_80126C0C, 0x3E, &D_80126E0C, &D_80126F0C);
 }
 
+/* Builds the effect transform and submits the packed quad stream used to draw Tomba's water wake. */
 void f_DrawTombaWaterWakeActor(u8 *a)
 {
     u8 buf[0x30];
@@ -5806,6 +5813,8 @@ u32 *f_DrawPackedColorGt4Batch(u32 *f, u32 *ot, s32 n)
     return f;
 }
 
+/* Draws an alternate packed model batch whose header stores GT3 count in the low halfword and GT4 count in the
+ * high halfword. */
 void f_DrawOverlayModelPrimitiveBatches(u32 *p, void *b)
 {
     u32 lo = *p;

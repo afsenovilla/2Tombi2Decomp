@@ -1,3 +1,4 @@
+/* BIN/OPN.BIN: the opening event of a new game, loaded on top of the first area. */
 #include "common.h"
 #include "game.h"
 #include "actor.h"

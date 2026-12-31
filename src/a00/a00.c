@@ -1,3 +1,6 @@
+/* BIN/A00.BIN: Town of the Fishermen (the first area). An area overlay: its actors, its terrain and drawing
+ * rules, and its scenes. Only one area is in memory at a time, so the same address holds other code in another
+ * area. */
 #include "common.h"
 #include "game.h"
 #include "actor.h"
@@ -333,14 +336,14 @@ void f_UpdateA00TombaVerticalClimb(Tomba *tomba) {
         tomba->subStep = 0;
         tomba->step++;
     case 1:
-        if (g_ButtonsHeld & 0x10) {
+        if (g_ButtonsHeld & PAD_UP) {
             if (!(g_FrameCounter_u16 & 3)) {
                 f_PlaySoundEffect(0x97, 0, -0x1E);
             }
             k = 0;
             f_SetTombaAnimationIfChanged(tomba, 0x41, 0);
             f_AdvanceActorSkeletalAnimation(tomba);
-        } else if (g_ButtonsHeld & 0x40) {
+        } else if (g_ButtonsHeld & PAD_DOWN) {
             if (!(g_FrameCounter_u16 & 3)) {
                 f_PlaySoundEffect(0x97, 0, -0x1E);
             }
@@ -588,11 +591,11 @@ void f_UpdateA00TombaClingOrientation0Input(u8 *a, u8 *b) {
     } else if ((g_ButtonsHeld & g_BackwardButton) && a[0x147] == 0) {
         a[7] = 6;
         f_SetTombaAnimationIfChanged(a, 0xA8, 0);
-    } else if (g_ButtonsHeld & 0x10) {
+    } else if (g_ButtonsHeld & PAD_UP) {
         a[7] = 5;
         f_SetTombaAnimationIfChanged(a, 0x34, 0);
         f_UpdateTombaClingVerticalMotion(a, b, 0);
-    } else if (g_ButtonsHeld & 0x40) {
+    } else if (g_ButtonsHeld & PAD_DOWN) {
         a[7] = 5;
         f_SetTombaAnimationIfChanged(a, 0x3D, 0);
         f_UpdateTombaClingVerticalMotion(a, b, 1);
@@ -651,13 +654,13 @@ void f_UpdateA00TombaClingOrientation0(u8 *a, u8 *b, s32 f) {
             break;
         case 5:
             f_AdvanceActorSkeletalAnimation(a);
-            if (g_ButtonsHeld & 0x10) {
+            if (g_ButtonsHeld & PAD_UP) {
                 if (!(g_FrameCounter_u16 & 3)) {
                     f_PlaySoundEffect(0x27, -5, -0x46);
                 }
                 f_SetTombaAnimationIfChanged(a, 0x34, 0);
                 f_UpdateTombaClingVerticalMotion(a, b, 0);
-            } else if (g_ButtonsHeld & 0x40) {
+            } else if (g_ButtonsHeld & PAD_DOWN) {
                 if (!(g_FrameCounter_u16 & 3)) {
                     f_PlaySoundEffect(0x27, -3, -0x46);
                 }
@@ -671,7 +674,7 @@ void f_UpdateA00TombaClingOrientation0(u8 *a, u8 *b, s32 f) {
             }
             break;
         case 6:
-            if (g_ButtonsHeld & 0xF0) {
+            if (g_ButtonsHeld & PAD_DIRECTIONS) {
                 if ((g_ButtonsHeld & g_ForwardButton) && a[0x147] == 0) {
                     a[7] = 0;
                     S16_AT(a, 0x154) = 0;
@@ -684,11 +687,11 @@ void f_UpdateA00TombaClingOrientation0(u8 *a, u8 *b, s32 f) {
                     S16_AT(a, 0x42) = 0;
                     a[0] |= 4;
                     f_SetTombaAnimationIfChanged(a, 0x37, 0);
-                } else if (g_ButtonsHeld & 0x10) {
+                } else if (g_ButtonsHeld & PAD_UP) {
                     a[7] = 5;
                     f_SetTombaAnimationIfChanged(a, 0x34, 0);
                     f_UpdateTombaClingVerticalMotion(a, b, 0);
-                } else if (g_ButtonsHeld & 0x40) {
+                } else if (g_ButtonsHeld & PAD_DOWN) {
                     a[7] = 5;
                     f_SetTombaAnimationIfChanged(a, 0x3D, 0);
                     f_UpdateTombaClingVerticalMotion(a, b, 1);
@@ -813,7 +816,7 @@ void f_UpdateA00TombaClingOrientation1(u8 *a, u8 *b, s32 f) {
             f_UpdateA00TombaClingOrientation1Input(a, b);
             break;
         case 6:
-            if (g_ButtonsHeld & 0xA0) {
+            if (g_ButtonsHeld & (PAD_RIGHT | PAD_LEFT)) {
                 if ((g_ButtonsHeld & g_ForwardButton) && a[0x147] == 0) {
                     a[7] = 0;
                     S16_AT(a, 0x154) = 0;
@@ -1012,11 +1015,11 @@ void func_8010C740(void) {
 void func_8010C780(Tomba *tomba) {
     s32 k;
 
-    if (g_ButtonsHeld & 0x10) {
+    if (g_ButtonsHeld & PAD_UP) {
         k = 0;
         f_SetTombaAnimationIfChanged(tomba, 0x41, 0);
         f_AdvanceActorSkeletalAnimation(tomba);
-    } else if (g_ButtonsHeld & 0x40) {
+    } else if (g_ButtonsHeld & PAD_DOWN) {
         k = 1;
         f_SetTombaAnimationIfChanged(tomba, 0x43, 0);
         f_AdvanceActorSkeletalAnimation(tomba);

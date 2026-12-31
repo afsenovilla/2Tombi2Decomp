@@ -1,3 +1,5 @@
+/* BIN/A05.BIN: Kujara Ranch Summit. An area overlay: its actors, its terrain and drawing rules, and its scenes.
+ * Only one area is in memory at a time, so the same address holds other code in another area. */
 #include "common.h"
 #include "game.h"
 #include "actor.h"
@@ -20,18 +22,18 @@ s32 func_0x8010a32c(void) {
     s32 m;
     u8 sel;
 
-    if (g_ButtonsPressedThisFrame & 0x4000) {
+    if (g_ButtonsPressedThisFrame & PAD_CROSS) {
         return *(u8 *)g_SceneState_s8Array + 1;
     }
-    if (g_ButtonsPressedThisFrame & 0x1000) {
+    if (g_ButtonsPressedThisFrame & PAD_TRIANGLE) {
         return 1;
     }
-    if (g_ButtonsPressedThisFrame & 0x40) {
+    if (g_ButtonsPressedThisFrame & PAD_DOWN) {
         if (*(u8 *)g_SceneState_s8Array < 2) {
             *(u8 *)g_SceneState_s8Array = *(u8 *)g_SceneState_s8Array + 1;
             f_PlaySoundEffect(0x15, 0, 0);
         }
-    } else if (g_ButtonsPressedThisFrame & 0x10) {
+    } else if (g_ButtonsPressedThisFrame & PAD_UP) {
         if (*(u8 *)g_SceneState_s8Array != 0) {
             *(u8 *)g_SceneState_s8Array = *(u8 *)g_SceneState_s8Array - 1;
             f_PlaySoundEffect(0x15, 0, 0);
@@ -81,15 +83,15 @@ s32 f_UpdateKujaraWashingRetryMenu(void) {
     s32 k;
     u8 sel;
 
-    if (g_ButtonsPressedThisFrame & 0x4000) {
+    if (g_ButtonsPressedThisFrame & PAD_CROSS) {
         return *(u8 *)g_SceneState_s8Array + 1;
     }
-    if (g_ButtonsPressedThisFrame & 0x40) {
+    if (g_ButtonsPressedThisFrame & PAD_DOWN) {
         if (*(u8 *)g_SceneState_s8Array == 0) {
             *(u8 *)g_SceneState_s8Array = *(u8 *)g_SceneState_s8Array + 1;
             f_PlaySoundEffect(0x15, 0, 0);
         }
-    } else if (g_ButtonsPressedThisFrame & 0x10) {
+    } else if (g_ButtonsPressedThisFrame & PAD_UP) {
         if (*(u8 *)g_SceneState_s8Array != 0) {
             *(u8 *)g_SceneState_s8Array = *(u8 *)g_SceneState_s8Array - 1;
             f_PlaySoundEffect(0x15, 0, 0);
@@ -2754,7 +2756,7 @@ void func_80110074(u8 *a, u8 *b, s32 c) {
             f_AdvanceActorSkeletalAnimation(a);
             break;
         case 5:
-            if (g_ButtonsHeld & 0xA0) {
+            if (g_ButtonsHeld & (PAD_RIGHT | PAD_LEFT)) {
                 if ((g_ButtonsHeld & g_ForwardButton) && a[0x147] == 0) {
                     a[7] = 0;
                     S16_AT(a, 0x154) = 0;
@@ -3100,11 +3102,11 @@ void f_UpdateTombaVerticalClimb(Tomba *tomba) {
         break;
     case 2:
         f_AdvanceActorSkeletalAnimation(tomba);
-        if ((g_ButtonsPressedThisFrame & 0x10) || f_IsJumpButtonPressed()) {
+        if ((g_ButtonsPressedThisFrame & PAD_UP) || f_IsJumpButtonPressed()) {
             tomba->subState = 7;
             tomba->step = 2;
             tomba->subStep = 0;
-        } else if (g_ButtonsHeld & 0x40) {
+        } else if (g_ButtonsHeld & PAD_DOWN) {
             tomba->y += 0x10;
             func_8011099C(tomba, 1);
             tomba->step = 1;
@@ -16969,6 +16971,7 @@ void func_8012AEFC(u8 *a) {
     }
 }
 
+/* Queues the actor for drawing when it is in Tomba's zone. Zones 1 to 3 count as one. */
 s32 f_QueueActorWhenInTombaZone(Actor *actor)
 {
     s32 v = g_TombaZone;
@@ -17318,6 +17321,8 @@ typedef struct {
 } ClutCycle;
 typedef struct { s16 x, y, z, pad; } RingVec;
 typedef struct { s16 pos; s16 vel; } RiseMotion;
+/* Configures the Magic Flower's three model parts from one of two coordinate/model-index tables and records
+ * whether the watered model state is active. */
 void f_SetMagicFlowerModelState(PosedActor *a, s32 b, s32 c) {
     s32 i;
 
@@ -17339,6 +17344,9 @@ void f_SetMagicFlowerModelState(PosedActor *a, s32 b, s32 c) {
 
 extern u8 D_8001B7B0[];
 void D_8004C930();
+/* Runs a Magic Flower watering and bloom sequence. It records the flower bit in g_MagicFlowersWatered, shows
+ * message 0x5B, changes the three-part model, spawns water/bloom effects, and handles the later contact
+ * animation. */
 void f_UpdateMagicFlowerWateringSequence(Actor *actor, s32 b) {
     u16 v;
     Actor *p;
@@ -17420,6 +17428,9 @@ void f_UpdateMagicFlowerWateringSequence(Actor *actor, s32 b) {
 }
 
 extern u8 D_8013F1B8_u8Array[];
+/* Full Magic Flower lifecycle callback. It projects watered-state bits into model state, handles Tomba
+ * interaction and custom messages 0x61/0x62, runs the watering sequence, and refreshes collision and model
+ * state. */
 void f_HandleMagicFlowerActor(u8 *a)
 {
     s32 s = a[4];
