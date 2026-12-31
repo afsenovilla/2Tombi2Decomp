@@ -1,5 +1,6 @@
 #include "common.h"
 #include "game.h"
+#include "actor.h"
 #include "m2c.h"
 
 extern u8 *g_CurrentCooperativeWorker;
@@ -704,26 +705,26 @@ extern u8 D_80108F84[];
 extern u8 D_80108F90[];
 void func_801079AC(void)
 {
-    u8 *g = g_Tomba;
+    Tomba *tomba = g_Tomba;
     u8 *e = g_CameraState_u8Array;
     u8 *o;
 
     if (g_GameplayPhase == 2) {
-        g[0] = 0;
+        tomba->flags = 0;
     } else {
-        g[0] = 3;
+        tomba->flags = 3;
     }
-    *(s16 *)(g + 0x2E) = 0x3E8;
-    *(s16 *)(g + 0x32) = -0x3E8;
-    *(s16 *)(g + 0x36) = 0xBB8;
-    *(s16 *)(g + 0x56) = 0xC00;
+    tomba->x = 0x3E8;
+    tomba->y = -0x3E8;
+    tomba->z = 0xBB8;
+    tomba->rotY = 0xC00;
     if (g_GameplayPhase < 3) {
         f_SetCameraTransform(e, D_80108F78);
         f_SnapCameraPositionAndRebuildView(e, e + 0x38);
         o = f_SpawnTransientEffect(0x19, 0);
-        *(s16 *)(o + 0x2C) = *(s16 *)(g + 0x2E);
-        *(s16 *)(o + 0x2E) = *(s16 *)(g + 0x32) + 0x82;
-        *(s16 *)(o + 0x30) = *(s16 *)(g + 0x36) + 0x1194;
+        *(s16 *)(o + 0x2C) = tomba->x;
+        *(s16 *)(o + 0x2E) = tomba->y + 0x82;
+        *(s16 *)(o + 0x30) = tomba->z + 0x1194;
     } else {
         if (g_GameplayPhase == 3) {
             f_SetCameraTransform(e, D_80108F84);
@@ -731,9 +732,9 @@ void func_801079AC(void)
             f_SetCameraTransform(e, D_80108F90);
         }
         o = f_SpawnTransientEffect(0x23, 0);
-        *(s16 *)(o + 0x2C) = *(s16 *)(g + 0x2E);
-        *(s16 *)(o + 0x2E) = *(s16 *)(g + 0x32);
-        *(s16 *)(o + 0x30) = *(s16 *)(g + 0x36);
+        *(s16 *)(o + 0x2C) = tomba->x;
+        *(s16 *)(o + 0x2E) = tomba->y;
+        *(s16 *)(o + 0x30) = tomba->z;
         *(s16 *)(e + 0x70) = 0xC00;
         func_8006EF38();
     }

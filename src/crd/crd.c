@@ -1,5 +1,6 @@
 #include "common.h"
 #include "game.h"
+#include "actor.h"
 #include "m2c.h"
 
 typedef struct {

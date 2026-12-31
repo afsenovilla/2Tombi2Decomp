@@ -1,5 +1,6 @@
 #include "common.h"
 #include "game.h"
+#include "actor.h"
 #include "m2c.h"
 
 typedef struct { u8 pad[0x48]; u16 a48, a4A, a4C, a4E; u16 a50; u8 pad2[0x16]; u8 b68; u8 b69, b6A; u8 b6B; u8 b6C, b6D, b6E; } DSt;

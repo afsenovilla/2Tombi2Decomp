@@ -263,6 +263,11 @@ Discs: docs/DISCS.md. Plan and numbers: docs/PLAN.md. **Step-by-step roadmap: do
   the research Ghidra database (Tramontane, RiSNFoX and team, used with permission; dump by tools/ghidra/*.java;
   docs/GHIDRA_RESEARCH.md). Their names and docs/ghidra_comments.tsv are hints for hand work; never commit their
   decompiler output. Then a clean full build.
+- Readability work (2026-12-31, the phase after 100 %; AGENTS.md "Readability work on matched C"): `python3 -I
+  tools/samecode.py [PROG ...] [--ref HEAD]` says in seconds which functions an edit of src/ changed; shared global names in
+  `config/global_names.ld`; MAIN's names reach the overlays through `build/main_names.<prog>.ld` (build.py); `U16_AT(p, off)`
+  accessors (common.h), `Actor` / `Tomba` with `AS_*`, `POS_*` (actor.h). Struct accesses change gcc's aliasing: always
+  run samecode; the port's gen_t2.py matches source spellings: compare its sources_report.txt and a run's frames.
 - `python3 -I tools/vermatch.py`: how much USA code is found in the EU / ES builds.
 - Native port (docs/PORT.md; stage 1 2026-11-27: title, attract demos, New Game into the A00 opening): `cmake -S
   port -B build/port -G Ninja && cmake --build build/port` (needs `gcc-multilib`, the matching build's

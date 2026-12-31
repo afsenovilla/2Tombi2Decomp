@@ -3,6 +3,27 @@
 Update this file whenever something lands or a task is decided. Newest first.
 The step-by-step plan is docs/ROADMAP.md (tick its boxes as steps land).
 
+## 2026-12-31 (2): readability pass 1 (the user: "make the code as readable as you can")
+
+- Matching is over, so the C can be edited for the reader; the code it compiles to must not change. New
+  `tools/samecode.py` (seconds instead of a build) names the functions an edit changed.
+- **Names**: 43,437 references renamed in src/. Overlays call MAIN's functions by name (`tools/build.py` writes
+  `build/main_names.<prog>.ld` from MAIN's symbols), the shared globals have one name in every program
+  (`config/global_names.ld`; another type of the same address is `g_Name_u16`). `f_IsJumpButtonHeld` and
+  `f_IsJumpButtonPressed` were swapped: 800E7E68 is the newly-pressed mask, 800ECF54 the held one.
+- **Comments**: the descriptions of docs/ghidra_comments.tsv stand above 2,333 functions.
+- **Accessors**: one set in include/common.h (`U16_AT(p, 0x46)` ...); the GTE macros in include/gte.h.
+- **Fields**: include/actor.h has `Actor` and `Tomba` with named fields; ~4,700 functions of the 4,810 that use an actor
+  say `actor->state`, `tomba->airState`, `POS_X(actor)` instead of offsets. 108 keep the offsets (the struct access
+  changes gcc's aliasing and so the code), 191 keep some of them.
+- Checks: samecode "same code", full build 29 / 29. Port rebuilt: attract 6000 frames `--no-kuseg` identical to the build before
+  the pass (60 dumps, the same low-access sites); New Game + `--debug-warp` into every area A00..A0L (10000 frames each, jumps
+  and attacks scripted): positions and all 100 dumps identical in the 22 runs. The wasm sources compile (`port/wasm/build.py --until
+  compile`); the wasm / Android program was not built or run.
+- Left: 8,834 references to 3,741 `func_` and 15,378 to `D_` symbols nobody has named; the drafts' `temp_` / `var_` locals; structs for
+  the camera, model parts and GPU packets (most of the 25,000 `_AT` accesses); src/main/main.c and the area files are
+  one huge file each (splitting them by subject needs the declarations in headers first).
+
 ## 2026-12-31: round 79 (one Fable agent): the last two functions, 7011 / 7011
 
 - 2 functions: a07 func_80114ADC (0x21C, from 13 words off) and a08 func_80116904 (0x438, from 214), game code with

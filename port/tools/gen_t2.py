@@ -338,6 +338,8 @@ KUSEG_LINK_STORES = [0]
 # pointer at +0x38 that is dereferenced goes through port_kptr (port_prelude.h: an address below 0x200000 is RAM, seen
 # through KSEG0, the same byte on the console); stores, comparisons and address-of are left alone.
 KUSEG_FIELD38_RE = re.compile(r"(?<![&\w])\*\s*\(\s*(?P<t>(?:const\s+|volatile\s+|unsigned\s+|signed\s+|struct\s+)*\w+\s*\*)\s*\*\s*\)\s*\(\s*(?P<x>\(?\s*\w+\s*\)?|\(\s*\w+\s*\*\s*\)\s*\(?\s*\w+\s*\)?)\s*\+\s*\(?\s*0x38\s*\)?\s*\)(?!\s*(?:=[^=]|\+\+|--|[-+*/|&^]=|==|!=))")
+KUSEG_SEQ_AS_RE = re.compile(r"(?<![&\w])\*\s*\(\s*(?P<t>(?:const\s+|volatile\s+|unsigned\s+|signed\s+|struct\s+)*\w+\s*\*)\s*\*\s*\)\s*(?:&\s*\(\s*\w+->sequence\s*\)|\(\s*\(\s*u8\s*\*\s*\)\s*&\s*\w+->sequence\s*\))(?!\s*\)?\s*(?:=[^=]|\+\+|--|[-+*/|&^]=|==|!=))")
+KUSEG_SEQ_RE = re.compile(r"(?<![&\w])(?<!&\()\b\w+->sequence\b(?!\s*(?:=[^=]|\+\+|--|[-+*/|&^]=|==|!=))")
 KUSEG_FIELD38 = [0]
 def kuseg_field38(body):
     def sub(m):
@@ -346,6 +348,11 @@ def kuseg_field38(body):
         KUSEG_FIELD38[0] += 1
         return "((%s)port_kptr(%s))" % (m.group("t"), m.group(0))
     body = KUSEG_FIELD38_RE.sub(sub, body)
+    # the same field as a member of Actor / Tomba (include/actor.h): `x->sequence`, `*(T **)&(x->sequence)` (AS_PTR)
+    # and `*(T **)((u8 *)&x->sequence)`
+    body = KUSEG_SEQ_AS_RE.sub(sub, body)
+    body = KUSEG_SEQ_RE.sub(lambda m: KUSEG_FIELD38.__setitem__(0, KUSEG_FIELD38[0] + 1) or
+                            "((u8 *)port_kptr(%s))" % m.group(0), body)
     # the same field as a struct member (A01's `Obj` names it p38)
     return re.sub(r"(?<![&\w])(\w+)->p38\b(?!\s*(?:=[^=]|\+\+|--|[-+*/|&^]=|==|!=))", r"((u8 *)port_kptr(\1->p38))", body)
 

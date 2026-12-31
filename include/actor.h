@@ -3,141 +3,278 @@
 
 #include "common.h"
 
-/* The actor record (0xC0 bytes, then the part pointers), as far as it is known. Names from Tomba2Edit's actor
- * simulator (game/actor_sim.py, docs/TOMBA2EDIT.md) and the matched functions; the type of each field is the access
- * the matched C uses most at that offset (a census of `a[0xNN]`, `H(a, 0xNN)`, `*(T *)(a + 0xNN)` and MEMBER_AT
- * over src/: 19k accesses, 2026-11-23), unknown fields are unk_XX. Other sizes at the same offset exist (the
- * positions are also read as s32 at 0x2C / 0x30 / 0x34, 0x0A as s16, 0x3C as a pointer, ...): m2c casts those.
- * Mainly for m2c drafts (tools/decomp.py --actor, tools/statemachine.py / dispatch.py --actor): matched C keeps its
- * byte-pointer forms (a[0x..], H(a, o), MEMBER_AT), which give the same code.
- * Pools: f_InitializeActorPools builds five pools of 0x34, 0x3A, 0x2A, 0x28 and 5 records; f_AllocateActor
- * (USA 0x80072DDC) takes one. State machines switch on state (a[4]) with sub-switches on mode (a[3]) / subState
- * (a[5]); list walkers test flags (a[0] & 1) and step through next (a + 0x24). */
-/* GR: field names of the research Ghidra database (Tramontane, RiSNFoX and team; include/t2research.h, the structs
- * Tomba2PickupObject 0xC0 = this record, and Tomba2PlayerActor 0x184 = Tomba's actor, the same layout with more
- * fields): comments only, the field names above stay. Tomba2PlayerActor fields past this record:
- *   0x06D player equipped_pants
- *   0x06F player equipped_clothes
- *   0x0D0 player model_anchor_a
- *   0x0DC player model_anchor_b
- *   0x140 player movement_plane_yaw
- *   0x142 player interaction_target_yaw
- *   0x147 player facing_direction
- *   0x14A player directional_input
- *   0x154 player support_turn_speed
- *   0x158 player support_target
- *   0x164 player support_interaction_state
- *   0x165 player dash_active
- *   0x166 player support_motion_flags
- *   0x167 player action_motion_state
- *   0x168 player support_motion_level
- *   0x169 player support_input_flags
- *   0x16A player contact_action_selector
- *   0x16E player current_health
- *   0x170 player acknowledged_health
- *   0x172 player damage_recovery_timer
- *   0x174 player status_flags
- *   0x178 player airborne_frame_counter
- *   0x179 player bird_clothes_part_state
- *   0x17A player item_presentation_lock
- *   0x17B player force_action_update
- *   0x17C player area_action_enabled
- *   0x17E player appearance_and_physics
- *   0x181 player extended_state_181
- *   0x182 player extended_state_182
- */
+/* The actor record: everything that lives in the game world (NPCs, enemies, pickups, doors, effects) and Tomba.
+ * 0xC0 bytes, then the pointers to its model parts. f_InitializeActorPools builds five pools of 0x34, 0x3A, 0x2A, 0x28
+ * and 5 records and f_AllocateActor takes one; f_DestroyActor gives it back. Each actor has a per-frame routine
+ * (callback) that is a state machine: `switch (actor->state)`, then on subState / subtype / step.
+ *
+ * The names come from the research Ghidra database (Tramontane, RiSNFoX and team), Tomba2Edit's actor notes
+ * (docs/TOMBA2EDIT.md) and a census of the matched C; unkXX is not known. Handlers reuse fields for their own data, so
+ * a name is the common meaning, not a rule. The type is the one most of the code uses; code that reads a field with
+ * another type says so with AS_U16(actor->x) etc. */
+
 typedef struct Actor {
-    /* 0x00 */ u8 flags;            /* bit 0: in use (list walkers); T2E 0.5.0: the NPC template stores 9 here at init */  /* GR: player actor_state_flags */
-    /* 0x01 */ u8 active;  /* GR: pickup active_state, player active_state */
-    /* 0x02 */ u8 kind;  /* GR: player area_variant */
-    /* 0x03 */ u8 mode;             /* Tomba2Edit: slot; the second switch of the state machines */  /* GR: pickup reward_type */
-    /* 0x04 */ u8 state;            /* the state machines' switch; 3: being destroyed (lifecycle); T2E: phase (0 init, 1 run, 3 release via func_8007A624) */  /* GR: pickup lifecycle_state, player lifecycle_state */
-    /* 0x05 */ u8 subState;  /* T2E NPC template: 1 while its script runs */  /* GR: pickup pickup_phase, player action_state */
-    /* 0x06 */ u8 unk_06;  /* GR: pickup special_phase, player action_phase */
-    /* 0x07 */ u8 unk_07;  /* GR: pickup effect_phase, player action_subphase */
+    /* 0x00 */ u8 flags;                  /* bit 0: in use (list walkers); an NPC sets 9 at init */
+    /* 0x01 */ u8 active;                 /* visible and interactive this frame */
+    /* 0x02 */ u8 variant;                /* constructor variant (f_AllocateActor) */
+    /* 0x03 */ u8 subtype;                /* which of a handler's kinds this one is; the second switch of many state machines */
+    /* 0x04 */ u8 state;                  /* the state machines' switch: 0 init, 1 run, 2 leaving, 3 destroy (f_DestroyActor) */
+    /* 0x05 */ u8 subState;
+    /* 0x06 */ u8 step;                   /* step within subState */
+    /* 0x07 */ u8 subStep;                /* step within step */
     /* 0x08 */ u8 partFrame;
     /* 0x09 */ u8 partCount;
-    /* 0x0A */ u8 unk_0A;           /* also s16 at 0x0A */
-    /* 0x0B */ u8 renderKind;       /* also the render-mode mask */
-    /* 0x0C */ u8 allocClass;       /* 6: transient effect */
-    /* 0x0D */ u8 renderMode;
-    /* 0x0E */ s16 unk_0E;          /* Tomba2Edit: pickupBit (u8) */
-    /* 0x10 */ struct Actor *linked;  /* GR: pickup linked_object, player interaction_target */
-    /* 0x14 */ u8 *unk_14;          /* Tomba2Edit: quadKind (u8) */
-    /* 0x18 */ void *unk_18;
-    /* 0x1C */ void (*callback)(struct Actor *);  /* GR: pickup lifecycle_callback, player lifecycle_callback */
-    /* 0x20 */ u8 *unk_20;
-    /* 0x24 */ struct Actor *next;  /* list link (`for (p = D_800F2738; p; p = *(u8 **)(p + 0x24))`) */
-    /* 0x28 */ u8 unk_28;  /* GR: pickup object_flags, player object_flags */
-    /* 0x29 */ u8 unk_29;  /* GR: player has_ground_contact */
-    /* 0x2A */ u8 unk_2A;
-    /* 0x2B */ u8 unk_2B;           /* list walkers skip an actor with it set; T2E NPC template: cleared each frame after the transforms */
-    /* 0x2C */ u16 xFrac;           /* position: 16.16 fixed point, x at 0x2C (s32), integer part at 0x2E */  /* GR: player position_x */
+    /* 0x0A */ u8 unk0A;
+    /* 0x0B */ u8 renderKind;             /* which draw queue / renderer takes it */
+    /* 0x0C */ u8 allocClass;             /* 6: transient effect */
+    /* 0x0D */ u8 renderMode;             /* bit 1: use the tint (f_SetActorRenderTint) */
+    /* 0x0E */ s16 unk0E;                 /* a persistent bit index in pickups */
+    /* 0x10 */ struct Actor *linked;      /* the actor this one works with; for Tomba, what is held or used */
+    /* 0x14 */ u8 *unk14;                 /* a second linked actor or a table, by handler */
+    /* 0x18 */ u8 tintR;
+    /* 0x19 */ u8 tintG;
+    /* 0x1A */ u8 tintB;
+    /* 0x1B */ u8 tintCode;               /* the primitive code byte that goes with the tint */
+    /* 0x1C */ void *callback;            /* the per-frame routine */
+    /* 0x20 */ struct Actor *prev;        /* list links */
+    /* 0x24 */ struct Actor *next;
+    /* 0x28 */ u8 poolFlags;              /* low bits: the pool; 0x80: belongs to an interior */
+    /* 0x29 */ u8 onGround;
+    /* 0x2A */ u8 zone;                   /* the track segment / location the actor is in */
+    /* 0x2B */ u8 hitAngle;               /* direction of the last hit (angle >> 4); cleared every frame */
+    /* 0x2C */ u16 xFrac;                 /* position, 16.16 fixed point: POS_X(actor) is the whole word, x its integer part */
     /* 0x2E */ s16 x;
-    /* 0x30 */ u16 yFrac;  /* GR: player position_y */
-    /* 0x32 */ s16 y;
-    /* 0x34 */ u16 zFrac;  /* GR: player position_z */
+    /* 0x30 */ u16 yFrac;
+    /* 0x32 */ s16 y;                     /* negative is up */
+    /* 0x34 */ u16 zFrac;
     /* 0x36 */ s16 z;
-    /* 0x38 */ void *sequence;      /* animation list (4-byte entries, f_AdvanceActorTimedFrameSequence) */  /* GR: player animation_controller */
-    /* 0x3C */ void *bank;  /* T2E: the actor's file (+0x3c file) */
-    /* 0x40 */ s16 unk_40;  /* GR: pickup health_timer, player state_timer */
-    /* 0x42 */ s16 unk_42;  /* GR: player action_timer */
-    /* 0x44 */ s16 unk_44;  /* GR: player forward_speed */
-    /* 0x46 */ u8 animation;        /* f_SetActorAnimation */  /* GR: player contact_animation_base */
-    /* 0x47 */ u8 unk_47;
-    /* 0x48 */ s16 unk_48;  /* GR: player movement_vector_x */
-    /* 0x4A */ s16 unk_4A;  /* GR: player vertical_velocity */
-    /* 0x4C */ s16 unk_4C;  /* GR: player movement_vector_z */
-    /* 0x4E */ s16 unk_4E;  /* GR: player auxiliary_speed */
-    /* 0x50 */ s16 unk_50;  /* GR: player saved_vertical_velocity */
-    /* 0x52 */ s16 unk_52;
-    /* 0x54 */ s16 turn;
-    /* 0x56 */ s16 unk_56;  /* T2E NPC template: yaw (0..0xFFF) */  /* GR: player facing_yaw */
-    /* 0x58 */ s16 unk_58;  /* GR: player pose_angle */
-    /* 0x5A */ s16 unk_5A;
-    /* 0x5C */ s16 spriteClut;      /* f_DrawActorSpriteParts: CLUT over every piece when non-zero */
-    /* 0x5E */ u8 pickupBehaviour;  /* GR: pickup pickup_behavior */
-    /* 0x5F */ u8 unk_5F;  /* GR: pickup linked_reward_flags */
-    /* 0x60 */ s16 chestContents;   /* also the quad corners of quad actors */  /* GR: pickup effect_enabled */
-    /* 0x62 */ s16 chestEffect;  /* GR: pickup effect_id */
-    /* 0x64 */ s16 effectFlags;  /* GR: pickup effect_flags */
-    /* 0x66 */ s16 unk_66;
-    /* 0x68 */ s16 itemId;  /* GR: pickup item_id */
-    /* 0x6A */ s16 interiorId;  /* GR: pickup interior_id */
-    /* 0x6C */ s16 unk_6C;  /* GR: player equipped_weapon */
-    /* 0x6E */ s16 unk_6E;  /* GR: player equipped_back */
-    /* 0x70 */ u8 unk_70;  /* T2E NPC template: script status, 255 = finished */
-    /* 0x71 */ u8 unk_71;
-    /* 0x72 */ s16 unk_72;
-    /* 0x74 */ s16 unk_74;  /* GR: pickup reward_delay */
-    /* 0x76 */ s16 unk_76;
-    /* 0x78 */ u8 unk_78;  /* GR: player interaction_kind */
-    /* 0x79 */ u8 animationDone;    /* cleared by f_SetActorAnimation */
-    /* 0x7A */ u8 unk_7A;
-    /* 0x7B */ u8 unk_7B;
-    /* 0x7C */ s16 unk_7C;          /* Tomba2Edit: skeleton (a pointer, the ANMP table) in some actors */
-    /* 0x7E */ s16 unk_7E;
-    /* 0x80 */ s16 unk_80;  /* T2E: talk box (0x80..0x86) */
-    /* 0x82 */ s16 unk_82;
-    /* 0x84 */ s16 unk_84;
-    /* 0x86 */ s16 unk_86;
-    /* 0x88 */ s16 unk_88;
-    /* 0x8A */ s16 unk_8A;
-    /* 0x8C */ s16 unk_8C;
-    /* 0x8E */ s16 unk_8E;
-    /* 0x90 */ s16 unk_90;
-    /* 0x92 */ s16 unk_92;
-    /* 0x94 */ s16 unk_94;
-    /* 0x96 */ u8 pad96[0x16];
-    /* 0xAC */ s32 unk_AC;
-    /* 0xB0 */ s32 unk_B0;
-    /* 0xB4 */ s32 unk_B4;
-    /* 0xB8 */ s16 unk_B8;  /* T2E: model scale x/y/z (0xB8..0xBC, 4096 = 1.0) */
-    /* 0xBA */ s16 unk_BA;
-    /* 0xBC */ s16 unk_BC;
-    /* 0xBE */ u8 unk_BE;  /* GR: pickup interior_only */
-    /* 0xBF */ u8 unk_BF;
-    /* 0xC0 */ u8 *parts[2];        /* the part pointers (more in some actors) */
-} Actor; /* 0xC8 */
+    /* 0x38 */ u8 *sequence;              /* current animation frame list */
+    /* 0x3C */ void *resource;            /* the actor's file (model or sprite bank) */
+    /* 0x40 */ s16 timer;
+    /* 0x42 */ s16 timer2;
+    /* 0x44 */ s16 speed;
+    /* 0x46 */ u8 animation;              /* f_SetActorAnimation */
+    /* 0x47 */ u8 unk47;
+    /* 0x48 */ s16 velX;
+    /* 0x4A */ s16 velY;
+    /* 0x4C */ s16 velZ;
+    /* 0x4E */ s16 unk4E;
+    /* 0x50 */ s16 unk50;
+    /* 0x52 */ s16 unk52;
+    /* 0x54 */ s16 rotX;                  /* rotation, 0x1000 = a full turn */
+    /* 0x56 */ s16 rotY;                  /* yaw */
+    /* 0x58 */ s16 rotZ;
+    /* 0x5A */ s16 unk5A;
+    /* 0x5C */ s16 spriteClut;            /* f_DrawActorSpriteParts: the palette of every piece when not zero */
+    /* 0x5E */ u8 behaviour;              /* pickup or contact behaviour, by handler */
+    /* 0x5F */ u8 contactSide;            /* side of the last contact: 2 or 3, 0 when there is none */
+    /* 0x60 */ s16 unk60;                 /* 0x60..0x6E: the handler's own data */
+    /* 0x62 */ s16 unk62;
+    /* 0x64 */ s16 unk64;
+    /* 0x66 */ s16 unk66;
+    /* 0x68 */ s16 unk68;                 /* the item id in pickups */
+    /* 0x6A */ s16 unk6A;                 /* the interior id in pickups */
+    /* 0x6C */ s16 unk6C;
+    /* 0x6E */ s16 unk6E;
+    /* 0x70 */ u8 scriptStatus;           /* 1 running, 2 loaded, 0xFF finished */
+    /* 0x71 */ u8 scriptFlags;
+    /* 0x72 */ s16 scriptCommand;         /* the script command being run and its two arguments */
+    /* 0x74 */ s16 scriptArg1;
+    /* 0x76 */ s16 scriptArg2;
+    /* 0x78 */ u8 interaction;
+    /* 0x79 */ u8 animationDone;          /* cleared by f_SetActorAnimation */
+    /* 0x7A */ u8 dialogue;               /* dialogue selector of NPCs */
+    /* 0x7B */ u8 restAnimation;
+    /* 0x7C */ s16 unk7C;                 /* a pointer to the animation table in scripted actors */
+    /* 0x7E */ s16 unk7E;
+    /* 0x80 */ s16 radius;                /* collision cylinder */
+    /* 0x82 */ s16 width;
+    /* 0x84 */ s16 heightOffset;
+    /* 0x86 */ s16 height;
+    /* 0x88 */ s16 unk88;
+    /* 0x8A */ s16 unk8A;
+    /* 0x8C */ s16 unk8C;
+    /* 0x8E */ s16 unk8E;
+    /* 0x90 */ s16 unk90;
+    /* 0x92 */ s16 unk92;
+    /* 0x94 */ s16 unk94;
+    /* 0x96 */ s16 unk96;
+    /* 0x98 */ s16 matrix[9];             /* root rotation matrix and translation */
+    /* 0xAA */ s16 unkAA;
+    /* 0xAC */ s32 matrixT[3];
+    /* 0xB8 */ s16 scaleX;                /* 0x1000 = 1.0 */
+    /* 0xBA */ s16 scaleY;
+    /* 0xBC */ s16 scaleZ;
+    /* 0xBE */ u8 mirrored;               /* also a free byte in many handlers */
+    /* 0xBF */ u8 unkBF;
+    /* 0xC0 */ u8 *parts[32];             /* the model parts */
+} Actor; /* 0x140 */
+
+/* Tomba's own record (g_Tomba, 0x800E7E80): an actor with more fields after the parts. */
+typedef struct Tomba {
+    /* 0x00 */ u8 flags;                  /* bit 0: in use (list walkers); an NPC sets 9 at init */
+    /* 0x01 */ u8 active;                 /* visible and interactive this frame */
+    /* 0x02 */ u8 variant;                /* constructor variant (f_AllocateActor) */
+    /* 0x03 */ u8 subtype;                /* which of a handler's kinds this one is; the second switch of many state machines */
+    /* 0x04 */ u8 state;                  /* the state machines' switch: 0 init, 1 run, 2 leaving, 3 destroy (f_DestroyActor) */
+    /* 0x05 */ u8 subState;
+    /* 0x06 */ u8 step;                   /* step within subState */
+    /* 0x07 */ u8 subStep;                /* step within step */
+    /* 0x08 */ u8 partFrame;
+    /* 0x09 */ u8 partCount;
+    /* 0x0A */ u8 unk0A;
+    /* 0x0B */ u8 renderKind;             /* which draw queue / renderer takes it */
+    /* 0x0C */ u8 allocClass;             /* 6: transient effect */
+    /* 0x0D */ u8 renderMode;             /* bit 1: use the tint (f_SetActorRenderTint) */
+    /* 0x0E */ s16 unk0E;                 /* a persistent bit index in pickups */
+    /* 0x10 */ struct Actor *linked;      /* the actor this one works with; for Tomba, what is held or used */
+    /* 0x14 */ u8 *unk14;                 /* a second linked actor or a table, by handler */
+    /* 0x18 */ u8 tintR;
+    /* 0x19 */ u8 tintG;
+    /* 0x1A */ u8 tintB;
+    /* 0x1B */ u8 tintCode;               /* the primitive code byte that goes with the tint */
+    /* 0x1C */ void *callback;            /* the per-frame routine */
+    /* 0x20 */ struct Actor *prev;        /* list links */
+    /* 0x24 */ struct Actor *next;
+    /* 0x28 */ u8 poolFlags;              /* low bits: the pool; 0x80: belongs to an interior */
+    /* 0x29 */ u8 onGround;
+    /* 0x2A */ u8 zone;                   /* the track segment / location the actor is in */
+    /* 0x2B */ u8 hitAngle;               /* direction of the last hit (angle >> 4); cleared every frame */
+    /* 0x2C */ u16 xFrac;                 /* position, 16.16 fixed point: POS_X(actor) is the whole word, x its integer part */
+    /* 0x2E */ s16 x;
+    /* 0x30 */ u16 yFrac;
+    /* 0x32 */ s16 y;                     /* negative is up */
+    /* 0x34 */ u16 zFrac;
+    /* 0x36 */ s16 z;
+    /* 0x38 */ u8 *sequence;              /* current animation frame list */
+    /* 0x3C */ void *resource;            /* the actor's file (model or sprite bank) */
+    /* 0x40 */ s16 timer;
+    /* 0x42 */ s16 timer2;
+    /* 0x44 */ s16 speed;
+    /* 0x46 */ u8 animation;              /* f_SetActorAnimation */
+    /* 0x47 */ u8 unk47;
+    /* 0x48 */ s16 velX;
+    /* 0x4A */ s16 velY;
+    /* 0x4C */ s16 velZ;
+    /* 0x4E */ s16 unk4E;
+    /* 0x50 */ s16 unk50;
+    /* 0x52 */ s16 unk52;
+    /* 0x54 */ s16 rotX;                  /* rotation, 0x1000 = a full turn */
+    /* 0x56 */ s16 rotY;                  /* yaw */
+    /* 0x58 */ s16 rotZ;
+    /* 0x5A */ s16 unk5A;
+    /* 0x5C */ s16 spriteClut;            /* f_DrawActorSpriteParts: the palette of every piece when not zero */
+    /* 0x5E */ u8 behaviour;              /* pickup or contact behaviour, by handler */
+    /* 0x5F */ u8 contactSide;            /* side of the last contact: 2 or 3, 0 when there is none */
+    /* 0x60 */ u8 unk60;
+    /* 0x61 */ u8 unk61;
+    /* 0x62 */ s16 bodyHeight;
+    /* 0x64 */ s16 unk64;
+    /* 0x66 */ s16 unk66;
+    /* 0x68 */ s16 unk68;
+    /* 0x6A */ s16 groundFlags;           /* flags of the terrain underfoot (g_GroundFlags) */
+    /* 0x6C */ u8 weapon;                 /* equipment, item ids */
+    /* 0x6D */ u8 pants;
+    /* 0x6E */ u8 back;
+    /* 0x6F */ u8 clothes;
+    /* 0x70 */ u8 scriptStatus;           /* 1 running, 2 loaded, 0xFF finished */
+    /* 0x71 */ u8 scriptFlags;
+    /* 0x72 */ s16 scriptCommand;         /* the script command being run and its two arguments */
+    /* 0x74 */ s16 scriptArg1;
+    /* 0x76 */ s16 scriptArg2;
+    /* 0x78 */ u8 interaction;
+    /* 0x79 */ u8 animationDone;          /* cleared by f_SetActorAnimation */
+    /* 0x7A */ u8 dialogue;               /* dialogue selector of NPCs */
+    /* 0x7B */ u8 restAnimation;
+    /* 0x7C */ s16 unk7C;                 /* a pointer to the animation table in scripted actors */
+    /* 0x7E */ s16 unk7E;
+    /* 0x80 */ s16 radius;                /* collision cylinder */
+    /* 0x82 */ s16 width;
+    /* 0x84 */ s16 heightOffset;
+    /* 0x86 */ s16 height;
+    /* 0x88 */ s16 unk88;
+    /* 0x8A */ s16 unk8A;
+    /* 0x8C */ s16 unk8C;
+    /* 0x8E */ s16 unk8E;
+    /* 0x90 */ s16 unk90;
+    /* 0x92 */ s16 unk92;
+    /* 0x94 */ s16 unk94;
+    /* 0x96 */ s16 unk96;
+    /* 0x98 */ s16 matrix[9];             /* root rotation matrix and translation */
+    /* 0xAA */ s16 unkAA;
+    /* 0xAC */ s32 matrixT[3];
+    /* 0xB8 */ s16 scaleX;                /* 0x1000 = 1.0 */
+    /* 0xBA */ s16 scaleY;
+    /* 0xBC */ s16 scaleZ;
+    /* 0xBE */ u8 mirrored;               /* also a free byte in many handlers */
+    /* 0xBF */ u8 unkBF;
+    /* 0xC0 */ u8 *parts[32];             /* the model parts */
+    /* 0x140 */ s16 planeYaw;             /* direction of the track Tomba moves along */
+    /* 0x142 */ s16 targetYaw;
+    /* 0x144 */ u8 unk144;
+    /* 0x145 */ u8 airState;              /* 0 on the ground, 1 in the air, 2 just landed */
+    /* 0x146 */ u8 supportState;          /* not zero while attached to a support */
+    /* 0x147 */ u8 facing;                /* 0 or 1: side Tomba looks to */
+    /* 0x148 */ u8 unk148;
+    /* 0x149 */ u8 moveSide;              /* side of the current movement */
+    /* 0x14A */ u8 directionInput;        /* 2 / 3 while a direction is held */
+    /* 0x14B */ u8 unk14B;
+    /* 0x14C */ s16 supportX;             /* the point tested against supports */
+    /* 0x14E */ s16 supportY;
+    /* 0x150 */ s16 supportZ;
+    /* 0x152 */ s16 supportDistance;
+    /* 0x154 */ s16 supportTurnSpeed;
+    /* 0x156 */ s16 supportOffsetY;
+    /* 0x158 */ u8 *supportTarget;        /* the support Tomba is attached to */
+    /* 0x15C */ u8 unk15C;
+    /* 0x15D */ u8 unk15D;
+    /* 0x15E */ s16 targetSpeed;
+    /* 0x160 */ u8 unk160;
+    /* 0x161 */ u8 unk161;
+    /* 0x162 */ u8 unk162;
+    /* 0x163 */ u8 unk163;
+    /* 0x164 */ u8 supportKind;
+    /* 0x165 */ u8 dashing;
+    /* 0x166 */ u8 supportMotionFlags;
+    /* 0x167 */ u8 motionState;
+    /* 0x168 */ u8 supportMotionLevel;
+    /* 0x169 */ u8 supportInput;
+    /* 0x16A */ u8 contactAction;
+    /* 0x16B */ u8 forcedOrientation;     /* not zero: the movement plane is not taken from the terrain */
+    /* 0x16C */ s16 unk16C;
+    /* 0x16E */ s16 health;
+    /* 0x170 */ s16 shownHealth;          /* a difference with health starts the damage reaction */
+    /* 0x172 */ s16 recoveryTimer;        /* cannot be hit while it runs */
+    /* 0x174 */ u8 statusFlags;           /* f_ApplyTombaStatusCommand */
+    /* 0x175 */ u8 unk175;
+    /* 0x176 */ u8 unk176;
+    /* 0x177 */ u8 unk177;
+    /* 0x178 */ u8 airFrames;
+    /* 0x179 */ u8 birdClothesState;
+    /* 0x17A */ u8 itemLock;
+    /* 0x17B */ u8 forceUpdate;
+    /* 0x17C */ u8 areaActionEnabled;
+    /* 0x17D */ u8 unk17D;
+    /* 0x17E */ u16 appearanceFlags;      /* what the clothes change in looks and physics */
+    /* 0x180 */ u8 unk180;
+    /* 0x181 */ u8 swimming;
+    /* 0x182 */ s16 unk182;
+} Tomba; /* 0x184 */
+
+/* A field read or written with another type than its own. */
+#define AS_S8(field) (*(s8 *)&(field))
+#define AS_U8(field) (*(u8 *)&(field))
+#define AS_S16(field) (*(s16 *)&(field))
+#define AS_U16(field) (*(u16 *)&(field))
+#define AS_S32(field) (*(s32 *)&(field))
+#define AS_U32(field) (*(u32 *)&(field))
+#define AS_PTR(field) (*(u8 **)&(field))
+#define AS_VOIDP(field) (*(void **)&(field))
+
+/* The position as 16.16 fixed point, and its address (three words: x, y, z). */
+#define POS_X(a) AS_S32((a)->xFrac)
+#define POS_Y(a) AS_S32((a)->yFrac)
+#define POS_Z(a) AS_S32((a)->zFrac)
+#define POS(a) ((u8 *)&(a)->xFrac)
 
 #endif

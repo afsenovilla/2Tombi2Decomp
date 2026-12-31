@@ -867,6 +867,24 @@ struct-member form of a cast access, regswap `member` toggles every one)
   scratches (K&R or none); `extern void f(u8 *);` breaks callers that use the value; a prototype with fewer
   parameters than an existing call fails "too few arguments".
 
+## Readability work on matched C (2026-12-31)
+
+- Loop: edit src/, `python3 -I tools/samecode.py [PROG ...] --ref HEAD` (compiles the files of both trees and compares
+  the assembly per function, symbols as addresses), then the full build (29 / 29) and the port before pushing.
+- Names must come from evidence (what the code does, the research database, Tomba2Edit); otherwise keep `func_` / `D_` / `unkXX`.
+- A global shared by programs is named once in `config/global_names.ld`; the same address with another C type is an alias
+  `g_Name_s16`, `g_Name_u8Ptr`. MAIN's functions are renamed in config/symbol_addrs_main.txt only: build.py hands their
+  names to every overlay and sync_src.py renames the references. boot is a separate executable and shares nothing.
+- Memory without a struct: `S8_AT U8_AT S16_AT U16_AT S32_AT U32_AT PTR_AT VOIDP_AT(p, offset)` (include/common.h).
+- Actors: `Actor *actor`, `Tomba *tomba` (include/actor.h). A field read with another type: `AS_U16(actor->x)`; the 16.16 position:
+  `POS_X/Y/Z(actor)`; its address: `POS(actor)`.
+- A struct member and a cast are not the same to gcc 2.8.1: `p->x` and `a[K]` are MEM_IN_STRUCT, `*(s16 *)(a + K)` is
+  not, so a conversion can reorder loads and stores. When samecode reports a function, put back the `_AT` form of the
+  offsets that matter (bisect them) instead of forcing it. gcc 2.8.1 has no anonymous unions / structs.
+- port/tools/gen_t2.py edits the C by regular expressions: an edit of the spelling of `sequence` (+0x38), of screen
+  culls (`< 0x140`), view cones, sky tiles or `*ot = (u32)p` links must keep them matching. Compare
+  build/port/gen/sources_report.txt (functions native, culls, cones) before and after, and the frames of a run.
+
 ## Decisions (with dates in STATUS)
 
 - Native port, stage 1 (2026-11-27): `port/` follows Tombi-Decomp's fixed-address `port/` (PS1 RAM at 0x80000000 in

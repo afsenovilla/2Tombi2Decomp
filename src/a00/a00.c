@@ -1,5 +1,6 @@
 #include "common.h"
 #include "game.h"
+#include "actor.h"
 #include "m2c.h"
 #include "gte.h"
 #include "psyq/gtemac.h"
@@ -11,102 +12,102 @@ extern u16 g_FrameCounter_u16;
 /* Updates Tomba's vertical motion around the A00 water surface, including entry rise/fall phases, buoyancy
  * oscillation, waterline clamping, area-specific splash effects, and the above-water flag at +0x148. */
 
-void f_UpdateA00TombaWaterSurfaceMotion(u8 *a, s32 mode) {
+void f_UpdateA00TombaWaterSurfaceMotion(Tomba *tomba, s32 mode) {
     s16 v[6];
     s16 dy;
     s16 t;
 
-    if (a[0x145] & 1) {
+    if (tomba->airState & 1) {
         return;
     }
     dy = -0x14;
-    if (S16_AT(a, 0x17E) < 0) {
+    if (AS_S16(tomba->appearanceFlags) < 0) {
         dy = -0xA;
     }
-    switch (a[7]) {
+    switch (tomba->subStep) {
     case 0:
-        f_ApplyTombaStatusCommand(a, 2);
-        t = U16_AT(a, 0x4A) - 0x3200;
+        f_ApplyTombaStatusCommand(tomba, 2);
+        t = AS_U16(tomba->velY) - 0x3200;
         if (t < 0) {
-            S16_AT(a, 0x50) = 0x1400;
+            tomba->unk50 = 0x1400;
         } else {
             if (t > 0xC00) {
                 t = 0xC00;
             }
-            S16_AT(a, 0x50) = t / 2 + 0x1400;
+            tomba->unk50 = t / 2 + 0x1400;
         }
-        a[7]++;
+        tomba->subStep++;
     case 1:
-        S32_AT(a, 0x30) += S16_AT(a, 0x50) << 8;
-        if ((s16)(S16_AT(a, 0x50) -= 0x180) <= 0) {
-            a[7]++;
+        POS_Y(tomba) += tomba->unk50 << 8;
+        if ((s16)(tomba->unk50 -= 0x180) <= 0) {
+            tomba->subStep++;
         }
         break;
     case 2:
         if (g_GameState.area == 0) {
-            f_SpawnFlaggedTransientEffectAtFixedPosition(0x10E, a + 0x2C, -0xA);
+            f_SpawnFlaggedTransientEffectAtFixedPosition(0x10E, POS(tomba), -0xA);
         } else if (g_GameState.area == 6) {
-            f_SpawnFlaggedTransientEffectAtFixedPosition(0x70E, a + 0x2C, -0xA);
+            f_SpawnFlaggedTransientEffectAtFixedPosition(0x70E, POS(tomba), -0xA);
         } else if (g_GameState.area == 0xE) {
-            f_SpawnFlaggedTransientEffectAtFixedPosition(0xF0D, a + 0x2C, -0xA);
+            f_SpawnFlaggedTransientEffectAtFixedPosition(0xF0D, POS(tomba), -0xA);
         }
-        a[7]++;
+        tomba->subStep++;
     case 3:
     case 4:
-        S32_AT(a, 0x30) -= S16_AT(a, 0x50) << 8;
-        if (a[7] == 3) {
-            S16_AT(a, 0x50) += 0x180;
+        POS_Y(tomba) -= tomba->unk50 << 8;
+        if (tomba->subStep == 3) {
+            tomba->unk50 += 0x180;
         } else {
-            S16_AT(a, 0x50) += 0x80;
+            tomba->unk50 += 0x80;
         }
-        if (S16_AT(a, 0x50) >= 0x1000) {
-            S16_AT(a, 0x50) = 0x1000;
+        if (tomba->unk50 >= 0x1000) {
+            tomba->unk50 = 0x1000;
         }
-        if (SP19E + dy >= S16_AT(a, 0x32)) {
-            S16_AT(a, 0x32) = SP19E;
+        if (SP19E + dy >= tomba->y) {
+            tomba->y = SP19E;
             if (g_GameState.area == 0) {
-                f_SpawnTransientEffectAtFixedPosition(0x10D, a + 0x2C, -0xA);
+                f_SpawnTransientEffectAtFixedPosition(0x10D, POS(tomba), -0xA);
             } else if (g_GameState.area == 6) {
-                f_SpawnFlaggedTransientEffectAtFixedPosition(0x704, a + 0x2C, -0xA);
+                f_SpawnFlaggedTransientEffectAtFixedPosition(0x704, POS(tomba), -0xA);
             } else if (g_GameState.area == 0xE) {
-                f_SpawnFlaggedTransientEffectAtFixedPosition(0xF06, a + 0x2C, -0xA);
+                f_SpawnFlaggedTransientEffectAtFixedPosition(0xF06, POS(tomba), -0xA);
             }
-            S16_AT(a, 0x32) += dy;
-            if (a[0x146] == 0 && !(a[0x14A] & 2)) {
-                a[7] = 6;
+            tomba->y += dy;
+            if (tomba->supportState == 0 && !(tomba->directionInput & 2)) {
+                tomba->subStep = 6;
             } else {
-                a[7] = 5;
+                tomba->subStep = 5;
             }
-            S16_AT(a, 0x50) = 0;
+            tomba->unk50 = 0;
         }
         break;
     case 5:
-        S32_AT(a, 0x30) += S16_AT(a, 0x50) << 8;
-        if ((s16)(S16_AT(a, 0x50) += 0x80) >= 0x600) {
-            S16_AT(a, 0x50) = 0;
-            a[7]--;
+        POS_Y(tomba) += tomba->unk50 << 8;
+        if ((s16)(tomba->unk50 += 0x80) >= 0x600) {
+            tomba->unk50 = 0;
+            tomba->subStep--;
         }
         break;
     case 6:
-        if (SP19E + dy < S16_AT(a, 0x32)) {
-            S32_AT(a, 0x30) -= S16_AT(a, 0x50) << 8;
-            if ((s16)(S16_AT(a, 0x50) += 0x100) >= 0x1000) {
-                S16_AT(a, 0x50) = 0x1000;
+        if (SP19E + dy < tomba->y) {
+            POS_Y(tomba) -= tomba->unk50 << 8;
+            if ((s16)(tomba->unk50 += 0x100) >= 0x1000) {
+                tomba->unk50 = 0x1000;
             }
-            if (SP19E + dy >= S16_AT(a, 0x32)) {
-                S16_AT(a, 0x32) = SP19E;
+            if (SP19E + dy >= tomba->y) {
+                tomba->y = SP19E;
                 if (g_GameState.area == 0) {
-                    f_SpawnTransientEffectAtFixedPosition(0x10D, a + 0x2C, -0xA);
+                    f_SpawnTransientEffectAtFixedPosition(0x10D, POS(tomba), -0xA);
                 } else if (g_GameState.area == 6) {
-                    f_SpawnFlaggedTransientEffectAtFixedPosition(0x704, a + 0x2C, -0xA);
+                    f_SpawnFlaggedTransientEffectAtFixedPosition(0x704, POS(tomba), -0xA);
                 } else if (g_GameState.area == 0xE) {
-                    f_SpawnFlaggedTransientEffectAtFixedPosition(0xF06, a + 0x2C, -0xA);
+                    f_SpawnFlaggedTransientEffectAtFixedPosition(0xF06, POS(tomba), -0xA);
                 }
-                S16_AT(a, 0x50) = 0;
-                S16_AT(a, 0x32) += dy;
+                tomba->unk50 = 0;
+                tomba->y += dy;
             }
-        } else if (a[0x146] != 0 || (a[0x14A] & 2)) {
-            a[7] = 5;
+        } else if (tomba->supportState != 0 || (tomba->directionInput & 2)) {
+            tomba->subStep = 5;
         }
         if (mode != 0) {
             mode = 7;
@@ -114,17 +115,17 @@ void f_UpdateA00TombaWaterSurfaceMotion(u8 *a, s32 mode) {
             mode = 3;
         }
         if (!(g_FrameCounter_u16 & mode)) {
-            v[1] = U16_AT(a, 0x2E) + ((rcos(S16_AT(a, 0x56) + 0x800) * 100) >> 12);
+            v[1] = AS_U16(tomba->x) + ((rcos(tomba->rotY + 0x800) * 100) >> 12);
             v[3] = SP19E + 0x1E;
-            v[5] = U16_AT(a, 0x36) - ((rsin(S16_AT(a, 0x56) + 0x800) * 100) >> 12);
+            v[5] = AS_U16(tomba->z) - ((rsin(tomba->rotY + 0x800) * 100) >> 12);
             f_SpawnTransientEffectAtFixedPosition(8, v, -0x50);
         }
         break;
     }
-    if (SP19E + S16_AT(a, 0x62) / 2 < S16_AT(a, 0x32)) {
-        a[0x148] = 1;
+    if (SP19E + tomba->bodyHeight / 2 < tomba->y) {
+        tomba->unk148 = 1;
     } else {
-        a[0x148] = 0;
+        tomba->unk148 = 0;
     }
 }
 
@@ -251,33 +252,33 @@ extern u8 D_1F80019C;
 void func_8010C740(void);
 /* Runs Tomba's weaponless-interior entry sequence. It selects the entry animation, records transition
  * direction/interior, prepares camera and player state, and starts the fade callback at 0x8010C748. */
-void f_UpdateTombaInteriorEntry(u8 *a)
+void f_UpdateTombaInteriorEntry(Tomba *tomba)
 {
     u8 *g;
     u8 k;
     s32 m;
     u8 *p;
 
-    f_SpawnTombaMovementHintController(a);
+    f_SpawnTombaMovementHintController(tomba);
     if (g_GameState_u8Array_2[0x2C] == 2) {
-        a[1] = 0;
-        a[4] = 5;
-        f_SetTombaAnimationIfChanged(a, 0xA7, 0);
+        tomba->active = 0;
+        tomba->state = 5;
+        f_SetTombaAnimationIfChanged(tomba, 0xA7, 0);
         return;
     }
-    a[1] = 1;
-    f_UpdateTombaMovementOrientation(a);
-    S16_AT(a, 0x142) = 0;
-    S16_AT(a, 0x58) = 0;
-    f_ResetTombaControlState(a);
-    f_ApplyTombaFacingYaw(a);
-    f_SetTombaAnimationIfChanged(a, 2, 0);
-    f_SpawnLinkedActorShadow(a);
+    tomba->active = 1;
+    f_UpdateTombaMovementOrientation(tomba);
+    tomba->targetYaw = 0;
+    tomba->rotZ = 0;
+    f_ResetTombaControlState(tomba);
+    f_ApplyTombaFacingYaw(tomba);
+    f_SetTombaAnimationIfChanged(tomba, 2, 0);
+    f_SpawnLinkedActorShadow(tomba);
     g = g_SceneState_u8Array;
     if (g[0xE] != 0 && (k = g[0xF]) == 2) {
-        g[0x17] = a[0x147] << 4;
-        a[5] = 0x24;
-        a[6] = 0;
+        g[0x17] = tomba->facing << 4;
+        tomba->subState = 0x24;
+        tomba->step = 0;
         g_CameraState_mode = 0x80;
         D_1F800184 = 0;
         p = g_CurrentCooperativeWorker;
@@ -322,47 +323,47 @@ extern u16 g_ButtonsHeld;
 /* Area-0 vertical-climb state handler. Up/down input selects animations 0x41/0x43 around idle 0x40, advances
  * along the climbable contact, and detaches into the common airborne state when the movement probe exits the
  * surface. */
-void f_UpdateA00TombaVerticalClimb(u8 *a) {
+void f_UpdateA00TombaVerticalClimb(Tomba *tomba) {
     s32 k;
 
-    switch (a[6]) {
+    switch (tomba->step) {
     case 0:
-        f_ResetTombaControlState(a);
-        f_SetTombaAnimationIfChanged(a, 0x40, 0);
-        a[7] = 0;
-        a[6]++;
+        f_ResetTombaControlState(tomba);
+        f_SetTombaAnimationIfChanged(tomba, 0x40, 0);
+        tomba->subStep = 0;
+        tomba->step++;
     case 1:
         if (g_ButtonsHeld & 0x10) {
             if (!(g_FrameCounter_u16 & 3)) {
                 f_PlaySoundEffect(0x97, 0, -0x1E);
             }
             k = 0;
-            f_SetTombaAnimationIfChanged(a, 0x41, 0);
-            f_AdvanceActorSkeletalAnimation(a);
+            f_SetTombaAnimationIfChanged(tomba, 0x41, 0);
+            f_AdvanceActorSkeletalAnimation(tomba);
         } else if (g_ButtonsHeld & 0x40) {
             if (!(g_FrameCounter_u16 & 3)) {
                 f_PlaySoundEffect(0x97, 0, -0x1E);
             }
             k = 1;
-            f_SetTombaAnimationIfChanged(a, 0x43, 0);
-            f_AdvanceActorSkeletalAnimation(a);
+            f_SetTombaAnimationIfChanged(tomba, 0x43, 0);
+            f_AdvanceActorSkeletalAnimation(tomba);
         } else {
-            f_AdvanceActorSkeletalAnimation(a);
-            f_SetTombaAnimationIfChanged(a, 0x40, 4);
+            f_AdvanceActorSkeletalAnimation(tomba);
+            f_SetTombaAnimationIfChanged(tomba, 0x40, 4);
             k = 2;
         }
-        if (f_UpdateTombaVerticalClimbTraversal(a, k) != 0 && f_IsJumpButtonPressed() != 0) {
-            a[5] = 4;
-            a[6] = 2;
-            a[0x164] = 0;
-            S32_AT(a, 0x158) = 0;
-            a[7] = 0;
-            S16_AT(a, 0x58) = 0;
-            S16_AT(a, 0x40) = 8;
+        if (f_UpdateTombaVerticalClimbTraversal(tomba, k) != 0 && f_IsJumpButtonPressed() != 0) {
+            tomba->subState = 4;
+            tomba->step = 2;
+            tomba->supportKind = 0;
+            AS_S32(tomba->supportTarget) = 0;
+            tomba->subStep = 0;
+            tomba->rotZ = 0;
+            tomba->timer = 8;
             f_PlaySoundEffect(0x1D, 0, 0);
-            f_ReadTombaDirectionalInput(a, 0);
-            a[0x149] = (a[0x14A] & 1) + 2;
-            f_SetTombaAnimationIfChanged(a, 0x14, 0);
+            f_ReadTombaDirectionalInput(tomba, 0);
+            tomba->moveSide = (tomba->directionInput & 1) + 2;
+            f_SetTombaAnimationIfChanged(tomba, 0x14, 0);
         }
         break;
     }
@@ -374,7 +375,7 @@ s32 f_ResolveTombaOrientedPlatformContact();
 /* Moves Tomba along the currently attached rotating support using a mode-indexed speed, support orientation,
  * and stored offsets. It revalidates oriented-platform contact and returns nonzero while attachment remains
  * valid. */
-s32 f_MoveTombaAlongA00RotatingSupport(u8 *a, s32 n)
+s32 f_MoveTombaAlongA00RotatingSupport(Tomba *tomba, s32 n)
 {
     u8 *p;
     u8 *q;
@@ -382,83 +383,83 @@ s32 f_MoveTombaAlongA00RotatingSupport(u8 *a, s32 n)
     s16 dy;
     s16 t;
 
-    p = (u8 *)S32_AT(a, 0x158);
-    q = (u8 *)S32_AT(a, 0x10);
+    p = (u8 *)AS_S32(tomba->supportTarget);
+    q = (u8 *)AS_S32(tomba->linked);
     do {
-        if (a[0x165]) {
+        if (tomba->dashing) {
             n += 3;
         }
-        S16_AT(a, 0x44) = -((s8)D_800A4708[n] << 8);
+        tomba->speed = -((s8)D_800A4708[n] << 8);
     } while (0);
     ang = U16_AT(q, 0xC);
     if (ang > 0x800) {
-        U16_AT(a, 0x142) = (ang + 0x400) & 0xFFF;
-        if (a[0x147] == 0) {
+        tomba->targetYaw = (ang + 0x400) & 0xFFF;
+        if (tomba->facing == 0) {
             ang = (ang + 0x400) & 0xFFF;
         } else {
             ang = (ang - 0x400) & 0xFFF;
         }
     } else {
-        U16_AT(a, 0x142) = (ang - 0x400) & 0xFFF;
-        if (a[0x147] == 1) {
+        tomba->targetYaw = (ang - 0x400) & 0xFFF;
+        if (tomba->facing == 1) {
             ang = (ang + 0x400) & 0xFFF;
         } else {
             ang = (ang - 0x400) & 0xFFF;
         }
-        S16_AT(a, 0x44) = -S16_AT(a, 0x44);
+        tomba->speed = -tomba->speed;
     }
-    f_ApplyTombaMirroredTargetYaw(a);
-    S16_AT(a, 0x36) += (rcos((s16)ang) << 5) >> 12;
-    S32_AT(a, 0x34) += S16_AT(a, 0x4C) * S16_AT(a, 0x44);
-    S32_AT(a, 0x30) += S16_AT(a, 0x4A) * S16_AT(a, 0x44);
-    dy = U16_AT(a, 0x32) - U16_AT(q, 0x30);
+    f_ApplyTombaMirroredTargetYaw(tomba);
+    tomba->z += (rcos((s16)ang) << 5) >> 12;
+    POS_Z(tomba) += tomba->velZ * tomba->speed;
+    POS_Y(tomba) += tomba->velY * tomba->speed;
+    dy = tomba->y - U16_AT(q, 0x30);
     t = (rsin(S16_AT(q, 0xC)) * (S16_AT(p, 0x80) - 100)) >> 12;
     if (t > 0) {
         t = -t;
     }
     if (dy < 0 && t >= dy) {
-        S16_AT(a, 0x32) = U16_AT(q, 0x30) + t;
+        tomba->y = U16_AT(q, 0x30) + t;
     }
-    f_UpdateTombaForwardContactProbe(a);
-    if (!f_ResolveTombaOrientedPlatformContact(a, p, q)) {
-        a[0x164] = 0;
-        S32_AT(a, 0x158) = 0;
-        S16_AT(a, 0x44) = 0;
-        S16_AT(a, 0x32) += 0x10;
-        f_DetachTombaFromSupport(a, 0);
+    f_UpdateTombaForwardContactProbe(tomba);
+    if (!f_ResolveTombaOrientedPlatformContact(tomba, p, q)) {
+        tomba->supportKind = 0;
+        AS_S32(tomba->supportTarget) = 0;
+        tomba->speed = 0;
+        tomba->y += 0x10;
+        f_DetachTombaFromSupport(tomba, 0);
         return 0;
     }
-    S16_AT(a, 0x36) = U16_AT(q, 0x34) + U16_AT(a, 0x152);
-    S16_AT(a, 0x32) = U16_AT(q, 0x30) + U16_AT(a, 0x156);
+    tomba->z = U16_AT(q, 0x34) + tomba->supportDistance;
+    tomba->y = U16_AT(q, 0x30) + tomba->supportOffsetY;
     return 1;
 }
 
 /* Updates Tomba's actor-relative transform for an A00 category-4, collision-subtype-5 support. It maintains
  * contact ownership and returns the pressed detach/jump input mask when applicable. */
-s32 f_UpdateTombaOnA00Type5Support(u8 *a, u8 *b)
+s32 f_UpdateTombaOnA00Type5Support(Tomba *tomba, u8 *b)
 {
     u8 *q;
     s16 t;
     s32 u;
     s32 x;
 
-    q = (u8 *)S32_AT(a, 0x10);
+    q = (u8 *)AS_S32(tomba->linked);
     b[0x29] = 2;
-    f_UpdateTombaSupportSwingMotion(a, 1);
-    f_AdvanceActorSkeletalAnimation(a);
-    if (a[0x169] == 0 && (g_ButtonsHeld & (*(u16 *)0x1F800172 | 0x50))) {
-        S16_AT(a, 0x2E) = U16_AT(q, 0x2C) + U16_AT(a, 0x152);
-        S16_AT(a, 0x32) = U16_AT(a, 0x64) + (U16_AT(q, 0x30) + U16_AT(a, 0x156));
+    f_UpdateTombaSupportSwingMotion(tomba, 1);
+    f_AdvanceActorSkeletalAnimation(tomba);
+    if (tomba->supportInput == 0 && (g_ButtonsHeld & (*(u16 *)0x1F800172 | 0x50))) {
+        tomba->x = U16_AT(q, 0x2C) + AS_U16(tomba->supportDistance);
+        S16_AT(tomba, 0x32) = AS_U16(tomba->unk64) + (U16_AT(q, 0x30) + AS_U16(tomba->supportOffsetY));
         return g_ButtonsHeld;
     }
-    S16_AT(a, 0x2E) = U16_AT(q, 0x2C) + U16_AT(a, 0x152) + 0x28;
-    t = (rsin(S16_AT(a, 0x58)) * S16_AT(a, 0x64)) >> 12;
-    u = (rsin(S16_AT(a, 0x56)) * t) >> 12;
-    x = rcos(S16_AT(a, 0x56)) * t;
-    S16_AT(a, 0x36) += u;
-    S16_AT(a, 0x2E) -= x >> 12;
-    S16_AT(a, 0x32) = ((rsin(S16_AT(q, 0xC)) * S16_AT(a, 0x152)) >> 12) + (U16_AT(q, 0x30) + U16_AT(a, 0x156));
-    S16_AT(a, 0x32) += (rcos(S16_AT(a, 0x58)) * S16_AT(a, 0x64)) >> 12;
+    tomba->x = U16_AT(q, 0x2C) + AS_U16(tomba->supportDistance) + 0x28;
+    t = (rsin(tomba->rotZ) * tomba->unk64) >> 12;
+    u = (rsin(tomba->rotY) * t) >> 12;
+    x = rcos(tomba->rotY) * t;
+    tomba->z += u;
+    tomba->x -= x >> 12;
+    S16_AT(tomba, 0x32) = ((rsin(S16_AT(q, 0xC)) * tomba->supportDistance) >> 12) + (U16_AT(q, 0x30) + AS_U16(tomba->supportOffsetY));
+    S16_AT(tomba, 0x32) += (rcos(tomba->rotZ) * tomba->unk64) >> 12;
     return 0;
 }
 
@@ -483,71 +484,71 @@ extern s16 g_TombaZ;
 extern u8 D_1F80027A;
 /* Transforms Tomba's stored radial and vertical offsets through a rotated support actor's pitch/yaw to
  * produce world X/Y/Z. */
-void f_UpdateTombaOnA00RotatedSupport(u8 *a, u8 *b)
+void f_UpdateTombaOnA00RotatedSupport(Tomba *tomba, u8 *b)
 {
-    u8 *p = *(u8 **)(a + 0x10);
+    u8 *p = tomba->linked;
     s32 t, u, s;
     s16 r;
     s16 x;
     s16 z;
 
-    t = (rcos(S16_AT(p, 0xC)) * S16_AT(a, 0x156)) >> 12;
-    u = rsin(S16_AT(p, 0xC)) * S16_AT(a, 0x152);
-    S16_AT(a, 0x32) = t + (S16_AT(p, 0x30) + (-u >> 12));
-    r = (rcos(S16_AT(p, 0xC) + 0x400) * S16_AT(a, 0x156)) >> 12;
+    t = (rcos(S16_AT(p, 0xC)) * tomba->supportOffsetY) >> 12;
+    u = rsin(S16_AT(p, 0xC)) * tomba->supportDistance;
+    tomba->y = t + (S16_AT(p, 0x30) + (-u >> 12));
+    r = (rcos(S16_AT(p, 0xC) + 0x400) * tomba->supportOffsetY) >> 12;
     s = (rcos(S16_AT(p, 0xA)) * r) >> 12;
     u = rsin(S16_AT(p, 0xA)) * r;
     x = S16_AT(p, 0x2C) - (u >> 12);
     z = S16_AT(p, 0x34) + s;
-    r = (rcos(S16_AT(p, 0xC)) * S16_AT(a, 0x152)) >> 12;
+    r = (rcos(S16_AT(p, 0xC)) * tomba->supportDistance) >> 12;
     u = rsin(S16_AT(b, 0x56)) * r;
-    S16_AT(a, 0x2E) = x;
-    S16_AT(a, 0x36) = z + (u >> 12);
-    r = (rsin(S16_AT(a, 0x58)) * S16_AT(a, 0x64)) >> 12;
-    z = (rsin(S16_AT(a, 0x56)) * r) >> 12;
-    u = rcos(S16_AT(a, 0x56)) * r;
-    S16_AT(a, 0x36) += z;
-    S16_AT(a, 0x2E) -= u >> 12;
-    S16_AT(a, 0x32) += (rcos(S16_AT(a, 0x58)) * S16_AT(a, 0x64)) >> 12;
+    tomba->x = x;
+    tomba->z = z + (u >> 12);
+    r = (rsin(tomba->rotZ) * tomba->unk64) >> 12;
+    z = (rsin(tomba->rotY) * r) >> 12;
+    u = rcos(tomba->rotY) * r;
+    tomba->z += z;
+    tomba->x -= u >> 12;
+    tomba->y += (rcos(tomba->rotZ) * tomba->unk64) >> 12;
 }
 
 /* Area-0 support-attachment dispatcher used by the resident attached-player state. It handles category-4
  * collision subtypes 5 and 8, maintains actor contact flags and transforms, and returns the detach input
  * mask. */
-s32 f_UpdateA00TombaSupportAttachment(s32 arg0) {
+s32 f_UpdateA00TombaSupportAttachment(Tomba *tomba) {
     u8 temp_v1;
     void *temp_s1;
 
-    temp_s1 = VOIDP_AT(arg0, 0x158);
+    temp_s1 = tomba->supportTarget;
     if (U8_AT(temp_s1, 0xC) == 4) {
         temp_v1 = U8_AT(temp_s1, 2);
         if (temp_v1 == 5) {
-            return f_UpdateTombaOnA00Type5Support(arg0, (s32) temp_s1);
+            return f_UpdateTombaOnA00Type5Support(tomba, (s32) temp_s1);
         }
         if (temp_v1 == 8) {
             S8_AT(temp_s1, 0x29) = 1;
-            S16_AT(temp_s1, 0x60) = (s16) -(s16) U16_AT(arg0, 0x152);
-            f_UpdateTombaSupportSwingMotion(arg0, 1);
-            f_AdvanceActorSkeletalAnimation(arg0);
-            if ((U8_AT(arg0, 0x169) == 0) && (g_ButtonsHeld & (*(u16 *)0x1F800172 | 0x50))) {
-                S16_AT(arg0, 0x58) = 0;
-                f_UpdateTombaOnA00RotatedSupport(arg0, (s32) temp_s1);
+            S16_AT(temp_s1, 0x60) = (s16) -(s16) tomba->supportDistance;
+            f_UpdateTombaSupportSwingMotion(tomba, 1);
+            f_AdvanceActorSkeletalAnimation(tomba);
+            if ((tomba->supportInput == 0) && (g_ButtonsHeld & (*(u16 *)0x1F800172 | 0x50))) {
+                tomba->rotZ = 0;
+                f_UpdateTombaOnA00RotatedSupport(tomba, (s32) temp_s1);
                 return (s32) g_ButtonsHeld;
             }
-            f_UpdateTombaOnA00RotatedSupport(arg0, (s32) temp_s1);
-            if (f_ClassifyActorTerrainAlongFacing(arg0, 0, S16_AT(arg0, 0x62)) != 0) {
-                S8_AT(arg0, 0x29) = 1;
-                U16_AT(arg0, 0x6A) = (u16) *(u16 *)0x1F8001A6;
-                f_ApplyTerrainProfileOrientationToActor(arg0);
-                U16_AT(arg0, 0x142) = (u16) *(u16 *)0x1F8001A2;
+            f_UpdateTombaOnA00RotatedSupport(tomba, (s32) temp_s1);
+            if (f_ClassifyActorTerrainAlongFacing(tomba, 0, tomba->bodyHeight) != 0) {
+                tomba->onGround = 1;
+                tomba->groundFlags = (u16) *(u16 *)0x1F8001A6;
+                f_ApplyTerrainProfileOrientationToActor(tomba);
+                tomba->targetYaw = (u16) *(u16 *)0x1F8001A2;
                 S8_AT(temp_s1, 0x29) = 0;
-                S8_AT(arg0, 0x164) = 0;
-                VOIDP_AT(arg0, 0x158) = NULL;
-                f_ResetTombaControlState(arg0);
-                S8_AT(arg0, 5) = 0;
-                S8_AT(arg0, 6) = 0;
-                S8_AT(arg0, 7) = 0;
-                f_SetTombaAnimationIfChanged(arg0, 2, 4);
+                tomba->supportKind = 0;
+                AS_VOIDP(tomba->supportTarget) = NULL;
+                f_ResetTombaControlState(tomba);
+                tomba->subState = 0;
+                tomba->step = 0;
+                tomba->subStep = 0;
+                f_SetTombaAnimationIfChanged(tomba, 2, 4);
             }
             /* Duplicate return node #10. Try simplifying control flow for better match */
             return 0;
@@ -847,46 +848,46 @@ void f_UpdateA00TombaClingOrientation1(u8 *a, u8 *b, s32 f) {
 }
 
 /* f_UpdateA00TombaSimpleActorCling, inlined */
-static inline void inl_8010C9F8(u8 *a, u8 *b, s32 f) {
+static inline void inl_8010C9F8(Tomba *tomba, u8 *b, s32 f) {
     s16 ang;
 
-    a[0x160] = 0;
+    tomba->unk160 = 0;
     if (f == 0) {
-        f_SetTombaAnimationIfChanged(a, 0x29, 4);
+        f_SetTombaAnimationIfChanged(tomba, 0x29, 4);
     }
-    a[7] = 0;
-    f_AdvanceActorSkeletalAnimation(a);
-    ang = S16_AT(a, 0x56) + 0x800;
-    S16_AT(a, 0x2E) = S16_AT(b, 0x2E) + ((rcos(ang) * S16_AT(a, 0x152)) >> 12);
-    S16_AT(a, 0x36) = S16_AT(b, 0x36) - ((rsin(ang) * S16_AT(a, 0x152)) >> 12);
-    S16_AT(a, 0x32) = S16_AT(b, 0x32) + S16_AT(a, 0x156);
+    tomba->subStep = 0;
+    f_AdvanceActorSkeletalAnimation(tomba);
+    ang = tomba->rotY + 0x800;
+    tomba->x = S16_AT(b, 0x2E) + ((rcos(ang) * tomba->supportDistance) >> 12);
+    tomba->z = S16_AT(b, 0x36) - ((rsin(ang) * tomba->supportDistance) >> 12);
+    tomba->y = S16_AT(b, 0x32) + tomba->supportOffsetY;
     if (b[0x5E] == 2) {
-        S32_AT(a, 0x158) = 0;
-        a[0x164] = 0;
-        S16_AT(a, 0x40) = 8;
-        f_DetachTombaFromSupport(a, 0);
+        AS_S32(tomba->supportTarget) = 0;
+        tomba->supportKind = 0;
+        tomba->timer = 8;
+        f_DetachTombaFromSupport(tomba, 0);
     }
 }
 /* Area-0 cling dispatcher selected by the resident player support-state router. Category-4 collision subtypes
  * 0/1 select the two orientation state machines; category-5 subtype 2 uses the simple actor-relative cling
  * path. */
-void f_UpdateA00TombaClingAttachment(u8 *a, s32 f) {
-    u8 *b = PTR_AT(a, 0x158);
+void f_UpdateA00TombaClingAttachment(Tomba *tomba, s32 f) {
+    u8 *b = tomba->supportTarget;
 
     switch (b[0xC]) {
     case 4:
         switch (b[2]) {
         case 0:
-            f_UpdateA00TombaClingOrientation1(a, b, f);
+            f_UpdateA00TombaClingOrientation1(tomba, b, f);
             break;
         case 1:
-            f_UpdateA00TombaClingOrientation0(a, b, f);
+            f_UpdateA00TombaClingOrientation0(tomba, b, f);
             break;
         }
         break;
     case 5:
         if (b[2] == 2) {
-            inl_8010C9F8(a, b, f);
+            inl_8010C9F8(tomba, b, f);
         }
         break;
     }
@@ -897,14 +898,14 @@ extern s16 g_GroundHeight_s16;
 /* Classifies A00 Tomba surface contact from the terrain/material nibble at Tomba+0x6A and emits the
  * corresponding dust, splash, or hard-landing effect at the helper actor position. Returns effect state 0
  * through 4. */
-s32 f_ClassifyA00TombaSurfaceContactEffect(u8 *a, u8 *b) {
+s32 f_ClassifyA00TombaSurfaceContactEffect(Actor *actor, u8 *b) {
     s16 v[8];
 
     switch ((U16_AT(b, 0x6A) >> 8) & 0xF) {
     case 1:
-        v[1] = U16_AT(a, 0x2E);
+        v[1] = actor->x;
         v[3] = g_WaterHeight_u16;
-        v[5] = U16_AT(a, 0x36);
+        v[5] = actor->z;
         if (b[0x145] != 0) {
             f_SpawnTransientEffectAtFixedPosition(0x10D, v, -0xA);
             v[3] += 0x50;
@@ -915,20 +916,20 @@ s32 f_ClassifyA00TombaSurfaceContactEffect(u8 *a, u8 *b) {
         f_SpawnTransientEffectAtFixedPosition(8, v, -0x50);
         return 1;
     case 2:
-        if (f_QueryActorTerrainSurface(a, S16_AT(a, 0x32)) == 0) {
+        if (f_QueryActorTerrainSurface(actor, actor->y) == 0) {
             return 0;
         }
         if (S16_AT(b, 0x32) + S16_AT(b, 0x84) - g_GroundHeight_s16 < 0x15) {
             return 4;
         }
-        v[1] = U16_AT(a, 0x2E);
+        v[1] = actor->x;
         v[3] = g_GroundHeight_s16;
-        v[5] = U16_AT(a, 0x36);
+        v[5] = actor->z;
         f_SpawnTransientEffectAtFixedPosition(0x10D, v, -0xA);
         if ((s16)abs(S16_AT(b, 0x44)) > 0x1000) {
-            v[1] = U16_AT(a, 0x2E);
+            v[1] = actor->x;
             v[3] = g_GroundHeight_s16;
-            v[5] = U16_AT(a, 0x36);
+            v[5] = actor->z;
             f_SpawnTransientEffectAtFixedPosition(8, v, -0x50);
         }
         return 3;
@@ -1008,33 +1009,33 @@ void func_8010C740(void) {
     f_TerminateCurrentCooperativeWorker();
 }
 
-void func_8010C780(u8 *a) {
+void func_8010C780(Tomba *tomba) {
     s32 k;
 
     if (g_ButtonsHeld & 0x10) {
         k = 0;
-        f_SetTombaAnimationIfChanged(a, 0x41, 0);
-        f_AdvanceActorSkeletalAnimation(a);
+        f_SetTombaAnimationIfChanged(tomba, 0x41, 0);
+        f_AdvanceActorSkeletalAnimation(tomba);
     } else if (g_ButtonsHeld & 0x40) {
         k = 1;
-        f_SetTombaAnimationIfChanged(a, 0x43, 0);
-        f_AdvanceActorSkeletalAnimation(a);
+        f_SetTombaAnimationIfChanged(tomba, 0x43, 0);
+        f_AdvanceActorSkeletalAnimation(tomba);
     } else {
         k = 2;
     }
-    if (f_MoveTombaAlongA00RotatingSupport(a, k) != 0 && f_IsJumpButtonPressed() != 0) {
-        a[5] = 4;
-        a[6] = 2;
-        S16_AT(a, 0x44) = 0;
-        a[0x164] = 0;
-        S32_AT(a, 0x158) = 0;
-        a[7] = 0;
-        S16_AT(a, 0x58) = 0;
-        S16_AT(a, 0x40) = 8;
+    if (f_MoveTombaAlongA00RotatingSupport(tomba, k) != 0 && f_IsJumpButtonPressed() != 0) {
+        tomba->subState = 4;
+        tomba->step = 2;
+        tomba->speed = 0;
+        tomba->supportKind = 0;
+        AS_S32(tomba->supportTarget) = 0;
+        tomba->subStep = 0;
+        tomba->rotZ = 0;
+        tomba->timer = 8;
         f_PlaySoundEffect(0x1D, 0, 0);
-        f_ReadTombaDirectionalInput(a, 0);
-        a[0x149] = (a[0x14A] & 1) + 2;
-        f_SetTombaAnimationIfChanged(a, 0x14, 0);
+        f_ReadTombaDirectionalInput(tomba, 0);
+        tomba->moveSide = (tomba->directionInput & 1) + 2;
+        f_SetTombaAnimationIfChanged(tomba, 0x14, 0);
     }
 }
 
@@ -1046,65 +1047,65 @@ void f_HandleA00TombaSwimmingState(void) {
 
 /* Area-0 airborne-state helper that performs movement setup, updates water-surface motion, then resolves the
  * common terrain and position bookkeeping. Resident jump/fall handlers call it while crossing the waterline. */
-void f_UpdateA00TombaAirborneWaterMotion(void *a, void *b)
+void f_UpdateA00TombaAirborneWaterMotion(Tomba *tomba, void *b)
 {
-    f_AdvanceTombaAlongMovementVector(a, 1);
-    f_UpdateA00TombaWaterSurfaceMotion(a, b);
-    f_UpdateTombaMovementOrientation(a);
+    f_AdvanceTombaAlongMovementVector(tomba, 1);
+    f_UpdateA00TombaWaterSurfaceMotion(tomba, b);
+    f_UpdateTombaMovementOrientation(tomba);
 }
 
 extern u16 g_JumpButton;
 extern u16 g_GroundPitch;
 /* Maintains Tomba on a rotated area-0 support, including actor contact ownership, transform update, collision
  * recovery, and detach input reporting. */
-s32 f_UpdateA00TombaRotatedSupportAttachment(u8 *a, u8 *b) {
+s32 f_UpdateA00TombaRotatedSupportAttachment(Tomba *tomba, u8 *b) {
     b[0x29] = 1;
-    S16_AT(b, 0x60) = -S16_AT(a, 0x152);
-    f_UpdateTombaSupportSwingMotion(a, 1);
-    f_AdvanceActorSkeletalAnimation(a);
-    if (a[0x169] == 0 && (g_ButtonsHeld & (g_JumpButton | 0x50))) {
-        S16_AT(a, 0x58) = 0;
-        f_UpdateTombaOnA00RotatedSupport(a, b);
+    S16_AT(b, 0x60) = -tomba->supportDistance;
+    f_UpdateTombaSupportSwingMotion(tomba, 1);
+    f_AdvanceActorSkeletalAnimation(tomba);
+    if (tomba->supportInput == 0 && (g_ButtonsHeld & (g_JumpButton | 0x50))) {
+        tomba->rotZ = 0;
+        f_UpdateTombaOnA00RotatedSupport(tomba, b);
         return g_ButtonsHeld;
     }
-    f_UpdateTombaOnA00RotatedSupport(a, b);
-    if (f_ClassifyActorTerrainAlongFacing(a, 0, S16_AT(a, 0x62)) != 0) {
-        a[0x29] = 1;
-        S16_AT(a, 0x6A) = g_GroundFlags;
-        f_ApplyTerrainProfileOrientationToActor(a);
-        S16_AT(a, 0x142) = g_GroundPitch;
+    f_UpdateTombaOnA00RotatedSupport(tomba, b);
+    if (f_ClassifyActorTerrainAlongFacing(tomba, 0, tomba->bodyHeight) != 0) {
+        tomba->onGround = 1;
+        tomba->groundFlags = g_GroundFlags;
+        f_ApplyTerrainProfileOrientationToActor(tomba);
+        tomba->targetYaw = g_GroundPitch;
         b[0x29] = 0;
-        a[0x164] = 0;
-        S32_AT(a, 0x158) = 0;
-        f_ResetTombaControlState(a);
-        a[5] = 0;
-        a[6] = 0;
-        a[7] = 0;
-        f_SetTombaAnimationIfChanged(a, 2, 4);
+        tomba->supportKind = 0;
+        AS_S32(tomba->supportTarget) = 0;
+        f_ResetTombaControlState(tomba);
+        tomba->subState = 0;
+        tomba->step = 0;
+        tomba->subStep = 0;
+        f_SetTombaAnimationIfChanged(tomba, 2, 4);
     }
     return 0;
 }
 
 /* Simple actor-relative cling path for area-0 category-5 subtype 2. It installs idle animation 0x29 on entry,
  * follows the actor, and detaches when support state +0x5E reaches 2. */
-void f_UpdateA00TombaSimpleActorCling(u8 *a, u8 *b, s32 f) {
+void f_UpdateA00TombaSimpleActorCling(Tomba *tomba, u8 *b, s32 f) {
     s16 ang;
 
-    a[0x160] = 0;
+    tomba->unk160 = 0;
     if (f == 0) {
-        f_SetTombaAnimationIfChanged(a, 0x29, 4);
+        f_SetTombaAnimationIfChanged(tomba, 0x29, 4);
     }
-    a[7] = 0;
-    f_AdvanceActorSkeletalAnimation(a);
-    ang = S16_AT(a, 0x56) + 0x800;
-    S16_AT(a, 0x2E) = S16_AT(b, 0x2E) + ((rcos(ang) * S16_AT(a, 0x152)) >> 12);
-    S16_AT(a, 0x36) = S16_AT(b, 0x36) - ((rsin(ang) * S16_AT(a, 0x152)) >> 12);
-    S16_AT(a, 0x32) = S16_AT(b, 0x32) + S16_AT(a, 0x156);
+    tomba->subStep = 0;
+    f_AdvanceActorSkeletalAnimation(tomba);
+    ang = tomba->rotY + 0x800;
+    tomba->x = S16_AT(b, 0x2E) + ((rcos(ang) * tomba->supportDistance) >> 12);
+    tomba->z = S16_AT(b, 0x36) - ((rsin(ang) * tomba->supportDistance) >> 12);
+    tomba->y = S16_AT(b, 0x32) + tomba->supportOffsetY;
     if (b[0x5E] == 2) {
-        S32_AT(a, 0x158) = 0;
-        a[0x164] = 0;
-        S16_AT(a, 0x40) = 8;
-        f_DetachTombaFromSupport(a, 0);
+        AS_S32(tomba->supportTarget) = 0;
+        tomba->supportKind = 0;
+        tomba->timer = 8;
+        f_DetachTombaFromSupport(tomba, 0);
     }
 }
 
@@ -1140,46 +1141,46 @@ void f_InitializeA00InteriorState(void)
 {
     u8 *g = g_SceneState_u8Array;
     u8 *e;
-    u8 *t;
+    Tomba *tomba;
 
     g[0xE] = 1;
     e = g_CameraState_u8Array;
     e[0x64] = 0x80;
     D_1F800184 = 0;
-    t = g_Tomba;
+    tomba = g_Tomba;
     switch (g[0xF]) {
     case 0:
     default:
-        t[0x16B] = 8;
-        D_1F800210 = F140(t);
+        tomba->forcedOrientation = 8;
+        D_1F800210 = F140((u8 *)tomba);
         break;
     case 1:
-        t[0x16B] = 8;
+        tomba->forcedOrientation = 8;
         D_1F80019C = 3;
-        D_1F800210 = F140(t);
+        D_1F800210 = F140((u8 *)tomba);
         f_StartCooperativeWorker(func_8010DA70, 0x1A, 0, 3);
         D_1F80019C = 0;
         break;
     case 2:
         S16_AT(e, 6) = 0;
-        t[0x2A] = 0x26;
+        tomba->zone = 0x26;
         if (g_EventWinsWindmill != 0xFF) {
-            t[0x16B] = 8;
-            D_1F800210 = F140(t);
+            tomba->forcedOrientation = 8;
+            D_1F800210 = F140((u8 *)tomba);
         } else {
-            t[0x147] = 0;
+            tomba->facing = 0;
             g[0x17] = 0;
-            F140(t) = (F140(t) + 0x800) & 0xFFF;
-            D_1F800210 = F140(t);
+            F140((u8 *)tomba) = (F140((u8 *)tomba) + 0x800) & 0xFFF;
+            D_1F800210 = F140((u8 *)tomba);
         }
         D_1F80019C = 3;
         f_StartCooperativeWorker(func_8010DA70, 0x1C, 0, 3);
         D_1F80019C = 0;
         break;
     }
-    f_ResetTombaControlState(t);
-    t[5] = 0x24;
-    t[6] = 0;
+    f_ResetTombaControlState(tomba);
+    tomba->subState = 0x24;
+    tomba->step = 0;
     f_PlayAreaBackgroundTrack(g_GameState_u8Array_2[0]);
 }
 
@@ -1680,17 +1681,17 @@ void func_8010DA70(void) {
 /* Clears weaponless-interior and seesaw state on exit, restores the outside camera/player configuration, and
  * applies the Windmill-specific return position for interior 2. */
 void f_ClearA00InteriorState(void) {
-    u8 *t = g_Tomba;
+    Tomba *tomba = g_Tomba;
     u8 *g = g_SceneState_u8Array;
     u8 *e = g_CameraState_u8Array;
     s16 *v;
 
-    t[0x16B] = 0;
+    tomba->forcedOrientation = 0;
     g[0xE] = 0;
     e[0x64] = 0;
     D_1F800184 = 0;
     if (g[0xF] == 2) {
-        t[0x2A] = 0x1F;
+        tomba->zone = 0x1F;
         v = g_Camera;
         S16_AT(e, 0xA) = 0x4F00;
         S16_AT(e, 0x12) = 0x1AEE;
@@ -1698,12 +1699,12 @@ void f_ClearA00InteriorState(void) {
         v[1] = 0x5716;
         v[7] = 0x4F00;
         v[5] = 0x1BE1;
-        t[0x147] = 0;
+        tomba->facing = 0;
         g[0x17] = 0;
     }
-    f_ResetTombaControlState(t);
-    t[5] = 0x24;
-    t[6] = 0;
+    f_ResetTombaControlState(tomba);
+    tomba->subState = 0x24;
+    tomba->step = 0;
 }
 
 extern u8 D_80146EEC[];
@@ -1772,24 +1773,24 @@ extern u8 g_ScriptedInteractionMode;
 extern s32 g_ContactAngle;
 /* Handles Tomba contact with A00 actor type 0x65. Normal contact sets the actor hit flag and global
  * interaction state; alternate Tomba state repositions against the actor and records a facing contact class. */
-void f_ResolveTombaType65ActorContact(u8 *a, u8 *b) {
+void f_ResolveTombaType65ActorContact(Tomba *tomba, Actor *actor) {
     s32 t, u;
 
     if (g_ScriptedInteractionMode != 0 || g_SceneState[5] != 0) {
         return;
     }
-    if (S16_AT(a, 0x17E) & 0x8200) {
-        if (f_TestActorCylinderOverlapWithRadius(a, b, 0x20) != 0) {
-            if (!(a[0] & 4)) {
-                t = (rcos(g_ContactAngle + 0x800) * (S16_AT(a, 0x80) + 0x20)) >> 12;
-                u = rsin(g_ContactAngle + 0x800) * (S16_AT(a, 0x80) + 0x20);
-                S16_AT(a, 0x2E) = S16_AT(b, 0x2E) + t;
-                S16_AT(a, 0x36) = S16_AT(b, 0x36) - (u >> 12);
+    if (AS_S16(tomba->appearanceFlags) & 0x8200) {
+        if (f_TestActorCylinderOverlapWithRadius(tomba, actor, 0x20) != 0) {
+            if (!(tomba->flags & 4)) {
+                t = (rcos(g_ContactAngle + 0x800) * (tomba->radius + 0x20)) >> 12;
+                u = rsin(g_ContactAngle + 0x800) * (tomba->radius + 0x20);
+                tomba->x = actor->x + t;
+                tomba->z = actor->z - (u >> 12);
             }
-            S8_AT(a, 0x5F) = f_TestWrappedAngleSide((s16)(*(u16 *)&g_ContactAngle + 0x800), S16_AT(a, 0x140), 1) + 2;
+            tomba->contactSide = f_TestWrappedAngleSide((s16)(*(u16 *)&g_ContactAngle + 0x800), tomba->planeYaw, 1) + 2;
         }
-    } else if (f_TestActorCylinderOverlap(a, b) != 0) {
-        b[0x29] = 1;
+    } else if (f_TestActorCylinderOverlap(tomba, actor) != 0) {
+        actor->onGround = 1;
         g_ScriptedInteractionMode = 2;
         g_SceneState[0x39] = 1;
     }
@@ -1798,8 +1799,8 @@ void f_ResolveTombaType65ActorContact(u8 *a, u8 *b) {
 extern u8 g_ActorLoopCount;
 /* Handles an active collider against actor type 0x65. It tests the expanded contact volume, optionally snaps
  * the collider to the actor according to collider orientation, applies impact, and stops the candidate scan. */
-void f_ResolveActiveColliderType65Contact(u8 *a, u8 *b) {
-    u8 *q = a + 0x60;
+void f_ResolveActiveColliderType65Contact(Actor *actor, Actor *other) {
+    u8 *q = (u8 *)&actor->unk60;
     u32 k;
     s32 s;
     s32 c;
@@ -1810,31 +1811,31 @@ void f_ResolveActiveColliderType65Contact(u8 *a, u8 *b) {
     if (D_800BF80D != 0) {
         return;
     }
-    if (f_TestActorCylinderOverlapWithRadius(a, b, 0x50) == 0) {
+    if (f_TestActorCylinderOverlapWithRadius(actor, other, 0x50) == 0) {
         return;
     }
-    if (a[0x5F] == 0x10) {
-        if ((u16)(U16_AT(a, 0x84) + (U16_AT(a, 0x32) - (U16_AT(b, 0x32) + (U16_AT(b, 0x86) - U16_AT(b, 0x84))) + 20)) <= S16_AT(a, 0x86) + 40) {
-            k = a[0x46] >> 1;
+    if (actor->contactSide == 0x10) {
+        if ((u16)(actor->heightOffset + (actor->y - (other->y + (other->height - other->heightOffset)) + 20)) <= actor->height + 40) {
+            k = actor->animation >> 1;
             if ((s32)k >= 0) {
                 if ((s32)k < 2) {
-                    s = (rcos(S16_AT(q, 8) + 0x800) * (S16_AT(a, 0x80) + 0x20)) >> 12;
-                    c = rsin(S16_AT(q, 8) + 0x800) * (S16_AT(a, 0x80) + 0x20);
-                    S16_AT(a, 0x2E) = U16_AT(b, 0x2E) + s;
-                    S16_AT(a, 0x36) = U16_AT(b, 0x36) - (c >> 12);
-                    S16_AT(a, 0x32) = U16_AT(b, 0x32) + (U16_AT(b, 0x86) - U16_AT(b, 0x84));
+                    s = (rcos(S16_AT(q, 8) + 0x800) * (actor->radius + 0x20)) >> 12;
+                    c = rsin(S16_AT(q, 8) + 0x800) * (actor->radius + 0x20);
+                    actor->x = other->x + s;
+                    actor->z = other->z - (c >> 12);
+                    actor->y = other->y + (other->height - other->heightOffset);
                 } else if ((s32)k < 4) {
-                    S16_AT(a, 0x32) = U16_AT(b, 0x32) + (U16_AT(b, 0x86) - U16_AT(b, 0x84));
-                    S16_AT(a, 0x2E) = U16_AT(b, 0x2E);
-                    S16_AT(a, 0x36) = U16_AT(b, 0x36);
+                    actor->y = other->y + (other->height - other->heightOffset);
+                    actor->x = other->x;
+                    actor->z = other->z;
                 }
             }
-            f_ApplyActiveColliderImpactResponse(a, b, 0, 0x100);
+            f_ApplyActiveColliderImpactResponse(actor, other, 0, 0x100);
         } else {
-            f_ApplyActiveColliderImpactResponse(a, b, 0, 0);
+            f_ApplyActiveColliderImpactResponse(actor, other, 0, 0);
         }
         g_ActorLoopCount = 0;
-    } else if (!(f_ApplyActiveColliderImpactResponse(a, b, 0, 0) & 0x80)) {
+    } else if (!(f_ApplyActiveColliderImpactResponse(actor, other, 0, 0) & 0x80)) {
         g_ActorLoopCount = 0;
     }
 }
@@ -1848,12 +1849,12 @@ extern s32 ratan2();
 /* Classifies overlap between two vertical cylinders, accounting for the target's rotated center offset. It
  * stores contact angle and may snap the moving actor to the top surface. Returns -1 for no contact and
  * contact classes 0..3 otherwise. */
-s32 func_8010DFD8(u8 *a, u8 *b, s32 mode)
+s32 func_8010DFD8(Tomba *tomba, Actor *actor, s32 mode)
 {
-    s32 ox = (rcos(S16_AT(b, 0x56)) * S16_AT(b, 0x7C)) >> 12;
-    s32 oz = (rsin(S16_AT(b, 0x56)) * S16_AT(b, 0x7C)) >> 12;
-    s16 dx = U16_AT(a, 0x2E) - (ox += U16_AT(b, 0x2E));
-    s16 dz = U16_AT(a, 0x36) - (U16_AT(b, 0x36) - oz);
+    s32 ox = (rcos(actor->rotY) * actor->unk7C) >> 12;
+    s32 oz = (rsin(actor->rotY) * actor->unk7C) >> 12;
+    s16 dx = AS_U16(tomba->x) - (ox += AS_U16(actor->x));
+    s16 dz = AS_U16(tomba->z) - (AS_U16(actor->z) - oz);
     s32 d = SquareRoot0(dx * dx + dz * dz);
     s16 dy;
     s16 h;
@@ -1864,31 +1865,31 @@ s32 func_8010DFD8(u8 *a, u8 *b, s32 mode)
     s32 ang;
     s32 bt;
 
-    if ((u16)d > S16_AT(a, 0x80) + S16_AT(b, 0x80)) {
+    if ((u16)d > tomba->radius + actor->radius) {
         return -1;
     }
-    dy = U16_AT(a, 0x32) - (U16_AT(b, 0x32) + U16_AT(b, 0x7E));
-    h = U16_AT(b, 0x84) + U16_AT(a, 0x84);
-    if ((u16)(dy + h) > S16_AT(a, 0x86) + S16_AT(b, 0x86)) {
+    dy = AS_U16(tomba->y) - (AS_U16(actor->y) + AS_U16(actor->unk7E));
+    h = AS_U16(actor->heightOffset) + AS_U16(tomba->heightOffset);
+    if ((u16)(dy + h) > tomba->height + actor->height) {
         return -1;
     }
     ang = ratan2(-dz, dx);
-    e = U16_AT(a, 0x80) + U16_AT(b, 0x80) - d;
+    e = AS_U16(tomba->radius) + AS_U16(actor->radius) - d;
     y0 = dy;
     g_ContactAngle = ang;
     if (dy < 0) {
         dy = -dy;
     } else {
-        h = (U16_AT(b, 0x86) - U16_AT(b, 0x84)) + (U16_AT(a, 0x86) - U16_AT(a, 0x84));
+        h = (AS_U16(actor->height) - AS_U16(actor->heightOffset)) + (AS_U16(tomba->height) - AS_U16(tomba->heightOffset));
     }
     t = h - dy;
-    if (y0 < -((k = U16_AT(a, 0x84)) / 2)) {
+    if (y0 < -((k = AS_U16(tomba->heightOffset)) / 2)) {
         return e >= t;
     }
     if (e < t) {
         return 2;
     }
-    if (U16_AT(a, 0x17E) & 0x200) {
+    if (tomba->appearanceFlags & 0x200) {
         return 3;
     }
     if (D_1F800098 != 0) {
@@ -1897,30 +1898,30 @@ s32 func_8010DFD8(u8 *a, u8 *b, s32 mode)
     if (mode != 0) {
         return 3;
     }
-    bt = U16_AT(b, 0x86) - U16_AT(b, 0x84);
+    bt = AS_U16(actor->height) - AS_U16(actor->heightOffset);
     D_1F800253 = 4;
-    U16_AT(a, 0x32) = U16_AT(b, 0x32) + bt + (U16_AT(a, 0x86) - k);
-    if (a[0x145] == 1 && S16_AT(a, 0x4A) < 0) {
-        S16_AT(a, 0x4A) = 0;
+    tomba->y = AS_U16(actor->y) + bt + (AS_U16(tomba->height) - k);
+    if (tomba->airState == 1 && tomba->velY < 0) {
+        tomba->velY = 0;
     }
     return 3;
 }
 
-static inline s32 TestSpecialCylinderPart(u8 *a, u8 *c)
+static inline s32 TestSpecialCylinderPart(Tomba *tomba, u8 *c)
 {
     s16 dx, dz;
     u16 d;
     s16 dy, hh;
 
-    dx = U16_AT(a, 0x2E) - U16_AT(c, 0x2C);
-    dz = U16_AT(a, 0x36) - U16_AT(c, 0x34);
+    dx = tomba->x - U16_AT(c, 0x2C);
+    dz = tomba->z - U16_AT(c, 0x34);
     d = SquareRoot0(dx * dx + dz * dz);
-    if (S16_AT(a, 0x80) + 0x64 < d) {
+    if (tomba->radius + 0x64 < d) {
         return 0;
     }
-    dy = U16_AT(a, 0x32) - U16_AT(c, 0x30);
-    hh = U16_AT(a, 0x84) + 0x32;
-    if ((u16)(dy + hh) > S16_AT(a, 0x86) + 0x64) {
+    dy = tomba->y - U16_AT(c, 0x30);
+    hh = tomba->heightOffset + 0x32;
+    if ((u16)(dy + hh) > tomba->height + 0x64) {
         return 0;
     }
     g_ContactAngle = ratan2(-dz, dx);
@@ -1928,33 +1929,33 @@ static inline s32 TestSpecialCylinderPart(u8 *a, u8 *c)
 }
 /* Uses the shared cylinder classifier for a special actor contact, routes accepted classes through the engine
  * resolver, and falls back to an optional attached-part volume when the main cylinder does not overlap. */
-void f_ResolveTombaSpecialCylinderContact(u8 *a, u8 *b)
+void f_ResolveTombaSpecialCylinderContact(Tomba *tomba, Actor *actor)
 {
     s32 r;
 
-    r = func_8010DFD8(a, b, 1);
+    r = func_8010DFD8(tomba, actor, 1);
     if (r < 0) {
-        if (U16_AT(a, 0x17E) & 0x200) {
+        if (tomba->appearanceFlags & 0x200) {
             return;
         }
-        if (!(U16_AT(b, 0x62) & 8)) {
+        if (!(actor->unk62 & 8)) {
             return;
         }
-        if (TestSpecialCylinderPart(a, *(u8 **)(b + 0xFC))) {
-            a[0x2B] = g_ContactAngle >> 4;
-            f_TryApplyTombaActorDamage(a, b, 1, 0);
+        if (TestSpecialCylinderPart(tomba, actor->parts[15])) {
+            tomba->hitAngle = g_ContactAngle >> 4;
+            f_TryApplyTombaActorDamage(tomba, actor, 1, 0);
         }
     } else {
-        f_ResolveTombaActorImpactResponse(a, b, r, 1);
-        if (b[4] == 1 && b[3] == 0x81) {
+        f_ResolveTombaActorImpactResponse(tomba, actor, r, 1);
+        if (actor->state == 1 && actor->subtype == 0x81) {
             s32 t;
 
-            b[0] = 3;
+            actor->flags = 3;
             t = g_ContactAngle;
-            b[4] = 2;
-            b[5] = 0;
-            b[6] = 0;
-            b[0x2B] = (t + 0x800) >> 4;
+            actor->state = 2;
+            actor->subState = 0;
+            actor->step = 0;
+            actor->hitAngle = (t + 0x800) >> 4;
         }
     }
 }
@@ -1966,7 +1967,7 @@ extern s32 D_1F800080_s32;
 /* Handles Fishermen's Town terrain hazards and area-specific world bounds. It interprets collision material
  * bits, redirects Tomba into damage/fall states, clamps the Fishhook-side water bounds, performs special
  * contact near actor type 0x1C, and spawns waterline effects. */
-void f_HandleFishermensTownTombaHazardsAndBounds(u8 *a)
+void f_HandleFishermensTownTombaHazardsAndBounds(Tomba *tomba)
 {
     s16 v[8];
     s8 *g = (s8 *)g_SceneState_u8Array;
@@ -1982,177 +1983,177 @@ void f_HandleFishermensTownTombaHazardsAndBounds(u8 *a)
     if (g[5] != 0) {
         return;
     }
-    hi = U16_AT(a, 0x6A) & 0xF00;
-    kind = (S16_AT(a, 0x6A) >> 12) & 7;
-    if (S16_AT(a, 0x6A) & 0x8000) {
+    hi = AS_U16(tomba->groundFlags) & 0xF00;
+    kind = (tomba->groundFlags >> 12) & 7;
+    if (tomba->groundFlags & 0x8000) {
         s16 h2 = hi;
         g[0x16] = 0;
         if (h2 != 0x100 && h2 != 0x200) {
             return;
         }
-        if (a[4] >= 2) {
+        if (tomba->state >= 2) {
             return;
         }
-        if (U16_AT(a, 0x17E) & 0x100) {
-            if (a[0x181] != 0) {
+        if (tomba->appearanceFlags & 0x100) {
+            if (tomba->swimming != 0) {
                 return;
             }
-            if (a[0x146] == 4 && g_TombaSupportTransitionClass != 0) {
+            if (tomba->supportState == 4 && g_TombaSupportTransitionClass != 0) {
                 return;
             }
-            S16_AT(a, 0x6A) = 0;
-            if (a[5] == 6) {
-                a[5] = 0x32;
-                a[0x149] = (a[0x149] & 1) | 2;
+            tomba->groundFlags = 0;
+            if (tomba->subState == 6) {
+                tomba->subState = 0x32;
+                tomba->moveSide = (tomba->moveSide & 1) | 2;
             } else {
-                a[5] = 0x1D;
-                a[6] = 0;
+                tomba->subState = 0x1D;
+                tomba->step = 0;
             }
-            a[4] = 1;
-            a[7] = 0;
-            if (a[0x144] == 1) {
-                a[0x144] = 0;
+            tomba->state = 1;
+            tomba->subStep = 0;
+            if (tomba->unk144 == 1) {
+                tomba->unk144 = 0;
             }
             return;
         }
         k2 = kind;
-        a[4] = 2;
-        S16_AT(a, 0x6A) = 0;
-        a[6] = 0;
-        a[7] = 0;
+        tomba->state = 2;
+        tomba->groundFlags = 0;
+        tomba->step = 0;
+        tomba->subStep = 0;
         switch (k2) {
         case 2:
         case 3:
-            a[0] = 5;
-            a[0x147] = 0;
-            a[5] = 3;
-            if (a[0x2A] == 0x1D || a[0x2A] == 0x1F) {
+            tomba->flags = 5;
+            tomba->facing = 0;
+            tomba->subState = 3;
+            if (tomba->zone == 0x1D || tomba->zone == 0x1F) {
                 k = 3;
-                if (a[0x2A] == 0x1D) {
+                if (tomba->zone == 0x1D) {
                     k = 0;
                 }
-                S16_AT(a, 0x7A) = D_80146EF8[k];
-                S16_AT(a, 0x7C) = D_80146EF8[k + 1];
-                S16_AT(a, 0x7E) = D_80146EF8[k + 2];
+                S16_AT(tomba, 0x7A) = D_80146EF8[k];
+                S16_AT(tomba, 0x7C) = D_80146EF8[k + 1];
+                tomba->unk7E = D_80146EF8[k + 2];
             } else {
                 p = g_StartingBeachWarpCoordinates;
-                S16_AT(a, 0x7A) = U16_AT(p, 0x10);
-                S16_AT(a, 0x7C) = U16_AT(p, 0x12);
-                S16_AT(a, 0x7E) = U16_AT(p, 0x14);
-                a[0x2A] = p[0x16];
+                S16_AT(tomba, 0x7A) = U16_AT(p, 0x10);
+                S16_AT(tomba, 0x7C) = U16_AT(p, 0x12);
+                tomba->unk7E = U16_AT(p, 0x14);
+                tomba->zone = p[0x16];
             }
             break;
         case 4:
         case 5:
-            a[0] = 3;
-            a[5] = 4;
+            tomba->flags = 3;
+            tomba->subState = 4;
             break;
         }
         return;
     }
-    if (a[0x2A] == 0x1C) {
-        dx = U16_AT(a, 0x2E) - 0x3CC0;
-        dz = U16_AT(a, 0x36) - 0x2CB2;
-        if ((u16)SquareRoot0(dx * dx + dz * dz) > S16_AT(a, 0x80) + 0x28) {
+    if (tomba->zone == 0x1C) {
+        dx = AS_U16(tomba->x) - 0x3CC0;
+        dz = AS_U16(tomba->z) - 0x2CB2;
+        if ((u16)SquareRoot0(dx * dx + dz * dz) > tomba->radius + 0x28) {
             return;
         }
-        y = U16_AT(a, 0x32) + 0xBE6;
-        if ((u16)(U16_AT(a, 0x84) + y) > S16_AT(a, 0x86) + 0xA0) {
+        y = AS_U16(tomba->y) + 0xBE6;
+        if ((u16)(AS_U16(tomba->heightOffset) + y) > tomba->height + 0xA0) {
             return;
         }
-        if (S16_AT(a, 0x4A) >= 0) {
+        if (tomba->velY >= 0) {
             return;
         }
         t = ratan2(-dz, dx);
         D_1F800080_s32 = t;
-        a[0x2B] = t >> 4;
-        if (f_CanTombaTakeDamage(a) != 0) {
-            f_ApplyTombaEnvironmentalDamage(a, 1);
+        tomba->hitAngle = t >> 4;
+        if (f_CanTombaTakeDamage(tomba) != 0) {
+            f_ApplyTombaEnvironmentalDamage(tomba, 1);
         }
         return;
     }
     if (D_800BF9DF != 0) {
         return;
     }
-    if (a[4] >= 2) {
+    if (tomba->state >= 2) {
         return;
     }
-    if (a[0x181] != 0) {
+    if (tomba->swimming != 0) {
         return;
     }
-    if (a[0x145] & 1) {
+    if (tomba->airState & 1) {
         return;
     }
-    if (a[0x2A] == 0x1D) {
-        if (S16_AT(a, 0x32) < -0x7E3) {
+    if (tomba->zone == 0x1D) {
+        if (tomba->y < -0x7E3) {
             return;
         }
-        S16_AT(a, 0x32) = -0x7E4;
-        if (S16_AT(a, 0x2E) < 0x413C) {
-            S16_AT(a, 0x2E) = 0x41A0;
+        tomba->y = -0x7E4;
+        if (tomba->x < 0x413C) {
+            tomba->x = 0x41A0;
         }
         g[0x16] = 0;
-        if (U16_AT(a, 0x17E) & 0x100) {
-            S16_AT(a, 0x6A) = 0;
-            if (a[5] == 6) {
-                a[5] = 0x32;
-                a[7] = 0;
-                a[0x149] = (a[0x149] & 1) | 2;
+        if (tomba->appearanceFlags & 0x100) {
+            tomba->groundFlags = 0;
+            if (tomba->subState == 6) {
+                tomba->subState = 0x32;
+                tomba->subStep = 0;
+                tomba->moveSide = (tomba->moveSide & 1) | 2;
             } else {
-                a[5] = 0x1D;
-                a[6] = 0;
-                a[7] = 0;
+                tomba->subState = 0x1D;
+                tomba->step = 0;
+                tomba->subStep = 0;
             }
-            g_WaterHeight_u16 = U16_AT(a, 0x32);
+            g_WaterHeight_u16 = AS_U16(tomba->y);
         } else {
-            a[0] = 7;
-            a[4] = 2;
-            a[5] = 3;
-            S16_AT(a, 0x7A) = 0x4097;
-            S16_AT(a, 0x7C) = -0xA42;
-            a[0x147] = 0;
-            S16_AT(a, 0x7E) = 0x2BC0;
-            a[6] = 0;
-            a[7] = 0;
+            tomba->flags = 7;
+            tomba->state = 2;
+            tomba->subState = 3;
+            S16_AT(tomba, 0x7A) = 0x4097;
+            S16_AT(tomba, 0x7C) = -0xA42;
+            tomba->facing = 0;
+            tomba->unk7E = 0x2BC0;
+            tomba->step = 0;
+            tomba->subStep = 0;
         }
-    } else if (a[0x2A] == 0x1F) {
-        if (S16_AT(a, 0x32) < -0x7E3) {
+    } else if (tomba->zone == 0x1F) {
+        if (tomba->y < -0x7E3) {
             return;
         }
-        S16_AT(a, 0x32) = -0x7E4;
-        if (S16_AT(a, 0x36) >= 0x2803) {
-            S16_AT(a, 0x36) = 0x2802;
+        tomba->y = -0x7E4;
+        if (tomba->z >= 0x2803) {
+            tomba->z = 0x2802;
         }
         g[0x16] = 0;
-        if (U16_AT(a, 0x17E) & 0x100) {
-            S16_AT(a, 0x6A) = 0;
-            if (a[5] == 6) {
-                a[5] = 0x32;
-                a[7] = 0;
-                a[0x149] = (a[0x149] & 1) | 2;
+        if (tomba->appearanceFlags & 0x100) {
+            tomba->groundFlags = 0;
+            if (tomba->subState == 6) {
+                tomba->subState = 0x32;
+                tomba->subStep = 0;
+                tomba->moveSide = (tomba->moveSide & 1) | 2;
             } else {
-                a[5] = 0x1D;
-                a[6] = 0;
-                a[7] = 0;
+                tomba->subState = 0x1D;
+                tomba->step = 0;
+                tomba->subStep = 0;
             }
-            g_WaterHeight_u16 = U16_AT(a, 0x32);
+            g_WaterHeight_u16 = AS_U16(tomba->y);
         } else {
-            a[0] = 7;
-            a[4] = 2;
-            a[5] = 3;
-            S16_AT(a, 0x7A) = 0x4F00;
-            S16_AT(a, 0x7C) = -0xA42;
-            a[0x147] = 0;
-            S16_AT(a, 0x7E) = 0x2923;
-            a[6] = 0;
-            a[7] = 0;
+            tomba->flags = 7;
+            tomba->state = 2;
+            tomba->subState = 3;
+            S16_AT(tomba, 0x7A) = 0x4F00;
+            S16_AT(tomba, 0x7C) = -0xA42;
+            tomba->facing = 0;
+            tomba->unk7E = 0x2923;
+            tomba->step = 0;
+            tomba->subStep = 0;
         }
     } else {
         return;
     }
-    v[1] = U16_AT(a, 0x2E);
-    v[3] = U16_AT(a, 0x32) + 0x82;
-    v[5] = U16_AT(a, 0x36);
+    v[1] = AS_U16(tomba->x);
+    v[3] = AS_U16(tomba->y) + 0x82;
+    v[5] = AS_U16(tomba->z);
     f_SpawnTransientEffectAtFixedPosition(0x107, v, -0xA);
     f_PlaySoundEffect(7, 0, 0);
 }
@@ -2162,10 +2163,10 @@ extern AreaState808_E g_SceneState_AreaState808_E;
 extern u8 g_GameplayPhase;
 extern u8 g_SeesawMovementAxis;
 /* func_80114CD0, inlined */
-static inline void inl_80114CD0(u8 *a) {
+static inline void inl_80114CD0(Tomba *tomba) {
     AreaState808_E *g = &g_SceneState_AreaState808_E;
 
-    if (g->unkE != 0 && g->unkF == 2 && S16_AT(a, 0x32) < -0xE74 && S16_AT(a, 0x36) < 0x1451) {
+    if (g->unkE != 0 && g->unkF == 2 && tomba->y < -0xE74 && tomba->z < 0x1451) {
         g_ScriptedInteractionMode = 2;
         g->unk7 = 2;
         g->unk31 = 1;
@@ -2174,7 +2175,7 @@ static inline void inl_80114CD0(u8 *a) {
     }
 }
 /* f_ClampA00TombaToInteriorFloor, inlined */
-static inline void inl_80114D48(u8 *a) {
+static inline void inl_80114D48(Tomba *tomba) {
     u8 *g = g_SceneState_u8Array;
     u16 lim = U16_AT(g, 0xA);
 
@@ -2183,14 +2184,14 @@ static inline void inl_80114D48(u8 *a) {
         if (g_SeesawMovementAxis != 8) {
             break;
         }
-        if (S16_AT(a, 0x36) < 0x1A05) {
-            S16_AT(a, 0x36) = 0x1A04;
+        if (tomba->z < 0x1A05) {
+            tomba->z = 0x1A04;
         }
     case 0:
     case 1:
-        if (!(a[0x145] & 1) && S16_AT(a, 0x32) >= (s16)lim - S16_AT(a, 0x62)) {
-            S16_AT(a, 0x32) = lim - U16_AT(a, 0x62);
-            f_ApplyTombaSupportedContactState(a);
+        if (!(tomba->airState & 1) && tomba->y >= (s16)lim - tomba->bodyHeight) {
+            tomba->y = lim - tomba->bodyHeight;
+            f_ApplyTombaSupportedContactState(tomba);
         }
         break;
     }
@@ -2198,16 +2199,16 @@ static inline void inl_80114D48(u8 *a) {
 /* Top-level area-0 Tomba boundary handler. Outside interiors it delegates to Fishermen's Town hazards; inside
  * it enforces the interior floor and Windmill movement bound, and it starts the Windmill interior exit warp
  * when Tomba crosses the exit region. */
-void f_EnforceA00TombaBoundsAndInteriorExit(u8 *a) {
+void f_EnforceA00TombaBoundsAndInteriorExit(Tomba *tomba) {
     if (g_SceneState_u8Array[0xE] != 0) {
-        inl_80114D48(a);
+        inl_80114D48(tomba);
     } else if (g_ScriptedInteractionMode == 0) {
-        f_HandleFishermensTownTombaHazardsAndBounds(a);
+        f_HandleFishermensTownTombaHazardsAndBounds(tomba);
     }
-    if (a[0x17B] == 0) {
+    if (tomba->forceUpdate == 0) {
         AreaState808_E *g = &g_SceneState_AreaState808_E;
         if ((s8)g->pad0[5] == 0 && g->unk31 == 0) {
-            inl_80114CD0(a);
+            inl_80114CD0(tomba);
         }
     }
 }
@@ -2215,61 +2216,61 @@ void f_EnforceA00TombaBoundsAndInteriorExit(u8 *a) {
 extern u8 D_800BF841;
 /* Handles Tomba contact with actor type 0x13. Depending on actor state it pushes Tomba out, applies the
  * type-specific impact response, or starts Tomba's hit sequence facing the contact. */
-void f_ResolveTombaType13ActorContact(u8 *a, u8 *b)
+void f_ResolveTombaType13ActorContact(Tomba *tomba, Actor *actor)
 {
     s32 r;
     s32 t, u;
 
-    if (U16_AT(a, 0x17E) & 0x200) {
+    if (tomba->appearanceFlags & 0x200) {
         return;
     }
     if (D_800BF841 != 0) {
         return;
     }
-    r = f_ClassifyTombaActorCylinderContact(a, b, 1);
+    r = f_ClassifyTombaActorCylinderContact(tomba, actor, 1);
     if (r < 0) {
         return;
     }
     g_ActorLoopCount = 0;
-    if (b[0] == 1) {
-        if (a[0x144] == 1 && r < 2) {
-            if (S16_AT(a, 0x17E) & 0x8000) {
-                f_ResolveTombaRadialContactAndSide(a, b);
+    if (actor->flags == 1) {
+        if (tomba->unk144 == 1 && r < 2) {
+            if (AS_S16(tomba->appearanceFlags) & 0x8000) {
+                f_ResolveTombaRadialContactAndSide(tomba, actor);
             } else {
-                f_StartActorImpactOrTombaRebound(b, -0x7FFE, 3, 0x20);
+                f_StartActorImpactOrTombaRebound(actor, -0x7FFE, 3, 0x20);
             }
         } else {
-            t = (rcos(g_ContactAngle) * (S16_AT(a, 0x80) + S16_AT(b, 0x80))) >> 12;
-            u = rsin(g_ContactAngle) * (S16_AT(a, 0x80) + S16_AT(b, 0x80));
-            U16_AT(a, 0x2E) = U16_AT(b, 0x2E) + t;
-            U16_AT(a, 0x36) = U16_AT(b, 0x36) - (u >> 12);
+            t = (rcos(g_ContactAngle) * (tomba->radius + actor->radius)) >> 12;
+            u = rsin(g_ContactAngle) * (tomba->radius + actor->radius);
+            tomba->x = AS_U16(actor->x) + t;
+            tomba->z = AS_U16(actor->z) - (u >> 12);
         }
     } else {
         if (g_ScriptedInteractionMode != 0) {
             return;
         }
-        if (a[0] & 6) {
+        if (tomba->flags & 6) {
             return;
         }
-        if (a[0x144] >= 2) {
+        if (tomba->unk144 >= 2) {
             return;
         }
-        if (f_TestWrappedAngleSide(S16_AT(a, 0x56), (s16)g_ContactAngle, 0) != 0) {
-            a[0x2B] = g_ContactAngle >> 4;
+        if (f_TestWrappedAngleSide(tomba->rotY, (s16)g_ContactAngle, 0) != 0) {
+            tomba->hitAngle = g_ContactAngle >> 4;
         } else {
-            a[0x2B] = (g_ContactAngle + 0x800) >> 4;
+            tomba->hitAngle = (g_ContactAngle + 0x800) >> 4;
         }
-        a[4] = 2;
-        a[5] = 2;
-        a[0] = 3;
-        a[6] = 0;
-        S16_AT(a, 0x172) = 0x78;
+        tomba->state = 2;
+        tomba->subState = 2;
+        tomba->flags = 3;
+        tomba->step = 0;
+        tomba->recoveryTimer = 0x78;
     }
 }
 
 /* Resolves Tomba against a cylinder centered on a rotated part offset. It separates side, underside, and top
  * contacts, pushes Tomba to the accepted boundary, and returns contact class 1, 2, or 3; 0 means no contact. */
-s32 f_ResolveTombaRotatedPartContact(u8 *a, u8 *b, u8 *c)
+s32 f_ResolveTombaRotatedPartContact(Tomba *tomba, Actor *actor, u8 *c)
 {
     s16 dx, dz, dy, oy, hh;
     u16 r;
@@ -2279,177 +2280,177 @@ s32 f_ResolveTombaRotatedPartContact(u8 *a, u8 *b, u8 *c)
     s32 sx, sz;
 
     rad = (rsin(S16_AT(c, 0xC)) * 110) >> 12;
-    sx = (rcos(S16_AT(b, 0x56)) * rad) >> 12;
-    sz = (rsin(S16_AT(b, 0x56)) * rad) >> 12;
+    sx = (rcos(actor->rotY) * rad) >> 12;
+    sz = (rsin(actor->rotY) * rad) >> 12;
     cx = U16_AT(c, 0x2C) - sx;
-    dx = U16_AT(a, 0x2E) - cx;
+    dx = AS_U16(tomba->x) - cx;
     cz = U16_AT(c, 0x34) + sz;
-    dz = U16_AT(a, 0x36) - cz;
+    dz = AS_U16(tomba->z) - cz;
     r = SquareRoot0(dx * dx + dz * dz);
-    if (r > S16_AT(a, 0x80) + S16_AT(b, 0x80)) {
+    if (r > tomba->radius + actor->radius) {
         return 0;
     }
     k = 0;
-    if (a[5] != 0xF) {
+    if (tomba->subState != 0xF) {
         k = 0x24;
-        if (S16_AT(a, 0x17E) >= 0) {
+        if (AS_S16(tomba->appearanceFlags) >= 0) {
             k = 0x48;
         }
     }
     {
     s32 t = U16_AT(c, 0x30) + ((rcos(S16_AT(c, 0xC)) * 110) >> 12);
-    dy = U16_AT(a, 0x32) - t;
+    dy = AS_U16(tomba->y) - t;
     {
-    u16 ah = U16_AT(a, 0x84);
-    u16 bh = U16_AT(b, 0x84);
+    u16 ah = AS_U16(tomba->heightOffset);
+    u16 bh = AS_U16(actor->heightOffset);
     hh = bh + (ah - k);
     {
     u16 q = dy + hh;
     cy = t;
-    if (q > S16_AT(a, 0x86) - k * 2 + S16_AT(b, 0x86)) {
+    if (q > tomba->height - k * 2 + actor->height) {
         return 0;
     }
     }
     if (dy < 0) {
         oy = -hh;
     } else {
-        oy = (U16_AT(b, 0x86) - bh) + (U16_AT(a, 0x86) - ah) - k;
+        oy = (AS_U16(actor->height) - bh) + (AS_U16(tomba->height) - ah) - k;
     }
     }
     }
     dz = ratan2(-dz, dx);
-    if ((s16)r > S16_AT(b, 0x80) + S16_AT(a, 0x80) - 0x14) {
-        if (f_TestWrappedAngleSide(dz, S16_AT(b, 0x56), 0) != 0) {
-            dx = (u32)(rcos(S16_AT(b, 0x56) + 0x800) * (S16_AT(a, 0x80) + S16_AT(b, 0x80))) >> 12;
-            dz = (u32)(rsin(S16_AT(b, 0x56) + 0x800) * (S16_AT(a, 0x80) + S16_AT(b, 0x80))) >> 12;
+    if ((s16)r > actor->radius + tomba->radius - 0x14) {
+        if (f_TestWrappedAngleSide(dz, actor->rotY, 0) != 0) {
+            dx = (u32)(rcos(actor->rotY + 0x800) * (tomba->radius + actor->radius)) >> 12;
+            dz = (u32)(rsin(actor->rotY + 0x800) * (tomba->radius + actor->radius)) >> 12;
         } else {
-            dx = (u32)(rcos(S16_AT(b, 0x56)) * (S16_AT(a, 0x80) + S16_AT(b, 0x80))) >> 12;
-            dz = (u32)(rsin(S16_AT(b, 0x56)) * (S16_AT(a, 0x80) + S16_AT(b, 0x80))) >> 12;
+            dx = (u32)(rcos(actor->rotY) * (tomba->radius + actor->radius)) >> 12;
+            dz = (u32)(rsin(actor->rotY) * (tomba->radius + actor->radius)) >> 12;
         }
-        U16_AT(a, 0x2E) = cx + dx;
-        U16_AT(a, 0x36) = cz - dz;
-        S16_AT(a, 0x44) = 0;
+        tomba->x = cx + dx;
+        tomba->z = cz - dz;
+        tomba->speed = 0;
         return 1;
     }
     if (oy <= 0) {
-        if (a[0x145] & 1) {
+        if (tomba->airState & 1) {
             return 0;
         }
-        f_ApplyTombaSupportedContactState(a);
-        if (a[0x78] == 0) {
-            if (f_TestWrappedAngleSide(dz, S16_AT(b, 0x56), 0) != 0) {
-                a[0x16A] = 3;
+        f_ApplyTombaSupportedContactState(tomba);
+        if (tomba->interaction == 0) {
+            if (f_TestWrappedAngleSide(dz, actor->rotY, 0) != 0) {
+                tomba->contactAction = 3;
             } else {
-                a[0x16A] = 2;
+                tomba->contactAction = 2;
             }
-            f_SelectTombaContactAnimation6AOr6C(a, 0, 0);
-            if (b[2] == 4) {
-                b[0x46] = 0x1E;
+            f_SelectTombaContactAnimation6AOr6C(tomba, 0, 0);
+            if (actor->variant == 4) {
+                actor->animation = 0x1E;
             }
-            if (a[5] != 0xF) {
+            if (tomba->subState != 0xF) {
                 k = 0x37;
-                if (S16_AT(a, 0x17E) >= 0) {
+                if (AS_S16(tomba->appearanceFlags) >= 0) {
                     k = 0x6E;
                 }
-                U16_AT(a, 0x32) = cy - (k + U16_AT(b, 0x84));
+                tomba->y = cy - (k + AS_U16(actor->heightOffset));
             } else {
-                U16_AT(a, 0x32) = cy + oy;
+                tomba->y = cy + oy;
             }
         } else {
-            U16_AT(a, 0x32) = cy + oy - k;
+            tomba->y = cy + oy - k;
         }
         return 2;
     }
-    U16_AT(a, 0x32) = cy + oy;
+    tomba->y = cy + oy;
     D_1F800253 = 4;
-    if (a[0x145] == 1 && S16_AT(a, 0x4A) < 0) {
-        S16_AT(a, 0x4A) = 0;
+    if (tomba->airState == 1 && tomba->velY < 0) {
+        tomba->velY = 0;
     }
     return 3;
 }
 
 /* Centered-part counterpart to the rotated contact solver. It resolves radial, underside, and top overlap and
  * returns contact class 1, 2, or 3; 0 means no contact. */
-s32 f_ResolveTombaCircularPartContact(u8 *a, u8 *b, u8 *c)
+s32 f_ResolveTombaCircularPartContact(Tomba *tomba, Actor *actor, u8 *c)
 {
     s16 dx, dz, dy, oy, hh;
     u16 r;
     s16 k;
 
-    dx = U16_AT(a, 0x2E) - U16_AT(c, 0x2C);
-    dz = U16_AT(a, 0x36) - U16_AT(c, 0x34);
+    dx = AS_U16(tomba->x) - U16_AT(c, 0x2C);
+    dz = AS_U16(tomba->z) - U16_AT(c, 0x34);
     r = SquareRoot0(dx * dx + dz * dz);
-    if (r > S16_AT(a, 0x80) + S16_AT(b, 0x80)) {
+    if (r > tomba->radius + actor->radius) {
         return 0;
     }
     k = 0;
-    if (a[5] != 0xF) {
+    if (tomba->subState != 0xF) {
         k = 0x24;
-        if (S16_AT(a, 0x17E) >= 0) {
+        if (AS_S16(tomba->appearanceFlags) >= 0) {
             k = 0x48;
         }
     }
-    dy = U16_AT(a, 0x32) - U16_AT(c, 0x30);
+    dy = AS_U16(tomba->y) - U16_AT(c, 0x30);
     {
-    u16 ah = U16_AT(a, 0x84);
-    u16 bh = U16_AT(b, 0x84);
+    u16 ah = AS_U16(tomba->heightOffset);
+    u16 bh = AS_U16(actor->heightOffset);
     hh = bh + (ah - k);
-    if ((u16)(dy + hh) > S16_AT(a, 0x86) - k * 2 + S16_AT(b, 0x86)) {
+    if ((u16)(dy + hh) > tomba->height - k * 2 + actor->height) {
         return 0;
     }
     if (dy < 0) {
         oy = -hh;
     } else {
-        oy = (U16_AT(b, 0x86) - bh) + (U16_AT(a, 0x86) - ah) - k;
+        oy = (AS_U16(actor->height) - bh) + (AS_U16(tomba->height) - ah) - k;
     }
     }
     dz = ratan2(-dz, dx);
-    if ((s16)r > S16_AT(b, 0x80) + S16_AT(a, 0x80) - 0x14) {
-        if (f_TestWrappedAngleSide(dz, S16_AT(b, 0x56), 0) != 0) {
-            dx = (u32)(rcos(S16_AT(b, 0x56) + 0x800) * (S16_AT(a, 0x80) + S16_AT(b, 0x80))) >> 12;
-            dz = (u32)(rsin(S16_AT(b, 0x56) + 0x800) * (S16_AT(a, 0x80) + S16_AT(b, 0x80))) >> 12;
+    if ((s16)r > actor->radius + tomba->radius - 0x14) {
+        if (f_TestWrappedAngleSide(dz, actor->rotY, 0) != 0) {
+            dx = (u32)(rcos(actor->rotY + 0x800) * (tomba->radius + actor->radius)) >> 12;
+            dz = (u32)(rsin(actor->rotY + 0x800) * (tomba->radius + actor->radius)) >> 12;
         } else {
-            dx = (u32)(rcos(S16_AT(b, 0x56)) * (S16_AT(a, 0x80) + S16_AT(b, 0x80))) >> 12;
-            dz = (u32)(rsin(S16_AT(b, 0x56)) * (S16_AT(a, 0x80) + S16_AT(b, 0x80))) >> 12;
+            dx = (u32)(rcos(actor->rotY) * (tomba->radius + actor->radius)) >> 12;
+            dz = (u32)(rsin(actor->rotY) * (tomba->radius + actor->radius)) >> 12;
         }
-        U16_AT(a, 0x2E) = U16_AT(c, 0x2C) + dx;
-        U16_AT(a, 0x36) = U16_AT(c, 0x34) - dz;
-        S16_AT(a, 0x44) = 0;
+        tomba->x = U16_AT(c, 0x2C) + dx;
+        tomba->z = U16_AT(c, 0x34) - dz;
+        tomba->speed = 0;
         return 1;
     }
     if (oy <= 0) {
-        if (a[0x145] & 1) {
+        if (tomba->airState & 1) {
             return 0;
         }
-        f_ApplyTombaSupportedContactState(a);
-        if (a[0x78] == 0) {
-            if (f_TestWrappedAngleSide(dz, S16_AT(b, 0x56), 0) != 0) {
-                a[0x16A] = 3;
+        f_ApplyTombaSupportedContactState(tomba);
+        if (tomba->interaction == 0) {
+            if (f_TestWrappedAngleSide(dz, actor->rotY, 0) != 0) {
+                tomba->contactAction = 3;
             } else {
-                a[0x16A] = 2;
+                tomba->contactAction = 2;
             }
-            f_SelectTombaContactAnimation6AOr6C(a, 0, 0);
-            if (a[5] != 0xF) {
+            f_SelectTombaContactAnimation6AOr6C(tomba, 0, 0);
+            if (tomba->subState != 0xF) {
                 k = 0x37;
-                if (S16_AT(a, 0x17E) >= 0) {
+                if (AS_S16(tomba->appearanceFlags) >= 0) {
                     k = 0x6E;
                 }
-                U16_AT(a, 0x32) = U16_AT(c, 0x30) - (k + U16_AT(b, 0x84));
+                tomba->y = U16_AT(c, 0x30) - (k + AS_U16(actor->heightOffset));
             } else {
-                U16_AT(a, 0x32) = U16_AT(c, 0x30) + oy;
+                tomba->y = U16_AT(c, 0x30) + oy;
             }
         } else {
-            U16_AT(a, 0x32) = U16_AT(c, 0x30) + oy - k;
+            tomba->y = U16_AT(c, 0x30) + oy - k;
         }
         return 2;
     }
     {
         u16 y = U16_AT(c, 0x30);
         D_1F800253 = 4;
-        U16_AT(a, 0x32) = y + oy;
+        tomba->y = y + oy;
     }
-    if (a[0x145] == 1 && S16_AT(a, 0x4A) < 0) {
-        S16_AT(a, 0x4A) = 0;
+    if (tomba->airState == 1 && tomba->velY < 0) {
+        tomba->velY = 0;
     }
     return 3;
 }
@@ -2474,23 +2475,23 @@ s32 f_ResolveTombaCircularPartContact(u8 *a, u8 *b, u8 *c)
     return 3;
 /* Resolves Tomba against an axis-aligned actor-part box. The final flag selects horizontal-first versus
  * vertical-first correction; returns side, underside, or top contact classes 1..3. */
-s32 f_ResolveTombaBoxPartContact(u8 *a, u8 *b, u8 *c, s32 flag)
+s32 f_ResolveTombaBoxPartContact(u8 *a, Actor *actor, u8 *c, s32 flag)
 {
     s16 dx, w, adx, lx, ox;
     s16 dy, ly, oy, k;
     s32 m;
 
     dx = U16_AT(a, 0x2E) - U16_AT(c, 0x2C);
-    w = U16_AT(b, 0x80) + U16_AT(a, 0x80);
+    w = actor->radius + U16_AT(a, 0x80);
     adx = dx;
-    if ((u16)(dx + w) > S16_AT(a, 0x82) + S16_AT(b, 0x82)) {
+    if ((u16)(dx + w) > S16_AT(a, 0x82) + actor->width) {
         return 0;
     }
     m = rsin(S16_AT(c, 0xC)) * dx;
-    oy = U16_AT(a, 0x84) + U16_AT(b, 0x84);
+    oy = U16_AT(a, 0x84) + actor->heightOffset;
     k = m >> 12;
     dy = U16_AT(a, 0x32) - (U16_AT(c, 0x30) + k);
-    if ((u16)(dy + oy) > S16_AT(a, 0x86) + S16_AT(b, 0x86)) {
+    if ((u16)(dy + oy) > S16_AT(a, 0x86) + actor->height) {
         return 0;
     }
     if (dx < 0) {
@@ -2498,7 +2499,7 @@ s32 f_ResolveTombaBoxPartContact(u8 *a, u8 *b, u8 *c, s32 flag)
         adx = -dx;
         ox = -w;
     } else {
-        lx = U16_AT(b, 0x82) - U16_AT(b, 0x80) + (U16_AT(a, 0x82) - U16_AT(a, 0x80));
+        lx = actor->width - actor->radius + (U16_AT(a, 0x82) - U16_AT(a, 0x80));
         ox = lx;
     }
     if (dy < 0) {
@@ -2506,7 +2507,7 @@ s32 f_ResolveTombaBoxPartContact(u8 *a, u8 *b, u8 *c, s32 flag)
         dy = -dy;
         oy = -oy;
     } else {
-        ly = U16_AT(b, 0x86) - U16_AT(b, 0x84) + (U16_AT(a, 0x86) - U16_AT(a, 0x84));
+        ly = actor->height - actor->heightOffset + (U16_AT(a, 0x86) - U16_AT(a, 0x84));
         oy = ly;
     }
     if (flag != 0) {
@@ -2524,7 +2525,7 @@ extern s32 D_1F800094;
 extern void f_ApplyTombaSupportedContactState();
 /* Projects Tomba onto an oriented wall/platform rectangle, resolves the nearest face, sets ground normal and
  * movement basis when standing on it, or shifts Tomba laterally/vertically to clear the contacted face. */
-void f_ResolveTombaOrientedWallContact(u8 *a, u8 *b, u8 *c)
+void f_ResolveTombaOrientedWallContact(Tomba *tomba, Actor *actor, u8 *c)
 {
     volatile u16 off[2];
     s32 dx, dy;
@@ -2534,26 +2535,26 @@ void f_ResolveTombaOrientedWallContact(u8 *a, u8 *b, u8 *c)
     s16 v;
     s32 t, t2, ts, tc, lim, r;
 
-    if ((u16)(U16_AT(a, 0x2E) - U16_AT(c, 0x2C) + 0x258) > 0x258) {
+    if ((u16)(AS_U16(tomba->x) - U16_AT(c, 0x2C) + 0x258) > 0x258) {
         return;
     }
-    t = U16_AT(a, 0x36) - U16_AT(c, 0x34);
-    ac = U16_AT(b, 0x80);
-    lim = S16_AT(b, 0x82);
+    t = AS_U16(tomba->z) - U16_AT(c, 0x34);
+    ac = AS_U16(actor->radius);
+    lim = actor->width;
     as = ac + t;
     dx = t;
     if ((u16)as > lim) {
         return;
     }
-    t2 = U16_AT(a, 0x32) - U16_AT(c, 0x30);
+    t2 = AS_U16(tomba->y) - U16_AT(c, 0x30);
     ac = ac + t2;
     dy = t2;
     if ((u16)ac > lim) {
         return;
     }
-    ts = (rcos(S16_AT(c, 0xC)) * S16_AT(b, 0x80)) >> 12;
+    ts = (rcos(S16_AT(c, 0xC)) * actor->radius) >> 12;
     s = ts;
-    tc = -(rsin(S16_AT(c, 0xC)) * S16_AT(b, 0x80)) >> 12;
+    tc = -(rsin(S16_AT(c, 0xC)) * actor->radius) >> 12;
     mode = 0;
     as = ts;
     ac = tc;
@@ -2607,46 +2608,46 @@ void f_ResolveTombaOrientedWallContact(u8 *a, u8 *b, u8 *c)
         break;
     }
     if (!(mode & 1)) {
-        s32 ay = S16_AT(a, 0x32);
+        s32 ay = tomba->y;
         s32 cy = S16_AT(c, 0x30);
-        u16 uay = U16_AT(a, 0x32);
+        u16 uay = AS_U16(tomba->y);
         u16 ucy = U16_AT(c, 0x30);
         if (ay < cy - (s16)off[0]) {
             s32 k = (s16)off[0] + 0x40;
-            u16 uh = U16_AT(a, 0x84);
+            u16 uh = AS_U16(tomba->heightOffset);
             s32 k2;
-            if (cy - k > ay + S16_AT(a, 0x84)) {
+            if (cy - k > ay + tomba->heightOffset) {
                 return;
             }
             if (D_1F800094 != 0) {
                 if ((s16)dx > 0) {
-                    S16_AT(a, 0x36) = U16_AT(c, 0x34) + s;
+                    tomba->z = U16_AT(c, 0x34) + s;
                 } else {
-                    S16_AT(a, 0x36) = U16_AT(c, 0x34) - s;
+                    tomba->z = U16_AT(c, 0x34) - s;
                 }
                 return;
             }
-            if (a[0x145] & 1) {
+            if (tomba->airState & 1) {
                 return;
             }
             k2 = off[0] + 0x40;
-            S16_AT(a, 0x32) = ucy - k2 - uh;
-            S16_AT(b, 0x60) = dx;
-            f_ApplyTombaSupportedContactState(a);
-            S16_AT(a, 0x48) = 0;
-            S16_AT(a, 0x4C) = rcos(S16_AT(c, 0xC)) >> 4;
-            S16_AT(a, 0x4A) = rsin(S16_AT(c, 0xC)) >> 4;
-            if (a[0x164] != 0) {
+            tomba->y = ucy - k2 - uh;
+            actor->unk60 = dx;
+            f_ApplyTombaSupportedContactState(tomba);
+            tomba->velX = 0;
+            tomba->velZ = rcos(S16_AT(c, 0xC)) >> 4;
+            tomba->velY = rsin(S16_AT(c, 0xC)) >> 4;
+            if (tomba->supportKind != 0) {
                 return;
             }
-            S16_AT(a, 0x142) = U16_AT(c, 0xC);
-            b[0x29] = 1;
+            tomba->targetYaw = U16_AT(c, 0xC);
+            actor->onGround = 1;
         } else {
             s32 k = (s16)off[0] - 0x40;
-            u16 ug = U16_AT(a, 0x86);
-            u16 uh = U16_AT(a, 0x84);
+            u16 ug = AS_U16(tomba->height);
+            u16 uh = AS_U16(tomba->heightOffset);
             s32 k2;
-            if (cy - k < ay - (S16_AT(a, 0x86) - S16_AT(a, 0x84))) {
+            if (cy - k < ay - (tomba->height - tomba->heightOffset)) {
                 return;
             }
             if (D_1F800094 != 0) {
@@ -2658,56 +2659,56 @@ void f_ResolveTombaOrientedWallContact(u8 *a, u8 *b, u8 *c)
                 dd = uay - (ucy - k3 + (ug - uh));
                 if ((s16)dx > 0) {
                     nz = U16_AT(c, 0x34) + s;
-                    az = U16_AT(a, 0x36);
+                    az = AS_U16(tomba->z);
                     ac = nz - az + 8;
                     if ((u16)ac < 0x39) {
-                        S16_AT(a, 0x36) = nz;
+                        tomba->z = nz;
                     } else {
-                        S16_AT(a, 0x36) = az + dd;
+                        tomba->z = az + dd;
                     }
                 } else {
                     nz = U16_AT(c, 0x34) - s;
-                    az = U16_AT(a, 0x36);
+                    az = AS_U16(tomba->z);
                     ac = az - nz + 8;
                     if ((u16)ac < 0x39) {
-                        S16_AT(a, 0x36) = nz;
+                        tomba->z = nz;
                     } else {
-                        S16_AT(a, 0x36) = az - dd;
+                        tomba->z = az - dd;
                     }
                 }
                 return;
             }
             D_1F800253 = 4;
             k2 = off[0] - 0x40;
-            S16_AT(a, 0x32) = ucy - k2 + (ug - uh);
-            if (S16_AT(a, 0x4A) < 0) {
-                S16_AT(a, 0x4A) = 0;
+            tomba->y = ucy - k2 + (ug - uh);
+            if (tomba->velY < 0) {
+                tomba->velY = 0;
             }
         }
     } else {
         s32 cx = S16_AT(c, 0x34);
-        s32 ax = S16_AT(a, 0x36);
+        s32 ax = tomba->z;
         u16 ucx = U16_AT(c, 0x34);
         v = ts;
         if (cx + (s16)off[1] < ax) {
             s32 k = (s16)off[1] + 0x60;
-            u16 ug = U16_AT(a, 0x82);
-            u16 uh = U16_AT(a, 0x80);
+            u16 ug = AS_U16(tomba->width);
+            u16 uh = AS_U16(tomba->radius);
             s32 k2;
-            if (cx + k < ax - (S16_AT(a, 0x82) - S16_AT(a, 0x80))) {
+            if (cx + k < ax - (tomba->width - tomba->radius)) {
                 return;
             }
             k2 = off[1] + 0x60;
-            S16_AT(a, 0x36) = ucx + k2 + (ug - uh);
+            tomba->z = ucx + k2 + (ug - uh);
         } else {
             s32 k = (s16)off[1] - 0x60;
-            u16 uh = U16_AT(a, 0x80);
+            u16 uh = AS_U16(tomba->radius);
             s32 k2;
-            if (cx + k > ax + S16_AT(a, 0x80)) {
+            if (cx + k > ax + tomba->radius) {
                 return;
             }
             k2 = off[1] - 0x60;
-            S16_AT(a, 0x36) = ucx + k2 - uh;
+            tomba->z = ucx + k2 - uh;
         }
     }
 }
@@ -2717,7 +2718,7 @@ extern u8 D_80146F04[];
 /* Active-collider counterpart to the oriented wall solver. It tests the projected face, derives impact
  * direction and signed knockback, optionally corrects vertical overlap, then applies the shared impact
  * response. */
-void f_ResolveActiveColliderOrientedWallContact(u8 *a, u8 *b, u8 *c)
+void f_ResolveActiveColliderOrientedWallContact(Actor *actor, Actor *other, u8 *c)
 {
     s16 dx, dy;
     s16 vx, vy;
@@ -2731,20 +2732,20 @@ void f_ResolveActiveColliderOrientedWallContact(u8 *a, u8 *b, u8 *c)
     s32 d;
     s32 d1, d2, g, lim, tt;
 
-    if ((u16)(U16_AT(a, 0x2E) - U16_AT(c, 0x2C) + 0x258) > 0x258) {
+    if ((u16)(AS_U16(actor->x) - U16_AT(c, 0x2C) + 0x258) > 0x258) {
         return;
     }
-    d = U16_AT(a, 0x36);
+    d = AS_U16(actor->z);
     v = U16_AT(c, 0x34);
     d -= v;
-    g = U16_AT(b, 0x80);
-    lim = S16_AT(b, 0x82);
+    g = AS_U16(other->radius);
+    lim = other->width;
     t = g + d;
     dx = d;
     if (lim < (u16)t) {
         return;
     }
-    d = U16_AT(a, 0x32);
+    d = AS_U16(actor->y);
     v = U16_AT(c, 0x30);
     d -= v;
     g += d;
@@ -2753,8 +2754,8 @@ void f_ResolveActiveColliderOrientedWallContact(u8 *a, u8 *b, u8 *c)
         return;
     }
     flag = 0;
-    vx = (rcos(S16_AT(c, 0xC)) * S16_AT(b, 0x80)) >> 12;
-    vy = -(rsin(S16_AT(c, 0xC)) * S16_AT(b, 0x80)) >> 12;
+    vx = (rcos(S16_AT(c, 0xC)) * other->radius) >> 12;
+    vy = -(rsin(S16_AT(c, 0xC)) * other->radius) >> 12;
     mode = 0;
     t = vx;
     ay = vy;
@@ -2789,18 +2790,18 @@ void f_ResolveActiveColliderOrientedWallContact(u8 *a, u8 *b, u8 *c)
             }
             q = (dx * vy) / vx;
             cy = U16_AT(c, 0x30);
-            py = U16_AT(a, 0x32);
-            r = U16_AT(a, 0x84);
+            py = AS_U16(actor->y);
+            r = AS_U16(actor->heightOffset);
             e = py - (cy - q) + 0x40;
             g = r + e;
             uf = (u16)g;
-            g = U16_AT(a, 0x86);
+            g = AS_U16(actor->height);
             if ((s16)g + 0x80 < uf) {
                 return;
             }
-            if (a[0x5F] == 0x10) {
+            if (actor->contactSide == 0x10) {
                 if ((s16)py > (s16)cy - (s16)q) {
-                    S16_AT(a, 0x32) = cy - (q - 0x40) + (g - r);
+                    actor->y = cy - (q - 0x40) + (g - r);
                     flag = 1;
                 }
             }
@@ -2817,27 +2818,27 @@ void f_ResolveActiveColliderOrientedWallContact(u8 *a, u8 *b, u8 *c)
                 return;
             }
             q = (dy * vx) / vy;
-            e = U16_AT(a, 0x36) - (U16_AT(c, 0x34) - q) + 0x40;
-            t = U16_AT(a, 0x80) + e;
+            e = AS_U16(actor->z) - (U16_AT(c, 0x34) - q) + 0x40;
+            t = AS_U16(actor->radius) + e;
             goto chk;
         }
     case 2:
         {
             s32 cy, py, r, e, uf;
-            py = U16_AT(a, 0x32);
+            py = AS_U16(actor->y);
             cy = U16_AT(c, 0x30);
-            r = U16_AT(a, 0x84);
+            r = AS_U16(actor->heightOffset);
             e = py - cy + 0x40;
             g = r + e;
             uf = (u16)g;
-            g = U16_AT(a, 0x86);
+            g = AS_U16(actor->height);
             if ((s16)g + 0x80 < uf) {
                 return;
             }
-            if (a[0x5F] == 0x10) {
+            if (actor->contactSide == 0x10) {
                 if ((s16)py > (s16)cy) {
                     e = g - r + 0x40;
-                    S16_AT(a, 0x32) = cy + e;
+                    actor->y = cy + e;
                     flag = 1;
                 }
             }
@@ -2846,11 +2847,11 @@ void f_ResolveActiveColliderOrientedWallContact(u8 *a, u8 *b, u8 *c)
     case 3:
         {
             s32 e;
-            e = U16_AT(a, 0x36) - U16_AT(c, 0x34) + 0x40;
-            t = U16_AT(a, 0x80) + e;
+            e = AS_U16(actor->z) - U16_AT(c, 0x34) + 0x40;
+            t = AS_U16(actor->radius) + e;
         }
     chk:
-        if (S16_AT(a, 0x82) + 0x80 < (u16)t) {
+        if (actor->width + 0x80 < (u16)t) {
             return;
         }
         break;
@@ -2868,34 +2869,34 @@ void f_ResolveActiveColliderOrientedWallContact(u8 *a, u8 *b, u8 *c)
     } else if (dx < 0) {
         dir = (v + 0x80) & 0xFF;
     }
-    if (a[0x46] & 8) {
+    if (actor->animation & 8) {
         v = 0x40;
     } else {
-        v = D_80146F04[a[0x46] & 7];
+        v = D_80146F04[actor->animation & 7];
     }
     v = (v - dir) & 0xFF;
-    if (a[0x5E] != 0) {
+    if (actor->behaviour != 0) {
         sp = 0xE00;
     } else {
         sp = 0xA00;
     }
     if ((u32)v < 0x80) {
-        S16_AT(b, 0x44) = sp;
+        other->speed = sp;
     } else {
-        S16_AT(b, 0x44) = -sp;
+        other->speed = -sp;
     }
     if (flag) {
-        f_ApplyActiveColliderImpactResponse(a, b, c, 0x200);
+        f_ApplyActiveColliderImpactResponse(actor, other, c, 0x200);
     } else {
-        f_ApplyActiveColliderImpactResponse(a, b, c, 0);
+        f_ApplyActiveColliderImpactResponse(actor, other, c, 0);
     }
     g_ActorLoopCount = 0;
 }
 
 /* Tests an active collider against a rotated-offset cylindrical part. On overlap it snaps special collider
  * orientations or marks the target contact direction, applies impact, and stops the scan. */
-void f_ResolveActiveColliderRotatedPartContact(u8 *a, u8 *b, u8 *c) {
-    u8 *q = a + 0x60;
+void f_ResolveActiveColliderRotatedPartContact(Actor *actor, Actor *other, u8 *c) {
+    u8 *q = (u8 *)&actor->unk60;
     s32 r;
     s32 s1;
     u16 x;
@@ -2907,77 +2908,77 @@ void f_ResolveActiveColliderRotatedPartContact(u8 *a, u8 *b, u8 *c) {
     s32 u;
 
     r = (rsin(S16_AT(c, 0xC)) * 0x6E) >> 12;
-    s1 = (rsin(S16_AT(b, 0x56)) * (s16)r) >> 12;
-    x = U16_AT(c, 0x2C) - ((rcos(S16_AT(b, 0x56)) * (s16)r) >> 12);
-    dx = U16_AT(a, 0x2E) - x;
+    s1 = (rsin(other->rotY) * (s16)r) >> 12;
+    x = U16_AT(c, 0x2C) - ((rcos(other->rotY) * (s16)r) >> 12);
+    dx = actor->x - x;
     z = U16_AT(c, 0x34) + s1;
-    dz = U16_AT(a, 0x36) - z;
-    if ((u16)SquareRoot0(dx * dx + dz * dz) > S16_AT(a, 0x80) + S16_AT(b, 0x80)) {
+    dz = actor->z - z;
+    if ((u16)SquareRoot0(dx * dx + dz * dz) > actor->radius + other->radius) {
         return;
     }
     y = U16_AT(c, 0x30) + ((rcos(S16_AT(c, 0xC)) * 0x6E) >> 12);
-    if ((u16)((U16_AT(a, 0x32) - y) + (U16_AT(a, 0x84) + U16_AT(b, 0x84))) > S16_AT(a, 0x86) + S16_AT(b, 0x86)) {
+    if ((u16)((actor->y - y) + (actor->heightOffset + other->heightOffset)) > actor->height + other->height) {
         return;
     }
-    if (a[0x5F] == 0x10) {
-        switch (a[0x46] >> 1) {
+    if (actor->contactSide == 0x10) {
+        switch (actor->animation >> 1) {
         case 0:
         case 1:
-            t = (rcos(S16_AT(q, 8) + 0x800) * (S16_AT(a, 0x80) + S16_AT(b, 0x80))) >> 12;
-            u = rsin(S16_AT(q, 8) + 0x800) * (S16_AT(a, 0x80) + S16_AT(b, 0x80));
-            S16_AT(a, 0x2E) = x + t;
-            S16_AT(a, 0x32) = y;
-            S16_AT(a, 0x36) = z - (u >> 12);
+            t = (rcos(S16_AT(q, 8) + 0x800) * (actor->radius + other->radius)) >> 12;
+            u = rsin(S16_AT(q, 8) + 0x800) * (actor->radius + other->radius);
+            actor->x = x + t;
+            actor->y = y;
+            actor->z = z - (u >> 12);
             break;
         case 2:
         case 3:
-            S16_AT(a, 0x2E) = x;
-            S16_AT(a, 0x36) = z;
-            S16_AT(a, 0x32) = U16_AT(a, 0x84) + (y + (U16_AT(b, 0x86) - U16_AT(b, 0x84)));
+            actor->x = x;
+            actor->z = z;
+            actor->y = actor->heightOffset + (y + (other->height - other->heightOffset));
             break;
         }
     } else {
-        b[0x2B] = 1;
-        b[0x5F] = U16_AT(a, 0x56) >> 4;
+        other->hitAngle = 1;
+        other->contactSide = actor->rotY >> 4;
     }
-    f_ApplyActiveColliderImpactResponse(a, b, c, 0x200);
+    f_ApplyActiveColliderImpactResponse(actor, other, c, 0x200);
     g_ActorLoopCount = 0;
 }
 
 extern s8 g_ActorLoopCount_u8[];
 /* Tests an active collider against the two primary parts of a compound actor. The accepted part supplies snap
  * coordinates for special collider orientations before impact is applied. */
-void f_ResolveActiveColliderCompoundPartContact(void *arg0, void *arg1) {
+void f_ResolveActiveColliderCompoundPartContact(Actor *actor, Actor *other) {
     s32 temp_lo;
     s32 temp_s0_2;
     u32 temp_v1;
     void *temp_s0;
     void *var_s1;
 
-    temp_s0 = arg0 + 0x60;
-    var_s1 = arg1;
+    temp_s0 = (u8 *)&actor->unk60;
+    var_s1 = other;
 loop_1:
-    if (f_TestActorAgainstPartCylinderOverlap(arg0, arg1, VOIDP_AT(var_s1, 0xC0)) != 0) {
-        if (U8_AT(arg0, 0x5F) == 0x10) {
-            temp_v1 = (u8) U8_AT(arg0, 0x46) >> 1;
+    if (f_TestActorAgainstPartCylinderOverlap(actor, other, VOIDP_AT(var_s1, 0xC0)) != 0) {
+        if (actor->contactSide == 0x10) {
+            temp_v1 = (u8) actor->animation >> 1;
             if ((s32) temp_v1 >= 0) {
                 if ((s32) temp_v1 < 2) {
-                    temp_s0_2 = (s32) (rcos(S16_AT(temp_s0, 8) + 0x800) * (S16_AT(arg0, 0x80) + S16_AT(arg1, 0x80))) >> 0xC;
-                    temp_lo = rsin(S16_AT(temp_s0, 8) + 0x800) * (S16_AT(arg0, 0x80) + S16_AT(arg1, 0x80));
-                    S16_AT(arg0, 0x2E) = (s16) (U16_AT(VOIDP_AT(var_s1, 0xC0), 0x2C) + temp_s0_2);
-                    S16_AT(arg0, 0x36) = (s16) (U16_AT(VOIDP_AT(var_s1, 0xC0), 0x34) - (temp_lo >> 0xC));
-                    U16_AT(arg0, 0x32) = (u16) U16_AT(VOIDP_AT(var_s1, 0xC0), 0x30);
+                    temp_s0_2 = (s32) (rcos(S16_AT(temp_s0, 8) + 0x800) * (actor->radius + other->radius)) >> 0xC;
+                    temp_lo = rsin(S16_AT(temp_s0, 8) + 0x800) * (actor->radius + other->radius);
+                    actor->x = (s16) (U16_AT(VOIDP_AT(var_s1, 0xC0), 0x2C) + temp_s0_2);
+                    actor->z = (s16) (U16_AT(VOIDP_AT(var_s1, 0xC0), 0x34) - (temp_lo >> 0xC));
+                    actor->y = (u16) U16_AT(VOIDP_AT(var_s1, 0xC0), 0x30);
                 } else if ((s32) temp_v1 < 4) {
-                    U16_AT(arg0, 0x32) = (u16) (U16_AT(arg0, 0x84) + (U16_AT(VOIDP_AT(var_s1, 0xC0), 0x30) + U16_AT(arg1, 0x84)));
+                    actor->y = (u16) (actor->heightOffset + (U16_AT(VOIDP_AT(var_s1, 0xC0), 0x30) + other->heightOffset));
                 }
             }
         }
-        f_ApplyActiveColliderImpactResponse(arg0, arg1, VOIDP_AT(var_s1, 0xC0), 0x200);
+        f_ApplyActiveColliderImpactResponse(actor, other, VOIDP_AT(var_s1, 0xC0), 0x200);
         *((s8 *)g_ActorLoopCount_u8) = 0;
         return;
     }
     var_s1 += 4;
-    if ((s32) var_s1 >= (s32) (arg1 + 8)) {
+    if ((s32) var_s1 >= (s32) ((u8 *)&other->partFrame)) {
         return;
     }
     goto loop_1;
@@ -2987,7 +2988,7 @@ extern s32 D_1F800088;
 extern u8 *D_1F800084;
 /* Tests Tomba's contact point against an actor part whose center is offset along its rotation. It checks
  * radial and vertical bounds, stores the contacted part, and sets a 0x6E vertical correction. */
-s32 f_CheckTombaRotatedCircularContact(u8 *a, u8 *b, u8 *c) {
+s32 f_CheckTombaRotatedCircularContact(Tomba *tomba, u8 *b, u8 *c) {
     s16 rad, ox, oz, dx, dz;
     u16 r, ah, ay;
     s32 h;
@@ -2995,19 +2996,19 @@ s32 f_CheckTombaRotatedCircularContact(u8 *a, u8 *b, u8 *c) {
     rad = (rsin(S16_AT(c, 0xC)) * 110) >> 12;
     ox = (rsin(S16_AT(b, 0x56)) * rad) >> 12;
     oz = (rcos(S16_AT(b, 0x56)) * rad) >> 12;
-    dx = U16_AT(a, 0x14C) - (U16_AT(c, 0x2C) - oz);
-    dz = U16_AT(a, 0x150) - (U16_AT(c, 0x34) + ox);
+    dx = tomba->supportX - (U16_AT(c, 0x2C) - oz);
+    dz = tomba->supportZ - (U16_AT(c, 0x34) + ox);
     r = SquareRoot0(dx * dx + dz * dz);
     if (S16_AT(b, 0x80) + D_1F800088 < r) {
         return 0;
     }
     h = ((rcos(S16_AT(c, 0xC)) * 110) >> 12) + U16_AT(c, 0x30);
-    ay = U16_AT(a, 0x14E);
-    ah = U16_AT(a, 0x68);
+    ay = tomba->supportY;
+    ah = tomba->unk68;
     if ((u16)(ay - h + (U16_AT(b, 0x84) + ah)) > S16_AT(b, 0x86) + ((s16)ah << 1)) {
         return 0;
     }
-    S16_AT(a, 0x156) = 110;
+    tomba->supportOffsetY = 110;
     D_1F800084 = c;
     return 1;
 }
@@ -3016,7 +3017,7 @@ extern u8 *D_1F800080_u8Ptr;
 /* Resolves Tomba against a rotated platform/collision part. It projects onto the part axes, distinguishes
  * side and top/bottom contacts, stores correction vectors and contact state 6 or 8, and stops the current
  * candidate scan on success. */
-s32 f_ResolveTombaOrientedPlatformContact(u8 *a, u8 *b, u8 *c)
+s32 f_ResolveTombaOrientedPlatformContact(Tomba *tomba, u8 *b, u8 *c)
 {
     volatile u16 w[3];
     s16 dx, dy;
@@ -3025,11 +3026,11 @@ s32 f_ResolveTombaOrientedPlatformContact(u8 *a, u8 *b, u8 *c)
     s16 mode;
     s32 t, t2, ts, tc, lim, r;
 
-    if ((u16)(U16_AT(a, 0x14C) - U16_AT(c, 0x2C) + 0x258) > 0x258) {
+    if ((u16)(AS_U16(tomba->supportX) - U16_AT(c, 0x2C) + 0x258) > 0x258) {
         ret0:
         return 0;
     }
-    t = U16_AT(a, 0x150) - U16_AT(c, 0x34);
+    t = AS_U16(tomba->supportZ) - U16_AT(c, 0x34);
     r = U16_AT(b, 0x80);
     lim = S16_AT(b, 0x82);
     dx = t;
@@ -3037,7 +3038,7 @@ s32 f_ResolveTombaOrientedPlatformContact(u8 *a, u8 *b, u8 *c)
     if ((u16)as > lim) {
         goto ret0;
     }
-    t2 = U16_AT(a, 0x14E) - U16_AT(c, 0x30);
+    t2 = AS_U16(tomba->supportY) - U16_AT(c, 0x30);
     dy = t2;
     ac = r + t2;
     if ((u16)ac > lim) {
@@ -3113,10 +3114,10 @@ s32 f_ResolveTombaOrientedPlatformContact(u8 *a, u8 *b, u8 *c)
         break;
     }
     if (!(mode & 1)) {
-        if (a[0x164] == 6) {
+        if (tomba->supportKind == 6) {
             goto ret0;
         }
-        ac = U16_AT(a, 0x14E) - (U16_AT(c, 0x30) - w[2]) + 0x40;
+        ac = AS_U16(tomba->supportY) - (U16_AT(c, 0x30) - w[2]) + 0x40;
         if ((u16)ac > 0x80) {
             goto ret0;
         }
@@ -3125,25 +3126,25 @@ s32 f_ResolveTombaOrientedPlatformContact(u8 *a, u8 *b, u8 *c)
             return 0;
         }
         if ((s16)dx < 0) {
-            if (a[0x147] & 1) {
+            if (tomba->facing & 1) {
                 return 0;
             }
         } else {
-            if (!(a[0x147] & 1)) {
+            if (!(tomba->facing & 1)) {
                 return 0;
             }
         }
         b[0x29] = 1;
         S16_AT(b, 0x60) = dx;
-        S16_AT(a, 0x156) = -0x20;
+        tomba->supportOffsetY = -0x20;
         if ((s16)dx > 0) {
-            S16_AT(a, 0x152) = -U16_AT(b, 0x80);
+            tomba->supportDistance = -U16_AT(b, 0x80);
         } else {
-            S16_AT(a, 0x152) = U16_AT(b, 0x80);
+            tomba->supportDistance = U16_AT(b, 0x80);
         }
         D_1F800084 = c;
         D_1F800080_u8Ptr = b;
-        a[0x164] = 8;
+        tomba->supportKind = 8;
         g_ActorLoopCount = 0;
         return 1;
     } else {
@@ -3155,16 +3156,16 @@ s32 f_ResolveTombaOrientedPlatformContact(u8 *a, u8 *b, u8 *c)
         s16 e;
         s16 n;
 
-        if (a[0x147] & 1) {
+        if (tomba->facing & 1) {
             as = 0x60;
         } else {
             as = -0x60;
         }
-        q = S16_AT(a, 0x36) + as;
+        q = tomba->z + as;
         cx = S16_AT(c, 0x34);
         ucx = U16_AT(c, 0x34);
         if (cx + (s16)w[1] < q) {
-            as = U16_AT(a, 0x150) - (ucx + w[1]) + 0x80;
+            as = AS_U16(tomba->supportZ) - (ucx + w[1]) + 0x80;
             if ((u16)as > 0x100) {
                 return 0;
             }
@@ -3172,13 +3173,13 @@ s32 f_ResolveTombaOrientedPlatformContact(u8 *a, u8 *b, u8 *c)
             if (w[0] < 0x20) {
                 return 0;
             }
-            q = U16_AT(a, 0x32);
+            q = AS_U16(tomba->y);
             q -= U16_AT(c, 0x30);
             w[1] = ((s16)q * (s16)s) / -(s16)cs;
             dy = q;
-            S16_AT(a, 0x152) = w[1] + 0x60;
+            tomba->supportDistance = w[1] + 0x60;
         } else {
-            as = U16_AT(a, 0x150) - (ucx + w[1]) + 0x80;
+            as = AS_U16(tomba->supportZ) - (ucx + w[1]) + 0x80;
             if ((u16)as > 0x100) {
                 return 0;
             }
@@ -3186,15 +3187,15 @@ s32 f_ResolveTombaOrientedPlatformContact(u8 *a, u8 *b, u8 *c)
             if (w[0] < 0x20) {
                 return 0;
             }
-            q = U16_AT(a, 0x32);
+            q = AS_U16(tomba->y);
             q -= U16_AT(c, 0x30);
             w[1] = ((s16)q * (s16)s) / -(s16)cs;
             dy = q;
-            S16_AT(a, 0x152) = w[1] - 0x60;
+            tomba->supportDistance = w[1] - 0x60;
         }
         t = ts;
         t = tc;
-        S16_AT(a, 0x156) = dy;
+        tomba->supportOffsetY = dy;
         u = U16_AT(c, 0xC) & 0xFFF;
         dx = 0;
         if (u < 0x480) {
@@ -3202,7 +3203,7 @@ s32 f_ResolveTombaOrientedPlatformContact(u8 *a, u8 *b, u8 *c)
         }
         if (u > 0xB80) {
         side:
-            if (a[0x147] == 0) {
+            if (tomba->facing == 0) {
                 dx = 0x3C;
             } else {
                 dx = -0x3C;
@@ -3210,22 +3211,22 @@ s32 f_ResolveTombaOrientedPlatformContact(u8 *a, u8 *b, u8 *c)
         }
         S16_AT(b, 0x60) = dx;
         b[0x29] = 1;
-        S16_AT(a, 0x48) = 0;
-        S16_AT(a, 0x4C) = rcos(S16_AT(c, 0xC)) >> 4;
-        S16_AT(a, 0x4A) = rsin(S16_AT(c, 0xC)) >> 4;
-        e = U16_AT(a, 0x32) - U16_AT(c, 0x30);
+        tomba->velX = 0;
+        tomba->velZ = rcos(S16_AT(c, 0xC)) >> 4;
+        tomba->velY = rsin(S16_AT(c, 0xC)) >> 4;
+        e = AS_U16(tomba->y) - U16_AT(c, 0x30);
         n = (rsin(S16_AT(c, 0xC)) * (S16_AT(b, 0x80) - 0x64)) >> 12;
         v = n;
         if (n > 0) {
             v = -n;
         }
         if (e < 0 && v >= e) {
-            S16_AT(a, 0x156) = v;
+            tomba->supportOffsetY = v;
         }
-        if (a[0x164] == 6) {
+        if (tomba->supportKind == 6) {
             return 1;
         }
-        a[0x164] = 6;
+        tomba->supportKind = 6;
         D_1F800084 = c;
         D_1F800080_u8Ptr = b;
         g_ActorLoopCount = 0;
@@ -3235,9 +3236,9 @@ s32 f_ResolveTombaOrientedPlatformContact(u8 *a, u8 *b, u8 *c)
 
 /* Classifies overlap between two actor cylinders from their horizontal radii and vertical extents. Returns -1
  * for no overlap, 0 for side overlap, 2 for lower vertical overlap, or 3 for upper vertical overlap. */
-s32 f_ClassifyA00ActorCylinderOverlap(u8 *a, u8 *b) {
-    s16 dx = U16_AT(a, 0x2E) - U16_AT(b, 0x2E);
-    s16 dz = U16_AT(a, 0x36) - U16_AT(b, 0x36);
+s32 f_ClassifyA00ActorCylinderOverlap(Actor *actor, u8 *b) {
+    s16 dx = actor->x - U16_AT(b, 0x2E);
+    s16 dz = actor->z - U16_AT(b, 0x36);
     s32 d = SquareRoot0(dx * dx + dz * dz);
     u16 ra;
     u16 rb;
@@ -3250,17 +3251,17 @@ s32 f_ClassifyA00ActorCylinderOverlap(u8 *a, u8 *b) {
     s16 f;
     s16 s;
 
-    ra = U16_AT(a, 0x80);
+    ra = actor->radius;
     rb = U16_AT(b, 0x80);
-    if ((u16)d > S16_AT(a, 0x80) + S16_AT(b, 0x80)) {
+    if ((u16)d > actor->radius + S16_AT(b, 0x80)) {
         return -1;
     }
     b84 = U16_AT(b, 0x84);
-    a84 = U16_AT(a, 0x84);
+    a84 = actor->heightOffset;
     b86 = U16_AT(b, 0x86);
-    dy = U16_AT(a, 0x32) - U16_AT(b, 0x32);
-    h = (b84 + U16_AT(a, 0x86)) - a84;
-    if ((u16)(dy + h) > S16_AT(a, 0x86) + S16_AT(b, 0x86)) {
+    dy = actor->y - U16_AT(b, 0x32);
+    h = (b84 + actor->height) - a84;
+    if ((u16)(dy + h) > actor->height + S16_AT(b, 0x86)) {
         return -1;
     }
     s = ra + rb - d;
@@ -3284,7 +3285,7 @@ extern u8 **g_ActorListCPrevious;
 /* Scans the prepared auxiliary actor list for an active type-1 target with subtype 0. A lower vertical
  * cylinder overlap moves both the launched town child and target into their paired contact states; returns
  * nonzero when processing is blocked or a contact is accepted. */
-s32 f_ResolveLaunchedTownChildActorContact(u8 *a) {
+s32 f_ResolveLaunchedTownChildActorContact(Actor *actor) {
     s8 r;
     u8 **l;
     u8 *e;
@@ -3302,12 +3303,12 @@ s32 f_ResolveLaunchedTownChildActorContact(u8 *a) {
         (g_ActorLoopCount)--;
         l++;
         if ((e[0] & 1) && (t = e[2]) == 1 && e[3] == 0) {
-            k = f_ClassifyA00ActorCylinderOverlap(a, e);
+            k = f_ClassifyA00ActorCylinderOverlap(actor, e);
             if (k == 2) {
-                a[0] = k;
-                a[4] = k;
-                a[5] = 0;
-                a[6] = 0;
+                actor->flags = k;
+                actor->state = k;
+                actor->subState = 0;
+                actor->step = 0;
                 e[0] = k;
                 e[4] = k;
                 e[5] = t;
@@ -3322,7 +3323,7 @@ s32 f_ResolveLaunchedTownChildActorContact(u8 *a) {
 /* Resolves a carried chick against its selected terrain/model part. It follows the part's pitch/yaw, clamps
  * lateral travel, sets the chick's supported Y position, and returns nonzero when the chick lands on the
  * surface. */
-s32 f_ResolveCarriedChickSurfaceContact(u8 *a, s32 unused)
+s32 f_ResolveCarriedChickSurfaceContact(Actor *actor, s32 unused)
 {
     u8 *q;
     u8 *e;
@@ -3334,13 +3335,13 @@ s32 f_ResolveCarriedChickSurfaceContact(u8 *a, s32 unused)
     s32 side;
     s16 y;
 
-    q = (u8 *)S32_AT(a, 0x10);
+    q = (u8 *)AS_S32(actor->linked);
     k = 3;
     e = PARTS(q)[1];
-    dz = U16_AT(a, 0x36) - U16_AT(e, 0x34);
+    dz = AS_U16(actor->z) - U16_AT(e, 0x34);
     side = 2;
-    if (a[0x5E] & 1) {
-        if (a[0x5E] == 3) {
+    if (actor->behaviour & 1) {
+        if (actor->behaviour == 3) {
             lim = (u32)(rcos(S16_AT(e, 0xA)) * 425) >> 11;
         } else {
             lim = (u32)(rcos(S16_AT(e, 0xA)) * 145) >> 10;
@@ -3355,13 +3356,13 @@ s32 f_ResolveCarriedChickSurfaceContact(u8 *a, s32 unused)
         if (dz >= 0) {
             if ((s16)t < dz) {
                 dz = t;
-                S16_AT(a, 0x36) = U16_AT(e, 0x34) + t;
+                actor->z = U16_AT(e, 0x34) + t;
                 side = 1;
             }
         } else {
             if (dz < (s16)t) {
                 dz = t;
-                S16_AT(a, 0x36) = U16_AT(e, 0x34) + t;
+                actor->z = U16_AT(e, 0x34) + t;
                 side = 0;
             }
         }
@@ -3369,22 +3370,22 @@ s32 f_ResolveCarriedChickSurfaceContact(u8 *a, s32 unused)
     }
     t = (rsin(S16_AT(e, 0xA)) * dz) >> 12;
     u = (rsin(S16_AT(e, 8)) * dz) >> 12;
-    S16_AT(a, 0x2E) = U16_AT(e, 0x2C) + t;
-    if (a[0x5E] == 3) {
-        y = U16_AT(PARTS(q)[k], 0x30) - (U16_AT(a, 0x86) - U16_AT(a, 0x84)) - U16_AT(q, 0x84);
+    actor->x = U16_AT(e, 0x2C) + t;
+    if (actor->behaviour == 3) {
+        y = U16_AT(PARTS(q)[k], 0x30) - (AS_U16(actor->height) - AS_U16(actor->heightOffset)) - U16_AT(q, 0x84);
     } else {
-        s32 v = U16_AT(e, 0x30) - u; s32 w = U16_AT(a, 0x86) - U16_AT(a, 0x84) + 100;  y = v - w;
+        s32 v = U16_AT(e, 0x30) - u; s32 w = AS_U16(actor->height) - AS_U16(actor->heightOffset) + 100;  y = v - w;
     }
-    if (S16_AT(a, 0x32) < y) {
+    if (actor->y < y) {
         return 0;
     }
-    if (a[0xBF] & 1) {
+    if (actor->unkBF & 1) {
         return 0;
     }
-    S16_AT(a, 0x32) = y;
-    if (a[0x5E] == 1) {
-        if (side == a[0x5F]) {
-            a[0x5E] = 3;
+    actor->y = y;
+    if (actor->behaviour == 1) {
+        if (side == actor->contactSide) {
+            actor->behaviour = 3;
         }
         __asm__ volatile("");
     }
@@ -3400,23 +3401,23 @@ extern u8 g_ActorListBPreviousCount;
 u8 *f_FindTombaSpecialContactActor(void)
 {
     u8 **l = g_ActorListAPrevious;
-    u8 *a;
+    Tomba *tomba;
     u8 **m;
-    u8 *p;
+    Actor *p;
 
     g_ActorLoopCount = g_ActorListAPreviousCount;
     D_1F800080_u8Ptr = 0;
-    a = g_Tomba;
+    tomba = g_Tomba;
     while (g_ActorLoopCount != 0) {
         p = *l;
         g_ActorLoopCount--;
         l++;
-        if (p[0] & 1) {
-            if (p[0xC] == 9 && p[2] == 6) {
-                if (f_TestActorCylinderOverlapWithRadius(a, p, S16_AT(p, 0x80) * 4) != 0) {
+        if (p->flags & 1) {
+            if (p->allocClass == 9 && p->variant == 6) {
+                if (f_TestActorCylinderOverlapWithRadius(tomba, p, p->radius * 4) != 0) {
                     D_1F800080_u8Ptr = p;
                     g_ActorLoopCount = 0;
-                    p[0x2B] = 2;
+                    p->hitAngle = 2;
                 }
             }
         }
@@ -3430,17 +3431,17 @@ u8 *f_FindTombaSpecialContactActor(void)
         p = *m;
         g_ActorLoopCount--;
         m++;
-        if (p[0] & 1) {
-            if (p[2] == 0x10) {
-                if (f_TestActorCylinderOverlapWithRadius(a, p, S16_AT(p, 0x80) * 3) != 0) {
+        if (p->flags & 1) {
+            if (p->variant == 0x10) {
+                if (f_TestActorCylinderOverlapWithRadius(tomba, p, p->radius * 3) != 0) {
                     g_ActorLoopCount = 0;
                     D_1F800080_u8Ptr = p;
                 }
-            } else if (p[2] == 0x32) {
-                if (f_TestActorCylinderOverlapWithRadius(a, p, S16_AT(p, 0x80)) != 0) {
+            } else if (p->variant == 0x32) {
+                if (f_TestActorCylinderOverlapWithRadius(tomba, p, p->radius) != 0) {
                     g_ActorLoopCount = 0;
                     D_1F800080_u8Ptr = p;
-                    p[0x2B] = 2;
+                    p->hitAngle = 2;
                 }
             }
         }
@@ -3453,26 +3454,26 @@ extern u16 D_1F80018C;
 extern u16 D_1F80008C;
 /* Handles a wide-radius plane-switch actor. It chooses front/back plane transition state from the contact
  * angle, marks the actor, and pushes Tomba outside the inner radius when necessary. */
-void f_ResolveTombaPlaneSwitchActorContact(u8 *a, u8 *b)
+void f_ResolveTombaPlaneSwitchActorContact(Tomba *tomba, Actor *actor)
 {
     s32 k;
     s32 g;
     s32 m;
     s32 c;
     s32 x, y;
-    if (f_TestActorCylinderOverlapWithRadius(a, b, S16_AT(b, 0x80) * 4) == 0) {
+    if (f_TestActorCylinderOverlapWithRadius(tomba, actor, actor->radius * 4) == 0) {
         return;
     }
-    b[0x2B] = 1;
+    actor->hitAngle = 1;
     if (g_ScriptedInteractionMode == 0) {
-        m = U16_AT(a, 0x140) - 0x400;
-        g = ratan2(-(s16)(U16_AT(b, 0x36) - U16_AT(a, 0x36)), (s16)(U16_AT(b, 0x2E) - U16_AT(a, 0x2E))) << 4;
+        m = AS_U16(tomba->planeYaw) - 0x400;
+        g = ratan2(-(s16)(AS_U16(actor->z) - AS_U16(tomba->z)), (s16)(AS_U16(actor->x) - AS_U16(tomba->x))) << 4;
         if (abs((s16)(g - m * 16)) < 0x1000) {
             D_1F80018E_u16 = 0x4100;
-            D_1F80018C = U16_AT(a, 0x140) - 0x400;
+            D_1F80018C = AS_U16(tomba->planeYaw) - 0x400;
             D_800BF840 = 0x42;
         } else {
-            c = U16_AT(a, 0x140) + 0x400;
+            c = AS_U16(tomba->planeYaw) + 0x400;
             if (abs((s16)(g - c * 16)) < 0x1000) {
                 D_1F80018C = c;
                 D_1F80018E_u16 = 0x4200;
@@ -3480,44 +3481,44 @@ void f_ResolveTombaPlaneSwitchActorContact(u8 *a, u8 *b)
             }
         }
     }
-    if (S16_AT(a, 0x80) + S16_AT(b, 0x80) + 60 < D_1F80008C) {
+    if (tomba->radius + actor->radius + 60 < D_1F80008C) {
         return;
     }
-    b[0x2B] = 2;
-    if (S16_AT(a, 0x80) + S16_AT(b, 0x80) < D_1F80008C) {
+    actor->hitAngle = 2;
+    if (tomba->radius + actor->radius < D_1F80008C) {
         return;
     }
-    x = (rcos(g_ContactAngle + 0x800) * (S16_AT(a, 0x80) + S16_AT(b, 0x80))) >> 12;
-    y = (rsin(g_ContactAngle + 0x800) * (S16_AT(a, 0x80) + S16_AT(b, 0x80))) >> 12;
-    U16_AT(a, 0x2E) = U16_AT(b, 0x2E) + x;
-    U16_AT(a, 0x36) = U16_AT(b, 0x36) - y;
+    x = (rcos(g_ContactAngle + 0x800) * (tomba->radius + actor->radius)) >> 12;
+    y = (rsin(g_ContactAngle + 0x800) * (tomba->radius + actor->radius)) >> 12;
+    tomba->x = AS_U16(actor->x) + x;
+    tomba->z = AS_U16(actor->z) - y;
 }
 
 /* Pair-list wrapper for target type 0. It tests one or two target parts and, for supported moving-actor
  * variants, starts the moving actor's contact response facing the collision. */
-void f_ResolveActorPairType0Contact(u8 *a, u8 *b)
+void f_ResolveActorPairType0Contact(Actor *actor, Actor *other)
 {
     s32 k = 3;
     s32 t;
-    s32 m = a[2] == 3;
+    s32 m = actor->variant == 3;
 
-    if (f_ResolveActorPartCylinderContactClass(a, b, *(s32 *)(b + 0xC8), m) != 0) {
-        if (a[2] == k && a[3] != 0x80 && b[0x5E] >= 2) {
-            a[0] = k;
-            a[0x2B] = g_ContactAngle >> 4;
-            a[4] = 2;
-            a[5] = 0;
-            a[6] = 0;
+    if (f_ResolveActorPartCylinderContactClass(actor, other, AS_S32(other->parts[2]), m) != 0) {
+        if (actor->variant == k && actor->subtype != 0x80 && other->behaviour >= 2) {
+            actor->flags = k;
+            actor->hitAngle = g_ContactAngle >> 4;
+            actor->state = 2;
+            actor->subState = 0;
+            actor->step = 0;
         }
         g_ActorLoopCount = 0;
-    } else if (*(u16 *)(b + 0x60) & 2) {
-        if (f_ResolveActorPartCylinderContactClass(a, b, *(s32 *)(b + 0xCC), m) != 0) {
-            if ((t = a[2]) == k && a[3] != 0x80 && b[0x5E] >= 2) {
-                a[0] = t;
-                a[0x2B] = g_ContactAngle >> 4;
-                a[4] = 2;
-                a[5] = 0;
-                a[6] = 0;
+    } else if (other->unk60 & 2) {
+        if (f_ResolveActorPartCylinderContactClass(actor, other, AS_S32(other->parts[3]), m) != 0) {
+            if ((t = actor->variant) == k && actor->subtype != 0x80 && other->behaviour >= 2) {
+                actor->flags = t;
+                actor->hitAngle = g_ContactAngle >> 4;
+                actor->state = 2;
+                actor->subState = 0;
+                actor->step = 0;
             }
             g_ActorLoopCount = 0;
         }
@@ -3527,7 +3528,7 @@ void f_ResolveActorPairType0Contact(u8 *a, u8 *b)
 typedef struct { u8 pad[0x80]; s16 f80; s16 f82; s16 f84; s16 f86; } SA;
 /* Resolves a moving actor against a type-3 cylindrical part. The flag optionally offsets the moving actor
  * center by its facing basis; returns side, underside, or top contact class 1..3. */
-s32 f_ResolveActorPairType3Contact(u8 *a, u8 *b, u8 *c, s32 flag)
+s32 f_ResolveActorPairType3Contact(Actor *actor, Actor *other, u8 *c, s32 flag)
 {
     s16 ox;
     s16 oz;
@@ -3547,17 +3548,17 @@ s32 f_ResolveActorPairType3Contact(u8 *a, u8 *b, u8 *c, s32 flag)
     s32 py;
 
     off = 0;
-    if (b[3] == 5) {
+    if (other->subtype == 5) {
         off = -0x46;
     }
     yo = 0;
     if (flag & 1) {
-        ox = (rcos(S16_AT(a, 0x56)) * S16_AT(a, 0x7C)) >> 12;
-        oz = (rsin(S16_AT(a, 0x56)) * S16_AT(a, 0x7C)) >> 12;
-        dx = U16_AT(a, 0x2E) + ox - (U16_AT(c, 0x2C) + off);
-        dz = U16_AT(a, 0x36) - oz - U16_AT(c, 0x34);
+        ox = (rcos(actor->rotY) * actor->unk7C) >> 12;
+        oz = (rsin(actor->rotY) * actor->unk7C) >> 12;
+        dx = AS_U16(actor->x) + ox - (U16_AT(c, 0x2C) + off);
+        dz = AS_U16(actor->z) - oz - U16_AT(c, 0x34);
         d = SquareRoot0(dx * dx + dz * dz);
-        if ((u16)d > S16_AT(a, 0x82) - S16_AT(a, 0x80) + S16_AT(b, 0x80)) {
+        if ((u16)d > actor->width - actor->radius + other->radius) {
             return 0;
         }
         __asm__ volatile("");
@@ -3572,37 +3573,37 @@ s32 f_ResolveActorPairType3Contact(u8 *a, u8 *b, u8 *c, s32 flag)
         __asm__ volatile("");
         __asm__ volatile("");
         __asm__ volatile("");
-        yo = U16_AT(a, 0x7E);
-        py = U16_AT(a, 0x32);
+        yo = AS_U16(actor->unk7E);
+        py = AS_U16(actor->y);
         cy = U16_AT(c, 0x30);
-        at0 = U16_AT(a, 0x86);
-        bh = U16_AT(b, 0x84);
+        at0 = AS_U16(actor->height);
+        bh = AS_U16(other->heightOffset);
         py += yo;
     } else {
-        dx = U16_AT(a, 0x2E) - (U16_AT(c, 0x2C) + off);
-        dz = U16_AT(a, 0x36) - U16_AT(c, 0x34);
+        dx = AS_U16(actor->x) - (U16_AT(c, 0x2C) + off);
+        dz = AS_U16(actor->z) - U16_AT(c, 0x34);
         ox = 0;
         oz = 0;
         d = SquareRoot0(dx * dx + dz * dz);
-        if ((u16)d > S16_AT(a, 0x82) - S16_AT(a, 0x80) + S16_AT(b, 0x80)) {
+        if ((u16)d > actor->width - actor->radius + other->radius) {
             return 0;
         }
-        py = U16_AT(a, 0x32);
+        py = AS_U16(actor->y);
         cy = U16_AT(c, 0x30);
-        at0 = U16_AT(a, 0x86);
-        bh = U16_AT(b, 0x84);
+        at0 = AS_U16(actor->height);
+        bh = AS_U16(other->heightOffset);
     }
     py -= cy;
     __asm__ volatile("");
     __asm__("" : "=r"(at) : "0"(at0));
     __asm__ volatile("");
-    bh += at - U16_AT(a, 0x84);
+    bh += at - AS_U16(actor->heightOffset);
     h = bh;
     {
         s32 t = bh;
         bh = py + t;
     }
-    if ((u16)bh > (s16)at + S16_AT(b, 0x86)) {
+    if ((u16)bh > (s16)at + other->height) {
         __asm__ volatile("");
         return 0;
     }
@@ -3613,37 +3614,37 @@ s32 f_ResolveActorPairType3Contact(u8 *a, u8 *b, u8 *c, s32 flag)
         h = -h;
     } else {
         __asm__ volatile("" : : : "memory");
-        top = U16_AT(a, 0x84) + (U16_AT(b, 0x86) - U16_AT(b, 0x84));
+        top = AS_U16(actor->heightOffset) + (AS_U16(other->height) - AS_U16(other->heightOffset));
         h = top;
         __asm__("" : : "r"(h), "r"(h));
     }
     g_ContactAngle = ratan2(-dz, dx);
-    if (((SA *)a)->f82 - S16_AT(a, 0x80) + S16_AT(b, 0x80) - (s16)d < (s16)top - (s16)dy) {
-        if (a[0xC] == 2) {
-            a[0x5F] = f_TestWrappedAngleSide((s16)g_ContactAngle, S16_AT(a, 0x60), 1) + 2;
+    if (((SA *)actor)->f82 - actor->radius + other->radius - (s16)d < (s16)top - (s16)dy) {
+        if (actor->allocClass == 2) {
+            actor->contactSide = f_TestWrappedAngleSide((s16)g_ContactAngle, actor->unk60, 1) + 2;
         }
-        x = (rcos(g_ContactAngle) * (S16_AT(a, 0x80) + S16_AT(b, 0x80))) >> 12;
-        z = (rsin(g_ContactAngle) * (S16_AT(a, 0x80) + S16_AT(b, 0x80))) >> 12;
-        U16_AT(a, 0x2E) = x + (U16_AT(c, 0x2C) + off) - ox;
-        U16_AT(a, 0x36) = U16_AT(c, 0x34) - z - oz;
+        x = (rcos(g_ContactAngle) * (actor->radius + other->radius)) >> 12;
+        z = (rsin(g_ContactAngle) * (actor->radius + other->radius)) >> 12;
+        actor->x = x + (U16_AT(c, 0x2C) + off) - ox;
+        actor->z = U16_AT(c, 0x34) - z - oz;
         return 1;
     }
     if ((s16)h <= 0) {
         s32 t = S32_AT(c, 0x30);
-        a[0x29] = 1;
-        S32_AT(a, 0x30) = (t + (s16)h - (s16)yo) << 16;
+        actor->onGround = 1;
+        POS_Y(actor) = (t + (s16)h - (s16)yo) << 16;
         return 2;
     }
-    S32_AT(a, 0x30) = (S32_AT(c, 0x30) + (s16)h - (s16)yo) << 16;
+    POS_Y(actor) = (S32_AT(c, 0x30) + (s16)h - (s16)yo) << 16;
     return 3;
 }
 
 /* Tests Tomba against a circular actor part using horizontal radius and vertical range, stores the contacted
  * part and correction offsets, and terminates the current scan on success. */
-s32 f_CheckTombaCircularPlatformContact(u8 *a, u8 *b, u8 *c)
+s32 f_CheckTombaCircularPlatformContact(Tomba *tomba, u8 *b, u8 *c)
 {
-    s16 dx = *(u16 *)(a + 0x14C) - *(u16 *)(c + 0x2C);
-    s16 dz = *(u16 *)(a + 0x150) - *(u16 *)(c + 0x34);
+    s16 dx = AS_U16(tomba->supportX) - *(u16 *)(c + 0x2C);
+    s16 dz = AS_U16(tomba->supportZ) - *(u16 *)(c + 0x34);
     u16 d = SquareRoot0(dx * dx + dz * dz);
     u16 cy;
     s16 t;
@@ -3653,30 +3654,30 @@ s32 f_CheckTombaCircularPlatformContact(u8 *a, u8 *b, u8 *c)
         return 0;
     }
     {
-        s32 k = *(u16 *)(a + 0x14E);
+        s32 k = AS_U16(tomba->supportY);
         cy = *(u16 *)(c + 0x30);
         k = k - cy + 0x64;
-        h = *(volatile u16 *)(a + 0x68);
+        h = *(volatile u16 *)((u8 *)&tomba->unk68);
         k = (u16)(h + k);
         if ((s16)h + 0xC8 < k) {
             return 0;
         }
     }
-    t = *(u16 *)(a + 0x32) - cy;
+    t = AS_U16(tomba->y) - cy;
     if ((u16)(t + 0x3C) >= 0x51) {
         if (t < 0) {
-            *(s16 *)(a + 0x156) = -0x3C;
+            tomba->supportOffsetY = -0x3C;
         } else {
-            *(s16 *)(a + 0x156) = 0x14;
+            tomba->supportOffsetY = 0x14;
         }
     } else {
-        *(s16 *)(a + 0x156) = t;
+        tomba->supportOffsetY = t;
     }
     D_1F800084 = c;
     {
         u16 w = *(u16 *)(b + 0x80);
         g_ActorLoopCount = 0;
-        *(s16 *)(a + 0x152) = w + 0x1E;
+        tomba->supportDistance = w + 0x1E;
     }
     return 1;
 }
@@ -3684,7 +3685,7 @@ s32 f_CheckTombaCircularPlatformContact(u8 *a, u8 *b, u8 *c)
 extern s16 D_1F800196;
 /* Maintains Tomba contact with a previously selected compound actor part. It follows the part's rotated
  * surface, updates support angle and actor force, and may start the attached interaction sequence. */
-s32 f_ResolveTombaSelectedCompoundContact(u8 *a, u8 *b, u8 *c)
+s32 f_ResolveTombaSelectedCompoundContact(Tomba *tomba, Actor *actor, u8 *c)
 {
     s32 idx;
     s32 side;
@@ -3697,10 +3698,10 @@ s32 f_ResolveTombaSelectedCompoundContact(u8 *a, u8 *b, u8 *c)
     s32 ang;
 
     idx = 3;
-    dz = U16_AT(a, 0x36) - U16_AT(c, 0x34);
+    dz = AS_U16(tomba->z) - U16_AT(c, 0x34);
     side = 2;
-    if (a[0x16B] & 1) {
-        if (a[0x16B] == 3) {
+    if (tomba->forcedOrientation & 1) {
+        if (tomba->forcedOrientation == 3) {
             lim = (u32)(rcos(S16_AT(c, 0xA)) * 425) >> 11;
         } else {
             lim = (u32)(rcos(S16_AT(c, 0xA)) * 145) >> 10;
@@ -3714,69 +3715,69 @@ s32 f_ResolveTombaSelectedCompoundContact(u8 *a, u8 *b, u8 *c)
             if (t < dz) {
                 dz = t;
                 side = 1;
-                U16_AT(a, 0x36) = U16_AT(c, 0x34) + t;
+                tomba->z = U16_AT(c, 0x34) + t;
             }
         } else {
             if (dz < t) {
                 dz = t;
                 side = 0;
-                U16_AT(a, 0x36) = U16_AT(c, 0x34) + t;
+                tomba->z = U16_AT(c, 0x34) + t;
             }
         }
     }
     sx = (rsin(S16_AT(c, 0xA)) * dz) >> 12;
     sy = (rsin(S16_AT(c, 8)) * dz) >> 12;
-    U16_AT(a, 0x2E) = U16_AT(c, 0x2C) + sx;
-    if (a[0x16B] == 3) {
-        y = U16_AT(PARTS(b)[idx], 0x30) - U16_AT(a, 0x62) - U16_AT(b, 0x84);
+    tomba->x = U16_AT(c, 0x2C) + sx;
+    if (tomba->forcedOrientation == 3) {
+        y = U16_AT(PARTS((u8 *)actor)[idx], 0x30) - AS_U16(tomba->bodyHeight) - AS_U16(actor->heightOffset);
     } else {
-        y = U16_AT(c, 0x30) - sy - (U16_AT(a, 0x62) + 0x64);
+        y = U16_AT(c, 0x30) - sy - (AS_U16(tomba->bodyHeight) + 0x64);
     }
-    if (S16_AT(a, 0x32) < y) {
+    if (tomba->y < y) {
         return;
     }
-    if (a[0x145] & 1) {
+    if (tomba->airState & 1) {
         return 0;
     }
-    if (a[0x16B] == 1) {
+    if (tomba->forcedOrientation == 1) {
         D_800BF840 = 0x46;
     }
-    S16_AT(a, 0x32) = y;
-    f_ApplyTombaSupportedContactState(a);
+    tomba->y = y;
+    f_ApplyTombaSupportedContactState(tomba);
     ang = U16_AT(c, 8);
     if ((ang & 0xFFF) > 0x800) {
-        S16_AT(a, 0x142) = ang - 0x1000;
+        tomba->targetYaw = ang - 0x1000;
     } else {
-        S16_AT(a, 0x142) = ang;
+        tomba->targetYaw = ang;
     }
-    b[0x29] = 4;
+    actor->onGround = 4;
     {
         s32 f = g_ScriptedInteractionMode;
-        S16_AT(b, 0x44) = -dz;
+        actor->speed = -dz;
         if (f != 0) {
             return;
         }
     }
-    if (a[0x16B] != 1) {
+    if (tomba->forcedOrientation != 1) {
         return;
     }
-    if (a[0x78] != 0) {
+    if (tomba->interaction != 0) {
         return;
     }
-    if (a[0x46] == 0x14) {
+    if (tomba->animation == 0x14) {
         return;
     }
-    if (side != a[0x147]) {
+    if (side != tomba->facing) {
         return;
     }
-    D_1F800196 = U16_AT(a, 0x140);
-    a[0x61] = 0x41;
-    a[4] = 1;
-    a[5] = 0xE;
-    a[6] = 0;
-    a[7] = 0;
-    a[0x146] = 0;
-    a[0] |= 4;
+    D_1F800196 = AS_U16(tomba->planeYaw);
+    tomba->unk61 = 0x41;
+    tomba->state = 1;
+    tomba->subState = 0xE;
+    tomba->step = 0;
+    tomba->subStep = 0;
+    tomba->supportState = 0;
+    tomba->flags |= 4;
 }
 
 extern s16 D_1F80018C_s16;
@@ -3784,28 +3785,28 @@ extern s16 D_1F80018E_s16;
 extern u8 *D_1F800184_u8Ptr;
 extern s16 D_1F800188;
 extern s16 D_1F80018A;
-static inline void land_inl(u8 *p, s32 y)
+static inline void land_inl(Tomba *tomba, s32 y)
 {
-    S32_AT(p, 0x30) = y << 16;
-    f_ApplyTombaSupportedContactState(p);
+    POS_Y(tomba) = y << 16;
+    f_ApplyTombaSupportedContactState(tomba);
 }
 /* Primary Tomba-versus-type-0 cylinder solver. It resolves radial, underside, and top overlap, updates
  * facing/contact state, and arms plane switching when Tomba stands near an alternate part. */
-s32 f_ResolveTombaActorCylinderContact(u8 *a, u8 *b, u8 *c) {
+s32 f_ResolveTombaActorCylinderContact(Tomba *tomba, Actor *actor, u8 *c) {
     s16 dx, dz, dy, e, f;
     u16 h, bh, ah;
     u16 r;
     s32 ang, s, t, k, m;
 
-    dx = U16_AT(a, 0x2E) - U16_AT(c, 0x2C);
-    dz = U16_AT(a, 0x36) - U16_AT(c, 0x34);
+    dx = tomba->x - U16_AT(c, 0x2C);
+    dz = tomba->z - U16_AT(c, 0x34);
     r = SquareRoot0(dx * dx + dz * dz);
-    if (r > S16_AT(a, 0x80) + S16_AT(b, 0x80)) {
+    if (r > tomba->radius + actor->radius) {
         return 0;
     }
-    dy = U16_AT(a, 0x32) - U16_AT(c, 0x30);
-    ah = U16_AT(a, 0x84); bh = U16_AT(b, 0x84); h = ah + bh;
-    if ((u16)(dy + h) > S16_AT(a, 0x86) + S16_AT(b, 0x86)) {
+    dy = tomba->y - U16_AT(c, 0x30);
+    ah = tomba->heightOffset; bh = actor->heightOffset; h = ah + bh;
+    if ((u16)(dy + h) > tomba->height + actor->height) {
         return 0;
     }
     if (dy < 0) {
@@ -3813,36 +3814,36 @@ s32 f_ResolveTombaActorCylinderContact(u8 *a, u8 *b, u8 *c) {
         e = h;
         f = -h;
     } else {
-        f = e = (U16_AT(b, 0x86) - bh) + (U16_AT(a, 0x86) - ah);
+        f = e = (actor->height - bh) + (tomba->height - ah);
     }
     ang = ratan2(-dz, dx);
-    s = S16_AT(a, 0x80) + S16_AT(b, 0x80) - (s16)r;
+    s = tomba->radius + actor->radius - (s16)r;
     k = e - dy;
     g_ContactAngle = ang;
     if (s < k || s < 3) {
-        m = (rcos(ang) * (S16_AT(a, 0x80) + S16_AT(b, 0x80))) >> 12;
-        t = rsin(g_ContactAngle) * (S16_AT(a, 0x80) + S16_AT(b, 0x80));
-        S16_AT(a, 0x2E) = U16_AT(c, 0x2C) + m;
-        S16_AT(a, 0x36) = U16_AT(c, 0x34) - (t >> 12);
+        m = (rcos(ang) * (tomba->radius + actor->radius)) >> 12;
+        t = rsin(g_ContactAngle) * (tomba->radius + actor->radius);
+        tomba->x = U16_AT(c, 0x2C) + m;
+        tomba->z = U16_AT(c, 0x34) - (t >> 12);
         if (k >= 0x92) {
-            a[0x60] = 1;
+            tomba->unk60 = 1;
         }
-        a[0x5F] = f_TestWrappedAngleSide((s16)g_ContactAngle, S16_AT(a, 0x140), 1) + 2;
-        if (b[0x5E] >= 2 && a[4] == 1 && a[5] != 0x13) {
+        tomba->contactSide = f_TestWrappedAngleSide((s16)g_ContactAngle, tomba->planeYaw, 1) + 2;
+        if (actor->behaviour >= 2 && tomba->state == 1 && tomba->subState != 0x13) {
             s32 d = g_ContactAngle;
-            a[5] = 0x13;
-            a[6] = 0;
-            a[7] = 0;
-            a[0x2B] = d >> 4;
+            tomba->subState = 0x13;
+            tomba->step = 0;
+            tomba->subStep = 0;
+            tomba->hitAngle = d >> 4;
         }
         return 1;
     }
     if (f <= 0) {
-        if (a[0x145] & 1) {
+        if (tomba->airState & 1) {
             return 0;
         }
-        land_inl(a, S32_AT(c, 0x30) + f);
-        if ((U16_AT(b, 0x60) & 2) && (s16)r < 0x51) {
+        land_inl(tomba, S32_AT(c, 0x30) + f);
+        if ((actor->unk60 & 2) && (s16)r < 0x51) {
             s16 v;
             u8 *q;
             u16 x;
@@ -3850,8 +3851,8 @@ s32 f_ResolveTombaActorCylinderContact(u8 *a, u8 *b, u8 *c) {
                 D_1F80018E_s16 = 1;
             } while (0);
             x = MEMBER_AT(u16, c, 0x2C);
-            q = *(u8 **)(b + 0xC4);
-            D_1F800184_u8Ptr = b;
+            q = actor->parts[1];
+            D_1F800184_u8Ptr = actor;
             D_1F800188 = x;
             D_1F80018A = U16_AT(c, 0x34);
             D_1F800196 = D_1F80018C_s16 = (U16_AT(q, 0xA) + 0x400) & 0xFFF;
@@ -3861,9 +3862,9 @@ s32 f_ResolveTombaActorCylinderContact(u8 *a, u8 *b, u8 *c) {
     if (D_1F800098 == 0) {
         s32 y = S32_AT(c, 0x30) + f;
         D_1F800253 = 4;
-        S32_AT(a, 0x30) = y << 16;
-        if (S16_AT(a, 0x4A) < 0) {
-            S16_AT(a, 0x4A) = 0;
+        POS_Y(tomba) = y << 16;
+        if (tomba->velY < 0) {
+            tomba->velY = 0;
         }
     }
     return 3;
@@ -3872,7 +3873,7 @@ s32 f_ResolveTombaActorCylinderContact(u8 *a, u8 *b, u8 *c) {
 extern s32 g_ContactAngle_s32_2;
 /* Tomba-versus-type-3 cylinder solver with interaction effects. It pushes side contacts, starts
  * hit/interaction animations when applicable, or establishes standing contact and actor force on top overlap. */
-s32 f_ResolveTombaInteractiveCylinderContact(u8 *a, u8 *b, u8 *c) {
+s32 f_ResolveTombaInteractiveCylinderContact(Tomba *tomba, Actor *actor, u8 *c) {
     s16 dx, dz, dy, e, f, v;
     u16 h, bh, ah;
     u16 r;
@@ -3880,18 +3881,18 @@ s32 f_ResolveTombaInteractiveCylinderContact(u8 *a, u8 *b, u8 *c) {
     s32 o;
 
     o = 0;
-    if (b[3] == 5) {
+    if (actor->subtype == 5) {
         o = -70;
     }
-    dx = U16_AT(a, 0x2E) - (U16_AT(c, 0x2C) + o);
-    dz = U16_AT(a, 0x36) - U16_AT(c, 0x34);
+    dx = tomba->x - (U16_AT(c, 0x2C) + o);
+    dz = tomba->z - U16_AT(c, 0x34);
     r = SquareRoot0(dx * dx + dz * dz);
-    if (r > S16_AT(a, 0x80) + S16_AT(b, 0x80)) {
+    if (r > tomba->radius + actor->radius) {
         return 0;
     }
-    dy = U16_AT(a, 0x32) - U16_AT(c, 0x30);
-    ah = U16_AT(a, 0x84); bh = U16_AT(b, 0x84); h = ah + bh;
-    if ((u16)(dy + h) > S16_AT(a, 0x86) + S16_AT(b, 0x86)) {
+    dy = tomba->y - U16_AT(c, 0x30);
+    ah = tomba->heightOffset; bh = actor->heightOffset; h = ah + bh;
+    if ((u16)(dy + h) > tomba->height + actor->height) {
         return 0;
     }
     if (dy < 0) {
@@ -3899,53 +3900,53 @@ s32 f_ResolveTombaInteractiveCylinderContact(u8 *a, u8 *b, u8 *c) {
         e = h;
         f = -h;
     } else {
-        f = e = (U16_AT(b, 0x86) - bh) + (U16_AT(a, 0x86) - ah);
+        f = e = (actor->height - bh) + (tomba->height - ah);
     }
     ang = ratan2(-dz, dx);
-    s = S16_AT(a, 0x80) + S16_AT(b, 0x80) - (s16)r;
+    s = tomba->radius + actor->radius - (s16)r;
     g_ContactAngle_s32_2 = ang;
     if (s < e - dy || s < 3) {
-        m = (rcos(ang) * (S16_AT(a, 0x80) + S16_AT(b, 0x80))) >> 12;
-        t = rsin(g_ContactAngle_s32_2) * (S16_AT(a, 0x80) + S16_AT(b, 0x80));
-        S16_AT(a, 0x2E) = m + (U16_AT(c, 0x2C) + o);
-        MEMBER_AT(s16, a, 0x36) = U16_AT(c, 0x34) - (t >> 12);
-        a[0x60] = 1;
-        a[0x5F] = f_TestWrappedAngleSide((s16)g_ContactAngle_s32_2, S16_AT(a, 0x140), 1) + 2;
-        if (f_TestWrappedAngleSide(S16_AT(a, 0x56), (s16)g_ContactAngle_s32_2, 0) != 0) {
-            if (b[0x5F] == 1) {
-                if (a[4] == 1 && a[5] != 0x13) {
+        m = (rcos(ang) * (tomba->radius + actor->radius)) >> 12;
+        t = rsin(g_ContactAngle_s32_2) * (tomba->radius + actor->radius);
+        tomba->x = m + (U16_AT(c, 0x2C) + o);
+        tomba->z = U16_AT(c, 0x34) - (t >> 12);
+        tomba->unk60 = 1;
+        tomba->contactSide = f_TestWrappedAngleSide((s16)g_ContactAngle_s32_2, tomba->planeYaw, 1) + 2;
+        if (f_TestWrappedAngleSide(tomba->rotY, (s16)g_ContactAngle_s32_2, 0) != 0) {
+            if (actor->contactSide == 1) {
+                if (tomba->state == 1 && tomba->subState != 0x13) {
                     s32 d = g_ContactAngle_s32_2;
-                    a[5] = 0x13;
-                    a[6] = 0;
-                    a[7] = 0;
-                    a[0x2B] = d >> 4;
+                    tomba->subState = 0x13;
+                    tomba->step = 0;
+                    tomba->subStep = 0;
+                    tomba->hitAngle = d >> 4;
                 }
-            } else if (a[0x165] != 0) {
+            } else if (tomba->dashing != 0) {
                 if (D_1F800098 != 1) {
                     goto ret1;
                 }
-                if (S16_AT(a, 0x44) < 0) {
-                    dx = -S16_AT(a, 0x44);
+                if (tomba->speed < 0) {
+                    dx = -tomba->speed;
                 } else {
-                    dx = S16_AT(a, 0x44);
+                    dx = tomba->speed;
                 }
                 if (dx <= 0x1A00) {
                     goto ret1;
                 }
-                if (a[4] != 1) {
+                if (tomba->state != 1) {
                     goto ret1;
                 }
-                if (a[5] != 0x13) {
+                if (tomba->subState != 0x13) {
                     s32 d2 = g_ContactAngle_s32_2;
-                    a[5] = 0x13;
-                    a[6] = 0;
-                    a[7] = 0;
-                    a[0x2B] = d2 >> 4;
+                    tomba->subState = 0x13;
+                    tomba->step = 0;
+                    tomba->subStep = 0;
+                    tomba->hitAngle = d2 >> 4;
                     g_ContactAngle_s32_2 = (g_ContactAngle_s32_2 - 0x400) & 0xFFF;
                     if (g_ContactAngle_s32_2 < 0x800) {
-                        b[0x2B] = 2;
+                        actor->hitAngle = 2;
                     } else {
-                        b[0x2B] = 3;
+                        actor->hitAngle = 3;
                     }
                 }
             }
@@ -3953,126 +3954,126 @@ s32 f_ResolveTombaInteractiveCylinderContact(u8 *a, u8 *b, u8 *c) {
     ret1:
         return 1;
     }
-    if (a[0x145] & 1) {
+    if (tomba->airState & 1) {
         return 0;
     }
-    a[0x29] = 1;
-    S32_AT(a, 0x30) = (S32_AT(c, 0x30) + f) << 16;
-    S16_AT(b, 0x44) = S16_AT(a, 0x44);
-    b[0x29] = 1;
-    if (S16_AT(b, 0x62) != 0 && !(a[0] & 4) && a[0x145] == 2 && a[4] < 2) {
+    tomba->onGround = 1;
+    POS_Y(tomba) = (S32_AT(c, 0x30) + f) << 16;
+    actor->speed = tomba->speed;
+    actor->onGround = 1;
+    if (actor->unk62 != 0 && !(tomba->flags & 4) && tomba->airState == 2 && tomba->state < 2) {
         if (f_IsJumpButtonHeld() != 0) {
-            a[0x145] = 0;
-            b[0x5E] = 2;
-            a[0x148] = 0;
-            S16_AT(a, 0x50) = 0;
-            a[5] = 0x17;
-            a[6] = 0;
-            a[7] = 0;
+            tomba->airState = 0;
+            actor->behaviour = 2;
+            tomba->unk148 = 0;
+            tomba->unk50 = 0;
+            tomba->subState = 0x17;
+            tomba->step = 0;
+            tomba->subStep = 0;
             goto done;
         }
-        if (a[5] != 0x17 || S16_AT(a, 0x4A) > 0x2C00) {
-            a[0x145] = 0;
-            b[0x5E] = 1;
-            a[0x148] = 0;
-            S16_AT(a, 0x50) = 0;
-            a[5] = 0x17;
-            a[6] = 0;
-            a[7] = 0;
+        if (tomba->subState != 0x17 || tomba->velY > 0x2C00) {
+            tomba->airState = 0;
+            actor->behaviour = 1;
+            tomba->unk148 = 0;
+            tomba->unk50 = 0;
+            tomba->subState = 0x17;
+            tomba->step = 0;
+            tomba->subStep = 0;
             goto done;
         }
     }
-    f_ApplyTombaSupportedContactState(a);
-    b[0x5E] = 0;
+    f_ApplyTombaSupportedContactState(tomba);
+    actor->behaviour = 0;
 done:
     return 2;
 }
 
 typedef struct { u8 pad[0xC0]; u8 *parts[4]; } T;
 extern s32 f_ClassifyActiveColliderPartCylinderContact();
-static inline s32 seesaw(u8 *a, u8 *b)
+static inline s32 seesaw(Actor *actor, Actor *other)
 {
-    u8 *c = PTR_AT(b, 0xC4);
-    s16 dx = U16_AT(a, 0x2E) - U16_AT(c, 0x2C);
-    s16 dz = U16_AT(a, 0x36) - U16_AT(c, 0x34);
+    u8 *c = other->parts[1];
+    s16 dx = AS_U16(actor->x) - U16_AT(c, 0x2C);
+    s16 dz = AS_U16(actor->z) - U16_AT(c, 0x34);
     s32 sp;
 
-    if ((SquareRoot0(dx * dx + dz * dz) & 0xFFFF) > S16_AT(a, 0x80) + 0x244) {
+    if ((SquareRoot0(dx * dx + dz * dz) & 0xFFFF) > actor->radius + 0x244) {
         return 0;
     }
-    if (S16_AT(a, 0x32) < (s16)(U16_AT(c, 0x30) - ((rsin(S16_AT(c, 8)) * dz) >> 12) - (U16_AT(a, 0x84) + 0x50))) {
+    if (actor->y < (s16)(U16_AT(c, 0x30) - ((rsin(S16_AT(c, 8)) * dz) >> 12) - (AS_U16(actor->heightOffset) + 0x50))) {
         return 0;
     }
-    if (S16_AT(b, 0x78) != 0) {
+    if (S16_AT(other, 0x78) != 0) {
         return 1;
     }
-    b[0x29] = 4;
-    if (a[0x5E] != 0) {
+    other->onGround = 4;
+    if (actor->behaviour != 0) {
         sp = 0x1200;
     } else {
         sp = 0x800;
     }
     if (dz > 0) {
-        S16_AT(b, 0x48) = -sp;
+        other->velX = -sp;
     } else {
-        S16_AT(b, 0x48) = sp;
+        other->velX = sp;
     }
     return 1;
 }
 /* Resolves an active collider against a type-0 actor's primary or alternate part. It includes seesaw-specific
  * impulse handling, derives type-specific hit codes, applies impact and sound, and stops the scan. */
-void f_ResolveActiveColliderType0Contact(u8 *a, u8 *b)
+void f_ResolveActiveColliderType0Contact(Actor *actor, Actor *other)
 {
-    u8 *q = a + 0x60;
+    u8 *q = (u8 *)&actor->unk60;
     s32 idx;
     s32 r;
 
-    if (g_SeesawMovementAxis != 0 && D_1F800184_u8Ptr == b) {
-        if (seesaw(a, b)) {
+    if (g_SeesawMovementAxis != 0 && D_1F800184_u8Ptr == other) {
+        if (seesaw(actor, other)) {
             f_PlaySoundEffect(0x82, 0, 0);
-            f_ApplyActiveColliderImpactResponse(a, b, 0, 0);
+            f_ApplyActiveColliderImpactResponse(actor, other, 0, 0);
             goto end;
         }
     }
     idx = 2;
-    r = f_ClassifyActiveColliderPartCylinderContact(a, b, PTR_AT(b, 0xC8));
+    r = f_ClassifyActiveColliderPartCylinderContact(actor, other, other->parts[2]);
     if (r < 0) {
-        if (!(U16_AT(b, 0x60) & idx)) {
+        if (!(AS_U16(other->unk60) & idx)) {
             return;
         }
         idx = 3;
-        r = f_ClassifyActiveColliderPartCylinderContact(a, b, PTR_AT(b, 0xCC));
+        r = f_ClassifyActiveColliderPartCylinderContact(actor, other, other->parts[3]);
         if (r < 0) {
             return;
         }
     }
     if (g_SeesawMovementAxis != 0) {
-        f_ApplyActiveColliderImpactResponse(a, b, ((T *)b)->parts[idx], 0);
+        f_ApplyActiveColliderImpactResponse(actor, other, ((T *)other)->parts[idx], 0);
     } else {
-        if (a[0x5F] == 0x10) {
-            switch ((s32)(a[0x46] >> 1)) {
+        if (actor->contactSide == 0x10) {
+            switch ((s32)(actor->animation >> 1)) {
             case 2:
             case 3:
                 if (r == 3) {
-                    u8 *p = b + idx * 4;
-                    S16_AT(a, 0x2E) = U16_AT(PTR_AT(p, 0xC0), 0x2C);
-                    S16_AT(a, 0x36) = U16_AT(PTR_AT(p, 0xC0), 0x34);
-                    S16_AT(a, 0x32) = U16_AT(a, 0x84) + (U16_AT(PTR_AT(p, 0xC0), 0x30) + (U16_AT(b, 0x86) - U16_AT(b, 0x84)));
+                    u8 *p = (u8 *)other + idx * 4;
+                    actor->x = U16_AT(PTR_AT(p, 0xC0), 0x2C);
+                    actor->z = U16_AT(PTR_AT(p, 0xC0), 0x34);
+                    actor->y = AS_U16(actor->heightOffset) + (U16_AT(PTR_AT(p, 0xC0), 0x30) + (AS_U16(other->height) - AS_U16(other->heightOffset)));
                     break;
                 }
             case 0:
             case 1:
                 {
-                    s32 x = (rcos(S16_AT(q, 8) + 0x800) * (S16_AT(a, 0x80) + S16_AT(b, 0x80))) >> 12;
-                    s32 z = rsin(S16_AT(q, 8) + 0x800) * (S16_AT(a, 0x80) + S16_AT(b, 0x80));
-                    u8 *p = b + idx * 4;
-                    S16_AT(a, 0x2E) = U16_AT(PTR_AT(p, 0xC0), 0x2C) + x;
-                    S16_AT(a, 0x36) = U16_AT(PTR_AT(p, 0xC0), 0x34) - (z >> 12);
+                    s32 x = (rcos(S16_AT(q, 8) + 0x800) * (actor->radius + other->radius)) >> 12;
+                    s32 z = rsin(S16_AT(q, 8) + 0x800) * (actor->radius + other->radius);
+                    u8 *p = (u8 *)other + idx * 4;
+                    actor->x = U16_AT(PTR_AT(p, 0xC0), 0x2C) + x;
+                    actor->z = U16_AT(PTR_AT(p, 0xC0), 0x34) - (z >> 12);
                 }
                 break;
             }
         } else {
-            switch (a[0x46]) {
+            switch (actor->animation) {
             case 0:
             case 1:
             case 2:
@@ -4090,7 +4091,7 @@ void f_ResolveActiveColliderType0Contact(u8 *a, u8 *b)
             switch (r) {
             case 1:
                 {
-                    s32 d = U16_AT(a, 0x32) - U16_AT(((T *)b)->parts[idx], 0x30);
+                    s32 d = AS_U16(actor->y) - U16_AT(((T *)other)->parts[idx], 0x30);
                     s16 ad;
                     s16 sd;
                     s32 v;
@@ -4099,29 +4100,29 @@ void f_ResolveActiveColliderType0Contact(u8 *a, u8 *b)
                     if (sd < 0) {
                         ad = -d;
                     }
-                    if (ad < (s16)U16_AT(b, 0x84) >> 2) {
-                        b[0x47] = 5;
+                    if (ad < (s16)AS_U16(other->heightOffset) >> 2) {
+                        other->unk47 = 5;
                     } else if (sd < 0) {
-                        b[0x47] = 7;
+                        other->unk47 = 7;
                     } else {
-                        b[0x47] = 6;
+                        other->unk47 = 6;
                     }
-                    b[0x46] = g_ContactAngle >> 4;
+                    other->animation = g_ContactAngle >> 4;
                 }
                 break;
             case 2:
-                b[0x47] = 3;
+                other->unk47 = 3;
                 break;
             case 3:
-                b[0x47] = 2;
+                other->unk47 = 2;
                 break;
             }
-            if (a[0x5E] != 0) {
-                b[0x47] |= 0x80;
+            if (actor->behaviour != 0) {
+                other->unk47 |= 0x80;
             }
-            b[0x2B] = idx;
+            other->hitAngle = idx;
         }
-        f_ApplyActiveColliderImpactResponse(a, b, ((T *)b)->parts[idx], 0x1200);
+        f_ApplyActiveColliderImpactResponse(actor, other, ((T *)other)->parts[idx], 0x1200);
     }
     f_PlaySoundEffect(0x82, 0, 0);
 end:
@@ -4133,26 +4134,26 @@ extern u8 g_ActorListBCount;
 extern u8 **g_ActorListA;
 extern u8 g_ActorListACount;
 /* func_80111710, inlined */
-static inline void inl_80111710(u8 *a)
+static inline void inl_80111710(Actor *actor)
 {
     u8 **l = g_ActorListA;
-    u8 *p;
+    Actor *p;
     g_ActorLoopCount = g_ActorListACount;
     while (g_ActorLoopCount != 0) {
         p = *l;
         g_ActorLoopCount--;
         l++;
-        if ((p[0] & 1) && p[2] == 8) {
-            f_SnapActorOntoCylinderTop(a, p);
+        if ((p->flags & 1) && p->variant == 8) {
+            f_SnapActorOntoCylinderTop(actor, p);
         }
     }
 }
 /* Resolves one candidate actor against the active A00 collision lists. Type-3 entries use the shared contact
  * helper, type-0 entries test one or two model parts, and type-8 entries receive the secondary collision
  * update. */
-void f_ResolveActorAgainstA00CollisionLists(u8 *a) {
+void f_ResolveActorAgainstA00CollisionLists(Actor *actor) {
     u8 **l = g_ActorListB;
-    u8 *p;
+    Actor *p;
     s32 r;
 
     g_ActorLoopCount = g_ActorListBCount;
@@ -4160,21 +4161,21 @@ void f_ResolveActorAgainstA00CollisionLists(u8 *a) {
         p = *l;
         g_ActorLoopCount--;
         l++;
-        if (p[0] & 1) {
-            if (p[2] == 3) {
-                f_SnapActorOntoCylinderTop(a, p);
-            } else if (p[2] == 0) {
-                switch (f_ResolveActorPartCylinderContactClass(a, p, *(s32 *)(p + 0xC8), 0)) {
+        if (p->flags & 1) {
+            if (p->variant == 3) {
+                f_SnapActorOntoCylinderTop(actor, p);
+            } else if (p->variant == 0) {
+                switch (f_ResolveActorPartCylinderContactClass(actor, p, AS_S32(p->parts[2]), 0)) {
                 case 0:
-                    if (*(u16 *)(p + 0x60) & 2) {
-                        if (f_ResolveActorPartCylinderContactClass(a, p, *(s32 *)(p + 0xCC), 0) == 2) {
+                    if (p->unk60 & 2) {
+                        if (f_ResolveActorPartCylinderContactClass(actor, p, AS_S32(p->parts[3]), 0) == 2) {
                             goto hit;
                         }
                     }
                     break;
                 case 2:
                 hit:
-                    a[0x5F] = p[0x5E];
+                    actor->contactSide = p->behaviour;
                     g_ActorLoopCount = 0;
                     break;
                 default:
@@ -4184,7 +4185,7 @@ void f_ResolveActorAgainstA00CollisionLists(u8 *a) {
             }
         }
     }
-    inl_80111710(a);
+    inl_80111710(actor);
 }
 
 typedef struct { u8 pad[0xC0]; u8 *part[1]; } PairParts;
@@ -4195,8 +4196,8 @@ extern u8 g_ActorLoopCount2;
 void f_ResolveA00ActorPairContacts(void) {
     u8 **la = g_ActorListA;
     u8 **lb;
-    u8 *a;
-    u8 *b;
+    Actor *a;
+    Actor *b;
     s32 i;
     u8 *p;
     s32 n; s32 m; u8 *c;
@@ -4212,37 +4213,37 @@ void f_ResolveA00ActorPairContacts(void) {
     while (g_ActorLoopCount2 != 0) {
         a = *la++;
         g_ActorLoopCount2--;
-        if (a[0] != 2 && !(a[0] & 8)) {
+        if (a->flags != 2 && !(a->flags & 8)) {
             lb = g_ActorListB;
             for (g_ActorLoopCount = g_ActorListBCount; g_ActorLoopCount != 0;) {
                 b = *lb++;
                 g_ActorLoopCount--;
-                if (b[0] & 1) {
-                    switch (b[2]) {
+                if (b->flags & 1) {
+                    switch (b->variant) {
                     case 0:
                         f_ResolveActorPairType0Contact(a, b);
                         break;
                     case 1:
-                        if (f_PushActorOutsidePartCylinder(a, b, S32_AT(b, 0xC0)) != 0) {
+                        if (f_PushActorOutsidePartCylinder(a, b, AS_S32(b->parts[0])) != 0) {
                             g_ActorLoopCount = 0;
                         }
                         break;
                     case 3:
-                        m = 0; if (a[2] == 3) { m = 1; } if (f_ResolveActorPairType3Contact(a, b, S32_AT(b, 0xC0), m) != 0) {
-                            if (a[2] == 3 && b[0x5F] == 1) {
-                                a[0] = 3;
+                        m = 0; if (a->variant == 3) { m = 1; } if (f_ResolveActorPairType3Contact(a, b, AS_S32(b->parts[0]), m) != 0) {
+                            if (a->variant == 3 && b->contactSide == 1) {
+                                a->flags = 3;
                                 t = g_ContactAngle;
-                                a[4] = 2;
-                                a[5] = 0;
-                                a[6] = 0;
-                                a[0x2B] = t >> 4;
+                                a->state = 2;
+                                a->subState = 0;
+                                a->step = 0;
+                                a->hitAngle = t >> 4;
                             }
                             g_ActorLoopCount = 0;
                         }
                         break;
                     case 5:
                         for (j = 0; j < 2; j++) {
-                            if (f_ResolveActorPartCylinderContactClass(a, b, PART_992a(b, j), 0) != 0) {
+                            if (f_ResolveActorPartCylinderContactClass(a, b, PART_992a((u8 *)b, j), 0) != 0) {
                                 g_ActorLoopCount = 0;
                                 break;
                             }
@@ -4252,15 +4253,15 @@ void f_ResolveA00ActorPairContacts(void) {
                         f_ResolveActorOnNetBridge(a, b);
                         break;
                     case 16:
-                        for (i = 2; i < b[8] - 1; i++) {
-                            c = PART_992a(b, i);
+                        for (i = 2; i < b->partFrame - 1; i++) {
+                            c = PART_992a((u8 *)b, i);
                             if (S16_AT(c, 0x16) == 2) {
                                 break;
                             }
-                            if (i == b[8] - 2 && S16_AT(PART_992a(b, b[8] - 1), 0x16) == 0) {
-                                m = 0; if (a[2] == 3) { m = 1; } if (f_ResolveActorPartCylinderContactClass(a, b, c, m) != 0) {
-                                    b[0x29] = 1;
-                                    b[0x47] = f_TestWrappedAngleSide((s16)g_ContactAngle, S16_AT(a, 0x56), 1);
+                            if (i == b->partFrame - 2 && S16_AT(PART_992a((u8 *)b, b->partFrame - 1), 0x16) == 0) {
+                                m = 0; if (a->variant == 3) { m = 1; } if (f_ResolveActorPartCylinderContactClass(a, b, c, m) != 0) {
+                                    b->onGround = 1;
+                                    b->unk47 = f_TestWrappedAngleSide((s16)g_ContactAngle, a->rotY, 1);
                                     break;
                                 }
                             } else if (f_PushActorOutsidePartCylinder(a, b, c) != 0) {
@@ -4281,31 +4282,31 @@ void f_ResolveA00PlatformPairContacts(void)
 {
     u8 **l;
     u8 **m;
-    u8 *a;
-    u8 *b;
+    Actor *a;
+    Actor *b;
 
     g_ActorLoopCount2 = g_ActorListACount;
     if (g_ActorLoopCount2 >= 2) {
         l = g_ActorListA;
         for (g_ActorLoopCount2--; g_ActorLoopCount2 != 0; g_ActorLoopCount2--) {
             a = *l++;
-            if (a[0] != 2 && a[0] != 7) {
+            if (a->flags != 2 && a->flags != 7) {
                 g_ActorLoopCount = g_ActorLoopCount2;
                 m = l;
                 while (g_ActorLoopCount != 0) {
                     b = *m;
                     g_ActorLoopCount--;
                     m++;
-                    if (b[0] != 2 && b[0] != 7) {
-                        switch (a[2]) {
+                    if (b->flags != 2 && b->flags != 7) {
+                        switch (a->variant) {
                         case 3:
                         case 7:
-                            if (b[2] == 8) {
+                            if (b->variant == 8) {
                                 f_ResolveActorPairCylinderContactClass(a, b, 0);
                             }
                             break;
                         case 8:
-                            switch (b[2]) {
+                            switch (b->variant) {
                             case 3:
                             case 7:
                                 f_ResolveActorPairCylinderContactClass(b, a, 0);
@@ -4321,85 +4322,85 @@ void f_ResolveA00PlatformPairContacts(void)
 }
 
 /* f_ResolveTombaGoldenCrabContact, inlined */
-static inline void inl_GoldenCrab(u8 *a, u8 *b)
+static inline void inl_GoldenCrab(Tomba *tomba, Actor *actor)
 {
-    s32 r = f_ClassifyTombaActorCylinderContact(a, b, 1);
+    s32 r = f_ClassifyTombaActorCylinderContact(tomba, actor, 1);
     s32 v;
 
     if (r < 0) {
         return;
     }
     g_ActorLoopCount = 0;
-    if (g_GameState_u8Array_2[0x175] == 6 && a[0x144] == 1) {
+    if (g_GameState_u8Array_2[0x175] == 6 && tomba->unk144 == 1) {
         if (r < 2) {
-            f_StartActorImpactOrTombaRebound(b, -0x7FFF, 0x10, 0x20);
+            f_StartActorImpactOrTombaRebound(actor, -0x7FFF, 0x10, 0x20);
             return;
         }
     }
     if (g_ScriptedInteractionMode != 0) {
         return;
     }
-    if (a[0] & 6) {
+    if (tomba->flags & 6) {
         return;
     }
-    if (a[0x144] >= 2) {
+    if (tomba->unk144 >= 2) {
         return;
     }
-    if (a[0x164] != 0) {
+    if (tomba->supportKind != 0) {
         return;
     }
     if (g_GameState_u8Array_2[0x175] != 6) {
         f_QueueResourceMessage(0x2A, 0x41);
     }
     v = g_ContactAngle;
-    a[4] = 2;
-    a[5] = 2;
-    a[0] = 3;
-    a[6] = 0;
-    *(s16 *)(a + 0x172) = 0x78;
-    a[0x2B] = v >> 4;
+    tomba->state = 2;
+    tomba->subState = 2;
+    tomba->flags = 3;
+    tomba->step = 0;
+    tomba->recoveryTimer = 0x78;
+    tomba->hitAngle = v >> 4;
 }
 /* Scans Tomba against special A00 actor types not handled by the normal contact pass. It includes the Golden
  * Crab interaction and custom message, plus type-specific handlers for quest, hazard, and compound actors. */
-void f_ResolveTombaQuestAndSpecialContacts(u8 *a)
+void f_ResolveTombaQuestAndSpecialContacts(Tomba *tomba)
 {
     u8 **l = g_ActorListA;
-    u8 *p;
+    Actor *p;
 
     g_ActorLoopCount = g_ActorListACount;
     while (g_ActorLoopCount != 0) {
         p = *l;
         g_ActorLoopCount--;
         l++;
-        if (p[0] & 1) {
-            if (p[0xC] == 9) {
-                if (!(S16_AT(a, 0x17E) & 0x8200)) {
-                    f_ResolveTombaPlaneSwitchActorContact(a, p);
+        if (p->flags & 1) {
+            if (p->allocClass == 9) {
+                if (!(AS_S16(tomba->appearanceFlags) & 0x8200)) {
+                    f_ResolveTombaPlaneSwitchActorContact(tomba, p);
                 }
             } else {
-                switch (p[2]) {
+                switch (p->variant) {
                 case 3:
-                    f_ResolveTombaSpecialCylinderContact(a, p);
+                    f_ResolveTombaSpecialCylinderContact(tomba, p);
                     break;
                 case 7:
-                    f_ResolveTombaType7ActorContact(a, p);
+                    f_ResolveTombaType7ActorContact(tomba, p);
                     break;
                 case 4:
-                    inl_GoldenCrab(a, p);
+                    inl_GoldenCrab(tomba, p);
                     break;
                 case 0xF:
                 case 0x14:
                 case 0x56:
-                    f_ResolveTombaConfiguredActorContact(a, p, 0);
+                    f_ResolveTombaConfiguredActorContact(tomba, p, 0);
                     break;
                 case 8:
-                    f_ResolveTombaType8ActorContact(a, p);
+                    f_ResolveTombaType8ActorContact(tomba, p);
                     break;
                 case 0x13:
-                    f_ResolveTombaType13ActorContact(a, p);
+                    f_ResolveTombaType13ActorContact(tomba, p);
                     break;
                 case 0x2F:
-                    f_ResolveTombaConfiguredActorContact(a, p, 2);
+                    f_ResolveTombaConfiguredActorContact(tomba, p, 2);
                     break;
                 }
             }
@@ -4410,24 +4411,24 @@ void f_ResolveTombaQuestAndSpecialContacts(u8 *a)
 typedef struct { u8 pad[0xC0]; u8 *parts[1]; } PartsOwner;
 extern s16 D_1F80018E;
 /* f_ResolveTombaPlaneSwitcherCylinderContact, inlined */
-static inline void inl_80114F94(u8 *a, u8 *b) {
-    b[0x29] = 0;
-    if (a[0x16B] != 0) {
-        if (D_1F800184_u8Ptr == b) {
-            f_ResolveTombaSelectedCompoundContact(a, b, PTR_AT(b, 0xC4));
+static inline void inl_80114F94(Tomba *tomba, Actor *actor) {
+    actor->onGround = 0;
+    if (tomba->forcedOrientation != 0) {
+        if (D_1F800184_u8Ptr == actor) {
+            f_ResolveTombaSelectedCompoundContact(tomba, actor, actor->parts[1]);
         }
         return;
     }
-    switch (f_ResolveTombaActorCylinderContact(a, b, PTR_AT(b, 0xC8))) {
+    switch (f_ResolveTombaActorCylinderContact(tomba, actor, actor->parts[2])) {
     case 2:
-        b[0x29] = 1;
+        actor->onGround = 1;
         if (D_1F80018E != 0) {
             D_1F80018E = 0x10;
         }
         break;
     case 0:
-        if ((U16_AT(b, 0x60) & 2) && f_ResolveTombaActorCylinderContact(a, b, PTR_AT(b, 0xCC)) == 2) {
-            b[0x29] = 0x81;
+        if ((actor->unk60 & 2) && f_ResolveTombaActorCylinderContact(tomba, actor, actor->parts[3]) == 2) {
+            actor->onGround = 0x81;
             if (D_1F80018E != 0) {
                 D_1F80018E = 0x20;
             }
@@ -4436,25 +4437,25 @@ static inline void inl_80114F94(u8 *a, u8 *b) {
     }
 }
 /* f_ResolveTombaDualBoxPartContact, inlined */
-static inline void inl_80114664(u8 *a, u8 *b) {
-    b[0x29] = 0;
-    switch (f_ResolveTombaBoxPartContact(a, b, PTR_AT(b, 0xC4), 1)) {
+static inline void inl_80114664(Tomba *tomba, Actor *actor) {
+    actor->onGround = 0;
+    switch (f_ResolveTombaBoxPartContact(tomba, actor, actor->parts[1], 1)) {
     case 0:
         break;
     case 2:
         goto hit;
     }
-    switch (f_ResolveTombaBoxPartContact(a, b, PTR_AT(b, 0xC0), 0)) {
+    switch (f_ResolveTombaBoxPartContact(tomba, actor, actor->parts[0], 0)) {
     case 0:
         break;
     case 2:
     hit:
-        b[0x29] = 1;
+        actor->onGround = 1;
         break;
     }
 }
 /* f_ResolveTombaMultipartActorContact, inlined */
-static inline void inl_ResolveTombaMultipartActorContact(u8 *a, PartsOwner *b) {
+static inline void inl_ResolveTombaMultipartActorContact(Tomba *tomba, PartsOwner *b) {
     s32 i;
 
     for (i = 2; i < b->pad[8] - 1; i++) {
@@ -4462,21 +4463,21 @@ static inline void inl_ResolveTombaMultipartActorContact(u8 *a, PartsOwner *b) {
             return;
         }
         if (i == b->pad[8] - 2 && S16_AT(b->parts[b->pad[8] - 1], 0x16) == 0) {
-            if (f_TestActorAgainstPartCylinderOverlap(a, b, b->parts[i]) != 0) {
+            if (f_TestActorAgainstPartCylinderOverlap(tomba, b, b->parts[i]) != 0) {
                 b->pad[0x29] = 1;
-                b->pad[0x47] = f_TestWrappedAngleSide((s16)g_ContactAngle, S16_AT(a, 0x56), 1);
+                b->pad[0x47] = f_TestWrappedAngleSide((s16)g_ContactAngle, tomba->rotY, 1);
                 return;
             }
-        } else if (f_ResolveActorAgainstPartCylinderContact(a, b, b->parts[i]) != 0) {
+        } else if (f_ResolveActorAgainstPartCylinderContact(tomba, b, b->parts[i]) != 0) {
             return;
         }
     }
 }
 /* Primary Tomba-to-actor collision dispatcher for the prepared active actor list. It routes actor types
  * through ordinary, compound, moving-platform, plane-switch, bridge, and special A00 contact helpers. */
-void f_ResolveTombaActorContacts(u8 *a) {
+void f_ResolveTombaActorContacts(Tomba *tomba) {
     u8 **p;
-    u8 *b;
+    Actor *b;
 
     p = g_ActorListB;
     g_ActorLoopCount = g_ActorListBCount;
@@ -4484,62 +4485,62 @@ void f_ResolveTombaActorContacts(u8 *a) {
         b = *p;
         g_ActorLoopCount--;
         p++;
-        if (b[0] & 1) {
-            switch (b[2]) {
+        if (b->flags & 1) {
+            switch (b->variant) {
             case 0:
-                inl_80114F94(a, b);
+                inl_80114F94(tomba, b);
                 break;
             case 1:
-                f_ResolveActorAgainstPartCylinderContact(a, b, PTR_AT(b, 0xC0));
+                f_ResolveActorAgainstPartCylinderContact(tomba, b, b->parts[0]);
                 break;
             case 2:
             case 4:
             case 7:
-                f_ResolveTombaRotatedPartContact(a, b, PTR_AT(b, 0xC0));
+                f_ResolveTombaRotatedPartContact(tomba, b, b->parts[0]);
                 break;
             case 3:
-                f_ResolveTombaInteractiveCylinderContact(a, b, PTR_AT(b, 0xC0));
+                f_ResolveTombaInteractiveCylinderContact(tomba, b, b->parts[0]);
                 break;
             case 5:
                 do {
                     do {
-                        inl_80114664(a, b);
+                        inl_80114664(tomba, b);
                     } while (0);
                 } while (0);
                 break;
             case 6:
-                f_ResolveTombaOnNetBridge(a, b);
+                f_ResolveTombaOnNetBridge(tomba, b);
                 break;
             case 8:
-                f_ResolveTombaOrientedWallContact(a, b, PTR_AT(b, 0xC0));
+                f_ResolveTombaOrientedWallContact(tomba, b, b->parts[0]);
                 break;
             case 14:
             case 15:
-                f_ArmTombaFacingInteraction44(a, b);
+                f_ArmTombaFacingInteraction44(tomba, b);
                 break;
             case 16:
-                inl_ResolveTombaMultipartActorContact(a, (PartsOwner *)b);
+                inl_ResolveTombaMultipartActorContact(tomba, (PartsOwner *)b);
                 break;
             case 17:
-                f_ResolveTombaCircularPartContact(a, b, PTR_AT(b, 0xC4));
+                f_ResolveTombaCircularPartContact(tomba, b, b->parts[1]);
                 break;
             case 12:
-                f_ResolveTombaPlaneTransitionActorContact(a, b);
+                f_ResolveTombaPlaneTransitionActorContact(tomba, b);
                 break;
             case 18:
-                f_ResolveTombaType12ActorContact(a, b);
+                f_ResolveTombaType12ActorContact(tomba, b);
                 break;
             case 24:
             case 44:
-                f_TestAndMarkTombaActorCylinderOverlap(a, b);
+                f_TestAndMarkTombaActorCylinderOverlap(tomba, b);
                 break;
             case 101:
-                f_ResolveTombaType65ActorContact(a, b);
+                f_ResolveTombaType65ActorContact(tomba, b);
                 break;
             case 9:
             case 50:
             case 75:
-                f_ArmTombaFacingInteraction45(a, b);
+                f_ArmTombaFacingInteraction45(tomba, b);
                 break;
             }
         }
@@ -4550,21 +4551,21 @@ extern u8 *g_ActiveWorldActors;
 /* Walks the linked list at g_ActiveWorldActors and resolves each enabled active collider against the prepared
  * static/platform actor list. Successful blocking contacts stop the current candidate scan. */
 void f_ResolveActiveColliderStaticContacts(void) {
-    u8 *a;
-    u8 *b;
+    Actor *a;
+    Actor *b;
     u8 **lb;
 
     if (*(s16 *)&g_ActorListACount == 0) {
         return;
     }
-    for (a = g_ActiveWorldActors; a != NULL; a = PTR_AT(a, 0x24)) {
-        if ((a[0] & 1) && a[0x2B] == 0) {
+    for (a = g_ActiveWorldActors; a != NULL; a = a->next) {
+        if ((a->flags & 1) && a->hitAngle == 0) {
             lb = g_ActorListA;
             for (g_ActorLoopCount = g_ActorListACount; g_ActorLoopCount != 0;) {
                 b = *lb++;
                 g_ActorLoopCount--;
-                if (b[0] & 1) {
-                    switch (b[2]) {
+                if (b->flags & 1) {
+                    switch (b->variant) {
                     case 0:
                     case 3:
                         f_ResolveActiveColliderStaticActorContact(a, b, 0);
@@ -4587,8 +4588,8 @@ void f_ResolveActiveColliderStaticContacts(void) {
                         break;
                     case 19:
                         if (f_TestActorCylinderOverlap(a, b) != 0) {
-                            b[0x2B] = 1;
-                            b[0x46] = U16_AT(a, 0x56) >> 4;
+                            b->hitAngle = 1;
+                            b->animation = a->rotY >> 4;
                             f_ApplyActiveColliderImpactResponse(a, b, 0, 0);
                             g_ActorLoopCount = 0;
                         }
@@ -4609,8 +4610,8 @@ static inline u8 *GetTombaActor(void) {
 /* Walks the linked list at g_ActiveWorldActors and dispatches each enabled active collider against the
  * prepared dynamic actor list, applying type-specific impact, sound, state, and compound-part handling. */
 void f_ResolveActiveColliderActorContacts(void) {
-    u8 *a;
-    u8 *b;
+    Actor *a;
+    Actor *b;
     u8 **lb;
     s32 i;
     u8 *c;
@@ -4619,43 +4620,43 @@ void f_ResolveActiveColliderActorContacts(void) {
     if (*(s16 *)&g_ActorListBCount == 0) {
         return;
     }
-    for (a = g_ActiveWorldActors; a != NULL; a = PTR_AT(a, 0x24)) {
-        if ((a[0] & 1) && a[0x2B] == 0) {
+    for (a = g_ActiveWorldActors; a != NULL; a = a->next) {
+        if ((a->flags & 1) && a->hitAngle == 0) {
             lb = g_ActorListB;
             for (g_ActorLoopCount = g_ActorListBCount; g_ActorLoopCount != 0;) {
                 b = *lb++;
                 g_ActorLoopCount--;
-                if (b[0] & 1) {
-                    switch (b[2]) {
+                if (b->flags & 1) {
+                    switch (b->variant) {
                     case 0:
-                        if (a[2] == 0 || b != PTR_AT(GetTombaActor(), 0x158)) {
+                        if (a->variant == 0 || b != PTR_AT(GetTombaActor(), 0x158)) {
                             f_ResolveActiveColliderType0Contact(a, b);
                         }
                         break;
                     case 1:
-                        if (a[2] == 0 || b != PTR_AT(GetTombaActor(), 0x158)) {
-                            f_ResolveActiveColliderPartContact(a, b, CPART_225d(b, 0), 0x1200);
+                        if (a->variant == 0 || b != PTR_AT(GetTombaActor(), 0x158)) {
+                            f_ResolveActiveColliderPartContact(a, b, CPART_225d((u8 *)b, 0), 0x1200);
                         }
                         break;
                     case 2:
                     case 4:
                     case 7:
-                        f_ResolveActiveColliderRotatedPartContact(a, b, CPART_225d(b, 0));
+                        f_ResolveActiveColliderRotatedPartContact(a, b, CPART_225d((u8 *)b, 0));
                         break;
                     case 6:
                         f_CheckNetBridgeImpact(a, b);
                         break;
                     case 17:
-                        f_ResolveActiveColliderConfiguredPartContact(a, b, CPART_225d(b, 1), 0x200);
+                        f_ResolveActiveColliderConfiguredPartContact(a, b, CPART_225d((u8 *)b, 1), 0x200);
                         break;
                     case 3:
-                        if (f_TestActorAgainstPartCylinderBounds(a, b, CPART_225d(b, 0)) != 0) {
-                            f_ApplyActiveColliderImpactResponse(a, b, CPART_225d(b, 0), 0x400);
+                        if (f_TestActorAgainstPartCylinderBounds(a, b, CPART_225d((u8 *)b, 0)) != 0) {
+                            f_ApplyActiveColliderImpactResponse(a, b, CPART_225d((u8 *)b, 0), 0x400);
                             t = g_ContactAngle;
-                            b[0x2B] = 1;
-                            b[0x46] = t >> 4;
-                            if (a[0x5E] != 0) {
-                                b[0x2B] = 0x81;
+                            b->hitAngle = 1;
+                            b->animation = t >> 4;
+                            if (a->behaviour != 0) {
+                                b->hitAngle = 0x81;
                             }
                             g_ActorLoopCount = 0;
                         }
@@ -4664,16 +4665,16 @@ void f_ResolveActiveColliderActorContacts(void) {
                         f_ResolveActiveColliderCompoundPartContact(a, b);
                         break;
                     case 8:
-                        f_ResolveActiveColliderOrientedWallContact(a, b, CPART_225d(b, 0));
+                        f_ResolveActiveColliderOrientedWallContact(a, b, CPART_225d((u8 *)b, 0));
                         break;
                     case 16:
-                        for (i = 2; i < b[8]; i++) {
-                            c = CPART_225d(b, i);
+                        for (i = 2; i < b->partFrame; i++) {
+                            c = CPART_225d((u8 *)b, i);
                             if (S16_AT(c, 0x16) == 2) {
                                 break;
                             }
                             if (f_TestActorAgainstPartCylinderOverlap(a, b, c) != 0) {
-                                f_ApplyActiveColliderImpactResponse(a, b, CPART_225d(b, i), 0);
+                                f_ApplyActiveColliderImpactResponse(a, b, CPART_225d((u8 *)b, i), 0);
                                 f_PlaySoundEffect(0x8D, 0, 0);
                                 g_ActorLoopCount = 0;
                                 break;
@@ -4688,9 +4689,9 @@ void f_ResolveActiveColliderActorContacts(void) {
                         break;
                     case 44:
                         if (f_TestActorCylinderOverlap(a, b) != 0) {
-                            b[0] = 2;
-                            b[4] = 2;
-                            b[5] = 0;
+                            b->flags = 2;
+                            b->state = 2;
+                            b->subState = 0;
                             g_ActorLoopCount = 0;
                         }
                         break;
@@ -4709,15 +4710,15 @@ extern u8 g_ActorListCCount;
 /* f_ResolveA00ActiveActorCollisionCandidates, inlined */
 static inline void inl_ResolveA00ActiveActorCollisionCandidates(void) {
     u8 **list = g_ActorListC;
-    u8 *a;
+    Actor *a;
 
     for (g_ActorLoopCount2 = g_ActorListCCount; g_ActorLoopCount2 != 0;) {
         a = *list++;
         g_ActorLoopCount2--;
-        if (!(a[0] & 2)) {
-            switch (a[2]) {
+        if (!(a->flags & 2)) {
+            switch (a->variant) {
             case 1:
-                if (a[3] != 1) {
+                if (a->subtype != 1) {
                     break;
                 }
             case 0:
@@ -4733,10 +4734,10 @@ static inline void inl_ResolveA00ActiveActorCollisionCandidates(void) {
  * resolves active colliders, processes environment candidates, actor pairs, platform pairs, and final Tomba
  * support contact. */
 void f_UpdateA00CollisionInteractions(void) {
-    u8 *g = g_Tomba;
+    Tomba *tomba = g_Tomba;
 
-    f_PrepareTombaCollisionFrame(g);
-    switch (g[0]) {
+    f_PrepareTombaCollisionFrame(tomba);
+    switch (tomba->flags) {
     default:
     case 1:
     case 3:
@@ -4744,12 +4745,12 @@ void f_UpdateA00CollisionInteractions(void) {
     case 5:
     case 7:
         do {
-            f_ResolveTombaClass5ActorContacts(g);
+            f_ResolveTombaClass5ActorContacts(tomba);
         } while (0);
-        f_ResolveTombaQuestAndSpecialContacts(g);
+        f_ResolveTombaQuestAndSpecialContacts(tomba);
     case 2:
-        if (*(u32 *)(g + 0x158) < 2) {
-            f_ResolveTombaActorContacts(g);
+        if (AS_U32(tomba->supportTarget) < 2) {
+            f_ResolveTombaActorContacts(tomba);
         }
     case 0:
     case 6:
@@ -4761,73 +4762,73 @@ void f_UpdateA00CollisionInteractions(void) {
     inl_ResolveA00ActiveActorCollisionCandidates();
     f_ResolveA00ActorPairContacts();
     f_ResolveA00PlatformPairContacts();
-    f_EnforceA00TombaBoundsAndInteriorExit(g);
+    f_EnforceA00TombaBoundsAndInteriorExit(tomba);
 }
 
 /* f_ResolveTombaPrimaryCircularSupportContact, inlined */
-static inline void inl_PrimaryCircularSupportContact(u8 *a, u8 *b) {
+static inline void inl_PrimaryCircularSupportContact(Tomba *tomba, u8 *b) {
     s16 t;
 
-    if (f_TestTombaSupportPointAgainstPartBounds(a, b, PTR_AT(b, 0xC0)) != 0) {
+    if (f_TestTombaSupportPointAgainstPartBounds(tomba, b, PTR_AT(b, 0xC0)) != 0) {
         b[0x29] = 1;
-        t = S16_AT(b, 0x80) + S16_AT(a, 0x80);
-        a[0x164] = 1;
-        a[0x15C] = 0;
+        t = S16_AT(b, 0x80) + tomba->radius;
+        tomba->supportKind = 1;
+        tomba->unk15C = 0;
         D_1F800080_u8Ptr = b;
         g_ActorLoopCount = 0;
-        S16_AT(a, 0x152) = t - 0xC;
+        tomba->supportDistance = t - 0xC;
     }
 }
 /* f_ResolveTombaDualCircularSupportContact, inlined */
-static inline void inl_DualCircularSupportContact(u8 *a, u8 *b) {
-    if (f_CheckTombaCircularPlatformContact(a, b, PTR_AT(b, 0xC8)) != 0) {
+static inline void inl_DualCircularSupportContact(Tomba *tomba, u8 *b) {
+    if (f_CheckTombaCircularPlatformContact(tomba, b, PTR_AT(b, 0xC8)) != 0) {
         D_1F800080_u8Ptr = b;
-        a[0x15C] = 0;
-        a[0x164] = 1;
+        tomba->unk15C = 0;
+        tomba->supportKind = 1;
         b[0x29] = 1;
-    } else if ((U16_AT(b, 0x60) & 2) && f_CheckTombaCircularPlatformContact(a, b, PTR_AT(b, 0xCC)) != 0) {
+    } else if ((U16_AT(b, 0x60) & 2) && f_CheckTombaCircularPlatformContact(tomba, b, PTR_AT(b, 0xCC)) != 0) {
         D_1F800080_u8Ptr = b;
-        a[0x15C] = 1;
-        a[0x164] = 1;
+        tomba->unk15C = 1;
+        tomba->supportKind = 1;
         b[0x29] = 0x81;
     }
 }
 /* f_ResolveTombaSecondaryPartSideContact, inlined */
-static inline void inl_SecondaryPartSideContact(u8 *a, u8 *b) {
+static inline void inl_SecondaryPartSideContact(Tomba *tomba, u8 *b) {
     u16 t, u;
 
-    if (f_TestTombaSupportPointAgainstPartBounds(a, b, PTR_AT(b, 0xC4)) != 0 && a[0x147] == 0) {
-        if (S32_AT(PTR_AT(b, 0xC4), 0x2C) - S16_AT(b, 0x80) >= S16_AT(a, 0x2E)) {
-            S16_AT(a, 0x156) = 20;
+    if (f_TestTombaSupportPointAgainstPartBounds(tomba, b, PTR_AT(b, 0xC4)) != 0 && tomba->facing == 0) {
+        if (S32_AT(PTR_AT(b, 0xC4), 0x2C) - S16_AT(b, 0x80) >= tomba->x) {
+            tomba->supportOffsetY = 20;
             t = U16_AT(b, 0x80);
-            u = U16_AT(a, 0x80);
-            a[0x164] = 2;
+            u = tomba->radius;
+            tomba->supportKind = 2;
             D_1F800080_u8Ptr = b;
             g_ActorLoopCount = 0;
-            S16_AT(a, 0x152) = -(t + u);
+            tomba->supportDistance = -(t + u);
         }
     }
 }
 /* f_ResolveTombaRotatedCircularSupportContact, inlined */
-static inline void inl_RotatedCircularSupportContact(u8 *a, u8 *b)
+static inline void inl_RotatedCircularSupportContact(Tomba *tomba, u8 *b)
 {
-    if (f_CheckTombaRotatedCircularContact(a, b, *(void **)(b + 0xC0)) != 0) {
-        a[0x164] = 3;
+    if (f_CheckTombaRotatedCircularContact(tomba, b, *(void **)(b + 0xC0)) != 0) {
+        tomba->supportKind = 3;
         D_1F800080_u8Ptr = b;
         g_ActorLoopCount = 0;
     }
 }
 /* f_ResolveTombaMultipartSupportContact, inlined */
-static inline s32 inl_MultipartSupportContact(u8 *a, u8 *b) {
+static inline s32 inl_MultipartSupportContact(Tomba *tomba, u8 *b) {
     s32 i;
 
     for (i = 2; i < b[8] - 1; i++) {
         if (*(s16 *)(((u8 **)(b + 0xC0))[i] + 0x16) > 0) {
             return 0;
         }
-        if (f_TestTombaSupportPointAgainstPartBounds(a, b, ((u8 **)(b + 0xC0))[i]) != 0) {
-            a[0x164] = 5;
-            a[0x15C] = 1;
+        if (f_TestTombaSupportPointAgainstPartBounds(tomba, b, ((u8 **)(b + 0xC0))[i]) != 0) {
+            tomba->supportKind = 5;
+            tomba->unk15C = 1;
             D_1F800080_u8Ptr = b;
             g_ActorLoopCount = 0;
             return 1;
@@ -4836,11 +4837,11 @@ static inline s32 inl_MultipartSupportContact(u8 *a, u8 *b) {
     return 0;
 }
 /* f_ResolveTombaSecondaryCircularSupportContact, inlined */
-static inline void inl_SecondaryCircularSupportContact(u8 *a, u8 *b)
+static inline void inl_SecondaryCircularSupportContact(Tomba *tomba, u8 *b)
 {
-    if (f_TestTombaSupportPointAgainstPartBounds(a, b, *(void **)(b + 0xC4)) != 0) {
+    if (f_TestTombaSupportPointAgainstPartBounds(tomba, b, *(void **)(b + 0xC4)) != 0) {
         b[0x29] = 1;
-        a[0x164] = 3;
+        tomba->supportKind = 3;
         D_1F800080_u8Ptr = b;
         g_ActorLoopCount = 0;
     }
@@ -4848,7 +4849,7 @@ static inline void inl_SecondaryCircularSupportContact(u8 *a, u8 *b)
 /* Scans the prepared dynamic actor list for a platform or compound part supporting/overlapping Tomba. It
  * records the actor, contact part, correction offsets and contact-state code, then stops on the first
  * accepted support. */
-u8 *f_FindTombaSupportActor(u8 *a)
+u8 *f_FindTombaSupportActor(Tomba *tomba)
 {
     u8 **l = g_ActorListBPrevious;
     u8 *p;
@@ -4861,27 +4862,27 @@ u8 *f_FindTombaSupportActor(u8 *a)
         if (p[0] & 1) {
             switch (p[2]) {
             case 0:
-                inl_DualCircularSupportContact(a, p);
+                inl_DualCircularSupportContact(tomba, p);
                 break;
             case 1:
-                inl_PrimaryCircularSupportContact(a, p);
+                inl_PrimaryCircularSupportContact(tomba, p);
                 break;
             case 2:
             case 4:
             case 7:
-                inl_RotatedCircularSupportContact(a, p);
+                inl_RotatedCircularSupportContact(tomba, p);
                 break;
             case 0x11:
-                inl_SecondaryCircularSupportContact(a, p);
+                inl_SecondaryCircularSupportContact(tomba, p);
                 break;
             case 5:
-                inl_SecondaryPartSideContact(a, p);
+                inl_SecondaryPartSideContact(tomba, p);
                 break;
             case 8:
-                f_ResolveTombaOrientedPlatformContact(a, p, PTR_AT(p, 0xC0));
+                f_ResolveTombaOrientedPlatformContact(tomba, p, PTR_AT(p, 0xC0));
                 break;
             case 0x10:
-                inl_MultipartSupportContact(a, p);
+                inl_MultipartSupportContact(tomba, p);
                 break;
             }
         }
@@ -4912,35 +4913,35 @@ extern u8 g_InteriorTransition;
 extern u8 D_8014A258[];
 /* Tests Tomba against the actor's primary circular support part. On contact it records support class 1, part
  * index 0, radial offset, and the accepted actor. */
-void f_ResolveTombaPrimaryCircularSupportContact(u8 *a, u8 *b) {
+void f_ResolveTombaPrimaryCircularSupportContact(Tomba *tomba, u8 *b) {
     s16 t;
 
-    if (f_TestTombaSupportPointAgainstPartBounds(a, b, PTR_AT(b, 0xC0)) != 0) {
+    if (f_TestTombaSupportPointAgainstPartBounds(tomba, b, PTR_AT(b, 0xC0)) != 0) {
         b[0x29] = 1;
-        t = S16_AT(b, 0x80) + S16_AT(a, 0x80);
-        a[0x164] = 1;
-        a[0x15C] = 0;
+        t = S16_AT(b, 0x80) + tomba->radius;
+        tomba->supportKind = 1;
+        tomba->unk15C = 0;
         D_1F800080_u8Ptr = b;
         g_ActorLoopCount = 0;
-        S16_AT(a, 0x152) = t - 0xC;
+        tomba->supportDistance = t - 0xC;
     }
 }
 
 extern s16 g_ContactAngle_s16;
 /* Scans active actors for contact with the Rare Fish pickup and records the collision side in pickup+0x2B. */
-void f_ResolveRareFishCollision(u8 *a) {
-    u8 *p;
+void f_ResolveRareFishCollision(Actor *actor) {
+    Actor *p;
     s32 r;
 
-    for (p = g_ActiveWorldActors; p != NULL; p = PTR_AT(p, 0x24)) {
-        if ((p[0] & 1) && p[0x2B] == 0) {
-            if (f_TestActorCylinderOverlap(p, a) != 0) {
+    for (p = g_ActiveWorldActors; p != NULL; p = p->next) {
+        if ((p->flags & 1) && p->hitAngle == 0) {
+            if (f_TestActorCylinderOverlap(p, actor) != 0) {
                 if (f_TestWrappedAngleSide(0, g_ContactAngle_s16, 0) != 0) {
-                    a[0x2B] = 4;
+                    actor->hitAngle = 4;
                 } else {
-                    a[0x2B] = 2;
+                    actor->hitAngle = 2;
                 }
-                f_ApplyActiveColliderImpactResponse(p, a, 0, 0);
+                f_ApplyActiveColliderImpactResponse(p, actor, 0, 0);
                 r = 1;
             } else {
                 r = 0;
@@ -4954,32 +4955,32 @@ void f_ResolveRareFishCollision(u8 *a) {
 
 /* Tests the primary and optional secondary circular support parts. It records the selected part index and
  * marks the actor with contact flag 1 or 0x81. */
-void f_ResolveTombaDualCircularSupportContact(u8 *a, u8 *b) {
-    if (f_CheckTombaCircularPlatformContact(a, b, PTR_AT(b, 0xC8)) != 0) {
+void f_ResolveTombaDualCircularSupportContact(Tomba *tomba, u8 *b) {
+    if (f_CheckTombaCircularPlatformContact(tomba, b, PTR_AT(b, 0xC8)) != 0) {
         D_1F800080_u8Ptr = b;
-        a[0x15C] = 0;
-        a[0x164] = 1;
+        tomba->unk15C = 0;
+        tomba->supportKind = 1;
         b[0x29] = 1;
-    } else if ((U16_AT(b, 0x60) & 2) && f_CheckTombaCircularPlatformContact(a, b, PTR_AT(b, 0xCC)) != 0) {
+    } else if ((U16_AT(b, 0x60) & 2) && f_CheckTombaCircularPlatformContact(tomba, b, PTR_AT(b, 0xCC)) != 0) {
         D_1F800080_u8Ptr = b;
-        a[0x15C] = 1;
-        a[0x164] = 1;
+        tomba->unk15C = 1;
+        tomba->supportKind = 1;
         b[0x29] = 0x81;
     }
 }
 
 /* Uses a resident special-contact test, then records support class 1, an actor-variant vertical offset,
  * radial offset, and the accepted actor. The resident solver's exact shape is unresolved. */
-void f_ResolveTombaSpecialSupportContact(u8 *a, u8 *b) {
-    if (f_TestTombaSupportPointAgainstActorBounds(a, b) != 0) {
+void f_ResolveTombaSpecialSupportContact(Tomba *tomba, u8 *b) {
+    if (f_TestTombaSupportPointAgainstActorBounds(tomba, b) != 0) {
         if (b[3] == 1) {
-            S16_AT(a, 0x156) = -0x58;
+            tomba->supportOffsetY = -0x58;
         } else {
-            S16_AT(a, 0x156) = -0x1E;
+            tomba->supportOffsetY = -0x1E;
         }
-        S16_AT(a, 0x152) = U16_AT(b, 0x80) + U16_AT(a, 0x80) - 12;
+        tomba->supportDistance = U16_AT(b, 0x80) + tomba->radius - 12;
         b[0x5E] = 1;
-        a[0x164] = 1;
+        tomba->supportKind = 1;
         D_1F800080_u8Ptr = b;
         g_ActorLoopCount = 0;
     }
@@ -4991,11 +4992,11 @@ extern u8 D_8014C0BC[];
 extern u8 D_8014DE54[];
 /* Runs the resident basic actor-overlap test for an active collider. A hit records contact class 1, copies
  * collider facing to the actor, applies the shared impact response, and stops the scan. */
-void f_ResolveActiveColliderBasicActorContact(u8 *a, u8 *b) {
-    if (f_TestActorCylinderOverlap(a, b) != 0) {
-        b[0x2B] = 1;
-        b[0x46] = U16_AT(a, 0x56) >> 4;
-        f_ApplyActiveColliderImpactResponse(a, b, 0, 0);
+void f_ResolveActiveColliderBasicActorContact(Actor *actor, Actor *other) {
+    if (f_TestActorCylinderOverlap(actor, other) != 0) {
+        other->hitAngle = 1;
+        other->animation = actor->rotY >> 4;
+        f_ApplyActiveColliderImpactResponse(actor, other, 0, 0);
         g_ActorLoopCount = 0;
     }
 }
@@ -5003,53 +5004,53 @@ void f_ResolveActiveColliderBasicActorContact(u8 *a, u8 *b) {
 extern u8 D_800BF9E5_u8;
 /* Handles Tomba contact with the Golden Crab actor. Completed progress bounces the actor; otherwise valid
  * contact shows message 0x2A and starts Tomba's timed grabbed/damage state. */
-void f_ResolveTombaGoldenCrabContact(u8 *a, u8 *b)
+void f_ResolveTombaGoldenCrabContact(Tomba *tomba, Actor *actor)
 {
-    s32 r = f_ClassifyTombaActorCylinderContact(a, b, 1);
+    s32 r = f_ClassifyTombaActorCylinderContact(tomba, actor, 1);
     s32 v;
 
     if (r < 0) {
         return;
     }
     g_ActorLoopCount = 0;
-    if (D_800BF9E5_u8 == 6 && a[0x144] == 1) {
+    if (D_800BF9E5_u8 == 6 && tomba->unk144 == 1) {
         if (r < 2) {
-            f_StartActorImpactOrTombaRebound(b, -0x7FFF, 0x10, 0x20);
+            f_StartActorImpactOrTombaRebound(actor, -0x7FFF, 0x10, 0x20);
             return;
         }
     }
     if (g_ScriptedInteractionMode != 0) {
         return;
     }
-    if (a[0] & 6) {
+    if (tomba->flags & 6) {
         return;
     }
-    if (a[0x144] >= 2) {
+    if (tomba->unk144 >= 2) {
         return;
     }
-    if (a[0x164] != 0) {
+    if (tomba->supportKind != 0) {
         return;
     }
     if (D_800BF9E5_u8 != 6) {
         f_QueueResourceMessage(0x2A, 0x41);
     }
     v = g_ContactAngle;
-    a[4] = 2;
-    a[5] = 2;
-    a[0] = 3;
-    a[6] = 0;
-    *(s16 *)(a + 0x172) = 0x78;
-    a[0x2B] = v >> 4;
+    tomba->state = 2;
+    tomba->subState = 2;
+    tomba->flags = 3;
+    tomba->step = 0;
+    tomba->recoveryTimer = 0x78;
+    tomba->hitAngle = v >> 4;
 }
 
 /* Thin callback adapter that resolves Tomba against the actor's primary rotated cylindrical part. */
-s32 f_ResolveTombaRotatedPartContactAdapter(s32 arg0, s32 arg1) {
-    return f_ResolveTombaRotatedPartContact(arg0, arg1, S32_AT(arg1, 0xC0));
+s32 f_ResolveTombaRotatedPartContactAdapter(Tomba *tomba, Actor *actor) {
+    return f_ResolveTombaRotatedPartContact(tomba, actor, AS_S32(actor->parts[0]));
 }
 
 /* Walks the interior parts of a multipart actor. Ordinary parts use the resident Tomba-part solver; the final
  * enabled part uses the basic overlap test and records contact side. */
-void f_ResolveTombaMultipartActorContact(u8 *a, PartsOwner *b) {
+void f_ResolveTombaMultipartActorContact(Tomba *tomba, PartsOwner *b) {
     s32 i;
 
     for (i = 2; i < b->pad[8] - 1; i++) {
@@ -5057,54 +5058,54 @@ void f_ResolveTombaMultipartActorContact(u8 *a, PartsOwner *b) {
             return;
         }
         if (i == b->pad[8] - 2 && S16_AT(b->parts[b->pad[8] - 1], 0x16) == 0) {
-            if (f_TestActorAgainstPartCylinderOverlap(a, b, b->parts[i]) != 0) {
+            if (f_TestActorAgainstPartCylinderOverlap(tomba, b, b->parts[i]) != 0) {
                 b->pad[0x29] = 1;
-                b->pad[0x47] = f_TestWrappedAngleSide((s16)g_ContactAngle, S16_AT(a, 0x56), 1);
+                b->pad[0x47] = f_TestWrappedAngleSide((s16)g_ContactAngle, tomba->rotY, 1);
                 return;
             }
-        } else if (f_ResolveActorAgainstPartCylinderContact(a, b, b->parts[i]) != 0) {
+        } else if (f_ResolveActorAgainstPartCylinderContact(tomba, b, b->parts[i]) != 0) {
             return;
         }
     }
 }
 
 /* Thin callback adapter that resolves Tomba against the actor's primary centered circular part. */
-s32 f_ResolveTombaCircularPartContactAdapter(s32 arg0, s32 arg1) {
-    return f_ResolveTombaCircularPartContact(arg0, arg1, S32_AT(arg1, 0xC4));
+s32 f_ResolveTombaCircularPartContactAdapter(Tomba *tomba, Actor *actor) {
+    return f_ResolveTombaCircularPartContact(tomba, actor, AS_S32(actor->parts[1]));
 }
 
 /* Tests two actor box parts with opposite correction preference. An underside-class contact marks the actor
  * as contacted. */
-void f_ResolveTombaDualBoxPartContact(u8 *a, u8 *b) {
+void f_ResolveTombaDualBoxPartContact(Actor *actor, Actor *other) {
 
-    b[0x29] = 0;
-    switch (f_ResolveTombaBoxPartContact(a, b, PTR_AT(b, 0xC4), 1)) {
+    other->onGround = 0;
+    switch (f_ResolveTombaBoxPartContact(actor, other, other->parts[1], 1)) {
     case 0:
         break;
     case 2:
         goto hit;
     }
-    switch (f_ResolveTombaBoxPartContact(a, b, PTR_AT(b, 0xC0), 0)) {
+    switch (f_ResolveTombaBoxPartContact(actor, other, other->parts[0], 0)) {
     case 0:
         break;
     case 2:
     hit:
-        b[0x29] = 1;
+        other->onGround = 1;
         break;
     }
 }
 
 /* Tests an active collider against each enabled part of a multipart actor. The first hit applies impact,
  * plays sound 0x8D, and stops the current candidate scan. */
-void f_ResolveActiveColliderMultipartActorContact(u8 *a, u8 *b) {
+void f_ResolveActiveColliderMultipartActorContact(Actor *actor, Actor *other) {
     s32 i;
 
-    for (i = 2; i < b[8]; i++) {
-        if (S16_AT(((u8 **)(b + 0xC0))[i], 0x16) == 2) {
+    for (i = 2; i < other->partFrame; i++) {
+        if (S16_AT((other->parts)[i], 0x16) == 2) {
             return;
         }
-        if (f_TestActorAgainstPartCylinderOverlap(a, b, ((u8 **)(b + 0xC0))[i]) != 0) {
-            f_ApplyActiveColliderImpactResponse(a, b, ((u8 **)(b + 0xC0))[i], 0);
+        if (f_TestActorAgainstPartCylinderOverlap(actor, other, (other->parts)[i]) != 0) {
+            f_ApplyActiveColliderImpactResponse(actor, other, (other->parts)[i], 0);
             f_PlaySoundEffect(0x8D, 0, 0);
             g_ActorLoopCount = 0;
             return;
@@ -5114,27 +5115,27 @@ void f_ResolveActiveColliderMultipartActorContact(u8 *a, u8 *b) {
 
 /* Runs the resident basic overlap test, applies the shared impact response with no explicit part, and stops
  * the candidate scan. */
-void f_ResolveActiveColliderBasicContact(s32 arg0, M2C_UNK arg1) {
+void f_ResolveActiveColliderBasicContact(Actor *actor, M2C_UNK arg1) {
     if (f_TestActorCylinderOverlap() != 0) {
-        f_ApplyActiveColliderImpactResponse(arg0, arg1, 0, 0);
+        f_ApplyActiveColliderImpactResponse(actor, arg1, 0, 0);
         *((s8 *)g_ActorLoopCount_u8) = 0;
     }
 }
 
 /* Tests the actor's secondary support part and accepts only contact from its negative horizontal side. It
  * records support class 2 and the corresponding negative radial offset. */
-void f_ResolveTombaSecondaryPartSideContact(u8 *a, u8 *b) {
+void f_ResolveTombaSecondaryPartSideContact(Tomba *tomba, u8 *b) {
     u16 t, u;
 
-    if (f_TestTombaSupportPointAgainstPartBounds(a, b, PTR_AT(b, 0xC4)) != 0 && a[0x147] == 0) {
-        if (S32_AT(PTR_AT(b, 0xC4), 0x2C) - S16_AT(b, 0x80) >= S16_AT(a, 0x2E)) {
-            S16_AT(a, 0x156) = 20;
+    if (f_TestTombaSupportPointAgainstPartBounds(tomba, b, PTR_AT(b, 0xC4)) != 0 && tomba->facing == 0) {
+        if (S32_AT(PTR_AT(b, 0xC4), 0x2C) - S16_AT(b, 0x80) >= tomba->x) {
+            tomba->supportOffsetY = 20;
             t = U16_AT(b, 0x80);
-            u = U16_AT(a, 0x80);
-            a[0x164] = 2;
+            u = tomba->radius;
+            tomba->supportKind = 2;
             D_1F800080_u8Ptr = b;
             g_ActorLoopCount = 0;
-            S16_AT(a, 0x152) = -(t + u);
+            tomba->supportDistance = -(t + u);
         }
     }
 }
@@ -5142,10 +5143,10 @@ void f_ResolveTombaSecondaryPartSideContact(u8 *a, u8 *b) {
 extern void *D_1F800080;
 /* Tests the actor's primary rotated circular part and records support class 3 and the accepted actor on
  * contact. */
-void f_ResolveTombaRotatedCircularSupportContact(u8 *a, u8 *b)
+void f_ResolveTombaRotatedCircularSupportContact(Tomba *tomba, u8 *b)
 {
-    if (f_CheckTombaRotatedCircularContact(a, b, *(void **)(b + 0xC0)) != 0) {
-        a[0x164] = 3;
+    if (f_CheckTombaRotatedCircularContact(tomba, b, *(void **)(b + 0xC0)) != 0) {
+        tomba->supportKind = 3;
         D_1F800080 = b;
         g_ActorLoopCount = 0;
     }
@@ -5153,16 +5154,16 @@ void f_ResolveTombaRotatedCircularSupportContact(u8 *a, u8 *b)
 
 /* Scans the enabled interior parts of a multipart actor for Tomba support. It records support class 5 and
  * part index 1, returning one on the first accepted part. */
-s32 f_ResolveTombaMultipartSupportContact(u8 *a, u8 *b) {
+s32 f_ResolveTombaMultipartSupportContact(Tomba *tomba, u8 *b) {
     s32 i;
 
     for (i = 2; i < b[8] - 1; i++) {
         if (*(s16 *)(((u8 **)(b + 0xC0))[i] + 0x16) > 0) {
             return 0;
         }
-        if (f_TestTombaSupportPointAgainstPartBounds(a, b, ((u8 **)(b + 0xC0))[i]) != 0) {
-            a[0x164] = 5;
-            a[0x15C] = 1;
+        if (f_TestTombaSupportPointAgainstPartBounds(tomba, b, ((u8 **)(b + 0xC0))[i]) != 0) {
+            tomba->supportKind = 5;
+            tomba->unk15C = 1;
             D_1F800080_s32 = (s32)b;
             g_ActorLoopCount = 0;
             return 1;
@@ -5173,11 +5174,11 @@ s32 f_ResolveTombaMultipartSupportContact(u8 *a, u8 *b) {
 
 /* Tests Tomba against the actor's secondary circular support part. A hit marks the actor and records support
  * class 3. */
-void f_ResolveTombaSecondaryCircularSupportContact(u8 *a, u8 *b)
+void f_ResolveTombaSecondaryCircularSupportContact(Tomba *tomba, u8 *b)
 {
-    if (f_TestTombaSupportPointAgainstPartBounds(a, b, *(void **)(b + 0xC4)) != 0) {
+    if (f_TestTombaSupportPointAgainstPartBounds(tomba, b, *(void **)(b + 0xC4)) != 0) {
         b[0x29] = 1;
-        a[0x164] = 3;
+        tomba->supportKind = 3;
         D_1F800080 = b;
         g_ActorLoopCount = 0;
     }
@@ -5185,7 +5186,7 @@ void f_ResolveTombaSecondaryCircularSupportContact(u8 *a, u8 *b)
 
 /* Walks a multipart target for actor-pair collision. Ordinary parts use the resident pair solver; the final
  * enabled part uses the type-3 solver and records target contact side. */
-void f_ResolveActorPairMultipartContact(u8 *a, PartsOwner *b) {
+void f_ResolveActorPairMultipartContact(Actor *actor, PartsOwner *b) {
     s32 i;
 
     for (i = 2; i < b->pad[8] - 1; i++) {
@@ -5193,12 +5194,12 @@ void f_ResolveActorPairMultipartContact(u8 *a, PartsOwner *b) {
             return;
         }
         if (i == b->pad[8] - 2 && S16_AT(b->parts[b->pad[8] - 1], 0x16) == 0) {
-            if (f_ResolveActorPartCylinderContactClass(a, b, b->parts[i], a[2] == 3) != 0) {
+            if (f_ResolveActorPartCylinderContactClass(actor, b, b->parts[i], actor->variant == 3) != 0) {
                 b->pad[0x29] = 1;
-                b->pad[0x47] = f_TestWrappedAngleSide((s16)g_ContactAngle, S16_AT(a, 0x56), 1);
+                b->pad[0x47] = f_TestWrappedAngleSide((s16)g_ContactAngle, actor->rotY, 1);
                 return;
             }
-        } else if (f_PushActorOutsidePartCylinder(a, b, b->parts[i]) != 0) {
+        } else if (f_PushActorOutsidePartCylinder(actor, b, b->parts[i]) != 0) {
             return;
         }
     }
@@ -5206,17 +5207,17 @@ void f_ResolveActorPairMultipartContact(u8 *a, PartsOwner *b) {
 
 /* Tests a moving actor against the target's primary and optional secondary parts. A top-contact class copies
  * the target's surface state to the moving actor and stops the scan. */
-void f_ResolveActorPairDualPartTopContact(u8 *a, u8 *b) {
-    s32 r = f_ResolveActorPartCylinderContactClass(a, b, PTR_AT(b, 0xC8), 0);
+void f_ResolveActorPairDualPartTopContact(Actor *actor, Actor *other) {
+    s32 r = f_ResolveActorPartCylinderContactClass(actor, other, other->parts[2], 0);
 
     if (r != 0) {
         if (r == 2) {
-            a[0x5F] = b[0x5E];
+            actor->contactSide = other->behaviour;
         }
         g_ActorLoopCount = 0;
-    } else if (U16_AT(b, 0x60) & 2) {
-        if (f_ResolveActorPartCylinderContactClass(a, b, PTR_AT(b, 0xCC), 0) == 2) {
-            a[0x5F] = b[0x5E];
+    } else if (other->unk60 & 2) {
+        if (f_ResolveActorPartCylinderContactClass(actor, other, other->parts[3], 0) == 2) {
+            actor->contactSide = other->behaviour;
             g_ActorLoopCount = 0;
         }
     }
@@ -5225,24 +5226,24 @@ void f_ResolveActorPairDualPartTopContact(u8 *a, u8 *b) {
 extern u8 *D_8014C804_u8Ptr;
 extern u16 D_8014C800;
 /* Thin actor-pair callback that tests the target's primary part and stops the candidate scan on contact. */
-void f_ResolveActorPairPrimaryPartContact(u8 *a, u8 *b) {
-    if (f_PushActorOutsidePartCylinder(a, b, PTR_AT(b, 0xC0)) != 0) {
+void f_ResolveActorPairPrimaryPartContact(Actor *actor, Actor *other) {
+    if (f_PushActorOutsidePartCylinder(actor, other, other->parts[0]) != 0) {
         g_ActorLoopCount = 0;
     }
 }
 
 /* Uses the type-3 cylindrical pair solver. Supported moving actors enter their contact-reaction lifecycle
  * facing the target, then the candidate scan stops. */
-void f_ResolveActorPairInteractiveCylinderContact(u8 *a, u8 *b) {
+void f_ResolveActorPairInteractiveCylinderContact(Actor *actor, Actor *other) {
     s32 k = 3;
 
-    if (f_ResolveActorPairType3Contact(a, b, PTR_AT(b, 0xC0), a[2] == k) != 0) {
-        if (a[2] == k && b[0x5F] == 1) {
-            a[0] = k;
-            a[0x2B] = g_ContactAngle >> 4;
-            a[4] = 2;
-            a[5] = 0;
-            a[6] = 0;
+    if (f_ResolveActorPairType3Contact(actor, other, other->parts[0], actor->variant == k) != 0) {
+        if (actor->variant == k && other->contactSide == 1) {
+            actor->flags = k;
+            actor->hitAngle = g_ContactAngle >> 4;
+            actor->state = 2;
+            actor->subState = 0;
+            actor->step = 0;
         }
         g_ActorLoopCount = 0;
     }
@@ -5281,7 +5282,7 @@ void func_80114CD0(u8 *a) {
 
 /* Clamps Tomba's vertical position to the active A00 floor limit when not exempted by movement flags.
  * Interior 2 additionally enforces the windmill-axis lower bound before ground resolution. */
-void f_ClampA00TombaToInteriorFloor(u8 *a) {
+void f_ClampA00TombaToInteriorFloor(Tomba *tomba) {
     u8 *g = g_SceneState_u8Array;
     u16 lim = U16_AT(g, 0xA);
 
@@ -5290,14 +5291,14 @@ void f_ClampA00TombaToInteriorFloor(u8 *a) {
         if (g_SeesawMovementAxis != 8) {
             break;
         }
-        if (S16_AT(a, 0x36) < 0x1A05) {
-            S16_AT(a, 0x36) = 0x1A04;
+        if (tomba->z < 0x1A05) {
+            tomba->z = 0x1A04;
         }
     case 0:
     case 1:
-        if (!(a[0x145] & 1) && S16_AT(a, 0x32) >= (s16)lim - S16_AT(a, 0x62)) {
-            S16_AT(a, 0x32) = lim - U16_AT(a, 0x62);
-            f_ApplyTombaSupportedContactState(a);
+        if (!(tomba->airState & 1) && tomba->y >= (s16)lim - tomba->bodyHeight) {
+            tomba->y = lim - tomba->bodyHeight;
+            f_ApplyTombaSupportedContactState(tomba);
         }
         break;
     }
@@ -5305,14 +5306,14 @@ void f_ClampA00TombaToInteriorFloor(u8 *a) {
 
 /* Runs the resident basic actor-overlap test, records target contact class 2 or 4 from the current contact
  * angle, applies impact, and returns one on contact. */
-s32 f_ResolveActorPairDirectionalContact(u8 *a, u8 *b) {
-    if (f_TestActorCylinderOverlap(a, b) != 0) {
+s32 f_ResolveActorPairDirectionalContact(Actor *actor, Actor *other) {
+    if (f_TestActorCylinderOverlap(actor, other) != 0) {
         if (f_TestWrappedAngleSide(0, g_ContactAngle_s16, 0) != 0) {
-            b[0x2B] = 4;
+            other->hitAngle = 4;
         } else {
-            b[0x2B] = 2;
+            other->hitAngle = 2;
         }
-        f_ApplyActiveColliderImpactResponse(a, b, 0, 0);
+        f_ApplyActiveColliderImpactResponse(actor, other, 0, 0);
         return 1;
     }
     return 0;
@@ -5320,24 +5321,24 @@ s32 f_ResolveActorPairDirectionalContact(u8 *a, u8 *b) {
 
 /* Starts actor lifecycle state 2 after basic contact with Tomba, unless Tomba is already in matching
  * support-class-5 contact with the same actor variant. */
-void f_StartActorContactReactionAgainstTomba(u8 *a, u8 *b) {
-    if (a[0x164] != 5 || a[0x147] != b[0x47]) {
-        if (f_TestActorCylinderOverlap(a, b) != 0) {
-            b[0] = 2;
-            b[4] = 2;
-            b[5] = 0;
-            b[6] = 0;
+void f_StartActorContactReactionAgainstTomba(Tomba *tomba, Actor *actor) {
+    if (tomba->supportKind != 5 || tomba->facing != actor->unk47) {
+        if (f_TestActorCylinderOverlap(tomba, actor) != 0) {
+            actor->flags = 2;
+            actor->state = 2;
+            actor->subState = 0;
+            actor->step = 0;
         }
     }
 }
 
 /* Tests a moving actor against two consecutive target part pointers with the resident actor-pair solver and
  * stops on the first hit. */
-void f_ResolveActorPairDualPartContact(u8 *a, u8 *b) {
+void f_ResolveActorPairDualPartContact(Actor *actor, Actor *other) {
     s32 i;
 
     for (i = 0; i < 2; i++) {
-        if (f_ResolveActorPartCylinderContactClass(a, b, ((u8 **)(b + 0xC0))[i], 0) != 0) {
+        if (f_ResolveActorPartCylinderContactClass(actor, other, (other->parts)[i], 0) != 0) {
             g_ActorLoopCount = 0;
             return;
         }
@@ -5357,24 +5358,24 @@ void f_StartTargetActorOnBasicContact(s32 arg0, void *arg1) {
 
 /* Resolves Tomba against the primary and optional secondary cylinder of a plane-switch actor. It records
  * front/back contact flags and arms plane-switch state 0x10 or 0x20. */
-void f_ResolveTombaPlaneSwitcherCylinderContact(u8 *a, u8 *b) {
-    b[0x29] = 0;
-    if (a[0x16B] != 0) {
-        if (D_1F800184_u8Ptr == b) {
-            f_ResolveTombaSelectedCompoundContact(a, b, PTR_AT(b, 0xC4));
+void f_ResolveTombaPlaneSwitcherCylinderContact(Tomba *tomba, Actor *actor) {
+    actor->onGround = 0;
+    if (tomba->forcedOrientation != 0) {
+        if (D_1F800184_u8Ptr == actor) {
+            f_ResolveTombaSelectedCompoundContact(tomba, actor, actor->parts[1]);
         }
         return;
     }
-    switch (f_ResolveTombaActorCylinderContact(a, b, PTR_AT(b, 0xC8))) {
+    switch (f_ResolveTombaActorCylinderContact(tomba, actor, actor->parts[2])) {
     case 2:
-        b[0x29] = 1;
+        actor->onGround = 1;
         if (D_1F80018E != 0) {
             D_1F80018E = 0x10;
         }
         break;
     case 0:
-        if ((U16_AT(b, 0x60) & 2) && f_ResolveTombaActorCylinderContact(a, b, PTR_AT(b, 0xCC)) == 2) {
-            b[0x29] = 0x81;
+        if ((actor->unk60 & 2) && f_ResolveTombaActorCylinderContact(tomba, actor, actor->parts[3]) == 2) {
+            actor->onGround = 0x81;
             if (D_1F80018E != 0) {
                 D_1F80018E = 0x20;
             }
@@ -5385,13 +5386,13 @@ void f_ResolveTombaPlaneSwitcherCylinderContact(u8 *a, u8 *b) {
 
 /* Thin callback adapter that passes the actor's primary part to a resident Tomba-contact solver whose exact
  * shape remains unnamed. */
-s32 f_ResolveTombaPrimaryPartContactAdapter(s32 arg0, s32 arg1) {
-    return f_ResolveActorAgainstPartCylinderContact(arg0, arg1, S32_AT(arg1, 0xC0));
+s32 f_ResolveTombaPrimaryPartContactAdapter(Tomba *tomba, Actor *actor) {
+    return f_ResolveActorAgainstPartCylinderContact(tomba, actor, AS_S32(actor->parts[0]));
 }
 
 /* Thin callback adapter for the actor's primary interactive cylinder. */
-s32 f_ResolveTombaInteractiveCylinderContactAdapter(s32 arg0, s32 arg1) {
-    return f_ResolveTombaInteractiveCylinderContact(arg0, arg1, S32_AT(arg1, 0xC0));
+s32 f_ResolveTombaInteractiveCylinderContactAdapter(Tomba *tomba, Actor *actor) {
+    return f_ResolveTombaInteractiveCylinderContact(tomba, actor, AS_S32(actor->parts[0]));
 }
 
 /* Tests broad radial and projected vertical proximity to a reference part. An accepted idle target receives
@@ -5429,17 +5430,17 @@ s32 f_ApplyA00ActorPairProximityTurn(u8 *a, u8 *b, u8 *c)
 
 /* Tests the target's primary part with the resident impact solver. On contact it applies impact, records
  * target facing and front/back contact class, and stops the candidate scan. */
-void f_ResolveActorPairImpactContact(u8 *a, u8 *b)
+void f_ResolveActorPairImpactContact(Actor *actor, Actor *other)
 {
     s32 v;
 
-    if (f_TestActorAgainstPartCylinderBounds(a, b, *(void **)(b + 0xC0)) != 0) {
-        f_ApplyActiveColliderImpactResponse(a, b, *(void **)(b + 0xC0), 0x400);
+    if (f_TestActorAgainstPartCylinderBounds(actor, other, other->parts[0]) != 0) {
+        f_ApplyActiveColliderImpactResponse(actor, other, other->parts[0], 0x400);
         v = g_ContactAngle;
-        b[0x2B] = 1;
-        b[0x46] = v >> 4;
-        if (a[0x5E] != 0) {
-            b[0x2B] = 0x81;
+        other->hitAngle = 1;
+        other->animation = v >> 4;
+        if (actor->behaviour != 0) {
+            other->hitAngle = 0x81;
         }
         g_ActorLoopCount = 0;
     }
@@ -5449,15 +5450,15 @@ void f_ResolveActorPairImpactContact(u8 *a, u8 *b)
  * type 7 actors to the shared A00 collision-list resolver. */
 void f_ResolveA00ActiveActorCollisionCandidates(void) {
     u8 **list = g_ActorListC;
-    u8 *a;
+    Actor *a;
 
     for (g_ActorLoopCount2 = g_ActorListCCount; g_ActorLoopCount2 != 0;) {
         a = *list++;
         g_ActorLoopCount2--;
-        if (!(a[0] & 2)) {
-            switch (a[2]) {
+        if (!(a->flags & 2)) {
+            switch (a->variant) {
             case 1:
-                if (a[3] != 1) {
+                if (a->subtype != 1) {
                     break;
                 }
             case 0:
@@ -5625,20 +5626,20 @@ extern u8 D_800BF9E0;
 u8 *f_SpawnTransientEffect();
 /* Scene callback that advances a Kainen-house placement table until progress 0x1C, then periodically emits
  * randomized particles while the damaged-house state remains active. */
-void f_UpdateKainenHouseSceneSpawner(u8 *a)
+void f_UpdateKainenHouseSceneSpawner(Actor *actor)
 {
     s32 vec[4];
     s32 i;
     u8 *p;
 
-    switch (a[4]) {
+    switch (actor->state) {
     case 0:
         if (D_800BF9E0 >= 0x1C) {
-            a[4] = 3;
+            actor->state = 3;
             break;
         }
         for (i = 0; D_80146F0C[i].k >= 0; i++) {
-            if (D_80146F0C[i].k == a[5]) {
+            if (D_80146F0C[i].k == actor->subState) {
                 ((s16 *)vec)[1] = D_80146F0C[i].x;
                 ((s16 *)vec)[3] = D_80146F0C[i].y;
                 ((s16 *)vec)[5] = D_80146F0C[i].z;
@@ -5654,7 +5655,7 @@ void f_UpdateKainenHouseSceneSpawner(u8 *a)
                 }
             }
         }
-        if (a[5] >= 0x1E) {
+        if (actor->subState >= 0x1E) {
             p = f_SpawnTransientEffect(0x106, -0xB);
             p[3] = 1;
             p = f_SpawnTransientEffect(0x106, -0xA);
@@ -5667,14 +5668,14 @@ void f_UpdateKainenHouseSceneSpawner(u8 *a)
             p[3] = 5;
             p = f_SpawnTransientEffect(0x106, -0x1E);
             p[3] = 6;
-            a[4] = 1;
-            S16_AT(a, 0xA) = 5;
+            actor->state = 1;
+            S16_AT(actor, 0xA) = 5;
         }
-        a[5]++;
+        actor->subState++;
         break;
     case 1:
         if (D_800BF9E0 >= 0x10) {
-            a[4] = 3;
+            actor->state = 3;
             break;
         }
         if (g_InsideWeaponlessInterior != 0) {
@@ -5683,19 +5684,19 @@ void f_UpdateKainenHouseSceneSpawner(u8 *a)
         if (g_SeesawMovementAxis == 1) {
             break;
         }
-        S16_AT(a, 0xA)--;
-        if (S16_AT(a, 0xA) != 0) {
+        S16_AT(actor, 0xA)--;
+        if (S16_AT(actor, 0xA) != 0) {
             break;
         }
         ((s16 *)vec)[1] = (rand() & 0x7F) + 0x2731;
         ((s16 *)vec)[3] = -0x831 - (rand() & 0x7F);
         ((s16 *)vec)[5] = 0x17C3 - (rand() & 0x7F);
         f_SpawnTransientEffectAtFixedPosition(0x101, vec, -0x14);
-        S16_AT(a, 0xA) = (rand() & 7) + 2;
+        S16_AT(actor, 0xA) = (rand() & 7) + 2;
         break;
     case 2:
     case 3:
-        f_RetireSceneController(a);
+        f_RetireSceneController(actor);
         break;
     }
 }
@@ -5759,18 +5760,18 @@ static inline u8 *GB00(void)
 /* Walks the selected Fishermen's Town 16-byte placement table, applies scene/progression gates, allocates
  * enabled actors, copies subtype and position fields, and installs record +0x0C as actor lifecycle callback
  * +0x1C. Optionally stores spawned actor pointers on the scene controller. */
-void f_SpawnFishermensTownActorsFromPlacementTable(u8 *a, s32 mode)
+void f_SpawnFishermensTownActorsFromPlacementTable(Actor *actor, s32 mode)
 {
     u8 *e;
-    u8 *p;
+    Actor *p;
 
-    S16_AT(a, 8) = 0;
+    S16_AT(actor, 0x8) = 0;
     e = g_FishermensTownPlacementTablesByScene[mode];
     if (e[0] == 0xFF) {
         return;
     }
     do {
-        if (mode != 0 && S16_AT(a, 8) >= 0xF) {
+        if (mode != 0 && S16_AT(actor, 0x8) >= 0xF) {
             goto next;
         }
         switch (e[0xA]) {
@@ -5887,19 +5888,19 @@ void f_SpawnFishermensTownActorsFromPlacementTable(u8 *a, s32 mode)
             break;
         }
     spawn:
-        p = f_AllocateActor(a, e[0], e[1], e[2]);
+        p = f_AllocateActor(actor, e[0], e[1], e[2]);
         if (p != NULL) {
-            *(s32 *)(p + 0x2C) = S16_AT(e, 4) << 16;
-            *(s32 *)(p + 0x30) = S16_AT(e, 6) << 16;
-            *(s32 *)(p + 0x34) = S16_AT(e, 8) << 16;
-            p[3] = e[3];
-            S16_AT(p, 0x54) = 0;
-            S16_AT(p, 0x56) = 0;
-            S16_AT(p, 0x58) = 0;
-            *(s32 *)(p + 0x1C) = *(s32 *)(e + 0xC);
+            POS_X(p) = S16_AT(e, 4) << 16;
+            POS_Y(p) = S16_AT(e, 6) << 16;
+            POS_Z(p) = S16_AT(e, 8) << 16;
+            p->subtype = e[3];
+            p->rotX = 0;
+            p->rotY = 0;
+            p->rotZ = 0;
+            AS_S32(p->callback) = *(s32 *)(e + 0xC);
             if (mode != 0) {
-                *(u8 **)(a + (S16_AT(a, 8) << 2) + 0xC) = p;
-                S16_AT(a, 8)++;
+                *(u8 **)((u8 *)actor + (S16_AT(actor, 0x8) << 2) + 0xC) = p;
+                S16_AT(actor, 0x8)++;
             }
         }
     next:
@@ -5918,8 +5919,8 @@ extern u8 g_InteriorTransitionGate;
 /* Updates Fishermen's Town progression triggers. It starts the Gold Fishhook recovery when the barrel state
  * and interaction conditions match, starts the waterfall transition, starts the burning-house event, and
  * clamps two interior boundaries.\n\nEvent ownership atlas: starts 0x02 Go to the Burning House!. */
-void f_UpdateFishermensTownProgressTriggers(u8 *a) {
-    u8 *t = g_Tomba;
+void f_UpdateFishermensTownProgressTriggers(Actor *actor) {
+    Tomba *tomba = g_Tomba;
     u8 *s = g_SceneState_u8Array;
     u8 *g1;
     u8 *g2;
@@ -5930,11 +5931,11 @@ void f_UpdateFishermensTownProgressTriggers(u8 *a) {
         g1 = (u8 *)&g_GameState;
         if (GS1(0x16F) == 0 && (GS1(0x162) == 0 || GS1(0x162) == 0xFF)) {
             if (f_TryPrepareTombaForInteraction() != 0 && s[0x28] == 0xFF) {
-                if (t[0x164] == 0) {
-                    t[4] = 4;
-                    t[5] = 0x21;
-                    t[6] = 0;
-                    f_SetTombaAnimationIfChanged(t, 2, 6);
+                if (tomba->supportKind == 0) {
+                    tomba->state = 4;
+                    tomba->subState = 0x21;
+                    tomba->step = 0;
+                    f_SetTombaAnimationIfChanged(tomba, 2, 6);
                 }
                 f_BeginScriptedInteractionAudio(1, 3);
                 GS1(0x16F) = 0x41;
@@ -5949,13 +5950,13 @@ void f_UpdateFishermensTownProgressTriggers(u8 *a) {
             D_1F800230 = 1;
         }
         g3 = (u8 *)&g_GameState;
-        if (GS3(0x85) == 0 && GS3(0x179) == 0 && t[0x2A] == 0x1F && S16_AT(t, 0x36) < 0x1ACD && S16_AT(t, 0x32) < -0xF9F) {
+        if (GS3(0x85) == 0 && GS3(0x179) == 0 && tomba->zone == 0x1F && tomba->z < 0x1ACD && tomba->y < -0xF9F) {
             if (f_TryPrepareTombaForInteraction() != 0 && D_800BF830 == 0xFF) {
                 f_BeginScriptedInteractionAudio(1, 2);
                 GS3(0x179) = 1;
                 f_ConfigureScriptActorConversation(0, 5, 9);
             } else {
-                S16_AT(t, 0x36) = 0x1ACC;
+                tomba->z = 0x1ACC;
             }
         }
         g4 = (u8 *)&g_GameState;
@@ -5963,14 +5964,14 @@ void f_UpdateFishermensTownProgressTriggers(u8 *a) {
             f_StartEvent(2);
         }
     } else if (s[0xF] == 0) {
-        if (S16_AT(t, 0x36) >= 0x140B) {
-            S32_AT(t, 0x34) = 0x140A0000;
-            g_TombaZ = S16_AT(t, 0x36);
+        if (tomba->z >= 0x140B) {
+            POS_Z(tomba) = 0x140A0000;
+            g_TombaZ = tomba->z;
         }
     } else if (s[0xF] == 1) {
-        if (S16_AT(t, 0x36) < 0x226) {
-            S32_AT(t, 0x34) = 0x2260000;
-            g_TombaZ = S16_AT(t, 0x36);
+        if (tomba->z < 0x226) {
+            POS_Z(tomba) = 0x2260000;
+            g_TombaZ = tomba->z;
         }
     }
 }
@@ -5996,7 +5997,7 @@ extern u16 g_TombaY_u16;
 extern u16 g_TombaZ_u16_2;
 /* Maintains five distance-attenuated, direction-panned ambient sound sources plus the town water ambience.
  * Lost-and-Found, Kainen-house, interior, area, and pause state gate individual sources. */
-void f_UpdateFishermensTownAmbientAudio(u8 *a)
+void f_UpdateFishermensTownAmbientAudio(Actor *actor)
 {
     s16 i;
     u8 area;
@@ -6013,7 +6014,7 @@ void f_UpdateFishermensTownAmbientAudio(u8 *a)
 
     area = g_Tomba_zone;
     vol = 0x7FFC;
-    switch (a[4]) {
+    switch (actor->state) {
     case 0:
         f_ConfigureSoundEffectVoicePartitions(6);
         i = 0;
@@ -6022,7 +6023,7 @@ void f_UpdateFishermensTownAmbientAudio(u8 *a)
             D_80148074[i].fF = 0;
             i++;
         } while ((u16)i < 5);
-        a[4] = 1;
+        actor->state = 1;
     case 1:
         if ((u8)(area - 0x12) < 9) {
             if (--D_801480EC < 0) {
@@ -6137,7 +6138,7 @@ void f_UpdateFishermensTownAmbientAudio(u8 *a)
         break;
     case 2:
     case 3:
-        f_RetireSceneController(a);
+        f_RetireSceneController(actor);
         break;
     }
 }
@@ -6145,35 +6146,35 @@ void f_UpdateFishermensTownAmbientAudio(u8 *a)
 /* Top-level A00 scene callback. It spawns placement-table actors, updates town progress triggers and animated
  * textures, handles interior-specific placement, and initializes the spatial grid lookup used by town
  * effects. */
-void f_UpdateFishermensTownSceneController(u8 *a) {
+void f_UpdateFishermensTownSceneController(Actor *actor) {
     u8 *g;
 
-    switch (a[4]) {
+    switch (actor->state) {
     case 0:
-        a[4] = 1;
-        f_SpawnFishermensTownActorsFromPlacementTable(a, 0);
+        actor->state = 1;
+        f_SpawnFishermensTownActorsFromPlacementTable(actor, 0);
         g = g_SceneState_u8Array;
         if (g[0xE] != 0 && g[0xF] == 2) {
-            a[3] = g[0xF] + 1;
-            f_SpawnFishermensTownActorsFromPlacementTable(a, 3);
-            a[5] = 3;
+            actor->subtype = g[0xF] + 1;
+            f_SpawnFishermensTownActorsFromPlacementTable(actor, 3);
+            actor->subState = 3;
         }
         f_SpawnPersistentPickupPlacementTable(0, 0);
         f_UpdateFishermensTownAnimatedTextures(0);
         f_InitializeA00UnitCircleLookup();
         break;
     case 1:
-        if (f_UpdateInteriorSceneHandoff(a) != 0) {
-            f_SpawnFishermensTownActorsFromPlacementTable(a, a[3]);
+        if (f_UpdateInteriorSceneHandoff(actor) != 0) {
+            f_SpawnFishermensTownActorsFromPlacementTable(actor, actor->subtype);
         }
-        f_UpdateFishermensTownProgressTriggers(a);
-        f_PruneRetiredInteriorSceneChildren(a);
+        f_UpdateFishermensTownProgressTriggers(actor);
+        f_PruneRetiredInteriorSceneChildren(actor);
         f_UpdateFishermensTownAnimatedTextures(1);
         break;
     case 2:
         break;
     case 3:
-        f_RetireSceneController(a);
+        f_RetireSceneController(actor);
         break;
     }
 }
@@ -6279,70 +6280,70 @@ void f_UpdateCrabBasketRewardFlight(u8 *a)
 
 /* Runs the alternate Crab Basket reward presentation from its fixed spawn point, applying downward motion
  * until it reaches the configured vertical boundary. */
-void f_UpdateCrabBasketRewardDrop(u8 *a) {
-    switch (a[6]) {
+void f_UpdateCrabBasketRewardDrop(Actor *actor) {
+    switch (actor->step) {
     case 0:
-        S16_AT(a, 0x2E) = 0x39E0;
-        S16_AT(a, 0x32) = -0xD7A;
-        S16_AT(a, 0x36) = 0x20E0;
-        S16_AT(a, 0xB8) = 0x1800;
-        S16_AT(a, 0xBA) = 0x2000;
-        S16_AT(a, 0xBC) = 0x1800;
-        a[6] = 1;
-        a[0] = 1;
-        S16_AT(a, 0x58) = 0;
-        S16_AT(a, 0x4A) = 0;
-        S16_AT(*(u8 **)(a + 0xC0), 0x38) = 0x1000;
-        S16_AT(*(u8 **)(a + 0xC0), 0x3A) = 0x1000;
-        S16_AT(*(u8 **)(a + 0xC0), 0x3C) = 0x1000;
-        f_ResolveActorAreaPlanePosition(a);
+        actor->x = 0x39E0;
+        actor->y = -0xD7A;
+        actor->z = 0x20E0;
+        actor->scaleX = 0x1800;
+        actor->scaleY = 0x2000;
+        actor->scaleZ = 0x1800;
+        actor->step = 1;
+        actor->flags = 1;
+        actor->rotZ = 0;
+        actor->velY = 0;
+        S16_AT(actor->parts[0], 0x38) = 0x1000;
+        S16_AT(actor->parts[0], 0x3A) = 0x1000;
+        S16_AT(actor->parts[0], 0x3C) = 0x1000;
+        f_ResolveActorAreaPlanePosition(actor);
     case 1:
-        if (f_TestAndQueueActorForRender(a)) {
-            f_UpdateActorScaledModelTransforms(a);
-            if (a[0x29] == 0) {
-                if ((S16_AT(a, 0x4A) += 0x100) > 0x3000) {
-                    S16_AT(a, 0x4A) = 0x3000;
+        if (f_TestAndQueueActorForRender(actor)) {
+            f_UpdateActorScaledModelTransforms(actor);
+            if (actor->onGround == 0) {
+                if ((actor->velY += 0x100) > 0x3000) {
+                    actor->velY = 0x3000;
                 }
-                S32_AT(a, 0x30) += S16_AT(a, 0x4A) << 8;
-                f_ResolveActorAreaPlanePosition(a);
+                POS_Y(actor) += actor->velY << 8;
+                f_ResolveActorAreaPlanePosition(actor);
             } else {
-                S16_AT(a, 0x4A) = 0;
+                actor->velY = 0;
             }
         }
-        if (S16_AT(a, 0x32) >= -0x55E) {
-            S16_AT(a, 0x32) = -0x55F;
-            a[6]++;
+        if (actor->y >= -0x55E) {
+            actor->y = -0x55F;
+            actor->step++;
         }
         break;
     case 2:
-        if (f_TestAndQueueActorForRender(a)) {
-            f_UpdateActorScaledModelTransforms(a);
+        if (f_TestAndQueueActorForRender(actor)) {
+            f_UpdateActorScaledModelTransforms(actor);
         }
         break;
     }
-    a[0x29] = 0;
+    actor->onGround = 0;
 }
 
 typedef struct { s16 x, y, z; } SVec3T;
 extern SVec3T g_ScratchVectorA_SVec3T;
 /* Dispatches Crab Basket reward subtypes 0/1 to their flight/drop presentations; subtype 2 displays the
  * reward model until Golden Crab progress reaches stage 10. */
-void f_UpdateCrabBasketRewardActor(u8 *a) {
+void f_UpdateCrabBasketRewardActor(Actor *actor) {
     s32 n;
-    u8 *g;
+    Tomba *tomba;
 
-    switch (a[0x5E]) {
+    switch (actor->behaviour) {
     case 0:
-        f_UpdateCrabBasketRewardFlight(a);
+        f_UpdateCrabBasketRewardFlight(actor);
         break;
     case 1:
-        f_UpdateCrabBasketRewardDrop(a);
+        f_UpdateCrabBasketRewardDrop(actor);
         break;
     case 2:
-        *(s16 *)(a + 0x54) = 0x800;
-        g = g_Tomba;
+        actor->rotX = 0x800;
+        tomba = g_Tomba;
         n = 3;
-        if (g[0x145] == 0 || g[0x146] != 0) {
+        if (tomba->airState == 0 || tomba->supportState != 0) {
             g_ScratchVectorA_SVec3T.x = 6;
             g_ScratchVectorA_SVec3T.y = 0xA;
             g_ScratchVectorA_SVec3T.z = 0x1C;
@@ -6353,12 +6354,12 @@ void f_UpdateCrabBasketRewardActor(u8 *a) {
             g_ScratchVectorA_SVec3T.z = 0x48;
         }
         if (D_800BF9E5_u8 == 7) {
-            a[4] = 3;
+            actor->state = 3;
             break;
         }
-        f_AttachActorToTombaModelPart(a, &g_ScratchVectorA_SVec3T, n, 0);
-        a[1] = 1;
-        f_QueueClass5ActorForRender(a);
+        f_AttachActorToTombaModelPart(actor, &g_ScratchVectorA_SVec3T, n, 0);
+        actor->active = 1;
+        f_QueueClass5ActorForRender(actor);
         break;
     }
 }
@@ -6527,46 +6528,46 @@ void f_HandleFeedChicksSceneActor();
 void f_HandleTownCreatureActor();
 /* Spawns quest-item callback variant 1 and stores the requested Crab Basket presentation subtype in field
  * +0x5E. */
-u8 *f_SpawnCrabBasketRewardActor(s32 a, s32 b) {
-    u8 *p = f_AllocateActor(a, 129, 5, 1);
+u8 *f_SpawnCrabBasketRewardActor(Actor *actor, s32 b) {
+    Actor *p = f_AllocateActor(actor, 129, 5, 1);
 
     if (p == NULL) {
         return NULL;
     }
-    p[0x3] = 1;
-    p[0x5E] = b;
-    VOIDP_AT(p, 0x1C) = f_HandleKainenOrCrabBasketQuestItemActor;
+    p->subtype = 1;
+    p->behaviour = b;
+    p->callback = f_HandleKainenOrCrabBasketQuestItemActor;
     return p;
 }
 
 /* Initializes the Crab Basket reward actor's collision dimensions, rotation, and contact fields. Golden Crab
  * progress stage 4 selects the alternate presentation behavior. */
-void f_InitializeCrabBasketRewardActor(u8 *a) {
-    if (f_InitializeSinglePartActorModel(a, 1, 2) == 0) {
-        S16_AT(a, 0x80) = 0x28;
-        S16_AT(a, 0x82) = 0x50;
-        S16_AT(a, 0x84) = 0x4B;
-        S16_AT(a, 0x86) = 0x73;
-        S16_AT(a, 0x54) = 0;
-        S16_AT(a, 0x56) = 0;
-        S16_AT(a, 0x58) = 0;
-        a[0x29] = 0;
+void f_InitializeCrabBasketRewardActor(Actor *actor) {
+    if (f_InitializeSinglePartActorModel(actor, 1, 2) == 0) {
+        actor->radius = 0x28;
+        actor->width = 0x50;
+        actor->heightOffset = 0x4B;
+        actor->height = 0x73;
+        S16_AT(actor, 0x54) = 0;
+        S16_AT(actor, 0x56) = 0;
+        S16_AT(actor, 0x58) = 0;
+        actor->onGround = 0;
         if (*(u8 *)&D_800BF9E5 == 4) {
-            a[0x5E] = 1;
+            actor->behaviour = 1;
         }
     }
 }
 
 /* Selects the Crab Basket presentation profile from the current scene state, installs the engine
  * reward-motion callback, and retires the actor when Golden Crab progress reaches stage 7. */
-void f_StartCrabBasketRewardPresentation(u8 *a) {
+void f_StartCrabBasketRewardPresentation(Actor *actor) {
     s32 n;
-    u8 *g;
+    Tomba *tomba;
 
-    S16_AT(a, 0x54) = 0x800;
-    g = g_Tomba;
+    actor->rotX = 0x800;
+    tomba = g_Tomba;
     n = 3;
-    if (g[0x145] == 0 || g[0x146] != 0) {
+    if (tomba->airState == 0 || tomba->supportState != 0) {
         g_ScratchVectorA_SVec3T.x = 6;
         g_ScratchVectorA_SVec3T.y = 0xA;
         g_ScratchVectorA_SVec3T.z = 0x1C;
@@ -6577,26 +6578,26 @@ void f_StartCrabBasketRewardPresentation(u8 *a) {
         g_ScratchVectorA_SVec3T.z = 0x48;
     }
     if (D_800BF9E5_u8 == 7) {
-        a[4] = 3;
+        actor->state = 3;
         return;
     }
-    f_AttachActorToTombaModelPart(a, &g_ScratchVectorA_SVec3T, n, 0);
-    a[1] = 1;
-    f_QueueClass5ActorForRender(a);
+    f_AttachActorToTombaModelPart(actor, &g_ScratchVectorA_SVec3T, n, 0);
+    actor->active = 1;
+    f_QueueClass5ActorForRender(actor);
 }
 
 /* Completes Golden Crab event 6, starts event 7, grants Crab Basket item 0x29 with its native message,
  * despawns the held reward, and advances Golden Crab progress to stage 6.\n\nEvent ownership atlas: starts
  * 0x07 Collect the Golden Crabs!; completes 0x06 The Crab Basket!. */
-void f_CompleteCrabBasketRewardEvent(void *arg0) {
-    if ((U8_AT(arg0, 5) == 0) && (f_UpdateEvent(6) >= 0)) {
+void f_CompleteCrabBasketRewardEvent(Actor *actor) {
+    if ((actor->subState == 0) && (f_UpdateEvent(6) >= 0)) {
         f_StartEvent(7);
         f_AddItemWithMessage(0x29, 1);
-        f_DespawnGrabbedItem(arg0);
-        S8_AT(arg0, 0x5E) = 2;
-        S8_AT(arg0, 4) = 1;
-        U8_AT(arg0, 5) = 0U;
-        S8_AT(arg0, 6) = 0;
+        f_DespawnGrabbedItem(actor);
+        actor->behaviour = 2;
+        actor->state = 1;
+        actor->subState = 0U;
+        actor->step = 0;
         D_800BF9E5 = 6;
     }
 }
@@ -6860,7 +6861,7 @@ S16_AT(s, 0x16) = (r & 3) * 0x1E + (s16)((rand() >> 11) + 0x1E);
 void f_HandleRareFishOrBlueBucketPickup();
 /* Spawns variant 0 of f_HandleRareFishOrBlueBucketPickup when Rare Fish is not owned and its delivery
  * progress does not suppress it. */
-u8 *f_SpawnRareFishPickup(u8 *a) {
+u8 *f_SpawnRareFishPickup(Actor *actor) {
     GameState *g = &g_GameState;
     u8 *p;
 
@@ -6871,7 +6872,7 @@ u8 *f_SpawnRareFishPickup(u8 *a) {
         p = f_AllocateActorRecordByType(0, 5, 0);
         if (p != NULL) {
             VOIDP_AT(p, 0x1C) = f_HandleRareFishOrBlueBucketPickup;
-            PTR_AT(p, 0x10) = a + 0x60;
+            PTR_AT(p, 0x10) = (u8 *)&actor->unk60;
             p[2] = 2;
             p[3] = 0;
             return p;
@@ -6882,75 +6883,75 @@ u8 *f_SpawnRareFishPickup(u8 *a) {
 
 /* Standalone Rare Fish pickup initializer. Its body matches the variant-0 initialization path but no direct
  * reference is currently defined. */
-void f_InitializeRareFishPickup(u8 *a) {
+void f_InitializeRareFishPickup(Actor *actor) {
     u8 *p;
 
-    a[0xB] = 0x10;
-    a[8] = 0xF8;
-    a[0x47] = 0;
-    S16_AT(a, 0x5A) = 0;
-    a[0xD] = 0;
-    p = PTR_AT(a, 0x10);
-    S32_AT(a, 0x3C) = g_FileTableEntry10;
-    f_StartActorTimedFrameSequence(a, D_8014C808, 1);
-    S32_AT(a, 0x2C) = 0x13D20000;
-    S32_AT(a, 0x30) = 0xF7E00000;
-    S32_AT(a, 0x34) = 0x15AA0000;
-    S16_AT(a, 0x80) = 0x3C;
-    S16_AT(a, 0x82) = 0x78;
-    S16_AT(a, 0x84) = 0x50;
-    S16_AT(a, 0x86) = 0xA0;
-    a[0] = 4;
-    S16_AT(p, 6) = S16_AT(a, 0x2E);
-    S16_AT(p, 8) = S16_AT(a, 0x32) - 0x1A4;
-    S16_AT(p, 0xA) = S16_AT(a, 0x36);
+    actor->renderKind = 0x10;
+    actor->partFrame = 0xF8;
+    actor->unk47 = 0;
+    S16_AT(actor, 0x5A) = 0;
+    actor->renderMode = 0;
+    p = actor->linked;
+    AS_S32(actor->resource) = g_FileTableEntry10;
+    f_StartActorTimedFrameSequence(actor, D_8014C808, 1);
+    POS_X(actor) = 0x13D20000;
+    POS_Y(actor) = 0xF7E00000;
+    POS_Z(actor) = 0x15AA0000;
+    actor->radius = 0x3C;
+    actor->width = 0x78;
+    actor->heightOffset = 0x50;
+    actor->height = 0xA0;
+    actor->flags = 4;
+    S16_AT(p, 6) = actor->x;
+    S16_AT(p, 8) = actor->y - 0x1A4;
+    S16_AT(p, 0xA) = actor->z;
     S16_AT(p, 0x16) = 0x1E;
-    a[4]++;
-    f_SetPickupWhiteTintEnabled(a, 0);
+    actor->state++;
+    f_SetPickupWhiteTintEnabled(actor, 0);
 }
 
 /* Native Rare Fish completion helper. It grants item 0x3A with the standard acquired message, despawns the
  * held pickup, and retires the actor. */
-void f_GrantRareFishPickup(void *arg0) {
+void f_GrantRareFishPickup(Actor *actor) {
     f_AddItemWithMessage(0x3A, 1);
-    f_DespawnGrabbedItem(arg0);
-    S8_AT(arg0, 4) = 3;
+    f_DespawnGrabbedItem(actor);
+    actor->state = 3;
 }
 
 /* Updates the Rare Fish presentation pose from Tomba or its linked suspension point, then refreshes the
  * pickup transform and model. */
-void f_UpdateRareFishPickupAttachment(u8 *a) {
-    s16 *q = M2C_FIELD(a, s16 **, 0x10);
+void f_UpdateRareFishPickupAttachment(Actor *actor) {
+    s16 *q = M2C_FIELD((u8 *)actor, s16 **, 0x10);
     s16 x, y, z;
 
-    if (f_TestAndQueueActorForRender(a) != 0) {
-        if (a[5] == 2) {
+    if (f_TestAndQueueActorForRender(actor) != 0) {
+        if (actor->subState == 2) {
             x = g_TombaX;
             y = g_TombaY;
             z = g_TombaZ;
-            S16_AT(a, 0x2E) = x;
-            S16_AT(a, 0x32) = y;
-            S16_AT(a, 0x36) = z;
+            actor->x = x;
+            actor->y = y;
+            actor->z = z;
         } else {
-            S16_AT(a, 0x2E) = q[0] - 0x20;
-            S16_AT(a, 0x32) = q[1] + 0x50;
+            actor->x = q[0] - 0x20;
+            actor->y = q[1] + 0x50;
         }
-        f_AdvanceActorTimedFrameSequence(a);
-        f_UpdatePickupBlinkRenderFlag(a, 0);
+        f_AdvanceActorTimedFrameSequence(actor);
+        f_UpdatePickupBlinkRenderFlag(actor, 0);
     }
 }
 
 extern u8 D_800BF9DC;
 void f_HandleRareFishOrBlueBucketPickup();
 /* Spawns variant 1 of f_HandleRareFishOrBlueBucketPickup while the Starting Beach bucket flag is clear. */
-u8 *f_SpawnBlueBucketPickup(u8 *a) {
+u8 *f_SpawnBlueBucketPickup(Actor *actor) {
     u8 *p;
 
     if (!(D_800BF9DC & 1)) {
         p = f_AllocateActorRecordByType(1, 5, 0);
         if (p != NULL) {
             VOIDP_AT(p, 0x1C) = f_HandleRareFishOrBlueBucketPickup;
-            PTR_AT(p, 0x10) = a + 0x60;
+            PTR_AT(p, 0x10) = (u8 *)&actor->unk60;
             p[2] = 2;
             p[3] = 1;
             return p;
@@ -6961,58 +6962,58 @@ u8 *f_SpawnBlueBucketPickup(u8 *a) {
 
 /* Standalone Blue Bucket reward/cutscene state machine. It grants internal item 0x28, queues custom message
  * 0x2D, and sets the bucket flag. */
-void f_AdvanceBlueBucketReward(u8 *a) {
-    s32 r;
+void f_AdvanceBlueBucketReward(Actor *actor) {
+    Actor *r;
 
-    switch (a[5]) {
+    switch (actor->subState) {
     case 0:
         f_AddItemWithoutMessage(0x28, 1);
         f_QueueResourceMessage(0x2D, 0x42);
-        f_DespawnGrabbedItem(a);
-        r = f_SpawnBackEquipmentProxyActor(a, 0, 0);
+        f_DespawnGrabbedItem(actor);
+        r = f_SpawnBackEquipmentProxyActor(actor, 0, 0);
         if (r != 0) {
             f_SetEquippedBackItemActor(0x28, r);
             f_BeginScriptedInteractionAudio(1, 1);
             g_GameState.pad1[0x16B] |= 1;
         }
-        a[5]++;
+        actor->subState++;
         break;
     case 1:
         if (f_TryPrepareTombaForInteraction() != 0) {
-            f_InitializeActorScript(a, 0, D_80148574);
-            a[0x70] = 2;
-            a[5]++;
+            f_InitializeActorScript(actor, 0, D_80148574);
+            actor->scriptStatus = 2;
+            actor->subState++;
         }
         break;
     case 2:
-        if (a[0x70] == 0xFF) {
-            a[4] = 3;
+        if (actor->scriptStatus == 0xFF) {
+            actor->state = 3;
         } else {
-            f_RunActorScriptInterpreter(a);
+            f_RunActorScriptInterpreter(actor);
         }
         break;
     }
 }
 
-void func_801180CC(u8 *a) {
-    u8 *p = PTR_AT(a, 0x10);
+void func_801180CC(Actor *actor) {
+    u8 *p = actor->linked;
     u8 *c;
 
     if (*(u8 *)0x1F800207 < 5 && f_TestAndQueueActorForRender() != 0) {
-        if (a[5] == 2) {
+        if (actor->subState == 2) {
             u16 x = g_TombaX;
             u16 y = g_TombaY;
             u16 z = g_TombaZ;
-            S16_AT(a, 0x2E) = x;
-            S16_AT(a, 0x32) = y;
-            S16_AT(a, 0x36) = z;
+            actor->x = x;
+            actor->y = y;
+            actor->z = z;
         } else {
-            S16_AT(a, 0x2E) = U16_AT(p, 0) + ((S16_AT(PTR_AT(a, 0xC0), 0x1A) * 9) >> 8);
-            S16_AT(a, 0x32) = U16_AT(p, 2) + ((S16_AT(PTR_AT(a, 0xC0), 0x20) * 9) >> 8);
-            S16_AT(a, 0x58) = -U16_AT(p, 0xC);
+            actor->x = U16_AT(p, 0) + ((S16_AT(actor->parts[0], 0x1A) * 9) >> 8);
+            actor->y = U16_AT(p, 2) + ((S16_AT(actor->parts[0], 0x20) * 9) >> 8);
+            actor->rotZ = -U16_AT(p, 0xC);
         }
-        f_UpdateActorUnscaledModelTransforms(a);
-        f_UpdatePickupBlinkRenderFlag(a, 1);
+        f_UpdateActorUnscaledModelTransforms(actor);
+        f_UpdatePickupBlinkRenderFlag(actor, 1);
     }
 }
 
@@ -7047,303 +7048,303 @@ extern u8 D_80017334[];
 extern u8 D_800BFAF9;
 extern s16 g_ScratchVectorA[];
 /* f_GrantDriedFishPickup, inlined */
-static inline void inl_801188A0(u8 *a) {
-    a[4] = 3;
+static inline void inl_801188A0(Actor *actor) {
+    actor->state = 3;
     f_AddItemWithMessage(0x78, 1);
-    f_DespawnGrabbedItem(a);
-    g_GameState.pad1[0x179] &= ~(1 << S16_AT(a, 0x60));
-    g_GameState.pad1[0x179] &= ~(1 << (S16_AT(a, 0x60) + 4));
+    f_DespawnGrabbedItem(actor);
+    g_GameState.pad1[0x179] &= ~(1 << actor->unk60);
+    g_GameState.pad1[0x179] &= ~(1 << (actor->unk60 + 4));
     f_UpdateEvent(0x4E);
 }
 /* Shared Starting Beach quest-pickup actor. Variant 0 grants Star-shaped Cog, 1 Gold Fishhook, 2 Dried Fish,
  * and 3 Spoon.\n\nEvent ownership atlas: starts 0x05 Wind it Up!; completes 0x4E Let's Make Dried Fish. */
-void f_HandleBeachQuestPickup(u8 *a)
+void f_HandleBeachQuestPickup(Actor *actor)
 {
     u8 *p;
-    u8 *g;
+    Tomba *tomba;
     s16 *v;
     u8 *q;
     s16 *w;
 
-    switch (a[4]) {
+    switch (actor->state) {
     case 0:
-        switch (a[3]) {
+        switch (actor->subtype) {
         case 0:
-            a[0xB] = 0x10;
-            a[0x47] = 0;
-            S16_AT(a, 0x5A) = 0;
-            S16_AT(a, 0x5C) = 0;
-            a[0xD] = 0;
-            S32_AT(a, 0x3C) = g_FileTableEntry10;
-            f_StartActorTimedFrameSequence(a, D_8014C808, 0xF);
-            S16_AT(a, 0x80) = 0x14;
-            S16_AT(a, 0x82) = 0x28;
-            S16_AT(a, 0x84) = 0x14;
-            S16_AT(a, 0x86) = 0x28;
-            f_SetPickupWhiteTintEnabled(a, 0);
+            actor->renderKind = 0x10;
+            actor->unk47 = 0;
+            S16_AT(actor, 0x5A) = 0;
+            S16_AT(actor, 0x5C) = 0;
+            actor->renderMode = 0;
+            AS_S32(actor->resource) = g_FileTableEntry10;
+            f_StartActorTimedFrameSequence(actor, D_8014C808, 0xF);
+            actor->radius = 0x14;
+            actor->width = 0x28;
+            actor->heightOffset = 0x14;
+            actor->height = 0x28;
+            f_SetPickupWhiteTintEnabled(actor, 0);
             break;
         case 1:
-            a[0xB] = 0x10;
-            a[0x47] = 0;
-            S16_AT(a, 0x5A) = 0;
-            S16_AT(a, 0x5C) = 0;
-            a[0xD] = 0;
-            S32_AT(a, 0x3C) = g_FileTableEntry10;
-            f_StartActorTimedFrameSequence(a, D_8014C808, 0);
-            S16_AT(a, 0x2E) = 0x436C;
-            S16_AT(a, 0x32) = -0x76C;
-            S16_AT(a, 0x36) = 0x2BC0;
-            S16_AT(a, 0x80) = 0x1E;
-            S16_AT(a, 0x82) = 0x28;
-            S16_AT(a, 0x84) = 0x10;
-            S16_AT(a, 0x86) = 0x20;
+            actor->renderKind = 0x10;
+            actor->unk47 = 0;
+            S16_AT(actor, 0x5A) = 0;
+            S16_AT(actor, 0x5C) = 0;
+            actor->renderMode = 0;
+            AS_S32(actor->resource) = g_FileTableEntry10;
+            f_StartActorTimedFrameSequence(actor, D_8014C808, 0);
+            actor->x = 0x436C;
+            actor->y = -0x76C;
+            actor->z = 0x2BC0;
+            actor->radius = 0x1E;
+            actor->width = 0x28;
+            actor->heightOffset = 0x10;
+            actor->height = 0x20;
             break;
         case 2:
-            a[0xB] = 0x12;
-            S16_AT(a, 0x56) = -0x180;
-            S16_AT(a, 0x58) = 0x700;
-            a[0x47] = 0;
-            S16_AT(a, 0x54) = 0;
-            S16_AT(a, 0x5C) = 0;
-            a[0xD] = 0;
-            S32_AT(a, 0x3C) = g_FileTable_s32;
-            f_StartActorTimedFrameSequence(a, D_80017334, 2);
-            S16_AT(a, 0x80) = 0x1E;
-            S16_AT(a, 0x82) = 0x28;
-            S16_AT(a, 0x84) = 0x10;
-            S16_AT(a, 0x86) = 0x20;
+            actor->renderKind = 0x12;
+            S16_AT(actor, 0x56) = -0x180;
+            S16_AT(actor, 0x58) = 0x700;
+            actor->unk47 = 0;
+            S16_AT(actor, 0x54) = 0;
+            S16_AT(actor, 0x5C) = 0;
+            actor->renderMode = 0;
+            AS_S32(actor->resource) = g_FileTable_s32;
+            f_StartActorTimedFrameSequence(actor, D_80017334, 2);
+            actor->radius = 0x1E;
+            actor->width = 0x28;
+            actor->heightOffset = 0x10;
+            actor->height = 0x20;
             break;
         case 3:
-            a[0xB] = 0x10;
-            a[0x47] = 0;
-            S16_AT(a, 0x5A) = 0;
-            S16_AT(a, 0x5C) = 0;
-            a[0xD] = 0;
-            S32_AT(a, 0x3C) = g_FileTableEntry10;
-            f_StartActorTimedFrameSequence(a, D_8014C808, 0x1A);
-            S16_AT(a, 0x80) = 0x20;
-            S16_AT(a, 0x82) = 0x40;
-            S16_AT(a, 0x84) = 0x14;
-            a[0] = 1;
-            S16_AT(a, 0x86) = 0x28;
-            f_SetPickupWhiteTintEnabled(a, 0);
+            actor->renderKind = 0x10;
+            actor->unk47 = 0;
+            S16_AT(actor, 0x5A) = 0;
+            S16_AT(actor, 0x5C) = 0;
+            actor->renderMode = 0;
+            AS_S32(actor->resource) = g_FileTableEntry10;
+            f_StartActorTimedFrameSequence(actor, D_8014C808, 0x1A);
+            actor->radius = 0x20;
+            actor->width = 0x40;
+            actor->heightOffset = 0x14;
+            actor->flags = 1;
+            actor->height = 0x28;
+            f_SetPickupWhiteTintEnabled(actor, 0);
             break;
         }
-        a[4]++;
+        actor->state++;
         break;
     case 1:
-        switch (a[3]) {
+        switch (actor->subtype) {
         case 0:
-            q = PTR_AT(a, 0x10);
-            switch (a[5]) {
+            q = actor->linked;
+            switch (actor->subState) {
             case 0:
-                a[5] = 1;
-                S16_AT(a, 0x60) = -0x3C;
-                S16_AT(a, 0x62) = 0;
-                S16_AT(a, 0x64) = 0;
+                actor->subState = 1;
+                actor->unk60 = -0x3C;
+                actor->unk62 = 0;
+                actor->unk64 = 0;
             case 1:
                 if (q[0x3F] != 0) {
-                    a[1] = 1;
-                    f_QueueClass5ActorForRender(a);
+                    actor->active = 1;
+                    f_QueueClass5ActorForRender(actor);
                     if (S16_AT(q, 0x16) == 2) {
-                        a[0] = 2;
+                        actor->flags = 2;
                     } else {
-                        a[0] = 1;
+                        actor->flags = 1;
                     }
                     w = g_ScratchVectorA;
-                    f_TransformPointByModelPart(q, a + 0x60, w);
-                    S16_AT(a, 0x2E) = g_ScratchVectorA[0];
-                    S16_AT(a, 0x32) = w[1];
-                    S16_AT(a, 0x36) = w[2];
-                    f_UpdatePickupBlinkRenderFlag(a, 0);
+                    f_TransformPointByModelPart(q, (u8 *)&actor->unk60, w);
+                    actor->x = g_ScratchVectorA[0];
+                    actor->y = w[1];
+                    actor->z = w[2];
+                    f_UpdatePickupBlinkRenderFlag(actor, 0);
                 }
                 break;
             }
             break;
         case 1:
-            g = g_Tomba;
-            switch (a[0x5E]) {
+            tomba = g_Tomba;
+            switch (actor->behaviour) {
             case 0:
-                switch (a[5]) {
+                switch (actor->subState) {
                 case 0:
-                    a[5] = 1;
-                    a[0] = 1;
+                    actor->subState = 1;
+                    actor->flags = 1;
                     break;
                 case 1:
-                    f_TestAndQueueActorForRender(a);
-                    f_AdvanceActorTimedFrameSequence(a);
+                    f_TestAndQueueActorForRender(actor);
+                    f_AdvanceActorTimedFrameSequence(actor);
                     break;
                 }
                 break;
             case 1:
-                switch (a[5]) {
+                switch (actor->subState) {
                 case 0:
-                    a[5] = 1;
-                    a[0x47] = 1;
-                    S16_AT(a, 0x60) = 0;
-                    S16_AT(a, 0x62) = 0;
-                    S16_AT(a, 0x64) = 0;
-                    a[8] = 0xF0;
+                    actor->subState = 1;
+                    actor->unk47 = 1;
+                    actor->unk60 = 0;
+                    actor->unk62 = 0;
+                    actor->unk64 = 0;
+                    actor->partFrame = 0xF0;
                     break;
                 case 1:
                     if (D_800BFAF9 == 0) {
-                        a[4] = 3;
+                        actor->state = 3;
                         break;
                     }
-                    f_PositionActorFromModelParts(a, 1, PTR_AT(g, 0xDC), 0, a + 0x60);
-                    f_TestAndQueueActorForRender(a);
-                    f_AdvanceActorTimedFrameSequence(a);
+                    f_PositionActorFromModelParts(actor, 1, tomba->parts[7], 0, (u8 *)&actor->unk60);
+                    f_TestAndQueueActorForRender(actor);
+                    f_AdvanceActorTimedFrameSequence(actor);
                     break;
                 }
                 break;
             }
             break;
         case 2:
-            p = PTR_AT(a, 0x10);
-            switch (a[5]) {
+            p = actor->linked;
+            switch (actor->subState) {
             case 0:
-                S16_AT(a, 0x64) = 0x36;
-                a[5] = 1;
-                S16_AT(a, 0x66) = 0x50;
-                S16_AT(a, 0x68) = 0;
-                f_SetPickupWhiteTintEnabled(a, 0);
+                actor->unk64 = 0x36;
+                actor->subState = 1;
+                actor->unk66 = 0x50;
+                actor->unk68 = 0;
+                f_SetPickupWhiteTintEnabled(actor, 0);
                 break;
             case 1:
                 if (p[0x3F] != 0) {
-                    a[1] = 1;
-                    f_QueueClass5ActorForRender(a);
+                    actor->active = 1;
+                    f_QueueClass5ActorForRender(actor);
                     if (S16_AT(p, 0x16) == 2) {
-                        a[0] = 2;
+                        actor->flags = 2;
                     } else {
-                        a[0] = 1;
+                        actor->flags = 1;
                     }
                     v = g_ScratchVectorA;
-                    f_TransformPointByModelPart(PTR_AT(a, 0x10), a + 0x64, v);
-                    S16_AT(a, 0x2E) = g_ScratchVectorA[0];
-                    S16_AT(a, 0x32) = v[1];
-                    S16_AT(a, 0x36) = v[2];
-                    f_UpdatePickupBlinkRenderFlag(a, 0);
+                    f_TransformPointByModelPart(actor->linked, (u8 *)&actor->unk64, v);
+                    actor->x = g_ScratchVectorA[0];
+                    actor->y = v[1];
+                    actor->z = v[2];
+                    f_UpdatePickupBlinkRenderFlag(actor, 0);
                 }
                 break;
             }
             break;
         case 3:
-            if (f_TestAndQueueActorForRender(a) != 0) {
-                f_UpdatePickupBlinkRenderFlag(a, 0);
+            if (f_TestAndQueueActorForRender(actor) != 0) {
+                f_UpdatePickupBlinkRenderFlag(actor, 0);
             }
             break;
         }
         break;
     case 2:
-        switch (a[3]) {
+        switch (actor->subtype) {
         case 0:
             if (f_StartEvent(5) >= 0) {
                 f_AddItemWithMessage(0x24, 1);
-                f_DespawnGrabbedItem(a);
+                f_DespawnGrabbedItem(actor);
             }
-            a[4] = 3;
+            actor->state = 3;
             break;
         case 1:
             f_AddItemWithMessage(0x45, 1);
-            f_DespawnGrabbedItem(a);
-            a[4] = 3;
+            f_DespawnGrabbedItem(actor);
+            actor->state = 3;
             g_GameState.pad1[0x16E] |= 0x20;
             break;
         case 2:
-            inl_801188A0(a);
+            inl_801188A0(actor);
             break;
         case 3:
             f_AddItemWithMessage(0x53, 1);
-            f_DespawnGrabbedItem(a);
-            a[4] = 3;
+            f_DespawnGrabbedItem(actor);
+            actor->state = 3;
             g_GameState.pad1[0x17D] |= 2;
             break;
         }
         break;
     case 3:
-        f_DestroyActor(a);
+        f_DestroyActor(actor);
         break;
     }
 }
 
 /* Spawns variant 2 of f_HandleBeachQuestPickup for one drying-rack slot and stores that slot at pickup+0x60. */
-u8 *f_SpawnDriedFishPickup(s32 a, s32 b) {
-    u8 *p = f_AllocateActor(a, 0, 5, 3);
+u8 *f_SpawnDriedFishPickup(Actor *actor, s32 b) {
+    Actor *p = f_AllocateActor(actor, 0, 5, 3);
 
     if (p == NULL) {
         return NULL;
     }
-    p[0x3] = 2;
-    S16_AT(p, 0x60) = b;
-    VOIDP_AT(p, 0x1C) = f_HandleBeachQuestPickup;
+    p->subtype = 2;
+    p->unk60 = b;
+    p->callback = f_HandleBeachQuestPickup;
     return p;
 }
 
 /* Standalone Dried Fish reward path. Grants item 0x78, clears the rack slot's present/ready bits, and updates
  * event 0x4E.\n\nEvent ownership atlas: completes 0x4E Let's Make Dried Fish. */
-void f_GrantDriedFishPickup(u8 *a) {
-    a[4] = 3;
+void f_GrantDriedFishPickup(Actor *actor) {
+    actor->state = 3;
     f_AddItemWithMessage(0x78, 1);
-    f_DespawnGrabbedItem(a);
-    g_GameState.pad1[0x179] &= ~(1 << S16_AT(a, 0x60));
-    g_GameState.pad1[0x179] &= ~(1 << (S16_AT(a, 0x60) + 4));
+    f_DespawnGrabbedItem(actor);
+    g_GameState.pad1[0x179] &= ~(1 << actor->unk60);
+    g_GameState.pad1[0x179] &= ~(1 << (actor->unk60 + 4));
     f_UpdateEvent(0x4E);
 }
 
 /* Spawns variant 1 of f_HandleBeachQuestPickup and stores its presentation mode at pickup+0x5E. */
-u8 *f_SpawnGoldFishhookPickup(s32 a, s32 b) {
-    u8 *p = f_AllocateActor(a, 0, 5, 3);
+u8 *f_SpawnGoldFishhookPickup(Actor *actor, s32 b) {
+    Actor *p = f_AllocateActor(actor, 0, 5, 3);
 
     if (p == NULL) {
         return NULL;
     }
-    p[0x3] = 1;
-    p[0x5E] = b;
-    VOIDP_AT(p, 0x1C) = f_HandleBeachQuestPickup;
+    p->subtype = 1;
+    p->behaviour = b;
+    p->callback = f_HandleBeachQuestPickup;
     return p;
 }
 
 /* Spawns variant 0 of f_HandleBeachQuestPickup for the Star-shaped Cog reward. */
-u8 *f_SpawnStarShapedCogPickup(s32 a) {
-    u8 *p = f_AllocateActor(a, 0, 5, 3);
+u8 *f_SpawnStarShapedCogPickup(Actor *actor) {
+    Actor *p = f_AllocateActor(actor, 0, 5, 3);
 
     if (p == NULL) {
         return NULL;
     }
-    p[0x3] = 0;
-    VOIDP_AT(p, 0x1C) = f_HandleBeachQuestPickup;
+    p->subtype = 0;
+    p->callback = f_HandleBeachQuestPickup;
     return p;
 }
 
 /* Updates arc motion, spin, gravity, and collision for a thrown Starting Beach pickup actor. */
-void f_UpdateThrownBeachPickup(u8 *a)
+void f_UpdateThrownBeachPickup(Actor *actor)
 {
-    switch (a[6]) {
+    switch (actor->step) {
     case 0:
-        a[6] = 1;
-        if (a[0x47] == 2) {
-            S16_AT(a, 0x44) = 0x100;
+        actor->step = 1;
+        if (actor->unk47 == 2) {
+            actor->speed = 0x100;
         } else {
-            S16_AT(a, 0x44) = -0x100;
+            actor->speed = -0x100;
         }
-        S16_AT(a, 0x4A) = 0x1000;
-        S16_AT(a, 0x50) = 0x200;
-        f_ResolveActorAreaPlanePosition(a);
-        f_ApplyAreaPlaneDirectionToActor(a);
+        actor->velY = 0x1000;
+        actor->unk50 = 0x200;
+        f_ResolveActorAreaPlanePosition(actor);
+        f_ApplyAreaPlaneDirectionToActor(actor);
         break;
     case 1:
-        if (a[0x47] == 2) {
-            S16_AT(a, 0x44) -= 4;
+        if (actor->unk47 == 2) {
+            actor->speed -= 4;
         } else {
-            S16_AT(a, 0x44) += 4;
+            actor->speed += 4;
         }
-        S32_AT(a, 0x2C) += (S16_AT(a, 0x48) * S16_AT(a, 0x44)) << 4;
-        S32_AT(a, 0x30) += S16_AT(a, 0x4A) << 8;
-        S32_AT(a, 0x34) += (S16_AT(a, 0x4C) * S16_AT(a, 0x44)) << 4;
-        U16_AT(a, 0x4A) += U16_AT(a, 0x50);
-        f_ResolveActorAreaPlanePosition(a);
-        if (f_ProbeActorTerrainAlongFacing(a, 0, (s16)(U16_AT(a, 0x86) - U16_AT(a, 0x84))) != 0) {
-            a[6]++;
+        POS_X(actor) += (actor->velX * actor->speed) << 4;
+        POS_Y(actor) += actor->velY << 8;
+        POS_Z(actor) += (actor->velZ * actor->speed) << 4;
+        actor->velY += actor->unk50;
+        f_ResolveActorAreaPlanePosition(actor);
+        if (f_ProbeActorTerrainAlongFacing(actor, 0, (s16)(actor->height - actor->heightOffset)) != 0) {
+            actor->step++;
         }
         break;
     case 2:
@@ -7353,112 +7354,112 @@ void f_UpdateThrownBeachPickup(u8 *a)
 
 /* A00 implementation of resident pickup-dispatch case 6. It follows one of two linked parent parts, performs
  * a vertical bounce, enters the shared thrown-pickup motion, and retires on contact class 2. */
-void f_UpdateA00PickupHandlerCase6(u8 *a)
+void f_UpdateA00PickupHandlerCase6(Actor *actor)
 {
     u8 *m;
     u8 *t;
     s32 w;
 
-    m = *(u8 **)(a + 0x10);
-    w = S16_AT(a, 0x62);
+    m = actor->linked;
+    w = actor->unk62;
     if (w == 0xC8) {
         t = *(u8 **)(m + 0xCC);
     } else {
         t = *(u8 **)(m + 0xC8);
     }
-    switch (a[5]) {
+    switch (actor->subState) {
     case 0:
-        a[0] = 1;
-        a[5]++;
-        if (S16_AT(a, 0x62) == 0xC8) {
-            a[0x2A] = 0xA;
-            a[0x18] = 3;
-        } else if (S16_AT(a, 0x62) == 0xCC) {
-            a[0x2A] = 1;
-            a[0x18] = 2;
+        actor->flags = 1;
+        actor->subState++;
+        if (actor->unk62 == 0xC8) {
+            actor->zone = 0xA;
+            actor->tintR = 3;
+        } else if (actor->unk62 == 0xCC) {
+            actor->zone = 1;
+            actor->tintR = 2;
         }
         break;
     case 1:
-        if ((a[1] = m[1]) != 0) {
+        if ((actor->active = m[1]) != 0) {
             if (m[0x5E] == 1) {
-                a[5] = 2;
-                a[6] = 0;
+                actor->subState = 2;
+                actor->step = 0;
             } else if ((u8)(m[0x5E] - 2) < 2) {
-                if (S16_AT(m, 0x6C) == a[0x18]) {
-                    a[5] = 3;
-                    a[6] = 0;
-                    a[0x47] = m[0x5E];
+                if (S16_AT(m, 0x6C) == actor->tintR) {
+                    actor->subState = 3;
+                    actor->step = 0;
+                    actor->unk47 = m[0x5E];
                 }
             }
-            U16_AT(a, 0x2E) = U16_AT(t, 0x2C);
-            U16_AT(a, 0x32) = U16_AT(t, 0x30) - 0x8C;
-            U16_AT(a, 0x36) = U16_AT(t, 0x34);
-            f_QueueClass5ActorForRender(a);
+            actor->x = U16_AT(t, 0x2C);
+            actor->y = U16_AT(t, 0x30) - 0x8C;
+            actor->z = U16_AT(t, 0x34);
+            f_QueueClass5ActorForRender(actor);
         }
         break;
     case 2:
-        f_TestAndQueueActorForRender(a);
-        switch (a[6]) {
+        f_TestAndQueueActorForRender(actor);
+        switch (actor->step) {
         case 0:
-            S16_AT(a, 0x4A) = -0x800;
-            a[6] = 1;
-            S16_AT(a, 0x50) = 0x180;
+            actor->velY = -0x800;
+            actor->step = 1;
+            actor->unk50 = 0x180;
         case 1:
-            S32_AT(a, 0x30) += S16_AT(a, 0x4A) << 8;
-            S16_AT(a, 0x4A) += U16_AT(a, 0x50);
-            if (S32_AT(t, 0x30) - 0x8C < S16_AT(a, 0x32)) {
-                S16_AT(a, 0x4A) = -0x800;
-                S16_AT(a, 0x50) = 0x300;
-                a[6]++;
+            POS_Y(actor) += actor->velY << 8;
+            actor->velY += actor->unk50;
+            if (S32_AT(t, 0x30) - 0x8C < actor->y) {
+                actor->velY = -0x800;
+                actor->unk50 = 0x300;
+                actor->step++;
             }
             break;
         case 2:
-            S32_AT(a, 0x30) += S16_AT(a, 0x4A) << 8;
-            S16_AT(a, 0x4A) += U16_AT(a, 0x50);
-            if (S32_AT(t, 0x30) - 0x8C < S16_AT(a, 0x32)) {
-                a[5] = 1;
-                a[6] = 0;
+            POS_Y(actor) += actor->velY << 8;
+            actor->velY += actor->unk50;
+            if (S32_AT(t, 0x30) - 0x8C < actor->y) {
+                actor->subState = 1;
+                actor->step = 0;
             }
             break;
         }
         break;
     case 3:
-        f_TestAndQueueActorForRender(a);
-        ((void (*)())f_UpdateThrownBeachPickup)(a, m, t);
+        f_TestAndQueueActorForRender(actor);
+        ((void (*)())f_UpdateThrownBeachPickup)(actor, m, t);
         break;
     case 4:
-        f_TestAndQueueActorForRender(a);
+        f_TestAndQueueActorForRender(actor);
         break;
     }
-    w = a[0x2B];
+    w = actor->hitAngle;
     if (w == 2) {
-        a[5] = 4;
+        actor->subState = 4;
     }
 }
 
 extern u8 D_801485F0[];
 /* f_UpdateA00PickupVerticalRiseMotion, inlined */
-static inline void inl_80119254(u8 *a) {
-    u8 *p = PTR_AT(a, 0x10);
+static inline void inl_80119254(Actor *actor) {
+    u8 *p = actor->linked;
     u16 t;
 
-    switch (a[6]) {
+    switch (actor->step) {
     case 0:
-        a[6] = 1;
-        a[0x2A] = D_801485F0[S16_AT(a, 0x40)];
-        S16_AT(a, 0x2E) = U16_AT(p, 0x2C);
-        S16_AT(a, 0x32) = U16_AT(p, 0x30) + 0xF0;
+        actor->step = 1;
+        actor->zone = D_801485F0[actor->timer];
+        actor->x = U16_AT(p, 0x2C);
+        actor->y = U16_AT(p, 0x30) + 0xF0;
         t = U16_AT(p, 0x34);
-        S16_AT(a, 0x4A) = 0x1000;
-        S16_AT(a, 0x50) = 0x200;
-        S16_AT(a, 0x36) = t;
+        actor->velY = 0x1000;
+        actor->unk50 = 0x200;
+        actor->z = t;
         break;
     case 1:
-        S32_AT(a, 0x30) += S16_AT(a, 0x4A) << 8;
-        S16_AT(a, 0x4A) += U16_AT(a, 0x50);
-        f_ResolveActorAreaPlanePosition(a);
-        if (f_ProbeActorTerrainAlongFacing(a, 0, (s16)(U16_AT(a, 0x86) - U16_AT(a, 0x84))) != 0) {
-            a[6]++;
+        POS_Y(actor) += actor->velY << 8;
+        actor->velY += actor->unk50;
+        f_ResolveActorAreaPlanePosition(actor);
+        if (f_ProbeActorTerrainAlongFacing(actor, 0, (s16)(actor->height - actor->heightOffset)) != 0) {
+            actor->step++;
         }
         break;
     case 2: break;
@@ -7466,82 +7467,82 @@ static inline void inl_80119254(u8 *a) {
 }
 /* A00 implementation of resident pickup-dispatch case 7. It waits for a linked parent gate, selects a parent
  * part, rises with gravity and collision checks, then displays the pickup. */
-void f_UpdateA00PickupHandlerCase7(u8 *a) {
+void f_UpdateA00PickupHandlerCase7(Actor *actor) {
     u8 *p;
 
-    switch (a[5]) {
+    switch (actor->subState) {
     case 0:
-        p = PTR_AT(a, 0x10);
-        a[5] = 1;
-        a[0x47] = p[0x5E];
+        p = actor->linked;
+        actor->subState = 1;
+        actor->unk47 = p[0x5E];
         break;
     case 1:
-        p = PTR_AT(a, 0x10);
+        p = actor->linked;
         if (p[0x5E] == 0) {
-            a[5] = 2;
-            a[0] = 1;
-            PTR_AT(a, 0x10) = *(u8 **)(p + (S16_AT(p, 0x6C) << 2) + 0xC0);
+            actor->subState = 2;
+            actor->flags = 1;
+            AS_PTR(actor->linked) = *(u8 **)(p + (S16_AT(p, 0x6C) << 2) + 0xC0);
         }
         break;
     case 2:
-        inl_80119254(a);
-        f_TestAndQueueActorForRender(a);
+        inl_80119254(actor);
+        f_TestAndQueueActorForRender(actor);
         break;
     }
-    if (a[1] != 0) {
-        f_AdvanceActorTimedFrameSequence(a);
+    if (actor->active != 0) {
+        f_AdvanceActorTimedFrameSequence(actor);
     }
 }
 
 /* A00 implementation of resident pickup-dispatch case 9. It launches the pickup from its parent along parent
  * yaw, integrates three-axis ballistic motion, resolves landing, and updates visibility. */
-void f_UpdateA00PickupHandlerCase9(u8 *a)
+void f_UpdateA00PickupHandlerCase9(Actor *actor)
 {
-    u8 *o = *(u8 **)(a + 0x10);
+    u8 *o = actor->linked;
 
-    switch (a[5]) {
+    switch (actor->subState) {
     case 0:
-        S16_AT(a, 0x2E) = U16_AT(o, 0x2E);
-        S16_AT(a, 0x32) = U16_AT(o, 0x32) - 0xA0;
-        S16_AT(a, 0x36) = U16_AT(o, 0x36);
-        if (S16_AT(a, 0x78) > 0) {
-            S16_AT(a, 0x48) = rcos(S16_AT(o, 0x56)) >> 4;
-            S16_AT(a, 0x4C) = -rsin(S16_AT(o, 0x56)) >> 4;
+        actor->x = U16_AT(o, 0x2E);
+        actor->y = U16_AT(o, 0x32) - 0xA0;
+        actor->z = U16_AT(o, 0x36);
+        if (S16_AT(actor, 0x78) > 0) {
+            actor->velX = rcos(S16_AT(o, 0x56)) >> 4;
+            actor->velZ = -rsin(S16_AT(o, 0x56)) >> 4;
         } else {
-            S16_AT(a, 0x48) = -rcos(S16_AT(o, 0x56)) >> 4;
-            S16_AT(a, 0x4C) = rsin(S16_AT(o, 0x56)) >> 4;
+            actor->velX = -rcos(S16_AT(o, 0x56)) >> 4;
+            actor->velZ = rsin(S16_AT(o, 0x56)) >> 4;
         }
-        S16_AT(a, 0x4A) = -0x200;
-        S16_AT(a, 0x44) = 0x1000;
-        a[0x29] = 0;
-        f_ResolveActorAreaPlanePosition(a);
-        a[5]++;
+        actor->velY = -0x200;
+        actor->speed = 0x1000;
+        actor->onGround = 0;
+        f_ResolveActorAreaPlanePosition(actor);
+        actor->subState++;
         break;
     case 1:
-        if (S16_AT(a, 0x4A) >= 0) {
-            a[0] = 1;
-            a[5]++;
+        if (actor->velY >= 0) {
+            actor->flags = 1;
+            actor->subState++;
         }
     case 2:
     case 3:
-        S32_AT(a, 0x2C) += S16_AT(a, 0x44) * S16_AT(a, 0x48);
-        S32_AT(a, 0x30) += S16_AT(a, 0x44) * S16_AT(a, 0x4A);
-        S32_AT(a, 0x34) += S16_AT(a, 0x44) * S16_AT(a, 0x4C);
-        f_ResolveActorAreaPlanePosition(a);
-        if (f_ProbeActorTerrainAlongFacing(a, 0, 0x32) == 1) {
-            S16_AT(a, 0x4A) = -0x100;
-            a[5]++;
-            S16_AT(a, 0x44) = S16_AT(a, 0x44) >> 1;
+        POS_X(actor) += actor->speed * actor->velX;
+        POS_Y(actor) += actor->speed * actor->velY;
+        POS_Z(actor) += actor->speed * actor->velZ;
+        f_ResolveActorAreaPlanePosition(actor);
+        if (f_ProbeActorTerrainAlongFacing(actor, 0, 0x32) == 1) {
+            actor->velY = -0x100;
+            actor->subState++;
+            actor->speed = actor->speed >> 1;
         } else {
-            S16_AT(a, 0x4A) += 0x30;
-            if (S16_AT(a, 0x4A) > 0x1000) {
-                S16_AT(a, 0x4A) = 0x1000;
+            actor->velY += 0x30;
+            if (actor->velY > 0x1000) {
+                actor->velY = 0x1000;
             }
         }
         break;
     }
-    if (f_TestAndQueueActorForRender(a) != 0) {
-        f_AdvanceActorTimedFrameSequence(a);
+    if (f_TestAndQueueActorForRender(actor) != 0) {
+        f_AdvanceActorTimedFrameSequence(actor);
     }
 }
 
@@ -7578,27 +7579,27 @@ void func_80119160(void *arg0, s32 arg1, void *arg2) {
 
 /* Initializes and advances the vertical rise used by A00 pickup handler case 7, including model selection,
  * acceleration, and collision-height termination. */
-void f_UpdateA00PickupVerticalRiseMotion(u8 *a) {
-    u8 *p = PTR_AT(a, 0x10);
+void f_UpdateA00PickupVerticalRiseMotion(Actor *actor) {
+    u8 *p = actor->linked;
     u16 t;
 
-    switch (a[6]) {
+    switch (actor->step) {
     case 0:
-        a[6] = 1;
-        a[0x2A] = D_801485F0[S16_AT(a, 0x40)];
-        S16_AT(a, 0x2E) = U16_AT(p, 0x2C);
-        S16_AT(a, 0x32) = U16_AT(p, 0x30) + 0xF0;
+        actor->step = 1;
+        actor->zone = D_801485F0[actor->timer];
+        actor->x = U16_AT(p, 0x2C);
+        actor->y = U16_AT(p, 0x30) + 0xF0;
         t = U16_AT(p, 0x34);
-        S16_AT(a, 0x4A) = 0x1000;
-        S16_AT(a, 0x50) = 0x200;
-        S16_AT(a, 0x36) = t;
+        actor->velY = 0x1000;
+        actor->unk50 = 0x200;
+        actor->z = t;
         break;
     case 1:
-        S32_AT(a, 0x30) += S16_AT(a, 0x4A) << 8;
-        S16_AT(a, 0x4A) += U16_AT(a, 0x50);
-        f_ResolveActorAreaPlanePosition(a);
-        if (f_ProbeActorTerrainAlongFacing(a, 0, (s16)(U16_AT(a, 0x86) - U16_AT(a, 0x84))) != 0) {
-            a[6]++;
+        POS_Y(actor) += actor->velY << 8;
+        actor->velY += actor->unk50;
+        f_ResolveActorAreaPlanePosition(actor);
+        if (f_ProbeActorTerrainAlongFacing(actor, 0, (s16)(actor->height - actor->heightOffset)) != 0) {
+            actor->step++;
         }
         break;
     case 2: break;
@@ -7607,34 +7608,34 @@ void f_UpdateA00PickupVerticalRiseMotion(u8 *a) {
 
 /* A00 implementation of resident pickup-dispatch case 8. It initializes model-anchor offsets, follows a
  * visible linked actor part, and mirrors the parent's active collision state. */
-void f_UpdateA00PickupHandlerCase8(u8 *a) {
-    u8 *p = PTR_AT(a, 0x10);
+void f_UpdateA00PickupHandlerCase8(Actor *actor) {
+    u8 *p = actor->linked;
     s32 t;
 
-    switch (a[5]) {
+    switch (actor->subState) {
     case 0:
-        a[5]++;
-        a[0xB] = 0x10;
-        a[0x47] = 1;
-        S16_AT(a, 0x5A) = 0x200;
-        a[8] = 0xFC;
-        S16_AT(a, 0x88) = -0x38;
-        S16_AT(a, 0x8A) = 0x20;
-        S16_AT(a, 0x8C) = 0;
+        actor->subState++;
+        actor->renderKind = 0x10;
+        actor->unk47 = 1;
+        actor->unk5A = 0x200;
+        actor->partFrame = 0xFC;
+        actor->unk88 = -0x38;
+        actor->unk8A = 0x20;
+        actor->unk8C = 0;
     case 1:
-        t = S16_AT(PTR_AT(a, 0x10), 0x16);
+        t = S16_AT(actor->linked, 0x16);
         if (t == 2) {
-            a[0] = t;
+            actor->flags = t;
         } else {
-            a[0] = 1;
+            actor->flags = 1;
         }
         if (p[0x3F] != 0) {
-            a[1] = 1;
-            f_QueueClass5ActorForRender(a);
-            f_TransformPointByModelPart(p, a + 0x88, g_ScratchVectorA);
-            S16_AT(a, 0x2E) = g_ScratchVectorA[0];
-            S16_AT(a, 0x32) = g_ScratchVectorA[1];
-            S16_AT(a, 0x36) = g_ScratchVectorA[2];
+            actor->active = 1;
+            f_QueueClass5ActorForRender(actor);
+            f_TransformPointByModelPart(p, (u8 *)&actor->unk88, g_ScratchVectorA);
+            actor->x = g_ScratchVectorA[0];
+            actor->y = g_ScratchVectorA[1];
+            actor->z = g_ScratchVectorA[2];
         }
         break;
     }
@@ -7642,88 +7643,88 @@ void f_UpdateA00PickupHandlerCase8(u8 *a) {
 
 /* A00 implementation of resident pickup-dispatch case 10. It follows the linked parent's position with a
  * fixed vertical offset, rotates the pickup, and updates its active model state. */
-void f_UpdateA00PickupHandlerCase10(u8 *a) {
-    u8 *q = PTR_AT(a, 0x10);
+void f_UpdateA00PickupHandlerCase10(Actor *actor) {
+    u8 *q = actor->linked;
 
-    switch (a[5]) {
+    switch (actor->subState) {
     case 0:
-        a[5]++;
-        a[0] = 1;
-        S16_AT(a, 0x54) = 0xC00;
-        S16_AT(a, 0x56) = 0x200;
-        f_SetPickupWhiteTintEnabled(a, 1);
+        actor->subState++;
+        actor->flags = 1;
+        actor->rotX = 0xC00;
+        actor->rotY = 0x200;
+        f_SetPickupWhiteTintEnabled(actor, 1);
     case 1:
-        S16_AT(a, 0x2E) = S16_AT(q, 0x2C);
-        S16_AT(a, 0x32) = S16_AT(q, 0x30) - 0x14;
-        S16_AT(a, 0x36) = S16_AT(q, 0x34);
-        if (f_TestAndQueueActorForRender(a) != 0) {
-            f_UpdateActorScaledModelTransforms(a);
-            f_UpdatePickupBlinkRenderFlag(a, 1);
+        actor->x = S16_AT(q, 0x2C);
+        actor->y = S16_AT(q, 0x30) - 0x14;
+        actor->z = S16_AT(q, 0x34);
+        if (f_TestAndQueueActorForRender(actor) != 0) {
+            f_UpdateActorScaledModelTransforms(actor);
+            f_UpdatePickupBlinkRenderFlag(actor, 1);
         }
         break;
     }
 }
 
-u8 *f_SpawnRedKeyRewardVisualActor(s32 a);
+u8 *f_SpawnRedKeyRewardVisualActor(Actor *a);
 /* Timed four-stage reward-prop handoff. It spawns town reward visual variant 2, swaps presentation state
  * before and after display, retires the prop, and returns one after the final delay. */
-s32 f_RunA00RewardPropHandoffSequence(u8 *a)
+s32 f_RunA00RewardPropHandoffSequence(Actor *actor)
 {
-    u8 *g = g_Tomba;
-    u8 *c;
+    Tomba *tomba = g_Tomba;
+    Actor *c;
 
-    switch (a[0x78]) {
+    switch (actor->interaction) {
     case 0:
-        c = f_SpawnRedKeyRewardVisualActor(a);
+        c = f_SpawnRedKeyRewardVisualActor(actor);
         if (c != 0) {
-            PTR_AT(a, 0x14) = c;
-            S16_AT(a, 0x40) = 0x14;
-            a[0x78]++;
+            actor->unk14 = c;
+            actor->timer = 0x14;
+            actor->interaction++;
         }
         break;
     case 1:
-        S16_AT(a, 0x40)--;
-        if (S16_AT(a, 0x40) == 0) {
-            a[0x78]++;
-            f_SetTombaAnimationIfChanged(g, 0xCF, 2);
-            S16_AT(a, 0x40) = 0x1E;
+        actor->timer--;
+        if (actor->timer == 0) {
+            actor->interaction++;
+            f_SetTombaAnimationIfChanged(tomba, 0xCF, 2);
+            actor->timer = 0x1E;
         }
         break;
     case 2:
-        S16_AT(a, 0x40)--;
-        if (S16_AT(a, 0x40) == 0) {
-            c = PTR_AT(a, 0x14);
-            c[4] = 2;
-            c[5] = 0;
-            a[0x78]++;
-            f_SetTombaAnimationIfChanged(g, 2, 8);
-            f_SetActorAnimationIfChanged(a, 0, 4);
-            S16_AT(a, 0x40) = 0x3C;
+        actor->timer--;
+        if (actor->timer == 0) {
+            c = actor->unk14;
+            c->state = 2;
+            c->subState = 0;
+            actor->interaction++;
+            f_SetTombaAnimationIfChanged(tomba, 2, 8);
+            f_SetActorAnimationIfChanged(actor, 0, 4);
+            actor->timer = 0x3C;
         }
         break;
     case 3:
-        S16_AT(a, 0x40)--;
-        if (S16_AT(a, 0x40) == 0) {
+        actor->timer--;
+        if (actor->timer == 0) {
             return 1;
         }
     }
     return 0;
 }
 
-static inline s32 gc_submit(u8 *a) {
+static inline s32 gc_submit(Actor *actor) {
     s32 i;
     s32 k;
-    u8 *e;
+    Actor *e;
 
     i = 0;
     do {
-        if ((a[0x5F] >> i) & 1) {
+        if ((actor->contactSide >> i) & 1) {
             k = i + 4;
-            e = f_SpawnGoldenCrabOrWindmillActor(a, k);
+            e = f_SpawnGoldenCrabOrWindmillActor(actor, k);
             if (e != NULL) {
-                e[0x28] |= 0x80;
+                e->poolFlags |= 0x80;
                 g_GameState.pad1[0x172] |= 1 << k;
-                a[0x5F] -= 1 << i;
+                actor->contactSide -= 1 << i;
                 f_RemoveItemWithMessage(0x2A, 1);
                 return 1;
             }
@@ -7735,7 +7736,7 @@ static inline s32 gc_submit(u8 *a) {
 /* Submits one pending Golden Crab at a time. Pending bits at win_actor+0x5F become delivered bits 4..6 in
  * g_GoldenCrabsProgress; each submission removes item 0x2A. */
 s32 f_SubmitPendingGoldenCrabs(u8 *a) {
-    u8 *t = g_Tomba;
+    Tomba *tomba = g_Tomba;
     s16 r;
 
     switch (a[7]) {
@@ -7758,12 +7759,12 @@ s32 f_SubmitPendingGoldenCrabs(u8 *a) {
         }
         break;
     case 3:
-        f_SetCameraFocusPosition(t + 0x2C);
+        f_SetCameraFocusPosition(POS(tomba));
         a[7]++;
-        S16_AT(a, 0x42) = f_CalculateYawFromPositionToPoint(t + 0x2C, S16_AT(a, 0x2E), S16_AT(a, 0x36)) & 0xFFF;
+        S16_AT(a, 0x42) = f_CalculateYawFromPositionToPoint(POS(tomba), S16_AT(a, 0x2E), S16_AT(a, 0x36)) & 0xFFF;
     case 4:
-        r = f_StepWrappedAngleToward(S16_AT(a, 0x42), S16_AT(t, 0x56), 0x100);
-        S16_AT(t, 0x56) = r;
+        r = f_StepWrappedAngleToward(S16_AT(a, 0x42), tomba->rotY, 0x100);
+        tomba->rotY = r;
         if (r == S16_AT(a, 0x42)) {
             a[7] = 0;
             return 1;
@@ -7781,62 +7782,62 @@ extern u8 D_80148708[];
 extern u8 D_80148718[];
 extern u8 D_80148720[];
 /* func_8011AC5C, inlined */
-static inline s32 inl_8011AC5C(u8 *a) {
+static inline s32 inl_8011AC5C(Actor *actor) {
     s32 i;
 
-    a[0x5F] = 0;
+    actor->contactSide = 0;
     if (g_GameState.pad1[0x172] == 0) {
         return 0;
     }
     for (i = 0; i < 3; i++) {
         if (((g_GameState.pad1[0x172] >> i) & 1) && !((g_GameState.pad1[0x172] >> (i + 4)) & 1)) {
-            a[0x5F] |= 1 << i;
+            actor->contactSide |= 1 << i;
         }
     }
-    return a[0x5F];
+    return actor->contactSide;
 }
 /* Starts Win's interaction and derives the three pending-crab bits from collected bits 0..2 and delivered
  * bits 4..6. */
-void f_BeginWinInteraction(u8 *a) {
-    switch (a[6]) {
+void f_BeginWinInteraction(Actor *actor) {
+    switch (actor->step) {
     case 0:
-        if (a[0x2B] == 3) {
+        if (actor->hitAngle == 3) {
             f_BeginScriptedInteractionAudio(1, 1);
-            f_LoadActorScript(a, D_80148680);
-            a[0x70] = 1;
-            a[6]++;
+            f_LoadActorScript(actor, D_80148680);
+            actor->scriptStatus = 1;
+            actor->step++;
         } else {
-            S16_AT(a, 0x56) = f_CalculateYawFromPositionToPoint(a + 0x2C, g_TombaX, g_TombaZ);
+            actor->rotY = f_CalculateYawFromPositionToPoint(POS(actor), g_TombaX, g_TombaZ);
         }
         break;
     case 1:
-        if (a[0x71] == 0xFF && g_TombaCutsceneControl != 0) {
+        if (actor->scriptFlags == 0xFF && g_TombaCutsceneControl != 0) {
             if (g_GameState.pad1[0x16D] == 0) {
                 g_GameState.pad1[0x16D] = 1;
-                if (inl_8011AC5C(a) != 0) {
+                if (inl_8011AC5C(actor) != 0) {
                     g_Tomba[5] = 0x26;
                     g_Tomba[6] = 0;
-                    if (a[0x5F] & 4) {
-                        f_LoadActorScript(a, D_80148708);
-                        a[5] = 3;
+                    if (actor->contactSide & 4) {
+                        f_LoadActorScript(actor, D_80148708);
+                        actor->subState = 3;
                     } else {
-                        f_LoadActorScript(a, D_801486F8);
-                        a[5] = 2;
+                        f_LoadActorScript(actor, D_801486F8);
+                        actor->subState = 2;
                     }
                 } else {
-                    f_LoadActorScript(a, D_801486F0);
-                    a[5] = 1;
+                    f_LoadActorScript(actor, D_801486F0);
+                    actor->subState = 1;
                 }
-            } else if (inl_8011AC5C(a) != 0) {
+            } else if (inl_8011AC5C(actor) != 0) {
                 g_Tomba[5] = 0x26;
                 g_Tomba[6] = 0;
-                f_LoadActorScript(a, D_80148720);
-                a[5] = 5;
+                f_LoadActorScript(actor, D_80148720);
+                actor->subState = 5;
             } else {
-                f_LoadActorScript(a, D_80148718);
-                a[5] = 4;
+                f_LoadActorScript(actor, D_80148718);
+                actor->subState = 4;
             }
-            a[6] = 0;
+            actor->step = 0;
         }
         break;
     }
@@ -7847,45 +7848,45 @@ extern u8 D_800BF9E3;
 extern u8 D_80148698[];
 /* Conversation branch that waits for dialogue, submits pending Golden Crabs, and selects the complete or
  * incomplete response. */
-void f_HandleGoldenCrabDialogueFirstVisit(u8 *a) {
-    switch (a[6]) {
+void f_HandleGoldenCrabDialogueFirstVisit(Actor *actor) {
+    switch (actor->step) {
     case 0:
         f_ConfigureScriptActorConversation(1, 0, 0x63);
         f_LoadCurrentScriptActorScript(D_80148698);
-        a[6]++;
+        actor->step++;
         break;
     case 1:
         if (g_ConversationProgress == 1 && f_TryStartCurrentScriptActorAnimation2() != 0) {
-            a[6]++;
+            actor->step++;
         }
         break;
     case 2:
         if (f_TrySetCurrentScriptActorAnimation0() != 0) {
-            a[0x70] = 1;
-            a[7] = 0;
-            a[6]++;
+            actor->scriptStatus = 1;
+            actor->subStep = 0;
+            actor->step++;
         }
         break;
     case 3:
-        if (f_SubmitPendingGoldenCrabs(a) != 0) {
+        if (f_SubmitPendingGoldenCrabs(actor) != 0) {
             if ((D_800BF9E3 & 0x70) == 0x70) {
-                a[5] = 7;
-                a[6] = 0;
+                actor->subState = 7;
+                actor->step = 0;
             } else {
-                a[0x70] = 1;
-                a[6]++;
+                actor->scriptStatus = 1;
+                actor->step++;
             }
         }
         break;
     case 4:
-        if ((s8)a[0x70] <= 0) {
-            a[6]++;
+        if ((s8)actor->scriptStatus <= 0) {
+            actor->step++;
         }
         break;
     case 5:
         f_StartCurrentScriptActorConversation();
-        a[5] = 6;
-        a[6] = 0;
+        actor->subState = 6;
+        actor->step = 0;
         break;
     }
 }
@@ -7893,43 +7894,43 @@ void f_HandleGoldenCrabDialogueFirstVisit(u8 *a) {
 extern u8 D_801486A0[];
 /* Alternate Win conversation branch for later visits. It submits pending Golden Crabs before choosing the
  * completion response. */
-void f_HandleGoldenCrabDialogueRepeatVisit(u8 *a) {
+void f_HandleGoldenCrabDialogueRepeatVisit(Actor *actor) {
     s32 n;
 
-    switch (a[6]) {
+    switch (actor->step) {
     case 0:
         n = 1;
-        a[0x70] = n;
-        a[6] += n;
+        actor->scriptStatus = n;
+        actor->step += n;
         f_ConfigureScriptActorConversation(n, 0, 0x63);
         f_LoadCurrentScriptActorScript(D_801486A0);
         break;
     case 1:
-        if (g_ConversationProgress == 1 && (s8)a[0x70] <= 0) {
-            a[7] = 0;
-            a[6]++;
+        if (g_ConversationProgress == 1 && (s8)actor->scriptStatus <= 0) {
+            actor->subStep = 0;
+            actor->step++;
         }
         break;
     case 2:
-        if (f_SubmitPendingGoldenCrabs(a) != 0) {
+        if (f_SubmitPendingGoldenCrabs(actor) != 0) {
             if ((D_800BF9E3 & 0x70) == 0x70) {
-                a[5] = 7;
-                a[6] = 0;
+                actor->subState = 7;
+                actor->step = 0;
             } else {
-                a[6]++;
+                actor->step++;
             }
         }
         break;
     case 3:
         if (g_ConversationProgress == 1 && f_TryStartCurrentScriptActorAnimation2() != 0) {
-            a[6]++;
+            actor->step++;
         }
         break;
     case 4:
         if (f_TrySetCurrentScriptActorAnimation0() != 0) {
             f_StartCurrentScriptActorConversation();
-            a[5] = 6;
-            a[6] = 0;
+            actor->subState = 6;
+            actor->step = 0;
         }
         break;
     }
@@ -7940,46 +7941,46 @@ typedef struct { u8 pad[0x12]; s16 a; s16 b; s16 c; } StgT;
 extern StgT D_8014886C_StgT;
 /* Stages an actor for the Windmill cutscene: changes animation, turns toward the fixed Windmill position, and
  * advances actor state. */
-void f_StageWindmillCutsceneActor(u8 *a) {
+void f_StageWindmillCutsceneActor(Actor *actor) {
 
-    switch (a[7]) {
+    switch (actor->subStep) {
     case 0:
-        a[0x70] = 1;
-        f_InitializeActorFixedStepMotion(a, (u8 *)&D_8014886C_StgT.a, 0xF);
-        S16_AT(a, 0x42) = f_CalculateYawFromPositionToPoint(a + 0x2C, D_8014886C_StgT.a, D_8014886C_StgT.c);
-        a[7]++;
+        actor->scriptStatus = 1;
+        f_InitializeActorFixedStepMotion(actor, (u8 *)&D_8014886C_StgT.a, 0xF);
+        actor->timer2 = f_CalculateYawFromPositionToPoint(POS(actor), D_8014886C_StgT.a, D_8014886C_StgT.c);
+        actor->subStep++;
         break;
     case 1:
-        if (a[0x70] == 0) {
-            a[7]++;
+        if (actor->scriptStatus == 0) {
+            actor->subStep++;
         }
         break;
     case 2:
-        if (f_StepActorYawTowardAngle(a, S16_AT(a, 0x42), 0x80) != 0) {
-            a[7]++;
-            f_SetActorAnimation(a, 2, 2);
+        if (f_StepActorYawTowardAngle(actor, actor->timer2, 0x80) != 0) {
+            actor->subStep++;
+            f_SetActorAnimation(actor, 2, 2);
         }
         break;
     case 3:
-        if (f_AdvanceActorFixedStepMotion(a) != 0) {
-            f_SetActorAnimation(a, 0, 2);
-            if (a[0x70] == 0) {
-                a[0x70] = 1;
-                a[7]++;
+        if (f_AdvanceActorFixedStepMotion(actor) != 0) {
+            f_SetActorAnimation(actor, 0, 2);
+            if (actor->scriptStatus == 0) {
+                actor->scriptStatus = 1;
+                actor->subStep++;
             }
         }
         break;
     case 4:
-        if (a[0x70] == 0) {
-            f_SetActorAnimation(a, 5, 0);
-            a[7]++;
+        if (actor->scriptStatus == 0) {
+            f_SetActorAnimation(actor, 5, 0);
+            actor->subStep++;
         }
         break;
     case 5:
-        if (a[0x79] == 1) {
+        if (actor->animationDone == 1) {
             f_PlaySoundEffect(0x32, 0, 0);
-            a[7] = 0;
-            a[6]++;
+            actor->subStep = 0;
+            actor->step++;
         }
         break;
     }
@@ -7990,84 +7991,84 @@ extern u8 *g_CurrentScriptActor_s8Array;
 extern u8 D_800BF9DE;
 /* Applies one-time actor, Tomba, camera, and animation changes when g_WindmillCutscene changes. Returns
  * nonzero at wait boundaries. */
-s32 f_ApplyWindmillCutsceneTransition(u8 *a) {
-    u8 *t = g_Tomba;
+s32 f_ApplyWindmillCutsceneTransition(Actor *actor) {
+    Tomba *tomba = g_Tomba;
     u8 st = D_800BF9DE;
     s32 k;
     u8 *d;
 
-    if (a[7] == st) {
+    if (actor->subStep == st) {
         return 0;
     }
-    a[7] = st;
+    actor->subStep = st;
     switch (st) {
     case 4:
-        f_SetTombaAnimationIfChanged(t, 0xB4, 0);
+        f_SetTombaAnimationIfChanged(tomba, 0xB4, 0);
         f_SetActorAnimationIfChanged(SP214, 4, 0);
         return 0;
     case 5:
         k = 0xA00;
-        S16_AT(t, 0x56) = k;
-        f_SetTombaAnimationIfChanged(t, 0xB9, 0);
+        tomba->rotY = k;
+        f_SetTombaAnimationIfChanged(tomba, 0xB9, 0);
         f_SetActorAnimationIfChanged(SP214, 8, 0);
         S16_AT(SP214, 0x56) = k;
         break;
     case 7:
-        S16_AT(t, 0x56) = 0x400;
+        tomba->rotY = 0x400;
         S16_AT(SP214, 0x56) = 0x400;
-        S16_AT(SP214, 0x52) = S16_AT(t, 0x36) + 10;
-        f_SetTombaAnimation(t, 0xB4, 0);
+        S16_AT(SP214, 0x52) = S16_AT(tomba, 0x36) + 10;
+        f_SetTombaAnimation(tomba, 0xB4, 0);
         return 0;
     case 9:
     case 11:
         f_SetActorAnimation(SP214, 4, 0);
-        f_SetTombaAnimation(t, 0xB4, 0);
+        f_SetTombaAnimation(tomba, 0xB4, 0);
         return 0;
     case 12:
         f_SetCurrentScriptActorMode(1);
         f_SetActorAnimationIfChanged(SP214, 8, 0);
         return 1;
     case 13:
-        f_SetActorAnimationIfChanged(a, 8, 0);
+        f_SetActorAnimationIfChanged(actor, 8, 0);
         f_TrySetCurrentScriptActorStateActive();
         return 1;
     case 16:
         f_SetCurrentScriptActorMode(2);
-        S16_AT(a, 0x4A) = 0;
-        f_SetActorAnimationIfChanged(a, 9, 2);
+        actor->velY = 0;
+        f_SetActorAnimationIfChanged(actor, 9, 2);
         if (f_GetCurrentScriptActorControlState() <= 0) {
             f_TrySetCurrentScriptActorStateActive();
         }
         return 1;
     case 18:
         d = D_8014886C;
-        S16_AT(a, 0x2E) = S16_AT(d, 0xC);
-        S16_AT(a, 0x32) = S16_AT(d, 0xE);
-        S16_AT(a, 0x36) = S16_AT(d, 0x10);
-        S16_AT(a, 0x56) = 0;
-        S16_AT(t, 0x2E) = 0x4FC2;
-        S16_AT(t, 0x32) = -0xA4C;
-        S16_AT(t, 0x36) = 0x1A00;
-        S16_AT(t, 0x56) = 0x400;
+        S16_AT(actor, 0x2E) = S16_AT(d, 0xC);
+        S16_AT(actor, 0x32) = S16_AT(d, 0xE);
+        S16_AT(actor, 0x36) = S16_AT(d, 0x10);
+        actor->rotY = 0;
+        S16_AT(tomba, 0x2E) = 0x4FC2;
+        S16_AT(tomba, 0x32) = -0xA4C;
+        S16_AT(tomba, 0x36) = 0x1A00;
+        tomba->rotY = 0x400;
         break;
     case 19:
         S16_AT(SP214, 0x56) = 0x400;
         break;
     case 20:
-        S16_AT(t, 0x56) = 0x800;
+        tomba->rotY = 0x800;
         S16_AT(SP214, 0x56) = 0x800;
-        S16_AT(SP214, 0x52) = S16_AT(t, 0x36) + 0x5A;
-        f_SetActorAnimation(a, 4, 0);
+        S16_AT(SP214, 0x52) = S16_AT(tomba, 0x36) + 0x5A;
+        f_SetActorAnimation(actor, 4, 0);
         f_SetActorAnimation(SP214, 3, 0);
-        f_SetTombaAnimationIfChanged(t, 0xC1, 0);
-        f_SetCameraFocusPosition(t + 0x2C);
+        f_SetTombaAnimationIfChanged(tomba, 0xC1, 0);
+        f_SetCameraFocusPosition(POS(tomba));
         g_CameraState_u8Array[0x64] = 1;
         S16_AT(g_CameraState_u8Array, 0x6E) = 0x180;
         S16_AT(g_CameraState_u8Array, 0x70) = 0x240;
         break;
     case 21:
         f_PlaySoundEffect(0x72, 0, 0);
-        a[0x70] = 1;
+        actor->scriptStatus = 1;
         return 1;
     }
     return 0;
@@ -8078,14 +8079,14 @@ extern u16 D_8014886E;
 extern u8 D_80148728[];
 extern u8 D_801486A8[];
 extern u8 D_801487A0[];
-s32 f_InitializeKainenNpcActor(u8 *a);
+s32 f_InitializeKainenNpcActor(Actor *a);
 void f_AdvanceWindmillCollapseEffectPoint(s16 *p, s32 flag, s32 sh);
 s16 f_GetWindmillControllerBearing(u8 *a);
 /* Top-level Win's Windmill completion cutscene. Coordinates dialogue, actors, camera state, event 8, and
  * stages 2 through 0x17.\n\nEvent ownership atlas: completes 0x08 Win's Windmill!. */
 void f_RunWinsWindmillCutscene(u8 *a)
 {
-    u8 *g = g_Tomba;
+    Tomba *tomba = g_Tomba;
     s16 *w;
     s16 *q;
 
@@ -8099,7 +8100,7 @@ void f_RunWinsWindmillCutscene(u8 *a)
         a[0x70] = 1;
         f_SetActorAnimation(a, 6, 2);
         a[6]++;
-        g[0x16B] = 0;
+        tomba->forcedOrientation = 0;
         break;
     case 1:
         if ((s8)a[0x70] <= 0) {
@@ -8127,9 +8128,9 @@ void f_RunWinsWindmillCutscene(u8 *a)
         S16_AT(a, 0x32) = q[4];
         S16_AT(a, 0x36) = q[5];
         D_800BF9DE = 3;
-        S16_AT(g, 0x56) = 0x800;
-        S16_AT(g, 0x2E) = 0x4EE8;
-        S16_AT(g, 0x36) = 0x19CD;
+        tomba->rotY = 0x800;
+        tomba->x = 0x4EE8;
+        tomba->z = 0x19CD;
         a[7] = 0;
         a[6]++;
         break;
@@ -8202,7 +8203,7 @@ void f_RunWinsWindmillCutscene(u8 *a)
         break;
     case 15:
         f_SetActorAnimation(g_CurrentScriptActor_s8Array, 0, 4);
-        f_SetTombaAnimationIfChanged(g, 2, 4);
+        f_SetTombaAnimationIfChanged(tomba, 2, 4);
         a[6]++;
         break;
     case 16:
@@ -8248,7 +8249,7 @@ void f_RunWinsWindmillCutscene(u8 *a)
         D_800BF9DE = 0x17;
         f_StartCurrentScriptActorConversation();
         f_EndScriptedInteractionAudio();
-        g[0x16B] = 0;
+        tomba->forcedOrientation = 0;
         f_RestorePreviousCameraMode();
         a[4] = 3;
         break;
@@ -8346,41 +8347,41 @@ extern u8 D_80148884[];
 /* Handles the secondary NPC interaction in Windmill interior 2. At approximate location 0x2A it selects
  * dialogue resource 0x25/0x26 from Static Explosion event state, presents it, and returns the NPC to idle
  * after closure. */
-void f_HandleWindmillInteriorNpcInteraction(u8 *a)
+void f_HandleWindmillInteriorNpcInteraction(Actor *actor)
 {
     u8 *g;
 
-    switch (a[5]) {
+    switch (actor->subState) {
     case 0:
         g = g_SceneState_u8Array;
         if (g[0xE] != 0 && g[0xF] == 2) {
-            a[1] = 1;
-            f_QueueClass2Or9ActorForRender(a);
-            if (a[0x2B] == 3 && g_TombaZone == 0x2A) {
+            actor->active = 1;
+            f_QueueClass2Or9ActorForRender(actor);
+            if (actor->hitAngle == 3 && g_TombaZone == 0x2A) {
                 f_BeginScriptedInteractionAudio(1, 1);
                 if (g_EventStaticExplosion == 0xFF) {
-                    a[0x7A] = 0x26;
+                    actor->dialogue = 0x26;
                 } else {
-                    a[0x7A] = 0x25;
+                    actor->dialogue = 0x25;
                 }
-                f_LoadActorScript(a, D_80148884);
-                a[0x70] = 2;
-                a[6] = 0;
-                a[5]++;
+                f_LoadActorScript(actor, D_80148884);
+                actor->scriptStatus = 2;
+                actor->step = 0;
+                actor->subState++;
             }
         }
         break;
     case 1:
-        a[1] = 1;
-        f_QueueClass2Or9ActorForRender(a);
-        f_RunActorScriptInterpreter(a);
-        if (a[0x70] == 0xFF) {
-            a[5] = 0;
+        actor->active = 1;
+        f_QueueClass2Or9ActorForRender(actor);
+        f_RunActorScriptInterpreter(actor);
+        if (actor->scriptStatus == 0xFF) {
+            actor->subState = 0;
         }
         break;
     }
-    if (a[1] != 0) {
-        f_AdvanceActorAnimationAndStoreCompletion(a);
+    if (actor->active != 0) {
+        f_AdvanceActorAnimationAndStoreCompletion(actor);
     }
 }
 
@@ -8389,62 +8390,62 @@ extern u8 D_801485F8[];
 extern u8 D_8014C9C0[];
 /* Shared NPC actor callback. Variant 0 dispatches Win's Windmill interaction; variant 1 dispatches a nearby
  * interior dialogue path. */
-void f_HandleWindmillNpcActor(u8 *a)
+void f_HandleWindmillNpcActor(Actor *actor)
 {
     s32 *t;
     s32 v;
-    switch (a[4]) {
+    switch (actor->state) {
     case 0:
         t = g_FileTable_s32Array;
-        if (f_InitializeMultiPartActorModel(a, 0x11, t[0x3C / 4], D_801485F8) != 0) {
+        if (f_InitializeMultiPartActorModel(actor, 0x11, t[0x3C / 4], D_801485F8) != 0) {
             break;
         }
         v = t[0x50 / 4];
-        a[0xB] = 0;
-        S16_AT(a, 0x58) = 0;
-        S16_AT(a, 0x56) = 0;
-        S16_AT(a, 0x54) = 0;
-        a[0xBE] = 0;
-        S32_AT(a, 0x3C) = v;
-        f_InitializeActorScript(a, D_8014C9C0, D_80148680);
-        if (a[3] == 0) {
-            S16_AT(a, 0x80) = 0xC8;
-            a[0] = 1;
-            S16_AT(a, 0x82) = 0x190;
-            a[0x7B] = 1;
+        actor->renderKind = 0;
+        actor->rotZ = 0;
+        actor->rotY = 0;
+        actor->rotX = 0;
+        actor->mirrored = 0;
+        AS_S32(actor->resource) = v;
+        f_InitializeActorScript(actor, D_8014C9C0, D_80148680);
+        if (actor->subtype == 0) {
+            actor->radius = 0xC8;
+            actor->flags = 1;
+            actor->width = 0x190;
+            actor->restAnimation = 1;
         } else {
-            S16_AT(a, 0x56) = 0x800;
-            a[0] = 9;
-            S16_AT(a, 0x80) = 0x50;
-            S16_AT(a, 0x82) = 0xA0;
-            a[0x7B] = 0;
+            actor->rotY = 0x800;
+            actor->flags = 9;
+            actor->radius = 0x50;
+            actor->width = 0xA0;
+            actor->restAnimation = 0;
         }
-        S16_AT(a, 0x84) = 0x80;
-        S16_AT(a, 0x86) = 0x120;
-        f_SetActorAnimation(a, a[0x7B], 0);
-        a[4]++;
+        actor->heightOffset = 0x80;
+        actor->height = 0x120;
+        f_SetActorAnimation(actor, actor->restAnimation, 0);
+        actor->state++;
         break;
     case 1:
-        switch (a[3]) {
+        switch (actor->subtype) {
         case 0:
-            f_HandleWinConversationState(a);
-            if (D_800BF9DE < 0x16 && f_TestAndQueueActorForRenderMode3(a) != 0) {
-                f_UpdateActorScaledOffsetModelTransforms(a);
+            f_HandleWinConversationState(actor);
+            if (D_800BF9DE < 0x16 && f_TestAndQueueActorForRenderMode3(actor) != 0) {
+                f_UpdateActorScaledOffsetModelTransforms(actor);
             }
             break;
         case 1:
-            f_HandleWindmillInteriorNpcInteraction(a);
+            f_HandleWindmillInteriorNpcInteraction(actor);
             break;
         }
-        if (a[1] != 0) {
-            f_UpdateActorScaledOffsetModelTransforms(a);
+        if (actor->active != 0) {
+            f_UpdateActorScaledOffsetModelTransforms(actor);
         }
-        a[0x2B] = 0;
+        actor->hitAngle = 0;
         break;
     case 2:
         break;
     case 3:
-        f_DestroyActor(a);
+        f_DestroyActor(actor);
         break;
     }
 }
@@ -8452,11 +8453,11 @@ void f_HandleWindmillNpcActor(u8 *a)
 /* Computes the bearing from the staged Windmill cutscene actor at g_CurrentScriptActor to the target, then
  * turns the staged actor toward it at step 0x100. Returns the engine turn-completion result. */
 s32 f_TurnWindmillCutsceneActorTowardTarget(u8 *a) {
-    u8 *t = g_CurrentScriptActor_s8Array;
+    Actor *t = g_CurrentScriptActor_s8Array;
 
     switch (a[0x78]) {
     case 0:
-        S16_AT(a, 0x42) = f_CalculateYawFromPositionToPoint(t + 0x2C, S16_AT(a, 0x2E), S16_AT(a, 0x36)) & 0xFFF;
+        S16_AT(a, 0x42) = f_CalculateYawFromPositionToPoint(POS(t), S16_AT(a, 0x2E), S16_AT(a, 0x36)) & 0xFFF;
         a[0x78]++;
         break;
     case 1:
@@ -8516,10 +8517,10 @@ s32 func_8011AC5C(u8 *a) {
 
 /* Finds the first pending Golden Crab bit, spawns its delivered variant, sets the corresponding
  * delivered-progress bit, removes one item 0x2A with message, and returns one. */
-s32 f_SubmitOnePendingGoldenCrab(u8 *a) {
+s32 f_SubmitOnePendingGoldenCrab(Actor *actor) {
     s32 i;
     s32 k;
-    u8 *e;
+    Actor *e;
     GameState *g;
     s32 one;
 
@@ -8527,13 +8528,13 @@ s32 f_SubmitOnePendingGoldenCrab(u8 *a) {
     g = &g_GameState;
     one = 1;
     do {
-        if ((a[0x5F] >> i) & 1) {
+        if ((actor->contactSide >> i) & 1) {
             k = i + 4;
-            e = f_SpawnGoldenCrabOrWindmillActor(a, k);
+            e = f_SpawnGoldenCrabOrWindmillActor(actor, k);
             if (e != NULL) {
-                e[0x28] |= 0x80;
+                e->poolFlags |= 0x80;
                 g->pad1[0x172] |= one << k;
-                a[0x5F] -= one << i;
+                actor->contactSide -= one << i;
                 f_RemoveItemWithMessage(0x2A, 1);
                 return 1;
             }
@@ -8827,26 +8828,26 @@ void f_UpdateWindmillFallingActor(u8 *a) {
 typedef struct { u16 x, y, z; } GcPos;
 extern GcPos D_801488EC[];
 extern GcPos D_80148900[];
-static inline void GcSetMove(u8 *a, s32 x, s32 y, s32 z, s16 n)
+static inline void GcSetMove(Actor *actor, s32 x, s32 y, s32 z, s16 n)
 {
-    S16_AT(a, 0x40) = n;
-    S16_AT(a, 0x48) = ((s16)(x - U16_AT(a, 0x2E)) << 8) / n;
-    S16_AT(a, 0x50) = -0x3000;
-    S16_AT(a, 0x52) = 0x300;
-    S16_AT(a, 0x4A) = ((s16)(y - U16_AT(a, 0x32)) << 8) / S16_AT(a, 0x40);
-    S16_AT(a, 0x4C) = ((s16)(z - U16_AT(a, 0x36)) << 8) / S16_AT(a, 0x40);
+    actor->timer = n;
+    actor->velX = ((s16)(x - actor->x) << 8) / n;
+    actor->unk50 = -0x3000;
+    actor->unk52 = 0x300;
+    actor->velY = ((s16)(y - actor->y) << 8) / actor->timer;
+    actor->velZ = ((s16)(z - actor->z) << 8) / actor->timer;
 }
-static inline void GcSetPos(u8 *a, s32 x, s32 y, s32 z)
+static inline void GcSetPos(Actor *actor, s32 x, s32 y, s32 z)
 {
-    U16_AT(a, 0x2E) = x;
-    U16_AT(a, 0x32) = y;
-    U16_AT(a, 0x36) = z;
+    actor->x = x;
+    actor->y = y;
+    actor->z = z;
 }
 /* Animates Golden Crab submission variants 4..6 from Tomba to Win, then converts them to their
  * post-submission actor variants. */
 void f_UpdateGoldenCrabSubmissionActor(u8 *a)
 {
-    u8 *g;
+    Tomba *tomba;
     u8 *p;
     u8 *c;
     GcPos *t;
@@ -8854,25 +8855,25 @@ void f_UpdateGoldenCrabSubmissionActor(u8 *a)
     s16 r;
 
     a[1] = 1;
-    g = g_Tomba;
+    tomba = g_Tomba;
     switch (a[5]) {
     case 0:
         U16_AT(a, 0x2E) = D_801488EC[a[3] - 4].x;
         U16_AT(a, 0x36) = D_801488EC[a[3] - 4].z;
-        S16_AT(a, 0x56) = f_CalculateYawFromPositionToPoint(g + 0x2C, S16_AT(a, 0x2E), S16_AT(a, 0x36));
+        S16_AT(a, 0x56) = f_CalculateYawFromPositionToPoint(POS(tomba), S16_AT(a, 0x2E), S16_AT(a, 0x36));
         a[5]++;
         g_CameraState_mode = 8;
         GcSetPos(a, g_TombaX_u16, g_TombaY_u16, g_TombaZ_u16_2);
         f_SetCameraFocusPosition(a + 0x2C);
     case 1:
-        r = f_StepWrappedAngleToward(S16_AT(a, 0x56), S16_AT(g, 0x56), 0x100);
-        S16_AT(g, 0x56) = r;
+        r = f_StepWrappedAngleToward(S16_AT(a, 0x56), tomba->rotY, 0x100);
+        tomba->rotY = r;
         if (r == S16_AT(a, 0x56)) {
             a[5]++;
         }
         break;
     case 2:
-        f_SetTombaAnimation(g, 0x98, 0);
+        f_SetTombaAnimation(tomba, 0x98, 0);
         S16_AT(a, 0x40) = 0xF;
         a[5]++;
         break;
@@ -8880,7 +8881,7 @@ void f_UpdateGoldenCrabSubmissionActor(u8 *a)
         if (--S16_AT(a, 0x40) == 0) {
             a[5]++;
         }
-        f_PositionActorFromModelParts(a, 0, S32_AT(g, 0xDC), S32_AT(g, 0xD0), 0);
+        f_PositionActorFromModelParts(a, 0, AS_S32(tomba->parts[7]), AS_S32(tomba->parts[4]), 0);
         f_SetCameraFocusPosition(a + 0x2C);
         break;
     case 4:
@@ -8951,45 +8952,45 @@ void f_UpdateGoldenCrabSubmissionActor(u8 *a)
 /* Runs the Golden Crab's short idle-hop behavior. It waits for an animation boundary, launches with
  * randomized vertical speed, lands through the common terrain probe, plays impact sound 3, and returns to the
  * normal actor phase. */
-void f_UpdateGoldenCrabHopBehavior(u8 *a) {
+void f_UpdateGoldenCrabHopBehavior(Actor *actor) {
     s32 r;
     s32 c;
 
-    r = f_AdvanceActorTimedFrameSequence(a);
-    switch (a[7]) {
+    r = f_AdvanceActorTimedFrameSequence(actor);
+    switch (actor->subStep) {
     case 0:
-        f_StartActorTimedFrameSequence(a, D_8014C808, 0xB);
-        a[7]++;
+        f_StartActorTimedFrameSequence(actor, D_8014C808, 0xB);
+        actor->subStep++;
         break;
     case 1:
         if (r != 0) {
             f_PlaySoundEffect(5, 0, 0);
-            a[0x5F] = 0;
-            a[0x29] = 0;
-            S16_AT(a, 0x4A) = -((rand() & 0x7FF) + 0x2600);
-            a[7]++;
+            actor->contactSide = 0;
+            actor->onGround = 0;
+            actor->velY = -((rand() & 0x7FF) + 0x2600);
+            actor->subStep++;
         }
         break;
     case 2:
-        S32_AT(a, 0x30) += S16_AT(a, 0x4A) << 8;
-        if ((S16_AT(a, 0x4A) += 0x400) > 0x3000) {
-            S16_AT(a, 0x4A) = 0x3000;
+        POS_Y(actor) += actor->velY << 8;
+        if ((actor->velY += 0x400) > 0x3000) {
+            actor->velY = 0x3000;
         }
-        f_ResolveActorAreaPlanePosition(a);
-        if ((c = f_ProbeActorTerrainAlongFacing(a, 0, 0x14)) == 1) {
-            S16_AT(a, 0x4A) = 0;
-            a[0x29] = c;
+        f_ResolveActorAreaPlanePosition(actor);
+        if ((c = f_ProbeActorTerrainAlongFacing(actor, 0, 0x14)) == 1) {
+            actor->velY = 0;
+            actor->onGround = c;
         }
-        if (a[0x29] != 0) {
+        if (actor->onGround != 0) {
             f_PlaySoundEffect(3, 3, -0xA);
-            f_StartActorTimedFrameSequence(a, D_8014C808, 0xA);
-            a[7]++;
+            f_StartActorTimedFrameSequence(actor, D_8014C808, 0xA);
+            actor->subStep++;
         }
         break;
     case 3:
         if (r != 0) {
-            a[6] = 0;
-            a[7] = 0;
+            actor->step = 0;
+            actor->subStep = 0;
         }
         break;
     }
@@ -8997,37 +8998,37 @@ void f_UpdateGoldenCrabHopBehavior(u8 *a) {
 
 /* Alternate Golden Crab hop behavior used by a fixed-floor scene variant. It waits for animation, launches
  * upward, clamps to the fixed floor, changes animation, and resets its substate. */
-void f_UpdateGoldenCrabFixedFloorHopBehavior(u8 *a) {
+void f_UpdateGoldenCrabFixedFloorHopBehavior(Actor *actor) {
     s32 r;
 
-    r = f_AdvanceActorTimedFrameSequence(a);
-    r |= f_AdvanceActorTimedFrameSequence(a);
-    switch (a[7]) {
+    r = f_AdvanceActorTimedFrameSequence(actor);
+    r |= f_AdvanceActorTimedFrameSequence(actor);
+    switch (actor->subStep) {
     case 0:
-        f_StartActorTimedFrameSequence(a, D_8014C808, 0xB);
-        a[7]++;
+        f_StartActorTimedFrameSequence(actor, D_8014C808, 0xB);
+        actor->subStep++;
         break;
     case 1:
         if (r != 0) {
-            S16_AT(a, 0x4A) = -((rand() & 0x7FF) + 0x2600);
-            a[7]++;
+            actor->velY = -((rand() & 0x7FF) + 0x2600);
+            actor->subStep++;
         }
         break;
     case 2:
-        S32_AT(a, 0x30) += S16_AT(a, 0x4A) << 8;
-        if ((S16_AT(a, 0x4A) += 0x400) > 0x3000) {
-            S16_AT(a, 0x4A) = 0x3000;
+        POS_Y(actor) += actor->velY << 8;
+        if ((actor->velY += 0x400) > 0x3000) {
+            actor->velY = 0x3000;
         }
-        if (S16_AT(a, 0x32) >= -0x7BC) {
-            S16_AT(a, 0x32) = -0x7BC;
-            f_StartActorTimedFrameSequence(a, D_8014C808, 0xA);
-            a[7]++;
+        if (actor->y >= -0x7BC) {
+            actor->y = -0x7BC;
+            f_StartActorTimedFrameSequence(actor, D_8014C808, 0xA);
+            actor->subStep++;
         }
         break;
     case 3:
         if (r != 0) {
-            a[6] = 0;
-            a[7] = 0;
+            actor->step = 0;
+            actor->subStep = 0;
         }
         break;
     }
@@ -9085,7 +9086,7 @@ void f_UpdateKainenHouseSceneActor(u8 *a) {
 /* Collects one Golden Crab: queues the count message, adds item 0x2A, sets its collected bit, and starts
  * event 8 after all three.\n\nEvent ownership atlas: starts 0x08 Win's Windmill!; completes 0x07 Collect the
  * Golden Crabs!. */
-void f_CollectGoldenCrab(u8 *a) {
+void f_CollectGoldenCrab(Actor *actor) {
     GameState *g;
     u8 v;
 
@@ -9093,9 +9094,9 @@ void f_CollectGoldenCrab(u8 *a) {
         g = &g_GameState;
         v = g->pad1[0x172];
         f_QueueResourceMessage((v & 1) + ((v >> 1) & 1) + ((v >> 2) & 1) + 0x26, 0x42);
-        f_DespawnGrabbedItem(a);
+        f_DespawnGrabbedItem(actor);
         f_AddItemWithoutMessage(0x2A, 1);
-        v = g->pad1[0x172] |= 1 << a[3];
+        v = g->pad1[0x172] |= 1 << actor->subtype;
         if ((v & 3) == 3) {
             g->pad1[0x174] = 7;
         }
@@ -9104,7 +9105,7 @@ void f_CollectGoldenCrab(u8 *a) {
             f_StartEvent(8);
         }
     }
-    a[4] = 3;
+    actor->state = 3;
 }
 
 typedef struct {
@@ -9154,112 +9155,112 @@ static inline void gcrab_idle(u8 *a) {
 }
 /* Shared callback for Golden Crab pickup and Windmill scene actor variants. Routes variants 0..13 to
  * collection, submission, and collapse animation handlers. */
-void f_HandleGoldenCrabAndWindmillActor(u8 *a) {
+void f_HandleGoldenCrabAndWindmillActor(Actor *actor) {
     GCrabVec v;
     GCrabPos *e;
     s32 k;
     u8 *p;
 
-    switch (a[4]) {
+    switch (actor->state) {
     case 0:
-        a[4] = 1;
-        *(s32 *)(a + 0x3C) = g_FileTableEntry10;
-        a[0xD] = 0;
-        S16_AT(a, 0x5C) = 0;
-        a[0xB] = 0x10;
-        a[0x47] = 0;
-        S16_AT(a, 0x5A) = 0;
-        f_StartActorTimedFrameSequence(a, D_8014C808, 8);
-        S16_AT(a, 0x80) = 0x32;
-        S16_AT(a, 0x82) = 0x64;
-        S16_AT(a, 0x84) = 0x46;
-        S16_AT(a, 0x86) = 0x64;
-        a[0x29] = 0;
-        S16_AT(a, 0x60) = 0;
-        S16_AT(a, 0x62) = 0;
-        k = a[3];
+        actor->state = 1;
+        AS_S32(actor->resource) = g_FileTableEntry10;
+        actor->renderMode = 0;
+        actor->spriteClut = 0;
+        actor->renderKind = 0x10;
+        actor->unk47 = 0;
+        actor->unk5A = 0;
+        f_StartActorTimedFrameSequence(actor, D_8014C808, 8);
+        actor->radius = 0x32;
+        actor->width = 0x64;
+        actor->heightOffset = 0x46;
+        actor->height = 0x64;
+        actor->onGround = 0;
+        actor->unk60 = 0;
+        actor->unk62 = 0;
+        k = actor->subtype;
         switch (k) {
         case 0:
         case 1:
             e = &D_80148914[k];
-            a[0] = 1;
-            S16_AT(a, 0x2E) = e->x;
-            S16_AT(a, 0x32) = e->y;
-            S16_AT(a, 0x36) = e->z;
-            a[0x2A] = e->b;
+            actor->flags = 1;
+            actor->x = e->x;
+            actor->y = e->y;
+            actor->z = e->z;
+            actor->zone = e->b;
             break;
         case 3:
             if (g_EventWinsWindmill == 0xFF) {
-                a[4] = k;
+                actor->state = k;
             }
             break;
         }
         break;
     case 1:
-        switch (a[3]) {
+        switch (actor->subtype) {
         case 0:
-            gcrab_idle(a);
+            gcrab_idle(actor);
             break;
         case 1:
-            gcrab_idle(a);
+            gcrab_idle(actor);
             break;
         case 2:
-            p = *(u8 **)(a + 0x10);
+            p = actor->linked;
             v.x = -2;
             v.y = 0;
             v.z = -0x16;
-            f_PositionActorFromModelParts(a, 1, *(s32 *)(p + 0xDC), *(s32 *)(p + 0xDC), &v);
-            f_AdvanceActorTimedFrameSequence(a);
-            a[1] = 1;
-            f_QueueClass2Or9ActorForRender(a);
+            f_PositionActorFromModelParts(actor, 1, *(s32 *)(p + 0xDC), *(s32 *)(p + 0xDC), &v);
+            f_AdvanceActorTimedFrameSequence(actor);
+            actor->active = 1;
+            f_QueueClass2Or9ActorForRender(actor);
             break;
         case 3:
         case 7:
         case 8:
         case 9:
-            f_UpdateWindmillFallingActor(a);
-            f_AdvanceActorTimedFrameSequence(a);
-            a[1] = 1;
-            f_QueueClass2Or9ActorForRender(a);
+            f_UpdateWindmillFallingActor(actor);
+            f_AdvanceActorTimedFrameSequence(actor);
+            actor->active = 1;
+            f_QueueClass2Or9ActorForRender(actor);
             break;
         case 4:
         case 5:
         case 6:
-            f_UpdateGoldenCrabSubmissionActor(a);
+            f_UpdateGoldenCrabSubmissionActor(actor);
             break;
         case 10:
         case 11:
         case 12:
         case 13:
-            f_UpdateWindmillExplosionDebris(a);
+            f_UpdateWindmillExplosionDebris(actor);
             break;
         case 20:
-            if (f_TestAndQueueActorForRender(a) != 0) {
-                f_UpdateKainenHouseSceneActor(a);
+            if (f_TestAndQueueActorForRender(actor) != 0) {
+                f_UpdateKainenHouseSceneActor(actor);
             }
             break;
         }
-        a[0x29] = 0;
+        actor->onGround = 0;
         break;
     case 2:
-        a[1] = 1;
-        f_QueueClass2Or9ActorForRender(a);
-        switch (a[5]) {
+        actor->active = 1;
+        f_QueueClass2Or9ActorForRender(actor);
+        switch (actor->subState) {
         case 0:
         case 2:
-            f_CollectGoldenCrab(a);
+            f_CollectGoldenCrab(actor);
             break;
         case 1:
-            if (a[6] == 0) {
-                a[6] = 1;
-                S16_AT(a, 0x5A) = 0;
-                f_StartActorTimedFrameSequence(a, D_8014C808, 0xC);
+            if (actor->step == 0) {
+                actor->step = 1;
+                actor->unk5A = 0;
+                f_StartActorTimedFrameSequence(actor, D_8014C808, 0xC);
             }
             break;
         }
         break;
     case 3:
-        f_DestroyActor(a);
+        f_DestroyActor(actor);
         break;
     }
 }
@@ -9270,14 +9271,14 @@ void f_HandleCurvedSupportContactActor();
 void f_HandleCurvedSupportSceneryActor();
 /* Spawns f_HandleGoldenCrabAndWindmillActor with the requested variant. Variants 0..2 are Golden Crab pickups
  * and 4..6 are used for their submission animation. */
-u8 *f_SpawnGoldenCrabOrWindmillActor(s32 a, u8 b) {
+u8 *f_SpawnGoldenCrabOrWindmillActor(Actor *actor, u8 b) {
     u8 *p = f_AllocateActorRecordByType(0, 2, 0);
 
     if (p == NULL) {
         return NULL;
     }
     VOIDP_AT(p, 0x1C) = f_HandleGoldenCrabAndWindmillActor;
-    S32_AT(p, 0x10) = a;
+    S32_AT(p, 0x10) = actor;
     p[0x2] = 4;
     p[0x3] = b;
     return p;
@@ -9291,37 +9292,37 @@ extern u8 D_801489A4[];
 extern u8 D_8014DC2C[];
 /* Handles the Star-shaped Cog conversation that raises the town net bridge. On completion it spawns two
  * Golden Crab actors, sets g_GoldenCrabsProgress2 to 2, and sets g_NetBridgeRaised. */
-void f_HandleNetBridgeRaiseNpcInteraction(u8 *a) {
+void f_HandleNetBridgeRaiseNpcInteraction(Actor *actor) {
     u8 *g;
-    u8 *p;
+    Actor *p;
     s32 n;
     u8 *e;
 
-    switch (a[5]) {
+    switch (actor->subState) {
     case 0:
         D_800BF9EB = 0;
-        a[0] = 9;
-        S32_AT(a, 0x2C) = 0x3A340000;
-        S32_AT(a, 0x30) = 0xF5E20000;
-        S32_AT(a, 0x34) = 0x03840000;
-        a[0x2A] = 0xC;
-        S16_AT(a, 0x56) = 0;
-        a[0x46] = 6;
-        f_StartActorSkeletalAnimation(a, D_8014DC2C, 6);
-        a[5]++;
+        actor->flags = 9;
+        POS_X(actor) = 0x3A340000;
+        POS_Y(actor) = 0xF5E20000;
+        POS_Z(actor) = 0x03840000;
+        actor->zone = 0xC;
+        actor->rotY = 0;
+        actor->animation = 6;
+        f_StartActorSkeletalAnimation(actor, D_8014DC2C, 6);
+        actor->subState++;
         break;
     case 1:
         g = g_SceneState;
-        if (g[0xE] != 0 && g[0xF] == 1 && f_TestAndQueueActorForRender(a) != 0 && a[0x2B] == 3) {
+        if (g[0xE] != 0 && g[0xF] == 1 && f_TestAndQueueActorForRender(actor) != 0 && actor->hitAngle == 3) {
             g_GameState.pad1[0x17A] = 0;
             if (g_GameState.itemCounts[0x24] != 0) {
                 f_BeginScriptedInteractionAudio(1, 1);
             } else {
                 f_BeginScriptedInteractionAudio(1, 3);
             }
-            D_800BF860 = a;
+            D_800BF860 = actor;
             if (g_GameState.pad1[0x170] == 0) {
-                f_InitializeActorScript(a, D_8014DC2C, D_80148924);
+                f_InitializeActorScript(actor, D_8014DC2C, D_80148924);
                 g_GameState.pad1[0x170] = 1;
                 n = 2;
             } else if (g_GameState.itemCounts[0x24] != 0) {
@@ -9335,66 +9336,66 @@ void f_HandleNetBridgeRaiseNpcInteraction(u8 *a) {
                 S16_AT(e, 0x6C) = 0x420;
                 e[0x66] = 0;
                 f_ConfigureScriptActorConversation(0xD, 8, 0x8B);
-                a[0] = 2;
-                f_InitializeActorScript(a, D_8014DC2C, D_801489A4);
+                actor->flags = 2;
+                f_InitializeActorScript(actor, D_8014DC2C, D_801489A4);
                 n = 0xA;
-                a[0x70] = 2;
+                actor->scriptStatus = 2;
             } else {
-                f_InitializeActorScript(a, D_8014DC2C, D_80148974);
+                f_InitializeActorScript(actor, D_8014DC2C, D_80148974);
                 n = 2;
             }
-            a[5] = n;
-            a[0x70] = 2;
+            actor->subState = n;
+            actor->scriptStatus = 2;
         }
         break;
     case 2:
-        a[1] = 1;
-        f_QueueClass2Or9ActorForRender(a);
-        if (a[0x70] == 0xFF) {
+        actor->active = 1;
+        f_QueueClass2Or9ActorForRender(actor);
+        if (actor->scriptStatus == 0xFF) {
             if (g_GameState.itemCounts[0x24] != 0) {
-                a[0] = 2;
-                f_InitializeActorScript(a, D_8014DC2C, D_801489A4);
-                a[0x70] = 2;
-                a[5] = 0xA;
+                actor->flags = 2;
+                f_InitializeActorScript(actor, D_8014DC2C, D_801489A4);
+                actor->scriptStatus = 2;
+                actor->subState = 0xA;
             } else {
                 f_RestorePreviousCameraMode();
                 g_GameState.pad1[0x17A] = 2;
-                a[5] = 3;
+                actor->subState = 3;
             }
         }
         break;
     case 3:
-        a[1] = 1;
-        f_QueueClass2Or9ActorForRender(a);
+        actor->active = 1;
+        f_QueueClass2Or9ActorForRender(actor);
         if (D_800BF830 == 0xFF) {
             f_EndScriptedInteractionAudio();
-            a[5] = 1;
+            actor->subState = 1;
         }
         break;
     case 10:
-        a[1] = 1;
-        f_QueueClass2Or9ActorForRender(a);
-        if (a[0x70] == 0xFF) {
+        actor->active = 1;
+        f_QueueClass2Or9ActorForRender(actor);
+        if (actor->scriptStatus == 0xFF) {
             p = f_AllocateActor(0, 3, 2, 3);
             if (p != NULL) {
-                *(void **)(p + 0x1C) = f_HandleTownCreatureActor;
-                p[3] = 0x81;
-                S16_AT(p, 0x2E) = 0x385A;
-                S16_AT(p, 0x32) = -0x98C;
-                S16_AT(p, 0x36) = 0x1801;
+                p->callback = f_HandleTownCreatureActor;
+                p->subtype = 0x81;
+                p->x = 0x385A;
+                p->y = -0x98C;
+                p->z = 0x1801;
             }
             f_SpawnGoldenCrabOrWindmillActor(0, 0);
             f_SpawnGoldenCrabOrWindmillActor(0, 1);
             g_GameState.pad1[0x174] = 2;
             g_GameState.pad1[0x17E] = 1;
-            a[4] = 2;
+            actor->state = 2;
         }
         break;
     }
-    if (a[5] >= 2) {
-        f_RunActorScriptInterpreter(a);
+    if (actor->subState >= 2) {
+        f_RunActorScriptInterpreter(actor);
     }
-    f_AdvanceActorAnimationAndStoreCompletion(a);
+    f_AdvanceActorAnimationAndStoreCompletion(actor);
 }
 
 extern u8 D_800BF9EB_u8;
@@ -9402,27 +9403,27 @@ extern u8 D_80148C7C[];
 extern u8 D_80148CC4[];
 /* Handles the companion Fishermen's Town dialogue branch. Its responses depend on Small Fish, drying-fish,
  * Windmill, Crab Basket, and Golden Crab quest state. */
-void f_HandleFishermanQuestDialogue(u8 *a)
+void f_HandleFishermanQuestDialogue(Actor *actor)
 {
     u8 *g;
     u8 *tbl;
     u8 v;
 
-    switch (a[5]) {
+    switch (actor->subState) {
     case 0:
         D_800BF9EB_u8 = 0;
-        a[0] = 9;
-        S32_AT(a, 0x2C) = 0x3A340000;
-        S32_AT(a, 0x30) = 0xF5E20000;
-        S32_AT(a, 0x34) = 0x03840000;
-        S16_AT(a, 0x56) = 0x800;
-        a[0x2A] = 0xC;
-        a[0x46] = 0;
-        f_StartActorSkeletalAnimation(a, D_8014DC2C, 0);
-        a[5]++;
+        actor->flags = 9;
+        POS_X(actor) = 0x3A340000;
+        POS_Y(actor) = 0xF5E20000;
+        POS_Z(actor) = 0x03840000;
+        actor->rotY = 0x800;
+        actor->zone = 0xC;
+        actor->animation = 0;
+        f_StartActorSkeletalAnimation(actor, D_8014DC2C, 0);
+        actor->subState++;
         break;
     case 1:
-        if (f_TestAndQueueActorForRender(a) != 0 && a[0x2B] == 3) {
+        if (f_TestAndQueueActorForRender(actor) != 0 && actor->hitAngle == 3) {
             f_BeginScriptedInteractionAudio(1, 1);
             g = g_GameState_u8Array_2;
             if (g[0x4C] != 0xFF) {
@@ -9446,73 +9447,73 @@ void f_HandleFishermanQuestDialogue(u8 *a)
                 }
                 tbl = D_80148CC4;
             }
-            a[0x7A] = v;
-            f_InitializeActorScript(a, D_8014DC2C, tbl);
-            a[0x70] = 2;
-            a[5] = 2;
+            actor->dialogue = v;
+            f_InitializeActorScript(actor, D_8014DC2C, tbl);
+            actor->scriptStatus = 2;
+            actor->subState = 2;
         }
         break;
     case 2:
-        if (a[0x70] == 0xFF) {
-            a[5] = 1;
+        if (actor->scriptStatus == 0xFF) {
+            actor->subState = 1;
         } else {
-            f_RunActorScriptInterpreter(a);
+            f_RunActorScriptInterpreter(actor);
         }
-        a[1] = 1;
-        f_QueueClass2Or9ActorForRender(a);
+        actor->active = 1;
+        f_QueueClass2Or9ActorForRender(actor);
         break;
     }
-    f_AdvanceActorAnimationAndStoreCompletion(a);
+    f_AdvanceActorAnimationAndStoreCompletion(actor);
 }
 
 extern u8 g_IntroCutscene;
 extern s32 g_FileTableEntry19;
-void f_UpdateFishermanNpcModel(u8 *a);
+void f_UpdateFishermanNpcModel(Actor *a);
 /* Shared lifecycle callback for two Fishermen's Town NPC variants. Variant 0 runs the net-bridge-raising
  * interaction and variant 1 runs the related town quest dialogue. */
-void f_HandleFishermanNpcActor(u8 *a)
+void f_HandleFishermanNpcActor(Actor *actor)
 {
     s32 v;
 
-    switch (a[4]) {
+    switch (actor->state) {
     case 0:
         if (g_IntroCutscene >= 4) {
             v = g_FileTableEntry19;
-            a[0xB] = 0x40;
-            S16_AT(a, 0x80) = 0x64;
-            S16_AT(a, 0x82) = 0xC8;
-            S16_AT(a, 0x84) = 0xC0;
-            S16_AT(a, 0x58) = 0;
-            S16_AT(a, 0x56) = 0;
-            S16_AT(a, 0x54) = 0;
-            a[0] = 1;
-            a[0x2B] = 0;
-            S16_AT(a, 0x86) = 0x150;
-            a[5] = 0;
-            S32_AT(a, 0x3C) = v;
-            a[4]++;
+            actor->renderKind = 0x40;
+            actor->radius = 0x64;
+            actor->width = 0xC8;
+            actor->heightOffset = 0xC0;
+            actor->rotZ = 0;
+            actor->rotY = 0;
+            actor->rotX = 0;
+            actor->flags = 1;
+            actor->hitAngle = 0;
+            actor->height = 0x150;
+            actor->subState = 0;
+            AS_S32(actor->resource) = v;
+            actor->state++;
         }
         break;
     case 1:
-        switch (a[3]) {
+        switch (actor->subtype) {
         case 0:
-            f_HandleNetBridgeRaiseNpcInteraction(a);
+            f_HandleNetBridgeRaiseNpcInteraction(actor);
             break;
         case 1:
-            f_HandleFishermanQuestDialogue(a);
+            f_HandleFishermanQuestDialogue(actor);
             break;
         }
-        if (a[1] != 0) {
-            f_UpdateActorScaledOffsetModelTransforms(a);
+        if (actor->active != 0) {
+            f_UpdateActorScaledOffsetModelTransforms(actor);
         }
-        a[0x2B] = 0;
-        f_UpdateFishermanNpcModel(a);
+        actor->hitAngle = 0;
+        f_UpdateFishermanNpcModel(actor);
         break;
     case 2:
-        a[4]++;
+        actor->state++;
         break;
     case 3:
-        f_DestroyActor(a);
+        f_DestroyActor(actor);
         break;
     }
 }
@@ -9521,17 +9522,17 @@ extern void *g_FileTableEntry15;
 extern u8 D_8014BFB4[];
 /* Loads the Fishermen's Town NPC model while the actor is active and releases it when the actor becomes
  * inactive. */
-void f_UpdateFishermanNpcModel(u8 *a) {
-    switch (a[7]) {
+void f_UpdateFishermanNpcModel(Actor *actor) {
+    switch (actor->subStep) {
     case 0:
-        if (a[1] != 0 && f_InitializeMultiPartActorModel(a, 0xF, g_FileTableEntry15, D_8014BFB4) == 0) {
-            a[7]++;
+        if (actor->active != 0 && f_InitializeMultiPartActorModel(actor, 0xF, g_FileTableEntry15, D_8014BFB4) == 0) {
+            actor->subStep++;
         }
         break;
     case 1:
-        if (a[1] == 0) {
-            f_ReleaseActorModelParts(a);
-            a[7]--;
+        if (actor->active == 0) {
+            f_ReleaseActorModelParts(actor);
+            actor->subStep--;
         }
         break;
     }
@@ -9681,18 +9682,18 @@ extern u8 D_80148EC4[];
 #define KP14(a) (*(u8 **)((a) + 0x14))
 /* Main Kainen interaction state machine for the burning-house rescue, including approach dialogue, bucket
  * checks, and both rescue passes.\n\nEvent ownership atlas: script completes 0x02 Go to the Burning House!. */
-void f_HandleKainenInteraction(u8 *a)
+void f_HandleKainenInteraction(Actor *actor)
 {
     Ki4 tb = D_80109954;
     s32 s;
     u8 *g;
 
-    s = a[5];
+    s = actor->subState;
     switch (s) {
     case 0:
         if (g_IntroCutscene == 2 || g_TombaZone != 10 || D_1F8000D2 >= 0x1B58) {
-            if (f_TestAndQueueActorForRender(a) != 0) {
-                if (a[0x2B] == 3) {
+            if (f_TestAndQueueActorForRender(actor) != 0) {
+                if (actor->hitAngle == 3) {
                     if (g_TombaZone == 10) {
                         s = 1;
                         goto got;
@@ -9707,72 +9708,72 @@ void f_HandleKainenInteraction(u8 *a)
                     f_BeginScriptedInteractionAudio(1, 3);
                     switch (s) {
                     case 1:
-                        f_LoadActorScript(a, D_80149174);
-                        a[6] = 0;
+                        f_LoadActorScript(actor, D_80149174);
+                        actor->step = 0;
                         break;
                     case 2:
-                        f_LoadActorScript(a, D_8014932C);
-                        a[6] = 1;
+                        f_LoadActorScript(actor, D_8014932C);
+                        actor->step = 1;
                         break;
                     }
-                    a[0x70] = 2;
-                    a[5] = 1;
+                    actor->scriptStatus = 2;
+                    actor->subState = 1;
                 } else {
-                    if (--KH40(a) <= 0) {
-                        f_SetActorAnimationIfChanged(a, tb.b[rand() & 3], 4);
-                        KH40(a) = (rand() & 0x1F) + 0x10;
+                    if (--KH40((u8 *)actor) <= 0) {
+                        f_SetActorAnimationIfChanged(actor, tb.b[rand() & 3], 4);
+                        KH40((u8 *)actor) = (rand() & 0x1F) + 0x10;
                     }
                 }
             }
         }
         break;
     case 1:
-        a[1] = 1;
-        f_QueueClass2Or9ActorForRender(a);
-        if (a[0x70] != 0xFF) {
+        actor->active = 1;
+        f_QueueClass2Or9ActorForRender(actor);
+        if (actor->scriptStatus != 0xFF) {
             break;
         }
-        switch (a[6]) {
+        switch (actor->step) {
         case 0:
             g = g_GameState_u8Array_2;
             if (g[0x170] < 10) {
                 if (g[0x2A7] == 0) {
                     if (g[0x46] != 0xFF) {
-                        f_LoadActorScript(a, D_8014924C);
+                        f_LoadActorScript(actor, D_8014924C);
                     } else {
-                        f_LoadActorScript(a, D_801491D4);
+                        f_LoadActorScript(actor, D_801491D4);
                     }
                 } else {
-                    f_LoadActorScript(a, D_80149204);
+                    f_LoadActorScript(actor, D_80149204);
                 }
-                a[6] = 10;
+                actor->step = 10;
             } else {
-                a[0x7A] = 5;
-                f_LoadActorScript(a, D_801491AC);
-                a[6] = 10;
+                actor->dialogue = 5;
+                f_LoadActorScript(actor, D_801491AC);
+                actor->step = 10;
             }
-            a[0x70] = 2;
+            actor->scriptStatus = 2;
             break;
         case 1:
             if (D_800BF9E0 == 0) {
-                f_LoadActorScript(a, D_80148D74);
-                a[5] = 2;
+                f_LoadActorScript(actor, D_80148D74);
+                actor->subState = 2;
             } else {
-                f_LoadActorScript(a, D_80148EC4);
-                a[5] = 3;
+                f_LoadActorScript(actor, D_80148EC4);
+                actor->subState = 3;
             }
-            a[0x70] = 2;
-            a[7] = 0;
-            a[0x47] = 1;
+            actor->scriptStatus = 2;
+            actor->subStep = 0;
+            actor->unk47 = 1;
             break;
         case 10:
-            KH40(a) = 0x20;
-            a[5] = 0;
+            KH40((u8 *)actor) = 0x20;
+            actor->subState = 0;
             break;
         }
         break;
     case 2:
-        switch (a[7]) {
+        switch (actor->subStep) {
         case 0:
         case 1:
         case 2:
@@ -9780,18 +9781,18 @@ void f_HandleKainenInteraction(u8 *a)
         case 4:
         case 5:
         case 6:
-            f_AdvanceKainenHouseRescueSequence(a, 0);
+            f_AdvanceKainenHouseRescueSequence(actor, 0);
             break;
         case 7:
-            if (a[0x70] == 0xFF) {
-                KH40(a) = 0x1E;
-                a[5] = 0;
+            if (actor->scriptStatus == 0xFF) {
+                KH40((u8 *)actor) = 0x1E;
+                actor->subState = 0;
             }
             break;
         }
         goto tail;
     case 3:
-        switch (a[7]) {
+        switch (actor->subStep) {
         case 0:
         case 1:
         case 2:
@@ -9799,137 +9800,137 @@ void f_HandleKainenInteraction(u8 *a)
         case 4:
         case 5:
         case 6:
-            f_AdvanceKainenHouseRescueSequence(a, 1);
+            f_AdvanceKainenHouseRescueSequence(actor, 1);
             break;
         case 7:
-            if (a[0x70] == 0) {
-                KP14(a) = f_SpawnGoldenCrabOrWindmillActor((s32)a, 2);
-                a[0x70] = 2;
-                a[7]++;
+            if (actor->scriptStatus == 0) {
+                KP14((u8 *)actor) = f_SpawnGoldenCrabOrWindmillActor((s32)actor, 2);
+                actor->scriptStatus = 2;
+                actor->subStep++;
             }
             break;
         case 8:
-            if (a[0x70] == 0) {
-                f_SetActorAnimationIfChanged(a, 0, 4);
-                KP14(a)[4] = 2;
-                KP14(a)[5] = 2;
-                KP14(a) = 0;
-                a[0x70] = 2;
-                a[7]++;
+            if (actor->scriptStatus == 0) {
+                f_SetActorAnimationIfChanged(actor, 0, 4);
+                KP14((u8 *)actor)[4] = 2;
+                KP14((u8 *)actor)[5] = 2;
+                KP14((u8 *)actor) = 0;
+                actor->scriptStatus = 2;
+                actor->subStep++;
             }
             break;
         case 9:
-            if (a[0x70] == 0xFF) {
-                a[5] = 0;
-                a[3] = 1;
+            if (actor->scriptStatus == 0xFF) {
+                actor->subState = 0;
+                actor->subtype = 1;
             }
             break;
         }
     tail:
-        if (a[0x47] != 0) {
-            a[1] = 1;
-            f_QueueClass2Or9ActorForRender(a);
+        if (actor->unk47 != 0) {
+            actor->active = 1;
+            f_QueueClass2Or9ActorForRender(actor);
         }
         break;
     }
-    f_RunActorScriptInterpreter(a);
-    f_AdvanceActorAnimationAndStoreCompletion(a);
+    f_RunActorScriptInterpreter(actor);
+    f_AdvanceActorAnimationAndStoreCompletion(actor);
 }
 
 extern u8 D_80148D2C[];
-static inline s32 f_InitializeKainenNpcActor_inl(u8 *a) {
+static inline s32 f_InitializeKainenNpcActor_inl(Actor *actor) {
     AreaStateF58 *g = (AreaStateF58 *)g_FileTable;
     s32 t;
 
-    if (f_InitializeMultiPartActorModel(a, 0xD, g->unk60, D_8014C0BC) == 0) {
+    if (f_InitializeMultiPartActorModel(actor, 0xD, g->unk60, D_8014C0BC) == 0) {
         t = g->unk64;
-        PTR_AT(a, 0x7C) = D_8014DE54;
-        S32_AT(a, 0x3C) = t;
+        PTR_AT(actor, 0x7C) = D_8014DE54;
+        AS_S32(actor->resource) = t;
         return 1;
     }
     return 0;
 }
 /* Shared Kainen NPC callback. Variant 0 dispatches the rescue interaction; variant 1 handles the nearby
  * post-Windmill dialogue actor. */
-void f_HandleKainenNpcActor(u8 *a)
+void f_HandleKainenNpcActor(Actor *actor)
 {
-    switch (a[4]) {
+    switch (actor->state) {
     case 0:
-        if (f_InitializeKainenNpcActor_inl(a) == 0) {
+        if (f_InitializeKainenNpcActor_inl(actor) == 0) {
             break;
         }
-        a[0xB] = 0x40;
-        a[0] = 9;
-        *(s16 *)(a + 0x80) = 0x50;
-        *(s16 *)(a + 0x82) = 0xA0;
-        *(s16 *)(a + 0x84) = 0xA0;
-        *(s16 *)(a + 0x86) = 0x120;
-        *(s32 *)(a + 0x2C) = 0x26DE0000;
-        *(s32 *)(a + 0x30) = 0xFC040000;
-        a[0x2B] = 0;
-        a[0x29] = 0;
-        *(s16 *)(a + 0x58) = 0;
-        *(s16 *)(a + 0x56) = 0;
-        *(s16 *)(a + 0x54) = 0;
-        *(s32 *)(a + 0x34) = 0x16440000;
-        switch (a[3]) {
+        actor->renderKind = 0x40;
+        actor->flags = 9;
+        actor->radius = 0x50;
+        actor->width = 0xA0;
+        actor->heightOffset = 0xA0;
+        actor->height = 0x120;
+        POS_X(actor) = 0x26DE0000;
+        POS_Y(actor) = 0xFC040000;
+        actor->hitAngle = 0;
+        actor->onGround = 0;
+        actor->rotZ = 0;
+        actor->rotY = 0;
+        actor->rotX = 0;
+        POS_Z(actor) = 0x16440000;
+        switch (actor->subtype) {
         case 0:
-            *(s16 *)(a + 0x56) = 0xC00;
-            a[0x7B] = 7;
+            actor->rotY = 0xC00;
+            actor->restAnimation = 7;
             break;
         case 1:
-            *(s16 *)(a + 0x56) = 0x400;
-            a[0x7B] = 0;
+            actor->rotY = 0x400;
+            actor->restAnimation = 0;
             break;
         }
-        f_SetActorAnimation(a, a[0x7B], 0);
-        a[4]++;
+        f_SetActorAnimation(actor, actor->restAnimation, 0);
+        actor->state++;
         break;
     case 1:
-        switch (a[3]) {
+        switch (actor->subtype) {
         case 0:
-            f_HandleKainenInteraction(a);
+            f_HandleKainenInteraction(actor);
             break;
         case 1:
-            switch (a[5]) {
+            switch (actor->subState) {
             case 0:
                 if (g_TombaZone == 10 && g_TombaX < 0x1F40) {
                     break;
                 }
-                if (f_TestAndQueueActorForRender(a) == 0) {
+                if (f_TestAndQueueActorForRender(actor) == 0) {
                     if (g_EventWinsWindmill == 0xFF) {
-                        a[4] = 3;
+                        actor->state = 3;
                     }
-                } else if (a[0x2B] == 3) {
-                    a[0x7A] = 0x14;
+                } else if (actor->hitAngle == 3) {
+                    actor->dialogue = 0x14;
                     f_BeginScriptedInteractionAudio(1, 1);
-                    f_LoadActorScript(a, D_80148D2C);
-                    a[0x70] = 2;
-                    a[5]++;
+                    f_LoadActorScript(actor, D_80148D2C);
+                    actor->scriptStatus = 2;
+                    actor->subState++;
                 }
                 break;
             case 1:
-                a[1] = 1;
-                f_QueueClass2Or9ActorForRender(a);
-                if (a[0x70] == 0xFF) {
-                    a[5]--;
+                actor->active = 1;
+                f_QueueClass2Or9ActorForRender(actor);
+                if (actor->scriptStatus == 0xFF) {
+                    actor->subState--;
                 }
                 break;
             }
-            f_RunActorScriptInterpreter(a);
-            f_AdvanceActorAnimationAndStoreCompletion(a);
+            f_RunActorScriptInterpreter(actor);
+            f_AdvanceActorAnimationAndStoreCompletion(actor);
             break;
         }
-        if (a[1] != 0) {
-            f_UpdateActorScaledOffsetModelTransforms(a);
-            f_UpdateKainenNpcModelParts(a);
+        if (actor->active != 0) {
+            f_UpdateActorScaledOffsetModelTransforms(actor);
+            f_UpdateKainenNpcModelParts(actor);
         }
-        a[0x2B] = 0;
+        actor->hitAngle = 0;
         break;
     case 2:
         break;
     case 3:
-        f_DestroyActor(a);
+        f_DestroyActor(actor);
         break;
     }
 }
@@ -9938,35 +9939,35 @@ extern u8 *g_FileTableEntry24;
 extern u8 D_8014934C[];
 /* Selects Kainen model-part pointers from the current animation frame table and assigns them to the actor's
  * two child models. */
-void f_UpdateKainenNpcModelParts(u8 *a) {
+void f_UpdateKainenNpcModelParts(Actor *actor) {
     u8 *base = g_FileTableEntry24;
     s32 *t = (s32 *)(base + 4);
     s32 v;
 
-    switch (D_8014934C[a[0x46]]) {
+    switch (D_8014934C[actor->animation]) {
     case 0:
-        PTR_AT(PTR_AT(a, 0xD0), 0x40) = base + t[4];
+        PTR_AT(actor->parts[4], 0x40) = base + t[4];
         v = t[7];
         break;
     case 1:
-        PTR_AT(PTR_AT(a, 0xD0), 0x40) = base + t[13];
+        PTR_AT(actor->parts[4], 0x40) = base + t[13];
         v = t[14];
         break;
     default:
         return;
     }
-    PTR_AT(PTR_AT(a, 0xDC), 0x40) = base + v;
+    PTR_AT(actor->parts[7], 0x40) = base + v;
 }
 
 /* Loads and attaches the Kainen NPC model resources. Returns nonzero when initialization succeeds. */
-s32 f_InitializeKainenNpcActor(u8 *a) {
+s32 f_InitializeKainenNpcActor(Actor *actor) {
     AreaStateF58 *g = (AreaStateF58 *)g_FileTable;
     s32 t;
 
-    if (f_InitializeMultiPartActorModel(a, 0xD, g->unk60, D_8014C0BC) == 0) {
+    if (f_InitializeMultiPartActorModel(actor, 0xD, g->unk60, D_8014C0BC) == 0) {
         t = g->unk64;
-        PTR_AT(a, 0x7C) = D_8014DE54;
-        S32_AT(a, 0x3C) = t;
+        PTR_AT(actor, 0x7C) = D_8014DE54;
+        AS_S32(actor->resource) = t;
         return 1;
     }
     return 0;
@@ -9990,113 +9991,113 @@ u8 *f_SpawnKainenNpcActor(u8 *a0, s32 a1) {
     return r;
 }
 
-void f_ApplyFeedChicksSceneActorOwnerCommand(void *arg0);
-void f_UpdateFeedChicksSceneActorPhase1(u8 *a);
-void f_UpdateFeedChicksActorCollisionType(u8 *a);
+void f_ApplyFeedChicksSceneActorOwnerCommand(Actor *arg0);
+void f_UpdateFeedChicksSceneActorPhase1(Actor *a);
+void f_UpdateFeedChicksActorCollisionType(Actor *a);
 /* Shared lifecycle callback used by the Feed the Chicks controller. Variants 0/1/3 are area-selected quest
  * NPC forms, variant 5 handles the Nishiki Wing branch, and variant 6 is a restored fed-chick nest visual. */
-void f_HandleFeedChicksSceneActor(u8 *a)
+void f_HandleFeedChicksSceneActor(Actor *actor)
 {
-    switch (a[4]) {
+    switch (actor->state) {
     case 0:
-        f_InitializeFeedChicksSceneActor(a);
+        f_InitializeFeedChicksSceneActor(actor);
         return;
     case 1:
-        f_TestAndQueueActorForRender(a);
-        if (a[0x2B] != 0) {
-            a[0x2B]--;
+        f_TestAndQueueActorForRender(actor);
+        if (actor->hitAngle != 0) {
+            actor->hitAngle--;
         } else {
-            switch (a[5]) {
+            switch (actor->subState) {
             case 0:
-                f_AdvanceActorSkeletalAnimation(a);
-                if (a[3] == 3 || (g_UsingItem == 0 && g_ScriptedInteractionMode == 0)) {
-                    if (a[3] & 1) {
-                        f_UpdateFeedChicksActorEndpointTransit(a);
+                f_AdvanceActorSkeletalAnimation(actor);
+                if (actor->subtype == 3 || (g_UsingItem == 0 && g_ScriptedInteractionMode == 0)) {
+                    if (actor->subtype & 1) {
+                        f_UpdateFeedChicksActorEndpointTransit(actor);
                     } else {
-                        f_UpdateFeedChicksActorSplinePatrol(a);
+                        f_UpdateFeedChicksActorSplinePatrol(actor);
                     }
-                    f_ApplyFeedChicksSceneActorOwnerCommand(a);
+                    f_ApplyFeedChicksSceneActorOwnerCommand(actor);
                 }
                 break;
             case 1:
-                if (a[3] == 3) {
-                    f_UpdateFeedChicksNetBridgeActorSequence(a);
-                    f_ApplyFeedChicksSceneActorOwnerCommand(a);
+                if (actor->subtype == 3) {
+                    f_UpdateFeedChicksNetBridgeActorSequence(actor);
+                    f_ApplyFeedChicksSceneActorOwnerCommand(actor);
                 } else if (g_UsingItem == 0 && g_ScriptedInteractionMode == 0) {
-                    f_UpdateFeedChicksActorRoaming(a);
-                    f_ApplyFeedChicksSceneActorOwnerCommand(a);
+                    f_UpdateFeedChicksActorRoaming(actor);
+                    f_ApplyFeedChicksSceneActorOwnerCommand(actor);
                 }
                 break;
             case 2:
                 if (g_UsingItem == 0) {
-                    f_UpdateFeedChicksActorTombaReaction(a);
+                    f_UpdateFeedChicksActorTombaReaction(actor);
                 }
                 break;
             case 3:
-                if (a[3] == 3 || (g_UsingItem == 0 && g_ScriptedInteractionMode == 0)) {
-                    f_UpdateFeedChicksActorRecoveryOrExit(a);
-                    f_AdvanceActorSkeletalAnimation(a);
-                    f_AdvanceActorSkeletalAnimation(a);
-                    f_AdvanceActorSkeletalAnimation(a);
+                if (actor->subtype == 3 || (g_UsingItem == 0 && g_ScriptedInteractionMode == 0)) {
+                    f_UpdateFeedChicksActorRecoveryOrExit(actor);
+                    f_AdvanceActorSkeletalAnimation(actor);
+                    f_AdvanceActorSkeletalAnimation(actor);
+                    f_AdvanceActorSkeletalAnimation(actor);
                 }
                 break;
             case 4:
-                f_UpdateFeedChicksActorAmbientAnimation(a);
-                f_ApplyFeedChicksSceneActorOwnerCommand(a);
+                f_UpdateFeedChicksActorAmbientAnimation(actor);
+                f_ApplyFeedChicksSceneActorOwnerCommand(actor);
                 break;
             case 5:
-                f_AdvanceActorSkeletalAnimation(a);
-                f_UpdateNishikiWingNestSequence(a);
+                f_AdvanceActorSkeletalAnimation(actor);
+                f_UpdateNishikiWingNestSequence(actor);
                 break;
             }
         }
-        a[0x29] = 0;
-        if (a[1] != 0) {
-            f_UpdateActorScaledOffsetModelTransforms(a);
+        actor->onGround = 0;
+        if (actor->active != 0) {
+            f_UpdateActorScaledOffsetModelTransforms(actor);
         }
         break;
     case 2:
-        f_TestAndQueueActorForRender(a);
-        switch (a[5]) {
+        f_TestAndQueueActorForRender(actor);
+        switch (actor->subState) {
         case 0:
         case 4:
         case 5:
         case 6:
             if (g_UsingItem == 0 && g_ScriptedInteractionMode == 0) {
-                f_UpdateFeedChicksActorLaunchAndReset(a);
+                f_UpdateFeedChicksActorLaunchAndReset(actor);
             }
             break;
         case 1:
-            f_UpdateFeedChicksSceneActorPhase1(a);
+            f_UpdateFeedChicksSceneActorPhase1(actor);
             break;
         case 11:
-            f_UpdateFeedChicksActorCollisionType(a);
-            if (f_SpawnIceCandyPickup(a, 0, 0) != 0) {
-                a[4] = 3;
+            f_UpdateFeedChicksActorCollisionType(actor);
+            if (f_SpawnIceCandyPickup(actor, 0, 0) != 0) {
+                actor->state = 3;
                 return;
             }
-            a[5] = 2;
+            actor->subState = 2;
         case 2:
         case 7:
         case 8:
-            f_UpdateFeedChicksActorKnockbackAndDespawn(a);
+            f_UpdateFeedChicksActorKnockbackAndDespawn(actor);
             break;
         case 3:
         case 9:
         case 10:
             break;
         }
-        a[0x29] = 0;
-        if (a[1] != 0) {
-            f_UpdateActorScaledOffsetModelTransforms(a);
+        actor->onGround = 0;
+        if (actor->active != 0) {
+            f_UpdateActorScaledOffsetModelTransforms(actor);
         }
         break;
     case 3:
-        if (a[0x1B] & 0x40) {
-            a[0x1B] &= ~0x40;
+        if (actor->tintCode & 0x40) {
+            actor->tintCode &= ~0x40;
         } else {
-            S32_AT(PTR_AT(a, 0x10), 0xC) = 0;
-            f_DestroyActor(a);
+            S32_AT(actor->linked, 0xC) = 0;
+            f_DestroyActor(actor);
         }
         break;
     }
@@ -10110,7 +10111,7 @@ extern s16 *D_80149460_s16PtrArray[];
 void f_InitializeFeedChicksSceneActor(u8 *a) {
     s32 *g = g_FileTable_s32Array;
     s16 *p;
-    u8 *b;
+    Actor *b;
     s32 t;
 
     if (f_InitializeMultiPartActorModel(a, 0xF, g[0x68 / 4], D_80149358) != 0) {
@@ -10196,10 +10197,10 @@ void f_InitializeFeedChicksSceneActor(u8 *a) {
         break;
     }
     b = a;
-    S16_AT(b, 0x54) = 0;
-    S16_AT(b, 0x58) = 0;
-    S16_AT(b, 0x4E) = 0;
-    b[0x2B] = 0;
+    b->rotX = 0;
+    b->rotZ = 0;
+    b->unk4E = 0;
+    b->hitAngle = 0;
     f_UpdateActorScaledOffsetModelTransforms(b);
 }
 
@@ -10419,7 +10420,7 @@ void f_UpdateFeedChicksActorEndpointTransit(u8 *a) {
 /* Interpolates the actor along its closed twenty-point route using four cubic basis weights. It advances the
  * route point every 0x80 substeps and returns 1/2 for the vertical direction change at the crossed point, or
  * 0 when unchanged. */
-s32 f_AdvanceFeedChicksActorSpline(u8 *a) {
+s32 f_AdvanceFeedChicksActorSpline(Actor *actor) {
     s32 w[4];
     s16 *p;
     s16 *q;
@@ -10432,59 +10433,59 @@ s32 f_AdvanceFeedChicksActorSpline(u8 *a) {
 
     n = 0x13;
     r = 0;
-    p = tab[a[3]];
-    S16_AT(a, 0x62) += S16_AT(a, 0x64);
-    p += S16_AT(a, 0x60) * 3;
-    if (S16_AT(a, 0x62) >= 0x80) {
+    p = tab[actor->subtype];
+    actor->unk62 += actor->unk64;
+    p += actor->unk60 * 3;
+    if (actor->unk62 >= 0x80) {
         s32 lim = 0x130000; /* n << 16, loaded before the stores */
         u16 c;
 
         __asm__("" : "+r"(lim));
-        S16_AT(a, 0x62) -= 0x80;
-        c = U16_AT(a, 0x60);
+        actor->unk62 -= 0x80;
+        c = actor->unk60;
         __asm__ volatile("");
         r = p[1];
         p += 3;
-        S16_AT(a, 0x60) = c + 1;
-        if ((s32)(S16_AT(a, 0x60) << 16) > lim) {
+        actor->unk60 = c + 1;
+        if ((s32)(actor->unk60 << 16) > lim) {
             __asm__("" : : "r"(lim));
-            S16_AT(a, 0x60) = 0;
-            p = tab[a[3]];
+            actor->unk60 = 0;
+            p = tab[actor->subtype];
         }
         r -= p[1];
     }
-    t = S16_AT(a, 0x62);
+    t = actor->unk62;
     w[0] = (-t * (t - 0x80) * (t - 0x100) >> 5) / 6;
     w[1] = (t + 0x80) * (t - 0x80) * (t - 0x100) >> 6;
     w[2] = -t * (t + 0x80) * (t - 0x100) >> 6;
     w[3] = (t * (t + 0x80) * (t - 0x80) >> 5) / 6;
-    if (S16_AT(a, 0x60) == 0) {
+    if (actor->unk60 == 0) {
         i = n;
     } else {
-        i = S16_AT(a, 0x60) - 1;
+        i = actor->unk60 - 1;
     }
-    q = D_80149460_s16PtrArray[a[3]];
+    q = D_80149460_s16PtrArray[actor->subtype];
     q += i * 3;
-    S32_AT(a, 0x2C) = w[0] * *q++;
-    S32_AT(a, 0x30) = w[0] * *q++;
-    S32_AT(a, 0x34) = w[0] * *q++;
+    POS_X(actor) = w[0] * *q++;
+    POS_Y(actor) = w[0] * *q++;
+    POS_Z(actor) = w[0] * *q++;
     for (j = 1; j < 4; j++) {
         i++;
         if (i > n) {
             i = 0;
-            q = D_80149460_s16PtrArray[a[3]];
+            q = D_80149460_s16PtrArray[actor->subtype];
         }
         do {
-            S32_AT(a, 0x2C) += w[j] * *q++;
+            POS_X(actor) += w[j] * *q++;
         } while (0);
-        S32_AT(a, 0x30) += w[j] * *q++;
-        S32_AT(a, 0x34) += w[j] * *q++;
+        POS_Y(actor) += w[j] * *q++;
+        POS_Z(actor) += w[j] * *q++;
     }
     return r > 0 ? 1 : (r < 0 ? 2 : 0);
 }
 
 extern s16 g_GroundYaw;
-s32 f_ResolveFeedChicksActorFacingAngle(u8 *a, s16 mode);
+s32 f_ResolveFeedChicksActorFacingAngle(Actor *a, s16 mode);
 #define FACE16 ((s16 (*)(u8 *, s32))f_ResolveFeedChicksActorFacingAngle)
 #define RSP16(x) (*(s16 *)(x))
 #define RUP16(x) (*(u16 *)(x))
@@ -10656,7 +10657,7 @@ void f_UpdateFeedChicksActorRoaming(u8 *a) {
     }
 }
 
-s32 f_ResolveFeedChicksActorFacingAngle(u8 *a, s16 mode);
+s32 f_ResolveFeedChicksActorFacingAngle(Actor *a, s16 mode);
 /* Runs active phase 1 for actor variant 3. It turns toward Tomba, moves with a bouncing vertical component
  * until Net Bridge stage 0x0E, waits 90 frames, then signals its linked controller and enters recovery phase
  * 3. */
@@ -10998,33 +10999,33 @@ void f_UpdateFeedChicksActorRecoveryOrExit(u8 *a) {
 
 /* Runs active phase 4. At randomized intervals it can play sound 0x95 and animation 6 for one to four cycles,
  * then restores animation 5. */
-void f_UpdateFeedChicksActorAmbientAnimation(u8 *a)
+void f_UpdateFeedChicksActorAmbientAnimation(Actor *actor)
 {
-    s16 r = f_AdvanceActorSkeletalAnimation(a);
+    s16 r = f_AdvanceActorSkeletalAnimation(actor);
     u32 k;
 
-    switch (a[6]) {
+    switch (actor->step) {
     case 0:
-        S16_AT(a, 0x40)--;
-        if (S16_AT(a, 0x40) < 0) {
-            if (a[1] != 0) {
+        actor->timer--;
+        if (actor->timer < 0) {
+            if (actor->active != 0) {
                 f_PlaySoundEffect(0x95, 0, 0);
             }
             k = rand() & 0xFF;
             if (!(k & 3)) {
-                f_StartActorSkeletalAnimationBlend(a, D_8014E1A4, 6, 8);
-                S16_AT(a, 0x42) = ((k >> 2) & 3) + 1;
-                a[6]++;
+                f_StartActorSkeletalAnimationBlend(actor, D_8014E1A4, 6, 8);
+                actor->timer2 = ((k >> 2) & 3) + 1;
+                actor->step++;
             }
-            S16_AT(a, 0x40) = k + 0x78;
+            actor->timer = k + 0x78;
         }
         break;
     case 1:
         if (r == 1) {
-            S16_AT(a, 0x42)--;
-            if (S16_AT(a, 0x42) <= 0) {
-                f_StartActorSkeletalAnimation(a, D_8014E1A4, 5);
-                a[6] = 0;
+            actor->timer2--;
+            if (actor->timer2 <= 0) {
+                f_StartActorSkeletalAnimation(actor, D_8014E1A4, 5);
+                actor->step = 0;
             }
         }
         break;
@@ -11034,7 +11035,7 @@ void f_UpdateFeedChicksActorAmbientAnimation(u8 *a)
 /* Resolves a facing angle for the Feed Chicks scene actor. Modes select fixed variant/route-facing
  * directions, the angle toward Tomba, the angle toward the current route point, or the reverse Tomba-facing
  * direction. */
-s32 f_ResolveFeedChicksActorFacingAngle(u8 *a, s16 mode) {
+s32 f_ResolveFeedChicksActorFacingAngle(Actor *actor, s16 mode) {
     s16 *rp;
     s16 x;
     s32 t, r, c;
@@ -11042,15 +11043,15 @@ s32 f_ResolveFeedChicksActorFacingAngle(u8 *a, s16 mode) {
 
     switch (mode) {
     case 0:
-        t = U16_AT(a, 0x56);
-        if (a[3] != 0) {
+        t = AS_U16(actor->rotY);
+        if (actor->subtype != 0) {
             t <<= 16;
             t >>= 16;
             t = t < 0x800;
             r = 0x600;
         } else {
             t = (t + 0x400) & 0xFFF;
-            if (S16_AT(a, 0x6C) < 0xD) {
+            if (actor->unk6C < 0xD) {
                 if (t < 0x800) {
                     return 0x200;
                 }
@@ -11065,24 +11066,24 @@ s32 f_ResolveFeedChicksActorFacingAngle(u8 *a, s16 mode) {
         return 0xA00;
     case 1:
         if (g_Tomba_appearanceFlags & 0x8200) {
-            return S16_AT(a, 0x56);
+            return actor->rotY;
         }
-        rp = D_80149460_s16PtrArray[a[3]];
-        rp += S16_AT(a, 0x6C) * 3;
+        rp = D_80149460_s16PtrArray[actor->subtype];
+        rp += actor->unk6C * 3;
         t = *(u16 *)rp;
         rp++;
         return -ratan2(g_TombaZ - rp[1], g_TombaX - (s16)t) & 0xFFF;
     case 2:
-        rp = D_80149460_s16PtrArray[a[3]];
-        rp += S16_AT(a, 0x6C) * 3;
+        rp = D_80149460_s16PtrArray[actor->subtype];
+        rp += actor->unk6C * 3;
         t = *(u16 *)rp;
         rp++;
-        return -ratan2(rp[1] - S16_AT(a, 0x36), (s16)t - S16_AT(a, 0x2E)) & 0xFFF;
+        return -ratan2(rp[1] - actor->z, (s16)t - actor->x) & 0xFFF;
     case 3:
-        return -ratan2(S16_AT(a, 0x36) - g_TombaZ, S16_AT(a, 0x2E) - g_TombaX) & 0xFFF;
+        return -ratan2(actor->z - g_TombaZ, actor->x - g_TombaX) & 0xFFF;
     case 4:
-        h = U16_AT(a, 0x56);
-        if (a[3] != 0) {
+        h = AS_U16(actor->rotY);
+        if (actor->subtype != 0) {
             if ((s16)h < 0x800) {
                 return 0x400;
             }
@@ -11094,7 +11095,7 @@ s32 f_ResolveFeedChicksActorFacingAngle(u8 *a, s16 mode) {
 
 /* Updates and clamps the actor's signed tilt field to -0x100..0x100. Direction chooses the sign; mode 1
  * mirrors it and mode 2 damps the tilt back to zero. */
-void f_UpdateFeedChicksActorTilt(u8 *a, s16 dir, s16 mode)
+void f_UpdateFeedChicksActorTilt(Actor *actor, s16 dir, s16 mode)
 {
     switch (mode) {
     case 1:
@@ -11105,34 +11106,34 @@ void f_UpdateFeedChicksActorTilt(u8 *a, s16 dir, s16 mode)
         }
     case 0:
         if (dir != 0) {
-            if (S16_AT(a, 0x56) == 0) {
-                S16_AT(a, 0x4E) = -0x10;
-            } else if (S16_AT(a, 0x56) == 0x800) {
-                S16_AT(a, 0x4E) = 0x10;
+            if (actor->rotY == 0) {
+                actor->unk4E = -0x10;
+            } else if (actor->rotY == 0x800) {
+                actor->unk4E = 0x10;
             } else {
-                S16_AT(a, 0x4E) = 0;
+                actor->unk4E = 0;
             }
             if (dir == 2) {
-                S16_AT(a, 0x4E) = -S16_AT(a, 0x4E);
+                actor->unk4E = -actor->unk4E;
             }
         }
-        S16_AT(a, 0x54) += S16_AT(a, 0x4E);
-        if (S16_AT(a, 0x54) >= 0x100) {
-            S16_AT(a, 0x54) = 0x100;
-        } else if (S16_AT(a, 0x54) < -0xFF) {
-            S16_AT(a, 0x54) = -0x100;
+        actor->rotX += actor->unk4E;
+        if (actor->rotX >= 0x100) {
+            actor->rotX = 0x100;
+        } else if (actor->rotX < -0xFF) {
+            actor->rotX = -0x100;
         }
         break;
     case 2:
-        if (S16_AT(a, 0x54) > 0) {
-            S16_AT(a, 0x54) -= 0x30;
-            if (S16_AT(a, 0x54) < 0) {
-                S16_AT(a, 0x54) = 0;
+        if (actor->rotX > 0) {
+            actor->rotX -= 0x30;
+            if (actor->rotX < 0) {
+                actor->rotX = 0;
             }
-        } else if (S16_AT(a, 0x54) < 0) {
-            S16_AT(a, 0x54) += 0x30;
-            if (S16_AT(a, 0x54) > 0) {
-                S16_AT(a, 0x54) = 0;
+        } else if (actor->rotX < 0) {
+            actor->rotX += 0x30;
+            if (actor->rotX > 0) {
+                actor->rotX = 0;
             }
         }
         break;
@@ -11144,7 +11145,7 @@ extern u16 D_80149474[];
 /* Checks area bounds, route configuration, Tomba distance and relative height, then applies a distance-banded
  * random chance. On success it stores a normalized direction toward Tomba and starts the four-frame reaction. */
 s32 f_TryStartFeedChicksActorTombaReaction(u8 *a) {
-    u8 *g = g_Tomba;
+    Tomba *tomba = g_Tomba;
     s16 dx, dy, dz;
     s16 dist;
     s16 lim;
@@ -11157,10 +11158,10 @@ s32 f_TryStartFeedChicksActorTombaReaction(u8 *a) {
     s32 d, l;
     s16 len;
 
-    if (S16_AT(g, 0x17E) & 0x8200) {
+    if (AS_S16(tomba->appearanceFlags) & 0x8200) {
         goto ret0;
     }
-    c = g[0x2A];
+    c = tomba->zone;
     hi = FU(0x6E) >> 8;
     if (c < (FU(0x6E) & 0xFF)) {
         goto ret0;
@@ -11249,22 +11250,22 @@ body:
 /* Advances the actor's fixed-point position along its normalized motion vector. Flags select forward versus
  * half-speed reverse motion and whether ground/wall collision helpers run; it returns nonzero on the optional
  * collision test. */
-s32 f_AdvanceFeedChicksActorMotion(u8 *a, u8 f)
+s32 f_AdvanceFeedChicksActorMotion(Actor *actor, u8 f)
 {
     if (!(f & 1)) {
-        S32_AT(a, 0x2C) += S16_AT(a, 0x48) * S16_AT(a, 0x44);
-        S32_AT(a, 0x30) += S16_AT(a, 0x4A) * S16_AT(a, 0x44);
-        S32_AT(a, 0x34) += S16_AT(a, 0x4C) * S16_AT(a, 0x44);
+        POS_X(actor) += actor->velX * actor->speed;
+        POS_Y(actor) += actor->velY * actor->speed;
+        POS_Z(actor) += actor->velZ * actor->speed;
     } else {
-        S32_AT(a, 0x2C) -= (S16_AT(a, 0x48) * S16_AT(a, 0x44)) / 2;
-        S32_AT(a, 0x30) -= (S16_AT(a, 0x4A) * S16_AT(a, 0x44)) / 2;
-        S32_AT(a, 0x34) -= (S16_AT(a, 0x4C) * S16_AT(a, 0x44)) / 2;
+        POS_X(actor) -= (actor->velX * actor->speed) / 2;
+        POS_Y(actor) -= (actor->velY * actor->speed) / 2;
+        POS_Z(actor) -= (actor->velZ * actor->speed) / 2;
     }
     if (!(f & 2)) {
-        f_ResolveActorAreaPlanePosition(a);
-        f_ProbeActorTerrainAlongFacing(a, 0, 0xC8);
+        f_ResolveActorAreaPlanePosition(actor);
+        f_ProbeActorTerrainAlongFacing(actor, 0, 0xC8);
         if (!(f & 4)) {
-            return f_ResolveActorFacingTerrainContact(a, 0x64, 0) != 0;
+            return f_ResolveActorFacingTerrainContact(actor, 0x64, 0) != 0;
         }
     }
     return 0;
@@ -11273,15 +11274,15 @@ s32 f_AdvanceFeedChicksActorMotion(u8 *a, u8 f)
 extern u8 *D_80149460[];
 /* Randomly selects route lane 1, 2, or 3. If the lane changes, it sets signed motion toward that lane's
  * height/depth offset and returns phase 4; otherwise it clears vertical motion and returns phase 3. */
-s32 f_SelectFeedChicksActorRouteLane(u8 *a) {
+s32 f_SelectFeedChicksActorRouteLane(Actor *actor) {
     u8 *t;
     s16 r;
     s16 k;
     s32 y;
     s16 d;
 
-    t = D_80149460[a[3]];
-    t += S16_AT(a, 0x6C) * 6 + 2;
+    t = D_80149460[actor->subtype];
+    t += actor->unk6C * 6 + 2;
     r = rand() & 0xF;
     k = 1;
     if (r >= 6) {
@@ -11290,26 +11291,26 @@ s32 f_SelectFeedChicksActorRouteLane(u8 *a) {
             k = 2;
         }
     }
-    if (S16_AT(a, 0x68) == k) {
-        S16_AT(a, 0x42) = r;
+    if (actor->unk68 == k) {
+        actor->timer2 = r;
         r = 3;
-        S16_AT(a, 0x4A) = 0;
+        actor->velY = 0;
     } else {
         y = *(u16 *)t + k * 0x96 - 0x32;
-                d = y - U16_AT(a, 0x32);
-        S16_AT(a, 0x42) = d;
+                d = y - actor->y;
+        actor->timer2 = d;
         if (d > 0) {
-            S16_AT(a, 0x48) = 0x800;
-            S16_AT(a, 0x4A) = 0x800;
-            S16_AT(a, 0x4C) = 0x40;
+            actor->velX = 0x800;
+            actor->velY = 0x800;
+            actor->velZ = 0x40;
         } else {
-            S16_AT(a, 0x48) = -0x800;
-            S16_AT(a, 0x4A) = -0x800;
-            S16_AT(a, 0x4C) = -0x40;
+            actor->velX = -0x800;
+            actor->velY = -0x800;
+            actor->velZ = -0x40;
         }
         r = 4;
     }
-    S16_AT(a, 0x68) = k;
+    actor->unk68 = k;
     return r;
 }
 
@@ -11421,50 +11422,50 @@ void f_UpdateFeedChicksActorLaunchAndReset(u8 *a)
 
 /* Handles lifecycle-2 phases 2/7/8. It initializes a directional knockback, advances ballistic motion and
  * rotation, plays impact effects on collision, and retires the actor. */
-void f_UpdateFeedChicksActorKnockbackAndDespawn(u8 *a)
+void f_UpdateFeedChicksActorKnockbackAndDespawn(Actor *actor)
 {
-    switch (a[6]) {
+    switch (actor->step) {
     case 0:
-        a[0x5E] = 0;
-        a[0x1B] &= 0xBF;
-        if (a[1] != 0) {
+        actor->behaviour = 0;
+        actor->tintCode &= 0xBF;
+        if (actor->active != 0) {
             f_PlaySoundEffect(0x99, 0, 0);
         }
-        f_StartActorSkeletalAnimation(a, D_8014E1A4, 8);
-        if (f_TestWrappedAngleSide(a[0x2B] << 4, S16_AT(a, 0x56), 0) != 0) {
-            S16_AT(a, 0x48) = -rcos(S16_AT(a, 0x56)) >> 4;
-            S16_AT(a, 0x4C) = rsin(S16_AT(a, 0x56)) >> 4;
+        f_StartActorSkeletalAnimation(actor, D_8014E1A4, 8);
+        if (f_TestWrappedAngleSide(actor->hitAngle << 4, actor->rotY, 0) != 0) {
+            actor->velX = -rcos(actor->rotY) >> 4;
+            actor->velZ = rsin(actor->rotY) >> 4;
         } else {
-            S16_AT(a, 0x48) = rcos(S16_AT(a, 0x56)) >> 4;
-            S16_AT(a, 0x4C) = -rsin(S16_AT(a, 0x56)) >> 4;
+            actor->velX = rcos(actor->rotY) >> 4;
+            actor->velZ = -rsin(actor->rotY) >> 4;
         }
-        S16_AT(a, 0x4A) = -0x200;
-        S16_AT(a, 0x44) = 0x1000;
-        a[6]++;
-        f_UpdateFeedChicksActorCollisionType(a);
-        switch (a[5]) {
+        actor->velY = -0x200;
+        actor->speed = 0x1000;
+        actor->step++;
+        f_UpdateFeedChicksActorCollisionType(actor);
+        switch (actor->subState) {
         case 7:
-            f_SetActorRenderTint(a, 0x20, 0x30, 0xFF);
+            f_SetActorRenderTint(actor, 0x20, 0x30, 0xFF);
             break;
         case 8:
-            f_SetActorRenderTint(a, 0xF0, 0x40, 0x40);
+            f_SetActorRenderTint(actor, 0xF0, 0x40, 0x40);
             break;
         }
         break;
     case 1:
-        f_AdvanceFeedChicksActorMotion(a, 2);
-        f_ResolveActorAreaPlanePosition(a);
-        S16_AT(a, 0x58) += 0x180;
-        if (f_ClassifyActorDirectionalTerrainAlongFacing(a, 0x32, 0) != 0) {
-            if (a[1] != 0) {
+        f_AdvanceFeedChicksActorMotion(actor, 2);
+        f_ResolveActorAreaPlanePosition(actor);
+        actor->rotZ += 0x180;
+        if (f_ClassifyActorDirectionalTerrainAlongFacing(actor, 0x32, 0) != 0) {
+            if (actor->active != 0) {
                 f_PlaySoundEffect(0x1B, 0, 0);
-                f_SpawnActorImpactEffectPair(a + 0x2C);
+                f_SpawnActorImpactEffectPair(POS(actor));
             }
-            a[4] = 3;
+            actor->state = 3;
         } else {
-            S16_AT(a, 0x4A) += 0x30;
-            if (S16_AT(a, 0x4A) > 0x1000) {
-                S16_AT(a, 0x4A) = 0x1000;
+            actor->velY += 0x30;
+            if (actor->velY > 0x1000) {
+                actor->velY = 0x1000;
             }
         }
         break;
@@ -11478,88 +11479,88 @@ typedef struct {
 extern u8 g_NishikiWingCutscene;
 /* Runs the Nishiki Wing/fed-chick nest sequence. It waits for the shared cutscene flag, animates the actor
  * away from the nest, and for nest index 0 configures warp destination 0x0810. */
-void f_UpdateNishikiWingNestSequence(u8 *a)
+void f_UpdateNishikiWingNestSequence(Actor *actor)
 {
-    u8 *g;
+    Tomba *tomba;
     u8 *p;
 
-    switch (a[6]) {
+    switch (actor->step) {
     case 0:
         if (g_NishikiWingCutscene == 1) {
-            S16_AT(a, 0x40) = 0x1E - (U16_AT(a, 0x68) & 1) * 0x14;
-            a[6]++;
+            actor->timer = 0x1E - (actor->unk68 & 1) * 0x14;
+            actor->step++;
             break;
         }
         if (g_Tomba_zone != 3) {
             if (g_Tomba_zone == 0xA && g_TombaX < 0x170D) {
                 break;
             }
-            a[4] = 3;
+            actor->state = 3;
             break;
         }
-        S16_AT(a, 0x40)--;
-        if (S16_AT(a, 0x40) > 0) {
+        actor->timer--;
+        if (actor->timer > 0) {
             break;
         }
-        if (a[1] != 0 && (rand() & 1)) {
+        if (actor->active != 0 && (rand() & 1)) {
             f_PlaySoundEffect(0x98, 0x12, 0);
         }
-        S16_AT(a, 0x40) = rand() & 0x1F;
+        actor->timer = rand() & 0x1F;
         break;
     case 1:
-        S16_AT(a, 0x40)--;
-        if (S16_AT(a, 0x40) > 0) {
+        actor->timer--;
+        if (actor->timer > 0) {
             break;
         }
-        f_StartActorSkeletalAnimationBlend(a, D_8014E1A4, 2, 8);
-        if (!(U16_AT(a, 0x68) & 1)) {
-            S16_AT(a, 0x4C) = 4;
+        f_StartActorSkeletalAnimationBlend(actor, D_8014E1A4, 2, 8);
+        if (!(actor->unk68 & 1)) {
+            actor->velZ = 4;
         } else {
-            S16_AT(a, 0x4C) = 6;
+            actor->velZ = 6;
         }
-        S16_AT(a, 0x50) = 0;
-        S16_AT(a, 0x40) = 0x3C;
-        a[6]++;
+        actor->unk50 = 0;
+        actor->timer = 0x3C;
+        actor->step++;
         break;
     case 2:
-        S16_AT(a, 0x56) += 0x80;
-        if (S16_AT(a, 0x56) >= 0x1400) {
-            S16_AT(a, 0x56) = 0x400;
-            a[6]++;
+        actor->rotY += 0x80;
+        if (actor->rotY >= 0x1400) {
+            actor->rotY = 0x400;
+            actor->step++;
         }
     case 3:
-        S16_AT(a, 0x32) -= 2;
-        S16_AT(a, 0x36) -= U16_AT(a, 0x4C);
-        S16_AT(a, 0x50) += 0x80;
-        S16_AT(a, 0x32) -= rsin(S16_AT(a, 0x50)) >> 10;
-        S16_AT(a, 0x40)--;
-        if (S16_AT(a, 0x40) <= 0) {
-            a[6] = 4;
+        actor->y -= 2;
+        actor->z -= actor->velZ;
+        actor->unk50 += 0x80;
+        actor->y -= rsin(actor->unk50) >> 10;
+        actor->timer--;
+        if (actor->timer <= 0) {
+            actor->step = 4;
         }
         break;
     case 4:
-        S16_AT(a, 0x50) += 0x80;
-        S16_AT(a, 0x32) -= rsin(S16_AT(a, 0x50)) >> 10;
-        S16_AT(a, 0x56) -= 0x80;
-        if (S16_AT(a, 0x56) > 0) {
+        actor->unk50 += 0x80;
+        actor->y -= rsin(actor->unk50) >> 10;
+        actor->rotY -= 0x80;
+        if (actor->rotY > 0) {
             break;
         }
-        ((NishikiWingActor *)a)->f56 = 0;
-        S16_AT(a, 0x50) = S16_AT(a, 0x32) - g_TombaY_u16;
-        if (!(U16_AT(a, 0x68) & 1)) {
+        ((NishikiWingActor *)actor)->f56 = 0;
+        actor->unk50 = actor->y - g_TombaY_u16;
+        if (!(actor->unk68 & 1)) {
             g_NishikiWingCutscene = 0x80;
-            g = g_Tomba;
-            g[5] = 0x12;
-            g[6] = 0;
-            g[7] = 0;
+            tomba = g_Tomba;
+            tomba->subState = 0x12;
+            tomba->step = 0;
+            tomba->subStep = 0;
             p = g_SceneState_u8Array;
             p[2] = 3;
             S16_AT(p, 0x32) = 0x810;
         }
-        a[6]++;
+        actor->step++;
         break;
     case 5:
-        S16_AT(a, 0x32) = g_TombaY_u16 + U16_AT(a, 0x50);
+        actor->y = g_TombaY_u16 + actor->unk50;
         break;
     }
 }
@@ -11570,46 +11571,46 @@ typedef struct {
 } FeedChicksController;
 /* Top-level Feed the Chicks controller. Handles inventory use, area-dependent NPC spawning, nest actors, and
  * interaction cooldowns. */
-void f_HandleFeedTheChicksController(u8 *a)
+void f_HandleFeedTheChicksController(Actor *actor)
 {
     s16 i;
 
-    switch (a[4]) {
+    switch (actor->state) {
     case 0:
-        a[3] = 0xFF;
-        S16_AT(a, 8) = -1;
+        actor->subtype = 0xFF;
+        S16_AT(actor, 0x8) = -1;
         for (i = 0; i < 9; i++) {
-            ((FeedChicksController *)a)->slots[i] = 0;
+            ((FeedChicksController *)actor)->slots[i] = 0;
         }
-        a[4]++;
+        actor->state++;
         break;
     case 1:
-        f_UpdateFeedChicksTriggerEffect(a);
-        if (S32_AT(a, 0x18) == 0 && S32_AT(a, 0x1C) != 0 && S32_AT(a, 0x24) == 0) {
-            S32_AT(a, 0x1C) = 0;
+        f_UpdateFeedChicksTriggerEffect(actor);
+        if (S32_AT(actor, 0x18) == 0 && AS_S32(actor->callback) != 0 && AS_S32(actor->next) == 0) {
+            AS_S32(actor->callback) = 0;
             f_EndScriptedInteractionAudio();
         }
-        if (S32_AT(a, 0x24) == 0 || --S32_AT(a, 0x24) == 0) {
-            if ((s16)f_HandleFeedChicksInventoryUse(a) != 0) {
-                S32_AT(a, 0x18)++;
-                if (S32_AT(a, 0x1C) == 0) {
+        if (AS_S32(actor->next) == 0 || --AS_S32(actor->next) == 0) {
+            if ((s16)f_HandleFeedChicksInventoryUse(actor) != 0) {
+                S32_AT(actor, 0x18)++;
+                if (AS_S32(actor->callback) == 0) {
                     f_BeginScriptedInteractionAudio(1, 1);
                 }
-                S32_AT(a, 0x1C) = 1;
+                AS_S32(actor->callback) = 1;
             }
         }
         if (g_ScriptedInteractionMode != 0) {
             break;
         }
-        if (S32_AT(a, 0xC) != 0) {
-            f_UpdateFeedChicksNpcPresence(a);
-        } else if (f_SelectFeedChicksNpcSpawn(a) != 0) {
-            f_SpawnFeedChicksNpc(a);
+        if (S32_AT(actor, 0xC) != 0) {
+            f_UpdateFeedChicksNpcPresence(actor);
+        } else if (f_SelectFeedChicksNpcSpawn(actor) != 0) {
+            f_SpawnFeedChicksNpc(actor);
         }
         break;
     case 2:
     case 3:
-        f_RetireSceneController(a);
+        f_RetireSceneController(actor);
         break;
     }
 }
@@ -11617,7 +11618,7 @@ void f_HandleFeedTheChicksController(u8 *a)
 extern u8 D_800BF9F3;
 /* Selects an area-dependent Feed the Chicks NPC variant and dialogue index. Returns nonzero when the selected
  * variant changes. */
-s32 f_SelectFeedChicksNpcSpawn(u8 *a)
+s32 f_SelectFeedChicksNpcSpawn(Actor *actor)
 {
     s32 v;
     s32 k;
@@ -11658,7 +11659,7 @@ s32 f_SelectFeedChicksNpcSpawn(u8 *a)
             idx = 4;
         }
     } else if ((v & 0xFF) == 3) {
-        if (S32_AT(a, 0x14) == 0 && (D_800BF9F3 & 2)) {
+        if (AS_S32(actor->unk14) == 0 && (D_800BF9F3 & 2)) {
             v = 5;
             idx = -1;
         } else {
@@ -11676,21 +11677,21 @@ s32 f_SelectFeedChicksNpcSpawn(u8 *a)
         v = 0xFF;
         idx = -1;
     }
-    S32_AT(a, 0x10)--;
-    if (S32_AT(a, 0x10) == 0) {
-        S32_AT(a, 0x10) = 0;
-        a[3] = v;
-        S16_AT(a, 8) = idx;
+    AS_S32(actor->linked)--;
+    if (AS_S32(actor->linked) == 0) {
+        AS_S32(actor->linked) = 0;
+        actor->subtype = v;
+        S16_AT(actor, 0x8) = idx;
         return v != 0xFF;
     }
     k = v & 0xFF;
     if (k == 0xFF) {
         return 0;
     }
-    if (a[3] != k) {
-        a[3] = v;
-        S16_AT(a, 8) = idx;
-        S32_AT(a, 0x10) = 0;
+    if (actor->subtype != k) {
+        actor->subtype = v;
+        S16_AT(actor, 0x8) = idx;
+        AS_S32(actor->linked) = 0;
         return 1;
     }
     return 0;
@@ -11698,86 +11699,86 @@ s32 f_SelectFeedChicksNpcSpawn(u8 *a)
 
 /* Updates whether the current Feed the Chicks NPC should remain present as Tomba crosses area and position
  * boundaries. */
-void f_UpdateFeedChicksNpcPresence(u8 *a) {
+void f_UpdateFeedChicksNpcPresence(Actor *actor) {
     u8 x;
 
-    S16_AT(a, 0xA) = 0;
+    S16_AT(actor, 0xA) = 0;
     x = g_Tomba_zone;
-    switch (a[3]) {
+    switch (actor->subtype) {
     case 0:
         if (g_TombaX < 0x3265) {
             if (D_800BF9F3 & 2) {
-                S16_AT(a, 0xA) = 1;
+                S16_AT(actor, 0xA) = 1;
             }
         } else {
-            S16_AT(a, 0xA) = 1;
+            S16_AT(actor, 0xA) = 1;
         }
         break;
     case 1:
         if (!((u8)(x - 12) < 10)) {
-            S16_AT(a, 0xA) = 2;
+            S16_AT(actor, 0xA) = 2;
         }
         break;
     case 3:
         if (g_TombaX < 0x34BC || !((u8)x < 18)) {
-            S16_AT(a, 0xA) = 2;
+            S16_AT(actor, 0xA) = 2;
         }
         break;
     case 5:
         if ((u8)x != 3 && ((u8)x != 10 || g_TombaX >= 0x170D)) {
-            S16_AT(a, 0xA) = 1;
+            S16_AT(actor, 0xA) = 1;
         }
         break;
     }
-    if (S16_AT(a, 0xA) != 0) {
-        S32_AT(a, 0x10) = 0x1E;
+    if (S16_AT(actor, 0xA) != 0) {
+        AS_S32(actor->linked) = 0x1E;
     }
 }
 
 extern u8 g_Tomba_onGround;
 /* Creates and retires the short-lived interaction effect used near the chicks' nest trigger. */
-void f_UpdateFeedChicksTriggerEffect(u8 *a)
+void f_UpdateFeedChicksTriggerEffect(Actor *actor)
 {
-    if ((u32)S32_AT(a, 0x2C) > 0x64) {
+    if ((u32)POS_X(actor) > 0x64) {
         if (g_Tomba_onGround == 0x81) {
-            S32_AT(a, 0x2C) = 0;
+            POS_X(actor) = 0;
         }
         return;
     }
-    if (S32_AT(a, 0x28) == 0) {
+    if (S32_AT(actor, 0x28) == 0) {
         if (g_Tomba[0x2A] == 3 && g_ScriptedInteractionMode == 0 && (u16)(g_TombaY + 0x9C3) <= 0x3E8 &&
             U16_AT(g_Tomba, 4) == 0x1401) {
-            S32_AT(a, 0x28) = f_SpawnMovementHintActor(0x66, 2);
-            S32_AT(a, 0x2C) = 0x46;
+            S32_AT(actor, 0x28) = f_SpawnMovementHintActor(0x66, 2);
+            POS_X(actor) = 0x46;
         }
     } else {
         if (g_TombaY < -0x9C3) {
-            S32_AT(a, 0x2C) = 0;
+            POS_X(actor) = 0;
         }
         if (g_Tomba_onGround == 0x81) {
-            S32_AT(a, 0x2C) = 0;
+            POS_X(actor) = 0;
         }
-        S32_AT(a, 0x2C)--;
-        if ((u32)S32_AT(a, 0x2C) > 0x64) {
-            (*(u8 **)(a + 0x28))[4] = 2;
-            S32_AT(a, 0x28) = 0;
+        POS_X(actor)--;
+        if ((u32)POS_X(actor) > 0x64) {
+            (PTR_AT(actor, 0x28))[4] = 2;
+            S32_AT(actor, 0x28) = 0;
         }
     }
 }
 
 /* Compares current and target yaw on the 0x1000-unit circle, normalizes the target across wraparound, and
  * returns a signed turn step of turn_speed times 0x20. */
-s16 f_GetFeedChicksActorTurnStep(u8 *a, s16 k) {
+s16 f_GetFeedChicksActorTurnStep(Actor *actor, s16 k) {
     s32 m = k << 5;
 
-    if (((S16_AT(a, 0x66) - S16_AT(a, 0x56)) & 0xFFF) < 0x800) {
-        if (S16_AT(a, 0x66) < S16_AT(a, 0x56)) {
-            S16_AT(a, 0x66) += 0x1000;
+    if (((actor->unk66 - actor->rotY) & 0xFFF) < 0x800) {
+        if (actor->unk66 < actor->rotY) {
+            actor->unk66 += 0x1000;
         }
         return m;
     }
-    if (S16_AT(a, 0x56) < S16_AT(a, 0x66)) {
-        S16_AT(a, 0x66) -= 0x1000;
+    if (actor->rotY < actor->unk66) {
+        actor->unk66 -= 0x1000;
     }
     return -m;
 }
@@ -11785,10 +11786,10 @@ s16 f_GetFeedChicksActorTurnStep(u8 *a, s16 k) {
 extern s16 D_8014A240[];
 /* Adds the signed turn step to current yaw and returns nonzero when the target yaw has been reached or
  * crossed. */
-s32 f_AdvanceFeedChicksActorTurn(u8 *a) {
-    S16_AT(a, 0x56) += S16_AT(a, 0x50);
-    if ((S16_AT(a, 0x50) > 0 && S16_AT(a, 0x56) >= S16_AT(a, 0x66)) ||
-        (S16_AT(a, 0x50) < 0 && S16_AT(a, 0x56) <= S16_AT(a, 0x66))) {
+s32 f_AdvanceFeedChicksActorTurn(Actor *actor) {
+    actor->rotY += actor->unk50;
+    if ((actor->unk50 > 0 && actor->rotY >= actor->unk66) ||
+        (actor->unk50 < 0 && actor->rotY <= actor->unk66)) {
         return 1;
     }
     return 0;
@@ -11810,64 +11811,64 @@ s32 f_SelectFeedChicksActorIdleDuration(void) {
 extern u16 *D_80149460_u16PtrArray[];
 /* Measures 3D distance to the current table-defined route point. Flags optionally lower the target by 200 and
  * store a normalized direction vector; returns nonzero below distance_limit. */
-s32 f_CheckFeedChicksActorRoutePointDistance(u8 *a, s32 flags, s32 limit)
+s32 f_CheckFeedChicksActorRoutePointDistance(Actor *actor, s32 flags, s32 limit)
 {
     u16 *t;
     s16 dx, dy, dz;
     s32 d;
     s16 ty;
 
-    t = D_80149460_u16PtrArray[a[3]];
-    t += S16_AT(a, 0x6C) * 3;
+    t = D_80149460_u16PtrArray[actor->subtype];
+    t += actor->unk6C * 3;
     dx = *t++;
     dy = t[0];
     dz = t[1];
-    ty = dy - U16_AT(a, 0x32);
+    ty = dy - actor->y;
     dy = ty;
-    dx -= U16_AT(a, 0x2E);
-    dz -= U16_AT(a, 0x36);
+    dx -= actor->x;
+    dz -= actor->z;
     if (flags & 1) {
         dy = ty - 0xC8;
     }
     d = SquareRoot0(dx * dx + dy * dy + dz * dz);
     if (flags & 2) {
-        S16_AT(a, 0x48) = (dx << 8) / d;
-        S16_AT(a, 0x4A) = (dy << 8) / d;
-        S16_AT(a, 0x4C) = (dz << 8) / d;
+        actor->velX = (dx << 8) / d;
+        actor->velY = (dy << 8) / d;
+        actor->velZ = (dz << 8) / d;
     }
     return d < limit;
 }
 
 /* Initializes scene-actor phase 1 with animation 7, sound 0x99, standard collision bounds, and model state;
  * while field +0x72 is clear it continues the common actor update. */
-void f_UpdateFeedChicksSceneActorPhase1(u8 *a) {
-    if (a[6] == 0) {
-        a[0x5E] = 0;
-        a[0x1B] &= 0xBF;
-        f_StartActorSkeletalAnimation(a, D_8014E1A4, 7);
+void f_UpdateFeedChicksSceneActorPhase1(Actor *actor) {
+    if (actor->step == 0) {
+        actor->behaviour = 0;
+        actor->tintCode &= 0xBF;
+        f_StartActorSkeletalAnimation(actor, D_8014E1A4, 7);
         f_AddEvilPigRobePower(6);
         f_PlaySoundEffect(0x99, 0, 0);
-        S16_AT(a, 0x84) = 0x28;
-        S16_AT(a, 0x86) = 0x50;
-        a[6]++;
+        actor->heightOffset = 0x28;
+        actor->height = 0x50;
+        actor->step++;
     }
-    if (S16_AT(a, 0x72) == 0) {
-        f_AdvanceActorSkeletalAnimation(a);
+    if (actor->scriptCommand == 0) {
+        f_AdvanceActorSkeletalAnimation(actor);
     }
 }
 
 extern s16 g_Tomba_yaw;
 /* For actor variant 0, selects collision type 10 or 1 from the current route index ranges. */
-void f_UpdateFeedChicksActorCollisionType(u8 *a) {
-    if (a[3] == 0) {
-        switch (S16_AT(a, 0x60)) {
+void f_UpdateFeedChicksActorCollisionType(Actor *actor) {
+    if (actor->subtype == 0) {
+        switch (actor->unk60) {
         case 8:
         case 9:
         case 10:
         case 12:
         case 13:
         case 14:
-            a[0x2A] = 1;
+            actor->zone = 1;
             return;
         case 3:
         case 4:
@@ -11875,7 +11876,7 @@ void f_UpdateFeedChicksActorCollisionType(u8 *a) {
         case 16:
         case 17:
         case 18:
-            a[0x2A] = 0xA;
+            actor->zone = 0xA;
             break;
         }
     }
@@ -11883,116 +11884,116 @@ void f_UpdateFeedChicksActorCollisionType(u8 *a) {
 
 /* Consumes the linked controller's short command at +0x0A: command 1 retires the actor and command 2 moves it
  * into phase 3. */
-void f_ApplyFeedChicksSceneActorOwnerCommand(void *arg0) {
+void f_ApplyFeedChicksSceneActorOwnerCommand(Actor *actor) {
     s16 temp_v1;
 
-    temp_v1 = S16_AT(VOIDP_AT(arg0, 0x10), 0xA);
+    temp_v1 = S16_AT(actor->linked, 0xA);
     switch (temp_v1) {                              /* irregular */
     case 1:
-        S8_AT(arg0, 4) = 3;
+        actor->state = 3;
         return;
     case 2:
-        S8_AT(arg0, 5) = 3;
-        S8_AT(arg0, 6) = 0;
-        S8_AT(arg0, 7) = 1;
+        actor->subState = 3;
+        actor->step = 0;
+        actor->subStep = 1;
         return;
     }
 }
 
 /* Spawns the selected Feed the Chicks NPC variant and stores it in the controller with its dialogue index. */
-void f_SpawnFeedChicksNpc(u8 *a) {
-    u8 *p = f_AllocateActor((s32)a, 3, 2, 7);
+void f_SpawnFeedChicksNpc(Actor *actor) {
+    Actor *p = f_AllocateActor((s32)actor, 3, 2, 7);
 
     if (p != NULL) {
-        VOIDP_AT(p, 0x1C) = f_HandleFeedChicksSceneActor;
-        p[3] = a[3];
-        S16_AT(p, 0x6C) = S16_AT(a, 0x8);
-        PTR_AT(a, 0xC) = p;
-        if (a[3] == 3) {
-            S32_AT(a, 0x10) = 0x1E;
+        p->callback = f_HandleFeedChicksSceneActor;
+        p->subtype = actor->subtype;
+        p->unk6C = S16_AT(actor, 0x8);
+        PTR_AT(actor, 0xC) = p;
+        if (actor->subtype == 3) {
+            AS_S32(actor->linked) = 0x1E;
         } else {
-            S32_AT(a, 0x10) = 0x546;
+            AS_S32(actor->linked) = 0x546;
         }
     }
 }
 
 /* Spawns a persistent chick visual at one of the two nests after progress indicates that chick is already
  * delivered. */
-void f_SpawnFedChickNestActor(s32 a, s32 b, s32 c) {
-    u8 *p = f_AllocateActor(a, 3, 2, 7);
+void f_SpawnFedChickNestActor(Actor *actor, s32 b, s32 c) {
+    Actor *p = f_AllocateActor(actor, 3, 2, 7);
 
     if (p != NULL) {
-        VOIDP_AT(p, 0x1C) = f_HandleFeedChicksSceneActor;
-        p[0x3] = 6;
-        S16_AT(p, 0x68) = b;
-        p[0x5E] = c;
+        p->callback = f_HandleFeedChicksSceneActor;
+        p->subtype = 6;
+        p->unk68 = b;
+        p->behaviour = c;
     }
 }
 
 extern u8 D_8014C02C[];
 extern u8 D_8014E4EC[];
-void f_UpdateFishermensTownQuestActorVariant1(u8 *a);
-void f_HandleFishermensTownQuestActorVariant60(u8 *a);
-void f_HandleFishermensTownQuestActorVariant61(u8 *a);
-void f_UpdateWindItUpQuestActor(u8 *a);
-void f_UpdateFishermensTownQuestActorModelAnchor(u8 *a);
+void f_UpdateFishermensTownQuestActorVariant1(Actor *a);
+void f_HandleFishermensTownQuestActorVariant60(Actor *a);
+void f_HandleFishermensTownQuestActorVariant61(Actor *a);
+void f_UpdateWindItUpQuestActor(Actor *a);
+void f_UpdateFishermensTownQuestActorModelAnchor(Actor *a);
 /* Shared Fishermen's Town quest-actor callback. Variant 0 starts the net bridge cutscene; variants 1 and
  * 0x5F..0x63 dispatch other town interactions including Stuck Fishhook and Wind It Up. */
-void f_HandleFishermensTownQuestActor(u8 *a)
+void f_HandleFishermensTownQuestActor(Actor *actor)
 {
     u8 *g;
 
-    switch (a[4]) {
+    switch (actor->state) {
     case 0:
         g = (u8 *)g_FileTable;
-        if (f_InitializeMultiPartActorModel(a, 0x12, *(s32 *)(g + 0x74), D_8014C02C) != 0) {
+        if (f_InitializeMultiPartActorModel(actor, 0x12, *(s32 *)(g + 0x74), D_8014C02C) != 0) {
             break;
         }
-        *(s32 *)(a + 0x3C) = *(s32 *)(g + 0x78);
-        f_StartActorSkeletalAnimation(a, D_8014E4EC, 0);
-        *(s16 *)(a + 0x80) = 0x8C;
-        *(s16 *)(a + 0x82) = 0x118;
-        *(s16 *)(a + 0x84) = 0x80;
-        *(s16 *)(a + 0x86) = 0x100;
-        a[0xB] = 0;
-        a[0x2B] = 0;
-        *(s16 *)(a + 0x44) = 0x180;
-        a[0x47] = 0;
-        a[4]++;
+        AS_S32(actor->resource) = *(s32 *)(g + 0x78);
+        f_StartActorSkeletalAnimation(actor, D_8014E4EC, 0);
+        actor->radius = 0x8C;
+        actor->width = 0x118;
+        actor->heightOffset = 0x80;
+        actor->height = 0x100;
+        actor->renderKind = 0;
+        actor->hitAngle = 0;
+        actor->speed = 0x180;
+        actor->unk47 = 0;
+        actor->state++;
         break;
     case 1:
-        switch (a[3]) {
+        switch (actor->subtype) {
         case 0:
-            f_HandleNetBridgeCutsceneTrigger(a);
+            f_HandleNetBridgeCutsceneTrigger(actor);
             break;
         case 1:
-            f_UpdateFishermensTownQuestActorVariant1(a);
+            f_UpdateFishermensTownQuestActorVariant1(actor);
             break;
         case 2:
             break;
         case 0x5F:
-            f_HandleStuckFishhookQuestNpc(a);
+            f_HandleStuckFishhookQuestNpc(actor);
             break;
         case 0x60:
-            f_HandleFishermensTownQuestActorVariant60(a);
+            f_HandleFishermensTownQuestActorVariant60(actor);
             break;
         case 0x61:
-            f_HandleFishermensTownQuestActorVariant61(a);
+            f_HandleFishermensTownQuestActorVariant61(actor);
             break;
         case 0x62:
-            f_UpdateWindItUpQuestActor(a);
+            f_UpdateWindItUpQuestActor(actor);
             break;
         case 0x63:
-            func_8018BF08(a);
+            func_8018BF08(actor);
             break;
         }
-        f_UpdateFishermensTownQuestActorModelAnchor(a);
-        a[0x2B] = 0;
+        f_UpdateFishermensTownQuestActorModelAnchor(actor);
+        actor->hitAngle = 0;
         break;
     case 2:
         break;
     case 3:
-        f_DestroyActor(a);
+        f_DestroyActor(actor);
         break;
     }
 }
@@ -12001,98 +12002,98 @@ extern u8 D_801494B0[];
 /* Interaction state machine for Fishermen's Town quest actor variant 0x60. It presents one of two dialogue
  * resources according to Static Explosion event state and animates the actor's transition before returning to
  * idle. */
-void f_HandleFishermensTownQuestActorVariant60(u8 *a) {
+void f_HandleFishermensTownQuestActorVariant60(Actor *actor) {
     u8 k;
 
-    switch (a[5]) {
+    switch (actor->subState) {
     case 0:
-        a[0] = 9;
-        S16_AT(a, 0x80) = 0x50;
-        S16_AT(a, 0x82) = 0xA0;
-        S16_AT(a, 0x84) = 0x80;
-        S16_AT(a, 0x86) = 0xE0;
-        a[0xB] = 0;
-        a[5]++;
-        f_StartActorSkeletalAnimationBlend(a, D_8014E4EC, 4, 4);
-        S16_AT(a, 0x56) = 0xC00;
-        a[0x5E] = 0;
+        actor->flags = 9;
+        actor->radius = 0x50;
+        actor->width = 0xA0;
+        actor->heightOffset = 0x80;
+        actor->height = 0xE0;
+        actor->renderKind = 0;
+        actor->subState++;
+        f_StartActorSkeletalAnimationBlend(actor, D_8014E4EC, 4, 4);
+        actor->rotY = 0xC00;
+        actor->behaviour = 0;
         break;
     case 1:
-        k = a[0x2B];
+        k = actor->hitAngle;
         if (k == 3) {
             f_BeginScriptedInteractionAudio(1, 1);
-            if (a[0x5E] == 0) {
-                a[5]++;
-                f_StartActorSkeletalAnimationBlend(a, D_8014E4EC, 9, 4);
-                a[0x5E] = 1;
+            if (actor->behaviour == 0) {
+                actor->subState++;
+                f_StartActorSkeletalAnimationBlend(actor, D_8014E4EC, 9, 4);
+                actor->behaviour = 1;
             } else {
-                a[5] = k;
+                actor->subState = k;
             }
         }
         break;
     case 2:
-        S16_AT(a, 0x32) += 0x50;
-        S16_AT(a, 0x36) += 0x50;
-        if (a[0x79] != 0) {
-            a[5]++;
+        actor->y += 0x50;
+        actor->z += 0x50;
+        if (actor->animationDone != 0) {
+            actor->subState++;
         }
         break;
     case 3:
-        a[5]++;
-        f_InitializeActorScript(a, D_8014E4EC, D_801494B0);
-        a[0x70] = 1;
+        actor->subState++;
+        f_InitializeActorScript(actor, D_8014E4EC, D_801494B0);
+        actor->scriptStatus = 1;
         break;
     case 4:
-        f_RunActorScriptInterpreter(a);
-        if (a[0x70] == 0xFF) {
-            a[5] = 1;
+        f_RunActorScriptInterpreter(actor);
+        if (actor->scriptStatus == 0xFF) {
+            actor->subState = 1;
             f_EndScriptedInteractionAudio();
         }
         break;
     }
-    f_AdvanceActorAnimationAndStoreCompletion(a);
-    f_TestAndQueueActorForRender(a);
-    f_UpdateActorScaledOffsetModelTransforms(a);
+    f_AdvanceActorAnimationAndStoreCompletion(actor);
+    f_TestAndQueueActorForRender(actor);
+    f_UpdateActorScaledOffsetModelTransforms(actor);
 }
 
 extern u8 D_801494D0[];
 /* Interaction state machine for Fishermen's Town quest actor variant 0x61. It waits for contact, starts its
  * fixed dialogue resource, and returns to the idle interaction state after the message closes. */
-void f_HandleFishermensTownQuestActorVariant61(u8 *a)
+void f_HandleFishermensTownQuestActorVariant61(Actor *actor)
 {
-    switch (a[5]) {
+    switch (actor->subState) {
     case 0:
-        a[0] = 9;
-        S16_AT(a, 0x80) = 0x50;
-        S16_AT(a, 0x82) = 0xA0;
-        S16_AT(a, 0x84) = 0x80;
-        a[5] = 1;
-        S16_AT(a, 0x86) = 0xE0;
-        a[0xB] = 0;
-        f_StartActorSkeletalAnimationBlend(a, D_8014E4EC, 0, 4);
+        actor->flags = 9;
+        actor->radius = 0x50;
+        actor->width = 0xA0;
+        actor->heightOffset = 0x80;
+        actor->subState = 1;
+        actor->height = 0xE0;
+        actor->renderKind = 0;
+        f_StartActorSkeletalAnimationBlend(actor, D_8014E4EC, 0, 4);
         break;
     case 1:
-        if (a[0x2B] == 3) {
-            a[5] = 2;
+        if (actor->hitAngle == 3) {
+            actor->subState = 2;
             f_BeginScriptedInteractionAudio(1, 1);
         }
         break;
     case 2:
-        a[5]++;
-        f_InitializeActorScript(a, D_8014E4EC, D_801494D0);
-        a[0x70] = 1;
+        actor->subState++;
+        f_InitializeActorScript(actor, D_8014E4EC, D_801494D0);
+        actor->scriptStatus = 1;
         break;
     case 3:
-        f_RunActorScriptInterpreter(a);
-        if (a[0x70] == 0xFF) {
-            a[5] = 1;
+        f_RunActorScriptInterpreter(actor);
+        if (actor->scriptStatus == 0xFF) {
+            actor->subState = 1;
             f_EndScriptedInteractionAudio();
         }
         break;
     }
-    f_AdvanceActorAnimationAndStoreCompletion(a);
-    f_TestAndQueueActorForRender(a);
-    f_UpdateActorScaledOffsetModelTransforms(a);
+    f_AdvanceActorAnimationAndStoreCompletion(actor);
+    f_TestAndQueueActorForRender(actor);
+    f_UpdateActorScaledOffsetModelTransforms(actor);
 }
 
 extern u8 D_8014959C[];
@@ -12152,28 +12153,28 @@ extern u8 D_80149774[];
 extern u8 D_8014977C[];
 /* Handles later Stuck Fishhook NPC interactions. Dialogue depends on Gold Fishhook ownership and Lost and
  * Found event state; returns nonzero after the dialogue closes. */
-s32 f_HandleStuckFishhookLaterDialogue(u8 *p) {
-    switch (p[6]) {
+s32 f_HandleStuckFishhookLaterDialogue(Actor *actor) {
+    switch (actor->step) {
     case 0:
-        if (p[0x2B] == 3) {
-            p[6] = 1;
+        if (actor->hitAngle == 3) {
+            actor->step = 1;
             f_BeginScriptedInteractionAudio(1, 1);
         }
         break;
     case 1:
-        p[6] = 2;
+        actor->step = 2;
         if (g_GameState.itemCounts[0x45] != 0) {
-            f_InitializeActorScript(p, D_8014E4EC, D_80149754);
+            f_InitializeActorScript(actor, D_8014E4EC, D_80149754);
         } else if (g_GameState.pad1[0x86] != 0xFF) {
-            f_InitializeActorScript(p, D_8014E4EC, D_80149774);
+            f_InitializeActorScript(actor, D_8014E4EC, D_80149774);
         } else {
-            f_InitializeActorScript(p, D_8014E4EC, D_8014977C);
+            f_InitializeActorScript(actor, D_8014E4EC, D_8014977C);
         }
-        p[0x70] = 1;
+        actor->scriptStatus = 1;
         break;
     case 2:
-        f_RunActorScriptInterpreter(p);
-        if (p[0x70] == 0xFF) {
+        f_RunActorScriptInterpreter(actor);
+        if (actor->scriptStatus == 0xFF) {
             f_EndScriptedInteractionAudio();
             return 1;
         }
@@ -12191,25 +12192,25 @@ extern s32 g_FileTableEntry29;
 u8 *f_AllocateActor();
 void f_HandleStuckFishhookLineActor();
 /* f_StartStuckFishhookRecoveryEvent, inlined */
-static inline s32 f_StartStuckFishhookRecoveryEvent_inl(u8 *a) {
+static inline s32 f_StartStuckFishhookRecoveryEvent_inl(Actor *actor) {
     s32 one = 1;
 
-    switch (a[6]) {
+    switch (actor->step) {
     case 0:
-        if (a[0x2B] == 3) {
-            a[6] = one;
+        if (actor->hitAngle == 3) {
+            actor->step = one;
             f_BeginScriptedInteractionAudio(1, 1);
             g_GameState.pad1[0x144] = one;
         }
         break;
     case 1:
-        a[6] = 2;
-        f_InitializeActorScript(a, D_8014E4EC, D_801494FC);
-        a[0x70] = 1;
+        actor->step = 2;
+        f_InitializeActorScript(actor, D_8014E4EC, D_801494FC);
+        actor->scriptStatus = 1;
         break;
     case 2:
-        f_RunActorScriptInterpreter(a);
-        if (a[0x70] == 0xFF) {
+        f_RunActorScriptInterpreter(actor);
+        if (actor->scriptStatus == 0xFF) {
             f_EndScriptedInteractionAudio();
             f_StartEvent(0x42);
             g_GameState.pad1[0x144] = 2;
@@ -12220,22 +12221,22 @@ static inline s32 f_StartStuckFishhookRecoveryEvent_inl(u8 *a) {
     return 0;
 }
 /* f_RunStuckFishhookFollowupDialogue, inlined */
-static inline s32 f_RunStuckFishhookFollowupDialogue_inl(u8 *p) {
-    switch (p[6]) {
+static inline s32 f_RunStuckFishhookFollowupDialogue_inl(Actor *actor) {
+    switch (actor->step) {
     case 0:
-        if (p[0x2B] == 3) {
-            p[6] = 1;
+        if (actor->hitAngle == 3) {
+            actor->step = 1;
             f_BeginScriptedInteractionAudio(1, 1);
         }
         break;
     case 1:
-        p[6] = 2;
-        f_InitializeActorScript(p, D_8014E4EC, D_80149564);
-        p[0x70] = 1;
+        actor->step = 2;
+        f_InitializeActorScript(actor, D_8014E4EC, D_80149564);
+        actor->scriptStatus = 1;
         break;
     case 2:
-        f_RunActorScriptInterpreter(p);
-        if (p[0x70] == 0xFF) {
+        f_RunActorScriptInterpreter(actor);
+        if (actor->scriptStatus == 0xFF) {
             f_EndScriptedInteractionAudio();
             return 1;
         }
@@ -12246,130 +12247,130 @@ static inline s32 f_RunStuckFishhookFollowupDialogue_inl(u8 *p) {
 /* Main Stuck Fishhook quest NPC state machine. It spawns the line actor, starts event 0x42, advances progress
  * through stages 1 and 2, waits for the actor's stages 3 and 4, and routes later dialogue.\n\nEvent ownership
  * atlas: starts 0x42 The Stuck Fishhook Line. */
-void f_HandleStuckFishhookQuestNpc(u8 *a)
+void f_HandleStuckFishhookQuestNpc(Actor *actor)
 {
-    u8 *e = g_Tomba;
+    Tomba *tomba = g_Tomba;
     GameState *g;
     GameState *g2;
-    u8 *p;
+    Actor *p;
     s32 r;
     s32 r2;
 
-    switch (a[5]) {
+    switch (actor->subState) {
     case 0:
-        a[0] = 9;
-        S16_AT(a, 0x80) = 0x50;
-        S16_AT(a, 0x82) = 0xA0;
-        S16_AT(a, 0x84) = 0x80;
-        S16_AT(a, 0x86) = 0xE0;
-        S16_AT(a, 0x56) = -0x400;
-        a[0xB] = 1;
-        S16_AT(a, 0x54) = 0;
-        S16_AT(a, 0x58) = 0;
-        a[0x47] = 3;
-        a[5]++;
-        f_ReleaseActorModelParts(a);
+        actor->flags = 9;
+        actor->radius = 0x50;
+        actor->width = 0xA0;
+        actor->heightOffset = 0x80;
+        actor->height = 0xE0;
+        actor->rotY = -0x400;
+        actor->renderKind = 1;
+        actor->rotX = 0;
+        actor->rotZ = 0;
+        actor->unk47 = 3;
+        actor->subState++;
+        f_ReleaseActorModelParts(actor);
         break;
     case 1:
         g = &g_GameState;
         if (g->pad1[0x85] == 0xFF) {
-            a[5] = 5;
-            a[0x47] = 0;
+            actor->subState = 5;
+            actor->unk47 = 0;
             break;
         }
-        p = f_AllocateActor(a, 1, 2, 0x2F);
-        *(void **)(p + 0x1C) = f_HandleStuckFishhookLineActor;
+        p = f_AllocateActor(actor, 1, 2, 0x2F);
+        p->callback = f_HandleStuckFishhookLineActor;
         if (p == NULL) {
             break;
         }
         D_800BF868 = p;
         if (g->pad1[0x144] == 0) {
-            a[5] = 2;
+            actor->subState = 2;
         } else {
-            a[5] = 3;
+            actor->subState = 3;
         }
         break;
     case 2:
         g2 = &g_GameState;
         if (g2->pad1[0x144] == 3) {
-            a[5] = 4;
-            a[6] = 0;
+            actor->subState = 4;
+            actor->step = 0;
             break;
         }
-        r = f_StartStuckFishhookRecoveryEvent_inl(a);
+        r = f_StartStuckFishhookRecoveryEvent_inl(actor);
         if (r != 0) {
-            a[5]++;
-            a[6] = 0;
+            actor->subState++;
+            actor->step = 0;
         }
         break;
     case 3:
         if (D_800BF9B5 == 3) {
-            a[5] = 4;
-            a[6] = 0;
+            actor->subState = 4;
+            actor->step = 0;
             break;
         }
-        r = f_RunStuckFishhookFollowupDialogue_inl(a);
+        r = f_RunStuckFishhookFollowupDialogue_inl(actor);
         if (r != 0) {
-            a[6] = 0;
+            actor->step = 0;
         }
         break;
     case 4:
-        r = f_FinishStuckFishhookLineSequence(a);
+        r = f_FinishStuckFishhookLineSequence(actor);
         if (r != 0) {
-            a[5]++;
-            a[6] = 0;
+            actor->subState++;
+            actor->step = 0;
         }
         break;
     case 5:
-        r = f_HandleStuckFishhookLaterDialogue(a);
+        r = f_HandleStuckFishhookLaterDialogue(actor);
         if (r != 0) {
-            a[6] = 0;
+            actor->step = 0;
         }
         break;
     }
-    switch (a[7]) {
+    switch (actor->subStep) {
     case 0:
         if (g_TombaZone < 0x19) {
             r2 = 0;
             break;
         }
-        if (f_InitializeMultiPartActorModel(a, 0x12, g_FileTableEntry29, D_8014C02C) != 0) {
+        if (f_InitializeMultiPartActorModel(actor, 0x12, g_FileTableEntry29, D_8014C02C) != 0) {
             r2 = 1;
             break;
         }
-        a[7]++;
+        actor->subStep++;
         if (g_EventTheStuckFishhookLine == 0xFF) {
-            f_StartActorSkeletalAnimation(a, D_8014E4EC, 4);
+            f_StartActorSkeletalAnimation(actor, D_8014E4EC, 4);
         } else {
-            f_StartActorSkeletalAnimation(a, D_8014E4EC, 0xF);
+            f_StartActorSkeletalAnimation(actor, D_8014E4EC, 0xF);
         }
         r2 = 1;
         break;
     case 1:
         r2 = 1;
         if (g_TombaZone < 0x19) {
-            f_ReleaseActorModelParts(a);
+            f_ReleaseActorModelParts(actor);
             r2 = 0;
-            a[7]--;
+            actor->subStep--;
         }
         break;
     }
     if (r2 == 0) {
         if (g_EventLostAndFound == 0xFF) {
-            a[4] = 3;
+            actor->state = 3;
         }
         return;
     }
-    if (g_ScriptedInteractionMode != 0 || (u8)(e[0x2A] - 0x20) < 4) {
-        a[1] = 1;
-        f_QueueClass2Or9ActorForRender(a);
-    } else if (a[0x47] == 3 && g_TombaY < -0xCE3) {
-        a[1] = 2;
-        f_QueueClass2Or9ActorForRender(a);
+    if (g_ScriptedInteractionMode != 0 || (u8)(tomba->zone - 0x20) < 4) {
+        actor->active = 1;
+        f_QueueClass2Or9ActorForRender(actor);
+    } else if (actor->unk47 == 3 && g_TombaY < -0xCE3) {
+        actor->active = 2;
+        f_QueueClass2Or9ActorForRender(actor);
     }
-    if (a[1] != 0) {
-        f_AdvanceActorAnimationAndStoreCompletion(a);
-        f_UpdateActorScaledOffsetModelTransforms(a);
+    if (actor->active != 0) {
+        f_AdvanceActorAnimationAndStoreCompletion(actor);
+        f_UpdateActorScaledOffsetModelTransforms(actor);
     }
 }
 
@@ -12377,125 +12378,125 @@ extern u8 D_80149794[];
 extern u8 D_80149854[];
 extern u16 D_800BF830_u16;
 /* f_StartNetBridgeQuestCutsceneDialogue, inlined */
-static inline s32 f_StartNetBridgeQuestCutsceneDialogue_inl(u8 *a) {
-    switch (a[6]) {
+static inline s32 f_StartNetBridgeQuestCutsceneDialogue_inl(Actor *actor) {
+    switch (actor->step) {
     case 0:
-        a[6] = 1;
-        f_InitializeActorScript(a, D_8014E4EC, D_80149794);
-        a[0x70] = 1;
+        actor->step = 1;
+        f_InitializeActorScript(actor, D_8014E4EC, D_80149794);
+        actor->scriptStatus = 1;
         g_GameState.pad1[0x17A] = 0;
         break;
     case 1:
-        f_RunActorScriptInterpreter(a);
-        if (a[0x70] == 0xFF) {
-            a[6]++;
+        f_RunActorScriptInterpreter(actor);
+        if (actor->scriptStatus == 0xFF) {
+            actor->step++;
         }
         break;
     case 2:
         if (D_800BF830_u16 == 0xFFFF) {
-            a[6] = 3;
+            actor->step = 3;
             g_GameState.pad1[0x16C] = 1;
             f_EndScriptedInteractionAudio();
         }
         break;
     case 3:
-        a[6] = 0;
+        actor->step = 0;
         return 1;
     }
     return 0;
 }
 /* f_RunFishermensTownQuestDialogue, inlined */
-static inline s32 f_RunFishermensTownQuestDialogue_inl(u8 *a) {
-    switch (a[6]) {
+static inline s32 f_RunFishermensTownQuestDialogue_inl(Actor *actor) {
+    switch (actor->step) {
     case 0:
-        a[6] = 1;
-        f_InitializeActorScript(a, D_8014E4EC, D_80149854);
-        a[0x70] = 1;
+        actor->step = 1;
+        f_InitializeActorScript(actor, D_8014E4EC, D_80149854);
+        actor->scriptStatus = 1;
         break;
     case 1:
-        f_RunActorScriptInterpreter(a);
-        if (a[0x70] == 0xFF) {
-            a[6]++;
+        f_RunActorScriptInterpreter(actor);
+        if (actor->scriptStatus == 0xFF) {
+            actor->step++;
             f_EndScriptedInteractionAudio();
         }
         break;
     case 2:
-        a[6] = 0;
+        actor->step = 0;
         return 1;
     }
     return 0;
 }
 /* Runs the interaction at the intact net bridge. It constrains Tomba near the trigger, presents the opening
  * dialogue, and sets g_NetBridgeCutscene to stage 1. */
-void f_HandleNetBridgeCutsceneTrigger(u8 *a)
+void f_HandleNetBridgeCutsceneTrigger(Actor *actor)
 {
-    u8 *e = g_Tomba;
+    Tomba *tomba = g_Tomba;
     GameState *g = &g_GameState;
     u8 f = g->pad1[0x16C];
     u8 k;
 
     if (f >= 2) {
-        a[3] = 1;
-        a[5] = 0;
-        a[6] = 0;
-        a[7] = 0;
+        actor->subtype = 1;
+        actor->subState = 0;
+        actor->step = 0;
+        actor->subStep = 0;
         return;
     }
-    switch (a[5]) {
+    switch (actor->subState) {
     case 0:
-        S16_AT(a, 0x80) = 0x3C;
-        S16_AT(a, 0x82) = 0x78;
-        S16_AT(a, 0x84) = 0x80;
-        a[5] = 1;
-        S16_AT(a, 0x86) = 0xE0;
+        actor->radius = 0x3C;
+        actor->width = 0x78;
+        actor->heightOffset = 0x80;
+        actor->subState = 1;
+        actor->height = 0xE0;
         if (g->pad1[0x16C] == 0) {
-            a[0] = 2;
+            actor->flags = 2;
         } else {
-            a[0] = 9;
+            actor->flags = 9;
         }
-        S16_AT(a, 0x2E) = 0x3958;
-        S16_AT(a, 0x32) = -0x822;
-        S16_AT(a, 0x36) = 0x10CC;
-        S16_AT(a, 0x56) = 0xC00;
-        a[0x2A] = 0x10;
-        a[0x2B] = 0;
-        f_StartActorSkeletalAnimationBlend(a, D_8014E4EC, 4, 4);
-        a[0xB] = 1;
-        a[0x47] = 0;
+        actor->x = 0x3958;
+        actor->y = -0x822;
+        actor->z = 0x10CC;
+        actor->rotY = 0xC00;
+        actor->zone = 0x10;
+        actor->hitAngle = 0;
+        f_StartActorSkeletalAnimationBlend(actor, D_8014E4EC, 4, 4);
+        actor->renderKind = 1;
+        actor->unk47 = 0;
         break;
     case 1:
         if (f == 0) {
-            if ((u8)(e[0x2A] - 0x10) < 2 && S16_AT(e, 0x36) >= 0x1109) {
-                S16_AT(e, 0x36) = 0x1108;
-                if (e[0x29] != 0) {
-                    f_ResetTombaControlState(e);
-                    a[5] = 2;
+            if ((u8)(tomba->zone - 0x10) < 2 && tomba->z >= 0x1109) {
+                tomba->z = 0x1108;
+                if (tomba->onGround != 0) {
+                    f_ResetTombaControlState(tomba);
+                    actor->subState = 2;
                     f_BeginScriptedInteractionAudio(1, 1);
                 }
             }
-        } else if ((u8)(e[0x2A] - 0x10) < 2 && S16_AT(e, 0x36) >= 0x111D) {
-            S16_AT(e, 0x36) = 0x111C;
-        } else if ((k = a[0x2B]) == 3 && e[0x29] != 0) {
-            f_ResetTombaControlState(e);
-            a[5] = k;
+        } else if ((u8)(tomba->zone - 0x10) < 2 && tomba->z >= 0x111D) {
+            tomba->z = 0x111C;
+        } else if ((k = actor->hitAngle) == 3 && tomba->onGround != 0) {
+            f_ResetTombaControlState(tomba);
+            actor->subState = k;
             f_BeginScriptedInteractionAudio(1, 1);
         }
         break;
     case 2:
-        if (f_StartNetBridgeQuestCutsceneDialogue_inl(a) != 0) {
-            a[5] = 1;
-            a[0] = 9;
+        if (f_StartNetBridgeQuestCutsceneDialogue_inl(actor) != 0) {
+            actor->subState = 1;
+            actor->flags = 9;
         }
         break;
     case 3:
-        if (f_RunFishermensTownQuestDialogue_inl(a) != 0) {
-            a[5] = 1;
+        if (f_RunFishermensTownQuestDialogue_inl(actor) != 0) {
+            actor->subState = 1;
         }
         break;
     }
-    if (f_TestAndQueueActorForRender(a) != 0) {
-        f_AdvanceActorAnimationAndStoreCompletion(a);
-        f_UpdateActorScaledOffsetModelTransforms(a);
+    if (f_TestAndQueueActorForRender(actor) != 0) {
+        f_AdvanceActorAnimationAndStoreCompletion(actor);
+        f_UpdateActorScaledOffsetModelTransforms(actor);
     }
 }
 
@@ -12509,7 +12510,7 @@ void f_DrawFishermensTownQuestRibbon(u8 *a)
     QSV v1;
     QSV w0;
     QSV w1;
-    u8 *g = g_Tomba;
+    Tomba *tomba = g_Tomba;
     u8 *q;
     s32 i;
 
@@ -12525,9 +12526,9 @@ void f_DrawFishermensTownQuestRibbon(u8 *a)
         v1.vz = v0.vz;
         f_DrawA00GouraudRibbonSegment(&v0, &v1);
     } else if (a[0x47] == 1) {
-        v1.vx = U16_AT(g, 0x2E);
-        v1.vy = U16_AT(g, 0x32);
-        v1.vz = U16_AT(g, 0x36);
+        v1.vx = tomba->x;
+        v1.vy = tomba->y;
+        v1.vz = tomba->z;
         f_DrawA00GouraudRibbonSegment(&v0, &v1);
     } else if (a[0x47] == 2) {
         v1.vx = v0.vx + U16_AT(a, 0x80);
@@ -12560,68 +12561,68 @@ void f_DrawFishermensTownQuestRibbon(u8 *a)
 extern s16 g_ScratchVectorB[];
 /* When the quest actor uses model mode 1, transforms a fixed local offset through the active model matrix and
  * stores the resulting world anchor at actor+0x4E..0x52. */
-void f_UpdateFishermensTownQuestActorModelAnchor(u8 *a) {
+void f_UpdateFishermensTownQuestActorModelAnchor(Actor *actor) {
     u8 *p;
     s16 *v;
     s16 *w;
 
-    if (a[0xB] == 1) {
-        p = PTR_AT(a, 0xE8);
+    if (actor->renderKind == 1) {
+        p = PTR_AT(actor, 0xE8);
         v = g_ScratchVectorA;
         v[0] = 0;
         v[1] = -0x77;
         v[2] = 0;
         w = g_ScratchVectorB;
         ApplyMatrixSV(p + 0x18, v, w);
-        S16_AT(a, 0x4E) = w[0] + S16_AT(p, 0x2C);
-        S16_AT(a, 0x50) = w[1] + S16_AT(p, 0x30);
-        S16_AT(a, 0x52) = w[2] + S16_AT(p, 0x34);
+        S16_AT(actor, 0x4E) = w[0] + S16_AT(p, 0x2C);
+        actor->unk50 = w[1] + S16_AT(p, 0x30);
+        actor->unk52 = w[2] + S16_AT(p, 0x34);
     }
 }
 
 extern u8 g_EventWindItUp;
 /* Maintains Fishermen's Town quest actor variant 0x62 while the Wind It Up event is incomplete. It
  * initializes the visible model and idle update, then retires the actor after the event has been completed. */
-void f_UpdateWindItUpQuestActor(u8 *a) {
+void f_UpdateWindItUpQuestActor(Actor *actor) {
     if (g_EventWindItUp != 0xFF) {
-        a[4] = 3;
+        actor->state = 3;
         return;
     }
-    switch (a[6]) {
+    switch (actor->step) {
     case 0:
-        a[6]++;
-        a[0] = 2;
-        S16_AT(a, 0x56) = 0x400;
-        a[0xB] = 0;
-        S16_AT(a, 0x40) = 8;
-        f_StartActorSkeletalAnimationBlend(a, D_8014E4EC, 4, 4);
+        actor->step++;
+        actor->flags = 2;
+        actor->rotY = 0x400;
+        actor->renderKind = 0;
+        actor->timer = 8;
+        f_StartActorSkeletalAnimationBlend(actor, D_8014E4EC, 4, 4);
         break;
     case 1:
-        f_AdvanceActorSkeletalAnimation(a);
+        f_AdvanceActorSkeletalAnimation(actor);
         break;
     }
-    f_UpdateActorScaledOffsetModelTransforms(a);
-    f_TestAndQueueActorForRender(a);
+    f_UpdateActorScaledOffsetModelTransforms(actor);
+    f_TestAndQueueActorForRender(actor);
 }
 
 /* Initializes and updates the fixed-position Fishermen's Town quest actor variant 1, including its model,
  * orientation, and common collision/render processing. */
-void f_UpdateFishermensTownQuestActorVariant1(u8 *a) {
-    switch (a[5]) {
+void f_UpdateFishermensTownQuestActorVariant1(Actor *actor) {
+    switch (actor->subState) {
     case 0:
-        a[5]++;
-        a[0] = 2;
-        a[0xB] = 1;
-        S16_AT(a, 0x2E) = 0x3900;
-        S16_AT(a, 0x32) = -0xAE0;
-        S16_AT(a, 0x36) = 0x240;
-        S16_AT(a, 0x56) = 0x400;
-        f_StartActorSkeletalAnimationBlend(a, D_8014E4EC, 4, 4);
+        actor->subState++;
+        actor->flags = 2;
+        actor->renderKind = 1;
+        actor->x = 0x3900;
+        actor->y = -0xAE0;
+        actor->z = 0x240;
+        actor->rotY = 0x400;
+        f_StartActorSkeletalAnimationBlend(actor, D_8014E4EC, 4, 4);
         break;
     }
-    if (f_TestAndQueueActorForRender(a) != 0) {
-        f_AdvanceActorSkeletalAnimation(a);
-        f_UpdateActorScaledOffsetModelTransforms(a);
+    if (f_TestAndQueueActorForRender(actor) != 0) {
+        f_AdvanceActorSkeletalAnimation(actor);
+        f_UpdateActorScaledOffsetModelTransforms(actor);
     }
 }
 
@@ -12665,51 +12666,51 @@ s32 f_RunFishermensTownQuestTransition(u8 *a)
 }
 
 /* Spawns town quest reward-visual variant 6, whose completion path grants Bird Clothes item 0x0E. */
-s32 f_SpawnBirdClothesRewardVisualActor(s32 a) {
-    u8 *p = f_AllocateActor(a, 0, 3, 16);
+s32 f_SpawnBirdClothesRewardVisualActor(Actor *actor) {
+    Actor *p = f_AllocateActor(actor, 0, 3, 16);
 
     if (p == NULL) {
         return 0;
     }
-    p[0x3] = 6;
-    VOIDP_AT(p, 0x1C) = f_HandleTownQuestRewardVisualActor;
+    p->subtype = 6;
+    p->callback = f_HandleTownQuestRewardVisualActor;
     return 1;
 }
 
 /* Spawns town quest reward-visual variant 7, whose completion path grants Mermaid Scale item 0x23. */
-s32 f_SpawnMermaidScaleRewardVisualActor(s32 a) {
-    u8 *p = f_AllocateActor(a, 0, 3, 16);
+s32 f_SpawnMermaidScaleRewardVisualActor(Actor *actor) {
+    Actor *p = f_AllocateActor(actor, 0, 3, 16);
 
     if (p == NULL) {
         return 0;
     }
-    p[0x3] = 7;
-    VOIDP_AT(p, 0x1C) = f_HandleTownQuestRewardVisualActor;
+    p->subtype = 7;
+    p->callback = f_HandleTownQuestRewardVisualActor;
     return 1;
 }
 
 /* Starts the initial Stuck Fishhook interaction on contact class 3, runs its dialogue, starts event 0x42, and
  * advances g_StuckFishhookProgress from 1 to 2.\n\nEvent ownership atlas: starts 0x42 The Stuck Fishhook
  * Line. */
-s32 f_StartStuckFishhookRecoveryEvent(u8 *a) {
+s32 f_StartStuckFishhookRecoveryEvent(Actor *actor) {
     s32 one = 1;
 
-    switch (a[6]) {
+    switch (actor->step) {
     case 0:
-        if (a[0x2B] == 3) {
-            a[6] = one;
+        if (actor->hitAngle == 3) {
+            actor->step = one;
             f_BeginScriptedInteractionAudio(1, 1);
             D_800BF9B5 = one;
         }
         break;
     case 1:
-        a[6] = 2;
-        f_InitializeActorScript(a, D_8014E4EC, D_801494FC);
-        a[0x70] = 1;
+        actor->step = 2;
+        f_InitializeActorScript(actor, D_8014E4EC, D_801494FC);
+        actor->scriptStatus = 1;
         break;
     case 2:
-        f_RunActorScriptInterpreter(a);
-        if (a[0x70] == 0xFF) {
+        f_RunActorScriptInterpreter(actor);
+        if (actor->scriptStatus == 0xFF) {
             f_EndScriptedInteractionAudio();
             f_StartEvent(0x42);
             D_800BF9B5 = 2;
@@ -12722,22 +12723,22 @@ s32 f_StartStuckFishhookRecoveryEvent(u8 *a) {
 
 /* Runs the follow-up Stuck Fishhook dialogue after contact class 3 and returns one when the dialogue actor
  * has completed. */
-s32 f_RunStuckFishhookFollowupDialogue(u8 *p) {
-    switch (p[6]) {
+s32 f_RunStuckFishhookFollowupDialogue(Actor *actor) {
+    switch (actor->step) {
     case 0:
-        if (p[0x2B] == 3) {
-            p[6] = 1;
+        if (actor->hitAngle == 3) {
+            actor->step = 1;
             f_BeginScriptedInteractionAudio(1, 1);
         }
         break;
     case 1:
-        p[6] = 2;
-        f_InitializeActorScript(p, D_8014E4EC, D_80149564);
-        p[0x70] = 1;
+        actor->step = 2;
+        f_InitializeActorScript(actor, D_8014E4EC, D_80149564);
+        actor->scriptStatus = 1;
         break;
     case 2:
-        f_RunActorScriptInterpreter(p);
-        if (p[0x70] == 0xFF) {
+        f_RunActorScriptInterpreter(actor);
+        if (actor->scriptStatus == 0xFF) {
             f_EndScriptedInteractionAudio();
             return 1;
         }
@@ -12748,8 +12749,8 @@ s32 f_RunStuckFishhookFollowupDialogue(u8 *p) {
 
 /* Spawns Gold Fishhook pickup presentation subtype 1, stores it as the parent's linked reward actor, and
  * returns one. */
-s32 f_SpawnReturnedGoldFishhookPickup(s32 arg0) {
-    S32_AT(arg0, 0x14) = f_SpawnGoldFishhookPickup(arg0, 1);
+s32 f_SpawnReturnedGoldFishhookPickup(Actor *actor) {
+    AS_S32(actor->unk14) = f_SpawnGoldFishhookPickup(actor, 1);
     return 1;
 }
 
@@ -12763,31 +12764,31 @@ s32 f_RemoveGoldFishhookForQuest(void) {
 
 /* Loads and displays the Stuck Fishhook quest actor beyond area location 0x18, selecting its model state from
  * event completion, and unloads it when the player leaves that area range. */
-s32 f_UpdateStuckFishhookActorAreaVisibility(u8 *a, s32 r) {
-    switch (a[7]) {
+s32 f_UpdateStuckFishhookActorAreaVisibility(Actor *actor, s32 r) {
+    switch (actor->subStep) {
     case 0:
         if (g_TombaZone < 0x19) {
             r = 0;
             break;
         }
-        if (f_InitializeMultiPartActorModel(a, 0x12, g_FileTableEntry29, D_8014C02C) != 0) {
+        if (f_InitializeMultiPartActorModel(actor, 0x12, g_FileTableEntry29, D_8014C02C) != 0) {
             r = 1;
             break;
         }
-        a[7]++;
+        actor->subStep++;
         if (g_EventTheStuckFishhookLine == 0xFF) {
-            f_StartActorSkeletalAnimation(a, D_8014E4EC, 4);
+            f_StartActorSkeletalAnimation(actor, D_8014E4EC, 4);
         } else {
-            f_StartActorSkeletalAnimation(a, D_8014E4EC, 0xF);
+            f_StartActorSkeletalAnimation(actor, D_8014E4EC, 0xF);
         }
         r = 1;
         break;
     case 1:
         r = 1;
         if (g_TombaZone < 0x19) {
-            f_ReleaseActorModelParts(a, 1);
+            f_ReleaseActorModelParts(actor, 1);
             r = 0;
-            a[7]--;
+            actor->subStep--;
         }
         break;
     }
@@ -12797,51 +12798,51 @@ s32 f_UpdateStuckFishhookActorAreaVisibility(u8 *a, s32 r) {
 extern s8 D_800BF9DD_s8;
 /* Runs the quest dialogue, waits for global dialogue teardown, starts Net Bridge cutscene stage 1, resets
  * Mystery progress, and returns one after its final state. */
-s32 f_StartNetBridgeQuestCutsceneDialogue(u8 *a) {
-    switch (a[6]) {
+s32 f_StartNetBridgeQuestCutsceneDialogue(Actor *actor) {
+    switch (actor->step) {
     case 0:
-        a[6] = 1;
-        f_InitializeActorScript(a, D_8014E4EC, D_80149794);
-        a[0x70] = 1;
+        actor->step = 1;
+        f_InitializeActorScript(actor, D_8014E4EC, D_80149794);
+        actor->scriptStatus = 1;
         D_800BF9EB = 0;
         break;
     case 1:
-        f_RunActorScriptInterpreter(a);
-        if (a[0x70] == 0xFF) {
-            a[6]++;
+        f_RunActorScriptInterpreter(actor);
+        if (actor->scriptStatus == 0xFF) {
+            actor->step++;
         }
         break;
     case 2:
         if (D_800BF830_u16 == 0xFFFF) {
-            a[6] = 3;
+            actor->step = 3;
             D_800BF9DD_s8 = 1;
             f_EndScriptedInteractionAudio();
         }
         break;
     case 3:
-        a[6] = 0;
+        actor->step = 0;
         return 1;
     }
     return 0;
 }
 
 /* Runs a compact two-stage Fishermen's Town quest dialogue and returns one after the dialogue actor finishes. */
-s32 f_RunFishermensTownQuestDialogue(u8 *a) {
-    switch (a[6]) {
+s32 f_RunFishermensTownQuestDialogue(Actor *actor) {
+    switch (actor->step) {
     case 0:
-        a[6] = 1;
-        f_InitializeActorScript(a, D_8014E4EC, D_80149854);
-        a[0x70] = 1;
+        actor->step = 1;
+        f_InitializeActorScript(actor, D_8014E4EC, D_80149854);
+        actor->scriptStatus = 1;
         break;
     case 1:
-        f_RunActorScriptInterpreter(a);
-        if (a[0x70] == 0xFF) {
-            a[6]++;
+        f_RunActorScriptInterpreter(actor);
+        if (actor->scriptStatus == 0xFF) {
+            actor->step++;
             f_EndScriptedInteractionAudio();
         }
         break;
     case 2:
-        a[6] = 0;
+        actor->step = 0;
         return 1;
     }
     return 0;
@@ -12867,13 +12868,13 @@ static inline s32 LLerp(s32 t, s32 p, s32 q, s32 n)
     p += q;
     return p / n;
 }
-static inline void LAttach(u8 *a)
+static inline void LAttach(Actor *actor)
 {
     LSV sv;
     LV v;
-    u8 *o = *(u8 **)(a + 0x10);
+    u8 *o = actor->linked;
     u8 *m = PARTS(o)[o[8] - 1] + 0x18;
-    s32 t = S16_AT(a, 0x64);
+    s32 t = actor->unk64;
 
     if (t < 0) {
         t = 0;
@@ -12887,18 +12888,18 @@ static inline void LAttach(u8 *a)
     v.vx += *(s32 *)(m + 0x14);
     v.vy += *(s32 *)(m + 0x18);
     v.vz += *(s32 *)(m + 0x1C);
-    S16_AT(a, 0x2E) = v.vx;
-    S16_AT(a, 0x32) = v.vy;
-    S16_AT(a, 0x36) = v.vz;
-    if (S16_AT(a, 0x64) > 0) {
-        S16_AT(a, 0x64)--;
+    actor->x = v.vx;
+    actor->y = v.vy;
+    actor->z = v.vz;
+    if (actor->unk64 > 0) {
+        actor->unk64--;
     }
-    S16_AT(a, 0x60) = 0;
-    if (S16_AT(a, 0x62) <= 0x100) {
-        S16_AT(a, 0x62) += 0xC;
+    actor->unk60 = 0;
+    if (actor->unk62 <= 0x100) {
+        actor->unk62 += 0xC;
     }
-    S16_AT(a, 0x62) += rcos(S16_AT(a, 0x42)) >> 8;
-    S16_AT(a, 0x42) += 0x199;
+    actor->unk62 += rcos(actor->timer2) >> 8;
+    actor->timer2 += 0x199;
 }
 static inline s16 *LPick(u8 v, s8 k)
 {
@@ -12919,63 +12920,63 @@ static inline s16 *LPick(u8 v, s8 k)
 /* Lifecycle callback for the child emitted from the final model part of the segmented town actor. It
  * initially follows that part, then launches under its own motion and emits variant-specific effects. The
  * child's canonical object identity remains unresolved. */
-void f_HandleLaunchedTownActorChild(u8 *a) {
-    u8 *o = *(u8 **)(a + 0x10);
+void f_HandleLaunchedTownActorChild(Actor *actor) {
+    u8 *o = actor->linked;
     s16 *p;
     s32 c, k;
 
-    switch (a[4]) {
+    switch (actor->state) {
     case 0:
-        a[0xB] = 0x20;
-        *(void **)(a + 0x18) = f_DrawLaunchedTownActorChildEffect;
-        a[0] = 2;
-        S16_AT(a, 0x80) = 0x64;
-        S16_AT(a, 0x82) = 0xC8;
-        S16_AT(a, 0x84) = 0x50;
-        a[4] = 1;
-        S16_AT(a, 0x86) = 0xA0;
-        S16_AT(a, 0x40) = 0;
+        actor->renderKind = 0x20;
+        VOIDP_AT(actor, 0x18) = f_DrawLaunchedTownActorChildEffect;
+        actor->flags = 2;
+        actor->radius = 0x64;
+        actor->width = 0xC8;
+        actor->heightOffset = 0x50;
+        actor->state = 1;
+        actor->height = 0xA0;
+        actor->timer = 0;
         c = o[3];
         k = o[0x46];
-        a[3] = c;
+        actor->subtype = c;
         p = LPick(c, k);
-        S16_AT(a, 0x88) = p[0];
-        S16_AT(a, 0x8C) = p[1];
-        S16_AT(a, 0x62) = 0;
-        S16_AT(a, 0x64) = 0x14;
-        S16_AT(a, 0x42) = 0;
+        actor->unk88 = p[0];
+        actor->unk8C = p[1];
+        actor->unk62 = 0;
+        actor->unk64 = 0x14;
+        actor->timer2 = 0;
         break;
     case 1:
-        S16_AT(a, 0x54) = 0;
-        S16_AT(a, 0x56) = -*(u16 *)&g_CameraYaw;
-        S16_AT(a, 0x58) = 0;
-        switch (a[5]) {
+        S16_AT(actor, 0x54) = 0;
+        actor->rotY = -*(u16 *)&g_CameraYaw;
+        actor->rotZ = 0;
+        switch (actor->subState) {
         case 0:
             if (o[0x2B] != 0) {
-                a[5] = 1;
+                actor->subState = 1;
             }
-            LAttach(a);
+            LAttach(actor);
             break;
         case 1:
-            LAttach(a);
+            LAttach(actor);
             if (o[0x2B] >= 2) {
-                a[5]++;
-                S16_AT(a, 0x48) = U16_AT(a, 0x2E);
-                S16_AT(a, 0x4A) = U16_AT(a, 0x32);
-                S16_AT(a, 0x4C) = U16_AT(a, 0x36);
+                actor->subState++;
+                actor->velX = AS_U16(actor->x);
+                actor->velY = AS_U16(actor->y);
+                actor->velZ = AS_U16(actor->z);
             }
             break;
         case 2:
             {
-                s16 ang = S16_AT(a, 0x40);
+                s16 ang = actor->timer;
                 s32 t, u, x, y, z, s, d, base;
                 s16 w, e; s32 c, dd;
 
-                S16_AT(a, 0x62) += rcos(S16_AT(a, 0x42)) >> 8;
-                S16_AT(a, 0x42) += 0x199;
-                t = S16_AT(a, 0x40) >> 8;
+                actor->unk62 += rcos(actor->timer2) >> 8;
+                actor->timer2 += 0x199;
+                t = actor->timer >> 8;
                 u = t + 2;
-                base = S16_AT(a, 0x4A);
+                base = actor->velY;
                 if (u < 0) {
                     u = 0;
                 }
@@ -12991,8 +12992,8 @@ void f_HandleLaunchedTownActorChild(u8 *a) {
                 } else {
                     u = 0x10000;
                 }
-                x = (((S16_AT(a, 0x88) - S16_AT(a, 0x48)) * u) >> 16) + S16_AT(a, 0x48);
-                z = (((S16_AT(a, 0x8C) - S16_AT(a, 0x4C)) * u) >> 16) + S16_AT(a, 0x4C);
+                x = (((actor->unk88 - actor->velX) * u) >> 16) + actor->velX;
+                z = (((actor->unk8C - actor->velZ) * u) >> 16) + actor->velZ;
                 if (t < 0x20) {
                     do {
                         s = 0;
@@ -13011,104 +13012,104 @@ void f_HandleLaunchedTownActorChild(u8 *a) {
                     d = (s16)c;
                 } while (0);
                 dd = c <= 0x300;
-                S16_AT(a, 0x60) = s;
-                S16_AT(a, 0x2E) = x;
-                S16_AT(a, 0x32) = y;
-                S16_AT(a, 0x36) = z;
+                actor->unk60 = s;
+                actor->x = x;
+                actor->y = y;
+                actor->z = z;
                 if (!dd) {
                     d = 0x300;
                 }
                 ang += d;
                 if (ang >= 0x6400) {
-                    f_SpawnTransientEffectAtFixedPosition(0x107, a + 0x2C, -0x3C);
-                    a[4] = 3;
-                } else if (ang > 0x2000 && !f_ResolveLaunchedTownChildActorContact(a) && f_TestActorCylinderOverlap(g_Tomba, a)) {
+                    f_SpawnTransientEffectAtFixedPosition(0x107, POS(actor), -0x3C);
+                    actor->state = 3;
+                } else if (ang > 0x2000 && !f_ResolveLaunchedTownChildActorContact(actor) && f_TestActorCylinderOverlap(g_Tomba, actor)) {
                     LPos pos;
-                    a[4] = 3;
-                    pos.x = U16_AT(a, 0x2E);
-                    pos.y = U16_AT(a, 0x32);
-                    pos.z = U16_AT(a, 0x36);
+                    actor->state = 3;
+                    pos.x = AS_U16(actor->x);
+                    pos.y = AS_U16(actor->y);
+                    pos.z = AS_U16(actor->z);
                     f_SpawnTransientEffectAtFixedPosition(0x103, &pos, -4);
                 } else {
-                    S16_AT(a, 0x40) = ang;
+                    actor->timer = ang;
                 }
             }
             break;
         }
-        if (a[3] != 1 || g_Tomba_zone < 4) {
-            a[1] = 1;
-            f_QueueClass2Or9ActorForRender(a);
+        if (actor->subtype != 1 || g_Tomba_zone < 4) {
+            actor->active = 1;
+            f_QueueClass2Or9ActorForRender(actor);
         }
         break;
     case 2:
         {
             LPos pos;
-            pos.x = U16_AT(a, 0x2E);
-            pos.y = U16_AT(a, 0x32);
-            pos.z = U16_AT(a, 0x36);
+            pos.x = AS_U16(actor->x);
+            pos.y = AS_U16(actor->y);
+            pos.z = AS_U16(actor->z);
             f_SpawnTransientEffectAtFixedPosition(0x103, &pos, -4);
         }
     case 3:
-        f_DestroyActor(a);
+        f_DestroyActor(actor);
         break;
     }
 }
 
 /* Updates a Small Fish while attached to a linked animated object. It follows the object's transform and
  * oscillates a local offset; returns nonzero while attachment motion is active. */
-s32 f_UpdateSmallFishAttachmentMotion(u8 *a)
+s32 f_UpdateSmallFishAttachmentMotion(Actor *actor)
 {
     u8 *o;
 
-    switch (a[6]) {
+    switch (actor->step) {
     case 0:
-        o = PTR_AT(a, 0x10);
+        o = actor->linked;
         if (o[0x5F] == 0) {
             return 0;
         }
         if (S16_AT(o, 0x62) == 0) {
             return 0;
         }
-        S16_AT(a, 0x92) = 0x2000;
-        a[6] = 1;
-        S16_AT(a, 0x42) = 0;
-        S16_AT(a, 0x96) = -0x800;
-        f_TransformPointByModelPart(S32_AT(o, 0xC0), a + 0x64, g_ScratchVectorA);
-        S16_AT(a, 0x2E) = g_ScratchVectorA[0];
-        S16_AT(a, 0x32) = g_ScratchVectorA[1];
-        S16_AT(a, 0x36) = g_ScratchVectorA[2];
-        S32_AT(a, 0x30) += S16_AT(a, 0x6C) << 8;
+        actor->unk92 = 0x2000;
+        actor->step = 1;
+        actor->timer2 = 0;
+        actor->unk96 = -0x800;
+        f_TransformPointByModelPart(S32_AT(o, 0xC0), (u8 *)&actor->unk64, g_ScratchVectorA);
+        actor->x = g_ScratchVectorA[0];
+        actor->y = g_ScratchVectorA[1];
+        actor->z = g_ScratchVectorA[2];
+        POS_Y(actor) += actor->unk6C << 8;
         return 1;
     case 1:
-        if (PTR_AT(a, 0x10)[0x5F] != 0) {
-            S16_AT(a, 0x6C) += U16_AT(a, 0x92);
-            S16_AT(a, 0x92) += U16_AT(a, 0x96);
-            if (S16_AT(a, 0x92) < -0x2000) {
-                S16_AT(a, 0x92) = 0x2000;
-                S16_AT(a, 0x96) = -0x800;
+        if (actor->linked->contactSide != 0) {
+            actor->unk6C += actor->unk92;
+            actor->unk92 += actor->unk96;
+            if (actor->unk92 < -0x2000) {
+                actor->unk92 = 0x2000;
+                actor->unk96 = -0x800;
             }
-            f_TransformPointByModelPart(S32_AT(PTR_AT(a, 0x10), 0xC0), a + 0x64, g_ScratchVectorA);
-            S16_AT(a, 0x2E) = g_ScratchVectorA[0];
-            S16_AT(a, 0x32) = g_ScratchVectorA[1];
-            S16_AT(a, 0x36) = g_ScratchVectorA[2];
-            S32_AT(a, 0x30) += S16_AT(a, 0x6C) << 8;
+            f_TransformPointByModelPart(AS_S32(actor->linked->parts[0]), (u8 *)&actor->unk64, g_ScratchVectorA);
+            actor->x = g_ScratchVectorA[0];
+            actor->y = g_ScratchVectorA[1];
+            actor->z = g_ScratchVectorA[2];
+            POS_Y(actor) += actor->unk6C << 8;
         } else {
-            a[6] = 2;
+            actor->step = 2;
         }
         return 1;
     case 2:
-        S16_AT(a, 0x6C) += U16_AT(a, 0x92);
-        S16_AT(a, 0x92) += U16_AT(a, 0x96);
-        if (S16_AT(a, 0x92) >= -0x2000) {
-            f_TransformPointByModelPart(S32_AT(PTR_AT(a, 0x10), 0xC0), a + 0x64, g_ScratchVectorA);
-            S16_AT(a, 0x2E) = g_ScratchVectorA[0];
-            S16_AT(a, 0x32) = g_ScratchVectorA[1];
-            S16_AT(a, 0x36) = g_ScratchVectorA[2];
-            S32_AT(a, 0x30) += S16_AT(a, 0x6C) << 8;
+        actor->unk6C += actor->unk92;
+        actor->unk92 += actor->unk96;
+        if (actor->unk92 >= -0x2000) {
+            f_TransformPointByModelPart(AS_S32(actor->linked->parts[0]), (u8 *)&actor->unk64, g_ScratchVectorA);
+            actor->x = g_ScratchVectorA[0];
+            actor->y = g_ScratchVectorA[1];
+            actor->z = g_ScratchVectorA[2];
+            POS_Y(actor) += actor->unk6C << 8;
             return 1;
         }
-        a[6] = 0;
-        S16_AT(a, 0x6C) = 0;
+        actor->step = 0;
+        actor->unk6C = 0;
         break;
     }
     return 0;
@@ -13158,150 +13159,150 @@ void f_AnimateSmallFishSuspendedMotion(u8 *a) {
 
 /* Animates a released Small Fish through alternating launch arcs, gravity, collision, impact sound, and
  * rotation. */
-void f_AnimateReleasedSmallFishBounce(u8 *a)
+void f_AnimateReleasedSmallFishBounce(Actor *actor)
 {
     s32 one;
 
-    if (f_TestAndQueueActorForRender(a) == 0) {
+    if (f_TestAndQueueActorForRender(actor) == 0) {
         return;
     }
     one = 1;
-    switch (a[5]) {
+    switch (actor->subState) {
     case 0:
-        a[5] = one;
-        f_StartActorTimedFrameSequence(a, D_8014C808, 4);
-        a[0] = one;
-        S16_AT(a, 0x54) = 0;
-        S16_AT(a, 0x56) = 0;
-        S16_AT(a, 0x58) = 0;
+        actor->subState = one;
+        f_StartActorTimedFrameSequence(actor, D_8014C808, 4);
+        actor->flags = one;
+        actor->rotX = 0;
+        actor->rotY = 0;
+        actor->rotZ = 0;
         break;
     case 1:
-        a[5] = 2;
+        actor->subState = 2;
         if (rand() % 3 == 0) {
-            S16_AT(a, 0x4A) = -0x1400;
-            S16_AT(a, 0x50) = 0x180;
+            actor->velY = -0x1400;
+            actor->unk50 = 0x180;
         } else {
-            S16_AT(a, 0x4A) = -0xC00;
-            S16_AT(a, 0x50) = 0x200;
+            actor->velY = -0xC00;
+            actor->unk50 = 0x200;
         }
     case 2:
-        S32_AT(a, 0x30) += S16_AT(a, 0x4A) << 8;
-        S16_AT(a, 0x4A) += U16_AT(a, 0x50);
-        if (S16_AT(a, 0x4A) > 0) {
-            a[5]++;
+        POS_Y(actor) += actor->velY << 8;
+        actor->velY += actor->unk50;
+        if (actor->velY > 0) {
+            actor->subState++;
         }
         break;
     case 3:
-        S32_AT(a, 0x30) += S16_AT(a, 0x4A) << 8;
-        S16_AT(a, 0x4A) += U16_AT(a, 0x50);
-        f_ResolveActorAreaPlanePosition(a);
-        if (f_ProbeActorTerrainAlongFacing(a, 0, (s16)(U16_AT(a, 0x86) - U16_AT(a, 0x84))) != 0) {
+        POS_Y(actor) += actor->velY << 8;
+        actor->velY += actor->unk50;
+        f_ResolveActorAreaPlanePosition(actor);
+        if (f_ProbeActorTerrainAlongFacing(actor, 0, (s16)(actor->height - actor->heightOffset)) != 0) {
             f_PlaySoundEffect(0x8F, 0, 0);
-            f_SpawnTransientEffectAtFixedPosition(8, a + 0x2C, -0xA);
-            a[5] = one;
-            S16_AT(a, 0x56) += 0x800;
+            f_SpawnTransientEffectAtFixedPosition(8, POS(actor), -0xA);
+            actor->subState = one;
+            actor->rotY += 0x800;
         }
         break;
     }
-    f_AdvanceActorTimedFrameSequence(a);
+    f_AdvanceActorTimedFrameSequence(actor);
 }
 
 extern u8 D_800BF9CC;
 /* Keeps a Small Fish attached to an aquatic plant until that plant's persistent destroyed bit is set, then
  * transitions the fish to its released bounce behavior. */
-void f_UpdateAquaticPlantSmallFish(u8 *a)
+void f_UpdateAquaticPlantSmallFish(Actor *actor)
 {
     u8 *o;
 
-    switch (a[0x5E]) {
+    switch (actor->behaviour) {
     case 0:
-        o = PTR_AT(a, 0x10);
+        o = actor->linked;
         if ((D_800BF9CC >> o[3]) & 1) {
-            S16_AT(a, 0x2E) = S16_AT(o, 0x2E);
-            S16_AT(a, 0x32) = S16_AT(o, 0x32);
-            S16_AT(a, 0x36) = S16_AT(o, 0x36);
-            a[0x5E] = 1;
-            a[5] = 0;
-            a[6] = 0;
-            a[0] = 1;
+            actor->x = S16_AT(o, 0x2E);
+            actor->y = S16_AT(o, 0x32);
+            actor->z = S16_AT(o, 0x36);
+            actor->behaviour = 1;
+            actor->subState = 0;
+            actor->step = 0;
+            actor->flags = 1;
             break;
         }
-        a[1] = o[1];
-        if (a[1] == 0) {
+        actor->active = o[1];
+        if (actor->active == 0) {
             break;
         }
-        f_QueueClass2Or9ActorForRender(a);
-        if (f_UpdateSmallFishAttachmentMotion(a) != 0) {
+        f_QueueClass2Or9ActorForRender(actor);
+        if (f_UpdateSmallFishAttachmentMotion(actor) != 0) {
             break;
         }
-        S16_AT(a, 0x66) = -(S16_AT(PTR_AT(a, 0x10), 0x84) / 2);
-        f_AnimateSmallFishSuspendedMotion(a);
-        f_TransformPointByModelPart(S32_AT(PTR_AT(a, 0x10), 0xC0), a + 0x64, g_ScratchVectorA);
-        S16_AT(a, 0x2E) = g_ScratchVectorA[0];
-        S16_AT(a, 0x32) = g_ScratchVectorA[1];
-        S16_AT(a, 0x36) = g_ScratchVectorA[2];
-        S32_AT(a, 0x30) += S16_AT(a, 0x6C) << 8;
+        actor->unk66 = -(actor->linked->heightOffset / 2);
+        f_AnimateSmallFishSuspendedMotion(actor);
+        f_TransformPointByModelPart(AS_S32(actor->linked->parts[0]), (u8 *)&actor->unk64, g_ScratchVectorA);
+        actor->x = g_ScratchVectorA[0];
+        actor->y = g_ScratchVectorA[1];
+        actor->z = g_ScratchVectorA[2];
+        POS_Y(actor) += actor->unk6C << 8;
         break;
     case 1:
-        f_AnimateReleasedSmallFishBounce(a);
+        f_AnimateReleasedSmallFishBounce(actor);
         break;
     }
 }
 
 /* Applies the repeating lateral, vertical, and rotational idle motion used by Small Fish attached around the
  * intact net bridge. */
-void f_AnimateNetBridgeFishIdle(u8 *a)
+void f_AnimateNetBridgeFishIdle(Actor *actor)
 {
-    switch (a[6]) {
+    switch (actor->step) {
     case 0:
-        S16_AT(a, 0x48) = 0x1000;
-        S16_AT(a, 0x4E) = -0x200;
-        a[6]++;
-        if (U16_AT(a, 0x60) & 1) {
+        actor->velX = 0x1000;
+        actor->unk4E = -0x200;
+        actor->step++;
+        if (actor->unk60 & 1) {
             s32 v = 0x400;
-            S16_AT(a, 0x44) = v;
+            actor->speed = v;
         } else {
-            S16_AT(a, 0x44) = 0xC00;
+            actor->speed = 0xC00;
         }
-        S16_AT(a, 0x52) = -0x40;
+        actor->unk52 = -0x40;
     case 1:
-        S32_AT(a, 0x2C) += S16_AT(a, 0x44) << 8;
-        S16_AT(a, 0x44) += U16_AT(a, 0x52);
-        if (S16_AT(a, 0x44) == 0) {
-            S16_AT(a, 0x44) = -0xC00;
-            S16_AT(a, 0x52) = 0x40;
-            a[6]++;
+        POS_X(actor) += actor->speed << 8;
+        actor->speed += actor->unk52;
+        if (actor->speed == 0) {
+            actor->speed = -0xC00;
+            actor->unk52 = 0x40;
+            actor->step++;
         }
         break;
     case 2:
-        S32_AT(a, 0x2C) += S16_AT(a, 0x48) << 8;
-        S16_AT(a, 0x48) += U16_AT(a, 0x4E);
-        S16_AT(a, 0x56) += 0x80;
-        if (S16_AT(a, 0x56) == 0x800) {
-            S16_AT(a, 0x40) = 0x5A;
-            S16_AT(a, 0x48) = -0x1000;
-            S16_AT(a, 0x4E) = 0x200;
-            a[6]++;
+        POS_X(actor) += actor->velX << 8;
+        actor->velX += actor->unk4E;
+        actor->rotY += 0x80;
+        if (actor->rotY == 0x800) {
+            actor->timer = 0x5A;
+            actor->velX = -0x1000;
+            actor->unk4E = 0x200;
+            actor->step++;
         }
         break;
     case 3:
-        S32_AT(a, 0x2C) += S16_AT(a, 0x44) << 8;
-        S16_AT(a, 0x44) += U16_AT(a, 0x52);
-        if (S16_AT(a, 0x44) == 0) {
-            S16_AT(a, 0x44) = 0xC00;
-            S16_AT(a, 0x52) = -0x40;
-            a[6]++;
+        POS_X(actor) += actor->speed << 8;
+        actor->speed += actor->unk52;
+        if (actor->speed == 0) {
+            actor->speed = 0xC00;
+            actor->unk52 = -0x40;
+            actor->step++;
         }
         break;
     case 4:
-        S32_AT(a, 0x2C) += S16_AT(a, 0x48) << 8;
-        S16_AT(a, 0x48) += U16_AT(a, 0x4E);
-        S16_AT(a, 0x56) -= 0x80;
-        if (S16_AT(a, 0x56) == 0) {
-            a[6] = 1;
-            S16_AT(a, 0x40) = 0x5A;
-            S16_AT(a, 0x48) = 0x1000;
-            S16_AT(a, 0x4E) = -0x200;
+        POS_X(actor) += actor->velX << 8;
+        actor->velX += actor->unk4E;
+        actor->rotY -= 0x80;
+        if (actor->rotY == 0) {
+            actor->step = 1;
+            actor->timer = 0x5A;
+            actor->velX = 0x1000;
+            actor->unk4E = -0x200;
         }
         break;
     }
@@ -13314,7 +13315,7 @@ extern SmallFishSpot D_801498B0[];
 extern u8 g_ViewMatrix[];
 /* Positions a bridge Small Fish from either its linked bridge record or a fixed placement table. Before
  * cutscene stage 0x0E it runs idle motion; at stage 0x0E it releases the fish. */
-void f_UpdateNetBridgeFishBeforeCollapse(u8 *a, s32 fixed)
+void f_UpdateNetBridgeFishBeforeCollapse(Actor *actor, s32 fixed)
 {
     u8 *o;
     SmallFishSpot *p;
@@ -13322,46 +13323,46 @@ void f_UpdateNetBridgeFishBeforeCollapse(u8 *a, s32 fixed)
     SmallFishSpot *t;
     s32 st;
 
-    o = PTR_AT(a, 0x10);
-    st = a[5];
+    o = actor->linked;
+    st = actor->subState;
     switch (st) {
     case 0:
-        a[5]++;
+        actor->subState++;
         if (fixed == 0) {
-            S16_AT(a, 0x2E) = U16_AT(o, 0x2C) - 0x14;
-            S16_AT(a, 0x32) = U16_AT(o, 0x30) - 0xC8;
-            S16_AT(a, 0x36) = U16_AT(o, 0x34);
+            actor->x = U16_AT(o, 0x2C) - 0x14;
+            actor->y = U16_AT(o, 0x30) - 0xC8;
+            actor->z = U16_AT(o, 0x34);
         } else {
             t = D_801498B0;
-            k = S16_AT(a, 0x60) - 2;
+            k = actor->unk60 - 2;
             p = &t[k];
-            S16_AT(a, 0x2E) = p->x;
-            S16_AT(a, 0x32) = p->y;
-            S16_AT(a, 0x36) = p->z;
+            actor->x = p->x;
+            actor->y = p->y;
+            actor->z = p->z;
         }
-        a[0xB] = 0x13;
-        S16_AT(a, 0x54) = 0x100;
-        f_StartActorTimedFrameSequence(a, D_8014C808, 3);
+        actor->renderKind = 0x13;
+        actor->rotX = 0x100;
+        f_StartActorTimedFrameSequence(actor, D_8014C808, 3);
         break;
     case 1:
-        if (f_TestAndQueueActorForRender(a) != 0) {
-            f_SetIdentityMatrix(a + 0x98);
-            RotMatrix(a + 0x54, a + 0x98);
-            MulMatrix2(g_ViewMatrix, a + 0x98);
-            f_AdvanceActorTimedFrameSequence(a);
+        if (f_TestAndQueueActorForRender(actor) != 0) {
+            f_SetIdentityMatrix((u8 *)actor->matrix);
+            RotMatrix((u8 *)&actor->rotX, (u8 *)actor->matrix);
+            MulMatrix2(g_ViewMatrix, (u8 *)actor->matrix);
+            f_AdvanceActorTimedFrameSequence(actor);
         }
         if (D_800BF9DD == 0xE) {
             if ((rand() & 0x3F) == 0) {
-                f_SpawnTransientEffectAtFixedPosition(0x107, a + 0x2C, -0xA);
+                f_SpawnTransientEffectAtFixedPosition(0x107, POS(actor), -0xA);
             }
-            S16_AT(a, 0x2E) = U16_AT(o, 0x2C) + ((rand() & 3) - 1) * 0x28;
-            S16_AT(a, 0x32) = U16_AT(o, 0x30);
-            S16_AT(a, 0x36) = U16_AT(o, 0x34);
-            a[0x5E] = st;
-            a[5] = 0;
-            a[6] = 0;
+            actor->x = U16_AT(o, 0x2C) + ((rand() & 3) - 1) * 0x28;
+            actor->y = U16_AT(o, 0x30);
+            actor->z = U16_AT(o, 0x34);
+            actor->behaviour = st;
+            actor->subState = 0;
+            actor->step = 0;
         } else if (D_800BF9DD < 0xE) {
-            f_AnimateNetBridgeFishIdle(a);
+            f_AnimateNetBridgeFishIdle(actor);
         }
         break;
     }
@@ -13373,7 +13374,7 @@ typedef struct {
 extern SmallFishBridgeOffsets D_80109B44;
 /* Updates bridge Small Fish after the collapse begins. Fish follow the moving bridge before stage 0x0F, then
  * enter repeated collision-driven jump arcs. */
-void f_UpdateNetBridgeFishAfterCollapse(u8 *a)
+void f_UpdateNetBridgeFishAfterCollapse(Actor *actor)
 {
     SmallFishBridgeOffsets tbl = D_80109B44;
     SmallFishBridgeOffsets *t;
@@ -13381,75 +13382,75 @@ void f_UpdateNetBridgeFishAfterCollapse(u8 *a)
     s32 k;
     s32 n;
 
-    if (PTR_AT(a, 0x14)[1] == 0) {
+    if (actor->unk14[1] == 0) {
         return;
     }
     t = &tbl;
-    o = PTR_AT(a, 0x10);
-    switch (a[5]) {
+    o = actor->linked;
+    switch (actor->subState) {
     case 0:
-        a[5] = 1;
-        a[0] = 1;
-        a[0xB] = 0x10;
-        S16_AT(a, 0x5A) = 0;
-        a[0x47] = 0;
-        a[0x46] = a[0x60] & 3;
-        f_SpawnTransientEffectAtFixedPosition(0x107, a + 0x2C, -0xA);
-        S16_AT(a, 0x2E) = U16_AT(o, 0x2C) + t->v[S16_AT(a, 0x60)];
-        S16_AT(a, 0x32) = U16_AT(o, 0x30) - 0x20;
-        S16_AT(a, 0x36) = U16_AT(o, 0x34);
-        f_StartActorTimedFrameSequence(a, D_8014C808, 4);
+        actor->subState = 1;
+        actor->flags = 1;
+        actor->renderKind = 0x10;
+        actor->unk5A = 0;
+        actor->unk47 = 0;
+        actor->animation = U8_AT(actor, 0x60) & 3;
+        f_SpawnTransientEffectAtFixedPosition(0x107, POS(actor), -0xA);
+        actor->x = U16_AT(o, 0x2C) + t->v[actor->unk60];
+        actor->y = U16_AT(o, 0x30) - 0x20;
+        actor->z = U16_AT(o, 0x34);
+        f_StartActorTimedFrameSequence(actor, D_8014C808, 4);
     case 1:
         if (D_800BF9DD >= 0xF) {
-            a[5]++;
+            actor->subState++;
             break;
         }
-        if (S16_AT(a, 0x32) >= S32_AT(o, 0x30)) {
+        if (actor->y >= S32_AT(o, 0x30)) {
             if ((rand() & 0xF) == 0) {
-                f_SpawnTransientEffectAtFixedPosition(8, a + 0x2C, -0x50);
+                f_SpawnTransientEffectAtFixedPosition(8, POS(actor), -0x50);
             }
-            S16_AT(a, 0x2E) = U16_AT(o, 0x2C) + tbl.v[S16_AT(a, 0x60)];
-            S16_AT(a, 0x32) = U16_AT(o, 0x30) - 0x20;
-            S16_AT(a, 0x36) = U16_AT(o, 0x34);
+            actor->x = U16_AT(o, 0x2C) + tbl.v[actor->unk60];
+            actor->y = U16_AT(o, 0x30) - 0x20;
+            actor->z = U16_AT(o, 0x34);
         }
-        f_AdvanceActorTimedFrameSequence(a);
-        f_TestAndQueueActorForRender(a);
+        f_AdvanceActorTimedFrameSequence(actor);
+        f_TestAndQueueActorForRender(actor);
         break;
     case 2:
         n = 3;
-        k = a[0x46] & n;
-        a[5] = n;
+        k = actor->animation & n;
+        actor->subState = n;
         if (k == 0 || k == 2) {
-            S16_AT(a, 0x4A) = -0x1800;
-            S16_AT(a, 0x4C) = 0;
-            S16_AT(a, 0x50) = 0x180;
+            actor->velY = -0x1800;
+            actor->velZ = 0;
+            actor->unk50 = 0x180;
         } else {
             if (k == 1) {
-                S16_AT(a, 0x4C) = 0x400;
+                actor->velZ = 0x400;
             } else {
-                S16_AT(a, 0x4C) = -0x400;
+                actor->velZ = -0x400;
             }
-            S16_AT(a, 0x4A) = -0x1000;
-            S16_AT(a, 0x50) = 0x200;
+            actor->velY = -0x1000;
+            actor->unk50 = 0x200;
         }
     case 3:
-        if (f_TestAndQueueActorForRender(a) == 0) {
+        if (f_TestAndQueueActorForRender(actor) == 0) {
             break;
         }
-        S32_AT(a, 0x34) += S16_AT(a, 0x4C) << 8;
-        if (S16_AT(a, 0x36) < S32_AT(o, 0x34) - 0x40) {
-            S16_AT(a, 0x36) = U16_AT(o, 0x34) - 0x40;
-        } else if (S32_AT(o, 0x34) + 0x40 < S16_AT(a, 0x36)) {
-            S16_AT(a, 0x36) = U16_AT(o, 0x34) + 0x40;
+        POS_Z(actor) += actor->velZ << 8;
+        if (actor->z < S32_AT(o, 0x34) - 0x40) {
+            actor->z = U16_AT(o, 0x34) - 0x40;
+        } else if (S32_AT(o, 0x34) + 0x40 < actor->z) {
+            actor->z = U16_AT(o, 0x34) + 0x40;
         }
-        S32_AT(a, 0x30) += S16_AT(a, 0x4A) << 8;
-        S16_AT(a, 0x4A) += U16_AT(a, 0x50);
-        f_AdvanceActorTimedFrameSequence(a);
-        if (a[0x29] != 0) {
-            a[5] = 2;
-            a[0x47] = 1 - a[0x47];
-            a[0x46]++;
-            S16_AT(a, 0x32) -= 8;
+        POS_Y(actor) += actor->velY << 8;
+        actor->velY += actor->unk50;
+        f_AdvanceActorTimedFrameSequence(actor);
+        if (actor->onGround != 0) {
+            actor->subState = 2;
+            actor->unk47 = 1 - actor->unk47;
+            actor->animation++;
+            actor->y -= 8;
             f_PlaySoundEffect(0x8F, 0, 0);
         }
         break;
@@ -13462,81 +13463,81 @@ typedef struct {
 extern SmallFishDropCounts D_80109B50;
 /* Runs the multi-bounce drop sequence for fixed bridge Small Fish placements and advances them to their
  * post-collapse behavior. */
-void f_AnimateNetBridgeFishDropSequence(u8 *a)
+void f_AnimateNetBridgeFishDropSequence(Actor *actor)
 {
     SmallFishDropCounts tbl = D_80109B50;
-    u8 *o = PTR_AT(a, 0x10);
+    u8 *o = actor->linked;
     u16 n;
 
-    switch (a[5]) {
+    switch (actor->subState) {
     case 0:
-        if (S16_AT(a, 0x32) >= S32_AT(o, 0x30)) {
-            n = tbl.v[S16_AT(a, 0x60) - 2];
-            a[5]++;
-            S16_AT(a, 0x5A) = 0;
-            a[0] = 1;
-            a[0xB] = 0x10;
-            a[0x47] = 0;
-            a[0x46] = a[0x60] & 1;
-            S16_AT(a, 0x40) = n;
-            f_StartActorTimedFrameSequence(a, D_8014C808, 4);
+        if (actor->y >= S32_AT(o, 0x30)) {
+            n = tbl.v[actor->unk60 - 2];
+            actor->subState++;
+            actor->unk5A = 0;
+            actor->flags = 1;
+            actor->renderKind = 0x10;
+            actor->unk47 = 0;
+            actor->animation = U8_AT(actor, 0x60) & 1;
+            actor->timer = n;
+            f_StartActorTimedFrameSequence(actor, D_8014C808, 4);
         }
         break;
     case 1:
     case 5:
-        S16_AT(a, 0x4A) = -0x1800;
-        S16_AT(a, 0x50) = 0x400;
-        a[5]++;
+        actor->velY = -0x1800;
+        actor->unk50 = 0x400;
+        actor->subState++;
         break;
     case 2:
     case 4:
     case 6:
-        S32_AT(a, 0x30) += S16_AT(a, 0x4A) << 8;
-        S16_AT(a, 0x4A) += U16_AT(a, 0x50);
-        if (a[0x46] != 0) {
-            S32_AT(a, 0x2C) += 0x80000;
+        POS_Y(actor) += actor->velY << 8;
+        actor->velY += actor->unk50;
+        if (actor->animation != 0) {
+            POS_X(actor) += 0x80000;
         } else {
-            S32_AT(a, 0x2C) -= 0x80000;
+            POS_X(actor) -= 0x80000;
         }
-        if (S16_AT(a, 0x32) >= S32_AT(o, 0x30)) {
-            S32_AT(a, 0x30) = S32_AT(o, 0x30) << 16;
-            S16_AT(a, 0x40)--;
-            if (S16_AT(a, 0x40) == 0) {
-                S16_AT(a, 0x40) = 1;
-                a[5]++;
+        if (actor->y >= S32_AT(o, 0x30)) {
+            POS_Y(actor) = S32_AT(o, 0x30) << 16;
+            actor->timer--;
+            if (actor->timer == 0) {
+                actor->timer = 1;
+                actor->subState++;
             } else {
-                a[5]--;
+                actor->subState--;
             }
-            a[0x47] = 1 - a[0x47];
+            actor->unk47 = 1 - actor->unk47;
             f_PlaySoundEffect(0x8F, 0, 0);
         }
         break;
     case 3:
     case 7:
-        S16_AT(a, 0x4A) = -0x2000;
-        S16_AT(a, 0x50) = 0x200;
-        a[0] = 2;
-        a[5]++;
+        actor->velY = -0x2000;
+        actor->unk50 = 0x200;
+        actor->flags = 2;
+        actor->subState++;
         break;
     case 8:
-        if (a[0x46] != 0) {
-            S32_AT(a, 0x2C) += 0x80000;
+        if (actor->animation != 0) {
+            POS_X(actor) += 0x80000;
         } else {
-            S32_AT(a, 0x2C) -= 0x80000;
+            POS_X(actor) -= 0x80000;
         }
-        S32_AT(a, 0x30) += S16_AT(a, 0x4A) << 8;
-        S16_AT(a, 0x4A) += U16_AT(a, 0x50);
+        POS_Y(actor) += actor->velY << 8;
+        actor->velY += actor->unk50;
         break;
     }
     if ((rand() & 0x3F) == 0) {
-        f_SpawnTransientEffectAtFixedPosition(8, a + 0x2C, -0x50);
+        f_SpawnTransientEffectAtFixedPosition(8, POS(actor), -0x50);
     }
-    f_TestAndQueueActorForRender(a);
-    f_AdvanceActorTimedFrameSequence(a);
-    if (a[5] == 8 && a[1] == 0) {
-        a[0x5E] = 2;
-        a[5] = 0;
-        a[6] = 0;
+    f_TestAndQueueActorForRender(actor);
+    f_AdvanceActorTimedFrameSequence(actor);
+    if (actor->subState == 8 && actor->active == 0) {
+        actor->behaviour = 2;
+        actor->subState = 0;
+        actor->step = 0;
     }
 }
 
@@ -13546,48 +13547,48 @@ typedef struct {
 extern SmallFishSpots D_80109B7C;
 /* Animates fixed Small Fish placements through alternating horizontal directions and repeated gravity-driven
  * hops. */
-void f_AnimateFixedSmallFishHops(u8 *a)
+void f_AnimateFixedSmallFishHops(Actor *actor)
 {
     SmallFishSpots tbl = D_80109B7C;
-    u8 k = a[0x60] - 2;
+    u8 k = U8_AT(actor, 0x60) - 2;
     s16 *p = &tbl.v[k * 3];
 
-    switch (a[5]) {
+    switch (actor->subState) {
     case 0:
-        a[5] = 1;
-        a[0] = 1;
-        a[0xB] = 0x10;
-        S16_AT(a, 0x5A) = 0;
-        a[0x46] = k;
-        a[0x47] = k;
-        S16_AT(a, 0x2E) = p[0];
-        S16_AT(a, 0x32) = p[1];
-        S16_AT(a, 0x36) = p[2];
-        f_StartActorTimedFrameSequence(a, D_8014C808, 4);
+        actor->subState = 1;
+        actor->flags = 1;
+        actor->renderKind = 0x10;
+        actor->unk5A = 0;
+        actor->animation = k;
+        actor->unk47 = k;
+        actor->x = p[0];
+        actor->y = p[1];
+        actor->z = p[2];
+        f_StartActorTimedFrameSequence(actor, D_8014C808, 4);
         break;
     case 1:
-        a[5] = 2;
-        S16_AT(a, 0x48) = -(a[0x46] << 10);
-        S16_AT(a, 0x4A) = (a[0x46] << 11) - 0x1800;
-        S16_AT(a, 0x50) = (a[0x46] << 5) + 0x180;
+        actor->subState = 2;
+        actor->velX = -(actor->animation << 10);
+        actor->velY = (actor->animation << 11) - 0x1800;
+        actor->unk50 = (actor->animation << 5) + 0x180;
     case 2:
-        if (f_TestAndQueueActorForRender(a) == 0) {
+        if (f_TestAndQueueActorForRender(actor) == 0) {
             break;
         }
-        S32_AT(a, 0x2C) += S16_AT(a, 0x48) << 8;
-        if (S16_AT(a, 0x2E) < p[0] - 0x40) {
-            S16_AT(a, 0x2E) = p[0] - 0x40;
-        } else if (p[0] + 0x40 < S16_AT(a, 0x2E)) {
-            S16_AT(a, 0x2E) = p[0] + 0x40;
+        POS_X(actor) += actor->velX << 8;
+        if (actor->x < p[0] - 0x40) {
+            actor->x = p[0] - 0x40;
+        } else if (p[0] + 0x40 < actor->x) {
+            actor->x = p[0] + 0x40;
         }
-        S32_AT(a, 0x30) += S16_AT(a, 0x4A) << 8;
-        S16_AT(a, 0x4A) += U16_AT(a, 0x50);
-        f_AdvanceActorTimedFrameSequence(a);
-        if (p[1] <= S16_AT(a, 0x32)) {
-            a[5] = 1;
-            a[0x46] = 1 - a[0x46];
-            a[0x47] = a[0x46];
-            S16_AT(a, 0x32) -= 8;
+        POS_Y(actor) += actor->velY << 8;
+        actor->velY += actor->unk50;
+        f_AdvanceActorTimedFrameSequence(actor);
+        if (p[1] <= actor->y) {
+            actor->subState = 1;
+            actor->animation = 1 - actor->animation;
+            actor->unk47 = actor->animation;
+            actor->y -= 8;
             f_PlaySoundEffect(0x8F, 0, 0);
         }
         break;
@@ -13596,67 +13597,67 @@ void f_AnimateFixedSmallFishHops(u8 *a)
 
 /* Shared Small Fish callback. Variants cover aquatic plants, net bridge placements, generic linked objects,
  * and Windmill fish. Collection grants item 0x77 and records mapped persistent bits. */
-void f_HandleSmallFishActor(u8 *a)
+void f_HandleSmallFishActor(Actor *actor)
 {
-    switch (a[4]) {
+    switch (actor->state) {
     case 0:
-        a[4] = 1;
-        S32_AT(a, 0x3C) = g_FileTableEntry10;
-        a[0xB] = 0x12;
-        S16_AT(a, 0x80) = 0x1E;
-        S16_AT(a, 0x82) = 0x28;
-        S16_AT(a, 0x84) = 0x10;
-        S16_AT(a, 0x5C) = 0;
-        a[0x46] = 0;
-        a[0x47] = 0;
-        S16_AT(a, 0x54) = 0;
-        S16_AT(a, 0x56) = 0;
-        S16_AT(a, 0x58) = 0;
-        S16_AT(a, 0x86) = 0x20;
-        a[0x29] = 0;
-        S16_AT(a, 0x6C) = 0;
+        actor->state = 1;
+        AS_S32(actor->resource) = g_FileTableEntry10;
+        actor->renderKind = 0x12;
+        actor->radius = 0x1E;
+        actor->width = 0x28;
+        actor->heightOffset = 0x10;
+        actor->spriteClut = 0;
+        actor->animation = 0;
+        actor->unk47 = 0;
+        actor->rotX = 0;
+        actor->rotY = 0;
+        actor->rotZ = 0;
+        actor->height = 0x20;
+        actor->onGround = 0;
+        actor->unk6C = 0;
         break;
     case 1:
-        switch (a[3]) {
+        switch (actor->subtype) {
         case 0:
-            f_UpdateAquaticPlantSmallFish(a);
+            f_UpdateAquaticPlantSmallFish(actor);
             break;
         case 1:
             if (D_800BF9DD >= 0xF) {
-                a[0x5E] = 1;
+                actor->behaviour = 1;
             }
-            switch (a[0x5E]) {
+            switch (actor->behaviour) {
             case 0:
-                f_UpdateNetBridgeFishBeforeCollapse(a, 0);
+                f_UpdateNetBridgeFishBeforeCollapse(actor, 0);
                 break;
             case 1:
-                f_UpdateNetBridgeFishAfterCollapse(a);
+                f_UpdateNetBridgeFishAfterCollapse(actor);
                 break;
             }
             break;
         case 2: {
-            u8 *b = PTR_AT(a, 0x10);
-            u8 *p = a;
+            u8 *b = actor->linked;
+            Actor *p = actor;
 
-            switch (p[6]) {
+            switch (p->step) {
             case 0:
-                p[6] = 1;
+                p->step = 1;
                 f_StartActorTimedFrameSequence(p, D_8014C808, 4);
-                p[0xB] = 0x10;
-                S16_AT(p, 0x5A) = 0xA00;
-                p[8] = 0xFC;
-                S16_AT(p, 0x88) = 0x18;
-                p[0x47] = 0;
-                S16_AT(p, 0x8A) = 0x50;
-                S16_AT(p, 0x8C) = 0;
+                p->renderKind = 0x10;
+                p->unk5A = 0xA00;
+                p->partFrame = 0xFC;
+                p->unk88 = 0x18;
+                p->unk47 = 0;
+                p->unk8A = 0x50;
+                p->unk8C = 0;
             case 1:
                 if (b[0x3F] != 0) {
-                    p[1] = 1;
+                    p->active = 1;
                     f_QueueClass2Or9ActorForRender(p);
-                    f_TransformPointByModelPart(b, p + 0x88, g_ScratchVectorA);
-                    S16_AT(p, 0x2E) = g_ScratchVectorA[0];
-                    S16_AT(p, 0x32) = g_ScratchVectorA[1];
-                    S16_AT(p, 0x36) = g_ScratchVectorA[2];
+                    f_TransformPointByModelPart(b, (u8 *)&p->unk88, g_ScratchVectorA);
+                    p->x = g_ScratchVectorA[0];
+                    p->y = g_ScratchVectorA[1];
+                    p->z = g_ScratchVectorA[2];
                     f_AdvanceActorTimedFrameSequence(p);
                 }
                 break;
@@ -13664,79 +13665,79 @@ void f_HandleSmallFishActor(u8 *a)
             break;
         }
         case 3:
-            switch (a[6]) {
+            switch (actor->step) {
             case 0:
-                a[6]++;
-                f_StartActorTimedFrameSequence(a, D_8014C808, 4);
+                actor->step++;
+                f_StartActorTimedFrameSequence(actor, D_8014C808, 4);
                 break;
             case 1:
-                if (f_UpdateUsedItemAttachmentPresentation(a) != 0) {
-                    a[4] = 3;
+                if (f_UpdateUsedItemAttachmentPresentation(actor) != 0) {
+                    actor->state = 3;
                 }
                 break;
             }
             break;
         case 4:
             if (D_800BF9DD >= 0xF) {
-                a[0x5E] = 2;
+                actor->behaviour = 2;
             }
-            switch (a[0x5E]) {
+            switch (actor->behaviour) {
             case 0:
-                f_UpdateNetBridgeFishBeforeCollapse(a, 0);
+                f_UpdateNetBridgeFishBeforeCollapse(actor, 0);
                 break;
             case 1:
-                f_AnimateNetBridgeFishDropSequence(a);
+                f_AnimateNetBridgeFishDropSequence(actor);
                 break;
             case 2:
-                f_UpdateNetBridgeFishBeforeCollapse(a, 1);
+                f_UpdateNetBridgeFishBeforeCollapse(actor, 1);
                 break;
             }
             break;
         case 5:
-            f_AnimateFixedSmallFishHops(a);
+            f_AnimateFixedSmallFishHops(actor);
             break;
         case 6:
-            switch (a[6]) {
+            switch (actor->step) {
             case 0:
                 if (g_EventWinsWindmill == 0xFF) {
-                    a[6] = 1;
-                    a[0] = 1;
-                    U16_AT(a, 0x7E) = U16_AT(a, 0x2E);
+                    actor->step = 1;
+                    actor->flags = 1;
+                    actor->unk7E = actor->x;
                 }
                 break;
             case 1:
-                if (f_TestAndQueueActorForRender(a) != 0) {
-                    f_AnimateSmallFishSuspendedMotion(a);
-                    S16_AT(a, 0x2E) = U16_AT(a, 0x7E) + U16_AT(a, 0x64);
+                if (f_TestAndQueueActorForRender(actor) != 0) {
+                    f_AnimateSmallFishSuspendedMotion(actor);
+                    actor->x = actor->unk7E + actor->unk64;
                 }
                 break;
             }
             break;
         }
-        a[0x29] = 0;
+        actor->onGround = 0;
         break;
     case 2:
-        f_TestAndQueueActorForRender(a);
-        switch (a[5]) {
+        f_TestAndQueueActorForRender(actor);
+        switch (actor->subState) {
         case 0:
         case 1:
             break;
         case 2:
         case 3:
             f_AddItemWithMessage(0x77, 1);
-            f_DespawnGrabbedItem(a);
+            f_DespawnGrabbedItem(actor);
             f_PlaySoundEffect(0x11, 0, 0);
-            a[4] = 3;
-            if (a[3] == 0) {
-                g_GameState_u8Array_2[0x177] |= 1 << S16_AT(a, 0x60);
-            } else if (a[3] == 1 || a[3] == 5) {
-                g_GameState_u8Array_2[0x178] |= 1 << S16_AT(a, 0x60);
+            actor->state = 3;
+            if (actor->subtype == 0) {
+                g_GameState_u8Array_2[0x177] |= 1 << actor->unk60;
+            } else if (actor->subtype == 1 || actor->subtype == 5) {
+                g_GameState_u8Array_2[0x178] |= 1 << actor->unk60;
             }
             break;
         }
         break;
     case 3:
-        f_DestroyActor(a);
+        f_DestroyActor(actor);
         break;
     }
 }
@@ -13746,9 +13747,9 @@ extern u8 D_800BF9E8;
 void f_HandleSmallFishActor();
 /* Spawns f_HandleSmallFishActor for the requested variant and slot, suppressing persistent aquatic-plant and
  * town fish that were already collected. */
-u8 *f_SpawnSmallFishActor(u8 *a, u8 kind, u8 bit)
+u8 *f_SpawnSmallFishActor(Actor *actor, u8 kind, u8 bit)
 {
-    u8 *p;
+    Actor *p;
 
     switch (kind) {
     case 0:
@@ -13763,20 +13764,20 @@ u8 *f_SpawnSmallFishActor(u8 *a, u8 kind, u8 bit)
         }
         break;
     }
-    p = f_AllocateActor(a, 1, 2, 0xF);
+    p = f_AllocateActor(actor, 1, 2, 0xF);
     if (p != NULL) {
-        *(void **)(p + 0x1C) = f_HandleSmallFishActor;
-        *(s16 *)(p + 0x60) = bit;
-        p[3] = kind;
-        p[0x5E] = 0;
+        p->callback = f_HandleSmallFishActor;
+        p->unk60 = bit;
+        p->subtype = kind;
+        p->behaviour = 0;
         if (kind == 0) {
-            if (!((D_800BF9CC >> a[3]) & 1)) {
+            if (!((D_800BF9CC >> actor->subtype) & 1)) {
                 return p;
             }
-            *(s16 *)(p + 0x2E) = *(u16 *)(a + 0x2E);
-            *(s16 *)(p + 0x32) = *(u16 *)(a + 0x32);
-            *(s16 *)(p + 0x36) = *(u16 *)(a + 0x36);
-            p[0x5E] = 1;
+            p->x = actor->x;
+            p->y = actor->y;
+            p->z = actor->z;
+            p->behaviour = 1;
         }
     }
     return p;
@@ -13786,59 +13787,59 @@ typedef struct { u8 pad[0xC0]; u8 *parts[16]; } ChickParts;
 #define PT_81b1(p, i) (((ChickParts *)(p))->parts[i])
 extern s16 g_FreeModelPartCount;
 /* Initializes a carried/loose chick actor and its two child model records from the owning controller. */
-void f_InitializeCarriedChickActor(u8 *a)
+void f_InitializeCarriedChickActor(Actor *actor)
 {
     u8 *o;
     u8 *c;
     u8 *q;
     s32 i;
 
-    a[8] = 2;
-    if (g_FreeModelPartCount < a[8]) {
-        a[4] = 3;
+    actor->partFrame = 2;
+    if (g_FreeModelPartCount < actor->partFrame) {
+        actor->state = 3;
         return;
     }
-    a[9] = a[8];
-    a[0xD] = 4;
-    a[0] = 1;
-    S16_AT(a, 0x80) = 0x50;
-    S16_AT(a, 0x82) = 0xA0;
-    S16_AT(a, 0x84) = 0xC8;
-    S16_AT(a, 0x86) = 0xDC;
-    a[0xB] = 0;
-    a[0x29] = 0;
-    a[0x2B] = 0;
-    a[4]++;
-    o = PTR_AT(a, 0x10);
-    S16_AT(a, 0x2E) = U16_AT(PTR_AT(o, 0xC4), 0x2C);
-    S16_AT(a, 0x32) = U16_AT(PTR_AT(o, 0xC4), 0x30) - 0x3C;
-    S16_AT(a, 0x36) = U16_AT(PTR_AT(o, 0xC4), 0x34);
-    S16_AT(a, 0x56) = U16_AT(PTR_AT(o, 0xC4), 0xA) + 0x400;
-    S16_AT(a, 0xB8) = 0x1000;
-    S16_AT(a, 0xBA) = 0x1000;
-    S16_AT(a, 0xBC) = 0x1000;
-    for (i = 0; i < a[8]; i++) {
+    actor->partCount = actor->partFrame;
+    actor->renderMode = 4;
+    actor->flags = 1;
+    actor->radius = 0x50;
+    actor->width = 0xA0;
+    actor->heightOffset = 0xC8;
+    actor->height = 0xDC;
+    actor->renderKind = 0;
+    actor->onGround = 0;
+    actor->hitAngle = 0;
+    actor->state++;
+    o = actor->linked;
+    actor->x = U16_AT(PTR_AT(o, 0xC4), 0x2C);
+    actor->y = U16_AT(PTR_AT(o, 0xC4), 0x30) - 0x3C;
+    actor->z = U16_AT(PTR_AT(o, 0xC4), 0x34);
+    actor->rotY = U16_AT(PTR_AT(o, 0xC4), 0xA) + 0x400;
+    actor->scaleX = 0x1000;
+    actor->scaleY = 0x1000;
+    actor->scaleZ = 0x1000;
+    for (i = 0; i < actor->partFrame; i++) {
         c = f_AllocateActorModelPart();
-        PT_81b1(a, i) = c;
+        PT_81b1((u8 *)actor, i) = c;
         S16_AT(c, 6) = -1;
-        S16_AT(PT_81b1(a, i), 0) = 0;
-        q = PT_81b1(a, i);
+        S16_AT(PT_81b1((u8 *)actor, i), 0) = 0;
+        q = PT_81b1((u8 *)actor, i);
         if (i == 0) {
             S16_AT(q, 2) = -0x7A;
         } else {
             S16_AT(q, 2) = 0;
         }
-        S16_AT(PT_81b1(a, i), 4) = 0;
-        S16_AT(PT_81b1(a, i), 8) = 0;
-        S16_AT(PT_81b1(a, i), 0xA) = 0;
-        S16_AT(PT_81b1(a, i), 0xC) = 0;
-        S16_AT(PT_81b1(a, i), 0x38) = 0x1000;
-        S16_AT(PT_81b1(a, i), 0x3A) = 0x1000;
-        S16_AT(PT_81b1(a, i), 0x3C) = 0x1000;
-        PT_81b1(a, i)[0x3F] = 0;
-        f_SetActorPartModel(PT_81b1(a, i), 0xC, i + 0x50);
+        S16_AT(PT_81b1((u8 *)actor, i), 4) = 0;
+        S16_AT(PT_81b1((u8 *)actor, i), 8) = 0;
+        S16_AT(PT_81b1((u8 *)actor, i), 0xA) = 0;
+        S16_AT(PT_81b1((u8 *)actor, i), 0xC) = 0;
+        S16_AT(PT_81b1((u8 *)actor, i), 0x38) = 0x1000;
+        S16_AT(PT_81b1((u8 *)actor, i), 0x3A) = 0x1000;
+        S16_AT(PT_81b1((u8 *)actor, i), 0x3C) = 0x1000;
+        PT_81b1((u8 *)actor, i)[0x3F] = 0;
+        f_SetActorPartModel(PT_81b1((u8 *)actor, i), 0xC, i + 0x50);
     }
-    a[0x5E] = 0;
+    actor->behaviour = 0;
 }
 
 typedef struct {
@@ -13846,10 +13847,10 @@ typedef struct {
     u8 *parts[4];
 } ChickParent;
 #define PAR(p) (*(ChickParent **)((u8 *)(p) + 0x10))
-s32 f_UpdateCarriedChickCollision(u8 *a);
+s32 f_UpdateCarriedChickCollision(Actor *a);
 /* Updates a chick's free-flight motion, collision response, facing, and child-model wing movement before
  * delivery. */
-void f_UpdateCarriedChickFlight(u8 *a)
+void f_UpdateCarriedChickFlight(Actor *actor)
 {
     s32 r;
     s32 ang;
@@ -13857,67 +13858,67 @@ void f_UpdateCarriedChickFlight(u8 *a)
     ChickParent *b;
     s32 i;
 
-    f_UpdateCarriedChickMotion(a);
-    r = ((s32 (*)())f_ResolveCarriedChickSurfaceContact)(a);
-    a[0x29] = r;
-    if (a[0x5E] == 3) {
-        S16_AT(PTR_AT(a, 0xC0), 2) = 0;
-        i = a[0x5F] + 2;
-        b = PAR(a);
+    f_UpdateCarriedChickMotion(actor);
+    r = ((s32 (*)())f_ResolveCarriedChickSurfaceContact)(actor);
+    actor->onGround = r;
+    if (actor->behaviour == 3) {
+        S16_AT(actor->parts[0], 2) = 0;
+        i = actor->contactSide + 2;
+        b = PAR((u8 *)actor);
         c = b->parts[i];
         c[0x3E] |= 0x40;
-        a[5] = 2;
+        actor->subState = 2;
         goto clear;
     }
-    if (a[0x2B] != 0) {
-        f_InitializeCarriedChickFlightVelocity(a);
+    if (actor->hitAngle != 0) {
+        f_InitializeCarriedChickFlightVelocity(actor);
     clear:
-        a[6] = 0;
-        a[7] = 0;
+        actor->step = 0;
+        actor->subStep = 0;
         return;
     }
-    switch (a[6]) {
+    switch (actor->step) {
     case 0:
-        if (f_UpdateCarriedChickCollision(a) != 0) {
-            b = PAR(a);
-            S16_AT(a, 0x4A) = rsin(S16_AT(b->parts[1], 8)) >> 4;
-            a[6]++;
+        if (f_UpdateCarriedChickCollision(actor) != 0) {
+            b = PAR((u8 *)actor);
+            actor->velY = rsin(S16_AT(b->parts[1], 8)) >> 4;
+            actor->step++;
         }
         break;
     case 1:
         if (r & 0xFF) {
-            b = PAR(a);
+            b = PAR((u8 *)actor);
             ang = S16_AT(b->parts[1], 8);
-            S16_AT(a, 0x4A) = rsin(ang) >> 4;
+            actor->velY = rsin(ang) >> 4;
             if (ang < 0x800) {
-                S16_AT(a, 0x44) += 0x100;
-                if (S16_AT(a, 0x44) > 0x1000) {
-                    S16_AT(a, 0x44) = 0x1000;
+                actor->speed += 0x100;
+                if (actor->speed > 0x1000) {
+                    actor->speed = 0x1000;
                 }
             } else {
-                S16_AT(a, 0x44) -= 0x100;
-                if (S16_AT(a, 0x44) < -0x1000) {
-                    S16_AT(a, 0x44) = -0x1000;
+                actor->speed -= 0x100;
+                if (actor->speed < -0x1000) {
+                    actor->speed = -0x1000;
                 }
             }
-            if (S16_AT(a, 0x44) > 0) {
-                a[0x5F] = 0;
-            } else if (S16_AT(a, 0x44) < 0) {
-                a[0x5F] = 1;
+            if (actor->speed > 0) {
+                actor->contactSide = 0;
+            } else if (actor->speed < 0) {
+                actor->contactSide = 1;
             }
         }
         break;
     }
-    if ((u32)(U16_AT(a, 0x54) - 0x400) > 0x800) {
-        S16_AT(PTR_AT(a, 0xC0), 2) = 0;
+    if ((u32)(AS_U16(actor->rotX) - 0x400) > 0x800) {
+        S16_AT(actor->parts[0], 2) = 0;
     } else {
-        S16_AT(PTR_AT(a, 0xC0), 2) = (u32)(rcos(S16_AT(a, 0x54)) * 5) >> 9;
-        if (S16_AT(PTR_AT(a, 0xC0), 2) < 0) {
-            S16_AT(PTR_AT(a, 0xC0), 2) = -S16_AT(PTR_AT(a, 0xC0), 2);
+        S16_AT(actor->parts[0], 2) = (u32)(rcos(actor->rotX) * 5) >> 9;
+        if (S16_AT(actor->parts[0], 2) < 0) {
+            S16_AT(actor->parts[0], 2) = -S16_AT(actor->parts[0], 2);
         }
     }
-    if (S16_AT(a, 0x60) != 0) {
-        f_SetCameraFocusPosition(a + 0x2C);
+    if (actor->unk60 != 0) {
+        f_SetCameraFocusPosition(POS(actor));
     }
 }
 
@@ -13925,7 +13926,7 @@ typedef struct {
     u8 pad[0xC0];
     u8 *parts[8];
 } ChickNest;
-s32 f_UpdateCarriedChickCollision(u8 *a);
+s32 f_UpdateCarriedChickCollision(Actor *a);
 /* Moves a captured chick to its nest slot and records color/nest bits in g_ChickProgress. When the chick owns
  * the first-capture sequence, delivery starts event 0x3C (Chick from an Egg): success sets
  * g_ChickFromAnEggEventState to 0xFF, while failure resets it to zero so a later capture can retry.\n\nEvent
@@ -14045,7 +14046,7 @@ extern u8 **D_800E7E74;
  * stores 1 << reward_type to identify the triggering chick variant, starts tracked sequence 8, and marks this
  * chick to start event 0x3C (Chick from an Egg) on nest delivery. Later captures skip that one-time
  * presentation. */
-void f_CaptureLooseChickActor(u8 *a)
+void f_CaptureLooseChickActor(Actor *actor)
 {
     s16 v[8];
     u8 *g;
@@ -14053,94 +14054,94 @@ void f_CaptureLooseChickActor(u8 *a)
     u8 **p;
     u8 *q;
 
-    v[1] = U16_AT(PTR_AT(a, 0xC4), 0x2C);
-    v[3] = U16_AT(PTR_AT(a, 0xC4), 0x30);
-    v[5] = U16_AT(PTR_AT(a, 0xC4), 0x34);
-    f_SpawnEffectTemplateInstances(PTR_AT(PTR_AT(a, 0xC4), 0x40), v, 0x400, 4);
+    v[1] = U16_AT(actor->parts[1], 0x2C);
+    v[3] = U16_AT(actor->parts[1], 0x30);
+    v[5] = U16_AT(actor->parts[1], 0x34);
+    f_SpawnEffectTemplateInstances(PTR_AT(actor->parts[1], 0x40), v, 0x400, 4);
     f_PlaySoundEffect(0xC, 0, 0);
     g_FreeModelPartCount++;
     p = D_800E7E74;
-    q = PTR_AT(a, 0xC4);
+    q = actor->parts[1];
     D_800E7E74 = p - 1;
     p[-1] = q;
-    a[8]--;
-    a[9] = a[8];
-    S16_AT(a, 0x32) += U16_AT(PTR_AT(a, 0xC0), 2);
-    S16_AT(PTR_AT(a, 0xC0), 2) = 0;
-    S16_AT(a, 0x84) = 0x50;
-    S16_AT(a, 0x86) = 0xA0;
-    if (f_TestWrappedAngleSide(a[0x46] << 4, S16_AT(a, 0x56), 0) != 0) {
-        S16_AT(a, 0x44) = -0x800;
-        a[0x5F] = 1;
+    actor->partFrame--;
+    actor->partCount = actor->partFrame;
+    actor->y += U16_AT(actor->parts[0], 2);
+    S16_AT(actor->parts[0], 2) = 0;
+    actor->heightOffset = 0x50;
+    actor->height = 0xA0;
+    if (f_TestWrappedAngleSide(actor->animation << 4, actor->rotY, 0) != 0) {
+        actor->speed = -0x800;
+        actor->contactSide = 1;
     } else {
-        S16_AT(a, 0x44) = 0x800;
-        a[0x5F] = 0;
+        actor->speed = 0x800;
+        actor->contactSide = 0;
     }
-    S16_AT(a, 0x4A) = -0x1800;
-    a[0xBF] = 1;
-    a[0x2B] = 0;
-    S16_AT(a, 0x48) = rcos(S16_AT(a, 0x56)) >> 4;
-    S16_AT(a, 0x4C) = -rsin(S16_AT(a, 0x56)) >> 4;
-    a[0] = 9;
-    a[0x29] = 0;
-    a[0x5E] = 1;
-    a[5] = 1;
-    a[6] = 0;
-    a[7] = 0;
+    actor->velY = -0x1800;
+    actor->unkBF = 1;
+    actor->hitAngle = 0;
+    actor->velX = rcos(actor->rotY) >> 4;
+    actor->velZ = -rsin(actor->rotY) >> 4;
+    actor->flags = 9;
+    actor->onGround = 0;
+    actor->behaviour = 1;
+    actor->subState = 1;
+    actor->step = 0;
+    actor->subStep = 0;
     g = g_GameState_u8Array_2;
     if (g[0x1A2] == 0) {
-        k = 1 << a[3];
+        k = 1 << actor->subtype;
         D_800BF841 = 1;
         g[0x1A2] = k;
         f_SetCameraMode(8);
-        f_SetCameraFocusPosition(a + 0x2C);
-        S16_AT(a, 0x60) = 1;
+        f_SetCameraFocusPosition(POS(actor));
+        actor->unk60 = 1;
     } else {
-        S16_AT(a, 0x60) = 0;
+        actor->unk60 = 0;
     }
 }
 
-void f_UpdateLooseChickPickup(u8 *a);
-void f_DetachCarriedChickActor(u8 *a);
+void f_UpdateLooseChickPickup(Actor *a);
+void f_DetachCarriedChickActor(Actor *a);
 /* Shared callback for the carried chick actor. Dispatches initialization, flight, capture, nest delivery, and
  * cleanup. */
-void f_HandleCarriedChickActor(u8 *a) {
-    switch (a[4]) {
+void f_HandleCarriedChickActor(Actor *actor) {
+    switch (actor->state) {
     case 0:
-        f_InitializeCarriedChickActor(a);
+        f_InitializeCarriedChickActor(actor);
         break;
     case 1:
-        f_TestAndQueueActorForRender(a);
-        switch (a[5]) {
+        f_TestAndQueueActorForRender(actor);
+        switch (actor->subState) {
         case 0:
-            f_UpdateLooseChickPickup(a);
+            f_UpdateLooseChickPickup(actor);
             break;
         case 1:
-            f_UpdateCarriedChickFlight(a);
+            f_UpdateCarriedChickFlight(actor);
             break;
         case 2:
-            f_DeliverCarriedChickToNest(a);
+            f_DeliverCarriedChickToNest(actor);
             break;
         }
-        if (a[1] != 0) {
-            f_UpdateActorScaledOffsetModelTransforms(a);
+        if (actor->active != 0) {
+            f_UpdateActorScaledOffsetModelTransforms(actor);
         }
         break;
     case 2:
-        f_TestAndQueueActorForRender(a);
-        switch (a[5]) {
+        f_TestAndQueueActorForRender(actor);
+        switch (actor->subState) {
         case 0 ... 1:
             break;
         case 2 ... 3:
-            f_DetachCarriedChickActor(a);
+            f_DetachCarriedChickActor(actor);
             break;
         }
-        if (a[1] != 0) {
-            f_UpdateActorScaledOffsetModelTransforms(a);
+        if (actor->active != 0) {
+            f_UpdateActorScaledOffsetModelTransforms(actor);
         }
         break;
     case 3:
-        f_DestroyActor(a);
+        f_DestroyActor(actor);
         break;
     }
 }
@@ -14149,20 +14150,20 @@ extern u8 D_800BF9F2;
 void f_HandleCarriedChickActor();
 /* Returns the current nest's g_ChickProgress nibble and spawns a carried chick callback when that nibble is
  * empty. */
-s32 f_EnsureCarriedChickActor(u8 *a) {
+s32 f_EnsureCarriedChickActor(Actor *actor) {
     s32 n;
-    u8 *p;
+    Actor *p;
 
-    if (a[3] == 0) {
+    if (actor->subtype == 0) {
         n = D_800BF9F2 & 0xF;
     } else {
         n = D_800BF9F2 >> 4;
     }
     if (n == 0) {
-        p = f_AllocateActor(a, 2, 2, 0x13);
+        p = f_AllocateActor(actor, 2, 2, 0x13);
         if (p != NULL) {
-            VOIDP_AT(p, 0x1C) = f_HandleCarriedChickActor;
-            p[3] = a[3];
+            p->callback = f_HandleCarriedChickActor;
+            p->subtype = actor->subtype;
         }
     }
     return n;
@@ -14170,33 +14171,33 @@ s32 f_EnsureCarriedChickActor(u8 *a) {
 
 /* Updates a loose chick's model pitch from its linked part and calls f_CaptureLooseChickActor when its
  * contact flag becomes nonzero. */
-void f_UpdateLooseChickPickup(u8 *a) {
-    s16 v = S16_AT(PTR_AT(PTR_AT(a, 0x10), 0xC4), 0x8);
+void f_UpdateLooseChickPickup(Actor *actor) {
+    s16 v = S16_AT(actor->linked->parts[1], 0x8);
 
     if (v > 0x800) {
         v |= 0xF000;
     }
-    S16_AT(a, 0x54) = v >> 1;
-    if (a[0x2B] != 0) {
-        f_CaptureLooseChickActor(a);
+    actor->rotX = v >> 1;
+    if (actor->hitAngle != 0) {
+        f_CaptureLooseChickActor(actor);
     }
 }
 
 /* Advances the chick's vertical collision phase and returns nonzero when its contact flag is set. */
-s32 f_UpdateCarriedChickCollision(u8 *a) {
-    switch (a[7]) {
+s32 f_UpdateCarriedChickCollision(Actor *actor) {
+    switch (actor->subStep) {
     case 0:
-        if (S16_AT(a, 0x4A) >= 0) {
-            a[0xBF] = 2;
-            a[7]++;
+        if (actor->velY >= 0) {
+            actor->unkBF = 2;
+            actor->subStep++;
         }
     case 1:
-        S16_AT(a, 0x4A) += 0x200;
-        if (S16_AT(a, 0x4A) > 0x2000) {
-            S16_AT(a, 0x4A) = 0x2000;
+        actor->velY += 0x200;
+        if (actor->velY > 0x2000) {
+            actor->velY = 0x2000;
         }
-        if (a[0x29] != 0) {
-            a[0xBF] = 0;
+        if (actor->onGround != 0) {
+            actor->unkBF = 0;
             return 1;
         }
         break;
@@ -14206,84 +14207,84 @@ s32 f_UpdateCarriedChickCollision(u8 *a) {
 
 /* Initializes a captured chick's horizontal facing, upward velocity, airborne flag, and collision state
  * before free flight. */
-void f_InitializeCarriedChickFlightVelocity(void *arg0) {
-    if (f_TestWrappedAngleSide(U8_AT(arg0, 0x46) * 0x10, S16_AT(arg0, 0x56), 0) != 0) {
-        S16_AT(arg0, 0x44) = -0x800;
-        S8_AT(arg0, 0x5F) = 1;
+void f_InitializeCarriedChickFlightVelocity(Actor *actor) {
+    if (f_TestWrappedAngleSide(actor->animation * 0x10, actor->rotY, 0) != 0) {
+        actor->speed = -0x800;
+        actor->contactSide = 1;
     } else {
-        S16_AT(arg0, 0x44) = 0x800;
-        S8_AT(arg0, 0x5F) = 0;
+        actor->speed = 0x800;
+        actor->contactSide = 0;
     }
-    S16_AT(arg0, 0x4A) = -0x1800;
-    S8_AT(arg0, 0xBF) = 1;
-    S8_AT(arg0, 0x2B) = 0;
+    actor->velY = -0x1800;
+    actor->unkBF = 1;
+    actor->hitAngle = 0;
 }
 
 /* Applies the carried chick's horizontal, vertical, and rotational motion from its velocity fields. */
-void f_UpdateCarriedChickMotion(void *arg0) {
+void f_UpdateCarriedChickMotion(Actor *actor) {
     s16 temp_v1;
 
-    temp_v1 = S16_AT(arg0, 0x44);
-    S32_AT(arg0, 0x2C) = (s32) (S32_AT(arg0, 0x2C) + (temp_v1 * S16_AT(arg0, 0x48)));
-    S32_AT(arg0, 0x34) = (s32) (S32_AT(arg0, 0x34) + (temp_v1 * S16_AT(arg0, 0x4C)));
-    if (U8_AT(arg0, 0xBF) == 0) {
-        if (U8_AT(arg0, 0x29) != 0) {
-            S32_AT(arg0, 0x30) = (s32) (S32_AT(arg0, 0x30) + (S16_AT(arg0, 0x44) * S16_AT(arg0, 0x4A)));
+    temp_v1 = actor->speed;
+    POS_X(actor) = (s32) (POS_X(actor) + (temp_v1 * actor->velX));
+    POS_Z(actor) = (s32) (POS_Z(actor) + (temp_v1 * actor->velZ));
+    if (actor->unkBF == 0) {
+        if (actor->onGround != 0) {
+            POS_Y(actor) = (s32) (POS_Y(actor) + (actor->speed * actor->velY));
         } else {
-            U16_AT(arg0, 0x32) = (u16) (U16_AT(arg0, 0x32) + 8);
+            actor->y = (u16) (actor->y + 8);
         }
     } else {
-        U16_AT(arg0, 0x32) = (u16) (U16_AT(arg0, 0x32) + ((s32) ((u16) S16_AT(arg0, 0x4A) << 0x10) >> 0x18));
+        actor->y = (u16) (actor->y + ((s32) ((u16) actor->velY << 0x10) >> 0x18));
     }
-    U16_AT(arg0, 0x54) = (u16) ((U16_AT(arg0, 0x54) + ((s32) ((u16) S16_AT(arg0, 0x44) << 0x10) >> 0x14)) & 0xFFF);
+    actor->rotX = (u16) ((actor->rotX + ((s32) ((u16) actor->speed << 0x10) >> 0x14)) & 0xFFF);
 }
 
 /* Returns a carried chick to active actor state, derives facing from Tomba, and resumes its collision
  * behavior. */
-void f_DetachCarriedChickActor(u8 *a) {
-    a[4] = 1;
-    if (f_TestWrappedAngleSide(g_Tomba_yaw, S16_AT(a, 0x56), 0) != 0) {
-        a[0x46] = (u32)(S16_AT(a, 0x56) + 0x800) >> 4;
+void f_DetachCarriedChickActor(Actor *actor) {
+    actor->state = 1;
+    if (f_TestWrappedAngleSide(g_Tomba_yaw, actor->rotY, 0) != 0) {
+        actor->animation = (u32)(actor->rotY + 0x800) >> 4;
     } else {
-        a[0x46] = U16_AT(a, 0x56) >> 4;
+        actor->animation = actor->rotY >> 4;
     }
-    f_CaptureLooseChickActor(a);
+    f_CaptureLooseChickActor(actor);
 }
 
 extern u8 g_EventWhereIsTheBirdsNest;
-void f_BeginNestChickIdle(void *arg0);
+void f_BeginNestChickIdle(Actor *arg0);
 /* Shared nest-chick callback. Handles delivered chick items 0x38 and 0x39, feeding, persistent restoration,
  * and world cleanup.\n\nEvent ownership atlas: starts 0x3D Where is the Bird's Nest?; completes 0x3C Chick
  * from an Egg. */
-void f_HandleNestChickActor(u8 *a)
+void f_HandleNestChickActor(Actor *actor)
 {
     s32 r;
     s32 k;
 
-    switch (a[4]) {
+    switch (actor->state) {
     case 0:
-        f_InitializeNestChickActor(a);
+        f_InitializeNestChickActor(actor);
         break;
     case 1:
-        f_TestAndQueueActorForRender(a);
-        switch (a[5]) {
+        f_TestAndQueueActorForRender(actor);
+        switch (actor->subState) {
         case 0:
-            f_BeginNestChickIdle(a);
+            f_BeginNestChickIdle(actor);
             break;
         case 1:
-            f_UpdateNestChickLanding(a);
+            f_UpdateNestChickLanding(actor);
             break;
         case 2:
-            f_UpdateNestChickIdle(a);
+            f_UpdateNestChickIdle(actor);
             break;
         case 3:
-            f_UpdateNestChickQuestState(a);
+            f_UpdateNestChickQuestState(actor);
             break;
         }
-        f_AdvanceActorTimedFrameSequence(a);
+        f_AdvanceActorTimedFrameSequence(actor);
         break;
     case 2:
-        k = a[5];
+        k = actor->subState;
         if (k < 4) if (k >= 2) {
             if (g_EventWhereIsTheBirdsNest == 0) {
                 r = f_StartEvent(0x3D);
@@ -14291,23 +14292,23 @@ void f_HandleNestChickActor(u8 *a)
                 r = f_UpdateEvent(0x3C);
             }
             if (r >= 0) {
-                f_AddItemWithMessage(a[0x5E] == 0 ? 0x39 : 0x38, 1);
-                f_DespawnGrabbedItem(a);
-                a[0x5E] |= 8;
-                if (a[3] == 1) {
-                    a[0x5E] <<= 4;
+                f_AddItemWithMessage(actor->behaviour == 0 ? 0x39 : 0x38, 1);
+                f_DespawnGrabbedItem(actor);
+                actor->behaviour |= 8;
+                if (actor->subtype == 1) {
+                    actor->behaviour <<= 4;
                     g_GameState.pad1[0x181] &= 0xF;
                 } else {
                     g_GameState.pad1[0x181] &= 0xF0;
                 }
-                g_GameState.pad1[0x181] |= a[0x5E];
+                g_GameState.pad1[0x181] |= actor->behaviour;
             }
-            a[4] = 3;
+            actor->state = 3;
         }
-        f_TestAndQueueActorForRender(a);
+        f_TestAndQueueActorForRender(actor);
         break;
     case 3:
-        f_DestroyActor(a);
+        f_DestroyActor(actor);
         break;
     }
 }
@@ -14315,248 +14316,248 @@ void f_HandleNestChickActor(u8 *a)
 typedef struct { u8 pad[0xC0]; u8 *parts[2]; } NestParent;
 /* Initializes nest chick variants, positions, animation, collision, and movement fields for loose, delivered,
  * or feeding states. */
-void f_InitializeNestChickActor(u8 *a) {
+void f_InitializeNestChickActor(Actor *actor) {
     NestParent *l;
-    s32 m = a[3];
+    s32 m = actor->subtype;
     s32 b;
 
-    a[4]++;
+    actor->state++;
     b = g_FileTableEntry10;
-    a[0xB] = 0x10;
-    a[0xD] = 0;
-    S16_AT(a, 0x5A) = 0;
-    a[8] = 0;
-    *(s32 *)(a + 0x3C) = b;
+    actor->renderKind = 0x10;
+    actor->renderMode = 0;
+    S16_AT(actor, 0x5A) = 0;
+    actor->partFrame = 0;
+    AS_S32(actor->resource) = b;
     switch (m) {
     case 0:
     case 1:
-        f_StartActorTimedFrameSequence(a, D_8014C808, 0x16);
-        l = *(NestParent **)(a + 0x10);
-        a[0x47] = 0;
-        S16_AT(a, 0x2E) = S16_AT(l->parts[S16_AT(a, 0x60)], 0x2C);
-        S16_AT(a, 0x32) = S16_AT(l->parts[S16_AT(a, 0x60)], 0x30);
-        S16_AT(a, 0x36) = S16_AT(l->parts[S16_AT(a, 0x60)], 0x34);
-        if (S16_AT(a, 0x60) & 1) {
-            a[0x2A] = 0xA;
+        f_StartActorTimedFrameSequence(actor, D_8014C808, 0x16);
+        l = *(NestParent **)((u8 *)&actor->linked);
+        actor->unk47 = 0;
+        actor->x = S16_AT(l->parts[actor->unk60], 0x2C);
+        actor->y = S16_AT(l->parts[actor->unk60], 0x30);
+        actor->z = S16_AT(l->parts[actor->unk60], 0x34);
+        if (actor->unk60 & 1) {
+            actor->zone = 0xA;
         } else {
-            a[0x2A] = 1;
+            actor->zone = 1;
         }
         break;
     case 2:
     case 4:
     case 5:
-        if (a[3] & 1) {
-            f_StartActorTimedFrameSequence(a, D_8014C808, 0x1B);
-            S16_AT(a, 0x40) = 1;
-        } else if (a[3] & 2) {
-            f_StartActorTimedFrameSequence(a, D_8014C808, 0x17);
-            S16_AT(a, 0x40) = 4;
+        if (actor->subtype & 1) {
+            f_StartActorTimedFrameSequence(actor, D_8014C808, 0x1B);
+            actor->timer = 1;
+        } else if (actor->subtype & 2) {
+            f_StartActorTimedFrameSequence(actor, D_8014C808, 0x17);
+            actor->timer = 4;
         } else {
-            f_StartActorTimedFrameSequence(a, D_8014C808, 0xD);
-            S16_AT(a, 0x40) = 1;
+            f_StartActorTimedFrameSequence(actor, D_8014C808, 0xD);
+            actor->timer = 1;
         }
-        a[0x47] = 1;
-        S16_AT(a, 0x2E) = 0x1040;
-        S16_AT(a, 0x32) = -0xA8C;
-        S16_AT(a, 0x36) = 0x1A41;
-        if (a[3] & 1) {
-            S16_AT(a, 0x4A) = -0x1600;
-        } else if (S16_AT(a, 0x68) == 0) {
-            S16_AT(a, 0x4A) = -0x1A00;
+        actor->unk47 = 1;
+        actor->x = 0x1040;
+        actor->y = -0xA8C;
+        actor->z = 0x1A41;
+        if (actor->subtype & 1) {
+            actor->velY = -0x1600;
+        } else if (actor->unk68 == 0) {
+            actor->velY = -0x1A00;
         } else {
-            S16_AT(a, 0x4A) = -0x1200;
+            actor->velY = -0x1200;
         }
-        S16_AT(a, 0x50) = 0x100;
-        S16_AT(a, 0x44) = 0x800;
-        S16_AT(a, 0x64) = 1;
-        a[0x2A] = 3;
-        a[5] = 3;
+        actor->unk50 = 0x100;
+        actor->speed = 0x800;
+        actor->unk64 = 1;
+        actor->zone = 3;
+        actor->subState = 3;
         break;
     case 3:
-        f_StartActorTimedFrameSequence(a, D_8014C808, 0x17);
-        S16_AT(a, 0x2E) = 0x1040;
-        S16_AT(a, 0x32) = -0xABC;
-        if (S16_AT(a, 0x68) & 1) {
-            S16_AT(a, 0x36) = 0x1B41;
+        f_StartActorTimedFrameSequence(actor, D_8014C808, 0x17);
+        actor->x = 0x1040;
+        actor->y = -0xABC;
+        if (actor->unk68 & 1) {
+            actor->z = 0x1B41;
         } else {
-            S16_AT(a, 0x36) = 0x1BD1;
+            actor->z = 0x1BD1;
         }
-        S16_AT(a, 0x44) = 0;
-        S16_AT(a, 0x40) = 1;
-        S16_AT(a, 0x64) = 0;
-        a[0x2A] = 3;
-        a[0x47] = 1;
-        a[5] = 3;
-        a[6] = 1;
+        actor->speed = 0;
+        actor->timer = 1;
+        actor->unk64 = 0;
+        actor->zone = 3;
+        actor->unk47 = 1;
+        actor->subState = 3;
+        actor->step = 1;
         break;
     }
-    f_ResolveActorAreaPlanePosition(a);
-    f_ApplyAreaPlaneDirectionToActor(a);
+    f_ResolveActorAreaPlanePosition(actor);
+    f_ApplyAreaPlaneDirectionToActor(actor);
 }
 
 /* Updates the chick's falling and landing animation before entering its nest idle state. */
-void f_UpdateNestChickLanding(u8 *a)
+void f_UpdateNestChickLanding(Actor *actor)
 {
     s32 r;
 
-    f_ResolveActorAreaPlanePosition(a);
-    switch (a[6]) {
+    f_ResolveActorAreaPlanePosition(actor);
+    switch (actor->step) {
     case 0:
-        S16_AT(a, 0x40)--;
-        if (S16_AT(a, 0x40) < 0) {
-            f_StartActorTimedFrameSequence(a, D_8014C808, 0x17);
-            a[6]++;
+        actor->timer--;
+        if (actor->timer < 0) {
+            f_StartActorTimedFrameSequence(actor, D_8014C808, 0x17);
+            actor->step++;
         }
     case 1:
-        f_AdvanceActorTimedFrameSequence(a);
-        U16_AT(a, 0x32) += U16_AT(a, 0x4A);
-        r = f_ProbeActorTerrainAlongFacing(a, 0, 0x1E);
+        f_AdvanceActorTimedFrameSequence(actor);
+        actor->y += actor->velY;
+        r = f_ProbeActorTerrainAlongFacing(actor, 0, 0x1E);
         if (r != 0) {
-            if (a[1] != 0) {
+            if (actor->active != 0) {
                 f_PlaySoundEffect(0x98, 0x12, 0);
             }
             if (r & 1) {
-                f_ApplyTerrainProfileOrientationToActor(a);
-                S16_AT(a, 0x64) = 0;
+                f_ApplyTerrainProfileOrientationToActor(actor);
+                actor->unk64 = 0;
             } else {
-                f_ApplyAreaPlaneDirectionToActor(a);
-                S16_AT(a, 0x64) = 4;
+                f_ApplyAreaPlaneDirectionToActor(actor);
+                actor->unk64 = 4;
             }
-            f_StartActorTimedFrameSequence(a, D_8014C808, 0x17);
-            S16_AT(a, 0x44) = 0x800;
-            a[0] = 1;
-            S16_AT(a, 0x80) = 0x1E;
-            S16_AT(a, 0x82) = 0x3C;
-            S16_AT(a, 0x84) = 0x3C;
-            S16_AT(a, 0x86) = 0x5A;
-            a[5] = 2;
-            a[6] = 4;
+            f_StartActorTimedFrameSequence(actor, D_8014C808, 0x17);
+            actor->speed = 0x800;
+            actor->flags = 1;
+            actor->radius = 0x1E;
+            actor->width = 0x3C;
+            actor->heightOffset = 0x3C;
+            actor->height = 0x5A;
+            actor->subState = 2;
+            actor->step = 4;
         }
         break;
     }
 }
 
-s32 f_UpdateChickGroundMotion(u8 *a);
-s32 f_GetChickNestHorizontalDirection(u8 *a);
+s32 f_UpdateChickGroundMotion(Actor *a);
+s32 f_GetChickNestHorizontalDirection(Actor *a);
 /* Randomizes a nest chick's idle, hop, turn, and grounded movement while keeping it near its assigned nest
  * slot. */
-void f_UpdateNestChickIdle(u8 *a)
+void f_UpdateNestChickIdle(Actor *actor)
 {
     s16 dir;
     s32 r;
 
-    f_AdvanceActorTimedFrameSequence(a);
-    dir = f_GetChickNestHorizontalDirection(a);
-    if (a[1] != 0 && (g_FrameCounter_u16 & 0x1F) == 0 && (rand() & 1)) {
+    f_AdvanceActorTimedFrameSequence(actor);
+    dir = f_GetChickNestHorizontalDirection(actor);
+    if (actor->active != 0 && (g_FrameCounter_u16 & 0x1F) == 0 && (rand() & 1)) {
         f_PlaySoundEffect(0x98, 0x12, 0);
     }
-    switch (a[6]) {
+    switch (actor->step) {
     case 0:
         if (dir < 0 && (rand() & 1)) {
-            a[0x47] = 1 - a[0x47];
+            actor->unk47 = 1 - actor->unk47;
         }
         r = rand() & 0xF;
         if (r < 4) {
-            a[6]++;
-            S16_AT(a, 0x40) = rand() & 0x1F;
+            actor->step++;
+            actor->timer = rand() & 0x1F;
         } else if (r < 10) {
-            a[6] = 2;
-            S16_AT(a, 0x40) = rand() & 0x3F;
+            actor->step = 2;
+            actor->timer = rand() & 0x3F;
         } else {
-            a[6] = 3;
-            S16_AT(a, 0x64) = 1;
+            actor->step = 3;
+            actor->unk64 = 1;
             if (rand() & 1) {
-                S16_AT(a, 0x4A) = -0x1000;
-                S16_AT(a, 0x50) = 0x200;
+                actor->velY = -0x1000;
+                actor->unk50 = 0x200;
             } else {
-                S16_AT(a, 0x4A) = -0x1400;
-                S16_AT(a, 0x50) = 0x100;
+                actor->velY = -0x1400;
+                actor->unk50 = 0x100;
             }
         }
         break;
     case 2:
-        if (dir >= 0 && dir != a[0x47]) {
-            a[0x47] = 1 - a[0x47];
+        if (dir >= 0 && dir != actor->unk47) {
+            actor->unk47 = 1 - actor->unk47;
         }
-        f_UpdateChickGroundMotion(a);
+        f_UpdateChickGroundMotion(actor);
     case 1:
-        S16_AT(a, 0x40)--;
-        if (S16_AT(a, 0x40) < 0) {
-            a[6] = 0;
+        actor->timer--;
+        if (actor->timer < 0) {
+            actor->step = 0;
         }
         break;
     case 3:
-        f_ApplyChickVerticalAcceleration(a);
-        if ((s16)f_UpdateChickGroundMotion(a) != 0) {
-            if (dir >= 0 && dir != a[0x47]) {
-                a[0x47] = 1 - a[0x47];
+        f_ApplyChickVerticalAcceleration(actor);
+        if ((s16)f_UpdateChickGroundMotion(actor) != 0) {
+            if (dir >= 0 && dir != actor->unk47) {
+                actor->unk47 = 1 - actor->unk47;
             }
-            S16_AT(a, 0x44) = 0x400;
-            a[6] = 0;
+            actor->speed = 0x400;
+            actor->step = 0;
         }
         break;
     case 4:
         if (dir < 0) {
-            S16_AT(a, 0x4A) = -0x1000;
-            S16_AT(a, 0x50) = 0x200;
-            S16_AT(a, 0x44) = 0;
-            S16_AT(a, 0x64) = 1;
-            a[6]++;
+            actor->velY = -0x1000;
+            actor->unk50 = 0x200;
+            actor->speed = 0;
+            actor->unk64 = 1;
+            actor->step++;
         } else {
-            f_UpdateChickGroundMotion(a);
+            f_UpdateChickGroundMotion(actor);
         }
         break;
     case 5:
-        f_ApplyChickVerticalAcceleration(a);
-        if ((s16)f_UpdateChickGroundMotion(a) != 0) {
-            a[6] = 3;
-            S16_AT(a, 0x64) = 1;
-            S16_AT(a, 0x4A) = -0x1000;
+        f_ApplyChickVerticalAcceleration(actor);
+        if ((s16)f_UpdateChickGroundMotion(actor) != 0) {
+            actor->step = 3;
+            actor->unk64 = 1;
+            actor->velY = -0x1000;
         }
         break;
     }
 }
 
 /* Applies chick ground motion and collision response. Returns the engine collision result. */
-s32 f_UpdateChickGroundMotion(u8 *a)
+s32 f_UpdateChickGroundMotion(Actor *actor)
 {
     s16 v;
 
-    if (a[0x47] == 0) {
-        v = -U16_AT(a, 0x44);
+    if (actor->unk47 == 0) {
+        v = -actor->speed;
     } else {
-        v = U16_AT(a, 0x44);
+        v = actor->speed;
     }
-    S32_AT(a, 0x2C) += v * S16_AT(a, 0x48);
-    S32_AT(a, 0x34) += v * S16_AT(a, 0x4C);
-    if (S16_AT(a, 0x64) == 0) {
-        U16_AT(a, 0x32) += 0xA;
-        S32_AT(a, 0x30) += v * S16_AT(a, 0x4A);
-    } else if (U16_AT(a, 0x64) & 3) {
-        U16_AT(a, 0x32) += S16_AT(a, 0x4A) >> 8;
+    POS_X(actor) += v * actor->velX;
+    POS_Z(actor) += v * actor->velZ;
+    if (actor->unk64 == 0) {
+        actor->y += 0xA;
+        POS_Y(actor) += v * actor->velY;
+    } else if (actor->unk64 & 3) {
+        actor->y += actor->velY >> 8;
     }
-    f_ResolveActorAreaPlanePosition(a);
-    if (S16_AT(a, 0x64) != 1) {
-        v = f_ProbeActorTerrainAlongFacing(a, 0, 0x1E);
+    f_ResolveActorAreaPlanePosition(actor);
+    if (actor->unk64 != 1) {
+        v = f_ProbeActorTerrainAlongFacing(actor, 0, 0x1E);
         if (v & 1) {
-            f_ApplyTerrainProfileOrientationToActor(a);
-            S16_AT(a, 0x64) = 0;
+            f_ApplyTerrainProfileOrientationToActor(actor);
+            actor->unk64 = 0;
         } else if (v & 2) {
-            f_ApplyAreaPlaneDirectionToActor(a);
-            S16_AT(a, 0x64) = 4;
+            f_ApplyAreaPlaneDirectionToActor(actor);
+            actor->unk64 = 4;
         }
         return v;
     }
     return 0;
 }
 
-s32 f_RestoreFedChicksFromProgress(u8 *a);
-s32 f_UseNishikiWingsAtNest(u8 *a);
+s32 f_RestoreFedChicksFromProgress(Actor *a);
+s32 f_UseNishikiWingsAtNest(Actor *a);
 /* Routes Red Chick 0x38, Blue Chick 0x39, Chick Food 0x4D, and Nishiki Wings 0x54 from inventory into the
  * appropriate nest action. */
 s32 f_HandleFeedChicksInventoryUse(s32 *a)
 {
-    u8 *g;
+    Tomba *tomba;
     u8 *gs;
     s32 r;
     s32 b;
@@ -14574,15 +14575,15 @@ s32 f_HandleFeedChicksInventoryUse(s32 *a)
         a[8] = (s16)f_RestoreFedChicksFromProgress(a);
         a[5] = 1;
     }
-    g = g_Tomba;
-    if (g[0x2A] != 3) {
+    tomba = g_Tomba;
+    if (tomba->zone != 3) {
         return 0;
     }
     if (g_TombaY >= -0x9C3) {
         return 0;
     }
     if (a[7] == 0) {
-        if (U16_AT(g, 4) != 0x1401) {
+        if (U16_AT(tomba, 0x4) != 0x1401) {
             return 0;
         }
     }
@@ -14649,13 +14650,13 @@ s32 f_HandleFeedChicksInventoryUse(s32 *a)
 void f_HandleNestChickActor();
 /* Restores delivered or fed chick actors for both nests from the low and high nibbles of
  * g_ChicksBroughtToNestAndFedProgress. */
-s32 f_RestoreFedChicksFromProgress(u8 *a)
+s32 f_RestoreFedChicksFromProgress(Actor *actor)
 {
     u8 *g = (u8 *)&g_GameState;
     s16 i;
     s16 n;
     s32 v;
-    u8 *c;
+    Actor *c;
 
     if (g[0x84] == 0xFF) {
         return 0;
@@ -14671,19 +14672,19 @@ s32 f_RestoreFedChicksFromProgress(u8 *a)
         if (v & 2) {
             n--;
             if (v & 8) {
-                f_SpawnFedChickNestActor(a, i, v & 4);
+                f_SpawnFedChickNestActor(actor, i, v & 4);
             } else {
-                c = f_AllocateActor(a, 0, 2, 0x14);
+                c = f_AllocateActor(actor, 0, 2, 0x14);
                 if (c != 0) {
-                    c[3] = 3;
-                    S16_AT(c, 0x68) = i | 2;
-                    *(void **)(c + 0x1C) = f_HandleNestChickActor;
+                    c->subtype = 3;
+                    c->unk68 = i | 2;
+                    c->callback = f_HandleNestChickActor;
                     if (v & 4) {
-                        S16_AT(c, 0x5C) = 0x343F;
-                        c[0x5E] = 4;
+                        c->spriteClut = 0x343F;
+                        c->behaviour = 4;
                     } else {
-                        S16_AT(c, 0x5C) = 0x347F;
-                        c[0x5E] = 0;
+                        c->spriteClut = 0x347F;
+                        c->behaviour = 0;
                     }
                 }
             }
@@ -14815,45 +14816,45 @@ void f_UpdateNestChickQuestState(u8 *a)
 
 void f_HandleNestChickActor();
 /* Spawns a nest chick using the parent's variant, color, and nest slot fields. Returns nonzero on success. */
-s32 f_SpawnNestChickFromParent(u8 *a) {
-    u8 *p = f_AllocateActor(a, 0, 2, 0x14);
+s32 f_SpawnNestChickFromParent(Actor *actor) {
+    Actor *p = f_AllocateActor(actor, 0, 2, 0x14);
 
     if (p != NULL) {
-        VOIDP_AT(p, 0x1C) = f_HandleNestChickActor;
-        p[3] = a[3];
-        if (U16_AT(a, 0x7A) & 0x40) {
-            S16_AT(p, 0x5C) = 0x343F;
-            p[0x5E] = 4;
+        p->callback = f_HandleNestChickActor;
+        p->subtype = actor->subtype;
+        if (U16_AT(actor, 0x7A) & 0x40) {
+            p->spriteClut = 0x343F;
+            p->behaviour = 4;
         } else {
-            S16_AT(p, 0x5C) = 0x347F;
-            p[0x5E] = 0;
+            p->spriteClut = 0x347F;
+            p->behaviour = 0;
         }
-        S16_AT(p, 0x60) = (U16_AT(a, 0x7A) >> 4) & 3;
+        p->unk60 = (U16_AT(actor, 0x7A) >> 4) & 3;
         return 1;
     }
     return 0;
 }
 
 /* Starts a nest chick's idle state after its owning controller signals that initial movement is complete. */
-void f_BeginNestChickIdle(void *arg0) {
-    if (U8_AT(VOIDP_AT(arg0, 0x10), 0x5E) == 0) {
-        S16_AT(arg0, 0x40) = 0x14;
-        S16_AT(arg0, 0x4A) = 0x14;
-        S8_AT(arg0, 5) = 1;
+void f_BeginNestChickIdle(Actor *actor) {
+    if (actor->linked->behaviour == 0) {
+        actor->timer = 0x14;
+        actor->velY = 0x14;
+        actor->subState = 1;
     }
 }
 
 /* Applies the two-phase vertical acceleration used by chick hops and caps the downward velocity. */
-void f_ApplyChickVerticalAcceleration(u8 *a) {
-    switch (S16_AT(a, 0x64)) {
+void f_ApplyChickVerticalAcceleration(Actor *actor) {
+    switch (actor->unk64) {
     case 1:
-        if (S16_AT(a, 0x4A) >= 0) {
-            S16_AT(a, 0x64)++;
+        if (actor->velY >= 0) {
+            actor->unk64++;
         }
     case 2:
-        S16_AT(a, 0x4A) += S16_AT(a, 0x50);
-        if (S16_AT(a, 0x4A) > 0x2000) {
-            S16_AT(a, 0x4A) = 0x2000;
+        actor->velY += actor->unk50;
+        if (actor->velY > 0x2000) {
+            actor->velY = 0x2000;
         }
         break;
     }
@@ -14862,10 +14863,10 @@ void f_ApplyChickVerticalAcceleration(u8 *a) {
 extern u8 *D_1F800218;
 typedef struct { u8 pad[0xC0]; u8 *parts[1]; } AreaPartsOwner;
 /* Compares a chick with its assigned nest slot and returns left, center, or right as -1, 0, or 1. */
-s32 f_GetChickNestHorizontalDirection(u8 *a) {
+s32 f_GetChickNestHorizontalDirection(Actor *actor) {
     s16 d;
 
-    d = S16_AT(M2C_FIELD(a, AreaPartsOwner **, 0x10)->parts[S16_AT(a, 0x60)], 0x2C) - S16_AT(a, 0x2E);
+    d = S16_AT(M2C_FIELD((u8 *)actor, AreaPartsOwner **, 0x10)->parts[actor->unk60], 0x2C) - actor->x;
     if (d >= 0x259) {
         return 1;
     }
@@ -14877,41 +14878,41 @@ s32 f_GetChickNestHorizontalDirection(u8 *a) {
 
 /* Consumes Red Chick 0x38 or Blue Chick 0x39, spawns its nest actor, queues the item message, and records
  * delivery progress. */
-s32 f_DeliverChickItemToNest(u8 *a, s32 item)
+s32 f_DeliverChickItemToNest(Actor *actor, s32 item)
 {
     u8 m = 1;
     s32 t;
-    u8 *p = f_AllocateActor(a, 0, 2, 0x14);
+    Actor *p = f_AllocateActor(actor, 0, 2, 0x14);
 
     if (p == NULL) {
         goto fail;
     }
     f_RemoveItemWithoutMessage(item, 1);
     f_QueueItemMessage(item, 5);
-    *(void **)(p + 0x1C) = f_HandleNestChickActor;
-    p[3] = 2;
+    p->callback = f_HandleNestChickActor;
+    p->subtype = 2;
     if (item == 0x39) {
         u8 *g = (u8 *)&g_GameState;
 
-        *(s16 *)(p + 0x5C) = 0x347F;
-        p[0x5E] = 0;
+        p->spriteClut = 0x347F;
+        p->behaviour = 0;
         g[0x1D8]++;
     } else {
-        *(s16 *)(p + 0x5C) = 0x343F;
-        p[0x5E] = 4;
+        p->spriteClut = 0x343F;
+        p->behaviour = 4;
     }
-    m |= p[0x5E];
+    m |= p->behaviour;
     if (D_800BF9F3 == 0) {
         t = 0x1E;
-        *(s16 *)(p + 0x68) = 0;
+        p->unk68 = 0;
     } else {
         f_UpdateEvent(0x3D);
         m <<= 4;
-        *(s16 *)(p + 0x68) = 1;
+        p->unk68 = 1;
         t = 0x78;
     }
     do {
-        *(s32 *)(a + 0x24) = t;
+        AS_S32(actor->next) = t;
     } while (0);
     {
         u8 *g2 = (u8 *)&g_GameState;
@@ -14925,27 +14926,27 @@ fail:
 
 /* Consumes Chick Food 0x4D, selects the active nest, starts its feeding actor, and queues the corresponding
  * custom message. */
-s32 f_FeedChicksAtNest(u8 *a) {
-    u8 *e;
+s32 f_FeedChicksAtNest(Actor *actor) {
+    Actor *e;
     u8 *g;
 
-    e = f_AllocateActor(a, 0, 2, 0x14);
+    e = f_AllocateActor(actor, 0, 2, 0x14);
     if (e != NULL) {
         f_RemoveItemWithoutMessage(0x4D, 1);
-        VOIDP_AT(e, 0x1C) = f_HandleNestChickActor;
-        e[3] = 4;
+        e->callback = f_HandleNestChickActor;
+        e->subtype = 4;
         g = (u8 *)&g_GameState;
-        S16_AT(e, 0x5C) = 0;
+        e->spriteClut = 0;
         if (g[0x82] == 1) {
-            S16_AT(e, 0x68) = 0;
+            e->unk68 = 0;
             g[0x82] |= 0x10;
-            e[0x5E] = g[0x183] & 4;
+            e->behaviour = g[0x183] & 4;
         } else {
-            S16_AT(e, 0x68) = 1;
-            e[0x5E] = (g[0x183] >> 4) & 4;
+            e->unk68 = 1;
+            e->behaviour = (g[0x183] >> 4) & 4;
         }
-        f_QueueResourceMessage(e[0x5E] ? 0x4D : 0x4E, 0x41);
-        S32_AT(a, 0x24) = 0x1E;
+        f_QueueResourceMessage(e->behaviour ? 0x4D : 0x4E, 0x41);
+        AS_S32(actor->next) = 0x1E;
         return 1;
     }
     return 0;
@@ -14954,15 +14955,15 @@ s32 f_FeedChicksAtNest(u8 *a) {
 void f_HandleNestChickActor();
 /* Consumes Nishiki Wings 0x54 and spawns the nest actor variant that starts the Nishiki Wing cutscene.
  * Returns nonzero on success. */
-s32 f_UseNishikiWingsAtNest(u8 *a) {
-    u8 *p = f_AllocateActor(a, 0, 2, 0x14);
+s32 f_UseNishikiWingsAtNest(Actor *actor) {
+    Actor *p = f_AllocateActor(actor, 0, 2, 0x14);
 
     if (p != NULL) {
         f_RemoveItemWithMessage(0x54, 1);
-        VOIDP_AT(p, 0x1C) = f_HandleNestChickActor;
-        p[3] = 5;
-        S16_AT(p, 0x5C) = 0;
-        S32_AT(a, 0x24) = 0x1E;
+        p->callback = f_HandleNestChickActor;
+        p->subtype = 5;
+        p->spriteClut = 0;
+        AS_S32(actor->next) = 0x1E;
         return 1;
     }
     return 0;
@@ -14978,7 +14979,7 @@ extern SVec3Q g_ScratchVectorA_SVec3Q;
  * line action, moves Tomba to the fixed endpoint, then commits progress stage 4.\n\nEvent ownership atlas:
  * starts 0x42 The Stuck Fishhook Line. */
 void f_HandleStuckFishhookLineActor(u8 *a) {
-    u8 *t;
+    Tomba *tomba;
     u8 *e;
     s16 dx, dz;
     s32 dy;
@@ -15020,10 +15021,10 @@ void f_HandleStuckFishhookLineActor(u8 *a) {
         }
         break;
     case 2:
-        t = g_Tomba;
+        tomba = g_Tomba;
         switch (a[5]) {
         case 1:
-            if (t[0x147] != 0) {
+            if (tomba->facing != 0) {
                 S16_AT(a, 0x58) = S16_AT(a, 0x62);
             } else {
                 S16_AT(a, 0x58) = (0x1000 - S16_AT(a, 0x62)) & 0xFFF;
@@ -15044,27 +15045,27 @@ void f_HandleStuckFishhookLineActor(u8 *a) {
                 a[6]++;
                 break;
             case 1:
-                if (t[0x29] != 0) {
+                if (tomba->onGround != 0) {
                     S16_AT(a, 0x40) = 6;
                     a[6]++;
                 }
                 break;
             case 2:
                 if (--S16_AT(a, 0x40) == 0) {
-                    t[4] = 4;
-                    t[5] = 0x21;
-                    t[6] = 0;
-                    t[0x29] = 0;
-                    t[0x147] = 1;
-                    f_ResetTombaControlState(t);
-                    f_SetTombaAnimationIfChanged(t, 0x71, 8);
+                    tomba->state = 4;
+                    tomba->subState = 0x21;
+                    tomba->step = 0;
+                    tomba->onGround = 0;
+                    tomba->facing = 1;
+                    f_ResetTombaControlState(tomba);
+                    f_SetTombaAnimationIfChanged(tomba, 0x71, 8);
                     a[6]++;
-                    dz = 0x204C - S16_AT(t, 0x36);
-                    dx = 0x49B3 - S16_AT(t, 0x2E);
-                    dy = -0x56C - *(u16 *)(t + 0x32);
+                    dz = 0x204C - tomba->z;
+                    dx = 0x49B3 - tomba->x;
+                    dy = -0x56C - AS_U16(tomba->y);
                     ang = ratan2(-dz, dx);
                     n = 0x40;
-                    S16_AT(t, 0x56) = (ang + 0x800) & 0xFFF;
+                    tomba->rotY = (ang + 0x800) & 0xFFF;
                     S16_AT(a, 0x40) = 0x40;
                     x = (dx << 8) / n;
                     y = ((s16)dy << 8) / n;
@@ -15084,10 +15085,10 @@ void f_HandleStuckFishhookLineActor(u8 *a) {
             case 3:
                 if (S16_AT(a, 0x40) != 0) {
                     S16_AT(a, 0x40)--;
-                    S32_AT(t, 0x2C) += S16_AT(a, 0x4E) << 8;
-                    S32_AT(t, 0x30) += S16_AT(a, 0x50) << 8;
-                    S32_AT(t, 0x34) += S16_AT(a, 0x52) << 8;
-                    t[0x29] = 0;
+                    POS_X(tomba) += S16_AT(a, 0x4E) << 8;
+                    POS_Y(tomba) += S16_AT(a, 0x50) << 8;
+                    POS_Z(tomba) += S16_AT(a, 0x52) << 8;
+                    tomba->onGround = 0;
                 } else {
                     a[6]++;
                     D_800E8078 = 0x800;
@@ -15095,25 +15096,25 @@ void f_HandleStuckFishhookLineActor(u8 *a) {
                 if ((S16_AT(a, 0x4A) += 0x180) > 0x3000) {
                     S16_AT(a, 0x4A) = 0x3000;
                 }
-                S32_AT(t, 0x30) += S16_AT(a, 0x4A) << 8;
+                POS_Y(tomba) += S16_AT(a, 0x4A) << 8;
                 break;
             case 4:
                 D_800BF9B5 = 4;
-                S16_AT(t, 0x2E) = 0x49B3;
-                S16_AT(t, 0x32) = -0x56C;
-                S16_AT(t, 0x36) = 0x204C;
-                t[0x29] = 1;
-                t[0x2A] = 0x22;
+                tomba->x = 0x49B3;
+                tomba->y = -0x56C;
+                tomba->z = 0x204C;
+                tomba->onGround = 1;
+                tomba->zone = 0x22;
                 g_TombaZone = 0x22;
                 a[4]++;
                 break;
             }
             g_ScratchVectorA_SVec3Q.x = 0;
-            k = S32_AT(t, 0xDC);
+            k = AS_S32(tomba->parts[7]);
             g_ScratchVectorA_SVec3Q.y = 0;
             g_ScratchVectorA_SVec3Q.z = 0;
             f_PositionActorFromModelParts(a, 0, k, k, &g_ScratchVectorA_SVec3Q);
-            f_SetCameraFocusPosition(t + 0x2C);
+            f_SetCameraFocusPosition(POS(tomba));
             break;
         }
         f_UpdateActorScaledModelTransforms(a);
@@ -15263,9 +15264,9 @@ void f_HandlePigBallPickupActor(u8 *a)
 void f_HandlePigBallPickupActor();
 /* Spawns the temporary Pig Ball pickup at the source actor when Ball to the Pigs bit 0x02 is clear and no Pig
  * Ball actor is already active. Returns nonzero after a successful spawn. */
-s32 f_SpawnPigBallPickup(u8 *a) {
+s32 f_SpawnPigBallPickup(Actor *actor) {
     u8 *g = (u8 *)&g_GameState;
-    u8 *e;
+    Actor *e;
 
     if (g[0xC6] & 2) {
         goto fail;
@@ -15273,24 +15274,24 @@ s32 f_SpawnPigBallPickup(u8 *a) {
     if (g[0x164] != 0) {
         return 0;
     }
-    e = f_AllocateActor(a, 0, 2, 0x56);
+    e = f_AllocateActor(actor, 0, 2, 0x56);
     if (e == NULL) {
     fail:
         return 0;
     }
-    VOIDP_AT(e, 0x1C) = f_HandlePigBallPickupActor;
-    S16_AT(e, 0x2E) = S16_AT(a, 0x2E);
-    S16_AT(e, 0x32) = S16_AT(a, 0x32);
-    S16_AT(e, 0x36) = S16_AT(a, 0x36);
-    e[0x2A] = a[0x2A];
+    e->callback = f_HandlePigBallPickupActor;
+    e->x = actor->x;
+    e->y = actor->y;
+    e->z = actor->z;
+    e->zone = actor->zone;
     g[0x164] = 1;
-    f_SpawnTransientEffectAtFixedPosition(0x30, e + 0x2C, -0xA);
+    f_SpawnTransientEffectAtFixedPosition(0x30, POS(e), -0xA);
     f_PlaySoundEffect(0x37, 0x20, 0);
     return 1;
 }
 
 #define SL(i) (*(u8 **)(a + 0xC0 + (i) * 4))
-void f_ResolveSuspendedPickupChainEndpoint(u8 *a);
+void f_ResolveSuspendedPickupChainEndpoint(Actor *a);
 /* Updates the Rare Fish or Blue Bucket suspension chain: resolves the endpoint, damps the chain angle,
  * updates the anchor, and positions each allocated chain segment. */
 s32 f_UpdateSuspendedPickupChainGeometry(u8 *a)
@@ -15329,24 +15330,24 @@ s32 f_UpdateSuspendedPickupChainGeometry(u8 *a)
 }
 
 extern u16 D_801498C4[];
-void f_DrawSuspendedPickupChainSegment(u8 *a);
+void f_DrawSuspendedPickupChainSegment(Actor *a);
 /* Allocates the controller's child records and spawns either the Rare Fish or Blue Bucket pickup according to
  * controller variant. */
-void f_InitializeRareFishOrBucketController(u8 *a)
+void f_InitializeRareFishOrBucketController(Actor *actor)
 {
     s32 i;
     u8 *c;
     u8 *p;
 
-    a[8] = 0xD;
-    if (g_FreeModelPartCount < a[8]) {
-        a[4] = 3;
+    actor->partFrame = 0xD;
+    if (g_FreeModelPartCount < actor->partFrame) {
+        actor->state = 3;
         return;
     }
-    a[9] = a[8];
-    for (i = 0; i < a[8]; i++) {
+    actor->partCount = actor->partFrame;
+    for (i = 0; i < actor->partFrame; i++) {
         c = f_AllocateActorModelPart();
-        *(u8 **)(a + i * 4 + 0xC0) = c;
+        *(u8 **)((u8 *)actor + i * 4 + 0xC0) = c;
         S16_AT(c, 6) = i - 1;
         S16_AT(c, 0) = 0;
         S16_AT(c, 2) = D_801498C4[i];
@@ -15356,18 +15357,18 @@ void f_InitializeRareFishOrBucketController(u8 *a)
         S16_AT(c, 0xC) = 0;
         f_SetActorPartModel(c, 0xC, i + 0x18);
     }
-    a[0xB] = 0x20;
-    a[0xD] = 0;
-    S32_AT(a, 0x18) = (s32)f_DrawSuspendedPickupChainSegment;
-    a[8]--;
+    actor->renderKind = 0x20;
+    actor->renderMode = 0;
+    S32_AT(actor, 0x18) = (s32)f_DrawSuspendedPickupChainSegment;
+    actor->partFrame--;
     for (i = 0xF; i >= 0; i--) {
-        ((s16 *)(a + 0x60))[i] = 0;
+        ((s16 *)((u8 *)&actor->unk60))[i] = 0;
     }
-    p = a + 0x60;
-    switch (a[3]) {
+    p = (u8 *)&actor->unk60;
+    switch (actor->subtype) {
     case 0:
-        S16_AT(a, 0x56) = 0xD28;
-        *(u8 **)(a + 0x10) = f_SpawnRareFishPickup(a);
+        actor->rotY = 0xD28;
+        AS_PTR(actor->linked) = f_SpawnRareFishPickup(actor);
         S16_AT(p, 0x18) = 0;
         S16_AT(p, 0x12) = 0x1A4;
         S16_AT(p, 0x14) = 0;
@@ -15376,8 +15377,8 @@ void f_InitializeRareFishOrBucketController(u8 *a)
         S16_AT(p, 0x1E) = 0;
         break;
     case 1:
-        S16_AT(a, 0x56) = 0x6A4;
-        *(u8 **)(a + 0x10) = f_SpawnBlueBucketPickup(a);
+        actor->rotY = 0x6A4;
+        AS_PTR(actor->linked) = f_SpawnBlueBucketPickup(actor);
         S16_AT(p, 0x18) = 0;
         S16_AT(p, 0x12) = 0x190;
         S16_AT(p, 0x14) = 0;
@@ -15386,27 +15387,27 @@ void f_InitializeRareFishOrBucketController(u8 *a)
         S16_AT(p, 0x1E) = 0;
         break;
     }
-    if (S32_AT(a, 0x10) == 0) {
-        a[0xB] = 0;
+    if (AS_S32(actor->linked) == 0) {
+        actor->renderKind = 0;
         S16_AT(p, 0x1A) = 0x200;
     }
-    a[4]++;
+    actor->state++;
 }
 
 /* Detects when the suspended pickup has reached or left its chain endpoint, extends the visible chain by one
  * segment, and records the linked pickup position as the controller's terminal anchor. */
-void f_ResolveSuspendedPickupChainEndpoint(u8 *a)
+void f_ResolveSuspendedPickupChainEndpoint(Actor *actor)
 {
-    s16 *q = (s16 *)(a + 0x60);
-    u8 *o = PTR_AT(a, 0x10);
-    u8 *p = PTR_AT(a, 0xF0);
-    u8 *r = PTR_AT(a, 0xC0);
+    s16 *q = (s16 *)((u8 *)&actor->unk60);
+    u8 *o = actor->linked;
+    u8 *p = actor->parts[12];
+    u8 *r = actor->parts[0];
 
     s16 dx = (S32_AT(p, 0x2C) - S32_AT(r, 0x2C)) >> 1;
     s16 dy = (S32_AT(p, 0x30) - S32_AT(r, 0x30)) >> 1;
     s16 dz = (S32_AT(p, 0x34) - S32_AT(r, 0x34)) >> 1;
 
-    if (f_TestAndQueueActorForRenderWithXYZOffset(a, dx, dy, dz) == 0) {
+    if (f_TestAndQueueActorForRenderWithXYZOffset(actor, dx, dy, dz) == 0) {
         if (o == NULL) {
             return;
         }
@@ -15414,27 +15415,27 @@ void f_ResolveSuspendedPickupChainEndpoint(u8 *a)
             return;
         }
     }
-    a[1] = 1;
-    a[8]++;
-    f_UpdateActorUnscaledModelTransforms(a);
+    actor->active = 1;
+    actor->partFrame++;
+    f_UpdateActorUnscaledModelTransforms(actor);
     if (o != NULL) {
-        S16_AT(o, 0x36) = U16_AT(PTR_AT(a, 0xF0), 0x34);
-        S16_AT(a, 0x4E) = U16_AT(a, 0x60);
-        S16_AT(a, 0x50) = q[1];
-        S16_AT(a, 0x52) = U16_AT(o, 0x36);
-        PTR_AT(a, 0x14) = a + 0x66;
-        q[3] = U16_AT(PTR_AT(a, 0xF0), 0x2C);
-        q[4] = U16_AT(PTR_AT(a, 0xF0), 0x30);
-        q[5] = U16_AT(PTR_AT(a, 0xF0), 0x34);
+        S16_AT(o, 0x36) = U16_AT(actor->parts[12], 0x34);
+        actor->unk4E = actor->unk60;
+        actor->unk50 = q[1];
+        actor->unk52 = U16_AT(o, 0x36);
+        actor->unk14 = (u8 *)&actor->unk66;
+        q[3] = U16_AT(actor->parts[12], 0x2C);
+        q[4] = U16_AT(actor->parts[12], 0x30);
+        q[5] = U16_AT(actor->parts[12], 0x34);
     }
-    a[8]--;
+    actor->partFrame--;
 }
 
 /* Integrates and clamps the Blue Bucket suspension angle and angular velocity, then derives the chain anchor
  * position with sine and cosine. */
-s32 f_UpdateBlueBucketPendulumMotion(u8 *a)
+s32 f_UpdateBlueBucketPendulumMotion(Actor *actor)
 {
-    u8 *p = a + 0x60;
+    u8 *p = (u8 *)&actor->unk60;
     s16 c;
 
     if (abs(S16_AT(p, 0xC)) >= 0x3D) {
@@ -15474,28 +15475,28 @@ s32 f_UpdateBlueBucketPendulumMotion(u8 *a)
 
 extern s8 g_TombaZone_s8Array[];
 /* f_UpdateBlueBucketSuspension, inlined */
-static inline s32 inl_8012894C(s32 arg0) {
+static inline s32 inl_8012894C(Actor *actor) {
     s32 var_v0;
     u8 temp_v1;
     void *temp_v0;
 
-    temp_v1 = U8_AT(arg0, 5);
+    temp_v1 = actor->subState;
     switch (temp_v1) {                              /* irregular */
     case 0:
-        temp_v0 = VOIDP_AT(arg0, 0x10);
+        temp_v0 = actor->linked;
         if ((temp_v0 == NULL) || (U8_AT(temp_v0, 0x5E) == 2)) {
-            S8_AT(arg0, 0xB) = 0;
-            VOIDP_AT(arg0, 0x10) = NULL;
-            U8_AT(arg0, 5) = (u8) (U8_AT(arg0, 5) + 1);
+            actor->renderKind = 0;
+            AS_VOIDP(actor->linked) = NULL;
+            actor->subState = (u8) (actor->subState + 1);
         }
         var_v0 = (u8) *((u8 *)g_TombaZone_s8Array) < 6U;
         if (var_v0 != 0) {
-            f_UpdateSuspendedPickupChainGeometry(arg0);
-            return f_UpdateBlueBucketPendulumMotion(arg0);
+            f_UpdateSuspendedPickupChainGeometry(actor);
+            return f_UpdateBlueBucketPendulumMotion(actor);
         }
         return var_v0;
     case 1:
-        var_v0 = f_UpdateSuspendedPickupChainGeometry(arg0);
+        var_v0 = f_UpdateSuspendedPickupChainGeometry(actor);
         return var_v0;
     default:
         return 1;
@@ -15503,60 +15504,60 @@ static inline s32 inl_8012894C(s32 arg0) {
 }
 /* Lifecycle callback for the shared Rare Fish and Blue Bucket suspension controller. Variant 0 updates the
  * static chain; variant 1 adds pendulum motion while the pickup remains linked. */
-void f_HandleRareFishOrBucketSuspension(u8 *a) {
+void f_HandleRareFishOrBucketSuspension(Actor *actor) {
     u8 *p;
 
-    switch (a[4]) {
+    switch (actor->state) {
     case 0:
-        f_InitializeRareFishOrBucketController(a);
+        f_InitializeRareFishOrBucketController(actor);
         break;
     case 1:
-        switch (a[3]) {
+        switch (actor->subtype) {
         case 0:
-            switch (a[5]) {
+            switch (actor->subState) {
             case 0:
-                p = PTR_AT(a, 0x10);
+                p = actor->linked;
                 if (p == NULL || p[0x5E] == 2) {
-                    a[0xB] = 0;
-                    PTR_AT(a, 0x10) = NULL;
-                    a[5]++;
+                    actor->renderKind = 0;
+                    AS_PTR(actor->linked) = NULL;
+                    actor->subState++;
                 }
             case 1:
-                f_UpdateSuspendedPickupChainGeometry(a);
+                f_UpdateSuspendedPickupChainGeometry(actor);
                 break;
             }
             break;
         case 1:
-            inl_8012894C((s32)a);
+            inl_8012894C((s32)actor);
             break;
         }
         break;
     case 2:
         break;
     case 3:
-        f_DestroyActor(a);
+        f_DestroyActor(actor);
         break;
     }
 }
 
 /* Updates the static Rare Fish suspension state, detaching the linked pickup after its pickup behavior
  * reaches state 2 and continuing to update the chain geometry. */
-s32 f_UpdateRareFishSuspension(s32 arg0) {
+s32 f_UpdateRareFishSuspension(Actor *actor) {
     u8 temp_v1;
     void *temp_v0;
 
-    temp_v1 = U8_AT(arg0, 5);
+    temp_v1 = actor->subState;
     switch (temp_v1) {                              /* irregular */
     case 0:
-        temp_v0 = VOIDP_AT(arg0, 0x10);
+        temp_v0 = actor->linked;
         if ((temp_v0 == NULL) || (U8_AT(temp_v0, 0x5E) == 2)) {
-            S8_AT(arg0, 0xB) = 0;
-            VOIDP_AT(arg0, 0x10) = NULL;
-            U8_AT(arg0, 5) = (u8) (U8_AT(arg0, 5) + 1);
+            actor->renderKind = 0;
+            AS_VOIDP(actor->linked) = NULL;
+            actor->subState = (u8) (actor->subState + 1);
         }
         /* fallthrough */
     case 1:
-        return f_UpdateSuspendedPickupChainGeometry(arg0);
+        return f_UpdateSuspendedPickupChainGeometry(actor);
     default:
         return 1;
     }
@@ -15564,28 +15565,28 @@ s32 f_UpdateRareFishSuspension(s32 arg0) {
 
 /* Updates the Blue Bucket suspension state. Before detachment it runs both chain geometry and pendulum motion
  * in supported areas; after detachment it keeps only the chain geometry active. */
-s32 f_UpdateBlueBucketSuspension(s32 arg0) {
+s32 f_UpdateBlueBucketSuspension(Actor *actor) {
     s32 var_v0;
     u8 temp_v1;
     void *temp_v0;
 
-    temp_v1 = U8_AT(arg0, 5);
+    temp_v1 = actor->subState;
     switch (temp_v1) {                              /* irregular */
     case 0:
-        temp_v0 = VOIDP_AT(arg0, 0x10);
+        temp_v0 = actor->linked;
         if ((temp_v0 == NULL) || (U8_AT(temp_v0, 0x5E) == 2)) {
-            S8_AT(arg0, 0xB) = 0;
-            VOIDP_AT(arg0, 0x10) = NULL;
-            U8_AT(arg0, 5) = (u8) (U8_AT(arg0, 5) + 1);
+            actor->renderKind = 0;
+            AS_VOIDP(actor->linked) = NULL;
+            actor->subState = (u8) (actor->subState + 1);
         }
         var_v0 = (u8) *((u8 *)g_TombaZone_s8Array) < 6U;
         if (var_v0 != 0) {
-            f_UpdateSuspendedPickupChainGeometry(arg0);
-            return f_UpdateBlueBucketPendulumMotion(arg0);
+            f_UpdateSuspendedPickupChainGeometry(actor);
+            return f_UpdateBlueBucketPendulumMotion(actor);
         }
         return var_v0;
     case 1:
-        var_v0 = f_UpdateSuspendedPickupChainGeometry(arg0);
+        var_v0 = f_UpdateSuspendedPickupChainGeometry(actor);
         /* Duplicate return node #9. Try simplifying control flow for better match */
         return var_v0;
     default:
@@ -15652,168 +15653,168 @@ void f_RunA00Event4ItemUseCutscene(u8 *a) {
 
 /* Runs the Star-shaped Cog installation cutscene: removes item 0x24 with its alternate message, advances Net
  * Bridge cutscene stage 9, sets camera targets, and closes dialogue. */
-void f_RunNetBridgeCogInstallationCutscene(u8 *a) {
+void f_RunNetBridgeCogInstallationCutscene(Actor *actor) {
     u8 *g;
 
-    switch (a[6]) {
+    switch (actor->step) {
     case 0:
-        f_InitializeActorScript(a, D_8001B860, D_80149E50[D_800BF830]);
-        a[0x70] = 2;
-        a[6]++;
+        f_InitializeActorScript(actor, D_8001B860, D_80149E50[D_800BF830]);
+        actor->scriptStatus = 2;
+        actor->step++;
         break;
     case 1:
-        if (a[0x70] == 0) {
+        if (actor->scriptStatus == 0) {
             f_RemoveItemWithAltMessage(0x24, 1);
             D_800BF9DD = 9;
-            a[0x70] = 2;
-            a[6]++;
+            actor->scriptStatus = 2;
+            actor->step++;
         }
         break;
     case 2:
-        if (a[0x70] == 0) {
+        if (actor->scriptStatus == 0) {
             g = (u8 *)g_SceneState;
             S16_AT(g, 0x22) = 0xB4;
             S16_AT(g, 0x1E) = 0;
             S16_AT(g, 0x26) = 0xFA;
-            a[0x70] = 2;
-            a[6]++;
+            actor->scriptStatus = 2;
+            actor->step++;
         }
         break;
     case 3:
-        if (f_UpdateScriptedInteractionApproach(a, 0) != 0 && a[0x70] == 0) {
-            a[0x70] = 2;
-            a[6]++;
+        if (f_UpdateScriptedInteractionApproach(actor, 0) != 0 && actor->scriptStatus == 0) {
+            actor->scriptStatus = 2;
+            actor->step++;
         }
         break;
     case 4:
-        if (a[0x70] == 0xFF) {
+        if (actor->scriptStatus == 0xFF) {
             f_StartCurrentScriptActorConversation();
         }
         break;
     }
-    f_RunActorScriptInterpreter(a);
-    f_UpdateActorOrbitAroundAnchor(a);
-    f_AdvanceActorAnimationAndStoreCompletion(a);
+    f_RunActorScriptInterpreter(actor);
+    f_UpdateActorOrbitAroundAnchor(actor);
+    f_AdvanceActorAnimationAndStoreCompletion(actor);
 }
 
 extern s16 D_800BF82A;
 /* Gold Fishhook recovery sequence. Animates the hook, spawns its variant-1 pickup, advances
  * GoldFishhookProgress, and restores control. */
-void f_HandleGoldFishhookRecovery(u8 *a) {
+void f_HandleGoldFishhookRecovery(Actor *actor) {
     u8 *g = g_CameraState_u8Array;
 
-    switch (a[6]) {
+    switch (actor->step) {
     case 0:
-        *(s32 *)(a + 0x80) = f_PlaySoundEffect(0x9D, -0xD, 0x28);
-        f_InitializeActorScript(a, D_8001B860, D_80149E50[D_800BF830]);
-        a[0x70] = 2;
-        a[6]++;
+        S32_AT(actor, 0x80) = f_PlaySoundEffect(0x9D, -0xD, 0x28);
+        f_InitializeActorScript(actor, D_8001B860, D_80149E50[D_800BF830]);
+        actor->scriptStatus = 2;
+        actor->step++;
         break;
     case 1:
-        if (a[0x70] != 0) {
+        if (actor->scriptStatus != 0) {
             break;
         }
-        S16_AT(a, 0x4A) = -8;
-        a[6]++;
+        actor->velY = -8;
+        actor->step++;
         break;
     case 2:
-        S16_AT(a, 0x4A) -= 2;
-        if (S16_AT(a, 0x4A) < -0x4F) {
-            S16_AT(a, 0x4A) = -0x50;
+        actor->velY -= 2;
+        if (actor->velY < -0x4F) {
+            actor->velY = -0x50;
         }
-        S16_AT(a, 0x50) += S16_AT(a, 0x4A);
-        if (S16_AT(a, 0x50) > D_800BF82A - 0x500) {
+        actor->unk50 += actor->velY;
+        if (actor->unk50 > D_800BF82A - 0x500) {
             break;
         }
-        f_StopSoundEffectHandle(*(s32 *)(a + 0x80));
-        a[0x70] = 2;
-        a[6]++;
+        f_StopSoundEffectHandle(S32_AT(actor, 0x80));
+        actor->scriptStatus = 2;
+        actor->step++;
         break;
     case 3:
-        if (a[0x70] != 0) {
+        if (actor->scriptStatus != 0) {
             break;
         }
-        f_SpawnGoldFishhookPickup(a, 0);
+        f_SpawnGoldFishhookPickup(actor, 0);
         g_GameState.pad1[0x16E] |= 0x12;
         f_PlaySoundEffect(0x90, -0x17, 0x38);
-        a[6]++;
+        actor->step++;
         break;
     case 4:
         if ((D_800BF9DF & 0xF) != 0xF) {
             break;
         }
-        f_SpawnSmallFishActor(a, 5, 2);
-        f_SpawnSmallFishActor(a, 5, 3);
-        a[0x70] = 2;
-        a[6]++;
+        f_SpawnSmallFishActor(actor, 5, 2);
+        f_SpawnSmallFishActor(actor, 5, 3);
+        actor->scriptStatus = 2;
+        actor->step++;
         break;
     case 5:
-        if (a[0x70] != 0) {
+        if (actor->scriptStatus != 0) {
             break;
         }
         f_UpdateCameraFollowTomba();
         g[0x64] = 0;
-        S16_AT(a, 0x56) = ratan2(S16_AT(a, 0x36) - g_TombaZ, g_TombaX - S16_AT(a, 0x2E)) & 0xFFF;
+        actor->rotY = ratan2(actor->z - g_TombaZ, g_TombaX - actor->x) & 0xFFF;
         g_InteriorTransitionGate = 3;
-        f_SetActorAnimationIfChanged(a, 0, 4);
-        a[6]++;
+        f_SetActorAnimationIfChanged(actor, 0, 4);
+        actor->step++;
         break;
     case 6:
         if (g_InteriorTransitionGate != 0) {
             break;
         }
-        S16_AT(a, 0x4A) = 0x48;
-        a[6]++;
+        actor->velY = 0x48;
+        actor->step++;
         break;
     case 7:
-        S16_AT(a, 0x4A) -= 2;
-        if (S16_AT(a, 0x4A) < 8) {
-            S16_AT(a, 0x4A) = 8;
+        actor->velY -= 2;
+        if (actor->velY < 8) {
+            actor->velY = 8;
         }
-        S16_AT(a, 0x50) += S16_AT(a, 0x4A);
-        if (S16_AT(a, 0x50) >= D_800BF82A) {
-            S16_AT(a, 0x50) = D_800BF82A;
-            a[0x70] = 2;
-            a[6]++;
+        actor->unk50 += actor->velY;
+        if (actor->unk50 >= D_800BF82A) {
+            actor->unk50 = D_800BF82A;
+            actor->scriptStatus = 2;
+            actor->step++;
         }
     case 8:
-        if (a[0x70] == 0xFF) {
+        if (actor->scriptStatus == 0xFF) {
             f_StartCurrentScriptActorConversation();
         }
         break;
     }
-    f_RunActorScriptInterpreter(a);
-    f_UpdateActorOrbitAroundAnchor(a);
-    f_AdvanceActorAnimationAndStoreCompletion(a);
+    f_RunActorScriptInterpreter(actor);
+    f_UpdateActorOrbitAroundAnchor(actor);
+    f_AdvanceActorAnimationAndStoreCompletion(actor);
 }
 
 extern u8 *D_80149E70;
 extern u8 D_800BFAD8;
 /* Runs the area-selected dialogue and either closes it when Tomba lacks the Star-shaped Cog or loops into the
  * Cog-specific response while the item is owned. */
-void f_RunStarShapedCogRequirementDialogue(u8 *a) {
-    switch (a[6]) {
+void f_RunStarShapedCogRequirementDialogue(Actor *actor) {
+    switch (actor->step) {
     case 0:
-        f_InitializeActorScript(a, D_8001B860, D_80149E50[D_800BF830]);
-        a[0x70] = 2;
-        a[6]++;
+        f_InitializeActorScript(actor, D_8001B860, D_80149E50[D_800BF830]);
+        actor->scriptStatus = 2;
+        actor->step++;
         break;
     case 1:
-        if (a[0x70] == 0xFF) {
+        if (actor->scriptStatus == 0xFF) {
             if (D_800BFAD8 != 0) {
-                f_InitializeActorScript(a, D_8001B860, D_80149E70);
-                a[0x70] = 2;
-                a[0xBF] = 0xD;
-                a[6] = 1;
+                f_InitializeActorScript(actor, D_8001B860, D_80149E70);
+                actor->scriptStatus = 2;
+                actor->unkBF = 0xD;
+                actor->step = 1;
             } else {
                 f_StartCurrentScriptActorConversation();
             }
         }
         break;
     }
-    f_RunActorScriptInterpreter(a);
-    f_UpdateActorOrbitAroundAnchor(a);
-    f_AdvanceActorAnimationAndStoreCompletion(a);
+    f_RunActorScriptInterpreter(actor);
+    f_UpdateActorOrbitAroundAnchor(actor);
+    f_AdvanceActorAnimationAndStoreCompletion(actor);
 }
 
 s32 func_80129100(u8 *a) {
@@ -15830,133 +15831,133 @@ s32 func_80129100(u8 *a) {
 }
 
 /* Changes a Kainen's House child model's rotation speed as rescue progress crosses 6, 7, and 0x10. */
-void f_UpdateKainenHouseRotatingEffect(u8 *a) {
+void f_UpdateKainenHouseRotatingEffect(Actor *actor) {
     u8 *p;
     s32 d;
 
-    if (f_TestAndQueueActorForRender(a) != 0) {
-        switch (a[5]) {
+    if (f_TestAndQueueActorForRender(actor) != 0) {
+        switch (actor->subState) {
         case 0:
             if (g_GameState.pad1[0x47] == 0xFF) {
-                a[5] = 5;
-                S16_AT(a, 0x94) = 0x40;
+                actor->subState = 5;
+                actor->unk94 = 0x40;
             } else if (g_GameState.pad1[0x16F] >= 7) {
-                a[5] = 3;
-                S16_AT(a, 0x94) = 0x100;
+                actor->subState = 3;
+                actor->unk94 = 0x100;
             } else {
-                a[5] = 1;
-                S16_AT(a, 0x94) = 0x200;
+                actor->subState = 1;
+                actor->unk94 = 0x200;
             }
             break;
         case 1:
             if (D_800BF9E0 >= 6) {
-                a[5]++;
+                actor->subState++;
             }
             break;
         case 2:
-            if ((S16_AT(a, 0x94) -= 0x20) <= 0x100) {
-                S16_AT(a, 0x94) = 0x100;
-                a[5]++;
+            if ((actor->unk94 -= 0x20) <= 0x100) {
+                actor->unk94 = 0x100;
+                actor->subState++;
             }
             break;
         case 3:
             if (D_800BF9E0 >= 0x10) {
-                a[5]++;
+                actor->subState++;
             }
             break;
         case 4:
-            if ((S16_AT(a, 0x94) -= 8) <= 0x40) {
-                S16_AT(a, 0x94) = 0x40;
-                a[5]++;
+            if ((actor->unk94 -= 8) <= 0x40) {
+                actor->unk94 = 0x40;
+                actor->subState++;
             }
             break;
         case 5:
             break;
         }
-        p = *(u8 **)(a + 0xC0);
-        d = *(u16 *)(a + 0x94);
+        p = actor->parts[0];
+        d = AS_U16(actor->unk94);
         S16_AT(p, 0xC) += d;
-        f_UpdateActorUnscaledModelTransforms(a, d);
+        f_UpdateActorUnscaledModelTransforms(actor, d);
     }
 }
 
 extern u8 *f_AllocateActor();
-void f_HandleInteriorEffectActor(u8 *a);
+void f_HandleInteriorEffectActor(Actor *a);
 /* Updates a Windmill interior child effect during cutscene stages 8, 9, and 0x0F; removes it outside the
  * Windmill interior. */
-void f_UpdateWindmillInteriorEffect(u8 *a)
+void f_UpdateWindmillInteriorEffect(Actor *actor)
 {
-    u8 *b = *(u8 **)(a + 0x10);
+    u8 *b = actor->linked;
     u8 *g;
-    u8 *c;
+    Actor *c;
     s32 i;
 
     if (g_InsideWeaponlessInterior == 0 || (g = (u8 *)&g_GameState, g[0x4C] == 0xFF)) {
-        a[4] = 3;
+        actor->state = 3;
         return;
     }
-    switch (a[5]) {
+    switch (actor->subState) {
     case 0:
         if (g[0x16E] == 8) {
-            c = f_AllocateActor(a, 0x82, 3, 7);
+            c = f_AllocateActor(actor, 0x82, 3, 7);
             if (c != NULL) {
-                *(void **)(c + 0x1C) = f_HandleInteriorEffectActor;
-                c[3] = 4;
-                S16_AT(c, 0x2E) = S16_AT(a, 0x2E);
-                S16_AT(c, 0x32) = S16_AT(a, 0x32);
-                S16_AT(c, 0x36) = S16_AT(a, 0x36);
-                S16_AT(c, 0x54) = S16_AT(a, 0x54);
-                S16_AT(c, 0x56) = S16_AT(a, 0x56);
-                S16_AT(c, 0x58) = S16_AT(a, 0x58);
+                c->callback = f_HandleInteriorEffectActor;
+                c->subtype = 4;
+                c->x = actor->x;
+                c->y = actor->y;
+                c->z = actor->z;
+                c->rotX = actor->rotX;
+                c->rotY = actor->rotY;
+                c->rotZ = actor->rotZ;
             }
-            for (i = 0; i < a[8]; i++) {
-                S16_AT(PARTS(a)[i], 0x3A) = 0x96;
+            for (i = 0; i < actor->partFrame; i++) {
+                S16_AT(PARTS((u8 *)actor)[i], 0x3A) = 0x96;
             }
-            a[5]++;
+            actor->subState++;
         }
         break;
     case 1:
-        for (i = 0; i < a[8]; i++) {
-            u8 *p = PARTS(a)[i];
+        for (i = 0; i < actor->partFrame; i++) {
+            u8 *p = PARTS((u8 *)actor)[i];
             if (S16_AT(p, 8) < 0x540) {
                 S16_AT(p, 8) += 0x40;
             }
         }
         if (D_800BF9DE == 9) {
-            S16_AT(a, 0x40) = 8;
-            a[5]++;
+            actor->timer = 8;
+            actor->subState++;
         }
         break;
     case 2:
-        if (S16_AT(a, 0x40) != 0) {
-            S16_AT(a, 0x40)--;
+        if (actor->timer != 0) {
+            actor->timer--;
             break;
         }
-        for (i = 0; i < a[8]; i++) {
-            u8 *p = PARTS(a)[i];
+        for (i = 0; i < actor->partFrame; i++) {
+            u8 *p = PARTS((u8 *)actor)[i];
             if (S16_AT(p, 8) >= 0x2C1) {
                 S16_AT(p, 8) -= 0x40;
             }
         }
         if (D_800BF9DE == 0xF) {
-            a[5]++;
+            actor->subState++;
         }
         break;
     case 3:
-        for (i = 0; i < a[8]; i++) {
-            u8 *p = PARTS(a)[i];
+        for (i = 0; i < actor->partFrame; i++) {
+            u8 *p = PARTS((u8 *)actor)[i];
             if (S16_AT(p, 8) >= 0xC1) {
                 S16_AT(p, 8) -= 0x40;
             }
         }
         break;
     }
-    S16_AT(a, 0x56) = S16_AT(b, 0xA);
-    S16_AT(a, 0x2E) = S16_AT(b, 0x2C);
-    S16_AT(a, 0x32) = S16_AT(b, 0x30);
-    S16_AT(a, 0x36) = S16_AT(b, 0x34);
-    a[1] = 1;
-    f_UpdateActorSequentialAxisModelTransforms(a);
+    actor->rotY = S16_AT(b, 0xA);
+    actor->x = S16_AT(b, 0x2C);
+    actor->y = S16_AT(b, 0x30);
+    actor->z = S16_AT(b, 0x34);
+    actor->active = 1;
+    f_UpdateActorSequentialAxisModelTransforms(actor);
 }
 
 /* Resident-called render callback that transforms every actor part at +0xC0 onward and draws its repeated
@@ -15988,86 +15989,86 @@ typedef struct { u8 pad[0xC0]; u8 *parts[8]; } PO;
 extern s16 *D_80149EBC[];
 /* Initializes interior-effect variants 0 through 2 from a local placement/model table. Variants 0/1 allocate
  * four model records; variant 2 allocates the single Kainen's House rotating record. */
-void f_InitializeTableDrivenInteriorEffect(u8 *a)
+void f_InitializeTableDrivenInteriorEffect(Actor *actor)
 {
     u8 *q;
     s16 *t;
     s32 i;
 
-    if (a[3] < 2) {
-        a[8] = 4;
+    if (actor->subtype < 2) {
+        actor->partFrame = 4;
     } else {
-        a[8] = 1;
+        actor->partFrame = 1;
     }
-    if (g_FreeModelPartCount < a[8]) {
-        a[4] = 3;
+    if (g_FreeModelPartCount < actor->partFrame) {
+        actor->state = 3;
         return;
     }
-    a[9] = a[8];
-    a[4]++;
-    a[0xD] = 0;
-    a[0xB] = 0;
-    t = D_80149EBC[a[3] >> 1];
-    for (i = 0; i < a[8]; i++) {
+    actor->partCount = actor->partFrame;
+    actor->state++;
+    actor->renderMode = 0;
+    actor->renderKind = 0;
+    t = D_80149EBC[actor->subtype >> 1];
+    for (i = 0; i < actor->partFrame; i++) {
         q = f_AllocateActorModelPart();
-        PT_ff7a(a, i) = q;
+        PT_ff7a((u8 *)actor, i) = q;
         S16_AT(q, 6) = *t++;
-        S16_AT(PT_ff7a(a, i), 0) = 0;
-        S16_AT(PT_ff7a(a, i), 2) = 0;
-        S16_AT(PT_ff7a(a, i), 4) = 0;
-        S16_AT(PT_ff7a(a, i), 8) = *t++;
-        S16_AT(PT_ff7a(a, i), 0xA) = *t++;
-        S16_AT(PT_ff7a(a, i), 0xC) = *t++;
-        f_SetActorPartModel(PT_ff7a(a, i), 0xC, *t++);
+        S16_AT(PT_ff7a((u8 *)actor, i), 0) = 0;
+        S16_AT(PT_ff7a((u8 *)actor, i), 2) = 0;
+        S16_AT(PT_ff7a((u8 *)actor, i), 4) = 0;
+        S16_AT(PT_ff7a((u8 *)actor, i), 8) = *t++;
+        S16_AT(PT_ff7a((u8 *)actor, i), 0xA) = *t++;
+        S16_AT(PT_ff7a((u8 *)actor, i), 0xC) = *t++;
+        f_SetActorPartModel(PT_ff7a((u8 *)actor, i), 0xC, *t++);
     }
 }
 
 #define PT(p, i) (((AreaPartsOwner *)(p))->parts[i])
 /* Initializes interior-effect variant 3 with four quarter-turn records and the fixed scene bounds used by the
  * Windmill interior cutscene effect. */
-void f_InitializeWindmillInteriorRotorEffect(u8 *a)
+void f_InitializeWindmillInteriorRotorEffect(Actor *actor)
 {
     u8 *q;
     s32 i;
     s32 n;
 
     n = 4;
-    a[8] = n;
+    actor->partFrame = n;
     if (g_FreeModelPartCount < 4) {
-        a[4] = 3;
+        actor->state = 3;
         return;
     }
-    a[9] = 4;
-    a[0xB] = 5;
-    a[0xD] = 0;
-    a[4]++;
-    for (i = 0; i < a[8]; i++) {
+    actor->partCount = 4;
+    actor->renderKind = 5;
+    actor->renderMode = 0;
+    actor->state++;
+    for (i = 0; i < actor->partFrame; i++) {
         q = f_AllocateActorModelPart();
-        PT(a, i) = q;
+        PT((u8 *)actor, i) = q;
         S16_AT(q, 6) = -1;
-        S16_AT(PT(a, i), 0) = 0;
-        S16_AT(PT(a, i), 2) = 0x40;
-        S16_AT(PT(a, i), 4) = 0;
-        S16_AT(PT(a, i), 8) = 0x400;
-        S16_AT(PT(a, i), 0xA) = i << 10;
-        S16_AT(PT(a, i), 0xC) = 0;
-        S32_AT(PT(a, i), 0x40) = 0;
-        S16_AT(PT(a, i), 0x3A) = 0x369;
+        S16_AT(PT((u8 *)actor, i), 0) = 0;
+        S16_AT(PT((u8 *)actor, i), 2) = 0x40;
+        S16_AT(PT((u8 *)actor, i), 4) = 0;
+        S16_AT(PT((u8 *)actor, i), 8) = 0x400;
+        S16_AT(PT((u8 *)actor, i), 0xA) = i << 10;
+        S16_AT(PT((u8 *)actor, i), 0xC) = 0;
+        S32_AT(PT((u8 *)actor, i), 0x40) = 0;
+        S16_AT(PT((u8 *)actor, i), 0x3A) = 0x369;
     }
-    S16_AT(a, 0x60) = 0xD;
-    S16_AT(a, 0x62) = 0x3CF7;
-    S16_AT(a, 0x64) = -0x7728;
-    S16_AT(a, 0x66) = -0x7721;
-    S16_AT(a, 0x68) = -0x6828;
-    S16_AT(a, 0x6A) = -0x6821;
-    S16_AT(a, 0x6C) = 0x28;
-    S16_AT(a, 0x6E) = 0x50;
-    S16_AT(a, 0x70) = -8;
+    actor->unk60 = 0xD;
+    actor->unk62 = 0x3CF7;
+    actor->unk64 = -0x7728;
+    actor->unk66 = -0x7721;
+    actor->unk68 = -0x6828;
+    actor->unk6A = -0x6821;
+    actor->unk6C = 0x28;
+    actor->unk6E = 0x50;
+    S16_AT(actor, 0x70) = -8;
 }
 
 /* Initializes interior-effect variant 4 by cloning four transforms from its linked actor, reversing X
  * rotation, and offsetting each record along the linked transform. */
-void f_InitializeLinkedWindmillInteriorEffect(u8 *a)
+void f_InitializeLinkedWindmillInteriorEffect(Actor *actor)
 {
     u8 *o;
     u8 *q;
@@ -16075,28 +16076,28 @@ void f_InitializeLinkedWindmillInteriorEffect(u8 *a)
     s32 n;
 
     n = 4;
-    a[8] = n;
-    o = PTR_AT(a, 0x10);
+    actor->partFrame = n;
+    o = actor->linked;
     if (g_FreeModelPartCount < 4) {
-        a[4] = 3;
+        actor->state = 3;
         return;
     }
-    a[9] = 4;
-    a[0xB] = 5;
-    a[0xD] = 0;
-    a[4]++;
-    for (i = 0; i < a[8]; i++) {
+    actor->partCount = 4;
+    actor->renderKind = 5;
+    actor->renderMode = 0;
+    actor->state++;
+    for (i = 0; i < actor->partFrame; i++) {
         q = f_AllocateActorModelPart();
-        PT(a, i) = q;
+        PT((u8 *)actor, i) = q;
         S16_AT(q, 6) = -1;
-        S16_AT(PT(a, i), 0x3A) = 0x2D3;
-        S16_AT(PT(a, i), 0) = U16_AT(PT(o, i), 0);
-        S16_AT(PT(a, i), 2) = U16_AT(PT(o, i), 2);
-        S16_AT(PT(a, i), 4) = U16_AT(PT(o, i), 4);
-        S16_AT(PT(a, i), 8) = -U16_AT(PT(o, i), 8);
-        S16_AT(PT(a, i), 0xA) = U16_AT(PT(o, i), 0xA);
-        S16_AT(PT(a, i), 0xC) = U16_AT(PT(o, i), 0xC);
-        S32_AT(PT(a, i), 0x40) = 0;
+        S16_AT(PT((u8 *)actor, i), 0x3A) = 0x2D3;
+        S16_AT(PT((u8 *)actor, i), 0) = U16_AT(PT(o, i), 0);
+        S16_AT(PT((u8 *)actor, i), 2) = U16_AT(PT(o, i), 2);
+        S16_AT(PT((u8 *)actor, i), 4) = U16_AT(PT(o, i), 4);
+        S16_AT(PT((u8 *)actor, i), 8) = -U16_AT(PT(o, i), 8);
+        S16_AT(PT((u8 *)actor, i), 0xA) = U16_AT(PT(o, i), 0xA);
+        S16_AT(PT((u8 *)actor, i), 0xC) = U16_AT(PT(o, i), 0xC);
+        S32_AT(PT((u8 *)actor, i), 0x40) = 0;
         f_SetIdentityMatrix(g_ScratchMatrix0);
         RotMatrixX(S16_AT(PT(o, i), 8), g_ScratchMatrix0);
         RotMatrixY(S16_AT(PT(o, i), 0xA), g_ScratchMatrix0);
@@ -16105,101 +16106,101 @@ void f_InitializeLinkedWindmillInteriorEffect(u8 *a)
         g_ScratchVectorA[1] = 0x369;
         g_ScratchVectorA[2] = 0;
         ApplyMatrixSV(g_ScratchMatrix0, g_ScratchVectorA, g_ScratchVectorB);
-        S16_AT(PT(a, i), 0) = U16_AT(PT(a, i), 0) + g_ScratchVectorB[0];
-        S16_AT(PT(a, i), 2) = U16_AT(PT(a, i), 2) + g_ScratchVectorB[1];
-        S16_AT(PT(a, i), 4) = U16_AT(PT(a, i), 4) + g_ScratchVectorB[2];
+        S16_AT(PT((u8 *)actor, i), 0) = U16_AT(PT((u8 *)actor, i), 0) + g_ScratchVectorB[0];
+        S16_AT(PT((u8 *)actor, i), 2) = U16_AT(PT((u8 *)actor, i), 2) + g_ScratchVectorB[1];
+        S16_AT(PT((u8 *)actor, i), 4) = U16_AT(PT((u8 *)actor, i), 4) + g_ScratchVectorB[2];
     }
-    S16_AT(a, 0x60) = 0xD;
-    S16_AT(a, 0x62) = 0x3CF7;
-    S16_AT(a, 0x64) = -0x7728;
-    S16_AT(a, 0x66) = -0x7721;
-    S16_AT(a, 0x68) = -0x6828;
-    S16_AT(a, 0x6A) = -0x6821;
-    S16_AT(a, 0x6C) = 0x28;
-    S16_AT(a, 0x6E) = 0x50;
-    S16_AT(a, 0x70) = -8;
+    actor->unk60 = 0xD;
+    actor->unk62 = 0x3CF7;
+    actor->unk64 = -0x7728;
+    actor->unk66 = -0x7721;
+    actor->unk68 = -0x6828;
+    actor->unk6A = -0x6821;
+    actor->unk6C = 0x28;
+    actor->unk6E = 0x50;
+    S16_AT(actor, 0x70) = -8;
 }
 
 /* Shared lifecycle callback for five interior visual variants. Variants 0/1 rotate table-driven records,
  * variant 2 updates the Kainen's House effect, and variants 3/4 update Windmill interior effects. */
-void f_HandleInteriorEffectActor(u8 *a)
+void f_HandleInteriorEffectActor(Actor *actor)
 {
-    u8 *g;
+    Tomba *tomba;
     u8 *c;
     s32 i;
     u8 *p;
-    u8 *g_f;
+    Tomba *g_f;
 
-    switch (a[4]) {
+    switch (actor->state) {
     case 0:
-        switch (a[3]) {
+        switch (actor->subtype) {
         case 0 ... 2:
-            f_InitializeTableDrivenInteriorEffect(a);
+            f_InitializeTableDrivenInteriorEffect(actor);
             break;
         case 3:
-            f_InitializeWindmillInteriorRotorEffect(a);
+            f_InitializeWindmillInteriorRotorEffect(actor);
             break;
         case 4:
-            f_InitializeLinkedWindmillInteriorEffect(a);
+            f_InitializeLinkedWindmillInteriorEffect(actor);
             break;
         }
         break;
     case 1:
-        switch (a[3]) {
+        switch (actor->subtype) {
         case 0:
-            g = g_Tomba;
-            if (g[0x2A] == 0x1F) {
-                if (S16_AT(g, 0x36) < 0x2206) {
-                    a[1] = 1;
+            tomba = g_Tomba;
+            if (tomba->zone == 0x1F) {
+                if (tomba->z < 0x2206) {
+                    actor->active = 1;
                 }
-            } else if ((u8)(g[0x2A] - 0x1A) < 5 && g[0x147] == 1) {
-                a[1] = g[0x147];
+            } else if ((u8)(tomba->zone - 0x1A) < 5 && tomba->facing == 1) {
+                actor->active = tomba->facing;
             } else {
-                f_TestAndQueueActorForRender(a);
+                f_TestAndQueueActorForRender(actor);
             }
-            if (a[1] != 0) {
-                c = PTR_AT(a, 0xC0);
+            if (actor->active != 0) {
+                c = actor->parts[0];
                 S16_AT(c, 0xC) += 0x10;
-                f_UpdateActorUnscaledModelTransforms(a);
+                f_UpdateActorUnscaledModelTransforms(actor);
             }
             break;
         case 1:
             g_f = g_Tomba;
-            if ((u32)(g_f[0x2A] - 0x17) < 5 && g_f[0x147] == 1) {
-                a[1] = g_f[0x147];
-                c = PTR_AT(a, 0xC0);
+            if ((u32)(g_f->zone - 0x17) < 5 && g_f->facing == 1) {
+                actor->active = g_f->facing;
+                c = actor->parts[0];
                 S16_AT(c, 0xC) += 0x10;
-                f_UpdateActorUnscaledModelTransforms(a);
+                f_UpdateActorUnscaledModelTransforms(actor);
             }
             break;
         case 2:
-            f_UpdateKainenHouseRotatingEffect(a);
+            f_UpdateKainenHouseRotatingEffect(actor);
             break;
         case 3:
-            f_UpdateWindmillInteriorEffect(a);
+            f_UpdateWindmillInteriorEffect(actor);
             break;
         case 4:
             if (g_InsideWeaponlessInterior == 0 || g_EventWinsWindmill == 0xFF) {
-                a[4] = 3;
+                actor->state = 3;
                 break;
             }
-            if (a[5] == 0) {
-                for (i = 0; i < a[8]; i++) {
-                    p = *(u8 **)(a + i * 4 + 0xC0);
+            if (actor->subState == 0) {
+                for (i = 0; i < actor->partFrame; i++) {
+                    p = *(u8 **)((u8 *)actor + i * 4 + 0xC0);
                     if (S16_AT(p, 8) < -0x7F) {
                         S16_AT(p, 8) += 0x10;
                     }
                 }
             }
-            a[1] = 1;
-            f_UpdateActorSequentialAxisModelTransforms(a);
+            actor->active = 1;
+            f_UpdateActorSequentialAxisModelTransforms(actor);
             break;
         }
         break;
     case 2:
         break;
     case 3:
-        f_DestroyActor(a);
+        f_DestroyActor(actor);
         break;
     }
 }
@@ -16214,7 +16215,7 @@ typedef struct {
 extern CurvedSupportEnds D_80149EC4[];
 /* Rebuilds the curved support's eight control points between its table-driven endpoints. It distributes
  * horizontal/depth positions symmetrically and applies a sine-derived vertical sag. */
-void f_UpdateCurvedSupportGeometry(u8 *a)
+void f_UpdateCurvedSupportGeometry(Actor *actor)
 {
     s16 x0;
     s16 x1;
@@ -16226,24 +16227,24 @@ void f_UpdateCurvedSupportGeometry(u8 *a)
     s32 xb;
     s32 y;
 
-    switch (a[3]) {
+    switch (actor->subtype) {
     case 0:
         x0 = D_80149EC4[0].v[1];
         x1 = D_80149EC4[0].v[3];
-        dy = U16_AT(a, 0x50) - U16_AT(a, 0x32);
-        d0 = U16_AT(a, 0x4E) - x0;
+        dy = actor->unk50 - actor->y;
+        d0 = actor->unk4E - x0;
         d1 = (x1 - x0) - d0;
         break;
     case 1:
     case 2:
-        x0 = D_80149EC4[a[3]].v[2];
-        x1 = D_80149EC4[a[3]].v[4];
-        dy = U16_AT(a, 0x50) - U16_AT(a, 0x32);
-        d0 = U16_AT(a, 0x52) - x0;
+        x0 = D_80149EC4[actor->subtype].v[2];
+        x1 = D_80149EC4[actor->subtype].v[4];
+        dy = actor->unk50 - actor->y;
+        d0 = actor->unk52 - x0;
         d1 = (x1 - x0) - d0;
         break;
     }
-    switch (a[3]) {
+    switch (actor->subtype) {
     case 0:
     case 1:
         dy -= 0x80;
@@ -16259,11 +16260,11 @@ void f_UpdateCurvedSupportGeometry(u8 *a)
         xa = x0 + (i * d0) / 3;
         xb = x1 - (d1 * i) / 3;
         y = rsin((i << 10) / 3);
-        y = S16_AT(a, 0x32) + ((dy * y) >> 12);
-        ((CurvedSupport *)a)->pts[i * 2] = xa;
-        ((CurvedSupport *)a)->pts[i * 2 + 1] = y;
-        ((CurvedSupport *)a)->pts[(7 - i) * 2] = xb;
-        ((CurvedSupport *)a)->pts[(7 - i) * 2 + 1] = y;
+        y = actor->y + ((dy * y) >> 12);
+        ((CurvedSupport *)actor)->pts[i * 2] = xa;
+        ((CurvedSupport *)actor)->pts[i * 2 + 1] = y;
+        ((CurvedSupport *)actor)->pts[(7 - i) * 2] = xb;
+        ((CurvedSupport *)actor)->pts[(7 - i) * 2 + 1] = y;
     }
 }
 
@@ -16271,51 +16272,51 @@ void f_DrawCurvedSupportSegments();
 /* Lifecycle callback for the curved support controller. It installs the segment renderer, spawns rope swings
  * and contact children for variants 0/1 or a combined scenery child for later variants, initializes
  * endpoints, and updates visible geometry. */
-void f_HandleCurvedSupportController(u8 *a)
+void f_HandleCurvedSupportController(Actor *actor)
 {
     s32 i;
     s32 st;
 
-    st = a[4];
+    st = actor->state;
     switch (st) {
     case 0:
-        a[0xB] = 0x20;
-        a[4] = 1;
-        a[8] = 0;
-        a[9] = 0;
-        S32_AT(a, 0x18) = (s32)f_DrawCurvedSupportSegments;
-        if (a[3] < 2) {
-            f_SpawnRopeSwingActor(a, a[3]);
+        actor->renderKind = 0x20;
+        actor->state = 1;
+        actor->partFrame = 0;
+        actor->partCount = 0;
+        S32_AT(actor, 0x18) = (s32)f_DrawCurvedSupportSegments;
+        if (actor->subtype < 2) {
+            f_SpawnRopeSwingActor(actor, actor->subtype);
             for (i = 0; i < 2; i++) {
-                f_SpawnCurvedSupportContactActor(a, i);
+                f_SpawnCurvedSupportContactActor(actor, i);
             }
         } else {
-            f_SpawnCurvedSupportSceneryActor(a, a[3]);
+            f_SpawnCurvedSupportSceneryActor(actor, actor->subtype);
         }
-        S16_AT(a, 0x80) = D_80149EC4[a[3]].v[1];
-        S16_AT(a, 0x82) = D_80149EC4[a[3]].v[3];
-        S16_AT(a, 0x84) = D_80149EC4[a[3]].v[2];
-        S16_AT(a, 0x86) = D_80149EC4[a[3]].v[4];
-        S16_AT(a, 0x2E) = (D_80149EC4[a[3]].v[1] + D_80149EC4[a[3]].v[3]) / 2;
-        S16_AT(a, 0x32) = D_80149EC4[a[3]].v[0];
-        S16_AT(a, 0x36) = (D_80149EC4[a[3]].v[2] + D_80149EC4[a[3]].v[4]) / 2;
-        S16_AT(a, 0x4E) = S16_AT(a, 0x2E);
-        S16_AT(a, 0x50) = S16_AT(a, 0x32);
-        S16_AT(a, 0x52) = S16_AT(a, 0x32);
-        f_UpdateCurvedSupportGeometry(a);
+        actor->radius = D_80149EC4[actor->subtype].v[1];
+        actor->width = D_80149EC4[actor->subtype].v[3];
+        actor->heightOffset = D_80149EC4[actor->subtype].v[2];
+        actor->height = D_80149EC4[actor->subtype].v[4];
+        actor->x = (D_80149EC4[actor->subtype].v[1] + D_80149EC4[actor->subtype].v[3]) / 2;
+        actor->y = D_80149EC4[actor->subtype].v[0];
+        actor->z = (D_80149EC4[actor->subtype].v[2] + D_80149EC4[actor->subtype].v[4]) / 2;
+        actor->unk4E = actor->x;
+        actor->unk50 = actor->y;
+        actor->unk52 = actor->y;
+        f_UpdateCurvedSupportGeometry(actor);
         break;
     case 1:
         if (g_TombaZone < 0x20) {
             if (g_TombaZone < 0x19) {
                 break;
             }
-            f_UpdateCurvedSupportGeometry(a);
-            a[1] = 1;
+            f_UpdateCurvedSupportGeometry(actor);
+            actor->active = 1;
         }
         break;
     case 2:
     case 3:
-        f_DestroyActor(a);
+        f_DestroyActor(actor);
         break;
     }
 }
@@ -16430,21 +16431,21 @@ static inline void inl_8012A54C(s32 kind, s16 *v, s32 parent)
 }
 /* Emits Windmill-collapse particle effects around the controller. Dense mode emits the primary effect every
  * call; normal mode also cycles four offset positions and emits a secondary effect every eight frames. */
-void f_EmitWindmillCollapseParticles(u8 *a, s32 dense)
+void f_EmitWindmillCollapseParticles(Actor *actor, s32 dense)
 {
     s16 v[8];
 
     if (dense != 0 || !(g_FrameCounter_u16 & 0x1F)) {
-        v[1] = U16_AT(a, 0x2E);
-        v[3] = U16_AT(a, 0x32) + U16_AT(S32_AT(a, 0xC0), 2);
-        v[5] = U16_AT(a, 0x36);
-        inl_8012A54C(D_8014A244, v, S32_AT(a, 0xC0));
+        v[1] = actor->x;
+        v[3] = actor->y + U16_AT(AS_S32(actor->parts[0]), 2);
+        v[5] = actor->z;
+        inl_8012A54C(D_8014A244, v, AS_S32(actor->parts[0]));
     }
     if (dense == 0 && !(g_FrameCounter_u16 & 7)) {
-        v[1] = U16_AT(a, 0x2E) + D_8014A248[((g_FrameCounter_u16 & 0x18) >> 2)];
-        v[3] = U16_AT(a, 0x32) + U16_AT(S32_AT(a, 0xC0), 2) + 0x64;
-        v[5] = U16_AT(a, 0x36) + D_8014A248[((g_FrameCounter_u16 & 0x18) >> 2) + 1];
-        inl_8012A54C(D_8014A242, v, S32_AT(a, 0xC0));
+        v[1] = actor->x + D_8014A248[((g_FrameCounter_u16 & 0x18) >> 2)];
+        v[3] = actor->y + U16_AT(AS_S32(actor->parts[0]), 2) + 0x64;
+        v[5] = actor->z + D_8014A248[((g_FrameCounter_u16 & 0x18) >> 2) + 1];
+        inl_8012A54C(D_8014A242, v, AS_S32(actor->parts[0]));
     }
 }
 
@@ -16703,7 +16704,7 @@ void f_AnimateWindmillCollapseMainSequence(u8 *a)
     u8 *cam = g_CameraState_u8Array;
     s16 sv[6];
     s32 i;
-    u8 *q;
+    Tomba *tomba;
     u8 *t;
     s16 *e;
     s32 r;
@@ -16722,14 +16723,14 @@ void f_AnimateWindmillCollapseMainSequence(u8 *a)
             break;
         case 1:
             if (D_800BF9DE == 7) {
-                u8 *n = f_AllocateActor(P0_62a6, 0x82, 3, 7);
+                Actor *n = f_AllocateActor(P0_62a6, 0x82, 3, 7);
 
                 if (n != 0) {
-                    S32_AT(n, 0x1C) = (s32)f_HandleInteriorEffectActor;
-                    n[3] = 3;
-                    S16_AT(n, 0x54) = 0;
-                    S16_AT(n, 0x56) = 0;
-                    S16_AT(n, 0x58) = 0;
+                    AS_S32(n->callback) = (s32)f_HandleInteriorEffectActor;
+                    n->subtype = 3;
+                    n->rotX = 0;
+                    n->rotY = 0;
+                    n->rotZ = 0;
                 }
                 a[6] = 0;
                 a[5]++;
@@ -16875,12 +16876,12 @@ void f_AnimateWindmillCollapseMainSequence(u8 *a)
         f_AdvanceWindmillCollapseEffectPoint(e, 1, 2);
         t = D_1F800218;
         r = ratan2(-(s16)(U16_AT(t, 0x36) - (u16)e[5]), (s16)(U16_AT(t, 0x2E) - (u16)e[1]));
-        q = (u8 *)e - 0x2C;
-        S16_AT(q, 0x56) = r;
+        tomba = (u8 *)e - 0x2C;
+        tomba->rotY = r;
         if (S16_AT(P0_62a6, 0x16) > 0x30) {
             a[5]++;
             D_800BF9DE = 0xD;
-            f_SetTombaAnimationIfChanged(q, 0x71, 0);
+            f_SetTombaAnimationIfChanged(tomba, 0x71, 0);
             f_SetCameraTransform(cam, D_8014A210);
             sv[1] = U16_AT(a, 0x2E);
             sv[3] = U16_AT(a, 0x32) + U16_AT(P0_62a6, 2);
@@ -17210,18 +17211,18 @@ void f_AnimateWindmillCollapseFinale(u8 *a) {
 /* Coordinates an area-0 interior transition actor with the global interior-transition phase. It runs model
  * open/close helpers, delays, sounds 0x17/0x18, and visibility changes for entry, exit, and the two
  * weaponless interiors. */
-void f_UpdateA00InteriorTransitionActor(u8 *m, u8 *b)
+void f_UpdateA00InteriorTransitionActor(Actor *actor, u8 *b)
 {
     u8 *g;
     s32 v;
     u8 *h;
 
-    switch (m[5]) {
+    switch (actor->subState) {
     case 0:
         {
             register u8 *q __asm__("$4");
-            u8 n = m[5];
-            q = m;
+            u8 n = actor->subState;
+            q = actor;
             q[5] = n + 1;
             S16_AT(b, 0xE) = U16_AT(b, 0xA);
             f_InitializeInteriorDoorPartOpenYaw(q);
@@ -17229,69 +17230,69 @@ void f_UpdateA00InteriorTransitionActor(u8 *m, u8 *b)
         break;
     case 1:
         if (g_InteriorTransition == 2) {
-            S16_AT(m, 0x40) = 0;
-            m[5]++;
+            actor->timer = 0;
+            actor->subState++;
         }
         break;
     case 2:
-        S16_AT(m, 0x40)++;
-        if (S16_AT(m, 0x40) >= 0x19) {
-            if (f_CloseMirroredInteriorDoorPart(m) != 0) {
-                m[5]++;
+        actor->timer++;
+        if (actor->timer >= 0x19) {
+            if (f_CloseMirroredInteriorDoorPart(actor) != 0) {
+                actor->subState++;
             }
         }
         break;
     case 3:
         g = g_SceneState_u8Array;
         if (g[0x10] == 3) {
-            m[5]++;
+            actor->subState++;
             if (g[0xF] < 2) {
-                m[0xD] |= 4;
-                PTR_AT(m, 0xC4)[0x3F] = 0xC8;
+                actor->renderMode |= 4;
+                actor->parts[1][0x3F] = 0xC8;
             }
         } else if (g[0x10] == 7) {
             g[0x10] = 0;
-            m[5] = 6;
+            actor->subState = 6;
             f_PlaySoundEffect(0x17, 0, 0);
         } else if (g[0x10] == 8) {
             g[0x10] = 0;
-            m[5] = 9;
+            actor->subState = 9;
             f_PlaySoundEffect(0x17, 0, 0);
         }
         break;
     case 4:
-        if (f_OpenInteriorDoorPart(m) != 0) {
-            m[5]++;
+        if (f_OpenInteriorDoorPart(actor) != 0) {
+            actor->subState++;
         }
         break;
     case 6:
-        if (f_OpenInteriorDoorPart(m) != 0) {
-            S16_AT(m, 0x40) = 0x18;
-            m[5]++;
+        if (f_OpenInteriorDoorPart(actor) != 0) {
+            actor->timer = 0x18;
+            actor->subState++;
         }
         break;
     case 7:
-        S16_AT(m, 0x40)--;
-        if (S16_AT(m, 0x40) == 0) {
-            m[5]++;
+        actor->timer--;
+        if (actor->timer == 0) {
+            actor->subState++;
         }
         break;
     case 9:
-        if (f_OpenInteriorDoorPart(m) != 0) {
-            m[5]++;
+        if (f_OpenInteriorDoorPart(actor) != 0) {
+            actor->subState++;
         }
         break;
     case 10:
         h = g_SceneState_u8Array;
         if (h[0x10] == 9) {
             h[0x10] = 0;
-            m[5]++;
+            actor->subState++;
         }
         break;
     case 8:
     case 11:
-        if (f_CloseInteriorDoorPart(m) != 0) {
-            m[5] = 3;
+        if (f_CloseInteriorDoorPart(actor) != 0) {
+            actor->subState = 3;
             f_PlaySoundEffect(0x18, 0, 0);
         }
         break;
@@ -17491,139 +17492,139 @@ void f_UpdateA00RotatingEffectSoundTimer(u8 *a) {
 
 /* Applies the wide positive Kainen's House wobble profile around base angle +0x700, alternating normal and
  * double-speed half cycles according to effect phase. */
-void f_UpdateKainenHouseWobbleWide(void *arg0) {
+void f_UpdateKainenHouseWobbleWide(Actor *actor) {
     u8 temp_v1;
 
-    if (S16_AT(arg0, 0x50) != 0) {
-        temp_v1 = U8_AT(arg0, 6);
+    if (actor->unk50 != 0) {
+        temp_v1 = actor->step;
         switch (temp_v1) {                          /* irregular */
         case 0:
-            U8_AT(arg0, 6) = 1U;
-            S16_AT(arg0, 0x4A) = 0;
-            U16_AT(arg0, 0x5A) = (u16) (U16_AT(arg0, 0x56) + 0x700);
+            actor->step = 1U;
+            actor->velY = 0;
+            actor->unk5A = (u16) (actor->rotY + 0x700);
             /* fallthrough */
         case 1:
-            U16_AT(arg0, 0x56) = (u16) (U16_AT(arg0, 0x5A) + ((s32) (rcos(S16_AT(arg0, 0x4A)) << 9) >> 0xC));
-            S16_AT(arg0, 0x4A) = (s16) (((u16) S16_AT(arg0, 0x4A) + (u16) S16_AT(arg0, 0x50)) & 0xFFF);
+            actor->rotY = (u16) (actor->unk5A + ((s32) (rcos(actor->velY) << 9) >> 0xC));
+            actor->velY = (s16) (((u16) actor->velY + (u16) actor->unk50) & 0xFFF);
             break;
         case 2:
-            U16_AT(arg0, 0x56) = (u16) (U16_AT(arg0, 0x5A) + ((s32) (rcos(S16_AT(arg0, 0x4A)) << 8) >> 0xC));
-            S16_AT(arg0, 0x4A) = (s16) (((u16) S16_AT(arg0, 0x4A) + (S16_AT(arg0, 0x50) * 2)) & 0xFFF);
+            actor->rotY = (u16) (actor->unk5A + ((s32) (rcos(actor->velY) << 8) >> 0xC));
+            actor->velY = (s16) (((u16) actor->velY + (actor->unk50 * 2)) & 0xFFF);
             break;
         }
-        if (S16_AT(arg0, 0x4A) == 0) {
-            U8_AT(arg0, 6) = (u8) ((rand() & 1) + 1);
+        if (actor->velY == 0) {
+            actor->step = (u8) ((rand() & 1) + 1);
         }
     }
 }
 
 /* Applies the narrow positive Kainen's House wobble profile around base angle +0x300. */
-void f_UpdateKainenHouseWobbleNarrow(void *arg0) {
+void f_UpdateKainenHouseWobbleNarrow(Actor *actor) {
     u8 temp_v1;
 
-    if (S16_AT(arg0, 0x50) != 0) {
-        temp_v1 = U8_AT(arg0, 6);
+    if (actor->unk50 != 0) {
+        temp_v1 = actor->step;
         switch (temp_v1) {                          /* irregular */
         case 0:
-            U8_AT(arg0, 6) = 1U;
-            S16_AT(arg0, 0x4A) = 0;
-            U16_AT(arg0, 0x5A) = (u16) (U16_AT(arg0, 0x56) + 0x300);
+            actor->step = 1U;
+            actor->velY = 0;
+            actor->unk5A = (u16) (actor->rotY + 0x300);
             /* fallthrough */
         case 1:
-            U16_AT(arg0, 0x56) = (u16) (U16_AT(arg0, 0x5A) + ((s32) (rcos(S16_AT(arg0, 0x4A)) << 8) >> 0xC));
-            S16_AT(arg0, 0x4A) = (s16) (((u16) S16_AT(arg0, 0x4A) + (u16) S16_AT(arg0, 0x50)) & 0xFFF);
+            actor->rotY = (u16) (actor->unk5A + ((s32) (rcos(actor->velY) << 8) >> 0xC));
+            actor->velY = (s16) (((u16) actor->velY + (u16) actor->unk50) & 0xFFF);
             break;
         case 2:
-            U16_AT(arg0, 0x56) = (u16) (U16_AT(arg0, 0x5A) + ((s32) (rcos(S16_AT(arg0, 0x4A)) << 7) >> 0xC));
-            S16_AT(arg0, 0x4A) = (s16) (((u16) S16_AT(arg0, 0x4A) + (S16_AT(arg0, 0x50) * 2)) & 0xFFF);
+            actor->rotY = (u16) (actor->unk5A + ((s32) (rcos(actor->velY) << 7) >> 0xC));
+            actor->velY = (s16) (((u16) actor->velY + (actor->unk50 * 2)) & 0xFFF);
             break;
         }
-        if (S16_AT(arg0, 0x4A) == 0) {
-            U8_AT(arg0, 6) = (u8) ((rand() & 1) + 1);
+        if (actor->velY == 0) {
+            actor->step = (u8) ((rand() & 1) + 1);
         }
     }
 }
 
 /* Applies the narrow inverted Kainen's House wobble profile around base angle -0x300. */
-void f_UpdateKainenHouseWobbleInverted(void *arg0) {
+void f_UpdateKainenHouseWobbleInverted(Actor *actor) {
     u8 temp_v1;
 
-    if (S16_AT(arg0, 0x50) != 0) {
-        temp_v1 = U8_AT(arg0, 6);
+    if (actor->unk50 != 0) {
+        temp_v1 = actor->step;
         switch (temp_v1) {                          /* irregular */
         case 0:
-            U8_AT(arg0, 6) = 1U;
-            S16_AT(arg0, 0x4A) = 0;
-            U16_AT(arg0, 0x5A) = (u16) (U16_AT(arg0, 0x56) - 0x300);
+            actor->step = 1U;
+            actor->velY = 0;
+            actor->unk5A = (u16) (actor->rotY - 0x300);
             /* fallthrough */
         case 1:
-            U16_AT(arg0, 0x56) = (u16) (U16_AT(arg0, 0x5A) - ((s32) (rcos(S16_AT(arg0, 0x4A)) << 8) >> 0xC));
-            S16_AT(arg0, 0x4A) = (s16) (((u16) S16_AT(arg0, 0x4A) + (u16) S16_AT(arg0, 0x50)) & 0xFFF);
+            actor->rotY = (u16) (actor->unk5A - ((s32) (rcos(actor->velY) << 8) >> 0xC));
+            actor->velY = (s16) (((u16) actor->velY + (u16) actor->unk50) & 0xFFF);
             break;
         case 2:
-            U16_AT(arg0, 0x56) = (u16) (U16_AT(arg0, 0x5A) - ((s32) (rcos(S16_AT(arg0, 0x4A)) << 7) >> 0xC));
-            S16_AT(arg0, 0x4A) = (s16) (((u16) S16_AT(arg0, 0x4A) + (S16_AT(arg0, 0x50) * 2)) & 0xFFF);
+            actor->rotY = (u16) (actor->unk5A - ((s32) (rcos(actor->velY) << 7) >> 0xC));
+            actor->velY = (s16) (((u16) actor->velY + (actor->unk50 * 2)) & 0xFFF);
             break;
         }
-        if (S16_AT(arg0, 0x4A) == 0) {
-            U8_AT(arg0, 6) = (u8) ((rand() & 1) + 1);
+        if (actor->velY == 0) {
+            actor->step = (u8) ((rand() & 1) + 1);
         }
     }
 }
 
 /* Changes oscillation speed for three Kainen's House visual variants as rescue progress crosses 7, 8, and
  * 0x11. */
-void f_UpdateKainenHouseWobbleEffect(u8 *a) {
-    switch (a[5]) {
+void f_UpdateKainenHouseWobbleEffect(Actor *actor) {
+    switch (actor->subState) {
     case 0:
         if (g_GameState.pad1[0x47] == 0xFF) {
-            a[5] = 5;
-            S16_AT(a, 0x50) = 0x10;
+            actor->subState = 5;
+            actor->unk50 = 0x10;
         } else if (g_GameState.pad1[0x16F] >= 8) {
-            a[5] = 3;
-            S16_AT(a, 0x50) = 0xC0;
+            actor->subState = 3;
+            actor->unk50 = 0xC0;
         } else {
-            a[5] = 1;
-            S16_AT(a, 0x50) = 0x100;
+            actor->subState = 1;
+            actor->unk50 = 0x100;
         }
         break;
     case 1:
         if (D_800BF9E0 >= 7) {
-            a[5]++;
+            actor->subState++;
         }
         break;
     case 2:
-        if (S16_AT(a, 0x50) > 0xC0) {
-            S16_AT(a, 0x50) -= 0x10;
+        if (actor->unk50 > 0xC0) {
+            actor->unk50 -= 0x10;
         } else {
-            a[5]++;
+            actor->subState++;
         }
         break;
     case 3:
         if (D_800BF9E0 >= 0x11) {
-            a[5]++;
+            actor->subState++;
         }
         break;
     case 4:
-        if (S16_AT(a, 0x50) > 0x10) {
-            S16_AT(a, 0x50) -= 8;
+        if (actor->unk50 > 0x10) {
+            actor->unk50 -= 8;
         } else {
-            a[5]++;
+            actor->subState++;
         }
         break;
     case 5:
         break;
     }
-    switch (a[3]) {
+    switch (actor->subtype) {
     case 0:
     case 1:
-        f_UpdateKainenHouseWobbleWide(a);
+        f_UpdateKainenHouseWobbleWide(actor);
         return;
     case 2:
-        f_UpdateKainenHouseWobbleNarrow(a);
+        f_UpdateKainenHouseWobbleNarrow(actor);
         return;
     case 3:
-        f_UpdateKainenHouseWobbleInverted(a);
+        f_UpdateKainenHouseWobbleInverted(actor);
         return;
     }
 }
@@ -17632,24 +17633,24 @@ extern s16 D_8014A260[];
 extern s16 D_8014A268[];
 /* Lifecycle callback for table-selected Kainen-house wobble effect variants. It loads the selected model,
  * installs its initial angle, updates the shared wobble profile, and refreshes the model. */
-void f_HandleKainenHouseWobbleEffectActor(u8 *a) {
-    switch (a[4]) {
+void f_HandleKainenHouseWobbleEffectActor(Actor *actor) {
+    switch (actor->state) {
     case 0:
-        if (f_InitializeSinglePartActorModel(a, 0xC, D_8014A260[a[3]]) == 0) {
-            a[4]++;
-            S16_AT(a, 0x54) = D_8014A268[a[3]];
+        if (f_InitializeSinglePartActorModel(actor, 0xC, D_8014A260[actor->subtype]) == 0) {
+            actor->state++;
+            actor->rotX = D_8014A268[actor->subtype];
         }
         break;
     case 1:
-        if (f_TestAndQueueActorForRender(a) != 0) {
-            f_UpdateKainenHouseWobbleEffect(a);
-            f_UpdateActorUnscaledModelTransforms(a);
+        if (f_TestAndQueueActorForRender(actor) != 0) {
+            f_UpdateKainenHouseWobbleEffect(actor);
+            f_UpdateActorUnscaledModelTransforms(actor);
         }
         break;
     case 2:
         break;
     case 3:
-        f_DestroyActor(a);
+        f_DestroyActor(actor);
         break;
     }
 }
@@ -17657,148 +17658,148 @@ void f_HandleKainenHouseWobbleEffectActor(u8 *a) {
 extern s16 D_1F8000DE;
 /* Lifecycle callback for six Gold Fishhook scene-prop variants. It gates them by area and quest progress;
  * variants 0/1 rise, fade, set recovered bits 2/3, and retire after recovery. */
-void f_HandleGoldFishhookScenePropActor(u8 *a)
+void f_HandleGoldFishhookScenePropActor(Actor *actor)
 {
-    u8 *e = g_Tomba;
+    Tomba *tomba = g_Tomba;
     GameState *g;
     u8 v;
 
-    switch (a[4]) {
+    switch (actor->state) {
     case 0:
-        if (f_InitializeSinglePartActorModel(a, 0xC, a[3] + 0x48) != 0) {
+        if (f_InitializeSinglePartActorModel(actor, 0xC, actor->subtype + 0x48) != 0) {
             break;
         }
-        a[0] = 1;
-        a[4]++;
-        if (a[3] < 2) {
+        actor->flags = 1;
+        actor->state++;
+        if (actor->subtype < 2) {
             if (D_800BF9DF != 0) {
-                a[4] = 3;
+                actor->state = 3;
                 break;
             }
-            a[0xB] = 0;
+            actor->renderKind = 0;
         } else {
-            a[0xB] = 2;
+            actor->renderKind = 2;
         }
-        f_UpdateActorUnscaledModelTransforms(a);
+        f_UpdateActorUnscaledModelTransforms(actor);
         break;
     case 1:
         if (g_TombaZone < 0x16) {
             break;
         }
-        if (g_TombaZone == 0x16 && *(s16 *)(e + 0x36) < 0x2A30) {
+        if (g_TombaZone == 0x16 && tomba->z < 0x2A30) {
             break;
         }
         if (D_800BF80D != 0) {
-            a[1] = 1;
+            actor->active = 1;
             break;
         }
-        switch (a[3]) {
+        switch (actor->subtype) {
         case 0:
-            switch (a[5]) {
+            switch (actor->subState) {
             case 0:
                 if (D_800BF9DF & 2) {
-                    a[6] = 0;
-                    a[5]++;
+                    actor->step = 0;
+                    actor->subState++;
                 }
                 if (g_TombaZone < 0x17) {
                     break;
                 }
-                a[1] = 1;
+                actor->active = 1;
                 break;
             case 1:
-                if (a[6] == 0) {
-                    *(s16 *)(a + 0x32) += 4;
-                    if (*(s16 *)(a + 0x32) >= -0x64E) {
-                        a[0x1A] = 0x7F;
-                        a[0x19] = 0x7F;
-                        a[0x18] = 0x7F;
-                        a[0xD] = 2;
-                        a[6]++;
+                if (actor->step == 0) {
+                    actor->y += 4;
+                    if (actor->y >= -0x64E) {
+                        actor->tintB = 0x7F;
+                        actor->tintG = 0x7F;
+                        actor->tintR = 0x7F;
+                        actor->renderMode = 2;
+                        actor->step++;
                     }
-                } else if (a[6] == 1) {
-                    v = a[0x18] - 3;
-                    a[0x1A] = v;
-                    a[0x19] = v;
-                    a[0x18] = v;
+                } else if (actor->step == 1) {
+                    v = actor->tintR - 3;
+                    actor->tintB = v;
+                    actor->tintG = v;
+                    actor->tintR = v;
                     if ((s8)v <= 0) {
-                        if (a[3] == 0) {
+                        if (actor->subtype == 0) {
                             g_GameState.pad1[0x16E] |= 4;
                         } else {
                             g_GameState.pad1[0x16E] |= 8;
                         }
-                        a[0x1A] = 0;
-                        a[0x19] = 0;
-                        a[0x18] = 0;
-                        a[4] = 3;
+                        actor->tintB = 0;
+                        actor->tintG = 0;
+                        actor->tintR = 0;
+                        actor->state = 3;
                     }
                 }
-                a[1] = 1;
-                f_UpdateActorUnscaledModelTransforms(a);
+                actor->active = 1;
+                f_UpdateActorUnscaledModelTransforms(actor);
                 break;
             }
             break;
         case 1:
-            switch (a[5]) {
+            switch (actor->subState) {
             case 0:
                 if (D_800BF9DF & 2) {
-                    a[6] = 0;
-                    a[5]++;
+                    actor->step = 0;
+                    actor->subState++;
                 }
                 if (g_TombaZone < 0x1C || D_1F8000DE < 0x3F8C) {
                     break;
                 }
-                a[1] = 1;
+                actor->active = 1;
                 break;
             case 1:
-                switch (a[6]) {
+                switch (actor->step) {
                 case 0:
-                    *(s16 *)(a + 0x32) += 4;
-                    if (*(s16 *)(a + 0x32) >= -0x64E) {
-                        a[0x1A] = 0x7F;
-                        a[0x19] = 0x7F;
-                        a[0x18] = 0x7F;
-                        a[0xD] = 2;
-                        a[6]++;
+                    actor->y += 4;
+                    if (actor->y >= -0x64E) {
+                        actor->tintB = 0x7F;
+                        actor->tintG = 0x7F;
+                        actor->tintR = 0x7F;
+                        actor->renderMode = 2;
+                        actor->step++;
                     }
                     break;
                 case 1:
-                    v = a[0x18] - 3;
-                    a[0x1A] = v;
-                    a[0x19] = v;
-                    a[0x18] = v;
+                    v = actor->tintR - 3;
+                    actor->tintB = v;
+                    actor->tintG = v;
+                    actor->tintR = v;
                     if ((s8)v <= 0) {
-                        if (a[3] == 0) {
+                        if (actor->subtype == 0) {
                             g_GameState.pad1[0x16E] |= 4;
                         } else {
                             g_GameState.pad1[0x16E] |= 8;
                         }
-                        a[0x1A] = 0;
-                        a[0x19] = 0;
-                        a[0x18] = 0;
-                        a[4] = 3;
+                        actor->tintB = 0;
+                        actor->tintG = 0;
+                        actor->tintR = 0;
+                        actor->state = 3;
                     }
                     break;
                 }
-                a[1] = 1;
-                f_UpdateActorUnscaledModelTransforms(a);
+                actor->active = 1;
+                f_UpdateActorUnscaledModelTransforms(actor);
                 break;
             }
             break;
         case 2:
         case 3:
             if (D_800BF9DF != 0 || g_TombaZone >= 0x1F) {
-                a[1] = 1;
+                actor->active = 1;
             }
             break;
         case 4:
             if (D_800BF9DF != 0 || g_TombaZone >= 0x20) {
-                a[1] = 1;
+                actor->active = 1;
             }
             break;
         case 5:
             g = &g_GameState;
             if (g->pad1[0x144] == 3 || g->pad1[0x16E] != 0 || (u32)(g_TombaZone - 0x1E) >= 2) {
-                a[1] = 1;
+                actor->active = 1;
             }
             break;
         }
@@ -17806,46 +17807,46 @@ void f_HandleGoldFishhookScenePropActor(u8 *a)
     case 2:
         break;
     case 3:
-        f_DestroyActor(a);
+        f_DestroyActor(actor);
         break;
     }
 }
 
 /* Raises one Gold Fishhook scene prop to its display height, fades its RGB channels to zero, sets recovery
  * progress bit 2 or 3 from the variant, and retires the prop. */
-void f_FadeGoldFishhookSceneProp(u8 *a) {
+void f_FadeGoldFishhookSceneProp(Actor *actor) {
     s8 v;
 
-    switch (a[6]) {
+    switch (actor->step) {
     case 0:
-        if ((S16_AT(a, 0x32) += 4) >= -0x64E) {
-            a[0x1A] = 0x7F;
-            a[0x19] = 0x7F;
-            a[0x18] = 0x7F;
-            a[0xD] = 2;
-            a[6]++;
+        if ((actor->y += 4) >= -0x64E) {
+            actor->tintB = 0x7F;
+            actor->tintG = 0x7F;
+            actor->tintR = 0x7F;
+            actor->renderMode = 2;
+            actor->step++;
         }
         break;
     case 1:
-        v = a[0x18] - 3;
-        a[0x1A] = v;
-        a[0x19] = v;
-        a[0x18] = v;
+        v = actor->tintR - 3;
+        actor->tintB = v;
+        actor->tintG = v;
+        actor->tintR = v;
         if (v <= 0) {
-            if (a[3] == 0) {
+            if (actor->subtype == 0) {
                 g_GameState.pad1[0x16E] |= 4;
             } else {
                 g_GameState.pad1[0x16E] |= 8;
             }
-            a[0x1A] = 0;
-            a[0x19] = 0;
-            a[0x18] = 0;
-            a[4] = 3;
+            actor->tintB = 0;
+            actor->tintG = 0;
+            actor->tintR = 0;
+            actor->state = 3;
         }
         break;
     }
-    a[1] = 1;
-    f_UpdateActorUnscaledModelTransforms(a);
+    actor->active = 1;
+    f_UpdateActorUnscaledModelTransforms(actor);
 }
 
 /* tools/dispatch.py draft of f_HandleTownQuestRewardVisualActor (a00, 0x430 bytes): 4 inlined bodies
@@ -17866,80 +17867,80 @@ void f_FadeGoldFishhookSceneProp(u8 *a) {
  *   python3 -I tools/install_c.py THIS.c --prog a00 */
 
 /* f_InitializeTownQuestRewardVisualModel, inlined */
-static inline void f_InitializeTownQuestRewardVisualModel_inl(u8 *a) {
-    if (f_InitializeSinglePartActorModel(a, 0xC, 0x4F) == 0) {
-        switch (a[3]) {
+static inline void f_InitializeTownQuestRewardVisualModel_inl(Actor *actor) {
+    if (f_InitializeSinglePartActorModel(actor, 0xC, 0x4F) == 0) {
+        switch (actor->subtype) {
         case 3:
-            S16_AT(PTR_AT(a, 0xC0), 0x8) = 0xB6;
+            S16_AT(actor->parts[0], 0x8) = 0xB6;
             break;
         case 4:
-            S16_AT(PTR_AT(a, 0xC0), 0x8) = -0xB6;
+            S16_AT(actor->parts[0], 0x8) = -0xB6;
             break;
         }
-        f_UpdateActorUnscaledModelTransforms(a);
+        f_UpdateActorUnscaledModelTransforms(actor);
     }
 }
 /* f_UpdateNetBridgeRewardVisualActor, inlined */
-static inline void inl_8012DE34(u8 *a) {
-    u8 *g = g_Tomba;
+static inline void inl_8012DE34(Actor *actor) {
+    Tomba *tomba = g_Tomba;
 
-    switch (a[5]) {
+    switch (actor->subState) {
     case 0:
         if (D_800BF9DD == 9) {
-            a[5] = 1;
-            S32_AT(a, 0x3C) = g_FileTableEntry10;
-            f_StartActorTimedFrameSequence(a, D_8014C808, 0xF);
-            S16_AT(a, 0x60) = 0x40;
-            S16_AT(a, 0x62) = 0;
-            S16_AT(a, 0x64) = -0x20;
+            actor->subState = 1;
+            AS_S32(actor->resource) = g_FileTableEntry10;
+            f_StartActorTimedFrameSequence(actor, D_8014C808, 0xF);
+            actor->unk60 = 0x40;
+            actor->unk62 = 0;
+            actor->unk64 = -0x20;
         }
         break;
     case 1:
-        f_PositionActorFromModelParts(a, 2, S32_AT(g, 0xDC), S32_AT(g, 0xD0), a + 0x60);
-        a[1] = 1;
+        f_PositionActorFromModelParts(actor, 2, AS_S32(tomba->parts[7]), AS_S32(tomba->parts[4]), (u8 *)&actor->unk60);
+        actor->active = 1;
         if (D_800BF9DD == 0xB) {
-            a[4] = 3;
+            actor->state = 3;
         }
         break;
     }
 }
 /* f_UpdateLinkedTownQuestRewardVisualActor, inlined */
-static inline void inl_8012DF50(u8 *a) {
-    u8 *p = PTR_AT(a, 0x10);
+static inline void inl_8012DF50(Actor *actor) {
+    u8 *p = actor->linked;
 
-    switch (a[5]) {
+    switch (actor->subState) {
     case 0:
-        a[5]++;
-        S32_AT(a, 0x3C) = g_FileTableEntry10;
-        f_StartActorTimedFrameSequence(a, D_8014C808, 2);
-        S16_AT(a, 0x60) = 0x20;
-        S16_AT(a, 0x62) = 0x10;
-        S16_AT(a, 0x64) = 0;
+        actor->subState++;
+        AS_S32(actor->resource) = g_FileTableEntry10;
+        f_StartActorTimedFrameSequence(actor, D_8014C808, 2);
+        actor->unk60 = 0x20;
+        actor->unk62 = 0x10;
+        actor->unk64 = 0;
     case 1:
-        f_PositionActorFromModelParts(a, 1, VOIDP_AT(p, 0xDC), 0, a + 0x60);
-        a[1] = p[1];
+        f_PositionActorFromModelParts(actor, 1, VOIDP_AT(p, 0xDC), 0, (u8 *)&actor->unk60);
+        actor->active = p[1];
         break;
     }
 }
 /* f_UpdateMermaidScaleRewardVisualActor, inlined */
-static inline void inl_8012E1E4(u8 *a) {
-    u8 *p = PTR_AT(a, 0x10);
+static inline void inl_8012E1E4(Actor *actor) {
+    u8 *p = actor->linked;
 
-    switch (a[5]) {
+    switch (actor->subState) {
     case 0:
-        a[5]++;
-        S32_AT(a, 0x3C) = g_FileTableEntry10;
-        f_StartActorTimedFrameSequence(a, D_8014C808, 0xE);
-        S16_AT(a, 0x60) = -0xC8;
-        S16_AT(a, 0x62) = 0x30;
-        S16_AT(a, 0x64) = 0;
+        actor->subState++;
+        AS_S32(actor->resource) = g_FileTableEntry10;
+        f_StartActorTimedFrameSequence(actor, D_8014C808, 0xE);
+        actor->unk60 = -0xC8;
+        actor->unk62 = 0x30;
+        actor->unk64 = 0;
     case 1:
-        f_PositionActorFromModelParts(a, 2, 0, S32_AT(p, 0xD0), a + 0x60);
-        a[1] = p[1];
+        f_PositionActorFromModelParts(actor, 2, 0, S32_AT(p, 0xD0), (u8 *)&actor->unk60);
+        actor->active = p[1];
         if (D_800BF9B5 == 6) {
             f_AddItemWithMessage(0x23, 1);
-            f_DespawnGrabbedItem(a);
-            a[4] = 3;
+            f_DespawnGrabbedItem(actor);
+            actor->state = 3;
         }
         break;
     }
@@ -17947,157 +17948,157 @@ static inline void inl_8012E1E4(u8 *a) {
 /* Shared town quest visual/reward callback. Variant 0 follows Net Bridge stages 9 through 11; variant 2
  * grants Red Key 0x1D; variants 6/7 grant Bird Clothes 0x0E and Mermaid Scale 0x23 at Stuck Fishhook stages
  * 5/6. */
-void f_HandleTownQuestRewardVisualActor(u8 *a)
+void f_HandleTownQuestRewardVisualActor(Actor *actor)
 {
     u8 *p;
 
-    switch (a[4]) {
+    switch (actor->state) {
     case 0:
-        a[4] = 1;
-        switch (a[3]) {
+        actor->state = 1;
+        switch (actor->subtype) {
         case 0:
         case 1:
         case 2:
         case 6:
         case 7:
-            a[0xB] = 0x10;
-            a[0xD] = 0;
-            S16_AT(a, 0x5C) = 0;
-            S16_AT(a, 0x5A) = 0;
-            a[0x47] = 0;
-            S16_AT(a, 0x60) = 0;
-            a[8] = 0xF0;
+            actor->renderKind = 0x10;
+            actor->renderMode = 0;
+            actor->spriteClut = 0;
+            actor->unk5A = 0;
+            actor->unk47 = 0;
+            actor->unk60 = 0;
+            actor->partFrame = 0xF0;
             break;
         case 3:
         case 4:
-            f_InitializeTownQuestRewardVisualModel_inl(a);
+            f_InitializeTownQuestRewardVisualModel_inl(actor);
             break;
         case 5:
-            if (f_InitializeSinglePartActorModel(a, 0xC, 7) == 0) {
-                f_UpdateActorUnscaledModelTransforms(a);
+            if (f_InitializeSinglePartActorModel(actor, 0xC, 7) == 0) {
+                f_UpdateActorUnscaledModelTransforms(actor);
             }
             break;
         }
         break;
     case 1:
-        switch (a[3]) {
+        switch (actor->subtype) {
         case 0:
-            inl_8012DE34(a);
+            inl_8012DE34(actor);
             break;
         case 1:
-            func_8018C574(a);
+            func_8018C574(actor);
             break;
         case 2:
-            inl_8012DF50(a);
+            inl_8012DF50(actor);
             break;
         case 3:
         case 4:
         case 5:
-            f_TestAndQueueActorForRender(a);
+            f_TestAndQueueActorForRender(actor);
             break;
         case 6:
-            p = PTR_AT(a, 0x10);
-            switch (a[5]) {
+            p = actor->linked;
+            switch (actor->subState) {
             case 0:
-                a[5]++;
-                S32_AT(a, 0x3C) = g_FileTableEntry10;
-                f_StartActorTimedFrameSequence(a, D_8014C808, 0x11);
-                S16_AT(a, 0x60) = -0xC8;
-                S16_AT(a, 0x62) = 0x20;
-                S16_AT(a, 0x64) = 0;
+                actor->subState++;
+                AS_S32(actor->resource) = g_FileTableEntry10;
+                f_StartActorTimedFrameSequence(actor, D_8014C808, 0x11);
+                actor->unk60 = -0xC8;
+                actor->unk62 = 0x20;
+                actor->unk64 = 0;
             case 1:
-                f_PositionActorFromModelParts(a, 2, 0, S32_AT(p, 0xD0), a + 0x60);
-                a[1] = p[1];
+                f_PositionActorFromModelParts(actor, 2, 0, S32_AT(p, 0xD0), (u8 *)&actor->unk60);
+                actor->active = p[1];
                 if (D_800BF9B5 == 5) {
                     f_AddItemWithMessage(0xE, 1);
-                    f_DespawnGrabbedItem(a);
-                    a[4] = 3;
+                    f_DespawnGrabbedItem(actor);
+                    actor->state = 3;
                 }
                 break;
             }
             break;
         case 7:
-            inl_8012E1E4(a);
+            inl_8012E1E4(actor);
             break;
         }
         break;
     case 2:
-        if (a[3] == 2) {
+        if (actor->subtype == 2) {
             f_AddItemWithMessage(0x1D, 1);
-            f_DespawnGrabbedItem(a);
-            a[4] = 3;
+            f_DespawnGrabbedItem(actor);
+            actor->state = 3;
         }
         break;
     case 3:
-        f_DestroyActor(a);
+        f_DestroyActor(actor);
         break;
     }
 }
 
 /* Displays the Net Bridge reward visual from cutscene stage 9 through stage 10 using model 0x0F, then retires
  * it at stage 11. */
-void f_UpdateNetBridgeRewardVisualActor(u8 *a) {
-    u8 *g = g_Tomba;
+void f_UpdateNetBridgeRewardVisualActor(Actor *actor) {
+    Tomba *tomba = g_Tomba;
 
-    switch (a[5]) {
+    switch (actor->subState) {
     case 0:
         if (D_800BF9DD == 9) {
-            a[5] = 1;
-            S32_AT(a, 0x3C) = g_FileTableEntry10;
-            f_StartActorTimedFrameSequence(a, D_8014C808, 0xF);
-            S16_AT(a, 0x60) = 0x40;
-            S16_AT(a, 0x62) = 0;
-            S16_AT(a, 0x64) = -0x20;
+            actor->subState = 1;
+            AS_S32(actor->resource) = g_FileTableEntry10;
+            f_StartActorTimedFrameSequence(actor, D_8014C808, 0xF);
+            actor->unk60 = 0x40;
+            actor->unk62 = 0;
+            actor->unk64 = -0x20;
         }
         break;
     case 1:
-        f_PositionActorFromModelParts(a, 2, S32_AT(g, 0xDC), S32_AT(g, 0xD0), a + 0x60);
-        a[1] = 1;
+        f_PositionActorFromModelParts(actor, 2, AS_S32(tomba->parts[7]), AS_S32(tomba->parts[4]), (u8 *)&actor->unk60);
+        actor->active = 1;
         if (D_800BF9DD == 0xB) {
-            a[4] = 3;
+            actor->state = 3;
         }
         break;
     }
 }
 
 /* Spawns town quest reward-visual variant 2, whose completion path grants Red Key item 0x1D. */
-u8 *f_SpawnRedKeyRewardVisualActor(s32 a) {
-    u8 *p = f_AllocateActor(a, 128, 3, 16);
+u8 *f_SpawnRedKeyRewardVisualActor(Actor *actor) {
+    Actor *p = f_AllocateActor(actor, 128, 3, 16);
 
     if (p == NULL) {
         return NULL;
     }
-    p[0x3] = 2;
-    VOIDP_AT(p, 0x1C) = f_HandleTownQuestRewardVisualActor;
+    p->subtype = 2;
+    p->callback = f_HandleTownQuestRewardVisualActor;
     return p;
 }
 
 /* Initializes town reward visual model 2, attaches it to a linked actor's model part, and mirrors the linked
  * actor's active state. */
-void f_UpdateLinkedTownQuestRewardVisualActor(u8 *a) {
-    u8 *p = PTR_AT(a, 0x10);
+void f_UpdateLinkedTownQuestRewardVisualActor(Actor *actor) {
+    u8 *p = actor->linked;
 
-    switch (a[5]) {
+    switch (actor->subState) {
     case 0:
-        a[5]++;
-        S32_AT(a, 0x3C) = g_FileTableEntry10;
-        f_StartActorTimedFrameSequence(a, D_8014C808, 2);
-        S16_AT(a, 0x60) = 0x20;
-        S16_AT(a, 0x62) = 0x10;
-        S16_AT(a, 0x64) = 0;
+        actor->subState++;
+        AS_S32(actor->resource) = g_FileTableEntry10;
+        f_StartActorTimedFrameSequence(actor, D_8014C808, 2);
+        actor->unk60 = 0x20;
+        actor->unk62 = 0x10;
+        actor->unk64 = 0;
     case 1:
-        f_PositionActorFromModelParts(a, 1, VOIDP_AT(p, 0xDC), 0, a + 0x60);
-        a[1] = p[1];
+        f_PositionActorFromModelParts(actor, 1, VOIDP_AT(p, 0xDC), 0, (u8 *)&actor->unk60);
+        actor->active = p[1];
         break;
     }
 }
 
 /* Native Red Key grant boundary. It grants item 0x1D with the standard acquired message, despawns the held
  * reward, and retires the visual actor. */
-void f_GrantRedKeyReward(void *arg0) {
+void f_GrantRedKeyReward(Actor *actor) {
     f_AddItemWithMessage(0x1D, 1);
-    f_DespawnGrabbedItem(arg0);
-    S8_AT(arg0, 4) = 3;
+    f_DespawnGrabbedItem(actor);
+    actor->state = 3;
 }
 
 void func_8012E034(void *arg0)
@@ -18115,48 +18116,48 @@ void func_8012E034(void *arg0)
 
 /* Loads town quest reward model 0x4F, applies variant-specific part rotation for visual variants 3/4, and
  * refreshes the model. */
-void f_InitializeTownQuestRewardVisualModel(u8 *a) {
-    if (f_InitializeSinglePartActorModel(a, 0xC, 0x4F) == 0) {
-        switch (a[3]) {
+void f_InitializeTownQuestRewardVisualModel(Actor *actor) {
+    if (f_InitializeSinglePartActorModel(actor, 0xC, 0x4F) == 0) {
+        switch (actor->subtype) {
         case 3:
-            S16_AT(PTR_AT(a, 0xC0), 0x8) = 0xB6;
+            S16_AT(actor->parts[0], 0x8) = 0xB6;
             break;
         case 4:
-            S16_AT(PTR_AT(a, 0xC0), 0x8) = -0xB6;
+            S16_AT(actor->parts[0], 0x8) = -0xB6;
             break;
         }
-        f_UpdateActorUnscaledModelTransforms(a);
+        f_UpdateActorUnscaledModelTransforms(actor);
     }
 }
 
 /* Loads and refreshes town quest reward visual model 7. */
-void f_InitializeTownQuestRewardVisualModel7(void *a)
+void f_InitializeTownQuestRewardVisualModel7(Actor *actor)
 {
-    if (f_InitializeSinglePartActorModel(a, 0xC, 7) == 0) {
-        f_UpdateActorUnscaledModelTransforms(a);
+    if (f_InitializeSinglePartActorModel(actor, 0xC, 7) == 0) {
+        f_UpdateActorUnscaledModelTransforms(actor);
     }
 }
 
 /* Displays Bird Clothes reward model 0x11 on the linked actor. At Stuck Fishhook progress stage 5 it grants
  * item 0x0E with message, despawns the held reward, and retires the actor. */
-void f_UpdateBirdClothesRewardVisualActor(u8 *a) {
-    u8 *p = PTR_AT(a, 0x10);
+void f_UpdateBirdClothesRewardVisualActor(Actor *actor) {
+    u8 *p = actor->linked;
 
-    switch (a[5]) {
+    switch (actor->subState) {
     case 0:
-        a[5]++;
-        S32_AT(a, 0x3C) = g_FileTableEntry10;
-        f_StartActorTimedFrameSequence(a, D_8014C808, 0x11);
-        S16_AT(a, 0x60) = -0xC8;
-        S16_AT(a, 0x62) = 0x20;
-        S16_AT(a, 0x64) = 0;
+        actor->subState++;
+        AS_S32(actor->resource) = g_FileTableEntry10;
+        f_StartActorTimedFrameSequence(actor, D_8014C808, 0x11);
+        actor->unk60 = -0xC8;
+        actor->unk62 = 0x20;
+        actor->unk64 = 0;
     case 1:
-        f_PositionActorFromModelParts(a, 2, 0, S32_AT(p, 0xD0), a + 0x60);
-        a[1] = p[1];
+        f_PositionActorFromModelParts(actor, 2, 0, S32_AT(p, 0xD0), (u8 *)&actor->unk60);
+        actor->active = p[1];
         if (D_800BF9B5 == 5) {
             f_AddItemWithMessage(0xE, 1);
-            f_DespawnGrabbedItem(a);
-            a[4] = 3;
+            f_DespawnGrabbedItem(actor);
+            actor->state = 3;
         }
         break;
     }
@@ -18164,24 +18165,24 @@ void f_UpdateBirdClothesRewardVisualActor(u8 *a) {
 
 /* Displays Mermaid Scale reward model 0x0E on the linked actor. At Stuck Fishhook progress stage 6 it grants
  * item 0x23 with message, despawns the held reward, and retires the actor. */
-void f_UpdateMermaidScaleRewardVisualActor(u8 *a) {
-    u8 *p = PTR_AT(a, 0x10);
+void f_UpdateMermaidScaleRewardVisualActor(Actor *actor) {
+    u8 *p = actor->linked;
 
-    switch (a[5]) {
+    switch (actor->subState) {
     case 0:
-        a[5]++;
-        S32_AT(a, 0x3C) = g_FileTableEntry10;
-        f_StartActorTimedFrameSequence(a, D_8014C808, 0xE);
-        S16_AT(a, 0x60) = -0xC8;
-        S16_AT(a, 0x62) = 0x30;
-        S16_AT(a, 0x64) = 0;
+        actor->subState++;
+        AS_S32(actor->resource) = g_FileTableEntry10;
+        f_StartActorTimedFrameSequence(actor, D_8014C808, 0xE);
+        actor->unk60 = -0xC8;
+        actor->unk62 = 0x30;
+        actor->unk64 = 0;
     case 1:
-        f_PositionActorFromModelParts(a, 2, 0, S32_AT(p, 0xD0), a + 0x60);
-        a[1] = p[1];
+        f_PositionActorFromModelParts(actor, 2, 0, S32_AT(p, 0xD0), (u8 *)&actor->unk60);
+        actor->active = p[1];
         if (D_800BF9B5 == 6) {
             f_AddItemWithMessage(0x23, 1);
-            f_DespawnGrabbedItem(a);
-            a[4] = 3;
+            f_DespawnGrabbedItem(actor);
+            actor->state = 3;
         }
         break;
     }
@@ -18246,84 +18247,84 @@ void f_UpdateContactParticleEmitter(u8 *a)
 /* Shared lifecycle callback for contact-particle emitters and particles. Subtype 0 initializes an emitter;
  * subtypes 1/2 initialize an individual particle and all active subtypes use the common particle-motion
  * update. */
-void f_HandleContactParticleActor(u8 *a) {
-    switch (a[4]) {
+void f_HandleContactParticleActor(Actor *actor) {
+    switch (actor->state) {
     case 0:
-        switch (a[0x5E]) {
+        switch (actor->behaviour) {
         case 0:
-            f_UpdateContactParticleEmitter(a);
+            f_UpdateContactParticleEmitter(actor);
             break;
         case 1:
         case 2:
-            f_InitializeContactParticle(a);
+            f_InitializeContactParticle(actor);
             break;
         }
         break;
     case 1:
-        f_TestAndQueueActorForRender(a);
-        f_UpdateContactParticleMotion(a);
+        f_TestAndQueueActorForRender(actor);
+        f_UpdateContactParticleMotion(actor);
         break;
     case 2:
         break;
     case 3:
-        f_DestroyActor(a);
+        f_DestroyActor(actor);
         break;
     }
 }
 
 void f_HandleContactParticleActor();
 /* Spawns subtype 0 at the supplied three-short origin. Its emission count is intensity divided by 16 plus 2. */
-u8 *f_SpawnContactParticleEmitter(u8 *a, s32 b, s16 *c) {
-    u8 *p = f_AllocateActor(a, 0, 3, 0x11);
+u8 *f_SpawnContactParticleEmitter(Actor *actor, s32 b, s16 *c) {
+    Actor *p = f_AllocateActor(actor, 0, 3, 0x11);
 
     if (p != NULL) {
-        VOIDP_AT(p, 0x1C) = f_HandleContactParticleActor;
-        p[3] = 0;
-        p[0x5E] = 0;
-        S16_AT(p, 0x40) = ((s16)b >> 4) + 2;
-        S16_AT(p, 0x2E) = c[0];
-        S16_AT(p, 0x32) = c[1];
-        S16_AT(p, 0x36) = c[2];
+        p->callback = f_HandleContactParticleActor;
+        p->subtype = 0;
+        p->behaviour = 0;
+        p->timer = ((s16)b >> 4) + 2;
+        p->x = c[0];
+        p->y = c[1];
+        p->z = c[2];
     }
     return p;
 }
 
 /* Spawns contact-particle variant 1 at the supplied position with a randomized vertical/depth offset and
  * copies horizontal/depth velocity from the supplied vector. */
-u8 *f_SpawnDirectionalContactParticle(u8 *a, s16 *b, s16 *c) {
-    u8 *p = f_AllocateActor(a, 0, 3, 0x11);
+u8 *f_SpawnDirectionalContactParticle(Actor *actor, s16 *b, s16 *c) {
+    Actor *p = f_AllocateActor(actor, 0, 3, 0x11);
     s32 r;
 
     if (p != NULL) {
-        VOIDP_AT(p, 0x1C) = f_HandleContactParticleActor;
+        p->callback = f_HandleContactParticleActor;
         r = rand() & 0xF0;
-        p[0x5E] = 1;
-        S16_AT(p, 0x2E) = b[0];
-        S16_AT(p, 0x32) = b[1] - r;
-        S16_AT(p, 0x36) = b[2] + r;
-        S16_AT(p, 0x48) = c[0];
-        S16_AT(p, 0x4C) = c[2];
+        p->behaviour = 1;
+        p->x = b[0];
+        p->y = b[1] - r;
+        p->z = b[2] + r;
+        p->velX = c[0];
+        p->velZ = c[2];
     }
     return p;
 }
 
 /* Initializes an individual contact particle with a random model variant, 90-frame lifetime, shared rendering
  * resource, and randomized motion. */
-void f_InitializeContactParticle(u8 *a) {
+void f_InitializeContactParticle(Actor *actor) {
     s32 r = rand() & 3;
-    a[0x3] = r;
+    actor->subtype = r;
 
-    a[0xB] = 0x12;
-    a[0x8] = 0xC4;
-    S16_AT(a, 0x40) = 0x5A;
-    a[0xD] = 0;
-    S16_AT(a, 0x5C) = 0;
-    S16_AT(a, 0x5A) = 0;
-    S16_AT(a, 0x60) = 1;
-    a[0x4]++;
-    f_RandomizeContactParticleMotion(a);
-    S32_AT(a, 0x3C) = g_FileTableEntry10;
-    f_StartActorTimedFrameSequence(a, D_8014C808, r + 0x12);
+    actor->renderKind = 0x12;
+    actor->partFrame = 0xC4;
+    actor->timer = 0x5A;
+    actor->renderMode = 0;
+    actor->spriteClut = 0;
+    actor->unk5A = 0;
+    actor->unk60 = 1;
+    actor->state++;
+    f_RandomizeContactParticleMotion(actor);
+    AS_S32(actor->resource) = g_FileTableEntry10;
+    f_StartActorTimedFrameSequence(actor, D_8014C808, r + 0x12);
 }
 
 /* Advances particle lifetime, position, spin, and fixed-point horizontal motion. It retires inactive
@@ -18358,34 +18359,34 @@ void f_UpdateContactParticleMotion(u8 *a) {
 
 /* Selects randomized horizontal direction, optional spin, vertical velocity, acceleration, and reset
  * threshold for one particle. */
-void f_RandomizeContactParticleMotion(u8 *a) {
+void f_RandomizeContactParticleMotion(Actor *actor) {
     s16 r = rand();
 
     if (r & 1) {
-        S16_AT(a, 0x44) = 0x800;
+        actor->speed = 0x800;
     } else {
-        S16_AT(a, 0x44) = -0x800;
+        actor->speed = -0x800;
     }
     if (r & 2) {
-        S16_AT(a, 0x4E) = 0x180;
+        actor->unk4E = 0x180;
     } else {
-        S16_AT(a, 0x54) = 0;
-        S16_AT(a, 0x4E) = 0;
+        actor->rotX = 0;
+        actor->unk4E = 0;
     }
-    S16_AT(a, 0x4A) = (r & 0x700) + 0x1000;
-    S16_AT(a, 0x50) = (r & 0x30) - 0x100;
-    S16_AT(a, 0x60) = -0x400 - (r & 0x70);
-    S16_AT(a, 0x44) += r & 0x300;
+    actor->velY = (r & 0x700) + 0x1000;
+    actor->unk50 = (r & 0x30) - 0x100;
+    actor->unk60 = -0x400 - (r & 0x70);
+    actor->speed += r & 0x300;
 }
 
 /* Adds vertical acceleration to the particle velocity and returns nonzero once the result reaches or passes
  * its reset threshold. */
-s32 f_AdvanceContactParticleVerticalVelocity(void *arg0) {
+s32 f_AdvanceContactParticleVerticalVelocity(Actor *actor) {
     u16 temp_v1;
 
-    temp_v1 = U16_AT(arg0, 0x4A) + U16_AT(arg0, 0x50);
-    U16_AT(arg0, 0x4A) = temp_v1;
-    return S16_AT(arg0, 0x60) >= (s16) temp_v1;
+    temp_v1 = actor->velY + actor->unk50;
+    actor->velY = temp_v1;
+    return actor->unk60 >= (s16) temp_v1;
 }
 
 typedef struct { u8 pad[0xC0]; u8 *s[8]; } AB;
@@ -18452,83 +18453,83 @@ void f_UpdateTownBarrelChildTransforms(u8 *a)
 }
 
 extern u8 D_800BF9D2;
-u8 *f_SpawnLinkedTownCreatureActor(u8 *a, void *b);
-void f_HandleTownBarrelSeesawController(u8 *a)
+u8 *f_SpawnLinkedTownCreatureActor(Actor *a, void *b);
+void f_HandleTownBarrelSeesawController(Actor *actor)
 {
     u16 f;
 
-    switch (a[4]) {
+    switch (actor->state) {
     case 0:
-        f_InitializeTownBarrelSeesawController(a);
+        f_InitializeTownBarrelSeesawController(actor);
         break;
     case 1:
-        if (f_IsBarrelSeesawActiveInArea(a) != 0) {
-            a[1] = 1;
-            f_QueueClass4ActorForRender(a);
+        if (f_IsBarrelSeesawActiveInArea(actor) != 0) {
+            actor->active = 1;
+            f_QueueClass4ActorForRender(actor);
         }
-        switch (a[5]) {
+        switch (actor->subState) {
         case 0:
-            f_UpdateBarrelSeesawIdle(a);
+            f_UpdateBarrelSeesawIdle(actor);
             break;
         case 1:
             if (g_ScriptedInteractionMode == 0) {
-                f_UpdateBarrelSeesawRide(a);
+                f_UpdateBarrelSeesawRide(actor);
             }
             break;
         case 2:
-            f_RotateSelectedTownBarrel(a);
+            f_RotateSelectedTownBarrel(actor);
             break;
         case 3:
-            f_RecenterBarrelSeesaw(a);
+            f_RecenterBarrelSeesaw(actor);
             break;
         case 4:
-            f_BeginScriptedBarrelRotation(a);
+            f_BeginScriptedBarrelRotation(actor);
             break;
         case 5:
-            func_8018C820(a);
+            func_8018C820(actor);
             break;
         }
-        f_TriggerBarrelLinkedSegments(a);
-        f_UpdateBarrelLinkedSegmentSequences(a);
+        f_TriggerBarrelLinkedSegments(actor);
+        f_UpdateBarrelLinkedSegmentSequences(actor);
         if (D_800BF9D2 == 0) {
-            if (!(U16_AT(a, 0x78) & 1)) {
-                U16_AT(a, 0x78) = 5;
-                a[5] = 4;
-                a[6] = 0;
+            if (!(U16_AT(actor, 0x78) & 1)) {
+                U16_AT(actor, 0x78) = 5;
+                actor->subState = 4;
+                actor->step = 0;
             }
         } else if (D_800BF9D2 == 0xFF) {
-            if (!(U16_AT(a, 0x78) & 1)) {
-                S16_AT(a, 0x78) = -0x7FFB;
-                a[5] = 4;
-                a[6] = 0;
+            if (!(U16_AT(actor, 0x78) & 1)) {
+                S16_AT(actor, 0x78) = -0x7FFB;
+                actor->subState = 4;
+                actor->step = 0;
             }
         } else {
-            f = U16_AT(a, 0x78);
+            f = U16_AT(actor, 0x78);
             if (f & 1) {
                 if (f & 0x8000) {
-                    S16_AT(a, 0x78) = -0x7FFE;
+                    S16_AT(actor, 0x78) = -0x7FFE;
                 } else {
-                    U16_AT(a, 0x78) = 2;
+                    U16_AT(actor, 0x78) = 2;
                 }
-                if (S16_AT(a, 0x48) > 0) {
-                    S16_AT(a, 0x4E) = -0x80;
-                } else if (S16_AT(a, 0x48) < 0) {
-                    S16_AT(a, 0x4E) = 0x80;
+                if (actor->velX > 0) {
+                    actor->unk4E = -0x80;
+                } else if (actor->velX < 0) {
+                    actor->unk4E = 0x80;
                 }
             }
         }
-        if (a[3] == 0) {
-            f_SpawnLinkedTownCreatureActor(a, PTR_AT(a, 0xC8));
+        if (actor->subtype == 0) {
+            f_SpawnLinkedTownCreatureActor(actor, actor->parts[2]);
         }
-        if (a[1] != 0) {
-            f_UpdateTownBarrelChildTransforms(a);
+        if (actor->active != 0) {
+            f_UpdateTownBarrelChildTransforms(actor);
         }
-        a[0x2B] = 0;
+        actor->hitAngle = 0;
         break;
     case 2:
         break;
     case 3:
-        f_DestroyActor(a);
+        f_DestroyActor(actor);
         break;
     }
 }
@@ -18542,7 +18543,7 @@ extern u8 *g_FileTableEntry21;
 u8 *f_AllocateActorModelPart();
 /* Allocates and configures the barrel/seesaw child records from the controller variant table, restores
  * persistent barrel angles, and initializes nearby linked town actors. */
-void f_InitializeTownBarrelSeesawController(u8 *a)
+void f_InitializeTownBarrelSeesawController(Actor *actor)
 {
     s32 i;
     s32 j;
@@ -18553,170 +18554,170 @@ void f_InitializeTownBarrelSeesawController(u8 *a)
     s32 r;
 
     for (i = 0; i < 5; i++) {
-        U16_AT(a, 0x60 + i * 2) = D_8014A340[D_8014A334[a[3]] * 5 + i];
+        U16_AT(actor, 0x60 + i * 2) = D_8014A340[D_8014A334[actor->subtype] * 5 + i];
     }
-    if (a[3] != 0) {
-        S16_AT(a, 0x70) = 0;
+    if (actor->subtype != 0) {
+        S16_AT(actor, 0x70) = 0;
     } else {
-        S16_AT(a, 0x70) = -0xAA;
+        S16_AT(actor, 0x70) = -0xAA;
     }
-    a[0] = 1;
-    a[4]++;
+    actor->flags = 1;
+    actor->state++;
     base = g_FileTableEntry21;
-    r = 4; a[0xD] = r;
-    a[0xB] = 0;
-    a[9] = 0;
+    r = 4; actor->renderMode = r;
+    actor->renderKind = 0;
+    actor->partCount = 0;
 tbl = (s32 *)(base + r);
-    switch (U16_AT(a, 0x60) & 1) {
+    switch (actor->unk60 & 1) {
     case 1:
-        if (U16_AT(a, 0x60) & 2) {
-            a[8] = 0xC;
+        if (actor->unk60 & 2) {
+            actor->partFrame = 0xC;
         } else {
-            a[8] = 7;
+            actor->partFrame = 7;
         }
-        for (i = j = 0; i < a[8]; i++, j++, a[9]++) {
+        for (i = j = 0; i < actor->partFrame; i++, j++, actor->partCount++) {
             q = f_AllocateActorModelPart();
             if (q == NULL) {
-                a[4] = 3;
+                actor->state = 3;
                 return;
             }
-            if (!(U16_AT(a, 0x60) & 2) && i == 3) {
+            if (!(actor->unk60 & 2) && i == 3) {
                 j++;
             }
-            PT(a, i) = q;
+            PT((u8 *)actor, i) = q;
             S16_AT(q, 6) = D_8014A274[j].a;
-            S16_AT(PT(a, i), 0) = D_8014A274[j].b;
-            S16_AT(PT(a, i), 2) = D_8014A274[j].c;
-            S16_AT(PT(a, i), 4) = D_8014A274[j].d;
-            S16_AT(PT(a, i), 8) = 0;
-            S16_AT(PT(a, i), 0xA) = 0;
-            S16_AT(PT(a, i), 0xC) = 0;
-            U8_AT(PT(a, i), 0x3E) = 0;
-            U8_AT(PT(a, i), 0x3F) = 0;
+            S16_AT(PT((u8 *)actor, i), 0) = D_8014A274[j].b;
+            S16_AT(PT((u8 *)actor, i), 2) = D_8014A274[j].c;
+            S16_AT(PT((u8 *)actor, i), 4) = D_8014A274[j].d;
+            S16_AT(PT((u8 *)actor, i), 8) = 0;
+            S16_AT(PT((u8 *)actor, i), 0xA) = 0;
+            S16_AT(PT((u8 *)actor, i), 0xC) = 0;
+            U8_AT(PT((u8 *)actor, i), 0x3E) = 0;
+            U8_AT(PT((u8 *)actor, i), 0x3F) = 0;
             switch (j) {
             case 0:
-                S32_AT(PT(a, i), 0x40) = (s32)(base + (&tbl[D_8014A274[j].e])[a[0x60] >> 4]);
+                S32_AT(PT((u8 *)actor, i), 0x40) = (s32)(base + (&tbl[D_8014A274[j].e])[U8_AT(actor, 0x60) >> 4]);
                 break;
             case 1:
-                S32_AT(PT(a, i), 0x40) = (s32)(base + (&tbl[D_8014A274[j].e])[(U16_AT(a, 0x60) & 0xF00) >> 8]);
+                S32_AT(PT((u8 *)actor, i), 0x40) = (s32)(base + (&tbl[D_8014A274[j].e])[(actor->unk60 & 0xF00) >> 8]);
                 break;
             case 3:
-                S16_AT(PT(a, i), 0xA) = 0x800;
+                S16_AT(PT((u8 *)actor, i), 0xA) = 0x800;
             case 2:
-                U8_AT(PT(a, i), 0x3F) = 3;
-                S32_AT(PT(a, i), 0x40) = (s32)(base + (&tbl[D_8014A274[j].e])[(U16_AT(a, 0x60) & 4) >> 2]);
+                U8_AT(PT((u8 *)actor, i), 0x3F) = 3;
+                S32_AT(PT((u8 *)actor, i), 0x40) = (s32)(base + (&tbl[D_8014A274[j].e])[(actor->unk60 & 4) >> 2]);
                 break;
             default:
-                S32_AT(PT(a, i), 0x40) = (s32)(base + tbl[D_8014A274[j].e]);
+                S32_AT(PT((u8 *)actor, i), 0x40) = (s32)(base + tbl[D_8014A274[j].e]);
                 break;
             }
         }
         break;
     case 0:
-        if (U16_AT(a, 0x60) & 4) {
-            a[8] = 7;
+        if (actor->unk60 & 4) {
+            actor->partFrame = 7;
         } else {
-            a[8] = 3;
+            actor->partFrame = 3;
         }
-        for (i = 0; i < a[8]; i++, a[9]++) {
+        for (i = 0; i < actor->partFrame; i++, actor->partCount++) {
             q = f_AllocateActorModelPart();
             if (q == NULL) {
-                a[4] = 3;
+                actor->state = 3;
                 return;
             }
-            PT(a, i) = q;
+            PT((u8 *)actor, i) = q;
             S16_AT(q, 6) = D_8014A2EC[i].a;
-            S16_AT(PT(a, i), 0) = D_8014A2EC[i].b;
-            S16_AT(PT(a, i), 2) = D_8014A2EC[i].c;
-            S16_AT(PT(a, i), 4) = D_8014A2EC[i].d;
-            S16_AT(PT(a, i), 8) = 0;
-            S16_AT(PT(a, i), 0xA) = 0;
-            S16_AT(PT(a, i), 0xC) = 0;
-            U8_AT(PT(a, i), 0x3E) = 0;
-            U8_AT(PT(a, i), 0x3F) = 0;
+            S16_AT(PT((u8 *)actor, i), 0) = D_8014A2EC[i].b;
+            S16_AT(PT((u8 *)actor, i), 2) = D_8014A2EC[i].c;
+            S16_AT(PT((u8 *)actor, i), 4) = D_8014A2EC[i].d;
+            S16_AT(PT((u8 *)actor, i), 8) = 0;
+            S16_AT(PT((u8 *)actor, i), 0xA) = 0;
+            S16_AT(PT((u8 *)actor, i), 0xC) = 0;
+            U8_AT(PT((u8 *)actor, i), 0x3E) = 0;
+            U8_AT(PT((u8 *)actor, i), 0x3F) = 0;
             switch (i) {
             case 0:
-                S32_AT(PT(a, i), 0x40) = (s32)(base + (&tbl[D_8014A2EC[i].e])[a[0x60] >> 4]);
+                S32_AT(PT((u8 *)actor, i), 0x40) = (s32)(base + (&tbl[D_8014A2EC[i].e])[U8_AT(actor, 0x60) >> 4]);
                 break;
             case 1:
-                S32_AT(PT(a, i), 0x40) = (s32)(base + (&tbl[D_8014A2EC[i].e])[(U16_AT(a, 0x60) & 0xF00) >> 8]);
+                S32_AT(PT((u8 *)actor, i), 0x40) = (s32)(base + (&tbl[D_8014A2EC[i].e])[(actor->unk60 & 0xF00) >> 8]);
                 break;
             case 2:
-                U8_AT(PT(a, i), 0x3F) = 3;
-                S32_AT(PT(a, i), 0x40) = (s32)(base + (&tbl[D_8014A2EC[i].e])[(U16_AT(a, 0x60) & 4) >> 2]);
+                U8_AT(PT((u8 *)actor, i), 0x3F) = 3;
+                S32_AT(PT((u8 *)actor, i), 0x40) = (s32)(base + (&tbl[D_8014A2EC[i].e])[(actor->unk60 & 4) >> 2]);
                 break;
             default:
-                S32_AT(PT(a, i), 0x40) = (s32)(base + tbl[D_8014A2EC[i].e]);
+                S32_AT(PT((u8 *)actor, i), 0x40) = (s32)(base + tbl[D_8014A2EC[i].e]);
                 break;
             }
         }
         break;
     }
-    f = U16_AT(a, 0x60);
-    S16_AT(a, 0x80) = 0x64;
-    S16_AT(a, 0x82) = 0xC8;
-    S16_AT(a, 0x84) = 0x7D;
-    S16_AT(a, 0x86) = 0xFA;
+    f = actor->unk60;
+    actor->radius = 0x64;
+    actor->width = 0xC8;
+    actor->heightOffset = 0x7D;
+    actor->height = 0xFA;
     if (f & 8) {
         if (f & 1) {
-            S16_AT(PT(a, 1), 0xC) = 0xAA;
+            S16_AT(PT((u8 *)actor, 1), 0xC) = 0xAA;
         } else {
-            S16_AT(PT(a, 0), 0xC) = 0xAA;
+            S16_AT(PT((u8 *)actor, 0), 0xC) = 0xAA;
         }
     }
-    S16_AT(a, 0x6A) = 0x2DF;
-    switch (a[3]) {
+    actor->unk6A = 0x2DF;
+    switch (actor->subtype) {
     case 0:
-        S16_AT(a, 0x6A) = 0x320;
-        S16_AT(PT(a, 2), 4) = -0x320;
-        S16_AT(PT(a, 3), 4) = S16_AT(a, 0x6A);
-        S16_AT(PT(a, 1), 0xA) = S16_AT(a, 0x70);
-        S16_AT(PT(a, 1), 8) = 0xF0;
+        actor->unk6A = 0x320;
+        S16_AT(PT((u8 *)actor, 2), 4) = -0x320;
+        S16_AT(PT((u8 *)actor, 3), 4) = actor->unk6A;
+        S16_AT(PT((u8 *)actor, 1), 0xA) = S16_AT(actor, 0x70);
+        S16_AT(PT((u8 *)actor, 1), 8) = 0xF0;
         break;
     case 3:
-        S16_AT(PT(a, 1), 8) = -0xC0;
+        S16_AT(PT((u8 *)actor, 1), 8) = -0xC0;
         break;
     case 0xB:
-        S16_AT(a, 0x6A) = 0x2DE;
-        S16_AT(PT(a, 2), 4) = -0x2DE;
-        S16_AT(PT(a, 1), 8) = 0;
+        actor->unk6A = 0x2DE;
+        S16_AT(PT((u8 *)actor, 2), 4) = -0x2DE;
+        S16_AT(PT((u8 *)actor, 1), 8) = 0;
         break;
     default:
-        S16_AT(PT(a, 1), 8) = S16_AT(a, 0x64);
+        S16_AT(PT((u8 *)actor, 1), 8) = actor->unk64;
         break;
     }
-    U16_AT(PT(a, 1), 8) &= 0xFFF;
-    f_RestoreTownBarrelOrientations(a);
-    f_UpdateBarrelSeesawSupportHeight(a);
-    f_UpdateTownBarrelChildTransforms(a);
-    S16_AT(a, 0x6E) = 0;
-    S16_AT(a, 0x72) = 0;
-    S16_AT(a, 0x76) = 0;
-    S16_AT(a, 0x7A) = 0;
-    f_SpawnAquaticPlantActors(a);
-    if (a[3] < 3) {
-        f_SpawnSegmentedTownActor(a);
-        if (a[3] < 2) {
-            r = f_EnsureCarriedChickActor(a);
-            S16_AT(a, 0x7A) = r;
+    U16_AT(PT((u8 *)actor, 1), 8) &= 0xFFF;
+    f_RestoreTownBarrelOrientations(actor);
+    f_UpdateBarrelSeesawSupportHeight(actor);
+    f_UpdateTownBarrelChildTransforms(actor);
+    actor->unk6E = 0;
+    actor->scriptCommand = 0;
+    actor->scriptArg2 = 0;
+    S16_AT(actor, 0x7A) = 0;
+    f_SpawnAquaticPlantActors(actor);
+    if (actor->subtype < 3) {
+        f_SpawnSegmentedTownActor(actor);
+        if (actor->subtype < 2) {
+            r = f_EnsureCarriedChickActor(actor);
+            S16_AT(actor, 0x7A) = r;
             i = r & 3;
             if (i != 0) {
-                S16_AT(a, 0x7A) = r << 4;
-                U8_AT(PT(a, i), 0x3E) |= 3;
+                S16_AT(actor, 0x7A) = r << 4;
+                U8_AT(PT((u8 *)actor, i), 0x3E) |= 3;
             }
         }
-        f_HideCollectedBarrelLinkedPickups(a);
+        f_HideCollectedBarrelLinkedPickups(actor);
     }
-    if (a[3] == 0) {
-        f_SpawnAreaIndexedPersistentPickupOnce(a, 0);
-    } else if (a[3] == 1) {
-        f_SpawnAreaIndexedPersistentPickupOnce(a, 6);
+    if (actor->subtype == 0) {
+        f_SpawnAreaIndexedPersistentPickupOnce(actor, 0);
+    } else if (actor->subtype == 1) {
+        f_SpawnAreaIndexedPersistentPickupOnce(actor, 6);
     }
-    if (g_IntroCutscene == 2 && a[3] == 0) {
-        a[5] = 5;
+    if (g_IntroCutscene == 2 && actor->subtype == 0) {
+        actor->subState = 5;
     }
-    a[0x29] = 0;
-    a[0x2B] = 0;
+    actor->onGround = 0;
+    actor->hitAngle = 0;
 }
 
 s32 f_HandleBarrelSeesawContact(AreaPartsOwner *a);
@@ -19679,24 +19680,24 @@ void f_BeginScriptedBarrelRotation(AreaPartsOwner *a)
 
 /* Derives the vertical offsets of one or two seesaw support child records from the main barrel angle using
  * sine and cosine. */
-void f_UpdateBarrelSeesawSupportHeight(u8 *a)
+void f_UpdateBarrelSeesawSupportHeight(Actor *actor)
 {
     s32 q;
     s32 k;
     s32 y;
 
-    q = rcos(S16_AT(PTR_AT(a, 0xC4), 8));
-    k = S16_AT(a, 0x6A) << 12;
+    q = rcos(S16_AT(actor->parts[1], 8));
+    k = actor->unk6A << 12;
     q = k / q;
-    k = rsin(S16_AT(PTR_AT(a, 0xC4), 8));
+    k = rsin(S16_AT(actor->parts[1], 8));
     if (k < 0) {
         k = -k;
     }
     k >>= 6;
     y = q + k;
-    S16_AT(PTR_AT(a, 0xC8), 4) = -y;
-    if (U16_AT(a, 0x60) & 2) {
-        S16_AT(PTR_AT(a, 0xCC), 4) = y;
+    S16_AT(actor->parts[2], 4) = -y;
+    if (actor->unk60 & 2) {
+        S16_AT(actor->parts[3], 4) = y;
     }
 }
 
@@ -19733,22 +19734,22 @@ void f_ApplyBarrelSeesawContactImpulse(u8 *a) {
 
 /* Restores one or two barrel child angles from g_TownOfTheFishermenBarrels. A clear mapped bit selects angle
  * 0; a set bit selects angle 0x800. */
-void f_RestoreTownBarrelOrientations(void *arg0) {
+void f_RestoreTownBarrelOrientations(Actor *actor) {
     s16 temp_v0;
 
-    if ((U16_AT(arg0, 0x60) & 4) && ((S16_AT(arg0, 0x62) & 0xFF00) != 0xFF00)) {
-        temp_v0 = 1 << ((u32) ((u16) S16_AT(arg0, 0x62) & 0x7F00) >> 8);
+    if ((actor->unk60 & 4) && ((actor->unk62 & 0xFF00) != 0xFF00)) {
+        temp_v0 = 1 << ((u32) ((u16) actor->unk62 & 0x7F00) >> 8);
         if (D_800BF9D2 & temp_v0) {
-            S16_AT(VOIDP_AT(arg0, 0xC8), 0xC) = 0x800;
+            S16_AT(actor->parts[2], 0xC) = 0x800;
         } else {
-            S16_AT(VOIDP_AT(arg0, 0xC8), 0xC) = 0;
+            S16_AT(actor->parts[2], 0xC) = 0;
         }
-        if ((U16_AT(arg0, 0x60) & 2) && !(S16_AT(arg0, 0x62) & 0x8000)) {
+        if ((actor->unk60 & 2) && !(actor->unk62 & 0x8000)) {
             if (D_800BF9D2 & (s16) (temp_v0 * 2)) {
-                S16_AT(VOIDP_AT(arg0, 0xCC), 0xC) = 0x800;
+                S16_AT(actor->parts[3], 0xC) = 0x800;
                 return;
             }
-            S16_AT(VOIDP_AT(arg0, 0xCC), 0xC) = 0;
+            S16_AT(actor->parts[3], 0xC) = 0;
         }
     }
 }
@@ -20049,193 +20050,193 @@ static inline s32 DryingRackRelease(u8 *a)
 }
 /* Updates the drying-rack grab handle. Tomba's facing, rotation, and swinging speed move it between its two
  * vertical bounds; release and impact phases animate and settle the child model. */
-void f_UpdateDryingRackGrabHandle(u8 *a)
+void f_UpdateDryingRackGrabHandle(Actor *actor)
 {
-    u8 *t = g_Tomba;
+    Tomba *t = g_Tomba;
 
-    switch (a[6]) {
+    switch (actor->step) {
     case 0:
-        if (a[0x29] != 0) {
-            a[6] = 1;
-            a[7] = 0;
+        if (actor->onGround != 0) {
+            actor->step = 1;
+            actor->subStep = 0;
             break;
         }
-        if (a[0x2B] != 0) {
-            a[0x46] = f_TestWrappedAngleSide(a[0x5F] << 4, 0x1A, 0);
-            a[6] = 3;
-            a[7] = 0;
+        if (actor->hitAngle != 0) {
+            actor->animation = f_TestWrappedAngleSide(actor->contactSide << 4, 0x1A, 0);
+            actor->step = 3;
+            actor->subStep = 0;
             break;
         }
-        switch (a[7]) {
+        switch (actor->subStep) {
         case 0:
-            a[7] = 1;
-            S16_AT(a, 0x52) = 0x40;
-            S16_AT(a, 0x4C) = 0;
+            actor->subStep = 1;
+            actor->unk52 = 0x40;
+            actor->velZ = 0;
         case 1:
-            S16_AT(PTR_AT(a, 0xC0), 0xC) = (u32)rcos(S16_AT(a, 0x4C)) >> 6;
-            S16_AT(a, 0x4C) = (U16_AT(a, 0x4C) + S16_AT(a, 0x52) * 3) & 0xFFF;
+            S16_AT(actor->parts[0], 0xC) = (u32)rcos(actor->velZ) >> 6;
+            actor->velZ = (actor->velZ + actor->unk52 * 3) & 0xFFF;
             break;
         case 2:
-            S16_AT(a, 0x4C) = (U16_AT(a, 0x4C) + S16_AT(a, 0x52) * 8) & 0xFFF;
+            actor->velZ = (actor->velZ + actor->unk52 * 8) & 0xFFF;
             break;
         }
-        if (S16_AT(a, 0x4C) == 0) {
-            a[7] = (rand() & 1) + 1;
+        if (actor->velZ == 0) {
+            actor->subStep = (rand() & 1) + 1;
         }
         break;
     case 1:
-        if (a[0x29] == 0) {
-            a[6]++;
-            a[0x5E] = 0;
-            switch (t[0x168]) {
+        if (actor->onGround == 0) {
+            actor->step++;
+            actor->behaviour = 0;
+            switch (t->supportMotionLevel) {
             case 0:
-                S16_AT(a, 0x44) = 0x40;
+                actor->speed = 0x40;
                 break;
             case 1:
-                S16_AT(a, 0x44) = 0x60;
+                actor->speed = 0x60;
                 break;
             case 2:
-                S16_AT(a, 0x44) = 0x80;
+                actor->speed = 0x80;
                 break;
             default:
-                S16_AT(a, 0x44) = 0x100;
+                actor->speed = 0x100;
                 break;
             }
-            if (t[0x147] == 0) {
-                S16_AT(a, 0x44) = -S16_AT(a, 0x44);
+            if (t->facing == 0) {
+                actor->speed = -actor->speed;
             }
         } else {
-            u8 *q = g_Tomba;
+            Tomba *tomba = g_Tomba;
 
-            if (q[0x147] == 0) {
-                S16_AT(PTR_AT(a, 0xC0), 0xC) = U16_AT(q, 0x58);
+            if (tomba->facing == 0) {
+                S16_AT(actor->parts[0], 0xC) = tomba->rotZ;
             } else {
-                S16_AT(PTR_AT(a, 0xC0), 0xC) = -U16_AT(q, 0x58);
+                S16_AT(actor->parts[0], 0xC) = -tomba->rotZ;
             }
-            if (q[0x168] >= 3) {
-                if (q[0x147] == 0) {
-                    S32_AT(a, 0x30) += S16_AT(a, 0x50) << 8;
-                    a[0x5E] = 2;
-                    if (S16_AT(a, 0x32) > S16_AT(a, 0x62)) {
-                        S16_AT(a, 0x32) = S16_AT(a, 0x62);
+            if (tomba->supportMotionLevel >= 3) {
+                if (tomba->facing == 0) {
+                    POS_Y(actor) += actor->unk50 << 8;
+                    actor->behaviour = 2;
+                    if (actor->y > actor->unk62) {
+                        actor->y = actor->unk62;
                     }
                 } else {
-                    S32_AT(a, 0x30) -= S16_AT(a, 0x50) << 8;
-                    a[0x5E] = 1;
-                    if (S16_AT(a, 0x32) < S16_AT(a, 0x60)) {
-                        S16_AT(a, 0x32) = S16_AT(a, 0x60);
+                    POS_Y(actor) -= actor->unk50 << 8;
+                    actor->behaviour = 1;
+                    if (actor->y < actor->unk60) {
+                        actor->y = actor->unk60;
                     }
                 }
             } else {
-                a[0x5E] = 0;
+                actor->behaviour = 0;
             }
         }
         break;
     case 2:
-        if (a[0x29] != 0) {
-            a[6] = 1;
-            a[7] = 0;
-        } else if (f_SettleDryingRackGrabHandleRotation(a) != 0) {
-            a[6] = 0;
-            a[7] = 0;
+        if (actor->onGround != 0) {
+            actor->step = 1;
+            actor->subStep = 0;
+        } else if (f_SettleDryingRackGrabHandleRotation(actor) != 0) {
+            actor->step = 0;
+            actor->subStep = 0;
         }
         break;
     case 3:
-        if (DryingRackRelease(a)) {
-            a[7] = 0;
-            a[6]--;
+        if (DryingRackRelease(actor)) {
+            actor->subStep = 0;
+            actor->step--;
         }
         break;
     }
 }
 
-u8 *f_SpawnDryingRackController(s32 a);
+u8 *f_SpawnDryingRackController(Actor *a);
 /* Lifecycle callback for the drying-rack grab handle. It loads the handle model and travel bounds, spawns the
  * linked drying-rack controller, and runs grab-handle motion while the scene is active. */
-void f_HandleDryingRackGrabHandleActor(u8 *a)
+void f_HandleDryingRackGrabHandleActor(Actor *actor)
 {
     u8 *g;
     u8 *c;
 
-    switch (a[4]) {
+    switch (actor->state) {
     case 0:
-        if (f_InitializeSinglePartActorModel(a, 0xC, 0x25) == 0) {
-            *(s16 *)(a + 0x80) = 0x1E;
-            *(s16 *)(a + 0x82) = 0x3C;
-            *(s16 *)(a + 0x84) = 0x32;
-            *(s16 *)(a + 0x86) = 0x64;
-            *(s16 *)(a + 0x60) = -0x92E;
-            *(s16 *)(a + 0x62) = -0x65E;
-            *(s16 *)(a + 0x50) = 0x780;
-            a[0] = 1;
-            a[0x29] = 0;
-            a[0x5E] = 0;
-            a[4]++;
-            *(s16 *)(a + 0x32) += 0x80;
+        if (f_InitializeSinglePartActorModel(actor, 0xC, 0x25) == 0) {
+            actor->radius = 0x1E;
+            actor->width = 0x3C;
+            actor->heightOffset = 0x32;
+            actor->height = 0x64;
+            actor->unk60 = -0x92E;
+            actor->unk62 = -0x65E;
+            actor->unk50 = 0x780;
+            actor->flags = 1;
+            actor->onGround = 0;
+            actor->behaviour = 0;
+            actor->state++;
+            actor->y += 0x80;
             g = (u8 *)&g_GameState;
             __asm__ volatile("");
-            a[3] = 0;
+            actor->subtype = 0;
             if (g[0x2A] == 0 || g[0x2B] != 0) {
-                c = f_SpawnDryingRackController(a);
+                c = f_SpawnDryingRackController(actor);
             } else {
-                c = f_SpawnDryingRackController(a);
+                c = f_SpawnDryingRackController(actor);
             }
-            *(s32 *)(a + 0x10) = (s32)c;
+            AS_S32(actor->linked) = (s32)c;
         }
         break;
     case 1:
         if (g_IntroCutscene == 2 || g_Tomba_zone != 1) {
-            if (f_TestAndQueueActorForRender(a) != 0) {
-                f_UpdateDryingRackGrabHandle(a);
-                f_UpdateActorUnscaledModelTransforms(a);
+            if (f_TestAndQueueActorForRender(actor) != 0) {
+                f_UpdateDryingRackGrabHandle(actor);
+                f_UpdateActorUnscaledModelTransforms(actor);
             }
         }
-        a[0x2B] = 0;
+        actor->hitAngle = 0;
         break;
     case 2:
         break;
     case 3:
-        f_DestroyActor(a);
+        f_DestroyActor(actor);
         break;
     }
 }
 
-u8 *f_SpawnDryingRackController(s32 a);
+u8 *f_SpawnDryingRackController(Actor *a);
 /* Initializes the drying-rack scene actor's fixed configuration and spawns/stores its linked drying-rack
  * controller. */
-void f_InitializeDryingRackSceneController(u8 *a)
+void f_InitializeDryingRackSceneController(Actor *actor)
 {
     u8 *g = (u8 *)&g_GameState;
     u8 *c;
 
-    S16_AT(a, 0x60) = -0x92E;
-    S16_AT(a, 0x62) = -0x65E;
-    S16_AT(a, 0x50) = 0x780;
-    a[0x5E] = 0;
-    a[3] = 0;
+    actor->unk60 = -0x92E;
+    actor->unk62 = -0x65E;
+    actor->unk50 = 0x780;
+    actor->behaviour = 0;
+    actor->subtype = 0;
     if (g[0x2A] == 0 || g[0x2B] != 0) {
-        c = f_SpawnDryingRackController(a);
+        c = f_SpawnDryingRackController(actor);
     } else {
-        c = f_SpawnDryingRackController(a);
+        c = f_SpawnDryingRackController(actor);
     }
-    S32_AT(a, 0x10) = (s32)c;
+    AS_S32(actor->linked) = (s32)c;
 }
 
 extern s8 g_TombaX_s8Array[];
 /* Shared Aquatic Plant callback. Dispatches initialization, idle, shape transitions, grabbed motion, release,
  * destruction, hit wobble, collision bounds, and model visibility. */
-void f_HandleAquaticPlantActor(void *arg0) {
+void f_HandleAquaticPlantActor(Actor *actor) {
     u8 temp_a0;
     u8 temp_v1;
     u8 temp_v1_2;
 
-    temp_a0 = U8_AT(arg0, 4);
+    temp_a0 = actor->state;
     switch (temp_a0) {                              /* switch 1; irregular */
     case 0:                                         /* switch 1 */
-        f_InitializeAquaticPlantActor(arg0);
+        f_InitializeAquaticPlantActor(actor);
         return;
     case 1:                                         /* switch 1 */
-        temp_v1 = U8_AT(arg0, 3);
+        temp_v1 = actor->subtype;
         if ((temp_v1 == temp_a0) || (temp_v1 == 5)) {
             if ((g_IntroCutscene == 2) || (g_Tomba_zone != temp_a0)) {
                 goto block_13;
@@ -20243,37 +20244,37 @@ void f_HandleAquaticPlantActor(void *arg0) {
         } else {
 block_13:
             if (*((s16 *)g_TombaX_s8Array) < 0x4651) {
-                f_TestAndQueueActorForRender(arg0);
+                f_TestAndQueueActorForRender(actor);
             }
         }
-        temp_v1_2 = U8_AT(arg0, 5);
+        temp_v1_2 = actor->subState;
         switch (temp_v1_2) {                        /* switch 2; irregular */
         case 0:                                     /* switch 2 */
-            f_UpdateAquaticPlantIdle(arg0);
+            f_UpdateAquaticPlantIdle(actor);
             break;
         case 2:                                     /* switch 2 */
-            f_UpdateAquaticPlantShapeTransition(arg0);
+            f_UpdateAquaticPlantShapeTransition(actor);
             break;
         case 3:                                     /* switch 2 */
-            f_UpdateAquaticPlantGrabMotion(arg0);
+            f_UpdateAquaticPlantGrabMotion(actor);
             break;
         case 4:                                     /* switch 2 */
-            f_ReleaseAquaticPlantGrab(arg0);
+            f_ReleaseAquaticPlantGrab(actor);
             break;
         }
-        f_UpdateAquaticPlantRotationKick(arg0);
-        f_UpdateAquaticPlantHitWobble(arg0);
-        S8_AT(arg0, 0x29) = 0;
-        if (U8_AT(arg0, 1) != 0) {
-            f_UpdateActorScaledOffsetModelTransforms(arg0);
+        f_UpdateAquaticPlantRotationKick(actor);
+        f_UpdateAquaticPlantHitWobble(actor);
+        actor->onGround = 0;
+        if (actor->active != 0) {
+            f_UpdateActorScaledOffsetModelTransforms(actor);
             return;
         }
         return;
     case 2:                                         /* switch 1 */
-        f_DestroyAquaticPlant(arg0);
+        f_DestroyAquaticPlant(actor);
         return;
     case 3:                                         /* switch 1 */
-        f_DestroyActor(arg0);
+        f_DestroyActor(actor);
         break;
     }
 }
@@ -20387,159 +20388,159 @@ extern u8 *f_SpawnAreaIndexedPersistentPickupOnce();
 #define PART0(a) (*(u8 **)((a) + 0xC0))
 /* Consumes plant hit/contact input and applies a damped alternating rotation wobble, optional linked effect,
  * and impact sound. */
-void f_UpdateAquaticPlantHitWobble(u8 *a)
+void f_UpdateAquaticPlantHitWobble(Actor *actor)
 {
     u8 *c = NULL;
     s16 k;
 
-    switch (S16_AT(a, 0x76)) {
+    switch (actor->scriptArg2) {
     case 0:
-        if (a[0x2B] != 0) {
-            S16_AT(a, 0x76)++;
+        if (actor->hitAngle != 0) {
+            actor->scriptArg2++;
         }
         break;
     case 1:
-        if (a[0x2B] & 0x80) {
-            S16_AT(a, 0x4C) = 0x200;
-            S16_AT(a, 0x48) = 0x200;
-            if (S16_AT(a, 0x62) == 0) {
+        if (actor->hitAngle & 0x80) {
+            actor->velZ = 0x200;
+            actor->velX = 0x200;
+            if (actor->unk62 == 0) {
                 goto damp;
             }
-            if (a[3] & 0xC0) {
-                k = g_A00AquaticPlantIndexedPickupMap[(a[3] & 0x3F) + 6];
+            if (actor->subtype & 0xC0) {
+                k = g_A00AquaticPlantIndexedPickupMap[(actor->subtype & 0x3F) + 6];
             } else {
-                k = g_A00AquaticPlantIndexedPickupMap[a[3]];
+                k = g_A00AquaticPlantIndexedPickupMap[actor->subtype];
             }
             if (k != -1) {
-                c = f_SpawnAreaIndexedPersistentPickupOnce(a, k);
+                c = f_SpawnAreaIndexedPersistentPickupOnce(actor, k);
             }
         } else {
-            S16_AT(a, 0x4C) = 0x180;
-            S16_AT(a, 0x48) = 0x180;
+            actor->velZ = 0x180;
+            actor->velX = 0x180;
         }
-        if (S16_AT(a, 0x62) == 0) {
+        if (actor->unk62 == 0) {
 damp:
-            S16_AT(a, 0x4C) -= 0x80;
-            S16_AT(a, 0x48) -= 0x80;
+            actor->velZ -= 0x80;
+            actor->velX -= 0x80;
         }
-        S16_AT(a, 0x52) = -8;
-        if (f_TestWrappedAngleSide(a[0x46] << 4, S16_AT(a, 0x56), 1) != 0) {
-            S16_AT(a, 0x4C) = -S16_AT(a, 0x4C);
-            S16_AT(a, 0x52) = -S16_AT(a, 0x52);
+        actor->unk52 = -8;
+        if (f_TestWrappedAngleSide(actor->animation << 4, actor->rotY, 1) != 0) {
+            actor->velZ = -actor->velZ;
+            actor->unk52 = -actor->unk52;
         }
         if (c != NULL) {
-            S16_AT(c, 0x78) = S16_AT(a, 0x4C);
+            S16_AT(c, 0x78) = actor->velZ;
         }
-        a[0x2B] = 0;
-        a[0x5F] = 1;
-        if (a[1] != 0) {
+        actor->hitAngle = 0;
+        actor->contactSide = 1;
+        if (actor->active != 0) {
             f_PlaySoundEffect(0xF, -5, 0);
         }
-        S16_AT(a, 0x76)++;
+        actor->scriptArg2++;
         break;
     case 2:
-        S16_AT(PART0(a), 0xC) += S16_AT(a, 0x4C);
-        if (S16_AT(PART0(a), 0xC) < -S16_AT(a, 0x48) || S16_AT(a, 0x48) < S16_AT(PART0(a), 0xC)) {
-            if (S16_AT(a, 0x4C) > 0) {
-                S16_AT(PART0(a), 0xC) = S16_AT(a, 0x48);
+        S16_AT(PART0((u8 *)actor), 0xC) += actor->velZ;
+        if (S16_AT(PART0((u8 *)actor), 0xC) < -actor->velX || actor->velX < S16_AT(PART0((u8 *)actor), 0xC)) {
+            if (actor->velZ > 0) {
+                S16_AT(PART0((u8 *)actor), 0xC) = actor->velX;
             } else {
-                S16_AT(PART0(a), 0xC) = -S16_AT(a, 0x48);
+                S16_AT(PART0((u8 *)actor), 0xC) = -actor->velX;
             }
-            S16_AT(a, 0x48) -= 0x18;
-            if (S16_AT(a, 0x48) <= 0) {
-                S16_AT(PART0(a), 0xC) = 0;
-                S16_AT(a, 0x76) = 0;
+            actor->velX -= 0x18;
+            if (actor->velX <= 0) {
+                S16_AT(PART0((u8 *)actor), 0xC) = 0;
+                actor->scriptArg2 = 0;
                 break;
             }
-            if (S16_AT(a, 0x48) < 0xA1) {
-                a[0x5F] = 0;
+            if (actor->velX < 0xA1) {
+                actor->contactSide = 0;
             }
-            S16_AT(a, 0x4C) = -S16_AT(a, 0x4C);
-            S16_AT(a, 0x52) = -S16_AT(a, 0x52);
+            actor->velZ = -actor->velZ;
+            actor->unk52 = -actor->unk52;
         }
-        S16_AT(a, 0x4C) += S16_AT(a, 0x52);
-        if ((u16)(S16_AT(a, 0x4C) - 1) < 0x5F) {
-            S16_AT(a, 0x4C) = 0x60;
-        } else if (S16_AT(a, 0x4C) < 0) {
-            if (S16_AT(a, 0x4C) >= -0x5F) {
-                S16_AT(a, 0x4C) = -0x60;
+        actor->velZ += actor->unk52;
+        if ((u16)(actor->velZ - 1) < 0x5F) {
+            actor->velZ = 0x60;
+        } else if (actor->velZ < 0) {
+            if (actor->velZ >= -0x5F) {
+                actor->velZ = -0x60;
             }
         }
         break;
     }
-    if (a[0x2B] != 0) {
-        S16_AT(a, 0x76) = 1;
+    if (actor->hitAngle != 0) {
+        actor->scriptArg2 = 1;
     }
 }
 
 /* Interpolates the plant child model between its two configured scale states, changes model data at threshold
  * crossings, and returns to grabbed-motion handling at the target. */
-void f_UpdateAquaticPlantShapeTransition(u8 *a)
+void f_UpdateAquaticPlantShapeTransition(Actor *actor)
 {
     s8 snd;
 
-    U16_AT(PTR_AT(a, 0xC0), 0x38) += U16_AT(a, 0x4E);
-    U16_AT(PTR_AT(a, 0xC0), 0x3A) += U16_AT(a, 0x50);
+    U16_AT(actor->parts[0], 0x38) += actor->unk4E;
+    U16_AT(actor->parts[0], 0x3A) += actor->unk50;
     snd = 0;
-    switch (a[6]) {
+    switch (actor->step) {
     case 0:
-        if (U16_AT(PTR_AT(a, 0xC0), 0x38) >= S16_AT(a, 0x64)) {
-            U16_AT(PTR_AT(a, 0xC0), 0x38) = U16_AT(a, 0x64);
-            U16_AT(PTR_AT(a, 0xC0), 0x3A) = U16_AT(a, 0x66);
-            f_ConfigureAquaticPlantMotion(a, 1);
-            a[5] = 3;
-            a[6] = 1;
-        } else if (U16_AT(PTR_AT(a, 0xC0), 0x38) >= 0xE00 && S16_AT(a, 0x6A) != 0) {
+        if (U16_AT(actor->parts[0], 0x38) >= actor->unk64) {
+            U16_AT(actor->parts[0], 0x38) = actor->unk64;
+            U16_AT(actor->parts[0], 0x3A) = actor->unk66;
+            f_ConfigureAquaticPlantMotion(actor, 1);
+            actor->subState = 3;
+            actor->step = 1;
+        } else if (U16_AT(actor->parts[0], 0x38) >= 0xE00 && actor->unk6A != 0) {
             snd = 4;
-            S16_AT(a, 0x6A) = 0;
+            actor->unk6A = 0;
         }
         break;
     case 1:
-        if (S16_AT(a, 0x64) >= U16_AT(PTR_AT(a, 0xC0), 0x38)) {
-            U16_AT(PTR_AT(a, 0xC0), 0x38) = U16_AT(a, 0x64);
-            U16_AT(PTR_AT(a, 0xC0), 0x3A) = U16_AT(a, 0x66);
-            f_ConfigureAquaticPlantMotion(a, 1);
-            a[5] = 3;
-            a[6] = 0;
-        } else if (U16_AT(PTR_AT(a, 0xC0), 0x38) < 0xE00 && S16_AT(a, 0x6A) == 0) {
+        if (actor->unk64 >= U16_AT(actor->parts[0], 0x38)) {
+            U16_AT(actor->parts[0], 0x38) = actor->unk64;
+            U16_AT(actor->parts[0], 0x3A) = actor->unk66;
+            f_ConfigureAquaticPlantMotion(actor, 1);
+            actor->subState = 3;
+            actor->step = 0;
+        } else if (U16_AT(actor->parts[0], 0x38) < 0xE00 && actor->unk6A == 0) {
             snd = 5;
             do {
-                S16_AT(a, 0x6A) = 1;
+                actor->unk6A = 1;
             } while (0);
         }
         break;
     }
     if (snd != 0) {
-        f_SetActorPartModel(PTR_AT(a, 0xC0), 0xC, snd);
+        f_SetActorPartModel(actor->parts[0], 0xC, snd);
     }
-    U16_AT(PTR_AT(a, 0xC0), 0x3C) = U16_AT(PTR_AT(a, 0xC0), 0x38);
-    f_UpdateAquaticPlantCollisionBounds(a);
-    f_ClassifyAquaticPlantContact(a);
+    U16_AT(actor->parts[0], 0x3C) = U16_AT(actor->parts[0], 0x38);
+    f_UpdateAquaticPlantCollisionBounds(actor);
+    f_ClassifyAquaticPlantContact(actor);
 }
 
 /* Oscillates plant scale while Tomba is attached, adjusts Tomba's depth during one motion half, and restores
  * the idle shape when contact ends. */
-void f_UpdateAquaticPlantGrabMotion(u8 *a)
+void f_UpdateAquaticPlantGrabMotion(Actor *actor)
 {
     s32 r = 0;
     s32 t;
-    u8 *g;
+    Tomba *tomba;
 
-    switch (a[6]) {
+    switch (actor->step) {
     case 0:
-        U16_AT(*(u8 **)(a + 0xC0), 0x38) += U16_AT(a, 0x4E);
-        U16_AT(*(u8 **)(a + 0xC0), 0x3A) -= U16_AT(a, 0x50);
-        if (U16_AT(*(u8 **)(a + 0xC0), 0x3A) < S16_AT(a, 0x74) - S16_AT(a, 0x40)) {
-            U16_AT(*(u8 **)(a + 0xC0), 0x3A) = S16_AT(a, 0x74) - S16_AT(a, 0x40);
+        U16_AT(actor->parts[0], 0x38) += actor->unk4E;
+        U16_AT(actor->parts[0], 0x3A) -= actor->unk50;
+        if (U16_AT(actor->parts[0], 0x3A) < actor->scriptArg1 - actor->timer) {
+            U16_AT(actor->parts[0], 0x3A) = actor->scriptArg1 - actor->timer;
             r = 1;
         }
         t = r;
         break;
     case 1:
-        U16_AT(*(u8 **)(a + 0xC0), 0x38) -= U16_AT(a, 0x4E);
-        U16_AT(*(u8 **)(a + 0xC0), 0x3A) += U16_AT(a, 0x50);
-        if (S16_AT(a, 0x74) + S16_AT(a, 0x40) < U16_AT(*(u8 **)(a + 0xC0), 0x3A)) {
-            U16_AT(*(u8 **)(a + 0xC0), 0x3A) = S16_AT(a, 0x74) + S16_AT(a, 0x40);
+        U16_AT(actor->parts[0], 0x38) -= actor->unk4E;
+        U16_AT(actor->parts[0], 0x3A) += actor->unk50;
+        if (actor->scriptArg1 + actor->timer < U16_AT(actor->parts[0], 0x3A)) {
+            U16_AT(actor->parts[0], 0x3A) = actor->scriptArg1 + actor->timer;
             r = 1;
         }
         t = r;
@@ -20548,126 +20549,126 @@ void f_UpdateAquaticPlantGrabMotion(u8 *a)
         t = r;
     }
     if (t) {
-        S16_AT(a, 0x40) -= S16_AT(a, 0x4A);
-        if (S16_AT(a, 0x40) <= 0) {
-            U16_AT(*(u8 **)(a + 0xC0), 0x3A) = S16_AT(a, 0x74);
-            if (S16_AT(a, 0x68) == 1 || S16_AT(a, 0x6C) != 0) {
-                U16_AT(*(u8 **)(a + 0xC0), 0x38) = S16_AT(a, 0x64);
-                U16_AT(*(u8 **)(a + 0xC0), 0x3A) = S16_AT(a, 0x66);
-                a[5] = 0;
-                a[6] = 0;
-                S16_AT(a, 0x40) = 0x14;
+        actor->timer -= actor->velY;
+        if (actor->timer <= 0) {
+            U16_AT(actor->parts[0], 0x3A) = actor->scriptArg1;
+            if (actor->unk68 == 1 || actor->unk6C != 0) {
+                U16_AT(actor->parts[0], 0x38) = actor->unk64;
+                U16_AT(actor->parts[0], 0x3A) = actor->unk66;
+                actor->subState = 0;
+                actor->step = 0;
+                actor->timer = 0x14;
             } else {
-                a[5] = 4;
+                actor->subState = 4;
             }
             return;
         }
-        a[6] = 1 - a[6];
+        actor->step = 1 - actor->step;
     }
-    if (S16_AT(a, 0x6C) == 0) {
-        if (a[0x5E] == 0) {
-            if (a[0x29] != 0 && a[6] == 0) {
-                g = g_Tomba;
-                if (!(g[0x145] & 1) && g[0x164] == 0) {
-                    U16_AT(g, 0x32) += 5;
+    if (actor->unk6C == 0) {
+        if (actor->behaviour == 0) {
+            if (actor->onGround != 0 && actor->step == 0) {
+                tomba = g_Tomba;
+                if (!(tomba->airState & 1) && tomba->supportKind == 0) {
+                    tomba->y += 5;
                 }
             }
         } else {
-            f_ConfigureAquaticPlantMotion(a, a[0x5E]);
-            a[6] = 1;
-            S16_AT(a, 0x6C) = 1;
+            f_ConfigureAquaticPlantMotion(actor, actor->behaviour);
+            actor->step = 1;
+            actor->unk6C = 1;
         }
-    } else if ((s16)f_ClassifyAquaticPlantContact(a)) {
-        U16_AT(*(u8 **)(a + 0xC0), 0x38) = S16_AT(a, 0x64);
-        U16_AT(*(u8 **)(a + 0xC0), 0x3A) = S16_AT(a, 0x66);
-        f_ConfigureAquaticPlantMotion(a, 0);
-        a[6] = 0;
-        S16_AT(a, 0x6C) = 0;
+    } else if ((s16)f_ClassifyAquaticPlantContact(actor)) {
+        U16_AT(actor->parts[0], 0x38) = actor->unk64;
+        U16_AT(actor->parts[0], 0x3A) = actor->unk66;
+        f_ConfigureAquaticPlantMotion(actor, 0);
+        actor->step = 0;
+        actor->unk6C = 0;
     }
-    if (S16_AT(a, 0x50) > 0x20) {
-        S16_AT(a, 0x50)--;
+    if (actor->unk50 > 0x20) {
+        actor->unk50--;
     }
-    f_UpdateAquaticPlantCollisionBounds(a);
+    f_UpdateAquaticPlantCollisionBounds(actor);
 }
 
 /* Plays the variant-specific destruction effects, starts event 0x7F, sets the plant variant bit, increments
  * the destroyed count, and shows custom message 0x6E/0x41 after ten plants. */
-void f_DestroyAquaticPlant(u8 *a)
+void f_DestroyAquaticPlant(Actor *actor)
 {
-    u8 *p = a + 0x2C;
+    u8 *p = POS(actor);
 
-    if (S16_AT(a, 0x62) == 0) {
-        f_SpawnEffectTemplateInstances(S32_AT(S32_AT(a, 0xC0), 0x40), p, 0x700, 0x34);
+    if (actor->unk62 == 0) {
+        f_SpawnEffectTemplateInstances(S32_AT(AS_S32(actor->parts[0]), 0x40), p, 0x700, 0x34);
         f_PlaySoundEffect(0xC, 0, 0);
-        S16_AT(a, 0x32) -= 0x64;
-        f_SpawnEffectTemplateInstances(S32_AT(S32_AT(a, 0xC0), 0x40), p, 0x700, 0x3C);
+        actor->y -= 0x64;
+        f_SpawnEffectTemplateInstances(S32_AT(AS_S32(actor->parts[0]), 0x40), p, 0x700, 0x3C);
     } else {
-        f_SpawnEffectTemplateInstances(S32_AT(S32_AT(a, 0xC0), 0x40), p, 0xA00, 0x24);
+        f_SpawnEffectTemplateInstances(S32_AT(AS_S32(actor->parts[0]), 0x40), p, 0xA00, 0x24);
         f_PlaySoundEffect(0xC, 0, 0);
-        S16_AT(a, 0x32) -= 0x96;
-        f_SpawnEffectTemplateInstances(S32_AT(S32_AT(a, 0xC0), 0x40), p, 0xA00, 0x2C);
+        actor->y -= 0x96;
+        f_SpawnEffectTemplateInstances(S32_AT(AS_S32(actor->parts[0]), 0x40), p, 0xA00, 0x2C);
     }
     f_PlaySoundEffect(0xC, 0, 0);
     if (f_StartEvent(0x7F) >= 0) {
-        g_GameState_u8Array_2[0x15C] |= 1 << a[3];
+        g_GameState_u8Array_2[0x15C] |= 1 << actor->subtype;
         g_GameState_u8Array_2[0x1C1]++;
         if (g_GameState_u8Array_2[0x1C1] >= 0xA) {
             f_QueueResourceMessage(0x6E, 0x41);
         }
     }
-    a[4] = 3;
+    actor->state = 3;
 }
 
 /* Derives a plant shape state from its linked scenery controller's orientation and starts the matching scale
  * transition when that state changes. */
-s32 f_SyncAquaticPlantLinkedState(u8 *a)
+s32 f_SyncAquaticPlantLinkedState(Actor *actor)
 {
     u8 *e;
     s16 v;
     s16 r;
 
-    if (a[3] & 0xC0) {
+    if (actor->subtype & 0xC0) {
         return 0;
     }
-    e = *(u8 **)(a + 0x10);
+    e = actor->linked;
     if (S16_AT(e, 0x78) != 0) {
-        S16_AT(a, 0x68) = 1;
+        actor->unk68 = 1;
     } else {
-        S16_AT(a, 0x68) = 0;
+        actor->unk68 = 0;
     }
     v = S16_AT(*(u8 **)(e + 0xC4), 8);
     if (v > 0x800) {
         v |= 0xF000;
     }
     r = v >= (s16)((S16_AT(e, 0x64) + S16_AT(e, 0x66)) / 2);
-    if (a[3] != (e[0x62] & 0x7F)) {
+    if (actor->subtype != (e[0x62] & 0x7F)) {
         r = 1 - r;
     }
-    if (a[3] == 5) {
+    if (actor->subtype == 5) {
         r = 1 - r;
     }
-    if (r != S16_AT(a, 0x62)) {
-    a[5] = 2;
+    if (r != actor->unk62) {
+    actor->subState = 2;
     if (r != 0) {
-        S16_AT(a, 0x64) = 0x1000;
-        S16_AT(a, 0x66) = 0x1000;
-        S16_AT(a, 0x4E) = 0x30;
-        a[6] = 0;
-        S16_AT(a, 0x50) = 0x48;
-        if (a[1] != 0) {
+        actor->unk64 = 0x1000;
+        actor->unk66 = 0x1000;
+        actor->unk4E = 0x30;
+        actor->step = 0;
+        actor->unk50 = 0x48;
+        if (actor->active != 0) {
             f_PlaySoundEffect(0x90, 0, 0);
         }
     } else {
-        a[6] = 1;
-        S16_AT(a, 0x64) = 0xC00;
-        S16_AT(a, 0x66) = 0x999;
-        S16_AT(a, 0x4E) = -0x30;
-        S16_AT(a, 0x50) = -0x48;
-        if (a[1] != 0) {
+        actor->step = 1;
+        actor->unk64 = 0xC00;
+        actor->unk66 = 0x999;
+        actor->unk4E = -0x30;
+        actor->unk50 = -0x48;
+        if (actor->active != 0) {
             f_PlaySoundEffect(0x91, 0, 0);
         }
     }
-    S16_AT(a, 0x62) = r;
+    actor->unk62 = r;
     return 1;
     }
     return 0;
@@ -20676,40 +20677,40 @@ s32 f_SyncAquaticPlantLinkedState(u8 *a)
 void f_HandleAquaticPlantActor();
 /* Spawns one or two Aquatic Plant actors from a placement record. The low seven bits select the first
  * variant; placement flag bit 1 adds the adjacent variant. Both use the shared plant callback. */
-void f_SpawnAquaticPlantActors(u8 *a) {
+void f_SpawnAquaticPlantActors(Actor *actor) {
     s32 k;
     s16 n;
-    u8 *p;
-    u16 f = *(u16 *)(a + 0x62);
+    Actor *p;
+    u16 f = actor->unk62;
 
     if ((f & 0xFF) == 0xFF) {
         return;
     }
     k = f & 0x7F;
     n = k;
-    p = f_AllocateActor(a, 1, 4, 3);
+    p = f_AllocateActor(actor, 1, 4, 3);
     if (p != NULL) {
-        p[3] = n;
-        *(void **)(p + 0x1C) = f_HandleAquaticPlantActor;
+        p->subtype = n;
+        p->callback = f_HandleAquaticPlantActor;
     }
-    if ((*(s32 *)(a + 0x60) & 0x800002) == 2) {
+    if ((S32_AT(actor, 0x60) & 0x800002) == 2) {
         n = k + 1;
-        p = f_AllocateActor(a, 1, 4, 3);
+        p = f_AllocateActor(actor, 1, 4, 3);
         if (p != NULL) {
-            *(void **)(p + 0x1C) = f_HandleAquaticPlantActor;
-            p[3] = n;
+            p->callback = f_HandleAquaticPlantActor;
+            p->subtype = n;
         }
     }
 }
 
 /* Starts the plant's return-to-idle motion after its active contact flag clears. */
-void f_ReleaseAquaticPlantGrab(u8 *a)
+void f_ReleaseAquaticPlantGrab(Actor *actor)
 {
-    if (a[0x29] == 0) {
-        f_ConfigureAquaticPlantMotion(a, 1);
-        a[5] = 3;
-        a[6] = 1;
-        *(s16 *)(a + 0x6C) = 1;
+    if (actor->onGround == 0) {
+        f_ConfigureAquaticPlantMotion(actor, 1);
+        actor->subState = 3;
+        actor->step = 1;
+        actor->unk6C = 1;
     }
 }
 
@@ -20721,28 +20722,28 @@ typedef union {
 #define H(o) h[(o) / 2]
 /* Applies and damps the short child-model rotation kick selected by plant contact direction, resetting it on
  * renewed contact. */
-void f_UpdateAquaticPlantRotationKick(u8 *a) {
-    switch (S16_AT(a, 0x78)) {
+void f_UpdateAquaticPlantRotationKick(Actor *actor) {
+    switch (S16_AT(actor, 0x78)) {
     case 1:
-        S16_AT(P0(a), 0xC) = U16_AT(P0(a), 0xC) + U16_AT(P0(a), 0x14);
-        S16_AT(P0(a), 0x14) -= 8;
-        if (S16_AT(P0(a), 0x14) < -0x20) {
-            S16_AT(a, 0x78) = 0;
-            S16_AT(P0(a), 0xC) = 0;
+        S16_AT(P0((u8 *)actor), 0xC) = U16_AT(P0((u8 *)actor), 0xC) + U16_AT(P0((u8 *)actor), 0x14);
+        S16_AT(P0((u8 *)actor), 0x14) -= 8;
+        if (S16_AT(P0((u8 *)actor), 0x14) < -0x20) {
+            S16_AT(actor, 0x78) = 0;
+            S16_AT(P0((u8 *)actor), 0xC) = 0;
         }
         break;
     case 2:
-        S16_AT(P0(a), 0xC) = U16_AT(P0(a), 0xC) - U16_AT(P0(a), 0x14);
-        S16_AT(P0(a), 0x14) -= 8;
-        if (S16_AT(P0(a), 0x14) < -0x20) {
-            S16_AT(a, 0x78) = 0;
-            S16_AT(P0(a), 0xC) = 0;
+        S16_AT(P0((u8 *)actor), 0xC) = U16_AT(P0((u8 *)actor), 0xC) - U16_AT(P0((u8 *)actor), 0x14);
+        S16_AT(P0((u8 *)actor), 0x14) -= 8;
+        if (S16_AT(P0((u8 *)actor), 0x14) < -0x20) {
+            S16_AT(actor, 0x78) = 0;
+            S16_AT(P0((u8 *)actor), 0xC) = 0;
         }
         break;
     }
-    if (a[0x2B] != 0) {
-        S16_AT(a, 0x78) = 0;
-        S16_AT(P0(a), 0xC) = 0;
+    if (actor->hitAngle != 0) {
+        S16_AT(actor, 0x78) = 0;
+        S16_AT(P0((u8 *)actor), 0xC) = 0;
     }
 }
 
@@ -20774,18 +20775,18 @@ void f_ConfigureAquaticPlantMotion(ActorH *a, s16 k) {
 
 /* Converts the plant's current contact and movement direction into a rotation-kick state and returns 0, 1, or
  * 2 for no contact, normal contact, or alternate linked state. */
-s32 f_ClassifyAquaticPlantContact(u8 *a) {
-    if (a[0x29] != 0) {
-        if (S16_AT(a, 0x78) == 0) {
-            if (S16_AT(a, 0x44) > 0) {
-                S16_AT(a, 0x78) = 1;
-                S16_AT(PTR_AT(a, 0xC0), 0x14) = 0x20;
-            } else if (S16_AT(a, 0x44) < 0) {
-                S16_AT(a, 0x78) = 2;
-                S16_AT(PTR_AT(a, 0xC0), 0x14) = 0x20;
+s32 f_ClassifyAquaticPlantContact(Actor *actor) {
+    if (actor->onGround != 0) {
+        if (S16_AT(actor, 0x78) == 0) {
+            if (actor->speed > 0) {
+                S16_AT(actor, 0x78) = 1;
+                S16_AT(actor->parts[0], 0x14) = 0x20;
+            } else if (actor->speed < 0) {
+                S16_AT(actor, 0x78) = 2;
+                S16_AT(actor->parts[0], 0x14) = 0x20;
             }
         }
-        if (S16_AT(a, 0x68) == 0) {
+        if (actor->unk68 == 0) {
             return 1;
         }
         return 2;
@@ -20795,125 +20796,125 @@ s32 f_ClassifyAquaticPlantContact(u8 *a) {
 
 /* Scales the plant's horizontal and vertical collision bounds from the child model's current X/Y scale and
  * variant dimensions. */
-void f_UpdateAquaticPlantCollisionBounds(u8 *a) {
+void f_UpdateAquaticPlantCollisionBounds(Actor *actor) {
     s32 k1, k2, t;
 
-    if (a[3] == 5) {
+    if (actor->subtype == 5) {
         k1 = 0x76;
         k2 = 0xF5;
     } else {
         k1 = 0x80;
         k2 = 0x113;
     }
-    t = (k1 * U16_AT(PTR_AT(a, 0xC0), 0x38)) >> 12;
-    S16_AT(a, 0x80) = t;
-    S16_AT(a, 0x82) = t << 1;
-    t = (k2 * U16_AT(PTR_AT(a, 0xC0), 0x3A)) >> 12;
-    S16_AT(a, 0x84) = t;
-    S16_AT(a, 0x86) = t << 1;
+    t = (k1 * U16_AT(actor->parts[0], 0x38)) >> 12;
+    actor->radius = t;
+    actor->width = t << 1;
+    t = (k2 * U16_AT(actor->parts[0], 0x3A)) >> 12;
+    actor->heightOffset = t;
+    actor->height = t << 1;
 }
 
 #define PP(p) (*(u8 **)((u8 *)(p) + 0xC0))
 extern s16 D_8014A6E4[];
 extern s16 D_8014A6F4[][2];
-static inline s32 swing_hit(u8 *a) {
-    if (a[0x2B] != 0) {
-        a[6] = 4;
-        if (f_TestWrappedAngleSide(a[0x5F] << 4, S16_AT(a, 0x56), 0)) {
-            S16_AT(a, 0x44) = 0x100;
+static inline s32 swing_hit(Actor *actor) {
+    if (actor->hitAngle != 0) {
+        actor->step = 4;
+        if (f_TestWrappedAngleSide(actor->contactSide << 4, actor->rotY, 0)) {
+            actor->speed = 0x100;
         } else {
-            S16_AT(a, 0x44) = -0x100;
+            actor->speed = -0x100;
         }
-        a[0x2B] = 0;
+        actor->hitAngle = 0;
         return 1;
     }
     return 0;
 }
 /* Updates a one-segment grab swing. It animates idle rotation, tracks Tomba's rotation and swinging speed
  * while attached, then applies direction-dependent release velocity and damped settling. */
-void f_UpdateSingleSegmentSwingMotion(u8 *a) {
-    u8 *t = g_Tomba;
+void f_UpdateSingleSegmentSwingMotion(Actor *actor) {
+    Tomba *tomba = g_Tomba;
     s16 ang;
     s16 vel;
 
-    if (S16_AT(a, 0x62) != 0) {
-        S16_AT(a, 0x62) = 0;
-        S16_AT(a, 0x32) = D_8014A6E4[a[3]];
-        a[6] = 0;
-        S16_AT(PP(a), 0xC) = 0;
-        S16_AT(a, 0x44) = 0;
+    if (actor->unk62 != 0) {
+        actor->unk62 = 0;
+        actor->y = D_8014A6E4[actor->subtype];
+        actor->step = 0;
+        S16_AT(PP((u8 *)actor), 0xC) = 0;
+        actor->speed = 0;
     }
-    switch (a[6]) {
+    switch (actor->step) {
     case 0:
-        S16_AT(a, 0x42) = 0;
-        a[6] = 1;
+        actor->timer2 = 0;
+        actor->step = 1;
     case 1:
-        if (a[0x29] == 0) {
-            if (swing_hit(a)) {
+        if (actor->onGround == 0) {
+            if (swing_hit(actor)) {
                 break;
             }
-            if (a[0x46] != 0) {
-                a[0x46]--;
+            if (actor->animation != 0) {
+                actor->animation--;
                 break;
             }
-            S16_AT(PP(a), 0xC) = (u32)rcos(S16_AT(a, 0x42)) >> 5;
-            S16_AT(a, 0x42) += 0x44 + (rand() >> 8);
+            S16_AT(PP((u8 *)actor), 0xC) = (u32)rcos(actor->timer2) >> 5;
+            actor->timer2 += 0x44 + (rand() >> 8);
             break;
         }
-        a[6] = 2;
+        actor->step = 2;
     case 2:
-        if (a[0x29] == 0) {
-            a[6] = 3;
+        if (actor->onGround == 0) {
+            actor->step = 3;
             break;
         }
-        if (t[0x147] != 0) {
-            S16_AT(PP(a), 0xC) = -S16_AT(t, 0x58);
+        if (tomba->facing != 0) {
+            S16_AT(PP((u8 *)actor), 0xC) = -tomba->rotZ;
         } else {
-            S16_AT(PP(a), 0xC) = S16_AT(t, 0x58);
+            S16_AT(PP((u8 *)actor), 0xC) = tomba->rotZ;
         }
-        if (t[0x168] >= 3) {
-            if (t[0x147] != 0) {
-                S16_AT(a, 0x32) -= (t[0x168] - 2) * 6;
+        if (tomba->supportMotionLevel >= 3) {
+            if (tomba->facing != 0) {
+                actor->y -= (tomba->supportMotionLevel - 2) * 6;
             } else {
-                S16_AT(a, 0x32) += (t[0x168] - 2) * 6;
+                actor->y += (tomba->supportMotionLevel - 2) * 6;
             }
-            if (S16_AT(a, 0x32) < D_8014A6F4[a[3]][1]) {
-                S16_AT(a, 0x32) = D_8014A6F4[a[3]][1];
+            if (actor->y < D_8014A6F4[actor->subtype][1]) {
+                actor->y = D_8014A6F4[actor->subtype][1];
             }
-            if (D_8014A6F4[a[3]][0] < S16_AT(a, 0x32)) {
-                S16_AT(a, 0x32) = D_8014A6F4[a[3]][0];
+            if (D_8014A6F4[actor->subtype][0] < actor->y) {
+                actor->y = D_8014A6F4[actor->subtype][0];
             }
         }
         break;
     case 3:
-        switch (t[0x168]) {
+        switch (tomba->supportMotionLevel) {
         case 0:
-            S16_AT(a, 0x44) = 0x20;
+            actor->speed = 0x20;
             break;
         case 1:
-            S16_AT(a, 0x44) = 0x30;
+            actor->speed = 0x30;
             break;
         case 2:
-            S16_AT(a, 0x44) = 0x40;
+            actor->speed = 0x40;
             break;
         default:
-            S16_AT(a, 0x44) = 0x80;
+            actor->speed = 0x80;
             break;
         }
-        if (t[0x147] != 0) {
-            S16_AT(a, 0x44) = -S16_AT(a, 0x44);
+        if (tomba->facing != 0) {
+            actor->speed = -actor->speed;
         }
-        a[6] = 4;
+        actor->step = 4;
     case 4:
-        if (a[0x29] != 0) {
-            a[6] = 1;
+        if (actor->onGround != 0) {
+            actor->step = 1;
             break;
         }
-        if (swing_hit(a)) {
+        if (swing_hit(actor)) {
             break;
         }
-        vel = S16_AT(a, 0x44);
-        ang = S16_AT(PP(a), 0xC);
+        vel = actor->speed;
+        ang = S16_AT(PP((u8 *)actor), 0xC);
         ang += vel;
         if ((u16)(ang + 0x800) > 0x1000) {
             ang &= 0xFFF;
@@ -20940,59 +20941,59 @@ void f_UpdateSingleSegmentSwingMotion(u8 *a) {
         if (abs(ang) < 0x20 && abs(vel) < 0x14) {
             ang = 0;
             vel = 0;
-            a[6] = 0;
+            actor->step = 0;
         }
-        S16_AT(a, 0x44) = vel;
-        S16_AT(PP(a), 0xC) = ang;
+        actor->speed = vel;
+        S16_AT(PP((u8 *)actor), 0xC) = ang;
         break;
     }
 }
 
 /* Lifecycle callback for the one-segment grab swing. It allocates the segment model, initializes the variant
  * height, updates swing motion while in range, and resets or cleans up outside the supported scene state. */
-void f_HandleSingleSegmentSwingActor(u8 *a)
+void f_HandleSingleSegmentSwingActor(Actor *actor)
 {
     s16 v;
 
-    switch (a[4]) {
+    switch (actor->state) {
     case 0:
-        if (f_InitializeSinglePartActorModel(a, 0xC, 0x14) != 0) {
+        if (f_InitializeSinglePartActorModel(actor, 0xC, 0x14) != 0) {
             break;
         }
-        a[0x2A] = 0x22;
-        S16_AT(a, 0x80) = 0x1E;
-        S16_AT(a, 0x82) = 0x3C;
-        S16_AT(a, 0x84) = 0x32;
-        a[4] = 1;
-        a[0] = 1;
-        a[0x29] = 0;
-        a[0x46] = 0;
-        S16_AT(a, 0x86) = 0x64;
-        f_ResolveActorAreaPlanePosition(a);
-        S16_AT(a, 0x42) = 0;
-        v = D_8014A6E4[a[3]];
-        S16_AT(a, 0x60) = -0xC8;
-        S16_AT(a, 0x32) = v;
+        actor->zone = 0x22;
+        actor->radius = 0x1E;
+        actor->width = 0x3C;
+        actor->heightOffset = 0x32;
+        actor->state = 1;
+        actor->flags = 1;
+        actor->onGround = 0;
+        actor->animation = 0;
+        actor->height = 0x64;
+        f_ResolveActorAreaPlanePosition(actor);
+        actor->timer2 = 0;
+        v = D_8014A6E4[actor->subtype];
+        actor->unk60 = -0xC8;
+        actor->y = v;
         break;
     case 1:
-        f_UpdateSingleSegmentSwingMotion(a);
+        f_UpdateSingleSegmentSwingMotion(actor);
         if (g_Tomba_zone < 0x1C) {
-            S16_AT(a, 0x62) = 1;
+            actor->unk62 = 1;
             break;
         }
         if (g_Tomba_zone == 0x22) {
-            a[1] = 1;
-            f_QueueClass4ActorForRender(a);
-        } else if (f_TestAndQueueActorForRenderWithYOffset(a, S16_AT(a, 0x60)) == 0) {
-            S16_AT(a, 0x62) = 1;
+            actor->active = 1;
+            f_QueueClass4ActorForRender(actor);
+        } else if (f_TestAndQueueActorForRenderWithYOffset(actor, actor->unk60) == 0) {
+            actor->unk62 = 1;
             break;
         }
-        f_ResolveActorAreaPlanePosition(a);
-        f_UpdateActorUnscaledModelTransforms(a);
+        f_ResolveActorAreaPlanePosition(actor);
+        f_UpdateActorUnscaledModelTransforms(actor);
         break;
     case 2:
     case 3:
-        f_DestroyActor(a);
+        f_DestroyActor(actor);
         break;
     }
 }
@@ -21004,7 +21005,7 @@ typedef struct {
 #define PARTS_013d(p) (((TwoPartActor *)(p))->parts)
 /* Lifecycle callback for an unidentified two-part outdoor scenery actor. It loads two models and eases their
  * local rotations toward distance- and contact-selected targets. */
-void f_HandleA00TwoPartReactiveSceneryActor(u8 *a)
+void f_HandleA00TwoPartReactiveSceneryActor(Actor *actor)
 {
     s32 i;
     s32 d;
@@ -21013,47 +21014,47 @@ void f_HandleA00TwoPartReactiveSceneryActor(u8 *a)
     s16 v;
     u8 *q;
 
-    switch (a[4]) {
+    switch (actor->state) {
     case 0:
-        a[8] = 2;
+        actor->partFrame = 2;
         if (g_FreeModelPartCount < 2) {
-            a[4] = 3;
+            actor->state = 3;
             break;
         }
-        S16_AT(a, 0x82) = 0x8C;
-        S16_AT(a, 0x80) = 0x8C;
-        S16_AT(a, 0x84) = 0xA;
-        a[9] = 2;
-        a[4] = 1;
-        a[0] = 1;
-        a[0xD] = 0;
-        a[0xB] = 0;
-        S16_AT(a, 0x86) = 0x46;
+        actor->width = 0x8C;
+        actor->radius = 0x8C;
+        actor->heightOffset = 0xA;
+        actor->partCount = 2;
+        actor->state = 1;
+        actor->flags = 1;
+        actor->renderMode = 0;
+        actor->renderKind = 0;
+        actor->height = 0x46;
         for (i = 0; i < 2; i++) {
             q = f_AllocateActorModelPart();
-            PARTS_013d(a)[i] = q;
+            PARTS_013d((u8 *)actor)[i] = q;
             S16_AT(q, 6) = i - 1;
             if (i == 0) {
-                S16_AT(PARTS_013d(a)[0], 0) = 0;
+                S16_AT(PARTS_013d((u8 *)actor)[0], 0) = 0;
             } else {
-                S16_AT(PARTS_013d(a)[i], 0) = -0x8C;
+                S16_AT(PARTS_013d((u8 *)actor)[i], 0) = -0x8C;
             }
-            S16_AT(PARTS_013d(a)[i], 2) = 0;
-            S16_AT(PARTS_013d(a)[i], 4) = 0;
-            S32_AT(PARTS_013d(a)[i], 8) = 0;
-            S32_AT(PARTS_013d(a)[i], 0xC) = 0;
-            f_SetActorPartModel(PARTS_013d(a)[i], 0xC, i);
+            S16_AT(PARTS_013d((u8 *)actor)[i], 2) = 0;
+            S16_AT(PARTS_013d((u8 *)actor)[i], 4) = 0;
+            S32_AT(PARTS_013d((u8 *)actor)[i], 8) = 0;
+            S32_AT(PARTS_013d((u8 *)actor)[i], 0xC) = 0;
+            f_SetActorPartModel(PARTS_013d((u8 *)actor)[i], 0xC, i);
         }
         break;
     case 1:
-        switch (a[0x29]) {
+        switch (actor->onGround) {
         case 0:
         default:
             t0 = 0;
             t1 = t0;
             break;
         case 1:
-            d = f_ApproximateVectorLength2D(g_TombaX - S32_AT(PARTS_013d(a)[0], 0x2C), g_TombaZ - S32_AT(PARTS_013d(a)[0], 0x34));
+            d = f_ApproximateVectorLength2D(g_TombaX - S32_AT(PARTS_013d((u8 *)actor)[0], 0x2C), g_TombaZ - S32_AT(PARTS_013d((u8 *)actor)[0], 0x34));
             if (d < 0x3C) {
                 t0 = 0;
                 t1 = t0;
@@ -21070,7 +21071,7 @@ void f_HandleA00TwoPartReactiveSceneryActor(u8 *a)
             t1 = t0;
             break;
         }
-        v = S16_AT(PARTS_013d(a)[0], 0xC);
+        v = S16_AT(PARTS_013d((u8 *)actor)[0], 0xC);
         if (v != t0) {
             if (v < t0) {
                 v += 5;
@@ -21083,9 +21084,9 @@ void f_HandleA00TwoPartReactiveSceneryActor(u8 *a)
                     v = t0;
                 }
             }
-            S16_AT(PARTS_013d(a)[0], 0xC) = v;
+            S16_AT(PARTS_013d((u8 *)actor)[0], 0xC) = v;
         }
-        v = S16_AT(PARTS_013d(a)[1], 0xC);
+        v = S16_AT(PARTS_013d((u8 *)actor)[1], 0xC);
         if (v != t1) {
             if (v < t1) {
                 v += 10;
@@ -21098,25 +21099,25 @@ void f_HandleA00TwoPartReactiveSceneryActor(u8 *a)
                     v = t1;
                 }
             }
-            S16_AT(PARTS_013d(a)[1], 0xC) = v;
+            S16_AT(PARTS_013d((u8 *)actor)[1], 0xC) = v;
         }
         if (g_Tomba_zone < 0x16) {
-            if (f_TestAndQueueActorForRender(a) != 0) {
-                f_UpdateActorUnscaledModelTransforms(a);
+            if (f_TestAndQueueActorForRender(actor) != 0) {
+                f_UpdateActorUnscaledModelTransforms(actor);
             }
         }
         break;
     case 2:
         break;
     case 3:
-        f_DestroyActor(a);
+        f_DestroyActor(actor);
         break;
     }
 }
 
 /* Draws the net bridge as repeated 0x78-unit textured strip segments plus a final partial segment from the
  * controller's screen-space endpoints. */
-void f_DrawNetBridgeStrip(u8 *a, s16 len)
+void f_DrawNetBridgeStrip(Actor *actor, s16 len)
 {
     ColumnPrim p;
     ColumnVec v[4];
@@ -21128,17 +21129,17 @@ void f_DrawNetBridgeStrip(u8 *a, s16 len)
     s16 ww;
     u16 t0, t1, t2, t3;
 
-    ww = S16_AT(a, 0x6C);
+    ww = actor->unk6C;
     step = 0x78;
     p.code = 0x2D;
     n = len / step;
     r = len % step;
-    p.tpage = U16_AT(a, 0x60);
-    p.clut = U16_AT(a, 0x62);
-    t0 = U16_AT(a, 0x64);
-    t1 = U16_AT(a, 0x66);
-    t2 = U16_AT(a, 0x68);
-    t3 = U16_AT(a, 0x6A);
+    p.tpage = actor->unk60;
+    p.clut = actor->unk62;
+    t0 = actor->unk64;
+    t1 = actor->unk66;
+    t2 = actor->unk68;
+    t3 = actor->unk6A;
     p.r0 = 0x80;
     p.g0 = 0x80;
     p.b0 = 0x80;
@@ -21179,7 +21180,7 @@ extern WMtx g_ScratchMatrix0_WMtx;
 extern WCam g_Camera_WCam;
 /* Resident-called Net Bridge render callback. It derives four endpoints from the first and last bridge
  * segments and draws four oriented support strips to fixed world anchors. */
-void f_DrawNetBridgeSupportStrips(u8 *a) {
+void f_DrawNetBridgeSupportStrips(Actor *actor) {
     s32 i;
     u8 *q;
     s16 dy, dz;
@@ -21195,9 +21196,9 @@ void f_DrawNetBridgeSupportStrips(u8 *a) {
         if (g_TombaX < 0x2A95) {
             goto skip;
         }
-        f_DrawActorModelByRenderMode(a);
+        f_DrawActorModelByRenderMode(actor);
     } else {
-        f_DrawActorModelByRenderMode(a);
+        f_DrawActorModelByRenderMode(actor);
     }
 skip:
     for (i = 0; i < 4; i++) {
@@ -21205,7 +21206,7 @@ skip:
         r = g_ScratchVectorB;
         m = &g_ScratchMatrix0_WMtx;
         if (i == 0) {
-            q = PTI(a, 0);
+            q = PTI((u8 *)actor, 0);
             p[0] = *(u16 *)(q + 0x2C) - 0xEB;
             p[1] = *(u16 *)(q + 0x30);
             z = *(u16 *)(q + 0x34);
@@ -21213,7 +21214,7 @@ skip:
             r[2] = 0x1130;
             p[2] = z;
         } else if (i == 1) {
-            q = PTI(a, 0);
+            q = PTI((u8 *)actor, 0);
             p[0] = *(u16 *)(q + 0x2C) + 0xEB;
             p[1] = *(u16 *)(q + 0x30);
             z = *(u16 *)(q + 0x34);
@@ -21221,7 +21222,7 @@ skip:
             r[2] = 0x1130;
             p[2] = z;
         } else if (i == 2) {
-            q = PTI(a, a[8]);
+            q = PTI((u8 *)actor, actor->partFrame);
             p[0] = *(u16 *)(q + 0x2C) - 0xEB;
             p[1] = *(u16 *)(q + 0x30);
             z = *(u16 *)(q + 0x34);
@@ -21229,7 +21230,7 @@ skip:
             r[2] = 0x16AC;
             p[2] = z;
         } else if (i == 3) {
-            q = PTI(a, a[8]);
+            q = PTI((u8 *)actor, actor->partFrame);
             p[0] = *(u16 *)(q + 0x2C) + 0xEB;
             p[1] = *(u16 *)(q + 0x30);
             z = *(u16 *)(q + 0x34);
@@ -21250,7 +21251,7 @@ skip:
         m->t[2] += g_Camera_WCam.t[2];
         SetRotMatrix(m);
         SetTransMatrix(m);
-        f_DrawNetBridgeStrip(a, len);
+        f_DrawNetBridgeStrip(actor, len);
     }
 }
 
@@ -21360,20 +21361,20 @@ void f_AnimateNetBridgeCollapse(u8 *a)
  * then clears the per-frame bridge contact flag. */
 void f_UpdateCollapsedNetBridgeMotion(u8 *a)
 {
-    u8 *g;
+    Tomba *tomba;
 
     if (D_1F80027A != 0) {
         return;
     }
-    g = g_Tomba;
+    tomba = g_Tomba;
     switch (a[6]) {
     case 0:
         if (a[0x29] == 1) {
-            if (S16_AT(g, 0x44) != 0) {
+            if (tomba->speed != 0) {
                 S16_AT(a, 0x4A) = 0x10;
                 a[6] = 1;
                 S16_AT(a, 0x50) = -4;
-            } else if (g[0x145] == 1) {
+            } else if (tomba->airState == 1) {
                 a[6] = 3;
                 S16_AT(a, 0x4A) = 0x18;
                 S16_AT(a, 0x50) = -4;
@@ -21422,7 +21423,7 @@ void f_UpdateCollapsedNetBridgeMotion(u8 *a)
 
 /* Finds the bridge segment under Tomba, projects Tomba onto its slope, clears downward velocity, and records
  * contact direction on both actors. */
-void f_ResolveTombaOnNetBridge(u8 *a, u8 *b)
+void f_ResolveTombaOnNetBridge(Tomba *tomba, Actor *actor)
 {
     s32 r;
     s16 idx;
@@ -21434,36 +21435,36 @@ void f_ResolveTombaOnNetBridge(u8 *a, u8 *b)
     u16 h;
     u8 *e;
 
-    if (a[0x145] & 1) {
+    if (tomba->airState & 1) {
         return;
     }
-    if ((u32)(a[0x2A] - 0x10) >= 3) {
+    if ((u32)(tomba->zone - 0x10) >= 3) {
         return;
     }
-    pos = S16_AT(a, 0x36);
+    pos = tomba->z;
     if (pos < 0x1130) {
         if (pos < 0x10CC) {
             return;
         }
         d = -0x82C;
-        if (S16_AT(a, 0x17E) < 0) {
+        if (AS_S16(tomba->appearanceFlags) < 0) {
             d = -0x7E6;
         }
-        if (S16_AT(a, 0x32) < d) {
+        if (tomba->y < d) {
             return;
         }
-        S16_AT(a, 0x32) = d;
-        S16_AT(a, 0x4A) = 0;
-        a[0x29] = 1;
+        tomba->y = d;
+        tomba->velY = 0;
+        tomba->onGround = 1;
         return;
     }
-    if (pos < S32_AT(PARTS(b)[1], 0x34)) {
+    if (pos < S32_AT(PARTS((u8 *)actor)[1], 0x34)) {
         r = 0;
-    } else if (pos >= S32_AT(PARTS(b)[b[8] - 1], 0x34) && pos < 0x1644) {
-        r = b[8] - 1;
+    } else if (pos >= S32_AT(PARTS((u8 *)actor)[actor->partFrame - 1], 0x34) && pos < 0x1644) {
+        r = actor->partFrame - 1;
     } else {
-        for (i = 1, r = -1; i < b[8] - 1; i++) {
-            if (S16_AT(a, 0x36) >= S32_AT(PARTS(b)[i], 0x34) && S16_AT(a, 0x36) < S32_AT(PARTS(b)[i + 1], 0x34)) {
+        for (i = 1, r = -1; i < actor->partFrame - 1; i++) {
+            if (tomba->z >= S32_AT(PARTS((u8 *)actor)[i], 0x34) && tomba->z < S32_AT(PARTS((u8 *)actor)[i + 1], 0x34)) {
                 r = i;
                 break;
             }
@@ -21473,61 +21474,61 @@ void f_ResolveTombaOnNetBridge(u8 *a, u8 *b)
     if (idx < 0) {
         return;
     }
-    e = PARTS(b)[idx] + 0x18;
-    m = S16_AT(e, 0xA) * (S16_AT(a, 0x36) - S32_AT(e, 0x1C));
-    st = a[0x145];
-    h = U16_AT(a, 0x84);
-    d = S16_AT(a, 0x32) + S16_AT(a, 0x84) - (S32_AT(e, 0x18) + (m >> 12));
+    e = PARTS((u8 *)actor)[idx] + 0x18;
+    m = S16_AT(e, 0xA) * (tomba->z - S32_AT(e, 0x1C));
+    st = tomba->airState;
+    h = AS_U16(tomba->heightOffset);
+    d = tomba->y + tomba->heightOffset - (S32_AT(e, 0x18) + (m >> 12));
     if (st == 2) {
         if (d >= 0) {
-            S16_AT(a, 0x32) = U16_AT(e, 0x18) - h;
-            a[0x29] = 1;
-            S16_AT(a, 0x4A) = 0;
-            S32_AT(a, 0x30) += m << 4;
-            b[0x29] = st;
+            tomba->y = U16_AT(e, 0x18) - h;
+            tomba->onGround = 1;
+            tomba->velY = 0;
+            POS_Y(tomba) += m << 4;
+            actor->onGround = st;
         }
     } else if (d < 0) {
-        if (a[4] == 1 || a[4] == 4) {
-            if (a[5] < 2) {
-                S16_AT(a, 0x32) = U16_AT(e, 0x18) - h;
-                S32_AT(a, 0x30) += m << 4;
-                a[0x29] = 1;
-                S16_AT(a, 0x4A) = 0;
-                b[0x29] = 1;
+        if (tomba->state == 1 || tomba->state == 4) {
+            if (tomba->subState < 2) {
+                tomba->y = U16_AT(e, 0x18) - h;
+                POS_Y(tomba) += m << 4;
+                tomba->onGround = 1;
+                tomba->velY = 0;
+                actor->onGround = 1;
             }
         }
     } else {
-        S16_AT(a, 0x32) = U16_AT(e, 0x18) - h;
-        S32_AT(a, 0x30) += m << 4;
-        a[0x29] = 1;
-        S16_AT(a, 0x4A) = 0;
-        b[0x29] = 1;
+        tomba->y = U16_AT(e, 0x18) - h;
+        POS_Y(tomba) += m << 4;
+        tomba->onGround = 1;
+        tomba->velY = 0;
+        actor->onGround = 1;
     }
 
-    if (S16_AT(a, 0x36) < 0x15F4) {
+    if (tomba->z < 0x15F4) {
         return;
     }
-    if (a[0x145] & 1) {
+    if (tomba->airState & 1) {
         return;
     }
     d = -0x924;
-    if (S16_AT(a, 0x17E) < 0) {
+    if (AS_S16(tomba->appearanceFlags) < 0) {
         d = -0x8FC;
     }
-    if (S16_AT(a, 0x32) < d) {
+    if (tomba->y < d) {
         return;
     }
-    S16_AT(a, 0x32) = d;
-    a[0x29] = 1;
-    S16_AT(a, 0x4A) = 0;
+    tomba->y = d;
+    tomba->onGround = 1;
+    tomba->velY = 0;
 }
 
 typedef struct { u8 pad[0xC0]; u8 *parts[16]; } NetBridge;
 #define PART(b, i) (((NetBridge *)(b))->parts[i])
 /* net bridge segment under the actor, inlined */
-static inline s32 inl_80134C5C(u8 *a, u8 *b)
+static inline s32 inl_80134C5C(Actor *actor, Actor *other)
 {
-    s32 z = S16_AT(a, 0x36);
+    s32 z = actor->z;
     s32 i;
     s32 r;
     s32 k;
@@ -21536,15 +21537,15 @@ static inline s32 inl_80134C5C(u8 *a, u8 *b)
         return -1;
     }
     r = 0;
-    if (z >= S32_AT(PART(b, 1), 0x34)) {
-        k = b[8] - 1;
-        if (z >= S32_AT(PART(b, k), 0x34) && z < 0x1644) {
+    if (z >= S32_AT(PART((u8 *)other, 1), 0x34)) {
+        k = other->partFrame - 1;
+        if (z >= S32_AT(PART((u8 *)other, k), 0x34) && z < 0x1644) {
             r = k;
         } else {
             i = 1;
             r = -1;
-            for (; i < b[8] - 1; i++) {
-                if (S16_AT(a, 0x36) >= S32_AT(PART(b, i), 0x34) && S16_AT(a, 0x36) < S32_AT(PART(b, i + 1), 0x34)) {
+            for (; i < other->partFrame - 1; i++) {
+                if (actor->z >= S32_AT(PART((u8 *)other, i), 0x34) && actor->z < S32_AT(PART((u8 *)other, i + 1), 0x34)) {
                     r = i;
                     break;
                 }
@@ -21555,40 +21556,40 @@ static inline s32 inl_80134C5C(u8 *a, u8 *b)
 }
 /* Tests a moving actor against the bridge slope and emits an impact effect when the actor crosses the segment
  * surface. */
-void f_CheckNetBridgeImpact(u8 *a, u8 *b)
+void f_CheckNetBridgeImpact(Actor *actor, Actor *other)
 {
     s16 idx;
     u8 *m;
 
-    idx = inl_80134C5C(a, b);
+    idx = inl_80134C5C(actor, other);
     if (idx >= 0) {
-        m = PART(b, idx) + 0x18;
-        if (S16_AT(a, 0x32) - (S32_AT(m, 0x18) + ((S16_AT(m, 0xA) * (S16_AT(a, 0x36) - S32_AT(m, 0x1C))) >> 12)) >= 0) {
-            a[0x2B] = 2;
-            b[0x29] = 2;
-            f_SpawnImpactTransientEffect(2, a + 0x2C, a[0x5E], a + 0x68);
+        m = PART((u8 *)other, idx) + 0x18;
+        if (actor->y - (S32_AT(m, 0x18) + ((S16_AT(m, 0xA) * (actor->z - S32_AT(m, 0x1C))) >> 12)) >= 0) {
+            actor->hitAngle = 2;
+            other->onGround = 2;
+            f_SpawnImpactTransientEffect(2, POS(actor), actor->behaviour, (u8 *)&actor->unk68);
             g_ActorLoopCount = 0;
         }
     }
 }
 
-static inline s32 FindNetBridgeSegment(u8 *a, u8 *b)
+static inline s32 FindNetBridgeSegment(Actor *actor, Actor *other)
 {
     s32 r;
     s32 i;
     s32 pos;
 
-    pos = S16_AT(a, 0x36);
+    pos = actor->z;
     if (pos < 0x1130) {
         return -1;
     }
-    if (pos < S32_AT(PARTS(b)[1], 0x34)) {
+    if (pos < S32_AT(PARTS((u8 *)other)[1], 0x34)) {
         r = 0;
-    } else if (pos >= S32_AT(PARTS(b)[b[8] - 1], 0x34) && pos < 0x1644) {
-        r = b[8] - 1;
+    } else if (pos >= S32_AT(PARTS((u8 *)other)[other->partFrame - 1], 0x34) && pos < 0x1644) {
+        r = other->partFrame - 1;
     } else {
-        for (i = 1, r = -1; i < b[8] - 1; i++) {
-            if (S16_AT(a, 0x36) >= S32_AT(PARTS(b)[i], 0x34) && S16_AT(a, 0x36) < S32_AT(PARTS(b)[i + 1], 0x34)) {
+        for (i = 1, r = -1; i < other->partFrame - 1; i++) {
+            if (actor->z >= S32_AT(PARTS((u8 *)other)[i], 0x34) && actor->z < S32_AT(PARTS((u8 *)other)[i + 1], 0x34)) {
                 r = i;
                 break;
             }
@@ -21598,7 +21599,7 @@ static inline s32 FindNetBridgeSegment(u8 *a, u8 *b)
 }
 /* Projects a generic moving actor onto the active bridge segment, sets its floor-contact flag, and adjusts
  * velocity for the segment slope. */
-void f_ResolveActorOnNetBridge(u8 *a, u8 *b)
+void f_ResolveActorOnNetBridge(Actor *actor, Actor *other)
 {
     s16 idx;
     s32 d;
@@ -21608,35 +21609,35 @@ void f_ResolveActorOnNetBridge(u8 *a, u8 *b)
     u16 h84;
     u8 *e;
 
-    idx = FindNetBridgeSegment(a, b);
+    idx = FindNetBridgeSegment(actor, other);
     if (idx < 0) {
         return;
     }
     off = 0;
-    if (a[2] == 3) {
-        off = U16_AT(a, 0x7E);
+    if (actor->variant == 3) {
+        off = actor->unk7E;
     }
-    e = PARTS(b)[idx] + 0x18;
-    m = S16_AT(e, 0xA) * (S16_AT(a, 0x36) - S32_AT(e, 0x1C));
-    d = S16_AT(a, 0x32) + off + (S16_AT(a, 0x86) - S16_AT(a, 0x84)) - (S32_AT(e, 0x18) + (m >> 12));
-    h86 = U16_AT(a, 0x86);
-    h84 = U16_AT(a, 0x84);
+    e = PARTS((u8 *)other)[idx] + 0x18;
+    m = S16_AT(e, 0xA) * (actor->z - S32_AT(e, 0x1C));
+    d = actor->y + off + (actor->height - actor->heightOffset) - (S32_AT(e, 0x18) + (m >> 12));
+    h86 = actor->height;
+    h84 = actor->heightOffset;
     if (d < 0) {
         return;
     }
     {
         s32 y = U16_AT(e, 0x18);
 
-        a[0x29] = 1;
-        S16_AT(a, 0x32) = y - (h86 - h84) - off;
+        actor->onGround = 1;
+        actor->y = y - (h86 - h84) - off;
     }
-    S32_AT(a, 0x30) += m << 4;
-    if (a[2] == 7) {
-        if (S16_AT(a, 0x4A) < 0) {
+    POS_Y(actor) += m << 4;
+    if (actor->variant == 7) {
+        if (actor->velY < 0) {
             return;
         }
     }
-    S16_AT(a, 0x4A) = -(S16_AT(e, 0xA) >> 4);
+    actor->velY = -(S16_AT(e, 0xA) >> 4);
 }
 
 typedef struct { s32 w0; s16 h4; s16 h6; s16 h8; s16 hA; s16 hC; } NbPart;
@@ -21655,7 +21656,7 @@ extern u16 D_8014A758[];
 void f_HandleNetBridgeController(NbActor *a)
 {
     s32 st = a->b[4];
-    u8 *g = g_Tomba;
+    Tomba *tomba = g_Tomba;
     s32 i;
     s32 j;
     s32 sub;
@@ -21740,7 +21741,7 @@ void f_HandleNetBridgeController(NbActor *a)
             break;
         case 1:
             f_AnimateNetBridgeCollapse(a);
-            if (a->b[6] == 0 && (u8)(g[0x2A] - 0xE) >= 5) {
+            if (a->b[6] == 0 && (u8)(tomba->zone - 0xE) >= 5) {
                 f_TestAndQueueActorForRenderWithXYZOffset(a, 0, -0x190, 0x258);
             } else {
                 a->b[1] = st;
@@ -21751,7 +21752,7 @@ void f_HandleNetBridgeController(NbActor *a)
             }
             goto tail;
         case 2:
-            t = g[0x2A];
+            t = tomba->zone;
             if (t == 0x25 || (u32)(t - 0xE) < 6) {
                 a->b[1] = st;
                 f_QueueClass4ActorForRender(a);
@@ -21777,188 +21778,188 @@ void f_HandleNetBridgeController(NbActor *a)
 }
 
 extern s16 D_8014A7B8[][4];
-static inline void RopeSync(u8 *a)
+static inline void RopeSync(Actor *actor)
 {
-    u8 *p = PTR_AT(a, 0x10);
+    u8 *p = actor->linked;
 
-    S16_AT(a, 0x32) = U16_AT(a, 0x60) + ((rsin(S16_AT(a, 0x48)) * S16_AT(a, 0x4A)) >> 12);
-    S16_AT(p, 0x4E) = U16_AT(a, 0x2E);
-    S16_AT(p, 0x50) = U16_AT(a, 0x32) + 0x3C;
-    S16_AT(p, 0x52) = U16_AT(a, 0x36);
+    actor->y = actor->unk60 + ((rsin(actor->velX) * actor->velY) >> 12);
+    S16_AT(p, 0x4E) = actor->x;
+    S16_AT(p, 0x50) = actor->y + 0x3C;
+    S16_AT(p, 0x52) = actor->z;
 }
-static inline void RopeBob(u8 *a)
+static inline void RopeBob(Actor *actor)
 {
-    switch (a[3]) {
+    switch (actor->subtype) {
     case 0:
     case 1:
     case 2:
-        if (S16_AT(a, 0x4A) > 0) {
-            U16_AT(a, 0x48) += 0x88;
-            S16_AT(a, 0x4A)--;
-            if (S16_AT(a, 0x4A) <= 0) {
-                S16_AT(PTR_AT(a, 0x10), 0x40) = 0;
-                S16_AT(a, 0x4A) = 0;
+        if (actor->velY > 0) {
+            actor->velX += 0x88;
+            actor->velY--;
+            if (actor->velY <= 0) {
+                actor->linked->timer = 0;
+                actor->velY = 0;
             }
         } else {
-            S16_AT(a, 0x4A) = 0;
+            actor->velY = 0;
         }
-        RopeSync(a);
+        RopeSync(actor);
         break;
     }
 }
-static inline void RopeSetAngles(u8 *a, s16 x)
+static inline void RopeSetAngles(Actor *actor, s16 x)
 {
     s32 y = -(x * 3) >> 1;
 
-    switch (a[3]) {
+    switch (actor->subtype) {
     case 0:
     case 1:
-        S16_AT(PT(a, 0), 0xC) = x;
-        S16_AT(PT(a, 1), 0xC) = x;
-        S16_AT(PT(a, 2), 0xC) = y;
-        S16_AT(PT(a, 3), 0xC) = y;
+        S16_AT(PT((u8 *)actor, 0), 0xC) = x;
+        S16_AT(PT((u8 *)actor, 1), 0xC) = x;
+        S16_AT(PT((u8 *)actor, 2), 0xC) = y;
+        S16_AT(PT((u8 *)actor, 3), 0xC) = y;
         break;
     }
 }
-static inline void RopeFollow(u8 *a, u8 *g)
+static inline void RopeFollow(Actor *actor, Tomba *tomba)
 {
-    switch (a[3]) {
+    switch (actor->subtype) {
     case 0:
     case 1:
-        if (g[0x147] != 0) {
-            RopeSetAngles(a, -U16_AT(g, 0x58));
+        if (tomba->facing != 0) {
+            RopeSetAngles(actor, -tomba->rotZ);
         } else {
-            RopeSetAngles(a, U16_AT(g, 0x58));
+            RopeSetAngles(actor, tomba->rotZ);
         }
         break;
     }
 }
 /* Runs the four-segment rope swing interaction state machine: idle bob, attach transition, Tomba-driven swing
  * translation and segment rotation, release impulse, and damped return to rest. */
-void f_UpdateRopeSwingInteraction(u8 *a)
+void f_UpdateRopeSwingInteraction(Actor *actor)
 {
-    u8 *g = g_Tomba;
+    Tomba *tomba = g_Tomba;
     s16 *lim;
     s16 ang;
     s16 d;
 
-    switch (a[6]) {
+    switch (actor->step) {
     case 0:
-        if (a[0x29] != 0) {
+        if (actor->onGround != 0) {
             goto grab;
         }
-        if (S16_AT(a, 0x4A) == 0) {
-            a[6] = 1;
+        if (actor->velY == 0) {
+            actor->step = 1;
         }
-        RopeBob(a);
+        RopeBob(actor);
         break;
     case 1:
-        if (a[0x29] != 0) {
+        if (actor->onGround != 0) {
             goto grab;
         }
-        if (a[0x2B] != 0) {
-            a[0x2B] = 0;
+        if (actor->hitAngle != 0) {
+            actor->hitAngle = 0;
         } else {
-            U16_AT(a, 0x48) += 0x33;
-            S16_AT(a, 0x4A) = (u32)rcos(S16_AT(a, 0x42)) >> 7;
-            S16_AT(a, 0x42) = U16_AT(a, 0x42) + 0x22 + (rand() >> 9);
+            AS_U16(actor->velX) += 0x33;
+            actor->velY = (u32)rcos(actor->timer2) >> 7;
+            actor->timer2 = AS_U16(actor->timer2) + 0x22 + (rand() >> 9);
         }
-        RopeSync(a);
+        RopeSync(actor);
         break;
     case 2:
     grab:
-        S16_AT(PTR_AT(a, 0x10), 0x40) = 1;
-        S16_AT(a, 0x48) = 0x200;
-        S16_AT(a, 0x4A) = 0x32;
+        S16_AT(PTR_AT(actor, 0x10), 0x40) = 1;
+        actor->velX = 0x200;
+        actor->velY = 0x32;
         f_PlaySoundEffect(0x92, 4, 0);
-        S16_AT(a, 0x42) = 0;
-        a[6] = 3;
+        actor->timer2 = 0;
+        actor->step = 3;
     case 3:
-        RopeBob(a);
-        if (a[0x29] == 0) {
-            a[6] = 7;
+        RopeBob(actor);
+        if (actor->onGround == 0) {
+            actor->step = 7;
             break;
         }
-        U16_AT(a, 0x44) = U16_AT(g, 0x44);
-        RopeFollow(a, g);
-        if (g[0x168] >= 3) {
-            a[6] = 4;
+        actor->speed = AS_U16(tomba->speed);
+        RopeFollow(actor, tomba);
+        if (tomba->supportMotionLevel >= 3) {
+            actor->step = 4;
         }
         break;
     case 4:
-        S16_AT(PTR_AT(a, 0x10), 0x40) = 2;
-        S16_AT(a, 0x62) = U16_AT(g, 0x58);
-        a[6] = 5;
+        S16_AT(PTR_AT(actor, 0x10), 0x40) = 2;
+        actor->unk62 = AS_U16(tomba->rotZ);
+        actor->step = 5;
     case 5:
-        S16_AT(a, 0x62) = U16_AT(g, 0x58);
-        if (a[0x29] == 0) {
-            a[6] = 7;
+        actor->unk62 = AS_U16(tomba->rotZ);
+        if (actor->onGround == 0) {
+            actor->step = 7;
             break;
         }
-        U16_AT(a, 0x44) = U16_AT(g, 0x44);
-        lim = D_8014A7B8[a[3]];
-        if ((g[0x147] != 0 && a[3] == 1) || (g[0x147] == 0 && a[3] == 0)) {
-            S16_AT(a, 0x2E) = U16_AT(a, 0x2E) + ((rcos(S16_AT(a, 0x56)) * (g[0x168] - 2) * 6) >> 12);
-            S16_AT(a, 0x36) = U16_AT(a, 0x36) + ((rsin(S16_AT(a, 0x56)) * (g[0x168] - 2) * 6) >> 12);
-            S16_AT(a, 0x48) = U16_AT(g, 0x58);
+        actor->speed = AS_U16(tomba->speed);
+        lim = D_8014A7B8[actor->subtype];
+        if ((tomba->facing != 0 && actor->subtype == 1) || (tomba->facing == 0 && actor->subtype == 0)) {
+            actor->x = AS_U16(actor->x) + ((rcos(actor->rotY) * (tomba->supportMotionLevel - 2) * 6) >> 12);
+            S16_AT(actor, 0x36) = U16_AT(actor, 0x36) + ((rsin(actor->rotY) * (tomba->supportMotionLevel - 2) * 6) >> 12);
+            actor->velX = AS_U16(tomba->rotZ);
         } else {
-            S16_AT(a, 0x2E) = U16_AT(a, 0x2E) - ((rcos(S16_AT(a, 0x56)) * (g[0x168] - 2) * 6) >> 12);
-            S16_AT(a, 0x36) = U16_AT(a, 0x36) - ((rsin(S16_AT(a, 0x56)) * (g[0x168] - 2) * 6) >> 12);
-            S16_AT(a, 0x48) = -U16_AT(g, 0x58);
+            actor->x = AS_U16(actor->x) - ((rcos(actor->rotY) * (tomba->supportMotionLevel - 2) * 6) >> 12);
+            S16_AT(actor, 0x36) = U16_AT(actor, 0x36) - ((rsin(actor->rotY) * (tomba->supportMotionLevel - 2) * 6) >> 12);
+            actor->velX = -AS_U16(tomba->rotZ);
         }
         {
-            s16 x = S16_AT(a, 0x2E);
+            s16 x = actor->x;
             u16 v = lim[0];
 
             if (x < (s16)v) {
-                S16_AT(a, 0x2E) = v;
+                actor->x = v;
             } else {
                 v = lim[1];
                 if ((s16)v < x) {
-                    S16_AT(a, 0x2E) = v;
+                    actor->x = v;
                 }
             }
         }
         {
-            s16 x = S16_AT(a, 0x36);
+            s16 x = S16_AT(actor, 0x36);
             u16 v = lim[2];
 
             if (x < (s16)v) {
-                S16_AT(a, 0x36) = v;
+                S16_AT(actor, 0x36) = v;
             } else {
                 u16 w = lim[3];
 
                 if ((s16)w < x) {
-                    S16_AT(a, 0x36) = w;
+                    S16_AT(actor, 0x36) = w;
                 }
             }
         }
-        if (g[0x168] < 3) {
-            S16_AT(PTR_AT(a, 0x10), 0x40) = 1;
-            a[6] = 3;
+        if (tomba->supportMotionLevel < 3) {
+            S16_AT(PTR_AT(actor, 0x10), 0x40) = 1;
+            actor->step = 3;
         }
-        RopeFollow(a, g);
-        S16_AT(a, 0x4A) = 0x32;
-        RopeSync(a);
-        S16_AT(a, 0x42)--;
-        if (S16_AT(a, 0x42) < 0) {
-            S16_AT(a, 0x42) = 0xA;
+        RopeFollow(actor, tomba);
+        actor->velY = 0x32;
+        RopeSync(actor);
+        actor->timer2--;
+        if (actor->timer2 < 0) {
+            actor->timer2 = 0xA;
             f_PlaySoundEffect(0x97, 0, 0);
         }
         break;
     case 7:
-        a[6] = 8;
-        if (g[0x147] != 0) {
-            S16_AT(a, 0x44) = -U16_AT(a, 0x44);
+        actor->step = 8;
+        if (tomba->facing != 0) {
+            actor->speed = -AS_U16(actor->speed);
         }
     case 8:
-        RopeBob(a);
-        if (a[0x29] != 0) {
-            a[6] = 2;
+        RopeBob(actor);
+        if (actor->onGround != 0) {
+            actor->step = 2;
             break;
         }
-        ang = U16_AT(PT(a, 0), 0xC);
-        d = S16_AT(a, 0x44);
+        ang = U16_AT(PT((u8 *)actor, 0), 0xC);
+        d = actor->speed;
         ang &= 0xFFF;
         if (d > 0) {
             d -= 10;
@@ -21987,7 +21988,7 @@ void f_UpdateRopeSwingInteraction(u8 *a)
                 if (abs(d) < 0x8C) {
                     ang = 0;
                     d = 0;
-                    a[6] = 0;
+                    actor->step = 0;
                 }
             } else {
                 if (d >= -0x95) {
@@ -21995,8 +21996,8 @@ void f_UpdateRopeSwingInteraction(u8 *a)
                 }
             }
         }
-        S16_AT(a, 0x44) = d;
-        RopeSetAngles(a, ang);
+        actor->speed = d;
+        RopeSetAngles(actor, ang);
         break;
     }
 }
@@ -22006,32 +22007,32 @@ extern RopeRow D_8014A780[];
 extern s16 D_8014A7A0[][4];
 extern s16 D_1F8000DA;
 extern u16 g_Tomba_state;
-static inline void RopeInitParts(u8 *a)
+static inline void RopeInitParts(Actor *actor)
 {
     s32 i;
     u8 *q;
     RopeRow *r;
 
-    switch (a[3]) {
+    switch (actor->subtype) {
     case 0:
     case 1:
         if (g_FreeModelPartCount < 4) {
-            a[4] = 3;
+            actor->state = 3;
             break;
         }
-        a[8] = 4;
-        a[9] = 4;
+        actor->partFrame = 4;
+        actor->partCount = 4;
         r = D_8014A780;
-        for (i = 0; i < a[8]; i++) {
+        for (i = 0; i < actor->partFrame; i++) {
             q = f_AllocateActorModelPart();
-            PT(a, i) = q;
+            PT((u8 *)actor, i) = q;
             S16_AT(q, 6) = -1;
-            S16_AT(PT(a, i), 0) = r->a;
-            S16_AT(PT(a, i), 2) = r->b;
-            S16_AT(PT(a, i), 4) = r->c;
-            S32_AT(PT(a, i), 8) = 0;
-            S32_AT(PT(a, i), 0xC) = 0;
-            f_SetActorPartModel(PT(a, i), 0xC, r->d);
+            S16_AT(PT((u8 *)actor, i), 0) = r->a;
+            S16_AT(PT((u8 *)actor, i), 2) = r->b;
+            S16_AT(PT((u8 *)actor, i), 4) = r->c;
+            S32_AT(PT((u8 *)actor, i), 8) = 0;
+            S32_AT(PT((u8 *)actor, i), 0xC) = 0;
+            f_SetActorPartModel(PT((u8 *)actor, i), 0xC, r->d);
             r++;
         }
         break;
@@ -22040,52 +22041,52 @@ static inline void RopeInitParts(u8 *a)
 /* Lifecycle callback for a rope swing child owned by the curved support controller. It allocates four segment
  * records for the first two variants, selects table-driven placement and bounds, and delegates active
  * interaction to f_UpdateRopeSwingInteraction. */
-void f_HandleRopeSwingActor(u8 *a)
+void f_HandleRopeSwingActor(Actor *actor)
 {
     s32 k;
 
-    switch (a[4]) {
+    switch (actor->state) {
     case 0:
-        RopeInitParts(a);
-        a[4] = 1;
-        a[0] = 1;
-        S16_AT(a, 0x80) = 0x1E;
-        S16_AT(a, 0x82) = 0x3C;
-        S16_AT(a, 0x84) = 0x32;
-        S16_AT(a, 0x86) = 0x64;
-        a[5] = 0;
-        a[6] = 0;
-        a[0xD] = 0;
-        a[0xB] = 0;
-        a[0x29] = 0;
-        S16_AT(a, 0x2E) = D_8014A7A0[a[3]][0];
-        S16_AT(a, 0x32) = D_8014A7A0[a[3]][1];
-        S16_AT(a, 0x36) = D_8014A7A0[a[3]][2];
-        S16_AT(a, 0x54) = 0;
-        S16_AT(a, 0x56) = D_8014A7A0[a[3]][3];
-        S16_AT(a, 0x58) = 0;
-        if (a[3] == 0 && g_TombaX > S16_AT(a, 0x2E)) {
-            S16_AT(a, 0x2E) = D_8014A7B8[0][1];
+        RopeInitParts(actor);
+        actor->state = 1;
+        actor->flags = 1;
+        actor->radius = 0x1E;
+        actor->width = 0x3C;
+        actor->heightOffset = 0x32;
+        actor->height = 0x64;
+        actor->subState = 0;
+        actor->step = 0;
+        actor->renderMode = 0;
+        actor->renderKind = 0;
+        actor->onGround = 0;
+        actor->x = D_8014A7A0[actor->subtype][0];
+        actor->y = D_8014A7A0[actor->subtype][1];
+        actor->z = D_8014A7A0[actor->subtype][2];
+        actor->rotX = 0;
+        actor->rotY = D_8014A7A0[actor->subtype][3];
+        actor->rotZ = 0;
+        if (actor->subtype == 0 && g_TombaX > actor->x) {
+            actor->x = D_8014A7B8[0][1];
         }
-        S16_AT(a, 0x48) = 0x200;
-        S16_AT(a, 0x4A) = 0;
-        S16_AT(a, 0x60) = U16_AT(a, 0x32);
-        S16_AT(a, 0x4A) = 0x32;
-        f_UpdateRopeSwingInteraction(a);
-        f_UpdateActorUnscaledModelTransforms(a);
+        actor->velX = 0x200;
+        actor->velY = 0;
+        actor->unk60 = actor->y;
+        actor->velY = 0x32;
+        f_UpdateRopeSwingInteraction(actor);
+        f_UpdateActorUnscaledModelTransforms(actor);
         break;
     case 1:
         k = 0;
-        if (a[3] == 0 && g_Tomba_state == 0x302) {
+        if (actor->subtype == 0 && g_Tomba_state == 0x302) {
             k = g_TombaX < D_8014A7B8[0][1];
         }
         if (g_Tomba_zone == 0x1C || g_Tomba_zone == 0x26) {
             k = 1;
         }
         if (k != 0) {
-            S16_AT(a, 0x2E) = D_8014A7A0[a[3]][0];
-            S16_AT(a, 0x32) = D_8014A7A0[a[3]][1];
-            S16_AT(a, 0x36) = D_8014A7A0[a[3]][2];
+            actor->x = D_8014A7A0[actor->subtype][0];
+            actor->y = D_8014A7A0[actor->subtype][1];
+            actor->z = D_8014A7A0[actor->subtype][2];
         }
         if (g_TombaZone < 0x16) {
             break;
@@ -22096,30 +22097,30 @@ void f_HandleRopeSwingActor(u8 *a)
         if (g_Tomba_zone >= 0x20) {
             break;
         }
-        if (f_TestAndQueueActorForRender(a) == 0) {
+        if (f_TestAndQueueActorForRender(actor) == 0) {
             break;
         }
-        f_UpdateRopeSwingInteraction(a);
-        f_UpdateActorUnscaledModelTransforms(a);
+        f_UpdateRopeSwingInteraction(actor);
+        f_UpdateActorUnscaledModelTransforms(actor);
         break;
     case 2:
         break;
     case 3:
-        f_DestroyActor(a);
+        f_DestroyActor(actor);
         break;
     }
 }
 
 /* Spawns a rope swing child, links it to the curved support controller, installs f_HandleRopeSwingActor, and
  * records the table variant. */
-u8 *f_SpawnRopeSwingActor(s32 a, u8 b) {
+u8 *f_SpawnRopeSwingActor(Actor *actor, u8 b) {
     u8 *p = f_AllocateActorRecordByType(2, 4, 0);
 
     if (p == NULL) {
         return NULL;
     }
     VOIDP_AT(p, 0x1C) = f_HandleRopeSwingActor;
-    S32_AT(p, 0x10) = a;
+    S32_AT(p, 0x10) = actor;
     p[0x2] = 7;
     p[0x3] = b;
     return p;
@@ -22133,49 +22134,49 @@ static inline s32 pend_flag(void) {
 }
 /* Lifecycle callback for a one-part pendulum platform. It integrates bounded angular velocity, moves the
  * platform along a 0x340-radius sine arc, carries Tomba on contact, and manages movement sound. */
-void f_HandleA00PendulumPlatformActor(u8 *a)
+void f_HandleA00PendulumPlatformActor(Actor *actor)
 {
     s16 ang;
     s16 sp;
     s16 z0;
 
-    switch (a[4]) {
+    switch (actor->state) {
     case 0:
-        if (f_InitializeSinglePartActorModel(a, 0xC, 6) != 0) {
+        if (f_InitializeSinglePartActorModel(actor, 0xC, 6) != 0) {
             return;
         }
-        S16_AT(a, 0x80) = 0x240;
-        a[0x29] = 0;
-        S16_AT(a, 0x82) = 0x480;
-        a[0] |= 1;
-        f_ResolveActorAreaPlanePosition(a);
-        f_ResolveActorTerrainSurfaceOrientation(a);
-        S16_AT(a, 0x56) = g_GroundYaw;
-        S16_AT(a, 0x90) = S16_AT(a, 0x2E);
-        S16_AT(a, 0x92) = S16_AT(a, 0x32);
-        S16_AT(a, 0x94) = S16_AT(a, 0x36);
-        S16_AT(a, 0x54) = 0;
-        S16_AT(a, 0x58) = 0;
-        S16_AT(a, 0x62) = 0;
-        a[4] = 1;
-        a[5] = 0;
-        S32_AT(a, 0x68) = 0;
+        actor->radius = 0x240;
+        actor->onGround = 0;
+        actor->width = 0x480;
+        actor->flags |= 1;
+        f_ResolveActorAreaPlanePosition(actor);
+        f_ResolveActorTerrainSurfaceOrientation(actor);
+        actor->rotY = g_GroundYaw;
+        actor->unk90 = actor->x;
+        actor->unk92 = actor->y;
+        actor->unk94 = actor->z;
+        actor->rotX = 0;
+        actor->rotZ = 0;
+        actor->unk62 = 0;
+        actor->state = 1;
+        actor->subState = 0;
+        S32_AT(actor, 0x68) = 0;
     case 1:
-        switch (a[5]) {
+        switch (actor->subState) {
         case 0:
         case 1:
             if (pend_flag()) {
                 return;
             }
-            S16_AT(a, 0x44) = 0;
-            S16_AT(a, 0x40) = 0;
-            S16_AT(a, 0x64) = S16_AT(a, 0x44);
-            S16_AT(*(u8 **)(a + 0xC0), 0xC) = 0x100;
-            a[5] = 2;
+            actor->speed = 0;
+            actor->timer = 0;
+            actor->unk64 = actor->speed;
+            S16_AT(actor->parts[0], 0xC) = 0x100;
+            actor->subState = 2;
         case 2:
             if (g_UsingItem == 0) {
-                ang = S16_AT(a, 0x44);
-                sp = S16_AT(*(u8 **)(a + 0xC0), 0xC);
+                ang = actor->speed;
+                sp = S16_AT(actor->parts[0], 0xC);
                 if (ang > 0x500) {
                     ang -= 0x20;
                     if (ang > 0x4000) {
@@ -22191,9 +22192,9 @@ void f_HandleA00PendulumPlatformActor(u8 *a)
                         ang = 0;
                     }
                 }
-                if (a[0x29] == 1) {
-                    S16_AT(a, 0x40) = 0;
-                    ang += S16_AT(a, 0x60) >> 2;
+                if (actor->onGround == 1) {
+                    actor->timer = 0;
+                    ang += actor->unk60 >> 2;
                 } else {
                     ang -= sp / 8;
                 }
@@ -22215,44 +22216,44 @@ void f_HandleA00PendulumPlatformActor(u8 *a)
                         }
                     }
                 }
-                z0 = S16_AT(a, 0x36);
-                S16_AT(a, 0x36) = U16_AT(a, 0x94) + ((rsin(sp) * 0x340) >> 12);
-                if (a[0x29] == 1) {
-                    u8 *e = g_Tomba;
-                    U16_AT(e, 0x36) += U16_AT(a, 0x36) - z0;
+                z0 = actor->z;
+                actor->z = actor->unk94 + ((rsin(sp) * 0x340) >> 12);
+                if (actor->onGround == 1) {
+                    Tomba *tomba = g_Tomba;
+                    tomba->z += actor->z - z0;
                 }
-                S16_AT(*(u8 **)(a + 0xC0), 0xC) = sp;
-                S16_AT(a, 0x44) = ang;
-                a[0x29] = 0;
+                S16_AT(actor->parts[0], 0xC) = sp;
+                actor->speed = ang;
+                actor->onGround = 0;
             }
             if (pend_flag()) {
-                a[5] = 1;
+                actor->subState = 1;
             } else {
                 if (g_Tomba_zone == 0x1F) {
-                    f_MarkAndQueueActorForRenderByClass(a);
+                    f_MarkAndQueueActorForRenderByClass(actor);
                 } else if (g_Tomba_zone != 0x22) {
-                    f_TestAndQueueActorForRender(a);
+                    f_TestAndQueueActorForRender(actor);
                 }
-                if (a[1] != 0) {
-                    f_UpdateActorUnscaledModelTransforms(a);
+                if (actor->active != 0) {
+                    f_UpdateActorUnscaledModelTransforms(actor);
                     if (g_UsingItem == 0) {
                         if (abs(ang) < 0x100) {
-                            f_StopSoundEffectHandle(S32_AT(a, 0x68));
-                            S32_AT(a, 0x68) = 0;
-                        } else if (abs(S16_AT(a, 0x64)) < 0x100) {
-                            f_StopSoundEffectHandle(S32_AT(a, 0x68));
-                            S32_AT(a, 0x68) = f_PlaySoundEffect(0x81, 0, 0);
+                            f_StopSoundEffectHandle(S32_AT(actor, 0x68));
+                            S32_AT(actor, 0x68) = 0;
+                        } else if (abs(actor->unk64) < 0x100) {
+                            f_StopSoundEffectHandle(S32_AT(actor, 0x68));
+                            S32_AT(actor, 0x68) = f_PlaySoundEffect(0x81, 0, 0);
                         }
                     }
                 }
             }
-            S16_AT(a, 0x64) = ang;
+            actor->unk64 = ang;
             break;
         }
         break;
     case 2:
     case 3:
-        f_DestroyActor(a);
+        f_DestroyActor(actor);
         break;
     }
 }
@@ -22337,38 +22338,38 @@ void f_DrawWindItUpMechanismCable(u8 *a) {
 /* Advances the Wind It Up mechanism's bridge-linked visual sequence. It initializes the cog model, captures
  * the shared actor at Net Bridge stage 0x0D, mirrors its animation into two child records, and finishes with
  * sound 0x8E at stage 0x0F. */
-void f_UpdateWindItUpBridgeSequence(u8 *a)
+void f_UpdateWindItUpBridgeSequence(Actor *actor)
 {
     u8 *w;
 
-    switch (a[6]) {
+    switch (actor->step) {
     case 0:
         f_PlaySoundEffect(0x1A, 0x1B, 0);
-        f_SetActorPartModel(PTR_AT(a, 0xC0), 0xC, 0xB);
-        a[6]++;
+        f_SetActorPartModel(actor->parts[0], 0xC, 0xB);
+        actor->step++;
         break;
     case 1:
         if (D_800BF9DD == 0xD) {
             w = g_SceneState_u8Array;
-            S32_AT(a, 0x10) = S32_AT(w, 0x58);
+            AS_S32(actor->linked) = S32_AT(w, 0x58);
             S32_AT(w, 0x58) = 0;
-            a[6]++;
+            actor->step++;
         }
         break;
     case 2:
-        if (PTR_AT(a, 0x10) != 0) {
-            S16_AT(PTR_AT(a, 0xC4), 8) = (U16_AT(PTR_AT(PTR_AT(a, 0x10), 0x38), 2) << 9) & 0xFFF;
-            S16_AT(PTR_AT(a, 0xC8), 8) = U16_AT(PTR_AT(a, 0xC4), 8);
+        if (actor->linked != 0) {
+            S16_AT(actor->parts[1], 8) = (U16_AT(actor->linked->sequence, 2) << 9) & 0xFFF;
+            S16_AT(actor->parts[2], 8) = U16_AT(actor->parts[1], 8);
         }
         if (D_800BF9DD == 0xF) {
             f_PlaySoundEffect(0x8E, 0, 0xA);
-            a[6]++;
+            actor->step++;
         }
         break;
     case 3:
-        a[5] = 0;
-        a[6] = 0;
-        S16_AT(PTR_AT(a, 0xCC), 8) = 0;
+        actor->subState = 0;
+        actor->step = 0;
+        S16_AT(actor->parts[3], 8) = 0;
         break;
     }
 }
@@ -22381,30 +22382,30 @@ extern u8 g_PresentationBusyFlags;
 /* Lifecycle callback for the Wind It Up cog mechanism. In the Tiny Tomba path it plays Tomba scripted
  * animations 0xCF and 2, spawns the Star-shaped Cog actor through item ID 0x24, and sets g_RemovedCogs bit 0.
  * Otherwise it waits for Net Bridge stage 0x0C before running the linked bridge visual sequence. */
-void f_HandleWindItUpCogMechanism(u8 *a) {
+void f_HandleWindItUpCogMechanism(Actor *actor) {
     s32 i, k;
     s16 e;
     BRow5 *r;
     u8 *pa;
     u8 *q;
     u8 *g;
-    u8 *t;
+    Tomba *tomba;
 
-    switch (a[4]) {
+    switch (actor->state) {
     case 0:
         if (g_FreeModelPartCount < 4) {
-            a[4] = 3;
+            actor->state = 3;
             break;
         }
-        a[8] = 4;
-        a[9] = 4;
-        a[0xB] = 3;
+        actor->partFrame = 4;
+        actor->partCount = 4;
+        actor->renderKind = 3;
         i = 0;
-        a[0xD] = 0;
-        a[4]++;
-        if (a[8] != 0) {
+        actor->renderMode = 0;
+        actor->state++;
+        if (actor->partFrame != 0) {
             r = D_8014A7E4;
-            pa = a;
+            pa = actor;
         loop:
                 q = f_AllocateActorModelPart();
                 *(u8 **)(pa + 0xC0) = q;
@@ -22418,108 +22419,108 @@ void f_HandleWindItUpCogMechanism(u8 *a) {
                 i++;
                 r++;
                 pa += 4;
-                if (i < a[8]) {
+                if (i < actor->partFrame) {
                     goto loop;
                 }
         }
-        S16_AT(a, 0x60) = 0xF;
-        S16_AT(a, 0x62) = 0x3BBF;
-        S16_AT(a, 0x64) = 0x70F0;
-        S16_AT(a, 0x66) = 0x70F8;
-        S16_AT(a, 0x68) = -0x7710;
-        S16_AT(a, 0x6A) = -0x7708;
-        S16_AT(a, 0x6C) = 0x28;
-        S16_AT(a, 0x6E) = 0;
-        S16_AT(a, 0xBA) = 0xF0;
-        S16_AT(a, 0x50) = 0;
-        a[0x2B] = 0;
+        actor->unk60 = 0xF;
+        actor->unk62 = 0x3BBF;
+        actor->unk64 = 0x70F0;
+        actor->unk66 = 0x70F8;
+        actor->unk68 = -0x7710;
+        actor->unk6A = -0x7708;
+        actor->unk6C = 0x28;
+        actor->unk6E = 0;
+        actor->scaleY = 0xF0;
+        actor->unk50 = 0;
+        actor->hitAngle = 0;
         break;
     case 1:
-        if (f_TestAndQueueActorForRender(a) == 0) {
+        if (f_TestAndQueueActorForRender(actor) == 0) {
             break;
         }
-        switch (a[5]) {
+        switch (actor->subState) {
         case 1:
             break;
         case 0:
             if (g_GameState.pad1[0x48] == 0xFF) {
                 if (g_GameState.pad1[0xC6] == 0) {
-                    f_SetActorPartModel(*(u8 **)(a + 0xC0), 0xC, 0xB);
-                    a[5] = 1;
+                    f_SetActorPartModel(actor->parts[0], 0xC, 0xB);
+                    actor->subState = 1;
                 } else if (!(g_GameState.pad1[0x1DA] & 1)) {
-                    a[0] = 1;
-                    S16_AT(a, 0x80) = 0x15E;
-                    S16_AT(a, 0x82) = 0x2BC;
-                    S16_AT(a, 0x84) = 0xC8;
-                    S16_AT(a, 0x86) = 0x190;
-                    f_SetActorPartModel(*(u8 **)(a + 0xC0), 0xC, 0xB);
-                    a[5] = 4;
+                    actor->flags = 1;
+                    actor->radius = 0x15E;
+                    actor->width = 0x2BC;
+                    actor->heightOffset = 0xC8;
+                    actor->height = 0x190;
+                    f_SetActorPartModel(actor->parts[0], 0xC, 0xB);
+                    actor->subState = 4;
                 } else {
-                    a[5] = 1;
+                    actor->subState = 1;
                 }
             } else {
-                a[5] = 2;
+                actor->subState = 2;
             }
             break;
         case 2:
             if (D_800BF9DD == 0xC) {
-                a[5]++;
+                actor->subState++;
             }
             break;
         case 3:
-            f_UpdateWindItUpBridgeSequence(a);
+            f_UpdateWindItUpBridgeSequence(actor);
             break;
         case 4:
-            switch (a[6]) {
+            switch (actor->step) {
             case 0:
-                if (a[0x2B] == 3) {
+                if (actor->hitAngle == 3) {
                     g_Tomba[4] = 4;
                     g_Tomba[5] = 0x21;
                     g_Tomba[6] = 0;
                     g_Tomba[0x61] = 0;
-                    a[0] = 2;
-                    a[6]++;
+                    actor->flags = 2;
+                    actor->step++;
                     f_BeginScriptedInteractionAudio(1, 1);
                 }
                 break;
             case 1:
                 if (g_TombaCutsceneControl != 0) {
                     f_StartTombaScriptedAnimation(g_Tomba, 0xCF, 4);
-                    a[6]++;
+                    actor->step++;
                 }
                 break;
             case 2:
                 g = (u8 *)g_SceneState;
                 if (g[6] != 0) {
-                    u8 *q2 = f_SpawnLinkedItemPickupActor(a, 0x24);
+                    Actor *q2 = f_SpawnLinkedItemPickupActor(actor, 0x24);
                     *(u8 **)(g + 0x3C) = q2;
                     if (q2 != NULL) {
-                        t = g_Tomba;
-                        *(BV3W *)(q2 + 0x2C) = *(BV3W *)(t + 0x2C);
-                        f_SetActorPartModel(*(u8 **)(a + 0xC0), 0xC, 0x4E);
+                        tomba = g_Tomba;
+                        *(BV3W *)(POS(q2)) = *(BV3W *)(POS(tomba));
+                        f_SetActorPartModel(actor->parts[0], 0xC, 0x4E);
                         g_GameState.pad1[0x1DA] |= 1;
-                        f_StartTombaScriptedAnimation(t, 2, 4);
-                        a[6]++;
+                        f_StartTombaScriptedAnimation(tomba, 2, 4);
+                        actor->step++;
                     }
                 }
                 break;
             case 3:
                 if (!(g_PresentationBusyFlags & 1)) {
                     f_EndScriptedInteractionAudio();
-                    a[6] = 0;
-                    a[5] = 1;
+                    actor->step = 0;
+                    actor->subState = 1;
                 }
                 break;
             }
             break;
         }
-        f_UpdateActorUnscaledModelTransforms(a);
-        a[0x2B] = 0;
+        f_UpdateActorUnscaledModelTransforms(actor);
+        actor->hitAngle = 0;
         break;
     case 2:
         break;
     case 3:
-        f_DestroyActor(a);
+        f_DestroyActor(actor);
         break;
     }
 }
@@ -22527,45 +22528,45 @@ void f_HandleWindItUpCogMechanism(u8 *a) {
 /* Lifecycle callback for a multipart town actor spawned by the Fishermen's Town barrel/seesaw controller. It
  * initializes the variant model-part chain, waits for its linked controller, runs the sequential animation,
  * and updates all child matrices. */
-void f_HandleSegmentedTownActor(void *arg0) {
+void f_HandleSegmentedTownActor(Actor *actor) {
     u8 temp_v1;
     u8 temp_v1_2;
 
-    temp_v1 = U8_AT(arg0, 4);
+    temp_v1 = actor->state;
     switch (temp_v1) {                              /* switch 1; irregular */
     case 0:                                         /* switch 1 */
-        f_InitializeSegmentedTownActor(arg0);
+        f_InitializeSegmentedTownActor(actor);
         return;
     case 1:                                         /* switch 1 */
-        if ((g_IntroCutscene == 2) || (U8_AT(arg0, 3) != 2) || (g_Tomba_zone != temp_v1)) {
-            f_TestAndQueueActorForRender(arg0);
+        if ((g_IntroCutscene == 2) || (actor->subtype != 2) || (g_Tomba_zone != temp_v1)) {
+            f_TestAndQueueActorForRender(actor);
         }
-        temp_v1_2 = U8_AT(arg0, 5);
+        temp_v1_2 = actor->subState;
         switch (temp_v1_2) {                        /* switch 2; irregular */
         case 0:                                     /* switch 2 */
-            if (U8_AT(arg0, 3) != 3) {
-                f_WaitForSegmentedTownActorTrigger(arg0);
+            if (actor->subtype != 3) {
+                f_WaitForSegmentedTownActorTrigger(actor);
             } else {
-                func_8018CDC4(arg0);
+                func_8018CDC4(actor);
             }
             break;
         case 1:                                     /* switch 2 */
             if (g_UsingItem == 0) {
-                f_UpdateSegmentedTownActorSequence(arg0);
+                f_UpdateSegmentedTownActorSequence(actor);
             }
             break;
         case 2:                                     /* switch 2 */
-            func_8018CA1C(arg0);
+            func_8018CA1C(actor);
             break;
         }
-        if (U8_AT(arg0, 1) != 0) {
-            f_UpdateSegmentedTownActorMatrices(arg0);
+        if (actor->active != 0) {
+            f_UpdateSegmentedTownActorMatrices(actor);
             return;
         }
     case 2:                                         /* switch 1 */
         return;
     case 3:                                         /* switch 1 */
-        f_DestroyActor(arg0);
+        f_DestroyActor(actor);
         break;
     }
 }
@@ -22575,67 +22576,67 @@ extern s16 *D_8014A994[];
 extern u8 *f_AllocateActorModelPart();
 /* Allocates and initializes the segmented town actor's table-driven model parts. Variants 0, 1, 2, and 3 use
  * 6, 9, 10, and 9 parts; variant 3 reuses the variant-1 placement and model table. */
-void f_InitializeSegmentedTownActor(u8 *a)
+void f_InitializeSegmentedTownActor(Actor *actor)
 {
     s16 *d;
     s32 i;
 
-    a[8] = D_8014A9A4[a[3]];
-    if (g_FreeModelPartCount < a[8]) {
-        a[4] = 3;
+    actor->partFrame = D_8014A9A4[actor->subtype];
+    if (g_FreeModelPartCount < actor->partFrame) {
+        actor->state = 3;
         return;
     }
-    a[9] = a[8];
-    a[4]++;
-    a[0xD] = 0;
-    a[0xB] = 0;
-    d = D_8014A994[a[3]];
-    for (i = 0; i < a[8]; i++) {
-        PARTS(a)[i] = f_AllocateActorModelPart();
-        *(s16 *)(PARTS(a)[i] + 6) = i - 1;
-        *(s16 *)(PARTS(a)[i] + 0) = *d++;
-        *(s16 *)(PARTS(a)[i] + 2) = *d++;
-        *(s16 *)(PARTS(a)[i] + 4) = *d++;
-        *(s16 *)(PARTS(a)[i] + 8) = *d++;
-        *(s16 *)(PARTS(a)[i] + 0xA) = *d++;
-        *(s16 *)(PARTS(a)[i] + 0xC) = *d++;
-        *(s16 *)(PARTS(a)[i] + 0x38) = 0x1000;
-        *(s16 *)(PARTS(a)[i] + 0x3A) = 0x1000;
-        *(s16 *)(PARTS(a)[i] + 0x3C) = 0x1000;
-        f_SetActorPartModel(PARTS(a)[i], 0x1C, *d++);
+    actor->partCount = actor->partFrame;
+    actor->state++;
+    actor->renderMode = 0;
+    actor->renderKind = 0;
+    d = D_8014A994[actor->subtype];
+    for (i = 0; i < actor->partFrame; i++) {
+        PARTS((u8 *)actor)[i] = f_AllocateActorModelPart();
+        *(s16 *)(PARTS((u8 *)actor)[i] + 6) = i - 1;
+        *(s16 *)(PARTS((u8 *)actor)[i] + 0) = *d++;
+        *(s16 *)(PARTS((u8 *)actor)[i] + 2) = *d++;
+        *(s16 *)(PARTS((u8 *)actor)[i] + 4) = *d++;
+        *(s16 *)(PARTS((u8 *)actor)[i] + 8) = *d++;
+        *(s16 *)(PARTS((u8 *)actor)[i] + 0xA) = *d++;
+        *(s16 *)(PARTS((u8 *)actor)[i] + 0xC) = *d++;
+        *(s16 *)(PARTS((u8 *)actor)[i] + 0x38) = 0x1000;
+        *(s16 *)(PARTS((u8 *)actor)[i] + 0x3A) = 0x1000;
+        *(s16 *)(PARTS((u8 *)actor)[i] + 0x3C) = 0x1000;
+        f_SetActorPartModel(PARTS((u8 *)actor)[i], 0x1C, *d++);
     }
-    *(s16 *)(a + 0xBC) = 0x1000;
-    *(s16 *)(a + 0xBA) = 0x1000;
-    *(s16 *)(a + 0xB8) = 0x1000;
-    *(s16 *)(a + 0x2E) += *(s16 *)(PARTS(a)[0] + 0);
-    *(s16 *)(a + 0x32) += *(s16 *)(PARTS(a)[0] + 2);
-    *(s16 *)(a + 0x36) += *(s16 *)(PARTS(a)[0] + 4);
-    *(s16 *)(PARTS(a)[0] + 0) = 0;
-    *(s16 *)(PARTS(a)[0] + 2) = 0;
-    *(s16 *)(PARTS(a)[0] + 4) = 0;
-    *(s32 *)(a + 0x54) = 0;
-    *(s32 *)(a + 0x58) = 0;
-    f_UpdateActorSequentialAxisModelTransforms(a);
-    if (a[3] != 0) {
-        f_ConfigureSegmentedTownActorMorph(a, 0xC, 0);
+    actor->scaleZ = 0x1000;
+    actor->scaleY = 0x1000;
+    actor->scaleX = 0x1000;
+    actor->x += *(s16 *)(PARTS((u8 *)actor)[0] + 0);
+    actor->y += *(s16 *)(PARTS((u8 *)actor)[0] + 2);
+    actor->z += *(s16 *)(PARTS((u8 *)actor)[0] + 4);
+    *(s16 *)(PARTS((u8 *)actor)[0] + 0) = 0;
+    *(s16 *)(PARTS((u8 *)actor)[0] + 2) = 0;
+    *(s16 *)(PARTS((u8 *)actor)[0] + 4) = 0;
+    S32_AT(actor, 0x54) = 0;
+    S32_AT(actor, 0x58) = 0;
+    f_UpdateActorSequentialAxisModelTransforms(actor);
+    if (actor->subtype != 0) {
+        f_ConfigureSegmentedTownActorMorph(actor, 0xC, 0);
     }
-    *(s16 *)(a + 0x62) = *(s16 *)(PARTS(a)[a[9] - 1] + 8);
-    *(s16 *)(a + 0x64) = *(s16 *)(PARTS(a)[a[9] - 1] + 0xA);
-    *(s16 *)(a + 0x66) = *(s16 *)(PARTS(a)[a[9] - 1] + 0xC);
-    *(s16 *)(a + 0x68) = 0x1000;
-    *(s16 *)(a + 0x6A) = 0;
+    actor->unk62 = *(s16 *)(PARTS((u8 *)actor)[actor->partCount - 1] + 8);
+    actor->unk64 = *(s16 *)(PARTS((u8 *)actor)[actor->partCount - 1] + 0xA);
+    actor->unk66 = *(s16 *)(PARTS((u8 *)actor)[actor->partCount - 1] + 0xC);
+    actor->unk68 = 0x1000;
+    actor->unk6A = 0;
 }
 
 #define LAST(a) (PARTS(a)[(a)[9] - 1])
 #define Q (PARTS(a)[i])
-void f_EmitSegmentedTownActorEffect(u8 *a);
-void f_ConfigureSegmentedTownActorMorph(u8 *a, s16 n, s16 sel);
+void f_EmitSegmentedTownActorEffect(Actor *a);
+void f_ConfigureSegmentedTownActorMorph(Actor *a, s16 n, s16 sel);
 s32 f_ApplySegmentedTownActorMorph(u8 *a);
-static inline void SegFinal(u8 *a, s32 n, s32 sel)
+static inline void SegFinal(Actor *actor, s32 n, s32 sel)
 {
-    S16_AT(a, 0x6A) = sel;
-    LAST(a)[0x3F] = 8;
-    f_ConfigureSegmentedTownActorMorph(a, n, sel);
+    actor->unk6A = sel;
+    LAST((u8 *)actor)[0x3F] = 8;
+    f_ConfigureSegmentedTownActorMorph(actor, n, sel);
 }
 /* Runs the multipart actor's sequential rotation and final-part state machine. Nonzero variants also drive
  * mesh morphing, camera lift state, custom messages 0x23/0x25, and launched-child effects. */
@@ -22886,57 +22887,57 @@ void f_UpdateSegmentedTownActorSequence(u8 *a) {
 extern void f_HandleLaunchedTownActorChild();
 /* Emits the variant-specific sound/effect at the actor's final model part. Nonzero variants can also spawn
  * the launched child handled by f_HandleLaunchedTownActorChild. */
-void f_EmitSegmentedTownActorEffect(u8 *a)
+void f_EmitSegmentedTownActorEffect(Actor *actor)
 {
     s16 v[6];
     s16 k;
-    u8 *c;
+    Actor *c;
     s32 r;
     u32 t;
 
-    if (a[1] != 0) {
+    if (actor->active != 0) {
         f_PlaySoundEffect(0x8C, 0, 0);
     }
-    k = *(u16 *)(*(u8 **)(a + 0x10) + 0x78);
-    if (a[3] == 0) {
-        if (a[1] != 0) {
-            v[1] = *(s16 *)(LAST(a) + 0x2C) + 0x28;
-            v[3] = *(s16 *)(LAST(a) + 0x30) - 0x32;
-            v[5] = *(s16 *)(LAST(a) + 0x34) - 0x32;
+    k = *(u16 *)(AS_PTR(actor->linked) + 0x78);
+    if (actor->subtype == 0) {
+        if (actor->active != 0) {
+            v[1] = *(s16 *)(LAST((u8 *)actor) + 0x2C) + 0x28;
+            v[3] = *(s16 *)(LAST((u8 *)actor) + 0x30) - 0x32;
+            v[5] = *(s16 *)(LAST((u8 *)actor) + 0x34) - 0x32;
             f_SpawnTransientEffectAtFixedPosition(0x103, v, -10);
         }
         return;
     }
-    if (a[3] != 3) {
-        if (*(s16 *)(a + 0x42) == 3 && a[1] != 0 && k == 0) {
+    if (actor->subtype != 3) {
+        if (actor->timer2 == 3 && actor->active != 0 && k == 0) {
             f_QueueResourceMessage(0x23, 0x41);
         }
-        if (a[3] != 3) {
+        if (actor->subtype != 3) {
             r = rand();
             t = r & 0xF;
-            a[0x46] = t;
+            actor->animation = t;
             if (t >= 0xC) {
-                *(s16 *)(LAST(a) + 0x14) = 0;
-                a[0x46] = 0;
+                *(s16 *)(LAST((u8 *)actor) + 0x14) = 0;
+                actor->animation = 0;
                 goto spawn;
             }
             if (r & 1) {
-                *(s16 *)(LAST(a) + 0x14) = 0x18;
-                a[0x46] = 1;
+                *(s16 *)(LAST((u8 *)actor) + 0x14) = 0x18;
+                actor->animation = 1;
                 goto spawn;
             }
         }
     }
-    *(s16 *)(LAST(a) + 0x14) = -0x18;
-    a[0x46] = 0xFF;
+    *(s16 *)(LAST((u8 *)actor) + 0x14) = -0x18;
+    actor->animation = 0xFF;
 spawn:
-    if (a[1] != 0) {
-        c = f_AllocateActor(a, 2, 2, 0xE);
+    if (actor->active != 0) {
+        c = f_AllocateActor(actor, 2, 2, 0xE);
         if (c != NULL) {
-            *(void **)(c + 0x1C) = f_HandleLaunchedTownActorChild;
-            *(s16 *)(c + 0x48) = *(s16 *)(LAST(a) + 0x2C);
-            *(s16 *)(c + 0x4A) = *(s16 *)(LAST(a) + 0x30) - 0x8C;
-            *(s16 *)(c + 0x4C) = *(s16 *)(LAST(a) + 0x34);
+            c->callback = f_HandleLaunchedTownActorChild;
+            c->velX = *(s16 *)(LAST((u8 *)actor) + 0x2C);
+            c->velY = *(s16 *)(LAST((u8 *)actor) + 0x30) - 0x8C;
+            c->velZ = *(s16 *)(LAST((u8 *)actor) + 0x34);
         }
     }
 }
@@ -22951,7 +22952,7 @@ extern s16 D_8014C63C[];
 extern s16 D_8014C74C[];
 /* Builds per-vertex interpolation deltas for the final model part of nonzero variants. The selected
  * source/target mesh tables depend on actor variant and morph mode. */
-void f_ConfigureSegmentedTownActorMorph(u8 *a, s16 n, s16 sel) {
+void f_ConfigureSegmentedTownActorMorph(Actor *actor, s16 n, s16 sel) {
     u8 *base;
     s32 *offs;
     u8 *from, *to, *p;
@@ -22961,8 +22962,8 @@ void f_ConfigureSegmentedTownActorMorph(u8 *a, s16 n, s16 sel) {
     s32 i;
     s32 cnt;
 
-    if (a[3] == 0) return;
-    *(s16 *)(a + 0x60) = n;
+    if (actor->subtype == 0) return;
+    S16_AT(actor, 0x60) = n;
     base = g_FileTableEntry28;
     offs = (s32 *)(base + 4);
     switch (sel) {
@@ -22984,10 +22985,10 @@ void f_ConfigureSegmentedTownActorMorph(u8 *a, s16 n, s16 sel) {
         break;
     case 4:
         to = base + offs[0x18];
-        from = *(u8 **)(((MorphActor *)a)->parts[a[9] - 1] + 0x40);
+        from = *(u8 **)(((MorphActor *)actor)->parts[actor->partCount - 1] + 0x40);
         break;
     }
-    p = *(u8 **)(((MorphActor *)a)->parts[a[9] - 1] + 0x40);
+    p = *(u8 **)(((MorphActor *)actor)->parts[actor->partCount - 1] + 0x40);
     cnt = *(u16 *)p;
     ra = (MorphRecA *)(p + 0x10);
     rb = (MorphRecB *)&ra[cnt];
@@ -22995,10 +22996,10 @@ void f_ConfigureSegmentedTownActorMorph(u8 *a, s16 n, s16 sel) {
     fb = (MorphRecB *)&fa[cnt];
     ta = (MorphRecA *)(to + 0x10);
     tb = (MorphRecB *)&ta[cnt];
-    if (a[3] & 1) {
+    if (actor->subtype & 1) {
         d1 = D_8014C4FC;
         d2 = D_8014C60C;
-    } else if (a[3] == 2) {
+    } else if (actor->subtype == 2) {
         d1 = D_8014C63C;
         d2 = D_8014C74C;
     }
@@ -23123,20 +23124,20 @@ s32 f_ApplySegmentedTownActorMorph(u8 *a) {
 void f_HandleSegmentedTownActor();
 /* Spawns the multipart actor for a Fishermen's Town barrel/seesaw controller and copies its scene variant.
  * Controller variant 0 uses actor variant 3 during Intro Cutscene stage 2. */
-void f_SpawnSegmentedTownActor(u8 *a) {
-    u8 *p = f_AllocateActor(a, 3, 4, 0xA);
+void f_SpawnSegmentedTownActor(Actor *actor) {
+    Actor *p = f_AllocateActor(actor, 3, 4, 0xA);
 
     if (p != NULL) {
-        VOIDP_AT(p, 0x1C) = f_HandleSegmentedTownActor;
-        S16_AT(p, 0x2E) = S16_AT(a, 0x2E);
-        S16_AT(p, 0x32) = S16_AT(a, 0x32);
-        S16_AT(p, 0x36) = S16_AT(a, 0x36);
-        if (a[3] != 0) {
-            p[3] = a[3];
+        p->callback = f_HandleSegmentedTownActor;
+        p->x = actor->x;
+        p->y = actor->y;
+        p->z = actor->z;
+        if (actor->subtype != 0) {
+            p->subtype = actor->subtype;
         } else if (g_IntroCutscene == 2) {
-            p[3] = 3;
+            p->subtype = 3;
         } else {
-            p[3] = 0;
+            p->subtype = 0;
         }
     }
 }
@@ -23183,39 +23184,39 @@ void f_WaitForSegmentedTownActorTrigger(u8 *a) {
 
 /* Area-0 entrance state machine for warp destination 0x0813. It loads or activates its trigger by area
  * ownership, waits for contact while weapons are disabled, runs the transition, and arms the warp. */
-void f_HandleA00Warp0813Entrance(u8 *a)
+void f_HandleA00Warp0813Entrance(Actor *actor)
 {
-    u8 *g = g_Tomba;
+    Tomba *tomba = g_Tomba;
     u8 *w;
 
-    switch (a[6]) {
+    switch (actor->step) {
     case 0:
         if (g_AreaSection == 0xA) {
-            a[0] = 2;
-            a[6] = 1;
-            S16_AT(a, 0x50) = 0x400;
-            f_ApplyInteriorEntranceDoorMirroredYaw(a);
+            actor->flags = 2;
+            actor->step = 1;
+            actor->unk50 = 0x400;
+            f_ApplyInteriorEntranceDoorMirroredYaw(actor);
         } else {
-            a[6] = 2;
+            actor->step = 2;
         }
         break;
     case 1:
-        if (f_CloseInteriorEntranceDoor(a) != 0) {
-            a[0] = 1;
-            a[6]++;
+        if (f_CloseInteriorEntranceDoor(actor) != 0) {
+            actor->flags = 1;
+            actor->step++;
             g_AreaSection = 0;
         }
         break;
     case 2:
-        if (a[0x29] != 0 && g[0x29] != 0 && g[0x17B] == 0) {
-            a[6]++;
+        if (actor->onGround != 0 && tomba->onGround != 0 && tomba->forceUpdate == 0) {
+            actor->step++;
             g_ScriptedInteractionMode = 2;
             f_PlaySoundEffect(0x17, 0, 0xF);
         }
         break;
     case 3:
-        if (f_OpenInteriorEntranceDoor(a) != 0) {
-            a[6]++;
+        if (f_OpenInteriorEntranceDoor(actor) != 0) {
+            actor->step++;
             g_GameplayPhase = 1;
             w = g_SceneState_u8Array;
             w[0x31] = 1;
@@ -23233,10 +23234,10 @@ extern u8 D_8014AA00[];
  * pre-event interaction, runs the entrance transition, and arms warp destination 0x1400.\n\nEvent ownership
  * atlas: starts 0x45 The Tiny Mouse's House. */
 void f_HandleTinyMousesHouseEntrance(u8 *a) {
-    u8 *g = g_Tomba;
+    Tomba *tomba = g_Tomba;
     s32 k;
 
-    if (g[0x174] & 4) {
+    if (tomba->statusFlags & 4) {
         switch (a[6]) {
         case 0:
             if (g_AreaSection == 9) {
@@ -23262,7 +23263,7 @@ void f_HandleTinyMousesHouseEntrance(u8 *a) {
             }
             break;
         case 3:
-            if (a[0x29] != 0 && g[0x29] != 0 && g[0x17B] == 0) {
+            if (a[0x29] != 0 && tomba->onGround != 0 && tomba->forceUpdate == 0) {
                 if (g_ScriptedInteractionMode == 0) {
                     g_ScriptedInteractionMode = 2;
                 }
@@ -23276,7 +23277,7 @@ void f_HandleTinyMousesHouseEntrance(u8 *a) {
             }
             break;
         case 4:
-            if (f_IsEventPresentationComplete(g) != 0) {
+            if (f_IsEventPresentationComplete(tomba) != 0) {
                 a[6]++;
                 f_PlaySoundEffect(0x17, 0, 0xF);
             }
@@ -23341,175 +23342,175 @@ extern u8 g_Tomba_facing;
 /* Shared lifecycle callback for six Fishermen's Town entrance and transition variants. It initializes
  * table-driven bounds, handles area/interior transitions, locked-door messaging, warp 0x0813, Tiny Mouse's
  * House, and model refresh. */
-void f_HandleFishermensTownEntranceActor(u8 *a)
+void f_HandleFishermensTownEntranceActor(Actor *actor)
 {
     u8 v;
     u8 *g;
-    u8 *e;
+    Tomba *tomba;
     u8 *g_f;
 
-    switch (a[4]) {
+    switch (actor->state) {
     case 0:
-        if (f_InitializeSinglePartActorModel(a, 0xC, D_8014A9A8[a[3]]) != 0) {
+        if (f_InitializeSinglePartActorModel(actor, 0xC, D_8014A9A8[actor->subtype]) != 0) {
             break;
         }
-        a[4]++;
-        a[0xBF] = 1;
-        S16_AT(a, 0x50) = 0;
-        a[0x29] = 0;
-        a[0x28] |= 0x80;
-        S16_AT(a, 0x5A) = S16_AT(a, 0x56);
-        v = D_8014A9B0[a[3]];
+        actor->state++;
+        actor->unkBF = 1;
+        actor->unk50 = 0;
+        actor->onGround = 0;
+        actor->poolFlags |= 0x80;
+        actor->unk5A = actor->rotY;
+        v = D_8014A9B0[actor->subtype];
         if (v != 0) {
-            a[0x2A] = v;
-            if (D_8014A9B8[a[3]].x != 0) {
-                S16_AT(a, 0x60) = D_8014A9B8[a[3]].x - S16_AT(a, 0x2E);
+            actor->zone = v;
+            if (D_8014A9B8[actor->subtype].x != 0) {
+                actor->unk60 = D_8014A9B8[actor->subtype].x - actor->x;
             } else {
-                S16_AT(a, 0x60) = D_8014A9B8[a[3]].x;
+                actor->unk60 = D_8014A9B8[actor->subtype].x;
             }
-            if (D_8014A9B8[a[3]].z != 0) {
-                S16_AT(a, 0x64) = D_8014A9B8[a[3]].z - S16_AT(a, 0x36);
+            if (D_8014A9B8[actor->subtype].z != 0) {
+                actor->unk64 = D_8014A9B8[actor->subtype].z - actor->z;
             } else {
-                S16_AT(a, 0x64) = D_8014A9B8[a[3]].z;
+                actor->unk64 = D_8014A9B8[actor->subtype].z;
             }
-            S16_AT(a, 0x62) = D_8014A9B8[a[3]].y;
-            a[0x5F] = D_8014A9B8[a[3]].b6;
-            S16_AT(a, 0x82) = D_8014A9B8[a[3]].h8;
-            S16_AT(a, 0x80) = S16_AT(a, 0x82) / 2;
+            actor->unk62 = D_8014A9B8[actor->subtype].y;
+            actor->contactSide = D_8014A9B8[actor->subtype].b6;
+            actor->width = D_8014A9B8[actor->subtype].h8;
+            actor->radius = actor->width / 2;
             {
-                s16 t = D_8014A9B8[a[3]].hA;
-                a[0] = 1;
-                S16_AT(a, 0x86) = t;
+                s16 t = D_8014A9B8[actor->subtype].hA;
+                actor->flags = 1;
+                actor->height = t;
             }
-            S16_AT(a, 0x84) = S16_AT(a, 0x86) / 2;
+            actor->heightOffset = actor->height / 2;
         }
-        switch (a[3]) {
+        switch (actor->subtype) {
         case 2:
-            a[0x46] = 1;
+            actor->animation = 1;
             g = (u8 *)g_SceneState;
             if (g[0xE] != 0 && g[0xF] == 2) {
-                a[4] = 1;
-                a[5] = 0;
-                a[6] = 2;
-                f_ApplyInteriorEntranceDoorMirroredYaw(a);
+                actor->state = 1;
+                actor->subState = 0;
+                actor->step = 2;
+                f_ApplyInteriorEntranceDoorMirroredYaw(actor);
             }
             break;
         case 0:
         case 1:
         case 3:
-            a[0x46] = 1;
+            actor->animation = 1;
             break;
         case 4:
-            a[0x46] = 0;
+            actor->animation = 0;
             break;
         case 5:
-            S16_AT(a, 0x56) -= 0x600;
+            actor->rotY -= 0x600;
             break;
         }
         break;
     case 1:
         g_f = (u8 *)g_SceneState;
         if (g_f[0xE] != 0) {
-            if (g_f[0xF] == a[3]) {
-                f_QueueClass4ActorForRender(a);
+            if (g_f[0xF] == actor->subtype) {
+                f_QueueClass4ActorForRender(actor);
             }
-        } else if (a[3] == 2 && g_TombaZone >= 0x1D) {
-            f_MarkAndQueueActorForRenderByClass(a);
+        } else if (actor->subtype == 2 && g_TombaZone >= 0x1D) {
+            f_MarkAndQueueActorForRenderByClass(actor);
         } else {
-            f_TestAndQueueActorForRender(a);
+            f_TestAndQueueActorForRender(actor);
         }
-        switch (a[3]) {
+        switch (actor->subtype) {
         case 0:
-            e = g_Tomba;
-            switch (a[5]) {
+            tomba = g_Tomba;
+            switch (actor->subState) {
             case 0:
-                if (e[0x2A] == a[0x2A] && e[5] == 0) {
-                    a[5] = 1;
+                if (tomba->zone == actor->zone && tomba->subState == 0) {
+                    actor->subState = 1;
                     g_ScriptedInteractionMode = 2;
                 }
                 break;
             case 1:
-                a[5] = 2;
-                a[0x29] = 1;
-                g_TransitionDirection = (1 - a[0x5F]) << 4;
+                actor->subState = 2;
+                actor->onGround = 1;
+                g_TransitionDirection = (1 - actor->contactSide) << 4;
             case 2:
-                if (f_UpdateInteriorEntranceDoorTransition(a) != 0) {
-                    a[5]++;
+                if (f_UpdateInteriorEntranceDoorTransition(actor) != 0) {
+                    actor->subState++;
                 }
                 break;
             case 3:
-                if (e[0x2A] != a[0x2A]) {
-                    a[5] = 0;
+                if (tomba->zone != actor->zone) {
+                    actor->subState = 0;
                 }
                 break;
             }
             break;
         case 1:
-            f_UpdateInteriorEntranceDoorTransition(a);
-            f_UpdateEntranceContactIndicator(a, 0x45);
+            f_UpdateInteriorEntranceDoorTransition(actor);
+            f_UpdateEntranceContactIndicator(actor, 0x45);
             break;
         case 2:
-            f_UpdateInteriorEntranceDoorTransition(a);
-            f_UpdateEntranceContactIndicator(a, 0x46);
+            f_UpdateInteriorEntranceDoorTransition(actor);
+            f_UpdateEntranceContactIndicator(actor, 0x46);
             if ((D_800BF814 & 0xFFFF0000) == 0x2010000) {
-                a[0x2A] = 0x26;
+                actor->zone = 0x26;
                 if (g_EventWinsWindmill == 0xFF) {
-                    a[0x5F] = 0;
+                    actor->contactSide = 0;
                 } else {
-                    a[0x5F] = 1;
+                    actor->contactSide = 1;
                 }
             } else {
-                a[0x2A] = 0x1F;
-                a[0x5F] = 0;
+                actor->zone = 0x1F;
+                actor->contactSide = 0;
             }
             break;
         case 3:
-            switch (a[5]) {
+            switch (actor->subState) {
             case 0:
                 if (D_800BF9DB & 1) {
-                    a[5] = 2;
+                    actor->subState = 2;
                 } else {
-                    a[5] = 1;
+                    actor->subState = 1;
                 }
                 break;
             case 1:
-                switch (a[6]) {
+                switch (actor->step) {
                 case 0:
-                    if (a[0x29] != 0) {
-                        a[6] = 1;
+                    if (actor->onGround != 0) {
+                        actor->step = 1;
                         f_ResetTombaControlState(g_Tomba);
                         f_QueueResourceMessage(0x6D, 0x41);
                         f_PlaySoundEffect(0x19, 0, 0xF);
                     }
                     break;
                 case 1:
-                    if (a[0x29] == 0 && (g_Tomba_facing & 1) == a[0x5F]) {
-                        a[6] = 0;
+                    if (actor->onGround == 0 && (g_Tomba_facing & 1) == actor->contactSide) {
+                        actor->step = 0;
                     }
                     break;
                 }
                 break;
             case 2:
-                f_HandleA00Warp0813Entrance(a);
+                f_HandleA00Warp0813Entrance(actor);
                 break;
             }
             break;
         case 4:
-            f_HandleTinyMousesHouseEntrance(a);
+            f_HandleTinyMousesHouseEntrance(actor);
             break;
         case 5:
             break;
         }
-        if (a[1] != 0) {
-            f_UpdateActorUnscaledModelTransforms(a);
+        if (actor->active != 0) {
+            f_UpdateActorUnscaledModelTransforms(actor);
         }
-        a[0x29] = 0;
-        a[0x2B] = 0;
+        actor->onGround = 0;
+        actor->hitAngle = 0;
         break;
     case 2:
         break;
     case 3:
-        f_DestroyActor(a);
+        f_DestroyActor(actor);
         break;
     }
 }
@@ -23519,75 +23520,75 @@ extern CurvePt D_8014AA38[];
 /* Lifecycle callback for one of two contact actors positioned on the curved support. It derives its placement
  * from the parent variant and endpoint bounds, follows the parent's sine curve, and runs common
  * contact/render updates. */
-void f_HandleCurvedSupportContactActor(u8 *a)
+void f_HandleCurvedSupportContactActor(Actor *actor)
 {
-    u8 *p = *(u8 **)(a + 0x10);
+    u8 *p = actor->linked;
     s16 num, den, h;
     s16 t;
 
-    switch (a[4]) {
+    switch (actor->state) {
     case 0:
-        if (f_InitializeSinglePartActorModel(a, 0xC, 0x16) != 0) {
+        if (f_InitializeSinglePartActorModel(actor, 0xC, 0x16) != 0) {
             break;
         }
-        a[4]++;
-        U16_AT(a, 0x2E) = D_8014AA38[p[3] * 2 + a[3]].x;
-        U16_AT(a, 0x32) = D_8014AA38[p[3] * 2 + a[3]].y;
-        U16_AT(a, 0x36) = D_8014AA38[p[3] * 2 + a[3]].z;
-        S16_AT(a, 0x54) = 0;
+        actor->state++;
+        actor->x = D_8014AA38[p[3] * 2 + actor->subtype].x;
+        actor->y = D_8014AA38[p[3] * 2 + actor->subtype].y;
+        actor->z = D_8014AA38[p[3] * 2 + actor->subtype].z;
+        actor->rotX = 0;
         if (p[3] == 0) {
-            S16_AT(a, 0x56) = 0;
+            actor->rotY = 0;
         } else {
-            S16_AT(a, 0x56) = 0x400;
+            actor->rotY = 0x400;
         }
-        S16_AT(a, 0x58) = 0;
+        actor->rotZ = 0;
         break;
     case 1:
         if (g_TombaZone < 0x17 || g_TombaZone == 0x22) {
             break;
         }
         if (p[3] == 0) {
-            if (a[3] == 0) {
+            if (actor->subtype == 0) {
                 den = U16_AT(p, 0x4E) - U16_AT(p, 0x80);
-                num = U16_AT(a, 0x2E) - U16_AT(p, 0x80);
+                num = actor->x - U16_AT(p, 0x80);
             } else {
                 den = U16_AT(p, 0x82) - U16_AT(p, 0x4E);
-                num = U16_AT(p, 0x82) - U16_AT(a, 0x2E);
+                num = U16_AT(p, 0x82) - actor->x;
             }
         } else {
-            if (a[3] == 0) {
+            if (actor->subtype == 0) {
                 den = U16_AT(p, 0x52) - U16_AT(p, 0x84);
-                num = U16_AT(a, 0x36) - U16_AT(p, 0x84);
+                num = actor->z - U16_AT(p, 0x84);
             } else {
                 den = U16_AT(p, 0x86) - U16_AT(p, 0x52);
-                num = U16_AT(p, 0x86) - U16_AT(a, 0x36);
+                num = U16_AT(p, 0x86) - actor->z;
             }
         }
         t = (num << 10) / den;
         h = U16_AT(p, 0x50) - U16_AT(p, 0x32);
-        U16_AT(a, 0x32) = U16_AT(p, 0x32) + ((h * rsin(t)) >> 12) - 0x60;
-        if (f_TestAndQueueActorForRender(a) != 0) {
-            f_UpdateActorUnscaledModelTransforms(a);
+        actor->y = U16_AT(p, 0x32) + ((h * rsin(t)) >> 12) - 0x60;
+        if (f_TestAndQueueActorForRender(actor) != 0) {
+            f_UpdateActorUnscaledModelTransforms(actor);
         }
         break;
     case 2:
         break;
     case 3:
-        f_DestroyActor(a);
+        f_DestroyActor(actor);
         break;
     }
 }
 
 /* Spawns one curved-support contact actor, links it to the parent, installs
  * f_HandleCurvedSupportContactActor, and records which of the two table-defined sides it occupies. */
-u8 *f_SpawnCurvedSupportContactActor(s32 a, u8 b) {
+u8 *f_SpawnCurvedSupportContactActor(Actor *actor, u8 b) {
     u8 *p = f_AllocateActorRecordByType(1, 4, 0);
 
     if (p == NULL) {
         return NULL;
     }
     VOIDP_AT(p, 0x1C) = f_HandleCurvedSupportContactActor;
-    S32_AT(p, 0x10) = a;
+    S32_AT(p, 0x10) = actor;
     p[0x2] = 13;
     p[0x3] = b;
     return p;
@@ -23656,7 +23657,7 @@ extern u8 g_ItemUseState;
  * spawning its rack visual. */
 void f_HandleDryingRackFishPlacement(AreaPartsOwner *a)
 {
-    u8 *g = g_Tomba;
+    Tomba *tomba = g_Tomba;
     u8 *s;
     u8 f;
     s32 k;
@@ -23671,9 +23672,9 @@ void f_HandleDryingRackFishPlacement(AreaPartsOwner *a)
         break;
     case 1:
         a->pad[7] = 2;
-        g[0x147] = f_TestWrappedAngleSide((s16)f_CalculateYawFromPositionToPoint(g + 0x2C, S16_AT(a, 0x2E), S16_AT(a, 0x36)), S16_AT(g, 0x140), 0);
-        f_ResetTombaControlState(g);
-        f_ApplyTombaFacingYaw(g);
+        tomba->facing = f_TestWrappedAngleSide((s16)f_CalculateYawFromPositionToPoint(POS(tomba), S16_AT(a, 0x2E), S16_AT(a, 0x36)), tomba->planeYaw, 0);
+        f_ResetTombaControlState(tomba);
+        f_ApplyTombaFacingYaw(tomba);
         break;
     case 2:
         if (g_ItemUseState != 0) {
@@ -23867,57 +23868,57 @@ s32 f_AnimateDryingRackContents(AreaPartsOwner *a, AreaPartsOwner *b)
 typedef struct { s16 x, y; } S16Pair;
 extern S16Pair D_8014AA58[];
 /* f_DeployDryingRackToConfiguredHeight, inlined */
-static inline void inl_8013A784(u8 *a) {
+static inline void inl_8013A784(Actor *actor) {
     s32 lim;
     s32 y;
 
-    if (a[3] == 0) {
-        lim = S16_AT(a, 0x68);
+    if (actor->subtype == 0) {
+        lim = actor->unk68;
         y = lim << 16;
     } else {
-        lim = S16_AT(a, 0x62);
+        lim = actor->unk62;
         y = lim << 16;
     }
     do {
-        S32_AT(a, 0x30) += S16_AT(a, 0x50) << 8;
-        f_UpdateActorUnscaledModelTransforms(a);
-        f_DeployDryingRackSegments(a);
-    } while (S16_AT(a, 0x32) < lim);
-    S32_AT(a, 0x30) = y;
+        POS_Y(actor) += actor->unk50 << 8;
+        f_UpdateActorUnscaledModelTransforms(actor);
+        f_DeployDryingRackSegments(actor);
+    } while (actor->y < lim);
+    POS_Y(actor) = y;
 }
 /* Initializes the drying-rack controller's coordinates and thirteen segment records, projects the persistent
  * rack state, and settles the rack geometry. */
-void f_InitializeDryingRackControllerState(u8 *a) {
+void f_InitializeDryingRackControllerState(Actor *actor) {
     s32 i;
     u8 *e;
 
-    S16_AT(a, 0x60) = -0x92E;
-    S16_AT(a, 0x62) = -0x550;
-    S16_AT(a, 0x64) = -0x46A;
-    S16_AT(a, 0x66) = 0x1E0;
-    S16_AT(a, 0x68) = -0x788;
-    S16_AT(a, 0x50) = 0x980;
-    S32_AT(a, 0x2C) = 0x24C30000;
-    S32_AT(a, 0x34) = 0x14F10000;
-    a[0x5E] = 0;
-    S16_AT(a, 0x54) = 0;
-    S16_AT(a, 0x56) = 0;
-    S16_AT(a, 0x58) = 0;
-    S32_AT(a, 0x30) = S16_AT(a, 0x60) << 16;
-    for (i = 0; i < a[8]; i++) {
-        S16_AT(PTR_AT(a, 0xC0 + i * 4), 6) = i - 1;
-        S16_AT(PTR_AT(a, 0xC0 + i * 4), 0) = 0;
-        S16_AT(PTR_AT(a, 0xC0 + i * 4), 2) = D_8014AA58[i].x;
-        S16_AT(PTR_AT(a, 0xC0 + i * 4), 4) = D_8014AA58[i].y;
-        S32_AT(PTR_AT(a, 0xC0 + i * 4), 8) = 0;
-        S32_AT(PTR_AT(a, 0xC0 + i * 4), 0xC) = 0;
-        S16_AT(PTR_AT(a, 0xC0 + i * 4), 0x14) = -1;
-        S16_AT(PTR_AT(a, 0xC0 + i * 4), 0x10) = -2;
-        S16_AT(PTR_AT(a, 0xC0 + i * 4), 0x16) = 0;
-        U8_AT(PTR_AT(a, 0xC0 + i * 4), 0x3E) = i;
-        U8_AT(PTR_AT(a, 0xC0 + i * 4), 0x3F) = 0;
+    actor->unk60 = -0x92E;
+    actor->unk62 = -0x550;
+    actor->unk64 = -0x46A;
+    actor->unk66 = 0x1E0;
+    actor->unk68 = -0x788;
+    actor->unk50 = 0x980;
+    POS_X(actor) = 0x24C30000;
+    POS_Z(actor) = 0x14F10000;
+    actor->behaviour = 0;
+    actor->rotX = 0;
+    actor->rotY = 0;
+    actor->rotZ = 0;
+    POS_Y(actor) = actor->unk60 << 16;
+    for (i = 0; i < actor->partFrame; i++) {
+        S16_AT(PTR_AT(actor, 0xC0 + i * 4), 6) = i - 1;
+        S16_AT(PTR_AT(actor, 0xC0 + i * 4), 0) = 0;
+        S16_AT(PTR_AT(actor, 0xC0 + i * 4), 2) = D_8014AA58[i].x;
+        S16_AT(PTR_AT(actor, 0xC0 + i * 4), 4) = D_8014AA58[i].y;
+        S32_AT(PTR_AT(actor, 0xC0 + i * 4), 8) = 0;
+        S32_AT(PTR_AT(actor, 0xC0 + i * 4), 0xC) = 0;
+        S16_AT(PTR_AT(actor, 0xC0 + i * 4), 0x14) = -1;
+        S16_AT(PTR_AT(actor, 0xC0 + i * 4), 0x10) = -2;
+        S16_AT(PTR_AT(actor, 0xC0 + i * 4), 0x16) = 0;
+        U8_AT(PTR_AT(actor, 0xC0 + i * 4), 0x3E) = i;
+        U8_AT(PTR_AT(actor, 0xC0 + i * 4), 0x3F) = 0;
     }
-    inl_8013A784(a);
+    inl_8013A784(actor);
 }
 
 extern AreaPartsOwner *D_800BF854;
@@ -24062,37 +24063,37 @@ void f_HandleDryingRackController(AreaPartsOwner *a)
 
 void f_HandleDryingRackController();
 /* Spawns the drying-rack controller, links it to the grab handle, and installs f_HandleDryingRackController. */
-u8 *f_SpawnDryingRackController(s32 a) {
+u8 *f_SpawnDryingRackController(Actor *actor) {
     u8 *p = f_AllocateActorRecordByType(3, 4, 0);
 
     if (p == NULL) {
         return NULL;
     }
     VOIDP_AT(p, 0x1C) = f_HandleDryingRackController;
-    S32_AT(p, 0x10) = a;
+    S32_AT(p, 0x10) = actor;
     p[0x2] = 16;
     return p;
 }
 
 /* Advances the drying rack one update at a time, articulating its segments until the variant-selected target
  * height is reached, then snaps to the exact fixed-point target. */
-void f_DeployDryingRackToConfiguredHeight(u8 *a) {
+void f_DeployDryingRackToConfiguredHeight(Actor *actor) {
     s32 lim;
     s32 y;
 
-    if (a[3] == 0) {
-        lim = S16_AT(a, 0x68);
+    if (actor->subtype == 0) {
+        lim = actor->unk68;
         y = lim << 16;
     } else {
-        lim = S16_AT(a, 0x62);
+        lim = actor->unk62;
         y = lim << 16;
     }
     do {
-        S32_AT(a, 0x30) += S16_AT(a, 0x50) << 8;
-        f_UpdateActorUnscaledModelTransforms(a);
-        f_DeployDryingRackSegments(a);
-    } while (S16_AT(a, 0x32) < lim);
-    S32_AT(a, 0x30) = y;
+        POS_Y(actor) += actor->unk50 << 8;
+        f_UpdateActorUnscaledModelTransforms(actor);
+        f_DeployDryingRackSegments(actor);
+    } while (actor->y < lim);
+    POS_Y(actor) = y;
 }
 
 /* Standalone drying-rack setup path. It allocates thirteen segment records, projects Cog and fish state, and
@@ -24128,108 +24129,108 @@ extern s16 D_8014AA90[];
 /* Lifecycle callback for later curved-support variants. It allocates a two-segment model; variant 0 reacts to
  * Tomba and spawns Lost and Found fish, while variants 1/2 reuse rope-swing interaction and variant 2 has
  * fixed table placement. */
-void f_HandleCurvedSupportSceneryActor(u8 *a) {
+void f_HandleCurvedSupportSceneryActor(Actor *actor) {
     s32 i;
     s16 *p;
     u8 *q;
-    u8 *g;
+    Tomba *tomba;
     s32 s, x, y, r, v;
 
-    switch (a[4]) {
+    switch (actor->state) {
     case 0:
         if (g_FreeModelPartCount < 2) {
-            a[4] = 3;
+            actor->state = 3;
             break;
         }
-        a[8] = 2;
-        a[9] = 2;
-        S16_AT(a, 0x80) = 0x1E;
-        S16_AT(a, 0x82) = 0x3C;
-        S16_AT(a, 0x84) = 0x32;
-        S16_AT(a, 0x86) = 0x64;
-        a[4] = 1;
-        a[0] = 1;
-        a[0x29] = 0;
-        a[0xD] = 0;
-        a[0xB] = 0;
-        p = D_8014AAB0[a[3]];
-        for (i = 0; i < a[8]; i++) {
+        actor->partFrame = 2;
+        actor->partCount = 2;
+        actor->radius = 0x1E;
+        actor->width = 0x3C;
+        actor->heightOffset = 0x32;
+        actor->height = 0x64;
+        actor->state = 1;
+        actor->flags = 1;
+        actor->onGround = 0;
+        actor->renderMode = 0;
+        actor->renderKind = 0;
+        p = D_8014AAB0[actor->subtype];
+        for (i = 0; i < actor->partFrame; i++) {
             q = f_AllocateActorModelPart();
-            PT_e2d4(a, i) = q;
+            PT_e2d4((u8 *)actor, i) = q;
             S16_AT(q, 6) = i - 1;
-            S16_AT(PT_e2d4(a, i), 0) = *p++;
-            S16_AT(PT_e2d4(a, i), 2) = *p++;
-            S16_AT(PT_e2d4(a, i), 4) = *p++;
-            S32_AT(PT_e2d4(a, i), 8) = 0;
-            S32_AT(PT_e2d4(a, i), 0xC) = 0;
-            f_SetActorPartModel(PT_e2d4(a, i), 0xC, *p++);
+            S16_AT(PT_e2d4((u8 *)actor, i), 0) = *p++;
+            S16_AT(PT_e2d4((u8 *)actor, i), 2) = *p++;
+            S16_AT(PT_e2d4((u8 *)actor, i), 4) = *p++;
+            S32_AT(PT_e2d4((u8 *)actor, i), 8) = 0;
+            S32_AT(PT_e2d4((u8 *)actor, i), 0xC) = 0;
+            f_SetActorPartModel(PT_e2d4((u8 *)actor, i), 0xC, *p++);
         }
-        switch (a[3]) {
+        switch (actor->subtype) {
         case 0:
             if (g_EventLostAndFound != 0) {
-                f_SpawnSmallFishActor(a, 5, 2);
-                f_SpawnSmallFishActor(a, 5, 3);
+                f_SpawnSmallFishActor(actor, 5, 2);
+                f_SpawnSmallFishActor(actor, 5, 3);
             }
             break;
         case 2:
-            S16_AT(a, 0x2E) = 0x4E74;
-            S16_AT(a, 0x32) = -0xE90;
-            S16_AT(a, 0x36) = 0x2284;
-            S16_AT(a, 0x54) = 0;
-            S16_AT(a, 0x56) = 0xC00;
-            S16_AT(a, 0x58) = 0;
-            S16_AT(a, 0x4A) = 0;
-            S16_AT(a, 0x60) = U16_AT(a, 0x32);
+            actor->x = 0x4E74;
+            actor->y = -0xE90;
+            actor->z = 0x2284;
+            actor->rotX = 0;
+            actor->rotY = 0xC00;
+            actor->rotZ = 0;
+            actor->velY = 0;
+            actor->unk60 = actor->y;
             break;
         }
         break;
     case 1:
-        if ((u8)(g_TombaZone - 0x17) < 9 && f_TestAndQueueActorForRender(a) != 0) {
-            switch (a[3]) {
+        if ((u8)(g_TombaZone - 0x17) < 9 && f_TestAndQueueActorForRender(actor) != 0) {
+            switch (actor->subtype) {
             case 0:
-                g = g_Tomba;
-                if (a[0x29] != 0) {
-                    if (g[0x147] & 1) {
-                        s = -S16_AT(g, 0x58);
+                tomba = g_Tomba;
+                if (actor->onGround != 0) {
+                    if (tomba->facing & 1) {
+                        s = -tomba->rotZ;
                     } else {
-                        s = S16_AT(g, 0x58);
+                        s = tomba->rotZ;
                     }
                     x = -rsin(s) >> 9;
                     y = rcos(s) >> 9;
                     r = ratan2(y, 0x6E);
                     v = ratan2(x, 0x6E);
-                    S16_AT(*(u8 **)(a + 0xC4), 0) = D_8014AA90[4] + x;
-                    S16_AT(*(u8 **)(a + 0xC4), 2) = D_8014AA90[5] + y;
-                    S16_AT(*(u8 **)(a + 0xC4), 8) = r;
-                    S16_AT(*(u8 **)(a + 0xC4), 0xA) = -v;
+                    S16_AT(actor->parts[1], 0) = D_8014AA90[4] + x;
+                    S16_AT(actor->parts[1], 2) = D_8014AA90[5] + y;
+                    S16_AT(actor->parts[1], 8) = r;
+                    S16_AT(actor->parts[1], 0xA) = -v;
                 }
                 break;
             case 1:
             case 2:
-                f_UpdateRopeSwingInteraction(a);
+                f_UpdateRopeSwingInteraction(actor);
                 break;
             }
-            f_UpdateActorUnscaledModelTransforms(a);
+            f_UpdateActorUnscaledModelTransforms(actor);
         }
         break;
     case 2:
         break;
     case 3:
-        f_DestroyActor(a);
+        f_DestroyActor(actor);
         break;
     }
 }
 
 /* Spawns the combined scenery child for a later curved-support variant, links it to the parent, and installs
  * f_HandleCurvedSupportSceneryActor. */
-u8 *f_SpawnCurvedSupportSceneryActor(s32 a, u8 b) {
+u8 *f_SpawnCurvedSupportSceneryActor(Actor *actor, u8 b) {
     u8 *p = f_AllocateActorRecordByType(2, 4, 0);
 
     if (p == NULL) {
         return NULL;
     }
     VOIDP_AT(p, 0x1C) = f_HandleCurvedSupportSceneryActor;
-    S32_AT(p, 0x10) = a;
+    S32_AT(p, 0x10) = actor;
     p[0x2] = 17;
     p[0x3] = b;
     return p;
@@ -24237,77 +24238,77 @@ u8 *f_SpawnCurvedSupportSceneryActor(s32 a, u8 b) {
 
 /* Starts a contact-particle emitter when the curved-support scenery receives contact, tracks the emitter
  * through its active phases, and permits a new emitter after Tomba's Z position changes. */
-void f_UpdateCurvedSupportContactParticles(u8 *a)
+void f_UpdateCurvedSupportContactParticles(Actor *actor)
 {
-    switch (a[5]) {
+    switch (actor->subState) {
     case 0:
-        if (a[0x29] != 0) {
-            g_ScratchVectorA[0] = U16_AT(a, 0x2E);
-            g_ScratchVectorA[1] = U16_AT(a, 0x32);
-            g_ScratchVectorA[2] = U16_AT(a, 0x36);
-            if (f_SpawnContactParticleEmitter(a, S16_AT(a, 0x40), g_ScratchVectorA) != 0) {
-                a[0x5E] = 1;
-                a[5] = 1;
+        if (actor->onGround != 0) {
+            g_ScratchVectorA[0] = actor->x;
+            g_ScratchVectorA[1] = actor->y;
+            g_ScratchVectorA[2] = actor->z;
+            if (f_SpawnContactParticleEmitter(actor, actor->timer, g_ScratchVectorA) != 0) {
+                actor->behaviour = 1;
+                actor->subState = 1;
             }
         }
         break;
     case 1:
-        if (a[0x5E] == 0) {
-            S16_AT(a, 0x60) = g_TombaY;
-            S16_AT(a, 0x40) = 0;
-            a[5]++;
+        if (actor->behaviour == 0) {
+            actor->unk60 = g_TombaY;
+            actor->timer = 0;
+            actor->subState++;
         }
         break;
     case 2:
-        if (S16_AT(a, 0x40) < 0x2F) {
-            S16_AT(a, 0x40) = U16_AT(a, 0x40) + 1;
+        if (actor->timer < 0x2F) {
+            actor->timer = actor->timer + 1;
         }
-        if (S16_AT(a, 0x60) != g_TombaY) {
-            a[5] = 0;
+        if (actor->unk60 != g_TombaY) {
+            actor->subState = 0;
         }
-        S16_AT(a, 0x60) = g_TombaY;
+        actor->unk60 = g_TombaY;
         break;
     }
 }
 
 /* Lifecycle callback for the curved-support contact emitter. It initializes collision bounds and timers,
  * emits contact particles while active, handles forced-contact state, and clears hit flags. */
-void f_HandleCurvedSupportContactEmitterActor(void *arg0) {
+void f_HandleCurvedSupportContactEmitterActor(Actor *actor) {
     u8 temp_v1;
 
-    temp_v1 = U8_AT(arg0, 4);
+    temp_v1 = actor->state;
     switch (temp_v1) {                              /* irregular */
     case 0:
-        S16_AT(arg0, 0x80) = 0x50;
-        S16_AT(arg0, 0x82) = 0xA0;
-        S16_AT(arg0, 0x84) = 0xC8;
-        S16_AT(arg0, 0x86) = 0x190;
-        U8_AT(arg0, 4) = 1U;
-        S8_AT(arg0, 0) = 1;
-        S8_AT(arg0, 0xB) = 0;
-        S8_AT(arg0, 0x2B) = 0;
-        S8_AT(arg0, 0x29) = 0;
-        U8_AT(arg0, 0x5E) = 0U;
-        S16_AT(arg0, 0x40) = 0x1E;
+        actor->radius = 0x50;
+        actor->width = 0xA0;
+        actor->heightOffset = 0xC8;
+        actor->height = 0x190;
+        actor->state = 1U;
+        actor->flags = 1;
+        actor->renderKind = 0;
+        actor->hitAngle = 0;
+        actor->onGround = 0;
+        actor->behaviour = 0U;
+        actor->timer = 0x1E;
         return;
     case 1:
-        if (f_TestAndQueueActorForRender(arg0) != 0) {
-            f_UpdateCurvedSupportContactParticles(arg0);
+        if (f_TestAndQueueActorForRender(actor) != 0) {
+            f_UpdateCurvedSupportContactParticles(actor);
         }
-        S8_AT(arg0, 0x29) = 0;
-        S8_AT(arg0, 0x2B) = 0;
+        actor->onGround = 0;
+        actor->hitAngle = 0;
         return;
     case 2:
-        if (U8_AT(arg0, 5) == 0) {
-            U8_AT(arg0, 4) = 1U;
-            S8_AT(arg0, 0) = 1;
-            S8_AT(arg0, 0x29) = 1;
-            U8_AT(arg0, 5) = (u8) U8_AT(arg0, 0x5E);
+        if (actor->subState == 0) {
+            actor->state = 1U;
+            actor->flags = 1;
+            actor->onGround = 1;
+            actor->subState = (u8) actor->behaviour;
         }
-        f_UpdateCurvedSupportContactParticles(arg0);
+        f_UpdateCurvedSupportContactParticles(actor);
         return;
     case 3:
-        f_DestroyActor(arg0);
+        f_DestroyActor(actor);
         return;
     }
 }
@@ -24358,81 +24359,81 @@ void D_8004C930();
 /* Runs a Magic Flower watering and bloom sequence. It records the flower bit in g_MagicFlowersWatered, shows
  * message 0x5B, changes the three-part model, spawns water/bloom effects, and handles the later contact
  * animation. */
-void f_UpdateMagicFlowerWateringSequence(u8 *a, s32 b) {
+void f_UpdateMagicFlowerWateringSequence(Actor *actor, s32 b) {
     u16 v;
-    u8 *p;
+    Actor *p;
 
-    switch (a[5]) {
+    switch (actor->subState) {
     case 0:
-        if (a[0x29] == 1) {
-            a[5]++;
-            f_SetMagicFlowerModelState(a, 0, b);
-            f_StartActorSkeletalAnimation(a, D_8001B7B0, 0);
-            g_GameState.pad1[0x1A2] |= 1 << a[3];
+        if (actor->onGround == 1) {
+            actor->subState++;
+            f_SetMagicFlowerModelState(actor, 0, b);
+            f_StartActorSkeletalAnimation(actor, D_8001B7B0, 0);
+            g_GameState.pad1[0x1A2] |= 1 << actor->subtype;
             f_QueueResourceMessage(0x5B, 0x41);
         }
         break;
     case 1:
-        if (a[0x29] == 2) {
-            S16_AT(a, 0x50) = 0;
-            a[5]++;
-            f_SpawnTransientEffectAtFixedPosition(8, a + 0x2C, -0x20);
+        if (actor->onGround == 2) {
+            actor->unk50 = 0;
+            actor->subState++;
+            f_SpawnTransientEffectAtFixedPosition(8, POS(actor), -0x20);
         }
         break;
     case 2:
-        v = (S16_AT(a, 0x50) + 0x100) & 0xFFF;
-        S16_AT(a, 0x50) = v;
+        v = (actor->unk50 + 0x100) & 0xFFF;
+        actor->unk50 = v;
         if (v == 0) {
-            S16_AT(a, 0xBA) = 0x1000;
-            a[5]++;
+            actor->scaleY = 0x1000;
+            actor->subState++;
             break;
         }
         if (v == 0xC00) {
-            p = f_AllocateActor(a, 0, 5, 4);
+            p = f_AllocateActor(actor, 0, 5, 4);
             if (p != NULL) {
-                VOIDP_AT(p, 0x1C) = D_8004C930;
-                S16_AT(p, 0x2E) = S16_AT(a, 0x2E);
-                S16_AT(p, 0x32) = S16_AT(a, 0x32) - 0x78;
-                S16_AT(p, 0x36) = S16_AT(a, 0x36);
-                p[3] = 0xC;
+                p->callback = D_8004C930;
+                p->x = actor->x;
+                p->y = actor->y - 0x78;
+                p->z = actor->z;
+                p->subtype = 0xC;
             }
-            PTR_AT(a, 0x10) = p;
+            AS_PTR(actor->linked) = p;
         }
-        S16_AT(a, 0xBA) += (rsin(S16_AT(a, 0x50)) << 8) >> 12;
+        actor->scaleY += (rsin(actor->unk50) << 8) >> 12;
         break;
     case 3:
-        if (PTR_AT(a, 0x10)[4] == 3) {
+        if (actor->linked->state == 3) {
             g_ScriptedInteractionMode = 0;
-            a[5]++;
+            actor->subState++;
         }
         break;
     case 4:
-        if (a[0x29] == 1) {
-            S16_AT(a, 0x52) = 0;
-            S16_AT(a, 0x44) = 0x200;
-            a[5]++;
+        if (actor->onGround == 1) {
+            actor->unk52 = 0;
+            actor->speed = 0x200;
+            actor->subState++;
         }
         break;
     case 5:
-        S16_AT(a, 0x52) = (S16_AT(a, 0x52) + 0x200) & 0xFFF;
-        S16_AT(a, 0x58) = (rsin(S16_AT(a, 0x52)) * S16_AT(a, 0x44)) >> 12;
-        if (S16_AT(a, 0x52) == 0) {
-            a[5]++;
-            S16_AT(a, 0x44) -= 0x80;
-            f_SpawnTransientEffectAtFixedPosition(8, a + 0x2C, -0x20);
+        actor->unk52 = (actor->unk52 + 0x200) & 0xFFF;
+        actor->rotZ = (rsin(actor->unk52) * actor->speed) >> 12;
+        if (actor->unk52 == 0) {
+            actor->subState++;
+            actor->speed -= 0x80;
+            f_SpawnTransientEffectAtFixedPosition(8, POS(actor), -0x20);
         }
         break;
     case 6:
-        S16_AT(a, 0x52) = (S16_AT(a, 0x52) + 0x200) & 0xFFF;
-        S16_AT(a, 0x58) = (rsin(S16_AT(a, 0x52)) * S16_AT(a, 0x44)) >> 12;
-        if (S16_AT(a, 0x52) == 0) {
-            a[5]++;
+        actor->unk52 = (actor->unk52 + 0x200) & 0xFFF;
+        actor->rotZ = (rsin(actor->unk52) * actor->speed) >> 12;
+        if (actor->unk52 == 0) {
+            actor->subState++;
         }
         break;
     case 7:
-        if (a[0x29] == 2) {
+        if (actor->onGround == 2) {
             g_ScriptedInteractionMode = 0;
-            a[5] = 4;
+            actor->subState = 4;
         }
         break;
     }
@@ -24584,12 +24585,12 @@ s32 f_InitializeEvilPigDoorActor(DoorActor *a, s16 *d) {
 /* Matches an Evil Pig door against the current travel list, suppresses destroyed doors, initializes its
  * model, and selects open, closed, or entering state from current area and the persistent opened-door
  * bitfield. */
-void f_InitializeEvilPigDoorFromTravelState(u8 *a, s32 b) {
+void f_InitializeEvilPigDoorFromTravelState(Actor *actor, s32 b) {
     s32 i;
     s32 found;
 
     for (i = 0; i < g_GameState.pad1[0x12]; i++) {
-        if ((g_GameState.pad1[0x13 + i] & 0x7F) == S16_AT(a, 0x7E)) {
+        if ((g_GameState.pad1[0x13 + i] & 0x7F) == actor->unk7E) {
             found = 1;
             goto done;
         }
@@ -24599,30 +24600,30 @@ done:
     if (found == 0) {
         goto dead;
     }
-    if ((g_GameState.pad1[0x1A8] >> a[3]) & 1) {
-        a[4] = 3;
+    if ((g_GameState.pad1[0x1A8] >> actor->subtype) & 1) {
+        actor->state = 3;
         return;
     }
-    if (f_InitializeEvilPigDoorActor(a, b) != 0) {
+    if (f_InitializeEvilPigDoorActor(actor, b) != 0) {
     dead:
-        a[4] = 3;
+        actor->state = 3;
         return;
     }
-    if (g_GameState.pad1[0] == S16_AT(a, 0x7A)) {
-        S16_AT(PTR_AT(a, 0xC4), 0xA) = 0x800;
-        S16_AT(PTR_AT(a, 0xC8), 0xA) = 0x800;
-        a[4] = 1;
-        a[5] = 0;
-        a[0x5E] = 2;
-    } else if ((g_GameState.pad1[0x1A6] >> a[3]) & 1) {
-        S16_AT(PTR_AT(a, 0xC4), 0xA) = 0x800;
-        S16_AT(PTR_AT(a, 0xC8), 0xA) = 0x800;
-        a[0] = 1;
-        a[4] = 1;
-        a[5] = 0;
-        a[0x5E] = 1;
+    if (g_GameState.pad1[0] == S16_AT(actor, 0x7A)) {
+        S16_AT(actor->parts[1], 0xA) = 0x800;
+        S16_AT(actor->parts[2], 0xA) = 0x800;
+        actor->state = 1;
+        actor->subState = 0;
+        actor->behaviour = 2;
+    } else if ((g_GameState.pad1[0x1A6] >> actor->subtype) & 1) {
+        S16_AT(actor->parts[1], 0xA) = 0x800;
+        S16_AT(actor->parts[2], 0xA) = 0x800;
+        actor->flags = 1;
+        actor->state = 1;
+        actor->subState = 0;
+        actor->behaviour = 1;
     } else {
-        a[5]++;
+        actor->subState++;
     }
 }
 
@@ -24630,7 +24631,7 @@ extern u16 D_1F8000D6;
 /* Runs the Evil Pig door opening transition: locks scene control, faces the door toward Tomba, rotates its
  * two leaves apart, waits, sets the persistent opened bit, and restores scene control. */
 void f_OpenEvilPigDoor(u8 *a) {
-    u8 *t;
+    Tomba *tomba;
 
     switch (a[5]) {
     case 0:
@@ -24643,9 +24644,9 @@ void f_OpenEvilPigDoor(u8 *a) {
         break;
     case 1:
         if ((D_800E806E & 3) == 3) {
-            t = g_Tomba;
+            tomba = g_Tomba;
             a[5]++;
-            a[0x46] = f_TestWrappedAngleSide((s16)ratan2(-(s16)(U16_AT(a, 0x36) - U16_AT(t, 0x36)), (s16)(U16_AT(a, 0x2E) - U16_AT(t, 0x2E))), S16_AT(a, 0x60), 0);
+            a[0x46] = f_TestWrappedAngleSide((s16)ratan2(-(s16)(U16_AT(a, 0x36) - tomba->z), (s16)(U16_AT(a, 0x2E) - tomba->x)), S16_AT(a, 0x60), 0);
             f_PlaySoundEffect(0x17, -0x12, 0x1E);
         }
         break;
@@ -24684,51 +24685,51 @@ void f_OpenEvilPigDoor(u8 *a) {
 
 /* Moves and fades Tomba into an open Evil Pig door after contact, then starts the door's table-selected warp
  * destination. */
-void f_EnterEvilPigDoor(u8 *a) {
-    u8 *t = g_Tomba;
+void f_EnterEvilPigDoor(Actor *actor) {
+    Tomba *tomba = g_Tomba;
     u8 v;
 
-    switch (a[5]) {
+    switch (actor->subState) {
     case 0:
-        if (a[0x29] != 0) {
-            a[5] = 1;
-            v = f_TestWrappedAngleSide((s16)ratan2(-(s16)(U16_AT(a, 0x36) - U16_AT(t, 0x36)), (s16)(U16_AT(a, 0x2E) - U16_AT(t, 0x2E))), S16_AT(a, 0x60), 0);
-            a[0x46] = v;
+        if (actor->onGround != 0) {
+            actor->subState = 1;
+            v = f_TestWrappedAngleSide((s16)ratan2(-(s16)(AS_U16(actor->z) - AS_U16(tomba->z)), (s16)(AS_U16(actor->x) - AS_U16(tomba->x))), actor->unk60, 0);
+            actor->animation = v;
             if (v == 0) {
-                S16_AT(a, 0x44) = 0x800;
+                S16_AT(actor, 0x44) = 0x800;
             } else {
-                S16_AT(a, 0x44) = -0x800;
+                S16_AT(actor, 0x44) = -0x800;
             }
         }
         break;
     case 1:
-        if (S16_AT(t, 0x32) > S16_AT(a, 0x32)) {
-            S16_AT(t, 0x32) = U16_AT(t, 0x32) - 20;
-            if (S16_AT(t, 0x32) < S16_AT(a, 0x32)) {
-                S16_AT(t, 0x32) = U16_AT(a, 0x32);
+        if (tomba->y > actor->y) {
+            tomba->y = AS_U16(tomba->y) - 20;
+            if (tomba->y < actor->y) {
+                tomba->y = AS_U16(actor->y);
             }
-        } else if (S16_AT(t, 0x32) < S16_AT(a, 0x32)) {
-            S16_AT(t, 0x32) = U16_AT(t, 0x32) + 20;
-            if (S16_AT(t, 0x32) > S16_AT(a, 0x32)) {
-                S16_AT(t, 0x32) = U16_AT(a, 0x32);
+        } else if (tomba->y < actor->y) {
+            tomba->y = AS_U16(tomba->y) + 20;
+            if (tomba->y > actor->y) {
+                tomba->y = AS_U16(actor->y);
             }
         }
-        S32_AT(t, 0x2C) += S16_AT(a, 0x44) * S16_AT(t, 0x48);
-        S32_AT(t, 0x34) += S16_AT(a, 0x44) * S16_AT(t, 0x4C);
-        f_ResolveActorAreaPlanePosition(t);
-        f_ResolveActorTerrainSurfaceOrientation(t);
-        S16_AT(t, 0xB8) -= 0x80;
-        S16_AT(t, 0xBA) -= 0x80;
-        S16_AT(t, 0xBC) -= 0x80;
-        if (U16_AT(t, 0xB8) < 0x101) {
-            a[5]++;
+        POS_X(tomba) += S16_AT(actor, 0x44) * tomba->velX;
+        POS_Z(tomba) += S16_AT(actor, 0x44) * tomba->velZ;
+        f_ResolveActorAreaPlanePosition(tomba);
+        f_ResolveActorTerrainSurfaceOrientation(tomba);
+        tomba->scaleX -= 0x80;
+        tomba->scaleY -= 0x80;
+        tomba->scaleZ -= 0x80;
+        if (AS_U16(tomba->scaleX) < 0x101) {
+            actor->subState++;
         }
         break;
     case 2:
-        a[5] = 3;
+        actor->subState = 3;
         g_GameplayPhase = 7;
         g_SceneState_u8Array[0x31] = 1;
-        S16_AT(g_SceneState_u8Array, 0x32) = a[0xBF] << 4;
+        S16_AT(g_SceneState_u8Array, 0x32) = actor->unkBF << 4;
         break;
     }
 }
@@ -24857,59 +24858,59 @@ void f_UpdateEvilPigDoorAnimatedTexture(s32 arg0) {
 
 /* Full Evil Pig Door lifecycle callback. It initializes the door from persistent travel state, updates its
  * animated texture, and routes open, enter, and destruction behavior. */
-void f_HandleEvilPigDoorActor(u8 *a)
+void f_HandleEvilPigDoorActor(Actor *actor)
 {
-    switch (a[4]) {
+    switch (actor->state) {
     case 0:
-        switch (a[5]) {
+        switch (actor->subState) {
         case 0:
             f_UpdateEvilPigDoorAnimatedTexture(0);
-            a[0xBF] = 0xE0;
-            *(s16 *)(a + 0x7E) = 0x1B;
-            *(s16 *)(a + 0x7C) = 0x400;
-            *(s16 *)(a + 0x7A) = 0xB;
-            *(s16 *)(a + 0x78) = 0x30;
-            a[5]++;
+            actor->unkBF = 0xE0;
+            actor->unk7E = 0x1B;
+            actor->unk7C = 0x400;
+            S16_AT(actor, 0x7A) = 0xB;
+            S16_AT(actor, 0x78) = 0x30;
+            actor->subState++;
         case 1:
-            f_InitializeEvilPigDoorFromTravelState(a, D_8014ABE8);
+            f_InitializeEvilPigDoorFromTravelState(actor, D_8014ABE8);
             break;
         case 2:
-            if (f_ApproximateVectorLength3D(g_TombaX - *(s16 *)(a + 0x2E), g_TombaY - *(s16 *)(a + 0x32), g_TombaZ - *(s16 *)(a + 0x36)) <= 1000
+            if (f_ApproximateVectorLength3D(g_TombaX - actor->x, g_TombaY - actor->y, g_TombaZ - actor->z) <= 1000
                 && D_1F80027A == 0 && g_Tomba_u8 != 6 && D_800BF80D == 0) {
-                a[4] = 1;
-                a[5] = 0;
-                a[0x5E] = 0;
+                actor->state = 1;
+                actor->subState = 0;
+                actor->behaviour = 0;
             }
             break;
         }
         break;
     case 1:
-        if (f_TestAndQueueActorForRender(a) != 0) {
+        if (f_TestAndQueueActorForRender(actor) != 0) {
             f_UpdateEvilPigDoorAnimatedTexture(1);
-            f_UpdateActorScaledModelTransforms(a);
+            f_UpdateActorScaledModelTransforms(actor);
         }
-        switch (a[0x5E]) {
+        switch (actor->behaviour) {
         case 0:
-            f_OpenEvilPigDoor(a);
-            a[0x29] = 0;
+            f_OpenEvilPigDoor(actor);
+            actor->onGround = 0;
             break;
         case 1:
-            f_EnterEvilPigDoor(a);
-            a[0x29] = 0;
+            f_EnterEvilPigDoor(actor);
+            actor->onGround = 0;
             break;
         case 2:
-            f_DestroyEvilPigDoor(a, D_8014AC08);
-            a[0x29] = 0;
+            f_DestroyEvilPigDoor(actor, D_8014AC08);
+            actor->onGround = 0;
             break;
         default:
-            a[0x29] = 0;
+            actor->onGround = 0;
             break;
         }
         break;
     case 2:
         break;
     case 3:
-        f_DestroyActor(a);
+        f_DestroyActor(actor);
         break;
     }
 }
@@ -24919,34 +24920,34 @@ extern u8 D_8014AF20[];
 /* Update callback for local effect type 0x100. Six Kainen-house placement records spawn this progress-gated
  * model effect; it selects the pre- or post-progress animation data and retires after Kainen-house progress
  * 0x1B. */
-void f_UpdateKainenHouseProgressEffectActor(u8 *a)
+void f_UpdateKainenHouseProgressEffectActor(Actor *actor)
 {
     u8 *p;
     s32 t;
     u8 k;
     s32 c;
 
-    switch (a[4]) {
+    switch (actor->state) {
     case 0:
         if (D_800BF9E0 < 0x1C) {
-            U16_AT(a, 4) = 1;
+            U16_AT(actor, 0x4) = 1;
         } else {
-            a[4] = 3;
+            actor->state = 3;
             break;
         }
     case 1:
         if (g_SeesawMovementAxis == 1) {
             break;
         }
-        p = PTR_AT(a, 0x38);
-        PTR_AT(a, 0x34) = p;
+        p = actor->sequence;
+        AS_PTR(actor->zFrac) = p;
         if (p == NULL) {
-            PTR_AT(a, 0x34) = D_8014AC18;
-            k = a[3];
+            AS_PTR(actor->zFrac) = D_8014AC18;
+            k = actor->subtype;
             c = 0x80;
 if (k == c) {
-                PTR_AT(a, 0x34) = NULL;
-                a[4] = 3;
+                AS_PTR(actor->zFrac) = NULL;
+                actor->state = 3;
                 break;
             }
             if (k < 2) {
@@ -24955,21 +24956,21 @@ if (k == c) {
                 t = D_800BF9E0 < 0x10;
             }
             if (t == 0) {
-                PTR_AT(a, 0x34) = D_8014AF20;
-                a[3] = c;
+                AS_PTR(actor->zFrac) = D_8014AF20;
+                actor->subtype = c;
             }
         }
         if (g_Tomba_zone < 0xC) {
-            if (f_TestEffectVisibility(a) == 0) {
-                f_ResolveEffectEightByteStreamPayload(a);
+            if (f_TestEffectVisibility(actor) == 0) {
+                f_ResolveEffectEightByteStreamPayload(actor);
             }
         } else {
-            a[4] = 3;
+            actor->state = 3;
         }
         break;
     case 2:
     case 3:
-        f_DestroyActor(a);
+        f_DestroyActor(actor);
         break;
     }
 }
@@ -24977,78 +24978,78 @@ if (k == c) {
 typedef struct { s16 x, y, z, w; } Particle8;
 /* Update callback for local effect type 0x101, spawned by the Kainen-house scene controller. It initializes
  * one or seven particles according to quest progress and advances their randomized falling drift. */
-void f_UpdateKainenHouseFallingParticleActor(u8 *a)
+void f_UpdateKainenHouseFallingParticleActor(Actor *actor)
 {
     s32 n;
     s32 i;
     Particle8 *p;
-    u8 *g;
+    Tomba *tomba;
 
-    switch (a[4]) {
+    switch (actor->state) {
     case 0:
         if (D_800BF9E0 >= 0x1C) {
-            a[4] = 3;
+            actor->state = 3;
             break;
         }
         if (D_800BF9E0 < 6) {
-            S16_AT(a, 0x4E) = 7;
+            actor->unk4E = 7;
             n = 7;
         } else {
-            S16_AT(a, 0x4E) = 1;
+            actor->unk4E = 1;
             n = 1;
         }
-        p = (Particle8 *)(a + 0x50);
+        p = (Particle8 *)((u8 *)&actor->unk50);
         while (n > 0) {
-            p->x = S16_AT(a, 0x2C) + f_RandomIntegerInRange(0, 0x80);
-            p->y = S16_AT(a, 0x2E) + f_RandomIntegerInRange(-0x80, 0);
+            p->x = actor->xFrac + f_RandomIntegerInRange(0, 0x80);
+            p->y = actor->x + f_RandomIntegerInRange(-0x80, 0);
             n--;
 
-            p->z = S16_AT(a, 0x30) + f_RandomIntegerInRange(0, 0x20);
+            p->z = actor->yFrac + f_RandomIntegerInRange(0, 0x20);
 
             p->w = f_RandomIntegerInRange(0xE0, 0x120);
             p++;
 
         }
-        a[4] = 1;
+        actor->state = 1;
     case 1:
-        g = g_Tomba;
-        if (g[0x16B] == 1) {
+        tomba = g_Tomba;
+        if (tomba->forcedOrientation == 1) {
             break;
         }
-        if (g[0x2A] >= 0xC || (S32_AT(a, 0x34) = S32_AT(a, 0x38)) == 0) {
-            a[4] = 3;
+        if (tomba->zone >= 0xC || (POS_Z(actor) = AS_S32(actor->sequence)) == 0) {
+            actor->state = 3;
             break;
         }
-        p = (Particle8 *)(a + 0x50);
+        p = (Particle8 *)((u8 *)&actor->unk50);
         if (D_800BF9E0 < 6) {
-            for (i = 0; i < S16_AT(a, 0x4E); i++) {
+            for (i = 0; i < actor->unk4E; i++) {
                 p->x += -1 + ((rand() >> 7) & 3);
                 p->y = (s16)(p->y - 0xE) - ((rand() >> 8) & 0xF);
                 p->z += -2 + ((rand() >> 7) & 3);
                 p++;
             }
         } else {
-            for (i = 0; i < S16_AT(a, 0x4E); i++) {
+            for (i = 0; i < actor->unk4E; i++) {
                 p->x += -3 + ((rand() >> 7) & 7);
                 p->y = (s16)(p->y - 0xE) - ((rand() >> 8) & 0xF);
                 p->z += -4 + ((rand() >> 7) & 7);
                 p++;
             }
         }
-        if (f_TestEffectVisibility(a) == 0) {
-            f_ResolveEffectEightByteStreamPayload(a);
+        if (f_TestEffectVisibility(actor) == 0) {
+            f_ResolveEffectEightByteStreamPayload(actor);
         }
         break;
     case 2:
     case 3:
-        f_DestroyActor(a);
+        f_DestroyActor(actor);
         break;
     }
 }
 
 /* Update callback for local effect type 0x103. It advances five points around a rising, accelerating spiral
  * and is spawned by the segmented town actor's variant effect path. */
-void f_UpdateA00SpiralParticleActor(u8 *a)
+void f_UpdateA00SpiralParticleActor(Actor *actor)
 {
     s32 i;
     s32 ang;
@@ -25056,37 +25057,37 @@ void f_UpdateA00SpiralParticleActor(u8 *a)
     s16 *p;
     s16 *q;
 
-    switch (a[4]) {
+    switch (actor->state) {
     case 0:
-        a[4] = 1;
-        S16_AT(a, 0x4E) = 5;
-        S16_AT(a, 0x48) = (rand() >> 8) & 0x1FF;
-        S16_AT(a, 0x4A) = -0x1E;
-        S16_AT(a, 0x32) = -0x32;
-        p = (s16 *)(a + 0x50);
+        actor->state = 1;
+        actor->unk4E = 5;
+        actor->velX = (rand() >> 8) & 0x1FF;
+        actor->velY = -0x1E;
+        actor->y = -0x32;
+        p = (s16 *)((u8 *)&actor->unk50);
         i = 0;
-        q = (s16 *)(a + 0x56);
+        q = (s16 *)((u8 *)&actor->rotY);
         for (; i < 5; i++) {
-            *p = U16_AT(a, 0x2C);
-            q[i * 4 - 1] = U16_AT(a, 0x30);
-            q[i * 4 - 2] = U16_AT(a, 0x2E) + (rand() >> 10);
+            *p = actor->xFrac;
+            q[i * 4 - 1] = actor->yFrac;
+            q[i * 4 - 2] = actor->x + (rand() >> 10);
             q[i * 4] = (rand() & 0xFF) + 0x80;
             p += 4;
         }
     case 1:
         if (g_Tomba_zone >= 0xC) {
-            a[4] = 3;
+            actor->state = 3;
             break;
         }
-        S32_AT(a, 0x34) = S32_AT(a, 0x38);
-        if (S32_AT(a, 0x34) == 0) {
-            a[4] = 3;
+        POS_Z(actor) = AS_S32(actor->sequence);
+        if (POS_Z(actor) == 0) {
+            actor->state = 3;
         }
-        p = (s16 *)(a + 0x50);
+        p = (s16 *)((u8 *)&actor->unk50);
         i = 0;
-        q = (s16 *)(a + 0x52);
-        ang = S16_AT(a, 0x48);
-        dy = S16_AT(a, 0x4A);
+        q = (s16 *)((u8 *)&actor->unk52);
+        ang = actor->velX;
+        dy = actor->velY;
         for (; i < 5; i++) {
             *p += rcos(ang) >> 8;
             {
@@ -25099,14 +25100,14 @@ void f_UpdateA00SpiralParticleActor(u8 *a)
             ang += 0x333;
             p += 4;
         }
-        S16_AT(a, 0x4A) = dy + 4;
-        if (f_TestEffectVisibility(a) == 0) {
-            f_ResolveEffectEightByteStreamPayload(a);
+        actor->velY = dy + 4;
+        if (f_TestEffectVisibility(actor) == 0) {
+            f_ResolveEffectEightByteStreamPayload(actor);
         }
         break;
     case 2:
     case 3:
-        f_DestroyActor(a);
+        f_DestroyActor(actor);
         break;
     }
 }
@@ -25146,9 +25147,9 @@ void f_UpdateKainenHouseFireSequenceActor(u8 *a)
         }
     case 1:
         {
-            u8 *b = g_Tomba;
+            Tomba *tomba = g_Tomba;
 
-            if (b[0x16B] == 1) {
+            if (tomba->forcedOrientation == 1) {
                 return;
             }
             if (D_800BF9E0 >= 0x14) {
@@ -25158,7 +25159,7 @@ void f_UpdateKainenHouseFireSequenceActor(u8 *a)
             if (g_InsideWeaponlessInterior == 1) {
                 return;
             }
-            if (b[0x2A] >= 0x11) {
+            if (tomba->zone >= 0x11) {
                 return;
             }
         }
@@ -25503,17 +25504,17 @@ void f_DrawLaunchedTownActorChildEffect(u8 *a) {
 extern u8 D_8014AFC0[];
 /* Update callback for local effect type 0x109, spawned during the final Windmill-collapse stage. It follows
  * the linked mechanism, pulses radial scale and opacity, and times repeated sound 0x1B. */
-void f_UpdateWindmillFinalCollapseEffectActor(u8 *a)
+void f_UpdateWindmillFinalCollapseEffectActor(Actor *actor)
 {
-    u8 *m = *(u8 **)(a + 0x10);
-    u8 *z = a + 0x50;
+    u8 *m = actor->linked;
+    u8 *z = (u8 *)&actor->unk50;
 
-    switch (a[4]) {
+    switch (actor->state) {
     case 0:
-        *(u8 **)(a + 0x50) = D_8014AFC0;
-        S32_AT(a, 0x48) = 0;
-        S16_AT(a, 0x4C) = 0;
-        a[4] = 1;
+        PTR_AT(actor, 0x50) = D_8014AFC0;
+        S32_AT(actor, 0x48) = 0;
+        actor->velZ = 0;
+        actor->state = 1;
         z[5] = 0x20;
         z[4] = 0;
         S16_AT(z, 6) = 0;
@@ -25525,14 +25526,14 @@ void f_UpdateWindmillFinalCollapseEffectActor(u8 *a)
             f_PlaySoundEffect(0x1B, 0xC, 0x24);
             z[0xC] = 0x600 / S16_AT(m, 0x16) + 2;
         }
-        switch (a[5]) {
+        switch (actor->subState) {
         case 0:
             if (S8_AT(z, 5) >= 0) {
                 z[5]++;
             }
             S16_AT(z, 6) += 2;
             if (S16_AT(z, 6) >= 0xA0) {
-                a[5]++;
+                actor->subState++;
             }
             break;
         case 1:
@@ -25542,30 +25543,30 @@ void f_UpdateWindmillFinalCollapseEffectActor(u8 *a)
                 z[5]++;
             }
             if (S16_AT(m, 2) < -0x3E8) {
-                a[5]++;
+                actor->subState++;
             }
             break;
         case 2:
             S16_AT(z, 6) += 0xA;
             if (--z[5] == 0) {
-                a[5]++;
+                actor->subState++;
             }
             break;
         case 3:
-            a[4] = 2;
+            actor->state = 2;
             break;
         }
-        U16_AT(a, 0x2E) = U16_AT(m, 0x30);
-        a[7] = z[4] << 5;
+        actor->x = U16_AT(m, 0x30);
+        actor->subStep = z[4] << 5;
         if (++z[4] >= 6) {
             z[4] = 0;
         }
-        f_TestEffectVisibility(a);
-        S16_AT(a, 0x4A) += S16_AT(m, 0x16) / 4;
+        f_TestEffectVisibility(actor);
+        actor->velY += S16_AT(m, 0x16) / 4;
         break;
     case 2:
     case 3:
-        f_DestroyActor(a);
+        f_DestroyActor(actor);
         break;
     }
 }
@@ -25614,24 +25615,24 @@ void f_DrawWindmillCollapseRadialEffectActor(u8 *a) {
 
 /* Update callback for local effect type 0x10B, emitted throughout the Windmill collapse. It expands the
  * eight-part radial effect, changes opacity through three phases, and retires it. */
-void f_UpdateWindmillCollapseParticleActor(u8 *a)
+void f_UpdateWindmillCollapseParticleActor(Actor *actor)
 {
-    u8 *p = a + 0x50;
+    u8 *p = (u8 *)&actor->unk50;
 
-    switch (a[4]) {
+    switch (actor->state) {
     case 0:
-        *(u8 **)(a + 0x50) = D_8014AFC0;
-        S32_AT(a, 0x48) = 0;
-        S16_AT(a, 0x4C) = 0;
-        a[4] = 1;
+        PTR_AT(actor, 0x50) = D_8014AFC0;
+        S32_AT(actor, 0x48) = 0;
+        actor->velZ = 0;
+        actor->state = 1;
         p[5] = 0x20;
         p[4] = 0;
         S16_AT(p, 6) = 0;
         S16_AT(p, 8) = 0;
         S16_AT(p, 0xA) = -0x10;
-        S16_AT(a, 0x2E) += 0x64;
+        actor->x += 0x64;
     case 1:
-        switch (a[5]) {
+        switch (actor->subState) {
         case 0:
             if ((s8)p[5] >= 0) {
                 p[5] += 0xC;
@@ -25639,7 +25640,7 @@ void f_UpdateWindmillCollapseParticleActor(u8 *a)
             S16_AT(p, 0xA)--;
             S16_AT(p, 6) += 6;
             if (S16_AT(p, 6) >= 0x80) {
-                a[5] = 1;
+                actor->subState = 1;
             }
             break;
         case 1:
@@ -25649,7 +25650,7 @@ void f_UpdateWindmillCollapseParticleActor(u8 *a)
             S16_AT(p, 0xA)--;
             S16_AT(p, 6) += 6;
             if (S16_AT(p, 6) >= 0xC0) {
-                a[5] = 2;
+                actor->subState = 2;
             }
             break;
         case 2:
@@ -25659,24 +25660,24 @@ void f_UpdateWindmillCollapseParticleActor(u8 *a)
             S16_AT(p, 0xA)--;
             S16_AT(p, 6) += 6;
             if (S16_AT(p, 6) >= 0x100) {
-                a[5] = 3;
+                actor->subState = 3;
             }
             break;
         case 3:
-            a[4] = 2;
+            actor->state = 2;
             break;
         }
-        a[7] = p[4] << 5;
+        actor->subStep = p[4] << 5;
         p[4]++;
         if (p[4] >= 6) {
             p[4] = 0;
         }
-        f_TestEffectVisibility(a);
-        S16_AT(a, 0x4A) = 0;
+        f_TestEffectVisibility(actor);
+        actor->velY = 0;
         break;
     case 2:
     case 3:
-        f_DestroyActor(a);
+        f_DestroyActor(actor);
         break;
     }
 }
@@ -25689,40 +25690,40 @@ extern u8 D_8014BCD4[];
 /* Update callback for local effect type 0x10C. Eight instances are spawned when the Windmill mechanism
  * strikes its collapse limit; the actor applies variant rotation/delay tables and advances a six-frame fading
  * burst. */
-void f_UpdateWindmillCollapseBurstActor(u8 *a)
+void f_UpdateWindmillCollapseBurstActor(Actor *actor)
 {
-    u8 *q = a + 0x50;
+    u8 *q = (u8 *)&actor->unk50;
     u8 v;
 
-    switch (a[4]) {
+    switch (actor->state) {
     case 0:
-        S32_AT(a, 0x50) = (s32)D_8014BC68;
-        S16_AT(a, 0x48) = D_8014BCE4[a[7]][0];
-        S16_AT(a, 0x4A) = D_8014BCE4[a[7]][1];
-        S16_AT(a, 0x4C) = 0;
-        S16_AT(a, 0x32) = 0;
-        a[4] = 1;
-        a[5] = D_8014BCDC[a[7]];
-        a[6] = 0;
+        S32_AT(actor, 0x50) = (s32)D_8014BC68;
+        actor->velX = D_8014BCE4[actor->subStep][0];
+        actor->velY = D_8014BCE4[actor->subStep][1];
+        actor->velZ = 0;
+        actor->y = 0;
+        actor->state = 1;
+        actor->subState = D_8014BCDC[actor->subStep];
+        actor->step = 0;
     case 1:
-        if (a[5] == 0) {
-            if (a[6]++ >= 6) {
-                a[4] = 2;
+        if (actor->subState == 0) {
+            if (actor->step++ >= 6) {
+                actor->state = 2;
                 break;
             }
-            a[7] = D_8014BCCC[a[6]];
-            v = D_8014BCD4[a[6]];
+            actor->subStep = D_8014BCCC[actor->step];
+            v = D_8014BCD4[actor->step];
             q[6] = v;
             q[5] = v;
             q[4] = v;
-            f_TestEffectVisibility(a);
+            f_TestEffectVisibility(actor);
         } else {
-            a[5]--;
+            actor->subState--;
         }
         break;
     case 2:
     case 3:
-        f_DestroyActor(a);
+        f_DestroyActor(actor);
         break;
     }
 }
@@ -25975,7 +25976,7 @@ extern u8 D_8014B80C[];
  * and horizontal speed, then derives wake scale and fade until the water-effect flag clears. */
 void f_UpdateTombaWaterWakeActor(u8 *a)
 {
-    u8 *g = g_Tomba;
+    Tomba *tomba = g_Tomba;
     s32 v;
     s32 w;
     s32 k;
@@ -25984,12 +25985,12 @@ void f_UpdateTombaWaterWakeActor(u8 *a)
     case 0:
         *(s16 *)(a + 4) = 1;
         a[0x29] = 0;
-        *(s32 *)(a + 0x58) = g[0x147];
+        *(s32 *)(a + 0x58) = tomba->facing;
         *(s16 *)(a + 0x4E) = 0;
         *(u8 **)(a + 0x3C) = D_8014B80C;
         *(s16 *)(a + 0x32) = -0x14;
     case 1:
-        if (g[0x181] == 0) {
+        if (tomba->swimming == 0) {
             a[4] = 2;
         }
         if (++a[5] == 3) {
@@ -26005,35 +26006,35 @@ void f_UpdateTombaWaterWakeActor(u8 *a)
             *(s16 *)(a + 0x30) = z;
             *(s16 *)(a + 0x2E) = y + 0x14;
         }
-        *(s16 *)(a + 0x2C) += (*(s16 *)(g + 0x98) * 15) >> 11;
-        *(s16 *)(a + 0x2E) += (*(s16 *)(g + 0x9E) * 15) >> 11;
-        *(s16 *)(a + 0x30) += (*(s16 *)(g + 0xA4) * 15) >> 11;
+        *(s16 *)(a + 0x2C) += (tomba->matrix[0] * 15) >> 11;
+        *(s16 *)(a + 0x2E) += (tomba->matrix[3] * 15) >> 11;
+        *(s16 *)(a + 0x30) += (tomba->matrix[6] * 15) >> 11;
         *(s16 *)(a + 0x48) = 0;
-        *(s16 *)(a + 0x4A) = *(s16 *)(g + 0x56);
+        *(s16 *)(a + 0x4A) = tomba->rotY;
         *(s16 *)(a + 0x4C) = 0;
-        if (*(s32 *)(a + 0x58) != g[0x147]) {
-            *(s32 *)(a + 0x58) = g[0x147];
+        if (*(s32 *)(a + 0x58) != tomba->facing) {
+            *(s32 *)(a + 0x58) = tomba->facing;
             *(s16 *)(a + 0x4E) = 0;
         }
         {
             s16 t;
             s16 q;
             do {
-                t = *(s16 *)(a + 0x4E) + ((__builtin_abs(*(s16 *)(g + 0x44)) - *(s16 *)(a + 0x4E)) >> 3);
+                t = *(s16 *)(a + 0x4E) + ((__builtin_abs(tomba->speed) - *(s16 *)(a + 0x4E)) >> 3);
             } while (0);
             q = t >> 9;
             q += 5;
             *(s16 *)(a + 0x4E) = t;
             *(s32 *)(a + 0x50) = ((q + 0x10) << 16) | (q | 0x1000);
         }
-        w = __builtin_abs(*(s16 *)(g + 0x44));
+        w = __builtin_abs(tomba->speed);
         if (w > 0x1000) {
             w = 0;
         } else {
             w = 0x1000 - w;
         }
         *(s32 *)(a + 0x54) = w;
-        a[1] = g[1];
+        a[1] = tomba->active;
         break;
     case 2:
     case 3:
@@ -26088,50 +26089,50 @@ extern u8 D_8014BD14[];
 extern u8 D_8014BD48[];
 /* Update callback for local water effect 0x107. It advances a 12-frame splash animation and emits generic
  * child effect type 8 above the splash after the initial delay. */
-void f_UpdateA00WaterSplashActor(u8 *a)
+void f_UpdateA00WaterSplashActor(Actor *actor)
 {
     s16 sp[6];
-    s8 *s = (s8 *)(a + 0x50);
+    s8 *s = (s8 *)((u8 *)&actor->unk50);
     u8 *e;
 
-    switch (a[4]) {
+    switch (actor->state) {
     case 0:
-        *(u8 **)(a + 0x50) = D_800A0B38;
-        *(s32 *)(a + 0x48) = 0;
-        *(s16 *)(a + 0x4C) = 0;
+        PTR_AT(actor, 0x50) = D_800A0B38;
+        S32_AT(actor, 0x48) = 0;
+        actor->velZ = 0;
         s[4] = 0;
-        a[0x29] = 0;
-        *(s16 *)(a + 4) = 1;
+        actor->onGround = 0;
+        S16_AT(actor, 0x4) = 1;
     case 1:
-        *(u8 **)(a + 0x3C) = D_8014BD14 + s[4] * 4;
-        a[0x29] = D_8014BD48[s[4]];
+        AS_PTR(actor->resource) = D_8014BD14 + s[4] * 4;
+        actor->onGround = D_8014BD48[s[4]];
         if (++s[4] >= 0xC) {
-            a[4] = 2;
+            actor->state = 2;
         } else {
-            f_TestEffectVisibility(a);
+            f_TestEffectVisibility(actor);
         }
-        switch (a[5]) {
+        switch (actor->subState) {
         case 2: break;
         case 0:
             if (++s[4] >= 6) {
-                a[5] = 1;
+                actor->subState = 1;
             }
             break;
         case 1:
-            sp[1] = *(s16 *)(a + 0x2C);
-            sp[3] = *(s16 *)(a + 0x2E) - 0x8C;
-            sp[5] = *(s16 *)(a + 0x30);
+            sp[1] = actor->xFrac;
+            sp[3] = actor->x - 0x8C;
+            sp[5] = actor->yFrac;
             e = f_SpawnTransientEffectAtFixedPosition(8, sp, 0);
             if (e != NULL) {
-                e[0x28] = a[0x28];
+                e[0x28] = actor->poolFlags;
             }
-            a[5]++;
+            actor->subState++;
             break;
         }
         break;
     case 2:
     case 3:
-        f_DestroyActor(a);
+        f_DestroyActor(actor);
         break;
     }
 }
@@ -26141,18 +26142,18 @@ typedef struct {
 } SVec4;
 /* Draw callback installed by the suspension controller. It draws one chain segment between the segment's
  * anchor pointer and its render position, then submits the segment primitive. */
-void f_DrawSuspendedPickupChainSegment(u8 *a) {
+void f_DrawSuspendedPickupChainSegment(Actor *actor) {
     SVec4 v;
     SVec4 w;
 
-    v.x = S16_AT(M2C_FIELD(a, s16 **, 0x14), 0);
-    v.y = S16_AT(M2C_FIELD(a, s16 **, 0x14), 2);
-    v.z = S16_AT(M2C_FIELD(a, s16 **, 0x14), 4);
-    w.x = S16_AT(a, 0x4E);
-    w.y = S16_AT(a, 0x50);
-    w.z = S16_AT(a, 0x52);
+    v.x = S16_AT(M2C_FIELD((u8 *)actor, s16 **, 0x14), 0);
+    v.y = S16_AT(M2C_FIELD((u8 *)actor, s16 **, 0x14), 2);
+    v.z = S16_AT(M2C_FIELD((u8 *)actor, s16 **, 0x14), 4);
+    w.x = actor->unk4E;
+    w.y = actor->unk50;
+    w.z = actor->unk52;
     f_DrawA00GouraudRibbonSegment(&v, &w);
-    f_DrawActorModelByRenderMode(a);
+    f_DrawActorModelByRenderMode(actor);
 }
 
 typedef struct { s16 vx, vy, vz, pad; } CSV;
@@ -26249,30 +26250,30 @@ extern u8 D_8014BCC0[];
 extern u8 D_8014BCAC[];
 /* Update callback for local effect type 0x10A, emitted at offset positions during the Windmill collapse. It
  * steps a linked animation stream and retires when that stream reaches its end. */
-void f_UpdateWindmillCollapseDebrisActor(u8 *a) {
+void f_UpdateWindmillCollapseDebrisActor(Actor *actor) {
     u8 *p;
 
-    switch (a[4]) {
+    switch (actor->state) {
     case 0:
-        PTR_AT(a, 0x40) = D_8014BCC0;
-        PTR_AT(a, 0x50) = D_8014BCAC;
-        S32_AT(a, 0x48) = 0;
-        S16_AT(a, 0x4C) = 0;
-        a[4] = 1;
+        PTR_AT(actor, 0x40) = D_8014BCC0;
+        PTR_AT(actor, 0x50) = D_8014BCAC;
+        S32_AT(actor, 0x48) = 0;
+        actor->velZ = 0;
+        actor->state = 1;
     case 1:
-        p = PTR_AT(a, 0x40);
-        PTR_AT(a, 0x3C) = p;
+        p = PTR_AT(actor, 0x40);
+        AS_PTR(actor->resource) = p;
         if (p == NULL) {
-            a[4] = 2;
+            actor->state = 2;
             break;
         }
-        if (f_TestEffectVisibility(a) == 0) {
-            f_ResolveEffectByteStreamPayload(a);
+        if (f_TestEffectVisibility(actor) == 0) {
+            f_ResolveEffectByteStreamPayload(actor);
         }
         break;
     case 2:
     case 3:
-        f_DestroyActor(a);
+        f_DestroyActor(actor);
         break;
     }
 }
@@ -26326,24 +26327,24 @@ void f_InitializeA00UnitCircleLookup(void) {
 typedef struct { s16 pos; s16 vel; } RiseMotion;
 /* Update callback for local water effect 0x10D, spawned at A00 water-entry and surface-impact boundaries. It
  * expands the ripple radius from 20 to 200 before retiring it. */
-void f_UpdateA00WaterRippleActor(u8 *a) {
-    RiseMotion *m = (RiseMotion *)(a + 0x50);
+void f_UpdateA00WaterRippleActor(Actor *actor) {
+    RiseMotion *m = (RiseMotion *)((u8 *)&actor->unk50);
 
-    switch (a[4]) {
+    switch (actor->state) {
     case 0:
         m->pos = 20;
-        a[4] = 1;
+        actor->state = 1;
         m->vel = 10;
     case 1:
-        f_TestEffectVisibility(a);
+        f_TestEffectVisibility(actor);
         m->pos += m->vel;
         if (m->pos > 0xC8) {
-            a[4] = 2;
+            actor->state = 2;
         }
         break;
     case 2:
     case 3:
-        f_DestroyActor(a);
+        f_DestroyActor(actor);
         break;
     }
 }
@@ -26820,40 +26821,40 @@ extern u8 D_8014CDA8[];
 /* Changes the shared town creature's animation only when the requested ID differs. It also refreshes
  * animation-specific collision bounds, part/model pointers, and actor flag bit 3 from the current animation
  * frame metadata. */
-void f_SetTownCreatureAnimation(u8 *a, s32 k, s32 m) {
-    u8 *q = a + 0x60;
+void f_SetTownCreatureAnimation(Actor *actor, s32 k, s32 m) {
+    u8 *q = (u8 *)&actor->unk60;
     AnimEnt8 *e;
     s32 idx;
     u8 *base;
     s32 *tbl;
     u8 *r;
 
-    if (a[0x46] == k) {
+    if (actor->animation == k) {
         return;
     }
-    a[0x46] = k;
+    actor->animation = k;
     if ((m & 0xFF) == 0) {
-        f_StartActorSkeletalAnimation(a, D_8014CDA8, k);
+        f_StartActorSkeletalAnimation(actor, D_8014CDA8, k);
     } else {
-        f_StartActorSkeletalAnimationBlend(a, D_8014CDA8, k, (u8)m);
+        f_StartActorSkeletalAnimationBlend(actor, D_8014CDA8, k, (u8)m);
     }
-    idx = *(u16 *)(PTR_AT(a, 0x38) + 2);
+    idx = *(u16 *)(actor->sequence + 2);
     e = &D_8014BF04[idx];
-    S16_AT(a, 0x80) = e->b[0];
-    S16_AT(a, 0x82) = e->b[1];
-    S16_AT(a, 0x84) = e->b[2];
-    S16_AT(a, 0x86) = e->b[3];
+    actor->radius = e->b[0];
+    actor->width = e->b[1];
+    actor->heightOffset = e->b[2];
+    actor->height = e->b[3];
     S16_AT(q, 0x1C) = (s8)e->b[4];
     S16_AT(q, 0x1E) = (s8)e->b[5];
     base = g_FileTableEntry22;
     tbl = (s32 *)(base + 4);
-    PTR_AT(PTR_AT(a, 0xC4), 0x40) = base + tbl[D_8014BF58[e->b[6] & 0xF]];
-    PTR_AT(PTR_AT(a, 0xE4), 0x40) = base + tbl[D_8014BF54[e->b[7] & 0xF]];
-    r = a + 0x60;
+    PTR_AT(actor->parts[1], 0x40) = base + tbl[D_8014BF58[e->b[6] & 0xF]];
+    PTR_AT(actor->parts[9], 0x40) = base + tbl[D_8014BF54[e->b[7] & 0xF]];
+    r = (u8 *)&actor->unk60;
     if (e->b[7] & 0x80) {
-        PTR_AT(PTR_AT(a, 0xFC), 0x40) = base + tbl[0x16];
+        PTR_AT(actor->parts[15], 0x40) = base + tbl[0x16];
     } else {
-        PTR_AT(PTR_AT(a, 0xFC), 0x40) = base + tbl[0xF];
+        PTR_AT(actor->parts[15], 0x40) = base + tbl[0xF];
     }
 if (D_8014BF04[idx].b[7] & 0x10) { S16_AT(r, 2) |= 8; } else { S16_AT(r, 2) &= 0xFFF7; }
 }
@@ -26861,17 +26862,17 @@ if (D_8014BF04[idx].b[7] & 0x10) { S16_AT(r, 2) |= 8; } else { S16_AT(r, 2) &= 0
 s32 f_ClassifyTownCreatureWorldRegion(s32 k, u8 *b);
 /* Compares the creature's spawn-region ownership against the current A00 area and position region. Special
  * region markers 0x81 and 0x80 use broad town-area and current-Tomba rules. */
-s32 f_IsTownCreatureOutsideActiveRegion(u8 *a) {
+s32 f_IsTownCreatureOutsideActiveRegion(Actor *actor) {
     s32 k;
     s32 t;
 
-    if (a[0x66] == 0x81) {
+    if (U8_AT(actor, 0x66) == 0x81) {
         return !(g_Tomba_zone >= 0xC && g_Tomba_zone <= 0x1C);
     }
-    if (a[0x66] == 0x80) {
+    if (U8_AT(actor, 0x66) == 0x80) {
         return f_ClassifyTownCreatureWorldRegion(g_Tomba[0x2A], g_Tomba + 0x2C) != 0;
     }
-    t = S32_AT(*(u8 **)(a + 0x14), 0x48);
+    t = S32_AT(actor->unk14, 0x48);
     if (t != -1) {
         k = t;
     } else if (g_Tomba_zone < 3) {
@@ -26881,7 +26882,7 @@ s32 f_IsTownCreatureOutsideActiveRegion(u8 *a) {
     } else {
         return 1;
     }
-    return k != f_ClassifyTownCreatureWorldRegion(a[0x2A], a + 0x2C);
+    return k != f_ClassifyTownCreatureWorldRegion(actor->zone, POS(actor));
 }
 
 typedef struct {
@@ -26895,38 +26896,38 @@ typedef struct {
 extern u8 D_8014BE14[];
 /* Loads the shared eighteen-part town-creature model, initializes collision, facing, animation, scale, and
  * bounds, and preserves the spawn variant in field +0x66. */
-void f_InitializeTownCreatureActor(u8 *a)
+void f_InitializeTownCreatureActor(Actor *actor)
 {
-    TownCreatureExt *p = (TownCreatureExt *)(a + 0x60);
+    TownCreatureExt *p = (TownCreatureExt *)((u8 *)&actor->unk60);
     u8 *t;
     u32 f;
     u16 v, w;
 
     if (g_FreeModelPartCount < 0x12) {
-        a[9] = 0;
-        a[4] = 3;
+        actor->partCount = 0;
+        actor->state = 3;
         return;
     }
-    a[0xD] = 0;
-    a[9] = 0x12;
+    actor->renderMode = 0;
+    actor->partCount = 0x12;
     t = g_FileTable_u8Array;
-    f_InitializeMultiPartActorModel(a, 0x12, S32_AT(t, 0x58), D_8014BE14);
-    S32_AT(a, 0x3C) = S32_AT(t, 0x5C);
-    if (f_ResolveActorAreaPlanePosition(a) == 0) {
-        a[4] = 3;
+    f_InitializeMultiPartActorModel(actor, 0x12, S32_AT(t, 0x58), D_8014BE14);
+    AS_S32(actor->resource) = S32_AT(t, 0x5C);
+    if (f_ResolveActorAreaPlanePosition(actor) == 0) {
+        actor->state = 3;
         return;
     }
-    f_ApplyTerrainProfileOrientationToActor(a);
+    f_ApplyTerrainProfileOrientationToActor(actor);
     v = g_GroundYaw_u16;
     w = g_GroundPitch;
-    S16_AT(a, 0x54) = 0;
-    S16_AT(a, 0x58) = w;
-    S16_AT(a, 0x56) = v;
-    S16_AT(a, 0x60) = v;
+    actor->rotX = 0;
+    actor->rotZ = w;
+    actor->rotY = v;
+    actor->unk60 = v;
     p->b4 = 0;
     p->f2 = 0;
-    f = U16_AT(a, 0x60);
-    f -= f_CalculateYawFromPositionToPoint(a + 0x2C, g_TombaX, g_TombaZ);
+    f = AS_U16(actor->unk60);
+    f -= f_CalculateYawFromPositionToPoint(POS(actor), g_TombaX, g_TombaZ);
     f += 0x400;
     f &= 0xFFF;
     f = f > 0x800;
@@ -26935,54 +26936,54 @@ void f_InitializeTownCreatureActor(u8 *a)
     } else {
         p->f2 &= ~1;
     }
-    a[0x5F] = 0;
+    actor->contactSide = 0;
     __asm__ volatile("");
-    a[0x1B] &= 0xBF;
+    actor->tintCode &= 0xBF;
     __asm__ volatile("");
-    a[0x2B] = 0;
+    actor->hitAngle = 0;
     __asm__ volatile("");
-    S16_AT(a, 4) = 1;
-    p->b6 = a[3];
-    a[0] = 1;
-    f_SetTownCreatureAnimation(a, 1, 0);
-    S16_AT(a, 0xBC) = 0x1000;
-    S16_AT(a, 0xBA) = 0x1000;
-    S16_AT(a, 0xB8) = 0x1000;
-    S16_AT(a, 0x80) = 0x38;
-    S16_AT(a, 0x82) = 0x70;
-    S16_AT(a, 0x84) = 0x8C;
-    S16_AT(a, 0x4E) = 0;
-    S16_AT(a, 0x50) = 0;
-    S16_AT(a, 0x86) = 0xF0;
+    S16_AT(actor, 0x4) = 1;
+    p->b6 = actor->subtype;
+    actor->flags = 1;
+    f_SetTownCreatureAnimation(actor, 1, 0);
+    actor->scaleZ = 0x1000;
+    actor->scaleY = 0x1000;
+    actor->scaleX = 0x1000;
+    actor->radius = 0x38;
+    actor->width = 0x70;
+    actor->heightOffset = 0x8C;
+    actor->unk4E = 0;
+    actor->unk50 = 0;
+    actor->height = 0xF0;
     p->f1C = 0;
     p->f1E = 0;
 }
 
 /* Runs the shared town-creature wall and ground probes, records contact side, surface position and angles,
  * aligns the creature to terrain unless locked, and returns 2 for a blocking side contact or 0 otherwise. */
-s32 f_UpdateTownCreatureTerrainContact(u8 *a) {
+s32 f_UpdateTownCreatureTerrainContact(Actor *actor) {
     u8 *q;
     s16 res;
     s32 r;
 
     res = 0;
-    q = a + 0x60;
-    if (f_ResolveActorAreaPlanePosition(a) == 0) {
+    q = (u8 *)&actor->unk60;
+    if (f_ResolveActorAreaPlanePosition(actor) == 0) {
         return 0;
     }
-    if (a[0x2A] == 0xC && S16_AT(a, 0x36) < 0x58C) {
-        S16_AT(a, 0x36) = 0x58C;
+    if (actor->zone == 0xC && actor->z < 0x58C) {
+        actor->z = 0x58C;
     }
-    if ((r = f_ResolveActorFacingTerrainContact(a, 0x50, -0x1E)) == 1) {
+    if ((r = f_ResolveActorFacingTerrainContact(actor, 0x50, -0x1E)) == 1) {
         res |= 2;
         if (U16_AT(q, 2) & r) {
-            a[0x5F] = 2;
+            actor->contactSide = 2;
         } else {
-            a[0x5F] = 3;
+            actor->contactSide = 3;
         }
     }
-    if (a[0x29] == 0) {
-        r = f_ProbeActorTerrainAlongFacing(a, 0, 0x50);
+    if (actor->onGround == 0) {
+        r = f_ProbeActorTerrainAlongFacing(actor, 0, 0x50);
         if (r & 1) {
             {
                 u16 t1 = g_GroundFlags;
@@ -26990,13 +26991,13 @@ s32 f_UpdateTownCreatureTerrainContact(u8 *a) {
                 U16_AT(q, 8) = t1;
                 U16_AT(q, 0xA) = t2;
             }
-            a[0x29] = 1;
-            f_ApplyTerrainProfileOrientationToActor(a);
+            actor->onGround = 1;
+            f_ApplyTerrainProfileOrientationToActor(actor);
             U16_AT(q, 0) = g_GroundYaw_u16;
             if (U16_AT(q, 2) & 1) {
-                S16_AT(a, 0x58) = (0x1000 - g_GroundPitch) & 0xFFF;
+                actor->rotZ = (0x1000 - g_GroundPitch) & 0xFFF;
             } else {
-                S16_AT(a, 0x58) = g_GroundPitch;
+                actor->rotZ = g_GroundPitch;
             }
         } else if (r != 0) {
             {
@@ -27006,30 +27007,30 @@ s32 f_UpdateTownCreatureTerrainContact(u8 *a) {
                 U16_AT(q, 0xA) = t2;
             }
         } else {
-            f_ApplyAreaPlaneDirectionToActor(a);
+            f_ApplyAreaPlaneDirectionToActor(actor);
             U16_AT(q, 0) = g_GroundYaw_u16;
         }
     } else {
-        f_ApplyAreaPlaneDirectionToActor(a);
+        f_ApplyAreaPlaneDirectionToActor(actor);
         U16_AT(q, 0) = g_GroundYaw_u16;
     }
     if (!(U16_AT(q, 2) & 4)) {
         if (U16_AT(q, 2) & 1) {
-            S16_AT(a, 0x56) = (g_GroundYaw_u16 - 0x800) & 0xFFF;
+            actor->rotY = (g_GroundYaw_u16 - 0x800) & 0xFFF;
         } else {
-            S16_AT(a, 0x56) = g_GroundYaw_u16;
+            actor->rotY = g_GroundYaw_u16;
         }
     }
     return res;
 }
 
 /* f_ShouldTownCreatureTurnTowardTomba, inlined */
-static inline s16 inl_80145EA4(u8 *a) {
-    u8 *q = a + 0x60;
-    s32 h = U16_AT(a, 0x60);
+static inline s16 inl_80145EA4(Actor *actor) {
+    u8 *q = (u8 *)actor + 0x60;
+    s32 h = AS_U16(actor->unk60);
     s8 r;
 
-    r = (u32)((h - f_CalculateYawFromPositionToPoint(a + 0x2C, g_TombaX, g_TombaZ) + 0x400) & 0xFFF) > 0x800;
+    r = (u32)((h - f_CalculateYawFromPositionToPoint((u8 *)actor + 0x2C, g_TombaX, g_TombaZ) + 0x400) & 0xFFF) > 0x800;
     if (U16_AT(q, 2) & 1) {
         if (!r) return 1;
     } else {
@@ -27039,26 +27040,26 @@ static inline s16 inl_80145EA4(u8 *a) {
 }
 /* Advances the common behavior prelude that faces the creature toward Tomba. If facing differs it runs the
  * turnaround helper, then advances the major behavior subphase to 2. */
-s32 f_UpdateTownCreatureFaceTomba(u8 *a) {
-    switch (a[6]) {
+s32 f_UpdateTownCreatureFaceTomba(Actor *actor) {
+    switch (actor->step) {
     case 0:
-        if (!(g_Tomba_appearanceFlags & 0x8200) && inl_80145EA4(a)) {
-            S16_AT(a, 6) = 1;
+        if (!(g_Tomba_appearanceFlags & 0x8200) && inl_80145EA4(actor)) {
+            S16_AT(actor, 6) = 1;
         } else {
-            S16_AT(a, 6) = 2;
+            S16_AT(actor, 6) = 2;
         }
         break;
     case 1:
-        if ((s16)f_UpdateTownCreatureTurnaround(a) != 0) {
-            S16_AT(a, 6) = 2;
+        if ((s16)f_UpdateTownCreatureTurnaround(actor) != 0) {
+            S16_AT(actor, 6) = 2;
         }
         break;
     default:
-        S16_AT(a, 6) = 2;
+        S16_AT(actor, 6) = 2;
         goto end;
     }
-    S16_AT(a, 0x32) += 0x10;
-    f_UpdateTownCreatureTerrainContact(a);
+    S16_AT(actor, 0x32) += 0x10;
+    f_UpdateTownCreatureTerrainContact(actor);
 end:
     return 0;
 }
@@ -27067,8 +27068,8 @@ extern u8 D_8014BED4[];
 extern u8 D_8014BEE4[];
 extern u8 D_8014BEF4[];
 /* f_GetTownCreatureProximityBand, inlined */
-static inline s16 inl_8014601C_4afb(u8 *a) {
-    s16 d = f_ApproximateVectorLength2D(S16_AT(a, 0x2E) - g_TombaX, S16_AT(a, 0x36) - g_TombaZ);
+static inline s16 inl_8014601C_4afb(Actor *actor) {
+    s16 d = f_ApproximateVectorLength2D(actor->x - g_TombaX, actor->z - g_TombaZ);
 
     if ((*(s16 *)(g_Tomba + 0x17E) & 0x8200) || d > 0x640) {
         return -1;
@@ -27084,15 +27085,15 @@ static inline s16 inl_8014601C_4afb(u8 *a) {
 /* Selects a major behavior code from one of three sixteen-entry random tables according to Tomba distance
  * bands below 600, 1101, and 1601 units. Returns 0 while reactions are suppressed or Tomba is outside those
  * bands. */
-s32 f_SelectTownCreatureProximityBehavior(u8 *a) {
+s32 f_SelectTownCreatureProximityBehavior(Actor *actor) {
     u8 r = 0;
     s32 k = rand() & 0xF;
-    u8 *g = g_Tomba;
+    Tomba *tomba = g_Tomba;
 
-    if (*(s16 *)(g + 0x17E) & 0x8200) {
+    if (AS_S16(tomba->appearanceFlags) & 0x8200) {
         return 0;
     }
-    switch (inl_8014601C_4afb(a)) {
+    switch (inl_8014601C_4afb(actor)) {
     case 0:
         r = D_8014BED4[k];
         break;
@@ -27106,17 +27107,17 @@ s32 f_SelectTownCreatureProximityBehavior(u8 *a) {
     return r;
 }
 
-static inline void inl_move(u8 *a) {
+static inline void inl_move(Actor *actor) {
     s32 dx, dz;
 
-    dx = S16_AT(a, 0x48) * S16_AT(a, 0x4E);
-    dz = S16_AT(a, 0x4C) * S16_AT(a, 0x4E);
-    if (U16_AT(a, 0x62) & 1) {
-        S32_AT(a, 0x2C) -= dx;
-        S32_AT(a, 0x34) -= dz;
+    dx = actor->velX * actor->unk4E;
+    dz = actor->velZ * actor->unk4E;
+    if (AS_U16(actor->unk62) & 1) {
+        POS_X(actor) -= dx;
+        POS_Z(actor) -= dz;
     } else {
-        S32_AT(a, 0x2C) += dx;
-        S32_AT(a, 0x34) += dz;
+        POS_X(actor) += dx;
+        POS_Z(actor) += dz;
     }
 }
 /* Runs the common impact response: chooses knockback direction from terrain facing, advances horizontal and
@@ -27378,12 +27379,12 @@ end:
     return res;
 }
 
-static inline s16 inl_wall(u8 *a) {
+static inline s16 inl_wall(Actor *actor) {
     u8 *q;
 
-    if (a[0x5F] == 0) return 0;
-    q = a + 0x60;
-    if (a[0x5F] == 3) {
+    if (actor->contactSide == 0) return 0;
+    q = (u8 *)&actor->unk60;
+    if (actor->contactSide == 3) {
         if (U16_AT(q, 2) & 1) return 1;
         return 0;
     }
@@ -27392,87 +27393,87 @@ static inline s16 inl_wall(u8 *a) {
 }
 /* Advances a straight animation-0 run at speed 0x0E00. It returns 1 after passing Tomba and opening at least
  * 320 units of distance, or -1 when terrain blocks the facing side. */
-s16 f_UpdateTownCreatureStraightRun(u8 *a) {
-    u8 *q = a + 0x60;
+s16 f_UpdateTownCreatureStraightRun(Actor *actor) {
+    u8 *q = (u8 *)&actor->unk60;
     s16 res = 0;
     s32 dx, dz;
 
-    switch (a[7]) {
+    switch (actor->subStep) {
     case 0:
         U16_AT(q, 2) &= 0xFFFB;
-        f_UpdateTownCreatureTerrainContact(a);
-        f_SetTownCreatureAnimation(a, 0, 8);
-        S16_AT(a, 0x4E) = 0xE00;
-        a[7]++;
+        f_UpdateTownCreatureTerrainContact(actor);
+        f_SetTownCreatureAnimation(actor, 0, 8);
+        actor->unk4E = 0xE00;
+        actor->subStep++;
     case 1:
-        if (inl_80145EA4(a)) {
-            a[7]++;
+        if (inl_80145EA4(actor)) {
+            actor->subStep++;
         } else if (g_Tomba_u8 & 2) {
-            a[7] = 2;
+            actor->subStep = 2;
             res = 1;
         }
         break;
     case 2:
-        if (f_ApproximateVectorLength2D(S16_AT(a, 0x2E) - g_TombaX, S16_AT(a, 0x36) - g_TombaZ) >= 0x140) {
+        if (f_ApproximateVectorLength2D(actor->x - g_TombaX, actor->z - g_TombaZ) >= 0x140) {
             res = 1;
         }
         break;
     }
-    dx = S16_AT(a, 0x48) * S16_AT(a, 0x4E);
-    dz = S16_AT(a, 0x4C) * S16_AT(a, 0x4E);
-    if (U16_AT(a, 0x62) & 1) {
-        S32_AT(a, 0x2C) -= dx;
-        S32_AT(a, 0x34) -= dz;
+    dx = actor->velX * actor->unk4E;
+    dz = actor->velZ * actor->unk4E;
+    if (AS_U16(actor->unk62) & 1) {
+        POS_X(actor) -= dx;
+        POS_Z(actor) -= dz;
     } else {
-        S32_AT(a, 0x2C) += dx;
-        S32_AT(a, 0x34) += dz;
+        POS_X(actor) += dx;
+        POS_Z(actor) += dz;
     }
-    if (inl_wall(a)) {
+    if (inl_wall(actor)) {
         res = -1;
     }
-    S16_AT(a, 0x32) += 0x10;
-    f_UpdateTownCreatureTerrainContact(a);
-    if (res == 0 && a[0x66] == 0x81 && a[0x29] == 0 && a[4] == 1) {
-        S32_AT(a, 4) = 0x20501;
+    actor->y += 0x10;
+    f_UpdateTownCreatureTerrainContact(actor);
+    if (res == 0 && U8_AT(actor, 0x66) == 0x81 && actor->onGround == 0 && actor->state == 1) {
+        S32_AT(actor, 0x4) = 0x20501;
     }
     return res;
 }
 
 /* Initializes the requested animation and speed, then advances forward with terrain contact for twenty
  * frames. It reports completion unless special-region retirement ends the actor. */
-s32 f_UpdateTownCreatureTimedForwardMove(u8 *a, s32 anim, s32 spd) {
-    u8 *q = a + 0x60;
+s32 f_UpdateTownCreatureTimedForwardMove(Actor *actor, s32 anim, s32 spd) {
+    u8 *q = (u8 *)&actor->unk60;
     s32 res = 0;
     s32 dx, dz;
     s32 f;
 
-    if (a[7] == 0) {
+    if (actor->subStep == 0) {
         U16_AT(q, 2) &= 0xFFFB;
-        f_SetTownCreatureAnimation(a, (s16)anim, 8);
-        S16_AT(a, 0x4E) = spd;
-        a[7]++;
+        f_SetTownCreatureAnimation(actor, (s16)anim, 8);
+        actor->unk4E = spd;
+        actor->subStep++;
     }
-    dx = S16_AT(a, 0x48) * S16_AT(a, 0x4E);
-    dz = S16_AT(a, 0x4C) * S16_AT(a, 0x4E);
+    dx = actor->velX * actor->unk4E;
+    dz = actor->velZ * actor->unk4E;
     if (U16_AT(q, 2) & 1) {
-        S32_AT(a, 0x2C) -= dx;
-        S32_AT(a, 0x34) -= dz;
+        POS_X(actor) -= dx;
+        POS_Z(actor) -= dz;
     } else {
-        S32_AT(a, 0x2C) += dx;
-        S32_AT(a, 0x34) += dz;
+        POS_X(actor) += dx;
+        POS_Z(actor) += dz;
     }
-    S16_AT(a, 0x32) += 0x10;
-    f_UpdateTownCreatureTerrainContact(a);
+    actor->y += 0x10;
+    f_UpdateTownCreatureTerrainContact(actor);
     f = 0;
-    if (a[0x66] == 0x81 && a[0x29] == 0 && a[4] == 1) {
-        S32_AT(a, 4) = 0x20501;
+    if (U8_AT(actor, 0x66) == 0x81 && actor->onGround == 0 && actor->state == 1) {
+        S32_AT(actor, 0x4) = 0x20501;
         f = 1;
     }
     if (f == 0) {
-        if (a[7] >= 0x14) {
+        if (actor->subStep >= 0x14) {
             res = 1;
         } else {
-            a[7]++;
+            actor->subStep++;
         }
     }
     return res;
@@ -27575,92 +27576,92 @@ s32 f_UpdateTownCreatureHopAndBrake(u8 *a) {
 /* Runs behavior-5's initial vertical launch. Animation 0x0E rises with changing vertical velocity,
  * transitions to animation 0x11, then holds its downward velocity for twenty frames before reporting
  * completion. */
-s32 f_UpdateTownCreatureVerticalLaunch(u8 *a) {
-    u8 *q = a + 0x60;
+s32 f_UpdateTownCreatureVerticalLaunch(Actor *actor) {
+    u8 *q = (u8 *)&actor->unk60;
     s32 res = 0;
 
-    switch (a[7]) {
+    switch (actor->subStep) {
     case 0:
         U16_AT(q, 2) &= 0xFFFB;
-        f_UpdateTownCreatureTerrainContact(a);
-        f_SetTownCreatureAnimation(a, 0xE, 0);
-        S16_AT(a, 0x4E) = 0x300;
-        S16_AT(a, 0x50) = -0x1400;
-        a[7]++;
+        f_UpdateTownCreatureTerrainContact(actor);
+        f_SetTownCreatureAnimation(actor, 0xE, 0);
+        actor->unk4E = 0x300;
+        actor->unk50 = -0x1400;
+        actor->subStep++;
     case 1:
-        if ((S16_AT(a, 0x50) += 0x100) >= -0x100) {
-            a[7]++;
+        if ((actor->unk50 += 0x100) >= -0x100) {
+            actor->subStep++;
         }
         break;
     case 2:
-        if ((S16_AT(a, 0x50) += 0x40) >= 0) {
-            f_SetTownCreatureAnimation(a, 0x11, 8);
-            a[7]++;
+        if ((actor->unk50 += 0x40) >= 0) {
+            f_SetTownCreatureAnimation(actor, 0x11, 8);
+            actor->subStep++;
         }
         break;
     case 3:
-        if ((S16_AT(a, 0x50) -= 0x40) < -0x9FF) {
-            S16_AT(a, 0x50) = -0xA00;
-            S16_AT(a, 0x40) = 0x14;
-            a[7]++;
+        if ((actor->unk50 -= 0x40) < -0x9FF) {
+            actor->unk50 = -0xA00;
+            actor->timer = 0x14;
+            actor->subStep++;
         }
         break;
     case 4:
-        if (S16_AT(a, 0x40)-- <= 0) {
+        if (actor->timer-- <= 0) {
             res = 1;
         }
         break;
     }
-    S32_AT(a, 0x30) += S16_AT(a, 0x50) << 8;
+    POS_Y(actor) += actor->unk50 << 8;
     return res;
 }
 
 /* Continues behavior-5's airborne motion until ground contact, increasing vertical velocity and pitch. On
  * landing it clears pitch, switches to animation 0x0F, and reports after twenty settle frames. */
-s32 f_UpdateTownCreatureLaunchLanding(u8 *a) {
-    u8 *q = a + 0x60;
+s32 f_UpdateTownCreatureLaunchLanding(Actor *actor) {
+    u8 *q = (u8 *)&actor->unk60;
     s32 res = 0;
     s32 dx, dz;
 
-    switch (a[7]) {
+    switch (actor->subStep) {
     case 0:
         U16_AT(q, 2) &= 0xFFFB;
-        f_SetTownCreatureAnimation(a, 0x11, 8);
-        a[0x29] = 0;
-        a[7]++;
+        f_SetTownCreatureAnimation(actor, 0x11, 8);
+        actor->onGround = 0;
+        actor->subStep++;
     case 1:
-        f_UpdateTownCreatureTerrainContact(a);
-        if (a[0x29] != 0) {
-            f_SetTownCreatureAnimation(a, 0xF, 0);
-            S16_AT(a, 0x58) = 0;
-            a[7]++;
+        f_UpdateTownCreatureTerrainContact(actor);
+        if (actor->onGround != 0) {
+            f_SetTownCreatureAnimation(actor, 0xF, 0);
+            actor->rotZ = 0;
+            actor->subStep++;
         } else {
-            dx = S16_AT(a, 0x48) * S16_AT(a, 0x4E);
-            dz = S16_AT(a, 0x4C) * S16_AT(a, 0x4E);
-            if (U16_AT(a, 0x62) & 1) {
-                S32_AT(a, 0x2C) -= dx;
-                S32_AT(a, 0x34) -= dz;
+            dx = actor->velX * actor->unk4E;
+            dz = actor->velZ * actor->unk4E;
+            if (actor->unk62 & 1) {
+                POS_X(actor) -= dx;
+                POS_Z(actor) -= dz;
             } else {
-                S32_AT(a, 0x2C) += dx;
-                S32_AT(a, 0x34) += dz;
+                POS_X(actor) += dx;
+                POS_Z(actor) += dz;
             }
-            S16_AT(a, 0x50) += 0x80;
-            if (S16_AT(a, 0x58) < 0x12C) {
-                S16_AT(a, 0x58) += 0x14;
+            actor->unk50 += 0x80;
+            if (actor->rotZ < 0x12C) {
+                actor->rotZ += 0x14;
             }
         }
         break;
     default:
-        S16_AT(a, 0x32) += 0x10;
-        f_UpdateTownCreatureTerrainContact(a);
-        if (a[7] >= 0x14) {
+        actor->y += 0x10;
+        f_UpdateTownCreatureTerrainContact(actor);
+        if (actor->subStep >= 0x14) {
             res = 1;
         } else {
-            a[7]++;
+            actor->subStep++;
         }
         break;
     }
-    S32_AT(a, 0x30) += S16_AT(a, 0x50) << 8;
+    POS_Y(actor) += actor->unk50 << 8;
     return res;
 }
 
@@ -27770,8 +27771,8 @@ s32 f_UpdateTownCreatureRandomIdle(u8 *a) {
 
 extern u8 D_8014BEA4[];
 /* f_GetTownCreatureProximityBand, inlined */
-static inline s16 inl_8014601C(u8 *a) {
-    s16 d = f_ApproximateVectorLength2D(S16_AT(a, 0x2E) - g_TombaX, S16_AT(a, 0x36) - g_TombaZ);
+static inline s16 inl_8014601C(Actor *actor) {
+    s16 d = f_ApproximateVectorLength2D(actor->x - g_TombaX, actor->z - g_TombaZ);
 
     if ((g_Tomba_appearanceFlags & 0x8200) || d > 0x640) {
         return -1;
@@ -27786,46 +27787,46 @@ static inline s16 inl_8014601C(u8 *a) {
 }
 /* Runs major behavior 1's idle decision loop. It uses a random duration table with animation 0x16, watches
  * side contact and Tomba distance, and returns transition codes 1..4 for the central behavior dispatcher. */
-s32 f_UpdateTownCreatureIdleDecision(u8 *a) {
-    u8 *q = a + 0x60;
+s32 f_UpdateTownCreatureIdleDecision(Actor *actor) {
+    u8 *q = (u8 *)&actor->unk60;
     s32 res = 0;
     s32 dx, dz;
 
-    switch (a[7]) {
+    switch (actor->subStep) {
     case 0:
         U16_AT(q, 2) &= 0xFFFB;
-        a[7]++;
+        actor->subStep++;
     case 1:
-        S16_AT(a, 0x40) = D_8014BEA4[rand() & 0xF];
-        f_SetTownCreatureAnimation(a, 0x16, 8);
-        S16_AT(a, 0x48) = S16_AT(a, 0x4A) = S16_AT(a, 0x4C) = 0;
-        a[7]++;
+        actor->timer = D_8014BEA4[rand() & 0xF];
+        f_SetTownCreatureAnimation(actor, 0x16, 8);
+        actor->velX = actor->velY = actor->velZ = 0;
+        actor->subStep++;
     case 2:
-        if (S16_AT(a, 0x40)-- > 0) {
-            if (inl_wall(a)) {
+        if (actor->timer-- > 0) {
+            if (inl_wall(actor)) {
                 res = 3;
                 if (rand() & 0x8000) {
                     res = 2;
                 }
                 break;
             }
-            if ((S16_AT(a, 0x4E) = U16_AT(*(u8 **)(a + 0x38), 4)) & 1) {
+            if ((actor->unk4E = U16_AT(actor->sequence, 4)) & 1) {
                 q[7] = 1;
-                if (inl_8014601C(a) > 0) {
+                if (inl_8014601C(actor) > 0) {
                     res = 4;
                 }
             }
-            dx = S16_AT(a, 0x48) * S16_AT(a, 0x4E);
-            dz = S16_AT(a, 0x4C) * S16_AT(a, 0x4E);
-            if (U16_AT(a, 0x62) & 1) {
-                S32_AT(a, 0x2C) -= dx;
-                S32_AT(a, 0x34) -= dz;
+            dx = actor->velX * actor->unk4E;
+            dz = actor->velZ * actor->unk4E;
+            if (actor->unk62 & 1) {
+                POS_X(actor) -= dx;
+                POS_Z(actor) -= dz;
             } else {
-                S32_AT(a, 0x2C) += dx;
-                S32_AT(a, 0x34) += dz;
+                POS_X(actor) += dx;
+                POS_Z(actor) += dz;
             }
         } else {
-            if (inl_8014601C(a) > 0) {
+            if (inl_8014601C(actor) > 0) {
                 res = 4;
             } else {
                 res = 1;
@@ -27833,8 +27834,8 @@ s32 f_UpdateTownCreatureIdleDecision(u8 *a) {
         }
         break;
     }
-    S16_AT(a, 0x32) += 0x10;
-    f_UpdateTownCreatureTerrainContact(a);
+    actor->y += 0x10;
+    f_UpdateTownCreatureTerrainContact(actor);
     return res;
 }
 
@@ -27898,110 +27899,110 @@ s16 f_UpdateTownCreatureApproachTomba(u8 *a, s32 dist, s32 spd) {
 /* Runs behavior-0x0B's animation 0x25..0x29 charge-and-leap sequence, including turnaround, airborne
  * acceleration, landing particles, and a final short recoil. Returns -1 for a blocking side contact and 1 on
  * completion. */
-s16 f_UpdateTownCreatureLeapingCharge(u8 *a) {
-    u8 *q = a + 0x60;
+s16 f_UpdateTownCreatureLeapingCharge(Actor *actor) {
+    u8 *q = (u8 *)&actor->unk60;
     s16 res = 0;
     s16 v[8];
     s16 t;
 
-    switch (a[7]) {
+    switch (actor->subStep) {
     case 0:
-        f_SetTownCreatureAnimation(a, 0x25, 5);
-        S16_AT(a, 0x42) = 0x23;
-        a[7]++;
+        f_SetTownCreatureAnimation(actor, 0x25, 5);
+        actor->timer2 = 0x23;
+        actor->subStep++;
     case 1:
-        if (U16_AT(*(u8 **)(a + 0x38), 4) != 0) {
-            a[7]++;
+        if (U16_AT(actor->sequence, 4) != 0) {
+            actor->subStep++;
         }
-        S16_AT(a, 0x4E) += (0x500 - S16_AT(a, 0x4E)) >> 6;
-        S16_AT(a, 0x32) += 0x10;
-        f_UpdateTownCreatureTerrainContact(a);
+        actor->unk4E += (0x500 - actor->unk4E) >> 6;
+        actor->y += 0x10;
+        f_UpdateTownCreatureTerrainContact(actor);
         break;
     case 2:
         U16_AT(q, 2) ^= 1;
-        S16_AT(a, 0x4E) = 0;
-        S16_AT(a, 0x56) += 0x800;
-        S16_AT(a, 0x58) = -S16_AT(a, 0x58);
-        f_SetTownCreatureAnimation(a, 0x26, 0);
-        S16_AT(a, 0x42) = 0xE;
-        a[7]++;
+        actor->unk4E = 0;
+        actor->rotY += 0x800;
+        actor->rotZ = -actor->rotZ;
+        f_SetTownCreatureAnimation(actor, 0x26, 0);
+        actor->timer2 = 0xE;
+        actor->subStep++;
     case 3:
-        S16_AT(a, 0x32) += 0x10;
-        f_UpdateTownCreatureTerrainContact(a);
-        if (S16_AT(a, 0x42)-- <= 0) {
-            a[7]++;
+        actor->y += 0x10;
+        f_UpdateTownCreatureTerrainContact(actor);
+        if (actor->timer2-- <= 0) {
+            actor->subStep++;
         }
         break;
     case 4:
-        f_SetTownCreatureAnimation(a, 0x27, 3);
-        S16_AT(a, 0x50) = -0x1F;
-        S16_AT(a, 0x4E) = -0x1B6C;
-        a[7]++;
+        f_SetTownCreatureAnimation(actor, 0x27, 3);
+        actor->unk50 = -0x1F;
+        actor->unk4E = -0x1B6C;
+        actor->subStep++;
     case 5:
-        S16_AT(a, 0x32) += S16_AT(a, 0x50);
-        S16_AT(a, 0x50) += 4;
-        if (S16_AT(a, 0x4E) < 0) {
-            if ((S16_AT(a, 0x4E) += 0x40) > -0xA00) {
-                S16_AT(a, 0x4E) = -0xA00;
+        actor->y += actor->unk50;
+        actor->unk50 += 4;
+        if (actor->unk4E < 0) {
+            if ((actor->unk4E += 0x40) > -0xA00) {
+                actor->unk4E = -0xA00;
             }
         }
-        if (inl_wall(a)) {
+        if (inl_wall(actor)) {
             res = -1;
         }
-        f_UpdateTownCreatureTerrainContact(a);
-        if (S16_AT(a, 0x50) >= 0) {
-            a[7]++;
+        f_UpdateTownCreatureTerrainContact(actor);
+        if (actor->unk50 >= 0) {
+            actor->subStep++;
         }
         break;
     case 6:
-        S16_AT(a, 0x32) += S16_AT(a, 0x50);
-        S16_AT(a, 0x50) += 4;
-        if (S16_AT(a, 0x50) < 0x3C) {
-            S16_AT(a, 0x50) += 4;
+        actor->y += actor->unk50;
+        actor->unk50 += 4;
+        if (actor->unk50 < 0x3C) {
+            actor->unk50 += 4;
         }
-        if (inl_wall(a)) {
+        if (inl_wall(actor)) {
             res = -1;
         }
-        f_UpdateTownCreatureTerrainContact(a);
-        if (a[0x29] != 0) {
-            S16_AT(a, 0x4E) = -0xA00;
-            S16_AT(a, 0x42) = 0x1E;
-            *(volatile s16 *)(a + 0x50) = 0;
-            S16_AT(a, 0x50) = -0x3C;
-            a[7]++;
-            f_SetTownCreatureAnimation(a, 0x28, 4);
+        f_UpdateTownCreatureTerrainContact(actor);
+        if (actor->onGround != 0) {
+            actor->unk4E = -0xA00;
+            actor->timer2 = 0x1E;
+            *(volatile s16 *)((u8 *)&actor->unk50) = 0;
+            actor->unk50 = -0x3C;
+            actor->subStep++;
+            f_SetTownCreatureAnimation(actor, 0x28, 4);
         }
         break;
     case 7:
-        S16_AT(a, 0x32) += 0x10;
-        f_UpdateTownCreatureTerrainContact(a);
-        if (S16_AT(a, 0x4E) < 0) {
-            if ((S16_AT(a, 0x4E) += 0x40) > -0x400) {
-                S16_AT(a, 0x4E) = -0x400;
+        actor->y += 0x10;
+        f_UpdateTownCreatureTerrainContact(actor);
+        if (actor->unk4E < 0) {
+            if ((actor->unk4E += 0x40) > -0x400) {
+                actor->unk4E = -0x400;
             }
         }
-        if (S16_AT(a, 0x42)-- <= 0 || (g_Tomba_u8 & 2)) {
-            S16_AT(a, 0x42) = 0xA;
-            a[7]++;
-            f_SetTownCreatureAnimation(a, 0x29, 5);
+        if (actor->timer2-- <= 0 || (g_Tomba_u8 & 2)) {
+            actor->timer2 = 0xA;
+            actor->subStep++;
+            f_SetTownCreatureAnimation(actor, 0x29, 5);
         }
-        if ((S16_AT(a, 0x42) & 3) == 0) {
-            v[1] = S16_AT(a, 0x2E);
-            v[3] = S16_AT(a, 0x32) + 0x50;
-            v[5] = S16_AT(a, 0x36);
+        if ((actor->timer2 & 3) == 0) {
+            v[1] = actor->x;
+            v[3] = actor->y + 0x50;
+            v[5] = actor->z;
             f_SpawnTransientEffectAtFixedPosition(0, v, -0x32);
         }
         break;
     case 8:
-        S16_AT(a, 0x4E) = -S16_AT(a, 0x4E) >> 5;
-        S16_AT(a, 0x32) += 0x10;
-        f_UpdateTownCreatureTerrainContact(a);
-        if (S16_AT(a, 0x42)-- <= 0) {
+        actor->unk4E = -actor->unk4E >> 5;
+        actor->y += 0x10;
+        f_UpdateTownCreatureTerrainContact(actor);
+        if (actor->timer2-- <= 0) {
             res = 1;
         }
         break;
     }
-    inl_move(a);
+    inl_move(actor);
     return res;
 }
 
@@ -28198,95 +28199,95 @@ s32 f_UpdateTownCreatureJumpingAttack(u8 *a) {
 }
 
 /* f_UpdateTownCreatureTurnaround, inlined */
-static inline s32 inl_turn(u8 *a) {
+static inline s32 inl_turn(Actor *actor) {
     s32 r = 0;
-    u8 *q = a + 0x60;
+    u8 *q = (u8 *)&actor->unk60;
 
-    switch (a[7]) {
+    switch (actor->subStep) {
     case 0:
         U16_AT(q, 2) &= ~4;
-        f_SetTownCreatureAnimation(a, 0x1A, 8);
-        S16_AT(a, 0x4E) = 0;
-        a[7] = 1;
+        f_SetTownCreatureAnimation(actor, 0x1A, 8);
+        actor->unk4E = 0;
+        actor->subStep = 1;
     case 1:
-        if (U16_AT(PTR_AT(a, 0x38), 4) != 0) {
+        if (U16_AT(actor->sequence, 4) != 0) {
             U16_AT(q, 2) ^= 1;
-            S16_AT(a, 0x56) += 0x800;
-            f_SetTownCreatureAnimation(a, 7, 0);
-            a[7] = 2;
+            actor->rotY += 0x800;
+            f_SetTownCreatureAnimation(actor, 7, 0);
+            actor->subStep = 2;
         }
         break;
     default:
-        if (a[7] >= 0x14) {
+        if (actor->subStep >= 0x14) {
             r = 1;
         } else {
-            a[7]++;
+            actor->subStep++;
         }
         break;
     }
-    S16_AT(a, 0x32) += 0x10;
-    f_UpdateTownCreatureTerrainContact(a);
+    actor->y += 0x10;
+    f_UpdateTownCreatureTerrainContact(actor);
     return r;
 }
 /* f_UpdateTownCreatureRisingReaction, inlined */
-static inline s32 inl_wait(u8 *a, s32 b, u8 c) {
-    u16 *f = (u16 *)(a + 0x60);
+static inline s32 inl_wait(Actor *actor, s32 b, u8 c) {
+    u16 *f = (u16 *)((u8 *)&actor->unk60);
     s32 r = 0;
 
-    if (a[7] == 0) {
+    if (actor->subStep == 0) {
         f[1] &= 0xFFFB;
-        f_SetTownCreatureAnimation(a, (s16)b, 8);
-        a[7] = c;
-        S16_AT(a, 0x4E) = 0;
+        f_SetTownCreatureAnimation(actor, (s16)b, 8);
+        actor->subStep = c;
+        actor->unk4E = 0;
     }
-    if (a[7] < 2) {
+    if (actor->subStep < 2) {
         r = 1;
     } else {
-        a[7]--;
+        actor->subStep--;
     }
-    S16_AT(a, 0x32) += 0x10;
-    f_UpdateTownCreatureTerrainContact(a);
+    actor->y += 0x10;
+    f_UpdateTownCreatureTerrainContact(actor);
     return r;
 }
 /* Central dispatcher for normal town-creature major behavior states 0..0x0F. It sequences the shared turn,
  * idle, movement, knockback, approach, dash, charge, and leap helpers and returns completed reactions to the
  * default idle state. */
-void f_UpdateTownCreatureBehaviorState(u8 *a) {
-    u8 *q = a + 0x60;
+void f_UpdateTownCreatureBehaviorState(Actor *actor) {
+    u8 *q = (u8 *)&actor->unk60;
     s16 r;
     u16 t;
 
-    switch (a[5]) {
+    switch (actor->subState) {
     case 0:
         U16_AT(q, 2) &= 0xFFFB;
-        S32_AT(a, 4) = 0x101;
+        S32_AT(actor, 0x4) = 0x101;
     case 1:
-        switch (a[6]) {
+        switch (actor->step) {
         case 0:
-            S16_AT(a, 6) = 1;
+            S16_AT(actor, 0x6) = 1;
         case 1:
-            switch ((s16)f_UpdateTownCreatureIdleDecision(a)) {
+            switch ((s16)f_UpdateTownCreatureIdleDecision(actor)) {
             case 1:
                 if ((s8)--q[4] > 0) {
-                    S32_AT(a, 4) = 0x201;
+                    S32_AT(actor, 0x4) = 0x201;
                 } else {
-                    S32_AT(a, 4) = 0x301;
+                    S32_AT(actor, 0x4) = 0x301;
                     q[4] = (rand() >> 8) & 3;
                 }
                 break;
             case 2:
-                S32_AT(a, 4) = 0x501;
+                S32_AT(actor, 0x4) = 0x501;
                 break;
             case 3:
-                S32_AT(a, 4) = 0x401;
+                S32_AT(actor, 0x4) = 0x401;
                 break;
             case 4:
-                t = ((s32 (*)())f_SelectTownCreatureProximityBehavior)(a, inl_8014601C(a));
+                t = ((s32 (*)())f_SelectTownCreatureProximityBehavior)(actor, inl_8014601C(actor));
                 if (t == 0) {
-                    S32_AT(a, 4) = 0x301;
+                    S32_AT(actor, 0x4) = 0x301;
                 } else {
-                    a[5] = t;
-                    a[6] = 0;
+                    actor->subState = t;
+                    actor->step = 0;
                 }
                 break;
             }
@@ -28294,301 +28295,301 @@ void f_UpdateTownCreatureBehaviorState(u8 *a) {
         }
         break;
     case 2:
-        switch (a[6]) {
+        switch (actor->step) {
         case 0:
-            S16_AT(a, 6) = 1;
+            S16_AT(actor, 0x6) = 1;
         case 1:
-            if ((s16)f_UpdateTownCreatureRandomIdle(a)) {
-                S32_AT(a, 4) = 0x101;
+            if ((s16)f_UpdateTownCreatureRandomIdle(actor)) {
+                S32_AT(actor, 0x4) = 0x101;
             }
             break;
         }
         break;
     case 5:
-        switch (a[6]) {
+        switch (actor->step) {
         case 0:
-            S16_AT(a, 6) = 1;
+            S16_AT(actor, 0x6) = 1;
         case 1:
-            if ((s16)f_UpdateTownCreatureRandomIdle(a)) {
-                S16_AT(a, 6) = 2;
+            if ((s16)f_UpdateTownCreatureRandomIdle(actor)) {
+                S16_AT(actor, 0x6) = 2;
             }
             break;
         case 2:
-            if ((s16)f_UpdateTownCreatureVerticalLaunch(a)) {
-                S16_AT(a, 6) = 3;
+            if ((s16)f_UpdateTownCreatureVerticalLaunch(actor)) {
+                S16_AT(actor, 0x6) = 3;
             }
             break;
         case 3:
-            if ((s16)f_UpdateTownCreatureLaunchLanding(a)) {
-                S32_AT(a, 4) = 0x101;
+            if ((s16)f_UpdateTownCreatureLaunchLanding(actor)) {
+                S32_AT(actor, 0x4) = 0x101;
             }
             break;
         }
         break;
     case 4:
-        switch (a[6]) {
+        switch (actor->step) {
         case 0:
-            S16_AT(a, 6) = 1;
+            S16_AT(actor, 0x6) = 1;
         case 1:
-            if ((s16)f_UpdateTownCreatureRandomIdle(a)) {
-                S16_AT(a, 6) = 2;
+            if ((s16)f_UpdateTownCreatureRandomIdle(actor)) {
+                S16_AT(actor, 0x6) = 2;
             }
             break;
         case 2:
-            if ((s16)inl_turn(a)) {
-                S32_AT(a, 4) = 0x101;
+            if ((s16)inl_turn(actor)) {
+                S32_AT(actor, 0x4) = 0x101;
             }
             break;
         }
         break;
     case 3:
-        switch (a[6]) {
+        switch (actor->step) {
         case 0:
-            S16_AT(a, 6) = 1;
+            S16_AT(actor, 0x6) = 1;
         case 1:
-            if ((s16)inl_wait(a, 5, 0x2D)) {
+            if ((s16)inl_wait(actor, 5, 0x2D)) {
                 if (rand() & 0x8000) {
-                    S32_AT(a, 4) = 0x101;
+                    S32_AT(actor, 0x4) = 0x101;
                 } else {
-                    S16_AT(a, 6) = 2;
+                    S16_AT(actor, 0x6) = 2;
                 }
             }
             break;
         case 2:
-            if ((s16)inl_turn(a)) {
-                S32_AT(a, 4) = 0x101;
+            if ((s16)inl_turn(actor)) {
+                S32_AT(actor, 0x4) = 0x101;
             }
             break;
         }
         break;
     case 6:
-        switch (a[6]) {
+        switch (actor->step) {
         case 0:
         case 1:
-            f_UpdateTownCreatureFaceTomba(a);
+            f_UpdateTownCreatureFaceTomba(actor);
             break;
         case 2:
-            if ((s16)f_UpdateTownCreatureTimedForwardMove(a, 0x20, 0x500)) {
-                S16_AT(a, 6) = 3;
+            if ((s16)f_UpdateTownCreatureTimedForwardMove(actor, 0x20, 0x500)) {
+                S16_AT(actor, 0x6) = 3;
             }
             break;
         case 3:
-            if ((s16)f_UpdateTownCreatureTimedForwardMove(a, 0, 0x1900)) {
-                S16_AT(a, 6) = 4;
+            if ((s16)f_UpdateTownCreatureTimedForwardMove(actor, 0, 0x1900)) {
+                S16_AT(actor, 0x6) = 4;
             }
-            if (inl_wall(a)) {
-                S32_AT(a, 4) = 0xA01;
+            if (inl_wall(actor)) {
+                S32_AT(actor, 0x4) = 0xA01;
             }
             break;
         case 4:
-            if ((s16)f_UpdateTownCreatureHopAndBrake(a)) {
-                S16_AT(a, 6) = 5;
+            if ((s16)f_UpdateTownCreatureHopAndBrake(actor)) {
+                S16_AT(actor, 0x6) = 5;
             }
-            if (inl_wall(a)) {
-                S32_AT(a, 4) = 0xA01;
+            if (inl_wall(actor)) {
+                S32_AT(actor, 0x4) = 0xA01;
             }
             break;
         case 5:
-            if ((s16)inl_wait(a, 0xA, 0x5A)) {
-                S32_AT(a, 4) = 0x101;
+            if ((s16)inl_wait(actor, 0xA, 0x5A)) {
+                S32_AT(actor, 0x4) = 0x101;
             }
             break;
         }
         break;
     case 7:
-        switch (a[6]) {
+        switch (actor->step) {
         case 0:
         case 1:
-            f_UpdateTownCreatureFaceTomba(a);
+            f_UpdateTownCreatureFaceTomba(actor);
             break;
         case 2:
-            if ((s16)f_UpdateTownCreatureStraightRun(a)) {
-                S16_AT(a, 6) = 3;
+            if ((s16)f_UpdateTownCreatureStraightRun(actor)) {
+                S16_AT(actor, 0x6) = 3;
             }
             break;
         case 3:
-            if ((s16)inl_wait(a, 5, 0x2D)) {
-                S32_AT(a, 4) = 0x101;
+            if ((s16)inl_wait(actor, 5, 0x2D)) {
+                S32_AT(actor, 0x4) = 0x101;
             }
             break;
         }
         break;
     case 11:
-        switch (a[6]) {
+        switch (actor->step) {
         case 0:
         case 1:
-            f_UpdateTownCreatureFaceTomba(a);
+            f_UpdateTownCreatureFaceTomba(actor);
             break;
         case 2:
-            r = f_UpdateTownCreatureApproachTomba(a, 0x300, 0x1E00);
+            r = f_UpdateTownCreatureApproachTomba(actor, 0x300, 0x1E00);
             if (r == -1) {
-                S32_AT(a, 4) = 0xA01;
+                S32_AT(actor, 0x4) = 0xA01;
             } else if (r != 0) {
-                S16_AT(a, 6) = 3;
-            } else if (inl_wall(a)) {
-                S32_AT(a, 4) = 0xA01;
+                S16_AT(actor, 0x6) = 3;
+            } else if (inl_wall(actor)) {
+                S32_AT(actor, 0x4) = 0xA01;
             }
             break;
         case 3:
-            r = f_UpdateTownCreatureLeapingCharge(a);
+            r = f_UpdateTownCreatureLeapingCharge(actor);
             if (r == -1) {
-                S32_AT(a, 4) = 0xA01;
+                S32_AT(actor, 0x4) = 0xA01;
             } else if (r != 0) {
-                S16_AT(a, 6) = 4;
-            } else if (inl_wall(a)) {
-                S32_AT(a, 4) = 0xA01;
+                S16_AT(actor, 0x6) = 4;
+            } else if (inl_wall(actor)) {
+                S32_AT(actor, 0x4) = 0xA01;
             }
             break;
         case 4:
-            if ((s16)inl_wait(a, 0xA, 0x3C)) {
-                S32_AT(a, 4) = 0x101;
+            if ((s16)inl_wait(actor, 0xA, 0x3C)) {
+                S32_AT(actor, 0x4) = 0x101;
             }
             break;
         }
         break;
     case 13:
-        switch (a[6]) {
+        switch (actor->step) {
         case 0:
         case 1:
-            f_UpdateTownCreatureFaceTomba(a);
+            f_UpdateTownCreatureFaceTomba(actor);
             break;
         case 2:
-            r = f_UpdateTownCreatureExtendedLeap(a);
+            r = f_UpdateTownCreatureExtendedLeap(actor);
             if (r == -1) {
-                S32_AT(a, 4) = 0xA01;
+                S32_AT(actor, 0x4) = 0xA01;
             } else if (r != 0) {
-                S16_AT(a, 6) = 3;
+                S16_AT(actor, 0x6) = 3;
             }
             break;
         case 3:
-            if ((s16)inl_wait(a, 5, 0x2D)) {
-                S32_AT(a, 4) = 0x101;
+            if ((s16)inl_wait(actor, 5, 0x2D)) {
+                S32_AT(actor, 0x4) = 0x101;
             }
             break;
         }
         break;
     case 12:
-        switch (a[6]) {
+        switch (actor->step) {
         case 0:
         case 1:
-            f_UpdateTownCreatureFaceTomba(a);
+            f_UpdateTownCreatureFaceTomba(actor);
             break;
         case 2:
-            if (f_ApproximateVectorLength2D(S16_AT(a, 0x2E) - g_TombaX, S16_AT(a, 0x36) - g_TombaZ) < 0x320) {
-                S16_AT(a, 6) = 3;
+            if (f_ApproximateVectorLength2D(actor->x - g_TombaX, actor->z - g_TombaZ) < 0x320) {
+                S16_AT(actor, 0x6) = 3;
                 break;
             }
-            r = f_UpdateTownCreatureApproachTomba(a, 0x320, 0x1E00);
+            r = f_UpdateTownCreatureApproachTomba(actor, 0x320, 0x1E00);
             if (r == -1) {
-                S32_AT(a, 4) = 0xA01;
+                S32_AT(actor, 0x4) = 0xA01;
             } else if (r != 0) {
-                S16_AT(a, 6) = 3;
+                S16_AT(actor, 0x6) = 3;
             }
             break;
         case 3:
-            r = f_UpdateTownCreatureJumpingAttack(a);
+            r = f_UpdateTownCreatureJumpingAttack(actor);
             if (r == -1) {
-                S32_AT(a, 4) = 0xA01;
+                S32_AT(actor, 0x4) = 0xA01;
             } else if (r != 0) {
                 if (g_Tomba_u8 & 2) {
-                    S32_AT(a, 4) = 0xF01;
+                    S32_AT(actor, 0x4) = 0xF01;
                 } else {
-                    S32_AT(a, 4) = 0x101;
+                    S32_AT(actor, 0x4) = 0x101;
                 }
             }
             break;
         }
         break;
     case 8:
-        switch (a[6]) {
+        switch (actor->step) {
         case 0:
         case 1:
-            f_UpdateTownCreatureFaceTomba(a);
+            f_UpdateTownCreatureFaceTomba(actor);
             break;
         case 2:
-            if ((s16)f_UpdateTownCreatureAlternatingDash(a)) {
-                S16_AT(a, 6) = 3;
+            if ((s16)f_UpdateTownCreatureAlternatingDash(actor)) {
+                S16_AT(actor, 0x6) = 3;
             }
             break;
         case 3:
-            if ((s16)f_UpdateTownCreatureTimedForwardMove(a, 0x20, 0x500)) {
-                S16_AT(a, 6) = 4;
+            if ((s16)f_UpdateTownCreatureTimedForwardMove(actor, 0x20, 0x500)) {
+                S16_AT(actor, 0x6) = 4;
             }
             break;
         case 4:
-            if ((s16)f_UpdateTownCreatureFleeRun(a)) {
-                S16_AT(a, 6) = 5;
+            if ((s16)f_UpdateTownCreatureFleeRun(actor)) {
+                S16_AT(actor, 0x6) = 5;
             }
-            if (inl_wall(a)) {
-                S32_AT(a, 4) = 0xA01;
+            if (inl_wall(actor)) {
+                S32_AT(actor, 0x4) = 0xA01;
             }
             break;
         case 5:
-            if ((s16)inl_wait(a, 0x1F, 0x32)) {
-                S16_AT(a, 6) = 6;
+            if ((s16)inl_wait(actor, 0x1F, 0x32)) {
+                S16_AT(actor, 0x6) = 6;
             }
             break;
         case 6:
-            if ((s16)inl_wait(a, 5, 0x2D)) {
-                S32_AT(a, 4) = 0x101;
+            if ((s16)inl_wait(actor, 5, 0x2D)) {
+                S32_AT(actor, 0x4) = 0x101;
             }
             break;
         }
         break;
     case 14:
-        switch (a[6]) {
+        switch (actor->step) {
         case 0:
-            S16_AT(a, 6) = 1;
+            S16_AT(actor, 0x6) = 1;
         case 1:
-            if ((s16)inl_wait(a, 0x2F, 0x1E)) {
-                S32_AT(a, 4) = 0x101;
+            if ((s16)inl_wait(actor, 0x2F, 0x1E)) {
+                S32_AT(actor, 0x4) = 0x101;
             }
             break;
         }
         break;
     case 15:
-        switch (a[6]) {
+        switch (actor->step) {
         case 0:
-            S16_AT(a, 6) = 1;
+            S16_AT(actor, 0x6) = 1;
         case 1:
-            if ((s16)inl_wait(a, 0x30, 0x1E)) {
-                S32_AT(a, 4) = 0x101;
+            if ((s16)inl_wait(actor, 0x30, 0x1E)) {
+                S32_AT(actor, 0x4) = 0x101;
             }
             break;
         }
         break;
     case 9:
-        switch (a[6]) {
+        switch (actor->step) {
         case 0:
-            S16_AT(a, 6) = 1;
+            S16_AT(actor, 0x6) = 1;
         case 1:
-            if ((s16)f_UpdateTownCreatureKnockbackBounce(a)) {
-                S16_AT(a, 6) = 2;
+            if ((s16)f_UpdateTownCreatureKnockbackBounce(actor)) {
+                S16_AT(actor, 0x6) = 2;
             }
             break;
         case 2:
-            if ((s16)f_UpdateTownCreaturePostKnockbackRecovery(a)) {
-                S32_AT(a, 4) = 0x101;
+            if ((s16)f_UpdateTownCreaturePostKnockbackRecovery(actor)) {
+                S32_AT(actor, 0x4) = 0x101;
             }
             break;
         }
         break;
     case 10:
-        switch (a[6]) {
+        switch (actor->step) {
         case 0:
-            S16_AT(a, 6) = 1;
+            S16_AT(actor, 0x6) = 1;
         case 1:
-            r = f_UpdateTownCreatureKnockbackBounce(a);
-            if (a[7] < 3) {
-                S16_AT(a, 0x58) = 0;
+            r = f_UpdateTownCreatureKnockbackBounce(actor);
+            if (actor->subStep < 3) {
+                actor->rotZ = 0;
             }
             if (r) {
-                S16_AT(a, 6) = 2;
+                S16_AT(actor, 0x6) = 2;
             }
             break;
         case 2:
-            if ((s16)f_UpdateTownCreaturePostKnockbackRecovery(a)) {
-                S32_AT(a, 4) = 0x101;
+            if ((s16)f_UpdateTownCreaturePostKnockbackRecovery(actor)) {
+                S32_AT(actor, 0x4) = 0x101;
             }
             break;
         }
@@ -28676,84 +28677,84 @@ s32 f_UpdateTownCreatureVariantActivation(u8 *a) {
 typedef struct { u8 b0 : 6; u8 b6 : 1; u8 b7 : 1; } Bits1B;
 typedef struct { u8 b0 : 1; u8 b1 : 1; u8 b2 : 6; } BitsD;
 extern s8 D_8014BF5E;
-static inline s32 inl_gone(u8 *a)
+static inline s32 inl_gone(Actor *actor)
 {
-    u8 *q = a + 0x60;
-    s16 y = S16_AT(a, 0x32);
+    u8 *q = (u8 *)&actor->unk60;
+    s16 y = actor->y;
 
     if (y > 0) return 1;
     if (q[6] == 0x81) return y >= -0x81;
     return g_Tomba_zone >= 0xC;
 }
-static inline void inl_move_c144(u8 *a)
+static inline void inl_move_c144(Actor *actor)
 {
     s32 dx, dz;
 
-    dx = S16_AT(a, 0x48) * S16_AT(a, 0x4E);
-    dz = S16_AT(a, 0x4C) * S16_AT(a, 0x4E);
-    if (U16_AT(a, 0x62) & 1) {
-        S32_AT(a, 0x2C) -= dx;
-        S32_AT(a, 0x34) -= dz;
+    dx = actor->velX * actor->unk4E;
+    dz = actor->velZ * actor->unk4E;
+    if (actor->unk62 & 1) {
+        POS_X(actor) -= dx;
+        POS_Z(actor) -= dz;
     } else {
-        S32_AT(a, 0x2C) += dx;
-        S32_AT(a, 0x34) += dz;
+        POS_X(actor) += dx;
+        POS_Z(actor) += dz;
     }
 }
 /* Handles lifecycle state 2 for town-creature interactions. It routes impact knockback, recovery,
  * color/contact effects, pig-ball spawning and alternate capture handling, then restores normal lifecycle
  * state or retires the actor. */
-void f_UpdateTownCreatureInteractionLifecycle(u8 *a)
+void f_UpdateTownCreatureInteractionLifecycle(Actor *actor)
 {
-    u16 *m = (u16 *)(a + 0x60);
+    u16 *m = (u16 *)((u8 *)&actor->unk60);
     s16 v[6];
     s32 r;
 
-    switch (a[5]) {
+    switch (actor->subState) {
     case 4:
-        if ((S32_AT(a, 4) & 0xFFFF00) == 0x400) {
-            f_SetActorRenderTint(a, 0x20, 0x30, 0xFF);
+        if ((S32_AT(actor, 0x4) & 0xFFFF00) == 0x400) {
+            f_SetActorRenderTint(actor, 0x20, 0x30, 0xFF);
         }
     case 5:
-        if ((S32_AT(a, 4) & 0xFFFF00) == 0x500) {
-            f_SetActorRenderTint(a, 0xFF, 0x30, 0x30);
+        if ((S32_AT(actor, 0x4) & 0xFFFF00) == 0x500) {
+            f_SetActorRenderTint(actor, 0xFF, 0x30, 0x30);
         }
     case 0:
     case 6:
-        if (inl_gone(a)) {
-            a[4] = 3;
+        if (inl_gone(actor)) {
+            actor->state = 3;
             break;
         }
         if ((g_ScriptedInteractionMode == 0 || g_IntroCutscene == 2) && g_UsingItem == 0) {
-            switch (a[6]) {
+            switch (actor->step) {
             case 0:
-                if ((u32)(((((a[0x2B] << 4) - 0x800) & 0xFFF) - m[0] + 0x400) & 0xFFF) >= 0x801) {
+                if ((u32)(((((actor->hitAngle << 4) - 0x800) & 0xFFF) - m[0] + 0x400) & 0xFFF) >= 0x801) {
                     m[1] &= 0xFFFE;
                 } else {
                     m[1] |= 1;
                 }
                 f_PlaySoundEffect(0x88, 0, 0);
-                S16_AT(a, 6) = 1;
+                S16_AT(actor, 0x6) = 1;
             case 1:
-                r = (s16)f_UpdateTownCreatureKnockbackBounce(a);
-                if (a[5] == 4) {
+                r = (s16)f_UpdateTownCreatureKnockbackBounce(actor);
+                if (actor->subState == 4) {
                     if (r != 0) {
-                        S16_AT(a, 6) = 2;
-                        S16_AT(a, 0x42) = 0x5A;
+                        S16_AT(actor, 0x6) = 2;
+                        actor->timer2 = 0x5A;
                     }
                 } else {
-                    f_AdvanceActorSkeletalAnimation(a);
+                    f_AdvanceActorSkeletalAnimation(actor);
                     if (r != 0) {
-                        S16_AT(a, 6) = 3;
+                        S16_AT(actor, 0x6) = 3;
                     }
                 }
                 {
-                    u16 *q = (u16 *)(a + 0x60);
+                    u16 *q = (u16 *)((u8 *)&actor->unk60);
                     if (D_8014BF5E-- < 0) {
                         s32 k = (q[4] >> 8) & 0xF;
-                        if (k == 1 || (k == 2 && S16_AT(a, 0x4E) > 0x500)) {
-                            v[1] = U16_AT(a, 0x2E);
+                        if (k == 1 || (k == 2 && actor->unk4E > 0x500)) {
+                            v[1] = actor->x;
                             v[3] = q[5];
-                            v[5] = U16_AT(a, 0x36);
+                            v[5] = actor->z;
                             f_SpawnTransientEffectAtFixedPosition(8, v, -0x50);
                             D_8014BF5E = 10;
                         }
@@ -28762,125 +28763,125 @@ void f_UpdateTownCreatureInteractionLifecycle(u8 *a)
                 }
                 break;
             case 2:
-                U16_AT(a, 0x32) += 0x10;
-                f_UpdateTownCreatureTerrainContact(a);
-                if (S16_AT(a, 0x42)-- <= 0) {
-                    S16_AT(a, 6) = 3;
+                actor->y += 0x10;
+                f_UpdateTownCreatureTerrainContact(actor);
+                if (actor->timer2-- <= 0) {
+                    S16_AT(actor, 0x6) = 3;
                 }
                 break;
             case 3:
-                if (a[0xD] & 2) {
-                    a[0x18] += (0x80 - a[0x18]) >> 3;
-                    a[0x19] += (0x80 - a[0x19]) >> 3;
-                    a[0x1A] += (0x80 - a[0x1A]) >> 3;
+                if (actor->renderMode & 2) {
+                    actor->tintR += (0x80 - actor->tintR) >> 3;
+                    actor->tintG += (0x80 - actor->tintG) >> 3;
+                    actor->tintB += (0x80 - actor->tintB) >> 3;
                 }
-                r = (s16)f_UpdateTownCreaturePostKnockbackRecovery(a);
-                f_AdvanceActorSkeletalAnimation(a);
+                r = (s16)f_UpdateTownCreaturePostKnockbackRecovery(actor);
+                f_AdvanceActorSkeletalAnimation(actor);
                 if (r != 0) {
-                    a[0] = 1;
-                    a[0xD] &= 0xFD;
-                    do { a[0x1B] &= 0xBF; } while (0);
-                    a[0x2B] = 0;
-                    a[3] = 0;
-                    S32_AT(a, 4) = 1;
+                    actor->flags = 1;
+                    actor->renderMode &= 0xFD;
+                    do { actor->tintCode &= 0xBF; } while (0);
+                    actor->hitAngle = 0;
+                    actor->subtype = 0;
+                    S32_AT(actor, 0x4) = 1;
                 }
                 break;
             }
         }
-        if (a[0x2A] == 1 && S16_AT(a, 0x2E) > 0x31A8) {
-            S16_AT(a, 0x2E) = 0x31A8;
+        if (actor->zone == 1 && actor->x > 0x31A8) {
+            actor->x = 0x31A8;
         }
         break;
     case 1:
-        switch (a[6]) {
+        switch (actor->step) {
         case 0:
             f_AddEvilPigRobePower(4);
-            f_SetTownCreatureAnimation(a, 2, 4);
-            S16_AT(a, 0x84) = 0x14;
-            S16_AT(a, 0x86) = 0x64;
+            f_SetTownCreatureAnimation(actor, 2, 4);
+            actor->heightOffset = 0x14;
+            actor->height = 0x64;
             f_PlaySoundEffect(0x89, 0, 0);
-            do { a[0x1B] &= 0xBF; } while (0);
-            do { a[0xD] &= 0xFD; } while (0);
-            a[6] = 1;
+            do { actor->tintCode &= 0xBF; } while (0);
+            do { actor->renderMode &= 0xFD; } while (0);
+            actor->step = 1;
         case 1:
-            f_AdvanceActorSkeletalAnimation(a);
+            f_AdvanceActorSkeletalAnimation(actor);
             break;
         }
         break;
     case 11:
-        if (f_SpawnIceCandyPickup(a, S32_AT(a, 0xC0), 1) != 0) {
-            a[4] = 3;
+        if (f_SpawnIceCandyPickup(actor, AS_S32(actor->parts[0]), 1) != 0) {
+            actor->state = 3;
             return;
         }
-        a[5] = 2;
+        actor->subState = 2;
         goto c2;
     case 10:
-        if ((s16)f_SpawnPigBallPickup(a) != 0) {
-            a[4] = 3;
+        if ((s16)f_SpawnPigBallPickup(actor) != 0) {
+            actor->state = 3;
             return;
         }
-        a[5] = 2;
+        actor->subState = 2;
     case 8:
-        if ((S32_AT(a, 4) & 0xFFFF00) == 0x800) {
-            f_SetActorRenderTint(a, 0xFF, 0x30, 0x30);
+        if ((S32_AT(actor, 0x4) & 0xFFFF00) == 0x800) {
+            f_SetActorRenderTint(actor, 0xFF, 0x30, 0x30);
         }
     case 7:
-        if ((S32_AT(a, 4) & 0xFFFF00) == 0x700) {
-            f_SetActorRenderTint(a, 0x20, 0x30, 0xFF);
+        if ((S32_AT(actor, 0x4) & 0xFFFF00) == 0x700) {
+            f_SetActorRenderTint(actor, 0x20, 0x30, 0xFF);
         }
     case 2:
     c2:
-        switch (a[6]) {
+        switch (actor->step) {
         case 0:
-            f_SetTownCreatureAnimation(a, 2, 4);
-            if (f_TestWrappedAngleSide(a[0x2B] << 4, (s16)m[0], 0) != 0) {
+            f_SetTownCreatureAnimation(actor, 2, 4);
+            if (f_TestWrappedAngleSide(actor->hitAngle << 4, (s16)m[0], 0) != 0) {
                 m[1] &= 0xFFFE;
             } else {
                 m[1] |= 1;
             }
-            S16_AT(a, 0x4E) = -0x2000;
-            S16_AT(a, 0x50) = -0x28;
-            a[0x29] = 0;
-            a[6] = 1;
+            actor->unk4E = -0x2000;
+            actor->unk50 = -0x28;
+            actor->onGround = 0;
+            actor->step = 1;
             f_PlaySoundEffect(0x88, 0, 0);
             break;
         case 1:
-            inl_move_c144(a);
-            U16_AT(a, 0x32) += U16_AT(a, 0x50);
-            U16_AT(a, 0x58) += 0xCC;
-            if (a[0x29] != 0 || f_ClassifyActorDirectionalTerrainAlongFacing(a, 0, 0) != 0) {
-                f_SpawnActorImpactEffectPair(a + 0x2C);
+            inl_move_c144(actor);
+            actor->y += actor->unk50;
+            actor->rotZ += 0xCC;
+            if (actor->onGround != 0 || f_ClassifyActorDirectionalTerrainAlongFacing(actor, 0, 0) != 0) {
+                f_SpawnActorImpactEffectPair(POS(actor));
                 f_PlaySoundEffect(0x1B, 0, 0);
-                a[4] = 3;
+                actor->state = 3;
                 return;
             }
-            S16_AT(a, 0x50) += 4;
-            if (S16_AT(a, 0x50) > 0x3C) {
-                S16_AT(a, 0x50) = 0x3C;
+            actor->unk50 += 4;
+            if (actor->unk50 > 0x3C) {
+                actor->unk50 = 0x3C;
             }
-            f_AdvanceActorSkeletalAnimation(a);
+            f_AdvanceActorSkeletalAnimation(actor);
             break;
         default:
-            a[4] = 3;
+            actor->state = 3;
             return;
         }
         break;
     }
-    if (f_IsTownCreatureOutsideActiveRegion(a) == 0 && f_TestAndQueueActorForRenderMode2(a) != 0) {
-        f_UpdateActorScaledOffsetModelTransforms(a);
-        if (a[0x29] != 0) {
-            a[0xB] = (a[0xB] & 0xC0) | 0x80;
+    if (f_IsTownCreatureOutsideActiveRegion(actor) == 0 && f_TestAndQueueActorForRenderMode2(actor) != 0) {
+        f_UpdateActorScaledOffsetModelTransforms(actor);
+        if (actor->onGround != 0) {
+            actor->renderKind = (actor->renderKind & 0xC0) | 0x80;
         } else {
-            a[0xB] &= 0x3F;
+            actor->renderKind &= 0x3F;
         }
     }
-    a[0x29] = 0;
+    actor->onGround = 0;
 }
 
 void f_UpdateCrabBasketCarrierSequence(u8 *a);
-static inline s32 inl_out(u8 *a) {
-    u8 *q = a + 0x60;
-    s16 y = S16_AT(a, 0x32);
+static inline s32 inl_out(Actor *actor) {
+    u8 *q = (u8 *)&actor->unk60;
+    s16 y = actor->y;
 
     if (y > 0) return 1;
     if (q[6] == 0x81) return y >= -0x81;
@@ -28889,47 +28890,47 @@ static inline s32 inl_out(u8 *a) {
 /* Shared lifecycle callback for table-driven town creatures. Variants 0 through 5 use ambient
  * movement/reaction behavior; variant 0x80 follows a linked actor and variant 0x81 runs the scripted Crab
  * Basket carrier sequence. */
-void f_HandleTownCreatureActor(u8 *a) {
-    u8 *q = a + 0x60;
+void f_HandleTownCreatureActor(Actor *actor) {
+    u8 *q = (u8 *)&actor->unk60;
     s16 v[8];
     u32 k;
     u16 t;
 
-    switch (a[4]) {
+    switch (actor->state) {
     case 0:
-        f_InitializeTownCreatureActor(a);
+        f_InitializeTownCreatureActor(actor);
         break;
     case 1:
-        if (inl_out(a)) {
-            a[4] = 3;
+        if (inl_out(actor)) {
+            actor->state = 3;
             break;
         }
         if ((g_ScriptedInteractionMode != 0 && g_IntroCutscene != 2) || g_UsingItem != 0) {
-            if (f_IsTownCreatureOutsideActiveRegion(a) == 0) {
+            if (f_IsTownCreatureOutsideActiveRegion(actor) == 0) {
                 goto L388;
             }
             break;
         }
-        if (a[0x2B] != 0) {
-            a[0x2B]--;
+        if (actor->hitAngle != 0) {
+            actor->hitAngle--;
             if (g_FrameCounter_u16 & 1) {
-                S16_AT(a, 0x56) += 0x80;
+                actor->rotY += 0x80;
             } else {
-                S16_AT(a, 0x56) -= 0x80;
+                actor->rotY -= 0x80;
             }
         L388:
-            if (f_TestAndQueueActorForRenderMode2(a)) {
-                f_UpdateActorScaledOffsetModelTransforms(a);
+            if (f_TestAndQueueActorForRenderMode2(actor)) {
+                f_UpdateActorScaledOffsetModelTransforms(actor);
             }
             break;
         }
-        if (f_IsTownCreatureOutsideActiveRegion(a) == 0) {
-            switch (a[3]) {
+        if (f_IsTownCreatureOutsideActiveRegion(actor) == 0) {
+            switch (actor->subtype) {
             case 0:
             default:
-                f_UpdateTownCreatureBehaviorState(a);
-                if (a[0x2A] == 1 && S16_AT(a, 0x2E) > 0x31A8) {
-                    S16_AT(a, 0x2E) = 0x31A8;
+                f_UpdateTownCreatureBehaviorState(actor);
+                if (actor->zone == 1 && actor->x > 0x31A8) {
+                    actor->x = 0x31A8;
                 }
                 break;
             case 1:
@@ -28937,68 +28938,68 @@ void f_HandleTownCreatureActor(u8 *a) {
             case 3:
             case 4:
             case 5:
-                if ((s16)f_UpdateTownCreatureVariantActivation(a)) {
-                    if (a[3] == 2) {
-                        S32_AT(a, 4) = 0x801;
+                if ((s16)f_UpdateTownCreatureVariantActivation(actor)) {
+                    if (actor->subtype == 2) {
+                        S32_AT(actor, 0x4) = 0x801;
                     } else {
-                        t = ((s32 (*)())f_SelectTownCreatureProximityBehavior)(a, inl_8014601C(a));
+                        t = ((s32 (*)())f_SelectTownCreatureProximityBehavior)(actor, inl_8014601C(actor));
                         if (t != 0) {
-                            a[5] = t;
-                            a[6] = 0;
+                            actor->subState = t;
+                            actor->step = 0;
                         } else {
-                            S32_AT(a, 4) = 0x301;
+                            S32_AT(actor, 0x4) = 0x301;
                         }
                     }
-                    a[3] = 0;
+                    actor->subtype = 0;
                 }
                 break;
             case 0x80:
-                f_UpdateLinkedTownCreatureActor(a);
+                f_UpdateLinkedTownCreatureActor(actor);
                 break;
             case 0x81:
-                f_UpdateCrabBasketCarrierSequence(a);
+                f_UpdateCrabBasketCarrierSequence(actor);
                 break;
             }
-            if (f_TestAndQueueActorForRenderMode2(a)) {
+            if (f_TestAndQueueActorForRenderMode2(actor)) {
                 if (q[7] == 1) {
                     f_PlaySoundEffect(0x87, rand() & 3, 0);
                 }
                 {
-                    u8 *p = a + 0x60;
+                    u8 *p = (u8 *)&actor->unk60;
                     if (D_8014BF5E-- < 0) {
                         k = (U16_AT(p, 8) >> 8) & 0xF;
-                        if (k == 1 || (k == 2 && S16_AT(a, 0x4E) > 0x500)) {
-                            v[1] = S16_AT(a, 0x2E);
+                        if (k == 1 || (k == 2 && actor->unk4E > 0x500)) {
+                            v[1] = actor->x;
                             v[3] = U16_AT(p, 0xA);
-                            v[5] = S16_AT(a, 0x36);
+                            v[5] = actor->z;
                             f_SpawnTransientEffectAtFixedPosition(8, v, -0x50);
                             D_8014BF5E = 0xA;
                         }
                         U16_AT(p, 8) = 0;
                     }
                 }
-                f_AdvanceActorSkeletalAnimation(a);
-                f_UpdateActorScaledOffsetModelTransforms(a);
-                if (a[0x29] != 0) {
-                    a[0xB] = (a[0xB] & 0xC0) | 0x80;
+                f_AdvanceActorSkeletalAnimation(actor);
+                f_UpdateActorScaledOffsetModelTransforms(actor);
+                if (actor->onGround != 0) {
+                    actor->renderKind = (actor->renderKind & 0xC0) | 0x80;
                 } else {
-                    a[0xB] &= 0x3F;
+                    actor->renderKind &= 0x3F;
                 }
             }
         }
-        a[0x29] = 0;
-        a[0x5F] = 0;
+        actor->onGround = 0;
+        actor->contactSide = 0;
         q[7] = 0;
         break;
     case 2:
-        f_UpdateTownCreatureInteractionLifecycle(a);
+        f_UpdateTownCreatureInteractionLifecycle(actor);
         break;
     case 3:
-        a[0] = 2;
-        if (a[0x1B] & 0x40) {
-            a[0x1B] &= 0xBF;
+        actor->flags = 2;
+        if (actor->tintCode & 0x40) {
+            actor->tintCode &= 0xBF;
         } else {
-            f_DestroyActor(a);
+            f_DestroyActor(actor);
         }
         break;
     }
@@ -29023,69 +29024,69 @@ static inline s32 Region(s32 k, u8 *b)
 }
 /* Maintains up to five table-defined town creatures for the active A00 area and position range. It reuses
  * per-slot occupancy flags and installs f_HandleTownCreatureActor on each spawned creature. */
-void f_UpdateTownCreatureSpawner(u8 *a)
+void f_UpdateTownCreatureSpawner(Actor *actor)
 {
-    u8 *g = g_Tomba;
+    Tomba *tomba = g_Tomba;
     s32 k;
     s32 i;
     TCEnt *t;
     u8 *c;
-    u8 *p;
+    Actor *p;
     u8 id;
-    u8 *g_f;
+    Tomba *g_f;
 
-    k = Region(g[0x2A], g + 0x2C);
-    S32_AT(a, 0x48) = k;
+    k = Region(tomba->zone, POS(tomba));
+    S32_AT(actor, 0x48) = k;
     if (k != 1) {
         if (k == 0) {
             if ((u32)(g_TombaX_u16 - 0x1388) >= 0x1E79) {
-                S32_AT(a, 0x48) = -1;
+                S32_AT(actor, 0x48) = -1;
             }
         }
     } else {
         if ((u32)(g_TombaX_u16 - 0x1324) >= 0x14A1) {
-            S32_AT(a, 0x48) = -1;
+            S32_AT(actor, 0x48) = -1;
         }
     }
-    switch (a[5]) {
+    switch (actor->subState) {
     case 0:
-        a[5] = 1;
+        actor->subState = 1;
     case 1:
-        S32_AT(a, 0x48) = 0;
-        S32_AT(a, 0xC) = 0;
-        S32_AT(a, 0x10) = 0;
-        S32_AT(a, 0x14) = 0;
-        S32_AT(a, 0x18) = 0;
-        S32_AT(a, 0x1C) = 0;
-        S16_AT(a, 0x8) = 0;
-        a[5] = 2;
+        S32_AT(actor, 0x48) = 0;
+        S32_AT(actor, 0xC) = 0;
+        AS_S32(actor->linked) = 0;
+        AS_S32(actor->unk14) = 0;
+        S32_AT(actor, 0x18) = 0;
+        AS_S32(actor->callback) = 0;
+        S16_AT(actor, 0x8) = 0;
+        actor->subState = 2;
     case 2:
         if (g_Tomba_zone >= 0xC) {
             break;
         }
-        a[5]++;
+        actor->subState++;
     case 3:
         g_f = g_Tomba;
-        if (g_f[0x2A] >= 0xC) {
-            a[5] = 1;
+        if (g_f->zone >= 0xC) {
+            actor->subState = 1;
             break;
         }
         for (i = 0; i < 5; i++) {
             t = &T[i];
-            if (S32_AT(a + i * 4, 0xC) & 3) {
+            if (S32_AT((u8 *)actor + i * 4, 0xC) & 3) {
                 continue;
             }
-            if (g_f[0x2A] >= 0xC) {
+            if (g_f->zone >= 0xC) {
                 continue;
             }
             id = t->id;
             c = f_AllocateActor(0, 3, 2, 3);
             p = c;
             if (p != 0) {
-                *(void **)(p + 0x1C) = f_HandleTownCreatureActor;
-                p[3] = id;
-                S32_AT(p, 0x10) = 0;
-                S32_AT(p, 0x14) = (s32)a;
+                p->callback = f_HandleTownCreatureActor;
+                p->subtype = id;
+                AS_S32(p->linked) = 0;
+                AS_S32(p->unk14) = (s32)actor;
             }
             if (c != 0) {
                 S16_AT(c, 0x2E) = t->x;
@@ -29094,7 +29095,7 @@ void f_UpdateTownCreatureSpawner(u8 *a)
                 S16_AT(c, 0x56) = t->w;
                 c += 0x60;
                 U16_AT(c, 2) |= 2;
-                S32_AT(a + i * 4, 0xC) |= 1;
+                S32_AT((u8 *)actor + i * 4, 0xC) |= 1;
             }
             break;
         }
@@ -29161,33 +29162,33 @@ void f_UpdateCrabBasketCarrierSequence(u8 *a) {
 
 /* Runs special town-creature variant 0x80. It follows the linked anchor actor, mirrors state from its
  * controller, and enables the attached model part when the controller reaches one of the accepted phases. */
-void f_UpdateLinkedTownCreatureActor(u8 *a)
+void f_UpdateLinkedTownCreatureActor(Actor *actor)
 {
-    u8 *e = *(u8 **)(a + 0x10);
-    u8 *f = *(u8 **)(a + 0x14);
-    u8 *p = a + 0x60;
+    u8 *e = actor->linked;
+    u8 *f = actor->unk14;
+    u8 *p = (u8 *)&actor->unk60;
     u8 k;
 
-    switch (a[7]) {
+    switch (actor->subStep) {
     case 0:
-        f_UpdateTownCreatureTerrainContact(a);
+        f_UpdateTownCreatureTerrainContact(actor);
     case 1:
-        f_SetTownCreatureAnimation(a, 0x1C, 0);
-        a[7] = 2;
+        f_SetTownCreatureAnimation(actor, 0x1C, 0);
+        actor->subStep = 2;
         U16_AT(p, 2) |= 1;
-        S16_AT(a, 0x56) = 0x800;
+        actor->rotY = 0x800;
     case 2:
-        S16_AT(a, 0x2E) = U16_AT(f, 0x2C) + 0x28;
-        S16_AT(a, 0x32) = U16_AT(f, 0x30) - 0xCD;
-        S16_AT(a, 0x36) = U16_AT(f, 0x34);
-        S16_AT(a, 0x58) = 0;
+        actor->x = U16_AT(f, 0x2C) + 0x28;
+        actor->y = U16_AT(f, 0x30) - 0xCD;
+        actor->z = U16_AT(f, 0x34);
+        actor->rotZ = 0;
         if (S16_AT(e, 0x7A) == 2 || S16_AT(e, 0x7A) == 6) {
-            a[0x2B] = 0;
-            S32_AT(a, 4) = 2;
-        if (!(a[0x1B] & 0x40)) {
-                f_SpawnLinkedActorSpriteRingEffect(a, S32_AT(a, 0xC4), -0x64, 0);
-                *(volatile u8 *)(a + 0x1B) |= 0x40;
-                *(volatile u8 *)a = 7;
+            actor->hitAngle = 0;
+            S32_AT(actor, 0x4) = 2;
+        if (!(actor->tintCode & 0x40)) {
+                f_SpawnLinkedActorSpriteRingEffect(actor, AS_S32(actor->parts[1]), -0x64, 0);
+                *(volatile u8 *)((u8 *)&actor->tintCode) |= 0x40;
+                *(volatile u8 *)actor = 7;
             }
         } else {
             if (S16_AT(e, 0x6C) != 2) {
@@ -29198,15 +29199,15 @@ void f_UpdateLinkedTownCreatureActor(u8 *a)
                 break;
             }
             if (k == 2) {
-                a[0x2B] = 0x80;
+                actor->hitAngle = 0x80;
             } else {
-                a[0x2B] = 0;
+                actor->hitAngle = 0;
             }
-            S32_AT(a, 4) = 2;
-        if (!(a[0x1B] & 0x40)) {
-                f_SpawnLinkedActorSpriteRingEffect(a, S32_AT(a, 0xC4), -0x64, 0);
-                *(volatile u8 *)(a + 0x1B) |= 0x40;
-                *(volatile u8 *)a = 7;
+            S32_AT(actor, 0x4) = 2;
+        if (!(actor->tintCode & 0x40)) {
+                f_SpawnLinkedActorSpriteRingEffect(actor, AS_S32(actor->parts[1]), -0x64, 0);
+                *(volatile u8 *)((u8 *)&actor->tintCode) |= 0x40;
+                *(volatile u8 *)actor = 7;
             }
         }
         break;
@@ -29362,56 +29363,56 @@ s16 f_UpdateTownCreatureKnockbackWithPitchGate(void *arg0) {
 
 /* Plays turnaround animation 0x1A, waits for its frame marker, toggles the facing bit and yaw by 0x800, then
  * waits twenty frames before reporting completion. */
-s32 f_UpdateTownCreatureTurnaround(u8 *a) {
+s32 f_UpdateTownCreatureTurnaround(Actor *actor) {
     s32 r = 0;
-    u8 *q = a + 0x60;
+    u8 *q = (u8 *)&actor->unk60;
 
-    switch (a[7]) {
+    switch (actor->subStep) {
     case 0:
         U16_AT(q, 2) &= ~4;
-        f_SetTownCreatureAnimation(a, 0x1A, 8);
-        S16_AT(a, 0x4E) = 0;
-        a[7] = 1;
+        f_SetTownCreatureAnimation(actor, 0x1A, 8);
+        actor->unk4E = 0;
+        actor->subStep = 1;
     case 1:
-        if (U16_AT(PTR_AT(a, 0x38), 4) != 0) {
+        if (U16_AT(actor->sequence, 4) != 0) {
             U16_AT(q, 2) ^= 1;
-            S16_AT(a, 0x56) += 0x800;
-            f_SetTownCreatureAnimation(a, 7, 0);
-            a[7] = 2;
+            actor->rotY += 0x800;
+            f_SetTownCreatureAnimation(actor, 7, 0);
+            actor->subStep = 2;
         }
         break;
     default:
-        if (a[7] >= 0x14) {
+        if (actor->subStep >= 0x14) {
             r = 1;
         } else {
-            a[7]++;
+            actor->subStep++;
         }
         break;
     }
-    S16_AT(a, 0x32) += 0x10;
-    f_UpdateTownCreatureTerrainContact(a);
+    actor->y += 0x10;
+    f_UpdateTownCreatureTerrainContact(actor);
     return r;
 }
 
 /* Initializes a supplied reaction animation and countdown, raises the creature by 0x10 units per update while
  * refreshing terrain contact, and reports completion as the countdown reaches one. */
-s32 f_UpdateTownCreatureRisingReaction(u8 *a, s32 b, u8 c) {
-    u16 *f = (u16 *)(a + 0x60);
+s32 f_UpdateTownCreatureRisingReaction(Actor *actor, s32 b, u8 c) {
+    u16 *f = (u16 *)((u8 *)&actor->unk60);
     s32 r = 0;
 
-    if (a[7] == 0) {
+    if (actor->subStep == 0) {
         f[1] &= 0xFFFB;
-        f_SetTownCreatureAnimation(a, (s16)b, 8);
-        a[7] = c;
-        S16_AT(a, 0x4E) = 0;
+        f_SetTownCreatureAnimation(actor, (s16)b, 8);
+        actor->subStep = c;
+        actor->unk4E = 0;
     }
-    if (a[7] < 2) {
+    if (actor->subStep < 2) {
         r = 1;
     } else {
-        a[7]--;
+        actor->subStep--;
     }
-    S16_AT(a, 0x32) += 0x10;
-    f_UpdateTownCreatureTerrainContact(a);
+    actor->y += 0x10;
+    f_UpdateTownCreatureTerrainContact(actor);
     return r;
 }
 
@@ -29424,33 +29425,33 @@ s32 f_IsTombaWithinTownCreatureRadius(s16 *v, u32 r) {
 /* Allocates a generic class-3 town-creature actor, installs f_HandleTownCreatureActor, stores its variant and
  * owner link, and returns the new actor or null. */
 u8 *f_SpawnTownCreatureActor(s32 a, s32 b) {
-    u8 *p = f_AllocateActor(0, 3, 2, 3);
+    Actor *p = f_AllocateActor(0, 3, 2, 3);
 
     if (p != NULL) {
-        VOIDP_AT(p, 0x1C) = f_HandleTownCreatureActor;
-        p[0x3] = b;
-        S32_AT(p, 0x10) = 0;
-        S32_AT(p, 0x14) = a;
+        p->callback = f_HandleTownCreatureActor;
+        p->subtype = b;
+        AS_S32(p->linked) = 0;
+        AS_S32(p->unk14) = a;
     }
     return p;
 }
 
 /* Allocates the unique town-creature variant 0x80 used by the barrel seesaw controller, stores its controller
  * and anchor links, and installs f_HandleTownCreatureActor. */
-u8 *f_SpawnLinkedTownCreatureActor(u8 *a, void *b) {
+u8 *f_SpawnLinkedTownCreatureActor(Actor *actor, void *b) {
     u8 *g = g_SceneState_u8Array;
-    u8 *p;
+    Actor *p;
 
     if (g[0x1B] & 0x80) {
         return NULL;
     }
-    p = f_AllocateActor(a, 3, 2, 3);
+    p = f_AllocateActor(actor, 3, 2, 3);
     if (p != NULL) {
         g[0x1B] |= 0x80;
-        p[3] = 0x80;
-        PTR_AT(p, 0x10) = a;
-        VOIDP_AT(p, 0x14) = b;
-        VOIDP_AT(p, 0x1C) = f_HandleTownCreatureActor;
+        p->subtype = 0x80;
+        AS_PTR(p->linked) = actor;
+        AS_VOIDP(p->unk14) = b;
+        p->callback = f_HandleTownCreatureActor;
     }
     return p;
 }
@@ -29458,21 +29459,21 @@ u8 *f_SpawnLinkedTownCreatureActor(u8 *a, void *b) {
 extern u8 D_800BF823;
 /* Lifecycle callback for the town-creature spawner. Initialization clears the five-slot occupancy bitfield;
  * active state updates the spawner outside cutscenes, and terminal states retire the actor. */
-void f_HandleTownCreatureSpawnerActor(u8 *a) {
-    switch (a[4]) {
+void f_HandleTownCreatureSpawnerActor(Actor *actor) {
+    switch (actor->state) {
     case 0:
-        a[4] = 1;
-        a[5] = 0;
+        actor->state = 1;
+        actor->subState = 0;
         D_800BF823 = 0;
         break;
     case 1:
         if (g_ScriptedInteractionMode == 0) {
-            f_UpdateTownCreatureSpawner(a);
+            f_UpdateTownCreatureSpawner(actor);
         }
         break;
     case 2:
     case 3:
-        f_RetireSceneController(a);
+        f_RetireSceneController(actor);
         break;
     }
 }

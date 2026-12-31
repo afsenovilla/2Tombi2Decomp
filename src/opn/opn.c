@@ -1,5 +1,6 @@
 #include "common.h"
 #include "game.h"
+#include "actor.h"
 #include "m2c.h"
 
 typedef struct { u16 lo; s16 hi; } OpnFix;
@@ -509,7 +510,7 @@ extern s32 D_1F800084;
 extern s32 D_1F800088;
 void func_8018B924(u8 *a) {
     u8 *b = D_80100690;
-    u8 *g;
+    Tomba *tomba;
     s32 t;
 
     switch (a[2]) {
@@ -531,10 +532,10 @@ void func_8018B924(u8 *a) {
         a[2]++;
         {
             OpnCam *c = &g_Camera;
-            g = g_Tomba;
-            c->at[0].hi = S16_AT(g, 0x2E);
-            c->at[1].hi = S16_AT(g, 0x32) - 0x118;
-            c->at[2].hi = S16_AT(g, 0x36);
+            tomba = g_Tomba;
+            c->at[0].hi = tomba->x;
+            c->at[1].hi = tomba->y - 0x118;
+            c->at[2].hi = tomba->z;
         }
         S16_AT(a, 0x4A) = 0xC00;
         S16_AT(a, 0x46) = 0;
@@ -635,17 +636,17 @@ void func_8018B924(u8 *a) {
 }
 
 extern u16 g_FrameCounter;
-void func_8018BD30(u8 *a)
+void func_8018BD30(Tomba *tomba)
 {
     u16 t;
-    switch (a[5]) {
+    switch (tomba->subState) {
     case 0:
         if (D_800BF9ED != 0) {
-            a[1] = 1;
-            a[0x147] = 0;
-            *(s16 *)(a + 0x56) = 0;
-            *(s16 *)(a + 0x58) = 0;
-            a[5]++;
+            tomba->active = 1;
+            tomba->facing = 0;
+            tomba->rotY = 0;
+            tomba->rotZ = 0;
+            tomba->subState++;
         }
         t = g_FrameCounter;
         if ((t & 0x1F) == 0 || ((t & 0xF) == 0 && (rand() & 1))) {
@@ -653,16 +654,16 @@ void func_8018BD30(u8 *a)
         }
         break;
     case 1:
-        func_8018A300(a, f_AdvanceActorSkeletalAnimation(a));
+        func_8018A300(tomba, f_AdvanceActorSkeletalAnimation(tomba));
         break;
     case 2:
-        *(s16 *)(a + 0x50) = 0;
-        a[0x145] = 0;
-        f_ResetTombaControlState(a);
-        a[4] = 6;
-        a[5] = 0;
-        a[6] = 0;
-        a[7] = 0;
+        tomba->unk50 = 0;
+        tomba->airState = 0;
+        f_ResetTombaControlState(tomba);
+        tomba->state = 6;
+        tomba->subState = 0;
+        tomba->step = 0;
+        tomba->subStep = 0;
         break;
     }
 }
@@ -670,32 +671,32 @@ void func_8018BD30(u8 *a)
 extern u8 g_TombaCutsceneControl;
 extern s32 D_1F800184;
 extern u8 g_IntroCutscene;
-void func_8018BE40(u8 *a)
+void func_8018BE40(Tomba *tomba)
 {
-    u8 *t;
+    Tomba *t;
 
-    switch (a[6]) {
+    switch (tomba->step) {
     case 0:
         g_TombaCutsceneControl = 0;
-        a[6]++;
+        tomba->step++;
     case 1:
-        if (f_AdvanceActorSkeletalAnimation(a) == 1) {
+        if (f_AdvanceActorSkeletalAnimation(tomba) == 1) {
             g_TombaCutsceneControl = 1;
         }
         if (D_1F800184 == 1) {
-            *(s16 *)(a + 0x50) = 0;
-            *(s16 *)(a + 0x4A) = 0;
+            tomba->unk50 = 0;
+            tomba->velY = 0;
         } else {
-            f_UpdateTombaTransitionTerrainContact(a, 1);
+            f_UpdateTombaTransitionTerrainContact(tomba, 1);
         }
         break;
     }
     if (g_IntroCutscene == 3) {
         t = g_Tomba;
-        t[4] = 7;
-        t[5] = 0;
-        t[6] = 0;
-        t[7] = 0;
+        t->state = 7;
+        t->subState = 0;
+        t->step = 0;
+        t->subStep = 0;
     }
 }
 
@@ -703,8 +704,8 @@ extern OpnSV g_ScratchVectorB;
 extern u8 D_8014E4EC[];
 extern u8 D_8018D378[];
 extern u8 g_InteriorTransitionGate;
-void func_8018BF08(u8 *arg) {
-    u8 *g = g_Tomba;
+void func_8018BF08(Actor *arg) {
+    Tomba *tomba = g_Tomba;
     u8 *a = arg;
     s32 r;
     u8 *t;
@@ -742,9 +743,9 @@ void func_8018BF08(u8 *arg) {
             S16_AT(a, 0x80) -= 2;
             if (--S16_AT(a, 0x40) == 0) {
                 a[6]++;
-                S16_AT(g, 0x7A) = S16_AT(a, 0x2E) - 0x10;
-                S16_AT(g, 0x7C) = S16_AT(a, 0x32) - 0x20;
-                S16_AT(g, 0x7E) = S16_AT(a, 0x36);
+                S16_AT(tomba, 0x7A) = S16_AT(a, 0x2E) - 0x10;
+                tomba->unk7C = S16_AT(a, 0x32) - 0x20;
+                tomba->unk7E = S16_AT(a, 0x36);
             }
             break;
         case 2:
@@ -767,9 +768,9 @@ void func_8018BF08(u8 *arg) {
         case 4:
             if (--S16_AT(a, 0x40) == 0) {
                 D_800BF9ED = 1;
-                S32_AT(g, 0x2C) = (S16_AT(a, 0x4E) + S16_AT(a, 0x80)) << 16;
-                S32_AT(g, 0x30) = (S16_AT(a, 0x84) + 0x64) << 16;
-                S32_AT(g, 0x34) = S16_AT(a, 0x52) << 16;
+                POS_X(tomba) = (S16_AT(a, 0x4E) + S16_AT(a, 0x80)) << 16;
+                POS_Y(tomba) = (S16_AT(a, 0x84) + 0x64) << 16;
+                POS_Z(tomba) = S16_AT(a, 0x52) << 16;
                 a[0x47] = 1;
                 S16_AT(a, 0x40) = 5;
                 a[6]++;
@@ -799,7 +800,7 @@ void func_8018BF08(u8 *arg) {
                 a[6]++;
             } else {
                 if (r != one) {
-                    S16_AT(g, 0x58) += 0x18;
+                    tomba->rotZ += 0x18;
                 }
                 a[0x5F] = one;
             }
@@ -878,9 +879,9 @@ void func_8018BF08(u8 *arg) {
             g_ScratchVectorA.y = y;
             g_ScratchVectorA.z = 0;
             ApplyMatrixSV(p + 0x18, &g_ScratchVectorA, &g_ScratchVectorB);
-            S16_AT(g, 0x2E) = S16_AT(a, 0x2E) + g_ScratchVectorB.x;
-            S16_AT(g, 0x32) = S16_AT(a, 0x32) + g_ScratchVectorB.y;
-            S16_AT(g, 0x36) = S16_AT(a, 0x36) + g_ScratchVectorB.z;
+            tomba->x = S16_AT(a, 0x2E) + g_ScratchVectorB.x;
+            tomba->y = S16_AT(a, 0x32) + g_ScratchVectorB.y;
+            tomba->z = S16_AT(a, 0x36) + g_ScratchVectorB.z;
         }
         break;
     }
@@ -889,15 +890,15 @@ void func_8018BF08(u8 *arg) {
 extern u8 D_8014C808[];
 extern s32 g_FileTableEntry10;
 /* setdelta3, inlined */
-static inline void setdelta3(u8 *a, s32 x, s32 y, s32 z, s16 n) {
-    S16_AT(a, 0x40) = n;
-    S16_AT(a, 0x48) = (x << 8) / n;
-    S16_AT(a, 0x4A) = (y << 8) / S16_AT(a, 0x40);
-    S16_AT(a, 0x4C) = (z << 8) / S16_AT(a, 0x40);
+static inline void setdelta3(Actor *actor, s32 x, s32 y, s32 z, s16 n) {
+    actor->timer = n;
+    actor->velX = (x << 8) / n;
+    actor->velY = (y << 8) / actor->timer;
+    actor->velZ = (z << 8) / actor->timer;
 }
 void func_8018C574(u8 *a) {
 
-    u8 *g = g_Tomba;
+    Tomba *tomba = g_Tomba;
     u8 *b = *(u8 **)(a + 0x10);
     s32 dx, dy, dz;
 
@@ -915,7 +916,7 @@ void func_8018C574(u8 *a) {
         break;
     case 2:
         a[5]++;
-        setdelta3(a, S16_AT(g, 0x2E) - S16_AT(a, 0x2E), S16_AT(g, 0x32) - S16_AT(a, 0x32), S16_AT(g, 0x36) - S16_AT(a, 0x36), 0x14);
+        setdelta3(a, tomba->x - S16_AT(a, 0x2E), tomba->y - S16_AT(a, 0x32), tomba->z - S16_AT(a, 0x36), 0x14);
         S16_AT(a, 0x50) = -0xF00;
         S16_AT(a, 0x52) = 0x180;
     case 3:
@@ -935,15 +936,15 @@ void func_8018C574(u8 *a) {
 }
 
 extern u8 D_8012DA04[];
-u8 *func_8018C7D8(void *a)
+u8 *func_8018C7D8(Actor *actor)
 {
-    u8 *r = f_AllocateActor(a, 0, 3, 0x10);
+    Actor *r = f_AllocateActor(actor, 0, 3, 0x10);
 
     if (r == NULL) {
         return NULL;
     }
-    r[3] = 1;
-    *(void **)(r + 0x1C) = D_8012DA04;
+    r->subtype = 1;
+    r->callback = D_8012DA04;
     return r;
 }
 
