@@ -1138,6 +1138,7 @@ extern void f_ApplyTombaSupportedContactState();
 extern s32 f_TestWrappedAngleSide();
 extern s32 f_PlaySoundEffect();
 extern s32 f_SpawnTombaTerrainContactEffect();
+/* Tomba against an actor of type 33: from the side he is stopped, from above he bounces on it. */
 void func_8010CED8(Tomba *tomba, Actor *actor)
 {
     s16 dx, dz, dy, oy, hh, pen, ady;
@@ -1147,6 +1148,7 @@ void func_8010CED8(Tomba *tomba, Actor *actor)
     s32 an;
     s32 sa;
 
+    /* how far, sideways and up or down */
     dx = AS_U16(tomba->x) - AS_U16(actor->x);
     dz = AS_U16(tomba->z) - AS_U16(actor->z);
     r = SquareRoot0(dx * dx + dz * dz);
@@ -1166,6 +1168,7 @@ void func_8010CED8(Tomba *tomba, Actor *actor)
     if (0) {
         return;
     }
+    /* how much they overlap up or down, and to which side */
     if (dy < 0) {
         ady = -dy;
         pen = hh;
@@ -1176,9 +1179,11 @@ void func_8010CED8(Tomba *tomba, Actor *actor)
     }
     }
     g_ContactAngle = ratan2(-dz, dx);
+    /* clearly from above */
     if (oy < 0 && pen - ady < 0x28) {
         goto vertical;
     }
+    /* from the side: the overlap is smaller there */
     if (tomba->radius + actor->radius - (s16)r < pen - ady) {
         if (pen - ady >= 0x92) {
             tomba->unk60 = 1;
@@ -1188,6 +1193,7 @@ void func_8010CED8(Tomba *tomba, Actor *actor)
         if (tomba->flags & 4) {
             return;
         }
+        /* put him at its edge, along his plane */
         if (v & 1) {
             an = AS_U16(tomba->planeYaw);
         } else {
@@ -1210,10 +1216,12 @@ void func_8010CED8(Tomba *tomba, Actor *actor)
     }
 vertical:
     POS_Y(tomba) = (actor->y + oy) << 16;
+    /* from above or below: put him on it */
     if (tomba->airState & 1) {
         return;
     }
     tomba->speed = (s16)AS_U16(tomba->speed) >> 1;
+    /* with animation 0xE5 (coming down hard) he goes through it after three touches */
     if (tomba->animation == 0xE5) {
         if (AS_S8(actor->onGround) < 2) {
             actor->onGround = 2;
@@ -1232,6 +1240,7 @@ vertical:
         tomba->airState = 1;
         tomba->unk144 = 0;
         tomba->onGround = 0;
+        /* he comes out jumping */
         f_PlaySoundEffect(0x1D, 0, 0);
         tomba->rotZ = 0;
         f_SetTombaAnimationIfChanged(tomba, 0x13, 2);
@@ -1245,6 +1254,7 @@ vertical:
     }
     actor->onGround = 1;
     tomba->onGround = 1;
+    /* otherwise he bounces */
     if (tomba->state < 2) {
         if (tomba->subState == 0x18) {
             return;
@@ -1296,6 +1306,8 @@ extern s32 f_ResolveTombaRadialContactAndSide();
             } \
         } \
     }
+/* Tomba against the harmful actors of type 90; the kind says the shape. With the clothes of bit 0x100 he is
+ * not hurt and can stand on them. */
 void func_8010D334(u8 *a, u8 *b)
 {
     s16 dx, dz;
@@ -1304,13 +1316,13 @@ void func_8010D334(u8 *a, u8 *b)
     s32 k;
 
     switch (b[3]) {
-    case 0:
+    case 0: /* kinds 0 and 5: solid only with time stopped */
     case 5:
         if (g_TimeStopped != 0) {
             func_8001EC3C(a, b);
         }
         break;
-    case 1:
+    case 1: /* kind 1: harmless with time stopped */
         if (g_TimeStopped != 0) {
             break;
         }
@@ -1320,6 +1332,7 @@ void func_8010D334(u8 *a, u8 *b)
             break;
         }
         dy = U16_AT(a, 0x32) - U16_AT(b, 0x32);
+        /* only the vertical test changes with the clothes */
         if (U16_AT(a, 0x17E) & 0x100) {
             dy += U16_AT(a, 0x84) + U16_AT(b, 0x84);
             if ((dy & 0xFFFF) > S16_AT(a, 0x86) + S16_AT(b, 0x84)) {
@@ -1332,6 +1345,7 @@ void func_8010D334(u8 *a, u8 *b)
             }
         }
         g_ContactAngle = ratan2(-dz, dx);
+        /* without them: push him, and hurt him unless he cannot be hurt */
         if (!(((TS *)a)->f17E & 0x100)) {
             if (!(a[0] & 4)) {
                 PUSH(g_ContactAngle);
@@ -1351,6 +1365,7 @@ void func_8010D334(u8 *a, u8 *b)
             k >>= 4;
             a[0x2B] = k;
         } else {
+            /* with them: he is lifted on top and slows down */
             if (a[0x164] != 0) {
                 break;
             }
@@ -1358,7 +1373,7 @@ void func_8010D334(u8 *a, u8 *b)
             LIFTTAIL(U16_AT(b, 0x32) + (U16_AT(a, 0x86) - U16_AT(a, 0x84)), 6, S16_AT(a, 0x4A) += 0x200);
         }
         break;
-    case 2:
+    case 2: /* kind 2: a cylinder that pushes him backwards */
         if (g_TimeStopped != 0) {
             break;
         }
@@ -1389,7 +1404,7 @@ void func_8010D334(u8 *a, u8 *b)
             LIFTTAIL(U16_AT(b, 0x32) + (U16_AT(a, 0x86) - U16_AT(a, 0x84)) + (U16_AT(b, 0x86) - U16_AT(b, 0x84)), 0x10, S16_AT(a, 0x4A) = 0);
         }
         break;
-    case 3:
+    case 3: /* kind 3: he is moved to its side */
         if (g_TimeStopped != 0) {
             break;
         }
@@ -1422,7 +1437,7 @@ void func_8010D334(u8 *a, u8 *b)
             a[0x2B] = k;
         }
         break;
-    case 4:
+    case 4: /* kind 4: as 1, with a cylinder */
         if (g_TimeStopped != 0) {
             break;
         }
@@ -2405,9 +2420,11 @@ void f_UpdateWaterTempleTombaWaterSurfaceMotion(Tomba *tomba, s32 b) {
     s16 t;
     s16 v[6];
 
+    /* not while he jumps */
     if (tomba->airState & 1) {
         return;
     }
+    /* how high he floats */
     if (tomba->interaction != 0) {
         d = 0x64 - AS_U16(tomba->heightOffset);
     } else if (AS_S16(tomba->appearanceFlags) < 0) {
@@ -2415,13 +2432,16 @@ void f_UpdateWaterTempleTombaWaterSurfaceMotion(Tomba *tomba, s32 b) {
     } else {
         d = -0x14;
     }
+    /* subStep: 0 he has just come in, 1 sinking, 2 stopped, 3 and 4 going up, 5 and 6 floating */
     switch (tomba->subStep) {
     case 0:
         f_ApplyTombaStatusCommand(tomba, 2);
         tomba->unk182 = 0;
+        /* where the surface is */
         if (f_ResolveAreaPlaneSurfaceAnglesAtHeight(tomba, tomba->y) != 0) {
             g_WaterHeight_s16 = g_GroundHeight_s16;
         }
+        /* it is the dangerous kind: straight up again */
         if ((AS_U16(tomba->groundFlags) & 0xF00) == 0x200) {
             {
                 s32 k = 0x1400;
@@ -2432,6 +2452,7 @@ void f_UpdateWaterTempleTombaWaterSurfaceMotion(Tomba *tomba, s32 b) {
             break;
         }
         t = AS_U16(tomba->velY) - 0x3200;
+        /* how far he sinks depends on how fast he fell */
         if (t < 0) {
             tomba->unk50 = 0x1400;
         } else {
@@ -2447,12 +2468,12 @@ void f_UpdateWaterTempleTombaWaterSurfaceMotion(Tomba *tomba, s32 b) {
             tomba->subStep++;
         }
         break;
-    case 2:
+    case 2: /* bubbles */
         if (tomba->interaction == 0) {
             f_SpawnFlaggedTransientEffectAtFixedPosition(0x903, POS(tomba), -0xA);
         }
         tomba->subStep++;
-    case 3:
+    case 3: /* up, faster after the first dive */
     case 4:
         POS_Y(tomba) -= tomba->unk50 << 8;
         if (tomba->subStep == 3) {
@@ -2463,6 +2484,7 @@ void f_UpdateWaterTempleTombaWaterSurfaceMotion(Tomba *tomba, s32 b) {
         if (tomba->unk50 >= 0x1000) {
             tomba->unk50 = 0x1000;
         }
+        /* at the surface */
         if (g_WaterHeight_s16 + (s16)d >= tomba->y) {
             tomba->y = g_WaterHeight_s16;
             f_SpawnFlaggedTransientEffectAtFixedPosition(0x909, POS(tomba), -0xA);
@@ -2475,27 +2497,30 @@ void f_UpdateWaterTempleTombaWaterSurfaceMotion(Tomba *tomba, s32 b) {
             tomba->unk50 = 0;
         }
         break;
-    case 5:
+    case 5: /* a little down, and up again (state 4) */
         POS_Y(tomba) += tomba->unk50 << 8;
         if ((s16)(tomba->unk50 += 0x80) >= 0x600) {
             tomba->unk50 = 0;
             tomba->subStep--;
         }
         break;
-    case 6:
+    case 6: /* staying there on his own */
         if (b != 0) {
             b = 3;
         } else {
             b = 7;
         }
+        /* below it: go up */
         if (g_WaterHeight_s16 + (s16)d < tomba->y) {
             POS_Y(tomba) -= tomba->unk50 << 8;
             if ((s16)(tomba->unk50 += 0x100) >= 0x1000) {
                 tomba->unk50 = 0x1000;
             }
         } else if (tomba->supportState != 0 || (tomba->directionInput & 2)) {
+            /* held under, by something or by the player */
             tomba->subStep = 5;
         }
+        /* a small wave behind him; b != 0 = more often */
         if (!(g_FrameCounter_u16 & b)) {
             v[1] = AS_U16(tomba->x) + ((rcos(tomba->rotY + 0x800) * 200) >> 12);
             v[3] = g_WaterHeight_s16 + 0x1E;
@@ -2504,6 +2529,7 @@ void f_UpdateWaterTempleTombaWaterSurfaceMotion(Tomba *tomba, s32 b) {
         }
         break;
     }
+    /* is his head out of the water? */
     if (g_WaterHeight_s16 + tomba->bodyHeight / 2 < tomba->y) {
         tomba->unk148 = 1;
     } else {
@@ -2742,12 +2768,12 @@ void f_UpdateWaterTempleTombaSwimPlaneSwitcherAction(Actor *arg)
     s32 k;
 
     switch (a[6]) {
-    case 0:
+    case 0: /* start: the swimming animation */
         S16_AT(a, 0x58) = 0;
         f_ResetTombaControlState(a);
         a[6]++;
         f_SetTombaAnimationIfChanged(a, 0xDD, 6);
-    case 1:
+    case 1: /* turn towards the new direction */
     case 3:
         {
             s32 t = D_1F800194;
@@ -2759,9 +2785,10 @@ void f_UpdateWaterTempleTombaSwimPlaneSwitcherAction(Actor *arg)
         f_AdvanceActorSkeletalAnimation(a);
         snap_inl(a);
         break;
-    case 2:
+    case 2: /* at the crossing: which way does the player choose? */
         f_ReadTombaDirectionalInput(a, 0);
         s = f_TryStartWaterTempleSwimPlaneChange(a);
+        /* no way chosen: go on in the same plane */
         if (!(s & 1)) {
             a[0x61] = 0;
             a[6]++;
@@ -2774,6 +2801,7 @@ void f_UpdateWaterTempleTombaSwimPlaneSwitcherAction(Actor *arg)
             }
         } else {
             a[0] |= 4;
+            /* which way he faces in the new plane */
             if (D_1F800196 == (s16)D_1F800194) {
                 a[0x147] = 0;
             } else {
@@ -2783,6 +2811,7 @@ void f_UpdateWaterTempleTombaSwimPlaneSwitcherAction(Actor *arg)
             f_ResolveActorAreaPlanePosition(a);
             k = D_1F80018E_u16 & 0x100;
             f_SetTombaZoneFromTerrainCellLink(a, k != 0);
+            /* 1 = forwards, the rest = backwards: the exits are in different bits */
             if (s == 1) {
                 a[0x61] = 0x11;
                 s = a[0x16C] >> 4;
@@ -2792,10 +2821,12 @@ void f_UpdateWaterTempleTombaSwimPlaneSwitcherAction(Actor *arg)
                 s = (U16_AT(a, 0x16C) & 0xF00) >> 8;
                 D_800BF840 = 0x81;
             }
+            /* swim there */
             if (s & 8) {
                 a[6] = 9;
                 S16_AT(a, 0x40) = 0xA;
             } else {
+                /* or jump out of the water; two heights */
                 if (s & 4) {
                     S16_AT(a, 0x40) = -0x3800;
                 } else {
@@ -2808,7 +2839,7 @@ void f_UpdateWaterTempleTombaSwimPlaneSwitcherAction(Actor *arg)
         f_AdvanceActorSkeletalAnimation(a);
         snap_inl(a);
         break;
-    case 4:
+    case 4: /* done: back to ordinary swimming */
         S16_AT(a, 0x172) = 0x1E;
         a[5] = 0x1D;
         a[0x61] = 0;
@@ -2820,7 +2851,7 @@ void f_UpdateWaterTempleTombaSwimPlaneSwitcherAction(Actor *arg)
         break;
     case 5:
         break;
-    case 6:
+    case 6: /* the jump */
         {
             s32 t = U16_AT(a, 0x40);
             s32 c = a[0x147];
@@ -2839,7 +2870,7 @@ void f_UpdateWaterTempleTombaSwimPlaneSwitcherAction(Actor *arg)
         f_SetTombaAnimationIfChanged(a, 0x63, 0);
         a[0x29] = 0;
         a[6]++;
-    case 7:
+    case 7: /* in the air */
         f_AdvanceActorSkeletalAnimation(a);
         f_AdvanceTombaAlongMovementVector(a, 1);
         f_UpdateTombaForwardTerrainContact(a, 1);
@@ -2851,9 +2882,11 @@ void f_UpdateWaterTempleTombaSwimPlaneSwitcherAction(Actor *arg)
         if (a[0x145] == 2) {
             f_SetTombaAnimationIfChanged(a, 0x64, 3);
         }
+        /* on the way down he can grab something */
         if (S16_AT(a, 0x4A) >= -0x13FF) {
             S32_AT(a, 0x158) = f_FindTombaSupportInteractionTarget(a, 1);
         }
+        /* grabbed */
         if (S32_AT(a, 0x158) != 0) {
             S32_AT(a, 0x10) = D_1F800084;
             a[0x145] = 0;
@@ -2865,6 +2898,7 @@ void f_UpdateWaterTempleTombaSwimPlaneSwitcherAction(Actor *arg)
             S16_AT(a, 0x40) = 3;
             break;
         }
+        /* on the ground: the landing */
         if (a[0x29] != 0) {
             a[0x144] = 0;
             f_SetTombaAnimationIfChanged(a, 0x65, 2);
@@ -2873,6 +2907,7 @@ void f_UpdateWaterTempleTombaSwimPlaneSwitcherAction(Actor *arg)
             a[6]++;
             break;
         }
+        /* back in the water */
         if (a[0x181] != 0) {
             a[0x144] = 0;
             f_SetTombaAnimationIfChanged(a, 0xDC, 6);
@@ -2883,7 +2918,7 @@ void f_UpdateWaterTempleTombaSwimPlaneSwitcherAction(Actor *arg)
             snap_inl(a);
         }
         break;
-    case 8:
+    case 8: /* a short wait after the fall */
         f_AdvanceActorSkeletalAnimation(a);
         if (--S16_AT(a, 0x40) == 0) {
             S16_AT(a, 0x40) = 3;
@@ -2892,7 +2927,7 @@ void f_UpdateWaterTempleTombaSwimPlaneSwitcherAction(Actor *arg)
         f_UpdateWaterTempleTombaWaterSurfaceMotion(a, 0);
         snap_inl(a);
         break;
-    case 9:
+    case 9: /* swim along the crossing */
         if (a[0x147] & 1) {
             S16_AT(a, 0x44) = -0x1000;
         } else {
@@ -2910,6 +2945,7 @@ void f_UpdateWaterTempleTombaSwimPlaneSwitcherAction(Actor *arg)
         if ((u16)(g_FrameCounter_u16 % 7) == 0) {
             f_PlaySoundEffect(0x33, 0, 0);
         }
+        /* the other crossing has been reached: action 0x2B */
         if (S16_AT(a, 0x40) == 0) {
             if ((S16_AT(a, 0x16C) & 0xC000) == 0xC000) {
                 a[0x61] = 0x21;
@@ -2920,12 +2956,13 @@ void f_UpdateWaterTempleTombaSwimPlaneSwitcherAction(Actor *arg)
         } else {
             S16_AT(a, 0x40)--;
         }
+        /* out of the crossing */
         if (!(U16_AT(a, 0x6A) & 0x10)) {
             a[6] = 4;
             f_SetTombaAnimationIfChanged(a, 0xDC, 8);
         }
         break;
-    case 11:
+    case 11: /* hanging: a short wait, then slide */
         f_AdvanceActorSkeletalAnimation(a);
         if (--S16_AT(a, 0x40) != 0) {
             break;
@@ -2935,7 +2972,7 @@ void f_UpdateWaterTempleTombaSwimPlaneSwitcherAction(Actor *arg)
         f_SetTombaAnimationIfChanged(a, 0x41, 0);
         a[6]++;
         break;
-    case 12:
+    case 12: /* sliding down the surface */
         S32_AT(a, 0x2C) += S16_AT(a, 0x48) << 12;
         S32_AT(a, 0x34) += S16_AT(a, 0x4C) << 12;
         S32_AT(a, 0x30) += S16_AT(a, 0x4A) << 12;
@@ -2957,6 +2994,7 @@ void f_UpdateWaterTempleTombaSwimPlaneSwitcherAction(Actor *arg)
             s32 q = g_GroundPitch_u16;
             S16_AT(a, 0x140) = p;
             S16_AT(a, 0x58) = q + 0x400;
+            /* the end of the slide */
             if ((u32)(s - 2) < 2) {
                 f_PlaySoundEffect(4, 0, 0);
                 a[7] = 0;
@@ -2968,7 +3006,7 @@ void f_UpdateWaterTempleTombaSwimPlaneSwitcherAction(Actor *arg)
             }
         }
         break;
-    case 13:
+    case 13: /* falling from it */
         func_8006483C(a, 1);
         f_UpdateTombaForwardTerrainContact(a);
         if (a[0x29] != 0) {
@@ -2997,7 +3035,7 @@ void f_UpdateWaterTempleTombaSwimPlaneSwitcherAction(Actor *arg)
             snap_inl(a);
         }
         break;
-    case 14:
+    case 14: /* the landing ends, or the player moves */
         if ((g_ButtonsHeld & (PAD_RIGHT | PAD_LEFT)) || f_AdvanceActorSkeletalAnimation(a) != 2) {
             a[6] = 9;
         }
@@ -3015,6 +3053,7 @@ void f_UpdateWaterTempleTombaSwimPlaneTransitionAction(u8 *a) {
 
     switch (a[6]) {
     case 0:
+        /* the bits of the terrain say which way to go */
         if (U16_AT(a, 0x6A) & 0x20) {
             a[0x147] = 0;
         } else {
@@ -3024,6 +3063,7 @@ void f_UpdateWaterTempleTombaSwimPlaneTransitionAction(u8 *a) {
         f_ResetTombaControlState(a);
         a[0x61] = 0x21;
         a[0] |= 4;
+        /* bit 0x40: jump, otherwise swim */
         if (!(U16_AT(a, 0x6A) & 0x40)) {
             if (a[0x147] != 0) {
                 S16_AT(a, 0x44) = -0x1000;
@@ -3040,7 +3080,7 @@ void f_UpdateWaterTempleTombaSwimPlaneTransitionAction(u8 *a) {
         }
         f_UpdateTombaModelOrientationFromFacing(a);
         break;
-    case 1:
+    case 1: /* swim until the border of the other plane */
         if ((u16)(g_FrameCounter_u16 % 7) == 0) {
             f_PlaySoundEffect(0x33, 0, 0);
         }
@@ -3053,6 +3093,7 @@ void f_UpdateWaterTempleTombaSwimPlaneTransitionAction(u8 *a) {
             if (S16_AT(a, 0x40) != 0) {
                 S16_AT(a, 0x40)--;
             } else {
+                /* the border: take its direction from the wall */
                 f_ResolveAreaPlaneSideWallContact(a, 0);
                 if (D_1F8001A8 & 8) {
                     D_1F80018E = 0x2000;
@@ -3063,7 +3104,7 @@ void f_UpdateWaterTempleTombaSwimPlaneTransitionAction(u8 *a) {
             }
         }
         break;
-    case 2:
+    case 2: /* let the player choose which way to face */
         a[6]++;
         f_SetTombaAnimationIfChanged(a, 0xDC, 6);
         f_UpdateTombaCameraRelativeDirectionBindings(a, D_1F800196);
@@ -3076,7 +3117,7 @@ void f_UpdateWaterTempleTombaSwimPlaneTransitionAction(u8 *a) {
         f_UpdateWaterTempleTombaWaterSurfaceMotion(a, 0);
         snap_inl(a);
         break;
-    case 3:
+    case 3: /* turn */
         f_AdvanceActorSkeletalAnimation(a);
         s = D_1F800194;
         s &= 0xFFF;
@@ -3086,13 +3127,14 @@ void f_UpdateWaterTempleTombaSwimPlaneTransitionAction(u8 *a) {
         f_UpdateWaterTempleTombaWaterSurfaceMotion(a, 0);
         snap_inl(a);
         break;
-    case 4:
+    case 4: /* put him in the new plane */
         f_ResolveActorAreaPlanePosition(a);
         f_SetTombaZoneFromTerrainCellLink(a, 0);
         S16_AT(a, 0x140) = D_1F800196;
         snap_inl(a);
         f_AdvanceActorSkeletalAnimation(a);
         a[0x61] = 0x20;
+        /* another crossing right after this one */
         if (U16_AT(a, 0x6A) & 0x10) {
             a[6] = 0xC;
         } else {
@@ -3107,7 +3149,7 @@ void f_UpdateWaterTempleTombaSwimPlaneTransitionAction(u8 *a) {
         f_UpdateWaterTempleTombaWaterSurfaceMotion(a, 0);
         snap_inl(a);
         break;
-    case 11:
+    case 11: /* done: back to ordinary swimming */
         f_SetTombaAnimationIfChanged(a, 0xDC, 6);
     case 5:
         f_AdvanceActorSkeletalAnimation(a);
@@ -3119,7 +3161,7 @@ void f_UpdateWaterTempleTombaSwimPlaneTransitionAction(u8 *a) {
         f_UpdateWaterTempleTombaWaterSurfaceMotion(a, 0);
         snap_inl(a);
         break;
-    case 12:
+    case 12: /* swim through the second crossing */
         snap_inl(a);
         if (U16_AT(a, 0x6A) & 0x20) {
             a[0x147] = 0;
@@ -3146,12 +3188,13 @@ void f_UpdateWaterTempleTombaSwimPlaneTransitionAction(u8 *a) {
         f_UpdateWaterTempleTombaWaterSurfaceMotion(a, 0);
         f_UpdateTombaMovementOrientation(a);
         snap_inl(a);
+        /* out of it */
         if (!(U16_AT(a, 0x6A) & 0x10)) {
             f_ResetTombaControlState(a);
             a[6] = 0xB;
         }
         break;
-    case 6:
+    case 6: /* the jump */
         S16_AT(a, 0x6A) = 0;
         a[0x181] = 0;
         a[7] = 0;
@@ -3164,7 +3207,7 @@ void f_UpdateWaterTempleTombaSwimPlaneTransitionAction(u8 *a) {
         S16_AT(a, 0x4A) = -0x3000;
         a[0x29] = 0;
         a[6]++;
-    case 7:
+    case 7: /* in the air */
         f_AdvanceActorSkeletalAnimation(a);
         f_AdvanceTombaAlongMovementVector(a, 1);
         f_UpdateTombaMovementOrientation(a);
@@ -3175,12 +3218,14 @@ void f_UpdateWaterTempleTombaSwimPlaneTransitionAction(u8 *a) {
         if (a[0x145] == 2) {
             f_SetTombaAnimationIfChanged(a, 0x67, 8);
         }
+        /* landed on the ground */
         if (a[0x29] != 0) {
             a[0x144] = 0;
             a[5] = 0xB;
             f_SetTombaAnimationIfChanged(a, 0x17, 2);
             S16_AT(a, 0x44) = 0;
             a[6]++;
+            /* on the border: into the other plane */
             if ((S16_AT(a, 0x16C) & 0xC000) == 0xC000) {
                 f_ResolveAreaPlaneSideWallContact(a, 0);
                 if (D_1F8001A8 & 8) {
@@ -3193,6 +3238,7 @@ void f_UpdateWaterTempleTombaSwimPlaneTransitionAction(u8 *a) {
                     S16_AT(a, 0x40) = 2;
                 }
             } else {
+                /* not there yet: go on */
                 if (a[0x147] != 0) {
                     S16_AT(a, 0x44) = -0x1000;
                 } else {
@@ -3203,6 +3249,7 @@ void f_UpdateWaterTempleTombaSwimPlaneTransitionAction(u8 *a) {
                 f_SetTombaAnimationIfChanged(a, 4, 4);
             }
         } else if (a[0x181] != 0) {
+            /* landed in the water: the same two ways */
             f_SetTombaAnimationIfChanged(a, 0xDC, 6);
             S16_AT(a, 0x44) = 0;
             a[7] = 0;
@@ -3231,7 +3278,7 @@ void f_UpdateWaterTempleTombaSwimPlaneTransitionAction(u8 *a) {
             snap_inl(a);
         }
         break;
-    case 8:
+    case 8: /* a short wait, then choose which way to face */
         f_AdvanceActorSkeletalAnimation(a);
         if (--S16_AT(a, 0x40) == 0) {
             a[6]++;
@@ -3247,7 +3294,7 @@ void f_UpdateWaterTempleTombaSwimPlaneTransitionAction(u8 *a) {
         f_UpdateWaterTempleTombaWaterSurfaceMotion(a, 0);
         snap_inl(a);
         break;
-    case 9:
+    case 9: /* turn */
         f_AdvanceActorSkeletalAnimation(a);
         s = D_1F800194;
         s &= 0xFFF;
@@ -3257,7 +3304,7 @@ void f_UpdateWaterTempleTombaSwimPlaneTransitionAction(u8 *a) {
         f_UpdateWaterTempleTombaWaterSurfaceMotion(a, 0);
         snap_inl(a);
         break;
-    case 10:
+    case 10: /* the new plane; states 11 and 5 end the action */
         a[0x61] = 0x20;
         f_AdvanceActorSkeletalAnimation(a);
         if (D_1F800196 == (s16)D_1F800194) {
@@ -3549,13 +3596,14 @@ ret0:
     return NULL;
 }
 
+/* Tomba caught by something of the temple: thrown away, set free, or out of it with a jump. */
 void func_80112BCC(Tomba *tomba) {
     s32 s;
     s32 c;
     s32 v;
 
     switch (tomba->step) {
-    case 0:
+    case 0: /* caught: he can do nothing */
         tomba->onGround = 0;
         tomba->supportState = 0;
         tomba->airState = 0;
@@ -3570,14 +3618,14 @@ void func_80112BCC(Tomba *tomba) {
     case 1:
         f_AdvanceActorSkeletalAnimation(tomba);
         break;
-    case 2:
+    case 2: /* thrown forwards */
         f_ResetTombaControlState(tomba);
         f_UpdateTombaModelOrientationFromFacing(tomba);
         tomba->speed = 0x3000;
         tomba->velY = 0x1000;
         tomba->airState = 2;
         tomba->step++;
-    case 3:
+    case 3: /* until he hits the ground or the dangerous water */
         f_AdvanceActorSkeletalAnimation(tomba);
         s = (rcos(tomba->rotY) * tomba->speed) >> 4;
         c = rsin(tomba->rotY) * tomba->speed;
@@ -3587,6 +3635,7 @@ void func_80112BCC(Tomba *tomba) {
         f_UpdateTombaMovementOrientation(tomba);
         f_UpdateTombaModelOrientationFromFacing(tomba);
         f_ResolveTombaGroundTerrainContact(tomba);
+        /* then he is hurt */
         if (((tomba->groundFlags & 0x8000) && ((tomba->groundFlags & 0xF00) == 0x100 || (tomba->groundFlags & 0xF00) == 0x200)) || tomba->onGround != 0) {
             tomba->state = 2;
             tomba->subState = 2;
@@ -3598,7 +3647,7 @@ void func_80112BCC(Tomba *tomba) {
             tomba->hitAngle = tomba->rotY >> 4;
         }
         break;
-    case 4:
+    case 4: /* set free on the ground */
         tomba->unk61 = 0;
         tomba->supportState = 0;
         f_ClearTombaInteractionState(tomba);
@@ -3612,7 +3661,7 @@ void func_80112BCC(Tomba *tomba) {
         tomba->subStep = 0;
         f_UpdateTombaModelOrientationFromFacing(tomba);
         break;
-    case 14:
+    case 14: /* set free with a jump */
         f_SetTombaJumpLaunchVelocity(tomba, 0);
         tomba->supportState = 0;
         f_ClearTombaInteractionState(tomba);
@@ -3622,6 +3671,7 @@ void func_80112BCC(Tomba *tomba) {
         tomba->subStep = 0;
         tomba->airState = 1;
         tomba->unk50 = 0;
+        /* higher with the button held, and higher still when he is running */
         if (f_IsJumpButtonHeld() != 0) {
             if (tomba->dashing != 0) {
                 tomba->velY = tomba->velY - 0xA00;
@@ -3635,7 +3685,7 @@ void func_80112BCC(Tomba *tomba) {
         f_SpawnTombaTerrainContactEffect(tomba, POS(tomba), 0);
         f_UpdateTombaModelOrientationFromFacing(tomba);
         break;
-    case 15:
+    case 15: /* pushed off without a jump */
         f_ReadTombaDirectionalInput(tomba, 1);
         f_UpdateTombaMovementOrientation(tomba);
         tomba->supportState = 0;
@@ -3646,7 +3696,7 @@ void func_80112BCC(Tomba *tomba) {
         f_UpdateTombaLostGroundSupportMotion(tomba, 1);
         tomba->step++;
         break;
-    case 16:
+    case 16: /* when that movement ends he falls */
         f_ReadTombaDirectionalInput(tomba, 1);
         f_UpdateTombaMovementOrientation(tomba);
         f_UpdateTombaLostGroundSupportMotion(tomba, 1);
@@ -4391,6 +4441,8 @@ extern u8 g_EventFindAnotherReflector;
         c[3] = Y; \
         c[5] = Z; \
     }
+/* The camera in the last sections of the temple (0x10 and up): in some zones it stands still and only looks
+ * at Tomba, in others only its limits change. */
 void func_801144D4(u8 *a, u8 *b)
 {
     Pos44D4 pos;
@@ -4398,6 +4450,7 @@ void func_801144D4(u8 *a, u8 *b)
     switch (a[3]) {
     case 0:
         a[3]++;
+        /* the first point it looks at depends on where Tomba comes in */
         if (b[0x2A] == 1) {
             SET44D4(0x12DC, -0x17C3, 0x2A2A)
         } else if (b[0x2A] == 0x25) {
@@ -4410,6 +4463,7 @@ void func_801144D4(u8 *a, u8 *b)
     case 1:
         a[0x72] = 0;
         a[0x64] &= 0x7F;
+        /* the zone he is in */
         switch (b[0x2A]) {
         case 1:
             a[0x64] |= 0x80;
@@ -4418,6 +4472,7 @@ void func_801144D4(u8 *a, u8 *b)
                 S16_AT(a, 0xE) = -0x15C4;
                 S16_AT(a, 0x12) = 0x2BC2;
             } else {
+                /* follow him only along a part of the way */
                 if (S16_AT(b, 0x2E) < 0x170C) {
                     S16_AT(a, 0xA) = 0x170C;
                     S16_AT(a, 0x12) = 0x2FE7;
@@ -4434,7 +4489,7 @@ void func_801144D4(u8 *a, u8 *b)
             f_ApproachCameraPositionAndRebuildView(a, a + 8);
             AIM44D4(0x12DC, -0x17C3, 0x2A2A)
             break;
-        case 21:
+        case 21: /* outside only */
             if (g_InsideWeaponlessInterior == 0) {
                 COPY44D4();
                 AIM44D4(0x2945, -0x2447, 0x145F)
@@ -4444,7 +4499,7 @@ void func_801144D4(u8 *a, u8 *b)
                 }
             }
             break;
-        case 26:
+        case 26: /* the rest change the limits or the distance */
         case 27:
             a[0x72] = 0x40;
             S16_AT(a, 0x8C) = 0x52E;
@@ -4484,6 +4539,7 @@ void func_801144D4(u8 *a, u8 *b)
             break;
         case 39:
             a[0x64] |= 0x80;
+            /* at the bottom of the stairs it stays; further on it goes with him */
             if (S16_AT(b, 0x36) < 0x3167) {
                 S16_AT(a, 0xA) = 0x17DE;
                 S16_AT(a, 0xE) = U16_AT(b, 0x32);
@@ -4496,6 +4552,7 @@ void func_801144D4(u8 *a, u8 *b)
             f_ApproachCameraPositionAndRebuildView(a, a + 8);
             pos.x = 0x16F3;
             pos.z = 0x2986;
+            /* look up at him, but never above the door */
             if (S16_AT(a, 0xE) >= -0x1A8F) {
                 pos.y = U16_AT(b, 0x32) - 0x12C;
             } else {
@@ -4505,7 +4562,7 @@ void func_801144D4(u8 *a, u8 *b)
                 a[0x66] = 3;
             }
             break;
-        case 44:
+        case 44: /* until the other reflector is found, look at its place */
             if (g_EventFindAnotherReflector != 0xFF) {
                 COPY44D4();
                 AIM44D4(0x3594, -0x25DC, 0x1B52)
@@ -4639,6 +4696,7 @@ void f_SpawnWaterTempleSceneActorsFromPlacementTable(Actor *actor, s32 mode)
     u8 *e;
     Actor *p;
 
+    /* outside, the table depends on the section; inside, on the scene */
     if (mode == 0) {
         if (g_AreaSection_u8_3 < 9) {
             e = g_WaterTempleExteriorSections0To8Placements;
@@ -4653,23 +4711,28 @@ void f_SpawnWaterTempleSceneActorsFromPlacementTable(Actor *actor, s32 mode)
         e = g_WaterTemplePlacementTablesByScene[mode];
     }
     S16_AT(actor, 0x8) = 0;
+    /* 0xFF ends the table */
     if (e[0] == 0xFF) {
         return;
     }
+    /* one entry: 3 type bytes, subtype, position, condition (0xA), when (0xB), callback (0xC) */
     do {
+        /* when = 1: not if the area is already purified; 2: not in the other state of the area */
         if (e[0xB] == 1 && ((U16_AT(GS08(), 0x5E6) >> g_GameState.area) & 1)) {
             goto next;
         }
         if (e[0xB] == 2 && GS08()[3] != 0) {
             goto next;
         }
+        /* at most 15 actors in an interior */
         if (mode != 0 && S16_AT(actor, 0x8) >= 0xF) {
             goto next;
         }
+        /* the condition: `break` = place it, `goto next` = skip it */
         switch (e[0xA]) {
         case 0:
             break;
-        case 1:
+        case 1: /* not an actor: the start position of the scene */
             if (mode == 6 || mode == 8) {
                 GB08()[0x45] = 1;
             } else {
@@ -4679,12 +4742,13 @@ void f_SpawnWaterTempleSceneActorsFromPlacementTable(Actor *actor, s32 mode)
             U16_AT(GB08(), 0xA) = U16_AT(e, 6);
             U16_AT(GB08(), 0xC) = U16_AT(e, 8);
             break;
-        case 2:
+        case 2: /* bit already taken */
             if (!(GS08()[0x15D] & 2)) {
                 break;
             }
             goto next;
         case 3:
+            /* the fields below are events (0xFF = done), bits of things already taken, and steps of a quest */
             if (GS08()[0x1C3] == 1) {
                 break;
             }
@@ -4715,7 +4779,7 @@ void f_SpawnWaterTempleSceneActorsFromPlacementTable(Actor *actor, s32 mode)
                 break;
             }
             goto next;
-        case 8:
+        case 8: /* only the first kind, and until step 2 */
             if (e[3] != 0) {
                 break;
             }
@@ -4758,7 +4822,7 @@ void f_SpawnWaterTempleSceneActorsFromPlacementTable(Actor *actor, s32 mode)
                 goto next;
             }
             break;
-        case 13:
+        case 13: /* only the entrance to the Last Evil Pig is built, by its own function */
             if (GS08()[0x71] != 0xFF) {
                 goto next;
             }
@@ -4853,7 +4917,7 @@ void f_SpawnWaterTempleSceneActorsFromPlacementTable(Actor *actor, s32 mode)
             }
             break;
         }
-    spawn:
+    spawn: /* place it, and remember it when it belongs to an interior */
         p = f_AllocateActor(actor, e[0], e[1], e[2]);
         if (p != NULL) {
             POS_X(p) = S16_AT(e, 4) << 16;
@@ -5617,8 +5681,11 @@ extern void *g_UiPrimitiveCursor;
 extern Mat g_ScratchMatrix0_Mat;
 extern u16 g_Camera[];
 extern s32 D_801450D8;
+/* Draws 32 bubbles that drift in the water around the camera. Each one has a fixed place in a cube of 0x800
+ * that is repeated everywhere, and a line joins it to where it was on the screen the last time. */
 void func_80116904(u8 *arg0)
 {
+    /* px = where each one was on the screen (0x7FFF = nowhere) */
     u8 *a = arg0;
     s32 *zp;
     s32 *fl = &D_1F800080;
@@ -5643,6 +5710,7 @@ void func_80116904(u8 *arg0)
     dy = S16_AT(cam, 0x36);
     dz = S16_AT(cam, 0x38);
     dx <<= 11;
+    /* the centre of the cube, in front of the camera */
     dy <<= 11;
     dz <<= 11;
     dx >>= 12;
@@ -5654,6 +5722,7 @@ void func_80116904(u8 *arg0)
     v.x += dx;
     v.z += dz;
     v.y += dy;
+    /* how much has moved since the last frame */
     dx = S16_AT(a, 0x2C) - v.x;
     dy = S16_AT(a, 0x2E) - v.y;
     dz = S16_AT(a, 0x30) - v.z;
@@ -5667,6 +5736,7 @@ void func_80116904(u8 *arg0)
     g_ScratchMatrix0_Mat.t[2] += S32_AT(cam, 0x44);
     SetTransMatrix(&g_ScratchMatrix0_Mat);
     __asm__("" : "+r"(zp));
+    /* one bubble: its place from the random numbers, always the same ones */
     for (i = 32; i > 0; i--, px += 2) {
         rx = seed >> 16;
         g_ScratchVectorA.x = (x = rx + dx) & 0x7FF;
@@ -5682,6 +5752,7 @@ void func_80116904(u8 *arg0)
         seed = seed * D_801450D8 + 1;
         G69_rtps();
         G69_stflg(fl);
+        /* behind the camera */
         if (*fl < 0) {
             *(s32 *)px = 0x7FFF7FFF;
             continue;
@@ -5697,9 +5768,11 @@ void func_80116904(u8 *arg0)
             e = zz >> 12;
             *zp = (q2 >> e) + (e << 9);
         }
+        /* the depth, for the drawing list */
         if ((u32)(*zp - 4) >= 0x7FC) {
             *zp = -1;
         }
+        /* too far or too near */
         if (*zp < 0) {
             *(s32 *)px = 0x7FFF7FFF;
             continue;
@@ -5710,10 +5783,12 @@ void func_80116904(u8 *arg0)
         c1 &= 0x800;
         c2 &= 0x800;
         c3 &= 0x800;
+        /* it has gone out at one side of the cube and in at the other: no line this time */
         if (c1 || c2 || c3) {
             *(s32 *)px = 0x7FFF7FFF;
             continue;
         }
+        /* the line, doubled in length */
         if (*px != 0x7FFF) {
             S32_AT(p, 4) = 0x52FFFFFF;
             S32_AT(p, 0xC) = 0x808080;
@@ -5725,6 +5800,7 @@ void func_80116904(u8 *arg0)
                 U16_AT(p, 0x10) = U16_AT(p, 8) + d0;
                 U16_AT(p, 0x12) = U16_AT(p, 0xA) + d1;
             }
+            /* link it and its drawing mode into the list */
             do {
             {
                 s32 zi = *zp; u32 *o1 = g_RenderOrderingTables + zi;
@@ -5746,6 +5822,7 @@ void func_80116904(u8 *arg0)
             } while (0);
             p += 0xC;
         } else {
+            /* remember the place for the next frame */
             *px = U16_AT(p, 8);
             px[1] = U16_AT(p, 0xA);
         }
@@ -6110,6 +6187,8 @@ extern u8 D_80143C5C[];
         __asm__ volatile("addiu $10, $0, 6; ctc2 $10, $27" : : : "$10"); \
         __asm__ volatile("addiu $10, $0, 0; ctc2 $10, $28" : : : "$10"); \
     }
+/* Draws sparks at a fixed place of the temple: two lines of them, and ten more that fly around the first
+ * one. */
 void func_80117920(Actor *a0)
 {
     SVecL u;
@@ -6132,6 +6211,7 @@ void func_80117920(Actor *a0)
     GTE_LDDQ60_SPLIT();
     tbl = D_80143C5C;
     c = (u16)(g_FrameCounter_u16 % 6u);
+    /* the first line; odd ones to one side */
     for (i = 0; i < 8; i++) {
         if (i & 1) {
             u.x = (i * -0x432) / 8;
@@ -6146,6 +6226,7 @@ void func_80117920(Actor *a0)
         u.z += 0x1E0F;
         f_SetEffectRenderTransform(&u, D_800A1CD4, (u8 *)&a->velX);
         LDV0(&u);
+        /* a sprite of six frames, each spark one frame further */
         if (f_ProjectEffectPointToScreenAndDepth(a->y) == 0) {
             *p90 = 0;
             *p84 <<= 2;
@@ -6157,6 +6238,7 @@ void func_80117920(Actor *a0)
             c = 0;
         }
     }
+    /* later, a second line that goes up */
     if (a->subState >= 0x24) {
         GTE_LDDQ60_SPLIT();
         tbl = D_80143C5C;
@@ -6182,6 +6264,7 @@ void func_80117920(Actor *a0)
     seed = 0x12D687;
     GTE_LDDQ60_SPLIT();
     tbl = D_8009D5FC;
+    /* the ones that fly around; their random numbers are always the same */
     for (l = 0; l < 10; l++) {
         r = seed & 0x3F;
         seed = seed * 5 + 1;
@@ -6195,6 +6278,7 @@ void func_80117920(Actor *a0)
         h = 0x30 - n;
         k = (t * 13) >> 12;
         m = r * k;
+        /* from which point of the line it comes */
         if (l & 1) {
             w.x = (l * -0x432) / 10;
             w.z = (l * 0x217) / 10;
@@ -6208,12 +6292,14 @@ void func_80117920(Actor *a0)
         w.z += 0x1E0B;
         v.x = w.x + ((rcos(ang) * m) >> 12);
         v.z = w.z + ((rsin(ang) * m) >> 12);
+        /* further out and lower as it gets older */
         v.y = w.y + (h + k * 3) * k;
         {
             SVecL *pv = &v;
 
             f_SetEffectRenderTransform(pv, D_800A1CD4, (u8 *)&a->velX);
             LDV0(pv);
+            /* draw it */
             if (f_ProjectEffectPointToScreenAndDepth(a->y) == 0) {
                 *p90 = 0;
                 *p88 = *p84;
@@ -6228,6 +6314,8 @@ extern Mat g_ViewMatrix_Mat;
 extern s32 D_1F800014_s32Array[];
 extern CamT g_Camera_CamT_2;
 extern RingVec D_80148668[];
+/* Draws a ring of seven triangles that grows from a point, each one twice, the light one and its dark shadow
+ * a little lower; it fades as it grows. */
 void func_80117E84(u8 *arg0)
 {
     u8 *a = arg0;
@@ -6245,6 +6333,7 @@ void func_80117E84(u8 *arg0)
     u32 *ot;
 
     dq = ((s - 0x14) << 7) / S16_AT(a, 0x54);
+    /* s = how big (unk50), unk54 = when it ends; first a matrix with only that size */
     m->m[0][1] = 0;
     m->m[0][2] = 0;
     m->m[1][0] = 0;
@@ -6256,6 +6345,7 @@ void func_80117E84(u8 *arg0)
     m->t[0] = 0;
     m->m[0][0] = s << 4;
     m->m[1][1] = s << 4;
+    /* grey, darker each time */
     m->m[2][2] = s << 4;
     c = 0x80 - dq;
     col = 0x4A000000 | (c << 16) | (c << 8) | c;
@@ -6270,10 +6360,12 @@ void func_80117E84(u8 *arg0)
     gte_SetTransMatrix(m);
     v = D_80148668;
     p = g_UiPrimitiveCursor;
+    /* one triangle */
     for (i = 0; i < 7; i++, v += 2) {
         gte_ldv3(&v[0], &v[1], &v[2]);
         T2_rtpt4();
         gte_stflg(&flg);
+        /* behind the camera */
         if (flg < 0) {
             continue;
         }
@@ -6281,9 +6373,11 @@ void func_80117E84(u8 *arg0)
         T2_stotz(&otz);
         otz += S16_AT(a, 0x32);
         otz = (otz >> (otz >> 10)) + ((otz >> 10) << 9);
+        /* too far */
         if ((u32)(otz - 4) >= 0x7FC) {
             otz = -1;
         }
+        /* the first one, added to the picture */
         if (otz <= 0) {
             continue;
         }
@@ -6291,6 +6385,7 @@ void func_80117E84(u8 *arg0)
         p[1] = col;
         p[5] = 0x55555555;
         ot = &g_RenderOrderingTables[otz];
+        /* link it and its drawing mode into the list */
         do {
             p[0] = *ot | 0x05000000;
         } while (0);
@@ -6302,6 +6397,7 @@ void func_80117E84(u8 *arg0)
         do {
             q[0] = *ot | 0x02000000;
         } while (0);
+        /* the second one, two points further: subtracted from it */
         *ot = (u32)q;
         q += 3;
         p = q;
@@ -6486,6 +6582,7 @@ extern C4 D_80109A24;
 extern u8 D_80109980[];
 extern u8 D_80109914[];
 extern SD D_801099EC;
+/* Draws the column of light around a point: the walls, a spiral that goes up and twelve sparks with a tail. */
 void func_801187F4(u8 *a)
 {
     u8 *s = a + 0x50;
@@ -6507,6 +6604,7 @@ void func_801187F4(u8 *a)
 
     gte_ldfcdir(0, 0, 0);
     i = 0;
+    /* s[5]: the light on the ground, four quarters */
     if ((s8)s[5] > 0) {
         col.b[0] = col.b[2] = s[4] << 1;
         col.b[1] = s[5];
@@ -6525,6 +6623,7 @@ void func_801187F4(u8 *a)
     col.b[0] = col.b[2] = 0x20;
     *p90 = u;
     col.b[1] = s[1];
+    /* the four walls; they tremble */
     for (; i < 4; i++) {
         do {
             f_SetEffectRenderTransform(a + 0x2C, &col, a + 0x48);
@@ -6533,6 +6632,7 @@ void func_801187F4(u8 *a)
         U16_AT(a, 0x4A) += 0x400;
     }
     ang = S16_AT(s, 8);
+    /* the spiral: 36 points, darker towards the end */
     for (i = 0; i < 0x24; i++, ang += 0x155) {
         pts[i].vx = U16_AT(a, 0x2C) + ((rcos(ang) * 400) >> 12);
         pts[i].vz = U16_AT(a, 0x30) + ((rsin(ang) * 400) >> 12);
@@ -6547,6 +6647,7 @@ void func_801187F4(u8 *a)
         flags[i] = 5;
     }
     f_DrawTaperedRibbon(pts, 0x24, cols, flags);
+    /* the sparks: how high each one is, in the table at s + 0xC */
     f_SetEffectProjectionTransform(6);
     ang = S16_AT(a, 0x4A);
     for (i = 0; i < 12; i++) {
@@ -6567,6 +6668,7 @@ void func_801187F4(u8 *a)
             pts[1].vy = y + 0x12C;
             pts[2].vy = y + 0x258;
             LDV0(pts);
+            /* draw it, darker the higher it is */
             if (f_ProjectEffectPointToScreenAndDepth(-0x32) == 0) {
                 *p90 = (rand() & 0x1FF) - h * 8;
                 t = 0xFFF - *p90;
@@ -6581,6 +6683,7 @@ void func_801187F4(u8 *a)
                 x.w[1] = ((u32)x.w[0] >> 1) & 0x7F7F7F;
                 x.w[2] = ((u32)x.w[1] >> 1) & 0x3F3F3F;
                 *p84 >>= 1;
+                /* its tail */
                 *p88 = *p84;
                 f_DrawProjectedSpriteDefinitionStream(D_801099EC.d, D_801099EC.n);
                 f_DrawTaperedRibbon(pts, 3, &x, &c);
@@ -6591,6 +6694,7 @@ void func_801187F4(u8 *a)
 }
 
 extern s16 D_1F8000D2;
+/* Two rays of light that grow until they meet (func_8011920C draws them); once the event is done they stay. */
 void func_80118CC4(Actor *actor) {
     u8 *b = (u8 *)&actor->unk50;
     s32 t;
@@ -6607,6 +6711,7 @@ void func_80118CC4(Actor *actor) {
         S16_AT(b, 0x18) = 0;
         b[7] = 0;
         b[0x13] = 0;
+        /* already done: only the rays */
         if (g_EventFindAnotherReflector == 0xFF) {
             actor->state = 2;
         }
@@ -6616,24 +6721,25 @@ void func_80118CC4(Actor *actor) {
             actor->state = 3;
             break;
         }
+        /* subState = the light they come from, step and subStep = one ray each */
         switch (actor->subState) {
         case 0:
             actor->subState = 1;
-        case 1:
+        case 1: /* the light gets stronger */
             if (S16_AT(b, 2) > 0) {
                 S16_AT(b, 2) -= 0x44;
             } else {
                 actor->subState++;
             }
             break;
-        case 2:
+        case 2: /* trembles until both rays are out */
             r = rsin(g_FrameCounter_u16);
             S16_AT(b, 2) = (r >> 4) + (rand() & 0x1FF);
             if (actor->step >= 3 && actor->subStep >= 3) {
                 actor->subState++;
             }
             break;
-        case 3:
+        case 3: /* fades */
             if (S16_AT(b, 2) < 0x1000) {
                 S16_AT(b, 2) += 0x199;
             } else {
@@ -6647,6 +6753,7 @@ void func_80118CC4(Actor *actor) {
             }
             break;
         }
+        /* the first ray: its colour follows the light */
         switch (actor->step) {
         case 0:
             t = 0x1000 - S16_AT(b, 2);
@@ -6662,14 +6769,14 @@ void func_80118CC4(Actor *actor) {
                 actor->step++;
             }
             break;
-        case 1:
+        case 1: /* it grows */
             S16_AT(b, 0xC) += 0x2D;
             if (S16_AT(b, 0xC) >= 0x1000) {
                 S16_AT(b, 0xC) = 0x1000;
                 actor->step++;
             }
             break;
-        case 2:
+        case 2: /* its colour fades */
             b[9] -= b[9] >> 2;
             b[0xA] -= b[0xA] >> 2;
             b[4] >>= 1;
@@ -6679,7 +6786,7 @@ void func_80118CC4(Actor *actor) {
                 actor->step++;
             }
             break;
-        case 3:
+        case 3: /* it glitters */
             b[8] = rand() | 0x80;
             if (actor->subState >= 3) {
                 actor->step++;
@@ -6688,6 +6795,7 @@ void func_80118CC4(Actor *actor) {
         case 4:
             break;
         }
+        /* the second ray, the same */
         switch (actor->subStep) {
         case 0:
             t = 0x1000 - S16_AT(b, 2);
@@ -6731,11 +6839,12 @@ void func_80118CC4(Actor *actor) {
         }
         actor->active = 1;
         break;
-    case 2:
+    case 2: /* afterwards: both at full length */
         if (g_InsideWeaponlessInterior == 0) {
             actor->state = 3;
             break;
         }
+        /* not drawn from here */
         if (D_1F8000D2 >= 0x394F) {
             actor->active = 0;
             break;
@@ -6749,7 +6858,7 @@ void func_80118CC4(Actor *actor) {
             S16_AT(b, 0xC) = 0x1000;
             S16_AT(b, 0x18) = 0x1000;
             actor->subState = 1;
-        case 1:
+        case 1: /* they glitter */
             b[8] = b[0x14] = (rand() & 0x7F) - 0x80;
             break;
         }
@@ -8488,7 +8597,7 @@ s32 f_RunWaterTempleMaskedInteriorTransition(Actor *actor)
     u8 *c;
 
     switch (actor->step) {
-    case 0:
+    case 0: /* outside: he has to be swimming, and not in the middle of a crossing */
         if (tomba->zone != actor->zone) {
             goto common;
         }
@@ -8521,7 +8630,7 @@ s32 f_RunWaterTempleMaskedInteriorTransition(Actor *actor)
             actor->unk68 = one;
         }
         break;
-    case 1:
+    case 1: /* wait for the scene inside */
         if (actor->unk68 != 0) {
             if (*(volatile u8 *)&g_InsideWeaponlessInterior == 0) {
                 return 0;
@@ -8534,7 +8643,7 @@ s32 f_RunWaterTempleMaskedInteriorTransition(Actor *actor)
             actor->step++;
         }
         break;
-    case 2:
+    case 2: /* inside */
         g = g_SceneState;
         if (g[0x10] != 2 || g[7] != 0) {
             return 0;
@@ -8547,6 +8656,7 @@ s32 f_RunWaterTempleMaskedInteriorTransition(Actor *actor)
         actor->height += 0x320;
         break;
     case 3:
+        /* wait until he swims back */
         if (actor->onGround == 0 || tomba->forceUpdate != 0) {
             goto common;
         }
@@ -8566,7 +8676,7 @@ s32 f_RunWaterTempleMaskedInteriorTransition(Actor *actor)
             actor->unk68 = 1;
         }
         break;
-    common:
+    common: /* or the scene was left in another way (0x48 = it is in use) */
         c = g_SceneState;
         if (*(s32 *)(c + 0x48) == 0) {
             return 0;
@@ -8574,7 +8684,7 @@ s32 f_RunWaterTempleMaskedInteriorTransition(Actor *actor)
         actor->step++;
         *(s32 *)(c + 0x48) = 0;
         break;
-    case 4:
+    case 4: /* the fade is over */
         g = g_SceneState;
         if (g[0x10] == 4) {
             if (g[7] != 0) {
@@ -8589,7 +8699,7 @@ s32 f_RunWaterTempleMaskedInteriorTransition(Actor *actor)
             actor->step++;
         }
         break;
-    case 5:
+    case 5: /* outside again */
         actor->flags = 1;
         actor->step++;
         actor->unk68 = 0;
@@ -8597,7 +8707,7 @@ s32 f_RunWaterTempleMaskedInteriorTransition(Actor *actor)
         actor->heightOffset -= 0x320;
         actor->height -= 0x320;
         break;
-    case 6:
+    case 6: /* ready again when he goes away */
         if (tomba->zone != actor->zone) {
             actor->step = 0;
             return 1;
@@ -8618,7 +8728,7 @@ s32 f_RunWaterTempleAnimatedInteriorDoorTransition(Actor *actor)
     u8 *c;
 
     switch (actor->step) {
-    case 0:
+    case 0: /* outside: Tomba has come to the door */
         if (tomba->zone != actor->zone) {
             goto common;
         }
@@ -8643,7 +8753,7 @@ s32 f_RunWaterTempleAnimatedInteriorDoorTransition(Actor *actor)
             actor->onGround = actor->unk68 = one;
         }
         break;
-    case 1:
+    case 1: /* open it; when the scene inside is ready, go on */
         if (actor->unk68 != 0) {
             if (f_OpenInteriorEntranceDoor(actor) != 0 && g_InsideWeaponlessInterior != 0) {
                 actor->step++;
@@ -8655,7 +8765,7 @@ s32 f_RunWaterTempleAnimatedInteriorDoorTransition(Actor *actor)
             f_ApplyInteriorEntranceDoorMirroredYaw(actor);
         }
         break;
-    case 2:
+    case 2: /* inside */
         g = g_SceneState;
         if (g[0x10] != 2 || g[7] != 0) {
             return 0;
@@ -8668,9 +8778,11 @@ s32 f_RunWaterTempleAnimatedInteriorDoorTransition(Actor *actor)
         actor->height += 0x320;
         break;
     case 3:
+        /* wait until he comes back to the door */
         if (actor->onGround == 0 || tomba->forceUpdate != 0) {
             goto common;
         }
+        /* leave */
         if (tomba->onGround != 0) {
             q = g_SceneState;
             if (q[7] != 0) {
@@ -8685,7 +8797,7 @@ s32 f_RunWaterTempleAnimatedInteriorDoorTransition(Actor *actor)
             actor->unk68 = 1;
         }
         break;
-    common:
+    common: /* or the scene was left in another way (0x48 = it is in use) */
         c = g_SceneState;
         if (*(s32 *)(c + 0x48) == 0) {
             return 0;
@@ -8693,7 +8805,7 @@ s32 f_RunWaterTempleAnimatedInteriorDoorTransition(Actor *actor)
         actor->step++;
         *(s32 *)(c + 0x48) = 0;
         break;
-    case 4:
+    case 4: /* the fade is over */
         g = g_SceneState;
         if (g[0x10] == 4) {
             if (g[7] != 0) {
@@ -8709,6 +8821,7 @@ s32 f_RunWaterTempleAnimatedInteriorDoorTransition(Actor *actor)
         }
         break;
     case 5:
+        /* close it */
         if (actor->unk68 != 0) {
             if (f_CloseInteriorEntranceDoor(actor) != 0) {
                 actor->flags = 1;
@@ -8721,6 +8834,7 @@ s32 f_RunWaterTempleAnimatedInteriorDoorTransition(Actor *actor)
             break;
         }
         actor->unkBF = 0;
+        /* he did not go through it: close it at once */
         while (f_CloseInteriorEntranceDoor(actor) == 0) {
         }
         actor->unkBF = 1;
@@ -8731,6 +8845,7 @@ s32 f_RunWaterTempleAnimatedInteriorDoorTransition(Actor *actor)
         actor->height -= 0x320;
         return 1;
     case 6:
+        /* ready again when he goes away */
         if (tomba->zone != actor->zone) {
             actor->step = 0;
             return 1;
@@ -9342,6 +9457,7 @@ void f_UpdateWaterTempleEntranceAndDoorActor(Actor *actor) {
 
     switch (actor->state) {
     case 0:
+        /* kind 0x66 is a plain copy of kind 2 (unk66 = 0x63) */
         if (actor->subtype == 2) {
             actor->unk66 = 0;
         } else if (actor->subtype == 0x66) {
@@ -9354,6 +9470,7 @@ void f_UpdateWaterTempleEntranceAndDoorActor(Actor *actor) {
         actor->state++;
         actor->poolFlags |= 0x80;
         k = D_80145338[actor->subtype];
+        /* the zone and the walking strip in front of the door, from the tables */
         if (k != 0) {
             actor->zone = k;
             if (D_80145348[actor->subtype].x != 0) {
@@ -9380,6 +9497,7 @@ void f_UpdateWaterTempleEntranceAndDoorActor(Actor *actor) {
         actor->unk50 = 0;
         actor->unkBF = 1;
         actor->unk5A = U16_AT(actor, 0x56);
+        /* what is special in each door */
         switch (actor->subtype) {
         case 0:
         case 1:
@@ -9390,6 +9508,7 @@ void f_UpdateWaterTempleEntranceAndDoorActor(Actor *actor) {
         case 2:
             actor->animation = 1;
             actor->unk68 = 0;
+            /* the copy: another place and another model */
             if (actor->unk66 == 0x63) {
                 actor->unk62 = -0xC0;
                 actor->zone = 9;
@@ -9398,6 +9517,7 @@ void f_UpdateWaterTempleEntranceAndDoorActor(Actor *actor) {
                 actor->unk64 = 0x166D - U16_AT(actor, 0x36);
                 f_SetActorPartModel(actor->parts[0], 0xC, 0x19);
             } else if (D_800BFA3A >= 5) {
+                /* the Round Cog has already broken this barrier */
                 S32_AT(actor->parts[0], 0x40) = 0;
                 actor->unkBF = 0;
                 actor->subState = 3;
@@ -9409,6 +9529,7 @@ void f_UpdateWaterTempleEntranceAndDoorActor(Actor *actor) {
             break;
         case 5:
             actor->animation = 0;
+            /* with time stopped (g_TimeStopped) the door has another model */
             if (g_TimeStopped != 0) {
                 f_SetActorPartModel(actor->parts[0], 0xC, 0x71);
             }
@@ -9425,6 +9546,7 @@ void f_UpdateWaterTempleEntranceAndDoorActor(Actor *actor) {
             actor->partFrame = 0;
             {
                 u8 *g = g_SceneState;
+                /* Tomba has just come in through this door: go on from the inside. */
                 if (g[0xE] != 0 && g[0xF] == actor->subtype) {
                     actor->state = 1;
                     actor->subState = 0;
@@ -9454,6 +9576,7 @@ void f_UpdateWaterTempleEntranceAndDoorActor(Actor *actor) {
             actor->animation = 1;
             actor->unkBF = 0;
             actor->partFrame = 0;
+            /* locked until the Giant Fish is awake */
             if (g_EventWakeUpTheGiantFish != 0xFF) {
                 actor->flags = 2;
                 actor->behaviour = 0;
@@ -9478,6 +9601,7 @@ void f_UpdateWaterTempleEntranceAndDoorActor(Actor *actor) {
             }
             break;
         case 11:
+            /* the tower door: two leaves and an effect on the first one */
             if (g_FreeModelPartCount < 2) {
                 actor->state = 3;
                 break;
@@ -9487,6 +9611,7 @@ void f_UpdateWaterTempleEntranceAndDoorActor(Actor *actor) {
             S16_AT(actor, 0x54) = 0;
             S16_AT(actor, 0x56) = 0;
             S16_AT(actor, 0x58) = 0;
+            /* already open: the leaves start apart */
             if (D_800BFA32 & 0x80) {
                 actor->subState = 0x63;
                 actor->flags = 2;
@@ -9505,6 +9630,7 @@ void f_UpdateWaterTempleEntranceAndDoorActor(Actor *actor) {
             }
             break;
         case 13:
+            /* the raft: kind 1 = already in place */
             if (D_800BFA44 & 0x80) {
                 actor->behaviour = 1;
                 actor->variant = 0x1F;
@@ -9523,7 +9649,7 @@ void f_UpdateWaterTempleEntranceAndDoorActor(Actor *actor) {
             break;
         }
         break;
-    case 1:
+    case 1: /* inside an interior only the door in use is drawn */
         {
             u8 *g = g_SceneState;
             if (g[0xE] != 0) {
@@ -9538,6 +9664,7 @@ void f_UpdateWaterTempleEntranceAndDoorActor(Actor *actor) {
         case 0:
             {
                 u8 *g = g_SceneState;
+                /* this door moves when the view is from the inside */
                 if (g[0xE] != 0 && g[0xF] == actor->subtype) {
                     actor->x = AS_U16(actor->unk88) + 0x163;
                     S16_AT(actor, 0x36) = AS_U16(actor->unk8C) + 0xB2;
@@ -9563,6 +9690,7 @@ void f_UpdateWaterTempleEntranceAndDoorActor(Actor *actor) {
             f_UpdateEntranceContactIndicator(actor, 0x7D);
             break;
         case 2:
+            /* kind 2 is the barrier itself, its copy an animated door */
             if (actor->unk66 == 0) {
                 f_RunRoundCogBarrierBreakEffect(actor);
                 f_RunWaterTempleMaskedInteriorTransition(actor);
@@ -9574,6 +9702,7 @@ void f_UpdateWaterTempleEntranceAndDoorActor(Actor *actor) {
         case 3:
             {
                 Tomba *tomba = g_Tomba;
+                /* a door that opens by itself when Tomba comes to its zone */
                 switch (actor->subState) {
                 case 0:
                     if (tomba->zone == actor->zone && tomba->subState == 0) {
@@ -9591,6 +9720,7 @@ void f_UpdateWaterTempleEntranceAndDoorActor(Actor *actor) {
                     }
                     break;
                 case 3:
+                    /* ready again once he has left */
                     if (tomba->zone != actor->zone) {
                         actor->subState = 0;
                     }
@@ -9602,6 +9732,7 @@ void f_UpdateWaterTempleEntranceAndDoorActor(Actor *actor) {
             f_RunWaterTempleCryingDoorTransition(actor);
             break;
         case 5:
+            /* only for a small Tomba (status bit 4) */
             if (g_Tomba_statusFlags & 4) {
                 f_UpdateInteriorEntranceDoorTransition(actor);
             }
@@ -9634,6 +9765,7 @@ void f_UpdateWaterTempleEntranceAndDoorActor(Actor *actor) {
             case 0:
                 {
                     u8 *gs = (u8 *)&g_GameState;
+                    /* the event is done: the door can be used from now on */
                     if (gs[0x72] == 0xFF && gs[3] == 0) {
                         actor->flags = 1;
                         actor->behaviour = 1;
@@ -9660,6 +9792,7 @@ void f_UpdateWaterTempleEntranceAndDoorActor(Actor *actor) {
             f_RunWaterTemplePurificationWarpDoor(actor);
             break;
         case 11:
+            /* drawn also from two zones where the usual test would hide it */
             if (actor->active == 0 && (g_TombaZone_s8Array == 6 || g_TombaZone_s8Array == 0xC)) {
                 actor->active = 1;
                 f_QueueClass4ActorForRender(actor);
@@ -9670,6 +9803,7 @@ void f_UpdateWaterTempleEntranceAndDoorActor(Actor *actor) {
             f_RunWaterTempleMode12WarpTrigger(actor);
             break;
         case 13:
+            /* first the raft is put in the water, then it takes Tomba away */
             switch (actor->behaviour) {
             case 0:
                 f_RunWaterTempleRaftDeploymentSequence(actor);
@@ -10197,6 +10331,9 @@ static inline void draw_name(u8 *name)
     f_DrawTallMenuText((s16)x, 0x50, 0, (s32)name, 0);
     f_DrawUiFrame(&r, 7, 1, 0);
 }
+/* The stone that reads the first game's save: standing on it, Tomba can have the memory cards checked for
+ * Tomba! data, and what is found there gives him rewards, one message each. The first time it falls from
+ * above. */
 void func_80120BC8(u8 *a)
 {
     s16 t;
@@ -10204,7 +10341,7 @@ void func_80120BC8(u8 *a)
     u8 *p;
 
     switch (a[4]) {
-    case 0:
+    case 0: /* the way in */
         switch (a[5]) {
         case 0:
             if (f_InitializeSinglePartActorModel(a, 0xC, 0x29) != 0) {
@@ -10218,6 +10355,7 @@ void func_80120BC8(u8 *a)
             *(s16 *)(a + 0x56) = 0;
             *(s16 *)(a + 0x58) = 0;
             a[0x2B] = 0;
+            /* the event is done: already on the ground */
             if (g_EventNishikiBirdServants == 0xFF) {
                 a[4] = 1;
                 a[0] = 1;
@@ -10227,14 +10365,14 @@ void func_80120BC8(u8 *a)
             *(s16 *)(a + 0x8A) = *(s16 *)(a + 0x32);
             *(s16 *)(a + 0x32) -= 0x200;
             break;
-        case 1:
+        case 1: /* wait for the scene (step 0xF) */
             if (D_800BFA4E >= 0xF) {
                 a[5] = 2;
                 *(s16 *)(a + 0x4A) = 0;
                 *(s16 *)(a + 0x50) = 0x200;
             }
             break;
-        case 2:
+        case 2: /* fall */
             *(s16 *)(a + 0x4A) += *(s16 *)(a + 0x50);
             if (*(s16 *)(a + 0x4A) > 0x2000) {
                 *(s16 *)(a + 0x4A) = 0x2000;
@@ -10253,7 +10391,7 @@ void func_80120BC8(u8 *a)
             a[1] = 1;
             f_QueueClass4ActorForRender(a);
             break;
-        case 3:
+        case 3: /* a moment later the scene goes on */
             if (--*(s16 *)(a + 0x40) == -1) {
                 a[4] = 1;
                 a[5] = 0;
@@ -10267,12 +10405,13 @@ void func_80120BC8(u8 *a)
             break;
         }
         break;
-    case 1:
+    case 1: /* on the ground */
         switch (a[5]) {
         case 5:
             a[0] = 1;
             a[5] = 0;
         case 0:
+            /* Tomba is on it (unk2B == 3) */
             if (a[0x2B] == 3) {
                 a[5]++;
                 st = (u8 *)&g_GameState;
@@ -10281,15 +10420,16 @@ void func_80120BC8(u8 *a)
                 }
             }
             break;
-        case 1:
+        case 1: /* "Tomba MEMORY CARD"; circle goes on */
             draw_name(D_800A29B4);
             if (g_ButtonsPressedThisFrame & PAD_CIRCLE) {
                 a[5]++;
                 f_PlaySoundEffect(0x11, 0, 0);
             }
             break;
-        case 2:
+        case 2: /* "Checking Tomba save data. Continue?" */
             func_80120848();
+            /* yes: another worker shows the card screen (func_8014095C); D_800BFA4F = what it found */
             if (g_ButtonsPressedThisFrame & PAD_CROSS) {
                 a[5]++;
                 D_1F800136 = 2;
@@ -10297,16 +10437,17 @@ void func_80120BC8(u8 *a)
                 *(s16 *)(g_CurrentCooperativeWorker + 0x50) = 0;
                 D_800BFA4F = 0;
             } else if (g_ButtonsPressedThisFrame & PAD_CIRCLE) {
+                /* no */
                 a[5] += 2;
                 f_PlaySequencedMusic(1);
             }
             break;
-        case 3:
+        case 3: /* the rewards */
             if (func_80120998(a) != 0) {
                 a[5]++;
             }
             break;
-        case 4:
+        case 4: /* not usable for one frame, then from the start */
             a[0] = 2;
             a[5]++;
             break;
@@ -10479,6 +10620,7 @@ extern u16 D_801FE0E0;
 extern s32 D_800ED014;
 extern u32 g_CurrentAreaResourceOffsets[];
 extern u8 g_DiscReadPending_u8;
+/* The gate that changes Tomba's size: he comes out of it small on one side and of normal size on the other. */
 void func_801214FC(u8 *a)
 {
     Tomba *tomba = g_Tomba;
@@ -10492,6 +10634,7 @@ void func_801214FC(u8 *a)
         S16_AT(a, 0x84) = 0x1A0;
         S16_AT(a, 0x86) = 0x1A0;
         a[4] = 1;
+        /* not open yet */
         if (D_800BFA35 == 0) {
             S16_AT(a, 0x32) = -0x1960;
             a[0] = 2;
@@ -10514,11 +10657,14 @@ void func_801214FC(u8 *a)
         } else {
             f_TestAndQueueActorForRender(a);
         }
+        /* 0 opening (func_80121208), 1 waiting, 2 and 3 going through, 4 and 5 at the other side, 6 making
+         * him small */
         switch (a[5]) {
         case 0:
             func_80121208(a);
             break;
         case 1:
+            /* Tomba touches it: bit 0 = to the left */
             if (a[0x29] != 0) {
                 a[5]++;
                 ((u8 *)S32_AT(a, 0xC0))[0x3F] = 0xF6;
@@ -10533,6 +10679,7 @@ void func_801214FC(u8 *a)
             }
             break;
         case 2:
+            /* to the left: in the middle he gets his normal size */
             if (a[0x29] & 1) {
                 if (S16_AT(a, 0x40) < 7) {
                     S16_AT(a, 0x40)++;
@@ -10546,6 +10693,7 @@ void func_801214FC(u8 *a)
                     f_ApplyTombaStatusCommand(tomba, 7);
                 }
             } else {
+                /* to the right: in the middle he becomes small */
                 if (S16_AT(a, 0x40) < 7) {
                     S16_AT(a, 0x40)++;
                     if (S16_AT(a, 0x40) >= 7) {
@@ -10553,6 +10701,7 @@ void func_801214FC(u8 *a)
                     }
                 }
                 tomba->x += 0xC;
+                /* already small: just go on */
                 if (S16_AT(a, 0x2E) < tomba->x) {
                     if (tomba->statusFlags & 4) {
                         a[5]++;
@@ -10564,7 +10713,7 @@ void func_801214FC(u8 *a)
                 }
             }
             break;
-        case 3:
+        case 3: /* out at the other side */
             if (a[0x29] & 1) {
                 tomba->x -= 0xC;
                 if (tomba->x < S16_AT(a, 0x2E) - S16_AT(a, 0x80) - tomba->radius - 0x32) {
@@ -10583,6 +10732,7 @@ void func_801214FC(u8 *a)
             a[5]++;
             break;
         case 5:
+            /* give the control back */
             if (--S16_AT(a, 0x40) == 0) {
                 if (a[0x46] != 0) {
                     g_ScriptedInteractionMode = 0;
@@ -10594,7 +10744,7 @@ void func_801214FC(u8 *a)
                 ((u8 *)S32_AT(a, 0xC0))[0x3F] = 0x1E;
             }
             break;
-        case 6:
+        case 6: /* small, he can only wear some clothes: the others come off */
             if (S16_AT(a, 0x40) < 7) {
                 S16_AT(a, 0x40)++;
                 if (S16_AT(a, 0x40) >= 7) {
@@ -10603,6 +10753,7 @@ void func_801214FC(u8 *a)
             }
             switch (a[6]) {
             case 0:
+                /* take off what he wears, unless it is one of these */
                 if (tomba->back != 0) {
                     f_ClearBackItem();
                 }
@@ -10628,13 +10779,14 @@ void func_801214FC(u8 *a)
             case 1:
                 a[6]++;
                 break;
-            case 3:
+            case 3: /* load the graphics of the new look */
                 i = tomba->appearanceFlags & 0xF;
                 if (f_StartCooperativeDiscRead(D_800ED014, g_CurrentAreaResourceOffsets[i * 2] >> 11, g_CurrentAreaResourceOffsets[i * 2 + 1] - g_CurrentAreaResourceOffsets[i * 2])) {
                     a[6]++;
                 }
                 break;
             case 4:
+                /* loaded: rebuild his model */
                 if (g_DiscReadPending_u8 != 0) {
                     if (g_ScriptedInteractionMode != 1) {
                         f_PlayAreaBackgroundTrack(*(u8 *)&g_GameState);
@@ -10778,6 +10930,7 @@ void f_UpdateHolyPedestalActor(Actor *actor)
         actor->heightOffset = 0;
         actor->height = 0x40;
         actor->onGround = 0;
+        /* the effect that shows it is in use is another actor */
         actor->timer2 = 0;
         actor->state++;
         p = f_AllocateActor(0, 1, 2, 0xCE);
@@ -10787,6 +10940,7 @@ void f_UpdateHolyPedestalActor(Actor *actor)
             p->y = -0x1529;
             p->z = 0x1040;
         }
+        /* the event is done: raised, with the statue on it */
         if (g_EventHolyPedestal == 0xFF) {
             actor->subState = 3;
             actor->y = -0xEC0;
@@ -10797,6 +10951,7 @@ void f_UpdateHolyPedestalActor(Actor *actor)
                 p->subtype = 0x11;
             }
         } else if (g_EventHolyPedestal != 0) {
+            /* started: down, waiting */
             actor->y = -0xF60;
             actor->subState = 1;
         } else {
@@ -10806,6 +10961,7 @@ void f_UpdateHolyPedestalActor(Actor *actor)
         break;
     case 1:
         st = g_SceneState;
+        /* while another item is used it does nothing */
         if (st[2] != 0 && st[3] != 0x88) {
             f_TestAndQueueActorForRender(actor);
             f_UpdateActorUnscaledModelTransforms(actor);
@@ -10813,11 +10969,12 @@ void f_UpdateHolyPedestalActor(Actor *actor)
         }
         switch (actor->subState) {
         case 0:
+            /* the first talk */
             if (wt_step0(actor)) {
                 actor->subState++;
             }
             break;
-        case 1:
+        case 1: /* Tomba stands on it: it goes up, and waits there for the Ice Statue */
             actor->behaviour = 0;
             if (actor->onGround != 0) {
                 actor->timer2 = 0x1E;
@@ -10833,6 +10990,7 @@ void f_UpdateHolyPedestalActor(Actor *actor)
                 }
                 st2 = g_SceneState;
                 *(s32 *)(st2 + 0x48) = 1;
+                /* the statue is used: put it there */
                 if (st2[2] != 0 && st2[3] == 0x88) {
                     f_BeginScriptedInteractionAudio(1, 2);
                     actor->subState++;
@@ -10843,10 +11001,11 @@ void f_UpdateHolyPedestalActor(Actor *actor)
                     }
                 }
             } else if (wt_lower(actor)) {
+                /* he has left: down again */
                 g_Area0SpawnedIndexedPickupMask = 0;
             }
             break;
-        case 2:
+        case 2: /* the scene of the statue */
             if (f_RunHolyPedestalIceStatuePlacementSequence(actor)) {
                 actor->subState++;
             }
@@ -11422,12 +11581,14 @@ void f_UpdateWaterTempleMechanismActor(Actor *actor) {
         actor->flags = 1;
         actor->rotZ = 0;
         actor->rotX = 0;
+        /* kind 0 = the water gate, 1 and 6 = its wheels, 2 to 5 = the wheels inside, 7 = the Water Pig bag's */
         switch (actor->subtype) {
         case 0:
             actor->radius = 0x1C0;
             actor->width = 0x380;
             actor->heightOffset = 0x40;
             actor->height = 0x240;
+            /* already open */
             if (g_EventOpenTheWaterGate == 0xFF) {
                 f_InitializeSinglePartActorModel(actor, 0xC, 0x59);
                 actor->flags = 2;
@@ -11465,6 +11626,7 @@ void f_UpdateWaterTempleMechanismActor(Actor *actor) {
         actor->state++;
         break;
     case 1:
+        /* what each kind does */
         switch (actor->subtype) {
         case 0:
             f_RunRoundCogWaterGateSequence(actor);
@@ -11472,6 +11634,7 @@ void f_UpdateWaterTempleMechanismActor(Actor *actor) {
         case 1:
         case 6:
             f_TestAndQueueActorForRender(actor);
+            /* a wheel: it turns only while the gate moves (D_800BFA43 == 3) */
             switch (actor->subState) {
             case 0:
                 if (D_800BFA43 < 7) {
@@ -11489,6 +11652,7 @@ void f_UpdateWaterTempleMechanismActor(Actor *actor) {
                 if (D_800BFA43 != 3) {
                     actor->subState = 0xA;
                 } else {
+                    /* the two of them turn opposite ways */
                     if (actor->subtype == 1) {
                         actor->rotY = actor->rotY - 0x10;
                     } else {
@@ -11504,6 +11668,7 @@ void f_UpdateWaterTempleMechanismActor(Actor *actor) {
             break;
         case 2:
         case 3:
+            /* only inside the interior */
             if (g_InsideWeaponlessInterior == 0) {
                 actor->state = 3;
                 break;
@@ -11536,7 +11701,7 @@ void f_UpdateWaterTempleMechanismActor(Actor *actor) {
                 break;
             }
             break;
-        case 4:
+        case 4: /* the wheel in Tomba's hands, then in its place */
             actor->active = 1;
             f_QueueClass4ActorForRender(actor);
             switch (actor->subState) {
@@ -11559,7 +11724,7 @@ void f_UpdateWaterTempleMechanismActor(Actor *actor) {
                 break;
             }
             break;
-        case 5:
+        case 5: /* dropped: it falls and stays as an ordinary wheel */
             actor->active = 1;
             f_QueueClass4ActorForRender(actor);
             s = actor->subState;
@@ -11577,6 +11742,7 @@ void f_UpdateWaterTempleMechanismActor(Actor *actor) {
                     actor->velY = 0x2800;
                 }
                 POS_Y(actor) += actor->velY << 8;
+                /* on the ground */
                 if (actor->velY >= 0 && actor->y >= -0x22F1) {
                     f_PlaySoundEffect(0x38, 0x16, 0);
                     f_PlaySoundEffect(0x2A, 0x14, 0);
@@ -12925,7 +13091,7 @@ void f_UpdateWaterTempleInteriorEnvironmentActor(Actor *actor)
     u8 *g;
 
     switch (actor->state) {
-    case 0:
+    case 0: /* the parts: how many, their places and models, from two tables */
         actor->partFrame = D_8014595C[actor->subtype][0];
         if (g_FreeModelPartCount < actor->partFrame) {
             actor->state = 3;
@@ -12950,6 +13116,7 @@ void f_UpdateWaterTempleInteriorEnvironmentActor(Actor *actor)
             f_SetActorPartModel(PT((u8 *)actor, i), 0xC, *d++);
         }
         actor->unkBF = 1;
+        /* what is different in each scene */
         switch (actor->subtype) {
         case 0:
             S16_AT(actor, 0x56) = 0x2CC;
@@ -12961,6 +13128,7 @@ void f_UpdateWaterTempleInteriorEnvironmentActor(Actor *actor)
             break;
         case 2:
             g = (u8 *)&g_GameState;
+            /* the reflector, the gate and the panel as the events left them */
             if (g[0x6F] != 0xFF) {
                 f_SetActorPartModel(PT((u8 *)actor, 3), 0xC, 0x74);
             }
@@ -12994,6 +13162,7 @@ void f_UpdateWaterTempleInteriorEnvironmentActor(Actor *actor)
             break;
         case 9:
             S16_AT(actor, 0x56) = 0x127;
+            /* the water gate is already open */
             if (D_800BFA43 >= 7) {
                 actor->partFrame = 1;
                 actor->subState = 0xA;
@@ -13003,6 +13172,7 @@ void f_UpdateWaterTempleInteriorEnvironmentActor(Actor *actor)
         }
         break;
     case 1:
+        /* kinds 0 to 5: the doors open and close with the scene */
         switch (actor->subtype) {
         case 0:
             DOORSEQ((u8 *)actor)
@@ -13013,7 +13183,7 @@ void f_UpdateWaterTempleInteriorEnvironmentActor(Actor *actor)
         case 2:
             func_80125D88(actor);
             break;
-        case 3:
+        case 3: /* kind 3 is only drawn once the darkness has gone */
             DOORSEQ((u8 *)actor)
             if (g_EventTooDarkToSee == 0xFF) {
                 actor->active = 1;
@@ -13030,6 +13200,7 @@ void f_UpdateWaterTempleInteriorEnvironmentActor(Actor *actor)
         case 7:
             break;
         case 8:
+            /* behind the waterfall: speaks to Tomba the first time */
             switch (actor->subState) {
             case 0:
                 if (g_EventOtherSideOfTheWaterfall == 0xFF) {
@@ -13269,6 +13440,7 @@ void f_RunTabooFruitPedestalSequence(u8 *a)
 
     switch (a[5]) {
     case 0:
+        /* without that power (g_Travelling & 0x3000) only a message, once for each time he steps on it */
         if (!(g_Travelling & 0x3000)) {
             Tomba *g2 = g_Tomba;
             switch (a[6]) {
@@ -13278,13 +13450,14 @@ void f_RunTabooFruitPedestalSequence(u8 *a)
                     a[6]++;
                 }
                 break;
-            case 1:
+            case 1: /* he has stepped off */
                 if (g2->onGround == 0 && a[0x5F] == 0) {
                     a[6] = 0;
                 }
                 break;
             }
         } else if (tomba->onGround != 0 && a[0x5F] != 0) {
+            /* with it, the scene begins */
             a[0] = 2;
             a[5]++;
             g_ScriptedInteractionMode = 2;
@@ -13294,7 +13467,7 @@ void f_RunTabooFruitPedestalSequence(u8 *a)
             f_SetTombaAnimationIfChanged(tomba, 2, 4);
         }
         break;
-    case 1:
+    case 1: /* the cover breaks in pieces */
         v[1] = U16_AT(S32_AT(a, 0xC4), 0x2C);
         v[3] = U16_AT(S32_AT(a, 0xC4), 0x30);
         v[5] = U16_AT(S32_AT(a, 0xC4), 0x34);
@@ -13319,7 +13492,7 @@ void f_RunTabooFruitPedestalSequence(u8 *a)
         S16_AT(a, 0x44) = 0;
         a[5]++;
         break;
-    case 2:
+    case 2: /* he is pushed back */
         if (--S16_AT(a, 0x40) == -1) {
             S16_AT(a, 0x40) = 8;
             a[5]++;
@@ -13330,7 +13503,7 @@ void f_RunTabooFruitPedestalSequence(u8 *a)
             S16_AT(a, 0x44) += 0xF0;
         }
         break;
-    case 3:
+    case 3: /* the pedestal breaks */
         if (--S16_AT(a, 0x40) == -1) {
             S16_AT(a, 0x40) = 8;
             a[5]++;
@@ -13342,7 +13515,7 @@ void f_RunTabooFruitPedestalSequence(u8 *a)
             f_PlaySoundEffect(0xC, 0, 0);
         }
         break;
-    case 4:
+    case 4: /* what was on it is free */
         if (--S16_AT(a, 0x40) == -1) {
             S16_AT(a, 0x40) = 4;
             a[5]++;
@@ -13351,7 +13524,7 @@ void f_RunTabooFruitPedestalSequence(u8 *a)
             U8_AT(S32_AT(a, 0x10), 5) = 0;
         }
         break;
-    case 5:
+    case 5: /* the fruit appears */
         if (--S16_AT(a, 0x40) == -1) {
             S16_AT(a, 0x40) = 8;
             a[5]++;
@@ -13365,14 +13538,14 @@ void f_RunTabooFruitPedestalSequence(u8 *a)
             }
         }
         break;
-    case 6:
+    case 6: /* he has it: the event is done */
         if (D_800BFB22 != 0) {
             a[5]++;
             f_UpdateEvent(0x72);
             U8_AT(S32_AT(a, 0x10), 4) = 3;
         }
         break;
-    case 7:
+    case 7: /* give the control back */
         if (f_IsEventPresentationComplete() != 0) {
             g_ScriptedInteractionMode = 0;
             a[4] = 3;
@@ -13957,6 +14130,7 @@ void f_UpdateWaterTempleQuestPropActor(u8 *a)
     switch (a[4]) {
     case 0:
         a[4] = 1;
+        /* set up: each kind has its own model */
         switch (a[3]) {
         case 0:
         case 1:
@@ -13975,6 +14149,7 @@ void f_UpdateWaterTempleQuestPropActor(u8 *a)
             func_80128E30_inl(a);
             break;
         case 7:
+            /* kinds 7 and 8 are only there until the Giant Fish wakes up */
             if (g_EventWakeUpTheGiantFish == 0xFF) {
                 a[4] = 3;
             } else {
@@ -14037,6 +14212,7 @@ void f_UpdateWaterTempleQuestPropActor(u8 *a)
             func_801297E8_inl(a, 5);
             break;
         case 23:
+            /* already used */
             if (D_800BFA42 != 0) {
                 a[4] = 3;
             } else {
@@ -14058,6 +14234,7 @@ void f_UpdateWaterTempleQuestPropActor(u8 *a)
         }
         break;
     case 1:
+        /* the work of each kind */
         switch (a[3]) {
         case 0:
         case 1:
@@ -14071,6 +14248,7 @@ void f_UpdateWaterTempleQuestPropActor(u8 *a)
                 u8 d = D_800BFA4E;
                 s32 one = 1;
                 u8 *r = *(u8 **)(a + 0x10);
+                /* the scene says when Tomba gets it; until then it stays in his hands */
                 if (d == one) {
                     f_AddItemWithMessage(0x54, one);
                     f_DespawnGrabbedItem(a);
@@ -14093,6 +14271,7 @@ void f_UpdateWaterTempleQuestPropActor(u8 *a)
         case 9:
             switch (a[5]) {
             case 0:
+                /* shown from this step of the quest on */
                 if (D_800BFA3A >= 0xB) {
                     a[5] = 1;
                 }
@@ -14128,6 +14307,7 @@ void f_UpdateWaterTempleQuestPropActor(u8 *a)
             func_80129424_inl(a);
             break;
         case 18:
+            /* its quest is done: gone */
             if ((D_800BFA32 >> S16_AT(a, 0x60)) & 1) {
                 a[4] = 3;
             } else {
@@ -14140,6 +14320,7 @@ void f_UpdateWaterTempleQuestPropActor(u8 *a)
             f_RunCrystalPanelWaterTankInstallation(a);
             break;
         case 20:
+            /* the same, at step 0xB */
             if (D_800BFA3A == 0xB) {
                 a[4] = 3;
             } else {
@@ -14154,6 +14335,7 @@ void f_UpdateWaterTempleQuestPropActor(u8 *a)
         case 22:
             s = a[5];
             a[1] = 1;
+            /* 0 = held by Tomba, 1 = held by another actor, between its two hands */
             switch (s) {
             case 0:
                 {
@@ -14181,6 +14363,7 @@ void f_UpdateWaterTempleQuestPropActor(u8 *a)
             break;
         case 25:
             g = (u8 *)&g_GameState;
+            /* a door that goes up once the event is done and the count reaches 0x1E */
             if (g[0xB2] == 0xFF) {
                 switch (a[5]) {
                 case 0:
@@ -14207,6 +14390,7 @@ void f_UpdateWaterTempleQuestPropActor(u8 *a)
             f_RunTooDarkToSeeRevealSequence(a);
             break;
         case 27:
+            /* gone when the other reflector has been found */
             if (g_EventFindAnotherReflector == 0xFF) {
                 a[4] = 3;
             } else {
@@ -15401,6 +15585,7 @@ void f_UpdateNishikiTempleBirdActor(u8 *a)
         *(s32 *)(a + 0x3C) = *(s32 *)(g + 0x94);
         a[0xB] = 0;
         a[4]++;
+        /* there are two; the bits say which wing each one has */
         if (a[3] == 0) {
             a[0x5E] = D_800BF9F3 & 4;
         } else {
@@ -15420,6 +15605,7 @@ void f_UpdateNishikiTempleBirdActor(u8 *a)
         *(s16 *)(a + 0x58) = 0;
         *(s16 *)(a + 0x40) = a[3] << 4;
         f_UpdateActorScaledOffsetModelTransforms(a);
+        /* the first one starts the event when it has not been done */
         if (a[3] == 0 && g_EventWithTheNishikiBird != 0xFF) {
             a[5] = 1;
         }
@@ -15430,8 +15616,10 @@ void f_UpdateNishikiTempleBirdActor(u8 *a)
         f_QueueClass2Or9ActorForRender(a);
         r = f_AdvanceActorSkeletalAnimation(a);
         *(s16 *)(a + 0x60) = r;
+        /* 0 resting, 1 the event, 2 the scene of the nest */
         switch (a[5]) {
         case 0:
+            /* step 10 of the scene: both get up */
             if (D_800BFA4E == 10) {
                 a[5] = 2;
                 a[6] = 0;
@@ -15440,6 +15628,7 @@ void f_UpdateNishikiTempleBirdActor(u8 *a)
             }
             switch (a[6]) {
             case 0:
+                /* rest for a while, then a movement */
                 if (--*(s16 *)(a + 0x40) > 0) {
                     break;
                 }
@@ -15452,6 +15641,7 @@ void f_UpdateNishikiTempleBirdActor(u8 *a)
                 }
                 break;
             case 1:
+                /* repeat it a few times */
                 if (r == 1) {
                     if (--*(s16 *)(a + 0x40) > 0) {
                         break;
@@ -15464,6 +15654,7 @@ void f_UpdateNishikiTempleBirdActor(u8 *a)
             }
             break;
         case 1:
+            /* complete it, and give back the wing */
             if (g_ScriptedInteractionMode == 0) {
                 g_NishikiWingCutscene = 0x81;
                 f_UpdateEvent(0x40);
@@ -15472,6 +15663,7 @@ void f_UpdateNishikiTempleBirdActor(u8 *a)
             break;
         case 2:
             f_AdvanceActorSkeletalAnimation(a);
+            /* bend */
             switch (a[6]) {
             case 0:
                 if (--*(s16 *)(a + 0x40) > 0) {
@@ -15480,7 +15672,7 @@ void f_UpdateNishikiTempleBirdActor(u8 *a)
                 f_StartActorSkeletalAnimationBlend(a, D_80149D08, 0, 4);
                 a[6]++;
                 break;
-            case 1:
+            case 1: /* go down while the scene goes on */
                 *(s16 *)(a + 0x32) -= 6;
                 if (*(s16 *)(a + 0x32) <= *(s16 *)(a + 0x62) - 0x40) {
                     *(s16 *)(a + 0x32) = *(s16 *)(a + 0x62) - 0x40;
@@ -15496,7 +15688,7 @@ void f_UpdateNishikiTempleBirdActor(u8 *a)
                 }
                 a[6]++;
                 break;
-            case 3:
+            case 3: /* and up again */
                 *(s16 *)(a + 0x32) += 6;
                 if (*(s16 *)(a + 0x32) >= *(s16 *)(a + 0x62)) {
                     *(s16 *)(a + 0x32) = *(s16 *)(a + 0x62);
@@ -15641,6 +15833,8 @@ extern u8 D_800A3D18[];
 extern u8 D_80145B34[];
 extern u8 D_800A3CF0[];
 extern u8 D_80145B24[];
+/* A character of the temple who speaks to Tomba; when bit 0x40 of D_800BFA46 is set he goes to another
+ * place. */
 void func_8012BC44(Actor *actor)
 {
     u8 *g;
@@ -15662,6 +15856,7 @@ void func_8012BC44(Actor *actor)
         S16_AT(actor, 0x86) = 0x90;
         S16_AT(actor, 0xBA) = 0x800;
         S16_AT(actor, 0xBC) = 0x800;
+        /* where he is depends on that bit */
         if (!(D_800BFA46 & 0x40)) {
             actor->subtype = 0;
             actor->rotY = 0x800;
@@ -15680,7 +15875,7 @@ void func_8012BC44(Actor *actor)
         break;
     case 1:
         switch (actor->subtype) {
-        case 0:
+        case 0: /* waiting for it */
             switch (actor->subState) {
             case 0:
                 f_TestAndQueueActorForRender(actor);
@@ -15690,7 +15885,7 @@ void func_8012BC44(Actor *actor)
                     actor->subState++;
                 }
                 break;
-            case 1:
+            case 1: /* the way to the other place, with a script */
                 actor->active = 1;
                 f_QueueClass2Or9ActorForRender(actor);
                 f_RunActorScriptInterpreter(actor);
@@ -15702,7 +15897,7 @@ void func_8012BC44(Actor *actor)
             }
             f_AdvanceActorAnimationAndStoreCompletion(actor);
             break;
-        case 1:
+        case 1: /* there: he speaks to Tomba */
             switch (actor->subState) {
             case 0:
                 f_TestAndQueueActorForRender(actor);
@@ -15720,7 +15915,7 @@ void func_8012BC44(Actor *actor)
                 f_RunActorScriptInterpreter(actor);
                 if (actor->scriptStatus == 0xFF) {
                     switch (actor->step) {
-                    case 0:
+                    case 0: /* what he says */
                         actor->dialogue = 0x13;
                         f_LoadActorScript(actor, D_80145B24);
                         actor->scriptStatus = 2;
@@ -16966,13 +17161,15 @@ s32 f_SpawnPigBallPickup(Actor *actor) {
 
 extern s32 g_FileTableEntry22;
 void func_8011B654();
+/* Something thrown by a pig (func_8012E61C makes it): kind 0 is a solid thing that flies straight on, 1 to 3
+ * are balls with an effect that fall, each one lower than the last. */
 void func_8012E274(Actor *actor)
 {
     u8 *c = (u8 *)&actor->unk60;
     s32 unused[2];
 
     switch (actor->state) {
-    case 0:
+    case 0: /* set up */
         actor->flags = 1;
         if (actor->subtype != 0) {
             actor->radius = 0x19;
@@ -16995,6 +17192,7 @@ void func_8012E274(Actor *actor)
             actor->height = 0x37;
         }
         actor->rotX = 0;
+        /* how fast and how much it falls */
         switch (actor->subtype) {
         case 0:
             actor->rotZ = 0xEFA;
@@ -17023,15 +17221,18 @@ void func_8012E274(Actor *actor)
         actor->hitAngle = 0;
         actor->state = 1;
     case 1:
+        /* stopped while a scene runs */
         if (g_ScriptedInteractionMode != 0) {
             f_TestAndQueueActorForRender(actor);
             break;
         }
+        /* or for some frames after a blow */
         if (actor->hitAngle != 0) {
             actor->hitAngle--;
             f_TestAndQueueActorForRender(actor);
             break;
         }
+        /* the balls fall */
         if (actor->subtype != 0) {
             actor->velY += actor->unk50;
             actor->y += actor->velY >> 4;
@@ -17039,12 +17240,14 @@ void func_8012E274(Actor *actor)
         }
         POS_X(actor) += actor->speed * actor->velX;
         POS_Z(actor) += actor->speed * actor->velZ;
+        /* out of view: gone */
         if (f_TestAndQueueActorForRender(actor) == 0) {
             actor->flags = 2;
             actor->state = 3;
             break;
         }
         f_ResolveActorAreaPlanePosition(actor);
+        /* a wall */
         if (f_ClassifyActorDirectionalTerrainAlongFacing(actor, 0, 0) != 0) {
             actor->flags = 2;
             actor->state = 3;
@@ -17054,6 +17257,7 @@ void func_8012E274(Actor *actor)
             }
             break;
         }
+        /* the ball's picture */
         if (actor->subtype != 0) {
             c[0] += 0x28;
             if (c[0] >= 0xF0) {
@@ -17063,7 +17267,7 @@ void func_8012E274(Actor *actor)
             f_UpdateActorUnscaledModelTransforms(actor);
         }
         break;
-    case 2:
+    case 2: /* it has hit something */
         actor->flags = 2;
         actor->state = 3;
         if (actor->subtype != 0) {
@@ -17326,13 +17530,15 @@ void func_8012EE20(Actor *actor) {
 
 typedef struct { s32 pad[3]; s32 ch[8]; } Par_eec8;
 extern u8 D_800E7FC5;
+/* Something carried by the stream once Sink the White Platform is done: it slides along, tips over the edge,
+ * falls and floats up again; kind 1 starts lower down. */
 void func_8012EEC8(Actor *actor) {
     s32 t;
     s32 r;
     u16 tt;
 
     switch (actor->state) {
-    case 0:
+    case 0: /* each kind has its own start and its own edge */
         f_InitializeSinglePartActorModel(actor, 0xC, 0x6A);
         U16_AT(actor->parts[0], 2) -= 0x46;
         actor->radius = 0x96;
@@ -17348,6 +17554,7 @@ void func_8012EEC8(Actor *actor) {
             actor->z = 0x22A4;
             actor->zone = 0x1C;
             actor->rotY = 0x2D2;
+            /* a slow one and a fast one (unk47) */
             if (actor->unk47 == 0) {
                 actor->speed = 0xE00;
             } else {
@@ -17389,19 +17596,22 @@ void func_8012EEC8(Actor *actor) {
         break;
     case 1:
         func_8012FB28(actor);
+        /* stops while an item is used or a scene runs */
         if (g_UsingItem != 0) {
             return;
         }
         if (g_ScriptedInteractionMode != 0) {
             return;
         }
+        /* sliding, 1 tipping over, 2 falling, 3 under the water, 4-5 coming up */
         switch (actor->subState) {
-        case 0:
+        case 0: /* a splash now and then, and move */
             func_8012FBB4(actor, 0x32, 0xC8);
             POS_X(actor) += actor->velX * actor->speed;
             POS_Y(actor) += actor->velY * actor->speed;
             POS_Z(actor) += actor->velZ * actor->speed;
             actor->y += 8;
+            /* the edge (unk7E) */
             if (actor->subtype == 0) {
                 if (actor->x >= actor->unk7E) {
                     actor->x = actor->unk7E;
@@ -17419,6 +17629,7 @@ void func_8012EEC8(Actor *actor) {
                     break;
                 }
             }
+            /* follow the slope of the ground */
             if (actor->animation != 0) {
                 break;
             }
@@ -17447,7 +17658,7 @@ void func_8012EEC8(Actor *actor) {
                 }
             }
             break;
-        case 1:
+        case 1: /* turn until it points down */
             actor->rotZ += actor->unk52;
             if (actor->subtype == 0) {
                 if (actor->rotZ >= 0x400) {
@@ -17464,12 +17675,13 @@ void func_8012EEC8(Actor *actor) {
                     break;
                 }
             }
-        case 2:
+        case 2: /* fall */
             actor->velY += 0x200;
             if (actor->velY >= 0x2800) {
                 actor->velY = 0x2800;
             }
             actor->y += actor->velY >> 8;
+            /* into the water */
             if (actor->y >= actor->unk7C - 0x96) {
                 if (actor->subtype == 0) {
                     func_8012FC74(actor, 0xA);
@@ -17482,6 +17694,7 @@ void func_8012EEC8(Actor *actor) {
             break;
         case 3:
             actor->y += actor->velY >> 8;
+            /* the first fall: go on; the second one: the end */
             if (actor->y >= actor->unk7C) {
                 if (actor->animation != 0) {
                     actor->animation = 0;
@@ -17491,7 +17704,7 @@ void func_8012EEC8(Actor *actor) {
                 }
             }
             break;
-        case 4:
+        case 4: /* coming up */
             if (actor->velY <= 0) {
                 actor->flags = 1;
                 actor->renderMode = 0;
@@ -17511,6 +17724,7 @@ void func_8012EEC8(Actor *actor) {
             POS_X(actor) += (actor->velX * actor->speed) >> 1;
             POS_Z(actor) += (actor->velZ * actor->speed) >> 1;
             f_ResolveActorAreaPlanePosition(actor);
+            /* on the surface: the second half, up to another edge */
             if (actor->y <= actor->unk7C) {
                 actor->y = actor->unk7C;
                 tt = actor->unk7C;
@@ -17529,14 +17743,16 @@ void func_8012EEC8(Actor *actor) {
             f_UpdateActorUnscaledModelTransforms(actor);
         }
         break;
-    case 2:
+    case 2: /* taken or hit */
         f_TestAndQueueActorForRender(actor);
         if (actor->subState == 1) {
+            /* the broken model, when the actor that has it says so */
             if (actor->step == 0 && D_800E7FC5 != 0) {
                 f_SetActorPartModel(actor->parts[0], 0xC, 0x69);
                 actor->step++;
             }
         } else {
+            /* thrown away */
             func_8012F5F0(actor);
         }
         actor->onGround = 0;
@@ -17545,7 +17761,7 @@ void func_8012EEC8(Actor *actor) {
             f_UpdateActorUnscaledModelTransforms(actor);
         }
         break;
-    case 3:
+    case 3: /* free its place in the actor that launches them */
         ((Par_eec8 *)AS_PTR(actor->linked))->ch[actor->behaviour] = 0;
         f_DestroyActor(actor);
         break;
@@ -18558,12 +18774,14 @@ void f_UpdateWaterTankGiantFishInteraction(Actor *actor) {
     f_QueueClass2Or9ActorForRender(actor);
     switch (actor->subState) {
     case 0: {
+        /* where to go on, from the state of the quest */
         u8 *g = (u8 *)&g_GameState;
         actor->unk47 = 1;
         if (g[0xCE] != 0xFF) {
             actor->subState = 1;
             break;
         }
+        /* bits of 0x1CF: 8 = the panel is on, 0x10 = the talk after it, 0x20 = moved to its place */
         if (!(g[0x1CF] & 0x20)) {
             if (!(g[0x1CF] & 0x10)) {
                 actor->subState = 3;
@@ -18581,7 +18799,7 @@ void f_UpdateWaterTankGiantFishInteraction(Actor *actor) {
         }
         break;
     }
-    case 1:
+    case 1: /* Tomba speaks to it, before the panel */
         if (actor->hitAngle == 3) {
             f_BeginScriptedInteractionAudio(1, 2);
             f_LoadActorScript(actor, D_800A3D70);
@@ -18590,7 +18808,7 @@ void f_UpdateWaterTankGiantFishInteraction(Actor *actor) {
             actor->subState = 2;
         }
         break;
-    case 2:
+    case 2: /* what it says depends on the events */
         f_RunActorScriptInterpreter(actor);
         if (actor->scriptStatus != 0xFF) {
             break;
@@ -18633,6 +18851,7 @@ void f_UpdateWaterTankGiantFishInteraction(Actor *actor) {
         }
         break;
     case 3: {
+        /* the panel has just been put: a scene */
         u8 *g = (u8 *)&g_GameState;
         if (g[0x1CF] & 8) {
             if (g[0xCE] != 0xFF) {
@@ -18645,6 +18864,7 @@ void f_UpdateWaterTankGiantFishInteraction(Actor *actor) {
             actor->step = 0;
             actor->subState = 5;
         } else if (actor->hitAngle == 3) {
+            /* otherwise the same talk as before */
             f_BeginScriptedInteractionAudio(1, 2);
             f_LoadActorScript(actor, D_800A3D70);
             actor->scriptStatus = 2;
@@ -18674,7 +18894,7 @@ void f_UpdateWaterTankGiantFishInteraction(Actor *actor) {
             break;
         }
         break;
-    case 5:
+    case 5: /* the scene */
         if (actor->step == 0) {
             f_RunActorScriptInterpreter(actor);
             if (actor->scriptStatus == 0xFF) {
@@ -18683,7 +18903,7 @@ void f_UpdateWaterTankGiantFishInteraction(Actor *actor) {
             }
         }
         break;
-    case 6:
+    case 6: /* speak to it after the scene */
         if (actor->hitAngle == 3) {
             f_BeginScriptedInteractionAudio(1, 2);
             f_LoadActorScript(actor, D_800A3D70);
@@ -18708,7 +18928,7 @@ void f_UpdateWaterTankGiantFishInteraction(Actor *actor) {
             break;
         }
         break;
-    case 8:
+    case 8: /* the last talk: about the harp */
         if (actor->hitAngle == 3) {
             f_BeginScriptedInteractionAudio(1, 2);
             f_LoadActorScript(actor, D_800A3D70);
@@ -18752,7 +18972,7 @@ void f_UpdateWaterTankGiantFishInteraction(Actor *actor) {
     case 4:
     case 6:
     case 7:
-    case 9:
+    case 9: /* bubbles from time to time while it lies still */
         if (!(g_FrameCounter_u16 & 0x1F) && actor->unk47 != 0) {
             if (actor->subState < 6) {
                 d = -0x3C;
@@ -18919,7 +19139,7 @@ void f_UpdateSleepingGiantFishInteraction(Actor *actor) {
 
     n = actor->subState;
     switch (n) {
-    case 0:
+    case 0: /* where it lies depends on the event */
         g = (u8 *)&g_GameState;
         actor->unkBF = 0;
         if (g[0x72] == 0xFF) {
@@ -18940,7 +19160,7 @@ void f_UpdateSleepingGiantFishInteraction(Actor *actor) {
         }
         actor->step = 0;
         break;
-    case 1:
+    case 1: /* it comes up when the quest says so, and says something */
         q = actor->step;
         switch (q) {
         case 0:
@@ -18949,7 +19169,7 @@ void f_UpdateSleepingGiantFishInteraction(Actor *actor) {
             }
             actor->step = 1;
             break;
-        case 1:
+        case 1: /* up to its place, slower at the end */
             actor->active = 1;
             f_QueueClass2Or9ActorForRender(actor);
             k = -0x21CC;
@@ -18981,7 +19201,7 @@ void f_UpdateSleepingGiantFishInteraction(Actor *actor) {
             break;
         }
         break;
-    case 2:
+    case 2: /* Tomba speaks to it */
         if (f_TestAndQueueActorForRender(actor)) {
             t = actor->hitAngle;
             if (t == 3) {
@@ -18994,7 +19214,7 @@ void f_UpdateSleepingGiantFishInteraction(Actor *actor) {
             }
         }
         break;
-    case 3:
+    case 3: /* without the harp only a talk; with it, the event */
         f_RunActorScriptInterpreter(actor);
         switch (actor->step) {
         case 0:
@@ -19021,11 +19241,12 @@ void f_UpdateSleepingGiantFishInteraction(Actor *actor) {
             break;
         case 2:
             actor->active = 1;
+            /* the harp has been played */
             if (D_800BFA3B >= 0xB) {
                 actor->step++;
             }
             break;
-        case 3:
+        case 3: /* It moves: the camera and the pad shake, more and more. */
             actor->active = actor->contactSide;
             switch (D_800BFA3B) {
             case 11:
@@ -19052,6 +19273,7 @@ void f_UpdateSleepingGiantFishInteraction(Actor *actor) {
                 actor->step++;
                 break;
             }
+            /* shake the camera around its place */
             if (D_800BFA3B < 0x15) {
                 e = g_CameraState_u8Array;
                 S16_AT(e, 0x3A) = AS_U16(actor->unk4E);
@@ -19065,7 +19287,7 @@ void f_UpdateSleepingGiantFishInteraction(Actor *actor) {
                 }
             }
             break;
-        case 4:
+        case 4: /* awake */
             actor->active = 1;
             if (actor->scriptStatus == 0xFF) {
                 actor->subState = 0;
@@ -19348,12 +19570,13 @@ s32 func_80135354(Actor *a0);
 void func_80134F68(u8 *a);
 void func_8013500C(Actor *arg0);
 void func_801350D8(Actor *arg0);
+/* A pig that swims in the water of the temple. */
 void func_801327A8(Actor *actor)
 {
     u8 *g;
 
     switch (actor->state) {
-    case 0:
+    case 0: /* the model, its zone, and its place of rest (unk7C, unk7E) */
         g = g_FileTable;
         if (f_InitializeMultiPartActorModel(actor, 0xF, *(s32 *)(g + 0x64), D_801416E4) != 0) {
             break;
@@ -19386,6 +19609,7 @@ void func_801327A8(Actor *actor)
         actor->unk60 = g_GroundYaw_s16;
         actor->rotY = g_GroundYaw_s16;
         actor->mirrored = 0;
+        /* look towards Tomba */
         if (f_IsTombaOnActorFacingSide2(actor) != 0) {
             actor->rotY = (g_GroundYaw_s16 + 0x800) & 0xFFF;
             actor->mirrored ^= 1;
@@ -19393,6 +19617,7 @@ void func_801327A8(Actor *actor)
         break;
     case 1:
         func_80135354(actor);
+        /* a pause after a blow */
         if (actor->hitAngle != 0) {
             actor->hitAngle--;
         } else {
@@ -19400,6 +19625,8 @@ void func_801327A8(Actor *actor)
                 break;
             }
             actor->unk6A = f_AdvanceActorSkeletalAnimation(actor);
+            /* 0 asleep, 1 on guard, 2 walks, 3 swims, 4-5 turning round, 6 throws something, 7 rushes, 8
+             * jumps, 9 comes up, 10 waits */
             switch (actor->subState) {
             case 0:
                 func_80134E44(actor);
@@ -19442,9 +19669,9 @@ void func_801327A8(Actor *actor)
         actor->onGround = 0;
         actor->contactSide = 0;
         break;
-    case 2:
+    case 2: /* hit: how it ends depends on subState */
         switch (actor->subState) {
-        case 0:
+        case 0: /* stunned */
         case 4:
         case 5:
         case 6:
@@ -19457,19 +19684,19 @@ void func_801327A8(Actor *actor)
             }
             func_8013404C(actor);
             break;
-        case 1:
+        case 1: /* grabbed or pushed */
             f_TestAndQueueActorForRender(actor);
             f_AdvanceActorSkeletalAnimation(actor);
             func_801350D8(actor);
             break;
-        case 10:
+        case 10: /* leaves its Pig Ball */
             if ((s16)f_SpawnPigBallPickup(actor) != 0) {
                 actor->state = 3;
                 return;
             }
             actor->subState = 2;
             goto c2;
-        case 11:
+        case 11: /* leaves an Ice Candy */
             if (f_SpawnIceCandyPickup(actor, actor->parts[0], 2) != 0) {
                 actor->state = 3;
                 return;
@@ -19478,7 +19705,7 @@ void func_801327A8(Actor *actor)
         case 2:
         case 7:
         case 8:
-        c2:
+        c2: /* thrown away */
             f_TestAndQueueActorForRender(actor);
             func_801345B4(actor);
             break;
@@ -19490,6 +19717,7 @@ void func_801327A8(Actor *actor)
         }
         break;
     case 3:
+        /* one frame more, so that its ring of stars goes first */
         if (actor->tintCode & 0x40) {
             actor->tintCode &= 0xBF;
             break;
@@ -19776,11 +20004,12 @@ void func_8013342C(u8 *a) {
 s32 func_80135158();
 s32 f_ClassifyTombaDistanceInFront(Actor *a);
 extern s16 g_GroundFlags_s16;
+/* The swimming pig comes near under the water and jumps out over Tomba, once or several times. */
 void func_801336F0(u8 *a) {
     s32 r;
 
     switch (a[6]) {
-    case 0:
+    case 0: /* go down */
         if (func_80135158(a) == -1) break;
         f_SetActorAnimationAndBounds(a, 0xD, 6);
         a[0x5E] = 1;
@@ -19788,7 +20017,7 @@ void func_801336F0(u8 *a) {
         a[6]++;
         f_SpawnActorFootstepEffect(a, 0, 3);
         break;
-    case 1:
+    case 1: /* deep enough */
         S16_AT(a, 0x40)--;
         S16_AT(a, 0x32) += 0x14;
         if (S16_AT(a, 0x32) < S16_AT(a, 0x7A) + 0xC8) break;
@@ -19796,7 +20025,7 @@ void func_801336F0(u8 *a) {
         f_SetActorAnimationAndBounds(a, 1, 6);
         a[6]++;
         break;
-    case 2:
+    case 2: /* wait there; hit = jump at once */
         if (a[0x47] != 0) {
             if (a[0xBE] != 0) {
                 a[6] = 5;
@@ -19808,13 +20037,14 @@ void func_801336F0(u8 *a) {
         }
         if (--S16_AT(a, 0x40) > 0) break;
         f_ClassifyTombaDistanceInFront(a);
+        /* too far: come up instead (state 9) */
         if (S16_AT(a, 0x70) >= 0x12D) {
             a[5] = 9;
             a[6] = 1;
             break;
         }
         a[6]++;
-    case 3:
+    case 3: /* turn to Tomba first */
         if (f_IsTombaOnActorFacingSide2(a) != 0) {
             S16_AT(a, 0x6E) = 0;
             a[6]++;
@@ -19827,7 +20057,7 @@ void func_801336F0(u8 *a) {
             a[6]++;
         }
         break;
-    case 5:
+    case 5: /* the jump: the slope of the way decides its direction */
         if (a[0x47] == 0) {
             S16_AT(a, 0x58) = func_80135230(a);
         } else {
@@ -19839,13 +20069,13 @@ void func_801336F0(u8 *a) {
         f_SetActorAnimationAndBounds(a, 0xF, 4);
         S16_AT(a, 0x40) = 1;
         a[6]++;
-    case 6:
+    case 6: /* out of the water */
         if (S16_AT(a, 0x7A) >= S16_AT(a, 0x32) - 0x8C) {
             f_SpawnActorFootstepEffect(a, 0xA, 0);
             a[0x5E] = 0;
             a[6]++;
         }
-    case 7:
+    case 7: /* going up */
         f_AdvanceActorAndTestTerrainAhead(a);
         S16_AT(a, 0x4A) += 0x180;
         if (S16_AT(a, 0x4A) >= 0) {
@@ -19862,21 +20092,24 @@ void func_801336F0(u8 *a) {
         }
         f_AlignActorYawToGround(a);
         break;
-    case 8:
+    case 8: /* falling */
         f_AdvanceActorAndTestTerrainAhead(a);
         S16_AT(a, 0x4A) += 0x180;
         if (S16_AT(a, 0x4A) >= 0x1000) {
             S16_AT(a, 0x4A) = 0x1000;
         }
         r = f_ProbeActorTerrainAlongFacing(a, 0, 0x50);
+        /* a wall */
         if (r == 1 || a[0x29] != 0) {
             if (S16_AT(a, 0x40) == 0) {
+                /* turn back if that is not the way home (unk7C, unk7E) */
                 if (f_TestWrappedAngleSide((s16)-ratan2((s16)(U16_AT(a, 0x7C) - U16_AT(a, 0x2E)), (s16)(U16_AT(a, 0x7E) - U16_AT(a, 0x36))), S16_AT(a, 0x56), 1) != 0) {
                     a[0xBE] ^= 1;
                     S16_AT(a, 0x56) = (S16_AT(a, 0x56) + 0x800) & 0xFFF;
                 }
                 S16_AT(a, 0x40)--;
             } else if (S16_AT(a, 0x40) > 0) {
+                /* bounce, twice at most */
                 S16_AT(a, 0x40)--;
             }
             a[0xBF] = 1;
@@ -19886,11 +20119,14 @@ void func_801336F0(u8 *a) {
                 f_PlaySoundEffect(0xF, -5, 0);
             }
         } else if (r == 2) {
+            /* down on something */
+            /* ground of kind 7: gone */
             if (((*(u16 *)&g_GroundFlags_s16) & 0xF00) == 0x700) {
                 a[4] = 3;
                 return;
             }
             f_SpawnActorFootstepEffect(a, 0xA, 0);
+            /* unk47 = it landed too high, it will have to jump again */
             if (a[0x2A] == 0x1C && S16_AT(a, 0x32) < -0x1D4C) {
                 f_ResolveAreaPlaneSurfaceAnglesAtHeight(a, S16_AT(a, 0x32));
                 a[0x47] = 1;
@@ -19908,7 +20144,7 @@ void func_801336F0(u8 *a) {
         }
         f_AlignActorYawToGround(a);
         break;
-    case 9:
+    case 9: /* slow down under the water */
         S16_AT(a, 0x44) -= 0x100;
         if (S16_AT(a, 0x44) <= 0) {
             S16_AT(a, 0x44) = 0;
@@ -19920,7 +20156,7 @@ void func_801336F0(u8 *a) {
         f_SetActorAnimationAndBounds(a, 1, 6);
         a[6]++;
         break;
-    case 10:
+    case 10: /* come up again, or repeat it */
         if (func_80135158(a) == -1) break;
         S16_AT(a, 0x32) -= 0x14;
         if (S16_AT(a, 0x32) > S16_AT(a, 0x7A) + 0x28) break;
@@ -20034,13 +20270,14 @@ void func_80133E8C(u8 *a) {
 
 #define SPH(x) (*(s16 *)(x))
 #define SPHU(x) (*(u16 *)(x))
+/* The swimming pig stunned: it falls to the water, floats there for a while and wakes up. */
 void func_8013404C(u8 *a) {
     s32 r;
     u16 v;
 
     f_ResolveActorAreaPlanePosition(a);
     switch (a[6]) {
-    case 0:
+    case 0: /* the ring of stars and the face */
         if (a[1] != 0) {
             f_PlaySoundEffect(0x84, 0, 0);
         }
@@ -20051,6 +20288,7 @@ void func_8013404C(u8 *a) {
         f_SetActorPartModel(S32_AT(a, 0xC4), 0x19, 0xF);
         f_SetActorAnimationAndBounds(a, 0x12, 0);
         f_ApplyAreaPlaneDirectionToActor(a);
+        /* stop a turn it had not finished */
         if (S16_AT(a, 0x6E) != -1) {
             v = (*(u16 *)&g_GroundYaw_s16);
             S16_AT(a, 0x6E) = -1;
@@ -20068,6 +20306,7 @@ void func_8013404C(u8 *a) {
         S16_AT(a, 0x4A) = 0;
         S16_AT(a, 0x44) = 0;
         a[0x2B] = 0;
+        /* blue and stopped, or red */
         switch (a[5]) {
         case 4:
             f_SetActorRenderTint(a, 0x60, 0x60, 0x81);
@@ -20078,6 +20317,7 @@ void func_8013404C(u8 *a) {
             S16_AT(a, 0x74) = 0;
             break;
         }
+        /* it was already in the water */
         if (S16_AT(a, 0x32) >= S16_AT(a, 0x7A)) {
             a[6] = 3;
             a[0x46] = 0;
@@ -20086,21 +20326,24 @@ void func_8013404C(u8 *a) {
         }
         a[6]++;
         break;
-    case 1:
+    case 1: /* falling */
         S16_AT(a, 0x4A) += S16_AT(a, 0x50);
         if (S16_AT(a, 0x4A) >= 0x1800) {
             S16_AT(a, 0x4A) = 0x1800;
         }
         S16_AT(a, 0x32) += S16_AT(a, 0x4A) >> 7;
         r = f_ProbeActorTerrainAlongFacing(a, 0, 0x50);
+        /* against something: caught there */
         if (r == 1 || a[0x29] != 0) {
             a[0x46] = 1;
             a[6] = 4;
         } else if (r == 2) {
+            /* ground of kind 7: gone */
             if (((*(u16 *)&g_GroundFlags_s16) & 0xF00) == 0x700) {
                 a[4] = 3;
                 return;
             }
+            /* into deep water: gone */
             if (a[3] >= 4 && g_GroundHeight_s16 >= -0x1388) {
                 if (a[1] != 0) {
                     f_PlaySoundEffect(0x1B, 0, 0);
@@ -20110,6 +20353,7 @@ void func_8013404C(u8 *a) {
                 return;
             }
             f_SpawnActorFootstepEffect(a, 0, 3);
+            /* it landed too high (see func_801336F0) */
             if (a[0x2A] == 0x1C && S16_AT(a, 0x32) < -0x1D4C) {
                 a[0x47] = 1;
             } else {
@@ -20123,7 +20367,7 @@ void func_8013404C(u8 *a) {
         }
         f_AlignActorYawToGround(a);
         break;
-    case 2:
+    case 2: /* up again to the surface */
         S16_AT(a, 0x4A) -= S16_AT(a, 0x50);
         S16_AT(a, 0x32) += S16_AT(a, 0x4A) >> 7;
         if (S16_AT(a, 0x4A) > 0) break;
@@ -20135,7 +20379,7 @@ void func_8013404C(u8 *a) {
         S16_AT(a, 0x32) = S16_AT(a, 0x7A) + 0x28;
         a[6]++;
         break;
-    case 4:
+    case 4: /* float for a while */
         if (a[0x46] == 0) {
             f_ResolveAreaPlaneSurfaceAnglesAtHeight(a, S16_AT(a, 0x32));
             if ((u16)(U16_AT(a, 0x7A) - (*(u16 *)&g_GroundHeight_s16) + 0x140) < 0x281) {
@@ -20153,11 +20397,13 @@ void func_8013404C(u8 *a) {
                 S16_AT(a, 0x7A) = (*(u16 *)&g_GroundHeight_s16);
             }
         }
+        /* awake */
         if (--S16_AT(a, 0x40) != 0) break;
         a[0] = 1;
         a[4] = 1;
         f_SetActorPartModel(S32_AT(a, 0xC4), 0x19, 1);
         if (a[0x46] == 0) {
+            /* on guard, or jump again */
             if (a[0x47] == 0) {
                 a[5] = 1;
                 a[6] = 1;
@@ -20168,6 +20414,7 @@ void func_8013404C(u8 *a) {
                 a[6] = 0;
             }
         } else {
+            /* it falls down first */
             a[5] = 8;
             a[6] = 8;
             f_SetActorAnimationAndBounds(a, 0x10, 8);
@@ -20707,6 +20954,8 @@ extern u8 D_80149588[];
 extern u8 D_80146E9C[];
 u8 *func_80138398(Actor *a0);
 s32 f_IsTombaOnActorFacingSide(Actor *a);
+/* A pig with something in its hands (func_80137C5C). Kind 0 carries the thing Tomba needs; once taken it is
+ * an ordinary one. */
 void func_801356F8(u8 *a) {
     s32 st = a[4];
     u8 *g;
@@ -20718,11 +20967,13 @@ void func_801356F8(u8 *a) {
         g = g_FileTable;
         if (f_InitializeMultiPartActorModel(a, 0x12, S32_AT(g, 0x5C), D_8014175C) != 0) break;
         S32_AT(a, 0x3C) = S32_AT(g, 0x60);
+        /* already taken: the other look */
         if (a[3] == 0) {
             if (D_800BFA33_u8 != 0) {
                 a[3] = 1;
             }
         }
+        /* the other models for the head and hands */
         if (a[3] != 0) {
             f_SetActorPartModel(S32_AT(a, 0xCC), 0x17, 0x13);
             f_SetActorPartModel(S32_AT(a, 0xD0), 0x17, 0x14);
@@ -20751,6 +21002,7 @@ void func_801356F8(u8 *a) {
         S16_AT(a, 0x60) = ang;
         S16_AT(a, 0x56) = ang;
         }
+        /* look towards Tomba */
         if (f_IsTombaOnActorFacingSide(a) != 0) {
             S16_AT(a, 0x56) = (g_GroundYaw_s16 + 0x800) & 0xFFF;
             a[0xBE] ^= 1;
@@ -20759,6 +21011,7 @@ void func_801356F8(u8 *a) {
         a[0xBF] = 1;
         o = func_80138398(a);
         S32_AT(a, 0x10) = (s32)o;
+        /* what it holds is another actor; unk5E = it has nothing */
         if (o != NULL) {
             a[0x5E] = 0;
         } else {
@@ -20771,11 +21024,13 @@ void func_801356F8(u8 *a) {
         break;
     case 1:
         func_80137920(a);
+        /* a pause after a blow */
         if (a[0x2B] != 0) {
             a[0x2B]--;
         } else {
             if (g_UsingItem != 0) break;
             if (g_ScriptedInteractionMode != 0) break;
+            /* Tomba is in zone 0xA: give up what it was doing and hide in the water */
             if (a[5] != 0 && g_TombaZone_s8Array == 0xA) {
                 t = S16_AT(a, 0x6E);
                 a[0] = 2;
@@ -20790,6 +21045,7 @@ void func_801356F8(u8 *a) {
                 }
             }
             S16_AT(a, 0x6A) = f_AdvanceActorSkeletalAnimation(a);
+            /* hidden, 1 on guard, 2-4 attacks */
             switch (a[5]) {
             case 0:
                 func_80135CB8(a);
@@ -20814,9 +21070,9 @@ void func_801356F8(u8 *a) {
         }
         a[0x47] = 0;
         break;
-    case 2:
+    case 2: /* hit: how it ends depends on subState */
         switch (a[5]) {
-        case 0:
+        case 0: /* stunned, for a while */
         case 4:
         case 5:
         case 6:
@@ -20828,24 +21084,24 @@ void func_801356F8(u8 *a) {
             }
             func_80136DE0(a);
             break;
-        case 1:
+        case 1: /* grabbed or pushed */
             func_80137920(a);
             f_AdvanceActorSkeletalAnimation(a);
             func_80137780(a);
             break;
-        case 0xB:
+        case 0xB: /* leaves an Ice Candy */
             if (f_SpawnIceCandyPickup(a, S32_AT(a, 0xC0), 2) != 0) {
                 a[4] = 3;
                 return;
             }
             a[5] = 2;
-        case 2:
+        case 2: /* thrown away */
         case 7:
         case 8:
             func_80137920(a);
             func_80136F5C(a);
             break;
-        case 0xFF:
+        case 0xFF: /* a piece of it that is left behind for a moment */
             func_80137920(a);
             switch (a[6]) {
             case 0:
@@ -20862,7 +21118,7 @@ void func_801356F8(u8 *a) {
                 break;
             }
             break;
-        case 9:
+        case 9: /* breaks at once, leaving that piece and what it carried */
             func_801371CC(a);
             if (a[3] == 0 && f_SpawnWaterTempleQuestItemPickupActor(a) != 0) {
                 S32_AT(S32_AT(a, 0xD4), 0x40) = 0;
@@ -20958,13 +21214,15 @@ void func_80135CB8(u8 *a) {
 }
 
 s32 f_IsTombaOnActorFacingSide(Actor *a);
+/* The pig with something in its hands, on guard: looks around, walks, turns, attacks or gets out of the way. */
 void func_80135EE8(u8 *a) {
+    /* r = how near Tomba is: 0 out of reach, -1 far, 1 and 2 near */
     s32 r = func_80137500(a);
     s32 k;
     s32 v;
 
     switch (a[6]) {
-    case 0:
+    case 0: /* on guard, 1 walking, 2 standing for a while, 3 jumping back */
         switch (a[7]) {
         case 0:
             if (rand() & 1) {
@@ -20976,6 +21234,7 @@ void func_80135EE8(u8 *a) {
             a[7]++;
             break;
         case 1:
+            /* Tomba comes at it with a weapon: jump back */
             if (func_80137A90(a) != 0) {
                 a[6] = 3;
                 a[7] = 0;
@@ -20987,6 +21246,7 @@ void func_80135EE8(u8 *a) {
             a[7]++;
             break;
         case 2:
+            /* he is behind: turn round */
             if (f_IsTombaOnActorFacingSide(a) != 0) {
                 f_ResolveAreaPlaneSurfaceAnglesAtHeight(a, S16_AT(a, 0x32));
                 v = *(u16 *)&g_GroundHeight_s16;
@@ -20996,6 +21256,7 @@ void func_80135EE8(u8 *a) {
                 a[7]++;
                 break;
             }
+            /* far away for long enough: hide in the water */
             if (r < 0) {
                 if (--S16_AT(a, 0x40) != 0) break;
                 a[0] = 2;
@@ -21010,6 +21271,7 @@ void func_80135EE8(u8 *a) {
                 f_StartActorSkeletalAnimationBlend(a, D_80149588, 0, 8);
                 break;
             }
+            /* near: walk or wait */
             if (r < 2) {
                 S16_AT(a, 0x68) = 1;
                 k = rand() & 0xF;
@@ -21031,6 +21293,7 @@ void func_80135EE8(u8 *a) {
                     f_StartActorSkeletalAnimationBlend(a, D_80149588, 2, 8);
                 }
             } else {
+                /* nearer: walk a little, or one of three attacks */
                 k = rand() & 0xF;
                 S16_AT(a, 0x68) = 0;
                 if (k < 2) {
@@ -21049,7 +21312,7 @@ void func_80135EE8(u8 *a) {
                 }
             }
             break;
-        case 3:
+        case 3: /* going down into the water to turn round */
             if (S32_AT(S32_AT(a, 0xC0), 0x30) + 0x14 >= S16_AT(a, 0x7A)) {
                 a[0] = 2;
                 func_80137B18(a, 0, 2);
@@ -21062,7 +21325,7 @@ void func_80135EE8(u8 *a) {
             S16_AT(a, 0x6E) = 0;
             a[7] = 5;
             break;
-        case 5:
+        case 5: /* turning */
             func_801379BC(a);
             if (f_StepActorHalfTurn3(a) == 0) break;
             f_StartActorSkeletalAnimationBlend(a, D_80149588, 1, 6);
@@ -21071,7 +21334,7 @@ void func_80135EE8(u8 *a) {
             S16_AT(a, 0x40) = 6;
             a[7]++;
             break;
-        case 6:
+        case 6: /* coming up */
             if (S16_AT(a, 0x7A) >= S32_AT(S32_AT(a, 0xC0), 0x30) - 0x8C) {
                 a[0] = 1;
                 func_80137B18(a, 0, 1);
@@ -21085,12 +21348,14 @@ void func_80135EE8(u8 *a) {
         }
         break;
     case 1:
+        /* walk up and down */
         switch (a[7]) {
         case 0:
             S16_AT(a, 0x44) = 0x1200;
             f_StartActorSkeletalAnimationBlend(a, D_80149588, 4, 4);
             a[7]++;
         case 1:
+            /* the end of its strip: go back */
             if ((s16)func_801375D4(a) != 0) {
                 S16_AT(a, 0x44) = -S16_AT(a, 0x44);
                 if (S16_AT(a, 0x44) > 0) {
@@ -21102,6 +21367,7 @@ void func_80135EE8(u8 *a) {
             break;
         }
     case 2:
+        /* Tomba has come nearer: choose again */
         if (S16_AT(a, 0x68) != 0 && r == 2) {
             S16_AT(a, 0x40) = 0x1E;
             a[6] = 0;
@@ -21117,13 +21383,14 @@ void func_80135EE8(u8 *a) {
         a[6] = 0;
         a[7] = 0;
         break;
-    case 3:
+    case 3: /* the jump back */
         switch (a[7]) {
         case 0:
             f_StartActorSkeletalAnimationBlend(a, D_80149588, 0x15, 2);
             a[7]++;
             break;
         case 1:
+            /* hit while it jumps: pushed back */
             if (a[0x47] != 0) {
                 S16_AT(a, 0x40) = 8;
                 a[7] = 2;
@@ -21835,13 +22102,15 @@ void func_80137B18(Actor *actor, s32 idx, s32 kind) {
         o[0x47] = a[0x47];                 \
         o[0x2B] = a[0x2B];                 \
     }
+/* What the pig of func_801356F8 holds: it follows its hands and takes the blows for it; when hit it flies
+ * away and the pig is left without it. */
 void func_80137C5C(u8 *a)
 {
     u8 *o;
     u8 *q;
 
     switch (a[4]) {
-    case 0:
+    case 0: /* its model, and its first place */
         a[4] = 1;
         if (f_InitializeSinglePartActorModel(a, 0x17, 0x12) != 0) {
             break;
@@ -21866,7 +22135,7 @@ void func_80137C5C(u8 *a)
             goto die;
         }
         break;
-    case 1:
+    case 1: /* held */
         o = (u8 *)S32_AT(a, 0x10);
         if (o != NULL) {
             FOLLOW(a, o);
@@ -21878,12 +22147,12 @@ void func_80137C5C(u8 *a)
         }
         a[0x47] = 0;
         break;
-    case 2:
+    case 2: /* hit */
         q = (u8 *)S32_AT(a, 0x10);
         switch (a[5]) {
-        case 1:
+        case 1: /* grabbed by Tomba */
             switch (a[6]) {
-            case 0:
+            case 0: /* the pig is dragged with it */
                 q[6] = 0x80;
                 q[4] = 2;
                 q[5] = 1;
@@ -21893,7 +22162,7 @@ void func_80137C5C(u8 *a)
                 a[0xD] |= 4;
                 P0(a)[0x3F] = 3;
                 a[6]++;
-            case 1:
+            case 1: /* for one frame it still follows the pig */
                 o = (u8 *)S32_AT(a, 0x10);
                 if (o == NULL) {
                     break;
@@ -21904,7 +22173,7 @@ void func_80137C5C(u8 *a)
                     goto die;
                 }
                 break;
-            case 2:
+            case 2: /* out of its hands */
                 S32_AT(q, 0x10) = 0;
                 q[0x5E] = 1;
                 a[0x2A] = q[0x2A];
@@ -21920,7 +22189,7 @@ void func_80137C5C(u8 *a)
                 break;
             }
             break;
-        case 0:
+        case 0: /* thrown away */
         case 2:
             if (f_TestAndQueueActorForRender(a) != 0) {
                 f_QueueClass2Or9ActorForRender(a);
@@ -21933,6 +22202,7 @@ void func_80137C5C(u8 *a)
                 a[0x2A] = q[0x2A];
                 U16_AT(a, 0x56) = U16_AT(q, 0x56);
                 S32_AT(a, 0x10) = 0;
+                /* away from the blow */
                 if (f_TestWrappedAngleSide(a[0x2B] << 4, S16_AT(a, 0x56), 0) != 0) {
                     S16_AT(a, 0x48) = -rcos(S16_AT(a, 0x56)) >> 4;
                     S16_AT(a, 0x4C) = rsin(S16_AT(a, 0x56)) >> 4;
@@ -21945,7 +22215,7 @@ void func_80137C5C(u8 *a)
                 S16_AT(a, 0x40) = 0x14;
                 a[6]++;
                 break;
-            case 1:
+            case 1: /* flying, until it breaks against something */
                 U16_AT(a, 0x58) += 0x180;
                 S32_AT(a, 0x2C) += S16_AT(a, 0x48) * S16_AT(a, 0x44);
                 S32_AT(a, 0x34) += S16_AT(a, 0x4C) * S16_AT(a, 0x44);
@@ -21969,7 +22239,7 @@ void func_80137C5C(u8 *a)
                 break;
             }
             break;
-        case 0xB:
+        case 0xB: /* gone at once */
             goto set3;
         }
         break;
@@ -22021,6 +22291,7 @@ extern u8 D_80146EA0[];
 s32 f_IsTombaOnActorFacingSide3(Actor *a);
 s32 func_8013900C(Actor *a0);
 void func_80138F00(Actor *arg0);
+/* A pig that floats in the air: goes up and down at its place and throws things at Tomba. */
 void func_801383F0(Actor *actor)
 {
     u8 *g;
@@ -22028,7 +22299,7 @@ void func_801383F0(Actor *actor)
     s32 s;
 
     switch (actor->state) {
-    case 0:
+    case 0: /* the model, its zone and its place */
         g = g_FileTable;
         if (f_InitializeMultiPartActorModel(actor, 5, *(s32 *)(g + 0x54), D_801417EC) != 0) {
             break;
@@ -22051,6 +22322,7 @@ void func_801383F0(Actor *actor)
         actor->unk60 = g_GroundYaw_s16;
         actor->rotY = g_GroundYaw_s16;
         actor->mirrored = 0;
+        /* look towards Tomba */
         if (f_IsTombaOnActorFacingSide3(actor) != 0) {
             actor->rotY = (g_GroundYaw_s16 + 0x800) & 0xFFF;
             actor->mirrored ^= 1;
@@ -22068,6 +22340,7 @@ void func_801383F0(Actor *actor)
         if (g_UsingItem != 0 || g_ScriptedInteractionMode != 0) {
             break;
         }
+        /* touched from above, or hit */
         if (actor->onGround != 0) {
             actor->subState = 3;
             actor->step = 0;
@@ -22075,6 +22348,7 @@ void func_801383F0(Actor *actor)
             actor->subState = 2;
             actor->step = 0;
         }
+        /* 0 at its place, 1 throws, 2 hit, 3 touched from above */
         switch (actor->subState) {
         case 0:
             func_80138784(actor);
@@ -22091,6 +22365,7 @@ void func_801383F0(Actor *actor)
             func_80138CFC(actor);
             break;
         }
+        /* the floating: a circle, a little at a time */
         if (f == 0) {
             actor->velY += 0x40;
             POS_Y(actor) += rsin(actor->velY) << 6;
@@ -22105,7 +22380,7 @@ void func_801383F0(Actor *actor)
             f_UpdateActorScaledOffsetModelTransforms(actor);
         }
         break;
-    case 2:
+    case 2: /* beaten: it leaves an Ice Candy, or breaks */
         func_8013900C(actor);
         if (actor->subState == 0xB && f_SpawnIceCandyPickup(actor, actor->parts[0], 0) != 0) {
             actor->state = 3;
@@ -25295,6 +25570,7 @@ typedef struct {
 extern char D_8010A480[];
 extern char D_8010A48C[];
 extern char D_8010A4A0[];
+/* Looks for the first game's saves on a memory card and keeps the best of them. */
 void func_8013E638(CrdMenu *a)
 {
     char path[0x20];
@@ -25314,8 +25590,10 @@ void func_8013E638(CrdMenu *a)
     u8 *h;
     s32 idx;
 
+    /* read the directory */
     switch (a->x1) {
     case 0:
+        /* forget the last search */
         for (i = 0; i < 15; i++) {
             tbl = (u8 *)&CRD_ENT[a->x46][i];
             memset(tbl, 0, 0x3C);
@@ -25327,12 +25605,14 @@ void func_8013E638(CrdMenu *a)
         }
         sprintf(path, D_8010A480, (u8)port);
         n = 0x12;
+        /* every file whose name begins as Tomba!'s does */
         if (firstfile(path, &dir) != 0) {
             nm = (char *)&dir;
             do {
                 if (strncmp(D_8010A48C, nm, 0x12) == 0) {
                     sprintf(path, D_8010A4A0, (u8)port, nm);
                     pp = path;
+                    /* read its header; seven tries */
                     for (i = 0; i < 7; i++) {
                         fd = open(pp, 1);
                         if (fd != -1) {
@@ -25348,6 +25628,7 @@ void func_8013E638(CrdMenu *a)
                     }
                     ok = 0;
                 done:
+                    /* it can not be read: give up with this card */
                     if (ok == 0) {
                         func_8001CBA8(a, a->x46);
                         a->x3E = 2;
@@ -25357,6 +25638,7 @@ void func_8013E638(CrdMenu *a)
                         return;
                     }
                     h = hdr;
+                    /* the number at the end of the name says which one it is */
                     if (nm[n] == '0') {
                         e = tbl + atoi(&nm[n + 1]) * 0x3C;
                     } else {
@@ -25364,6 +25646,7 @@ void func_8013E638(CrdMenu *a)
                     }
                     ((CrdEnt *)e)->used = 1;
                     ((CrdEnt *)e)->x2 = 1;
+                    /* what the header says about it */
                     strcpy(e + 3, path);
                     ((CrdEnt *)e)->x24 = h[0x13];
                     ((CrdEnt *)e)->x34 = *(u32 *)(h + 8);
@@ -25373,6 +25656,7 @@ void func_8013E638(CrdMenu *a)
         }
         e = (u8 *)CRD_ENT[a->x46];
         ((u8 *)a + a->x46)[0x4E] = 0;
+        /* the best one: the highest x38, then x34, then x24 */
         for (i = 0; i < 15; i++) {
             if (ent[i].used == 1) {
                 if (((u8 *)a + a->x46)[0x4E] == 0) {
@@ -25393,12 +25677,12 @@ void func_8013E638(CrdMenu *a)
         }
         a->x1++;
         break;
-    case 1:
+    case 1: /* is the card still there? */
         _card_info((u8)port);
         a->x43 = 0;
         a->x1++;
         break;
-    case 2:
+    case 2: /* wait for the answer */
         a->x3E = crd_card_event_wait();
         if (a->x3E == 0) {
             break;
@@ -25432,30 +25716,31 @@ void func_80140C00(u8 *p, u8 a1);
             s->x1A = m;                      \
         }                                    \
     }
+/* Finds out whether there is a card in the port, and gets it ready to be read. */
 void func_8013EB88(CrdMenu *a)
 {
     s32 port = a->x46 << 4;
 
     switch (a->x1) {
-    case 0:
+    case 0: /* ask */
         _card_info((u8)port);
         a->x43 = 0;
         ((u8 *)a + a->x46)[0x4C] = 0;
         a->x1++;
         break;
-    case 1:
+    case 1: /* the answer */
         a->x3E = crd_card_event_wait();
         if (a->x3E == 0) {
             break;
         }
         switch (a->x3E) {
-        case 1:
+        case 1: /* 1 = there is one; nothing else to do when it was already known */
             if (((u8 *)a + a->x46)[0x4E] != 0xFF) {
                 a->x3F = 0x64;
                 a->x40 = 0;
                 break;
             }
-        case 4:
+        case 4: /* 4 = another card: clear the old state and wait until that is done */
             TestEvent(D_800BF498.x2C);
             TestEvent(D_800BF498.x30);
             TestEvent(D_800BF498.x34);
@@ -25482,7 +25767,7 @@ void func_8013EB88(CrdMenu *a)
             a->x3E = 0;
             a->x1++;
             break;
-        case 2:
+        case 2: /* 2 = the card does not answer */
             a->x3F = 0x64;
             a->x40 = 0;
             CRD_MSG_EB(0x35, D_800A2928);
@@ -25496,7 +25781,7 @@ void func_8013EB88(CrdMenu *a)
             break;
         }
         break;
-    case 2:
+    case 2: /* read its directory */
         TestEvent(D_800BF498.x1C);
         TestEvent(D_800BF498.x20);
         TestEvent(D_800BF498.x24);
@@ -25505,13 +25790,13 @@ void func_8013EB88(CrdMenu *a)
         a->x43 = 0;
         a->x1++;
         break;
-    case 3:
+    case 3: /* the answer */
         a->x3E = crd_card_event_wait();
         if (a->x3E == 0) {
             break;
         }
         switch (a->x3E) {
-        case 4:
+        case 4: /* it has been changed again: from the start, once */
             if (((u8 *)a + a->x46)[0x4C] == 0) {
                 a->x3E = 0;
                 _card_info((u8)port);
@@ -25523,13 +25808,13 @@ void func_8013EB88(CrdMenu *a)
             a->x3F = 0x64;
             a->x40 = 0;
             break;
-        case 2:
+        case 2: /* it does not answer */
             CRD_MSG_EB(0x35, D_800A2928);
             func_80140C00((u8 *)a, 0x1E);
             a->x3F = 0x64;
             a->x40 = 0;
             break;
-        case 3:
+        case 3: /* it has no format */
             ((u8 *)a + a->x46)[0x4A] = 0xFC;
             a->x3F = 0x64;
             a->x40 = 0;
@@ -26207,12 +26492,14 @@ void func_80140834(void)
     MSG_80140834(0x30, D_800A2914);
 }
 
+/* One frame of the screen that looks for the first game's save. */
 void func_8014095C(void)
 {
     u8 *a = (u8 *)&D_800BF498;
     s32 r;
 
     a[0x3E] = 0;
+    /* a[0x3F]: what is being done with the card */
     if (a[0x41] != 0xFF) {
         switch (a[0x3F]) {
         case 0x65:
@@ -26238,6 +26525,7 @@ void func_8014095C(void)
         }
     }
     f_PollMemoryCardPort(a);
+    /* a[0]: what the screen shows */
     switch (a[0]) {
     case 0x64:
         func_8013F8B4(a);
@@ -26248,10 +26536,11 @@ void func_8014095C(void)
     case 0x66:
         func_8013FCD4(a);
         break;
-    case 0x67:
+    case 0x67: /* the search is over */
         if (a[0x3E] == 0) {
             break;
         }
+        /* 1 = something found; the rest = start again with the other card */
         switch (a[0x3E]) {
         case 1:
             func_8013F03C(a);
@@ -26278,7 +26567,7 @@ void func_8014095C(void)
     case 0x6A:
         func_801401AC(a);
         break;
-    case 0x6B:
+    case 0x6B: /* the end: wait, then cross goes back */
         switch (a[1]) {
         case 0:
             if (a[0x50] != 0) {
@@ -26300,7 +26589,7 @@ void func_8014095C(void)
     case 0x6C:
         func_80140608(a);
         break;
-    case 0x6D:
+    case 0x6D: /* a short wait before the next page (a[3]) */
         if (a[0x50] != 0) {
             a[0x50]--;
         } else if (a[0x41] != 0xFF) {

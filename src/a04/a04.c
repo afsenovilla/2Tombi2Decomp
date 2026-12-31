@@ -24383,6 +24383,7 @@ void f_DrawExpandingFadingRing(u8 *a)
     s32 otz;
     u32 *ot;
 
+    /* s = how big (unk50), unk54 = when it ends; first a matrix with only that size */
     m->m[0][1] = 0;
     m->m[0][2] = 0;
     m->m[1][0] = 0;
@@ -24394,6 +24395,7 @@ void f_DrawExpandingFadingRing(u8 *a)
     m->t[0] = 0;
     m->m[0][0] = s << 4;
     m->m[1][1] = s << 4;
+    /* grey, darker each time */
     m->m[2][2] = s << 4;
     c = 0x80 - ((s - 0x14) << 7) / 200;
     col = 0x4A000000 | (c << 16) | (c << 8) | c;
@@ -24408,10 +24410,12 @@ void f_DrawExpandingFadingRing(u8 *a)
     gte_SetTransMatrix(m);
     v = D_801442E0;
     p = g_UiPrimitiveCursor;
+    /* one triangle */
     for (i = 0; i < 7; i++, v += 2) {
         gte_ldv3(&v[0], &v[1], &v[2]);
         T2_rtpt4();
         gte_stflg(&flg);
+        /* behind the camera */
         if (flg < 0) {
             continue;
         }
@@ -24419,9 +24423,11 @@ void f_DrawExpandingFadingRing(u8 *a)
         T2_stotz(&otz);
         otz += S16_AT(a, 0x32);
         otz = (otz >> (otz >> 10)) + ((otz >> 10) << 9);
+        /* too far */
         if ((u32)(otz - 4) >= 0x7FC) {
             otz = -1;
         }
+        /* the first one, added to the picture */
         if (otz <= 0) {
             continue;
         }
@@ -24429,6 +24435,7 @@ void f_DrawExpandingFadingRing(u8 *a)
         p[1] = col;
         p[5] = 0x55555555;
         ot = &g_RenderOrderingTables[otz];
+        /* link it and its drawing mode into the list */
         do {
             p[0] = *ot | 0x05000000;
         } while (0);
@@ -24440,6 +24447,7 @@ void f_DrawExpandingFadingRing(u8 *a)
         do {
             q[0] = *ot | 0x02000000;
         } while (0);
+        /* the second one, two points further: subtracted from it */
         *ot = (u32)q;
         q += 3;
         p = q;
