@@ -135,6 +135,8 @@ static inline void fade(s32 c)
     c &= 0xFF;
     f_DrawFullscreenOverlay((c << 16) | (c << 8) | c, 0, 1);
 }
+/* Runs the two ending illustration panels, white fades, voice line 0x0B, animated panel renderer, and final
+ * warp to destination 0x1501. */
 void f_UpdateEndingIllustrationTransition(u8 *a)
 {
     u8 *p;
@@ -223,6 +225,8 @@ extern CamEnt D_80113D08[];
 extern CamEnt D_801131BC[];
 extern CamEnt D_80114EE4[];
 extern u8 g_InteriorTransitionGate;
+/* Runs the first ending area camera tables, synchronizes g_EndingCutscene1 with presentation state, and
+ * requests destination 0x1502. */
 void f_UpdateEndingArea1CameraSequence(u8 *a)
 {
     u8 *g;
@@ -331,6 +335,8 @@ void f_UpdateEndingArea1CameraSequence(u8 *a)
 
 extern CamEnt D_80114EFC[];
 extern u8 D_800BFA57;
+/* Advances the second ending area's camera transforms and interpolations at g_EndingCutscene3 milestones 1,
+ * 3, 5, 6, 14, 15, and 24. */
 void f_UpdateEndingArea2CameraSequence(u8 *a)
 {
     s32 pad[4];
@@ -408,6 +414,8 @@ void f_UpdateEndingArea2CameraSequence(u8 *a)
 
 extern CamEnt D_80114F68[];
 extern u8 g_StreamedAudioStatusFlags;
+/* Runs the fourth ending area camera sequence, voice line 0x0C, and synchronization with ending cutscene
+ * milestones. */
 void f_UpdateEndingArea4CameraSequence(u8 *a)
 {
     s32 pad[4];
@@ -471,6 +479,8 @@ extern s32 rcos();
 extern s32 rsin();
 extern s32 ratan2();
 extern s32 SquareRoot0();
+/* Runs the fifth ending area camera and voice line 0x0D, starts Mystery progress, tracks its focus actor, and
+ * ends with the final transition request. */
 void f_UpdateEndingArea5MysteryCameraSequence(u8 *a)
 {
     u8 *t;
@@ -677,6 +687,8 @@ typedef struct { u8 pad[0x28]; AreaMatrix m; } AreaScratchD0;
 typedef struct { s16 x, y, z, pad; } SVecL;
 typedef struct { u16 x, p0, y, p1, z, p2; } LVecL;
 typedef struct { u16 a, b; } Range;
+/* Walks a sentinel-terminated ending placement table, allocates actors, copies position and mode fields, and
+ * records non-base-scene children on the controller. */
 void f_SpawnEndingActorsFromPlacementTable(Owner *a, s32 sel)
 {
     Spawn *e;
@@ -716,6 +728,8 @@ void f_SpawnEndingActorsFromPlacementTable(Owner *a, s32 sel)
 
 extern s32 g_Area0SpawnedIndexedPickupMask;
 extern s16 g_ActiveSequenceId;
+/* Owns ending scene initialization, actor spawning, interior-style scene handoff, child pruning, audio setup,
+ * and teardown. */
 void f_UpdateEndingSceneController(u8 *a)
 {
     u8 *s;
@@ -1792,6 +1806,7 @@ extern s32 D_80115898;
 extern s32 D_8011589C;
 extern s32 D_8011A6CC;
 extern u8 D_1F800135;
+/* Draws the rotating tiled background used behind the ending illustration panels. */
 void f_DrawEndingIllustrationBackground(void)
 {
     u8 *p;
@@ -1848,6 +1863,8 @@ void f_DrawEndingIllustrationBackground(void)
 extern s32 D_8011A6C4;
 extern s32 D_8011A6C8;
 extern s32 D_8011A6D0;
+/* Animates and draws one of the two ending illustration panel layouts, including reveal/fade timing and
+ * completion status. */
 s32 f_UpdateEndingIllustrationPanels(s32 kind)
 {
     u8 *p;
@@ -1988,6 +2005,7 @@ void func_8010CF6C(u8 *a0)
     }
 }
 
+/* Resets the ending illustration panel animation counters and fade state. */
 void f_ResetEndingIllustrationState(void) {
     D_8011A6C4 = 0;
     D_8011A6C8 = 0;
@@ -2029,6 +2047,7 @@ static inline void StepDown_d0c0(s16 *p, s16 d)
     }
     *p -= d;
 }
+/* Animates and draws the ending continuation prompt used before a scripted area transition. */
 void f_UpdateEndingContinuePrompt(u8 *a)
 {
 
@@ -2095,6 +2114,8 @@ static inline void inl_8010D504(u8 *a)
         a[4] = 3;
     }
 }
+/* Initializes and runs area-selected ending scripts, resets shared ending progress, draws the continuation
+ * prompt, and routes destinations 0x1503 and 0x1505. */
 void f_UpdateEndingScriptController(u8 *a)
 {
     u8 *p;
@@ -2156,6 +2177,8 @@ s32 func_8010D474(void *arg0) {
     return 1;
 }
 
+/* Runs the area-2 ending script, draws its continuation prompt, and requests destination 0x1503 when
+ * complete. */
 void f_UpdateEndingArea2Script(u8 *a)
 {
     u8 *s;
@@ -2172,6 +2195,7 @@ void f_UpdateEndingArea2Script(u8 *a)
     f_UpdateEndingContinuePrompt(a);
 }
 
+/* Runs the area-4 ending script and requests destination 0x1505 when complete. */
 void f_UpdateEndingArea4Script(u8 *a)
 {
     u8 *s;
@@ -2719,6 +2743,8 @@ extern u8 D_8011AD3C[];
 extern u8 D_80116374[];
 extern u8 D_801162BC[];
 extern u8 D_801162DC[];
+/* Selects the ending completion dialogue from completed-event counts and special-event exclusions, then
+ * chooses final transition, destination 0x1504, or immediate ending continuation. */
 void f_UpdateEndingCompletionBranchScript(u8 *a)
 {
     u8 *g;
@@ -2779,6 +2805,8 @@ void f_UpdateEndingCompletionBranchScript(u8 *a)
 }
 
 extern u8 D_80117438[];
+/* Owns the ending Mystery actor, calculates adjusted completed-event totals, selects its animation by ending
+ * area, and dispatches the completion branch script. */
 void f_UpdateEndingMysteryActor(u8 *a)
 {
     u8 *g;
@@ -3621,6 +3649,7 @@ extern Range D_8011A5BC[];
 extern Range D_8011A5D4[];
 extern Range D_8011A640[];
 extern u8 *g_AreaVoiceDiscBaseSector;
+/* Resolves one of three ending streamed-audio tables into disc sector ranges and starts the selected segment. */
 void f_PlayEndingStreamedAudioSegment(s16 kind, s16 idx)
 {
     Range *t;
@@ -4470,6 +4499,8 @@ void func_80112180(void *arg0) {
     M2C_FIELD(arg0, s8 *, 1) = 1;
 }
 
+/* Spawns one scripted ending presentation actor at a time, waits for retirement, and advances
+ * g_EndingCutscene2 and g_EndingCutscene3. */
 s32 f_AdvanceEndingScriptedPresentation(u8 *a)
 {
     u8 *o;
@@ -4699,6 +4730,8 @@ s32 func_80112660(s32 idx)
     return 0;
 }
 
+/* Alternates decoded ending STR frame buffers, schedules the next DCT slice, and uploads the completed slice
+ * to VRAM. */
 void f_UploadEndingStrFrameSlice(void)
 {
     Rect16 r;
@@ -4728,6 +4761,8 @@ typedef struct {
     u16 width;
     u16 height;
 } StHeader;
+/* Initializes the scratchpad-backed ending STR decode buffers, slice dimensions, and alternating output
+ * state. */
 void f_InitializeEndingStrDecodeState(DecEnv *d, s16 x0, s16 y0, s16 x1, s16 y1)
 {
     u8 *b;
@@ -4753,6 +4788,7 @@ void f_InitializeEndingStrDecodeState(DecEnv *d, s16 x0, s16 y0, s16 x1, s16 y1)
 }
 
 extern u32 D_1F800250;
+/* Configures the CD streaming ring and decoder callback for the selected ending STR movie. */
 void f_StartEndingStrRingStream(s32 a, s32 b)
 {
     u8 *buf = D_8011A6AC[g_CurrentCooperativeWorker_s8Array[0x69]].buf;
@@ -4768,6 +4804,8 @@ typedef struct {
     u32 *vlcbuf[2];
     s32 vlcid;
 } VlcEnv;
+/* Polls the STR ring for the next bitstream, alternates output buffers, starts VLC decoding, and reports
+ * timeout with -1. */
 s32 f_DecodeNextEndingStrFrame(VlcEnv *dec, s32 b)
 {
     s32 cnt = 2000;

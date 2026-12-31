@@ -122,6 +122,8 @@ extern u16 g_GroundPitch;
 extern s32 D_1F800080;
 extern u8 D_8011600C[];
 extern u8 D_801189C4[];
+/* Submits a nonblocking CD command, cooperatively yields while CdSync remains busy, returns zero on
+ * CdlComplete, and returns one after a CdlDiskError. */
 s32 f_SendCdCommandAndWaitForCompletion(u8 cmd, u8 *param, u8 *result)
 {
     CdControlF(cmd, param);
@@ -137,10 +139,14 @@ s32 f_SendCdCommandAndWaitForCompletion(u8 cmd, u8 *param, u8 *result)
     }
 }
 
+/* Command-byte wrapper around f_SendCdCommandAndWaitForCompletion; it preserves the helper's
+ * zero-success/one-error result. */
 void f_SendCdCommandAndWait(s32 arg0, u8 *param, u8 *result) {
     f_SendCdCommandAndWaitForCompletion(arg0 & 0xFF, param, result);
 }
 
+/* Compares CdMode with the required byte, submits CdlSetmode when different, then yields once with worker
+ * state two. */
 s32 f_EnsureCdMode(s32 arg0, s32 arg1) {
     s8 sp10;
     s32 var_v0;
@@ -168,6 +174,8 @@ typedef struct CdMixAttr {
     /* 0x18 */ s32 mix;
     /* 0x1C */ u8 pad1C[0xC];
 } CdMixAttr;
+/* Submits SpuCommonAttr mask 0x200 with cd.mix set to the supplied value, connecting or disconnecting decoded
+ * CD/XA audio from the SPU mix. */
 void f_SetCdAudioMixEnabled(s32 mix)
 {
     CdMixAttr attr;
@@ -177,6 +185,8 @@ void f_SetCdAudioMixEnabled(s32 mix)
     SpuSetCommonAttr(&attr);
 }
 
+/* Immediately closes streamed-audio worker slot two, clears all stream status flags, disconnects CD audio
+ * from the SPU mix, and retries CdlPause until accepted. */
 void f_StopVoicePlayback(void)
 {
     u8 result[8];
@@ -189,10 +199,14 @@ void f_StopVoicePlayback(void)
 }
 
 extern volatile u8 g_StreamedAudioStatusFlags;
+/* Sets stream-status bit 0x10. The cooperative XA worker observes this request, disconnects CD audio, pauses
+ * the drive, clears status, and terminates itself. */
 void f_RequestStreamedAudioStop(void) {
     g_StreamedAudioStatusFlags |= 0x10;
 }
 
+/* Yields worker state two when the supplied CD status reports shell/error bits 0x11 or does not report bit
+ * 0x02. Used after pause/no-op command results. */
 s32 f_YieldForCdStatusTransition(s32 arg0) {
     s32 var_v0;
 
@@ -205,6 +219,9 @@ s32 f_YieldForCdStatusTransition(s32 arg0) {
 extern u8 *g_CurrentCooperativeWorker;
 extern u8 g_StreamedAudioSeekHold;
 #define CdCmd_CFC8(c, p, r) ((s32 (*)(s32, u8 *, u8 *))f_SendCdCommandAndWait)(c, p, r)
+/* Cooperative worker for XA playback. It configures filter and mode, seeks to the selected inclusive sector
+ * range, connects CD audio only after an in-range report, polls current location, loops when requested,
+ * retries transient command failures, and performs orderly pause/teardown. */
 void f_RunStreamedAudioPlaybackWorker(void)
 {
     u8 filt[8];
@@ -303,6 +320,8 @@ extern Bytes4_058 D_80010058;
 extern u8 g_StreamedAudioStatusFlags_u8;
 void f_OpenCooperativeWorkerThread(s32, void (*)());
 void f_RunStreamedAudioPlaybackWorker();
+/* Replaces worker slot two, stores an XA channel and inclusive sector range, maps mode bits to initial stream
+ * flags and loop policy, then starts f_RunStreamedAudioPlaybackWorker. */
 void f_StartStreamedAudioRange(s32 a, s32 b, s32 c, s32 d)
 {
     Bytes4_058 tab = D_80010058;
@@ -320,6 +339,8 @@ void f_StartStreamedAudioRange(s32 a, s32 b, s32 c, s32 d)
 typedef struct { u16 *p[8]; } Ptrs8_05C;
 extern Ptrs8_05C D_8001005C_Ptrs8_05C;
 extern s32 g_BackgroundAudioDiscBaseSector;
+/* Decodes a six-bit background-track ID into one of eight range tables, resolves its sector interval relative
+ * to the background-audio disc base, and starts the selected XA channel with background and loop flags. */
 void f_StartStreamedAudioTrack(s32 id, s32 flags)
 {
     Ptrs8_05C tab = D_8001005C_Ptrs8_05C;
@@ -334,6 +355,9 @@ void f_StartStreamedAudioTrack(s32 id, s32 flags)
 typedef struct { u8 unk0; u8 pad1[0x5DD]; u8 u5DE; } GsArea_D41C;
 extern GsArea_D41C g_GameState_GsArea_2;
 extern s32 g_AreaVoiceDiscBaseSector;
+/* Dispatches an area-specific dialogue voice group and entry to the active overlay's XA range table. Group -1
+ * stops playback; -2 starts the resident one-sector synchronization range; disabled voices publish completion
+ * status without reading the disc. */
 void f_PlayAreaDialogueVoiceSegment(s16 id, s16 x)
 {
     if (id == -1) {
@@ -429,6 +453,8 @@ extern u8 g_StreamedAudioStatusFlags_u8_2;
 extern u8 g_ControllerTypeId_u8Array[];
 extern u8 g_DemoInputPlaybackActive;
 extern u8 g_VibrationDisabled;
+/* Stops playback for a negative ID; otherwise resolves a six-byte resident voice descriptor against the
+ * voice-audio disc base and starts its XA range, or publishes completion when voices are disabled. */
 void f_PlayOrStopVoiceLine(s16 id)
 {
     VoiceLine_110 *e;
@@ -458,6 +484,9 @@ extern volatile u16 g_DiscReadRetryFlags;
 extern s32 g_DiscReadDest_s32;
 extern volatile s32 g_DiscReadWords_vs32;
 void *CdReadyCallback();
+/* CdReady callback for resident data reads. It verifies data-ready status and consecutive sectors, transfers
+ * up to 0x200 words per interrupt, advances the destination/count, records retry causes, and pauses/unhooks
+ * when complete or invalid. */
 void f_HandleDiscReadSectorReady(u8 intr, u8 *result)
 {
     s32 done;
@@ -506,6 +535,9 @@ extern s32 g_DiscReadSector_s32;
 extern s32 g_DiscReadSavedWordCount;
 extern s32 g_DiscReadSavedDestination;
 void f_HandleDiscReadSectorReady();
+/* Runs the resident raw-sector read state machine using shared sector, word-count, and destination fields. It
+ * installs the ready callback, sets location/mode/read commands, waits for DMA completion, and restarts on
+ * command, callback, continuity, or transfer errors. */
 void f_ReadDiscWordsWithRetry(void)
 {
     s16 modeSet = 0;
@@ -565,6 +597,8 @@ retry:
 
 extern s8 g_CurrentCooperativeWorker_s8Array[];
 extern s8 g_DiscReadPending_s8Array[];
+/* Worker-slot entry that runs f_ReadDiscWordsWithRetry, optionally publishes completion to the requesting
+ * worker, then terminates the slot. */
 void f_RunCooperativeDiscReadWorker(void) {
     ((void (*)())f_ReadDiscWordsWithRetry)(*((void **)g_CurrentCooperativeWorker_s8Array));
     if (M2C_FIELD(*((void **)g_CurrentCooperativeWorker_s8Array), u8 *, 0x6C) != 0) {
@@ -580,6 +614,8 @@ extern u8 D_800A1EB8[];
 extern u8 D_800A1EA0[];
 extern u8 g_GameplayPhase_u8;
 void f_RunCooperativeDiscReadWorker();
+/* Rounds byte count to words, configures the resident read state, starts worker slot one, and cooperatively
+ * yields until the read slot becomes inactive. Returns byte_count. */
 s32 f_ReadDiscBytesCooperatively(void *dest, s32 sector, s32 bytes)
 {
     WorkerState *w = WORKER_STATE;
@@ -595,6 +631,8 @@ s32 f_ReadDiscBytesCooperatively(void *dest, s32 sector, s32 bytes)
     return bytes;
 }
 
+/* Rounds byte count to words, configures the resident read state, runs the retrying read synchronously in the
+ * current worker, and returns byte_count. */
 s32 f_ReadDiscBytesFromSector(void *a, s32 b, s32 c, void *d)
 {
     g_DiscReadDest_s32 = (s32)a;
@@ -679,6 +717,9 @@ static inline void BlkFixed(s32 id, u8 *a)
 {
     f_SpawnTransientEffectAtFixedPosition(id, (s32)(a + 0x2C), -0x50);
 }
+/* Applies the broad blocking/static contact response selected by active-collider type +0x02. It can consume
+ * weapon AP, mutate collider and target states, publish impact attachment state, emit sounds/effects, and
+ * returns packed response bits. */
 s32 f_ApplyActiveColliderBlockingResponse(u8 *a, u8 *b, u8 *p, s32 k)
 {
     s32 r = 0;
@@ -1013,6 +1054,9 @@ static inline void ImpFixed(s32 id, u8 *a)
 {
     f_SpawnTransientEffectAtFixedPosition(id, (s32)(a + 0x2C), -0x50);
 }
+/* Applies the response selected by active-collider type +0x02. It marks contact, emits the associated
+ * sound/effects, may start Tomba or target-actor hit state according to response flags, and returns the
+ * resulting 0x10/0x20/0x40/0x80 class bitmask. */
 s32 f_ApplyActiveColliderImpactResponse(u8 *a, u8 *b, u8 *p, s32 k)
 {
     s32 r = 0;
@@ -1277,6 +1321,9 @@ s32 func_8001F054(u8 *a, u8 *b)
     return 2;
 }
 
+/* Tests Tomba and actor horizontal radii and vertical extents, publishes contact yaw, and returns contact
+ * class -1, 0, 1, 2, or 3. Class 3 may snap Tomba onto the actor's top surface when suppress_top_snap is zero
+ * and shared state permits it. */
 s32 f_ClassifyTombaActorCylinderContact(u8 *a, u8 *b, s32 mode)
 {
     s16 dx = *(u16 *)(a + 0x2E) - *(u16 *)(b + 0x2E);
@@ -1343,6 +1390,9 @@ static inline s32 TestPartCyl_2AC8(u8 *a, u8 *b, u8 *p)
     g_ContactAngle = ratan2(-dz, dx);
     return 1;
 }
+/* Tests the moving actor against cylinder bounds centered on a linked part, pushes the actor to the radial
+ * boundary when allowed, records contact side/state fields, and returns zero for no contact, one for ordinary
+ * contact, or two when actor state +0x164 is active. */
 s32 f_ResolveActorAgainstPartCylinderContact(u8 *a, u8 *b, u8 *p)
 {
     s32 c;
@@ -1388,6 +1438,9 @@ static inline s32 TestCyl_0B08(u8 *a, u8 *b)
     g_ContactAngle = ratan2(-dz, dx, d);
     return 1;
 }
+/* Tests radial and vertical overlap, publishes distance/contact yaw, pushes Tomba to the actor-radius
+ * boundary unless movement flag 0x04 is set, and records the wrapped-angle contact side. Returns nonzero on
+ * overlap. */
 s32 f_ResolveTombaRadialContactAndSide(u8 *a, u8 *b)
 {
     s32 c;
@@ -1406,6 +1459,8 @@ s32 f_ResolveTombaRadialContactAndSide(u8 *a, u8 *b)
     return 1;
 }
 
+/* Tests cylinder overlap against the bounds actor's position plus its signed +0x60/+0x62/+0x64 center
+ * offsets. On overlap it publishes the planar bearing and returns one. */
 s32 f_TestActorOffsetCylinderOverlap(u8 *a, u8 *b)
 {
     s16 dx = *(u16 *)(a + 0x2E) - (*(u16 *)(b + 0x2E) + *(u16 *)(b + 0x60));
@@ -1425,6 +1480,9 @@ s32 f_TestActorOffsetCylinderOverlap(u8 *a, u8 *b)
 extern u16 D_1F80018C_u16;
 extern u16 D_1F80018E;
 extern u8 D_800BF840;
+/* When Tomba overlaps and faces the actor within the forward arc, and no scripted interaction is active,
+ * publishes the actor bearing, marks actor contact, selects interaction mode 0x4400 or 0x4800 from actor
+ * type, and arms Tomba action code 0x44. */
 void f_ArmTombaFacingInteraction44(u8 *a, u8 *b)
 {
     s16 dx;
@@ -1463,6 +1521,9 @@ void f_ArmTombaFacingInteraction44(u8 *a, u8 *b)
     }
 }
 
+/* When eligible Tomba state overlaps and faces the actor within the forward arc, and no scripted interaction
+ * is active, publishes the actor bearing, marks actor contact, selects interaction mode 0x4840, and arms
+ * Tomba action code 0x45. */
 void f_ArmTombaFacingInteraction45(u8 *a, u8 *b)
 {
     s16 dx;
@@ -1507,6 +1568,9 @@ s32 f_SetTombaAnimationIfChanged(u8 *t, s32 anim, s32 blend);
 void f_ReleaseTombaInteractionTarget(u8 *t);
 void f_SpawnTombaTerrainContactEffect(u8 *a, u16 *pos, s32 flag);
 s32 f_PlaySoundEffect();
+/* Starts either the actor's common impact state or Tomba's rebound state from the published contact yaw. The
+ * actor path publishes impact selector/mode globals, starts tomba_animation, and links the target; the
+ * rebound path starts animation 0x13 and emits impact effects and sounds. Returns one. */
 s32 f_StartActorImpactOrTombaRebound(u8 *b, s16 k, s32 c, s32 anim)
 {
     u8 *t = g_Tomba_u8Array_9;
@@ -1563,6 +1627,9 @@ s32 f_StartActorImpactOrTombaRebound(u8 *b, s16 k, s32 c, s32 anim)
 
 extern u8 g_GoldenPowder_u8;
 extern u8 g_SceneState_u8Array_2[];
+/* Combines Tomba attack state, actor flags, contact class, and resolution mode to impact or reposition the
+ * actor, push Tomba to the radial boundary, select facing, and apply eligible Tomba damage. Returns response
+ * class 0, 1, or 2. */
 s32 f_ResolveTombaActorImpactResponse(u8 *t_, u8 *a_, s32 c, s32 d)
 {
     u8 *t = t_;
@@ -1652,6 +1719,9 @@ s32 f_ResolveTombaActorImpactResponse(u8 *t_, u8 *a_, s32 c, s32 d)
 extern u8 D_1F80027A;
 extern int rcos(int a);
 extern int rsin(int a);
+/* Classifies Tomba contact with the actor and applies packed contact_options controlling actor/Tomba
+ * displacement, held-state reaction, idle phase 0x13, or Tomba's timed impact state. Returns adapter result 0
+ * through 4. */
 s32 f_ResolveTombaConfiguredActorContact(u8 *a, u8 *b, s32 flags)
 {
     s32 c;
@@ -1747,6 +1817,9 @@ static inline void Supported_05B4(u8 *a)
         *(u16 *)(a + 0x32) = k + d;
     }
 }
+/* Handles the resident type-eight special-actor contact path. It routes held-state contact separately, starts
+ * actor impact during Tomba attacks, otherwise resolves radial side contact or top support, and marks
+ * non-active targets as contacted. */
 void f_ResolveTombaType8ActorContact(u8 *a, u8 *b)
 {
     s32 c;
@@ -1807,6 +1880,9 @@ void f_ResolveTombaType8ActorContact(u8 *a, u8 *b)
 
 extern u8 D_1F800230_u8;
 extern u8 g_TransitionDirection;
+/* Tests Tomba against the transition actor's offset cylinder, places Tomba on the selected radial side,
+ * records side state, and conditionally marks the actor and publishes transition direction after interior,
+ * plane, and area-specific gates. */
 void f_ResolveTombaPlaneTransitionActorContact(u8 *a, u8 *b)
 {
     s16 ang;
@@ -1873,6 +1949,8 @@ void f_ResolveTombaPlaneTransitionActorContact(u8 *a, u8 *b)
     }
 }
 
+/* Tests ordinary actor-center cylinder overlap unless actor flag 0x02 is set. On overlap it publishes
+ * distance and bearing, marks actor contact, and returns one. */
 s32 f_TestAndMarkTombaActorCylinderOverlap(u8 *a, u8 *b)
 {
     if (b[0] & 2) {
@@ -1885,6 +1963,9 @@ s32 f_TestAndMarkTombaActorCylinderOverlap(u8 *a, u8 *b)
     return 0;
 }
 
+/* Classifies actor-center cylinder overlap from horizontal radii and vertical bounds. It returns -1 for no
+ * contact, one for a radial-side contact after publishing bearing, and two or three for the two vertical
+ * contact orders. */
 s32 f_ClassifyActorCylinderContact(u8 *a, u8 *b)
 {
     s16 dx = *(u16 *)(a + 0x2E) - *(u16 *)(b + 0x2E);
@@ -1918,6 +1999,9 @@ s32 f_ClassifyActorCylinderContact(u8 *a, u8 *b)
     return 3;
 }
 
+/* Classifies active-collider cylinder contact against a linked part position using bounds from the owning
+ * actor. It publishes distance/bearing and returns -1, 1, 2, or 3 according to radial and vertical contact
+ * geometry. */
 s32 f_ClassifyActiveColliderPartCylinderContact(u8 *a, u8 *b, u8 *c)
 {
     s16 dx = *(u16 *)(a + 0x2E) - *(u16 *)(c + 0x2C);
@@ -1953,6 +2037,8 @@ s32 f_ClassifyActiveColliderPartCylinderContact(u8 *a, u8 *b, u8 *c)
     return 3;
 }
 
+/* Tests an active collider against a linked part cylinder, optionally repositions a mode-0x10 collider around
+ * the target, applies the shared impact response, marks target contact, and returns one on overlap. */
 s32 f_ResolveActiveColliderPartContact(u8 *a, u8 *b, u8 *p, s32 k)
 {
     u8 *m = a + 0x60;
@@ -1977,6 +2063,8 @@ s32 f_ResolveActiveColliderPartContact(u8 *a, u8 *b, u8 *p, s32 k)
     return 1;
 }
 
+/* Resolves linked-part cylinder contact and uses active-collider mode +0x5F plus orientation band +0x46 to
+ * choose radial or top repositioning before applying the shared impact response. */
 s32 f_ResolveActiveColliderConfiguredPartContact(u8 *a, u8 *b, u8 *p, s32 k)
 {
     u8 *m = a + 0x60;
@@ -2013,6 +2101,8 @@ s32 f_ResolveActiveColliderConfiguredPartContact(u8 *a, u8 *b, u8 *p, s32 k)
 }
 
 /* The case dispatch is written as gotos: a switch gives another compare tree. */
+/* Resolves actor-center cylinder contact, applies mode-0x10 radial or top repositioning selected by
+ * orientation band +0x46, then applies the shared active-collider impact response and marks target contact. */
 s32 f_ResolveActiveColliderConfiguredActorContact(u8 *a, u8 *b, s32 k)
 {
     u8 *m = a + 0x60;
@@ -2074,6 +2164,8 @@ s32 f_ResolveActiveColliderConfiguredActorContact(u8 *a, u8 *b, s32 k)
     return 1;
 }
 
+/* Tests ordinary actor-center cylinder overlap, publishes distance/bearing, applies the shared
+ * active-collider impact response, marks target contact, and returns one on overlap. */
 s32 f_ResolveActiveColliderActorContact(u8 *a, u8 *b, s32 k)
 {
     s32 r;
@@ -2098,6 +2190,8 @@ void func_80021800(u8 *a, u8 *b)
     }
 }
 
+/* Resolves actor-center contact for the static-target list. Targets with flag 0x08 use the shared impact
+ * response; other targets use the blocking response with optional flag 0x800. Returns one on overlap. */
 s32 f_ResolveActiveColliderStaticActorContact(u8 *a, u8 *b, s32 flag)
 {
     s32 r;
@@ -2118,6 +2212,9 @@ s32 f_ResolveActiveColliderStaticActorContact(u8 *a, u8 *b, s32 flag)
     return 1;
 }
 
+/* Resolves configured static-target cylinder contact. Flag-0x08 targets use the shared impact response;
+ * otherwise collider type two and mode 0x10 may reposition radially or on top before the blocking response is
+ * applied. */
 s32 f_ResolveActiveColliderConfiguredStaticContact(u8 *a, u8 *b, s32 flag)
 {
     u8 *m = a + 0x60;
@@ -2217,6 +2314,9 @@ void func_80021F34(u8 *a, u8 *b)
 }
 
 extern s8 D_800BF81E;
+/* Tests Tomba and a class-five target actor for cylinder overlap. When contact exists and the shared
+ * suppression byte is clear, it places the target into retire state two, clears its local phases, and clears
+ * shared presentation state. */
 void f_RetireActorOnTombaContact(u8 *a, u8 *b)
 {
     if (D_1F80027A == 0 && TestCyl_0B08(a, b)) {
@@ -2242,6 +2342,9 @@ static inline s32 Test3794_2190(u8 *a, u8 *pos, u8 *r)
     }
     return (u16)((*(u16 *)(a + 0x32) - *(u16 *)(pos + 6)) + (*(u16 *)(a + 0x84) + r[5])) <= *(s16 *)(a + 0x86) + r[5] * 2;
 }
+/* Walks a class-five reward cluster's 16-byte records, testing active entries against Tomba. On contact it
+ * transfers the entry bit from active mask +0x70 to collected mask +0x74 and spawns the record's overworld
+ * pickup in immediate-collection mode. */
 void f_CollectClusterRewardOnTombaContact(u8 *a, u8 *e)
 {
     u8 *m = e + 0x60;
@@ -2275,6 +2378,9 @@ static inline s32 Test3794_2190_da9d(u8 *a, u8 *pos, u8 *r)
     }
     return (u16)((*(u16 *)(a + 0x32) - *(u16 *)(pos + 6)) + (*(u16 *)(a + 0x84) + r[5])) <= (s16)*(u16 *)(a + 0x86) + r[5] * 2;
 }
+/* Walks active reward-cluster records against a contacting actor. On overlap it transfers the entry bit,
+ * spawns the reward pickup in active mode, optionally attaches it to the contact actor, marks both actors,
+ * and emits sound/effect feedback. */
 void f_ExtractClusterRewardOnActorContact(u8 *a, u8 *e)
 {
     u8 *m = e + 0x60;
@@ -2321,6 +2427,9 @@ static inline u8 *GetInv(void)
 {
     return (u8 *)g_Tomba;
 }
+/* Scans active linked actors carrying contact-policy flag 0x40 against the class-five render/collision queue.
+ * Reward-cluster targets use the extraction helper; ordinary supported types use cylinder classification
+ * followed by attachment and impact feedback. */
 void f_ResolveFlag40ActorClass5Contacts(void)
 {
     u8 *a;
@@ -2374,6 +2483,9 @@ void f_ResolveFlag40ActorClass5Contacts(void)
 
 extern s8 D_800BF80D;
 extern s8 g_ActorLoopCount_u8[];
+/* Scans the class-five actor queue against eligible Tomba. Ordinary target types retire on cylinder contact,
+ * type-six reward clusters use per-record collection, and one type-four subtype delegates to the current
+ * overlay's special adapter. */
 void f_ResolveTombaClass5ActorContacts(u8 *a)
 {
     u8 **list;
@@ -2411,6 +2523,9 @@ extern u8 D_800BF841;
 extern s32 D_1F800094_s32;
 extern s32 D_1F800090_s32_2;
 extern s16 D_1F80018E_s16;
+/* Prepares Tomba for the current collision pass: preserves prior contact state in scratch, clears per-frame
+ * contact/plane fields, loads horizontal and vertical bounds from the active model table, applies small-form
+ * scaling, and adjusts bounds for an attached support actor. */
 void f_PrepareTombaCollisionFrame(u8 *a) {
     s16 *e;
     s32 d; s16 top;
@@ -2500,6 +2615,9 @@ extern u16 g_TombaZ_s8Array;
 extern s32 D_1F800080;
 extern s32 D_1F800084_s32;
 extern u16 g_Camera_u16Array[];
+/* Applies environmental damage unless Golden Powder immunity is active. It marks Tomba damaged, doubles the
+ * amount when signed state +0x17E is negative, subtracts live health +0x16E, publishes the zero-health
+ * marker, clears presentation state, and returns one when applied. */
 s32 f_ApplyTombaEnvironmentalDamage(u8 *t, s32 dmg)
 {
     if (g_GoldenPowder != 0) {
@@ -2518,6 +2636,9 @@ s32 f_ApplyTombaEnvironmentalDamage(u8 *t, s32 dmg)
     return 1;
 }
 
+/* Marks Tomba supported for the current collision frame, clears vertical/contact motion fields, and
+ * normalizes world Y from the active upper bound. Normal form uses 0x46 units; negative signed state +0x17E
+ * uses 0x8C. */
 void f_ApplyTombaSupportedContactState(u8 *a)
 {
     s32 c;
@@ -2568,6 +2689,9 @@ static inline s32 EnvDamage_2D3C(u8 *t, s32 dmg)
     D_800BF81E_u8 = 0;
     return 1;
 }
+/* Applies actor-sourced damage after checking Tomba state, warping, Golden Powder immunity, scripted
+ * interaction, current damage mark, and optionally the source actor's damage mark. It updates health and
+ * returns one only when damage is applied. */
 s32 f_TryApplyTombaActorDamage(u8 *t, u8 *src, s32 dmg, s32 force)
 {
     if (*(u16 *)(t + 0x17E) & 0x200) {
@@ -2597,6 +2721,9 @@ s32 f_TryApplyTombaActorDamage(u8 *t, u8 *src, s32 dmg, s32 force)
     return EnvDamage_2D3C(t, dmg);
 }
 
+/* Tests a moving actor's X/Z radius and vertical extent against bounds centered on a linked model part. On
+ * overlap it publishes the planar bearing in shared collision scratch state and returns one; otherwise it
+ * returns zero. */
 s32 f_TestActorAgainstPartCylinderOverlap(u8 *a, u8 *b, u8 *p)
 {
     s16 dx = *(u16 *)(a + 0x2E) - *(u16 *)(p + 0x2C);
@@ -2614,6 +2741,8 @@ s32 f_TestActorAgainstPartCylinderOverlap(u8 *a, u8 *b, u8 *p)
 }
 
 extern s32 D_1F80008C_s32;
+/* Tests two actors' X/Z radii and vertical extents for cylinder overlap. On contact it stores planar distance
+ * and bearing in the shared collision scratch state and returns one. */
 s32 f_TestActorCylinderOverlap(u8 *a, u8 *b)
 {
     s16 dx = *(u16 *)(a + 0x2E) - *(u16 *)(b + 0x2E);
@@ -2631,6 +2760,8 @@ s32 f_TestActorCylinderOverlap(u8 *a, u8 *b)
     return 1;
 }
 
+/* Tests two actor centers using actor A's radius plus an explicit radius for actor B while retaining both
+ * actors' vertical extents. On overlap it publishes planar distance and bearing and returns one. */
 s32 f_TestActorCylinderOverlapWithRadius(u8 *a, u8 *b, s32 r)
 {
     s16 dx = *(u16 *)(b + 0x2E) - *(u16 *)(a + 0x2E);
@@ -2648,10 +2779,14 @@ s32 f_TestActorCylinderOverlapWithRadius(u8 *a, u8 *b, s32 r)
     return 1;
 }
 
+/* Type-0x12 collision-dispatch adapter. It forwards Tomba and the candidate actor unchanged to the resident
+ * cylindrical Tomba/actor contact solver and ignores the returned contact class. */
 void f_ResolveTombaType12ActorContact(void) {
     func_8001EC3C();
 }
 
+/* Tests an actor against cylinder bounds whose center comes from a linked part position while radius and
+ * vertical extents come from the bounds actor. On contact it records the bearing and returns one. */
 s32 f_TestActorAgainstPartCylinderBounds(u8 *a, u8 *b, u8 *p)
 {
     s16 dx = *(u16 *)(a + 0x2E) - *(u16 *)(p + 0x2C);
@@ -2686,6 +2821,8 @@ extern u8 g_GoldenPowder;
 extern u8 g_ScriptedInteractionMode_u8;
 extern u8 *g_SpawnedPickup;
 extern u8 g_ControllerPort1Status[];
+/* Returns one when Tomba has nonzero live health, is not warping, has no Golden Powder immunity, is outside
+ * scripted interaction, and does not already carry damage-state bit 0x02. */
 s32 f_CanTombaTakeDamage(u8 *t)
 {
     if (*(s16 *)(t + 0x16E) == 0 || g_WarpRequested != 0) {
@@ -2811,6 +2948,8 @@ void func_80023508(void *arg0) {
     M2C_FIELD(arg0, s8 *, 6) = 0;
 }
 
+/* Applies the direct actor-state reaction used by one Evil Pig Robe power variant: lifecycle state 3, phase
+ * 2, behavior 11, and a cleared subphase. */
 void f_SetActorEvilPigRobeReactionState(void *arg0) {
     M2C_FIELD(arg0, s8 *, 0) = 3;
     M2C_FIELD(arg0, s8 *, 4) = 2;
@@ -2830,6 +2969,8 @@ s32 func_80023548(void *a, void *b)
 }
 
 extern u8 g_AudioCommonAttributes[];
+/* Classifies the resident type-seven actor contact and delegates to the shared impact response. Tomba state
+ * +0x164 value 12 selects response mode four; other states use mode one. Returns nonzero when contact exists. */
 s32 f_ResolveTombaType7ActorContact(u8 *t, u8 *other)
 {
     s32 c = f_ClassifyTombaActorCylinderContact(t, other, 1);
@@ -2845,6 +2986,9 @@ s32 f_ResolveTombaType7ActorContact(u8 *t, u8 *other)
     return 1;
 }
 
+/* Handles an active collider against a type-0x0C target on the same plane. It tests the target's offset
+ * cylinder, applies the shared active-collider impact response, marks eligible target types, and stops the
+ * current collision-list scan. */
 void f_ResolveActiveColliderOffsetActorContact(void *arg0, void *arg1) {
     if ((M2C_FIELD(arg0, u8 *, 0x2A) == M2C_FIELD(arg1, u8 *, 0x2A)) && (f_TestActorOffsetCylinderOverlap(arg0, arg1) != 0)) {
         f_ApplyActiveColliderImpactResponse(arg0, arg1, 0, 0);
@@ -2893,6 +3037,8 @@ s32 func_80023794(u8 *a, u8 *pos, u8 *r)
 }
 
 s32 f_TestWrappedAngleSide(s32 a, s32 b, s32 flip);
+/* Tests cylinder overlap against a linked part and, on contact, moves the actor's X/Z center to the radial
+ * boundary. It also records contact side for directional actors and returns one; non-overlap returns zero. */
 s32 f_PushActorOutsidePartCylinder(u8 *a, u8 *b, u8 *p)
 {
     s16 dx = *(u16 *)(a + 0x2E) - *(u16 *)(p + 0x2C);
@@ -2921,6 +3067,9 @@ s32 f_PushActorOutsidePartCylinder(u8 *a, u8 *b, u8 *p)
 #define H_f12c(p, o) (*(s16 *)((u8 *)(p) + (o)))
 #define U(p, o) (*(u16 *)((u8 *)(p) + (o)))
 s32 f_TestWrappedAngleSide();
+/* Resolves actor-pair cylinder penetration. Radial contact pushes X/Z and returns zero; accepted lower or
+ * upper vertical contact moves Y and returns two or three. No overlap or a vertical contact rejected by
+ * vertical_mode returns negative one. */
 s32 f_ResolveActorPairCylinderContactClass(u8 *a, u8 *b, s32 mode)
 {
     s16 dx = U(a, 0x2E) - U(b, 0x2E);
@@ -3011,6 +3160,9 @@ s32 f_ResolveActorPairCylinderContactClass(u8 *a, u8 *b, s32 mode)
 typedef struct { u8 pad[0x80]; s16 f80; s16 f82; s16 f84; s16 f86; } SA;
 #define S_8f13(p) ((SA *)(p))
 #define W_d1fb(p, o) (*(s32 *)((u8 *)(p) + (o)))
+/* Resolves a moving actor against cylinder bounds centered on a linked part. Optional mode bit zero tests
+ * from the actor's yaw-relative +0x7C/+0x7E offset. Returns zero for no contact, one for radial contact, two
+ * for lower vertical contact, or three for upper vertical contact. */
 s32 f_ResolveActorPartCylinderContactClass(u8 *a, u8 *b, u8 *c, s32 mode)
 {
     s16 ox;
@@ -3130,6 +3282,9 @@ void func_8002421C(void *a, void *b)
     f_ResolveActorPairCylinderContactClass(a, b, 1);
 }
 
+/* Tests horizontal-radius and vertical-span overlap, then snaps an eligible actor's world Y onto the support
+ * actor's cylinder top and marks actor contact. Returns two when snapped and -1 when no supported contact is
+ * resolved. */
 s32 f_SnapActorOntoCylinderTop(u8 *a, u8 *b)
 {
     s16 dx;
@@ -3152,6 +3307,9 @@ s32 f_SnapActorOntoCylinderTop(u8 *a, u8 *b)
 }
 
 extern s32 D_1F800088;
+/* Tests Tomba's alternate support point at +0x14C/+0x14E/+0x150 against an actor's radial and vertical
+ * bounds. On contact it records the bearing, clears shared support distance, stores Tomba's vertical offset
+ * from the actor, and returns one. */
 s32 f_TestTombaSupportPointAgainstActorBounds(u8 *a, u8 *b)
 {
     s16 dx = *(u16 *)(a + 0x14C) - *(u16 *)(b + 0x2E);
@@ -3260,6 +3418,9 @@ static inline s32 Scan_4448(u8 *a)
     }
     return D_1F800080;
 }
+/* Builds a facing-relative support/contact probe from Tomba's movement plane, body dimensions, and miniature
+ * state, then asks the active area and the resident fallback to find an interaction target. Returns the
+ * selected actor or null. */
 s32 f_FindTombaSupportInteractionTarget(u8 *a, s32 flag)
 {
     s32 r;
@@ -3337,6 +3498,9 @@ static inline s32 TestBit_48d0(u8 i)
 {
     return (D_80017324[i >> 3] >> (i & 7)) & 1;
 }
+/* Scans the active actor list selected by the current scene mode and applies the equipped Evil Pig Robe
+ * variant to eligible actors. Interior-list targets additionally pass horizontal and vertical range tests.
+ * Returns nonzero when a target was handled. */
 s32 f_ApplyTombaEvilPigRobePowerToActors(u8 *a)
 {
     u8 **l;
@@ -3393,6 +3557,8 @@ s32 f_ApplyTombaEvilPigRobePowerToActors(u8 *a)
     return r;
 }
 
+/* Derives active yaw from base yaw +0x140 and mirrored-facing byte +0x147, selects a normal/small-form probe
+ * radius, and publishes the yaw-relative forward contact point in Tomba fields +0x14C/+0x14E/+0x150. */
 void f_UpdateTombaForwardContactProbe(u8 *a)
 {
     s16 r;
@@ -3416,6 +3582,9 @@ void f_UpdateTombaForwardContactProbe(u8 *a)
     *(s16 *)(a + 0x150) = *(u16 *)(a + 0x36) - (p >> 12);
 }
 
+/* Tests Tomba's alternate support point +0x14C/+0x14E/+0x150 against bounds centered on a linked support
+ * part. On contact it publishes bearing and part pointer, stores Tomba's vertical offset at +0x156, and
+ * returns one. */
 s32 f_TestTombaSupportPointAgainstPartBounds(u8 *a, u8 *b, u8 *p)
 {
     s16 dx = *(u16 *)(a + 0x14C) - *(u16 *)(p + 0x2C);
@@ -3468,6 +3637,8 @@ s32 func_80024D34(u8 *a)
 
 extern u8 g_Tomba_clothes;
 extern u8 D_80017334[];
+/* Selects the HUD Tomba animation sequence from equipped clothes and records whether the clothes-specific
+ * rendering variant is active. */
 void f_InitializeHudTombaAnimation(u8 *a)
 {
     switch (g_Tomba_clothes) {
@@ -3545,6 +3716,8 @@ static inline s32 magic_phase2(u8 *a)
     }
     return 0;
 }
+/* Updates health visibility/timing and the staged magic-gauge increase presentation, including its native
+ * message and animation phases. */
 void f_UpdateHudHealthAndMagicPresentation(u8 *a)
 {
     s32 hp = g_Tomba_health_s16;
@@ -3605,6 +3778,8 @@ extern u8 g_StoredEquippedWeapon_u8;
 extern u8 g_Tomba_weapon_u8;
 extern u8 g_InteriorTransitionGate_u8;
 extern u16 g_ButtonsPressedThisFrame_u16;
+/* Builds the owned-weapon quick-select list, reacts to shoulder-button input, animates selection changes, and
+ * publishes the selected weapon. */
 void f_UpdateHudWeaponQuickSelect(u8 *a)
 {
     u8 *g = g_GameState_u8Array;
@@ -3704,6 +3879,8 @@ extern s32 g_FileTable_s32Array_2[];
 extern u8 g_HealthTimer;
 extern u8 g_GameState_u8;
 extern u8 g_InsideWeaponlessInterior_u8;
+/* Top-level gameplay HUD update. Initializes the HUD actor, starts one pending event notification when no
+ * banner is active, shifts the event FIFO, and updates health, quick-select, and HUD animation state. */
 void f_UpdateGameplayHudAndEventNotifications(void)
 {
     Hud_5588 *h = &D_800ED058_Hud;
@@ -4030,6 +4207,9 @@ typedef struct Linked { u8 pad0; u8 active; u8 pad2[0x1A]; void (*callback)(stru
 extern Linked *g_ActiveWorldActors;
 extern Linked *D_800F2624;
 extern s8 *g_FileTable[];
+/* Adds a signed amount to the current Evil Pig Robe power byte, clamps it to the adjacent maximum-power byte,
+ * and marks the corresponding runtime/save state dirty. A00 town interactions use awards of four and six
+ * units. */
 void f_AddEvilPigRobePower(u8 n)
 {
     GameState *g = &g_GameState;
@@ -4330,6 +4510,8 @@ extern s8 g_CurrentScriptActor_s8Array[];
 extern u8 g_TombaWeaponAttackActorModelByVariant[];
 extern u8 *g_SpawnedPickup;
 s32 f_InitializeSinglePartActorModel(void *, s32, s32);
+/* Sets the shared interior-transition gate byte to mode two. If scripted interaction mode one is already
+ * active it marks controller byte +0x01; otherwise it claims scripted interaction mode two. */
 void f_RequestInteriorTransitionGateMode2(u8 *gate)
 {
     s32 state = g_ScriptedInteractionMode_u8;
@@ -4343,10 +4525,14 @@ void f_RequestInteriorTransitionGateMode2(u8 *gate)
 }
 
 extern s8 g_InteriorTransitionGate;
+/* Sets the shared interior-transition gate byte at g_InteriorTransitionGate to mode one for the second half
+ * of an interior scene handoff. */
 void f_RequestInteriorTransitionGateMode1(void) {
     g_InteriorTransitionGate = 1;
 }
 
+/* Releases control claimed for an interior scene handoff. A controller-local +0x01 marker is cleared first;
+ * otherwise the shared scripted interaction mode is cleared. */
 void f_ReleaseInteriorTransitionControl(void *arg0) {
     if (M2C_FIELD(arg0, u8 *, 1) != 0) {
         M2C_FIELD(arg0, u8 *, 1) = 0U;
@@ -4355,6 +4541,8 @@ void f_ReleaseInteriorTransitionControl(void *arg0) {
     *((s8 *)g_ScriptedInteractionMode) = 0;
 }
 
+/* Walks the scene controller's child-pointer array beginning at +0x0C for signed count +0x08, requests retire
+ * state three on each live child, clears every pointer, and resets the count. */
 void f_RetireInteriorSceneChildren(ChildList *l)
 {
     s32 i;
@@ -4380,6 +4568,8 @@ typedef struct ChildList2 {
     /* 0xA */ u8 padA[2];
     /* 0xC */ u8 *children[1];
 } ChildList2;
+/* When an interior placement group is active at controller +0x03, walks the child-pointer array and clears
+ * pointers whose child retire-state byte +0x04 has reached three. */
 void f_PruneRetiredInteriorSceneChildren(ChildList2 *l)
 {
     s32 i;
@@ -4395,6 +4585,9 @@ void f_PruneRetiredInteriorSceneChildren(ChildList2 *l)
 
 extern u8 g_InteriorTransition_u8;
 void f_RequestInteriorTransitionGateMode1(void);
+/* Runs the seven-state resident interior scene handoff. It coordinates global entry/exit phases with the
+ * transition gate, scripted-control ownership, voice stop, Tomba transition state, and child retirement.
+ * Returns one when the caller should spawn the destination interior placement group. */
 s32 f_UpdateInteriorSceneHandoff(u8 *a)
 {
     u8 *g;
@@ -4579,6 +4772,8 @@ extern u16 D_1F8001B6;
 extern u16 D_1F8001B8;
 void f_UpdateLinkedActorSpriteRingEffect(u8 *a);
 void f_DrawLinkedActorSpriteRingEffect(u8 *a0);
+/* Resolves template_index through the first four counted template groups following an eight-short count
+ * header and copies the selected sprite/GPU fields into effect_slot +0x30..+0x3D. */
 void f_InitializeEffectSlotFromTemplateIndex(void *a, u16 *t, s32 n)
 {
     void *r = func_80026D08(a, t, t + 8, n);
@@ -4604,6 +4799,7 @@ extern void (*D_800A4B50[])(void);
 typedef struct EventReward { u8 pad0; u8 ap; u8 pad2[10]; } EventReward;
 extern EventReward g_EventDefinitions_EventRewardArray[];
 extern s32 g_EventAPAmounts[];
+/* Returns the signed sum of the first eight unsigned-short counts in an effect template bank. */
 s16 f_CountEffectTemplates(u16 *c)
 {
     s32 n = c[0] + c[1];
@@ -4617,6 +4813,9 @@ s16 f_CountEffectTemplates(u16 *c)
     return n;
 }
 
+/* Allocates and initializes up to packed_options low-nibble template effects, capped by the bank's
+ * eight-count total. Copies fixed-position high halfwords, lifetime, variant bits 4..7, and sequence index;
+ * bit 0x8000 reverses template order. */
 void f_SpawnEffectTemplateInstances(s32 bank, s16 *pos, s16 life, s16 opts)
 {
     s32 total = ((s32 (*)())f_CountEffectTemplates)(bank);
@@ -4778,6 +4977,9 @@ void func_800275D4(u8 *a)
 
 typedef struct { s16 vx, vy, vz, pad; } SV_7a9b;
 extern s32 D_1F800090_s32;
+/* Walks a count-terminated packed stream of four-vertex Gouraud quads, expands byte coordinates to SVECTORs,
+ * projects and depth-sorts them, applies shared depth-cue colors plus color_bias, and appends 13-word GPU
+ * packets to the frame primitive buffer and ordering table. */
 void f_DrawPackedGouraudQuadStream(u8 *s, s32 dv, s16 dz, s32 du)
 {
     SV_7a9b v[4];
@@ -4879,6 +5081,9 @@ typedef struct {
 } PdsPolyFT4;
 extern void *g_UiPrimitiveCursor;
 extern s8 D_1F80008C[];
+/* Consumes eight-byte sprite-definition records using the precomputed GTE center, scale, and depth-cue values
+ * in scratch RAM. Emits ten-word PS1 textured-quad packets and returns either the next stream record or null
+ * according to terminal flag bits. */
 u32 *f_DrawProjectedSpriteDefinitionStream(u32 *def, u32 cb)
 {
     PdsPolyFT4 *p = g_UiPrimitiveCursor;
@@ -5323,6 +5528,10 @@ extern FxDef_8E30 D_8010CACC[];
 extern FxDef_8E30 D_8010D8AC[];
 extern FxDef_8E30 D_8011FC0C[];
 extern FxDef_8E30 D_801158A0[];
+/* Selects a resident or area-overlay effect-definition table from the high byte of the packed effect ID and
+ * indexes its 12-byte entry with the low byte. Installs lifecycle/render callbacks, marks overlay-local
+ * variants with actor byte +0x03 bit 0x80, initializes the triangle primitive tag, and copies optional effect
+ * data into actor +0x44/+0x46/+0x38. */
 void f_InitializeTransientEffectActor(u8 *a, s32 id)
 {
     FxDef_8E30 *d;
@@ -6151,6 +6360,9 @@ void func_8002AE0C(u8 *a, s32 s, s32 mode)
 }
 
 extern s16 g_Camera_s16Array_15[];
+/* Tests effect position +0x2C/+0x2E/+0x30 against the active camera origin and forward vector. Effects
+ * between 0x200 and 0x1C00 units inside the fixed view cone receive visible byte +0x01 = 1 and return one;
+ * all other cases return zero. */
 s32 f_TestEffectVisibility(u8 *a)
 {
     s16 *c = g_Camera_s16Array_15;
@@ -6181,6 +6393,8 @@ static inline s16 *RingPos(void)
 {
     return g_ScratchVectorA;
 }
+/* Builds the effect-local transform, projects four radial points at quarter turns around the linked anchor
+ * plane, and draws the sprite-definition stream at every accepted point. */
 void f_DrawLinkedActorSpriteRingEffect(u8 *a0)
 {
     u8 *a = a0;
@@ -6219,6 +6433,9 @@ void f_DrawLinkedActorSpriteRingEffect(u8 *a0)
 
 extern u16 D_8009DDB8[];
 extern u8 D_8009DDBC[];
+/* Initializes and updates the type-six linked sprite-ring actor. While owner flag 0x40 remains set it follows
+ * the supplied model part, advances yaw and sinusoidal pitch, and mirrors owner activity; it destroys itself
+ * after the owner clears the flag. */
 void f_UpdateLinkedActorSpriteRingEffect(u8 *a)
 {
     u8 *o = *(u8 **)(a + 0x10);
@@ -7434,6 +7651,9 @@ void func_8002F36C(u8 *a)
     }
 }
 
+/* Dispatches an Evil Pig Robe power variant. Most variants spawn a type-six transient effect and optionally
+ * link it to target; one applies a direct actor-state reaction, and the default variant creates the
+ * activation effect at Tomba's position. */
 void f_ApplyEvilPigRobePowerEffectVariant(s32 kind, s32 owner)
 {
     u8 *e;
@@ -7981,6 +8201,9 @@ void func_80030D68(u8 *a0)
     }
 }
 
+/* Allocates transient actor type 6 when the global effect-detail level permits it, stores draw depth at
+ * +0x32, and initializes the selected resident or overlay effect definition. Returns null when effects are
+ * suppressed or allocation fails. */
 s32 f_SpawnTransientEffect(s32 arg0, s32 arg1) {
     s32 temp_v0;
 
@@ -7996,6 +8219,9 @@ s32 f_SpawnTransientEffect(s32 arg0, s32 arg1) {
 }
 
 extern u8 g_ActorPool0FreeCount;
+/* Allocates and initializes a transient effect, copying the high halfwords of three 16.16 position components
+ * at source +0x02/+0x06/+0x0A into actor +0x2C/+0x2E/+0x30. This is the most frequently used A00 effect-spawn
+ * boundary. */
 s32 f_SpawnTransientEffectAtFixedPosition(s32 arg0, s32 arg1, s32 arg2) {
     s32 temp_v0;
 
@@ -8013,6 +8239,8 @@ s32 f_SpawnTransientEffectAtFixedPosition(s32 arg0, s32 arg1, s32 arg2) {
 }
 
 extern u8 g_ActorPool0FreeCount;
+/* Allocates and initializes a transient effect from three direct signed-short X/Y/Z components, placing them
+ * at actor +0x2C/+0x2E/+0x30 and storing draw depth at +0x32. */
 s32 f_SpawnTransientEffectAtShortPosition(s32 arg0, s32 arg1, s32 arg2) {
     s32 temp_v0;
 
@@ -8029,6 +8257,8 @@ s32 f_SpawnTransientEffectAtShortPosition(s32 arg0, s32 arg1, s32 arg2) {
     return temp_v0;
 }
 
+/* Fixed-position transient-effect spawn variant that additionally sets actor object-flags bit 0x80. The
+ * behavioral meaning of that flag is deliberately left unresolved. */
 u8 *f_SpawnFlaggedTransientEffectAtFixedPosition(s32 id, u8 *pos, s16 y)
 {
     u8 *e;
@@ -8060,6 +8290,8 @@ done:
     return e;
 }
 
+/* Spawns a fixed-position transient effect and copies three signed-short motion components into actor
+ * +0x48/+0x4A/+0x4C before installing the selected effect definition. */
 u8 *f_SpawnMovingTransientEffectAtFixedPosition(s32 id, u8 *pos, s16 y, u16 *vel)
 {
     u8 *t;
@@ -8079,6 +8311,9 @@ u8 *f_SpawnMovingTransientEffectAtFixedPosition(s32 id, u8 *pos, s16 y, u16 *vel
 }
 
 s32 f_AllocateActorRecordByType(u8 type, u8 b, s32 c);
+/* Spawns the object-contact effect used by A00 collision responses. It fixes draw depth to -80, copies two
+ * motion values to +0x4A/+0x4C, sets object-flags bit 0x80, and selects special phase 0x10 or 0x18 from the
+ * impact variant. */
 s32 f_SpawnImpactTransientEffect(s32 kind, u8 *pos, s16 flag, u16 *rot)
 {
     s32 e;
@@ -8106,6 +8341,9 @@ void func_80059ED8(u8 *a);
 void func_8002AB5C(u8 *a);
 void func_80029B40(u8 *a);
 void func_80029F6C(u8 *a0);
+/* Allocates a linked transient effect whose lifecycle callback keeps a five-position history of the owner and
+ * whose render callback draws four rotated/scaled trail copies. Stores the owner at +0x10 and the visual
+ * variant at +0x03. */
 u8 *f_SpawnLinkedActorTrailEffect(u8 *owner, u8 kind)
 {
     u8 *a = f_AllocateActorRecordByType(0, 6, 1);
@@ -8143,6 +8381,9 @@ static inline u8 *SpawnFixed_15D4(s32 id, u8 *pos, s16 y)
     f_InitializeTransientEffectActor(t, id);
     return t;
 }
+/* Spawns resident effects 9 and 5 at the same fixed-point position with draw depths -20 and -25, then
+ * initializes both motion/scale halfword pairs to 0x0100. A00 creature and chick contact paths use this
+ * paired impact burst. */
 void f_SpawnActorImpactEffectPair(u8 *pos)
 {
     u8 *e;
@@ -8157,6 +8398,9 @@ void f_SpawnActorImpactEffectPair(u8 *pos)
     }
 }
 
+/* Resolves actor stream pointer +0x3C into payload pointer +0x40. A source record whose fourth byte has bit
+ * 0x80 terminates the stream and clears both pointers; otherwise the payload begins four bytes after the
+ * source record. */
 void f_ResolveEffectFourByteStreamPayload(void *arg0)
 {
   void **new_var;
@@ -8177,6 +8421,8 @@ void f_ResolveEffectFourByteStreamPayload(void *arg0)
   }
 }
 
+/* Resolves actor stream pointer +0x3C into payload pointer +0x40 for a one-byte header. Header bit 0x80
+ * terminates the stream and clears both pointers; otherwise payload begins at +1. */
 void f_ResolveEffectByteStreamPayload(void *arg0)
 {
   u8 *temp_v1;
@@ -8200,6 +8446,9 @@ extern u8 g_Tomba_u8Array[];
 typedef struct { s32 x, y, z; } Vec3i_74C;
 typedef struct { u8 pad[0x1C]; Vec3i_74C v; } ConvTarget_74C;
 typedef struct { u8 pad[0x2C]; Vec3i_74C pos; } PosHolder_858;
+/* Scans eight-byte records from actor pointer +0x34 until the second word carries a high-bit marker. Marker
+ * bit 0x40000000 terminates and clears +0x34/+0x38; otherwise +0x38 receives the address immediately after
+ * that marked record. */
 void f_ResolveEffectEightByteStreamPayload(u8 *p)
 {
     s32 *e = *(s32 **)(p + 0x34);
@@ -8220,6 +8469,9 @@ void f_ResolveEffectEightByteStreamPayload(u8 *p)
     }
 }
 
+/* Runs GTE RTPS for the point already loaded by its caller, rejects projection errors or
+ * nonpositive/out-of-range depth, and publishes screen XY at scratch 0x1F80008C plus ordering-table depth at
+ * 0x1F800084. Returns zero on success and one when the point cannot be rendered. */
 s32 f_ProjectEffectPointToScreenAndDepth(s16 bias)
 {
     s32 *flag = &D_1F800080;
@@ -8254,6 +8506,9 @@ s32 f_ProjectEffectPointToScreenAndDepth(s16 bias)
 }
 
 void f_SetIdentityMatrix(s32 *m);
+/* Builds a rotation matrix, scales it from three unsigned bytes multiplied by four, composes it with the
+ * active camera rotation and translation, and installs the resulting matrix in the GTE for transient-effect
+ * rendering. */
 void f_SetEffectRenderTransform(void *pos, u8 *scale, s16 *rot)
 {
     s32 v[3];
@@ -8477,6 +8732,8 @@ void func_800328BC(void *arg0, M2C_UNK arg1) {
     f_DrawProjectedSpriteDefinitionStream(arg1, (M2C_FIELD(arg0, u16 *, 0x46) << 0x10) | M2C_FIELD(arg0, u16 *, 0x44));
 }
 
+/* Clears the shared GTE depth-cue interpolation scalar, then draws the supplied effect primitive list with
+ * zero primitive offset. A00 uses it for the base launched-child sprite state. */
 void f_DrawEffectPrimitiveListWithoutDepthCue(void *list)
 {
     *(s32 *)D_1F800090 = 0;
@@ -8509,6 +8766,8 @@ void func_80032918(u8 *a)
     }
 }
 
+/* Loads the shared effect matrix at g_ViewMatrix as the GTE rotation and translation matrix, installs
+ * depth_cue_scale in DQA, and clears DQB. */
 void f_SetEffectProjectionTransform(s32 dqa)
 {
     gte_SetRotMatrix(g_ViewMatrix);
@@ -8517,6 +8776,7 @@ void f_SetEffectProjectionTransform(s32 dqa)
     gte_lddqb0();
 }
 
+/* Scales the resident rand() result into the half-open integer range [minimum, maximum). */
 s32 f_RandomIntegerInRange(s32 arg0, s32 arg1)
 {
   s32 new_var;
@@ -8693,6 +8953,9 @@ void func_800330AC(u8 *a)
     }
 }
 
+/* Allocates the class-six shadow actor linked to the supplied owner. Its callback follows the owner's
+ * position, resolves terrain or attachment height, and derives shadow size and orientation before the
+ * dedicated shadow renderer runs. */
 u8 *f_SpawnLinkedActorShadow(u8 *owner)
 {
     u8 *a;
@@ -8711,6 +8974,9 @@ u8 *f_SpawnLinkedActorShadow(u8 *owner)
     return 0;
 }
 
+/* Allocates a type-six linked sprite-ring actor when owner flag 0x40 is clear, installs its update/render
+ * callbacks, and stores the owner, model-part anchor, local-plane offset, and initial depth bias. The caller
+ * sets owner flag 0x40 after spawning. */
 u8 *f_SpawnLinkedActorSpriteRingEffect(u8 *src, void *owner, s32 v, s32 y)
 {
     u8 *e;
@@ -8948,6 +9214,7 @@ extern void *D_800174B0;
 extern u8 g_Tomba_u8Array[];
 extern u8 *D_1F8001E4;
 extern u8 *D_1F8001D4;
+/* Draws the upper scroll arrow using the pause-menu render context. */
 void f_DrawPauseMenuScrollUpArrow(u8 *a, u8 c)
 {
     struct { u8 b0; u8 b1; s16 h2; } q;
@@ -8964,6 +9231,7 @@ void f_DrawPauseMenuScrollUpArrow(u8 *a, u8 c)
     f_DrawPackedUiQuadFrame(&r, D_800174AC, *(void **)(a + 4), &q);
 }
 
+/* Draws the lower scroll arrow using the pause-menu render context. */
 void f_DrawPauseMenuScrollDownArrow(u8 *a, u8 c)
 {
     struct { u8 b0; u8 b1; s16 h2; } q;
@@ -8982,6 +9250,7 @@ void f_DrawPauseMenuScrollDownArrow(u8 *a, u8 c)
 
 typedef struct { u16 x, y, w, h; } LegR;
 extern LegR D_800A239C_LegRArray[];
+/* Draws the fixed pause-menu control legend and its button icons. */
 void f_DrawPauseMenuControlLegend(u8 *a, s16 *b, s32 c) {
     u8 q[4];
     LegR r;
@@ -9008,6 +9277,7 @@ void f_DrawPauseMenuControlLegend(u8 *a, s16 *b, s32 c) {
 typedef struct { u8 a; u8 b; u16 c; } SprAttr_3AC8;
 typedef struct { s16 x; s16 y; s32 z; } SprPos_3AC8;
 u8 *f_SpawnLinkedActorTrailEffect(u8 *owner, u8 kind);
+/* Maps controller masks 0x1000, 0x2000, 0x4000, and 0x8000 to their menu button sprites. */
 void f_DrawPauseMenuButtonIcon(s32 button, s16 x, s16 y, u8 b)
 {
     SprAttr_3AC8 attr;
@@ -9072,6 +9342,7 @@ static inline void Hints3B94_5(s16 y, s16 c)
     f_DrawSmallMenuText(0xB4, y, 0x14, D_800A3A4C[4], c);
     f_DrawSmallMenuText(0x68, y, 0x14, D_800A3A4C[6], c);
 }
+/* Draws the context-sensitive pause-menu button hints. */
 void f_DrawPauseMenuButtonHints(u8 *a, s32 unused, s16 c)
 {
     s32 y;
@@ -9155,6 +9426,8 @@ extern s32 D_800A3A80;
 extern s32 D_800A3AC0;
 extern s32 D_800A3AC4_s32;
 extern DescItem g_PtrItemDataType_DescItemArray[];
+/* Draws tab help text or the selected item's description. Item descriptions come from item-definition record
+ * +0x08. */
 void f_DrawPauseMenuDescription(u8 *a, s16 b)
 {
     struct { u8 a, b; s16 h; } q;
@@ -9223,6 +9496,7 @@ void f_DrawPauseMenuDescription(u8 *a, s16 b)
     }
 }
 
+/* Draws the marker used beside currently equipped item choices. */
 void f_DrawPauseMenuEquippedMarker(u8 *a, s16 x, s16 y, u8 c)
 {
     struct { u8 b0; u8 b1; s16 h2; } q;
@@ -9245,6 +9519,8 @@ void f_RedrawPants();
 void f_QueueItemMessageMode0(s32 item);
 void f_QueueItemMessageMode3(s32 item);
 void f_ResetTombaControlState(void *arg0);
+/* Commits staged weapon, pants, clothes, back-equipment, and item-use changes when leaving the menu; starts
+ * the corresponding presentation/control state and clears the menu controller state. */
 void f_CommitPauseMenuItemChanges(u8 *a)
 {
     s32 r = 0;
@@ -9317,6 +9593,7 @@ void f_CommitPauseMenuItemChanges(u8 *a)
     g_f[0x16] = 0;
 }
 
+/* Draws the common pause-menu frame shared by all four tabs. */
 s32 f_DrawPauseMenuFrame(s32 arg0) {
     f_DrawPauseMenuDescription(arg0, 0x65);
     func_800336DC(arg0, 0, 0, 0x6C);
@@ -9326,6 +9603,7 @@ s32 f_DrawPauseMenuFrame(s32 arg0) {
     return f_DrawSolidUiRectangle(0, 0, 0x140, 0xF0, /* extra? */ 0x81);
 }
 
+/* Initializes per-tab positions, colors, and controller fields for Items, Event, Status, and Help. */
 void f_InitializePauseMenuTabLayout(u8 *a)
 {
     s32 i;
@@ -9343,6 +9621,7 @@ void f_InitializePauseMenuTabLayout(u8 *a)
     }
 }
 
+/* Destroys the optional Help-tab movement preview actor and clears menu->preview_actor. */
 void f_DestroyPauseMenuPreviewActor(void *arg0) {
     s32 temp_a0;
 
@@ -9353,6 +9632,7 @@ void f_DestroyPauseMenuPreviewActor(void *arg0) {
     }
 }
 
+/* Closes the active tab panel, including any Help preview, and returns control to tab selection. */
 void f_ClosePauseMenuPanel(void *arg0) {
     M2C_FIELD(arg0, s8 *, 1) = 0;
     M2C_FIELD(arg0, s8 *, 2) = 0;
@@ -9367,6 +9647,8 @@ void f_ClosePauseMenuPanel(void *arg0) {
 
 extern u8 g_PauseMenuState[];
 extern void *g_FileTable_voidPtrArray[];
+/* Top-level pause-menu state machine. Initializes runtime lists, switches among Items/Event/Status/Help,
+ * draws the shared frame, and commits staged item changes on exit. */
 s32 f_UpdatePauseMenu(void)
 {
     u16 pad;
@@ -9484,6 +9766,8 @@ extern u8 g_StoredStatus;
 extern u8 g_EquippingWeapon;
 extern u8 g_EquippingPants;
 extern u8 g_EquippingClothes;
+/* Validates and stages equippable items by definition +0x01 slot. query_only reports availability without
+ * mutation; action mode updates staged equipment globals. */
 s32 f_ResolvePauseMenuEquipmentAction(u8 *a, s32 item, s32 mode)
 {
     u8 *t = (u8 *)g_Tomba;
@@ -9566,6 +9850,7 @@ deny:
 }
 
 extern u8 g_EquippingBack;
+/* Handles the dedicated back-equipment item action and its staged equip/unequip state. */
 s32 f_ResolvePauseMenuBackEquipmentAction(s32 unused, s32 item, s32 mode)
 {
     u8 *t = (u8 *)g_Tomba;
@@ -9605,6 +9890,7 @@ extern u8 g_EquippingClothes_u8;
 extern u8 g_EquippingBack_u8;
 extern u8 g_Tomba_clothes_u8;
 extern u8 g_Tomba_back_u8;
+/* Validates and activates the state-dependent consumable family at item IDs 0x66 through 0x6E. */
 s32 f_ResolvePauseMenuConsumableAction(s32 unused, s32 item, s32 mode)
 {
     if (g_TimeStopped_u8 != 0) {
@@ -9768,6 +10054,7 @@ extern FileLoc_1E0 D_800BE1E0_FileLoc_1E0Array[];
 extern void *D_800A3ECC[];
 extern s16 g_CameraYaw;
 extern u8 D_800A3B0C_u8;
+/* Validates or toggles Golden Powder item 0x58 and updates its staged use state. */
 s32 f_TogglePauseMenuGoldenPowder(void *unused, s32 item, s32 mode)
 {
     u8 *g = (u8 *)&g_GameState;
@@ -9793,6 +10080,7 @@ s32 f_TogglePauseMenuGoldenPowder(void *unused, s32 item, s32 mode)
 
 u8 *func_8004DC84(s32 k, s32 mode);
 void f_RemoveItemWithoutMessage(s32 item, s32 count);
+/* Validates current recovery capacity and consumes the selected recovery item when action mode is requested. */
 s32 f_UsePauseMenuRecoveryItem(u8 *a, s32 item, s32 mode)
 {
     switch (item) {
@@ -9827,6 +10115,8 @@ s32 f_UsePauseMenuRecoveryItem(u8 *a, s32 item, s32 mode)
 
 extern u16 g_WarpDestination;
 u8 *func_8004DC84(s32 k, s32 mode);
+/* Handles travel/special items 0x5F, 0x60, 0x98, 0xA6, and 0xA7. Bell items select destination IDs 2058, 515,
+ * and 1539 before starting item-use presentation. */
 s32 f_UsePauseMenuTravelItem(u8 *a, s32 item, s32 mode)
 {
     GameState *g = &g_GameState;
@@ -9875,6 +10165,8 @@ ok:
 s32 f_FindConfiguredItemUseTarget(s32 idx);
 u8 *f_SpawnBackEquipmentProxyActor(void *owner, u8 item, s16 clut);
 void f_AddItemWithoutMessage();
+/* Looks for a configured nearby target, spawns a back-equipment proxy actor in action mode, and attaches the
+ * matched actor saved by the target search. */
 s32 f_TryUseQuestItemOnConfiguredTarget(s32 a0, s32 a1, s32 a2, s32 a3) {
     s32 r;
     u8 *p;
@@ -9913,6 +10205,8 @@ extern u8 g_UsingItem_u8;
 extern u8 D_80111ECC[];
 s32 f_FindConfiguredItemUseTarget(s32 idx);
 u8 *f_SpawnBackEquipmentProxyActor(void *owner, u8 item, s16 clut);
+/* Area-1 quest-item action that searches target rules 8 and 9 and installs overlay callback 0x80111ECC on the
+ * proxy actor. */
 s32 f_TryUseQuestItemOnArea1Target(s32 a0, s32 a1, s32 a2) {
     s32 r;
     u8 *p;
@@ -9951,6 +10245,7 @@ s32 f_TryUseQuestItemOnArea1Target(s32 a0, s32 a1, s32 a2) {
 }
 
 /* Area 6: quest item 0x18 used on its target spawns the back-equipment proxy and gives item 0x61. */
+/* Area-6 quest-item action for target rule 0x18; installs overlay callback 0x8011600C on success. */
 s32 f_TryUseQuestItemOnArea6Target(u8 *a, s32 unused, s32 mode)
 {
     s32 r;
@@ -9973,6 +10268,7 @@ s32 f_TryUseQuestItemOnArea6Target(u8 *a, s32 unused, s32 mode)
 }
 
 /* Area 4: the same with quest item 0x1A. */
+/* Area-4 quest-item action for target rule 0x1A; installs overlay callback 0x801189C4 on success. */
 s32 f_TryUseQuestItemOnArea4Target(u8 *a, s32 unused, s32 mode)
 {
     s32 r;
@@ -9997,6 +10293,8 @@ s32 f_TryUseQuestItemOnArea4Target(u8 *a, s32 unused, s32 mode)
 typedef struct { u8 area; u8 b1; u8 b2; u8 b3; } AreaKey_5640;
 extern AreaKey_5640 D_800A2468[];
 extern u8 *(*D_800A2444[])(void);
+/* Returns nonzero when an active actor matches the requested item-use target rule. On success it stores the
+ * matched actor in scratch pointer 0x1F800080. */
 s32 f_FindConfiguredItemUseTarget(s32 idx)
 {
     u8 *g = (u8 *)&g_GameState;
@@ -10044,6 +10342,8 @@ extern u8 *D_800BF854;
 extern u8 D_80117228[];
 extern u8 D_801126C0[];
 u8 *f_SpawnBackEquipmentProxyActor(void *owner, u8 item, s16 clut);
+/* Routes quest and contextual item use by item ID, current area, event state, and nearby actors. Action mode
+ * can spawn overlay-specific proxy callbacks. */
 s32 f_ResolvePauseMenuContextualItemAction(u8 *a, s32 item, s32 mode)
 {
     s32 r = 0;
@@ -10362,6 +10662,9 @@ static inline u8 *GS(void)
 {
     return (u8 *)&g_GameState;
 }
+/* Central item-action dispatcher. Definition category 0 routes to equipment, category 1 routes to
+ * item-specific handlers, and other categories are non-actionable. query_only is used by rendering to
+ * determine availability. */
 s32 f_ResolvePauseMenuItemAction(u8 *a, s32 item, s32 mode)
 {
     s32 r;
@@ -10478,6 +10781,8 @@ extern PmItem_6240 *g_PauseMenuEquipmentItemsPtr;
 extern PmItem_6240 *g_PauseMenuUsableItemsPtr;
 extern PmItem_6240 *g_PauseMenuAutomaticItemsPtr;
 s32 f_GetPauseMenuEquipmentGroupRange(s32 g, s32 *start);
+/* Builds equipment, usable, and automatic item lists from inventory quantities and 12-byte item definitions;
+ * also builds six available equipment groups. */
 void f_BuildPauseMenuItemLists(u8 *a)
 {
     s32 start;
@@ -10533,6 +10838,7 @@ void f_BuildPauseMenuItemLists(u8 *a)
 }
 
 u8 func_80078770(u8 a, u8 b);
+/* Maps an equipment group and choice index to a menu icon ID, then resolves the corresponding sprite pointer. */
 void f_ResolvePauseMenuEquipmentIcon(s32 mode, u32 sub, s32 *outMode, s32 *outRes)
 {
     s32 m;
@@ -10582,6 +10888,7 @@ extern u8 *g_UiPrimitiveCursor_u8Ptr;
 extern u32 *g_RenderOrderingTables;
 typedef struct { s32 x, y, z; } Vec3i_F08;
 typedef struct { u8 pad[0x1C]; Vec3i_F08 v; } ConvTarget_F08;
+/* Returns the item count and first item ID for one of the six equipment groups. */
 s32 f_GetPauseMenuEquipmentGroupRange(s32 g, s32 *start)
 {
     s32 n;
@@ -10613,6 +10920,7 @@ s32 f_GetPauseMenuEquipmentGroupRange(s32 g, s32 *start)
     return n;
 }
 
+/* Moves the item-grid cursor downward, respecting list length and optional page movement. */
 s32 f_MovePauseMenuItemCursorDown(u8 *m, s32 paged)
 {
     s32 i;
@@ -10643,6 +10951,7 @@ s32 f_MovePauseMenuItemCursorDown(u8 *m, s32 paged)
     return 0;
 }
 
+/* Returns nonzero after paging the item-grid cursor downward; returns zero when no lower page exists. */
 s32 f_PagePauseMenuItemCursorDown(void *p)
 {
     s32 i;
@@ -10655,6 +10964,7 @@ s32 f_PagePauseMenuItemCursorDown(void *p)
     return 1;
 }
 
+/* Moves the item-grid cursor upward, respecting list bounds and optional page movement. */
 s32 f_MovePauseMenuItemCursorUp(u8 *m, s32 paged)
 {
     s32 i;
@@ -10686,6 +10996,7 @@ s32 f_MovePauseMenuItemCursorUp(u8 *m, s32 paged)
     return 0;
 }
 
+/* Returns nonzero after paging the item-grid cursor upward; returns zero at the first page. */
 s32 f_PagePauseMenuItemCursorUp(void *p)
 {
     s32 i;
@@ -10698,6 +11009,7 @@ s32 f_PagePauseMenuItemCursorUp(void *p)
     return 1;
 }
 
+/* Returns the item ID at an item-grid cell, -1 for an invalid cell, or 999 for the Sort pseudo-entry. */
 s32 f_GetPauseMenuItemAtCell(u8 *a, s32 row, s32 col)
 {
     s32 last;
@@ -10747,6 +11059,7 @@ s32 f_GetPauseMenuItemAtCell(u8 *a, s32 row, s32 col)
     } end: return -1;
 }
 
+/* Assigns display ranks to owned items in one definition category. */
 s32 f_AssignPauseMenuItemSortRanksByCategory(u8 *a, s32 cat)
 {
     s32 i, j, n;
@@ -10771,12 +11084,14 @@ s32 f_AssignPauseMenuItemSortRanksByCategory(u8 *a, s32 cat)
     }
 }
 
+/* Applies category ordering for item-definition categories 0, 1, and 2. */
 s32 f_AssignPauseMenuItemSortRanksByType(s32 arg0) {
     f_AssignPauseMenuItemSortRanksByCategory(arg0, 0);
     f_AssignPauseMenuItemSortRanksByCategory(arg0, 1);
     return f_AssignPauseMenuItemSortRanksByCategory(arg0, 2);
 }
 
+/* Copies an item name into a sort buffer, replacing in-game line breaks with spaces. */
 void f_CopyItemNameForSorting(u8 *arg0, u8 *arg1) {
     s32 temp_v0;
     s32 var_v1;
@@ -10814,6 +11129,7 @@ typedef struct {
 } Inv_6BAC;
 extern Inv_6BAC g_GameState_Inv_2;
 extern ItemDef_6BAC g_PtrItemDataType_ItemDefArray[];
+/* Sorts owned item names and writes display ranks while keeping equipment and non-equipment groups separate. */
 void f_AssignPauseMenuItemSortRanksByName(void)
 {
     s32 i;
@@ -10854,6 +11170,7 @@ void f_AssignPauseMenuItemSortRanksByName(void)
     }
 }
 
+/* Returns nonzero when the equipment group is unavailable in the current interior/restriction state. */
 s32 f_IsPauseMenuEquipmentGroupBlocked(s32 arg0) {
     if ((g_TimeStopped != 0) && ((arg0 == 0) || (arg0 == 5))) {
         return 1;
@@ -10868,6 +11185,7 @@ extern u8 g_Tomba_weapon;
 extern u16 g_JumpButton_u16;
 extern u8 **g_WarpSpawnTables[];
 void f_UpdateAP(u8 *src, s32 n, s32 kind);
+/* Returns nonzero when a specific equipment choice is blocked by the current interior restriction table. */
 s32 f_IsPauseMenuEquipmentChoiceBlocked(s32 i)
 {
     if (g_TimeStopped != 0) {
@@ -10899,6 +11217,8 @@ static inline void Snd(s32 n, s32 v)
 {
     f_PlaySoundEffect(n, v, 0);
 }
+/* Items-tab controller: handles category/equipment navigation, sorting, action dispatch, staged equipment,
+ * sounds, and panel transitions. */
 void f_UpdatePauseMenuItemsTab(u8 *a)
 {
     EqL *tbl = &D_800D1E68_EqL;
@@ -11214,6 +11534,7 @@ extern Gs_76EC g_GameState_Gs_2;
 extern char D_80010680[];
 void f_DrawSmallMenuText(s16 x, s32 y, s16 c, s32 d, s32 e);
 u8 f_FormatIntegerText(s32 v, char *out);
+/* Draws one item-list entry from the runtime item definition and inventory quantity. */
 void f_DrawPauseMenuItemEntry(u8 *a, s16 item, s16 mode, s16 y, s32 c, s32 e)
 {
     s16 x;
@@ -11274,6 +11595,7 @@ extern void *D_800174C8;
 extern GrpE D_800A2698[];
 extern GrpL D_800D1E68;
 extern s32 g_PtrAreaData[];
+/* Draws the available equipment-group column in the Items tab. */
 void f_DrawPauseMenuEquipmentGroups(u8 *a, s32 b)
 {
     u8 q[4];
@@ -11335,6 +11657,7 @@ extern void *D_800174C8_voidPtrArray[];
 extern ChcE D_800A2698_ChcEArray[];
 extern ChcL D_800D1E68_ChcL;
 extern s32 g_PtrSectionData_s32Array[];
+/* Draws choices for the selected equipment group and marks the staged/current selection. */
 void f_DrawPauseMenuEquipmentChoices(u8 *a, s32 b)
 {
     struct { u8 a, b; s16 h; } q;
@@ -11413,6 +11736,8 @@ void f_DrawPackedUiQuadFrame();
 #define IT_UP ((void (*)())f_DrawPauseMenuScrollUpArrow)
 #define IT_DOWN ((void (*)())f_DrawPauseMenuScrollDownArrow)
 #define IT_SEP ((void (*)())func_80037894)
+/* Draws the Items tab, including its three inventory categories, equipment selectors, quantities,
+ * availability colors, and Sort row. */
 void f_DrawPauseMenuItemsTab(u8 *a)
 {
     struct { u8 a, b; s16 h; } q;
@@ -11563,6 +11888,8 @@ extern u8 *g_PauseMenuRightEventsPtr;
 extern u8 g_PauseMenuLeftEvents[];
 extern u8 g_PauseMenuRightEvents[];
 extern Gs_84EC g_GameState_Gs;
+/* Builds left and right event-log lists by scanning event IDs 1 through 0x8A. Each three-byte entry stores
+ * display order, event ID, and current event state. */
 void f_BuildPauseMenuEventLists(u8 *a)
 {
     s32 i;
@@ -11603,6 +11930,7 @@ void f_BuildPauseMenuEventLists(u8 *a)
     a[0x21] = m + 1;
 }
 
+/* Moves the Event-tab cursor down within the visible event range. */
 s32 f_MovePauseMenuEventCursorDown(u8 *p)
 {
     if (p[0x1F] < p[0x21] - 1) {
@@ -11618,6 +11946,7 @@ s32 f_MovePauseMenuEventCursorDown(u8 *p)
 extern u8 D_1F800231;
 extern s32 g_SceneState_s32Array[];
 extern s16 D_1F800180;
+/* Returns nonzero after paging the Event-tab cursor down; returns zero when no lower page exists. */
 s32 f_PagePauseMenuEventCursorDown(u8 *p)
 {
     s32 i;
@@ -11633,6 +11962,7 @@ s32 f_PagePauseMenuEventCursorDown(u8 *p)
     return 1;
 }
 
+/* Moves the Event-tab cursor up within list bounds. */
 s32 f_MovePauseMenuEventCursorUp(u8 *a)
 {
     if (a[0x1F] != 0) {
@@ -11645,6 +11975,7 @@ s32 f_MovePauseMenuEventCursorUp(u8 *a)
     return 0;
 }
 
+/* Returns nonzero after paging the Event-tab cursor upward; returns zero at the first page. */
 s32 f_PagePauseMenuEventCursorUp(u8 *p)
 {
     s32 i;
@@ -11662,6 +11993,7 @@ s32 f_PagePauseMenuEventCursorUp(u8 *p)
 }
 
 extern u16 g_ButtonsHeld;
+/* Event-tab controller for column selection, scrolling, paging, and returning to tab selection. */
 void f_UpdatePauseMenuEventsTab(u8 *a)
 {
     s16 h;
@@ -11771,6 +12103,7 @@ void f_DrawPackedUiQuadFrame();
 #define EV_DOWN ((void (*)())f_DrawPauseMenuScrollDownArrow)
 #define EV_SMALL ((void (*)())f_DrawSmallMenuText)
 #define EV_FORMAT ((s32 (*)())f_FormatIntegerText)
+/* Draws the two-column event log using event-definition names and the current three-state event values. */
 void f_DrawPauseMenuEventsTab(u8 *a)
 {
     StCol col;
@@ -11926,6 +12259,7 @@ void f_DrawPauseMenuEventsTab(u8 *a)
     f_DrawPauseMenuControlLegend(a, D_800A2740, layer + 7);
 }
 
+/* Maps Pig Bag status values 0x17 through 0x1B, including the high-bit state, to status icon IDs. */
 s32 f_GetPigBagStatusIcon(s32 id)
 {
     s16 alt;
@@ -11955,6 +12289,7 @@ s32 f_GetPigBagStatusIcon(s32 id)
 
 extern s16 *D_800A27AC[];
 void f_DrawUiSpriteResource(void *res, s16 x, s16 y, u8 c, s16 idx);
+/* Draws the Pig Bag and its current status icon in the Status tab. */
 void f_DrawPauseMenuPigBagStatus(u8 *a)
 {
     s16 *p;
@@ -12004,6 +12339,7 @@ void f_DrawTallMenuText(s16 x, s32 y, s16 c, s32 d, s32 e);
 #define ST_TALL ((void (*)())f_DrawTallMenuText)
 #define ST_ENTRY ((void (*)())f_DrawPauseMenuItemEntry)
 #define ST_FORMAT ((s32 (*)())f_FormatIntegerText)
+/* Draws AP, area/section, condition flags, equipped items, Pig Bag state, and event completion totals. */
 void f_DrawPauseMenuStatusTab(u8 *a)
 {
     StCol col;
@@ -12155,6 +12491,7 @@ extern u8 D_800E806E;
 extern u8 g_ConversationProgress;
 typedef struct { s16 x, y, z; u8 flags; u8 pad; } SpawnPoint_8824;
 extern SpawnPoint_8824 *g_WarpSpawnTables_SpawnPointPtrArray[];
+/* Counts set bits in the unlocked-hints mask for entries present in the null-terminated hint string table. */
 void f_CountUnlockedPauseMenuHints(u8 *p)
 {
     s32 i = 0;
@@ -12167,6 +12504,7 @@ void f_CountUnlockedPauseMenuHints(u8 *p)
     }
 }
 
+/* Maps a visible Help-tab row to its underlying unlocked hint-table index. */
 s32 f_GetUnlockedPauseMenuHintIndex(s32 n)
 {
     s32 i = 0;
@@ -12184,6 +12522,7 @@ s32 f_GetUnlockedPauseMenuHintIndex(s32 n)
     return 0;
 }
 
+/* Moves the Help-tab hint cursor downward. */
 s32 f_MovePauseMenuHintCursorDown(u8 *p)
 {
     if (p[0x1F] < p[0x23] - 1) {
@@ -12196,6 +12535,7 @@ s32 f_MovePauseMenuHintCursorDown(u8 *p)
     return 0;
 }
 
+/* Moves the Help-tab hint cursor upward. */
 s32 f_MovePauseMenuHintCursorUp(u8 *a)
 {
     if (a[0x1F] != 0) {
@@ -12208,6 +12548,8 @@ s32 f_MovePauseMenuHintCursorUp(u8 *a)
     return 0;
 }
 
+/* Help-tab controller. Navigates unlocked hints and creates, updates, or destroys the selected
+ * movement-preview actor. */
 void f_UpdatePauseMenuHelpTab(u8 *a)
 {
     s32 act;
@@ -12269,6 +12611,7 @@ void f_UpdatePauseMenuHelpTab(u8 *a)
 typedef struct { u8 a; u8 pad; u16 x; u16 w; s16 res; } HelpE;
 extern HelpE D_800A280C[];
 extern s16 D_800A283C[];
+/* Draws up to five unlocked movement hints and the selected hint's preview area. */
 void f_DrawPauseMenuHelpTab(u8 *a)
 {
     u8 q[4];
@@ -12434,6 +12777,8 @@ extern s16 D_800BF82A;
 extern u8 g_MusicVolume;
 typedef struct { s16 seq; s16 id; s16 mode; s16 on; } SeqSlot_368;
 extern SeqSlot_368 g_SequencedMusicSlots[];
+/* Computes a glyph's centered horizontal target from the popup glyph count and the glyph's sequence index.
+ * Characters are spaced 12 pixels apart, with the even-count half-step represented by a six-pixel offset. */
 s32 f_ComputeEventPopupGlyphCenteredX(u8 *a, u8 *b)
 {
     s32 v = a[8] >> 1;
@@ -12455,6 +12800,8 @@ s32 f_ComputeEventPopupGlyphCenteredX(u8 *a, u8 *b)
     return -((v - (s32)b) * 12) + 6;
 }
 
+/* Initializes and advances one event-popup glyph along its 24-frame entrance arc toward the centered X
+ * target. The first glyph advances the parent animation after all entrance state has settled. */
 void f_UpdateEventPopupGlyphEntrance(u8 *a, u8 *b)
 {
     switch (b[0x3E]) {
@@ -12484,6 +12831,8 @@ void f_UpdateEventPopupGlyphEntrance(u8 *a, u8 *b)
     }
 }
 
+/* Places one event-popup glyph at its centered X target and advances a randomized cosine phase to produce the
+ * three-pixel idle vertical bob. */
 void f_UpdateEventPopupGlyphIdleBob(void *a, u8 *s)
 {
     switch (s[0x3E]) {
@@ -12498,6 +12847,9 @@ void f_UpdateEventPopupGlyphIdleBob(void *a, u8 *s)
     }
 }
 
+/* Advances one glyph through the short scatter/fall exit used by completed-event and AP-reward notifications,
+ * including horizontal convergence, gravity, and rotation. The first glyph advances the parent to cleanup
+ * after leaving the screen. */
 void f_UpdateEventPopupGlyphScatterExit(u8 *a, u8 *b)
 {
     switch (b[0x3E]) {
@@ -12529,6 +12881,8 @@ void f_UpdateEventPopupGlyphScatterExit(u8 *a, u8 *b)
     }
 }
 
+/* Advances one glyph through the multi-stage bouncing exit used by the event-started notification. Horizontal
+ * drift is derived from the glyph's centered position; successive vertical impulses decrease before cleanup. */
 void f_UpdateEventPopupGlyphBounceExit(u8 *a, u8 *b)
 {
     switch (b[0x3E]) {
@@ -12575,6 +12929,8 @@ void f_UpdateEventPopupGlyphBounceExit(u8 *a, u8 *b)
 }
 
 typedef struct ActorY36 { u8 pad0[0x36]; s16 y; } ActorY36;
+/* Runs notification kind zero: entrance glyph arcs, a 60-frame centered idle phase, and the multi-bounce
+ * glyph exit before parent cleanup. */
 void f_UpdateEventStartedPopupAnimation(u8 *a)
 {
     s32 i;
@@ -12617,6 +12973,8 @@ void f_UpdateEventStartedPopupAnimation(u8 *a)
     }
 }
 
+/* Runs notification kind one: entrance glyph arcs for the completed event's name, a 40-frame idle phase, then
+ * spawns notification kind two for the literal Clear banner and scatters the event-name glyphs away. */
 void f_UpdateEventCompletedNamePopupAnimation(u8 *a)
 {
     s32 i;
@@ -12664,6 +13022,8 @@ void f_UpdateEventCompletedNamePopupAnimation(u8 *a)
     }
 }
 
+/* Runs notification kind two for the literal Clear text: a 40-frame idle bob followed by the scatter/fall
+ * glyph exit. */
 void f_UpdateEventClearPopupAnimation(u8 *a)
 {
     s32 i;
@@ -12705,6 +13065,9 @@ extern char D_80014A6C[];
 #define PART_ed31(i) (((Parts_AD48 *)a)->parts[i])
 #define U(p, o) (*(u16 *)((u8 *)(p) + (o)))
 #define H_f12c(p, o) (*(s16 *)((u8 *)(p) + (o)))
+/* Lifecycle callback stored by f_SpawnEventNotificationPopup. It resolves the event-name or literal Clear
+ * text, allocates and initializes one 0x40-byte glyph state per character, positions the popup, dispatches
+ * notification kinds zero through two, draws the glyphs, and releases actor/count state during cleanup. */
 void f_UpdateEventNotificationPopupActor(u8 *a)
 {
     s32 i;
@@ -12793,6 +13156,9 @@ void f_UpdateEventNotificationPopupActor(u8 *a)
 
 #define W_d230(o) (*(u16 *)(p + (o)))
 #define F(o) (*(u16 *)(f + (o)))
+/* Copies four UV coordinates from a sprite-part frame descriptor into a textured-quad packet. Orientations
+ * zero through three select the native, horizontally reversed, vertically reversed, or doubly reversed corner
+ * order. */
 void f_ApplyActorSpriteUvOrientation(u8 *p, u8 *f, s32 mode)
 {
     switch (mode) {
@@ -12844,6 +13210,8 @@ void f_ApplyActorSpriteUvOrientation(u8 *p, u8 *f, s32 mode)
 }
 
 typedef struct { s16 vx, vy, vz, pad; } SVec_B220;
+/* Builds four local sprite-part vertices from the frame descriptor's signed origin offsets and unsigned
+ * width/height, then converts screen-local units to the actor renderer's five-times world scale. */
 void f_BuildActorSpriteQuadVertices(SVec_B220 *v, s32 xy, u8 *d)
 {
     s32 w;
@@ -12895,6 +13263,9 @@ static inline s32 PQ4_project(u8 *prim, u8 *v)
     gte_stotz(&otz);
     return otz;
 }
+/* Projects four SVECTOR vertices, rejects GTE errors and fully off-screen geometry, applies depth_bias,
+ * copies the ten-word primitive template into the frame packet buffer, and prepends it to the selected
+ * ordering-table bucket. */
 void f_ProjectAndQueueFourVertexPrimitive(u8 *prim, u8 *v, s32 bias)
 {
     s32 z;
@@ -12940,6 +13311,9 @@ void f_ProjectAndQueueFourVertexPrimitive(u8 *prim, u8 *v, s32 bias)
 
 extern u8 D_1F800247;
 void f_DrawActorModelByRenderMode(u8 *a);
+/* Updates Tomba's model tint/lighting bytes from transient appearance and effect state, refreshes
+ * equipped-weapon presentation, conditionally substitutes the alternate model-light byte, and draws Tomba
+ * through the common actor model renderer. */
 void f_UpdateAndDrawTombaModel(void) {
     u8 *a = g_Tomba_u8Array;
 
@@ -13139,6 +13513,9 @@ extern s8 g_ActorListAPreviousCount[];
 extern s8 g_ActorListA[];
 extern s8 g_ActorListAPrevious[];
 extern u8 D_800F2410;
+/* Consumes the visibility-built render queue shared by presentation classes 2 and 9. It dispatches each
+ * visible actor through model, sprite-part, area-specialized, callback, and optional marker/effect draw
+ * paths. */
 void f_DrawClass2And9ActorRenderQueue(void)
 {
     s32 n;
@@ -13208,6 +13585,8 @@ extern s8 g_ActorListBPreviousCount[];
 extern s8 g_ActorListB[];
 extern s8 g_ActorListBPrevious[];
 extern u8 D_800F26C8;
+/* Consumes the bounded visibility render queue for presentation class 4 and dispatches each visible actor
+ * through resident or current-area draw variants selected by render kind +0x0B. */
 void f_DrawClass4ActorRenderQueue(void)
 {
     s32 n;
@@ -13284,6 +13663,8 @@ void f_DrawClass4ActorRenderQueue(void)
 extern s8 D_1F80028C[];
 extern s8 g_ActorListCPreviousCount[];
 extern s8 g_ActorListCPrevious[];
+/* Consumes the bounded visibility render queue for presentation class 5 and dispatches model, sprite-part, or
+ * class-specific actor rendering according to render kind +0x0B. */
 void f_DrawClass5ActorRenderQueue(void)
 {
     s32 n;
@@ -13334,6 +13715,8 @@ void f_DrawClass5ActorRenderQueue(void)
     }
 }
 
+/* Walks the live presentation-actor list rooted at 0x800F2624 and dispatches model, transformed model-part,
+ * sprite-part, text/event, area-specialized, and callback render kinds. */
 void f_DrawPresentationActorList(void)
 {
     u8 *a;
@@ -13424,6 +13807,8 @@ void f_DrawPresentationActorList(void)
 
 extern s32 g_ScratchMatrix2[];
 extern s32 D_1F800054[];
+/* Builds an actor-to-view transform using translation and Z rotation +0x5A, then draws the actor's
+ * sprite-part descriptors. Bit zero at +0x47 selects UV orientation. */
 void f_DrawActorSpritePartsWithZRotation(u8 *a) {
     s32 flip;
 
@@ -13450,6 +13835,8 @@ void f_DrawActorSpritePartsWithZRotation(u8 *a) {
 }
 
 void f_SetScaleMatrix(void *arg0, s16 arg1, s16 arg2, s16 arg3);
+/* Builds an actor-to-view transform using per-axis scale +0x7A/+0x7C/+0x7E, translation, and Z rotation
+ * +0x5A, then draws the actor's sprite parts. */
 void f_DrawActorSpritePartsWithScaleAndZRotation(u8 *a) {
     s32 flip;
 
@@ -13475,6 +13862,8 @@ void f_DrawActorSpritePartsWithScaleAndZRotation(u8 *a) {
     }
 }
 
+/* Builds an actor-to-view transform using the three-axis rotation vector at +0x54 and actor translation, then
+ * draws the actor's sprite parts. */
 void f_DrawActorSpritePartsWithEulerRotation(u8 *a) {
     s32 flip;
 
@@ -13501,6 +13890,8 @@ void f_DrawActorSpritePartsWithEulerRotation(u8 *a) {
 }
 
 extern s32 D_1F800034[];
+/* Composes the actor matrix at +0x98 with the view transform, applies actor translation, and draws the
+ * actor's sprite parts. */
 void f_DrawActorSpritePartsWithTransformMatrix(u8 *a) {
     s32 flip;
 
@@ -13525,6 +13916,9 @@ void f_DrawActorSpritePartsWithTransformMatrix(u8 *a) {
 }
 
 extern u32 *g_UiPrimitiveCursor_u32Ptr;
+/* Walks the actor's active sprite-part descriptor sequence, builds and GTE-projects each textured quad, culls
+ * invalid or off-screen parts, selects the packet opcode from render mode +0x0D, and links accepted packets
+ * by depth. */
 void f_DrawActorSpriteParts(u8 *a, s32 mode)
 {
     SVec_B220 v[4];
@@ -13642,6 +14036,9 @@ void f_DrawActorSpriteParts(u8 *a, s32 mode)
     } while (--n != 0);
 }
 
+/* Builds an actor's model-part primitives, then post-processes the new packet range according to actor render
+ * mode +0x0D: normal, semitransparent on/off, texture-page override, tint, or packed color plus
+ * semitransparency. */
 void f_DrawActorModelByRenderMode(u8 *a)
 {
     void *old;
@@ -13683,6 +14080,9 @@ void f_DrawActorModelByRenderMode(u8 *a)
 }
 
 void f_DrawModelPrimitiveStreamForCurrentArea(u32 *a, void *b, s32 c);
+/* Walks the actor's active model parts, composes each part matrix with the current view transform, and emits
+ * its model primitive stream. Model render mode four selects a per-part resource offset; special_part_mode is
+ * forwarded to the primitive builder. */
 void f_BuildActorModelPartPrimitives(u8 *a, s32 b)
 {
     s32 i;
@@ -13726,6 +14126,8 @@ void f_BuildActorModelPartPrimitives(u8 *a, s32 b)
     }
 }
 
+/* Dispatches the resident environment-render batch at 0x800F2418 to the current area's overlay
+ * implementation. The overlay callbacks render area-specific model and environment primitive groups. */
 void f_DrawCurrentAreaEnvironment(void *a)
 {
     switch (g_GameState.area) {
@@ -13795,6 +14197,9 @@ void f_DrawCurrentAreaEnvironment(void *a)
 extern u8 D_8009D46C[];
 void f_SetScaleMatrix(void *arg0, s16 arg1, s16 arg2, s16 arg3);
 void f_SetIdentityMatrix(s32 *m);
+/* Builds a scale/rotation/translation matrix from one active 0x40-byte template-effect slot, projects its
+ * selected three-vertex template, copies the slot's color and texture fields into a POLY_GT3 packet, and
+ * inserts the packet into the depth ordering table. */
 void f_DrawTemplateEffectSlot(u8 *a)
 {
     s32 *otz = (s32 *)0x1F800020; u8 *prim = (u8 *)0x1F800000;
@@ -13936,6 +14341,8 @@ void f_DrawTemplateEffectSlot(u8 *a)
         TINT_DN(o2, a[c]) \
         TINT_DN(o3, a[c]) \
     }
+/* Walks PSX polygon packets between primitive_start and primitive_end and applies actor RGB bytes
+ * +0x18..+0x1A to every supported flat or Gouraud vertex color with saturation. */
 void f_ApplyActorTintToPrimitiveRange(u8 *a, u8 *p0, u8 *end)
 {
     u32 t;
@@ -13986,6 +14393,9 @@ void f_ApplyActorTintToPrimitiveRange(u8 *a, u8 *p0, u8 *end)
     __asm__ volatile("" : : "r"(t));
 }
 
+/* Dispatches the shared tilemap-layer state at 0x800ED018 to the current area's overlay renderer.
+ * Implementations emit a camera-wrapped grid of 16x16 textured tiles; most interior subareas suppress this
+ * layer. */
 void f_DrawCurrentAreaTilemapLayer(void)
 {
     if (g_GameState.area == 0x15) {
@@ -14035,6 +14445,8 @@ typedef struct { PTag_E030 tag; u8 r0, g0, b0, code; s16 x0, y0; u8 u0, v0; u16 
 #define getTPage_(tp, abr, x, y) ((((tp) & 0x3) << 7) | (((abr) & 0x3) << 5) | (((y) & 0x100) >> 4) | (((x) & 0x3ff) >> 6) | (((y) & 0x200) << 2))
 extern s32 D_800A3B10;
 extern s32 D_800A3B14;
+/* While strip-collapse mode is active, redraws the framebuffer as five semitransparent 64-by-256 sprites
+ * whose screen offsets are driven by the transition angle, displacement, and fade scratch state. */
 void f_DrawAreaTransitionWarpedFrameStrips(void)
 {
     u8 *p;
@@ -14095,6 +14507,8 @@ typedef struct { u8 pad[0x2E]; u16 x; u16 pad30; u16 y; u16 pad34; u16 z; } W_E2
 #define getaddr_E264(p) (u32)(((PTag_E264 *)(p))->addr)
 #define addPrim_E264(ot, p) setaddr_E264(p, getaddr_E264(ot)), setaddr_E264(ot, p)
 #define getTPage_E264(tp, abr, x, y) ((((tp) & 0x3) << 7) | (((abr) & 0x3) << 5) | (((y) & 0x100) >> 4) | (((x) & 0x3ff) >> 6) | (((y) & 0x200) << 2))
+/* Redraws the framebuffer as five 64-by-256 sprite tiles, selects the texture page for the active display
+ * buffer, and projects Tomba's world position into the transition scratch center. */
 void f_DrawAreaTransitionFramebufferTiles(void) {
     u8 *p;
     u8 *q;
@@ -14168,6 +14582,8 @@ static inline void RotateTransitionTileCorner(s32 *px, s32 *py, s32 ang)
     *px = nx + cx;
     *py = ny + cy;
 }
+/* Rotates one framebuffer tile rectangle around the projected transition center, emits a semitransparent
+ * textured four-point polygon, and links it into the front ordering-table bucket. */
 void f_DrawRotatedAreaTransitionFramebufferTile(RT_Rect *r, s32 ang)
 {
     u8 *p = g_UiPrimitiveCursor_u8Ptr;
@@ -14220,6 +14636,8 @@ void f_DrawRotatedAreaTransitionFramebufferTile(RT_Rect *r, s32 ang)
 }
 
 extern s32 D_800A3B18;
+/* Projects Tomba to screen space, advances the shared transition angle, and redraws the framebuffer as five
+ * slightly rotated textured tiles around that moving center. */
 void f_DrawAreaTransitionRotatingFramebufferTiles(void)
 {
     SVec_E264 v;
@@ -14269,6 +14687,8 @@ void f_DrawAreaTransitionRotatingFramebufferTiles(void)
 }
 
 extern u16 D_1F800198;
+/* Emits 255 three-point gradient scanlines into the final ordering-table bucket. Each line receives a
+ * frame-dependent horizontal offset while the shared intensity converges toward 0x40. */
 void f_DrawAreaTransitionGradientScanlines(void)
 {
     u8 *p = g_UiPrimitiveCursor_u8Ptr;
@@ -14328,6 +14748,8 @@ typedef struct { PTag_EBE0 tag; u8 r0, g0, b0, code; s16 x0, y0; u8 u0, v0; u16 
 #define setaddr_EBE0(p, _addr) (((PTag_EBE0 *)(p))->addr = (u32)(_addr))
 #define getaddr_EBE0(p) (u32)(((PTag_EBE0 *)(p))->addr)
 #define addPrim_EBE0(ot, p) setaddr_EBE0(p, getaddr_EBE0(ot)), setaddr_EBE0(ot, p)
+/* Advances the timed strip-collapse transition, updates its fade and displacement state, redraws two banks of
+ * framebuffer strips, and returns nonzero once the 420-frame phase has completed. */
 s32 f_UpdateAndDrawAreaTransitionStripCollapse(void)
 {
     u8 *p;
@@ -14423,6 +14845,8 @@ s32 f_UpdateAndDrawAreaTransitionStripCollapse(void)
     return ret;
 }
 
+/* Walks the active world-actor linked list rooted at g_ActiveWorldActors. Dispatches each visible actor
+ * through its render class or callback, then runs the actor's post-draw helper where required. */
 void f_DrawActiveWorldActors(void)
 {
     u8 *a = g_ActiveWorldActors_u8Ptr;
@@ -14454,6 +14878,8 @@ void f_DrawActiveWorldActors(void)
     }
 }
 
+/* Draws an actor's active model parts using the shared scratch transform. Render mode zero draws directly;
+ * render mode two additionally applies the actor tint to the newly emitted primitive range. */
 void f_DrawActorModelWithSharedTransform(u8 *a)
 {
     s32 flag = a[0xB] == 0xF;
@@ -14472,6 +14898,8 @@ void f_DrawActorModelWithSharedTransform(u8 *a)
 }
 
 extern u8 D_800EC188;
+/* Walks all 40 records in the 0x800EC188 template-effect pool and draws each slot whose active byte at offset
+ * zero is nonzero. */
 void f_DrawActiveTemplateEffectSlots(void) {
     s32 var_s1;
     u8 *var_s0;
@@ -14488,6 +14916,8 @@ void f_DrawActiveTemplateEffectSlots(void) {
 }
 
 void f_DrawModelPrimitiveStreamForCurrentArea(u32 *a, void *b, s32 c);
+/* Loads the shared scratch matrix once, walks the actor's active model parts, and emits each part's model
+ * primitive stream using the current frame ordering table. */
 void f_DrawActorModelPartsWithSharedTransform(u8 *a, s32 b)
 {
     s32 i;
@@ -14505,6 +14935,8 @@ void f_DrawActorModelPartsWithSharedTransform(u8 *a, s32 b)
     }
 }
 
+/* Walks the actor's active model parts, loads each part's own matrix, and emits the corresponding model
+ * primitive stream through the active area renderer. */
 void f_DrawActorModelPartsWithPartTransforms(u8 *a, s32 b)
 {
     s32 i;
@@ -14571,6 +15003,8 @@ u8 func_8003F31C(u8 a, u8 b)
     return r;
 }
 
+/* Walks generated polygon packets and replaces the texture-page halfword of supported textured primitives
+ * with actor +0x5C. */
 void f_ApplyActorTexturePageToPrimitiveRange(u8 *a, u8 *p, u8 *end)
 {
     while (p < end) {
@@ -14604,6 +15038,8 @@ void f_ApplyActorTexturePageToPrimitiveRange(u8 *a, u8 *p, u8 *end)
     }
 }
 
+/* Walks generated polygon packets and sets GPU command bit 0x02 on supported textured primitive opcodes. The
+ * actor parameter is retained for the shared post-processing interface. */
 void f_EnableSemitransparencyInPrimitiveRange(s32 unused, u8 *start, u8 *end)
 {
     u8 *p = start;
@@ -14642,6 +15078,8 @@ void f_EnableSemitransparencyInPrimitiveRange(s32 unused, u8 *start, u8 *end)
     }
 }
 
+/* Walks generated polygon packets and clears GPU command bit 0x02 on supported textured primitive opcodes.
+ * The actor parameter is retained for the shared post-processing interface. */
 void f_DisableSemitransparencyInPrimitiveRange(s32 unused, u8 *start, u8 *end)
 {
     u8 *p = start;
@@ -14681,6 +15119,8 @@ void f_DisableSemitransparencyInPrimitiveRange(s32 unused, u8 *start, u8 *end)
 }
 
 typedef struct { u32 tag; u32 c0; u32 xy0; u32 uv0; u32 c1; u32 xy1; u32 uv1; u32 c2; u32 xy2; u32 uv2; u32 c3; } PrimCol_F594;
+/* Walks generated textured polygon packets, copies actor packed RGB at +0x18 to each supported vertex color,
+ * and enables GPU command bit 0x02. */
 void f_ApplyActorColorAndSemitransparencyToPrimitiveRange(u8 *a, u8 *start, u8 *end)
 {
     u32 c = *(u32 *)(a + 0x18);
@@ -14735,6 +15175,8 @@ void f_ApplyActorColorAndSemitransparencyToPrimitiveRange(u8 *a, u8 *start, u8 *
 }
 
 extern u8 D_1F800234_u8;
+/* Dispatches a model primitive stream to the current area's overlay geometry renderer. During area loading or
+ * when special_part_mode bit zero is set, it uses the resident fallback renderer instead. */
 void f_DrawModelPrimitiveStreamForCurrentArea(u32 *a, void *b, s32 c)
 {
     if (D_1F800234_u8 == 0 && !(c & 1)) {
@@ -14899,6 +15341,7 @@ void func_8003FAE8(s16 z, s16 stp)
     g_UiPrimitiveCursor_u32Ptr_2 = (u32 *)p;
 }
 
+/* Initializes the gradient-scanline transition intensity scratch value to 0xFF. */
 void f_InitializeAreaTransitionGradientScanlines(void) {
     *((s32 *)D_1F80008C) = 0xFF;
 }
@@ -14907,6 +15350,7 @@ extern s8 D_1F80008C[];
 extern s8 D_1F800090[];
 extern s8 D_1F800098[];
 extern s8 D_800A3B0C;
+/* Clears the strip-collapse timer, fade, and phase scratch values and enables warped-frame mode two. */
 void f_InitializeAreaTransitionStripCollapse(void) {
     *((s32 *)D_1F80008C) = 0;
     *((s32 *)D_1F800090) = 0;
@@ -15058,6 +15502,9 @@ void func_8003FED8(void *arg0) {
 
 void f_HandleOverworldItemPickup();
 void f_HandleSecondaryItemPickup(u8 *a);
+/* Runs the chest-opening child animation. It allocates the configured ground pickup, selects the primary or
+ * secondary pickup handler, copies selector and persistence metadata from the chest, and advances the chest
+ * once the lid animation finishes. */
 void f_UpdatePersistentChestOpeningAndSpawnDrop(u8 *a)
 {
     u8 *n;
@@ -15217,6 +15664,9 @@ s32 func_80040410(u8 *a, u8 k)
 extern u8 g_RedKeyItem_u8;
 void func_8003FE00();
 s32 f_TestAndQueueActorForRender();
+/* Persistent chest lifecycle callback stored by the placement-table spawner. It initializes chest
+ * presentation, handles opening and drop creation, commits persistence through the spawned reward path, and
+ * retires the actor during cleanup.\n\nEvent ownership atlas: starts 0x38 A Red Treasure Chest. */
 void f_HandlePersistentChestActor(u8 *a)
 {
     u8 *c;
@@ -15403,6 +15853,7 @@ void f_HandlePersistentChestActor(u8 *a)
     }
 }
 
+/* Reads the event definition's packed AP tier and returns the corresponding start or completion AP amount. */
 s32 f_GetEventAPReward(s32 event, s32 low)
 {
     s32 v = g_EventDefinitions_EventRewardArray[event].ap;
@@ -15418,6 +15869,8 @@ s32 f_GetEventAPReward(s32 event, s32 low)
 void f_UpdateEventNotificationPopupActor(u8 *a);
 u8 *f_SpawnEventAPAmountPopup(void *owner, s32 ev, s32 kind);
 extern u8 g_CameraState_u8Array_2[];
+/* Allocates the event notification banner actor, stores its event ID and notification kind, increments the
+ * active-popup count, and spawns its AP-amount child when applicable. */
 u8 *f_SpawnEventNotificationPopup(s32 x, s32 kind)
 {
     u8 *a = (u8 *)f_AllocateActorRecordByType(4, 3, 1);
@@ -15441,6 +15894,9 @@ extern AudioBanks_05C D_8001005C;
 extern u8 *g_BackgroundAudioDiscBaseSector_u8Ptr;
 extern u16 g_Tomba_xInt;
 extern u16 g_Tomba_zInt;
+/* Starts an inactive event while Tomba is alive, awards start AP, updates the started-event count, and
+ * appends a start notification to the event FIFO. Returns -1 when dead, 1 when started, or 0 when already
+ * active. */
 s32 f_StartEvent(s32 ev)
 {
     u8 *g;
@@ -15463,6 +15919,8 @@ s32 f_StartEvent(s32 ev)
     return 1;
 }
 
+/* Completes an event while Tomba is alive, records state 0xFF, awards completion AP, updates counters, and
+ * appends a completion notification. Returns -1 when dead, 1 when completed, or 0 when already complete. */
 s32 f_UpdateEvent(s32 ev)
 {
     u8 *g;
@@ -15491,6 +15949,9 @@ s32 f_UpdateEvent(s32 ev)
 extern u8 g_TombaCutsceneControl_u8;
 extern s32 D_1F800184;
 typedef struct { u8 pad[0x48]; s32 bits; } Bits48_808;
+/* Initializes an actor script session: stores the animation table at +0x7C, clears callback/state bytes
+ * +0x10/+0x46/+0x70/+0x78, loads the first command, and derives script flags at +0x71 from header bits 0x1000
+ * and 0x4000. */
 void f_InitializeActorScript(u8 *a, void *skel, u16 *cmd)
 {
     *(void **)(a + 0x7C) = skel;
@@ -15508,6 +15969,8 @@ void f_InitializeActorScript(u8 *a, void *skel, u16 *cmd)
     }
 }
 
+/* Loads a new script into an already configured actor while preserving its animation table and other setup
+ * fields. Clears runtime state bytes +0x70/+0x78 and rebuilds +0x71 from the new header flags. */
 void f_LoadActorScript(void *arg0, u16 *arg1) {
     M2C_FIELD(arg0, s8 *, 0x70) = 0;
     M2C_FIELD(arg0, s8 *, 0x78) = 0;
@@ -15526,6 +15989,8 @@ extern u16 D_800A457C[];
 extern u16 g_AttackButton_u16;
 extern u8 g_KujaraSummitProgress[];
 extern u8 g_MaxHp;
+/* Stores the current command pointer at actor +0x6C and copies three ordinary operands to +0x72/+0x74/+0x76.
+ * Command bit 0x2000 additionally copies four extended operands to +0x64/+0x66/+0x68/+0x6A. */
 void f_LoadActorScriptCommand(u8 *a, u16 *cmd)
 {
     *(u16 **)(a + 0x6C) = cmd;
@@ -15541,6 +16006,9 @@ void f_LoadActorScriptCommand(u8 *a, u16 *cmd)
     }
 }
 
+/* Interprets command control bits 0xE000 after a callback result. It advances to the adjacent record, selects
+ * one of two embedded command pointers, or reports a terminal record. Header bits 0x1000 and 0x0800 refine
+ * the returned transition mode. */
 s32 f_AdvanceActorScriptCursor(u8 *a, s32 b)
 {
     u8 *cmd = *(u8 **)(a + 0x6C);
@@ -15583,6 +16051,9 @@ s32 f_AdvanceActorScriptCursor(u8 *a, s32 b)
     return r;
 }
 
+/* Applies the cursor transition mode to actor script state bytes +0x70/+0x71/+0x78. Returns one when the
+ * interpreter may execute the newly selected command immediately, zero when it must stop for this tick, and
+ * minus one for an unhandled transition mode. */
 s32 f_ApplyActorScriptTransition(u8 *a)
 {
     s32 r;
@@ -15640,6 +16111,10 @@ s32 f_ApplyActorScriptTransition(u8 *a)
 }
 
 #define SCRIPT_APPLY(a, k) ((s32 (*)(u8 *, s32))f_ApplyActorScriptTransition)(a, k)
+/* Runs the active actor script through g_ScriptCommandCallbacks, using the low 11 bits of the current command
+ * word as its callback index. Callback results either wait, select a false/true control-flow edge, or
+ * continue immediately. Returns one when a command waits and zero when execution stops or no script is
+ * active. */
 s32 f_RunActorScriptInterpreter(u8 *a)
 {
     s32 r;
@@ -15671,6 +16146,9 @@ s32 f_ResolveActorAreaPlanePosition(u8 *a);
 s32 func_80048894(u8 *a);
 s32 f_ProbeActorTerrainAlongFacing(s32 arg0, s32 arg1, s32 arg2);
 void f_ApplyTerrainProfileOrientationToActor(u8 *a);
+/* Resolves the actor's area plane, finds a nearby terrain surface, applies the requested vertical offset, and
+ * aligns actor orientation with the selected terrain profile. Search mode zero samples in place; nonzero mode
+ * scans downward from successively raised positions. */
 s32 f_PlaceActorOnTerrainSurface(u8 *a, s32 off, s32 flags, s32 mode)
 {
     s32 d;
@@ -15721,15 +16199,21 @@ apply:
     return 1;
 }
 
+/* Invokes the function pointer stored at command +0x74. The callback's return value remains in v0 for the
+ * script dispatcher. */
 void f_InvokeScriptCommandCallback(void *arg0) {
     M2C_FIELD(arg0, M2C_UNK (**)(), 0x74)();
 }
 
+/* Stores the low bit of command +0x72 in actor orientation byte +0xBE and returns one. The bit reverses yaw
+ * derived from the actor's orientation fields. */
 s32 f_SetActorOrientationMirrorCommand(void *arg0) {
     M2C_FIELD(arg0, s8 *, 0xBE) = (s8) (M2C_FIELD(arg0, u8 *, 0x72) & 1);
     return 1;
 }
 
+/* Copies actor orientation yaw +0x60 into live yaw +0x56, reversing it when mirror byte +0xBE is set.
+ * Optionally derives live tilt +0x58 from orientation angle +0x62. */
 s32 f_ApplyActorOrientationToRotation(void *arg0, s32 arg1) {
     s32 var_v0;
 
@@ -15755,11 +16239,15 @@ extern u8 g_SceneState[];
 typedef struct SoundHandle { u8 volume; u8 pad1[11]; } SoundHandle;
 extern SoundHandle g_SoundEffectVoiceSlots_SoundHandleArray[];
 u8 *f_SpawnAreaIndexedPersistentPickup(u8 *owner, u8 idx, s32 flag);
+/* Applies the command actor's orientation fields to live rotation; command +0x72 controls whether tilt is
+ * also updated. */
 void f_RunApplyActorOrientationCommand(u8 *actor)
 {
     f_ApplyActorOrientationToRotation(actor, *(s16 *)(actor + 0x72));
 }
 
+/* Steps a 12-bit angle toward target_angle by at most max_step, choosing the shorter wrapped direction. Snaps
+ * to the target and returns one on arrival; otherwise returns zero. */
 s32 f_StepAngleTowardTarget(s16 *p, s16 target, s16 step)
 {
     s32 d = __builtin_abs(target - *p);
@@ -15781,12 +16269,16 @@ s32 f_StepAngleTowardTarget(s16 *p, s16 target, s16 step)
     return 0;
 }
 
+/* Applies f_StepAngleTowardTarget to actor yaw +0x56 and returns whether the target yaw was reached. */
 s32 f_StepActorYawTowardAngle(s32 arg0, s16 arg1, s16 arg2) {
     return f_StepAngleTowardTarget(arg0 + 0x56, arg1, arg2);
 }
 
 #define H_cdce(p, o) (*(s16 *)((p) + (o)))
 #define U_0cc7(p, o) (*(u16 *)((p) + (o)))
+/* Derives or accepts a target yaw and turns the command actor or current script actor toward it. Low modes
+ * select Tomba-relative or command-actor-relative targets; mode 10 derives yaw from explicit +0x74/+0x76
+ * coordinates. */
 s32 f_RunScriptedActorYawCommand(u8 *a)
 {
     s32 pad[4];
@@ -15831,6 +16323,8 @@ s32 f_RunScriptedActorYawCommand(u8 *a)
     return 0;
 }
 
+/* Selects an actor part pointer from +0xC0 using command +0x72, then clears it for model ID -1 or assigns
+ * model +0x74 part +0x76. Bit 0x8000 selects the current script actor. */
 s32 f_SetScriptedActorPartModelCommand(u8 *p)
 {
     PartOwner *who;
@@ -15850,6 +16344,8 @@ s32 f_SetScriptedActorPartModelCommand(u8 *p)
     return 1;
 }
 
+/* Selects the actor model definition at +0x3C and animation table at +0x7C. A negative model ID installs the
+ * resident defaults. */
 s32 f_SetActorModelResources(void *p, s32 idx, s32 c)
 {
     u8 *a = p;
@@ -15864,11 +16360,16 @@ s32 f_SetActorModelResources(void *p, s32 idx, s32 c)
     return 1;
 }
 
+/* Sets the command actor's model ID from +0x72 and animation-table pointer from +0x74 through
+ * f_SetActorModelResources. */
 void f_RunSetActorModelResourcesCommand(u8 *actor)
 {
     f_SetActorModelResources(actor, *(s16 *)(actor + 0x72), *(s32 *)(actor + 0x74));
 }
 
+/* Sets actor animation ID +0x46, clears animation-complete byte +0x79, and installs the animation through the
+ * actor's model table at +0x7C. A zero model_mode uses the basic installer; nonzero uses the extended
+ * installer. Returns one. */
 s32 f_SetActorAnimation(s32 arg0, s32 arg1, s32 arg2) {
     M2C_FIELD(arg0, s8 *, 0x46) = (s8) arg1;
     M2C_FIELD(arg0, s8 *, 0x79) = 0;
@@ -15880,6 +16381,8 @@ s32 f_SetActorAnimation(s32 arg0, s32 arg1, s32 arg2) {
     return 1;
 }
 
+/* Returns one without resetting animation state when the low-byte animation ID is already active; otherwise
+ * delegates to f_SetActorAnimation. */
 s32 f_SetActorAnimationIfChanged(u8 *a, s32 anim, s16 c)
 {
     if (a[0x46] != (u8)anim) {
@@ -15889,6 +16392,8 @@ s32 f_SetActorAnimationIfChanged(u8 *a, s32 anim, s16 c)
 }
 
 s32 f_PlaySoundEffect();
+/* Runs actor animation +0x74 with model mode +0x76 on the command actor or current script actor. Optional
+ * frame +0x66 triggers sound +0x68 once; mode bits in +0x72 select actor and waiting. */
 s32 f_RunScriptedActorAnimationCommand(u8 *a)
 {
     u8 *s;
@@ -15935,6 +16440,8 @@ s32 f_RunScriptedActorAnimationCommand(u8 *a)
     return 0;
 }
 
+/* Advances the actor's skeletal animation, stores the returned sequence status in animation-complete byte
+ * +0x79, and returns one for the owning actor update pipeline. */
 s32 f_AdvanceActorAnimationAndStoreCompletion(void *arg0) {
     M2C_FIELD(arg0, s8 *, 0x79) = f_AdvanceActorSkeletalAnimation();
     return 1;
@@ -15997,6 +16504,8 @@ s32 func_80041AC0(s32 arg0) {
     return temp_s1;
 }
 
+/* Stores a fixed tick count and signed X/Y/Z increments that move the actor's fixed-point position toward the
+ * supplied three-short target over that duration. */
 s32 f_InitializeActorFixedStepMotion(u8 *a, u16 *t, s16 n)
 {
     s32 dx, dy, dz;
@@ -16011,6 +16520,8 @@ s32 f_InitializeActorFixedStepMotion(u8 *a, u16 *t, s16 n)
     return 1;
 }
 
+/* Advances one tick of fixed-step X/Y/Z actor motion. Returns one once the remaining tick count is zero,
+ * otherwise applies the stored increments and returns zero. */
 s32 f_AdvanceActorFixedStepMotion(u8 *a)
 {
     if (*(s16 *)(a + 0x40) != 0) {
@@ -16023,6 +16534,9 @@ s32 f_AdvanceActorFixedStepMotion(u8 *a)
     return 1;
 }
 
+/* Spawns a reusable presentation actor from resource +0x72, variant +0x74, and behavior +0x76. Immediate
+ * behaviors return after allocation; the phased form waits for actor lifecycle state two, requests state
+ * three cleanup, and clears the link. */
 s32 f_RunScriptedPresentationSpawnCommand(u8 *a)
 {
     u8 *p;
@@ -16061,6 +16575,9 @@ s32 f_RunScriptedPresentationSpawnCommand(u8 *a)
 }
 
 extern u8 *g_CurrentScriptActor;
+/* Spawns a presentation actor using packed resource/behavior bits in +0x72 and coordinates source-actor
+ * start/end animations from +0x76/+0x7B. Bits 0x2000/0x4000 alter completion handling and bit 0x8000 selects
+ * g_CurrentScriptActor. */
 s32 f_RunScriptedPresentationAnimationCommand(u8 *a)
 {
     u8 *t;
@@ -16126,6 +16643,8 @@ s32 f_RunScriptedPresentationAnimationCommand(u8 *a)
     return 0;
 }
 
+/* Returns complete for a null presentation. While presentation phase +0x05 is three, pressing the configured
+ * attack button requests phase ten unless actor flag +0x46 bit zero blocks the skip. */
 s32 f_TrySkipScriptedPresentation(u8 *a)
 {
     if (a == 0) {
@@ -16145,6 +16664,8 @@ ok:
     return 1;
 }
 
+/* Applies the attack-button skip test to the presentation pointer stored at command +0x10 and returns its
+ * completion result. */
 void f_TrySkipLinkedPresentationCommand(void *arg0) {
     f_TrySkipScriptedPresentation(M2C_FIELD(arg0, s32 *, 0x10));
 }
@@ -16152,6 +16673,8 @@ void f_TrySkipLinkedPresentationCommand(void *arg0) {
 extern u8 g_AreaDisplayNameIndices[];
 extern void *g_PtrAreaData_voidPtrArray[];
 void f_DrawUiQuadResource(s16, s16, s32, s32);
+/* Returns complete for a null presentation; when phase +0x05 is three, requests presentation phase ten,
+ * otherwise keeps waiting. */
 s32 f_EndScriptedPresentation(u8 *p)
 {
     if (p != NULL) {
@@ -16163,10 +16686,14 @@ s32 f_EndScriptedPresentation(u8 *p)
     return 1;
 }
 
+/* Applies scripted presentation cleanup to the pointer stored at command +0x10 and returns its completion
+ * result. */
 void f_EndLinkedPresentationCommand(void *arg0) {
     f_EndScriptedPresentation(M2C_FIELD(arg0, s32 *, 0x10));
 }
 
+/* Writes byte +0x74 to the script-visible area progress bank at signed index +0x72, then waits until that
+ * byte equals halfword +0x76. */
 s32 f_SetAndWaitAreaProgressByteCommand(u8 *p)
 {
     u8 *q = g_KujaraSummitProgress + *(s16 *)(p + 0x72);
@@ -16186,6 +16713,7 @@ s32 f_SetAndWaitAreaProgressByteCommand(u8 *p)
     }
 }
 
+/* Decrements signed command timer +0x72 and returns one once the new value is negative. */
 u32 f_CountDownScriptTimerCommand(void *arg0) {
     u16 temp_v0;
 
@@ -16197,6 +16725,8 @@ u32 f_CountDownScriptTimerCommand(void *arg0) {
 extern u16 g_ScratchVectorB_u16Array[];
 extern u8 *D_800E7F50;
 extern u8 g_ItemUseState_u8;
+/* Tests the indexed area-progress byte selected by +0x74. Mode +0x72 performs equality, any-bit-set, or
+ * all-selected-bits-clear testing against mask/value +0x76. */
 s32 f_TestAreaProgressByteCommand(u8 *p)
 {
     switch (*(s16 *)(p + 0x72)) {
@@ -16219,6 +16749,8 @@ s32 f_TestAreaProgressByteCommand(u8 *p)
     return 0;
 }
 
+/* Returns whether animation-complete byte +0x79 is one on the command actor for selector zero or
+ * g_CurrentScriptActor for selector one. */
 s32 f_TestScriptActorAnimationCompleteCommand(u8 *a)
 {
     switch (*(s16 *)(a + 0x72)) {
@@ -16236,6 +16768,8 @@ s32 f_TestScriptActorAnimationCompleteCommand(u8 *a)
     return 0;
 }
 
+/* Selector zero waits for camera settling flags 0x03. Selector one advances the shared camera-transform
+ * interpolation and returns when it completes. */
 s32 f_WaitForScriptedCameraMotionCommand(u8 *a)
 {
     switch (*(s16 *)(a + 0x72)) {
@@ -16254,10 +16788,14 @@ s32 f_WaitForScriptedCameraMotionCommand(u8 *a)
 }
 
 extern u8 g_ConversationProgress;
+/* Returns whether g_ConversationProgress equals command halfword +0x72. */
 s32 f_TestConversationProgressCommand(void *arg0) {
     return g_ConversationProgress == M2C_FIELD(arg0, s16 *, 0x72);
 }
 
+/* Waits for shared Tomba scripted-action completion byte g_TombaCutsceneControl. Flag bits +0x72 optionally
+ * hold Tomba integer X and Y at +0x74/+0x76 while waiting; a 500-tick timeout prevents a permanent script
+ * stall. */
 s32 f_WaitForTombaScriptedActionCommand(u8 *p)
 {
     switch (p[0x78]) {
@@ -16285,6 +16823,8 @@ s32 f_WaitForTombaScriptedActionCommand(u8 *p)
 }
 
 extern s8 g_ScriptedInteractionMode[];
+/* Ends the scripted interaction audio override: requests voice audio processing, stops non-reserved sequenced
+ * music, clears g_ScriptedInteractionMode, and restores the current area's ambient voice profile. */
 s32 f_EndScriptedInteractionAudio(void) {
     f_RequestStreamedAudioStop();
     f_PlaySoundEffect(0x7F, 0, 0);
@@ -16294,6 +16834,9 @@ s32 f_EndScriptedInteractionAudio(void) {
 }
 
 s32 f_PlaySoundEffect();
+/* Begins a scripted interaction audio override. It requests voice audio processing, selects sequenced cue
+ * 0x72..0x78 from music_cue 0..8, and stores interaction_mode in the shared mode byte that gates normal actor
+ * and pickup behavior. */
 s32 f_BeginScriptedInteractionAudio(s32 flag, s32 idx)
 {
     Bytes8_368 t = D_80015368;
@@ -16307,6 +16850,8 @@ s32 f_BeginScriptedInteractionAudio(s32 flag, s32 idx)
     return 1;
 }
 
+/* Ends scripted interaction audio when command halfword +0x72 is zero; otherwise begins it using mode byte
+ * +0x72 and music cue byte +0x74. Returns one through the selected helper. */
 void f_SetScriptedInteractionAudioCommand(void *arg0) {
     if (M2C_FIELD(arg0, s16 *, 0x72) != 0) {
         f_BeginScriptedInteractionAudio((u8) M2C_FIELD(arg0, s16 *, 0x72), M2C_FIELD(arg0, u8 *, 0x74));
@@ -16316,6 +16861,8 @@ void f_SetScriptedInteractionAudioCommand(void *arg0) {
 }
 
 typedef struct { u8 pad[0x144]; u8 flags[1]; } Flags_2448;
+/* Assigns, ORs, or ANDs byte +0x76 into the script-visible area progress bank at signed index +0x74 according
+ * to operation +0x72, then returns one. */
 s32 f_ModifyAreaProgressByteCommand(u8 *a)
 {
     switch (*(s16 *)(a + 0x72)) {
@@ -16334,6 +16881,9 @@ s32 f_ModifyAreaProgressByteCommand(u8 *a)
 
 void f_ConfigureScriptActorConversation(u8 a, u8 b, u8 c);
 void f_ConfigureScriptActorConversationWithOffset(u8 a, u8 b, u8 c, Vec3i_74C v);
+/* Configures a current-script-actor conversation request from handler ID +0x72, request ID +0x74, and flags
+ * +0x76. Flag 0x04 adds fixed-point X/Z/Y offsets from +0x64/+0x66/+0x68; bit 0x8000 returns immediately,
+ * otherwise the command waits for conversation progress state one. */
 s32 f_RunConversationRequestCommand(u8 *a)
 {
     union { s16 h[6]; Vec3i_74C v; } u;
@@ -16365,6 +16915,8 @@ s32 f_RunConversationRequestCommand(u8 *a)
     return 0;
 }
 
+/* Starts conversation state on the current script actor, then waits until g_ConversationProgress returns to
+ * zero. */
 s32 f_RunScriptedConversationCommand(u8 *a)
 {
     switch (a[0x78]) {
@@ -16381,11 +16933,14 @@ s32 f_RunScriptedConversationCommand(u8 *a)
     return 0;
 }
 
+/* Sets current script actor mode from command byte +0x72 and returns one. */
 s32 f_SetCurrentScriptActorModeCommand(void *arg0) {
     f_SetCurrentScriptActorMode(M2C_FIELD(arg0, u8 *, 0x72));
     return 1;
 }
 
+/* Builds an explicit fixed-point interaction offset from command +0x72/+0x74/+0x76, assigns it for the
+ * command actor, then selects current script actor mode three. */
 s32 f_SetScriptActorInteractionOffsetCommand(u8 *a)
 {
     s16 v[8];
@@ -16398,6 +16953,8 @@ s32 f_SetScriptActorInteractionOffsetCommand(u8 *a)
     return 1;
 }
 
+/* Writes command +0x72/+0x74/+0x76 as fixed-point actor X/Z/Y. When the owning script record has bit 0x2000,
+ * command +0x64 also replaces actor approximate-location byte +0x2A. */
 s32 f_SetScriptActorPositionCommand(void *arg0) {
     M2C_FIELD(arg0, s32 *, 0x2C) = (s32) (M2C_FIELD(arg0, s16 *, 0x72) << 0x10);
     M2C_FIELD(arg0, s32 *, 0x30) = (s32) (M2C_FIELD(arg0, s16 *, 0x74) << 0x10);
@@ -16408,6 +16965,7 @@ s32 f_SetScriptActorPositionCommand(void *arg0) {
     return 1;
 }
 
+/* Returns one only when both the pending event-notification FIFO and active event-popup actor count are zero. */
 s32 f_IsEventPresentationComplete(void)
 {
     if (g_PendingEventNotificationCount == 0 && g_ActiveEventPopupCount == 0) {
@@ -16416,6 +16974,8 @@ s32 f_IsEventPresentationComplete(void)
     return 0;
 }
 
+/* Starts event +0x72 unless negative, optionally returns immediately when +0x74 is nonzero, otherwise waits
+ * for the event presentation and popup to finish. */
 s32 f_RunStartEventCommand(u8 *p)
 {
     switch (p[0x78]) {
@@ -16438,6 +16998,8 @@ s32 f_RunStartEventCommand(u8 *p)
     }
 }
 
+/* Updates event +0x72, optionally returns immediately when +0x74 is nonzero, otherwise waits for presentation
+ * completion. */
 s32 f_RunUpdateEventCommand(u8 *p)
 {
     switch (p[0x78]) {
@@ -16459,6 +17021,7 @@ s32 f_RunUpdateEventCommand(u8 *p)
 }
 
 extern s8 g_ItemUseState;
+/* Clears g_UsingItem2 and returns one. */
 s32 f_ClearSecondaryItemUseStateCommand(void) {
     g_ItemUseState = 0;
     return 1;
@@ -16468,6 +17031,8 @@ extern u8 g_CameraState_u8Array_3[];
 extern u8 D_1F8000DC[];
 extern u8 g_TombaZone;
 s32 f_UpdateCameraTransformInterpolation(u8 *c);
+/* Selects camera mode seven, builds or references a six-short transform, optionally interpolates over +0x66
+ * frames, applies mode bits in +0x72, and optionally waits for completion. */
 s32 f_RunScriptedCameraTransformCommand(u8 *a)
 {
     s16 pad[6];
@@ -16538,6 +17103,8 @@ extern s16 g_TombaY_s16;
 extern s16 g_TombaZ;
 void f_RestorePreviousCameraMode(void);
 void f_SetCameraMode(u8 mode);
+/* Selects, restores, or directly assigns camera mode from +0x72/+0x74 and sets camera focus to explicit
+ * coordinates or Tomba according to +0x76. */
 s32 f_SetScriptedCameraFocusCommand(u8 *a)
 {
     u8 *c = g_CameraState_u8Array_2;
@@ -16569,6 +17136,7 @@ s32 f_SetScriptedCameraFocusCommand(u8 *a)
     return 1;
 }
 
+/* Copies three scripted camera orbit/angle controls from +0x72/+0x74/+0x76 and resets their update phase. */
 s32 f_SetScriptedCameraAnglesCommand(u16 *p)
 {
     CameraState *c = &g_CameraState;
@@ -16584,6 +17152,8 @@ s32 f_SetScriptedCameraAnglesCommand(u16 *p)
 
 extern u8 g_Tomba_facing;
 extern u16 g_CameraRotX;
+/* Selects camera mode one, focuses near Tomba, and derives camera yaw from profile +0x74, facing direction,
+ * and current camera rotation. Distance +0x76 defaults to 0x480. */
 s32 f_FocusScriptedCameraOnTombaCommand(u8 *a)
 {
     u8 *c = g_CameraState_u8Array_2;
@@ -16629,6 +17199,8 @@ s32 f_FocusScriptedCameraOnTombaCommand(u8 *a)
     return 1;
 }
 
+/* Clears the shared camera-control flag for selector -1, sets it persistently for zero, or holds it for the
+ * positive frame count stored in +0x72 before clearing it. */
 s32 f_RunScriptedCameraControlFlagCommand(u8 *a)
 {
     u8 *g = g_CameraState_u8Array_2;
@@ -16660,6 +17232,8 @@ s32 f_RunScriptedCameraControlFlagCommand(u8 *a)
     return 0;
 }
 
+/* Sets actor render flag 0x02 and copies command color bytes +0x72/+0x74/+0x76 into actor RGB fields
+ * +0x18..+0x1A. */
 s32 f_EnableActorColorModulationCommand(void *arg0) {
     M2C_FIELD(arg0, u8 *, 0xD) = (u8) (M2C_FIELD(arg0, u8 *, 0xD) | 2);
     M2C_FIELD(arg0, u8 *, 0x18) = (u8) M2C_FIELD(arg0, u8 *, 0x72);
@@ -16668,11 +17242,14 @@ s32 f_EnableActorColorModulationCommand(void *arg0) {
     return 1;
 }
 
+/* Clears actor render flag 0x02, disabling the color modulation configured in actor RGB fields +0x18..+0x1A. */
 s32 f_DisableActorColorModulationCommand(void *arg0) {
     M2C_FIELD(arg0, u8 *, 0xD) = (u8) (M2C_FIELD(arg0, u8 *, 0xD) & 0xFD);
     return 1;
 }
 
+/* Requests transition mode command +0x72 low bits when no request is active. Bit 0x8000 completes
+ * immediately; otherwise the command waits for the shared request byte to clear. */
 s32 f_RunScriptedAreaTransitionCommand(u8 *a)
 {
     s32 k;
@@ -16704,6 +17281,8 @@ s32 f_RunScriptedAreaTransitionCommand(u8 *a)
 }
 
 s32 f_PlaySoundEffect();
+/* Plays a packed low-byte sound ID with signed high-byte volume offset when the actor animation reaches the
+ * configured frame or frame-mask cadence. Maintains edge state in frame_state. */
 s32 f_PlayActorMotionSoundAtFrame(u8 *a, u16 *flags, s32 snd)
 {
     s32 id = snd;
@@ -16740,6 +17319,8 @@ s32 f_PlayActorMotionSoundAtFrame(u8 *a, u16 *flags, s32 snd)
 
 #define H_cae5(a, o) (*(s16 *)((u8 *)(a) + (o)))
 #define UH(a, o) (*(u16 *)((u8 *)(a) + (o)))
+/* Moves one actor position axis selected by command +0x72 toward coordinate +0x76 at fixed-point speed +0x64,
+ * updating terrain contact and optional motion sound until arrival. */
 s32 f_RunScriptedActorAxisMovementCommand(u8 *a)
 {
     s16 *p;
@@ -16791,6 +17372,9 @@ s32 f_RunScriptedActorAxisMovementCommand(u8 *a)
     return 0;
 }
 
+/* Builds a fixed-step interpolation from actor position to scripted +0x72/+0x74/+0x76 coordinates, optionally
+ * turns the actor, then updates position relative to the linked script record and plays motion sounds until
+ * complete. */
 s32 f_RunScriptedActorInterpolatedMovementCommand(u8 *a)
 {
     u8 *s = *(u8 **)(a + 0x6C);
@@ -16854,6 +17438,8 @@ s32 f_RunScriptedActorInterpolatedMovementCommand(u8 *a)
 
 #define H_d43e(o) (*(s16 *)(a + (o)))
 #define U_b590(o) (*(u16 *)(a + (o)))
+/* Moves the actor around Tomba or an explicit center on a fixed radius. Command +0x74 supplies initial
+ * angular offset and signed +0x76 supplies angular step; actor yaw follows the orbit tangent. */
 s32 f_RunScriptedActorOrbitCommand(u8 *a)
 {
     s32 dx, dz;
@@ -16904,6 +17490,9 @@ s32 f_RunScriptedActorOrbitCommand(u8 *a)
     return 0;
 }
 
+/* Spawns the item ID encoded in command +0x72 through the ordinary or weapon per-area visual table according
+ * to bit 0x1000, stores the shared active child, and copies child behavior/effect values from command
+ * +0x74/+0x76. Returns one. */
 s32 f_SpawnScriptConfiguredLinkedPickup(u8 *p)
 {
     u16 v = *(u16 *)(p + 0x72);
@@ -16922,6 +17511,9 @@ s32 f_SpawnScriptConfiguredLinkedPickup(u8 *p)
     return 1;
 }
 
+/* Applies command +0x72/+0x74/+0x76 to the shared active child. A signed +0x72 value of -1 starts child
+ * lifecycle 2 and copies delay +0x74; otherwise it configures child phase, behavior, and effect fields.
+ * Returns one. */
 s32 f_ConfigureScriptSpawnedLinkedPickup(u8 *p)
 {
     u8 *b = g_SpawnedPickup;
@@ -16940,6 +17532,9 @@ s32 f_ConfigureScriptSpawnedLinkedPickup(u8 *p)
 }
 
 extern u8 g_PresentationBusyFlags;
+/* Dispatches scripted message type +0x72 using payloads +0x74 and +0x76. Types 0/1 use custom messages, 2/3
+ * item messages, 4/5 the alternate message helper, and 10 skips directly to completion; odd types wait for
+ * the message-active bit to clear. */
 s32 f_RunScriptedMessageCommand(u8 *a)
 {
     s32 one;
@@ -16985,6 +17580,9 @@ s32 f_RunScriptedMessageCommand(u8 *a)
     }
 }
 
+/* Callback-table adapter that reads an actual item ID from source +0x72, spawns it through
+ * f_SpawnLinkedItemPickupActor, stores the returned actor in the engine's shared active-child slot at
+ * g_SpawnedPickup, copies Tomba's position, and returns success. */
 s32 f_SpawnConfiguredLinkedItemAtTomba(u8 *p)
 {
     u8 *a = f_SpawnLinkedItemPickupActor(p, *(s16 *)(p + 0x72));
@@ -16997,6 +17595,7 @@ s32 f_SpawnConfiguredLinkedItemAtTomba(u8 *p)
     return 0;
 }
 
+/* Returns script branch result 3 when command value +0x72 equals runtime byte +0x7A, otherwise result 2. */
 s32 f_SelectScriptBranchForCommandIndex(u8 *actor)
 {
     if (*(s16 *)(actor + 0x72) == actor[0x7A]) {
@@ -17005,6 +17604,8 @@ s32 f_SelectScriptBranchForCommandIndex(u8 *actor)
     return 2;
 }
 
+/* Evaluates an always/equality/lower-bound/upper-bound/bitmask byte condition and returns scripted branch
+ * result 3 for true or 2 for false. */
 s32 f_EvaluateScriptByteCondition(s16 op, u8 a, u8 b)
 {
     switch (op) {
@@ -17034,27 +17635,36 @@ s32 f_EvaluateScriptByteCondition(s16 op, u8 a, u8 b)
     return 2;
 }
 
+/* Evaluates condition mode +0x72 against the script-visible area progress byte indexed by +0x74 and expected
+ * byte +0x76. Returns script branch result 2 or 3. */
 void f_EvaluateAreaProgressByteCondition(u8 *p)
 {
     f_EvaluateScriptByteCondition(*(s16 *)(p + 0x72), g_GameState.pad1[*(s16 *)(p + 0x74) + 0x143], p[0x76]);
 }
 
+/* Evaluates condition mode +0x72 against event state indexed by +0x74 and expected byte +0x76. Returns script
+ * branch result 2 or 3. */
 void f_EvaluateEventStateCondition(u8 *p)
 {
     f_EvaluateScriptByteCondition(*(s16 *)(p + 0x72), g_GameState.pad1[*(s16 *)(p + 0x74) + 0x43], p[0x76]);
 }
 
+/* Starts controller-zero vibration using duration/control byte +0x72 and motor values +0x74/+0x76, then
+ * returns one. */
 s32 f_StartScriptedControllerVibration(void *arg0) {
     f_StartControllerVibration(0, M2C_FIELD(arg0, u8 *, 0x74), M2C_FIELD(arg0, u8 *, 0x76), M2C_FIELD(arg0, u8 *, 0x72));
     return 1;
 }
 
+/* Plays sound-effect ID +0x72 with signed pitch and volume offsets from +0x74/+0x76, then returns one. */
 s32 f_PlayScriptedSoundEffect(void *arg0) {
     f_PlaySoundEffect(M2C_FIELD(arg0, u8 *, 0x72), M2C_FIELD(arg0, s8 *, 0x74), M2C_FIELD(arg0, s8 *, 0x76));
     return 1;
 }
 
 void f_StopNonReservedSequencedMusic(void);
+/* Runs the phased scripted voice command. Mode +0x72 controls immediate, flagged, timed, or wait-for-audio
+ * behavior; voice ID +0x74 and countdown +0x76 drive playback and completion. */
 s32 f_RunScriptedVoicePlaybackCommand(u8 *a)
 {
     f_StopNonReservedSequencedMusic();
@@ -17101,6 +17711,8 @@ s32 f_RunScriptedVoicePlaybackCommand(u8 *a)
 }
 
 extern s8 D_800BF84C;
+/* Stores the boolean form of enabled in shared control byte 0x800BF84C and returns one. The byte's wider
+ * engine meaning is not yet proven. */
 s32 f_SetSharedScriptControlFlag(s32 arg0, s32 arg1) {
     if (!(arg1 & 0xFF)) {
         D_800BF84C = 0;
@@ -17110,6 +17722,7 @@ s32 f_SetSharedScriptControlFlag(s32 arg0, s32 arg1) {
     return 1;
 }
 
+/* Sets shared control byte 0x800BF84C from command byte +0x72 and returns one. */
 void f_RunSetSharedScriptControlFlagCommand(u8 *actor)
 {
     f_SetSharedScriptControlFlag(actor, actor[0x72]);
@@ -17120,6 +17733,8 @@ extern u16 g_TombaTargetYaw;
 extern u16 g_ForwardButton_u16;
 extern u16 g_BackwardButton_u16;
 s32 f_TestWrappedAngleSide(s32 a, s32 b, s32 flip);
+/* Moves Tomba toward scripted coordinate +0x76 on X when axis +0x74 is zero or Y otherwise. Mode +0x72 can
+ * derive camera-relative direction; the command returns one on arrival. */
 s32 f_MoveTombaToScriptedCoordinate(u8 *a)
 {
     u8 *g = g_Tomba_u8Array_2;
@@ -17191,6 +17806,8 @@ s32 f_MoveTombaToScriptedCoordinate(u8 *a)
     return 0;
 }
 
+/* Runs the phased scripted transition until g_InsideWeaponlessInterior equals target_state. Optional command
+ * yaw +0x74 and transition mode +0x76 control Tomba's interior-transition action. */
 s32 f_RunSetWeaponlessInteriorStateCommand(u8 *a, s32 k)
 {
     s32 one = 1;
@@ -17237,11 +17854,15 @@ s32 f_RunSetWeaponlessInteriorStateCommand(u8 *a, s32 k)
 
 s32 f_RunSetWeaponlessInteriorStateCommand(u8 *a, s32 k);
 void f_QueueItemMessage(s32, s32);
+/* Script-command adapter that waits for weaponless-interior state one through
+ * f_RunSetWeaponlessInteriorStateCommand. */
 void f_RunEnterWeaponlessInteriorCommand(void *a)
 {
     f_RunSetWeaponlessInteriorStateCommand(a, 1);
 }
 
+/* Script-command adapter that waits for weaponless-interior state zero through
+ * f_RunSetWeaponlessInteriorStateCommand. */
 void f_RunExitWeaponlessInteriorCommand(void *a)
 {
     f_RunSetWeaponlessInteriorStateCommand(a, 0);
@@ -17250,6 +17871,9 @@ void f_RunExitWeaponlessInteriorCommand(void *a)
 extern u8 g_Tomba_step;
 s32 f_TestWrappedAngleSide(s32 a, s32 b, s32 flip);
 void f_ResetTombaControlState(void *arg0);
+/* Starts Tomba's scripted facing action and chooses a target yaw from explicit +0x76 or the command actor
+ * position according to the low nibble of +0x72. Bit 0x8000 optionally corrects Tomba's screen-facing
+ * direction after completion. */
 s32 f_RunScriptedTombaFacingCommand(u8 *a)
 {
 
@@ -17311,6 +17935,8 @@ s32 f_RunScriptedTombaFacingCommand(u8 *a)
 
 extern s8 g_TombaZone_s8Array[];
 extern u8 g_Tomba_zone;
+/* Copies Tomba's live approximate-location byte +0x2A into the shared spatial approximate-location byte and
+ * returns one. */
 s32 f_SyncApproximateLocationFromTomba(void) {
     *((u8 *)g_TombaZone_s8Array) = g_Tomba_zone;
     return 1;
@@ -17326,6 +17952,8 @@ extern u8 g_TombaCloseRangeWeaponRetractionRate[];
 extern u8 g_TombaChargedCloseRangeWeaponRetractionRate[];
 typedef struct Slot40 { u8 used; u8 pad[0x3F]; } Slot40;
 extern Slot40 D_800EC188_Slot40Array[];
+/* Sets Tomba's approximate-location byte from command +0x72 and writes command +0x74/+0x76/+0x64 to the
+ * integer X/Z/Y position halves, then returns one. */
 s32 f_SetTombaScriptedLocationAndPosition(u8 *p)
 {
     s8 *d = g_Tomba;
@@ -17341,6 +17969,9 @@ extern u8 g_Tomba_u8Array[];
 void f_HandleBackEquipmentProxyActor();
 extern u16 g_DemoInputFramesRemaining;
 extern u16 *g_DemoInputCursor;
+/* If Tomba is not grabbing scenery at +0x164, installs the low fifteen bits of animation_selector through
+ * f_SetTombaAnimation, sets Tomba action state +0x05 to 0x22 or 0x26 according to selector bit 0x8000, and
+ * resets action phase +0x06. */
 void f_StartTombaScriptedAnimation(u8 *t, s32 anim, s16 blend)
 {
     if (t[0x164] == 0) {
@@ -17355,6 +17986,8 @@ void f_StartTombaScriptedAnimation(u8 *t, s32 anim, s16 blend)
 }
 
 void f_PlaySoundEffectWithPitchOffset(s32 arg0, s8 arg1);
+/* Runs a phased Tomba animation command using mode +0x72, animation +0x74 and model mode +0x76. Optional
+ * frame +0x66 triggers sound +0x68 once, and mode zero can wait for scripted completion. */
 s32 f_RunScriptedTombaAnimationCommand(u8 *a)
 {
     u8 *e = (u8 *)g_Tomba;
@@ -17398,6 +18031,8 @@ s32 f_RunScriptedTombaAnimationCommand(u8 *a)
     return 0;
 }
 
+/* Starts command animation +0x74 on the selected actor and animation +0x76 on Tomba. Bit 0x8000 of +0x72
+ * selects the current script actor instead of the command actor. */
 s32 f_StartSynchronizedActorAndTombaAnimations(u8 *p)
 {
     u8 *t = g_Tomba_u8Array;
@@ -17411,6 +18046,8 @@ s32 f_StartSynchronizedActorAndTombaAnimations(u8 *p)
     return 1;
 }
 
+/* Turns the selected actor toward Tomba in 0x100-angle steps, optionally starts synchronized actor/Tomba
+ * animations, and waits for the selected actor animation according to mode +0x72. */
 s32 f_RunScriptedActorFaceTombaSequence(u8 *a)
 {
     u8 *g = g_Tomba_u8Array_2;
@@ -17480,6 +18117,9 @@ s32 f_RunScriptedActorFaceTombaSequence(u8 *a)
 #define H_cdce(p, o) (*(s16 *)((p) + (o)))
 #define U_0cc7(p, o) (*(u16 *)((p) + (o)))
 extern s8 g_TombaCutsceneControl;
+/* Turns the command actor or current script actor toward the command actor position or explicit +0x74/+0x76
+ * coordinates. Bit 0x8000 selects the current actor; the low fifteen bits set the turn step, defaulting to
+ * 0x100 when zero. */
 s32 f_RunScriptedActorTurnCommand(u8 *a)
 {
     u8 *g = g_Tomba_u8Array_2;
@@ -17539,6 +18179,9 @@ s32 f_RunScriptedActorTurnCommand(u8 *a)
 
 typedef struct { u8 pad[0x3C]; u8 *p3C; } Gs808_46A4;
 extern Gs808_46A4 g_SceneState_Gs808;
+/* Runs the five-phase scripted item-use presentation. Packed word +0x72 carries a ten-bit item/reward ID plus
+ * no-consume/message bit 0x0800, weapon-table bit 0x1000, reward-selector bit 0x2000, and alternate
+ * child-handoff bit 0x4000. */
 s32 f_RunScriptedItemUseSequence(u8 *a)
 {
     u16 v;
@@ -17613,6 +18256,9 @@ s32 f_RunScriptedItemUseSequence(u8 *a)
 u8 *f_SpawnAreaLinkedItemPickupActor(u8 *owner, s16 id);
 u8 *f_SpawnLinkedRewardPickupActor(u8 *owner, s32 k);
 u8 *f_SpawnAreaLinkedWeaponPickupActor(u8 *owner, s16 id);
+/* Runs the four-phase scripted linked-pickup presentation using the same packed +0x72 item/reward routing
+ * bits as the item-use sequence, coordinating source animation, Tomba animation, child pickup phases, and
+ * completion. */
 s32 f_RunScriptedLinkedPickupSequence(u8 *a)
 {
     u16 v;
@@ -17674,6 +18320,8 @@ s32 f_RunScriptedLinkedPickupSequence(u8 *a)
     return 0;
 }
 
+/* Computes Tomba's yaw toward the command actor, then steps Tomba's yaw by command +0x72 until the target is
+ * reached. */
 s32 f_TurnTombaTowardScriptActor(u8 *p)
 {
     u8 *t = g_Tomba_u8Array;
@@ -17697,6 +18345,9 @@ s32 f_TurnTombaTowardScriptActor(u8 *p)
 typedef struct { u8 pad[0x56]; s16 h56; } ScwW;
 extern u16 D_801FE070;
 extern ScwW *g_CurrentCooperativeWorker_ScwWPtr;
+/* Waits for worker slot one to become free, resets slot two, publishes two one-byte worker arguments and
+ * opens slot one at the supplied entry. Wait mode one returns immediately; other modes yield until the shared
+ * completion byte is set, while mode two also pumps the resident update helper. */
 void f_StartCooperativeWorker(void (*entry)(), u8 b, u8 c, s32 mode)
 {
     u8 *w;
@@ -17727,6 +18378,8 @@ void f_RunCooperativeDiscReadWorker();
 
 // Starts reading `size` bytes from disc sector D_800BE100 + `sector` to `dst` on the cooperative worker; 0 when
 // the worker is still busy.
+/* Starts a nonblocking slot-1 CD read after closing slot 2. Returns one when the request was admitted and
+ * zero while the slot-1 guard is busy. */
 s32 f_StartCooperativeDiscRead(void *dst, s32 sector, s32 size)
 {
     WorkerState *w = WORKER_STATE;
@@ -17746,6 +18399,8 @@ s32 f_StartCooperativeDiscRead(void *dst, s32 sector, s32 size)
 
 typedef struct { s32 base; s32 mul; } LzTbl;
 extern LzTbl D_800153C8[];
+/* Expands one packed area-image stream. Control bytes encode literal runs or one of seven row-relative back
+ * references derived from image width. Returns bytes written. */
 s32 f_DecompressPackedAreaImage(s16 *a0, u8 *dst, u8 *src, s32 len) {
     s32 offs[8];
     u8 *out = dst;
@@ -17771,6 +18426,8 @@ s32 f_DecompressPackedAreaImage(s16 *a0, u8 *dst, u8 *src, s32 len) {
     return out - dst;
 }
 
+/* Walks area-image descriptors, decompresses each image backward from pixel_buffer_end, uploads it to VRAM,
+ * and waits for completion. */
 void f_UploadAreaImageArchiveToVram(s32 *a, u8 *buf)
 {
     u8 *data;
@@ -17803,6 +18460,8 @@ extern s32 D_800BE0F0;
 extern s32 D_800BE0F8;
 extern u16 g_PurifiedAreas_u16;
 extern s32 g_CurrentAreaResourceOffsets_s32Array[];
+/* Loads the current normal or purified area index page and image interval, uploads its images, and publishes
+ * 42 packed resource offsets. */
 void f_LoadCurrentAreaIndexAndImages(void)
 {
     u8 *w = g_CurrentCooperativeWorker;
@@ -17827,11 +18486,14 @@ void f_LoadCurrentAreaIndexAndImages(void)
     }
 }
 
+/* Loads one resource selected from the resident eight-byte sector/size descriptor table. */
 void f_LoadIndexedDiscResource(void *dst, u8 i, s32 c, void *d)
 {
     f_ReadDiscBytesFromSector(dst, D_800BE118[i].sector, D_800BE118[i].size, d);
 }
 
+/* For modes other than 3, cooperatively loads the selected gameplay overlay at 0x80106228, then publishes its
+ * entry point and current global pointer for worker restart. */
 void f_LoadGameplayOverlayAndResolveEntry(void **out, s32 i)
 {
     void *v;
@@ -17884,6 +18546,7 @@ void func_8004514C(void)
 }
 
 extern u32 g_CurrentAreaResourceOffsets[];
+/* Loads one current-area resource interval into the RAM base assigned to a resource group. */
 void f_LoadResourceChunkIntoGroup(s32 idx, s32 group)
 {
     s32 start = g_CurrentAreaResourceOffsets[idx];
@@ -17907,6 +18570,8 @@ void f_TerminateCurrentCooperativeWorker(void);
 void f_YieldCurrentCooperativeWorker(s16 arg0);
 u8 *f_LoadAreaAudioResources(s16 idx, u8 *buf);
 void f_LoadIndexedAreaPoolResource();
+/* Complete area-change worker: loads the overlay, area index/images, resource archive, appearance data, and
+ * resource-group pointer map before publishing completion. */
 void f_LoadCurrentAreaRuntimeWorker(void) {
     Worker_52C0 *w;
     u8 *g;
@@ -17988,10 +18653,12 @@ void f_LoadCurrentAreaRuntimeWorker(void) {
     f_TerminateCurrentCooperativeWorker();
 }
 
+/* Loads one indexed disc resource at the shared area-pool base 0x8018A000. */
 void f_LoadIndexedAreaPoolResource(s32 arg0, s32 arg1, s32 arg2, void *arg3) {
     f_LoadIndexedDiscResource((void *)0x8018A000, arg0 & 0xFF, arg2, arg3);
 }
 
+/* Starts a cooperative read of one indexed current-area resource into the shared area pool. */
 s32 f_StartIndexedAreaPoolLoad(s32 i)
 {
     return f_StartCooperativeDiscRead((void *)0x8018A000, g_CurrentAreaResourceSector, D_800BE118_Range8bArray[i].size) != 0;
@@ -18001,6 +18668,10 @@ extern s8 D_1F8001BC[];
 extern s8 D_1F8001BE[];
 extern s8 D_1F8001C0[];
 extern s8 D_1F8001C4[];
+/* Builds a terrain probe from actor position +0x2E/+0x32/+0x36, a yaw-relative forward distance, and a
+ * vertical offset. A resolved ordinary surface applies the signed Y correction and returns one; terrain
+ * classes 0x600/0x700, and class 0x100 outside the permitted area mode, return two. Missing terrain returns
+ * zero. */
 s32 f_ProbeActorTerrainAtOffset(u8 *arg0, s16 arg1, s32 arg2, s16 arg3)
 {
     s32 temp_a1;
@@ -18044,6 +18715,10 @@ extern u16 g_GroundHeight;
 s32 f_EvaluateTerrainVerticalSurface(s16 k, s32 mode);
 
 /* Runs the vertical-surface records of the probe's cell; clears the surface result when none answers. */
+/* Projects the active X/Z probe into cell-local coordinates, walks the current cell's eight-byte
+ * vertical-surface records, and selects the first surface compatible with probe Y. Publishes surface flags, Y
+ * correction, and three-byte profile pointer in shared terrain scratch state. Returns zero for no contact and
+ * the accepted surface classification otherwise. */
 s32 f_ResolveTerrainProbeVerticalContact(void)
 {
     s32 first = 1;
@@ -18074,6 +18749,10 @@ s32 f_ResolveTerrainProbeVerticalContact(void)
 
 extern u8 *D_1F8001E8;
 extern s16 D_1F8001C2;
+/* Interpolates one eight-byte vertical-surface record at the cell-local profile coordinate and compares its Y
+ * with the active probe. Accepted surfaces publish signed Y correction, surface flags, and profile pointer.
+ * Returns one for an accepted surface, zero when a distant first candidate is disallowed, and minus one when
+ * iteration should continue to another candidate. */
 s32 f_EvaluateTerrainVerticalSurface(s16 k, s32 mode)
 {
     u16 save = g_GroundHeight;
@@ -18188,6 +18867,9 @@ typedef struct { u8 pad[0x2E]; u16 f2E; u8 p30[2]; u16 f32; u8 p34[2]; u16 f36; 
 extern s16 D_1F8001C6;
 extern u8 D_1F800258;
 s16 f_ResolveTerrainProbeHorizontalSurfaceBySideMask(u16 mask, s16 step, s16 a2);
+/* Projects a radial probe from the actor at probe_yaw and height_offset, searches terrain cells in both
+ * lateral directions, and pushes the actor position out of a resolved horizontal terrain contact. Returns
+ * true for the primary-side resolution. */
 s32 f_ResolveActorRadialTerrainContact(u8 *a, s16 rad, s16 dx, s16 ang)
 {
     s16 dz;
@@ -18321,6 +19003,9 @@ s32 f_ResolveActorRadialTerrainContact(u8 *a, s16 rad, s16 dx, s16 ang)
 }
 
 extern u8 *D_1F8001D8_u8Ptr;
+/* Scans the selected terrain cell's surface records for the requested horizontal side mask, evaluates
+ * matching profiles, publishes transformed cell coordinates in terrain scratch state, and returns zero, the
+ * side mask, or the side mask with continuation bit 0x8000. */
 s16 f_ResolveTerrainProbeHorizontalSurfaceBySideMask(u16 mask, s16 step, s16 a2)
 {
     u16 m2;
@@ -18388,6 +19073,9 @@ s16 f_ResolveTerrainProbeHorizontalSurfaceBySideMask(u16 mask, s16 step, s16 a2)
     return (s16)mask;
 }
 
+/* Evaluates one horizontal terrain surface against the current scratchpad probe. It handles flat and sloped
+ * profiles, side orientation, optional step-up tolerance, and publishes the accepted local coordinates,
+ * surface flags, and material-record pointer. */
 s32 f_EvaluateTerrainHorizontalSurface(s16 k, s16 w, s16 a2, s16 a3)
 {
     u16 hi;
@@ -18511,6 +19199,9 @@ s32 f_EvaluateTerrainHorizontalSurface(s16 k, s16 w, s16 a2, s16 a3)
     return -1;
 }
 
+/* Projects a radial probe from the actor, tests the selected terrain-cell side, then retries from the
+ * opposite radial point. Returns true only when the primary probe side contacts a matching horizontal
+ * surface; actor position is not changed. */
 s32 f_TestActorRadialTerrainContact(u8 *a, s16 rad, s32 dy, s16 ang)
 {
     u32 dz;
@@ -18562,6 +19253,9 @@ s32 f_TestActorRadialTerrainContact(u8 *a, s16 rad, s32 dy, s16 ang)
 
 typedef struct { u8 pad[0x2E]; u16 f2E; u8 p30[2]; u16 f32; u8 p34[2]; u16 f36; u8 p38[0x1E]; s16 f56; } ActQ;
 s16 f_ResolveTerrainProbeHorizontalSurfaceBySideMask();
+/* Projects a probe along the actor's facing yaw, resolves matching horizontal surfaces, iteratively follows
+ * continuation edges up to ten times, pushes the actor to the accepted contact, applies step height when
+ * permitted, and returns the terrain class encoded by surface flag bits 9-10. */
 s32 func_80046A44(u8 *a, s16 rad, s16 dy, s16 r2)
 {
     s16 dx;
@@ -18645,6 +19339,9 @@ s32 func_80046A44(u8 *a, s16 rad, s16 dy, s16 r2)
 }
 
 s32 f_ResolveTerrainProbeSurfaceBySideMask(u16 mask, s16 flag);
+/* Builds a yaw-relative terrain probe and resolves vertical or side contact while correcting actor position.
+ * It retries continued side contacts for up to ten one-unit adjustments and returns zero, one, two, four,
+ * eight, -1, or -2 according to the resolved terrain class. */
 s32 f_ResolveActorDirectionalTerrainContact(u8 *a, s16 rad, s16 dy, s16 ang)
 {
     s16 dx;
@@ -18758,6 +19455,10 @@ s32 f_ResolveActorDirectionalTerrainContact(u8 *a, s16 rad, s16 dy, s16 ang)
     } while (1);
 }
 
+/* Scans the selected terrain cell's surface records using a directional side mask and continuation state. It
+ * publishes the accepted surface in shared terrain scratch state and returns zero for no surface, the side
+ * mask for a completed side contact, or the side mask with bit 0x8000 when resolution must continue from the
+ * adjusted probe. */
 s32 f_ResolveTerrainProbeSurfaceBySideMask(u16 mask, s16 flag)
 {
     s32 first;
@@ -18831,6 +19532,9 @@ next:
     return (s16)mask;
 }
 
+/* Builds a yaw-relative terrain probe and classifies vertical or left/right side contact without applying
+ * actor-position correction. Returns zero, one, two, four, eight, -1, or -2 according to the selected surface
+ * and terrain class. */
 s32 f_ClassifyActorDirectionalTerrainContact(u8 *arg0, s32 arg1, s32 arg2, s32 arg3)
 {
     s32 temp_a1;
@@ -18889,6 +19593,9 @@ s32 f_ClassifyActorDirectionalTerrainContact(u8 *arg0, s32 arg1, s32 arg2, s32 a
 }
 
 void f_SelectAreaPlaneCollisionTables(u8 i);
+/* Copies actor X/Y/Z into shared terrain scratch state, resolves the actor's approximate area plane, follows
+ * linked plane-cell records, projects X/Z onto the plane and cell profile, and writes corrected X/Z back to
+ * actor +0x2E/+0x36. Returns zero when no collision cell exists, otherwise the area-plane transition result. */
 s32 f_ResolveActorAreaPlanePosition(u8 *a)
 {
     s32 r;
@@ -18929,6 +19636,9 @@ extern u16 D_1F8001BC_u16;
 extern u16 D_1F8001C0_u16;
 void f_LoadAreaPlaneDescriptor(u8 idx);
 s32 f_TransitionOrClampAreaPlaneEndpoint(u8 *a, s32 m);
+/* Validates actor approximate-plane byte +0x2A, selects or loads the corresponding area-plane descriptor,
+ * crosses a linked endpoint or clamps an unlinked endpoint when needed, and projects shared X/Z onto the
+ * descriptor's dominant axis. Returns one for a usable plane and minus one after an unlinked endpoint clamp. */
 s32 f_ProjectActorOntoAreaPlane(u8 *a)
 {
     u16 h = *D_1F8001C8;
@@ -18972,6 +19682,9 @@ s32 f_ProjectActorOntoAreaPlane(u8 *a)
 
 void f_LoadAreaPlaneDescriptor(u8 idx);
 s32 f_TransitionOrClampAreaPlaneEndpoint(u8 *a, s32 m);
+/* Probe-only area-plane projection used after a caller has built shared X/Y/Z test coordinates. It loads
+ * actor plane +0x2A, crosses or clamps the nearest endpoint without immediately changing that actor byte, and
+ * projects probe X/Z onto the active descriptor. */
 void f_ProjectTerrainProbeOntoAreaPlane(u8 *a)
 {
     s32 c;
@@ -19052,6 +19765,9 @@ s32 func_80047B5C(u8 *a, s32 b)
 #define BC (*(u16 *)D_1F8001BC)
 #define C0 (*(u16 *)D_1F8001C0)
 #define E0 (*(u16 **)&D_1F8001E0)
+/* Converts shared X/Z into 64-unit row and span coordinates, resolves the corresponding eight-byte
+ * collision-cell record, and follows directional or height-selected link records until a concrete cell is
+ * reached. Publishes the selected cell and returns one; returns zero outside the plane grid. */
 s32 f_FindAreaPlaneCollisionCell(void) {
     s16 col, row;
     s32 x, zz;
@@ -19177,6 +19893,9 @@ s32 f_FindAreaPlaneCollisionCell(void) {
 }
 
 /* Walks the cell's vertical-surface records against the probe Y and selects the terrain profile. */
+/* Walks the current collision cell's eight-byte vertical-surface records against shared probe Y and selects
+ * the associated three-byte terrain profile. The selected profile is used by movement orientation and
+ * surface-response consumers. */
 void f_SelectAreaPlaneVerticalProfile(void)
 {
     s32 first = 1;
@@ -19209,6 +19928,8 @@ void f_SelectAreaPlaneVerticalProfile(void)
 #define C6 (*(u16 *)&D_1F8001C6)
 #define BC (*(u16 *)D_1F8001BC)
 #define C0 (*(u16 *)D_1F8001C0)
+/* Transforms X/Z into the current 64-unit cell's oriented local coordinates, evaluates its encoded edge
+ * profile, and publishes the signed X/Z correction that moves the probe onto the area plane within that cell. */
 void f_ComputeAreaPlaneCellCorrection(void)
 {
     u16 sx, sz, w, h;
@@ -19308,6 +20029,9 @@ void f_ComputeAreaPlaneCellCorrection(void)
 #define C6 (*(u16 *)&D_1F8001C6)
 #define BC (*(u16 *)D_1F8001BC)
 #define C0 (*(u16 *)D_1F8001C0)
+/* Projects the active X/Z probe through the current collision cell's orientation and edge profile, updates
+ * shared X/Z plus cell-local coordinates, and returns the low profile coordinate encoded in cell word +0x06
+ * for vertical-surface interpolation. */
 s32 f_ProjectProbeWithinTerrainCell(void)
 {
     u16 sx, sz, w, h;
@@ -19433,6 +20157,9 @@ void func_80048654(u8 *a)
 extern s8 *D_1F8001E8_s8Ptr;
 extern s16 g_GroundYaw_s16;
 extern s16 g_GroundPitch_s16;
+/* Resolves the actor's area plane and concrete collision cell, selects its three-byte vertical-surface
+ * profile, and publishes surface yaw and pitch in shared terrain scratch state. Returns one after resolving a
+ * profile or zero outside the collision grid. */
 s32 f_ResolveActorTerrainSurfaceOrientation(u8 *a)
 {
     s32 x, z;
@@ -19491,6 +20218,9 @@ s32 func_80048894(u8 *a)
     return 1;
 }
 
+/* Queries the area-plane collision cell below the actor's X/Z position at probe_height, follows linked
+ * area-plane records, selects the matching surface, and publishes its normal yaw and pitch to shared terrain
+ * scratch state. */
 s32 f_QueryActorTerrainSurface(u8 *a, s16 h)
 {
     s32 x, z;
@@ -19524,6 +20254,9 @@ s32 f_QueryActorTerrainSurface(u8 *a, s16 h)
     return 1;
 }
 
+/* Scans the current scratch collision cell's surface records, interpolates their heights, and selects the
+ * surface appropriate to the scratch probe height. Publishes height, material flags, and the normal-vector
+ * pointer in shared terrain scratch state. */
 s32 f_SelectTerrainSurfaceForProbeHeight(void)
 {
     s32 first = 1;
@@ -19618,6 +20351,8 @@ void func_80048D3C(void)
     }
 }
 
+/* Loads one indexed area-plane descriptor into shared scratch state: two X/Z endpoints, dominant-axis spans,
+ * fixed-point slope, and the two linked endpoint plane indices. */
 void f_LoadAreaPlaneDescriptor(u8 idx)
 {
     u16 *t = D_1F8001C8;
@@ -19655,6 +20390,9 @@ void f_LoadAreaPlaneDescriptor(u8 idx)
 }
 
 void f_LoadAreaPlaneDescriptor(u8 idx);
+/* Chooses the area-plane endpoint nearest shared X/Z. A linked endpoint loads its neighboring plane and
+ * returns one; an unlinked endpoint clamps X/Z and returns minus one. When preserve_actor_plane is zero, a
+ * transition also updates actor approximate-plane byte +0x2A. */
 s32 f_TransitionOrClampAreaPlaneEndpoint(u8 *a, s32 m)
 {
     u16 x0, z0, x1, z1;
@@ -19695,6 +20433,9 @@ s32 f_TransitionOrClampAreaPlaneEndpoint(u8 *a, s32 m)
 extern s8 D_1F8001C8_s8Array[];
 extern s8 D_1F8001B2_s8Array[];
 extern s8 D_1F8001B4_s8Array[];
+/* Scans all area-plane descriptors for shared X/Z inside each endpoint bounding box with a 0x80-unit margin.
+ * Stores the matching one-based index in actor +0x2A and loads it. If none matches, defaults to plane one and
+ * its first endpoint. */
 void f_SelectAreaPlaneContainingPosition(u8 *a) {
     u16 *p;
     u16 *pp;
@@ -19752,14 +20493,21 @@ g = *(u16 *)D_1F8001C0; lo -= 0x80; hi += 0x80; w = hi - lo; g -= lo;
     *(u16 *)D_1F8001C0 = *(u16 *)D_1F8001B4_s8Array;
 }
 
+/* Calls f_ProbeActorTerrainAtOffset using actor yaw +0x56 and returns its 0/1/2 terrain classification
+ * unchanged. The return type is confirmed by numerous callers that branch on v0. */
 s32 f_ProbeActorTerrainAlongFacing(s32 arg0, s32 arg1, s32 arg2) {
     return f_ProbeActorTerrainAtOffset(arg0, (s32) (s16) arg1, (s32) (s16) arg2, (s32) M2C_FIELD(arg0, s16 *, 0x56));
 }
 
+/* Facing-yaw wrapper for the non-correcting vertical terrain classifier. A00 support-attachment callbacks
+ * branch on its zero/one/two result. */
 s32 f_ClassifyActorTerrainAlongFacing(s32 arg0, s32 arg1, s32 arg2) {
     return f_ClassifyActorTerrainAtOffset(arg0, (s32) (s16) arg1, (s32) (s16) arg2, (s32) M2C_FIELD(arg0, s16 *, 0x56));
 }
 
+/* Builds a yaw-relative terrain probe and classifies vertical contact without applying the shared Y
+ * correction. Returns zero for no surface, one for ordinary terrain, and two for excluded 0x100/0x600/0x700
+ * terrain classes. */
 s32 f_ClassifyActorTerrainAtOffset(u8 *arg0, s16 arg1, s32 arg2, s16 arg3)
 {
     s32 temp_a1;
@@ -19828,6 +20576,8 @@ s32 func_8004951C(s32 arg0, s32 arg1, s32 arg2) {
     return func_80045B30(arg0, (s32) (s16) arg1, (s32) (s16) arg2, (s32) M2C_FIELD(arg0, s16 *, 0x56));
 }
 
+/* Facing-yaw wrapper for f_ResolveActorRadialTerrainContact. The resident MIPS wrapper preserves the callee's
+ * boolean result. */
 s32 f_ResolveActorFacingTerrainContact(s32 arg0, s32 arg1, s32 arg2) {
     return f_ResolveActorRadialTerrainContact(arg0, (s32) (s16) arg1, (s32) (s16) arg2, (s32) M2C_FIELD(arg0, s16 *, 0x56));
 }
@@ -19836,10 +20586,14 @@ s32 func_8004957C(s32 arg0, s32 arg1, s32 arg2) {
     return f_TestActorRadialTerrainContact(arg0, (s32) (s16) arg1, (s32) (s16) arg2, (s32) M2C_FIELD(arg0, s16 *, 0x56));
 }
 
+/* Facing-yaw wrapper for the position-correcting directional terrain resolver. Returns the resolver's signed
+ * contact class unchanged. */
 s32 f_ResolveActorDirectionalTerrainAlongFacing(s32 arg0, s32 arg1, s32 arg2) {
     return f_ResolveActorDirectionalTerrainContact(arg0, (s32) (s16) arg1, (s32) (s16) arg2, (s32) M2C_FIELD(arg0, s16 *, 0x56));
 }
 
+/* Facing-yaw wrapper for the non-mutating directional terrain classifier. A00 chick and town-creature
+ * callbacks branch on its signed contact class. */
 s32 f_ClassifyActorDirectionalTerrainAlongFacing(s32 arg0, s32 arg1, s32 arg2) {
     return f_ClassifyActorDirectionalTerrainContact(arg0, (s32) (s16) arg1, (s32) (s16) arg2, (s32) M2C_FIELD(arg0, s16 *, 0x56));
 }
@@ -19858,6 +20612,8 @@ s32 func_8004960C(u8 *a, s32 b)
     return 1;
 }
 
+/* Converts the currently selected signed three-byte terrain profile into yaw and pitch, writes its scaled
+ * X/Y/Z components to actor +0x48/+0x4A/+0x4C, and publishes the angles in shared terrain scratch state. */
 void f_ApplyTerrainProfileOrientationToActor(u8 *a)
 {
     s8 *p = (s8 *)D_1F8001E8;
@@ -19876,6 +20632,9 @@ void f_ApplyTerrainProfileOrientationToActor(u8 *a)
     g_GroundPitch = r;
 }
 
+/* Derives the active area plane's horizontal heading from its two shared X/Z endpoints, writes cosine/sine
+ * direction components to actor +0x48/+0x4C with zero pitch, and publishes the reversed heading in shared
+ * terrain scratch state. */
 void f_ApplyAreaPlaneDirectionToActor(u8 *a)
 {
     s32 c;
@@ -19922,6 +20681,9 @@ extern SpuVoiceSlot_238 g_SoundEffectVoiceSlots[];
 extern s16 g_ActiveSequenceId;
 extern s32 g_ReservedSequenceVoiceCount;
 typedef struct { s16 h0; s16 y; u8 pad[0x88]; } PopupLine_474;
+/* Projects the active probe onto actor area plane +0x2A, selects that plane's collision tables, and resolves
+ * a concrete cell. Plane-link cells update actor +0x2A and repeat. Returns one after a concrete cell is
+ * selected or zero outside the grid. */
 s32 f_FindTerrainCellForActorProbe(u8 *a)
 {
     do {
@@ -19938,6 +20700,8 @@ s32 f_FindTerrainCellForActorProbe(u8 *a)
     return 1;
 }
 
+/* Resolves the selected area plane's row metadata, concrete-cell, link-cell, vertical-surface, and three-byte
+ * profile table pointers from the packed terrain data block. */
 void f_SelectAreaPlaneCollisionTables(u8 i)
 {
     u16 *base = D_1F8001C8;
@@ -20078,6 +20842,8 @@ void func_80049A60(u8 *a, s32 alt)
     }
 }
 
+/* Runs the stateful health-pickup animation/timer and applies hp_amount. Returns nonzero only when the pickup
+ * sequence has completed. */
 s32 f_GrantPickupHealth(u8 *a, s32 n)
 {
     u8 *t = (u8 *)g_Tomba;
@@ -20118,6 +20884,8 @@ s32 f_GrantPickupHealth(u8 *a, s32 n)
 }
 
 extern u8 g_MaxHp_u8;
+/* Applies the shared Pot of Life maximum-HP increase and refills current HP one point every four ticks until
+ * the new cap is reached. Returns one when the staged refill is complete. */
 s32 f_ApplyPotOfLifeMaxHpIncrease(u8 *a)
 {
     u8 *inv = g_Tomba_u8Array_2;
@@ -20183,6 +20951,8 @@ static inline s32 Despawn_A2A0(s32 arg0) {
     }
     return f_PlaySoundEffect(0x28, 0, 0);
 }
+/* Handles ground reward selector 0x0F. The first half increments g_PotOfLifeStocked and completes after its
+ * message; the second half resets the counter and enters the shared maximum-HP increase. */
 s32 f_GrantHalfPotOfLifePickup(u8 *a)
 {
     u8 *g;
@@ -20224,6 +20994,8 @@ s32 f_GrantHalfPotOfLifePickup(u8 *a)
     return 0;
 }
 
+/* Handles ground reward selector 0x10 by entering the shared Pot of Life maximum-HP increase without using
+ * the stored-half counter. */
 s32 f_GrantPotOfLifePickup(u8 *a)
 {
     u8 *g;
@@ -20258,6 +21030,11 @@ void f_AddItemWithMessage(s32 item, s32 n);
 void f_AddItemWithoutMessage(s32 item, s32 n);
 void f_RemoveItemWithoutMessage(s32 item, s32 count);
 void f_QueueResourceMessage(s16 id, u8 arg);
+/* Grants a non-gem pickup reward. pickup->item_id at +0x68 is the actual game item ID; subtracting one is
+ * used only to index this function's switch. Returns nonzero after reward/effect setup.\n\nEvent ownership
+ * atlas: starts 0x09 Cools Off and Disappears!, 0x18 The Hidden Diary!, 0x3E Feed the Chicks, 0x4D The Fuel
+ * that Burns Well, 0x50 The Best Hash Potatoes!; completes 0x0F Look for the Hammer!, 0x58 Strange Fruit,
+ * 0x59 Normal Fruit. */
 s32 f_GrantNonGemPickupReward(u8 *a)
 {
     s32 it;
@@ -20440,6 +21217,9 @@ extern s32 g_FileTableEntry10;
 extern u8 *D_800A58FC[];
 extern u8 g_PantsFound;
 void f_StartActorTimedFrameSequence(u8 *actor, u16 **table, s32 index);
+/* Initializes a sprite-backed ground pickup from pickup->reward_type. The selector indexes the eight-byte
+ * table at g_GroundPickupRewardDefinitions; its fields choose sequence, palette, bounds, and the final item
+ * ID copied to pickup->item_id. Selector 0x18 advances to 0x19 after Fast Pants were found. */
 void f_InitializeSpriteGroundPickupFromRewardSelector(u8 *a)
 {
     u8 *e;
@@ -20485,6 +21265,9 @@ void f_InitializeSpriteGroundPickupFromRewardSelector(u8 *a)
 }
 
 extern u8 g_GroundPickupRewardDefinitions_u8Array_2[];
+/* Initializes a model-backed ground pickup from the eight-byte reward definition selected by
+ * pickup->reward_type, including model resources, collision bounds, and the final item ID copied to
+ * pickup->item_id. */
 void f_InitializeModelGroundPickupFromRewardSelector(u8 *a)
 {
     u8 *e = g_GroundPickupRewardDefinitions_u8Array_2 + a[3] * 8;
@@ -20549,6 +21332,8 @@ static inline void PickupMagic(u8 *a)
     f_PlaySoundEffect(0x28, 0, 0);
     g_IncreaseMagicGauge = 1;
 }
+/* Primary walk-over pickup state machine. Lifecycle state +0x04 dispatches initialization, interaction,
+ * reward resolution, and cleanup. */
 void f_HandleOverworldItemPickup(u8 *a)
 {
     u8 *g;
@@ -20826,6 +21611,8 @@ void func_8004B2E8(void)
     f_PlaySoundEffect(0x28, 0, 0);
 }
 
+/* Uses pickup RGB byte +0x18 as the tint-enable sentinel. A nonzero request writes white to
+ * +0x18/+0x19/+0x1A; zero clears +0x18. A00 quest-pickup initialization and attachment paths use this helper. */
 void f_SetPickupWhiteTintEnabled(void *arg0, s32 arg1)
 {
   unsigned long new_var;
@@ -20841,6 +21628,8 @@ void f_SetPickupWhiteTintEnabled(void *arg0, s32 arg1)
 }
 
 extern s8 g_FrameCounter[];
+/* Pulses one pickup render-flag bit from the low five bits of the global sprite-animation frame.
+ * alternate_flag selects bit 0x02; zero selects bit 0x20. The selected bit is set only on frame phase zero. */
 void f_UpdatePickupBlinkRenderFlag(void *arg0, s32 arg1) {
     if (arg1 == 0) {
         if (!(*((u16 *)g_FrameCounter) & 0x1F)) {
@@ -20857,6 +21646,7 @@ void f_UpdatePickupBlinkRenderFlag(void *arg0, s32 arg1) {
     M2C_FIELD(arg0, u8 *, 0xD) = (u8) (M2C_FIELD(arg0, u8 *, 0xD) & 0xFD);
 }
 
+/* Adds ap_amount to the persistent AP total and starts the overhead AP presentation. Returns 1. */
 s32 f_GrantPickupAP(s32 a, s32 b)
 {
     GameState *g = &g_GameState;
@@ -20867,6 +21657,7 @@ s32 f_GrantPickupAP(s32 a, s32 b)
 }
 
 extern s8 g_IncreaseMagicGauge_s8;
+/* Creates the pickup effect at the object's coordinates and requests a magic-gauge increase. Returns 1. */
 s32 f_GrantPickupMagicGauge(s32 arg0) {
     s32 temp_v0;
 
@@ -20987,6 +21778,9 @@ static inline u8 *SpawnBack_B788(void *owner, u8 item, s16 clut)
     }
     return a;
 }
+/* Runs the interactive pickup sequence for a back-equipment proxy: faces Tomba toward its linked source,
+ * advances the native grab presentation, and marks the source contact state. The Starting Beach completion
+ * path can spawn and publish Blue Bucket item 0x28 as the new back equipment. */
 void f_UpdateBackEquipmentPickupSequence(u8 *a)
 {
     u8 *t = (u8 *)g_Tomba;
@@ -21055,6 +21849,10 @@ draw:
 }
 
 extern u8 g_StoredEquippedBack_u8_2;
+/* Consumes the current back-equipped bucket and grants Water, Hot Water, or Holy Water Bucket item 0x63,
+ * 0x64, or 0x65 according to source_proxy phase +0x05. It queues the native message, clears back-equipment
+ * globals, and retires the proxy actor.\n\nEvent ownership atlas: starts 0x04 Save the Crab!; completes 0x03
+ * Pour the Water In!. */
 void f_FillEquippedBucketFromSource(u8 *a)
 {
     u8 *g0 = g_Tomba_u8Array_2;
@@ -21136,6 +21934,9 @@ static inline void Init_BB38(u8 *a)
         a[0x29] = 0;
     }
 }
+/* Lifecycle callback for the reusable back-equipment proxy. It initializes the selected one-part model,
+ * either attaches and renders it on Tomba or runs the interactive pickup sequence, dispatches bucket filling
+ * in lifecycle state two, and destroys the actor in state three. */
 void f_HandleBackEquipmentProxyActor(u8 *a)
 {
     u8 v;
@@ -21187,6 +21988,8 @@ void f_HandleBackEquipmentProxyActor(u8 *a)
     }
 }
 
+/* Allocates type-0x81 class-five actor mode one, installs f_HandleBackEquipmentProxyActor, and stores pickup
+ * behavior +0x5E and model variant +0x5C. Returns the actor or null. */
 u8 *f_SpawnBackEquipmentProxyActor(void *owner, u8 item, s16 clut)
 {
     u8 *a = f_AllocateActor(owner, 0x81, 5, 1);
@@ -21202,6 +22005,9 @@ u8 *f_SpawnBackEquipmentProxyActor(void *owner, u8 item, s16 clut)
     return a;
 }
 
+/* Positions an actor at the unoffset midpoint of two model-part world positions in mode zero. Modes one and
+ * two instead use part_a or part_b plus the signed XYZ offset. Nonzero actor types immediately rebuild
+ * unscaled model transforms. */
 void f_PositionActorFromModelParts(u8 *a, u8 mode, u8 *pa, u8 *pb, s16 *off)
 {
     switch (mode) {
@@ -21226,6 +22032,8 @@ void f_PositionActorFromModelParts(u8 *a, u8 mode, u8 *pa, u8 *pb, s16 *off)
     }
 }
 
+/* Publishes a back-equipped item ID to the stored and active equipment bytes and stores its proxy actor
+ * pointer. A00 uses it after spawning Blue Bucket item 0x28. */
 void f_SetEquippedBackItemActor(s8 item, s32 actor)
 {
     g_StoredEquippedBack = item;
@@ -21242,6 +22050,9 @@ void f_ClearBackItem(void)
     *(s32 *)(g_Tomba + 0x74) = 0;
 }
 
+/* Initializes a back-equipment proxy's one-part model from variant +0x5C: zero selects model 0, one selects
+ * model 1, and other values select model 0x17. On success it installs the shared pickup bounds and clears
+ * rotation/contact fields. */
 void f_InitializeBackEquipmentProxyModel(u8 *a)
 {
     s32 r;
@@ -21316,6 +22127,9 @@ void func_8004C01C(u8 *a)
 extern u8 *g_IndexedPersistentPickupTablesByArea[];
 s32 f_TestAppleCollectedBit(s32 n);
 s32 f_TestWorldOrOtherPickupCollectedBit(s32 n, u8 other);
+/* Selects a four-byte persistent-pickup definition by g_CurrentArea and caller-supplied index. Definition
+ * flag 0x80 selects the apple collection bank; clear records use the Other Items bank. The reward byte is a
+ * ground reward selector, not an inventory item ID. */
 u8 *f_SpawnAreaIndexedPersistentPickup(u8 *owner, u8 idx, s32 flag)
 {
     u8 *e;
@@ -21373,6 +22187,8 @@ static inline void PickupVisible(u8 *a)
         f_QueueClass5ActorForRender(a);
     }
 }
+/* Secondary pickup state machine used by behavior variants selected through +0x5E. Reward dispatch at
+ * 0x8004C778 reads +0x03 and shares the normal item and AP helpers with the primary handler. */
 void f_HandleSecondaryItemPickup(u8 *a)
 {
     switch (a[4]) {
@@ -21646,6 +22462,9 @@ if (SH(a, 0x32) > g_TombaY_s16) { a[4] = 2; a[5] = 0; }
     }
 }
 
+/* Spawns an indexed persistent pickup through f_SpawnAreaIndexedPersistentPickup. Current area 0 additionally
+ * uses g_Area0SpawnedIndexedPickupMask to prevent duplicate actors during the active scene; other areas call
+ * the spawner directly. */
 u8 *f_SpawnAreaIndexedPersistentPickupOnce(void *area, u8 idx)
 {
     Bits48_808 *g;
@@ -21667,6 +22486,8 @@ u8 *f_SpawnAreaIndexedPersistentPickupOnce(void *area, u8 idx)
     return f_SpawnAreaIndexedPersistentPickup(area, idx, 0);
 }
 
+/* Thin wrapper that spawns the current area's indexed persistent pickup with the allocator's alternate mode
+ * enabled. The exact engine meaning of that allocation mode remains unresolved. */
 void f_SpawnAreaIndexedPersistentPickupAlternateMode(void *a, u8 b)
 {
     f_SpawnAreaIndexedPersistentPickup(a, b, 1);
@@ -21736,6 +22557,8 @@ static inline s32 PickupAvail_CE14(u8 *e, u8 *g, s32 i)
     __asm__ volatile("");
     return 1;
 }
+/* Lifecycle routine for a persistent-placement manager. Its actor subtype selects one of 34 global placement
+ * tables; it suppresses collected records and tracks spawned records on the manager actor. */
 void f_HandlePersistentPickupPlacementManagerActor(u8 *a)
 {
     u8 *g = a + 0x60;
@@ -21826,6 +22649,9 @@ s32 func_8004D0D4(u8 *a, u8 *b, s32 bit)
 }
 
 void f_HandleOverworldItemPickup();
+/* Creates an overworld pickup from a 16-byte cluster reward record, copies its type, position, behavior and
+ * effect fields, runs the pickup initializer once, and forces lifecycle state two unless leave_active is
+ * nonzero. Returns the new pickup. */
 u8 *f_SpawnClusterRewardPickup(s32 unused, u8 *r, s32 leave) {
     u8 *a;
     a = f_AllocateActor(0, r[0], r[1], r[2] & 0x7F);
@@ -21893,6 +22719,8 @@ typedef struct {
 } Inv_D330;
 extern Inv_D330 g_GameState_Inv;
 extern ItemDef_D330 g_PtrItemDataType_ItemDefArray_2[];
+/* Adds amount to the item quantity, inserts a newly owned item into the appropriate inventory category, and
+ * saturates quantity at 99. */
 void f_AddInventoryQuantity(s32 item, s32 n)
 {
     s32 i;
@@ -21926,15 +22754,20 @@ void f_AddInventoryQuantity(s32 item, s32 n)
     }
 }
 
+/* Adds amount through f_AddInventoryQuantity and queues item-message mode 2. Normal physical pickup callers
+ * pass amount 1 in a1. */
 void f_AddItemWithMessage(s32 item, s32 n) {
     f_AddInventoryQuantity(item, n);
     f_QueueItemMessage(item, 2);
 }
 
+/* Adds an inventory quantity without queuing an acquired-item message. */
 void f_AddItemWithoutMessage(s32 item, s32 n) {
     f_AddInventoryQuantity(item, n);
 }
 
+/* When item quantity reaches zero, removes its displayed slot and compacts later slots in the same inventory
+ * category. */
 void f_CompactInventoryAfterRemoval(s32 item)
 {
     s32 i;
@@ -21961,6 +22794,7 @@ void f_CompactInventoryAfterRemoval(s32 item)
     }
 }
 
+/* Removes amount, queues item-message mode 1, then compacts inventory. */
 void f_RemoveItemWithMessage(s32 item, s32 count)
 {
     g_GameState.itemCounts[item] -= count;
@@ -21968,12 +22802,14 @@ void f_RemoveItemWithMessage(s32 item, s32 count)
     f_CompactInventoryAfterRemoval(item);
 }
 
+/* Removes amount and compacts inventory without queuing a message. */
 void f_RemoveItemWithoutMessage(s32 item, s32 count)
 {
     g_GameState.itemCounts[item] -= count;
     f_CompactInventoryAfterRemoval(item);
 }
 
+/* Removes amount, queues item-message mode 4, then compacts inventory. */
 void f_RemoveItemWithAltMessage(s32 item, s32 count)
 {
     g_GameState.itemCounts[item] -= count;
@@ -21981,11 +22817,13 @@ void f_RemoveItemWithAltMessage(s32 item, s32 count)
     f_CompactInventoryAfterRemoval(item);
 }
 
+/* Queues item-message mode 0 without changing inventory. */
 void f_QueueItemMessageMode0(s32 item)
 {
     f_QueueItemMessage(item, 0);
 }
 
+/* Queues item-message mode 3 without changing inventory. */
 void f_QueueItemMessageMode3(s32 item)
 {
     f_QueueItemMessage(item, 3);
@@ -21994,6 +22832,9 @@ void f_QueueItemMessageMode3(s32 item)
 typedef struct { u8 pad[0x444]; u8 world[0x80]; u8 other[0x80]; } Bits_D7EC;
 typedef struct { u8 pad[0x10]; s32 y; u16 pad14; } Cam_DA30;
 extern Cam_DA30 g_Camera_Cam_5;
+/* Sets a persistent pickup bit. A zero bank selector writes the broad world-placement bank at 0x800BFCB4; a
+ * nonzero selector writes the Other Items bank at 0x800BFD34. The world bank contains chests, gems, and
+ * ordinary map pickups. */
 void f_SetWorldOrOtherPickupCollectedBit(s32 n, u8 other)
 {
     s16 bit;
@@ -22012,6 +22853,7 @@ typedef struct SpuAttrLite { u32 mask; s16 mvolL; s16 mvolR; s16 h8; s16 hA; s16
 extern SpuAttrLite g_AudioCommonAttributes_SpuAttrLite;
 typedef struct Slot4Cb { u8 b[0x4C]; } Slot4Cb;
 extern Slot4Cb D_80100400_Slot4CbArray[];
+/* Sets one bit in the apple collection bank beginning at 0x800BFDB4. */
 void f_SetAppleCollectedBit(s32 n)
 {
     s32 byte = n / 8;
@@ -22020,6 +22862,8 @@ void f_SetAppleCollectedBit(s32 n)
     g_GameState.appleBits[(s16)byte] |= 1 << (s16)bit;
 }
 
+/* Tests a persistent pickup bit. A zero bank selector reads the broad world-placement bank at 0x800BFCB4; a
+ * nonzero selector reads the Other Items bank at 0x800BFD34. */
 s32 f_TestWorldOrOtherPickupCollectedBit(s32 n, u8 other)
 {
     s16 bit;
@@ -22032,6 +22876,7 @@ s32 f_TestWorldOrOtherPickupCollectedBit(s32 n, u8 other)
     return ((Bits_D7EC *)&g_GameState)->other[(s16)byte] & (1 << bit);
 }
 
+/* Tests one bit in g_ApplesCollected using the supplied signed bit index. */
 s32 f_TestAppleCollectedBit(s32 n)
 {
     s16 bit;
@@ -22055,6 +22900,9 @@ void func_8004D8B0(void)
 
 void f_HandlePersistentChestActor();
 void f_HandleOverworldItemPickup();
+/* Walks one of 34 sentinel-terminated, 16-byte persistent pickup placement tables. It tests the selected
+ * world or apple persistence bit, allocates each uncollected actor, and copies position, reward, location,
+ * extended-mode, and packed chest-drop fields. */
 void f_SpawnPersistentPickupPlacementTable(s32 k, s16 v)
 {
     u8 *e;
@@ -22117,6 +22965,9 @@ void f_SpawnPersistentPickupPlacementTable(s32 k, s16 v)
 typedef struct { s16 vx, vy, vz, pad; } SVec_9DD0;
 extern SVec_9DD0 g_ScratchVectorA_SVec;
 extern SVec_9DD0 g_ScratchVectorB_SVec;
+/* Transforms a fixed local offset through the current used-item attachment anchor, updates the item's world
+ * position, queues it for rendering, advances its timed frames, and returns one when the item-use mode has
+ * ended. */
 s32 f_UpdateUsedItemAttachmentPresentation(u8 *a)
 {
     u8 *o;
@@ -22412,6 +23263,7 @@ void func_8004DF94(u8 *a)
     }
 }
 
+/* Event ownership atlas: starts 0x64 Mythical Tower of Wisdom. */
 s32 f_RevealMythicalTowerDoor(u8 *a)
 {
     switch (*(s16 *)(a + 0x60)) {
@@ -22719,6 +23571,8 @@ void func_8004E928(u8 *a)
     }
 }
 
+/* Measures one encoded message line in eight-pixel glyph cells and optionally returns the encoded byte count
+ * consumed before its terminator. */
 s16 f_MeasureEncodedMessageLine(u8 *msg, u8 *len)
 {
     u8 *start;
@@ -22748,6 +23602,8 @@ s16 f_MeasureEncodedMessageLine(u8 *msg, u8 *len)
     }
 }
 
+/* Appends an item-category control byte and the runtime item name converted from ASCII into the game's
+ * popup-text encoding. */
 u8 *f_AppendItemNameToPopupText(u8 *out, u8 *src)
 {
     u8 *s;
@@ -22834,6 +23690,8 @@ void func_8004EB94(u8 *s, s32 y) {
     ot[3] = (u32)p;
 }
 
+/* Builds the three-halfword item-message token payload and queues it. Modes select acquired, removed, used,
+ * or equipment message groups. */
 void f_QueueItemMessage(s32 item, s32 kind)
 {
     u16 msg[3];
@@ -22860,6 +23718,8 @@ void f_QueueItemMessage(s32 item, s32 kind)
 
 void f_QueuePopupMessage(u8 *text, s32, s32);
 // Queues resource message `id` of the message bank as a pop-up.
+/* Resolves message_id through the loaded message offset table and queues the referenced encoded text without
+ * copying it into a token payload. */
 void f_QueueResourceMessage(s16 id, u8 arg)
 {
     f_QueuePopupMessage(g_PopupManager.text + g_PopupManager.offsets[id], -1, arg);
@@ -22878,6 +23738,8 @@ void func_8004EDDC(s16 a, s16 b)
     f_QueuePopupMessage(m, 2, 0x40);
 }
 
+/* Resets a 0x20-byte queued popup request, clearing its direct-text pointer and filling the twelve token
+ * slots with 0xFFFF sentinels. */
 void f_ResetPopupRequest(PopupRequest *req)
 {
     u32 none = 0xFFFF;
@@ -22890,6 +23752,7 @@ void f_ResetPopupRequest(PopupRequest *req)
 }
 
 void *memset(void *, s32, s32);
+/* Clears one 0x8C-byte active popup row and restores the encoded-text empty sentinels. */
 void f_ResetPopupDisplayEntry(PopupDisplayEntry *e)
 {
     memset(e, 0, sizeof(PopupDisplayEntry));
@@ -22899,6 +23762,7 @@ void f_ResetPopupDisplayEntry(PopupDisplayEntry *e)
 
 typedef struct { s32 w[0x23]; } Popup_EE90;
 typedef struct { u8 pad[8]; s16 count; u8 padA[2]; Popup_EE90 e[1]; } PopupList_EE90;
+/* Removes the oldest active popup row, compacts the remaining 0x8C-byte rows, and resets the vacated entry. */
 void f_RemoveOldestPopupDisplayEntry(PopupList_EE90 *m)
 {
     s32 i;
@@ -22912,6 +23776,8 @@ void f_RemoveOldestPopupDisplayEntry(PopupList_EE90 *m)
 
 // Copies one segment of an encoded message (bytes up to the 0xFA page break or the 0xFF end) and ends the copy
 // with 0xFF; returns the end of the copy.
+/* Copies one encoded message segment up to its page/end marker and writes a 0xFF terminator at the
+ * destination. */
 u8 *f_CopyEncodedMessageSegment(u8 *dst, u8 *src)
 {
     u32 page = 0xFA;
@@ -22925,6 +23791,7 @@ u8 *f_CopyEncodedMessageSegment(u8 *dst, u8 *src)
 }
 
 extern u8 g_AudioCommonAttributes[];
+/* Advances through encoded page separators and returns the start of the requested message page. */
 u8 *f_FindEncodedMessagePage(u8 *p, s32 n)
 {
     if (n == 0) { return p; }
@@ -22937,6 +23804,8 @@ u8 *f_FindEncodedMessagePage(u8 *p, s32 n)
 }
 
 extern u8 g_Tomba_active;
+/* Counts encoded message lines/pages while returning their maximum eight-pixel-cell width through
+ * maximum_width. */
 u8 f_MeasureEncodedMessageBlock(u8 *msg, s16 *maxw)
 {
     s32 n = 0;
@@ -22962,6 +23831,8 @@ u8 f_MeasureEncodedMessageBlock(u8 *msg, s16 *maxw)
 typedef struct { u8 b[12]; } FppItem;
 extern FppItem g_PtrItemDataType_FppItemArray[];
 extern u8 g_PopupManager_u8Array[];
+/* Formats one tokenized popup page. Plain tokens expand item definitions; high-bit tokens resolve message
+ * resources. Returns the rendered line width. */
 s32 f_FormatPopupPayloadPage(u8 *out, u16 *tok, s16 page)
 {
     u8 *mgr = g_PopupManager_u8Array;
@@ -22986,6 +23857,8 @@ s32 f_FormatPopupPayloadPage(u8 *out, u16 *tok, s16 page)
 typedef struct { u8 *src; u16 tok[14]; } Req_AP;
 typedef struct { s16 x; s16 y; s16 w; s16 h; u8 idx; u8 pages; u8 st; u8 tm; s16 c; s16 e; u8 text[0x2D]; u8 next[0x2F]; Req_AP req; } Ent_AP;
 typedef struct { u8 a; u8 st; s16 pad2; s16 t; s16 pad6; s16 count; s16 pending; Ent_AP e[1]; } Mgr_AP;
+/* Builds a new active display row from the oldest popup request, measures its pages, centers it, copies
+ * request metadata, and increments the active-row count. */
 void f_AppendPopupDisplayEntry(Mgr_AP *m, Req_AP *q)
 {
     Ent_AP *e = &m->e[m->count];
@@ -23036,6 +23909,8 @@ void f_AppendPopupDisplayEntry(Mgr_AP *m, Req_AP *q)
     m->count++;
 }
 
+/* Promotes the oldest pending 0x20-byte request into an active row, compacts the pending FIFO, and resets the
+ * vacated request slot. */
 void f_PromoteNextPopupRequest(u8 *m)
 {
     PopupReq32 *q;
@@ -23056,6 +23931,7 @@ void f_PromoteNextPopupRequest(u8 *m)
     f_ResetPopupRequest(q);
 }
 
+/* When a request is pending, promotes it and advances the popup manager from idle into slide-in state. */
 void f_BeginPopupSlideIn(void *arg0) {
     if (M2C_FIELD(arg0, s16 *, 0xA) != 0) {
         f_PromoteNextPopupRequest(arg0);
@@ -23065,6 +23941,8 @@ void f_BeginPopupSlideIn(void *arg0) {
 }
 
 typedef struct { s16 x; s16 y; u8 pad[0x88]; } Rec_F474;
+/* Moves active rows toward their stacked display positions and enters the dwell/page state once the newest
+ * row reaches its target. */
 void f_UpdatePopupSlideIn(u8 *a)
 {
     Rec_F474 *r = (Rec_F474 *)(a + 0xC);
@@ -23096,6 +23974,8 @@ void f_UpdatePopupSlideIn(u8 *a)
 typedef struct { u8 *src; u16 tok[14]; } Req_DW;
 typedef struct { s16 x; s16 y; s16 w; s16 h; u8 idx; u8 pages; u8 st; u8 tm; s16 c; s16 e; u8 text[0x2D]; u8 next[0x2F]; Req_DW req; } Ent_DW;
 typedef struct { u8 a; u8 st; s16 pad2; s16 t; s16 pad6; s16 count; s16 pending; Ent_DW e[1]; } Mgr_DW;
+/* Waits for the native dwell interval, advances each row to its next encoded page where available, and starts
+ * row dismissal. */
 void f_UpdatePopupDwellAndAdvancePage(Mgr_DW *m)
 {
     Ent_DW *e;
@@ -23139,6 +24019,8 @@ void f_UpdatePopupDwellAndAdvancePage(Mgr_DW *m)
     }
 }
 
+/* Animates completed rows out, installs staged pages, removes finished rows, and selects idle, slide-in, or
+ * dwell as the next manager state. */
 void f_UpdatePopupDismissal(u8 *p)
 {
     s32 done = 0;
@@ -23203,6 +24085,8 @@ void f_UpdatePopupDismissal(u8 *p)
 }
 
 void f_RemoveOldestPopupDisplayEntry();
+/* Queue-pressure path used before a ninth pending request: bounds active rows, promotes one request
+ * immediately, rebuilds row text/positions, and resumes the dwell state. */
 void f_ForcePromotePopupRequest(Mgr_AP *m)
 {
     Ent_AP *e;
@@ -23251,6 +24135,8 @@ void f_ForcePromotePopupRequest(Mgr_AP *m);
 void f_ResetPopupRequest(PopupRequest *req);
 
 /* K&R definition: the narrow s16 / u8 parameters keep retail's register choice while matching the (u8 *, s32, s32) prototype above. */
+/* Appends a popup request. Storage mode -1 retains a direct encoded-text pointer; other values copy a
+ * 0xFFFE-terminated token payload. Queue pressure is relieved before a ninth pending entry. */
 void f_QueuePopupMessage(text, mode, kind)
     u8 *text;
     s16 mode;
@@ -23382,6 +24268,8 @@ void func_8004FD30(void)
 typedef struct { u8 state; u8 sub; u8 pad2[8]; s16 pending; u8 padC[0x2A4]; u16 *res; u16 *offs; u8 *text; } Mgr_UPM;
 extern Mgr_UPM g_PopupManager_Mgr_UPM;
 extern u16 *g_FileTableEntry3;
+/* Initializes the loaded message-resource pointers, dispatches popup animation states 0 through 3, and
+ * publishes popup activity through presentation busy-flag bit 0. */
 void f_UpdatePopupManager(void)
 {
     Mgr_UPM *m = &g_PopupManager_Mgr_UPM;
@@ -23620,6 +24508,8 @@ void func_800506B4(void) {
     D_800E809C_vu16 += 1;
 }
 
+/* Walks the cooperative-worker slots once per main-loop frame. Active workers with a nonzero delay are
+ * decremented, and a delay reaching zero moves the worker to ready state two. */
 void f_UpdateCooperativeWorkerDelayTimers(void)
 {
     u8 *p;
@@ -23636,6 +24526,8 @@ void f_UpdateCooperativeWorkerDelayTimers(void)
 extern u8 D_800EA0BC[];
 extern s16 D_800E7E70;
 extern s16 D_800E7E72;
+/* Initializes the two 320-by-240 PSX draw/display environment pairs, applies the resident display offsets,
+ * and clears both draw-environment background colors. */
 void f_InitializeDoubleBufferedDisplayEnvironments(void)
 {
     u8 *d0 = D_800EA0BC;
@@ -23670,6 +24562,8 @@ extern u16 g_AttackButton_u16;
 extern u16 D_1F800176;
 void func_8007263C(u8 *);
 typedef struct { u8 pad[0x18]; u8 isbg; u8 r0, g0, b0; } DrawEnvLite_E80A8;
+/* Saves the current primary draw-environment clear state, enables background clearing for both display
+ * buffers, and assigns the supplied RGB clear color to both DRAWENV records. */
 void f_SetDoubleBufferedClearColor(u8 r, u8 g, u8 b)
 {
     u8 *base = D_800E80A8_u8Array;
@@ -23699,6 +24593,7 @@ void f_SetDoubleBufferedClearColor(u8 r, u8 g, u8 b)
     gs[0x36] = b0;
 }
 
+/* Sets the DRAWENV background-clear enable byte identically for both display buffers. */
 void f_SetDoubleBufferedClearEnabled(s8 v)
 {
     D_800E80A8[0x409C] = v;
@@ -23706,6 +24601,8 @@ void f_SetDoubleBufferedClearEnabled(s8 v)
 }
 
 extern u8 D_800A5500[][8];
+/* Loads the DRAWENV clear enable and RGB values for the current area and its purified/unpurified variant,
+ * applies them to both buffers, and refreshes the saved clear-state copy. */
 void f_ApplyCurrentAreaClearColor(void)
 {
     u8 *base;
@@ -23747,6 +24644,8 @@ void f_ApplyCurrentAreaClearColor(void)
 }
 
 extern u8 g_InsideWeaponlessInterior;
+/* Restores the current area's configured clear state after menus or transitions. Weaponless interiors instead
+ * force an enabled black clear color. */
 void f_RestoreGameplayClearColor(void) {
     if (g_InsideWeaponlessInterior != 0) {
         f_SetDoubleBufferedClearColor(0, 0, 0);
@@ -23756,6 +24655,8 @@ void f_RestoreGameplayClearColor(void) {
 }
 
 extern s16 D_801003F8;
+/* Initializes PSX geometry/display state for a 320-by-240 frame, sets geometry offset 160,120 and projection
+ * distance 350, then creates the double-buffered draw/display environments. */
 void f_InitializeDisplaySystem(void) {
     D_800E7E70 = 0;
     D_800E7E72 = 8;
@@ -23776,6 +24677,8 @@ extern s8 g_GameplayPhase[];
 extern s8 g_CurrentStreamedAudioTrack_s8Array[];
 extern s8 g_ScriptedAudioMixBoost_s8Array[];
 extern s16 D_800E809C;
+/* Clears resident frame, loading, draw-buffer, and streamed-audio scratch state at startup, selects the
+ * initial scheduler divisor, and seeds the game RNG with 0x45. */
 void f_InitializeResidentRuntimeState(void) {
     D_800E809C = 0;
     *((s8 *)D_1F800235) = 2;
@@ -23797,6 +24700,8 @@ typedef struct {
     s32 m1[8];
 } RS;
 void f_SetIdentityMatrix(s32 *m);
+/* Initializes the resident render scratch matrices and projection-derived translation values used by model
+ * and effect rendering. */
 void f_InitializeRenderScratchTransforms(void) {
     s32 *m = g_ViewMatrix_s32Array;
     RS *r;
@@ -23899,6 +24804,8 @@ s32 func_80050B08(void)
 }
 
 extern u8 D_800F2418_u8Array[];
+/* Dispatches the current area's overlay visibility-grid implementation. State zero runs the area's one-time
+ * grid initializer and advances to state one; state one collects camera-visible cells each frame. */
 void func_80050DE4(void)
 {
     u8 *p = D_800F2418_u8Array;
@@ -24044,6 +24951,8 @@ void func_80050DE4(void)
     }
 }
 
+/* Walks the actor's model-part array and builds each part's world rotation and translation from its local
+ * rotation, per-part scale at +0x38/+0x3A/+0x3C, local offset, and parent part or actor-root transform. */
 void f_UpdateActorScaledPartTransforms(u8 *a)
 {
     s32 i;
@@ -24099,6 +25008,8 @@ void f_UpdateActorScaledPartTransforms(u8 *a)
     }
 }
 
+/* Walks the actor's model-part array and builds each part's world rotation and translation from local
+ * rotation/offset plus its parent part or actor-root transform, without applying per-part scale. */
 void f_UpdateActorUnscaledPartTransforms(u8 *a)
 {
     s32 i;
@@ -24136,6 +25047,9 @@ void f_UpdateActorUnscaledPartTransforms(u8 *a)
     }
 }
 
+/* Walks the actor model-part hierarchy, explicitly composes each part's X, then Y, then Z local rotations,
+ * combines the result with its parent or actor-root transform, and publishes world rotation and translation
+ * without per-part scale. */
 void f_UpdateActorSequentialAxisPartTransforms(u8 *a)
 {
     s32 i;
@@ -24186,6 +25100,9 @@ void f_UpdateActorSequentialAxisPartTransforms(u8 *a)
 extern u8 g_Tomba_u8Array_10[];
 extern s32 g_ScratchMatrix2_s32Array[];
 #define W_d1fb(p, o) (*(s32 *)((u8 *)(p) + (o)))
+/* Builds the actor root transform relative to a selected Tomba model-part matrix, rotates and adds
+ * attachment_offset, copies the result into actor position, and rebuilds unscaled or scaled part transforms
+ * according to use_scale. */
 void f_AttachActorToTombaModelPart(void *arg0, void *v, s32 idx, s32 scaled)
 {
     u8 *a;
@@ -24235,6 +25152,7 @@ void f_AttachActorToTombaModelPart(void *arg0, void *v, s32 idx, s32 scaled)
     }
 }
 
+/* Writes a PSX identity MATRIX: a 0x1000 diagonal rotation, zero off-diagonal terms, and zero translation. */
 void f_SetIdentityMatrix(s32 *m)
 {
     m[0] = 0x1000;
@@ -24247,6 +25165,8 @@ void f_SetIdentityMatrix(s32 *m)
     m[7] = 0;
 }
 
+/* Writes a zero-translation PSX MATRIX whose 3x3 diagonal contains the low signed halfwords of scale_x,
+ * scale_y, and scale_z. This is the scale counterpart to f_SetIdentityMatrix. */
 void f_SetScaleMatrix(void *arg0, s16 arg1, s16 arg2, s16 arg3) {
     M2C_FIELD(arg0, s32 *, 0) = (s32) arg1;
     M2C_FIELD(arg0, s32 *, 4) = 0;
@@ -24258,6 +25178,8 @@ void f_SetScaleMatrix(void *arg0, s16 arg1, s16 arg2, s16 arg3) {
     M2C_FIELD(arg0, s32 *, 0x1C) = 0;
 }
 
+/* Builds the actor-root rotation matrix from rotation +0x54, copies world position +0x2E/+0x32/+0x36 into
+ * root translation, and updates every model part without actor or per-part scale. */
 s32 f_UpdateActorUnscaledModelTransforms(s32 arg0) {
     RotMatrix_gte(arg0 + 0x54, arg0 + 0x98);
     M2C_FIELD(arg0, s32 *, 0xAC) = (s32) M2C_FIELD(arg0, s16 *, 0x2E);
@@ -24266,6 +25188,8 @@ s32 f_UpdateActorUnscaledModelTransforms(s32 arg0) {
     return ((s32 (*)())f_UpdateActorUnscaledPartTransforms)(arg0);
 }
 
+/* Builds the actor-root matrix from rotation +0x54 and scale +0xB8/+0xBA/+0xBC, uses actor world position as
+ * root translation, and updates the scaled model-part hierarchy. */
 void f_UpdateActorScaledModelTransforms(u8 *a)
 {
     s32 *m = g_ScratchMatrix0;
@@ -24290,6 +25214,8 @@ void f_UpdateActorScaledModelTransforms(u8 *a)
     f_UpdateActorScaledPartTransforms(a);
 }
 
+/* Builds the scaled actor-root matrix, rotates local origin offset +0x88/+0x8A/+0x8C through it, adds actor
+ * world position, and updates the scaled model-part hierarchy from that translated root. */
 void f_UpdateActorScaledOffsetModelTransforms(u8 *a)
 {
     s32 *m = g_ScratchMatrix0;
@@ -24316,6 +25242,9 @@ void f_UpdateActorScaledOffsetModelTransforms(u8 *a)
 }
 
 s32 f_AllocateActorModelPart(void);
+/* Initializes an actor's model-part array from resource-relative model offsets and eight-byte part-layout
+ * records. Each part receives parent index, base rotation, unit scale, and model-data pointer. Returns one
+ * and disables the actor when the shared part pool lacks enough records. */
 s32 f_InitializeMultiPartActorModel(u8 *a, s32 n, u8 *base, u16 *def)
 {
     s32 i;
@@ -24353,6 +25282,8 @@ s32 f_InitializeMultiPartActorModel(u8 *a, s32 n, u8 *base, u16 *def)
     return 0;
 }
 
+/* Resolves model_id and part_index through the current model definition tables and stores the selected
+ * model-part pointer at part +0x40. */
 void f_SetActorPartModel(u8 *actor, s32 bank, s32 index)
 {
     s8 *base = g_FileTable[bank];
@@ -24377,6 +25308,9 @@ static inline void SetModel_1B74(u8 *actor, s32 bank, s32 index)
 
     *(s8 **)(actor + 0x40) = base + entry[1];
 }
+/* Initializes one model part for an actor from the selected resident resource group and model index. It sets
+ * unit actor scale, allocates one model-part record, installs its model-data pointer, and returns one only
+ * when the shared part pool is exhausted. */
 s32 f_InitializeSinglePartActorModel(void *av, s32 bank, s32 index)
 {
     u8 *a = av;
@@ -24406,6 +25340,9 @@ s32 f_InitializeSinglePartActorModel(void *av, s32 bank, s32 index)
     return 0;
 }
 
+/* Initializes the actor-root matrix, explicitly composes actor rotations in X/Y/Z order, copies world
+ * position into root translation, and rebuilds the model-part hierarchy through the matching sequential-axis
+ * part-transform helper. */
 s32 f_UpdateActorSequentialAxisModelTransforms(s32 arg0) {
     s32 temp_s1;
 
@@ -24434,6 +25371,8 @@ void func_80051D20(void *arg0, s32 arg1, void *arg2) {
     M2C_FIELD(arg2, u16 *, 4) = (u16) (M2C_FIELD(arg2, u16 *, 4) + M2C_FIELD(arg0, u16 *, 0xB4));
 }
 
+/* Transforms a local signed-short XYZ point by a model part's world rotation matrix at +0x18 and adds its
+ * world translation at +0x2C/+0x30/+0x34. */
 void f_TransformPointByModelPart(void *arg0, s32 arg1, void *arg2) {
     ApplyMatrixSV(arg0 + 0x18);
     M2C_FIELD(arg2, u16 *, 0) = (u16) (M2C_FIELD(arg2, u16 *, 0) + M2C_FIELD(arg0, u16 *, 0x2C));
@@ -24441,6 +25380,8 @@ void f_TransformPointByModelPart(void *arg0, s32 arg1, void *arg2) {
     M2C_FIELD(arg2, u16 *, 4) = (u16) (M2C_FIELD(arg2, u16 *, 4) + M2C_FIELD(arg0, u16 *, 0x34));
 }
 
+/* Clears three 0x70-byte worker records, assigns their 0x800-byte stacks, and initializes the low-level
+ * thread context state. */
 void f_InitializeCooperativeWorkerScheduler(void)
 {
     u8 *tcb = *(u8 **)0x110;
@@ -24462,6 +25403,8 @@ void f_InitializeCooperativeWorkerScheduler(void)
 }
 
 extern s8 g_CurrentCooperativeWorker_s8Array[];
+/* Scans the three worker records. START_PENDING resumes an existing thread; RESTART_PENDING recreates it from
+ * the stored entry, stack, and gp before switching. */
 void f_DispatchCooperativeWorkers(void) {
     u16 temp_v1;
     void *temp_v0;
@@ -24490,6 +25433,7 @@ block_4:
     } while ((u32) temp_v0 <= 0x801FE14FU);
 }
 
+/* Initializes a worker record and opens its PSX thread with the slot stack and current global pointer. */
 void f_OpenCooperativeWorkerThread(s32 i, void (*entry)())
 {
     WorkerState *w = &WORKER_SLOTS[i];
@@ -24504,6 +25448,8 @@ void f_OpenCooperativeWorkerThread(s32 i, void (*entry)())
 }
 
 extern s8 g_CurrentCooperativeWorker_s8Array[];
+/* Stores the caller's yield state, marks the current worker yielded, and switches to the resident scheduler
+ * thread. */
 void f_YieldCurrentCooperativeWorker(s16 arg0) {
     void *temp_v1;
 
@@ -24515,6 +25461,7 @@ void f_YieldCurrentCooperativeWorker(s16 arg0) {
 
 extern WorkerState *g_CurrentCooperativeWorker_WorkerStatePtr;
 extern s32 g_Tomba_s32Array[];
+/* Clears and closes the current worker record, then switches to the resident scheduler thread. */
 void f_TerminateCurrentCooperativeWorker(void)
 {
     WorkerState *w = g_CurrentCooperativeWorker_WorkerStatePtr;
@@ -24528,6 +25475,7 @@ void f_TerminateCurrentCooperativeWorker(void)
     ChangeTh(0xFF000000);
 }
 
+/* Closes an active worker slot and clears its state and control bytes. */
 void f_CloseCooperativeWorkerThread(s32 i)
 {
     WorkerState *w = (WorkerState *)((u8 *)0x801FE000 + i * 0x70);
@@ -24543,6 +25491,8 @@ void f_CloseCooperativeWorkerThread(s32 i)
 }
 
 extern s8 g_CurrentCooperativeWorker_s8Array[];
+/* Loads/resolves a gameplay overlay continuation into the current worker record, marks it for recreation,
+ * closes its old thread, and returns to the scheduler. */
 void f_RestartCurrentWorkerForGameplayOverlay(s32 arg0) {
     void *temp_v1;
 
@@ -24556,6 +25506,8 @@ void f_RestartCurrentWorkerForGameplayOverlay(s32 arg0) {
     ChangeTh(0xFF000000);
 }
 
+/* Loads default control settings, clears controller and vibration runtime state, initializes two direct pad
+ * packets, enables the resident pad communication policy, and starts pad communication. */
 void f_InitializeControllerInput(void)
 {
     u8 *pad;
@@ -24575,6 +25527,8 @@ void f_InitializeControllerInput(void)
     PadStartCom();
 }
 
+/* Maps an analog axis byte to left/right or up/down button bits using the inclusive center band 0x58 through
+ * 0xA8. */
 s16 f_MapAnalogAxisToDpadBits(s32 arg0, s32 arg1) {
     s16 var_a1;
     s16 var_a2;
@@ -24598,6 +25552,8 @@ s16 f_MapAnalogAxisToDpadBits(s32 arg0, s32 arg1) {
     return var_v1;
 }
 
+/* Centers a raw analog byte around zero, applies a 0x29 dead zone, and returns movement magnitude tier 0
+ * through 3. */
 s32 f_NormalizeAnalogAxis(s32 a, u8 *out)
 {
     s32 t = a + 0x80;
@@ -24623,6 +25579,8 @@ s32 f_NormalizeAnalogAxis(s32 a, u8 *out)
     return r;
 }
 
+/* Starts a two-motor vibration request only during live input, when vibration is enabled, an extended pad
+ * mode is present, and the vibration state machine is idle. */
 void f_StartControllerVibration(u8 port, u8 lo, u8 hi, u8 dur)
 {
     u8 *v = g_ControllerTypeId_u8Array;
@@ -24650,6 +25608,8 @@ void f_StartControllerVibration(u8 port, u8 lo, u8 hi, u8 dur)
 }
 
 extern u8 g_VibrationActuatorAlignment[];
+/* Advances the vibration request through actuator alignment, timed playback, motor stop, and final
+ * re-alignment. Demo playback cancels the runtime state; disabling vibration forces a stop. */
 void f_UpdateControllerVibration(void)
 {
     u8 *s = g_ControllerTypeId_u8Array;
@@ -24711,6 +25671,8 @@ extern u8 g_VibrationResetAlignment[];
 typedef struct Slot40c { u8 pad0[7]; u8 index; u8 pad8[4]; s16 scale; u8 padE[0x32]; } Slot40c;
 extern Slot40c D_800EC188_Slot40cArray[];
 extern u8 D_80017304[];
+/* Immediately clears both motor bytes, submits the zero command, and re-applies actuator alignment when
+ * controller port 0 is stable. */
 void f_ResetControllerVibration(void)
 {
     u8 *p = g_ControllerTypeId_u8Array;
@@ -24724,6 +25686,8 @@ void f_ResetControllerVibration(void)
 }
 
 extern u16 g_ControllerTypeId_u16Array[];
+/* Reads port 0's active-low digital buttons, detects digital versus analog pad type, optionally synthesizes
+ * D-pad bits from the left stick, and publishes centered axes and magnitude tiers. */
 s16 f_ReadControllerButtons(s32 flag)
 {
     s32 flag_p = flag;
@@ -25081,6 +26045,10 @@ void func_800527C8(u8 *a)
 
 extern s16 g_ScriptedButtonsPressed_s16;
 extern s16 g_ScriptedButtonsHeld_s16;
+/* Validates Tomba's current action and phase before a pickup, conversation, entrance, or scene trigger takes
+ * control. On success it clears shared interaction-motion scratch state, resets the resident control state
+ * when Tomba is not grabbing scenery, and returns one. Unsupported action/phase combinations return zero
+ * without starting the interaction. */
 u8 f_TryPrepareTombaForInteraction(void)
 {
     u8 *t = g_Tomba_u8Array;
@@ -25110,6 +26078,8 @@ fail:
     return 0;
 }
 
+/* Selects Tomba's landing/contact sound from the packed terrain metadata at +0x6A. Ordinary terrain uses
+ * sound 3; selected material classes use sounds 0x8A or 0x90 with adjusted pitch and volume. */
 void f_PlayTombaTerrainContactSound(u8 *a)
 {
     s32 hi = (*(s16 *)(a + 0x6A) >> 12) & 7;
@@ -25168,6 +26138,9 @@ void func_800531DC(void *arg0) {
 }
 
 extern u8 D_800A4478[];
+/* Derives a contact-action selector from packed terrain/contact state when required, maps selector bits 1-3
+ * through the eight-byte action table at 0x800A4478, and resets the action phases when it changes Tomba's
+ * action. The selector low bit carries direction. Returns one when a mapped action is active. */
 s32 f_TryStartTombaContactAction(u8 *a)
 {
     u16 f = *(u16 *)(a + 0x6A);
@@ -25279,6 +26252,9 @@ s32 func_800535D4(void *arg0) {
 }
 
 extern u8 g_TextSpeedMenuOption;
+/* Returns whether Tomba's current control state permits an attack for the requested held/pressed input mode.
+ * Requires the resident attack resource to be active and applies stricter scratch-state limits to movement
+ * states 3 through 5 and 9. */
 s32 f_CanTombaStartAttack(u8 *a, s32 b)
 {
     if (D_800F2410 == 0) {
@@ -25380,6 +26356,8 @@ u8 *func_800537B8(u8 *a, u8 *src, s32 sub)
     return NULL;
 }
 
+/* Spawns Tomba's transient landing/contact effect at the supplied fixed-point position for ordinary supported
+ * terrain classes. A nonzero suppression argument or unsupported material class skips the effect. */
 void f_SpawnTombaTerrainContactEffect(u8 *a, u16 *pos, s32 flag)
 {
     s16 v[6];
@@ -25400,6 +26378,9 @@ void f_SpawnTombaTerrainContactEffect(u8 *a, u16 *pos, s32 flag)
     }
 }
 
+/* Searches active class-nine and class-two/subtype-11 actors for an interaction target in Tomba's current
+ * directional sector. When query_only is zero it advances the target interaction phase and publishes the
+ * left/right interaction selector. */
 s32 f_FindOrActivateTombaDirectionalInteraction(u8 *a, s32 flag)
 {
     s32 ang;
@@ -25541,6 +26522,8 @@ s32 func_80053BF8(void *arg0, s32 arg1)
 
 }
 
+/* Releases Tomba's current interaction-target pointer at +0x158. Depending on the target class, it also
+ * clears the target's contact or interaction byte, then clears Tomba interaction substate +0x164. */
 void f_ReleaseTombaInteractionTarget(u8 *t)
 {
     u8 *o = *(u8 **)(t + 0x158);
@@ -25563,6 +26546,8 @@ void f_ReleaseTombaInteractionTarget(u8 *t)
     t[0x164] = 0;
 }
 
+/* Clears Tomba's active interaction/action mode at +0x78, resets its linked controller state according to
+ * that mode, clears transient bytes +0x144 and +0x181, and releases the current interaction target. */
 void f_ClearTombaInteractionState(u8 *a)
 {
     u8 *p;
@@ -25656,6 +26641,10 @@ s32 func_80053E50(u8 *t)
     return 1;
 }
 
+/* Compares live health with the last acknowledged health. A change starts vibration, clears transient status,
+ * records the new health, starts the post-hit cooldown, and enters lifecycle state two with the requested
+ * damage mode. Once health is stable, it counts the cooldown down and restores ordinary actor control when
+ * allowed. */
 void f_SynchronizeTombaDamageState(u8 *a, s32 mode)
 {
     if (func_80053E50(a) != 0) {
@@ -25716,6 +26705,9 @@ void f_SynchronizeTombaDamageState(u8 *a, s32 mode)
     }
 }
 
+/* Clears Tomba's horizontal motion and transient input/control bytes, then initializes current and previous
+ * directional state from facing byte +0x147. The protected action-2/substate-4 combination is left unchanged,
+ * while actor phase +0x02 uses the restricted neutral-state reset. */
 void f_ResetTombaControlState(void *arg0) {
     s8 temp_v0;
 
@@ -25735,6 +26727,9 @@ void f_ResetTombaControlState(void *arg0) {
 }
 
 #define PROBE_800493E8 ((s32 (*)(u8 *, s32, s32))func_800493E8)
+/* Probes above Tomba at the center and both horizontal extents, using smaller dimensions while miniature. It
+ * cancels upward velocity on solid contact, classifies a special overhead terrain response, and can apply
+ * actor damage when the blocking surface is hazardous. Returns one when blocking contact was found. */
 s32 f_ResolveTombaOverheadTerrainContact(u8 *a, s32 b)
 {
     s16 z;
@@ -25801,6 +26796,8 @@ hit:
     return 1;
 }
 
+/* Runs a noncommitting ground probe along Tomba's facing direction when no contact is already active. The
+ * vertical offset comes from the player body or the currently linked support actor. */
 void f_ProbeTombaGroundTerrain(u8 *a)
 {
     u8 *o;
@@ -25819,6 +26816,9 @@ void f_ProbeTombaGroundTerrain(u8 *a)
 }
 
 extern u16 g_WaterHeight;
+/* Resolves Tomba's ground terrain at the center and lateral body extents. It publishes packed terrain
+ * metadata, rejects side-only hazard contacts, normalizes the ground-contact flags, applies terrain profile
+ * orientation, and records the support offset. Returns the resulting contact flags. */
 s32 f_ResolveTombaGroundTerrainContact(u8 *a)
 {
     s32 alt = 0;
@@ -25890,6 +26890,9 @@ end:
 }
 
 extern u8 D_1F800258_u8;
+/* Runs paired facing-direction terrain probes at positive and negative half-height offsets, then publishes
+ * Tomba's forward contact state and side classification. probe_mode selects the forward probe radius used by
+ * eligible Tomba states. */
 s32 f_UpdateTombaForwardTerrainContact(u8 *t, s32 mode)
 {
     s16 k;
@@ -26120,6 +27123,9 @@ void func_80054C08(u8 *a, s32 mode)
 }
 
 extern void *g_FileTable_voidPtr_2;
+/* Returns zero when Tomba already has animation ID +0x46. Otherwise stores the new ID, refreshes
+ * animation-dependent model parts, starts the selected skeletal animation with the basic or blended installer
+ * according to model_mode, and returns one. */
 s32 f_SetTombaAnimationIfChanged(u8 *t, s32 anim, s32 blend)
 {
     if (t[0x46] == (u8)anim) {
@@ -26135,6 +27141,9 @@ s32 f_SetTombaAnimationIfChanged(u8 *t, s32 anim, s32 blend)
     return 1;
 }
 
+/* Stores Tomba's animation ID at +0x46, resets shared Tomba animation state, and installs the selected
+ * animation from the resident Tomba model table. A zero model_mode uses the basic installer; nonzero uses the
+ * extended installer. */
 void f_SetTombaAnimation(u8 *t, s32 anim, s16 blend)
 {
     t[0x46] = anim;
@@ -26146,6 +27155,8 @@ void f_SetTombaAnimation(u8 *t, s32 anim, s16 blend)
     }
 }
 
+/* Selects Tomba animation 0x6A or 0x6C plus a caller variant. Mode one always selects the 0x6A family; mode
+ * zero also selects it when the two resident orientation bits agree. Applies the choice only when changed. */
 void f_SelectTombaContactAnimation6AOr6C(u8 *a, s32 mode, s32 base)
 {
     s32 anim;
@@ -26172,6 +27183,9 @@ void f_SelectTombaContactAnimation6AOr6C(u8 *a, s32 mode, s32 base)
 extern u8 D_800A454C[];
 #define U(p, o) (*(u16 *)((u8 *)(p) + (o)))
 #define H_f12c(p, o) (*(s16 *)((u8 *)(p) + (o)))
+/* Selects and transitions Tomba's grounded movement animation from speed, equipped pants, terrain metadata,
+ * transient status, and movement direction. It also handles the skid/turn sound and preserves animation frame
+ * continuity where possible. */
 void f_UpdateTombaGroundMovementAnimation(u8 *t, s32 blend)
 {
     s32 anim;
@@ -26278,6 +27292,8 @@ void f_UpdateTombaGroundMovementAnimation(u8 *t, s32 blend)
     func_80054790(t, anim);
 }
 
+/* Updates Tomba's live model yaw and optional pitch from movement-plane yaw, facing direction, movement mode,
+ * and airborne contact state. */
 void f_UpdateTombaModelOrientationFromFacing(void *arg0) {
     if (M2C_FIELD(arg0, u8 *, 0x29) != 0) {
         if (M2C_FIELD(arg0, u8 *, 0x147) != 0) {
@@ -26300,6 +27316,8 @@ void f_UpdateTombaModelOrientationFromFacing(void *arg0) {
     }
 }
 
+/* Copies Tomba's movement-plane yaw into live model yaw. Facing direction selects the opposite direction by
+ * subtracting half a turn in wrapped 12-bit angle space. */
 void f_ApplyTombaFacingYaw(void *arg0) {
     if (M2C_FIELD(arg0, u8 *, 0x147) != 0) {
         M2C_FIELD(arg0, u16 *, 0x56) = (u16) ((M2C_FIELD(arg0, u16 *, 0x140) - 0x800) & 0xFFF);
@@ -26308,6 +27326,8 @@ void f_ApplyTombaFacingYaw(void *arg0) {
     M2C_FIELD(arg0, u16 *, 0x56) = (u16) M2C_FIELD(arg0, u16 *, 0x140);
 }
 
+/* Copies target/base yaw +0x142 into live yaw +0x58. Mirrored facing byte +0x147 reflects it around the
+ * 12-bit angle circle. */
 void f_ApplyTombaMirroredTargetYaw(void *arg0) {
     if (M2C_FIELD(arg0, u8 *, 0x147) != 0) {
         M2C_FIELD(arg0, u16 *, 0x58) = (u16) ((0x1000 - M2C_FIELD(arg0, u16 *, 0x142)) & 0xFFF);
@@ -26317,6 +27337,8 @@ void f_ApplyTombaMirroredTargetYaw(void *arg0) {
 }
 
 extern u8 D_1F800230_u8_2;
+/* Returns whether the Evil Pig Robe power can start from current equipment, status, control ownership, and
+ * input state. */
 s32 f_CanStartTombaEvilPigRobePower(u8 *a)
 {
     u16 f;
@@ -26342,6 +27364,9 @@ s32 f_CanStartTombaEvilPigRobePower(u8 *a)
 }
 
 extern u8 D_800BF84D;
+/* Processes the shared default-action input gates. It prioritizes the Evil Pig Robe power, attack input, and
+ * jump input while respecting health, letterbox, item-use, terrain, and status restrictions; returns the
+ * selected transition flags. */
 s32 f_ProcessTombaActionAndJumpInput(u8 *a)
 {
     s32 r;
@@ -26441,6 +27466,8 @@ ret:
     return r;
 }
 
+/* Processes attack-button press and optional held-button fallback when control and status permit an attack.
+ * It records whether the held path was used and returns transition flag 2 when an attack can start. */
 s32 f_ProcessTombaAttackInput(u8 *t, s32 mode)
 {
     if (g_InsideWeaponlessInterior != 0) {
@@ -26497,6 +27524,8 @@ s32 func_80055704(u8 *t, s32 mode)
     return 0;
 }
 
+/* Returns one only when jump input was pressed this frame and Tomba's action-local jump lock at +0x148 is
+ * clear. */
 s32 f_CanStartTombaJumpFromInput(u8 *p)
 {
     if (p[0x148] == 0) {
@@ -26509,12 +27538,15 @@ s32 f_CanStartTombaJumpFromInput(u8 *p)
 
 extern s8 g_JumpButton[];
 extern u16 g_ButtonsPressedThisFrame;
+/* Returns one when the current held-button mask contains the configured jump-button binding, otherwise zero. */
 s32 f_IsJumpButtonPressed(void) {
     return (g_ButtonsPressedThisFrame & *((u16 *)g_JumpButton)) != 0;
 }
 
 extern s8 g_JumpButton[];
 extern u16 g_ButtonsHeld;
+/* Returns one when the current pressed-button edge mask contains the configured jump-button binding,
+ * otherwise zero. This is the edge-triggered counterpart to f_IsJumpButtonHeld. */
 s32 f_IsJumpButtonHeld(void) {
     return (g_ButtonsHeld & *((u16 *)g_JumpButton)) != 0;
 }
@@ -26523,6 +27555,8 @@ extern s8 g_JumpButton[];
 extern s8 g_AttackButton[];
 extern s8 D_1F800230[];
 extern u16 g_ButtonsPressedThisFrame;
+/* Returns a compact support-action button mask: bit 1 for a newly pressed jump and bit 0 for a newly pressed
+ * attack. A shared input lock suppresses both. */
 s32 f_ReadTombaSupportActionButtons(void) {
     s32 var_v0;
 
@@ -26543,6 +27577,9 @@ extern u16 D_1F800194;
         (a)[6] = 0;            \
         (a)[7] = 0;            \
     }
+/* Tests newly decoded up/down movement against the active plane-switch descriptor. Eligible combinations
+ * transfer Tomba to plane-switch action 0x0A or directional transition actions 0x0C/0x0D, reset action phase
+ * state, and return 1 for the up path or 2 for the down path; otherwise returns zero. */
 s32 f_TryStartTombaDirectionalPlaneAction(u8 *a)
 {
     u16 k;
@@ -26585,6 +27622,9 @@ s32 f_TryStartTombaDirectionalPlaneAction(u8 *a)
 }
 
 extern u16 D_1F800196;
+/* Classifies Tomba's current plane-contact geometry and active plane-switch descriptor. Matching contacts
+ * publish the destination yaw and switch mode, then enter interactive plane-switch action 0x0A or
+ * plane-transition action 0x0B. Returns the selected contact path 1-3, or zero when no transition starts. */
 s32 f_TryStartTombaContactPlaneSwitch(u8 *a)
 {
     u16 f;
@@ -26672,6 +27712,9 @@ ret0:
     return 0;
 }
 
+/* Starts plane-transition action 0x0B when Tomba is alive, presentation does not own control, the current
+ * movement/contact mode has bit 0x80, and packed ground terrain has transition bit 0x10. Returns one when the
+ * action starts. */
 s32 f_TryStartTombaTerrainPlaneTransition(u8 *p)
 {
     if (*(s16 *)(p + 0x16E) == 0) {
@@ -26692,6 +27735,8 @@ s32 f_TryStartTombaTerrainPlaneTransition(u8 *p)
 typedef struct { u8 pad0[0x52]; u16 f52; u8 pad54[0x10]; u8 u64; } Cam_5C9C;
 extern Cam_5C9C g_CameraState_Cam_2;
 extern u16 g_CameraYaw_u16_2;
+/* Selects which physical left/right button masks represent Tomba's two horizontal movement directions from
+ * camera mode, camera yaw, movement-plane yaw, and the supplied reference yaw. */
 void f_UpdateTombaCameraRelativeDirectionBindings(u8 *t, s32 ang)
 {
     Cam_5C9C *c = &g_CameraState_Cam_2;
@@ -26733,6 +27778,8 @@ extern s8 D_1F80018C[];
 extern s8 g_GroundYaw[];
 extern s8 g_TombaZone_s8Array[];
 extern s8 D_1F800210[];
+/* Updates movement-plane yaw and Tomba's X/Y/Z direction vector. Ordinary movement resolves the active area
+ * plane; special modes derive direction from shared support or camera yaw. */
 void f_UpdateTombaMovementOrientation(void *arg0) {
     u8 temp_v1;
 
@@ -26762,6 +27809,8 @@ extern s8 g_ForwardButton[];
 extern s8 g_BackwardButton[];
 extern M2C_UNK g_ControllerTypeId;
 extern u16 g_ButtonsHeld;
+/* Decodes held directional input into Tomba's control byte and movement magnitude. When requested, horizontal
+ * input updates facing direction and live yaw. Returns the decoded control byte. */
 u8 f_ReadTombaDirectionalInput(void *arg0, s32 arg1) {
     u8 temp_v1;
     u8 temp_v1_2;
@@ -26803,6 +27852,9 @@ block_13:
     return M2C_FIELD(arg0, u8 *, 0x14A);
 }
 
+/* Loads Tomba's initial vertical jump velocity from the equipped-pants table or the status override. When
+ * requested, appearance capability bits 0x80 or 0x100 add the extra airborne launch boost; their outfit names
+ * are not yet confirmed. */
 void f_SetTombaJumpLaunchVelocity(u8 *t, s32 boost)
 {
     if (t[0x174] & 0x30) {
@@ -26823,6 +27875,9 @@ extern u16 D_800A4574[4];
 #define U15E (*(u16 *)(a + 0x15E))
 #define H96 (*(s16 *)(a + 0x96))
 #define U17E (*(u16 *)(a + 0x17E))
+/* Table-driven horizontal speed controller. It selects acceleration, braking, reversal, and speed limits from
+ * equipped pants or status overrides, then applies slope, airborne, input-magnitude, and clothes capability
+ * modifiers according to the movement-command bits. */
 void f_UpdateTombaHorizontalMovementSpeed(u8 *a, s32 cmd) {
     u16 *tbl;
     s16 acc;
@@ -27111,6 +28166,9 @@ void f_UpdateTombaHorizontalMovementSpeed(u8 *a, s32 cmd) {
 #define S8(p, o) (*(s8 *)((u8 *)(p) + (o)))
 #define H(p, o) (*(u16 *)((u8 *)(p) + (o)))
 #define S(p, o) (*(s16 *)((u8 *)(p) + (o)))
+/* Updates Tomba's swimming horizontal velocity at +0x44 from the low two bits of directional state and an
+ * optional dash duration. It selects movement tuning from Tomba state, publishes the current speed bound at
+ * +0x15E, accelerates or brakes toward that bound, and records movement side at +0x149. */
 void f_UpdateTombaSwimHorizontalVelocity(u8 *a, s32 dir, s32 n)
 {
     u16 *p;
@@ -27251,6 +28309,8 @@ extern UiBankB_F58 g_FileTable_UiBankB_F58;
 extern u8 D_800A4BC8[];
 extern u8 D_8001B860[];
 extern u16 D_800A3CD0[];
+/* Adds Tomba's signed direction vector multiplied by movement speed to 16.16 position. horizontal_only skips
+ * Y movement; eligible states then refresh forward terrain contact. */
 void f_AdvanceTombaAlongMovementVector(u8 *t, s32 noY)
 {
     *(s32 *)(t + 0x2C) += *(s16 *)(t + 0x48) * *(s16 *)(t + 0x44);
@@ -27266,6 +28326,9 @@ void f_AdvanceTombaAlongMovementVector(u8 *t, s32 noY)
 }
 
 void f_DetachTombaFromSupport(u8 *a, s32 keep);
+/* Tracks downward motion while Tomba has neither ground contact nor an airborne-contact override. It
+ * accumulates fall speed, optionally detaches from support after a threshold, transfers speed into vertical
+ * velocity with a Squirrel Clothes reduction, and resets on renewed contact. */
 void f_UpdateTombaLostGroundSupportMotion(u8 *a, s32 b)
 {
     u8 *g;
@@ -27305,6 +28368,8 @@ void f_UpdateTombaLostGroundSupportMotion(u8 *a, s32 b)
 extern s16 D_800A45A0[];
 extern s16 D_800A4588[];
 extern u16 g_TombaSupportInputHoldFrames;
+/* Clears Tomba's linked support/contact state, restores ordinary movement ownership, and optionally preserves
+ * the current animation while detaching. */
 void f_DetachTombaFromSupport(u8 *a, s32 keep)
 {
     a[0x181] = 0;
@@ -27340,6 +28405,9 @@ void f_DetachTombaFromSupport(u8 *a, s32 keep)
 
 extern u16 D_800A4588_u16Array[];
 extern u16 D_800A45A0_u16Array[];
+/* Implements variable jump height. While jump remains held it advances the shared action-motion counter; an
+ * early release applies a table-driven upward-velocity reduction selected by airborne-clothes capability and
+ * then closes the release window. */
 void f_UpdateTombaVariableJumpVelocity(u8 *a)
 {
     u16 *t;
@@ -27361,6 +28429,8 @@ void f_UpdateTombaVariableJumpVelocity(u8 *a)
     }
 }
 
+/* Resets two airborne clothes/model parts to mirrored angles and reduced scale, then spawns the associated
+ * transient effect. The exact anatomical part names remain unresolved. */
 void f_ResetTombaAirborneClothesParts(u8 *p)
 {
     u8 *a = *(u8 **)(p + 0x104);
@@ -27381,6 +28451,8 @@ void f_ResetTombaAirborneClothesParts(u8 *p)
     }
 }
 
+/* Animates the paired Bird Clothes model parts from the airborne frame counter. It opens, closes, or rotates
+ * the parts through the transition and publishes the resulting Bird Clothes part-state byte. */
 void f_UpdateTombaBirdClothesAirborneParts(u8 *t)
 {
     u8 *p = *(u8 **)(t + 0x104);
@@ -27425,6 +28497,9 @@ void f_UpdateTombaBirdClothesAirborneParts(u8 *t)
 }
 
 s32 f_StepWrappedAngleToward(s32 a, s32 b, s32 step);
+/* Advances gravity and vertical position during the jump-to-fall transition. On the velocity sign change it
+ * selects the clothes-specific fall presentation, updates airborne phase flags, and optionally marks the
+ * ordinary falling state. */
 void f_AdvanceTombaJumpToFallTransition(u8 *a, s32 b)
 {
     *(u16 *)(a + 0x4A) += 0x360;
@@ -27448,6 +28523,9 @@ void f_AdvanceTombaJumpToFallTransition(u8 *a, s32 b)
     }
 }
 
+/* Updates fall pose and Squirrel Clothes animation from contact direction, current animation, and jump input,
+ * then returns the applicable downward-speed limit. Distinct limits are used for active Squirrel control,
+ * directional contact, and ordinary falling. */
 s32 f_UpdateTombaFallPoseAndGetSpeedLimit(u8 *a, s32 b)
 {
     s32 st = 0;
@@ -27497,6 +28575,10 @@ s32 f_UpdateTombaFallPoseAndGetSpeedLimit(u8 *a, s32 b)
     return 0xE00;
 }
 
+/* Updates the clothes-aware limited-fall path. It resolves overhead contact, delays the fall-speed clamp
+ * through the airborne frame counter, applies gravity and vertical movement, optionally performs facing
+ * terrain classification, and resolves ground contact. Returns a nonzero classified contact when one ends the
+ * update early. */
 s32 f_UpdateTombaLimitedFallMotion(u8 *a, s32 b)
 {
     s16 lim;
@@ -27536,6 +28618,8 @@ s32 f_UpdateTombaLimitedFallMotion(u8 *a, s32 b)
     return 0;
 }
 
+/* Clears transient airborne, terrain, and support-contact state and advances the nested airborne phase. It
+ * preserves pose angle only while the corresponding contact flag remains active. */
 void f_ResetTombaAirborneContactState(void *arg0) {
     if (M2C_FIELD(arg0, u8 *, 0x146) != 0) {
         M2C_FIELD(arg0, s16 *, 0x58) = 0;
@@ -27551,6 +28635,10 @@ void f_ResetTombaAirborneContactState(void *arg0) {
 }
 
 extern u8 D_800BF848;
+/* Central airborne-motion controller used by ordinary jumps, grabs, plane transitions, scripted jumps,
+ * support release, and damage reactions. It initializes airborne state, handles ascent and fall phases,
+ * applies clothes-specific gravity and variable-jump behavior, resolves overhead and ground terrain, emits
+ * landing effects and sounds, and supports selected jump-cancel paths. */
 void f_UpdateTombaAirborneMotion(u8 *a, s32 b)
 {
     s32 pos[3];
@@ -27697,6 +28785,10 @@ land:
     }
 }
 
+/* Searches for a facing-relative support interaction target and, when found, transfers Tomba into the action
+ * selected by the target's interaction class. It records the support target, resets contact phases, sets
+ * facing input state, and plays the matching interaction sound. Returns one when an interaction consumed the
+ * update. */
 s32 f_TryStartTombaSupportInteraction(u8 *a)
 {
     if ((*(s32 *)(a + 0x158) = f_FindTombaSupportInteractionTarget(a, 0)) != 0) {
@@ -27756,6 +28848,9 @@ s32 f_TryStartTombaSupportInteraction(u8 *a)
     return 0;
 }
 
+/* Runs action transitions after airborne/contact motion. Support interactions take priority; otherwise it can
+ * enter clothes-assisted airborne action 0x1C, begin an attack in ground or air variants, or choose the
+ * ordinary grounded/landing action from terrain and contact orientation. */
 void f_ResolveTombaPostAirborneAction(void *arg0, s32 arg1) {
     u8 temp_v0;
     u8 temp_v0_2;
@@ -27819,6 +28914,9 @@ block_16:
 }
 
 extern s16 D_800E802A;
+/* Applies Tomba's full-size or miniature form. It preserves foot position when the packed miniature bit
+ * changes, scales the actor model and collision dimensions by miniature_enabled + 1, updates the shared
+ * player height, and stores the form in appearance_and_physics bit 0x8000. Resident callers use zero or one. */
 void f_SetTombaMiniatureForm(u8 *a, s32 mini)
 {
     s16 s;
@@ -27874,6 +28972,10 @@ s32 f_AllocateActorModelPart(void);
 #define PARTS(a) ((u8 **)((a) + 0xC0))
 #define PH_166e(p, o) (*(s16 *)((p) + (o)))
 #define PW_3656(p, o) (*(u8 **)((p) + (o)))
+/* Rebuilds Tomba's multipart model after the appearance resource selected by appearance_and_physics bits 0-3
+ * has loaded. It chooses the variant-specific part layout, reuses, allocates, or releases model-part records
+ * to reach 17 or 19 parts, binds each part to the loaded resource, resets transforms, and hides the
+ * robe-covered parts when capability bit 0x200 is active. Returns one after rebuilding. */
 s32 f_RebuildTombaAppearanceModelParts(u8 *a)
 {
     s32 kind;
@@ -27989,6 +29091,9 @@ done:
 
 typedef struct { u8 unk0; u8 pad1[0x1E]; u8 u1F; u8 pad20[0xE]; s16 s2E; } GsStat_82F8;
 extern GsStat_82F8 g_GameState_GsStat;
+/* Applies one of fifteen Tomba status commands. Commands set or clear status_flags and actor-state bits, emit
+ * the matching native status message, select transition animation or sound, toggle miniature form for
+ * commands 6 and 7, update appearance state, or reset all temporary statuses. */
 void f_ApplyTombaStatusCommand(u8 *a, s32 cmd)
 {
     u8 v;
@@ -28118,6 +29223,8 @@ extern s8 g_ScriptedButtonsPressed[];
 extern s8 g_ScriptedButtonsHeld[];
 extern u8 D_1F800252;
 extern s32 g_Camera_s32Array_2[];
+/* Initializes Tomba's multipart model and resident player state, applies area-specific setup, restores
+ * appearance/physics state, and selects any required load/transition action. */
 void f_InitializeTombaPlayerActor(u8 *a, s32 keep)
 {
     s8 **t = g_FileTable;
@@ -28237,6 +29344,8 @@ void func_8006228C(void *arg0);
 void f_UpdateTombaClothesTransformationAction(u8 *a);
 void f_UpdateTombaSceneTransitionAction(u8 *a);
 void func_800660AC(u8 *t);
+/* Resident dispatcher for TombaPlayerActor.action_state. It routes common movement and interaction states
+ * locally and delegates designated area-specific states to the active overlay. */
 void f_UpdateTombaActionState(u8 *a)
 {
     if ((g_ButtonsHeld & g_DashButton) || (a[0x174] & 0x30)) {
@@ -28803,6 +29912,8 @@ void func_80058F5C(u8 *a)
 
 extern u16 g_ScriptedButtonsPressed_u16;
 extern u8 g_IntroCutscene;
+/* Top-level Tomba lifecycle dispatcher. Lifecycle state 1 runs the resident action dispatcher, state 4
+ * handles scripted action playback, and states 5/6 delegate opening behavior to OPN.BIN. */
 void f_HandleTombaLifecycleState(u8 *a)
 {
     u16 s68;
@@ -29258,6 +30369,9 @@ typedef struct {
 extern TombaPoseStep_5A39C D_800A4610[];
 extern s8 D_800E807E;
 s32 f_StepWrappedAngleToward(s32 a, s32 b, s32 step);
+/* Advances the table-driven idle animation sequence used by Tomba's default ground action. It selects
+ * animation IDs, frame holds, turn targets, and presentation modes while respecting interior and transient
+ * appearance conditions. */
 void f_UpdateTombaIdleAnimationSequence(u8 *a, s32 arg1)
 {
     s32 m;
@@ -29348,6 +30462,9 @@ void f_UpdateTombaIdleAnimationSequence(u8 *a, s32 arg1)
     }
 }
 
+/* Selects and plays a terrain-dependent footstep or contact sound from packed ground-contact metadata and the
+ * active movement animation, resets the cadence timer, toggles the alternating foot phase, and emits the
+ * special terrain contact effect where required. */
 void f_TriggerTombaTerrainFootstep(u8 *a)
 {
     s32 hi = (*(s16 *)(a + 0x6A) >> 12) & 7;
@@ -29402,6 +30519,8 @@ void f_TriggerTombaTerrainFootstep(u8 *a)
 }
 
 extern u8 g_InsideWeaponlessInterior;
+/* Routes action state 0 to an area-specific default handler when the current area and appearance capabilities
+ * require it; otherwise runs common ground control. */
 void f_UpdateTombaDefaultAction(void *arg0) {
     if ((g_InsideWeaponlessInterior != 0) || (M2C_FIELD(arg0, u8 *, 0x17C) == 0) || (M2C_FIELD(arg0, u16 *, 0x17E) & 0x640)) {
         f_UpdateTombaDefaultGroundAction();
@@ -29412,6 +30531,8 @@ void f_UpdateTombaDefaultAction(void *arg0) {
 
 #define H_dga(a, o) (*(s16 *)((a) + (o)))
 s32 f_AdvanceActorSkeletalAnimation();
+/* Common grounded movement/idle controller. Reads direction and action input, advances movement and
+ * animation, checks nearby terrain/interactions, and transitions to movement or airborne states. */
 void f_UpdateTombaDefaultGroundAction(u8 *a)
 {
     s32 r;
@@ -29499,6 +30620,9 @@ void f_UpdateTombaDefaultGroundAction(u8 *a)
 }
 
 s32 f_AdvanceActorSkeletalAnimation();
+/* Updates player action state one: reads directional input, accelerates and advances ground movement, updates
+ * animation and orientation, resolves terrain and action transitions, emits contact effects, triggers
+ * cadence-based footsteps, and handles loss of ground support. */
 void f_UpdateTombaGroundMovementAction(u8 *a)
 {
     s32 r;
@@ -29552,6 +30676,9 @@ void f_UpdateTombaGroundMovementAction(u8 *a)
     }
 }
 
+/* Updates player action state two across launch/airborne and landed phases. It initializes the ordinary jump,
+ * advances horizontal and vertical motion, resolves post-airborne action, then returns to ground movement or
+ * idle after terrain contact and animation completion. */
 void f_UpdateTombaJumpAction(u8 *a)
 {
     s32 n;
@@ -29618,6 +30745,8 @@ void f_UpdateTombaJumpAction(u8 *a)
     f_UpdateTombaModelOrientationFromFacing(a);
 }
 
+/* Maps supported active grab-target subtypes to the animation/effect selector used when Tomba releases or
+ * throws the target; returns -1 for unsupported targets. */
 s32 f_GetGrabTargetReleaseAnimation(s32 unused, u8 *a)
 {
     if (a[0xC] != 2) {
@@ -29663,6 +30792,8 @@ s32 f_GetGrabTargetReleaseAnimation(s32 unused, u8 *a)
 }
 
 extern u16 D_800A46AC[];
+/* Positions Tomba's current grab target either at the midpoint of two model anchors or at the player-relative
+ * carry offset, and synchronizes its yaw/pose angle. */
 void f_UpdateHeldGrabTargetTransform(u8 *a, s32 b)
 {
     u8 *t = *(u8 **)(a + 0x10);
@@ -29695,6 +30826,8 @@ void f_UpdateHeldGrabTargetTransform(u8 *a, s32 b)
     *(u16 *)(t + 0x58) = D_800A46AC[*(s16 *)(a + 0x40)];
 }
 
+/* Synchronizes Tomba and the current grab target. Mode 0/2 derives Tomba's contact position from the target;
+ * mode 1 places the target relative to Tomba. */
 void f_SynchronizeTombaAndGrabTarget(u8 *t, s32 mode)
 {
     u8 *o;
@@ -29743,6 +30876,7 @@ void f_SynchronizeTombaAndGrabTarget(u8 *t, s32 mode)
     }
 }
 
+/* Classifies grab-target subtype into one of five handling groups used by the grab/throw state machine. */
 s32 f_ClassifyTombaGrabTarget(u8 *a)
 {
     switch (a[2]) {
@@ -29760,6 +30894,8 @@ s32 f_ClassifyTombaGrabTarget(u8 *a)
 
 extern u16 D_800A4694[];
 s32 f_BeginAlternateGrabTargetRelease(u8 *a, u8 *b);
+/* Action state 0x03. Handles attaching to a target, carrying it, jump-button release, throw
+ * animation/effects, target lifecycle handoff, and return to ordinary movement. */
 void f_UpdateTombaGrabAndThrowAction(u8 *a)
 {
     u8 *o = *(u8 **)(a + 0x10);
@@ -30130,6 +31266,8 @@ void f_UpdateTombaGrabAndThrowAction(u8 *a)
     }
 }
 
+/* Begins the alternate release lifecycle for supported target subtypes. Returns nonzero after writing the
+ * target's release state. */
 s32 f_BeginAlternateGrabTargetRelease(u8 *a, u8 *b)
 {
     if (b[0xC] != 2) {
@@ -30160,6 +31298,8 @@ s32 f_BeginAlternateGrabTargetRelease(u8 *a, u8 *b)
     return 0;
 }
 
+/* Action state 0x10. Alternate grab/hold controller for target classes that use a shorter release path and
+ * distinct animation timing. */
 void f_UpdateTombaAlternateGrabAction(u8 *a)
 {
     u8 *o = *(u8 **)(a + 0x10);
@@ -30788,6 +31928,8 @@ void func_8005D16C(u8 *a)
 }
 
 void func_8006483C(u8 *t, s32 mode);
+/* Action state 0x0A. Interactive foreground/background plane-switch controller; reads the plane-switch
+ * descriptor, turns Tomba, resolves the destination plane, and handles jump/attack exits. */
 void f_UpdateTombaPlaneSwitcherAction(u8 *a)
 {
     u16 t;
@@ -31077,6 +32219,8 @@ void f_UpdateTombaPlaneSwitcherAction(u8 *a)
     }
 }
 
+/* Action state 0x0B. Multi-phase plane transition driven by contact flags and target/reference yaw values,
+ * including approach, turn, transfer, landing, and cancellation paths. */
 void f_UpdateTombaPlaneTransitionAction(u8 *a)
 {
     u16 t;
@@ -31298,6 +32442,9 @@ void f_UpdateTombaPlaneTransitionAction(u8 *a)
 typedef struct { u8 pad0[0x2E]; u16 x; u8 pad30[6]; u16 z; } Pos_E580;
 extern u16 D_1F800188;
 extern u16 D_1F80018A;
+/* Updates the upward directional plane action started by f_TryStartTombaDirectionalPlaneAction. It aligns
+ * Tomba with the target plane, launches toward the selected path, advances airborne contact, lands, then
+ * returns to ordinary movement or another directional-plane action. */
 void f_UpdateTombaUpwardDirectionalPlaneAction(u8 *a)
 {
     s32 t;
@@ -31413,6 +32560,9 @@ void f_UpdateTombaUpwardDirectionalPlaneAction(u8 *a)
 }
 
 typedef struct { u8 pad0[0x2E]; u16 x; u8 pad30[6]; u16 z; } Pos_E8FC;
+/* Updates the downward directional plane action started by f_TryStartTombaDirectionalPlaneAction. It mirrors
+ * the upward path with the opposite forward launch, maintains plane-contact state through landing, and
+ * returns to ordinary movement or another directional-plane action. */
 void f_UpdateTombaDownwardDirectionalPlaneAction(u8 *a)
 {
     s32 t;
@@ -31525,6 +32675,9 @@ void f_UpdateTombaDownwardDirectionalPlaneAction(u8 *a)
     }
 }
 
+/* Updates the automatic jump entered by selected compound-support contact solvers. It launches Tomba forward
+ * and upward in compound-contact mode three, resolves airborne motion, then lands, rotates toward the
+ * resulting movement-plane yaw, and returns to idle or the ordinary jump action. */
 void f_UpdateTombaCompoundContactJumpAction(u8 *t)
 {
     s32 a;
@@ -31609,6 +32762,9 @@ void f_UpdateTombaCompoundContactJumpAction(u8 *t)
     }
 }
 
+/* Updates the common directed-contact action selected by contact selector values two or three. The selector
+ * low bit chooses travel direction; the action uses contact animation 0x6A or 0x6C, advances supported
+ * motion, accepts a jump transition, and briefly preserves directed motion after support is lost. */
 void f_UpdateTombaDirectedContactAction(u8 *t)
 {
     s32 x;
@@ -31694,6 +32850,9 @@ void f_UpdateTombaDirectedContactAction(u8 *t)
     t[0x16A] = 0;
 }
 
+/* Updates player action state 0x13 as a complete damage-knockback sequence. It starts sound 0x23 and
+ * directional knockback variant one, advances the shared ascent and descent helpers, handles support
+ * detachment, plays the landing contact sound, and restores ordinary control after landing. */
 void f_UpdateTombaDamageKnockbackAction(void *arg0) {
     u8 temp_v1;
 
@@ -31741,6 +32900,8 @@ extern u16 D_801FE0E0;
 extern s16 D_800A46E4[];
 void f_RefreshTombaBackEquipmentActor(void *arg0);
 void f_ApplyTombaClothesAppearanceAndPhysics(u8 *a);
+/* Action state 0x11. Applies staged weapon, pants, back, and clothes values from the pause menu, refreshes
+ * equipment actors and appearance, and runs the equipment-change presentation. */
 void f_UpdateTombaEquipmentChangeAction(u8 *a)
 {
     u8 *g;
@@ -31986,6 +33147,8 @@ extern u8 g_ScriptedInteractionMode_u8_4;
 extern u8 g_NishikiWingCutscene_u8;
 extern u8 g_ItemUseState_u8_2;
 extern u8 g_ItemInUse;
+/* Selects the item-use presentation phase from g_LastUsedItem, including special event items and warp/travel
+ * items, and enables the required letterbox/control state. */
 void f_ConfigureTombaItemUsePresentation(u8 *t)
 {
     g_ScriptedInteractionMode_u8_4 = 2;
@@ -32011,6 +33174,8 @@ typedef struct { u8 u0; u8 u1; u8 u2; u8 u3; u8 pad4[2]; u8 u6; u8 u7; u8 pad8[0
 extern Gs808_FB54 g_SceneState_Gs808_3;
 extern u8 g_NishikiWingCutscene;
 extern u8 D_1F80027A;
+/* Action state 0x12. Queues the used-item message, runs the use animation, waits for event presentation, and
+ * performs the travel/warp effect and handoff when requested. */
 void f_UpdateTombaItemUseAndWarpAction(u8 *a)
 {
     u8 *g;
@@ -32161,6 +33326,8 @@ void f_UpdateTombaItemUseAndWarpAction(u8 *a)
 }
 
 s32 f_AdvanceActorSkeletalAnimation();
+/* Action state 0x17. Runs a fixed launch animation, derives upward velocity from jump input/dash state, then
+ * returns control to the ordinary airborne controller. */
 void f_UpdateTombaScriptedJumpAction(u8 *a)
 {
     s32 r;
@@ -32222,6 +33389,8 @@ void f_UpdateTombaScriptedJumpAction(u8 *a)
     f_UpdateTombaModelOrientationFromFacing(a);
 }
 
+/* Reads held directional input while Tomba is attached to a support. It updates the support-orbit input flags
+ * and repeat counter and returns the newly requested direction class (zero, one, or two). */
 s32 f_UpdateTombaSupportOrbitInput(u8 *a)
 {
     u16 k = g_ButtonsHeld;
@@ -32253,6 +33422,8 @@ end:
 }
 
 extern u8 g_TombaSupportOrbitSpeedTable[];
+/* Accelerates or decelerates the support-orbit motion level from buffered input, clamps it to 0..15, loads
+ * the corresponding angular speed from the 16-entry table, and returns that speed. */
 void f_UpdateTombaSupportOrbitSpeed(u8 *a, s32 keep)
 {
     s16 r;
@@ -32292,6 +33463,8 @@ void f_UpdateTombaSupportOrbitSpeed(u8 *a, s32 keep)
 }
 
 extern u8 g_TombaSupportInitialFacing;
+/* Classifies whether current support input continues, reverses, or is forced by the active support mode.
+ * Returns zero for no reversal, one for a side change, and two for the forced/high-contact class. */
 s32 f_ClassifyTombaSupportOrbitDirection(u8 *a)
 {
     if (D_1F800253 >= 2) return 2;
@@ -32332,6 +33505,9 @@ s32 f_ClassifyTombaSupportOrbitDirection(u8 *a)
 extern u8 g_TombaSupportInitialFacing_u8;
 void f_UpdateTombaSupportAnimationFromAngle(u8 *t, s32 mode);
 #define C32C(a, k) ((s16)((s32 (*)(u8 *, s32))f_UpdateTombaSupportOrbitSpeed)(a, k))
+/* Runs the nested angular-motion state machine used while moving around a support anchor. It consumes
+ * buffered direction, ramps table-driven angular speed, advances the signed support angle, mirrors pose angle
+ * by facing, and selects the matching support animation. */
 void f_UpdateTombaSupportOrbitMotion(u8 *a, s32 k)
 {
     switch (a[7]) {
@@ -32518,6 +33694,8 @@ extern u16 g_TombaSupportAnchorX_u16_2;
 extern u16 g_TombaSupportAnchorY_u16_2;
 extern u16 g_TombaSupportAnchorZ_u16_2;
 extern s16 g_TombaSupportBaseYaw_s16;
+/* Reconstructs Tomba's world position around the current support anchor from support angle, orbit radius,
+ * support yaw, and the anchor's motion. Ordinary modes then update movement orientation and terrain contacts. */
 void f_PositionTombaAroundSupportAnchor(u8 *t, s32 mode)
 {
     s16 ang;
@@ -32577,6 +33755,9 @@ s32 f_IntegerSquareRootRounded(u32 x);
 #define UH_1ff1(o) (*(u16 *)(a + (o)))
 #define P_03b1 (*(u8 **)(a + 0xDC))
 #define PH(o) (*(u16 *)(P_03b1 + (o)))
+/* Action state 0x19. Approaches a moving support/model anchor, preserves target-relative position while it
+ * moves, permits controlled orbit around the anchor, turns and interpolates into the attached pose, then
+ * transfers to a support action or detaches with momentum when contact ends. */
 void f_UpdateTombaSupportAttachmentAction(u8 *a) {
     s8 f;
 
@@ -33039,6 +34220,7 @@ void f_UpdateTombaSupportAttachmentAction(u8 *a) {
     f_SetTombaAnimationIfChanged(a, 0x14, 4);
 }
 
+/* Action state 0x1B. Updates the Evil Pig Robe power sequence and its movement/effect state. */
 void f_UpdateTombaEvilPigRobePower(u8 *t)
 {
     u8 *g;
@@ -33357,6 +34539,8 @@ void func_8006228C(void *arg0) {
 }
 
 extern s32 D_1F80023C;
+/* Action state 0x3A. Applies a staged clothes value, rebuilds appearance/physics, runs transformation
+ * effects, and restores the previously packed lifecycle/action state on completion. */
 void f_UpdateTombaClothesTransformationAction(u8 *a)
 {
     u8 *p;
@@ -33444,6 +34628,9 @@ static inline void PlaceOnSupport_271C(u8 *a, u8 *s, s16 ang, s32 r0)
     *(u16 *)(a + 0x2E) = *(u16 *)(s + 0x2C) + ((rcos(ang) * r) >> 12);
     *(u16 *)(a + 0x36) = *(u16 *)(s + 0x34) - ((rsin(ang) * r) >> 12);
 }
+/* Moves Tomba's vertical offset along the current linked support, updates world position and the forward
+ * probe, and transfers to a newly contacted multipart support when available. Returns one while traversal
+ * remains attached and zero after a transfer stop or detach. */
 s32 f_UpdateTombaVerticalClimbTraversal(u8 *a, s32 f)
 {
     u8 *s = *(u8 **)(a + 0x10);
@@ -33519,6 +34706,9 @@ detach:
     return 0;
 }
 
+/* Updates Tomba's signed vertical offset while clinging to a support, applies table-driven speed or
+ * acceleration, clamps to support bounds, probes terrain, and detaches or flips cling orientation when the
+ * configured motion flags require it. */
 void f_UpdateTombaClingVerticalMotion(u8 *a, u8 *b, s32 f)
 {
     u16 y;
@@ -33726,6 +34916,8 @@ void func_80062D8C(u8 *a, s32 k)
 }
 
 typedef struct { u8 pad[0x147]; u8 b147; u8 pad148[0x14]; u8 b15C; } A3098;
+/* Accelerates cling-turn angular speed +0x154 up to 0x200, accumulates turn angle +0x42, rotates live yaw
+ * according to the current mirrored side, and advances the turn phase after a quarter rotation. */
 void f_AccelerateTombaClingTurn(u8 *a)
 {
     *(s16 *)(a + 0x154) += 0x20;
@@ -33749,6 +34941,9 @@ extern s16 g_ForwardButton_s16;
 extern s16 g_BackwardButton_s16;
 void func_80064524(void *arg0);
 void func_800645CC(void *arg0);
+/* Decelerates cling-turn speed, continues yaw rotation, buffers jump/attack input after a quarter rotation,
+ * flips mirrored orientation after a half rotation, and completes or branches into the corresponding
+ * jump/attack action. */
 void f_DecelerateTombaClingTurn(u8 *a)
 {
     u8 k;
@@ -33879,6 +35074,9 @@ s32 func_800634A8(s32 arg0) {
 
 extern s16 D_800A4710[];
 extern s16 D_800A4738[];
+/* Runs the eight-phase support-swing state machine using table-selected acceleration, speed and angular
+ * limits. It tracks directional input momentum, mirrored facing, swing phase flags and sound feedback; mode
+ * bits select forced motion and the alternate swing profile. */
 void f_UpdateTombaSupportSwingMotion(u8 *t, s32 flags)
 {
     s16 *rec;
@@ -34069,6 +35267,8 @@ void f_UpdateTombaSupportSwingMotion(u8 *t, s32 flags)
 
 extern u8 *D_800A4784[];
 extern u8 *D_800A4794[];
+/* Selects Tomba's support/cling animation from attachment level, pose angle, and mode-specific animation
+ * tables. Mode two suppresses blending during attachment transitions. */
 void f_UpdateTombaSupportAnimationFromAngle(u8 *t, s32 mode)
 {
     u8 **tab;
@@ -34848,6 +36048,8 @@ void func_800653F4(void *arg0) {
 }
 
 extern u8 g_InsideWeaponlessInterior;
+/* Updates terrain contact during a scene-transition walk; interiors use the full collision path while
+ * exterior transitions force a grounded contact state. */
 void f_UpdateTombaTransitionTerrainContact(void *arg0, s32 arg1) {
     if ((g_InsideWeaponlessInterior == 0) || (arg1 == 0)) {
         M2C_FIELD(arg0, s16 *, 0x16C) = 0;
@@ -35042,6 +36244,8 @@ void func_80065990(u8 *a)
     }
 }
 
+/* Action state 0x24. Walks Tomba into or out of an area according to g_TransitionDirection, manages
+ * control/letterbox timing, and restores the normal lifecycle/action state. */
 void f_UpdateTombaSceneTransitionAction(u8 *a)
 {
     switch (a[6]) {
@@ -35316,6 +36520,9 @@ void func_800661E0(void *arg0) {
     }
 }
 
+/* Applies one point of environmental damage unless Golden Powder protects Tomba, selects the hurt or defeat
+ * sound from the resulting health, starts vibration, acknowledges the new health immediately, and clears the
+ * transient status class handled by status command 0x0B. */
 void f_ApplyTombaHazardDamageAndResetStatus(u8 *t)
 {
     if (g_GoldenPowder != 0) {
@@ -35330,6 +36537,9 @@ void f_ApplyTombaHazardDamageAndResetStatus(u8 *t)
 
 extern s8 g_CameraDistance[];
 extern u8 g_TombaRecoverySectionByArea[];
+/* Selects the section used by a defeat or hazard recovery transition. Zero health forces the ordinary
+ * variant; Areas 0 and 6 delegate to their overlays, Area 8 selects one of two interior sections, and other
+ * supported areas use the resident area-to-section table. */
 void f_SelectTombaRecoverySection(u8 *a, s32 mode)
 {
     u8 *g;
@@ -35362,6 +36572,9 @@ void f_SelectTombaRecoverySection(u8 *a, s32 mode)
     }
 }
 
+/* Initializes directional damage knockback. It classifies the impact side, sets facing and forward speed,
+ * selects animation 0x57 or 0x56, launches Tomba upward, clears contact state, and advances the damage action
+ * phase. */
 void f_BeginTombaDamageKnockback(u8 *a, s32 flag)
 {
     if (f_TestWrappedAngleSide(*(s16 *)(a + 0x140), a[0x2B] << 4, 0)) {
@@ -35388,6 +36601,9 @@ void f_BeginTombaDamageKnockback(u8 *a, s32 flag)
     f_UpdateTombaModelOrientationFromFacing(a);
 }
 
+/* Updates the rising half of the common damage knockback: eases the pose angle, advances movement and terrain
+ * probes, applies gravity, integrates vertical position, and advances the phase after vertical velocity
+ * crosses downward. */
 void f_UpdateTombaDamageKnockbackAscent(void *arg0)
 {
   int new_var;
@@ -35417,6 +36633,9 @@ void f_UpdateTombaDamageKnockbackAscent(void *arg0)
   *((s32 *) (((signed char *) arg0) + 0x30)) = (s32) ((*((s32 *) (((signed char *) arg0) + 0x30))) + ((*((s16 *) (((signed char *) arg0) + 0x4A))) << 8));
 }
 
+/* Updates the falling and landing half of common damage knockback. It restores pose angle, advances animation
+ * and horizontal motion, applies capped gravity, increments the reaction timer, integrates vertical position,
+ * and refreshes terrain contact. */
 void f_UpdateTombaDamageKnockbackDescent(void *arg0) {
     u16 temp_v0;
     u16 temp_v0_2;
@@ -35441,6 +36660,9 @@ void f_UpdateTombaDamageKnockbackDescent(void *arg0) {
     f_ResolveTombaGroundTerrainContact(arg0);
 }
 
+/* Tests the current terrain contact for the two special hazard-surface classes. It either transfers Tomba to
+ * hazard recovery mode four or invokes an area-specific recovery adapter, clears contact motion state, and
+ * returns one when the contact was consumed. */
 s32 f_TryHandleTombaHazardSurface(u8 *a)
 {
     u16 k;
@@ -35481,6 +36703,9 @@ s32 f_TryHandleTombaHazardSurface(u8 *a)
     return 0;
 }
 
+/* Damage lifecycle mode zero. Creates the ordinary hurt sound and effect, runs the shared knockback ascent
+ * and descent, transfers special terrain contacts to hazard recovery, and otherwise returns Tomba to normal
+ * lifecycle control after landing or a sufficiently long fall. */
 void f_UpdateTombaStandardDamageReaction(void *arg0) {
     u16 temp_v0;
     u8 temp_v1;
@@ -35533,6 +36758,9 @@ void f_UpdateTombaStandardDamageReaction(void *arg0) {
 typedef struct { u8 pad0[0x3A]; u16 x; u8 pad3C[2]; u16 y; u8 pad40[2]; u16 z; u8 pad44[0x20]; u8 u64; } Cam_762C;
 extern u8 D_800BF80D_u8;
 extern Cam_762C g_CameraState_Cam;
+/* Damage lifecycle mode one. Runs the ordinary zero-health defeat presentation after knockback, chooses one
+ * of two grounded animation/effect branches, requests a recovery section, participates in the shared
+ * scene-transition handshake, and waits for that transition to complete. */
 void f_UpdateTombaDefeatReaction(u8 *t)
 {
     u8 *g;
@@ -35699,6 +36927,9 @@ void f_UpdateTombaDefeatReaction(u8 *t)
     }
 }
 
+/* Damage lifecycle mode two. Runs a shorter alternate directional hit reaction with animation 0x56, terrain
+ * handling, and a longer cooldown, then restores normal lifecycle control or transfers a special surface to
+ * hazard recovery. */
 void f_UpdateTombaAlternateDamageReaction(u8 *t)
 {
     switch (t[6]) {
@@ -35758,6 +36989,9 @@ void f_UpdateTombaAlternateDamageReaction(u8 *t)
 }
 
 extern u8 g_MermaidScaleItem;
+/* Damage lifecycle mode three. Spins Tomba through an area-dependent hazard path, interpolates him toward the
+ * saved recovery coordinates at +0x7A/+0x7C/+0x7E, applies Mermaid Scale or Hot Powder immunity where
+ * appropriate, lands him, and restores ordinary control. */
 void f_UpdateTombaEnvironmentalHazardRecovery(u8 *t)
 {
     s16 v[6];
@@ -35907,6 +37141,8 @@ end:;
 }
 
 extern u16 g_WaterHeight_u16_2;
+/* Updates the two-phase vertical bounce used by hazard recovery modes four and seven. At the lower turning
+ * point it spawns the area-specific recovery effect at the shared hazard-surface height. */
 void f_UpdateTombaHazardRecoveryBounce(u8 *t)
 {
     s16 v[6];
@@ -35950,6 +37186,9 @@ void f_UpdateTombaHazardRecoveryBounce(u8 *t)
 
 typedef struct { u8 unk0; u8 pad1[0x5E5]; u16 f5E6; } GsArea_762C;
 extern GsArea_762C g_GameState_GsArea;
+/* Damage lifecycle mode four. Applies protected hazard damage when needed, clears status and interaction
+ * state, runs area-specific recovery setup, animates the shared bounce effect, selects the recovery section,
+ * and waits through the scene-transition handshake. */
 void f_UpdateTombaHazardDefeatSequence(u8 *a)
 {
     s32 pad[4];
@@ -36041,6 +37280,9 @@ void f_UpdateTombaHazardDefeatSequence(u8 *a)
     }
 }
 
+/* Damage lifecycle mode five. Forces both live and acknowledged health to zero, begins the defeat transition
+ * handshake after a short vibration delay, selects the recovery section, and continues falling while waiting
+ * for completion. */
 void f_UpdateTombaImmediateDefeatSequence(u8 *t)
 {
     u8 *g;
@@ -36081,6 +37323,9 @@ void f_UpdateTombaImmediateDefeatSequence(u8 *t)
     }
 }
 
+/* Damage lifecycle mode seven. Immediately requests a recovery section, continues the fall, then selects
+ * either the grounded defeat animation or the special hazard-surface bounce while waiting for the
+ * scene-transition handshake to finish. */
 void f_UpdateTombaDefeatLandingSequence(u8 *t)
 {
     s16 v[6];
@@ -36161,6 +37406,9 @@ void f_UpdateTombaDefeatLandingSequence(u8 *t)
     }
 }
 
+/* Dispatches Tomba lifecycle state two by the reused action-state byte. Modes zero through five and seven are
+ * resident damage, defeat, and hazard-recovery paths; mode six delegates to the active area overlay. Modes
+ * zero, two, three, and six also run health/cooldown synchronization. */
 void f_UpdateTombaDamageLifecycle(u8 *a)
 {
     switch (a[5]) {
@@ -36256,6 +37504,9 @@ void f_RedrawPants()
     LoadImage(&r, e);
 }
 
+/* Maps the equipped clothes item to the packed appearance/physics capability flags at player +0x17E,
+ * preserves transient high-bit state where required, publishes g_StoredAppearanceAndPhysics, and refreshes
+ * the model. */
 void f_ApplyTombaClothesAppearanceAndPhysics(u8 *a)
 {
     switch (a[0x6F]) {
@@ -36300,6 +37551,7 @@ void f_ApplyTombaClothesAppearanceAndPhysics(u8 *a)
     f_InitializeHudTombaAnimation(D_800ED058_u8Array);
 }
 
+/* Retires the previous back-equipment proxy and spawns a replacement for supported equipped-back item IDs. */
 void f_RefreshTombaBackEquipmentActor(void *arg0) {
     u8 temp_v1;
 
@@ -36312,6 +37564,8 @@ void f_RefreshTombaBackEquipmentActor(void *arg0) {
     }
 }
 
+/* Spawns the central and model-anchor effects used by travel/warp item presentation and initializes their
+ * visual variants. */
 void f_SpawnTombaWarpItemEffects(u8 *a)
 {
     u8 *e;
@@ -36965,6 +38219,8 @@ void func_80069300(u8 *a)
 }
 
 extern u16 g_TombaCloseRangeWeaponSpeedByVariantAndCharge[][2];
+/* Loads the initial speed and phase timer for Blackjack, Grapple, or Doka Pin from the weapon variant and
+ * charged-state table. */
 void f_LoadTombaCloseRangeWeaponMotionConstants(u8 *a)
 {
     *(u16 *)(a + 0x44) = g_TombaCloseRangeWeaponSpeedByVariantAndCharge[a[2] - 1][a[0x5E]];
@@ -36975,6 +38231,7 @@ void f_LoadTombaCloseRangeWeaponMotionConstants(u8 *a)
     }
 }
 
+/* Loads the per-tick retraction or deceleration rate for the active close-range weapon and charged state. */
 void f_LoadTombaCloseRangeWeaponRetractionRate(u8 *a)
 {
     u8 *b = a + 0x60;
@@ -36986,6 +38243,8 @@ void f_LoadTombaCloseRangeWeaponRetractionRate(u8 *a)
     }
 }
 
+/* Classifies terrain contact for the close-range weapon family. Grapple and Doka Pin can return attachment
+ * class two; Blackjack receives only ordinary impact class one. */
 s32 f_ClassifyGrappleWeaponTerrainContact(u8 *a, s32 flag)
 {
     s32 r;
@@ -37055,6 +38314,8 @@ s32 f_ClassifyGrappleWeaponTerrainContact(u8 *a, s32 flag)
 }
 
 extern s16 D_1F80018C_s16;
+/* Resolves the weapon actor against the current area plane and optionally classifies terrain contact,
+ * preserving the special Grapple and Doka Pin attachment result. */
 s32 f_ResolveTombaWeaponTerrainContact(u8 *a, s32 b, s32 c)
 {
     if (g_SeesawMovementAxis != 0) {
@@ -37085,6 +38346,8 @@ s32 f_ResolveTombaWeaponTerrainContact(u8 *a, s32 b, s32 c)
 }
 
 extern s32 D_1F800208;
+/* Handles close-range weapon impact. Ordinary contact emits the standard impact; attachable Grapple or Doka
+ * Pin contact publishes the support anchor and enters the latched phase. */
 s32 f_HandleGrappleWeaponTerrainImpact(u8 *a)
 {
     s32 r = f_ResolveTombaWeaponTerrainContact(a, 0, 0);
@@ -37116,6 +38379,8 @@ s32 f_HandleGrappleWeaponTerrainImpact(u8 *a)
     return 0;
 }
 
+/* Calculates signed pitch from a weapon actor toward a world point after rotating the horizontal delta into
+ * the weapon movement plane. */
 s16 f_CalculateWeaponPitchTowardPoint(u8 *a, s16 x, s16 y, s16 z)
 {
     u8 *r = a + 0x60;
@@ -37128,6 +38393,7 @@ s16 f_CalculateWeaponPitchTowardPoint(u8 *a, s16 x, s16 y, s16 z)
     return ratan2(dy, (c * dx + s * dz) >> 12);
 }
 
+/* Copies Tomba's current world position into a weapon actor. */
 void f_SnapWeaponActorToTombaPosition(u16 *a)
 {
     struct { u8 pad[0xDC]; u16 *p; } *g = (void *)g_Tomba;
@@ -37151,6 +38417,8 @@ void func_80069B28(void)
 
 extern u8 *D_800E7F5C;
 extern s32 g_PendingSoundEffectKeyOffMask_s32;
+/* Returns whether a weapon actor is within 230 units of Tomba on all three axes; return-flight state machines
+ * use this as their completion test. */
 s32 f_TestWeaponActorNearTomba(u8 *a)
 {
     u8 *t = D_800E7F5C;
@@ -37164,6 +38432,8 @@ s32 f_TestWeaponActorNearTomba(u8 *a)
     return (u16)(*(u16 *)(t + 0x30) - *(u16 *)(a + 0x32) + 0xE6) < 0x1CD;
 }
 
+/* Initializes Blackjack, Grapple, or Doka Pin flight orientation, movement-plane state, sound, motion
+ * constants, and optional linked trail. */
 void f_InitializeGrappleWeaponFlight(u8 *a, s32 flag)
 {
     u8 *m = a + 0x60;
@@ -37198,6 +38468,8 @@ void f_InitializeGrappleWeaponFlight(u8 *a, s32 flag)
 }
 
 extern s32 D_1F800280;
+/* Rebuilds a latched Grapple or Doka Pin anchor from a moving support part, with specialized transforms for
+ * several support actor classes. */
 void f_UpdateGrappleAnchorFromMovingSupport(u8 *a, s32 b)
 {
     u8 *q = (u8 *)D_1F800280;
@@ -37279,6 +38551,8 @@ void f_UpdateGrappleAnchorFromMovingSupport(u8 *a, s32 b)
     }
 }
 
+/* Maintains a latched Grapple or Doka Pin actor, enters Tomba support action 0x19, follows moving support
+ * geometry, publishes the support anchor, and retires when the weapon action ends. */
 void f_UpdateLatchedGrappleWeaponActor(u8 *a)
 {
     u8 *m = a + 0x60;
@@ -37332,6 +38606,8 @@ void f_UpdateLatchedGrappleWeaponActor(u8 *a)
     }
 }
 
+/* Runs the contact and speed-reduction subphases after a Grapple-family weapon reaches terrain, advancing
+ * either to return flight or attachment handling. */
 void f_UpdateGrappleWeaponImpactRetraction(u8 *a)
 {
     u8 *m = a + 0x60;
@@ -37379,6 +38655,8 @@ void f_UpdateGrappleWeaponImpactRetraction(u8 *a)
     }
 }
 
+/* Runs Blackjack, Grapple, and Doka Pin launch, terrain contact, retraction, return-to-Tomba homing, and
+ * completion phases. */
 void f_UpdateGrappleWeaponFlight(u8 *a)
 {
     u8 *m = a + 0x60;
@@ -37524,6 +38802,7 @@ void f_UpdateGrappleWeaponFlight(u8 *a)
     }
 }
 
+/* Spawns transient effect 0x27 and links it to a charged weapon actor. */
 s32 f_SpawnChargedWeaponEffect(s32 arg0) {
     s32 temp_v0;
 
@@ -37534,6 +38813,8 @@ s32 f_SpawnChargedWeaponEffect(s32 arg0) {
     return temp_v0;
 }
 
+/* Runs the Blackjack's Tomba-relative orbiting strike motion, charge-dependent radius and pitch, sound
+ * cadence, and transition into the shared flight path when required. */
 void f_UpdateBlackjackAttackActorMotion(u8 *a)
 {
     u8 *t = (u8 *)g_Tomba;
@@ -37616,6 +38897,7 @@ void f_UpdateBlackjackAttackActorMotion(u8 *a)
     }
 }
 
+/* Initializes the Blackjack timed-frame model and resource set. */
 void f_InitializeBlackjackAttackActorModel(u8 *a)
 {
     a[0xB] = 0x10;
@@ -37634,12 +38916,15 @@ void func_8006AC38(u8 *a)
     f_StartActorTimedFrameSequence(a, D_80017334, 0x13C);
 }
 
+/* Initializes a single-part weapon actor model from the one-based weapon variant table. */
 void f_InitializeWeaponAttackActorModel(void *actor, s32 i)
 {
     f_InitializeSinglePartActorModel(actor, 1, g_TombaWeaponAttackActorModelByVariant[i]);
 }
 
 extern u8 g_TombaRotationWhenUsingItem;
+/* Initializes model, collision bounds, scale, movement state, and area-plane orientation shared by Tomba's
+ * ordinary weapon attack actors. */
 void f_InitializeTombaWeaponAttackActor(u8 *a)
 {
     u8 *sub = a + 0x60;
@@ -37712,6 +38997,8 @@ void f_InitializeTombaWeaponAttackActor(u8 *a)
     }
 }
 
+/* Lifecycle dispatcher for Blackjack, Grapple, and Doka Pin attack actors. It selects Blackjack motion,
+ * Grapple-family flight, or latched support behavior and performs teardown. */
 void f_UpdateTombaCloseRangeWeaponAttackActor(u8 *a)
 {
     u8 *m = a + 0x60;
@@ -37768,6 +39055,7 @@ if (a[2] == 1) {
     }
 }
 
+/* Copies the boomerang position into its active linked effect actor. */
 void f_SyncLinkedBoomerangEffectPosition(u8 *a)
 {
     u8 *b = *(u8 **)(a + 0x10);
@@ -37779,6 +39067,8 @@ void f_SyncLinkedBoomerangEffectPosition(u8 *a)
     }
 }
 
+/* Attaches a weapon actor to Tomba model part seven using one of three fixed local offsets and optional scale
+ * handling. */
 void f_AttachWeaponActorToTombaHand(u8 *a, s32 mode)
 {
     s32 k = 0;
@@ -37806,6 +39096,7 @@ void f_AttachWeaponActorToTombaHand(u8 *a, s32 mode)
     f_AttachActorToTombaModelPart(a, g_ScratchVectorB, 7, k);
 }
 
+/* Retires a non-basic boomerang after terminal impact and decrements the active boomerang count once. */
 void f_RetireBoomerangActorAfterImpact(u8 *a)
 {
     u8 *b;
@@ -37826,6 +39117,7 @@ void f_RetireBoomerangActorAfterImpact(u8 *a)
     }
 }
 
+/* Initializes boomerang plane orientation, motion constants, held offset, sound, and optional linked trail. */
 void f_InitializeBoomerangFlight(u8 *a, s32 flag)
 {
     u8 *m = a + 0x60;
@@ -37857,6 +39149,8 @@ void f_InitializeBoomerangFlight(u8 *a, s32 flag)
     }
 }
 
+/* Runs boomerang contact, speed reduction, pitch adjustment, and transition from outbound travel into return
+ * flight. */
 void f_UpdateBoomerangImpactRetraction(u8 *a)
 {
     u8 *m = a + 0x60;
@@ -37912,6 +39206,8 @@ void f_UpdateBoomerangImpactRetraction(u8 *a)
     }
 }
 
+/* Resolves boomerang terrain impact, emits variant effects and sounds, marks terminal contact, and performs
+ * active-count teardown where required. */
 s32 f_HandleBoomerangTerrainImpact(u8 *a)
 {
     s32 k;
@@ -37945,6 +39241,8 @@ s32 f_HandleBoomerangTerrainImpact(u8 *a)
 
 s16 f_CalculateWeaponPitchTowardPoint(u8 *a, s16 x, s16 y, s16 z);
 s32 f_StepWrappedAngleToward(s32 a, s32 b, s32 step);
+/* Runs boomerang launch, terrain collision, deceleration, turn-back, accelerated homing, and return-to-Tomba
+ * completion. */
 void f_UpdateBoomerangFlight(u8 *a)
 {
     u8 *m = a + 0x60;
@@ -38078,6 +39376,8 @@ void f_UpdateBoomerangFlight(u8 *a)
     }
 }
 
+/* Maintains a boomerang at Tomba's hand during the attack windup, applies charged effects, and transfers it
+ * into flight when the player attack state advances. */
 void f_UpdateBoomerangHeldAttackPhase(u8 *a)
 {
     u8 *t = (u8 *)g_Tomba;
@@ -38127,6 +39427,8 @@ void f_UpdateBoomerangHeldAttackPhase(u8 *a)
     }
 }
 
+/* Lifecycle dispatcher for Boomerang, Ice Boomerang, and Glacier Boomerang actors, including held, flying,
+ * rendering, linked-effect, count, and teardown phases. */
 void f_UpdateTombaBoomerangAttackActor(u8 *a)
 {
     u8 *m = a + 0x60;
@@ -38205,6 +39507,7 @@ void func_8006BD20(u8 *a)
     }
 }
 
+/* Initializes Hammer-family facing, swing angle, sound, and optional linked trail. */
 void f_InitializeHeavyWeaponSwing(u8 *a, s32 quiet)
 {
     u8 *t;
@@ -38228,6 +39531,8 @@ void f_InitializeHeavyWeaponSwing(u8 *a, s32 quiet)
 extern u16 g_Tomba_yaw;
 void func_8006C608(u8 *a);
 void func_8007AB20(void);
+/* Classifies Hammer-family terrain contact, emits area-specific water or impact effects, and optionally
+ * spawns the paired heavy-impact child actors. */
 void f_HandleHeavyWeaponTerrainImpact(u8 *a)
 {
     s16 v[6];
@@ -38294,6 +39599,8 @@ void f_HandleHeavyWeaponTerrainImpact(u8 *a)
 
 typedef struct { u8 pad[0x30]; s32 y; } ActorY_C0C4;
 extern ActorY_C0C4 g_Tomba_ActorY;
+/* Runs the active Hammer-family strike: windup, collision bounds, terrain impact, recoil displacement,
+ * cooldown, and retirement. */
 void f_UpdateHeavyWeaponStrike(u8 *a)
 {
     u8 *g = g_Tomba_u8Array;
@@ -38381,6 +39688,8 @@ void f_UpdateHeavyWeaponStrike(u8 *a)
     }
 }
 
+/* Maintains a Hammer-family weapon during attack windup and hands it to the active strike when Tomba's attack
+ * state advances. */
 void f_UpdateHeavyWeaponHeldAttackPhase(u8 *a)
 {
     u8 *g = (u8 *)g_Tomba;
@@ -38418,6 +39727,8 @@ void f_UpdateHeavyWeaponHeldAttackPhase(u8 *a)
     }
 }
 
+/* Lifecycle dispatcher for Hammer, Fire Hammer, Torch Hammer, and Pig Ball attack actors, including held,
+ * strike, model attachment, and teardown phases. */
 void f_UpdateTombaHeavyWeaponAttackActor(u8 *a)
 {
     switch (a[4]) {
@@ -38646,6 +39957,7 @@ void func_8006C988(u8 *a)
     }
 }
 
+/* Copies integer X/Z/Y components from a fixed-point position record into the live camera focus position. */
 void f_SetCameraFocusPosition(u16 *pos)
 {
     CameraState *cam = &g_CameraState;
@@ -38655,6 +39967,7 @@ void f_SetCameraFocusPosition(u16 *pos)
     cam->focusZ = pos[5];
 }
 
+/* Copies a six-short camera transform into live focus and camera position components. */
 void f_SetCameraTransform(u8 *cam, u16 *t)
 {
     CameraTarget2 *c = &g_Camera_CameraTarget2;
@@ -38667,6 +39980,8 @@ void f_SetCameraTransform(u8 *cam, u16 *t)
     *(u16 *)(cam + 0x42) = t[5];
 }
 
+/* Calculates per-frame deltas for all six camera transform components and records the interpolation
+ * countdown. */
 void f_StartCameraTransformInterpolation(u8 *a, s16 *t, s16 n)
 {
     s16 *m = g_Camera_s16Array_15;
@@ -38697,6 +40012,7 @@ void f_StartCameraTransformInterpolation(u8 *a, s16 *t, s16 n)
     *(s16 *)(a + 0x82) = dz;
 }
 
+/* Applies one frame of six-component camera interpolation and returns one when the countdown has finished. */
 s32 f_UpdateCameraTransformInterpolation(u8 *c)
 {
     if (*(s16 *)(c + 0x84) == 0) {
@@ -38712,6 +40028,8 @@ s32 f_UpdateCameraTransformInterpolation(u8 *c)
     return 0;
 }
 
+/* Clamps a signed camera-position delta to the inclusive range [-limit, limit] and returns the sign-extended
+ * result. */
 s16 f_ClampSignedCameraDelta(s16 arg0, s16 arg1) {
     s16 var_v1;
 
@@ -38726,6 +40044,9 @@ s16 f_ClampSignedCameraDelta(s16 arg0, s16 arg1) {
     return var_v1;
 }
 
+/* Moves each 16.16 XYZ component in current one eighth of its signed high-halfword delta toward target. A
+ * nonzero delta_limit clamps each delta before stepping; components within ten units snap to target. Returns
+ * one when all three components settle. */
 s32 f_ApproachFixedPosition3D(u8 *a, u8 *b, s32 lim)
 {
     s32 n = 0;
@@ -38770,6 +40091,9 @@ s32 f_ApproachFixedPosition3D(u8 *a, u8 *b, s32 lim)
 
 extern s16 g_ScratchMatrix0_s16Array[];
 s32 f_IntegerSquareRootRounded(u32 x);
+/* Rebuilds camera distance, horizontal distance, pitch, yaw, orientation matrix, inverse matrix, and
+ * translated view state from the live focus and camera-position scratch vectors. Stores the two distances at
+ * camera +0x5C/+0x60. */
 void f_RebuildCameraViewTransform(u8 *a)
 {
     u8 *p = g_Camera_u8Array;
@@ -39102,6 +40426,8 @@ skip:
     c[3] += c[6];
 }
 
+/* Copies fixed-position X and Y components at +0x00/+0x08 into the live camera-position scratch vector. The
+ * camera parameter is retained for the shared camera-helper interface. */
 void f_SetCameraPositionHorizontal(s32 unused, s32 *pos)
 {
     CameraTarget *c = &g_Camera;
@@ -39111,12 +40437,16 @@ void f_SetCameraPositionHorizontal(s32 unused, s32 *pos)
 }
 
 extern s8 D_1F8000E0[];
+/* Copies fixed-position vertical Z at +0x04 into the live camera-position scratch vector. The camera
+ * parameter is retained for the shared camera-helper interface. */
 void f_SetCameraPositionVertical(s32 arg0, void *arg1) {
     *((s32 *)D_1F8000E0) = M2C_FIELD(arg1, s32 *, 4);
 }
 
 typedef struct { u8 pad[0xC]; s32 x; s32 y; s32 z; } CamH_DA30;
 extern CamH_DA30 g_Camera_CamH;
+/* Eases live camera-position X and Y toward the supplied 16.16 fixed position, clamping signed deltas to
+ * 0x1800 and snapping within ten units. Returns one when both axes settle. */
 s32 f_ApproachCameraPositionHorizontal(void *unused, u8 *t)
 {
     CamH_DA30 *c;
@@ -39144,6 +40474,8 @@ s32 f_ApproachCameraPositionHorizontal(void *unused, u8 *t)
     return r;
 }
 
+/* Eases live camera-position vertical Z toward the supplied 16.16 fixed position, clamping the signed delta
+ * to 0x1600 and snapping within ten units. Returns one when settled. */
 s32 f_ApproachCameraPositionVertical(void *unused, u8 *t)
 {
     Cam_DA30 *c = &g_Camera_Cam_5;
@@ -39363,6 +40695,7 @@ void func_8006E0F0(u8 *c)
     g_Camera_s32Array[17] -= *(s32 *)(c + 0x28) + *(s32 *)(c + 0x34);
 }
 
+/* Saves the previous camera mode, installs mode, and clears the camera mode's three-byte local state. */
 void f_SetCameraMode(u8 mode)
 {
     CameraState *c = &g_CameraState;
@@ -39375,6 +40708,8 @@ void f_SetCameraMode(u8 mode)
     c->previousMode = old;
 }
 
+/* Restores the previous camera mode, with the item-use rotation case returning to mode zero, and synchronizes
+ * camera Z. */
 void f_RestorePreviousCameraMode(void)
 {
     s8 *p = g_Tomba;
@@ -39427,6 +40762,8 @@ void func_8006E360(s32 arg0, M2C_UNK arg1) {
     f_RebuildCameraViewTransform(arg0);
 }
 
+/* Copies all three components of a fixed position into the live camera-position scratch vector and
+ * immediately rebuilds the camera view transform. */
 void f_SnapCameraPositionAndRebuildView(void *cam, void *pos)
 {
     f_SetCameraPositionHorizontal(cam, pos);
@@ -39434,6 +40771,8 @@ void f_SnapCameraPositionAndRebuildView(void *cam, void *pos)
     f_RebuildCameraViewTransform(cam);
 }
 
+/* Eases horizontal and vertical camera position toward a fixed target, sets camera +0x66 bits 0 and 1 as
+ * those portions settle, then rebuilds the camera view transform. */
 void f_ApproachCameraPositionAndRebuildView(void *arg0, M2C_UNK arg1) {
     if (((s32 (*)())f_ApproachCameraPositionHorizontal)() != 0) {
         M2C_FIELD(arg0, u8 *, 0x66) = (u8) (M2C_FIELD(arg0, u8 *, 0x66) | 1);
@@ -39600,6 +40939,8 @@ void func_8006E464(u8 *c)
     }
 }
 
+/* A00 Fishermen's Town camera-state helper that clears camera +0x24/+0x28, sets shared orbit angle 0xF92A,
+ * and sets camera +0x56 to 0x0100. Exact source field names remain unresolved. */
 void f_ResetFishermensTownCameraOrbit(void *arg0) {
     M2C_FIELD(arg0, s32 *, 0x24) = 0;
     M2C_FIELD(arg0, s32 *, 0x28) = 0;
@@ -39627,6 +40968,8 @@ void func_8006E918(u8 *a)
     c[5] = *(u16 *)(t + 0x36) - d;
 }
 
+/* Builds a camera target from Tomba's X/Y position and Z minus 200, eases the resident camera horizontally
+ * and vertically, updates its Tomba-relative orbit point, and rebuilds the view transform. */
 void f_UpdateCameraFollowTomba(void)
 {
     u8 *c = (u8 *)&g_CameraState;
@@ -39704,6 +41047,8 @@ void func_8006EA7C(u8 *a)
 
 extern u8 g_Tomba_x[];
 extern s32 g_Tomba_y;
+/* Top-level resident camera controller. It dispatches the low six bits of the active camera mode to resident,
+ * area-overlay, or runtime-resource handlers; mode nine delegates to OPN.BIN's opening camera path. */
 void f_UpdateCameraController(void)
 {
     u8 *c = g_CameraState_u8Array_2;
@@ -39830,20 +41175,25 @@ void func_8006EF38(void)
 }
 
 extern s32 g_MovementHints;
+/* Returns the selected bit from g_MovementHints. */
 s32 f_IsMovementHintSeen(s32 arg0) {
     return ((s32) g_MovementHints >> arg0) & 1;
 }
 
+/* Sets the selected persistent bit in g_MovementHints. */
 void f_MarkMovementHintSeen(s32 bit)
 {
     g_GameState.flags5D8 |= 1 << bit;
 }
 
+/* Sets the selected bit in g_UnlockedHints. */
 void f_UnlockMovementHint(s32 bit)
 {
     g_GameState.flags5C4 |= 1 << bit;
 }
 
+/* Consumes a high-bit movement-hint completion request. Selected repeatable hints increment a capped counter;
+ * other supported hints are unlocked and marked seen before the request byte is cleared. */
 void f_ConsumeMovementHintCompletionRequest(void)
 {
     s32 i;
@@ -39869,6 +41219,9 @@ void f_ConsumeMovementHintCompletionRequest(void)
     }
 }
 
+/* Allocates the persistent class-two movement-hint controller created by area Tomba initializers. The
+ * controller follows Tomba and routes hint request codes into seen/unlocked progress and transient hint
+ * actors. */
 u8 *f_SpawnTombaMovementHintController(void)
 {
     u8 *a = f_AllocateActorRecordByType(2, 3, 1);
@@ -40135,6 +41488,9 @@ void func_8006F2D0(u8 *a)
 
 void f_StartActorTimedFrameSequence(u8 *actor, u16 **table, s32 index);
 void f_HandleLinkedItemPickup(u8 *a);
+/* Initializes an allocated linked pickup from a six-byte visual definition. The record supplies a packed
+ * visual descriptor at +0x02 and model/sprite ID at +0x04; item_id is stored as the actual reward at actor
+ * +0x68. Returns nonzero on success. */
 s32 f_InitializeLinkedPickupFromVisualDefinition(u8 *owner, u8 *a, u8 *d, s16 y)
 {
     s32 idx;
@@ -40183,6 +41539,8 @@ extern s16 *g_AreaLinkedItemVisualDefinitionTables[];
 extern u8 g_PickupActorAllocationTypeCandidates[];
 extern s16 *g_AreaLinkedWeaponVisualDefinitionTables[];
 u8 *f_AllocateActor(u8 *owner, u8 flags, u8 kind, u8 type);
+/* Looks up item_id in the current area's non-weapon linked-pickup visual definitions, allocates an actor
+ * through the shared {1,2,3} candidate list, initializes it, and returns the actor or null. */
 u8 *f_SpawnAreaLinkedItemPickupActor(u8 *owner, s16 id)
 {
     s16 *p = g_AreaLinkedItemVisualDefinitionTables[g_GameState.area];
@@ -40213,6 +41571,9 @@ found:
 
 void f_StartActorTimedFrameSequence(u8 *actor, u16 **table, s32 index);
 void f_HandleLinkedItemPickup(u8 *a);
+/* Allocates a linked pickup actor from a packed reward selector. The low seven bits become reward selector
+ * +0x03; bit 0x80 chooses the alternate visual setup. The selected ground-item table entry supplies the
+ * actual item ID at +0x68. */
 u8 *f_SpawnLinkedRewardPickupActor(u8 *owner, s32 k)
 {
     s32 i;
@@ -40266,6 +41627,8 @@ found:
     return a;
 }
 
+/* Looks up item_id in the current area's weapon linked-pickup visual definitions, allocates an actor through
+ * the shared {1,2,3} candidate list, initializes it, and returns the actor or null. */
 u8 *f_SpawnAreaLinkedWeaponPickupActor(u8 *owner, s16 id)
 {
     s16 *p = g_AreaLinkedWeaponVisualDefinitionTables[g_GameState.area];
@@ -40295,6 +41658,9 @@ found:
 }
 
 void f_HandleLinkedItemPickup(u8 *a);
+/* Allocates a linked pickup actor, installs f_HandleLinkedItemPickup, stores parent at +0x10 and the actual
+ * game item ID at +0x68, and returns the actor or null. The actor starts in lifecycle state 2 with
+ * linked-pickup presentation fields initialized. */
 u8 *f_SpawnLinkedItemPickupActor(u8 *owner, s16 id)
 {
     s32 i;
@@ -40336,6 +41702,8 @@ s32 func_8006FFE8(void)
     return 0;
 }
 
+/* Linked pickup controller. Mirrors activity from the object at +0x10, uses +0x5F flags to choose reward or
+ * visual cleanup, and resolves rewards through the switch at 0x8007018C. */
 void f_HandleLinkedItemPickup(u8 *a)
 {
     u8 *p;
@@ -40518,6 +41886,9 @@ s32 func_80070698(s32 n)
     return r;
 }
 
+/* Stores the current script actor's conversation-handler ID and the shared request/flags bytes, then resets
+ * g_ConversationProgress. The actor conversation state machine later dispatches handler IDs through resident
+ * or area tables. */
 void f_ConfigureScriptActorConversation(u8 a, u8 b, u8 c)
 {
     (*(u8 **)g_CurrentScriptActor_s8Array)[0xBF] = a;
@@ -40526,6 +41897,8 @@ void f_ConfigureScriptActorConversation(u8 a, u8 b, u8 c)
     g_SceneState[0x3B] = 0;
 }
 
+/* Configures the current script actor conversation, then stores an explicit fixed-point X/Z/Y interaction
+ * offset consumed when conversation flag 0x04 is set. */
 void f_ConfigureScriptActorConversationWithOffset(u8 a, u8 b, u8 c, Vec3i_74C v)
 {
     f_ConfigureScriptActorConversation(a, b, c);
@@ -40533,6 +41906,8 @@ void f_ConfigureScriptActorConversationWithOffset(u8 a, u8 b, u8 c, Vec3i_74C v)
 }
 
 extern s8 g_CurrentScriptActor_s8Array[];
+/* Clears current script actor phase +0x06 and selects conversation state three at +0x05. A00 dialogue and
+ * cutscene handlers use this as their conversation-start boundary. */
 void f_StartCurrentScriptActorConversation(void) {
     void *temp_v1;
 
@@ -40541,6 +41916,8 @@ void f_StartCurrentScriptActorConversation(void) {
     M2C_FIELD(temp_v1, s8 *, 5) = 3;
 }
 
+/* If current script actor control state +0x70 is zero, changes it to one and returns one. Any nonzero state
+ * is left unchanged and returns zero. */
 s32 f_TrySetCurrentScriptActorStateActive(void)
 {
     u8 *a = *(u8 **)g_CurrentScriptActor_s8Array;
@@ -40552,6 +41929,8 @@ s32 f_TrySetCurrentScriptActorStateActive(void)
     return 0;
 }
 
+/* When current script actor control state +0x70 is zero, starts generic actor animation ID 2 in model mode 2,
+ * sets state one, and returns one. Otherwise returns zero. */
 s32 f_TryStartCurrentScriptActorAnimation2(void)
 {
     u8 *a = *(u8 **)g_CurrentScriptActor_s8Array;
@@ -40564,6 +41943,8 @@ s32 f_TryStartCurrentScriptActorAnimation2(void)
     return 0;
 }
 
+/* Tests current script actor control state +0x70 as signed. A state below one starts generic actor animation
+ * ID 0 in model mode 2 and returns one; a positive state returns zero. */
 s32 f_TrySetCurrentScriptActorAnimation0(void)
 {
     s8 *a = *(s8 **)g_CurrentScriptActor_s8Array;
@@ -40575,15 +41956,19 @@ s32 f_TrySetCurrentScriptActorAnimation0(void)
     return 1;
 }
 
+/* Returns current script actor signed control state byte +0x70 without modifying it. */
 s8 f_GetCurrentScriptActorControlState(void) {
     return M2C_FIELD(*(void **)0x1F800214, s8 *, 0x70);
 }
 
 extern s8 g_CurrentScriptActor_s8Array[];
+/* Loads a new actor script into g_CurrentScriptActor through f_LoadActorScript while retaining the actor's
+ * model and other runtime fields. */
 void f_LoadCurrentScriptActorScript(s32 arg0) {
     f_LoadActorScript(*((s32 *)g_CurrentScriptActor_s8Array), arg0);
 }
 
+/* Clears current script actor phase +0x06 and stores mode in actor control byte +0x03. */
 void f_SetCurrentScriptActorMode(s8 arg0) {
     void *temp_v0;
 
@@ -40741,6 +42126,8 @@ void func_80070BD0(u8 *a, s16 ang, u8 *c, u8 flag)
     }
 }
 
+/* Places actor X/Z/Y +0x2E/+0x32/+0x36 around the stored anchor +0x4E/+0x50/+0x52 using a 24-unit cosine/sine
+ * path, then advances phase angle +0x44 by 0x20 modulo 0x1000. */
 void f_UpdateActorOrbitAroundAnchor(u8 *a)
 {
     *(s16 *)(a + 0x2E) = *(u16 *)(a + 0x4E) + rcos(*(s16 *)(a + 0x44)) * 24 / 4096;
@@ -40749,6 +42136,8 @@ void f_UpdateActorOrbitAroundAnchor(u8 *a)
     *(s16 *)(a + 0x44) = (*(u16 *)(a + 0x44) + 0x20) & 0xFFF;
 }
 
+/* For source mode zero, stores Tomba-minus-actor X/Z/Y as the shared interaction offset. Source mode one
+ * copies an explicit three-component fixed-point offset. */
 void f_SetScriptActorInteractionOffset(u8 *a, s32 mode, Vec3i_F08 *v)
 {
     u8 *g;
@@ -40766,6 +42155,8 @@ void f_SetScriptActorInteractionOffset(u8 *a, s32 mode, Vec3i_F08 *v)
     }
 }
 
+/* Moves a signed short coordinate toward target by one thirty-second of the difference with a minimum
+ * absolute step of six. Snaps within eight units and returns one when settled. */
 s32 f_ApproachShortCoordinate(s32 target, s16 *p)
 {
     s32 r;
@@ -40792,6 +42183,10 @@ s32 f_ApproachShortCoordinate(s32 target, s16 *p)
 
 #define STATIC_CHAIN_8007101C() __asm__ volatile("addiu %0, $sp, 0x10" : "=r"(chain))
 #define USE_CHAIN_8007101C() __asm__ volatile("" : : "r"(chain))
+/* Eases three scripted-interaction coordinates through f_ApproachShortCoordinate. Mode zero moves actor
+ * anchor +0x4E..+0x52 toward Tomba minus the configured interaction offset; other modes move actor position
+ * +0x2E..+0x36 toward that configured position. Updates facing and walk/idle animation except in wait-only
+ * mode two, and returns one only when all three axes have settled. */
 s32 f_UpdateScriptedInteractionApproach(u8 *a, s32 mode)
 {
     s32 r;
@@ -40989,6 +42384,8 @@ void func_8007156C(u8 *a)
     f_AdvanceActorAnimationAndStoreCompletion(a);
 }
 
+/* Initializes the resident area-script actor, assigns it as the current script actor, creates its multipart
+ * model, clears motion, initializes script state, and advances lifecycle state on success. */
 void f_InitializeAreaScriptActor(u8 *a)
 {
     void *bank;
@@ -41022,6 +42419,9 @@ extern void (*D_800A4BC0[])(u8 *);
 extern void (*D_80149E74[])(u8 *);
 extern void (*D_80132E78[])(u8 *);
 extern ConvTbl_1768 D_80016B30;
+/* Runs the script actor conversation state machine. It publishes progress states 0, 4, 1, and 2; positions
+ * Tomba from default or explicit offsets; dispatches the actor's handler ID through resident/A00 tables; and
+ * resets request bytes when dialogue finishes. */
 void f_UpdateScriptActorConversationState(u8 *a)
 {
     ConvPos_1768 pos;
@@ -41111,6 +42511,9 @@ void f_UpdateScriptActorConversationState(u8 *a)
     f_AdvanceActorAnimationAndStoreCompletion(a);
 }
 
+/* Resident lifecycle routine for the current area-script actor. It initializes shared script/model state,
+ * invokes area-specific extensions, updates conversation and transforms, then destroys the actor in terminal
+ * lifecycle state 3. */
 void f_HandleAreaScriptActor(void *arg0) {
     u8 temp_v1;
 
@@ -41532,6 +42935,8 @@ void func_800726D4(u8 *a)
 
 u8 f_FormatIntegerText(s32 v, char *out);
 void func_80072898(u8 *a);
+/* Spawns the child actor that renders the AP amount awarded for an event start/completion, omitting it when
+ * the AP reward is zero. */
 u8 *f_SpawnEventAPAmountPopup(void *owner, s32 ev, s32 kind)
 {
     s32 ap = f_GetEventAPReward(ev, kind);
@@ -41716,6 +43121,9 @@ void func_80072A78(void)
     }
 }
 
+/* Allocates an actor from the pool selected by actor_type low seven bits. Stores owner_or_link at actor
+ * +0x10, the full actor_type at +0x28, and constructor_variant at +0x02. This function does not install a
+ * lifecycle callback; scene walkers and constructor wrappers write that separately at actor +0x1C. */
 u8 *f_AllocateActor(u8 *owner, u8 flags, u8 kind, u8 type)
 {
     u8 *r;
@@ -41734,6 +43142,8 @@ u8 *f_AllocateActor(u8 *owner, u8 flags, u8 kind, u8 type)
     return r;
 }
 
+/* Advances the entrance actor's signed yaw offset at +0x50 by 0x40 toward -0x400 or +0x400 according to side
+ * byte +0x46, applies it to base yaw +0x5A, and returns one at the open limit. */
 s32 f_OpenInteriorEntranceDoor(u8 *a)
 {
     s32 r = 0;
@@ -41758,10 +43168,14 @@ s32 f_OpenInteriorEntranceDoor(u8 *a)
     return r;
 }
 
+/* Applies the entrance actor's yaw as base yaw +0x5A minus the signed door offset at +0x50. Entry state
+ * machines use this after reaching the open limit for the mirrored orientation. */
 void f_ApplyInteriorEntranceDoorMirroredYaw(void *arg0) {
     M2C_FIELD(arg0, s16 *, 0x56) = (s16) (M2C_FIELD(arg0, u16 *, 0x5A) - M2C_FIELD(arg0, u16 *, 0x50));
 }
 
+/* Moves the entrance actor's signed yaw offset at +0x50 back toward zero according to side byte +0x46,
+ * applies the mirrored yaw, optionally plays close sound 0x18, and returns one when closed. */
 s32 f_CloseInteriorEntranceDoor(u8 *a)
 {
     s32 r = 0;
@@ -41789,6 +43203,8 @@ s32 f_CloseInteriorEntranceDoor(u8 *a)
     return r;
 }
 
+/* Initializes a linked door part's signed angular offset at +0x12 to -0x400 or +0x400 from actor side +0x46
+ * and applies it to the part's base yaw +0x0E. */
 void f_InitializeInteriorDoorPartOpenYaw(void *arg0, void *arg1) {
     u8 temp_v1;
 
@@ -41805,6 +43221,8 @@ void f_InitializeInteriorDoorPartOpenYaw(void *arg0, void *arg1) {
     }
 }
 
+/* Advances a linked door part's signed angular offset at +0x12 toward the side-selected open limit, applies
+ * base yaw minus that offset, and returns one at the limit. */
 s32 f_OpenInteriorDoorPart(u8 *p, u8 *d)
 {
     s32 r = 0;
@@ -41829,6 +43247,8 @@ s32 f_OpenInteriorDoorPart(u8 *p, u8 *d)
     return r;
 }
 
+/* Moves a linked door part's signed angular offset at +0x12 back to zero, applies base yaw minus the offset,
+ * optionally plays close sound 0x18, and returns one when closed. */
 s32 f_CloseInteriorDoorPart(u8 *a, u8 *p)
 {
     s32 r = 0;
@@ -41856,6 +43276,8 @@ s32 f_CloseInteriorDoorPart(u8 *a, u8 *p)
     return r;
 }
 
+/* Closes the same linked door-part offset as 0x800730C8 but applies base yaw plus the offset. It optionally
+ * plays close sound 0x18 and returns one when the offset reaches zero. */
 s32 f_CloseMirroredInteriorDoorPart(u8 *a, u8 *p)
 {
     s32 r = 0;
@@ -41883,6 +43305,8 @@ s32 f_CloseMirroredInteriorDoorPart(u8 *a, u8 *p)
     return r;
 }
 
+/* Starts the common interior-transition handoff: retires the trigger actor, optionally plays sound 0x17,
+ * clears transition scratch bytes, and resets Tomba's scripted control state. */
 void f_PrepareInteriorTransition(u8 *door)
 {
     u8 *t;
@@ -41899,6 +43323,8 @@ void f_PrepareInteriorTransition(u8 *door)
     t[7] = 0;
 }
 
+/* Runs the common interior-transition preparation, sets global transition phase one, and records actor
+ * selector +0x03 as the destination interior. */
 void f_BeginInteriorEntryTransition(u8 *door)
 {
     f_PrepareInteriorTransition(door);
@@ -41907,6 +43333,8 @@ void f_BeginInteriorEntryTransition(u8 *door)
 }
 
 extern s8 g_InteriorTransition;
+/* Runs the common interior-transition preparation and sets the global transition phase to three for the exit
+ * path. */
 void f_BeginInteriorExitTransition(void *arg0) {
     f_PrepareInteriorTransition(arg0);
     g_InteriorTransition = 3;
@@ -41914,6 +43342,9 @@ void f_BeginInteriorExitTransition(void *arg0) {
 
 typedef struct { u8 pad0[7]; u8 u7; u8 pad8[7]; u8 uF; u8 u10; } Gs808_7318;
 extern Gs808_7318 g_SceneState_Gs808_2;
+/* Coordinates a shared six-phase entrance-door state machine with global interior transition phases. It
+ * starts entry or exit handoffs, opens and closes the door, toggles side state, moves vertical bounds by 800,
+ * and returns one after closure. */
 s32 f_UpdateInteriorEntranceDoorTransition(u8 *a)
 {
     u8 *t = g_Tomba_u8Array;
@@ -41991,6 +43422,9 @@ s32 f_UpdateInteriorEntranceDoorTransition(u8 *a)
 }
 
 u8 *f_SpawnMovementHintActor(s32 variant, s16 idx);
+/* Maintains the short-lived presentation actor stored at entrance +0x14 while the entrance is contacted
+ * outside a weaponless interior. It spawns resource IDs such as 0x45..0x47 with presentation variant two,
+ * waits 0x46 ticks, and retires the child when contact or interior state changes. */
 void f_UpdateEntranceContactIndicator(u8 *a, s32 id)
 {
     u8 *c;
@@ -42400,6 +43834,10 @@ extern u16 D_800A4CEC[];
 extern s16 D_800A4CF8[];
 extern u32 D_800A4D04[];
 extern u32 g_TotalAP_u32;
+/* Lifecycle routine for an Adventurer's Chest actor. Initializes the chest model, handles attack-button
+ * interaction and AP-cost/event flow, records the opened-chest bit, spawns opening effects, and retires the
+ * actor after its reward presentation.\n\nEvent ownership atlas: starts 0x39 Adventurer's Chest, 0x3A
+ * Adventurers' Clue; completes 0x39 Adventurer's Chest, 0x3A Adventurers' Clue. */
 void f_HandleAdventurersChestActor(u8 *a)
 {
     s16 pos[6];
@@ -42516,6 +43954,8 @@ typedef struct { u8 type; u8 a; u8 b; u8 c; s8 d; u8 e; s8 vol; u8 pad; } SfxDef
 extern SfxDef_4D18 g_ResidentSoundEffectDefinitions[];
 extern SfxDef_4D18 *g_AreaSoundEffectDefinitionTables[];
 void f_PlaySequencedMusic(s32 arg);
+/* Resolves a resident or current-area eight-byte sound definition, applies signed pitch and volume offsets
+ * plus the user effects-volume setting, queues a voice, and returns its generation-tagged handle. */
 s32 f_PlaySoundEffect(id, pitch, voladj)
     u8 id;
     s8 pitch;
@@ -42606,6 +44046,7 @@ s32 f_PlaySoundEffect(id, pitch, voladj)
     return f_QueueSoundEffectVoice(type, d->a, d->b, d->c | flag, d->d + pitch, d->e, vol, vol);
 }
 
+/* Convenience wrapper that plays a sound effect with a pitch offset and no volume offset. */
 void f_PlaySoundEffectWithPitchOffset(s32 arg0, s8 arg1) {
     f_PlaySoundEffect(arg0 & 0xFF, arg1, 0);
 }
@@ -42646,6 +44087,8 @@ void func_8007486C(u8 id, s32 unused, s8 adj)
 }
 
 extern u8 g_SoundEffectsVolume;
+/* Validates a generation-tagged sound handle, applies the scripted-volume attenuation, clamps both channels,
+ * updates the slot, and writes the live SPU voice volume. Returns one when the handle is still valid. */
 s32 f_SetSoundEffectHandleVolume(u32 h, s32 l, s32 r)
 {
     s32 ch = h & 0xFF;
@@ -42678,6 +44121,8 @@ s32 f_SetSoundEffectHandleVolume(u32 h, s32 l, s32 r)
     return 1;
 }
 
+/* Uses the low byte of a sound-effect handle as its voice index and restores that slot's lifetime counter to
+ * ten ticks. */
 void f_RefreshSoundEffectHandleLifetime(u8 handle)
 {
     SoundHandle *h = &g_SoundEffectVoiceSlots_SoundHandleArray[handle];
@@ -42685,6 +44130,8 @@ void f_RefreshSoundEffectHandleLifetime(u8 handle)
     h->volume = 10;
 }
 
+/* Computes left/right volume from source yaw relative to camera yaw, clamps each channel to 0x7F, and returns
+ * the packed stereo pair with left in the high halfword. */
 u32 f_ComputeDirectionalStereoVolume(s32 vol, s32 ang)
 {
     u16 hi, lo;
@@ -42709,6 +44156,8 @@ u32 f_ComputeDirectionalStereoVolume(s32 vol, s32 ang)
     return (hi << 16) | lo;
 }
 
+/* Validates a generation-tagged sound handle, marks its SPU voice in the deferred key-off mask, and clears
+ * the slot lifetime. */
 void f_StopSoundEffectHandle(u32 handle)
 {
     u8 i = handle;
@@ -42720,6 +44169,8 @@ void f_StopSoundEffectHandle(u32 handle)
     }
 }
 
+/* Clears every non-sequence-reserved sound-effect slot, collects their voice bits, and immediately keys those
+ * SPU voices off. */
 void f_StopAllSoundEffectVoices(void)
 {
     s32 i;
@@ -42735,6 +44186,8 @@ void f_StopAllSoundEffectVoices(void)
 }
 
 extern s8 g_ScriptedAudioMixBoost_s8Array[];
+/* Clears the scripted mix-boost flag, stops streamed voice playback, stops all sound-effect voices, and stops
+ * the active sequence. */
 void f_StopAllAudioPlayback(void) {
     *((s8 *)g_ScriptedAudioMixBoost_s8Array) = 0;
     f_StopVoicePlayback();
@@ -42744,6 +44197,9 @@ void f_StopAllAudioPlayback(void) {
 
 extern s8 g_QueuedSequenceCommand;
 char SsSetReservedVoice(char);
+/* Dispatches sequence IDs 0-13. It applies transition policy, stops the old sequence, reserves the slot's SPU
+ * voices, selects music or effects volume, starts the sequence, and protects its reserved voices from
+ * sound-effect allocation. */
 void f_PlaySequencedMusic(s32 arg)
 {
     s32 n = arg & 0x7F;
@@ -42804,6 +44260,8 @@ void f_PlaySequencedMusic(s32 arg)
     }
 }
 
+/* Stops and closes the active sequence state, restores all 24 voices to the sound-effect allocator, and
+ * clears queued sequence transitions. */
 void f_StopSequencedMusic(void)
 {
     s32 i;
@@ -42821,6 +44279,7 @@ void f_StopSequencedMusic(void)
 }
 
 extern s8 g_QueuedSequenceCommand;
+/* Stops sequenced music unless the active sequence is one of the protected transition tracks. */
 void f_StopNonReservedSequencedMusic(void) {
     g_QueuedSequenceCommand = 0;
     if (g_ActiveSequenceId >= 4) {
@@ -42832,6 +44291,8 @@ extern u8 g_CurrentStreamedAudioTrack;
 extern u8 g_PurifiedAreaBackgroundTracks[];
 extern u8 g_NormalAreaBackgroundTracks[];
 extern u8 g_BackgroundTrackPending_u8;
+/* Selects the streamed background track from normal or purified-area tables, including interior and area-six
+ * overrides, starts it, and records the chosen track ID. */
 void f_PlayAreaBackgroundTrack(s32 area)
 {
     s32 track;
@@ -42859,6 +44320,8 @@ void f_PlayAreaBackgroundTrack(s32 area)
 
 extern s8 g_CurrentStreamedAudioTrack_s8Array[];
 extern s8 g_BackgroundTrackPending;
+/* Starts restart track 0x13 for area five or track 0x14 for other areas, records the current track, and
+ * clears any pending fade transition. */
 void f_PlayAreaRestartBackgroundTrack(s32 arg0) {
     s8 var_s0;
 
@@ -42873,6 +44336,8 @@ void f_PlayAreaRestartBackgroundTrack(s32 arg0) {
 
 extern s8 g_CurrentStreamedAudioTrack_s8Array[];
 extern s8 g_BackgroundTrackPending;
+/* Records a pending streamed background track and drives the current stream-volume target to zero; the
+ * per-frame mixer starts the queued track once the fade reaches silence. */
 void f_QueueBackgroundTrackAfterFade(s8 arg0) {
     *((s8 *)g_CurrentStreamedAudioTrack_s8Array) = arg0;
     g_BackgroundTrackPending = 1;
@@ -42880,11 +44345,15 @@ void f_QueueBackgroundTrackAfterFade(s8 arg0) {
 }
 
 extern s8 g_CurrentStreamedAudioTrack_s8Array[];
+/* Starts a streamed background track immediately and records its ID for subsequent fade or transition
+ * handling. */
 void f_PlayStreamedBackgroundTrack(s8 arg0) {
     f_ControlStreamedAudioTrack(arg0 & 0xFF, 1);
     *((s8 *)g_CurrentStreamedAudioTrack_s8Array) = arg0;
 }
 
+/* Controls streamed background or voice audio. ID 0xFE stops playback, 0xFF queries the active-status bit,
+ * and other IDs start their table-defined sector range. */
 s32 f_ControlStreamedAudioTrack(s32 track)
 {
     if (track == 0xFF) {
@@ -42900,6 +44369,8 @@ s32 f_ControlStreamedAudioTrack(s32 track)
 
 extern u8 D_800BE3D8[];
 typedef struct { u32 mask; s32 mode; s16 left; s16 right; s32 delay; s32 feedback; } RevAttr_5130;
+/* Initializes libsnd/libspu state, reserves 24 voices, clears sequence and sound-effect state, configures
+ * allocator partitions, and enables reverb mode 0x102 at depth 0x4000. */
 void f_InitializeAudioSystem(void)
 {
     RevAttr_5130 attr;
@@ -42933,6 +44404,8 @@ void f_InitializeAudioSystem(void)
     g_AudioCommonAttributes[0x33] = 0;
 }
 
+/* Applies user music and mono/stereo settings, initializes stream and common-mix target/current pairs,
+ * submits the initial SpuCommonAttr values, and clears queued sequence and stream transitions. */
 void f_ResetAudioMixerState(void)
 {
     u8 *a;
@@ -42955,6 +44428,8 @@ void f_ResetAudioMixerState(void)
 
 typedef struct { u8 pad[8]; u8 b8; u8 pad2[3]; } VpSlot;
 extern VpSlot g_SoundEffectVoiceSlots_VpSlotArray[];
+/* Assigns the 24 sound-effect voice slots to five allocation partitions using boundaries 8, 12, 16, and 24
+ * shifted by the supplied offset. */
 void f_ConfigureSoundEffectVoicePartitions(s32 n)
 {
     s16 i;
@@ -42974,11 +44449,14 @@ void f_ConfigureSoundEffectVoicePartitions(s32 n)
     }
 }
 
+/* Thin audio-loader wrapper around the resident disc byte reader. */
 void f_ReadAudioResourceBytes(void *dst, s32 sector, s32 size, void *slot)
 {
     f_ReadDiscBytesFromSector(dst, D_800BE108 + sector, size, slot);
 }
 
+/* Opens a VAB header, transfers its body to SPU RAM, stores the returned VAB ID, and cooperatively yields
+ * until transfer completion. */
 void f_LoadVabIntoSpu(s16 *arg0, M2C_UNK arg1, M2C_UNK arg2) {
     s16 temp_v0;
 
@@ -42992,6 +44470,8 @@ loop_1:
     }
 }
 
+/* Opens one SEQ against a VAB, records its handle, VAB ID, reserved-voice count, and active flag in an
+ * eight-byte slot, then applies the current music volume. */
 void f_OpenSequencedMusicSlot(s16 slot, void *data, s16 mode, s16 id)
 {
     SeqSlot_368 *e = &g_SequencedMusicSlots[slot];
@@ -43007,6 +44487,8 @@ void f_OpenSequencedMusicSlot(s16 slot, void *data, s16 mode, s16 id)
 
 extern s16 g_ResidentMusicVabId;
 extern s16 g_ResidentSoundEffectVabId;
+/* Reads the fixed 0x51800-byte resident audio bank, loads its two VABs, opens ten resident sequence slots
+ * from embedded offsets, and returns buffer plus 0x66F4 for the next loader workspace. */
 u8 *f_LoadResidentAudioResources(u8 *a)
 {
     u8 *h = a + 0x51000;
@@ -43029,6 +44511,8 @@ u8 *f_LoadResidentAudioResources(u8 *a)
 
 extern s16 g_AreaVabId;
 void f_ReadAudioResourceBytes(void *dst, s32 sector, s32 size, void *slot);
+/* Closes the previous area VAB and sequence slots 10-13, reads the selected area audio bank, loads its VAB,
+ * invokes the current overlay's sequence-registration routine, and returns the end of loaded data. */
 u8 *f_LoadAreaAudioResources(s16 idx, u8 *buf)
 {
     u16 *tbl = (u16 *)0x80182000;
@@ -43088,6 +44572,8 @@ u8 *f_LoadAreaAudioResources(s16 idx, u8 *buf)
 extern u8 g_ScriptedAudioMixBoost;
 void f_SetStreamedAudioVolumeTarget(s32 x);
 s32 f_ControlStreamedAudioTrack(s32 track);
+/* Eases streamed-audio and common-mix values toward their targets, computes the current CD/external input
+ * volume for gameplay and demo modes, and starts a pending background track once the fade reaches silence. */
 void f_UpdateAudioMixerFade(u8 *a)
 {
     s32 v;
@@ -43152,6 +44638,8 @@ void f_UpdateAudioMixerFade(u8 *a)
     *(u32 *)a |= 0xC0;
 }
 
+/* Writes full CD-input volume and half-scale external-input volume into the shared SpuCommonAttr state,
+ * submits it, then clears the attribute mask. Ending and demo playback use this bypass. */
 void f_ApplyFullExternalAudioVolume(void)
 {
     SpuAttrLite *a = &g_AudioCommonAttributes_SpuAttrLite;
@@ -43165,6 +44653,8 @@ void f_ApplyFullExternalAudioVolume(void)
     g_AudioCommonAttributes_SpuAttrLite.mask = 0;
 }
 
+/* Per-frame audio tick. It reconciles 24 voice slots with SPU key status, starts queued effects, applies
+ * deferred key-offs and mixer fades, and handles sequence end-of-stream or queued transitions. */
 void f_UpdateAudioSystem(void)
 {
     SpuAttrLite *attr = &g_AudioCommonAttributes_SpuAttrLite;
@@ -43226,6 +44716,8 @@ void f_UpdateAudioSystem(void)
     }
 }
 
+/* Sets the streamed-audio volume target, clamped to 0x7FFF. A negative argument stores its magnitude in both
+ * target and current fields for an immediate snap. */
 void f_SetStreamedAudioVolumeTarget(s32 x)
 {
     u8 *a = g_AudioCommonAttributes;
@@ -43241,6 +44733,8 @@ void f_SetStreamedAudioVolumeTarget(s32 x)
     *(s16 *)(a + 0x2A) = x;
 }
 
+/* Sets the common audio mix target, clamped to 0x1FFF. A negative argument stores its magnitude in both
+ * target and current fields for an immediate snap. */
 void f_SetCommonAudioMixTarget(s32 x)
 {
     u8 *a = g_AudioCommonAttributes;
@@ -43256,6 +44750,8 @@ void f_SetCommonAudioMixTarget(s32 x)
     *(s16 *)(a + 0x2E) = x;
 }
 
+/* Converts the user's music-volume setting to the 0-0x7FFF mixer scalar, configures mono or stereo SPU
+ * routing, and applies the corresponding CD attenuation matrix. */
 void f_UpdateMusicSettings(void)
 {
     u8 *o = g_SettingsPointer_u8Array;
@@ -43279,6 +44775,8 @@ void f_UpdateMusicSettings(void)
 
 typedef struct { u8 b[12]; } Voice_qsev;
 extern Voice_qsev g_SoundEffectVoiceSlots_Voice_qsevArray[];
+/* Selects the best replaceable voice in one allocation partition using priority then lifetime, writes the
+ * pending sound parameters, marks the slot queued, and returns a generation-tagged handle or zero. */
 u32 f_QueueSoundEffectVoice(s32 id, s32 pri, s32 c2, s32 c3, s32 c4, s32 c5, s32 c6, s32 c7)
 {
     s32 i;
@@ -43565,6 +45063,9 @@ static inline void SkelAnimStartFrame(u8 *a)
         }
     }
 }
+/* Advances the actor's eight-byte skeletal animation sequence. It handles inline and indirect sequence links,
+ * completion markers, optional pose interpolation, and returns zero while continuing, one at a sequence
+ * marker, or two while applying a stored interpolation step. */
 s32 f_AdvanceActorSkeletalAnimation(u8 *a)
 {
     u16 t = *(u16 *)(a + 0xE);
@@ -43642,6 +45143,8 @@ static inline void QueueC5_703C(s32 arg0) {
         *((s16 *)g_ActorListCCount) = (u16) *((s16 *)g_ActorListCCount) + 1;
     }
 }
+/* Marks actor visible byte +0x01 and inserts it into the bounded backward-growing render queue selected by
+ * presentation class +0x0C: classes 2/9, 4, or 5. */
 void f_MarkAndQueueActorForRenderByClass(u8 *a)
 {
     a[1] = 1;
@@ -43661,6 +45164,9 @@ void f_MarkAndQueueActorForRenderByClass(u8 *a)
 
 typedef struct { u8 pad[0x18]; s16 ax, ay, az; } CamAxes;
 s32 f_IntegerSquareRootRounded(u32 x);
+/* Applies distance and camera-forward cone thresholds selected by the shared visibility mode and actor
+ * presentation class +0x0C. Accepted actors receive visible byte +0x01 = 1 and, unless queue insertion is
+ * bypassed, are appended to the bounded render queue for classes 2/9, 4, or 5. Returns one when accepted. */
 s32 f_TestActorVisibilityAndQueueForRender(u8 *a, s16 x, s16 y, s16 z)
 {
     s32 d;
@@ -43763,6 +45269,9 @@ s32 f_TestActorVisibilityAndQueueForRender(u8 *a, s16 x, s16 y, s16 z)
     return 1;
 }
 
+/* Steps a 12-bit current angle toward a 12-bit target by the shortest wrapped direction. It advances by the
+ * signed-short step when farther away and snaps to target inside one step, returning the result masked to
+ * 0x0FFF. */
 s32 f_StepWrappedAngleToward(s32 a, s32 b, s32 step)
 {
     s32 d = (a - b) & 0xFFF;
@@ -43786,6 +45295,8 @@ done:
     return r & 0xFFF;
 }
 
+/* Classifies a 12-bit wrapped angle against the half-plane centered a quarter turn before the reference
+ * angle. A nonzero third argument selects the opposite side. */
 s32 f_TestWrappedAngleSide(s32 a, s32 b, s32 flip)
 {
     s32 d = ((a - b) - 0x400) & 0xFFF;
@@ -43797,6 +45308,8 @@ s32 f_TestWrappedAngleSide(s32 a, s32 b, s32 flip)
 }
 
 typedef struct { u8 pad0[0x2E]; u16 x; u8 pad30[2]; u16 y; u8 pad34[2]; u16 z; } ActorPos_778C;
+/* Resets the shared render-queue override and visibility mode, derives signed camera-relative XYZ from actor
+ * world position +0x2E/+0x32/+0x36, and returns the result of f_TestActorVisibilityAndQueueForRender. */
 s32 f_TestAndQueueActorForRender(ActorPos_778C *a)
 {
     s16 dx, dy, dz;
@@ -43808,6 +45321,8 @@ s32 f_TestAndQueueActorForRender(ActorPos_778C *a)
     return f_TestActorVisibilityAndQueueForRender(a, dx, dy, dz);
 }
 
+/* Tests the actor at its unmodified world position using shared visibility mode two, permits render-queue
+ * insertion, and returns the core visibility result. */
 s32 f_TestAndQueueActorForRenderMode2(ActorPos_778C *a)
 {
     s16 dx, dy, dz;
@@ -43819,6 +45334,8 @@ s32 f_TestAndQueueActorForRenderMode2(ActorPos_778C *a)
     return f_TestActorVisibilityAndQueueForRender(a, dx, dy, dz);
 }
 
+/* Tests the actor at its unmodified world position using shared visibility mode one, permits render-queue
+ * insertion, and returns the core visibility result. */
 s32 f_TestAndQueueActorForRenderMode1(ActorPos_778C *a)
 {
     s16 dx, dy, dz;
@@ -43830,6 +45347,8 @@ s32 f_TestAndQueueActorForRenderMode1(ActorPos_778C *a)
     return f_TestActorVisibilityAndQueueForRender(a, dx, dy, dz);
 }
 
+/* Tests and queues an actor in visibility mode zero using its world X/Z and world Y plus a signed
+ * caller-supplied offset. Returns the core visibility result. */
 s32 f_TestAndQueueActorForRenderWithYOffset(u8 *a, s32 y)
 {
     s16 dx, dy, dz;
@@ -43841,6 +45360,9 @@ s32 f_TestAndQueueActorForRenderWithYOffset(u8 *a, s32 y)
     return f_TestActorVisibilityAndQueueForRender(a, dx, dy, dz);
 }
 
+/* Tests and queues an actor in visibility mode zero using signed caller offsets on world X and Y while
+ * leaving Z unchanged. This contiguous wrapper had no defined function or direct references in the original
+ * listing. */
 s32 f_TestAndQueueActorForRenderWithXYOffset(u8 *a, s32 x, s32 y)
 {
     s16 dx, dy, dz;
@@ -43852,6 +45374,8 @@ s32 f_TestAndQueueActorForRenderWithXYOffset(u8 *a, s32 x, s32 y)
     return f_TestActorVisibilityAndQueueForRender(a, dx, dy, dz);
 }
 
+/* Tests and queues an actor in visibility mode zero using signed caller offsets on all three world-position
+ * components. Returns the core visibility result. */
 s32 f_TestAndQueueActorForRenderWithXYZOffset(u8 *a, s32 x, s32 y, s32 z)
 {
     s16 dx, dy, dz;
@@ -43863,6 +45387,8 @@ s32 f_TestAndQueueActorForRenderWithXYZOffset(u8 *a, s32 x, s32 y, s32 z)
     return f_TestActorVisibilityAndQueueForRender(a, dx, dy, dz);
 }
 
+/* Tests actor visibility in mode zero at a signed XYZ-offset position while setting the shared queue-bypass
+ * flag, so the actor is classified without insertion into a render queue. Returns the core visibility result. */
 s32 f_TestActorVisibilityWithXYZOffset(u8 *a, s32 x, s32 y, s32 z)
 {
     s16 dx, dy, dz;
@@ -43885,6 +45411,8 @@ s32 func_80077ACC(void *a, s32 x, s32 y, s32 z)
     return f_TestActorVisibilityAndQueueForRender(a, dx, dy, dz);
 }
 
+/* Selects a compact four-byte actor frame sequence from a pointer table, stores its current entry at +0x38,
+ * and initializes timer +0x0E from the entry's low fourteen bits. */
 void f_StartActorTimedFrameSequence(u8 *actor, u16 **table, s32 index)
 {
     u16 *seq = table[index];
@@ -43897,6 +45425,9 @@ void f_StartActorTimedFrameSequence(u8 *actor, u16 **table, s32 index)
 /* f_AdvanceActorTimedFrameSequence: adapted from Tombi-Decomp's AnimAdvance (src/AnimAdvance.c, MIT) */
 typedef struct AnimFrameEntry { char p0[2]; unsigned short v; } AnimFrameEntry;
 typedef struct { char p0[0xE]; short t; char p1[0x28]; AnimFrameEntry *a; } AnimTimedActor;
+/* Counts down the compact frame-sequence timer and advances its four-byte entry when it expires. Upper
+ * control bits select linear advance, indirect links, or a completion marker; returns one only for the
+ * completion marker. */
 int f_AdvanceActorTimedFrameSequence(AnimTimedActor *o)
 {
     AnimFrameEntry *e, *n;
@@ -43930,6 +45461,8 @@ int f_AdvanceActorTimedFrameSequence(AnimTimedActor *o)
     return 0;
 }
 
+/* Selects an eight-byte skeletal animation sequence, initializes its frame timer and first decoded joint
+ * pose, and prepares an immediate next-pose transition when requested by sequence flags. */
 void f_StartActorSkeletalAnimation(u8 *a, u8 **tbl, s32 i)
 {
     u8 *s = tbl[i];
@@ -43955,6 +45488,9 @@ void f_StartActorSkeletalAnimation(u8 *a, u8 **tbl, s32 i)
     }
 }
 
+/* Selects an eight-byte skeletal animation and computes per-tick joint-pose deltas from the actor's current
+ * pose over blend_ticks. It applies the first interpolation step immediately and marks the sequence timer as
+ * blending. */
 void f_StartActorSkeletalAnimationBlend(u8 *a, void **table, s32 i, s32 blend)
 {
     s16 b = blend;
@@ -43996,6 +45532,9 @@ void func_80077D8C(void)
     }
 }
 
+/* Stores actor render-tint RGB bytes at +0x18/+0x19/+0x1A and sets presentation-flags byte +0x0D bit 0x02 so
+ * the renderer uses them. A00 chick and town-creature state changes call this with distinct
+ * damage/interaction colors. */
 void f_SetActorRenderTint(void *arg0, s8 arg1, s8 arg2, s8 arg3) {
     M2C_FIELD(arg0, s8 *, 0x18) = arg1;
     M2C_FIELD(arg0, s8 *, 0x19) = arg2;
@@ -44011,6 +45550,8 @@ s32 func_80077E3C(s32 arg0, s32 arg1, s32 arg2) {
     return temp_v0;
 }
 
+/* Prepends an actor to the bounded 24-entry render list used by presentation classes 2 and 9. Does nothing
+ * when the shared list count has reached 24. */
 void f_QueueClass2Or9ActorForRender(s32 arg0) {
     void *temp_a0;
 
@@ -44022,6 +45563,8 @@ void f_QueueClass2Or9ActorForRender(s32 arg0) {
     }
 }
 
+/* Prepends an actor to the bounded 40-entry render list used by presentation class 4. Does nothing when the
+ * shared list count has reached 40. */
 void f_QueueClass4ActorForRender(s32 arg0) {
     void *temp_a0;
 
@@ -44033,6 +45576,8 @@ void f_QueueClass4ActorForRender(s32 arg0) {
     }
 }
 
+/* Prepends an actor to the bounded 28-entry render list used by presentation class 5. Does nothing when the
+ * shared list count has reached 28. */
 void f_QueueClass5ActorForRender(s32 arg0) {
     void *temp_a0;
 
@@ -44044,6 +45589,9 @@ void f_QueueClass5ActorForRender(s32 arg0) {
     }
 }
 
+/* Clears the render-queue bypass, selects visibility mode 3, derives camera-relative XYZ from actor position,
+ * and returns f_TestActorVisibilityAndQueueForRender unchanged. The integer return is confirmed by the A00
+ * Windmill NPC caller branching on v0 immediately after the call. */
 s32 f_TestAndQueueActorForRenderMode3(ActorPos_778C *a)
 {
     s16 dx, dy, dz;
@@ -44056,6 +45604,8 @@ s32 f_TestAndQueueActorForRenderMode3(ActorPos_778C *a)
 }
 
 #define STEP(k) t = r + (k); sq = t * t; if (x >= sq) { r = t; }
+/* Computes the nearest unsigned 16-bit integer square root through a descending bit search. The final
+ * n-squared-plus-n comparison rounds to n or n+1 at the midpoint between consecutive squares. */
 s32 f_IntegerSquareRootRounded(u32 x)
 {
     u16 r;
@@ -44088,6 +45638,8 @@ s32 f_IntegerSquareRootRounded(u32 x)
     return r;
 }
 
+/* Returns a fast integer approximation of two-dimensional vector length from absolute components, weighting
+ * the larger component by about 0.961 and the smaller by about 0.398. */
 s32 f_ApproximateVectorLength2D(s32 x, s32 y)
 {
     s32 t;
@@ -44107,6 +45659,8 @@ s32 f_ApproximateVectorLength2D(s32 x, s32 y)
     return x - (x >> 5) - (x >> 7) + (t >> 2) + (t >> 6);
 }
 
+/* Returns a fast integer approximation of three-dimensional vector length from absolute components, weighting
+ * the largest by 15/16 and the other two together by 3/8. */
 s32 f_ApproximateVectorLength3D(s32 x, s32 y, s32 z)
 {
     u32 s;
@@ -44134,6 +45688,8 @@ s32 f_ApproximateVectorLength3D(s32 x, s32 y, s32 z)
     return x - (x >> 4) + (s >> 2) + (s >> 3);
 }
 
+/* Returns the signed 12-bit yaw from the fixed-position record's integer X/Y components at +0x02/+0x0A to
+ * target_x/target_y. */
 s16 f_CalculateYawFromPositionToPoint(s16 *pos, s16 x, s16 z)
 {
     s32 dx = x;
@@ -44145,6 +45701,8 @@ s16 f_CalculateYawFromPositionToPoint(s16 *pos, s16 x, s16 z)
 typedef struct { u16 h[4]; } UwC;
 extern UwC *g_WarpSpawnTables_UwCPtrArray[];
 extern u8 g_AreaSectionBaseIndices_u8Array[];
+/* Maps an area/spawn pair to its persistent destination bit. Entering resident areas 5 through 8 also unlocks
+ * the corresponding door bit. */
 void f_UnlockWarpDestinationAndAreaDoor(u8 area, u8 spawn)
 {
     u8 *g;
@@ -44174,6 +45732,9 @@ typedef struct { s32 x, y, z; } V3;
 extern s16 *g_WarpSpawnTables_s16PtrArray[];
 extern u8 D_8010B37C[];
 extern u8 g_RestoreSavedPositionOnAreaEntry;
+/* Restores equipment, status, and HP for area entry, then places Tomba from either the current eight-byte
+ * warp-spawn record or saved coordinates. Publishes the resulting position and approximate location to
+ * scratchpad state. */
 void f_InitializeTombaAreaEntryState(void) {
     u8 *t;
     u8 *c;
@@ -44239,6 +45800,8 @@ void f_InitializeTombaAreaEntryState(void) {
     g_TombaZ_s8Array = *(u16 *)(t + 0x36);
 }
 
+/* Initializes camera matrices and tracking state from Tomba's newly resolved area-entry position, rebuilds
+ * the view transform, and selects the area-3-specific or normal projection parameter. */
 void f_InitializeAreaCameraState(void)
 {
     u8 *m = g_ViewMatrix;
@@ -44300,6 +45863,8 @@ u8 func_80078770(u8 a, u8 b)
     return D_800A4F88[a * 4 + b];
 }
 
+/* Resolves the section display-name pointer for an area/spawn pair using the warp record's section bits and
+ * the per-area section-base table. */
 u8 *f_GetWarpSectionDisplayName(s32 a, s32 b)
 {
     u8 *e = (u8 *)g_WarpSpawnTables_Entry8wPtrArray[(u8)a] + (u8)b * 8;
@@ -44308,6 +45873,7 @@ u8 *f_GetWarpSectionDisplayName(s32 a, s32 b)
     return *(g_PtrSectionData + (g_AreaSectionBaseIndices[a] + k));
 }
 
+/* Maps an area index through the display-name index table and returns its area-name pointer. */
 void *f_GetAreaDisplayName(s32 i)
 {
     u8 *idx = &g_AreaDisplayNameIndices[i];
@@ -44319,6 +45885,8 @@ typedef struct { u8 pad[0x20]; s32 x, y, z; } GS_8824;
 typedef struct { u16 x; u8 y; u8 clut; s16 u; s16 v; } Glyph_C8C8;
 extern u8 D_80016EE0_u8Array[8];
 typedef struct { u8 b[8]; } B8_C8C8;
+/* Copies the current warp spawn's x/z/y coordinates and approximate-location bits into the saved-position
+ * globals used by area-entry restoration. */
 void f_SnapshotCurrentWarpSpawnForSave(void)
 {
     SpawnPoint_8824 *s = &g_WarpSpawnTables_SpawnPointPtrArray[g_GameState.area][g_GameState.pad1[0]];
@@ -44330,6 +45898,7 @@ void f_SnapshotCurrentWarpSpawnForSave(void)
 }
 
 extern s32 g_UnlockedWarpDestinations;
+/* Returns the selected bit from the persistent unlocked-warp-destination mask. */
 s32 f_TestWarpDestinationUnlocked(s32 arg0) {
     return g_UnlockedWarpDestinations & (1 << arg0);
 }
@@ -44353,6 +45922,8 @@ static inline void Step_88AC(void)
         g_DemoInputFramesRemaining = t;
     }
 }
+/* Updates previous and current held-button masks from either the run-length demo stream or live port 0 input,
+ * derives pressed/released edge masks, and advances vibration. */
 void f_UpdateControllerInput(void)
 {
     g_ButtonsHeld_u16Array[1] = g_ButtonsHeld_u16Array[0];
@@ -44398,6 +45969,8 @@ static inline u16 Code_8988(u8 *s)
 
 /* The glyph sprite (SPRT_8) is built in the scratchpad at 0x1F800020 and copied to the UI primitive buffer per
    glyph; returns the width drawn. */
+/* Draws a null-terminated stream of two-byte glyph tokens, including mapped controller symbols and line
+ * breaks. Returns rendered pixel width. */
 s32 f_DrawTwoByteGlyphText(s32 x, s32 y, s32 pal, u8 *s, s32 ot)
 {
     u8 *sp = (u8 *)0x1F800020;
@@ -44487,6 +46060,8 @@ extern u8 D_80016DA0[];
 extern u8 D_80016DA4[];
 extern u8 D_80016DA8[];
 extern u8 D_80016DAC[];
+/* Core one-byte menu-font renderer. Handles spaces, newlines, four embedded controller-symbol tokens, palette
+ * selection, and ordering-table insertion. */
 s32 f_DrawMenuTextGlyphs(s32 xy, s32 wh, s16 c, u8 *s, s32 ot)
 {
     ScrSprt *sp = (ScrSprt *)0x1F800000;
@@ -44673,18 +46248,21 @@ void func_80079014(u32 *src, s32 idx)
     g_UiPrimitiveCursor = p;
 }
 
+/* Draws menu text with 8x8 glyph cells and the small-font character bias. */
 void f_DrawSmallMenuText(s16 x, s32 y, s16 c, s32 d, s32 e)
 {
     D_1F800180 = -0x20;
     f_DrawMenuTextGlyphs(x | (y << 16), 0x80008, c, d, e);
 }
 
+/* Draws menu text with 8x16 glyph cells and the tall-font character bias. */
 void f_DrawTallMenuText(s16 x, s32 y, s16 c, s32 d, s32 e)
 {
     D_1F800180 = 0x20;
     f_DrawMenuTextGlyphs(x | (y << 16), 0x100008, c, d, e);
 }
 
+/* Calculates centered x positions for a string list and returns the leftmost position minus 16 pixels. */
 s32 f_CalculateCenteredTextPositions(char **lines, s32 n, s32 *xs)
 {
     s32 min = 0xA0;
@@ -44701,6 +46279,8 @@ s32 f_CalculateCenteredTextPositions(char **lines, s32 n, s32 *xs)
     return min - 0x10;
 }
 
+/* Resets deterministic demo state, seeds gameplay randomness with 0x45, clears held-button history, and
+ * selects one 0x800-byte run-length input stream by index. */
 void f_InitializeDemoInputPlayback(s32 demo)
 {
     g_FrameCounter_u16 = 0;
@@ -44729,6 +46309,7 @@ void func_800794C8(void)
     }
 }
 
+/* Returns the byte length of a null-terminated menu string. */
 s32 f_GetMenuTextLength(u8 *arg0) {
     s32 var_v1;
     u8 *var_a0;
@@ -44771,6 +46352,7 @@ u16 func_80079554(u8 *s)
     return 0xFF02;
 }
 
+/* Formats a signed decimal integer into destination and returns the character count. */
 u8 f_FormatIntegerText(s32 v, char *out)
 {
     char buf[16];
@@ -44807,6 +46389,8 @@ extern u8 D_1F80025A;
 extern u8 D_1F80025B;
 extern s32 g_CurrentScriptActor_s32;
 void f_SetDoubleBufferedClearColor(u8 r, u8 g, u8 b);
+/* Clears resident area/presentation scratch state, records the current warp destination and door unlock,
+ * refreshes area-dependent runtime values, and resets Pig Ball form state. */
 void f_ResetAreaTransientState(void)
 {
     u8 c;
@@ -44905,6 +46489,8 @@ extern u8 g_ActorPool4FreeCount;
 extern u8 D_800F2410_u8Array[];
 extern u8 D_800F26C8_u8Array[];
 extern u8 g_ActiveWorldActors_u8Array[];
+/* Clears and links the five resident actor pools (0x88, 0xC4, 0xD0, 0x108, and 0x140-byte records), then
+ * resets their active/free list bookkeeping. */
 void func_800798F8(void)
 {
     s32 i;
@@ -44992,6 +46578,8 @@ extern FreeNodeA_8313 *D_800FB168_FreeNodeAPtr;
 extern FreeNodeA_8313 *g_ActorPool0FreeHead;
 extern FreeNodeA_8313 *g_ActorPool1FreeHead;
 FreeNodeA_8313 *f_AllocateActorFromPool2(FreeNodeA_8313 *at, u8 kind, s32 mode, s32 list);
+/* Allocates from actor pool 0 and inserts the record into the requested active list. Refuses allocation while
+ * fewer than three pool-0 records remain, preserving an emergency reserve. */
 FreeNodeA_8313 *f_AllocateActorFromPool0(FreeNodeA_8313 *at, u8 kind, s32 mode, s32 list)
 {
     FreeNodeA_8313 *a;
@@ -45063,6 +46651,8 @@ FreeNodeA_8313 *f_AllocateActorFromPool0(FreeNodeA_8313 *at, u8 kind, s32 mode, 
     return NULL;
 }
 
+/* Allocates from actor pool 1 and inserts the record into an active list. Falls back to pool 2 when the
+ * pool-1 free list is empty. */
 FreeNodeA_8313 *f_AllocateActorFromPool1(FreeNodeA_8313 *at, u8 kind, s32 mode, s32 list)
 {
     FreeNodeA_8313 *a = g_ActorPool1FreeHead;
@@ -45136,6 +46726,7 @@ FreeNodeA_8313 *f_AllocateActorFromPool1(FreeNodeA_8313 *at, u8 kind, s32 mode, 
 extern FreeNodeA_8313 *g_ActorPool3FreeHead;
 extern FreeNodeA_8313 *g_ActorPool4FreeHead;
 extern FreeNodeA_8313 *D_800F23A0;
+/* Allocates and links one actor record from resident pool 2. */
 FreeNodeA_8313 *f_AllocateActorFromPool2(FreeNodeA_8313 *at, u8 kind, s32 mode, s32 list)
 {
     FreeNodeA_8313 *a = g_ActorPool2FreeHead;
@@ -45206,6 +46797,7 @@ FreeNodeA_8313 *f_AllocateActorFromPool2(FreeNodeA_8313 *at, u8 kind, s32 mode, 
     return NULL;
 }
 
+/* Allocates and links one actor record from resident pool 3. */
 FreeNodeA_8313 *f_AllocateActorFromPool3(FreeNodeA_8313 *at, u8 kind, s32 mode, s32 list)
 {
     FreeNodeA_8313 *a = g_ActorPool3FreeHead;
@@ -45276,6 +46868,7 @@ FreeNodeA_8313 *f_AllocateActorFromPool3(FreeNodeA_8313 *at, u8 kind, s32 mode, 
     return NULL;
 }
 
+/* Allocates and links one actor record from resident pool 4. */
 FreeNodeA_8313 *f_AllocateActorFromPool4(FreeNodeA_8313 *at, u8 kind, s32 mode, s32 list)
 {
     FreeNodeA_8313 *a = g_ActorPool4FreeHead;
@@ -45417,6 +47010,8 @@ typedef struct FreeNodeA { u8 kind0; u8 pad1[9]; u8 uA; u8 padB; u8 uC; u8 padD[
 extern FreeNodeA_A5A8 *g_ActorPool0FreeHead_FreeNodeAPtr;
 extern FreeNodeA_A5A8 *D_800F239C_FreeNodeAPtr_2;
 extern FreeNodeA_A5A8 *D_800F2624_FreeNodeAPtr_2;
+/* Removes one 0x88-byte record from actor pool 0, appends it to the active list, and initializes it for a
+ * resident presentation callback. */
 FreeNodeA_A5A8 *f_AllocatePresentationActor(u8 kind)
 {
     FreeNodeA_A5A8 *a = g_ActorPool0FreeHead_FreeNodeAPtr;
@@ -45454,6 +47049,9 @@ extern FreeNode *g_ActorPool1FreeHead_FreeNodePtr;
 extern FreeNode *g_ActorPool2FreeHead_FreeNodePtr;
 extern FreeNode *g_ActorPool3FreeHead_FreeNodePtr;
 extern FreeNode *g_ActorPool4FreeHead_FreeNodePtr;
+/* Unlinks an actor from its active-list neighbors, returns it to the pool selected by type +0x28, releases
+ * owned model parts for pooled actor types, updates pool counters, and clears core lifecycle, callback, link,
+ * and presentation fields. */
 s32 f_DestroyActor(FreeNode *a)
 {
     FreeNode **head;
@@ -45571,6 +47169,8 @@ void func_8007A904(void)
     }
 }
 
+/* Dispatches to actor pools 0 through 4. It moves active_list_selector from a2 to a3, supplies insertion mode
+ * 3 in a2, and calls the selected pool allocator. */
 s32 f_AllocateActorRecordByType(u8 type, u8 b, s32 c)
 {
     switch (type) {
@@ -45610,6 +47210,8 @@ void *func_8007AA38(u8 *a, u16 b, s32 c, s32 d)
     }
 }
 
+/* Pops and returns one record from the shared actor model-part free stack. Returns null when the
+ * available-part count is zero. */
 s32 f_AllocateActorModelPart(void)
 {
     s32 *p;
@@ -45695,6 +47297,8 @@ void func_8007AD14(void) {
     memset(&D_800ED058, 0, 0x40);
 }
 
+/* Clears the 40-entry, 0x40-byte template-effect pool, assigns each slot a repeating three-bit
+ * vertex-template selector at +0x07, and initializes uniform scale +0x0C to 0x1000. */
 void f_InitializeTemplateEffectPool(void)
 {
     s32 i;
@@ -45719,11 +47323,15 @@ Slot4C *func_8007AD98(void)
     return NULL;
 }
 
+/* Retires a scene controller by clearing its first two words. A00 Kainen-house, ambient-audio, town-scene,
+ * Feed the Chicks, and town-creature spawner controllers call it from their final lifecycle phase. */
 void f_RetireSceneController(void *arg0) {
     M2C_FIELD(arg0, s32 *, 0) = 0;
     M2C_FIELD(arg0, s32 *, 4) = 0;
 }
 
+/* Returns every model-part pointer in the actor's +0xC0 array to the shared free stack, restores the
+ * available-part count, and clears actor model-part count +0x09. */
 void f_ReleaseActorModelParts(u8 *a)
 {
     s32 n = a[9];
@@ -45889,6 +47497,8 @@ static inline void Init_B0F0(void)
     }
     g_FreeModelPartCount = 0x208;
 }
+/* Resets popup state, all actor pools, inventory/equipment runtime state, pause-menu state, scene caches, and
+ * the template-effect pool during gameplay initialization. */
 void f_ResetResidentRuntimeSystems(void)
 {
     func_8004FB20();
@@ -45904,6 +47514,8 @@ void f_ResetResidentRuntimeSystems(void)
     f_InitializeTemplateEffectPool();
 }
 
+/* Finds the first free record in the 40-entry, 0x40-byte template effect pool, marks it active, and returns
+ * its address. Returns null when the pool is full. */
 Slot40 *f_AllocateTemplateEffectSlot(void)
 {
     s32 i = 0;
@@ -45968,6 +47580,7 @@ void f_UpdateSettings(void)
     f_UpdateControlsLayout(g[0x5DC]);
 }
 
+/* Copies staged options-menu values into persistent settings and reapplies the selected controls layout. */
 void f_CommitPendingSettings(void)
 {
     u8 *s = g_SettingsPointer_u8Array;
@@ -45998,6 +47611,8 @@ void f_DrawMessageOptionsMenu(void);
 void f_DrawSoundOptionsMenu(void);
 void f_DrawScreenAdjustmentMenu(void);
 void f_DrawControlsOptionsMenu(void);
+/* Options-menu controller for category selection, message, sound, screen adjustment, controls, apply, and
+ * cancel behavior. */
 void f_UpdateOptionsMenu(void)
 {
     u16 b;
@@ -46305,6 +47920,7 @@ void f_UpdateOptionsMenu(void)
     }
 }
 
+/* Dispatches the selected start-menu action and publishes the next gameplay/start-menu mode. */
 void f_ResolveStartMenuAction(u8 a)
 {
     switch (*(u16 *)(*(u8 **)g_CurrentCooperativeWorker_s8Array + 0x50)) {
@@ -46341,6 +47957,8 @@ void f_ResolveStartMenuAction(u8 a)
 void f_ResolveStartMenuAction(u8 a);
 s32 f_ControlStreamedAudioTrack(s32 track);
 void f_LoadIndexedAreaPoolResource(s32 arg0, s32 arg1, s32 arg2, void *arg3);
+/* State machine that loads start-menu resources, runs the selected action, coordinates streamed audio, and
+ * waits for cooperative loading completion. */
 void f_UpdateStartMenuTransition(s32 a, s32 b)
 {
     s32 v;
@@ -46391,6 +48009,8 @@ void f_UpdateStartMenuTransition(s32 a, s32 b)
     }
 }
 
+/* Advances through encoded dialogue until a visible token, page control, pause, or terminator changes the
+ * dialogue text state. */
 s32 f_AdvanceDialogueTextCursor(u8 *a, s32 b)
 {
     while (**(u8 **)(a + 0x14) != 0xFF) {
@@ -46453,6 +48073,8 @@ s32 f_AdvanceDialogueTextCursor(u8 *a, s32 b)
     return 0;
 }
 
+/* Appends one or two decimal digit descriptors to the dialogue glyph buffer; bit 7 controls leading-zero
+ * suppression. */
 u8 *f_AppendDialogueNumberGlyphs(u8 *p, u16 *x, u8 c2, s32 val, u8 c3)
 {
     u8 n = val & 0x7F;
@@ -46485,6 +48107,7 @@ typedef struct { s16 x; u8 c2; u8 c3; s16 u; s16 v; } Glyph_C3CC;
 extern TimeOffs_C3CC D_80016ED4;
 extern TimeCols_C3CC D_80016EDC;
 extern u8 g_KujaraSummitProgress_u8Array[];
+/* Appends the selected persistent area-progress timer as minute, second, and centisecond glyphs. */
 u8 *f_AppendAreaProgressTimeGlyphs(u8 *p, u16 *x, u8 c2, u16 idx)
 {
     TimeOffs_C3CC offs = D_80016ED4;
@@ -46522,22 +48145,26 @@ u8 *f_AppendAreaProgressTimeGlyphs(u8 *p, u16 *x, u8 c2, u16 idx)
 }
 
 extern u16 g_KujaraWashingLevel;
+/* Appends the current reflector/peg progress count as dialogue digits. */
 s32 f_AppendReflectorProgressGlyphs(s32 arg0, s32 arg1, s32 arg2) {
     return f_AppendDialogueNumberGlyphs(arg0, arg1, arg2 & 0xFF, ((g_KujaraWashingLevel + 1) | 0x80) & 0xFF, /* extra? */ 3);
 }
 
 extern u8 g_DeliveredFireflies;
+/* Appends the delivered-firefly count as dialogue digits. */
 s32 f_AppendFireflyCountGlyphs(s32 arg0, s32 arg1, s32 arg2) {
     return f_AppendDialogueNumberGlyphs(arg0, arg1, arg2 & 0xFF, g_DeliveredFireflies | 0x80, /* extra? */ 1);
 }
 
 extern u8 g_IceCandyDelivered;
+/* Appends the delivered Ice Candy count as dialogue digits. */
 s32 f_AppendIceCandyCountGlyphs(s32 arg0, s32 arg1, s32 arg2) {
     return f_AppendDialogueNumberGlyphs(arg0, arg1, arg2 & 0xFF, g_IceCandyDelivered | 0x80, /* extra? */ 1);
 }
 
 extern u16 g_BerryNutsTopScore;
 extern u16 g_BerryNutsRecentScore_u16;
+/* Appends either the Berry Nuts top score or recent score, including suppressed leading hundreds. */
 u8 *f_AppendBerryNutsScoreGlyphs(u8 *p, u16 *x, s32 c, s16 which)
 {
     u16 score;
@@ -46575,6 +48202,7 @@ typedef struct {
     s16 w;
     s16 h;
 } UiCell_C780;
+/* Appends a table-driven objective/counter glyph sequence for encoded tokens 0xC4 through 0xC8. */
 UiCell_C780 *f_AppendDialogueObjectiveGlyphs(UiCell_C780 *p, u16 *x, u8 c, s16 kind)
 {
     u8 *s;
@@ -46630,6 +48258,7 @@ UiCell_C780 *f_AppendDialogueObjectiveGlyphs(UiCell_C780 *p, u16 *x, u8 c, s16 k
     return p;
 }
 
+/* Appends one 16-pixel dialogue icon descriptor. */
 Glyph_C8C8 *f_AppendDialogueIconGlyph(Glyph_C8C8 *g, s32 c, u16 *x, u8 y)
 {
     B8_C8C8 tmp = *(B8_C8C8 *)D_80016EE0_u8Array;
@@ -46648,6 +48277,8 @@ typedef struct { u16 x; u8 y; u8 font; u16 u; u16 v; } Glyph_C940;
 typedef struct { u8 pad0[0x10]; u8 *cur; u8 *end; u8 pad18[0x3C]; u16 x; u8 y; } Dlg_C940;
 extern u8 g_DialogueGlyphBuffer[];
 extern s16 D_1F80017E;
+/* Translates the revealed encoded-text interval into an intermediate glyph buffer, expanding counters, icons,
+ * line controls, and font variants. */
 u8 *f_BuildDialogueGlyphBuffer(Dlg_C940 *a)
 {
     u16 x;
@@ -46746,6 +48377,7 @@ u8 *f_BuildDialogueGlyphBuffer(Dlg_C940 *a)
 }
 
 extern u8 g_DialogueGlyphBuffer_u8Array[];
+/* Converts the intermediate dialogue glyph buffer into textured sprite packets on ordering-table layer 2. */
 void f_DrawDialogueGlyphBuffer(u8 *a)
 {
     u8 *sp = (u8 *)0x1F800000;
@@ -46800,6 +48432,7 @@ void f_DrawDialogueGlyphBuffer(u8 *a)
 }
 
 extern u8 g_ControlsLayoutMenuOption;
+/* Draws the blinking 16x16 continue indicator at the lower-right edge of a dialogue block. */
 void f_DrawDialogueContinueIndicator(u16 *r)
 {
     u8 *p = g_UiPrimitiveCursor_u8Ptr;
@@ -46835,6 +48468,8 @@ void f_DrawDialogueContinueIndicator(u16 *r)
     } while (0);
 }
 
+/* Measures the encoded dialogue block, including all dynamic counter and icon tokens, and returns pixel width
+ * and 16-pixel line height. */
 void f_MeasureDialogueTextBlock(u8 *a, s16 *w, s16 *h)
 {
     u8 *p;
@@ -46911,6 +48546,7 @@ void f_MeasureDialogueTextBlock(u8 *a, s16 *w, s16 *h)
     *h = *h * 16;
 }
 
+/* Chooses the per-character reveal delay from dialogue mode and the staged text-speed option. */
 void f_SetDialogueCharacterDelay(u8 *a)
 {
     switch (a[3]) {
@@ -46935,6 +48571,7 @@ void f_SetDialogueCharacterDelay(u8 *a)
     }
 }
 
+/* Restarts parsing at the current reveal cursor and updates parser flags for a new page or completed message. */
 void f_RestartDialoguePage(u8 *a)
 {
     *(u8 **)(a + 0x10) = *(u8 **)(a + 0x14);
@@ -46959,6 +48596,8 @@ void f_RestartDialoguePage(u8 *a)
 }
 
 extern u8 g_VoicesDisabledMenuOption;
+/* Begins a newly admitted page, optionally starts its voice line, measures it, and selects its initial screen
+ * position and dimensions. */
 void f_InitializeDialoguePageLayout(u8 *a)
 {
     s16 w;
@@ -47072,6 +48711,8 @@ typedef struct {
     s16 h84;
 } DlgAnim;
 extern DlgTbl6 D_800170F4;
+/* Runs encoded text reveal, input acceleration, page pauses, continue-indicator timing, opening motion,
+ * rendering, and layout primitive submission. */
 void f_UpdateDialogueTextAnimation(u8 *a)
 {
     DlgTbl6 tbl = D_800170F4;
@@ -47231,6 +48872,8 @@ void f_UpdateDialogueTextAnimation(u8 *a)
 }
 
 typedef struct { u8 b[8]; } Copy8_DA50;
+/* Lifecycle callback for script-selected resource messages. Resolves the message entry, owns presentation
+ * busy bit 1, updates text animation, and destroys the actor on completion. */
 void f_HandleScriptedPresentationActor(u8 *a)
 {
     s32 off;
@@ -47282,6 +48925,8 @@ void f_HandleScriptedPresentationActor(u8 *a)
     }
 }
 
+/* Initializes, animates, and retires a transient movement-hint actor. Variant zero owns bit 0x04 in the
+ * shared hint-display state while active. */
 void f_HandleMovementHintActor(u8 *a)
 {
     u8 *p;
@@ -47329,6 +48974,8 @@ void f_HandleMovementHintActor(u8 *a)
     }
 }
 
+/* Lifecycle callback for resident resource messages. Resolves text by message ID, owns presentation busy bit
+ * 3, renders until completion, and destroys the actor. */
 void f_HandleResidentMessageActor(u8 *a)
 {
     s32 one = 1;
@@ -47362,6 +49009,8 @@ void f_HandleResidentMessageActor(u8 *a)
 
 extern s16 *g_FileTableEntry13;
 void f_HandleScriptedPresentationActor();
+/* Allocates the reusable type-three actor used by script presentation commands, resolves its resource and
+ * variant records, applies packed behavior flags, and returns the actor. */
 u8 *f_SpawnScriptedPresentationActor(s16 flags, s32 opts, s32 kind)
 {
     u8 *a = f_AllocatePresentationActor(3);
@@ -47410,6 +49059,8 @@ u8 *f_SpawnScriptedPresentationActor(s16 flags, s32 opts, s32 kind)
 
 extern u16 *g_FileTable_u16PtrArray[];
 void f_HandleMovementHintActor();
+/* Allocates a class-three transient movement-hint actor, selects the resident hint resource stream, stores
+ * hint index and variant, and installs f_HandleMovementHintActor. */
 u8 *f_SpawnMovementHintActor(s32 variant, s16 idx)
 {
     u8 *m = g_SceneState_u8Array_2;
@@ -47433,6 +49084,8 @@ u8 *f_SpawnMovementHintActor(s32 variant, s16 idx)
 }
 
 void f_HandleResidentMessageActor();
+/* Allocates a resident-message presentation actor, binds the resident resource group, and selects the
+ * requested message entry. */
 u8 *f_SpawnResidentMessageActor(s32 variant, s32 idx)
 {
     u8 *a;
@@ -47457,6 +49110,8 @@ u8 *f_SpawnResidentMessageActor(s32 variant, s32 idx)
 #define B_3321(o) (*(u8 *)(SP + (o)))
 #define H_0e62(o) (*(u16 *)(SP + (o)))
 #define W_62e5(o) (*(u32 *)(SP + (o)))
+/* Expands a packed UI frame into textured four-vertex GPU packets, supporting orientation, tint,
+ * semitransparency, CLUT override, and ordering-table selection. */
 void f_DrawPackedUiQuadFrame(s16 *pos, s16 *idx, u8 *base, u8 *cfg) {
     s32 tint;
     s32 semi;
@@ -47618,6 +49273,7 @@ void f_DrawPackedUiQuadFrame(s16 *pos, s16 *idx, u8 *base, u8 *cfg) {
 }
 
 typedef struct { u8 flags; u8 otz; u16 clut; } UiAttr;
+/* Expands a packed UI frame into textured sprite packets and appends its draw-mode packet. */
 void f_DrawPackedUiSpriteFrame(s32 *pos, s16 *idx, u8 *base, UiAttr *attr) {
     ScrSprt *sp = (ScrSprt *)0x1F800000;
     u8 bright0;
@@ -47693,6 +49349,7 @@ void f_DrawPackedUiSpriteFrame(s32 *pos, s16 *idx, u8 *base, UiAttr *attr) {
     g_UiPrimitiveCursor = (u8 *)g_UiPrimitiveCursor + 0xC;
 }
 
+/* Convenience wrapper for drawing one packed quad resource from the resident UI resource group. */
 void f_DrawUiQuadResource(s16 x, s16 y, s32 c, s32 idx)
 {
     struct { u8 b0; u8 b1; s16 h2; } q;
@@ -47707,6 +49364,7 @@ void f_DrawUiQuadResource(s16 x, s16 y, s32 c, s32 idx)
     f_DrawPackedUiQuadFrame(&r, ((void **)D_80017334)[(s16)idx], g_FileTable[0], &q);
 }
 
+/* Convenience wrapper for drawing one packed sprite resource. */
 void f_DrawUiSpriteResource(void *res, s16 x, s16 y, u8 c, s16 idx)
 {
     struct { u8 b0; u8 b1; s16 h2; } q;
@@ -47721,12 +49379,14 @@ void f_DrawUiSpriteResource(void *res, s16 x, s16 y, u8 c, s16 idx)
     f_DrawPackedUiSpriteFrame(&r, ((void **)D_80017334)[idx], res, &q);
 }
 
+/* Draws packed UI resource 0x98 as the current menu selection cursor. */
 void f_DrawMenuSelectionCursor(s16 x, s16 y, s32 c)
 {
     f_DrawUiQuadResource(x, y, c, 0x98);
 }
 
 typedef struct { u32 tag; u8 r0, g0, b0, code; s16 x0, y0, w, h; } Tile_E9C8;
+/* Submits a 320x240 tile and draw-mode packet for a colored or semitransparent full-screen overlay. */
 void f_DrawFullscreenOverlay(u32 color, u8 mode, s32 z)
 {
     Tile_E9C8 *t = (Tile_E9C8 *)0x1F800000;
@@ -47768,6 +49428,7 @@ void f_DrawFullscreenOverlay(u32 color, u8 mode, s32 z)
 typedef struct { u8 a, b; s16 h; } QCol;
 typedef struct { s16 x, y, w, h; } QRect;
 extern s16 D_800A58E8[];
+/* Draws the Options, Load data, and Quit game start menu plus its decorative packed-frame border. */
 void f_DrawStartMenu(void)
 {
     QCol col;
@@ -47845,6 +49506,7 @@ void f_DrawStartMenu(void)
     }
 }
 
+/* Draws the two-choice Save confirmation menu and cursor. */
 void f_DrawSaveConfirmationMenu(s32 sel)
 {
     char *lines[4];
@@ -47874,6 +49536,7 @@ loop:
     f_DrawMenuSelectionCursor(m, ys[sel] + 4, 0);
 }
 
+/* Draws the Continue, Load data, and Quit game menu and cursor. */
 void f_DrawContinueMenu(s32 sel)
 {
     char *lines[4];
@@ -47896,6 +49559,7 @@ void f_DrawContinueMenu(s32 sel)
     f_DrawMenuSelectionCursor(m, ys[sel] + 4, 1);
 }
 
+/* Draws the two-choice quit confirmation menu and cursor. */
 void f_DrawQuitConfirmationMenu(s32 sel)
 {
     char *lines[4];
@@ -47925,6 +49589,7 @@ loop:
     f_DrawMenuSelectionCursor(m, ys[sel] + 4, 0);
 }
 
+/* Draws the Return and Exit controller-button legend shared by options pages. */
 void f_DrawOptionsControlLegend(void)
 {
     f_DrawTwoByteGlyphText(0x76, 0xC8, 0, D_800172A4, 0);
@@ -47935,6 +49600,7 @@ void f_DrawOptionsControlLegend(void)
 
 extern s32 D_800A2854_s32Array[];
 extern u8 D_800172AC[];
+/* Draws the main Messages, Sound, Screen adjust, and Controls options category menu. */
 void f_DrawOptionsCategoryMenu(void)
 {
     char *lines[4];
@@ -47967,6 +49633,7 @@ extern u8 D_800172C0[];
 extern u8 D_800172D0[];
 extern u8 D_800172E0[];
 extern u8 D_800172F0_u8Array[];
+/* Draws text-speed and voice settings, values, cursor, legend, and options backdrop. */
 void f_DrawMessageOptionsMenu(void)
 {
     char *lines[4];
@@ -48010,6 +49677,7 @@ void f_DrawMessageOptionsMenu(void)
 }
 
 extern u8 D_800172F4[];
+/* Draws speaker mode, music volume, sound-effects volume, cursor, legend, and options backdrop. */
 void f_DrawSoundOptionsMenu(void)
 {
     char *lines[4];
@@ -48061,6 +49729,7 @@ void f_DrawSoundOptionsMenu(void)
 
 extern char D_800172F8[];
 s32 f_DrawSolidUiRectangle(s32 x, s32 y, s32 w, s32 h, s32 flags);
+/* Draws vertical/horizontal screen-adjustment values and their framed adjustment regions. */
 void f_DrawScreenAdjustmentMenu(void)
 {
     char *lines[4];
@@ -48097,6 +49766,7 @@ extern u8 g_ControlsLayout;
 extern char D_800172F0[];
 extern char D_800172FC[];
 extern char D_80017300[];
+/* Draws vibration and controls-layout settings, button assignments, cursor, legend, and options backdrop. */
 void f_DrawControlsOptionsMenu(void)
 {
     char *txt[4];
@@ -48171,6 +49841,7 @@ typedef struct {
     s16 x3, y3;
 } PolyG4_FC24;
 extern PolyG4_FC24 *g_UiPrimitiveCursor_PolyG4Ptr;
+/* Submits the full-screen shaded POLY_G4 backdrop used by options pages. */
 void f_DrawOptionsMenuBackdrop(void)
 {
     PolyG4_FC24 *p = g_UiPrimitiveCursor_PolyG4Ptr++;
@@ -48204,6 +49875,7 @@ void f_DrawOptionsMenuBackdrop(void)
     } while (0);
 }
 
+/* Submits a solid UI tile to the normal or far ordering-table layer, with flag-selected color. */
 s32 f_DrawSolidUiRectangle(s32 x, s32 y, s32 w, s32 h, s32 flags)
 {
     s32 k;
@@ -48235,6 +49907,7 @@ s32 f_DrawSolidUiRectangle(s32 x, s32 y, s32 w, s32 h, s32 flags)
     *ot = (u32)p;
 }
 
+/* Draws a blinking Loading..... label based on the resident frame counter. */
 void f_DrawLoadingIndicator(void)
 {
     if ((D_1F800198 >> 2) & 1) {
@@ -48570,6 +50243,10 @@ extern u8 D_1F80027A_u8Array[];
 extern u16 g_FrameCounter_u16Array[];
 extern u16 g_GroundHeight_u16Array[];
 s32 f_TestAndQueueActorForRender();
+/* Lifecycle callback for the class-five Ice Candy pickup. It initializes the timed presentation, applies
+ * motion mode zero, one, or overlay-defined mode two, blinks before expiry, and on collection starts event
+ * 0x81 before granting item 0x76 through the normal item/message path.\n\nEvent ownership atlas: starts 0x81
+ * Collect Ice Candy. */
 void f_HandleIceCandyPickupActor(u8 *a)
 {
     s32 draw = 0;
@@ -48684,6 +50361,9 @@ void f_HandleIceCandyPickupActor(u8 *a)
 }
 
 void f_HandleIceCandyPickupActor(u8 *);
+/* Allocates the class-five Ice Candy pickup, installs its lifecycle callback, copies position from the
+ * optional position actor or source actor, selects a motion mode, and emits the spawn effect. Returns one on
+ * success and zero on allocation failure. */
 s32 f_SpawnIceCandyPickup(u8 *a, u8 *src, u8 kind)
 {
     u8 *n;

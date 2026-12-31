@@ -38,6 +38,8 @@ static inline s32 inl_9C48(u8 *t, s32 anim, s32 blend)
     return 1;
 }
 
+/* Pipe Area trolley controller for Tomba. Initializes the rider, counts race time, resolves finish and event
+ * thresholds, collects Seeds of Strength, and drives post-race transitions. */
 void f_UpdateTombaTrolleyRaceActor(u8 *a) {
     u8 *t;
     u8 *tq;
@@ -259,6 +261,7 @@ extern u8 g_ScratchMatrix1_u8Array[];
 extern u8 g_ScratchMatrix2[];
 #define H16(p, o) (*(s16 *)((u8 *)(p) + (o)))
 #define W32(p, o) (*(s32 *)((u8 *)(p) + (o)))
+/* Builds the root and per-part transforms for a model attached to the trolley/rider transform. */
 void f_UpdateTrolleyAttachedModelTransforms(u8 *a) {
     u8 *o = *(u8 **)(a + 0x10);
     u8 *s = g_ScratchMatrix0;
@@ -316,6 +319,8 @@ void f_UpdateTrolleyAttachedModelTransforms(u8 *a) {
     }
 }
 
+/* Counts set bits in Tomba field 0x2B, adds that many item 0x36 units without a message, and merges the mask
+ * into persistent Seeds of Strength progress. */
 void f_CollectTrolleySeedsOfStrength(u8 *a) {
     s32 n = 0;
     s32 i;
@@ -382,6 +387,8 @@ typedef struct { u8 pad[0x18]; u8 isbg; u8 r0, g0, b0; } DrawEnvLite_E80A8;
 typedef struct Slot40c { u8 pad0[7]; u8 index; u8 pad8[4]; s16 scale; u8 padE[0x32]; } Slot40c;
 typedef struct Entry8w { u8 pad0[6]; u16 flags; } Entry8w;
 typedef struct { u8 on; u8 flags; u8 pad[10]; } SpuVoiceSlot_238;
+/* Changes a trolley-overlay actor animation only when the requested ID differs; starts directly or with a
+ * blend and reports whether it changed. */
 s32 f_SetTrolleyActorAnimation(u8 *t, s32 anim, s32 blend)
 {
     if (t[0x46] == (u8)anim) {
@@ -399,6 +406,8 @@ s32 f_SetTrolleyActorAnimation(u8 *t, s32 anim, s32 blend)
 
 extern u8 g_Tomba[];
 extern u8 D_1F800247;
+/* Updates trolley-rider lighting/color state, refreshes attached transforms, and draws the rider model when
+ * Tomba rendering is enabled. */
 void f_UpdateAndDrawTrolleyRiderModel(void) {
     u8 *a = g_Tomba;
 
@@ -446,6 +455,7 @@ void f_UpdateAndDrawTrolleyRiderModel(void) {
 }
 
 extern u8 D_80111AEC[];
+/* Sets or clears the visibility bit for one of the eight trolley challenge/progress HUD segments. */
 void f_SetTrolleyHudSegmentEnabled(s32 i, s32 on) {
     if (i < 4) {
         if (on) {
@@ -540,6 +550,8 @@ extern u16 g_FrameCounter;
     HUD_NOTES2 \
     HUD_NOTES2 \
     HUD_NOTES2
+/* Draws trolley speed/progress indicators, collected Seeds of Strength, current and best times, and the Turbo
+ * Trolley target meter. */
 void f_DrawTrolleyRaceHud(void) {
     u32 *p;
     u8 *g;
@@ -718,6 +730,8 @@ void f_DrawTrolleyRaceHud(void) {
 }
 
 extern M2C_UNK D_800F2418;
+/* Top-level trolley overlay draw callback: prepares shared rendering, draws HUD and rider state, renders
+ * visible trolley mesh cells, and finalizes the frame. */
 void f_DrawTrolleyRaceOverlayFrame(void) {
     func_8004FD30();
     func_80025D98();
@@ -741,6 +755,8 @@ void f_UpdateTrolleyMovementAndCamera(u8 *a);
 void f_CollectNearbyTrolleySeeds(void);
 u8 *f_AllocateActor();
 void f_UpdateDetachedTrolleyActor(u8 *a);
+/* Lifecycle controller for the player trolley. Initializes the model and seed effects, advances course
+ * markers, handles finish presentation, and spawns the detached trolley actor. */
 void f_UpdatePlayerTrolleyActor(u8 *a) {
     u8 *q = a + 0x60;
     u8 *b;
@@ -846,6 +862,8 @@ typedef struct TrkNode {
 extern TrkNode D_80111B48[];
 typedef struct { s32 obj; s32 idx; u8 pad8[8]; s32 a, b, c; s32 f1C; } TrkSeed_B738;
 extern TrkSeed_B738 D_8011BA48[];
+/* Spawns the five collectible Seed of Strength effects at track-node-relative positions, omitting seeds
+ * already present in the persistent collection mask. */
 void f_SpawnUncollectedTrolleySeeds(void) {
     CameraTarget2 c;
     TrkSeed_B738 *e;
@@ -884,6 +902,8 @@ extern s32 D_8011BB54;
 extern s32 D_8011BB58;
 extern s32 D_8011BB5C;
 typedef struct { s16 x, y, z; } TrkPos_B910;
+/* Tests the trolley against the five spawned seeds, queues item 0x36 pickup messages, retires collected
+ * effects, and accumulates the run-local seed mask. */
 void f_CollectNearbyTrolleySeeds(void) {
     u8 *r = g_Tomba;
     u8 *a = D_1F800208;
@@ -952,6 +972,7 @@ void f_CollectNearbyTrolleySeeds(void) {
 typedef struct TrkMat { s16 m[3][3]; s16 pad; s32 t[3]; } TrkMat;
 typedef struct { u8 pad0[0x12]; s16 h; s16 w; } TrkDims_BBB8;
 extern TrkDims_BBB8 D_8011BAEC;
+/* Offsets a trolley transform around its banking pivot using the current bank angle and trolley body offset. */
 void f_ApplyTrolleyBankingTransformAdjustment(u8 *a, TrkMat *m, s32 ang) {
     TrkDims_BBB8 *d = &D_8011BAEC;
     s32 w = abs(d->w) + 0x1D;
@@ -989,6 +1010,8 @@ extern TrkPair_BDEC D_8011BCD8[];
 extern s32 D_8011C0D8;
 extern s32 D_8011C0DC;
 void f_UpdatePlayerTrolleyActor(u8 *a);
+/* Allocates five trolley model parts, selects standard or upgraded model resources, initializes track/motion
+ * fields, and resets camera history for the player trolley. */
 void f_InitializeTrolleyModelAndTrackState(u8 *a) {
     u8 *t = a + 0x60;
     TrkPartDef *d = D_8011BAEC_TrkPartDefArray;
@@ -1076,6 +1099,8 @@ void f_InitializeTrolleyModelAndTrackState(u8 *a) {
     t[0x13] = 0;
 }
 
+/* Walks the trolley track with the segment-length field at 0x26 and interpolates position and orientation.
+ * This path is used while the trolley is detached from the normal grounded path. */
 TrkNode *f_SampleAirborneTrolleyTrack(TrkNode *n0, s32 dist, s16 *sv, TrkMat *m) {
     TrkNode *n = n0;
     s32 d = dist;
@@ -1153,6 +1178,8 @@ found:
     return cur;
 }
 
+/* Walks the trolley track with the segment-length field at 0x2A and interpolates position and orientation.
+ * This is the normal grounded trolley path. */
 TrkNode *f_SampleGroundedTrolleyTrack(TrkNode *n0, s32 dist, s16 *sv, TrkMat *m) {
     TrkNode *n = n0;
     s32 d = dist;
@@ -1231,6 +1258,8 @@ found:
 }
 
 u8 *f_SpawnTransientEffect();
+/* Spawns a wheel/rail transient effect at a trolley-relative lateral offset and gives it randomized velocity
+ * along the trolley transform. */
 void f_SpawnTrolleyWheelSpark(u8 *a, s32 k) {
     s16 *m = (s16 *)(a + 0x98);
     s16 *n = (s16 *)(*(u8 **)(a + 0x60) + 0x10);
@@ -1286,6 +1315,8 @@ typedef struct { u8 pad0[2]; s16 x; u8 pad4[2]; s16 y; u8 pad8[2]; s16 z; } CamT
 #define HIST ((V3 *)D_8011BCD8)[D_8011C0D8]
 extern u8 g_Camera[];
 extern u8 g_CameraState_u8Array[];
+/* Samples ahead/behind the trolley, smooths camera target and history, and updates the shared camera
+ * transform for grounded and airborne motion. */
 void f_UpdateTrolleyRaceCamera(u8 *a) {
     V3 sv2;
     TrkMat m2;
@@ -1447,6 +1478,8 @@ extern u16 g_ButtonsPressedThisFrame;
 extern u16 g_DashButton;
 extern u16 g_JumpButton;
 extern u16 g_AttackButton;
+/* Converts analog or digital left/right input into bounded trolley steering and sets the braking/spark flag
+ * while an action button is held. */
 void f_UpdateTrolleySteeringInput(u8 *a) {
     u8 *b = a + 0x60;
     u8 k;
@@ -1537,6 +1570,8 @@ void f_UpdateTrolleySteeringInput(u8 *a) {
 #define F16(p, o) M2C_FIELD(p, s16 *, o)
 #define FU16(p, o) M2C_FIELD(p, u16 *, o)
 #define W(p, o) M2C_FIELD(p, s32 *, o)
+/* Updates track traversal, banking, speed, sparks, sounds, vibration, and landing for the light-alloy/Quick
+ * the Trolley physics variant. */
 void f_UpdateUpgradedTrolleyPhysics(u8 *a) {
     u8 *q = a + 0x60;
     TrkMat m;
@@ -1701,6 +1736,8 @@ void f_UpdateUpgradedTrolleyPhysics(u8 *a) {
     }
 }
 
+/* Updates track traversal, banking, speed, sparks, sounds, vibration, and landing for the standard trolley
+ * physics variant. */
 void f_UpdateStandardTrolleyPhysics(u8 *a) {
     u8 *q = a + 0x60;
     TrkMat m;
@@ -1901,6 +1938,8 @@ static inline void inl_8010E834(u8 *a) {
         g[5] = 1;
     }
 }
+/* Shared trolley movement wrapper: reads steering, chooses standard or upgraded physics from event state,
+ * detects the finish region, rotates model parts, and updates the camera. */
 void f_UpdateTrolleyMovementAndCamera(u8 *a) {
     u8 *q = a + 0x60;
     u8 *r;
@@ -1963,6 +2002,8 @@ void f_UpdateTrolleyMovementAndCamera(u8 *a) {
 
 extern u8 *D_8011BB60;
 u8 *f_SpawnMovementHintActor(s32, s32);
+/* Updates an alternate trolley course actor and writes the low three HUD/progress bits as it crosses fixed Z
+ * thresholds; exact on-screen identity needs runtime confirmation. */
 void f_UpdateTrolleyCourseProgressActor(u8 *a) {
     s32 y;
 
@@ -2008,6 +2049,8 @@ void f_UpdateTrolleyCourseProgressActor(u8 *a) {
 }
 
 extern u8 *g_Tomba_target;
+/* Controls the trolley copy spawned for the finish/crash presentation, including initial launch velocity,
+ * model updates, and cleanup after the result transition. */
 void f_UpdateDetachedTrolleyActor(u8 *a) {
     u8 *b = a + 0x60;
 
@@ -2070,10 +2113,14 @@ void f_UpdateDetachedTrolleyActor(u8 *a) {
 }
 
 extern M2C_UNK D_8011B748;
+/* Returns true when the trolley's current track-node pointer has advanced beyond the finish-node address
+ * 0x8011B748. */
 s32 f_HasTrolleyPassedFinishTrackNode(void *arg0) {
     return (u32) &D_8011B748 < (u32) M2C_FIELD(arg0, u32 *, 0x60);
 }
 
+/* Sets the trolley finish flag once banking is near center and both the current and look-behind nodes carry
+ * the terminal track marker. */
 void f_DetectTrolleyFinishRegion(u8 *a) {
     s8 *g = g_SceneState;
     u8 *q = a + 0x60;
@@ -2133,6 +2180,8 @@ void func_8010E92C(s32 arg0) {
 extern s32 D_800A3F90;
 extern s32 D_800A3F94;
 void f_CollectTrolleyMeshCellsInTriangle(u8 *a, s32 *p0, s32 *p1, s32 *p2);
+/* Builds a triangular camera-footprint in the trolley spatial grid and asks the triangle rasterizer to
+ * collect visible mesh-cell indices. */
 void f_BuildVisibleTrolleyMeshCellList(u8 *a) {
     u8 *s = g_Camera;
     s32 p0[2];
@@ -2208,6 +2257,8 @@ static inline void tri_span_e610(u8 *a, s32 y, s32 l, s32 r) {
         }
     }
 }
+/* Rasterizes a 2D triangle over the trolley mesh grid and appends nonempty cell indices, capped at 0xFE
+ * entries. */
 void f_CollectTrolleyMeshCellsInTriangle(u8 *a, s32 *p0, s32 *p1, s32 *p2) {
     s32 x0 = p0[0], y0 = p0[1];
     s32 x1 = p1[0], y1 = p1[1];
@@ -2294,6 +2345,8 @@ extern s32 D_8011C0E4;
     (D_).r = ((P_)->r + (Q_)->r) >> 1;                                                                                    \
     (D_).g = ((P_)->g + (Q_)->g) >> 1;                                                                                    \
     (D_).b = ((P_)->b + (Q_)->b) >> 1;
+/* Recursively subdivides a textured, Gouraud-shaded trolley mesh quad, projects it, and appends visible
+ * POLY_GT4 packets. */
 DqGT4 *f_DrawSubdividedTrolleyTexturedQuad(u8 *src, DqGT4 *p, s32 depth, DqVert *v0, DqVert *v1, DqVert *v2,
                                            DqVert *v3)
 {
@@ -2427,6 +2480,8 @@ typedef struct {
 #define UV(p, f) (*(u16 *)&(p)->f)
 #define SUB_ldrgb(p, o) __asm__ volatile("lw $12, " #o "( %0 );" "nop;" "mtc2 $12, $6" : : "r"(p) : "$12")
 extern s32 D_8011C0E0;
+/* Subdivides an already projected trolley quad into four packets, interpolating positions, UVs, colors, and
+ * optional depth cueing. */
 SubGT4 *f_SubdivideProjectedTrolleyQuad(u8 *src, SubGT4 *p, s32 *z, s32 cue)
 {
     SubUV uv[9];
@@ -2584,6 +2639,8 @@ typedef struct {
 #define T2_stsz2(r0) __asm__ volatile("swc2 $18, 0( %0 )" : : "r"(r0) : "memory")
 #define T2_stsz3(r0) __asm__ volatile("swc2 $19, 0( %0 )" : : "r"(r0) : "memory")
 extern void *g_UiPrimitiveCursor;
+/* Projects and emits a stream of trolley mesh triangles with clipping, backface handling, and ordering-table
+ * insertion. */
 u32 *f_DrawTrolleyMeshTriangles(u32 *f, u32 *ot, s32 n)
 {
     s32 *otz = (s32 *)0x1F800004;
@@ -2697,6 +2754,8 @@ typedef struct {
     MQ_st(22, &p->fld);
 #define FB(o) (((u8 *)f)[o])
 #define FH(o) (*(s16 *)((u8 *)f + (o)))
+/* Projects trolley mesh quads, applies distance cueing, and selects direct, one-level, or recursive
+ * subdivision according to depth. */
 u32 *f_DrawTrolleyMeshQuads(u32 *f, u32 *ot, s32 n)
 {
     s32 z[4];
@@ -2861,6 +2920,8 @@ typedef struct {
     u32 *tbl;
     u16 list[1];
 } TrkPartList;
+/* Sets the trolley camera transform and draws triangle and quad streams for every mesh-cell index gathered by
+ * the visibility pass. */
 void f_DrawVisibleTrolleyMeshCells(TrkPartList *a)
 {
     u16 *p;
@@ -2910,6 +2971,8 @@ extern TrCols D_80108FDC;
 extern u8 D_800D3E68[];
 #define H(k, o) (*(s16 *)((u8 *)&p[k] + (o)))
 #define W_0e12(k, o) (*(u32 *)((u8 *)&p[k] + (o)))
+/* Builds a shaded screen-space ribbon from the trolley trail point history and appends it to the ordering
+ * table. */
 void f_DrawTrolleyScreenTrail(s32 arg0, s16 *pts, s32 arg2)
 {
     TrCols col;
@@ -3067,6 +3130,8 @@ void f_DrawTrolleyScreenTrail(s32 arg0, s16 *pts, s32 arg2)
     }
 }
 
+/* Projects a moving trolley-relative world point into a 16-sample screen history used by the trail renderer,
+ * then retires after the history countdown. */
 void f_UpdateTrolleyTrailActor(u8 *a)
 {
     s32 *z = &D_1F800080;
@@ -3143,6 +3208,8 @@ void f_UpdateTrolleyTrailActor(u8 *a)
 typedef struct { u16 a, b; } U16Pair_1158;
 extern U16Pair_1158 D_8011BC28;
 extern u8 D_8011BC2C[];
+/* Tracks a trolley-relative offset while selected trolley status bits are active; exact spark/trail visual
+ * identity needs runtime confirmation. */
 void f_UpdateTrolleyAttachedEffectActor(u8 *a) {
     u8 *o = *(u8 **)(a + 0x10);
     u8 *t = o + 0x60;
@@ -3194,6 +3261,7 @@ void f_UpdateTrolleyAttachedEffectActor(u8 *a) {
     }
 }
 
+/* Draw callback that passes the actor's screen-point history to the trolley ribbon renderer. */
 void f_DrawTrolleyTrailActor(s32 arg0) {
     f_DrawTrolleyScreenTrail(4, arg0 + 0x3C, 0x10);
 }
@@ -3203,6 +3271,8 @@ typedef struct {
 } Pair16;
 extern Pair16 D_8011BB64;
 extern u8 D_8011BB68[];
+/* Initializes and keeps active a compact trolley course-overlay actor backed by data at 0x8011BB68; exact
+ * visual identity needs runtime confirmation. */
 void f_UpdateTrolleyCourseOverlayActor(u8 *a) {
     u8 *p;
     s16 x, y;
@@ -3235,6 +3305,8 @@ void f_UpdateTrolleyCourseOverlayActor(u8 *a) {
 typedef struct { u8 pad[0x104]; u8 *s[6]; } TrolleyMenuText;
 extern TrolleyMenuText D_800A2854;
 typedef struct { s16 x, y, w, h; } TrolleyMenuRect;
+/* Draws and operates the Continue, Restart, and Quit trolley menu. Returns zero while open or a one-based
+ * selected result. */
 s32 f_UpdateTrolleyFinishMenu(void) {
     u8 *strs[4];
     s32 ys[4];
@@ -3294,6 +3366,8 @@ s32 f_UpdateTrolleyFinishMenu(void) {
     return 0;
 }
 
+/* Draws and operates the two-choice Try Again trolley prompt. Returns zero while open or a one-based selected
+ * result. */
 s32 f_UpdateTrolleyRetryMenu(void) {
     u8 *strs[4];
     s32 ys[4];
@@ -3347,6 +3421,8 @@ loop:
 extern u8 g_SceneState_u8Array[];
 extern u8 *g_CurrentCooperativeWorker_s8Array;
 extern u8 D_1F800136;
+/* Cooperative-worker handler for the finish menu; applies continue/restart/quit state changes and routes
+ * quitting to destination 0x0104. */
 void f_RunTrolleyFinishMenuWorker(void) {
     u8 *a = g_CurrentCooperativeWorker_s8Array;
     s32 r;

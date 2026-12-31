@@ -274,6 +274,9 @@ void func_80109DBC(u8 *a)
 typedef struct { s16 r, h; } BerryExt9F14;
 extern BerryExt9F14 D_801186C0[];
 u16 SquareRoot0();
+/* Tests Tomba against one 16-byte Berry Nuts field entry using per-kind horizontal and vertical extents.
+ * Nonzero entry kinds queue resource message 0x67 once and arm a 0x5A-tick feedback state; the return value
+ * reports contact. */
 s32 f_TestBerryNutsFieldEntryCollision(u8 *a, u8 *e)
 {
     s32 k;
@@ -331,6 +334,9 @@ static inline void inl_8010A550(void *a, u8 *b)
         }
     }
 }
+/* Processes Tomba's current A0K actor-contact list. Ordinary contact classes use native retirement handling;
+ * class 8 walks active Berry Nuts field-entry bits while minigame state is 2, marks the first collided entry
+ * collected, clears its active bit, and resolves its score or hazard response. */
 void f_ProcessBerryNutsPlayerActorContacts(u8 *a)
 {
     u8 **l;
@@ -499,6 +505,8 @@ void func_8010A4A0(void)
     }
 }
 
+/* Walks one Berry Nuts field actor's active-entry mask, resolves the first entry colliding with Tomba, moves
+ * that bit to the collected mask, and dispatches the entry reward or hazard response. */
 void f_CollectFirstCollidingBerryNutsFieldEntry(void *a, u8 *b)
 {
     RewardSet *r = (RewardSet *)(b + 0x60);
@@ -3004,6 +3012,9 @@ void func_8010EF80(u8 *a) {
 extern s16 D_1F800240;
 void func_8010DE18(u8 *a);
 u8 *func_80109788(void);
+/* Initializes the A0K player actor and enables miniature Tomba form. Ordinary village subareas install
+ * movement and a linked shadow; minigame subareas initialize the Berry Nuts transition state and spawn the
+ * linked miniature-avatar actor. */
 void f_InitializeTinyTombaVillagePlayer(u8 *a)
 {
     u8 *g;
@@ -3045,6 +3056,9 @@ void f_InitializeTinyTombaVillagePlayer(u8 *a)
     *(s16 *)(a + 0x32) += 0x46;
 }
 
+/* A0K player lifecycle wrapper. It preserves the real controller state, suppresses input during menus and
+ * letterbox sequences, dispatches ordinary or scripted Tiny Tomba action handling, runs the shared player
+ * update, and restores the controller globals. */
 void f_UpdateTinyTombaVillagePlayer(u8 *a) {
     u16 held;
     u16 pad;
@@ -3140,6 +3154,9 @@ extern void *D_8011FC44;
 extern void *D_80017768[];
 extern u16 D_801187B0[];
 extern u8 D_801187C0[];
+/* Draws the Berry Nuts HUD from the 0x708-tick countdown and the recent score. The timer is rendered as five
+ * digits/fields and the score as a zero-suppressed three-digit value. The true function begins at 0x8010F8CC;
+ * the previous 0x8010F918 entry omitted 19 setup instructions. */
 void f_DrawBerryNutsTimerAndScoreHud(void) {
     QHud q;
     RHud r;
@@ -3200,6 +3217,9 @@ void f_DrawBerryNutsTimerAndScoreHud(void) {
 }
 
 extern u8 D_8011FC38[];
+/* Draws every Berry Nuts field entry whose bit is visible and not collected. It copies the entry's XYZ
+ * coordinates, selects sprite sequence 2 or 4 from entry byte 0, and renders the sprite with fixed scale and
+ * tint state. */
 void f_DrawActiveBerryNutsFieldEntries(u8 *a)
 {
     u8 *st = a + 0x60;
@@ -3238,6 +3258,8 @@ void f_DrawActiveBerryNutsFieldEntries(u8 *a)
 
 extern u16 g_ScratchVectorA_u16Array[];
 extern s32 g_ScratchVectorOut[];
+/* Tests one field-entry coordinate against the cached A0K camera origin and direction. Entries must be
+ * between 0x200 and 0x1200 horizontal units away and pass the forward dot-product cone test. */
 s32 f_IsBerryNutsFieldEntryInViewCone(u8 *e)
 {
     s16 dx, dy, dz;
@@ -3273,6 +3295,9 @@ static inline s32 chk(u8 *e, s32 i, u8 *q)
         return (*(s32 *)(q + 0x14) & m) == 0;
     }
 }
+/* Lifecycle for a Berry Nuts field table. It selects the table by actor variant, rebuilds the visible-entry
+ * bit mask from camera-cone tests while preserving collected bits, counts records through the 0xFF sentinel,
+ * and queues the actor for class-5 rendering when any entry is visible. */
 void f_UpdateBerryNutsFieldActor(u8 *a)
 {
     u8 *q = a + 0x60;
@@ -3340,6 +3365,9 @@ typedef struct {
     s16 pad8;
     s16 z;
 } HiPos;
+/* Resolves contact with one Berry Nuts field entry. Kind zero forwards the entry coordinates to
+ * f_IncrementBerryNutsScore and plays the collection sound; nonzero kinds play the alternate feedback sound
+ * without increasing score. */
 void f_ResolveBerryNutsFieldEntryContact(void *a, u8 *b)
 {
     HiPos p;
@@ -3490,6 +3518,8 @@ extern s8 g_SceneState_s8Array[];
 typedef struct { u8 pad[0x104]; u8 *s[6]; } TrolleyMenuText;
 extern TrolleyMenuText D_800A2854;
 typedef struct { s16 x, y, w, h; } TrolleyMenuRect;
+/* Handles the three-choice Berry Nuts pause menu (Continue, Restart, and exit), including cursor input, text
+ * layout, and selection return value. */
 s32 f_UpdateBerryNutsPauseMenu(void) {
     u8 *strs[4];
     s32 ys[4];
@@ -3549,6 +3579,8 @@ s32 f_UpdateBerryNutsPauseMenu(void) {
     return 0;
 }
 
+/* Handles the two-choice Berry Nuts retry prompt, including cursor input, centered text, and the selected
+ * retry/exit result. */
 s32 f_UpdateBerryNutsRetryMenu(void) {
     u8 *strs[4];
     s32 ys[4];
@@ -3645,6 +3677,8 @@ void func_80110938(void)
 
 extern u8 g_AreaSection;
 void f_UpdateTinyTombaVillageAvatarActor();
+/* Requests the local Berry Nuts minigame restart by restoring the area handoff state without a destination
+ * warp. */
 void f_RestartBerryNutsMinigame(void)
 {
     u8 *s;
@@ -3657,6 +3691,7 @@ void f_RestartBerryNutsMinigame(void)
     g_AreaSection = 5;
 }
 
+/* Leaves the Berry Nuts minigame through destination 0x1403. */
 void f_ExitBerryNutsMinigame(void)
 {
     u8 *s;
@@ -3671,6 +3706,8 @@ void f_ExitBerryNutsMinigame(void)
 
 void f_UpdateTinyMouseVillageRewardActor();
 extern s32 D_800BF854;
+/* Increments the current Berry Nuts score up to 999, updates the persisted top score, marks save data dirty,
+ * and requests a ten-point score popup when appropriate. */
 void f_IncrementBerryNutsScore(void *a)
 {
     u16 *p = &g_BerryNutsRecentScore;
@@ -3696,6 +3733,8 @@ static inline u8 *GB(void)
 {
     return g_SceneState;
 }
+/* Walks one of two sentinel-terminated Tiny Mouse Village placement tables and spawns records gated by
+ * adventure-chest and Annoying Mushroom progress. */
 void f_SpawnTinyMouseVillageActorsFromPlacementTable(u8 *a, s32 mode)
 {
     u8 *e;
@@ -3742,6 +3781,8 @@ void f_SpawnTinyMouseVillageActorsFromPlacementTable(u8 *a, s32 mode)
 }
 
 extern u8 g_EventTheTinyMousesHouse;
+/* Initializes Tiny Mouse Village actors, configures audio, updates The Tiny Mouse's House event 0x45, and
+ * retires the scene controller.\n\nEvent ownership atlas: completes 0x45 The Tiny Mouse's House. */
 void f_UpdateTinyMouseVillageSceneController(u8 *a)
 {
     switch (a[4]) {
@@ -3773,6 +3814,8 @@ extern u8 g_InteriorTransition;
 #define H(p,o) (*(s16 *)((u8 *)(p) + (o)))
 #define HU(p,o) (*(u16 *)((u8 *)(p) + (o)))
 #define W(p,o) (*(s32 *)((u8 *)(p) + (o)))
+/* Runs the Tiny Mouse Village interior-door phases, destination 0x0009 handoff, Berry Nuts cutscene gate, and
+ * the two event-selected return doors. */
 void f_UpdateTinyMouseVillageInteriorDoorSequence(u8 *a) {
     u8 *g = g_Tomba;
 
@@ -3871,6 +3914,8 @@ extern u8 D_8011CA30[];
 extern s16 *D_8011CA2C[];
 extern s16 g_FreeModelPartCount;
 extern u8 g_EventBerryNutsHarvest;
+/* Builds the multipart Tiny Mouse Village entrance actor and dispatches its exterior/interior door sequence
+ * while reflecting Berry Nuts Harvest state. */
 void func_80111074(u8 *a)
 {
     s32 st;
@@ -3961,6 +4006,9 @@ typedef struct {
 extern u16 D_801003F8;
 extern s16 *D_8011CB1C[];
 extern u8 D_8011CB30[][2];
+/* Initializes reward actor mode 0 from the variant-indexed descriptor table: selects the part count,
+ * allocates each model part, copies its transform descriptor, installs model group 0x0C, and retires the
+ * actor when required resources are unavailable. */
 void f_InitializeTinyMouseRewardMultipartActor(PartActor *a)
 {
     s16 *src;
@@ -4071,6 +4119,9 @@ static inline void inl_80111FE8(u8 *a)
     f_UpdateActorUnscaledModelTransforms(a);
     a[1] = 1;
 }
+/* Updates reward actor mode 0. Presentation variants spawn movement hints 0x32 through 0x35, play sequences
+ * 0x0B/0x0C or sound 0x84, wait for the shared presentation latch where required, and retire linked hints
+ * before rendering the model. */
 void f_UpdateTinyMouseRewardHintPresentation(u8 *a)
 {
     switch (a[0x5E]) {
@@ -4094,6 +4145,9 @@ void f_UpdateTinyMouseRewardHintPresentation(u8 *a)
 }
 
 #define S(p, o) (*(s16 *)((u8 *)(p) + (o)))
+/* Updates reward actor mode 6 across Tiny Mouse Village cutscene states 5 through 8. The prop follows linked
+ * model parts, changes orientation at state 6, accelerates away after state 7 with sound cues, and despawns
+ * after state 8. */
 void f_UpdateTinyMouseLinkedCutsceneProp(u8 *a) {
     u8 *t = g_Tomba;
     u8 *l = *(u8 **)(a + 0x10);
@@ -4346,6 +4400,8 @@ static inline void inl_80112810(void *arg0) {
     f_PositionActorFromModelParts(arg0, 0, M2C_FIELD(temp_v1, s32 *, 0xD8), M2C_FIELD(temp_v1, s32 *, 0xCC), 0);
     M2C_FIELD(arg0, s8 *, 1) = 1;
 }
+/* Mode-selected Tiny Mouse Village reward and presentation lifecycle. Proven reward modes grant Minitta
+ * Mushroom 0x6D and Golden Star 0x9C; other modes animate doors, props, and linked presentation actors. */
 void f_UpdateTinyMouseVillageRewardActor(u8 *a)
 {
     switch (a[4]) {
@@ -4414,6 +4470,9 @@ void f_UpdateTinyMouseVillageRewardActor(u8 *a)
     }
 }
 
+/* Allocates reward actor mode 0 for the Berry Nuts controller, stores presentation variants 0 through 4, and
+ * links it to the minigame owner. These variants cover intro, countdown, success, timeout, and retry/exit
+ * feedback. */
 u8 *f_SpawnBerryNutsResultPresentationActor(void *a, u8 b)
 {
     u8 *r = f_AllocateActor(0, 3, 3, 0x10);
@@ -4578,6 +4637,8 @@ void func_80112268(u8 *a)
 }
 
 void f_UpdateTinyMouseVillageRewardActor();
+/* Allocates reward actor mode 3 as a child of the supplied Tiny Mouse NPC. NPC mode 2 creates this prop
+ * before entering its interaction dialogue state. */
 u8 *f_SpawnTinyMouseNpcLinkedPresentationProp(void *a)
 {
     u8 *r = f_AllocateActor(a, 0, 3, 0x10);
@@ -4609,6 +4670,8 @@ void func_801123E4(u8 *a)
     *(s16 *)(a + 0x36) += 0x10;
 }
 
+/* Script callback that allocates reward actor mode 4 as a child of the Tiny Mouse NPC. That mode follows the
+ * linked actor and grants Minitta Mushroom item 0x6D after the village cutscene reaches state 4. */
 s32 f_SpawnMinittaMushroomRewardActor(void *a)
 {
     u8 *r = f_AllocateActor(a, 0, 3, 0x10);
@@ -4645,6 +4708,8 @@ void func_801124D8(void *arg0) {
     M2C_FIELD(arg0, s8 *, 1) = 1;
 }
 
+/* Script callback that allocates reward actor mode 5 in actor pool 1. The mode uses a fixed Tiny Mouse
+ * Village position and sound/presentation model; its exact player-facing prop identity remains unresolved. */
 s32 f_SpawnTinyMouseFixedCutsceneProp(void *a)
 {
     u8 *r = f_AllocateActor(a, 1, 3, 0x10);
@@ -4708,6 +4773,8 @@ block_8:
     f_UpdateActorUnscaledModelTransforms(arg0);
 }
 
+/* Creates Tiny Mouse reward-presentation mode 6 and removes Spoon item 0x53 with the native alternate
+ * message. */
 s32 f_ConsumeSpoonAndSpawnTinyMousePresentation(void *a)
 {
     u8 *r = f_AllocateActor(a, 1, 3, 0x10);
@@ -4729,6 +4796,8 @@ void func_8011273C(u8 *a)
     *(s16 *)(a + 0x58) = 0;
 }
 
+/* Script callback that allocates reward actor mode 7 as a child of the Tiny Mouse NPC. That mode follows the
+ * linked actor and grants Golden Star item 0x9C after the village cutscene reaches state 9. */
 s32 f_SpawnGoldenStarRewardActor(void *a)
 {
     u8 *r = f_AllocateActor(a, 0, 3, 0x10);
@@ -4782,6 +4851,9 @@ extern u8 D_800E800D;
 extern u8 D_8011CB3C[];
 void f_UpdateTinyMouseVillageLinkedShadow();
 u8 *f_SpawnLinkedActorShadow();
+/* Lifecycle for the multipart avatar linked to miniature Tomba in Tiny Mouse Village. It follows Tomba
+ * position, rotation, animation, and movement, drives the Berry Nuts intro/exit vertical transition,
+ * publishes minigame readiness states, and emits footstep effects. */
 void f_UpdateTinyTombaVillageAvatarActor(u8 *a)
 {
     u8 *p = g_Tomba;
@@ -4925,6 +4997,9 @@ static inline s32 Sub620(s32 m)
 {
     return m - 0x620;
 }
+/* Updates the custom shadow shared by the miniature-Tomba avatar and Tiny Mouse NPC actors. It follows the
+ * linked actor, derives ground height and visibility, and scales two shadow axes from the actor-to-ground
+ * separation. */
 void f_UpdateTinyMouseVillageLinkedShadow(u8 *a)
 {
     u8 *b = *(u8 **)(a + 0x10);
@@ -4977,6 +5052,8 @@ void f_UpdateTinyMouseVillageLinkedShadow(u8 *a)
     }
 }
 
+/* Allocates the pool-3 multipart avatar used by miniature Tomba in village/minigame subareas and links it to
+ * the supplied player actor. */
 u8 *f_SpawnTinyTombaVillageAvatarActor(void *a)
 {
     u8 *r = f_AllocateActor(a, 3, 3, 0x23);
@@ -5006,6 +5083,7 @@ extern u8 g_ViewMatrix[];
 extern void *g_FileTable_voidPtr;
 extern s32 func_8003F7A0();
 extern s32 atoi();
+/* Projects and draws the temporary numeric Berry Nuts score popup attached to a collected nut. */
 void f_DrawBerryNutsScorePopup(u8 *a)
 {
     char buf[8];
@@ -5085,6 +5163,7 @@ void f_DrawBerryNutsScorePopup(u8 *a)
     }
 }
 
+/* Owns the temporary Berry Nuts score-popup actor lifecycle and delegates its projected drawing. */
 void f_UpdateBerryNutsScorePopupActor(u8 *a)
 {
     s32 s = a[4];
@@ -5107,6 +5186,7 @@ void f_UpdateBerryNutsScorePopupActor(u8 *a)
 }
 
 void f_UpdateBerryNutsScorePopupActor();
+/* Spawns a numeric score popup every ten Berry Nuts points and anchors it to the collection position. */
 void f_SpawnBerryNutsScorePopup(u8 *p, s32 n)
 {
     u8 *r;
@@ -5126,6 +5206,9 @@ void f_SpawnBerryNutsScorePopup(u8 *p, s32 n)
 
 #define U(p, o) (*(u16 *)((u8 *)(p) + (o)))
 extern u8 g_TinyMouseNpcMode1DialogueScript[];
+/* Runs NPC mode 1 dialogue selected from Berry Nuts Harvest and Annoying Mushroom event states. During
+ * village cutscene state 2 it temporarily moves the NPC to a fixed arrival position, lowers it until state 3,
+ * waits 60 ticks, then restores the original transform. */
 void f_RunTinyMouseNpcMode1DialogueAndArrival(u8 *a)
 {
     u8 *g;
@@ -5230,6 +5313,9 @@ static inline s32 inl_talk(u8 *a)
     }
     return 0;
 }
+/* Runs NPC mode 2 interaction dialogue selected from Berry Nuts Harvest and Annoying Mushroom states.
+ * Initialization also spawns the linked mode-3 presentation prop; completed dialogue returns to contact-wait
+ * state. */
 void f_RunTinyMouseNpcMode2Dialogue(u8 *a)
 {
     switch (a[5]) {
@@ -5252,6 +5338,9 @@ void f_RunTinyMouseNpcMode2Dialogue(u8 *a)
     }
 }
 
+/* Actor-script callback that moves Tomba toward the Tiny Mouse NPC in 32 fixed steps while applying an arcing
+ * vertical offset and facing the correct side. It snaps to the final interaction position, starts animation
+ * 0xE7, and returns true on arrival. */
 s32 f_MoveTombaToTinyMouseNpcForScript(u8 *a)
 {
     u8 *t = g_Tomba;
@@ -5311,6 +5400,9 @@ s32 f_MoveTombaToTinyMouseNpcForScript(u8 *a)
 
 extern u8 g_TinyMouseNpcMode4DialogueScript[];
 extern u8 g_TinyMouseNpcMode4SpecialSequenceScript[];
+/* Runs NPC mode 4 ordinary dialogue selected from Tiny Mouse's Berry Nuts, Berry Nuts Harvest, and Annoying
+ * Mushroom states. While Tiny Mouse's Berry Nuts is active with the village minigame latch set, it switches
+ * to the special event sequence. */
 void f_RunTinyMouseNpcMode4Dialogue(u8 *a)
 {
     u8 *g;
@@ -5379,6 +5471,8 @@ extern u8 g_EventTinyMousesBerryNuts;
 extern u8 *g_CurrentCooperativeWorker_s8Array;
 extern u16 g_Tomba_health;
 extern u16 D_1F800194;
+/* Performs the staged interior transition into Berry Nuts, resets the score, preserves pre-travel HP, and
+ * selects the initial placement mask from Tiny Mouse's Berry Nuts event state. */
 s32 f_BeginBerryNutsMinigameTransition(u8 *a)
 {
     u8 *g;
@@ -5429,6 +5523,8 @@ s32 f_BeginBerryNutsMinigameTransition(u8 *a)
 }
 
 #define P(p,o) (*(u8 **)((u8 *)(p) + (o)))
+/* Owns the Berry Nuts countdown, success threshold, result state, retry prompt, pause routing, restart, and
+ * exit behavior. */
 s32 f_UpdateBerryNutsMinigameController(u8 *a)
 {
     u8 *g;
@@ -5562,6 +5658,9 @@ extern u8 g_BerryNutsHostIntroAndEventTransitionScript[];
 extern u8 g_BerryNutsHostNoSpoonDialogueScript[];
 extern u8 D_8011D190[];
 extern u8 D_800BFB07;
+/* Runs the host's pre-game actor scripts and branches on Spoon ownership. The no-Spoon path uses its own
+ * dialogue tail; owning the Spoon enters the shared handoff/minigame script and advances the host to the next
+ * interaction phase. */
 void f_RunBerryNutsHostPreGameDialogue(u8 *a)
 {
     switch (a[6]) {
@@ -5604,6 +5703,9 @@ void f_RunBerryNutsHostPreGameDialogue(u8 *a)
 
 extern u8 g_BerryNutsHostInteractionWithoutSpoonScript[];
 extern u8 g_BerryNutsHostInteractionWithSpoonScript[];
+/* Runs the host interaction that tests Spoon ownership. It chooses the no-Spoon or Spoon script, can chain
+ * into the shared Spoon handoff sequence if ownership changes while the first script is active, then advances
+ * the host to post-handoff phase 5. */
 void f_RunBerryNutsHostSpoonHandoffDialogue(u8 *a)
 {
     switch (a[6]) {
@@ -5651,6 +5753,8 @@ extern u8 g_BerryNutsHostPostHarvestDialogueScript[];
 extern u8 g_BerryNutsHostHighScoreDialogueScript[];
 extern u8 g_BerryNutsHostIncompleteEventDialogueScript[];
 extern u8 g_BerryNutsHostCompletedEventDialogueScript[];
+/* Routes the Berry Nuts host's dialogue phases, Spoon-dependent branches, minigame controller, and scripted
+ * interaction audio. */
 void f_UpdateBerryNutsHostDialogue(u8 *a)
 {
     switch (a[5]) {
@@ -5824,6 +5928,9 @@ void f_UpdateBerryNutsHostDialogue(u8 *a)
 
 extern u8 g_TinyMouseNpcMode6DialogueScript[];
 extern u8 g_TinyMouseNpcMode6SpecialSequenceScript[];
+/* Runs NPC mode 6 dialogue selected from Berry Nuts Harvest state. When Tiny Mouse's Berry Nuts is complete
+ * and the village minigame latch is set, it switches to the mode-6 special sequence instead of ordinary
+ * dialogue. */
 void f_RunTinyMouseNpcMode6Dialogue(u8 *a)
 {
     u8 *g;
@@ -5889,6 +5996,8 @@ void f_RunTinyMouseNpcMode6Dialogue(u8 *a)
 extern u8 D_8011CBB4[];
 extern u8 g_TinyMouseNpcMode3DialogueScript[];
 void f_UpdateTinyMouseVillageLinkedShadow();
+/* Main Tiny Mouse Village NPC lifecycle. Selects dialogue and animation by actor mode, event state, minigame
+ * result, and Berry Nuts top-score threshold. */
 void f_UpdateTinyMouseVillageNpcActor(u8 *a)
 {
     s8 **g;

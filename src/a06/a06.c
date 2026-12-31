@@ -1880,6 +1880,9 @@ s32 func_8010E908(u8 *a, u8 *b, u8 *c)
     return 3;
 }
 
+/* Tests Tomba's contact point against an actor part offset along the actor's rotation. It checks radial and
+ * vertical bounds, records the contacted part, and applies the vertical correction used by the support
+ * solver. */
 s32 f_CheckTombaRotatedCircularContact(u8 *a, u8 *b, u8 *c) {
     s16 rad, ox, oz, dx, dz;
     u16 r, ah, ay;
@@ -1905,6 +1908,9 @@ s32 f_CheckTombaRotatedCircularContact(u8 *a, u8 *b, u8 *c) {
     return 1;
 }
 
+/* Resolves contact between the active collider and one rotated actor part, including support state, side
+ * classification, and collision response. Its control-flow shape and helper calls match the reviewed A00
+ * implementation. */
 void f_ResolveActiveColliderRotatedPartContact(u8 *a, u8 *b, u8 *c) {
     u8 *q = a + 0x60;
     s32 r;
@@ -3056,6 +3062,8 @@ s32 func_8011159C(u8 *a, u8 *p, s16 r, s32 f)
 }
 
 extern u8 g_ActorLoopCount;
+/* Tests the target actor's primary part with the resident impact solver. On contact it applies impact,
+ * records facing and front/back contact class, and stops the candidate scan. */
 void f_ResolveActorPairImpactContact(u8 *a, u8 *b)
 {
     s32 v;
@@ -3074,6 +3082,8 @@ void f_ResolveActorPairImpactContact(u8 *a, u8 *b)
 
 extern void *D_1F800080;
 extern u8 g_ActorLoopCount;
+/* Checks Tomba against the actor's secondary circular support part and projects successful contact into the
+ * shared support/contact state. */
 void f_ResolveTombaSecondaryCircularSupportContact(u8 *a, u8 *b)
 {
     if (f_TestTombaSupportPointAgainstPartBounds(a, b, *(void **)(b + 0xC0)) != 0) {
@@ -3321,6 +3331,8 @@ extern void *D_1F800080;
 extern u8 g_ActorLoopCount;
 extern void *D_1F800080;
 extern u8 g_ActorLoopCount;
+/* Adapts the rotated circular-contact test to Tomba's support system and records the resulting support class
+ * on successful contact. */
 void f_ResolveTombaRotatedCircularSupportContact(u8 *a, u8 *b)
 {
     if (f_CheckTombaRotatedCircularContact(a, b, *(void **)(b + 0xC0)) != 0) {
@@ -3424,6 +3436,8 @@ void func_80112300(void *arg0, void *arg1) {
 #define W(p, o) (*(s32 *)((u8 *)(p) + (o)))
 extern s16 g_WaterHeight;
 extern u16 g_FrameCounter_u16;
+/* Updates Tomba's water-surface movement, buoyancy, splash cadence, sound, and surface effects in Donglin
+ * Forest. The routine is a structural homolog of the reviewed A00 water-surface controller. */
 void f_UpdateDonglinTombaWaterSurfaceMotion(u8 *a, s32 arg1)
 {
     s16 sp[8];
@@ -3558,6 +3572,8 @@ extern u16 g_ButtonsPressedThisFrame;
 extern u16 g_DashButton;
 extern u16 g_GroundFlags;
 extern u16 D_1F8001A8;
+/* Runs Donglin Forest's swimming action state machine: animation, directional input, dash timing, swim
+ * velocity, water-surface motion, and exits back to ordinary movement. */
 void f_UpdateDonglinTombaSwimming(u8 *a) {
     f_AdvanceActorSkeletalAnimation(a);
     switch (a[6]) {
@@ -4101,6 +4117,8 @@ void func_801134E4(u8 *a, u8 *b, s32 f)
     }
 }
 
+/* Reconstructs Tomba's world position from an attached support actor's pitch, origin, and local offsets. The
+ * implementation is byte-identical to the reviewed A00 helper. */
 void f_UpdateDonglinTombaAttachedActorTransform(void *arg0, void *arg1) {
     s32 temp_lo;
     s32 temp_s0;
@@ -5034,6 +5052,9 @@ static inline u8 *GB06(void)
 {
     return g_SceneState_u8Array_16;
 }
+/* Walks a sentinel-terminated 16-byte A06 placement table, applies area and persistent-event gates, allocates
+ * surviving actors, and copies position, mode, and lifecycle callback fields.\n\nEvent ownership atlas:
+ * completes 0x56 The Laughing Door, 0x57 The Crying Door . */
 void f_SpawnDonglinForestSceneActorsFromPlacementTable(u8 *a, s32 mode)
 {
     u8 *e;
@@ -5271,6 +5292,8 @@ void func_80115BC8(s32 mode) {
 extern void SetDrawMode(void *, s32, s32, s32, s32);
 void func_8013FCF0(void);
 void func_8013D668(void);
+/* Spawns Donglin Forest exterior and interior placements, persistent pickups, and scene resources while
+ * managing interior handoff and controller teardown. */
 void f_UpdateDonglinForestSceneController(u8 *a)
 {
     u8 *g;
@@ -5532,6 +5555,8 @@ static inline void Done64CC(u8 *a)
     a[1] = 1;
     f_UpdateActorUnscaledModelTransforms(a);
 }
+/* Table-driven interior environment lifecycle. Selects room-specific model parts and reacts to Treasure
+ * House, Rock Crab balance, and current-area state. */
 void f_UpdateDonglinInteriorEnvironmentActor(u8 *a)
 {
     s16 *d;
@@ -6861,6 +6886,8 @@ static inline void func_8011A4F4_inl(u8 *p)
     p[8] = 0;
     p[0x5E] = p[0x2E];
 }
+/* Shared lifecycle for many Donglin interior quest objects, including Treasure House props, Rock Crab balance
+ * objects, the Snow Firefly box, Potato Bug state, and other mode-selected actors. */
 void f_UpdateDonglinInteriorQuestObjectActor(u8 *a)
 {
     u8 *g;
@@ -7868,6 +7895,10 @@ void func_8011AD3C(void *arg0) {
 extern u8 D_800BFA1C;
 extern u16 D_80144E10[][3];
 void f_UpdateSpiritsEyeQuestActor();
+/* Allocates one of the three captured Forest Entrance ghost quest actors. An uncaught ghost starts at its
+ * source actor and enters the Spirit's Eye sequence; an already-caught ghost starts at its indexed fixed
+ * position for scene restoration or the Treasure House guard encounter. Completed guard-damage stages are
+ * suppressed. */
 u8 *f_SpawnCapturedForestGhostQuestActor(u8 *a, s32 k) {
     u8 *g = (u8 *)&g_GameState;
     s32 flags = g[0x1A4];
@@ -7917,6 +7948,9 @@ typedef struct {
 extern EyeVec D_80144E10_EyeVecArray[];
 extern u8 D_800BF841;
 extern s16 D_801003F8;
+/* Runs the captured Forest Entrance ghost's camera-controlled insertion into the Spirit's Eye. It moves the
+ * indexed ghost to its fixed destination, queues message 0x3D, 0x3E, or 0x3F, and starts event 0x1C for the
+ * first ghost or completes it for the third before restoring ordinary camera control. */
 void f_RunCapturedForestGhostSpiritsEyeInsertion(u8 *a)
 {
     EyeVec *tbl;
@@ -8018,6 +8052,9 @@ static inline void SetOrbitMove(u8 *a, s32 x, s32 y, s32 z, s16 n) {
     H(a, 0x4A) = (y << 8) / H(a, 0x40);
     H(a, 0x4C) = (z << 8) / H(a, 0x40);
 }
+/* Moves an indexed captured ghost toward an orbit point around the active Treasure House guard, maintains its
+ * circular orbit, and retires that ghost when PurpleGhostDamageDealt reaches the corresponding milestone of
+ * one, two, or three hits. */
 void f_UpdateCapturedForestGhostGuardOrbit(u8 *a)
 {
     s32 st = a[5];
@@ -8073,6 +8110,8 @@ void f_UpdateCapturedForestGhostGuardOrbit(u8 *a)
 
 extern u8 g_EventPutInTheSpiritsEye;
 u8 *f_SpawnTransientEffect();
+/* Lifecycle for the three-stage Put in the Spirit's Eye object. Moves each stage into place, queues its
+ * message, starts or updates event 0x1C, and coordinates the linked effect actor. */
 void f_UpdateSpiritsEyeQuestActor(u8 *a)
 {
     u8 *r;
@@ -9272,6 +9311,8 @@ void func_8011DC6C(u8 *a)
     func_8011E45C(a);
 }
 
+/* Main lifecycle for the Donglin Forest aquatic plant, dispatching active, hit, destruction, render, and
+ * cleanup phases; collection starts Secret of the Aquatic Plant (event 0x7F). */
 void f_UpdateDonglinAquaticPlantActor(void *arg0) {
     u8 temp_v1;
     u8 temp_v1_2;
@@ -9363,6 +9404,8 @@ void func_8011E124(u8 *a)
     }
 }
 
+/* Completes destruction of a Donglin aquatic plant, starts Secret of the Aquatic Plant, emits the break
+ * effects, and advances the actor to its destroyed state. */
 void f_CompleteDonglinAquaticPlantDestruction(u8 *a) {
     f_SpawnEffectTemplateInstances(M2C_FIELD(M2C_FIELD(a, u8 **, 0xC0), s32 *, 0x40), a + 0x2C, 0xA00, -0x7FDC);
     f_PlaySoundEffect(0xC, 0, 0);
@@ -9404,6 +9447,8 @@ void func_8011E248(u8 *a)
     }
 }
 
+/* Configures scale velocity, amplitude, center, and step size for the aquatic plant's idle, grabbed, and
+ * fast-return motion modes. */
 void f_ConfigureAquaticPlantMotion(u8 *a, s16 b)
 {
     s32 v = (F16(a, 0x62) << 5) + 0x30;
@@ -9533,6 +9578,9 @@ void func_8011E4B0(u8 *a)
 
 extern u8 g_TombaCutsceneControl;
 extern u8 g_TransitionDirection_u8;
+/* Runs the Laughing Door contact and transition state machine. It starts event 0x56 outside an interior,
+ * branches on Tomba's active status, queues the status-specific message, advances the shared entrance-door
+ * transition, and restores control when the interaction ends. */
 void f_RunLaughingDoorEntranceTransition(u8 *a) {
     u8 *e = g_Tomba;
     switch (a[5]) {
@@ -9601,6 +9649,9 @@ void f_RunLaughingDoorEntranceTransition(u8 *a) {
     }
 }
 
+/* Runs the Crying Door contact and transition state machine. It starts event 0x57, selects the
+ * status-specific Tomba response and message, advances the shared entrance-door transition, and restores
+ * control when the interaction ends. */
 void f_RunCryingDoorEntranceTransition(u8 *a) {
     u8 *e = g_Tomba;
     switch (a[5]) {
@@ -9668,6 +9719,9 @@ void f_RunCryingDoorEntranceTransition(u8 *a) {
 }
 
 extern u8 g_InsideWeaponlessInterior;
+/* Runs the persistent interior entry and exit cycle used by the Crying Door mode-0/mode-12 path. It opens and
+ * closes the door, drives interior-transition handshakes, mirrors the door yaw, handles the mode-12 X offset,
+ * and returns true after the complete exit reset. */
 s32 f_RunCryingDoorPersistentInteriorTransition(u8 *a) {
     u8 *t = g_Tomba;
     s32 r;
@@ -9785,6 +9839,9 @@ s32 f_RunCryingDoorPersistentInteriorTransition(u8 *a) {
 extern u8 D_800BF81E;
 extern s32 g_Area0SpawnedIndexedPickupMask;
 extern u8 g_Tomba_facing;
+/* Runs the alternate Crying Door entrance used by router mode zero and remapped mode 0x0C. It takes control
+ * on contact, starts event 0x57 for the ordinary variant, queues messages 0x50 or 0x51 for status outcomes,
+ * and delegates the persistent interior entry/exit lifecycle. */
 s32 f_RunCryingDoorMode0Or12EntranceSequence(u8 *a)
 {
     u8 *g = g_Tomba;
@@ -9876,6 +9933,9 @@ s32 f_RunCryingDoorMode0Or12EntranceSequence(u8 *a)
 }
 
 typedef struct { u8 pad[0x84]; u16 h84; u16 h86; } TS_6dce;
+/* Runs a bidirectional contact passage between Donglin section IDs 0x12 and 0x13. It prepares the transition,
+ * updates the current section, offsets Tomba and the entrance vertically by 0xC4 or -0xC4, mirrors the
+ * entrance side, and restores control after each handshake. */
 void f_RunDonglinSections12And13PassageTransition(u8 *a) {
     u8 *t = g_Tomba;
     u8 *g;
@@ -9957,6 +10017,9 @@ void f_RunDonglinSections12And13PassageTransition(u8 *a) {
     f_UpdateEntranceContactIndicator(a, 0x63);
 }
 
+/* Runs router mode 0x0B as a full weaponless-interior door lifecycle. It begins entry, opens and mirrors the
+ * door, waits for the interior-transition handshake, supports a later exit request, closes the door, and
+ * restores the entrance scale and side state. */
 void f_RunDonglinInteriorMode0BDoorTransition(u8 *a)
 {
     u8 *p = g_Tomba;
@@ -10084,6 +10147,9 @@ static inline s32 inl_wait(u8 *a, u8 *g) {
     }
     return 0;
 }
+/* Runs the Mythical Tower of Wisdom entrance effect and contact path. Before event 0x64 is complete it
+ * presents message 0x42; after completion it animates the entrance's rotation offset, stages Tomba's
+ * transition state, and initiates warp destination 0x1200. */
 void f_RunMythicalTowerWisdomEntranceSequence(u8 *a) {
     u8 *g = g_Tomba;
 
@@ -10119,6 +10185,9 @@ void f_RunMythicalTowerWisdomEntranceSequence(u8 *a) {
 #define P_7be1(p, o) (*(u8 **)((u8 *)(p) + (o)))
 #define P_7be1(p, o) (*(u8 **)((u8 *)(p) + (o)))
 #define P_7be1(p, o) (*(u8 **)((u8 *)(p) + (o)))
+/* Runs the complementary Mythical Tower of Wisdom route. On section 0x14 it first closes and mirrors the
+ * entrance and records section 0x11; subsequent contact animates the same rotation offset and initiates warp
+ * destination 0x1200. */
 void f_RunMythicalTowerWisdomReturnSequence(u8 *a)
 {
     u8 *g = g_Tomba;
@@ -10185,6 +10254,9 @@ void f_RunMythicalTowerWisdomReturnSequence(u8 *a)
     }
 }
 
+/* Runs the purification-gated door between Donglin section IDs 0x0E and 0x0F. It closes and mirrors the
+ * entrance when arriving from section 0x0E, presents message 0x2B while the area is unpurified, and after
+ * purification opens the door and initiates warp destination 0x011C. */
 void f_RunDonglinSections0EAnd0FPurificationDoor(u8 *a)
 {
     u8 *t = g_Tomba;
@@ -10267,6 +10339,8 @@ extern u8 D_80144F30[];
 extern TEnt06 D_80144F40[];
 extern u8 g_CurrentInterior;
 extern u8 g_Tomba_statusFlags;
+/* Shared lifecycle for Donglin Forest interior entrances and doors, selecting room models and dispatching
+ * ordinary, Laughing Door, Crying Door, and Mythical Tower transitions. */
 void f_UpdateDonglinInteriorEntranceActor(u8 *a) {
     u8 k;
 
@@ -10591,6 +10665,8 @@ void func_801207BC(u8 *a)
     }
 }
 
+/* Updates the Mythical Tower of Wisdom entrance effect and its contact indicator. Visibility and lifecycle
+ * are gated directly by the tower event state. */
 void f_UpdateMythicalTowerEntranceEffect(u8 *a) {
     switch (a[0x5E]) {
     case 0:
@@ -10865,6 +10941,8 @@ extern u16 g_StoredAppearanceAndPhysics;
 extern u8 D_800BFB20;
 extern u8 D_80144FF0[];
 extern u8 D_80144FF8[];
+/* Runs the ordinary mode-0 Ghost Sticker capture sequence: locks Tomba, starts event 0x7C, focuses the
+ * camera, executes the optional Clear Fruit scripts, and completes the event before restoring control. */
 void f_RunGhostStickerMode0CaptureSequence(u8 *a)
 {
     u8 *t = g_Tomba;
@@ -10971,6 +11049,9 @@ void f_RunGhostStickerMode0CaptureSequence(u8 *a)
     }
 }
 
+/* Runs the mode-0 Ghost Sticker sequence selected when Ghost Portrait use survives an area transition. It
+ * places Tomba at fixed coordinates, runs the capture scripts and motion, updates event 0x7C, and returns
+ * nonzero when the sequence is ready to reset. */
 s32 f_RunGhostStickerMode0PortraitResumeSequence(u8 *a)
 {
     u8 *t = g_Tomba;
@@ -11075,6 +11156,9 @@ extern void f_LoadActorScript(u8 *, u8 *);
 extern void f_QueueClass2Or9ActorForRender(u8 *);
 extern s32 f_StepActorYawTowardAngle(u8 *, s32, s32);
 extern void f_AdvanceActorAnimationAndStoreCompletion(u8 *);
+/* Runs Ghost Sticker reward mode 1. The first eligible completion sets DonglinForestProgress bit 3 and grants
+ * item 0x4F; later or already-consumed branches skip the item or use the native health fallback, then
+ * complete event 0x7C. */
 void f_RunGhostStickerMode1RewardSequence(u8 *a)
 {
     u8 *t = g_Tomba;
@@ -11187,6 +11271,8 @@ void f_RunGhostStickerMode1RewardSequence(u8 *a)
     }
 }
 
+/* Runs Ghost Sticker reward mode 2. Its first eligible branch grants item 0x6C when Clear Fruit is absent;
+ * consumed and fallback branches bypass that grant before completing event 0x7C. */
 void f_RunGhostStickerMode2RewardSequence(u8 *a)
 {
     u8 *t = g_Tomba;
@@ -11298,6 +11384,8 @@ void f_RunGhostStickerMode2RewardSequence(u8 *a)
 }
 
 extern u8 D_800BFA2B_u8;
+/* Shared Ghost Sticker lifecycle for its three mode variants, including Ghost Portrait use, scripted capture
+ * phases, event 0x7C start/update calls, rendering, and cleanup. */
 void f_UpdateGhostStickerQuestActor(u8 *a)
 {
     s32 st = a[4];
@@ -11425,6 +11513,8 @@ void func_801222C4(u8 *a) {
     }
 }
 
+/* Lifecycle for indexed Forest Peg actors. Hammering a peg records its persistent bit, starts Take the
+ * Grapple (event 0x1E), and unlocks the first associated warp destination. */
 void f_UpdateDonglinForestPegActor(u8 *a)
 {
     switch (a[4]) {
@@ -11469,6 +11559,9 @@ static inline u8 *GS_2524(void)
 {
     return (u8 *)&g_GameState;
 }
+/* Updates the moving Donglin switch mechanism variants. It records the active switch index, animates press
+ * and reset motion, updates event 0x7E, and advances Switch with Donglin progress after the scripted
+ * descending branch. */
 void f_UpdateDonglinSwitchMechanismState(u8 *a)
 {
     s32 v;
@@ -11541,6 +11634,9 @@ void f_UpdateDonglinSwitchMechanismState(u8 *a)
     a[0x5F] = 0;
 }
 
+/* Runs the short switch-activation cutscene shared by the Donglin switch actor and one related scene actor:
+ * locks Tomba at the switch, enables letterboxing, animates the press, records DonglinForestProgress bit 2,
+ * then releases the parent state. */
 void f_RunDonglinSwitchActivationCutscene(u8 *a) {
     u8 *e;
     u8 *g;
@@ -11614,6 +11710,8 @@ extern u8 g_FileTable_u8Array[];
 extern u8 D_8014005C[];
 extern u8 g_EventSwitchWithDonglin;
 extern u8 D_800BFA1D;
+/* Lifecycle for the mode-selected Donglin switch actors, coordinating DonglinForestProgress, DonglinSwitch,
+ * and Switch with Donglin (event 0x7E).\n\nEvent ownership atlas: starts 0x7E Switch with Donglin. */
 void f_UpdateDonglinSwitchActor(u8 *a)
 {
     s16 t;
@@ -12810,6 +12908,10 @@ u8 *f_SpawnTreasureHouseGuardQuestActor();
         H(d, 0x22) = s[0]; \
         H(d, 0x24) = s[1]; \
     } }
+/* Runs the Forest Entrance gate's pre-guard progression. Values one through three of the shared ghost-stage
+ * command select separate vertex-frame tables, allowing the model to advance as each Forest Entrance ghost is
+ * captured. Once all three persistent bits are set, it waits for presentation gates, plays the final model
+ * sequence, and spawns the next Treasure House quest actor. */
 void f_RunForestEntranceGhostGateProgressSequence(u8 *a)
 {
     s32 cnt;
@@ -12956,6 +13058,9 @@ typedef struct {
     s16 f70;
 } GateCam;
 extern u8 D_801478C0[];
+/* Runs the scripted part of the Forest Entrance gate's post-guard completion. It places Tomba at the fixed
+ * scene anchor, configures camera and animation state, initializes script A06::801478C0 after the camera
+ * transition, and returns true when that actor script finishes. */
 s32 f_RunForestEntranceGhostGateCompletionScript(u8 *a) {
     u8 *e = g_Tomba;
     GateCam *c;
@@ -12995,6 +13100,9 @@ s32 f_RunForestEntranceGhostGateCompletionScript(u8 *a) {
     return 0;
 }
 
+/* Waits until the Treasure House guard chain has advanced PurpleGhostDamageDealt beyond three, then starts
+ * the gate's camera presentation, runs its completion script, and retires the gate actor as its presentation
+ * intensity reaches zero. */
 void f_RunForestEntranceGhostGateCompletionSequence(u8 *a) {
     u8 *c;
     switch (a[6]) {
@@ -13032,6 +13140,8 @@ void f_RunForestEntranceGhostGateCompletionSequence(u8 *a) {
 }
 
 u8 *f_SpawnTreasureHouseGuardQuestActor(s32 a, s32 b);
+/* Large Forest Entrance quest actor gated by Kill the Guards; changes behavior after all three entrance-ghost
+ * bits are set and coordinates its linked visual effect. */
 void f_UpdateForestEntranceGhostGateActor(u8 *a)
 {
     S13AE38 v;
@@ -13105,6 +13215,9 @@ s32 func_80126040(void) {
 extern s16 D_80147938[];
 extern u8 g_EventDeviceGuardsTheTreasure;
 void func_801265E4(u8 *p);
+/* Table-driven Deep Forest seesaw/device lifecycle. Projects DeepForestSeesaws bits into actor state and
+ * starts or updates Device Guards the Treasure (event 0x20).\n\nEvent ownership atlas: starts 0x20 Device
+ * Guards the Treasure!. */
 void f_UpdateDeepForestSeesawActor(u8 *a)
 {
     switch (a[4]) {
@@ -13709,6 +13822,9 @@ void func_80127304(u8 *a)
 extern u8 g_UsingItem;
 extern u8 g_EventTheEvilGhostPigPlate;
 extern u8 g_Tomba_clothes;
+/* Lifecycle for the Evil Ghost Pig plate. Contact starts event 0x34; using clothes 0x14 updates the event,
+ * records the indexed destroyed-statue bit, focuses the camera, and destroys the plate.\n\nEvent ownership
+ * atlas: starts 0x34 The Evil Ghost Pig Plate!; completes 0x34 The Evil Ghost Pig Plate!. */
 void f_UpdateEvilGhostPigPlateActor(u8 *a)
 {
     s16 sp[8];
@@ -13838,6 +13954,8 @@ extern u8 D_80147B20[];
 extern u8 D_80147B38[];
 extern u8 D_80147BA0[];
 extern u8 D_80147BD0[];
+/* Routes the Potato Bug quest NPC through scripts selected by Wormy Charles state and PotatoBugProgress,
+ * including its first conversation, the post-progress branch, and actor retirement after the terminal script. */
 void f_RunPotatoBugQuestNpcInteraction(u8 *a)
 {
     u8 *g;
@@ -13936,6 +14054,8 @@ void f_RunPotatoBugQuestNpcInteraction(u8 *a)
 
 extern u8 D_80141F80[];
 extern u8 D_800A3D18[];
+/* Scripted Donglin NPC lifecycle selected by PotatoBugProgress and placed during the Itchy Charles/Wormy
+ * Charles sequence. */
 void func_80127C28(u8 *a)
 {
     u8 *g;
@@ -14107,6 +14227,8 @@ u8 *func_80128028(u8 *a, s32 i)
 }
 
 extern u8 g_RedKeyItem;
+/* Interior-aware access actor controlled by DonglinForestProgress and the Red Key; its active interaction
+ * starts Capture the Last Evil Pig (event 0x38).\n\nEvent ownership atlas: starts 0x38 A Red Treasure Chest. */
 void f_UpdateLastEvilPigAccessActor(u8 *a)
 {
     u8 *g;
@@ -14240,6 +14362,8 @@ extern u8 D_80147D64[];
 extern u8 D_8001B4DC[];
 extern u8 D_80147DDC[];
 extern u8 D_80147E6C[];
+/* Scripted Nishiki bird lifecycle that advances NishikiTempleStuff when the required bird has been returned,
+ * then runs the completion interaction and retires the actor. */
 void f_UpdateNishikiTempleBirdActor(u8 *a)
 {
     u8 *g;
@@ -14330,6 +14454,9 @@ extern u8 D_80147EA4[];
 extern u8 D_80147EF4[];
 extern u8 D_80148004[];
 extern u16 g_Tomba_zInt;
+/* Runs the Laughing Traveler item-use interaction. It accepts the supported item ranges, spawns the held-item
+ * presentation actor, chooses the special item-0x68 response, and restores non-consumed alternatives through
+ * AddItemWithoutMessage. */
 void f_RunLaughingTravelerItemUseExchange(u8 *a)
 {
     s32 r;
@@ -14442,6 +14569,8 @@ void f_RunLaughingTravelerItemUseExchange(u8 *a)
 
 extern u8 D_80141F08[];
 extern u8 D_8014801C[];
+/* Scripted Laughing Traveler lifecycle, selecting animation and interaction behavior from
+ * EventLaughingTraveler and handling the completed-event dialogue branch. */
 void f_UpdateLaughingTravelerActor(u8 *a)
 {
     u8 *g;
@@ -15025,6 +15154,9 @@ static inline void Event_a4b0(u8 *a)
     a[0] = 2;
     f_SpawnActorImpactEffectPair(a + 0x2C);
 }
+/* Physical trigger shared by the Laughing and Crying Doors. Its mode-selected impact sequence starts event
+ * 0x56 or 0x57 and applies the corresponding Tomba status response.\n\nEvent ownership atlas: starts 0x56 The
+ * Laughing Door, 0x57 The Crying Door . */
 void f_UpdateLaughingCryingDoorTriggerActor(u8 *a)
 {
     s16 v[3];
@@ -15270,6 +15402,9 @@ void func_8012A548(void *arg0) {
     }
 }
 
+/* Pickup lifecycle for More Blue for the Picture. On collection it starts event 0x1F, grants item 0x30 with
+ * the native message, despawns the pickup, and retires the actor.\n\nEvent ownership atlas: starts 0x1F More
+ * Blue for the Picture!. */
 void f_UpdateMoreBlueQuestPickup(u8 *a) {
     s16 v[3];
 
@@ -15762,6 +15897,8 @@ typedef struct {
 } PbQ;
 extern PbQ D_801482FC[];
 extern PbQ D_8014832C[];
+/* Main Potato Bug Eats Leaves lifecycle, dispatching the pre-event, feeding, completion, movement, and
+ * post-event phases from event 0x6B and Wormy Charles state. */
 void f_UpdatePotatoBugEatsLeavesActor(u8 *a)
 {
     u8 *g;
@@ -15902,6 +16039,8 @@ void f_UpdatePotatoBugEatsLeavesActor(u8 *a)
 extern M2C_UNK g_ScratchMatrix0;
 extern M2C_UNK g_ScratchMatrix1_u8Array;
 extern M2C_UNK g_ScratchMatrix2;
+/* Builds the Potato Bug actor transform, composes it with the linked model part's local scale/rotation
+ * transform, rotates that part's offset, and writes its resulting world position and matrix. */
 void f_UpdatePotatoBugLinkedModelTransform(void *arg0) {
     M2C_UNK *temp_s4;
     void *temp_s2;
@@ -15941,6 +16080,8 @@ typedef struct {
 #define primSetAddr(p, a) (((PrimTag *)(p))->addr = (u32)(a))
 #define primGetAddr(p) ((u32)((PrimTag *)(p))->addr)
 #define primAdd(ot, p) primSetAddr(p, primGetAddr(ot)), primSetAddr(ot, p)
+/* Allocates and submits one semitransparent white screen-space quadrilateral joining two projected endpoints,
+ * followed by its draw-mode primitive, for the Potato Bug target-link renderer. */
 void f_DrawPotatoBugTargetRibbonSegment(s32 xy0, s32 xy1, s32 otz) {
     LineF3 *p;
     DrMode *q;
@@ -15970,6 +16111,9 @@ typedef struct { s32 xy; s32 z; } PZ;
         p.z = -1; \
     }
 #define LOAD(A, B) q = (u8 *)W_d1fb(A, 0xC8), cnt = A[1] + B[1], s = (u8 *)W_d1fb(B, 0xCC)
+/* Projects the Potato Bug and the three scratchpad-linked target actors, then draws ribbon segments between
+ * valid projected points. Before the event it also draws two vertical segments from the bug's linked model
+ * part. */
 void f_DrawPotatoBugTargetLinkRibbons(u8 *a) {
     SV_d501 v;
     PZ p0;
@@ -16021,6 +16165,8 @@ void f_DrawPotatoBugTargetLinkRibbons(u8 *a) {
     }
 }
 
+/* Runs pickup phase 0 for Potato Bug Eats Leaves. On contact it takes camera control, faces and raises the
+ * bug, waits through its animation gates, flies it away, restores the camera, and starts event 0x6B. */
 void f_BeginPotatoBugEatsLeavesEvent(u8 *a) {
     u8 *p = *(u8 **)(a + 0x10);
     u8 *q = *(u8 **)(p + 0xC4);
@@ -16111,6 +16257,9 @@ extern u16 g_TombaX_u16_2;
 extern u16 g_TombaZ_u16_2;
 extern s32 SquareRoot0(s32);
 extern s32 func_8010F450(u8 *, u8 *, u8 *);
+/* Runs pickup phase 1, the Potato Bug's ordinary movement state machine around its linked target. It selects
+ * facing from target yaw, responds to animation gates and proximity, adjusts yaw toward the target, and
+ * advances the bug along its current heading. */
 void f_UpdatePotatoBugLinkedTargetMovement(u8 *a)
 {
     u8 *b = P_7be1(a, 0x10);
@@ -16278,6 +16427,9 @@ void f_UpdatePotatoBugLinkedTargetMovement(u8 *a)
 }
 
 s32 f_StepPotatoBugYawTowardTarget(u8 *p, s32 a1, s32 step);
+/* Runs pickup phase 2, the event-completion choreography. It interpolates the bug between the three linked
+ * leaf/plant targets, animates its model through eating passes, handles the camera-controlled final approach,
+ * restores the forest anchor, and completes event 0x6B. */
 void f_RunPotatoBugLeafEatingCompletionSequence(u8 *a)
 {
     u8 *q = P_7be1(a, 0x10);
@@ -16589,6 +16741,9 @@ void f_RunPotatoBugLeafEatingCompletionSequence(u8 *a)
 extern u8 D_800BF9CD;
 extern u8 D_8014835C[];
 extern u8 D_80148368[];
+/* Runs pickup phase 4 across PotatoBugProgress and area-transition handshakes. It times animation gates,
+ * interpolates the camera, repositions and orbits the bug around Tomba, and returns it to either the ordinary
+ * settle phase or the post-event phase. */
 void f_RunPotatoBugScriptedTravelSequence(u8 *a)
 {
     u8 *g = g_Tomba;
@@ -16761,6 +16916,9 @@ void f_RunPotatoBugScriptedTravelSequence(u8 *a)
     }
 }
 
+/* Runs pickup phase 5 through PotatoBugProgress states 3, 4, 10, and 11. It lowers the bug into its scene,
+ * emits periodic eating effects and sounds, performs the final orbit around Tomba, then moves it out and
+ * destroys the actor. */
 void f_RunPotatoBugPostEventDepartureSequence(u8 *a)
 {
     u8 *t = g_Tomba;
@@ -16855,6 +17013,8 @@ void f_RunPotatoBugPostEventDepartureSequence(u8 *a)
     }
 }
 
+/* Restores the Potato Bug to its fixed forest anchor, places it on terrain, resets presentation state, and
+ * selects pickup phase 3 with a cleared special phase. */
 void f_ResetPotatoBugToForestAnchor(u8 *a)
 {
     s16 y = -0xD98;
@@ -16870,6 +17030,8 @@ void f_ResetPotatoBugToForestAnchor(u8 *a)
     a[6] = 0;
 }
 
+/* Moves the Potato Bug's Y rotation toward a target by a fixed step without overshooting. Returns true once
+ * the target yaw is reached exactly. */
 s32 f_StepPotatoBugYawTowardTarget(u8 *p, s32 a1, s32 step)
 {
     s16 target = a1;
@@ -16894,6 +17056,8 @@ s32 f_StepPotatoBugYawTowardTarget(u8 *p, s32 a1, s32 step)
     return 0;
 }
 
+/* Runs pickup phase 3 by raising the bug toward its fixed forest height and, once its current animation gate
+ * clears, resetting the local animation flag and advancing the phase substate. */
 void f_UpdatePotatoBugForestSettlePhase(u8 *p)
 {
     *(s16 *)(p + 0x32) += 0x10;
@@ -17124,6 +17288,9 @@ void func_8012E048(u8 *a) {
 }
 
 extern u8 D_80141FF8[];
+/* Three-mode Rock Crab item lifecycle. The grabbed-item path starts Use Rock Crabs for Balance (event 0x21),
+ * grants item 0x31, and despawns the pickup.\n\nEvent ownership atlas: starts 0x21 Use Rock Crabs for
+ * Balance!. */
 void f_UpdateRockCrabItemPickupActor(u8 *a)
 {
     u8 *g;
@@ -17224,6 +17391,9 @@ void func_8012E45C(void *arg0) {
     M2C_FIELD(arg0, s16 *, 0x86) = 0xC4;
 }
 
+/* Compact Rock Crab collection helper that starts event 0x21, grants item 0x31 with its native message,
+ * despawns the grabbed actor, and marks it retired.\n\nEvent ownership atlas: starts 0x21 Use Rock Crabs for
+ * Balance!. */
 void f_CollectRockCrabItemPickup(void *arg0) {
     if (g_Tomba_health != 0) {
         f_StartEvent(0x21);
@@ -17491,6 +17661,8 @@ extern u8 D_80142120[];
         break;                                                                                                         \
     }                                                                                                                  \
     f_UpdateActorScaledOffsetModelTransforms(a);
+/* Shared multipart lifecycle used by Forest Entrance ghost modes 0-2 and Rock Crab balance modes 3-8,
+ * including terrain placement, animation, effects, rendering, and cleanup. */
 void f_UpdateForestGhostAndRockCrabActor(u8 *a)
 {
     u8 *s;
@@ -18926,6 +19098,9 @@ void func_80131CD4(u8 *a)
 
 typedef struct { u8 pad[0x64]; u8 b64; u8 pad2[9]; s16 h6E; s16 h70; } GS;
 extern s32 g_SceneState_s32Array[];
+/* Runs the Treasure House guard encounter introduction. It scales and moves the guard into the scene under
+ * camera control, publishes the guard as the captured ghosts' orbit center, starts event 0x1D Kill the
+ * Guards, then restores ordinary camera control and advances the guard's pickup phase. */
 void f_RunTreasureHouseGuardIntroSequence(u8 *a) {
     u8 *g;
 
@@ -19148,6 +19323,9 @@ static inline u8 *GS_256c(void)
 {
     return (u8 *)&g_GameState;
 }
+/* Runs one captured-ghost hit reaction for the Treasure House guard. It selects the guard's reaction
+ * animation, increments PurpleGhostDamageDealt for each of the three attacks, returns the guard to combat
+ * between hits, and advances through the final shrink-and-retire phase after the third hit. */
 void f_RunTreasureHouseGuardGhostDamageSequence(u8 *a)
 {
     u8 *g;
@@ -19220,6 +19398,8 @@ static inline void WakeGuard(u8 *a)
     }
     f_AdvanceActorAnimationAndStoreCompletion(a);
 }
+/* Multipart Treasure House guard lifecycle. Handles Kill the Guards (event 0x1D), PurpleGhostDamageDealt,
+ * linked ghost effects, camera focus, and the TreasureHouseCutscene destruction sequence. */
 void f_UpdateTreasureHouseGuardActor(u8 *a)
 {
     VGuard v;
@@ -19403,6 +19583,9 @@ void f_UpdateTreasureHouseGuardActor(u8 *a)
 }
 
 void f_UpdateTreasureHouseGuardActor();
+/* Allocates a Treasure House guard quest actor, installs the shared guard lifecycle callback, records the
+ * requested mode, and supplies fixed scene positions for modes zero and one. Mode two leaves positioning to
+ * its caller before the new actor begins its dedicated lifecycle branch. */
 u8 *f_SpawnTreasureHouseGuardQuestActor(s32 a, s32 b)
 {
     u8 *p = f_AllocateActor(0, 3, 2, 0x44);
@@ -21525,6 +21708,9 @@ extern u8 D_80148ECC[];
 extern u8 D_80148F74[];
 extern u8 D_80148F84[];
 extern u8 D_80148FB4[];
+/* Runs the More Blue for the Picture NPC dialogue state machine. It records the conversation bit, selects
+ * branches from Blue Fruit ownership and event completion, and falls back to Crying Door-aware post-event
+ * dialogue. */
 void f_RunMoreBlueForPictureNpcInteraction(u8 *a)
 {
     a[1] = 1;
@@ -21630,6 +21816,8 @@ void f_RunMoreBlueForPictureNpcInteraction(u8 *a)
 }
 
 extern u8 D_80141E18[];
+/* Scripted NPC lifecycle whose model, animation, and interaction behavior are selected by More Blue for the
+ * Picture event state. */
 void f_UpdateMoreBlueForPictureNpcActor(u8 *a)
 {
     u8 *g;
@@ -21833,6 +22021,9 @@ static inline void anim(u8 *p, u8 *t, s32 k)
         break;
     }
 }
+/* Runs the mode-zero Donglin quest-guide dialogue state machine. It selects scripts from purification,
+ * Spirit's Eye, Kill the Guards, Rock Crab, and local Donglin progress state, and records completion of the
+ * initial guide exchange. */
 void f_UpdateDonglinStoryGuideQuestRole(u8 *a)
 {
     u8 *g;
@@ -21898,6 +22089,8 @@ void f_UpdateDonglinStoryGuideQuestRole(u8 *a)
 }
 
 extern u8 D_801494C8[];
+/* Script callback that accelerates and decelerates angular motion around a saved position, selects animation
+ * by angular sector, alternates direction, and returns one after its bounded orbit cycles finish. */
 s32 f_RunDonglinQuestNpcOrbitMotion(u8 *a) {
     u8 *tbl;
     s32 d;
@@ -22003,6 +22196,8 @@ extern s32 g_FileTableEntry4_s32;
 extern u8 D_80017FE8[];
 extern s16 D_800E8046;
 void func_80138000();
+/* Script callback that turns the quest NPC, swaps presentation resources, spawns a linked helper, coordinates
+ * letterbox and camera offsets, moves the actor vertically, and returns one when the sequence resets. */
 s32 f_RunDonglinQuestNpcRiseAndCameraSequence(u8 *a) {
     u8 *e;
 
@@ -22075,6 +22270,8 @@ s32 f_RunDonglinQuestNpcRiseAndCameraSequence(u8 *a) {
 
 extern u8 *g_FileTableEntry14;
 extern u8 *g_FileTableEntry4;
+/* Script callback that turns the NPC, alternates between the ordinary and secondary presentation resources,
+ * toggles its direction selector, and returns one after the swap completes. */
 s32 f_RunDonglinQuestNpcTurnAndModelSwap(u8 *a)
 {
     __typeof__(g_FileTableEntry14) rs_l3;
@@ -22119,6 +22316,9 @@ static inline void RestoreNpc(u8 *a) {
     W_d1fb(a, 0x7C) = (s32)D_8014D014;
     f_SetActorAnimationIfChanged(a, 0, 0);
 }
+/* Script callback that moves the NPC along a timed arcing path to one of three fixed destinations selected by
+ * pickup_behavior, plays landing effects, restores the ordinary model resources, and returns one on
+ * completion. */
 s32 f_RunDonglinQuestNpcJumpTravelSequence(u8 *a)
 {
     s32 dx, dy, dz;
@@ -22230,6 +22430,8 @@ extern u8 g_DonglinGrappleGuideIntroScript[];
 extern u8 g_DonglinGrappleGuideMiddleFollowupScript[];
 extern u8 g_DonglinGrappleGuideHighFollowupScript[];
 extern u8 g_DonglinGrappleGuideLowFollowupScript[];
+/* Runs the mode-one guide introduction: prepares Tomba, focuses the camera, executes the introductory and
+ * position-selected follow-up scripts, restores the camera, and sets DonglinForestProgress bit 0x02. */
 void f_RunDonglinGrappleGuideIntroSequence(u8 *a)
 {
     s16 x;
@@ -22310,6 +22512,8 @@ extern u8 g_DonglinGrappleGuideDepartureScript[];
 extern u8 g_DonglinGrappleGuideDefaultStatusScript[];
 extern u8 g_DonglinGrappleGuideGrappleCompleteScript[];
 extern u8 g_DonglinGrappleGuideRockCrabsCompleteScript[];
+/* Runs repeat dialogue for the mode-one guide after its introduction. It turns the actor, applies a cooldown,
+ * and selects dialogue according to completion of Take the Grapple and Use Rock Crabs for Balance. */
 void f_RunDonglinGrappleGuideFollowupDialogue(u8 *a)
 {
     switch (a[6]) {
@@ -22368,6 +22572,9 @@ extern u8 D_80149880[];
 extern u8 D_8014988C[];
 extern u8 D_80149898[];
 extern u8 D_801498A4[];
+/* Multi-phase camera transform sequence for the Rock Crab balance objective; interpolates fixed views and
+ * starts Use Rock Crabs for Balance (event 0x21) at completion.\n\nEvent ownership atlas: starts 0x21 Use
+ * Rock Crabs for Balance!. */
 s32 f_RunRockCrabBalanceCameraSequence(u8 *a)
 {
     u8 *c = g_CameraState_u8Array;
@@ -22442,6 +22649,8 @@ s32 f_RunRockCrabBalanceCameraSequence(u8 *a)
 }
 
 extern u8 D_8014994C[];
+/* Script callback that drives a grayscale fullscreen fade state machine, marks TreasureHouseCutscene 0x2B
+ * during the hidden interval, installs the fixed camera transform, and returns one after fading back in. */
 s32 f_RunTreasureHouseTransitionFadeSequence(u8 *a)
 {
     s32 c;
@@ -22502,6 +22711,8 @@ extern u8 D_800BFAE5;
 extern u8 g_RockCrabQuestNpcHandoffSetupScript[];
 extern u8 g_RockCrabQuestNpcTurnInPromptScript[];
 extern u8 g_RockCrabQuestNpcNoItemFollowupScript[];
+/* Advances the Rock Crab handoff script phases. It returns zero while scripts run, two after the no-item
+ * branch, or three when the Rock Crab item is available for the handoff cutscene. */
 s32 f_RunRockCrabItemHandoffScriptSequence(u8 *a)
 {
     switch (a[7]) {
@@ -22607,6 +22818,8 @@ static inline s32 f_RunRockCrabQuestNpcInteraction_handoff(u8 *a)
     }
     return 0;
 }
+/* Runs the Rock Crab quest NPC interaction after the Treasure House setup. It selects missing-item or handoff
+ * script chains and retires the actor when the final scripted branch completes. */
 void f_RunRockCrabQuestNpcInteraction(u8 *a) {
     s32 r;
     switch (a[6]) {
@@ -22642,6 +22855,9 @@ void f_RunRockCrabQuestNpcInteraction(u8 *a) {
 extern u8 g_RockCrabQuestNpcSetupScript[];
 extern u8 g_RockCrabQuestNpcPurifiedFollowupScript[];
 extern u8 g_RockCrabQuestNpcUnpurifiedFollowupScript[];
+/* Runs mode four of the shared quest NPC. Phase selection depends on Use Rock Crabs for Balance and
+ * TreasureHouseCutscene; the role coordinates its prompt, item handoff, post-cutscene dialogue, and
+ * purified-area variant. */
 void f_UpdateRockCrabQuestNpcRole(u8 *a) {
     u8 *st;
     s32 s;
@@ -22740,6 +22956,8 @@ extern u8 D_800BFB29;
 extern u8 g_SnowFireflyQuestNpcInitialProgressScript[];
 extern u8 g_SnowFireflyQuestNpcTurnInPromptScript[];
 extern u8 g_CollectSnowFirefliesEventStartScript[];
+/* Advances the initial Snow Firefly item-check scripts. It returns zero while active, two after the
+ * missing-item branch, or three when Snow Fireflies are available for delivery. */
 s32 f_RunSnowFireflyItemCheckScriptSequence(u8 *a)
 {
     switch (a[7]) {
@@ -22786,6 +23004,9 @@ extern u8 g_SnowFireflyDeliverySetupScript[];
 extern u8 g_SnowFireflyPartialDeliveryScript[];
 extern u8 g_SnowFireflyFinalDeliveryScript[];
 extern u8 g_LightCuttingBoxFirstHandoffScript[];
+/* Runs the full Snow Firefly delivery script graph, including the initial prompt, the twenty-firefly
+ * threshold, and the Light-Cutting Box availability branch. Return codes tell the caller whether to stop,
+ * advance, or enter the box handoff. */
 s32 f_RunSnowFireflyDeliveryScriptSequence(u8 *a)
 {
     switch (a[7]) {
@@ -22847,6 +23068,8 @@ s32 f_RunSnowFireflyDeliveryScriptSequence(u8 *a)
     return 0;
 }
 
+/* Repeat-entry form of the Snow Firefly delivery graph. It begins after the initial prompt but preserves the
+ * same twenty-firefly and Light-Cutting Box branch results. */
 s32 f_RunRepeatSnowFireflyDeliveryScriptSequence(u8 *a)
 {
     switch (a[7]) {
@@ -22918,6 +23141,8 @@ static inline s32 talk(u8 *a) {
     }
     return 0;
 }
+/* Runs the Snow Firefly interaction for mode five. It chooses missing-item dialogue or the first/repeat
+ * delivery graph and advances to the Light-Cutting Box stage when the script return code requests it. */
 void f_RunSnowFireflyQuestNpcInteraction(u8 *a) {
     s32 r;
     s32 st = a[6];
@@ -23026,6 +23251,8 @@ static inline s32 f_RunLightCuttingBoxQuestNpcInteraction_handoff(u8 *a)
     }
     return 0;
 }
+/* Runs the Light-Cutting Box exchange branch. It selects missing-item or handoff scripts, then advances the
+ * shared role after the scripted exchange completes. */
 void f_RunLightCuttingBoxQuestNpcInteraction(u8 *a) {
     switch (a[6]) {
     case 0:
@@ -23060,6 +23287,9 @@ void f_RunLightCuttingBoxQuestNpcInteraction(u8 *a) {
 }
 
 extern u8 g_SnowFireflyQuestNpcCompletedScript[];
+/* Runs mode five of the shared quest NPC. It selects phases from LightCuttingBoxCutscene, Too Dark to See,
+ * Collect Snow Fireflies, and SnowFireflyBox state, then dispatches Snow Firefly delivery or Light-Cutting
+ * Box exchange logic. */
 void f_UpdateSnowFireflyQuestNpcRole(u8 *a) {
     s32 s;
     s32 r;
@@ -23192,6 +23422,9 @@ static inline void DongCase0(u8 *a)
     H(a, 0x84) = 0x88;
     H(a, 0x86) = 0xA6;
 }
+/* Shared multipart lifecycle for six Donglin quest-NPC roles selected by reward_type 0 through 5. It
+ * initializes model 0x0F, configures role-specific bounds and presentation, dispatches the guide, fruit, Rock
+ * Crab, and Snow Firefly state machines, and destroys retired instances. */
 void f_UpdateDonglinMultiRoleQuestNpcActor(u8 *a)
 {
     u8 *g;
@@ -23297,11 +23530,14 @@ void f_UpdateDonglinMultiRoleQuestNpcActor(u8 *a)
     }
 }
 
+/* One-shot actor-script callback that restores the previous camera mode and returns true. */
 s32 f_RestoreQuestNpcCameraScriptCallback(void) {
     f_RestorePreviousCameraMode();
     return 1;
 }
 
+/* Positions the active script actor at fixed X 0x2738, 200 units behind Tomba on Z, preserves Tomba Y,
+ * selects script-actor mode three, and returns true. */
 s32 f_SetRockCrabNpcRightInteractionPosition(void *a0)
 {
     S13AE38 v;
@@ -23316,6 +23552,8 @@ s32 f_SetRockCrabNpcRightInteractionPosition(void *a0)
     return 1;
 }
 
+/* Positions the active script actor at fixed X 0x25A8, 200 units behind Tomba on Z, preserves Tomba Y,
+ * selects script-actor mode three, and returns true. */
 s32 f_SetRockCrabNpcLeftInteractionPosition(void *a0)
 {
     S13AE38 v;
@@ -23330,11 +23568,15 @@ s32 f_SetRockCrabNpcLeftInteractionPosition(void *a0)
     return 1;
 }
 
+/* Returns whether byte +0x03 of the current script actor is zero. */
 s32 f_IsCurrentScriptActorSubtypeZero(void) {
     return M2C_FIELD(*(void **)0x1F800214, u8 *, 3) == 0;
 }
 
 void f_UpdateRockCrabItemPickupActor();
+/* Allocates the temporary Rock Crab pickup actor used by the handoff, selects reward_type two, marks it
+ * linked, removes inventory item 0x31 when the event is still active, and returns whether allocation
+ * succeeded. */
 s32 f_SpawnRockCrabHandoffActor(void *a0)
 {
     u8 *r = f_AllocateActor(a0, 3, 3, 0x3F);
@@ -23351,6 +23593,8 @@ s32 f_SpawnRockCrabHandoffActor(void *a0)
     return 0;
 }
 
+/* Releases the current NPC parts, initializes multipart model 0x0D and its associated resources, starts
+ * skeletal animation zero, and returns true. */
 s32 f_SwapRockCrabQuestNpcPresentation(u8 *p)
 {
     s8 **t;
@@ -23364,6 +23608,8 @@ s32 f_SwapRockCrabQuestNpcPresentation(u8 *p)
     return 1;
 }
 
+/* Moves the current script actor toward fixed Rock Crab scene coordinates in mode three, then waits until the
+ * linked scratch actor's subtype byte reaches zero. */
 s32 f_MoveRockCrabScriptActorToScenePosition(u8 *a)
 {
     HV v;
@@ -23389,6 +23635,8 @@ s32 f_MoveRockCrabScriptActorToScenePosition(u8 *a)
     return 0;
 }
 
+/* Spawns effect template 0x718 at the fixed Rock Crab balance position, marks it linked, and configures the
+ * camera to focus on that position before returning true. */
 s32 f_SpawnRockCrabBalanceEffectAndFocusCamera(void) {
     s16 v[6];
     u8 *e;
@@ -23410,6 +23658,8 @@ s32 f_SpawnRockCrabBalanceEffectAndFocusCamera(void) {
     return 1;
 }
 
+/* Configures camera mode two and focuses it on the quest NPC position with fixed yaw, pitch, and duration
+ * parameters. */
 s32 f_FocusCameraOnDonglinQuestNpc(u8 *a0)
 {
     u8 *c = g_CameraState_u8Array;
@@ -23429,6 +23679,8 @@ s32 func_8013B148(void) {
     return 1;
 }
 
+/* Runs a three-phase grayscale fullscreen fade using the actor script callback state and returns one after
+ * the fade-out/fade-in cycle completes. */
 s32 f_RunDonglinQuestNpcFadeTransition(u8 *a)
 {
     u8 c;
@@ -23456,11 +23708,13 @@ s32 f_RunDonglinQuestNpcFadeTransition(u8 *a)
     return 0;
 }
 
+/* Sets multipart slot 0x0F to model 0x0D and returns true. */
 s32 f_SetDonglinQuestNpcPartModelD(void *arg0) {
     f_SetActorPartModel(M2C_FIELD(arg0, s32 *, 0xD0), 0xF, 0xD);
     return 1;
 }
 
+/* Sets multipart slot 0x0F to model 0x04 and returns true. */
 s32 f_SetDonglinQuestNpcPartModel4(void *arg0) {
     f_SetActorPartModel(M2C_FIELD(arg0, s32 *, 0xD0), 0xF, 4);
     return 1;
@@ -23471,6 +23725,8 @@ extern u8 g_StreamedAudioStatusFlags;
 extern s32 D_1F800090_s32Array[];
 extern u8 D_800A1CD4[];
 extern u8 D_8014C39C[];
+/* Actor-script wait callback that returns false while streamed-audio status bit 0x80 remains set and the
+ * sixty-tick timeout has not expired; otherwise it returns true. */
 s32 f_WaitForStreamedAudioOrSixtyTicks(u8 *p)
 {
     switch (p[0x78]) {
@@ -23485,6 +23741,8 @@ s32 f_WaitForStreamedAudioOrSixtyTicks(u8 *p)
     return 0;
 }
 
+/* Consumes the current quantity of item 0x75, adds it to DeliveredFireflies, caches the delivered count on
+ * the NPC, and spawns the corresponding Donglin Snow Firefly presentation actor. */
 s32 f_DeliverSnowFireflyItems(void *arg0) {
     u8 temp_s1;
 
@@ -23497,12 +23755,15 @@ s32 f_DeliverSnowFireflyItems(void *arg0) {
     return 1;
 }
 
+/* Sets quest-NPC byte +0xBF to one and returns true. */
 s32 f_SetDonglinQuestNpcPresentationFlag(void *arg0) {
     M2C_FIELD(arg0, s8 *, 0xBF) = 1;
     return 1;
 }
 
 extern u8 D_8014CA58[];
+/* Spawns a class-2/subclass-3/variant-0x10 interior quest object, assigns the Donglin interior-object
+ * lifecycle and reward_type 0x0C, then returns true. */
 s32 f_SpawnLightCuttingBoxQuestObject(void *a0)
 {
     u8 *r = f_AllocateActor(a0, 2, 3, 0x10);
@@ -23515,6 +23776,7 @@ s32 f_SpawnLightCuttingBoxQuestObject(void *a0)
 }
 
 extern s8 D_800BFA20_s8;
+/* Consumes item 0x4F with its alternate message, advances LightCuttingBoxCutscene to seven, and returns true. */
 s32 f_ConsumeLightCuttingBoxItem(void) {
     f_RemoveItemWithAltMessage(0x4F, 1);
     D_800BFA20_s8 = 7;
@@ -23522,6 +23784,8 @@ s32 f_ConsumeLightCuttingBoxItem(void) {
 }
 
 extern s8 D_800BFA20_s8;
+/* Grants item 0x50 with its native message, runs the associated inventory helper, advances
+ * LightCuttingBoxCutscene to ten, and returns true. */
 s32 f_GrantSnowFireflyBoxItem(void) {
     f_AddItemWithMessage(0x50, 1);
     func_8004B2E8();
@@ -25381,6 +25645,8 @@ void func_8013F14C(u8 *a)
 }
 
 extern u8 D_8014C7D4[];
+/* Updates a water-wake effect attached to Tomba. It follows Tomba's position, facing, rotation, render state,
+ * and horizontal speed, then derives wake scale and fade. */
 void f_UpdateTombaWaterWakeActor(u8 *a)
 {
     u8 *g = g_Tomba;
@@ -25707,6 +25973,8 @@ void func_8013FCF0(void) {
     p->z = D_8014CE70[0].z;
 }
 
+/* Runs the short Donglin water-ripple lifecycle: initialize radius, test visibility, expand the effect, and
+ * retire it after the size limit. */
 void f_UpdateDonglinWaterRippleActor(u8 *a) {
     RiseMotion *m = (RiseMotion *)(a + 0x50);
 
@@ -25777,6 +26045,7 @@ void func_8013FFAC(u8 *p) {
     }
 }
 
+/* Builds the effect transform and submits the packed quad stream used to draw Tomba's water wake. */
 void f_DrawTombaWaterWakeActor(u8 *a)
 {
     u8 buf[0x30];
@@ -26051,6 +26320,9 @@ void func_801406A4(s32 i)
 }
 
 void f_UpdateDonglinSnowFireflyPickup();
+/* Updates Snow Firefly mode 0 while it is attached to a linked actor's model parts. After that actor signals
+ * release, it emits the requested number of mode-1 fireflies and converts the original actor into
+ * released-flight behavior. */
 void f_UpdateSnowFireflyEmitterAttachment(u8 *a)
 {
     u8 *t = g_Tomba;
@@ -26111,6 +26383,8 @@ void f_UpdateSnowFireflyEmitterAttachment(u8 *a)
 
 typedef struct { s16 x; s16 z; } Pair;
 extern Pair D_8014CE4C[];
+/* Updates Snow Firefly mode 1 from its randomized launch drift through a fixed-coordinate flight and the
+ * final hovering pattern. Exact narrative meaning of the destination remains unconfirmed. */
 void f_UpdateReleasedSnowFireflyMotion(u8 *a)
 {
     s32 x;
@@ -26196,6 +26470,8 @@ void f_UpdateReleasedSnowFireflyMotion(u8 *a)
 }
 
 extern s32 D_800BF85C;
+/* Moves a captured Snow Firefly from its pickup position toward the collection destination while updating its
+ * orbit, scale, and completion state. Called by the reviewed Donglin Snow Firefly actor. */
 void f_UpdateCapturedSnowFireflyMotion(u8 *a)
 {
     switch (a[5]) {
@@ -26239,6 +26515,9 @@ void f_UpdateCapturedSnowFireflyMotion(u8 *a)
 }
 
 void func_80140088();
+/* Snow Firefly pickup lifecycle. Collection increments FirefliesCaughtInDonglin, starts Collect Snow
+ * Fireflies (event 0x6D), grants item 0x75, and retires the actor.\n\nEvent ownership atlas: starts 0x6D
+ * Collect Snow Fireflies. */
 void f_UpdateDonglinSnowFireflyPickup(u8 *a) {
     u8 *st;
     s32 s;
@@ -26306,6 +26585,9 @@ void f_UpdateDonglinSnowFireflyPickup(u8 *a) {
 }
 
 void f_UpdateDonglinSnowFireflyPickup();
+/* Allocates a Snow Firefly actor and selects linked-emitter, released-flight, or collectible behavior.
+ * Collectible mode enforces area, active-instance, and per-region/combined catch-count limits before
+ * spawning. */
 u8 *f_SpawnDonglinSnowFireflyActor(u8 *a, s32 b, s32 c)
 {
     u8 *p;

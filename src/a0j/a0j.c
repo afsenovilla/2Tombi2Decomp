@@ -256,6 +256,8 @@ static inline void inl_8010A034(void)
         }
     }
 }
+/* Runs the Golden Tower overlay's Tomba contact dispatch, routing resident contact classes through
+ * area-specific cylinder, support, and active-collider adapters. */
 void f_DispatchGoldenTowerTombaContacts(void)
 {
     u8 *g = g_Tomba;
@@ -417,6 +419,7 @@ s32 func_80109F40(void) {
     return *(s32 *)0x1F800080;
 }
 
+/* Initializes Tomba movement, facing, animation, shadow, and control state for Golden Tower. */
 void f_InitializeGoldenTowerTombaState(void *arg0) {
     f_SpawnTombaMovementHintController();
     M2C_FIELD(arg0, s8 *, 1) = 1;
@@ -438,6 +441,7 @@ typedef struct {
     s16 z;
 } HiPos;
 extern u8 g_Camera[];
+/* Updates the area camera position and bounds from Tomba's location for Golden Tower. */
 void f_UpdateGoldenTowerAreaCamera(u8 *a)
 {
     u8 *t = g_Tomba;
@@ -486,6 +490,7 @@ typedef struct {
     u8 x16B;
 } Area7E80;
 extern Area7E80 g_Tomba_Area7E80;
+/* Resets Tomba control and marks entry into the weaponless Golden Tower interior. */
 void f_EnterGoldenTowerWeaponlessInterior(void)
 {
     f_ResetTombaControlState(&g_Tomba_Area7E80);
@@ -502,6 +507,7 @@ extern u8 g_CameraState_mode;
 extern void *g_FileTableEntry10;
 extern u8 D_8010D8AC[];
 void f_UpdateGoldenPowderPresentationActor();
+/* Clears the weaponless-interior presentation state and restores exterior Tomba control for Golden Tower. */
 void f_LeaveGoldenTowerWeaponlessInterior(void)
 {
     u8 *p;
@@ -550,6 +556,8 @@ typedef struct { s16 x, y, z; } V3;
 typedef struct { s16 x, y, z, pad; } SVec;
 typedef struct { u16 x, p0, y, p1, z, p2; } LVec;
 typedef struct { u16 a, b; } Range;
+/* Walks a sentinel-terminated A0J placement table, allocates matching actors, copies position and mode
+ * fields, and records interior children on the scene controller. */
 void f_SpawnGoldenTowerActorsFromPlacementTable(Owner *a, s32 sel)
 {
     Spawn *e;
@@ -587,6 +595,8 @@ void f_SpawnGoldenTowerActorsFromPlacementTable(Owner *a, s32 sel)
     }
 }
 
+/* Owns the Golden Tower scene lifecycle, placement spawning, interior handoff, persistent pickup table, event
+ * update, audio setup, child pruning, and teardown. */
 void f_UpdateGoldenTowerSceneController(void *arg0) {
     u8 temp_v1;
 
@@ -1332,6 +1342,8 @@ extern s16 g_TombaX_s8Array;
 extern s16 g_TombaY;
 extern s16 g_TombaZ_s8Array;
 #define H(p, o) (*(s16 *)((u8 *)(p) + (o)))
+/* Runs a 60-frame Golden Powder reward presentation, creates its linked visual actor, emits timed effects and
+ * sounds, then grants item 0x58 with the native acquired message. */
 s32 f_GrantGoldenPowderRewardSequence(u8 *a)
 {
     HiPos v;
@@ -1491,6 +1503,8 @@ extern s32 D_800E7FFC;
         }                                                 \
         break;                                            \
     }
+/* Main Pig Elder lifecycle in Golden Tower. It selects dialogue scripts from g_PigElderInGoldenTowerProgress,
+ * runs first/repeat interaction branches, updates progress, animates, renders, and retires the actor. */
 void f_UpdateGoldenTowerPigElderActor(u8 *a)
 {
     u8 *g;
@@ -1727,6 +1741,9 @@ typedef struct { s16 x, y, z; u8 b6, b7; s16 h8, hA; } DoorEnt;
 extern u8 D_8010D81C[];
 extern DoorEnt D_8010D820[];
 extern u8 g_GameplayPhase;
+/* Updates the Golden Tower actor tied to Adventurer's Clue event 0x3B, including location departure
+ * detection, movement-hint presentation, model selection, and destination warp 0x080B.\n\nEvent ownership
+ * atlas: completes 0x3B Golden Tower. */
 void f_UpdateAdventurersClueTowerActor(u8 *a)
 {
     u8 *t;
@@ -1956,6 +1973,9 @@ static inline void inl_8010D124(void *arg0) {
     }
     M2C_FIELD(arg0, s8 *, 1) = 1;
 }
+/* Mode-selected Golden Powder presentation lifecycle. It creates and animates linked visuals, positions
+ * message actors from model parts, queues resource messages, and records active Golden Powder after item 0x58
+ * is obtained. */
 void f_UpdateGoldenPowderPresentationActor(u8 *a)
 {
     switch (a[4]) {
@@ -2115,6 +2135,8 @@ typedef struct { u16 start; u16 len; } AudioSeg;
 extern AudioSeg D_8010D83C[];
 extern AudioSeg D_8010D854[];
 extern s32 g_AreaVoiceDiscBaseSector;
+/* Resolves a table-selected streamed-audio sector range for Golden Tower and starts it on the selected
+ * channel. */
 void f_PlayGoldenTowerStreamedAudioSegment(s16 a, s16 i)
 {
     AudioSeg *t;

@@ -11,6 +11,9 @@ extern s16 g_WaterHeight;
 extern u16 g_FrameCounter_u16;
 #define SP19E g_WaterHeight
 
+/* Updates Tomba's vertical motion around the A00 water surface, including entry rise/fall phases, buoyancy
+ * oscillation, waterline clamping, area-specific splash effects, and the above-water flag at +0x148. */
+
 void f_UpdateA00TombaWaterSurfaceMotion(u8 *a, s32 mode) {
     s16 v[6];
     s16 dy;
@@ -133,6 +136,9 @@ extern u16 g_ButtonsPressedThisFrame;
 extern u16 g_DashButton;
 extern u16 g_GroundFlags;
 extern u16 D_1F8001A8;
+/* A00 swimming state machine. It initializes water movement, selects normal/dash swim animations from
+ * directional state, updates horizontal and water-surface motion, probes terrain, and emits periodic swim
+ * sounds. */
 void f_UpdateA00TombaSwimming(u8 *a) {
     f_AdvanceActorSkeletalAnimation(a);
     switch (a[6]) {
@@ -248,6 +254,8 @@ extern s32 D_1F800184;
 extern u8 *g_CurrentCooperativeWorker;
 extern u8 D_1F80019C;
 void func_8010C740(void);
+/* Runs Tomba's weaponless-interior entry sequence. It selects the entry animation, records transition
+ * direction/interior, prepares camera and player state, and starts the fade callback at 0x8010C748. */
 void f_UpdateTombaInteriorEntry(u8 *a)
 {
     u8 *g;
@@ -290,6 +298,9 @@ void f_UpdateTombaInteriorEntry(u8 *a)
     }
 }
 
+/* Reconstructs Tomba's world position from an attached actor's position and pitch plus Tomba's stored radial,
+ * vertical, and model offsets. The resident support-transform dispatcher uses this for several area-0
+ * category-4 actor subtypes. */
 void f_UpdateA00TombaAttachedActorTransform(void *arg0, void *arg1) {
     s32 temp_lo;
     s32 temp_s0;
@@ -314,6 +325,9 @@ void f_UpdateA00TombaAttachedActorTransform(void *arg0, void *arg1) {
 
 #define F16(p, o) M2C_FIELD(p, s16 *, o)
 extern u16 g_ButtonsHeld;
+/* Area-0 vertical-climb state handler. Up/down input selects animations 0x41/0x43 around idle 0x40, advances
+ * along the climbable contact, and detaches into the common airborne state when the movement probe exits the
+ * surface. */
 void f_UpdateA00TombaVerticalClimb(u8 *a) {
     s32 k;
 
@@ -364,6 +378,9 @@ void f_UpdateA00TombaVerticalClimb(u8 *a) {
 #define PARTS(a) (((struct { u8 pad[0xC0]; u8 *parts[16]; } *)(a))->parts)
 extern u8 D_800A4708[];
 s32 f_ResolveTombaOrientedPlatformContact();
+/* Moves Tomba along the currently attached rotating support using a mode-indexed speed, support orientation,
+ * and stored offsets. It revalidates oriented-platform contact and returns nonzero while attachment remains
+ * valid. */
 s32 f_MoveTombaAlongA00RotatingSupport(u8 *a, s32 n)
 {
     u8 *p;
@@ -423,6 +440,8 @@ s32 f_MoveTombaAlongA00RotatingSupport(u8 *a, s32 n)
     return 1;
 }
 
+/* Updates Tomba's actor-relative transform for an A00 category-4, collision-subtype-5 support. It maintains
+ * contact ownership and returns the pressed detach/jump input mask when applicable. */
 s32 f_UpdateTombaOnA00Type5Support(u8 *a, u8 *b)
 {
     u8 *q;
@@ -470,6 +489,8 @@ extern s16 g_TombaX;
 extern s16 g_TombaY;
 extern s16 g_TombaZ;
 extern u8 D_1F80027A;
+/* Transforms Tomba's stored radial and vertical offsets through a rotated support actor's pitch/yaw to
+ * produce world X/Y/Z. */
 void f_UpdateTombaOnA00RotatedSupport(u8 *a, u8 *b)
 {
     u8 *p = *(u8 **)(a + 0x10);
@@ -498,6 +519,9 @@ void f_UpdateTombaOnA00RotatedSupport(u8 *a, u8 *b)
     H(a, 0x32) += (rcos(H(a, 0x58)) * H(a, 0x64)) >> 12;
 }
 
+/* Area-0 support-attachment dispatcher used by the resident attached-player state. It handles category-4
+ * collision subtypes 5 and 8, maintains actor contact flags and transforms, and returns the detach input
+ * mask. */
 s32 f_UpdateA00TombaSupportAttachment(s32 arg0) {
     u8 temp_v1;
     void *temp_s1;
@@ -545,6 +569,8 @@ s32 f_UpdateA00TombaSupportAttachment(s32 arg0) {
 extern s16 g_ForwardButton;
 extern s16 g_BackwardButton;
 extern u8 D_800BF840;
+/* Input and idle-transition helper for cling orientation 0. It selects vertical movement, side-release, and
+ * turn animations using camera-relative directional masks. */
 void f_UpdateA00TombaClingOrientation0Input(u8 *a, u8 *b) {
     if (++H(a, 0x42) >= 6) {
         if ((g_ButtonsHeld & g_ForwardButton) && a[0x147] == 0) {
@@ -582,6 +608,8 @@ void f_UpdateA00TombaClingOrientation0Input(u8 *a, u8 *b) {
     }
 }
 
+/* State machine for Tomba clinging to orientation-0 area-0 supports. It owns idle variants, vertical
+ * movement, camera-relative side release, and actor-relative positioning. */
 void f_UpdateA00TombaClingOrientation0(u8 *a, u8 *b, s32 f) {
     u8 *p;
     s16 ang;
@@ -692,6 +720,8 @@ void f_UpdateA00TombaClingOrientation0(u8 *a, u8 *b, s32 f) {
     H(a, 0x32) = H(p, 0x30) + H(a, 0x156);
 }
 
+/* Input and idle-transition helper for cling orientation 1. It handles camera-relative side release and turn
+ * animation 0xAA. */
 void f_UpdateA00TombaClingOrientation1Input(u8 *a, u8 *b) {
     if (++H(a, 0x42) >= 6) {
         if ((g_ButtonsHeld & g_ForwardButton) && a[0x147] == 0) {
@@ -721,6 +751,8 @@ void f_UpdateA00TombaClingOrientation1Input(u8 *a, u8 *b) {
     }
 }
 
+/* State machine for Tomba clinging to orientation-1 area-0 supports. It owns idle/reaction variants, side
+ * release, and actor-relative positioning; support+0x5E can force a reaction. */
 void f_UpdateA00TombaClingOrientation1(u8 *a, u8 *b, s32 f) {
     u8 *p;
     s16 ang;
@@ -843,6 +875,9 @@ static inline void inl_8010C9F8(u8 *a, u8 *b, s32 f) {
         f_DetachTombaFromSupport(a, 0);
     }
 }
+/* Area-0 cling dispatcher selected by the resident player support-state router. Category-4 collision subtypes
+ * 0/1 select the two orientation state machines; category-5 subtype 2 uses the simple actor-relative cling
+ * path. */
 void f_UpdateA00TombaClingAttachment(u8 *a, s32 f) {
     u8 *b = M2C_FIELD(a, u8 **, 0x158);
 
@@ -867,6 +902,9 @@ void f_UpdateA00TombaClingAttachment(u8 *a, s32 f) {
 
 extern u16 g_WaterHeight_u16;
 extern s16 g_GroundHeight_s16;
+/* Classifies A00 Tomba surface contact from the terrain/material nibble at Tomba+0x6A and emits the
+ * corresponding dust, splash, or hard-landing effect at the helper actor position. Returns effect state 0
+ * through 4. */
 s32 f_ClassifyA00TombaSurfaceContactEffect(u8 *a, u8 *b) {
     s16 v[8];
 
@@ -908,6 +946,9 @@ s32 f_ClassifyA00TombaSurfaceContactEffect(u8 *a, u8 *b) {
 
 #define H_f12c(p, o) (*(s16 *)((u8 *)(p) + (o)))
 extern u8 D_80146ED0[];
+/* Area-0 callback for the resident Tomba contact-effect helper. It invokes the A00 material classifier,
+ * selects a lifetime from landing velocity, and suppresses duplicate effects until the surface condition
+ * changes. */
 void f_UpdateA00TombaSurfaceContactEffectActor(u8 *a, u8 *b) {
     u8 k;
     s32 r;
@@ -1007,10 +1048,14 @@ void func_8010C780(u8 *a) {
     }
 }
 
+/* Resident player-state callback for area 0. It delegates the entire state update to
+ * f_UpdateA00TombaSwimming. */
 void f_HandleA00TombaSwimmingState(void) {
     ((void (*)())f_UpdateA00TombaSwimming)();
 }
 
+/* Area-0 airborne-state helper that performs movement setup, updates water-surface motion, then resolves the
+ * common terrain and position bookkeeping. Resident jump/fall handlers call it while crossing the waterline. */
 void f_UpdateA00TombaAirborneWaterMotion(void *a, void *b)
 {
     f_AdvanceTombaAlongMovementVector(a, 1);
@@ -1020,6 +1065,8 @@ void f_UpdateA00TombaAirborneWaterMotion(void *a, void *b)
 
 extern u16 g_JumpButton;
 extern u16 g_GroundPitch;
+/* Maintains Tomba on a rotated area-0 support, including actor contact ownership, transform update, collision
+ * recovery, and detach input reporting. */
 s32 f_UpdateA00TombaRotatedSupportAttachment(u8 *a, u8 *b) {
     b[0x29] = 1;
     M2C_FIELD(b, s16 *, 0x60) = -M2C_FIELD(a, s16 *, 0x152);
@@ -1048,6 +1095,8 @@ s32 f_UpdateA00TombaRotatedSupportAttachment(u8 *a, u8 *b) {
     return 0;
 }
 
+/* Simple actor-relative cling path for area-0 category-5 subtype 2. It installs idle animation 0x29 on entry,
+ * follows the actor, and detaches when support state +0x5E reaches 2. */
 void f_UpdateA00TombaSimpleActorCling(u8 *a, u8 *b, s32 f) {
     s16 ang;
 
@@ -1070,6 +1119,8 @@ void f_UpdateA00TombaSimpleActorCling(u8 *a, u8 *b, s32 f) {
 }
 
 extern u16 g_GroundHeight;
+/* Spawns the area-0 two-part water-entry effect at Tomba's X/Z and the active water surface, then plays
+ * splash sound 7. Resident landing and contact-resolution paths both call it. */
 void f_SpawnA00TombaWaterEntryEffects(u8 *a)
 {
     s16 v[8];
@@ -1093,6 +1144,8 @@ extern u8 g_EventWinsWindmill;
 extern u16 D_1F800210;
 void func_8010DA70(void);
 #define F140(p) (((TombaFacing *)(p))->f140)
+/* Initializes weaponless-interior state, area/camera values, seesaw axis, player facing and transition
+ * direction. Interior 2 uses the Windmill-specific camera/position setup. */
 void f_InitializeA00InteriorState(void)
 {
     u8 *g = g_SceneState_u8Array;
@@ -1147,6 +1200,8 @@ extern u8 g_TombaZone_u8;
 extern u8 g_SceneState_u8Array_5[];
 extern u8 g_Tomba_x[];
 extern V3CC90 D_80146ED8[];
+/* Updates the A00 camera while inside weaponless interiors. Interiors 0/1 use table-defined targets; Windmill
+ * interior 2 selects progress and approximate-location targets and smoothly adjusts orbit speed. */
 void f_UpdateA00InteriorCamera(u8 *a)
 {
     u8 *g = g_SceneState_u8Array_5;
@@ -1212,6 +1267,8 @@ void f_UpdateA00InteriorCamera(u8 *a)
     }
 }
 
+/* Maps Tomba's X coordinate through piecewise Fishermen's Town ranges to camera pitch field +0x26, including
+ * two short linear transition bands. */
 void f_UpdateA00CameraPitchByTombaX(u8 *a) {
     s16 x = g_TombaX;
     s32 d;
@@ -1290,6 +1347,9 @@ static inline void inl_8010DC74(u8 *a, s32 target, s32 step)
         }
     }
 }
+/* Main Fishermen's Town camera state machine. It switches among area-specific tracking, fixed targets,
+ * pitch/yaw limits and cutscene modes for areas 1 through 0x26, delegating to the interior camera while
+ * weaponless interiors are active. */
 void f_UpdateFishermensTownCamera(u8 *a)
 {
     u8 *b = g_Tomba;
@@ -1567,6 +1627,8 @@ void f_UpdateFishermensTownCamera(u8 *a)
 }
 
 extern u8 D_800BF9DD;
+/* Four-stage camera path used while the Net Bridge cutscene advances to stage 0x0F. It installs successive
+ * fixed targets, tracks interpolation, then releases the camera controller. */
 void f_UpdateNetBridgeCutsceneCamera(u8 *a) {
 
     switch (a[4]) {
@@ -1628,6 +1690,8 @@ void func_8010DA70(void) {
     f_TerminateCurrentCooperativeWorker();
 }
 
+/* Clears weaponless-interior and seesaw state on exit, restores the outside camera/player configuration, and
+ * applies the Windmill-specific return position for interior 2. */
 void f_ClearA00InteriorState(void) {
     u8 *t = g_Tomba;
     u8 *g = g_SceneState_u8Array;
@@ -1657,6 +1721,8 @@ void f_ClearA00InteriorState(void) {
 
 extern u8 D_80146EEC[];
 extern u8 g_AreaSection;
+/* Initializes the camera controller's area-group mode from a table, installs the special fixed camera for
+ * group 9, and delegates each active update to f_UpdateFishermensTownCamera. */
 void f_HandleA00CameraController(u8 *a) {
     s16 *v;
 
@@ -1717,6 +1783,8 @@ void func_8010DC74(u8 *a, s32 target, s32 step) {
 extern s8 g_SceneState[];
 extern u8 g_ScriptedInteractionMode;
 extern s32 g_ContactAngle;
+/* Handles Tomba contact with A00 actor type 0x65. Normal contact sets the actor hit flag and global
+ * interaction state; alternate Tomba state repositions against the actor and records a facing contact class. */
 void f_ResolveTombaType65ActorContact(u8 *a, u8 *b) {
     s32 t, u;
 
@@ -1743,6 +1811,8 @@ void f_ResolveTombaType65ActorContact(u8 *a, u8 *b) {
 #define F16(p, o) M2C_FIELD(p, s16 *, o)
 #define FU16(p, o) M2C_FIELD(p, u16 *, o)
 extern u8 g_ActorLoopCount;
+/* Handles an active collider against actor type 0x65. It tests the expanded contact volume, optionally snaps
+ * the collider to the actor according to collider orientation, applies impact, and stops the candidate scan. */
 void f_ResolveActiveColliderType65Contact(u8 *a, u8 *b) {
     u8 *q = a + 0x60;
     u32 k;
@@ -1790,6 +1860,9 @@ extern s32 rsin();
 extern s32 rcos();
 extern s32 SquareRoot0();
 extern s32 ratan2();
+/* Classifies overlap between two vertical cylinders, accounting for the target's rotated center offset. It
+ * stores contact angle and may snap the moving actor to the top surface. Returns -1 for no contact and
+ * contact classes 0..3 otherwise. */
 s32 func_8010DFD8(u8 *a, u8 *b, s32 mode)
 {
     s32 ox = (rcos(H_f12c(b, 0x56)) * H_f12c(b, 0x7C)) >> 12;
@@ -1868,6 +1941,8 @@ static inline s32 TestSpecialCylinderPart(u8 *a, u8 *c)
     g_ContactAngle = ratan2(-dz, dx);
     return 1;
 }
+/* Uses the shared cylinder classifier for a special actor contact, routes accepted classes through the engine
+ * resolver, and falls back to an optional attached-part volume when the main cylinder does not overlap. */
 void f_ResolveTombaSpecialCylinderContact(u8 *a, u8 *b)
 {
     s32 r;
@@ -1903,6 +1978,9 @@ extern u16 D_80146EF8[];
 extern u8 g_StartingBeachWarpCoordinates[];
 extern u8 g_TombaSupportTransitionClass;
 extern s32 D_1F800080_s32;
+/* Handles Fishermen's Town terrain hazards and area-specific world bounds. It interprets collision material
+ * bits, redirects Tomba into damage/fall states, clamps the Fishhook-side water bounds, performs special
+ * contact near actor type 0x1C, and spawns waterline effects. */
 void f_HandleFishermensTownTombaHazardsAndBounds(u8 *a)
 {
     s16 v[8];
@@ -2132,6 +2210,9 @@ static inline void inl_80114D48(u8 *a) {
         break;
     }
 }
+/* Top-level area-0 Tomba boundary handler. Outside interiors it delegates to Fishermen's Town hazards; inside
+ * it enforces the interior floor and Windmill movement bound, and it starts the Windmill interior exit warp
+ * when Tomba crosses the exit region. */
 void f_EnforceA00TombaBoundsAndInteriorExit(u8 *a) {
     if (g_SceneState_u8Array[0xE] != 0) {
         inl_80114D48(a);
@@ -2147,6 +2228,8 @@ void f_EnforceA00TombaBoundsAndInteriorExit(u8 *a) {
 }
 
 extern u8 D_800BF841;
+/* Handles Tomba contact with actor type 0x13. Depending on actor state it pushes Tomba out, applies the
+ * type-specific impact response, or starts Tomba's hit sequence facing the contact. */
 void f_ResolveTombaType13ActorContact(u8 *a, u8 *b)
 {
     s32 r;
@@ -2199,6 +2282,8 @@ void f_ResolveTombaType13ActorContact(u8 *a, u8 *b)
     }
 }
 
+/* Resolves Tomba against a cylinder centered on a rotated part offset. It separates side, underside, and top
+ * contacts, pushes Tomba to the accepted boundary, and returns contact class 1, 2, or 3; 0 means no contact. */
 s32 f_ResolveTombaRotatedPartContact(u8 *a, u8 *b, u8 *c)
 {
     s16 dx, dz, dy, oy, hh;
@@ -2298,6 +2383,8 @@ s32 f_ResolveTombaRotatedPartContact(u8 *a, u8 *b, u8 *c)
     return 3;
 }
 
+/* Centered-part counterpart to the rotated contact solver. It resolves radial, underside, and top overlap and
+ * returns contact class 1, 2, or 3; 0 means no contact. */
 s32 f_ResolveTombaCircularPartContact(u8 *a, u8 *b, u8 *c)
 {
     s16 dx, dz, dy, oy, hh;
@@ -2400,6 +2487,8 @@ s32 f_ResolveTombaCircularPartContact(u8 *a, u8 *b, u8 *c)
         H_f12c(a, 0x4A) = 0; \
     } \
     return 3;
+/* Resolves Tomba against an axis-aligned actor-part box. The final flag selects horizontal-first versus
+ * vertical-first correction; returns side, underside, or top contact classes 1..3. */
 s32 f_ResolveTombaBoxPartContact(u8 *a, u8 *b, u8 *c, s32 flag)
 {
     s16 dx, w, adx, lx, ox;
@@ -2449,6 +2538,8 @@ s32 f_ResolveTombaBoxPartContact(u8 *a, u8 *b, u8 *c, s32 flag)
 extern s32 D_1F800094;
 extern void f_ApplyTombaSupportedContactState();
 #define UH(p, o) (*(u16 *)((u8 *)(p) + (o)))
+/* Projects Tomba onto an oriented wall/platform rectangle, resolves the nearest face, sets ground normal and
+ * movement basis when standing on it, or shifts Tomba laterally/vertically to clear the contacted face. */
 void f_ResolveTombaOrientedWallContact(u8 *a, u8 *b, u8 *c)
 {
     volatile u16 off[2];
@@ -2639,6 +2730,9 @@ void f_ResolveTombaOrientedWallContact(u8 *a, u8 *b, u8 *c)
 
 extern u8 g_Tomba_zone;
 extern u8 D_80146F04[];
+/* Active-collider counterpart to the oriented wall solver. It tests the projected face, derives impact
+ * direction and signed knockback, optionally corrects vertical overlap, then applies the shared impact
+ * response. */
 void f_ResolveActiveColliderOrientedWallContact(u8 *a, u8 *b, u8 *c)
 {
     s16 dx, dy;
@@ -2814,6 +2908,8 @@ void f_ResolveActiveColliderOrientedWallContact(u8 *a, u8 *b, u8 *c)
     g_ActorLoopCount = 0;
 }
 
+/* Tests an active collider against a rotated-offset cylindrical part. On overlap it snaps special collider
+ * orientations or marks the target contact direction, applies impact, and stops the scan. */
 void f_ResolveActiveColliderRotatedPartContact(u8 *a, u8 *b, u8 *c) {
     u8 *q = a + 0x60;
     s32 r;
@@ -2865,6 +2961,8 @@ void f_ResolveActiveColliderRotatedPartContact(u8 *a, u8 *b, u8 *c) {
 }
 
 extern s8 g_ActorLoopCount_u8[];
+/* Tests an active collider against the two primary parts of a compound actor. The accepted part supplies snap
+ * coordinates for special collider orientations before impact is applied. */
 void f_ResolveActiveColliderCompoundPartContact(void *arg0, void *arg1) {
     s32 temp_lo;
     s32 temp_s0_2;
@@ -2905,6 +3003,8 @@ loop_1:
 #define FU16(p, o) M2C_FIELD(p, u16 *, o)
 extern s32 D_1F800088;
 extern u8 *D_1F800084;
+/* Tests Tomba's contact point against an actor part whose center is offset along its rotation. It checks
+ * radial and vertical bounds, stores the contacted part, and sets a 0x6E vertical correction. */
 s32 f_CheckTombaRotatedCircularContact(u8 *a, u8 *b, u8 *c) {
     s16 rad, ox, oz, dx, dz;
     u16 r, ah, ay;
@@ -2931,6 +3031,9 @@ s32 f_CheckTombaRotatedCircularContact(u8 *a, u8 *b, u8 *c) {
 }
 
 extern u8 *D_1F800080_u8Ptr;
+/* Resolves Tomba against a rotated platform/collision part. It projects onto the part axes, distinguishes
+ * side and top/bottom contacts, stores correction vectors and contact state 6 or 8, and stops the current
+ * candidate scan on success. */
 s32 f_ResolveTombaOrientedPlatformContact(u8 *a, u8 *b, u8 *c)
 {
     volatile u16 w[3];
@@ -3148,6 +3251,8 @@ s32 f_ResolveTombaOrientedPlatformContact(u8 *a, u8 *b, u8 *c)
     }
 }
 
+/* Classifies overlap between two actor cylinders from their horizontal radii and vertical extents. Returns -1
+ * for no overlap, 0 for side overlap, 2 for lower vertical overlap, or 3 for upper vertical overlap. */
 s32 f_ClassifyA00ActorCylinderOverlap(u8 *a, u8 *b) {
     s16 dx = FU16(a, 0x2E) - FU16(b, 0x2E);
     s16 dz = FU16(a, 0x36) - FU16(b, 0x36);
@@ -3194,6 +3299,9 @@ s32 f_ClassifyA00ActorCylinderOverlap(u8 *a, u8 *b) {
 }
 
 extern u8 **g_ActorListCPrevious;
+/* Scans the prepared auxiliary actor list for an active type-1 target with subtype 0. A lower vertical
+ * cylinder overlap moves both the launched town child and target into their paired contact states; returns
+ * nonzero when processing is blocked or a contact is accepted. */
 s32 f_ResolveLaunchedTownChildActorContact(u8 *a) {
     s8 r;
     u8 **l;
@@ -3229,6 +3337,9 @@ s32 f_ResolveLaunchedTownChildActorContact(u8 *a) {
     return 0;
 }
 
+/* Resolves a carried chick against its selected terrain/model part. It follows the part's pitch/yaw, clamps
+ * lateral travel, sets the chick's supported Y position, and returns nonzero when the chick lands on the
+ * surface. */
 s32 f_ResolveCarriedChickSurfaceContact(u8 *a, s32 unused)
 {
     u8 *q;
@@ -3302,6 +3413,8 @@ extern u8 **g_ActorListAPrevious;
 extern u8 g_ActorListAPreviousCount;
 extern u8 **g_ActorListBPrevious;
 extern u8 g_ActorListBPreviousCount;
+/* Searches the active collision lists for actor types 6, 0x10, or 0x32 that overlap Tomba, records
+ * type-specific contact state on the actor, and returns the first matching actor. */
 u8 *f_FindTombaSpecialContactActor(void)
 {
     u8 **l = g_ActorListAPrevious;
@@ -3358,6 +3471,8 @@ u8 *f_FindTombaSpecialContactActor(void)
 extern u16 D_1F80018E_u16;
 extern u16 D_1F80018C;
 extern u16 D_1F80008C;
+/* Handles a wide-radius plane-switch actor. It chooses front/back plane transition state from the contact
+ * angle, marks the actor, and pushes Tomba outside the inner radius when necessary. */
 void f_ResolveTombaPlaneSwitchActorContact(u8 *a, u8 *b)
 {
     s32 k;
@@ -3398,6 +3513,8 @@ void f_ResolveTombaPlaneSwitchActorContact(u8 *a, u8 *b)
     U(a, 0x36) = U(b, 0x36) - y;
 }
 
+/* Pair-list wrapper for target type 0. It tests one or two target parts and, for supported moving-actor
+ * variants, starts the moving actor's contact response facing the collision. */
 void f_ResolveActorPairType0Contact(u8 *a, u8 *b)
 {
     s32 k = 3;
@@ -3428,6 +3545,8 @@ void f_ResolveActorPairType0Contact(u8 *a, u8 *b)
 }
 
 typedef struct { u8 pad[0x80]; s16 f80; s16 f82; s16 f84; s16 f86; } SA;
+/* Resolves a moving actor against a type-3 cylindrical part. The flag optionally offsets the moving actor
+ * center by its facing basis; returns side, underside, or top contact class 1..3. */
 s32 f_ResolveActorPairType3Contact(u8 *a, u8 *b, u8 *c, s32 flag)
 {
     s16 ox;
@@ -3539,6 +3658,8 @@ s32 f_ResolveActorPairType3Contact(u8 *a, u8 *b, u8 *c, s32 flag)
     return 3;
 }
 
+/* Tests Tomba against a circular actor part using horizontal radius and vertical range, stores the contacted
+ * part and correction offsets, and terminates the current scan on success. */
 s32 f_CheckTombaCircularPlatformContact(u8 *a, u8 *b, u8 *c)
 {
     s16 dx = *(u16 *)(a + 0x14C) - *(u16 *)(c + 0x2C);
@@ -3582,6 +3703,8 @@ s32 f_CheckTombaCircularPlatformContact(u8 *a, u8 *b, u8 *c)
 
 #define PARTS(a) (((struct { u8 pad[0xC0]; u8 *parts[16]; } *)(a))->parts)
 extern s16 D_1F800196;
+/* Maintains Tomba contact with a previously selected compound actor part. It follows the part's rotated
+ * surface, updates support angle and actor force, and may start the attached interaction sequence. */
 s32 f_ResolveTombaSelectedCompoundContact(u8 *a, u8 *b, u8 *c)
 {
     s32 idx;
@@ -3687,6 +3810,8 @@ static inline void land_inl(u8 *p, s32 y)
     M2C_FIELD(p, s32 *, 0x30) = y << 16;
     f_ApplyTombaSupportedContactState(p);
 }
+/* Primary Tomba-versus-type-0 cylinder solver. It resolves radial, underside, and top overlap, updates
+ * facing/contact state, and arms plane switching when Tomba stands near an alternate part. */
 s32 f_ResolveTombaActorCylinderContact(u8 *a, u8 *b, u8 *c) {
     s16 dx, dz, dy, e, f;
     u16 h, bh, ah;
@@ -3766,6 +3891,8 @@ s32 f_ResolveTombaActorCylinderContact(u8 *a, u8 *b, u8 *c) {
 }
 
 extern s32 g_ContactAngle_s32_2;
+/* Tomba-versus-type-3 cylinder solver with interaction effects. It pushes side contacts, starts
+ * hit/interaction animations when applicable, or establishes standing contact and actor force on top overlap. */
 s32 f_ResolveTombaInteractiveCylinderContact(u8 *a, u8 *b, u8 *c) {
     s16 dx, dz, dy, e, f, v;
     u16 h, bh, ah;
@@ -3914,6 +4041,8 @@ static inline s32 seesaw(u8 *a, u8 *b)
     }
     return 1;
 }
+/* Resolves an active collider against a type-0 actor's primary or alternate part. It includes seesaw-specific
+ * impulse handling, derives type-specific hit codes, applies impact and sound, and stops the scan. */
 void f_ResolveActiveColliderType0Contact(u8 *a, u8 *b)
 {
     u8 *q = a + 0x60;
@@ -4040,6 +4169,9 @@ static inline void inl_80111710(u8 *a)
         }
     }
 }
+/* Resolves one candidate actor against the active A00 collision lists. Type-3 entries use the shared contact
+ * helper, type-0 entries test one or two model parts, and type-8 entries receive the secondary collision
+ * update. */
 void f_ResolveActorAgainstA00CollisionLists(u8 *a) {
     u8 **l = g_ActorListB;
     u8 *p;
@@ -4080,6 +4212,8 @@ void f_ResolveActorAgainstA00CollisionLists(u8 *a) {
 typedef struct { u8 pad[0xC0]; u8 *part[1]; } PairParts;
 extern u8 g_ActorLoopCount2;
 #define PART_992a(x, i) (((PairParts *)(x))->part[i])
+/* Nested actor-pair collision pass over the two prepared A00 actor lists. It dispatches by collision type,
+ * including type-0 parts, type-3 actors, compound type-0x10 actors, and Net Bridge contacts. */
 void f_ResolveA00ActorPairContacts(void) {
     u8 **la = g_ActorListA;
     u8 **lb;
@@ -4163,6 +4297,8 @@ void f_ResolveA00ActorPairContacts(void) {
     }
 }
 
+/* Checks unique pairs in the prepared platform list. Only the supported type-3/type-7 against type-8
+ * combinations reach the shared platform-pair contact resolver. */
 void f_ResolveA00PlatformPairContacts(void)
 {
     u8 **l;
@@ -4245,6 +4381,8 @@ static inline void inl_GoldenCrab(u8 *a, u8 *b)
     *(s16 *)(a + 0x172) = 0x78;
     a[0x2B] = v >> 4;
 }
+/* Scans Tomba against special A00 actor types not handled by the normal contact pass. It includes the Golden
+ * Crab interaction and custom message, plus type-specific handlers for quest, hazard, and compound actors. */
 void f_ResolveTombaQuestAndSpecialContacts(u8 *a)
 {
     u8 **l = g_ActorListA;
@@ -4356,6 +4494,8 @@ static inline void inl_ResolveTombaMultipartActorContact(u8 *a, PartsOwner *b) {
         }
     }
 }
+/* Primary Tomba-to-actor collision dispatcher for the prepared active actor list. It routes actor types
+ * through ordinary, compound, moving-platform, plane-switch, bridge, and special A00 contact helpers. */
 void f_ResolveTombaActorContacts(u8 *a) {
     u8 **p;
     u8 *b;
@@ -4429,6 +4569,8 @@ void f_ResolveTombaActorContacts(u8 *a) {
 }
 
 extern u8 *g_ActiveWorldActors;
+/* Walks the linked list at g_ActiveWorldActors and resolves each enabled active collider against the prepared
+ * static/platform actor list. Successful blocking contacts stop the current candidate scan. */
 void f_ResolveActiveColliderStaticContacts(void) {
     u8 *a;
     u8 *b;
@@ -4486,6 +4628,8 @@ typedef struct { u8 pad[0xC0]; u8 *part[2]; } ColParts;
 static inline u8 *GetTombaActor(void) {
     return g_Tomba;
 }
+/* Walks the linked list at g_ActiveWorldActors and dispatches each enabled active collider against the
+ * prepared dynamic actor list, applying type-specific impact, sound, state, and compound-part handling. */
 void f_ResolveActiveColliderActorContacts(void) {
     u8 *a;
     u8 *b;
@@ -4607,6 +4751,9 @@ static inline void inl_ResolveA00ActiveActorCollisionCandidates(void) {
         }
     }
 }
+/* Top-level shared A00 collision pass. It selects Tomba contact dispatch according to equipped state,
+ * resolves active colliders, processes environment candidates, actor pairs, platform pairs, and final Tomba
+ * support contact. */
 void f_UpdateA00CollisionInteractions(void) {
     u8 *g = g_Tomba;
 
@@ -4720,6 +4867,9 @@ static inline void inl_SecondaryCircularSupportContact(u8 *a, u8 *b)
         g_ActorLoopCount = 0;
     }
 }
+/* Scans the prepared dynamic actor list for a platform or compound part supporting/overlapping Tomba. It
+ * records the actor, contact part, correction offsets and contact-state code, then stops on the first
+ * accepted support. */
 u8 *f_FindTombaSupportActor(u8 *a)
 {
     u8 **l = g_ActorListBPrevious;
@@ -4782,6 +4932,8 @@ void func_801140D0(void *arg0) {
 
 extern u8 g_InteriorTransition;
 extern u8 D_8014A258[];
+/* Tests Tomba against the actor's primary circular support part. On contact it records support class 1, part
+ * index 0, radial offset, and the accepted actor. */
 void f_ResolveTombaPrimaryCircularSupportContact(u8 *a, u8 *b) {
     s16 t;
 
@@ -4797,6 +4949,7 @@ void f_ResolveTombaPrimaryCircularSupportContact(u8 *a, u8 *b) {
 }
 
 extern s16 g_ContactAngle_s16;
+/* Scans active actors for contact with the Rare Fish pickup and records the collision side in pickup+0x2B. */
 void f_ResolveRareFishCollision(u8 *a) {
     u8 *p;
     s32 r;
@@ -4821,6 +4974,8 @@ void f_ResolveRareFishCollision(u8 *a) {
     }
 }
 
+/* Tests the primary and optional secondary circular support parts. It records the selected part index and
+ * marks the actor with contact flag 1 or 0x81. */
 void f_ResolveTombaDualCircularSupportContact(u8 *a, u8 *b) {
     if (f_CheckTombaCircularPlatformContact(a, b, M2C_FIELD(b, u8 **, 0xC8)) != 0) {
         D_1F800080_u8Ptr = b;
@@ -4835,6 +4990,8 @@ void f_ResolveTombaDualCircularSupportContact(u8 *a, u8 *b) {
     }
 }
 
+/* Uses a resident special-contact test, then records support class 1, an actor-variant vertical offset,
+ * radial offset, and the accepted actor. The resident solver's exact shape is unresolved. */
 void f_ResolveTombaSpecialSupportContact(u8 *a, u8 *b) {
     if (f_TestTombaSupportPointAgainstActorBounds(a, b) != 0) {
         if (b[3] == 1) {
@@ -4854,6 +5011,8 @@ typedef struct { u8 pad[0x60]; s32 unk60; s32 unk64; } AreaStateF58;
 extern s8 *g_FileTable[];
 extern u8 D_8014C0BC[];
 extern u8 D_8014DE54[];
+/* Runs the resident basic actor-overlap test for an active collider. A hit records contact class 1, copies
+ * collider facing to the actor, applies the shared impact response, and stops the scan. */
 void f_ResolveActiveColliderBasicActorContact(u8 *a, u8 *b) {
     if (f_TestActorCylinderOverlap(a, b) != 0) {
         b[0x2B] = 1;
@@ -4864,6 +5023,8 @@ void f_ResolveActiveColliderBasicActorContact(u8 *a, u8 *b) {
 }
 
 extern u8 D_800BF9E5_u8;
+/* Handles Tomba contact with the Golden Crab actor. Completed progress bounces the actor; otherwise valid
+ * contact shows message 0x2A and starts Tomba's timed grabbed/damage state. */
 void f_ResolveTombaGoldenCrabContact(u8 *a, u8 *b)
 {
     s32 r = f_ClassifyTombaActorCylinderContact(a, b, 1);
@@ -4903,10 +5064,13 @@ void f_ResolveTombaGoldenCrabContact(u8 *a, u8 *b)
     a[0x2B] = v >> 4;
 }
 
+/* Thin callback adapter that resolves Tomba against the actor's primary rotated cylindrical part. */
 s32 f_ResolveTombaRotatedPartContactAdapter(s32 arg0, s32 arg1) {
     return f_ResolveTombaRotatedPartContact(arg0, arg1, M2C_FIELD(arg1, s32 *, 0xC0));
 }
 
+/* Walks the interior parts of a multipart actor. Ordinary parts use the resident Tomba-part solver; the final
+ * enabled part uses the basic overlap test and records contact side. */
 void f_ResolveTombaMultipartActorContact(u8 *a, PartsOwner *b) {
     s32 i;
 
@@ -4926,10 +5090,13 @@ void f_ResolveTombaMultipartActorContact(u8 *a, PartsOwner *b) {
     }
 }
 
+/* Thin callback adapter that resolves Tomba against the actor's primary centered circular part. */
 s32 f_ResolveTombaCircularPartContactAdapter(s32 arg0, s32 arg1) {
     return f_ResolveTombaCircularPartContact(arg0, arg1, M2C_FIELD(arg1, s32 *, 0xC4));
 }
 
+/* Tests two actor box parts with opposite correction preference. An underside-class contact marks the actor
+ * as contacted. */
 void f_ResolveTombaDualBoxPartContact(u8 *a, u8 *b) {
 
     b[0x29] = 0;
@@ -4949,6 +5116,8 @@ void f_ResolveTombaDualBoxPartContact(u8 *a, u8 *b) {
     }
 }
 
+/* Tests an active collider against each enabled part of a multipart actor. The first hit applies impact,
+ * plays sound 0x8D, and stops the current candidate scan. */
 void f_ResolveActiveColliderMultipartActorContact(u8 *a, u8 *b) {
     s32 i;
 
@@ -4966,6 +5135,8 @@ void f_ResolveActiveColliderMultipartActorContact(u8 *a, u8 *b) {
 }
 
 extern s8 g_ActorLoopCount_u8[];
+/* Runs the resident basic overlap test, applies the shared impact response with no explicit part, and stops
+ * the candidate scan. */
 void f_ResolveActiveColliderBasicContact(s32 arg0, M2C_UNK arg1) {
     if (f_TestActorCylinderOverlap() != 0) {
         f_ApplyActiveColliderImpactResponse(arg0, arg1, 0, 0);
@@ -4973,6 +5144,8 @@ void f_ResolveActiveColliderBasicContact(s32 arg0, M2C_UNK arg1) {
     }
 }
 
+/* Tests the actor's secondary support part and accepts only contact from its negative horizontal side. It
+ * records support class 2 and the corresponding negative radial offset. */
 void f_ResolveTombaSecondaryPartSideContact(u8 *a, u8 *b) {
     u16 t, u;
 
@@ -4990,6 +5163,8 @@ void f_ResolveTombaSecondaryPartSideContact(u8 *a, u8 *b) {
 }
 
 extern void *D_1F800080;
+/* Tests the actor's primary rotated circular part and records support class 3 and the accepted actor on
+ * contact. */
 void f_ResolveTombaRotatedCircularSupportContact(u8 *a, u8 *b)
 {
     if (f_CheckTombaRotatedCircularContact(a, b, *(void **)(b + 0xC0)) != 0) {
@@ -4999,6 +5174,8 @@ void f_ResolveTombaRotatedCircularSupportContact(u8 *a, u8 *b)
     }
 }
 
+/* Scans the enabled interior parts of a multipart actor for Tomba support. It records support class 5 and
+ * part index 1, returning one on the first accepted part. */
 s32 f_ResolveTombaMultipartSupportContact(u8 *a, u8 *b) {
     s32 i;
 
@@ -5019,6 +5196,8 @@ s32 f_ResolveTombaMultipartSupportContact(u8 *a, u8 *b) {
 
 extern void *D_1F800080;
 extern u8 g_ActorLoopCount;
+/* Tests Tomba against the actor's secondary circular support part. A hit marks the actor and records support
+ * class 3. */
 void f_ResolveTombaSecondaryCircularSupportContact(u8 *a, u8 *b)
 {
     if (f_TestTombaSupportPointAgainstPartBounds(a, b, *(void **)(b + 0xC4)) != 0) {
@@ -5029,6 +5208,8 @@ void f_ResolveTombaSecondaryCircularSupportContact(u8 *a, u8 *b)
     }
 }
 
+/* Walks a multipart target for actor-pair collision. Ordinary parts use the resident pair solver; the final
+ * enabled part uses the type-3 solver and records target contact side. */
 void f_ResolveActorPairMultipartContact(u8 *a, PartsOwner *b) {
     s32 i;
 
@@ -5048,6 +5229,8 @@ void f_ResolveActorPairMultipartContact(u8 *a, PartsOwner *b) {
     }
 }
 
+/* Tests a moving actor against the target's primary and optional secondary parts. A top-contact class copies
+ * the target's surface state to the moving actor and stops the scan. */
 void f_ResolveActorPairDualPartTopContact(u8 *a, u8 *b) {
     s32 r = f_ResolveActorPartCylinderContactClass(a, b, M2C_FIELD(b, u8 **, 0xC8), 0);
 
@@ -5066,12 +5249,15 @@ void f_ResolveActorPairDualPartTopContact(u8 *a, u8 *b) {
 
 extern u8 *D_8014C804_u8Ptr;
 extern u16 D_8014C800;
+/* Thin actor-pair callback that tests the target's primary part and stops the candidate scan on contact. */
 void f_ResolveActorPairPrimaryPartContact(u8 *a, u8 *b) {
     if (f_PushActorOutsidePartCylinder(a, b, M2C_FIELD(b, u8 **, 0xC0)) != 0) {
         g_ActorLoopCount = 0;
     }
 }
 
+/* Uses the type-3 cylindrical pair solver. Supported moving actors enter their contact-reaction lifecycle
+ * facing the target, then the candidate scan stops. */
 void f_ResolveActorPairInteractiveCylinderContact(u8 *a, u8 *b) {
     s32 k = 3;
 
@@ -5118,6 +5304,8 @@ void func_80114CD0(u8 *a) {
     }
 }
 
+/* Clamps Tomba's vertical position to the active A00 floor limit when not exempted by movement flags.
+ * Interior 2 additionally enforces the windmill-axis lower bound before ground resolution. */
 void f_ClampA00TombaToInteriorFloor(u8 *a) {
     u8 *g = g_SceneState_u8Array;
     u16 lim = M2C_FIELD(g, u16 *, 0xA);
@@ -5140,6 +5328,8 @@ void f_ClampA00TombaToInteriorFloor(u8 *a) {
     }
 }
 
+/* Runs the resident basic actor-overlap test, records target contact class 2 or 4 from the current contact
+ * angle, applies impact, and returns one on contact. */
 s32 f_ResolveActorPairDirectionalContact(u8 *a, u8 *b) {
     if (f_TestActorCylinderOverlap(a, b) != 0) {
         if (f_TestWrappedAngleSide(0, g_ContactAngle_s16, 0) != 0) {
@@ -5153,6 +5343,8 @@ s32 f_ResolveActorPairDirectionalContact(u8 *a, u8 *b) {
     return 0;
 }
 
+/* Starts actor lifecycle state 2 after basic contact with Tomba, unless Tomba is already in matching
+ * support-class-5 contact with the same actor variant. */
 void f_StartActorContactReactionAgainstTomba(u8 *a, u8 *b) {
     if (a[0x164] != 5 || a[0x147] != b[0x47]) {
         if (f_TestActorCylinderOverlap(a, b) != 0) {
@@ -5164,6 +5356,8 @@ void f_StartActorContactReactionAgainstTomba(u8 *a, u8 *b) {
     }
 }
 
+/* Tests a moving actor against two consecutive target part pointers with the resident actor-pair solver and
+ * stops on the first hit. */
 void f_ResolveActorPairDualPartContact(u8 *a, u8 *b) {
     s32 i;
 
@@ -5176,6 +5370,8 @@ void f_ResolveActorPairDualPartContact(u8 *a, u8 *b) {
 }
 
 extern s8 g_ActorLoopCount_u8[];
+/* Runs the resident basic overlap test and starts the target actor's lifecycle state 2 on contact, then stops
+ * the candidate scan. */
 void f_StartTargetActorOnBasicContact(s32 arg0, void *arg1) {
     if (f_TestActorCylinderOverlap() != 0) {
         M2C_FIELD(arg1, s8 *, 0) = 2;
@@ -5185,6 +5381,8 @@ void f_StartTargetActorOnBasicContact(s32 arg0, void *arg1) {
     }
 }
 
+/* Resolves Tomba against the primary and optional secondary cylinder of a plane-switch actor. It records
+ * front/back contact flags and arms plane-switch state 0x10 or 0x20. */
 void f_ResolveTombaPlaneSwitcherCylinderContact(u8 *a, u8 *b) {
     b[0x29] = 0;
     if (a[0x16B] != 0) {
@@ -5211,14 +5409,19 @@ void f_ResolveTombaPlaneSwitcherCylinderContact(u8 *a, u8 *b) {
     }
 }
 
+/* Thin callback adapter that passes the actor's primary part to a resident Tomba-contact solver whose exact
+ * shape remains unnamed. */
 s32 f_ResolveTombaPrimaryPartContactAdapter(s32 arg0, s32 arg1) {
     return f_ResolveActorAgainstPartCylinderContact(arg0, arg1, M2C_FIELD(arg1, s32 *, 0xC0));
 }
 
+/* Thin callback adapter for the actor's primary interactive cylinder. */
 s32 f_ResolveTombaInteractiveCylinderContactAdapter(s32 arg0, s32 arg1) {
     return f_ResolveTombaInteractiveCylinderContact(arg0, arg1, M2C_FIELD(arg1, s32 *, 0xC0));
 }
 
+/* Tests broad radial and projected vertical proximity to a reference part. An accepted idle target receives
+ * contact state 4 and a signed turn impulse; returns one when within the broad volume. */
 s32 f_ApplyA00ActorPairProximityTurn(u8 *a, u8 *b, u8 *c)
 {
     s16 dx, dz;
@@ -5250,6 +5453,8 @@ s32 f_ApplyA00ActorPairProximityTurn(u8 *a, u8 *b, u8 *c)
     return 1;
 }
 
+/* Tests the target's primary part with the resident impact solver. On contact it applies impact, records
+ * target facing and front/back contact class, and stops the candidate scan. */
 void f_ResolveActorPairImpactContact(u8 *a, u8 *b)
 {
     s32 v;
@@ -5266,6 +5471,8 @@ void f_ResolveActorPairImpactContact(u8 *a, u8 *b)
     }
 }
 
+/* Walks the prepared active-actor candidate array and forwards eligible type 0, selected type 1, type 4, and
+ * type 7 actors to the shared A00 collision-list resolver. */
 void f_ResolveA00ActiveActorCollisionCandidates(void) {
     u8 **list = g_ActorListC;
     u8 *a;
@@ -5361,6 +5568,8 @@ typedef struct {
     u16 clut;
 } T2Sprt16;
 extern T2Sprt16 *g_UiPrimitiveCursor_T2Sprt16Ptr;
+/* Draws a screen-filling 16x16 tile layer with wrapping horizontal and vertical scroll. Each map entry
+ * supplies texture-page, CLUT, and UV fields for a submitted sprite primitive. */
 void f_DrawA00WrappedTilemapLayer(u8 *a)
 {
     s32 w2 = a[0x10] * 2;
@@ -5440,6 +5649,8 @@ typedef struct { s16 k, kind, arg; u16 x, y, z; } SpawnRow58e0;
 extern SpawnRow58e0 D_80146F0C[];
 extern u8 D_800BF9E0;
 u8 *f_SpawnTransientEffect();
+/* Scene callback that advances a Kainen-house placement table until progress 0x1C, then periodically emits
+ * randomized particles while the damaged-house state remains active. */
 void f_UpdateKainenHouseSceneSpawner(u8 *a)
 {
     s32 vec[4];
@@ -5526,6 +5737,8 @@ typedef struct {
 extern ClutCycle D_80147D84[];
 extern s8 D_8014C4F0[];
 extern u8 g_TimeStopped;
+/* Initializes or advances twelve Fishermen's Town animated-texture streams. Each stream decodes a compact
+ * frame/delay sequence and uploads the selected 0x20-byte frame through the shared texture update helper. */
 void f_UpdateFishermensTownAnimatedTextures(s32 arg0) {
     ClutRect r;
     s32 i;
@@ -5569,6 +5782,9 @@ static inline u8 *GB00(void)
 {
     return g_SceneState_u8Array_6;
 }
+/* Walks the selected Fishermen's Town 16-byte placement table, applies scene/progression gates, allocates
+ * enabled actors, copies subtype and position fields, and installs record +0x0C as actor lifecycle callback
+ * +0x1C. Optionally stores spawned actor pointers on the scene controller. */
 void f_SpawnFishermensTownActorsFromPlacementTable(u8 *a, s32 mode)
 {
     u8 *e;
@@ -5726,6 +5942,9 @@ extern u8 D_1F800230;
 extern u8 g_DemoInputPlaybackActive;
 extern u8 D_800BF830;
 extern u8 g_InteriorTransitionGate;
+/* Updates Fishermen's Town progression triggers. It starts the Gold Fishhook recovery when the barrel state
+ * and interaction conditions match, starts the waterfall transition, starts the burning-house event, and
+ * clamps two interior boundaries.\n\nEvent ownership atlas: starts 0x02 Go to the Burning House!. */
 void f_UpdateFishermensTownProgressTriggers(u8 *a) {
     u8 *t = g_Tomba;
     u8 *s = g_SceneState_u8Array;
@@ -5802,6 +6021,8 @@ extern s32 D_801480F0;
 extern u16 g_TombaX_u16;
 extern u16 g_TombaY_u16;
 extern u16 g_TombaZ_u16_2;
+/* Maintains five distance-attenuated, direction-panned ambient sound sources plus the town water ambience.
+ * Lost-and-Found, Kainen-house, interior, area, and pause state gate individual sources. */
 void f_UpdateFishermensTownAmbientAudio(u8 *a)
 {
     s16 i;
@@ -5948,6 +6169,9 @@ void f_UpdateFishermensTownAmbientAudio(u8 *a)
     }
 }
 
+/* Top-level A00 scene callback. It spawns placement-table actors, updates town progress triggers and animated
+ * textures, handles interior-specific placement, and initializes the spatial grid lookup used by town
+ * effects. */
 void f_UpdateFishermensTownSceneController(u8 *a) {
     u8 *g;
 
@@ -5982,6 +6206,8 @@ void f_UpdateFishermensTownSceneController(u8 *a) {
 }
 
 #define P(p, o) (*(u8 **)((u8 *)(p) + (o)))
+/* Runs the primary Golden Crab reward presentation: it follows the linked source, enables the item-use
+ * cutscene, flies to the fixed reward position, then transitions into the settled display. */
 void f_UpdateCrabBasketRewardFlight(u8 *a)
 {
     u8 *b = P(a, 0x10);
@@ -6080,6 +6306,8 @@ void f_UpdateCrabBasketRewardFlight(u8 *a)
 }
 
 #define HU(p, o) (*(u16 *)((u8 *)(p) + (o)))
+/* Runs the alternate Crab Basket reward presentation from its fixed spawn point, applying downward motion
+ * until it reaches the configured vertical boundary. */
 void f_UpdateCrabBasketRewardDrop(u8 *a) {
     switch (a[6]) {
     case 0:
@@ -6126,6 +6354,8 @@ void f_UpdateCrabBasketRewardDrop(u8 *a) {
 
 typedef struct { s16 x, y, z; } SVec3T;
 extern SVec3T g_ScratchVectorA_SVec3T;
+/* Dispatches Crab Basket reward subtypes 0/1 to their flight/drop presentations; subtype 2 displays the
+ * reward model until Golden Crab progress reaches stage 10. */
 void f_UpdateCrabBasketRewardActor(u8 *a) {
     s32 n;
     u8 *g;
@@ -6163,6 +6393,8 @@ void f_UpdateCrabBasketRewardActor(u8 *a) {
 }
 
 #define PT_cd5f(p, o) (*(u8 **)((u8 *)(p) + (o)))
+/* Kainen's House quest-item actor. Synchronizes with rescue progress, handles the internal bucket transition,
+ * and ultimately grants item 0x61. */
 void f_HandleKainenHouseQuestItemActor(u8 *a)
 {
     u8 *g = g_Tomba;
@@ -6266,6 +6498,9 @@ static inline void inl_80117460(u8 *a) {
         }
     }
 }
+/* Shared quest-item callback. Variant 0 delegates to the Kainen's House quest-item path; variant 1 runs the
+ * Golden Crab reward and grants Crab Basket item 0x29 after event 6 completes.\n\nEvent ownership atlas:
+ * starts 0x07 Collect the Golden Crabs!; completes 0x06 The Crab Basket!. */
 void f_HandleKainenOrCrabBasketQuestItemActor(u8 *a) {
     switch (a[4]) {
     case 0:
@@ -6320,6 +6555,8 @@ void f_HandleTownQuestRewardVisualActor();
 void f_HandleKainenOrCrabBasketQuestItemActor();
 void f_HandleFeedChicksSceneActor();
 void f_HandleTownCreatureActor();
+/* Spawns quest-item callback variant 1 and stores the requested Crab Basket presentation subtype in field
+ * +0x5E. */
 u8 *f_SpawnCrabBasketRewardActor(s32 a, s32 b) {
     u8 *p = f_AllocateActor(a, 129, 5, 1);
 
@@ -6332,6 +6569,8 @@ u8 *f_SpawnCrabBasketRewardActor(s32 a, s32 b) {
     return p;
 }
 
+/* Initializes the Crab Basket reward actor's collision dimensions, rotation, and contact fields. Golden Crab
+ * progress stage 4 selects the alternate presentation behavior. */
 void f_InitializeCrabBasketRewardActor(u8 *a) {
     if (f_InitializeSinglePartActorModel(a, 1, 2) == 0) {
         M2C_FIELD(a, s16 *, 0x80) = 0x28;
@@ -6348,6 +6587,8 @@ void f_InitializeCrabBasketRewardActor(u8 *a) {
     }
 }
 
+/* Selects the Crab Basket presentation profile from the current scene state, installs the engine
+ * reward-motion callback, and retires the actor when Golden Crab progress reaches stage 7. */
 void f_StartCrabBasketRewardPresentation(u8 *a) {
     s32 n;
     u8 *g;
@@ -6374,6 +6615,9 @@ void f_StartCrabBasketRewardPresentation(u8 *a) {
     f_QueueClass5ActorForRender(a);
 }
 
+/* Completes Golden Crab event 6, starts event 7, grants Crab Basket item 0x29 with its native message,
+ * despawns the held reward, and advances Golden Crab progress to stage 6.\n\nEvent ownership atlas: starts
+ * 0x07 Collect the Golden Crabs!; completes 0x06 The Crab Basket!. */
 void f_CompleteCrabBasketRewardEvent(void *arg0) {
     if ((M2C_FIELD(arg0, u8 *, 5) == 0) && (f_UpdateEvent(6) >= 0)) {
         f_StartEvent(7);
@@ -6387,6 +6631,7 @@ void f_CompleteCrabBasketRewardEvent(void *arg0) {
     }
 }
 
+/* Delegates behavior-zero updates of the shared quest-item actor to the Kainen-house quest-item handler. */
 void f_UpdateKainenQuestItemBehaviorAdapter(void *arg0) {
     if (M2C_FIELD(arg0, u8 *, 0x5E) == 0) {
         ((void (*)())f_HandleKainenHouseQuestItemActor)();
@@ -6530,6 +6775,8 @@ static inline void inl_801181E0(u8 *a, u8 *b) {
         M2C_FIELD(b, s16 *, 0x14) = -0xC00;
     }
 }
+/* Shared pickup actor. Variant 0 grants Rare Fish (0x3A); variant 1 runs the Blue Bucket interaction and
+ * grants internal item 0x28 with custom message 0x2D. */
 void f_HandleRareFishOrBlueBucketPickup(u8 *a)
 {
     u8 st = a[4];
@@ -6642,6 +6889,8 @@ F16(s, 0x16) = (r & 3) * 0x1E + (s16)((rand() >> 11) + 0x1E);
 }
 
 void f_HandleRareFishOrBlueBucketPickup();
+/* Spawns variant 0 of f_HandleRareFishOrBlueBucketPickup when Rare Fish is not owned and its delivery
+ * progress does not suppress it. */
 u8 *f_SpawnRareFishPickup(u8 *a) {
     GameState *g = &g_GameState;
     u8 *p;
@@ -6662,6 +6911,8 @@ u8 *f_SpawnRareFishPickup(u8 *a) {
     return NULL;
 }
 
+/* Standalone Rare Fish pickup initializer. Its body matches the variant-0 initialization path but no direct
+ * reference is currently defined. */
 void f_InitializeRareFishPickup(u8 *a) {
     u8 *p;
 
@@ -6689,12 +6940,16 @@ void f_InitializeRareFishPickup(u8 *a) {
     f_SetPickupWhiteTintEnabled(a, 0);
 }
 
+/* Native Rare Fish completion helper. It grants item 0x3A with the standard acquired message, despawns the
+ * held pickup, and retires the actor. */
 void f_GrantRareFishPickup(void *arg0) {
     f_AddItemWithMessage(0x3A, 1);
     f_DespawnGrabbedItem(arg0);
     M2C_FIELD(arg0, s8 *, 4) = 3;
 }
 
+/* Updates the Rare Fish presentation pose from Tomba or its linked suspension point, then refreshes the
+ * pickup transform and model. */
 void f_UpdateRareFishPickupAttachment(u8 *a) {
     s16 *q = M2C_FIELD(a, s16 **, 0x10);
     s16 x, y, z;
@@ -6718,6 +6973,7 @@ void f_UpdateRareFishPickupAttachment(u8 *a) {
 
 extern u8 D_800BF9DC;
 void f_HandleRareFishOrBlueBucketPickup();
+/* Spawns variant 1 of f_HandleRareFishOrBlueBucketPickup while the Starting Beach bucket flag is clear. */
 u8 *f_SpawnBlueBucketPickup(u8 *a) {
     u8 *p;
 
@@ -6734,6 +6990,8 @@ u8 *f_SpawnBlueBucketPickup(u8 *a) {
     return NULL;
 }
 
+/* Standalone Blue Bucket reward/cutscene state machine. It grants internal item 0x28, queues custom message
+ * 0x2D, and sets the bucket flag. */
 void f_AdvanceBlueBucketReward(u8 *a) {
     s32 r;
 
@@ -6829,6 +7087,8 @@ static inline void inl_801188A0(u8 *a) {
     g_GameState.pad1[0x179] &= ~(1 << (M2C_FIELD(a, s16 *, 0x60) + 4));
     f_UpdateEvent(0x4E);
 }
+/* Shared Starting Beach quest-pickup actor. Variant 0 grants Star-shaped Cog, 1 Gold Fishhook, 2 Dried Fish,
+ * and 3 Spoon.\n\nEvent ownership atlas: starts 0x05 Wind it Up!; completes 0x4E Let's Make Dried Fish. */
 void f_HandleBeachQuestPickup(u8 *a)
 {
     u8 *p;
@@ -7038,6 +7298,7 @@ void f_HandleBeachQuestPickup(u8 *a)
     }
 }
 
+/* Spawns variant 2 of f_HandleBeachQuestPickup for one drying-rack slot and stores that slot at pickup+0x60. */
 u8 *f_SpawnDriedFishPickup(s32 a, s32 b) {
     u8 *p = f_AllocateActor(a, 0, 5, 3);
 
@@ -7050,6 +7311,8 @@ u8 *f_SpawnDriedFishPickup(s32 a, s32 b) {
     return p;
 }
 
+/* Standalone Dried Fish reward path. Grants item 0x78, clears the rack slot's present/ready bits, and updates
+ * event 0x4E.\n\nEvent ownership atlas: completes 0x4E Let's Make Dried Fish. */
 void f_GrantDriedFishPickup(u8 *a) {
     a[4] = 3;
     f_AddItemWithMessage(0x78, 1);
@@ -7059,6 +7322,7 @@ void f_GrantDriedFishPickup(u8 *a) {
     f_UpdateEvent(0x4E);
 }
 
+/* Spawns variant 1 of f_HandleBeachQuestPickup and stores its presentation mode at pickup+0x5E. */
 u8 *f_SpawnGoldFishhookPickup(s32 a, s32 b) {
     u8 *p = f_AllocateActor(a, 0, 5, 3);
 
@@ -7071,6 +7335,7 @@ u8 *f_SpawnGoldFishhookPickup(s32 a, s32 b) {
     return p;
 }
 
+/* Spawns variant 0 of f_HandleBeachQuestPickup for the Star-shaped Cog reward. */
 u8 *f_SpawnStarShapedCogPickup(s32 a) {
     u8 *p = f_AllocateActor(a, 0, 5, 3);
 
@@ -7082,6 +7347,7 @@ u8 *f_SpawnStarShapedCogPickup(s32 a) {
     return p;
 }
 
+/* Updates arc motion, spin, gravity, and collision for a thrown Starting Beach pickup actor. */
 void f_UpdateThrownBeachPickup(u8 *a)
 {
     switch (a[6]) {
@@ -7117,6 +7383,8 @@ void f_UpdateThrownBeachPickup(u8 *a)
     }
 }
 
+/* A00 implementation of resident pickup-dispatch case 6. It follows one of two linked parent parts, performs
+ * a vertical bounce, enters the shared thrown-pickup motion, and retires on contact class 2. */
 void f_UpdateA00PickupHandlerCase6(u8 *a)
 {
     u8 *m;
@@ -7228,6 +7496,8 @@ static inline void inl_80119254(u8 *a) {
     case 2: break;
     }
 }
+/* A00 implementation of resident pickup-dispatch case 7. It waits for a linked parent gate, selects a parent
+ * part, rises with gravity and collision checks, then displays the pickup. */
 void f_UpdateA00PickupHandlerCase7(u8 *a) {
     u8 *p;
 
@@ -7255,6 +7525,8 @@ void f_UpdateA00PickupHandlerCase7(u8 *a) {
     }
 }
 
+/* A00 implementation of resident pickup-dispatch case 9. It launches the pickup from its parent along parent
+ * yaw, integrates three-axis ballistic motion, resolves landing, and updates visibility. */
 void f_UpdateA00PickupHandlerCase9(u8 *a)
 {
     u8 *o = *(u8 **)(a + 0x10);
@@ -7336,6 +7608,8 @@ void func_80119160(void *arg0, s32 arg1, void *arg2) {
     }
 }
 
+/* Initializes and advances the vertical rise used by A00 pickup handler case 7, including model selection,
+ * acceleration, and collision-height termination. */
 void f_UpdateA00PickupVerticalRiseMotion(u8 *a) {
     u8 *p = FP(a, 0x10);
     u16 t;
@@ -7363,6 +7637,8 @@ void f_UpdateA00PickupVerticalRiseMotion(u8 *a) {
     }
 }
 
+/* A00 implementation of resident pickup-dispatch case 8. It initializes model-anchor offsets, follows a
+ * visible linked actor part, and mirrors the parent's active collision state. */
 void f_UpdateA00PickupHandlerCase8(u8 *a) {
     u8 *p = FP(a, 0x10);
     s32 t;
@@ -7396,6 +7672,8 @@ void f_UpdateA00PickupHandlerCase8(u8 *a) {
     }
 }
 
+/* A00 implementation of resident pickup-dispatch case 10. It follows the linked parent's position with a
+ * fixed vertical offset, rotates the pickup, and updates its active model state. */
 void f_UpdateA00PickupHandlerCase10(u8 *a) {
     u8 *q = M2C_FIELD(a, u8 **, 0x10);
 
@@ -7420,6 +7698,8 @@ void f_UpdateA00PickupHandlerCase10(u8 *a) {
 
 #define P(p, o) (*(u8 **)((u8 *)(p) + (o)))
 u8 *f_SpawnRedKeyRewardVisualActor(s32 a);
+/* Timed four-stage reward-prop handoff. It spawns town reward visual variant 2, swaps presentation state
+ * before and after display, retires the prop, and returns one after the final delay. */
 s32 f_RunA00RewardPropHandoffSequence(u8 *a)
 {
     u8 *g = g_Tomba;
@@ -7485,6 +7765,8 @@ static inline s32 gc_submit(u8 *a) {
     } while (i < 3);
     return 0;
 }
+/* Submits one pending Golden Crab at a time. Pending bits at win_actor+0x5F become delivered bits 4..6 in
+ * g_GoldenCrabsProgress; each submission removes item 0x2A. */
 s32 f_SubmitPendingGoldenCrabs(u8 *a) {
     u8 *t = g_Tomba;
     s16 r;
@@ -7546,6 +7828,8 @@ static inline s32 inl_8011AC5C(u8 *a) {
     }
     return a[0x5F];
 }
+/* Starts Win's interaction and derives the three pending-crab bits from collected bits 0..2 and delivered
+ * bits 4..6. */
 void f_BeginWinInteraction(u8 *a) {
     switch (a[6]) {
     case 0:
@@ -7594,6 +7878,8 @@ void f_BeginWinInteraction(u8 *a) {
 extern u8 g_ConversationProgress;
 extern u8 D_800BF9E3;
 extern u8 D_80148698[];
+/* Conversation branch that waits for dialogue, submits pending Golden Crabs, and selects the complete or
+ * incomplete response. */
 void f_HandleGoldenCrabDialogueFirstVisit(u8 *a) {
     switch (a[6]) {
     case 0:
@@ -7638,6 +7924,8 @@ void f_HandleGoldenCrabDialogueFirstVisit(u8 *a) {
 }
 
 extern u8 D_801486A0[];
+/* Alternate Win conversation branch for later visits. It submits pending Golden Crabs before choosing the
+ * completion response. */
 void f_HandleGoldenCrabDialogueRepeatVisit(u8 *a) {
     s32 n;
 
@@ -7684,6 +7972,8 @@ void f_HandleGoldenCrabDialogueRepeatVisit(u8 *a) {
 extern u8 D_8014886C[];
 typedef struct { u8 pad[0x12]; s16 a; s16 b; s16 c; } StgT;
 extern StgT D_8014886C_StgT;
+/* Stages an actor for the Windmill cutscene: changes animation, turns toward the fixed Windmill position, and
+ * advances actor state. */
 void f_StageWindmillCutsceneActor(u8 *a) {
 
     switch (a[7]) {
@@ -7733,6 +8023,8 @@ void f_StageWindmillCutsceneActor(u8 *a) {
 extern u8 *g_CurrentScriptActor_s8Array;
 #define SP214 g_CurrentScriptActor_s8Array
 extern u8 D_800BF9DE;
+/* Applies one-time actor, Tomba, camera, and animation changes when g_WindmillCutscene changes. Returns
+ * nonzero at wait boundaries. */
 s32 f_ApplyWindmillCutsceneTransition(u8 *a) {
     u8 *t = g_Tomba;
     u8 st = D_800BF9DE;
@@ -7826,6 +8118,8 @@ extern u8 D_801487A0[];
 s32 f_InitializeKainenNpcActor(u8 *a);
 void f_AdvanceWindmillCollapseEffectPoint(s16 *p, s32 flag, s32 sh);
 s16 f_GetWindmillControllerBearing(u8 *a);
+/* Top-level Win's Windmill completion cutscene. Coordinates dialogue, actors, camera state, event 8, and
+ * stages 2 through 0x17.\n\nEvent ownership atlas: completes 0x08 Win's Windmill!. */
 void f_RunWinsWindmillCutscene(u8 *a)
 {
     u8 *g = g_Tomba;
@@ -7999,6 +8293,8 @@ void f_RunWinsWindmillCutscene(u8 *a)
 }
 
 #define FH(o) M2C_FIELD(a, s16 *, o)
+/* Dispatches Win's normal conversation, Golden Crab submission branches, idle reset, and the Windmill
+ * completion cutscene. */
 void f_HandleWinConversationState(u8 *a) {
     f_RunActorScriptInterpreter();
     f_AdvanceActorAnimationAndStoreCompletion(a);
@@ -8084,6 +8380,9 @@ void f_HandleWinConversationState(u8 *a) {
 
 extern u8 g_EventStaticExplosion;
 extern u8 D_80148884[];
+/* Handles the secondary NPC interaction in Windmill interior 2. At approximate location 0x2A it selects
+ * dialogue resource 0x25/0x26 from Static Explosion event state, presents it, and returns the NPC to idle
+ * after closure. */
 void f_HandleWindmillInteriorNpcInteraction(u8 *a)
 {
     u8 *g;
@@ -8125,6 +8424,8 @@ void f_HandleWindmillInteriorNpcInteraction(u8 *a)
 extern s32 g_FileTable_s32Array[];
 extern u8 D_801485F8[];
 extern u8 D_8014C9C0[];
+/* Shared NPC actor callback. Variant 0 dispatches Win's Windmill interaction; variant 1 dispatches a nearby
+ * interior dialogue path. */
 void f_HandleWindmillNpcActor(u8 *a)
 {
     s32 *t;
@@ -8185,6 +8486,8 @@ void f_HandleWindmillNpcActor(u8 *a)
     }
 }
 
+/* Computes the bearing from the staged Windmill cutscene actor at g_CurrentScriptActor to the target, then
+ * turns the staged actor toward it at step 0x100. Returns the engine turn-completion result. */
 s32 f_TurnWindmillCutsceneActorTowardTarget(u8 *a) {
     u8 *t = g_CurrentScriptActor_s8Array;
 
@@ -8248,6 +8551,8 @@ s32 func_8011AC5C(u8 *a) {
     return a[0x5F];
 }
 
+/* Finds the first pending Golden Crab bit, spawns its delivered variant, sets the corresponding
+ * delivered-progress bit, removes one item 0x2A with message, and returns one. */
 s32 f_SubmitOnePendingGoldenCrab(u8 *a) {
     s32 i;
     s32 k;
@@ -8283,6 +8588,7 @@ typedef struct {
 } DebrisFall;
 extern DebrisStart D_801488C4[];
 extern DebrisFall D_801488D4[];
+/* Updates Windmill debris variants 10..13 through their shake, spin, fall, impact, and post-collapse states. */
 void f_UpdateWindmillExplosionDebris(u8 *a) {
     switch (a[6]) {
     case 0:
@@ -8427,6 +8733,8 @@ void f_UpdateWindmillExplosionDebris(u8 *a) {
     }
 }
 
+/* Updates Windmill scene variants 3 and 7..9 before and during the collapse, including randomized falling and
+ * landing motion. */
 void f_UpdateWindmillFallingActor(u8 *a) {
     u32 st = D_800BF9DE;
     s32 t;
@@ -8571,6 +8879,8 @@ static inline void GcSetPos(u8 *a, s32 x, s32 y, s32 z)
     WUH(a, 0x32) = y;
     WUH(a, 0x36) = z;
 }
+/* Animates Golden Crab submission variants 4..6 from Tomba to Win, then converts them to their
+ * post-submission actor variants. */
 void f_UpdateGoldenCrabSubmissionActor(u8 *a)
 {
     u8 *g;
@@ -8677,6 +8987,9 @@ void f_UpdateGoldenCrabSubmissionActor(u8 *a)
 
 #define KSH(p, o) (*(s16 *)((u8 *)(p) + (o)))
 #define KSW(p, o) (*(s32 *)((u8 *)(p) + (o)))
+/* Runs the Golden Crab's short idle-hop behavior. It waits for an animation boundary, launches with
+ * randomized vertical speed, lands through the common terrain probe, plays impact sound 3, and returns to the
+ * normal actor phase. */
 void f_UpdateGoldenCrabHopBehavior(u8 *a) {
     s32 r;
     s32 c;
@@ -8721,6 +9034,8 @@ void f_UpdateGoldenCrabHopBehavior(u8 *a) {
     }
 }
 
+/* Alternate Golden Crab hop behavior used by a fixed-floor scene variant. It waits for animation, launches
+ * upward, clamps to the fixed floor, changes animation, and resets its substate. */
 void f_UpdateGoldenCrabFixedFloorHopBehavior(u8 *a) {
     s32 r;
 
@@ -8759,6 +9074,8 @@ void f_UpdateGoldenCrabFixedFloorHopBehavior(u8 *a) {
 
 #define KSH(p, o) (*(s16 *)((u8 *)(p) + (o)))
 #define KSW(p, o) (*(s32 *)((u8 *)(p) + (o)))
+/* Updates a Kainen's House scene actor through falling, impact, idle, and removal states keyed to rescue
+ * progress 0x11 and 0x12. */
 void f_UpdateKainenHouseSceneActor(u8 *a) {
     s32 r;
 
@@ -8806,6 +9123,9 @@ void f_UpdateKainenHouseSceneActor(u8 *a) {
     }
 }
 
+/* Collects one Golden Crab: queues the count message, adds item 0x2A, sets its collected bit, and starts
+ * event 8 after all three.\n\nEvent ownership atlas: starts 0x08 Win's Windmill!; completes 0x07 Collect the
+ * Golden Crabs!. */
 void f_CollectGoldenCrab(u8 *a) {
     GameState *g;
     u8 v;
@@ -8873,6 +9193,8 @@ static inline void gcrab_idle(u8 *a) {
         }
     }
 }
+/* Shared callback for Golden Crab pickup and Windmill scene actor variants. Routes variants 0..13 to
+ * collection, submission, and collapse animation handlers. */
 void f_HandleGoldenCrabAndWindmillActor(u8 *a) {
     GCrabVec v;
     GCrabPos *e;
@@ -8987,6 +9309,8 @@ void f_HandleGoldenCrabAndWindmillActor();
 void f_HandleRopeSwingActor();
 void f_HandleCurvedSupportContactActor();
 void f_HandleCurvedSupportSceneryActor();
+/* Spawns f_HandleGoldenCrabAndWindmillActor with the requested variant. Variants 0..2 are Golden Crab pickups
+ * and 4..6 are used for their submission animation. */
 u8 *f_SpawnGoldenCrabOrWindmillActor(s32 a, u8 b) {
     u8 *p = f_AllocateActorRecordByType(0, 2, 0);
 
@@ -9008,6 +9332,8 @@ extern u8 D_80148924[];
 extern u8 D_80148974[];
 extern u8 D_801489A4[];
 extern u8 D_8014DC2C[];
+/* Handles the Star-shaped Cog conversation that raises the town net bridge. On completion it spawns two
+ * Golden Crab actors, sets g_GoldenCrabsProgress2 to 2, and sets g_NetBridgeRaised. */
 void f_HandleNetBridgeRaiseNpcInteraction(u8 *a) {
     u8 *g;
     u8 *p;
@@ -9117,6 +9443,8 @@ void f_HandleNetBridgeRaiseNpcInteraction(u8 *a) {
 extern u8 D_800BF9EB_u8;
 extern u8 D_80148C7C[];
 extern u8 D_80148CC4[];
+/* Handles the companion Fishermen's Town dialogue branch. Its responses depend on Small Fish, drying-fish,
+ * Windmill, Crab Basket, and Golden Crab quest state. */
 void f_HandleFishermanQuestDialogue(u8 *a)
 {
     u8 *g;
@@ -9183,6 +9511,8 @@ void f_HandleFishermanQuestDialogue(u8 *a)
 extern u8 g_IntroCutscene;
 extern s32 g_FileTableEntry19;
 void f_UpdateFishermanNpcModel(u8 *a);
+/* Shared lifecycle callback for two Fishermen's Town NPC variants. Variant 0 runs the net-bridge-raising
+ * interaction and variant 1 runs the related town quest dialogue. */
 void f_HandleFishermanNpcActor(u8 *a)
 {
     s32 v;
@@ -9232,6 +9562,8 @@ void f_HandleFishermanNpcActor(u8 *a)
 
 extern void *g_FileTableEntry15;
 extern u8 D_8014BFB4[];
+/* Loads the Fishermen's Town NPC model while the actor is active and releases it when the actor becomes
+ * inactive. */
 void f_UpdateFishermanNpcModel(u8 *a) {
     switch (a[7]) {
     case 0:
@@ -9270,6 +9602,8 @@ s32 func_8011CDB8(u8 *a) {
     return 0;
 }
 
+/* Starts event 0x4E when actor field +0x7A reports ready, then returns one for the owning callback
+ * sequence.\n\nEvent ownership atlas: starts 0x4E Let's Make Dried Fish. */
 s32 f_StartDryingFishEventIfActorReady(void *arg0) {
     if (M2C_FIELD(arg0, u8 *, 0x7A) == 1) {
         f_StartEvent(0x4E);
@@ -9277,6 +9611,8 @@ s32 f_StartDryingFishEventIfActorReady(void *arg0) {
     return 1;
 }
 
+/* Advances one of the two Kainen rescue dialogue/animation passes. The passes set progress 2 or 0x0C and wait
+ * for 3 or 0x0D. */
 void f_AdvanceKainenHouseRescueSequence(u8 *a, s32 f) {
     s16 v[6];
     u8 *p;
@@ -9386,6 +9722,8 @@ extern u8 D_80148D74[];
 extern u8 D_80148EC4[];
 #define KH40(a) (*(s16 *)((a) + 0x40))
 #define KP14(a) (*(u8 **)((a) + 0x14))
+/* Main Kainen interaction state machine for the burning-house rescue, including approach dialogue, bucket
+ * checks, and both rescue passes.\n\nEvent ownership atlas: script completes 0x02 Go to the Burning House!. */
 void f_HandleKainenInteraction(u8 *a)
 {
     Ki4 tb = D_80109954;
@@ -9554,6 +9892,8 @@ static inline s32 f_InitializeKainenNpcActor_inl(u8 *a) {
     }
     return 0;
 }
+/* Shared Kainen NPC callback. Variant 0 dispatches the rescue interaction; variant 1 handles the nearby
+ * post-Windmill dialogue actor. */
 void f_HandleKainenNpcActor(u8 *a)
 {
     switch (a[4]) {
@@ -9639,6 +9979,8 @@ void f_HandleKainenNpcActor(u8 *a)
 
 extern u8 *g_FileTableEntry24;
 extern u8 D_8014934C[];
+/* Selects Kainen model-part pointers from the current animation frame table and assigns them to the actor's
+ * two child models. */
 void f_UpdateKainenNpcModelParts(u8 *a) {
     u8 *base = g_FileTableEntry24;
     s32 *t = (s32 *)(base + 4);
@@ -9659,6 +10001,7 @@ void f_UpdateKainenNpcModelParts(u8 *a) {
     M2C_FIELD(M2C_FIELD(a, u8 **, 0xDC), u8 **, 0x40) = base + v;
 }
 
+/* Loads and attaches the Kainen NPC model resources. Returns nonzero when initialization succeeds. */
 s32 f_InitializeKainenNpcActor(u8 *a) {
     AreaStateF58 *g = (AreaStateF58 *)g_FileTable;
     s32 t;
@@ -9673,6 +10016,8 @@ s32 f_InitializeKainenNpcActor(u8 *a) {
 }
 
 void f_HandleKainenNpcActor();
+/* Allocates a Kainen NPC actor, installs the shared Kainen callback, stores the requested variant, and links
+ * variant 0 to the parent's embedded position record. */
 u8 *f_SpawnKainenNpcActor(u8 *a0, s32 a1) {
     u8 *r;
 
@@ -9691,6 +10036,8 @@ u8 *f_SpawnKainenNpcActor(u8 *a0, s32 a1) {
 void f_ApplyFeedChicksSceneActorOwnerCommand(void *arg0);
 void f_UpdateFeedChicksSceneActorPhase1(u8 *a);
 void f_UpdateFeedChicksActorCollisionType(u8 *a);
+/* Shared lifecycle callback used by the Feed the Chicks controller. Variants 0/1/3 are area-selected quest
+ * NPC forms, variant 5 handles the Nishiki Wing branch, and variant 6 is a restored fed-chick nest visual. */
 void f_HandleFeedChicksSceneActor(u8 *a)
 {
     switch (a[4]) {
@@ -9802,6 +10149,8 @@ extern u8 D_8014E1A4[];
 extern u8 D_80149358[];
 extern s16 *D_80149460_s16PtrArray[];
 #define FH(o) M2C_FIELD(a, s16 *, o)
+/* Loads the shared model resources and initializes position, animation, scale, color, and starting phase for
+ * Feed the Chicks scene-actor variants 0, 1, 3, 5, and 6. */
 void f_InitializeFeedChicksSceneActor(u8 *a) {
     s32 *g = g_FileTable_s32Array;
     s16 *p;
@@ -9899,6 +10248,9 @@ void f_InitializeFeedChicksSceneActor(u8 *a) {
 }
 
 #define FU(o) M2C_FIELD(a, u16 *, o)
+/* Runs active phase 0 for even Feed Chicks scene-actor variants. It advances the twenty-point spline, turns
+ * at configured route boundaries, alternates route indices 4/9/13/17, and transitions to roaming when a
+ * spline lap reaches its handoff state. */
 void f_UpdateFeedChicksActorSplinePatrol(u8 *a) {
     s32 r;
 
@@ -9999,6 +10351,8 @@ void f_UpdateFeedChicksActorSplinePatrol(u8 *a) {
 }
 
 #define FU(o) M2C_FIELD(a, u16 *, o)
+/* Runs active phase 0 for odd actor variants. It builds normalized motion between the variant's two table
+ * endpoints, turns before each transit, and either returns to roaming or retires after the configured pass. */
 void f_UpdateFeedChicksActorEndpointTransit(u8 *a) {
     s16 dx, dy, dz;
     s16 *p;
@@ -10110,6 +10464,9 @@ void f_UpdateFeedChicksActorEndpointTransit(u8 *a) {
 #define H_3360(p,o) (*(s16 *)((u8 *)(p) + (o)))
 #define U(p,o) (*(u16 *)((u8 *)(p) + (o)))
 #define W_bd21(p,o) (*(s32 *)((u8 *)(p) + (o)))
+/* Interpolates the actor along its closed twenty-point route using four cubic basis weights. It advances the
+ * route point every 0x80 substeps and returns 1/2 for the vertical direction change at the crossed point, or
+ * 0 when unchanged. */
 s32 f_AdvanceFeedChicksActorSpline(u8 *a) {
     s32 w[4];
     s16 *p;
@@ -10179,6 +10536,9 @@ s32 f_ResolveFeedChicksActorFacingAngle(u8 *a, s16 mode);
 #define FACE16 ((s16 (*)(u8 *, s32))f_ResolveFeedChicksActorFacingAngle)
 #define RSP16(x) (*(s16 *)(x))
 #define RUP16(x) (*(u16 *)(x))
+/* Runs the normal active phase-1 roaming state machine. It selects idle durations, turns toward Tomba or
+ * route points, randomly changes among three route lanes, reacts probabilistically to nearby Tomba, and
+ * returns to spline/endpoint travel. */
 void f_UpdateFeedChicksActorRoaming(u8 *a) {
     s32 r;
     s32 w;
@@ -10345,6 +10705,9 @@ void f_UpdateFeedChicksActorRoaming(u8 *a) {
 }
 
 s32 f_ResolveFeedChicksActorFacingAngle(u8 *a, s16 mode);
+/* Runs active phase 1 for actor variant 3. It turns toward Tomba, moves with a bouncing vertical component
+ * until Net Bridge stage 0x0E, waits 90 frames, then signals its linked controller and enters recovery phase
+ * 3. */
 void f_UpdateFeedChicksNetBridgeActorSequence(u8 *a) {
     s16 fa;
     s32 t;
@@ -10399,6 +10762,8 @@ void f_UpdateFeedChicksNetBridgeActorSequence(u8 *a) {
     }
 }
 
+/* Runs active phase 2 after a successful Tomba-proximity reaction. It approaches, bounces and turns around
+ * Tomba, then follows a multi-stage return path to the current route point before resuming roaming. */
 void f_UpdateFeedChicksActorTombaReaction(u8 *a) {
     s32 i;
     s32 t;
@@ -10592,6 +10957,8 @@ void f_UpdateFeedChicksActorTombaReaction(u8 *a) {
 
 #define H_6102(o) M2C_FIELD(a, s16 *, o)
 #define UH_8b03(o) M2C_FIELD(a, u16 *, o)
+/* Runs active phase 3. It turns and moves using the stored recovery vector; one branch returns through the
+ * phase-2 route recovery, while the scripted branch retires the actor after its timer. */
 void f_UpdateFeedChicksActorRecoveryOrExit(u8 *a) {
     s32 d;
 
@@ -10677,6 +11044,8 @@ void f_UpdateFeedChicksActorRecoveryOrExit(u8 *a) {
     }
 }
 
+/* Runs active phase 4. At randomized intervals it can play sound 0x95 and animation 6 for one to four cycles,
+ * then restores animation 5. */
 void f_UpdateFeedChicksActorAmbientAnimation(u8 *a)
 {
     s16 r = f_AdvanceActorSkeletalAnimation(a);
@@ -10710,6 +11079,9 @@ void f_UpdateFeedChicksActorAmbientAnimation(u8 *a)
     }
 }
 
+/* Resolves a facing angle for the Feed Chicks scene actor. Modes select fixed variant/route-facing
+ * directions, the angle toward Tomba, the angle toward the current route point, or the reverse Tomba-facing
+ * direction. */
 s32 f_ResolveFeedChicksActorFacingAngle(u8 *a, s16 mode) {
     s16 *rp;
     s16 x;
@@ -10768,6 +11140,8 @@ s32 f_ResolveFeedChicksActorFacingAngle(u8 *a, s16 mode) {
     }
 }
 
+/* Updates and clamps the actor's signed tilt field to -0x100..0x100. Direction chooses the sign; mode 1
+ * mirrors it and mode 2 damps the tilt back to zero. */
 void f_UpdateFeedChicksActorTilt(u8 *a, s16 dir, s16 mode)
 {
     switch (mode) {
@@ -10815,6 +11189,8 @@ void f_UpdateFeedChicksActorTilt(u8 *a, s16 dir, s16 mode)
 
 extern u16 g_Tomba_yaw_u16;
 extern u16 D_80149474[];
+/* Checks area bounds, route configuration, Tomba distance and relative height, then applies a distance-banded
+ * random chance. On success it stores a normalized direction toward Tomba and starts the four-frame reaction. */
 s32 f_TryStartFeedChicksActorTombaReaction(u8 *a) {
     u8 *g = g_Tomba;
     s16 dx, dy, dz;
@@ -10918,6 +11294,9 @@ body:
     return 1;
 }
 
+/* Advances the actor's fixed-point position along its normalized motion vector. Flags select forward versus
+ * half-speed reverse motion and whether ground/wall collision helpers run; it returns nonzero on the optional
+ * collision test. */
 s32 f_AdvanceFeedChicksActorMotion(u8 *a, u8 f)
 {
     if (!(f & 1)) {
@@ -10940,6 +11319,8 @@ s32 f_AdvanceFeedChicksActorMotion(u8 *a, u8 f)
 }
 
 extern u8 *D_80149460[];
+/* Randomly selects route lane 1, 2, or 3. If the lane changes, it sets signed motion toward that lane's
+ * height/depth offset and returns phase 4; otherwise it clears vertical motion and returns phase 3. */
 s32 f_SelectFeedChicksActorRouteLane(u8 *a) {
     u8 *t;
     s16 r;
@@ -10980,6 +11361,9 @@ s32 f_SelectFeedChicksActorRouteLane(u8 *a) {
     return r;
 }
 
+/* Handles lifecycle-2 phases 0/4/5/6. It starts a 100-frame launch with variant color/animation settings,
+ * applies spin and vertical motion with collision handling, then restores active lifecycle phase 3 and the
+ * actor's route-facing state. */
 void f_UpdateFeedChicksActorLaunchAndReset(u8 *a)
 {
     switch (a[6]) {
@@ -11083,6 +11467,8 @@ void f_UpdateFeedChicksActorLaunchAndReset(u8 *a)
     }
 }
 
+/* Handles lifecycle-2 phases 2/7/8. It initializes a directional knockback, advances ballistic motion and
+ * rotation, plays impact effects on collision, and retires the actor. */
 void f_UpdateFeedChicksActorKnockbackAndDespawn(u8 *a)
 {
     switch (a[6]) {
@@ -11138,6 +11524,8 @@ typedef struct {
     s16 f56;
 } NishikiWingActor;
 extern u8 g_NishikiWingCutscene;
+/* Runs the Nishiki Wing/fed-chick nest sequence. It waits for the shared cutscene flag, animates the actor
+ * away from the nest, and for nest index 0 configures warp destination 0x0810. */
 void f_UpdateNishikiWingNestSequence(u8 *a)
 {
     u8 *g;
@@ -11228,6 +11616,8 @@ typedef struct {
     u8 pad[0xC];
     s32 slots[9];
 } FeedChicksController;
+/* Top-level Feed the Chicks controller. Handles inventory use, area-dependent NPC spawning, nest actors, and
+ * interaction cooldowns. */
 void f_HandleFeedTheChicksController(u8 *a)
 {
     s16 i;
@@ -11273,6 +11663,8 @@ void f_HandleFeedTheChicksController(u8 *a)
 }
 
 extern u8 D_800BF9F3;
+/* Selects an area-dependent Feed the Chicks NPC variant and dialogue index. Returns nonzero when the selected
+ * variant changes. */
 s32 f_SelectFeedChicksNpcSpawn(u8 *a)
 {
     s32 v;
@@ -11352,6 +11744,8 @@ s32 f_SelectFeedChicksNpcSpawn(u8 *a)
     return 0;
 }
 
+/* Updates whether the current Feed the Chicks NPC should remain present as Tomba crosses area and position
+ * boundaries. */
 void f_UpdateFeedChicksNpcPresence(u8 *a) {
     u8 x;
 
@@ -11389,6 +11783,7 @@ void f_UpdateFeedChicksNpcPresence(u8 *a) {
 }
 
 extern u8 g_Tomba_onGround;
+/* Creates and retires the short-lived interaction effect used near the chicks' nest trigger. */
 void f_UpdateFeedChicksTriggerEffect(u8 *a)
 {
     if ((u32)W_d1fb(a, 0x2C) > 0x64) {
@@ -11418,6 +11813,8 @@ void f_UpdateFeedChicksTriggerEffect(u8 *a)
     }
 }
 
+/* Compares current and target yaw on the 0x1000-unit circle, normalizes the target across wraparound, and
+ * returns a signed turn step of turn_speed times 0x20. */
 s16 f_GetFeedChicksActorTurnStep(u8 *a, s16 k) {
     s32 m = k << 5;
 
@@ -11434,6 +11831,8 @@ s16 f_GetFeedChicksActorTurnStep(u8 *a, s16 k) {
 }
 
 extern s16 D_8014A240[];
+/* Adds the signed turn step to current yaw and returns nonzero when the target yaw has been reached or
+ * crossed. */
 s32 f_AdvanceFeedChicksActorTurn(u8 *a) {
     M2C_FIELD(a, s16 *, 0x56) += M2C_FIELD(a, s16 *, 0x50);
     if ((M2C_FIELD(a, s16 *, 0x50) > 0 && M2C_FIELD(a, s16 *, 0x56) >= M2C_FIELD(a, s16 *, 0x66)) ||
@@ -11443,6 +11842,7 @@ s32 f_AdvanceFeedChicksActorTurn(u8 *a) {
     return 0;
 }
 
+/* Selects an idle duration of 90, 150, or 210 frames from the low four random bits. */
 s32 f_SelectFeedChicksActorIdleDuration(void) {
     s32 r = rand() & 0xF;
 
@@ -11456,6 +11856,8 @@ s32 f_SelectFeedChicksActorIdleDuration(void) {
 }
 
 extern u16 *D_80149460_u16PtrArray[];
+/* Measures 3D distance to the current table-defined route point. Flags optionally lower the target by 200 and
+ * store a normalized direction vector; returns nonzero below distance_limit. */
 s32 f_CheckFeedChicksActorRoutePointDistance(u8 *a, s32 flags, s32 limit)
 {
     u16 *t;
@@ -11484,6 +11886,8 @@ s32 f_CheckFeedChicksActorRoutePointDistance(u8 *a, s32 flags, s32 limit)
     return d < limit;
 }
 
+/* Initializes scene-actor phase 1 with animation 7, sound 0x99, standard collision bounds, and model state;
+ * while field +0x72 is clear it continues the common actor update. */
 void f_UpdateFeedChicksSceneActorPhase1(u8 *a) {
     if (a[6] == 0) {
         a[0x5E] = 0;
@@ -11501,6 +11905,7 @@ void f_UpdateFeedChicksSceneActorPhase1(u8 *a) {
 }
 
 extern s16 g_Tomba_yaw;
+/* For actor variant 0, selects collision type 10 or 1 from the current route index ranges. */
 void f_UpdateFeedChicksActorCollisionType(u8 *a) {
     if (a[3] == 0) {
         switch (M2C_FIELD(a, s16 *, 0x60)) {
@@ -11524,6 +11929,8 @@ void f_UpdateFeedChicksActorCollisionType(u8 *a) {
     }
 }
 
+/* Consumes the linked controller's short command at +0x0A: command 1 retires the actor and command 2 moves it
+ * into phase 3. */
 void f_ApplyFeedChicksSceneActorOwnerCommand(void *arg0) {
     s16 temp_v1;
 
@@ -11540,6 +11947,7 @@ void f_ApplyFeedChicksSceneActorOwnerCommand(void *arg0) {
     }
 }
 
+/* Spawns the selected Feed the Chicks NPC variant and stores it in the controller with its dialogue index. */
 void f_SpawnFeedChicksNpc(u8 *a) {
     u8 *p = f_AllocateActor((s32)a, 3, 2, 7);
 
@@ -11556,6 +11964,8 @@ void f_SpawnFeedChicksNpc(u8 *a) {
     }
 }
 
+/* Spawns a persistent chick visual at one of the two nests after progress indicates that chick is already
+ * delivered. */
 void f_SpawnFedChickNestActor(s32 a, s32 b, s32 c) {
     u8 *p = f_AllocateActor(a, 3, 2, 7);
 
@@ -11574,6 +11984,8 @@ void f_HandleFishermensTownQuestActorVariant60(u8 *a);
 void f_HandleFishermensTownQuestActorVariant61(u8 *a);
 void f_UpdateWindItUpQuestActor(u8 *a);
 void f_UpdateFishermensTownQuestActorModelAnchor(u8 *a);
+/* Shared Fishermen's Town quest-actor callback. Variant 0 starts the net bridge cutscene; variants 1 and
+ * 0x5F..0x63 dispatch other town interactions including Stuck Fishhook and Wind It Up. */
 void f_HandleFishermensTownQuestActor(u8 *a)
 {
     u8 *g;
@@ -11634,6 +12046,9 @@ void f_HandleFishermensTownQuestActor(u8 *a)
 }
 
 extern u8 D_801494B0[];
+/* Interaction state machine for Fishermen's Town quest actor variant 0x60. It presents one of two dialogue
+ * resources according to Static Explosion event state and animates the actor's transition before returning to
+ * idle. */
 void f_HandleFishermensTownQuestActorVariant60(u8 *a) {
     u8 k;
 
@@ -11689,6 +12104,8 @@ void f_HandleFishermensTownQuestActorVariant60(u8 *a) {
 }
 
 extern u8 D_801494D0[];
+/* Interaction state machine for Fishermen's Town quest actor variant 0x61. It waits for contact, starts its
+ * fixed dialogue resource, and returns to the idle interaction state after the message closes. */
 void f_HandleFishermensTownQuestActorVariant61(u8 *a)
 {
     switch (a[5]) {
@@ -11730,6 +12147,8 @@ extern u8 D_8014959C[];
 extern u8 D_8014967C[];
 extern u8 D_80149684[];
 extern u8 D_800BF9B5;
+/* Waits for g_StuckFishhookProgress stage 4, presents the completion dialogue selected by Gold Fishhook
+ * ownership, restores control/camera state, and returns nonzero when finished. */
 s32 f_FinishStuckFishhookLineSequence(u8 *a) {
     switch (a[6]) {
     case 0:
@@ -11779,6 +12198,8 @@ s32 f_FinishStuckFishhookLineSequence(u8 *a) {
 extern u8 D_80149754[];
 extern u8 D_80149774[];
 extern u8 D_8014977C[];
+/* Handles later Stuck Fishhook NPC interactions. Dialogue depends on Gold Fishhook ownership and Lost and
+ * Found event state; returns nonzero after the dialogue closes. */
 s32 f_HandleStuckFishhookLaterDialogue(u8 *p) {
     switch (p[6]) {
     case 0:
@@ -11871,6 +12292,9 @@ static inline s32 f_RunStuckFishhookFollowupDialogue_inl(u8 *p) {
     }
     return 0;
 }
+/* Main Stuck Fishhook quest NPC state machine. It spawns the line actor, starts event 0x42, advances progress
+ * through stages 1 and 2, waits for the actor's stages 3 and 4, and routes later dialogue.\n\nEvent ownership
+ * atlas: starts 0x42 The Stuck Fishhook Line. */
 void f_HandleStuckFishhookQuestNpc(u8 *a)
 {
     u8 *e = g_Tomba;
@@ -12050,6 +12474,8 @@ static inline s32 f_RunFishermensTownQuestDialogue_inl(u8 *a) {
     }
     return 0;
 }
+/* Runs the interaction at the intact net bridge. It constrains Tomba near the trigger, presents the opening
+ * dialogue, and sets g_NetBridgeCutscene to stage 1. */
 void f_HandleNetBridgeCutsceneTrigger(u8 *a)
 {
     u8 *e = g_Tomba;
@@ -12124,6 +12550,8 @@ void f_HandleNetBridgeCutsceneTrigger(u8 *a)
 
 typedef struct { s16 vx, vy, vz, pad; } QSV;
 void f_DrawA00GouraudRibbonSegment();
+/* Draws the Fishermen's Town quest ribbon from actor fields +0x4E through +0x52. Variant 0 draws vertically,
+ * 1 reaches Tomba, 2 uses a fixed offset, and 3 emits eight segments to the Fishhook actor. */
 void f_DrawFishermensTownQuestRibbon(u8 *a)
 {
     QSV v0;
@@ -12179,6 +12607,8 @@ void f_DrawFishermensTownQuestRibbon(u8 *a)
 }
 
 extern s16 g_ScratchVectorB[];
+/* When the quest actor uses model mode 1, transforms a fixed local offset through the active model matrix and
+ * stores the resulting world anchor at actor+0x4E..0x52. */
 void f_UpdateFishermensTownQuestActorModelAnchor(u8 *a) {
     u8 *p;
     s16 *v;
@@ -12199,6 +12629,8 @@ void f_UpdateFishermensTownQuestActorModelAnchor(u8 *a) {
 }
 
 extern u8 g_EventWindItUp;
+/* Maintains Fishermen's Town quest actor variant 0x62 while the Wind It Up event is incomplete. It
+ * initializes the visible model and idle update, then retires the actor after the event has been completed. */
 void f_UpdateWindItUpQuestActor(u8 *a) {
     if (g_EventWindItUp != 0xFF) {
         a[4] = 3;
@@ -12221,6 +12653,8 @@ void f_UpdateWindItUpQuestActor(u8 *a) {
     f_TestAndQueueActorForRender(a);
 }
 
+/* Initializes and updates the fixed-position Fishermen's Town quest actor variant 1, including its model,
+ * orientation, and common collision/render processing. */
 void f_UpdateFishermensTownQuestActorVariant1(u8 *a) {
     switch (a[5]) {
     case 0:
@@ -12242,6 +12676,8 @@ void f_UpdateFishermensTownQuestActorVariant1(u8 *a) {
 
 extern u8 D_801494F0[];
 extern u8 D_800E806E;
+/* Four-stage town quest transition: starts transition mode 7, waits for the scripted camera/state block,
+ * delays 30 frames, closes the transition, and returns one when global state reaches 3. */
 s32 f_RunFishermensTownQuestTransition(u8 *a)
 {
     s32 pad[4];
@@ -12277,6 +12713,7 @@ s32 f_RunFishermensTownQuestTransition(u8 *a)
     return 0;
 }
 
+/* Spawns town quest reward-visual variant 6, whose completion path grants Bird Clothes item 0x0E. */
 s32 f_SpawnBirdClothesRewardVisualActor(s32 a) {
     u8 *p = f_AllocateActor(a, 0, 3, 16);
 
@@ -12288,6 +12725,7 @@ s32 f_SpawnBirdClothesRewardVisualActor(s32 a) {
     return 1;
 }
 
+/* Spawns town quest reward-visual variant 7, whose completion path grants Mermaid Scale item 0x23. */
 s32 f_SpawnMermaidScaleRewardVisualActor(s32 a) {
     u8 *p = f_AllocateActor(a, 0, 3, 16);
 
@@ -12299,6 +12737,9 @@ s32 f_SpawnMermaidScaleRewardVisualActor(s32 a) {
     return 1;
 }
 
+/* Starts the initial Stuck Fishhook interaction on contact class 3, runs its dialogue, starts event 0x42, and
+ * advances g_StuckFishhookProgress from 1 to 2.\n\nEvent ownership atlas: starts 0x42 The Stuck Fishhook
+ * Line. */
 s32 f_StartStuckFishhookRecoveryEvent(u8 *a) {
     s32 one = 1;
 
@@ -12328,6 +12769,8 @@ s32 f_StartStuckFishhookRecoveryEvent(u8 *a) {
     return 0;
 }
 
+/* Runs the follow-up Stuck Fishhook dialogue after contact class 3 and returns one when the dialogue actor
+ * has completed. */
 s32 f_RunStuckFishhookFollowupDialogue(u8 *p) {
     switch (p[6]) {
     case 0:
@@ -12352,17 +12795,23 @@ s32 f_RunStuckFishhookFollowupDialogue(u8 *p) {
     return 0;
 }
 
+/* Spawns Gold Fishhook pickup presentation subtype 1, stores it as the parent's linked reward actor, and
+ * returns one. */
 s32 f_SpawnReturnedGoldFishhookPickup(s32 arg0) {
     M2C_FIELD(arg0, s32 *, 0x14) = f_SpawnGoldFishhookPickup(arg0, 1);
     return 1;
 }
 
+/* Removes one Gold Fishhook item 0x45 without the normal removal message, queues message mode 4 for the item,
+ * and returns one. */
 s32 f_RemoveGoldFishhookForQuest(void) {
     f_RemoveItemWithoutMessage(0x45, 1);
     f_QueueItemMessage(0x45, 4);
     return 1;
 }
 
+/* Loads and displays the Stuck Fishhook quest actor beyond area location 0x18, selecting its model state from
+ * event completion, and unloads it when the player leaves that area range. */
 s32 f_UpdateStuckFishhookActorAreaVisibility(u8 *a, s32 r) {
     switch (a[7]) {
     case 0:
@@ -12395,6 +12844,8 @@ s32 f_UpdateStuckFishhookActorAreaVisibility(u8 *a, s32 r) {
 }
 
 extern s8 D_800BF9DD_s8;
+/* Runs the quest dialogue, waits for global dialogue teardown, starts Net Bridge cutscene stage 1, resets
+ * Mystery progress, and returns one after its final state. */
 s32 f_StartNetBridgeQuestCutsceneDialogue(u8 *a) {
     switch (a[6]) {
     case 0:
@@ -12423,6 +12874,7 @@ s32 f_StartNetBridgeQuestCutsceneDialogue(u8 *a) {
     return 0;
 }
 
+/* Runs a compact two-stage Fishermen's Town quest dialogue and returns one after the dialogue actor finishes. */
 s32 f_RunFishermensTownQuestDialogue(u8 *a) {
     switch (a[6]) {
     case 0:
@@ -12513,6 +12965,9 @@ static inline s16 *LPick(u8 v, s8 k)
     }
     return p;
 }
+/* Lifecycle callback for the child emitted from the final model part of the segmented town actor. It
+ * initially follows that part, then launches under its own motion and emits variant-specific effects. The
+ * child's canonical object identity remains unresolved. */
 void f_HandleLaunchedTownActorChild(u8 *a) {
     u8 *o = *(u8 **)(a + 0x10);
     s16 *p;
@@ -12649,6 +13104,8 @@ void f_HandleLaunchedTownActorChild(u8 *a) {
 }
 
 #define PT_cd5f(p, o) (*(u8 **)((u8 *)(p) + (o)))
+/* Updates a Small Fish while attached to a linked animated object. It follows the object's transform and
+ * oscillates a local offset; returns nonzero while attachment motion is active. */
 s32 f_UpdateSmallFishAttachmentMotion(u8 *a)
 {
     u8 *o;
@@ -12708,6 +13165,8 @@ s32 f_UpdateSmallFishAttachmentMotion(u8 *a)
 }
 
 #define H_f12c(p, o) (*(s16 *)((u8 *)(p) + (o)))
+/* Applies the repeating vertical and rotational motion used by suspended Small Fish variants, including
+ * aquatic-plant and Windmill placements. */
 void f_AnimateSmallFishSuspendedMotion(u8 *a) {
     switch (a[5]) {
     case 0:
@@ -12748,6 +13207,8 @@ void f_AnimateSmallFishSuspendedMotion(u8 *a) {
     f_AdvanceActorTimedFrameSequence(a);
 }
 
+/* Animates a released Small Fish through alternating launch arcs, gravity, collision, impact sound, and
+ * rotation. */
 void f_AnimateReleasedSmallFishBounce(u8 *a)
 {
     s32 one;
@@ -12797,6 +13258,8 @@ void f_AnimateReleasedSmallFishBounce(u8 *a)
 }
 
 extern u8 D_800BF9CC;
+/* Keeps a Small Fish attached to an aquatic plant until that plant's persistent destroyed bit is set, then
+ * transitions the fish to its released bounce behavior. */
 void f_UpdateAquaticPlantSmallFish(u8 *a)
 {
     u8 *o;
@@ -12836,6 +13299,8 @@ void f_UpdateAquaticPlantSmallFish(u8 *a)
     }
 }
 
+/* Applies the repeating lateral, vertical, and rotational idle motion used by Small Fish attached around the
+ * intact net bridge. */
 void f_AnimateNetBridgeFishIdle(u8 *a)
 {
     switch (a[6]) {
@@ -12898,6 +13363,8 @@ typedef struct {
 } SmallFishSpot;
 extern SmallFishSpot D_801498B0[];
 extern u8 g_ViewMatrix[];
+/* Positions a bridge Small Fish from either its linked bridge record or a fixed placement table. Before
+ * cutscene stage 0x0E it runs idle motion; at stage 0x0E it releases the fish. */
 void f_UpdateNetBridgeFishBeforeCollapse(u8 *a, s32 fixed)
 {
     u8 *o;
@@ -12955,6 +13422,8 @@ typedef struct {
     s16 v[5];
 } SmallFishBridgeOffsets;
 extern SmallFishBridgeOffsets D_80109B44;
+/* Updates bridge Small Fish after the collapse begins. Fish follow the moving bridge before stage 0x0F, then
+ * enter repeated collision-driven jump arcs. */
 void f_UpdateNetBridgeFishAfterCollapse(u8 *a)
 {
     SmallFishBridgeOffsets tbl = D_80109B44;
@@ -13042,6 +13511,8 @@ typedef struct {
     s16 v[3];
 } SmallFishDropCounts;
 extern SmallFishDropCounts D_80109B50;
+/* Runs the multi-bounce drop sequence for fixed bridge Small Fish placements and advances them to their
+ * post-collapse behavior. */
 void f_AnimateNetBridgeFishDropSequence(u8 *a)
 {
     SmallFishDropCounts tbl = D_80109B50;
@@ -13124,6 +13595,8 @@ typedef struct {
     s16 v[6];
 } SmallFishSpots;
 extern SmallFishSpots D_80109B7C;
+/* Animates fixed Small Fish placements through alternating horizontal directions and repeated gravity-driven
+ * hops. */
 void f_AnimateFixedSmallFishHops(u8 *a)
 {
     SmallFishSpots tbl = D_80109B7C;
@@ -13172,6 +13645,8 @@ void f_AnimateFixedSmallFishHops(u8 *a)
     }
 }
 
+/* Shared Small Fish callback. Variants cover aquatic plants, net bridge placements, generic linked objects,
+ * and Windmill fish. Collection grants item 0x77 and records mapped persistent bits. */
 void f_HandleSmallFishActor(u8 *a)
 {
     switch (a[4]) {
@@ -13320,6 +13795,8 @@ void f_HandleSmallFishActor(u8 *a)
 extern u8 D_800BF9E7;
 extern u8 D_800BF9E8;
 void f_HandleSmallFishActor();
+/* Spawns f_HandleSmallFishActor for the requested variant and slot, suppressing persistent aquatic-plant and
+ * town fish that were already collected. */
 u8 *f_SpawnSmallFishActor(u8 *a, u8 kind, u8 bit)
 {
     u8 *p;
@@ -13360,6 +13837,7 @@ typedef struct { u8 pad[0xC0]; u8 *parts[16]; } ChickParts;
 #define W_5ed0(p, o) (*(u8 **)((u8 *)(p) + (o)))
 #define PT_81b1(p, i) (((ChickParts *)(p))->parts[i])
 extern s16 g_FreeModelPartCount;
+/* Initializes a carried/loose chick actor and its two child model records from the owning controller. */
 void f_InitializeCarriedChickActor(u8 *a)
 {
     u8 *o;
@@ -13421,6 +13899,8 @@ typedef struct {
 } ChickParent;
 #define PAR(p) (*(ChickParent **)((u8 *)(p) + 0x10))
 s32 f_UpdateCarriedChickCollision(u8 *a);
+/* Updates a chick's free-flight motion, collision response, facing, and child-model wing movement before
+ * delivery. */
 void f_UpdateCarriedChickFlight(u8 *a)
 {
     s32 r;
@@ -13498,6 +13978,10 @@ typedef struct {
     u8 *parts[8];
 } ChickNest;
 s32 f_UpdateCarriedChickCollision(u8 *a);
+/* Moves a captured chick to its nest slot and records color/nest bits in g_ChickProgress. When the chick owns
+ * the first-capture sequence, delivery starts event 0x3C (Chick from an Egg): success sets
+ * g_ChickFromAnEggEventState to 0xFF, while failure resets it to zero so a later capture can retry.\n\nEvent
+ * ownership atlas: starts 0x3C Chick from an Egg. */
 void f_DeliverCarriedChickToNest(u8 *a)
 {
     ChickNest *b;
@@ -13610,6 +14094,10 @@ void f_DeliverCarriedChickToNest(u8 *a)
 
 #define W_5ed0(p, o) (*(u8 **)((u8 *)(p) + (o)))
 extern u8 **D_800E7E74;
+/* Converts a loose chick into its captured/carried flight state. When g_ChickFromAnEggEventState is zero,
+ * stores 1 << reward_type to identify the triggering chick variant, starts tracked sequence 8, and marks this
+ * chick to start event 0x3C (Chick from an Egg) on nest delivery. Later captures skip that one-time
+ * presentation. */
 void f_CaptureLooseChickActor(u8 *a)
 {
     s16 v[8];
@@ -13667,6 +14155,8 @@ void f_CaptureLooseChickActor(u8 *a)
 
 void f_UpdateLooseChickPickup(u8 *a);
 void f_DetachCarriedChickActor(u8 *a);
+/* Shared callback for the carried chick actor. Dispatches initialization, flight, capture, nest delivery, and
+ * cleanup. */
 void f_HandleCarriedChickActor(u8 *a) {
     switch (a[4]) {
     case 0:
@@ -13710,6 +14200,8 @@ void f_HandleCarriedChickActor(u8 *a) {
 
 extern u8 D_800BF9F2;
 void f_HandleCarriedChickActor();
+/* Returns the current nest's g_ChickProgress nibble and spawns a carried chick callback when that nibble is
+ * empty. */
 s32 f_EnsureCarriedChickActor(u8 *a) {
     s32 n;
     u8 *p;
@@ -13729,6 +14221,8 @@ s32 f_EnsureCarriedChickActor(u8 *a) {
     return n;
 }
 
+/* Updates a loose chick's model pitch from its linked part and calls f_CaptureLooseChickActor when its
+ * contact flag becomes nonzero. */
 void f_UpdateLooseChickPickup(u8 *a) {
     s16 v = M2C_FIELD(M2C_FIELD(M2C_FIELD(a, u8 **, 0x10), u8 **, 0xC4), s16 *, 0x8);
 
@@ -13741,6 +14235,7 @@ void f_UpdateLooseChickPickup(u8 *a) {
     }
 }
 
+/* Advances the chick's vertical collision phase and returns nonzero when its contact flag is set. */
 s32 f_UpdateCarriedChickCollision(u8 *a) {
     switch (a[7]) {
     case 0:
@@ -13762,6 +14257,8 @@ s32 f_UpdateCarriedChickCollision(u8 *a) {
     return 0;
 }
 
+/* Initializes a captured chick's horizontal facing, upward velocity, airborne flag, and collision state
+ * before free flight. */
 void f_InitializeCarriedChickFlightVelocity(void *arg0) {
     if (f_TestWrappedAngleSide(M2C_FIELD(arg0, u8 *, 0x46) * 0x10, M2C_FIELD(arg0, s16 *, 0x56), 0) != 0) {
         M2C_FIELD(arg0, s16 *, 0x44) = -0x800;
@@ -13775,6 +14272,7 @@ void f_InitializeCarriedChickFlightVelocity(void *arg0) {
     M2C_FIELD(arg0, s8 *, 0x2B) = 0;
 }
 
+/* Applies the carried chick's horizontal, vertical, and rotational motion from its velocity fields. */
 void f_UpdateCarriedChickMotion(void *arg0) {
     s16 temp_v1;
 
@@ -13793,6 +14291,8 @@ void f_UpdateCarriedChickMotion(void *arg0) {
     M2C_FIELD(arg0, u16 *, 0x54) = (u16) ((M2C_FIELD(arg0, u16 *, 0x54) + ((s32) ((u16) M2C_FIELD(arg0, s16 *, 0x44) << 0x10) >> 0x14)) & 0xFFF);
 }
 
+/* Returns a carried chick to active actor state, derives facing from Tomba, and resumes its collision
+ * behavior. */
 void f_DetachCarriedChickActor(u8 *a) {
     a[4] = 1;
     if (f_TestWrappedAngleSide(g_Tomba_yaw, M2C_FIELD(a, s16 *, 0x56), 0) != 0) {
@@ -13805,6 +14305,9 @@ void f_DetachCarriedChickActor(u8 *a) {
 
 extern u8 g_EventWhereIsTheBirdsNest;
 void f_BeginNestChickIdle(void *arg0);
+/* Shared nest-chick callback. Handles delivered chick items 0x38 and 0x39, feeding, persistent restoration,
+ * and world cleanup.\n\nEvent ownership atlas: starts 0x3D Where is the Bird's Nest?; completes 0x3C Chick
+ * from an Egg. */
 void f_HandleNestChickActor(u8 *a)
 {
     s32 r;
@@ -13863,6 +14366,8 @@ void f_HandleNestChickActor(u8 *a)
 }
 
 typedef struct { u8 pad[0xC0]; u8 *parts[2]; } NestParent;
+/* Initializes nest chick variants, positions, animation, collision, and movement fields for loose, delivered,
+ * or feeding states. */
 void f_InitializeNestChickActor(u8 *a) {
     NestParent *l;
     s32 m = a[3];
@@ -13942,6 +14447,7 @@ void f_InitializeNestChickActor(u8 *a) {
     f_ApplyAreaPlaneDirectionToActor(a);
 }
 
+/* Updates the chick's falling and landing animation before entering its nest idle state. */
 void f_UpdateNestChickLanding(u8 *a)
 {
     s32 r;
@@ -13985,6 +14491,8 @@ void f_UpdateNestChickLanding(u8 *a)
 
 s32 f_UpdateChickGroundMotion(u8 *a);
 s32 f_GetChickNestHorizontalDirection(u8 *a);
+/* Randomizes a nest chick's idle, hop, turn, and grounded movement while keeping it near its assigned nest
+ * slot. */
 void f_UpdateNestChickIdle(u8 *a)
 {
     s16 dir;
@@ -14062,6 +14570,7 @@ void f_UpdateNestChickIdle(u8 *a)
     }
 }
 
+/* Applies chick ground motion and collision response. Returns the engine collision result. */
 s32 f_UpdateChickGroundMotion(u8 *a)
 {
     s16 v;
@@ -14096,6 +14605,8 @@ s32 f_UpdateChickGroundMotion(u8 *a)
 
 s32 f_RestoreFedChicksFromProgress(u8 *a);
 s32 f_UseNishikiWingsAtNest(u8 *a);
+/* Routes Red Chick 0x38, Blue Chick 0x39, Chick Food 0x4D, and Nishiki Wings 0x54 from inventory into the
+ * appropriate nest action. */
 s32 f_HandleFeedChicksInventoryUse(s32 *a)
 {
     u8 *g;
@@ -14189,6 +14700,8 @@ s32 f_HandleFeedChicksInventoryUse(s32 *a)
 }
 
 void f_HandleNestChickActor();
+/* Restores delivered or fed chick actors for both nests from the low and high nibbles of
+ * g_ChicksBroughtToNestAndFedProgress. */
 s32 f_RestoreFedChicksFromProgress(u8 *a)
 {
     u8 *g = (u8 *)&g_GameState;
@@ -14232,6 +14745,8 @@ s32 f_RestoreFedChicksFromProgress(u8 *a)
     return n;
 }
 
+/* Commits chick delivery and feeding bits, starts related events, and retires a nest chick after its quest
+ * animation. */
 void f_UpdateNestChickQuestState(u8 *a)
 {
     s32 m;
@@ -14352,6 +14867,7 @@ void f_UpdateNestChickQuestState(u8 *a)
 }
 
 void f_HandleNestChickActor();
+/* Spawns a nest chick using the parent's variant, color, and nest slot fields. Returns nonzero on success. */
 s32 f_SpawnNestChickFromParent(u8 *a) {
     u8 *p = f_AllocateActor(a, 0, 2, 0x14);
 
@@ -14371,6 +14887,7 @@ s32 f_SpawnNestChickFromParent(u8 *a) {
     return 0;
 }
 
+/* Starts a nest chick's idle state after its owning controller signals that initial movement is complete. */
 void f_BeginNestChickIdle(void *arg0) {
     if (M2C_FIELD(M2C_FIELD(arg0, void **, 0x10), u8 *, 0x5E) == 0) {
         M2C_FIELD(arg0, s16 *, 0x40) = 0x14;
@@ -14379,6 +14896,7 @@ void f_BeginNestChickIdle(void *arg0) {
     }
 }
 
+/* Applies the two-phase vertical acceleration used by chick hops and caps the downward velocity. */
 void f_ApplyChickVerticalAcceleration(u8 *a) {
     switch (M2C_FIELD(a, s16 *, 0x64)) {
     case 1:
@@ -14396,6 +14914,7 @@ void f_ApplyChickVerticalAcceleration(u8 *a) {
 
 extern u8 *D_1F800218;
 typedef struct { u8 pad[0xC0]; u8 *parts[1]; } AreaPartsOwner;
+/* Compares a chick with its assigned nest slot and returns left, center, or right as -1, 0, or 1. */
 s32 f_GetChickNestHorizontalDirection(u8 *a) {
     s16 d;
 
@@ -14409,6 +14928,8 @@ s32 f_GetChickNestHorizontalDirection(u8 *a) {
     return 0;
 }
 
+/* Consumes Red Chick 0x38 or Blue Chick 0x39, spawns its nest actor, queues the item message, and records
+ * delivery progress. */
 s32 f_DeliverChickItemToNest(u8 *a, s32 item)
 {
     u8 m = 1;
@@ -14455,6 +14976,8 @@ fail:
     return 0;
 }
 
+/* Consumes Chick Food 0x4D, selects the active nest, starts its feeding actor, and queues the corresponding
+ * custom message. */
 s32 f_FeedChicksAtNest(u8 *a) {
     u8 *e;
     u8 *g;
@@ -14482,6 +15005,8 @@ s32 f_FeedChicksAtNest(u8 *a) {
 }
 
 void f_HandleNestChickActor();
+/* Consumes Nishiki Wings 0x54 and spawns the nest actor variant that starts the Nishiki Wing cutscene.
+ * Returns nonzero on success. */
 s32 f_UseNishikiWingsAtNest(u8 *a) {
     u8 *p = f_AllocateActor(a, 0, 2, 0x14);
 
@@ -14503,6 +15028,9 @@ typedef struct {
 #define C0 (*(u8 **)(a + 0xC0))
 extern s16 D_800E8078;
 extern SVec3Q g_ScratchVectorA_SVec3Q;
+/* Stuck Fishhook line/cutscene actor. It loads the line model, commits progress stage 3, equips the scripted
+ * line action, moves Tomba to the fixed endpoint, then commits progress stage 4.\n\nEvent ownership atlas:
+ * starts 0x42 The Stuck Fishhook Line. */
 void f_HandleStuckFishhookLineActor(u8 *a) {
     u8 *t;
     u8 *e;
@@ -14653,6 +15181,8 @@ void f_HandleStuckFishhookLineActor(u8 *a) {
 }
 
 extern u8 g_PigBallMinifiedPig;
+/* Pig Ball world-pickup callback. It initializes and animates the temporary ball actor; collection clears the
+ * minified-pig guard, sets Ball to the Pigs bit 0x02, grants item 0x40, and despawns the grabbed object. */
 void f_HandlePigBallPickupActor(u8 *a)
 {
     s32 r;
@@ -14785,6 +15315,8 @@ void f_HandlePigBallPickupActor(u8 *a)
 }
 
 void f_HandlePigBallPickupActor();
+/* Spawns the temporary Pig Ball pickup at the source actor when Ball to the Pigs bit 0x02 is clear and no Pig
+ * Ball actor is already active. Returns nonzero after a successful spawn. */
 s32 f_SpawnPigBallPickup(u8 *a) {
     u8 *g = (u8 *)&g_GameState;
     u8 *e;
@@ -14813,6 +15345,8 @@ s32 f_SpawnPigBallPickup(u8 *a) {
 
 #define SL(i) (*(u8 **)(a + 0xC0 + (i) * 4))
 void f_ResolveSuspendedPickupChainEndpoint(u8 *a);
+/* Updates the Rare Fish or Blue Bucket suspension chain: resolves the endpoint, damps the chain angle,
+ * updates the anchor, and positions each allocated chain segment. */
 s32 f_UpdateSuspendedPickupChainGeometry(u8 *a)
 {
     u8 *p;
@@ -14850,6 +15384,8 @@ s32 f_UpdateSuspendedPickupChainGeometry(u8 *a)
 
 extern u16 D_801498C4[];
 void f_DrawSuspendedPickupChainSegment(u8 *a);
+/* Allocates the controller's child records and spawns either the Rare Fish or Blue Bucket pickup according to
+ * controller variant. */
 void f_InitializeRareFishOrBucketController(u8 *a)
 {
     s32 i;
@@ -14911,6 +15447,8 @@ void f_InitializeRareFishOrBucketController(u8 *a)
     a[4]++;
 }
 
+/* Detects when the suspended pickup has reached or left its chain endpoint, extends the visible chain by one
+ * segment, and records the linked pickup position as the controller's terminal anchor. */
 void f_ResolveSuspendedPickupChainEndpoint(u8 *a)
 {
     s16 *q = (s16 *)(a + 0x60);
@@ -14946,6 +15484,8 @@ void f_ResolveSuspendedPickupChainEndpoint(u8 *a)
     a[8]--;
 }
 
+/* Integrates and clamps the Blue Bucket suspension angle and angular velocity, then derives the chain anchor
+ * position with sine and cosine. */
 s32 f_UpdateBlueBucketPendulumMotion(u8 *a)
 {
     u8 *p = a + 0x60;
@@ -15015,6 +15555,8 @@ static inline s32 inl_8012894C(s32 arg0) {
         return 1;
     }
 }
+/* Lifecycle callback for the shared Rare Fish and Blue Bucket suspension controller. Variant 0 updates the
+ * static chain; variant 1 adds pendulum motion while the pickup remains linked. */
 void f_HandleRareFishOrBucketSuspension(u8 *a) {
     u8 *p;
 
@@ -15051,6 +15593,8 @@ void f_HandleRareFishOrBucketSuspension(u8 *a) {
     }
 }
 
+/* Updates the static Rare Fish suspension state, detaching the linked pickup after its pickup behavior
+ * reaches state 2 and continuing to update the chain geometry. */
 s32 f_UpdateRareFishSuspension(s32 arg0) {
     u8 temp_v1;
     void *temp_v0;
@@ -15072,6 +15616,8 @@ s32 f_UpdateRareFishSuspension(s32 arg0) {
     }
 }
 
+/* Updates the Blue Bucket suspension state. Before detachment it runs both chain geometry and pendulum motion
+ * in supported areas; after detachment it keeps only the chain geometry active. */
 s32 f_UpdateBlueBucketSuspension(s32 arg0) {
     s32 var_v0;
     u8 temp_v1;
@@ -15104,6 +15650,9 @@ s32 f_UpdateBlueBucketSuspension(s32 arg0) {
 extern u8 D_8001B860[];
 extern u8 *D_80149E50[];
 extern u8 *D_800E7EB8;
+/* Runs the A00 table-selected event-4 item-use cutscene. It manages dialogue, two presentation-state swaps,
+ * Tomba animation timing, sound, event completion, and dialogue teardown.\n\nEvent ownership atlas: completes
+ * 0x04 Save the Crab!. */
 void f_RunA00Event4ItemUseCutscene(u8 *a) {
     switch (a[6]) {
     case 0:
@@ -15156,6 +15705,8 @@ void f_RunA00Event4ItemUseCutscene(u8 *a) {
 }
 
 #define CGH(p, o) (*(s16 *)((u8 *)(p) + (o)))
+/* Runs the Star-shaped Cog installation cutscene: removes item 0x24 with its alternate message, advances Net
+ * Bridge cutscene stage 9, sets camera targets, and closes dialogue. */
 void f_RunNetBridgeCogInstallationCutscene(u8 *a) {
     u8 *g;
 
@@ -15201,6 +15752,8 @@ void f_RunNetBridgeCogInstallationCutscene(u8 *a) {
 }
 
 extern s16 D_800BF82A;
+/* Gold Fishhook recovery sequence. Animates the hook, spawns its variant-1 pickup, advances
+ * GoldFishhookProgress, and restores control. */
 void f_HandleGoldFishhookRecovery(u8 *a) {
     u8 *g = g_CameraState_u8Array;
 
@@ -15291,6 +15844,8 @@ void f_HandleGoldFishhookRecovery(u8 *a) {
 
 extern u8 *D_80149E70;
 extern u8 D_800BFAD8;
+/* Runs the area-selected dialogue and either closes it when Tomba lacks the Star-shaped Cog or loops into the
+ * Cog-specific response while the item is owned. */
 void f_RunStarShapedCogRequirementDialogue(u8 *a) {
     switch (a[6]) {
     case 0:
@@ -15329,6 +15884,7 @@ s32 func_80129100(u8 *a) {
     return 0;
 }
 
+/* Changes a Kainen's House child model's rotation speed as rescue progress crosses 6, 7, and 0x10. */
 void f_UpdateKainenHouseRotatingEffect(u8 *a) {
     u8 *p;
     s32 d;
@@ -15382,6 +15938,8 @@ void f_UpdateKainenHouseRotatingEffect(u8 *a) {
 extern u8 *f_AllocateActor();
 void f_HandleInteriorEffectActor(u8 *a);
 #define PARTS(a) (((struct { u8 pad[0xC0]; u8 *parts[16]; } *)(a))->parts)
+/* Updates a Windmill interior child effect during cutscene stages 8, 9, and 0x0F; removes it outside the
+ * Windmill interior. */
 void f_UpdateWindmillInteriorEffect(u8 *a)
 {
     u8 *b = *(u8 **)(a + 0x10);
@@ -15457,6 +16015,8 @@ void f_UpdateWindmillInteriorEffect(u8 *a)
     f_UpdateActorSequentialAxisModelTransforms(a);
 }
 
+/* Resident-called render callback that transforms every actor part at +0xC0 onward and draws its repeated
+ * primitive column. */
 void f_DrawA00RepeatedPrimitiveActorParts(u8 *a)
 {
     s32 i;
@@ -15482,6 +16042,8 @@ void f_DrawA00RepeatedPrimitiveActorParts(u8 *a)
 typedef struct { u8 pad[0xC0]; u8 *parts[8]; } PO;
 #define PT_ff7a(p, i) (((PO *)(p))->parts[i])
 extern s16 *D_80149EBC[];
+/* Initializes interior-effect variants 0 through 2 from a local placement/model table. Variants 0/1 allocate
+ * four model records; variant 2 allocates the single Kainen's House rotating record. */
 void f_InitializeTableDrivenInteriorEffect(u8 *a)
 {
     u8 *q;
@@ -15517,6 +16079,8 @@ void f_InitializeTableDrivenInteriorEffect(u8 *a)
 }
 
 #define PT(p, i) (((AreaPartsOwner *)(p))->parts[i])
+/* Initializes interior-effect variant 3 with four quarter-turn records and the fixed scene bounds used by the
+ * Windmill interior cutscene effect. */
 void f_InitializeWindmillInteriorRotorEffect(u8 *a)
 {
     u8 *q;
@@ -15558,6 +16122,8 @@ void f_InitializeWindmillInteriorRotorEffect(u8 *a)
 }
 
 #define PT(p, i) (((AreaPartsOwner *)(p))->parts[i])
+/* Initializes interior-effect variant 4 by cloning four transforms from its linked actor, reversing X
+ * rotation, and offsetting each record along the linked transform. */
 void f_InitializeLinkedWindmillInteriorEffect(u8 *a)
 {
     u8 *o;
@@ -15611,6 +16177,8 @@ void f_InitializeLinkedWindmillInteriorEffect(u8 *a)
     H_f12c(a, 0x70) = -8;
 }
 
+/* Shared lifecycle callback for five interior visual variants. Variants 0/1 rotate table-driven records,
+ * variant 2 updates the Kainen's House effect, and variants 3/4 update Windmill interior effects. */
 void f_HandleInteriorEffectActor(u8 *a)
 {
     u8 *g;
@@ -15701,6 +16269,8 @@ typedef struct {
     s16 pts[16];
 } CurvedSupport;
 extern CurvedSupportEnds D_80149EC4[];
+/* Rebuilds the curved support's eight control points between its table-driven endpoints. It distributes
+ * horizontal/depth positions symmetrically and applies a sine-derived vertical sag. */
 void f_UpdateCurvedSupportGeometry(u8 *a)
 {
     s16 x0;
@@ -15755,6 +16325,9 @@ void f_UpdateCurvedSupportGeometry(u8 *a)
 }
 
 void f_DrawCurvedSupportSegments();
+/* Lifecycle callback for the curved support controller. It installs the segment renderer, spawns rope swings
+ * and contact children for variants 0/1 or a combined scenery child for later variants, initializes
+ * endpoints, and updates visible geometry. */
 void f_HandleCurvedSupportController(u8 *a)
 {
     s32 i;
@@ -15823,6 +16396,8 @@ typedef struct {
 typedef struct {
     s16 vx, vy, vz, pad;
 } ColumnVec;
+/* Builds and submits a repeated four-vertex primitive strip from a template. The repeat count is derived from
+ * span+0x3A divided by template+0x6E, and each row advances by the configured step. */
 void f_DrawA00RepeatedPrimitiveColumn(u8 *a, u8 *b)
 {
     ColumnPrim p;
@@ -15871,6 +16446,8 @@ void f_DrawA00RepeatedPrimitiveColumn(u8 *a, u8 *b)
     }
 }
 
+/* Resident-called render callback for only the actor's final part. It preserves the part count around common
+ * draw setup, transforms the selected part, and emits its repeated primitive column. */
 void f_DrawA00RepeatedPrimitiveFinalPart(u8 *a) {
     u8 *p;
     u8 *s;
@@ -15908,6 +16485,8 @@ static inline void inl_8012A54C(s32 kind, s16 *v, s32 parent)
         n[0x28] |= 0x80;
     }
 }
+/* Emits Windmill-collapse particle effects around the controller. Dense mode emits the primary effect every
+ * call; normal mode also cycles four offset positions and emits a secondary effect every eight frames. */
 void f_EmitWindmillCollapseParticles(u8 *a, s32 dense)
 {
     s16 v[8];
@@ -15927,6 +16506,8 @@ void f_EmitWindmillCollapseParticles(u8 *a, s32 dense)
 }
 
 u8 *f_AllocateTemplateEffectSlot();
+/* Spawns up to eight Windmill-collapse model pieces along a source part's rotated edge, assigns model slices
+ * and transforms, and emits a final collapse effect at the edge endpoint. */
 void f_SpawnWindmillCollapseDebrisPieces(u8 *a, u8 *b, s32 n)
 {
     s16 v[8];
@@ -15966,6 +16547,9 @@ void f_SpawnWindmillCollapseDebrisPieces(u8 *a, u8 *b, s32 n)
     }
 }
 
+/* Advances a Windmill-collapse effect point around the active controller, rotating its horizontal bearing by
+ * a shifted table value, increasing radial distance, lowering Y to a floor, and optionally marking the shared
+ * effect active. */
 void f_AdvanceWindmillCollapseEffectPoint(s16 *p, s32 flag, s32 sh) {
     u8 *g = D_1F800218;
     s16 dx, dz;
@@ -15997,6 +16581,7 @@ extern u8 D_8014A1E0[];
 extern u8 D_8014A1BC[];
 extern WoEnt D_8014A070[];
 #define PART_caa0(a, i) (((s16 **)((u8 *)(a) + 0xC0))[i])
+/* Animates the opening collapse sequence and advances g_WindmillCutscene from stage 3 through stage 7. */
 void f_AnimateWindmillCollapseOpening(u8 *a)
 {
     u8 *e = g_CameraState_u8Array;
@@ -16168,6 +16753,8 @@ static inline void WmFace(s16 *e)
     t = D_1F800218;
     e[0x15] = ratan2(-(s16)(U(t, 0x36) - (u16)e[5]), (s16)(U(t, 0x2E) - (u16)e[1]));
 }
+/* Main Windmill mechanism state machine. Drives camera, sound, debris, Tomba motion, and cutscene stages 7
+ * through 0x13. */
 void f_AnimateWindmillCollapseMainSequence(u8 *a)
 {
     u8 *cam = g_CameraState_u8Array;
@@ -16473,6 +17060,7 @@ void f_AnimateWindmillCollapseMainSequence(u8 *a)
 typedef struct { s16 pad0, pad2, y, pad6, x8, xA, xC, padE; } CollapseT;
 extern u8 D_80149F84[];
 extern CollapseT D_80149F90[];
+/* Animates the final falling structure pieces and advances g_WindmillCutscene from stages 0x11 through 0x15. */
 void f_AnimateWindmillCollapseFinale(u8 *a) {
     s16 v[6];
     u8 *e = g_CameraState_u8Array;
@@ -16677,6 +17265,9 @@ void f_AnimateWindmillCollapseFinale(u8 *a) {
     }
 }
 
+/* Coordinates an area-0 interior transition actor with the global interior-transition phase. It runs model
+ * open/close helpers, delays, sounds 0x17/0x18, and visibility changes for entry, exit, and the two
+ * weaponless interiors. */
 void f_UpdateA00InteriorTransitionActor(u8 *m, u8 *b)
 {
     u8 *g;
@@ -16774,6 +17365,9 @@ extern u8 *g_FileTableEntry18;
 extern s16 *D_8014A190[];
 extern IeB8 D_80109C70;
 extern u8 D_80149EE4[];
+/* Shared lifecycle callback for five Kainen/Windmill interior scene effect variants. It allocates
+ * table-driven model parts and routes transition, Windmill opening/finale/main-collapse, and linked interior
+ * updates. */
 void f_HandleA00InteriorSceneEffectActor(u8 *a)
 {
     s32 i;
@@ -16919,6 +17513,8 @@ f = g_FrameCounter_u16;
     }
 }
 
+/* Spawns a table-selected interior scene-effect child at the supplied position, links it to the parent, and
+ * marks it persistent. */
 u8 *f_SpawnA00InteriorSceneEffectChild(u8 *a, s32 b, s32 i) {
     u8 *p = f_SpawnTransientEffectAtFixedPosition(D_8014A240[i], b, -0x64);
 
@@ -16930,6 +17526,8 @@ u8 *f_SpawnA00InteriorSceneEffectChild(u8 *a, s32 b, s32 i) {
     return NULL;
 }
 
+/* Returns the signed 0x1000-unit horizontal bearing from a point to the active Windmill controller in
+ * DAT_1F800218. */
 s16 f_GetWindmillControllerBearing(u8 *a) {
     u8 *t = D_1F800218;
     s16 dx = M2C_FIELD(t, s16 *, 0x2E) - M2C_FIELD(a, s16 *, 0x2);
@@ -16938,6 +17536,8 @@ s16 f_GetWindmillControllerBearing(u8 *a) {
     return ratan2(-dz, dx);
 }
 
+/* Plays sound 6 when the actor's local cooldown reaches zero and reloads that cooldown from a rotation-banded
+ * lookup; otherwise decrements it once per update. */
 void f_UpdateA00RotatingEffectSoundTimer(u8 *a) {
     if (a[0x5F] == 0) {
         f_PlaySoundEffect(6, 4, 0x1E);
@@ -16947,6 +17547,8 @@ void f_UpdateA00RotatingEffectSoundTimer(u8 *a) {
     }
 }
 
+/* Applies the wide positive Kainen's House wobble profile around base angle +0x700, alternating normal and
+ * double-speed half cycles according to effect phase. */
 void f_UpdateKainenHouseWobbleWide(void *arg0) {
     u8 temp_v1;
 
@@ -16973,6 +17575,7 @@ void f_UpdateKainenHouseWobbleWide(void *arg0) {
     }
 }
 
+/* Applies the narrow positive Kainen's House wobble profile around base angle +0x300. */
 void f_UpdateKainenHouseWobbleNarrow(void *arg0) {
     u8 temp_v1;
 
@@ -16999,6 +17602,7 @@ void f_UpdateKainenHouseWobbleNarrow(void *arg0) {
     }
 }
 
+/* Applies the narrow inverted Kainen's House wobble profile around base angle -0x300. */
 void f_UpdateKainenHouseWobbleInverted(void *arg0) {
     u8 temp_v1;
 
@@ -17025,6 +17629,8 @@ void f_UpdateKainenHouseWobbleInverted(void *arg0) {
     }
 }
 
+/* Changes oscillation speed for three Kainen's House visual variants as rescue progress crosses 7, 8, and
+ * 0x11. */
 void f_UpdateKainenHouseWobbleEffect(u8 *a) {
     switch (a[5]) {
     case 0:
@@ -17082,6 +17688,8 @@ void f_UpdateKainenHouseWobbleEffect(u8 *a) {
 
 extern s16 D_8014A260[];
 extern s16 D_8014A268[];
+/* Lifecycle callback for table-selected Kainen-house wobble effect variants. It loads the selected model,
+ * installs its initial angle, updates the shared wobble profile, and refreshes the model. */
 void f_HandleKainenHouseWobbleEffectActor(u8 *a) {
     switch (a[4]) {
     case 0:
@@ -17105,6 +17713,8 @@ void f_HandleKainenHouseWobbleEffectActor(u8 *a) {
 }
 
 extern s16 D_1F8000DE;
+/* Lifecycle callback for six Gold Fishhook scene-prop variants. It gates them by area and quest progress;
+ * variants 0/1 rise, fade, set recovered bits 2/3, and retire after recovery. */
 void f_HandleGoldFishhookScenePropActor(u8 *a)
 {
     u8 *e = g_Tomba;
@@ -17259,6 +17869,8 @@ void f_HandleGoldFishhookScenePropActor(u8 *a)
     }
 }
 
+/* Raises one Gold Fishhook scene prop to its display height, fades its RGB channels to zero, sets recovery
+ * progress bit 2 or 3 from the variant, and retires the prop. */
 void f_FadeGoldFishhookSceneProp(u8 *a) {
     s8 v;
 
@@ -17391,6 +18003,9 @@ static inline void inl_8012E1E4(u8 *a) {
         break;
     }
 }
+/* Shared town quest visual/reward callback. Variant 0 follows Net Bridge stages 9 through 11; variant 2
+ * grants Red Key 0x1D; variants 6/7 grant Bird Clothes 0x0E and Mermaid Scale 0x23 at Stuck Fishhook stages
+ * 5/6. */
 void f_HandleTownQuestRewardVisualActor(u8 *a)
 {
     u8 *p;
@@ -17478,6 +18093,8 @@ void f_HandleTownQuestRewardVisualActor(u8 *a)
     }
 }
 
+/* Displays the Net Bridge reward visual from cutscene stage 9 through stage 10 using model 0x0F, then retires
+ * it at stage 11. */
 void f_UpdateNetBridgeRewardVisualActor(u8 *a) {
     u8 *g = g_Tomba;
 
@@ -17502,6 +18119,7 @@ void f_UpdateNetBridgeRewardVisualActor(u8 *a) {
     }
 }
 
+/* Spawns town quest reward-visual variant 2, whose completion path grants Red Key item 0x1D. */
 u8 *f_SpawnRedKeyRewardVisualActor(s32 a) {
     u8 *p = f_AllocateActor(a, 128, 3, 16);
 
@@ -17513,6 +18131,8 @@ u8 *f_SpawnRedKeyRewardVisualActor(s32 a) {
     return p;
 }
 
+/* Initializes town reward visual model 2, attaches it to a linked actor's model part, and mirrors the linked
+ * actor's active state. */
 void f_UpdateLinkedTownQuestRewardVisualActor(u8 *a) {
     u8 *p = M2C_FIELD(a, u8 **, 0x10);
 
@@ -17531,6 +18151,8 @@ void f_UpdateLinkedTownQuestRewardVisualActor(u8 *a) {
     }
 }
 
+/* Native Red Key grant boundary. It grants item 0x1D with the standard acquired message, despawns the held
+ * reward, and retires the visual actor. */
 void f_GrantRedKeyReward(void *arg0) {
     f_AddItemWithMessage(0x1D, 1);
     f_DespawnGrabbedItem(arg0);
@@ -17550,6 +18172,8 @@ void func_8012E034(void *arg0)
   *((s8 *) (((signed char *) arg0) + 8)) = new_var;
 }
 
+/* Loads town quest reward model 0x4F, applies variant-specific part rotation for visual variants 3/4, and
+ * refreshes the model. */
 void f_InitializeTownQuestRewardVisualModel(u8 *a) {
     if (f_InitializeSinglePartActorModel(a, 0xC, 0x4F) == 0) {
         switch (a[3]) {
@@ -17564,6 +18188,7 @@ void f_InitializeTownQuestRewardVisualModel(u8 *a) {
     }
 }
 
+/* Loads and refreshes town quest reward visual model 7. */
 void f_InitializeTownQuestRewardVisualModel7(void *a)
 {
     if (f_InitializeSinglePartActorModel(a, 0xC, 7) == 0) {
@@ -17571,6 +18196,8 @@ void f_InitializeTownQuestRewardVisualModel7(void *a)
     }
 }
 
+/* Displays Bird Clothes reward model 0x11 on the linked actor. At Stuck Fishhook progress stage 5 it grants
+ * item 0x0E with message, despawns the held reward, and retires the actor. */
 void f_UpdateBirdClothesRewardVisualActor(u8 *a) {
     u8 *p = M2C_FIELD(a, u8 **, 0x10);
 
@@ -17594,6 +18221,8 @@ void f_UpdateBirdClothesRewardVisualActor(u8 *a) {
     }
 }
 
+/* Displays Mermaid Scale reward model 0x0E on the linked actor. At Stuck Fishhook progress stage 6 it grants
+ * item 0x23 with message, despawns the held reward, and retires the actor. */
 void f_UpdateMermaidScaleRewardVisualActor(u8 *a) {
     u8 *p = M2C_FIELD(a, u8 **, 0x10);
 
@@ -17618,6 +18247,8 @@ void f_UpdateMermaidScaleRewardVisualActor(u8 *a) {
 }
 
 void f_HandleContactParticleActor();
+/* Runs a short contact-particle emitter. It initializes collision motion, emits one randomized particle per
+ * interval until its configured count expires, then returns to its waiting phase. */
 void f_UpdateContactParticleEmitter(u8 *a)
 {
     s32 one;
@@ -17671,6 +18302,9 @@ void f_UpdateContactParticleEmitter(u8 *a)
     }
 }
 
+/* Shared lifecycle callback for contact-particle emitters and particles. Subtype 0 initializes an emitter;
+ * subtypes 1/2 initialize an individual particle and all active subtypes use the common particle-motion
+ * update. */
 void f_HandleContactParticleActor(u8 *a) {
     switch (a[4]) {
     case 0:
@@ -17697,6 +18331,7 @@ void f_HandleContactParticleActor(u8 *a) {
 }
 
 void f_HandleContactParticleActor();
+/* Spawns subtype 0 at the supplied three-short origin. Its emission count is intensity divided by 16 plus 2. */
 u8 *f_SpawnContactParticleEmitter(u8 *a, s32 b, s16 *c) {
     u8 *p = f_AllocateActor(a, 0, 3, 0x11);
 
@@ -17712,6 +18347,8 @@ u8 *f_SpawnContactParticleEmitter(u8 *a, s32 b, s16 *c) {
     return p;
 }
 
+/* Spawns contact-particle variant 1 at the supplied position with a randomized vertical/depth offset and
+ * copies horizontal/depth velocity from the supplied vector. */
 u8 *f_SpawnDirectionalContactParticle(u8 *a, s16 *b, s16 *c) {
     u8 *p = f_AllocateActor(a, 0, 3, 0x11);
     s32 r;
@@ -17729,6 +18366,8 @@ u8 *f_SpawnDirectionalContactParticle(u8 *a, s16 *b, s16 *c) {
     return p;
 }
 
+/* Initializes an individual contact particle with a random model variant, 90-frame lifetime, shared rendering
+ * resource, and randomized motion. */
 void f_InitializeContactParticle(u8 *a) {
     s32 r = rand() & 3;
     a[0x3] = r;
@@ -17746,6 +18385,8 @@ void f_InitializeContactParticle(u8 *a) {
     f_StartActorTimedFrameSequence(a, D_8014C808, r + 0x12);
 }
 
+/* Advances particle lifetime, position, spin, and fixed-point horizontal motion. It retires inactive
+ * particles and re-randomizes motion when vertical velocity crosses its configured threshold. */
 void f_UpdateContactParticleMotion(u8 *a) {
     s16 s;
     s16 c;
@@ -17774,6 +18415,8 @@ void f_UpdateContactParticleMotion(u8 *a) {
     }
 }
 
+/* Selects randomized horizontal direction, optional spin, vertical velocity, acceleration, and reset
+ * threshold for one particle. */
 void f_RandomizeContactParticleMotion(u8 *a) {
     s16 r = rand();
 
@@ -17794,6 +18437,8 @@ void f_RandomizeContactParticleMotion(u8 *a) {
     M2C_FIELD(a, s16 *, 0x44) += r & 0x300;
 }
 
+/* Adds vertical acceleration to the particle velocity and returns nonzero once the result reaches or passes
+ * its reset threshold. */
 s32 f_AdvanceContactParticleVerticalVelocity(void *arg0) {
     u16 temp_v1;
 
@@ -17806,6 +18451,8 @@ typedef struct { u8 pad[0xC0]; u8 *s[8]; } AB;
 #define SK(k) (((AB *)a)->s[k])
 extern s32 g_ScratchMatrix0_s32Array[];
 extern s32 g_ScratchMatrix1_u8Array[];
+/* Rebuilds world transforms for every child record owned by the town barrel controller, including
+ * parent-relative barrel and seesaw rotations. */
 void f_UpdateTownBarrelChildTransforms(u8 *a)
 {
     s32 i;
@@ -17954,6 +18601,8 @@ extern SeesawRow D_8014A274[];
 extern SeesawRow D_8014A2EC[];
 extern u8 *g_FileTableEntry21;
 u8 *f_AllocateActorModelPart();
+/* Allocates and configures the barrel/seesaw child records from the controller variant table, restores
+ * persistent barrel angles, and initializes nearby linked town actors. */
 void f_InitializeTownBarrelSeesawController(u8 *a)
 {
     s32 i;
@@ -18132,6 +18781,8 @@ tbl = (s32 *)(base + r);
 }
 
 s32 f_HandleBarrelSeesawContact(AreaPartsOwner *a);
+/* Updates the barrel seesaw while idle, eases one visual component toward the configured rest angle, and
+ * enters riding motion when contact is accepted. */
 void f_UpdateBarrelSeesawIdle(AreaPartsOwner *a)
 {
     u16 h;
@@ -18176,6 +18827,8 @@ extern u8 D_800E7FC5;
 extern s32 D_8014A270;
 s32 f_EvaluateBarrelSeesawContact(u8 *a, s32 m);
 void f_ApplyBarrelSeesawContactImpulse(u8 *a);
+/* Main barrel-seesaw riding physics. Applies Tomba contact impulse, angular acceleration and limits, endpoint
+ * bounce, sound, and Tomba position correction from the rotating support. */
 void f_UpdateBarrelSeesawRide(AreaPartsOwner *a)
 {
     s16 base;
@@ -18430,6 +19083,8 @@ void f_UpdateBarrelSeesawRide(AreaPartsOwner *a)
 }
 
 void f_ActivateBarrelLinkedSegmentPair(AreaPartsOwner *a, s16 k0, s16 flag);
+/* Rotates the selected barrel child to its target angle, coordinates linked child flags, and commits that
+ * barrel's orientation bit in g_TownOfTheFishermenBarrels after snapping to the target. */
 void f_RotateSelectedTownBarrel(AreaPartsOwner *a)
 {
     s16 k;
@@ -18578,6 +19233,8 @@ void f_RotateSelectedTownBarrel(AreaPartsOwner *a)
     }
 }
 
+/* Oscillates the seesaw's linked rotation around its configured center, damps the range, and returns the
+ * controller to idle or the interrupted linked-barrel phase. */
 void f_RecenterBarrelSeesaw(AreaPartsOwner *a)
 {
     u8 v;
@@ -18651,6 +19308,8 @@ void f_RecenterBarrelSeesaw(AreaPartsOwner *a)
     }
 }
 
+/* Classifies current seesaw contact against angular movement. When requested it also derives angular
+ * acceleration from the contact side and controller geometry. */
 s32 f_EvaluateBarrelSeesawContact(u8 *a, s32 m)
 {
     u8 f = a[0x29];
@@ -18695,6 +19354,8 @@ ret2:
     return 2;
 }
 
+/* Consumes the per-frame child contact index and selects riding, barrel rotation, recentering, or endpoint
+ * response. Returns nonzero when contact changes the controller state. */
 s32 f_HandleBarrelSeesawContact(AreaPartsOwner *a)
 {
     s16 k;
@@ -18771,6 +19432,8 @@ typedef struct { s16 x, y, z, pad; } SV30;
     w->x = U(SL_6a8c(j), 0x2C) - U(SL_6a8c(0), 0x2C); \
     w->y = U(SL_6a8c(j), 0x30) - U(SL_6a8c(0), 0x30); \
     w->z = U(SL_6a8c(j), 0x34) - U(SL_6a8c(0), 0x34)
+/* Checks area visibility and child-relative proximity for the barrel/seesaw controller. Returns nonzero while
+ * one configured controller segment should remain active. */
 s32 f_IsBarrelSeesawActiveInArea(u8 *a)
 {
     SV30 v[3];
@@ -18818,6 +19481,8 @@ s32 f_IsBarrelSeesawActiveInArea(u8 *a)
     return 0;
 }
 
+/* Advances four linked child-segment state machines from a selected starting index, moving their angles in
+ * alternating directions and propagating activation to neighboring segments. */
 void f_UpdateBarrelLinkedSegmentSequence(AreaPartsOwner *a, s16 k)
 {
     s16 i;
@@ -18970,6 +19635,8 @@ static inline void f_ActivateBarrelLinkedSegmentPair_d13c(AreaPartsOwner *a, s16
     a->parts[k][0x3E] = 1;
     a->parts[k + 1][0x3E] = 1;
 }
+/* Chooses the child pair adjacent to the active barrel orientation, starts both linked segment animations,
+ * and records the sequence length used by the controller. */
 void f_TriggerBarrelLinkedSegments(AreaPartsOwner *a)
 {
     s16 k;
@@ -19005,6 +19672,10 @@ typedef struct {
     s16 id;
 } PickupLink;
 extern PickupLink g_A00IndexedPersistentPickupDefinitions_Area00[];
+/* Tests one or two table-selected persistent pickup bits and marks barrel-controller children 2 and
+ * optionally 3 unavailable by setting child+0x3E bit 0x10. Controller+0x60 bits 8..14 select the first table
+ * record; bit 1 enables the adjacent second record. Table flag 0x80 selects ApplesCollected, otherwise the
+ * record uses OtherItemsCollected. */
 void f_HideCollectedBarrelLinkedPickups(AreaPartsOwner *a) {
     PickupLink *t = g_A00IndexedPersistentPickupDefinitions_Area00;
     s16 i = 2;
@@ -19031,6 +19702,8 @@ loop:
     }
 }
 
+/* Begins a fixed-duration scripted barrel/seesaw rotation toward an endpoint, midpoint, or supplied target
+ * angle. */
 void f_BeginScriptedBarrelRotation(AreaPartsOwner *a)
 {
     s16 ang;
@@ -19065,6 +19738,8 @@ void f_BeginScriptedBarrelRotation(AreaPartsOwner *a)
     a->pad[6] = 4;
 }
 
+/* Derives the vertical offsets of one or two seesaw support child records from the main barrel angle using
+ * sine and cosine. */
 void f_UpdateBarrelSeesawSupportHeight(u8 *a)
 {
     s32 q;
@@ -19086,6 +19761,8 @@ void f_UpdateBarrelSeesawSupportHeight(u8 *a)
     }
 }
 
+/* Converts a left/right child contact index into a signed angular impulse and selects the contacted barrel
+ * child. */
 void f_ApplyBarrelSeesawContactImpulse(u8 *a) {
     u8 k = a[0x2B];
     s32 t;
@@ -19115,6 +19792,8 @@ void f_ApplyBarrelSeesawContactImpulse(u8 *a) {
     M2C_FIELD(a, s16 *, 0x6C) = t;
 }
 
+/* Restores one or two barrel child angles from g_TownOfTheFishermenBarrels. A clear mapped bit selects angle
+ * 0; a set bit selects angle 0x800. */
 void f_RestoreTownBarrelOrientations(void *arg0) {
     s16 temp_v0;
 
@@ -19135,6 +19814,7 @@ void f_RestoreTownBarrelOrientations(void *arg0) {
     }
 }
 
+/* Updates the configured linked-segment groups for barrel controllers that expose those child sequences. */
 void f_UpdateBarrelLinkedSegmentSequences(AreaPartsOwner *a)
 {
     s16 i;
@@ -19155,6 +19835,7 @@ void f_UpdateBarrelLinkedSegmentSequences(AreaPartsOwner *a)
     }
 }
 
+/* Selects and activates the linked child pair associated with one barrel's current or pending orientation. */
 void f_ActivateBarrelLinkedSegmentPair(AreaPartsOwner *a, s16 k0, s16 flag) {
     s16 k = k0;
     s16 t = (flag != 0) << 11;
@@ -19191,6 +19872,8 @@ extern u8 D_8014A4C4[][0x20];
 extern u8 D_8014A584[][0x20];
 extern u8 D_8014A5A4[][0x20];
 extern u8 D_8014A664[][0x20];
+/* Builds the animated Kainen's House fire/smoke primitives. The animation set changes before rescue, during
+ * rescue, and at progress 0x11. */
 void f_DrawKainenHouseFireEffects(u8 *a)
 {
     KfSteps tb = D_80109E48;
@@ -19287,6 +19970,8 @@ void f_DrawKainenHouseFireEffects(u8 *a)
 typedef struct { u8 pad[0xC0]; u8 *part[2]; } KfParts;
 extern u8 g_EventSaveTheCrab;
 #define KPART(x, i) (((KfParts *)(x))->part[i])
+/* Lifecycle callback for the two-part Kainen-house fire effect. It allocates and loads both model parts,
+ * rotates the active flame, draws the rescue-dependent fire effects, and refreshes the model. */
 void f_HandleKainenHouseFireEffectActor(u8 *a) {
     s32 i;
     u8 *c;
@@ -19354,6 +20039,8 @@ void f_HandleKainenHouseFireEffectActor(u8 *a) {
     }
 }
 
+/* Damps the drying-rack grab handle's angular velocity and applies a restoring impulse around angle zero.
+ * Returns nonzero when the handle has settled close enough to rest. */
 s32 f_SettleDryingRackGrabHandleRotation(AreaPartsOwner *a) {
     s16 v = M2C_FIELD(a, s16 *, 0x44);
     s16 ang = M2C_FIELD(a->parts[0], u16 *, 0xC);
@@ -19421,6 +20108,8 @@ static inline s32 DryingRackRelease(u8 *a)
     }
     return 0;
 }
+/* Updates the drying-rack grab handle. Tomba's facing, rotation, and swinging speed move it between its two
+ * vertical bounds; release and impact phases animate and settle the child model. */
 void f_UpdateDryingRackGrabHandle(u8 *a)
 {
     u8 *t = g_Tomba;
@@ -19522,6 +20211,8 @@ void f_UpdateDryingRackGrabHandle(u8 *a)
 }
 
 u8 *f_SpawnDryingRackController(s32 a);
+/* Lifecycle callback for the drying-rack grab handle. It loads the handle model and travel bounds, spawns the
+ * linked drying-rack controller, and runs grab-handle motion while the scene is active. */
 void f_HandleDryingRackGrabHandleActor(u8 *a)
 {
     u8 *g;
@@ -19571,6 +20262,8 @@ void f_HandleDryingRackGrabHandleActor(u8 *a)
 }
 
 u8 *f_SpawnDryingRackController(s32 a);
+/* Initializes the drying-rack scene actor's fixed configuration and spawns/stores its linked drying-rack
+ * controller. */
 void f_InitializeDryingRackSceneController(u8 *a)
 {
     u8 *g = (u8 *)&g_GameState;
@@ -19590,6 +20283,8 @@ void f_InitializeDryingRackSceneController(u8 *a)
 }
 
 extern s8 g_TombaX_s8Array[];
+/* Shared Aquatic Plant callback. Dispatches initialization, idle, shape transitions, grabbed motion, release,
+ * destruction, hit wobble, collision bounds, and model visibility. */
 void f_HandleAquaticPlantActor(void *arg0) {
     u8 temp_a0;
     u8 temp_v1;
@@ -19646,6 +20341,8 @@ block_13:
 
 extern s16 D_8014A6B4[][3];
 extern u16 g_GroundYaw_u16;
+/* Initializes one Aquatic Plant variant from its placement table, spawns trapped Small Fish for variants 0
+ * and 2, suppresses already destroyed variants, and configures model scale and collision. */
 void f_InitializeAquaticPlantActor(u8 *a) {
     s32 t;
     u8 *c;
@@ -19718,6 +20415,8 @@ void f_InitializeAquaticPlantActor(u8 *a) {
 extern s8 g_FrameCounter[];
 typedef struct { s16 x, y, z; } AreaVec3s;
 extern AreaVec3s D_8014A684[];
+/* Updates the plant's idle scale animation, synchronizes linked orientation state, and enters grabbed motion
+ * after valid contact. */
 void f_UpdateAquaticPlantIdle(u8 *a) {
     s16 i;
 
@@ -19748,6 +20447,8 @@ extern u16 g_A00AquaticPlantIndexedPickupMap[];
 extern u8 *f_SpawnAreaIndexedPersistentPickupOnce();
 #define UH(p, o) (*(u16 *)((u8 *)(p) + (o)))
 #define PART0(a) (*(u8 **)((a) + 0xC0))
+/* Consumes plant hit/contact input and applies a damped alternating rotation wobble, optional linked effect,
+ * and impact sound. */
 void f_UpdateAquaticPlantHitWobble(u8 *a)
 {
     u8 *c = NULL;
@@ -19834,6 +20535,8 @@ damp:
 }
 
 #define W_5ed0(p, o) (*(u8 **)((u8 *)(p) + (o)))
+/* Interpolates the plant child model between its two configured scale states, changes model data at threshold
+ * crossings, and returns to grabbed-motion handling at the target. */
 void f_UpdateAquaticPlantShapeTransition(u8 *a)
 {
     s8 snd;
@@ -19878,6 +20581,8 @@ void f_UpdateAquaticPlantShapeTransition(u8 *a)
 }
 
 extern u8 g_Tomba[];
+/* Oscillates plant scale while Tomba is attached, adjusts Tomba's depth during one motion half, and restores
+ * the idle shape when contact ends. */
 void f_UpdateAquaticPlantGrabMotion(u8 *a)
 {
     s32 r = 0;
@@ -19949,6 +20654,8 @@ void f_UpdateAquaticPlantGrabMotion(u8 *a)
     f_UpdateAquaticPlantCollisionBounds(a);
 }
 
+/* Plays the variant-specific destruction effects, starts event 0x7F, sets the plant variant bit, increments
+ * the destroyed count, and shows custom message 0x6E/0x41 after ten plants. */
 void f_DestroyAquaticPlant(u8 *a)
 {
     u8 *p = a + 0x2C;
@@ -19975,6 +20682,8 @@ void f_DestroyAquaticPlant(u8 *a)
     a[4] = 3;
 }
 
+/* Derives a plant shape state from its linked scenery controller's orientation and starts the matching scale
+ * transition when that state changes. */
 s32 f_SyncAquaticPlantLinkedState(u8 *a)
 {
     u8 *e;
@@ -20029,6 +20738,8 @@ s32 f_SyncAquaticPlantLinkedState(u8 *a)
 }
 
 void f_HandleAquaticPlantActor();
+/* Spawns one or two Aquatic Plant actors from a placement record. The low seven bits select the first
+ * variant; placement flag bit 1 adds the adjacent variant. Both use the shared plant callback. */
 void f_SpawnAquaticPlantActors(u8 *a) {
     s32 k;
     s16 n;
@@ -20055,6 +20766,7 @@ void f_SpawnAquaticPlantActors(u8 *a) {
     }
 }
 
+/* Starts the plant's return-to-idle motion after its active contact flag clears. */
 void f_ReleaseAquaticPlantGrab(u8 *a)
 {
     if (a[0x29] == 0) {
@@ -20071,6 +20783,8 @@ typedef union {
     s16 h[0x60];
 } ActorH;
 #define H(o) h[(o) / 2]
+/* Applies and damps the short child-model rotation kick selected by plant contact direction, resetting it on
+ * renewed contact. */
 void f_UpdateAquaticPlantRotationKick(u8 *a) {
     switch (F16(a, 0x78)) {
     case 1:
@@ -20096,6 +20810,8 @@ void f_UpdateAquaticPlantRotationKick(u8 *a) {
     }
 }
 
+/* Configures scale velocity, amplitude, center, and step size for the plant's idle, grabbed, or fast-return
+ * motion modes. */
 void f_ConfigureAquaticPlantMotion(ActorH *a, s16 k) {
     a->H(0x50) = a->H(0x4E) = a->H(0x62) * 32 + 0x30;
     switch (k) {
@@ -20120,6 +20836,8 @@ void f_ConfigureAquaticPlantMotion(ActorH *a, s16 k) {
     }
 }
 
+/* Converts the plant's current contact and movement direction into a rotation-kick state and returns 0, 1, or
+ * 2 for no contact, normal contact, or alternate linked state. */
 s32 f_ClassifyAquaticPlantContact(u8 *a) {
     if (a[0x29] != 0) {
         if (M2C_FIELD(a, s16 *, 0x78) == 0) {
@@ -20139,6 +20857,8 @@ s32 f_ClassifyAquaticPlantContact(u8 *a) {
     return 0;
 }
 
+/* Scales the plant's horizontal and vertical collision bounds from the child model's current X/Y scale and
+ * variant dimensions. */
 void f_UpdateAquaticPlantCollisionBounds(u8 *a) {
     s32 k1, k2, t;
 
@@ -20175,6 +20895,8 @@ static inline s32 swing_hit(u8 *a) {
     }
     return 0;
 }
+/* Updates a one-segment grab swing. It animates idle rotation, tracks Tomba's rotation and swinging speed
+ * while attached, then applies direction-dependent release velocity and damped settling. */
 void f_UpdateSingleSegmentSwingMotion(u8 *a) {
     u8 *t = g_Tomba;
     s16 ang;
@@ -20292,6 +21014,8 @@ void f_UpdateSingleSegmentSwingMotion(u8 *a) {
     }
 }
 
+/* Lifecycle callback for the one-segment grab swing. It allocates the segment model, initializes the variant
+ * height, updates swing motion while in range, and resets or cleans up outside the supported scene state. */
 void f_HandleSingleSegmentSwingActor(u8 *a)
 {
     s16 v;
@@ -20344,6 +21068,8 @@ typedef struct {
     u8 *parts[2];
 } TwoPartActor;
 #define PARTS_013d(p) (((TwoPartActor *)(p))->parts)
+/* Lifecycle callback for an unidentified two-part outdoor scenery actor. It loads two models and eases their
+ * local rotations toward distance- and contact-selected targets. */
 void f_HandleA00TwoPartReactiveSceneryActor(u8 *a)
 {
     s32 i;
@@ -20454,6 +21180,8 @@ void f_HandleA00TwoPartReactiveSceneryActor(u8 *a)
     }
 }
 
+/* Draws the net bridge as repeated 0x78-unit textured strip segments plus a final partial segment from the
+ * controller's screen-space endpoints. */
 void f_DrawNetBridgeStrip(u8 *a, s16 len)
 {
     ColumnPrim p;
@@ -20515,6 +21243,8 @@ typedef struct { u8 pad[0x28]; u8 f28[0x14]; s32 t[3]; } WCam;
 #define PTI(a, i) (((PO_e93d *)(a))->parts[i])
 extern WMtx g_ScratchMatrix0_WMtx;
 extern WCam g_Camera_WCam;
+/* Resident-called Net Bridge render callback. It derives four endpoints from the first and last bridge
+ * segments and draws four oriented support strips to fixed world anchors. */
 void f_DrawNetBridgeSupportStrips(u8 *a) {
     s32 i;
     u8 *q;
@@ -20597,6 +21327,8 @@ typedef struct {
 #define BPARTS(p) (((BridgeActor *)(p))->parts)
 extern u16 D_800E8046;
 extern u16 D_8014A76C[];
+/* Runs the bridge collapse sequence after g_NetBridgeCutscene reaches 0x0E. It drives camera, translation,
+ * rotation, child segments, bounce, and finally sets stage 0x0F. */
 void f_AnimateNetBridgeCollapse(u8 *a)
 {
     u8 *e;
@@ -20690,6 +21422,8 @@ void f_AnimateNetBridgeCollapse(u8 *a)
     }
 }
 
+/* Applies the collapsed bridge's vertical spring response from Tomba contact, velocity, and impact flags,
+ * then clears the per-frame bridge contact flag. */
 void f_UpdateCollapsedNetBridgeMotion(u8 *a)
 {
     u8 *g;
@@ -20752,6 +21486,8 @@ void f_UpdateCollapsedNetBridgeMotion(u8 *a)
     a[0x29] = 0;
 }
 
+/* Finds the bridge segment under Tomba, projects Tomba onto its slope, clears downward velocity, and records
+ * contact direction on both actors. */
 void f_ResolveTombaOnNetBridge(u8 *a, u8 *b)
 {
     s32 r;
@@ -20883,6 +21619,8 @@ static inline s32 inl_80134C5C(u8 *a, u8 *b)
     }
     return r;
 }
+/* Tests a moving actor against the bridge slope and emits an impact effect when the actor crosses the segment
+ * surface. */
 void f_CheckNetBridgeImpact(u8 *a, u8 *b)
 {
     s16 idx;
@@ -20924,6 +21662,8 @@ static inline s32 FindNetBridgeSegment(u8 *a, u8 *b)
     }
     return r;
 }
+/* Projects a generic moving actor onto the active bridge segment, sets its floor-contact flag, and adjusts
+ * velocity for the segment slope. */
 void f_ResolveActorOnNetBridge(u8 *a, u8 *b)
 {
     s16 idx;
@@ -20976,6 +21716,8 @@ typedef struct {
 } NbActor;
 typedef struct { u8 pad[0x10]; void *w10; void *w14; } NbChild;
 extern u16 D_8014A758[];
+/* Top-level net bridge callback. Allocates ten bridge segments, spawns five linked Small Fish actors, selects
+ * intact/collapse or post-collapse state, and updates bridge geometry each frame. */
 void f_HandleNetBridgeController(NbActor *a)
 {
     s32 st = a->b[4];
@@ -21157,6 +21899,8 @@ static inline void RopeFollow(u8 *a, u8 *g)
         break;
     }
 }
+/* Runs the four-segment rope swing interaction state machine: idle bob, attach transition, Tomba-driven swing
+ * translation and segment rotation, release impulse, and damped return to rest. */
 void f_UpdateRopeSwingInteraction(u8 *a)
 {
     u8 *g = g_Tomba;
@@ -21359,6 +22103,9 @@ static inline void RopeInitParts(u8 *a)
         break;
     }
 }
+/* Lifecycle callback for a rope swing child owned by the curved support controller. It allocates four segment
+ * records for the first two variants, selects table-driven placement and bounds, and delegates active
+ * interaction to f_UpdateRopeSwingInteraction. */
 void f_HandleRopeSwingActor(u8 *a)
 {
     s32 k;
@@ -21429,6 +22176,8 @@ void f_HandleRopeSwingActor(u8 *a)
     }
 }
 
+/* Spawns a rope swing child, links it to the curved support controller, installs f_HandleRopeSwingActor, and
+ * records the table variant. */
 u8 *f_SpawnRopeSwingActor(s32 a, u8 b) {
     u8 *p = f_AllocateActorRecordByType(2, 4, 0);
 
@@ -21449,6 +22198,8 @@ static inline s32 pend_flag(void) {
     }
     return 0;
 }
+/* Lifecycle callback for a one-part pendulum platform. It integrates bounded angular velocity, moves the
+ * platform along a 0x340-radius sine arc, carries Tomba on contact, and manages movement sound. */
 void f_HandleA00PendulumPlatformActor(u8 *a)
 {
     s16 ang;
@@ -21573,6 +22324,8 @@ void f_HandleA00PendulumPlatformActor(u8 *a)
     }
 }
 
+/* Draws the Wind It Up mechanism's repeated cable strip in 0x78-unit sections plus a final remainder, using
+ * the controller's anchor coordinates and configured half-width. */
 void f_DrawWindItUpCableStrip(u8 *a, s32 len)
 {
     ColumnPrim p;
@@ -21629,6 +22382,8 @@ void f_DrawWindItUpCableStrip(u8 *a, s32 len)
 }
 
 #define FP(p, o) M2C_FIELD(p, u8 **, o)
+/* Mechanism draw callback. It transforms the fourth child record's position into scratch space and calls
+ * f_DrawWindItUpCableStrip with the controller's current cable length. */
 void f_DrawWindItUpMechanismCable(u8 *a) {
     u8 *c;
     u8 *s;
@@ -21647,6 +22402,9 @@ void f_DrawWindItUpMechanismCable(u8 *a) {
     f_DrawWindItUpCableStrip(a, F16(a, 0xBA));
 }
 
+/* Advances the Wind It Up mechanism's bridge-linked visual sequence. It initializes the cog model, captures
+ * the shared actor at Net Bridge stage 0x0D, mirrors its animation into two child records, and finishes with
+ * sound 0x8E at stage 0x0F. */
 void f_UpdateWindItUpBridgeSequence(u8 *a)
 {
     u8 *w;
@@ -21690,6 +22448,9 @@ typedef struct { s32 x, y, z; } BV3W;
 typedef struct { s16 a, b, c, d, e; } BRow5;
 extern BRow5 D_8014A7E4[];
 extern u8 g_PresentationBusyFlags;
+/* Lifecycle callback for the Wind It Up cog mechanism. In the Tiny Tomba path it plays Tomba scripted
+ * animations 0xCF and 2, spawns the Star-shaped Cog actor through item ID 0x24, and sets g_RemovedCogs bit 0.
+ * Otherwise it waits for Net Bridge stage 0x0C before running the linked bridge visual sequence. */
 void f_HandleWindItUpCogMechanism(u8 *a) {
     s32 i, k;
     s16 e;
@@ -21835,6 +22596,9 @@ void f_HandleWindItUpCogMechanism(u8 *a) {
 
 extern u8 g_IntroCutscene;
 extern u8 g_Tomba_zone;
+/* Lifecycle callback for a multipart town actor spawned by the Fishermen's Town barrel/seesaw controller. It
+ * initializes the variant model-part chain, waits for its linked controller, runs the sequential animation,
+ * and updates all child matrices. */
 void f_HandleSegmentedTownActor(void *arg0) {
     u8 temp_v1;
     u8 temp_v1_2;
@@ -21882,6 +22646,8 @@ extern u8 D_8014A9A4[];
 extern s16 *D_8014A994[];
 extern u8 *f_AllocateActorModelPart();
 #define PARTS(a) (((struct { u8 pad[0xC0]; u8 *parts[16]; } *)(a))->parts)
+/* Allocates and initializes the segmented town actor's table-driven model parts. Variants 0, 1, 2, and 3 use
+ * 6, 9, 10, and 9 parts; variant 3 reuses the variant-1 placement and model table. */
 void f_InitializeSegmentedTownActor(u8 *a)
 {
     s16 *d;
@@ -21944,6 +22710,8 @@ static inline void SegFinal(u8 *a, s32 n, s32 sel)
     LAST(a)[0x3F] = 8;
     f_ConfigureSegmentedTownActorMorph(a, n, sel);
 }
+/* Runs the multipart actor's sequential rotation and final-part state machine. Nonzero variants also drive
+ * mesh morphing, camera lift state, custom messages 0x23/0x25, and launched-child effects. */
 void f_UpdateSegmentedTownActorSequence(u8 *a) {
     s32 i;
     s32 k = 0x200;
@@ -22190,6 +22958,8 @@ void f_UpdateSegmentedTownActorSequence(u8 *a) {
 
 extern void f_HandleLaunchedTownActorChild();
 #define LAST(a) (PARTS(a)[(a)[9] - 1])
+/* Emits the variant-specific sound/effect at the actor's final model part. Nonzero variants can also spawn
+ * the launched child handled by f_HandleLaunchedTownActorChild. */
 void f_EmitSegmentedTownActorEffect(u8 *a)
 {
     s16 v[6];
@@ -22253,6 +23023,8 @@ extern s16 D_8014C4FC[];
 extern s16 D_8014C60C[];
 extern s16 D_8014C63C[];
 extern s16 D_8014C74C[];
+/* Builds per-vertex interpolation deltas for the final model part of nonzero variants. The selected
+ * source/target mesh tables depend on actor variant and morph mode. */
 void f_ConfigureSegmentedTownActorMorph(u8 *a, s16 n, s16 sel) {
     u8 *base;
     s32 *offs;
@@ -22363,6 +23135,8 @@ void f_ConfigureSegmentedTownActorMorph(u8 *a, s16 n, s16 sel) {
 
 typedef struct { u8 pad[0x10]; s16 v[9]; s16 pad2; } MV9;
 typedef struct { u8 pad[0x14]; s16 v[12]; } MV12;
+/* Applies one frame of the configured final-part vertex morph and returns nonzero when its duration expires.
+ * Optimized table pointers appear as caller-live temporary registers in the decompiler. */
 s32 f_ApplySegmentedTownActorMorph(u8 *a) {
     u8 k = a[3];
     u16 *h;
@@ -22421,6 +23195,8 @@ s32 f_ApplySegmentedTownActorMorph(u8 *a) {
 }
 
 void f_HandleSegmentedTownActor();
+/* Spawns the multipart actor for a Fishermen's Town barrel/seesaw controller and copies its scene variant.
+ * Controller variant 0 uses actor variant 3 during Intro Cutscene stage 2. */
 void f_SpawnSegmentedTownActor(u8 *a) {
     u8 *p = f_AllocateActor(a, 3, 4, 0xA);
 
@@ -22443,6 +23219,7 @@ typedef struct {
     u8 b[0xC0];
     u8 *parts[1];
 } PartsActor;
+/* Builds the common transform and applies every model part's per-axis scale to its matrix. */
 void f_UpdateSegmentedTownActorMatrices(PartsActor *a0) {
     PartsActor *a = a0;
     s32 pad[4];
@@ -22457,6 +23234,8 @@ void f_UpdateSegmentedTownActorMatrices(PartsActor *a0) {
     }
 }
 
+/* Waits for linked-controller field +0x76 to become 1, then starts the actor sequence. Nonzero variants raise
+ * g_CameraUp while the linked controller's +0x78 state is clear. */
 void f_WaitForSegmentedTownActorTrigger(u8 *a) {
     u8 *p;
 
@@ -22476,6 +23255,8 @@ void f_WaitForSegmentedTownActorTrigger(u8 *a) {
     }
 }
 
+/* Area-0 entrance state machine for warp destination 0x0813. It loads or activates its trigger by area
+ * ownership, waits for contact while weapons are disabled, runs the transition, and arms the warp. */
 void f_HandleA00Warp0813Entrance(u8 *a)
 {
     u8 *g = g_Tomba;
@@ -22522,6 +23303,9 @@ void f_HandleA00Warp0813Entrance(u8 *a)
 extern u8 g_EventTheTinyMousesHouse;
 extern u8 g_Tomba_statusFlags;
 extern u8 D_8014AA00[];
+/* Handles the Tiny Mouse's House entrance and dialogue. It starts event 0x45 when required, presents the
+ * pre-event interaction, runs the entrance transition, and arms warp destination 0x1400.\n\nEvent ownership
+ * atlas: starts 0x45 The Tiny Mouse's House. */
 void f_HandleTinyMousesHouseEntrance(u8 *a) {
     u8 *g = g_Tomba;
     s32 k;
@@ -22628,6 +23412,9 @@ extern u32 D_800BF814;
 extern u8 g_TransitionDirection;
 extern u8 D_800BF9DB;
 extern u8 g_Tomba_facing;
+/* Shared lifecycle callback for six Fishermen's Town entrance and transition variants. It initializes
+ * table-driven bounds, handles area/interior transitions, locked-door messaging, warp 0x0813, Tiny Mouse's
+ * House, and model refresh. */
 void f_HandleFishermensTownEntranceActor(u8 *a)
 {
     u8 v;
@@ -22803,6 +23590,9 @@ void f_HandleFishermensTownEntranceActor(u8 *a)
 
 typedef struct { u16 x, y, z, w; } CurvePt;
 extern CurvePt D_8014AA38[];
+/* Lifecycle callback for one of two contact actors positioned on the curved support. It derives its placement
+ * from the parent variant and endpoint bounds, follows the parent's sine curve, and runs common
+ * contact/render updates. */
 void f_HandleCurvedSupportContactActor(u8 *a)
 {
     u8 *p = *(u8 **)(a + 0x10);
@@ -22862,6 +23652,8 @@ void f_HandleCurvedSupportContactActor(u8 *a)
     }
 }
 
+/* Spawns one curved-support contact actor, links it to the parent, installs
+ * f_HandleCurvedSupportContactActor, and records which of the two table-defined sides it occupies. */
 u8 *f_SpawnCurvedSupportContactActor(s32 a, u8 b) {
     u8 *p = f_AllocateActorRecordByType(1, 4, 0);
 
@@ -22876,6 +23668,8 @@ u8 *f_SpawnCurvedSupportContactActor(s32 a, u8 b) {
 }
 
 extern u8 D_800BF9EA;
+/* Projects g_DryingFish into the four rack slots. Ready slots spawn collectible Dried Fish; unfinished slots
+ * spawn drying visuals. */
 void f_SpawnDryingRackContents(AreaPartsOwner *a)
 {
     u8 *g;
@@ -22932,6 +23726,8 @@ void f_SpawnDryingRackContents(AreaPartsOwner *a)
 }
 
 extern u8 g_ItemUseState;
+/* Consumes the active Small Fish use interaction and fills the next free low bit in g_DryingFish before
+ * spawning its rack visual. */
 void f_HandleDryingRackFishPlacement(AreaPartsOwner *a)
 {
     u8 *g = g_Tomba;
@@ -22989,6 +23785,8 @@ void f_HandleDryingRackFishPlacement(AreaPartsOwner *a)
     }
 }
 
+/* Advances the drying rack's linked segment rotations in alternating directions toward their deployed
+ * quarter-turns, propagating rotation to the next segment and lowering the rack as each joint settles. */
 s32 f_DeployDryingRackSegments(AreaPartsOwner *a)
 {
     s16 i;
@@ -23046,6 +23844,8 @@ s32 f_DeployDryingRackSegments(AreaPartsOwner *a)
 }
 
 #define SLOT(b, i) ((b)->parts[i])
+/* Retracts one drying-rack joint chain at a time toward angle zero, propagates inverse rotation to its
+ * neighbor, raises the rack as joints settle, and returns nonzero once the final segment is at rest. */
 s32 f_RetractDryingRackSegments(AreaPartsOwner *a)
 {
     s16 i;
@@ -23110,6 +23910,8 @@ s32 f_RetractDryingRackSegments(AreaPartsOwner *a)
     return H_f12c(SLOT(a, j), 0x16) == 0;
 }
 
+/* Oscillates the drying rack's hanging child models around small pitch/yaw limits while the rack moves.
+ * Returns nonzero when the last segment reaches the controller's vertical threshold. */
 s32 f_AnimateDryingRackContents(AreaPartsOwner *a, AreaPartsOwner *b)
 {
     s32 i;
@@ -23157,6 +23959,8 @@ static inline void inl_8013A784(u8 *a) {
     } while (M2C_FIELD(a, s16 *, 0x32) < lim);
     M2C_FIELD(a, s32 *, 0x30) = y;
 }
+/* Initializes the drying-rack controller's coordinates and thirteen segment records, projects the persistent
+ * rack state, and settles the rack geometry. */
 void f_InitializeDryingRackControllerState(u8 *a) {
     s32 i;
     u8 *e;
@@ -23216,6 +24020,8 @@ static inline s32 DryingRackInit(AreaPartsOwner *a)
     f_SpawnDryingRackContents(a);
     return 0;
 }
+/* Top-level drying-rack/net controller. It owns thirteen segment records, Cog and fish spawns, follows the
+ * linked grab handle, moves between rack bounds, and updates persistent drying state. */
 void f_HandleDryingRackController(AreaPartsOwner *a)
 {
     u8 *g;
@@ -23329,6 +24135,7 @@ void f_HandleDryingRackController(AreaPartsOwner *a)
 }
 
 void f_HandleDryingRackController();
+/* Spawns the drying-rack controller, links it to the grab handle, and installs f_HandleDryingRackController. */
 u8 *f_SpawnDryingRackController(s32 a) {
     u8 *p = f_AllocateActorRecordByType(3, 4, 0);
 
@@ -23341,6 +24148,8 @@ u8 *f_SpawnDryingRackController(s32 a) {
     return p;
 }
 
+/* Advances the drying rack one update at a time, articulating its segments until the variant-selected target
+ * height is reached, then snaps to the exact fixed-point target. */
 void f_DeployDryingRackToConfiguredHeight(u8 *a) {
     s32 lim;
     s32 y;
@@ -23360,6 +24169,8 @@ void f_DeployDryingRackToConfiguredHeight(u8 *a) {
     M2C_FIELD(a, s32 *, 0x30) = y;
 }
 
+/* Standalone drying-rack setup path. It allocates thirteen segment records, projects Cog and fish state, and
+ * returns zero on success. */
 s32 f_SetupDryingRackController(AreaPartsOwner *a) {
     s32 i;
     u8 *g;
@@ -23388,6 +24199,9 @@ s32 f_SetupDryingRackController(AreaPartsOwner *a) {
 #define PT_e2d4(a, i) (*(u8 **)((a) + 0xC0 + (i) * 4))
 extern s16 *D_8014AAB0[];
 extern s16 D_8014AA90[];
+/* Lifecycle callback for later curved-support variants. It allocates a two-segment model; variant 0 reacts to
+ * Tomba and spawns Lost and Found fish, while variants 1/2 reuse rope-swing interaction and variant 2 has
+ * fixed table placement. */
 void f_HandleCurvedSupportSceneryActor(u8 *a) {
     s32 i;
     s16 *p;
@@ -23480,6 +24294,8 @@ void f_HandleCurvedSupportSceneryActor(u8 *a) {
     }
 }
 
+/* Spawns the combined scenery child for a later curved-support variant, links it to the parent, and installs
+ * f_HandleCurvedSupportSceneryActor. */
 u8 *f_SpawnCurvedSupportSceneryActor(s32 a, u8 b) {
     u8 *p = f_AllocateActorRecordByType(2, 4, 0);
 
@@ -23493,6 +24309,8 @@ u8 *f_SpawnCurvedSupportSceneryActor(s32 a, u8 b) {
     return p;
 }
 
+/* Starts a contact-particle emitter when the curved-support scenery receives contact, tracks the emitter
+ * through its active phases, and permits a new emitter after Tomba's Z position changes. */
 void f_UpdateCurvedSupportContactParticles(u8 *a)
 {
     switch (a[5]) {
@@ -23526,6 +24344,8 @@ void f_UpdateCurvedSupportContactParticles(u8 *a)
     }
 }
 
+/* Lifecycle callback for the curved-support contact emitter. It initializes collision bounds and timers,
+ * emits contact particles while active, handles forced-contact state, and clears hit flags. */
 void f_HandleCurvedSupportContactEmitterActor(void *arg0) {
     u8 temp_v1;
 
@@ -23587,6 +24407,8 @@ typedef struct { s16 unk0; s16 x, y, z; } PartPose;
 extern PartPose D_8014AABC[3];
 extern PartPose D_8014AAD4[3];
 typedef struct { u8 pad[0x5E]; u8 pose; u8 pad2[0xC0 - 0x5F]; s16 *parts[3]; } PosedActor;
+/* Configures the Magic Flower's three model parts from one of two coordinate/model-index tables and records
+ * whether the watered model state is active. */
 void f_SetMagicFlowerModelState(PosedActor *a, s32 b, s32 c) {
     s32 i;
 
@@ -23607,6 +24429,9 @@ void f_SetMagicFlowerModelState(PosedActor *a, s32 b, s32 c) {
 }
 
 void D_8004C930();
+/* Runs a Magic Flower watering and bloom sequence. It records the flower bit in g_MagicFlowersWatered, shows
+ * message 0x5B, changes the three-part model, spawns water/bloom effects, and handles the later contact
+ * animation. */
 void f_UpdateMagicFlowerWateringSequence(u8 *a, s32 b) {
     u16 v;
     u8 *p;
@@ -23687,6 +24512,9 @@ void f_UpdateMagicFlowerWateringSequence(u8 *a, s32 b) {
     }
 }
 
+/* Full Magic Flower lifecycle callback. It projects watered-state bits into model state, handles Tomba
+ * interaction and custom messages 0x61/0x62, runs the watering sequence, and refreshes collision and model
+ * state. */
 void f_HandleMagicFlowerActor(u8 *a)
 {
     s32 s = a[4];
@@ -23775,6 +24603,8 @@ typedef struct {
     u8 pad64[0x5C];
     u8 *parts[3];
 } DoorActor;
+/* Allocates and initializes the Evil Pig door's three model-part records, collision bounds, scale, color, and
+ * orientation from its placement/model table. Returns nonzero when insufficient model slots are available. */
 s32 f_InitializeEvilPigDoorActor(DoorActor *a, s16 *d) {
     s32 i;
     s32 n;
@@ -23825,6 +24655,9 @@ s32 f_InitializeEvilPigDoorActor(DoorActor *a, s16 *d) {
     return 0;
 }
 
+/* Matches an Evil Pig door against the current travel list, suppresses destroyed doors, initializes its
+ * model, and selects open, closed, or entering state from current area and the persistent opened-door
+ * bitfield. */
 void f_InitializeEvilPigDoorFromTravelState(u8 *a, s32 b) {
     s32 i;
     s32 found;
@@ -23868,6 +24701,8 @@ done:
 }
 
 extern u16 D_1F8000D6;
+/* Runs the Evil Pig door opening transition: locks scene control, faces the door toward Tomba, rotates its
+ * two leaves apart, waits, sets the persistent opened bit, and restores scene control. */
 void f_OpenEvilPigDoor(u8 *a) {
     u8 *t;
 
@@ -23921,6 +24756,8 @@ void f_OpenEvilPigDoor(u8 *a) {
     }
 }
 
+/* Moves and fades Tomba into an open Evil Pig door after contact, then starts the door's table-selected warp
+ * destination. */
 void f_EnterEvilPigDoor(u8 *a) {
     u8 *t = g_Tomba;
     u8 v;
@@ -23973,6 +24810,9 @@ void f_EnterEvilPigDoor(u8 *a) {
 #define P_7be1(p, o) (*(u8 **)((u8 *)(p) + (o)))
 extern u16 g_Camera_u16Array[];
 extern u16 g_CameraState_u16Array[];
+/* Runs the Evil Pig door destruction cutscene. It sets the persistent destroyed bit, locks camera/player
+ * state, shakes and bursts all three model parts into effects, then removes the door and restores scene
+ * control. */
 void f_DestroyEvilPigDoor(u8 *a, u16 *b) {
     s16 v[8];
     u8 *p;
@@ -24058,6 +24898,8 @@ void f_DestroyEvilPigDoor(u8 *a, u16 *b) {
 
 extern ClutCycle D_8014ABDC[];
 extern s8 D_8014C77C[];
+/* Initializes or advances the compact animated-texture stream used by the Evil Pig door scene and uploads its
+ * selected frame. */
 void f_UpdateEvilPigDoorAnimatedTexture(s32 arg0) {
     ClutRect r;
     s32 i;
@@ -24088,6 +24930,8 @@ void f_UpdateEvilPigDoorAnimatedTexture(s32 arg0) {
     }
 }
 
+/* Full Evil Pig Door lifecycle callback. It initializes the door from persistent travel state, updates its
+ * animated texture, and routes open, enter, and destruction behavior. */
 void f_HandleEvilPigDoorActor(u8 *a)
 {
     switch (a[4]) {
@@ -24147,6 +24991,9 @@ void f_HandleEvilPigDoorActor(u8 *a)
 
 extern u8 D_8014AC18[];
 extern u8 D_8014AF20[];
+/* Update callback for local effect type 0x100. Six Kainen-house placement records spawn this progress-gated
+ * model effect; it selects the pre- or post-progress animation data and retires after Kainen-house progress
+ * 0x1B. */
 void f_UpdateKainenHouseProgressEffectActor(u8 *a)
 {
     u8 *p;
@@ -24203,6 +25050,8 @@ if (k == c) {
 }
 
 typedef struct { s16 x, y, z, w; } Particle8;
+/* Update callback for local effect type 0x101, spawned by the Kainen-house scene controller. It initializes
+ * one or seven particles according to quest progress and advances their randomized falling drift. */
 void f_UpdateKainenHouseFallingParticleActor(u8 *a)
 {
     s32 n;
@@ -24272,6 +25121,8 @@ void f_UpdateKainenHouseFallingParticleActor(u8 *a)
     }
 }
 
+/* Update callback for local effect type 0x103. It advances five points around a rising, accelerating spiral
+ * and is spawned by the segmented town actor's variant effect path. */
 void f_UpdateA00SpiralParticleActor(u8 *a)
 {
     s32 i;
@@ -24339,6 +25190,9 @@ typedef struct { s16 x, y, z; } V3C9C0;
 extern u8 D_80109FC0[];
 extern s32 D_80109FC4[];
 extern V3C9C0 D_80109FD6[];
+/* Update callback used by local effect types 0x104 and 0x106. It runs the Kainen-house fire transition,
+ * controls its vertical reveal, plays fire sounds, and advances house progress to 7 and 0x11 at the two
+ * proven transition boundaries. */
 void f_UpdateKainenHouseFireSequenceActor(u8 *a)
 {
     u8 *q = a + 0x50;
@@ -24554,6 +25408,9 @@ static inline void Fade(u8 *a, u8 *z, u8 *c, s8 x)
     c[1] = g;
     c[2] = b;
 }
+/* Custom draw callback shared by local effect types 0x104 and 0x106. It transforms the current fire mesh,
+ * applies the sequence's per-vertex fade, and submits translucent Gouraud quadrilaterals to the ordering
+ * table. */
 void f_DrawKainenHouseFireSequenceActor(u8 *a)
 {
     s32 pad[4];
@@ -24684,6 +25541,8 @@ typedef struct { s32 w[6]; } Tab6;
 extern Tab6 D_8010A058;
 extern s32 D_1F800084_s32;
 #define AREA_gte_ldv0(r0) __asm__ volatile("lwc2 $0, 0(%0); lwc2 $1, 4(%0)" : : "r"(r0))
+/* Render callback installed by f_HandleLaunchedTownActorChild. State 0 draws the base transformed sprite;
+ * states 1 through 3 select state-specific primitives and use the child color/scale fields. */
 void f_DrawLaunchedTownActorChildEffect(u8 *a) {
     Tab6 tab = D_8010A058;
     SVecE v;
@@ -24718,6 +25577,8 @@ void f_DrawLaunchedTownActorChildEffect(u8 *a) {
 
 #define SB(p, o) (*(s8 *)((u8 *)(p) + (o)))
 extern u8 D_8014AFC0[];
+/* Update callback for local effect type 0x109, spawned during the final Windmill-collapse stage. It follows
+ * the linked mechanism, pulses radial scale and opacity, and times repeated sound 0x1B. */
 void f_UpdateWindmillFinalCollapseEffectActor(u8 *a)
 {
     u8 *m = *(u8 **)(a + 0x10);
@@ -24787,6 +25648,8 @@ void f_UpdateWindmillFinalCollapseEffectActor(u8 *a)
 
 extern s32 D_1F800090_s32_3;
 extern u8 D_8014BC8C[][4];
+/* Shared draw callback for Windmill local effects 0x109 and 0x10B. It renders eight independently scaled and
+ * rotated model instances around the effect origin with a phase-controlled fade. */
 void f_DrawWindmillCollapseRadialEffectActor(u8 *a) {
     u8 *a_p = a;
     s32 v[3];
@@ -24825,6 +25688,8 @@ void f_DrawWindmillCollapseRadialEffectActor(u8 *a) {
     }
 }
 
+/* Update callback for local effect type 0x10B, emitted throughout the Windmill collapse. It expands the
+ * eight-part radial effect, changes opacity through three phases, and retires it. */
 void f_UpdateWindmillCollapseParticleActor(u8 *a)
 {
     u8 *p = a + 0x50;
@@ -24897,6 +25762,9 @@ extern u16 D_8014BCE4[][2];
 extern u8 D_8014BCDC[];
 extern u8 D_8014BCCC[];
 extern u8 D_8014BCD4[];
+/* Update callback for local effect type 0x10C. Eight instances are spawned when the Windmill mechanism
+ * strikes its collapse limit; the actor applies variant rotation/delay tables and advances a six-frame fading
+ * burst. */
 void f_UpdateWindmillCollapseBurstActor(u8 *a)
 {
     u8 *q = a + 0x50;
@@ -24955,6 +25823,9 @@ extern u8 D_8014BD04[];
 extern ROtz D_1F800080_ROtz;
 extern RXY D_1F800084_RXY;
 extern RSV g_ScratchVectorA_RSV;
+/* Projects a 3D line segment and emits two layered semi-transparent Gouraud quadrilaterals around its
+ * screen-space midpoint. It selects cyclic grayscale corner values, depth-sorts the primitives, and appends
+ * the required draw-mode packet. */
 void f_DrawA00GouraudRibbonSegment(RSV *va, RSV *vb)
 {
     RG4 *p = g_UiPrimitiveCursor;
@@ -25066,6 +25937,8 @@ typedef struct {
 } WL3;
 #define W_stsxy3(r0) __asm__ volatile("addu $12, %1, $0;" "swc2 $12, 8( $12 );" "swc2 $13, 12( $12 );" "swc2 $14, 16( $12 )" : "=r"(r0) : "0"(r0) : "$12", "memory")
 extern WSV D_8014C780_WSVArray[];
+/* Custom draw callback for local water effect 0x10D. It expands and fades a seven-segment translucent surface
+ * ring, drawing a second offset layer with a distinct blend mode. */
 void f_DrawA00WaterRippleActor(u8 *a)
 {
     WCam *c;
@@ -25174,6 +26047,8 @@ void f_DrawA00WaterRippleActor(u8 *a)
 }
 
 extern u8 D_8014B80C[];
+/* Update callback for local water effect 0x10E. It follows Tomba's position, facing, rotation, render state,
+ * and horizontal speed, then derives wake scale and fade until the water-effect flag clears. */
 void f_UpdateTombaWaterWakeActor(u8 *a)
 {
     u8 *g = g_Tomba;
@@ -25248,6 +26123,8 @@ typedef struct {
     u8 b[6][4];
 } FlickerTbl;
 extern FlickerTbl D_8010A070;
+/* Update callback for local effect type 0x10F, spawned when a chick's fed-state bit is accepted. It contracts
+ * four scale channels through a six-step modulation table and retires the short-lived effect. */
 void f_UpdateFedChickParticleActor(u8 *a) {
     FlickerTbl t = D_8010A070;
 
@@ -25286,6 +26163,8 @@ void f_UpdateFedChickParticleActor(u8 *a) {
 extern u8 D_800A0B38[];
 extern u8 D_8014BD14[];
 extern u8 D_8014BD48[];
+/* Update callback for local water effect 0x107. It advances a 12-frame splash animation and emits generic
+ * child effect type 8 above the splash after the initial delay. */
 void f_UpdateA00WaterSplashActor(u8 *a)
 {
     s16 sp[6];
@@ -25337,6 +26216,8 @@ void f_UpdateA00WaterSplashActor(u8 *a)
 typedef struct {
     s16 x, y, z, pad;
 } SVec4;
+/* Draw callback installed by the suspension controller. It draws one chain segment between the segment's
+ * anchor pointer and its render position, then submits the segment primitive. */
 void f_DrawSuspendedPickupChainSegment(u8 *a) {
     SVec4 v;
     SVec4 w;
@@ -25356,6 +26237,8 @@ typedef struct {
     u8 pad[0x60];
     s16 pts[16];
 } CurvedSupportD;
+/* Draw callback for the curved support. It walks the controller's eight control points and draws the seven
+ * consecutive line segments between them. */
 void f_DrawCurvedSupportSegments(u8 *a)
 {
     u8 *a_p = a;
@@ -25441,6 +26324,8 @@ void func_8013EBA0(u8 *a, u8 *z, u8 *c, s32 x)
 
 extern u8 D_8014BCC0[];
 extern u8 D_8014BCAC[];
+/* Update callback for local effect type 0x10A, emitted at offset positions during the Windmill collapse. It
+ * steps a linked animation stream and retires when that stream reaches its end. */
 void f_UpdateWindmillCollapseDebrisActor(u8 *a) {
     u8 *p;
 
@@ -25470,12 +26355,17 @@ void f_UpdateWindmillCollapseDebrisActor(u8 *a) {
 }
 
 extern s8 D_1F800090[];
+/* Draw callback for local effect type 0x10C. It builds the actor transform and renders the current burst
+ * model with the actor's variant palette/frame selector. */
 void f_DrawWindmillCollapseBurstActor(void *arg0) {
     *((s32 *)D_1F800090) = 0;
     f_SetEffectRenderTransform(arg0 + 0x2C, arg0 + 0x54, arg0 + 0x48);
     f_DrawPackedGouraudQuadStream(M2C_FIELD(arg0, s32 *, 0x50), 0, M2C_FIELD(arg0, s16 *, 0x32), M2C_FIELD(arg0, u8 *, 7));
 }
 
+/* Structural draw helper that connects the position stored through actor+0x14 to the endpoint at actor+0x4E
+ * with the shared A00 Gouraud-ribbon renderer. No surviving callback-table reference has yet identified the
+ * owning effect. */
 void f_DrawLinkedA00GouraudRibbonActor(u8 *a) {
     SVec4 v;
     SVec4 w;
@@ -25491,6 +26381,8 @@ void f_DrawLinkedA00GouraudRibbonActor(u8 *a) {
 
 typedef struct { s16 x, y, z, pad; } RingVec;
 extern RingVec D_8014C780[];
+/* Builds a closed sixteen-point fixed-point unit-circle lookup using fifteen evenly spaced angles. The final
+ * entry duplicates the first point. */
 void f_InitializeA00UnitCircleLookup(void) {
     s32 i;
     s32 ang;
@@ -25509,6 +26401,8 @@ void f_InitializeA00UnitCircleLookup(void) {
 }
 
 typedef struct { s16 pos; s16 vel; } RiseMotion;
+/* Update callback for local water effect 0x10D, spawned at A00 water-entry and surface-impact boundaries. It
+ * expands the ripple radius from 20 to 200 before retiring it. */
 void f_UpdateA00WaterRippleActor(u8 *a) {
     RiseMotion *m = (RiseMotion *)(a + 0x50);
 
@@ -25532,6 +26426,8 @@ void f_UpdateA00WaterRippleActor(u8 *a) {
 }
 
 extern s32 D_1F800090_s32;
+/* Draw callback for local water effect 0x10E. It applies the Tomba-following wake transform, phase-derived
+ * global scale, and animated model frame. */
 void f_DrawTombaWaterWakeActor(u8 *a)
 {
     u8 buf[0x30];
@@ -25549,6 +26445,9 @@ extern s32 D_800A3F90;
 extern s32 D_800A3F94;
 s32 f_GetA00GridCellValue(s32 x, s32 y);
 void f_CollectA00GridCellsInsideTriangle(u8 *a, s32 *p0, s32 *p1, s32 *p2);
+/* Builds the A00 camera-view triangle in 0x280-unit grid space and passes it to the bounded triangle scan
+ * converter. View reach and half-angle are selected from the current cell, area, camera heading, and optional
+ * camera-position override. */
 void f_CollectVisibleA00GridCellsForCamera(u8 *a) {
     s32 v[6];
     s32 ox = 0;
@@ -25663,6 +26562,8 @@ static inline void tri_span(u8 *a, s32 y, s32 l, s32 r) {
         }
     }
 }
+/* Scan-converts a triangle over the active A00 grid, tests each covered cell against the current mask, and
+ * appends unique nonempty cell IDs to the bounded result list. */
 void f_CollectA00GridCellsInsideTriangle(u8 *a, s32 *p0, s32 *p1, s32 *p2) {
     s32 x0 = p0[0], y0 = p0[1];
     s32 x1 = p1[0], y1 = p1[1];
@@ -25700,10 +26601,12 @@ void f_CollectA00GridCellsInsideTriangle(u8 *a, s32 *p0, s32 *p1, s32 *p2) {
     }
 }
 
+/* Returns the current high-nibble mask bit for one cell in the 52-column A00 grid. */
 s32 f_TestA00GridCellMask(s32 x, s32 y) {
     return D_8014C804_u8Ptr[y * 52 + x] & (D_8014C800 << 4);
 }
 
+/* Returns the raw byte for one cell in the 52-column A00 grid. */
 s32 f_GetA00GridCellValue(s32 x, s32 y) {
     return D_8014C804_u8Ptr[y * 52 + x];
 }
@@ -25782,6 +26685,8 @@ typedef struct {
 #define T2_stsz1(r0) __asm__ volatile("swc2 $17, 0( %0 )" : : "r"(r0) : "memory")
 #define T2_stsz2(r0) __asm__ volatile("swc2 $18, 0( %0 )" : : "r"(r0) : "memory")
 #define T2_stsz3(r0) __asm__ volatile("swc2 $19, 0( %0 )" : : "r"(r0) : "memory")
+/* Transforms, clips, depth-sorts, and submits a batch of packed Gouraud-textured triangle records to the PSX
+ * ordering table. Returns the first record after the processed batch. */
 u32 *f_DrawTownCreatureGt3Batch(u32 *f, u32 *ot, s32 n)
 {
     s32 sz[6];
@@ -25948,6 +26853,8 @@ u32 *f_DrawTownCreatureGt3Batch(u32 *f, u32 *ot, s32 n)
 #define T2_stsxy3_gt4(r0)                                                                                              \
     __asm__ volatile("swc2 $12, 8( %0 );" "swc2 $13, 20( %0 );" "swc2 $14, 32( %0 )" : : "r"(r0) : "memory")
 #define T2_stsz0(r0) __asm__ volatile("swc2 $16, 0( %0 )" : : "r"(r0) : "memory")
+/* Transforms, clips, depth-sorts, and submits a batch of packed Gouraud-textured quad records to the PSX
+ * ordering table. Returns the first record after the processed batch. */
 u32 *f_DrawTownCreatureGt4Batch(u32 *f, u32 *ot, s32 n)
 {
     s32 sz[8];
@@ -26070,6 +26977,8 @@ typedef struct {
     u32 *tbl;
     u16 list[1];
 } PartList;
+/* Town-creature model draw callback. It installs the prepared GTE rotation/translation matrices, walks the
+ * instance's selected mesh-part indices, and dispatches each part's GT3 and GT4 batches. */
 void f_DrawTownCreatureModelPrimitives(PartList *a)
 {
     u16 *p = a->list;
@@ -26102,6 +27011,9 @@ extern u8 D_8014BF58[];
 extern u8 D_8014BF54[];
 extern u8 *g_FileTableEntry22;
 extern u8 D_8014CDA8[];
+/* Changes the shared town creature's animation only when the requested ID differs. It also refreshes
+ * animation-specific collision bounds, part/model pointers, and actor flag bit 3 from the current animation
+ * frame metadata. */
 void f_SetTownCreatureAnimation(u8 *a, s32 k, s32 m) {
     u8 *q = a + 0x60;
     AnimEnt8 *e;
@@ -26141,6 +27053,8 @@ if (D_8014BF04[idx].b[7] & 0x10) { H_f12c(r, 2) |= 8; } else { H_f12c(r, 2) &= 0
 }
 
 s32 f_ClassifyTownCreatureWorldRegion(s32 k, u8 *b);
+/* Compares the creature's spawn-region ownership against the current A00 area and position region. Special
+ * region markers 0x81 and 0x80 use broad town-area and current-Tomba rules. */
 s32 f_IsTownCreatureOutsideActiveRegion(u8 *a) {
     s32 k;
     s32 t;
@@ -26173,6 +27087,8 @@ typedef struct {
     s16 f1E;
 } TownCreatureExt;
 extern u8 D_8014BE14[];
+/* Loads the shared eighteen-part town-creature model, initializes collision, facing, animation, scale, and
+ * bounds, and preserves the spawn variant in field +0x66. */
 void f_InitializeTownCreatureActor(u8 *a)
 {
     TownCreatureExt *p = (TownCreatureExt *)(a + 0x60);
@@ -26237,6 +27153,8 @@ void f_InitializeTownCreatureActor(u8 *a)
 }
 
 #define HU(p, o) (*(u16 *)((u8 *)(p) + (o)))
+/* Runs the shared town-creature wall and ground probes, records contact side, surface position and angles,
+ * aligns the creature to terrain unless locked, and returns 2 for a blocking side contact or 0 otherwise. */
 s32 f_UpdateTownCreatureTerrainContact(u8 *a) {
     u8 *q;
     s16 res;
@@ -26314,6 +27232,8 @@ static inline s16 inl_80145EA4(u8 *a) {
     }
     return 0;
 }
+/* Advances the common behavior prelude that faces the creature toward Tomba. If facing differs it runs the
+ * turnaround helper, then advances the major behavior subphase to 2. */
 s32 f_UpdateTownCreatureFaceTomba(u8 *a) {
     switch (a[6]) {
     case 0:
@@ -26356,6 +27276,9 @@ static inline s16 inl_8014601C_4afb(u8 *a) {
     }
     return 2;
 }
+/* Selects a major behavior code from one of three sixteen-entry random tables according to Tomba distance
+ * bands below 600, 1101, and 1601 units. Returns 0 while reactions are suppressed or Tomba is outside those
+ * bands. */
 s32 f_SelectTownCreatureProximityBehavior(u8 *a) {
     u8 r = 0;
     s32 k = rand() & 0xF;
@@ -26391,6 +27314,9 @@ static inline void inl_move(u8 *a) {
         W_d1fb(a, 0x34) += dz;
     }
 }
+/* Runs the common impact response: chooses knockback direction from terrain facing, advances horizontal and
+ * vertical motion, oscillates model pitch, detects landing, then enters animation 0x22 and reports completion
+ * after the settle phase. */
 s32 f_UpdateTownCreatureKnockbackBounce(u8 *a) {
     u8 *q = a + 0x60;
     s32 res = 0;
@@ -26505,6 +27431,8 @@ s32 f_UpdateTownCreatureKnockbackBounce(u8 *a) {
     return res;
 }
 
+/* Runs behavior-8's alternating dash sequence. It randomly chooses one or two cycles, alternates animations
+ * 0x19 and 0x18 with opposite signed speeds, pauses between legs, and reports after the final cycle. */
 s32 f_UpdateTownCreatureAlternatingDash(u8 *a) {
     u8 *q = a + 0x60;
     s32 res = 0;
@@ -26587,6 +27515,8 @@ s32 f_UpdateTownCreatureAlternatingDash(u8 *a) {
     return res;
 }
 
+/* Accelerates away during behavior 8 until the creature passes Tomba, its timer expires, or the equipped
+ * weapon interrupts it; then animation 0x17 decelerates the creature to a stop. */
 s32 f_UpdateTownCreatureFleeRun(u8 *a) {
     u8 *q = a + 0x60;
     s32 res = 0;
@@ -26655,6 +27585,8 @@ static inline s16 inl_wall(u8 *a) {
     if (!(HU(q, 2) & 1)) return 1;
     return 0;
 }
+/* Advances a straight animation-0 run at speed 0x0E00. It returns 1 after passing Tomba and opening at least
+ * 320 units of distance, or -1 when terrain blocks the facing side. */
 s16 f_UpdateTownCreatureStraightRun(u8 *a) {
     u8 *q = a + 0x60;
     s16 res = 0;
@@ -26701,6 +27633,8 @@ s16 f_UpdateTownCreatureStraightRun(u8 *a) {
     return res;
 }
 
+/* Initializes the requested animation and speed, then advances forward with terrain contact for twenty
+ * frames. It reports completion unless special-region retirement ends the actor. */
 s32 f_UpdateTownCreatureTimedForwardMove(u8 *a, s32 anim, s32 spd) {
     u8 *q = a + 0x60;
     s32 res = 0;
@@ -26750,6 +27684,9 @@ static inline void inl_dust(u8 *a) {
         H_f12c(a, 0x40) = (rand() & 3) + 3;
     }
 }
+/* Runs behavior-6's multi-stage hop and braking sequence: applies vertical impulse and gravity, lands, emits
+ * intermittent contact particles, reduces signed forward speed according to pitch, and finishes after a short
+ * grounded wait. */
 s32 f_UpdateTownCreatureHopAndBrake(u8 *a) {
     u8 *q = a + 0x60;
     s32 res = 0;
@@ -26830,6 +27767,9 @@ s32 f_UpdateTownCreatureHopAndBrake(u8 *a) {
     return res;
 }
 
+/* Runs behavior-5's initial vertical launch. Animation 0x0E rises with changing vertical velocity,
+ * transitions to animation 0x11, then holds its downward velocity for twenty frames before reporting
+ * completion. */
 s32 f_UpdateTownCreatureVerticalLaunch(u8 *a) {
     u8 *q = a + 0x60;
     s32 res = 0;
@@ -26870,6 +27810,8 @@ s32 f_UpdateTownCreatureVerticalLaunch(u8 *a) {
     return res;
 }
 
+/* Continues behavior-5's airborne motion until ground contact, increasing vertical velocity and pitch. On
+ * landing it clears pitch, switches to animation 0x0F, and reports after twenty settle frames. */
 s32 f_UpdateTownCreatureLaunchLanding(u8 *a) {
     u8 *q = a + 0x60;
     s32 res = 0;
@@ -26917,6 +27859,8 @@ s32 f_UpdateTownCreatureLaunchLanding(u8 *a) {
     return res;
 }
 
+/* Runs the post-impact recovery shared by major behaviors 9/10 and the interaction lifecycle. It waits in
+ * animation 2, then chooses animation 0x1F or 0x0C and reports after the recovery timer. */
 s32 f_UpdateTownCreaturePostKnockbackRecovery(u8 *a) {
     u8 *q = a + 0x60;
     s32 res = 0;
@@ -26966,6 +27910,8 @@ s32 f_UpdateTownCreaturePostKnockbackRecovery(u8 *a) {
 }
 
 extern u8 D_8014BEB4[];
+/* Selects one of three table-weighted idle branches, plays animation 0x15 or 0x14 with 45-frame waits, and
+ * reports when the selected idle cycle has completed. */
 s32 f_UpdateTownCreatureRandomIdle(u8 *a) {
     u8 *q = a + 0x60;
     s32 res = 0;
@@ -27033,6 +27979,8 @@ static inline s16 inl_8014601C(u8 *a) {
     }
     return 2;
 }
+/* Runs major behavior 1's idle decision loop. It uses a random duration table with animation 0x16, watches
+ * side contact and Tomba distance, and returns transition codes 1..4 for the central behavior dispatcher. */
 s32 f_UpdateTownCreatureIdleDecision(u8 *a) {
     u8 *q = a + 0x60;
     s32 res = 0;
@@ -27085,6 +28033,8 @@ s32 f_UpdateTownCreatureIdleDecision(u8 *a) {
     return res;
 }
 
+/* Accelerates toward Tomba until distance_limit or a sixty-frame timeout, emitting periodic contact
+ * particles. Returns 1 on the threshold/timeout, -1 when blocked on the facing side, or 0 while continuing. */
 s16 f_UpdateTownCreatureApproachTomba(u8 *a, s32 dist, s32 spd) {
     u8 *q;
     s16 res = 0;
@@ -27140,6 +28090,9 @@ s16 f_UpdateTownCreatureApproachTomba(u8 *a, s32 dist, s32 spd) {
     return res;
 }
 
+/* Runs behavior-0x0B's animation 0x25..0x29 charge-and-leap sequence, including turnaround, airborne
+ * acceleration, landing particles, and a final short recoil. Returns -1 for a blocking side contact and 1 on
+ * completion. */
 s16 f_UpdateTownCreatureLeapingCharge(u8 *a) {
     u8 *q = a + 0x60;
     s16 res = 0;
@@ -27247,6 +28200,9 @@ s16 f_UpdateTownCreatureLeapingCharge(u8 *a) {
     return res;
 }
 
+/* Runs behavior-0x0D's extended airborne sequence using animations 0x11 and 0x31..0x33. It adjusts speed from
+ * Tomba distance, transitions through ascent and landing, emits contact particles, then waits before
+ * reporting completion. */
 s32 f_UpdateTownCreatureExtendedLeap(u8 *a) {
     s32 res = 0;
 
@@ -27348,6 +28304,8 @@ s32 f_UpdateTownCreatureExtendedLeap(u8 *a) {
     return res;
 }
 
+/* Runs behavior-0x0C's animations 0x2A..0x2E: deceleration, a particle-emitting leap, airborne acceleration,
+ * landing, and a ten-frame recovery before completion. */
 s32 f_UpdateTownCreatureJumpingAttack(u8 *a) {
     s32 res = 0;
     s32 dx, dz;
@@ -27485,6 +28443,9 @@ static inline s32 inl_wait(u8 *a, s32 b, u8 c) {
     f_UpdateTownCreatureTerrainContact(a);
     return r;
 }
+/* Central dispatcher for normal town-creature major behavior states 0..0x0F. It sequences the shared turn,
+ * idle, movement, knockback, approach, dash, charge, and leap helpers and returns completed reactions to the
+ * default idle state. */
 void f_UpdateTownCreatureBehaviorState(u8 *a) {
     u8 *q = a + 0x60;
     s16 r;
@@ -27830,6 +28791,9 @@ void f_UpdateTownCreatureBehaviorState(u8 *a) {
     }
 }
 
+/* Activation sequence used by town-creature variants 1..5. It chooses variant-specific animations, waits
+ * until Tomba is within 960 units, plays a forty-frame response and a thirty-frame settle, then reports that
+ * normal behavior may resume. */
 s32 f_UpdateTownCreatureVariantActivation(u8 *a) {
     u8 *q = a + 0x60;
     s32 res = 0;
@@ -27930,6 +28894,9 @@ static inline void inl_move_c144(u8 *a)
         WW(a, 0x34) += dz;
     }
 }
+/* Handles lifecycle state 2 for town-creature interactions. It routes impact knockback, recovery,
+ * color/contact effects, pig-ball spawning and alternate capture handling, then restores normal lifecycle
+ * state or retires the actor. */
 void f_UpdateTownCreatureInteractionLifecycle(u8 *a)
 {
     u16 *m = (u16 *)(a + 0x60);
@@ -28114,6 +29081,9 @@ static inline s32 inl_out(u8 *a) {
     if (q[6] == 0x81) return y >= -0x81;
     return g_Tomba_zone >= 0xC;
 }
+/* Shared lifecycle callback for table-driven town creatures. Variants 0 through 5 use ambient
+ * movement/reaction behavior; variant 0x80 follows a linked actor and variant 0x81 runs the scripted Crab
+ * Basket carrier sequence. */
 void f_HandleTownCreatureActor(u8 *a) {
     u8 *q = a + 0x60;
     s16 v[8];
@@ -28246,6 +29216,8 @@ static inline s32 Region(s32 k, u8 *b)
     }
     return 2;
 }
+/* Maintains up to five table-defined town creatures for the active A00 area and position range. It reuses
+ * per-slot occupancy flags and installs f_HandleTownCreatureActor on each spawned creature. */
 void f_UpdateTownCreatureSpawner(u8 *a)
 {
     u8 *g = g_Tomba;
@@ -28325,6 +29297,8 @@ void f_UpdateTownCreatureSpawner(u8 *a)
     }
 }
 
+/* Runs special town-creature variant 0x81. It spawns the Crab Basket reward presentation, moves through two
+ * scripted animations, then loops its escape motion with alternating facing. */
 void f_UpdateCrabBasketCarrierSequence(u8 *a) {
     u8 *q = a + 0x60;
     s32 dx, dz;
@@ -28380,6 +29354,8 @@ void f_UpdateCrabBasketCarrierSequence(u8 *a) {
     H_f12c(a, 0x32) += 0x14;
 }
 
+/* Runs special town-creature variant 0x80. It follows the linked anchor actor, mirrors state from its
+ * controller, and enables the attached model part when the controller reaches one of the accepted phases. */
 void f_UpdateLinkedTownCreatureActor(u8 *a)
 {
     u8 *e = *(u8 **)(a + 0x10);
@@ -28432,6 +29408,8 @@ void f_UpdateLinkedTownCreatureActor(u8 *a)
     }
 }
 
+/* Classifies A00 into one of three town-creature ownership regions. Areas 0..3 and 7 split on position
+ * component +0x0A at 0x125B; areas 4..11 map to region 1 and later areas map to region 2. */
 s32 f_ClassifyTownCreatureWorldRegion(s32 k, u8 *b) {
     if (k < 4) {
         return M2C_FIELD(b, s16 *, 0xA) >= 0x125C;
@@ -28473,10 +29451,14 @@ void func_80145CD0(u8 *a, s32 i)
 
 extern s8 g_TombaX_s8Array[];
 extern s8 g_TombaZ_s8Array[];
+/* Returns whether the angle from the creature to Tomba lies outside the supplied facing angle's centered
+ * 0x800-unit arc. */
 s32 f_IsTombaOutsideTownCreatureFacingArc(s32 arg0, s32 arg1) {
     return (u32) (((arg1 - f_CalculateYawFromPositionToPoint(arg0 + 0x2C, *((s16 *)g_TombaX_s8Array), *((s16 *)g_TombaZ_s8Array))) + 0x400) & 0xFFF) >= 0x801U;
 }
 
+/* Classifies which side of the creature's current facing arc contains Tomba, stores the result in effect-id
+ * bit 0, and returns that side. */
 s32 f_UpdateTownCreatureFacingSideToTomba(u8 *a) {
     u8 *q = a + 0x60;
     s32 h = M2C_FIELD(a, u16 *, 0x60);
@@ -28491,6 +29473,8 @@ s32 f_UpdateTownCreatureFacingSideToTomba(u8 *a) {
     return r;
 }
 
+/* Compares Tomba's current side of the creature's facing arc with effect-id bit 0 and reports whether the
+ * creature must turn to face Tomba. */
 s32 f_ShouldTownCreatureTurnTowardTomba(u8 *a) {
     u8 *q = a + 0x60;
     s32 h = M2C_FIELD(a, u16 *, 0x60);
@@ -28507,6 +29491,8 @@ s32 f_ShouldTownCreatureTurnTowardTomba(u8 *a) {
 
 extern s8 g_TombaX_s8Array[];
 extern s8 g_TombaZ_s8Array[];
+/* Invokes the shared planar-distance helper for the creature and Tomba. The numerical return is discarded, so
+ * this wrapper likely exists for the helper's shared scratch-state side effects. */
 void f_MeasureTownCreatureDistanceToTomba(void *arg0) {
     s16 temp_a2;
 
@@ -28514,6 +29500,8 @@ void f_MeasureTownCreatureDistanceToTomba(void *arg0) {
     f_ApproximateVectorLength2D(temp_a2 - *((s16 *)g_TombaX_s8Array), M2C_FIELD(arg0, s16 *, 0x36) - *((s16 *)g_TombaZ_s8Array), temp_a2);
 }
 
+/* Rate-limits generic effect type 8 at the creature's recorded surface-contact height. Contact classes 1 and
+ * qualifying class 2 emit the effect, then the packed contact state is cleared. */
 void f_EmitTownCreatureSurfaceContactEffect(u8 *a0) {
     u8 *a = a0;
     s16 v[6];
@@ -28541,6 +29529,8 @@ void f_EmitTownCreatureSurfaceContactEffect(u8 *a0) {
     }
 }
 
+/* Returns town-creature proximity band 2, 1, or 0 for planar distances below 600, 1101, or 1601 units, and -1
+ * while reactions are suppressed or Tomba is outside all bands. */
 s32 f_GetTownCreatureProximityBand(u8 *a) {
     s16 d = f_ApproximateVectorLength2D(M2C_FIELD(a, s16 *, 0x2E) - g_TombaX, M2C_FIELD(a, s16 *, 0x36) - g_TombaZ);
 
@@ -28556,6 +29546,8 @@ s32 f_GetTownCreatureProximityBand(u8 *a) {
     return 2;
 }
 
+/* Runs the common town-creature knockback/bounce helper and holds the model pitch field at zero until the
+ * helper reaches phase 3. */
 s16 f_UpdateTownCreatureKnockbackWithPitchGate(void *arg0) {
     s16 temp_v0;
 
@@ -28566,6 +29558,8 @@ s16 f_UpdateTownCreatureKnockbackWithPitchGate(void *arg0) {
     return temp_v0;
 }
 
+/* Plays turnaround animation 0x1A, waits for its frame marker, toggles the facing bit and yaw by 0x800, then
+ * waits twenty frames before reporting completion. */
 s32 f_UpdateTownCreatureTurnaround(u8 *a) {
     s32 r = 0;
     u8 *q = a + 0x60;
@@ -28597,6 +29591,8 @@ s32 f_UpdateTownCreatureTurnaround(u8 *a) {
     return r;
 }
 
+/* Initializes a supplied reaction animation and countdown, raises the creature by 0x10 units per update while
+ * refreshing terrain contact, and reports completion as the countdown reaches one. */
 s32 f_UpdateTownCreatureRisingReaction(u8 *a, s32 b, u8 c) {
     u16 *f = (u16 *)(a + 0x60);
     s32 r = 0;
@@ -28617,10 +29613,14 @@ s32 f_UpdateTownCreatureRisingReaction(u8 *a, s32 b, u8 c) {
     return r;
 }
 
+/* Measures three-dimensional distance from the supplied position to Tomba and returns whether it is strictly
+ * below the requested radius. */
 s32 f_IsTombaWithinTownCreatureRadius(s16 *v, u32 r) {
     return (u32)f_ApproximateVectorLength3D(g_TombaX - v[0], g_TombaY - v[1], g_TombaZ - v[2]) < r;
 }
 
+/* Allocates a generic class-3 town-creature actor, installs f_HandleTownCreatureActor, stores its variant and
+ * owner link, and returns the new actor or null. */
 u8 *f_SpawnTownCreatureActor(s32 a, s32 b) {
     u8 *p = f_AllocateActor(0, 3, 2, 3);
 
@@ -28633,6 +29633,8 @@ u8 *f_SpawnTownCreatureActor(s32 a, s32 b) {
     return p;
 }
 
+/* Allocates the unique town-creature variant 0x80 used by the barrel seesaw controller, stores its controller
+ * and anchor links, and installs f_HandleTownCreatureActor. */
 u8 *f_SpawnLinkedTownCreatureActor(u8 *a, void *b) {
     u8 *g = g_SceneState_u8Array;
     u8 *p;
@@ -28652,6 +29654,8 @@ u8 *f_SpawnLinkedTownCreatureActor(u8 *a, void *b) {
 }
 
 extern u8 D_800BF823;
+/* Lifecycle callback for the town-creature spawner. Initialization clears the five-slot occupancy bitfield;
+ * active state updates the spawner outside cutscenes, and terminal states retire the actor. */
 void f_HandleTownCreatureSpawnerActor(u8 *a) {
     switch (a[4]) {
     case 0:
@@ -28671,6 +29675,8 @@ void f_HandleTownCreatureSpawnerActor(u8 *a) {
     }
 }
 
+/* Draws an alternate packed model batch whose header stores GT3 count in the low halfword and GT4 count in
+ * the high halfword. */
 void f_DrawOverlayModelPrimitiveBatches(u32 *p, void *b)
 {
     u32 lo = *p;
@@ -28694,6 +29700,8 @@ extern Range D_8014C478[];
 extern Range D_8014C480[];
 extern Range D_8014C4AC[];
 extern u8 *g_AreaVoiceDiscBaseSector;
+/* Selects one of ten overlay model frame-range tables, resolves the requested frame's pair of 0x20-byte
+ * workspace indices, and calls the shared model-range update helper with the table's part count. */
 void f_ApplyOverlayModelFrameRange(s16 kind, s16 idx)
 {
     Range *t;

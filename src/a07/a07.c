@@ -770,6 +770,7 @@ u8 *func_8010C3C4(void) {
 
 extern u8 **g_ActorListA;
 extern u8 g_ActorListACount;
+/* Walks Circus dynamic/support actor lists and dispatches contact handling for the supplied actor. */
 void f_DispatchCircusMovingActorContacts(u8 *a)
 {
     u8 **l = g_ActorListA;
@@ -799,6 +800,7 @@ void f_DispatchCircusMovingActorContacts(u8 *a)
 
 extern u8 **g_ActorListB;
 extern u8 g_ActorListBCount;
+/* Dispatches Circus contact behavior according to the active actor class/type. */
 void f_DispatchCircusActorContacts(u8 *a)
 {
     u8 **l = g_ActorListB;
@@ -882,6 +884,7 @@ extern void (*D_800A4AF8[])(void);
 extern void (*D_800A4B50[])(void);
 extern void (*D_800A4AA0[])(u8 *);
 extern s32 (*g_ScriptCommandCallbacks[])(u8 *);
+/* Dispatches Circus contact cleanup or retirement according to actor class/type. */
 void f_DispatchCircusActorContactCleanup(u8 *a)
 {
     u8 **list;
@@ -938,6 +941,7 @@ void func_8010CA60(u8 *a, u8 *b)
     }
 }
 
+/* Checks Circus support and dynamic actor lists for support-contact behavior. */
 void f_DispatchCircusSupportContacts(u8 *a)
 {
     u8 **l = g_ActorListB;
@@ -3240,6 +3244,7 @@ void func_801110F8(u8 *a) {
 }
 
 extern u16 g_DashButton;
+/* Circus-specific Tomba action router used by restricted/scripted movement states. */
 void f_UpdateCircusRestrictedTombaActionState(u8 *a) {
     u8 *o;
     if ((g_ButtonsHeld & g_DashButton) || (a[0x174] & 0x30)) {
@@ -3372,6 +3377,7 @@ static inline void inl_8010F948(u8 *a)
         break;
     }
 }
+/* Main Circus Village Tomba action-state router, including overlay action states 0x20 through 0x28. */
 void f_UpdateCircusTombaActionState(u8 *a) {
     s32 k;
 
@@ -4222,6 +4228,8 @@ void func_80113660(u8 *a) {
 }
 
 extern u8 g_InteriorTransition_u8;
+/* Coordinates interior child retirement/spawn gates with the shared interior-transition state and reports
+ * when a new Circus placement table should be spawned. */
 s32 f_UpdateCircusInteriorSceneTransition(u8 *a)
 {
     u8 *g;
@@ -4298,6 +4306,8 @@ static inline u8 *GB07(void)
 {
     return g_SceneState_u8Array_17;
 }
+/* Walks a 16-byte sentinel-terminated A07 placement table, evaluates progression gates, allocates actors,
+ * assigns position/reward fields, and installs each lifecycle callback. */
 void f_SpawnCircusSceneActorsFromPlacementTable(u8 *a, s32 mode)
 {
     u8 *e;
@@ -4432,6 +4442,8 @@ typedef struct {
 } ClutCycle;
 extern ClutCycle D_80132B14[];
 extern s8 D_8013FF40[];
+/* Resets or advances five compact frame streams and uploads their next 16-pixel-high Circus texture strips to
+ * VRAM. */
 void f_StreamCircusAnimatedVramTiles(s32 arg0) {
     ClutRect r;
     s32 i;
@@ -4635,6 +4647,8 @@ void func_801140A0(void) {
 }
 
 void func_8012E2A0(void);
+/* Top-level Circus Village scene controller: spawns outdoor/interior placement tables, prunes retired
+ * children, updates animated VRAM tiles, initializes persistent pickups, and configures area audio. */
 void f_UpdateCircusSceneController(u8 *a)
 {
     u8 *g;
@@ -5342,6 +5356,8 @@ void func_80115618(u8 *a)
 typedef struct { u8 pad[0xC0]; u8 *parts[1]; } PartsOwner;
 typedef struct { s16 v[4]; } PartInit;
 extern PartInit D_80133030[];
+/* Allocates and initializes the three-part Pig Tribe clown statue, or retires it after the clown-statue event
+ * is complete. */
 void f_InitializeClownStatueActor(PartsOwner *a)
 {
     s32 i;
@@ -5404,6 +5420,8 @@ static inline void StatueBurst(u8 *a)
     p.z = U_d0c0(PARTS(a)[2], 0x34);
     f_SpawnEffectTemplateInstances(*(s32 *)(PARTS(a)[2] + 0x40), &p, 0x800, 8);
 }
+/* Synchronizes staged statue damage, debris effects, part motion, and persistent clown-statue/Earth Pig Bag
+ * progress to the linked presentation actor. */
 void f_UpdateClownStatueDestructionSequence(u8 *a) {
     SPos p1, p2, p3, p4;
     u8 *o;
@@ -6490,6 +6508,9 @@ void func_80118270(void *arg0) {
     D_800BF864 = arg0;
 }
 
+/* Allocates a linked actor with class parameters 0, 3, and 0x18, sets its callback to 80118184, stores the
+ * well-lid actor as its linked object, and returns the new actor or null. The well-lid controller retains it
+ * at field +0x14. */
 u8 *f_SpawnWellLidLinkedActor(void *a0)
 {
     u8 *r = f_AllocateActor(a0, 0, 3, 0x18);
@@ -6513,6 +6534,8 @@ extern u8 g_CameraState_mode;
     if ((g_FrameCounter & 7) == 0) { \
         f_PlaySoundEffect(0x2D, 0x14, -0x50); \
     }
+/* Runs the pre-gear Circus bridge/seesaw launch sequence and advances bridge/gear progress through states
+ * two, four, and seven. */
 void f_UpdateCircusSeesawLaunchedActorSequence(u8 *a)
 {
     s16 dx;
@@ -6750,6 +6773,7 @@ void f_UpdateCircusSeesawLaunchedActorSequence(u8 *a)
 
 #define WW(p, o) (*(s32 *)((u8 *)(p) + (o)))
 extern u16 D_8013306A[];
+/* Runs the later launch/fall sequence after Circus bridge/gear progress reaches eleven. */
 void f_UpdateCircusSeesawLaunchedActorAfterGear(u8 *a) {
     s16 dx;
     s16 dz;
@@ -6823,6 +6847,8 @@ extern u8 D_80131C10[];
 extern u8 D_8014106C[];
 extern u8 D_800A3D18_u8Array[];
 u8 *func_8012B3FC(void *a0);
+/* Lifecycle wrapper for the actor moved by the Circus seesaw/bridge sequence; exact character or prop
+ * identity still needs runtime confirmation. */
 void f_UpdateCircusSeesawLaunchedActor(u8 *a)
 {
     u8 *g;
@@ -7022,6 +7048,8 @@ void func_80119454(u8 *a)
 typedef struct { s16 v[5]; } PartInit5;
 extern PartInit5 D_80133070[];
 extern u8 D_80133098[];
+/* Updates the four-part Circus gear mechanism, animates linked gears during bridge progress, and handles
+ * Triangle Gear insertion/removal state. */
 void f_UpdateCircusGearMechanismActor(u8 *a)
 {
     s32 i;
@@ -7155,6 +7183,8 @@ extern s32 f_OpenInteriorEntranceDoor();
 extern void f_ApplyInteriorEntranceDoorMirroredYaw();
 extern s32 f_CloseInteriorEntranceDoor();
 #define UH(p, o) (*(u16 *)((u8 *)(p) + (o)))
+/* Runs the six-phase Circus interior entrance/exit sequence: validates the selected interior, controls Tomba,
+ * opens or closes the door, and coordinates transition state. */
 s32 f_UpdateCircusInteriorEntranceTransition(u8 *a)
 {
     u8 *g = g_Tomba;
@@ -8093,6 +8123,8 @@ void func_8011B480(u8 *a)
 
 extern PartInit D_8013313C[];
 u8 *f_AllocateActorModelPart();
+/* Initializes the three-part Circus clothes locker and chooses its closed/open state from persistent locker
+ * progress. */
 void f_InitializeCircusClothesLockerActor(PartsOwner *a)
 {
     s32 i;
@@ -8144,6 +8176,7 @@ extern u8 D_800A3E58[];
 extern u8 D_800BFAE7;
 extern u8 g_PresentationBusyFlags;
 extern void f_RunActorScriptInterpreter(u8 *);
+/* Handles locker interaction, Closet Key validation/removal, door animation, and persistent opened state. */
 void f_UpdateCircusClothesLockerActor(u8 *a)
 {
     s32 t;
@@ -8509,6 +8542,9 @@ void func_8011C2D0(u8 *a0)
     }
 }
 
+/* Places the linked actor's first endpoint at an offset from the well-lid model part, copies it to the second
+ * endpoint, then computes per-axis deltas toward the Paon-linked model part over 0x14 ticks. The parent
+ * applies the deltas in special phase 1 before advancing PaonCutscene from 0x0F to 0x10. */
 void f_InitializeWellLidActorHandoffTrajectory(u8 *a)
 {
     u8 *d = (u8 *)W_d1fb(a, 0x14) + 0x60;
@@ -8532,6 +8568,8 @@ void f_InitializeWellLidActorHandoffTrajectory(u8 *a)
     H(a, 0x52) = x2;
 }
 
+/* Recomputes the linked actor's two endpoint positions from the current well-lid and Paon-linked model parts.
+ * The parent calls this each tick in special phases 2 through 4. */
 void f_SyncWellLidActorHandoffEndpoints(void *arg0) {
     void *temp_a0;
     void *temp_a0_2;
@@ -8571,6 +8609,8 @@ static inline s32 StepC5FC(u8 *a, u8 *v)
     H(v, 0x10) += H(a, 0x52);
     return 0;
 }
+/* Lifecycle and presentation controller for the Circus well lid, including the lift interaction and its later
+ * Paon-linked scripted motion.\n\nEvent ownership atlas: starts 0x27 Lift the Lid on the Well!. */
 void f_UpdateCircusWellLidActor(u8 *a)
 {
     u8 *b;
@@ -8722,6 +8762,8 @@ void f_UpdateCircusWellLidActor(u8 *a)
 
 typedef struct { u16 v[4]; s16 e; } T5;
 extern T5 D_80133240[];
+/* Updates the two-part Circus seesaw, including impact wobble and the bridge/gear progress handoff from state
+ * five to six. */
 void f_UpdateCircusSeesawActor(u8 *a)
 {
     s32 i;
@@ -8852,6 +8894,9 @@ extern s16 D_80133254[][4];
 extern u8 *f_AllocateActorModelPart();
 #define H(p,o) (*(s16 *)((u8 *)(p) + (o)))
 #define PT_de39(a,i) (((A196 *)(a))->parts[i])
+/* Allocates the four-part Circus bridge/gear mechanism using models 0x2C-0x2F. Before BridgeAndGearProgress
+ * 13 it initializes opposing part rotations and phase 0; at or after 13 all rotations are neutral and the
+ * mechanism begins in settled phase 10. */
 void f_InitializeCircusBridgeGearMechanism(u8 *a) {
     s16 i;
     u8 **p;
@@ -8903,6 +8948,9 @@ void f_InitializeCircusBridgeGearMechanism(u8 *a) {
     a[4]++;
 }
 
+/* Waits for BridgeAndGearProgress 12, rotates the four mechanism parts through a cosine-driven assembly with
+ * repeated sound 0x17, plays completion sound 0x86, jitters for six ticks, then writes progress 13 and
+ * settles the actor in phase 10. */
 void f_UpdateCircusBridgeGearMechanismHandoff(u8 *a) {
     s32 v;
     s32 n;
@@ -8958,6 +9006,9 @@ void f_UpdateCircusBridgeGearMechanismHandoff(u8 *a) {
     f_UpdateActorUnscaledModelTransforms(a);
 }
 
+/* Lifecycle wrapper for the four-part Circus bridge/gear mechanism. It initializes the mechanism, runs the
+ * stage-12-to-13 handoff, applies a 1000-unit distance visibility class to every part, and destroys the actor
+ * in lifecycle state 3. */
 void f_UpdateCircusBridgeGearMechanismActor(u8 *a) {
     s32 i;
     s32 v;
@@ -9974,6 +10025,9 @@ s32 func_8011EFF8(u8 *a) {
     return 0;
 }
 
+/* Runs randomized movement within the X/Z bounds referenced by actor field +0x14. It chooses a facing
+ * direction, advances until a collision or boundary, and alternates moving and waiting animation phases.
+ * Called by multiple Circus actors, including the clown's later mode. */
 void f_UpdateCircusNpcBoundedWander(u8 *a) {
     u8 *t = *(u8 **)(a + 0x14);
     s32 r;
@@ -10315,6 +10369,10 @@ static inline void func_8012009C_inl(void *arg0) {
         break;
     }
 }
+/* Generic Circus NPC lifecycle and model-part dispatcher. Actors with reward_type bit 0x80 initialize
+ * directly from their linked script data; other actors use reward_type bits 0-4 to select one of eight
+ * callbacks from g_CircusNpcUpdateByType. It also streams model parts by visibility and destroys actors when
+ * CircusUnknown reaches state 2. */
 void f_UpdateCircusNpcActor(u8 *a)
 {
     void *f;
@@ -10500,6 +10558,9 @@ extern s32 *D_800E7E74;
 extern u8 D_80133B70[];
 extern u8 D_80133C00[];
 extern u8 D_80133CF0[];
+/* Runs actor-table mode 0's pre-Use-the-Seesaw dialogue chain. Three scripts advance on completed
+ * interaction; the final script releases one model-part slot and changes the NPC to the bridge/gear handoff
+ * behavior. The NPC's player-facing identity is not encoded by this function. */
 void f_UpdateCircusBridgeGearNpcPreSeesawDialogue(u8 *a)
 {
     switch (a[5]) {
@@ -10571,6 +10632,11 @@ extern u8 D_8013F730[];
 extern u8 D_80133D64[];
 extern u8 D_80133D70[];
 extern u8 D_80133E94[];
+/* Runs the NPC cutscene that coordinates late Circus bridge/gear progress. On the completed Use-the-Seesaw
+ * branch it records ClosetKeyCollected bit 0, hides/repositions Tomba, temporarily writes
+ * Area0SpawnedIndexedPickupMask = 1, requests mechanism progress 12, waits for progress 13, finishes the
+ * camera/script sequence, writes progress 14, clears that mask back to 0, and switches to post-handoff
+ * dialogue. */
 void f_RunCircusBridgeGearNpcStage12Handoff(u8 *a) {
     s32 one = 1;
     s32 s;
@@ -10724,6 +10790,9 @@ void f_RunCircusBridgeGearNpcStage12Handoff(u8 *a) {
 extern s8 g_SceneState_s8Array[];
 extern u8 D_80133EBC[];
 extern u8 D_80133ED4[];
+/* Runs actor-table mode 0's post-handoff interactions. It can complete Use the Seesaw through the shared
+ * resolver, then selects later scripts and dialogue parameters from Tiny Tomba/Mina Tomba and A Pig Tribe
+ * Clown Statue event state. The NPC's player-facing identity remains unresolved. */
 void f_UpdateCircusBridgeGearNpcPostHandoffDialogue(u8 *a) {
     u8 *e;
     s32 s = a[5];
@@ -10799,6 +10868,10 @@ void f_UpdateCircusBridgeGearNpcPostHandoffDialogue(u8 *a) {
     f_AdvanceActorAnimationAndStoreCompletion(a);
 }
 
+/* Lifecycle wrapper for Circus NPC callback-table mode 0. Before Use the Seesaw it uses the pre-event
+ * dialogue behavior; afterward it selects the bridge/gear handoff while progress is below 11 and post-handoff
+ * dialogue at progress 11 or later. It also initializes script/model state and releases an unused model-part
+ * slot for later modes. */
 void f_UpdateCircusBridgeGearNpcActor(u8 *a)
 {
     u8 *st;
@@ -12199,6 +12272,8 @@ extern void f_LoadActorScript(u8 *, u8 *);
 extern void f_QueueClass2Or9ActorForRender(u8 *);
 extern s32 f_StepActorYawTowardAngle(u8 *, s32, s32);
 extern void f_AdvanceActorAnimationAndStoreCompletion(u8 *);
+/* Selects Circus Charles hint dialogue from Starving, Itchy, and Wormy Charles event states, then returns the
+ * actor to idle. */
 void f_UpdateCircusCharlesHintDialogue(u8 *a)
 {
     u8 *g;
@@ -12296,6 +12371,7 @@ void f_UpdateCircusCharlesHintDialogue(u8 *a)
 
 extern M2C_UNK D_800A3D18;
 extern M2C_UNK D_8014005C;
+/* Lifecycle wrapper for the Circus NPC that gives Charles quest hints. */
 void f_UpdateCircusCharlesHintGiverActor(void *arg0) {
     u8 temp_v1;
 
@@ -12329,6 +12405,7 @@ extern u8 g_EventLetsSeeTheClownCircus;
 extern u8 D_800BFA2E;
 extern u8 D_80134838[];
 extern u8 D_80134808[];
+/* Handles the clown's pre-show interaction and transition into the performance state. */
 void f_UpdateCircusClownIntroduction(u8 *a) {
     switch (a[5]) {
     case 0:
@@ -12477,6 +12554,8 @@ static inline s32 ClownChance(u8 *tbl)
 {
     return tbl[rand() & 7];
 }
+/* Large state machine for the clown performance/help sequence, including scripted dialogue, movement along
+ * the circus arc, camera control, falls, rebounds, and presentation actors. */
 void f_UpdateCircusClownPerformanceAndHelpSequence(u8 *a) {
     u8 *g;
     u8 *q;
@@ -12991,6 +13070,9 @@ void f_UpdateCircusClownPerformanceAndHelpSequence(u8 *a) {
 }
 
 extern u8 D_80134ACC[];
+/* Handles clown mode 2 after the performance. It checks PigSuitKidProgress and the Use the Seesaw resolution,
+ * runs the matching scripts, advances MysteryProgress where applicable, and commits ClownStuff mode 3 after
+ * the final response. */
 void f_UpdateCircusClownPostShowResponse(u8 *a) {
     s32 s = a[5];
     switch (s) {
@@ -13064,6 +13146,8 @@ void f_UpdateCircusClownPostShowResponse(u8 *a) {
 
 extern u8 D_80134CBC[];
 extern u8 D_801347D8[];
+/* Handles clown mode 3. It responds to interaction in interior 6, chooses follow-up dialogue from Use the
+ * Seesaw and Clown Statue state, and advances to ClownStuff mode 4 after the Paon cutscene response finishes. */
 void f_UpdateCircusClownInteriorSixDialogue(u8 *a) {
     u8 *e;
     switch (a[5]) {
@@ -13146,6 +13230,9 @@ void f_UpdateCircusClownInteriorSixDialogue(u8 *a) {
 }
 
 extern u8 D_80134820[];
+/* Handles clown mode 4 dialogue and idle presentation. Once Lift the Lid on the Well is complete, it
+ * immediately changes ClownStuff and the actor to mode 5; otherwise dialogue depends on Use the Seesaw
+ * resolution. */
 void f_UpdateCircusClownBeforeWellLidCompletion(u8 *a) {
     u8 *g = (u8 *)&g_GameState;
     if (g[0x6B] == 0xFF) {
@@ -13213,6 +13300,9 @@ void f_UpdateCircusClownBeforeWellLidCompletion(u8 *a) {
 
 extern u8 D_80134CEC[];
 extern u8 D_801347F0[];
+/* Handles clown mode 5 after the well-lid milestone. It alternates idle interaction and bounded wandering,
+ * selects dialogue based on Circus purification and Use the Seesaw resolution, and restores facing after a
+ * scripted response. */
 void f_UpdateCircusClownAfterWellLidCompletion(u8 *a) {
     s32 one = 1;
     s32 t;
@@ -13305,6 +13395,8 @@ void f_UpdateCircusClownAfterWellLidCompletion(u8 *a) {
 extern s32 g_FileTableEntry24;
 extern u8 D_801317F8[];
 extern u8 D_80131870[];
+/* Lifecycle wrapper for the Circus clown; dispatches six persistent clown-state modes and updates model
+ * transforms. */
 void f_UpdateCircusClownActor(u8 *a)
 {
     switch (a[4]) {
@@ -13497,6 +13589,8 @@ s32 func_80125E40(u8 *a, s32 f)
     return func_80126DEC_inl(a);
 }
 
+/* Turns and moves the Circus Paon toward Tomba, returning near/mid/far status codes when distance reporting
+ * is enabled. */
 s32 f_UpdateCircusPaonApproach(u8 *a, s32 b) {
     s16 dx;
     s16 dz;
@@ -13549,6 +13643,7 @@ s32 f_UpdateCircusPaonApproach(u8 *a, s32 b) {
 }
 
 extern u8 g_Tomba_action;
+/* Returns true when the Circus Paon is facing and within roughly 0x1F5 units of Tomba. */
 s32 f_IsCircusPaonNearTomba(u8 *a)
 {
     s16 dz;
@@ -13665,6 +13760,8 @@ static inline s32 PaonLure(u8 *a)
     }
     return 0;
 }
+/* Controls the Paon Grass lure, Paon movement, camera sequence, item removal, and Lift the Lid on the Well
+ * event-state bits. */
 void f_UpdateCircusPaonAtWellActor(u8 *a)
 {
     s32 n;
@@ -14131,6 +14228,8 @@ void func_801273F8(u8 *a, s32 n) {
 
 extern u8 D_800A3D08[];
 extern u8 D_80134FDC[];
+/* Updates the NPC associated with the Circus clothes locker and selects progression-sensitive
+ * dialogue.\n\nEvent ownership atlas: script starts 0x88 Yan of the Hidden Village. */
 void f_UpdateCircusLockerNpcDialogue(u8 *a) {
     if (a[3] == 1 && D_800BF9D5 == 3) {
         do { *(s16 *)(a + 0x2E) = 0x1D5B; } while (0);
@@ -14184,6 +14283,7 @@ extern u8 D_80131A50[];
 extern u8 D_80134E04[];
 s32 f_SnapCircusActorToGround(u8 *a);
 s32 f_UpdateCircusNpcIdleAndCanInteract(void *a0);
+/* Lifecycle wrapper for the NPC associated with the Circus clothes locker. */
 void func_80127690(u8 *a)
 {
     u8 *g;
@@ -14952,6 +15052,9 @@ s32 func_80128DA0(u8 *p)
     return 1;
 }
 
+/* Gets the first item/index associated with pause-menu equipment group 5 (0x0D) and tail-calls
+ * f_TestWarpDestinationUnlocked. Returns unlocked-warp mask bit 13; this helper does not test inventory
+ * quantity. */
 void f_IsWarpDestination13Unlocked(void) {
     s32 sp10;
 
@@ -14961,6 +15064,10 @@ void f_IsWarpDestination13Unlocked(void) {
 
 extern u8 D_8013543C[];
 extern u8 D_801355D4[];
+/* Runs the Pig Tribe resident's mode before A Pig Tribe Clown Statue advances. Interaction is available in
+ * interior 10, begins Pig Suit state 1, can complete Use the Seesaw only through the wearing-Pig-Suit
+ * resolver, and drives a scripted hide/reveal plus interior-transition-6 sequence before advancing the
+ * resident to the next mode. */
 void f_UpdatePigTribeResidentBeforeClownStatue(u8 *a)
 {
     u8 *e;
@@ -15068,6 +15175,9 @@ void f_UpdatePigTribeResidentBeforeClownStatue(u8 *a)
 
 extern u8 D_8013577C[];
 extern u8 D_80135764[];
+/* Runs the resident while the Clown Statue event has advanced but Lift the Lid on the Well is not complete.
+ * It immediately switches to the after-well mode once that event reaches -1; otherwise dialogue branches on
+ * the Pig-Suit seesaw resolver and Paon Grass ownership. */
 void f_UpdatePigTribeResidentBeforeWellLid(u8 *a) {
     u8 *g = (u8 *)&g_GameState;
     if (g[0x6B] == 0xFF) {
@@ -15166,6 +15276,9 @@ s32 func_80129360(u8 *a)
 }
 
 extern u8 D_80135810[];
+/* Runs the Pig Tribe resident after Lift the Lid on the Well but before A Pig Tribe Clown Statue completes.
+ * It begins Pig Suit state 4, selects scripts through the wearing-Pig-Suit seesaw resolver, and changes the
+ * resident to the completed-statue mode after the two-script sequence. */
 void f_UpdatePigTribeResidentAfterWellLid(u8 *a) {
     switch (a[5]) {
     case 0:
@@ -15244,6 +15357,10 @@ static inline u8 f_GetClownStatueQuestStage(void) {
     }
     return 0;
 }
+/* Runs completed-statue dialogue in interior 10. After resolving Use the Seesaw through Pig Suit state 1, it
+ * selects dialogue parameter 0x1C when warp destination 13 is locked; otherwise parameters 0x1F, 0x21, or
+ * 0x22 are selected from Evil Earth/Water/Flame/Ice/Ghost Pig event bytes. Exact script meanings remain
+ * unresolved. */
 void f_UpdatePigTribeResidentAfterClownStatue(u8 *a) {
     u8 *e;
     switch (a[5]) {
@@ -15312,6 +15429,9 @@ void f_UpdatePigTribeResidentAfterClownStatue(u8 *a) {
     }
 }
 
+/* Lifecycle wrapper for the Circus Pig Tribe resident. It exists after Let's See the Clown Circus is
+ * complete, initializes the multipart model/script, then selects behavior from A Pig Tribe Clown Statue and
+ * Lift the Lid on the Well: pre-statue, pre-well, after-well, or completed-statue dialogue. */
 void f_UpdateCircusPigTribeResidentActor(u8 *a)
 {
     u8 *g;
@@ -15561,6 +15681,8 @@ s32 func_80129F34(u8 *a) {
 
 void f_LoadIceCandyOrTinyPigResponseScript(u8 *a);
 void f_FinishIceCandyOrTinyPigResponse(void *arg0);
+/* Lifecycle and mode dispatcher for the Circus interaction that accepts Ice Candy and tiny-pig/Pig Ball
+ * items. */
 void f_UpdateCircusIceCandyAndTinyPigActor(u8 *a)
 {
     u8 *st;
@@ -15656,6 +15778,7 @@ void f_UpdateCircusIceCandyAndTinyPigActor(u8 *a)
 
 extern u8 D_801360C4[];
 extern u8 D_80135C34[];
+/* Handles scripted interaction with the Pig Ball item target and selects resolved or unresolved dialogue. */
 void f_UpdatePigBallItemInteraction(u8 *a) {
     switch (a[6]) {
     case 0xFF:
@@ -15716,6 +15839,8 @@ void f_UpdatePigBallItemInteraction(u8 *a) {
 
 extern u8 D_800BFB2A;
 extern u8 g_PigBallMinifiedPig;
+/* Advances response states for Ice Candy collection/delivery, tiny-pig delivery, and the final minified-pig
+ * result. */
 void f_UpdateIceCandyAndTinyPigRewardSequence(u8 *a) {
     u8 *g;
     u8 *q;
@@ -15803,6 +15928,8 @@ extern u8 D_80135C2C[];
 s32 f_AcceptPigBallUsedItem(u8 *p);
 u8 *f_SpawnAreaLinkedItemPickupActor();
 s32 f_CompleteUseTheSeesawEventIfResolved(void);
+/* Validates the currently used Pig Ball item, spawns its linked pickup actor, and selects the next response
+ * script. */
 void f_HandlePigBallUsedItem(u8 *a)
 {
     s8 flag = 0;
@@ -15843,6 +15970,7 @@ void f_HandlePigBallUsedItem(u8 *a)
 }
 
 extern void *D_80136154[];
+/* Loads the response script indexed by the current Ice Candy/tiny-pig behavior mode. */
 void f_LoadIceCandyOrTinyPigResponseScript(u8 *a)
 {
     if (a[0x71] == 0xFF) {
@@ -15852,6 +15980,7 @@ void f_LoadIceCandyOrTinyPigResponseScript(u8 *a)
     }
 }
 
+/* Returns the Ice Candy/tiny-pig interaction actor to its idle phase after a response script. */
 void f_FinishIceCandyOrTinyPigResponse(void *arg0) {
     if (M2C_FIELD(arg0, u8 *, 0x71) == 0xFF) {
         M2C_FIELD(arg0, s8 *, 5) = 0;
@@ -15866,6 +15995,7 @@ s32 func_8012A90C(void *arg0) {
     return 2;
 }
 
+/* Marks Collect Ice Candy active when candy is owned and returns the next scripted phase code. */
 s32 f_AdvanceIceCandyCollectionState(u8 *p)
 {
     u8 *g = (u8 *)&g_GameState;
@@ -15878,6 +16008,8 @@ s32 f_AdvanceIceCandyCollectionState(u8 *p)
     return 2;
 }
 
+/* Adds the held Ice Candy quantity to delivered progress, removes item 0x76 silently, and selects the
+ * completion phase at 30 delivered units. */
 s32 f_DeliverIceCandyInventory(u8 *a)
 {
     u8 *g = (u8 *)&g_GameState;
@@ -15901,6 +16033,7 @@ s32 func_8012A9DC(void)
     return 2;
 }
 
+/* Increments the tiny-pig delivery count and switches to the final sequence when the fifth pig is delivered. */
 s32 f_RecordTinyPigDelivery(u8 *p)
 {
     u8 *g = (u8 *)&g_GameState;
@@ -15916,6 +16049,8 @@ s32 f_RecordTinyPigDelivery(u8 *p)
 }
 
 void func_8012C60C();
+/* Accepts LastUsedItem IDs 0x40 through 0x44 as Pig Ball items and stores the accepted item ID for later
+ * restoration. */
 s32 f_AcceptPigBallUsedItem(u8 *p)
 {
     u8 *s = g_SceneState;
@@ -15934,6 +16069,7 @@ s32 f_AcceptPigBallUsedItem(u8 *p)
     return 0;
 }
 
+/* Returns a previously stored Pig Ball item without a message and clears the stored item ID. */
 s32 f_ReturnStoredPigBallItem(void *arg0) {
     s16 temp_a0;
     s32 var_v0;
@@ -15957,6 +16093,7 @@ s32 func_8012AB44(void *arg0) {
     return M2C_FIELD(arg0, u8 *, 0xBF) == M2C_FIELD(arg0, s16 *, 0x72);
 }
 
+/* Advances the all-five-tiny-pigs state from five to six and returns the scripted phase code. */
 s32 f_CompleteTinyPigDeliverySequence(void)
 {
     u8 *g = (u8 *)&g_GameState;
@@ -16002,6 +16139,8 @@ void func_8012AB88(u8 *a, void *b) {
 }
 
 #define PP(p, o) (*(u8 **)((u8 *)(p) + (o)))
+/* Initializes item 0x26 as the Circus bridge Triangle Gear reward, attached to its linked mechanism until
+ * released. */
 void f_InitializeTriangleGearRewardActor(u8 *a)
 {
     u8 *o;
@@ -16037,6 +16176,8 @@ void f_InitializeTriangleGearRewardActor(u8 *a)
 }
 
 extern u8 D_801361D8[];
+/* Moves the Triangle Gear reward into place, controls its camera presentation, and advances Circus
+ * bridge/gear progress to nine. */
 void f_UpdateTriangleGearRewardPresentation(u8 *a)
 {
     u8 *p;
@@ -16089,6 +16230,8 @@ void f_UpdateTriangleGearRewardPresentation(u8 *a)
 }
 
 #define W_bd21(p,o) (*(s32 *)((u8 *)(p) + (o)))
+/* Animates the Earth Pig Bag reward after clown-statue destruction and advances its persistent progress to
+ * ten. */
 void f_UpdateEarthPigBagRewardPresentation(u8 *a) {
     u8 *e = g_CameraState_u8Array;
     u8 *g;
@@ -16143,6 +16286,9 @@ void f_UpdateEarthPigBagRewardPresentation(u8 *a) {
     }
 }
 
+/* Lifecycle wrapper for the Triangle Gear (reward type 0) and Earth Pig Bag (reward type 1), including grant
+ * and event completion.\n\nEvent ownership atlas: starts 0x29 Capture Evil Earth Pig!; completes 0x24 Use the
+ * Seesaw!. */
 void f_UpdateCircusQuestRewardActor(u8 *a)
 {
     switch (a[4]) {
@@ -16253,6 +16399,8 @@ u8 *func_8012B44C(void)
 extern const s16 D_801361E4[];
 extern const s16 D_801361EA[];
 extern const s16 D_801361F0[];
+/* Updates a linked Circus quest object as it is released, thrown toward a reward-type target, bounced, and
+ * camera-tracked. */
 void f_UpdateCircusThrownQuestObject(u8 *a)
 {
     s16 dx;
@@ -16467,6 +16615,8 @@ void f_UpdateCircusThrownQuestObject(u8 *a)
 
 typedef struct { s32 x, y, z; } V3w;
 s32 f_TestCircusActorForwardCollision(u8 *a);
+/* Lifecycle controller for the Circus Closet Key prop/pickup across linked, thrown, grounded, and collected
+ * states. */
 void f_UpdateCircusClosetKeyActor(u8 *a)
 {
     u8 *p;
@@ -18674,6 +18824,7 @@ s32 func_801309E0(u8 *a)
     return 0;
 }
 
+/* Searches downward in 0x20-unit steps from actor Y-0x80 and keeps the first valid Circus ground contact. */
 s32 f_SnapCircusActorToGround(u8 *a) {
     s16 y = M2C_FIELD(a, s16 *, 0x32);
     s32 i;
@@ -18716,6 +18867,8 @@ s32 func_80130C20(u8 *a) {
     return 0;
 }
 
+/* Queues a visible Circus NPC, advances animation, and returns true only while no letterbox interaction is
+ * active. */
 s32 f_UpdateCircusNpcIdleAndCanInteract(void *a0)
 {
     if (f_TestAndQueueActorForRender(a0) == 0) {
@@ -18725,6 +18878,8 @@ s32 f_UpdateCircusNpcIdleAndCanInteract(void *a0)
     return g_ScriptedInteractionMode == 0;
 }
 
+/* Completes event 0x23 (Use the Seesaw!) when Pig Suit clothes-effect bits 0x180 are active or Circus Village
+ * is purified.\n\nEvent ownership atlas: completes 0x23 Use Pig Suit to Talk!. */
 s32 f_CompleteUseTheSeesawEventIfResolved(void)
 {
     s32 a = g_Tomba_appearanceFlags & 0x180;
@@ -18737,6 +18892,8 @@ s32 f_CompleteUseTheSeesawEventIfResolved(void)
     return 0;
 }
 
+/* Completes event 0x23 (Use the Seesaw!) when clothes-effect bits 0x180 are active; unlike the sibling
+ * helper, purification alone is insufficient.\n\nEvent ownership atlas: completes 0x23 Use Pig Suit to Talk!. */
 s32 f_CompleteUseTheSeesawEventIfWearingPigSuit(void)
 {
     if (g_Tomba_appearanceFlags & 0x180) {
@@ -18746,6 +18903,8 @@ s32 f_CompleteUseTheSeesawEventIfWearingPigSuit(void)
     return 0;
 }
 
+/* Begins scripted interaction audio; forces selector 2 unless Pig Suit effects are active or Circus Village
+ * is purified. */
 void f_BeginCircusInteractionForResolvedState(u8 a0)
 {
     s32 a = g_Tomba_appearanceFlags & 0x180;
@@ -18758,6 +18917,7 @@ void f_BeginCircusInteractionForResolvedState(u8 a0)
     }
 }
 
+/* Begins scripted interaction audio; forces selector 2 unless Pig Suit clothes-effect bits 0x180 are active. */
 void f_BeginCircusInteractionForPigSuitState(u8 a0)
 {
     if (g_Tomba_appearanceFlags & 0x180) {
@@ -18767,6 +18927,7 @@ void f_BeginCircusInteractionForPigSuitState(u8 a0)
     }
 }
 
+/* Moves an actor in its yaw direction using field 0x44 speed and optionally tests forward collision. */
 s32 f_MoveCircusActorForwardAndTestCollision(u8 *a, s32 b) {
     s32 s = (rcos(M2C_FIELD(a, s16 *, 0x56)) * M2C_FIELD(a, s16 *, 0x44)) >> 4;
     s32 c = rsin(M2C_FIELD(a, s16 *, 0x56)) * M2C_FIELD(a, s16 *, 0x44);
@@ -18779,6 +18940,7 @@ s32 f_MoveCircusActorForwardAndTestCollision(u8 *a, s32 b) {
     return 0;
 }
 
+/* Builds a yaw-relative probe from actor collision extents and tests Circus geometry in front of the actor. */
 s32 f_TestCircusActorForwardCollision(u8 *a)
 {
     s32 z = (-rsin(*(s16 *)(a + 0x56)) * *(s16 *)(a + 0x80)) >> 12;
@@ -18790,6 +18952,7 @@ s32 f_TestCircusActorForwardCollision(u8 *a)
     return func_8012EE08(a + 0x2C, v, 1) != 0;
 }
 
+/* Performs the Circus vertical ground probe and caches successful contact in actor field 0x29. */
 s32 f_TestCircusActorGroundContact(u8 *p)
 {
     if (p[0x29] == 0) {

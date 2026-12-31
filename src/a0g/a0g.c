@@ -286,6 +286,8 @@ static inline void inl_8010A034(void)
         }
     }
 }
+/* Runs the Mythical Tower of Courage overlay's Tomba contact dispatch, routing resident contact classes
+ * through area-specific cylinder, support, and active-collider adapters. */
 void f_DispatchCourageTowerTombaContacts(void)
 {
     u8 *g = g_Tomba;
@@ -457,6 +459,7 @@ s32 func_8010A134(void)
     return D_1F800080;
 }
 
+/* Initializes Tomba movement, facing, animation, shadow, and control state for Mythical Tower of Courage. */
 void f_InitializeCourageTowerTombaState(void *arg0) {
     f_SpawnTombaMovementHintController();
     M2C_FIELD(arg0, s8 *, 1) = 1;
@@ -473,6 +476,7 @@ void f_InitializeCourageTowerTombaState(void *arg0) {
 #define W(p, o) (*(s32 *)((u8 *)(p) + (o)))
 #define P(p, o) (*(u8 **)((u8 *)(p) + (o)))
 extern s16 g_Camera_s16Array_5[];
+/* Updates the area camera position and bounds from Tomba's location for Mythical Tower of Courage. */
 void f_UpdateCourageTowerAreaCamera(u8 *a) {
     u8 *g = g_Tomba;
     s16 *c;
@@ -513,6 +517,7 @@ typedef struct {
     u8 x16B;
 } Area7E80;
 extern Area7E80 g_Tomba_Area7E80;
+/* Resets Tomba control and marks entry into the weaponless Mythical Tower of Courage interior. */
 void f_EnterCourageTowerWeaponlessInterior(void)
 {
     f_ResetTombaControlState(&g_Tomba_Area7E80);
@@ -525,6 +530,8 @@ void f_EnterCourageTowerWeaponlessInterior(void)
 }
 
 extern u8 g_CameraState_mode;
+/* Clears the weaponless-interior presentation state and restores exterior Tomba control for Mythical Tower of
+ * Courage. */
 void f_LeaveCourageTowerWeaponlessInterior(void)
 {
     u8 *p;
@@ -629,6 +636,8 @@ s32 func_8010A4F4(u8 *a) {
 
 extern u8 g_GameplayPhase;
 #define H(p, o) (*(s16 *)((u8 *)(p) + (o)))
+/* Runs the Courage Tower exit-door phases, closing and reopening the interior door before requesting warp
+ * 0x0106. */
 void f_UpdateCourageTowerExitDoorSequence(u8 *a)
 {
     u8 *t = g_Tomba;
@@ -732,6 +741,9 @@ static inline s32 StepB(u8 *a, u8 *g)
     }
     return 0;
 }
+/* Handles Courage Tower's status-dependent Laughing/Crying Door interaction, events 0x56 and 0x57, resource
+ * messages 0x4F through 0x51, door motion, and shared interior handoff state.\n\nEvent ownership atlas:
+ * starts 0x56 The Laughing Door; completes 0x56 The Laughing Door, 0x57 The Crying Door . */
 void f_UpdateCourageTowerLaughingCryingDoorSequence(u8 *a)
 {
     u8 *s;
@@ -1019,6 +1031,8 @@ static inline void inl_8010B91C(u8 *a, s16 id)
         break;
     }
 }
+/* Initializes and renders mode-selected Courage Tower entrance actors, dispatching ordinary exits and the
+ * status-dependent Laughing/Crying Door handlers. */
 void f_UpdateCourageTowerInteriorEntranceActor(u8 *a)
 {
     u8 k;
@@ -1292,6 +1306,8 @@ typedef struct { s16 x, y, z; } V3;
 typedef struct { s16 x, y, z, pad; } SVec;
 typedef struct { u16 x, p0, y, p1, z, p2; } LVec;
 typedef struct { u16 a, b; } Range;
+/* Walks a sentinel-terminated A0G placement table, allocates matching actors, copies position and mode
+ * fields, and records interior children on the scene controller. */
 void f_SpawnCourageTowerActorsFromPlacementTable(Owner *a, s32 sel)
 {
     Spawn *e;
@@ -1330,6 +1346,9 @@ void f_SpawnCourageTowerActorsFromPlacementTable(Owner *a, s32 sel)
 }
 
 extern u8 g_EventMythicalTowerOfCourage;
+/* Owns the Mythical Tower of Courage scene lifecycle, placement spawning, interior handoff, persistent pickup
+ * table, event update, audio setup, child pruning, and teardown.\n\nEvent ownership atlas: completes 0x62
+ * Mythical Tower of Courage. */
 void f_UpdateCourageTowerSceneController(void *arg0) {
     u8 temp_v1;
 
@@ -2142,6 +2161,8 @@ void func_8010D21C(u8 *a)
 
 extern u16 D_8010D5C0[][2];
 extern s32 g_AreaVoiceDiscBaseSector;
+/* Resolves a table-selected streamed-audio sector range for Mythical Tower of Courage and starts it on the
+ * selected channel. */
 void f_PlayCourageTowerStreamedAudioSegment(s16 a, s16 b)
 {
     s32 base;

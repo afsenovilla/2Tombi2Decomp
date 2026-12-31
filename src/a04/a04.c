@@ -5859,6 +5859,8 @@ static inline u8 *GB04(void)
 {
     return g_SceneState_u8Array_11;
 }
+/* Walks one sentinel-terminated 16-byte Kujara Ranch placement table, evaluates area and quest gates,
+ * allocates matching actors, and copies position, mode, and lifecycle callback fields. */
 void f_SpawnKujaraRanchSceneActorsFromPlacementTable(u8 *a, s32 mode)
 {
     u8 *e;
@@ -6084,6 +6086,8 @@ typedef struct {
 extern RanchAnim D_80140BAC[];
 extern RanchAnim D_8014097C[];
 extern u8 D_801442C8[];
+/* Initializes or advances the purified/unpurified Kujara Ranch VRAM animation streams selected by
+ * PurifiedAreas bit 0x10. */
 void f_UpdateKujaraRanchAmbientAnimation(s32 mode) {
     RanchRect r;
     s32 n;
@@ -6122,6 +6126,8 @@ void f_UpdateKujaraRanchAmbientAnimation(s32 mode) {
 }
 
 extern s32 f_UpdateInteriorSceneHandoff();
+/* Spawns active Kujara Ranch placement tables and persistent pickups, manages exterior/interior handoff,
+ * updates ambient animation, and initializes area render resources. */
 void f_UpdateKujaraRanchSceneController(u8 *a) {
     u8 *s;
     s32 k;
@@ -6192,6 +6198,9 @@ static inline s32 cls(s32 v)
     }
     return r;
 }
+/* Maps the actor's approximate-location byte and the player's current approximate location into Kujara Ranch
+ * visibility groups. It queues the actor for rendering only when the two groups overlap and returns the
+ * render-test result. */
 s32 f_TestKujaraRanchActorVisibleForApproxLocation(u8 *a)
 {
     s32 c = cls(a[0x2A]);
@@ -6645,6 +6654,8 @@ typedef struct { s16 x, y, w, h; } PalRect;
 extern void StoreImage();
 extern void LoadImage();
 extern s32 DrawSync();
+/* Reads a 16-pixel VRAM strip, blends nonzero PSX colors toward the supplied tint intensity, and uploads the
+ * transformed strip to a destination coordinate. */
 s32 f_TintKujaraRanchTextureStrip(s32 x, s32 y, s32 dx, s32 dy, s32 s) {
     PalRect rect;
     u16 buf[16];
@@ -6694,6 +6705,7 @@ typedef struct {
 } Bytes8;
 extern u8 D_80140BC4[];
 extern Bytes8 D_80109D64;
+/* Builds two banks of sixteen tinted Kujara Ranch VRAM strips while the ranch is unpurified. */
 void f_InitializeKujaraRanchUnpurifiedTextureVariants(void) {
     Bytes8 unused = D_80109D64;
     s32 i;
@@ -7145,6 +7157,9 @@ static inline void f_CollectSeaAnemoneIcePickup_inl(void *arg0) {
     }
     M2C_FIELD(arg0, s8 *, 4) = 3;
 }
+/* Shared lifecycle for Kujara Ranch quest pickups. Proven modes grant Forgotten Rucksack, Precious Ring, Sea
+ * Anemone's Ice, or a normal persistent pickup.\n\nEvent ownership atlas: starts 0x61 Forgotten Rucksack,
+ * 0x85 A Large Flower Seed; completes 0x66 Sea Anemone's Ice. */
 void f_UpdateKujaraQuestPickupActor(u8 *a)
 {
     switch (a[4]) {
@@ -7236,6 +7251,8 @@ void func_80118E50(u8 *a) {
     }
 }
 
+/* Starts Forgotten Rucksack (event 0x61), grants item 0x52, despawns the pickup, and retires its
+ * actor.\n\nEvent ownership atlas: starts 0x61 Forgotten Rucksack. */
 void f_CollectForgottenRucksackPickup(void *arg0) {
     if (f_StartEvent(0x61) >= 0) {
         f_AddItemWithMessage(0x52, 1);
@@ -7264,6 +7281,8 @@ void func_80118F04(u8 *a) {
     f_SetPickupWhiteTintEnabled(a, 0);
 }
 
+/* Starts Precious Ring (event 0x85), grants item 0x94, updates Large Flower Seed progress, and retires the
+ * pickup.\n\nEvent ownership atlas: starts 0x85 A Large Flower Seed. */
 void f_CollectPreciousRingPickup(void *arg0) {
     if (f_StartEvent(0x85) >= 0) {
         f_AddItemWithMessage(0x94, 1);
@@ -7274,6 +7293,8 @@ void f_CollectPreciousRingPickup(void *arg0) {
 }
 
 void f_UpdateKujaraQuestPickupActor();
+/* Allocates the Kujara quest-pickup actor produced by Sea Anemone defeat, copies the defeated actor's
+ * position, and selects reward variant 0 through 3 from its low two reward-type bits. */
 u8 *f_SpawnSeaAnemoneDefeatQuestPickup(u8 *a) {
     u8 t;
     u8 *p = f_AllocateActor(a, 0, 5, 3);
@@ -7309,6 +7330,8 @@ void func_80119080(u8 *a) {
 
 }
 
+/* Updates Sea Anemone's Ice (event 0x66), grants item 0x3F, records the indexed anemone stage, and retires
+ * the pickup.\n\nEvent ownership atlas: completes 0x66 Sea Anemone's Ice. */
 void f_CollectSeaAnemoneIcePickup(void *arg0) {
     if (f_UpdateEvent(0x66) >= 0) {
         f_AddItemWithMessage(0x3F, 1);
@@ -7701,6 +7724,8 @@ void func_80119B34(u8 *a)
 }
 
 void func_80119B34();
+/* Allocates the bidirectionally linked class-2/subtype-3 effect used by completed Sea Anemones. Variant 0 is
+ * installed for an already-recorded Anemone; variant 1 is installed after the Sea Anemone's Ice event starts. */
 void f_SpawnSeaAnemoneProgressEffectActor(u8 *a, u8 k)
 {
     u8 *e = f_AllocateActorRecordByType(2, 3, 1);
@@ -9253,6 +9278,8 @@ void func_8011CCE8(u8 *a)
     func_8011D568(a);
 }
 
+/* Main lifecycle for the destructible aquatic plant used by Secret of the Aquatic Plant, including active
+ * reactions and destruction completion. */
 void f_UpdateAquaticPlantActor(void *arg0) {
     u8 temp_v1;
     u8 temp_v1_2;
@@ -9296,6 +9323,8 @@ void f_UpdateAquaticPlantActor(void *arg0) {
 extern u8 D_800BF9CC;
 void f_UpdateAquaticPlantActor();
 void f_UpdateKujarasFavoriteRewardActor();
+/* Spawns aquatic-plant variant 6 at a Kujara Ranch reward placement while AquaticPlantsDestroyed bit 6 is
+ * clear. Returns true only when the actor allocation succeeds. */
 s32 f_TrySpawnKujaraRanchAquaticPlant(u8 *a)
 {
     u8 *p;
@@ -9320,6 +9349,7 @@ s32 f_TrySpawnKujaraRanchAquaticPlant(u8 *a)
 
 extern s16 g_GroundYaw;
 extern s16 g_GroundPitch;
+/* Initializes the aquatic plant model, collision, transform, timers, and terrain-aligned orientation. */
 void f_InitializeAquaticPlantActor(u8 *a)
 {
     if (f_InitializeSinglePartActorModel(a, 0xC, 0x22) == 0) {
@@ -9369,6 +9399,8 @@ void func_8011D230(u8 *a)
     }
 }
 
+/* Spawns plant-break effects, starts Secret of the Aquatic Plant (event 0x7F), increments the destruction
+ * count, and queues the ten-plant message.\n\nEvent ownership atlas: starts 0x7F Secret of the Aquatic Plant. */
 void f_CompleteAquaticPlantDestruction(u8 *a) {
     f_SpawnEffectTemplateInstances(M2C_FIELD(M2C_FIELD(a, u8 **, 0xC0), s32 *, 0x40), a + 0x2C, 0xA00, 0x24);
     f_PlaySoundEffect(0xC, 0, 0);
@@ -10130,6 +10162,9 @@ extern S808b g_SceneState_S808b;
 extern u16 g_StoredAppearanceAndPhysics;
 extern s8 D_800BFA2B;
 extern s16 D_801003F8;
+/* Starts Ghost Sticker (event 0x7C), takes control of Tomba and the camera, waits for presentation
+ * completion, and requests warp 0x0602 with the ghost portrait enabled.\n\nEvent ownership atlas: starts 0x7C
+ * Ghost Sticker. */
 void f_UpdateGhostStickerWarpSequence(u8 *a)
 {
     u8 *p = g_Tomba;
@@ -10192,6 +10227,8 @@ void f_UpdateGhostStickerWarpSequence(u8 *a)
     }
 }
 
+/* Lifecycle for the Ghost Sticker contact trigger; mode zero dispatches the warp sequence and all modes
+ * maintain trigger rendering and cleanup. */
 void f_UpdateGhostStickerTriggerActor(void *arg0) {
     u8 temp_v1;
 
@@ -10469,6 +10506,8 @@ void func_8011F3CC(u8 *a) {
 typedef struct { s16 x0; s16 id; u8 k; u8 p5; s16 v6; s16 v8; } Entry10;
 extern Entry10 D_80141414[];
 void D_80040558();
+/* Tests one Kujara chest/pickup collected bit and, when uncollected, allocates its table-described persistent
+ * reward actor. */
 s32 f_TrySpawnKujaraChestRewardFromTable(u8 *a, s32 i)
 {
     Entry10 *t = D_80141414;
@@ -10510,6 +10549,9 @@ static inline void inl_8011F700(u8 *a, s32 k) {
     H(m, 0x32) = H(a, 0x32);
     H(m, 0x36) = H(a, 0x36);
 }
+/* Routes Kujara Ranch placement modes into persistent pickups, chest rewards, Big Sack, Kujara's Favorite,
+ * summit progress, and other area-specific reward actors.\n\nEvent ownership atlas: starts 0x17 Kujara's
+ * Favorite!. */
 void f_SpawnKujaraRanchPlacementReward(u8 *a) {
     u8 *n;
     u8 *p;
@@ -10686,6 +10728,8 @@ extern s16 D_801413FC[];
 extern s32 g_Area0SpawnedIndexedPickupMask;
 extern s16 g_TombaX;
 extern s16 g_CameraYaw_s16;
+/* Shared lifecycle for the visible ranch placement props that reveal or spawn rewards, including purification
+ * retirement and mode-specific fade effects. */
 void f_UpdateKujaraRanchPlacementRewardActor(u8 *a) {
     u8 *g;
     u8 *n;
@@ -10920,6 +10964,8 @@ void func_801202F8(u8 *a)
 }
 
 extern u8 D_8014143C[];
+/* Starts Let's Take the Lift (event 0x16) and drives the lift model/camera activation phases through
+ * KujaraLiftProgress 5 and 6.\n\nEvent ownership atlas: starts 0x16 Let's Take the Lift!. */
 void f_UpdateLetsTakeTheLiftActivationSequence(u8 *a)
 {
     switch (a[6]) {
@@ -10970,6 +11016,8 @@ void f_UpdateLetsTakeTheLiftActivationSequence(u8 *a)
 #define S(p, o) (*(s16 *)((p) + (o)))
 #define E8(o) MEMBER_AT(u8, g_CameraState_u8Array, o)
 #define E16(o) MEMBER_AT(u16, g_CameraState_u8Array, o)
+/* Repositions the lift, Tomba, and camera while arriving from area section 6, then restores control and
+ * switches the active section to 5. */
 s32 f_UpdateKujaraLiftArrivalTransition(u8 *a)
 {
     u8 *t = g_Tomba;
@@ -11035,6 +11083,8 @@ s32 f_UpdateKujaraLiftArrivalTransition(u8 *a)
 extern u8 g_EventLetsTakeTheLift;
 extern u8 g_ActiveEventPopupCount;
 extern u8 g_PendingEventNotificationCount;
+/* Starts the interactive lift departure, updates event 0x16 when appropriate, moves the lift and camera, and
+ * requests warp destination 0x0500.\n\nEvent ownership atlas: completes 0x16 Let's Take the Lift!. */
 s32 f_UpdateKujaraLiftDepartureSequence(u8 *a) {
     u8 *p = g_Tomba;
     u8 *g;
@@ -11104,6 +11154,8 @@ s32 f_UpdateKujaraLiftDepartureSequence(u8 *a) {
 
 typedef struct { u16 f0, f2, f4, f6; s16 f8; } LiftPart;
 extern LiftPart D_80141428[];
+/* Main two-part Kujara lift lifecycle, dispatching arrival initialization, event activation, departure,
+ * rendering, and cleanup. */
 void f_UpdateKujaraLiftActor(u8 *a) {
     s32 st;
     s32 s;
@@ -11581,6 +11633,8 @@ typedef union {
     s16 h[6];
 } FixPos;
 #define UH_1ff1(o) (*(u16 *)(a + (o)))
+/* Begins the giant-ice break effect, records KujaraAreaProgress bit 0x80, shrinks the model, and retires it
+ * when the scale reaches its threshold. */
 void f_UpdateGiantIceMeltingSequence(u8 *a) {
     FixPos v;
     s32 i;
@@ -11618,6 +11672,8 @@ void f_UpdateGiantIceMeltingSequence(u8 *a) {
 
 extern s8 g_CameraYaw[];
 extern s8 g_TombaZone_s8Array[];
+/* Lifecycle for the giant ice obstruction: contact starts Melt the Giant Ice (event 0x15), while its
+ * destruction state runs the melting sequence.\n\nEvent ownership atlas: starts 0x15 Melt the Giant Ice!. */
 void f_UpdateGiantIceActor(void *arg0) {
     u8 temp_v1;
 
@@ -11848,6 +11904,8 @@ typedef struct { s16 pad0, a, pad1, b, pad2, c; } V251;
 #define UH(p,o) (*(u16 *)((u8 *)(p) + (o)))
 #define W(p,o) (*(s32 *)((u8 *)(p) + (o)))
 #define P_721a(p,o) (*(u8 **)((u8 *)(p) + (o)))
+/* Runs the Holy Tree transformation effects and model growth, sets summit progress bit 0x20, updates event
+ * 0x6F, and restores normal control after presentation.\n\nEvent ownership atlas: completes 0x6F Holy Tree. */
 s32 f_UpdateHolyTreeGrowthSequence(u8 *a) {
     V251 v;
     switch (a[7]) {
@@ -11939,6 +11997,8 @@ static inline s32 inl_80122F08(u8 *p)
     }
     return 0;
 }
+/* Handles the Holy Tree contact dialogue before event activation and dispatches the post-event growth
+ * sequence. */
 void f_UpdateHolyTreeInteractionSequence(u8 *a) {
     switch (a[6]) {
     case 0:
@@ -14380,6 +14440,8 @@ void func_8012807C(void *arg0) {
     }
 }
 
+/* Main Sea Anemone lifecycle, dispatching idle, attack/capture, freezing, target movement, animation,
+ * rendering, and defeat behavior. */
 void f_UpdateSeaAnemoneActor(u8 *a)
 {
     s32 k;
@@ -14458,6 +14520,8 @@ void f_UpdateSeaAnemoneActor(u8 *a)
 extern u8 D_801416BC_u8Array[];
 extern u8 D_80145A00[];
 extern u8 D_800BF9EC;
+/* Initializes the five-part Sea Anemone model, progression-selected animation, collision, terrain pose,
+ * target state, and effect fields. */
 void f_InitializeSeaAnemoneActor(u8 *a) {
     u8 *g = g_FileTable;
     if (f_InitializeMultiPartActorModel(a, 5, W(g, 0x84), D_801416BC_u8Array) == 0) {
@@ -14508,6 +14572,8 @@ void f_InitializeSeaAnemoneActor(u8 *a) {
     }
 }
 
+/* Runs Sea Anemone pickup phase 0: detects an eligible target, opens through its staged animations, and
+ * either enters the attack/capture phase or returns to the closed idle pose. */
 void f_UpdateSeaAnemoneIdleAttackSequence(u8 *a) {
     u8 *g;
     s32 t;
@@ -14570,6 +14636,9 @@ static inline void cap6(u8 *p)
     p[6]++;
     f_StartSeaAnemoneAnimation(p, 2, 4, 3);
 }
+/* Runs Sea Anemone pickup phase 1 against Tomba: creates and positions the capture effect, aims and pulls
+ * Tomba toward the mouth, handles interruption or completed capture, hides and restores Tomba, and returns
+ * the Anemone to idle. */
 void f_UpdateSeaAnemoneTombaCaptureSequence(u8 *a) {
     u8 *c;
     s32 pad[4];
@@ -14660,6 +14729,8 @@ void f_UpdateSeaAnemoneTombaCaptureSequence(u8 *a) {
 
 #define QH(p, o) (*(s16 *)((u8 *)(p) + (o)))
 s16 f_MoveSeaAnemoneTargetTowardMouth();
+/* Runs the Sea Anemone's linked-target and freezing phases; completion starts event 0x66 and records the
+ * indexed AnemoneProgress stage.\n\nEvent ownership atlas: starts 0x66 Sea Anemone's Ice. */
 void f_UpdateSeaAnemoneFreezeSequence(u8 *a) {
     u8 *p = *(u8 **)(a + 0x10);
     s32 one;
@@ -14797,6 +14868,8 @@ s32 func_80128BEC(u8 *a, s32 mode) {
     return 1;
 }
 
+/* Selects the Sea Anemone aim animation from the vertical angle to Tomba or its linked target and reports
+ * whether the aim band changed. */
 s32 f_UpdateSeaAnemoneAimAnimation(u8 *a, s32 f) {
     u8 *t;
     s16 dx, dz, dy;
@@ -14831,6 +14904,8 @@ s32 f_UpdateSeaAnemoneAimAnimation(u8 *a, s32 f) {
     return 1;
 }
 
+/* Finds and tracks a compatible target actor and evaluates the staged horizontal, vertical, range, and facing
+ * gates used by the anemone interaction. */
 s32 f_TestSeaAnemoneTargetRange(u8 *a) {
     u8 *e = *(u8 **)(a + 0x10);
     s16 dy, dx, dz;
@@ -14897,6 +14972,8 @@ ret0:
 }
 
 s32 f_UpdateSeaAnemoneLinkedCaptureEffect(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+/* Moves Tomba or the linked target toward the active anemone mouth part and reports arrival, updating
+ * linked-target scale and transforms when needed. */
 s16 f_MoveSeaAnemoneTargetTowardMouth(u8 *a, s32 m) {
     u8 *e = 0;
     u8 *t;
@@ -14971,6 +15048,8 @@ s16 f_MoveSeaAnemoneTargetTowardMouth(u8 *a, s32 m) {
 #define TH(o) (*(s16 *)(t + (o)))
 #define TU(o) (*(u16 *)(t + (o)))
 #define QU(o) (*(u16 *)(PW(0xCC) + (o)))
+/* Positions Tomba or the linked target from the animated mouth part and contracts a linked actor toward scale
+ * 0x0C00. */
 void f_AttachSeaAnemoneTargetToMouth(u8 *a) {
     u8 *t;
 
@@ -15006,6 +15085,8 @@ void f_AttachSeaAnemoneTargetToMouth(u8 *a) {
 
 typedef struct { u8 pad[0xC0]; u8 *s[8]; } A9628;
 #define SLOT9628(i) (*(u8 **)(a + 0xC0 + (i) * 4))
+/* Updates the Sea Anemone scaled model and composes per-part rotations and scales across its multipart
+ * hierarchy. */
 void f_UpdateSeaAnemoneMultipartTransforms(u8 *a)
 {
     s32 m[8];
@@ -15031,6 +15112,8 @@ void f_UpdateSeaAnemoneMultipartTransforms(u8 *a)
     }
 }
 
+/* Reads the active animation frame's low pose nibble and rewrites the Anemone multipart descriptors from one
+ * of three pose tables. It caches the selected pose per slot to avoid redundant model-part updates. */
 void f_RefreshSeaAnemonePoseModelParts(Obj *a, s32 idx)
 {
     s16 k = U(a->p38, 4);
@@ -15093,6 +15176,8 @@ typedef struct {
     s16 x, y;
 } Pair16;
 extern Pair16 D_80141914[];
+/* Loads one indexed mouth-target offset pair, rotates it by the Anemone yaw, stores the resulting local X/Z
+ * offsets, and remembers the selected offset index. */
 void f_SetSeaAnemoneMouthTargetOffset(u8 *a, s16 k) {
     s32 t;
 
@@ -15104,6 +15189,8 @@ void f_SetSeaAnemoneMouthTargetOffset(u8 *a, s16 k) {
     M2C_FIELD(a, s16 *, 0x60) = t >> 12;
 }
 
+/* Walks the active actor list and returns the first actor whose packed type flags match the Sea Anemone
+ * capture-target value 0x000001. Returns null when no compatible actor is active. */
 u8 *f_FindSeaAnemoneCaptureTargetActor(void) {
     u8 *p;
 
@@ -15115,6 +15202,8 @@ u8 *f_FindSeaAnemoneCaptureTargetActor(void) {
     return NULL;
 }
 
+/* Updates the linked Tomba-capture effect's target position, orientation, and animation-derived frame value
+ * from the Anemone mouth part. Returns the linked effect actor or null when none exists. */
 s32 f_UpdateSeaAnemoneLinkedCaptureEffect(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     u16 temp_v1_2;
     u16 temp_v1_3;
@@ -15145,6 +15234,7 @@ s32 f_UpdateSeaAnemoneLinkedCaptureEffect(s32 arg0, s32 arg1, s32 arg2, s32 arg3
     return (s32) var_t0;
 }
 
+/* Retires and clears the Sea Anemone's linked transient-effect actor when one exists. */
 void f_RetireSeaAnemoneLinkedEffect(s32 arg0)
 {
   void *temp_v1;
@@ -15193,6 +15283,8 @@ typedef struct {
     u8 pad[0x60];
     s16 v[8];
 } ArrActor60;
+/* Starts or blends a Sea Anemone skeletal animation, refreshes its part state, and swaps the indexed dynamic
+ * part model when required. */
 void f_StartSeaAnemoneAnimation(ArrActor60 *a, s32 k, s32 f, s32 i) {
     s16 n;
 
@@ -15213,6 +15305,8 @@ void f_StartSeaAnemoneAnimation(ArrActor60 *a, s32 k, s32 f, s32 i) {
     }
 }
 
+/* Advances the Sea Anemone skeletal animation, refreshes part state, updates one dynamic part model, and
+ * returns animation status. */
 s16 f_AdvanceSeaAnemoneAnimation(ActorDF *a, s32 i) {
     s32 r = f_AdvanceActorSkeletalAnimation();
     s32 j = i + 1;
@@ -15231,6 +15325,8 @@ s16 f_AdvanceSeaAnemoneAnimation(ActorDF *a, s32 i) {
     return r;
 }
 
+/* Retires the linked target, spawns defeat effects, advances indexed AnemoneProgress, and retires the Sea
+ * Anemone actor. */
 void f_CompleteSeaAnemoneDefeat(u8 *a) {
     u8 *p = M2C_FIELD(a, u8 **, 0x10);
 
@@ -18286,6 +18382,8 @@ s32 func_80130290(u8 *p)
 
 typedef struct { s32 x; s16 ylo; s16 y; s32 z; } Pos0344;
 extern u16 D_800E7EC4;
+/* Runs the first hidden Kujara's launch, landing, recovery animation, and completion transition, setting
+ * Ready Or Not progress bit 0x02. */
 void f_UpdateFirstReadyOrNotKujaraFoundSequence(u8 *a)
 {
     Pos0344 pos;
@@ -18436,6 +18534,8 @@ extern u8 D_80141CB0[];
 extern u8 D_80141D18[];
 extern u8 D_80141D30[];
 extern u8 D_80141D48[];
+/* Runs the first found Kujara's landing and dialogue phases, setting Ready Or Not progress bit 0x04 before
+ * retiring the branch actor. */
 void f_UpdateFirstReadyOrNotKujaraDialogue(u8 *a)
 {
     switch (a[6]) {
@@ -18501,6 +18601,8 @@ void f_UpdateFirstReadyOrNotKujaraDialogue(u8 *a)
 }
 
 extern u8 g_EventReadyOrNotHereICome;
+/* Main lifecycle for the first Ready Or Not Kujara branch, including hidden and found positions, launch
+ * physics, dialogue, animation, and cleanup. */
 void f_UpdateFirstReadyOrNotKujaraActor(u8 *a) {
     u8 *g;
     switch (a[4]) {
@@ -18601,6 +18703,9 @@ void f_UpdateFirstReadyOrNotKujaraActor(u8 *a) {
 
 #define gte_ldv0m(p) __asm__ volatile("lwc2	$0, %0;" "lwc2	$1, %1" : : "m"(((s32 *)(p))[0]), "m"(((s32 *)(p))[1]))
 extern s32 f_IsEventPresentationComplete();
+/* When discovery bits 0x04, 0x10, and 0x40 are all set, updates Ready Or Not (event 0x75), waits for
+ * presentation, and selects the caller's completion animation.\n\nEvent ownership atlas: completes 0x75 Ready
+ * Or Not! Here I Come!. */
 s32 f_TryCompleteReadyOrNotEvent(u8 *a) {
     s32 k;
     switch (a[0x78]) {
@@ -18635,6 +18740,7 @@ s32 f_TryCompleteReadyOrNotEvent(u8 *a) {
 }
 
 extern s8 g_CameraState_mode;
+/* Runs the second hidden Kujara's emergence, camera focus, landing, rotation, and return-to-idle sequence. */
 void f_UpdateSecondReadyOrNotKujaraFoundSequence(u8 *a) {
     switch (a[6]) {
     case 0:
@@ -18714,6 +18820,7 @@ extern u16 g_PurifiedAreas;
 extern u8 D_80141D60[];
 extern u8 D_80141D70[];
 extern u8 D_80141D90[];
+/* Runs the second found Kujara's landing and dialogue phases, setting Ready Or Not progress bit 0x10. */
 void f_UpdateSecondReadyOrNotKujaraDialogue(u8 *a)
 {
     switch (a[6]) {
@@ -18779,6 +18886,8 @@ void f_UpdateSecondReadyOrNotKujaraDialogue(u8 *a)
 }
 
 typedef struct { s32 x, y, z; } Vec80131504;
+/* Main lifecycle for the second Ready Or Not Kujara branch, including hidden and found positions, emergence,
+ * dialogue, rendering, and cleanup. */
 void f_UpdateSecondReadyOrNotKujaraActor(u8 *a) {
     u8 *g;
     switch (a[4]) {
@@ -18887,6 +18996,7 @@ void f_UpdateSecondReadyOrNotKujaraActor(u8 *a) {
 extern u16 g_PurifiedAreas;
 extern u8 D_80141DB0[];
 extern u8 D_80141DC8[];
+/* Runs the third found Kujara's landing and dialogue phases, setting Ready Or Not progress bit 0x40. */
 void func_80131848(u8 *a)
 {
     switch (a[6]) {
@@ -18947,6 +19057,8 @@ void func_80131848(u8 *a)
     }
 }
 
+/* Main lifecycle for the third Ready Or Not Kujara branch, including placement, found-state transition,
+ * dialogue, animation, and cleanup. */
 void f_UpdateThirdReadyOrNotKujaraActor(u8 *a) {
     u8 *g;
     s32 y;
@@ -19055,6 +19167,8 @@ rs_ret:
 
 extern u8 g_Tomba_back;
 extern s32 g_CurrentScriptActor_s8Array;
+/* Lifecycle for item 0x2D, Big Sack. Collection clears a conflicting back item, grants the sack, despawns the
+ * pickup, and starts event 0x14.\n\nEvent ownership atlas: starts 0x14 Bring the Big Sack!. */
 void f_UpdateBigSackPickupActor(u8 *a)
 {
     switch (a[4]) {
@@ -19273,6 +19387,8 @@ void func_801323A4(u8 *a)
 extern u8 D_80143D48[];
 extern u8 D_80144DB4[];
 extern u8 g_BigIcePigPlacementRecords[];
+/* Initializes one of the two Big Ice Pig placements: model, arena coordinates, facing, scale, collision
+ * dimensions, terrain plane, and initial action. Bit 7 of the variant requests the visible spawn sequence. */
 void f_InitializeBigIcePigActor(u8 *a) {
     s32 vis;
     u8 *g;
@@ -19343,6 +19459,8 @@ void f_InitializeBigIcePigActor(u8 *a) {
 }
 
 extern u8 g_BigIcePigActionDecisionThresholds[];
+/* Chooses the Big Ice Pig's next action from distance to Tomba, facing side, arena plane, encounter variant,
+ * and a table-driven random threshold. The selected actions are idle, plane turn, or projectile attack. */
 void f_SelectBigIcePigAction(u8 *a) {
     s16 dx;
     s16 dz;
@@ -19413,6 +19531,8 @@ void f_SelectBigIcePigAction(u8 *a) {
     }
 }
 
+/* Turns the Big Ice Pig through 180 degrees, toggles its side/plane selector, resolves the new terrain plane
+ * and orientation, then returns to action selection. */
 void f_UpdateBigIcePigPlaneTurn(u8 *a) {
     s32 r;
     switch (a[6]) {
@@ -19460,6 +19580,9 @@ void f_UpdateBigIcePigPlaneTurn(u8 *a) {
     }
 }
 
+/* Aims the linked ice projectile toward Tomba. It derives horizontal and vertical velocity from the Big Ice
+ * Pig's facing and Tomba's position, selects trajectory class 1 or 2, starts the launch sound, and returns
+ * that class. */
 s32 f_AimBigIcePigIceProjectile(u8 *a) {
     u8 *e = *(u8 **)(a + 0x10);
     s16 dx;
@@ -19513,6 +19636,9 @@ static inline s32 pigchild(u8 *a)
     }
     return 0;
 }
+/* Runs the Big Ice Pig projectile attack: windup, linked projectile creation, readiness wait, randomized
+ * hold, aimed release, animation synchronization, and cancellation when the child disappears. Blackjack
+ * equipment selects the alternate defensive timing branch. */
 void f_UpdateBigIcePigProjectileAttack(u8 *a) {
     s32 t;
     switch (a[6]) {
@@ -19586,6 +19712,8 @@ void f_UpdateBigIcePigProjectileAttack(u8 *a) {
 }
 
 typedef struct { s32 x, y, z; } Vec80132FF4;
+/* Runs the forced Big Ice Pig appearance used by the giant-ice sequence. The actor grows from scale 0x0E00 to
+ * 0x1200 while emitting ice effects, pauses briefly, then enters the ordinary active lifecycle. */
 void f_UpdateBigIcePigSpawnSequence(u8 *a) {
     s16 v[6];
     s32 i, n;
@@ -19660,6 +19788,8 @@ void f_UpdateBigIcePigSpawnSequence(u8 *a) {
 
 typedef struct { s32 x, y, z; } Vec801332D0;
 extern void func_80124394();
+/* Handles Big Ice Pig hit shrinkage, linked projectile response, hit-count progression, completion of Melt
+ * the Giant Ice, break effects, and retirement.\n\nEvent ownership atlas: completes 0x15 Melt the Giant Ice!. */
 void f_UpdateBigIcePigHitSequence(u8 *a) {
     s16 v[6];
     s32 i, n;
@@ -19791,6 +19921,8 @@ void f_UpdateBigIcePigHitSequence(u8 *a) {
     }
 }
 
+/* Main Big Ice Pig lifecycle, dispatching initialization, active behavior phases, hit recovery, animation,
+ * transforms, and cleanup for its two placement modes. */
 void f_UpdateBigIcePigActor(u8 *a) {
     s32 st;
     s32 s;
@@ -19873,6 +20005,8 @@ void f_UpdateBigIcePigActor(u8 *a) {
     }
 }
 
+/* Allocates a Big Ice Pig actor for the giant-ice sequence. The encounter variant is stored with bit 7 set so
+ * initialization enters the visible spawn sequence. */
 u8 *f_SpawnBigIcePigActor(s32 a, s32 b) {
     u8 *p = f_AllocateActorRecordByType(3, 2, 0);
 
@@ -20761,6 +20895,8 @@ void func_80135570(u8 *a, s32 k)
 }
 
 void f_CompleteKujaraReflectorPegBreak(void *arg0);
+/* Lifecycle for the first Kujara reflector/peg progression actor; its break states spawn effects and advance
+ * the shared peg-progress low byte. */
 void f_UpdateKujaraReflectorPegActor(u8 *a)
 {
     s32 v;
@@ -20821,6 +20957,8 @@ void f_UpdateKujaraReflectorPegActor(u8 *a)
     }
 }
 
+/* Spawns the reflector/peg break effects and increments ReflectorKujaraWashForestPegsProgress when the linked
+ * completion helper succeeds. */
 void f_CompleteKujaraReflectorPegBreak(void *arg0) {
     s32 temp_s1;
 
@@ -21126,6 +21264,8 @@ extern u8 D_80142078[];
 extern u8 D_80142098[];
 extern u8 g_SceneState_u8Array[];
 #define H(p, o) (*(s16 *)((u8 *)(p) + (o)))
+/* Runs Santa's Kujara Ranch conversation scripts and Big Sack handoff phases, selecting dialogue from sack
+ * ownership and event state. */
 void f_UpdateSantaBringTheBigSackConversation(u8 *a)
 {
     u8 *g;
@@ -21259,6 +21399,8 @@ static inline s32 santa_setup(u8 *a, u8 *g)
     *(s16 *)(a + 0x56) = 0x800;
     return 1;
 }
+/* Main Santa lifecycle for Bring the Big Sack, including multipart initialization, first-visit state,
+ * conversation dispatch, rendering, and cleanup. */
 void f_UpdateSantaBringTheBigSackActor(u8 *a)
 {
     u8 *g;
@@ -21747,6 +21889,8 @@ void func_80137748(u8 *a)
 }
 
 #define SW(o) (*(s32 *)(a + (o)))
+/* Runs Kujara's Favorite reward mode 0: initializes reduced scale, raises and oscillates the actor from its
+ * stored origin, grows it to full presentation scale, then switches to idle-hover mode 1. */
 void f_UpdateKujarasFavoriteRewardEmergence(u8 *a) {
     switch (a[5]) {
     case 0:
@@ -21788,6 +21932,8 @@ void f_UpdateKujarasFavoriteRewardEmergence(u8 *a) {
 #define H(p,o) (*(s16 *)((u8 *)(p) + (o)))
 #define U(p,o) (*(u16 *)((u8 *)(p) + (o)))
 #define W(p,o) (*(s32 *)((u8 *)(p) + (o)))
+/* Runs Kujara's Favorite reward mode 1, cycling a four-phase angle counter to hover around the stored origin
+ * while rotating its linked decorative model part. */
 void f_UpdateKujarasFavoriteRewardIdleHover(u8 *a) {
     s32 d;
     s32 t;
@@ -21835,6 +21981,9 @@ void f_UpdateKujarasFavoriteRewardIdleHover(u8 *a) {
     }
 }
 
+/* Runs Kujara's Favorite reward mode 2. It stages Tomba and the reward for the lift animation, queues the
+ * item-0x2E message while removing the temporary inventory copy, moves the reward to its destination, and
+ * advances KujaraLiftProgress from 1 through 3. */
 void f_RunKujarasFavoriteLiftDeliverySequence(u8 *a)
 {
     u8 *g = g_Tomba;
@@ -21924,6 +22073,8 @@ void f_RunKujarasFavoriteLiftDeliverySequence(u8 *a)
     f_UpdateActorUnscaledModelTransforms(a);
 }
 
+/* Runs reward mode 3 after KujaraLiftProgress reaches 6: rotates and moves Tomba through the exit framing,
+ * restores the ordinary animation, sets the progress sentinel to 0x80, and retires the reward actor. */
 void f_RunKujarasFavoritePostLiftExitSequence(u8 *a)
 {
     u8 *p = g_Tomba;
@@ -22000,6 +22151,8 @@ static inline void func_80138438_inl(void *arg0) {
     M2C_FIELD(arg0, s8 *, 8) = 2;
     M2C_FIELD(arg0, s8 *, 9) = 2;
 }
+/* Lifecycle for the spawned Kujara's Favorite reward actor; collection grants item 0x2E, despawns it, and
+ * updates event 0x17.\n\nEvent ownership atlas: completes 0x17 Kujara's Favorite!. */
 void f_UpdateKujarasFavoriteRewardActor(u8 *a)
 {
     s32 one = 1;
@@ -22119,6 +22272,9 @@ static inline void Move801384EC(u8 *a)
     UH(a, 0x60) += UH(a, 0x62);
     f_ResolveActorAreaPlanePosition(a);
 }
+/* Updates a Big Ice Pig ice projectile. It grows while attached to the Pig's model, follows the model
+ * attachment until release, then applies launch velocity, gravity, area-plane resolution, terrain collision,
+ * and a 50-tick lifetime. */
 void f_UpdateBigIcePigIceProjectileMotion(u8 *a)
 {
     switch (a[5]) {
@@ -22167,6 +22323,8 @@ void f_UpdateBigIcePigIceProjectileMotion(u8 *a)
     }
 }
 
+/* Lifecycle dispatcher for the Big Ice Pig's linked ice projectile: model initialization, attached/ballistic
+ * motion, visibility and transforms, owner unlinking, break effects, and destruction. */
 void f_UpdateBigIcePigIceProjectileActor(u8 *a)
 {
     u8 *p;
@@ -22238,6 +22396,8 @@ static inline void Attach80138998(u8 *a)
     }
     H(a, 0x36) = (W(PP(p, 0xD8), 0x34) + W(PP(p, 0xE4), 0x34)) / 2;
 }
+/* Allocates and links an ice projectile to the Big Ice Pig, selects actor class 0x31, and initializes its
+ * position from the midpoint of the owner's model attachment parts. */
 u8 *f_SpawnBigIcePigIceProjectile(u8 *o, u8 kind)
 {
     u8 *a = (u8 *)f_AllocateActorRecordByType(1, 2, 0);
@@ -22255,6 +22415,8 @@ u8 *f_SpawnBigIcePigIceProjectile(u8 *o, u8 kind)
 }
 
 extern s16 D_801421B8[];
+/* Advances the Snow Firefly Nest's oscillating blink/frame index and selects the next table-driven hold
+ * duration. */
 void f_UpdateSnowFireflyNestBlink(u8 *a)
 {
     s16 e;
@@ -22285,6 +22447,7 @@ void f_UpdateSnowFireflyNestBlink(u8 *a)
     }
 }
 
+/* Runs the nest's sinusoidal closing motion and returns it to the normal active lifecycle after two phases. */
 void f_UpdateSnowFireflyNestClosingMotion(void *arg0) {
     u16 temp_v0;
     u16 temp_v0_2;
@@ -22370,6 +22533,9 @@ static inline void func_80139058_inl(u8 *a)
         break;
     }
 }
+/* Main Snow Firefly Nest lifecycle: initializes the nest and five child parts, starts event 0x6C, animates
+ * opening/closing, and respawns missing fireflies after completion.\n\nEvent ownership atlas: starts 0x6C
+ * Snow Firefly Nest. */
 void f_UpdateSnowFireflyNestActor(u8 *a)
 {
     s32 i = 1;
@@ -22509,6 +22675,8 @@ void func_801391A4(void *arg0) {
 }
 
 void func_80121A58();
+/* Lifecycle for the unpurified summit ice object; breaking it sets KujaraSummitProgress bit 0x02, emits ice
+ * effects, and spawns the revealed actor. */
 void f_UpdateKujaraSummitBreakableIceActor(u8 *a)
 {
     u8 *st;
@@ -22566,6 +22734,8 @@ void f_UpdateKujaraSummitBreakableIceActor(u8 *a)
 }
 
 void func_80121A58();
+/* Stackless callback that sets summit progress bit 0x02, retires the ice, emits break effects, and spawns the
+ * revealed summit actor. */
 void f_ShatterKujaraSummitIceAndSpawnRevealActor(u8 *a)
 {
     u8 *p;
@@ -23288,6 +23458,8 @@ s32 func_8013A8D0(void *arg0) {
     return M2C_FIELD(arg0, u8 *, 0x79) == 1;
 }
 
+/* Lifecycle for the second reflector/peg stage pickup; collection grants item 0x9D and advances the shared
+ * peg-progress low byte. */
 void f_UpdateKujaraReflectorRewardPickup(u8 *a)
 {
     u8 *g;
@@ -23347,6 +23519,8 @@ void f_UpdateKujaraReflectorRewardPickup(u8 *a)
     }
 }
 
+/* Allocates the reflector reward pickup when a Kujara reflector peg breaks, assigns its reviewed pickup
+ * lifecycle, copies the peg position with a small vertical offset, and reports allocation success. */
 s32 f_SpawnKujaraReflectorRewardPickup(u8 *a) {
     u8 *p = f_AllocateActor(a, 1, 2, 207);
 
@@ -24372,6 +24546,7 @@ void func_8013CF00(u8 *p)
     f_DrawPackedGouraudQuadStream(D_801435D0, *(s16 *)(p + 0x4E), *(s16 *)(p + 0x32), 0);
 }
 
+/* Builds a closed fifteen-segment unit-circle vertex table used by a Kujara Ranch custom primitive renderer. */
 void f_InitializeKujaraCircularRenderVertexTable(void) {
     s32 i;
     s32 ang;
@@ -24962,6 +25137,8 @@ void func_8013E1DC(void *arg0) {
 
 u8 *f_AllocateActorRecordByType();
 void func_8013DFE4();
+/* Allocates the mode-selected Snow Firefly auxiliary actor and copies either a fixed position or scaled
+ * velocity vector into it. */
 u8 *f_SpawnSnowFireflyAuxiliaryActor(s16 kind, u8 *parent, s32 *pos, s16 *vel) {
     u8 *p;
 
@@ -25061,6 +25238,8 @@ void func_8013E3D4(s16 kind, s16 idx)
 }
 
 extern u8 D_800BFA0C;
+/* Moves a nest-released Snow Firefly along a terrain-aligned sinusoidal path and switches it to the
+ * captured-state mode after nest completion. */
 void f_UpdateNestReleasedSnowFireflyMotion(u8 *a)
 {
     switch (a[5]) {
@@ -25092,6 +25271,8 @@ void f_UpdateNestReleasedSnowFireflyMotion(u8 *a)
 }
 
 extern u16 D_801442A8[][3];
+/* Initializes a free Snow Firefly from its indexed spawn table and updates its independent vertical and
+ * horizontal sinusoidal motion. */
 void f_UpdateFreeSnowFireflyMotion(u8 *a)
 {
     switch (a[5]) {
@@ -25115,6 +25296,8 @@ void f_UpdateFreeSnowFireflyMotion(u8 *a)
 
 extern s32 D_800BF858;
 extern u8 g_FrameCounter_u8_2;
+/* Moves a captured Snow Firefly along the terrain plane and retires stale inactive instances while clearing
+ * the singleton flag. */
 void f_UpdateCapturedSnowFireflyMotion(u8 *a)
 {
     switch (a[5]) {
@@ -25211,6 +25394,9 @@ static inline void func_8013EDD8_inl(void *arg0) {
         M2C_FIELD(arg0, s8 *, 4) = 3;
     }
 }
+/* Main Snow Firefly lifecycle across nest-released, free, captured, and linked-delivery modes; collection
+ * updates events 0x6C/0x6D and grants item 0x75.\n\nEvent ownership atlas: starts 0x6D Collect Snow
+ * Fireflies; completes 0x6C Snow Firefly Nest. */
 void f_UpdateSnowFireflyActor(u8 *a)
 {
     switch (a[4]) {
@@ -25268,6 +25454,8 @@ void f_UpdateSnowFireflyActor(u8 *a)
 }
 
 void f_UpdateSnowFireflyActor();
+/* Allocates a Snow Firefly actor for the requested movement/delivery mode, enforcing the caught-firefly
+ * limits and captured singleton gate. */
 u8 *f_SpawnSnowFireflyActor(u8 *a, s32 b, s32 c)
 {
     u8 *p;
@@ -25307,6 +25495,8 @@ u8 *f_SpawnSnowFireflyActor(u8 *a, s32 b, s32 c)
     return p;
 }
 
+/* Positions a linked-delivery Snow Firefly from its parent model, then grants item 0x75 and starts Collect
+ * Snow Fireflies (event 0x6D).\n\nEvent ownership atlas: starts 0x6D Collect Snow Fireflies. */
 void f_UpdateSnowFireflyLinkedDelivery(void *arg0) {
     u16 temp_v0;
     u8 temp_v1;

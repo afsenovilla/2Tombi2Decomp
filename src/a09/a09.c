@@ -228,6 +228,9 @@ extern s32 D_800ED014;
 extern u32 g_CurrentAreaResourceOffsets[];
 u8 *f_SpawnTransientEffect();
 s16 f_StepWrappedAngleToward();
+/* Runs the Tomba-side interior transition sequence: turns Tomba, restores health, normalizes status and
+ * clothes, streams the destination resources, queues the transition message, and returns control to the
+ * normal action state. */
 void f_UpdateEvilPigDoorTombaTransitionSequence(u8 *a) {
     s32 f;
     u8 *e;
@@ -408,6 +411,7 @@ void f_UpdateEvilPigDoorTombaTransitionSequence(u8 *a) {
     }
 }
 
+/* Initializes Tomba movement, facing, animation, shadow, and control state for the Evil Pig Doors area. */
 void f_InitializeEvilPigDoorTombaState(void *arg0) {
     f_SpawnTombaMovementHintController();
     M2C_FIELD(arg0, s8 *, 1) = 1;
@@ -424,6 +428,8 @@ typedef struct { s16 xl, x, yl, y, zl, z; } Pos9D04;
 #define H(p, o) (*(s16 *)((u8 *)(p) + (o)))
 #define U(p, o) (*(u16 *)((u8 *)(p) + (o)))
 extern s16 g_Camera[];
+/* Updates the area camera boundary/section state from Tomba's approximate location and position, including
+ * the fixed approach used by the central transition. */
 void f_UpdateEvilPigDoorAreaCameraBounds(u8 *a)
 {
     u8 *b;
@@ -467,6 +473,8 @@ typedef struct {
     u8 x16B;
 } Area7E80;
 extern Area7E80 g_Tomba_Area7E80;
+/* Resets Tomba control and marks entry into the weaponless Evil Pig Door interior while initializing shared
+ * camera and movement state. */
 void f_EnterEvilPigDoorWeaponlessInterior(void)
 {
     f_ResetTombaControlState(&g_Tomba_Area7E80);
@@ -482,6 +490,8 @@ extern u8 g_InsideWeaponlessInterior;
 extern u8 g_CameraState_mode;
 extern s32 D_1F800184;
 extern u8 g_Tomba[];
+/* Clears the weaponless-interior and presentation state, resets Tomba control, and restores the exterior
+ * movement axis. */
 void f_LeaveEvilPigDoorWeaponlessInterior(void)
 {
     u8 *p;
@@ -515,6 +525,8 @@ typedef struct {
 } Owner;
 extern Spawn *g_EvilPigDoorPlacementTablesByScene[];
 extern Pos g_SceneState_Pos;
+/* Walks one sentinel-terminated A09 placement table, skips already-destroyed indexed statues, allocates
+ * surviving actors, and copies position, mode, and lifecycle callback fields. */
 void f_SpawnEvilPigDoorActorsFromPlacementTable(Owner *a, s32 sel)
 {
     Spawn *e;
@@ -561,6 +573,7 @@ void f_SpawnEvilPigDoorActorsFromPlacementTable(Owner *a, s32 sel)
 extern ClutCycle D_8010E0DC[];
 extern s8 D_8010E5FC[];
 extern u8 g_TimeStopped;
+/* Initializes or advances nine table-driven 16x1 VRAM animation strips used by the Evil Pig Doors scene. */
 void f_UpdateEvilPigDoorAnimatedTextures(s32 arg0) {
     ClutRect r;
     s32 i;
@@ -594,6 +607,8 @@ void f_UpdateEvilPigDoorAnimatedTextures(s32 arg0) {
     }
 }
 
+/* Initializes the Evil Pig Doors placement actors, animated VRAM strips, and audio mix, advances the texture
+ * animation, and retires the scene controller on teardown. */
 void f_UpdateEvilPigDoorSceneController(u8 *a)
 {
     switch (a[4]) {
@@ -626,6 +641,8 @@ extern u8 D_8010E15C[][2];
 extern u16 *D_8010E158[];
 extern s16 g_FreeModelPartCount;
 u8 *f_AllocateActorModelPart();
+/* Builds and updates a mode-selected multipart Evil Pig Door prop from compact model-part tables, retiring it
+ * when its lifecycle reaches cleanup. */
 void f_UpdateEvilPigDoorMultipartPropActor(A9A228 *a)
 {
     u16 *d;
@@ -688,6 +705,8 @@ static inline s32 DoorReject_a3ec(u8 *a)
     }
     return 0;
 }
+/* Runs the interior entrance door state machine: close, wait for interaction, open or reject entry, and
+ * request warp 0x0120 after the Flame plate cutscene requirement is met. */
 void f_UpdateEvilPigInteriorEntranceDoorSequence(u8 *a)
 {
     u8 *t = g_Tomba;
@@ -744,6 +763,8 @@ typedef struct { s16 x, y, z; u8 b6, b7; s16 h8, hA; } DoorEnt;
 #define H(p, o) (*(s16 *)((u8 *)(p) + (o)))
 extern u8 D_8010E160[];
 extern DoorEnt D_8010E164[];
+/* Initializes, renders, and retires mode-selected Evil Pig interior entrance actors; mode zero dispatches the
+ * interactive entrance-door transition. */
 void f_UpdateEvilPigInteriorEntranceDoorActor(u8 *a)
 {
     u8 *t;
@@ -827,6 +848,8 @@ typedef struct {
     u32 *tbl;
     u16 list[1];
 } PartList;
+/* Allocates the three-part Evil Pig gate model, initializes collision dimensions and transforms, resolves its
+ * terrain pose, and returns whether initialization failed. */
 s32 f_InitializeEvilPigGateModel(DoorActor *a, s16 *d) {
     s32 i;
     s32 n;
@@ -877,6 +900,8 @@ s32 f_InitializeEvilPigGateModel(DoorActor *a, s16 *d) {
     return 0;
 }
 
+/* Matches a gate against the active travel-area list, suppresses destroyed gates, initializes its model, and
+ * selects open/closed behavior from current area and persistent gate bits. */
 void f_ConfigureEvilPigGateForCurrentArea(u8 *a, s32 b) {
     s32 i;
     s32 found;
@@ -922,6 +947,8 @@ done:
 extern u8 D_800BF841;
 extern u8 D_800E806E;
 extern u16 D_1F8000D6;
+/* Runs the letterboxed gate-opening presentation, rotates the paired door parts, records the indexed
+ * opened-gate bit, and restores the camera. */
 void f_UpdateEvilPigGateOpeningSequence(u8 *a) {
     u8 *t;
 
@@ -975,6 +1002,8 @@ void f_UpdateEvilPigGateOpeningSequence(u8 *a) {
     }
 }
 
+/* Handles contact with an open Evil Pig gate, moves Tomba through the gate while fading presentation state,
+ * and requests the gate-indexed destination warp. */
 void f_UpdateEvilPigGateWarpSequence(u8 *a) {
     u8 *t = g_Tomba;
     u8 v;
@@ -1030,6 +1059,8 @@ extern u16 g_FrameCounter;
 extern S8008 g_CameraState_S8008;
 #define W(p, o) (*(s32 *)((u8 *)(p) + (o)))
 #define P(p, o) (*(u8 **)((u8 *)(p) + (o)))
+/* Records the indexed destroyed-gate bit, focuses the destruction camera, emits multipart break effects, and
+ * restores the normal camera after the timed presentation. */
 void f_UpdateEvilPigGateDestructionSequence(u8 *a, u16 *b)
 {
     s16 v[6];
@@ -1120,6 +1151,7 @@ typedef struct {
 } TexAnim;
 extern TexAnim D_8010E260[];
 extern s8 D_8010E608[];
+/* Initializes or advances the single table-driven 16x1 VRAM animation strip used by the Evil Pig gate actor. */
 void f_UpdateEvilPigGateAnimatedTexture(s32 run)
 {
     RECT16 r;
@@ -1153,6 +1185,8 @@ void f_UpdateEvilPigGateAnimatedTexture(s32 run)
 }
 
 extern u8 D_8010E28C[];
+/* Locks Tomba into the first-visit scripted gate presentation, runs its actor script, records the
+ * current-area handoff, and unlocks door bits 1 through 4 when complete. */
 s32 f_RunEvilPigGateUnlockIntroduction(u8 *a)
 {
     u8 *pl = g_Tomba;
@@ -1211,6 +1245,8 @@ typedef struct { u16 lo; s16 hi; } Half;
 #define U(p, o) (*(u16 *)((u8 *)(p) + (o)))
 extern u8 D_8010E26C[];
 extern s32 D_800BF860_s32;
+/* Main Evil Pig gate lifecycle. It initializes area-specific open/closed state, dispatches warp or
+ * first-visit behavior, advances gate textures and transforms, renders, and cleans up. */
 void f_UpdateEvilPigGateActor(u8 *a)
 {
     Half v[3];
@@ -1296,6 +1332,8 @@ void f_UpdateEvilPigGateActor(u8 *a)
 }
 
 extern s16 D_801003F8;
+/* Script callback that configures the fixed camera target behind an Evil Pig statue and completes after the
+ * shared camera reaches presentation state 3. */
 s32 f_SetupEvilPigStatueCameraCallback(u8 *a)
 {
     CameraState *c;
@@ -1322,6 +1360,7 @@ s32 f_SetupEvilPigStatueCameraCallback(u8 *a)
 }
 
 extern u8 g_Tomba_x[];
+/* Script callback that switches the shared camera to Tomba with the nearer timing/zoom parameters. */
 s32 f_FocusEvilPigStatueCameraOnTombaNear(void)
 {
     CameraState *c = &g_CameraState;
@@ -1333,6 +1372,7 @@ s32 f_FocusEvilPigStatueCameraOnTombaNear(void)
     return 1;
 }
 
+/* Script callback that switches the shared camera to Tomba with the farther timing/zoom parameters. */
 s32 f_FocusEvilPigStatueCameraOnTombaFar(void)
 {
     CameraState *c = &g_CameraState;
@@ -1346,6 +1386,8 @@ s32 f_FocusEvilPigStatueCameraOnTombaFar(void)
 
 #define UH(p, o) (*(u16 *)((u8 *)(p) + (o)))
 extern u8 *f_SpawnTransientEffectAtFixedPosition();
+/* Script callback that raises the linked statue effect, spawns its arrival actor, waits through a short
+ * timer, and reports completion. */
 s32 f_RunRemainingEvilPigStatueRiseCallback(u8 *a) {
     u8 *s = g_SceneState_u8Array;
     u8 *o = P(s, 0x58);
@@ -1379,6 +1421,8 @@ typedef struct { u8 pad[0x5C]; u8 *p5C; } Bf808;
 extern Bf808 g_SceneState_Bf808;
 extern u8 *D_800BF864;
 extern u8 D_800E807E;
+/* Script callback that replaces the linked arrival effect, holds the shared presentation flag for 90 frames,
+ * then retires the effect and reports completion. */
 s32 f_RunRemainingEvilPigStatueBurstCallback(u8 *a)
 {
     switch (a[0x78]) {
@@ -1402,6 +1446,8 @@ s32 f_RunRemainingEvilPigStatueBurstCallback(u8 *a)
 }
 
 extern u8 *D_800BF860;
+/* Script callback that raises the linked statue actor until it crosses the target height, requests its
+ * retirement, and waits for cleanup. */
 s32 f_RunRemainingEvilPigStatueLiftCallback(u8 *a)
 {
     u8 *s = D_800BF860;
@@ -1424,6 +1470,8 @@ s32 f_RunRemainingEvilPigStatueLiftCallback(u8 *a)
     }
 }
 
+/* Rotates the paired door model parts toward closed and reports completion, playing the closing sound at the
+ * endpoint. */
 s32 f_CloseRemainingEvilPigStatueDoorParts(u8 *a)
 {
     s16 *p = *(s16 **)(a + 0xC4);
@@ -1437,6 +1485,10 @@ s32 f_CloseRemainingEvilPigStatueDoorParts(u8 *a)
 }
 
 extern s16 D_8010E398[];
+/* Uses statue mode as an index into event IDs 0x32 through 0x36, starting the matching Evil Pig plate event
+ * after actor presentation state 3 and waiting for event presentation completion.\n\nEvent ownership atlas:
+ * starts 0x32 The Evil Flame Pig Plate!, 0x33 The Evil Ice Pig Plate!, 0x34 The Evil Ghost Pig Plate!, 0x35
+ * The Evil Earth Pig Plate!, 0x36 The Evil Water Pig Plate!. */
 s32 f_StartOrWaitForIndexedEvilPigPlateEvent(u8 *a)
 {
     switch (a[6]) {
@@ -1468,6 +1520,8 @@ s32 f_StartOrWaitForIndexedEvilPigPlateEvent(u8 *a)
 typedef struct { u16 xl, xh, yl, yh, zl, zh; } Pos6;
 #define S(p, o) (*(s16 *)((u8 *)(p) + (o)))
 extern u8 g_CameraState_u8Array[];
+/* Runs the Flame plate-specific camera and break effects once its cutscene state reaches 2, retires the
+ * linked actor, and advances the shared Flame plate cutscene state to 3. */
 void f_UpdateEvilFlamePigPlateDestructionPresentation(u8 *a) {
     u8 *c;
     u8 *l;
@@ -1519,6 +1573,8 @@ void f_UpdateEvilFlamePigPlateDestructionPresentation(u8 *a) {
 extern u8 D_800BFA41;
 extern s16 D_8010E3A4[];
 u8 *f_SpawnTransientEffectAtShortPosition();
+/* Activates when the remaining-statue counter matches the indexed threshold, drops the statue into place,
+ * spawns its linked effect actor, and reports completion after the arrival delay. */
 s32 f_UpdateRemainingEvilPigStatueArrivalSequence(u8 *a) {
     u8 *c;
     u8 *n;
@@ -1595,6 +1651,9 @@ s32 f_UpdateRemainingEvilPigStatueArrivalSequence(u8 *a) {
 }
 
 extern s16 D_8010E38C[];
+/* Main five-statue lifecycle. It suppresses destroyed statue bits, selects event/presentation state, spawns
+ * the linked visual actor, waits for indexed plate events, and dispatches the Flame-specific destruction
+ * presentation. */
 void f_UpdateEvilPigStatueActor(u8 *a)
 {
     u8 *g;
@@ -1686,6 +1745,8 @@ void f_UpdateEvilPigStatueActor(u8 *a)
     }
 }
 
+/* Waits for remaining-statue phase 6, initializes the Flame plate camera focus, fades the plate model in, and
+ * reports when the fade is complete. */
 s32 f_FadeInEvilFlamePigPlateActor(u8 *a)
 {
     u8 *t;
@@ -1789,6 +1850,10 @@ static inline s32 inl_8010CCD8(u8 *a)
         return 0;
     }
 }
+/* Main Flame plate lifecycle. It fades the plate in, starts event 0x32 on contact, destroys statue bit 0 only
+ * while Flame Pig clothes 0x12 are equipped, waits for event presentation, and runs the cleanup
+ * script.\n\nEvent ownership atlas: starts 0x32 The Evil Flame Pig Plate!; completes 0x32 The Evil Flame Pig
+ * Plate!. */
 void f_UpdateEvilFlamePigPlateActor(u8 *a)
 {
     PosV v;
@@ -1887,6 +1952,8 @@ void f_UpdateEvilFlamePigPlateActor(u8 *a)
     }
 }
 
+/* Recovered stackless script callback that focuses the shared camera above the Flame plate actor and reports
+ * completion when camera presentation state reaches 3. */
 s32 f_SetupEvilFlamePigPlateCameraCallback(u8 *a)
 {
     CameraState *c;
@@ -1912,6 +1979,9 @@ s32 f_SetupEvilFlamePigPlateCameraCallback(u8 *a)
     }
 }
 
+/* Starts Flame plate event 0x32 on contact, begins its interaction script when no item is being used and no
+ * prior plate cutscene is active, and reports script completion.\n\nEvent ownership atlas: starts 0x32 The
+ * Evil Flame Pig Plate!. */
 s32 f_RunEvilFlamePigPlateInteractionScript(u8 *a)
 {
     u8 *g;
@@ -1952,6 +2022,8 @@ s32 f_RunEvilFlamePigPlateInteractionScript(u8 *a)
     return 0;
 }
 
+/* Runs the Flame plate cleanup actor script, moves the actor into destruction lifecycle state 3, and reports
+ * completion. */
 s32 f_RunEvilFlamePigPlateCleanupScript(u8 *a)
 {
     switch (a[6]) {
@@ -2282,6 +2354,8 @@ typedef struct {
     u16 pad2;
 } AreaPolyFT4;
 extern u32 *g_RenderOrderingTables;
+/* Emits two textured PSX quadrilateral primitives forming a crossed portal/effect slice and returns the
+ * advanced UI primitive cursor. */
 AreaPolyFT4 *f_DrawEvilPigPortalCrossQuads(AreaPolyFT4 *p, s32 x, s32 y, s32 w, s32 h, s16 c, s16 cy) {
     u32 rgbc;
     u16 clut;
@@ -2508,6 +2582,8 @@ typedef struct { u16 start; u16 len; } AudioSeg;
 extern AudioSeg D_8010E5A8[];
 extern AudioSeg D_8010E5C0[];
 extern s32 g_AreaVoiceDiscBaseSector;
+/* Selects one of two table-driven streamed-audio banks and starts the indexed sector range on its
+ * corresponding audio channel. */
 void f_PlayEvilPigDoorStreamedAudioSegment(s16 a, s16 i)
 {
     AudioSeg *t;

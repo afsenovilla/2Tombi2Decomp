@@ -106,6 +106,10 @@ static inline s32 cyl_test(u8 *a, u8 *b)
     }
     return (u16)((*(u16 *)(a + 0x32) - *(u16 *)(b + 0x32)) + ((*(u16 *)(b + 0x84) + *(u16 *)(a + 0x86)) - *(u16 *)(a + 0x84))) <= *(s16 *)(a + 0x86) + *(s16 *)(b + 0x86);
 }
+/* Scans the active actor pointer list for the first object whose header bytes 2/3 are 1/0 and whose
+ * horizontal radius and vertical extent overlap the probe actor. Returns that actor or null. The only current
+ * caller is the Holy Pedestal activation-effect actor; the exact engine-level meaning of header class 1/0
+ * remains unresolved. */
 u8 *f_FindOverlappingActiveType1Class0Actor(u8 *a)
 {
     u8 **l = g_ActorListCPrevious;
@@ -521,6 +525,8 @@ void func_8010B328(u8 *a) {
 
 extern s32 g_ContactAngle_s32;
 extern s32 D_1F800098;
+/* Resolves Tomba's contact with an interactive cylindrical actor part, including radial bounds, vertical
+ * support, side classification, and actor interaction state. */
 s32 f_ResolveTombaInteractiveCylinderContact(u8 *a, u8 *b, u8 *c) {
     s16 dx, dz, dy, e, f, v;
     u16 h, bh, ah;
@@ -2176,6 +2182,8 @@ s32 func_8010F3D8(s32 arg0, s32 arg1) {
 
 extern u8 g_ActorLoopCount_u8;
 extern u8 g_ActorLoopCount_u8;
+/* Tests the target actor's primary part with the resident impact solver. On contact it applies impact,
+ * records facing and front/back contact class, and stops the candidate scan. */
 void f_ResolveActorPairImpactContact(u8 *a, u8 *b)
 {
     s32 v;
@@ -2355,6 +2363,8 @@ s32 func_8010F8D4(u8 *a)
     return D_1F800080;
 }
 
+/* Classifies Water Temple terrain-guided swimming transitions. It records source and destination yaw, writes
+ * transition mode 0x1000, 0x1100, or 0x2000, and directly enters overlay action 0x2A or 0x2B. */
 s32 f_TryStartWaterTempleSwimPlaneChange(u8 *a) {
     u16 k;
 
@@ -2407,6 +2417,8 @@ s32 f_TryStartWaterTempleSwimPlaneChange(u8 *a) {
 
 #define W_d1fb(p, o) (*(s32 *)((u8 *)(p) + (o)))
 extern u16 g_FrameCounter_u16;
+/* Updates Water Temple swimming buoyancy around the active waterline, applies water status, emits splash and
+ * bubble effects, and records whether Tomba's center is above the surface threshold. */
 void f_UpdateWaterTempleTombaWaterSurfaceMotion(u8 *a, s32 b) {
     s32 d;
     s16 t;
@@ -2519,6 +2531,8 @@ void f_UpdateWaterTempleTombaWaterSurfaceMotion(u8 *a, s32 b) {
 }
 
 extern u16 g_PurifiedAreas;
+/* Updates signed swim depth velocity from Water Temple terrain-contact class and player vertical input. Area
+ * purification bit 0x100 selects the acceleration and terminal-speed limits. */
 void f_UpdateWaterTempleTombaSwimDepthVelocity(u8 *a) {
     s32 m;
     s32 n;
@@ -2652,6 +2666,9 @@ static inline void swim_inl(u8 *a, s32 b) {
         H(a, 0x44) = v;
     }
 }
+/* Runs Water Temple's area-specific swimming action: initialization, directional input, dash phases,
+ * horizontal and depth motion, waterline response, terrain support, ordinary action input, and plane-change
+ * entry. */
 void f_UpdateWaterTempleTombaSwimming(u8 *a) {
     f_AdvanceActorSkeletalAnimation(a);
     switch (a[6]) {
@@ -2735,6 +2752,9 @@ void f_UpdateWaterTempleTombaSwimming(u8 *a) {
 extern s32 D_1F800084;
 extern u16 g_ButtonsHeld;
 s32 func_8012DE84(u8 *a, s16 y);
+/* Runs overlay action 0x2A, the swimming form of a plane switch. It aligns to terrain yaw, resolves the
+ * destination plane, performs airborne or surface-guided movement, and hands off to the generic plane-switch
+ * state, action 0x2B, or ordinary swimming. */
 void f_UpdateWaterTempleTombaSwimPlaneSwitcherAction(u8 *arg)
 {
     u8 *a = arg;
@@ -3007,6 +3027,9 @@ void f_UpdateWaterTempleTombaSwimPlaneSwitcherAction(u8 *arg)
     }
 }
 
+/* Runs overlay action 0x2B, the complementary Water Temple swimming plane transition. It aligns, moves or
+ * launches Tomba through the transition geometry, updates the generic plane resolver, and returns to
+ * swimming. */
 void f_UpdateWaterTempleTombaSwimPlaneTransitionAction(u8 *a) {
     s32 s;
 
@@ -3271,6 +3294,8 @@ void f_UpdateWaterTempleTombaSwimPlaneTransitionAction(u8 *a) {
 }
 
 #define W_d1fb(p, o) (*(s32 *)((u8 *)(p) + (o)))
+/* Common Water Temple water-motion step used outside the main input loop. It applies facing, horizontal and
+ * depth vectors, waterline response, terrain orientation, and support detachment. */
 void f_UpdateWaterTempleTombaAirborneWaterMotion(u8 *a, s32 b) {
     s32 r;
     u16 t, p, q;
@@ -3315,6 +3340,9 @@ void f_UpdateWaterTempleTombaAirborneWaterMotion(u8 *a, s32 b) {
 
 extern s32 D_1F800248;
 extern u8 *g_CurrentCooperativeWorker_u8Ptr;
+/* Initializes Tomba after a Water Temple scene load. Underwater sections enter swimming and snap to the
+ * active waterline; interior sections prepare transition state, spawn helpers, and apply interior-specific
+ * entry configuration. */
 void f_InitializeWaterTempleTombaAfterSceneLoad(u8 *a) {
     u8 *g;
     s32 k;
@@ -3361,6 +3389,8 @@ void f_InitializeWaterTempleTombaAfterSceneLoad(u8 *a) {
 
 extern u16 g_TombaTargetYaw_u16_2;
 extern u8 g_TombaCutsceneControl;
+/* Runs overlay action 0x2D after a scripted or letterboxed swimming interval. It turns Tomba toward the
+ * movement-plane yaw, restores ordinary swimming state, and refreshes waterline terrain contact. */
 void f_UpdateWaterTempleTombaPostScriptSwimResumeAction(u8 *a) {
     s32 s;
 
@@ -3402,6 +3432,9 @@ void f_UpdateWaterTempleTombaPostScriptSwimResumeAction(u8 *a) {
 }
 
 extern u8 g_TransitionDirection_u8;
+/* Runs overlay action 0x2C when entering a Water Temple swimming scene. It uses transition direction,
+ * advances Tomba into the scene, optionally enters action 0x2B on transition contact, and restores ordinary
+ * swimming. */
 void f_UpdateWaterTempleTombaSceneEntrySwimAction(u8 *a) {
     s32 k;
 
@@ -3690,6 +3723,8 @@ s32 func_80112F84(u8 *a, u8 *b)
 }
 
 extern u16 g_WaterHeight;
+/* Classifies Tomba's current Water Temple surface contact for the local movement-effect state machine, using
+ * terrain queries, vertical motion, and contact flags to select the effect phase. */
 s32 f_ClassifyWaterTempleTombaSurfaceContactEffect(u8 *a, u8 *b) {
     s16 v[8];
 
@@ -3730,6 +3765,8 @@ s32 f_ClassifyWaterTempleTombaSurfaceContactEffect(u8 *a, u8 *b) {
 }
 
 extern u8 D_801418D0[];
+/* Updates the local Water Temple surface-contact effect actor. It converts classified water and terrain
+ * contact into timed ripple and splash phases and repeats effects according to Tomba's swim speed. */
 void f_UpdateWaterTempleTombaSurfaceContactEffectActor(u8 *a, u8 *t) {
     s16 pos[6];
     s32 r;
@@ -3812,14 +3849,20 @@ void f_UpdateWaterTempleTombaSurfaceContactEffectActor(u8 *a, u8 *t) {
     }
 }
 
+/* Fixed-address bridge called by the resident area-0x0B action-0x1D dispatcher. It forwards to the Water
+ * Temple swimming state machine. */
 void f_HandleWaterTempleTombaSwimmingState(void) {
     ((void (*)())f_UpdateWaterTempleTombaSwimming)();
 }
 
+/* Fixed-address bridge called by resident overlay action 0x2A. It forwards to the Water Temple swimming
+ * plane-switch state machine. */
 void f_HandleWaterTempleTombaSwimPlaneSwitcherState(void) {
     ((void (*)())f_UpdateWaterTempleTombaSwimPlaneSwitcherAction)();
 }
 
+/* Fixed-address bridge called by resident overlay action 0x2B. It forwards to the Water Temple swimming
+ * plane-transition state machine. */
 void f_HandleWaterTempleTombaSwimPlaneTransitionState(void) {
     ((void (*)())f_UpdateWaterTempleTombaSwimPlaneTransitionAction)();
 }
@@ -3863,6 +3906,8 @@ s32 func_801136C4(u8 *a)
 }
 
 extern u16 g_GroundHeight;
+/* Spawns Water Temple splash effects 0x909 and 0x90A at an actor's X/Z and the active waterline, then plays
+ * water-entry sound 7. */
 void f_SpawnWaterTempleWaterEntryEffectsAtActor(u8 *a)
 {
     s16 v[8];
@@ -3884,6 +3929,8 @@ extern u8 D_1F80019C;
 extern u16 D_1F800210;
 void func_80114C78(void);
 #define PH(o) (*(s16 *)(p + (o)))
+/* Applies Water Temple interior-entry state: weapon restrictions, interior-specific Tomba positions,
+ * movement-axis flags, optional cooperative workers, and the current area background track. */
 void f_ApplyWaterTempleInteriorEntryState(void) {
     u8 *p;
     u8 *g;
@@ -4608,6 +4655,8 @@ static inline u8 *GB08(void)
 {
     return g_SceneState_u8Array_20;
 }
+/* Walks a sentinel-terminated 16-byte A08 placement table, applies area and persistent quest gates, allocates
+ * surviving actors, and copies position, mode, and lifecycle callback fields. */
 void f_SpawnWaterTempleSceneActorsFromPlacementTable(u8 *a, s32 mode)
 {
     u8 *e;
@@ -4850,6 +4899,8 @@ void f_SpawnWaterTempleSceneActorsFromPlacementTable(u8 *a, s32 mode)
 
 extern ClutCycle D_80142EA8[];
 extern s8 D_801485CC[];
+/* Initializes or advances five Water Temple animated VRAM streams. Both known callers are in the reviewed
+ * Water Temple scene controller. */
 void f_StreamWaterTempleAnimatedVramTiles(s32 arg0) {
     ClutRect r;
     s32 i;
@@ -4889,6 +4940,8 @@ void f_StreamWaterTempleAnimatedVramTiles(s32 arg0) {
 extern u8 g_EventWakeUpTheGiantFish;
 extern s16 g_TombaX_s8Array;
 extern s16 g_TombaZ_s8Array;
+/* Spawns Water Temple exterior and interior placement tables, persistent pickups, and scene resources while
+ * managing interior handoff, child pruning, and controller teardown. */
 void f_UpdateWaterTempleSceneController(u8 *a) {
     u8 *g;
     u8 *h;
@@ -5080,6 +5133,9 @@ void func_8011597C(u8 *a) {
 }
 
 extern s32 f_UpdateEvent();
+/* Adds the current instrument piece normally, or when it completes a three-of-four set, updates Open the
+ * Water Gate, removes the four component items, grants Mermaid's Harp, and queues resource message
+ * 0x71.\n\nEvent ownership atlas: completes 0x2C The Broken-Up Mermaid Harp!. */
 void f_CompleteOpenWaterGateInstrumentSet(u8 *a) {
     u8 *g = (u8 *)&g_GameState;
     u8 n;
@@ -5110,6 +5166,9 @@ void f_CompleteOpenWaterGateInstrumentSet(u8 *a) {
 }
 
 #define UH(p, o) (*(u16 *)((u8 *)(p) + (o)))
+/* Updates the Crystal Claw pickup variant. During its scripted phase it moves toward fixed Water Temple
+ * coordinates with a small vertical arc, then restores ordinary pickup activity for the native item-0x9E
+ * grant path. */
 void f_UpdateCrystalClawPickupMovement(u8 *a)
 {
     if (f_TestAndQueueActorForRender(a) != 0) {
@@ -5259,6 +5318,9 @@ static inline void f_Collect100YearAmuletPickup_inl(void *arg0) {
     }
     M2C_FIELD(arg0, s8 *, 4) = 3;
 }
+/* Shared lifecycle for Water Temple quest pickups. Modes cover Crystal, Round Cog, the water-tank reward,
+ * 100-Year Amulet, and Low-Pitch Pearl, including their event and persistent-state updates.\n\nEvent
+ * ownership atlas: starts 0x2B Open the Water Gate, 0x89 100-Year-Old Man. */
 void f_UpdateWaterTempleQuestItemPickupActor(u8 *a)
 {
     u16 t;
@@ -5405,6 +5467,8 @@ void func_801163B0(s32 arg0) {
     }
 }
 
+/* Starts Crystal Panel Blocks a Hole, grants Round Cog item 0x27 with its acquired message, despawns the
+ * grabbed pickup, and retires the actor.\n\nEvent ownership atlas: starts 0x2B Open the Water Gate. */
 void f_CollectRoundCogPickup(void *arg0) {
     if (f_StartEvent(0x2B) >= 0) {
         f_AddItemWithMessage(0x27, 1);
@@ -5469,6 +5533,8 @@ void func_801165EC(s32 arg0) {
     f_UpdatePickupBlinkRenderFlag(arg0, 0);
 }
 
+/* Starts 100-Year-Old Man, grants the pickup through the native non-gem path, records event bit 0x80, and
+ * retires the actor.\n\nEvent ownership atlas: starts 0x89 100-Year-Old Man. */
 void f_Collect100YearAmuletPickup(void *arg0) {
     if (f_StartEvent(0x89) >= 0) {
         f_GrantNonGemPickupReward(arg0);
@@ -7940,6 +8006,8 @@ void func_8011C4BC(u8 *a)
     func_8011CCAC(a);
 }
 
+/* Main Water Temple aquatic-plant lifecycle, dispatching active, hit, destruction, render, and cleanup
+ * phases; destruction starts Secret of the Aquatic Plant. */
 void f_UpdateWaterTempleAquaticPlantActor(void *arg0) {
     u8 temp_v1;
     u8 temp_v1_2;
@@ -8028,6 +8096,9 @@ void func_8011C974(u8 *a)
     }
 }
 
+/* Spawns the aquatic-plant destruction effects, starts Secret of the Aquatic Plant, sets the Water Temple
+ * plant bit, increments the global destroyed count, and queues message 0x6E after the tenth plant.\n\nEvent
+ * ownership atlas: starts 0x7F Secret of the Aquatic Plant. */
 void f_DestroyWaterTempleAquaticPlant(u8 *a) {
     f_SpawnEffectTemplateInstances(M2C_FIELD(M2C_FIELD(a, u8 **, 0xC0), s32 *, 0x40), a + 0x2C, 0xA00, -0x7FDC);
     f_PlaySoundEffect(0xC, 0, 0);
@@ -8069,6 +8140,8 @@ void func_8011CA98(u8 *a)
     }
 }
 
+/* Configures scale velocity, amplitude, center, and step size for the aquatic plant's idle, grabbed, and
+ * fast-return motion modes. */
 void f_ConfigureAquaticPlantMotion(u8 *a, s16 b)
 {
     s32 v = (F16(a, 0x62) << 5) + 0x30;
@@ -8437,6 +8510,9 @@ s32 func_8011D458(u8 *a)
     return 0;
 }
 
+/* Runs the mode-2 Water Temple interior transition that coordinates proximity, input readiness, letterboxing,
+ * interior entry/exit state, the area-0 spawn mask, facing reversal, and contact-bound expansion. Returns
+ * true after Tomba leaves the entrance region and the state resets. */
 s32 f_RunWaterTempleMaskedInteriorTransition(u8 *a)
 {
     u8 *p = g_Tomba;
@@ -8564,6 +8640,9 @@ s32 f_RunWaterTempleMaskedInteriorTransition(u8 *a)
     return 0;
 }
 
+/* Runs the animated mode-2 interior door variant. It begins entry or exit transitions, opens and closes the
+ * door model, mirrors its yaw after side changes, coordinates the area-0 spawn mask, and returns true after
+ * the full cycle resets. */
 s32 f_RunWaterTempleAnimatedInteriorDoorTransition(u8 *a)
 {
     u8 *p = g_Tomba;
@@ -8695,6 +8774,8 @@ s32 f_RunWaterTempleAnimatedInteriorDoorTransition(u8 *a)
 }
 
 extern s32 rand();
+/* Waits for RoundCogCutscene to pass state 4, shakes the mode-2 barrier model for sixteen frames, emits two
+ * break-effect bursts and sounds, then clears the model-part payload and marks the barrier inactive. */
 void f_RunRoundCogBarrierBreakEffect(u8 *a) {
     u8 *p;
     u8 *q;
@@ -8729,6 +8810,8 @@ void f_RunRoundCogBarrierBreakEffect(u8 *a) {
     }
 }
 
+/* Runs the Water Temple Crying Door contact, status reaction, message, sound, and interior transition
+ * sequence while starting The Crying Door event.\n\nEvent ownership atlas: starts 0x57 The Crying Door . */
 void f_RunWaterTempleCryingDoorTransition(u8 *a) {
     u8 *e = g_Tomba;
     switch (a[5]) {
@@ -8792,6 +8875,8 @@ void f_RunWaterTempleCryingDoorTransition(u8 *a) {
     }
 }
 
+/* Runs the compact interior entry/exit state machine dispatched by Water Temple entrance mode 6, coordinating
+ * control reset, transition direction, letterboxing, facing reversal, and contact-bound expansion. */
 void f_RunWaterTempleMode6InteriorTransition(u8 *a)
 {
     u8 *p = g_Tomba;
@@ -8874,6 +8959,9 @@ void f_RunWaterTempleMode6InteriorTransition(u8 *a)
 typedef struct { s16 pad0, a, pad1, b, pad2, c; } V175;
 extern s8 g_TransitionDirection;
 #define U(p,o) (*(u16 *)((u8 *)(p) + (o)))
+/* Runs entrance mode 8. On contact it starts letterboxing, emits three dust effects around Tomba, records
+ * transition direction, and advances the shared interior-door transition until Tomba leaves the trigger
+ * region. */
 void f_RunWaterTempleDustEntranceTransition(u8 *a) {
     V175 v;
     u8 *e = g_Tomba;
@@ -8940,6 +9028,9 @@ static inline s32 DoorReject_e608(u8 *a)
     }
     return 0;
 }
+/* Runs entrance mode 10. It normalizes the door after the relevant area transition, blocks an unpurified
+ * approach with resource message 0x2B, and, once purified-area bit 1 is set, opens the door and starts warp
+ * destination 0x011E. */
 void f_RunWaterTemplePurificationWarpDoor(u8 *a)
 {
     u8 *t = g_Tomba;
@@ -9008,6 +9099,9 @@ void f_RunWaterTemplePurificationWarpDoor(u8 *a)
 extern u8 g_CameraState_u8Array[];
 extern u8 D_800BFA32;
 extern s16 D_801003F8;
+/* Runs the camera sequence after all five Pig Nose Panel bits set the tower-open flag. It frames and opens
+ * the paired tower model parts, moves Tomba into position, restores the previous camera, and releases control
+ * after the final camera transition. */
 void f_RunPigNosePanelTowerOpeningSequence(u8 *a) {
     u8 *t = g_Tomba;
     u8 *c = g_CameraState_u8Array;
@@ -9090,6 +9184,8 @@ void f_RunPigNosePanelTowerOpeningSequence(u8 *a) {
 }
 
 extern void f_ResetTombaControlState(e);
+/* Runs entrance mode 12 as a guarded one-shot warp trigger. After transition readiness and contact checks, it
+ * disables control, enables letterboxing, and starts warp destination 0x1300. */
 void f_RunWaterTempleMode12WarpTrigger(u8 *a) {
     u8 *e = g_Tomba;
     u8 *g;
@@ -9124,6 +9220,8 @@ void f_RunWaterTempleMode12WarpTrigger(u8 *a) {
     }
 }
 
+/* Emits eight randomized transient debris effects around both sides of the mode-13 raft actor. The mode
+ * argument selects a vertical fall or rotation-relative outward spread. */
 void f_SpawnWaterTempleRaftDebrisEffects(u8 *a, s32 mode) {
     s16 v[8];
     s32 j;
@@ -9170,6 +9268,9 @@ void f_SpawnWaterTempleRaftDebrisEffects(u8 *a, s32 mode) {
 }
 
 extern u8 D_800BFA44;
+/* Runs the initial mode-13 raft sequence after WaterPigBagAndRaftGuyProgress bit 7 is set. It emits debris in
+ * two patterns, lowers the model into place, records deployment bit 6, then converts the actor to its
+ * post-deployment travel behavior after letterboxing ends. */
 void f_RunWaterTempleRaftDeploymentSequence(u8 *a)
 {
     u8 *m;
@@ -9224,6 +9325,8 @@ void f_RunWaterTempleRaftDeploymentSequence(u8 *a)
     }
 }
 
+/* Runs the post-deployment mode-13 raft travel trigger. After contact and transition-readiness checks it
+ * disables control, starts warp destination 0x000A, and records unlocked-door bit 0. */
 void f_RunWaterTempleRaftTravelWarp(u8 *a) {
     u8 *e = g_Tomba;
     u8 *g;
@@ -9267,6 +9370,8 @@ extern TEnt08 D_80145348[];
 extern u8 g_Tomba_statusFlags;
 extern u8 D_801453F8[];
 void func_80122544();
+/* Table-driven lifecycle for Water Temple entrances, interior doors, transition triggers, and special gate
+ * variants, including the Giant Fish and Round Cog progression branches. */
 void f_UpdateWaterTempleEntranceAndDoorActor(u8 *a) {
     u8 k;
 
@@ -10583,6 +10688,10 @@ void func_801214FC(u8 *a)
 
 extern u8 g_ItemUseState;
 extern u8 g_HolyPedestalCompleteEventScript[];
+/* Runs the post-use Ice Statue placement sequence for the Holy Pedestal. It waits for item-use presentation
+ * to end, selects Tomba command 4/0x21/0, rotates Tomba toward -0x400, waits 16 frames, sets
+ * IceStatuePlacedDown bit 0, runs the Holy Pedestal completion script, ends scripted audio, and returns true
+ * when the script finishes. */
 s32 f_RunHolyPedestalIceStatuePlacementSequence(u8 *a) {
     u8 *e = g_Tomba;
     u8 *g;
@@ -10675,6 +10784,11 @@ static inline s32 wt_lower(u8 *a)
     }
     return 0;
 }
+/* Lifecycle controller for the Water Temple Holy Pedestal. It initializes model 0x3B and its activation
+ * effect, derives its initial phase from event 0x74, starts event 0x74 through the ordinary interaction
+ * script, raises and lowers the platform while contacted, accepts only used item 0x88 (Ice Statue), spawns
+ * quest-prop mode 0x11, then runs the statue-placement/completion sequence. Event-complete state keeps the
+ * raised pedestal and placed statue visible. */
 void f_UpdateHolyPedestalActor(u8 *a)
 {
     u8 *p;
@@ -10780,6 +10894,9 @@ void f_UpdateHolyPedestalActor(u8 *a)
 }
 
 void f_UpdateHolyPedestalActivationEffectActor();
+/* Allocates the Holy Pedestal activation-effect actor at fixed coordinates (0x445C, 0xEAD7, 0x1040). The live
+ * pedestal lifecycle currently contains an inlined copy of this wrapper and no incoming reference to this
+ * standalone copy is known. */
 void f_SpawnHolyPedestalActivationEffectActor(void)
 {
     u8 *r = f_AllocateActor(0, 1, 2, 0xCE);
@@ -10795,6 +10912,9 @@ void f_SpawnHolyPedestalActivationEffectActor(void)
 void f_UpdateWaterTempleQuestPropActor();
 extern s16 D_801459AC[];
 extern u8 *g_SpawnedPickup;
+/* Allocates Water Temple quest-prop mode 0x11, the Ice Statue presentation used by the Holy Pedestal. The
+ * live pedestal lifecycle currently contains inlined copies of this wrapper and no incoming reference to this
+ * standalone copy is known. */
 void f_SpawnHolyPedestalIceStatueActor(void)
 {
     u8 *r = f_AllocateActor(0, 1, 3, 0x10);
@@ -10805,6 +10925,8 @@ void f_SpawnHolyPedestalIceStatueActor(void)
     }
 }
 
+/* Script callback that refreshes the pedestal's 30-frame hold timer and raises its Y coordinate by 8 toward
+ * 0xF140. On arrival it sets the phase flag, plays sound 0x1A, and returns true; otherwise it returns false. */
 s32 f_RaiseHolyPedestalPlatform(u8 *p)
 {
     *(s16 *)(p + 0x42) = 0x1E;
@@ -10822,6 +10944,10 @@ s32 f_RaiseHolyPedestalPlatform(u8 *p)
     return 1;
 }
 
+/* Runs the initial Holy Pedestal interaction: on contact it locks Tomba to the pedestal coordinates, enables
+ * the activation state, begins scripted audio, executes the event-0x74 start script, then restores audio
+ * state and returns true. The live lifecycle currently contains an inlined copy and no incoming reference to
+ * this standalone copy is known. */
 s32 f_RunHolyPedestalInitialInteraction(u8 *p)
 {
     s32 s = p[6];
@@ -10866,6 +10992,9 @@ extern void f_RemoveItemWithMessage(s32, s32);
 extern void f_QueueResourceMessage(s32, s32);
 extern void f_SetActorPartModel(void *, s32, s32);
 extern void f_EndScriptedInteractionAudio();
+/* Script callback for inserting a Pig Nose Panel: starts Adventurer's Clue, consumes item 0x35, sets the
+ * indexed tower-hole bit, changes the panel model, and opens the tower after all five bits are set.\n\nEvent
+ * ownership atlas: starts 0x3B Golden Tower. */
 s32 f_InsertPigNosePanelIntoTempleTower(u8 *a)
 {
     u8 *e = g_Tomba;
@@ -11042,6 +11171,8 @@ static inline void func_80122938_inl(void *arg0) {
         M2C_FIELD(arg0, s8 *, 4) = 3;
     }
 }
+/* Small Water Temple room-prop lifecycle whose visibility and model state are tied to
+ * MermaidWaterTankRoomStuff. */
 void f_UpdateWaterTankRoomPropActor(u8 *a)
 {
     switch (a[4]) {
@@ -11169,6 +11300,9 @@ void func_80122C70(u8 *a0)
 }
 
 u8 *f_SpawnRoundCogGateLinkedProp(void *a0);
+/* Runs mechanism mode 0 for the Round Cog water gate. Starting at RoundCogCutscene state 4, it raises the
+ * gate, spawns and links a quest-prop mode 0x14 companion, lowers that prop with accelerating sound cadence,
+ * advances states 5 and 10, and installs the final gate model/state. */
 void f_RunRoundCogWaterGateSequence(u8 *a) {
     u8 *p;
     u8 *q;
@@ -11240,6 +11374,10 @@ void f_RunRoundCogWaterGateSequence(u8 *a) {
 
 extern u8 g_EventCaptureEvilWaterPig;
 extern u8 D_801455C0[];
+/* Runs Water Temple mechanism mode 7 after the Water Pig Bag pickup sets progress bit 1. It hides the
+ * mechanism, holds Tomba at the bag interaction coordinates, waits for the player action or timeout, then
+ * runs a scripted vibration and randomized camera-shake sequence. Completed Capture Evil Water Pig state
+ * suppresses it. */
 void f_RunWaterPigBagMechanismSequence(u8 *a)
 {
     u8 *c = g_CameraState_u8Array;
@@ -11302,6 +11440,8 @@ void f_RunWaterPigBagMechanismSequence(u8 *a)
 extern u8 D_800BFA43;
 extern s32 D_800E7F5C;
 extern s16 g_ScratchVectorA_s16Array[];
+/* Mode-selected Water Temple mechanism lifecycle used by multiple reflector/gate placements and controlled by
+ * Open the Water Gate, Great Temple cutscenes, and interior state. */
 void f_UpdateWaterTempleMechanismActor(u8 *a) {
     s32 s;
 
@@ -12088,6 +12228,8 @@ void func_8012485C(u8 *a)
     }
 }
 
+/* Allocates the linked class-1/subtype-4 actor used by the Closed Clamshell quest, assigns its lifecycle
+ * callback, links it to the clamshell owner, and marks it as overlay-owned. */
 u8 *f_SpawnClosedClamshellLinkedActor(void *a0)
 {
     u8 *r = f_AllocateActor(a0, 1, 4, 0x59);
@@ -12218,6 +12360,9 @@ s32 func_80124C14(DoorActor *a, s16 *d) {
     return 0;
 }
 
+/* Initializes one indexed Evil Pig door used by The Other Side of the Waterfall after travel. It suppresses
+ * destroyed doors and selects the open, closed, or transition-ready state from the current area and the
+ * opened-door mask. */
 void f_InitializeWaterfallEvilPigDoorState(u8 *a, s32 b) {
     s32 i;
     s32 found;
@@ -12264,6 +12409,9 @@ done:
 #define FU16(p, o) M2C_FIELD(p, u16 *, o)
 extern u8 D_800E806E;
 extern u16 D_1F8000D6;
+/* Runs the indexed Waterfall Evil Pig door opening cutscene: enables letterboxing, frames the door, chooses
+ * opening direction from Tomba's side, rotates the paired door parts apart, records the opened bit, and
+ * restores the camera. */
 void f_RunWaterfallEvilPigDoorOpeningSequence(u8 *a) {
     u8 *t;
 
@@ -12317,6 +12465,8 @@ void f_RunWaterfallEvilPigDoorOpeningSequence(u8 *a) {
     }
 }
 
+/* Runs the open Waterfall door traversal: determines Tomba's approach side, moves and shrinks Tomba into the
+ * door while resolving terrain, then starts the door-selected warp destination. */
 void f_RunWaterfallDoorTransitionWarp(u8 *a) {
     u8 *t = g_Tomba;
     u8 v;
@@ -12368,6 +12518,9 @@ void f_RunWaterfallDoorTransitionWarp(u8 *a) {
 
 #define P(p, o) (*(u8 **)((u8 *)(p) + (o)))
 extern u16 g_CameraState_u16Array[];
+/* Runs destruction of an indexed Waterfall Evil Pig door. It records the destroyed bit, applies the supplied
+ * camera points, emits break effects from all door pieces, retires the actor, and restores the prior camera
+ * mode. */
 void f_RunWaterfallEvilPigDoorDestructionSequence(u8 *a, u16 *b) {
     s16 v[8];
     u8 *p;
@@ -12453,6 +12606,8 @@ void f_RunWaterfallEvilPigDoorDestructionSequence(u8 *a, u16 *b) {
 
 extern ClutCycle D_8014579C[];
 extern s8 D_801486E8[];
+/* Resets or advances the single animated VRAM strip used by the Waterfall door actor, decoding frame/delay
+ * pairs and uploading a 16-by-1 pixel row to the configured VRAM rectangle. */
 void f_StreamWaterfallDoorAnimatedVramStrip(s32 arg0) {
     ClutRect r;
     s32 i;
@@ -12491,6 +12646,8 @@ extern u8 D_801457C8[];
 extern s16 g_TombaX;
 extern s16 g_TombaY_s16;
 extern s16 g_TombaZ;
+/* Waterfall-side quest actor coordinating weapon contact, fixed Tomba positions, letterbox state, and The
+ * Other Side of the Waterfall progression. */
 void f_UpdateOtherSideOfWaterfallQuestActor(u8 *a)
 {
     switch (a[4]) {
@@ -12557,6 +12714,10 @@ void f_UpdateOtherSideOfWaterfallQuestActor(u8 *a)
 
 extern u8 g_EventTheEvilWaterPigPlate;
 extern u8 g_Tomba_clothes;
+/* Lifecycle for the Evil Water Pig plate. Contact starts its event; using Water Pig clothes 0x16 updates the
+ * event, records destroyed-statue bit 4, focuses the camera, plays destruction effects, and retires the
+ * plate.\n\nEvent ownership atlas: starts 0x36 The Evil Water Pig Plate!; completes 0x36 The Evil Water Pig
+ * Plate!. */
 void f_UpdateEvilWaterPigPlateActor(u8 *a)
 {
     s16 sp[8];
@@ -12789,6 +12950,8 @@ static inline s32 Talk6090(u8 *a)
     }
     return 0;
 }
+/* Table-driven Water Temple interior environment and door lifecycle. Builds mode-selected multipart geometry
+ * and reacts to interior transitions, Open the Water Gate, Round Cog, darkness, and Great Temple cutscenes. */
 void f_UpdateWaterTempleInteriorEnvironmentActor(u8 *a)
 {
     s16 *d;
@@ -12984,6 +13147,9 @@ void func_801267D4(u8 *a)
 }
 
 #define PART(a) (*(u8 **)((a) + ((a)[8] << 2) + 0xC0))
+/* Appends one multipart-model entry to a Water Temple actor from up to seven descriptor halfwords,
+ * initializes unit scale, and assigns the selected model group and index. Returns nonzero while the required
+ * resource group is unavailable. */
 s32 f_AppendWaterTempleActorModelPart(u8 *a0, u16 *src, s32 n, s32 d, s32 e)
 {
     s16 buf[7];
@@ -13019,6 +13185,9 @@ s32 f_AppendWaterTempleActorModelPart(u8 *a0, u16 *src, s32 n, s32 d, s32 e)
 
 extern u8 D_800BFA3B;
 extern s32 g_CurrentScriptActor_s8Array;
+/* Runs quest-prop mode 6 through GiantFishCutscene states 0x10-0x12. It initializes diagonal motion, starts
+ * the linked script actor and Tomba animations at the first threshold, and moves the prop to zero before
+ * advancing the cutscene. */
 void f_RunGiantFishCutsceneMode6Motion(u8 *a)
 {
     switch (a[5]) {
@@ -13070,6 +13239,8 @@ void f_RunGiantFishCutsceneMode6Motion(u8 *a)
     }
 }
 
+/* Runs quest-prop mode 7 through GiantFishCutscene states 0x0C-0x0F. It raises the prop to its fixed height,
+ * waits across cutscene phases, retires it at state 0x0F, and emits four periodic effect groups while active. */
 void f_RunGiantFishCutsceneMode7Motion(u8 *a) {
     s16 v[3];
     s32 st = a[5];
@@ -13122,6 +13293,9 @@ void f_RunGiantFishCutsceneMode7Motion(u8 *a) {
 #define B(p, o) (*(u8 *)((u8 *)(p) + (o)))
 extern s32 g_Travelling;
 extern u8 D_800BFB22;
+/* Runs the Taboo Fruit pedestal interaction: locks presentation state, emits effects, moves Tomba, spawns the
+ * fruit reward actor, waits for ownership, updates Taboo Fruit, and restores control.\n\nEvent ownership
+ * atlas: completes 0x72 Taboo Fruit. */
 void f_RunTabooFruitPedestalSequence(u8 *a)
 {
     u8 *g = g_Tomba;
@@ -13248,6 +13422,9 @@ void f_RunTabooFruitPedestalSequence(u8 *a)
 static inline u8 *f39_t(void) {
     return g_Tomba;
 }
+/* Runs quest-prop mode 0x13 for the Crystal Panel and mermaid water tank. It manages the panel prompt/effect,
+ * consumes item 0x9F when the tank state requests installation, detaches and flies the panel to its final
+ * socket, then records MermaidWaterTankRoomStuff bit 2. */
 void f_RunCrystalPanelWaterTankInstallation(u8 *a) {
     u8 *g;
     u8 *p;
@@ -13346,6 +13523,9 @@ void f_RunCrystalPanelWaterTankInstallation(u8 *a) {
     if (a[1] != 0) f_UpdateActorUnscaledModelTransforms(a);
 }
 
+/* Runs quest-prop mode 0x17 across signed RaftGuyCutscene states 0x81-0x84. It positions and renders the prop
+ * with periodic effects, derives a departure heading, then moves it past the terminal boundary and destroys
+ * it. */
 void f_RunRaftGuyCutscenePropDeparture(u8 *a) {
     s16 ang;
 
@@ -13397,6 +13577,9 @@ void f_RunRaftGuyCutscenePropDeparture(u8 *a) {
 typedef struct { u8 pad[0xC0]; u8 *parts[1]; } PartsOwner;
 typedef struct { s16 v[4]; } PartInit;
 extern PartInit D_801459C4[];
+/* Initializes quest-prop mode 0x19 as a two-part Too Dark to See barrier using models 0x55 and 0x56. It
+ * configures collision/render state and moves the second part to its completed position when the event has
+ * already started. */
 void f_InitializeTooDarkToSeeBarrierProp(PartsOwner *a)
 {
     s32 i;
@@ -13433,6 +13616,8 @@ void f_InitializeTooDarkToSeeBarrierProp(PartsOwner *a)
 }
 
 extern PartInit D_801459D4[];
+/* Initializes quest-prop mode 0x1A as the two-part Too Dark to See reveal actor, allocating model parts 0x64
+ * and 0x65 and establishing its transform state. */
 void f_InitializeTooDarkToSeeRevealProp(PartsOwner *a)
 {
     s32 i;
@@ -13491,6 +13676,9 @@ static inline s32 f40_fade(u8 *a) {
     f_DrawFullscreenOverlay((c << 16) | (c << 8) | c, 1, 4);
     return 0;
 }
+/* Runs the mode-0x1A Too Dark to See reveal: delays and moves the attached prop, spawns effect variants 0-19
+ * in timed waves, advances cutscene states 0x0A and 0x16, animates a one-row VRAM strip, and fades the screen
+ * to black before retiring. */
 void f_RunTooDarkToSeeRevealSequence(u8 *a) {
     u8 *t = g_Tomba;
     Rect40 r;
@@ -13792,6 +13980,9 @@ static inline void func_80129B40_inl(void *arg0) {
     M2C_FIELD(arg0, s16 *, 0x84) = 0x190;
     M2C_FIELD(arg0, s16 *, 0x86) = 0x320;
 }
+/* Large mode-selected lifecycle shared by Water Temple quest props and pickups, including aquatic-plant
+ * milestones, Giant Fish scenery, the Taboo Fruit pedestal, darkness machinery, and reflector-related
+ * objects. */
 void f_UpdateWaterTempleQuestPropActor(u8 *a)
 {
     u8 *p;
@@ -14412,6 +14603,8 @@ void func_801295C4(u8 *a) {
     }
 }
 
+/* Allocates the companion actor used by the Round Cog gate sequence, configures it as Water Temple quest-prop
+ * mode 0x14, links it back to the gate, and initializes its local position. */
 u8 *f_SpawnRoundCogGateLinkedProp(void *a0)
 {
     u8 *r = f_AllocateActor(a0, 1, 3, 0x10);
@@ -15311,6 +15504,8 @@ extern u8 D_800BF9F3;
 extern u8 D_80149D08[];
 extern u8 g_EventWithTheNishikiBird;
 extern u8 g_NishikiWingCutscene;
+/* Multipart Nishiki bird lifecycle controlling tint, idle animation, nest progress, and the With the Nishiki
+ * Bird completion interaction.\n\nEvent ownership atlas: completes 0x40 With the Nishiki Bird. */
 void f_UpdateNishikiTempleBirdActor(u8 *a)
 {
     u8 *g;
@@ -15445,6 +15640,8 @@ void f_UpdateNishikiTempleBirdActor(u8 *a)
 typedef struct { s16 x0; s16 id; u8 k; u8 p5; s16 v6; s16 v8; } Entry10;
 extern Entry10 D_80145AA0[];
 void f_UpdateLastEvilPigAccessActor();
+/* Tests the descriptor's persistent pickup bit, then allocates and configures a Last Evil Pig access actor
+ * from a 10-byte Water Temple table entry. Used by both the scene spawner and the raft-side NPC lifecycle. */
 u8 *f_SpawnLastEvilPigAccessActorFromTable(u8 *a, s32 i)
 {
     Entry10 *t = D_80145AA0;
@@ -15489,6 +15686,8 @@ static inline void EvilTalk(u8 *a)
         f_UpdateActorUnscaledModelTransforms(a);
     }
 }
+/* Interior-aware access actor using the shared grabbed-object lifecycle; its Red Key branch starts Capture
+ * the Last Evil Pig.\n\nEvent ownership atlas: starts 0x38 A Red Treasure Chest. */
 void f_UpdateLastEvilPigAccessActor(u8 *a)
 {
     switch (a[4]) {
@@ -15734,6 +15933,9 @@ extern u8 D_80145C50[];
 extern u8 D_80145C88[];
 extern u8 D_80145D08[];
 extern u8 D_80145D50[];
+/* Runs Nishiki nest reward mode 0 across the With the Nishiki Bird and Nishiki Bird Servants states. It
+ * selects area/event-specific scripts, handles contact dialogue, and retires the terminal nest actor after
+ * its final script. */
 void f_RunNishikiBirdNestInteraction(u8 *a)
 {
     u8 *g;
@@ -15823,6 +16025,9 @@ void f_RunNishikiBirdNestInteraction(u8 *a)
 
 extern u8 D_80145EC0[];
 extern u8 D_80145EE0[];
+/* Runs the Nishiki servant interaction used by nest reward mode 1. Late dialogue counts the enabled Tomba 1
+ * Dwarf, Witch, Yan, and Old Man event flags to select none, partial, or all-complete variants; returns true
+ * when dialogue ends. */
 s32 f_RunNishikiBirdServantInteraction(u8 *a) {
     u8 *g;
     s32 n;
@@ -15903,6 +16108,8 @@ static inline s32 nest_step(u8 *a)
     }
     return 0;
 }
+/* Shared nest and attendant lifecycle selected by Nishiki progress, bird count, current area, and the Nishiki
+ * bird events. */
 void f_UpdateNishikiBirdNestActor(u8 *a)
 {
     u8 *g;
@@ -16080,6 +16287,8 @@ extern u8 D_800A3D90_u8Array[];
 extern u8 D_80145EF8[];
 void f_AdvanceStarvingTravelerResponseScript(u8 *a);
 void f_FinishStarvingTravelerInteraction(u8 *a);
+/* Scripted traveler lifecycle selected by Forgotten Rucksack and Starving Traveler state, including the
+ * Rucksack ownership branch and post-event dialogue. */
 void f_UpdateStarvingTravelerActor(u8 *a)
 {
     u8 *g;
@@ -16219,6 +16428,9 @@ void func_8012CCD4(u8 *a)
 
 extern s32 f_TrySelectStarvingTravelerMealItem();
 extern u8 *f_SpawnAreaLinkedItemPickupActor();
+/* Begins the Starving Traveler's contact or item-use interaction. In item-use mode it rejects blocked player
+ * states, validates and records an accepted meal, spawns the held-item presentation actor, and pins Tomba at
+ * the scripted interaction position before starting the shared dialogue preamble. */
 void f_BeginStarvingTravelerInteraction(u8 *a) {
     u8 *g;
     u8 *s;
@@ -16253,6 +16465,8 @@ void f_BeginStarvingTravelerInteraction(u8 *a) {
 }
 
 extern void *D_801461F0[];
+/* After the dialogue preamble finishes, loads the response script selected by the traveler's behavior state
+ * and advances the interaction to its response phase. */
 void f_AdvanceStarvingTravelerResponseScript(u8 *a)
 {
     if (a[0x71] == 0xFF) {
@@ -16263,6 +16477,9 @@ void f_AdvanceStarvingTravelerResponseScript(u8 *a)
     }
 }
 
+/* Updates the Starving Traveler's scripted response. Accepted-food behavior keeps a six-frame cadence for the
+ * eating sound while the response script is active; completed behavior states advance or hide the actor as
+ * directed by the script. */
 void f_UpdateStarvingTravelerMealReaction(u8 *a) {
     if (a[0x71] == 0xFF) {
         switch (a[0x5E]) {
@@ -16291,6 +16508,8 @@ void f_UpdateStarvingTravelerMealReaction(u8 *a) {
     }
 }
 
+/* Finishes a Starving Traveler response after its script completes, selects the appropriate idle animation,
+ * plays the completion sound, and returns the actor to the ordinary interaction phase. */
 void f_FinishStarvingTravelerInteraction(u8 *a)
 {
     if (a[0x71] == 0xFF) {
@@ -16313,6 +16532,9 @@ s32 func_8012D1C4(void *arg0) {
 }
 
 extern u8 g_EventStarvingTraveler;
+/* Validates the currently used item for the Starving Traveler. It accepts meal IDs 0x59-0x5C and 0x66-0x68,
+ * stores the selected ID at actor +0x60, selects accepted-food behavior 2, and otherwise stores 0xFFFF and
+ * returns false. */
 s32 f_TrySelectStarvingTravelerMealItem(u8 *a)
 {
     u8 *g;
@@ -16457,6 +16679,8 @@ void func_8012D560(void *arg0) {
     }
 }
 
+/* Rare Crab pickup lifecycle. Collection grants item 0x3C, sets rare-creature progress bit 2, despawns the
+ * grabbed pickup, and retires the actor. */
 void f_UpdateRareCrabPickupActor(u8 *a) {
     s32 x, y, z;
     s16 v;
@@ -17741,6 +17965,8 @@ s32 func_8012FD38(u8 *a)
 
 extern u8 D_80148E68[];
 extern u8 D_800A3D40[];
+/* Initializes the main Closed Clamshell actor and selects its behavior and animation from Secret of the
+ * Aquatic Plant, destroyed-plant count, and Closed Clamshell event state. */
 void f_InitializeClosedClamshellMainActor(u8 *a)
 {
     u8 *g;
@@ -17924,6 +18150,8 @@ static inline void inl_8013080C(void *arg0) {
     }
     f_UpdateActorScaledOffsetModelTransforms(arg0);
 }
+/* Scripted closed-clamshell lifecycle selected by Mermaid Scale ownership and Closed Clamshell event state,
+ * with linked movement and dialogue phases. */
 void f_UpdateClosedClamshellQuestActor(u8 *a)
 {
     s32 v;
@@ -17980,6 +18208,8 @@ void f_UpdateClosedClamshellQuestActor(u8 *a)
 extern u8 D_801463C4[];
 extern void f_BeginScriptedInteractionAudio();
 extern void f_LoadActorScript();
+/* Starts the main clamshell interaction on contact and toggles its active class as Tomba enters or leaves the
+ * required approximate location. */
 void f_UpdateClosedClamshellApproachInteraction(u8 *a)
 {
     switch (a[6]) {
@@ -18004,6 +18234,8 @@ void f_UpdateClosedClamshellApproachInteraction(u8 *a)
 }
 
 extern void *D_801463B0[];
+/* After the current script ends, loads the main clamshell script indexed by pickup behavior and advances the
+ * actor into its script-completion phase. */
 void f_LoadClosedClamshellStateScript(u8 *a)
 {
     if (a[0x71] == 0xFF) {
@@ -18014,6 +18246,8 @@ void f_LoadClosedClamshellStateScript(u8 *a)
     }
 }
 
+/* Advances the main clamshell state after its script finishes, records the first Secret of the Aquatic Plant
+ * interaction bit, and selects the completed Closed Clamshell branch when appropriate. */
 void f_AdvanceClosedClamshellStateAfterScript(u8 *a)
 {
     u8 k = a[0x71];
@@ -18062,6 +18296,8 @@ void func_80130500(void *arg0) {
 
 extern u8 D_80146604[];
 extern u8 D_8014661C[];
+/* Begins the linked Closed Clamshell actor's interaction, selecting its script from the linked shell state
+ * and the completed-event behavior mode. */
 void f_BeginClosedClamshellLinkedInteraction(u8 *a)
 {
     u8 s = a[0x5E];
@@ -18087,6 +18323,8 @@ void f_BeginClosedClamshellLinkedInteraction(u8 *a)
 }
 
 extern void *D_801465F4[];
+/* After the current linked-actor script ends, loads the script indexed by pickup behavior and advances into
+ * the linked completion phase. */
 void f_LoadClosedClamshellLinkedStateScript(u8 *a)
 {
     if (a[0x71] == 0xFF) {
@@ -18097,6 +18335,8 @@ void f_LoadClosedClamshellLinkedStateScript(u8 *a)
     }
 }
 
+/* Advances the linked Closed Clamshell actor after script completion, propagates state to the main shell, and
+ * clears the global item-use latch. */
 void f_AdvanceClosedClamshellLinkedStateAfterScript(u8 *p)
 {
     u8 *q;
@@ -18435,6 +18675,8 @@ extern u8 D_80146954[];
 extern u8 D_8014682C[];
 extern u8 D_80146674[];
 extern u8 D_8014683C[];
+/* Runs the interior water-tank Giant Fish interaction, routing Crystal Panel, mermaid, Broken Mermaid Harp,
+ * water-gate, and water-tank progress through the appropriate scripts and positions. */
 void f_UpdateWaterTankGiantFishInteraction(u8 *a) {
     s32 d;
     s32 t;
@@ -18792,6 +19034,8 @@ s32 func_80131964(u8 *a) {
 extern u8 D_800BFB58;
 extern u8 D_801468DC[];
 extern u8 D_80146ACC[];
+/* Runs the exterior Giant Fish before Wake Up the Giant Fish completes, including Mermaid's Harp gating,
+ * scripted movement into place, cutscene vibration/camera shake, and transition to the awake behavior. */
 void f_UpdateSleepingGiantFishInteraction(u8 *a) {
     u8 *g;
     u8 *e;
@@ -18972,6 +19216,8 @@ void f_UpdateSleepingGiantFishInteraction(u8 *a) {
 
 extern u8 D_80146684[];
 #define UH_09aa(o) (*(s16 *)(a + (o)))
+/* Runs the post-wake Giant Fish dialogue and chooses its response from Find Another Reflector completion and
+ * Water Temple purification state. */
 void f_UpdateAwakeGiantFishInteraction(u8 *a) {
     u8 *g;
 
@@ -19022,6 +19268,8 @@ void f_UpdateAwakeGiantFishInteraction(u8 *a) {
 
 extern s32 g_FileTableEntry18;
 extern u8 D_8014168C_u8Array[];
+/* Main multipart Giant Fish lifecycle, dispatching initialization, scripted animation, wake-up behavior,
+ * rendering, and cleanup around Wake Up the Giant Fish. */
 void f_UpdateGiantFishActor(u8 *a)
 {
     switch (a[4]) {
@@ -22355,6 +22603,8 @@ extern u8 D_80146EA8[];
 extern u8 D_80146EB8[];
 extern u8 D_80146EE0[];
 extern u8 D_80146F78[];
+/* Runs the Water Temple mermaid interaction, selecting dialogue from A Mermaid in a Water Temple, Open the
+ * Water Gate, Round Cog cutscene, and Round Cog ownership state. */
 void f_RunWaterTempleMermaidInteraction(u8 *a) {
     u8 *g = (u8 *)&g_GameState;
     s32 s;
@@ -22436,6 +22686,8 @@ extern u8 D_80147210[];
 extern u8 D_80147250[];
 extern u8 D_80147290[];
 extern u8 D_801472A8[];
+/* Runs the Tiny Tomba/Mina Tomba interaction and selects item-specific scripts for Star-Shaped Cog, Hexagon
+ * Gear, and Triangle Gear, with Minitta Tunnel and event-state fallbacks. */
 void f_RunTinyTombaMinaTombaGearInteraction(u8 *a)
 {
     u8 *g;
@@ -22530,6 +22782,8 @@ void f_RunTinyTombaMinaTombaGearInteraction(u8 *a)
 }
 
 extern u8 D_80141434[];
+/* Two-mode scripted NPC lifecycle. Mode 0 handles the Water Temple mermaid and Round Cog/water-gate dialogue;
+ * mode 1 handles Tiny Tomba/Mina Tomba and the three gear items. */
 void f_UpdateWaterTempleMermaidAndGearNpcActor(u8 *a)
 {
     u8 *g;
@@ -22747,6 +23001,8 @@ s32 func_80139CEC(u8 *a)
 extern u8 D_801474AC[];
 extern u8 D_8014744C[];
 extern u8 D_80147434[];
+/* Runs the raft-side Sink the White Platform interaction, including the resumed cutscene state, fixed Tomba
+ * placement, linked raft-part motion, and transition of the persistent Raft Guy cutscene byte. */
 void f_RunRaftGuySinkWhitePlatformInteraction(u8 *a)
 {
     u8 *b;
@@ -22837,6 +23093,8 @@ void f_RunRaftGuySinkWhitePlatformInteraction(u8 *a)
 }
 
 extern u8 D_801475E4[];
+/* Runs the alternate raft-side NPC interaction, records the first raft introduction bit, and selects later
+ * dialogue from Nishiki Bird, Potato Bug, and Evil Water Pig progress. */
 void f_RunWaterTempleRaftProgressInteraction(u8 *a) {
     u8 *g;
 
@@ -22889,6 +23147,8 @@ void f_RunWaterTempleRaftProgressInteraction(u8 *a) {
 }
 
 extern u8 D_80141524[];
+/* Two-mode scripted raft-side NPC lifecycle. One branch coordinates Sink the White Platform and the Raft Guy
+ * cutscene; the other records the Water Pig Bag/raft introduction state and quest-dependent dialogue. */
 void func_8013A398(u8 *a)
 {
     u8 *g;
@@ -22990,6 +23250,9 @@ s32 func_8013A630(u8 *a)
     return 0;
 }
 
+/* Runs the three-phase arrival motion embedded in the Too Dark to See completion script. It switches from
+ * animation 99 to 100, applies accelerating fixed-point Z motion while lowering Y, clamps Z to 0xF0E2, and
+ * returns true at the destination. */
 s32 f_RunTooDarkToSeeNpcArrivalMotion(u8 *a)
 {
     switch (a[0x78]) {
@@ -23028,6 +23291,10 @@ extern u8 g_TooDarkToSeeStartFollowupNormalScript[];
 extern u8 g_TooDarkToSeeStartFollowupAlternateScript[];
 extern u8 g_TooDarkToSeeQuestStartFallbackScript[];
 extern u8 g_TooDarkToSeeCompletionAndWisdomRewardScript[];
+/* Runs the initial Too Dark to See interaction. Its first script starts event 0x6E; appearance and travel
+ * flags select a follow-up branch; owning Snow Firefly Box item 0x50 on the ordinary branch loads the
+ * completion script and returns 2 so the actor enters the turn-in sequence. Other branches run fallback
+ * dialogue, close scripted audio, and wait for camera state 3. */
 s32 f_RunTooDarkToSeeQuestStartAndBoxTurnIn(u8 *a)
 {
     u8 *g;
@@ -23182,6 +23449,9 @@ static inline void f_RunTooDarkToSeePostQuestDialogue_inl(u8 *a)
         break;
     }
 }
+/* Lifecycle for the Water Temple NPC that owns Too Dark to See. It derives its phase from event 0x6E and Snow
+ * Firefly Box ownership, starts or resumes the box turn-in scripts, runs the completion and movement
+ * sequence, and selects post-quest dialogue according to Holy Pedestal event 0x74. */
 void f_UpdateTooDarkToSeeQuestNpcActor(u8 *a)
 {
     s32 one = 1;
@@ -23257,6 +23527,9 @@ void f_UpdateTooDarkToSeeQuestNpcActor(u8 *a)
 }
 
 extern u8 g_HalfSpellOfWisdomItem;
+/* Selects scripted-presentation variant 10 when no half Spell of Wisdom is owned, otherwise variant 15, then
+ * returns true. The Too Dark to See completion script invokes this immediately before spawning item 0x74, the
+ * half Spell of Wisdom reward. */
 s32 f_SelectWisdomHalfRewardPresentationVariant(u8 *p)
 {
     if (g_HalfSpellOfWisdomItem == 0) {
@@ -23267,6 +23540,9 @@ s32 f_SelectWisdomHalfRewardPresentationVariant(u8 *p)
     return 1;
 }
 
+/* Allocates Water Temple quest-prop mode 0x1A, the reviewed Too Dark to See reveal actor, as a child of the
+ * quest NPC. On successful allocation it marks the child area-owned, removes one Snow Firefly Box item 0x50
+ * with the native message, and returns true. */
 s32 f_SpawnTooDarkToSeeRevealPropAndConsumeSnowFireflyBox(void *a0)
 {
     u8 *r = f_AllocateActor(a0, 2, 3, 0x10);
@@ -23281,6 +23557,8 @@ s32 f_SpawnTooDarkToSeeRevealPropAndConsumeSnowFireflyBox(void *a0)
     return 0;
 }
 
+/* Configures the completion-script interaction position from Tomba X, Tomba Z minus 200, and fixed Y 0x15ED,
+ * switches the current script actor to control mode 3, and returns true. */
 s32 f_ConfigureTooDarkToSeeRewardInteractionPosition(void *a0)
 {
     S13AE38 v;
@@ -23295,10 +23573,15 @@ s32 f_ConfigureTooDarkToSeeRewardInteractionPosition(void *a0)
     return 1;
 }
 
+/* Returns whether the current script actor's signed control-mode byte at offset 3 is zero. Too Dark to See
+ * uses it as a completion-script wait predicate after requesting control mode 3. */
 s32 f_IsCurrentScriptActorControlModeIdle(void) {
     return M2C_FIELD(*(void **)0x1F800214, u8 *, 3) == 0;
 }
 
+/* Standalone form of the Too Dark to See in-progress dialogue state machine. It selects ordinary or alternate
+ * dialogue from appearance and travel flags, runs the actor script, closes scripted audio, enables letterbox
+ * exit state 2, and sets shared completion latch 0x800BF854. */
 void f_RunTooDarkToSeeInProgressDialogue(u8 *a)
 {
     s32 s = a[6];
@@ -23333,6 +23616,9 @@ void f_RunTooDarkToSeeInProgressDialogue(u8 *a)
     }
 }
 
+/* Standalone wrapper for the Too Dark to See resumed box-turn-in entry script. It begins scripted audio, runs
+ * the entry script that transitions into the event completion sequence, closes audio when finished, and
+ * returns true. */
 s32 f_RunTooDarkToSeeBoxTurnInEntryScript(u8 *a)
 {
     switch (a[6]) {
@@ -23360,6 +23646,9 @@ s32 f_RunTooDarkToSeeBoxTurnInEntryScript(u8 *a)
     return 0;
 }
 
+/* Standalone post-quest dialogue state machine for the Too Dark to See NPC. On interaction it selects
+ * dialogue according to whether Holy Pedestal event 0x74 is complete, runs the script, and restores scripted
+ * audio state. */
 void f_RunTooDarkToSeePostQuestDialogue(u8 *a)
 {
     switch (a[6]) {
@@ -23912,6 +24201,8 @@ extern u8 D_80147C3C[];
 extern u8 D_800A3E58[];
 extern u8 D_80147C2C[];
 extern u8 D_80147C64[];
+/* Runs the Crystal Panel maker's crafting interaction, branching on Crystal ownership and advancing
+ * MakingCrystalPanelCutscene into the crafting behavior. */
 void f_RunCrystalPanelMakerCraftingInteraction(u8 *a) {
     u8 *g;
     s32 n;
@@ -23973,6 +24264,8 @@ void f_RunCrystalPanelMakerCraftingInteraction(u8 *a) {
     f_AdvanceActorAnimationAndStoreCompletion(a);
 }
 
+/* Runs the Crystal Panel maker's post-crafting dialogue, selecting text from the mermaid, white-platform,
+ * reflector, and Evil Water Pig quest states. */
 void f_RunCrystalPanelMakerPostCraftInteraction(u8 *a) {
     u8 *g;
 
@@ -24021,6 +24314,8 @@ void f_RunCrystalPanelMakerPostCraftInteraction(u8 *a) {
     f_AdvanceActorAnimationAndStoreCompletion(a);
 }
 
+/* Scripted Crystal Panel maker lifecycle. It branches on Crystal ownership and MakingCrystalPanelCutscene,
+ * then switches to post-crafting dialogue after the panel is made. */
 void f_UpdateCrystalPanelMakerNpcActor(u8 *a)
 {
     u8 *g;
@@ -24094,6 +24389,8 @@ extern u8 D_80141614[];
 void func_8013CAC0(void *arg0);
 void func_8013CB14(u8 *a);
 void f_Advance100YearOldManScriptState(u8 *p);
+/* Scripted 100-Year-Old Man lifecycle selected by event and 100-Year Amulet ownership, including pre-event,
+ * turn, dialogue, and completion phases. */
 void f_Update100YearOldManActor(u8 *a)
 {
     u8 *g;
@@ -24181,6 +24478,8 @@ void func_8013CB14(u8 *a)
     }
 }
 
+/* Script callback for the 100-Year-Old Man actor. After script completion it records the event's intermediate
+ * bit, advances the actor's script mode, and resets its interaction phase. */
 void f_Advance100YearOldManScriptState(u8 *p)
 {
     u8 *g;
@@ -24404,6 +24703,8 @@ void func_8013D178(u8 *a) {
 
 extern u8 D_80141814[];
 extern u8 D_80149E30[];
+/* Scripted Giant Fish wake-up actor. It waits for the matching location and event state, prepares Tomba
+ * interaction, runs the wake-up presentation, swaps the fish model, and retires afterward. */
 void f_UpdateGiantFishWakeupActor(u8 *a)
 {
     u8 *g;
@@ -24627,6 +24928,9 @@ void func_8013D670(s16 kind, s16 idx)
 }
 
 extern u16 D_8014853C[];
+/* Runs the six-phase motion used by Too Dark to See cutscene-effect variants: randomized delay and drift, a
+ * short accelerated arc toward the scene anchor, then a persistent oscillation around the scratchpad scene
+ * position. */
 void f_UpdateTooDarkToSeeCutsceneEffectMotion(u8 *a)
 {
     s32 x;
@@ -24704,6 +25008,9 @@ void f_UpdateTooDarkToSeeCutsceneEffectMotion(u8 *a)
 }
 
 void func_8011BC14();
+/* Lifecycle for one Too Dark to See reveal effect. It initializes the effect renderer and motion, keeps it
+ * visible, adds escalating sound for variant 0 after cutscene state 0x13, and retires other variants once the
+ * sequence passes that state. */
 void f_UpdateTooDarkToSeeCutsceneEffectActor(u8 *a) {
     switch (a[4]) {
     case 0:
@@ -24738,6 +25045,8 @@ void f_UpdateTooDarkToSeeCutsceneEffectActor(u8 *a) {
 }
 
 void f_UpdateTooDarkToSeeCutsceneEffectActor();
+/* Allocates one Too Dark to See cutscene-effect actor, assigns its variant and lifecycle callback, and copies
+ * the high halfwords of the supplied fixed-point XYZ position into the actor. */
 u8 *f_SpawnTooDarkToSeeCutsceneEffect(u8 *a, s32 b) {
     u8 *p = f_AllocateActor(0, 0, 2, 71);
 
@@ -24752,6 +25061,9 @@ u8 *f_SpawnTooDarkToSeeCutsceneEffect(u8 *a, s32 b) {
     return p;
 }
 
+/* Updates the Holy Pedestal's fixed activation field. It eases radius and intensity in or out with the shared
+ * activation flag, renders effect 0x907 every 16 frames, and after 31 overlapping frames advances the matched
+ * active type-1/class-0 actor to lifecycle 2, phase 3. It is spawned directly by the pedestal lifecycle. */
 void f_UpdateHolyPedestalActivationEffectActor(u8 *a)
 {
     u8 *o;
@@ -26207,6 +26519,9 @@ s32 func_80140C4C(u8 *a)
     return 0;
 }
 
+/* Water Pig Bag pickup lifecycle. Collection fixes Tomba's presentation position, records raft progress bit
+ * 1, grants item 0x1B, starts Find Another Reflector, despawns the pickup, and retires the actor.\n\nEvent
+ * ownership atlas: starts 0x30 Capture Evil Water Pig!. */
 void f_UpdateWaterPigBagPickupActor(u8 *a)
 {
     u8 *e;

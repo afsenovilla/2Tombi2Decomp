@@ -246,6 +246,8 @@ static inline void inl_8010A034(void)
         }
     }
 }
+/* Runs the Mythical Tower of Wisdom overlay's Tomba contact dispatch, routing resident contact classes
+ * through area-specific cylinder, support, and active-collider adapters. */
 void f_DispatchWisdomTowerTombaContacts(void)
 {
     u8 *g = g_Tomba;
@@ -414,6 +416,8 @@ s32 func_80109F44(void)
 }
 
 #define W(p, o) (*(s32 *)((u8 *)(p) + (o)))
+/* Runs Tomba's Wisdom Tower rock interaction action, including launch, rotation, acceleration, grounded
+ * recovery, jump cancellation, animation, and detachment phases. */
 void f_UpdateTombaWisdomTowerRockAction(u8 *a)
 {
     s16 k;
@@ -616,6 +620,7 @@ void f_UpdateTombaWisdomTowerRockAction(u8 *a)
     f_UpdateTombaModelOrientationFromFacing(a);
 }
 
+/* Initializes Tomba movement, facing, animation, shadow, and control state for Mythical Tower of Wisdom. */
 void f_InitializeWisdomTowerTombaState(void *arg0) {
     f_SpawnTombaMovementHintController();
     M2C_FIELD(arg0, s8 *, 1) = 1;
@@ -629,6 +634,7 @@ void f_InitializeWisdomTowerTombaState(void *arg0) {
 }
 
 extern u8 g_Camera_u8Array[];
+/* Updates the area camera position and bounds from Tomba's location for Mythical Tower of Wisdom. */
 void f_UpdateWisdomTowerAreaCamera(u8 *a)
 {
     u8 *g = g_Tomba;
@@ -687,6 +693,7 @@ typedef struct {
     u8 x16B;
 } Area7E80;
 extern Area7E80 g_Tomba_Area7E80;
+/* Resets Tomba control and marks entry into the weaponless Mythical Tower of Wisdom interior. */
 void f_EnterWisdomTowerWeaponlessInterior(void)
 {
     f_ResetTombaControlState(&g_Tomba_Area7E80);
@@ -699,6 +706,8 @@ void f_EnterWisdomTowerWeaponlessInterior(void)
 }
 
 extern u8 g_CameraState_mode;
+/* Clears the weaponless-interior presentation state and restores exterior Tomba control for Mythical Tower of
+ * Wisdom. */
 void f_LeaveWisdomTowerWeaponlessInterior(void)
 {
     u8 *p;
@@ -716,6 +725,8 @@ void f_LeaveWisdomTowerWeaponlessInterior(void)
 
 extern u8 g_GameplayPhase;
 #define H(p, o) (*(s16 *)((u8 *)(p) + (o)))
+/* Runs the Wisdom Tower interior-door phases and requests destination warp 0x0614 after Tomba returns to the
+ * entrance trigger. */
 void f_UpdateWisdomTowerExitDoorSequence(u8 *a)
 {
     u8 *t;
@@ -767,6 +778,7 @@ typedef struct { u8 a, b; } Pair;
 typedef struct { s16 x, y, z; u8 k; u8 pad; s16 w, h; } Ent12;
 extern Pair D_8010CA10[];
 extern Ent12 D_8010CA14[];
+/* Initializes, renders, and retires the Wisdom Tower entrance actor while dispatching its exit-door sequence. */
 void f_UpdateWisdomTowerInteriorEntranceActor(u8 *a)
 {
     u8 v;
@@ -874,6 +886,8 @@ s32 func_8010ACA0(u8 *a, s16 id)
 #define M(a) (*(u8 **)((a) + 0xC0))
 void f_SpawnWisdomTowerRockDebris(u8 *a);
 extern u8 D_800BFA59;
+/* Owns the persistent Wisdom Tower rock and its debris modes. The main rock supplies Tomba contact bounds;
+ * completion records g_TowerOfWisdomRock, emits a radial burst, and plays the impact sound. */
 void f_UpdateWisdomTowerRockActor(u8 *a)
 {
     switch (a[4]) {
@@ -952,6 +966,8 @@ void f_UpdateWisdomTowerRockActor(u8 *a)
 
 #define H(p, o) (*(s16 *)((u8 *)(p) + (o)))
 void f_UpdateWisdomTowerRockActor();
+/* Creates twelve Wisdom Tower rock-debris actors in four height bands and three angular groups around the
+ * completed rock. */
 void f_SpawnWisdomTowerRockDebris(u8 *a)
 {
     s32 i, j;
@@ -1005,6 +1021,8 @@ typedef struct { s16 x, y, z; } V3;
 typedef struct { s16 x, y, z, pad; } SVec;
 typedef struct { u16 x, p0, y, p1, z, p2; } LVec;
 typedef struct { u16 a, b; } Range;
+/* Walks a sentinel-terminated A0I placement table, allocates matching actors, copies position and mode
+ * fields, and records interior children on the scene controller. */
 void f_SpawnWisdomTowerActorsFromPlacementTable(Owner *a, s32 sel)
 {
     Spawn *e;
@@ -1043,6 +1061,9 @@ void f_SpawnWisdomTowerActorsFromPlacementTable(Owner *a, s32 sel)
 }
 
 extern u8 g_EventMythicalTowerOfWisdom;
+/* Owns the Mythical Tower of Wisdom scene lifecycle, placement spawning, interior handoff, persistent pickup
+ * table, event update, audio setup, child pruning, and teardown.\n\nEvent ownership atlas: completes 0x64
+ * Mythical Tower of Wisdom. */
 void f_UpdateWisdomTowerSceneController(void *arg0) {
     u8 temp_v1;
 
@@ -1839,6 +1860,8 @@ void func_8010C980(u8 *a)
 
 extern u16 D_8010CAB4[][2];
 extern s32 g_AreaVoiceDiscBaseSector;
+/* Resolves a table-selected streamed-audio sector range for Mythical Tower of Wisdom and starts it on the
+ * selected channel. */
 void f_PlayWisdomTowerStreamedAudioSegment(s16 a, s16 b)
 {
     s32 base;

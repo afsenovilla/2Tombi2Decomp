@@ -296,6 +296,8 @@ static inline void inl_8010A034(void)
         }
     }
 }
+/* Runs the Mythical Tower of Strength overlay's Tomba contact dispatch, routing resident contact classes
+ * through area-specific cylinder, support, and active-collider adapters. */
 void f_DispatchStrengthTowerTombaContacts(void)
 {
     u8 *g = g_Tomba;
@@ -484,6 +486,7 @@ s32 func_8010A1AC(void)
     return D_1F800080;
 }
 
+/* Initializes Tomba movement, facing, animation, shadow, and control state for Mythical Tower of Strength. */
 void f_InitializeStrengthTowerTombaState(void *arg0) {
     f_SpawnTombaMovementHintController();
     M2C_FIELD(arg0, s8 *, 1) = 1;
@@ -505,6 +508,7 @@ typedef struct {
     s16 z;
 } HiPos;
 extern u8 g_Camera[];
+/* Updates the area camera position and bounds from Tomba's location for Mythical Tower of Strength. */
 void f_UpdateStrengthTowerAreaCamera(u8 *a)
 {
     u8 *t = g_Tomba;
@@ -550,6 +554,7 @@ typedef struct {
     u8 x16B;
 } Area7E80;
 extern Area7E80 g_Tomba_Area7E80;
+/* Resets Tomba control and marks entry into the weaponless Mythical Tower of Strength interior. */
 void f_EnterStrengthTowerWeaponlessInterior(void)
 {
     f_ResetTombaControlState(&g_Tomba_Area7E80);
@@ -562,6 +567,8 @@ void f_EnterStrengthTowerWeaponlessInterior(void)
 }
 
 extern u8 g_CameraState_mode;
+/* Clears the weaponless-interior presentation state and restores exterior Tomba control for Mythical Tower of
+ * Strength. */
 void f_LeaveStrengthTowerWeaponlessInterior(void)
 {
     u8 *p;
@@ -579,6 +586,8 @@ void f_LeaveStrengthTowerWeaponlessInterior(void)
 
 extern u8 g_GameplayPhase;
 #define H(p, o) (*(s16 *)((u8 *)(p) + (o)))
+/* Runs the Strength Tower interior-door phases and requests destination warp 0x0405 after Tomba returns to
+ * the entrance trigger. */
 void f_UpdateStrengthTowerExitDoorSequence(u8 *a)
 {
     u8 *t;
@@ -630,6 +639,8 @@ typedef struct { u8 a, b; } Pair;
 typedef struct { s16 x, y, z; u8 k; u8 pad; s16 w, h; } Ent12;
 extern Pair D_8010C58C[];
 extern Ent12 D_8010C590[];
+/* Initializes, renders, and retires the Strength Tower entrance actor while dispatching its exit-door
+ * sequence. */
 void f_UpdateStrengthTowerInteriorEntranceActor(u8 *a)
 {
     u8 v;
@@ -736,6 +747,8 @@ s32 func_8010A854(u8 *a, s16 id)
 #define W(p, o) (*(s32 *)((u8 *)(p) + (o)))
 #define M(a) (*(u8 **)((a) + 0xC0))
 void f_SpawnStrengthTowerRadialBurstActors(u8 *a);
+/* Updates one member of the Strength Tower radial burst: randomized angular placement, scale and vertical
+ * motion, rendering, impact sound, and retirement. */
 void f_UpdateStrengthTowerBurstActor(u8 *a)
 {
     switch (a[4]) {
@@ -809,6 +822,7 @@ void f_UpdateStrengthTowerBurstActor(u8 *a)
 
 #define H(p, o) (*(s16 *)((u8 *)(p) + (o)))
 void f_UpdateStrengthTowerBurstActor();
+/* Creates twelve Strength Tower burst actors in four height bands and three angular groups around the owner. */
 void f_SpawnStrengthTowerRadialBurstActors(u8 *a)
 {
     s32 i, j;
@@ -862,6 +876,8 @@ typedef struct { s16 x, y, z; } V3;
 typedef struct { s16 x, y, z, pad; } SVec;
 typedef struct { u16 x, p0, y, p1, z, p2; } LVec;
 typedef struct { u16 a, b; } Range;
+/* Walks a sentinel-terminated A0H placement table, allocates matching actors, copies position and mode
+ * fields, and records interior children on the scene controller. */
 void f_SpawnStrengthTowerActorsFromPlacementTable(Owner *a, s32 sel)
 {
     Spawn *e;
@@ -900,6 +916,9 @@ void f_SpawnStrengthTowerActorsFromPlacementTable(Owner *a, s32 sel)
 }
 
 extern u8 g_EventMythicalTowerOfStrength;
+/* Owns the Mythical Tower of Strength scene lifecycle, placement spawning, interior handoff, persistent
+ * pickup table, event update, audio setup, child pruning, and teardown.\n\nEvent ownership atlas: completes
+ * 0x63 Mythical Tower of Strength. */
 void f_UpdateStrengthTowerSceneController(void *arg0) {
     u8 temp_v1;
 
@@ -1696,6 +1715,8 @@ void func_8010C4FC(u8 *a)
 
 extern u16 D_8010C644[][2];
 extern s32 g_AreaVoiceDiscBaseSector;
+/* Resolves a table-selected streamed-audio sector range for Mythical Tower of Strength and starts it on the
+ * selected channel. */
 void f_PlayStrengthTowerStreamedAudioSegment(s16 a, s16 b)
 {
     s32 base;

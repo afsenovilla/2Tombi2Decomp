@@ -1586,6 +1586,9 @@ typedef struct { s16 x, y, z; } V3;
 typedef struct { s16 x, y, z, pad; } SVec;
 typedef struct { u16 x, p0, y, p1, z, p2; } LVec;
 typedef struct { u16 a, b; } Range;
+/* Walks one sentinel-terminated A0B placement table, allocates each actor, and copies its position, mode, and
+ * lifecycle callback. The active table contains only the resident area-script actor; the alternate table is
+ * empty. */
 void f_SpawnEvilPigBattleSceneActorsFromPlacementTable(Owner *a, s32 sel)
 {
     Spawn *e;
@@ -1623,6 +1626,8 @@ void f_SpawnEvilPigBattleSceneActorsFromPlacementTable(Owner *a, s32 sel)
     }
 }
 
+/* Initializes the Evil Pig battle scene actor, audio mix, and transient effect; handles interior-scene
+ * handoff and child pruning; retires the controller during teardown. */
 void f_UpdateEvilPigBattleSceneController(void *arg0) {
     u8 temp_v1;
 
@@ -1649,6 +1654,8 @@ void f_UpdateEvilPigBattleSceneController(void *arg0) {
     }
 }
 
+/* Moves the shared battle camera toward an offset behind the Evil Pig, with area-specific planar/3D behavior
+ * and completion flags used by capture and attack presentations. */
 void f_UpdateEvilPigBattleCameraTracking(u8 *a, u8 *b, s32 ang)
 {
     Cam *c;
@@ -1743,6 +1750,8 @@ void func_8010C778(u8 *a)
     }
 }
 
+/* Tests Tomba's active collision volume against the Evil Pig's horizontal radius and vertical bounds. Returns
+ * true when the two actor volumes overlap. */
 s32 f_TestTombaOverlapsEvilPig(u8 *a)
 {
     u8 *p = g_Tomba;
@@ -1758,6 +1767,8 @@ s32 f_TestTombaOverlapsEvilPig(u8 *a)
 }
 
 extern u8 *g_EvilPigAttackPatternPointersByAreaAndHealth[][2];
+/* Consumes the current area's 16-byte attack-selector stream, choosing its higher- or lower-health row from
+ * the Pig's remaining-hit count, then initializes the selected attack state. */
 void f_SelectNextEvilPigAttack(u8 *a)
 {
     s32 low;
@@ -1816,6 +1827,8 @@ extern u8 D_1F80025C[];
 extern u16 g_TombaX_u16_2;
 extern u16 g_TombaY_u16;
 extern u16 g_TombaZ_u16_2;
+/* Scans 58 arena target points, filters them for the current area's planar or 3D geometry, retains the four
+ * nearest candidates, and selects one according to the requested attack mode. */
 s32 f_SelectEvilPigArenaTarget(void *arg0, s32 mode)
 {
     u8 *a = arg0;
@@ -2025,6 +2038,8 @@ extern s16 g_TombaZ;
 extern s16 g_TombaY;
 extern s16 g_GroundHeight;
 extern u8 D_1F80025B;
+/* Runs the Evil Pig relocation attack: fades or launches the Pig out, selects an arena target, repositions it
+ * with area-specific height correction, restores visibility, and routes the next attack state. */
 void f_UpdateEvilPigRelocationAttack(u8 *a)
 {
     ArenaPt *e;
@@ -2228,6 +2243,8 @@ static inline s16 rush_pitch(u8 *a, s16 x, s16 y, s16 z)
     c2 = rsin(-H(a, 0x56));
     return ratan2(dy, (s2 * dx + c2 * dz) >> 12);
 }
+/* Runs the directional Evil Pig rush state, including facing selection, launch animation/effect, terrain
+ * contact, deceleration, Tomba overlap response, and next-attack routing. */
 void f_UpdateEvilPigRushAttack(u8 *a)
 {
     s32 s, c;
@@ -2450,6 +2467,8 @@ void f_UpdateEvilPigRushAttack(u8 *a)
     }
 }
 
+/* Runs a timed Evil Pig animation and sound state that faces Tomba, interrupts on overlap near its endpoint,
+ * and otherwise returns to attack selection. */
 void f_UpdateEvilPigTauntState(u8 *a)
 {
     s32 s;
@@ -2493,6 +2512,9 @@ extern s16 D_1F800244;
 extern u16 g_CameraYaw;
 extern s32 g_Area0SpawnedIndexedPickupMask;
 extern u8 g_CameraState_u8Array[];
+/* Handles the Evil Pig's hit/capture lifecycle with Tomba: collision damage, camera focus, scripted movement,
+ * model scaling, control locks, special Water Pig pickup-mask handling, and transition into the capture
+ * controller. */
 void f_UpdateEvilPigHitAndCaptureState(u8 *a, u8 *b)
 {
     Half v[3];
@@ -2893,6 +2915,8 @@ extern u8 *D_1F80024C_u8Ptr;
 extern u8 *D_1F800260;
 extern u16 g_GroundYaw;
 extern u16 g_GroundPitch;
+/* Tracks the linked Evil Pig, queries the arena floor, derives shadow position and scale from height, and
+ * retires when the owning Pig is no longer active. */
 void f_UpdateEvilPigShadowActor(u8 *a)
 {
     u8 *p = *(u8 **)(a + 0x10);
@@ -2973,6 +2997,8 @@ extern u8 D_801182BC[];
 extern s16 D_801197E0[];
 extern s32 g_EvilPigBagItemsByArea[];
 void func_8010C778();
+/* Runs the pre-fight Tomba presentation that raises the area-indexed Pig Bag, removes item 0x17..0x1C with
+ * its native message, animates the bag actor, and advances the scripted battle camera. */
 void f_UpdateEvilPigBagOfferingSequence(u8 *a)
 {
     u8 *pl = g_Tomba;
@@ -3094,6 +3120,8 @@ s32 func_8010F43C(u8 *a)
 
 extern u8 D_1F80025A;
 extern u8 *f_SpawnEvilPigBattleProjectile(u8 *a, s32 kind, s32 dir);
+/* Runs the shared projectile-producing Evil Pig attack, including side selection, launch motion, terrain
+ * response, projectile creation, and return to the attack router. */
 void f_UpdateEvilPigProjectileAttack(u8 *a)
 {
     s32 k;
@@ -3215,6 +3243,8 @@ void f_UpdateEvilPigProjectileAttack(u8 *a)
     }
 }
 
+/* Runs the Last Pig-specific projectile attack, spawning its distinct projectile actor at the animation
+ * marker and returning to the shared attack router. */
 void f_UpdateLastEvilPigProjectileAttack(u8 *a)
 {
     s16 t;
@@ -3310,6 +3340,9 @@ static inline s32 set_pos(u8 *a, s16 *v)
     H(a, 0x36) = v[2];
     return f_SpawnEvilPigBattleProjectile(a, 1, 0);
 }
+/* Main shared Evil Pig lifecycle. Initializes the multipart Pig and shadow, runs the first-fight introduction
+ * when required, selects area/health-indexed attacks, dispatches six combat states, and hands hit/capture
+ * behavior to the capture state machine. */
 void f_UpdateEvilPigBattleActor(u8 *a)
 {
     u8 *pl = g_Tomba;
@@ -3478,6 +3511,8 @@ void f_UpdateEvilPigBattleActor(u8 *a)
 typedef struct { s32 x, y, z; } Vec3;
 void f_UpdateEvilPigBattleActor();
 extern u8 *D_1F800254_u8Ptr;
+/* Runs the first-entry battle camera path and Pig Bag offering, moves the Pig into its starting position,
+ * restores the normal battle lifecycle, and records EvilPigFightsStarted bit 1. */
 void f_UpdateEvilPigBattleIntroduction(u8 *a)
 {
     s16 *t;
@@ -5996,6 +6031,8 @@ extern u8 D_80124264[];
 extern void *g_EvilPigIntroScriptsByArea[];
 extern void *g_FirstEvilPigCaptureScriptsByArea[];
 extern void *g_RepeatEvilPigCaptureScriptsByArea[];
+/* Runs the area-indexed capture dialogue/animation scripts before a robe reward. Its final branch differs
+ * depending on whether any of the first five Evil Pigs had already been defeated. */
 s32 f_RunEvilPigRobeCaptureScripts(u8 *a)
 {
     s32 s;
@@ -6060,6 +6097,8 @@ s32 f_RunEvilPigRobeCaptureScripts(u8 *a)
 }
 
 extern void *g_EvilPigRobePresentationScriptsByArea[];
+/* Positions the reward actor relative to the shared capture transform and runs the area-indexed script used
+ * when all five ordinary Evil Pig robes have been collected. */
 s32 f_RunAllEvilPigRobesPresentationScript(u8 *a)
 {
     switch (a[6]) {
@@ -6095,6 +6134,9 @@ extern u8 D_80017FC0[];
 extern u8 g_GameplayPhase;
 typedef struct { u8 pad[0x5E6]; u16 f5E6; } GameState5E6;
 #define G ((u8 *)&g_GameState)
+/* Initializes and presents the area-indexed robe reward, grants item 0x12..0x16 with its native message,
+ * records the corresponding EvilPigsDefeated bit, runs capture scripts, and warps out while marking the
+ * matching area purified. */
 void f_UpdateEvilPigRobeRewardActor(u8 *a)
 {
     s32 one = 1;
@@ -6201,6 +6243,8 @@ void f_UpdateEvilPigRobeRewardActor(u8 *a)
     }
 }
 
+/* Approaches the target Evil Pig in vertical and horizontal axes at a bounded rate and returns true when the
+ * capture actor is within 0x40 units. */
 s32 f_MoveEvilPigCaptureActorTowardBoss(u8 *a, u8 *b)
 {
     s16 dy, m, dx, dz, ang;
@@ -6229,6 +6273,8 @@ extern s8 g_TombaX_s8Array[];
 extern s8 g_TombaZ_s8Array[];
 extern s8 D_1F800246[];
 extern s8 D_1F80024C[];
+/* Updates capture-actor deformation, facing, hover motion, and sound/state handoff while the shared capture
+ * presentation flag is active. */
 void f_UpdateEvilPigCaptureActorPresentation(void *arg0) {
     M2C_UNK var_a0;
     void *temp_s1;
@@ -6262,6 +6308,9 @@ void f_UpdateEvilPigCaptureActorPresentation(void *arg0) {
 
 #define P(p, o) (*(u8 **)((u8 *)(p) + (o)))
 extern u8 D_800BF84C;
+/* Moves the capture actor into the Evil Pig, drives the linked Pig and model-part states through capture,
+ * starts the defeat presentation when the remaining-hit counter reaches zero, and resets for another attempt
+ * otherwise. */
 void f_UpdateEvilPigCaptureApproachSequence(u8 *a)
 {
     u8 *b = D_1F80024C_u8Ptr;
@@ -6384,6 +6433,11 @@ extern s16 g_EvilPigDefeatEventSelectorsByArea[];
 extern u8 D_801243F0[];
 extern u8 D_80117FA4[];
 void f_UpdateEvilPigRobeRewardActor();
+/* Completes an Evil Pig capture: runs dissolve effects, updates the area-indexed defeat event selector,
+ * applies special Flame/Earth progress, restores Tomba at the area spawn, then creates the robe reward actor
+ * or enters the Last Pig ending branch.\n\nEvent ownership atlas: completes 0x13 Capture Evil Flame Pig!,
+ * 0x1B Capture Evil Ice Pig!, 0x22 Capture Evil Ghost Pig!, 0x29 Capture Evil Earth Pig!, 0x30 Capture Evil
+ * Water Pig!, 0x37 Capture the Last Evil Pig!. */
 void f_UpdateEvilPigDefeatAndRewardSequence(u8 *a)
 {
     u8 *e = g_Tomba;
@@ -6526,6 +6580,8 @@ void f_UpdateEvilPigDefeatAndRewardSequence(u8 *a)
     }
 }
 
+/* Tests whether the capture actor lies within the battle camera's distance and forward-view cone, queues it
+ * for class-4 rendering when visible, and returns the result. */
 s32 f_TestEvilPigCaptureActorVisible(u8 *a0)
 {
     u8 *a = a0;
@@ -6560,6 +6616,9 @@ static inline void f6520_circle(u8 *a)
     H(a, 0x76) = (U(a, 0x76) + 0x10) & 0xFFF;
     H(a, 0x62) = (U(a, 0x62) + 8) & 0xFFF;
 }
+/* Main capture-controller lifecycle. Initializes the capture model and camera focus, tracks its hover/facing
+ * state, dispatches approach and defeat phases, renders when visible, and publishes its position for the
+ * shared battle presentation. */
 void f_UpdateEvilPigCaptureControllerActor(u8 *a)
 {
     switch (a[4]) {
@@ -6879,6 +6938,8 @@ end:
 }
 
 extern s16 g_Tomba_health;
+/* Lifecycle for the shared Evil Pig attack projectile spawned by the projectile attack; initializes its model
+ * and motion, resolves terrain contact, renders it, and retires it on completion. */
 void f_UpdateEvilPigBattleProjectile(u8 *a)
 {
     u8 *q = a + 0x60;
@@ -7054,6 +7115,8 @@ typedef struct { s16 x, y, z; } SVecS;
 extern SVecS g_ScratchVectorA_SVecS;
 extern SVecS g_ScratchVectorB_SVecS;
 void f_UpdateEvilPigBattleProjectile(u8 *a);
+/* Allocates the shared Evil Pig projectile, selects its mode and direction, seeds its position from the Pig
+ * model or actor origin, and returns the new actor. */
 u8 *f_SpawnEvilPigBattleProjectile(u8 *a, s32 kind, s32 dir)
 {
     u8 *p = f_AllocateActorRecordByType(1, 2, 0);
@@ -7217,6 +7280,8 @@ static inline s32 inl_801181AC(u8 *a)
     a[0x5F] = 1;
     return 1;
 }
+/* Lifecycle for the Last Pig-specific projectile, including terrain-aware movement, presentation, and
+ * cleanup. */
 void f_UpdateLastEvilPigBattleProjectile(u8 *a)
 {
     s16 v;
@@ -7364,6 +7429,8 @@ void f_UpdateLastEvilPigBattleProjectile(u8 *a)
 
 extern SVec g_ScratchVectorB;
 void f_UpdateLastEvilPigBattleProjectile(u8 *a);
+/* Allocates the Last Pig-specific projectile at model part 1, copies the owning Pig's area-plane state, and
+ * returns the new actor. */
 u8 *f_SpawnLastEvilPigBattleProjectile(u8 *a)
 {
     u8 *p = f_AllocateActorRecordByType(1, 2, 0);

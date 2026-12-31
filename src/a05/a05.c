@@ -69,6 +69,8 @@ s32 func_0x8010a32c(void) {
     return 0;
 }
 
+/* Draws and updates the two-choice Kujara Washing retry menu. Confirm returns one for retry or two for exit;
+ * zero means the menu remains active. */
 s32 f_UpdateKujaraWashingRetryMenu(void) {
     u8 *strs[4];
     s32 ys[4];
@@ -165,6 +167,8 @@ void func_8010A704(void)
     }
 }
 
+/* Restores the letterbox and transition globals used to restart the Kujara Washing minigame without leaving
+ * the area. */
 void f_RestartKujaraWashingMinigame(void)
 {
     u8 *s;
@@ -176,6 +180,8 @@ void f_RestartKujaraWashingMinigame(void)
     s[0x31] = 0;
 }
 
+/* Requests the Kujara Washing exit transition through warp destination 0x0502 and restores the associated
+ * menu and letterbox state. */
 void f_ExitKujaraWashingMinigame(void)
 {
     u8 *s;
@@ -3562,6 +3568,8 @@ extern u8 g_KujaraSummitInteriorPlacements[];
 extern u8 *g_KujaraSummitPlacementTablesByScene[];
 u8 *f_AllocateActor();
 u8 *f_SpawnKujaraSummitRareShrimpActor(void *a0, s32 a1);
+/* Walks a sentinel-terminated 16-byte A05 placement table, applies area and persistent-event gates, allocates
+ * surviving actors, and copies position, mode, and lifecycle callback fields. */
 void f_SpawnKujaraSummitSceneActorsFromPlacementTable(u8 *a, s32 mode)
 {
     u8 *e;
@@ -3785,6 +3793,8 @@ void f_SpawnKujaraSummitSceneActorsFromPlacementTable(u8 *a, s32 mode)
 }
 
 extern u8 g_WarpRequested;
+/* Spawns Kujara Summit scene placements and persistent pickups, manages exterior/interior handoff,
+ * initializes area render helpers, and retires the controller during scene teardown. */
 void f_UpdateKujaraSummitSceneController(u8 *a) {
     u8 *g;
     u8 *p;
@@ -3909,6 +3919,7 @@ void func_801121AC(void) {
 
 extern u8 g_KujaraWashingLevel;
 extern char D_801097F0[];
+/* Formats the persistent washing level as LEVEL n+1 and draws it at the fixed minigame HUD position. */
 void f_DrawKujaraWashingLevelLabel(void *unused)
 {
     char buf[0x20];
@@ -3992,6 +4003,8 @@ typedef struct {
 } SV;
 extern SV g_ScratchVectorA_SV;
 extern u8 D_8013C4D0[];
+/* Runs the presentation shared by Kujara Summit quest pickups: locks interaction, waits for the grab state,
+ * runs the pickup script, then grants the object's non-gem reward and retires it. */
 void f_RunKujaraQuestPickupAcquisition(u8 *a) {
     u8 *t = g_Tomba;
     SV *v;
@@ -4104,6 +4117,9 @@ static inline u8 *follow_parent(u8 *a)
     }
     return p;
 }
+/* Shared lifecycle for the Large Fuse, Hexagon Gear, Itching Salve, and related Kujara Summit quest-pickup
+ * modes. Proven branches grant item 0x4E, start Raise the Ladder, or route through the normal pickup reward
+ * helper.\n\nEvent ownership atlas: starts 0x1A Raise the Ladder!, 0x7A The Washing Machine Fuse. */
 void f_UpdateKujaraSummitQuestPickupActor(u8 *a)
 {
     u8 *p;
@@ -4278,6 +4294,9 @@ void func_80112E38(u8 *a)
     f_UpdatePickupBlinkRenderFlag(a, 0);
 }
 
+/* Grants Large Fuse item 0x4E, despawns the grabbed pickup, records LargeFuseProgress bit 1, starts The
+ * Washing Machine Fuse (event 0x7A), and retires the actor.\n\nEvent ownership atlas: starts 0x7A The Washing
+ * Machine Fuse. */
 void f_CollectLargeFusePickup(void *arg0) {
     f_AddItemWithMessage(0x4E, 1);
     f_DespawnGrabbedItem(arg0);
@@ -4904,6 +4923,9 @@ extern u8 D_8013C748[];
 extern u8 D_8013C768[];
 extern u8 D_8013C7C0[];
 extern u8 D_8013C810[];
+/* Runs the Hot Spring actor's interactive dialogue before completion. Script selection distinguishes an
+ * inactive Fatigue Curing Spa event, a missing Hot Water Bucket, and the bucket-owned branch; returns nonzero
+ * when the sequence finishes. */
 s32 f_RunKujaraHotSpringInteraction(u8 *p) {
     u8 *g;
 
@@ -4971,6 +4993,8 @@ static inline s32 hot_step(u8 *a)
     }
     return 0;
 }
+/* Lifecycle for the Kujara hot-spring quest actor, selecting scripted behavior from HotSpringProgress bit
+ * 0x80 and maintaining multipart animation, rendering, and cleanup. */
 void f_UpdateKujaraHotSpringActor(u8 *a)
 {
     u8 *g;
@@ -5209,6 +5233,9 @@ static inline s32 func_801149A8_flag(void)
     }
     return 0;
 }
+/* Selects the first owned Rare Fish, Shrimp, Squid, or Crab, runs its item-specific hand-in scripts, focuses
+ * the camera, and chooses the all-four completion branch. Returns nonzero after no deliverable rare creature
+ * remains. */
 s32 f_RunRareCollectionItemTurnInSequence(u8 *a)
 {
     u8 k;
@@ -5379,6 +5406,8 @@ static inline void func_80115810_inl(u8 *p)
         break;
     }
 }
+/* Handles the A Rare Collection NPC while the event is unstarted, including introductory dialogue, detection
+ * of an owned rare creature, delayed entry into the turn-in loop, and the completion dialogue transition. */
 void f_RunRareCollectionUnstartedInteraction(u8 *a)
 {
     switch (a[5]) {
@@ -5438,6 +5467,8 @@ void f_RunRareCollectionUnstartedInteraction(u8 *a)
         }                                                                                                              \
         break;                                                                                                         \
     } /* end of SUB_TALK */
+/* Handles the A Rare Collection NPC while the event is active, routing owned creatures through the turn-in
+ * loop and switching to completed-event dialogue when the event reaches its terminal state. */
 void f_RunRareCollectionActiveInteraction(u8 *a)
 {
     switch (a[5]) {
@@ -5470,6 +5501,8 @@ extern s32 g_FileTableEntry15;
 extern s32 g_FileTableEntry14;
 extern u8 D_8013B42C[];
 extern u8 D_8013B81C[];
+/* Lifecycle for the A Rare Collection interaction actor, including purified-area model selection, scripted
+ * dialogue branches, animation, rendering, and cleanup. */
 void f_UpdateRareCollectionQuestActor(u8 *a)
 {
     s32 r;
@@ -5793,6 +5826,9 @@ extern u8 D_8013CE1C[];
 extern u8 D_8013CEA4[];
 extern u16 g_Tomba_zInt;
 u8 *f_SpawnAreaLinkedItemPickupActor();
+/* Runs the Oil-Smeared Traveler item-use interaction. It accepts the relevant item ranges, spawns the
+ * held-item presentation actor, selects the item-specific response, and returns non-consumed alternatives to
+ * inventory without a message. */
 void f_RunOilSmearedTravelerItemExchange(u8 *a)
 {
     s32 r;
@@ -5899,6 +5935,8 @@ void f_RunOilSmearedTravelerItemExchange(u8 *a)
 extern u8 D_8013B6AC[];
 extern u8 g_EventOilSmearedTraveler;
 extern u8 D_8013CEDC[];
+/* Lifecycle for the Oil-Smeared Traveler quest actor, dispatching normal and scripted interaction modes from
+ * the persistent event state. */
 void f_UpdateOilSmearedTravelerActor(u8 *a)
 {
     u8 *g;
@@ -6156,6 +6194,9 @@ void func_801165BC(void *arg0) {
 extern u8 D_800BF9BC;
 extern s16 D_8013CF24[];
 extern s16 D_8013CEFC[];
+/* Selects the scenario-0 response value shared by all three Who's the Liar sisters. It combines the current
+ * low two-bit answer index with the sister index, distinguishes the sister selected by the high scenario
+ * nibble, and chooses a table entry with bounded random variation. */
 s32 f_SelectWhosTheLiarScenario0Response(void *a0, s32 k)
 {
     u8 i;
@@ -6204,6 +6245,9 @@ static inline s16 conv_sc2(u8 x)
     }
     return 0x36;
 }
+/* Selects the scenario-2 response value shared by all three sisters. It decodes four packed two-bit choices
+ * from ThreeSistersCutsceneStuff, groups them relative to the requested sister, and returns response value
+ * 0x32 through 0x36 according to the resulting distribution and liar selection. */
 s32 f_SelectWhosTheLiarScenario2Response(u8 *a, s32 who)
 {
     u8 mine[8];
@@ -6279,6 +6323,8 @@ extern u8 D_8013CF84[];
 extern u8 D_8013CFB4[];
 extern u8 D_8013CFDC[];
 extern u8 D_8013D004[];
+/* Coordinates the common Three Sisters conversation. It selects a script from sister subtype 0x23-0x25,
+ * advances the shared cutscene byte, and returns each sister actor to its caller-selected phase. */
 void f_RunThreeSistersSharedConversation(u8 *a) {
     s32 s = a[6];
     switch (s) {
@@ -6354,6 +6400,9 @@ extern u8 *f_SpawnAreaLinkedItemPickupActor();
 extern void f_RunActorScriptInterpreter(u8 *);
 extern void f_LoadActorScript(u8 *, u8 *);
 extern void f_AdvanceActorAnimationAndStoreCompletion(u8 *);
+/* Shared Badge of Liars interaction for all three Who's the Liar actors. It enables item use, evaluates the
+ * selected sister against Three Sisters progress, drives correct/incorrect scripts, and returns completion or
+ * failure to the caller. */
 s32 f_RunWhosTheLiarBadgeInteraction(u8 *a, s32 flags, u8 *m0, u8 *m1)
 {
     u8 *p = 0;
@@ -6548,6 +6597,8 @@ s32 f_RunWhosTheLiarBadgeInteraction(u8 *a, s32 flags, u8 *m0, u8 *m1)
 }
 
 extern S16x3 D_8013CF34[];
+/* Selects the scenario-1 response value from a three-column table indexed by the low two bits of
+ * ThreeSistersProgress and the requested sister index. */
 s32 f_SelectWhosTheLiarScenario1Response(void *a0, s32 a1)
 {
     s16 *row = D_8013CF34[D_800BF9BC & 0xF].v;
@@ -6595,6 +6646,8 @@ static inline s32 init_171bc(u8 *a)
     *(s32 *)(a + 0x3C) = *(s32 *)(g + 0x38);
     return 1;
 }
+/* First of three coordinated Three Sisters scene actors. Runs the Ready Or Not/Mystery branch selected by
+ * shared ThreeSistersCutsceneStuff state. */
 void f_UpdateThreeSistersCutsceneActorA(u8 *a)
 {
     u8 *st;
@@ -6659,6 +6712,8 @@ void f_UpdateThreeSistersCutsceneActorA(u8 *a)
     }
 }
 
+/* Initializes the multipart model, collision bounds, actor class, and transform state shared by Who's the
+ * Liar sister actor A. Returns true once its resources are ready. */
 s32 f_InitializeWhosTheLiarSisterActorA(u8 *p)
 {
     u8 *s = g_FileTable;
@@ -6708,6 +6763,8 @@ static inline s32 init_174ac(u8 *a)
     *(s32 *)(a + 0x3C) = *(s32 *)(g + 0x38);
     return 1;
 }
+/* Second coordinated Three Sisters scene actor, including scripted interaction and shared cutscene-state
+ * advancement. */
 void f_UpdateThreeSistersCutsceneActorB(u8 *a)
 {
     u8 *st;
@@ -6797,6 +6854,8 @@ void f_UpdateThreeSistersCutsceneActorB(u8 *a)
     }
 }
 
+/* Initializes the multipart model, collision bounds, actor class, and transform state shared by Who's the
+ * Liar sister actor B. Returns true once its resources are ready. */
 s32 f_InitializeWhosTheLiarSisterActorB(u8 *p)
 {
     u8 *s = g_FileTable;
@@ -6875,6 +6934,8 @@ static inline s32 init_17984(u8 *a)
     *(s32 *)(a + 0x3C) = *(s32 *)(g + 0x38);
     return 1;
 }
+/* Third coordinated Three Sisters scene actor, including scripted interaction and shared cutscene-state
+ * advancement. */
 void func_80117984(u8 *a)
 {
     u8 *st;
@@ -6964,6 +7025,8 @@ void func_80117984(u8 *a)
     }
 }
 
+/* Initializes the multipart model, collision bounds, actor class, and transform state shared by Who's the
+ * Liar sister actor C. Returns true once its resources are ready. */
 s32 f_InitializeWhosTheLiarSisterActorC(u8 *p)
 {
     u8 *s = g_FileTable;
@@ -6991,6 +7054,9 @@ extern u8 g_EventWhosTheLiar;
 extern u8 D_8013D37C[];
 extern u8 D_8013D39C[];
 extern u8 D_8013D424[];
+/* Runs the shared puzzle setup from sister A after ThreeSistersCutsceneStuff reaches 4. It randomizes the low
+ * answer index and high scenario nibble in ThreeSistersProgress, selects the event-state script, then
+ * advances all sisters to their response phase. */
 void f_RunWhosTheLiarPuzzleSetupSequence(u8 *a) {
     u8 *g;
 
@@ -7034,6 +7100,8 @@ void f_RunWhosTheLiarPuzzleSetupSequence(u8 *a) {
 
 extern u8 D_8013D454[];
 extern u8 D_8013D494[];
+/* Runs sister A's response for scenario indices 0 through 2, selects the portrait/expression through the
+ * corresponding shared helper, and synchronizes its phase through MysteryProgress values 1, 3, and 0x5A. */
 void f_RunWhosTheLiarSisterAResponseSequence(u8 *a, s32 sc)
 {
     switch (a[6]) {
@@ -7083,6 +7151,9 @@ void f_RunWhosTheLiarSisterAResponseSequence(u8 *a, s32 sc)
     f_AdvanceActorAnimationAndStoreCompletion(a);
 }
 
+/* Generates the next packed four-choice pattern for a Who's the Liar puzzle round. It counts the current
+ * two-bit symbols, randomizes the ambiguous two-occurrence mappings, remaps all four positions, and stores
+ * the new packed pattern in sister A's linked_reward_flags byte. */
 void f_GenerateWhosTheLiarRoundChoicePattern(u8 *a) {
     u8 cnt[3];
     u8 i;
@@ -7133,6 +7204,9 @@ void f_GenerateWhosTheLiarRoundChoicePattern(u8 *a) {
 
 extern u8 D_8013D4B4[];
 extern u8 D_8013D50C[];
+/* Coordinates the animated puzzle rounds from sister A. It randomizes and distributes four packed choices,
+ * pulses MysteryProgress so the other sisters react, advances ThreeSistersCutsceneStuff, and runs the
+ * round-completion scripts. */
 void f_RunWhosTheLiarSharedPuzzleRoundSequence(u8 *a)
 {
     s32 r;
@@ -7252,6 +7326,8 @@ static inline void SisA_Advance(void)
 
     g[0x14C] = ((rand() % 3) << 4) | n;
 }
+/* First Who's the Liar sister actor. Initializes the Badge of Liars interaction branch and coordinates
+ * MysteryProgress and ThreeSistersCutsceneStuff. */
 void f_UpdateWhosTheLiarSisterActorA(u8 *a)
 {
     u8 *g;
@@ -7416,6 +7492,8 @@ void func_801189B4(u8 *a, s32 r)
 
 extern u8 D_8013D634[];
 extern u8 D_8013D674[];
+/* Runs sister B's response for scenario indices 0 through 2, selects its portrait/expression through the
+ * shared helpers, and waits for the shared 0x5A completion state before advancing. */
 void f_RunWhosTheLiarSisterBResponseSequence(u8 *a, s32 sc)
 {
     switch (a[6]) {
@@ -7465,6 +7543,8 @@ void f_RunWhosTheLiarSisterBResponseSequence(u8 *a, s32 sc)
 
 extern u8 D_8013D694[];
 extern u8 D_8013D6B4[];
+/* Synchronizes sister B's puzzle-round animations and scripts with MysteryProgress states 1, 2, 3, and 0x5A,
+ * then advances her actor phase after the shared round ends. */
 void f_RunWhosTheLiarSisterBReactionSequence(u8 *a)
 {
     switch (a[6]) {
@@ -7523,6 +7603,8 @@ extern u8 D_8013D58C[];
 extern u8 D_8013D5DC[];
 extern u8 D_8013D6C4[];
 extern u8 D_8013D704[];
+/* Second Who's the Liar sister actor, with event-dependent placement, scripts, animation, and coordinated
+ * cutscene progress. */
 void f_UpdateWhosTheLiarSisterActorB(u8 *a)
 {
     u8 *st;
@@ -7661,6 +7743,8 @@ void f_UpdateWhosTheLiarSisterActorB(u8 *a)
 extern u8 D_8013D78C[];
 extern u8 D_8013D7CC[];
 extern u8 D_800A3E38[];
+/* Runs sister C's response for scenario indices 0 through 2 after MysteryProgress reaches 3, selects its
+ * portrait/expression, and publishes the shared 0x5A completion state after its scripts finish. */
 void f_RunWhosTheLiarSisterCResponseSequence(u8 *a, s32 sc)
 {
     switch (a[6]) {
@@ -7712,6 +7796,8 @@ void f_RunWhosTheLiarSisterCResponseSequence(u8 *a, s32 sc)
 
 extern u8 D_8013D7EC[];
 extern u8 D_8013D80C[];
+/* Synchronizes sister C's puzzle-round animations and scripts with MysteryProgress states 1, 2, 3, and 0x5A,
+ * then advances her actor phase after the shared round ends. */
 void f_RunWhosTheLiarSisterCReactionSequence(u8 *a)
 {
     switch (a[6]) {
@@ -7767,6 +7853,8 @@ extern u8 D_8013D81C[];
 extern u8 D_8013D84C[];
 extern u8 g_HalfSpellOfStrengthItem;
 extern u8 D_8013D884[];
+/* Third Who's the Liar sister actor, including the Half Spell of Strength branch and coordinated cutscene
+ * progress. */
 void f_UpdateWhosTheLiarSisterActorC(u8 *a)
 {
     u8 *st;
@@ -7927,6 +8015,10 @@ extern u8 D_8013DE28[];
 extern u8 D_8013DEA0[];
 extern u8 D_8013DFA8[];
 extern u8 *g_CurrentScriptActor_s8Array;
+/* Runs the mode-0 Static Explosion actor's late scripted phases. It sequences scripts and auxiliary actors,
+ * clears or sets bits in Area0SpawnedIndexedPickupMask, starts Tomba/actor animations, writes
+ * KujaraSummitPhamProgress = 0x15 when the 0x3C-frame countdown starts, and drives vibration and positional
+ * effects. */
 void f_RunStaticExplosionMode0Cinematic(u8 *a)
 {
     u8 *g;
@@ -8103,6 +8195,9 @@ extern s32 g_Area0SpawnedIndexedPickupMask;
 extern u8 D_8013D90C[];
 extern u8 D_8013D8C4[];
 extern u8 D_8013D8AC[];
+/* Updates placement mode 0 of the Static Explosion quest actor. It starts the initial script outside
+ * letterbox mode, selects follow-up scripts from Static Explosion event state and low mask bits, then enters
+ * phase 10 and delegates the late cinematic to 801198B8. */
 void f_UpdateStaticExplosionActorMode0(u8 *a) {
     switch (a[5]) {
     case 0:
@@ -8178,6 +8273,9 @@ extern u8 D_8013E0B0[];
 extern u8 D_8013E130[];
 extern u8 D_8013E1B0[];
 #define W(p,o) (*(s32 *)((u8 *)(p) + (o)))
+/* Updates placement mode 2 of the Static Explosion quest actor, selected after area purification. It handles
+ * contact dialogue and selects scripts from Escaped Kujara, returned/sheared Kujara state, and low
+ * indexed-mask bits; one branch clears MysteryProgress and sets mask bit 0x10. */
 void f_UpdateStaticExplosionActorMode2(u8 *a) {
     s32 s = a[5];
     switch (s) {
@@ -8250,6 +8348,8 @@ void f_UpdateStaticExplosionActorMode2(u8 *a) {
 
 extern u8 D_8013B3B4[];
 extern u8 D_8013B7A4[];
+/* Multipart quest actor whose two placement modes are selected by Static Explosion state; dispatches scripted
+ * interaction and persistent indexed-pickup behavior. */
 void f_UpdateStaticExplosionQuestActor(u8 *a)
 {
     u8 *g;
@@ -8373,6 +8473,12 @@ void f_UpdateStaticExplosionQuestActor(u8 *a)
     }
 }
 
+/* Waits until Area0SpawnedIndexedPickupMask bits 0x1F00 are all set, then starts a 30-tick timer. When the
+ * timer expires it writes KujaraSummitPhamProgress = 8 and returns 1; otherwise returns 0. The direct
+ * callback owner is not identified.\n\nThe 0x1F00 wait is satisfied by five A05 scene-3 Kujara arrival actors
+ * (placements 8013BDA4-BDE4; f_UpdateKujaraPhamArrivalBehavior at 8011CD30). Each sets one bit on completed
+ * scripted movement. After all five bits, this callback waits 30 ticks and advances Pham progress to 8. The
+ * callback's direct owner and mask persistence remain unverified. */
 s32 f_WaitForSummitPhamMaskAndSetStage8(u8 *a)
 {
     switch (a[0x78]) {
@@ -9742,6 +9848,12 @@ static inline void PhamWobble(u8 *a)
         H(a, 0x56) += (rand() & 0x1FF) - 0x100;
     }
 }
+/* Runs the interior Kujara behavior around Pham progress stages 7 through 0x15: scripted approach, staggered
+ * landing effects, post-arrival movement, and transition to the ordinary interior idle behavior.\n\nIn phase
+ * 1, completion of f_RunScriptedActorInterpolatedMovementCommand sets bit (reward_type + 4) in
+ * g_Area0SpawnedIndexedPickupMask. A05 scene-3 placements 8013BDA4/BDB4/BDC4/BDD4/BDE4 supply reward_type
+ * 4/5/6/7/8, producing bits 8-12 (mask 0x1F00). These five bits record scripted Kujara arrivals, not
+ * collected inventory items. */
 void f_UpdateKujaraPhamArrivalBehavior(u8 *a)
 {
     s32 r;
@@ -9975,6 +10087,8 @@ static inline s32 Fall8011D70C(u8 *a, u16 y)
     }
     return 0;
 }
+/* Updates a delivered interior Kujara's idle behavior, choosing pauses, random yaw changes, hop effects,
+ * vertical motion, and a return to its table-defined resting height. */
 void f_UpdateInteriorKujaraIdleBehavior(u8 *a)
 {
     Pos8011D70C pos;
@@ -10034,6 +10148,8 @@ void f_UpdateInteriorKujaraIdleBehavior(u8 *a)
 }
 
 extern u8 D_8013E210[];
+/* Moves one delivered Kujara through the interior arrival path, updates its visual state, increments the
+ * delivered count and indexed delivery bit, then returns the actor to its ordinary behavior. */
 void f_RunKujaraDeliveryArrivalSequence(u8 *a) {
     s32 i;
     s32 m;
@@ -10138,6 +10254,8 @@ void f_RunKujaraDeliveryArrivalSequence(u8 *a) {
 }
 
 s32 f_InitializeKujaraActor(u8 *p, s32 f);
+/* Lifecycle shared by the five Kujara actors placed in the interior delivery scene. Dispatches mode-specific
+ * behavior while inside and retires them after leaving the interior. */
 void f_UpdateInteriorKujaraActor(u8 *a)
 {
     u8 *g;
@@ -10527,6 +10645,8 @@ void func_8011E870(u8 *a) {
 }
 
 extern u8 D_8013B9EC[];
+/* Initializes the shared multipart Kujara model, animation resources, collision bounds, facing, and runtime
+ * flags. The optional mode applies the area transform used by returned outdoor Kujaras. */
 s32 f_InitializeKujaraActor(u8 *p, s32 f)
 {
     u8 *s = g_FileTable;
@@ -10917,6 +11037,8 @@ void func_8011F374(u8 *a) {
     f_UpdateActorScaledOffsetModelTransforms(a);
 }
 
+/* Lifecycle shared by the three returned/sheared Kujara placements, dispatching behavior modes, animations,
+ * interaction messages, and pickup-related state transitions. */
 void f_UpdateReturnedKujaraActor(u8 *a) {
     s32 r;
 
@@ -11443,6 +11565,8 @@ static inline s32 IceSeqB(u8 *a)
     }
     return 0;
 }
+/* Large multipart quest actor selected by Kujara purification and IceBlockAndSculptureProgress, with Holy
+ * Pedestal script branches, presentation audio, and cleanup. */
 void f_UpdateIceBlockAndSculptureQuestActor(u8 *a)
 {
     u8 *g;
@@ -11872,6 +11996,8 @@ extern u8 g_MinigameMenu;
 extern s32 f_SpawnMovementHintActor();
 extern u8 *f_SpawnWashingShedMinigameMechanismActor(void *a0, u8 a1);
 extern s32 f_UpdateKujaraWashingRetryMenu(void);
+/* Runs the timed Kujara washing minigame sequence: spawns and retires hint/mechanism actors, handles the
+ * countdown and sound cadence, opens the minigame menu, and records completion or restart state. */
 s32 f_RunKujaraWashingMinigameSequence(u8 *t)
 {
     u8 *a = t;
@@ -12029,6 +12155,8 @@ extern u8 g_KujaraWashingLowLevelAdvanceIntroScript[];
 extern u8 g_KujaraWashingLowLevelAdvanceFollowupScript[];
 extern u8 g_KujaraWashingHighLevelAdvanceIntroScript[];
 extern u8 g_KujaraWashingHighLevelAdvanceFollowupScript[];
+/* Advances the washing level up to nine, selects low- or high-level expert scripts, focuses the camera, and
+ * runs the corresponding level-progress dialogue. */
 void f_RunKujaraWashingLevelAdvanceDialogue(u8 *a)
 {
     switch (a[6]) {
@@ -12098,6 +12226,8 @@ extern u8 g_KujaraWashingLowLevelResultIntroScript[];
 extern u8 g_KujaraWashingLowLevelResultFollowupScript[];
 extern u8 g_KujaraWashingHighLevelResultIntroScript[];
 extern u8 g_KujaraWashingHighLevelResultFollowupScript[];
+/* Runs the post-round washing result dialogue. Script and presentation variants depend on the current level;
+ * completion routes either to ordinary expert state or event-complete state. */
 void f_RunKujaraWashingResultDialogue(u8 *a)
 {
 
@@ -12180,6 +12310,8 @@ void f_RunKujaraWashingResultDialogue(u8 *a)
 extern u8 D_800BFB02;
 extern M2C_UNK D_8013EAC0;
 extern M2C_UNK D_80140F7C;
+/* Runs the washing expert's Large Fuse prompt. It advances the wash-progress counter, selects the
+ * missing/present fuse branch, and delays before routing into The Washing Machine Fuse dialogue. */
 void f_RunKujaraWashingExpertFusePrompt(void *arg0) {
     u16 temp_v0;
     u8 temp_v1;
@@ -12237,6 +12369,8 @@ extern u8 g_KujaraWashingExpertCompletionRewardScript[];
 extern u8 g_KujaraWashingExpertCompletedDialogueScript[];
 extern u8 g_KujaraWashingExpertPostRewardDialogueScript[];
 extern u8 g_KujaraWashingExpertFinalDialogueScript[];
+/* Routes the washing expert's interaction phases across ordinary dialogue, wash-progress scripts, the washing
+ * minigame, Large Fuse checks, and completed-event dialogue. */
 void f_RunKujaraWashingExpertInteraction(u8 *a)
 {
     switch (a[5]) {
@@ -12450,6 +12584,8 @@ extern u8 D_800BFA11;
 extern u8 D_8013B534[];
 extern u8 D_8013B894[];
 extern u8 g_KujaraWashingShedIntroScript[];
+/* Lifecycle for the washing-shed expert interaction, coordinating Wash the Kujara, The Washing Machine Fuse,
+ * expert progress, minigame state, and shed-unlock cutscene state. */
 void f_UpdateKujaraWashingExpertActor(u8 *a)
 {
     u8 *g;
@@ -12600,6 +12736,8 @@ void f_UpdateKujaraWashingExpertActor(u8 *a)
 extern u8 g_KujaraWashingShedIntroScript[];
 extern u8 g_KujaraWashingExpertPostRewardDialogueScript[];
 extern u8 g_KujaraWashingExpertFinalDialogueScript[];
+/* Standalone washing-expert phase handler for the shed intro script. It starts event 0x78, marks the
+ * shed-unlock cutscene active, then retires the actor after the scripted movement. */
 void f_RunKujaraWashingShedUnlockDialogue(u8 *p)
 {
     s32 s = p[6];
@@ -12630,6 +12768,8 @@ void f_RunKujaraWashingShedUnlockDialogue(u8 *p)
 
 extern s16 g_ScriptedButtonsHeld;
 extern u16 D_1F800194;
+/* Actor-script callback that closes expert dialogue, waits for the transition latch, saves HP, enters
+ * minigame travel state 0x80, clears the washing target-state mask, and returns true when ready. */
 s32 f_BeginKujaraWashingMinigameTravel(u8 *a) {
     u8 *g = g_Tomba;
     u8 *q;
@@ -12667,6 +12807,7 @@ s32 f_BeginKujaraWashingMinigameTravel(u8 *a) {
 }
 
 extern u8 g_WashTheKujaraStartScript[];
+/* Standalone washing-expert phase handler for the dialogue script that starts Wash the Kujara event 0x79. */
 void f_RunWashTheKujaraEventStartDialogue(u8 *p)
 {
     switch (p[6]) {
@@ -12691,6 +12832,7 @@ void f_RunWashTheKujaraEventStartDialogue(u8 *p)
 }
 
 extern u8 g_KujaraWashingPreMinigameScript[];
+/* Standalone washing-expert phase handler for the pre-minigame prompt and its transition callback. */
 void f_RunKujaraWashingPreMinigameDialogue(u8 *p)
 {
     switch (p[6]) {
@@ -12717,6 +12859,8 @@ void f_RunKujaraWashingPreMinigameDialogue(u8 *p)
 
 extern u8 g_KujaraWashingFuseInstallScript[];
 extern u8 g_KujaraWashingMissingFuseScript[];
+/* Runs the missing/present Large Fuse interaction. The installed-fuse script consumes item 0x4E and completes
+ * The Washing Machine Fuse event 0x7A. */
 void f_RunWashingMachineFuseInteraction(u8 *p)
 {
     switch (p[6]) {
@@ -12749,6 +12893,8 @@ void f_RunWashingMachineFuseInteraction(u8 *p)
 }
 
 extern u8 g_KujaraWashingExpertStartScript[];
+/* Standalone washing-expert phase handler for the dialogue script that starts A Kujara Washing Expert event
+ * 0x7B. */
 void f_RunKujaraWashingExpertEventStartDialogue(u8 *p)
 {
     switch (p[6]) {
@@ -12773,6 +12919,8 @@ void f_RunKujaraWashingExpertEventStartDialogue(u8 *p)
 }
 
 extern u8 g_KujaraWashingExpertCompletionRewardScript[];
+/* Advances the washing level and runs the level-cap reward script. That script completes event 0x7B and
+ * creates linked reward selector 0x9B before returning to completed dialogue. */
 void f_RunKujaraWashingExpertCompletionReward(u8 *p)
 {
     s32 s = p[6];
@@ -12807,6 +12955,7 @@ void f_RunKujaraWashingExpertCompletionReward(u8 *p)
 }
 
 extern u8 g_KujaraWashingExpertCompletedDialogueScript[];
+/* Standalone washing-expert phase handler for ordinary dialogue after A Kujara Washing Expert is complete. */
 void f_RunKujaraWashingExpertCompletedDialogue(u8 *p)
 {
     switch (p[6]) {
@@ -12831,6 +12980,7 @@ void f_RunKujaraWashingExpertCompletedDialogue(u8 *p)
     }
 }
 
+/* Runs the first post-reward expert dialogue and returns the actor to the common completed-dialogue phase. */
 void f_RunKujaraWashingExpertPostRewardDialogue(u8 *p)
 {
     s32 s = p[6];
@@ -12859,6 +13009,8 @@ void f_RunKujaraWashingExpertPostRewardDialogue(u8 *p)
     }
 }
 
+/* Runs the final expert dialogue variant, clears the minigame menu state, and returns the actor to the common
+ * completed-dialogue phase. */
 void f_RunKujaraWashingExpertFinalDialogue(u8 *p)
 {
     s32 s = p[6];
@@ -13868,6 +14020,8 @@ static inline void launch_cam(u8 *a) {
         H(c, 0x70) = -0x200;
     }
 }
+/* Updates the Kujara launch-motion phase. Bit 0x80 in the washing target-state mask starts a ten-step move
+ * toward the configured target; the bit is consumed when the move finishes. */
 void f_UpdateKujaraWashingLaunchMotion(u8 *a) {
     switch (a[6]) {
     case 0:
@@ -14028,6 +14182,8 @@ extern u8 g_CameraState_u8Array_6[];
 extern u16 g_CameraDistance_u16;
 extern u8 g_CameraState_mode_u8_2;
 extern u8 g_ScriptedInteractionMode_u8_3;
+/* Finishes the Kujara actor's round-end motion. A six-target mask of 0x3F is promoted to 0xFF, the completion
+ * sentinel consumed by the expert sequence, before presentation locks are released. */
 void f_FinishKujaraWashingRoundActorMotion(u8 *a)
 {
     u8 *cam;
@@ -14134,6 +14290,9 @@ static inline void func_801269B8_inl(u8 *a)
         break;
     }
 }
+/* Lifecycle for the Kujara Washing minigame's multipart Kujara actors. It selects ordinary or minigame
+ * placement tables, captures the current level, dispatches movement phases, and handles the target-triggered
+ * launch and round-end path. */
 void f_UpdateKujaraWashingMinigameKujaraActor(u8 *a) {
     switch (a[4]) {
     case 0:
@@ -14608,6 +14767,8 @@ void func_80126B34(u8 *a, u8 *b) {
 #define SH(o) (*(s16 *)(a + (o)))
 #define UH_1ff1(o) (*(u16 *)(a + (o)))
 #define SW(o) (*(s32 *)(a + (o)))
+/* Updates the detached Rare Shrimp's vertical launch and fall. A randomized initial velocity advances through
+ * airborne phases until terrain contact, when the actor resets to its collectable presentation. */
 void f_UpdateKujaraSummitRareShrimpFallingMotion(u8 *a) {
     s16 v[6];
 
@@ -14644,6 +14805,9 @@ void f_UpdateKujaraSummitRareShrimpFallingMotion(u8 *a) {
     }
 }
 
+/* Runs the linked or detached Rare Shrimp actor lifecycle. The linked form follows the aquatic plant until
+ * its destruction state advances; the collectable phase grants item 0x3B with a message and sets
+ * RareShrimpCrabSquidProgress bit 0. */
 void f_UpdateKujaraSummitRareShrimpActor(u8 *a) {
     u8 *o;
     u8 *p;
@@ -14750,6 +14914,8 @@ void f_UpdateKujaraSummitRareShrimpActor(u8 *a) {
     }
 }
 
+/* Allocates the Rare Shrimp actor only while progress bit 0 is clear. Spawn mode 0 links it to the parent
+ * plant; mode 1 is used by the area placement loader after the plant-destruction bit is set. */
 u8 *f_SpawnKujaraSummitRareShrimpActor(void *a0, s32 a1)
 {
     u8 *r;
@@ -14804,6 +14970,8 @@ void func_801272EC(void *arg0) {
     g_GameState.pad1[0x1D8] |= 1;
 }
 
+/* Main lifecycle for the destructible aquatic plant used by Secret of the Aquatic Plant, dispatching idle,
+ * hit, destruction, effects, rendering, and cleanup phases. */
 void f_UpdateAquaticPlantActor(u8 *a) {
     s32 st = a[4];
     s32 r = 0;
@@ -14907,6 +15075,8 @@ typedef struct { u8 pad[0x48]; s32 unk48; } AreaState808;
 extern s8 g_FrameCounter[];
 typedef struct { s16 x, y, z; } AreaVec3s;
 extern AreaVec3s D_8013EED8[];
+/* Advances the plant's idle scale pattern every 16 frames after its initial delay, classifies current
+ * contact, and starts the grabbed-motion phase when contact is present. */
 void f_UpdateAquaticPlantIdle(u8 *a) {
     s16 i;
 
@@ -14936,6 +15106,8 @@ void f_UpdateAquaticPlantIdle(u8 *a) {
 extern u8 g_SceneState_u8Array[];
 #define C0(p) M2C_FIELD(p, u8 **, 0xC0)
 #define C0(p) M2C_FIELD(p, u8 **, 0xC0)
+/* Consumes hit input and applies damped alternating rotation. A hit with bit 7 set can spawn area-indexed
+ * persistent pickup selector 0x0D once, transferring the wobble direction to the spawned object. */
 void f_UpdateAquaticPlantHitWobbleAndDrop(u8 *a)
 {
     s16 s = F16(a, 0x76);
@@ -15010,6 +15182,8 @@ void f_UpdateAquaticPlantHitWobbleAndDrop(u8 *a)
     }
 }
 
+/* Oscillates the child model's scale during the plant's grab phase, adjusts Tomba's depth on active contact,
+ * and transitions either back to idle or toward the release phase. */
 void f_UpdateAquaticPlantGrabMotion(u8 *a)
 {
     s32 r = 0;
@@ -15081,6 +15255,8 @@ void f_UpdateAquaticPlantGrabMotion(u8 *a)
     f_UpdateAquaticPlantCollisionBounds(a);
 }
 
+/* When the plant's active contact flag clears, configures return motion and re-enters the grabbed-motion
+ * phase in release mode. */
 void f_ReleaseAquaticPlantGrab(u8 *a)
 {
     if (a[0x29] == 0) {
@@ -15091,6 +15267,9 @@ void f_ReleaseAquaticPlantGrab(u8 *a)
     }
 }
 
+/* Spawns plant-break effects, starts Secret of the Aquatic Plant (event 0x7F), records the final plant bit,
+ * increments the destruction count, and queues the ten-plant message.\n\nEvent ownership atlas: starts 0x7F
+ * Secret of the Aquatic Plant. */
 void f_CompleteAquaticPlantDestruction(u8 *a) {
     f_SpawnEffectTemplateInstances(M2C_FIELD(M2C_FIELD(a, u8 **, 0xC0), s32 *, 0x40), a + 0x2C, 0xA00, 0x24);
     f_PlaySoundEffect(0xC, 0, 0);
@@ -15110,6 +15289,8 @@ void f_CompleteAquaticPlantDestruction(u8 *a) {
 #define C0(p) M2C_FIELD(p, u8 **, 0xC0)
 #define F16(p, o) M2C_FIELD(p, s16 *, o)
 #define C0(p) M2C_FIELD(p, u8 **, 0xC0)
+/* Applies a direction-dependent rotation kick to the child model, damps its angular velocity by eight each
+ * update, and resets the kick when a fresh hit arrives. */
 void f_UpdateAquaticPlantRotationKick(u8 *a)
 {
     switch (F16(a, 0x78)) {
@@ -15136,6 +15317,8 @@ void f_UpdateAquaticPlantRotationKick(u8 *a)
     }
 }
 
+/* Selects one of three scale-motion profiles by setting velocity, amplitude, center, and step size for idle
+ * contact, release, or fast-return motion. */
 void f_ConfigureAquaticPlantMotion(u8 *a, s16 b)
 {
     s32 v = 0x50;
@@ -15164,6 +15347,8 @@ void f_ConfigureAquaticPlantMotion(u8 *a, s16 b)
     }
 }
 
+/* Returns zero with no active contact; otherwise classifies the contact direction into rotation-kick state 1
+ * or 2 and initializes the child model's angular velocity. */
 s32 f_ClassifyAquaticPlantContact(u8 *a)
 {
     s16 v;
@@ -15184,6 +15369,7 @@ s32 f_ClassifyAquaticPlantContact(u8 *a)
     return 0;
 }
 
+/* Recomputes the plant's horizontal and vertical contact bounds from the child model's current X/Y scale. */
 void f_UpdateAquaticPlantCollisionBounds(void *arg0) {
     s32 temp_v0_2;
     u32 temp_v0;
@@ -15196,6 +15382,8 @@ void f_UpdateAquaticPlantCollisionBounds(void *arg0) {
     M2C_FIELD(arg0, s16 *, 0x86) = (s16) (temp_v0_2 + 0x32);
 }
 
+/* Restores lifecycle state 1 after a later plant phase. On its first invocation it switches the child model
+ * to variant 0x52, emits effect 0x24, then clears hit and motion phases. */
 void f_ResetAquaticPlantToActiveState(void *arg0) {
     if (M2C_FIELD(arg0, s16 *, 0x62) == 0) {
         M2C_FIELD(arg0, s16 *, 0x62) = 1;
@@ -15227,6 +15415,9 @@ extern u8 D_8013EF30[];
 extern u8 D_800BF9BE;
 #define UH(p, o) (*(u16 *)((u8 *)(p) + (o)))
 #define PP(p, o) (*(u8 **)((u8 *)(p) + (o)))
+/* Runs the four-part Kujara Summit mechanism linked to the Hexagon Gear and Raise the Ladder. It tracks
+ * gear/ladder progress bits 1-3, enables an interaction when the cog has not been removed, starts a script,
+ * and changes its model while setting RemovedCogs bit 1 once the Hexagon Gear is present. */
 void f_UpdateKujaraSummitHexagonGearMechanismActor(u8 *a)
 {
     s32 i;
@@ -15429,6 +15620,9 @@ static inline s32 DoorReject_8694(u8 *a)
     }
     return 0;
 }
+/* Runs the washing-shed entrance interaction and door phases, starts Kujara Washing Shed (event 0x78), and
+ * requests interior warp 0x0501 after the shed is unlocked.\n\nEvent ownership atlas: starts 0x78 Kujara
+ * Washing Shed. */
 void f_UpdateKujaraWashingShedEntrance(u8 *a)
 {
     u8 *t = g_Tomba;
@@ -15570,6 +15764,8 @@ static inline s32 step_47c8(u8 *a)
     }
     return 0;
 }
+/* Runs The Crying Door (event 0x57) interaction, status-dependent messages, camera/door transition phases,
+ * and interior-entry state.\n\nEvent ownership atlas: starts 0x57 The Crying Door . */
 void f_UpdateCryingDoorEntrance(u8 *a)
 {
     u8 *e = g_Tomba;
@@ -15716,6 +15912,9 @@ extern u8 D_8013EF58[];
 extern u8 D_8013EF64[];
 extern TEnt05 D_8013EF70[];
 extern u8 g_CurrentInterior;
+/* Shared A05 interior-entrance lifecycle. Initializes table-selected door models and routes modes to the
+ * washing shed, Crying Door, ordinary doors, and related transition handlers.\n\nEvent ownership atlas:
+ * completes 0x78 Kujara Washing Shed. */
 void f_UpdateKujaraInteriorEntranceActor(u8 *a) {
     u8 k;
 
@@ -16892,6 +17091,8 @@ static inline void IceAnim(u8 *a)
         H(a, 0xE)--;
     }
 }
+/* Lifecycle for the carryable ice block and completed sculpture states, including progress-selected models,
+ * terrain placement, item grant, camera focus, and cleanup. */
 void f_UpdateIceBlockAndSculptureActor(u8 *a)
 {
     u8 s;
@@ -17561,6 +17762,8 @@ void func_8012C858(u8 *a)
     }
 }
 
+/* Moves one washing target back and forth along its configured axis. Low washing levels suppress selected
+ * target variants after their first cycle. */
 void f_UpdateKujaraWashingTargetOscillation(u8 *a)
 {
     switch (a[6]) {
@@ -17610,6 +17813,8 @@ static inline s32 anim_vis(u8 *a) {
     }
     return r && g_InteriorTransitionGate == 0;
 }
+/* Runs the washing target's level-scaled idle and activation animation, including part-model frames, sounds,
+ * target-type gates, and timer-pressure behavior. */
 void f_UpdateKujaraWashingTargetAnimation(u8 *a) {
     s32 n;
     s32 r;
@@ -17678,6 +17883,8 @@ void f_UpdateKujaraWashingTargetAnimation(u8 *a) {
     }
 }
 
+/* Runs the target-hit squash, effects, and recovery sequence. Its terminal phase sets the indexed low bit in
+ * the six-target washing state mask. */
 void f_RunKujaraWashingTargetCompletionSequence(u8 *a) {
     s16 pos[6];
     u8 *g;
@@ -17740,6 +17947,8 @@ void f_RunKujaraWashingTargetCompletionSequence(u8 *a) {
     }
 }
 
+/* Coordinates one active washing target: derives level-scaled movement timing, runs oscillation and animation
+ * until contact, then dispatches the completion sequence and hit frames. */
 void f_UpdateKujaraWashingTargetBehavior(u8 *a) {
     s32 one = 1;
     s32 st = a[5];
@@ -17808,6 +18017,8 @@ void f_UpdateKujaraWashingTargetBehavior(u8 *a) {
 }
 
 extern G5 D_8013F1E8[];
+/* Lifecycle for a three-part Kujara Washing target actor. Minigame instances enable target behavior and
+ * retire when the shared countdown reaches zero; decorative instances remain inert. */
 void f_UpdateKujaraWashingTargetActor(u8 *a) {
     s32 i;
     u8 *q;
@@ -18278,6 +18489,9 @@ void func_8012E024(u8 *a) {
 
 extern u8 g_EventTheEvilIcePigPlate;
 extern u8 g_Tomba_clothes;
+/* Lifecycle for the Evil Ice Pig plate. Contact starts event 0x33; using the required clothes updates the
+ * event, records the indexed destroyed-statue bit, focuses the camera, and destroys the plate.\n\nEvent
+ * ownership atlas: starts 0x33 The Evil Ice Pig Plate!; completes 0x33 The Evil Ice Pig Plate!. */
 void f_UpdateEvilIcePigPlateActor(u8 *a)
 {
     s16 sp[8];
@@ -18870,6 +19084,9 @@ extern V8012F548 D_8013F38C[];
 extern s16 D_8013F384[];
 u8 *f_AllocateActorModelPart();
 #define PT(a, i) (((A8012F548 *)(a))->parts[i])
+/* Initializes mode-7 Summit mechanism geometry when g_FreeModelPartCount is at least 13; otherwise retires
+ * the actor. It allocates 13 part records, fills four groups from A05 coordinate/model tables, and positions
+ * a final part at +0xF0. Initial part heights depend on the delivered-Kujara count. */
 void f_InitializeSummitPhamAssemblyParts(u8 *a)
 {
     s32 i;
@@ -18918,6 +19135,9 @@ void f_InitializeSummitPhamAssemblyParts(u8 *a)
     H(a, 0x7E) = 0;
 }
 
+/* Animates the mode-7 assembly's final part with a sine-based offset, jitters the actor position near fixed
+ * scene coordinates, and conditionally spawns transient effects 0x601, 0x609, and 0x60B while Pham progress
+ * is below 0x12. */
 void f_UpdateSummitPhamAssemblyAmbientEffects(u8 *a)
 {
     u8 *e;
@@ -18946,6 +19166,10 @@ void f_UpdateSummitPhamAssemblyAmbientEffects(u8 *a)
 
 #define W48 (*(s32 *)(g + 0x48))
 extern s16 D_8013F34C[];
+/* Updates Summit mechanism mode 7. A transient mask bit starts the delivered-Kujara part motion; Pham
+ * progress 1 begins four sequential part drops, 6 raises another group, 0x0E starts the transition effects,
+ * and progress beyond 0x14 retires the actor. Writes successive KujaraSummitPhamProgress stages and invokes
+ * ambient effects while enabled. */
 void f_UpdateSummitPhamAssemblyProgress(u8 *a) {
     u8 *g;
     s32 n;
@@ -19065,6 +19289,9 @@ void f_UpdateSummitPhamAssemblyProgress(u8 *a) {
 
 extern u8 D_8013F3A4[];
 extern s16 g_TombaX;
+/* Runs Summit mechanism mode 8. MysteryProgress 1 starts a script and enables the effect; after Pham progress
+ * 0x0D it pulses color and jitters position. Beyond progress 0x14 it swaps its part model and, once Tomba
+ * crosses the X threshold, spawns a linked mode-5 actor. */
 void f_UpdateSummitPhamMode8ScriptAndEffect(u8 *a)
 {
     u8 *g;
@@ -19274,6 +19501,8 @@ static inline void func_80130DB4_inl(u8 *p)
         p[0x5E] = 1;
     }
 }
+/* Shared lifecycle for eleven table-driven summit mechanism placements, routing ladder, Pham, rare-fish,
+ * purification, and Static Explosion modes to their specialized helpers. */
 void f_UpdateKujaraSummitMechanismActor(u8 *a)
 {
     u8 *p;
@@ -19991,6 +20220,8 @@ typedef struct {
 extern u16 D_801003F8_u16;
 extern s16 *D_8013F49C[];
 extern u8 D_8013F4AC[][2];
+/* Initializes the variant-selected multipart presentation actor used by the Kujara Washing intro, timeout,
+ * success, and retry states. */
 void f_InitializeKujaraWashingPresentationActor(PartActor *a)
 {
     s16 *src;
@@ -20029,6 +20260,8 @@ void f_InitializeKujaraWashingPresentationActor(PartActor *a)
 }
 
 extern s8 D_800BF841;
+/* Runs the washing start presentation: sequence 0x0B, repeated effect 0x613, Tomba animations 0xBD through
+ * 0xBF, then the persistent level HUD. */
 void f_RunKujaraWashingStartPresentation(u8 *a)
 {
     u8 *p = g_Tomba;
@@ -20076,6 +20309,8 @@ void f_RunKujaraWashingStartPresentation(u8 *a)
     }
 }
 
+/* Dispatches Kujara Washing presentation modes. Mode zero runs the start sequence, mode one runs timeout
+ * animation 0xE2 with sequence 0x0C, and modes two/three show result feedback and the level HUD. */
 void f_UpdateKujaraWashingPresentationActor(u8 *a) {
     u8 *p;
 
@@ -20369,6 +20604,8 @@ static inline void func_80132B5C_inl(void *arg0) {
     M2C_FIELD(arg0, s16 *, 0x32) = -0x2D37;
     M2C_FIELD(arg0, s16 *, 0x36) = 0x46BE;
 }
+/* Shared lifecycle for washing-shed machinery and interior props, dispatching model and behavior modes from
+ * Washing Machine Fuse and shed-unlock progression. */
 void f_UpdateWashingShedMechanismActor(u8 *a)
 {
     u8 *o;
@@ -20506,6 +20743,8 @@ void func_801327F8(void *a0, s32 a1)
     }
 }
 
+/* Allocates a washing-shed mechanism actor, assigns the reviewed washing mechanism lifecycle, selects
+ * mechanism mode 4, and links it back to the washing expert. */
 u8 *f_SpawnWashingShedMinigameMechanismActor(void *a0, u8 a1)
 {
     u8 *r = f_AllocateActor(0, 3, 3, 0x10);
@@ -20835,6 +21074,8 @@ void func_801332B0(u8 *a)
 }
 
 extern u8 D_8013BA14[];
+/* Lifecycle for the five interior Kujara placements encoded as modes 0x32 through 0x36, normalizing the mode
+ * and dispatching animation behavior while inside. */
 void f_UpdateReturnedKujaraInteriorActor(u8 *a)
 {
     u8 *g;
@@ -20902,6 +21143,8 @@ u8 *func_801335A0(void *a0, u8 a1)
     return r;
 }
 
+/* Lifecycle for an indexed washing launch trigger. Once its low completion bit is set it moves to the
+ * configured height, raises shared command bit 0x80, and plays sound 0x91 for the Kujara launch actor. */
 void f_UpdateKujaraWashingLaunchTriggerActor(u8 *a)
 {
     u8 *g;
@@ -21036,6 +21279,9 @@ u8 *func_801339A4(void *parent)
 
 typedef struct { u16 x, y, z; } PtMarker;
 extern PtMarker D_8013F4D4[];
+/* Moves one temporary Who's the Liar round marker from its source table index at +0x80 to its destination
+ * index at +0x82. It derives a planar direction and speed, adds a sine-shaped vertical arc, renders during
+ * flight, and retires when the owning sister's round timer reaches zero. */
 void f_UpdateWhosTheLiarRoundMarkerMotion(u8 *a)
 {
     PtMarker *p;
@@ -21082,6 +21328,9 @@ void f_UpdateWhosTheLiarRoundMarkerMotion(u8 *a)
 
 extern s32 g_FileTableEntry10;
 extern M2C_UNK D_80140E40;
+/* Lifecycle for a temporary Who's the Liar round marker. It selects timed-frame presentation 0x14 through
+ * 0x17 from the marker variant, initializes its render state, delegates active movement to the table-indexed
+ * arc helper, and destroys the actor after retirement. */
 void f_UpdateWhosTheLiarRoundMarkerActor(void *arg0) {
     u8 temp_v1;
 
@@ -21113,6 +21362,9 @@ void f_UpdateWhosTheLiarRoundMarkerActor(void *arg0) {
 }
 
 extern void f_UpdateWhosTheLiarRoundMarkerActor();
+/* Allocates one temporary marker for the four-position Who's the Liar round display. The one-hot position bit
+ * selects marker variant 0 through 3, the source and destination two-bit choices are stored as table indices,
+ * and the marker is linked to sister A for timing and retirement. */
 u8 *f_SpawnWhosTheLiarRoundMarkerActor(u8 *o, u8 k, u8 x, u8 y) {
     u8 *e = f_AllocateActorRecordByType(0, 3, 1);
     if (e != NULL) {
@@ -23976,6 +24228,8 @@ void func_80139C0C(u8 *a)
     }
 }
 
+/* Spawns transient effect 0x60D and marks it with object flag 0x80 when allocation succeeds. Called by mode 7
+ * when KujaraSummitPhamProgress reaches 0x0E. */
 void f_SpawnSummitPhamProgressEffect60D(void)
 {
     u8 *r = f_SpawnTransientEffect(0x60D, 0);

@@ -3276,6 +3276,8 @@ static inline u8 *GB01(void)
 {
     return g_SceneState_u8Array_8;
 }
+/* Walks a sentinel-terminated 16-byte A01 placement table, evaluates area and persistent-progress gates,
+ * allocates actors, copies position/reward fields, and installs lifecycle callbacks. */
 void f_SpawnPipeAreaSceneActorsFromPlacementTable(u8 *a, s32 mode)
 {
     u8 *e;
@@ -3537,6 +3539,8 @@ static inline void inl_80111C58(void) {
         }
     }
 }
+/* Top-level A01 scene controller. Spawns exterior/interior actor tables, persistent pickups and ambient
+ * effects, coordinates interior handoff, and prunes retired children. */
 void f_UpdatePipeAreaSceneController(u8 *a) {
     u8 *g;
     u8 *e;
@@ -3607,6 +3611,8 @@ extern void f_SetCommonAudioMixTarget();
 extern void f_RetireSceneController();
 extern s32 rsin();
 extern s32 ratan2();
+/* Maintains three looping positional ambience voices for the Pipe Area, including source selection,
+ * attenuation, stereo direction, purification, and letterbox muting. */
 void f_UpdatePipeAreaAmbientSoundController(u8 *a)
 {
     s32 vol = 0x7FFC;
@@ -3957,6 +3963,9 @@ extern PickupDef D_800A2A74;
 void f_UpdatePipeAreaScenePropActor();
 void func_80112A8C(u8 *a);
 void func_80112BB8(void *arg0);
+/* Shared A01 pickup/quest-prop lifecycle dispatcher. Handles hot-water transformations, anemone rewards,
+ * persistent item grants, and several area-specific pickup variants.\n\nEvent ownership atlas: completes 0x11
+ * Get Bombs!, 0x50 The Best Hash Potatoes!, 0x65 Sea Anemone's Burning Dregs. */
 void f_UpdatePipeAreaQuestPickupActor(u8 *a)
 {
     u8 *p;
@@ -4189,6 +4198,8 @@ if (FP(a, 0x10) != NULL) {
 }
 
 extern u16 g_TombaX_u16;
+/* Returns true only when Tomba is in the exterior faucet interaction region, is not travelling or in the
+ * blocked appearance state, and no item is already under the hot-water faucet. */
 s32 f_CanPlaceItemUnderHotWaterFaucet(void) {
     GameState *g = &g_GameState;
 
@@ -4202,6 +4213,8 @@ s32 f_CanPlaceItemUnderHotWaterFaucet(void) {
 }
 
 void f_UpdatePipeAreaQuestPickupActor();
+/* Consumes item 0x7C or 0x7D and spawns its under-faucet transformation actor, recording transformation
+ * progress for later recovery. */
 void f_PlaceItemUnderHotWaterFaucet(s32 k) {
     u8 *p = f_AllocateActor(NULL, 0, 5, 3);
     u8 *g;
@@ -4311,6 +4324,8 @@ void func_80112A8C(u8 *a) {
     a[0x2B] = 0;
 }
 
+/* Advances the under-faucet item chain from 0x7C to 0x7D or from 0x7D to 0x7E and updates its persistent
+ * transformation stage. */
 void f_AdvanceHotWaterFaucetItemTransformation(u8 *a) {
     switch (M2C_FIELD(a, s16 *, 0x68)) {
     case 0x7C:
@@ -4394,6 +4409,9 @@ s32 func_80112DA0(u8 *a) {
     return 0;
 }
 
+/* Allocates the quest-pickup actor produced when an Anemone capture completes. The spawned pickup uses
+ * subtype 5, the shared Pipe Area quest-pickup lifecycle, and reward variant 6 or 7 selected from the Anemone
+ * index parity. */
 u8 *f_SpawnAnemoneCaptureQuestPickup(u8 *a) {
     u8 t;
     u8 *p = f_AllocateActor(a, 0, 5, 3);
@@ -4432,6 +4450,8 @@ void func_80112EDC(void) {
     f_TestAndQueueActorForRender();
 }
 
+/* Completes event 0x65, grants item 0x3E, despawns the held reward, and advances the indexed anemone progress
+ * field.\n\nEvent ownership atlas: completes 0x65 Sea Anemone's Burning Dregs. */
 void f_GrantAnemoneQuestReward(void *arg0) {
     if (f_UpdateEvent(0x65) >= 0) {
         f_AddItemWithMessage(0x3E, 1);
@@ -4705,6 +4725,9 @@ void func_80113554(u8 *a, u8 *b) {
 extern u8 D_80135B24[][2];
 extern s16 *D_80135B0C[];
 extern s16 g_FreeModelPartCount;
+/* Builds and updates the multipart scenery assemblies selected by A01 interior placement records. Reward mode
+ * 4 commits event 0x56, The Laughing Door; the other modes select related interior model assemblies.\n\nEvent
+ * ownership atlas: completes 0x56 The Laughing Door. */
 void f_UpdatePipeAreaInteriorSceneryAssemblyActor(u8 *a) {
     s32 i;
     s16 *r;
@@ -4996,6 +5019,8 @@ void func_80113EB8(u8 *a) {
 
 #define H(p, o) (*(s16 *)((u8 *)(p) + (o)))
 extern u8 D_800E806E;
+/* Runs one Coal Mining Town entrance opening effect: waits for the scripted handoff, emits duplicate
+ * debris/sound bursts, then moves and retires the opened entrance piece. */
 s32 f_UpdateCoalMiningTownEntranceOpeningEffect(u8 *a) {
     u8 *p;
 
@@ -5044,6 +5069,8 @@ s32 f_UpdateCoalMiningTownEntranceOpeningEffect(u8 *a) {
 
 #define H(p, o) (*(s16 *)((u8 *)(p) + (o)))
 extern u8 D_800BF9FD;
+/* Watches the two Pull and Open entrance-unblocked bits, frames each entrance with the camera, runs its
+ * opening effect, and records completion in bits 2 or 3. */
 void f_UpdateCoalMiningTownEntranceOpeningSequence(u8 *a) {
     s32 s;
     s32 v;
@@ -5098,6 +5125,8 @@ void f_UpdateCoalMiningTownEntranceOpeningSequence(u8 *a) {
 }
 
 extern PartInit5 D_80135B6C[];
+/* Initializes the five-part trolley model, selecting the alternate model set when the light-alloy and Quick
+ * the Trolley events are both inactive. */
 void f_InitializePipeAreaTrolleyActor(PartsOwner *a) {
     s32 i;
     s16 k;
@@ -5160,6 +5189,8 @@ static inline s32 lift_ready(u8 *a, s32 b) {
     }
     return 0;
 }
+/* Runs the upward trolley camera/motion sequence and starts Turbo Trolley presentation when Tomba reaches the
+ * trigger height. */
 void f_UpdateTurboTrolleyLiftSequence(u8 *a) {
     s16 h;
     s32 i, k;
@@ -5216,6 +5247,8 @@ void f_UpdateTurboTrolleyLiftSequence(u8 *a) {
 #define GPART(a, i) (*(u8 **)((u8 *)(a) + (i) * 4 + 0xC0))
 extern u8 g_Camera_u8Array[];
 extern u8 g_CameraState_mode;
+/* Runs the descending trolley cutscene, including model-part wheel motion, camera tracking, vibration, and
+ * handoff to the later trolley state. */
 void f_UpdateQuickTrolleyDescentSequence(u8 *a) {
     s16 h;
     s32 i, k;
@@ -5388,6 +5421,8 @@ void func_80114A28(u8 *a) {
     }
 }
 
+/* Dispatches trolley presentation behavior from g_TrolleyCutsceneStuff and restores the normal trolley model
+ * set after the sequence. */
 void f_UpdatePipeAreaTrolleyCutscene(u8 *a) {
     u8 *t;
 
@@ -5781,6 +5816,8 @@ static inline void inl_80115FEC(u8 *a) {
     a[1] = 1;
     f_UpdateActorUnscaledModelTransforms(a);
 }
+/* Lifecycle dispatcher for multiple A01 scene props and attached effects, including trolley presentation,
+ * Kainen-door reward presentation, and tower-area scenery. */
 void f_UpdatePipeAreaScenePropActor(u8 *a)
 {
     switch (a[4]) {
@@ -7866,6 +7903,8 @@ extern u8 D_8013995C[];
 extern u8 D_8013603C[];
 extern u8 D_80136054[];
 extern u8 D_8013606C[];
+/* Runs Kainen's completion-count dialogue, excluding four special events from the displayed threshold
+ * calculation and selecting scripts for fewer than 100, 100-125, or all 126 counted events. */
 s32 f_UpdateKainenCompletionCountDialogue(u8 *a)
 {
     u8 *g;
@@ -7968,6 +8007,8 @@ static inline s32 inl_run2(u8 *a)
     }
     return 0;
 }
+/* Initializes and updates Kainen at his Pipe Area door, selecting dialogue from Look for the Last Evil Pig,
+ * door-unlock progress, interior state, and the completion-count branch. */
 void f_UpdateKainenActor(u8 *a)
 {
     s32 *t;
@@ -8137,6 +8178,8 @@ static inline void inl_8011ADA0(u8 *a) {
     }
     f_AdvanceActorAnimationAndStoreCompletion(a);
 }
+/* Updates the scene-6 interior NPC and its two-stage scripted interaction. The actor identity is not yet
+ * proven from code-only evidence. */
 void f_UpdatePipeAreaInteriorNpcActor(u8 *a) {
     u8 *g;
 
@@ -8389,6 +8432,9 @@ static inline void inl_8011C290(u8 *a) {
         }
     }
 }
+/* Runs the captured Capper presentation, commits its indexed persistent bit/count, and completes Remove All
+ * the Cappers when the eighth Capper is recorded.\n\nEvent ownership atlas: completes 0x0A Remove all the
+ * Cappers!. */
 void f_UpdateCapperCaptureSequence(u8 *a) {
     u8 *p;
 
@@ -8424,6 +8470,8 @@ void f_UpdateCapperCaptureSequence(u8 *a) {
     }
 }
 
+/* Commits a captured Capper and animates its short falling/retirement phase.\n\nEvent ownership atlas:
+ * completes 0x0A Remove all the Cappers!. */
 void f_UpdateCapturedCapperFall(u8 *a) {
     GameState *g;
     s16 t;
@@ -8547,6 +8595,8 @@ static inline void capper_size(u8 *a) {
     }
     H(a, 0x86) = H(a, 0x84);
 }
+/* Main Capper lifecycle and mode dispatcher. Initializes indexed Cappers, routes capture/fall behavior,
+ * creates a spawn anchor, and suppresses Cappers already recorded in persistent state. */
 void f_UpdateCapperActor(u8 *a)
 {
     GameState *g;
@@ -8692,6 +8742,8 @@ void f_UpdateCapperActor(u8 *a)
 }
 
 void f_UpdateCapperActor();
+/* Converts a Capper spawn anchor back into an active Capper and clears its persistent captured bit/count
+ * during the respawn handoff. */
 void f_RespawnCapturedCapper(u8 *a) {
     s32 k;
     u8 *e;
@@ -8730,6 +8782,8 @@ void f_RespawnCapturedCapper(u8 *a) {
 
 extern u8 D_800BF9F4;
 extern s32 g_SceneState_s32Array[];
+/* Invisible Capper spawn anchor. Detects a captured indexed Capper returning to range and recreates its
+ * persistent pickup representation once per area load. */
 void f_UpdateCapperSpawnAnchor(u8 *a)
 {
     u8 *n;
@@ -9002,6 +9056,8 @@ extern u8 D_80139FE0[];
 extern u8 D_800BF9EC;
 extern u16 g_GroundPitch_u16;
 extern u16 g_GroundHeight_u16;
+/* Initializes a five-part anemone actor from indexed progress, selecting dormant or completed animation/state
+ * and setting interaction bounds. */
 void f_InitializeAnemoneActor(u8 *a)
 {
     s32 *t = g_FileTable_s32Array;
@@ -9185,6 +9241,9 @@ void func_8011C998(u8 *a) {
 
 s16 f_PullCapturedActorTowardAnemonePart();
 void f_SpawnAnemoneBurningDregsEffect(u8 *a);
+/* Runs the multi-phase anemone interaction/capture sequence, including linked-item handling, animation, event
+ * 0x65 startup, and persistent indexed progress.\n\nEvent ownership atlas: starts 0x65 Sea Anemone's Burning
+ * Dregs. */
 void f_UpdateAnemoneCaptureSequence(u8 *a) {
     u8 *p = *(u8 **)(a + 0x10);
     s32 one;
@@ -9279,6 +9338,8 @@ void f_UpdateAnemoneCaptureSequence(u8 *a) {
 #define H(p, o) (*(s16 *)((u8 *)(p) + (o)))
 #define U(p, o) (*(u16 *)((u8 *)(p) + (o)))
 extern u8 D_8013616C[];
+/* Classifies the vertical angle from the Anemone to Tomba or its linked target into animation bands, starts
+ * the corresponding blended animation when the band changes, and returns whether a change occurred. */
 s32 f_UpdateAnemoneTargetRelativeAnimation(u8 *a, s32 f) {
     u8 *t;
     s16 dx, dz, dy;
@@ -9418,6 +9479,9 @@ ret0:
     return 0;
 }
 
+/* Moves the Anemone's linked actor toward a position derived from one Anemone model part and stored offsets.
+ * It updates linked-actor transforms and shrinks its scale until the target is within 0x32 units, then
+ * returns true. */
 s16 f_PullCapturedActorTowardAnemonePart(u8 *a)
 {
     u8 *c = P(a, 0xCC);
@@ -9650,6 +9714,8 @@ typedef struct {
     u8 pad[0x60];
     s16 v[8];
 } ArrActor60;
+/* Starts an immediate or blended Anemone skeletal animation, updates the selected tracking slot, and swaps
+ * the tracked mouth/model part when the animation-frame encoded part index changes. */
 void f_SetAnemoneAnimationAndTrackedPart(ArrActor60 *a, s32 k, s32 f, s32 i) {
     s16 n;
 
@@ -9688,6 +9754,9 @@ s16 func_8011DF24(ActorDF *a, s32 i) {
     return r;
 }
 
+/* Spawns transient effect 0x201 at the Anemone, links the effect and Anemone bidirectionally, clears the
+ * effect phase, and offsets it along the local X axis. The effect is present for already-completed captures
+ * and after event 0x65 starts. */
 void f_SpawnAnemoneBurningDregsEffect(u8 *a) {
     u8 *p = f_SpawnTransientEffectAtFixedPosition(0x201, a + 0x2C, 0);
 
@@ -9699,6 +9768,8 @@ void f_SpawnAnemoneBurningDregsEffect(u8 *a) {
     }
 }
 
+/* Retires the anemone's linked actor, emits the completion effect, advances indexed anemone progress, and
+ * retires the actor. */
 void f_CompleteAnemoneCapture(u8 *a) {
     u8 *p = M2C_FIELD(a, u8 **, 0x10);
 
@@ -9832,6 +9903,8 @@ extern u8 D_800A3E58[];
 extern u8 D_801363D4[];
 void func_8011E9E8(u8 *a);
 void func_8011EA60(u8 *a);
+/* Lifecycle wrapper for the trolley NPC. Selects scripts and behavior from ticket, light-alloy, Quick the
+ * Trolley, Turbo Trolley, and cutscene progress. */
 void f_UpdatePipeAreaTrolleyNpcActor(u8 *a)
 {
     u8 *g;
@@ -9964,6 +10037,8 @@ void func_8011E6D0(u8 *a)
 extern s32 D_80136584[];
 extern s32 D_80136598[];
 extern u8 D_801365AC[];
+/* Updates the trolley NPC's progression-sensitive dialogue and moves between scripted trolley phases when
+ * each script finishes. */
 void func_8011E804(u8 *a)
 {
     u8 *g;
@@ -10121,6 +10196,8 @@ extern s8 g_TombaZ_s8Array[];
 extern s8 g_TombaZone_s8Array[];
 extern M2C_UNK D_80136808;
 extern M2C_UNK D_8013687C;
+/* Handles Gran's Pull and Open interaction and first bridge-cutscene dialogue before returning to the ambient
+ * interaction state. */
 void f_UpdateGranPullAndOpenDialogue(void *arg0) {
     u8 temp_v1;
 
@@ -10172,6 +10249,8 @@ extern u8 D_8013694C[];
 extern u8 D_80136974[];
 extern u8 D_801369BC[];
 extern u8 D_80136A1C[];
+/* Runs Gran's end-of-Pipe-Area interaction around the Remove All the Cappers event and records the completed
+ * cutscene branch. */
 void f_UpdateGranRemoveCappersDialogue(u8 *a) {
     u8 *p;
     u8 k;
@@ -10239,6 +10318,7 @@ void f_UpdateGranRemoveCappersDialogue(u8 *a) {
 extern u8 D_8013690C[];
 extern u8 D_80136A54[];
 extern u8 D_80136A7C[];
+/* Runs Gran's alternate post-Pipe-Area dialogue branch and records completion of the end-of-area cutscene. */
 void f_UpdateGranPostPipeAreaDialogue(u8 *a) {
     u8 *p;
 
@@ -10468,6 +10548,8 @@ extern u8 D_801357A4[];
 extern u8 D_800A3CD0[];
 u8 *f_SpawnAreaLinkedItemPickupActor();
 u8 *func_8012C2B4(void);
+/* Main Gran lifecycle wrapper for the Pull and Open, Remove All the Cappers, and later Pipe Area conversation
+ * variants. */
 void f_UpdatePipeAreaGranActor(u8 *a)
 {
     u8 *g;
@@ -10659,6 +10741,8 @@ s32 func_8011FC88(u8 *a) {
 extern u8 D_80137124[];
 extern u8 D_80137134[];
 extern u8 *f_SpawnAreaLinkedItemPickupActor();
+/* Handles interaction with the thirsty miner. Accepts used-item IDs 0x62-0x65, selects the response branch,
+ * spawns the linked held/drink actor, and starts the corresponding script. */
 void f_HandleThirstyMinerInteraction(u8 *a)
 {
     s8 hit;
@@ -10803,6 +10887,8 @@ s32 func_8011FEF8(u8 *a) {
     return 0;
 }
 
+/* Emits periodic transient effects around the item linked to the thirsty miner, using the linked actor
+ * rotation and response mode to distribute particles. */
 void f_UpdateThirstyMinerLinkedItemEffects(u8 *a) {
     u8 *p = FP(a, 0x14);
     u8 *e;
@@ -10826,6 +10912,8 @@ void f_UpdateThirstyMinerLinkedItemEffects(u8 *a) {
 void f_InitializeThirstyMinerActor(u8 *a);
 void f_AdvanceThirstyMinerResponseScript(u8 *a);
 void f_ReturnThirstyMinerToIdleScript(u8 *a);
+/* Main thirsty-miner lifecycle wrapper. Dispatches item acceptance, response-script transitions, linked-item
+ * effects, animation, rendering, and cleanup. */
 void f_UpdateThirstyMinerActor(u8 *a) {
     switch (a[4]) {
     case 0:
@@ -10861,6 +10949,8 @@ void f_UpdateThirstyMinerActor(u8 *a) {
 
 extern u8 D_8013581C[];
 extern u8 g_EventImThirsty_u8;
+/* Initializes the thirsty miner model, interaction bounds, script state, and idle animation according to the
+ * I'm Thirsty event state. */
 void f_InitializeThirstyMinerActor(u8 *a) {
     u8 *g = g_FileTable_u8Array;
 
@@ -10892,6 +10982,8 @@ void f_InitializeThirstyMinerActor(u8 *a) {
 }
 
 extern void *D_80137114[];
+/* After the first interaction script finishes, loads the response selected by the accepted-item mode and
+ * advances the miner to the final response phase. */
 void f_AdvanceThirstyMinerResponseScript(u8 *a)
 {
     if (a[0x71] == 0xFF) {
@@ -10902,6 +10994,8 @@ void f_AdvanceThirstyMinerResponseScript(u8 *a)
 }
 
 extern u8 D_800A3E28[];
+/* Returns the thirsty miner from a completed response to the appropriate idle script and normal interaction
+ * phase. */
 void f_ReturnThirstyMinerToIdleScript(u8 *a) {
     if (a[0x71] == 0xFF) {
         switch (a[0x5E]) {
@@ -12490,6 +12584,8 @@ static inline void inl_80123B40(void *arg0) {
     M2C_FIELD(temp_v1_2, s16 *, 0x2E) = (s16) (M2C_FIELD(arg0, u16 *, 0x32) - 0x40);
     M2C_FIELD(temp_v1_2, u16 *, 0x30) = (u16) M2C_FIELD(arg0, u16 *, 0x36);
 }
+/* Updates several persistent Pipe Area scenery/effect rewards. Completion commits PipeAreaStuff bits 6 or 7,
+ * or PipeAreaStuff2 bit 0, according to the placement mode. */
 void f_UpdatePipeAreaPersistentSceneryRewardActor(u8 *a)
 {
     u8 *p;
@@ -12771,6 +12867,9 @@ s32 func_80123F28(u8 *a) {
 
 extern u8 g_TransitionDirection_u8;
 extern u8 D_800BF9FC;
+/* While PipeAreaStuff bit 0 is clear, detects Tomba at the entrance, queues resource message 0x34 from bank
+ * A, plays the rejection sound, and updates the contact indicator. Once the bit is set it switches the actor
+ * into the obstruction-break behavior. */
 void f_UpdatePipeAreaObstructedEntrancePrompt(u8 *a)
 {
     u8 *t = g_Tomba;
@@ -12813,6 +12912,9 @@ void f_UpdatePipeAreaObstructedEntrancePrompt(u8 *a)
     f_UpdateEntranceContactIndicator(a, 0x48);
 }
 
+/* Updates the scratch camera/plane selector during the Pipe Area entrance obstruction break sequence. Its
+ * three phases switch between the two saved selectors as Tomba crosses X 0x1C4D and according to facing
+ * direction. */
 void f_UpdatePipeAreaEntranceBreakCameraPlane(u8 *a) {
     u8 *g = g_Tomba;
 
@@ -12847,6 +12949,9 @@ void f_UpdatePipeAreaEntranceBreakCameraPlane(u8 *a) {
 
 typedef struct { s16 x, y; } Ofs4250;
 extern Ofs4250 D_801375A4[];
+/* Runs the five-phase destruction sequence after PipeAreaStuff bit 0 is set: emits eight effects around the
+ * obstruction, delays, launches and rotates the model with sound/effect 0x207, removes the model, ends
+ * scripted audio, and switches the entrance to ordinary transition behavior. */
 void f_RunPipeAreaEntranceObstructionBreakSequence(u8 *a) {
     s16 v[6];
     u8 *p;
@@ -12909,6 +13014,9 @@ void f_RunPipeAreaEntranceObstructionBreakSequence(u8 *a) {
     }
 }
 
+/* Dispatches the Pipe Area breakable entrance between its obstructed prompt, destruction sequence, and normal
+ * interior-door transition. In the normal state it starts letterbox mode on contact, derives transition
+ * direction from the mirrored-side flag, and resets after Tomba leaves. */
 void f_UpdatePipeAreaBreakableEntrance(u8 *a)
 {
     u8 *t;
@@ -12955,6 +13063,9 @@ void f_UpdatePipeAreaBreakableEntrance(u8 *a)
 extern u8 D_800E807E_u8;
 extern u8 *f_AllocateActor();
 void func_8012B324();
+/* Lowers the Pull and Open entrance obstruction while moving the camera, completes event 0x0B, spawns the
+ * associated child effect actor, waits 16 ticks, restores camera/audio state, and advances the entrance to
+ * its completed behavior. */
 void f_RunPullAndOpenEntranceCompletionSequence(u8 *a)
 {
     u8 *g;
@@ -13019,6 +13130,9 @@ static inline s32 step_47c8(u8 *a)
     }
     return 0;
 }
+/* Handles The Laughing Door entrance. Contact starts event 0x56 and selects status-dependent
+ * message/animation phases; a successful branch queues resource message 0x4F and runs the ordinary interior
+ * transition, while the refusal branch queues message 0x51 and waits for the interaction to clear. */
 void f_UpdateLaughingDoorEntrance(u8 *a)
 {
     u8 *e = g_Tomba;
@@ -13136,6 +13250,8 @@ static inline s32 inl_wait(u8 *a, u8 *g) {
     }
     return 0;
 }
+/* Opens/closes and eventually enters the Mythical Tower doorway according to event progress, including
+ * letterbox, sound, and warp setup. */
 void f_UpdateMythicalTowerEntranceTransition(u8 *a) {
     u8 *g = g_Tomba;
 
@@ -13169,6 +13285,9 @@ void f_UpdateMythicalTowerEntranceTransition(u8 *a) {
     }
 }
 
+/* Runs the opened Mythical Tower doorway transition. It closes and mirrors the door when arriving from
+ * current-area byte 0x06, waits for usable contact, slides the door leaf to its endpoint with sound, then
+ * requests warp destination 0x1000. */
 void f_UpdateOpenedMythicalTowerEntranceTransition(u8 *a)
 {
     u8 *g = g_Tomba;
@@ -13237,6 +13356,9 @@ void f_UpdateOpenedMythicalTowerEntranceTransition(u8 *a)
     }
 }
 
+/* Runs one of the four persistent doors after its g_UnlockedDoors bit is set. On arrival it delays, closes,
+ * waits for Tomba to leave, then on renewed contact opens and requests the destination stored at actor offset
+ * 0x7A. Modes 7-10 initialize destinations 0x0508, 0x060E, 0x0702, and 0x0814. */
 void f_UpdateUnlockedPersistentDoorTransition(u8 *a) {
     u8 one;
     switch (a[5]) {
@@ -13288,6 +13410,9 @@ void f_UpdateUnlockedPersistentDoorTransition(u8 *a) {
     }
 }
 
+/* Handles contact with persistent door modes 7-10 while their corresponding g_UnlockedDoors bit is clear. It
+ * freezes/reset Tomba control, queues resource message 0x2B from bank A, plays the rejection sound, and
+ * restores the contact state after Tomba leaves. */
 void f_UpdateLockedPersistentDoorPrompt(u8 *a)
 {
     u8 *g = g_Tomba;
@@ -13329,6 +13454,9 @@ void f_UpdateLockedPersistentDoorPrompt(u8 *a)
     }
 }
 
+/* Runs paired-area door modes 0x0B-0x0D. It identifies the arrival side using the expected current-area byte
+ * at offset 0x7C, waits for Tomba to leave and re-enter the contact region, then requests warp mode 3 to the
+ * offset-0x7A destination OR 0x0100. The initialized pairs are 0x16 to 0x17, 0x17 to 0x16, and 0x18 to 0x19. */
 void f_UpdatePairedAreaDoorTransition(u8 *a)
 {
     u8 *g;
@@ -13367,6 +13495,9 @@ void f_UpdatePairedAreaDoorTransition(u8 *a)
     }
 }
 
+/* Runs paired-area door mode 0x0E, initialized as current-area byte 0x19 to raw destination 0x18. After the
+ * previous warp state clears, it requires weapon-disabled usable contact and no active warp before requesting
+ * warp mode 3 to destination 0x0118. */
 void f_UpdateContactGatedPairedAreaDoorTransition(u8 *a)
 {
     u8 *g;
@@ -13409,6 +13540,9 @@ void f_UpdateContactGatedPairedAreaDoorTransition(u8 *a)
 }
 
 extern u8 D_800BFA3E;
+/* Runs Kainen's door unlock effect once: spawns three impact effects at fixed coordinates, plays sound 0x2D,
+ * swaps the door model to 0x48, waits 30 ticks, writes KainenDoorUnlockingStuff = 3, and returns nonzero on
+ * completion. */
 s32 f_RunKainenDoorUnlockEffect(u8 *a)
 {
     s16 pos[6];
@@ -13455,6 +13589,8 @@ static inline void f125548_start(u8 *p) {
     p[5]++;
     f_ApplyInteriorEntranceDoorMirroredYaw(p);
 }
+/* Runs Kainen's door after unlocking. Arriving with current-area byte 0x20 closes the mirrored door and
+ * rewrites that byte to 0x1F; usable contact then opens the door and requests warp destination 0x0900. */
 void f_UpdateUnlockedKainenDoorTransition(u8 *a) {
     u8 *t = g_Tomba;
     u8 *g;
@@ -13499,6 +13635,9 @@ void f_UpdateUnlockedKainenDoorTransition(u8 *a) {
     }
 }
 
+/* Dispatches Kainen's door among locked prompt, unlock effect, and unlocked transition states. Before
+ * progress 2 it queues resource message 0x34 from bank A; at progress 2 it runs the unlock effect; after
+ * progress 3 it uses the 0x0900 transition path. Contact indicator 0x85 is updated in every state. */
 void f_UpdateKainenDoorEntrance(u8 *a)
 {
     u8 *t;
@@ -13548,6 +13687,12 @@ extern DoorPt D_801374E4[];
 extern u8 D_800BF9DB;
 extern u8 g_Tomba_statusFlags;
 void func_8012B324();
+/* Shared A01 entrance/door lifecycle dispatcher for interiors, Coal Mining Town, Mythical Tower, locked
+ * doors, and Kainen's door.\n\nMode map: 0 ordinary interior; 1 breakable Pipe Area entrance; 2 interior
+ * transition with contact 0x52; 3 Pull and Open entrance; 4 Laughing Door; 5 status-gated interior; 6
+ * Mythical Tower; 7-10 persistent doors gated by g_UnlockedDoors bits 0x02/0x04/0x08/0x10; 0x0B-0x0D
+ * paired-area doors; 0x0E contact-gated paired-area door; 0x0F Kainen's door. Actor offsets 0x7A and 0x7C
+ * hold raw destination and expected current-area values. */
 void f_UpdatePipeAreaEntranceAndDoorActor(u8 *a)
 {
     u8 v;
@@ -13929,6 +14074,8 @@ void func_80126354(s32 arg0) {
     f_UpdateEntranceContactIndicator(arg0, 0x52);
 }
 
+/* Keeps the Coal Mining Town entrance contact prompt active until both opening sequences have completed, then
+ * switches the actor to its opened state. */
 void f_UpdateCoalMiningTownEntranceContactState(u8 *a) {
     if (((D_800BF9FD >> 2) & 3) == 3) {
         a[0x5E] = 1;
@@ -13947,6 +14094,8 @@ void func_801263D4(void *arg0) {
     }
 }
 
+/* Routes the Coal Mining Town entrance among contact, opened-transition, and interior handoff states after
+ * both opening-complete bits are set. */
 void f_UpdateCoalMiningTownEntranceInteractionState(u8 *a) {
     switch (a[0x5E]) {
     case 0:
@@ -13978,6 +14127,8 @@ void func_801264B4(s32 arg0) {
     f_UpdateEntranceContactIndicator(arg0, 0x67);
 }
 
+/* Updates the Mythical Tower entrance's event-driven visual state and forwards active opening/closing
+ * behavior to the doorway transition helpers. */
 void f_UpdateMythicalTowerEntranceEffect(u8 *a) {
     switch (a[0x5E]) {
     case 0:
@@ -14535,6 +14686,8 @@ static inline s32 BridgeShake(u8 *a)
     }
     return 0;
 }
+/* Animates the Pipe Area bridge between lowered and raised states, including model displacement, impact
+ * shake, vibration flagging, and movement sounds. */
 void f_UpdatePipeAreaBridgeMotion(u8 *a)
 {
     u8 *q;
@@ -14601,6 +14754,8 @@ void f_UpdatePipeAreaBridgeMotion(u8 *a)
 }
 
 extern u8 D_80137660[];
+/* Runs the one-time bridge reveal camera: interpolate to the bridge, wait for bridge motion to stop, pause,
+ * restore the prior camera, and finish scripted audio. */
 s32 f_UpdatePipeAreaBridgeRevealCamera(u8 *a) {
     u8 *g = g_CameraState_u8Array;
     s32 pad[4];
@@ -14643,6 +14798,8 @@ s32 f_UpdatePipeAreaBridgeRevealCamera(u8 *a) {
     return 0;
 }
 
+/* Main Pipe Area bridge lifecycle. Initializes its exterior/interior presentation, drives motion from
+ * PipeAreaStuff2 bit 2, and runs the first-time reveal cutscene. */
 void f_UpdatePipeAreaBridgeActor(u8 *a)
 {
     u8 *g;
@@ -14770,6 +14927,9 @@ static inline void mud_sync(u8 *a) {
     H(a, 0x36) = H(a, 0x94);
     f_UpdateActorUnscaledModelTransforms(a);
 }
+/* Keeps persistent pickups attached to moving Pipe Area carriers, recreates indexed rewards when eligible,
+ * records mudball surprise bits, and starts event 0x4C, What's Inside the Mud?.\n\nEvent ownership atlas:
+ * starts 0x4C What's Inside the Mud?. */
 void f_UpdatePipeAreaMudballSurpriseCarrierActor(u8 *a)
 {
     GameState *g;
@@ -15010,6 +15170,8 @@ typedef struct {
 } SVec3T;
 extern SVec3T g_ScratchVectorA_SVec3T;
 void f_UpdatePipeAreaPersistentSceneryRewardActor();
+/* Copies a linked carrier transform into an attached pickup/effect and, for the reviewed subtype, creates the
+ * persistent scenery reward actor when its PipeAreaStuff2 bit is clear. */
 void f_UpdateMudballAttachedPickupActor(u8 *a) {
     u8 *p = M2C_FIELD(a, u8 **, 0x10);
     u8 *e;
@@ -15030,6 +15192,8 @@ void f_UpdateMudballAttachedPickupActor(u8 *a) {
     }
 }
 
+/* Spawns an indexed persistent pickup from a carrier when it is above the height threshold and its
+ * PipeAreaStuff bit is clear, then records that bit. */
 s32 f_SpawnPipeAreaPersistentPickupFromCarrier(void *arg0, s32 arg1) {
     s32 var_a0;
 
@@ -15575,6 +15739,8 @@ void func_80129394(u8 *a) {
 }
 
 extern u16 D_8013796C[][2];
+/* Updates one linked Pull and Open gate segment's model displacement, direction, vibration contribution, and
+ * completion handoff. */
 void f_UpdatePullAndOpenGateSegmentTransform(u8 *a)
 {
     u8 *g = g_Tomba;
@@ -15667,6 +15833,8 @@ void f_UpdatePullAndOpenGateSegmentTransform(u8 *a)
 }
 
 #define C0 (*(u8 **)(a + 0xC0))
+/* Runs one Pull and Open gate segment state machine, starts event 0x0B, accelerates and brakes the segment,
+ * and records entrance-unblocked bit 0 or 1.\n\nEvent ownership atlas: starts 0x0B Pull and Open!. */
 void f_UpdatePullAndOpenGateSegment(u8 *a) {
     s32 n;
 
@@ -15771,6 +15939,8 @@ void f_UpdatePullAndOpenGateSegment(u8 *a) {
     }
 }
 
+/* Synchronizes the four linked Pull and Open gate segments, propagates direction and activity state, records
+ * first-use PipeAreaStuff2 bits, and forwards each segment update. */
 void f_SynchronizePullAndOpenGateAssembly(u8 *a)
 {
     u8 m = a[0x47];
@@ -15937,6 +16107,8 @@ extern PipeEnt D_801379B4[];
 extern PipeEnt D_801379E0[];
 extern s16 D_80137A0C[];
 extern u16 D_1F8000E2;
+/* Large shared lifecycle for interactive Pipe Area scenery, including linked gate assemblies, grabbed-side
+ * state, render gating, area-specific placement transforms, and late-area warps. */
 void f_UpdatePipeAreaInteractiveSceneryActor(u8 *a) {
     u8 *t = g_Tomba;
     s32 k;
@@ -16304,6 +16476,8 @@ void func_8012AC84(u8 *a) {
 #define FU(p, o) (*(u16 *)((u8 *)(p) + (o)))
 typedef struct { s32 x, y, z; } V3W;
 typedef union { V3W w; s16 h[6]; } V3U;
+/* Runs a late GranProgress2 destruction sequence for model 0x15, emitting staged debris and transient effects
+ * while advancing progress from 0x1B onward. */
 void f_UpdateGranLateSequenceDestructionActor(u8 *a) {
     V3U v;
     s32 r, r1, r2, k, k1;
@@ -16819,6 +16993,8 @@ static inline void func_8012C410_inl(u8 *a) {
         break;
     }
 }
+/* Shared lifecycle for five Pipe Area quest-scenery modes. The reviewed branches commit PipeAreaStuff
+ * progress and advance GranProgress2 to 0x19 with effects and scripted control. */
 void f_UpdatePipeAreaQuestSceneryActor(u8 *a)
 {
     u8 *e;
@@ -19872,6 +20048,8 @@ typedef struct {
 #define gte_SetRotMatrix(r0) __asm__ volatile("lw	$12, 0( %0 );" "lw	$13, 4( %0 );" "ctc2	$12, $0;" "ctc2	$13, $1;" "lw	$12, 8( %0 );" "lw	$13, 12( %0 );" "lw	$14, 16( %0 );" "ctc2	$12, $2;" "ctc2	$13, $3;" "ctc2	$14, $4" : : "r"(r0) : "$12", "$13", "$14")
 #define gte_SetTransMatrix(r0) __asm__ volatile("lw	$12, 20( %0 );" "lw	$13, 24( %0 );" "ctc2	$12, $5;" "lw	$14, 28( %0 );" "ctc2	$13, $6;" "ctc2	$14, $7" : : "r"(r0) : "$12", "$13", "$14")
 extern u8 g_ViewMatrix[];
+/* Renders A01 environment batches with separate exterior purified/unpurified and interior paths, including
+ * the Mythical Tower-dependent exterior effect flag. */
 void f_RenderPipeAreaEnvironment(RpPartList *a)
 {
     s32 x;

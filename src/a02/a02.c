@@ -84,6 +84,9 @@ u8 *func_8010A6E8(void)
     return a;
 }
 
+/* Moves actor X/Z by its yaw and field +0x44 speed. Returns zero when collision probing is disabled;
+ * otherwise returns the forward scene-collision probe result. Called by the bounded-wander state machine and
+ * another A02 actor. */
 s32 f_AdvanceA02ActorForwardAndProbeCollision(u8 *a, s32 b) {
     s32 s = (rcos(M2C_FIELD(a, s16 *, 0x56)) * M2C_FIELD(a, s16 *, 0x44)) >> 4;
     s32 c = rsin(M2C_FIELD(a, s16 *, 0x56)) * M2C_FIELD(a, s16 *, 0x44);
@@ -97,6 +100,8 @@ s32 f_AdvanceA02ActorForwardAndProbeCollision(u8 *a, s32 b) {
 }
 
 extern s16 g_ScratchVectorA_s16Array[];
+/* Builds an X/Z probe offset from yaw and field +0x80, supplies the vertical extent from +0x84/+0x86, and
+ * tests the current A02 scene geometry. Returns whether the geometry query reports contact. */
 s32 f_ProbeA02ActorForwardSceneCollision(u8 *a) {
     s16 z = (-rsin(M2C_FIELD(a, s16 *, 0x56)) * M2C_FIELD(a, s16 *, 0x80)) >> 12;
     s16 *v;
@@ -111,6 +116,9 @@ s32 f_ProbeA02ActorForwardSceneCollision(u8 *a) {
 typedef struct { s16 x, y, z, pad; } AreaSVec;
 extern AreaSVec g_ScratchVectorA;
 extern s32 D_8012C580[];
+/* Tests the actor's position against the current interior/exterior floor geometry using the +0x2C coordinate
+ * vector and the +0x84/+0x86 vertical extent. Caches a positive contact at +0x29; callers include Gran,
+ * Charles, Tabby residents, and other A02 actors. */
 s32 f_TestActorGroundContactAtCurrentPosition(u8 *a) {
     s16 y;
 
@@ -3859,6 +3867,8 @@ void func_801122A4(void) {
     inl_80112654(g);
 }
 
+/* Starts warp destination 0x0102 after the actor crosses the reviewed Coal-Mining Town boundary, provided no
+ * warp, letterbox, or actor-local transition is already active. */
 void f_TryStartCoalMiningTownExitWarp(u8 *a) {
     s8 *g;
 
@@ -3874,6 +3884,8 @@ void f_TryStartCoalMiningTownExitWarp(u8 *a) {
     }
 }
 
+/* Unconditionally starts warp destination 0x0102 when the actor crosses the same Coal-Mining Town position
+ * boundary. */
 void f_StartCoalMiningTownExitWarpAtBoundary(u8 *a) {
     if (M2C_FIELD(a, s16 *, 0x2E) > 0x2710 && M2C_FIELD(a, s16 *, 0x36) < 0xAF0) {
         g_GameplayPhase = 1;
@@ -4106,6 +4118,8 @@ s32 func_80112D08(u8 *a) {
 }
 
 extern u8 *g_CoalMiningTownPlacementTablesByScene[];
+/* Walks a sentinel-terminated 16-byte A02 placement table, evaluates Coal-Mining Town progression conditions,
+ * allocates matching actors, and copies position, mode, and lifecycle callback fields. */
 void f_SpawnCoalMiningTownSceneActorsFromPlacementTable(u8 *a, s32 mode)
 {
     u8 *e;
@@ -4262,6 +4276,8 @@ typedef struct {
 } ClutCycle;
 extern ClutCycle D_80129074[];
 extern s8 D_801390CC[];
+/* Updates the nine-entry Coal-Mining Town ambient/VRAM animation set, including purified-area and Remove All
+ * Cappers presentation gates. */
 void f_UpdateCoalMiningTownAmbientAnimation(s32 arg0)
 {
     ClutRect r;
@@ -4472,6 +4488,8 @@ void func_80113628(void) {
     g_UiPrimitiveCursor_u8Ptr += 0xC;
 }
 
+/* Spawns the active Coal-Mining Town placement table and persistent pickups, manages exterior/interior scene
+ * handoff, prunes old children, and respawns the selected scene table. */
 void f_UpdateCoalMiningTownSceneController(void *arg0) {
     u8 temp_v1;
 
@@ -4498,6 +4516,8 @@ void f_UpdateCoalMiningTownSceneController(void *arg0) {
     }
 }
 
+/* Moves one linked Coal-Mining Town interior door/scenery part through its open, wait, and close transition
+ * states. */
 void f_UpdateCoalMiningTownInteriorDoorPartTransition(u8 *a, u8 *p) {
     s32 done;
 
@@ -4805,6 +4825,8 @@ static inline void coal_door_part_inl(u8 *a)
         break;
     }
 }
+/* Builds and updates the multipart interior scenery assemblies selected by scene placement modes 0-0x10,
+ * forwarding door-part modes to the shared transition helper. */
 void f_UpdateCoalMiningTownInteriorSceneryAssemblyActor(u8 *a)
 {
     s32 i;
@@ -5129,6 +5151,8 @@ static inline void inl_80115090(void *arg0) {
     }
     f_TestAndQueueActorForRender(arg0);
 }
+/* Shared lifecycle for several Coal-Mining Town props. Proven branches include linked exterior/interior
+ * scenery and the trolley-rail-repair prop; some mode identities remain unresolved. */
 void f_UpdateCoalMiningTownScenePropActor(u8 *a)
 {
     switch (a[4]) {
@@ -5988,6 +6012,8 @@ void func_801167C4(u8 *a, s32 ang) {
     a[0x66] |= 1;
 }
 
+/* Loads X/Y/Z and yaw from the interior-indexed A02 transform table for one placement variant, adding the
+ * mirrored-side Y offset when the actor orientation flag is set. */
 void f_ApplyCoalMiningTownInteriorPlacementTransform(u8 *t, s32 i)
 {
     u8 *p;
@@ -6443,6 +6469,8 @@ s32 func_801175D0(u8 *a) {
     return r;
 }
 
+/* Maps Coal-Mining Town interior IDs 5-14 onto compact variant indices 0-8, returning zero for interior 5 and
+ * unsupported values. */
 s32 f_MapCoalMiningTownInteriorIdToVariant(s32 k) {
     s32 r = 0;
 
@@ -7037,6 +7065,9 @@ extern u8 D_800A3CC0[];
 extern s16 D_80129D4C[];
 extern s16 D_80129D54[];
 extern u8 D_80129D5C[];
+/* Runs the Bury It in the Sand pit lifecycle. Each accepted interaction advances SandPitProgress and its
+ * message/model entry; the third step completes event API ID 0x0C and retires the actor.\n\nEvent ownership
+ * atlas: completes 0x0C Bury it in the Sand!. */
 void f_UpdateBuryItInTheSandPitActor(u8 *a)
 {
     u8 *g;
@@ -7127,6 +7158,7 @@ void f_UpdateBuryItInTheSandPitActor(u8 *a)
     }
 }
 
+/* Possible DSSYS_3.OBJ/DsMix */
 s32 func_80118860(void) {
     func_801167A8();
     return 1;
@@ -7872,6 +7904,8 @@ s32 func_80119F78(u8 *a) {
     return 0;
 }
 
+/* Script-table predicate returning the accepted response code for class-2 items 0x81 or 0x82: Low-Purity
+ * Lightmite and Low-Purity Hardonium. */
 s32 f_ClassifyLowPurityOreInteractionItem(u8 *a) {
     if (a[3] == 2 && M2C_FIELD(a, s16 *, 0x62) == 0) {
         if ((u16)(M2C_FIELD(a, u16 *, 0x60) - 0x81) < 2) {
@@ -7883,6 +7917,7 @@ s32 f_ClassifyLowPurityOreInteractionItem(u8 *a) {
 }
 
 extern u8 D_800BF9EB;
+/* Script-table predicate returning the accepted response code for class-2 item 0x4A, Clay. */
 s32 f_ClassifyClayInteractionItem(u8 *a) {
     if (a[3] == 2 && M2C_FIELD(a, s16 *, 0x62) == 0) {
         if (M2C_FIELD(a, s16 *, 0x60) == 0x4A) {
@@ -7893,6 +7928,7 @@ s32 f_ClassifyClayInteractionItem(u8 *a) {
     return 2;
 }
 
+/* Script-table predicate returning the accepted response code for class-2 item 0x93, Miner's Ring. */
 s32 f_ClassifyMinersRingInteractionItem(u8 *a) {
     if (a[3] == 2 && M2C_FIELD(a, s16 *, 0x62) == 0) {
         if (M2C_FIELD(a, s16 *, 0x60) == 0x93) {
@@ -7903,6 +7939,7 @@ s32 f_ClassifyMinersRingInteractionItem(u8 *a) {
     return 2;
 }
 
+/* Script-table predicate returning the accepted response code for class-3 item 0x7B, Big Steak. */
 s32 f_ClassifyBigSteakInteractionItem(u8 *a) {
     if (a[3] != 3) {
         return 2;
@@ -8022,6 +8059,8 @@ static inline void cam_inl(u8 *a) {
     v[2].hi = D_8012A158[2];
     f_ApproachFixedPosition3D(g_Camera, v, 0);
 }
+/* Runs the Clay Pot and Spatula prop motion, camera, vibration, effects, and progress transitions. Its final
+ * phase starts event API ID 0x49, Let's Make a Pot!.\n\nEvent ownership atlas: starts 0x49 Let's Make a Pot!. */
 void f_UpdateLetsMakeAPotSequence(u8 *a) {
     u8 *g;
     s16 x;
@@ -8155,6 +8194,8 @@ static inline void inl_8011AB34(u8 *a) {
         M2C_FIELD(a, s16 *, 0x4C) = 0x20;
     }
 }
+/* Initializes and updates the Coal-Mining Town clay-pot/spatula quest props, dispatching active modes into
+ * the Let's Make a Pot sequence and rendering the passive variants. */
 void f_UpdateClayPotAndSpatulaPropActor(u8 *a) {
     switch (a[4]) {
     case 0:
@@ -8690,6 +8731,9 @@ void func_8011B904(u8 *a)
 
 extern u8 D_800BFA02;
 extern s16 D_8012A208_s16Array[];
+/* Waits for the Tabby House cutscene gate and a timer, then animates the linked actor's Y position and
+ * rotation until it returns to its variant-specific baseline; randomizes the next wait and plays sound 0x0E.
+ * Only called by the linked actor's progress handler. */
 void f_UpdateGranLinkedActorBounceMotion(u8 *a) {
     s16 *t;
     s32 lim;
@@ -8725,6 +8769,9 @@ void f_UpdateGranLinkedActorBounceMotion(u8 *a) {
 }
 
 extern u8 D_800BF9FA;
+/* Selects motion by linked-actor variant and GranProgress2. At progress 2 or 4 it follows model parts of the
+ * linked Gran actor; variant 1 at progress 5 moves to a fixed position, then sets GranProgress2 to 6 and
+ * Washed Mud Clumps and Freeing Charles to 1. Other applicable stages invoke the bounce helper. */
 void f_UpdateGranLinkedActorByQuestProgress(u8 *a)
 {
     u8 *p;
@@ -8787,6 +8834,9 @@ void f_UpdateGranLinkedActorByQuestProgress(u8 *a)
 }
 
 extern u16 D_8012A208[];
+/* Initializes a single-part actor model, takes a variant-dependent position from the A02 table at 8012A208,
+ * updates it through the Gran-progress handler while the interior is active, and destroys it after
+ * retirement. */
 void f_UpdateGranLinkedActorLifecycle(u8 *a) {
     s32 one = 1;
     u16 *p;
@@ -8831,6 +8881,8 @@ void f_UpdateGranLinkedActorLifecycle(u8 *a) {
 }
 
 void f_UpdateGranLinkedActorLifecycle();
+/* Allocates a class 1/subclass 4 actor, sets callback 8011BE48, links it to Gran, and stores the requested
+ * variant. Gran mode 1 spawns variant 0 and mode 2 spawns variant 1. */
 u8 *f_SpawnGranLinkedActor(u8 *a, s32 b) {
     u8 *p = f_AllocateActorRecordByType(1, 4, 0);
 
@@ -8854,6 +8906,9 @@ void func_8011BFF4(void *arg0, void *arg1, s16 arg2, s32 arg3) {
     M2C_FIELD(arg0, s16 *, 0x32) = (s16) (arg3 + ((s32) (M2C_FIELD(M2C_FIELD(arg1, void **, 0xD0), s32 *, 0x30) + M2C_FIELD(M2C_FIELD(arg1, void **, 0xDC), s32 *, 0x30)) / 2));
 }
 
+/* Lifecycle for item 0x79, Big Piece of Meat, in interior 3. Collection starts event API ID 0x4F, Cooking
+ * with Tomba!, then grants the normal non-gem reward.\n\nEvent ownership atlas: starts 0x4F Cooking with
+ * Tomba!. */
 void f_UpdateBigPieceOfMeatPickup(u8 *a)
 {
     u8 *g;
@@ -8910,6 +8965,8 @@ void f_UpdateBigPieceOfMeatPickup(u8 *a)
 }
 
 #define S32(o) (*(s32 *)(a + (o)))
+/* Runs Charles's movement and script sequence after Washed Mud Clumps and Freeing Charles reaches stage 3,
+ * then advances GranProgress2 and retires the actor after its final script. */
 void f_UpdateFreedCharlesSequence(u8 *a) {
     s32 dx;
     s32 dz;
@@ -8979,6 +9036,8 @@ extern u8 D_80139240_u8Array[];
 extern u8 D_8012A214[];
 void f_InitializeStarvingCharlesState(u8 *a);
 void f_UpdateStarvingCharlesInteraction(void *arg0);
+/* Main Charles lifecycle shared by his freeing sequence and Starving Charles interaction modes, including
+ * model setup, scripts, rendering, and cleanup. */
 void f_UpdateCharlesActor(u8 *a)
 {
     s32 v;
@@ -9049,6 +9108,8 @@ extern u8 D_800A3E58[];
 extern u8 D_800BFAFD;
 extern s16 g_Tomba_yaw;
 extern u8 *D_8012A570;
+/* Runs phase 2 of the Starving Charles interaction, selecting the missing or owned Baked Banana response,
+ * facing Tomba toward Charles during the accepted branch, and retiring Charles after that script completes. */
 void f_RunStarvingCharlesBakedBananaResponse(u8 *a) {
     if (a[0x71] == 0xFF) {
         switch (a[0x5E]) {
@@ -9134,6 +9195,8 @@ s32 func_8011C9A0(u8 *a) {
 }
 
 extern u8 D_8012A3C0[];
+/* Initializes Charles's feeding interaction and selects its starting behavior from Starving Charles and Baked
+ * Banana ownership state. */
 void f_InitializeStarvingCharlesState(u8 *a) {
     GameState *g;
 
@@ -9153,6 +9216,8 @@ void f_InitializeStarvingCharlesState(u8 *a) {
     }
 }
 
+/* Dispatches the four-phase Starving Charles item-use and response sequence while advancing Charles's script
+ * and skeletal animation. */
 void f_UpdateStarvingCharlesInteraction(void *arg0) {
     u8 temp_v1;
 
@@ -9175,6 +9240,8 @@ void f_UpdateStarvingCharlesInteraction(void *arg0) {
     }
 }
 
+/* Starts Charles's item-use branch, spawns the last-used item as a linked pickup actor when requested, and
+ * begins scripted interaction audio. */
 void f_BeginStarvingCharlesItemUse(u8 *a) {
     s32 k = a[0x2B];
     u8 *g;
@@ -9204,6 +9271,8 @@ void f_BeginStarvingCharlesItemUse(u8 *a) {
 extern u8 D_8012A508[];
 extern u8 D_8012A538[];
 extern u8 *D_8012A568[];
+/* Selects Charles's next feeding-response script from Baked Banana ownership and the current interaction
+ * behavior, then advances the feeding phase. */
 void f_AdvanceStarvingCharlesDialogue(u8 *a) {
     s32 k;
 
@@ -9231,6 +9300,8 @@ void f_AdvanceStarvingCharlesDialogue(u8 *a) {
     }
 }
 
+/* When Charles's response script completes, silently grants item 0x85, Banana, and returns the actor to its
+ * idle interaction state. */
 void f_GrantBananaAfterFeedingCharles(void *arg0) {
     if (M2C_FIELD(arg0, u8 *, 0x71) == 0xFF) {
         f_AddItemWithoutMessage(0x85, 1);
@@ -9240,6 +9311,8 @@ void f_GrantBananaAfterFeedingCharles(void *arg0) {
 }
 
 extern u8 D_800A3D18_u8Array[];
+/* Runs the shared Tabby House resident conversation sequence, including script selection, facing restoration,
+ * camera/audio restoration, and the post-dialogue delay. */
 s32 f_RunTabbyHouseResidentConversation(u8 *a) {
     u8 *t;
 
@@ -9287,6 +9360,10 @@ s32 f_RunTabbyHouseResidentConversation(u8 *a) {
     return 0;
 }
 
+/* Shared four-phase NPC idle movement. It chooses a random delay/direction within the bounds referenced at
+ * actor +0x14, turns and changes animation, advances with forward and floor collision probes, then waits
+ * before choosing again. It pauses while letterbox or interaction flags are active; Tabby residents and
+ * several other A02 actors call it. */
 void f_UpdateA02BoundedNpcWander(u8 *a) {
     u8 *t = *(u8 **)(a + 0x14);
     s32 r;
@@ -9450,6 +9527,8 @@ void f_UpdateA02BoundedNpcWander(u8 *a) {
     }
 }
 
+/* Handles contact, scripted conversation, animation, and return-to-idle behavior for an interactive Tabby
+ * House resident. */
 void f_UpdateTabbyHouseResidentInteraction(u8 *a) {
     switch (a[5]) {
     case 0:
@@ -9493,6 +9572,8 @@ extern u8 D_80129158[];
 extern s32 D_8012AD0C[];
 extern u8 D_800BFA05;
 s32 f_SnapActorToFloorByVerticalSweep(u8 *a);
+/* Shared lifecycle for Tabby House residents assembled from 20-byte progression records, including model
+ * choice, scripts, interaction, rendering, and cutscene-driven retirement. */
 void func_8011D4E8(u8 *a)
 {
     s32 *t;
@@ -9607,6 +9688,8 @@ static inline s32 tabby_spawn_inl(u8 *owner, u8 *e)
     }
     return 1;
 }
+/* Spawns and retires up to 16 Tabby House resident actors from GranProgress1-indexed 20-byte tables, and
+ * rebuilds the residents after TabbyHouseCutscene2 transitions. */
 void f_UpdateTabbyHouseSceneController(u8 *a)
 {
     s16 i;
@@ -11059,6 +11142,8 @@ void func_8012067C(u8 *a) {
 #define ANIM_START(a, anim) ({ s32 _r; if (f_TestAndQueueActorForRender(a) && (a)[0x2B] == 3) { f_LoadActorScript(a, anim); (a)[0x70] = 2; _r = 1; } else { _r = 0; } _r; })
 extern u8 D_800A3D08;
 extern u8 D_8012B670;
+/* Runs Gran placement mode 0. It retires the actor while Let's Go to Tabby's House is unstarted and otherwise
+ * handles the ordinary contact dialogue and follow-up script. */
 void f_RunGranTabbyHouseDialogue(u8 *a) {
     switch (a[5]) {
     case 0:
@@ -11097,6 +11182,8 @@ extern u8 D_8012B7E0;
 extern u8 D_8012B8A8;
 extern u8 D_8012B918;
 s32 f_SnapActorToFloorByVerticalSweep(u8 *a);
+/* Runs the initial mode-1 Gran sequence at the end-of-pipe area: marks the local cutscene state, relocates
+ * Gran, completes Let's Go to Tabby's House through script, and selects the Bury It in the Sand continuation. */
 void f_RunGranEndOfPipeArrivalSequence(u8 *a) {
     switch (a[5]) {
     case 0:
@@ -11165,6 +11252,8 @@ static inline s32 func_80120A3C_start(u8 *a) {
     }
     return 0;
 }
+/* Runs Gran's mode-1 interaction after the arrival sequence, selecting its dialogue and continuation from
+ * Bury It in the Sand event state. */
 void f_RunGranBuryItInTheSandFollowup(u8 *a) {
     switch (a[5]) {
     case 0:
@@ -11212,6 +11301,8 @@ void f_RunGranBuryItInTheSandFollowup(u8 *a) {
 }
 
 extern u8 D_8012B9F8;
+/* Runs Gran placement mode 2 as a one-shot contact conversation and retires the actor after its second
+ * script. The exact story transition represented by this placement remains unconfirmed. */
 void f_RunGranMode2DepartureSequence(u8 *a) {
     switch (a[5]) {
     case 0:
@@ -11315,6 +11406,9 @@ static inline void func_80120F70_aim(u8 *a, u8 *e, s32 z, s32 x) {
     f_StepActorYawTowardAngle(o, (s16)ratan2(*(s16 *)(o + 0x36) - z, x - *(s16 *)(o + 0x2E)), 0x120);
     f_StepActorYawTowardAngle(e, (s16)ratan2(*(s16 *)(e + 0x36) - z, x - *(s16 *)(e + 0x2E)), 0x120);
 }
+/* Runs Gran placement mode 3 through a seven-stage scripted scene. It positions Tomba and linked actors,
+ * rotates the participants toward one another, consults TrolleyRailRepairCutscene, then retires Gran; the
+ * rail-repair label is supported by that state but still needs script-text confirmation. */
 void f_RunGranTrolleyRailRepairCutscene(u8 *a) {
     u8 *e = g_Tomba;
     u8 *q;
@@ -11391,6 +11485,8 @@ void f_RunGranTrolleyRailRepairCutscene(u8 *a) {
 }
 
 extern u8 D_8012BFA4;
+/* Runs Gran placement mode 4 and selects the response portrait/script variant from Bring the Big Sack and
+ * Capture Evil Flame Pig event state. */
 void f_RunGranLateProgressDialogue(u8 *a) {
     switch (a[5]) {
     case 0:
@@ -11428,6 +11524,8 @@ void f_RunGranLateProgressDialogue(u8 *a) {
 
 extern u8 D_80129258[];
 s32 f_SnapActorToFloorByVerticalSweep(u8 *a);
+/* Main Gran lifecycle in Coal-Mining Town. Placement modes and GranProgress2 select the normal, Deliver to
+ * Gran, and late-progression script/animation branches. */
 void f_UpdateGranActor(u8 *a)
 {
     switch (a[4]) {
@@ -11582,6 +11680,8 @@ extern s32 g_FileTableEntry26;
 extern u8 g_EventWheresMySon;
 extern u8 D_801292D0[];
 extern u8 D_801293C8[];
+/* Initializes the shared family/NPC actor and selects model, script, and behavior from Where's My Son and
+ * Getwell Plant Heals Wounds event state. */
 void f_InitializeWheresMySonAndGetwellPlantActor(u8 *a) {
     s32 r;
 
@@ -11636,6 +11736,8 @@ void f_InitializeWheresMySonAndGetwellPlantActor(u8 *a) {
 extern void *D_8012C248[];
 extern u8 D_800BF9DA;
 extern u8 D_8012BFC8[];
+/* Selects and starts the shared NPC dialogue branch, coordinating the Getwell Plant progress handoff and
+ * behavior-specific scripts. */
 void f_BeginWheresMySonOrGetwellPlantDialogue(u8 *a) {
     u8 *g;
 
@@ -11683,6 +11785,8 @@ void f_BeginWheresMySonOrGetwellPlantDialogue(u8 *a) {
 
 void f_LoadWheresMySonOrGetwellPlantResponseScript(u8 *a);
 void f_CompleteWheresMySonOrGetwellPlantResponse(u8 *a);
+/* Main lifecycle for the shared Coal-Mining Town actor used by Where's My Son and Getwell Plant Heals Wounds
+ * placement modes. */
 void f_UpdateWheresMySonAndGetwellPlantActor(u8 *a) {
     switch (a[4]) {
     case 0:
@@ -11715,6 +11819,8 @@ void f_UpdateWheresMySonAndGetwellPlantActor(u8 *a) {
     }
 }
 
+/* Loads the response script indexed by pickup behavior for the shared Where's My Son / Getwell Plant actor,
+ * then advances the interaction to its completion phase. */
 void f_LoadWheresMySonOrGetwellPlantResponseScript(u8 *a)
 {
     if (a[0x71] == 0xFF) {
@@ -11724,6 +11830,8 @@ void f_LoadWheresMySonOrGetwellPlantResponseScript(u8 *a)
     }
 }
 
+/* Completes the shared Where's My Son / Getwell Plant response state, advances or clears its behavior phase,
+ * resets GetwellPlantProgressUnknown for behavior 3, and returns the interaction to idle. */
 void f_CompleteWheresMySonOrGetwellPlantResponse(u8 *a) {
     if (a[0x71] == 0xFF) {
         switch (a[0x5E]) {
@@ -14271,6 +14379,9 @@ s32 func_80126968(u8 *a)
     return 0;
 }
 
+/* Starts 0x80 below the actor's Y coordinate and probes floor contact in +0x20 steps for at most 200
+ * attempts. On failure it restores the original Y; on success it returns 1 with the probed position retained.
+ * Used by Gran, Charles, Tabby residents, and others. */
 s32 f_SnapActorToFloorByVerticalSweep(u8 *a) {
     s16 y = M2C_FIELD(a, s16 *, 0x32);
     s32 i;
@@ -14288,6 +14399,8 @@ s32 f_SnapActorToFloorByVerticalSweep(u8 *a) {
     return 0;
 }
 
+/* Copies an actor's requested interior transition and scratch transition value into global state, optionally
+ * waiting 16 ticks before reporting completion. */
 s32 f_ApplyActorInteriorTransitionRequest(u8 *a) {
     u16 f;
     s16 g;
@@ -14691,6 +14804,8 @@ void func_80127860(u8 *p) {
 typedef struct { u8 pad[0xC0]; u8 *parts[1]; } PartsOwner;
 typedef struct { s16 v[4]; } PartInit;
 extern PartInit D_80138A08[];
+/* Allocates and configures the two-part Blast the Rock model assembly and initializes its actor state.
+ * Returns true when required resources are unavailable. */
 s32 f_InitializeBlastTheRockActor(PartsOwner *a)
 {
     s32 i;
@@ -14731,6 +14846,8 @@ s32 f_InitializeBlastTheRockActor(PartsOwner *a)
 s16 f_StepWrappedAngleToward();
 #define C0 (*(u8 **)(a + 0xC0))
 #define C4 (*(u8 **)(a + 0xC4))
+/* Runs the Blast the Rock state machine: reveal, contact wait, rotating part motion, debris, sound, and the
+ * timed reset of its two-part assembly. */
 void f_UpdateBlastTheRockSequence(u8 *a)
 {
     s16 v[6];
@@ -14832,6 +14949,8 @@ void f_UpdateBlastTheRockSequence(u8 *a)
 }
 
 extern u16 D_80138A18[];
+/* Main Blast the Rock lifecycle placed under the Blast the Rock event gate, including initialization,
+ * exterior sequence updates, interior repositioning, rendering, and cleanup. */
 void f_UpdateBlastTheRockActor(u8 *a) {
     s32 one = 1;
     s32 i;
