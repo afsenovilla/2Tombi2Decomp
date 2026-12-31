@@ -24191,6 +24191,7 @@ u32 *func_8013C0D8(u32 *f, u32 *ot, s32 n, s32 dp)
                     if ((mode & 4) && g_ContactAngle != 0) {
                         goto next;
                     }
+                    /* the depth to sort by */
                     switch (mode & 3) {
                     case 1:
                     case 3:
@@ -24235,6 +24236,7 @@ u32 *func_8013C0D8(u32 *f, u32 *ot, s32 n, s32 dp)
                     }
                     if (*otz >= 0) {
                         p->uv2 = ((u16 *)f)[0x11];
+                        /* the distance from Tomba to each corner */
                         if (dp != 0) {
                             d0 = d1 = d2 = dp;
                         } else {
@@ -24327,6 +24329,7 @@ u32 *func_8013C5B4(u32 *f, u32 *ot, s32 n, s32 dp)
                         T2_stsz1(&D_1F800088);
                         T2_stsz2(&D_1F80008C_s32);
                         T2_stsz3(&D_1F800090);
+                        /* the depth to sort by */
                         switch (mode & 3) {
                         case 1:
                         case 3:
@@ -24371,6 +24374,7 @@ u32 *func_8013C5B4(u32 *f, u32 *ot, s32 n, s32 dp)
                             v = f[4];
                             p->uv2 = v;
                             p->uv3 = (u32)v >> 16;
+                            /* the distance from Tomba to each corner */
                             if (dp != 0) {
                                 d0 = d1 = d2 = d3 = dp;
                             } else {

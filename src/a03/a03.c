@@ -42,6 +42,9 @@ static inline s32 inl_9C48(Tomba *tomba, s32 anim, s32 blend)
 /* Pipe Area trolley controller for Tomba. Initializes the rider, counts race time, resolves finish and event
  * thresholds, collects Seeds of Strength, and drives post-race transitions. */
 
+/* Tomba during the trolley race. state 1: riding, with the jump when the trolley goes off the rails (step);
+ * state 2: the end of the race. timer (+0x40) = the time of the race, 30 a second; +0x10 = the trolley. */
+
 void f_UpdateTombaTrolleyRaceActor(u8 *a) {
     u8 *t;
     u8 *tq;
@@ -71,12 +74,14 @@ void f_UpdateTombaTrolleyRaceActor(u8 *a) {
         f_SetCommonAudioMixTarget(0x11FFC);
         break;
     case 1:
+        /* The clock starts with the race. */
         if (a[5] != 0 && a[5] == a[4]) {
             U16_AT(a, 0x40)++;
         }
         t = *(u8 **)(a + 0x10);
         if (t[4] == 1) {
             tq = t + 0x60;
+            /* The steps of his jump inside the trolley: crouch, up, fall, land. */
             if (t[5] >= 6) {
                 k = a[6];
                 switch (k) {
@@ -128,6 +133,7 @@ void f_UpdateTombaTrolleyRaceActor(u8 *a) {
             g = g_SceneState;
         } while (0);
         if (((u8 *)g)[0x31] == 0 && g[5] < 2) {
+            /* The race is lost. */
             if (g[5] == 1) {
                 g[5] = 2;
                 g_SceneState[0] = 0;
@@ -137,6 +143,7 @@ void f_UpdateTombaTrolleyRaceActor(u8 *a) {
                 t[5] = 0;
                 a[0x2B] = 0;
             } else if ((s16)f_HasTrolleyPassedFinishTrackNode(t) != 0) {
+                /* The finish. */
                 g[6] = 1;
                 g_SceneState[0] = 0;
                 a[4] = 2;
@@ -145,6 +152,7 @@ void f_UpdateTombaTrolleyRaceActor(u8 *a) {
                 rec[0] = U16_AT(a, 0x40);
                 f_CollectTrolleySeedsOfStrength(a);
                 gs = (u8 *)&g_GameState;
+                /* before the first event ends: the first time under the limit */
                 if (gs[0x97] != 0xFF) {
                     if (S16_AT(gs, 0x148) == 0) {
                         rec[1] = U16_AT(a, 0x40);
@@ -161,9 +169,12 @@ void f_UpdateTombaTrolleyRaceActor(u8 *a) {
                         f_ResetPopupManager();
                     }
                 } else if (gs[0x99] != gs[0x97]) {
+                    /* beating the time of the second event */
+                    /* a new record */
                     if (S16_AT(a, 0x40) < S16_AT(gs, 0x148)) {
                         rec[1] = U16_AT(a, 0x40);
                     }
+                    /* under the time asked for */
                     if (S16_AT(a, 0x40) < S16_AT(gs, 0x186)) {
                         *(u8 **)(a + 0x14) = f_SpawnMovementHintActor(0x18, 3);
                         gs[0x18B] = 4;
@@ -173,6 +184,7 @@ void f_UpdateTombaTrolleyRaceActor(u8 *a) {
                         f_ResetPopupManager();
                     }
                 } else {
+                    /* nothing else to win: only the record */
                     if (S16_AT(a, 0x40) < S16_AT(gs, 0x148)) {
                         rec[1] = U16_AT(a, 0x40);
                         *(u8 **)(a + 0x14) = f_SpawnMovementHintActor(0x19, 3);
@@ -180,6 +192,7 @@ void f_UpdateTombaTrolleyRaceActor(u8 *a) {
                     gs[0x18B] = 3;
                 }
             } else if (a[5] == 1) {
+                /* the last moment of the time to beat */
                 p2 = (u8 *)&g_GameState;
                 if (p2[0x99] != 0xFF && S16_AT(a, 0x40) == S16_AT(p2, 0x186)) {
                     f_QueueResourceMessage(0x35, 0x41);
@@ -188,9 +201,9 @@ void f_UpdateTombaTrolleyRaceActor(u8 *a) {
             }
         }
         break;
-    case 2:
+    case 2: /* the end of the race */
         switch (a[5]) {
-        case 0:
+        case 0: /* fallen: wait, then the menu to try again */
             U16_AT(a, 0x42) = 0x5A;
             a[5]++;
             break;
@@ -208,17 +221,19 @@ void f_UpdateTombaTrolleyRaceActor(u8 *a) {
             break;
         case 2:
             r = f_UpdateTrolleyRetryMenu();
+            /* again */
             if (r == 1) {
                 D_800BF80D = 3;
                 a[5]++;
             } else if (r == 2) {
+                /* leave */
                 g_SceneState[0x31] = 3;
                 *(s16 *)(g_SceneState + 0x32) = 0x104;
                 D_800BF9FB = 3;
                 a[5]++;
             }
             break;
-        case 4:
+        case 4: /* finished: wait, a noise, wait */
             U16_AT(a, 0x42) = 0x5A;
             a[5]++;
             break;
@@ -233,7 +248,7 @@ void f_UpdateTombaTrolleyRaceActor(u8 *a) {
                 }
             }
             break;
-        case 6:
+        case 6: /* to the next scene */
             if (--S16_AT(a, 0x42) == 0) {
                 a[5]++;
                 g_ScriptedInteractionMode = 2;
@@ -243,6 +258,7 @@ void f_UpdateTombaTrolleyRaceActor(u8 *a) {
             }
             break;
         }
+        /* At the end he looks where the trolley leans. */
         if (g_TombaCutsceneControl != 0) {
             t = *(u8 **)(a + 0x10);
             inl_9C48(a, 0xB - S16_AT(t, 0x76), 0);
@@ -576,6 +592,7 @@ void f_DrawTrolleyRaceHud(void) {
     s32 seg;
     u8 *gs;
 
+    /* speed; below 0x780 it trembles */
     p = HUD_PKT;
     g = D_1F800208;
     a = g + 0x60;
@@ -594,6 +611,7 @@ void f_DrawTrolleyRaceHud(void) {
         spd = 0;
     }
     val = spd;
+    /* three digits */
     for (i = 0; i < 3;) {
         HUD_SPRQ(p, 0x64808080, (s16)(i * 16 + 0xF0) | 0xC80000, &D_8011195C[7 + val / D_80111B40[i]]);
         {
@@ -606,16 +624,19 @@ void f_DrawTrolleyRaceHud(void) {
     HUD_LINK(p, 0x02000000);
     p += 3;
     bits = D_800BF9F8;
+    /* The five seeds: the ones got in other races and in this one. */
     if (D_1F800135 != 0) {
         bits |= D_800E7EAB;
     }
     for (j = 0; j < 5; j++) {
+        /* not got: semi-transparent */
         if (!((bits >> j) & 1)) {
             HUD_SPRQ(p, 0x66808080, (s16)(j * 16 + 16) | 0xC80000, &D_8011195C[HUD_BLINK >> 2]);
         } else {
             HUD_SPRQ(p, 0x64808080, (s16)(j * 16 + 16) | 0xC80000, &D_8011195C[HUD_BLINK >> 2]);
         }
     }
+    /* They spin. */
     if (++HUD_BLINK >= 0x58) {
         HUD_BLINK = 0x48;
     }
@@ -623,6 +644,7 @@ void f_DrawTrolleyRaceHud(void) {
     HUD_LINK(p, 0x02000000);
     p += 3;
     n = g_TombaSupportOrbitRadius & 7;
+    /* the countdown, in the middle */
     if (n != 0) {
         n--;
         if (n >= 3) {
@@ -634,6 +656,7 @@ void f_DrawTrolleyRaceHud(void) {
     HUD_PKT = p;
     SetDrawMode(p, 0, 0, 0x2E, 0);
     HUD_LINK(p, 0x02000000);
+    /* the time: minutes, seconds, hundredths, from 30 frames a second */
     HUD_PKT = p + 3;
     tomba = g_Tomba;
     tm = ((u16 *)tomba)[0x20];
@@ -658,6 +681,7 @@ void f_DrawTrolleyRaceHud(void) {
     o = s % 10;
     HUD_SPR(p, 0x64808080, 0x200060, HUD_DIG(d % 10));
     HUD_SPR(p, 0x64808080, 0x200068, HUD_DIG(o));
+    /* the best one, on the right */
     if (best != 0) {
         HUD_NOTES16;
         HUD_NOTES16;
@@ -688,6 +712,8 @@ void f_DrawTrolleyRaceHud(void) {
     HUD_LINK(p, 0x02000000);
     HUD_PKT = p + 3;
     gs = HUD_GS;
+    /* Turbo Trolley: a bar of eight pieces that empties with the time to beat; the piece that is ending
+     * blinks. */
     if (gs[0x99] != 0xFF) {
         k = tomba->timer;
         k += k << 4;
@@ -1336,6 +1362,7 @@ void f_UpdateTrolleyRaceCamera(Actor *actor) {
     { register s32 z __asm__("$2"); __asm__("" : "=r"(z)); c = (CamS *)g_CameraState_u8Array; __asm__("" : : "r"(z)); }
     d = (s16)U16_AT(t, 0xC) >> 4;
     dist = S16_AT(t, 0xA) + d;
+    /* On the rails: look at the track ahead; the faster, the further. */
     if (t[0x12] & 1) {
         do {
             e = d + 0x3E8;
@@ -1365,6 +1392,7 @@ void f_UpdateTrolleyRaceCamera(Actor *actor) {
         z += (actor->matrix[6] * q) >> 12;
         k = d;
         n = *(TrkNode **)((u8 *)&actor->unk60);
+        /* Two stretches of the track with a camera nearer to the trolley. */
         if ((n >= &D_80111B48[279] && n <= &D_80111B48[310]) || (n >= &D_80111B48[480] && n <= &D_80111B48[500])) {
             s32 dy2;
             c->x += (x - c->x) >> 2;
@@ -1372,6 +1400,7 @@ void f_UpdateTrolleyRaceCamera(Actor *actor) {
             c->z += (z - c->z) >> 2;
             c->y += dy2 >> 1;
         } else {
+            /* behind it, along the line to the point ahead */
             y += (actor->matrix[3] * q) >> 9;
             dx = sv.x - actor->x;
             dy = sv.y - actor->y;
@@ -1385,6 +1414,7 @@ void f_UpdateTrolleyRaceCamera(Actor *actor) {
                 dy = ty + actor->y;
                 dz = tz + actor->z;
             }
+            /* half and half */
             do {
                 x = (x + dx) >> 1;
                 y = (y + dy) >> 1;
@@ -1401,9 +1431,11 @@ void f_UpdateTrolleyRaceCamera(Actor *actor) {
             s->z = hb[hi].z;
         }
         n_f = *(TrkNode **)t;
+        /* a stretch where it looks from higher up */
         if ((u32)((n_f - D_80111B48) - 0xFD) < 0xB) {
             y -= 0xC8;
         }
+        /* Move slowly there, faster on the rest. */
         if ((n_f >= &D_80111B48[279] && n_f <= &D_80111B48[310]) || (n_f >= &D_80111B48[480] && n_f <= &D_80111B48[500])) {
             CamT *s = (CamT *)g_Camera;
             s->x += (x - s->x) >> 4;
@@ -1416,6 +1448,7 @@ void f_UpdateTrolleyRaceCamera(Actor *actor) {
             s->z += (z - s->z) >> 3;
         }
     } else {
+        /* In the air: from where the trolley was eight frames ago. */
         CamT *s;
         s32 v;
         V3 *p3;
@@ -1431,6 +1464,7 @@ void f_UpdateTrolleyRaceCamera(Actor *actor) {
         V3 *hb = (V3 *)D_8011BCD8;
         s32 hi = D_8011C0D8;
         s->x = hb[hi].x;
+        /* an eighth of the way each frame */
         s->y = hb[hi].y + *(u16 *)&D_8011BAE8;
         s->z = hb[hi].z;
         }
@@ -1450,6 +1484,7 @@ void f_UpdateTrolleyRaceCamera(Actor *actor) {
         V3 *h = &((V3 *)D_8011BCD8)[i];
         h->x = actor->x;
         d += (k - d) / 2;
+        /* Remember the last eight places of the trolley. */
         h->y = actor->y;
         h->z = actor->z;
         i++;
@@ -1588,6 +1623,9 @@ void f_UpdateUpgradedTrolleyPhysics(Actor *actor) {
     s32 z;
     TrkNode *n;
 
+    /* The same as the standard one with other numbers: it leans less, slows down less, and brakes less. q
+     * +0xA = place on the track, +0xC = speed, +0xE = how much it leans, +0x10 = how fast that changes,
+     * +0x16 = which way Tomba leans. */
     if (q[0x12] & 1) {
         m = *(TrkMat *)((u8 *)actor->matrix);
         ty = m.t[1];
@@ -1595,6 +1633,7 @@ void f_UpdateUpgradedTrolleyPhysics(Actor *actor) {
         n = f_SampleAirborneTrolleyTrack(*(TrkNode **)((u8 *)&actor->unk60), S16_AT(q, 0xA), (s16 *)((u8 *)&actor->unk64), &m);
         *(TrkNode **)((u8 *)&actor->unk60) = n;
         e = S16_AT(q, 0xE);
+        /* Small angles are softened by a sine. */
         if (e >= 0x2AB) {
             ang = e;
         } else if (e < -0x2AA) {
@@ -1614,6 +1653,7 @@ void f_UpdateUpgradedTrolleyPhysics(Actor *actor) {
         }
         e0 = S16_AT(q, 0xE);
         dd = (t = ratan2(m.m[2][0], m.m[0][0])) - U16_AT(q, 0x14);
+        /* The curve of the track throws it to the outside; Tomba's weight adds to that. */
         if (dd < -0x800) {
             dd += 0x1000;
         } else if (dd > 0x800) {
@@ -1623,6 +1663,7 @@ void f_UpdateUpgradedTrolleyPhysics(Actor *actor) {
         S16_AT(q, 0x10) += ((((S16_AT(q, 0xC) * dd) >> 6) * 10) / 4) >> 5;
         S16_AT(q, 0x10) += S16_AT(q, 0x16) * 12;
         S16_AT(q, 0x14) = t;
+        /* It goes from one side to the other: a bump that takes away part of the swing. */
         if ((s16)(e0 ^ U16_AT(q, 0xE)) < 0) {
             v = (S16_AT(q, 0x10) * 3) >> 3;
             S16_AT(q, 0x10) = v;
@@ -1630,11 +1671,13 @@ void f_UpdateUpgradedTrolleyPhysics(Actor *actor) {
                 f_StartControllerVibration(0, 0, 0x90, 1);
             }
         }
+        /* back towards the middle */
         if (S16_AT(q, 0xE) > 0) {
             S16_AT(q, 0x10) -= 0x38;
         } else {
             S16_AT(q, 0x10) += 0x38;
         }
+        /* friction */
         if (S16_AT(q, 0x10) > 0) {
             S16_AT(q, 0x10) -= 3;
             if (S16_AT(q, 0x10) < 0) {
@@ -1653,6 +1696,7 @@ void f_UpdateUpgradedTrolleyPhysics(Actor *actor) {
         e2 = S16_AT(q, 0xE);
         d = __builtin_abs(e2);
         d -= 0x71;
+        /* It leans too much: the wheel rubs, with sparks, and it goes slower. */
         if (d > 0) {
             d *= 25;
             S16_AT(q, 0xC) -= d / 569;
@@ -1672,6 +1716,7 @@ void f_UpdateUpgradedTrolleyPhysics(Actor *actor) {
                 }
             }
         }
+        /* the brake */
         if (q[0x12] & 8) {
             f_SpawnTrolleyWheelSpark(actor, 0xA0);
             f_SpawnTrolleyWheelSpark(actor, -0xA0);
@@ -1681,6 +1726,7 @@ void f_UpdateUpgradedTrolleyPhysics(Actor *actor) {
             }
             S16_AT(q, 0xC) -= 0x20;
         }
+        /* the noise of the rails, by distance */
         if (actor->state == 1) {
             S16_AT(q, 0x18) += S16_AT(q, 0xC) >> 4;
             if (S16_AT(q, 0x18) > 0x8CA) {
@@ -1688,6 +1734,7 @@ void f_UpdateUpgradedTrolleyPhysics(Actor *actor) {
                 f_PlaySoundEffect(0x80, 0, -0x14);
             }
         }
+        /* Too fast over the top: it leaves the rails. */
         if (ty + actor->velY + 0x8D < m.t[1] && m.m[1][0] < 0) {
             S16_AT(q, 0xE) = 0;
             S16_AT(q, 0x10) = 0;
@@ -1700,6 +1747,7 @@ void f_UpdateUpgradedTrolleyPhysics(Actor *actor) {
         actor->velY = m.t[1] - ty;
         *(TrkMat *)((u8 *)actor->matrix) = m;
     } else {
+        /* In the air: forwards at the same speed, and falling. */
         S16_AT(q, 0xA) += S16_AT(q, 0xC) >> 4;
         *(TrkNode **)((u8 *)&actor->unk60) = f_SampleGroundedTrolleyTrack(*(TrkNode **)((u8 *)&actor->unk60), S16_AT(q, 0xA), sv, &m2);
         actor->matrix[8] = 0x1000;
@@ -1717,6 +1765,7 @@ void f_UpdateUpgradedTrolleyPhysics(Actor *actor) {
         S16_AT(q, 0xA) = sv[3];
         actor->matrixT[1] += actor->velY >> 4;
         actor->velY += 0x47;
+        /* It lands. */
         if (actor->state == 1 && sv[1] < actor->matrixT[1]) {
             f_StartControllerVibration(0, 0, 0x90, 1);
             f_PlaySoundEffect(0x83, 0, 0);
@@ -1754,6 +1803,8 @@ void f_UpdateStandardTrolleyPhysics(Actor *actor) {
     s32 e2;
     TrkNode *n;
 
+    /* q[0x12]: 1 on the rails, 2 / 4 rubbing on one side, 8 braking. q +0xA = place on the track, +0xC =
+     * speed, +0xE = how much it leans, +0x10 = how fast that changes, +0x16 = which way Tomba leans. */
     if (q[0x12] & 1) {
         m = *(TrkMat *)((u8 *)actor->matrix);
         ty = m.t[1];
@@ -1761,6 +1812,7 @@ void f_UpdateStandardTrolleyPhysics(Actor *actor) {
         n = f_SampleAirborneTrolleyTrack(*(TrkNode **)((u8 *)&actor->unk60), S16_AT(q, 0xA), (s16 *)((u8 *)&actor->unk64), &m);
         *(TrkNode **)((u8 *)&actor->unk60) = n;
         e = S16_AT(q, 0xE);
+        /* Small angles are softened by a sine. */
         if (e >= 0x2AB) {
             ang = e;
         } else if (e < -0x2AA) {
@@ -1780,6 +1832,7 @@ void f_UpdateStandardTrolleyPhysics(Actor *actor) {
         }
         e0 = S16_AT(q, 0xE);
         dd = (t = ratan2(m.m[2][0], m.m[0][0])) - U16_AT(q, 0x14);
+        /* The curve of the track throws it to the outside; Tomba's weight adds to that. */
         if (dd < -0x800) {
             dd += 0x1000;
         } else if (dd > 0x800) {
@@ -1789,6 +1842,7 @@ void f_UpdateStandardTrolleyPhysics(Actor *actor) {
         S16_AT(q, 0x10) += (((S16_AT(q, 0xC) * dd) >> 6) * 3) >> 5;
         S16_AT(q, 0x10) += S16_AT(q, 0x16) * 14;
         S16_AT(q, 0x14) = t;
+        /* It goes from one side to the other: a bump that takes away part of the swing. */
         if ((s16)(e0 ^ U16_AT(q, 0xE)) < 0) {
             v = (S16_AT(q, 0x10) * 4) >> 3;
             S16_AT(q, 0x10) = v;
@@ -1796,11 +1850,13 @@ void f_UpdateStandardTrolleyPhysics(Actor *actor) {
                 f_StartControllerVibration(0, 0, 0x90, 1);
             }
         }
+        /* back towards the middle */
         if (S16_AT(q, 0xE) > 0) {
             S16_AT(q, 0x10) -= 0x44;
         } else {
             S16_AT(q, 0x10) += 0x44;
         }
+        /* friction */
         if (S16_AT(q, 0x10) > 0) {
             S16_AT(q, 0x10) -= 3;
             if (S16_AT(q, 0x10) < 0) {
@@ -1815,6 +1871,7 @@ void f_UpdateStandardTrolleyPhysics(Actor *actor) {
         if ((s16)(U16_AT(q, 0x10) ^ U16_AT(q, 0xE)) >= 0) {
             S16_AT(q, 0x10) -= (S16_AT(q, 0x10) * 3) >> 3;
         }
+        /* Up or down the slope: the speed changes. */
         if (m.m[1][0] < 0) {
             S16_AT(q, 0xC) += (rsin(m.m[1][0] >> 2) * 41) >> 12;
         } else {
@@ -1823,6 +1880,7 @@ void f_UpdateStandardTrolleyPhysics(Actor *actor) {
         e2 = S16_AT(q, 0xE);
         d = __builtin_abs(e2);
         d -= 0x71;
+        /* It leans too much: the wheel rubs, with sparks, and it goes slower. */
         if (d > 0) {
             S16_AT(q, 0xC) -= (d * 40) / 569;
             if (S16_AT(q, 0xE) < 0) {
@@ -1842,6 +1900,7 @@ void f_UpdateStandardTrolleyPhysics(Actor *actor) {
                 }
             }
         }
+        /* the brake */
         if (q[0x12] & 8) {
             f_SpawnTrolleyWheelSpark(actor, 0xA0);
             f_SpawnTrolleyWheelSpark(actor, -0xA0);
@@ -1853,6 +1912,7 @@ void f_UpdateStandardTrolleyPhysics(Actor *actor) {
             }
             S16_AT(q, 0xC) -= 0x30;
         }
+        /* the noise of the rails, by distance */
         if (actor->state == 1) {
             S16_AT(q, 0x18) += S16_AT(q, 0xC) >> 4;
             if (S16_AT(q, 0x18) > 0x8CA) {
@@ -1860,6 +1920,7 @@ void f_UpdateStandardTrolleyPhysics(Actor *actor) {
                 f_PlaySoundEffect(0x80, 0, -0x14);
             }
         }
+        /* Too fast over the top: it leaves the rails. */
         if (ty + actor->velY + 0x8D < m.t[1] && m.m[1][0] < 0) {
             S16_AT(q, 0xE) = 0;
             S16_AT(q, 0x10) = 0;
@@ -1872,6 +1933,7 @@ void f_UpdateStandardTrolleyPhysics(Actor *actor) {
         actor->velY = m.t[1] - ty;
         *(TrkMat *)((u8 *)actor->matrix) = m;
     } else {
+        /* In the air: forwards at the same speed, and falling. */
         S16_AT(q, 0xA) += S16_AT(q, 0xC) >> 4;
         *(TrkNode **)((u8 *)&actor->unk60) = f_SampleGroundedTrolleyTrack(*(TrkNode **)((u8 *)&actor->unk60), S16_AT(q, 0xA), sv, &m2);
         actor->matrix[8] = 0x1000;
@@ -1889,6 +1951,7 @@ void f_UpdateStandardTrolleyPhysics(Actor *actor) {
         S16_AT(q, 0xA) = sv[3];
         actor->matrixT[1] += actor->velY >> 4;
         actor->velY += 0x47;
+        /* It lands. */
         if (actor->state == 1 && sv[1] < actor->matrixT[1]) {
             f_StartControllerVibration(0, 0, 0x90, 1);
             f_PlaySoundEffect(0x83, 0, 0);
@@ -2350,6 +2413,7 @@ DqGT4 *f_DrawSubdividedTrolleyTexturedQuad(u8 *src, DqGT4 *p, s32 depth, DqVert 
     u32 *ot;
     u32 *o;
 
+    /* Divide it in four, depth times. */
     if (depth != 0) {
         AVG(m[0], v0, v1)
         AVG(m[1], v2, v3)
@@ -2364,6 +2428,7 @@ DqGT4 *f_DrawSubdividedTrolleyTexturedQuad(u8 *src, DqGT4 *p, s32 depth, DqVert 
     } else {
         D_8011C0E4++;
         RotTransPers4(v0, v1, v2, v3, &p->x0, &p->x1, &p->x2, &p->x3, &pp, &flag);
+        /* outside the screen */
         if (!((u16)p->x0 < 320 || (u16)p->x1 < 320 || (u16)p->x2 < 320 || (u16)p->x3 < 320)) {
             return p;
         }
@@ -2372,6 +2437,7 @@ DqGT4 *f_DrawSubdividedTrolleyTexturedQuad(u8 *src, DqGT4 *p, s32 depth, DqVert 
         }
         ReadSZfifo4(&z0, &z1, &z2, &z3);
         a = z1;
+        /* the furthest corner */
         if (a < z0) {
             a = z0;
         }
@@ -2392,6 +2458,7 @@ DqGT4 *f_DrawSubdividedTrolleyTexturedQuad(u8 *src, DqGT4 *p, s32 depth, DqVert 
             if (otz < 6) {
                 return p;
             }
+            /* near enough: make the primitive */
             if (otz < 0x7D0) {
                 ot = g_RenderOrderingTables_u32Ptr;
                 if (otz < 5) {
@@ -2420,6 +2487,7 @@ DqGT4 *f_DrawSubdividedTrolleyTexturedQuad(u8 *src, DqGT4 *p, s32 depth, DqVert 
                 p->b3 = v3->b;
                 p->u3 = v3->u;
                 p->v3 = v3->v;
+                /* The corners that are too near are black. */
                 if (z0 < 0x514) {
                     p->r0 = p->g0 = p->b0 = 0;
                 }
@@ -2494,6 +2562,7 @@ SubGT4 *f_SubdivideProjectedTrolleyQuad(u8 *src, SubGT4 *p, s32 *z, s32 cue)
     *(u16 *)&uv[2] = UV(p, u2);
     *(u16 *)&uv[3] = UV(p, u3);
     ot = g_RenderOrderingTables_u32Ptr;
+    /* the depth cue first, in the four corners */
     if (cue != 0) {
         e = 0xDAC - z[0];
         gte_lddp(e);
@@ -2517,6 +2586,7 @@ SubGT4 *f_SubdivideProjectedTrolleyQuad(u8 *src, SubGT4 *p, s32 *z, s32 cue)
         gte_strgb(&p->rgb3);
     }
     rgb[0] = p->rgb0;
+    /* the middle of each side and of the quad: place, texture and colour */
     rgb[1] = p->rgb1;
     rgb[2] = p->rgb2;
     rgb[3] = p->rgb3;
@@ -2547,6 +2617,7 @@ SubGT4 *f_SubdivideProjectedTrolleyQuad(u8 *src, SubGT4 *p, s32 *z, s32 cue)
     rgbm[4] = ((rgbm[0] & 0xFEFEFE) + (rgbm[1] & 0xFEFEFE)) >> 1;
     D_8011C0E0++;
     a = z[1];
+    /* the furthest corner */
     if (a < z[0]) {
         a = z[0];
     }
@@ -2761,6 +2832,7 @@ u32 *f_DrawTrolleyMeshQuads(u32 *f, u32 *ot, s32 n)
         p->uv0 = f[2];
         MQ_stflg(flg);
         MQ_st(14, &p->x3);
+        /* only if a corner is inside the screen */
         if ((p->x0 < 320 || p->x1 < 320 || p->x2 < 320 || p->x3 < 320) &&
             (p->y0 < 240 || p->y1 < 240 || p->y2 < 240 || p->y3 < 240)) {
             p->uv1 = f[3];
@@ -2775,6 +2847,7 @@ u32 *f_DrawTrolleyMeshQuads(u32 *f, u32 *ot, s32 n)
             { s32 lo, lo2; lo = z[1]; if (z[0] < lo) lo = z[0];
             lo2 = z[3]; if (z[2] < lo2) lo2 = z[2]; if (lo2 < lo) lo = lo2; }
             a = z[1];
+            /* b = the furthest corner */
             if (a < z[0]) {
                 a = z[0];
             }
@@ -2785,7 +2858,10 @@ u32 *f_DrawTrolleyMeshQuads(u32 *f, u32 *ot, s32 n)
             if (b < a) {
                 b = a;
             }
+            /* Nearer than 900 it is not drawn. */
             if (b >= 900) {
+                /* Large ones on the floor: near ones are divided twice in 3D, middle ones once on the
+                 * screen, the rest not at all. */
                 if (fl & 1) {
                     if (b < 0xDAC) {
                         v[0].x = FH(0x14);
@@ -2831,6 +2907,7 @@ u32 *f_DrawTrolleyMeshQuads(u32 *f, u32 *ot, s32 n)
                         if ((u32)(*otz - 4) >= 0x7FC) {
                             *otz = -1;
                         }
+                        /* in the distance, the depth cue */
                         if (*otz < 0x800) {
                             if (*otz >= 0x601) {
                                 MQ_CUE(z[0], rgb0)
@@ -2843,6 +2920,7 @@ u32 *f_DrawTrolleyMeshQuads(u32 *f, u32 *ot, s32 n)
                         }
                     }
                 } else if (b < 0xDAC) {
+                    /* The others: divided once when near. */
                     p = (MqGT4 *)f_SubdivideProjectedTrolleyQuad(f, p, &z[0], 1);
                 } else {
                     MQ_avsz4();
@@ -2853,6 +2931,7 @@ u32 *f_DrawTrolleyMeshQuads(u32 *f, u32 *ot, s32 n)
                         *otz = -1;
                     }
                     if (*otz < 0x800) {
+ /* a little behind the floor */
  if (*otz >= 5) {
                         *otz += 0x5A;
                         if (*otz >= 0x800) {
@@ -2973,6 +3052,7 @@ void f_DrawTrolleyScreenTrail(s32 arg0, s16 *pts, s32 arg2)
         lim = (u32)&g_ButtonsPressedThisFrame;
     }
     lim &= 0xFFFFFF;
+    /* only if there is room for all of it */
     if ((u32)g_UiPrimitiveCursor_TrG4Ptr < lim - 0x1218) {
         ph = 0;
         pw = 0;
@@ -2987,14 +3067,17 @@ void f_DrawTrolleyScreenTrail(s32 arg0, s16 *pts, s32 arg2)
         if (x0 == 0 && y0 == 0) {
             flags = 1;
         }
+        /* The 11 points, newest first; col = its colours, darker with the age. */
         for (i = 1, k = 0x08000000; i < 11; i++) {
             flags <<= 1;
             x1 = pts[i * 2];
             y1 = pts[i * 2 + 1];
             flags &= 3;
+            /* No point, or the same one twice: no piece. */
             if (x1 == 0 && y1 == 0) {
                 flags |= 1;
             }
+            /* (w, h) = half its width, across the direction of the piece */
             if (x1 == x0 && y1 == y0) {
                 flags |= 1;
             }
@@ -3005,6 +3088,7 @@ void f_DrawTrolleyScreenTrail(s32 arg0, s16 *pts, s32 arg2)
             w4 = w * 4;
             ph4 = ph * 4;
             h4 = h * 4;
+            /* Four quads: two bright ones in the middle and two darker ones outside. */
             if (flags == 0) {
                 q = p + 1;
                 *(u32 *)((u8 *)q + 0xC) = 0;
@@ -3020,6 +3104,7 @@ void f_DrawTrolleyScreenTrail(s32 arg0, s16 *pts, s32 arg2)
                 W_0e12(2, 0x14) = W_0e12(3, 0x14) = (c[i - 1] >> 1) & (m = 0xFF7F7F7F);
                 __asm__("" : "+r"(m));
                 W_0e12(2, 0x1C) = W_0e12(3, 0x1C) = (c[i] >> 1) & m;
+                /* the first one has no previous width to join */
                 if (i == 1) {
                     H(0, 0x8) = x0 - w;
                     H(0, 0xA) = y0 - h;

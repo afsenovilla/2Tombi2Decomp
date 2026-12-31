@@ -1034,6 +1034,7 @@ void f_UpdateFreeRoamDashSpeed(Tomba *tomba) {
     u16 ang2;
     u8 f;
 
+    /* the row of the table by the trousers; one row for all when he is ill */
     if (tomba->statusFlags & 0x30) {
         p = &D_800A4574_SpeedRow;
     } else {
@@ -1045,11 +1046,13 @@ void f_UpdateFreeRoamDashSpeed(Tomba *tomba) {
     t = (p->d * 5) >> 2;
     dec2 = t - 0x240;
     step = t;
+    /* slower inside */
     if (g_SceneState[0xE] != 0 && g_SceneState[0x45] != 0) {
         v = 0xC0F;
         tomba->targetSpeed = v;
         max = v;
     } else if (tomba->dashing != 0) {
+        /* faster when he dashes */
         acc = (u32)((s16)acc * 19) >> 4;
         dec = (s16)dec * 3;
         v = ((s16)max * 19) >> 4;
@@ -1071,6 +1074,7 @@ void f_UpdateFreeRoamDashSpeed(Tomba *tomba) {
         tomba->targetSpeed = v;
     }
     f = tomba->facing;
+    /* No direction pressed: brake. */
     if (f & 0x80) {
         AS_U16(tomba->speed) -= step;
         if (tomba->speed <= 0) {
@@ -1084,8 +1088,10 @@ void f_UpdateFreeRoamDashSpeed(Tomba *tomba) {
     }
     ang = (((f & 0x7F) << 5) - g_CameraYaw + 0x1000) & 0xFFF;
     ang2 = ang;
+    /* the direction, by the camera */
     if ((u32)(((ang - AS_U16(tomba->rotY)) & 0xFFF) - 0x601) < 0x3FF) {
         acc = four;
+        /* Turning back: slide to a stop, then go the other way. */
         if (tomba->moveSide == acc) {
             AS_U16(tomba->speed) -= step;
             if (tomba->speed <= 0) {
@@ -1111,6 +1117,7 @@ void f_UpdateFreeRoamDashSpeed(Tomba *tomba) {
         }
         tomba->rotY = f_StepWrappedAngleToward(ang, tomba->rotY, 0x80, acc);
     } else {
+        /* Speed up, down to the target, or stay. */
         if (tomba->moveSide == 2) {
             tomba->moveSide = 0;
             AS_U16(tomba->speed) += acc;
@@ -2039,6 +2046,7 @@ void func_8010D750(u8 *a) {
                 a[6] = 0xA;
             }
         } else {
+            /* Walk to (0x2215, 0x278B) in 16 frames. */
             dz = 0x278B - U16_AT(a, 0x36);
             dx = 0x2215 - U16_AT(a, 0x2E);
             S16_AT(a, 0x7C) = ratan2(-dz, dx) & 0xFFF;
@@ -2059,6 +2067,7 @@ void func_8010D750(u8 *a) {
         S16_AT(a, 0x56) = f_StepWrappedAngleToward(S16_AT(a, 0x7C), S16_AT(a, 0x56), 0x40);
         S32_AT(a, 0x2C) += S16_AT(a, 0x4E) << 8;
         S32_AT(a, 0x34) += S16_AT(a, 0x52) << 8;
+        /* a puff of dust every four frames */
         if (!(U16_AT(a, 0x40) & 3) && S16_AT(a, 0x2E) < 0x22C4) {
             S16_AT(v, 2) = S16_AT(a, 0x2E);
             S16_AT(v, 6) = U16_AT(a, 0x32) + U16_AT(a, 0x84);
@@ -2070,12 +2079,13 @@ void func_8010D750(u8 *a) {
             f_SetTombaAnimationIfChanged(a, 2, 6);
         }
         break;
-    case 2:
+    case 2: /* turn round */
         f_AdvanceActorSkeletalAnimation(a);
         S16_AT(a, 0x56) = f_StepWrappedAngleToward(0, S16_AT(a, 0x56), 0x80);
         if (S16_AT(a, 0x56) == 0) {
             a[7] = 0;
             a[6]++;
+            /* The tint changes while the status is taken away. */
             if (a[0x174] & 8) {
                 a[0x18] = 0x20;
                 a[0x1A] = 0x20;
@@ -2084,7 +2094,7 @@ void func_8010D750(u8 *a) {
             }
         }
         break;
-    case 3:
+    case 3: /* Fill his health a point at a time and take the tint away. */
         f_AdvanceActorSkeletalAnimation(a);
         f = 0;
         if (g_MaxHp == S16_AT(a, 0x16E)) {
@@ -2117,7 +2127,7 @@ void func_8010D750(u8 *a) {
             a[6]++;
         }
         break;
-    case 4:
+    case 4: /* Then the other statuses, 30 frames apart. */
         f_AdvanceActorSkeletalAnimation(a);
         if (--S16_AT(a, 0x40) == 0) {
             if (a[0x174] & 3) {
@@ -2152,9 +2162,11 @@ void func_8010D750(u8 *a) {
         }
         break;
     case 7:
+        /* the clothes */
         switch (a[7]) {
         case 0:
             if (S16_AT(a, 0x40) == 0) {
+                /* Take them off, with a flash. */
                 if (U16_AT(a, 0x17E) & 0x200) {
                     a[0x6F] = 0;
                     a[0] |= 6;
@@ -2186,14 +2198,14 @@ void func_8010D750(u8 *a) {
                 S16_AT(a, 0x40)--;
             }
             break;
-        case 2:
+        case 2: /* Stop the voice: the disc is needed. */
             if (D_801FE0E0 == 0) {
                 a[7]++;
             } else {
                 f_StopVoicePlayback();
             }
             break;
-        case 3:
+        case 3: /* Read the model with the right clothes. */
             {
             s32 i = U16_AT(a, 0x17E) & 0xF;
             if (f_StartCooperativeDiscRead(D_800ED014, g_CurrentAreaResourceOffsets[i * 2] >> 11, g_CurrentAreaResourceOffsets[i * 2 + 1] - g_CurrentAreaResourceOffsets[i * 2])) {
@@ -2211,6 +2223,7 @@ void func_8010D750(u8 *a) {
                 f_RebuildTombaAppearanceModelParts(a);
                 a[1] = 1;
                 a[0] = 3;
+                /* the music goes on */
                 if (g_ScriptedInteractionMode != 1) {
                     f_PlayAreaBackgroundTrack(g_GameState.area);
                 }
@@ -2221,7 +2234,7 @@ void func_8010D750(u8 *a) {
             break;
         }
         break;
-    case 8:
+    case 8: /* During a scene he turns round and waits; otherwise the controls come back. */
         f_SetTombaAnimationIfChanged(a, 2, 6);
         if (g_ScriptedInteractionMode == 1) {
             a[6]++;
@@ -7245,6 +7258,7 @@ s32 func_8011778C(s32 *pos, s16 *off)
     ((V3_9da5 *)v)->x = pos[0] + (off[0] << 16);
     v[1] = pos[1] + (off[1] << 16);
     v[2] = pos[2] + (off[2] << 16);
+    /* Two times: pushing out of one wall can put it into another. */
     while (iter-- > 0) {
         hit = NULL;
         x = ((s16 *)v)[1];
@@ -7252,6 +7266,7 @@ s32 func_8011778C(s32 *pos, s16 *off)
         x /= 512;
         z /= 512;
         cell = grid[(z << 6) + x];
+        /* the walls of this square of the grid, 512 units */
         if (cell == 0xFFFF) {
             return 0;
         }
@@ -7261,6 +7276,7 @@ s32 func_8011778C(s32 *pos, s16 *off)
                 k = list[m];
                 tri = &tris[k];
                 if (tri->flags & 0x8000) {
+                    /* not the same one twice */
                     for (i = 0; i < n; i++) {
                         if (tri == found[i]) {
                             break;
@@ -7269,6 +7285,7 @@ s32 func_8011778C(s32 *pos, s16 *off)
                     if (i == n) {
                         j = 0;
                         inside = 0;
+                        /* inside its four sides */
                         for (; j < 4; j++) {
                             d = (((s16 *)v)[1] - tri->e[j][0]) * tri->n[j][0] +
                                 (((s16 *)v)[5] - tri->e[j][1]) * tri->n[j][1];
@@ -7279,6 +7296,7 @@ s32 func_8011778C(s32 *pos, s16 *off)
                         }
                         inside = 1;
                     out:
+                        /* y = the height of the wall there; the highest one that touches wins */
                         if (inside) {
                             s32 c1, c2, c3;
 
@@ -7301,6 +7319,7 @@ s32 func_8011778C(s32 *pos, s16 *off)
                 }
             } while (list[++m] != 0xFFFF);
         }
+        /* push out along the side that is nearest */
         if (hit == NULL) {
             break;
         }
