@@ -79,3 +79,6 @@ f_UpdateAreaCamera = 0x8010AF40; // type:func
 f_DrawAreaEnvironment = 0x80113628; // type:func
 f_InitializeMeshCellGrid = 0x80114560; // type:func
 f_SpawnEarthEvilPigSplitActor = 0x80110618; // type:func
+f_DrawEvilPigPortal = 0x801124E0; // type:func
+f_DrawWavingGt3Batch = 0x80112DE4; // type:func
+f_DrawWavingGt4Batch = 0x801131B0; // type:func

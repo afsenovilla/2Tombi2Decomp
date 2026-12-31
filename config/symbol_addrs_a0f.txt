@@ -108,3 +108,6 @@ f_DrawAreaEnvironment = 0x80115364; // type:func
 f_UpdateTombaClingAttachment = 0x8010BA04; // type:func
 f_InitializeMeshCellGrid = 0x80116534; // type:func
 f_CollectVisibleMeshCells = 0x80115DEC; // type:func
+f_DrawEvilPigPortal = 0x801143C4; // type:func
+f_DrawScrollingTextureGt3Batch = 0x80114A5C; // type:func
+f_DrawScrollingTextureGt4Batch = 0x80114E70; // type:func

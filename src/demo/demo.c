@@ -20,13 +20,17 @@ extern u8 g_SceneState[];
 extern u16 D_1F800198;
 void func_80106690(void);
 
-void func_801062E4(void)
+/* The title program. a48 is the step: movie, menus, options, attract demos. b68 is the lit line: 0 New Game, 1
+ * Load Game, 2 Start, 3 Options. */
+
+void f_RunTitleScreen(void)
 {
     DRect r;
     DSt *p;
     DSt *q;
     s32 k;
 
+    /* Black screen. */
     r.x = 0;
     r.y = 0;
     r.w = 0x140;
@@ -44,7 +48,7 @@ void func_801062E4(void)
     f_SetDoubleBufferedClearColor(0, 0, 0);
     while (1) {
         switch (g_CurrentCooperativeWorker_DStPtr->a48) {
-        case 0:
+        case 0: /* first time: load the pictures and start the disc worker */
             { DSt *p0 = g_CurrentCooperativeWorker_DStPtr;
             p0->b68 = 0;
             p0->a48++; }
@@ -54,7 +58,7 @@ void func_801062E4(void)
             f_NewGameSetDefaultValues();
             f_ResetAudioMixerState();
             f_SetCdAudioMixEnabled(1);
-        case 1:
+        case 1: /* opening movie; any button skips it */
             if (func_80106F80(0) != 0) {
                 DSt *pa = g_CurrentCooperativeWorker_DStPtr;
                 pa->a4A = 0;
@@ -63,8 +67,9 @@ void func_801062E4(void)
                 D_1F80019D = 1;
             }
             break;
-        case 2:
-            { s32 r2 = func_8010696C();
+        case 2: /* New Game / Load Game */
+            { s32 r2 = f_UpdateTitleMainMenu();
+            /* 1: nobody touched it for 450 frames, so play a demo. 2: chosen. */
             if (r2 == 1) {
                 DSt *p1 = g_CurrentCooperativeWorker_DStPtr;
                 p1->a48 = 7;
@@ -90,8 +95,9 @@ void func_801062E4(void)
             }
             f_UpdateAudioSystem();
             break;
-        case 3:
-            { s32 r3 = func_80106AC4();
+        case 3: /* Start / Options */
+            { s32 r3 = f_UpdateTitleNewGameMenu();
+            /* 3: back to the first menu. */
             if (r3 == 1) {
                 DSt *p1 = g_CurrentCooperativeWorker_DStPtr;
                 p1->a48 = 7;
@@ -121,6 +127,7 @@ void func_801062E4(void)
             }
             f_UpdateAudioSystem();
             break;
+        /* load a game */
         case 4: {
             DSt *p4;
             f_UpdateStartMenuTransition(0, 0);
@@ -134,6 +141,7 @@ void func_801062E4(void)
                 p4->b68 = 0;
                 f_StopVoicePlayback();
             } else if (p4->b6B == 7) {
+                /* Loaded. */
                 p4->a48 = 5;
                 g_RestoreSavedPositionOnAreaEntry = 1;
                 f_StopVoicePlayback();
@@ -141,9 +149,10 @@ void func_801062E4(void)
             f_UpdateAudioSystem();
             break;
         }
-        case 5:
+        case 5: /* on to the game itself */
             f_RestartCurrentWorkerForGameplayOverlay(2);
             break;
+        /* options */
         case 6: {
             DSt *p6;
             f_UpdateOptionsMenu();
@@ -164,8 +173,8 @@ void func_801062E4(void)
             f_UpdateAudioSystem();
             break;
         }
-        case 7:
-            func_80106C24();
+        case 7: /* attract demo */
+            f_UpdateAttractDemo();
             break;
         }
         D_1F800198++;
@@ -274,7 +283,8 @@ void func_80106824(s32 a, s32 b)
 }
 
 extern u8 *g_CurrentCooperativeWorker_s8Array;
-s32 func_8010696C(void)
+/* New Game / Load Game. Returns 0 while choosing, 1 after 450 frames without a button, 2 when chosen. */
+s32 f_UpdateTitleMainMenu(void)
 {
     u8 *p;
     u16 b;
@@ -328,7 +338,8 @@ s32 func_8010696C(void)
 }
 
 void func_80106690();
-s32 func_80106AC4(void)
+/* Start / Options. Returns as f_UpdateTitleMainMenu, and 3 to go back. */
+s32 f_UpdateTitleNewGameMenu(void)
 {
     u8 *p;
     u16 b;
@@ -393,7 +404,8 @@ extern u16 g_FrameCounter;
 extern u8 D_8010770C[];
 extern u8 D_800452C0[];
 extern u8 D_8010624C[];
-void func_80106C24(void)
+/* Plays one of the three recorded demos in turn. */
+void f_UpdateAttractDemo(void)
 {
     u8 *p;
     s32 one;
@@ -401,7 +413,7 @@ void func_80106C24(void)
     p = g_CurrentCooperativeWorker_s8Array;
     one = 1;
     switch (*(u16 *)(p + 0x4A)) {
-    case 0:
+    case 0: /* load its area and start the recorded buttons */
         *(u16 *)(p + 0x4A) = one;
         *(u16 *)(p + 0x5A) = 0x384;
         func_8007A8E0();
@@ -421,7 +433,7 @@ void func_80106C24(void)
             g_CurrentCooperativeWorker_s8Array[0x6E] = 0;
         }
         break;
-    case 1:
+    case 1: /* run it for 900 frames, or until a button is pressed */
         if (g_FrameCounter & 0x10) {
             f_DrawTallMenuText(0x100, 0x20, 0, D_8010624C, 0);
         }
@@ -434,7 +446,7 @@ void func_80106C24(void)
             U16_AT(g_CurrentCooperativeWorker_s8Array, 0x4A)++;
         }
         break;
-    case 2:
+    case 2: /* back to the start of the title program */
         f_StopAllAudioPlayback();
         g_DemoInputPlaybackActive = 0;
         U16_AT(g_CurrentCooperativeWorker_s8Array, 0x48) = 0;
@@ -514,6 +526,7 @@ extern char D_80106264[];
 extern char D_8010627C[];
 extern char D_801062A8[];
 void f_UploadStrFrameSlice(void);
+/* Plays movie `idx`, one step per call. Returns 1 when it has ended or was skipped (D_1F80019D). */
 s32 func_80106F80(s32 idx)
 {
     u8 buf[0x18];
@@ -527,7 +540,7 @@ s32 func_80106F80(s32 idx)
         *(s16 *)(g_CurrentCooperativeWorker_s8Array + 0x4A) = 7;
     }
     switch (*(u16 *)(g_CurrentCooperativeWorker_s8Array + 0x4A)) {
-    case 0:
+    case 0: /* double speed */
         p = g_CurrentCooperativeWorker_s8Array;
         p[0x69] = idx;
         c = 0x80;
@@ -535,12 +548,12 @@ s32 func_80106F80(s32 idx)
         do {
         } while (CdControl(0xE, &c, 0) == 0);
         break;
-    case 1:
+    case 1: /* let the drive settle */
     case 2:
     case 3:
         (*(s16 *)(g_CurrentCooperativeWorker_s8Array + 0x4A))++;
         break;
-    case 4:
+    case 4: /* find the file */
         CdSearchFile(buf, D_80107718[idx].unk0);
         p_f = g_CurrentCooperativeWorker_s8Array;
         t = *(u16 *)(p_f + 0x4A);
@@ -548,7 +561,7 @@ s32 func_80106F80(s32 idx)
         *(s16 *)(p_f + 0x4A) = t + 1;
         f_ApplyFullExternalAudioVolume();
         break;
-    case 5:
+    case 5: /* start the stream and decode the first frame */
         func_80107400(&g_ScratchMatrix0, 0, 0, 0, 0x100);
         f_StartStrRingStream((s32)buf, (s32)f_UploadStrFrameSlice);
         if (f_DecodeNextStrFrame(&g_ScratchMatrix0, (s16)D_80107718[idx].unk8) == -1) {
@@ -557,13 +570,14 @@ s32 func_80106F80(s32 idx)
             return 0;
         }
         (*(s16 *)(g_CurrentCooperativeWorker_s8Array + 0x4A))++;
-    case 6:
+    case 6: /* show a frame while the next one is decoded */
         DecDCTin(g_ScratchMatrix0.vlcbuf[g_ScratchMatrix0.vlcid], 0);
         DecDCTout(g_ScratchMatrix0.imgbuf[g_ScratchMatrix0.imgid], g_ScratchMatrix0.slice.w * g_ScratchMatrix0.slice.h / 2);
         if (f_DecodeNextStrFrame(&g_ScratchMatrix0, (s16)D_80107718[idx].unk8) == -1) {
             printf(D_8010627C);
             *(s16 *)(g_CurrentCooperativeWorker_s8Array + 0x4A) = 7;
         }
+        /* Do not wait for ever for the decoder. */
         n = 0x800000;
         while (g_ScratchMatrix0.isdone == 0) {
             if (--n == 0) {
@@ -577,7 +591,7 @@ s32 func_80106F80(s32 idx)
         D_1F80019C = 2;
         *(volatile s16 *)&D_800E809C = 1;
         break;
-    case 7:
+    case 7: /* stop everything */
         f_SetCdAudioMixEnabled(0);
         DecDCTinSync(0);
         DecDCToutCallback(0);

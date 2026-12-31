@@ -628,7 +628,7 @@ First profile (2026-11-28, 69 runs, 8.71 G interpreted instructions): pending 66
 top 50 92.0 % (0xD224 bytes), the top 200 99.1 %. By scope: main 74.3 %, a09-a0l+ 12.7 %, a00-a01 7.2 %, a04-a08
 3.3 %, a02-a03 2.5 %. Hottest: f_DrawPackedUiSpriteFrame (19.3 %), f_DrawModelGt4Batch (14.2 %), func_80044D8C (11.1 %),
 f_BuildActorModelPartPrimitives (8.2 %), f_TestActorVisibilityAndQueueForRender (4.6 %), f_DrawMenuTextGlyphs
-(2.5 %); per area the bosses / set pieces (a0d func_801131B0, a0f func_80114E70, a01 func_8013000C, a03
+(2.5 %); per area the bosses / set pieces (a0d f_DrawWavingGt4Batch, a0f f_DrawScrollingTextureGt4Batch, a01 func_8013000C, a03
 f_DrawTrolleyMeshQuads). The list follows the runs: story events past the first minutes of each area are not in it.
 
 ### 0.7 Widescreen (2026-12-23)

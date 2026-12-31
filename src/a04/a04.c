@@ -3750,7 +3750,7 @@ void func_80111EC8(u8 *a)
     u16 h;
     s16 *c;
 
-    func_8006D2AC(a);
+    f_UpdateCameraLookAhead(a);
     f_ApproachCameraPositionHorizontal(a, a + 8);
     f_UpdateCameraVerticalTarget(a);
     f_ApproachCameraPositionVertical(a, a + 8);
@@ -3994,7 +3994,7 @@ void f_UpdateAreaCamera(u8 *a)
             a[0x72] = 2;
         }
         func_80111EC8(a);
-        func_8006E464(a);
+        f_StepCameraTowardOrbitPosition(a);
         break;
     case 20:
         if (b[0] != 8) {

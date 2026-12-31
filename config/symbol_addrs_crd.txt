@@ -2,3 +2,7 @@
 f_PollMemoryCardPort = 0x8018A1E8; // type:func
 f_ReadSelectedSaveBlock = 0x8018B020; // type:func
 f_ReadSelectedSaveBlock2 = 0x8018B660; // type:func
+f_ReadMemoryCardDirectory = 0x8018BA68; // type:func
+f_UpdateMemoryCardMenu = 0x8018FBCC; // type:func
+f_CheckMemoryCard = 0x8018BF74; // type:func
+f_DrawSaveSlotList = 0x8018CE40; // type:func

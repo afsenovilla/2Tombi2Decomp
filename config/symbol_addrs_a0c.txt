@@ -90,3 +90,4 @@ f_UpdateAreaCamera = 0x8010D2D8; // type:func
 f_UpdateTombaClingAttachment = 0x8010CE90; // type:func
 f_UpdateTombaSupportAttachment = 0x8010CDA4; // type:func
 f_InitializeMeshCellGrid = 0x80114CCC; // type:func
+f_DrawEvilPigPortal = 0x80113020; // type:func

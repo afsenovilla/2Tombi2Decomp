@@ -409,6 +409,8 @@ typedef struct {
     u16 x3, y3;
     u32 uv3;
 } T2PolyGT4;
+/* Draws n GT4 model faces through the GTE into ot and returns the data after them. The same as MAIN's
+ * f_DrawModelGt4Batch, except that the fourth corner is projected only for faces seen from the front. */
 u32 *func_80109C80(u32 *f, u32 *ot, s32 n)
 {
     s32 sz[8];
@@ -421,6 +423,7 @@ u32 *func_80109C80(u32 *f, u32 *ot, s32 n)
     s32 b, a, v, e;
     u32 *o;
 
+    /* One face is 11 words: two packed colours, texture coordinates, then the four corners. */
     while (n-- != 0) {
         T2_ldv3p(f);
         w = f[0];
@@ -445,6 +448,7 @@ u32 *func_80109C80(u32 *f, u32 *ot, s32 n)
                     T2_stsxy(&p->x3);
                     if ((p->x0 < 320 || p->x1 < 320 || p->x2 < 320 || p->x3 < 320) &&
                         (p->y0 < 240 || p->y1 < 240 || p->y2 < 240 || p->y3 < 240)) {
+                        /* Depth of the face: 1 its farthest corner, 2 its nearest, else the average. */
                         mode = c >> 24;
                         switch (mode) {
                         case 1:

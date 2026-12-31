@@ -81,3 +81,6 @@ f_UpdateTombaClingAttachment = 0x8010B3DC; // type:func
 f_UpdateTombaSupportAttachment = 0x8010B42C; // type:func
 f_InitializeMeshCellGrid = 0x80111238; // type:func
 f_CollectVisibleMeshCells = 0x80110A14; // type:func
+f_DrawEvilPigPortal = 0x801131DC; // type:func
+f_DrawScrollingTextureGt3Batch = 0x8010F97C; // type:func
+f_DrawScrollingTextureGt4Batch = 0x8010FD74; // type:func

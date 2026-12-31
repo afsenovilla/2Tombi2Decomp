@@ -253,7 +253,7 @@ void f_UpdateEvilPigDoorTombaTransitionSequence(u8 *a) {
             f_ClearBackItem();
         }
         break;
-    case 1:
+    case 1: /* turn to the angle +0x7C */
         S16_AT(a, 0x56) = f_StepWrappedAngleToward(S16_AT(a, 0x7C), S16_AT(a, 0x56), 0x20);
         if (S16_AT(a, 0x56) == S16_AT(a, 0x7C)) {
             a[7] = 0;
@@ -266,7 +266,7 @@ void f_UpdateEvilPigDoorTombaTransitionSequence(u8 *a) {
             }
         }
         break;
-    case 2:
+    case 2: /* fill his health, one point every 16 frames */
         f = 0;
         if (g_MaxHp == S16_AT(a, 0x16E)) {
             f = 1;
@@ -298,7 +298,7 @@ void f_UpdateEvilPigDoorTombaTransitionSequence(u8 *a) {
             a[6]++;
         }
         break;
-    case 3:
+    case 3: /* then take away his troubles one by one, each with its own effect */
         f_AdvanceActorSkeletalAnimation(a);
         if (--S16_AT(a, 0x40) == 0) {
             if (a[0x174] & 3) {
@@ -333,9 +333,9 @@ void f_UpdateEvilPigDoorTombaTransitionSequence(u8 *a) {
             S16_AT(a, 0x40)--;
         }
         break;
-    case 6:
+    case 6: /* take off special clothes */
         switch (a[7]) {
-        case 0:
+        case 0: /* start the effect of the change */
             if (S16_AT(a, 0x40) == 0) {
                 if (U16_AT(a, 0x17E) & 0x200) {
                     a[0x6F] = 0;
@@ -373,7 +373,7 @@ void f_UpdateEvilPigDoorTombaTransitionSequence(u8 *a) {
                 f_StopVoicePlayback();
             }
             break;
-        case 3:
+        case 3: /* his usual model has to be read from the disc */
             {
             s32 i = U16_AT(a, 0x17E) & 0xF;
             if (f_StartCooperativeDiscRead(D_800ED014, g_CurrentAreaResourceOffsets[i * 2] >> 11, g_CurrentAreaResourceOffsets[i * 2 + 1] - g_CurrentAreaResourceOffsets[i * 2])) {
@@ -397,7 +397,7 @@ void f_UpdateEvilPigDoorTombaTransitionSequence(u8 *a) {
             break;
         }
         break;
-    case 7:
+    case 7: /* turn back */
         S16_AT(a, 0x7C) = U16_AT(a, 0x140) & 0xFFF;
         a[6]++;
         break;
@@ -407,7 +407,7 @@ void f_UpdateEvilPigDoorTombaTransitionSequence(u8 *a) {
             a[6]++;
         }
         break;
-    case 9:
+    case 9: /* done */
         g_TombaCutsceneControl = 1;
         a[5] = 0;
         a[6] = 0;
@@ -2396,7 +2396,9 @@ extern s32 D_1F800084[];
 extern s32 D_1F800090[];
 extern void *g_UiPrimitiveCursor;
 extern u8 *D_8010E534[];
-void func_8010D910(Actor *actor)
+/* Draws the ball of light of the Evil Pig scene: a glow, a shell of small sprites that turn round it and, in
+ * state 1, three lens flares between it and the middle of the screen. */
+void f_DrawEvilPigPortal(Actor *actor)
 {
     s16 v[4];
     struct { s16 x, y; } sxy;
@@ -2424,6 +2426,7 @@ void func_8010D910(Actor *actor)
         return;
     }
     gte_stsxy(&sxy);
+    /* acc: how far outside the screen it is, as a negative number; past 50 nothing is drawn. */
     x = sxy.x;
     if (x < 0) {
         acc = x;
@@ -2446,6 +2449,7 @@ void func_8010D910(Actor *actor)
     dx = 160 - x;
     dy = 120 - y;
     __asm__ volatile("");
+    /* The flares lie on the line through the middle of the screen, weaker towards the edges. */
     if (actor->state == 1) {
         void *pp = g_UiPrimitiveCursor;
         s32 ax, ay;
@@ -2464,6 +2468,7 @@ void func_8010D910(Actor *actor)
     b = actor;
     p84 = D_1F800084;
     p88 = &D_1F800088;
+    /* The glow. */
     if (POS_Z(actor) == 0) {
         return;
     }
@@ -2491,6 +2496,7 @@ void func_8010D910(Actor *actor)
     gte_ldfcdir(0, 0, 0x3FC);
     f_SetEffectProjectionTransform(6);
     kb = g_FrameCounter << 5;
+    /* The shell: eight rings, with fewer sprites towards the poles; the whole swings and turns. */
     for (j = 0; j < 0x800; j += 0x100) {
         ang = ((rcos(g_FrameCounter << 6) << 7) >> 12) + j;
         sn = rcos(ang);

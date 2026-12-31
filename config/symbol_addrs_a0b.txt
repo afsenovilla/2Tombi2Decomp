@@ -76,3 +76,4 @@ f_LeaveWeaponlessInterior = 0x8010C308; // type:func
 f_UpdateAreaCamera = 0x8010C0A4; // type:func
 f_InitializeMeshCellGrid = 0x80113F68; // type:func
 f_InitializeEvilPigBattleProjectile = 0x80116B50; // type:func
+f_DrawEvilPigPortal = 0x801121E8; // type:func

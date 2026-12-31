@@ -41,3 +41,4 @@ f_ResolveTombaType65ActorContact = 0x80109078; // type:func
 f_ResolveActiveColliderType65Contact = 0x801091CC; // type:func
 f_RunAreaActorContacts = 0x80109708; // type:func
 f_FindTombaSupportActor = 0x80109790; // type:func
+f_DrawEvilPigPortal = 0x8010D910; // type:func

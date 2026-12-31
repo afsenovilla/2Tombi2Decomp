@@ -85,3 +85,6 @@ f_LeaveWeaponlessInterior = 0x8010BCC0; // type:func
 f_UpdateAreaCamera = 0x8010B78C; // type:func
 f_DrawAreaEnvironment = 0x80114320; // type:func
 f_InitializeMeshCellGrid = 0x80115270; // type:func
+f_DrawEvilPigPortal = 0x80113078; // type:func
+f_DrawWaterWallSplashes = 0x801104D0; // type:func
+f_DrawWaterWall = 0x80110CA4; // type:func

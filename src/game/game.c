@@ -53,7 +53,9 @@ typedef struct { u8 pad[0x48]; u16 a48, a4A, a4C, a4E; u16 a50; u8 pad2[0xA]; s1
 extern GSt *g_CurrentCooperativeWorker_GStPtr;
 extern u16 g_ButtonsPressedThisFrame;
 extern u8 g_StartMenuTransitionState;
-void func_80106478(void)
+/* The screen after Tomba runs out of health: the "game over" picture, then a menu to save, to continue or to
+ * quit. a4C is the step, a4E the chosen line. */
+void f_UpdateGameOverScreen(void)
 {
     GSt *m_1;
     GSt *m_2;
@@ -78,7 +80,7 @@ void func_80106478(void)
 
     f_UpdateAudioSystem();
     switch (g_CurrentCooperativeWorker_GStPtr->a4C) {
-    case 0:
+    case 0: /* start its music and show the picture for 330 frames */
         f_StopVoicePlayback();
         f_SetStreamedAudioVolumeTarget(0x47FF);
         m_1 = g_CurrentCooperativeWorker_GStPtr;
@@ -88,14 +90,14 @@ void func_80106478(void)
         func_8004D8B0();
         D_1F800206 = 0;
         break;
-    case 1:
+    case 1: /* a button skips it, after the first second */
         m_2 = g_CurrentCooperativeWorker_GStPtr;
         if (--m_2->a5C == 0 || (m_2->a5C < 0x10E && g_ButtonsPressedThisFrame != 0)) {
             m_2->a4C++;
         }
         f_DrawUiQuadResource(0xA0, 0x70, 0, 0x17A);
         break;
-    case 2:
+    case 2: /* open the save question */
         f_StopVoicePlayback();
         f_PlayStreamedBackgroundTrack(4);
         m_3 = g_CurrentCooperativeWorker_GStPtr;
@@ -103,17 +105,17 @@ void func_80106478(void)
         m_3->b6B = 0;
         m_3->a4C++;
         g_CurrentCooperativeWorker_GStPtr->a50 = 0;
-    case 3:
+    case 3: /* save before going on? */
         f_DrawSaveConfirmationMenu(g_CurrentCooperativeWorker_GStPtr->a4E);
         if (g_ButtonsPressedThisFrame & PAD_CROSS) {
             m_4 = g_CurrentCooperativeWorker_GStPtr;
             switch (m_4->a4E) {
-            case 0:
+            case 0: /* yes: the saving screen (step 8) */
                 f_SnapshotCurrentWarpSpawnForSave();
                 *(u16 *)((u8 *)g_CurrentCooperativeWorker_GStPtr + 0x4C) = 8;
                 g_StartMenuTransitionState = 0;
                 break;
-            case 1:
+            case 1: /* no: the next menu */
                 m_4->a4C++;
                 break;
             }
@@ -138,24 +140,24 @@ void func_80106478(void)
             }
         }
         break;
-    case 4:
+    case 4: /* the continue menu */
         f_DrawContinueMenu(g_CurrentCooperativeWorker_GStPtr->a4E);
         pad = g_ButtonsPressedThisFrame;
         if (pad & 0x4000) {
             m_7 = g_CurrentCooperativeWorker_GStPtr;
             switch (m_7->a4E) {
-            case 0:
+            case 0: /* continue from the last entrance */
                 m_7->a48 = 2;
                 m_7->a4A = 1;
                 m_7->a4C = 0;
                 f_StopVoicePlayback();
                 break;
-            case 1:
+            case 1: /* load a saved game (step 7) */
                 m_7->a4C = 7;
                 g_StartMenuTransitionState = 0;
                 f_StopVoicePlayback();
                 break;
-            case 2:
+            case 2: /* quit, after one more question */
                 m_7->a4C++;
                 break;
             }
@@ -186,7 +188,7 @@ void func_80106478(void)
             }
         }
         break;
-    case 5:
+    case 5: /* quit? */
         f_DrawQuitConfirmationMenu(g_CurrentCooperativeWorker_GStPtr->a4E);
         pad = g_ButtonsPressedThisFrame;
         if (pad & 0x4000) {
@@ -217,15 +219,16 @@ void func_80106478(void)
             }
         }
         break;
-    case 6:
+    case 6: /* back to the title screen */
         m_14 = g_CurrentCooperativeWorker_GStPtr;
         m_14->a4A = 4;
         m_14->a4C = 0;
         m_14->a4E = 0;
         break;
-    case 7:
+    case 7: /* the loading screen */
         f_UpdateStartMenuTransition(0, 1);
         m_15 = g_CurrentCooperativeWorker_GStPtr;
+        /* Loaded: start the game from the saved place. */
         if (m_15->b6B == 7) {
             f_CommitPendingSettings();
             { s32 one = 1;
@@ -239,7 +242,7 @@ void func_80106478(void)
             m_15->a4E = 1;
         }
         break;
-    case 8:
+    case 8: /* the saving screen */
         f_UpdateStartMenuTransition(0x81, 1);
         m_16 = g_CurrentCooperativeWorker_GStPtr;
         if (m_16->b6B == 9) {
@@ -330,13 +333,15 @@ static inline u8 *GS(void)
 {
     return (u8 *)&g_GameState;
 }
-void func_80106B98(void)
+/* The game itself, one call per frame. +0x4E of the worker is the phase: 1 is ordinary play, the others are
+ * entering an area, coming back from an interior, dying and leaving for another area. */
+void f_UpdateGameplayPhase(void)
 {
     u8 c;
     u8 *g;
 
     switch (U16_AT(g_CurrentCooperativeWorker, 0x4E)) {
-    case 0:
+    case 0: /* enter the area: reset everything and place Tomba, the actors and the camera */
         f_ResetResidentRuntimeSystems();
         f_ResetAreaTransientState();
         f_SpawnAreaEffects();
@@ -347,6 +352,7 @@ void func_80106B98(void)
         { u8 *p1 = g_CurrentCooperativeWorker;
         U16_AT(p1, 0x4E) = 1;
         p1[0x6B] = 0; }
+        /* A new game starts with the opening scene; area 0x15 has its own loop. */
         if (GS()[0x2C] == 2) {
             U16_AT(g_CurrentCooperativeWorker, 0x4E) = 9;
         } else if (g_GameState.area == 8) {
@@ -357,7 +363,7 @@ void func_80106B98(void)
         }
         f_PlayAreaBackgroundTrack(g_GameState.area);
         break;
-    case 5:
+    case 5: /* an interior of area 7 was left */
         if (g_GameState.area == 7) {
             func_801128BC();
             f_ApplyCurrentAreaClearColor();
@@ -365,12 +371,13 @@ void func_80106B98(void)
         U16_AT(g_CurrentCooperativeWorker, 0x4E) = 1;
         f_UpdateGameplayFrame();
         break;
-    case 4:
+    case 4: /* an interior was left */
         f_LeaveCurrentAreaInterior();
         f_ApplyCurrentAreaClearColor();
         U16_AT(g_CurrentCooperativeWorker, 0x4E) = 1;
-    case 1:
+    case 1: /* play */
         f_UpdateGameplayFrame();
+        /* Tomba is out: with health left he comes back at the entrance. */
         if ((s8)g_SceneState[5] == 3) {
             if (g_SceneState[7] == 0) {
                 f_StopAllAudioPlayback();
@@ -383,6 +390,7 @@ void func_80106B98(void)
                 }
             }
         } else if (g_SceneState[0x31] != 0 && g_SceneState[7] == 0) {
+            /* He is leaving by a door or by a warp. */
             if (g_SceneState[0x31] == 8) {
                 { u8 *p2 = g_CurrentCooperativeWorker;
                 U16_AT(p2, 0x4A) = 3;
@@ -393,10 +401,10 @@ void func_80106B98(void)
             }
         }
         break;
-    case 2:
+    case 2: /* no health: clear his conditions */
         f_ApplyTombaStatusCommand(g_Tomba, 0xC);
         U16_AT(g_CurrentCooperativeWorker, 0x4E)++;
-    case 3:
+    case 3: /* and go to the game over screen */
         f_StopAllAudioPlayback();
         if (g_GameState.area == 8) {
             func_80114B90();
@@ -407,7 +415,7 @@ void func_80106B98(void)
         U16_AT(p3, 0x4E) = 0; }
         f_SetDoubleBufferedClearColor(0, 0, 0);
         break;
-    case 6:
+    case 6: /* load the next area; the destination is area << 8 | entrance */
         if (g_Tomba_health != 0) {
             g_Travelling = 1;
             D_1F800194 = g_Tomba_health;
@@ -420,6 +428,7 @@ void func_80106B98(void)
             func_80114B90();
             g[0x31] = 3;
         }
+        /* 3 loads everything again, the others only what changes. */
         if (g[0x31] != 3) {
             { u8 *p4 = g_CurrentCooperativeWorker;
             s32 t;
@@ -437,12 +446,12 @@ void func_80106B98(void)
             U16_AT(p5, 0x4E) = 0; }
         }
         break;
-    case 7:
+    case 7: /* opening skipped: load the first area for real */
         if (f_StartIndexedAreaPoolLoad(1) != 0) {
             U16_AT(g_CurrentCooperativeWorker, 0x4E)++;
         }
         break;
-    case 8:
+    case 8: /* and start in it */
         if (g_DiscReadPending_s8Array != 0) {
             g_IntroCutscene = 4;
             g_GameplayPhase = 0;
@@ -454,7 +463,7 @@ void func_80106B98(void)
             m->a4E = 6; }
         }
         break;
-    case 9:
+    case 9: /* opening scene; START skips it */
         f_UpdateGameplayFrame();
         if (g_IntroCutscene == 2 && (g_ButtonsPressedThisFrame & 8)) {
             { u8 *p7 = g_CurrentCooperativeWorker;
@@ -463,7 +472,7 @@ void func_80106B98(void)
             p7[0x6E] = 0x1F; }
         }
         break;
-    case 10:
+    case 10: /* fading out after the skip */
         f_UpdateGameplayFrame();
         c = -(g_CurrentCooperativeWorker[0x6E] * 8);
         f_DrawFullscreenOverlay((c << 16) | (c << 8) | c, 0, 0);
@@ -474,7 +483,7 @@ void func_80106B98(void)
             f_StopVoicePlayback();
         } }
         break;
-    case 11:
+    case 11: /* area 0x15 */
         func_8010957C(g_CameraState_u8Array);
         break;
     }
@@ -552,7 +561,7 @@ static inline void inl_80108B0C(void)
     if (D_1F800136_u8 < 2) {
         func_8003F9A8();
     }
-    func_8010810C();
+    f_UpdateInGameMenus();
     f_UpdateDelayedSceneSound();
     f_UpdateAudioSystem();
 }
@@ -575,7 +584,7 @@ static inline void inl_80108BE4(void)
     if (D_1F800136_u8 < 2) {
         func_8003FA44();
     }
-    func_8010810C();
+    f_UpdateInGameMenus();
     f_UpdateDelayedSceneSound();
     f_UpdateAudioSystem();
 }
@@ -928,7 +937,9 @@ extern u8 g_Tomba_state;
 extern u8 g_ScriptedInteractionMode;
 extern u8 D_800BF819_u8;
 extern u8 D_1F800232;
-void func_8010810C(void)
+/* The menus that stop the game. b6B is the open one: 0 none, 1 the START menu, 3 options, 4 load, 5 quit, 6 the
+ * pause menu, 8 save. */
+void f_UpdateInGameMenus(void)
 {
     u16 pad;
     switch (g_CurrentCooperativeWorker_St138bPtr->b6B) {
@@ -938,6 +949,7 @@ void func_8010810C(void)
         if (g_IntroCutscene != 4) return;
         if (g_DiscReadPending_s8Array == 0) return;
         pad = g_ButtonsPressedThisFrame;
+        /* START, or the controller was pulled out. */
         if ((pad & 8) || g_ControllerPort1Status != 0) {
             if (!(g_StreamedAudioStatusFlags & 4)) {
                 f_RequestStreamedAudioStop();
@@ -948,6 +960,7 @@ void func_8010810C(void)
             g_SceneState[0x42] = 0;
             f_PlaySequencedMusic(0);
         } else if (pad & D_1F800176) {
+            /* The items button, only while Tomba is in control. */
             if (g_SceneState[0x16] == 0) return;
             if (g_Tomba_state != 1) return;
             if (((s8)g_SceneState[5] | g_ScriptedInteractionMode | g_SceneState[0x31]) != 0) return;
@@ -958,28 +971,28 @@ void func_8010810C(void)
             g_CurrentCooperativeWorker_St138bPtr->a50 = 0;
         }
         break;
-    case 1:
+    case 1: /* START menu */
         f_DrawFullscreenOverlay(0x808080, 0, 4);
-        func_801084F8();
+        f_UpdateStartMenuInput();
         break;
-    case 3:
+    case 3: /* options */
         f_UpdateOptionsMenu();
         break;
-    case 4:
+    case 4: /* load a game */
         f_UpdateStartMenuTransition(0, 1);
         break;
-    case 5:
+    case 5: /* quit? */
         f_DrawQuitConfirmationMenu(g_SceneState[0]);
         pad = g_ButtonsPressedThisFrame;
         if (pad & 0x4000) {
             switch (g_SceneState[0]) {
-            case 0:
+            case 0: /* yes: to the title screen */
                 f_StopAllAudioPlayback();
                 g_CurrentCooperativeWorker_St138bPtr->a4A = 4;
                 g_CurrentCooperativeWorker_St138bPtr->a4C = 0;
                 g_CurrentCooperativeWorker_St138bPtr->a4E = 0;
                 break;
-            case 1:
+            case 1: /* no: go on playing */
                 g_CurrentCooperativeWorker_St138bPtr->b6B = 0;
                 D_1F800136_u8 = 0;
                 g_SceneState[0x11] = 8;
@@ -999,7 +1012,7 @@ void func_8010810C(void)
             }
         }
         break;
-    case 6:
+    case 6: /* pause menu, or what some areas show instead */
         if (g_GameState.area == 3) {
             func_8011185C();
         } else if (g_GameState.area == 5) {
@@ -1014,7 +1027,7 @@ void func_8010810C(void)
             func_80108624();
         }
         break;
-    case 7:
+    case 7: /* a saved game was loaded: start again from it */
         f_StopAllAudioPlayback();
         g_RestoreSavedPositionOnAreaEntry = 1;
         g_CurrentCooperativeWorker_St138bPtr->a48 = 1;
@@ -1022,13 +1035,13 @@ void func_8010810C(void)
         g_CurrentCooperativeWorker_St138bPtr->a4C = 0;
         g_CurrentCooperativeWorker_St138bPtr->a4E = 0;
         break;
-    case 8:
+    case 8: /* save the game */
         f_UpdateStartMenuTransition(1, 1);
         break;
     case 10:
         func_80121040();
         break;
-    case 2:
+    case 2: /* close */
     case 9:
     case 11:
         g_CurrentCooperativeWorker_St138bPtr->b6B = 0;
@@ -1042,7 +1055,8 @@ void func_8010810C(void)
 }
 
 extern u8 g_SceneState_u8;
-void func_801084F8(void)
+/* Moves through the three lines of the START menu (options, load, quit) and opens the chosen one. */
+void f_UpdateStartMenuInput(void)
 {
     u16 b;
     u8 *p;
@@ -1151,7 +1165,7 @@ void func_80108784(void)
         func_801088D8();
         break;
     case 2:
-        func_80106478();
+        f_UpdateGameOverScreen();
         break;
     case 3:
         func_80106A24();
@@ -1203,7 +1217,7 @@ void func_801088D8(void)
         *(s16 *)(g_CurrentCooperativeWorker + 0x4C) = D_80108F60[g_GameState.area];
         break;
     case 2:
-        func_80106B98();
+        f_UpdateGameplayPhase();
         break;
     case 3:
         func_801070B4();
@@ -1292,7 +1306,7 @@ void f_UpdateGameplayFrame(void)
     if (D_1F800136_u8 < 2) {
         func_8003F9A8();
     }
-    func_8010810C();
+    f_UpdateInGameMenus();
     f_UpdateDelayedSceneSound();
     f_UpdateAudioSystem();
 }
@@ -1315,7 +1329,7 @@ void func_80108BE4(void)
     if (D_1F800136_u8 < 2) {
         func_8003FA44();
     }
-    func_8010810C();
+    f_UpdateInGameMenus();
     f_UpdateDelayedSceneSound();
     f_UpdateAudioSystem();
 }
@@ -1336,7 +1350,7 @@ void func_80108CAC(void)
     if (D_1F800136_u8 < 2) {
         func_8010B328();
     }
-    func_8010810C();
+    f_UpdateInGameMenus();
     f_UpdateDelayedSceneSound();
     f_UpdateAudioSystem();
 }

@@ -3,3 +3,7 @@ f_UploadStrFrameSlice = 0x801072F4; // type:func
 f_DecodeNextStrFrame = 0x8010755C; // type:func
 f_StartStrRingStream = 0x801074BC; // type:func
 f_StartStrDiscRead = 0x801076B0; // type:func
+f_RunTitleScreen = 0x801062E4; // type:func
+f_UpdateTitleMainMenu = 0x8010696C; // type:func
+f_UpdateTitleNewGameMenu = 0x80106AC4; // type:func
+f_UpdateAttractDemo = 0x80106C24; // type:func

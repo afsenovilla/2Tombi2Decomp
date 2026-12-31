@@ -1,3 +1,6 @@
 
 f_AimCameraAtPathPoint = 0x8018AB78; // type:func
 f_StepCameraAngleToward = 0x8018AAA4; // type:func
+f_UpdateOpeningTombaJump = 0x8018A300; // type:func
+f_UpdateOpeningCameraPath = 0x8018AC84; // type:func
+f_UpdateOpeningCamera = 0x8018B924; // type:func

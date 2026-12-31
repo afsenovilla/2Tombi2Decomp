@@ -3,6 +3,20 @@
 Update this file whenever something lands or a task is decided. Newest first.
 The step-by-step plan is docs/ROADMAP.md (tick its boxes as steps land).
 
+## 2026-12-31 (7): comments inside the code (batch 2)
+
+- Explained inside, state by state: the other 42 long functions of MAIN, the 19 of game / demo / opn / sop / crd (title, new
+  game, opening scene, game over, menus, memory card) and the Evil Pig fights of a0a-a0f (shared attacks, capture, bag, robe, and
+  each Pig's own attacks) plus the door scene of a09: about 1200 comments. 219 functions have comments inside (80 before), 3107 of
+  6112 one above.
+- 44 `func_` named on the way (2808 of 6122 left). `f_DrawEvilPigPortal` is the ball of light in a09-a0f; the
+  scenery drawers read so far are `f_DrawScrollingTextureGt3Batch` / `Gt4Batch` (a0a, a0f) and `f_DrawWavingGt3Batch` / `Gt4Batch` (a0d).
+- `tools/add_comments.py`: a `case` nested deeper than one switch needs its level (`3|case 0:`); demo's `func_80106F80` keeps its
+  name because port/tools/gen_t2.py names it.
+- Left: the areas a00-a09 and a0g-a0l (characters, mini-games) have a comment above many functions but few inside.
+- samecode "same code", full build 29 / 29; port: same sources report, attract 6000 frames and warps into a09 a0a a0d a0e a0f
+  identical (the fights themselves were not played). EU, wasm and Android not built.
+
 ## 2026-12-31 (6): comments inside the code (batch 1)
 
 - 40 long functions of MAIN explained inside, state by state (before: none of the long ones): Tomba's actions (support, grab and

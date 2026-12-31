@@ -646,7 +646,9 @@ typedef struct {
     s32 head;
     char system[4];
 } CrdDir;
-void func_8018BA68(CrdMenu *a)
+/* Lists the 15 blocks of a memory card in D_800BED90[port]: this game's saves with their header, then the free
+ * blocks. The card's own directory is read with firstfile / nextfile. */
+void f_ReadMemoryCardDirectory(CrdMenu *a)
 {
     char path[0x20];
     u8 hdr[0x80];
@@ -669,6 +671,7 @@ void func_8018BA68(CrdMenu *a)
 
     switch (a->x2) {
     case 0:
+        /* Empty both lists. */
         for (i = 0; i < 15; i++) {
             tbl = (u8 *)&D_800BED90[a->x46][i];
             memset(tbl, 0, 0x3C);
@@ -685,6 +688,7 @@ void func_8018BA68(CrdMenu *a)
         if (firstfile(path, &dir) != 0) {
             nm = (char *)&dir;
             do {
+                /* One of ours: read its header, seven tries at most. */
                 if (strncmp(D_8018A0A0, nm, 0xF) == 0) {
                     ((u8 *)a + a->x46)[0x4E]++;
                     sprintf(path, D_8018A0BC, port, nm);
@@ -704,6 +708,7 @@ void func_8018BA68(CrdMenu *a)
                     }
                     ok = 0;
                 done:
+                    /* Unreadable: result 2. */
                     if (ok == 0) {
                         func_8001CBA8(a, a->x46);
                         a->x3E = 2;
@@ -714,11 +719,13 @@ void func_8018BA68(CrdMenu *a)
                         return;
                     }
                     h = hdr;
+                    /* The last two characters of the name are the number of the save. */
                     if (nm[n] == '0') {
                         e = tbl + atoi(&nm[n + 1]) * 0x3C;
                     } else {
                         e = tbl + atoi(&nm[n]) * 0x3C;
                     }
+                    /* Copy what the list shows from the header. */
                     e[1] = 1;
                     e[2] = 1;
                     strcpy(e + 3, path);
@@ -738,6 +745,7 @@ void func_8018BA68(CrdMenu *a)
                 total += dir.size;
             } while (nextfile(&dir) != 0);
         }
+        /* Every block nobody uses is offered as an empty save. */
         free = 0xF - total / 0x2000;
         for (i = 0, pe = ent; i < free; pe++) {
             if (pe->used == 0) {
@@ -747,6 +755,7 @@ void func_8018BA68(CrdMenu *a)
             }
         }
         ((u8 *)a + a->x46)[0x4E] += free;
+        /* Pack the used entries together. */
         e = (u8 *)D_800BED90[a->x46];
         for (i = 0; i < 15; i++) {
             if (ent[i].used == 1) {
@@ -756,12 +765,12 @@ void func_8018BA68(CrdMenu *a)
         }
         a->x2++;
         break;
-    case 1:
+    case 1: /* ask for the card again, to see that it was not changed meanwhile */
         _card_info(port);
         a->x43 = 0;
         a->x2++;
         break;
-    case 2:
+    case 2: /* 0 still waiting, 1 fine */
         a->x3E = crd_card_event_wait();
         if (a->x3E == 0) {
             break;
@@ -779,29 +788,31 @@ void func_8018BA68(CrdMenu *a)
 }
 
 extern s32 D_800A2928;
-void func_8018BF74(u8 *a)
+/* Checks the card in the current port and reads its state: _card_info, _card_clear for a new card, then
+ * _card_load. The result goes in +0x3E. */
+void f_CheckMemoryCard(u8 *a)
 {
     u8 port = a[0x46] << 4;
     s32 one = 1;
     u8 r;
 
     switch (a[2]) {
-    case 0:
+    case 0: /* ask */
         _card_info(port);
         a[0x43] = 0;
         (a + a[0x46])[0x4C] = 0;
         a[2]++;
         break;
-    case 1:
+    case 1: /* answer */
         if ((a[0x3E] = crd_card_event_wait()) == 0) {
             break;
         }
         switch (a[0x3E]) {
-        case 1:
+        case 1: /* the same card as before: done */
             if ((a + a[0x46])[0x4E] != 0xFF) {
                 break;
             }
-        case 4:
+        case 4: /* a new card: clear its "changed" flag */
             TestEvent(D_800BF498.x2C);
             TestEvent(D_800BF498.x30);
             TestEvent(D_800BF498.x34);
@@ -828,7 +839,7 @@ void func_8018BF74(u8 *a)
             a[0x3E] = 0;
             a[2]++;
             return;
-        case 2:
+        case 2: /* read error: message, and start again */
             a[0x3F] = 0;
             a[0x40] = 0;
             CRD_MSG(0x35, D_800A2928);
@@ -856,7 +867,7 @@ void func_8018BF74(u8 *a)
         a[0x3F] = 0;
         a[0x40] = 0;
         break;
-    case 2:
+    case 2: /* read its directory */
         TestEvent(D_800BF498.x1C);
         TestEvent(D_800BF498.x20);
         TestEvent(D_800BF498.x24);
@@ -865,12 +876,12 @@ void func_8018BF74(u8 *a)
         a[0x43] = 0;
         a[2]++;
         break;
-    case 3:
+    case 3: /* answer */
         if ((a[0x3E] = crd_card_event_wait()) == 0) {
             break;
         }
         switch (a[0x3E]) {
-        case 4:
+        case 4: /* not formatted? ask once more before believing it */
             if ((a + a[0x46])[0x4C] == 0) {
                 a[0x3E] = 0;
                 _card_info(port);
@@ -880,7 +891,7 @@ void func_8018BF74(u8 *a)
                 return;
             }
             break;
-        case 2:
+        case 2: /* read error */
             CRD_MSG(0x35, D_800A2928);
             a[0x50] = 0x1E;
             a[0x44] = 0;
@@ -898,7 +909,7 @@ void func_8018BF74(u8 *a)
             a[1] = 0;
             a[0] = 0xF;
             break;
-        case 3:
+        case 3: /* no card */
             (a + a[0x46])[0x4A] = 0xFC;
             break;
         }
@@ -1112,7 +1123,9 @@ extern u8 D_1F800135;
 extern CrdMenu_CE40 D_800BF498_CrdMenu;
 extern s32 D_800174AC[];
 extern s32 D_800174B0[];
-void func_8018CE40(u8 *a)
+/* Draws the list of saves, three at a time, and scrolls it. +0x47 is the chosen one, +0x56 the scroll position
+ * while it moves, +0x54 where it moves to and +0x58 its speed, 8 at most. */
+void f_DrawSaveSlotList(u8 *a)
 {
     Rect_CE40 r;
     Prim_CE40 pr;
@@ -1128,6 +1141,7 @@ void func_8018CE40(u8 *a)
     s32 t;
     Prim_CE40 *pp_f;
 
+    /* Packets are drawn last to first: this one gives the whole screen back. */
     r.w = 0x140;
     r.h = 0xF0;
     p = g_UiPrimitiveCursor;
@@ -1140,6 +1154,7 @@ void func_8018CE40(u8 *a)
     ot[5] = (u32)p;
     m = *(s16 **)(a + 8);
     __asm__ volatile("");
+    /* Moving: stop on arrival, or go on if the button is still held. */
     if (*(s16 *)(a + 0x56) != 0) {
         ++*(s16 *)(a + 0x58);
         if (*(s16 *)(a + 0x58) >= 9) {
@@ -1175,6 +1190,7 @@ void func_8018CE40(u8 *a)
             }
         }
     }
+    /* Four boxes while moving, three when still. */
     if (*(s16 *)(a + 0x56) != 0) {
         n = m[0] - a[0x52];
         e = (u8 *)m + (a[0x52] * 0x3C + 4);
@@ -1190,6 +1206,7 @@ void func_8018CE40(u8 *a)
             n = 3;
         }
     }
+    /* Boxes are 48 lines apart; the chosen one is lit. */
     while (--n != -1) {
         sel = 1;
         if (*(s16 *)(a + 0x56) == 0) {
@@ -1199,6 +1216,7 @@ void func_8018CE40(u8 *a)
         e += 0x3C;
         x += 0x30;
     }
+    /* And this one keeps the list inside its window. */
     r.x = 0x18;
     r.w = 0x118;
     r.h = 0x8D;
@@ -1209,6 +1227,7 @@ void func_8018CE40(u8 *a)
     ot = g_RenderOrderingTables;
     *p = ot[5] | 0x02000000;
     ot[5] = (u32)p;
+    /* Arrows when there is more above or below. */
     if (a[0x47] != 0) {
         pr.b1 = 5;
         pp = &pr;
@@ -2194,10 +2213,10 @@ void func_8018F660(CrdMenu *a)
         a->x40 = 0;
         break;
     case 13:
-        func_8018BA68(a);
+        f_ReadMemoryCardDirectory(a);
         break;
     case 17:
-        func_8018BF74(a);
+        f_CheckMemoryCard(a);
         break;
     case 15:
         if (a->x41 == 0) {
@@ -2227,7 +2246,7 @@ void func_8018F854(CrdMenu *a)
         break;
     case 6:
     case 10:
-        func_8018CE40(a);
+        f_DrawSaveSlotList(a);
         break;
     case 7:
     case 11:
@@ -2299,7 +2318,10 @@ void func_8018FA88(u8 n)
     }
 }
 
-void func_8018FBCC(void)
+/* The memory card screens, one call per frame. x0 is the step, x46 the port in use, x3E the result of the last
+ * card operation (0 none yet, 1 fine, 2 error, 3 no answer, 4 new or not formatted), x3C bit 0 set while
+ * saving. */
+void f_UpdateMemoryCardMenu(void)
 {
     CrdMenu *a = &D_800BF498;
 
@@ -2309,16 +2331,16 @@ void func_8018FBCC(void)
     func_8018F660(a);
     f_PollMemoryCardPort(a);
     switch (D_800BF498.x0) {
-    case 0:
+    case 0: /* wait until both ports have answered */
         func_8018DC2C(a);
         break;
-    case 1:
+    case 1: /* choose a port */
         func_8018DD38(a);
         break;
-    case 2:
+    case 2: /* is there a card? reading it */
         func_8018DFEC(a);
         break;
-    case 3:
+    case 3: /* the list of saves has been read */
         k = a->x3E;
         j = k;
         if (k == 0) {
@@ -2344,22 +2366,22 @@ void func_8018FBCC(void)
         a->x1 = 0;
         a->x0 = 0xF;
         break;
-    case 4:
+    case 4: /* format the card? */
         func_8018E2B4(a);
         break;
-    case 5:
+    case 5: /* formatting */
         func_8018E54C(a);
         break;
-    case 6:
+    case 6: /* saving: choose a block */
         func_8018E6BC(a);
         break;
-    case 7:
+    case 7: /* write over it? */
         func_8018E95C(a);
         break;
-    case 8:
+    case 8: /* writing */
         func_8018EC00(a);
         break;
-    case 9:
+    case 9: /* saved: after half a second or a button, go on or leave */
         switch (a->x1) {
         case 0:
             a->x50 = 0x1E;
@@ -2384,16 +2406,16 @@ void func_8018FBCC(void)
             break;
         }
         break;
-    case 10:
+    case 10: /* loading: choose a save */
         func_8018ED94(a);
         break;
-    case 11:
+    case 11: /* load it? */
         func_8018EFDC(a);
         break;
-    case 12:
+    case 12: /* loading */
         func_8018F280(a);
         break;
-    case 13:
+    case 13: /* loaded: after half a second or a button, start the game */
         switch (a->x1) {
         case 0:
             a->x50 = 0x1E;
@@ -2410,10 +2432,10 @@ void func_8018FBCC(void)
             break;
         }
         break;
-    case 14:
+    case 14: /* a message to dismiss */
         func_8018F414(a);
         break;
-    case 15:
+    case 15: /* start again once the ports answer */
         if (a->x50 != 0) {
             a->x50--;
             break;
@@ -2424,7 +2446,7 @@ void func_8018FBCC(void)
             a->x0 = a->x3;
         }
         break;
-    case 16:
+    case 16: /* formatted: check the card again */
         func_8018F548(a);
         break;
     }

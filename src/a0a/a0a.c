@@ -688,28 +688,30 @@ void func_8010AA94(u8 *a, u8 *b) {
 
 extern u16 g_FrameCounter;
 extern u16 g_PurifiedAreas;
+/* Moves Tomba while he clings to a moving support (+0x10). skip: only keep him in place. */
 s32 func_8010AC84(u8 *a, u8 *b, s32 skip) {
     u8 *p;
     s16 ang;
 
     a[0x160] = 0;
     if (skip == 0) {
+        /* +0x40 counts frames, +0x147 is the side he faces. */
         switch (a[7]) {
-        case 0:
+        case 0: /* pushing off to turn round it */
             f_AccelerateTombaClingTurn(a);
             f_AdvanceActorSkeletalAnimation(a);
             break;
-        case 1:
+        case 1: /* slowing down */
             f_DecelerateTombaClingTurn(a);
             f_AdvanceActorSkeletalAnimation(a);
             break;
-        case 2:
+        case 2: /* hang still */
             a[0x5E] = 0;
             S16_AT(a, 0x42) = 0;
             f_SetTombaAnimationIfChanged(a, 0x29, 4);
             S16_AT(a, 0x40) = 0x5A;
             a[7]++;
-        case 3:
+        case 3: /* still; from time to time he looks round */
             if (--S16_AT(a, 0x40) == 0) {
                 S16_AT(a, 0x40) = 0x5A;
                 a[7]++;
@@ -722,7 +724,7 @@ s32 func_8010AC84(u8 *a, u8 *b, s32 skip) {
             func_8010AA94(a, b);
             f_AdvanceActorSkeletalAnimation(a);
             break;
-        case 4:
+        case 4: /* looking round */
             if (--S16_AT(a, 0x40) == 0) {
                 a[7]--;
                 S16_AT(a, 0x40) = ((rand() & 3) + 3) * 30;
@@ -734,7 +736,7 @@ s32 func_8010AC84(u8 *a, u8 *b, s32 skip) {
             func_8010AA94(a, b);
             f_AdvanceActorSkeletalAnimation(a);
             break;
-        case 5:
+        case 5: /* climbing up or down */
             f_AdvanceActorSkeletalAnimation(a);
             if (g_ButtonsHeld & PAD_UP) {
                 if (!(g_FrameCounter & 3)) {
@@ -756,7 +758,7 @@ s32 func_8010AC84(u8 *a, u8 *b, s32 skip) {
                 f_UpdateTombaClingVerticalMotion(a, b, 3);
             }
             break;
-        case 6:
+        case 6: /* just caught: go on with the direction held */
             if (g_ButtonsHeld & PAD_DIRECTIONS) {
                 if ((g_ButtonsHeld & g_ForwardButton) && a[0x147] == 0) {
                     a[7] = 0;
@@ -795,6 +797,7 @@ s32 func_8010AC84(u8 *a, u8 *b, s32 skip) {
         f_UpdateTombaClingVerticalMotion(a, b, 3);
     }
     p = *(u8 **)(a + 0x10);
+    /* Follow the support: round it, or only in height. */
     if (*(s32 *)(a + 0x158) != 0) {
         ang = S16_AT(a, 0x56) + 0x800;
         S16_AT(a, 0x2E) = S16_AT(p, 0x2C) + ((rcos(ang) * S16_AT(a, 0x152)) >> 12);
@@ -1355,6 +1358,8 @@ s32 f_SelectEvilPigArenaTarget(Actor *actor, s32 mode)
     D_1F80025C[1] = 0xFF;
     D_1F80025C[2] = 0xFF;
     D_1F80025C[3] = 0xFF;
+    /* In the first four arenas distances are flat and points far below Tomba do not count; in the other two
+     * they are in 3D. */
     switch (g_GameState.area) {
     case 10:
     case 11:
@@ -1362,6 +1367,7 @@ s32 f_SelectEvilPigArenaTarget(Actor *actor, s32 mode)
     case 14:
         fl = g_GameState.area == 11;
         for (i = 0; i < 0x29; i++) {
+            /* Two arenas have a part of their own (path 1): only points of the part Tomba is in. */
             if (fl) {
                 if (g_Tomba_zone == 1) {
                     if (D_8011BA78_SelPtArray[i].f != 1) {
@@ -1375,6 +1381,8 @@ s32 f_SelectEvilPigArenaTarget(Actor *actor, s32 mode)
             dz = g_TombaZ_u16 - D_8011BA78_SelPtArray[i].z;
             d = SquareRoot0(dx * dx + dz * dz);
             dy = g_TombaY_u16 - 0x190;
+            /* Keep the four nearest points within 1600 units: fill the free places, then replace one that is
+             * further. */
             if (d < 0x640 && dy < D_8011BA78_SelPtArray[i].y) {
                 found = 0;
                 for (k = 0; k < 4; k++) {
@@ -1407,11 +1415,13 @@ s32 f_SelectEvilPigArenaTarget(Actor *actor, s32 mode)
                     }
                 }
             }
+            /* And the nearest of all, in case none is that close. */
             if (d < best) {
                 best = d;
                 sel = i;
             }
         }
+        /* Which of the four: any, the first, or one of a pair, by the attack that comes next. */
         switch (mode) {
         case 0:
             i = (rand() & 0x30) >> 4;
@@ -1432,6 +1442,7 @@ s32 f_SelectEvilPigArenaTarget(Actor *actor, s32 mode)
             i++;
             break;
         }
+        /* Skip the empty places. */
         for (k = 0; k < 4; k++, i++) {
             j = D_1F80025C[i & 3];
             if (j != -1) {
@@ -1443,7 +1454,7 @@ s32 f_SelectEvilPigArenaTarget(Actor *actor, s32 mode)
         }
         a->scriptCommand = sel;
         return sel;
-    case 12:
+    case 12: /* the 3D ones */
     case 15:
         fl = g_GameState.area == 15;
         for (i = 0; i < 0x29; i++) {
@@ -1553,11 +1564,12 @@ void f_UpdateEvilPigRelocationAttack(u8 *a)
     ArenaPt *t, *t2, *t3;
     s32 o;
 
+    /* +0x64 is the attack that comes next: it decides where he appears and what he does there. */
     switch (a[6]) {
-    case 0:
+    case 0: /* crouch */
         f_SetActorAnimationIfChanged(a, 2, 6);
         a[6]++;
-    case 1:
+    case 1: /* until the animation's marked frame; then turn see-through */
         if (f_TestTombaOverlapsEvilPig(a) != 0) {
             a[0] = 2;
             f_SetActorAnimationIfChanged(a, 3, 2);
@@ -1574,7 +1586,7 @@ void f_UpdateEvilPigRelocationAttack(u8 *a)
             a[0xD] |= 2;
         }
         break;
-    case 2:
+    case 2: /* shoot up while fading out */
         if ((S16_AT(a, 0x4A) -= 0x300) < -0x3000) {
             S16_AT(a, 0x4A) = -0x3000;
         }
@@ -1586,7 +1598,7 @@ void f_UpdateEvilPigRelocationAttack(u8 *a)
         }
         a[0x19] = a[0x1A] = a[0x18] -= 8;
         break;
-    case 3:
+    case 3: /* gone; after 40 frames appear near Tomba */
         a[1] = 0;
         if (g_UsingItem != 0) {
             break;
@@ -1595,6 +1607,7 @@ void f_UpdateEvilPigRelocationAttack(u8 *a)
             break;
         }
         k = f_SelectEvilPigArenaTarget(a, S16_AT(a, 0x64));
+        /* Above the chosen point, on its path, not below the ground or below Tomba. */
         switch (g_GameState.area) {
         case 10:
         case 11:
@@ -1612,6 +1625,7 @@ void f_UpdateEvilPigRelocationAttack(u8 *a)
                 U16_AT(a, 0x32) = *(u16 *)&g_GroundHeight;
             }
             U16_AT(a, 0x32) = (u16)(U16_AT(a, 0x32) - 0x168) - (u16)(U16_AT(a, 0x86) - U16_AT(a, 0x84));
+            /* The height depends on the attack. */
             switch (S16_AT(a, 0x64)) {
             case 0:
             case 1:
@@ -1671,6 +1685,7 @@ void f_UpdateEvilPigRelocationAttack(u8 *a)
         S16_AT(a, 0x56) = f_StepWrappedAngleToward((s16)f_CalculateYawFromPositionToPoint(a + 0x2C, g_TombaX, g_TombaZ), S16_AT(a, 0x56), 0x80);
         f_ResolveActorAreaPlanePositionAndDirection(a);
         f_PlaySoundEffect(0x81, 0, 0);
+        /* The Earth Pig gets back the model parts he lends to his doubles. */
         if (g_GameState.area == 0xD && S16_AT(a, 0x6E) >= 2) {
             q = *(u8 **)(a + 0xE0);
             if (S32_AT(q, 0x40) == 0 && D_1F80025B == 0) {
@@ -1680,7 +1695,7 @@ void f_UpdateEvilPigRelocationAttack(u8 *a)
             }
         }
         break;
-    case 4:
+    case 4: /* come down while fading in */
         if ((S16_AT(a, 0x4A) -= 0x300) < 0) {
             S16_AT(a, 0x4A) = 0;
         }
@@ -1692,7 +1707,7 @@ void f_UpdateEvilPigRelocationAttack(u8 *a)
         a[0x19] = a[0x1A] = a[0x18] += 8;
         S16_AT(a, 0x56) = f_StepWrappedAngleToward((s16)f_CalculateYawFromPositionToPoint(a + 0x2C, g_TombaX, g_TombaZ), S16_AT(a, 0x56), 0x80);
         break;
-    case 5:
+    case 5: /* arrived: start the attack */
         a[0] = 1;
         f_SetActorAnimationIfChanged(a, 0, 6);
         switch (S16_AT(a, 0x64)) {
@@ -1753,11 +1768,13 @@ void f_UpdateEvilPigRushAttack(u8 *a)
     s32 k;
     s32 g;
 
+    /* Everything stops while an item is used. */
     if (g_UsingItem != 0) {
         return;
     }
     switch (a[6]) {
-    case 0:
+    case 0: /* choose the side */
+        /* Tomba is too close: jump away instead (sub-state 1). */
         if (f_TestTombaOverlapsEvilPig(a) != 0) {
             a[0] = 2;
             f_SetActorAnimationIfChanged(a, 3, 4);
@@ -1772,6 +1789,7 @@ void f_UpdateEvilPigRushAttack(u8 *a)
         } else {
             a[0xBE] = 0;
         }
+        /* A wall on that side: the same. */
         if (a[0x5F] != 0 && (a[0x5F] & 1) == a[0xBE]) {
             f_SetActorAnimationIfChanged(a, 3, 4);
             a[0] = 2;
@@ -1782,6 +1800,7 @@ void f_UpdateEvilPigRushAttack(u8 *a)
             break;
         }
         f_SetActorAnimationIfChanged(a, 7, 2);
+        /* Aim up or down at Tomba too, 0x80 (11 degrees) at most. */
         S16_AT(a, 0x44) = 0x3000;
         a[6]++;
         {
@@ -1799,7 +1818,7 @@ void f_UpdateEvilPigRushAttack(u8 *a)
             }
         }
         break;
-    case 1:
+    case 1: /* turn and draw back, until the animation's marked frame */
         if (f_TestTombaOverlapsEvilPig(a) != 0) {
             a[0] = 2;
             f_SetActorAnimationIfChanged(a, 3, 4);
@@ -1820,11 +1839,12 @@ void f_UpdateEvilPigRushAttack(u8 *a)
             S16_AT(a, 0x40) = 0x28;
             a[6]++;
             D_1F800250 = 1;
+            /* Off he goes: from now on he hurts (D_1F800250). */
             f_SpawnTransientEffect(D_8011BCE0[g_GameState.area - 10], 0);
             f_PlaySoundEffect(0x82, 0, 0);
         }
         break;
-    case 2:
+    case 2: /* rushing */
         s = (rcos(S16_AT(a, 0x6C)) * S16_AT(a, 0x44)) >> 12;
         c = (rsin(S16_AT(a, 0x6C)) * S16_AT(a, 0x44)) >> 12;
         if (a[0xBE] != 0) {
@@ -1833,6 +1853,7 @@ void f_UpdateEvilPigRushAttack(u8 *a)
         S32_AT(a, 0x2C) += S16_AT(a, 0x48) * s;
         S32_AT(a, 0x30) += c << 8;
         S32_AT(a, 0x34) += S16_AT(a, 0x4C) * s;
+        /* Test for walls at two heights, and for the ground. */
         if (a[0x5F] == 0) {
             s16 h = (S16_AT(a, 0x86) - S16_AT(a, 0x84)) / 2;
             s16 q = S16_AT(a, 0x84) / 2;
@@ -1865,9 +1886,11 @@ void f_UpdateEvilPigRushAttack(u8 *a)
                 }
             }
         }
+        /* 40 frames, or a wall. */
         if (--S16_AT(a, 0x40) == 0 || (a[0x5F] != 0 && (a[0x5F] & 1) == a[0xBE])) {
             a[6]++;
         }
+        /* Spin with the speed on some frames of the animation, turn to the front on the others. */
         if (U16_AT(*(u8 **)(a + 0x38), 2) != 0) {
             U16_AT(a, 0x56) -= __builtin_abs(S16_AT(a, 0x44) >> 4);
             break;
@@ -1879,7 +1902,7 @@ void f_UpdateEvilPigRushAttack(u8 *a)
         }
         S16_AT(a, 0x56) = f_StepWrappedAngleToward(g & 0xFFF, S16_AT(a, 0x56), 0x40);
         break;
-    case 3:
+    case 3: /* braking, with the same tests */
         s = (rcos(S16_AT(a, 0x6C)) * S16_AT(a, 0x44)) >> 12;
         c = (rsin(S16_AT(a, 0x6C)) * S16_AT(a, 0x44)) >> 12;
         if (a[0xBE] != 0) {
@@ -1942,7 +1965,7 @@ void f_UpdateEvilPigRushAttack(u8 *a)
         }
         S16_AT(a, 0x56) = f_StepWrappedAngleToward(g & 0xFFF, S16_AT(a, 0x56), 0x40);
         break;
-    case 4:
+    case 4: /* stopped: rush again, or rest in one of two ways */
         if (f_TestTombaOverlapsEvilPig(a) != 0) {
             a[0] = 2;
             f_SetActorAnimationIfChanged(a, 3, 4);
@@ -2022,8 +2045,10 @@ void f_UpdateEvilPigHitAndCaptureState(u8 *a, Tomba *tomba)
     s32 s, c;
     s16 v44;
 
+    /* What was done to him: 1 Tomba has hold of him, 3 Tomba threw him, anything else a weapon hit him. +0x6E
+     * counts the times he must still be put in the bag. */
     switch (a[5]) {
-    case 0:
+    case 0: /* hit: knocked back, vanishes and comes back somewhere else */
     case 2:
     case 4:
     case 5:
@@ -2034,7 +2059,7 @@ void f_UpdateEvilPigHitAndCaptureState(u8 *a, Tomba *tomba)
     case 10:
     case 11:
         switch (a[6]) {
-        case 0:
+        case 0: /* away from the hit, or from Tomba's side for kind 2 */
             {
                 u8 *g = (u8 *)&g_SceneState;
                 if (g[0x39] != 0) {
@@ -2066,7 +2091,7 @@ void f_UpdateEvilPigHitAndCaptureState(u8 *a, Tomba *tomba)
             f_SetActorAnimationIfChanged(a, 9, 4);
             f_ApplyActorOrientationToRotation(a, 0);
             break;
-        case 1:
+        case 1: /* going up; turns see-through at the top */
             if ((S16_AT(a, 0x4A) += 0x360) > 0) {
                 a[0x18] = a[0x19] = a[0x1A] = 0x80;
                 a[6]++;
@@ -2092,7 +2117,7 @@ void f_UpdateEvilPigHitAndCaptureState(u8 *a, Tomba *tomba)
             f_ResolveActorAreaPlanePositionAndDirection(a);
             f_ApplyActorOrientationToRotation(a, 0);
             break;
-        case 2:
+        case 2: /* falling and fading out, then on to his next attack (from step 3 of the relocation) */
             S16_AT(a, 0x4A) += 0x360;
             if (S16_AT(a, 0x4A) > 0x3000) {
                 S16_AT(a, 0x4A) = 0x3000;
@@ -2133,9 +2158,9 @@ void f_UpdateEvilPigHitAndCaptureState(u8 *a, Tomba *tomba)
             break;
         }
         break;
-    case 1:
+    case 1: /* held by Tomba */
         switch (a[6]) {
-        case 0:
+        case 0: /* the bag wakes up (D_1F800246) */
             S16_AT(a, 0x80) = 0x64;
             S16_AT(a, 0x82) = 0xC8;
             if (g_GameState.area == 0xD) {
@@ -2152,14 +2177,16 @@ void f_UpdateEvilPigHitAndCaptureState(u8 *a, Tomba *tomba)
             f_PlaySoundEffect(0x87, 0, 0);
             S16_AT(a, 0x40) = 0x5A;
             /* fallthrough */
-        case 1:
+        case 1: /* he can be held for 90 frames */
             if (S16_AT(a, 0x40) == 0) {
                 if (g_GameState.area == 0xF) {
                     f_PlaySoundEffect(0x8C, 0, 0);
                 }
+                /* Thrown or dropped in time. */
                 if (U16_AT(tomba, 0x4) != 0x301 || (tomba->subState == 3 && tomba->step >= 3)) {
                     a[6]++;
                 } else if (tomba->flags == 1 && tomba->subState == 3 && tomba->step < 3) {
+                    /* Too late: he breaks free and hurts Tomba. */
                     S16_AT(a, 0x2E) = tomba->x;
                     S16_AT(a, 0x36) = tomba->z;
                     {
@@ -2181,7 +2208,7 @@ void f_UpdateEvilPigHitAndCaptureState(u8 *a, Tomba *tomba)
                 S16_AT(a, 0x40)--;
             }
             /* fallthrough */
-        case 2:
+        case 2: /* Tomba turns to face the bag, whose place is D_1F800240 / 242 / 244 */
         {
             s16 r = f_StepWrappedAngleToward((s16)f_CalculateYawFromPositionToPoint(a + 0x2C, D_1F800240, D_1F800244), S16_AT(a, 0x56), 0x80);
             s16 x = D_1F800240;
@@ -2195,9 +2222,9 @@ void f_UpdateEvilPigHitAndCaptureState(u8 *a, Tomba *tomba)
             break;
         }
         break;
-    case 3:
+    case 3: /* thrown */
         switch (a[6]) {
-        case 0:
+        case 0: /* he always flies towards the bag, for 90 frames at most */
             D_1F800250 = 0;
             a[0] = 4;
             MEMBER_AT(s16, a, 0x80) = 0x64;
@@ -2226,7 +2253,7 @@ void f_UpdateEvilPigHitAndCaptureState(u8 *a, Tomba *tomba)
                 S16_AT(a, 0x6A) = -0x200;
             }
             break;
-        case 1:
+        case 1: /* rolling in the air */
             S16_AT(a, 0x58) = (U16_AT(a, 0x58) + 0x200) & 0xFFF;
             s = (rcos(S16_AT(a, 0x56)) * S16_AT(a, 0x44)) >> 12;
             c = rsin(S16_AT(a, 0x56));
@@ -2235,6 +2262,7 @@ void f_UpdateEvilPigHitAndCaptureState(u8 *a, Tomba *tomba)
             if (a[0x2B] == 0) {
                 f_UpdateEvilPigBattleCameraTracking(g_CameraState_u8Array, a, S16_AT(a, 0x6A));
             }
+            /* He hit something, or he missed. */
             if (a[0x5E] != 0) {
                 D_1F800246_u8 = 0;
                 a[6] = 4;
@@ -2247,7 +2275,7 @@ void f_UpdateEvilPigHitAndCaptureState(u8 *a, Tomba *tomba)
                 S16_AT(a, 0x40)--;
             }
             break;
-        case 2:
+        case 2: /* being swallowed: shrinks and spins */
         {
             s16 t;
             s16 k;
@@ -2277,14 +2305,14 @@ void f_UpdateEvilPigHitAndCaptureState(u8 *a, Tomba *tomba)
             f_UpdateEvilPigBattleCameraTracking(g_CameraState_u8Array, a, S16_AT(a, 0x6A));
             break;
         }
-        case 3:
+        case 3: /* inside the bag, out of sight */
             a[1] = 2;
             S16_AT(a, 0xB8) = 0x1000;
             S16_AT(a, 0xBA) = 0x1000;
             S16_AT(a, 0xBC) = 0x1000;
             f_UpdateEvilPigBattleCameraTracking(g_CameraState_u8Array, a, S16_AT(a, 0x6A));
             break;
-        case 4:
+        case 4: /* bounced off something (4), or spat out of the bag (6): falls and fades out */
         case 6:
             if (a[6] == 6) {
                 f_UpdateEvilPigBattleCameraTracking(g_CameraState_u8Array, a, S16_AT(a, 0x6A));
@@ -2318,6 +2346,7 @@ void f_UpdateEvilPigHitAndCaptureState(u8 *a, Tomba *tomba)
                 if (--S16_AT(a, 0x40) == 0) {
                     if (a[6] == 6) {
                         D_1F800246_u8 = 0;
+                        /* The Water Pig's second time starts a scene. */
                         if (g_GameState.area == 0xE && S16_AT(a, 0x6E) == 1) {
                             g_ScriptedInteractionMode = 2;
                             g_Area0SpawnedIndexedPickupMask = 1;
@@ -2343,7 +2372,7 @@ void f_UpdateEvilPigHitAndCaptureState(u8 *a, Tomba *tomba)
             S32_AT(a, 0x2C) += (rcos(S16_AT(a, 0x56)) * S16_AT(a, 0x44)) >> 4;
             S32_AT(a, 0x34) -= (rsin(S16_AT(a, 0x56)) * S16_AT(a, 0x44)) >> 4;
             break;
-        case 5:
+        case 5: /* back to the fight, as after a hit */
             a[0x2B] = 0;
             a[1] = 2;
             f_SelectNextEvilPigAttack(a);
@@ -2357,7 +2386,7 @@ void f_UpdateEvilPigHitAndCaptureState(u8 *a, Tomba *tomba)
             S16_AT(a, 0x58) = 0;
             S16_AT(a, 0x56) = 0;
             break;
-        case 7:
+        case 7: /* missed: rolls on, slower and slower, until he is upright */
         {
             s32 t;
             f_SetCameraFocusPosition(a + 0x2C);
@@ -2377,7 +2406,7 @@ void f_UpdateEvilPigHitAndCaptureState(u8 *a, Tomba *tomba)
             S16_AT(a, 0x36) += -(c * S16_AT(a, 0x44)) >> 12;
             break;
         }
-        case 8:
+        case 8: /* back to the fight from there */
             D_1F800246_u8 = 0;
             a[1] = 2;
             a[0x2B] = 0;
@@ -2390,7 +2419,7 @@ void f_UpdateEvilPigHitAndCaptureState(u8 *a, Tomba *tomba)
             S16_AT(a, 0x54) = 0;
             S16_AT(a, 0x58) = 0;
             break;
-        case 9:
+        case 9: /* wait for that scene to end */
             a[1] = 2;
             if (g_Area0SpawnedIndexedPickupMask == 0x80) {
                 a[6] = 5;
@@ -2400,6 +2429,7 @@ void f_UpdateEvilPigHitAndCaptureState(u8 *a, Tomba *tomba)
         }
         break;
     }
+/* Contacts last one frame. While active is 0 he is drawn from here. */
 end:
     a[0x5E] = 0;
     a[0x29] = 0;
@@ -2684,14 +2714,14 @@ void f_UpdateEvilPigLeapingAttack(Actor *actor)
         return;
     }
     switch (actor->step) {
-    case 0:
+    case 0: /* choose the side Tomba is on */
         if (f_TestWrappedAngleSide((s16)f_CalculateYawFromPositionToPoint(POS(actor), g_TombaX, g_TombaZ), actor->unk60, 0) != 0) {
             actor->mirrored = 1;
         } else {
             actor->mirrored = 0;
         }
         actor->step++;
-    case 1:
+    case 1: /* turn, and aim the leap by his distance */
         if (actor->mirrored == 0) {
             k = AS_U16(actor->unk60) & 0xFFF;
         } else {
@@ -2715,7 +2745,7 @@ void f_UpdateEvilPigLeapingAttack(Actor *actor)
             }
         }
         break;
-    case 2:
+    case 2: /* leap, with tests for walls and the ground */
         actor->rotZ = f_StepWrappedAngleToward(actor->unk62, actor->rotZ, 0x80);
         if (actor->mirrored == 0) {
             k = AS_U16(actor->unk60) & 0xFFF;
@@ -2766,7 +2796,7 @@ void f_UpdateEvilPigLeapingAttack(Actor *actor)
             actor->timer = 0x28;
         }
         break;
-    case 3:
+    case 3: /* rest */
         if (actor->timer % 10 == 0) {
             f_PlaySoundEffect(0x30, -0xC, 0);
         }
@@ -2823,7 +2853,7 @@ void f_UpdateEvilPigBattleActor(u8 *a)
     u8 *p;
 
     switch (a[4]) {
-    case 0:
+    case 0: /* build him */
         switch (a[5]) {
         case 0:
             t = g_FileTable_u8Array;
@@ -2863,6 +2893,7 @@ void f_UpdateEvilPigBattleActor(u8 *a)
             }
             *(void **)(a + 0x3C) = *(void **)(t + 0x4C);
             D_1F80024C_u8Ptr = a;
+            /* The introduction is only for the first fight here. */
             if (D_800BFA1A & 1) {
                 *(void **)(a + 0x7C) = D_80127A84;
                 a[5]++;
@@ -2873,7 +2904,7 @@ void f_UpdateEvilPigBattleActor(u8 *a)
             f_InitializeActorScript(a, D_80127A84, D_8011BCF8);
             set_state(a, f_UpdateEvilPigBattleIntroduction);
             break;
-        case 1:
+        case 1: /* ready to fight: he must be put in the bag this many times (+0x6E) */
             a[4] = 1;
             a[5] = 0;
             a[6] = 0;
@@ -2891,12 +2922,13 @@ void f_UpdateEvilPigBattleActor(u8 *a)
             break;
         }
         break;
-    case 1:
+    case 1: /* fighting */
         a[1] = 1;
         S16_AT(a, 0x80) = 0x5A;
         S16_AT(a, 0x82) = 0xB4;
         S16_AT(a, 0x84) = 0xAA;
         S16_AT(a, 0x86) = 0x10E;
+        /* Stunned for some frames. */
         if (a[0x2B] != 0) {
             a[0x2B]--;
         } else {
@@ -2904,7 +2936,7 @@ void f_UpdateEvilPigBattleActor(u8 *a)
                 f_AdvanceActorAnimationAndStoreCompletion(a);
             }
             switch (a[5]) {
-            case 0:
+            case 0: /* standing: choose the next attack */
                 {
                     u8 *g = g_SceneState_u8Array;
                     if (((s8 *)g)[5] != 0 || g[1] != 0) {
@@ -2928,16 +2960,16 @@ void f_UpdateEvilPigBattleActor(u8 *a)
                 }
                 S16_AT(a, 0x56) = f_StepWrappedAngleToward((s16)f_CalculateYawFromPositionToPoint(a + 0x2C, g_TombaX, g_TombaZ), S16_AT(a, 0x56), 0x80);
                 break;
-            case 1:
+            case 1: /* vanish and appear somewhere else */
                 f_UpdateEvilPigRelocationAttack(a);
                 break;
-            case 2:
+            case 2: /* rush */
                 f_UpdateEvilPigRushAttack(a);
                 break;
             case 3:
                 f_UpdateEvilPigTauntState(a);
                 break;
-            case 4:
+            case 4: /* rest a while */
                 if (g_UsingItem != 0) {
                     break;
                 }
@@ -2966,6 +2998,7 @@ void f_UpdateEvilPigBattleActor(u8 *a)
                 break;
             }
         }
+        /* Draw him; contacts last one frame. */
         if (a[1] != 0) {
             f_QueueClass2Or9ActorForRender(a);
             f_UpdateActorScaledOffsetModelTransforms(a);
@@ -2974,7 +3007,7 @@ void f_UpdateEvilPigBattleActor(u8 *a)
         a[0x5E] = 0;
         a[0x29] = 0;
         break;
-    case 2:
+    case 2: /* hit, held or thrown */
         f_UpdateEvilPigHitAndCaptureState(a, pl);
         break;
     case 3:
@@ -3074,7 +3107,9 @@ extern void *g_UiPrimitiveCursor;
 extern u8 D_8011BF14_u8;
 extern u8 D_8011BF16_u8;
 extern u8 D_8011BF1A_u8;
-u32 *func_8010F97C(u32 *f, u32 *ot, s32 n)
+/* Draws n textured triangles (0x24 bytes each) of a scenery model. The bits of the top byte of the second word:
+ * 1 / 2 sort by the furthest / nearest corner, 4 and 8 move the texture by one of the two running offsets. */
+u32 *f_DrawScrollingTextureGt3Batch(u32 *f, u32 *ot, s32 n)
 {
     s32 sa[6];
     s32 *otz = (s32 *)0x1F800004;
@@ -3199,7 +3234,8 @@ typedef struct {
     u16 x3, y3;
     u32 uv3;
 } T2PolyGT4;
-u32 *func_8010FD74(u32 *f, u32 *ot, s32 n)
+/* The same for quads (0x2C bytes each). */
+u32 *f_DrawScrollingTextureGt4Batch(u32 *f, u32 *ot, s32 n)
 {
     s32 sa[4];
     s32 sb[4];
@@ -3367,9 +3403,9 @@ void f_DrawAreaEnvironment(PartList *a)
     for (; p < end; p++) {
         e = &tbl[*p];
         v = *e;
-        r = func_8010F97C(e + 1, ot, v & 0xFF);
+        r = f_DrawScrollingTextureGt3Batch(e + 1, ot, v & 0xFF);
         v >>= 16;
-        func_8010FD74(r, ot, v & 0xFF);
+        f_DrawScrollingTextureGt4Batch(r, ot, v & 0xFF);
     }
     D_8011BF18 = (D_8011BF18 - 1) & 0x3F;
     if (--D_8011BF1C < 0) {
@@ -4639,7 +4675,9 @@ AreaPolyFT4 *f_DrawEvilPigPortalCrossQuads(AreaPolyFT4 *p, s32 x, s32 y, s32 w, 
 }
 
 extern u8 *D_8011EB74[];
-void func_801131DC(Actor *actor)
+/* Draws the ball of light of an Evil Pig scene: a glow, a shell of small sprites turning round it and, in state
+ * 1, three rings of lens flare between it and the middle of the screen. */
+void f_DrawEvilPigPortal(Actor *actor)
 {
     s16 v[4];
     struct { s16 x, y; } sxy;
@@ -4667,6 +4705,7 @@ void func_801131DC(Actor *actor)
         return;
     }
     gte_stsxy(&sxy);
+    /* acc: how far outside the screen it is, as a negative number; past 50 nothing is drawn. */
     x = sxy.x;
     if (x < 0) {
         acc = x;
@@ -4688,6 +4727,7 @@ void func_801131DC(Actor *actor)
     }
     dx = 160 - x;
     dy = 120 - y;
+    /* The flares lie on the line through the middle of the screen, weaker towards the edges. */
     if (actor->state == 1) {
         void *pp = g_UiPrimitiveCursor;
         s32 ax, ay;
@@ -4706,6 +4746,7 @@ void func_801131DC(Actor *actor)
     b = actor;
     p84 = D_1F800084;
     p88 = &D_1F800088;
+    /* The glow. */
     if (POS_Z(actor) == 0) {
         return;
     }
@@ -4733,6 +4774,7 @@ void func_801131DC(Actor *actor)
     gte_ldfcdir(0, 0, 0x3FC);
     f_SetEffectProjectionTransform(6);
     kb = g_FrameCounter << 5;
+    /* The shell: eight rings, with fewer sprites towards the poles; the whole swings and turns. */
     for (j = 0; j < 0x1000; j += 0x200) {
         ang = ((rcos(g_FrameCounter << 6) << 7) >> 12) + j;
         sn = rcos(ang);
@@ -5537,6 +5579,8 @@ typedef struct {
 typedef struct { s16 vx, vy, vz, pad; } SVec_7dd5;
 extern void f_ProjectAndQueueFourVertexPrimitive();
 #define B(o) (((u8 *)PP)[o])
+/* Draws a hanging rope in pieces 80 units long that sway with a sine, still at both ends, and its foot; tells
+ * Tomba where the rope is while he hangs from it. */
 void func_80114E64(u8 *a)
 {
     SVec_7dd5 *VV = (SVec_7dd5 *)0x1F800028;
@@ -5594,6 +5638,7 @@ void func_80114E64(u8 *a)
         PP->uv1 = u1;
         PP->uv2 = u2;
         PP->uv3 = u3;
+        /* Bend the top and bottom of each piece. */
         for (i = 0; i <= n + 2; i++) {
             if (S16_AT(a, 0x7E) != 0) {
                 s32 r, q;
@@ -5609,6 +5654,7 @@ void func_80114E64(u8 *a)
                 if (a[0x29] != 0) {
                     s32 y = *(s32 *)(o + 0x30);
                     s32 py = g_TombaY;
+                    /* This is the piece Tomba is on. */
                     if (py >= y + VV[0].vy && py < y + VV[2].vy) {
                         if (!(tomba->facing & 1)) {
                             tomba->supportDistance = U16_AT(a, 0x82) - (U16_AT(a, 0x80) + r);
@@ -6379,7 +6425,7 @@ void f_UpdateEvilPigRobeRewardActor(u8 *a)
     s32 k;
 
     switch (a[4]) {
-    case 0:
+    case 0: /* build the robe of this arena */
         if (f_InitializeMultiPartActorModel(a, 5, g_FileTable[g_EvilPigRobeModelResourcesByArea[g_GameState.area - 10]], D_80126A1C) == 0) {
             S32_AT(a, 0x3C) = g_FileTable[g_EvilPigRobeSecondaryResourcesByArea[g_GameState.area - 10]];
             f_StartActorSkeletalAnimation(a, D_80017FC0, 0);
@@ -6394,16 +6440,16 @@ void f_UpdateEvilPigRobeRewardActor(u8 *a)
             a[4]++;
         }
         break;
-    case 1:
+    case 1: /* comes down turning until Tomba takes it */
         U16_AT(a, 0x32) += 8;
         U16_AT(a, 0x56) += 0x40;
         f_TestAndQueueActorForRender(a);
         f_AdvanceActorAnimationAndStoreCompletion(a);
         f_UpdateActorScaledOffsetModelTransforms(a);
         break;
-    case 2:
+    case 2: /* taken */
         switch (a[5]) {
-        case 0:
+        case 0: /* into the inventory */
             f_AddItemWithMessage(g_EvilPigRobeItemsByArea[g_GameState.area - 10], 1);
             f_DespawnGrabbedItem(a);
             S16_AT(a, 0x40) = 60;
@@ -6416,16 +6462,17 @@ void f_UpdateEvilPigRobeRewardActor(u8 *a)
                 f_BeginScriptedInteractionAudio(1, 3);
             }
             break;
-        case 2:
+        case 2: /* its speech */
             if (f_RunEvilPigRobeCaptureScripts(a) != 0) {
                 a[5]++;
             }
             break;
-        case 3:
+        case 3: /* remember it: one bit per robe */
             k = g_GameState.area - 10;
             g = G;
             v = g[0x1A8] | (1 << k);
             g[0x1A8] = v;
+            /* All five have a speech of their own. */
             if ((v & 0x1F) == 0x1F) {
                 a[6] = 0;
                 a[5]++;
@@ -6438,7 +6485,7 @@ void f_UpdateEvilPigRobeRewardActor(u8 *a)
                 a[5]++;
             }
             break;
-        case 5:
+        case 5: /* leave for the area that this Pig had cursed, now clean */
             a[4] = 3;
             q = (u8 *)&g_SceneState;
             q[0x31] = 1;
@@ -6550,7 +6597,7 @@ void f_UpdateEvilPigCaptureApproachSequence(u8 *a)
     u16 t;
 
     switch (a[6]) {
-    case 0:
+    case 0: /* close in on the Pig (b) */
         f_StartControllerVibration(0, 0, 0x81, 2);
         f_UpdateEvilPigCaptureDeformation(a);
         if (f_MoveEvilPigCaptureActorTowardBoss(a, b) != 0) {
@@ -6563,7 +6610,7 @@ void f_UpdateEvilPigCaptureApproachSequence(u8 *a)
             U16_AT(a, 0x6A) = U16_AT(a, 0x36);
         }
         break;
-    case 1:
+    case 1: /* swallow him: a push there and back */
         r = f_UpdateEvilPigCaptureDeformation(a);
         if (S16_AT(a, 0x44) > 0x3000) {
             done = 1;
@@ -6579,15 +6626,17 @@ void f_UpdateEvilPigCaptureApproachSequence(u8 *a)
         if (done && r) {
             U16_AT(a, 0x2E) = U16_AT(a, 0x66);
             U16_AT(a, 0x36) = U16_AT(a, 0x6A);
+            /* One time less to go. */
             U16_AT(b, 0x6E)--;
             a[7] = 6;
             S16_AT(a, 0x64) = 0;
             a[6]++;
         }
         break;
-    case 2:
+    case 2: /* shaking with him inside */
         U16_AT(a, 0x32) = S16_AT(a, 0x68) - 0x20 + (rand() & 0x3F);
         if (f_UpdateEvilPigCaptureDeformation(a) != 0) {
+            /* That was the last one: he stays in. */
             if (S16_AT(b, 0x6E) == 0) {
                 D_800BF84C = 1;
                 f_QueueBackgroundTrackAfterFade(0xFE);
@@ -6607,7 +6656,7 @@ void f_UpdateEvilPigCaptureApproachSequence(u8 *a)
             U16_AT(a, 0x36) = U16_AT(a, 0x6A);
         }
         break;
-    case 3:
+    case 3: /* spit him out */
         if (f_UpdateEvilPigCaptureDeformation(a) != 0) {
             k = 1;
             a[6] += k;
@@ -6616,6 +6665,7 @@ void f_UpdateEvilPigCaptureApproachSequence(u8 *a)
             if (g_GameState.area == 15) {
                 k = 2;
             }
+            /* Near the end he loses part of his model (his clothes). */
             if (S16_AT(b, 0x6E) == k) {
                 switch (g_GameState.area) {
                 case 10:
@@ -6645,7 +6695,7 @@ void f_UpdateEvilPigCaptureApproachSequence(u8 *a)
             U16_AT(a, 0x40) = 0x14;
         }
         break;
-    case 4:
+    case 4: /* rest */
         if (--S16_AT(a, 0x40) == 0) {
             a[0x29] = 0;
             a[5] = 0;
@@ -6680,7 +6730,7 @@ void f_UpdateEvilPigDefeatAndRewardSequence(u8 *a)
     u16 w;
 
     switch (a[6]) {
-    case 0:
+    case 0: /* the bag closes over him: one Pig Bag used */
         if (f_UpdateEvilPigCaptureDeformation(a) != 0) {
             f_MarkEvilPigBagItemUsed(g_GameState.area - 10);
             p[4] = 3;
@@ -6688,7 +6738,7 @@ void f_UpdateEvilPigDefeatAndRewardSequence(u8 *a)
             a[6]++;
         }
         break;
-    case 1:
+    case 1: /* a second effect */
         if (--S16_AT(a, 0x40) == 0) {
             S16_AT(a, 0x40) = 0x3C;
             f_SpawnTransientEffectAtFixedPosition(g_EvilPigDefeatEffectsAByArea[g_GameState.area - 10], a + 0x2C, -0x50);
@@ -6696,7 +6746,7 @@ void f_UpdateEvilPigDefeatAndRewardSequence(u8 *a)
             f_PlaySoundEffect(0x84, 0, 0);
         }
         break;
-    case 2:
+    case 2: /* the bag shrinks to nothing; the event is cleared */
         if ((S16_AT(a, 0xB8) -= 0x80) < 0) {
             S16_AT(a, 0xB8) = 0;
         }
@@ -6715,7 +6765,7 @@ void f_UpdateEvilPigDefeatAndRewardSequence(u8 *a)
             g_ScriptedInteractionMode = 2;
         }
         break;
-    case 3:
+    case 3: /* after its message, put Tomba at the entrance of the arena, with the bag above him */
         if (f_IsEventPresentationComplete() != 0) {
             D_1F800246_u8 = 0;
             D_800BF841 = 0;
@@ -6752,7 +6802,7 @@ void f_UpdateEvilPigDefeatAndRewardSequence(u8 *a)
             S16_AT(a, 0x36) = w;
         }
         break;
-    case 4:
+    case 4: /* it comes down in front of him; the Last Pig has a speech first */
         if ((S16_AT(a, 0x4A) -= 0x200) < 0) {
             S16_AT(a, 0x4A) = 0;
             if (g_GameState.area == 0xF) {
@@ -6767,7 +6817,7 @@ void f_UpdateEvilPigDefeatAndRewardSequence(u8 *a)
         }
         S32_AT(a, 0x30) += S16_AT(a, 0x4A) << 8;
         break;
-    case 5:
+    case 5: /* it bursts */
         if (--S16_AT(a, 0x40) == 0) {
             f_SpawnTransientEffectAtFixedPosition(g_EvilPigDefeatEffectsBByArea[g_GameState.area - 10], a + 0x2C, -0x1E);
             f_PlaySoundEffect(0x85, 0, 0);
@@ -6775,7 +6825,7 @@ void f_UpdateEvilPigDefeatAndRewardSequence(u8 *a)
             a[6]++;
         }
         break;
-    case 6:
+    case 6: /* leaving the robe, or the ending in the last arena */
         a[1] = 1;
         if (--S16_AT(a, 0x40) == 0) {
             a[6]++;
@@ -6795,14 +6845,14 @@ void f_UpdateEvilPigDefeatAndRewardSequence(u8 *a)
             }
         }
         break;
-    case 7:
+    case 7: /* done */
         a[1] = 1;
         a[4] = 3;
         break;
     case 8:
     case 9:
         break;
-    case 10:
+    case 10: /* the Last Pig's speech */
         f_RunActorScriptInterpreter(a);
         if (a[0x70] == 0xFF) {
             S16_AT(a, 0x40) = 0x14;
@@ -6850,7 +6900,7 @@ static inline void epc_circle(Actor *actor)
 void f_UpdateEvilPigCaptureControllerActor(Actor *actor)
 {
     switch (actor->state) {
-    case 0:
+    case 0: /* the bag; above the arena until the introduction asks for it */
         switch (actor->subState) {
         case 0:
             if (f_InitializeSinglePartActorModel(actor, 0xC, 3) != 0) {
@@ -6887,7 +6937,7 @@ void f_UpdateEvilPigCaptureControllerActor(Actor *actor)
             break;
         case 1:
             break;
-        case 2:
+        case 2: /* coming down, with the camera on it */
             actor->y += 0x10;
             if (actor->unk7C < actor->y) {
                 actor->y = actor->unk7C;
@@ -6899,7 +6949,7 @@ void f_UpdateEvilPigCaptureControllerActor(Actor *actor)
                 f_UpdateActorUnscaledModelTransforms(actor);
             }
             break;
-        case 3:
+        case 3: /* floating until the introduction ends */
             if (g_ScriptedInteractionMode == 0) {
                 actor->state = 1;
                 actor->subState = 0;
@@ -6912,9 +6962,9 @@ void f_UpdateEvilPigCaptureControllerActor(Actor *actor)
             break;
         }
         break;
-    case 1:
+    case 1: /* fighting; it circles round the arena */
         switch (actor->subState) {
-        case 0:
+        case 0: /* idle: turn to the side, or to Tomba when he holds the Pig (then sub-state 1) */
             epc_circle(actor);
             actor->unk62 = (AS_U16(actor->unk62) + 8) & 0xFFF;
             f_UpdateEvilPigCaptureDeformation(actor);
@@ -6930,23 +6980,24 @@ void f_UpdateEvilPigCaptureControllerActor(Actor *actor)
             actor->y = AS_U16(actor->unk7C) + (rsin(actor->unk60) >> 4);
             actor->unk60 = (AS_U16(actor->unk60) + 0x40) & 0xFFF;
             break;
-        case 1:
+        case 1: /* open, waiting for the throw */
             if (D_800BF841 == 0) {
                 epc_circle(actor);
                 actor->unk62 = (AS_U16(actor->unk62) + 8) & 0xFFF;
             }
             f_UpdateEvilPigCaptureActorPresentation(actor);
             break;
-        case 2:
+        case 2: /* swallowing */
             f_UpdateEvilPigCaptureApproachSequence(actor);
             break;
-        case 3:
+        case 3: /* the last time */
             f_UpdateEvilPigDefeatAndRewardSequence(actor);
             break;
         }
         if (actor->active == 0 && f_TestEvilPigCaptureActorVisible(actor) != 0) {
             f_UpdateActorScaledModelTransforms(actor);
         }
+        /* Tell the others where it is. */
         D_1F800240 = actor->x;
         D_1F800242 = actor->y;
         D_1F800244 = S16_AT(actor, 0x36);
