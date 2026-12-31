@@ -3,6 +3,14 @@
 Update this file whenever something lands or a task is decided. Newest first.
 The step-by-step plan is docs/ROADMAP.md (tick its boxes as steps land).
 
+## 2026-12-31 (9): the Android / wasm program built again
+
+- Built from 3bf3228 after the last matching rounds and the readability passes; nothing had to be fixed in the port. The wasm2c build against the one of
+  0.2.1-beta: attract 6000 frames and a warp into each of the 22 areas (0-15 hex, 1300 vblanks of play each) the same bytes and positions; the arm64 build under qemu
+  the same first 2000 frames of the attract route. The APK was started in the Android 10 emulator. Not checked: a real phone. Nothing published.
+- `tools/session_bootstrap.sh` skipped the newer patched compilers on a machine set up before them (`gcc-2.8.1-nocse-fp/cpp` missing, 22 of 29 programs): it now
+  looks for every one that setup_native.sh makes. A wasm / port build after an incomplete matching build uses stale ELF files without saying so: check 29 / 29 first.
+
 ## 2026-12-31 (8): comments inside the code (batch 3: the areas)
 
 - The areas a00-a08 and what was left of a0a-a0l and MAIN: every function of more than 100 lines is now explained inside, state by

@@ -326,6 +326,7 @@ Discs: docs/DISCS.md. Plan and numbers: docs/PLAN.md. **Step-by-step roadmap: do
 - 64-bit / ARM port (docs/PORT.md §0.8): `python3 port/wasm/build.py [--from STEP] [--until STEP]` -> `build/wasm/tomba2w`
   (gen_t2.py `PORT_ARCH=wasm`, clang wasm32, link_ir.py, wasm2c 1.0.36, patch_w2c.py, host.c). Compare its frames with an
   i386 build whose gpu.c has `-msse2 -mfpmath=sse` (x87 rounds some pixels differently).
+- Before a port / wasm / Android build: `tools/build.py` must say 29 OK (else stale ELF files are used silently).
 - Android app (docs/PORT.md §0.9): `KEYSTORE=... bash tools/port_android_package.sh OUT.apk [abis]` (port/android; the
   viewer and host.c are shared with the PC and wasm builds: check those after touching them). Never commit the APK, the
   key or the icon. Compressed discs (Android and PC, `tomba2-unpack`): port/tools/unpack/unpack.c; fast forward: bit 1 of the pad word, port/shims/pad.c `port_turbo`; vibration: `--rumble N`, port/shims/pad.c `port_pad_motors`.

@@ -968,6 +968,7 @@ struct-member form of a cast access, regswap `member` toggles every one)
   native-to-native direct call (func_80059D28 -> func_8005950C): use a game flag instead (0x800BF841 skips the
   player update). T2's walls: Tomba's speed is zeroed by the terrain probes and he is kept on the area's 2.5D
   plane (f_ProjectActorOntoAreaPlane); the debug overlay draws into the RGB copy of the frame, never into VRAM.
+- Check that the matching build says 29 / 29 before a port or wasm build: with a program missing they use its stale ELF without saying so.
 - The port's N x drawing (`--internal-res`) is noted down and drawn later by threads: anything that writes to VRAM inside a
   drawing list calls `hd_flush()` first (docs/PORT.md §0.2.10). Speed on a phone: compare `build/wasm/tomba2w` runs, never the emulator.
 - Newly matched functions run native in the port: one that is handed a masked (KUSEG) buffer works on Linux and reads
