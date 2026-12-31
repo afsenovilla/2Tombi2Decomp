@@ -9937,7 +9937,7 @@ void f_UpdatePipeAreaTrolleyNpcActor(Actor *actor)
             func_8011E6D0(actor);
             break;
         case 3:
-            func_8011E804(actor);
+            f_UpdatePipeAreaTrolleyNpcDialogue(actor);
             break;
         }
         f_UpdateActorScaledOffsetModelTransforms(actor);
@@ -9993,9 +9993,9 @@ void func_8011E6D0(Actor *actor)
 extern s32 D_80136584[];
 extern s32 D_80136598[];
 extern u8 D_801365AC[];
-/* Updates the trolley NPC's progression-sensitive dialogue and moves between scripted trolley phases when
- * each script finishes. */
-void func_8011E804(Actor *actor)
+/* Updates the trolley NPC's progression-sensitive dialogue and moves between scripted trolley phases when each
+ * script finishes. */
+void f_UpdatePipeAreaTrolleyNpcDialogue(Actor *actor)
 {
     u8 *g;
 
@@ -20656,7 +20656,8 @@ void func_801342C8(s16 kind, s16 idx)
     f_StartStreamedAudioRange(n, p, p + (t[idx].b + 1) * 32, 0);
 }
 
-s32 f_UpdatePipeAreaTrolleyNpcDialogue(u8 *a)
+/* Turns Tomba and walks to X or Z (+0x74) coordinate +0x76. Returns 1 on arrival. */
+s32 f_WalkTombaToPlaneCoordinate(u8 *a)
 {
     Tomba *tomba = g_Tomba;
     s32 *pos;

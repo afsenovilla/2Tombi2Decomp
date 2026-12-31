@@ -15057,7 +15057,7 @@ extern u8 D_80145A6C;
 extern u8 D_80145A6D;
 extern u16 D_80145A6E;
 extern Mat g_ViewMatrix;
-u32 *func_80140FBC();
+u32 *f_DrawWaterTempleOverlayGt3Batch();
 void func_8012A7CC(u8 *a)
 {
     u16 *i;
@@ -15093,9 +15093,9 @@ void func_8012A7CC(u8 *a)
         for (; i < end; i++) {
             m_f = tbl + *i;
             w_f = *m_f;
-            m_f = func_80140FBC(m_f + 1, ot_f, w_f & 0xFF);
+            m_f = f_DrawWaterTempleOverlayGt3Batch(m_f + 1, ot_f, w_f & 0xFF);
             w_f >>= 16;
-            f_UpdateWaterTempleRaftNpcActor(m_f, ot_f, w_f & 0xFF);
+            f_DrawWaterTempleOverlayGt4Batch(m_f, ot_f, w_f & 0xFF);
         }
     }
     D_80145A6C += 0x40;
@@ -15129,7 +15129,7 @@ void func_8012A9DC(u32 *a0, void *a1)
         func_8012A06C(func_80129BAC(a0, a1, w & 0xFFFF, s0), a1, w >> 16, s0);
     } else {
         w = *s1;
-        f_UpdateWaterTempleRaftNpcActor(func_80140FBC(a0, a1, w & 0xFFFF), a1, w >> 16);
+        f_DrawWaterTempleOverlayGt4Batch(f_DrawWaterTempleOverlayGt3Batch(a0, a1, w & 0xFFFF), a1, w >> 16);
     }
 }
 
@@ -22930,7 +22930,7 @@ void f_RunWaterTempleRaftProgressInteraction(Actor *actor) {
 extern u8 D_80141524[];
 /* Two-mode scripted raft-side NPC lifecycle. One branch coordinates Sink the White Platform and the Raft Guy
  * cutscene; the other records the Water Pig Bag/raft introduction state and quest-dependent dialogue. */
-void func_8013A398(Actor *actor)
+void f_UpdateWaterTempleRaftNpcActor(Actor *actor)
 {
     u8 *g;
 
@@ -26357,7 +26357,7 @@ void f_UpdateWaterPigBagPickupActor(Actor *actor)
 }
 
 // ASM by design: hand-written GTE routine (no stack frame, trapping add / addi / sub, `or rd, $zero, rs` moves: never emitted by gcc 2.8.1).
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_80140FBC);
+INCLUDE_ASM("asm/a08/nonmatchings/a08", f_DrawWaterTempleOverlayGt3Batch);
 
 // ASM by design: hand-written GTE routine (no stack frame, trapping add / addi / sub, `or rd, $zero, rs` moves: never emitted by gcc 2.8.1).
-INCLUDE_ASM("asm/a08/nonmatchings/a08", f_UpdateWaterTempleRaftNpcActor);
+INCLUDE_ASM("asm/a08/nonmatchings/a08", f_DrawWaterTempleOverlayGt4Batch);

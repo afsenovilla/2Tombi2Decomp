@@ -11,4 +11,4 @@ f_UpdateRareCrabPickupActor = 0x8012E404; // type:func t2e
 f_UpdateClosedClamshellQuestActor = 0x80130E64; // type:func t2e
 f_UpdateGiantFishActor = 0x8013301C; // type:func t2e
 f_UpdateWaterTempleMermaidAndGearNpcActor = 0x8013A504; // type:func t2e
-f_UpdateWaterTempleRaftNpcActor = 0x80141F88; // type:func t2e
+f_DrawWaterTempleOverlayGt4Batch = 0x80141F88; // type:func

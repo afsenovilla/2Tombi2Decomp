@@ -268,6 +268,7 @@ Discs: docs/DISCS.md. Plan and numbers: docs/PLAN.md. **Step-by-step roadmap: do
   `config/global_names.ld`; MAIN's names reach the overlays through `build/main_names.<prog>.ld` (build.py); `U16_AT(p, off)`
   accessors (common.h), `Actor` / `Tomba` with `AS_*`, `POS_*` (actor.h). Struct accesses change gcc's aliasing: always
   run samecode; the port's gen_t2.py matches source spellings: compare its sources_report.txt and a run's frames.
+  Imported names can sit on the wrong address (11 fixed 2026-12-31): check them against docs/ghidra_comments.tsv and the code.
 - `python3 -I tools/vermatch.py`: how much USA code is found in the EU / ES builds.
 - Native port (docs/PORT.md; stage 1 2026-11-27: title, attract demos, New Game into the A00 opening): `cmake -S
   port -B build/port -G Ninja && cmake --build build/port` (needs `gcc-multilib`, the matching build's

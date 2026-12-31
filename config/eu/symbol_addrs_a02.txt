@@ -10,4 +10,4 @@ f_RunTabbyHouseResidentConversation = 0x8011DABC; // type:func t2e
 f_UpdateTabbyHouseSceneController = 0x8011E530; // type:func t2e
 f_UpdateGranActor = 0x80122154; // type:func t2e
 f_UpdateBlastTheRockSequence = 0x801287C8; // type:func t2e
-f_UpdateTabbyHouseResidentActor = 0x80128F14; // type:func t2e
+f_PlayTabbyVillageStreamedAudioSegment = 0x80128F14; // type:func

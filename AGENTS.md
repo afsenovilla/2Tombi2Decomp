@@ -872,6 +872,9 @@ struct-member form of a cast access, regswap `member` toggles every one)
 - Loop: edit src/, `python3 -I tools/samecode.py [PROG ...] --ref HEAD` (compiles the files of both trees and compares
   the assembly per function, symbols as addresses), then the full build (29 / 29) and the port before pushing.
 - Names must come from evidence (what the code does, the research database, Tomba2Edit); otherwise keep `func_` / `D_` / `unkXX`.
+- An imported name is a claim about an address: compare it with docs/ghidra_comments.tsv (same name at another address = wrong
+  place) and with the code (an `Update...Actor` with no `switch (actor->state)` is suspect). Eleven were wrong (STATUS
+  2026-12-31 (3)); corrected lines in config/symbol_addrs_*.txt carry no `t2e` tag, so import_names.py leaves them alone.
 - A global shared by programs is named once in `config/global_names.ld`; the same address with another C type is an alias
   `g_Name_s16`, `g_Name_u8Ptr`. MAIN's functions are renamed in config/symbol_addrs_main.txt only: build.py hands their
   names to every overlay and sync_src.py renames the references. boot is a separate executable and shares nothing.

@@ -6905,7 +6905,7 @@ static inline s32 init_17984(u8 *a)
 }
 /* Third coordinated Three Sisters scene actor, including scripted interaction and shared cutscene-state
  * advancement. */
-void func_80117984(u8 *a)
+void f_UpdateThreeSistersCutsceneActorC(u8 *a)
 {
     u8 *st;
 
@@ -22372,9 +22372,9 @@ void func_8013606C(u8 *a)
             for (; i < end; i++) {
                 m_g = tbl + *i;
                 w_g = *m_g;
-                m_g = func_8013AC90(m_g + 1, ot_g, w_g & 0xFF);
+                m_g = f_DrawDepthCuedOverlayGt3Batch(m_g + 1, ot_g, w_g & 0xFF);
                 w_g >>= 16;
-                f_UpdateThreeSistersCutsceneActorC(m_g, ot_g, w_g & 0xFF);
+                f_DrawDepthCuedOverlayGt4Batch(m_g, ot_g, w_g & 0xFF);
             }
             func_801351DC();
         }
@@ -22384,8 +22384,8 @@ void func_8013606C(u8 *a)
 extern s16 *D_1F80028C;
 u32 *func_8007FDB0();
 u32 *func_8008007C();
-u32 *func_8013AC90();
-u32 *f_UpdateThreeSistersCutsceneActorC();
+u32 *f_DrawDepthCuedOverlayGt3Batch();
+u32 *f_DrawDepthCuedOverlayGt4Batch();
 void func_801362CC(u32 *a0, void *a1)
 {
     u32 *s1;
@@ -22408,7 +22408,7 @@ void func_801362CC(u32 *a0, void *a1)
     } else {
         gte_ldfcdir(0x800, 0x800, 0x800);
         w = *s1;
-        f_UpdateThreeSistersCutsceneActorC(func_8013AC90(a0, a1, w & 0xFFFF), a1, w >> 16);
+        f_DrawDepthCuedOverlayGt4Batch(f_DrawDepthCuedOverlayGt3Batch(a0, a1, w & 0xFFFF), a1, w >> 16);
     }
 }
 
@@ -24497,7 +24497,7 @@ void func_8013AC40(void) {
 }
 
 // ASM by design: hand-written GTE routine (no stack frame, trapping add / addi / sub: never emitted by gcc 2.8.1).
-INCLUDE_ASM("asm/a05/nonmatchings/a05", func_8013AC90);
+INCLUDE_ASM("asm/a05/nonmatchings/a05", f_DrawDepthCuedOverlayGt3Batch);
 
 // ASM by design: hand-written GTE routine (no stack frame, trapping add / addi / sub: never emitted by gcc 2.8.1).
-INCLUDE_ASM("asm/a05/nonmatchings/a05", f_UpdateThreeSistersCutsceneActorC);
+INCLUDE_ASM("asm/a05/nonmatchings/a05", f_DrawDepthCuedOverlayGt4Batch);

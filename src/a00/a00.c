@@ -29503,9 +29503,8 @@ extern Range D_8014C478[];
 extern Range D_8014C480[];
 extern Range D_8014C4AC[];
 extern u8 *g_AreaVoiceDiscBaseSector;
-/* Selects one of ten overlay model frame-range tables, resolves the requested frame's pair of 0x20-byte
- * workspace indices, and calls the shared model-range update helper with the table's part count. */
-void f_ApplyOverlayModelFrameRange(s16 kind, s16 idx)
+/* Starts line idx of streamed-audio table kind: turns its table entry into a disc sector range. */
+void f_PlayTownStreamedAudioSegment(s16 kind, s16 idx)
 {
     Range *t;
     s32 n, base;

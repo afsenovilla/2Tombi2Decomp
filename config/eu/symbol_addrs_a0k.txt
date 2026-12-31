@@ -8,4 +8,4 @@ f_SpawnBerryNutsScorePopup = 0x80114198; // type:func t2e
 f_UpdateBerryNutsMinigameController = 0x80114B50; // type:func t2e
 f_UpdateBerryNutsHostDialogue = 0x801151DC; // type:func t2e
 f_UpdateTinyMouseVillageNpcActor = 0x80115768; // type:func t2e
-f_UpdateTinyMouseVillageEntranceActor = 0x8011916C; // type:func t2e
+f_MoveTombaAlongArcToAngle = 0x8011916C; // type:func

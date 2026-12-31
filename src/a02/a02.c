@@ -9524,9 +9524,9 @@ extern u8 D_80129158[];
 extern s32 D_8012AD0C[];
 extern u8 D_800BFA05;
 s32 f_SnapActorToFloorByVerticalSweep(Actor *a);
-/* Shared lifecycle for Tabby House residents assembled from 20-byte progression records, including model
- * choice, scripts, interaction, rendering, and cutscene-driven retirement. */
-void func_8011D4E8(Actor *actor)
+/* Shared lifecycle for Tabby House residents assembled from 20-byte progression records, including model choice,
+ * scripts, interaction, rendering, and cutscene-driven retirement. */
+void f_UpdateTabbyHouseResidentActor(Actor *actor)
 {
     s32 *t;
     s32 v;
@@ -9626,7 +9626,7 @@ static inline s32 tabby_spawn_inl(Actor *owner, u8 *e)
             p[0x28] |= 0x80;
             *(u8 **)((u8 *)owner + i * 4 + 0xC) = p;
         }
-        *(void **)(p + 0x1C) = func_8011D4E8;
+        *(void **)(p + 0x1C) = f_UpdateTabbyHouseResidentActor;
         p[3] = e[1] + (i - 0x80);
         p[2] = 0x15;
         *(s16 *)(p + 0x56) = *(s16 *)(e + 0xA);
@@ -10860,14 +10860,14 @@ void func_8011F9B4(u8 *a) {
     f_AdvanceActorAnimationAndStoreCompletion(a);
 }
 
-void func_8011D4E8();
+void f_UpdateTabbyHouseResidentActor();
 void *func_8011FFFC(void) {
     void *temp_v0;
 
     temp_v0 = f_AllocateActorRecordByType(3, 9, 0);
     S8_AT(temp_v0, 2) = 0x15;
     S8_AT(temp_v0, 3) = 7;
-    M2C_FIELD(temp_v0, M2C_UNK **, 0x1C) = (M2C_UNK *)func_8011D4E8;
+    M2C_FIELD(temp_v0, M2C_UNK **, 0x1C) = (M2C_UNK *)f_UpdateTabbyHouseResidentActor;
     S16_AT(temp_v0, 0x2E) = 0x38A4;
     S16_AT(temp_v0, 0x32) = -0xD0C;
     S16_AT(temp_v0, 0x36) = 0x2D8A;
@@ -14886,7 +14886,8 @@ extern Range D_80138FDC[];
 extern Range D_80139028[];
 extern Range D_80139078[];
 extern u8 *g_AreaVoiceDiscBaseSector;
-void f_UpdateTabbyHouseResidentActor(s16 kind, s16 idx)
+/* Starts line idx of streamed-audio table kind: turns its table entry into a disc sector range. */
+void f_PlayTabbyVillageStreamedAudioSegment(s16 kind, s16 idx)
 {
     Range *t;
     s32 n, base;

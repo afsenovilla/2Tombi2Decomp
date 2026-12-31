@@ -10,4 +10,4 @@ f_UpdateForestGhostAndRockCrabActor = 0x8012FC7C; // type:func t2e
 Guards = 0x80133484; // type:func t2e
 f_RunRockCrabBalanceCameraSequence = 0x8013A1F8; // type:func t2e
 f_UpdateDonglinSnowFireflyPickup = 0x80141ABC; // type:func t2e
-f_UpdatePotatoBugQuestNpcActor = 0x80142704; // type:func t2e
+f_DrawDonglinWrappedTilemapLayer = 0x80142704; // type:func

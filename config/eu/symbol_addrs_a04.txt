@@ -12,4 +12,4 @@ f_UpdateSantaBringTheBigSackConversation = 0x801373B4; // type:func t2e
 f_UpdateSnowFireflyNestBlink = 0x80139870; // type:func t2e
 f_SpawnSnowFireflyAuxiliaryActor = 0x8013F05C; // type:func t2e
 f_UpdateCapturedSnowFireflyMotion = 0x8013F50C; // type:func t2e
-f_UpdateThirdReadyOrNotKujaraDialogue = 0x80140460; // type:func t2e
+f_DrawDepthCuedOverlayGt4Batch = 0x80140460; // type:func

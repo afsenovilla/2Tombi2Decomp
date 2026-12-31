@@ -7,4 +7,4 @@ f_UpdateEndingContinuePrompt = 0x8010DF64; // type:func t2e
 f_UpdateEndingScriptController = 0x8010E0E0; // type:func t2e
 f_UpdateEndingCompletionBranchScript = 0x8010F5C0; // type:func t2e
 f_AdvanceEndingScriptedPresentation = 0x80113030; // type:func t2e
-f_DispatchEndingAreaCameraSequence = 0x80113E9C; // type:func t2e
+f_DrawOverlayGt4Batch = 0x80113E9C; // type:func

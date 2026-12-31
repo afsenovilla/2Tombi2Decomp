@@ -2481,9 +2481,9 @@ extern u8 D_801193B8[];
 extern s16 D_8011AD8C[];
 extern s32 g_EvilPigBagItemsByArea[];
 void f_UpdateEvilPigBagDisplayActor(Actor *a);
-/* Runs the pre-fight Tomba presentation that raises the area-indexed Pig Bag, removes item 0x17..0x1C with
- * its native message, animates the bag actor, and advances the scripted battle camera. */
-void func_8010E7A4(u8 *a)
+/* Runs the pre-fight Tomba presentation that raises the area-indexed Pig Bag, removes item 0x17..0x1C with its
+ * native message, animates the bag actor, and advances the scripted battle camera. */
+void f_UpdateEvilPigBagOfferingSequence(u8 *a)
 {
     Tomba *pl = g_Tomba;
     Actor *e;
@@ -2975,7 +2975,7 @@ void f_UpdateEvilPigBattleIntroduction(Actor *actor)
 
     switch (actor->subState) {
     case 0:
-        func_8010E7A4(actor);
+        f_UpdateEvilPigBagOfferingSequence(actor);
         break;
     case 1:
         if (actor->unk6A != -1) {
@@ -7381,6 +7381,7 @@ void func_80118D40(s16 kind, s16 idx)
 
 extern s16 g_ResidentMusicVabId;
 extern M2C_UNK D_801271F4;
-void f_UpdateEvilPigBagOfferingSequence(void) {
+/* Opens this area's sequence in music slot 0xA. */
+void f_OpenAreaSequencedMusic(void) {
     f_OpenSequencedMusicSlot(0xA, &D_801271F4, 0x10, g_ResidentMusicVabId);
 }

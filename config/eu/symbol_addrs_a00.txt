@@ -208,5 +208,5 @@ f_UpdateTownCreatureSpawner = 0x8014644C; // type:func t2e
 f_UpdateCrabBasketCarrierSequence = 0x801466B8; // type:func t2e
 f_UpdateLinkedTownCreatureActor = 0x801468C8; // type:func t2e
 f_UpdateTownCreatureTurnaround = 0x80146EC0; // type:func t2e
-f_ApplyOverlayModelFrameRange = 0x80147298; // type:func t2e
+f_PlayTownStreamedAudioSegment = 0x80147298; // type:func
 f_UpdateWindmillCollapseParticleActor = 0x80147554; // type:func t2e

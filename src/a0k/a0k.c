@@ -3891,9 +3891,9 @@ extern u8 D_8011CA30[];
 extern s16 *D_8011CA2C[];
 extern s16 g_FreeModelPartCount;
 extern u8 g_EventBerryNutsHarvest;
-/* Builds the multipart Tiny Mouse Village entrance actor and dispatches its exterior/interior door sequence
- * while reflecting Berry Nuts Harvest state. */
-void func_80111074(Actor *actor)
+/* Builds the multipart Tiny Mouse Village entrance actor and dispatches its exterior/interior door sequence while
+ * reflecting Berry Nuts Harvest state. */
+void f_UpdateTinyMouseVillageEntranceActor(Actor *actor)
 {
     s32 st;
     s16 *t;
@@ -7535,7 +7535,8 @@ s32 func_80118054(u8 *a)
 
 extern u16 g_TombaX_s8Array;
 extern u16 g_TombaZ_s8Array;
-s32 f_UpdateTinyMouseVillageEntranceActor(u8 *a)
+/* Moves Tomba along a circle around the actor to angle +0x72, step +0x76. Returns 1 on arrival. */
+s32 f_MoveTombaAlongArcToAngle(u8 *a)
 {
     Tomba *tomba = g_Tomba;
     u16 dx = g_TombaX_s8Array - U16_AT(a, 0x2E);

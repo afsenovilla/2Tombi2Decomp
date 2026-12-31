@@ -6865,8 +6865,8 @@ void func_80118448(void) {
 typedef struct { s16 m[3][3]; s32 t[3]; } Mat;
 extern u8 g_EventMythicalTowerOfStrength;
 extern s16 g_TombaZ;
-u32 *func_8013F418();
-u32 *f_UpdateThirdReadyOrNotKujaraDialogue();
+u32 *f_DrawDepthCuedOverlayGt3Batch();
+u32 *f_DrawDepthCuedOverlayGt4Batch();
 extern u8 g_TimeStopped;
 extern Mat g_ViewMatrix_Mat;
 u32 *func_801175FC();
@@ -6920,9 +6920,9 @@ void func_801185F0(u8 *a)
         for (; i < end_f; i++) {
             m_f = tbl + *i;
             w_f = *m_f;
-            m_f = func_8013F418(m_f + 1, ot_f, w_f & 0xFF);
+            m_f = f_DrawDepthCuedOverlayGt3Batch(m_f + 1, ot_f, w_f & 0xFF);
             w_f >>= 16;
-            f_UpdateThirdReadyOrNotKujaraDialogue(m_f, ot_f, w_f & 0xFF);
+            f_DrawDepthCuedOverlayGt4Batch(m_f, ot_f, w_f & 0xFF);
         }
         if (g_InsideWeaponlessInterior == 0) {
             if (g_Tomba_zone >= 0x2C) {
@@ -18865,7 +18865,7 @@ void f_UpdateSecondReadyOrNotKujaraActor(Actor *actor) {
 extern u8 D_80141DB0[];
 extern u8 D_80141DC8[];
 /* Runs the third found Kujara's landing and dialogue phases, setting Ready Or Not progress bit 0x40. */
-void func_80131848(Actor *actor)
+void f_UpdateThirdReadyOrNotKujaraDialogue(Actor *actor)
 {
     switch (actor->step) {
     case 0:
@@ -18945,7 +18945,7 @@ void f_UpdateThirdReadyOrNotKujaraActor(Actor *actor) {
     case 1:
         f_TestKujaraRanchActorVisibleForApproxLocation(actor);
         if (actor->subState == 1) {
-            func_80131848(actor);
+            f_UpdateThirdReadyOrNotKujaraDialogue(actor);
         }
         if (actor->active != 0) {
             f_AdvanceActorAnimationAndStoreCompletion(actor);
@@ -24684,7 +24684,7 @@ void func_8013DAFC(u32 *p, u32 *ot)
         c = 0x800;
         gte_ldfcdir(c, c, c);
         w = *m;
-        f_UpdateThirdReadyOrNotKujaraDialogue(func_8013F418(p, ot, w & 0xFFFF), ot, w >> 16);
+        f_DrawDepthCuedOverlayGt4Batch(f_DrawDepthCuedOverlayGt3Batch(p, ot, w & 0xFFFF), ot, w >> 16);
     }
 }
 
@@ -25504,7 +25504,7 @@ void func_8013F0DC(u8 *a)
 }
 
 // ASM by design: hand-written GTE routine (no stack frame, trapping add / addi / sub: never emitted by gcc 2.8.1).
-INCLUDE_ASM("asm/a04/nonmatchings/a04", func_8013F418);
+INCLUDE_ASM("asm/a04/nonmatchings/a04", f_DrawDepthCuedOverlayGt3Batch);
 
 // ASM by design: hand-written GTE routine (no stack frame, trapping add / addi / sub: never emitted by gcc 2.8.1).
-INCLUDE_ASM("asm/a04/nonmatchings/a04", f_UpdateThirdReadyOrNotKujaraDialogue);
+INCLUDE_ASM("asm/a04/nonmatchings/a04", f_DrawDepthCuedOverlayGt4Batch);

@@ -25,4 +25,4 @@ f_UpdateCircusClosetKeyActor = 0x8012CBC0; // type:func t2e
 f_CompleteUseTheSeesawEventIfResolved = 0x80131AB0; // type:func t2e
 f_TestCircusActorForwardCollision = 0x80131C74; // type:func t2e
 f_TestCircusActorGroundContact = 0x80131D08; // type:func t2e
-f_UpdateCircusLockerNpcActor = 0x80132044; // type:func t2e
+f_DrawOverlayGt4Batch = 0x80132044; // type:func

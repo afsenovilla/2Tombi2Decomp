@@ -13960,9 +13960,9 @@ void f_RunPotatoBugQuestNpcInteraction(Actor *actor)
 
 extern u8 D_80141F80[];
 extern u8 D_800A3D18[];
-/* Scripted Donglin NPC lifecycle selected by PotatoBugProgress and placed during the Itchy Charles/Wormy
- * Charles sequence. */
-void func_80127C28(Actor *actor)
+/* Scripted Donglin NPC lifecycle selected by PotatoBugProgress and placed during the Itchy Charles/Wormy Charles
+ * sequence. */
+void f_UpdatePotatoBugQuestNpcActor(Actor *actor)
 {
     u8 *g;
     u8 *st;
@@ -26669,7 +26669,8 @@ typedef struct {
     u16 clut;
 } T2Sprt16b;
 extern T2Sprt16b *g_UiPrimitiveCursor_T2Sprt16bPtr;
-void f_UpdatePotatoBugQuestNpcActor(u8 *a)
+/* Draws the scrolling backdrop: a screen of 16x16 tiles from a map that wraps horizontally. */
+void f_DrawDonglinWrappedTilemapLayer(u8 *a)
 {
     s32 w2 = a[0x10] * 2;
     u16 sy = U16_AT(a, 0x2A);

@@ -26,4 +26,4 @@ f_UpdatePullAndOpenGateSegment = 0x8012AA58; // type:func t2e
 f_SynchronizePullAndOpenGateAssembly = 0x8012AE20; // type:func t2e
 f_UpdatePipeAreaInteractiveSceneryActor = 0x8012B23C; // type:func t2e
 f_UpdatePipeAreaQuestSceneryActor = 0x8012C98C; // type:func t2e
-f_UpdatePipeAreaTrolleyNpcDialogue = 0x801351B0; // type:func t2e
+f_WalkTombaToPlaneCoordinate = 0x801351B0; // type:func

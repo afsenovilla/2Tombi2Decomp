@@ -14,4 +14,4 @@ Door = 0x8012983C; // type:func t2e
 f_UpdateKujaraInteriorEntranceActor = 0x80129D24; // type:func t2e
 f_UpdateIceBlockAndSculptureActor = 0x8012BFD8; // type:func t2e
 f_UpdateKujaraSummitMechanismActor = 0x80130EBC; // type:func t2e
-f_UpdateThreeSistersCutsceneActorC = 0x8013BBF8; // type:func t2e
+f_DrawDepthCuedOverlayGt4Batch = 0x8013BBF8; // type:func

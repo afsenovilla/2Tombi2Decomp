@@ -14233,7 +14233,7 @@ extern u8 D_80134E04[];
 s32 f_SnapCircusActorToGround(Actor *a);
 s32 f_UpdateCircusNpcIdleAndCanInteract(Actor *a0);
 /* Lifecycle wrapper for the NPC associated with the Circus clothes locker. */
-void func_80127690(Actor *actor)
+void f_UpdateCircusLockerNpcActor(Actor *actor)
 {
     u8 *g;
 
@@ -17652,7 +17652,7 @@ void func_8012E1A0(u32 *a0, void *a1)
         func_8012D2B4(func_8012CDF4(a0, a1, w & 0xFFFF, s0), a1, w >> 16, s0);
     } else {
         w = *s1;
-        f_UpdateCircusLockerNpcActor(func_801311D0(a0, a1, w & 0xFFFF), a1, w >> 16);
+        f_DrawOverlayGt4Batch(f_DrawOverlayGt3Batch(a0, a1, w & 0xFFFF), a1, w >> 16);
     }
 }
 
@@ -18981,7 +18981,7 @@ void func_80130FB8(s16 kind, s16 idx)
 }
 
 // ASM by design: hand-written GTE routine (no stack frame, trapping add / addi / sub, `or rd, $zero, rs` moves: never emitted by gcc 2.8.1).
-INCLUDE_ASM("asm/a07/nonmatchings/a07", func_801311D0);
+INCLUDE_ASM("asm/a07/nonmatchings/a07", f_DrawOverlayGt3Batch);
 
 // ASM by design: hand-written GTE routine (no stack frame, trapping add / addi / sub, `or rd, $zero, rs` moves: never emitted by gcc 2.8.1).
-INCLUDE_ASM("asm/a07/nonmatchings/a07", f_UpdateCircusLockerNpcActor);
+INCLUDE_ASM("asm/a07/nonmatchings/a07", f_DrawOverlayGt4Batch);

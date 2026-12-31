@@ -596,7 +596,8 @@ void f_UpdateEndingArea5MysteryCameraSequence(u8 *a)
 extern u8 g_AreaSection;
 extern u8 D_800BF84C;
 extern u8 D_80114F5C[];
-void func_8010A680(u8 *a)
+/* Dispatches the current ending area to its camera sequence and marks the ending camera active for the frame. */
+void f_DispatchEndingAreaCameraSequence(u8 *a)
 {
     switch (g_AreaSection) {
     case 0:
@@ -1036,7 +1037,7 @@ void func_8010B1B8(u32 *p, void *b)
     packed = lo;
     lo = packed & 0xFFFF;
     p += 4;
-    f_DispatchEndingAreaCameraSequence(func_80112DEC(p, b, lo), b, packed >> 16);
+    f_DrawOverlayGt4Batch(f_DrawOverlayGt3Batch(p, b, lo), b, packed >> 16);
 }
 
 typedef struct {
@@ -4727,7 +4728,7 @@ void func_80112D98(s32 a)
 }
 
 // ASM by design: hand-written GTE routine (no stack frame, trapping add / addi / sub, `or rd, $zero, rs` moves: never emitted by gcc 2.8.1).
-INCLUDE_ASM("asm/a0l/nonmatchings/a0l", func_80112DEC);
+INCLUDE_ASM("asm/a0l/nonmatchings/a0l", f_DrawOverlayGt3Batch);
 
 // ASM by design: hand-written GTE routine (no stack frame, trapping add / addi / sub, `or rd, $zero, rs` moves: never emitted by gcc 2.8.1).
-INCLUDE_ASM("asm/a0l/nonmatchings/a0l", f_DispatchEndingAreaCameraSequence);
+INCLUDE_ASM("asm/a0l/nonmatchings/a0l", f_DrawOverlayGt4Batch);

@@ -3,6 +3,21 @@
 Update this file whenever something lands or a task is decided. Newest first.
 The step-by-step plan is docs/ROADMAP.md (tick its boxes as steps land).
 
+## 2026-12-31 (3): 11 wrong function names corrected (reported by an outside reviewer)
+
+- The Tomba2Edit import had put ten names on the last helper functions of an overlay instead of on the actor routine they
+  describe (the research database has each at another address: docs/ghidra_comments.tsv). The names moved to the right
+  functions, which were still `func_`: a01 8011E804, a02 8011D4E8, a04 80131848, a05 80117984, a06 80127C28, a07 80127690, a08
+  8013A398, a0a 8010E7A4, a0k 80111074, a0l 8010A680.
+- What the functions really are: the GT3 / GT4 batch drawers, a07 / a0l `f_DrawOverlayGt3Batch` / `Gt4Batch` (same code as a00's), a04 /
+  a05 `f_DrawDepthCuedOverlay...` (dpct / dpcs added), a08 `f_DrawWaterTempleOverlay...` (UV scroll and a depth offset
+  by record flag); a01 `f_WalkTombaToPlaneCoordinate`, a02 `f_PlayTabbyVillageStreamedAudioSegment`, a06
+  `f_DrawDonglinWrappedTilemapLayer`, a0a `f_OpenAreaSequencedMusic`, a0k `f_MoveTombaAlongArcToAngle`.
+- a00 801464C0 `f_ApplyOverlayModelFrameRange` is wrong in the research database too: it starts streamed audio, now
+  `f_PlayTownStreamedAudioSegment`. The older entries below keep the old names.
+- samecode "same code", full build 29 / 29; port rebuilt, attract 6000 frames identical to the previous build. EU: only the names in config/eu
+  changed (not built).
+
 ## 2026-12-31 (2): readability pass 1 (the user: "make the code as readable as you can")
 
 - Matching is over, so the C can be edited for the reader; the code it compiles to must not change. New
