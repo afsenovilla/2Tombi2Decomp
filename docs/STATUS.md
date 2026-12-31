@@ -3,6 +3,13 @@
 Update this file whenever something lands or a task is decided. Newest first.
 The step-by-step plan is docs/ROADMAP.md (tick its boxes as steps land).
 
+## 2026-12-31: round 79 (one Fable agent): the last two functions, 7011 / 7011
+
+- 2 functions: a07 func_80114ADC (0x21C, from 13 words off) and a08 func_80116904 (0x438, from 214), game code with
+  inline GTE macros. 7011 / 7011 functions in C or asm by design, 100.0 % of the bytes. Clean full build 29 / 29
+  twice, both commits link, the sweeps install nothing; port 200 frames and 6000 `--no-kuseg` (only the known sites).
+- Every function of every program is now matched C or marked `// ASM by design`. Recipes: AGENTS.md "Round 79 forms".
+
 ## 2026-12-30 (9): round 78 (one Fable agent): a0c func_80111E1C, the census leftovers checked
 
 - 1 function: a0c func_80111E1C (0x78C, from 8 words off): the last statements of the k loop as `k++; } while (k <

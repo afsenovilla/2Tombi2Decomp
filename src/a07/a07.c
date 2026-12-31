@@ -4874,7 +4874,6 @@ extern u8 D_800A1CD4[];
 extern u8 D_80132DD8[];
 extern s32 D_80132DD4;
 #define STEP seed = seed * 5 + 1
-
 void func_80114ADC(u8 *a)
 {
     SV_ee19 pad;

@@ -5575,7 +5575,6 @@ extern void *D_800BF544;
 extern Mat D_1F800000_c2ec;
 extern u16 D_1F8000D0[];
 extern s32 D_801450D8;
-
 void func_80116904(u8 *arg0)
 {
     u8 *a = arg0;

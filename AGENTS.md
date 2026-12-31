@@ -2322,3 +2322,29 @@ Two Fable agents: 1 function (a00 f_ResolveActorPairType3Contact), 99.1 -> 99.2 
 - Tool ideas: a schedorder tool printing sched1 LOG_LINKS vs sched2 order; ptsrc.items should strip comments before
   its `=` test.
 
+## Round 79 forms
+
+- sched2 tie-break: among ready insns of equal priority sched.c takes the largest `potential_hazard`; a load scores
+  0 only as the last unscheduled memory insn. Retail `lw; lui; lw` against ours `lui; lw; lw` means a barrier there.
+  Fix: wrap the statement in `do { ... } while (0);` (the first insn after the phony loop notes is the barrier). In
+  a08 func_80116904, wrapping only each OT link block took 34 -> 2 words; wrapping the call or the stores too is
+  worse (refs weigh one loop depth more).
+- Priority-1 leaf insns (`li aN,K`, rematerialised `lui`) float to the top of a sched2 block in LUID order; in
+  retail's middle of straight-line code they sit right after a barrier.
+- A store address `lui` before the `addu` of the stored value = the value is assigned inside the store expression:
+  `D.x = (x = rx + dx) & 0x7FF;` (expand_assignment expands the lhs address first).
+- A single-set product local used twice (`rr = (rad + 8) * sc;`) is a birthing insn launched late by sched1: the
+  mult lands after the spilled value's reload and the reload-register round-robin comes out as retail's (a07
+  func_80114ADC 13 -> 2 words). The reload-register sequence (t0 / t1 or t3 / t5 alternating) shows the post-sched1
+  order; a LO reload for a mult resets the cycle.
+- `mflo` right after `mult` with an adjacent `lui + addiu` argument: a pointer local set before the loop (`pt =
+  D_x;`), REG_EQUIV, one `la` from reload.
+- `addiu sN,sM,2` set after the hoisted constants and stepped before the biv is loop.c's giv for `px[1]`: write
+  `px[1]`, not `py = px + 1`.
+- A multi-set hack `__asm__("" : "+r"(zp));` just before the loop (not at the assignment) keeps `lui; addiu` and stops
+  zp becoming REG_EQUIV / spilled. `__asm__("");` after a load pads that quantity's life.
+- Global-alloc ties among similar locals (dx / dy / dz) follow the dead gaps between `v.k += dk` and `dk = ...`:
+  try statement orders. Count retail's loop mults before tuning anything.
+- Tools: prio.py names can be shifted (trust the lreg dump's "Register N used" lines); a cc1-only register-signature
+  script scans 1000+ statement orders a minute (faster than ccheck per variant).
+
