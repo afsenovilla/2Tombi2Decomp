@@ -5559,7 +5559,161 @@ void func_80116750(u8 *a)
     }
 }
 
-INCLUDE_ASM("asm/a08/nonmatchings/a08", func_80116904);
+typedef struct { s16 x, y, z, pad; } SVec3;
+typedef struct { s16 m[3][3]; s32 t[3]; } Mat;
+typedef struct { s16 x, y; } XY69;
+#define G69_ldv0(r0) __asm__ volatile("lwc2	$0, 0( %0 );" "lwc2	$1, 4( %0 )" : : "r"(r0))
+#define G69_rtps() __asm__ volatile(".word 0x4A180001")
+#define G69_stflg(r0) __asm__ volatile("cfc2 $12, $31;" "nop;" "sw $12, 0( %0 )" : : "r"(r0) : "$12", "memory")
+#define G69_stsxy2(r0) __asm__ volatile("swc2 $14, 0( %0 )" : : "r"(r0) : "memory")
+#define G69_stsz3(r0) __asm__ volatile("swc2 $19, 0( %0 )" : : "r"(r0) : "memory")
+extern s32 D_1F800080_ddd3_ff25;
+extern s32 D_801485E8[];
+extern SVec3 D_1F8000C0;
+extern u32 *D_800ED8C8;
+extern void *D_800BF544;
+extern Mat D_1F800000_c2ec;
+extern u16 D_1F8000D0[];
+extern s32 D_801450D8;
+
+void func_80116904(u8 *arg0)
+{
+    u8 *a = arg0;
+    s32 *zp;
+    s32 *fl = &D_1F800080;
+    s16 *px;
+    s32 c1, c2, c3;
+    u8 *cam;
+    u8 *p;
+    s32 i;
+    s32 dx, dy, dz;
+    s32 ox, oy, oz;
+    s32 seed;
+    SVec3 v;
+    s32 rx, ry, rz, x, y, z;
+    u32 *ot;
+
+    zp = &D_1F800080_ddd3_ff25;
+    px = (s16 *)D_801485E8;
+    cam = (u8 *)D_1F8000D0;
+    p = D_800BF544;
+    seed = W_d1fb(a, 0x50);
+    dx = H(cam, 0x34);
+    dy = H(cam, 0x36);
+    dz = H(cam, 0x38);
+    dx <<= 11;
+    dy <<= 11;
+    dz <<= 11;
+    dx >>= 12;
+    dy >>= 12;
+    dz >>= 12;
+    v.x = UH(cam, 2) - 0x400;
+    v.y = UH(cam, 6) - 0x400;
+    v.z = UH(cam, 0xA) - 0x400;
+    v.x += dx;
+    v.z += dz;
+    v.y += dy;
+    dx = H(a, 0x2C) - v.x;
+    dy = H(a, 0x2E) - v.y;
+    dz = H(a, 0x30) - v.z;
+    ox = H(a, 0x48);
+    oy = H(a, 0x4A);
+    oz = H(a, 0x4C);
+    func_80084660(cam + 0x28);
+    func_80084220(&v, D_1F800000_c2ec.t);
+    D_1F800000_c2ec.t[0] += W_d1fb(cam, 0x3C);
+    D_1F800000_c2ec.t[1] += W_d1fb(cam, 0x40);
+    D_1F800000_c2ec.t[2] += W_d1fb(cam, 0x44);
+    func_80084690(&D_1F800000_c2ec);
+    __asm__("" : "+r"(zp));
+    for (i = 32; i > 0; i--, px += 2) {
+        rx = seed >> 16;
+        D_1F8000C0.x = (x = rx + dx) & 0x7FF;
+        seed = seed * D_801450D8 + 1;
+        ry = seed >> 16;
+        y = ry + dy;
+        D_1F8000C0.y = y & 0x7FF;
+        seed = seed * D_801450D8 + 1;
+        rz = seed >> 16;
+        z = rz + dz;
+        D_1F8000C0.z = z & 0x7FF;
+        G69_ldv0(&D_1F8000C0);
+        seed = seed * D_801450D8 + 1;
+        G69_rtps();
+        G69_stflg(fl);
+        if (*fl < 0) {
+            *(s32 *)px = 0x7FFF7FFF;
+            continue;
+        }
+        G69_stsxy2(p + 8);
+        G69_stsz3(zp);
+        {
+            s32 zz = *zp;
+            s32 q2;
+            s32 e;
+            __asm__("");
+            q2 = zz >> 2;
+            e = zz >> 12;
+            *zp = (q2 >> e) + (e << 9);
+        }
+        if ((u32)(*zp - 4) >= 0x7FC) {
+            *zp = -1;
+        }
+        if (*zp < 0) {
+            *(s32 *)px = 0x7FFF7FFF;
+            continue;
+        }
+        c1 = x ^ (rx + ox);
+        c2 = y ^ (ry + oy);
+        c3 = z ^ (rz + oz);
+        c1 &= 0x800;
+        c2 &= 0x800;
+        c3 &= 0x800;
+        if (c1 || c2 || c3) {
+            *(s32 *)px = 0x7FFF7FFF;
+            continue;
+        }
+        if (*px != 0x7FFF) {
+            W_d1fb(p, 4) = 0x52FFFFFF;
+            W_d1fb(p, 0xC) = 0x808080;
+            {
+                s32 d0 = *px - H(p, 8);
+                s32 d1 = px[1] - H(p, 0xA);
+                d0 <<= 1;
+                d1 <<= 1;
+                UH(p, 0x10) = UH(p, 8) + d0;
+                UH(p, 0x12) = UH(p, 0xA) + d1;
+            }
+            do {
+            {
+                s32 zi = *zp; u32 *o1 = D_800ED8C8 + zi;
+                W_d1fb(p, 0) = *o1 | 0x04000000;
+                *o1 = (u32)p;
+            }
+            } while (0);
+            *px = UH(p, 8);
+            px[1] = UH(p, 0xA);
+            p += 0x14;
+            __asm__("" : "+r"(p));
+            func_80083DE0(p, 0, 1, 0x15, 0);
+            do {
+            {
+                s32 zi = *zp; u32 *o2 = D_800ED8C8 + zi;
+                W_d1fb(p, 0) = *o2 | 0x02000000;
+                *o2 = (u32)p;
+            }
+            } while (0);
+            p += 0xC;
+        } else {
+            *px = UH(p, 8);
+            px[1] = UH(p, 0xA);
+        }
+    }
+    D_800BF544 = p;
+    H(a, 0x48) = dx;
+    H(a, 0x4A) = dy;
+    H(a, 0x4C) = dz;
+}
 
 #define HU(p,o) (*(u16 *)((u8 *)(p) + (o)))
 #define W_bd21(p,o) (*(s32 *)((u8 *)(p) + (o)))
@@ -5764,7 +5918,6 @@ void func_80117198(u8 *a) {
 typedef struct { s16 vx, vy, vz, pad; } SV_7a9b;
 extern u8 *D_800BF544_37fb;
 extern s32 D_1F800090_3460;
-extern u32 *D_800ED8C8;
 void func_8011731C(u8 *s, s32 dv, s16 dz, s32 du)
 {
     SV_7a9b v[4];
@@ -6035,14 +6188,11 @@ void func_80117920(u8 *a0)
     }
 }
 
-typedef struct { s16 m[3][3]; s32 t[3]; } Mat;
 typedef struct { u8 pad[0x3C]; s32 x, y, z; } CamT;
-extern Mat D_1F800000_c2ec;
 extern Mat D_1F8000F8_c2ec;
 extern s32 D_1F800014_c2ec[];
 extern CamT D_1F8000D0_c2ec;
 extern RingVec D_80148668[];
-extern void *D_800BF544;
 #define T2_avsz3() __asm__ volatile(".word 0x4B58002D")
 #define T2_rtpt4() __asm__ volatile("nop;nop;nop;nop;.word 0x4A280030;nop;nop;nop;nop")
 #define T2_stotz(r0) __asm__ volatile("swc2 $7, 0( %0 )" : : "r"(r0) : "memory")
@@ -7190,7 +7340,6 @@ s32 func_8011B344(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     return (s32) temp_v0;
 }
 
-extern s32 D_801485E8[];
 extern void func_8007A624();
 static inline void b398_clear(void)
 {
@@ -11443,8 +11592,6 @@ void func_80123940(u8 *a)
     }
 }
 
-typedef struct { s16 x, y, z, pad; } SVec3;
-extern SVec3 D_1F8000C0;
 void func_80123A48(u8 *a)
 {
     u8 *t;
@@ -12221,7 +12368,6 @@ void f_RunWaterfallDoorTransitionWarp(u8 *a) {
 }
 
 #define P(p, o) (*(u8 **)((u8 *)(p) + (o)))
-extern u16 D_1F8000D0[];
 extern u16 D_800E8008_d0cf[];
 void f_RunWaterfallEvilPigDoorDestructionSequence(u8 *a, u16 *b) {
     s16 v[8];
