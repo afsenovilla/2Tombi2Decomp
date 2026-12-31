@@ -1,5 +1,5 @@
-/* Software MDEC (docs/PORT.md 0.2.8): the libpress calls of the movie players (DEMO.BIN func_80106F80, A0L.BIN
- * func_80112660, and port_logo_movie) on a C model of the PlayStation's decoder.  From Tombi-Decomp's port2/shims/mdec.c
+/* Software MDEC (docs/PORT.md 0.2.8): the libpress calls of the movie players (DEMO.BIN f_PlayTitleMovie, A0L.BIN
+ * f_PlayEndingMovie, and port_logo_movie) on a C model of the PlayStation's decoder.  From Tombi-Decomp's port2/shims/mdec.c
  * (MIT, same author), nearly as it is there.
  *
  * The data path is the hardware's, so the game's own buffers and buffer sizes work unchanged:

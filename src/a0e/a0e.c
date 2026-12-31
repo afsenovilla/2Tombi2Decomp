@@ -9,7 +9,7 @@
 
 extern u8 D_1F800246_u8;
 
-void func_80109308(Actor *actor, Actor *other)
+void f_ResolveObjectContact(Actor *actor, Actor *other)
 {
     s16 dx, dz;
     if (actor->flags == 4 && actor->hitAngle == 0) {
@@ -86,7 +86,7 @@ extern u8 *D_1F800260;
 extern s8 g_TombaSupportTransitionClass_s8Array[];
 extern u8 g_SceneState_u8Array[];
 extern u8 D_800BF81E;
-/* func_8010A448, inlined */
+/* f_ClampTombaAtBattleEdge, inlined */
 static inline s32 inl_8010A448(Tomba *tomba)
 {
     u8 *o = D_1F800260;
@@ -99,7 +99,7 @@ static inline s32 inl_8010A448(Tomba *tomba)
     tomba->x = U16_AT(o, 0x2C) + tomba->radius;
     return 1;
 }
-void func_8010967C(tomba)
+void f_HandleTombaTerrainHazards(tomba)
 Tomba *tomba;
 {
     u8 *g = g_SceneState_u8Array;
@@ -160,7 +160,7 @@ Tomba *tomba;
     }
 }
 
-void func_80109870(Tomba *tomba, u8 *b)
+void f_TestObjectCylinderContact(Tomba *tomba, u8 *b)
 {
     s16 dx, dz, dy, e, f;
     u16 h, bh, ah;
@@ -244,7 +244,7 @@ extern u8 g_ActorListBCount;
 extern u8 g_ActorLoopCount2;
 extern u8 g_ActorLoopCount_u8;
 extern u8 **g_ActorListB;
-void func_80109B30(void)
+void f_DispatchTombaObjectContacts(void)
 {
     u8 **l = g_ActorListA;
     Actor *e;
@@ -280,7 +280,7 @@ void func_80109B30(void)
                         break;
                     case 0x64:
                         if (e->variant == 0x69) {
-                            func_80109308(e, o);
+                            f_ResolveObjectContact(e, o);
                         }
                         break;
                     }
@@ -290,7 +290,7 @@ void func_80109B30(void)
     }
 }
 
-void func_80109CEC(void)
+void f_KeepEvilPigBesideWall(void)
 {
     u8 **l = g_ActorListA;
     u8 *p;
@@ -320,7 +320,7 @@ void func_80109CEC(void)
     }
 }
 
-void func_80109DB8(Tomba *tomba)
+void f_DispatchTombaEnemyContacts(Tomba *tomba)
 {
     u8 **l;
     Actor *e;
@@ -400,7 +400,7 @@ void f_ResolveActiveActorListAContacts(void)
 }
 
 extern s16 g_ActorListBCount_s16_2;
-void func_8010A0C0(void)
+void f_DispatchAttackSceneryContacts(void)
 {
     Actor *a;
     u8 **p;
@@ -432,7 +432,7 @@ void func_8010A0C0(void)
 
 extern u8 g_ScriptedInteractionMode;
 extern u8 g_Tomba[];
-/* func_8010A59C, inlined */
+/* f_DispatchTombaSceneryContacts, inlined */
 static inline void inl_8010A59C(Tomba *tomba)
 {
     u8 **l = g_ActorListB;
@@ -448,7 +448,7 @@ static inline void inl_8010A59C(Tomba *tomba)
                 f_ResolveTombaType12ActorContact(tomba, p);
                 break;
             case 0x48:
-                func_80109870(tomba, p);
+                f_TestObjectCylinderContact(tomba, p);
                 break;
             }
         }
@@ -476,22 +476,22 @@ void f_RunAreaActorContacts(void)
     case 7:
     default:
         f_ResolveTombaClass5ActorContacts(tomba);
-        func_80109DB8(tomba);
+        f_DispatchTombaEnemyContacts(tomba);
         if (AS_U32(tomba->supportTarget) < 2) {
             inl_8010A59C(tomba);
         }
         break;
     }
     f_ResolveActiveActorListAContacts();
-    func_8010A0C0();
-    func_80109CEC();
-    func_80109B30();
+    f_DispatchAttackSceneryContacts();
+    f_KeepEvilPigBesideWall();
+    f_DispatchTombaObjectContacts();
     if (g_ScriptedInteractionMode == 0) {
-        func_8010967C(tomba);
+        f_HandleTombaTerrainHazards(tomba);
     }
 }
 
-void func_8010A3DC(void *arg0) {
+void f_StartTombaHazardReaction(void *arg0) {
     if (U8_AT(arg0, 0x181) == 0) {
         if (U8_AT(arg0, 5) == 6) {
             S16_AT(arg0, 0x6A) = 0;
@@ -509,7 +509,7 @@ void func_8010A3DC(void *arg0) {
     }
 }
 
-s32 func_8010A448(u8 *a)
+s32 f_ClampTombaAtBattleEdge(u8 *a)
 {
     u8 *o = D_1F800260;
     u16 y;
@@ -523,9 +523,9 @@ s32 func_8010A448(u8 *a)
     return 1;
 }
 
-void func_8010A49C(void) {
+void f_CheckTerrainHazardsUnlessPaused(void) {
     if (*(u8 *)0x1F800137 == 0) {
-        func_8010967C();
+        f_HandleTombaTerrainHazards();
     }
 }
 
@@ -539,7 +539,7 @@ void f_DamageTombaOnRadialContact(Tomba *tomba, Actor *actor)
 }
 
 extern u8 g_MermaidScaleItem;
-void func_8010A520(Tomba *tomba, Actor *actor)
+void f_HurtTombaByShotAndRemoveIt(Tomba *tomba, Actor *actor)
 {
     if (f_TestActorCylinderOverlap(tomba, actor) != 0) {
         if (g_MermaidScaleItem == 0) {
@@ -551,7 +551,7 @@ void func_8010A520(Tomba *tomba, Actor *actor)
     }
 }
 
-void func_8010A59C(Tomba *tomba)
+void f_DispatchTombaSceneryContacts(Tomba *tomba)
 {
     u8 **l = g_ActorListB;
     u8 *p;
@@ -566,7 +566,7 @@ void func_8010A59C(Tomba *tomba)
                 f_ResolveTombaType12ActorContact(tomba, p);
                 break;
             case 0x48:
-                func_80109870(tomba, p);
+                f_TestObjectCylinderContact(tomba, p);
                 break;
             }
         }
@@ -827,7 +827,7 @@ void f_UpdateTombaSwimming(u8 *a) {
     }
 }
 
-void func_8010AF4C(Tomba *tomba) {
+void f_UpdateTombaLeapFromWater(Tomba *tomba) {
     s32 r;
     switch (tomba->step) {
     case 0xE:
@@ -911,7 +911,7 @@ s32 f_ClassifyTombaSurfaceContactEffect(Actor *actor, u8 *b) {
 }
 
 extern u8 D_80118034[];
-void func_8010B238(u8 *a, u8 *b) {
+void f_UpdateTombaWaterTrail(u8 *a, u8 *b) {
     u8 k;
     s32 r;
     s32 v;
@@ -979,7 +979,7 @@ void func_8010B238(u8 *a, u8 *b) {
     }
 }
 
-void func_8010B3E8(void) {
+void f_UpdateTombaSwimmingWrapper(void) {
     ((void (*)())f_UpdateTombaSwimming)();
 }
 
@@ -1270,7 +1270,7 @@ void f_EnterWeaponlessInterior(void) {
 void f_LeaveWeaponlessInterior(void) {
 }
 
-void func_8010BCC8(u8 *a)
+void f_ClampCameraDuringBattle(u8 *a)
 {
     Tomba *pl = g_Tomba;
     Cam *c;
@@ -3440,7 +3440,7 @@ void f_UpdateEvilPigBattleIntroduction(Actor *actor)
     }
 }
 
-void func_801100B0(u8 *a)
+void f_SpawnWaterEvilPigSprayTimed(u8 *a)
 {
     if (--*(s16 *)(a + 0x40) == 0) {
         f_SpawnWaterEvilPigSprayActor(a, 0);
@@ -3452,7 +3452,7 @@ void func_801100B0(u8 *a)
     }
 }
 
-void func_80110128(void) {
+void f_DoNothing(void) {
 }
 
 typedef struct { u8 b[4]; } B4;
@@ -3461,7 +3461,7 @@ extern B4 D_801091F4;
 extern B4 D_801091F8;
 extern B4 D_801091FC;
 extern s32 D_1F800090;
-void func_80110130(u8 *a)
+void f_DrawAreaEffect01(u8 *a)
 {
     B4 s0 = D_801091F4;
     B4 s1 = D_801091F8;
@@ -3496,7 +3496,7 @@ void func_80110130(u8 *a)
 
 extern s32 D_8012686C[];
 extern s8 g_SceneState_s8Array[];
-void func_80110268(Actor *actor)
+void f_UpdateAreaEffect03(Actor *actor)
 {
     s32 i;
     u8 *g;
@@ -4144,7 +4144,7 @@ void f_DrawWaterWall(u8 *a) {
 extern B4 D_80109218;
 extern s16 g_Camera_s16Array_5[];
 extern u8 D_8011B894[];
-void func_8011141C(u8 *a)
+void f_DrawAreaEffect04(u8 *a)
 {
     B4 s = D_80109218;
     s32 *g = &D_1F800090;
@@ -4171,7 +4171,7 @@ void func_8011141C(u8 *a)
 }
 
 typedef struct { s16 x, y, z, w; } Drop8;
-void func_80111548(Actor *actor)
+void f_UpdateAreaEffect05(Actor *actor)
 {
     Drop8 *p = (Drop8 *)((u8 *)&actor->unk50);
     s16 i;
@@ -4362,7 +4362,7 @@ extern s16 D_80126C0C_s16Array[];
 extern s32 D_80126E04[];
 extern s32 D_80126E0C_s32Array[];
 extern u8 D_80126F0C_u8Array[];
-void func_80111CA8(u8 *a) {
+void f_UpdateAreaEffect10(u8 *a) {
     u8 *o = D_1F80024C_u8Ptr;
     s32 i;
     s32 r, g, b;
@@ -4413,7 +4413,7 @@ extern u8 D_8011B8EC[];
 extern s32 D_1F800080;
 extern s32 D_1F80008C;
 void *f_DrawProjectedSpriteDefinitionStream();
-void func_80111E14(void)
+void f_DrawSkyStars(void)
 {
     s32 seed = 0xFEDCB7;
     s32 *sz = &D_1F800080;
@@ -4475,7 +4475,7 @@ typedef struct {
     s16 vx, vy, vz, pad;
 } SV_fd8;
 extern s32 D_1F800084[];
-void func_80111FD8(u8 *a) {
+void f_DrawWaterEvilPigWave(u8 *a) {
     u8 *b = a;
     SV_fd8 pad[4];
     SV_fd8 v;
@@ -4548,7 +4548,7 @@ void func_80111FD8(u8 *a) {
 extern u8 D_800A0B38[];
 extern u8 D_8011CE64[];
 extern u8 D_8011CE98[];
-void func_80112260(Actor *actor)
+void f_UpdateAreaEffect12(Actor *actor)
 {
     s16 sp[6];
     s8 *s = (s8 *)((u8 *)&actor->unk50);
@@ -4599,7 +4599,7 @@ void func_80112260(Actor *actor)
 }
 
 extern u8 D_8011B870[];
-void func_80112400(Actor *actor)
+void f_UpdateAreaEffect13(Actor *actor)
 {
     Tomba *tomba = g_Tomba;
     s32 v;
@@ -4879,7 +4879,7 @@ void f_DrawFadingPositionTrail(u8 *a)
 
 extern u8 D_8011CEB8[];
 typedef struct { u8 pad[0x48]; s16 r[3]; } RotAct;
-void func_80112DA8(u8 *a)
+void f_UpdateAreaEffect11(u8 *a)
 {
     u8 *p;
     s32 k;
@@ -5150,7 +5150,7 @@ void f_DrawEvilPigPortal(Actor *actor)
 }
 
 extern u8 D_8011B030[];
-void func_80113594(Actor *actor)
+void f_UpdateAreaEffect00(Actor *actor)
 {
     u8 *o = actor->linked;
     void *p;
@@ -5194,7 +5194,7 @@ void func_80113594(Actor *actor)
 
 extern u8 D_8011CE48[];
 extern u8 D_8011CE30[];
-void func_8011369C(Actor *actor)
+void f_UpdateAreaEffect01(Actor *actor)
 {
     switch (actor->state) {
     case 0:
@@ -5215,7 +5215,7 @@ void func_8011369C(Actor *actor)
     }
 }
 
-void func_80113754(u8 *a)
+void f_UpdateAreaEffect04(u8 *a)
 {
     switch (a[4]) {
     case 0:
@@ -5280,7 +5280,7 @@ void f_UpdateWaterRippleActor(Actor *actor)
 extern M2C_UNK D_80126C0C;
 extern M2C_UNK D_80126E0C;
 extern M2C_UNK D_80126F0C;
-void func_801139B4(void) {
+void f_DrawAreaEffect10(void) {
     f_DrawTaperedRibbon(&D_80126C0C, 0x3E, &D_80126E0C, &D_80126F0C);
 }
 
@@ -5348,7 +5348,7 @@ typedef struct {
     u16 x3, y3;
     u32 uv3;
 } T2PolyGT4;
-u32 *func_80113AEC(u32 *f, u32 *ot, s32 n)
+u32 *f_DrawOverlayGt3Batch(u32 *f, u32 *ot, s32 n)
 {
     s32 sz[6];
     s32 *otz = (s32 *)0x1F800004;
@@ -5450,7 +5450,7 @@ u32 *func_80113AEC(u32 *f, u32 *ot, s32 n)
 
 /* Draws n textured quads (0x2C bytes each) of a scenery model. The top byte of the second word: 1 / 2 sort by
  * the furthest / nearest corner. */
-u32 *func_80113DE0(u32 *f, u32 *ot, s32 n)
+u32 *f_DrawOverlayGt4Batch(u32 *f, u32 *ot, s32 n)
 {
     s32 sz[8];
     s32 *otz = (s32 *)0x1F800004;
@@ -5577,7 +5577,7 @@ u32 *func_80113DE0(u32 *f, u32 *ot, s32 n)
 typedef struct { u32 tag; u32 c0; s16 x0, y0; u32 c1; s16 x1, y1; u32 c2; s16 x2, y2; u32 c3; s16 x3, y3; } E10G4;
 extern u8 *g_UiPrimitiveCursor_u8Ptr;
 extern s16 D_1F8000F0;
-void func_80114178(void)
+void f_DrawArenaSkyGradient(void)
 {
     E10G4 *p;
     E10G4 *q;
@@ -5640,7 +5640,7 @@ void func_80114178(void)
         g_RenderOrderingTables[0x7FF] = (u32)p;
     } while (0);
     g_UiPrimitiveCursor_u8Ptr = (u8 *)p + 0xC;
-    func_80111E14();
+    f_DrawSkyStars();
 }
 
 #define gte_SetRotMatrix(r0) __asm__ volatile("lw	$12, 0( %0 );" "lw	$13, 4( %0 );" "ctc2	$12, $0;" "ctc2	$13, $1;" "lw	$12, 8( %0 );" "lw	$13, 12( %0 );" "lw	$14, 16( %0 );" "ctc2	$12, $2;" "ctc2	$13, $3;" "ctc2	$14, $4" : : "r"(r0) : "$12", "$13", "$14")
@@ -5680,11 +5680,11 @@ void f_DrawAreaEnvironment(PartList *a)
     for (; p < end; p++) {
         e = &tbl[*p];
         v = *e;
-        r = func_80113AEC(e + 1, ot, v & 0xFF);
+        r = f_DrawOverlayGt3Batch(e + 1, ot, v & 0xFF);
         v >>= 16;
-        func_80113DE0(r, ot, v & 0xFF);
+        f_DrawOverlayGt4Batch(r, ot, v & 0xFF);
     }
-    func_80114178();
+    f_DrawArenaSkyGradient();
 }
 
 /* Draws n GT3 model faces (packed colours) through the GTE into ot. Returns the data after them. */
@@ -6056,7 +6056,7 @@ typedef struct { s16 f0, f1, f2, f3, f4; } Part529C;
 extern Part529C D_8011CFB4[];
 extern s16 g_FreeModelPartCount;
 extern u32 g_Area0SpawnedIndexedPickupMask_u32;
-void func_8011529C(Actor *actor)
+void f_UpdateDrumActor(Actor *actor)
 {
     s32 st;
     s32 i;
@@ -7056,7 +7056,7 @@ void f_PlayAreaStreamedAudioSegment(s16 kind, s16 idx)
 
 extern s16 g_ResidentMusicVabId;
 extern M2C_UNK D_80125474;
-void func_801174AC(void) {
+void f_LoadAreaAudioResourcesA0E(void) {
     f_OpenSequencedMusicSlot(0xA, &D_80125474, 0x10, g_ResidentMusicVabId);
 }
 
@@ -7104,7 +7104,7 @@ end:
     return actor->onGround;
 }
 
-void func_80111FD8();
+void f_DrawWaterEvilPigWave();
 /* Initializes and advances the A0E Water projectile or its renderable spray child. The primary actor follows
  * terrain, emits child actors and sound, and clears the attack-active latch when retired. */
 void f_UpdateWaterEvilPigProjectileActor(Actor *actor)
@@ -7123,7 +7123,7 @@ void f_UpdateWaterEvilPigProjectileActor(Actor *actor)
             } else {
                 actor->renderKind = 0x16;
                 actor->flags = 1;
-                VOIDP_AT(actor, 0x7C) = func_80111FD8;
+                VOIDP_AT(actor, 0x7C) = f_DrawWaterEvilPigWave;
                 actor->renderMode = 1;
             }
             actor->onGround = 0;
@@ -7260,8 +7260,8 @@ u8 *f_SpawnWaterEvilPigProjectileActor(Actor *src, s32 kind, s32 dir) {
     return b;
 }
 
-void func_80111FD8();
-void func_80117ADC(Actor *actor)
+void f_DrawWaterEvilPigWave();
+void f_InitializeWaterEvilPigProjectile(Actor *actor)
 {
     s16 *p = (s16 *)((u8 *)&actor->unk60);
     u16 t;
@@ -7273,7 +7273,7 @@ void func_80117ADC(Actor *actor)
     } else {
         actor->flags = 1;
         actor->renderKind = 0x16;
-        VOIDP_AT(actor, 0x7C) = func_80111FD8;
+        VOIDP_AT(actor, 0x7C) = f_DrawWaterEvilPigWave;
         actor->renderMode = 1;
     }
     actor->onGround = 0;
@@ -7303,7 +7303,7 @@ void func_80117ADC(Actor *actor)
     actor->height = 0x28;
 }
 
-u8 func_80117BE0(Actor *actor)
+u8 f_TestWaterProjectileWall(Actor *actor)
 {
     s16 *p = (s16 *)((u8 *)&actor->unk60);
     s16 v;
@@ -7321,7 +7321,7 @@ u8 func_80117BE0(Actor *actor)
     return actor->contactSide;
 }
 
-u8 func_80117C78(void *arg0) {
+u8 f_MoveWaterProjectile(void *arg0) {
     s16 temp_s0;
     s32 temp_lo;
     s32 temp_s2;

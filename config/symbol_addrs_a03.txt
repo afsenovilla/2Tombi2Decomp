@@ -38,3 +38,6 @@ f_UpdateTrolleyAttachedEffectActor = 0x80111158; // type:func ghidra
 f_DrawTrolleyTrailActor = 0x801113B4; // type:func ghidra
 f_UpdateTrolleyCourseOverlayActor = 0x801113DC; // type:func ghidra
 f_RunTrolleyFinishMenuWorker = 0x8011185C; // type:func ghidra
+f_ClampTrolleySideShort = 0x8010E8F4; // type:func
+f_ClampTrolleySideLong = 0x8010E92C; // type:func
+f_SelectAreaEnvironmentMesh = 0x8010F174; // type:func

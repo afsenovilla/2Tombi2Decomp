@@ -100,7 +100,7 @@ void port_pad_vblank(void) {
     else if (port_autostart)
         port_pad_buttons[0] = 0;
     if (port_demo_takeover && port_frame >= port_demo_takeover && *(volatile u8 *)0x1F80019Au == 1) {
-        /* --demo-takeover F: from vblank F on the attract demo's input replay (func_800794C8: u16 pairs
+        /* --demo-takeover F: from vblank F on the attract demo's input replay (f_UpdateDemoInputPlayback: u16 pairs
            buttons, game frames at D_800BED88, count D_800BED8C) plays the pad script instead: the demo's own
            place and state (e.g. A00's net wall at frame 2550) with scripted input; the real pad reads idle */
         u16 *p = *(u16 **)0x800BED88u;

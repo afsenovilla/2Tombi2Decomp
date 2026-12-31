@@ -13,7 +13,7 @@ extern u16 D_1F80018C;
 extern u8 D_800BF840;
 extern u16 D_1F80008C;
 
-void func_80109180(Tomba *tomba, Actor *actor)
+void f_HandleTombaPushableContact(Tomba *tomba, Actor *actor)
 {
     s32 k;
     s32 g;
@@ -140,7 +140,7 @@ void f_ResolveListAListBContacts(void)
     }
 }
 
-void func_801096E0(void)
+void f_SkipActorPairContacts(void)
 {
     u8 **l;
     u8 n = g_ActorListACount;
@@ -224,7 +224,7 @@ static inline void inl_80109E70(Tomba *tomba)
         l++;
         if (e->flags & 1) {
             if (e->allocClass == 9) {
-                func_80109180(tomba, e);
+                f_HandleTombaPushableContact(tomba, e);
             } else if (e->variant == 8) {
                 f_ResolveTombaType8ActorContact(tomba, e);
             }
@@ -319,7 +319,7 @@ void f_DispatchCourageTowerTombaContacts(void)
     f_ResolveActiveActorListBContacts();
     f_SnapListCActorsOntoCylinders();
     f_ResolveListAListBContacts();
-    func_801096E0();
+    f_SkipActorPairContacts();
     inl_80109D28(tomba);
 }
 
@@ -387,7 +387,7 @@ void f_ResolveTombaListAContacts(Tomba *tomba)
         l++;
         if (e->flags & 1) {
             if (e->allocClass == 9) {
-                func_80109180(tomba, e);
+                f_HandleTombaPushableContact(tomba, e);
             } else if (e->variant == 8) {
                 f_ResolveTombaType8ActorContact(tomba, e);
             }
@@ -551,7 +551,7 @@ extern u8 g_TransitionDirection;
 extern u8 g_Tomba_zone;
 extern s32 g_Area0SpawnedIndexedPickupMask;
 extern T8010D2D4 D_8010D2D4_TArray[];
-s32 func_8010A36C(u8 *a) {
+s32 f_UpdateTombaArrivalThroughDoor(u8 *a) {
     Tomba *tomba;
     switch (a[5]) {
     case 0:
@@ -591,7 +591,7 @@ s32 func_8010A36C(u8 *a) {
     return 0;
 }
 
-s32 func_8010A4F4(u8 *a) {
+s32 f_UpdateTombaReturnThroughDoor(u8 *a) {
     Tomba *tomba;
     u8 *q;
     switch (a[5]) {
@@ -791,7 +791,7 @@ void f_UpdateCourageTowerLaughingCryingDoorSequence(u8 *a)
         }
         break;
     case 1:
-        if (func_8010A36C(a) != 0) {
+        if (f_UpdateTombaArrivalThroughDoor(a) != 0) {
             a[0x5E] = 0;
         }
         break;
@@ -861,7 +861,7 @@ static inline s32 Step(u8 *a)
     }
     return 0;
 }
-void func_8010AC00(u8 *a)
+void f_UpdateTouchedTowerEntrance(u8 *a)
 {
     u8 *s;
     u8 *g;
@@ -883,7 +883,7 @@ void func_8010AC00(u8 *a)
         }
         break;
     case 1:
-        if (func_8010A4F4(a) != 0) {
+        if (f_UpdateTombaReturnThroughDoor(a) != 0) {
             a[0x5E] = 0;
         }
         break;
@@ -895,7 +895,7 @@ void func_8010AC00(u8 *a)
     }
 }
 
-void func_8010ADC4(u8 *a)
+void f_UpdateLockedTowerEntrance(u8 *a)
 {
     u8 *s;
     u8 *g = g_Tomba;
@@ -918,7 +918,7 @@ void func_8010ADC4(u8 *a)
         }
         break;
     case 1:
-        if (func_8010A36C(a) != 0) {
+        if (f_UpdateTombaArrivalThroughDoor(a) != 0) {
             a[0x5E] = 0;
         }
         break;
@@ -967,7 +967,7 @@ static inline s32 Step2(u8 *a)
     }
     return 0;
 }
-void func_8010B08C(u8 *a)
+void f_UpdateOpenTowerEntrance(u8 *a)
 {
     u8 *s;
     u8 *g = g_Tomba;
@@ -986,7 +986,7 @@ void func_8010B08C(u8 *a)
         }
         break;
     case 1:
-        if (func_8010A36C(a) != 0) {
+        if (f_UpdateTombaArrivalThroughDoor(a) != 0) {
             a[0x5E] = 0;
         }
         break;
@@ -1164,7 +1164,7 @@ void f_UpdateCourageTowerInteriorEntranceActor(Actor *actor)
             inl_8010B91C(actor, 0x86);
             break;
         case 3:
-            func_8010AC00(actor);
+            f_UpdateTouchedTowerEntrance(actor);
             inl_8010B91C(actor, 0x87);
             break;
         case 4:
@@ -1188,7 +1188,7 @@ void f_UpdateCourageTowerInteriorEntranceActor(Actor *actor)
             inl_8010B91C(actor, 0x87);
             break;
         case 9:
-            func_8010AC00(actor);
+            f_UpdateTouchedTowerEntrance(actor);
             inl_8010B91C(actor, 0x88);
             break;
         case 10:
@@ -1204,20 +1204,20 @@ void f_UpdateCourageTowerInteriorEntranceActor(Actor *actor)
             inl_8010B91C(actor, 0x88);
             break;
         case 13:
-            func_8010AC00(actor);
+            f_UpdateTouchedTowerEntrance(actor);
             inl_8010B91C(actor, 0x89);
             break;
         case 14:
-            func_8010ADC4(actor);
+            f_UpdateLockedTowerEntrance(actor);
             inl_8010B91C(actor, 0x89);
             break;
         case 15:
-            func_8010B08C(actor);
+            f_UpdateOpenTowerEntrance(actor);
             inl_8010B91C(actor, 0x89);
             break;
         case 16: /* only for a small Tomba */
             if (g_Tomba_statusFlags & 4) {
-                func_8010AC00(actor);
+                f_UpdateTouchedTowerEntrance(actor);
                 inl_8010B91C(actor, 0x8A);
             }
             break;
@@ -1230,7 +1230,7 @@ void f_UpdateCourageTowerInteriorEntranceActor(Actor *actor)
             inl_8010B91C(actor, 0x8A);
             break;
         case 19:
-            func_8010B08C(actor);
+            f_UpdateOpenTowerEntrance(actor);
             inl_8010B91C(actor, 0x8B);
             break;
         }
@@ -1408,7 +1408,7 @@ typedef struct {
     u16 pad;
 } T2PolyGT3;
 extern void *g_UiPrimitiveCursor;
-u32 *func_8010BC40(u32 *f, u32 *ot, s32 n)
+u32 *f_DrawOverlayGt3Batch(u32 *f, u32 *ot, s32 n)
 {
     s32 sz[6];
     s32 *otz = (s32 *)0x1F800004;
@@ -1507,7 +1507,7 @@ u32 *func_8010BC40(u32 *f, u32 *ot, s32 n)
     return f;
 }
 
-u32 *func_8010BF28(u32 *f, u32 *ot, s32 n)
+u32 *f_DrawOverlayGt4Batch(u32 *f, u32 *ot, s32 n)
 {
     s32 sz[8];
     s32 *otz = (s32 *)0x1F800004;
@@ -1659,13 +1659,13 @@ void f_DrawModelPrimitives(PartList *a)
     for (; p < end; p++) {
         e = &tbl[*p];
         v = *e;
-        r = func_8010BC40(e + 1, ot, v & 0xFF);
+        r = f_DrawOverlayGt3Batch(e + 1, ot, v & 0xFF);
         v >>= 16;
-        func_8010BF28(r, ot, v & 0xFF);
+        f_DrawOverlayGt4Batch(r, ot, v & 0xFF);
     }
 }
 
-u32 *func_8010C3A4(u32 *f, u32 *ot, s32 n)
+u32 *f_DrawOverlayGt3Batch_8010C3A4(u32 *f, u32 *ot, s32 n)
 {
     s32 sz[3];
     s32 *otz = (s32 *)0x1F800004;
@@ -1758,7 +1758,7 @@ u32 *func_8010C3A4(u32 *f, u32 *ot, s32 n)
 }
 
 /* As f_DrawPackedColorGt4Batch of the other areas, but what is very near is put at depth 40 at least. */
-u32 *func_8010C664(u32 *f, u32 *ot, s32 n)
+u32 *f_DrawOverlayGt4Batch_8010C664(u32 *f, u32 *ot, s32 n)
 {
     s32 sz[4];
     s32 *otz = (s32 *)0x1F800004;
@@ -1884,7 +1884,7 @@ void f_DrawOverlayModelPrimitiveBatches(u32 *p, void *b)
     packed = lo;
     lo = packed & 0xFFFF;
     p += 4;
-    func_8010C664(func_8010C3A4(p, b, lo), b, packed >> 16);
+    f_DrawOverlayGt4Batch_8010C664(f_DrawOverlayGt3Batch_8010C3A4(p, b, lo), b, packed >> 16);
 }
 
 typedef struct {

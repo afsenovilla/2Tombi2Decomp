@@ -12,11 +12,11 @@ extern u8 D_1F800234;
 extern u8 g_DemoInputPlaybackActive;
 extern u8 g_RestoreSavedPositionOnAreaEntry;
 extern u8 g_StreamedAudioStatusFlags;
-s32 func_801086E0(void);
-void func_80108720(void);
-void func_80108784(void);
+s32 f_StartNewGame(void);
+void f_StartLoadedGame(void);
+void f_UpdateGameMode(void);
 
-void func_8010637C(void)
+void f_RunGameWorker(void)
 {
     u8 *p;
 
@@ -35,13 +35,13 @@ void func_8010637C(void)
     while (1) {
         switch (*(u16 *)(g_CurrentCooperativeWorker + 0x48)) {
         case 0:
-            func_801086E0();
+            f_StartNewGame();
             break;
         case 1:
-            func_80108720();
+            f_StartLoadedGame();
             break;
         case 2:
-            func_80108784();
+            f_UpdateGameMode();
             break;
         }
         D_1F800198++;
@@ -87,7 +87,7 @@ void f_UpdateGameOverScreen(void)
         m_1->a5C = 0x14A;
         m_1->a4C++;
         f_ControlStreamedAudioTrack(0x2C, 0);
-        func_8004D8B0();
+        f_ClearItemCounts();
         D_1F800206 = 0;
         break;
     case 1: /* a button skips it, after the first second */
@@ -263,7 +263,7 @@ extern St138 *g_CurrentCooperativeWorker_St138Ptr;
 extern u8 D_1F80019D;
 extern u8 D_1F80019C;
 extern s32 D_1F800250;
-void func_80106A24(void) {
+void f_PlayEndingMovies(void) {
     switch (g_CurrentCooperativeWorker_St138Ptr->a4C) {
     case 0:
         f_SetDoubleBufferedClearEnabled(0);
@@ -316,7 +316,7 @@ extern u8 g_IntroCutscene;
 extern u8 g_UsingItem;
 extern u8 g_CameraState_u8Array[];
 extern u8 g_Tomba[];
-/* func_80108DA4, inlined */
+/* f_ContinueAreaAtState6, inlined */
 static inline void inl_80108DA4(void)
 {
     u8 *p;
@@ -489,7 +489,7 @@ void f_UpdateGameplayPhase(void)
     }
 }
 
-/* func_80108D80, inlined */
+/* f_ReturnToAreaState3, inlined */
 static inline void inl_80108D80(void)
 {
     u8 *p = g_CurrentCooperativeWorker;
@@ -498,7 +498,7 @@ static inline void inl_80108D80(void)
     *(s16 *)(p + 0x4C) = 2;
     *(s16 *)(p + 0x4E) = 3;
 }
-void func_801070B4(void)
+void f_UpdateInteriorStage(void)
 {
     u8 *p = g_CurrentCooperativeWorker;
     u8 *q;
@@ -509,7 +509,7 @@ void func_801070B4(void)
         f_EnterCurrentAreaInterior();
         f_SetDoubleBufferedClearColor(0, 0, 0);
     case 1:
-        func_80108BE4();
+        f_UpdateInteriorFrame();
         if ((s8)g_SceneState[5] == 3) {
             if (g_SceneState[7] == 0) {
                 f_StopAllAudioPlayback();
@@ -559,13 +559,13 @@ static inline void inl_80108B0C(void)
         f_UpdateCurrentAreaTilemapLayer();
     }
     if (D_1F800136_u8 < 2) {
-        func_8003F9A8();
+        f_DrawGameplayFrame();
     }
     f_UpdateInGameMenus();
     f_UpdateDelayedSceneSound();
     f_UpdateAudioSystem();
 }
-/* func_80108BE4, inlined */
+/* f_UpdateInteriorFrame, inlined */
 static inline void inl_80108BE4(void)
 {
     g_FrameCounter++;
@@ -574,7 +574,7 @@ static inline void inl_80108BE4(void)
         f_DispatchTombaAreaUpdate();
         f_UpdateActiveWorldActors();
         f_UpdateAreaEffects();
-        func_8007B04C();
+        f_UpdateActorsActiveInPause();
         f_UpdateGameplayHudAndEventNotifications();
         f_UpdatePopupManager();
         f_UpdateTemplateEffects();
@@ -582,13 +582,13 @@ static inline void inl_80108BE4(void)
         f_UpdateCameraController();
     }
     if (D_1F800136_u8 < 2) {
-        func_8003FA44();
+        f_DrawPresentationFrame();
     }
     f_UpdateInGameMenus();
     f_UpdateDelayedSceneSound();
     f_UpdateAudioSystem();
 }
-void func_80107230(void)
+void f_UpdateStageWithInteriors(void)
 {
     u8 *p;
 
@@ -639,7 +639,7 @@ void func_80107230(void)
     }
 }
 
-void func_8010766C(void)
+void f_UpdateTrolleyRaceStage(void)
 {
     u8 *p = g_CurrentCooperativeWorker;
     u8 *q;
@@ -656,7 +656,7 @@ void func_8010766C(void)
         f_PlayAreaBackgroundTrack(g_GameState.area);
         return;
     }
-    func_80108CAC();
+    f_UpdateTrolleyRaceFrame();
     if ((s8)g_SceneState[5] == 3) {
         if (g_SceneState[7] == 0) {
             if (g_Tomba_health != 0) {
@@ -675,7 +675,7 @@ void func_8010766C(void)
     }
 }
 
-void func_80107790(void)
+void f_UpdateRestartedAreaStage(void)
 {
     u8 *p;
 
@@ -713,7 +713,7 @@ void func_80107790(void)
 extern u8 D_80108F78[];
 extern u8 D_80108F84[];
 extern u8 D_80108F90[];
-void func_801079AC(void)
+void f_SetUpAreaLoadingScene(void)
 {
     Tomba *tomba = g_Tomba;
     u8 *e = g_CameraState_u8Array;
@@ -746,13 +746,13 @@ void func_801079AC(void)
         *(s16 *)(o + 0x2E) = tomba->y;
         *(s16 *)(o + 0x30) = tomba->z;
         *(s16 *)(e + 0x70) = 0xC00;
-        func_8006EF38();
+        f_UpdateOrbitingCamera();
     }
     f_PlaySequencedMusic(8);
 }
 
 extern u8 D_800452C0[];
-/* func_80108E58, inlined */
+/* f_DrawLoadingFadeOut, inlined */
 static inline void inl_80108E58(void)
 {
     u8 c = g_CurrentCooperativeWorker[0x6B] * 8;
@@ -760,7 +760,7 @@ static inline void inl_80108E58(void)
     f_DrawFullscreenOverlay((c << 16) | (c << 8) | c, 0, 4);
     g_CurrentCooperativeWorker[0x6B]--;
 }
-/* func_80108EBC, inlined */
+/* f_DrawLoadingFadeIn, inlined */
 static inline void inl_80108EBC(void)
 {
     u8 c = -(g_CurrentCooperativeWorker[0x6B] * 8);
@@ -768,17 +768,17 @@ static inline void inl_80108EBC(void)
     f_DrawFullscreenOverlay((c << 16) | (c << 8) | c, 1, 4);
     g_CurrentCooperativeWorker[0x6B]--;
 }
-void func_80107AFC(void)
+void f_UpdateAreaLoadingScene(void)
 {
     u8 *p, *q, *r, *t, *w;
 
     switch (*(u16 *)(g_CurrentCooperativeWorker + 0x4E)) {
     case 0:
         D_1F800234 = 1;
-        func_8007A810();
-        func_800798F8();
-        func_8007B0F0();
-        func_801079AC();
+        f_InitializeTombaAndAttackPool();
+        f_InitializeActorPools();
+        f_InitializeModelPartPool();
+        f_SetUpAreaLoadingScene();
         p = g_CurrentCooperativeWorker;
         p[0x6B] = 0x1F;
         (*(u16 *)(p + 0x4E))++;
@@ -807,10 +807,10 @@ void func_80107AFC(void)
             f_SetDoubleBufferedClearEnabled(0);
         }
     common:
-        func_80059C60();
-        func_8006EF38();
-        func_8007B008();
-        func_8003FA1C();
+        f_UpdateTombaInPresentation();
+        f_UpdateOrbitingCamera();
+        f_UpdatePresentationActors();
+        f_DrawTombaAndPresentationActors();
         break;
     case 4:
         f_StopSequencedMusic();
@@ -823,7 +823,7 @@ void func_80107AFC(void)
     }
 }
 
-void func_80107D3C(void)
+void f_UpdateScanlineAreaTransition(void)
 {
     St138 *m = g_CurrentCooperativeWorker_St138Ptr;
     switch (m->a4E) {
@@ -849,7 +849,7 @@ void func_80107D3C(void)
     }
 }
 
-void func_80107E20(void)
+void f_UpdateTiledAreaTransition(void)
 {
     switch (g_CurrentCooperativeWorker_St138Ptr->a4E) {
     case 0:
@@ -878,7 +878,7 @@ void func_80107E20(void)
 
 extern s16 D_1F800240;
 extern u8 D_80044F58[];
-void func_80107F3C(void)
+void f_UpdateStripCollapseAreaTransition(void)
 {
     switch (g_CurrentCooperativeWorker_St138Ptr->a4E) {
     case 0:
@@ -1019,12 +1019,12 @@ void f_UpdateInGameMenus(void)
             if (((u8 *)&g_GameState)[0x153] & 0x80) {
                 func_8010A704();
             } else {
-                func_80108624();
+                f_UpdateOpenPauseMenu();
             }
         } else if (g_GameState.area == 0x14 && (((u8 *)&g_GameState)[0x153] & 0x80)) {
             func_80110938();
         } else {
-            func_80108624();
+            f_UpdateOpenPauseMenu();
         }
         break;
     case 7: /* a saved game was loaded: start again from it */
@@ -1097,7 +1097,7 @@ void f_UpdateStartMenuInput(void)
     }
 }
 
-void func_80108624(void)
+void f_UpdateOpenPauseMenu(void)
 {
     u8 *p = g_CurrentCooperativeWorker;
     s32 s = *(u16 *)(p + 0x50);
@@ -1111,7 +1111,7 @@ void func_80108624(void)
         *(s16 *)(p + 0x50) = 3;
         f_SetDoubleBufferedClearEnabled(0);
         D_1F800136_u8 = 2;
-        func_8007AC6C();
+        f_ClearPauseMenuState();
         break;
     case 3:
         if (f_UpdatePauseMenu() != 0) {
@@ -1125,7 +1125,7 @@ void func_80108624(void)
     }
 }
 
-s32 func_801086E0(void) {
+s32 f_StartNewGame(void) {
     void *temp_v0;
 
     temp_v0 = *(void **)0x1F800138;
@@ -1133,13 +1133,13 @@ s32 func_801086E0(void) {
     S16_AT(temp_v0, 0x4A) = 0;
     S16_AT(temp_v0, 0x4C) = 0;
     S8_AT(temp_v0, 0x69) = 0;
-    func_8007A8E0();
+    f_StartNewGameValues();
     return f_UpdateSettings();
 }
 
 extern u8 D_1F8001FF;
 extern s16 D_1F800278;
-void func_80108720(void)
+void f_StartLoadedGame(void)
 {
     u8 *p = g_CurrentCooperativeWorker;
 
@@ -1155,31 +1155,31 @@ void func_80108720(void)
     D_1F800234 = 0;
 }
 
-void func_80108784(void)
+void f_UpdateGameMode(void)
 {
     switch (*(u16 *)(g_CurrentCooperativeWorker + 0x4A)) {
     case 0:
-        func_8010882C();
+        f_UpdateIntroMode();
         break;
     case 1:
-        func_801088D8();
+        f_UpdateAreaMode();
         break;
     case 2:
         f_UpdateGameOverScreen();
         break;
     case 3:
-        func_80106A24();
+        f_PlayEndingMovies();
         break;
     case 4:
-        func_801089C4();
+        f_ReturnToTitle();
         break;
     case 5:
-        func_80108A60();
+        f_UpdateAreaChangeMode();
         break;
     }
 }
 
-void func_8010882C(void)
+void f_UpdateIntroMode(void)
 {
     u8 pad[0x10];
     u8 *p = g_CurrentCooperativeWorker;
@@ -1206,7 +1206,7 @@ void func_8010882C(void)
 }
 
 extern u8 D_80108F60[];
-void func_801088D8(void)
+void f_UpdateAreaMode(void)
 {
     switch (*(u16 *)(g_CurrentCooperativeWorker + 0x4C)) {
     case 0:
@@ -1220,21 +1220,21 @@ void func_801088D8(void)
         f_UpdateGameplayPhase();
         break;
     case 3:
-        func_801070B4();
+        f_UpdateInteriorStage();
         break;
     case 4:
-        func_80107230();
+        f_UpdateStageWithInteriors();
         break;
     case 5:
-        func_8010766C();
+        f_UpdateTrolleyRaceStage();
         break;
     case 6:
-        func_80107790();
+        f_UpdateRestartedAreaStage();
         break;
     }
 }
 
-void func_801089C4(void)
+void f_ReturnToTitle(void)
 {
     switch (*(u16 *)(g_CurrentCooperativeWorker + 0x4C)) {
     case 0:
@@ -1253,7 +1253,7 @@ void func_801089C4(void)
     }
 }
 
-void func_80108A60(void)
+void f_UpdateAreaChangeMode(void)
 {
     u8 *p;
 
@@ -1270,17 +1270,17 @@ void func_80108A60(void)
     case 2:
     case 3:
     case 4:
-        func_80107AFC();
+        f_UpdateAreaLoadingScene();
         break;
     case 7:
-        func_80107E20();
+        f_UpdateTiledAreaTransition();
         break;
     case 5:
     case 6:
-        func_80107D3C();
+        f_UpdateScanlineAreaTransition();
         break;
     case 8:
-        func_80107F3C();
+        f_UpdateStripCollapseAreaTransition();
         break;
     }
 }
@@ -1304,14 +1304,14 @@ void f_UpdateGameplayFrame(void)
         f_UpdateCurrentAreaTilemapLayer();
     }
     if (D_1F800136_u8 < 2) {
-        func_8003F9A8();
+        f_DrawGameplayFrame();
     }
     f_UpdateInGameMenus();
     f_UpdateDelayedSceneSound();
     f_UpdateAudioSystem();
 }
 
-void func_80108BE4(void)
+void f_UpdateInteriorFrame(void)
 {
     g_FrameCounter++;
     ((GameFrames *)&g_GameState)->frames++;
@@ -1319,7 +1319,7 @@ void func_80108BE4(void)
         f_DispatchTombaAreaUpdate();
         f_UpdateActiveWorldActors();
         f_UpdateAreaEffects();
-        func_8007B04C();
+        f_UpdateActorsActiveInPause();
         f_UpdateGameplayHudAndEventNotifications();
         f_UpdatePopupManager();
         f_UpdateTemplateEffects();
@@ -1327,14 +1327,14 @@ void func_80108BE4(void)
         f_UpdateCameraController();
     }
     if (D_1F800136_u8 < 2) {
-        func_8003FA44();
+        f_DrawPresentationFrame();
     }
     f_UpdateInGameMenus();
     f_UpdateDelayedSceneSound();
     f_UpdateAudioSystem();
 }
 
-void func_80108CAC(void)
+void f_UpdateTrolleyRaceFrame(void)
 {
     g_FrameCounter++;
     ((GameFrames *)&g_GameState)->frames++;
@@ -1355,7 +1355,7 @@ void func_80108CAC(void)
     f_UpdateAudioSystem();
 }
 
-s32 func_80108D64(void) {
+s32 f_StartGameMode3(void) {
     void *temp_v0;
 
     temp_v0 = *(void **)0x1F800138;
@@ -1365,7 +1365,7 @@ s32 func_80108D64(void) {
     return (s32) temp_v0;
 }
 
-void func_80108D80(void)
+void f_ReturnToAreaState3(void)
 {
     u8 *p = g_CurrentCooperativeWorker;
 
@@ -1374,7 +1374,7 @@ void func_80108D80(void)
     *(s16 *)(p + 0x4E) = 3;
 }
 
-void func_80108DA4(void)
+void f_ContinueAreaAtState6(void)
 {
     u8 *p;
 
@@ -1387,7 +1387,7 @@ void func_80108DA4(void)
     *(s16 *)(p + 0x4E) = 6;
 }
 
-void func_80108DF4(void)
+void f_SetUpAreaStage(void)
 {
     u8 *p;
 
@@ -1403,7 +1403,7 @@ void func_80108DF4(void)
     p[0x6B] = 0;
 }
 
-void func_80108E58(void)
+void f_DrawLoadingFadeOut(void)
 {
     u8 c = g_CurrentCooperativeWorker[0x6B] * 8;
 
@@ -1411,7 +1411,7 @@ void func_80108E58(void)
     g_CurrentCooperativeWorker[0x6B]--;
 }
 
-void func_80108EBC(void)
+void f_DrawLoadingFadeIn(void)
 {
     u8 c = -(g_CurrentCooperativeWorker[0x6B] * 8);
 
@@ -1422,7 +1422,7 @@ void func_80108EBC(void)
 extern s8 D_1F800136[];
 extern s8 g_CurrentCooperativeWorker_s8Array[];
 extern s8 D_800BF819;
-s32 func_80108F24(void) {
+s32 f_ResumeFromPause(void) {
     S8_AT(*((void **)g_CurrentCooperativeWorker_s8Array), 0x6B) = 0;
     *((s8 *)D_1F800136) = 0;
     D_800BF819 = 8;

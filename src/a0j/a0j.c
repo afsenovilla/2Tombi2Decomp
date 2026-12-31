@@ -12,7 +12,7 @@ extern u16 D_1F80018E;
 extern u16 D_1F80008C;
 extern u8 D_800BF840;
 
-void func_801090C4(Tomba *tomba, Actor *actor) {
+void f_ShowPushHintNearObject(Tomba *tomba, Actor *actor) {
     s32 t;
     s16 base;
     s32 r;
@@ -195,7 +195,7 @@ static inline void inl_80109E70(Tomba *tomba)
         l++;
         if (e->flags & 1) {
             if (e->allocClass == 9) {
-                func_801090C4(tomba, e);
+                f_ShowPushHintNearObject(tomba, e);
             } else if (e->variant == 8) {
                 f_ResolveTombaType8ActorContact(tomba, e);
             }
@@ -357,7 +357,7 @@ void f_ResolveTombaListAContacts(Tomba *tomba)
         l++;
         if (e->flags & 1) {
             if (e->allocClass == 9) {
-                func_801090C4(tomba, e);
+                f_ShowPushHintNearObject(tomba, e);
             } else if (e->variant == 8) {
                 f_ResolveTombaType8ActorContact(tomba, e);
             }
@@ -643,7 +643,7 @@ typedef struct {
     u16 pad;
 } T2PolyGT3;
 extern void *g_UiPrimitiveCursor;
-u32 *func_8010A3AC(u32 *f, u32 *ot, s32 n)
+u32 *f_DrawOverlayGt3Batch(u32 *f, u32 *ot, s32 n)
 {
     s32 sz[6];
     s32 *otz = (s32 *)0x1F800004;
@@ -758,7 +758,7 @@ typedef struct {
     u16 x3, y3;
     u32 uv3;
 } T2PolyGT4;
-u32 *func_8010A69C(u32 *f, u32 *ot, s32 n)
+u32 *f_DrawOverlayGt4Batch(u32 *f, u32 *ot, s32 n)
 {
     s32 sz[8];
     s32 *otz = (s32 *)0x1F800004;
@@ -911,9 +911,9 @@ void f_DrawModelPrimitives(PartList *a)
     for (; p < end; p++) {
         e = &tbl[*p];
         v = *e;
-        r = func_8010A3AC(e + 1, ot, v & 0xFF);
+        r = f_DrawOverlayGt3Batch(e + 1, ot, v & 0xFF);
         v >>= 16;
-        func_8010A69C(r, ot, v & 0xFF);
+        f_DrawOverlayGt4Batch(r, ot, v & 0xFF);
     }
 }
 
@@ -1327,7 +1327,7 @@ extern u8 D_8010D904[];
 extern u8 D_8010D50C[];
 extern u8 D_8010D70C[];
 extern u8 D_8010D5AC[];
-s32 func_8010BAD8(Actor *actor)
+s32 f_UpdateGoldenTowerPigElderState1_0(Actor *actor)
 {
     u8 *g;
     s32 ok;
@@ -1375,7 +1375,7 @@ s32 func_8010BAD8(Actor *actor)
 
 extern u8 D_8010D624[];
 extern u8 D_8010D694[];
-s32 func_8010BC8C(Actor *actor)
+s32 f_UpdateGoldenTowerPigElderState1_2(Actor *actor)
 {
     u8 *g;
     s32 ok;
@@ -1486,7 +1486,7 @@ void f_UpdateGoldenTowerPigElderActor(u8 *a)
         } else {
             switch (a[5]) {
             case 0:
-                r = func_8010BAD8(a);
+                r = f_UpdateGoldenTowerPigElderState1_0(a);
                 if (r == 1) {
                     a[5]++;
                     D_800BFA34 = r;
@@ -1499,7 +1499,7 @@ void f_UpdateGoldenTowerPigElderActor(u8 *a)
                 TALK(a, D_8010D5F4);
                 break;
             case 2:
-                r = func_8010BC8C(a);
+                r = f_UpdateGoldenTowerPigElderState1_2(a);
                 if (r == 1) {
                     a[5]++;
                 } else if (r == 2) {
@@ -1542,17 +1542,17 @@ s32 f_SpawnGoldenPowderPresentationActorType2(Actor *actor)
 }
 
 extern s32 g_Area0SpawnedIndexedPickupMask;
-void func_8010C218(void) {
+void f_SetGoldenPowderStage1ScriptStep(void) {
     g_Area0SpawnedIndexedPickupMask = 1;
 }
 
-s32 func_8010C228(void) {
+s32 f_SetGoldenPowderStage2ScriptStep(void) {
     g_Area0SpawnedIndexedPickupMask = 2;
     return 1;
 }
 
 extern u8 g_CameraState_u8Array[];
-s32 func_8010C23C(u8 *a)
+s32 f_GoldenTowerPigElderScriptStep_8010C23C(u8 *a)
 {
     u8 *c = g_CameraState_u8Array;
     HiPos v;
@@ -1856,7 +1856,7 @@ static inline void inl_8010CF3C(Actor *actor)
     actor->unk47 = 0;
     actor->partFrame = 0;
 }
-/* func_8010D094, inlined */
+/* f_InitializeGoldenPowderAboveOwner, inlined */
 static inline void inl_8010D094(Actor *actor)
 {
     u8 *o = actor->linked;
@@ -1873,18 +1873,18 @@ static inline void inl_8010D094(Actor *actor)
     actor->y = *(s16 *)(o + 0x32) - 0x118;
     actor->z = *(s16 *)(o + 0x36);
 }
-/* func_8010CEEC, inlined */
+/* f_FollowOwnerAndDrawGlow, inlined */
 static inline void inl_8010CEEC(Actor *actor) {
     u8 temp_v0;
 
     temp_v0 = actor->linked->active;
     actor->active = temp_v0;
     if (temp_v0 & 0xFF) {
-        func_8010D1F0(actor);
+        f_DrawGoldenPowderGlow(actor);
     }
     f_AdvanceActorTimedFrameSequence(actor);
 }
-/* func_8010CF94, inlined */
+/* f_HoldGoldenPowderInHands, inlined */
 static inline void inl_8010CF94(Actor *actor)
 {
     Tomba *tomba = g_Tomba;
@@ -1908,7 +1908,7 @@ static inline void inl_8010CF94(Actor *actor)
     }
     actor->active = 1;
 }
-/* func_8010D124, inlined */
+/* f_RemoveGoldenPowderWhenTaken, inlined */
 static inline void inl_8010D124(Actor *actor) {
     if (g_GameState.pad1[0x29B] != 0) {
         actor->state = 3;
@@ -1983,7 +1983,7 @@ void f_SpawnGoldenPowderPresentationActorType1(Actor *actor)
     }
 }
 
-void func_8010CE6C(void) {
+void f_QueueRenderOnly(void) {
     f_TestAndQueueActorForRender();
 }
 
@@ -2000,13 +2000,13 @@ void f_InitializeTimedSpriteActor(Actor *actor)
     actor->partFrame = 0xC0;
 }
 
-void func_8010CEEC(void *arg0) {
+void f_FollowOwnerAndDrawGlow(void *arg0) {
     u8 temp_v0;
 
     temp_v0 = U8_AT(VOIDP_AT(arg0, 0x10), 1);
     U8_AT(arg0, 1) = temp_v0;
     if (temp_v0 & 0xFF) {
-        func_8010D1F0();
+        f_DrawGoldenPowderGlow();
     }
     f_AdvanceActorTimedFrameSequence(arg0);
 }
@@ -2024,7 +2024,7 @@ void f_InitializeTimedSpriteActor2(Actor *actor)
     actor->partFrame = 0;
 }
 
-void func_8010CF94(Actor *actor)
+void f_HoldGoldenPowderInHands(Actor *actor)
 {
     Tomba *tomba = g_Tomba;
     u8 *o = actor->linked;
@@ -2048,7 +2048,7 @@ void func_8010CF94(Actor *actor)
     actor->active = 1;
 }
 
-void func_8010D094(Actor *actor)
+void f_InitializeGoldenPowderAboveOwner(Actor *actor)
 {
     u8 *o = actor->linked;
 
@@ -2065,7 +2065,7 @@ void func_8010D094(Actor *actor)
     actor->z = *(s16 *)(o + 0x36);
 }
 
-void func_8010D124(void *arg0) {
+void f_RemoveGoldenPowderWhenTaken(void *arg0) {
     if (g_GameState.pad1[0x29B] != 0) {
         S8_AT(arg0, 4) = 3;
         S8_AT(&g_GameState, 0x5E5) = 1;
@@ -2105,7 +2105,7 @@ void f_PlayGoldenTowerStreamedAudioSegment(s16 a, s16 i)
 extern u8 g_TimeStopped;
 extern s32 D_1F800084;
 extern s32 D_1F800088;
-void func_8010D1F0(Actor *actor)
+void f_DrawGoldenPowderGlow(Actor *actor)
 {
     SV v;
     s32 r;

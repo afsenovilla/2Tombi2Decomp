@@ -143,7 +143,7 @@ static void st_rw(void) {
     PORT_RW(st_sec); PORT_RW(st_have);
 }
 
-/* MOVIE/LOGO.STR, which the boot executable plays before it loads MAIN.EXE (src/boot/boot.c func_8001138C); the port starts
+/* MOVIE/LOGO.STR, which the boot executable plays before it loads MAIN.EXE (src/boot/boot.c f_PlayBootMovie); the port starts
  * with MAIN.EXE, so it plays it itself, in memory MAIN.EXE does not use yet.  Start or Cross skips it. */
 static u16 *logo_px;
 static int logo_x, logo_y, logo_w, logo_h;

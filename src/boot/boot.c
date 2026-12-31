@@ -10,7 +10,7 @@ typedef struct { u32 tag; u8 r0, g0, b0, code; s16 x0, y0; u8 u0, v0; u16 clut; 
 typedef struct { u32 tag; u32 code[2]; } DrModeB;
 typedef struct { DrawEnvB draw; DispEnvB_86e1 disp; u32 ot[2]; SprtB sprt[3]; DrModeB mode; } DBuf;
 
-void func_80010D54(void)
+void f_ShowBootLogo(void)
 {
     DBuf db[2];
     RectB r;
@@ -159,7 +159,7 @@ typedef struct { u32 mask; SpuVolB mvol, mvolmode, mvolx; SpuExtB cd, ext; } Spu
 typedef struct { u32 mode; void *crect; u32 *caddr; void *prect; u32 *paddr; } TimB;
 extern u8 D_8001FB5C[];
 extern char D_800253A4_f3a9[];
-void func_800111B4(void)
+void f_BootMain(void)
 {
     s32 unused[2];
     SpuCommonB attr;
@@ -184,7 +184,7 @@ void func_800111B4(void)
         LoadImage(tim.crect, tim.caddr);
     }
     DrawSync(0);
-    func_80010D54();
+    f_ShowBootLogo();
     func_80011A0C();
     func_80011A78(0);
     CdInit();
@@ -195,7 +195,7 @@ void func_800111B4(void)
     attr.cd.volume.right = 0x7FFF;
     attr.cd.mix = 1;
     SpuSetCommonAttr(&attr);
-    while (func_8001138C() == 0) {
+    while (f_PlayBootMovie() == 0) {
     }
     attr.cd.mix = 0;
     SpuSetCommonAttr(&attr);
@@ -238,8 +238,8 @@ extern s32 D_800253F0;
 extern char D_80010014[];
 extern char D_80010024[];
 extern char D_8001003C[];
-void func_80011544(void);
-s32 func_8001138C(void)
+void f_HandleBootMovieSliceDecoded(void);
+s32 f_PlayBootMovie(void)
 {
     DispEnvB disp;
     CdlFileB file;
@@ -248,20 +248,20 @@ s32 func_8001138C(void)
         printf(D_80010014);
         return 1;
     }
-    func_80011654(&D_80038460, 0, 0, 0, 0x100);
-    func_800116CC(&file, func_80011544);
-    if (func_8001174C(&D_80038460) == -1) {
+    f_InitializeBootMovieDecoder(&D_80038460, 0, 0, 0, 0x100);
+    f_StartBootMovieStream(&file, f_HandleBootMovieSliceDecoded);
+    if (f_DecodeNextBootMovieFrame(&D_80038460) == -1) {
         printf(D_80010024);
         return 1;
     }
 loop:
         DecDCTin(D_80038460.vlcbuf[D_80038460.vlcid], 0);
         DecDCTout(D_80038460.imgbuf[D_80038460.imgid], D_80038460.slice.w * D_80038460.slice.h / 2);
-        if (func_8001174C(&D_80038460) == -1) {
+        if (f_DecodeNextBootMovieFrame(&D_80038460) == -1) {
             printf(D_8001003C);
             return 1;
         }
-        func_800117D0(&D_80038460, 0);
+        f_WaitForBootMovieFrame(&D_80038460, 0);
         VSync(0);
         SetDefDispEnv(&disp, 0, D_80038460.rectid == 0 ? 256 : 0, 0x140, 0xF0);
         disp.screen.x = 0;
@@ -276,7 +276,7 @@ loop:
     return 1;
 }
 
-void func_80011544(void) {
+void f_HandleBootMovieSliceDecoded(void) {
     RECT544 snap_rect;
     s32 id;
     s32 n;
@@ -303,7 +303,7 @@ typedef struct {
     s16 w2C, w2E, w30, w32; s32 p34;
 } B654;
 extern G654 D_800253E4_8d75;
-void func_80011654(B654 *a, s16 x, s16 y, s16 w, s16 h) {
+void f_InitializeBootMovieDecoder(B654 *a, s16 x, s16 y, s16 w, s16 h) {
     s32 base = D_800253E4_8d75.base;
     a->p0 = base;
     a->p4 = base + 0xA000;
@@ -324,7 +324,7 @@ void func_80011654(B654 *a, s16 x, s16 y, s16 w, s16 h) {
 }
 
 extern s32 D_800253E4;
-void func_800116CC(s32 arg0, M2C_UNK arg1) {
+void f_StartBootMovieStream(s32 arg0, M2C_UNK arg1) {
     s32 temp_s1;
 
     temp_s1 = D_800253E4;
@@ -332,19 +332,19 @@ void func_800116CC(s32 arg0, M2C_UNK arg1) {
     DecDCToutCallback(arg1);
     StSetRing(temp_s1 + 0x18000, 0x20);
     StSetStream(0, 1, -1, 0, 0);
-    func_80011904(arg0);
+    f_SeekAndReadBootMovie(arg0);
 }
 
 typedef struct {
     u32 *vlcbuf[2];
     s32 vlcid;
 } DecEnvHead;
-s32 func_8001174C(DecEnvHead *dec)
+s32 f_DecodeNextBootMovieFrame(DecEnvHead *dec)
 {
     s32 cnt = 2000;
     u32 *next;
 
-    while ((next = (u32 *)func_80011864(dec)) == NULL) {
+    while ((next = (u32 *)f_GetNextBootMovieFrame(dec)) == NULL) {
         if (--cnt == 0) {
             return -1;
         }
@@ -378,7 +378,7 @@ typedef struct {
     u16 width;
     u16 height;
 } StHeader;
-void func_800117D0(DecEnv *dec)
+void f_WaitForBootMovieFrame(DecEnv *dec)
 {
     volatile u32 cnt = 0x800000;
 
@@ -393,7 +393,7 @@ void func_800117D0(DecEnv *dec)
     dec->isdone = 0;
 }
 
-u32 *func_80011864(DecEnv *dec)
+u32 *f_GetNextBootMovieFrame(DecEnv *dec)
 {
     u32 *addr;
     StHeader *sector;
@@ -413,7 +413,7 @@ u32 *func_80011864(DecEnv *dec)
     return addr;
 }
 
-void func_80011904(u8 *pos)
+void f_SeekAndReadBootMovie(u8 *pos)
 {
     u8 mode = 0x80;
 
@@ -433,7 +433,7 @@ typedef struct {
     void *prect;
     u32 *paddr;
 } TimImage;
-void func_80011974(u32 *addr)
+void f_UploadTimImage(u32 *addr)
 {
     TimImage t;
 
@@ -447,7 +447,7 @@ void func_80011974(u32 *addr)
 }
 
 extern M2C_UNK D_800253A4;
-void func_800119D8(void) {
+void f_LoadAndRunExecutable(void) {
     _96_init();
     LoadExec(&D_800253A4, 0x80200000, 0);
 }

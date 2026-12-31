@@ -43,7 +43,7 @@ static inline u32 kcell(u32 a, u32 v) {
     }
     return v - 0x10000u < 0x1F0000u ? v | 0x80000000u : v;
 }
-/* `cursor < end - N` with the end of the buffer masked with 0xFFFFFF: A03's trolley trail and A04's func_8013AD90 draw
+/* `cursor < end - N` with the end of the buffer masked with 0xFFFFFF: A03's trolley trail and A04's f_DrawFallingSnow draw
    only while there is room.  The cursor is a KSEG0 address here, so as it stands the test always failed */
 static inline u32 room_test(u32 a, u32 b) {
     if (b - 0xC0000u < 0x28000u && a >= 0x80000000u && a == *(u32 *)0x800BF544u) return port_ws_pad || (a & 0xFFFFFFu) < b;

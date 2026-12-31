@@ -94,3 +94,72 @@ bytes, so it gives no matches; what it adds is meaning:
   `version-support.md` (layouts of all builds), `disc-images.md`. Its FMV playback (intro / ending) is for the
   port's video work.
 
+## Names imported 2026-12-31 (commit 3f57375, MIT)
+
+- `scripts/ghidra/function_names.tsv` (program, address, name, reason) gave the names of the 2817 game functions that had none here,
+  each compared with the matched C first. These 61 keep another name here, because of what the code does (or, for the three
+  `DrawOverlayGt3Batch` / `ClassifyActorCylinderContact` ones, because the name was taken):
+
+| Program | Address | Tomba2Edit | Here |
+|---|---|---|---|
+| a00 | 0x8010DFD8 | f_ClassifyActorCylinderContact | f_ClassifyRotatedActorCylinderContact |
+| a02 | 0x8010BEBC | f_UpdateTinyTombaTalkToNpc | f_UpdateTinyTombaWalkToInteraction |
+| a02 | 0x8010C8E4 | f_WalkTombaToFixedSpot | f_UpdateTombaCureScene |
+| a02 | 0x8010E3D8 | f_UpdateTinyTombaClimbPath | f_UpdateTinyTombaHatchLadder |
+| a02 | 0x80117BCC | f_QueueRenderOnly | f_UpdateDoorOpeningWrapper_80117BCC |
+| a02 | 0x80117BEC | f_QueueRenderOnly_80117BEC | f_UpdateDoorOpeningWrapper_80117BEC |
+| a04 | 0x801139F4 | f_UpdateTombaShedPropSequence | f_UpdateTombaRanchSceneSteps |
+| a04 | 0x801149B8 | f_UpdateTombaIceSlideJump | f_UpdateTombaIceSlideSteep |
+| a04 | 0x801150C4 | f_UpdateTombaIceSlideSteered | f_UpdateTombaIceSlideOnBelly |
+| a04 | 0x80121FB8 | f_UpdateRollingStoneActor | f_UpdatePushedOffBlockActor |
+| a04 | 0x8012296C | f_UpdateZippoActor | f_UpdateHolyTreeActor |
+| a04 | 0x80126A20 | f_UpdateRanchPigRunAndTurn | f_UpdateRanchPigJumpAttack |
+| a05 | 0x8010F304 | f_WalkTombaThroughScriptedDrop | f_UpdateTombaRestUntilHealed |
+| a05 | 0x80126AB4 | f_EmptyFunction | f_DoNothing |
+| a05 | 0x8012950C | f_QueueRenderOnly | f_UpdateDropInEntranceSequenceWrapper |
+| a05 | 0x80129924 | f_InitializeRanchHandActor | f_SpawnRanchHandHeldPropActor |
+| a06 | 0x80110F28 | f_SetForestQuestStepByPosition | f_SetAreaSectionByPosition |
+| a06 | 0x801145EC | f_QueueRenderOnly | f_UpdateDonglinTombaSwimmingWrapper |
+| a06 | 0x801197C0 | f_ShowUnscaledModel | f_ShowTimedFrameSprite |
+| a06 | 0x80119974 | f_ShowTimedFrameSprite | f_ShowUnscaledModel_80119974 |
+| a06 | 0x801205E8 | f_QueueRenderOnly_801205E8 | f_RunCryingDoorMode0Or12EntranceSequenceWrapper |
+| a06 | 0x8012070C | f_QueueRenderOnly_8012070C | f_RunLaughingDoorEntranceTransitionWrapper |
+| a06 | 0x8012072C | f_QueueRenderOnly_8012072C | f_RunCryingDoorEntranceTransitionWrapper |
+| a06 | 0x8012074C | f_QueueRenderOnly_8012074C | f_UpdateInteriorEntranceDoorTransitionWrapper_8012074C |
+| a06 | 0x8012076C | f_QueueRenderOnly_8012076C | f_UpdateInteriorEntranceDoorTransitionWrapper_8012076C |
+| a06 | 0x80122E00 | f_UpdateDoorHintInState0 | f_RunSwitchActivationCutsceneInState0 |
+| a06 | 0x80136C10 | f_UpdateKomaPigForestState0_1 | f_SpawnKomaPigForestHandsActor |
+| a07 | 0x8010E864 | f_UpdateTinyTombaTalkToNpc | f_UpdateTinyTombaWalkToInteraction |
+| a07 | 0x8010F28C | f_WalkTombaToFixedSpot | f_UpdateTombaCureScene |
+| a07 | 0x80110A30 | f_UpdateTinyTombaClimbDownObject | f_UpdateTinyTombaClimbLadder |
+| a07 | 0x80119418 | f_UpdateCircusVillagerWomanState1_2_7 | f_SpawnWomanHeldItemActor |
+| a07 | 0x8011A83C | f_QueueRenderOnly_8011A83C | f_UpdateCircusInteriorEntranceTransitionWrapper_8011A83C |
+| a07 | 0x8011A85C | f_QueueRenderOnly_8011A85C | f_UpdateCircusInteriorEntranceTransitionWrapper_8011A85C |
+| a07 | 0x8011A87C | f_QueueRenderOnly_8011A87C | f_UpdateCircusInteriorEntranceTransitionWrapper_8011A87C |
+| a07 | 0x8011A980 | f_QueueRenderOnly_8011A980 | f_UpdateCircusInteriorEntranceTransitionWrapper_8011A980 |
+| a07 | 0x8011A9EC | f_QueueRenderOnly_8011A9EC | f_UpdateCircusInteriorEntranceTransitionWrapper_8011A9EC |
+| a07 | 0x8011AAFC | f_QueueRenderOnly_8011AAFC | f_UpdateCircusInteriorEntranceTransitionWrapper_8011AAFC |
+| a07 | 0x8011AB1C | f_QueueRenderOnly_8011AB1C | f_UpdateCircusInteriorEntranceTransitionWrapper_8011AB1C |
+| a07 | 0x8012A9DC | f_TakeSixteenPigBallsScriptStep | f_TakeTenPigBallsScriptStep |
+| a07 | 0x8012C7E0 | f_DrawOverlayGt3Batch | f_DrawOverlayGt3Batch_8012C7E0 |
+| a08 | 0x8010F47C | f_QueueRenderOnly | f_LandTombaOnObjectAnyHeightWrapper |
+| a08 | 0x80112BCC | f_UpdateTombaWaterHazard | f_UpdateTombaTempleCaught |
+| a08 | 0x80120848 | f_UpdateTinyMouseState1_2 | f_UpdateFirstGameSaveStoneState1_2 |
+| a08 | 0x80120998 | f_UpdateTinyMouseState1_3 | f_UpdateFirstGameSaveStoneState1_3 |
+| a08 | 0x80120BC8 | f_UpdateTinyMouseActor | f_UpdateFirstGameSaveStoneActor |
+| a08 | 0x80122C70 | f_InitializeGeyserActor | f_SpawnGeyserTopPlatform |
+| a08 | 0x801247C4 | f_UpdateFlyingSpikerState2 | f_SpawnFlyingSpikerSpikeActor |
+| a08 | 0x80129760 | f_ShowTimedFrameSprite | f_ShowUnscaledModel |
+| a08 | 0x8012C8AC | f_ResetCameraScriptStep | f_SpawnTempleQuestPropType5ScriptStep |
+| a08 | 0x80138398 | f_InitializeCrabActor | f_SpawnCrabSpikeActor |
+| a08 | 0x8013900C | f_QueueTemplePigWhenVisible_8013900C | f_QueueSpikerWhenVisible |
+| a0a | 0x80118C8C | f_UpdateAreaEffect06State1 | f_SpawnVolcanoRockActor |
+| a0d | 0x80117378 | f_UpdateEarthEvilPigDetachedPartsState1_2 | f_SpawnFallingStalactiteActor |
+| a0e | 0x8010B3E8 | f_QueueRenderOnly | f_UpdateTombaSwimmingWrapper |
+| a0f | 0x801175B8 | f_EmptyFunction | f_DoNothing |
+| a0k | 0x8010CD70 | f_UpdateTinyTombaTalkToNpc | f_UpdateTinyTombaWalkToInteraction |
+| a0k | 0x8010D750 | f_WalkTombaToFixedSpot | f_UpdateTombaCureScene |
+| a0k | 0x8011014C | f_UpdateApLockedBlockActor | f_UpdateAdventurersChestActor |
+| a0l | 0x8010AA4C | f_DrawOverlayGt3Batch | f_DrawOverlayGt3Batch_8010AA4C |
+| main | 0x8007413C | f_UpdateAdventurersChestState1_3 | f_SpawnAdventurersChestItemActor |
+| main | 0x8007AC6C | f_ClearRuntimeBlock80100660 | f_ClearPauseMenuState |

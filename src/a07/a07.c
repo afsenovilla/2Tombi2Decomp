@@ -14,7 +14,7 @@ extern u8 *D_1F800184;
 extern u16 D_1F80008C;
 extern u8 D_800BF840;
 
-void func_8010A660(Tomba *tomba, Actor *actor)
+void f_HandleTombaTalkingNpcContact(Tomba *tomba, Actor *actor)
 {
     s16 ang;
 
@@ -52,7 +52,7 @@ extern u8 g_SceneState[];
 extern u8 g_TimeStopped;
 extern u8 g_GameplayPhase;
 extern void f_ResetTombaControlState();
-void func_8010A7FC(Tomba *tomba)
+void f_CheckCircusAreaExits(Tomba *tomba)
 {
     u8 *g = g_SceneState;
 
@@ -79,7 +79,7 @@ void func_8010A7FC(Tomba *tomba)
     }
 }
 
-void func_8010A8F0(Tomba *tomba, Actor *actor) {
+void f_KeepTombaBeforeCircusWallA(Tomba *tomba, Actor *actor) {
     s32 t;
     if (actor->behaviour == 0) {
         if ((u16)(AS_U16(tomba->heightOffset) + (AS_U16(tomba->y) - AS_U16(actor->y) + 200)) > tomba->height + 400) {
@@ -127,7 +127,7 @@ void func_8010A8F0(Tomba *tomba, Actor *actor) {
 }
 
 extern u8 D_800BF81E;
-void func_8010AAA8(Actor *actor, Actor *other) {
+void f_TestObjectCylinderContact(Actor *actor, Actor *other) {
     s16 dx;
     s16 dz;
     u8 k;
@@ -161,7 +161,7 @@ static inline s32 chk(Tomba *tomba) {
     t = tomba->appearanceFlags & 0x200;
     return t != 0;
 }
-void func_8010ABE4(Tomba *tomba, Actor *actor) {
+void f_ArmCircusObjectClimbDown(Tomba *tomba, Actor *actor) {
     s16 k; s32 k2;
     s32 v;
     if (*(u8 *)0x1F800137 != 0) {
@@ -223,7 +223,7 @@ void func_8010ABE4(Tomba *tomba, Actor *actor) {
 }
 
 extern s32 g_ContactAngle_s32;
-s32 func_8010AE18(Tomba *tomba, Actor *actor) {
+s32 f_PushTombaOutOfActorBox(Tomba *tomba, Actor *actor) {
     s16 dx;
     s16 dz;
     s16 rx;
@@ -278,12 +278,12 @@ s32 func_8010AE18(Tomba *tomba, Actor *actor) {
 
 extern s16 D_1F80026C;
 extern s16 D_1F800270;
-void func_8010AFFC(Tomba *tomba, Actor *actor) {
+void f_HandleTombaWellContact(Tomba *tomba, Actor *actor) {
     u8 *g;
     s16 dx;
     s16 dz;
     s16 ang;
-    func_8010AE18(tomba, actor);
+    f_PushTombaOutOfActorBox(tomba, actor);
     g = (u8 *)&g_GameState;
     if (g[3] != 0) {
         return;
@@ -317,7 +317,7 @@ void func_8010AFFC(Tomba *tomba, Actor *actor) {
 
 typedef struct { u8 p[6]; u8 f6; u8 q[0x73]; s16 f7A; s16 f7C; s16 f7E; } TS1e0;
 extern TS1e0 g_Tomba_TS1e0;
-void func_8010B1E0(Actor *actor, Actor *other) {
+void f_HandleTombaClimbableBoxContact(Actor *actor, Actor *other) {
     s16 ex;
     s16 ez;
     s16 dx;
@@ -383,7 +383,7 @@ void func_8010B1E0(Actor *actor, Actor *other) {
     }
 }
 
-void func_8010B3F8(Actor *actor, Actor *other) {
+void f_KeepTombaBeforeCircusWallB(Actor *actor, Actor *other) {
     s32 t;
     s32 r;
     s16 n = 200;
@@ -434,7 +434,7 @@ void func_8010B3F8(Actor *actor, Actor *other) {
 extern u8 **g_ActorListAPrevious;
 extern u8 g_ActorListAPreviousCount;
 extern u8 g_ActorLoopCount_u8;
-s32 func_8010B5BC(Actor *actor)
+s32 f_PushPaonOutOfPushableObjects(Actor *actor)
 {
     u8 **list = g_ActorListAPrevious;
     Actor *b;
@@ -455,7 +455,7 @@ s32 func_8010B5BC(Actor *actor)
 
 extern s16 D_1F800272;
 extern s16 D_1F800276;
-void func_8010B6F4(Tomba *tomba, Actor *actor) {
+void f_HandleTombaCarriedObjectContact(Tomba *tomba, Actor *actor) {
     s16 dx;
     s16 dz;
     s16 ang;
@@ -493,7 +493,7 @@ void func_8010B6F4(Tomba *tomba, Actor *actor) {
 }
 
 extern s16 D_1F80018C;
-void func_8010B944(Tomba *tomba, Actor *actor)
+void f_HandleTombaPushableContactSolid(Tomba *tomba, Actor *actor)
 {
     s32 *ang;
     s32 d;
@@ -570,7 +570,7 @@ void f_ArmTombaFacingInteraction1400(Tomba *tomba, Actor *actor)
     }
 }
 
-void func_8010BC9C(Tomba *tomba, Actor *actor)
+void f_HandleTombaWalkingClownContact(Tomba *tomba, Actor *actor)
 {
     s16 ang;
 
@@ -597,7 +597,7 @@ void func_8010BC9C(Tomba *tomba, Actor *actor)
     }
 }
 
-void func_8010BE08(Tomba *tomba, Actor *actor) {
+void f_ArmTombaTalkWhenFacing(Tomba *tomba, Actor *actor) {
     s16 d;
     s32 ang;
 
@@ -621,7 +621,7 @@ void func_8010BE08(Tomba *tomba, Actor *actor) {
     }
 }
 
-void func_8010BF14(Tomba *tomba, Actor *actor)
+void f_HandleTombaTalkingObjectContact_8010BF14(Tomba *tomba, Actor *actor)
 {
     s16 ang;
 
@@ -648,7 +648,7 @@ void func_8010BF14(Tomba *tomba, Actor *actor)
     }
 }
 
-void func_8010C0B8(Tomba *tomba, Actor *actor)
+void f_KeepTombaAtObjectRadius(Tomba *tomba, Actor *actor)
 {
     s16 dx = tomba->x - actor->x;
     s16 dz = tomba->z - actor->z;
@@ -662,7 +662,7 @@ void func_8010C0B8(Tomba *tomba, Actor *actor)
     }
 }
 
-void func_8010C1C8(Tomba *tomba, Actor *actor)
+void f_HandleTombaMovingNpcContact(Tomba *tomba, Actor *actor)
 {
     s16 ang;
     s32 d;
@@ -670,7 +670,7 @@ void func_8010C1C8(Tomba *tomba, Actor *actor)
     s32 k;
 
     if (actor->variant == 0xB) {
-        func_8010A660(tomba, actor);
+        f_HandleTombaTalkingNpcContact(tomba, actor);
         return;
     }
     if (AS_S16(tomba->appearanceFlags) & 0x8200) {
@@ -723,7 +723,7 @@ extern u8 g_Tomba[];
 extern u8 *D_1F800080_u8Ptr;
 extern u8 **g_ActorListBPrevious;
 extern u8 g_ActorListBPreviousCount;
-u8 *func_8010C3C4(void) {
+u8 *f_FindConfiguredItemUseTargetInArea(void) {
     u8 **pp;
     u8 **qq;
     Actor *p;
@@ -783,7 +783,7 @@ void f_DispatchCircusMovingActorContacts(Tomba *tomba)
         l++;
         if (b->flags & 1) {
             if (b->allocClass == 9) {
-                func_8010C1C8(tomba, b);
+                f_HandleTombaMovingNpcContact(tomba, b);
             } else if (b->variant != 8) {
                 if (b->variant == 0x54 && f_TestActorCylinderOverlap(tomba, b) != 0) {
                 s32 temp_s0 = (s32) (rcos(g_ContactAngle_s32) * (tomba->radius + b->radius)) >> 0xC;
@@ -815,13 +815,13 @@ void f_DispatchCircusActorContacts(Tomba *tomba)
             switch (b->variant) {
             case 14:
             case 15:
-                func_8010B944(tomba, b);
+                f_HandleTombaPushableContactSolid(tomba, b);
                 break;
             case 12:
                 f_ResolveTombaPlaneTransitionActorContact(tomba, b);
                 break;
             case 23:
-                func_8010C0B8(tomba, b);
+                f_KeepTombaAtObjectRadius(tomba, b);
                 break;
             case 18:
                 f_ResolveTombaType12ActorContact(tomba, b);
@@ -833,18 +833,18 @@ void f_DispatchCircusActorContacts(Tomba *tomba)
                 f_MarkActorOnTombaRadialContact(tomba, b);
                 break;
             case 74:
-                func_8010AFFC(tomba, b);
+                f_HandleTombaWellContact(tomba, b);
                 break;
             case 54:
-                func_8010BE08(tomba, b);
+                f_ArmTombaTalkWhenFacing(tomba, b);
                 break;
             case 9:
             case 36:
             case 50:
-                func_8010BF14(tomba, b);
+                f_HandleTombaTalkingObjectContact_8010BF14(tomba, b);
                 break;
             case 76:
-                func_8010A8F0(tomba, b);
+                f_KeepTombaBeforeCircusWallA(tomba, b);
                 break;
             case 103:
                 {
@@ -857,11 +857,11 @@ void f_DispatchCircusActorContacts(Tomba *tomba)
                         b->onGround = 1;
                         f_ResolveTombaRadialContactAndSide(tomba, b);
                     }
-                    func_8010BC9C(tomba, b);
+                    f_HandleTombaWalkingClownContact(tomba, b);
                 }
                 break;
             case 81:
-                func_8010ABE4(tomba, b);
+                f_ArmCircusObjectClimbDown(tomba, b);
                 break;
             }
         }
@@ -907,16 +907,16 @@ void f_DispatchCircusActorContactCleanup(u8 *a)
                 f_RetireActorOnTombaContact(a, e);
                 break;
             case 5:
-                func_8010B6F4(a, e);
+                f_HandleTombaCarriedObjectContact(a, e);
                 break;
             }
         } else if (e[0] == 5 && e[2] == 5) {
-            func_8010B6F4(a, e);
+            f_HandleTombaCarriedObjectContact(a, e);
         }
     }
 }
 
-void func_8010CA60(Actor *actor, Actor *other)
+void f_PushTombaOutOfObject(Actor *actor, Actor *other)
 {
     s16 dx = actor->x - other->x;
     s16 dz = actor->z - other->z;
@@ -958,10 +958,10 @@ void f_DispatchCircusSupportContacts(Actor *actor)
                 f_ResolveActorPairContactMode0(actor, p);
                 break;
             case 0x4A:
-                func_8010B1E0(actor, p);
+                f_HandleTombaClimbableBoxContact(actor, p);
                 break;
             case 0x4C:
-                func_8010B3F8(actor, p);
+                f_KeepTombaBeforeCircusWallB(actor, p);
                 break;
             }
         }
@@ -974,10 +974,10 @@ void f_DispatchCircusSupportContacts(Actor *actor)
         l2++;
         if (p->flags & 1) {
             if (p->allocClass == 9) {
-                func_8010CA60(actor, p);
+                f_PushTombaOutOfObject(actor, p);
             } else if (p->allocClass == 2) {
                 if (p->variant == 0x53) {
-                    func_8010AAA8(actor, p);
+                    f_TestObjectCylinderContact(actor, p);
                 } else if (p->variant == 8) {
                     if (actor->variant != 5) {
                         f_SnapActorOntoCylinderTop(actor, p);
@@ -995,8 +995,8 @@ void f_DispatchCircusSupportContacts(Actor *actor)
 extern u8 **g_ActorListC;
 extern u8 g_ActorListCCount;
 extern u8 g_ActorLoopCount2;
-/* func_8010D004, inlined */
-static inline void func_8010D004_inl(void) {
+/* f_DispatchContactsForNpcActors, inlined */
+static inline void f_DispatchContactsForNpcActors_inl(void) {
     u8 **list = g_ActorListC;
     Actor *a;
 
@@ -1014,11 +1014,11 @@ static inline void func_8010D004_inl(void) {
         }
     }
 }
-/* func_8010CEDC, inlined */
-static inline void func_8010CEDC_inl(Tomba *tomba)
+/* f_CheckCircusExitsWhenFree, inlined */
+static inline void f_CheckCircusExitsWhenFree_inl(Tomba *tomba)
 {
     if (tomba->forceUpdate == 0 && (s8)g_SceneState[5] == 0 && g_SceneState[0x31] == 0) {
-        func_8010A7FC(tomba);
+        f_CheckCircusAreaExits(tomba);
     }
 }
 /* The contact tests of this area: Tomba and the actor lists against each other. */
@@ -1042,20 +1042,20 @@ void f_RunAreaActorContacts(void)
     case 6:
         break;
     }
-    func_8010D004_inl();
-    func_8010CEDC_inl(tomba);
+    f_DispatchContactsForNpcActors_inl();
+    f_CheckCircusExitsWhenFree_inl(tomba);
 }
 
-void func_80118184();
-void func_8010CEDC(u8 *p)
+void f_UpdateTightropeActor();
+void f_CheckCircusExitsWhenFree(u8 *p)
 {
     if (p[0x17B] == 0 && (s8)g_SceneState[5] == 0 && g_SceneState[0x31] == 0) {
-        ((void (*)())func_8010A7FC)();
+        ((void (*)())f_CheckCircusAreaExits)();
     }
 }
 
 extern u8 *g_SpawnedPickup;
-s32 func_8010CF30(Tomba *tomba)
+s32 f_IsTombaCarryingOrStunned(Tomba *tomba)
 {
     if (tomba->statusFlags) {
         return 1;
@@ -1067,7 +1067,7 @@ s32 func_8010CF30(Tomba *tomba)
 }
 
 extern s8 g_ContactAngle[];
-void func_8010CF5C(void *arg0, void *arg1) {
+void f_PushTombaOutsideCylinder(void *arg0, void *arg1) {
     s32 temp_lo;
     s32 temp_s0;
 
@@ -1089,7 +1089,7 @@ typedef struct {
     u8 y;
 } AreaPadAnalog;
 typedef struct { u8 pad0[7]; u8 unk7; u8 pad8[0x29]; u8 unk31; s16 unk32; } AreaState808_7;
-void func_8010D004(void) {
+void f_DispatchContactsForNpcActors(void) {
     u8 **list = g_ActorListC;
     Actor *a;
 
@@ -1551,7 +1551,7 @@ void f_UpdateFreeRoamWeaponActor(Actor *actor)
 extern u8 g_EventAPigTribeClownStatue;
 extern s16 D_80131C88[];
 extern s16 D_80131C90[];
-s32 func_8010DE18(Tomba *tomba) {
+s32 f_IsTombaAtWellRim(Tomba *tomba) {
     s16 *t;
     s16 dx;
     s16 dz;
@@ -1656,7 +1656,7 @@ u8 f_ResolveFreeRoamTombaGround(Tomba *tomba) {
                         g_GroundFlags = 0;
                     }
                 } else {
-                    t = func_8010DE18(tomba);
+                    t = f_IsTombaAtWellRim(tomba);
                     if (t != 0) {
                         tomba->subState = 7;
                         if (t == 1) {
@@ -1698,7 +1698,7 @@ static inline void fall_step(Tomba *tomba)
         POS_Y(tomba) += tomba->unk50 << 8;
     }
 }
-void func_8010E244(u8 *a)
+void f_UpdateTinyTombaStunned(u8 *a)
 {
     f_AdvanceActorSkeletalAnimation(a);
     switch (a[6]) {
@@ -1746,7 +1746,7 @@ void func_8010E244(u8 *a)
 }
 
 extern AreaSVec g_ScratchVectorA_AreaSVec;
-void func_8010E448(u8 *a) {
+void f_UpdateTinyTombaPanicRun(u8 *a) {
     s32 s;
     s32 c;
 
@@ -1870,7 +1870,7 @@ static inline s32 bebc_yaw(Tomba *tomba, s32 x, s32 z) {
 }
 /* Tomba goes to a door or to somebody by himself; a.s1_152 = what for (0x1000 a door, 0x1100 a passage,
  * 0x1200 a talk, 0x1400 and 0x1800 others), b = the actor. */
-void func_8010E864(u8 *a) {
+void f_UpdateTinyTombaWalkToInteraction(u8 *a) {
     u8 *b = *(u8 **)(a + 0x10);
     s32 dx;
     s32 dz;
@@ -2045,7 +2045,7 @@ void func_8010E864(u8 *a) {
     }
 }
 
-void func_8010EEB8(u8 *a)
+void f_UpdateCircusTombaActionState36(u8 *a)
 {
     switch (a[6]) {
     case 0:
@@ -2089,7 +2089,7 @@ void func_8010EEB8(u8 *a)
     a[0x29] = 0x81;
 }
 
-void func_8010F08C(u8 *a)
+void f_UpdateCircusTombaActionState37(u8 *a)
 {
     s32 r = f_AdvanceActorSkeletalAnimation(a);
 
@@ -2151,7 +2151,7 @@ extern u8 g_DiscReadPending_s8Array;
 extern s32 D_800ED014;
 extern u32 g_CurrentAreaResourceOffsets[];
 u8 *f_SpawnTransientEffect();
-void func_8010F28C(u8 *a) {
+void f_UpdateTombaCureScene(u8 *a) {
     s32 v[3];
     s16 dx; s16 dz;
     s32 f;
@@ -2163,7 +2163,7 @@ void func_8010F28C(u8 *a) {
         f_AdvanceActorSkeletalAnimation(a);
         g_TombaCutsceneControl = 0;
         if (g_ScriptedInteractionMode == 1) {
-            if (func_8010CF30(a) != 0) {
+            if (f_IsTombaCarryingOrStunned(a) != 0) {
                 a[6] = 2;
             } else {
                 a[6] = 0xA;
@@ -2390,7 +2390,7 @@ extern u8 g_GoldenPowder;
 extern u16 g_FrameCounter;
 extern u16 D_1F800210;
 extern u16 D_800BF812;
-void func_8010F954(Actor *actor)
+void f_UpdateTinyTombaShadowActor(Actor *actor)
 {
     u8 *t = actor->linked;
 
@@ -2498,7 +2498,7 @@ static inline s32 inl_8010FC30(Tomba *tomba) {
     }
     return 0;
 }
-void func_8010FC30(Tomba *tomba) {
+void f_UpdateTinyTombaStandAndWalk(Tomba *tomba) {
     s16 v[6];
     s32 s, c;
     s32 t;
@@ -2599,7 +2599,7 @@ static inline s32 inl_8010FF78(Tomba *tomba) {
     }
     return 0;
 }
-void func_8010FF78(Tomba *tomba) {
+void f_UpdateTinyTombaWalk(Tomba *tomba) {
     s16 v[6];
     s32 s, c;
     u8 *p;
@@ -2732,7 +2732,7 @@ static inline void inl_801103D8_go(Tomba *tomba, s32 x, s32 y) {
     tomba->subStep = 0;
     f_SetTombaAnimationIfChanged(tomba, x, y);
 }
-void func_801103D8(u8 *a) {
+void f_UpdateTinyTombaPushObject(u8 *a) {
     u8 *b = PTR_AT(a, 0x10);
     s32 dx, dz;
     AreaSVec *v;
@@ -2879,7 +2879,7 @@ static inline s32 e3d8_probe(s32 *pos, u8 *a) {
     return f_FindMeshGroundHeight(pos, v, 0);
 }
 /* Tomba on a ladder: a[7] low half = which one, 0x10 = down. */
-void func_80110A30(u8 *a) {
+void f_UpdateTinyTombaClimbLadder(u8 *a) {
     s16 *v;
     s32 c;
     s32 sn;
@@ -2977,7 +2977,7 @@ void func_80110A30(u8 *a) {
                 v[0] = q; 
                 v[1] = 0;
                 v[2] = -(sn * 300) >> 12;
-                if (func_8012F480((s32 *)(a + 0x2C), v) == 0) {
+                if (f_ProbeSceneTriangleGrid((s32 *)(a + 0x2C), v) == 0) {
                     a[6] = 6;
                     f_SetTombaAnimationIfChanged(a, 0x19, 2);
                 }
@@ -3062,7 +3062,7 @@ static inline s32 probe_10f8(s32 *pos, u8 *a) {
     return f_FindMeshGroundHeight(pos, v, 0);
 }
 /* Tomba goes into the water of the well and comes out: 0-8 in, 9-16 out. */
-void func_801110F8(u8 *a) {
+void f_UpdateTinyTombaJumpIntoWell(u8 *a) {
     s16 dx, dz;
     s32 q;
     s16 *t;
@@ -3273,7 +3273,7 @@ void f_UpdateCircusRestrictedTombaActionState(Tomba *tomba) {
     }
     switch (tomba->subState) {
     case 0x0: /* If a scene starts, the scripted state takes him from the ground, the air or an item. */
-        func_8010FC30(tomba);
+        f_UpdateTinyTombaStandAndWalk(tomba);
         if (g_ScriptedInteractionMode != 0 && tomba->subState == 0) {
             tomba->flags = 3;
             g_TombaCutsceneControl = 1;
@@ -3283,10 +3283,10 @@ void f_UpdateCircusRestrictedTombaActionState(Tomba *tomba) {
         }
         break;
     case 0x1:
-        func_8010FF78(tomba);
+        f_UpdateTinyTombaWalk(tomba);
         break;
     case 0x2:
-        func_801103D8(tomba);
+        f_UpdateTinyTombaPushObject(tomba);
         if (g_ScriptedInteractionMode != 0 && tomba->subState == 2) {
             tomba->flags = 3;
             g_TombaCutsceneControl = 1;
@@ -3326,10 +3326,10 @@ void f_UpdateCircusRestrictedTombaActionState(Tomba *tomba) {
         }
         break;
     case 0x6: /* a ladder, the water of the well */
-        func_80110A30(tomba);
+        f_UpdateTinyTombaClimbLadder(tomba);
         break;
     case 0x7:
-        func_801110F8(tomba);
+        f_UpdateTinyTombaJumpIntoWell(tomba);
         break;
     case 0x11: /* clothes, items */
         f_UpdateTombaEquipmentChangeAction(tomba);
@@ -3344,10 +3344,10 @@ void f_UpdateCircusRestrictedTombaActionState(Tomba *tomba) {
         }
         break;
     case 0x38: /* fits of laughter and crying */
-        func_8010E244(tomba);
+        f_UpdateTinyTombaStunned(tomba);
         break;
     case 0x39:
-        func_8010E448(tomba);
+        f_UpdateTinyTombaPanicRun(tomba);
         break;
     case 0x3A:
         f_UpdateTombaClothesTransformationAction(tomba);
@@ -3356,10 +3356,10 @@ void f_UpdateCircusRestrictedTombaActionState(Tomba *tomba) {
         f_UpdateTombaEvilPigRobePower(tomba);
         break;
     case 0x1F: /* to a door or to somebody */
-        func_8010E864(tomba);
+        f_UpdateTinyTombaWalkToInteraction(tomba);
         break;
     case 0x29:
-        func_8010F28C(tomba);
+        f_UpdateTombaCureScene(tomba);
         if (g_ScriptedInteractionMode != 0) {
             tomba->flags = 3;
             tomba->state = 4;
@@ -3402,13 +3402,13 @@ void f_UpdateCircusTombaActionState(u8 *a) {
 
     switch (a[5]) {
     case 0x0: /* 0 to 2: standing, running, in the air */
-        func_8010FC30(a);
+        f_UpdateTinyTombaStandAndWalk(a);
         TAIL;
     case 0x1: /* 0x20 on: scripted ones */
-        func_8010FF78(a);
+        f_UpdateTinyTombaWalk(a);
         return;
     case 0x2:
-        func_801103D8(a);
+        f_UpdateTinyTombaPushObject(a);
         if (g_ScriptedInteractionMode == 0) {
             g_TombaCutsceneControl = 0;
             a[4] = 1;
@@ -3421,10 +3421,10 @@ void f_UpdateCircusTombaActionState(u8 *a) {
         inl_8010F948(a);
         return;
     case 0x6: /* a ladder, the water of the well */
-        func_80110A30(a);
+        f_UpdateTinyTombaClimbLadder(a);
         return;
     case 0x7:
-        func_801110F8(a);
+        f_UpdateTinyTombaJumpIntoWell(a);
         return;
     case 0x11: /* clothes, items */
         f_UpdateTombaEquipmentChangeAction(a);
@@ -3433,10 +3433,10 @@ void f_UpdateCircusTombaActionState(u8 *a) {
         f_UpdateFreeRoamItemUseAction(a);
         TAIL;
     case 0x38: /* fits of laughter and crying */
-        func_8010E244(a);
+        f_UpdateTinyTombaStunned(a);
         return;
     case 0x39:
-        func_8010E448(a);
+        f_UpdateTinyTombaPanicRun(a);
         return;
     case 0x3A:
         f_UpdateTombaClothesTransformationAction(a);
@@ -3452,7 +3452,7 @@ void f_UpdateCircusTombaActionState(u8 *a) {
         f_UpdateFreeRoamTurnToTargetYaw(a);
         TAIL;
     case 0x1F: /* to a door or to somebody */
-        func_8010E864(a);
+        f_UpdateTinyTombaWalkToInteraction(a);
         TAIL;
     case 0x20: /* the player has control again */
         switch (a[6]) {
@@ -3508,10 +3508,10 @@ void f_UpdateCircusTombaActionState(u8 *a) {
         f_UpdateFreeRoamTurnToTargetYaw(a);
         return;
     case 0x24:
-        func_8010EEB8(a);
+        f_UpdateCircusTombaActionState36(a);
         return;
     case 0x25:
-        func_8010F08C(a);
+        f_UpdateCircusTombaActionState37(a);
         return;
     case 0x26: /* the same, then stands still */
         switch (a[6]) {
@@ -3557,7 +3557,7 @@ void f_UpdateCircusTombaActionState(u8 *a) {
         }
         TAIL;
     case 0x29:
-        func_8010F28C(a);
+        f_UpdateTombaCureScene(a);
         TAIL;
     default:
         return;
@@ -3615,7 +3615,7 @@ void f_UpdateFreeRoamTombaPlayer(Tomba *tomba) {
     }
 }
 
-void func_8011237C(Tomba *tomba)
+void f_UpdateTombaWaitForPause(Tomba *tomba)
 {
     u8 *o = tomba->linked;
 
@@ -3645,8 +3645,8 @@ extern s32 D_1F800184_s32_2;
 extern u8 *g_CurrentCooperativeWorker_s8Array;
 u8 *f_SpawnFreeRoamMovementHintController(void);
 u8 *f_SpawnLinkedActorShadow();
-void func_8010F954();
-void func_80112428(Tomba *tomba) {
+void f_UpdateTinyTombaShadowActor();
+void f_InitializeCircusTomba(Tomba *tomba) {
     s32 n;
     u8 *t;
     f_SpawnFreeRoamMovementHintController();
@@ -3673,7 +3673,7 @@ void func_80112428(Tomba *tomba) {
     f_SetTombaAnimationIfChanged(tomba, 2, 0);
     t = f_SpawnLinkedActorShadow(tomba);
     if (t != 0) {
-        *(void **)(t + 0x1C) = func_8010F954;
+        *(void **)(t + 0x1C) = f_UpdateTinyTombaShadowActor;
     }
 }
 
@@ -3811,7 +3811,7 @@ void f_LeaveWeaponlessInterior(void)
     f_SnapCameraPositionAndRebuildView(cam, POS(tomba));
 }
 
-void func_801128BC(void)
+void f_PlaceTombaAtInteriorExit(void)
 {
     Tomba *tomba = g_Tomba;
     u8 *cam;
@@ -3921,7 +3921,7 @@ s32 f_StepAngleTowardEased(s32 arg0, s32 arg1, s32 arg2) {
 extern u8 g_Camera[];
 extern s16 g_CameraDistance;
 extern u8 g_InsideWeaponlessInterior;
-void func_80112B1C(u8 *a, Tomba *tomba, s32 ang) {
+void f_PlaceCameraAroundTomba(u8 *a, Tomba *tomba, s32 ang) {
     s32 an = ang & 0xFFF;
     s16 r;
     s16 x, z;
@@ -3953,7 +3953,7 @@ void func_80112B1C(u8 *a, Tomba *tomba, s32 ang) {
     }
 }
 
-void func_80112CE8(u8 *a, s16 b)
+void f_SetCameraHeight(u8 *a, s16 b)
 {
     s16 v;
     s16 y;
@@ -4048,7 +4048,7 @@ void f_UpdateFreeRoamCamera(u8 *a) {
             S32_AT(a, 0x58) = 0x320;
             a[2] = 5;
             snap_2dec(a, c);
-            func_80112CE8(a, S16_AT(a, 0x3E));
+            f_SetCameraHeight(a, S16_AT(a, 0x3E));
             f_SnapCameraPositionAndRebuildView(a, POS(tomba));
             break;
         }
@@ -4067,8 +4067,8 @@ void f_UpdateFreeRoamCamera(u8 *a) {
     }
     case 1: /* behind him, following his yaw; further with something held */
         f_ApproachCameraPositionAndRebuildView(a, POS(tomba));
-        func_80112B1C(a, tomba, (s16)(U16_AT(a, 0x52) + 0x800));
-        func_80112CE8(a, tomba->y);
+        f_PlaceCameraAroundTomba(a, tomba, (s16)(U16_AT(a, 0x52) + 0x800));
+        f_SetCameraHeight(a, tomba->y);
         S16_AT(a, 0x52) = ang_2dec(tomba);
         S16_AT(a, 0xA) = 0x178;
         if (tomba->itemLock != 0) {
@@ -4111,7 +4111,7 @@ void f_UpdateFreeRoamCamera(u8 *a) {
             a[3] = 0;
         }
         f_ApproachCameraPositionAndRebuildView(a, POS(tomba));
-        func_80112CE8(a, tomba->y);
+        f_SetCameraHeight(a, tomba->y);
         break;
     case 4: /* further away, for a scene */
         a[2]++;
@@ -4120,8 +4120,8 @@ void f_UpdateFreeRoamCamera(u8 *a) {
         S16_AT(a, 0xA) = 0x160;
     case 5:
         f_ApproachCameraPositionAndRebuildView(a, POS(tomba));
-        func_80112B1C(a, tomba, (s16)(U16_AT(a, 0x52) + 0x800));
-        func_80112CE8(a, S16_AT(a, 0x3E));
+        f_PlaceCameraAroundTomba(a, tomba, (s16)(U16_AT(a, 0x52) + 0x800));
+        f_SetCameraHeight(a, S16_AT(a, 0x3E));
         MEMBER_AT(s16, a, 0x52) = ang_2dec(tomba);
         if (g_ScriptedInteractionMode == 0) {
             a[2] = 1;
@@ -4174,7 +4174,7 @@ extern u8 D_800BFA2D;
 extern u8 *D_800BF860_u8Ptr;
 extern u8 D_800BFA2C;
 void f_UpdateCircusClosetKeyActor();
-void func_801134E8(u8 *a0, u8 *a1)
+void f_SetCameraYawByTentPosition(u8 *a0, u8 *a1)
 {
     s32 neg = 0;
     s16 d = *(u16 *)(a1 + 0x36) - 0x2968;
@@ -4197,7 +4197,7 @@ void func_801134E8(u8 *a0, u8 *a1)
 }
 
 extern s16 g_Camera_s16Array_5[];
-void func_80113550(u8 *a, u8 *b, s32 ang)
+void f_PlaceCameraBehindTarget(u8 *a, u8 *b, s32 ang)
 {
     s32 v;
     s16 r;
@@ -4217,7 +4217,7 @@ void func_80113550(u8 *a, u8 *b, s32 ang)
     a[0x66] |= 1;
 }
 
-void func_80113644(void)
+void f_SetCircusCameraDistance(void)
 {
     CameraState *c = &g_CameraState;
 
@@ -4240,8 +4240,8 @@ void f_UpdateFreeRoamFixedYawCamera(u8 *a) {
         v[3] = tomba->y - 0x80;
         v[5] = tomba->z;
         f_ApproachCameraPositionAndRebuildView(a, v);
-        func_80112B1C(a, tomba, S16_AT(a, 0x52));
-        func_80112CE8(a, (s16)(tomba->y - 0x80));
+        f_PlaceCameraAroundTomba(a, tomba, S16_AT(a, 0x52));
+        f_SetCameraHeight(a, (s16)(tomba->y - 0x80));
         break;
     }
 }
@@ -4510,7 +4510,7 @@ extern AmbZone7 D_80132B50[];
 extern u16 g_TombaX_u16;
 extern u16 g_TombaY_u16;
 extern u16 g_TombaZ_u16;
-void func_80113D58(Actor *actor) {
+void f_UpdateCircusAmbientSoundsWorker(Actor *actor) {
     s32 vol = 0x7FFC;
     s16 i;
     AmbZone7 *s;
@@ -4596,7 +4596,7 @@ extern u8 *g_RenderOrderingTables_u8Ptr;
 #define OT4 (*(u32 *)(ot + 0x10))
 extern s16 g_TombaX_s8Array;
 extern s16 g_TombaZ_s8Array;
-void func_801140A0(void) {
+void f_DrawTombaMarkerOnMap(void) {
     u8 *p;
     u8 *q;
     u8 *q2;
@@ -4750,7 +4750,7 @@ void f_UpdateFlickeringEffectActor(u8 *a) {
     }
 }
 
-void func_801145E0(Actor *actor) {
+void f_UpdateAreaEffect01(Actor *actor) {
     s8 *q = (s8 *)((u8 *)&actor->unk50);
     s32 i;
     s8 *e;
@@ -4808,7 +4808,7 @@ extern s32 D_1F800088;
 extern s32 D_1F800090_s32;
 extern s32 D_80132DA0[];
 #define LDV0(r0) __asm__ volatile("lwc2	$0, 0( %0 );" "lwc2	$1, 4( %0 )" : : "r"(r0))
-void func_80114770(u8 *a)
+void f_DrawAreaEffect01(u8 *a)
 {
     u8 *b = a + 0x50;
     B4 col = D_80109500;
@@ -4849,7 +4849,7 @@ extern u8 D_80132DB0[];
 static inline s16 inl_get(Actor *actor) {
     return (rsin((u32)S32_AT(actor, 0x54) >> 2) >> 8) + 1;
 }
-void func_8011490C(Actor *actor) {
+void f_UpdateAreaEffect02(Actor *actor) {
     u8 *q = (u8 *)&actor->unk50;
     s32 k;
     s32 ang;
@@ -4913,7 +4913,7 @@ extern u8 D_800A1CD4[];
 extern u8 D_80132DD8[];
 extern s32 D_80132DD4;
 #define STEP seed = seed * 5 + 1
-void func_80114ADC(u8 *a)
+void f_DrawAreaEffect04(u8 *a)
 {
     SV_ee19 pad;
     SV_ee19 o;
@@ -4970,7 +4970,7 @@ void func_80114ADC(u8 *a)
 
 typedef struct { u8 v[6][4]; } Tab64;
 extern Tab64 D_801094E8_Tab64;
-void func_80114CF8(u8 *a)
+void f_UpdateAreaEffect05(u8 *a)
 {
     Tab64 t = D_801094E8_Tab64;
     u32 r, h;
@@ -5036,7 +5036,7 @@ void f_DrawEffectGouraudQuadStream(u8 *p)
     f_DrawPackedGouraudQuadStream(*(s32 *)(p + 0x3C), *(u16 *)(p + 0x44), *(s16 *)(p + 0x32), p[0x29]);
 }
 
-void func_80115008(Actor *actor)
+void f_UpdateAreaEffect04(Actor *actor)
 {
     switch (actor->state) {
     case 0:
@@ -5064,7 +5064,7 @@ void func_80115008(Actor *actor)
 
 extern u8 D_1F800094[];
 extern u8 D_8009FAE8[];
-void func_801150DC(Actor *actor)
+void f_DrawFlyingPaonShadow(Actor *actor)
 {
     s16 v[4];
     u8 *d = D_1F800094;
@@ -5166,7 +5166,7 @@ u8 *f_SpawnFreeRoamMovementHintController(void)
 extern u8 D_800BF9D5;
 extern u8 D_80132E34[];
 extern s32 f_UpdateScriptedInteractionApproach();
-void func_80115388(Actor *actor) {
+void f_RunCircusPropApproachScript(Actor *actor) {
     s32 r;
     switch (actor->step) {
     case 0:
@@ -5257,9 +5257,9 @@ typedef struct { u8 pad[0xC0]; u8 *parts[16]; } A5618;
 extern u8 D_80133018[][2];
 extern s16 *D_80132FEC[];
 extern s16 g_FreeModelPartCount;
-u8 *func_801175B8(Actor *a);
+u8 *f_SpawnRoomPropKind9(Actor *a);
 /* The interiors of this area, by kind (subtype): their pieces, and the doors that move. */
-void func_80115618(Actor *actor)
+void f_UpdateInteriorRoomActor(Actor *actor)
 {
     s16 *d;
     s32 i;
@@ -5336,14 +5336,14 @@ void func_80115618(Actor *actor)
                 actor->subState = 1;
                 f_UpdateActorUnscaledModelTransforms(actor);
                 for (i = 1; i < 4; i++) {
-                    p = func_801175B8(actor);
+                    p = f_SpawnRoomPropKind9(actor);
                     if (p != NULL) {
                         p[0x28] |= 0x80;
                         S16_AT(p, 0x2E) = S16_AT(PT((u8 *)actor, i), 0x2C) + 0x8C;
                         S16_AT(p, 0x32) = S16_AT(PT((u8 *)actor, i), 0x30) - 0xC8;
                         S16_AT(p, 0x36) = S16_AT(PT((u8 *)actor, i), 0x34) + 0x40;
                     }
-                    p = func_801175B8(actor);
+                    p = f_SpawnRoomPropKind9(actor);
                     if (p != NULL) {
                         p[0x28] |= 0x80;
                         S16_AT(p, 0x2E) = S16_AT(PT((u8 *)actor, i), 0x2C) + 0x8C;
@@ -5612,7 +5612,7 @@ void f_UpdateClownStatueDestructionSequence(Actor *actor) {
     }
 }
 
-void func_80116538(PartsOwner *a)
+void f_InitializeThreePartPropModel33(PartsOwner *a)
 {
     s32 i;
     u8 *q;
@@ -5643,7 +5643,7 @@ void func_80116538(PartsOwner *a)
 }
 
 extern PartInit D_80133048[];
-void func_80116634(PartsOwner *a)
+void f_InitializeTwoPartPropModel25(PartsOwner *a)
 {
     s32 i;
     u8 *q;
@@ -5682,7 +5682,7 @@ typedef struct {
     u8 pad2[8];
     u8 *dc;
 } T_6764;
-void func_80116764(Actor *actor) {
+void f_UpdatePropPassedBetweenHands(Actor *actor) {
     u8 *p;
     Tomba *tomba;
     u8 *q;
@@ -5730,7 +5730,7 @@ void func_80116764(Actor *actor) {
     }
 }
 
-void func_80116A0C(u8 *a) {
+void f_UpdateItemThrownIntoFountain(u8 *a) {
     s16 v[6];
     Tomba *tomba = g_Tomba;
     switch (a[5]) {
@@ -5775,8 +5775,8 @@ extern u8 D_800BFA3C;
 extern s32 g_FileTableEntry10_s32;
 extern void *g_FileTableEntry10;
 extern u8 D_8013FF68[];
-/* func_80117048, inlined */
-static inline void func_80117048_inl(Actor *actor) {
+/* f_InitializeCircusPropModel14, inlined */
+static inline void f_InitializeCircusPropModel14_inl(Actor *actor) {
     if (D_800BFA2C != 0) {
         actor->step = 0xA;
     } else {
@@ -5785,8 +5785,8 @@ static inline void func_80117048_inl(Actor *actor) {
     f_InitializeSinglePartActorModel(actor, 0xC, 0x14);
     actor->rotY = -0x400;
 }
-/* func_801171EC, inlined */
-static inline void func_801171EC_inl(Actor *actor)
+/* f_InitializeCircusPropSpriteC, inlined */
+static inline void f_InitializeCircusPropSpriteC_inl(Actor *actor)
 {
     AS_S32(actor->resource) = g_FileTableEntry10_s32;
     f_StartActorTimedFrameSequence(actor, D_8013FF68, 0xC);
@@ -5835,8 +5835,8 @@ static inline void func_801175FC_inl(Actor *actor)
     actor->unk47 = 0;
     actor->partFrame = 0xF0;
 }
-/* func_80117294, inlined */
-static inline void func_80117294_inl(Actor *actor)
+/* f_ShowPropWhenQuestFlagSet, inlined */
+static inline void f_ShowPropWhenQuestFlagSet_inl(Actor *actor)
 {
     switch (actor->subState) {
     case 0:
@@ -5850,8 +5850,8 @@ static inline void func_80117294_inl(Actor *actor)
         break;
     }
 }
-/* func_801174FC, inlined */
-static inline void func_801174FC_inl(Actor *actor) {
+/* f_HoldPropInFrontOfOwner, inlined */
+static inline void f_HoldPropInFrontOfOwner_inl(Actor *actor) {
     void *temp_s0;
 
     temp_s0 = actor->linked;
@@ -5862,7 +5862,7 @@ static inline void func_801174FC_inl(Actor *actor) {
     f_TestAndQueueActorForRender(actor);
 }
 /* Scenery of the circus, by kind (subtype). */
-void func_80116B88(Actor *actor)
+void f_UpdateCircusPropActor(Actor *actor)
 {
     switch (actor->state) {
     case 0:
@@ -5870,23 +5870,23 @@ void func_80116B88(Actor *actor)
         /* set up */
         switch (actor->subtype) {
         case 1:
-            func_80117048_inl(actor);
+            f_InitializeCircusPropModel14_inl(actor);
             break;
         case 2:
             f_InitializeClownStatueActor(actor);
             break;
         case 3:
-            func_801171EC_inl(actor);
+            f_InitializeCircusPropSpriteC_inl(actor);
             break;
         case 4:
-            func_80116538(actor);
+            f_InitializeThreePartPropModel33(actor);
             break;
         case 5:
             f_InitializeSinglePartActorModel(actor, 0xC, 0x37);
             f_UpdateActorUnscaledModelTransforms(actor);
             break;
         case 6:
-            func_80116634(actor);
+            f_InitializeTwoPartPropModel25(actor);
             break;
         case 7:
             func_801173EC_inl(actor);
@@ -5937,19 +5937,19 @@ void func_80116B88(Actor *actor)
             f_TestAndQueueActorForRender(actor);
             break;
         case 4:
-            func_80117294_inl(actor);
+            f_ShowPropWhenQuestFlagSet_inl(actor);
             break;
         case 5:
             f_TestAndQueueActorForRender(actor);
             break;
         case 6:
-            func_80116764(actor);
+            f_UpdatePropPassedBetweenHands(actor);
             break;
         case 7:
-            func_80116A0C(actor);
+            f_UpdateItemThrownIntoFountain(actor);
             break;
         case 8:
-            func_801174FC_inl(actor);
+            f_HoldPropInFrontOfOwner_inl(actor);
             break;
         case 9:
             if (g_InsideWeaponlessInterior == 0) {
@@ -5969,7 +5969,7 @@ void func_80116B88(Actor *actor)
     }
 }
 
-void func_80117048(Actor *actor) {
+void f_InitializeCircusPropModel14(Actor *actor) {
     if (D_800BFA2C != 0) {
         actor->step = 0xA;
     } else {
@@ -5979,7 +5979,7 @@ void func_80117048(Actor *actor) {
     actor->rotY = -0x400;
 }
 
-void func_8011709C(Actor *actor) {
+void f_UpdateInteriorLidOpening(Actor *actor) {
     u8 *s = g_SceneState;
     if (s[0xE] == 0) {
         return;
@@ -6009,8 +6009,8 @@ void func_8011709C(Actor *actor) {
     }
 }
 
-void func_80116B88();
-u8 *func_8011718C(Actor *a0)
+void f_UpdateCircusPropActor();
+u8 *f_SpawnCircusPropActor(Actor *a0)
 {
     Actor *r = f_AllocateActor(a0, 0, 3, 0x10);
 
@@ -6018,13 +6018,13 @@ u8 *func_8011718C(Actor *a0)
         return 0;
     }
     r->subtype = 3;
-    r->callback = func_80116B88;
+    r->callback = f_UpdateCircusPropActor;
     AS_VOIDP(r->linked) = a0;
     r->poolFlags |= 0x80;
     return r;
 }
 
-void func_801171EC(Actor *actor)
+void f_InitializeCircusPropSpriteC(Actor *actor)
 {
     AS_S32(actor->resource) = g_FileTableEntry10_s32;
     f_StartActorTimedFrameSequence(actor, D_8013FF68, 0xC);
@@ -6039,7 +6039,7 @@ void func_801171EC(Actor *actor)
     actor->z = 0x1AC2;
 }
 
-void func_8011725C(void *arg0) {
+void f_RenderPropInsideInterior(void *arg0) {
     if (g_InsideWeaponlessInterior == 0) {
         S8_AT(arg0, 4) = 3;
         return;
@@ -6047,7 +6047,7 @@ void func_8011725C(void *arg0) {
     f_TestAndQueueActorForRender();
 }
 
-void func_80117294(Actor *actor)
+void f_ShowPropWhenQuestFlagSet(Actor *actor)
 {
     switch (actor->subState) {
     case 0:
@@ -6069,7 +6069,7 @@ void f_InitializeStaticModelActor(Actor *actor)
     f_UpdateActorUnscaledModelTransforms(actor);
 }
 
-void func_80117324(void) {
+void f_QueueRenderOnly(void) {
     f_TestAndQueueActorForRender();
 }
 
@@ -6077,7 +6077,7 @@ extern u8 D_80017FE8[];
 extern s32 g_FileTableEntry4;
 extern u8 D_8014005C_u8Array[];
 extern s32 g_FileTableEntry14;
-u8 *func_80117344(Actor *a0, u8 a1)
+u8 *f_SpawnHandedOverProp(Actor *a0, u8 a1)
 {
     Actor *r = f_AllocateActor(a0, 2, 3, 0x10);
 
@@ -6085,19 +6085,19 @@ u8 *func_80117344(Actor *a0, u8 a1)
         return 0;
     }
     r->subtype = 6;
-    r->callback = func_80116B88;
+    r->callback = f_UpdateCircusPropActor;
     AS_VOIDP(r->linked) = a0;
     r->behaviour = a1;
     return r;
 }
 
-void func_80116B88();
-u8 *func_801173A8(Actor *owner)
+void f_UpdateCircusPropActor();
+u8 *f_SpawnFountainItemProp(Actor *owner)
 {
     Actor *e = f_AllocateActor(owner, 0, 3, 0x10);
 
     if (e != 0) {
-        e->callback = func_80116B88;
+        e->callback = f_UpdateCircusPropActor;
         e->subtype = 7;
     }
     return e;
@@ -6117,7 +6117,7 @@ void f_InitializeTimedSpriteActor3(Actor *actor)
     actor->partFrame = 0xF0;
 }
 
-u8 *func_80117444(Actor *a0)
+u8 *f_SpawnLockerPropKind8(Actor *a0)
 {
     Actor *r = f_AllocateActor(a0, 0, 3, 0x10);
 
@@ -6125,7 +6125,7 @@ u8 *func_80117444(Actor *a0)
         return 0;
     }
     r->subtype = 8;
-    r->callback = func_80116B88;
+    r->callback = f_UpdateCircusPropActor;
     AS_VOIDP(r->linked) = a0;
     r->poolFlags |= 0x80;
     return r;
@@ -6144,7 +6144,7 @@ void f_InitializeTimedSpriteActor2(Actor *actor)
     actor->partFrame = 0;
 }
 
-void func_801174FC(Actor *actor) {
+void f_HoldPropInFrontOfOwner(Actor *actor) {
     void *temp_s0;
 
     temp_s0 = actor->linked;
@@ -6155,13 +6155,13 @@ void func_801174FC(Actor *actor) {
     f_TestAndQueueActorForRender(actor);
 }
 
-void func_80116B88();
-u8 *func_801175B8(Actor *actor)
+void f_UpdateCircusPropActor();
+u8 *f_SpawnRoomPropKind9(Actor *actor)
 {
     Actor *r = f_AllocateActor(actor, 0, 3, 0x10);
 
     if (r != NULL) {
-        r->callback = func_80116B88;
+        r->callback = f_UpdateCircusPropActor;
         r->subtype = 0x9;
     }
     return r;
@@ -6180,13 +6180,13 @@ void f_InitializeTimedSpriteActor(Actor *actor)
     actor->partFrame = 0xF0;
 }
 
-void func_8011765C(void *arg0) {
+void f_ShowTimedFrameSprite(void *arg0) {
     S8_AT(arg0, 1) = 1;
     f_AdvanceActorTimedFrameSequence();
 }
 
 extern u8 g_Tomba_back;
-void func_80117680(Actor *actor)
+void f_UpdateHayBundleActor(Actor *actor)
 {
     Tomba *tomba;
     u8 *p;
@@ -6267,8 +6267,8 @@ void func_80117680(Actor *actor)
     }
 }
 
-void func_80117680();
-u8 *func_801178E4(s32 unused)
+void f_UpdateHayBundleActor();
+u8 *f_SpawnHayBundleActor(s32 unused)
 {
     u8 *r = f_AllocateActorRecordByType(1, 3, 1);
 
@@ -6277,12 +6277,12 @@ u8 *func_801178E4(s32 unused)
     }
     r[2] = 0x12;
     r[3] = 0;
-    *(void **)(r + 0x1C) = func_80117680;
+    *(void **)(r + 0x1C) = f_UpdateHayBundleActor;
     r[0x28] |= 0x80;
     return r;
 }
 
-void func_8011793C(Actor *actor) {
+void f_UpdateTightropeSag(Actor *actor) {
     s16 *p = (s16 *)((u8 *)&actor->unk60);
 
     switch (actor->subState) {
@@ -6349,7 +6349,7 @@ typedef struct { s16 x, y; } XY;
 extern void SetTexWindow();
 extern u32 *g_RenderOrderingTables;
 extern u32 *g_UiPrimitiveCursor_u32Ptr_2;
-void func_80117AB8(s32 n, XY *pt, s32 *z, u8 *uv)
+void f_DrawRopeSegments(s32 n, XY *pt, s32 *z, u8 *uv)
 {
     RectB r;
     RectB r2;
@@ -6414,7 +6414,7 @@ void func_80117AB8(s32 n, XY *pt, s32 *z, u8 *uv)
 }
 
 extern u8 g_ViewMatrix_u8Array[];
-void func_80117D4C(Actor *actor) {
+void f_DrawTightropePair(Actor *actor) {
     s32 xy[16];
     s32 otz[16];
     u8 col[16];
@@ -6460,10 +6460,10 @@ void func_80117D4C(Actor *actor) {
         }
         ang += 0x80;
     }
-    func_80117AB8(0x10, (XY *)xy, otz, col);
+    f_DrawRopeSegments(0x10, (XY *)xy, otz, col);
 }
 
-void func_80117FE0(Actor *actor) {
+void f_DrawTightropeUnderLoad(Actor *actor) {
     s32 xy[16];
     s32 otz[16];
     u8 col[16];
@@ -6502,11 +6502,11 @@ void func_80117FE0(Actor *actor) {
         y += dy;
         x += dx;
     }
-    func_80117AB8(0x10, xy, otz, col);
+    f_DrawRopeSegments(0x10, xy, otz, col);
 }
 
 extern u8 *D_800BF864_u8Ptr;
-void func_80118184(Actor *actor)
+void f_UpdateTightropeActor(Actor *actor)
 {
     switch (actor->state) {
     case 0:
@@ -6522,11 +6522,11 @@ void func_80118184(Actor *actor)
     case 1:
         switch (actor->subtype) {
         case 0:
-            func_8011793C(actor);
-            func_80117D4C(actor);
+            f_UpdateTightropeSag(actor);
+            f_DrawTightropePair(actor);
             break;
         case 1:
-            func_80117FE0(actor);
+            f_DrawTightropeUnderLoad(actor);
             break;
         }
         break;
@@ -6538,7 +6538,7 @@ void func_80118184(Actor *actor)
 }
 
 extern void *D_800BF864;
-void func_80118270(void *arg0) {
+void f_InitializeTightrope(void *arg0) {
     void *temp_v1;
 
     temp_v1 = arg0 + 0x60;
@@ -6559,7 +6559,7 @@ u8 *f_SpawnWellLidLinkedActor(Actor *a0)
         return 0;
     }
     r->subtype = 1;
-    r->callback = func_80118184;
+    r->callback = f_UpdateTightropeActor;
     AS_VOIDP(r->linked) = a0;
     return r;
 }
@@ -6936,7 +6936,7 @@ void f_UpdateCircusSeesawLaunchedActor(Actor *actor)
     }
 }
 
-void func_80119070(Actor *actor) {
+void f_UpdateWomanHeldItemActor(Actor *actor) {
     s32 t;
     switch (actor->state) {
     case 0:
@@ -6979,13 +6979,13 @@ void func_80119070(Actor *actor) {
             }
             break;
         case 2:
-            func_801192F0(actor);
+            f_PlaceItemInWomansHands(actor);
             if (actor->step == 0) {
-                func_801193DC(actor);
+                f_SpawnWomanItemBase(actor);
                 actor->step++;
             }
         case 1:
-            func_8011926C(actor);
+            f_BlinkWomanHeldItem(actor);
             break;
         }
         break;
@@ -6998,7 +6998,7 @@ void func_80119070(Actor *actor) {
     }
 }
 
-void func_8011926C(u8 *a)
+void f_BlinkWomanHeldItem(u8 *a)
 {
     if (--*(s16 *)(a + 0x40) == 0) {
         *(s16 *)(a + 0x40) = 15;
@@ -7012,7 +7012,7 @@ void func_8011926C(u8 *a)
 }
 
 extern s32 rcos();
-void func_801192F0(Actor *actor) {
+void f_PlaceItemInWomansHands(Actor *actor) {
     u8 *b = actor->linked;
     u8 *p = PTR_AT(b, 0xDC);
     u8 *q = PTR_AT(b, 0xD0);
@@ -7026,29 +7026,29 @@ void func_801192F0(Actor *actor) {
     actor->z -= (-rsin(ang) * k) >> 12;
 }
 
-void func_80119454();
-u8 *func_801193DC(Actor *actor)
+void f_UpdateWomanItemBaseActor();
+u8 *f_SpawnWomanItemBase(Actor *actor)
 {
     Actor *r = f_AllocateActor(actor, 1, 3, 0x28);
 
     if (r != NULL) {
-        r->callback = func_80119454;
+        r->callback = f_UpdateWomanItemBaseActor;
     }
     return r;
 }
 
-void func_80119070();
-u8 *func_80119418(Actor *a0)
+void f_UpdateWomanHeldItemActor();
+u8 *f_SpawnWomanHeldItemActor(Actor *a0)
 {
     Actor *r = f_AllocateActor(a0, 0, 3, 0x27);
 
     if (r) {
-        r->callback = func_80119070;
+        r->callback = f_UpdateWomanHeldItemActor;
     }
     return r;
 }
 
-void func_80119454(Actor *actor)
+void f_UpdateWomanItemBaseActor(Actor *actor)
 {
     u8 *p = actor->linked;
 
@@ -7326,7 +7326,7 @@ s32 f_UpdateCircusInteriorEntranceTransition(Actor *actor)
     return 0;
 }
 
-void func_80119C84(Actor *actor) {
+void f_UpdateDoorEnterHint(Actor *actor) {
     Tomba *tomba = g_Tomba;
     s32 k;
     u8 *e;
@@ -7359,7 +7359,7 @@ void func_80119C84(Actor *actor) {
     }
 }
 
-void func_80119DA0(u8 *a)
+void f_UpdateDoorEnterAndLeave(u8 *a)
 {
     Tomba *tomba = g_Tomba;
     u8 *g;
@@ -7414,7 +7414,7 @@ void func_80119DA0(u8 *a)
     }
 }
 
-void func_80119F74(Actor *actor)
+void f_UpdateTinyDoorTooBigForTomba(Actor *actor)
 {
     Tomba *tomba = g_Tomba;
     u8 *g;
@@ -7480,7 +7480,7 @@ void func_80119F74(Actor *actor)
     }
 }
 
-void func_8011A174(Actor *actor) {
+void f_UpdateTinyDoorEntry(Actor *actor) {
     Tomba *tomba = g_Tomba;
     switch (actor->step) {
     case 0:
@@ -7545,7 +7545,7 @@ void func_8011A174(Actor *actor) {
 
 extern u8 g_Tomba_statusFlags;
 /* The doors of the circus, by their kind (subtype): each one with its own model and rules. */
-void func_8011A398(Actor *actor) {
+void f_UpdateDoorActor(Actor *actor) {
     switch (actor->state) {
     case 0:
         if (f_InitializeSinglePartActorModel(actor, 0xC, 0) != 0) {
@@ -7630,7 +7630,7 @@ void func_8011A398(Actor *actor) {
                 }
                 break;
             case 1:
-                func_80119DA0(actor);
+                f_UpdateDoorEnterAndLeave(actor);
                 break;
             }
             if (f_TestAndQueueActorForRender(actor) != 0) {
@@ -7638,7 +7638,7 @@ void func_8011A398(Actor *actor) {
             }
             break;
         case 5: /* a door with its own rules */
-            func_80119F74(actor);
+            f_UpdateTinyDoorTooBigForTomba(actor);
             if (f_TestAndQueueActorForRender(actor) != 0) {
                 f_UpdateActorUnscaledModelTransforms(actor);
             }
@@ -7659,7 +7659,7 @@ void func_8011A398(Actor *actor) {
                     if (g_Tomba_statusFlags & 4) {
                         actor->subState = 2;
                     } else {
-                        func_80119C84(actor);
+                        f_UpdateDoorEnterHint(actor);
                     }
                     break;
                 case 1:
@@ -7693,7 +7693,7 @@ void func_8011A398(Actor *actor) {
             break;
         case 12:
             f_TestAndQueueActorForRender(actor);
-            func_8011A174(actor);
+            f_UpdateTinyDoorEntry(actor);
             break;
         }
         actor->onGround = 0;
@@ -7709,19 +7709,19 @@ void func_8011A398(Actor *actor) {
     }
 }
 
-void func_8011A83C(void) {
+void f_UpdateCircusInteriorEntranceTransitionWrapper_8011A83C(void) {
     ((s32 (*)())f_UpdateCircusInteriorEntranceTransition)();
 }
 
-void func_8011A85C(void) {
+void f_UpdateCircusInteriorEntranceTransitionWrapper_8011A85C(void) {
     ((s32 (*)())f_UpdateCircusInteriorEntranceTransition)();
 }
 
-void func_8011A87C(void) {
+void f_UpdateCircusInteriorEntranceTransitionWrapper_8011A87C(void) {
     ((s32 (*)())f_UpdateCircusInteriorEntranceTransition)();
 }
 
-void func_8011A89C(Actor *actor)
+void f_UpdateLockedDoorMessage(Actor *actor)
 {
     Tomba *tomba;
 
@@ -7744,26 +7744,26 @@ void func_8011A89C(Actor *actor)
         }
         break;
     case 1:
-        func_80119DA0(actor);
+        f_UpdateDoorEnterAndLeave(actor);
         break;
     }
 }
 
-void func_8011A980(void) {
+void f_UpdateCircusInteriorEntranceTransitionWrapper_8011A980(void) {
     ((s32 (*)())f_UpdateCircusInteriorEntranceTransition)();
 }
 
-void func_8011A9A0(void) {
+void f_UpdateDoorAfterQuest(void) {
     if ((g_GameState.pad1[0x67] != 0) || (U16_AT(&g_GameState, 0x2E) & 0x200)) {
         ((s32 (*)())f_UpdateCircusInteriorEntranceTransition)();
     }
 }
 
-void func_8011A9EC(void) {
+void f_UpdateCircusInteriorEntranceTransitionWrapper_8011A9EC(void) {
     ((s32 (*)())f_UpdateCircusInteriorEntranceTransition)();
 }
 
-void func_8011AA0C(Actor *actor)
+void f_UpdateDoorBySwitchFlag(Actor *actor)
 {
     u8 *q;
 
@@ -7775,7 +7775,7 @@ void func_8011AA0C(Actor *actor)
         if (g_Tomba_statusFlags & 4) {
             actor->subState = 2;
         } else {
-            func_80119C84(actor);
+            f_UpdateDoorEnterHint(actor);
         }
         break;
     case 1:
@@ -7801,11 +7801,11 @@ void func_8011AA0C(Actor *actor)
     }
 }
 
-void func_8011AAFC(void) {
+void f_UpdateCircusInteriorEntranceTransitionWrapper_8011AAFC(void) {
     ((s32 (*)())f_UpdateCircusInteriorEntranceTransition)();
 }
 
-void func_8011AB1C(void) {
+void f_UpdateCircusInteriorEntranceTransitionWrapper_8011AB1C(void) {
     ((s32 (*)())f_UpdateCircusInteriorEntranceTransition)();
 }
 
@@ -7828,7 +7828,7 @@ typedef struct {
 typedef struct { s16 vx, vy, vz, pad; } SVec;
 extern void f_ProjectAndQueueFourVertexPrimitive();
 #define B(o) (((u8 *)PP)[o])
-void func_8011AB3C(u8 *a)
+void f_DrawActorTexturedCard(u8 *a)
 {
     SVec *VV = (SVec *)0x1F800028;
     SprFT4 *PP = (SprFT4 *)0x1F800000;
@@ -7905,7 +7905,7 @@ void f_DrawActorWithPart0Transform(u8 *a) {
     g_ScratchMatrix0.t[2] += g_Camera_AreaScratchD0.m.t[2];
     SetRotMatrix(&g_ScratchMatrix0);
     SetTransMatrix(&g_ScratchMatrix0);
-    func_8011AB3C(a);
+    f_DrawActorTexturedCard(a);
 }
 
 extern s16 D_801330FC;
@@ -7916,7 +7916,7 @@ typedef struct {
     u8 pad3C[4];
     s32 f40;
 } Sub;
-void func_8011AE24(Actor *actor)
+void f_InitializeHangingChainActor(Actor *actor)
 {
     s16 t;
     actor->partFrame = 1;
@@ -7976,12 +7976,12 @@ void func_8011AE24(Actor *actor)
     f_UpdateActorUnscaledModelTransforms(actor);
 }
 
-void func_8011B030(Actor *actor)
+void f_UpdateHangingChainActor(Actor *actor)
 {
     s32 s = actor->state;
     switch (s) {
     case 0:
-        func_8011AE24(actor);
+        f_InitializeHangingChainActor(actor);
         break;
     case 1:
         actor->rotY = -g_CameraYaw;
@@ -7998,7 +7998,7 @@ void func_8011B030(Actor *actor)
     }
 }
 
-void func_8011B0E0(void *arg0) {
+void f_FaceCameraAndTransform(void *arg0) {
     S16_AT(arg0, 0x56) = (s16) -(s16) *(u16 *)0x1F8000F2;
     f_UpdateActorUnscaledModelTransforms();
 }
@@ -8006,7 +8006,7 @@ void func_8011B0E0(void *arg0) {
 extern u16 g_StoredAppearanceAndPhysics;
 extern s16 D_801003F8;
 extern u8 D_800BFA2B;
-void func_8011B10C(Actor *actor) {
+void f_UpdateGhostStickerState1(Actor *actor) {
     Tomba *tomba = g_Tomba;
     u8 *q = g_CameraState_u8Array;
     u8 *g;
@@ -8072,7 +8072,7 @@ void func_8011B10C(Actor *actor) {
     }
 }
 
-void func_8011B3B8(Actor *actor) {
+void f_UpdateGhostStickerActor(Actor *actor) {
     switch (actor->state) {
     case 0:
         actor->state = 1;
@@ -8087,7 +8087,7 @@ void func_8011B3B8(Actor *actor) {
         break;
     case 1:
         if (actor->subtype == 0) {
-            func_8011B10C(actor);
+            f_UpdateGhostStickerState1(actor);
         }
         f_TestAndQueueActorForRender(actor);
         actor->onGround = 0;
@@ -8101,7 +8101,7 @@ void func_8011B3B8(Actor *actor) {
 }
 
 extern u8 D_80133114[];
-void func_8011B480(Actor *actor)
+void f_UpdateClosetKeyActor(Actor *actor)
 {
     u8 *g;
 
@@ -8182,7 +8182,7 @@ void f_InitializeCircusClothesLockerActor(PartsOwner *a)
     *(s16 *)(a->pad + 0x56) = 0;
     *(s16 *)(a->pad + 0x58) = 0;
     if (D_800BF9D5 < 3) {
-        *(void **)(a->pad + 0x14) = func_8011718C(a);
+        *(void **)(a->pad + 0x14) = f_SpawnCircusPropActor(a);
         a->pad[0] = 1;
     } else {
         a->pad[5] = k;
@@ -8305,7 +8305,7 @@ void f_UpdateCircusClothesLockerActor(u8 *a)
     }
 }
 
-void func_8011BAB4(void *arg0) {
+void f_RunCircusClothesLockerActor(void *arg0) {
     u8 temp_v1;
 
     temp_v1 = U8_AT(arg0, 4);
@@ -8326,7 +8326,7 @@ void func_8011BAB4(void *arg0) {
 
 typedef struct { s16 p0, x, p4, y, p8, z; } HV;
 extern u8 *g_CurrentScriptActor;
-s32 func_8011BB38(u8 *a)
+s32 f_WalkTombaToLockerScriptStep(u8 *a)
 {
     HV v;
     Actor *g = g_CurrentScriptActor;
@@ -8354,12 +8354,12 @@ s32 func_8011BB38(u8 *a)
 }
 
 extern s8 g_CurrentScriptActor_s8Array[];
-s32 func_8011BBE4(void *arg0) {
-    S32_AT(arg0, 0x14) = func_80117444(*((s32 *)g_CurrentScriptActor_s8Array));
+s32 f_SpawnLockerPropScriptStep(void *arg0) {
+    S32_AT(arg0, 0x14) = f_SpawnLockerPropKind8(*((s32 *)g_CurrentScriptActor_s8Array));
     return 1;
 }
 
-s32 func_8011BC1C(void *arg0) {
+s32 f_RemoveLockerPropScriptStep(void *arg0) {
     f_SetActorAnimation(*((s32 *)g_CurrentScriptActor_s8Array), 0, 4);
     S8_AT(VOIDP_AT(arg0, 0x14), 4) = 3;
     return 1;
@@ -8482,7 +8482,7 @@ void f_UpdateMagicFlowerWateringSequence(Actor *actor, s32 b) {
 
 extern u8 g_FileTable_u8Array[];
 extern u8 D_80133210_u8Array[];
-void func_8011C02C(u8 *a)
+void f_UpdateFlowerActor(u8 *a)
 {
     s32 s = a[4];
     u8 *g;
@@ -8523,7 +8523,7 @@ void func_8011C02C(u8 *a)
             *(s16 *)(a + 0x82) = 0x1E0;
             e = (u8 *)f_AllocateActor(a, 1, 3, 0x10);
             if (e != NULL) {
-                e->callback = func_80116B88;
+                e->callback = f_UpdateCircusPropActor;
                 e->subtype = 5;
                 e->x = *(s16 *)(a + 0x2E);
                 e->y = *(s16 *)(a + 0x32);
@@ -8571,12 +8571,12 @@ void func_8011C02C(u8 *a)
     }
 }
 
-void func_8011C2D0(Actor *a0)
+void f_SpawnCircusPropKind5(Actor *a0)
 {
     Actor *r = f_AllocateActor(a0, 1, 3, 0x10);
 
     if (r) {
-        r->callback = func_80116B88;
+        r->callback = f_UpdateCircusPropActor;
         r->subtype = 5;
         r->x = a0->x;
         r->y = a0->y;
@@ -9083,7 +9083,7 @@ void f_UpdateCircusBridgeGearMechanismActor(Actor *actor) {
     }
 }
 
-void func_8011D410(Actor *actor)
+void f_UpdateContactBoxActor(Actor *actor)
 {
     switch (actor->state) {
     case 0:
@@ -9107,7 +9107,7 @@ void func_8011D410(Actor *actor)
 
 extern u8 g_EventTheEvilEarthPigPlate;
 extern u8 g_Tomba_clothes;
-void func_8011D4AC(Actor *actor)
+void f_UpdateEvilEarthPigPlateActor(Actor *actor)
 {
     s16 sp[8];
 
@@ -9183,7 +9183,7 @@ extern u8 D_80133274[];
 extern u8 D_8001B4DC[];
 extern u8 D_801332EC[];
 extern u8 D_8013339C[];
-void func_8011D724(Actor *actor)
+void f_UpdateTinyMouseActor(Actor *actor)
 {
     u8 *g;
     u8 *st;
@@ -9261,7 +9261,7 @@ void func_8011D724(Actor *actor)
 }
 
 extern s8 g_InteriorTransition;
-s32 func_8011D9A0(void) {
+s32 f_SetTombaRoomStage7ScriptStep(void) {
     g_InteriorTransition = 7;
     return 1;
 }
@@ -9269,8 +9269,8 @@ s32 func_8011D9A0(void) {
 extern u8 D_801318E8[];
 extern u8 D_801333F0[];
 void f_AdvanceActorResponseScript(Actor *a);
-void func_8011DD48(Actor *a);
-void func_8011D9B4(Actor *actor)
+void f_UpdateInvisibleTravellerState1_2(Actor *a);
+void f_UpdateInvisibleTravellerActor(Actor *actor)
 {
     u8 *g;
     u8 *st;
@@ -9323,13 +9323,13 @@ void func_8011D9B4(Actor *actor)
         f_UpdateActorScaledOffsetModelTransforms(actor);
         switch (actor->subState) {
         case 0:
-            func_8011DC14(actor);
+            f_UpdateInvisibleTravellerState1_0(actor);
             break;
         case 1:
             f_AdvanceActorResponseScript(actor);
             break;
         case 2:
-            func_8011DD48(actor);
+            f_UpdateInvisibleTravellerState1_2(actor);
             break;
         }
         actor->hitAngle = 0;
@@ -9344,8 +9344,8 @@ void func_8011D9B4(Actor *actor)
 
 extern s16 g_Tomba_appearanceFlags_s16;
 extern u8 D_80133418[];
-s32 func_8011DEB8(Actor *a);
-void func_8011DC14(Actor *actor)
+s32 f_CheckItemShownToTraveller(Actor *a);
+void f_UpdateInvisibleTravellerState1_0(Actor *actor)
 {
     s16 flag = 0;
     u8 *g;
@@ -9360,7 +9360,7 @@ void func_8011DC14(Actor *actor)
         if (g[2] != 1) {
             return;
         }
-        if (func_8011DEB8(actor) == 0) {
+        if (f_CheckItemShownToTraveller(actor) == 0) {
             return;
         }
         p = f_SpawnAreaLinkedItemPickupActor(actor, g[3]);
@@ -9391,7 +9391,7 @@ void f_AdvanceActorResponseScript(Actor *actor)
     }
 }
 
-void func_8011DD48(Actor *actor)
+void f_UpdateInvisibleTravellerState1_2(Actor *actor)
 {
     if (actor->scriptFlags == 0xFF) {
         switch (actor->behaviour) {
@@ -9410,7 +9410,7 @@ void func_8011DD48(Actor *actor)
 
 extern s32 g_FileTableEntry25;
 extern s32 f_InitializeMultiPartActorModel();
-s32 func_8011DDD0(u8 *a) {
+s32 f_TravellerBecomesVisibleScriptStep(u8 *a) {
     switch (a[0x78]) {
     case 0:
         S16_AT(a, 0x40) = 0xA;
@@ -9435,7 +9435,7 @@ s32 func_8011DDD0(u8 *a) {
 }
 
 extern u8 g_EventInvisibleTraveler;
-s32 func_8011DEB8(Actor *actor)
+s32 f_CheckItemShownToTraveller(Actor *actor)
 {
     u8 *g;
     if (g_EventInvisibleTraveler == 0xFF) {
@@ -9459,7 +9459,7 @@ s32 func_8011DEB8(Actor *actor)
     return 1;
 }
 
-s32 func_8011DF48(u8 *a)
+s32 f_TravellerItemSoundsScriptStep(u8 *a)
 {
     switch (a[0x78]) {
     default:
@@ -9485,7 +9485,7 @@ s32 func_8011DF48(u8 *a)
 extern u8 D_800BFB05;
 extern u8 D_80133630[];
 extern u8 D_800A3CC0[];
-void func_8011DFF8(u8 *a) {
+void f_UpdateWheresMySonMotherState1_0(u8 *a) {
     if (a[0x2B] == 3) {
         if (D_800BFB05 != 0) {
             f_LoadActorScript(a, D_80133630);
@@ -9522,10 +9522,10 @@ void func_8011DFF8(u8 *a) {
     }
 }
 
-void func_8011E13C(Actor *actor) {
+void f_UpdateWheresMySonMotherActor(Actor *actor) {
     switch (actor->state) {
     case 0:
-        func_8011E248(actor);
+        f_InitializeWheresMySonMotherActor(actor);
         break;
     case 1:
         f_TestAndQueueActorForRender(actor);
@@ -9533,13 +9533,13 @@ void func_8011E13C(Actor *actor) {
         f_AdvanceActorAnimationAndStoreCompletion(actor);
         switch (actor->subState) {
         case 0:
-            func_8011DFF8(actor);
+            f_UpdateWheresMySonMotherState1_0(actor);
             break;
         case 1:
             f_AdvanceActorResponseScript3(actor);
             break;
         case 2:
-            func_8011E36C(actor);
+            f_UpdateWheresMySonMotherState1_2(actor);
             break;
         }
         f_UpdateActorScaledOffsetModelTransforms(actor);
@@ -9555,7 +9555,7 @@ void func_8011E13C(Actor *actor) {
 
 extern u8 D_80131960[];
 extern u8 D_800A3CD0[];
-void func_8011E248(Actor *actor)
+void f_InitializeWheresMySonMotherActor(Actor *actor)
 {
     u8 *s = g_FileTable;
 
@@ -9589,7 +9589,7 @@ void f_AdvanceActorResponseScript3(Actor *actor)
     }
 }
 
-void func_8011E36C(Actor *actor)
+void f_UpdateWheresMySonMotherState1_2(Actor *actor)
 {
     if (actor->scriptFlags == 0xFF) {
         switch (actor->behaviour) {
@@ -9607,7 +9607,7 @@ void func_8011E36C(Actor *actor)
     }
 }
 
-s32 func_8011E3D4(u8 *a)
+s32 f_CheckMotherQuestScriptStep(u8 *a)
 {
     if (D_800BFB05 != 0) {
         a[0x5E] = 2;
@@ -9620,7 +9620,7 @@ extern u8 D_801337C8[];
 extern u8 D_801337F0[];
 extern u8 D_801337E0[];
 extern u8 D_800BFAEA;
-s32 func_8011E3FC(Actor *actor)
+s32 f_UpdateFountainStatueState1_1(Actor *actor)
 {
     switch (actor->step) {
     case 0:
@@ -9662,7 +9662,7 @@ s32 func_8011E3FC(Actor *actor)
 }
 
 extern u8 D_80133850[];
-s32 func_8011E554(Actor *actor)
+s32 f_UpdateFountainStatueState1_2(Actor *actor)
 {
     switch (actor->step) {
     case 0:
@@ -9709,7 +9709,7 @@ extern u8 D_801338B8[];
 extern u8 D_801338C0[];
 extern u8 D_801338C8[];
 extern u8 D_801338D0[];
-s32 func_8011E688(Actor *actor)
+s32 f_UpdateFountainStatueState1_3(Actor *actor)
 {
     u8 *g;
 
@@ -9778,7 +9778,7 @@ s32 func_8011E688(Actor *actor)
     return 0;
 }
 
-s32 func_8011E900(Actor *actor) {
+s32 f_UpdateFountainStatueState1_4(Actor *actor) {
     s32 s = actor->step;
     switch (s) {
     case 0:
@@ -9831,7 +9831,7 @@ s32 func_8011E900(Actor *actor) {
 
 extern u8 D_801315A0[];
 extern u8 D_800BFA13;
-void func_8011EB04(Actor *actor)
+void f_UpdateFountainStatueActor(Actor *actor)
 {
     u8 *g;
     u8 *st;
@@ -9885,7 +9885,7 @@ void func_8011EB04(Actor *actor)
             }
             break;
         case 1:
-            r = func_8011E3FC(actor);
+            r = f_UpdateFountainStatueState1_1(actor);
             if (r == 1) {
                 actor->subState = 2;
                 actor->step = 0;
@@ -9895,15 +9895,15 @@ void func_8011EB04(Actor *actor)
             }
             break;
         case 2:
-            func_8011E554(actor);
+            f_UpdateFountainStatueState1_2(actor);
             break;
         case 3:
-            if (func_8011E688(actor) != 0) {
+            if (f_UpdateFountainStatueState1_3(actor) != 0) {
                 actor->subState++;
             }
             break;
         case 4:
-            func_8011E900(actor);
+            f_UpdateFountainStatueState1_4(actor);
             break;
         }
         if (f_TestAndQueueActorForRender(actor) != 0) {
@@ -9922,7 +9922,7 @@ void func_8011EB04(Actor *actor)
 }
 
 extern s32 f_SpawnTransientEffectAtFixedPosition();
-s32 func_8011EDB8(u8 *a)
+s32 f_FountainDustScriptStep(u8 *a)
 {
     s16 v[6];
 
@@ -9940,7 +9940,7 @@ s32 func_8011EDB8(u8 *a)
     return 1;
 }
 
-s32 func_8011EE70(u8 *p)
+s32 f_TombaThrowsIntoFountainScriptStep(u8 *p)
 {
     Tomba *tomba = g_Tomba;
 
@@ -9961,19 +9961,19 @@ s32 func_8011EE70(u8 *p)
     }
 }
 
-s32 func_8011EED4(Actor *actor) {
-    func_801173A8(actor);
+s32 f_TakeFountainItemScriptStep(Actor *actor) {
+    f_SpawnFountainItemProp(actor);
     f_RemoveItemWithMessage(0x36, 1);
     g_GameState.pad1[0x1C6] += 1;
     return 1;
 }
 
-s32 func_8011EF18(void *arg0) {
+s32 f_SetFountainBusyScriptStep(void *arg0) {
     S8_AT(arg0, 0xBF) = 1;
     return 1;
 }
 
-s32 func_8011EF28(void *arg0) {
+s32 f_IsFountainIdleScriptStep(void *arg0) {
     return U8_AT(arg0, 0xBF) == 0;
 }
 
@@ -9983,7 +9983,7 @@ extern u8 D_80131618[];
 extern u8 D_80131708[];
 extern u8 D_80131690[];
 extern u8 D_80131780[];
-s32 func_8011EF34(Actor *actor)
+s32 f_LoadCircusNpcModel(Actor *actor)
 {
     s32 k;
 
@@ -10019,7 +10019,7 @@ ret1:
 
 extern u8 D_80133900[];
 s32 f_CompleteUseTheSeesawEventIfResolved(void);
-s32 func_8011EFF8(u8 *a) {
+s32 f_UpdateCircusNpcTalk(u8 *a) {
     u8 *t;
 
     a[1] = 1;
@@ -10250,7 +10250,7 @@ void f_UpdateCircusNpcBoundedWander(u8 *a) {
     }
 }
 
-void func_8011F6A4(Actor *actor) {
+void f_UpdateStandingCircusNpc(Actor *actor) {
     u8 *g;
 
     switch (actor->subState) {
@@ -10281,14 +10281,14 @@ void func_8011F6A4(Actor *actor) {
         }
         break;
     case 2:
-        if (func_8011EFF8(actor) != 0) {
+        if (f_UpdateCircusNpcTalk(actor) != 0) {
             actor->subState = 1;
         }
         break;
     }
 }
 
-void func_8011F7F4(Actor *actor) {
+void f_UpdateWanderingCircusNpc(Actor *actor) {
     s32 one = 1;
     u8 *g;
     switch (actor->subState) {
@@ -10329,7 +10329,7 @@ void func_8011F7F4(Actor *actor) {
         }
         break;
     case 2:
-        if (func_8011EFF8(actor) != 0) {
+        if (f_UpdateCircusNpcTalk(actor) != 0) {
             actor->subState = one;
         }
         break;
@@ -10359,22 +10359,22 @@ void func_8011F7F4(Actor *actor) {
 
 /* tools/dispatch.py draft of f_UpdateCircusNpcActor (a07, 0x244 bytes): 2 inlined bodies
  * register maps (body -> here): 
- *   func_80120004_inl (a07:func_80120004, cover 1.00, regs 0.98): a0->s0, a1->a0
- *   func_8012009C_inl (a07:func_8012009C, cover 1.00, regs 1.00): same registers
+ *   f_InitializeCircusNpcBounds_inl (a07:f_InitializeCircusNpcBounds, cover 1.00, regs 0.98): a0->s0, a1->a0
+ *   f_ShowOrFreeCircusNpcModel_inl (a07:f_ShowOrFreeCircusNpcModel, cover 1.00, regs 1.00): same registers
  * notes:
- *   func_80120004_inl: the copy at 8011FA38 branches out to .L8011FC38 .L8011FB30: a value-returning helper used in a condition (beqz on its result stands in for each exit; check which result goes where)
- *   func_80120004_inl: code inside the copy is also reached from outside (.L8011FA44 8011FA44, .L8011FA5C 8011FA5C: a tail gcc cross-jumped, or a case entering it): that path is missing from the draft; write it out in full (gcc merges the identical tails again), from tools/decomp.py's draft
- *   func_80120004_inl: replaces 8011FA3C-8011FAF4
- *   func_8012009C_inl: the copy at 8011FB98 branches out to .L8011FC18 .L8011FC0C: a value-returning helper used in a condition (beqz on its result stands in for each exit; check which result goes where)
- *   func_8012009C_inl: replaces 8011FB98-8011FBF8
+ *   f_InitializeCircusNpcBounds_inl: the copy at 8011FA38 branches out to .L8011FC38 .L8011FB30: a value-returning helper used in a condition (beqz on its result stands in for each exit; check which result goes where)
+ *   f_InitializeCircusNpcBounds_inl: code inside the copy is also reached from outside (.L8011FA44 8011FA44, .L8011FA5C 8011FA5C: a tail gcc cross-jumped, or a case entering it): that path is missing from the draft; write it out in full (gcc merges the identical tails again), from tools/decomp.py's draft
+ *   f_InitializeCircusNpcBounds_inl: replaces 8011FA3C-8011FAF4
+ *   f_ShowOrFreeCircusNpcModel_inl: the copy at 8011FB98 branches out to .L8011FC18 .L8011FC0C: a value-returning helper used in a condition (beqz on its result stands in for each exit; check which result goes where)
+ *   f_ShowOrFreeCircusNpcModel_inl: replaces 8011FB98-8011FBF8
  * next: fix the draft's types and the helper calls' arguments, then
  *   python3 -I tools/ccheck.py THIS.c --prog a07 --func f_UpdateCircusNpcActor --sbs
  *   python3 -I tools/install_c.py THIS.c --prog a07 */
 
 extern void *g_CircusNpcUpdateByType[];
 extern u8 D_800BF9D9;
-/* func_80120004, inlined */
-static inline void func_80120004_inl(u8 *a)
+/* f_InitializeCircusNpcBounds, inlined */
+static inline void f_InitializeCircusNpcBounds_inl(u8 *a)
 {
     s32 k = 0x80;
     s32 t = g_FileTableEntry14;
@@ -10402,14 +10402,14 @@ static inline void func_80120004_inl(u8 *a)
     a[0x29] = 0;
     a[0x5E] = 0;
 }
-/* func_8012009C, inlined */
-static inline void func_8012009C_inl(void *arg0) {
+/* f_ShowOrFreeCircusNpcModel, inlined */
+static inline void f_ShowOrFreeCircusNpcModel_inl(void *arg0) {
     u8 temp_v1;
 
     temp_v1 = U8_AT(arg0, 0x5E);
     switch (temp_v1) {                               
     case 0:
-        if ((U8_AT(arg0, 1) != 0) && (func_8011EF34(arg0) != 0)) {
+        if ((U8_AT(arg0, 1) != 0) && (f_LoadCircusNpcModel(arg0) != 0)) {
             U8_AT(arg0, 0x5E) = 1U;
             return;
         }
@@ -10432,9 +10432,9 @@ void f_UpdateCircusNpcActor(u8 *a)
 
     switch (a[4]) {
     case 0:
-        func_80120004_inl(a);
+        f_InitializeCircusNpcBounds_inl(a);
         if (!(a[3] & 0x80)) {
-            func_8011EF34(a);
+            f_LoadCircusNpcModel(a);
             f = g_CircusNpcUpdateByType[a[3] & 0x1F];
             *(void **)(a + 0x1C) = f;
             if (f == NULL) {
@@ -10450,11 +10450,11 @@ void f_UpdateCircusNpcActor(u8 *a)
         break;
     case 1:
         if (!(a[0x5F] & 0xF)) {
-            func_8011F6A4(a);
+            f_UpdateStandingCircusNpc(a);
         } else {
-            func_8011F7F4(a);
+            f_UpdateWanderingCircusNpc(a);
         }
-        func_8012009C_inl(a);
+        f_ShowOrFreeCircusNpcModel_inl(a);
         if (a[1] != 0) {
             f_UpdateActorScaledOffsetModelTransforms(a);
         }
@@ -10515,7 +10515,7 @@ static inline s32 Spawn8011FC50(void)
     }
     return 1;
 }
-void func_8011FC50(Actor *actor)
+void f_UpdateCircusNpcSpawnerWorker(Actor *actor)
 {
     s16 i;
     u8 *g;
@@ -10558,7 +10558,7 @@ void func_8011FC50(Actor *actor)
     }
 }
 
-void func_80120004(Actor *actor)
+void f_InitializeCircusNpcBounds(Actor *actor)
 {
     s32 k = 0x80;
     s32 t = g_FileTableEntry14;
@@ -10587,13 +10587,13 @@ void func_80120004(Actor *actor)
     actor->behaviour = 0;
 }
 
-void func_8012009C(Actor *actor) {
+void f_ShowOrFreeCircusNpcModel(Actor *actor) {
     u8 temp_v1;
 
     temp_v1 = actor->behaviour;
     switch (temp_v1) {                              /* irregular */
     case 0:
-        if ((actor->active != 0) && (func_8011EF34(actor) != 0)) {
+        if ((actor->active != 0) && (f_LoadCircusNpcModel(actor) != 0)) {
             actor->behaviour = 1U;
             return;
         }
@@ -10991,7 +10991,7 @@ void f_UpdateCircusBridgeGearNpcActor(Actor *actor)
     }
 }
 
-s32 func_80120C30(u8 *p)
+s32 f_StoreNpcFieldScriptStep(u8 *p)
 {
     switch (p[0x78]) {
     case 0:
@@ -11004,7 +11004,7 @@ s32 func_80120C30(u8 *p)
     return 0;
 }
 
-s32 func_80120C7C(Actor *actor)
+s32 f_GearNpcWorksGearScriptStep(Actor *actor)
 {
     switch (actor->interaction) {
     case 0:
@@ -11027,10 +11027,10 @@ s32 func_80120C7C(Actor *actor)
     return 0;
 }
 
-void func_80120EC8(Actor *arg0);
-void func_80120F38(Actor *p);
-void func_80120FA4(Actor *arg0);
-void func_80120D64(Actor *actor)
+void f_UpdateCircusVillagerTrainingState1_0(Actor *arg0);
+void f_UpdateCircusVillagerTrainingConversation(Actor *p);
+void f_UpdateCircusVillagerTrainingState1_2(Actor *arg0);
+void f_UpdateCircusVillagerTrainingActor(Actor *actor)
 {
     u8 *g;
 
@@ -11052,13 +11052,13 @@ void func_80120D64(Actor *actor)
         f_AdvanceActorAnimationAndStoreCompletion(actor);
         switch (actor->subState) {
         case 0:
-            func_80120EC8(actor);
+            f_UpdateCircusVillagerTrainingState1_0(actor);
             break;
         case 1:
-            func_80120F38(actor);
+            f_UpdateCircusVillagerTrainingConversation(actor);
             break;
         case 2:
-            func_80120FA4(actor);
+            f_UpdateCircusVillagerTrainingState1_2(actor);
             break;
         }
         f_UpdateActorScaledOffsetModelTransforms(actor);
@@ -11074,7 +11074,7 @@ void func_80120D64(Actor *actor)
 
 extern M2C_UNK D_80133EF8;
 extern M2C_UNK D_80133FB8;
-void func_80120EC8(Actor *actor) {
+void f_UpdateCircusVillagerTrainingState1_0(Actor *actor) {
     if (actor->hitAngle == 3) {
         if (f_CompleteUseTheSeesawEventIfResolved() == 0) {
             f_LoadActorScript(actor, &D_80133FB8);
@@ -11087,7 +11087,7 @@ void func_80120EC8(Actor *actor) {
     }
 }
 
-void func_80120F38(Actor *actor)
+void f_UpdateCircusVillagerTrainingConversation(Actor *actor)
 {
     if (actor->scriptFlags == 0xFF) {
         if (actor->behaviour == 0) {
@@ -11100,7 +11100,7 @@ void func_80120F38(Actor *actor)
     }
 }
 
-void func_80120FA4(Actor *actor) {
+void f_UpdateCircusVillagerTrainingState1_2(Actor *actor) {
     u8 temp_v0;
 
     if (actor->scriptFlags == 0xFF) {
@@ -11114,7 +11114,7 @@ void func_80120FA4(Actor *actor) {
 
 extern u8 D_800BF9D7;
 extern u8 D_80134020[];
-void func_80120FD4(Actor *actor) {
+void f_UpdateVillagerBesideWell(Actor *actor) {
     if (D_800BF9D7 >= 2) {
         actor->behaviour = 1;
         actor->subState = 0;
@@ -11174,7 +11174,7 @@ void func_80120FD4(Actor *actor) {
 
 extern u8 D_80134030[];
 extern u8 D_801340D4[];
-void func_801211B0(Actor *actor)
+void f_UpdateVillagerInRoom6BeforeQuest(Actor *actor)
 {
     Tomba *tomba;
 
@@ -11277,7 +11277,7 @@ void func_801211B0(Actor *actor)
 
 typedef struct { s16 p0, x, p1, y, p2, z; } Pos_14ac;
 extern u8 *D_800E7EB8;
-s32 func_801214AC(u8 *a)
+s32 f_FallAndLandScriptStep(u8 *a)
 {
     Actor *o = g_CurrentScriptActor;
     Pos_14ac v;
@@ -11289,7 +11289,7 @@ s32 func_801214AC(u8 *a)
         if (o->y < -0x7D0) {
             return 0;
         }
-        *(s32 *)(a + 0x14) = func_80117344(o, 0);
+        *(s32 *)(a + 0x14) = f_SpawnHandedOverProp(o, 0);
         *(s16 *)(a + 0x40) = 0;
         *(s16 *)(a + 0x4A) = -0x880;
         f_StartTombaScriptedAnimation(g_Tomba, 2, 4);
@@ -11334,7 +11334,7 @@ s32 func_801214AC(u8 *a)
 
 extern u8 D_8013413C[];
 extern u8 D_8013F780[];
-void func_8012168C(Actor *actor) {
+void f_UpdateVillagerAtWellWithLid(Actor *actor) {
     s32 s = actor->subState;
     switch (s) {
     case 0:
@@ -11402,7 +11402,7 @@ void func_8012168C(Actor *actor) {
 }
 
 extern u8 g_EventWitchsConcoction;
-void func_801218B0(Actor *actor) {
+void f_UpdateVillagerInRoom6AfterQuest(Actor *actor) {
     u8 *g;
     switch (actor->subState) {
     case 0:
@@ -11463,7 +11463,7 @@ void func_801218B0(Actor *actor) {
     f_AdvanceActorAnimationAndStoreCompletion(actor);
 }
 
-void func_80121AB4(Actor *actor)
+void f_UpdateCircusVillagerWellActor(Actor *actor)
 {
     switch (actor->state) {
     case 0:
@@ -11495,16 +11495,16 @@ void func_80121AB4(Actor *actor)
     case 1:
         switch (actor->behaviour) {
         case 0:
-            func_80120FD4(actor);
+            f_UpdateVillagerBesideWell(actor);
             break;
         case 1:
-            func_801211B0(actor);
+            f_UpdateVillagerInRoom6BeforeQuest(actor);
             break;
         case 2:
-            func_8012168C(actor);
+            f_UpdateVillagerAtWellWithLid(actor);
             break;
         case 3:
-            func_801218B0(actor);
+            f_UpdateVillagerInRoom6AfterQuest(actor);
             break;
         }
         if (actor->active != 0) {
@@ -11521,7 +11521,7 @@ void func_80121AB4(Actor *actor)
 }
 
 extern s32 D_1F80023C;
-s32 func_80121C64(u8 *a)
+s32 f_TombaChangesOutfitScriptStep(u8 *a)
 {
     Tomba *tomba = g_Tomba;
 
@@ -11555,7 +11555,7 @@ s32 func_80121C64(u8 *a)
     return 0;
 }
 
-s32 func_80121D58(u8 *a)
+s32 f_WalkTombaToFixedPointScriptStep(u8 *a)
 {
     HV v;
     Actor *g = g_CurrentScriptActor;
@@ -11582,19 +11582,19 @@ s32 func_80121D58(u8 *a)
     return 0;
 }
 
-s32 func_80121E04(void *arg0) {
+s32 f_RemoveLinkedActorScriptStep(void *arg0) {
     S8_AT(VOIDP_AT(arg0, 0x14), 4) = 3;
     return 1;
 }
 
-s32 func_80121E18(void) {
+s32 f_RemovePaonGrassScriptStep(void) {
     f_RemoveItemWithoutMessage(0x32, 1);
     return 1;
 }
 
 extern u8 D_80134364[];
 extern u8 D_80134354[];
-void func_80121E3C(Actor *actor) {
+void f_UpdateTalkingVillager(Actor *actor) {
     s32 st;
     switch (actor->subState) {
     case 0:
@@ -11658,7 +11658,7 @@ end:
 
 extern M2C_UNK D_800A3D18;
 extern M2C_UNK D_8014005C;
-void func_80121FF8(Actor *actor) {
+void f_UpdateTalkingVillagerActor(Actor *actor) {
     u8 temp_v1;
 
     temp_v1 = actor->state;
@@ -11676,7 +11676,7 @@ void func_80121FF8(Actor *actor) {
         actor->state = (u8) (actor->state + 1);
         return;
     case 1:
-        func_80121E3C(actor);
+        f_UpdateTalkingVillager(actor);
         if (actor->active != 0) {
             f_UpdateActorScaledOffsetModelTransforms(actor);
         }
@@ -11690,10 +11690,10 @@ void func_80121FF8(Actor *actor) {
     }
 }
 
-void func_801224E8(Actor *arg0);
+void f_UpdateCircusVillagerWomanState1_0(Actor *arg0);
 void f_AdvanceActorResponseScript2(Actor *a);
-void func_801222A4(u8 *a);
-void func_801220F8(Actor *actor)
+void f_UpdateCircusVillagerWomanState1_2(u8 *a);
+void f_UpdateCircusVillagerWomanActor(Actor *actor)
 {
     u8 *g;
 
@@ -11720,13 +11720,13 @@ void func_801220F8(Actor *actor)
         f_AdvanceActorAnimationAndStoreCompletion(actor);
         switch (actor->subState) {
         case 0:
-            func_801224E8(actor);
+            f_UpdateCircusVillagerWomanState1_0(actor);
             break;
         case 1:
             f_AdvanceActorResponseScript2(actor);
             break;
         case 2:
-            func_801222A4(actor);
+            f_UpdateCircusVillagerWomanState1_2(actor);
             break;
         }
         if (actor->active != 0) {
@@ -11742,7 +11742,7 @@ void func_801220F8(Actor *actor)
     }
 }
 
-void func_801222A4(u8 *a)
+void f_UpdateCircusVillagerWomanState1_2(u8 *a)
 {
     Actor *p;
     u8 *q;
@@ -11789,7 +11789,7 @@ void func_801222A4(u8 *a)
         a[6]++;
         break;
     case 7:
-        r = func_80119418(a);
+        r = f_SpawnWomanHeldItemActor(a);
         *(u8 **)(a + 0x14) = r;
         if (r != NULL) {
             a[6]++;
@@ -11828,7 +11828,7 @@ void func_801222A4(u8 *a)
 
 extern M2C_UNK D_8013439C;
 extern M2C_UNK D_80134664;
-void func_801224E8(Actor *actor) {
+void f_UpdateCircusVillagerWomanState1_0(Actor *actor) {
     if (actor->hitAngle == 3) {
         if (f_CompleteUseTheSeesawEventIfResolved() == 0) {
             f_LoadActorScript(actor, &D_80134664);
@@ -11852,7 +11852,7 @@ void f_AdvanceActorResponseScript2(Actor *actor)
 }
 
 extern u8 D_800BFB48;
-s32 func_801225B4(void)
+s32 f_CheckVillagerWomanQuestScriptStep(void)
 {
     if (D_800BFB48 != 0) {
         return 2;
@@ -11860,13 +11860,13 @@ s32 func_801225B4(void)
     return 3;
 }
 
-s32 func_801225D4(void *arg0) {
+s32 f_AdvanceScriptStageScriptStep(void *arg0) {
     U8_AT(arg0, 6) = (u8) (U8_AT(arg0, 6) + 1);
     return 1;
 }
 
 extern u8 g_EventUseTheSeesaw;
-void func_801225EC(u8 *a)
+void f_UpdateVillagerWanderingWithKey(u8 *a)
 {
     s16 sp[4];
     u8 n;
@@ -11938,12 +11938,12 @@ void func_801225EC(u8 *a)
         sp[0] = x;
     }
     sp[2] = *(s16 *)(a + 0x36);
-    func_8002AE0C(sp, *(s16 *)(a + 0x80), 1);
+    f_DrawActorRoundShadow(sp, *(s16 *)(a + 0x80), 1);
     f_AdvanceActorAnimationAndStoreCompletion(a);
 }
 
 extern u8 D_801346D8[];
-void func_80122874(Actor *actor) {
+void f_UpdateVillagerInRoom6(Actor *actor) {
     u8 *e;
     switch (actor->subState) {
     case 0:
@@ -12023,7 +12023,7 @@ void func_80122874(Actor *actor) {
     f_AdvanceActorAnimationAndStoreCompletion(actor);
 }
 
-void func_80122ABC(u8 *a)
+void f_UpdateVillagerWanderingAfterPurify(u8 *a)
 {
     s16 sp[4];
     u8 n;
@@ -12086,11 +12086,11 @@ void func_80122ABC(u8 *a)
         sp[0] = x;
     }
     sp[2] = *(s16 *)(a + 0x36);
-    func_8002AE0C(sp, *(s16 *)(a + 0x80), 1);
+    f_DrawActorRoundShadow(sp, *(s16 *)(a + 0x80), 1);
     f_AdvanceActorAnimationAndStoreCompletion(a);
 }
 
-void func_80122D04(Actor *actor)
+void f_UpdateClosetKeyVillagerActor(Actor *actor)
 {
     u8 *g;
 
@@ -12119,13 +12119,13 @@ void func_80122D04(Actor *actor)
     case 1:
         switch (actor->behaviour) {
         case 0:
-            func_801225EC(actor);
+            f_UpdateVillagerWanderingWithKey(actor);
             break;
         case 1:
-            func_80122874(actor);
+            f_UpdateVillagerInRoom6(actor);
             break;
         case 2:
-            func_80122ABC(actor);
+            f_UpdateVillagerWanderingAfterPurify(actor);
             break;
         }
         if (actor->active != 0) {
@@ -12142,7 +12142,7 @@ void func_80122D04(Actor *actor)
 }
 
 extern u8 g_GameState_u8Array_3[];
-u8 func_80122E90(void)
+u8 f_GetMissingRareItemIndex(void)
 {
     u8 r = 0xFF;
     u8 n = 0;
@@ -12181,7 +12181,7 @@ extern u8 D_80134710[];
 extern u8 D_80134720[];
 extern u8 D_80134738[];
 extern u8 D_80134750[];
-void func_80122F88(Actor *actor) {
+void f_UpdateCircusVillagerEntranceState1(Actor *actor) {
     s32 one;
     s32 st;
     s32 r;
@@ -12231,7 +12231,7 @@ void func_80122F88(Actor *actor) {
                 actor->step++;
                 break;
             case 1:
-                r = ((s32 (*)())func_80122E90)(actor);
+                r = ((s32 (*)())f_GetMissingRareItemIndex)(actor);
                 if ((r & 0xFF) != 0xFF) {
                     actor->dialogue = D_80134750[(r & 3) * 2];
                     if (!(r & 0x80)) {
@@ -12278,7 +12278,7 @@ void func_80122F88(Actor *actor) {
     f_AdvanceActorAnimationAndStoreCompletion(actor);
 }
 
-void func_80123294(Actor *actor) {
+void f_UpdateCircusVillagerEntranceActor(Actor *actor) {
     u8 temp_v1;
 
     temp_v1 = actor->state;
@@ -12298,7 +12298,7 @@ void func_80123294(Actor *actor) {
         actor->state = (u8) (actor->state + 1);
         return;
     case 1:
-        func_80122F88(actor);
+        f_UpdateCircusVillagerEntranceState1(actor);
         if (actor->active != 0) {
             f_UpdateActorScaledOffsetModelTransforms(actor);
         }
@@ -12548,7 +12548,7 @@ static inline void ClownBox(Actor *actor, s32 a1)
         }
         v.b = -0xA00;
         v.c = actor->z;
-        func_8002AE0C(&v, 0x60, 1);
+        f_DrawActorRoundShadow(&v, 0x60, 1);
     }
 }
 static inline s32 ClownNear(void)
@@ -12619,7 +12619,7 @@ void f_UpdateCircusClownPerformanceAndHelpSequence(Actor *actor) {
         actor->restAnimation = 0x17;
         f_SetActorAnimation(actor, 0x31, 0);
         if (g_EventLetsHelpTheClown == 1) {
-            AS_S32(actor->unk14) = (s32)func_8012C770(actor, 0);
+            AS_S32(actor->unk14) = (s32)f_SpawnClownBall(actor, 0);
         }
         f_SnapCircusActorToGround(actor);
         actor->step = 0;
@@ -13518,14 +13518,14 @@ void f_UpdateCircusClownActor(Actor *actor)
     }
 }
 
-s32 func_80125AE0(Actor *actor)
+s32 f_ClownPicksUpBallScriptStep(Actor *actor)
 {
     f_SetActorAnimation(actor, 0x28, 8);
-    AS_S32(actor->unk14) = func_8012C770(actor, 1);
+    AS_S32(actor->unk14) = f_SpawnClownBall(actor, 1);
     return 1;
 }
 
-s32 func_80125B20(Actor *actor)
+s32 f_ClownThrowsBallScriptStep(Actor *actor)
 {
     switch (actor->interaction) {
     case 0:
@@ -13542,7 +13542,7 @@ s32 func_80125B20(Actor *actor)
     return 0;
 }
 
-s32 func_80125BAC(u8 *a)
+s32 f_TombaChangesOutfitScriptStep_80125BAC(u8 *a)
 {
     Tomba *tomba = g_Tomba;
 
@@ -13576,7 +13576,7 @@ s32 func_80125BAC(u8 *a)
     return 0;
 }
 
-void func_80125CA0(Actor *actor) {
+void f_MoveClownAlongTightrope(Actor *actor) {
     u8 *g = D_800BF864_u8Ptr;
     u8 *q;
     f_AdvanceActorAlongVelocity(actor, 1);
@@ -13591,7 +13591,7 @@ void func_80125CA0(Actor *actor) {
     }
 }
 
-s32 func_80125D68(void)
+s32 f_IsTombaBelowTightrope(void)
 {
     Tomba *tomba = g_Tomba;
     s16 d, e;
@@ -13607,7 +13607,7 @@ s32 func_80125D68(void)
     return tomba->width + 0xD48 >= (u16)(tomba->radius + e);
 }
 
-void func_80125DD8(u8 *p, s32 a1)
+void f_DrawClownShadowOnGround(u8 *p, s32 a1)
 {
     SV v;
 
@@ -13619,12 +13619,12 @@ void func_80125DD8(u8 *p, s32 a1)
         }
         v.b = -0xA00;
         v.c = *(s16 *)(p + 0x36);
-        func_8002AE0C(&v, 0x60, 1);
+        f_DrawActorRoundShadow(&v, 0x60, 1);
     }
 }
 
-/* func_80126DEC, inlined */
-static inline s32 func_80126DEC_inl(Actor *actor)
+/* f_TestPaonForwardWall, inlined */
+static inline s32 f_TestPaonForwardWall_inl(Actor *actor)
 {
     s32 z = (-rsin(actor->rotY) * actor->radius) >> 12;
     s32 x = rcos(actor->rotY) * actor->radius;
@@ -13634,7 +13634,7 @@ static inline s32 func_80126DEC_inl(Actor *actor)
     v->z = z;
     return f_ResolveMeshWallCollisions(POS(actor), v, 0) != 0;
 }
-s32 func_80125E40(Actor *actor, s32 f)
+s32 f_MovePaonForwardAndTestWall(Actor *actor, s32 f)
 {
     s32 x = (rcos(actor->rotY) * actor->speed) >> 4;
     s32 z = rsin(actor->rotY) * actor->speed;
@@ -13643,7 +13643,7 @@ s32 func_80125E40(Actor *actor, s32 f)
     if (f == 0) {
         return 0;
     }
-    return func_80126DEC_inl(actor);
+    return f_TestPaonForwardWall_inl(actor);
 }
 
 /* Turns and moves the Circus Paon toward Tomba, returning near/mid/far status codes when distance reporting
@@ -13668,8 +13668,8 @@ s32 f_UpdateCircusPaonApproach(Actor *actor, s32 b) {
             actor->velX = rcos(actor->rotY) >> 4;
             actor->velZ = rsin(-actor->rotY) >> 4;
             actor->speed = 0xC00;
-            func_8010B5BC(actor);
-            func_80125E40(actor, 1);
+            f_PushPaonOutOfPushableObjects(actor);
+            f_MovePaonForwardAndTestWall(actor, 1);
         }
         if (f_PlayActorMotionSoundAtFrame(actor, (u8 *)&actor->unk68, 0x82) != 0) {
             f_StartControllerVibration(0, 0, 0xF1, 2);
@@ -13728,7 +13728,7 @@ s32 f_IsCircusPaonNearTomba(Actor *actor)
 
 extern u8 D_80134D00[];
 extern u8 D_80134D28[];
-void func_80126270(Actor *actor) {
+void f_UpdatePaonInWellCutscene(Actor *actor) {
     u8 *g;
     s32 t;
     f_AdvanceActorAnimationAndStoreCompletion(actor);
@@ -14042,7 +14042,7 @@ void f_UpdateCircusPaonAtWellActor(Actor *actor)
 
 extern u8 D_80131BC0[];
 extern u8 D_80140DC8[];
-void func_80126BD8(Actor *actor)
+void f_UpdateFlyingPaonActor(Actor *actor)
 {
     u8 *g;
 
@@ -14073,7 +14073,7 @@ void func_80126BD8(Actor *actor)
     case 1:
         switch (actor->behaviour) {
         case 0:
-            func_80126270(actor);
+            f_UpdatePaonInWellCutscene(actor);
             break;
         case 1:
             f_UpdateCircusPaonAtWellActor(actor);
@@ -14081,7 +14081,7 @@ void func_80126BD8(Actor *actor)
         }
         if (actor->active != 0) {
             f_UpdateActorScaledOffsetModelTransforms(actor);
-            func_801150DC(actor);
+            f_DrawFlyingPaonShadow(actor);
         }
         break;
     case 2:
@@ -14092,7 +14092,7 @@ void func_80126BD8(Actor *actor)
     }
 }
 
-void func_80126D6C(void *arg0) {
+void f_StartPaonWingFlapEffects(void *arg0) {
     if (U16_AT(VOIDP_AT(arg0, 0x38), 2) == 0) {
         f_PlaySoundEffect(0x82, 0, 0);
         f_StartControllerVibration(0, 0, 0xF1, 2);
@@ -14100,11 +14100,11 @@ void func_80126D6C(void *arg0) {
     }
 }
 
-s32 func_80126DCC(void) {
+s32 f_IsTombaOutsidePaonHeight(void) {
     return (u32) ((*(u16 *)0x1F800162 + 0xCA8) & 0xFFFF) >= 0x439U;
 }
 
-s32 func_80126DEC(u8 *a)
+s32 f_TestPaonForwardWall(u8 *a)
 {
     s32 z = (-rsin(*(s16 *)(a + 0x56)) * *(s16 *)(a + 0x80)) >> 12;
     s32 x = rcos(*(s16 *)(a + 0x56)) * *(s16 *)(a + 0x80);
@@ -14115,7 +14115,7 @@ s32 func_80126DEC(u8 *a)
     return f_ResolveMeshWallCollisions(a + 0x2C, v, 0) != 0;
 }
 
-s32 func_80126E80(u8 *a)
+s32 f_IsTombaNearPaonAtWell(u8 *a)
 {
     if (!(g_Tomba_appearanceFlags_s16 & 0x8200)) {
         if (g_TombaY >= -0xABD) {
@@ -14129,7 +14129,7 @@ s32 func_80126E80(u8 *a)
     return 0;
 }
 
-s32 func_80126F1C(u8 *p)
+s32 f_WaitPaonAtWellScriptStep(u8 *p)
 {
     switch (p[0x78]) {
     case 0:
@@ -14148,7 +14148,7 @@ s32 func_80126F1C(u8 *p)
 }
 
 extern u8 D_80134DCC[];
-void func_80126F84(Actor *actor) {
+void f_UpdateThrownItemBetweenHandsActor(Actor *actor) {
     u8 *b;
     s32 st;
     s32 t;
@@ -14178,10 +14178,10 @@ void func_80126F84(Actor *actor) {
         b = actor->linked;
         switch (actor->subState) {
         case 0:
-            func_801273F8(actor, 0);
+            f_SetThrownItemArc(actor, 0);
             actor->subState++;
         case 1:
-            if (func_801271BC(actor, 0) != 0) {
+            if (f_StepThrownItemArc(actor, 0) != 0) {
                 if (b[0xBF] == 3) {
                     actor->state = 2;
                 } else {
@@ -14190,7 +14190,7 @@ void func_80126F84(Actor *actor) {
             }
             break;
         case 2:
-            func_801273F8(actor, 1);
+            f_SetThrownItemArc(actor, 1);
             if (actor->behaviour != 0) {
                 f_PlaySoundEffect(0xF, 0x18, -0x1E);
             } else {
@@ -14199,7 +14199,7 @@ void func_80126F84(Actor *actor) {
             actor->behaviour ^= 1;
             actor->subState++;
         case 3:
-            if (func_801271BC(actor, 1) != 0) {
+            if (f_StepThrownItemArc(actor, 1) != 0) {
                 if (b[0xBF] == 3) {
                     actor->state = 2;
                 } else {
@@ -14220,7 +14220,7 @@ void func_80126F84(Actor *actor) {
     }
 }
 
-s32 func_801271BC(Actor *actor, s32 mode) {
+s32 f_StepThrownItemArc(Actor *actor, s32 mode) {
     actor->x = actor->unk60;
     actor->y = actor->unk62;
     actor->z = actor->unk64;
@@ -14240,13 +14240,13 @@ s32 func_801271BC(Actor *actor, s32 mode) {
     return actor->timer == 0;
 }
 
-void func_80126F84();
-s32 func_80127358(Actor *actor, s32 b)
+void f_UpdateThrownItemBetweenHandsActor();
+s32 f_SpawnThrownItemBetweenHands(Actor *actor, s32 b)
 {
     Actor *p = f_AllocateActor(actor, 0, 2, 0x56);
 
     if (p != NULL) {
-        p->callback = func_80126F84;
+        p->callback = f_UpdateThrownItemBetweenHandsActor;
         p->poolFlags |= 0x80;
         p->x = *(s16 *)(actor->parts[4] + 0x2C);
         p->y = *(s16 *)(actor->parts[4] + 0x30);
@@ -14257,7 +14257,7 @@ s32 func_80127358(Actor *actor, s32 b)
     return 0;
 }
 
-void func_801273F8(Actor *actor, s32 n) {
+void f_SetThrownItemArc(Actor *actor, s32 n) {
     u8 *b = actor->linked;
     s32 i, j;
     u8 *p;
@@ -14423,7 +14423,7 @@ void f_UpdateCircusLockerNpcActor(Actor *actor)
 }
 
 extern u8 D_800BFA45;
-s32 func_801278F8(void)
+s32 f_CheckBasketWomanQuestScriptStep(void)
 {
     if (D_800BFA45 & 2) {
         return 3;
@@ -14434,7 +14434,7 @@ s32 func_801278F8(void)
 extern u8 D_800BF9D8;
 extern u8 D_8013501C[];
 extern u8 D_8013503C[];
-void func_8012791C(Actor *actor) {
+void f_UpdatePigSuitKidStage0(Actor *actor) {
     s32 s = actor->subState;
     switch (s) {
     case 0:
@@ -14506,7 +14506,7 @@ void func_8012791C(Actor *actor) {
 }
 
 extern u8 D_8013504C[];
-void func_80127B20(Actor *actor) {
+void f_UpdatePigSuitKidStage1(Actor *actor) {
     u8 *g;
     switch (actor->subState) {
     case 0:
@@ -14554,7 +14554,7 @@ void func_80127B20(Actor *actor) {
 }
 
 extern u8 D_8013500C[];
-void func_80127CC0(Actor *actor) {
+void f_UpdatePigSuitKidInRoom6(Actor *actor) {
     u8 *g;
     if (D_800BF9D7 >= 2) {
         actor->behaviour = 3;
@@ -14614,7 +14614,7 @@ void func_80127CC0(Actor *actor) {
 
 extern u8 D_801350EC[];
 extern u8 D_80134FF4[];
-void func_80127EB8(Actor *actor) {
+void f_UpdatePigSuitKidWandering(Actor *actor) {
     s32 one = 1;
     s32 t;
     u8 *g;
@@ -14713,7 +14713,7 @@ void func_80127EB8(Actor *actor) {
     }
 }
 
-void func_801281C4(Actor *actor) {
+void f_UpdatePigSuitKidStage4(Actor *actor) {
     switch (actor->subState) {
     case 0:
         f_SetActorPartModel(AS_S32(actor->parts[1]), 0x22, 0xF);
@@ -14772,7 +14772,7 @@ void func_801281C4(Actor *actor) {
 }
 
 extern u8 D_801319D8[];
-void func_801283C0(Actor *actor)
+void f_UpdatePigSuitKidActor(Actor *actor)
 {
     u8 *g;
     u8 *st;
@@ -14806,19 +14806,19 @@ void func_801283C0(Actor *actor)
     case 1:
         switch (actor->behaviour) {
         case 0:
-            func_8012791C(actor);
+            f_UpdatePigSuitKidStage0(actor);
             break;
         case 1:
-            func_80127B20(actor);
+            f_UpdatePigSuitKidStage1(actor);
             break;
         case 2:
-            func_80127CC0(actor);
+            f_UpdatePigSuitKidInRoom6(actor);
             break;
         case 3:
-            func_80127EB8(actor);
+            f_UpdatePigSuitKidWandering(actor);
             break;
         case 4:
-            func_801281C4(actor);
+            f_UpdatePigSuitKidStage4(actor);
             break;
         }
         if (actor->active != 0) {
@@ -14837,7 +14837,7 @@ void func_801283C0(Actor *actor)
 extern u8 D_80135118[];
 extern u8 D_80135198[];
 extern u8 D_80135328[];
-void func_80128594(Actor *actor) {
+void f_UpdatePigElderBeforeQuest(Actor *actor) {
     s32 s;
     if (g_EventLetsHelpTheClown == 0xFF) {
         actor->step = 0;
@@ -14905,7 +14905,7 @@ void func_80128594(Actor *actor) {
 }
 
 extern u8 D_8013535C[];
-void func_80128798(Actor *actor) {
+void f_UpdatePigElderAtWell(Actor *actor) {
     u8 *g;
     switch (actor->subState) {
     case 0:
@@ -14968,7 +14968,7 @@ void func_80128798(Actor *actor) {
 
 extern u8 D_80135168[];
 extern u8 D_801353F4[];
-void func_80128980(Actor *actor) {
+void f_UpdatePigElderInRoomA(Actor *actor) {
     u8 *e;
     s32 v;
     switch (actor->subState) {
@@ -15037,7 +15037,7 @@ void func_80128980(Actor *actor) {
 }
 
 extern u8 D_80131AC8[];
-void func_80128BAC(Actor *actor)
+void f_UpdatePigElderActor(Actor *actor)
 {
     u8 *g;
     u8 *st;
@@ -15074,13 +15074,13 @@ void func_80128BAC(Actor *actor)
     case 1:
         switch (actor->behaviour) {
         case 0:
-            func_80128594(actor);
+            f_UpdatePigElderBeforeQuest(actor);
             break;
         case 1:
-            func_80128798(actor);
+            f_UpdatePigElderAtWell(actor);
             break;
         case 2:
-            func_80128980(actor);
+            f_UpdatePigElderInRoomA(actor);
             break;
         }
         if (actor->active != 0) {
@@ -15096,7 +15096,7 @@ void func_80128BAC(Actor *actor)
     }
 }
 
-s32 func_80128DA0(Actor *actor)
+s32 f_SetPigElderAnimationSet(Actor *actor)
 {
     if (actor->scriptCommand & 0x8000) {
         AS_S32(actor->resource) = g_FileTableEntry4;
@@ -15295,12 +15295,12 @@ void f_UpdatePigTribeResidentBeforeWellLid(Actor *actor) {
     }
 }
 
-s32 func_80129360(Actor *actor)
+s32 f_GiveItem34ToResidentScriptStep(Actor *actor)
 {
     switch (actor->interaction) {
     case 0:
         f_StartTombaScriptedAnimation(g_Tomba, 0xCF, 2);
-        actor->unk14 = func_80117344(actor, 1);
+        actor->unk14 = f_SpawnHandedOverProp(actor, 1);
         actor->interaction++;
         break;
     case 1:
@@ -15567,13 +15567,13 @@ void f_UpdateCircusPigTribeResidentActor(Actor *actor)
     }
 }
 
-s32 func_80129B38(void) {
+s32 f_SpawnHayBundleScriptStep(void) {
     f_ClearBackItem();
-    func_801178E4(*((s32 *)g_CurrentScriptActor_s8Array));
+    f_SpawnHayBundleActor(*((s32 *)g_CurrentScriptActor_s8Array));
     return 1;
 }
 
-s32 func_80129B68(Actor *actor) {
+s32 f_ResidentThrowsItemScriptStep(Actor *actor) {
     switch (actor->interaction) {
     case 0:
         f_SetActorAnimation(actor, 0x2E, 4);
@@ -15589,13 +15589,13 @@ s32 func_80129B68(Actor *actor) {
     return 0;
 }
 
-s32 func_80129BF4(void *arg0) {
+s32 f_StoreResidentScriptStep(void *arg0) {
     S16_AT(arg0, 0x40) = 1;
     D_800BF860 = arg0;
     return 1;
 }
 
-s32 func_80129C0C(void *arg0) {
+s32 f_RemoveResidentItemScriptStep(void *arg0) {
     S8_AT(VOIDP_AT(arg0, 0x14), 4) = 3;
     return 1;
 }
@@ -15604,7 +15604,7 @@ extern u8 D_80131B48[];
 extern u8 D_801359FC[];
 extern u8 D_80135A24[];
 extern s16 g_Tomba_yaw;
-void func_80129C20(Actor *actor)
+void f_UpdateYanActor(Actor *actor)
 {
     u8 *g;
     u8 *e = g_CameraState_u8Array;
@@ -15678,7 +15678,7 @@ void func_80129C20(Actor *actor)
     }
 }
 
-s32 func_80129E88(Actor *actor) {
+s32 f_SettleYanPoseScriptStep(Actor *actor) {
     s32 var_s0;
 
     var_s0 = 0;
@@ -15690,12 +15690,12 @@ s32 func_80129E88(Actor *actor) {
     return 1;
 }
 
-s32 func_80129ED8(void *arg0) {
+s32 f_SetNpcDialogue1ScriptStep(void *arg0) {
     S8_AT(arg0, 0x5E) = 1;
     return 1;
 }
 
-s32 func_80129EE8(void)
+s32 f_MakeYanItemTransparentScriptStep(void)
 {
     u8 *a = g_SpawnedPickup;
     u8 *b = *(u8 **)(a + 0xC0);
@@ -15706,12 +15706,12 @@ s32 func_80129EE8(void)
     return 1;
 }
 
-s32 func_80129F1C(void *arg0) {
+s32 f_AdvanceScriptStageScriptStep_80129F1C(void *arg0) {
     U8_AT(arg0, 6) = (u8) (U8_AT(arg0, 6) + 1);
     return 1;
 }
 
-s32 func_80129F34(u8 *a) {
+s32 f_YanFallsToFloorScriptStep(u8 *a) {
     switch (a[0x78]) {
     case 0:
         S16_AT(a, 0x4A) = 0;
@@ -15749,7 +15749,7 @@ void f_UpdateCircusIceCandyAndTinyPigActor(Actor *actor)
 
     switch (actor->state) {
     case 0:
-        func_80120004(actor);
+        f_InitializeCircusNpcBounds(actor);
         if (!(g_PurifiedAreas & 0x80)) {
             r = f_InitializeMultiPartActorModel(actor, 0xF, g_FileTableEntry22, D_80131618);
         } else {
@@ -15868,7 +15868,7 @@ void f_UpdatePigBallItemInteraction(u8 *a) {
         break;
     case 1:
         if (a[7] == 0 && --S16_AT(a, 0x42) <= 0) {
-            if ((s16)func_80127358(a, a[0x40]) != 0) {
+            if ((s16)f_SpawnThrownItemBetweenHands(a, a[0x40]) != 0) {
                 if (--S16_AT(a, 0x40) == 0) {
                     a[0xBF] = 2;
                     a[7]++;
@@ -15950,7 +15950,7 @@ void f_UpdateIceCandyAndTinyPigRewardSequence(u8 *a) {
             a[6]++;
         case 4:
             if (--S16_AT(a, 0x42) <= 0) {
-                if ((s16)func_80127358(a, a[0x40]) != 0) {
+                if ((s16)f_SpawnThrownItemBetweenHands(a, a[0x40]) != 0) {
                     if (--S16_AT(a, 0x40) == 0) {
                         a[0xBF] = 2;
                         a[6]++;
@@ -16045,7 +16045,7 @@ void f_FinishIceCandyOrTinyPigResponse(Actor *actor) {
     }
 }
 
-s32 func_8012A90C(void *arg0) {
+s32 f_TakePigBallFlagScriptStep(void *arg0) {
     if (S16_AT(arg0, 0x62) != 0) {
         S16_AT(arg0, 0x62) = 0;
         return 3;
@@ -16081,7 +16081,7 @@ s32 f_DeliverIceCandyInventory(u8 *a)
     return 2;
 }
 
-s32 func_8012A9DC(void)
+s32 f_TakeTenPigBallsScriptStep(void)
 {
     if (D_800BFB2A < 10) {
         return 3;
@@ -16106,7 +16106,7 @@ s32 f_RecordTinyPigDelivery(u8 *p)
     return 2;
 }
 
-void func_8012C60C();
+void f_UpdateClownBallActor();
 /* Accepts LastUsedItem IDs 0x40 through 0x44 as Pig Ball items and stores the accepted item ID for later
  * restoration. */
 s32 f_AcceptPigBallUsedItem(Actor *actor)
@@ -16142,12 +16142,12 @@ s32 f_ReturnStoredPigBallItem(void *arg0) {
     return var_v0;
 }
 
-s32 func_8012AB2C(void *arg0) {
+s32 f_AdvanceScriptStageScriptStep_8012AB2C(void *arg0) {
     U8_AT(arg0, 6) = (u8) (U8_AT(arg0, 6) + 1);
     return 1;
 }
 
-s32 func_8012AB44(void *arg0) {
+s32 f_IsPigBallStateScriptStep(void *arg0) {
     return U8_AT(arg0, 0xBF) == S16_AT(arg0, 0x72);
 }
 
@@ -16163,7 +16163,7 @@ s32 f_CompleteTinyPigDeliverySequence(void)
     return 2;
 }
 
-void func_8012AB88(Actor *actor, void *b) {
+void f_UpdateTossedPickupLanding(Actor *actor, void *b) {
     switch (actor->subState) {
     case 0:
         actor->velY = -0x2800;
@@ -16796,7 +16796,7 @@ u8 *f_SpawnCircusClosetKeyActor(Actor *a0, u8 a1)
 
 typedef struct { s16 x, y, z; } Vec_c16c;
 extern Vec_c16c D_801361F8[];
-void func_8012C16C(u8 *a)
+void f_UpdateClownBallOnGround(u8 *a)
 {
     s32 v;
 
@@ -16843,7 +16843,7 @@ void func_8012C16C(u8 *a)
     }
 }
 
-void func_8012C340(Actor *actor) {
+void f_UpdateClownBallThrown(Actor *actor) {
     u8 *b = actor->linked;
     s16 dx;
     s16 dz;
@@ -16894,7 +16894,7 @@ void func_8012C340(Actor *actor) {
     }
 }
 
-void func_8012C60C(Actor *actor)
+void f_UpdateClownBallActor(Actor *actor)
 {
     switch (actor->state) {
     case 0:
@@ -16927,10 +16927,10 @@ void func_8012C60C(Actor *actor)
         }
         switch (actor->behaviour) {
         case 0:
-            func_8012C16C(actor);
+            f_UpdateClownBallOnGround(actor);
             break;
         case 1:
-            func_8012C340(actor);
+            f_UpdateClownBallThrown(actor);
             break;
         }
         if (f_TestAndQueueActorForRender(actor)) {
@@ -16946,7 +16946,7 @@ void func_8012C60C(Actor *actor)
     }
 }
 
-u8 *func_8012C770(Actor *a0, u8 a1)
+u8 *f_SpawnClownBall(Actor *a0, u8 a1)
 {
     Actor *r = f_AllocateActor(a0, 1, 5, 5);
 
@@ -16955,7 +16955,7 @@ u8 *func_8012C770(Actor *a0, u8 a1)
     }
     r->subtype = 1;
     r->behaviour = a1;
-    r->callback = func_8012C60C;
+    r->callback = f_UpdateClownBallActor;
     AS_VOIDP(r->linked) = a0;
     r->poolFlags |= 0x80;
     return r;
@@ -16990,7 +16990,7 @@ typedef struct {
     u16 x3, y3;
     u32 uv3;
 } T2PolyGT4;
-u32 *func_8012C7E0(u32 *f, u32 *ot, s32 n)
+u32 *f_DrawOverlayGt3Batch_8012C7E0(u32 *f, u32 *ot, s32 n)
 {
     s32 sz[6];
     s32 *otz = (s32 *)0x1F800004;
@@ -17085,7 +17085,7 @@ u32 *func_8012C7E0(u32 *f, u32 *ot, s32 n)
     return f;
 }
 
-u32 *func_8012CAA8(u32 *f, u32 *ot, s32 n)
+u32 *f_DrawOverlayGt4Batch_8012CAA8(u32 *f, u32 *ot, s32 n)
 {
     s32 sz[8];
     s32 *otz = (s32 *)0x1F800004;
@@ -17567,15 +17567,15 @@ void f_DrawAreaEnvironment(u8 *a)
         for (; i < end; i++) {
             m_f = tbl + *i;
             w_f = *m_f;
-            m_f = func_8012C7E0(m_f + 1, ot_f, w_f & 0xFF);
+            m_f = f_DrawOverlayGt3Batch_8012C7E0(m_f + 1, ot_f, w_f & 0xFF);
             w_f >>= 16;
-            func_8012CAA8(m_f, ot_f, w_f & 0xFF);
+            f_DrawOverlayGt4Batch_8012CAA8(m_f, ot_f, w_f & 0xFF);
         }
     }
 }
 
 extern s32 D_1F800080;
-u32 *func_8012DBB4(u32 *f, u32 *ot, s32 n)
+u32 *f_DrawOverlayGt3Batch_8012DBB4(u32 *f, u32 *ot, s32 n)
 {
     s32 sz[3];
     T2PolyGT3 *p = g_UiPrimitiveCursor;
@@ -17665,7 +17665,7 @@ u32 *func_8012DBB4(u32 *f, u32 *ot, s32 n)
 }
 
 extern s32 D_80143D2C;
-u32 *func_8012DE60(u32 *f, u32 *ot, s32 n)
+u32 *f_DrawOverlayGt4Batch_8012DE60(u32 *f, u32 *ot, s32 n)
 {
     s32 sz[4];
     T2PolyGT4 *p = g_UiPrimitiveCursor;
@@ -18288,7 +18288,7 @@ s32 f_FindMeshGroundHeight(s32 *pos, s16 *off, s16 flag)
     return 0;
 }
 
-s32 func_8012F480(s32 *pos, s16 *off)
+s32 f_ProbeSceneTriangleGrid(s32 *pos, s16 *off)
 {
     s32 *v = D_1F8001C8;
     ColTable *t;
@@ -18516,7 +18516,7 @@ void f_DrawWrappedTilemapLayer(u8 *a)
     { u32 *q = (u32 *)p + 3; g_UiPrimitiveCursor_T2Sprt16bPtr = (T2Sprt16b *)q; }
 }
 
-s32 func_8012FC50(Actor *actor) {
+s32 f_WalkNpcToPointScriptStep(Actor *actor) {
     u8 *w = PTR_AT(actor, 0x6C);
     s16 m = U16_AT(w, 0xA);
     s16 sp;
@@ -18586,7 +18586,7 @@ s32 func_8012FC50(Actor *actor) {
     return 0;
 }
 
-s32 func_8012FFD4(Actor *actor) {
+s32 f_WalkNpcToPointWithRumbleScriptStep(Actor *actor) {
     u8 *w = PTR_AT(actor, 0x6C);
     s16 m = U16_AT(w, 0xA);
     s16 sp;

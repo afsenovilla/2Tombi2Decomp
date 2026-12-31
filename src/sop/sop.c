@@ -13,7 +13,7 @@ extern u8 g_DiscReadPending_s8Array;
 extern u16 g_StoredAppearanceAndPhysics;
 extern s32 g_FileTable_s32Array[];
 
-void func_80109164(void) {
+void f_LoadStoryIntroDataWorker(void) {
     s32 i;
     u32 *p;
     s32 n;
@@ -40,7 +40,7 @@ extern M2C_UNK D_800ED018;
 extern M2C_UNK D_800F2418;
 extern u8 D_80100400[];
 extern u8 D_1F800234;
-/* func_801097E4, inlined */
+/* f_UpdateStoryIntroCamera, inlined */
 static inline void inl_801097E4(void)
 {
     u8 *c = g_CameraState_u8Array;
@@ -62,7 +62,7 @@ static inline void inl_801097E4(void)
         break;
     }
 }
-/* func_80109934, inlined */
+/* f_UpdateStoryIntroCredits, inlined */
 static inline void inl_80109934(void)
 {
     u8 *p = g_CurrentCooperativeWorker;
@@ -74,7 +74,7 @@ static inline void inl_80109934(void)
         (*(s16 *)(g_CurrentCooperativeWorker + 0x52))++;
         break;
     case 1:
-        if (func_8010C79C() != 0) {
+        if (f_DrawStoryIntroScrollingCredits() != 0) {
             (*(s16 *)(g_CurrentCooperativeWorker + 0x52))++;
         }
         break;
@@ -82,24 +82,24 @@ static inline void inl_80109934(void)
         break;
     }
 }
-void func_801092B4(void)
+void f_UpdateStoryIntroFrame(void)
 {
     u8 *p = g_CurrentCooperativeWorker;
 
     if (*(s16 *)(p + 0x60) == 0) {
-        func_8002655C(D_80100400);
-        func_8010A0E0(&D_800F2418);
-        func_8007B008();
+        f_UpdateScreenFadeWorker(D_80100400);
+        f_CollectVisibleStoryIntroRoomCells(&D_800F2418);
+        f_UpdatePresentationActors();
         D_1F800234 = 1;
         inl_801097E4();
         f_UpdateAudioSystem();
         if (g_GameState.pad1[0x143] != 5) {
-            func_8010BFFC(&D_800ED018);
+            f_UpdateStoryIntroTiledBackground(&D_800ED018);
         }
         f_DrawModelPrimitives(&D_800F2418);
         f_DrawPresentationActorList();
         if (g_GameState.pad1[0x143] != 5) {
-            func_8010C26C(&D_800ED018);
+            f_DrawStoryIntroTiledBackground(&D_800ED018);
         }
         D_1F800234 = 0;
     } else {
@@ -121,8 +121,8 @@ extern u8 g_ScriptedInteractionMode;
 extern u8 g_WarpRequested;
 extern u16 g_ButtonsPressedThisFrame;
 extern u8 g_KujaraSummitProgress;
-void func_80109164();
-/* func_80109860, inlined */
+void f_LoadStoryIntroDataWorker();
+/* f_SpawnStoryIntroActors, inlined */
 static inline void inl_80109860(void)
 {
     s32 i;
@@ -139,7 +139,7 @@ static inline void inl_80109860(void)
         d++;
     }
 }
-void func_80109450(void)
+void f_UpdateStoryIntro(void)
 {
     u8 *p, *q, *r, *t, *w, *x;
     u8 c;
@@ -148,11 +148,11 @@ void func_80109450(void)
     switch (*(u16 *)(g_CurrentCooperativeWorker + 0x50)) {
     case 0:
         f_DrawFullscreenOverlay(0xFFFFFF, 0, 0);
-        f_StartCooperativeWorker(func_80109164, 0, 0, 3);
+        f_StartCooperativeWorker(f_LoadStoryIntroDataWorker, 0, 0, 3);
         f_ResetResidentRuntimeSystems();
         f_ResetAreaTransientState();
         f_InitializeAreaCameraState();
-        func_8010A8D4(D_800F2418_u8Array);
+        f_InitializeStoryIntroRoom(D_800F2418_u8Array);
         inl_80109860();
         f_SetCameraTransform(g_CameraState_u8Array, D_8010C95C);
         f_SnapCameraPositionAndRebuildView(g_CameraState_u8Array, g_CameraState_u8Array + 0x38);
@@ -177,7 +177,7 @@ void func_80109450(void)
         }
         goto common;
     case 2:
-        func_801092B4();
+        f_UpdateStoryIntroFrame();
         if (g_WarpRequested != 0 || (g_ButtonsPressedThisFrame & 8)) {
             t = g_CurrentCooperativeWorker;
             (*(u16 *)(t + 0x50))++;
@@ -192,7 +192,7 @@ void func_80109450(void)
             (*(u16 *)(w + 0x50))++;
         }
     common:
-        func_801092B4();
+        f_UpdateStoryIntroFrame();
         break;
     case 4:
         f_StopVoicePlayback();
@@ -211,13 +211,13 @@ void func_80109450(void)
 extern s8 g_CurrentCooperativeWorker_s8Array[];
 extern M2C_UNK D_800BE0F0;
 extern M2C_UNK D_800EF478;
-void func_80109750(void) {
+void f_LoadStoryIntroData(void) {
     f_ReadDiscBytesFromSector(&D_800EF478, S32_AT(&D_800BE0F0, 0) + U8_AT(*((void **)g_CurrentCooperativeWorker_s8Array), 0x6E), 0x800);
     f_ReadDiscBytesFromSector((M2C_UNK *)0x8018A000, S32_AT(&D_800BE0F0, 8) + ((u32) U32_AT(&D_800EF478, 0) >> 0xB), S32_AT(&D_800EF478, 4) - U32_AT(&D_800EF478, 0));
     f_UploadAreaImageArchiveToVram(0x8018A000, 0x1F8000);
 }
 
-void func_801097E4(void)
+void f_UpdateStoryIntroCamera(void)
 {
     u8 *c = g_CameraState_u8Array;
 
@@ -239,7 +239,7 @@ void func_801097E4(void)
     }
 }
 
-void func_80109860(void)
+void f_SpawnStoryIntroActors(void)
 {
     s32 i;
     u8 *r;
@@ -256,15 +256,15 @@ void func_80109860(void)
     }
 }
 
-void func_801098E8(void) {
+void f_DrawStoryIntroRoom(void) {
     f_DrawModelPrimitives(&D_800F2418);
     f_DrawPresentationActorList();
     if (g_KujaraSummitProgress != 5) {
-        func_8010C26C(&D_800ED018);
+        f_DrawStoryIntroTiledBackground(&D_800ED018);
     }
 }
 
-void func_80109934(void)
+void f_UpdateStoryIntroCredits(void)
 {
     u8 *p = g_CurrentCooperativeWorker;
 
@@ -275,7 +275,7 @@ void func_80109934(void)
         (*(s16 *)(g_CurrentCooperativeWorker + 0x52))++;
         break;
     case 1:
-        if (func_8010C79C() != 0) {
+        if (f_DrawStoryIntroScrollingCredits() != 0) {
             (*(s16 *)(g_CurrentCooperativeWorker + 0x52))++;
         }
         break;
@@ -298,7 +298,7 @@ typedef struct {
     u16 pad;
 } T2PolyGT3;
 extern void *g_UiPrimitiveCursor;
-u32 *func_801099B4(u32 *f, u32 *ot, s32 n)
+u32 *f_DrawOverlayGt3Batch(u32 *f, u32 *ot, s32 n)
 {
     s32 sz[6];
     s32 *otz = (s32 *)0x1F800004;
@@ -411,7 +411,7 @@ typedef struct {
 } T2PolyGT4;
 /* Draws n GT4 model faces through the GTE into ot and returns the data after them. The same as MAIN's
  * f_DrawModelGt4Batch, except that the fourth corner is projected only for faces seen from the front. */
-u32 *func_80109C80(u32 *f, u32 *ot, s32 n)
+u32 *f_DrawOverlayGt4Batch(u32 *f, u32 *ot, s32 n)
 {
     s32 sz[8];
     s32 *otz = (s32 *)0x1F800004;
@@ -557,9 +557,9 @@ void f_DrawModelPrimitives(PartList *a)
     for (; p < end; p++) {
         e = &tbl[*p];
         v = *e;
-        r = func_801099B4(e + 1, ot, v & 0xFF);
+        r = f_DrawOverlayGt3Batch(e + 1, ot, v & 0xFF);
         v >>= 16;
-        func_80109C80(r, ot, v & 0xFF);
+        f_DrawOverlayGt4Batch(r, ot, v & 0xFF);
     }
 }
 
@@ -578,7 +578,7 @@ typedef struct {
 extern T2CamD0 g_Camera_T2CamD0;
 extern s32 D_800A3F90;
 extern s32 D_800A3F94;
-void func_8010A0E0(u8 *a)
+void f_CollectVisibleStoryIntroRoomCells(u8 *a)
 {
     T2Pt32 v0, v1, v2;
     T2CamD0 *c = &g_Camera_T2CamD0;
@@ -686,7 +686,7 @@ void f_CollectMeshCellsInTriangle(u8 *a, s32 *p0, s32 *p1, s32 *p2) {
 }
 
 extern u16 *g_FileTableEntry8;
-void func_8010A8D4(u8 *a)
+void f_InitializeStoryIntroRoom(u8 *a)
 {
     u16 *p = g_FileTableEntry8;
     u16 t;
@@ -701,7 +701,7 @@ void func_8010A8D4(u8 *a)
 extern u8 D_8010C980[];
 extern u8 g_SceneState[];
 extern u8 g_InteriorTransitionGate;
-s32 func_8010A900(u8 *a)
+s32 f_RunStoryIntroTombaLeaveStep(u8 *a)
 {
     switch (a[0x78]) {
     case 0:
@@ -765,7 +765,7 @@ s32 func_8010A900(u8 *a)
     return 0;
 }
 
-void func_8010AB38(Actor *actor)
+void f_UpdateStoryIntroActorShadow(Actor *actor)
 {
     u8 *t = actor->linked;
 
@@ -824,8 +824,8 @@ extern u8 D_80017FE8[];
 extern u8 g_Tomba[];
 extern u8 D_800A3FA8[];
 extern u8 D_8010CA28[];
-u8 *func_8010AE30(Actor *a);
-void func_8010ACFC(Tomba *tomba)
+u8 *f_SpawnStoryIntroActorShadow(Actor *a);
+void f_UpdateStoryIntroTombaActor(Tomba *tomba)
 {
     u8 *t;
 
@@ -843,7 +843,7 @@ void func_8010ACFC(Tomba *tomba)
         f_SetTombaAnimationIfChanged(tomba, 8, 0);
         tomba->scriptStatus = 2;
         tomba->heightOffset = 0x8C;
-        func_8010AE30(tomba);
+        f_SpawnStoryIntroActorShadow(tomba);
         break;
     case 1:
         if (f_TestAndQueueActorForRender(tomba) != 0) {
@@ -860,16 +860,16 @@ void func_8010ACFC(Tomba *tomba)
     }
 }
 
-void func_8010AB38();
+void f_UpdateStoryIntroActorShadow();
 extern u8 D_8002AB5C[];
-u8 *func_8010AE30(Actor *actor)
+u8 *f_SpawnStoryIntroActorShadow(Actor *actor)
 {
     u8 *r = f_AllocateActorRecordByType(0, 6, 1);
 
     if (r == NULL) {
         return NULL;
     }
-    *(void **)(r + 0x1C) = func_8010AB38;
+    *(void **)(r + 0x1C) = f_UpdateStoryIntroActorShadow;
     r[0xB] = 0x20;
     *(void **)(r + 0x10) = actor;
     *(void **)(r + 0x18) = D_8002AB5C;
@@ -878,7 +878,7 @@ u8 *func_8010AE30(Actor *actor)
 }
 
 extern u8 D_8010C968[];
-s32 func_8010AE9C(Actor *actor)
+s32 f_RunStoryIntroStep2(Actor *actor)
 {
     switch (actor->interaction) {
     case 0:
@@ -890,7 +890,7 @@ s32 func_8010AE9C(Actor *actor)
         actor->x = 0x104B;
         actor->z = 0x4AB5;
         actor->rotY = 0x400;
-        func_8010BDB8(actor);
+        f_SpawnStoryIntroHandItemActor(actor);
         actor->interaction++;
         goto end;
     case 2:
@@ -902,7 +902,7 @@ s32 func_8010AE9C(Actor *actor)
     }
 }
 
-s32 func_8010AF60(u8 *a)
+s32 f_RunStoryIntroStep3(u8 *a)
 {
     switch (a[0x78]) {
     case 0:
@@ -936,7 +936,7 @@ s32 func_8010AF60(u8 *a)
 }
 
 extern u8 D_8010C974[];
-s32 func_8010B078(u8 *a)
+s32 f_RunStoryIntroStep5(u8 *a)
 {
     switch (a[0x78]) {
     case 0:
@@ -957,7 +957,7 @@ s32 func_8010B078(u8 *a)
 }
 
 extern u8 D_8001B860[];
-s32 func_8010B11C(Actor *actor) {
+s32 f_GrowAndFloatStoryIntroActor(Actor *actor) {
     s32 r;
     switch (actor->step) {
     case 0:
@@ -999,7 +999,7 @@ s32 func_8010B11C(Actor *actor) {
 
 extern u8 D_800A4BC8[];
 extern u8 D_8010CAB8[];
-void func_8010B2D4(Actor *actor)
+void f_UpdateStoryIntroFloatingActor(Actor *actor)
 {
     u8 *t;
 
@@ -1021,7 +1021,7 @@ void func_8010B2D4(Actor *actor)
         f_TestAndQueueActorForRender(actor);
         switch (actor->subState) {
         case 0:
-            if (func_8010B11C(actor) != 0) {
+            if (f_GrowAndFloatStoryIntroActor(actor) != 0) {
                 actor->subState++;
                 f_InitializeActorScript(actor, D_8001B860, D_8010CAB8);
                 actor->scriptStatus = 1;
@@ -1047,20 +1047,20 @@ void func_8010B2D4(Actor *actor)
     }
 }
 
-void func_8010B2D4();
-void func_8010BC8C();
-u8 *func_8010B44C(Actor *actor)
+void f_UpdateStoryIntroFloatingActor();
+void f_UpdateStoryIntroHandItemActor();
+u8 *f_SpawnStoryIntroFloatingActor(Actor *actor)
 {
     Actor *r = f_AllocateActor(actor, 3, 3, 0x1A);
 
     if (r != NULL) {
-        r->callback = func_8010B2D4;
+        r->callback = f_UpdateStoryIntroFloatingActor;
         AS_VOIDP(r->linked) = actor;
     }
     return r;
 }
 
-s32 func_8010B498(Actor *actor)
+s32 f_PlaceStoryIntroActor(Actor *actor)
 {
     actor->x = 0x3E80;
     actor->y = -0xF30;
@@ -1072,11 +1072,11 @@ s32 func_8010B498(Actor *actor)
 
 extern void *g_FileTableEntry10_voidPtr;
 extern u8 D_8010D490_u8Array[];
-void func_8010B4E0(Actor *actor)
+void f_UpdateStoryIntroFloatingActorPhases(Actor *actor)
 {
     switch (actor->subState) {
     case 0:
-        if (((s32 (*)())func_8010B11C)() != 0) {
+        if (((s32 (*)())f_GrowAndFloatStoryIntroActor)() != 0) {
             actor->subState++;
             f_InitializeActorScript(actor, D_8001B860, D_8010CAB8);
             actor->scriptStatus = 1;
@@ -1098,7 +1098,7 @@ extern s32 g_FileTableEntry20;
 extern u8 D_8010CB80[];
 extern u8 D_8010CBD0[];
 extern u8 D_8010D39C[];
-void func_8010B588(Actor *actor)
+void f_UpdateStoryIntroSecondPhases(Actor *actor)
 {
     switch (actor->step) {
     case 0:
@@ -1157,7 +1157,7 @@ void func_8010B588(Actor *actor)
 }
 
 extern u8 D_8010CB08[];
-void func_8010B798(Actor *actor)
+void f_UpdateStoryIntroSecondActor(Actor *actor)
 {
     u8 *t;
 
@@ -1173,11 +1173,11 @@ void func_8010B798(Actor *actor)
         actor->subtype = 1;
         actor->state++;
         actor->y -= 0x60;
-        func_8010AE30(actor);
+        f_SpawnStoryIntroActorShadow(actor);
         break;
     case 1:
         f_TestAndQueueActorForRender(actor);
-        func_8010B588(actor);
+        f_UpdateStoryIntroSecondPhases(actor);
         f_AdvanceActorAnimationAndStoreCompletion(actor);
         f_UpdateActorScaledOffsetModelTransforms(actor);
         break;
@@ -1189,7 +1189,7 @@ void func_8010B798(Actor *actor)
     }
 }
 
-s32 func_8010B8AC(u8 *a)
+s32 f_ThrowStoryIntroActor(u8 *a)
 {
     switch (a[0x78]) {
     case 0:
@@ -1214,7 +1214,7 @@ s32 func_8010B8AC(u8 *a)
 
 typedef struct { s16 pad; s16 x; s16 pad2; s16 y; s16 pad3; s16 z; } PosV;
 extern u8 D_8010C9B0[];
-void func_8010B990(Actor *actor)
+void f_UpdateStoryIntroThirdActor(Actor *actor)
 {
     u8 *t;
     PosV v;
@@ -1258,7 +1258,7 @@ void func_8010B990(Actor *actor)
     }
 }
 
-void func_8010BAF8(u8 *a)
+void f_UpdateStoryIntroHeldActor(u8 *a)
 {
     u8 *q;
     s32 s;
@@ -1270,7 +1270,7 @@ void func_8010BAF8(u8 *a)
     switch (s) {
     case 0:
         a[5] = 1;
-        q = func_8010B44C(*(u8 **)(a + 0x10));
+        q = f_SpawnStoryIntroFloatingActor(*(u8 **)(a + 0x10));
         S16_AT(q, 0x2E) = S16_AT(a, 0x2E);
         S16_AT(q, 0x32) = S16_AT(a, 0x32);
         S16_AT(q, 0x36) = S16_AT(a, 0x36);
@@ -1305,7 +1305,7 @@ void func_8010BAF8(u8 *a)
 
 extern s32 g_FileTableEntry10;
 extern M2C_UNK D_8010D490;
-void func_8010BC8C(Actor *actor) {
+void f_UpdateStoryIntroHandItemActor(Actor *actor) {
     u8 temp_v1;
     void *temp_s0;
 
@@ -1332,7 +1332,7 @@ void func_8010BC8C(Actor *actor) {
         return;
     case 1:
         if (actor->subtype == 0) {
-            func_8010BAF8(actor);
+            f_UpdateStoryIntroHeldActor(actor);
             return;
         }
         break;
@@ -1342,18 +1342,18 @@ void func_8010BC8C(Actor *actor) {
     }
 }
 
-u8 *func_8010BDB8(Actor *actor)
+u8 *f_SpawnStoryIntroHandItemActor(Actor *actor)
 {
     Actor *r = f_AllocateActor(actor, 0, 3, 0x1E);
 
     if (r != NULL) {
-        r->callback = func_8010BC8C;
+        r->callback = f_UpdateStoryIntroHandItemActor;
         AS_VOIDP(r->linked) = actor;
     }
     return r;
 }
 
-void func_8010BE04(Actor *actor)
+void f_InitializeStoryIntroHandItem(Actor *actor)
 {
     u8 *o = actor->linked;
 
@@ -1370,7 +1370,7 @@ void func_8010BE04(Actor *actor)
     actor->z = *(s16 *)(*(u8 **)(o + 0xDC) + 0x34) - 0x50;
 }
 
-void func_8010BEAC(Actor *actor)
+void f_UpdateStoryIntroSpinningEffect(Actor *actor)
 {
     s16 *q = (s16 *)((u8 *)&actor->unk50);
 
@@ -1401,7 +1401,7 @@ typedef struct {
 extern Bytes4 D_80108FF0;
 extern s32 D_1F800090;
 extern u8 D_8010CC08[];
-void func_8010BF54(u8 *a)
+void f_DrawStoryIntroSpinningEffect(u8 *a)
 {
     Bytes4 v = D_80108FF0;
     s16 *q = (s16 *)(a + 0x50);
@@ -1419,7 +1419,7 @@ extern u8 *g_FileTableEntry11;
 extern s16 D_1F8000F0;
 extern s16 g_CameraYaw;
 extern u8 D_8010D390[];
-void func_8010BFFC(u8 *a)
+void f_UpdateStoryIntroTiledBackground(u8 *a)
 {
     s32 pad;
     u8 *p = g_FileTableEntry11;
@@ -1509,7 +1509,7 @@ typedef struct {
     u16 clut;
 } T2Sprt16;
 extern T2Sprt16 *g_UiPrimitiveCursor_T2Sprt16Ptr;
-void func_8010C26C(u8 *a)
+void f_DrawStoryIntroTiledBackground(u8 *a)
 {
     s32 w2 = a[0x10] * 2;
     s32 size = w2 * a[0x11];
@@ -1604,7 +1604,7 @@ void func_8010C26C(u8 *a)
     }
 }
 
-void func_8010C678(void)
+void f_ResetStoryIntroPaletteAnimation(void)
 {
     s32 i = 2;
     u8 *p = D_8010D390 + i;
@@ -1622,7 +1622,7 @@ typedef struct {
     s16 y;
 } ClutCycleS;
 extern ClutCycleS D_8010D2FC[];
-void func_8010C6A0(void)
+void f_UpdateStoryIntroPaletteAnimation(void)
 {
     ClutRectS r;
     s32 i;
@@ -1650,7 +1650,7 @@ void func_8010C6A0(void)
 extern s32 D_8010D394;
 extern s32 D_8010D398;
 extern s32 D_8010D320[];
-s32 func_8010C79C(void)
+s32 f_DrawStoryIntroScrollingCredits(void)
 {
     u8 *p = g_CurrentCooperativeWorker;
     s32 i;

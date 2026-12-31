@@ -3,6 +3,21 @@
 Update this file whenever something lands or a task is decided. Newest first.
 The step-by-step plan is docs/ROADMAP.md (tick its boxes as steps land).
 
+## 2026-12-31 (10): Tomba2Edit's new names, checked one by one: 2817 functions named
+
+- Source: `scripts/ghidra/function_names.tsv` of Tomba2Edit (SiergiejW, MIT) at 3f57375. Every proposed name for a function that was
+  still `func_` was compared with its C here. Only `main()` (80050B08) keeps an address name among the game's functions (2808 before).
+- About 60 names of the list were not taken as they were, because the code does something else: 18 called "QueueRenderOnly" only call
+  another function (named `f_<Callee>Wrapper`), a06 80119974 / 801197C0 were swapped, "Zippo" of a04 8012296C is the Holy Tree, "Tiny
+  Mouse" of a08 80120BC8 is the stone that reads the first game's save, a06 80110F28 sets the area section, 10 `...StateN` or
+  `Initialize...` only create another actor (`f_Spawn...`), and some of Tomba's actions. List of differences: docs/TOMBA2EDIT.md.
+- His names corrected some comments of ours: the "rock" round Tomba in a05 is ice, a08's "pig with something in its hands" is a crab
+  with a spike, a06's ghost that throws its hands is the forest Koma Pig, a04's rolling pigs are Armadillos.
+- Not changed: the names of the Psy-Q library functions still called `func_` (they need their file and main.yaml entry renamed too),
+  the 1160 rows of the list for functions that already had a name here, and MAIN's calls to addresses that are a different function
+  in each area (they must stay `func_XXXXXXXX`). Older entries below cite the `func_` names: config/symbol_addrs_<prog>.txt has the address of each.
+- Verified: 29 / 29; port: attract 6000 frames and the 22 areas give the same frames and positions as before. Not built: EU, wasm, Android.
+
 ## 2026-12-31 (9): the Android / wasm program built again
 
 - Built from 3bf3228 after the last matching rounds and the readability passes; nothing had to be fixed in the port. The wasm2c build against the one of

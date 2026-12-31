@@ -8,7 +8,7 @@ typedef struct { u16 lo; s16 hi; } OpnFix;
 typedef struct { OpnFix at[3]; } OpnCam;
 extern OpnCam g_Camera;
 
-void func_8018A13C(u8 *a, u8 *b)
+void f_BlendOpeningCameraToTomba(u8 *a, u8 *b)
 {
     if (++S16_AT(a, 0x42) >= 0x17) {
         S16_AT(a, 0x42) = 0x16;
@@ -83,7 +83,7 @@ void f_UpdateOpeningTombaJump(u8 *a, s32 arg1)
         }
         S32_AT(a, 0x30) += S16_AT(a, 0x4A) << 8;
         if (S16_AT(a, 0x40) < 0x16) {
-            func_8018A13C(a, buf);
+            f_BlendOpeningCameraToTomba(a, buf);
         }
         /* Within 100 units of the place he counts as arrived. */
         hit = 0;
@@ -654,7 +654,7 @@ void f_UpdateOpeningCamera(u8 *a) {
 }
 
 extern u16 g_FrameCounter;
-void func_8018BD30(Tomba *tomba)
+void f_UpdateOpeningTombaAction(Tomba *tomba)
 {
     u16 t;
     switch (tomba->subState) {
@@ -689,7 +689,7 @@ void func_8018BD30(Tomba *tomba)
 extern u8 g_TombaCutsceneControl;
 extern s32 D_1F800184;
 extern u8 g_IntroCutscene;
-void func_8018BE40(Tomba *tomba)
+void f_WaitForOpeningTombaAnimation(Tomba *tomba)
 {
     Tomba *t;
 
@@ -725,7 +725,7 @@ extern u8 g_InteriorTransitionGate;
 /* The character that carries Tomba in the opening, sub-step by sub-step (a[6]). It moves on when D_800BF9ED,
  * the cue of the scene, reaches the number it waits for. While +0x5F is set Tomba is stuck to one of its model
  * parts (+0xEC). */
-void func_8018BF08(Actor *arg) {
+void f_UpdateOpeningCharacterScene(Actor *arg) {
     Tomba *tomba = g_Tomba;
     u8 *a = arg;
     s32 r;
@@ -919,7 +919,7 @@ static inline void setdelta3(Actor *actor, s32 x, s32 y, s32 z, s16 n) {
     actor->velY = (y << 8) / actor->timer;
     actor->velZ = (z << 8) / actor->timer;
 }
-void func_8018C574(u8 *a) {
+void f_UpdateOpeningItemHandover(u8 *a) {
 
     Tomba *tomba = g_Tomba;
     u8 *b = *(u8 **)(a + 0x10);
@@ -959,7 +959,7 @@ void func_8018C574(u8 *a) {
 }
 
 extern u8 D_8012DA04[];
-u8 *func_8018C7D8(Actor *actor)
+u8 *f_SpawnOpeningChildActor(Actor *actor)
 {
     Actor *r = f_AllocateActor(actor, 0, 3, 0x10);
 
@@ -972,7 +972,7 @@ u8 *func_8018C7D8(Actor *actor)
 }
 
 extern s32 D_8014A270;
-void func_8018C820(u8 *a)
+void f_UpdateOpeningModelPartHinge(u8 *a)
 {
     switch (a[6]) {
     case 0:
@@ -1039,8 +1039,8 @@ typedef struct {
 extern u8 **D_800E7E74;
 extern s16 g_FreeModelPartCount;
 extern s16 D_8018D470[];
-void func_8018CCFC(PartOwner *a, s16 b);
-void func_8018CA1C(u8 *a)
+void f_BreakOpeningModelPart(PartOwner *a, s16 b);
+void f_BreakOpeningModelPartsInTurn(u8 *a)
 {
     switch (a[6]) {
     case 0:
@@ -1053,11 +1053,11 @@ void func_8018CA1C(u8 *a)
         if (--S16_AT(a, 0x42) < 0) {
             switch (a[7]) {
             case 0:
-                func_8018CCFC((PartOwner *)a, 8);
+                f_BreakOpeningModelPart((PartOwner *)a, 8);
                 a[7]++;
                 break;
             case 1:
-                func_8018CCFC((PartOwner *)a, 4);
+                f_BreakOpeningModelPart((PartOwner *)a, 4);
                 break;
             }
             g_FreeModelPartCount++;
@@ -1075,7 +1075,7 @@ void func_8018CA1C(u8 *a)
         break;
     case 2:
         if (--S16_AT(a, 0x42) < 0) {
-            func_8018CCFC((PartOwner *)a, 4);
+            f_BreakOpeningModelPart((PartOwner *)a, 4);
             S16_AT(((PartOwner *)a)->parts[a[8] - 1], 0) = D_8018D470[0];
             S16_AT(((PartOwner *)a)->parts[a[8] - 1], 2) = D_8018D470[1];
             S16_AT(((PartOwner *)a)->parts[a[8] - 1], 4) = D_8018D470[2];
@@ -1101,7 +1101,7 @@ typedef struct {
     s16 pad8;
     s16 z;
 } HiPos;
-void func_8018CCFC(PartOwner *a, s16 b)
+void f_BreakOpeningModelPart(PartOwner *a, s16 b)
 {
     HiPos p;
 
@@ -1112,7 +1112,7 @@ void func_8018CCFC(PartOwner *a, s16 b)
     f_PlaySoundEffect(0xC, 0, 0);
 }
 
-void func_8018CDC4(u8 *a)
+void f_WaitForOpeningModelBreak(u8 *a)
 {
     u8 *o;
 
@@ -1150,7 +1150,7 @@ extern u16 g_TombaY;
 extern u16 g_TombaZ_s8Array;
 /* A talking character of the opening. a[6] is the step; a[0x70] 0 means that its current line of script has
  * ended. */
-void func_8018CE40(u8 *a)
+void f_RunOpeningCharacterTurnScript(u8 *a)
 {
     OpnCamState2 *cam;
     u8 *o;
@@ -1295,7 +1295,7 @@ void func_8018CE40(u8 *a)
         break;
     case 6: /* third conversation, with its companion */
         if (a[0x70] == 0) {
-            *(u8 **)(a + 0x14) = func_8018C7D8(a);
+            *(u8 **)(a + 0x14) = f_SpawnOpeningChildActor(a);
             a[0x70] = 2;
             a[6]++;
         }

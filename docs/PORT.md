@@ -389,7 +389,7 @@ The user's report: "it starts, but it is full of graphical errors, and it does n
 `tomba2.log` (a 13293-frame run on Windows 11 at 59.18 vblank/s, no crash) showed CRD.BIN loaded at frames 10433 and
 10851 and then the interpreter nearly idle (~650 calls per 100 frames, a static screen).
 
-- **Saving** (`shims/card.c`): CRD.BIN's save (`func_8018AEB8`) creates the file with `open(name, 0x10200)` (one
+- **Saving** (`shims/card.c`): CRD.BIN's save (`f_WriteSaveFile`) creates the file with `open(name, 0x10200)` (one
   block), then opens it with `0x8002` (O_NOWAIT | write), clears the four SwCARD events with TestEvent and writes
   0x980 bytes; the load (`func_8018B660`) opens with `0x8001`, seeks to 0x380 and reads 0x600 the same way. On the
   console the BIOS returns at once and raises SwCARD (0xF4000001) "I/O end" (spec 4) when the transfer is done; the
@@ -409,7 +409,7 @@ build/port/tomba2 --frames 1700 --save-dir S --dump-frames D2 --dump-every 10 --
 ```
 
   Test hooks for scripted runs: `--poke FRAME:ADDR=BYTE` (repeatable, 16), `--trace-pos N` (the player actor's
-  position, 16.16, every N vblanks). The save point actor is MAIN's func_800739AC (A00 has two, at x 4200 / 14870).
+  position, 16.16, every N vblanks). The save point actor is MAIN's f_UpdateSavePointActor (A00 has two, at x 4200 / 14870).
 - **Psy-Q math** (found with the reference emulator, docs/EMU.md "Port vs emulator: findings"): the shims of
   ratan2, SquareRoot0, csqrt, RotMatrix, ApplyMatrixLV, ApplyRotMatrix and RotTransPers were exact or rounded
   differently from Sony's code, so the camera angle (f_RebuildCameraViewTransform, attract demo 1 frame 1216) and the
@@ -469,7 +469,7 @@ at times (their log: 9447 vblanks at 59.43 vblank/s, direct3d).
 - **Reaching the net headless**: the user's memory card (one save at the first save point, 00:00:18) loads to
   x 4190 by the Load Game script of §0.3; the net is on the back lane by the tower (x ~9100-9300, z ~5370), which
   attract demo 1 walks to by itself. `--demo-takeover F` (test hook, `shims/pad.c`): from vblank F the demo's input
-  replay (`func_800794C8`: u16 pairs of buttons and game frames at `D_800BED88`, count `D_800BED8C`, demo mode
+  replay (`f_UpdateDemoInputPlayback`: u16 pairs of buttons and game frames at `D_800BED88`, count `D_800BED8C`, demo mode
   `D_1F80019A == 1`) plays the pad script instead, so the demo's own place and state are driven by the script (the
   real pad reads idle; pressing a button on the real pad would end the demo). Same option in `tools/emu_run.py`
   (and `emu_compare.py --emu-args`). `--poke` takes scratchpad addresses too (`--poke 2550:1F80019A=0` ends the
@@ -628,7 +628,7 @@ First profile (2026-11-28, 69 runs, 8.71 G interpreted instructions): pending 66
 top 50 92.0 % (0xD224 bytes), the top 200 99.1 %. By scope: main 74.3 %, a09-a0l+ 12.7 %, a00-a01 7.2 %, a04-a08
 3.3 %, a02-a03 2.5 %. Hottest: f_DrawPackedUiSpriteFrame (19.3 %), f_DrawModelGt4Batch (14.2 %), func_80044D8C (11.1 %),
 f_BuildActorModelPartPrimitives (8.2 %), f_TestActorVisibilityAndQueueForRender (4.6 %), f_DrawMenuTextGlyphs
-(2.5 %); per area the bosses / set pieces (a0d f_DrawWavingGt4Batch, a0f f_DrawScrollingTextureGt4Batch, a01 func_8013000C, a03
+(2.5 %); per area the bosses / set pieces (a0d f_DrawWavingGt4Batch, a0f f_DrawScrollingTextureGt4Batch, a01 f_DrawOverlayGt4Batch_8013000C, a03
 f_DrawTrolleyMeshQuads). The list follows the runs: story events past the first minutes of each area are not in it.
 
 ### 0.7 Widescreen (2026-12-23)
@@ -648,7 +648,7 @@ scene at the sides, at the same scale and height, nothing stretched. Without it 
 - **Stays 4:3**, centred: title, pause menu, movies, illustrations; the HUD stays in the 4:3 area.
 - **Limits**: at the end of some levels the edge of the scenery shows (A04, A05, A07, A09, A0C; some of it also in 4:3).
 - **Bug fixed on the way, 4:3 too**: the interpreter compared a KSEG0 packet cursor with a masked end, so A03's
-  trolley trail (`f_DrawTrolleyScreenTrail`) and A04's func_8013AD90 were never drawn (`room_test`).
+  trolley trail (`f_DrawTrolleyScreenTrail`) and A04's f_DrawFallingSnow were never drawn (`room_test`).
 
 Checked: 4:3 attract (6000 frames) and New Game (7000), every 100th frame identical to the build before; 16:9 attract,
 New Game intro and the 22 areas x arrivals 0 and 1; 21:9 attract, A04, A07; 32:9 attract; the window from the launcher
@@ -753,7 +753,7 @@ Headless, a 9600-frame run takes about a minute (most of it in the interpreter).
 | frame | what runs |
 |---|---|
 | 0 | crt0 (`__SN_ENTRY_POINT`, interpreted) clears the BSS, `InitHeap` (shim), `main` = `func_80050B08` (asm: interpreted) |
-| 3 | init: `SsInit` and the SPU set-up (silent), `InitCARD` / `_bu_init` (stubs), `PadInitDirect`, `VSyncCallback(func_800506B4)`; `CdSearchFile("\BIN\START.BIN")` |
+| 3 | init: `SsInit` and the SPU set-up (silent), `InitCARD` / `_bu_init` (stubs), `PadInitDirect`, `VSyncCallback(f_CountVSync)`; `CdSearchFile("\BIN\START.BIN")` |
 | 8-15 | `BIN/START.BIN` read through the game's own data-ready reader (`func_8001D7C4`: `CdReadyCallback` + `CdGetSector`, 2340-byte sectors whose header position the game checks); every file of the disc looked up (START.BIN's list) |
 | 122, 130 | `BIN/DEMO.BIN` (0x80106228) and `BIN/SOP.BIN` (0x80108F9C) loaded; `MOVIE/OP.STR` opened at 155 (the opening movie, skipped without a window: §0.2.8) |
 | ~200 | **the title screen** (logo, characters, "New Game / Load Game", copyright) |
@@ -871,7 +871,7 @@ with a real sector header (BCD position, mode 2, form-1 subheader) in 2340-byte 
 the head position (also through `CdSync`'s result, where `func_8001CE04` reads it): the XA voice player
 (`func_8001CFC8`) waits until the head is inside the clip; while `ReadS` streams with no ready callback the head
 moves 3 sectors per vblank (audio: `shims/audio.c`). Movies: §0.2.8; skipped, `StGetNext` returns a sector header whose frame
-number is past the end (T1's trick), so DEMO.BIN's player (`func_801075F8`: `frameCount >= limit`) ends the movie at once.
+number is past the end (T1's trick), so DEMO.BIN's player (`f_WaitForNextStrFrame`: `frameCount >= limit`) ends the movie at once.
 
 ## 5. Open points (stage 3)
 

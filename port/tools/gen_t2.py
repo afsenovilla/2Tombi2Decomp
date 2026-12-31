@@ -369,9 +369,9 @@ def kuseg_params(name, body):
 
 # The movie players look the file up in one call (state 4) and read its position from the same uninitialised local in the
 # next (state 5): on the PlayStation the stack slot still holds it, in native code only by luck (the ending movie was lost)
-KEPT_LOCALS = {"func_80106F80": "u8 buf[0x18];", "func_80112660": "u8 buf[0x18];"}
+KEPT_LOCALS = {"f_PlayTitleMovie": "u8 buf[0x18];", "f_PlayEndingMovie": "u8 buf[0x18];"}
 def kept_locals(name, body):
-    k = next((k for k in KEPT_LOCALS if (name or "").endswith(k)), None)        # overlays: demo_func_80106F80
+    k = next((k for k in KEPT_LOCALS if (name or "").endswith(k)), None)        # overlays: demo_f_PlayTitleMovie
     if k and KEPT_LOCALS[k] in body:
         body = body.replace(KEPT_LOCALS[k], "static " + KEPT_LOCALS[k] + " /* PORT: kept between calls */", 1)
     return body

@@ -249,7 +249,7 @@ static inline void PutNum(u8 *dst, s32 n, s32 w)
         *dst++ = p[1];
     }
 }
-void func_8018A428(u8 *a)
+void f_BuildSaveFileHeader(u8 *a)
 {
     s32 i;
     u8 *p;
@@ -293,7 +293,7 @@ void func_8018A428(u8 *a)
 
 extern char D_8018A090[];
 extern char D_8018A0A0[];
-s32 func_8018AEB8(u8 *buf, s32 port, u8 *st)
+s32 f_WriteSaveFile(u8 *buf, s32 port, u8 *st)
 {
     char name[0x20];
     s32 fd, i;
@@ -377,7 +377,7 @@ void f_ReadSelectedSaveBlock(CrdMenu *a)
     }
 done:
     if (ok == 0) {
-        func_8001CBA8(a, a->x46);
+        f_ResetMemoryCardStatusSlots(a, a->x46);
         a->x3E = 2;
         a->x3F = 0;
         a->x40 = 0;
@@ -390,7 +390,7 @@ done:
 typedef struct { u8 b[0x5F4]; } CrdSaveBlk;
 extern u8 D_1F8001FF;
 extern u16 D_1F800278;
-void func_8018B1A4(CrdMenu *a)
+void f_FinishSaveFileLoad(CrdMenu *a)
 {
     u8 *p, *b;
     s32 i;
@@ -457,7 +457,7 @@ void func_8018B1A4(CrdMenu *a)
     a->x40 = 0;
 }
 
-void func_8018B478(CrdMenu *a)
+void f_StartSaveFileWrite(CrdMenu *a)
 {
     u8 *e;
     if (a->x51++ < 7) {
@@ -465,13 +465,13 @@ void func_8018B478(CrdMenu *a)
     }
     e = a->x8;
     memset(a->x14, 0, 0x980);
-    func_8018A428(a->x14);
+    f_BuildSaveFileHeader(a->x14);
     g_GameState.pad1[0x17A] = 0;
     *(CrdSaveBlk *)(a->x14 + 0x380) = *(CrdSaveBlk *)&g_GameState;
-    switch (func_8018AEB8(a->x14, a->x46, e + (a->x47 * 0x3C + 4))) {
+    switch (f_WriteSaveFile(a->x14, a->x46, e + (a->x47 * 0x3C + 4))) {
     case 0:
         if (a->x46 == 0xFF || ++a->x5A >= 3) {
-            func_8001CBA8(a, a->x46);
+            f_ResetMemoryCardStatusSlots(a, a->x46);
             a->x3E = 2;
             a->x3F = 0;
             a->x40 = 0;
@@ -531,7 +531,7 @@ void f_ReadSelectedSaveBlock2(CrdMenu *a)
     }
 done:
     if (ok == 0) {
-        func_8001CBA8(a, a->x46);
+        f_ResetMemoryCardStatusSlots(a, a->x46);
         a->x3E = 2;
         a->x3F = 0;
         a->x40 = 0;
@@ -541,7 +541,7 @@ done:
     a->x3F = 9;
 }
 
-void func_8018B7E4(CrdMenu *a)
+void f_FinishSaveFileVerification(CrdMenu *a)
 {
     char name[0x20];
     u8 *e, *p, *b;
@@ -710,7 +710,7 @@ void f_ReadMemoryCardDirectory(CrdMenu *a)
                 done:
                     /* Unreadable: result 2. */
                     if (ok == 0) {
-                        func_8001CBA8(a, a->x46);
+                        f_ResetMemoryCardStatusSlots(a, a->x46);
                         a->x3E = 2;
                         a->x3F = 0;
                         a->x40 = 0;
@@ -776,7 +776,7 @@ void f_ReadMemoryCardDirectory(CrdMenu *a)
             break;
         }
         if (a->x3E != 1) {
-            func_8001CBA8(a, a->x46);
+            f_ResetMemoryCardStatusSlots(a, a->x46);
             a->x3E = 2;
         }
         a->x3F = 0;
@@ -860,7 +860,7 @@ void f_CheckMemoryCard(u8 *a)
             a[0] = 0xF;
             return;
         default:
-            func_8001CBA8(a, a[0x46]);
+            f_ResetMemoryCardStatusSlots(a, a[0x46]);
             a[0x3E] = 2;
             break;
         }
@@ -968,7 +968,7 @@ static inline void DrawIcon_C4B4(s16 id, s16 x, s16 y, s32 mode)
     }
     DrawIconB_C4B4(x, y, id, 5);
 }
-void func_8018C4B4(u8 *a0, s32 mode, s32 x, s32 y)
+void f_DrawSaveFileProgressIcons(u8 *a0, s32 mode, s32 x, s32 y)
 {
     s16 ids[8];
     Pos_C4B4 pos = D_8018A0C8;
@@ -1018,7 +1018,7 @@ extern char D_8018A104[];
 extern char D_8018A10C[];
 extern char D_8018A110[];
 char *f_GetWarpSectionDisplayName();
-void func_8018C790(s32 x, s32 y, s32 mode, u8 *e)
+void f_DrawSaveFileEntry(s32 x, s32 y, s32 mode, u8 *e)
 {
     Rect_C790 r;
     s32 col;
@@ -1048,7 +1048,7 @@ void func_8018C790(s32 x, s32 y, s32 mode, u8 *e)
         sprintf(D_801003B8, D_8018A104, (u16)(*(u16 *)(e + 0x30) % 1000U), (u16)(*(u16 *)(e + 0x32) % 1000U));
         y8 = y + 8;
         f_DrawSmallMenuText((s16)(x + 0xB0), (s16)y8, c2, D_801003B8, 5);
-        func_8018C4B4(e, mode, x, y);
+        f_DrawSaveFileProgressIcons(e, mode, x, y);
         if (e[0x27] != 0) {
             DrawIcon_C4B4(0xDB, x + 0x70, y8, mode);
             cnt = 0;
@@ -1077,7 +1077,7 @@ void func_8018C790(s32 x, s32 y, s32 mode, u8 *e)
 }
 
 extern u8 *D_800A2854[];
-void func_8018CCCC(u8 *a)
+void f_DrawMemoryCardSlotChoice(u8 *a)
 {
     s16 ids[2] = { 0x2E, 0x2F };
     CrdRect r;
@@ -1212,7 +1212,7 @@ void f_DrawSaveSlotList(u8 *a)
         if (*(s16 *)(a + 0x56) == 0) {
             sel = e != (u8 *)m + (a[0x47] * 0x3C + 4);
         }
-        func_8018C790(0x20, x, sel, e);
+        f_DrawSaveFileEntry(0x20, x, sel, e);
         e += 0x3C;
         x += 0x30;
     }
@@ -1274,7 +1274,7 @@ static inline void crd_measure(u8 *s, s32 *w, s32 *n)
         *w = c;
     }
 }
-void func_8018D26C(CrdMenu *unused)
+void f_DrawMemoryCardMessage(CrdMenu *unused)
 {
     CrdRect r;
     s32 w, n, y;
@@ -1333,7 +1333,7 @@ static inline void DrawTile_D418(s16 x, s16 y, s32 id, s16 flag, u8 kind)
     id = D_80017334[id];
     f_DrawPackedUiSpriteFrame(&pr.x, id, g_FileTable, &pr);
 }
-void func_8018D418(u8 *a)
+void f_DrawMemoryCardMenuTitle(u8 *a)
 {
     s16 id;
     s32 row;
@@ -1410,7 +1410,7 @@ extern u8 *D_800A2930;
 extern u8 *D_800A2934_u8Ptr;
 extern u8 *D_800A294C;
 extern u8 *D_800A2950_u8Ptr;
-void func_8018D74C(u8 *a)
+void f_CollectMenuSaveFiles(u8 *a)
 {
     CrdList *list = *(CrdList **)(a + 8);
     s32 i;
@@ -1465,7 +1465,7 @@ void func_8018D74C(u8 *a)
     }
 }
 
-void func_8018DB28(u8 *a)
+void f_ScrollSaveFileList(u8 *a)
 {
     s16 *n = *(s16 **)(a + 8);
     if (D_800BF498.x56 != 0) {
@@ -1489,7 +1489,7 @@ void func_8018DB28(u8 *a)
 
 extern u16 g_ButtonsPressedThisFrame;
 extern u8 *g_CurrentCooperativeWorker_s8Array;
-void func_8018DC2C(u8 *a)
+void f_WaitForMemoryCardCheck(u8 *a)
 {
     u16 k;
 
@@ -1526,7 +1526,7 @@ void func_8018DC2C(u8 *a)
 extern s32 D_800A2914;
 extern s32 D_800A2918;
 extern s32 D_800A292C;
-void func_8018DD38(u8 *a)
+void f_ChooseMemoryCardSlot(u8 *a)
 {
     u8 mask;
     u16 p;
@@ -1581,7 +1581,7 @@ void func_8018DD38(u8 *a)
 
 extern s32 D_800A291C;
 extern s32 D_800A2920;
-void func_8018DFEC(u8 *a)
+void f_CheckMemoryCardContents(u8 *a)
 {
     s32 k;
     s16 j;
@@ -1599,7 +1599,7 @@ void func_8018DFEC(u8 *a)
             a[1] = 0;
             a[0x3F] = 0xC;
         } else {
-            func_8018D74C(a);
+            f_CollectMenuSaveFiles(a);
         }
         break;
     case 4:
@@ -1668,7 +1668,7 @@ void func_8018DFEC(u8 *a)
 }
 
 extern s32 D_800A297C;
-void func_8018E2B4(u8 *a)
+void f_AskToFormatMemoryCard(u8 *a)
 {
     s32 c;
     if ((a + a[0x46])[0x4A] != 0) {
@@ -1734,7 +1734,7 @@ void func_8018E2B4(u8 *a)
 
 extern s32 D_800A2924;
 extern s32 D_800A2980;
-void func_8018E54C(u8 *a)
+void f_WaitForMemoryCardFormat(u8 *a)
 {
     s32 k;
     u8 j;
@@ -1769,7 +1769,7 @@ void func_8018E54C(u8 *a)
 
 extern s32 D_800A293C;
 extern s32 D_800A2938;
-void func_8018E6BC(u8 *a)
+void f_ChooseSaveFileToWrite(u8 *a)
 {
     u8 *e;
     s32 k;
@@ -1794,7 +1794,7 @@ void func_8018E6BC(u8 *a)
         a[0] = 0xF;
         return;
     }
-    func_8018DB28(a);
+    f_ScrollSaveFileList(a);
     p = g_ButtonsPressedThisFrame;
     if (p & 0x2000) {
         f_PlaySoundEffect(0x14, 0, 0);
@@ -1831,7 +1831,7 @@ void func_8018E6BC(u8 *a)
 
 extern s32 D_800A2940;
 extern s32 D_800A2934;
-void func_8018E95C(u8 *a)
+void f_ConfirmSaveFileWrite(u8 *a)
 {
     s32 c;
     if ((a + a[0x46])[0x4A] != 0) {
@@ -1888,7 +1888,7 @@ void func_8018E95C(u8 *a)
 
 extern s32 D_800A2948;
 extern s32 D_800A2944;
-void func_8018EC00(u8 *a)
+void f_WaitForSaveFileWrite(u8 *a)
 {
     u8 *e;
     s32 k;
@@ -1926,7 +1926,7 @@ void func_8018EC00(u8 *a)
 }
 
 extern s32 D_800A2954;
-void func_8018ED94(u8 *a)
+void f_ChooseSaveFileToLoad(u8 *a)
 {
     u16 p;
     if ((a + a[0x46])[0x4A] != 0) {
@@ -1948,7 +1948,7 @@ void func_8018ED94(u8 *a)
         a[0] = 0xF;
         return;
     }
-    func_8018DB28(a);
+    f_ScrollSaveFileList(a);
     p = g_ButtonsPressedThisFrame;
     if (p & 0x2000) {
         f_PlaySoundEffect(0x14, 0, 0);
@@ -1980,7 +1980,7 @@ void func_8018ED94(u8 *a)
 
 extern s32 D_800A2970;
 extern s32 D_800A2950;
-void func_8018EFDC(u8 *a)
+void f_ConfirmSaveFileLoad(u8 *a)
 {
     s32 c;
     if ((a + a[0x46])[0x4A] != 0) {
@@ -2037,7 +2037,7 @@ void func_8018EFDC(u8 *a)
 
 extern s32 D_800A2978;
 extern s32 D_800A2974;
-void func_8018F280(u8 *a)
+void f_WaitForSaveFileLoad(u8 *a)
 {
     u8 *e;
     s32 k;
@@ -2074,7 +2074,7 @@ void func_8018F280(u8 *a)
     }
 }
 
-void func_8018F414(u8 *a)
+void f_CheckMemoryCardStillPresent(u8 *a)
 {
     CrdMenu *s;
     s32 w, m, ff;
@@ -2114,7 +2114,7 @@ void func_8018F414(u8 *a)
     }
 }
 
-void func_8018F548(u8 *a)
+void f_WaitForMemoryCardRecheck(u8 *a)
 {
     CrdMenu *s;
     s32 w, m;
@@ -2158,7 +2158,7 @@ void func_8018F548(u8 *a)
     }
 }
 
-void func_8018F660(CrdMenu *a)
+void f_RunMemoryCardOperation(CrdMenu *a)
 {
     if (a->x41 == 0xFF) {
         return;
@@ -2185,13 +2185,13 @@ void func_8018F660(CrdMenu *a)
         f_ReadSelectedSaveBlock(a);
         break;
     case 5:
-        func_8018B478(a);
+        f_StartSaveFileWrite(a);
         break;
     case 8:
         f_ReadSelectedSaveBlock2(a);
         break;
     case 3:
-        func_8018B1A4(a);
+        f_FinishSaveFileLoad(a);
         break;
     case 6:
         if (crd_card_event() != 0) {
@@ -2200,11 +2200,11 @@ void func_8018F660(CrdMenu *a)
         }
         break;
     case 9:
-        func_8018B7E4(a);
+        f_FinishSaveFileVerification(a);
         break;
     case 11:
         if (_card_format(a->x46 << 4) == 0) {
-            func_8001CBA8(a, a->x46);
+            f_ResetMemoryCardStatusSlots(a, a->x46);
             a->x3E = 2;
         } else {
             a->x3E = 1;
@@ -2231,18 +2231,18 @@ void func_8018F660(CrdMenu *a)
 
 extern u8 *D_800A2904;
 extern u8 *D_800A2908;
-void func_8018F854(CrdMenu *a)
+void f_DrawMemoryCardMenu(CrdMenu *a)
 {
     u8 *e;
     s32 dy;
     CrdRect r;
     e = a->x8;
     dy = 0;
-    func_8018D418(a);
-    func_8018D26C(a);
+    f_DrawMemoryCardMenuTitle(a);
+    f_DrawMemoryCardMessage(a);
     switch (a->x0) {
     case 1:
-        func_8018CCCC(a);
+        f_DrawMemoryCardSlotChoice(a);
         break;
     case 6:
     case 10:
@@ -2250,7 +2250,7 @@ void func_8018F854(CrdMenu *a)
         break;
     case 7:
     case 11:
-        func_8018C790(0x20, 0x50, 0, e + (a->x47 * 0x3C + 4));
+        f_DrawSaveFileEntry(0x20, 0x50, 0, e + (a->x47 * 0x3C + 4));
         dy = 0x32;
     case 4:
         r.x = 0x78;
@@ -2269,7 +2269,7 @@ void func_8018F854(CrdMenu *a)
 
 extern u8 D_800E7AD8[];
 extern u8 D_800D34E0[];
-void func_8018FA88(u8 n)
+void f_InitializeMemoryCardMenu(u8 n)
 {
     s32 i, w, m;
     CrdMenu *s;
@@ -2328,17 +2328,17 @@ void f_UpdateMemoryCardMenu(void)
     s32 k;
     u8 j;
     a->x3E = 0;
-    func_8018F660(a);
+    f_RunMemoryCardOperation(a);
     f_PollMemoryCardPort(a);
     switch (D_800BF498.x0) {
     case 0: /* wait until both ports have answered */
-        func_8018DC2C(a);
+        f_WaitForMemoryCardCheck(a);
         break;
     case 1: /* choose a port */
-        func_8018DD38(a);
+        f_ChooseMemoryCardSlot(a);
         break;
     case 2: /* is there a card? reading it */
-        func_8018DFEC(a);
+        f_CheckMemoryCardContents(a);
         break;
     case 3: /* the list of saves has been read */
         k = a->x3E;
@@ -2347,7 +2347,7 @@ void f_UpdateMemoryCardMenu(void)
             break;
         }
         if (j == 1) {
-            func_8018D74C(a);
+            f_CollectMenuSaveFiles(a);
             break;
         }
         a->x50 = 0;
@@ -2367,19 +2367,19 @@ void f_UpdateMemoryCardMenu(void)
         a->x0 = 0xF;
         break;
     case 4: /* format the card? */
-        func_8018E2B4(a);
+        f_AskToFormatMemoryCard(a);
         break;
     case 5: /* formatting */
-        func_8018E54C(a);
+        f_WaitForMemoryCardFormat(a);
         break;
     case 6: /* saving: choose a block */
-        func_8018E6BC(a);
+        f_ChooseSaveFileToWrite(a);
         break;
     case 7: /* write over it? */
-        func_8018E95C(a);
+        f_ConfirmSaveFileWrite(a);
         break;
     case 8: /* writing */
-        func_8018EC00(a);
+        f_WaitForSaveFileWrite(a);
         break;
     case 9: /* saved: after half a second or a button, go on or leave */
         switch (a->x1) {
@@ -2401,19 +2401,19 @@ void f_UpdateMemoryCardMenu(void)
                 a->x3F = 0xC;
                 break;
             }
-            func_8001CBA8(a, a->x46);
+            f_ResetMemoryCardStatusSlots(a, a->x46);
             *(u16 *)(g_CurrentCooperativeWorker_s8Array + 0x50) = 5;
             break;
         }
         break;
     case 10: /* loading: choose a save */
-        func_8018ED94(a);
+        f_ChooseSaveFileToLoad(a);
         break;
     case 11: /* load it? */
-        func_8018EFDC(a);
+        f_ConfirmSaveFileLoad(a);
         break;
     case 12: /* loading */
-        func_8018F280(a);
+        f_WaitForSaveFileLoad(a);
         break;
     case 13: /* loaded: after half a second or a button, start the game */
         switch (a->x1) {
@@ -2433,7 +2433,7 @@ void f_UpdateMemoryCardMenu(void)
         }
         break;
     case 14: /* a message to dismiss */
-        func_8018F414(a);
+        f_CheckMemoryCardStillPresent(a);
         break;
     case 15: /* start again once the ports answer */
         if (a->x50 != 0) {
@@ -2447,8 +2447,8 @@ void f_UpdateMemoryCardMenu(void)
         }
         break;
     case 16: /* formatted: check the card again */
-        func_8018F548(a);
+        f_WaitForMemoryCardRecheck(a);
         break;
     }
-    func_8018F854(a);
+    f_DrawMemoryCardMenu(a);
 }

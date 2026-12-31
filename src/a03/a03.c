@@ -759,8 +759,8 @@ extern M2C_UNK D_800F2418;
 /* Top-level trolley overlay draw callback: prepares shared rendering, draws HUD and rider state, renders
  * visible trolley mesh cells, and finalizes the frame. */
 void f_DrawTrolleyRaceOverlayFrame(void) {
-    func_8004FD30();
-    func_80025D98();
+    f_DrawPopupWindows();
+    f_DrawGameplayHud();
     f_DrawTrolleyRaceHud();
     f_UpdateAndDrawTrolleyRiderModel();
     f_DrawClass4ActorRenderQueue();
@@ -2203,7 +2203,7 @@ void f_DetectTrolleyFinishRegion(u8 *a) {
     }
 }
 
-void func_8010E8F4(s32 arg0) {
+void f_ClampTrolleySideShort(s32 arg0) {
     s16 temp_v1;
     void *temp_a0;
 
@@ -2218,7 +2218,7 @@ void func_8010E8F4(s32 arg0) {
     }
 }
 
-void func_8010E92C(s32 arg0) {
+void f_ClampTrolleySideLong(s32 arg0) {
     s16 temp_v1;
     void *temp_a0;
 
@@ -2352,7 +2352,7 @@ void f_CollectTrolleyMeshCellsInTriangle(u8 *a, s32 *p0, s32 *p1, s32 *p2) {
 }
 
 extern u16 *g_FileTableEntry8;
-void func_8010F174(u8 *a)
+void f_SelectAreaEnvironmentMesh(u8 *a)
 {
     u16 *p = g_FileTableEntry8;
     u16 t;

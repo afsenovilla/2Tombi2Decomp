@@ -256,7 +256,7 @@ extern u8 g_CameraState_mode;
 extern s32 D_1F800184;
 extern u8 *g_CurrentCooperativeWorker;
 extern u8 D_1F80019C;
-void func_8010C740(void);
+void f_LoadAreaExtraDataTask(void);
 /* Runs Tomba's weaponless-interior entry sequence. It selects the entry animation, records transition
  * direction/interior, prepares camera and player state, and starts the fade callback at 0x8010C748. */
 void f_UpdateTombaInteriorEntry(Tomba *tomba)
@@ -295,7 +295,7 @@ void f_UpdateTombaInteriorEntry(Tomba *tomba)
         S16_AT(p, 0x4E) = 1;
         g[0x10] = k;
         f_StopVoicePlayback(p);
-        f_StartCooperativeWorker(func_8010C740, 0x1C, 0, 3);
+        f_StartCooperativeWorker(f_LoadAreaExtraDataTask, 0x1C, 0, 3);
         D_1F80019C = 0;
         f_PlayAreaBackgroundTrack(g_GameState_u8Array_2[0]);
     }
@@ -1013,13 +1013,13 @@ void f_UpdateA00TombaSurfaceContactEffectActor(u8 *a, u8 *b) {
 
 extern s8 g_CurrentCooperativeWorker_s8Array[];
 extern s8 g_DiscReadPending_s8Array[];
-void func_8010C740(void) {
+void f_LoadAreaExtraDataTask(void) {
     f_LoadResourceChunkIntoGroup(U8_AT(*((volatile void **)g_CurrentCooperativeWorker_s8Array), 0x6E), 0xF);
     *((volatile s8 *)g_DiscReadPending_s8Array) = 1;
     f_TerminateCurrentCooperativeWorker();
 }
 
-void func_8010C780(Tomba *tomba) {
+void f_UpdateTombaClimbOnRotatingSupport(Tomba *tomba) {
     s32 k;
 
     if (g_ButtonsHeld & PAD_UP) {
@@ -1143,7 +1143,7 @@ extern u8 g_CameraState_u8Array[];
 extern u8 g_Tomba[];
 extern u8 g_EventWinsWindmill;
 extern u16 D_1F800210;
-void func_8010DA70(void);
+void f_LoadAreaExtraDataTask_8010DA70(void);
 #define F140(p) (((TombaFacing *)(p))->f140)
 /* Initializes weaponless-interior state, area/camera values, seesaw axis, player facing and transition
  * direction. Interior 2 uses the Windmill-specific camera/position setup. */
@@ -1168,7 +1168,7 @@ void f_InitializeA00InteriorState(void)
         tomba->forcedOrientation = 8;
         D_1F80019C = 3;
         D_1F800210 = F140((u8 *)tomba);
-        f_StartCooperativeWorker(func_8010DA70, 0x1A, 0, 3);
+        f_StartCooperativeWorker(f_LoadAreaExtraDataTask_8010DA70, 0x1A, 0, 3);
         D_1F80019C = 0;
         break;
     case 2:
@@ -1184,7 +1184,7 @@ void f_InitializeA00InteriorState(void)
             D_1F800210 = F140((u8 *)tomba);
         }
         D_1F80019C = 3;
-        f_StartCooperativeWorker(func_8010DA70, 0x1C, 0, 3);
+        f_StartCooperativeWorker(f_LoadAreaExtraDataTask_8010DA70, 0x1C, 0, 3);
         D_1F80019C = 0;
         break;
     }
@@ -1306,7 +1306,7 @@ extern u8 D_800BF9DF;
     S16_AT(a, 0xE) = U16_AT(b, 0x32); \
     S16_AT(a, 0x12) = U16_AT(b, 0x36); \
     f_ApproachCameraPositionAndRebuildView(a, a + 8)
-/* func_8010DBE4, inlined */
+/* f_SetTownCameraHeightOffset, inlined */
 static inline void inl_8010DBE4(u8 *a)
 {
     s32 d;
@@ -1327,7 +1327,7 @@ static inline void inl_8010DBE4(u8 *a)
         }
     }
 }
-/* func_8010DC74, inlined */
+/* f_StepCameraValueToward, inlined */
 static inline void inl_8010DC74(u8 *a, s32 target, s32 step)
 {
     s32 v = S32_AT(a, 0x28);
@@ -1684,7 +1684,7 @@ void f_UpdateNetBridgeCutsceneCamera(u8 *a) {
     }
 }
 
-void func_8010DA70(void) {
+void f_LoadAreaExtraDataTask_8010DA70(void) {
     f_LoadResourceChunkIntoGroup(U8_AT(*((volatile void **)g_CurrentCooperativeWorker_s8Array), 0x6E), 0xF);
     *((volatile s8 *)g_DiscReadPending_s8Array) = 1;
     f_TerminateCurrentCooperativeWorker();
@@ -1741,7 +1741,7 @@ void f_HandleA00CameraController(u8 *a) {
     }
 }
 
-void func_8010DBE4(u8 *a) {
+void f_SetTownCameraHeightOffset(u8 *a) {
     s32 d;
 
     if (g_Tomba_appearanceFlags & 0x8000) {
@@ -1761,7 +1761,7 @@ void func_8010DBE4(u8 *a) {
     }
 }
 
-void func_8010DC74(u8 *a, s32 target, s32 step) {
+void f_StepCameraValueToward(u8 *a, s32 target, s32 step) {
     s32 v = S32_AT(a, 0x28);
 
     if (v == target) {
@@ -1861,7 +1861,7 @@ extern s32 ratan2();
 /* Classifies overlap between two vertical cylinders, accounting for the target's rotated center offset. It
  * stores contact angle and may snap the moving actor to the top surface. Returns -1 for no contact and
  * contact classes 0..3 otherwise. */
-s32 func_8010DFD8(Tomba *tomba, Actor *actor, s32 mode)
+s32 f_ClassifyRotatedActorCylinderContact(Tomba *tomba, Actor *actor, s32 mode)
 {
     s32 ox = (rcos(actor->rotY) * actor->unk7C) >> 12;
     s32 oz = (rsin(actor->rotY) * actor->unk7C) >> 12;
@@ -1945,7 +1945,7 @@ void f_ResolveTombaSpecialCylinderContact(Tomba *tomba, Actor *actor)
 {
     s32 r;
 
-    r = func_8010DFD8(tomba, actor, 1);
+    r = f_ClassifyRotatedActorCylinderContact(tomba, actor, 1);
     if (r < 0) {
         if (tomba->appearanceFlags & 0x200) {
             return;
@@ -2180,7 +2180,7 @@ typedef struct { u8 pad0[7]; u8 unk7; u8 pad8[6]; u8 unkE; u8 unkF; u8 pad10[0x2
 extern AreaState808_E g_SceneState_AreaState808_E;
 extern u8 g_GameplayPhase;
 extern u8 g_SeesawMovementAxis;
-/* func_80114CD0, inlined */
+/* f_ExitTownRoom2WhenTombaPassesEdge, inlined */
 static inline void inl_80114CD0(Tomba *tomba) {
     AreaState808_E *g = &g_SceneState_AreaState808_E;
 
@@ -4952,7 +4952,7 @@ u8 *f_FindTombaSupportActor(Tomba *tomba)
 }
 
 extern s8 g_TombaSupportTransitionClass_s8Array[];
-void func_801140D0(void *arg0) {
+void f_StartTombaHazardReaction(void *arg0) {
     if ((U8_AT(arg0, 0x181) == 0) && ((U8_AT(arg0, 0x146) != 4) || (*((u8 *)g_TombaSupportTransitionClass_s8Array) == 0))) {
         S16_AT(arg0, 0x6A) = 0;
         if (U8_AT(arg0, 5) == 6) {
@@ -5310,7 +5310,7 @@ void f_ResolveActorPairInteractiveCylinderContact(Actor *actor, Actor *other) {
     }
 }
 
-void func_80114C5C(u8 *a, s32 b) {
+void f_SelectTownSection(u8 *a, s32 b) {
     if (b == 0) {
         g_AreaSection = 0;
         return;
@@ -5329,7 +5329,7 @@ void func_80114C5C(u8 *a, s32 b) {
 }
 
 extern s8 D_800BF9E5;
-void func_80114CD0(u8 *a) {
+void f_ExitTownRoom2WhenTombaPassesEdge(u8 *a) {
     AreaState808_E *g = &g_SceneState_AreaState808_E;
 
     if (g->unkE != 0 && g->unkF == 2 && S16_AT(a, 0x32) < -0xE74 && S16_AT(a, 0x36) < 0x1451) {
@@ -6767,7 +6767,7 @@ static inline void inl_80117FAC(u8 *a) {
         break;
     }
 }
-/* func_801180CC, inlined */
+/* f_UpdateRareFishOrBlueBucketPickupState1, inlined */
 static inline void inl_801180CC(u8 *a) {
     u8 *p = PTR_AT(a, 0x10);
 
@@ -6788,7 +6788,7 @@ static inline void inl_801180CC(u8 *a) {
         f_UpdatePickupBlinkRenderFlag(a, 1);
     }
 }
-/* func_801181BC, inlined */
+/* f_SetPickupSwingAcceleration, inlined */
 static inline void inl_801181BC(void *arg0, void *arg1) {
     if (U8_AT(arg0, 0x2B) == 2) {
         S16_AT(arg1, 0x14) = 0x2000;
@@ -6796,7 +6796,7 @@ static inline void inl_801181BC(void *arg0, void *arg1) {
     }
     S16_AT(arg1, 0x14) = -0x2000;
 }
-/* func_801181E0, inlined */
+/* f_ReversePickupSwing, inlined */
 static inline void inl_801181E0(u8 *a, u8 *b) {
     if (a[0x2B] == 2) {
         if (S16_AT(b, 0xE) < 0x800) {
@@ -7068,7 +7068,7 @@ void f_AdvanceBlueBucketReward(Actor *actor) {
     }
 }
 
-void func_801180CC(Actor *actor) {
+void f_UpdateRareFishOrBlueBucketPickupState1(Actor *actor) {
     u8 *p = actor->linked;
     u8 *c;
 
@@ -7090,7 +7090,7 @@ void func_801180CC(Actor *actor) {
     }
 }
 
-void func_801181BC(void *arg0, void *arg1) {
+void f_SetPickupSwingAcceleration(void *arg0, void *arg1) {
     if (U8_AT(arg0, 0x2B) == 2) {
         S16_AT(arg1, 0x14) = 0x2000;
         return;
@@ -7098,7 +7098,7 @@ void func_801181BC(void *arg0, void *arg1) {
     S16_AT(arg1, 0x14) = -0x2000;
 }
 
-void func_801181E0(u8 *a, u8 *b) {
+void f_ReversePickupSwing(u8 *a, u8 *b) {
     if (a[0x2B] == 2) {
         if (S16_AT(b, 0xE) < 0x800) {
             S16_AT(b, 0xE) -= 0x1000;
@@ -7619,7 +7619,7 @@ void f_UpdateA00PickupHandlerCase9(Actor *actor)
     }
 }
 
-void func_80119160(void *arg0, s32 arg1, void *arg2) {
+void f_UpdatePickupBounce(void *arg0, s32 arg1, void *arg2) {
     u8 temp_v1;
 
     temp_v1 = U8_AT(arg0, 6);
@@ -7854,7 +7854,7 @@ extern u8 D_801486F8[];
 extern u8 D_80148708[];
 extern u8 D_80148718[];
 extern u8 D_80148720[];
-/* func_8011AC5C, inlined */
+/* f_UpdateWinInteractionState1, inlined */
 static inline s32 inl_8011AC5C(Actor *actor) {
     s32 i;
 
@@ -8539,7 +8539,7 @@ s32 f_TurnWindmillCutsceneActorTowardTarget(u8 *a) {
     return 0;
 }
 
-s32 func_8011AB84(u8 *a) {
+s32 f_WindmillStage8WaitScriptStep(u8 *a) {
     switch (a[0x78]) {
     case 0:
         S16_AT(a, 0x42) = 15;
@@ -8556,7 +8556,7 @@ s32 func_8011AB84(u8 *a) {
     }
 }
 
-s32 func_8011ABF0(u8 *a) {
+s32 f_WindmillStage9WaitScriptStep(u8 *a) {
     switch (a[0x78]) {
     case 0:
         S16_AT(a, 0x42) = 18;
@@ -8573,7 +8573,7 @@ s32 func_8011ABF0(u8 *a) {
     }
 }
 
-s32 func_8011AC5C(u8 *a) {
+s32 f_UpdateWinInteractionState1(u8 *a) {
     s32 i;
 
     a[0x5F] = 0;
@@ -9618,7 +9618,7 @@ void f_UpdateFishermanNpcModel(Actor *actor) {
     }
 }
 
-s32 func_8011CDB8(u8 *a) {
+s32 f_NetBridgeStage7WaitScriptStep(u8 *a) {
     switch (a[0x78]) {
     case 0:
         S16_AT(a, 0x72) = 5;
@@ -15933,7 +15933,7 @@ void f_RunStarShapedCogRequirementDialogue(Actor *actor) {
     f_AdvanceActorAnimationAndStoreCompletion(actor);
 }
 
-s32 func_80129100(u8 *a) {
+s32 f_TurnBucketNpcScriptStep(u8 *a) {
     if (((U16_AT(a, 0x72) - U16_AT(a, 0x58)) & 0xFFF) < 0x800) {
         S16_AT(a, 0x58) += 0x3C;
     } else {
@@ -18232,7 +18232,7 @@ void f_GrantRedKeyReward(Actor *actor) {
     actor->state = 3;
 }
 
-void func_8012E034(void *arg0)
+void f_InitializeQuestRewardSprite(void *arg0)
 {
   int new_var;
   *((s8 *) (((signed char *) arg0) + 0xB)) = 0x10;
@@ -24495,7 +24495,7 @@ void f_HandleCurvedSupportContactEmitterActor(Actor *actor) {
     }
 }
 
-void func_8013AEC0(void *arg0) {
+void f_SetCarriedChickBounds(void *arg0) {
     S16_AT(arg0, 0x80) = 0x50;
     S16_AT(arg0, 0x82) = 0xA0;
     S16_AT(arg0, 0x84) = 0xC8;
@@ -24503,7 +24503,7 @@ void func_8013AEC0(void *arg0) {
     S16_AT(arg0, 0x40) = 0x1E;
 }
 
-void func_8013AEEC(void *arg0) {
+void f_ActivateContactEmitter(void *arg0) {
     if (U8_AT(arg0, 5) == 0) {
         S8_AT(arg0, 4) = 1;
         S8_AT(arg0, 0) = 1;
@@ -25478,7 +25478,7 @@ typedef struct {
 typedef struct { s16 vx, vy, vz, pad; } T2SVec;
 extern void *g_UiPrimitiveCursor;
 extern void f_SetEffectRenderTransform();
-/* func_8013EBA0, inlined */
+/* f_DarkenFireColorByDistance, inlined */
 static inline void Fade(u8 *a, u8 *z, u8 *c, s8 x)
 {
     s32 r, g, b;
@@ -26397,7 +26397,7 @@ void f_DrawCurvedSupportSegments(u8 *a)
     }
 }
 
-void func_8013EBA0(u8 *a, u8 *z, u8 *c, s32 x)
+void f_DarkenFireColorByDistance(u8 *a, u8 *z, u8 *c, s32 x)
 {
     s32 r, g, b;
     s16 d;
@@ -29438,7 +29438,7 @@ s32 f_ClassifyTownCreatureWorldRegion(s32 k, u8 *b) {
 
 typedef struct { u8 pad[6]; u8 b6, b7; } TC8;
 extern TC8 D_8014BF04_TC8Array[];
-void func_80145CD0(u8 *a, s32 i)
+void f_SetTownCreatureFaceParts(u8 *a, s32 i)
 {
     u8 *m = g_FileTableEntry22;
     u8 *k = D_8014BF58;

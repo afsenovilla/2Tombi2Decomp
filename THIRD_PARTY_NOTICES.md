@@ -1,6 +1,6 @@
 # Third-party notices
 
-- Function names in `config/symbol_addrs_*.txt` marked `// t2e` come from
+- Function names in `config/symbol_addrs_*.txt` marked `// t2e`, and most of the 2817 given on 2026-12-31, come from
   [Tomba2Edit](https://github.com/SiergiejW/Tomba2Edit) by SiergiejW and the
   [Tomba Club](https://tomba.club) community research it builds on (docs/TOMBA2EDIT.md). Tomba2Edit is MIT
   licensed, Copyright (c) 2026 SiergiejW; names and facts are used with credit, no code is copied.

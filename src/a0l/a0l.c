@@ -55,7 +55,7 @@ typedef struct {
 extern u8 D_800BFA58_u8;
 extern PartPos D_801178E0[];
 extern u8 g_ScriptedInteractionMode;
-/* func_801094B8, inlined */
+/* f_SetEndingTombaPartModels, inlined */
 static inline void inl_801094B8(Tomba *tomba)
 {
     s32 k = 0x27;
@@ -71,7 +71,7 @@ static inline void inl_801094B8(Tomba *tomba)
         *(s16 *)((tomba->parts)[i] + 4) = D_801178E0[i].z;
     }
 }
-void func_801092E8(Tomba *tomba)
+void f_InitializeEndingTomba(Tomba *tomba)
 {
     GameState *g = &g_GameState;
 
@@ -117,7 +117,7 @@ void func_801092E8(Tomba *tomba)
     tomba->subStep = 0;
 }
 
-void func_801094B8(u8 *a)
+void f_SetEndingTombaPartModels(u8 *a)
 {
     s32 k = 0x27;
     s32 i;
@@ -647,7 +647,7 @@ extern u8 *g_UiPrimitiveCursor;
 extern u8 *g_RenderOrderingTables;
 extern s16 g_Tomba_yaw;
 extern u8 D_8011605C[];
-void func_8010A768(u8 *a)
+void f_InitializeEndingCamera(u8 *a)
 {
     if (a[2] == 0) {
         D_800BFA55 = 0;
@@ -792,7 +792,7 @@ typedef struct {
     u16 uv2;
     u16 pad;
 } T2PolyGT3;
-u32 *func_8010AA4C(u32 *f, u32 *ot, s32 n)
+u32 *f_DrawOverlayGt3Batch_8010AA4C(u32 *f, u32 *ot, s32 n)
 {
     s32 sz[6];
     s32 *otz = (s32 *)0x1F800004;
@@ -900,7 +900,7 @@ typedef struct {
 } T2PolyGT4;
 /* As f_DrawPackedColorGt4Batch of the other areas; here kind 2 also sorts by the furthest corner, 100
  * further back. */
-u32 *func_8010AD40(u32 *f, u32 *ot, s32 n)
+u32 *f_DrawOverlayGt4Batch_8010AD40(u32 *f, u32 *ot, s32 n)
 {
     s32 sz[8];
     s32 *otz = (s32 *)0x1F800004;
@@ -1050,9 +1050,9 @@ void f_DrawAreaEnvironment(PartList *a)
     for (; p < end; p++) {
         e = &tbl[*p];
         v = *e;
-        r = func_8010AA4C(e + 1, ot, v & 0xFF);
+        r = f_DrawOverlayGt3Batch_8010AA4C(e + 1, ot, v & 0xFF);
         v >>= 16;
-        func_8010AD40(r, ot, v & 0xFF);
+        f_DrawOverlayGt4Batch_8010AD40(r, ot, v & 0xFF);
     }
 }
 
@@ -1130,11 +1130,11 @@ void f_CollectVisibleMeshCells(u8 *a)
     v2.vy /= 640;
     a[6] = 0;
     if (g_AreaSection != 0 && g_AreaSection != 2 && g_AreaSection != 3) {
-        func_8010B61C(a, &v0, &v1, &v2);
+        f_CollectEndingCellsInTriangle(a, &v0, &v1, &v2);
     }
 }
 
-void func_8010B4EC(u8 *a, s32 x, s32 y0, s32 y1)
+void f_AddVisibleCellsInColumn(u8 *a, s32 x, s32 y0, s32 y1)
 {
     s16 *t;
     s16 h;
@@ -1183,7 +1183,7 @@ void func_8010B4EC(u8 *a, s32 x, s32 y0, s32 y1)
     }
 }
 
-void func_8010B61C(u8 *a, s32 *p0, s32 *p1, s32 *p2) {
+void f_CollectEndingCellsInTriangle(u8 *a, s32 *p0, s32 *p1, s32 *p2) {
     s32 x0 = p0[0], y0 = p0[1];
     s32 x1 = p1[0], y1 = p1[1];
     s32 x2 = p2[0], y2 = p2[1];
@@ -1212,11 +1212,11 @@ void func_8010B61C(u8 *a, s32 *p0, s32 *p1, s32 *p2) {
     else sl2 = ((x2 - x1) << 16) / (y2 - y1);
     sl3 = (dx2 << 16) / dy2;
     if (-dy2 * dx1 + dx2 * dy1 > 0) {
-        for (y = y0; y < y1; y++) { func_8010B4EC(a, y, xl >> 16, xr >> 16); xl += sl1; xr += sl3; }
-        for (; y <= y2; y++) { func_8010B4EC(a, y, xl >> 16, xr >> 16); xl += sl2; xr += sl3; }
+        for (y = y0; y < y1; y++) { f_AddVisibleCellsInColumn(a, y, xl >> 16, xr >> 16); xl += sl1; xr += sl3; }
+        for (; y <= y2; y++) { f_AddVisibleCellsInColumn(a, y, xl >> 16, xr >> 16); xl += sl2; xr += sl3; }
     } else {
-        for (y = y0; y < y1; y++) { func_8010B4EC(a, y, xl >> 16, xr >> 16); xr += sl1; xl += sl3; }
-        for (; y <= y2; y++) { func_8010B4EC(a, y, xl >> 16, xr >> 16); xl += sl3; xr += sl2; }
+        for (y = y0; y < y1; y++) { f_AddVisibleCellsInColumn(a, y, xl >> 16, xr >> 16); xr += sl1; xl += sl3; }
+        for (; y <= y2; y++) { f_AddVisibleCellsInColumn(a, y, xl >> 16, xr >> 16); xl += sl3; xr += sl2; }
     }
 }
 
@@ -1315,7 +1315,7 @@ typedef struct {
 #define C0(p) (*(u32 *)&(p)->r0)
 extern G4 *g_UiPrimitiveCursor_G4Ptr;
 extern u32 *g_RenderOrderingTables_u32Ptr;
-void func_8010BB64(void) {
+void f_DrawEndingUpperGradient(void) {
     G4 *p = g_UiPrimitiveCursor_G4Ptr;
     s32 y = (-(D_1F8000F0 * 2280)) >> 12;
     s32 i;
@@ -1368,7 +1368,7 @@ void func_8010BB64(void) {
     g_UiPrimitiveCursor_G4Ptr = p;
 }
 
-void func_8010BCA8(void) {
+void f_DrawEndingLowerGradient(void) {
     s32 y = (-(D_1F8000F0 * 2280)) >> 12;
     G4 *p = g_UiPrimitiveCursor_G4Ptr;
     G4 *q;
@@ -1449,7 +1449,7 @@ void f_DrawWrappedTilemapLayer(u8 *a)
     last = NULL;
     if (g[1] == 1) {
         if (g[0x1E5] < 4) {
-            func_8010BB64();
+            f_DrawEndingUpperGradient();
         }
         return;
     }
@@ -1457,7 +1457,7 @@ void f_DrawWrappedTilemapLayer(u8 *a)
         return;
     }
     if (g[1] == 5) {
-        func_8010BCA8();
+        f_DrawEndingLowerGradient();
     }
     x0 = sx - 160;
     y0 = sy - 120;
@@ -1535,7 +1535,7 @@ extern s32 D_8011587C[];
 extern s32 D_80115864[];
 /* Draws a small model whose picture has eight frames, side by side in the texture, and a flat effect with
  * the same frame over it. */
-void func_8010C1D8(u8 *a)
+void f_DrawOverlayGt4Batch_8010C1D8(u8 *a)
 {
     T2SVec v[4];
     T2Vec sc;
@@ -1674,7 +1674,7 @@ extern s16 g_TombaY_s16;
 extern s16 g_TombaZ_s8Array;
 extern u8 g_Tomba_u8Array[];
 extern s32 D_80115894;
-void func_8010C7F4(u8 *a)
+void f_DrawAreaEffect00(u8 *a)
 {
     T2Tab4 tab;
     s16 v[4];
@@ -1911,7 +1911,7 @@ s32 f_UpdateEndingIllustrationPanels(s32 kind)
 extern u16 g_TombaX_u16;
 extern u16 g_TombaY;
 extern u16 g_TombaZ_u16;
-void func_8010CF6C(Actor *a0)
+void f_UpdateAreaEffect00(Actor *a0)
 {
     Actor *a = a0;
     u16 x, y, z;
@@ -1948,7 +1948,7 @@ void f_ResetEndingIllustrationState(void) {
     D_8011A6D0 = 0;
 }
 
-void func_8010D058(s32 i, s32 b, s32 c, s32 d, s32 e)
+void f_AddDrawModeAtDepth(s32 i, s32 b, s32 c, s32 d, s32 e)
 {
     u8 *m = g_UiPrimitiveCursor;
 
@@ -2102,12 +2102,12 @@ void f_UpdateEndingScriptController(Actor *actor)
 }
 
 extern u8 D_800BF841;
-s32 func_8010D460(void *arg0) {
+s32 f_SetEndingSignalScriptStep(void *arg0) {
     D_800BF841 = U8_AT(arg0, 0x72);
     return 1;
 }
 
-s32 func_8010D474(void *arg0) {
+s32 f_AddToEndingStageScriptStep(void *arg0) {
     U8_AT(arg0, 7) = (u8) (U8_AT(arg0, 7) + U8_AT(arg0, 0x72));
     return 1;
 }
@@ -2145,15 +2145,15 @@ void f_UpdateEndingArea4Script(Actor *actor)
     }
 }
 
-void func_8010D558(void *arg0) {
+void f_RunEndingScriptThenRemove(void *arg0) {
     f_RunActorScriptInterpreter();
     if (U8_AT(arg0, 0x70) == 0xFF) {
         S8_AT(arg0, 4) = 3;
     }
 }
 
-void func_8010C1D8(u8 *a);
-void func_8010D590(Actor *actor)
+void f_DrawOverlayGt4Batch_8010C1D8(u8 *a);
+void f_UpdateSteamColumnActor(Actor *actor)
 {
     u8 *p = (u8 *)&actor->unk60;
     s16 v;
@@ -2164,7 +2164,7 @@ void func_8010D590(Actor *actor)
     switch (actor->state) {
     case 0:
         actor->renderKind = 0x20;
-        S32_AT(actor, 0x18) = (s32)func_8010C1D8;
+        S32_AT(actor, 0x18) = (s32)f_DrawOverlayGt4Batch_8010C1D8;
         S16_AT(actor, 0x80) = 0x46;
         S16_AT(actor, 0x82) = 0x8C;
         actor->flags = 2;
@@ -2260,7 +2260,7 @@ extern u8 D_800A4BC8[];
 extern u16 D_80115CB4[];
 extern u8 *D_80115C9C[];
 extern u8 D_8011B154[];
-void func_8010D8F0(Actor *actor)
+void f_UpdateEndingZippoActor(Actor *actor)
 {
     u8 *g;
 
@@ -2318,7 +2318,7 @@ void func_8010D8F0(Actor *actor)
     }
 }
 
-s32 func_8010DB44(void *arg0) {
+s32 f_AdvanceChildActorScriptStep(void *arg0) {
     void *temp_v1;
 
     temp_v1 = S16_AT(arg0, 0x72) + arg0;
@@ -2332,7 +2332,7 @@ extern u8 D_8011A738[];
 extern u8 D_80117868[];
 extern u16 D_80116050[];
 extern s32 D_80116038[];
-void func_8010DB68(u8 *a)
+void f_UpdateEndingCharlesActor(u8 *a)
 {
     s32 s = a[4];
     u8 *p;
@@ -2398,11 +2398,11 @@ void func_8010DB68(u8 *a)
                 S16_AT(a, 0x50) = U16_AT(a, 0x32) - U16_AT(o, 0x32);
                 S16_AT(a, 0x52) = U16_AT(a, 0x36) - U16_AT(o, 0x36);
             case 1:
-                func_80111CFC(a);
+                f_UpdateEndingCharlesState1_1(a);
                 S16_AT(a, 0x32) += 0x14;
                 break;
             case 2:
-                func_80111CFC(a);
+                f_UpdateEndingCharlesState1_1(a);
                 break;
             case 3:
                 S16_AT(a, 0x44) = 0xC00;
@@ -2434,7 +2434,7 @@ void func_8010DB68(u8 *a)
     }
 }
 
-s32 func_8010DF90(void *arg0) {
+s32 f_AdvanceChildActorScriptStep_8010DF90(void *arg0) {
     void *temp_v1;
 
     temp_v1 = S16_AT(arg0, 0x72) + arg0;
@@ -2442,12 +2442,12 @@ s32 func_8010DF90(void *arg0) {
     return 1;
 }
 
-s32 func_8010DFB4(void *arg0) {
+s32 f_SetNpcDialogue1ScriptStep(void *arg0) {
     S8_AT(arg0, 0x5E) = 1;
     return 1;
 }
 
-s32 func_8010DFC4(u8 *a)
+s32 f_WaitEndingSignalScriptStep(u8 *a)
 {
     if (D_800BF841 != 0) {
         a[0x5E] = 1;
@@ -2470,7 +2470,7 @@ extern u8 D_800BFA56;
 extern u8 D_80117338[];
 extern u8 D_8011AF2C[];
 extern u8 D_800A3D18[];
-/* func_8010E45C, inlined */
+/* f_PlaceTabbyOnCarrier, inlined */
 static inline void inl_8010E45C(u8 *a)
 {
     u8 *o;
@@ -2485,7 +2485,7 @@ static inline void inl_8010E45C(u8 *a)
     *(s16 *)(a + 0x36) = *(s16 *)(o + 0x36) + g_ScratchVectorOut.vz;
     *(s16 *)(a + 0x56) = *(s16 *)(o + 0x56);
 }
-/* func_8010E530, inlined */
+/* f_StartTabbyEndingScript, inlined */
 static inline void inl_8010E530(u8 *a)
 {
     *(s16 *)(a + 0x56) = 0x1BC;
@@ -2495,7 +2495,7 @@ static inline void inl_8010E530(u8 *a)
     f_LoadActorScript(a, D_8011605C);
     a[0x70] = 2;
 }
-/* func_8010E5F0, inlined */
+/* f_StartTabbyWaiting, inlined */
 static inline void inl_8010E5F0(u8 *a)
 {
     a[0xB] = (a[0xB] & 0xC0) | 0x80;
@@ -2503,7 +2503,7 @@ static inline void inl_8010E5F0(u8 *a)
     *(s16 *)(a + 0x56) = f_CalculateYawFromPositionToPoint(a + 0x2C, g_TombaX_s8Array, g_TombaZ_s8Array);
     D_1F80024C = a;
 }
-void func_8010DFEC(u8 *a)
+void f_UpdateTabbyActor(u8 *a)
 {
     s32 *o;
     s32 v;
@@ -2587,7 +2587,7 @@ void func_8010DFEC(u8 *a)
 
 extern s32 g_FileTableEntry32;
 extern s32 g_FileTableEntry14;
-s32 func_8010E3D4(Actor *actor)
+s32 f_SetTabbyAnimationSet(Actor *actor)
 {
     if (!(actor->scriptCommand & 0x8000)) {
         AS_S32(actor->resource) = g_FileTableEntry32;
@@ -2600,12 +2600,12 @@ s32 func_8010E3D4(Actor *actor)
     return 1;
 }
 
-void func_8010E438(Actor *actor)
+void f_SetTabbyAnimation1(Actor *actor)
 {
     f_SetActorAnimation(actor, 1, 0);
 }
 
-void func_8010E45C(u8 *a)
+void f_PlaceTabbyOnCarrier(u8 *a)
 {
     u8 *o;
 
@@ -2620,12 +2620,12 @@ void func_8010E45C(u8 *a)
     *(s16 *)(a + 0x56) = *(s16 *)(o + 0x56);
 }
 
-s32 func_8010E51C(void *arg0) {
+s32 f_StoreEndingValueScriptStep(void *arg0) {
     g_Area0SpawnedIndexedPickupMask = (s32) S16_AT(arg0, 0x72);
     return 1;
 }
 
-void func_8010E530(Actor *actor)
+void f_StartTabbyEndingScript(Actor *actor)
 {
     S16_AT(actor, 0x56) = 0x1BC;
     g_Tomba_yaw = 0x309;
@@ -2635,7 +2635,7 @@ void func_8010E530(Actor *actor)
     actor->scriptStatus = 2;
 }
 
-void func_8010E598(void *arg0) {
+void f_RunEndingScriptOnce(void *arg0) {
     if (U8_AT(arg0, 5) == 0) {
         f_RunActorScriptInterpreter();
         if (U8_AT(arg0, 0x70) == 0xFF) {
@@ -2644,8 +2644,8 @@ void func_8010E598(void *arg0) {
     }
 }
 
-void func_80111744();
-void func_8010E5F0(Actor *actor)
+void f_UpdateEndingPropActor();
+void f_StartTabbyWaiting(Actor *actor)
 {
     actor->renderKind = (actor->renderKind & 0xC0) | 0x80;
     f_SetActorAnimation(actor, 3, 0);
@@ -2653,7 +2653,7 @@ void func_8010E5F0(Actor *actor)
     D_1F80024C = actor;
 }
 
-void func_8010E650(Actor *actor)
+void f_UpdateTabbyFacingTomba(Actor *actor)
 {
     switch (actor->subState) {
     case 0:
@@ -2821,12 +2821,12 @@ void f_UpdateEndingMysteryActor(Actor *actor)
     }
 }
 
-s32 func_8010EB90(Actor *actor)
+s32 f_SpawnEndingBranchPropScriptStep(Actor *actor)
 {
     Actor *r = f_AllocateActor(actor, 0, 3, 0x10);
 
     if (r != NULL) {
-        r->callback = func_80111744;
+        r->callback = f_UpdateEndingPropActor;
         r->subtype = 5;
         r->behaviour = actor->unkBF - 1;
         return 1;
@@ -2836,19 +2836,19 @@ s32 func_8010EB90(Actor *actor)
 
 extern s8 D_800BFA58;
 extern M2C_UNK g_Tomba;
-s32 func_8010EBF0(void *arg0) {
+s32 f_SelectEndingBranchScriptStep(void *arg0) {
     if (U8_AT(arg0, 0xBF) == 1) {
         D_800BFA58 = 0;
     } else {
         D_800BFA58 = 1;
     }
-    func_801094B8(&g_Tomba);
+    f_SetEndingTombaPartModels(&g_Tomba);
     return 1;
 }
 
 extern u16 D_801163EC[];
 extern u16 g_FrameCounter;
-s32 func_8010EC30(u8 *a)
+s32 f_TombaHopsToPointScriptStep(u8 *a)
 {
     Actor *g = g_Tomba_u8Array;
     u16 *t = D_801163EC + S16_AT(a, 0x72) * 3;
@@ -2909,7 +2909,7 @@ s32 func_8010EC30(u8 *a)
 }
 
 typedef struct { u8 pad[0xC0]; u8 *parts[8]; } ActEF28;
-s32 func_8010EF28(u8 *a)
+s32 f_TombaJumpsOntoPropScriptStep(u8 *a)
 {
     Actor *g = g_Tomba_u8Array;
     s32 i;
@@ -2938,8 +2938,8 @@ s32 func_8010EF28(u8 *a)
                 f_SetActorPartModel(((ActEF28 *)g)->parts[i], 0x2F, i);
             }
             f_SetTombaAnimation(g, 0x67, 4);
-            func_80111F3C(a, 0);
-            func_80111F3C(a, 1);
+            f_SpawnEndingPropActor(a, 0);
+            f_SpawnEndingPropActor(a, 1);
             a[0x78]++;
         }
     case 2:
@@ -2967,7 +2967,7 @@ s32 func_8010EF28(u8 *a)
     return 0;
 }
 
-void func_8010F250(Actor *actor)
+void f_UpdateWinWatchesTomba(Actor *actor)
 {
     if (D_800BF841 != 0) {
         actor->active = 1;
@@ -2998,7 +2998,7 @@ void func_8010F250(Actor *actor)
 extern u8 D_801173B0[];
 extern u8 D_8011AC80[];
 extern u8 D_801163F8[];
-void func_8010F34C(Actor *actor)
+void f_UpdateWinActor(Actor *actor)
 {
     s32 *o;
     s32 s = actor->state;
@@ -3041,7 +3041,7 @@ void func_8010F34C(Actor *actor)
             }
             break;
         case 5:
-            func_8010F250(actor);
+            f_UpdateWinWatchesTomba(actor);
             break;
         }
         break;
@@ -3077,7 +3077,7 @@ static inline s16 *at(s16 *t, Actor *actor)
 }
 /* The one who carries Tomba in the first scene of the ending, along a path from a table; in area 5 it only
  * stands there. */
-void func_8010F56C(Actor *actor)
+void f_UpdateEndingBaronActor(Actor *actor)
 {
     u8 *g;
     s16 *p;
@@ -3205,7 +3205,7 @@ void func_8010F56C(Actor *actor)
 
 extern u8 D_801177F0[];
 extern u8 D_8011A738_u8Array[];
-void func_8010FA48(Actor *actor)
+void f_UpdateEndingGranActor(Actor *actor)
 {
     u8 *g;
     u8 *s;
@@ -3281,7 +3281,7 @@ M2C_UNK f_DestroyActor(void *);
 extern M2C_UNK g_FileTable_unk;
 extern M2C_UNK D_801174A0;
 extern M2C_UNK D_8011AEAC;
-void func_8010FC58(Actor *actor)
+void f_UpdateEndingArkActor(Actor *actor)
 {
     u8 *g;
 
@@ -3337,7 +3337,7 @@ M2C_UNK f_DestroyActor(void *);
 /* extern */
 extern M2C_UNK D_80117590;
 extern M2C_UNK D_8011A738_unk;
-void func_8010FDB4(Actor *actor)
+void f_UpdateEndingMinerActor(Actor *actor)
 {
     u8 *g;
 
@@ -3382,7 +3382,7 @@ typedef struct { u8 pad[0x38]; s32 x38; u8 pad2[0x28]; s32 x64; s32 x68; s32 x6C
 extern OtCtx g_FileTable;
 typedef struct { u8 pad[0x80]; s16 w[4]; } Box80;
 extern u8 D_80117688[];
-void func_8010FF10(Actor *actor)
+void f_UpdateEndingKomaActor(Actor *actor)
 {
     s32 s = actor->state;
     switch (s) {
@@ -3421,7 +3421,7 @@ void func_8010FF10(Actor *actor)
 }
 
 extern u8 D_80117610[];
-void func_80110094(Actor *actor)
+void f_UpdateEndingImaActor(Actor *actor)
 {
     s32 s = actor->state;
     switch (s) {
@@ -3460,7 +3460,7 @@ void func_80110094(Actor *actor)
 }
 
 extern u8 D_80117700[];
-void func_80110218(Actor *actor)
+void f_UpdateEndingRiomaActor(Actor *actor)
 {
     s32 s = actor->state;
     switch (s) {
@@ -3499,7 +3499,7 @@ void func_80110218(Actor *actor)
 }
 
 extern u8 D_80117518[];
-void func_8011039C(Actor *actor)
+void f_UpdateEndingPhamActor(Actor *actor)
 {
     s32 s = actor->state;
     switch (s) {
@@ -3545,7 +3545,7 @@ void func_8011039C(Actor *actor)
 s16 f_StepWrappedAngleToward(s16, s16, M2C_UNK);
 /* extern */
 extern M2C_UNK D_80117778;
-void func_80110548(Actor *actor)
+void f_UpdateEndingSisterActor(Actor *actor)
 {
     u8 *g;
 
@@ -3627,7 +3627,7 @@ extern s16 g_FreeModelPartCount;
 typedef struct { u8 pad[0xC0]; u8 *parts[1]; } PartsOwner;
 typedef struct { s16 v[5]; } PartInit5;
 extern PartInit5 D_8011A678[];
-void func_801107DC(PartsOwner *a)
+void f_InitializeTwoPartEndingProp(PartsOwner *a)
 {
     s32 i;
     u8 *q;
@@ -3659,7 +3659,7 @@ void func_801107DC(PartsOwner *a)
 }
 
 extern PartInit5 D_8011A68C[];
-void func_80110918(PartsOwner *a)
+void f_InitializeEndingAircraft(PartsOwner *a)
 {
     s32 i;
     u8 *q;
@@ -3691,7 +3691,7 @@ void func_80110918(PartsOwner *a)
     D_1F800248 = (u8 *)a;
 }
 
-void func_80110A44(Actor *actor) {
+void f_SpawnAircraftDust(Actor *actor) {
     s32 pos[4];
     s16 *v;
     s32 *o;
@@ -3720,7 +3720,7 @@ void func_80110A44(Actor *actor) {
 #define M(p, o) MEMBER_AT(s16, p, o)
 /* The thing Tomba stands on in the last scene of the ending: it sways, shakes, leaves at full speed and in
  * the end throws him off. */
-void func_80110BA0(u8 *a)
+void f_UpdateAircraftTakeOff(u8 *a)
 {
     Tomba *tomba = g_Tomba_u8Array;
     u8 *p;
@@ -3845,7 +3845,7 @@ void func_80110BA0(u8 *a)
     }
 }
 
-void func_80111094(u8 *a)
+void f_UpdateEndingAircraft(u8 *a)
 {
     s32 pos[4];
     u8 *g = (u8 *)&g_GameState;
@@ -3860,9 +3860,9 @@ void func_80111094(u8 *a)
     case 5:
         switch (a[0x5E]) {
         case 0:
-            func_80110BA0(a);
+            f_UpdateAircraftTakeOff(a);
             f_UpdateActorUnscaledModelTransforms(a);
-            func_80110A44(a);
+            f_SpawnAircraftDust(a);
             if (S16_AT(a, 0x48) != 0 && !(g_FrameCounter & 7)) {
                 id = 0xD;
                 if (S16_AT(a, 0x58) > 0) {
@@ -3915,7 +3915,7 @@ static inline u8 *GS(void)
 {
     return g_SceneState;
 }
-void func_80111298(u8 *a)
+void f_UpdateEndingResultText(u8 *a)
 {
     char buf[8];
     struct { u8 a, b; s16 h; } q;
@@ -3973,9 +3973,9 @@ void func_80111298(u8 *a)
         s = a + 0x44;
         for (; i < *(s16 *)(a + 0xE); i++) {
             if (i == 0) {
-                func_80071C48(a, (s16)x, (s16)y);
+                f_AnimateHudPopupLabel(a, (s16)x, (s16)y);
             } else {
-                func_80071CF4(a, (s16)x, (s16)y, i);
+                f_AnimateHudPopupDigit(a, (s16)x, (s16)y, i);
             }
             r.x = *(u16 *)(a + 0x2E);
             r.y = *(u16 *)(a + 0x32);
@@ -4004,7 +4004,7 @@ void func_80111298(u8 *a)
     }
 }
 
-void func_801115A4(u8 *a)
+void f_UpdateItemThrownToOwner(u8 *a)
 {
     u8 *o = *(u8 **)(a + 0x10);
 
@@ -4053,7 +4053,7 @@ static inline void inl_80111DB0(void *a)
     f_InitializeSinglePartActorModel(a, 0xC, 0x6);
     f_UpdateActorUnscaledModelTransforms(a);
 }
-/* func_80111DF0, inlined */
+/* f_FormatEndingScoreText, inlined */
 static inline void inl_80111DF0(u8 *a)
 {
     u8 *s;
@@ -4079,7 +4079,7 @@ static inline void inl_80111DF0(u8 *a)
         a[4] = 0;
     }
 }
-/* func_80111EB0, inlined */
+/* f_InitializeEndingSprite1Or2, inlined */
 static inline void inl_80111EB0(u8 *a)
 {
     *(void **)(a + 0x3C) = g_FileTableEntry10;
@@ -4096,7 +4096,7 @@ static inline void inl_80111EB0(u8 *a)
     a[0x47] = 0;
     *(s16 *)(a + 0x36) = 0x960;
 }
-/* func_80111FA4, inlined */
+/* f_InitializeEndingFloatingSprite, inlined */
 static inline void inl_80111FA4(u8 *a)
 {
     s32 k;
@@ -4147,11 +4147,11 @@ static inline void inl_80112130(u8 *a)
     *(s16 *)(a + 0x5A) = 0;
     a[0x47] = 0;
 }
-/* func_80111C28, inlined */
+/* f_ShowEndingProp, inlined */
 static inline void inl_80111C28(void *arg0) {
     S8_AT(arg0, 1) = 1;
 }
-/* func_80111C34, inlined */
+/* f_OpenEndingPropLid, inlined */
 static inline void inl_80111C34(u8 *a)
 {
     switch (a[5]) {
@@ -4172,11 +4172,11 @@ static inline void inl_80111C34(u8 *a)
     f_QueueClass2Or9ActorForRender(a);
     f_UpdateActorUnscaledModelTransforms(a);
 }
-/* func_80111DE4, inlined */
+/* f_ShowEndingProp_80111DE4, inlined */
 static inline void inl_80111DE4(void *arg0) {
     S8_AT(arg0, 1) = 1;
 }
-/* func_8011208C, inlined */
+/* f_UpdateEndingFloatingSprite, inlined */
 static inline void inl_8011208C(u8 *a)
 {
     s32 v;
@@ -4189,7 +4189,7 @@ static inline void inl_8011208C(u8 *a)
     *(s16 *)(a + 0x62) += 4 + (rand() & 3);
     *(s16 *)(a + 0x66) += 0x30;
 }
-void func_80111744(u8 *a)
+void f_UpdateEndingPropActor(u8 *a)
 {
     switch (a[4]) {
     case 0:
@@ -4199,10 +4199,10 @@ void func_80111744(u8 *a)
             inl_80111BF4(a);
             break;
         case 1:
-            func_801107DC(a);
+            f_InitializeTwoPartEndingProp(a);
             break;
         case 2:
-            func_80110918(a);
+            f_InitializeEndingAircraft(a);
             break;
         case 3:
             inl_80111DB0(a);
@@ -4230,16 +4230,16 @@ void func_80111744(u8 *a)
             inl_80111C34(a);
             break;
         case 2:
-            func_80111094(a);
+            f_UpdateEndingAircraft(a);
             break;
         case 3:
             inl_80111DE4(a);
             break;
         case 4:
-            func_80111298(a);
+            f_UpdateEndingResultText(a);
             break;
         case 5:
-            func_801115A4(a);
+            f_UpdateItemThrownToOwner(a);
             break;
         case 6:
             inl_8011208C(a);
@@ -4264,11 +4264,11 @@ void f_InitializeStaticModelActor(Actor *actor)
     f_UpdateActorUnscaledModelTransforms(actor);
 }
 
-void func_80111C28(void *arg0) {
+void f_ShowEndingProp(void *arg0) {
     S8_AT(arg0, 1) = 1;
 }
 
-void func_80111C34(Actor *actor)
+void f_OpenEndingPropLid(Actor *actor)
 {
     switch (actor->subState) {
     case 0:
@@ -4289,7 +4289,7 @@ void func_80111C34(Actor *actor)
     f_UpdateActorUnscaledModelTransforms(actor);
 }
 
-void func_80111CFC(Actor *actor)
+void f_UpdateEndingCharlesState1_1(Actor *actor)
 {
     u8 *o;
 
@@ -4310,11 +4310,11 @@ void f_InitializeStaticModelActor2(Actor *actor)
     f_UpdateActorUnscaledModelTransforms(actor);
 }
 
-void func_80111DE4(void *arg0) {
+void f_ShowEndingProp_80111DE4(void *arg0) {
     S8_AT(arg0, 1) = 1;
 }
 
-void func_80111DF0(u8 *a)
+void f_FormatEndingScoreText(u8 *a)
 {
     u8 *s;
     s32 n;
@@ -4340,7 +4340,7 @@ void func_80111DF0(u8 *a)
     }
 }
 
-void func_80111EB0(Actor *actor)
+void f_InitializeEndingSprite1Or2(Actor *actor)
 {
     actor->resource = g_FileTableEntry10;
     if (actor->behaviour == 0) {
@@ -4357,12 +4357,12 @@ void func_80111EB0(Actor *actor)
     actor->z = 0x960;
 }
 
-u8 *func_80111F3C(void *a, u8 b)
+u8 *f_SpawnEndingPropActor(void *a, u8 b)
 {
     Actor *r = f_AllocateActor(0, 0, 3, 0x10);
 
     if (r != NULL) {
-        r->callback = func_80111744;
+        r->callback = f_UpdateEndingPropActor;
         r->subtype = 6;
         r->behaviour = b;
         AS_VOIDP(r->linked) = a;
@@ -4370,7 +4370,7 @@ u8 *func_80111F3C(void *a, u8 b)
     return r;
 }
 
-void func_80111FA4(Actor *actor)
+void f_InitializeEndingFloatingSprite(Actor *actor)
 {
     s32 k;
     s16 x, z, y, w;
@@ -4411,7 +4411,7 @@ void func_80111FA4(Actor *actor)
     }
 }
 
-void func_8011208C(u8 *a)
+void f_UpdateEndingFloatingSprite(u8 *a)
 {
     s32 v;
 
@@ -4435,7 +4435,7 @@ void f_InitializeTimedSpriteActor(Actor *actor)
     actor->unk47 = 0;
 }
 
-void func_80112180(void *arg0) {
+void f_MarkActorVisible(void *arg0) {
     S8_AT(arg0, 1) = 1;
 }
 
@@ -4480,7 +4480,7 @@ extern void (*D_8009D52C[])(u8 *);
 extern void (*D_800A4AF8[])(void);
 extern void (*D_800A4B50[])(void);
 extern void (*D_800A4AA0[])(u8 *);
-s32 func_801122B4(u8 *a)
+s32 f_RunScriptStep(u8 *a)
 {
     Tomba *tomba = g_Tomba_u8Array;
     u8 *o;
@@ -4590,7 +4590,7 @@ extern char D_80109180[];
 extern char D_80109198[];
 extern char D_801091C4[];
 void f_UploadEndingStrFrameSlice(void);
-s32 func_80112660(s32 idx)
+s32 f_PlayEndingMovie(s32 idx)
 {
     u8 buf[0x18];
     u8 c;
@@ -4749,7 +4749,7 @@ s32 f_DecodeNextEndingStrFrame(VlcEnv *dec, s32 b)
     s32 cnt = 2000;
     u32 *next;
 
-    while ((next = (u32 *)func_80112CDC(dec, b)) == NULL) {
+    while ((next = (u32 *)f_WaitForNextStrFrame(dec, b)) == NULL) {
         if (--cnt == 0) {
             return -1;
         }
@@ -4760,7 +4760,7 @@ s32 f_DecodeNextEndingStrFrame(VlcEnv *dec, s32 b)
     return 0;
 }
 
-u32 *func_80112CDC(DecEnv *dec, u32 limit)
+u32 *f_WaitForNextStrFrame(DecEnv *dec, u32 limit)
 {
     u32 *addr;
     StHeader *sector;

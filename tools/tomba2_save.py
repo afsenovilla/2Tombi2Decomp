@@ -4,8 +4,8 @@
   python3 -I tools/tomba2_save.py CARD.mcd BLOCK ap=1000 vitality=8 item.88=5 event.4=2 -o OUT.mcd
 
 A save is one 8 KB block: the title and icon frames, then at +0x380 the first 0x5F4 bytes of the game state (0x800BF870,
-include/game.h), 3 at +0x5FE and the xor of the 0x5FF bytes before at +0x5FF (BIN/CRD.BIN: func_8018B478, func_8018AEB8,
-func_8018B1A4).  An item or an event changes here exactly what the game's own functions change (f_AddInventoryQuantity,
+include/game.h), 3 at +0x5FE and the xor of the 0x5FF bytes before at +0x5FF (BIN/CRD.BIN: f_StartSaveFileWrite, f_WriteSaveFile,
+f_FinishSaveFileLoad).  An item or an event changes here exactly what the game's own functions change (f_AddInventoryQuantity,
 f_CompactInventoryAfterRemoval, f_StartEvent, f_UpdateEvent), except the AP an event gives.  The Android app has the same
 in Java (SaveGame.java).  The names are read from MAIN.EXE of the player's disc; none is in the repo."""
 import struct, sys

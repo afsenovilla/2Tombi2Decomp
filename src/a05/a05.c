@@ -129,7 +129,7 @@ extern u8 D_1F800136;
 extern u8 g_ScriptedInteractionMode;
 extern u8 g_SceneState[];
 extern u8 g_KujaraWashingTargetStateMask;
-void func_8010A704(void)
+void f_RunKujaraWashingPauseMenu(void)
 {
     u8 *a = g_CurrentCooperativeWorker;
     s32 r;
@@ -198,7 +198,7 @@ void f_ExitKujaraWashingMinigame(void)
 }
 
 extern u8 g_EventStaticExplosion;
-void func_8010A854(Tomba *tomba) {
+void f_HandleSummitFloorAndEdges(Tomba *tomba) {
     u8 *e = g_SceneState;
     u8 *g;
     u16 y;
@@ -276,7 +276,7 @@ void func_8010A854(Tomba *tomba) {
 }
 
 extern s32 g_ContactAngle_s32;
-s32 func_8010AA70(Tomba *tomba, Actor *actor)
+s32 f_HandleTombaWashingKujaraContact(Tomba *tomba, Actor *actor)
 {
     s32 r = f_ClassifyTombaActorCylinderContact(tomba, actor, 1);
     s32 x, z;
@@ -302,7 +302,7 @@ s32 func_8010AA70(Tomba *tomba, Actor *actor)
 }
 
 extern s8 g_ContactAngle[];
-void func_8010ABA0(Tomba *tomba, Actor *actor) {
+void f_HandleTombaToradakoContact(Tomba *tomba, Actor *actor) {
     s32 r;
 
     if (g_ScriptedInteractionMode != 0) {
@@ -379,7 +379,7 @@ extern u8 **g_ActorListBPrevious;
 extern u8 g_ActorListBPreviousCount;
 extern u8 g_Tomba[];
 #define CNT (*(u8 *)g_ActorLoopCount_u8)
-void *func_8010AD64(void) {
+void *f_FindConfiguredItemUseTargetInArea(void) {
     u8 **m = g_ActorListAPrevious;
     u8 **m2;
     Actor *o;
@@ -445,7 +445,7 @@ static inline void land_inl(Tomba *tomba, s32 y)
     POS_Y(tomba) = y << 16;
     f_ApplyTombaSupportedContactState(tomba);
 }
-s32 func_8010AF84(Tomba *tomba, Actor *actor) {
+s32 f_TestObjectCylinderContact(Tomba *tomba, Actor *actor) {
     s16 dx, dz, dy, e, f;
     u16 h, bh, ah;
     u16 r;
@@ -553,7 +553,7 @@ static inline s32 b424_near(Tomba *tomba, Actor *actor) {
     g_ContactAngle_s32 = ratan2(-dz, dx);
     return 1;
 }
-void func_8010B424(Tomba *tomba, Actor *actor) {
+void f_HandleTombaElectricObjectContact(Tomba *tomba, Actor *actor) {
     if (actor->behaviour != 0) {
         if (g_Tomba_statusFlags & 8) {
             if (!b424_near(tomba, actor)) {
@@ -577,7 +577,7 @@ void func_8010B424(Tomba *tomba, Actor *actor) {
     f_ResolveTombaRadialContactAndSide(tomba, actor);
 }
 
-void func_8010B5E8(Tomba *tomba, Actor *actor)
+void f_ResolveObjectContact(Tomba *tomba, Actor *actor)
 {
     s32 temp_lo;
     s32 temp_s1;
@@ -611,7 +611,7 @@ extern u16 g_ContactAngle_u16_2;
 extern s16 D_1F80018C;
 extern s16 D_1F80018E;
 extern u16 D_1F80008C_u16;
-void func_8010B724(Tomba *tomba, Actor *actor)
+void f_HandleTombaPushableContact(Tomba *tomba, Actor *actor)
 {
     s16 ang;
     s32 d;
@@ -703,7 +703,7 @@ void f_SnapListCActorsOntoCylinders(void)
     }
 }
 
-void func_8010BB54(Actor *actor, Actor *other)
+void f_PushKujaraOutOfObject(Actor *actor, Actor *other)
 {
     s16 dx = actor->x - other->x;
     s16 dz = actor->z - other->z;
@@ -730,7 +730,7 @@ void func_8010BB54(Actor *actor, Actor *other)
     }
 }
 
-void func_8010BCB8(Actor *actor, Actor *other, u8 *c)
+void f_TestModelPartCylinderContact(Actor *actor, Actor *other, u8 *c)
 {
     s16 dx = actor->x - *(u16 *)(c + 0x2C);
     s16 dz = actor->z - *(u16 *)(c + 0x34);
@@ -777,9 +777,9 @@ u8 f_ResolveActorPreviousListContacts(Actor *actor, s32 f)
             l++;
             if (p->flags & 1) {
                 if (p->variant == 0x3F) {
-                    func_8010BCB8(actor, p, p->parts[2]);
+                    f_TestModelPartCylinderContact(actor, p, p->parts[2]);
                 } else if (p->variant == 0x18) {
-                    func_8010BB54(actor, p);
+                    f_PushKujaraOutOfObject(actor, p);
                 }
             }
         }
@@ -798,14 +798,14 @@ u8 f_ResolveActorPreviousListContacts(Actor *actor, s32 f)
 }
 
 extern s32 D_1F800098;
-s32 func_8010BFAC(Tomba *tomba, Actor *actor, u8 *c) {
+s32 f_ResolveTombaBlockContact(Tomba *tomba, Actor *actor, u8 *c) {
     s16 dx, dz, dy, e, f, v;
     u16 h, bh, ah;
     u16 r;
     s32 ang, s, t, m;
 
     if (actor->unk62 == 0) {
-        return func_8001EC3C(tomba, actor);
+        return f_ResolveTombaSolidCylinderContact(tomba, actor);
     }
     dx = tomba->x - U16_AT(c, 0x2C);
     dz = tomba->z - U16_AT(c, 0x34);
@@ -920,7 +920,7 @@ done:
 }
 
 extern u8 D_1F800253;
-s32 func_8010C410(Tomba *tomba, Actor *actor)
+s32 f_PushTombaAboveOrBelowObject(Tomba *tomba, Actor *actor)
 {
     s16 dx = AS_U16(tomba->x) - AS_U16(actor->x);
     s16 dz = AS_U16(tomba->z) - AS_U16(actor->z);
@@ -989,7 +989,7 @@ void f_PushActorToContactSide(Actor *actor, Actor *other)
 
 extern s16 g_ActorListBCount_s16;
 extern u8 **g_ActorListB;
-void func_8010C6E0(void) {
+void f_DispatchTombaObjectContacts(void) {
     u8 **l = g_ActorListA;
     Actor *e;
     u8 **m;
@@ -1069,7 +1069,7 @@ void func_8010C6E0(void) {
 
 /* Two bodies that touch: which one is pushed and to where. Returns -1 nothing, 0 side by side, 2 a on b, 3 b
  * on a. */
-s32 func_8010C990(u8 *a, u8 *b, s32 flags)
+s32 f_ResolveBlockToBlockContact(u8 *a, u8 *b, s32 flags)
 {
     s16 dx, dz, dy, e, f;
     u16 h, bh, ah;
@@ -1218,7 +1218,7 @@ s32 func_8010C990(u8 *a, u8 *b, s32 flags)
     (a)[4] = 2; \
     (a)[5] = 2; \
     (a)[6] = 0
-s32 func_8010CDEC(u8 *a, u8 *b)
+s32 f_ClassifyBlockContactSide(u8 *a, u8 *b)
 {
     s16 dx, dz, dy, e, f;
     u16 h, bh, ah;
@@ -1288,7 +1288,7 @@ s32 func_8010CDEC(u8 *a, u8 *b)
 
 extern u8 D_80140E38_u8;
 extern u8 **D_80140E3C_u8PtrPtr;
-void func_8010D0C4(void)
+void f_DispatchBlockToBlockContacts(void)
 {
     u8 **l;
     u8 **m;
@@ -1318,7 +1318,7 @@ void func_8010D0C4(void)
                     case 8:
                     case 0x2F:
                     case 0x30:
-                        func_8010CDEC(x, y);
+                        f_ClassifyBlockContactSide(x, y);
                         break;
                     }
                     break;
@@ -1327,14 +1327,14 @@ void func_8010D0C4(void)
                     switch (y[2]) {
                     case 8:
                     case 0x2E:
-                        func_8010C990(x, y, 0);
+                        f_ResolveBlockToBlockContact(x, y, 0);
                         break;
                     case 0x2F:
                     case 0x30:
-                        func_8010C990(x, y, 1);
+                        f_ResolveBlockToBlockContact(x, y, 1);
                         break;
                     case 0x2D:
-                        func_8010CDEC(y, x);
+                        f_ClassifyBlockContactSide(y, x);
                         break;
                     }
                     break;
@@ -1342,15 +1342,15 @@ void func_8010D0C4(void)
                 case 0x30:
                     switch (y[2]) {
                     case 0x2D:
-                        func_8010CDEC(y, x);
+                        f_ClassifyBlockContactSide(y, x);
                         break;
                     case 8:
                     case 0x2E:
-                        func_8010C990(y, x, 1);
+                        f_ResolveBlockToBlockContact(y, x, 1);
                         break;
                     case 0x2F:
                     case 0x30:
-                        func_8010C990(x, y, 2);
+                        f_ResolveBlockToBlockContact(x, y, 2);
                         break;
                     }
                     break;
@@ -1360,7 +1360,7 @@ void func_8010D0C4(void)
     }
 }
 
-void func_8010D308(void)
+void f_DispatchToradakoPairContacts(void)
 {
     u8 **l;
     u8 **m;
@@ -1396,8 +1396,8 @@ void func_8010D308(void)
 }
 
 extern u16 g_PurifiedAreas;
-/* func_8010E7EC, inlined */
-static inline void func_8010E7EC_inl(Tomba *tomba, Actor *actor) {
+/* f_HurtTombaAndRetireProjectile, inlined */
+static inline void f_HurtTombaAndRetireProjectile_inl(Tomba *tomba, Actor *actor) {
     if (!(tomba->appearanceFlags & 0x200) && (f_TestActorCylinderOverlap(tomba, actor) != 0) && !(tomba->flags & 6)) {
         tomba->hitAngle = (s8) (g_ContactAngle_s32 >> 4);
         f_TryApplyTombaActorDamage(tomba, 0, 1, 1);
@@ -1408,7 +1408,7 @@ static inline void func_8010E7EC_inl(Tomba *tomba, Actor *actor) {
         actor->step = 0;
     }
 }
-void func_8010D490(Tomba *tomba)
+void f_DispatchTombaEnemyContacts(Tomba *tomba)
 {
     u8 **l = g_ActorListA;
     Actor *b;
@@ -1424,7 +1424,7 @@ void func_8010D490(Tomba *tomba)
         }
         if (b->allocClass == 9) {
             if (!(AS_S16(tomba->appearanceFlags) & 0x8200)) {
-                func_8010B724(tomba, b);
+                f_HandleTombaPushableContact(tomba, b);
             }
             continue;
         }
@@ -1453,16 +1453,16 @@ void func_8010D490(Tomba *tomba)
             }
             break;
         case 0x2D:
-            func_8010AA70(tomba, b);
+            f_HandleTombaWashingKujaraContact(tomba, b);
             break;
         case 0x21:
-            func_8010E7EC_inl(tomba, b);
+            f_HurtTombaAndRetireProjectile_inl(tomba, b);
             break;
         case 0x42:
-            func_8010ABA0(tomba, b);
+            f_HandleTombaToradakoContact(tomba, b);
             break;
         case 0x32:
-            func_8010B5E8(tomba, b);
+            f_ResolveObjectContact(tomba, b);
             break;
         case 0x50:
             f_ResolveTombaConfiguredActorContact(tomba, b, 0);
@@ -1472,9 +1472,9 @@ void func_8010D490(Tomba *tomba)
 }
 
 extern u8 *D_1F800184;
-extern s32 func_8010AF84();
+extern s32 f_TestObjectCylinderContact();
 /* Contacts of Tomba with the objects of the area, by their kind (b->variant). */
-void func_8010D720(Tomba *tomba)
+void f_DispatchTombaSceneryContacts(Tomba *tomba)
 {
     u8 **l;
     Actor *b;
@@ -1490,7 +1490,7 @@ void func_8010D720(Tomba *tomba)
         }
         switch (b->variant) {
         case 3:
-            func_8010BFAC(tomba, b, AS_S32(b->parts[0]));
+            f_ResolveTombaBlockContact(tomba, b, AS_S32(b->parts[0]));
             break;
         case 0xE:
         case 0xF:
@@ -1521,7 +1521,7 @@ void func_8010D720(Tomba *tomba)
         case 0x30:
             {
                 u8 s = b->onGround;
-                if (func_8010AF84(tomba, b) == 1) {
+                if (f_TestObjectCylinderContact(tomba, b) == 1) {
                     if (AS_S32(tomba->supportTarget) != 0) {
                         break;
                     }
@@ -1540,7 +1540,7 @@ void func_8010D720(Tomba *tomba)
                 b->onGround |= s;
             }
             break;
-        case 0x38: /* the place that heals him: go in by himself (func_8010F304) */
+        case 0x38: /* the place that heals him: go in by himself (f_UpdateTombaRestUntilHealed) */
             {
                 u16 t;
                 if ((u16)(tomba->z - b->z + (tomba->radius + b->radius)) > tomba->width + b->width) {
@@ -1564,7 +1564,7 @@ void func_8010D720(Tomba *tomba)
             }
             break;
         case 0x41: /* platforms */
-            func_8010B424(tomba, b);
+            f_HandleTombaElectricObjectContact(tomba, b);
             break;
         case 9:
         case 0x32:
@@ -1592,15 +1592,15 @@ void func_8010D720(Tomba *tomba)
             }
             break;
         case 0x5B:
-            func_8010C410(tomba, b);
+            f_PushTombaAboveOrBelowObject(tomba, b);
             break;
         }
     }
 }
 
 extern u8 *g_ActiveWorldActors;
-/* func_8010EC7C, inlined */
-static inline void func_8010EC7C_inl(Actor *actor, Actor *other) {
+/* f_HandleAttackOnShieldedObject, inlined */
+static inline void f_HandleAttackOnShieldedObject_inl(Actor *actor, Actor *other) {
     s32 var_v0;
 
     if (f_TestActorCylinderOverlap(actor, other) != 0) {
@@ -1614,8 +1614,8 @@ static inline void func_8010EC7C_inl(Actor *actor, Actor *other) {
         }
     }
 }
-/* func_8010EA50, inlined */
-static inline void func_8010EA50_inl(Actor *actor, Actor *other)
+/* f_HandleAttackOnStunnableObject, inlined */
+static inline void f_HandleAttackOnStunnableObject_inl(Actor *actor, Actor *other)
 {
     if (f_TestActorCylinderOverlap(actor, other) != 0) {
         if (!(f_ApplyActiveColliderBlockingResponse(actor, other, 0, 4) & 4)) {
@@ -1624,7 +1624,7 @@ static inline void func_8010EA50_inl(Actor *actor, Actor *other)
         g_ActorLoopCount = 0;
     }
 }
-void func_8010DB50(void)
+void f_DispatchAttackObjectContacts(void)
 {
     Actor *a;
     u8 **p;
@@ -1646,20 +1646,20 @@ void func_8010DB50(void)
                         f_ResolveActiveColliderConfiguredActorContact(a, b, 0x100);
                         break;
                     case 0x2D:
-                        func_8010EA50_inl(a, b);
+                        f_HandleAttackOnStunnableObject_inl(a, b);
                         break;
                     case 0x42:
-                        func_8010EC7C_inl((s32)a, b);
+                        f_HandleAttackOnShieldedObject_inl((s32)a, b);
                         break;
                     case 0x2E:
                         if (g_PurifiedAreas & 0x20) {
-                            func_8010EC7C_inl((s32)a, b);
+                            f_HandleAttackOnShieldedObject_inl((s32)a, b);
                         } else {
                             f_ResolveActiveColliderActorContact(a, b, 0);
                         }
                         break;
                     case 0x50:
-                        func_80021DF4(a, b);
+                        f_ApplyActiveColliderImpactIfVulnerable(a, b);
                         break;
                     }
                 }
@@ -1674,7 +1674,7 @@ static inline u8 *GS(void)
     return (u8 *)&g_GameState;
 }
 /* Contacts of the creatures with the objects of the area, by the kind of the object (b->variant). */
-void func_8010DDAC(void)
+void f_DispatchAttackSceneryContacts(void)
 {
     Actor *a;
     u8 **l;
@@ -1806,7 +1806,7 @@ void func_8010DDAC(void)
 }
 
 extern u8 *D_1F800080_u8Ptr;
-s32 func_8010E240(Tomba *tomba, u8 *b)
+s32 f_TryHangTombaOnSlopedSupport(Tomba *tomba, u8 *b)
 {
     s32 k;
 
@@ -1876,7 +1876,7 @@ u8 *f_FindTombaSupportActor(Tomba *tomba)
                         }
                     }
                 } else {
-                    func_8010E240(tomba, p);
+                    f_TryHangTombaOnSlopedSupport(tomba, p);
                 }
             }
         }
@@ -1892,7 +1892,7 @@ void f_RunAreaActorContacts(void) {
     Tomba *tomba = g_Tomba;
 
     f_PrepareTombaCollisionFrame(tomba);
-    func_8010D0C4();
+    f_DispatchBlockToBlockContacts();
     switch (g_Tomba[0]) {
     default:
     case 1:
@@ -1901,33 +1901,33 @@ void f_RunAreaActorContacts(void) {
     case 5:
     case 7:
         f_ResolveTombaClass5ActorContacts(tomba);
-        func_8010D490(tomba);
+        f_DispatchTombaEnemyContacts(tomba);
     case 2:
         if (AS_U32(tomba->supportTarget) < 2 || tomba->supportKind == 10) {
-            func_8010D720(tomba);
+            f_DispatchTombaSceneryContacts(tomba);
         }
     case 0:
     case 6:
         break;
     }
     f_ResolveFlag40ActorClass5Contacts();
-    func_8010DB50();
-    func_8010DDAC();
+    f_DispatchAttackObjectContacts();
+    f_DispatchAttackSceneryContacts();
     f_SnapListCActorsOntoCylinders();
-    func_8010C6E0();
-    func_8010D308();
-    func_8010A854(tomba);
+    f_DispatchTombaObjectContacts();
+    f_DispatchToradakoPairContacts();
+    f_HandleSummitFloorAndEdges(tomba);
     D_80140E3C = &D_80140D38[0x40];
     D_80140E38 = 0;
 }
 
-void func_8010E5A8(void)
+void f_ResetBlockContactList(void)
 {
     D_80140E3C = &D_80140D38[0x40];
     D_80140E38 = 0;
 }
 
-void func_8010E5C4(Actor *actor) {
+void f_AddActorToContactList(Actor *actor) {
     void *temp_a0;
 
     if (D_80140E38 < 0x40) {
@@ -1939,7 +1939,7 @@ void func_8010E5C4(Actor *actor) {
 }
 
 extern u8 g_InsideWeaponlessInterior;
-void func_8010E604(u8 *a0, u8 *a1)
+void f_LowerTombaUnderObject(u8 *a0, u8 *a1)
 {
     u8 *b = a1;
     u8 *a = a0;
@@ -1954,7 +1954,7 @@ void func_8010E604(u8 *a0, u8 *a1)
     }
 }
 
-void func_8010E698(Tomba *tomba)
+void f_ClampTombaInInterior(Tomba *tomba)
 {
     u8 *g;
     s32 h;
@@ -1984,7 +1984,7 @@ void func_8010E698(Tomba *tomba)
 }
 
 extern s16 g_ContactAngle_s16;
-void func_8010E760(Tomba *tomba, Actor *actor)
+void f_HandleTombaSpikedObjectContact(Tomba *tomba, Actor *actor)
 {
     u16 f = tomba->appearanceFlags;
 
@@ -1999,7 +1999,7 @@ void func_8010E760(Tomba *tomba, Actor *actor)
     }
 }
 
-void func_8010E7EC(Tomba *tomba, void *arg1) {
+void f_HurtTombaAndRetireProjectile(Tomba *tomba, void *arg1) {
     if (!(tomba->appearanceFlags & 0x200) && (f_TestActorCylinderOverlap() != 0) && !(tomba->flags & 6)) {
         tomba->hitAngle = (s8) ((s32) *((s32 *)g_ContactAngle) >> 4);
         f_TryApplyTombaActorDamage(tomba, 0, 1, 1);
@@ -2011,7 +2011,7 @@ void func_8010E7EC(Tomba *tomba, void *arg1) {
     }
 }
 
-void func_8010E88C(u8 *a, u8 *b) {
+void f_ShowPushHintNearObject(u8 *a, u8 *b) {
     u16 t;
     if ((u16)(U16_AT(a, 0x36) - U16_AT(b, 0x36) + (U16_AT(a, 0x80) + U16_AT(b, 0x80))) > S16_AT(a, 0x82) + S16_AT(b, 0x82)) {
         return;
@@ -2034,9 +2034,9 @@ void func_8010E88C(u8 *a, u8 *b) {
 }
 
 extern u8 D_800BF81E;
-void func_8010E974(Tomba *tomba, Actor *actor) {
+void f_HandleTombaIceBlockPush(Tomba *tomba, Actor *actor) {
     u8 s = actor->onGround;
-    if (func_8010AF84(tomba, actor) == 1) {
+    if (f_TestObjectCylinderContact(tomba, actor) == 1) {
         if (AS_S32(tomba->supportTarget) != 0) {
             return;
         }
@@ -2061,7 +2061,7 @@ extern u8 D_800BFA49;
 void f_UpdateKujaraSummitRareShrimpActor();
 extern u16 g_GroundYaw;
 extern u16 g_GroundPitch;
-void func_8010EA50(Actor *actor, Actor *other)
+void f_HandleAttackOnStunnableObject(Actor *actor, Actor *other)
 {
     if (f_TestActorCylinderOverlap(actor, other) != 0) {
         if (!(f_ApplyActiveColliderBlockingResponse(actor, other, 0, 4) & 4)) {
@@ -2072,7 +2072,7 @@ void func_8010EA50(Actor *actor, Actor *other)
 }
 
 extern u8 g_TimeStopped;
-void func_8010EAB4(Actor *actor, Actor *other)
+void f_HandleAttackOnIceBlock(Actor *actor, Actor *other)
 {
     s32 r;
 
@@ -2115,7 +2115,7 @@ void f_SnapActorOntoListACylinders(Actor *a0)
     }
 }
 
-void func_8010EC7C(Actor *actor, Actor *other) {
+void f_HandleAttackOnShieldedObject(Actor *actor, Actor *other) {
     s32 var_v0;
 
     if (f_TestActorCylinderOverlap() != 0) {
@@ -2130,7 +2130,7 @@ void func_8010EC7C(Actor *actor, Actor *other) {
     }
 }
 
-void func_8010ED00(Actor *actor, Actor *other)
+void f_HandleAttackOnWashingTarget(Actor *actor, Actor *other)
 {
     if (f_TestActorAgainstPartCylinderBounds(actor, other, other->parts[0]) != 0) {
         if (other->unk62 == 0) {
@@ -2150,7 +2150,7 @@ void func_8010ED00(Actor *actor, Actor *other)
     }
 }
 
-void func_8010EDA8(void *arg0, void *arg1) {
+void f_RetireActorOnObjectTouch(void *arg0, void *arg1) {
     if (f_TestActorPairCylinderOverlap() != 0) {
         S8_AT(arg0, 0) = 2;
         S8_AT(arg0, 4) = 2;
@@ -2163,7 +2163,7 @@ void func_8010EDA8(void *arg0, void *arg1) {
     }
 }
 
-void func_8010EE08(Actor *actor, Actor *other)
+void f_HandleAttackOnKujaraByWeapon(Actor *actor, Actor *other)
 {
     if (f_TestActorCylinderOverlap() == 0) {
         return;
@@ -2210,7 +2210,7 @@ void func_8010EE08(Actor *actor, Actor *other)
 void f_UpdateReturnedKujaraActor();
 extern u8 g_TombaZone;
 void f_UpdateKujaraSummitMechanismActor();
-void func_8010EF30(Actor *actor)
+void f_RemoveObjectTouchedByTomba(Actor *actor)
 {
     Tomba *tomba;
 
@@ -2223,7 +2223,7 @@ void func_8010EF30(Actor *actor)
     }
 }
 
-void func_8010EFA0(Tomba *tomba, u8 *b)
+void f_AttachTombaToSupportTop(Tomba *tomba, u8 *b)
 {
     if (b[0x5E] == 0 && f_TestTombaSupportPointAgainstActorBounds(tomba, b) != 0) {
         s16 h;
@@ -2239,7 +2239,7 @@ void func_8010EFA0(Tomba *tomba, u8 *b)
     }
 }
 
-s32 func_8010F034(Tomba *tomba)
+s32 f_FindSlopedSupportForTomba(Tomba *tomba)
 {
     u8 **l = g_ActorListBPrevious;
     u8 *e;
@@ -2253,7 +2253,7 @@ s32 func_8010F034(Tomba *tomba)
             s32 k = e[2];
             if (k < 0x31) {
                 if (k >= 0x2F) {
-                    if (func_8010E240(tomba, e)) {
+                    if (f_TryHangTombaOnSlopedSupport(tomba, e)) {
                         return 1;
                     }
                 }
@@ -2269,8 +2269,8 @@ extern s32 D_1F800184_s32;
 extern u8 D_1F80019C;
 extern u16 D_1F800210;
 extern u8 g_GameState_u8Array_2[];
-void func_80110F38(void);
-void func_8010F0F8(Tomba *tomba) {
+void f_LoadAreaExtraDataTask(void);
+void f_InitializeSummitTomba(Tomba *tomba) {
     u8 *g;
     u8 *g2;
     u8 *p;
@@ -2279,7 +2279,7 @@ void func_8010F0F8(Tomba *tomba) {
 
     f_SpawnTombaMovementHintController();
     tomba->active = 1;
-    func_8010E5A8();
+    f_ResetBlockContactList();
     g = g_SceneState;
     if (g[0xE] != 0 && (t = g[0xF]) == 2) {
         g_ScriptedInteractionMode = t;
@@ -2300,7 +2300,7 @@ void func_8010F0F8(Tomba *tomba) {
         tomba->step = 0;
         D_1F80019C = 3;
         f_StopVoicePlayback();
-        f_StartCooperativeWorker(func_80110F38, 0x1E, 0, 3);
+        f_StartCooperativeWorker(f_LoadAreaExtraDataTask, 0x1E, 0, 3);
         D_1F80019C = 0;
         f_PlayAreaBackgroundTrack(g_GameState_u8Array_2[0]);
     } else {
@@ -2341,7 +2341,7 @@ extern u8 g_MaxHp;
 extern u8 g_InteriorTransitionGate;
 /* Tomba goes by himself into the place held in D_1F800184 (actor kind 0x38), waits there until his health is
  * full and status bit 8 is gone, and comes back out. */
-void func_8010F304(u8 *a) {
+void f_UpdateTombaRestUntilHealed(u8 *a) {
     s32 k;
     u16 r;
     s32 n;
@@ -2505,7 +2505,7 @@ void func_8010F304(u8 *a) {
     }
 }
 
-void f_UpdateTombaRockAction(Actor *actor) {
+void f_UpdateTombaFrozenSlideAction(Actor *actor) {
     Tomba *tomba = actor;
     s16 v;
     s16 t;
@@ -2744,7 +2744,7 @@ void f_UpdateTombaClingOrientation1Input(u8 *a)
     }
 }
 
-void func_80110074(u8 *a, u8 *b, s32 c) {
+void f_UpdateTombaClingToHangingObject(u8 *a, u8 *b, s32 c) {
     s16 ang;
     s32 v;
     a[0x160] = 0;
@@ -2828,7 +2828,7 @@ out:
 extern u16 g_DashButton;
 extern u16 g_JumpButton;
 extern u16 g_AttackButton;
-void func_80110380(Tomba *tomba) {
+void f_UpdateTombaFrozenStruggle(Tomba *tomba) {
     s16 lo;
     s32 m;
     s32 t;
@@ -2903,9 +2903,9 @@ finish:
 
 extern u8 g_UsingItem;
 u8 *f_AllocateActorRecordByType();
-void func_8012E454();
-/* Tomba turns into a rock: goes on in the air until he lands, then rolls (f_UpdateTombaRockAction). */
-void func_801105FC(Tomba *tomba) {
+void f_UpdateFreezingTombaIceActor();
+/* Tomba is frozen: goes on in the air until he lands, then slides (f_UpdateTombaFrozenSlideAction). */
+void f_UpdateTombaFrozen(Tomba *tomba) {
     u8 *p;
     s16 v;
     s16 t;
@@ -2913,7 +2913,7 @@ void func_801105FC(Tomba *tomba) {
     tomba->unk177 |= 2;
     f_AdvanceActorSkeletalAnimation(tomba);
     switch (tomba->step) {
-    case 0: /* start: a sound, a puff and the rock (func_8012E454) */
+    case 0: /* start: a sound, a puff and the ice (f_UpdateFreezingTombaIceActor) */
         if (tomba->subStep == 0) {
             f_PlaySoundEffect(0x23, 0, 0);
             f_SpawnFlaggedTransientEffectAtFixedPosition(6, POS(tomba), -0x50);
@@ -2928,7 +2928,7 @@ void func_801105FC(Tomba *tomba) {
         f_SetTombaAnimationIfChanged(tomba, 2, 4);
         p = f_AllocateActorRecordByType(2, 3, 1);
         if (p != NULL) {
-            *(void (**)())(p + 0x1C) = func_8012E454;
+            *(void (**)())(p + 0x1C) = f_UpdateFreezingTombaIceActor;
             p[2] = 0;
             p[0x28] |= 0x80;
         }
@@ -3024,7 +3024,7 @@ static inline void reset(Tomba *tomba) {
     tomba->step = 0;
     f_SetTombaAnimationIfChanged(tomba, 2, 3);
 }
-s32 func_8011099C(Tomba *tomba, s32 m) {
+s32 f_MoveTombaOnClimbableSupport(Tomba *tomba, s32 m) {
     u8 *p;
     s32 r;
     s32 lim;
@@ -3066,7 +3066,7 @@ s32 func_8011099C(Tomba *tomba, s32 m) {
         break;
     }
     f_UpdateTombaForwardContactProbe(tomba);
-    if (func_8010F034(tomba) != 0) {
+    if (f_FindSlopedSupportForTomba(tomba) != 0) {
         p = D_1F800080_u8Ptr;
         setpos(tomba, p, ang, r);
         tomba->y = S16_AT(p, 0x32) + tomba->supportOffsetY;
@@ -3100,7 +3100,7 @@ void f_UpdateTombaVerticalClimb(Tomba *tomba) {
         if (tomba->unk15C & 2) {
             f_SetTombaAnimationIfChanged(tomba, 0x18, 3);
             tomba->step = 2;
-            func_8011099C(tomba, 2);
+            f_MoveTombaOnClimbableSupport(tomba, 2);
             break;
         }
         f_SetTombaAnimationIfChanged(tomba, 0x40, 3);
@@ -3110,19 +3110,19 @@ void f_UpdateTombaVerticalClimb(Tomba *tomba) {
         t = g_ButtonsHeld;
         if (t & 0x10) {
             f_SetTombaAnimationIfChanged(tomba, 0x41, 0);
-            func_8011099C(tomba, 0);
+            f_MoveTombaOnClimbableSupport(tomba, 0);
             if (!(g_FrameCounter_u16 & 3)) {
                 f_PlaySoundEffect(5, 3, -0x3C);
             }
         } else if (t & 0x40) {
             f_SetTombaAnimationIfChanged(tomba, 0x43, 0);
-            func_8011099C(tomba, 1);
+            f_MoveTombaOnClimbableSupport(tomba, 1);
             if (!(g_FrameCounter_u16 & 3)) {
                 f_PlaySoundEffect(5, -2, -0x3C);
             }
         } else {
             f_SetTombaAnimationIfChanged(tomba, 0x40, 4);
-            func_8011099C(tomba, 2);
+            f_MoveTombaOnClimbableSupport(tomba, 2);
         }
         if (f_IsJumpButtonPressed()) {
             tomba->subState = 4;
@@ -3146,10 +3146,10 @@ void f_UpdateTombaVerticalClimb(Tomba *tomba) {
             tomba->subStep = 0;
         } else if (g_ButtonsHeld & PAD_DOWN) {
             tomba->y += 0x10;
-            func_8011099C(tomba, 1);
+            f_MoveTombaOnClimbableSupport(tomba, 1);
             tomba->step = 1;
         } else {
-            func_8011099C(tomba, 2);
+            f_MoveTombaOnClimbableSupport(tomba, 2);
         }
         break;
     }
@@ -3157,7 +3157,7 @@ void f_UpdateTombaVerticalClimb(Tomba *tomba) {
 
 extern s8 g_CurrentCooperativeWorker_s8Array[];
 extern s8 g_DiscReadPending_s8Array[];
-void func_80110F38(void) {
+void f_LoadAreaExtraDataTask(void) {
     f_LoadResourceChunkIntoGroup(U8_AT(*((volatile void **)g_CurrentCooperativeWorker_s8Array), 0x6E), 0xF);
     *((volatile s8 *)g_DiscReadPending_s8Array) = 1;
     f_TerminateCurrentCooperativeWorker();
@@ -3169,12 +3169,12 @@ s32 f_UpdateTombaClingAttachment(Tomba *tomba, s32 arg1) {
 
     temp_a1 = tomba->supportTarget;
     if (U8_AT(temp_a1, 2) == 0x41) {
-        func_80110074(tomba, (s32) temp_a1, arg1);
+        f_UpdateTombaClingToHangingObject(tomba, (s32) temp_a1, arg1);
     }
     return 0;
 }
 
-void func_80110FB4(u8 *a)
+void f_SlowTombaOnIceSlope(u8 *a)
 {
     if (a[0x2A] == 1 && a[0x29] != 0 && *(s16 *)(a + 0x36) < 0x1DB1) {
         if ((*(s16 *)(a + 0x44) -= 0xE0) < -0x1400) {
@@ -3195,11 +3195,11 @@ void func_80110FB4(u8 *a)
     }
 }
 
-void func_8012E454();
-u8 *func_8011105C(void) {
+void f_UpdateFreezingTombaIceActor();
+u8 *f_SpawnFreezingTombaIceActor(void) {
     u8 *p = f_AllocateActorRecordByType(2, 3, 1);
     if (p != NULL) {
-    VOIDP_AT(p, 0x1C) = func_8012E454;
+    VOIDP_AT(p, 0x1C) = f_UpdateFreezingTombaIceActor;
     p[2] = 0;
     p[0x28] |= 0x80;
     return p;
@@ -3207,7 +3207,7 @@ u8 *func_8011105C(void) {
 }
 
 extern u8 D_800BF841_u8;
-void func_80111A74(void);
+void f_LoadAreaExtraDataTask_80111A74(void);
 /* Runs when Tomba goes into an interior of this area. */
 void f_EnterWeaponlessInterior(void) {
     Tomba *tomba = g_Tomba;
@@ -3224,7 +3224,7 @@ void f_EnterWeaponlessInterior(void) {
         tomba->step = 0;
         D_1F80019C = 3;
         D_1F800210 = tomba->planeYaw;
-        f_StartCooperativeWorker(func_80111A74, 0x1A, 0, 3);
+        f_StartCooperativeWorker(f_LoadAreaExtraDataTask_80111A74, 0x1A, 0, 3);
         D_1F80019C = 0;
         break;
     case 1:
@@ -3235,7 +3235,7 @@ void f_EnterWeaponlessInterior(void) {
         f_DetachTombaFromSupport(tomba, 0);
         D_800BF841_u8 = 0;
         D_1F80019C = 3;
-        f_StartCooperativeWorker(func_80111A74, 0x1C, 0, 3);
+        f_StartCooperativeWorker(f_LoadAreaExtraDataTask_80111A74, 0x1C, 0, 3);
         D_1F80019C = 0;
         break;
     case 2:
@@ -3246,7 +3246,7 @@ void f_EnterWeaponlessInterior(void) {
         tomba->step = 0;
         D_1F80019C = 3;
         D_1F800210 = tomba->planeYaw;
-        f_StartCooperativeWorker(func_80111A74, 0x1E, 0, 3);
+        f_StartCooperativeWorker(f_LoadAreaExtraDataTask_80111A74, 0x1E, 0, 3);
         D_1F80019C = 0;
         break;
     case 3:
@@ -3256,12 +3256,12 @@ void f_EnterWeaponlessInterior(void) {
         f_DetachTombaFromSupport(tomba, 0);
         D_800BF841_u8 = 0;
         D_1F80019C = 3;
-        f_StartCooperativeWorker(func_80111A74, 0x20, 0, 3);
+        f_StartCooperativeWorker(f_LoadAreaExtraDataTask_80111A74, 0x20, 0, 3);
         D_1F80019C = 0;
         break;
     case 7:
         D_1F80019C = 3;
-        f_StartCooperativeWorker(func_80111A74, 0x16, 0, 3);
+        f_StartCooperativeWorker(f_LoadAreaExtraDataTask_80111A74, 0x16, 0, 3);
         D_1F80019C = 0;
     case 6:
         tomba->subState = 0x24;
@@ -3564,14 +3564,14 @@ void f_UpdateAreaCamera(u8 *a)
     }
 }
 
-void func_80111A74(void) {
+void f_LoadAreaExtraDataTask_80111A74(void) {
     f_LoadResourceChunkIntoGroup(U8_AT(*((volatile void **)g_CurrentCooperativeWorker_s8Array), 0x6E), 0xF);
     *((volatile s8 *)g_DiscReadPending_s8Array) = 1;
     f_TerminateCurrentCooperativeWorker();
 }
 
 extern u8 g_Camera[];
-void func_80111AB4(u8 *a)
+void f_UpdateSummitCameraClamped(u8 *a)
 {
     u8 *p = a + 0x38;
 
@@ -3842,7 +3842,7 @@ void f_UpdateKujaraSummitSceneController(Actor *actor) {
         actor->state = 1;
         f_SpawnKujaraSummitSceneActorsFromPlacementTable(actor, 0);
         f_SpawnPersistentPickupPlacementTable(8, 0);
-        func_801350B4();
+        f_TintSummitPalettesForFog();
         f_GrayOutAreaPalettesWhileTimeStopped();
         f_ConfigureSoundEffectVoicePartitions(0);
         {
@@ -3890,7 +3890,7 @@ extern u8 D_8013C3B4[];
 extern u16 D_8013C398[];
 extern u32 *D_80140E44;
 extern G808 g_SceneState_G808;
-void func_801121AC(void) {
+void f_DrawKujaraWashingTimer(void) {
     QHud q;
     RHud r;
     s32 d[5];
@@ -3967,7 +3967,7 @@ void f_DrawKujaraWashingLevelLabel(Actor *unused)
 }
 
 extern u8 D_800BF9BF;
-void func_801124FC(Actor *actor) {
+void f_UpdateWashingExpertItemHandover(Actor *actor) {
     Tomba *tomba = g_Tomba;
     switch (actor->subState) {
     case 0:
@@ -3996,13 +3996,13 @@ void func_801124FC(Actor *actor) {
         actor->subState++;
         break;
     case 4:
-        if (func_8004B528(actor, 0) != 1) break;
+        if (f_UpdateItemHandoverSequence(actor, 0) != 1) break;
         actor->subState++;
         f_QueueResourceMessage(0x36, 0x41);
         D_800BF9BF = 2;
         break;
     case 5:
-        if (func_8004B528(actor, 0) != 2) break;
+        if (f_UpdateItemHandoverSequence(actor, 0) != 2) break;
         actor->state = 3;
         break;
     }
@@ -4011,7 +4011,7 @@ void func_801124FC(Actor *actor) {
     f_QueueClass5ActorForRender(actor);
 }
 
-void func_801126C0(Actor *actor) {
+void f_UpdateItemHandoverProxyActor(Actor *actor) {
     u8 temp_v1;
 
     temp_v1 = actor->state;
@@ -4024,7 +4024,7 @@ void func_801126C0(Actor *actor) {
         return;
     case 1:
         if (actor->subtype == 0) {
-            func_801124FC(actor);
+            f_UpdateWashingExpertItemHandover(actor);
             return;
         }
     case 2:
@@ -4084,13 +4084,13 @@ void f_RunKujaraQuestPickupAcquisition(u8 *a) {
     }
 }
 
-static inline void func_80112D8C_inl(Actor *actor)
+static inline void f_PlacePickupAboveOwner_inl(Actor *actor)
 {
     actor->x = *(s16 *)(AS_PTR(actor->linked) + 0x2E);
     actor->y = *(s16 *)(AS_PTR(actor->linked) + 0x32) - 0x64;
     actor->z = *(s16 *)(AS_PTR(actor->linked) + 0x36);
 }
-static inline void func_80112DBC_inl(Actor *actor)
+static inline void f_PlacePickupOnGround_inl(Actor *actor)
 {
     if (actor->subState == 0) {
         actor->subState = 1;
@@ -4103,7 +4103,7 @@ static inline void func_80112DBC_inl(Actor *actor)
         actor->unk5A = 0x400;
     }
 }
-/* func_80112D28, inlined */
+/* f_InitializeKujaraSummitQuestPickupActor, inlined */
 static inline void inl_80112D28(Actor *actor)
 {
     AS_S32(actor->resource) = g_FileTableEntry10;
@@ -4116,7 +4116,7 @@ static inline void inl_80112D28(Actor *actor)
     actor->partFrame = 0;
     f_SetPickupWhiteTintEnabled(actor, 0);
 }
-/* func_80112E38, inlined */
+/* f_UpdateKujaraSummitQuestPickupState1, inlined */
 static inline void inl_80112E38(Actor *actor)
 {
     if (g_InsideWeaponlessInterior == 0) {
@@ -4125,10 +4125,10 @@ static inline void inl_80112E38(Actor *actor)
     }
     switch (actor->behaviour) {
     case 0:
-        func_80112D8C_inl(actor);
+        f_PlacePickupAboveOwner_inl(actor);
         break;
     case 1:
-        func_80112DBC_inl(actor);
+        f_PlacePickupOnGround_inl(actor);
         break;
     }
     f_TestAndQueueActorForRender(actor);
@@ -4282,7 +4282,7 @@ u8 *f_SpawnKujaraSummitQuestPickupActor(Actor *a0, s32 a1)
     return r;
 }
 
-void func_80112D28(Actor *actor)
+void f_InitializeKujaraSummitQuestPickupActor(Actor *actor)
 {
     AS_S32(actor->resource) = g_FileTableEntry10;
     f_StartActorTimedFrameSequence(actor, D_80140E40_u8Array, 0);
@@ -4295,14 +4295,14 @@ void func_80112D28(Actor *actor)
     f_SetPickupWhiteTintEnabled(actor, 0);
 }
 
-void func_80112D8C(u8 *p)
+void f_PlacePickupAboveOwner(u8 *p)
 {
     *(s16 *)(p + 0x2E) = *(s16 *)(*(u8 **)(p + 0x10) + 0x2E);
     *(s16 *)(p + 0x32) = *(s16 *)(*(u8 **)(p + 0x10) + 0x32) - 0x64;
     *(s16 *)(p + 0x36) = *(s16 *)(*(u8 **)(p + 0x10) + 0x36);
 }
 
-void func_80112DBC(Actor *actor)
+void f_PlacePickupOnGround(Actor *actor)
 {
     if (actor->subState == 0) {
         actor->subState = 1;
@@ -4316,7 +4316,7 @@ void func_80112DBC(Actor *actor)
     }
 }
 
-void func_80112E38(Actor *actor)
+void f_UpdateKujaraSummitQuestPickupState1(Actor *actor)
 {
     if (g_InsideWeaponlessInterior == 0) {
         actor->state = 3;
@@ -4324,10 +4324,10 @@ void func_80112E38(Actor *actor)
     }
     switch (actor->behaviour) {
     case 0:
-        func_80112D8C_inl(actor);
+        f_PlacePickupAboveOwner_inl(actor);
         break;
     case 1:
-        func_80112DBC_inl(actor);
+        f_PlacePickupOnGround_inl(actor);
         break;
     }
     f_TestAndQueueActorForRender(actor);
@@ -4345,7 +4345,7 @@ void f_CollectLargeFusePickup(Actor *actor) {
     actor->state = 3;
 }
 
-void func_80112F88(Actor *actor)
+void f_UpdatePickupTossedFromOwner(Actor *actor)
 {
     u8 *p = actor->linked;
     s16 k;
@@ -4401,7 +4401,7 @@ typedef struct {
     s16 x2;
 } S4;
 extern S4 g_A05IndexedPersistentPickupDefinitions_Area05[];
-void func_8011318C(s32 i)
+void f_IsBlockPickupCollected(s32 i)
 {
     S4 *e = &g_A05IndexedPersistentPickupDefinitions_Area05[i];
     s32 v = e->x2;
@@ -4415,7 +4415,7 @@ void func_8011318C(s32 i)
 
 extern u8 D_8004C238[];
 extern s32 D_800BF85C;
-s32 func_801131E0(Actor *actor, s32 i)
+s32 f_InitializeBlockPickup(Actor *actor, s32 i)
 {
     S4 *e;
     s32 r;
@@ -4440,7 +4440,7 @@ s32 func_801131E0(Actor *actor, s32 i)
     return r;
 }
 
-void func_80113294(Actor *actor, s32 a1)
+void f_UpdateStoneState2(Actor *actor, s32 a1)
 {
     u8 *r = f_SpawnAreaIndexedPersistentPickup(actor, a1 + 6, 0);
 
@@ -4451,7 +4451,7 @@ void func_80113294(Actor *actor, s32 a1)
     }
 }
 
-void func_801132F0(Actor *actor)
+void f_UpdateIdleSprite(Actor *actor)
 {
     switch (actor->subState) {
     case 0:
@@ -4468,7 +4468,7 @@ extern u8 g_FileTable[];
 extern u8 D_8013B634[];
 extern u8 D_80140F7C_u8Array[];
 extern u8 D_800A3D18[];
-s32 func_80113348(Actor *actor)
+s32 f_InitializeCharlesActor(Actor *actor)
 {
     u8 *s = g_FileTable;
     s32 k;
@@ -4505,7 +4505,7 @@ s32 func_80113348(Actor *actor)
 }
 
 typedef struct { s16 pad0, a, pad1, b, pad2, c; } V254;
-s32 func_80113468(Actor *actor, s16 f) {
+s32 f_UpdateCharlesState1_2_1(Actor *actor, s16 f) {
     V254 v;
     s32 d = 0;
     u8 *o;
@@ -4570,7 +4570,7 @@ s32 func_80113468(Actor *actor, s16 f) {
 
 /* Itchy Charles runs from side to side: speeds up, brakes at the ends, sometimes jumps, until he meets a
  * wall or Tomba. */
-void func_801136A8(u8 *a)
+void f_UpdateCharlesState1_2(u8 *a)
 {
     s32 t;
     s32 q;
@@ -4681,7 +4681,7 @@ void func_801136A8(u8 *a)
         }
         /* nothing: go on, and at the end rest */
         if (q == 0) {
-            if (func_80113468(a, S16_AT(a, 0x40)) != 0) {
+            if (f_UpdateCharlesState1_2_1(a, S16_AT(a, 0x40)) != 0) {
                 a[5] = 0;
             } else {
                 {
@@ -4723,7 +4723,7 @@ extern u8 D_8013C570[];
 extern u8 D_8013C5C8[];
 extern u16 g_TombaZ_u16;
 extern u16 g_TombaY_u16;
-void func_80113A6C(u8 *a)
+void f_UpdateCharlesState1_3(u8 *a)
 {
     switch (a[6]) {
     case 0:
@@ -4794,10 +4794,10 @@ void func_80113A6C(u8 *a)
 extern u8 g_ItemUseState;
 extern s16 g_TombaZ;
 extern u8 D_8013C5E0[];
-void func_80114178(Actor *a, s32 k, s32 m, s32 flag);
+void f_UpdateCharlesState1_1_0(Actor *a, s32 k, s32 m, s32 flag);
 /* Lifecycle of the character of the Itchy Charles event: runs away from Tomba, who has to grab him to talk
  * and give him the salve. */
-void func_80113D24(Actor *actor)
+void f_UpdateCharlesActor(Actor *actor)
 {
     Tomba *tomba;
     Actor *e;
@@ -4805,7 +4805,7 @@ void func_80113D24(Actor *actor)
 
     switch (actor->state) {
     case 0:
-        if (func_80113348(actor) != 0) {
+        if (f_InitializeCharlesActor(actor) != 0) {
             actor->unk4E = 0;
             actor->subState = 1;
             actor->step = 0;
@@ -4838,7 +4838,7 @@ void func_80113D24(Actor *actor)
             }
             switch (actor->step) {
             case 0:
-                func_80114178(actor, 0x24, 4, 0);
+                f_UpdateCharlesState1_1_0(actor, 0x24, 4, 0);
                 actor->timer = 0x14;
                 actor->step++;
                 break;
@@ -4852,10 +4852,10 @@ void func_80113D24(Actor *actor)
             }
             break;
         case 2: /* run */
-            func_801136A8(actor);
+            f_UpdateCharlesState1_2(actor);
             break;
         case 3: /* caught: he talks and waits for the item */
-            func_80113A6C(actor);
+            f_UpdateCharlesState1_3(actor);
             break;
         case 4: /* the item is being given */
             switch (actor->step) {
@@ -4956,7 +4956,7 @@ void func_80113D24(Actor *actor)
     }
 }
 
-void func_80114178(Actor *actor, s32 k, s32 m, s32 flag)
+void f_UpdateCharlesState1_1_0(Actor *actor, s32 k, s32 m, s32 flag)
 {
     s16 mm = m;
     if (actor->animation != (u8)k) {
@@ -5097,7 +5097,7 @@ void f_UpdateKujaraHotSpringActor(Actor *actor)
     }
 }
 
-s32 func_801145A0(void *arg0) {
+s32 f_SetKainenPartsScriptStep(void *arg0) {
     s32 temp_a0;
     s32 temp_a2;
     s32 var_s0;
@@ -5115,7 +5115,7 @@ s32 func_801145A0(void *arg0) {
     return 1;
 }
 
-s32 func_801145F0(Actor *actor)
+s32 f_UpdateKainenConversation(Actor *actor)
 {
     s32 s = actor->step;
 
@@ -5146,14 +5146,14 @@ s32 func_801145F0(Actor *actor)
 }
 
 s32 f_QueueActorWhenInTombaZone();
-s32 func_801146E8(Actor *actor)
+s32 f_UpdateFallingPropPhysics(Actor *actor)
 {
     u8 *g;
 
     f_TestAndQueueActorForRender(actor);
     g = g_GameState_u8Array_2;
     if ((*(u16 *)(g + 0x5E6) >> g_GameState_u8Array_2[0]) & 1) {
-        func_8010E5C4(actor);
+        f_AddActorToContactList(actor);
     } else if (!f_QueueActorWhenInTombaZone(actor)) {
         return 0;
     }
@@ -5198,7 +5198,7 @@ typedef struct {
     u8 pad4[6];
 } S10;
 extern S10 D_8013C9D4[];
-void func_80114838(s32 i)
+void f_IsBlockChestCollected(s32 i)
 {
     f_TestWorldOrOtherPickupCollectedBit(D_8013C9D4[i].x2, 1);
 }
@@ -5212,7 +5212,7 @@ typedef struct {
 } S10b;
 extern S10b D_8013C9D4_S10bArray[];
 extern u8 D_80040558[];
-void func_80114874(Actor *actor, s32 i)
+void f_InitializeBlockChest(Actor *actor, s32 i)
 {
     S10b *e;
     S10b *t = D_8013C9D4_S10bArray;
@@ -5246,7 +5246,7 @@ void func_80114874(Actor *actor, s32 i)
     actor->animation = 0;
 }
 
-void func_80114934(void *arg0) {
+void f_BreakObjectInsideBlock(void *arg0) {
     u8 temp_v1;
 
     if ((U8_AT(arg0, 0x5F) != 0) || ((temp_v1 = U8_AT(arg0, 0x29), (temp_v1 != 0)) && (temp_v1 != 0x80))) {
@@ -5369,8 +5369,8 @@ extern u8 D_8013CA08[];
 extern u8 D_8013CA80[];
 extern u8 D_8013CAB0[];
 extern u8 g_EventARareCollection;
-/* func_80115668, inlined */
-static inline s32 func_80115668_inl(Actor *actor) {
+/* f_UpdateRareCollectionUnstartedInteractionState0, inlined */
+static inline s32 f_UpdateRareCollectionUnstartedInteractionState0_inl(Actor *actor) {
     switch (actor->step) {
     case 0:
         if (actor->hitAngle == 3) {
@@ -5393,8 +5393,8 @@ static inline s32 func_80115668_inl(Actor *actor) {
     }
     return 0;
 }
-/* func_8011541C, inlined */
-static inline s32 func_8011541C_inl(void)
+/* f_FindCarriedRareItem, inlined */
+static inline s32 f_FindCarriedRareItem_inl(void)
 {
     u8 *g = (u8 *)&g_GameState;
 
@@ -5409,8 +5409,8 @@ static inline s32 func_8011541C_inl(void)
     }
     return g[0x280] ? 4 : 0;
 }
-/* func_80115740, inlined */
-static inline void func_80115740_inl(Actor *actor)
+/* f_RunWashingExpertScriptA, inlined */
+static inline void f_RunWashingExpertScriptA_inl(Actor *actor)
 {
     switch (actor->step) {
     case 0:
@@ -5433,8 +5433,8 @@ static inline void func_80115740_inl(Actor *actor)
         break;
     }
 }
-/* func_80115810, inlined */
-static inline void func_80115810_inl(Actor *actor)
+/* f_RunWashingExpertScriptB, inlined */
+static inline void f_RunWashingExpertScriptB_inl(Actor *actor)
 {
     switch (actor->step) {
     case 0:
@@ -5463,8 +5463,8 @@ void f_RunRareCollectionUnstartedInteraction(u8 *a)
 {
     switch (a[5]) {
     case 0:
-        if (func_80115668_inl(a) != 0) {
-            if (func_8011541C_inl() != 0) {
+        if (f_UpdateRareCollectionUnstartedInteractionState0_inl(a) != 0) {
+            if (f_FindCarriedRareItem_inl() != 0) {
                 a[5] = 2;
                 *(u16 *)(a + 0x40) = 0x1E;
             } else {
@@ -5474,7 +5474,7 @@ void f_RunRareCollectionUnstartedInteraction(u8 *a)
         }
         break;
     case 1:
-        func_80115740_inl(a);
+        f_RunWashingExpertScriptA_inl(a);
         break;
     case 2:
         if (--*(s16 *)(a + 0x40) == 0) {
@@ -5492,12 +5492,12 @@ void f_RunRareCollectionUnstartedInteraction(u8 *a)
         }
         break;
     case 4:
-        func_80115810_inl(a);
+        f_RunWashingExpertScriptB_inl(a);
         break;
     }
 }
 
-/* func_80115740 inlined, its table as a macro argument (a parameter gets the address loaded early) */
+/* f_RunWashingExpertScriptA inlined, its table as a macro argument (a parameter gets the address loaded early) */
 #define SUB_TALK(p, T) switch ((p)[6]) { \
     case 0:                                                                                                            \
         if ((p)[0x2B] == 3) {                                                                                          \
@@ -5524,7 +5524,7 @@ void f_RunRareCollectionActiveInteraction(Actor *actor)
 {
     switch (actor->subState) {
     case 0:
-        if (func_8011541C_inl() != 0) {
+        if (f_FindCarriedRareItem_inl() != 0) {
             actor->subState = 2;
         } else {
             actor->subState = 1;
@@ -5634,7 +5634,7 @@ void f_UpdateRareCollectionQuestActor(Actor *actor)
     }
 }
 
-s32 func_8011541C(void)
+s32 f_FindCarriedRareItem(void)
 {
     u8 *g = (u8 *)&g_GameState;
 
@@ -5650,33 +5650,33 @@ s32 func_8011541C(void)
     return g[0x280] ? 4 : 0;
 }
 
-s32 func_80115478(void *a0)
+s32 f_PlaceRareItem0ScriptStep(void *a0)
 {
-    func_80130D44(a0, 0);
+    f_SpawnPlacedRareItem(a0, 0);
     return 1;
 }
 
-s32 func_80115498(void *a0)
+s32 f_PlaceRareItem1ScriptStep(void *a0)
 {
-    func_80130D44(a0, 1);
+    f_SpawnPlacedRareItem(a0, 1);
     return 1;
 }
 
-s32 func_801154B8(void *a0)
+s32 f_PlaceRareItem2ScriptStep(void *a0)
 {
-    func_80130D44(a0, 0x2);
+    f_SpawnPlacedRareItem(a0, 0x2);
     return 1;
 }
 
-s32 func_801154D8(void *a0)
+s32 f_PlaceRareItem3ScriptStep(void *a0)
 {
-    func_80130D44(a0, 0x3);
+    f_SpawnPlacedRareItem(a0, 0x3);
     return 1;
 }
 
 extern u8 g_CameraState_u8Array[];
 extern s16 D_801003F8;
-s32 func_801154F8(u8 *a)
+s32 f_ShowRareCollectionCameraScriptStep(u8 *a)
 {
     u8 *e = g_CameraState_u8Array;
 
@@ -5703,7 +5703,7 @@ s32 func_801154F8(u8 *a)
 
 typedef struct { u8 *p; } G868;
 extern G868 D_800BF868_G868;
-s32 func_801155A4(u8 *a) {
+s32 f_SpawnRareCollectionBeamScriptStep(u8 *a) {
     u8 *n;
     s16 *p;
     n = f_SpawnTransientEffect(0x615, 0);
@@ -5724,12 +5724,12 @@ s32 func_801155A4(u8 *a) {
 }
 
 extern void *D_800BF868;
-s32 func_80115650(void) {
+s32 f_EndRareCollectionBeamScriptStep(void) {
     S8_AT(D_800BF868, 4) = 3;
     return 1;
 }
 
-s32 func_80115668(Actor *actor) {
+s32 f_UpdateRareCollectionUnstartedInteractionState0(Actor *actor) {
     switch (actor->step) {
     case 0:
         if (actor->hitAngle == 3) {
@@ -5753,7 +5753,7 @@ s32 func_80115668(Actor *actor) {
     return 0;
 }
 
-void func_80115740(Actor *actor)
+void f_RunWashingExpertScriptA(Actor *actor)
 {
     switch (actor->step) {
     case 0:
@@ -5783,7 +5783,7 @@ typedef struct {
 typedef struct {
     u8 x[8];
 } S8;
-void func_80115810(Actor *actor)
+void f_RunWashingExpertScriptB(Actor *actor)
 {
     switch (actor->step) {
     case 0:
@@ -5807,7 +5807,7 @@ void func_80115810(Actor *actor)
     }
 }
 
-void func_801158E0(Actor *actor)
+void f_RunWashingExpertScriptB_801158E0(Actor *actor)
 {
     switch (actor->step) {
     case 0:
@@ -5832,7 +5832,7 @@ void func_801158E0(Actor *actor)
 }
 
 extern u8 *g_SpawnedPickup_u8Ptr;
-s32 func_801159B0(Actor *actor) {
+s32 f_WashOilyTravelerScriptStep(Actor *actor) {
     u8 *c;
 
     switch (actor->interaction) {
@@ -6081,11 +6081,11 @@ void f_UpdateOilSmearedTravelerActor(Actor *actor)
 }
 
 extern s32 D_8013F60C[];
-void func_8013788C();
-void func_801164D0(Actor *arg0);
-void func_80116518(Actor *a);
-void func_801165BC(Actor *arg0);
-void func_801160CC(Actor *actor) {
+void f_DrawToradakoShot();
+void f_UpdateToradakoShotState2_0(Actor *arg0);
+void f_UpdateToradakoShotState2_1(Actor *a);
+void f_UpdateToradakoShotState2_2(Actor *arg0);
+void f_UpdateToradakoShotActor(Actor *actor) {
     s32 s = actor->state;
     u8 *p = (u8 *)&actor->unk60;
     Actor *b;
@@ -6094,7 +6094,7 @@ void func_801160CC(Actor *actor) {
     switch (s) {
     case 0:
         actor->renderKind = 0x20;
-        *(void (**)())((u8 *)&actor->tintR) = func_8013788C;
+        *(void (**)())((u8 *)&actor->tintR) = f_DrawToradakoShot;
         actor->flags = 1;
         n = D_8013F60C[-1];
         S32_AT(p, 4) = (s32)D_8013F60C;
@@ -6149,13 +6149,13 @@ void func_801160CC(Actor *actor) {
     case 2:
         switch (actor->subState) {
         case 0:
-            func_801164D0(actor);
+            f_UpdateToradakoShotState2_0(actor);
             break;
         case 1:
-            func_80116518(actor);
+            f_UpdateToradakoShotState2_1(actor);
             break;
         case 2:
-            func_801165BC(actor);
+            f_UpdateToradakoShotState2_2(actor);
             break;
         }
     case 3:
@@ -6164,8 +6164,8 @@ void func_801160CC(Actor *actor) {
     }
 }
 
-extern void func_801160CC();
-u8 *func_8011632C(Actor *actor, s32 ang, s32 k) {
+extern void f_UpdateToradakoShotActor();
+u8 *f_SpawnToradakoShot(Actor *actor, s32 ang, s32 k) {
     u8 *p;
     s32 m, x, y, z;
     s16 c;
@@ -6177,7 +6177,7 @@ u8 *func_8011632C(Actor *actor, s32 ang, s32 k) {
     if (p == 0) {
         return 0;
     }
-    *(void **)(p + 0x1C) = func_801160CC;
+    *(void **)(p + 0x1C) = f_UpdateToradakoShotActor;
     *(u8 **)(p + 0x10) = actor;
     p[2] = 0x21;
     S16_AT(p, 0x54) = 0;
@@ -6210,7 +6210,7 @@ u8 *func_8011632C(Actor *actor, s32 ang, s32 k) {
     return p;
 }
 
-void func_801164D0(Actor *actor) {
+void f_UpdateToradakoShotState2_0(Actor *actor) {
     s32 temp_s0;
 
     temp_s0 = POS(actor);
@@ -6218,7 +6218,7 @@ void func_801164D0(Actor *actor) {
     f_SpawnTransientEffectAtFixedPosition(0x607, temp_s0, -0xA);
 }
 
-void func_80116518(Actor *actor)
+void f_UpdateToradakoShotState2_1(Actor *actor)
 {
     u8 *p = POS(actor);
 
@@ -6231,7 +6231,7 @@ void func_80116518(Actor *actor)
     f_SpawnTransientEffectAtFixedPosition(0x607, p, -0xA);
 }
 
-void func_801165BC(Actor *actor) {
+void f_UpdateToradakoShotState2_2(Actor *actor) {
     M2C_UNK var_a0;
 
     var_a0 = 0x612;
@@ -6664,7 +6664,7 @@ s32 f_SelectWhosTheLiarScenario1Response(Actor *a0, s32 a1)
 }
 
 void f_UpdateWashingShedMechanismActor();
-s32 func_80117154(s16 a)
+s32 f_GetLiarResponseLine(s16 a)
 {
     switch (a) {
     case 8:
@@ -6936,7 +6936,7 @@ s32 f_InitializeWhosTheLiarSisterActorB(Actor *actor)
     return 1;
 }
 
-void func_80117894(Actor *actor) {
+void f_RunThreeSistersConversation(Actor *actor) {
     switch (actor->step) {
     case 0:
         if (actor->hitAngle == 3) {
@@ -7531,7 +7531,7 @@ void f_UpdateWhosTheLiarSisterActorA(Actor *actor)
 
 typedef struct { u8 b[5]; } Liar5;
 extern Liar5 D_8010989C;
-void func_801189B4(u8 *a, s32 r)
+void f_PickLiarScenario(u8 *a, s32 r)
 {
     u8 *st;
     s32 k;
@@ -8136,7 +8136,7 @@ void f_RunStaticExplosionMode0Cinematic(u8 *a)
         k = a[0x70];
         if (k == 0xFF) {
             *(s16 *)(a + 0x40) = 0;
-            func_800725D4(a + 0x60);
+            f_SpawnSignalWaitActor(a + 0x60);
             *(s16 *)(a + 0x60) = k;
             a[6]++;
         }
@@ -8253,7 +8253,7 @@ void f_RunStaticExplosionMode0Cinematic(u8 *a)
         if (*(s16 *)(a + 0x42) == 0x366 || *(s16 *)(a + 0x42) == 0x36B) {
             f_StartControllerVibration(0, 1, 0x80, 5);
             for (i = 0; i < 3; i++) {
-                func_80130AA0(0, 0x608);
+                f_SpawnExplosionEffect(0, 0x608);
             }
         }
         if (*(s16 *)(a + 0x42) < 0xBB8) {
@@ -8572,7 +8572,7 @@ s32 f_WaitForSummitPhamMaskAndSetStage8(u8 *a)
     return 0;
 }
 
-s32 func_8011A678(u8 *a) {
+s32 f_ExplosionFlashesScriptStep(u8 *a) {
     s32 i;
     u8 *p;
 
@@ -8606,7 +8606,7 @@ s32 func_8011A678(u8 *a) {
 }
 
 extern s8 g_StreamedAudioSeekHold_s8Array[];
-s32 func_8011A7B4(void *arg0) {
+s32 f_EndExplosionScriptStep(void *arg0) {
     *((s8 *)g_StreamedAudioSeekHold_s8Array) = 0;
     S16_AT(arg0, 0x42) = 0;
     U8_AT(arg0, 6) = (u8) (U8_AT(arg0, 6) + 1);
@@ -8615,7 +8615,7 @@ s32 func_8011A7B4(void *arg0) {
 
 extern s8 g_CameraYaw[];
 extern void *g_SpawnedPickup;
-s32 func_8011A7D4(Actor *actor) {
+s32 f_HoldUpItem18ScriptStep(Actor *actor) {
     u8 temp_v1;
     void *temp_a0;
     Actor *temp_v0;
@@ -8643,14 +8643,14 @@ s32 func_8011A7D4(Actor *actor) {
     }
 }
 
-s32 func_8011A894(s32 arg0) {
+s32 f_SpawnThreeKujaraScriptStep(s32 arg0) {
     f_SpawnReturnedKujaraActor(arg0, 0xA);
     f_SpawnReturnedKujaraActor(arg0, 0xB);
     f_SpawnReturnedKujaraActor(arg0, 0xC);
     return 1;
 }
 
-s32 func_8011A8D8(s32 arg0) {
+s32 f_ToggleSummitMechanismScriptStep(s32 arg0) {
     s32 temp_a0;
 
     if (S16_AT(arg0, 0x72) == 0) {
@@ -8665,7 +8665,7 @@ s32 func_8011A8D8(s32 arg0) {
 }
 
 extern u8 g_HalfSpellOfWisdomItem;
-s32 func_8011A930(u8 *p)
+s32 f_SelectExplosionDialogueScriptStep(u8 *p)
 {
     if (g_HalfSpellOfWisdomItem == 0) {
         p[0x7A] = 0xD;
@@ -8679,10 +8679,10 @@ extern u8 D_8013B984[];
 extern u8 D_80141E14_u8Array[];
 extern s16 g_GroundYaw_s16;
 s32 f_QueueActorWhenInTombaZone(Actor *p);
-void func_8011CC1C(Actor *arg0);
+void f_UpdateToradakoGrabbedByTomba(Actor *arg0);
 /* Lifecycle of the creature of the summit that throws things: subState 0 rests, 1 has lost Tomba, 2 watches
  * him, 3 attacks. */
-void func_8011A95C(Actor *actor)
+void f_UpdateToradakoActor(Actor *actor)
 {
     u8 *g;
     u8 *p;
@@ -8748,16 +8748,16 @@ void func_8011A95C(Actor *actor)
             /* what it is doing */
             switch (actor->subState) {
             case 0:
-                func_8011ACC4(actor);
+                f_UpdateToradakoState1_0(actor);
                 break;
             case 1:
-                func_8011AE5C(actor);
+                f_UpdateToradakoState1_1(actor);
                 break;
             case 2:
-                func_8011B210(actor);
+                f_UpdateToradakoState1_2(actor);
                 break;
             case 3:
-                func_8011B3E8(actor);
+                f_UpdateToradakoShoots(actor);
                 break;
             }
         }
@@ -8775,12 +8775,12 @@ void func_8011A95C(Actor *actor)
         case 5:
             if (g_UsingItem == 0 && g_ScriptedInteractionMode == 0) {
                 f_AdvanceActorSkeletalAnimation(actor);
-                func_8011C2E4(actor);
+                f_UpdateToradakoState2_5(actor);
             }
             break;
         case 1: /* held */
             f_AdvanceActorSkeletalAnimation(actor);
-            func_8011CC1C(actor);
+            f_UpdateToradakoGrabbedByTomba(actor);
             break;
         case 11: /* turned into ice candy */
             if (f_SpawnIceCandyPickup(actor, 0, 0) != 0) {
@@ -8790,7 +8790,7 @@ void func_8011A95C(Actor *actor)
             actor->subState = 2;
         case 2: /* thrown */
         case 8:
-            func_8011C790(actor);
+            f_UpdateToradakoState2_8(actor);
             break;
         }
         actor->onGround = 0;
@@ -8810,22 +8810,22 @@ void func_8011A95C(Actor *actor)
     }
 }
 
-extern s32 func_8011BFA4();
+extern s32 f_MoveToradako();
 extern s32 f_TurnActorAround();
-void func_8011ACC4(u8 *a) {
+void f_UpdateToradakoState1_0(u8 *a) {
     s32 r;
     if (S16_AT(a, 0x68) == 0) {
-        if ((s16)func_8011BCB0(a)) {
+        if ((s16)f_CanToradakoSeeTomba(a)) {
             S16_AT(a, 0x66) = 0;
             a[5] = 1;
             a[6] = 0;
             return;
         }
-        if (func_8011C1D4(a, 0)) {
+        if (f_StartToradakoFallAtEdge(a, 0)) {
             return;
         }
     }
-    func_8011BFA4(a, 0);
+    f_MoveToradako(a, 0);
     switch (a[6]) {
     case 0:
         if (--S16_AT(a, 0x40) == 0) {
@@ -8859,12 +8859,12 @@ void func_8011ACC4(u8 *a) {
 
 /* This creature has lost sight of Tomba (unk66: 0 looks for him, 1 goes home, 2 has got there); unk68 = in a
  * jump. */
-void func_8011AE5C(u8 *a) {
+void f_UpdateToradakoState1_1(u8 *a) {
     s32 f;
     s32 r;
     /* Tomba is near again: watch him or attack. */
     if (S16_AT(a, 0x66) != 1 && S16_AT(a, 0x68) == 0) {
-        f = func_8011BCB0(a);
+        f = f_CanToradakoSeeTomba(a);
         if ((s16)f == 0) {
             /* He is far: go home. */
             if (S16_AT(a, 0x66) == 0) {
@@ -8883,7 +8883,7 @@ void func_8011AE5C(u8 *a) {
                 a[6] = 0;
                 return;
             }
-            if (func_8011C1D4(a, 0)) {
+            if (f_StartToradakoFallAtEdge(a, 0)) {
                 return;
             }
         }
@@ -8891,7 +8891,7 @@ void func_8011AE5C(u8 *a) {
     /* look at him, or wait */
     switch (a[6]) {
     case 0:
-        if (func_8011CB08(a)) {
+        if (f_IsToradakoFacingAwayFromTomba(a)) {
             S16_AT(a, 0x72) = 0;
             a[6]++;
         } else {
@@ -8900,7 +8900,7 @@ void func_8011AE5C(u8 *a) {
         }
         break;
     case 1: /* turn round */
-        func_8011BFA4(a, 0);
+        f_MoveToradako(a, 0);
         if ((s16)f_TurnActorAround(a)) {
             S16_AT(a, 0x40) = 1;
             a[0xBE] ^= 1;
@@ -8908,7 +8908,7 @@ void func_8011AE5C(u8 *a) {
         }
         break;
     case 2: /* wait, then choose */
-        func_8011BFA4(a, 0);
+        f_MoveToradako(a, 0);
         if (--S16_AT(a, 0x40) == 0) {
             if (S16_AT(a, 0x66) == 1) {
                 if (--S16_AT(a, 0x42) == 0) {
@@ -8936,7 +8936,7 @@ void func_8011AE5C(u8 *a) {
         }
         break;
     case 3:
-        func_8011BFA4(a, 0);
+        f_MoveToradako(a, 0);
         if (--S16_AT(a, 0x40) == 0) {
             f_StartActorSkeletalAnimationBlend(a, D_80141E14_u8Array, 0, 4);
             if (S16_AT(a, 0x66) == 0) {
@@ -8947,7 +8947,7 @@ void func_8011AE5C(u8 *a) {
         }
         break;
     case 4: /* the jump */
-        if (func_8011BE44(a)) {
+        if (f_UpdateToradakoState1_1_4(a)) {
             S16_AT(a, 0x68) = 0;
             f_StartActorSkeletalAnimationBlend(a, D_80141E14_u8Array, 0, 4);
             S16_AT(a, 0x40) = 0x1E;
@@ -8968,7 +8968,7 @@ void func_8011AE5C(u8 *a) {
         }
         a[6]++;
     case 6: /* wait */
-        func_8011BFA4(a, 0);
+        f_MoveToradako(a, 0);
         if (--S16_AT(a, 0x40) == 0) {
             if (S16_AT(a, 0x66) == 0) {
                 a[6] = 0;
@@ -8978,8 +8978,8 @@ void func_8011AE5C(u8 *a) {
         }
         break;
     case 7: /* home is behind: turn round */
-        func_8011BFA4(a, 0);
-        if (func_8011CAA0(a)) {
+        f_MoveToradako(a, 0);
+        if (f_UpdateToradakoState1_1_7(a)) {
             if (S16_AT(a, 0x66) == 0) {
                 S16_AT(a, 0x66) = 1;
                 a[6] = 1;
@@ -9000,12 +9000,12 @@ void func_8011AE5C(u8 *a) {
     }
 }
 
-void func_8011B210(u8 *a) {
+void f_UpdateToradakoState1_2(u8 *a) {
     s32 f;
     s32 st;
     s32 k;
-    func_8011BFA4(a, 0);
-    f = func_8011BCB0(a);
+    f_MoveToradako(a, 0);
+    f = f_CanToradakoSeeTomba(a);
     if (S16_AT(a, 0x68) == 0) {
         if ((s16)f < 2) {
             f_StartActorSkeletalAnimationBlend(a, D_80141E14_u8Array, 0, 4);
@@ -9014,15 +9014,15 @@ void func_8011B210(u8 *a) {
             a[6] = 0;
             return;
         }
-        if (func_8011C1D4(a, 1)) {
+        if (f_StartToradakoFallAtEdge(a, 1)) {
             return;
         }
     }
-    func_8011B9EC(a, 0);
+    f_AimAndShootToradako(a, 0);
     st = a[6];
     switch (st) {
     case 0:
-        if (func_8011CB08(a)) {
+        if (f_IsToradakoFacingAwayFromTomba(a)) {
             S16_AT(a, 0x72) = 0;
             a[6]++;
         } else {
@@ -9066,19 +9066,19 @@ void func_8011B210(u8 *a) {
 extern u16 g_TombaX_u16;
 /* The attack of this creature: from the ground, throws one to three things at Tomba, or jumps and throws in
  * the air. a[0xBF] = in the air (1 up, 2 down), a.s1_72 != -1 = turning round. */
-void func_8011B3E8(u8 *a) {
+void f_UpdateToradakoShoots(u8 *a) {
     s32 f;
     s16 d;
     s16 dx;
     s16 dz;
     s32 n;
-    if (func_8011C1D4(a, 2)) {
+    if (f_StartToradakoFallAtEdge(a, 2)) {
         return;
     }
     switch (a[6]) {
-    case 0: /* f = where Tomba is (func_8011BCB0) */
+    case 0: /* f = where Tomba is (f_CanToradakoSeeTomba) */
         a[0xBF] = 0;
-        f = func_8011BCB0(a);
+        f = f_CanToradakoSeeTomba(a);
         if (!(f & 2)) {
             return;
         }
@@ -9090,17 +9090,17 @@ void func_8011B3E8(u8 *a) {
         }
         /* about the same height: from the ground */
         if (d < 0x79) {
-            func_8011B9EC(a, 2);
+            f_AimAndShootToradako(a, 2);
             S16_AT(a, 0x40) = 0x1E;
             a[6]++;
         } else {
             /* higher or lower: jump first */
             if (d < 0x141) {
-                func_8011CB9C(a, 0x500, -0x2000, 0x180);
+                f_UpdateToradakoState1_3_0(a, 0x500, -0x2000, 0x180);
             } else if (f & 0x81) {
-                func_8011CB9C(a, 0x780, -0x2800, 0x180);
+                f_UpdateToradakoState1_3_0(a, 0x780, -0x2800, 0x180);
             } else {
-                func_8011CB9C(a, 0, -0x2800, 0x180);
+                f_UpdateToradakoState1_3_0(a, 0, -0x2800, 0x180);
             }
             a[6] = 3;
         }
@@ -9121,7 +9121,7 @@ void func_8011B3E8(u8 *a) {
         }
         break;
     case 1: /* on the ground: get ready */
-        func_8011BFA4(a, 0);
+        f_MoveToradako(a, 0);
         switch (a[7]) {
         case 0:
             if (S16_AT(a, 0x6A) == 1) {
@@ -9129,7 +9129,7 @@ void func_8011B3E8(u8 *a) {
             }
             break;
         case 1: /* wait */
-            func_8011B9EC(a, 3);
+            f_AimAndShootToradako(a, 3);
             if (--S16_AT(a, 0x40) == 0) {
                 a[7]++;
             }
@@ -9138,7 +9138,7 @@ void func_8011B3E8(u8 *a) {
             if (S16_AT(a, 0x72) != -1) {
                 goto bb94;
             }
-            func_8011B9EC(a, 4);
+            f_AimAndShootToradako(a, 4);
             a[7] = 0;
             a[6]++;
             break;
@@ -9148,24 +9148,24 @@ void func_8011B3E8(u8 *a) {
         }
         goto bb94;
     case 2: /* throw; one less left */
-        func_8011BFA4(a, 0);
+        f_MoveToradako(a, 0);
         if (a[7] != 0) {
             return;
         }
         if (S16_AT(a, 0x6A) != 1) {
             return;
         }
-        func_8011B9EC(a, -1);
+        f_AimAndShootToradako(a, -1);
         /* no more: back to watching */
         if (--S16_AT(a, 0x42) == 0) {
-            func_8011B9EC(a, 0);
+            f_AimAndShootToradako(a, 0);
             a[5] = 2;
             a[6] = 3;
             a[3] = 0;
             S16_AT(a, 0x40) = 0x3C;
             return;
         }
-        func_8011B9EC(a, 2);
+        f_AimAndShootToradako(a, 2);
         if (S16_AT(a, 0x7A) != 0x2F) {
             S16_AT(a, 0x40) = 0x10;
         } else {
@@ -9177,7 +9177,7 @@ void func_8011B3E8(u8 *a) {
     case 3: /* in the air */
         if (a[0xBF] != 0) {
             f_UpdateActorFallVelocity(a);
-            if (func_8011BFA4(a, 0)) {
+            if (f_MoveToradako(a, 0)) {
                 S16_AT(a, 0x44) = 0;
                 a[0xBF] = 0;
             }
@@ -9186,7 +9186,7 @@ void func_8011B3E8(u8 *a) {
         case 0:
             /* the same steps as on the ground */
             if (S16_AT(a, 0x6A) == 1) {
-                func_8011B9EC(a, 5);
+                f_AimAndShootToradako(a, 5);
                 a[7]++;
             }
             break;
@@ -9196,18 +9196,18 @@ void func_8011B3E8(u8 *a) {
             }
             break;
         case 2:
-            func_8011B9EC(a, 6);
+            f_AimAndShootToradako(a, 6);
             if (a[0xBF] != 1) {
                 if (S16_AT(a, 0x72) != -1) {
                     goto bb94;
                 }
-                func_8011B9EC(a, 7);
+                f_AimAndShootToradako(a, 7);
                 a[7] = 0;
                 a[6]++;
             }
             break;
         case 3:
-            func_8011B9EC(a, 6);
+            f_AimAndShootToradako(a, 6);
             if (--S16_AT(a, 0x40) == 0) {
                 a[7] = 2;
             }
@@ -9218,7 +9218,7 @@ void func_8011B3E8(u8 *a) {
             goto bb94;
         }
     cb08:
-        if (func_8011CB08(a)) {
+        if (f_IsToradakoFacingAwayFromTomba(a)) {
             S16_AT(a, 0x72) = 0;
         }
         return;
@@ -9235,17 +9235,17 @@ void func_8011B3E8(u8 *a) {
             if (S16_AT(a, 0x6A) != 1) {
                 return;
             }
-            func_8011B9EC(a, -1);
+            f_AimAndShootToradako(a, -1);
             /* no more: wait to land, then back to watching */
             if (--S16_AT(a, 0x42) == 0) {
                 if (a[0xBF] == 0) {
                     goto final;
                 }
-                func_8011B9EC(a, 1);
+                f_AimAndShootToradako(a, 1);
                 a[7]++;
                 return;
             }
-            func_8011B9EC(a, 5);
+            f_AimAndShootToradako(a, 5);
             if (S16_AT(a, 0x7A) != 0x2F) {
                 S16_AT(a, 0x40) = 0x10;
             } else {
@@ -9264,19 +9264,19 @@ void func_8011B3E8(u8 *a) {
                 goto final;
             }
             f_UpdateActorFallVelocity(a);
-            if (a[0x29] != 0 || func_8011BFA4(a, 0)) {
+            if (a[0x29] != 0 || f_MoveToradako(a, 0)) {
                 S16_AT(a, 0x44) = 0;
                 a[0xBF] = 0;
             }
             if (a[0xBF] == 0) {
             final:
-                func_8011B9EC(a, 0);
+                f_AimAndShootToradako(a, 0);
                 a[5] = 2;
                 a[6] = 3;
                 a[3] = 0;
                 S16_AT(a, 0x40) = 0x3C;
             } else {
-                func_8011B9EC(a, 1);
+                f_AimAndShootToradako(a, 1);
             }
             return;
         }
@@ -9285,7 +9285,7 @@ void func_8011B3E8(u8 *a) {
 }
 
 extern u8 D_8013E1D0[];
-s32 func_8011B9EC(Actor *actor, s32 n) {
+s32 f_AimAndShootToradako(Actor *actor, s32 n) {
     s32 ang;
     if (actor->unk7C == 0) {
         return 0;
@@ -9300,7 +9300,7 @@ s32 func_8011B9EC(Actor *actor, s32 n) {
         ang = ((s16)(S16_AT(actor, 0x70) % 5) << 9) - 0x400;
     }
     if (n == -1) {
-        func_8011632C(actor, (s16)ang, S16_AT(actor, 0x7A));
+        f_SpawnToradakoShot(actor, (s16)ang, S16_AT(actor, 0x7A));
         return 0;
     }
     ang = (ang + 0x500) & 0xFFF;
@@ -9357,7 +9357,7 @@ s32 f_TurnActorAround(Actor *actor)
 }
 
 extern s16 g_Tomba_appearanceFlags;
-s32 func_8011BCB0(Actor *actor) {
+s32 f_CanToradakoSeeTomba(Actor *actor) {
     s32 d;
     s32 r;
     s32 dy;
@@ -9417,7 +9417,7 @@ s32 func_8011BCB0(Actor *actor) {
 }
 
 extern s32 f_UpdateActorFallVelocity();
-s32 func_8011BE44(Actor *actor) {
+s32 f_UpdateToradakoState1_1_4(Actor *actor) {
     s32 c = actor->subStep;
     s32 v;
     switch (c) {
@@ -9425,7 +9425,7 @@ s32 func_8011BE44(Actor *actor) {
         f_StartActorSkeletalAnimationBlend(actor, D_80141E14_u8Array, 6, 6);
         goto inc;
     case 1:
-        func_8011BFA4(actor, 0);
+        f_MoveToradako(actor, 0);
         v = actor->unk6A;
         if (v == c) {
             actor->unkBF = v;
@@ -9451,7 +9451,7 @@ s32 func_8011BE44(Actor *actor) {
             actor->subStep++;
         }
     case 3:
-        if (func_8011BFA4(actor, 0) != 0) {
+        if (f_MoveToradako(actor, 0) != 0) {
             actor->unkBF = 0;
             actor->speed = 0;
             return 1;
@@ -9466,7 +9466,7 @@ ret:
 
 extern s16 g_GroundPitch_s16;
 extern u16 g_GroundFlags;
-s32 func_8011BFA4(Actor *actor, s32 f) {
+s32 f_MoveToradako(Actor *actor, s32 f) {
     s32 r = 0;
     if (actor->unk7C != 0) {
         POS_X(actor) += actor->speed * actor->velX;
@@ -9518,7 +9518,7 @@ s32 func_8011BFA4(Actor *actor, s32 f) {
     return r;
 }
 
-s32 func_8011C1D4(Actor *actor, s32 m) {
+s32 f_StartToradakoFallAtEdge(Actor *actor, s32 m) {
     s32 one;
     s32 v;
     s32 n;
@@ -9564,7 +9564,7 @@ ok:
 
 /* This creature hit by a weapon: flies back turning, bounces three times and lies there for a while, then
  * gets up. */
-void func_8011C2E4(u8 *a) {
+void f_UpdateToradakoState2_5(u8 *a) {
     s32 ang;
     s32 k;
     switch (a[6]) {
@@ -9627,7 +9627,7 @@ void func_8011C2E4(u8 *a) {
             }
         }
         /* It touches the ground. */
-        if (func_8011BFA4(a, 1)) {
+        if (f_MoveToradako(a, 1)) {
             if (--S16_AT(a, 0x40) == 0) {
                 a[0xBF] = 0;
                 /* the last bounce: how much is left of the turn */
@@ -9646,7 +9646,7 @@ void func_8011C2E4(u8 *a) {
         }
         break;
     case 2: /* It finishes the turn. */
-        func_8011BFA4(a, 1);
+        f_MoveToradako(a, 1);
         U16_AT(a, 0x58) -= U16_AT(a, 0x52);
         S16_AT(a, 0x40) -= S16_AT(a, 0x42);
         if (S16_AT(a, 0x40) <= 0) {
@@ -9663,7 +9663,7 @@ void func_8011C2E4(u8 *a) {
             a[0] = 1;
             a[4] = 1;
             /* Get up: attack if Tomba is near, else look for him. */
-            if ((s16)func_8011BCB0(a)) {
+            if ((s16)f_CanToradakoSeeTomba(a)) {
                 a[5] = 0;
                 a[6] = 0;
             } else {
@@ -9690,7 +9690,7 @@ void func_8011C2E4(u8 *a) {
         /* It falls if there is no ground under it. */
         switch (a[7]) {
         case 0:
-            if (!func_8011BFA4(a, 1)) {
+            if (!f_MoveToradako(a, 1)) {
                 if (--S16_AT(a, 0x42) <= 0) {
                     a[0xBF] = 2;
                     S16_AT(a, 0x4A) = 0x800;
@@ -9705,7 +9705,7 @@ void func_8011C2E4(u8 *a) {
             if (S16_AT(a, 0x4A) >= 0x2000) {
                 S16_AT(a, 0x4A) = 0x2000;
             }
-            if (func_8011BFA4(a, 1)) {
+            if (f_MoveToradako(a, 1)) {
                 a[0xBF] = 0;
                 S16_AT(a, 0x42) = 10;
                 a[7] = 0;
@@ -9716,7 +9716,7 @@ void func_8011C2E4(u8 *a) {
     }
 }
 
-void func_8011C790(Actor *actor) {
+void f_UpdateToradakoState2_8(Actor *actor) {
     switch (actor->step) {
     case 0:
         actor->tintCode &= 0xBF;
@@ -9758,9 +9758,9 @@ void func_8011C790(Actor *actor) {
     }
 }
 
-extern void func_8011A95C();
-void func_8011C988(Actor *actor) {
-    AS_S32(actor->callback) = (s32)func_8011A95C;
+extern void f_UpdateToradakoActor();
+void f_ReleaseToradakoFromBlock(Actor *actor) {
+    AS_S32(actor->callback) = (s32)f_UpdateToradakoActor;
     actor->variant = 0x2D;
     actor->state = 1;
     actor->subState = 3;
@@ -9773,7 +9773,7 @@ void func_8011C988(Actor *actor) {
     actor->velY = 0;
     S16_AT(actor, 0x7A) = 0x2F;
     f_UpdateActorScaledOffsetModelTransforms();
-    func_8011B9EC(actor, 7);
+    f_AimAndShootToradako(actor, 7);
     actor->subtype = 1;
     actor->flags = 1;
     actor->radius = 0x60;
@@ -9798,13 +9798,13 @@ void func_8011C988(Actor *actor) {
     }
 }
 
-s32 func_8011CAA0(Actor *actor) {
+s32 f_UpdateToradakoState1_1_7(Actor *actor) {
     return f_TestWrappedAngleSide((s16) (ratan2((s16) (actor->unk64 - actor->z), (s16) (actor->unk62 - actor->x)) * -1), actor->rotY, 0) != 0;
 }
 
 extern s8 g_TombaZ_s8Array[];
 extern s8 g_TombaX_s8Array[];
-s32 func_8011CB08(Actor *actor) {
+s32 f_IsToradakoFacingAwayFromTomba(Actor *actor) {
     s16 dz, dx;
 
     if (!(g_Tomba_appearanceFlags & 0x8200) && !actor->subtype) {
@@ -9815,7 +9815,7 @@ s32 func_8011CB08(Actor *actor) {
     return 0;
 }
 
-void func_8011CB9C(Actor *actor, s16 x, s16 y, s16 z)
+void f_UpdateToradakoState1_3_0(Actor *actor, s16 x, s16 y, s16 z)
 {
     f_StartActorSkeletalAnimationBlend(actor, D_80141E14_u8Array, 6, 6);
     actor->unkBF = 1;
@@ -9829,7 +9829,7 @@ void func_8011CB9C(Actor *actor, s16 x, s16 y, s16 z)
 }
 
 extern M2C_UNK D_80141E14;
-void func_8011CC1C(Actor *actor) {
+void f_UpdateToradakoGrabbedByTomba(Actor *actor) {
     if (actor->step == 0) {
         actor->tintCode = (u8) (actor->tintCode & 0xBF);
         f_SetActorPartModel(AS_S32(actor->parts[0]), 0x19, 8);
@@ -10460,7 +10460,7 @@ static inline s32 e000_appr(Actor *actor, s32 target, s16 *p, s32 lim, s32 sh)
     }
     return 0;
 }
-s32 func_8011E000(Actor *actor) {
+s32 f_PullKujaraToHoldPoint(Actor *actor) {
     s16 *q = g_ScratchVectorA;
     s16 *v;
     s16 *w;
@@ -10505,7 +10505,7 @@ s32 func_8011E000(Actor *actor) {
 
 extern u8 g_Tomba_active;
 void f_UpdateInteriorKujaraActor();
-void func_8011E3AC(Actor *actor)
+void f_PullKujaraFromBlockWithTomba(Actor *actor)
 {
     u8 *g;
     u32 w;
@@ -10515,7 +10515,7 @@ void func_8011E3AC(Actor *actor)
     if ((actor->active = g_Tomba_active)) {
         f_QueueClass2Or9ActorForRender();
     }
-    func_8011E000(actor);
+    f_PullKujaraToHoldPoint(actor);
     g = g_SceneState;
     if (g[0x31] != 0 || *(s8 *)(g + 5) != 0) {
         u8 v;
@@ -10547,16 +10547,16 @@ void func_8011E3AC(Actor *actor)
 }
 
 extern u8 g_Tomba_facing;
-/* func_8011EEBC, inlined */
-static inline void func_8011EEBC_inl(Actor *actor, s16 arg1) {
+/* f_SetKujaraForwardSpeed, inlined */
+static inline void f_SetKujaraForwardSpeed_inl(Actor *actor, s16 arg1) {
     if (actor->mirrored == 0) {
         actor->speed = arg1;
         return;
     }
     actor->speed = (s16) -arg1;
 }
-/* func_8011EEDC, inlined */
-static inline void func_8011EEDC_inl(Actor *actor, s32 a1)
+/* f_AlignKujaraToGround, inlined */
+static inline void f_AlignKujaraToGround_inl(Actor *actor, s32 a1)
 {
     if (actor->mirrored == 0) {
         actor->rotY = g_GroundYaw;
@@ -10582,7 +10582,7 @@ static inline void e4c4_face(Actor *actor)
         actor->rotZ = (0x1000 - g_GroundPitch) & 0xFFF;
     }
 }
-void func_8011E4C4(Actor *actor) {
+void f_UpdateReturnedKujaraFall(Actor *actor) {
     s32 st;
     if (actor->onGround & 1) {
         actor->onGround = (actor->onGround & 0xFE) | 0x80;
@@ -10598,9 +10598,9 @@ void func_8011E4C4(Actor *actor) {
             actor->mirrored = (actor->subtype + rand()) & 1;
         }
         f_ResolveActorAreaPlanePositionAndDirection(actor);
-        func_8011EEDC_inl(actor, 0);
+        f_AlignKujaraToGround_inl(actor, 0);
         actor->rotZ = 0;
-        func_8011EEBC_inl(actor, actor->subtype * 0x480 + 0x980);
+        f_SetKujaraForwardSpeed_inl(actor, actor->subtype * 0x480 + 0x980);
         actor->unk50 = 0x380;
         actor->timer = 0;
         actor->velY = (actor->subtype << 10) - 0x2400;
@@ -10620,7 +10620,7 @@ void func_8011E4C4(Actor *actor) {
             actor->velY = 0x2800;
         }
         POS_Y(actor) += actor->velY << 8;
-        func_8010E5C4(actor);
+        f_AddActorToContactList(actor);
         if (!(actor->onGround & 0x80)) {
             f_ResolveActorAreaPlanePosition(actor);
             if (f_ProbeActorTerrainAlongFacing(actor, 0, (s16)(actor->height - actor->heightOffset)) == st) {
@@ -10630,14 +10630,14 @@ void func_8011E4C4(Actor *actor) {
         if ((S32_AT(actor, 0x28) & 0xC000) && actor->velY > 0) {
             f_ApplyTerrainProfileOrientationToActor(actor);
             e4c4_face(actor);
-            func_8011EEBC_inl(actor, abs(actor->speed));
+            f_SetKujaraForwardSpeed_inl(actor, abs(actor->speed));
             actor->velY = -0x3400 - (rand() & 0x4FF);
         }
         if ((actor->contactSide & 3) || f_ResolveActorFacingTerrainContact(actor, (s16)(actor->radius + 0x1E), 0)) {
             actor->mirrored = 1 - actor->mirrored;
-            func_8011EEDC_inl(actor, 0);
+            f_AlignKujaraToGround_inl(actor, 0);
             actor->rotZ = 0;
-            func_8011EEBC_inl(actor, abs(actor->speed));
+            f_SetKujaraForwardSpeed_inl(actor, abs(actor->speed));
         }
         f_AdvanceActorAlongVelocity(actor, 1);
         break;
@@ -10648,7 +10648,7 @@ void func_8011E4C4(Actor *actor) {
 }
 
 /* Lifecycle of a Kujara to be delivered: waits for Tomba, joins the line he carries, and is given in. */
-void func_8011E870(Actor *actor) {
+void f_UpdateKujaraFromBlockActor(Actor *actor) {
     s32 one = 1;
     s32 t;
     switch (actor->state) {
@@ -10687,10 +10687,10 @@ void func_8011E870(Actor *actor) {
             actor->contactSide = 0;
             break;
         case 1: /* carried */
-            func_8011E3AC(actor);
+            f_PullKujaraFromBlockWithTomba(actor);
             break;
         case 2: /* being given */
-            func_8011E4C4(actor);
+            f_UpdateReturnedKujaraFall(actor);
             break;
         }
         if (actor->active != 0) {
@@ -10785,7 +10785,7 @@ s32 f_InitializeKujaraActor(Actor *actor, s32 f)
     return 1;
 }
 
-u8 func_8011EC58(Actor *actor, s32 k)
+u8 f_DropKujaraToGround(Actor *actor, s32 k)
 {
     if (!(actor->onGround & 0x80)) {
         if (k) {
@@ -10802,7 +10802,7 @@ u8 func_8011EC58(Actor *actor, s32 k)
 
 extern s32 f_QueueActorWhenInTombaZone();
 extern s32 f_ProbeActorTerrainAlongFacing();
-void func_8011ECEC(Actor *actor) {
+void f_UpdateKujaraWaiting(Actor *actor) {
     if (g_InsideWeaponlessInterior == 0) {
         f_TestAndQueueActorForRender(actor);
         if (f_QueueActorWhenInTombaZone(actor) != 0) {
@@ -10825,7 +10825,7 @@ void func_8011ECEC(Actor *actor) {
     actor->contactSide = 0;
 }
 
-s32 func_8011EDCC(Actor *actor, s32 target, s16 *p, s32 fast)
+s32 f_ApproachKujaraCoordinate(Actor *actor, s32 target, s16 *p, s32 fast)
 {
     s16 lim;
     s16 d;
@@ -10871,7 +10871,7 @@ s32 func_8011EDCC(Actor *actor, s32 target, s16 *p, s32 fast)
     return 0;
 }
 
-void func_8011EEBC(void *arg0, s16 arg1) {
+void f_SetKujaraForwardSpeed(void *arg0, s16 arg1) {
     if (U8_AT(arg0, 0xBE) == 0) {
         S16_AT(arg0, 0x44) = arg1;
         return;
@@ -10879,7 +10879,7 @@ void func_8011EEBC(void *arg0, s16 arg1) {
     S16_AT(arg0, 0x44) = (s16) -arg1;
 }
 
-void func_8011EEDC(u8 *p, s32 a1)
+void f_AlignKujaraToGround(u8 *p, s32 a1)
 {
     if (p[0xBE] == 0) {
         *(s16 *)(p + 0x56) = g_GroundYaw;
@@ -10894,7 +10894,7 @@ void func_8011EEDC(u8 *p, s32 a1)
     }
 }
 
-void func_8011EF40(Actor *actor) {
+void f_UpdateKujaraBeforeWashing(Actor *actor) {
     u8 *g = g_SceneState;
     s32 z;
     s32 t;
@@ -10906,47 +10906,47 @@ void func_8011EF40(Actor *actor) {
         switch (actor->subState) {
         case 0:
             actor->unk64 = 0;
-            func_80123318(actor);
+            f_UpdateWashingKujaraDash(actor);
             break;
         case 1:
             actor->unk64 = 1;
-            func_80123318(actor);
+            f_UpdateWashingKujaraDash(actor);
             break;
         case 2:
             actor->unk64 = 0;
-            func_80123880(actor);
+            f_UpdateWashingKujaraSpinJump(actor);
             break;
         case 3:
             actor->unk64 = 1;
-            func_80123880(actor);
+            f_UpdateWashingKujaraSpinJump(actor);
             break;
         case 4:
             actor->unk64 = 0;
-            func_80123CE8(actor);
+            f_UpdateWashingKujaraLongJump(actor);
             break;
         case 5:
             actor->unk64 = 1;
-            func_80123CE8(actor);
+            f_UpdateWashingKujaraLongJump(actor);
             break;
         case 6:
             actor->unk64 = 0;
-            func_801240E4(actor);
+            f_UpdateWashingKujaraHoverJump(actor);
             break;
         case 7:
             actor->unk64 = 1;
-            func_801240E4(actor);
+            f_UpdateWashingKujaraHoverJump(actor);
             break;
         case 8:
-            func_801244DC(actor);
+            f_UpdateWashingKujaraHighJump(actor);
             break;
         case 9:
-            func_80126924(actor);
+            f_UpdateWashingKujaraAnimation9(actor);
             break;
         case 10:
-            func_801269B8(actor);
+            f_UpdateWashingKujaraWait(actor);
             break;
         case 11:
-            func_80126AB4(actor);
+            f_DoNothing(actor);
             break;
         }
     }
@@ -10987,7 +10987,7 @@ void func_8011EF40(Actor *actor) {
     actor->contactSide = 0;
 }
 
-void func_8011F1BC(Actor *actor) {
+void f_UpdateKujaraHeldByTomba(Actor *actor) {
     u8 *g;
     u8 *g2;
     s32 i, n, m, one;
@@ -10997,7 +10997,7 @@ void func_8011F1BC(Actor *actor) {
         f_AdvanceActorSkeletalAnimation(actor);
         f_QueueClass2Or9ActorForRender(actor);
     }
-    func_8011E000(actor);
+    f_PullKujaraToHoldPoint(actor);
     g = g_SceneState;
     if (g[0x31] != 0 || ((s8 *)g)[5] != 0) {
         S32_AT(g, 0x48) = 0;
@@ -11045,7 +11045,7 @@ void func_8011F1BC(Actor *actor) {
 }
 
 extern u8 g_TombaCutsceneControl;
-void func_8011F374(u8 *a) {
+void f_UpdateKujaraWashingScene(u8 *a) {
     s32 st;
     s32 v;
     Tomba *tomba;
@@ -11188,7 +11188,7 @@ void f_UpdateReturnedKujaraActor(Actor *actor) {
         actor->behaviour = 0;
         actor->tintCode = 3;
         actor->state++;
-        actor->subState = func_80123108(actor);
+        actor->subState = f_PickWashingKujaraAction(actor);
         actor->unk66 = 0;
         actor->unk68 = 0;
         actor->unk6A = 0;
@@ -11196,17 +11196,17 @@ void f_UpdateReturnedKujaraActor(Actor *actor) {
     case 1: /* free: walks, follows Tomba, or is given back */
         switch (actor->behaviour) {
         case 0:
-            func_8011EF40(actor);
+            f_UpdateKujaraBeforeWashing(actor);
             break;
         case 1:
-            func_8011F1BC(actor);
+            f_UpdateKujaraHeldByTomba(actor);
             break;
         case 2:
-            func_8011E4C4(actor);
+            f_UpdateReturnedKujaraFall(actor);
             f_AdvanceActorSkeletalAnimation(actor);
             break;
         case 3:
-            func_8011F374(actor);
+            f_UpdateKujaraWashingScene(actor);
             break;
         }
         break;
@@ -11216,7 +11216,7 @@ void f_UpdateReturnedKujaraActor(Actor *actor) {
         case 4:
         case 5:
         case 6:
-            func_80124828(actor);
+            f_UpdateWashingKujaraKnockback(actor);
             r = 1;
             break;
         case 2: /* It joins the line of the ones Tomba carries. */
@@ -11297,7 +11297,7 @@ extern u8 D_8013E2DC[];
 extern u8 D_8013E384[];
 extern u8 D_800BFAD9;
 extern u8 *D_800BF860;
-void func_8011FB88(Actor *actor) {
+void f_UpdateRanchHandWarpDialogue(Actor *actor) {
     u8 *g;
     u8 *p;
     s32 v;
@@ -11389,7 +11389,7 @@ void func_8011FB88(Actor *actor) {
 }
 
 extern u8 D_8013E40C[];
-void func_8011FE08(Actor *actor) {
+void f_UpdateRanchHandSummitDialogue(Actor *actor) {
     u8 *g;
 
     if (f_TestAndQueueActorForRender()) {
@@ -11432,8 +11432,8 @@ void func_8011FE08(Actor *actor) {
 extern u8 D_8013B90C[];
 extern u8 D_8013B4BC[];
 extern u8 g_EventRaiseTheLadder;
-u8 *func_80129924(Actor *a0, u8 a1);
-void func_8011FF44(Actor *actor)
+u8 *f_SpawnRanchHandHeldPropActor(Actor *a0, u8 a1);
+void f_UpdateRanchHandActor(Actor *actor)
 {
     u8 *st;
     u8 *tbl;
@@ -11474,7 +11474,7 @@ void func_8011FF44(Actor *actor)
             actor->rotY = 0x280;
             actor->restAnimation = 0;
             if (g_EventRaiseTheLadder != 0xFF) {
-                AS_VOIDP(actor->unk14) = func_80129924(actor, 0);
+                AS_VOIDP(actor->unk14) = f_SpawnRanchHandHeldPropActor(actor, 0);
             }
             f_SetActorAnimation(actor, actor->restAnimation, 0);
             break;
@@ -11486,10 +11486,10 @@ void func_8011FF44(Actor *actor)
     case 1:
         switch (actor->subtype) {
         case 0:
-            func_8011FB88(actor);
+            f_UpdateRanchHandWarpDialogue(actor);
             break;
         case 1:
-            func_8011FE08(actor);
+            f_UpdateRanchHandSummitDialogue(actor);
             break;
         }
         if (actor->active != 0) {
@@ -11505,7 +11505,7 @@ void func_8011FF44(Actor *actor)
 }
 
 extern u8 D_800BF9BA;
-void func_80120160(Actor *actor)
+void f_UpdateBreakableWithQuestPickupActor(Actor *actor)
 {
     u8 v;
     u8 *e;
@@ -11571,7 +11571,7 @@ extern u8 g_EventHolyPedestal;
 extern u8 D_8013E530[];
 extern u8 D_8013E5F0[];
 extern u8 D_8013E638[];
-s32 func_80120378(Actor *actor)
+s32 f_UpdateIceBlockAndSculptureQuestState1_3(Actor *actor)
 {
     switch (actor->step) {
     case 0:
@@ -11808,7 +11808,7 @@ void f_UpdateIceBlockAndSculptureQuestActor(Actor *actor)
             }
             break;
         case 3: /* working on it; then the Holy Pedestal, if its event is running */
-            if (func_80120378(actor) != 0) {
+            if (f_UpdateIceBlockAndSculptureQuestState1_3(actor) != 0) {
                 if (g_EventHolyPedestal == 0) {
                     actor->subState = 4;
                 } else {
@@ -11905,7 +11905,7 @@ void f_UpdateIceBlockAndSculptureQuestActor(Actor *actor)
     }
 }
 
-s32 func_80120B48(Actor *actor)
+s32 f_RunIceSculptureConversation0(Actor *actor)
 {
     s32 s = actor->step;
 
@@ -11940,7 +11940,7 @@ s32 func_80120B48(Actor *actor)
     return 0;
 }
 
-s32 func_80120C64(Actor *actor)
+s32 f_RunIceSculptureConversation1(Actor *actor)
 {
     switch (actor->step) {
     case 0:
@@ -11970,7 +11970,7 @@ s32 func_80120C64(Actor *actor)
     return 0;
 }
 
-s32 func_80120D50(Actor *actor)
+s32 f_RunIceSculptureConversation2(Actor *actor)
 {
     switch (actor->step) {
     case 0:
@@ -13258,7 +13258,7 @@ static inline s32 chanceHigh(Actor *actor) {
     }
     return 0;
 }
-void func_80122E10(Actor *actor, u32 b, s32 c) {
+void f_ReplaceWashingKujaraAction(Actor *actor, u32 b, s32 c) {
     switch (c) {
     case 8:
         if (chanceLow(actor)) {
@@ -13292,7 +13292,7 @@ void func_80122E10(Actor *actor, u32 b, s32 c) {
 }
 
 extern u8 D_8013EE98[];
-s32 func_80123108(Actor *actor) {
+s32 f_PickWashingKujaraAction(Actor *actor) {
     s32 k;
     s32 d;
     s32 t;
@@ -13329,13 +13329,13 @@ s32 func_80123108(Actor *actor) {
         }
         actor->unk6C = D_8013EE98[(rand() & 0xF) + k * 16] - 1;
     }
-    func_80122E10(actor, k, actor->unk6C);
+    f_ReplaceWashingKujaraAction(actor, k, actor->unk6C);
     return actor->unk6C;
 }
 
 extern u8 g_Tomba_zone;
-/* func_801266E8, inlined */
-static inline void func_801266E8_inl(Actor *actor, u8 *b, s32 k)
+/* f_FaceWashingKujaraToActor, inlined */
+static inline void f_FaceWashingKujaraToActor_inl(Actor *actor, u8 *b, s32 k)
 {
     s16 dx, dz;
 
@@ -13352,7 +13352,7 @@ static inline void func_801266E8_inl(Actor *actor, u8 *b, s32 k)
 }
 /* A Kujara of the minigame runs along the ground; the higher its level (tintCode), the faster. unk64: 0 =
  * away from Tomba, 1 = towards him. */
-void func_80123318(Actor *actor)
+void f_UpdateWashingKujaraDash(Actor *actor)
 {
     s32 n, d, v;
     s16 m;
@@ -13360,7 +13360,7 @@ void func_80123318(Actor *actor)
     switch (actor->step) {
     case 0:
         actor->step++;
-        func_801266E8_inl(actor, g_Tomba, actor->unk64);
+        f_FaceWashingKujaraToActor_inl(actor, g_Tomba, actor->unk64);
         f_StartActorSkeletalAnimation(actor, D_80142108, 2);
         n = actor->tintCode + 1;
         /* speed and braking, by the level and the mode */
@@ -13508,7 +13508,7 @@ void func_80123318(Actor *actor)
     }
 }
 
-void func_80123880(Actor *actor)
+void f_UpdateWashingKujaraSpinJump(Actor *actor)
 {
     s32 n, d, v, t;
     s16 m;
@@ -13518,7 +13518,7 @@ void func_80123880(Actor *actor)
     switch (st) {
     case 0:
         actor->step = one;
-        func_801266E8_inl(actor, g_Tomba, actor->unk64);
+        f_FaceWashingKujaraToActor_inl(actor, g_Tomba, actor->unk64);
         f_StartActorSkeletalAnimation(actor, D_80142108, 3);
         n = actor->tintCode * 3 + 1;
         if (n >= 0x14) {
@@ -13610,7 +13610,7 @@ void func_80123880(Actor *actor)
     }
 }
 
-void func_80123CE8(u8 *a)
+void f_UpdateWashingKujaraLongJump(u8 *a)
 {
     s32 n, d, v, t;
     s16 m;
@@ -13618,7 +13618,7 @@ void func_80123CE8(u8 *a)
     switch (a[6]) {
     case 0:
         a[6] = 1;
-        func_801266E8_inl(a, g_Tomba, S16_AT(a, 0x64));
+        f_FaceWashingKujaraToActor_inl(a, g_Tomba, S16_AT(a, 0x64));
         f_StartActorSkeletalAnimation(a, D_80142108, 3);
         S16_AT(a, 0x40) = 0;
     case 1:
@@ -13693,7 +13693,7 @@ void func_80123CE8(u8 *a)
     }
 }
 
-void func_801240E4(u8 *a)
+void f_UpdateWashingKujaraHoverJump(u8 *a)
 {
     s32 n, d, v, t;
     s16 m;
@@ -13701,7 +13701,7 @@ void func_801240E4(u8 *a)
     switch (a[6]) {
     case 0:
         a[6] = 1;
-        func_801266E8_inl(a, g_Tomba, S16_AT(a, 0x64));
+        f_FaceWashingKujaraToActor_inl(a, g_Tomba, S16_AT(a, 0x64));
         f_StartActorSkeletalAnimation(a, D_80142108, 3);
         n = a[0x1B] * 3 + 1;
         if (n >= 0x14) {
@@ -13777,7 +13777,7 @@ void func_801240E4(u8 *a)
     }
 }
 
-void func_801244DC(Actor *actor)
+void f_UpdateWashingKujaraHighJump(Actor *actor)
 {
     s32 n, d, v, t;
     s16 m;
@@ -13785,7 +13785,7 @@ void func_801244DC(Actor *actor)
     switch (actor->step) {
     case 0:
         actor->step = 1;
-        func_801266E8_inl(actor, g_Tomba, actor->unk64);
+        f_FaceWashingKujaraToActor_inl(actor, g_Tomba, actor->unk64);
         f_StartActorSkeletalAnimation(actor, D_80142108, 3);
         n = actor->tintCode * 3 + 1;
         if (n >= 0x14) {
@@ -13850,7 +13850,7 @@ void func_801244DC(Actor *actor)
     }
 }
 
-void func_80124828(Actor *actor) {
+void f_UpdateWashingKujaraKnockback(Actor *actor) {
     s16 m;
     switch (actor->step) {
     case 0:
@@ -13902,7 +13902,7 @@ void func_80124828(Actor *actor) {
         if (actor->onGround != 0) {
             actor->flags = 1;
             actor->state = 1;
-            actor->subState = func_80123108(actor);
+            actor->subState = f_PickWashingKujaraAction(actor);
             actor->step = 0;
             actor->subStep = 0;
             f_PlaySoundEffect(0x89, 0, -0x14);
@@ -13931,7 +13931,7 @@ static inline s32 a64_chk(Actor *actor) {
 }
 /* A Kujara of the minigame thrown by Tomba: it flies the way he presses (8 up, 1 back, or straight on); if
  * it goes into the machine it is washed, else it bounces and runs away. */
-void func_80124A64(u8 *a)
+void f_UpdateKujaraWashingMinigameKujaraState2_3(u8 *a)
 {
     Tomba *tomba = g_Tomba;
     A64V v;
@@ -14079,7 +14079,7 @@ void func_80124A64(u8 *a)
         /* It runs again. */
         if (a[0x29] != 0) {
             a[4] = 1;
-            a[5] = func_80123108(a);
+            a[5] = f_PickWashingKujaraAction(a);
             a[6] = 0;
             a[0] = 1;
             S16_AT(a, 0x58) = 0;
@@ -14090,7 +14090,7 @@ void func_80124A64(u8 *a)
     }
 }
 
-void func_80124FE4(Actor *actor) {
+void f_UpdateKujaraWashingMinigameKujaraState2_2(Actor *actor) {
     Tomba *tomba = g_Tomba;
     s16 m;
     switch (actor->step) {
@@ -14139,7 +14139,7 @@ void func_80124FE4(Actor *actor) {
         if (actor->onGround != 0) {
             actor->flags = 1;
             actor->state = 1;
-            actor->subState = func_80123108(actor);
+            actor->subState = f_PickWashingKujaraAction(actor);
             actor->step = 0;
             actor->subStep = 0;
             f_PlaySoundEffect(0x89, 0, -0x14);
@@ -14215,7 +14215,7 @@ void f_UpdateKujaraWashingLaunchMotion(u8 *a) {
 
 #define E16(o) MEMBER_AT(u16, g_CameraState_u8Array, o)
 extern u16 D_8013EE74[][3];
-void func_80125560(u8 *a)
+void f_UpdateKujaraWashingMinigameKujaraState4_1(u8 *a)
 {
     u16 *p;
     s32 dx, dy, dz;
@@ -14265,7 +14265,7 @@ void func_80125560(u8 *a)
 }
 
 #define PC(a,i) (((u8 **)((a) + 0xC0))[i])
-void func_801257E8(u8 *a) {
+void f_UpdateKujaraWashingMinigameKujaraState4_2(u8 *a) {
     s32 i;
     s32 j;
     u8 *e;
@@ -14384,8 +14384,8 @@ extern s32 g_FileTableEntry32;
 extern u8 D_8013B9C4[];
 extern u16 D_8013EE50[][3];
 u8 f_ResolveActorPreviousListContacts(Actor *a, s32 b);
-/* func_80126924, inlined */
-static inline void func_80126924_inl(u8 *a)
+/* f_UpdateWashingKujaraAnimation9, inlined */
+static inline void f_UpdateWashingKujaraAnimation9_inl(u8 *a)
 {
     switch (a[6]) {
     case 0:
@@ -14395,14 +14395,14 @@ static inline void func_80126924_inl(u8 *a)
         break;
     case 1:
         if (--*(s16 *)(a + 0x40) == 0) {
-            a[5] = func_80123108(a);
+            a[5] = f_PickWashingKujaraAction(a);
             a[6] = 0;
         }
         break;
     }
 }
-/* func_801269B8, inlined */
-static inline void func_801269B8_inl(u8 *a)
+/* f_UpdateWashingKujaraWait, inlined */
+static inline void f_UpdateWashingKujaraWait_inl(u8 *a)
 {
     s32 t;
 
@@ -14427,7 +14427,7 @@ static inline void func_801269B8_inl(u8 *a)
         }
         break;
     case 2:
-        a[5] = func_80123108(a);
+        a[5] = f_PickWashingKujaraAction(a);
         a[6] = 0;
         break;
     }
@@ -14472,7 +14472,7 @@ void f_UpdateKujaraWashingMinigameKujaraActor(Actor *actor) {
                 actor->zone = 0;
                 f_PlaceActorOnTerrainSurface(actor, actor->height - actor->heightOffset, 0, 0);
                 actor->state = one;
-                actor->subState = func_80123108(actor);
+                actor->subState = f_PickWashingKujaraAction(actor);
                 actor->flags = one;
             }
             AS_S32(actor->resource) = g_FileTableEntry32;
@@ -14513,44 +14513,44 @@ void f_UpdateKujaraWashingMinigameKujaraActor(Actor *actor) {
         switch (actor->subState) {
         case 0: /* run */
             actor->unk64 = 0;
-            func_80123318(actor);
+            f_UpdateWashingKujaraDash(actor);
             break;
         case 1:
             actor->unk64 = 1;
-            func_80123318(actor);
+            f_UpdateWashingKujaraDash(actor);
             break;
         case 2: /* a high jump and a glide down */
             actor->unk64 = 0;
-            func_80123880(actor);
+            f_UpdateWashingKujaraSpinJump(actor);
             break;
         case 3:
             actor->unk64 = 1;
-            func_80123880(actor);
+            f_UpdateWashingKujaraSpinJump(actor);
             break;
         case 4: /* hops */
             actor->unk64 = 0;
-            func_80123CE8(actor);
+            f_UpdateWashingKujaraLongJump(actor);
             break;
         case 5:
             actor->unk64 = 1;
-            func_80123CE8(actor);
+            f_UpdateWashingKujaraLongJump(actor);
             break;
         case 6: /* a jump that hangs in the air */
             actor->unk64 = 0;
-            func_801240E4(actor);
+            f_UpdateWashingKujaraHoverJump(actor);
             break;
         case 7:
             actor->unk64 = 1;
-            func_801240E4(actor);
+            f_UpdateWashingKujaraHoverJump(actor);
             break;
         case 8: /* a jump on the spot */
-            func_801244DC(actor);
+            f_UpdateWashingKujaraHighJump(actor);
             break;
         case 9: /* rest, then choose again */
-            func_80126924_inl(actor);
+            f_UpdateWashingKujaraAnimation9_inl(actor);
             break;
         case 10:
-            func_801269B8_inl(actor);
+            f_UpdateWashingKujaraWait_inl(actor);
             break;
         case 11:
             break;
@@ -14591,7 +14591,7 @@ void f_UpdateKujaraWashingMinigameKujaraActor(Actor *actor) {
         case 6:
             if (g_ScriptedInteractionMode == 0 || g_InteriorTransitionGate == 0) {
                 actor->onGround = ((s32 (*)())f_ResolveActorPreviousListContacts)(actor, 0);
-                func_80124828(actor);
+                f_UpdateWashingKujaraKnockback(actor);
             }
             break;
         case 1: /* caught: the camera goes back */
@@ -14610,11 +14610,11 @@ void f_UpdateKujaraWashingMinigameKujaraActor(Actor *actor) {
             break;
         case 2: /* thrown */
             actor->onGround = ((s32 (*)())f_ResolveActorPreviousListContacts)(actor, 0);
-            func_80124FE4(actor);
+            f_UpdateKujaraWashingMinigameKujaraState2_2(actor);
             break;
         case 3:
             if (g_ScriptedInteractionMode == 0 || g_InteriorTransitionGate == 0) {
-                func_80124A64(actor);
+                f_UpdateKujaraWashingMinigameKujaraState2_3(actor);
             }
             break;
         }
@@ -14647,10 +14647,10 @@ void f_UpdateKujaraWashingMinigameKujaraActor(Actor *actor) {
             f_UpdateKujaraWashingLaunchMotion(actor);
             break;
         case 1: /* it goes to its place */
-            func_80125560(actor);
+            f_UpdateKujaraWashingMinigameKujaraState4_1(actor);
             break;
         case 2: /* it comes out */
-            func_801257E8(actor);
+            f_UpdateKujaraWashingMinigameKujaraState4_2(actor);
             break;
         case 3: /* the round ends */
             f_FinishKujaraWashingRoundActorMotion(actor);
@@ -14663,7 +14663,7 @@ void f_UpdateKujaraWashingMinigameKujaraActor(Actor *actor) {
 }
 
 u8 f_ResolveActorPreviousListContacts(Actor *a, s32 b);
-u8 func_8012640C(Actor *actor, s32 b)
+u8 f_TestLaunchedKujaraCollision(Actor *actor, s32 b)
 {
     f_ResolveActorAreaPlanePosition(actor);
     f_ApplyAreaPlaneDirectionToActor(actor);
@@ -14681,7 +14681,7 @@ u8 func_8012640C(Actor *actor, s32 b)
     return actor->hitAngle;
 }
 
-u8 func_801264D0(Actor *actor) {
+u8 f_AlignWashingKujaraToGround(Actor *actor) {
     u16 x, y;
     f_ResolveActorAreaPlanePosition(actor);
     actor->onGround |= f_ProbeActorTerrainAlongFacing(actor, 0, (s16)(actor->height - actor->heightOffset));
@@ -14703,7 +14703,7 @@ u8 func_801264D0(Actor *actor) {
     return actor->onGround;
 }
 
-void func_80126598(void *arg0, s32 arg1) {
+void f_MoveLaunchedKujara(void *arg0, s32 arg1) {
     s32 temp_lo;
     s32 temp_lo_2;
     s32 temp_v1;
@@ -14731,7 +14731,7 @@ s32 f_CalculateActorDistance3D(u8 *a, u8 *b)
     return SquareRoot0(dx * dx + dz * dz + dy * dy);
 }
 
-void func_801266E8(Actor *actor, u8 *b, s32 k)
+void f_FaceWashingKujaraToActor(Actor *actor, u8 *b, s32 k)
 {
     s16 dx, dz;
 
@@ -14747,7 +14747,7 @@ void func_801266E8(Actor *actor, u8 *b, s32 k)
     actor->animation = actor->mirrored;
 }
 
-void func_80126788(u8 *a, s32 b)
+void f_SetWashingKujaraJumpSpeed(u8 *a, s32 b)
 {
     s32 n = a[0x1B] * 3 + 1;
     s32 k;
@@ -14770,11 +14770,11 @@ void func_80126788(u8 *a, s32 b)
     *(s16 *)(a + 0x50) = q / d;
 }
 
-void func_80126844(void *arg0, s32 arg1) {
+void f_SetWashingKujaraForwardSpeed(void *arg0, s32 arg1) {
     S16_AT(arg0, 0x44) = (s16) ((s32) (arg1 << 8) / (s16) S16_AT(arg0, 0x6A));
 }
 
-void func_80126880(u8 *p, s32 a1)
+void f_SetWashingKujaraDashSpeed(u8 *p, s32 a1)
 {
     s32 n = p[0x1B] + 1;
     s32 d;
@@ -14791,7 +14791,7 @@ void func_80126880(u8 *p, s32 a1)
     *(s16 *)(p + 0x4E) = -(v / d);
 }
 
-void func_80126924(u8 *a)
+void f_UpdateWashingKujaraAnimation9(u8 *a)
 {
     switch (a[6]) {
     case 0:
@@ -14801,14 +14801,14 @@ void func_80126924(u8 *a)
         break;
     case 1:
         if (--*(s16 *)(a + 0x40) == 0) {
-            a[5] = func_80123108(a);
+            a[5] = f_PickWashingKujaraAction(a);
             a[6] = 0;
         }
         break;
     }
 }
 
-void func_801269B8(u8 *a)
+void f_UpdateWashingKujaraWait(u8 *a)
 {
     s32 t;
 
@@ -14833,16 +14833,16 @@ void func_801269B8(u8 *a)
         }
         break;
     case 2:
-        a[5] = func_80123108(a);
+        a[5] = f_PickWashingKujaraAction(a);
         a[6] = 0;
         break;
     }
 }
 
-void func_80126AB4(void) {
+void f_DoNothing(void) {
 }
 
-void func_80126ABC(u8 *a, s32 k)
+void f_FocusCameraOnLaunchedKujara(u8 *a, s32 k)
 {
     u8 *e = g_CameraState_u8Array;
     s32 n;
@@ -14866,7 +14866,7 @@ void func_80126ABC(u8 *a, s32 k)
 }
 
 extern u8 D_800BF9CC;
-void func_80126B34(Actor *actor, u8 *b) {
+void f_UpdateRareSquidOnGear(Actor *actor, u8 *b) {
     s32 m = *(s32 *)(b + 0xC0);
     if (D_800BF9CC & 0x80) {
         actor->behaviour = 2;
@@ -15010,7 +15010,7 @@ void f_UpdateKujaraSummitRareShrimpActor(Actor *actor) {
                 }
                 break;
             case 1:
-                func_80126B34(actor, o);
+                f_UpdateRareSquidOnGear(actor, o);
                 break;
             case 2: /* falling */
                 actor->y += 0x10;
@@ -15079,7 +15079,7 @@ u8 *f_SpawnKujaraSummitRareShrimpActor(Actor *a0, s32 a1)
     return r;
 }
 
-void func_801271CC(Actor *actor, u8 *b) {
+void f_UpdateRareSquidStates(Actor *actor, u8 *b) {
     switch (actor->behaviour) {
     case 0:
         if (D_800BF9CC & 0x80) {
@@ -15094,7 +15094,7 @@ void func_801271CC(Actor *actor, u8 *b) {
         }
         break;
     case 1:
-        ((void (*)())func_80126B34)(actor);
+        ((void (*)())f_UpdateRareSquidOnGear)(actor);
         break;
     case 2:
         actor->y += 0x10;
@@ -15111,7 +15111,7 @@ void func_801271CC(Actor *actor, u8 *b) {
     }
 }
 
-void func_801272EC(Actor *actor) {
+void f_CollectRareSquid(Actor *actor) {
     f_AddItemWithMessage(0x3B, 1);
     f_DespawnGrabbedItem(actor);
     actor->state = 3;
@@ -15132,7 +15132,7 @@ void f_UpdateAquaticPlantActor(Actor *actor) {
         if (actor->unk62 != 0 && g_TimeStopped == 0) {
             switch (actor->subState) {
             case 0:
-                r = func_80128040(actor);
+                r = f_UpdateAquaticPlantState1_0(actor);
                 if (r != st) {
                     f_UpdateAquaticPlantIdle(actor);
                 }
@@ -15541,7 +15541,7 @@ void f_ResetAquaticPlantToActiveState(Actor *actor) {
 }
 
 extern s8 g_TombaZone_s8Array[];
-s32 func_80128040(Actor *actor) {
+s32 f_UpdateAquaticPlantState1_0(Actor *actor) {
     if ((g_PurifiedAreas & 0x20) || (actor->zone == *((u8 *)g_TombaZone_s8Array))) {
         return 0;
     }
@@ -15695,7 +15695,7 @@ void f_UpdateKujaraSummitHexagonGearMechanismActor(Actor *actor)
 }
 
 extern u8 g_InteriorTransition;
-s32 func_801284F0(Actor *actor)
+s32 f_UpdateDropInEntranceSequence(Actor *actor)
 {
     Tomba *tomba = g_Tomba;
 
@@ -15834,7 +15834,7 @@ void f_UpdateKujaraWashingShedEntrance(u8 *a)
     f_UpdateEntranceContactIndicator(a, 0x57);
 }
 
-void func_80128904(u8 *a)
+void f_UpdateWashingShedEntranceDoor(u8 *a)
 {
     Tomba *tomba = g_Tomba;
     u8 *g;
@@ -15990,7 +15990,7 @@ static inline s32 DoorReject_8cf0(Actor *actor)
     }
     return 0;
 }
-void func_80128CF0(u8 *a)
+void f_UpdateLockedSummitEntranceDoor(u8 *a)
 {
     Tomba *tomba = g_Tomba;
     u8 *g;
@@ -16195,7 +16195,7 @@ void f_UpdateKujaraInteriorEntranceActor(Actor *actor) {
             f_UpdateEntranceContactIndicator(actor, 0x5C);
             break;
         case 1:
-            func_801284F0(actor);
+            f_UpdateDropInEntranceSequence(actor);
             break;
         case 2: /* This one is drawn somewhere else while he is inside. */
             {
@@ -16214,14 +16214,14 @@ void f_UpdateKujaraInteriorEntranceActor(Actor *actor) {
             f_UpdateEntranceContactIndicator(actor, 0x58);
             break;
         case 3:
-            func_801284F0(actor);
+            f_UpdateDropInEntranceSequence(actor);
             f_UpdateEntranceContactIndicator(actor, 0x5A);
             break;
         case 4:
             f_UpdateKujaraWashingShedEntrance(actor);
             break;
         case 5:
-            func_80128904(actor);
+            f_UpdateWashingShedEntranceDoor(actor);
             break;
         case 6:
             f_UpdateCryingDoorEntrance(actor);
@@ -16231,7 +16231,7 @@ void f_UpdateKujaraInteriorEntranceActor(Actor *actor) {
             f_UpdateEntranceContactIndicator(actor, 0x6E);
             break;
         case 8:
-            func_80128CF0(actor);
+            f_UpdateLockedSummitEntranceDoor(actor);
             break;
         }
         if (actor->active != 0) {
@@ -16247,16 +16247,16 @@ void f_UpdateKujaraInteriorEntranceActor(Actor *actor) {
     }
 }
 
-void func_801294DC(Actor *actor) {
+void f_UpdateDoorTransitionWithMarker5C(Actor *actor) {
     f_UpdateInteriorEntranceDoorTransition();
     f_UpdateEntranceContactIndicator(actor, 0x5C);
 }
 
-void func_8012950C(void) {
-    ((s32 (*)())func_801284F0)();
+void f_UpdateDropInEntranceSequenceWrapper(void) {
+    ((s32 (*)())f_UpdateDropInEntranceSequence)();
 }
 
-void func_8012952C(Actor *actor)
+void f_UpdateMovedDoorTransition(Actor *actor)
 {
     u8 *g = g_SceneState;
 
@@ -16273,17 +16273,17 @@ void func_8012952C(Actor *actor)
     f_UpdateEntranceContactIndicator(actor, 0x58);
 }
 
-void func_801295C4(Actor *actor) {
-    ((s32 (*)())func_801284F0)();
+void f_UpdateDropInEntranceWithMarker(Actor *actor) {
+    ((s32 (*)())f_UpdateDropInEntranceSequence)();
     f_UpdateEntranceContactIndicator(actor, 0x5A);
 }
 
-void func_801295F4(Actor *actor) {
+void f_UpdateDoorTransitionWithMarker6E(Actor *actor) {
     f_UpdateInteriorEntranceDoorTransition();
     f_UpdateEntranceContactIndicator(actor, 0x6E);
 }
 
-void func_80129624(Actor *actor) {
+void f_UpdateKujaraEntrancePropActor(Actor *actor) {
     u8 temp_v1;
 
     temp_v1 = actor->state;
@@ -16319,7 +16319,7 @@ void func_80129624(Actor *actor) {
     }
 }
 
-void func_80129730(Actor *actor) {
+void f_UpdateLedgeActor(Actor *actor) {
     u8 temp_v1;
 
     temp_v1 = actor->state;
@@ -16348,7 +16348,7 @@ void func_80129730(Actor *actor) {
     }
 }
 
-/* func_801298E0, inlined */
+/* f_PlaceRanchHandZone, inlined */
 static inline void Init_97EC(Actor *actor) {
     actor->radius = 0x8C;
     actor->width = 0x118;
@@ -16359,7 +16359,7 @@ static inline void Init_97EC(Actor *actor) {
     POS_Y(actor) = 0xCEC80000;
     POS_Z(actor) = 0x35E80000;
 }
-void func_801297EC(Actor *actor)
+void f_UpdateRanchHandHeldPropActor(Actor *actor)
 {
     switch (actor->state) {
     case 0:
@@ -16387,7 +16387,7 @@ void func_801297EC(Actor *actor)
     }
 }
 
-void func_801298E0(void *arg0) {
+void f_PlaceRanchHandZone(void *arg0) {
     S16_AT(arg0, 0x80) = 0x8C;
     S16_AT(arg0, 0x82) = 0x118;
     S16_AT(arg0, 0x84) = 0x1F4;
@@ -16398,15 +16398,15 @@ void func_801298E0(void *arg0) {
     S32_AT(arg0, 0x34) = 0x35E80000;
 }
 
-void func_801297EC();
-u8 *func_80129924(Actor *a0, u8 a1)
+void f_UpdateRanchHandHeldPropActor();
+u8 *f_SpawnRanchHandHeldPropActor(Actor *a0, u8 a1)
 {
     Actor *r = f_AllocateActor(0, 1, 4, 0x1F);
 
     if (r == 0) {
         return 0;
     }
-    r->callback = func_801297EC;
+    r->callback = f_UpdateRanchHandHeldPropActor;
     r->subtype = a1;
     r->rotZ = 0;
     r->rotY = 0;
@@ -16418,7 +16418,7 @@ u8 *func_80129924(Actor *a0, u8 a1)
 
 typedef struct { s16 pad0, a, pad1, b, pad2, c; } V264;
 extern u8 g_AreaSection;
-s32 func_8012999C(u8 *a) {
+s32 f_UpdateSummitLiftState0_1(u8 *a) {
     V264 v;
     Tomba *tomba = g_Tomba;
     u16 x, z;
@@ -16484,7 +16484,7 @@ s32 func_8012999C(u8 *a) {
 }
 
 #define E8(o) MEMBER_AT(u8, g_CameraState_u8Array, o)
-s32 func_80129BF8(u8 *a)
+s32 f_UpdateSummitLiftState1(u8 *a)
 {
     Tomba *tomba = g_Tomba;
     u8 *m;
@@ -16547,7 +16547,7 @@ s32 func_80129BF8(u8 *a)
 
 typedef struct { s16 v0, v1, v2, v3, v4; } G5;
 extern G5 D_8013EFDC[];
-void func_80129E68(Actor *actor) {
+void f_UpdateSummitLiftActor(Actor *actor) {
     s32 i;
     u8 *q;
     s16 n;
@@ -16589,7 +16589,7 @@ void func_80129E68(Actor *actor) {
             S16_AT(PART((u8 *)actor, 1), 0x38) = 0x400;
             break;
         case 1:
-            if (func_8012999C(actor) != 0) {
+            if (f_UpdateSummitLiftState0_1(actor) != 0) {
                 actor->state = 1;
                 actor->subState = 0;
                 actor->step = 0;
@@ -16600,7 +16600,7 @@ void func_80129E68(Actor *actor) {
         }
         break;
     case 1:
-        func_80129BF8(actor);
+        f_UpdateSummitLiftState1(actor);
         if (f_TestAndQueueActorForRender(actor) != 0) {
             f_UpdateActorScaledModelTransforms(actor);
         }
@@ -16614,7 +16614,7 @@ void func_80129E68(Actor *actor) {
     }
 }
 
-void func_8012A0C8(Actor *actor) {
+void f_InitializeIceActor(Actor *actor) {
     s32 n;
     s32 r;
     u8 t = actor->subtype & 0x1F;
@@ -16623,7 +16623,7 @@ void func_8012A0C8(Actor *actor) {
     } while (0);
     AS_S32(actor->linked) = 0;
     if (t > 0 && t < 0x20) {
-        r = func_80133E8C(actor, n);
+        r = f_SpawnBlockContents(actor, n);
         AS_S32(actor->linked) = r;
         if (r == 0) {
             n = 0;
@@ -16656,7 +16656,7 @@ void func_8012A0C8(Actor *actor) {
     actor->unk60 = r;
     f_ApplyActorOrientationToRotation(actor, 0);
     actor->onGround = 0;
-    if (func_8012A244(actor)) {
+    if (f_DropIceBlockToGround(actor)) {
         actor->unk62 = g_GroundPitch;
         actor->rotZ = g_GroundPitch;
     }
@@ -16681,7 +16681,7 @@ void func_8012A0C8(Actor *actor) {
 #define ABS(x) ((x) < 0 ? -(x) : (x))
 /* The ground under the ice block: it tests three points of its base and leans to the side with no ground
  * under it. */
-s32 func_8012A244(Actor *actor)
+s32 f_DropIceBlockToGround(Actor *actor)
 {
     register s32 w __asm__("$18");
     register s32 h __asm__("$19");
@@ -16802,7 +16802,7 @@ typedef union { s32 w; struct { u16 lo; s16 hi; } h; } Fx12;
 typedef struct { Fx12 x, y, z; } V12;
 /* The block of ice pushed by Tomba (a[0x5F]: 0x80 pushing, 0x10 / 0x20 from which side, 1-3 something in the
  * way, 8 against a wall): waits, slides, stops. */
-void func_8012A634(u8 *a)
+void f_UpdateIceBlockPushMotion(u8 *a)
 {
     V12 v;
     s16 oz;
@@ -16922,7 +16922,7 @@ void func_8012A634(u8 *a)
         }
         break;
     }
-    func_8012A244(a);
+    f_DropIceBlockToGround(a);
     /* its fall */
     if (a[0x29] & 0xC0) {
         /* landing: puff and noise */
@@ -16957,7 +16957,7 @@ void func_8012A634(u8 *a)
     }
 }
 
-void func_8012AA64(Actor *actor) {
+void f_UpdateIceState2_7(Actor *actor) {
     u8 *c;
     s32 v;
 
@@ -17021,22 +17021,22 @@ static inline s32 Chk8012B118(Actor *actor)
 
     if (v < 4 && v != 0) {
         if (actor->zone < 4) {
-            func_8010E5C4(actor);
+            f_AddActorToContactList(actor);
             return 1;
         }
     } else if (actor->zone == g_TombaZone) {
-        func_8010E5C4(actor);
+        f_AddActorToContactList(actor);
         return 1;
     }
     return 0;
 }
-void func_8012ABFC(Actor *actor)
+void f_UpdateIceActor(Actor *actor)
 {
     u8 *q;
 
     switch (actor->state) {
     case 0:
-        func_8012A0C8(actor);
+        f_InitializeIceActor(actor);
         break;
     case 1:
         if (actor->unkBF == 0 || g_TombaZone >= 4) {
@@ -17044,7 +17044,7 @@ void func_8012ABFC(Actor *actor)
         }
         if (Chk8012B118(actor)) {
             if (!(actor->subtype & 0x80) && D_1F80027A == 0) {
-                func_8012A634(actor);
+                f_UpdateIceBlockPushMotion(actor);
             }
             f_UpdateActorUnscaledModelTransforms(actor);
         }
@@ -17062,7 +17062,7 @@ void func_8012ABFC(Actor *actor)
         case 4:
         case 6:
         case 7:
-            func_8012AA64(actor);
+            f_UpdateIceState2_7(actor);
             break;
         case 5:
         case 8:
@@ -17120,14 +17120,14 @@ extern T233 D_8013EFF0[];
 extern T233 D_8013F138[];
 extern u8 *f_AllocateActorRecordByType();
 /* spawns one actor of a placement table, inlined */
-static inline u8 *func_8012AEFC_spawn2F(s32 kind, T233 *t)
+static inline u8 *f_SpawnSummitIceAndStoneBlocks_spawn2F(s32 kind, T233 *t)
 {
-    void func_8012ABFC();
+    void f_UpdateIceActor();
     u8 *n = f_AllocateActorRecordByType(1, 4, 0);
     if (n == 0) {
         return 0;
     }
-    *(void (**)())(n + 0x1C) = func_8012ABFC;
+    *(void (**)())(n + 0x1C) = f_UpdateIceActor;
     n[2] = 0x2F;
     n[3] = kind;
     S16_AT(n, 0x2E) = t->x;
@@ -17138,14 +17138,14 @@ static inline u8 *func_8012AEFC_spawn2F(s32 kind, T233 *t)
     return n;
 }
 /* spawns one actor of a placement table, inlined */
-static inline u8 *func_8012AEFC_spawn30(s32 kind, T233 *t)
+static inline u8 *f_SpawnSummitIceAndStoneBlocks_spawn30(s32 kind, T233 *t)
 {
-    void func_8012B824();
+    void f_UpdateStoneActor();
     u8 *n = f_AllocateActorRecordByType(1, 4, 0);
     if (n == 0) {
         return 0;
     }
-    *(void (**)())(n + 0x1C) = func_8012B824;
+    *(void (**)())(n + 0x1C) = f_UpdateStoneActor;
     n[2] = 0x30;
     n[3] = kind;
     S16_AT(n, 0x2E) = t->x;
@@ -17155,7 +17155,7 @@ static inline u8 *func_8012AEFC_spawn30(s32 kind, T233 *t)
     n[0xBF] = t->flags & 0xF0;
     return n;
 }
-void func_8012AEFC(u8 *a) {
+void f_SpawnSummitIceAndStoneBlocks(u8 *a) {
     u8 *g;
     T233 *t;
     s32 i;
@@ -17169,13 +17169,13 @@ void func_8012AEFC(u8 *a) {
         a[4] = 1;
         if (g[3] == 0) {
             for (t = D_8013EFF0, i = 0; i < 0x29; i++, t++) {
-                if (func_8012AEFC_spawn2F(t->kind, t) == 0) {
+                if (f_SpawnSummitIceAndStoneBlocks_spawn2F(t->kind, t) == 0) {
                     return;
                 }
             }
         }
         for (t = D_8013F138, i = 0; i < 7; i++, t++) {
-            if (func_8012AEFC_spawn30(t->kind, t) == 0) {
+            if (f_SpawnSummitIceAndStoneBlocks_spawn30(t->kind, t) == 0) {
                 return;
             }
         }
@@ -17197,18 +17197,18 @@ s32 f_QueueActorWhenInTombaZone(Actor *actor)
 
     if (v < 4 && v != 0) {
         if (actor->zone < 4) {
-            func_8010E5C4(actor);
+            f_AddActorToContactList(actor);
             return 1;
         }
     } else if (actor->zone == g_TombaZone) {
-        func_8010E5C4(actor);
+        f_AddActorToContactList(actor);
         return 1;
     }
     return 0;
 }
 
 typedef struct { s32 x, y, z; } V3;
-void func_8012B188(Actor *actor)
+void f_UpdateStoneState1(Actor *actor)
 {
     V3 v = *(V3 *)(POS(actor));
 
@@ -17338,7 +17338,7 @@ void f_UpdateIceBlockAndSculptureActor(Actor *actor)
             if (f_QueueActorWhenInTombaZone(actor) == 0) {
                 break;
             }
-            func_8012A634(actor);
+            f_UpdateIceBlockPushMotion(actor);
             /* It falls off the edge: the camera follows it. */
             if (actor->subState == 2) {
                 g_ScriptedInteractionMode = actor->subState;
@@ -17351,7 +17351,7 @@ void f_UpdateIceBlockAndSculptureActor(Actor *actor)
         case 1: /* falling */
             f_TestAndQueueActorForRender(actor);
             f_QueueActorWhenInTombaZone(actor);
-            func_8012A634(actor);
+            f_UpdateIceBlockPushMotion(actor);
             f_SetCameraFocusPosition(POS(actor));
             if (actor->z < 0x1CE8) {
                 actor->renderMode = 4;
@@ -17368,7 +17368,7 @@ void f_UpdateIceBlockAndSculptureActor(Actor *actor)
         case 2: /* pushed again there, until it reaches its last place */
             actor->active = 1;
             f_QueueClass4ActorForRender(actor);
-            func_8012A634(actor);
+            f_UpdateIceBlockPushMotion(actor);
             if (actor->y >= -0x18CD) {
                 D_800BF9C5 = 2;
                 actor->behaviour = 3;
@@ -17422,7 +17422,7 @@ void f_UpdateIceBlockAndSculptureActor(Actor *actor)
 void f_SpawnWashingShedMechanismActor(Actor *a0, s32 a1);
 /* Lifecycle of a big object that falls to the ground when nothing holds it (the ice block falls the same
  * way): when it breaks it leaves a pickup and three pieces. */
-void func_8012B824(Actor *actor)
+void f_UpdateStoneActor(Actor *actor)
 {
     switch (actor->state) {
     case 0:
@@ -17476,7 +17476,7 @@ void func_8012B824(Actor *actor)
             if (actor->onGround & 0xC0) {
                 if (actor->unk50 != 0) {
                     if (actor->unk50 >= 0x100) {
-                        func_8012B188(actor);
+                        f_UpdateStoneState1(actor);
                     }
                     actor->unk50 = 0;
                 }
@@ -17492,7 +17492,7 @@ void func_8012B824(Actor *actor)
         actor->onGround = 0;
         break;
     case 2: /* broken */
-        func_80113294(actor, actor->behaviour);
+        f_UpdateStoneState2(actor, actor->behaviour);
         f_PlaySoundEffect(0x88, 0, 0);
         f_SpawnWashingShedMechanismActor(actor, 3);
         f_SpawnWashingShedMechanismActor(actor, 4);
@@ -17741,7 +17741,7 @@ void f_HandleMagicFlowerActor(u8 *a)
 extern u8 g_EventFatigueCuringSpa;
 extern s16 g_Tomba_health;
 extern u8 D_800ED058[];
-void func_8012C1F8(u8 *a)
+void f_UpdateHotSpringSignActor(u8 *a)
 {
     s16 n;
 
@@ -17808,7 +17808,7 @@ void func_8012C1F8(u8 *a)
     }
 }
 
-s32 func_8012C44C(u8 *a) {
+s32 f_UpdateSwingState0_1(u8 *a) {
     Tomba *tomba = g_Tomba;
     switch (a[6]) {
     case 0:
@@ -17852,7 +17852,7 @@ s32 func_8012C44C(u8 *a) {
     return 0;
 }
 
-s32 func_8012C628(u8 *a) {
+s32 f_UpdateSwingState1(u8 *a) {
     Tomba *tomba = g_Tomba;
     switch (a[6]) {
     case 0:
@@ -17904,7 +17904,7 @@ s32 func_8012C628(u8 *a) {
     }
 }
 
-void func_8012C858(Actor *actor)
+void f_UpdateSwingActor(Actor *actor)
 {
     switch (actor->state) {
     case 0:
@@ -17921,7 +17921,7 @@ void func_8012C858(Actor *actor)
             actor->subState++;
             break;
         case 1:
-            if (func_8012C44C(actor)) {
+            if (f_UpdateSwingState0_1(actor)) {
                 actor->state = 1;
                 actor->subState = 0;
                 actor->step = 0;
@@ -17930,7 +17930,7 @@ void func_8012C858(Actor *actor)
         }
         break;
     case 1:
-        func_8012C628(actor);
+        f_UpdateSwingState1(actor);
     common:
         f_TestAndQueueActorForRender(actor);
         f_UpdateActorUnscaledModelTransforms(actor);
@@ -18270,7 +18270,7 @@ void f_UpdateKujaraWashingTargetActor(Actor *actor) {
     }
 }
 
-void func_8012D5B8(u8 *a)
+void f_UpdateWashingTargetHitFrames(u8 *a)
 {
     switch (a[7]) {
     case 2:
@@ -18300,16 +18300,16 @@ void func_8012D5B8(u8 *a)
 extern u8 D_8013F81C[];
 extern u16 D_8013F230[];
 extern u16 g_GroundYaw_funcs[] __asm__("g_GroundYaw");
-void func_8013A5F0(u8 *a);
-u8 *func_801339A4(Actor *parent);
-s32 func_8012DFA0(Actor *a);
-void func_8012DE08(Actor *a);
-void func_8012D908(Actor *arg);
-void func_8012DBA0(Actor *a);
-void func_8012DD44(Actor *a);
-void func_8012DE94(Actor *a);
-void func_8012DF18(Actor *p);
-void func_8012DF8C(Actor *arg0);
+void f_DrawBundleGlow(u8 *a);
+u8 *f_SpawnBundleRope(Actor *parent);
+s32 f_IsBundleInTombaSection(Actor *a);
+void f_UpdateBundleWeightState(Actor *a);
+void f_StartBundleSwingFromHit(Actor *arg);
+void f_UpdateBundleRopeStretch(Actor *a);
+void f_PlaceBundleAtRopeEnd(Actor *a);
+void f_UpdateBundleState2_4(Actor *a);
+void f_UpdateBundleState2_5(Actor *p);
+void f_UpdateBundleState2_6(Actor *arg0);
 static inline void d67c_set(Actor *actor, s16 t, u16 z)
 {
     actor->velZ = 0;
@@ -18321,9 +18321,9 @@ static inline void d67c_set(Actor *actor, s16 t, u16 z)
     actor->scriptArg2 = -1;
     actor->unk68 = t;
     actor->unk62 = actor->y - actor->unk66;
-    func_801339A4(actor);
+    f_SpawnBundleRope(actor);
 }
-void func_8012D67C(Actor *actor)
+void f_UpdateBundleActor(Actor *actor)
 {
     switch (actor->state) {
     case 0:
@@ -18344,7 +18344,7 @@ void func_8012D67C(Actor *actor)
             actor->height = 0x8C;
             S32_AT(actor, 0x78) = (s32)D_8013F81C;
             actor->renderMode = 1;
-            S32_AT(actor, 0x7C) = (s32)func_8013A5F0;
+            S32_AT(actor, 0x7C) = (s32)f_DrawBundleGlow;
         }
         actor->radius = 0x28;
         actor->width = 0x50;
@@ -18361,15 +18361,15 @@ void func_8012D67C(Actor *actor)
         d67c_set(actor, D_8013F230[actor->subtype], actor->z);
         break;
     case 1:
-        if (func_8012DFA0(actor) != 0) {
+        if (f_IsBundleInTombaSection(actor) != 0) {
             f_TestAndQueueActorForRender(actor);
             f_AdvanceActorTimedFrameSequence(actor);
         }
         if (g_TimeStopped == 0) {
-            func_8012DE08(actor);
-            func_8012D908(actor);
-            func_8012DBA0(actor);
-            func_8012DD44(actor);
+            f_UpdateBundleWeightState(actor);
+            f_StartBundleSwingFromHit(actor);
+            f_UpdateBundleRopeStretch(actor);
+            f_PlaceBundleAtRopeEnd(actor);
             actor->hitAngle = 0;
         }
         break;
@@ -18377,14 +18377,14 @@ void func_8012D67C(Actor *actor)
         f_TestAndQueueActorForRender(actor);
         switch (actor->subState) {
         case 4:
-            func_8012DE94(actor);
+            f_UpdateBundleState2_4(actor);
             break;
         case 5:
-            func_8012DF18(actor);
+            f_UpdateBundleState2_5(actor);
             break;
         case 0:
         case 6:
-            func_8012DF8C(actor);
+            f_UpdateBundleState2_6(actor);
             break;
         case 1:
         case 2:
@@ -18406,7 +18406,7 @@ void func_8012D67C(Actor *actor)
         S16_AT(a, 0x48) = -S16_AT(a, 0x48); \
         S16_AT(a, 0x52) = -S16_AT(a, 0x52); \
         S16_AT(a, 0x48) -= S16_AT(a, 0x52);
-void func_8012D908(Actor *arg)
+void f_StartBundleSwingFromHit(Actor *arg)
 {
     u8 *a = arg;
     s32 c1;
@@ -18491,7 +18491,7 @@ void func_8012D908(Actor *arg)
     }
 }
 
-void func_8012DBA0(Actor *actor)
+void f_UpdateBundleRopeStretch(Actor *actor)
 {
     switch (actor->scriptArg2) {
     case 0:
@@ -18545,7 +18545,7 @@ void func_8012DBA0(Actor *actor)
     }
 }
 
-void func_8012DD44(Actor *actor)
+void f_PlaceBundleAtRopeEnd(Actor *actor)
 {
     s32 ang = actor->rotZ;
     s32 c = rsin(ang);
@@ -18558,7 +18558,7 @@ void func_8012DD44(Actor *actor)
     actor->x = actor->unk60 + ((-rcos(actor->rotY) * k) >> 12);
 }
 
-void func_8012DE08(Actor *actor)
+void f_UpdateBundleWeightState(Actor *actor)
 {
     switch (actor->step) {
     case 0:
@@ -18581,8 +18581,8 @@ void func_8012DE08(Actor *actor)
     }
 }
 
-void func_80133878();
-void func_8012DE94(Actor *actor)
+void f_UpdateBundleRopeActor();
+void f_UpdateBundleState2_4(Actor *actor)
 {
     if (actor->behaviour == 1) {
         actor->behaviour = 0;
@@ -18598,7 +18598,7 @@ void func_8012DE94(Actor *actor)
     actor->subState = 0;
 }
 
-void func_8012DF18(Actor *actor)
+void f_UpdateBundleState2_5(Actor *actor)
 {
     actor->flags = 1;
     actor->state = 1;
@@ -18613,13 +18613,13 @@ void func_8012DF18(Actor *actor)
     }
 }
 
-void func_8012DF8C(Actor *actor) {
+void f_UpdateBundleState2_6(Actor *actor) {
     actor->flags = 1;
     actor->state = 1;
     actor->subState = 0;
 }
 
-s32 func_8012DFA0(Actor *actor)
+s32 f_IsBundleInTombaSection(Actor *actor)
 {
     if (g_TombaZone >= 10) {
         goto ret0;
@@ -18644,7 +18644,7 @@ s32 func_8012DFA0(Actor *actor)
     return 1;
 }
 
-void func_8012E024(Actor *actor) {
+void f_UpdateContactBoxActor(Actor *actor) {
     switch (actor->state) {
     case 0:
         actor->radius = 290;
@@ -18785,9 +18785,9 @@ static inline u8 *f4608_part(Actor *actor, s32 k)
 {
     return ((A4608 *)actor)->part[k];
 }
-/* The rock round Tomba while he rolls (f_UpdateTombaRockAction): its pieces grow one after another, and
+/* The ice round Tomba while he is frozen (f_UpdateTombaFrozenSlideAction): its pieces grow one after another, and
  * break one by one when he stops. */
-void func_8012E454(u8 *a)
+void f_UpdateFreezingTombaIceActor(u8 *a)
 {
     Tomba *tomba = g_Tomba;
     s32 i;
@@ -18912,7 +18912,7 @@ extern u8 D_8013F300[];
 extern u16 *D_8013F2E0[];
 /* Pieces of scenery of this area, by kind (a[3]), each one built from a table; kind 6 is a door that opens
  * and closes with the interior. */
-void func_8012E918(u8 *a) {
+void f_UpdateInteriorRoomActor(u8 *a) {
     u16 *p;
     s32 i;
     AP *q;
@@ -19029,7 +19029,7 @@ typedef struct { u8 pad[0xC0]; u8 *parts[1]; } PartsOwner;
 typedef struct { s16 v[4]; } PartInit;
 typedef struct { s16 v[6]; } PartInit6;
 extern PartInit6 D_8013F310[];
-void func_8012ECA0(PartsOwner *a)
+void f_InitializeFivePartMechanism(PartsOwner *a)
 {
     s32 i;
     u8 *q;
@@ -19061,7 +19061,7 @@ void func_8012ECA0(PartsOwner *a)
 }
 
 extern u8 g_EventTabooFruit;
-void func_8012EDC8(Actor *actor) {
+void f_SpawnMechanismBeamsWhenSolved(Actor *actor) {
     s32 i;
     u8 *p;
     s16 *q;
@@ -19103,7 +19103,7 @@ void func_8012EDC8(Actor *actor) {
 
 typedef struct { s16 pad0, a, pad1, b, pad2, c; } V191;
 extern u8 D_800E807E;
-void func_8012EF0C(u8 *a) {
+void f_UpdateFallingBoulderLanding(u8 *a) {
     V191 v;
     u8 *p;
     switch (a[5]) {
@@ -19145,7 +19145,7 @@ void func_8012EF0C(u8 *a) {
     a[1] = 1;
 }
 
-void func_8012F0F4(Actor *actor) {
+void f_InitializeFallingRock(Actor *actor) {
     s32 n;
 
     if (actor->behaviour == 0) {
@@ -19195,7 +19195,7 @@ void func_8012F0F4(Actor *actor) {
     }
 }
 
-void func_8012F280(Actor *actor) {
+void f_UpdateFirstFallingRock(Actor *actor) {
     switch (actor->subState) {
     case 0:
         actor->rotZ += 0x38;
@@ -19236,7 +19236,7 @@ void func_8012F280(Actor *actor) {
     }
 }
 
-void func_8012F404(Actor *actor) {
+void f_UpdateBouncingRock(Actor *actor) {
     if (actor->behaviour == 1 && actor->speed >= 0 && actor->z < 0x3F35) {
         actor->speed = -actor->speed;
     }
@@ -19559,7 +19559,7 @@ void f_UpdateSummitPhamMode8ScriptAndEffect(Actor *actor)
     actor->active = 1;
 }
 
-void func_8012FF54(u8 *a) {
+void f_UpdateRewardThrownByOwner(u8 *a) {
     s16 v[6];
     u8 *p = *(u8 **)(a + 0x10);
     switch (a[6]) {
@@ -19613,8 +19613,8 @@ static inline u8 *Spawn_0AFC(Actor *a0, u8 a1)
     }
     return r;
 }
-/* func_80130870, inlined */
-static inline void func_80130870_inl(Actor *actor)
+/* f_InitializeSummitMechanismModel14, inlined */
+static inline void f_InitializeSummitMechanismModel14_inl(Actor *actor)
 {
     u8 *g = (u8 *)&g_GameState;
 
@@ -19629,8 +19629,8 @@ static inline void func_80130870_inl(Actor *actor)
     }
     f_InitializeSinglePartActorModel(actor, 0xC, 0x14);
 }
-/* func_80130AFC, inlined */
-static inline void func_80130AFC_inl(Actor *actor)
+/* f_InitializeSummitMechanismLid, inlined */
+static inline void f_InitializeSummitMechanismLid_inl(Actor *actor)
 {
     u8 *g = (u8 *)&g_GameState;
     s32 k;
@@ -19672,8 +19672,8 @@ static inline void flag_inl(Actor *actor, s32 k, s32 m)
         actor->behaviour = 1;
     }
 }
-/* func_80130DB4, inlined */
-static inline void func_80130DB4_inl(Actor *actor)
+/* f_InitializeSummitMechanismSprite, inlined */
+static inline void f_InitializeSummitMechanismSprite_inl(Actor *actor)
 {
     u8 *g;
 
@@ -19704,7 +19704,7 @@ void f_UpdateKujaraSummitMechanismActor(Actor *actor)
         actor->state = 1;
         switch (actor->subtype) {
         case 0: /* five pieces */
-            func_8012ECA0(actor);
+            f_InitializeFivePartMechanism(actor);
             break;
         case 1:
             AS_S32(actor->resource) = g_FileTableEntry10;
@@ -19720,7 +19720,7 @@ void f_UpdateKujaraSummitMechanismActor(Actor *actor)
             actor->partFrame = 0;
             break;
         case 2: /* the ladder */
-            func_80130870_inl(actor);
+            f_InitializeSummitMechanismModel14_inl(actor);
             break;
         case 3:
         case 4:
@@ -19746,13 +19746,13 @@ void f_UpdateKujaraSummitMechanismActor(Actor *actor)
             }
             break;
         case 6:
-            func_8012F0F4(actor);
+            f_InitializeFallingRock(actor);
             break;
         case 7: /* the pham and its parts */
             f_InitializeSummitPhamAssemblyParts(actor);
             break;
         case 8:
-            func_80130AFC_inl(actor);
+            f_InitializeSummitMechanismLid_inl(actor);
             break;
         case 9:
             if (f_InitializeSinglePartActorModel(actor, 0xC, 0x28) == 0) {
@@ -19777,7 +19777,7 @@ void f_UpdateKujaraSummitMechanismActor(Actor *actor)
             actor->partFrame = 0;
             break;
         case 13: /* four flags */
-            func_80130DB4_inl(actor);
+            f_InitializeSummitMechanismSprite_inl(actor);
             break;
         case 14:
             flag_inl(actor, 3, 2);
@@ -19802,7 +19802,7 @@ void f_UpdateKujaraSummitMechanismActor(Actor *actor)
     case 1: /* every frame */
         switch (actor->subtype) {
         case 0:
-            func_8012EDC8(actor);
+            f_SpawnMechanismBeamsWhenSolved(actor);
             break;
         case 1:
         case 12:
@@ -19834,16 +19834,16 @@ void f_UpdateKujaraSummitMechanismActor(Actor *actor)
         case 4:
             break;
         case 5:
-            func_8012EF0C(actor);
+            f_UpdateFallingBoulderLanding(actor);
             break;
         case 6: /* the effects of the explosion */
             switch (actor->behaviour) {
             case 0:
-                func_8012F280(actor);
+                f_UpdateFirstFallingRock(actor);
                 break;
             case 1:
             case 2:
-                func_8012F404(actor);
+                f_UpdateBouncingRock(actor);
                 break;
             }
             f_UpdateActorUnscaledModelTransforms(actor);
@@ -19870,7 +19870,7 @@ void f_UpdateKujaraSummitMechanismActor(Actor *actor)
         case 15:
         case 16:
             if (actor->behaviour == 0) {
-                func_8012FF54(actor);
+                f_UpdateRewardThrownByOwner(actor);
             }
             actor->active = 1;
             f_AdvanceActorTimedFrameSequence(actor);
@@ -19894,7 +19894,7 @@ void f_UpdateKujaraSummitMechanismActor(Actor *actor)
 }
 
 void f_UpdateReturnedKujaraInteriorActor();
-void func_801307E0(Actor *actor)
+void f_InitializeSummitGlintSprite(Actor *actor)
 {
     AS_S32(actor->resource) = g_FileTableEntry10;
     f_StartActorTimedFrameSequence(actor, D_80140E40_u8Array, 0xD);
@@ -19909,12 +19909,12 @@ void func_801307E0(Actor *actor)
     actor->partFrame = 0;
 }
 
-void func_8013084C(void *arg0) {
+void f_ShowTimedFrameSprite(void *arg0) {
     S8_AT(arg0, 1) = 1;
     f_AdvanceActorTimedFrameSequence();
 }
 
-void func_80130870(Actor *actor)
+void f_InitializeSummitMechanismModel14(Actor *actor)
 {
     u8 *g = (u8 *)&g_GameState;
 
@@ -19930,7 +19930,7 @@ void func_80130870(Actor *actor)
     f_InitializeSinglePartActorModel(actor, 0xC, 0x14);
 }
 
-void func_801308D8(Actor *actor) {
+void f_UpdateSummitMechanismRise(Actor *actor) {
     u8 *g;
     switch (actor->subState) {
     case 0:
@@ -19982,7 +19982,7 @@ u8 *f_SpawnKujaraSummitMechanismActorType6(Actor *a0, u8 a1)
     return r;
 }
 
-s32 func_80130AA0(s32 arg0, s32 arg1) {
+s32 f_SpawnExplosionEffect(s32 arg0, s32 arg1) {
     void *var_v0;
     void *var_v1;
 
@@ -20000,7 +20000,7 @@ s32 func_80130AA0(s32 arg0, s32 arg1) {
     return (s32) var_v0;
 }
 
-void func_80130AFC(Actor *actor)
+void f_InitializeSummitMechanismLid(Actor *actor)
 {
     u8 *g = (u8 *)&g_GameState;
     s32 k;
@@ -20031,7 +20031,7 @@ void f_InitializeStaticModelActor(Actor *actor)
     }
 }
 
-void func_80130C00(Actor *actor) {
+void f_UpdateSummitMechanismUntilStep15(Actor *actor) {
     if ((u8) D_800BF9C6 >= 0x15U) {
         actor->state = 2;
     }
@@ -20047,7 +20047,7 @@ void f_InitializeStaticModelActor2(Actor *actor)
     }
 }
 
-void func_80130C80(Actor *actor) {
+void f_UpdateSummitMechanismUntilStep15_80130C80(Actor *actor) {
     if ((u8) D_800BF9C6 >= 0x15U) {
         actor->state = 2;
     }
@@ -20068,12 +20068,12 @@ void f_InitializeTimedSpriteActor(Actor *actor)
     actor->partFrame = 0;
 }
 
-void func_80130D20(void *arg0) {
+void f_ShowTimedFrameSprite_80130D20(void *arg0) {
     S8_AT(arg0, 1) = 1;
     f_AdvanceActorTimedFrameSequence();
 }
 
-u8 *func_80130D44(void *a0, s32 a1)
+u8 *f_SpawnPlacedRareItem(void *a0, s32 a1)
 {
     Actor *r = f_AllocateActor(0, 0, 3, 0x10);
 
@@ -20086,7 +20086,7 @@ u8 *func_80130D44(void *a0, s32 a1)
     return r;
 }
 
-void func_80130DB4(Actor *actor)
+void f_InitializeSummitMechanismSprite(Actor *actor)
 {
     u8 *g;
 
@@ -20107,15 +20107,15 @@ void func_80130DB4(Actor *actor)
     }
 }
 
-void func_80130E40(void *arg0) {
+void f_UpdateThrownSummitReward(void *arg0) {
     if (U8_AT(arg0, 0x5E) == 0) {
-        ((void (*)())func_8012FF54)();
+        ((void (*)())f_UpdateRewardThrownByOwner)();
     }
     S8_AT(arg0, 1) = 1;
     f_AdvanceActorTimedFrameSequence(arg0);
 }
 
-void func_80130E88(Actor *actor)
+void f_InitializeThrownRewardA(Actor *actor)
 {
     u8 *g;
 
@@ -20136,15 +20136,15 @@ void func_80130E88(Actor *actor)
     }
 }
 
-void func_80130F10(void *arg0) {
+void f_UpdateThrownSummitReward_80130F10(void *arg0) {
     if (U8_AT(arg0, 0x5E) == 0) {
-        ((void (*)())func_8012FF54)();
+        ((void (*)())f_UpdateRewardThrownByOwner)();
     }
     S8_AT(arg0, 1) = 1;
     f_AdvanceActorTimedFrameSequence(arg0);
 }
 
-void func_80130F58(Actor *actor)
+void f_InitializeThrownRewardB(Actor *actor)
 {
     u8 *g;
 
@@ -20165,15 +20165,15 @@ void func_80130F58(Actor *actor)
     }
 }
 
-void func_80130FE0(void *arg0) {
+void f_UpdateThrownSummitReward_80130FE0(void *arg0) {
     if (U8_AT(arg0, 0x5E) == 0) {
-        ((void (*)())func_8012FF54)();
+        ((void (*)())f_UpdateRewardThrownByOwner)();
     }
     S8_AT(arg0, 1) = 1;
     f_AdvanceActorTimedFrameSequence(arg0);
 }
 
-void func_80131028(Actor *actor)
+void f_InitializeThrownRewardC(Actor *actor)
 {
     u8 *g;
 
@@ -20194,9 +20194,9 @@ void func_80131028(Actor *actor)
     }
 }
 
-void func_801310B0(void *arg0) {
+void f_UpdateThrownSummitReward_801310B0(void *arg0) {
     if (U8_AT(arg0, 0x5E) == 0) {
-        ((void (*)())func_8012FF54)();
+        ((void (*)())f_UpdateRewardThrownByOwner)();
     }
     S8_AT(arg0, 1) = 1;
     f_AdvanceActorTimedFrameSequence(arg0);
@@ -20218,7 +20218,7 @@ u8 *f_SpawnKujaraSummitMechanismActorType11(void *a0)
 }
 
 extern PartInit D_8013F3BC[];
-void func_8013115C(PartsOwner *a)
+void f_InitializeThreePartWasherMechanism(PartsOwner *a)
 {
     s32 i;
     u8 *q;
@@ -20249,7 +20249,7 @@ void func_8013115C(PartsOwner *a)
     }
 }
 
-void func_80131274(PartsOwner *a)
+void f_InitializeWasherDebris(PartsOwner *a)
 {
     s32 i;
     u8 *q;
@@ -20288,7 +20288,7 @@ void func_80131274(PartsOwner *a)
 }
 
 #define C(p, o) ((u8 *)S32_AT(p, o))
-void func_801313B4(Actor *actor) {
+void f_UpdateWasherDebris(Actor *actor) {
     switch (actor->subState) {
     case 0:
         actor->subState++;
@@ -20318,7 +20318,7 @@ void func_801313B4(Actor *actor) {
     actor->active = 1;
 }
 
-void func_80131520(PartsOwner *a, s32 b)
+void f_InitializeBlockDebris(PartsOwner *a, s32 b)
 {
     s32 i;
     u8 *q;
@@ -20365,7 +20365,7 @@ void func_80131520(PartsOwner *a, s32 b)
     }
 }
 
-void func_801316C4(Actor *actor) {
+void f_UpdateBlockDebris(Actor *actor) {
     register s32 one __asm__("$4"); u8 t;
     switch (actor->subState) {
     case 0:
@@ -20557,7 +20557,7 @@ void f_UpdateKujaraWashingPresentationActor(Actor *actor) {
 }
 
 #define PH(o, f) (*(s16 *)(*(u8 **)(a + (o)) + (f)))
-void func_80131C90(u8 *a) {
+void f_UpdateFallingBlockDebris(u8 *a) {
     s32 r;
 
     switch (a[5]) {
@@ -20587,7 +20587,7 @@ void func_80131C90(u8 *a) {
     a[1] = 1;
 }
 
-void func_80131E10(u8 *a) {
+void f_UpdateMachineBreakdownCutscene(u8 *a) {
     s32 pos[3];
 
     switch (a[6]) {
@@ -20630,11 +20630,11 @@ void func_80131E10(u8 *a) {
 }
 
 typedef struct { s16 pad0, a, pad1, b, pad2, c; } V178;
-void func_80131F80(Actor *actor) {
+void f_UpdateWashingMachineSmoke(Actor *actor) {
     V178 v;
     switch (actor->behaviour) {
     case 0:
-        func_80131E10(actor);
+        f_UpdateMachineBreakdownCutscene(actor);
         break;
     case 1:
         if (actor->step == 0 && D_800BFA11 >= 4) {
@@ -20678,7 +20678,7 @@ void func_80131F80(Actor *actor) {
 }
 
 extern s32 g_Travelling;
-void func_80132154(Actor *actor) {
+void f_UpdateWasherSparkHazard(Actor *actor) {
     u8 *g;
     u8 *e;
     Tomba *tomba;
@@ -20727,7 +20727,7 @@ void func_80132154(Actor *actor) {
     }
 }
 
-void func_801322E0(u8 *a)
+void f_UpdateFlyingDropletSprite(u8 *a)
 {
     switch (a[6]) {
     case 0:
@@ -20766,8 +20766,8 @@ void func_801322E0(u8 *a)
 }
 
 extern M2C_UNK D_80140E40;
-/* func_80132AC8, inlined */
-static inline void func_80132AC8_inl(Actor *actor)
+/* f_InitializeWashingMachineModel, inlined */
+static inline void f_InitializeWashingMachineModel_inl(Actor *actor)
 {
     u8 *g = (u8 *)&g_GameState;
 
@@ -20781,8 +20781,8 @@ static inline void func_80132AC8_inl(Actor *actor)
     actor->renderMode |= 4;
     (actor->parts[0])[0x3F] = 0xE0;
 }
-/* func_80132B5C, inlined */
-static inline void func_80132B5C_inl(Actor *actor) {
+/* f_InitializeDropletSprite, inlined */
+static inline void f_InitializeDropletSprite_inl(Actor *actor) {
     AS_S32(actor->resource) = (s32) g_FileTableEntry10;
     f_StartActorTimedFrameSequence(actor, &D_80140E40, (rand() & 3) + 0xE);
     actor->renderMode = 0;
@@ -20807,30 +20807,30 @@ void f_UpdateWashingShedMechanismActor(Actor *actor)
         actor->state = 1;
         switch (actor->subtype) {
         case 0:
-            func_8013115C(actor);
+            f_InitializeThreePartWasherMechanism(actor);
             break;
         case 1:
-            func_80131274(actor);
+            f_InitializeWasherDebris(actor);
             break;
         case 2:
             break;
         case 3:
-            func_80131520(actor, 0);
+            f_InitializeBlockDebris(actor, 0);
             break;
         case 4:
             f_InitializeKujaraWashingPresentationActor(actor);
             break;
         case 5:
-            func_80131520(actor, 3);
+            f_InitializeBlockDebris(actor, 3);
             break;
         case 6:
-            func_80132AC8_inl(actor);
+            f_InitializeWashingMachineModel_inl(actor);
             break;
         case 7:
             AS_S32(actor->linked) = 0;
             break;
         case 8:
-            func_80132B5C_inl(actor);
+            f_InitializeDropletSprite_inl(actor);
             break;
         }
         break;
@@ -20843,27 +20843,27 @@ void f_UpdateWashingShedMechanismActor(Actor *actor)
             }
             break;
         case 1:
-            func_801313B4(actor);
+            f_UpdateWasherDebris(actor);
             break;
         case 2:
             break;
         case 3:
-            func_801316C4(actor);
+            f_UpdateBlockDebris(actor);
             break;
         case 4:
             f_UpdateKujaraWashingPresentationActor(actor);
             break;
         case 5:
-            func_80131C90(actor);
+            f_UpdateFallingBlockDebris(actor);
             break;
         case 6:
-            func_80131F80(actor);
+            f_UpdateWashingMachineSmoke(actor);
             break;
         case 7:
-            func_80132154(actor);
+            f_UpdateWasherSparkHazard(actor);
             break;
         case 8:
-            func_801322E0(actor);
+            f_UpdateFlyingDropletSprite(actor);
             break;
         }
         break;
@@ -20895,7 +20895,7 @@ void f_SpawnWashingShedMechanismActorType0(void)
     }
 }
 
-void func_80132750(Actor *actor)
+void f_ShowModelInInterior3(Actor *actor)
 {
     u8 *s = g_SceneState;
 
@@ -20950,7 +20950,7 @@ u8 *f_SpawnWashingShedMinigameMechanismActor(Actor *a0, u8 a1)
     return r;
 }
 
-void func_801328DC(Actor *actor) {
+void f_UpdateWashingStartPresentation(Actor *actor) {
     Tomba *tomba = g_Tomba;
     switch (actor->subState) {
     case 0:
@@ -20979,7 +20979,7 @@ void func_801328DC(Actor *actor) {
     actor->active = 1;
 }
 
-void func_801329C0(Actor *actor) {
+void f_UpdateWashingLevelLabelProp(Actor *actor) {
     if (actor->subState == 0) {
         actor->subState = 1U;
         f_PlaySoundEffect(0x92, 0, 0);
@@ -21013,7 +21013,7 @@ u8 *f_SpawnWashingShedMechanismActorType8(void)
     return r;
 }
 
-void func_80132AC8(Actor *actor)
+void f_InitializeWashingMachineModel(Actor *actor)
 {
     u8 *g = (u8 *)&g_GameState;
 
@@ -21028,11 +21028,11 @@ void func_80132AC8(Actor *actor)
     (actor->parts[0])[0x3F] = 0xE0;
 }
 
-void func_80132B54(void *arg0) {
+void f_ClearWashingShedLink(void *arg0) {
     S32_AT(arg0, 0x10) = 0;
 }
 
-void func_80132B5C(Actor *actor) {
+void f_InitializeDropletSprite(Actor *actor) {
     AS_S32(actor->resource) = (s32) g_FileTableEntry10;
     f_StartActorTimedFrameSequence(actor, &D_80140E40, (rand() & 3) + 0xE);
     actor->renderMode = 0;
@@ -21048,7 +21048,7 @@ void func_80132B5C(Actor *actor) {
 }
 
 extern s16 D_8013F4B4[][3];
-void func_80132BE4(u8 *a) {
+void f_UpdateRoomKujaraIdle(u8 *a) {
     s16 *t;
     switch (a[5]) {
     case 0:
@@ -21094,7 +21094,7 @@ void func_80132BE4(u8 *a) {
     }
 }
 
-s32 func_80132DE4(Actor *actor, s16 x, s16 z, s32 flags)
+s32 f_MoveRoomKujaraToPoint(Actor *actor, s16 x, s16 z, s32 flags)
 {
     s32 done;
 
@@ -21176,7 +21176,7 @@ s32 func_80132DE4(Actor *actor, s16 x, s16 z, s32 flags)
     return 0;
 }
 
-void func_8013311C(u8 *a) {
+void f_UpdateRoomKujaraMakesWay(u8 *a) {
     switch (a[5]) {
     case 0:
         if ((u32)(g_TombaX_u16 - 0x2E7C) < 0x15F) {
@@ -21187,7 +21187,7 @@ void func_8013311C(u8 *a) {
         }
         break;
     case 1:
-        if (func_80132DE4(a, 0x2BCD, 0x4619, 3)) {
+        if (f_MoveRoomKujaraToPoint(a, 0x2BCD, 0x4619, 3)) {
             S16_AT(a, 0x40) = 0;
             a[5]++;
         }
@@ -21207,14 +21207,14 @@ void func_8013311C(u8 *a) {
         if ((u32)(g_TombaX_u16 - 0x2E7C) < 0x15F) {
             a[6] = 0;
             a[5] = 1;
-        } else if (func_80132DE4(a, 0x2DAD, 0x4749, 0x82)) {
+        } else if (f_MoveRoomKujaraToPoint(a, 0x2DAD, 0x4749, 0x82)) {
             a[5] = 0;
         }
         break;
     }
 }
 
-void func_801332B0(Actor *actor)
+void f_UpdateRoomKujaraSwapsPlace(Actor *actor)
 {
     s16 x;
 
@@ -21235,7 +21235,7 @@ void func_801332B0(Actor *actor)
         actor->subState++;
         break;
     case 1:
-        if (func_80132DE4(actor, 0x301D, 0x49D9, 1)) {
+        if (f_MoveRoomKujaraToPoint(actor, 0x301D, 0x49D9, 1)) {
             actor->subState++;
         }
         break;
@@ -21255,7 +21255,7 @@ void func_801332B0(Actor *actor)
         actor->subState++;
         break;
     case 3:
-        if (func_80132DE4(actor, 0x31C8, 0x46CF, 0)) {
+        if (f_MoveRoomKujaraToPoint(actor, 0x31C8, 0x46CF, 0)) {
             actor->subState = 0;
         }
         break;
@@ -21299,13 +21299,13 @@ void f_UpdateReturnedKujaraInteriorActor(Actor *actor)
         case 0:
         case 1:
         case 2:
-            func_80132BE4(actor);
+            f_UpdateRoomKujaraIdle(actor);
             break;
         case 3:
-            func_8013311C(actor);
+            f_UpdateRoomKujaraMakesWay(actor);
             break;
         case 4:
-            func_801332B0(actor);
+            f_UpdateRoomKujaraSwapsPlace(actor);
             break;
         }
         f_AdvanceActorSkeletalAnimation(actor);
@@ -21392,7 +21392,7 @@ void f_UpdateKujaraWashingLaunchTriggerActor(Actor *actor)
     }
 }
 
-void func_801337BC(Actor *actor) {
+void f_UpdateKujaraWashingTunnelsActor(Actor *actor) {
     switch (actor->state) {
     case 0:
         if (f_InitializeSinglePartActorModel(actor, 0xC, 0) == 0) {
@@ -21413,7 +21413,7 @@ void func_801337BC(Actor *actor) {
     }
 }
 
-void func_80133878(Actor *actor)
+void f_UpdateBundleRopeActor(Actor *actor)
 {
     u8 *o = actor->linked;
 
@@ -21446,12 +21446,12 @@ void func_80133878(Actor *actor)
     }
 }
 
-u8 *func_801339A4(Actor *parent)
+u8 *f_SpawnBundleRope(Actor *parent)
 {
     Actor *p = f_AllocateActor(0, 0, 3, 0x18);
 
     if (p != NULL) {
-    VOIDP_AT(p, 0x1C) = func_80133878;
+    VOIDP_AT(p, 0x1C) = f_UpdateBundleRopeActor;
     p->subtype = 0;
     VOIDP_AT(p, 0x10) = parent;
     AS_S32(p->resource) = g_FileTableEntry10;
@@ -21579,10 +21579,10 @@ u8 *f_SpawnWhosTheLiarRoundMarkerActor(Actor *actor, u8 k, u8 x, u8 y) {
 }
 
 extern u8 D_800BFA08;
-void func_8013466C(Actor *arg0);
-void func_8011318C(s32 i);
-void func_80114838(s32 i);
-u8 *func_80133E8C(Actor *actor, s16 k)
+void f_UpdateObjectInsideBlockActor(Actor *arg0);
+void f_IsBlockPickupCollected(s32 i);
+void f_IsBlockChestCollected(s32 i);
+u8 *f_SpawnBlockContents(Actor *actor, s16 k)
 {
     u8 *e = NULL;
     s32 f = 0;
@@ -21595,7 +21595,7 @@ u8 *func_80133E8C(Actor *actor, s16 k)
         }
         break;
     case 12 ... 15:
-        if (((s32 (*)(s32))func_80114838)(actor->behaviour) != 0) {
+        if (((s32 (*)(s32))f_IsBlockChestCollected)(actor->behaviour) != 0) {
             break;
         }
     case 8 ... 11:
@@ -21603,7 +21603,7 @@ u8 *func_80133E8C(Actor *actor, s16 k)
         f = 0x80;
         break;
     case 16 ... 20:
-        if (((s32 (*)(s32))func_8011318C)(actor->behaviour) == 0) {
+        if (((s32 (*)(s32))f_IsBlockPickupCollected)(actor->behaviour) == 0) {
             e = f_AllocateActorRecordByType(0, 2, 0);
         }
         break;
@@ -21628,7 +21628,7 @@ u8 *func_80133E8C(Actor *actor, s16 k)
     if (e != NULL) {
         e[2] = 0x37;
         e[3] = k | f;
-        *(void **)(e + 0x1C) = func_8013466C;
+        *(void **)(e + 0x1C) = f_UpdateObjectInsideBlockActor;
         e[0x5E] = actor->behaviour;
         *(u8 **)(e + 0x10) = actor;
     }
@@ -21659,7 +21659,7 @@ extern Ent4000 g_GroundPickupRewardDefinitions[];
         S16_AT(a, 0x54) = 0; \
     }
 /* Set up what is drawn inside a held or caged actor, by its kind (subtype & 0x1F). */
-void func_80134000(Actor *actor, u8 *b)
+void f_InitializeObjectInsideBlockActor(Actor *actor, u8 *b)
 {
     u8 k;
     s32 *def;
@@ -21709,7 +21709,7 @@ void func_80134000(Actor *actor, u8 *b)
     case 14:
     case 15:
         actor->unk62 = 0x50;
-        if (func_80040410(actor, k - 0xC) == 0) {
+        if (f_InitializeChestModel(actor, k - 0xC) == 0) {
             actor->state = 3;
             break;
         }
@@ -21765,9 +21765,9 @@ void func_80134000(Actor *actor, u8 *b)
     }
 }
 
-extern void func_8011E870();
+extern void f_UpdateKujaraFromBlockActor();
 extern void f_UpdateKujaraSummitQuestPickupActor();
-void func_801344F4(Actor *actor) {
+void f_UpdateObjectInsideBlockState2(Actor *actor) {
     u8 *p;
     actor->subtype &= 0x1F;
     if (actor->subtype == 0) {
@@ -21786,7 +21786,7 @@ void func_801344F4(Actor *actor) {
     case 6:
         actor->variant = 0x2E;
         actor->allocClass = 2;
-        AS_S32(actor->callback) = (s32)func_8011E870;
+        AS_S32(actor->callback) = (s32)f_UpdateKujaraFromBlockActor;
         actor->subtype -= 4;
         actor->poolFlags |= 0x80;
         break;
@@ -21794,21 +21794,21 @@ void func_801344F4(Actor *actor) {
     case 9:
     case 10:
     case 11:
-        func_8011C988(actor);
+        f_ReleaseToradakoFromBlock(actor);
         break;
     case 12:
     case 13:
     case 14:
     case 15:
         actor->subtype -= 0xC;
-        func_80114874(actor, actor->behaviour);
+        f_InitializeBlockChest(actor, actor->behaviour);
         break;
     case 16:
     case 17:
     case 18:
     case 19:
     case 20:
-        func_801131E0(actor, actor->behaviour);
+        f_InitializeBlockPickup(actor, actor->behaviour);
         break;
     case 24:
         actor->variant = 3;
@@ -21834,7 +21834,7 @@ void func_801344F4(Actor *actor) {
     }
 }
 
-void func_8013466C(Actor *actor) {
+void f_UpdateObjectInsideBlockActor(Actor *actor) {
     u8 temp_v1;
     void *temp_s1;
 
@@ -21842,7 +21842,7 @@ void func_8013466C(Actor *actor) {
     temp_s1 = actor->linked;
     switch (temp_v1) {                              /* irregular */
     case 0:
-        func_80134000(actor, temp_s1);
+        f_InitializeObjectInsideBlockActor(actor, temp_s1);
         actor->state = (u8) (actor->state + 1);
         return;
     case 1:
@@ -21865,7 +21865,7 @@ void func_8013466C(Actor *actor) {
         return;
     case 2:
         f_TestAndQueueActorForRenderMode2(actor);
-        func_801344F4(actor);
+        f_UpdateObjectInsideBlockState2(actor);
         return;
     case 3:
         f_DestroyActor(actor);
@@ -21873,7 +21873,7 @@ void func_8013466C(Actor *actor) {
     }
 }
 
-void func_801347C0(Actor *actor, u8 *b)
+void f_PlaceObjectInsideBlock(Actor *actor, u8 *b)
 {
     actor->zone = b[0x2A];
     *(V3 *)(POS(actor)) = *(V3 *)(b + 0x2C);
@@ -21906,7 +21906,7 @@ typedef struct {
     u16 pad;
 } T2PolyGT3;
 extern void *g_UiPrimitiveCursor;
-u32 *func_8013484C(u32 *f, u32 *ot, s32 n)
+u32 *f_DrawOverlayGt3Batch(u32 *f, u32 *ot, s32 n)
 {
     s32 sz[3];
     s32 *otz = (s32 *)0x1F800004;
@@ -22026,7 +22026,7 @@ extern s32 D_1F800084;
 extern s32 D_1F800088;
 /* GT4 batch of this area: like the normal one, but some far quads come to the front (0x28) and bit 2 of the
  * mode brings a quad 10 nearer. */
-u32 *func_80134B74(u32 *f, u32 *ot, s32 n)
+u32 *f_DrawOverlayGt4Batch(u32 *f, u32 *ot, s32 n)
 {
     s32 sz[4];
     u32 k;
@@ -22152,7 +22152,7 @@ typedef struct { s16 x, y, w, h; } PalRect;
 extern void StoreImage();
 extern void LoadImage();
 extern s32 DrawSync();
-s32 func_80134F1C(s32 x, s32 y, s32 dx, s32 dy, s32 s) {
+s32 f_TintPaletteTowardColor(s32 x, s32 y, s32 dx, s32 dy, s32 s) {
     PalRect rect;
     u16 buf[16];
     s32 i;
@@ -22197,7 +22197,7 @@ s32 func_80134F1C(s32 x, s32 y, s32 dx, s32 dy, s32 s) {
 }
 
 extern u8 D_8013F510[];
-void func_801350B4(void)
+void f_TintSummitPalettesForFog(void)
 {
     s32 i;
     s32 j;
@@ -22215,7 +22215,7 @@ void func_801350B4(void)
         x = ((i & 0xF) << 4) + 0x280;
         c = D_8013F510[i];
         for (; j < 0x100; j++, k++) {
-            func_80134F1C(0x2F0, j, x, k, c);
+            f_TintPaletteTowardColor(0x2F0, j, x, k, c);
         }
     }
     for (i = 0; i < 16; i++) {
@@ -22224,7 +22224,7 @@ void func_801350B4(void)
         x = ((i & 0xF) << 4) + 0x280;
         c = D_8013F510[i];
         for (; j < 0x200; j++, k_f++) {
-            func_80134F1C(0x230, j, x, k_f, c);
+            f_TintPaletteTowardColor(0x230, j, x, k_f, c);
         }
     }
 }
@@ -22242,7 +22242,7 @@ extern u32 *g_RenderOrderingTables_u32Ptr;
 #define setaddr_(p, _addr) (((PTag51DC *)(p))->addr = (u32)(_addr))
 #define getaddr_(p) (u32)(((PTag51DC *)(p))->addr)
 #define ADDPRIM(ot, p) setaddr_(p, getaddr_(ot)), setaddr_(ot, p)
-void func_801351DC(void)
+void f_CopySkyStripsInVram(void)
 {
     Rect51DC r;
     Move51DC *p;
@@ -22619,7 +22619,7 @@ void f_ConvertVramRectToGrayscale(RECT16 *a) {
 typedef struct { s16 m[3][3]; s32 t[3]; } Mat;
 extern u8 g_EventMythicalTowerOfWisdom;
 extern Mat g_ViewMatrix;
-u32 *func_80134B74();
+u32 *f_DrawOverlayGt4Batch();
 #define gte_ldfcdir(r0, r1, r2) __asm__ volatile("ctc2	%0, $21;" "ctc2	%1, $22;" "ctc2	%2, $23" : : "r"(r0), "r"(r1), "r"(r2))
 /* Draws the mesh cells of this area that the camera sees. */
 void f_DrawAreaEnvironment(u8 *a)
@@ -22665,9 +22665,9 @@ void f_DrawAreaEnvironment(u8 *a)
             for (; i < end; i++) {
                 m_f = tbl + *i;
                 w_f = *m_f;
-                m_f = func_8013484C(m_f + 1, ot_f, w_f & 0xFF);
+                m_f = f_DrawOverlayGt3Batch(m_f + 1, ot_f, w_f & 0xFF);
                 w_f >>= 16;
-                func_80134B74(m_f, ot_f, w_f & 0xFF);
+                f_DrawOverlayGt4Batch(m_f, ot_f, w_f & 0xFF);
             }
         } else {
             end = (u16 *)(a + 0x10 + a[6] * 2);
@@ -22680,7 +22680,7 @@ void f_DrawAreaEnvironment(u8 *a)
                 w_g >>= 16;
                 f_DrawDepthCuedOverlayGt4Batch(m_g, ot_g, w_g & 0xFF);
             }
-            func_801351DC();
+            f_CopySkyStripsInVram();
         }
     }
 }
@@ -23038,7 +23038,7 @@ void f_DrawWrappedTilemapLayer(u8 *a)
 }
 
 extern u8 D_8013FC14[];
-void func_8013725C(Actor *actor)
+void f_UpdateAreaEffect00(Actor *actor)
 {
     s16 sv[4];
     u8 *q = (u8 *)&actor->unk50;
@@ -23112,7 +23112,7 @@ void func_8013725C(Actor *actor)
 
 extern u8 D_8013FD34[];
 extern s16 D_8014001C[][8];
-void func_801374E0(Actor *actor) {
+void f_UpdateAreaEffect01(Actor *actor) {
     s16 *t;
     s32 s;
     s32 r;
@@ -23170,7 +23170,7 @@ void func_801374E0(Actor *actor) {
 
 extern u8 D_8013FDC4[];
 /* moves the sprite by its decaying speed and draws it, inlined */
-static inline void func_801376F4_step(Actor *actor)
+static inline void f_UpdateAreaEffect03_step(Actor *actor)
 {
     actor->unk4E += 0x100;
     actor->yFrac += S32_AT(actor, 0x60);
@@ -23180,7 +23180,7 @@ static inline void func_801376F4_step(Actor *actor)
     S32_AT(actor, 0x5C) += 0x100;
     f_TestEffectVisibility(actor);
 }
-void func_801376F4(Actor *actor) {
+void f_UpdateAreaEffect03(Actor *actor) {
     s32 s;
     u8 c;
 
@@ -23209,7 +23209,7 @@ void func_801376F4(Actor *actor) {
             actor->state = 2;
             break;
         }
-        func_801376F4_step(actor);
+        f_UpdateAreaEffect03_step(actor);
         break;
     case 2:
     case 3:
@@ -23222,7 +23222,7 @@ typedef struct { s32 b[3]; } Tab_788c;
 typedef struct { s16 x, y, z, pad; } SVec_788c;
 extern Tab_788c D_8010A110;
 #define LDV0(r0) __asm__ volatile("lwc2	$0, 0( %0 );" "lwc2	$1, 4( %0 )" : : "r"(r0))
-void func_8013788C(u8 *a)
+void f_DrawToradakoShot(u8 *a)
 {
     u8 *a_p = a;
     SVec_788c v;
@@ -23265,14 +23265,14 @@ void func_8013788C(u8 *a)
 
 extern u8 D_8013FA1C[];
 /* sets the uniform scale of the sprite and draws it, inlined */
-static inline void func_80137A50_draw(Actor *actor, s32 v)
+static inline void f_UpdateAreaEffect04_draw(Actor *actor, s32 v)
 {
     s32 w = v << 16;
     v |= 0x1000;
     S32_AT(actor, 0x50) = w | v;
     f_TestEffectVisibility(actor);
 }
-void func_80137A50(Actor *actor) {
+void f_UpdateAreaEffect04(Actor *actor) {
     s16 *p = (s16 *)((u8 *)&actor->unk50);
     s32 r;
     s16 ang;
@@ -23305,7 +23305,7 @@ void func_80137A50(Actor *actor) {
         actor->xFrac += p[5];
         actor->yFrac += p[6];
         S32_AT(actor, 0x54) += 0x40;
-        func_80137A50_draw(actor, (s16)((rsin((u32)S32_AT(actor, 0x54) >> 2) >> 8) + 1));
+        f_UpdateAreaEffect04_draw(actor, (s16)((rsin((u32)S32_AT(actor, 0x54) >> 2) >> 8) + 1));
         break;
     case 2:
     case 3:
@@ -23325,7 +23325,7 @@ typedef struct { s16 x, y, z, pad; } QSV;
 #define Q_stsxy(r0) __asm__ volatile("swc2 $14, 0(%0)" : : "r"(r0) : "memory")
 #define Q_stotz(r0) __asm__ volatile("swc2 $7, 0(%0)" : : "r"(r0) : "memory")
 extern u8 *g_UiPrimitiveCursor_u8Ptr;
-void func_80137BDC(QSV *p0, QSV *p1, s32 unused, u32 col) {
+void f_DrawLightBeamSegment(QSV *p0, QSV *p1, s32 unused, u32 col) {
     QSV v0, v1;
     u8 *p;
     s32 *fp;
@@ -23384,7 +23384,7 @@ void func_80137BDC(QSV *p0, QSV *p1, s32 unused, u32 col) {
 
 typedef struct { s16 x, y, z, w; } V226;
 extern V226 D_80140070[][16];
-void func_80137D6C(Actor *actor) {
+void f_UpdateAreaEffect08(Actor *actor) {
     V226 *p = (V226 *)((u8 *)&actor->unk50);
     V226 *e;
     V226 *q;
@@ -23441,7 +23441,7 @@ void func_80137D6C(Actor *actor) {
 
 typedef struct { s16 v[16]; } T187;
 extern T187 D_8010A18C;
-void func_80137F0C(u8 *a) {
+void f_UpdateAreaEffect09(u8 *a) {
     T187 t = D_8010A18C;
     s16 *p;
     switch (a[4]) {
@@ -23480,7 +23480,7 @@ void func_80137F0C(u8 *a) {
     }
 }
 
-void func_801380EC(Actor *actor)
+void f_UpdateAreaEffect10(Actor *actor)
 {
     s16 r;
 
@@ -23517,7 +23517,7 @@ void func_801380EC(Actor *actor)
 
 extern u8 D_8013FE54[];
 extern s16 D_80140278[][4];
-void func_80138220(u8 *a) {
+void f_UpdateAreaEffect11(u8 *a) {
     u8 *p = a + 0x50;
     s16 *t;
     switch (a[4]) {
@@ -23568,7 +23568,7 @@ void func_80138220(u8 *a) {
 typedef struct { u8 b[4]; } C4;
 #define gte_ldfc3(r0, r1, r2) __asm__ volatile("ctc2	%0, $21;" "ctc2	%1, $22;" "ctc2	%2, $23" : : "r"(r0), "r"(r1), "r"(r2))
 extern C4 D_8010A1AC_C4;
-void func_80138404(u8 *a)
+void f_DrawAreaEffect11(u8 *a)
 {
     C4 c = D_8010A1AC_C4;
     u8 *p = a + 0x50;
@@ -23614,7 +23614,7 @@ typedef struct { u16 *t[8]; } Tbl;
 #define A ((Q8 *)(a + 0x50))
 #define B ((Q8 *)(a + 0x68))
 extern Tbl D_8010A1B0;
-void func_801384F8(Actor *actor) {
+void f_UpdateAreaEffect12(Actor *actor) {
     Tbl tbl;
     u16 x;
     u16 y, z;
@@ -23683,7 +23683,7 @@ void func_801384F8(Actor *actor) {
 
 typedef struct { s16 x, y, z, pad; s16 u, v, w, pad2; } Ent16;
 extern Ent16 D_80140298[];
-void func_80138758(u8 *a)
+void f_UpdateAreaEffect13(u8 *a)
 {
     u32 n;
     s16 k;
@@ -23764,7 +23764,7 @@ void func_80138758(u8 *a)
     }
 }
 
-static inline void func_80138904_spawn(Actor *actor, s32 id) {
+static inline void f_UpdateAreaEffect16_spawn(Actor *actor, s32 id) {
     u8 *o = f_SpawnTransientEffect(id, -0x1E);
     if (o != 0) {
         S16_AT(o, 0x32) = -0x12C;
@@ -23777,7 +23777,7 @@ static inline void func_80138904_spawn(Actor *actor, s32 id) {
         o[0x28] |= 0x80;
     }
 }
-void func_80138904(u8 *a) {
+void f_UpdateAreaEffect16(u8 *a) {
     s32 i;
     s32 c;
     u8 v;
@@ -23794,9 +23794,9 @@ void func_80138904(u8 *a) {
         S32_AT(a, 0x50) = c | 0x100010;
         v = ++a[5];
         if (v == 3 || (v & 0xF) == 7) {
-            func_80138904_spawn(a, 0x60E);
+            f_UpdateAreaEffect16_spawn(a, 0x60E);
             for (i = 0; i < 8; i++) {
-                func_80138904_spawn(a, 0x611);
+                f_UpdateAreaEffect16_spawn(a, 0x611);
             }
         } else if (v == 0x14) {
             a[4] = 2;
@@ -23819,7 +23819,7 @@ void func_80138904(u8 *a) {
 
 extern u8 g_ScratchMatrix0[];
 extern u8 D_8013FAF4[];
-void func_80138B38(u8 *a)
+void f_DrawAreaEffect14(u8 *a)
 {
     u8 *p;
     u32 k;
@@ -23855,7 +23855,7 @@ void func_80138B38(u8 *a)
 }
 
 extern u8 *g_FileTableEntry12;
-void func_80138C64(u8 *a) {
+void f_UpdateAreaEffect17(u8 *a) {
     s16 *q = (s16 *)(a + 0x50);
     s16 *v;
     s32 i;
@@ -23914,7 +23914,7 @@ extern C36 D_8010A2A8;
 extern C4 D_8010A2CC;
 extern s16 D_1F8000D2;
 extern u8 D_8013FA40[];
-void func_80138E88(u8 *a)
+void f_DrawAreaEffect19(u8 *a)
 {
     E *e = (E *)(a + 0x2C);
     C36 col = D_8010A2A8;
@@ -23957,7 +23957,7 @@ void func_80138E88(u8 *a)
 
 typedef struct { u8 b0, b1, b2, b3; s16 x, y; } P90B8;
 extern s16 g_Camera_s16Array_16[];
-void func_801390B8(Actor *actor)
+void f_UpdateAreaEffect19(Actor *actor)
 {
     P90B8 *v;
     s32 i;
@@ -24015,7 +24015,7 @@ typedef struct {
     s16 hA;
     s16 arr[12];
 } W9260;
-void func_80139260(Actor *actor)
+void f_UpdateAreaEffect20(Actor *actor)
 {
     W9260 *w = (W9260 *)((u8 *)&actor->unk50);
     s16 *p;
@@ -24099,7 +24099,7 @@ extern u8 D_8013FF74[];
 extern u8 D_8013FF08[];
 extern SD D_8013FFE0;
 /* Draw a column of light: two cones, a spiral ribbon round it, and up to 12 trails that rise. */
-void func_8013951C(u8 *a)
+void f_DrawAreaEffect20(u8 *a)
 {
     u8 *s = a + 0x50;
     s32 *p90 = &D_1F800090_s32;
@@ -24208,7 +24208,7 @@ void func_8013951C(u8 *a)
     }
 }
 
-void func_801399E8(Actor *actor) {
+void f_UpdateAreaEffect21(Actor *actor) {
     s16 *p = (s16 *)((u8 *)&actor->unk50);
     switch (actor->state) {
     case 0:
@@ -24258,7 +24258,7 @@ void func_801399E8(Actor *actor) {
 typedef struct { s16 x, y, z, pad; } SVec_9c0c;
 extern s32 D_80140010[];
 extern s32 D_80140004[];
-void func_80139C0C(u8 *a)
+void f_DrawAreaEffect22(u8 *a)
 {
     u8 *a_p = a;
     SVec_9c0c u0;
@@ -24346,7 +24346,7 @@ void f_DrawEffectGouraudQuadStream2(u8 *p)
 typedef struct { s32 a, b; } Pair9F44;
 typedef struct { Pair9F44 e[14]; } Tbl9F44;
 extern Tbl9F44 D_8010A11C;
-void func_80139F44(u8 *a)
+void f_UpdateAreaEffect06(u8 *a)
 {
     Tbl9F44 t = D_8010A11C;
 
@@ -24392,7 +24392,7 @@ void f_DrawFourfoldRotatedEffect(u8 *p) {
 }
 
 typedef struct { s16 x, y, z, w; } P8_a104;
-void func_8013A104(u8 *a)
+void f_DrawAreaEffect08(u8 *a)
 {
     P8_a104 *b = (P8_a104 *)(a + 0x50);
     s32 i;
@@ -24411,7 +24411,7 @@ void func_8013A104(u8 *a)
         n = &b[j];
         if (b[i].x != 0 && n->x != 0) {
             c = b[i].w;
-            func_80137BDC(&b[i], n, 0, (c << 16) | (c << 8) | c);
+            f_DrawLightBeamSegment(&b[i], n, 0, (c << 16) | (c << 8) | c);
             b[i].w -= 0x15;
         }
     }
@@ -24420,7 +24420,7 @@ void func_8013A104(u8 *a)
 typedef struct { u8 b[4]; } C4_a1d0;
 extern C4_a1d0 D_8010A1AC;
 extern u8 D_8013FDE8[];
-void func_8013A1D0(u8 *a)
+void f_DrawAreaEffect09(u8 *a)
 {
     C4_a1d0 c = D_8010A1AC;
     s32 r1;
@@ -24451,7 +24451,7 @@ typedef struct {
 } Part8013A2AC;
 typedef struct { u8 pad[0x34]; s32 f34; } Act8013A2AC;
 #define LDV0_8013A2AC(r0) __asm__ volatile("lwc2	$0, 0( %0 );" "lwc2	$1, 4( %0 )" : : "r"(r0))
-void func_8013A2AC(Actor *a0)
+void f_DrawAreaEffect12(Actor *a0)
 {
     Actor *a = a0;
     s32 *p84 = &D_1F800084;
@@ -24478,15 +24478,15 @@ void func_8013A2AC(Actor *a0)
     } while (0);
 }
 
-void func_8013A3B8(void *arg0) {
+void f_UpdateAreaEffect02(void *arg0) {
     if ((u8) U8_AT(VOIDP_AT(arg0, 0x10), 4) >= 2U) {
         S8_AT(arg0, 4) = 3;
     }
-    func_80032918();
+    f_UpdateOneShotEffectSprite();
 }
 
 extern u8 D_8013FA88[];
-void func_8013A3F8(u8 *p)
+void f_DrawAreaEffect16(u8 *p)
 {
     s32 *d = D_1F800090;
 
@@ -24498,7 +24498,7 @@ void func_8013A3F8(u8 *p)
 
 extern u8 D_80140328[];
 extern u8 D_80140340[];
-void func_8013A460(u8 *a) {
+void f_UpdateAreaEffect14(u8 *a) {
     switch (a[4]) {
     case 0:
         *(s32 *)(a + 4) = 0x0A000001;
@@ -24527,7 +24527,7 @@ void func_8013A460(u8 *a) {
 typedef struct { u8 b[4]; } B4;
 extern B4 D_8010A2A4;
 extern void *g_RenderOrderingTables;
-void func_8013A548(u8 *a)
+void f_DrawAreaEffect17(u8 *a)
 {
     u8 *p = a + 0x50;
     B4 v = D_8010A2A4;
@@ -24550,7 +24550,7 @@ typedef struct {
 } SVec8013A5F0;
 #define LDV0_8013A5F0(r0) __asm__ volatile("lwc2	$0, 0( %0 );" "lwc2	$1, 4( %0 )" : : "r"(r0))
 extern u16 D_8013F818[];
-void func_8013A5F0(u8 *a)
+void f_DrawBundleGlow(u8 *a)
 {
     SVec8013A5F0 v;
     s32 *p84 = &D_1F800084;
@@ -24581,7 +24581,7 @@ void func_8013A5F0(u8 *a)
 }
 
 extern s32 D_8013FFE4[];
-void func_8013A700(u8 *a)
+void f_DrawAreaEffect21(u8 *a)
 {
     s16 *b = (s16 *)(a + 0x50);
     s32 *p84 = &D_1F800084;
@@ -24600,7 +24600,7 @@ void func_8013A700(u8 *a)
     }
 }
 
-void func_8013A7B8(Actor *actor)
+void f_UpdateAreaEffect22(Actor *actor)
 {
     switch (actor->state) {
     case 0:

@@ -10,7 +10,7 @@ typedef struct { s16 x, y, w, h; } ClutRect;
 
 extern u8 D_1F800246_u8;
 
-void func_80109314(Actor *actor, Actor *other)
+void f_ResolveObjectContact(Actor *actor, Actor *other)
 {
     s16 dx, dz;
     if (actor->flags == 4 && actor->hitAngle == 0) {
@@ -199,7 +199,7 @@ static inline u16 Get(u16 *t, s32 n)
 {
     return t[n];
 }
-void func_80109AE0(Tomba *tomba)
+void f_ReturnTombaFromLava(Tomba *tomba)
 {
     u8 *g;
     u16 v;
@@ -246,7 +246,7 @@ void func_80109AE0(Tomba *tomba)
 extern s32 rsin();
 extern s32 ratan2();
 extern s32 rcos();
-void func_80109C00(Tomba *tomba, Actor *actor, u8 *c)
+void f_LandTombaOnPartCylinder(Tomba *tomba, Actor *actor, u8 *c)
 {
     s16 dx, dz, dy, e, f;
     u16 h, bh, ah;
@@ -321,7 +321,7 @@ extern u8 g_ActorListBCount;
 extern u8 g_ActorLoopCount2;
 extern u8 g_ActorLoopCount_u8;
 extern u8 **g_ActorListB;
-void func_80109F08(void)
+void f_DispatchTombaObjectContacts(void)
 {
     u8 **l = g_ActorListA;
     Actor *e;
@@ -357,7 +357,7 @@ void func_80109F08(void)
                         break;
                     case 0x64:
                         if (e->variant == 0x65) {
-                            func_80109314(e, o);
+                            f_ResolveObjectContact(e, o);
                         }
                         break;
                     }
@@ -367,7 +367,7 @@ void func_80109F08(void)
     }
 }
 
-void func_8010A0C8(Tomba *tomba)
+void f_DispatchTombaEnemyContacts(Tomba *tomba)
 {
     u8 **l = g_ActorListA;
     Actor *e;
@@ -403,7 +403,7 @@ void func_8010A0C8(Tomba *tomba)
 }
 
 extern u8 *g_ActiveWorldActors;
-void func_8010A234(void)
+void f_DispatchAttackObjectContacts(void)
 {
     Actor *p;
     u8 **l;
@@ -454,7 +454,7 @@ void func_8010A234(void)
 
 typedef struct { u8 pad[0x158]; u8 *f158; } St7E80_158;
 extern St7E80_158 g_Tomba_St7E80_158;
-void func_8010A3D8(void)
+void f_DispatchAttackSceneryContacts(void)
 {
     Actor *a;
     u8 **p;
@@ -513,7 +513,7 @@ static inline void inl_list_8010A554(Tomba *tomba)
                     }
                 }
             } else {
-                func_80109C00(tomba, b, AS_S32(b->parts[1]));
+                f_LandTombaOnPartCylinder(tomba, b, AS_S32(b->parts[1]));
             }
         }
     }
@@ -540,16 +540,16 @@ void f_RunAreaActorContacts(void)
     case 7:
     default:
         f_ResolveTombaClass5ActorContacts(tomba);
-        func_8010A0C8(tomba);
+        f_DispatchTombaEnemyContacts(tomba);
         if (AS_U32(tomba->supportTarget) < 2) {
             inl_list_8010A554(tomba);
         }
         break;
     }
-    func_8010A234();
-    func_8010A3D8();
-    func_80109F08();
-    func_80109AE0(tomba);
+    f_DispatchAttackObjectContacts();
+    f_DispatchAttackSceneryContacts();
+    f_DispatchTombaObjectContacts();
+    f_ReturnTombaFromLava(tomba);
 }
 
 /* Tomba against the actor's first model part. */
@@ -587,7 +587,7 @@ void f_TryAttachTombaToPart0Support(Tomba *tomba, u8 *b)
     }
 }
 
-void func_8010A8A0(Tomba *tomba)
+void f_DispatchTombaSceneryContacts(Tomba *tomba)
 {
     u8 **l = g_ActorListB;
     Actor *e;
@@ -607,7 +607,7 @@ void func_8010A8A0(Tomba *tomba)
                 }
                 break;
             case 0x13:
-                func_80109C00(tomba, e, e->parts[1]);
+                f_LandTombaOnPartCylinder(tomba, e, e->parts[1]);
                 break;
             }
         }
@@ -646,7 +646,7 @@ extern u8 D_800BF840;
 extern u16 g_ButtonsHeld;
 extern s16 g_ForwardButton;
 extern s16 g_BackwardButton;
-void func_8010AA94(u8 *a, u8 *b) {
+void f_HandleTombaClingDirectionInput(u8 *a, u8 *b) {
     if (++S16_AT(a, 0x42) >= 6) {
         if ((g_ButtonsHeld & g_ForwardButton) && a[0x147] == 0) {
             a[7] = 0;
@@ -689,7 +689,7 @@ void func_8010AA94(u8 *a, u8 *b) {
 extern u16 g_FrameCounter;
 extern u16 g_PurifiedAreas;
 /* Moves Tomba while he clings to a moving support (+0x10). skip: only keep him in place. */
-s32 func_8010AC84(u8 *a, u8 *b, s32 skip) {
+s32 f_UpdateTombaClingToPole(u8 *a, u8 *b, s32 skip) {
     u8 *p;
     s16 ang;
 
@@ -721,7 +721,7 @@ s32 func_8010AC84(u8 *a, u8 *b, s32 skip) {
                     f_SetTombaAnimationIfChanged(a, 0x27, 0);
                 }
             }
-            func_8010AA94(a, b);
+            f_HandleTombaClingDirectionInput(a, b);
             f_AdvanceActorSkeletalAnimation(a);
             break;
         case 4: /* looking round */
@@ -733,7 +733,7 @@ s32 func_8010AC84(u8 *a, u8 *b, s32 skip) {
                 }
                 f_SetTombaAnimationIfChanged(a, 0x29, 4);
             }
-            func_8010AA94(a, b);
+            f_HandleTombaClingDirectionInput(a, b);
             f_AdvanceActorSkeletalAnimation(a);
             break;
         case 5: /* climbing up or down */
@@ -810,7 +810,7 @@ s32 func_8010AC84(u8 *a, u8 *b, s32 skip) {
 }
 
 extern u16 g_JumpButton;
-s32 func_8010B0FC(Tomba *tomba, u8 *b)
+s32 f_UpdateTombaPulleyHang(Tomba *tomba, u8 *b)
 {
     u8 *e = tomba->linked;
 
@@ -883,7 +883,7 @@ s32 f_UpdateTombaClingAttachment(Tomba *tomba, s32 arg1) {
     temp_a1 = tomba->supportTarget;
     var_a3 = 0;
     if ((U8_AT(temp_a1, 0xC) == 4) && (U8_AT(temp_a1, 2) == 0x17)) {
-        var_a3 = func_8010AC84(tomba, (s32) temp_a1, arg1);
+        var_a3 = f_UpdateTombaClingToPole(tomba, (s32) temp_a1, arg1);
     }
     return var_a3;
 }
@@ -899,7 +899,7 @@ s32 f_UpdateTombaSupportAttachment(Tomba *tomba)
     if (b[2] != 0x16) {
         return 0;
     }
-    return func_8010B0FC(tomba, b);
+    return f_UpdateTombaPulleyHang(tomba, b);
 }
 
 typedef struct { u16 lo; u16 hi; } Fix;
@@ -2789,7 +2789,7 @@ void f_UpdateEvilPigLeapingAttack(Actor *actor)
             }
         }
         if (actor->animationDone == 1) {
-            func_801185FC(actor, 0);
+            f_SpawnFireTrail(actor, 0);
             actor->step++;
             actor->speed = 0;
             f_SetActorAnimationIfChanged(actor, 0xE, 4);
@@ -3803,7 +3803,7 @@ void f_InitializeMeshCellGrid(u8 *a)
 }
 
 extern u8 D_8011BF30[];
-void func_80111264(Actor *actor)
+void f_UpdateAreaEffect01(Actor *actor)
 {
     u8 *o = actor->linked;
     s32 w;
@@ -3840,7 +3840,7 @@ typedef struct {
     u8 v[0x30];
 } T113A0;
 extern T113A0 D_80109198;
-void func_801113A0(Actor *actor)
+void f_UpdateAreaEffect02(Actor *actor)
 {
     T113A0 tbl = D_80109198;
     s32 s;
@@ -3880,7 +3880,7 @@ typedef struct {
 } T2Bytes4;
 extern T2Bytes4 D_801091C8;
 extern s32 D_1F800090[];
-void func_80111564(u8 *a)
+void f_DrawAreaEffect03(u8 *a)
 {
     T2Bytes4 c;
     s32 *d;
@@ -3914,7 +3914,7 @@ void func_80111564(u8 *a)
 }
 
 typedef struct { u8 a, b, c, d; } Ent;
-void func_80111670(u8 *a)
+void f_UpdateAreaEffect04(u8 *a)
 {
     Ent *e;
     s32 i;
@@ -3957,7 +3957,7 @@ void func_80111670(u8 *a)
 extern u32 *g_UiPrimitiveCursor_u32Ptr_2;
 extern u32 *g_RenderOrderingTables;
 extern s32 D_1F800080_s32;
-void func_801117C8(u8 *a0)
+void f_DrawAreaEffect04(u8 *a0)
 {
     u8 *a = a0;
     u32 *p = g_UiPrimitiveCursor_u32Ptr_2;
@@ -4004,7 +4004,7 @@ void func_801117C8(u8 *a0)
 }
 
 extern u8 *g_FileTableEntry12;
-void func_80111980(u8 *a)
+void f_UpdateAreaEffect05(u8 *a)
 {
     Ent *e;
     s32 i;
@@ -4066,7 +4066,7 @@ typedef struct {
     s16 x, y, z;
 } T2Vec3s;
 extern s32 g_RenderOrderingTables_s32;
-void func_80111B68(u8 *a)
+void f_DrawAreaEffect05(u8 *a)
 {
     T2Bytes4 c;
     T2Vec3s pos, rot;
@@ -4109,7 +4109,7 @@ void func_80111B68(u8 *a)
 
 typedef struct { s16 x, y, z, pad; } SVecD3C;
 extern u8 D_8011C198[];
-void func_80111D3C(Actor *actor)
+void f_UpdateAreaEffect06(Actor *actor)
 {
     u8 *b = (u8 *)&actor->unk50;
     u8 *p;
@@ -4164,9 +4164,9 @@ void func_80111D3C(Actor *actor)
             v.x += (rand() & 0x1FF) - 0x100;
             v.z += (rand() & 0x1FF) - 0x100;
             f_SpawnTransientEffectAtShortPosition(0xB07, &v, 0);
-            func_80118C8C(0);
-            func_80118C8C(1);
-            func_80118C8C(2);
+            f_SpawnVolcanoRockActor(0);
+            f_SpawnVolcanoRockActor(1);
+            f_SpawnVolcanoRockActor(2);
             actor->state = 2;
             actor->subStep = 4;
         } else {
@@ -4202,7 +4202,7 @@ extern s32 D_1F800088;
 extern T2Bytes4 D_801091CC;
 extern void *D_8011C194;
 extern u8 D_8011D724[];
-void func_8011212C(Actor *actor)
+void f_DrawAreaEffect06(Actor *actor)
 {
     T2Bytes4 c;
     u8 *e = (u8 *)&actor->unk50;
@@ -4232,7 +4232,7 @@ void func_8011212C(Actor *actor)
     f_DrawPackedGouraudQuadStream(m_f, 0, actor->y, *(s16 *)(e + 0xC));
 }
 
-void func_80112244(u8 *a)
+void f_UpdateAreaEffect08(u8 *a)
 {
     Ent *e;
     s32 i;
@@ -4268,7 +4268,7 @@ void func_80112244(u8 *a)
     }
 }
 
-void func_80112384(u8 *a0)
+void f_DrawAreaEffect08(u8 *a0)
 {
     u8 *a = a0;
     u32 *p = g_UiPrimitiveCursor_u32Ptr_2;
@@ -4322,7 +4322,7 @@ extern s32 D_1F800090_s32;
 extern B4 D_801091F4;
 extern M6 D_801091F8;
 extern u8 D_8011DF94[];
-void func_8011253C(u8 *a)
+void f_DrawAreaEffect11(u8 *a)
 {
 
     s32 *g = &D_1F800090_s32;
@@ -4558,7 +4558,7 @@ void f_DrawFadingPositionTrail(u8 *a)
 
 extern u8 D_8011EB40[];
 typedef struct { u8 pad[0x48]; s16 r[3]; } RotAct;
-void func_80112F0C(u8 *a)
+void f_UpdateAreaEffect15(u8 *a)
 {
     u8 *p;
     s32 k;
@@ -4827,10 +4827,10 @@ void f_DrawEvilPigPortal(Actor *actor)
     }
 }
 
-void func_801136F8(void) {
+void f_UpdateAreaEffect00(void) {
 }
 
-void func_80113700(void) {
+void f_DrawAreaEffect00(void) {
 }
 
 extern M2C_UNK D_80127974;
@@ -4851,7 +4851,7 @@ void f_StartEvilPigBattleIntroEffect(void) {
     }
 }
 
-void func_80113768(Actor *actor)
+void f_DrawAreaEffect01(Actor *actor)
 {
     Actor *b = actor;
     void *m = AS_VOIDP(actor->zFrac);
@@ -4876,7 +4876,7 @@ void func_80113768(Actor *actor)
 }
 
 extern u8 D_8011E870[];
-void func_8011384C(u8 *a)
+void f_DrawAreaEffect02(u8 *a)
 {
     s32 i;
     s32 hi, lo;
@@ -4896,7 +4896,7 @@ void func_8011384C(u8 *a)
 extern u8 D_8011EABC[];
 extern u8 D_8011EA8C[];
 extern u8 D_8011EAE0[][2];
-void func_80113904(Actor *actor)
+void f_UpdateAreaEffect03(Actor *actor)
 {
     switch (actor->state) {
     case 0:
@@ -4931,7 +4931,7 @@ void func_80113904(Actor *actor)
 extern s32 D_1F800084_s32;
 extern s32 D_8011C110;
 #define LDV0_5024(r0) __asm__ volatile("lwc2	$0, 44( %0 );" "lwc2	$1, 48( %0 )" : : "r"(r0))
-void func_80113A20(Actor *actor)
+void f_DrawAreaEffect07(Actor *actor)
 {
     s32 m = POS_Z(actor);
 
@@ -4956,7 +4956,7 @@ void func_80113A20(Actor *actor)
 }
 
 extern u8 D_8011C114[];
-void func_80113AC0(Actor *actor)
+void f_UpdateAreaEffect07(Actor *actor)
 {
     u8 c;
     switch (actor->state) {
@@ -4986,7 +4986,7 @@ void func_80113AC0(Actor *actor)
 typedef struct { s16 x, y, z, pad; } SVecL;
 extern s32 D_8011BFB0;
 #define LDV0(r0) __asm__ volatile("lwc2	$0, 0( %0 );" "lwc2	$1, 4( %0 )" : : "r"(r0))
-void func_80113B78(u8 *a)
+void f_DrawFireTrail(u8 *a)
 {
     SVecL v;
     s32 m = *(s32 *)(a + 0x78);
@@ -5029,7 +5029,7 @@ void func_80113B78(u8 *a)
 #define gte_ldv0(r0) __asm__ volatile("lwc2	$0, 0( %0 );" "lwc2	$1, 4( %0 )" : : "r"(r0))
 typedef struct { s16 x, y, z, pad; } SV;
 extern void *D_8011C08C[];
-void func_80113C70(u8 *a)
+void f_DrawVolcanoRockFlame(u8 *a)
 {
     SV v;
     void *m;
@@ -5053,7 +5053,7 @@ void func_80113C70(u8 *a)
     }
 }
 
-void func_80113D4C(Actor *actor)
+void f_UpdateAreaEffect09(Actor *actor)
 {
     switch (actor->state) {
     case 0:
@@ -5075,7 +5075,7 @@ void func_80113D4C(Actor *actor)
     }
 }
 
-void func_80113DDC(Actor *actor)
+void f_UpdateAreaEffect10(Actor *actor)
 {
     u8 *p = actor->linked;
     s16 *q = (s16 *)((u8 *)&actor->unk50);
@@ -5109,7 +5109,7 @@ void func_80113DDC(Actor *actor)
 extern u8 D_8011EB28[];
 extern u8 D_8011D700[];
 extern u8 D_8011D6DC[];
-void func_80113EA4(u8 *a)
+void f_DrawAreaEffect10(u8 *a)
 {
     SV v;
     u8 *p;
@@ -5133,7 +5133,7 @@ void func_80113EA4(u8 *a)
     f_DrawPackedGouraudQuadStream(D_8011D6DC, 0, -0x14, 0);
 }
 
-void func_80113F84(u8 *a)
+void f_UpdateAreaEffect11(u8 *a)
 {
     switch (a[4]) {
     case 0:
@@ -5335,9 +5335,9 @@ void f_DrawWrappedTilemapLayer(u8 *a)
 
 #define F(p, o) (*(void (**)())((u8 *)(p) + (o)))
 u8 *f_AllocateActorRecordByType();
-void func_80114B38(Actor *a);
-void func_80115DF0(Actor *a);
-void func_80114630(Actor *actor)
+void f_UpdateSecondChainPulleyActor(Actor *a);
+void f_UpdateHangingChainActor(Actor *a);
+void f_SpawnChainPulleyAssembly(Actor *actor)
 {
     u8 *b;
     u8 *c;
@@ -5348,7 +5348,7 @@ void func_80114630(Actor *actor)
     if (b == 0) {
         return;
     }
-    F(b, 0x1C) = func_80114B38;
+    F(b, 0x1C) = f_UpdateSecondChainPulleyActor;
     b[2] = actor->variant;
     b[3] = actor->subtype;
     b[0x47] = 1;
@@ -5356,7 +5356,7 @@ void func_80114630(Actor *actor)
     if (c == 0) {
         return;
     }
-    F(c, 0x1C) = func_80115DF0;
+    F(c, 0x1C) = f_UpdateHangingChainActor;
     c[2] = 0x17;
     c[3] = actor->subtype;
     c[0x47] = 0;
@@ -5364,7 +5364,7 @@ void func_80114630(Actor *actor)
     if (d == 0) {
         return;
     }
-    F(d, 0x1C) = func_80115DF0;
+    F(d, 0x1C) = f_UpdateHangingChainActor;
     d[2] = 0x17;
     d[3] = actor->subtype;
     d[0x47] = 1;
@@ -5372,7 +5372,7 @@ void func_80114630(Actor *actor)
     if (e == 0) {
         return;
     }
-    F(e, 0x1C) = func_80115DF0;
+    F(e, 0x1C) = f_UpdateHangingChainActor;
     e[2] = 0x17;
     e[3] = actor->subtype;
     e[0x47] = 2;
@@ -5391,7 +5391,7 @@ void func_80114630(Actor *actor)
     VOIDP_AT(d, 0x3C) = e;
 }
 
-void func_80114784(Actor *actor)
+void f_UpdateChainPulleyRotation(Actor *actor)
 {
     s16 h;
 
@@ -5449,7 +5449,7 @@ typedef struct { s16 v[4]; s16 k; } PartDef49D8;
 typedef struct { u8 pad[0xC0]; u8 *parts[4]; } PartsOwner49D8;
 extern PartDef49D8 D_8011EC54[];
 extern s16 g_FreeModelPartCount;
-void func_801149D8(PartsOwner49D8 *a)
+void f_InitializeChainPulleyParts(PartsOwner49D8 *a)
 {
     s32 i;
     u8 *q;
@@ -5488,11 +5488,11 @@ void func_801149D8(PartsOwner49D8 *a)
 }
 
 extern V3 D_8011EC68[];
-void func_80114B38(Actor *actor)
+void f_UpdateSecondChainPulleyActor(Actor *actor)
 {
     switch (actor->state) {
     case 0:
-        func_801149D8(actor);
+        f_InitializeChainPulleyParts(actor);
         actor->x = D_8011EC68[actor->subtype].x;
         actor->y = D_8011EC68[actor->subtype].y;
         actor->z = D_8011EC68[actor->subtype].z;
@@ -5508,7 +5508,7 @@ void func_80114B38(Actor *actor)
         f_UpdateActorUnscaledModelTransforms(actor);
         break;
     case 1:
-        func_80114784(actor);
+        f_UpdateChainPulleyRotation(actor);
         break;
     case 2:
         break;
@@ -5518,12 +5518,12 @@ void func_80114B38(Actor *actor)
     }
 }
 
-void func_80114C6C(Actor *actor)
+void f_UpdateChainPulleyActor(Actor *actor)
 {
     u16 t;
     switch (actor->state) {
     case 0:
-        func_801149D8(actor);
+        f_InitializeChainPulleyParts(actor);
         f_ResolveActorAreaPlanePosition(actor);
         f_ResolveActorTerrainSurfaceOrientation(actor);
         t = g_GroundYaw;
@@ -5534,12 +5534,12 @@ void func_80114C6C(Actor *actor)
             actor->rotY = t + 0x200;
         }
         actor->unk47 = 0;
-        func_80114630(actor);
+        f_SpawnChainPulleyAssembly(actor);
         actor->y += 0xAF;
         f_UpdateActorUnscaledModelTransforms(actor);
         break;
     case 1:
-        func_80114784(actor);
+        f_UpdateChainPulleyRotation(actor);
         break;
     case 2:
         break;
@@ -5549,7 +5549,7 @@ void func_80114C6C(Actor *actor)
     }
 }
 
-void func_80114D50(Actor *actor)
+void f_AlignChainPulleyAndSpawnAssembly(Actor *actor)
 {
     f_ResolveActorAreaPlanePosition(actor);
     f_ResolveActorTerrainSurfaceOrientation(actor);
@@ -5560,10 +5560,10 @@ void func_80114D50(Actor *actor)
         actor->rotY += 0x200;
     }
     actor->unk47 = 0;
-    func_80114630(actor);
+    f_SpawnChainPulleyAssembly(actor);
 }
 
-void func_80114DB0(Actor *actor)
+void f_PlaceSecondChainPulley(Actor *actor)
 {
     actor->x = D_8011EC68[actor->subtype].x;
     actor->y = D_8011EC68[actor->subtype].y;
@@ -5599,7 +5599,7 @@ extern void f_ProjectAndQueueFourVertexPrimitive();
 #define B(o) (((u8 *)PP)[o])
 /* Draws a hanging rope in pieces 80 units long that sway with a sine, still at both ends, and its foot; tells
  * Tomba where the rope is while he hangs from it. */
-void func_80114E64(u8 *a)
+void f_DrawActorTexturedCard(u8 *a)
 {
     SVec_7dd5 *VV = (SVec_7dd5 *)0x1F800028;
     SprFT4 *PP = (SprFT4 *)0x1F800000;
@@ -5743,7 +5743,7 @@ void f_DrawActorWithPart0Transform(u8 *a) {
     g_ScratchMatrix0.t[2] += g_Camera_AreaScratchD0.m.t[2];
     SetRotMatrix(&g_ScratchMatrix0);
     SetTransMatrix(&g_ScratchMatrix0);
-    func_80114E64(a);
+    f_DrawActorTexturedCard(a);
 }
 
 typedef struct { s16 v[11]; } Def5418;
@@ -5751,10 +5751,10 @@ extern Def5418 *D_8011ECFC[];
 extern u16 D_1F8000F0;
 extern u8 *f_AllocateActorModelPart();
 extern void RotMatrix_gte();
-extern void func_80051D20();
+extern void f_TransformActorLocalPoint();
 extern void MulMatrix2();
 extern void f_UpdateActorUnscaledPartTransforms();
-void func_80115418(Actor *actor)
+void f_InitializeHangingChainActor(Actor *actor)
 {
     Def5418 *d;
     u8 *o;
@@ -5825,7 +5825,7 @@ void func_80115418(Actor *actor)
         actor->rotY = -U16_AT(o, 0x56) - g_CameraYaw;
         RotMatrix_gte((u8 *)&actor->rotX, (u8 *)actor->matrix);
     }
-    func_80051D20(o, (u8 *)&actor->unk88, (u8 *)&actor->unk90);
+    f_TransformActorLocalPoint(o, (u8 *)&actor->unk88, (u8 *)&actor->unk90);
     actor->x = actor->unk90;
     actor->y = actor->unk92;
     actor->z = actor->unk94;
@@ -5838,7 +5838,7 @@ void func_80115418(Actor *actor)
 
 extern s16 D_8011ED04[][2];
 #define HI(p) ((s32)(U16_AT(p, 0x4A) << 16) >> 24)
-void func_80115700(Actor *actor)
+void f_MoveHangingChain(Actor *actor)
 {
     Tomba *tomba = g_Tomba;
 
@@ -5913,7 +5913,7 @@ void func_80115700(Actor *actor)
 }
 
 #define P0(a) (*(u8 **)((a) + 0xC0))
-void func_80115958(Actor *actor) {
+void f_UpdateHangingChainMotion(Actor *actor) {
     s32 n;
     if (actor->behaviour == 2) {
         if (actor->velY >= 0xF80) {
@@ -5994,11 +5994,11 @@ void func_80115958(Actor *actor) {
         break;
     }
     if (actor->velY != 0) {
-        func_80115700(actor);
+        f_MoveHangingChain(actor);
     }
 }
 
-void func_80115C24(Actor *actor) {
+void f_UpdateHangingChainPair(Actor *actor) {
     s32 n;
     s32 k = actor->subState;
     switch (k) {
@@ -6062,10 +6062,10 @@ void func_80115C24(Actor *actor) {
         }
         break;
     }
-    func_80115958(actor);
+    f_UpdateHangingChainMotion(actor);
 }
 
-/* func_80115FF4, inlined */
+/* f_PlaceChainPartOnOwner, inlined */
 static inline void inl_80115FF4(Actor *actor)
 {
     u8 *m;
@@ -6079,7 +6079,7 @@ static inline void inl_80115FF4(Actor *actor)
         actor->rotY = -U16_AT(m, 0x56) - g_CameraYaw;
         RotMatrix_gte((u8 *)&actor->rotX, (u8 *)actor->matrix);
     }
-    func_80051D20(m, (u8 *)&actor->unk88, (u8 *)&actor->unk90);
+    f_TransformActorLocalPoint(m, (u8 *)&actor->unk88, (u8 *)&actor->unk90);
     x = actor->unk90;
     y = actor->unk92;
     z = actor->unk94;
@@ -6092,14 +6092,14 @@ static inline void inl_80115FF4(Actor *actor)
     MulMatrix2(m + 0x98, (u8 *)actor->matrix);
     f_UpdateActorUnscaledPartTransforms(actor);
 }
-void func_80115DF0(Actor *actor)
+void f_UpdateHangingChainActor(Actor *actor)
 {
     s32 n;
     s32 t;
 
     switch (actor->state) {
     case 0:
-        func_80115418(actor);
+        f_InitializeHangingChainActor(actor);
         break;
     case 1:
         if (actor->unk47 != 2) {
@@ -6121,7 +6121,7 @@ void func_80115DF0(Actor *actor)
                 }
             }
         }
-        func_80115C24(actor);
+        f_UpdateHangingChainPair(actor);
         inl_80115FF4(actor);
         actor->active = 1;
         f_QueueClass4ActorForRender(actor);
@@ -6135,7 +6135,7 @@ void func_80115DF0(Actor *actor)
     }
 }
 
-void func_80115FF4(Actor *actor)
+void f_PlaceChainPartOnOwner(Actor *actor)
 {
     u8 *m;
     s16 x, y, z;
@@ -6148,7 +6148,7 @@ void func_80115FF4(Actor *actor)
         actor->rotY = -U16_AT(m, 0x56) - g_CameraYaw;
         RotMatrix_gte((u8 *)&actor->rotX, (u8 *)actor->matrix);
     }
-    func_80051D20(m, (u8 *)&actor->unk88, (u8 *)&actor->unk90);
+    f_TransformActorLocalPoint(m, (u8 *)&actor->unk88, (u8 *)&actor->unk90);
     x = actor->unk90;
     y = actor->unk92;
     z = actor->unk94;
@@ -6162,7 +6162,7 @@ void func_80115FF4(Actor *actor)
     f_UpdateActorUnscaledPartTransforms(actor);
 }
 
-void func_801160C4(u8 *a) {
+void f_UpdateHangingChainSway(u8 *a) {
     s32 n;
     s32 x;
 
@@ -6190,7 +6190,7 @@ void func_801160C4(u8 *a) {
 
 typedef struct { u16 a, b, c, d; } Box4;
 extern Box4 D_8011ED0C[];
-void func_80116194(Actor *actor)
+void f_UpdateLedgeActor(Actor *actor)
 {
     switch (actor->state) {
     case 0:
@@ -7082,8 +7082,8 @@ s32 f_EndBattleFloorEffect(void *arg0) {
 }
 
 extern u8 D_8011BFB4[];
-void func_80113B78();
-void func_80118038(Actor *actor) {
+void f_DrawFireTrail();
+void f_InitializeFireTrailActor(Actor *actor) {
     s32 n;
     s16 k;
     if (actor->subtype == 0) {
@@ -7110,7 +7110,7 @@ void func_80118038(Actor *actor) {
         actor->unk62 = actor->heightOffset;
         if (k > 0x200) k = 0x200;
         actor->renderKind = 0x16;
-        VOIDP_AT(actor, 0x7C) = func_80113B78;
+        VOIDP_AT(actor, 0x7C) = f_DrawFireTrail;
         actor->rotX = k;
         actor->rotY = k;
         actor->state = 1;
@@ -7120,7 +7120,7 @@ void func_80118038(Actor *actor) {
 }
 
 extern u16 g_GroundHeight_u16;
-/* func_80118754, inlined */
+/* f_ProbeFireTrailGround, inlined */
 static inline s32 inl_80118754(Actor *actor)
 {
     s16 ang;
@@ -7139,7 +7139,7 @@ static inline s32 inl_80118754(Actor *actor)
     actor->onGround = r & 1;
     return actor->onGround;
 }
-/* func_801187E8, inlined */
+/* f_TestFireTrailWall, inlined */
 static inline s32 inl_801187E8(Actor *actor)
 {
     s16 h = actor->height - actor->heightOffset;
@@ -7157,14 +7157,14 @@ static inline s32 inl_801187E8(Actor *actor)
     actor->contactSide = 1;
     return 1;
 }
-void func_80118158(u8 *a)
+void f_UpdateFireTrailActor(u8 *a)
 {
     s32 s, c;
     s16 t;
 
     switch (a[4]) {
     case 0:
-        func_80118038(a);
+        f_InitializeFireTrailActor(a);
         break;
     case 1:
         if (a[3] == 0) {
@@ -7177,7 +7177,7 @@ void func_80118158(u8 *a)
             }
             if (--*(s16 *)(a + 0x40) == 0) {
                 *(s16 *)(a + 0x40) = 5;
-                func_801185FC(a, *(s16 *)(a + 0x42));
+                f_SpawnFireTrail(a, *(s16 *)(a + 0x42));
                 if (++*(s16 *)(a + 0x42) >= 0x15) {
                     a[4] = 2;
                     break;
@@ -7243,16 +7243,16 @@ typedef struct {
 } SV_4634;
 extern SV_4634 g_ScratchVectorA_SV;
 extern SV_4634 g_ScratchVectorB;
-extern void func_80118158();
+extern void f_UpdateFireTrailActor();
 extern u8 *f_AllocateActorRecordByType();
-u8 *func_801185FC(Actor *actor, s32 n) {
+u8 *f_SpawnFireTrail(Actor *actor, s32 n) {
     u8 *e = f_AllocateActorRecordByType(0, 2, 0);
     SV_4634 *v;
     SV_4634 *o;
     if (e == NULL) {
         return NULL;
     }
-    *(void (**)())(e + 0x1C) = func_80118158;
+    *(void (**)())(e + 0x1C) = f_UpdateFireTrailActor;
     PTR_AT(e, 0x10) = actor;
     e[2] = 0x49;
     e[3] = n;
@@ -7280,7 +7280,7 @@ u8 *func_801185FC(Actor *actor, s32 n) {
     return e;
 }
 
-u8 func_80118754(Actor *actor)
+u8 f_ProbeFireTrailGround(Actor *actor)
 {
     s16 ang;
     s32 r;
@@ -7299,7 +7299,7 @@ u8 func_80118754(Actor *actor)
     return actor->onGround;
 }
 
-s32 func_801187E8(Actor *actor)
+s32 f_TestFireTrailWall(Actor *actor)
 {
     s16 h = actor->height - actor->heightOffset;
     s16 ang;
@@ -7319,7 +7319,7 @@ s32 func_801187E8(Actor *actor)
 
 typedef struct { u8 pad0[0x10]; u8 *f10; u8 pad14[0x34]; s16 f48; u16 f4A; u16 f4C; u16 f4E; } Act88C0;
 typedef struct { u16 xl, xh, yl, yh, zl, zh; } Pos6;
-void func_801188C0(Actor *actor) {
+void f_UpdateVolcanoRockState1_0(Actor *actor) {
     Tomba *tomba;
     u8 *b;
     s32 dx, dz;
@@ -7362,8 +7362,8 @@ void func_801188C0(Actor *actor) {
 
 extern u8 D_80127170[];
 extern u8 D_8011C090[];
-void func_80113C70();
-void func_80118A5C(u8 *a) {
+void f_DrawVolcanoRockFlame();
+void f_UpdateVolcanoRockActor(u8 *a) {
     s32 k;
     switch (a[4]) {
     case 0:
@@ -7375,7 +7375,7 @@ void func_80118A5C(u8 *a) {
         a[0x5E] = 0;
         S16_AT(a, 0x40) = D_80127170[a[3]];
         a[0xB] = 0x16;
-        *(void **)(a + 0x7C) = func_80113C70;
+        *(void **)(a + 0x7C) = f_DrawVolcanoRockFlame;
         a[0xD] = 1;
         *(u8 **)(a + 0x78) = D_8011C090;
         break;
@@ -7385,7 +7385,7 @@ void func_80118A5C(u8 *a) {
         case 0:
             if (g_UsingItem == 0) {
                 if (--S16_AT(a, 0x40) == 0) {
-                    func_801188C0(a);
+                    f_UpdateVolcanoRockState1_0(a);
                     f_PlaySoundEffect(6, 0x16, 0);
                 }
             }
@@ -7396,7 +7396,7 @@ void func_80118A5C(u8 *a) {
                 U16_AT(a, 0x32) += 0x82;
                 if (--S16_AT(a, 0x40) <= 0 || S16_AT(a, 0x32) >= S16_AT(a, 0x76)) {
                     f_PlaySoundEffect(0x8C, (s8)((1 - a[3]) * 2), 0);
-                    func_80118CE0(a);
+                    f_UpdateVolcanoRockState1_1(a);
                     S16_AT(a, 0x40) = 7;
                     a[0x5E] = 1;
                     a[5]++;
@@ -7421,20 +7421,20 @@ void func_80118A5C(u8 *a) {
     }
 }
 
-void func_80118A5C();
-u8 *func_80118C8C(s32 a)
+void f_UpdateVolcanoRockActor();
+u8 *f_SpawnVolcanoRockActor(s32 a)
 {
     u8 *p = f_AllocateActorRecordByType(0, 2, 0);
     if (p == 0) {
         return 0;
     }
-    *(void **)(p + 0x1C) = func_80118A5C;
+    *(void **)(p + 0x1C) = f_UpdateVolcanoRockActor;
     p[2] = 0x4B;
     p[3] = a;
     return p;
 }
 
-void func_80118CE0(Actor *actor) {
+void f_UpdateVolcanoRockState1_1(Actor *actor) {
     s32 temp_s0;
 
     temp_s0 = POS(actor);

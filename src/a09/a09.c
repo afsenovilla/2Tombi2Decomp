@@ -98,7 +98,7 @@ void f_ResolveActiveColliderType65Contact(Actor *actor, Actor *other) {
 
 extern u8 **g_ActorListB;
 extern u8 g_ActorListBCount;
-void func_80109398(Tomba *tomba)
+void f_DispatchTombaObjectContacts(Tomba *tomba)
 {
     u8 **l = g_ActorListB;
     Actor *e;
@@ -149,7 +149,7 @@ void func_80109398(Tomba *tomba)
 }
 
 extern u8 *g_ActiveWorldActors;
-void func_801095B8(void)
+void f_DispatchAttackObjectContacts(void)
 {
     Actor *p;
     u8 **l;
@@ -205,11 +205,11 @@ void f_RunAreaActorContacts(void)
     case 7:
     default:
         if (AS_U32(pl->supportTarget) < 2) {
-            func_80109398(pl);
+            f_DispatchTombaObjectContacts(pl);
         }
         break;
     }
-    func_801095B8();
+    f_DispatchAttackObjectContacts();
 }
 
 extern u8 g_InsideWeaponlessInterior;
@@ -2037,7 +2037,7 @@ s32 f_RunEvilFlamePigPlateCleanupScript(Actor *actor)
     }
 }
 
-void func_8010CD68(Actor *actor)
+void f_UpdateAreaEffect00(Actor *actor)
 {
     s16 *q = (s16 *)((u8 *)&actor->unk50);
     s32 i;
@@ -2081,7 +2081,7 @@ extern s32 D_1F800084_s32;
 extern s32 D_1F800088;
 extern s32 D_1F800090_s32;
 #define LDV0(r0) __asm__ volatile("lwc2	$0, 0( %0 );" "lwc2	$1, 4( %0 )" : : "r"(r0))
-void func_8010CEC4(u8 *a)
+void f_DrawAreaEffect00(u8 *a)
 {
     u8 *a_p = a;
     SVec_cec4 v;
@@ -2130,7 +2130,7 @@ void func_8010CEC4(u8 *a)
 }
 
 typedef struct { s16 x, y, z, pad; } SVec_d0b0;
-void func_8010D0B0(u8 *a)
+void f_DrawAreaEffect01(u8 *a)
 {
     u8 *a_p = a;
     SVec_d0b0 v;
@@ -2194,7 +2194,7 @@ typedef struct { s16 x, y, z, pad; } SVec_d30c;
 typedef struct { s32 x, y, z; } LVec_d30c;
 extern u8 D_8009DC90[];
 extern s32 D_8009DC8C;
-void func_8010D30C(u8 *a)
+void f_DrawAreaEffect02(u8 *a)
 {
     u8 *a_p = a;
     SVec_d30c v;
@@ -2252,7 +2252,7 @@ void func_8010D30C(u8 *a)
 
 extern s8 D_80109070[];
 extern u8 D_8010E548[];
-void func_8010D5D8(Actor *actor)
+void f_UpdateAreaEffect03(Actor *actor)
 {
     switch (actor->state) {
     case 0:
@@ -2531,7 +2531,7 @@ void f_DrawEvilPigPortal(Actor *actor)
     }
 }
 
-void func_8010DE2C(Actor *actor)
+void f_UpdateAreaEffect01(Actor *actor)
 {
     switch (actor->state) {
     case 0:
@@ -2555,7 +2555,7 @@ void func_8010DE2C(Actor *actor)
     }
 }
 
-void func_8010DEE0(Actor *actor)
+void f_UpdateAreaEffect02(Actor *actor)
 {
     u32 v;
     switch (actor->state) {

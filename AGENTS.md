@@ -875,6 +875,10 @@ struct-member form of a cast access, regswap `member` toggles every one)
 - An imported name is a claim about an address: compare it with docs/ghidra_comments.tsv (same name at another address = wrong
   place) and with the code (an `Update...Actor` with no `switch (actor->state)` is suspect). Eleven were wrong (STATUS
   2026-12-31 (3)); corrected lines in config/symbol_addrs_*.txt carry no `t2e` tag, so import_names.py leaves them alone.
+- A list of names made by opcode shape (Tomba2Edit's function_names.tsv, imported 2026-12-31) goes wrong in the short functions: the
+  same few instructions with another callee. Group the functions of a few lines by proposed name and compare their callees; look at
+  `Update...StateN` / `Initialize...` that only allocate an actor (they are `f_Spawn...`); a function that only calls another is `f_<Callee>Wrapper`.
+- A `func_XXXXXXXX` left in the C of MAIN / GAME is a call to a loaded overlay whose function differs per area: do not rename it.
 - Functions without a name: `python3 -I tools/unnamed.py --copies` (copies of a named function: same name, without words of the
   other area; unique within a program and never a name of MAIN's), then `tools/unnamed.py --body 600` (families, most used
   first). After renaming, look for the old `func_` names in port/ and docs/PORT.md.

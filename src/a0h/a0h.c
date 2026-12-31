@@ -13,7 +13,7 @@ extern u16 D_1F80018C;
 extern u8 D_800BF840;
 extern u16 D_1F80008C;
 
-void func_801090DC(Tomba *tomba, Actor *actor)
+void f_HandleTombaPushableContact(Tomba *tomba, Actor *actor)
 {
     s32 k;
     s32 g;
@@ -140,7 +140,7 @@ void f_ResolveListAListBContacts(void)
     }
 }
 
-void func_8010963C(void)
+void f_SkipActorPairContacts(void)
 {
     u8 **l;
     u8 n = g_ActorListACount;
@@ -235,7 +235,7 @@ static inline void inl_80109E70(Tomba *tomba)
         l++;
         if (e->flags & 1) {
             if (e->allocClass == 9) {
-                func_801090DC(tomba, e);
+                f_HandleTombaPushableContact(tomba, e);
             } else if (e->variant == 8) {
                 f_ResolveTombaType8ActorContact(tomba, e);
             }
@@ -329,7 +329,7 @@ void f_DispatchStrengthTowerTombaContacts(void)
     f_ResolveActiveActorListBContacts();
     f_SnapListCActorsOntoCylinders();
     f_ResolveListAListBContacts();
-    func_8010963C();
+    f_SkipActorPairContacts();
     inl_80109D28(tomba);
 }
 
@@ -365,7 +365,7 @@ void f_ClampTombaToSceneFloor(Tomba *tomba)
 }
 
 extern s8 g_ActorLoopCount_u8[];
-void func_80109D94(Actor *actor, Actor *other) {
+void f_HandleAttackAndDefeatObject(Actor *actor, Actor *other) {
     if (f_TestActorCylinderOverlap() != 0) {
         if (f_ApplyActiveColliderImpactResponse(actor, other, 0, 0x100) & 0x80) {
             actor->hitAngle = 2;
@@ -412,7 +412,7 @@ void f_ResolveTombaListAContacts(Tomba *tomba)
         l++;
         if (e->flags & 1) {
             if (e->allocClass == 9) {
-                func_801090DC(tomba, e);
+                f_HandleTombaPushableContact(tomba, e);
             } else if (e->variant == 8) {
                 f_ResolveTombaType8ActorContact(tomba, e);
             }
@@ -977,7 +977,7 @@ typedef struct {
     u16 x3, y3;
     u32 uv3;
 } T2PolyGT4;
-u32 *func_8010AF58(u32 *f, u32 *ot, s32 n)
+u32 *f_DrawOverlayGt3Batch(u32 *f, u32 *ot, s32 n)
 {
     s32 sz[6];
     s32 *otz = (s32 *)0x1F800004;
@@ -1076,7 +1076,7 @@ u32 *func_8010AF58(u32 *f, u32 *ot, s32 n)
     return f;
 }
 
-u32 *func_8010B240(u32 *f, u32 *ot, s32 n)
+u32 *f_DrawOverlayGt4Batch(u32 *f, u32 *ot, s32 n)
 {
     s32 sz[8];
     s32 *otz = (s32 *)0x1F800004;
@@ -1228,9 +1228,9 @@ void f_DrawModelPrimitives(PartList *a)
     for (; p < end; p++) {
         e = &tbl[*p];
         v = *e;
-        r = func_8010AF58(e + 1, ot, v & 0xFF);
+        r = f_DrawOverlayGt3Batch(e + 1, ot, v & 0xFF);
         v >>= 16;
-        func_8010B240(r, ot, v & 0xFF);
+        f_DrawOverlayGt4Batch(r, ot, v & 0xFF);
     }
 }
 

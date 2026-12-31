@@ -9,7 +9,7 @@
 
 extern u8 D_1F800246_u8;
 
-void func_80109304(Actor *actor, Actor *other)
+void f_ResolveObjectContact(Actor *actor, Actor *other)
 {
     s16 dx, dz;
     if (actor->flags == 4 && actor->hitAngle == 0) {
@@ -86,7 +86,7 @@ extern u8 D_1F800253;
 extern s32 rsin();
 extern s32 rcos();
 extern void f_ApplyTombaSupportedContactState();
-s32 func_80109678(Tomba *tomba, u8 *b, u8 *c)
+s32 f_TestModelPartCylinderContact(Tomba *tomba, u8 *b, u8 *c)
 {
     s16 dx, dz, dy, oy, hh;
     u16 r;
@@ -169,7 +169,7 @@ s32 func_80109678(Tomba *tomba, u8 *b, u8 *c)
     return 3;
 }
 
-/* func_8010A8AC, inlined */
+/* f_FindPillarPartUnderActor, inlined */
 static inline s32 inl_8010A8AC(Actor *actor, Actor *other)
 {
     s32 i, r;
@@ -187,7 +187,7 @@ static inline s32 inl_8010A8AC(Actor *actor, Actor *other)
     }
     return r;
 }
-void func_801099E0(Actor *actor, Actor *other)
+void f_LandActorOnPillarParts(Actor *actor, Actor *other)
 {
     s16 k = inl_8010A8AC(actor, other);
     u16 y;
@@ -205,7 +205,7 @@ void func_801099E0(Actor *actor, Actor *other)
 }
 
 extern u8 g_ActorLoopCount;
-void func_80109B0C(Actor *actor, Actor *other)
+void f_HandleAttackOnPillarParts(Actor *actor, Actor *other)
 {
     s16 k = inl_8010A8AC(actor, other);
     u8 *e;
@@ -220,7 +220,7 @@ void func_80109B0C(Actor *actor, Actor *other)
 
 /* Contact of Tomba with a row of blocks (b[8] of them): stands on one, is pushed out of its side or hits it
  * with his head. b+0x60 = the block he stands on, or -1. */
-void func_80109C54(Tomba *tomba, u8 *b)
+void f_LandTombaOnPillarParts(Tomba *tomba, u8 *b)
 {
     s32 i;
     register u8 *p __asm__("$4");
@@ -337,7 +337,7 @@ extern s16 g_ActorListBCount_s16;
 extern u8 g_ActorListBCount;
 extern u8 g_ActorLoopCount2;
 extern u8 **g_ActorListB;
-void func_80109EA8(void)
+void f_DispatchTombaObjectContacts(void)
 {
     u8 **l = g_ActorListA;
     Actor *e;
@@ -367,11 +367,11 @@ void func_80109EA8(void)
                         }
                         break;
                     case 0x46:
-                        func_801099E0(e, o);
+                        f_LandActorOnPillarParts(e, o);
                         break;
                     case 0x64:
                         if (e->variant == 0x68) {
-                            func_80109304(e, o);
+                            f_ResolveObjectContact(e, o);
                         }
                         break;
                     }
@@ -381,7 +381,7 @@ void func_80109EA8(void)
     }
 }
 
-void func_8010A04C(Tomba *tomba)
+void f_DispatchTombaEnemyContacts(Tomba *tomba)
 {
     u8 **l = g_ActorListA;
     Actor *e;
@@ -416,7 +416,7 @@ void func_8010A04C(Tomba *tomba)
 }
 
 extern u8 *g_ActiveWorldActors;
-void func_8010A1D4(void)
+void f_DispatchAttackObjectContacts(void)
 {
     Actor *p;
     u8 **l;
@@ -473,7 +473,7 @@ void func_8010A1D4(void)
     }
 }
 
-void func_8010A3C0(void)
+void f_DispatchAttackSceneryContacts(void)
 {
     Actor *p;
     u8 **l;
@@ -495,7 +495,7 @@ void func_8010A3C0(void)
             if (e->flags & 1) {
                 switch (e->variant) {
                 case 0x46:
-                    func_80109B0C(p, e);
+                    f_HandleAttackOnPillarParts(p, e);
                     break;
                 case 0x12:
                     f_ResolveActiveColliderActorContact(p, e, 0);
@@ -529,16 +529,16 @@ static inline void inl_list_8010A500(Tomba *tomba)
                 f_ResolveTombaType12ActorContact(tomba, b);
                 break;
             case 0x46:
-                func_80109C54(tomba, b);
+                f_LandTombaOnPillarParts(tomba, b);
                 break;
             case 0x11:
-                func_80109678(tomba, b, *(s32 *)(b + 0xC0));
+                f_TestModelPartCylinderContact(tomba, b, *(s32 *)(b + 0xC0));
                 break;
             }
         }
     }
 }
-/* func_8010A7B8, inlined */
+/* f_KnockTombaDownBelowFloor, inlined */
 static inline void inl_8010A7B8(Tomba *tomba)
 {
     s32 pad[4];
@@ -575,19 +575,19 @@ void f_RunAreaActorContacts(void)
     case 7:
     default:
         f_ResolveTombaClass5ActorContacts(tomba);
-        func_8010A04C(tomba);
+        f_DispatchTombaEnemyContacts(tomba);
         if (AS_U32(tomba->supportTarget) < 2) {
             inl_list_8010A500(tomba);
         }
         break;
     }
-    func_8010A1D4();
-    func_8010A3C0();
-    func_80109EA8();
+    f_DispatchAttackObjectContacts();
+    f_DispatchAttackSceneryContacts();
+    f_DispatchTombaObjectContacts();
     inl_8010A7B8(tomba);
 }
 
-void func_8010A7B8(u8 *a)
+void f_KnockTombaDownBelowFloor(u8 *a)
 {
     s32 pad[4];
     if (g_ScriptedInteractionMode == 0 && g_SceneState[5] == 0 && *(s16 *)(a + 0x32) > -0x4B0) {
@@ -615,11 +615,11 @@ void f_ResolveTombaSecondaryCircularSupportContact(Tomba *tomba, u8 *b)
     }
 }
 
-s32 func_8010A888(Tomba *tomba, s32 arg1) {
-    return func_80109678(tomba, arg1, S32_AT(arg1, 0xC0));
+s32 f_TestModelPartContact(Tomba *tomba, s32 arg1) {
+    return f_TestModelPartCylinderContact(tomba, arg1, S32_AT(arg1, 0xC0));
 }
 
-s32 func_8010A8AC(u8 *a, u8 *b)
+s32 f_FindPillarPartUnderActor(u8 *a, u8 *b)
 {
     s32 i, r;
     u8 *e;
@@ -637,7 +637,7 @@ s32 func_8010A8AC(u8 *a, u8 *b)
     return r;
 }
 
-void func_8010A970(Tomba *tomba, Actor *actor)
+void f_HandleTombaEnemyContact(Tomba *tomba, Actor *actor)
 {
     s32 r = f_ClassifyTombaActorCylinderContact(tomba, actor, 1);
     if (r >= 0) {
@@ -653,7 +653,7 @@ void f_ResolveActorPairBlockingContact(Actor *actor, M2C_UNK arg1) {
     }
 }
 
-void func_8010AA48(Tomba *tomba)
+void f_DispatchTombaSceneryContacts(Tomba *tomba)
 {
     u8 **l = g_ActorListB;
     u8 *e;
@@ -669,10 +669,10 @@ void func_8010AA48(Tomba *tomba)
                 f_ResolveTombaType12ActorContact(tomba, e);
                 break;
             case 0x46:
-                func_80109C54(tomba, e);
+                f_LandTombaOnPillarParts(tomba, e);
                 break;
             case 0x11:
-                func_80109678(tomba, e, *(void **)(e + 0xC0));
+                f_TestModelPartCylinderContact(tomba, e, *(void **)(e + 0xC0));
                 break;
             }
         }
@@ -725,7 +725,7 @@ void f_InitializeTombaForEvilPigBattle(Tomba *tomba) {
 typedef struct { s16 x, y, z, pad; } SV;
 extern u16 g_GroundHeight;
 extern SV D_8011CB40[];
-void func_8010ACC0(u8 *a)
+void f_SpawnTombaLandingDust(u8 *a)
 {
     s16 v[6];
     v[1] = *(s16 *)(a + 0x2E);
@@ -982,7 +982,7 @@ void f_UpdateEvilPigBattleSceneController(Actor *actor) {
         actor->state = 1U;
         f_SpawnEvilPigBattleSceneActorsFromPlacementTable(actor, 0U);
         f_UpdateEvilPigBattleTextureAnimation(0);
-        func_801129FC();
+        f_SpawnArenaEffects();
         f_ConfigureSoundEffectVoicePartitions(0);
         f_SetCommonAudioMixTarget(0x1FFF);
         return;
@@ -2537,7 +2537,7 @@ u8 *f_SpawnEarthEvilPigDetachedPartsActor(AreaPartsOwner *a)
 
 extern u8 D_1F800259;
 extern u8 D_800E807E;
-u8 *func_80117378(s32 a);
+u8 *f_SpawnFallingStalactiteActor(s32 a);
 static inline void fe5ec_spin(Actor *actor)
 {
     actor->unk50 += 0x20;
@@ -2602,10 +2602,10 @@ void f_UpdateEarthEvilPigDetachedPartsActor(u8 *a)
             if (--S16_AT(a, 0x40) == 0) {
                 a[4] = s;
                 D_800E807E = 0;
-                func_80117378(0);
-                func_80117378(1);
-                func_80117378(2);
-                func_80117378(3);
+                f_SpawnFallingStalactiteActor(0);
+                f_SpawnFallingStalactiteActor(1);
+                f_SpawnFallingStalactiteActor(2);
+                f_SpawnFallingStalactiteActor(3);
             }
             break;
         }
@@ -3030,7 +3030,7 @@ void f_UpdateEarthEvilPigSplitActor(u8 *a)
                 }
                 U16_AT(a, 0xBA) = U16_AT(a, 0xBC) = U16_AT(a, 0xB8);
                 if (--S16_AT(a, 0x40) == 0) {
-                    func_801106C8(a);
+                    f_UpdateEarthEvilPigSplitState4_2(a);
                 }
                 break;
             }
@@ -3553,7 +3553,7 @@ s32 f_SpawnEarthEvilPigSplitActor(Actor *actor, s32 k)
 }
 
 void f_UpdateEvilPigBattleActor();
-void func_801106C8(Actor *actor) {
+void f_UpdateEarthEvilPigSplitState4_2(Actor *actor) {
     M2C_FIELD(actor, M2C_UNK **, 0x1C) = (M2C_UNK *)f_UpdateEvilPigBattleActor;
     actor->variant = 0x68;
     actor->state = 1;
@@ -3575,7 +3575,7 @@ void func_801106C8(Actor *actor) {
     actor->hitAngle = 0;
 }
 
-void func_80110740(void *arg0) {
+void f_InitializeEarthEvilPigSplit(void *arg0) {
     M2C_FIELD(arg0, M2C_UNK **, 0x1C) = &f_UpdateEarthEvilPigSplitActor;
     S8_AT(arg0, 2) = 0x40;
     S8_AT(arg0, 5) = 1;
@@ -3597,7 +3597,7 @@ void func_80110740(void *arg0) {
 }
 
 typedef struct { u8 a, b, c, d; } Ent;
-void func_801107B0(u8 *a)
+void f_UpdateAreaEffect00(u8 *a)
 {
     Ent *e;
     s32 i;
@@ -3635,7 +3635,7 @@ void func_801107B0(u8 *a)
 
 extern u32 *g_UiPrimitiveCursor_u32Ptr_2;
 extern u32 *g_RenderOrderingTables;
-void func_801108F0(u8 *a0)
+void f_DrawAreaEffect00(u8 *a0)
 {
     u8 *a = a0;
     u32 *p = g_UiPrimitiveCursor_u32Ptr_2;
@@ -3683,7 +3683,7 @@ typedef struct {
     s8 c;
     u8 d;
 } E0A98;
-void func_80110A98(Actor *actor)
+void f_UpdateAreaEffect01(Actor *actor)
 {
     E0A98 *q = (E0A98 *)((u8 *)&actor->zFrac);
     s32 i;
@@ -3723,7 +3723,7 @@ extern s32 D_1F800088;
 extern s32 D_1F800090[];
 extern u8 D_8009D5FC[];
 extern void *D_8009D5F8;
-void func_80110C14(u8 *a0)
+void f_DrawAreaEffect01(u8 *a0)
 {
     u8 *a = a0;
     s16 v[4];
@@ -3773,7 +3773,7 @@ extern B4 D_801091D0;
 extern B4 D_801091D4;
 extern M6 D_801091D8;
 extern u8 D_8011AEFC[];
-void func_80110DBC(u8 *a)
+void f_DrawAreaEffect03(u8 *a)
 {
 
     s32 *g = &D_1F800090_s32;
@@ -3811,7 +3811,7 @@ void func_80110DBC(u8 *a)
 }
 
 extern u8 *g_FileTableEntry12;
-void func_80111034(u8 *a)
+void f_UpdateAreaEffect05(u8 *a)
 {
     Ent *e;
     s32 i;
@@ -3881,7 +3881,7 @@ typedef struct {
 } T2Vec3s;
 extern T2Bytes4 D_80109214;
 extern s32 g_RenderOrderingTables_s32;
-void func_80111244(u8 *a)
+void f_DrawAreaEffect05(u8 *a)
 {
     T2Bytes4 c;
     T2Vec3s pos, rot;
@@ -3959,7 +3959,7 @@ void f_InitializeParticleSphere(void)
     }
 }
 
-void func_80111574(Actor *actor)
+void f_UpdateAreaEffect11(Actor *actor)
 {
     switch (actor->state) {
     case 0:
@@ -4009,7 +4009,7 @@ extern s32 D_1F800014[];
 extern CamT g_Camera_CamT;
 extern s32 D_1F800080_s32;
 extern u32 D_80125A4C_u32Array[];
-void func_80111708(u8 *a)
+void f_DrawAreaEffect11(u8 *a)
 {
     s16 *v = D_8012594C;
     u32 *c = D_80125A4C_u32Array;
@@ -4279,7 +4279,7 @@ void f_DrawFadingPositionTrail(u8 *a)
 extern u16 g_FrameCounter;
 extern u8 D_8011CB84[];
 typedef struct { u8 pad[0x48]; s16 r[3]; } RotAct;
-void func_80112210(u8 *a)
+void f_UpdateAreaEffect10(u8 *a)
 {
     u8 *p;
     s32 k;
@@ -4550,7 +4550,7 @@ void f_DrawEvilPigPortal(Actor *actor)
     }
 }
 
-void func_801129FC(void)
+void f_SpawnArenaEffects(void)
 {
     u32 i;
     for (i = 0; i < 6; i++) {
@@ -4559,7 +4559,7 @@ void func_801129FC(void)
     f_InitializeParticleSphere();
 }
 
-void func_80112A58(u8 *a)
+void f_UpdateAreaEffect03(u8 *a)
 {
     switch (a[4]) {
     case 0:
@@ -4583,7 +4583,7 @@ void func_80112A58(u8 *a)
     }
 }
 
-void func_80112B1C(u8 *a)
+void f_UpdateAreaEffect04(u8 *a)
 {
     switch (a[4]) {
     case 0:
@@ -4608,7 +4608,7 @@ void func_80112B1C(u8 *a)
 
 extern B36 D_801091F0;
 extern u8 D_8011B4C0[];
-void func_80112BC4(u8 *a)
+void f_DrawAreaEffect04(u8 *a)
 {
     u8 *a_p = a;
     s32 *g = &D_1F800090_s32;
@@ -5331,7 +5331,7 @@ static inline void init(Actor *actor)
     actor->state++;
     f_UpdateActorUnscaledModelTransforms(actor);
 }
-void func_8011458C(Actor *actor)
+void f_UpdateSwingPoleActor(Actor *actor)
 {
     Tomba *pl = g_Tomba;
 
@@ -5373,7 +5373,7 @@ typedef struct {
     u8 pad[0xC0];
     u8 *part[8];
 } A4760;
-void func_80114760(A4760 *a)
+void f_UpdateBridgeState1(A4760 *a)
 {
     s16 v[6];
     Tomba *tomba = g_Tomba;
@@ -5425,7 +5425,7 @@ void func_80114760(A4760 *a)
 typedef struct { u16 a, b, c; s16 d; } Ent49F0;
 typedef struct { u8 pad[0xC0]; u8 *parts[16]; } Parts49F0;
 extern Ent49F0 D_8011CC6C[];
-void func_801149F0(Actor *actor) {
+void f_UpdateBridgeActor(Actor *actor) {
     s32 i;
     s32 n;
     u8 *q;
@@ -5461,7 +5461,7 @@ void func_801149F0(Actor *actor) {
         actor->unk60 = -1;
         break;
     case 1:
-        func_80114760(actor);
+        f_UpdateBridgeState1(actor);
         actor->onGround = 0;
         actor->active = 1;
         f_QueueClass4ActorForRender(actor);
@@ -6550,7 +6550,7 @@ void f_PlayAreaStreamedAudioSegment(s16 kind, s16 idx)
 
 extern s16 g_ResidentMusicVabId;
 extern M2C_UNK D_80125160;
-void func_80116FC8(void) {
+void f_LoadAreaAudioResourcesA0D(void) {
     f_OpenSequencedMusicSlot(0xA, &D_80125160, 0x10, g_ResidentMusicVabId);
 }
 
@@ -6558,7 +6558,7 @@ extern u8 D_8012583C[];
 extern u16 g_GroundFlags;
 /* Updates one of the things that fall from above on Tomba: each waits its own time, then drops where he is at
  * that moment. */
-void func_80116FFC(u8 *a)
+void f_UpdateFallingStalactiteActor(u8 *a)
 {
     u8 *p;
     u8 *p2;
@@ -6668,14 +6668,14 @@ void func_80116FFC(u8 *a)
     }
 }
 
-void func_80116FFC();
-u8 *func_80117378(s32 a)
+void f_UpdateFallingStalactiteActor();
+u8 *f_SpawnFallingStalactiteActor(s32 a)
 {
     u8 *p = f_AllocateActorRecordByType(1, 2, 0);
     if (p == 0) {
         return 0;
     }
-    *(void **)(p + 0x1C) = func_80116FFC;
+    *(void **)(p + 0x1C) = f_UpdateFallingStalactiteActor;
     p[2] = 0x51;
     p[3] = a;
     return p;
@@ -6683,7 +6683,7 @@ u8 *func_80117378(s32 a)
 
 typedef struct { u16 a, b, c, d; } Box4;
 extern Box4 D_80125840[];
-void func_801173CC(Actor *actor)
+void f_UpdateLedgeActor(Actor *actor)
 {
     switch (actor->state) {
     case 0:

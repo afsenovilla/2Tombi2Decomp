@@ -29,3 +29,6 @@ f_DrawModelPrimitives = 0x8010BA40; // type:func
 f_ResolveActiveActorListBContacts = 0x801092E8; // type:func
 f_FindTombaSupportActor = 0x80109F44; // type:func
 f_InitializeMeshCellGrid = 0x8010C980; // type:func
+f_HandleTombaPushableContact = 0x801090F0; // type:func
+f_DrawOverlayGt3Batch = 0x8010B3DC; // type:func
+f_DrawOverlayGt4Batch = 0x8010B6C4; // type:func

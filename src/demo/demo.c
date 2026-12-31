@@ -18,7 +18,7 @@ extern u8 g_StartMenuTransitionState;
 extern u8 g_RestoreSavedPositionOnAreaEntry;
 extern u8 g_SceneState[];
 extern u16 D_1F800198;
-void func_80106690(void);
+void f_DrawTitleBackground(void);
 
 /* The title program. a48 is the step: movie, menus, options, attract demos. b68 is the lit line: 0 New Game, 1
  * Load Game, 2 Start, 3 Options. */
@@ -59,7 +59,7 @@ void f_RunTitleScreen(void)
             f_ResetAudioMixerState();
             f_SetCdAudioMixEnabled(1);
         case 1: /* opening movie; any button skips it */
-            if (func_80106F80(0) != 0) {
+            if (f_PlayTitleMovie(0) != 0) {
                 DSt *pa = g_CurrentCooperativeWorker_DStPtr;
                 pa->a4A = 0;
                 pa->a48++;
@@ -157,8 +157,8 @@ void f_RunTitleScreen(void)
             DSt *p6;
             f_UpdateOptionsMenu();
             if (g_CurrentCooperativeWorker_DStPtr->a50 == 3) {
-                func_80106824(1, 1);
-                ((void (*)())func_80106690)(1);
+                f_DrawTitleChoice(1, 1);
+                ((void (*)())f_DrawTitleBackground)(1);
             }
             p6 = g_CurrentCooperativeWorker_DStPtr;
             if (p6->b6B == 1) {
@@ -185,7 +185,7 @@ void f_RunTitleScreen(void)
 typedef struct { u32 tag; u8 r, g, b, code; s16 x, y; u8 u, v; u16 clut; s16 w, h; } DSprt;
 extern u8 *g_UiPrimitiveCursor;
 extern u32 *g_RenderOrderingTables;
-void func_80106690(void)
+void f_DrawTitleBackground(void)
 {
     DSprt *s;
     u32 *m;
@@ -241,7 +241,7 @@ typedef struct { s16 x; s16 y; s16 z; s16 w; } DPos;
 extern s16 D_80107704[][2];
 extern void *D_80017334[];
 extern void *g_FileTable;
-void func_80106824(s32 a, s32 b)
+void f_DrawTitleChoice(s32 a, s32 b)
 {
     DAttr q;
     DPos pos;
@@ -303,11 +303,11 @@ s32 f_UpdateTitleMainMenu(void)
         return 0;
     }
     {
-        ((void (*)())func_80106690)(0);
+        ((void (*)())f_DrawTitleBackground)(0);
         if (g_CurrentCooperativeWorker_s8Array[0x68] == 0) {
-            func_80106824(0, 0);
+            f_DrawTitleChoice(0, 0);
         } else {
-            func_80106824(0, 1);
+            f_DrawTitleChoice(0, 1);
         }
         p = g_CurrentCooperativeWorker_s8Array;
         if (--*(s16 *)(p + 0x5A) == 0) {
@@ -337,7 +337,7 @@ s32 f_UpdateTitleMainMenu(void)
     }
 }
 
-void func_80106690();
+void f_DrawTitleBackground();
 /* Start / Options. Returns as f_UpdateTitleMainMenu, and 3 to go back. */
 s32 f_UpdateTitleNewGameMenu(void)
 {
@@ -359,11 +359,11 @@ s32 f_UpdateTitleNewGameMenu(void)
         return 0;
     }
     {
-        ((void (*)())func_80106690)(0);
+        ((void (*)())f_DrawTitleBackground)(0);
         if (g_CurrentCooperativeWorker_s8Array[0x68] == 2) {
-            func_80106824(1, 0);
+            f_DrawTitleChoice(1, 0);
         } else {
-            func_80106824(1, 1);
+            f_DrawTitleChoice(1, 1);
         }
         p = g_CurrentCooperativeWorker_s8Array;
         if (--*(s16 *)(p + 0x5A) == 0) {
@@ -416,7 +416,7 @@ void f_UpdateAttractDemo(void)
     case 0: /* load its area and start the recorded buttons */
         *(u16 *)(p + 0x4A) = one;
         *(u16 *)(p + 0x5A) = 0x384;
-        func_8007A8E0();
+        f_StartNewGameValues();
         G[0] = D_8010770C[g_CurrentCooperativeWorker_s8Array[0x6E] << 2];
         G[0x2C] = 4;
         f_StartCooperativeWorker(D_800452C0, G[0], 1, 2);
@@ -438,9 +438,9 @@ void f_UpdateAttractDemo(void)
             f_DrawTallMenuText(0x100, 0x20, 0, D_8010624C, 0);
         }
         if (G[0] == 3) {
-            func_80106EE4();
+            f_UpdateRecordedTrolleyDemoFrame();
         } else {
-            func_80106E28();
+            f_UpdateRecordedDemoFrame();
         }
         if (--*(s16 *)(g_CurrentCooperativeWorker_s8Array + 0x5A) == 0 || (s16)f_ReadControllerButtons(0) != 0) {
             U16_AT(g_CurrentCooperativeWorker_s8Array, 0x4A)++;
@@ -455,7 +455,7 @@ void f_UpdateAttractDemo(void)
 }
 
 extern u8 D_1F800136;
-void func_80106E28(void)
+void f_UpdateRecordedDemoFrame(void)
 {
     g_FrameCounter++;
     if (D_1F800136 == 0) {
@@ -472,13 +472,13 @@ void func_80106E28(void)
         f_UpdateCurrentAreaTilemapLayer();
     }
     if (D_1F800136 < 2) {
-        func_8003F9A8();
+        f_DrawGameplayFrame();
     }
     f_UpdateDelayedSceneSound();
     f_UpdateAudioSystem();
 }
 
-void func_80106EE4(void)
+void f_UpdateRecordedTrolleyDemoFrame(void)
 {
     g_FrameCounter++;
     if (D_1F800136 == 0) {
@@ -527,7 +527,7 @@ extern char D_8010627C[];
 extern char D_801062A8[];
 void f_UploadStrFrameSlice(void);
 /* Plays movie `idx`, one step per call. Returns 1 when it has ended or was skipped (D_1F80019D). */
-s32 func_80106F80(s32 idx)
+s32 f_PlayTitleMovie(s32 idx)
 {
     u8 buf[0x18];
     u8 c;
@@ -562,7 +562,7 @@ s32 func_80106F80(s32 idx)
         f_ApplyFullExternalAudioVolume();
         break;
     case 5: /* start the stream and decode the first frame */
-        func_80107400(&g_ScratchMatrix0, 0, 0, 0, 0x100);
+        f_InitializeTitleMovieDecoder(&g_ScratchMatrix0, 0, 0, 0, 0x100);
         f_StartStrRingStream((s32)buf, (s32)f_UploadStrFrameSlice);
         if (f_DecodeNextStrFrame(&g_ScratchMatrix0, (s16)D_80107718[idx].unk8) == -1) {
             printf(D_80106264);
@@ -635,7 +635,7 @@ void f_UploadStrFrameSlice(void)
     LoadImage(&r, g_ScratchMatrix0.imgbuf[id]);
 }
 
-void func_80107400(DecEnv *d, s16 x0, s16 y0, s16 x1, s16 y1)
+void f_InitializeTitleMovieDecoder(DecEnv *d, s16 x0, s16 y0, s16 x1, s16 y1)
 {
     u8 *b;
     s32 i;
@@ -679,7 +679,7 @@ s32 f_DecodeNextStrFrame(VlcEnv *dec, s32 b)
     s32 cnt = 2000;
     u32 *next;
 
-    while ((next = (u32 *)func_801075F8(dec, b)) == NULL) {
+    while ((next = (u32 *)f_WaitForNextStrFrame(dec, b)) == NULL) {
         if (--cnt == 0) {
             return -1;
         }
@@ -690,7 +690,7 @@ s32 f_DecodeNextStrFrame(VlcEnv *dec, s32 b)
     return 0;
 }
 
-u32 *func_801075F8(DecEnv *dec, u32 limit)
+u32 *f_WaitForNextStrFrame(DecEnv *dec, u32 limit)
 {
     u32 *addr;
     StHeader *sector;
