@@ -1083,6 +1083,8 @@ void func_8010CBFC(Tomba *tomba, Actor *actor) {
     actor->hitAngle = 1;
 }
 
+/* Collision of Tomba with a flat plank that can be tilted along Z (c+0xC = its angle): he stands on it, hits
+ * it from below or is stopped by its ends. */
 void func_8010CDB4(Tomba *tomba, Actor *actor, u8 *c)
 {
     volatile u16 off[2];
@@ -1093,6 +1095,7 @@ void func_8010CDB4(Tomba *tomba, Actor *actor, u8 *c)
     s16 v;
     s32 t, t2, ts, tc, lim, r;
 
+    /* too far in X, Z or Y */
     if ((u16)(AS_U16(tomba->x) - U16_AT(c, 0x2C) + 0x258) > 0x258) {
         return;
     }
@@ -1107,6 +1110,7 @@ void func_8010CDB4(Tomba *tomba, Actor *actor, u8 *c)
     t2 = AS_U16(tomba->y) - U16_AT(c, 0x30);
     ac = r + t2;
     dy = t2;
+    /* (ts, tc) = the end of the plank */
     if ((u16)ac > lim) {
         return;
     }
@@ -1123,6 +1127,7 @@ void func_8010CDB4(Tomba *tomba, Actor *actor, u8 *c)
     if ((s16)tc < 0) {
         ac = -tc;
     }
+    /* mode: 0 rather flat, 1 rather steep, 2 horizontal, 3 vertical */
     if ((s16)as < (s16)ac) {
         mode = 1;
     }
@@ -1131,6 +1136,7 @@ void func_8010CDB4(Tomba *tomba, Actor *actor, u8 *c)
     } else if ((s16)ac == 0) {
         mode = 2;
     }
+    /* the height (or Z) of the plank where Tomba is */
     switch (mode) {
     case 0:
         if ((s16)dx < 0) {
@@ -1165,6 +1171,7 @@ void func_8010CDB4(Tomba *tomba, Actor *actor, u8 *c)
         off[1] = 0;
         break;
     }
+    /* flat: from above */
     if (!(mode & 1)) {
         s32 ay = tomba->y;
         s32 cy = S16_AT(c, 0x30);
@@ -1189,6 +1196,7 @@ void func_8010CDB4(Tomba *tomba, Actor *actor, u8 *c)
             tomba->targetYaw = U16_AT(c, 0xC);
             actor->onGround = 1;
         } else {
+            /* from below */
             s32 k = (s16)off[0] - 0x40;
             u16 ug = AS_U16(tomba->height);
             u16 uh = AS_U16(tomba->heightOffset);
@@ -1204,6 +1212,7 @@ void func_8010CDB4(Tomba *tomba, Actor *actor, u8 *c)
             }
         }
     } else {
+        /* steep: like a wall */
         s32 cx = S16_AT(c, 0x34);
         s32 ax = tomba->z;
         u16 ucx = U16_AT(c, 0x34);
@@ -1412,6 +1421,8 @@ void func_8010D270(Actor *actor, Actor *other, u8 *c)
 }
 
 extern u8 *D_1F800084_u8Ptr;
+/* Can Tomba grab a plank that can be tilted (c+0xC = its angle) by its edge? Only from its end and looking
+ * at it; 1 = yes. */
 s32 func_8010D700(Tomba *tomba, u8 *b, u8 *c)
 {
     volatile u16 w[3];
@@ -1421,6 +1432,7 @@ s32 func_8010D700(Tomba *tomba, u8 *b, u8 *c)
     s16 mode;
     s32 t, t2, ts, tc, lim, r;
 
+    /* too far in X, Z or Y */
     if ((u16)(AS_U16(tomba->supportX) - U16_AT(c, 0x2C) + 0x258) > 0x258) {
         return 0;
     }
@@ -1435,6 +1447,7 @@ s32 func_8010D700(Tomba *tomba, u8 *b, u8 *c)
     t2 = AS_U16(tomba->supportY) - U16_AT(c, 0x30);
     ac = ac + t2;
     dy = t2;
+    /* (ts, tc) = the end of the plank */
     if ((u16)ac > lim) {
         return 0;
     }
@@ -1451,6 +1464,7 @@ s32 func_8010D700(Tomba *tomba, u8 *b, u8 *c)
     if ((s16)tc < 0) {
         ac = -tc;
     }
+    /* mode: 0 rather flat, 1 rather steep, 2 horizontal, 3 vertical */
     if ((s16)as < (s16)ac) {
         mode = 1;
     }
@@ -1507,6 +1521,7 @@ s32 func_8010D700(Tomba *tomba, u8 *b, u8 *c)
         w[1] = 0;
         break;
     }
+    /* only the flat ones, by their height at his hands */
     if (mode & 1) {
         return 0;
     }
@@ -1515,14 +1530,17 @@ s32 func_8010D700(Tomba *tomba, u8 *b, u8 *c)
         return 0;
     }
     w[0] = as - w[0];
+    /* near its end */
     if (w[0] >= 0x55) {
         goto ret0;
     }
+    /* looking at it */
     if ((s16)dx < 0) {
         if (tomba->facing & 1) {
             return 0;
         }
     } else {
+        /* He holds on to it. */
         if (!(tomba->facing & 1)) {
             return 0;
         }
@@ -1930,6 +1948,7 @@ void f_PushActorToContactSide(Actor *actor, Actor *other)
 extern u8 **g_ActorListB;
 extern s16 g_ActorListBCount_s16;
 extern s32 D_1F80008C_s32;
+/* Contact between the actors of list A (the ones that move) and those of list B (the scenery). */
 void func_8010E9AC(void)
 {
     u8 **l = g_ActorListA;
@@ -1946,6 +1965,7 @@ void func_8010E9AC(void)
         a = *l;
         g_ActorLoopCount2--;
         l++;
+        /* These do not touch the scenery. */
         if (a->variant == 0x34) {
             continue;
         }
@@ -1964,6 +1984,7 @@ void func_8010E9AC(void)
             if (!(b->flags & 1)) {
                 continue;
             }
+            /* the balls */
             if (a->variant == 0x1B) {
                 switch (b->variant) {
                 case 1:
@@ -1982,7 +2003,7 @@ void func_8010E9AC(void)
                         a->contactSide = f_TestWrappedAngleSide((s16)g_ContactAngle_s32, a->unk60, 1) + 2;
                     }
                     break;
-                case 49:
+                case 49: /* against a wall: r = 2 is on top of it */
                     r = f_ResolveActorPairCylinderContactClass(a, b, 4);
                     if (r < 0) {
                         break;
@@ -2003,6 +2024,7 @@ void func_8010E9AC(void)
                     a->contactSide = a->mirrored + 2;
                     break;
                 case 68:
+                    /* This one makes them disappear, unless Tomba is holding them. */
                     if (f_TestActorPairCylinderOverlap(a, b) != 0) {
                         if (g_Tomba[0x78] != 0 && a == *(u8 **)(g_Tomba + 0x10)) {
                             break;
@@ -2015,6 +2037,7 @@ void func_8010E9AC(void)
                     break;
                 }
             } else if (a->variant == 0x33) {
+                /* a missile and what it breaks */
                 if (b->variant == 0x45) {
                     if (f_TestActorPairCylinderOverlap(a, b) != 0) {
                         a->flags = 2;
@@ -2027,6 +2050,7 @@ void func_8010E9AC(void)
                     }
                 }
             } else {
+                /* the rest */
                 switch (b->variant) {
                 case 12:
                     if (a->variant == 0x27) {
@@ -2087,6 +2111,7 @@ static inline s32 hit3(Actor *actor, Actor *other, s32 n) {
     HIT((u8 *)actor);
     return 1;
 }
+/* Contact between the actors of list A, each pair once, by kind. */
 void func_8010EDB0(void) {
     u8 **l;
     u8 **m;
@@ -2099,8 +2124,10 @@ void func_8010EDB0(void) {
     if (n >= 2) {
         l = g_ActorListA;
         g_ActorLoopCount2 = n - 1;
+        /* a and each of the ones after it */
         while (g_ActorLoopCount2 != 0) {
             a = *l++;
+            /* 2 and 7 = cannot be touched */
             if (a->flags != 2 && a->flags != 7) {
                 g_ActorLoopCount = g_ActorLoopCount2;
                 m = l;
@@ -2120,7 +2147,7 @@ void func_8010EDB0(void) {
                                 func_8010E554(b, a);
                             }
                             break;
-                        case 0x1C:
+                        case 0x1C: /* hit by it, or on top of it */
                             if (b->variant == 0x2A) {
                                 r = f_ResolveActorPairCylinderContactClass(a, b, 1);
                                 if (r >= 0) {
@@ -2144,7 +2171,7 @@ void func_8010EDB0(void) {
                                 }
                             }
                             break;
-                        case 0x1B:
+                        case 0x1B: /* The balls stop against all of these. */
                             if (b->variant == 0x29) {
                                 hit3(a, b, 3);
                             } else if (b->variant == 0x1B) {
@@ -2166,7 +2193,7 @@ void func_8010EDB0(void) {
                                 }
                             }
                             break;
-                        case 0x29:
+                        case 0x29: /* it carries what is on it */
                             switch (b->variant) {
                             case 0x1B:
                                 hit3(b, a, 3);
@@ -2221,6 +2248,7 @@ static inline u8 *GS04(void)
 {
     return (u8 *)&g_GameState;
 }
+/* Contact of Tomba with the actors of list A (the ones that move), by kind (variant). */
 void func_8010F1CC(Tomba *tomba) {
     u8 **l = g_ActorListA;
     Actor *b;
@@ -2232,6 +2260,7 @@ void func_8010F1CC(Tomba *tomba) {
         b = *l;
         g_ActorLoopCount--;
         l++;
+        /* cannot be touched */
         if (!(b->flags & 1)) {
             continue;
         }
@@ -2251,7 +2280,7 @@ void func_8010F1CC(Tomba *tomba) {
         case 0x11:
             func_8010C320(tomba, b);
             break;
-        case 0x1C:
+        case 0x1C: /* A pig: he can jump on it (r = 3) and grab it. */
             r = f_ClassifyTombaActorCylinderContact(tomba, b, 1);
             if (r < 0) {
                 break;
@@ -2299,7 +2328,7 @@ void func_8010F1CC(Tomba *tomba) {
                 }
             }
             break;
-        case 0x29:
+        case 0x29: /* only marks that it is touched */
             if (func_80023548(tomba, b) != 0) {
                 b->behaviour = 1;
             }
@@ -2311,6 +2340,7 @@ void func_8010F1CC(Tomba *tomba) {
             if (tomba->appearanceFlags & 0x200) {
                 break;
             }
+            /* behaviour != 0: it pushes him away instead */
             if (b->behaviour != 0) {
                 if (f_TestActorCylinderOverlap(tomba, b) != 0 && tomba->state == 1 && tomba->subState != 0x13) {
                     s32 t = g_ContactAngle_s32;
@@ -2323,7 +2353,7 @@ void func_8010F1CC(Tomba *tomba) {
                 f_ResolveTombaConfiguredActorContact(tomba, b, 2);
             }
             break;
-        case 0x31:
+        case 0x31: /* These hurt. */
             if (tomba->appearanceFlags & 0x200) {
                 break;
             }
@@ -2339,6 +2369,7 @@ void func_8010F1CC(Tomba *tomba) {
             }
             if (f_TestActorCylinderOverlap(tomba, b) != 0) {
                 tomba->hitAngle = g_ContactAngle_s32 >> 4;
+                /* The one with flags & 8 does not disappear when it hits him. */
                 if (b->flags & 8) {
                     if (GS04()[0x265] == 0) {
                         f_TryApplyTombaActorDamage(tomba, b, 1, 1);
@@ -2354,7 +2385,7 @@ void func_8010F1CC(Tomba *tomba) {
                 }
             }
             break;
-        case 0x34:
+        case 0x34: /* it tilts the ground under his feet */
             r2 = func_8010C8B4(tomba, b);
             if (r2 >= 0 && (GS04()[0x19A] & 0xF) >= 2) {
                 if (r2 == 1) {
@@ -2437,6 +2468,7 @@ static inline void Grab(Tomba *tomba, Actor *actor)
         }
     }
 }
+/* Contact of Tomba with the actors of list B (the scenery), by kind (variant). */
 void func_8010F75C(Tomba *tomba)
 {
     Actor *b;
@@ -2448,6 +2480,7 @@ void func_8010F75C(Tomba *tomba)
         b = *p;
         g_ActorLoopCount--;
         p++;
+        /* cannot be touched */
         if (!(b->flags & 1)) continue;
         switch (b->variant) {
         case 3:
@@ -2456,7 +2489,7 @@ void func_8010F75C(Tomba *tomba)
         case 1:
             Grab(tomba, b);
             break;
-        case 14:
+        case 14: /* things he can use */
         case 15:
         case 57:
             f_ArmTombaFacingInteraction44(tomba, b);
@@ -2470,7 +2503,7 @@ void func_8010F75C(Tomba *tomba)
         case 12:
             f_ResolveTombaPlaneTransitionActorContact(tomba, b);
             break;
-        case 68:
+        case 68: /* inside a building it keeps him above it */
             if (b->flags & 2) break;
             if (f_TestActorCylinderOverlap(tomba, b) == 0) break;
             if (g_SceneState_u8Array[0xE] == 0 || tomba->supportKind == 4) {
@@ -2484,14 +2517,14 @@ void func_8010F75C(Tomba *tomba)
         case 24:
             f_TestAndMarkTombaActorCylinderOverlap(tomba, b);
             break;
-        case 45:
+        case 45: /* Things that can be pushed: only facing them and pushing. */
             if (func_8001EC3C(tomba, b) != 1) break;
             if ((tomba->contactSide & 1) != tomba->facing) break;
             if (tomba->animation != 0xC6) break;
             b->contactSide = tomba->contactSide;
             tomba->contactSide |= 8;
             break;
-        case 43:
+        case 43: /* It tilts the ground under his feet: he slides to one side. */
             r = func_8010C8B4(tomba, b);
             if (r < 0) break;
             if (r == 1) {
@@ -2569,6 +2602,7 @@ static inline void inl_80110BD0(Tomba *tomba, Actor *actor)
         }
     }
 }
+/* Contact of the weapons and thrown things with the actors of list A, by kind (variant). */
 void func_8010FBEC(void)
 {
     Tomba *tomba;
@@ -2579,6 +2613,7 @@ void func_8010FBEC(void)
         return;
     }
     for (tomba = g_ActiveWorldActors; tomba != NULL; tomba = tomba->next) {
+        /* only the ones that have not hit anything yet */
         if ((tomba->flags & 1) && tomba->hitAngle == 0) {
             p = g_ActorListA;
             g_ActorLoopCount = *(u8 *)&g_ActorListACount_s16;
@@ -2603,7 +2638,7 @@ void func_8010FBEC(void)
                     case 13:
                         f_ResolveActiveColliderStaticActorContact(tomba, b, 0);
                         break;
-                    case 27:
+                    case 27: /* a rolling ball: some weapons bounce off it, the others hit it */
                         if (f_TestActorCylinderOverlap(tomba, b) != 0) {
                             switch (tomba->variant) {
                             case 0:
@@ -2637,7 +2672,7 @@ void func_8010FBEC(void)
                             }
                         }
                         break;
-                    case 40:
+                    case 40: /* The answer depends on what it is doing. */
                         if (f_TestActorCylinderOverlap(tomba, b) != 0) {
                             if (b->behaviour != 0) {
                                 f_ApplyActiveColliderImpactResponse(tomba, b, 0, 0);
@@ -3828,12 +3863,15 @@ void f_UpdateAreaCamera(u8 *a)
     Pos2068 pos;
     u8 *b = g_Tomba_u8Array_4;
 
+    /* a[0x72] = which way the camera cannot go; c[] = its limits */
     if (b[0x61] != 0) {
         a[0x72] = 0x40;
     } else {
         a[0x72] = 0;
     }
     a[0x64] &= 0x7F;
+    /* a[3]: 0 / 1 the normal rules, 2 the entrance road, 20 to 22 special moves of Tomba that change the
+     * camera */
     switch (a[3]) {
     case 0:
         a[3]++;
@@ -3858,6 +3896,7 @@ void f_UpdateAreaCamera(u8 *a)
             }
             c[0xF] = -0x6D6;
         }
+        /* by plane */
         switch (b[0x2A]) {
         case 5:
         case 6:
@@ -3869,6 +3908,7 @@ void f_UpdateAreaCamera(u8 *a)
             break;
         case 9:
         case 10:
+            /* a fixed place at the end of the path */
             if (S16_AT(b, 0x36) >= 0x251C) {
                 COPY2068();
                 pos.x = 0x1900;
@@ -3918,7 +3958,7 @@ void f_UpdateAreaCamera(u8 *a)
         case 21:
             a[0x72] |= 6;
             break;
-        case 23:
+        case 23: /* inside this building it looks from a fixed place */
             {
                 u8 *g = g_SceneState_u8Array_10;
 
@@ -3953,7 +3993,7 @@ void f_UpdateAreaCamera(u8 *a)
                 f_ApproachFixedPosition3D(c, &pos, 0xE0);
             }
             break;
-        case 25:
+        case 25: /* the building has two limits, the way to it none */
             if (g_InsideWeaponlessInterior_u8_3 != 0) {
                 s16 *c = g_Camera_s16Array_2;
 
@@ -3994,7 +4034,7 @@ void f_UpdateAreaCamera(u8 *a)
             break;
         }
         break;
-    case 2:
+    case 2: /* the entrance: it goes round him */
         a[0x72] = 0;
         a[0x64] |= 0x80;
         if (b[0x2A] == 1) {
@@ -4007,7 +4047,7 @@ void f_UpdateAreaCamera(u8 *a)
         func_80111EC8(a);
         f_StepCameraTowardOrbitPosition(a);
         break;
-    case 20:
+    case 20: /* while he is in state 8, from below */
         if (b[0] != 8) {
             a[3] = 0;
             break;
@@ -4018,7 +4058,7 @@ void f_UpdateAreaCamera(u8 *a)
             g_CameraDistance_s16_4 = -0x6D6;
         }
         break;
-    case 21:
+    case 21: /* the same, at a fixed height that it reaches 0x20 a frame */
         {
             s16 *c = g_Camera_s16Array_2;
 
@@ -4044,7 +4084,7 @@ void f_UpdateAreaCamera(u8 *a)
             }
         }
         break;
-    case 22:
+    case 22: /* further away while he slides down the big slope */
         a[0x74] = 0;
         S16_AT(a, 0x56) = 0x100;
         if (b[0x16A] == 6) {
@@ -4075,6 +4115,7 @@ void f_UpdateAreaCamera(u8 *a)
     {
         s16 *c = g_Camera_s16Array_2;
 
+        /* never below this */
         if (c[3] >= -0x1A90) {
             a[0x74] = 2;
             c[3] = -0x1A90;
@@ -4238,6 +4279,8 @@ static inline void T2bTail(Tomba *tomba)
         D_800BF81E = 1;
     }
 }
+/* Tomba standing still where it is cold: after a while he shivers, after longer he freezes (step 3) and the
+ * player has to press buttons fast to get free. timer2 counts the frames. */
 void func_80112B50(Tomba *tomba)
 {
     s32 r = 0;
@@ -4255,7 +4298,7 @@ void func_80112B50(Tomba *tomba)
         tomba->subStep = 0;
         tomba->timer2 = 0;
         tomba->step++;
-    case 1:
+    case 1: /* standing */
         if (g_ScriptedInteractionMode_u8 != 0 || (tomba->flags & 2)) {
             tomba->timer2 = 0;
         } else {
@@ -4272,6 +4315,7 @@ void func_80112B50(Tomba *tomba)
                 m = f_AdvanceActorSkeletalAnimation(tomba);
                 if (g_ScriptedInteractionMode_u8 == 0) {
                     func_801129C0(tomba, m);
+                    /* 90 frames: he shivers */
                     if (tomba->timer2 > 0x5A) {
                         tomba->step = 2;
                         T2bSpawn();
@@ -4289,7 +4333,7 @@ void func_80112B50(Tomba *tomba)
         f_UpdateTombaLostGroundSupportMotion(tomba, 0);
         T2bTail(tomba);
         break;
-    case 2:
+    case 2: /* shivering */
         if (g_ScriptedInteractionMode_u8 != 0 || (tomba->flags & 2)) {
             tomba->timer2 = 0;
             tomba->step = 1;
@@ -4306,6 +4350,7 @@ void func_80112B50(Tomba *tomba)
         if ((r = f_ProcessTombaActionAndJumpInput(tomba)) == 0 && f_TryStartTombaDirectionalPlaneAction(tomba) == 0) {
             if (tomba->directionInput & 2) {
                 f_AdvanceActorSkeletalAnimation(tomba);
+                /* 110 frames: frozen, and it hurts */
                 if (tomba->timer2 > 0x6E) {
                     tomba->step = 3;
                     S16_AT(tomba, 0x40) = 0;
@@ -4330,7 +4375,7 @@ void func_80112B50(Tomba *tomba)
         }
         T2bTail(tomba);
         break;
-    case 3:
+    case 3: /* frozen: the low byte counts frames since the last press, the high byte the presses */
         t = U16_AT(tomba, 0x40) + 1;
         S16_AT(tomba, 0x40) = t;
         tomba->unk177 |= 2;
@@ -4343,6 +4388,7 @@ void func_80112B50(Tomba *tomba)
         S16_AT(tomba, 0x40) = (t & -0x100) | k;
         lo = 0;
         ((T2bAct *)tomba)->f42++;
+        /* five presses, no more than 10 frames apart */
         if (g_ButtonsPressedThisFrame & ((g_DashButton | 0xF0) | g_JumpButton | g_AttackButton)) {
             tomba->rotZ = U16_AT(tomba, 0x7E) + (((rand() & 0x1F) - 0x10) << 2);
             t = U16_AT(tomba, 0x40);
@@ -4365,7 +4411,7 @@ void func_80112B50(Tomba *tomba)
         f_UpdateTombaLostGroundSupportMotion(tomba, 1);
         T2bTail(tomba);
         break;
-    case 4:
+    case 4: /* something hits him while he is frozen */
         tomba->unk177 |= 2;
         tomba->timer2 = 0x5B;
         T2bSpawn();
@@ -4376,12 +4422,12 @@ void func_80112B50(Tomba *tomba)
         tomba->supportState = 0;
         f_BeginTombaDamageKnockback(tomba, 0);
         break;
-    case 5:
+    case 5: /* thrown by it */
         tomba->unk177 |= 2;
         AS_U16(tomba->timer2)++;
         f_UpdateTombaDamageKnockbackAscent(tomba);
         break;
-    case 6:
+    case 6: /* He lands, still frozen. */
         tomba->unk177 |= 2;
         AS_U16(tomba->timer2)++;
         f_UpdateTombaDamageKnockbackDescent(tomba);
@@ -4478,6 +4524,8 @@ static inline s32 ClingTurn(Tomba *tomba)
     }
     return 0;
 }
+/* Tomba holding on to a pole (f = which kind of hold, g = a scene): a[7] = the step. On the poles of this
+ * area before purification he slides down; on the others he climbs as usual. */
 void func_801133CC(u8 *a, u8 *b, s32 f, s32 g)
 {
     u8 *p;
@@ -4485,7 +4533,9 @@ void func_801133CC(u8 *a, u8 *b, s32 f, s32 g)
 
     a[0x160] = 0;
     if (f == 0) {
+        /* the frozen poles: he slides */
         if (g == 0 && !(g_PurifiedAreas & 0x10) && !(*(u16 *)(a + 0x17E) & 0x40)) {
+            /* turning round it */
             switch (a[7]) {
             case 0:
                 f_AccelerateTombaClingTurn(a);
@@ -4500,7 +4550,7 @@ void func_801133CC(u8 *a, u8 *b, s32 f, s32 g)
                     f_UpdateTombaClingVerticalMotion(a, b, 0x45);
                 }
                 break;
-            case 2:
+            case 2: /* let go of the buttons */
                 a[7] = 0;
                 S16_AT(a, 0x154) = 0;
                 a[0x5E] = 0;
@@ -4514,6 +4564,7 @@ void func_801133CC(u8 *a, u8 *b, s32 f, s32 g)
                 break;
             }
         } else {
+            /* the others */
             switch (a[7]) {
             case 0:
                 f_AccelerateTombaClingTurn(a);
@@ -4529,7 +4580,7 @@ void func_801133CC(u8 *a, u8 *b, s32 f, s32 g)
                 f_SetTombaAnimationIfChanged(a, 0x29, 4);
                 S16_AT(a, 0x40) = 0x5A;
                 a[7]++;
-            case 3:
+            case 3: /* still: after a while he looks round */
                 if (--S16_AT(a, 0x40) == 0) {
                     S16_AT(a, 0x40) = 0x5A;
                     a[7]++;
@@ -4554,7 +4605,7 @@ void func_801133CC(u8 *a, u8 *b, s32 f, s32 g)
                 f_UpdateTombaClingOrientation0Input(a, b);
                 f_AdvanceActorSkeletalAnimation(a);
                 break;
-            case 5:
+            case 5: /* climbing up or down */
                 f_AdvanceActorSkeletalAnimation(a);
                 if (g_ButtonsHeld & PAD_UP) {
                     if (!(g_FrameCounter_u16 & 3)) {
@@ -4575,7 +4626,7 @@ void func_801133CC(u8 *a, u8 *b, s32 f, s32 g)
                     S16_AT(a, 0x40) = 0x5A;
                 }
                 break;
-            case 6:
+            case 6: /* the next thing by the pad: turn round it, up, down, stop */
                 if (g_ButtonsHeld & PAD_DIRECTIONS) {
                     if ((g_ButtonsHeld & g_ForwardButton) && a[0x147] == 0) {
                         a[7] = 0;
@@ -4611,6 +4662,7 @@ void func_801133CC(u8 *a, u8 *b, s32 f, s32 g)
         }
     }
     p = *(u8 **)(a + 0x10);
+    /* He keeps his place next to it. */
     if (*(s32 *)(a + 0x158) != 0) {
         ang = S16_AT(a, 0x56) + 0x800;
         S16_AT(a, 0x2E) = S16_AT(p, 0x2C) + ((rcos(ang) * S16_AT(a, 0x152)) >> 12);
@@ -4620,6 +4672,8 @@ void func_801133CC(u8 *a, u8 *b, s32 f, s32 g)
 }
 
 extern u8 D_800E800B;
+/* Tomba during scenes of the area: the steps are set from outside. 0-1, 4-5, 10-11 stand still with one
+ * animation; 2 / 3 let go of what he holds; 6 to 9 thrown up into the air; 12 onwards carried by something. */
 void func_801139F4(Tomba *tomba) {
     u8 *t;
     s16 ang;
@@ -4634,7 +4688,7 @@ void func_801139F4(Tomba *tomba) {
         tomba->step++;
         f_SetTombaAnimationIfChanged(tomba, 0x71, 4);
         break;
-    case 2:
+    case 2: /* let go, hurt */
         f_ApplyTombaEnvironmentalDamage(tomba, 1);
         tomba->recoveryTimer = 0;
         tomba->flags |= 8;
@@ -4652,7 +4706,7 @@ void func_801139F4(Tomba *tomba) {
         tomba->step++;
         f_SetTombaAnimationIfChanged(tomba, 0x12, 4);
         break;
-    case 6:
+    case 6: /* thrown into the air, spinning */
         S16_AT(tomba, 0x50) = -0x4000;
         if (!(g_PurifiedAreas & 0x10)) {
             func_8011B4F0(tomba);
@@ -4664,7 +4718,7 @@ void func_801139F4(Tomba *tomba) {
         tomba->airState = 1;
         tomba->step++;
         break;
-    case 7:
+    case 7: /* up */
         f_ResolveTombaOverheadTerrainContact(tomba, 1);
         f_AdvanceTombaAlongMovementVector(tomba, 1);
         f_UpdateTombaForwardTerrainContact(tomba, 0);
@@ -4679,7 +4733,7 @@ void func_801139F4(Tomba *tomba) {
         }
         POS_Y(tomba) += S16_AT(tomba, 0x50) << 8;
         break;
-    case 8:
+    case 8: /* down, onto the ground */
         f_ResolveTombaOverheadTerrainContact(tomba, 1);
         f_AdvanceTombaAlongMovementVector(tomba, 1);
         f_UpdateTombaForwardTerrainContact(tomba, 0);
@@ -4696,6 +4750,7 @@ void func_801139F4(Tomba *tomba) {
 
             tomba->flags = 3;
             g = (u8 *)&g_GameState;
+            /* hurt unless he is protected */
             if (g[0x5E5] == 0 && g[0x265] == 0) {
                 tomba->hitAngle = AS_U16(tomba->planeYaw) >> 4;
                 f_ApplyTombaEnvironmentalDamage(tomba, 1);
@@ -4717,12 +4772,13 @@ void func_801139F4(Tomba *tomba) {
     case 11:
         f_AdvanceActorSkeletalAnimation(tomba);
         break;
-    case 12:
+    case 12: /* carried */
         tomba->supportState = 0;
         f_SetTombaAnimationIfChanged(tomba, 0x29, 4);
         tomba->subStep = 0;
         tomba->step++;
     case 13:
+        /* He follows the actor that carries him. */
         switch (tomba->subStep) {
         case 0:
             f_AdvanceActorSkeletalAnimation(tomba);
@@ -4737,7 +4793,7 @@ void func_801139F4(Tomba *tomba) {
                 tomba->y = -0x2D6A;
             }
             break;
-        case 2:
+        case 2: /* put down at the other end */
             tomba->x = 0x10FE;
             tomba->y = -0x2D6A;
             tomba->active = 1;
@@ -4851,10 +4907,12 @@ void func_80113FA4(Tomba *tomba, s32 arg1) {
     f_AdvanceActorSkeletalAnimation(tomba, var_a1);
 }
 
+/* Tomba slides down the big slope of the hidden Kujara: no controls; faster and faster, the flat part, a
+ * jump at the end. */
 void func_8011411C(Tomba *tomba) {
     tomba->contactAction = 6;
     switch (tomba->step) {
-    case 0:
+    case 0: /* the camera of the slope (22) */
         g_CameraState_u8Array[3] = 0x16;
         *(s16 *)(g_CameraState_u8Array + 0x26) = 0;
         *(s16 *)(g_CameraState_u8Array + 0x8C) = 0;
@@ -4873,7 +4931,7 @@ void func_8011411C(Tomba *tomba) {
         }
         tomba->timer = 0;
         tomba->step++;
-    case 1:
+    case 1: /* down */
         if (tomba->timer++ >= 0xC) {
             f_PlaySoundEffect(0x83, 0, 0);
             tomba->timer = 0;
@@ -4891,7 +4949,7 @@ void func_8011411C(Tomba *tomba) {
             tomba->step++;
         }
         break;
-    case 2:
+    case 2: /* the flat part: slower */
         if (tomba->timer++ >= 0xC) {
             f_PlaySoundEffect(0x83, 0, 0);
             tomba->timer = 0;
@@ -4905,6 +4963,7 @@ void func_8011411C(Tomba *tomba) {
             tomba->speed = -0x1800;
         }
         f_UpdateTombaLostGroundSupportMotion(tomba, 1);
+        /* The end goes up: he is thrown into the air. */
         if (tomba->onGround != 0 && tomba->targetYaw > 0x280) {
             tomba->flags = 3;
             tomba->recoveryTimer = 0x3C;
@@ -4915,7 +4974,7 @@ void func_8011411C(Tomba *tomba) {
             tomba->speed = -0x2600;
         }
         break;
-    case 3:
+    case 3: /* in the air */
         if ((s16)(tomba->speed += 0x80) >= 0) {
             tomba->speed = 0;
         }
@@ -4943,7 +5002,7 @@ void func_8011411C(Tomba *tomba) {
             }
         }
         break;
-    case 4:
+    case 4: /* get up */
         if (f_AdvanceActorSkeletalAnimation(tomba) != 2) {
             tomba->contactAction = 0;
             tomba->subState = 0;
@@ -4955,6 +5014,7 @@ void func_8011411C(Tomba *tomba) {
     f_UpdateTombaModelOrientationFromFacing(tomba);
 }
 
+/* Tomba slides standing up on a gentler slope: starts, goes faster, and at its end jumps off by himself. */
 void func_801144FC(Tomba *tomba) {
     s16 v;
     s16 t;
@@ -4972,6 +5032,7 @@ void func_801144FC(Tomba *tomba) {
         tomba->y += 8;
         f_ResolveTombaGroundTerrainContact(tomba);
         tomba->onGround = 0;
+        /* which way */
         if (tomba->targetYaw == 0) {
             if (tomba->speed == 0) {
                 if (tomba->facing != 0) {
@@ -4997,7 +5058,7 @@ void func_801144FC(Tomba *tomba) {
         tomba->timer = 0;
         tomba->moveSide = tomba->directionInput = tomba->facing + 2;
         tomba->step++;
-    case 1:
+    case 1: /* on the slope */
         if (tomba->timer++ >= 0xC) {
             f_PlaySoundEffect(0x83, 0, 0);
             tomba->timer = 0;
@@ -5016,6 +5077,7 @@ void func_801144FC(Tomba *tomba) {
             POS_Y(tomba) += tomba->velY * tomba->speed;
             f_UpdateTombaLostGroundSupportMotion(tomba, 1);
         }
+        /* faster and faster, up to 0x2400 */
         if (tomba->targetYaw == 0) {
             if (tomba->speed == 0) {
                 if (tomba->facing != 0) {
@@ -5039,12 +5101,14 @@ void func_801144FC(Tomba *tomba) {
         if (tomba->unk148 != 0) {
             tomba->contactAction = 0;
         } else if (tomba->onGround != 0) {
+            /* He can jump. */
             if (f_IsJumpButtonPressed() != 0) {
                 tomba->contactAction = 0;
                 tomba->subState = 2;
                 tomba->step = 0;
                 tomba->subStep = 0;
             } else if ((tomba->groundFlags & 0xF000) != 0x4000) {
+                /* The slope ends: he flies off. */
                 tomba->subStep = 0;
                 tomba->velY = -0x2000;
                 tomba->step++;
@@ -5052,7 +5116,7 @@ void func_801144FC(Tomba *tomba) {
             }
         }
         break;
-    case 2:
+    case 2: /* in the air */
         v = abs(tomba->speed);
         t = v;
         if (v != 0) {
@@ -5073,6 +5137,7 @@ void func_801144FC(Tomba *tomba) {
             tomba->velY = 0x3E00;
         }
         POS_Y(tomba) += tomba->velY << 8;
+        /* falling */
         if (tomba->velY > 0) {
             if (tomba->subStep == 0) {
                 tomba->unk144 = 1;
@@ -5090,7 +5155,7 @@ void func_801144FC(Tomba *tomba) {
             }
         }
         break;
-    case 3:
+    case 3: /* get up */
         if (f_AdvanceActorSkeletalAnimation(tomba) != 2) {
             tomba->contactAction = 0;
             tomba->subState = 0;
@@ -5102,6 +5167,8 @@ void func_801144FC(Tomba *tomba) {
     f_UpdateTombaModelOrientationFromFacing(tomba);
 }
 
+/* Tomba slides on his feet down a steep slope (ice): step 0 starts, 1 goes down faster and faster, 2 is on
+ * flatter ground and slows down. */
 void func_801149B8(Tomba *tomba) {
     s16 v;
     s16 t;
@@ -5119,6 +5186,7 @@ void func_801149B8(Tomba *tomba) {
         tomba->onGround = 0;
         tomba->timer = 0;
         tomba->timer2 = 0;
+        /* which way: the one of the slope, or the one he was going */
         if (tomba->targetYaw == 0) {
             if (tomba->speed == 0) {
                 if (tomba->facing != 0) {
@@ -5138,11 +5206,12 @@ void func_801149B8(Tomba *tomba) {
         }
         tomba->unk144 = 1;
         tomba->step++;
-    case 1:
+    case 1: /* on the slope */
         if (tomba->timer++ >= 0xC) {
             f_PlaySoundEffect(0x83, 0, 0);
             tomba->timer = 0;
         }
+        /* in the air: straight on, pressed down */
         if (tomba->onGround == 0) {
             m = tomba->speed / 2;
             POS_X(tomba) += tomba->velX * m;
@@ -5162,6 +5231,7 @@ void func_801149B8(Tomba *tomba) {
         }
         f_UpdateTombaMovementOrientation(tomba);
         f_AdvanceActorSkeletalAnimation(tomba);
+        /* targetYaw = the pull of the slope */
         if (tomba->targetYaw == 0) {
             if (tomba->speed > 0) {
                 tomba->speed = tomba->speed + 0x80;
@@ -5177,6 +5247,7 @@ void func_801149B8(Tomba *tomba) {
             tomba->speed = -0x2400;
         }
         f_ResolveTombaGroundTerrainContact(tomba);
+        /* flat ground */
         if (tomba->onGround & 0x80) {
             tomba->timer2 = 0;
             f_PlayTombaTerrainContactSound(tomba);
@@ -5195,15 +5266,17 @@ void func_801149B8(Tomba *tomba) {
             }
             f_UpdateTombaModelOrientationFromFacing(tomba);
         } else if (tomba->timer2 > 0x14) {
+            /* 20 frames in the air: he falls */
             tomba->speed = tomba->speed / 2;
             f_DetachTombaFromSupport(tomba, 0);
         }
         break;
-    case 2:
+    case 2: /* on the flat part */
         if (tomba->timer++ >= 0xC) {
             f_PlaySoundEffect(0x83, 0, 0);
             tomba->timer = 0;
         }
+        /* pressing a direction brakes */
         if (g_ButtonsHeld & PAD_DIRECTIONS) {
             f_SelectTombaContactAnimation6AOr6C(tomba, 2, 1);
             if (g_ButtonsPressedThisFrame & PAD_DIRECTIONS) {
@@ -5230,6 +5303,7 @@ void func_801149B8(Tomba *tomba) {
         tomba->y += 8;
         f_ResolveTombaGroundTerrainContact(tomba);
         m = abs(tomba->targetYaw);
+        /* He brakes more with some clothes on. */
         if (tomba->appearanceFlags & 0x640) {
             if (m <= 0xA0) {
                 v = abs(tomba->speed);
@@ -5286,9 +5360,11 @@ void func_801149B8(Tomba *tomba) {
             tomba->speed = -0x2400;
         }
         f_UpdateTombaLostGroundSupportMotion(tomba, 0);
+        /* still sliding */
         if (tomba->subState == 0x36) {
             tomba->unk177 |= 1;
             tomba->supportY += tomba->speed >> 4;
+            /* jump, action, or stop */
             if (tomba->onGround & 0x80) {
                 if (f_IsJumpButtonPressed() != 0) {
                     tomba->contactAction = 0;
@@ -5314,6 +5390,7 @@ void func_801149B8(Tomba *tomba) {
     f_UpdateTombaModelOrientationFromFacing(tomba);
 }
 
+/* Tomba slides on his belly (the lower animation) down a slope, with the same brakes as standing up. */
 void func_801150C4(Tomba *tomba) {
     s16 v;
     s16 t;
@@ -5331,6 +5408,7 @@ void func_801150C4(Tomba *tomba) {
         tomba->onGround = 0;
         tomba->timer = 0;
         tomba->timer2 = 0;
+        /* a push to start */
         if (tomba->speed >= 0) {
             tomba->speed = tomba->speed + 0x600;
             tomba->facing = 0;
@@ -5341,13 +5419,14 @@ void func_801150C4(Tomba *tomba) {
         tomba->unk177 |= 1;
         tomba->supportY += tomba->speed >> 4;
         tomba->step++;
-    case 1:
+    case 1: /* on the slope; a noise every 12 frames */
         if (tomba->timer++ >= 0xC) {
             f_PlaySoundEffect(0x83, 0, 0);
             tomba->timer = 0;
         }
         if (g_ButtonsHeld & PAD_DIRECTIONS) {
             f_SelectTombaContactAnimation6AOr6C(tomba, 1, 1);
+            /* pressing a direction brakes */
             if (g_ButtonsPressedThisFrame & PAD_DIRECTIONS) {
                 v = abs(tomba->speed);
                 t = v;
@@ -5372,6 +5451,7 @@ void func_801150C4(Tomba *tomba) {
         tomba->y += 8;
         f_ResolveTombaGroundTerrainContact(tomba);
         m = abs(tomba->targetYaw);
+        /* With some clothes he brakes more. */
         if (tomba->appearanceFlags & 0x640) {
             if (m <= 0xA0) {
                 v = abs(tomba->speed);
@@ -5428,6 +5508,7 @@ void func_801150C4(Tomba *tomba) {
             tomba->speed = -0x2400;
         }
         f_UpdateTombaLostGroundSupportMotion(tomba, 0);
+        /* jump, action, or stop */
         if (tomba->subState == 0x37) {
             tomba->unk177 |= 1;
             tomba->supportY += tomba->speed >> 4;
@@ -5864,6 +5945,7 @@ void f_SpawnKujaraRanchSceneActorsFromPlacementTable(Actor *actor, s32 mode)
     u8 *e;
     Actor *p;
 
+    /* section 7 has its own table */
     if (mode == 0) {
         if (g_AreaSection_u8_9 == 7) {
             e = D_80140550;
@@ -5878,6 +5960,7 @@ void f_SpawnKujaraRanchSceneActorsFromPlacementTable(Actor *actor, s32 mode)
         return;
     }
     do {
+        /* e[0xB]: 1 only before the area is purified, 2 only when time is not stopped */
         if (e[0xB] == 1 && ((U16_AT(GS04(), 0x5E6) >> g_GameState.area) & 1)) {
             goto next;
         }
@@ -5887,10 +5970,11 @@ void f_SpawnKujaraRanchSceneActorsFromPlacementTable(Actor *actor, s32 mode)
         if (mode != 0 && S16_AT(actor, 0x8) >= 0xF) {
             goto next;
         }
+        /* e[0xA] = the condition; e[3] = the subtype */
         switch (e[0xA]) {
         case 0:
             break;
-        case 1:
+        case 1: /* not an actor: the place Tomba comes back to */
             if (mode == 3) {
                 GB04()[0x45] = 1;
             } else {
@@ -6051,7 +6135,7 @@ void f_SpawnKujaraRanchSceneActorsFromPlacementTable(Actor *actor, s32 mode)
             }
             break;
         }
-    spawn:
+    spawn: /* It is wanted: create it with the callback in the table. */
         p = f_AllocateActor(actor, e[0], e[1], e[2]);
         if (p != NULL) {
             POS_X(p) = S16_AT(e, 4) << 16;
@@ -6062,6 +6146,7 @@ void f_SpawnKujaraRanchSceneActorsFromPlacementTable(Actor *actor, s32 mode)
             p->rotY = 0;
             p->rotZ = 0;
             AS_S32(p->callback) = *(s32 *)(e + 0xC);
+            /* The scene keeps a list of what it created. */
             if (mode != 0) {
                 *(u8 **)((u8 *)actor + (S16_AT(actor, 0x8) << 2) + 0xC) = p;
                 S16_AT(actor, 0x8)++;
@@ -7451,6 +7536,8 @@ static inline u8 *f4608_part(Actor *actor, s32 k)
 {
     return ((A4608 *)actor)->part[k];
 }
+/* Ice growing on Tomba while he shivers: up to four pieces, one every five frames; when he gets warm they
+ * break one by one. */
 void func_801196C8(u8 *a)
 {
     Tomba *tomba = g_Tomba;
@@ -7461,7 +7548,7 @@ void func_801196C8(u8 *a)
     u8 *p;
 
     switch (a[4]) {
-    case 0:
+    case 0: /* only while he shivers */
         if (tomba->subState == 0 && tomba->step >= 2) {
             a[4] = 1;
             a[0xB] = 0;
@@ -7477,7 +7564,7 @@ void func_801196C8(u8 *a)
         break;
     case 1:
         switch (a[5]) {
-        case 0:
+        case 0: /* the last one grows; then the next one starts */
             p = f4608_part(a, a[0x46] - 1);
             S16_AT(p, 0x3A) += 0x333;
             p = f4608_part(a, a[0x46] - 1);
@@ -7504,12 +7591,14 @@ void func_801196C8(u8 *a)
             }
             break;
         }
+        /* He moved: break them. */
         if (tomba->subState != 0 || tomba->step < 2) {
             a[4] = 2;
             a[5] = 0;
         }
         goto tail;
     case 2:
+        /* break the last one into up to six pieces */
         switch (a[5]) {
         case 0:
             f_PlaySoundEffect(0x2D, 0xB, -0x32);
@@ -7541,13 +7630,13 @@ void func_801196C8(u8 *a)
                 a[5]++;
             }
             break;
-        case 1:
+        case 1: /* three frames for each one */
             if (--S16_AT(a, 0x40) == 0) {
                 a[5]--;
             }
             break;
         }
-    tail:
+    tail: /* They follow him. */
         do {
             S16_AT(a, 0x2E) = tomba->x;
             S16_AT(a, 0x32) = tomba->y;
@@ -7565,6 +7654,8 @@ void func_801196C8(u8 *a)
     }
 }
 
+/* The ice round a frozen Tomba: four pieces that grow one after another, and break one by one when he gets
+ * free. */
 void func_80119B34(u8 *a)
 {
     s32 i;
@@ -7589,6 +7680,7 @@ void func_80119B34(u8 *a)
         S16_AT(a, 0x58) = 0;
         break;
     case 1:
+        /* grow: a piece every two frames */
         switch (a[5]) {
         case 0:
             p = f4608_part(a, a[0x46] - 1);
@@ -7616,7 +7708,7 @@ void func_80119B34(u8 *a)
                 a[5]++;
             }
             break;
-        case 2:
+        case 2: /* It is drawn when he is. */
             break;
         }
         a[1] = (*(u8 **)(a + 0x10))[1];
@@ -7624,7 +7716,7 @@ void func_80119B34(u8 *a)
             f_UpdateActorScaledModelTransforms(a);
         }
         break;
-    case 2:
+    case 2: /* break the last one into up to six pieces */
         switch (a[5]) {
         case 0:
             f_PlaySoundEffect(0x2D, 0xB, -0x32);
@@ -7656,7 +7748,7 @@ void func_80119B34(u8 *a)
                 a[5]++;
             }
             break;
-        case 1:
+        case 1: /* three frames for each one */
             if (--S16_AT(a, 0x40) == 0) {
                 a[5]--;
             }
@@ -8133,6 +8225,7 @@ static inline void func_8011B57C_inl(Actor *actor)
         f_UpdateActorUnscaledModelTransforms(actor);
     }
 }
+/* The small pieces of scenery, by kind (a[3]). */
 void func_8011A9E4(u8 *a)
 {
     s16 v[6];
@@ -8142,6 +8235,7 @@ void func_8011A9E4(u8 *a)
     switch (a[4]) {
     case 0:
         a[4] = 1;
+        /* build each one */
         switch (a[3]) {
         case 0:
             func_8011AFD8_inl(a);
@@ -8158,7 +8252,7 @@ void func_8011A9E4(u8 *a)
         case 4:
             func_8011B22C_inl(a);
             break;
-        case 5:
+        case 5: /* the one with a second part, bigger */
             if (f_InitializeSinglePartActorModel(a, 0xC, 0x19) != 0) {
                 break;
             }
@@ -8197,6 +8291,7 @@ void func_8011A9E4(u8 *a)
         }
         break;
     case 1:
+        /* what each one does */
         switch (a[3]) {
         case 0:
         case 1:
@@ -8209,7 +8304,7 @@ void func_8011A9E4(u8 *a)
         case 3:
             func_8011A554(a);
             break;
-        case 4:
+        case 4: /* smoke now and then, until step 3 */
             if (D_800BFA00 >= 3) {
                 a[4] = 2;
             } else if (--*(s16 *)(a + 0x40) <= 0) {
@@ -9795,6 +9890,8 @@ static inline void def4_go(Actor *actor)
     actor->step = 2;
     f_ApplyInteriorEntranceDoorMirroredYaw(actor);
 }
+/* The entrances of the area: 0 a hole in the ground, 1 and 2 doors (2 needs a status of Tomba's), 3 the
+ * Mythical Tower of Strength, 4 the way to another area. */
 void func_8011DEF4(Actor *actor)
 {
     u8 *g;
@@ -9808,6 +9905,7 @@ void func_8011DEF4(Actor *actor)
         }
         actor->state++;
         actor->poolFlags |= 0x80;
+        /* the plane, the place and the box of each one */
         if (D_8014137C[actor->subtype] != 0) {
             actor->zone = D_8014137C[actor->subtype];
             if (D_80141384[actor->subtype].f0 != 0) {
@@ -9840,7 +9938,7 @@ void func_8011DEF4(Actor *actor)
             S32_AT(AS_S32(actor->parts[0]), 0x40) = 0;
             actor->unk7E = actor->y;
             break;
-        case 1:
+        case 1: /* Coming out of it. */
             actor->unkBF = 1;
             {
                 u8 *g1 = (u8 *)&g_SceneState;
@@ -9855,7 +9953,7 @@ void func_8011DEF4(Actor *actor)
             actor->unkBF = 1;
             actor->unk64 += actor->radius;
             break;
-        case 3:
+        case 3: /* behaviour: 0 not there yet, 1 closed, 2 opened */
             actor->animation = 1;
             actor->unkBF = 1;
             if (g_EventMythicalTowerOfStrength == 0) {
@@ -9873,6 +9971,7 @@ void func_8011DEF4(Actor *actor)
         break;
     case 1:
         g = (u8 *)&g_SceneState;
+        /* Inside, only the door of this building is drawn. */
         if (g[0xE] != 0) {
             if (g[0xF] == actor->subtype) {
                 f_QueueClass4ActorForRender(actor);
@@ -9905,14 +10004,14 @@ void func_8011DEF4(Actor *actor)
             case 0:
 
                 switch (actor->subState) {
-                case 0:
+                case 0: /* The tower appears when the event starts. */
                     if (g_EventMythicalTowerOfStrength == 1) {
                         actor->subState = 1;
                         f_SpawnMovingTransientEffectAtFixedPosition(0x510, POS(actor), -0x20, (u8 *)&actor->rotX);
                         f_PlaySoundEffect(0xD, -0x1D, 0);
                     }
                     break;
-                case 1:
+                case 1: /* rumbling until it is done */
                     if (g_EventMythicalTowerOfStrength >= 2) {
                         actor->behaviour = 1;
                         actor->subState = 0;
@@ -9934,7 +10033,7 @@ void func_8011DEF4(Actor *actor)
                 break;
             }
             break;
-        case 4:
+        case 4: /* leave the area */
             st = actor->step;
             switch (st) {
             case 0:
@@ -10685,17 +10784,20 @@ void f_UpdateKujaraRanchPlacementRewardActor(Actor *actor) {
     switch (actor->state) {
     case 0:
         g = (u8 *)&g_GameState;
+        /* Purified: it is not there any more, only what it hid. */
         if ((U16_AT(g, 0x5E6) >> g[0]) & 1) {
             f_SpawnKujaraRanchPlacementReward(actor);
             actor->state = 3;
             break;
         }
+        /* already done */
         if (actor->subtype == 6) {
             if (g[0x144] & 1) {
                 actor->state = 3;
                 break;
             }
         } else if (actor->subtype == 7) {
+            /* what Kujara likes, on top of it */
             k = g[0x5B];
             if (k == 1) {
                 n = (u8 *)f_AllocateActor(0, 2, 2, 0x30);
@@ -10714,6 +10816,7 @@ void f_UpdateKujaraRanchPlacementRewardActor(Actor *actor) {
                 break;
             }
         }
+        /* the box by the model */
         if (f_InitializeSinglePartActorModel(actor, 0xC, D_801413FC[actor->subtype]) == 0) {
             actor->flags = 1;
             actor->onGround = 0;
@@ -10748,6 +10851,7 @@ void f_UpdateKujaraRanchPlacementRewardActor(Actor *actor) {
         }
         break;
     case 1:
+        /* number 6 is seen from far away in two places */
         if (actor->subtype == 6 &&
             ((g_TombaZ_u16 >= 0x1A2D && g_TombaZ_u16 < 0x2328 && g_TombaX >= 0x157D && g_CameraYaw_s16 < 0x400) ||
              (g_TombaZ_u16 >= 0x2EE1 && g_TombaZ_u16 < 0x3A98 && g_CameraYaw_s16 >= 0x401))) {
@@ -10756,6 +10860,7 @@ void f_UpdateKujaraRanchPlacementRewardActor(Actor *actor) {
             f_TestAndQueueActorForRender(actor);
         }
         if (actor->active != 0) {
+            /* It grows with the number of pickups found. */
             if (actor->subtype == 8) {
                 switch (actor->subState) {
                 case 0:
@@ -10785,7 +10890,7 @@ void f_UpdateKujaraRanchPlacementRewardActor(Actor *actor) {
             }
         }
         break;
-    case 2:
+    case 2: /* broken: what was inside */
         actor->flags = 2;
         f_TestAndQueueActorForRender(actor);
         if (actor->subState == 5) {
@@ -11664,6 +11769,8 @@ void f_UpdateGiantIceActor(Actor *actor) {
 extern u16 g_GroundPitch_u16;
 void f_SpawnActorDustEffect(Actor *a, s32 k);
 s32 func_801322A8(Actor *arg0, s16 arg1, s32 arg2);
+/* A block that Tomba pushes for 20 frames over an edge: it slides, falls out of sight, and the camera
+ * follows it. */
 void func_80121FB8(u8 *a)
 {
     u8 x;
@@ -11686,6 +11793,7 @@ void func_80121FB8(u8 *a)
         }
         break;
     case 1:
+        /* a[5]: 0 waits, 1 pushed */
         switch (a[5]) {
         case 0:
             if (f_TestAndQueueActorForRender(a) != 0 && (a[0x5E] & 8)) {
@@ -11699,6 +11807,7 @@ void func_80121FB8(u8 *a)
             switch (a[6]) {
             case 0:
                 if (a[0x5E] & 8) {
+                    /* long enough: the camera follows it */
                     if (--S16_AT(a, 0x40) == 0) {
                         f_SetCameraFocusPosition(a + 0x2C);
                         {
@@ -11714,7 +11823,7 @@ void func_80121FB8(u8 *a)
                     a[5]--;
                 }
                 break;
-            case 1:
+            case 1: /* sliding down */
                 S16_AT(a, 0x58) += S16_AT(a, 0x44) >> 5;
                 f_AdvanceActorAlongVelocity(a, 0);
                 f_ResolveActorAreaPlanePositionAndDirection(a);
@@ -11728,6 +11837,7 @@ void func_80121FB8(u8 *a)
                         S16_AT(a, 0x62) = g_GroundPitch_u16;
                     }
                 }
+                /* over the edge */
                 if (a[0x29] == 0) {
                     S16_AT(a, 0x4A) = 0x400;
                     a[0xBF] = 2;
@@ -11738,12 +11848,13 @@ void func_80121FB8(u8 *a)
                 {
                 s16 *c = (s16 *)g_Camera;
                 c[3] += 10;
+                /* The camera does not go lower than this. */
                 if (c[3] >= -0x1964) {
                     c[3] = -0x1964;
                 }
                 }
                 break;
-            case 2:
+            case 2: /* falling */
                 S16_AT(a, 0x58) += S16_AT(a, 0x42) >> 5;
                 S16_AT(a, 0x44) -= 0x80;
                 if (S16_AT(a, 0x44) < 0) {
@@ -11783,7 +11894,7 @@ void func_80121FB8(u8 *a)
         a[0x29] = 0;
         a[0x5F] = 0;
         break;
-    case 2:
+    case 2: /* out of sight: wait a second, and give the controls back */
         {
         s16 *c = (s16 *)g_Camera;
         if (c[3] < S16_AT(a, 0x32)) {
@@ -11821,7 +11932,7 @@ void func_80121FB8(u8 *a)
                 a[5]++;
             }
             break;
-        case 3:
+        case 3: /* It will not be there again. */
             {
                 u8 *p = (u8 *)&g_SceneState;
                 u8 *q = (u8 *)&g_GameState;
@@ -11973,6 +12084,8 @@ extern u8 g_GameState_u8Array_2[];
 extern u16 D_1F8000E2;
 extern T296c D_80141454[];
 #define SL(a, i) (((A296c *)(a))->p[i])
+/* The Holy Tree, which joins two sections of the area (subtype 0x62 above, 0x63 below). It grows once its
+ * event is done; then Tomba climbs it from one section to the other without the player. */
 void func_8012296C(Actor *actor) {
     Tomba *tomba = g_Tomba;
     s32 i;
@@ -11980,6 +12093,7 @@ void func_8012296C(Actor *actor) {
 
     switch (actor->state) {
     case 0:
+        /* only the one of this section */
         if (actor->subtype == 0x62 && g_AreaSection != 7) {
             actor->state = 3;
             break;
@@ -12020,6 +12134,7 @@ void func_8012296C(Actor *actor) {
             S16_AT(SL((u8 *)actor, i), 0x3C) = 0x1000;
         }
         g = g_GameState_u8Array_2;
+        /* The event is not done: the small model. */
         if (!(g[0x144] & 0x20)) {
             f_SetActorPartModel(actor->parts[0], 0xC, 0x2E);
             S32_AT(actor->parts[1], 0x40) = 0;
@@ -12028,6 +12143,7 @@ void func_8012296C(Actor *actor) {
             actor->heightOffset = 0xC8;
             actor->height = 0xC8;
         } else {
+            /* grown */
             f_SetActorPartModel(actor->parts[0], 0xC, 0x30);
             f_SetActorPartModel(actor->parts[1], 0xC, 0x31);
             S16_AT(actor->parts[0], 0x3A) = 0x7FFF;
@@ -12038,6 +12154,7 @@ void func_8012296C(Actor *actor) {
             actor->subState = 1;
             actor->variant = 1;
             f_UpdateActorScaledModelTransforms(actor);
+            /* Coming from the other section, he is already holding it. */
             if (actor->subtype == 0x62) {
                 tomba->supportTarget = actor;
                 {
@@ -12080,11 +12197,13 @@ void func_8012296C(Actor *actor) {
         break;
     case 1:
         f_TestAndQueueActorForRenderWithYOffset(actor, (s16)(D_1F8000E2 - AS_U16(actor->y)));
+        /* subState: 0 not grown, 1 grown, 2 he goes up to the other section, 4 / 5 he arrives */
         switch (actor->subState) {
         case 0:
             f_UpdateHolyTreeInteractionSequence(actor);
             goto skip;
         case 1:
+            /* He touches it: the controls are pressed for him. */
             if (actor->subtype == 0x63 && actor->onGround != 0) {
                 actor->subState++;
             }
@@ -12093,6 +12212,7 @@ void func_8012296C(Actor *actor) {
             u8 *w;
             g_ScriptedButtonsHeld = 0x10;
             w = g_SceneState_u8Array;
+            /* at the top: change section */
             if (w[0x31] == 0 && tomba->y < -0x2BC0) {
                 w[7] = 2;
                 w[0x31] = 3;
@@ -12103,6 +12223,7 @@ void func_8012296C(Actor *actor) {
         }
         case 4:
             g_ScriptedButtonsHeld = 0x10;
+            /* the player has the controls back */
             if (tomba->y < -0x25E4) {
                 g_ScriptedInteractionMode_u8 = 0;
                 actor->subState = 3;
@@ -12139,7 +12260,7 @@ void func_8012296C(Actor *actor) {
             goto skip;
         }
         S16_AT(actor->parts[1], 2) = -(U16_AT(actor->parts[0], 0x3A) * 0x1FC) >> 12;
-    skip:
+    skip: /* part 1 follows the size of part 0 */
         if (actor->active != 0) {
             f_UpdateActorScaledModelTransforms(actor);
         }
@@ -12856,20 +12977,24 @@ s32 func_80127E14(Actor *a);
 void func_80127E44(Actor *a);
 s32 f_SpawnPigBallPickup(Actor *a);
 void func_80127FE8(Actor *a);
+/* What happens to a pig after Tomba touches it (subState): 0 / 4 / 6 hit, 5 hit and tinted red, 1 grabbed,
+ * 11 becomes an ice candy, 10 a ball, 2 / 7 / 8 thrown away for good. */
 void func_80124660(Actor *actor)
 {
     u16 *m = (u16 *)((u8 *)&actor->unk60);
 
     switch (actor->subState) {
-    case 5:
+    case 5: /* tinted red */
         if ((S32_AT(actor, 0x4) & 0xFFFF00) == 0x500) {
             f_SetActorRenderTint(actor, 0xFF, 0x30, 0x30);
         }
     case 0:
     case 4:
     case 6:
+        /* hit: jump back, and rest */
         switch (actor->step) {
         case 0:
+            /* which side the blow came from */
             if ((u32)(((((actor->hitAngle << 4) - 0x800) & 0xFFF) - m[0] + 0x400) & 0xFFF) >= 0x801) {
                 m[1] &= 0xFFFE;
             } else {
@@ -12898,7 +13023,7 @@ void func_80124660(Actor *actor)
             S32_AT(actor, 0x4) = 0x202;
         }
         break;
-    case 1:
+    case 1: /* grabbed */
         if (actor->step == 0) {
             f_AddEvilPigRobePower(8);
             func_80127E44(actor);
@@ -12909,14 +13034,14 @@ void func_80124660(Actor *actor)
             actor->step = 1;
         }
         break;
-    case 11:
+    case 11: /* It becomes an ice candy. */
         if (f_SpawnIceCandyPickup(actor, AS_S32(actor->parts[0]), 1) != 0) {
             actor->state = 3;
             return;
         }
         actor->subState = 2;
         goto c2;
-    case 10:
+    case 10: /* It becomes a ball. */
         if ((s16)f_SpawnPigBallPickup(actor) != 0) {
             actor->state = 3;
             return;
@@ -12926,6 +13051,7 @@ void func_80124660(Actor *actor)
     case 7:
     case 8:
     c2:
+        /* thrown: it flies until it touches something */
         switch (actor->step) {
         case 0:
             func_80127E44(actor);
@@ -12960,6 +13086,7 @@ void func_80124660(Actor *actor)
         }
         break;
     }
+    /* On top of something it is drawn in front. */
     if (f_TestKujaraRanchActorVisibleForApproxLocation(actor) != 0) {
         f_UpdateActorScaledOffsetModelTransforms(actor);
         if (actor->onGround != 0) {
@@ -13150,6 +13277,7 @@ s32 func_80124E18(Actor *actor) {
     return t;
 }
 
+/* A jump backwards after being hit (2 = it has finished): the animation, up, down, a short slide. */
 s32 func_80124F04(u8 *a)
 {
     s16 v[6];
@@ -13174,6 +13302,7 @@ s32 func_80124F04(u8 *a)
             p[1] &= 0xFFF7;
         }
         ang = (U16_AT(a, 0x56) - U16_AT(a, 0x60)) & 0xFFF;
+        /* away from the side it was hit from */
         if (p[1] & 1) {
             if ((u32)(ang - 0x401) < 0x7FF) {
                 S16_AT(a, 0x4E) = 0x33D0;
@@ -13192,13 +13321,14 @@ s32 func_80124F04(u8 *a)
         S16_AT(a, 0x50) = -0x2C;
         S16_AT(a, 0x40) = 0x16;
         S16_AT(a, 0x58) = 0;
+        /* stars round its head */
         if (a[0] == 3) {
             f_SpawnLinkedActorSpriteRingEffect(a, S32_AT(a, 0xC4), -0x64, 0);
             a[0x1B] |= 0x40;
         }
         f_ResolveWalkingActorTerrain(a);
         a[7]++;
-    case 1:
+    case 1: /* up; +0x4E = the speed along the ground, which gets smaller */
         { if (U16_AT(a, 0x62) & 1) { 
         S32_AT(a, 0x2C) -= S16_AT(a, 0x48) * S16_AT(a, 0x4E); 
         S32_AT(a, 0x34) -= S16_AT(a, 0x4C) * S16_AT(a, 0x4E); 
@@ -13221,6 +13351,7 @@ s32 func_80124F04(u8 *a)
                 S16_AT(a, 0x4E) = 0x1145;
             }
         }
+        /* It turns over in the air. */
         if (S16_AT(a, 0x40) > 0) {
             S16_AT(a, 0x40)--;
         }
@@ -13247,7 +13378,7 @@ s32 func_80124F04(u8 *a)
         }
         }
         break;
-    case 2:
+    case 2: /* down */
         { if (p[1] & 1) { 
         S32_AT(a, 0x2C) -= S16_AT(a, 0x48) * S16_AT(a, 0x4E); 
         S32_AT(a, 0x34) -= S16_AT(a, 0x4C) * S16_AT(a, 0x4E); 
@@ -13264,6 +13395,7 @@ s32 func_80124F04(u8 *a)
         }
         S16_AT(a, 0x58) = (-(rsin(0x400 - S16_AT(a, 0x40) * 46) << 13) + 0x400) >> 12;
         f_ResolveWalkingActorTerrain(a);
+        /* on the ground, with a puff: snow until the area is purified */
         if (a[0x29] != 0) {
             S16_AT(a, 0x50) = 0;
             S16_AT(a, 0x42) = 7;
@@ -13279,7 +13411,7 @@ s32 func_80124F04(u8 *a)
     if (g_PurifiedAreas & 0x10) { f_SpawnTransientEffectAtFixedPosition(0, pv, -0x32); } else { f_SpawnTransientEffectAtFixedPosition(0x502, pv, -0x32); } } }
         }
         break;
-    case 3:
+    case 3: /* the slide */
         { S16_AT(a, 0x32) += S16_AT(a, 0x50); 
     if (S16_AT(a, 0x50) < 0x3C) { 
         S16_AT(a, 0x50) += 4; 
@@ -13318,6 +13450,7 @@ s32 func_80124F04(u8 *a)
     return r;
 }
 
+/* Jump back without turning in the air (compare func_80124F04): up, down, a short slide. 1 = done. */
 s32 func_80125600(u8 *a)
 {
     s16 v[6];
@@ -13326,7 +13459,7 @@ s32 func_80125600(u8 *a)
     s32 k;
 
     switch (a[7]) {
-    case 0:
+    case 0: /* the animation */
         f_ResolveWalkingActorTerrain(a);
         k = 2;
         p = (s16 *)(a + 0x60);
@@ -13346,7 +13479,7 @@ s32 func_80125600(u8 *a)
         S16_AT(a, 0x58) = 0;
         S16_AT(a, 0x40) = 0x16;
         a[7]++;
-    case 1:
+    case 1: /* up */
         { if (U16_AT(a, 0x62) & 1) { 
         S32_AT(a, 0x2C) -= S16_AT(a, 0x48) * S16_AT(a, 0x4E); 
         S32_AT(a, 0x34) -= S16_AT(a, 0x4C) * S16_AT(a, 0x4E); 
@@ -13376,7 +13509,7 @@ s32 func_80125600(u8 *a)
             S16_AT(a, 0x58) = 0;
         }
         break;
-    case 2:
+    case 2: /* down */
         { if (U16_AT(a, 0x62) & 1) { 
         S32_AT(a, 0x2C) -= S16_AT(a, 0x48) * S16_AT(a, 0x4E); 
         S32_AT(a, 0x34) -= S16_AT(a, 0x4C) * S16_AT(a, 0x4E); 
@@ -13394,6 +13527,7 @@ s32 func_80125600(u8 *a)
         rsin(0x400 - S16_AT(a, 0x40) * 46);
         S16_AT(a, 0x58) = 0;
         f_ResolveWalkingActorTerrain(a);
+        /* on the ground, with a puff: snow until the area is purified */
         if (a[0x29] == 0) {
             break;
         }
@@ -13409,7 +13543,7 @@ s32 func_80125600(u8 *a)
     v[3] = U16_AT(a, 0x32) + 0x50; 
     v[5] = U16_AT(a, 0x36); 
     if (g_PurifiedAreas & 0x10) { f_SpawnTransientEffectAtFixedPosition(0, pv, -0x32); } else { f_SpawnTransientEffectAtFixedPosition(0x502, pv, -0x32); } } }
-    case 3:
+    case 3: /* the slide */
         { S16_AT(a, 0x32) += S16_AT(a, 0x50); 
     if (S16_AT(a, 0x50) < 0x3C) { 
         S16_AT(a, 0x50) += 4; 
@@ -13764,6 +13898,8 @@ s16 func_80126718(u8 *a, s32 lim, s32 spd) {
     return r;
 }
 
+/* A pig's jumping attack: crouch and run, stop, jump back over Tomba, land, slide. -1 = it hit something, 1
+ * = done. */
 s16 func_80126A20(Actor *actor)
 {
     s16 v[6];
@@ -13772,7 +13908,7 @@ s16 func_80126A20(Actor *actor)
 
     actor->y += actor->unk50;
     switch (actor->subStep) {
-    case 0:
+    case 0: /* running */
         inl_80127EF0(actor, 0x15, 5);
         actor->unk50 = 0x14;
         actor->unk4E = 0;
@@ -13781,6 +13917,7 @@ s16 func_80126A20(Actor *actor)
     case 1:
         actor->unk4E += (0x500 - actor->unk4E) >> 6;
         f_ResolveWalkingActorTerrain(actor);
+        /* a step finished: turn round */
         if (U16_AT(AS_S32(actor->sequence), 4) != 0) {
             U16_AT(m, 2) ^= 1;
             actor->unk4E = 0;
@@ -13791,7 +13928,7 @@ s16 func_80126A20(Actor *actor)
             actor->subStep++;
         }
         break;
-    case 2:
+    case 2: /* ready */
         f_ResolveWalkingActorTerrain(actor);
         if (actor->timer2-- <= 0) {
             inl_80127EF0(actor, 0x17, 3);
@@ -13801,7 +13938,7 @@ s16 func_80126A20(Actor *actor)
             actor->subStep++;
         }
         break;
-    case 3:
+    case 3: /* up */
         actor->unk50 += 4;
         if (actor->unk4E < 0) {
             actor->unk4E += 0x100;
@@ -13817,7 +13954,7 @@ s16 func_80126A20(Actor *actor)
             actor->subStep++;
         }
         break;
-    case 4:
+    case 4: /* down */
         actor->unk50 += 4;
         if (actor->unk50 < 0x3C) {
             actor->unk50 += 4;
@@ -13826,6 +13963,7 @@ s16 func_80126A20(Actor *actor)
             r = -1;
         }
         f_ResolveWalkingActorTerrain(actor);
+        /* on the ground, with a puff: snow until the area is purified */
         if (actor->onGround == 0) {
             break;
         }
@@ -13845,7 +13983,7 @@ s16 func_80126A20(Actor *actor)
             }
         }
         actor->subStep++;
-    case 5:
+    case 5: /* the slide, with a puff every four frames */
         f_ResolveWalkingActorTerrain(actor);
         actor->unk4E += (-0x800 - actor->unk4E) >> 7;
         if ((actor->timer2 & 3) == 0) {
@@ -13866,7 +14004,7 @@ s16 func_80126A20(Actor *actor)
         actor->unk50 = 0x14;
         inl_80127EF0(actor, 0x19, 5);
         actor->subStep++;
-    case 6:
+    case 6: /* rest */
         actor->unk4E = -actor->unk4E >> 5;
         f_ResolveWalkingActorTerrain(actor);
         if (actor->timer2-- <= 0) {
@@ -13874,6 +14012,7 @@ s16 func_80126A20(Actor *actor)
         }
         break;
     }
+    /* the movement along the ground */
     if (actor->unk62 & 1) {
         POS_X(actor) -= actor->velX * actor->unk4E;
         POS_Z(actor) -= actor->velZ * actor->unk4E;
@@ -13881,6 +14020,7 @@ s16 func_80126A20(Actor *actor)
         POS_X(actor) += actor->velX * actor->unk4E;
         POS_Z(actor) += actor->velZ * actor->unk4E;
     }
+    /* It hit something: jump back (13). */
     if (r == -1) {
         actor->subState = 0xD;
         actor->step = 0;
@@ -14084,6 +14224,9 @@ void func_80127670(Actor *actor) {
 }
 
 s32 func_8012C658(Actor *a);
+/* Normal states of the pigs of the ranch (s3_4 = 0x101 writes state 1, subState 1): 1 walk, 12 / 13 jump
+ * back, 10 and 11 other walks, 9 stand, 3 to 5 gestures, 7 and 8 longer attacks, 6 and 14 special ones, 2
+ * goes away. */
 void func_801277D4(Actor *actor)
 {
     u8 *m = (u8 *)&actor->unk60;
@@ -14093,7 +14236,7 @@ void func_801277D4(Actor *actor)
     switch (actor->subState) {
     case 0:
         S32_AT(actor, 0x4) = 0x101;
-    case 1:
+    case 1: /* walk; what it finds decides the next state */
         switch (actor->step) {
         case 0:
             S16_AT(actor, 0x6) = 1;
@@ -14111,7 +14254,7 @@ void func_801277D4(Actor *actor)
             case 3:
                 S32_AT(actor, 0x4) = 0xB01;
                 break;
-            case 4:
+            case 4: /* Tomba is near: choose an attack by the distance */
                 r = ((s32 (*)())func_80124BD0)(actor, inl_bandA(actor));
                 if (r != 0) {
                     S32_AT(actor, 0x4) = (r << 8) | 1;
@@ -14123,7 +14266,7 @@ void func_801277D4(Actor *actor)
             break;
         }
         break;
-    case 12:
+    case 12: /* jump back, then rest */
     case 13:
         switch (actor->step) {
         case 0:
@@ -14186,7 +14329,7 @@ void func_801277D4(Actor *actor)
             break;
         }
         break;
-    case 3:
+    case 3: /* a gesture; which one depends on what it holds in part 15 */
     case 4:
     case 5:
         switch (actor->step) {
@@ -14213,7 +14356,7 @@ void func_801277D4(Actor *actor)
     case 14:
         func_80127478(actor);
         break;
-    case 7:
+    case 7: /* turn, run, jump on him, rest */
         switch (actor->step) {
         case 0:
             func_80124E18(actor);
@@ -14234,7 +14377,7 @@ void func_801277D4(Actor *actor)
             break;
         }
         break;
-    case 8:
+    case 8: /* throw what it holds */
         switch (actor->step) {
         case 0:
             if (S32_AT(AS_S32(actor->parts[15]), 0x40) == 0) {
@@ -14259,7 +14402,7 @@ void func_801277D4(Actor *actor)
     case 6:
         func_801272D8(actor);
         break;
-    case 2:
+    case 2: /* run away and disappear */
         switch (actor->step) {
         case 0:
             func_80124E18(actor);
@@ -15293,6 +15436,8 @@ extern u8 D_80141984[];
 extern u8 D_800A3E38[];
 extern u8 g_KujaraAreaProgress;
 extern u8 D_800BFAE3;
+/* A person of the ranch: walks between two places, stops and looks; talks to Tomba (three different
+ * conversations), and goes away at the end. */
 void func_80129D98(u8 *a) {
     s16 v[6];
     s32 st;
@@ -15301,10 +15446,12 @@ void func_80129D98(u8 *a) {
     st = a[5];
     switch (st) {
     case 0:
+        /* a[5] 0 waiting: a[6] walk to the other place, turn, rest */
         if (f_TestKujaraRanchActorVisibleForApproxLocation(a) == 0) {
             break;
         }
         st = 3;
+        /* Tomba talks to it. */
         if (a[0x2B] == st) {
             f_SetActorAnimationIfChanged(a, a[0x7B], 4);
             f_BeginScriptedInteractionAudio(1, 1);
@@ -15320,6 +15467,7 @@ void func_80129D98(u8 *a) {
             if (S16_AT(a, 0x36) >= 0x146E) {
                 f_LoadActorScript(a, D_80141A8C);
             } else {
+                /* the other end of its walk */
                 f_LoadActorScript(a, D_80141A84);
             }
             S16_AT(a, 0x64) = 0xA00;
@@ -15351,12 +15499,12 @@ void func_80129D98(u8 *a) {
             break;
         }
         break;
-    case 1:
+    case 1: /* the conversation */
         a[1] = 1;
         f_QueueClass2Or9ActorForRender(a);
         if (a[0x70] == 0xFF) {
             switch (a[6]) {
-            case 0:
+            case 0: /* the first time, once with the thing it asks for, or without it */
                 g = (u8 *)&g_GameState;
                 if (!(g[0x197] & 8)) {
                     g[0x197] |= 8;
@@ -15393,6 +15541,7 @@ void func_80129D98(u8 *a) {
         f_RunActorScriptInterpreter(a);
         break;
     }
+    /* its breath, now and then */
     if (a[1] != 0) {
         if (S16_AT(a, 0x42) == 0) {
             v[1] = U16_AT(*(u8 **)(a + 0xC4), 0x2C) + ((rcos(S16_AT(a, 0x56)) * 70) >> 12);
@@ -15895,12 +16044,14 @@ static inline void inl_C8AC(Actor *actor, s32 k)
     v.z = actor->z;
     f_SpawnTransientEffectAtFixedPosition(0x502, &v, -0x32);
 }
+/* The small balls until Tomba rides them: a[5] 0 still, 1 pushed, 2 he is on it, 3 rolling by itself. */
 void func_8012AF9C(u8 *a)
 {
     Tomba *tomba = g_Tomba;
 
     switch (a[5]) {
     case 0:
+        /* pushed */
         if (a[0x5E] & 8) {
             a[5] = 1;
             a[6] = 0;
@@ -15908,6 +16059,7 @@ void func_8012AF9C(u8 *a)
             U16_AT(a, 0x6A) = AS_U16(tomba->radius) + U16_AT(a, 0x80);
             break;
         }
+        /* Subtype 2 looks round now and then, */
         if (a[3] == 2) {
             if (S16_AT(a, 0x40) == 0) {
                 f_SetActorPartModel(*(s32 *)(a + 0xC0), 0xC, D_80141AB4[D_80141ABC[S16_AT(a, 0xE)]]);
@@ -15918,6 +16070,7 @@ void func_8012AF9C(u8 *a)
             } else {
                 U16_AT(a, 0x40) = U16_AT(a, 0x40) - 1;
             }
+            /* and goes for Tomba when he is near: it becomes a 3. */
             if (!(AS_S16(tomba->appearanceFlags) & 0x8200) && f_TestActorCylinderOverlapWithRadius(tomba, a, 0x384) != 0 && S16_AT(a, 0x36) + 0x190 < g_TombaZ) {
                 a[3] = 3;
                 S16_AT(a, 0x44) = 0x1500;
@@ -15934,7 +16087,7 @@ void func_8012AF9C(u8 *a)
         }
         inl_CA80_af9c(a);
         break;
-    case 1:
+    case 1: /* It goes at Tomba's speed; after 31 frames he jumps on it. */
         if (a[6] == 0) {
             ((A44 *)a)->f44 = ((A44 *)tomba)->f44;
             U16_AT(a, 0x58) += (s16)((A44 *)tomba)->f44 >> 5;
@@ -15963,6 +16116,7 @@ void func_8012AF9C(u8 *a)
                     S16_AT(a, 0x64) = 0x800;
                 }
             } else if (!(a[0x5E] & 8)) {
+                /* no longer pushed: it goes on by itself */
                 S16_AT(a, 0x42) = 0;
                 a[5] = 3;
                 if (S16_AT(a, 0x44) < 0) {
@@ -15972,6 +16126,7 @@ void func_8012AF9C(u8 *a)
                 }
             }
         } else {
+            /* For 16 frames he can still jump off. */
             U16_AT(a, 0x42)++;
             if (S16_AT(a, 0x42) >= 0x10) {
                 a[6] = 0;
@@ -15989,7 +16144,7 @@ void func_8012AF9C(u8 *a)
             func_8012A80C(a);
         }
         break;
-    case 2:
+    case 2: /* He cannot get off: five fast presses free him. */
         {
         s32 t;
         s32 w;
@@ -16021,7 +16176,7 @@ void func_8012AF9C(u8 *a)
         func_8012A80C(a);
         }
         break;
-    case 3:
+    case 3: /* slower each frame */
         {
         s16 d = __builtin_abs(S16_AT(a, 0x44)) - 0x100;
         if (d <= 0) {
@@ -16170,6 +16325,9 @@ static inline s32 BcHit(Actor *actor)
     }
     return 0;
 }
+/* Balls that roll (only before the area is purified). subtype 0-2 are still until Tomba pushes them or, 2,
+ * until he comes near; 3 rolls from the start; 4 the big one that falls from above. state 2: Tomba has hit
+ * it. */
 void func_8012BC40(u8 *a)
 {
     Tomba *tomba = g_Tomba;
@@ -16180,6 +16338,7 @@ void func_8012BC40(u8 *a)
 
     switch (a[4]) {
     case 0:
+        /* Purified: something else is left in their place. */
         if (g_PurifiedAreas & 0x10) {
             if (a[3] != 0) {
                 p = f_AllocateActorRecordByType(3, 2, 0);
@@ -16207,6 +16366,7 @@ void func_8012BC40(u8 *a)
         S16_AT(a, 0x44) = 0;
         a[0x46] = 0;
         S16_AT(a, 0x86) = 0x100;
+        /* the model of each one */
         switch (a[3]) {
         case 0:
             if (f_InitializeSinglePartActorModel(a, 0xC, D_80141AB7) != 0) {
@@ -16235,6 +16395,7 @@ void func_8012BC40(u8 *a)
             if (f_InitializeSinglePartActorModel(a, 0xC, D_80141AB4_u8) != 0) {
                 return;
             }
+            /* which way it rolls */
             if (a[0xBE] == 0) {
                 S16_AT(a, 0x44) = 0x1500;
             } else {
@@ -16268,6 +16429,7 @@ void func_8012BC40(u8 *a)
         break;
     case 1:
         a[1] = 0;
+        /* its own movement */
         switch (a[3]) {
         case 0 ... 2:
             func_8012AF9C(a);
@@ -16275,7 +16437,7 @@ void func_8012BC40(u8 *a)
         case 3:
             func_8012B8B4(a);
             break;
-        case 4:
+        case 4: /* the big one: a[5] 0 rolls down, 1 pushed, 2 bounces, 3 falls */
             a[1] = 1;
             switch (a[5]) {
             case 0:
@@ -16283,12 +16445,14 @@ void func_8012BC40(u8 *a)
                     if ((g_FrameCounter_u16 % 20) == 0) {
                         f_PlaySoundEffect(0x86, 0, 0);
                     }
+                    /* by where it is on the slope */
                     if (S16_AT(a, 0x36) < 0x3840) {
                         func_8012A714(a, 2);
                     } else {
                         func_8012A714(a, 0);
                     }
                     func_8012A80C(a);
+                    /* puffs behind it, more when it is fast */
                     if (a[0x29] != 0) {
                         t = S16_AT(a, 0x44);
                         if (t < 0) {
@@ -16306,6 +16470,7 @@ void func_8012BC40(u8 *a)
                             f_SpawnTransientEffectAtFixedPosition(0x502, sv, -0x32);
                         }
                     }
+                    /* It hits Tomba: he is thrown. */
                     if (BcHit(a)) {
                         tomba->flags = 3;
                         tomba->state = 2;
@@ -16318,6 +16483,7 @@ void func_8012BC40(u8 *a)
                             tomba->hitAngle = U16_AT(a, 0x60) >> 4;
                         }
                     } else if (a[0] == 1) {
+                        /* At the end of the slope Tomba can push it further. */
                         if (S16_AT(a, 0x36) < 0x2B5C) {
                             BC_KICK(0x2000)
                         } else {
@@ -16369,8 +16535,9 @@ void func_8012BC40(u8 *a)
         }
         break;
     case 2:
+        /* a[5] = what was done to it */
         switch (a[5]) {
-        case 1:
+        case 1: /* Tomba rides it for 16 frames, then he walks on it. */
             S16_AT(a, 0x56) = U16_AT(a, 0x60);
             switch (a[6]) {
             case 0:
@@ -16380,6 +16547,7 @@ void func_8012BC40(u8 *a)
                 S16_AT(a, 0x64) = 0xC00;
                 a[6]++;
                 S16_AT(a, 0x6A) = __builtin_abs(tomba->y - d);
+                /* the way he was going */
                 if (tomba->speed == 0) {
                     if (tomba->facing == 0) {
                         S16_AT(a, 0x44) = 0x200;
@@ -16421,7 +16589,7 @@ void func_8012BC40(u8 *a)
                 break;
             }
             break;
-        case 11:
+        case 11: /* It becomes an ice candy. */
             if (f_SpawnIceCandyPickup(a, 0, 0) != 0) {
                 a[4] = 3;
                 break;
@@ -16435,6 +16603,7 @@ void func_8012BC40(u8 *a)
         case 6:
         case 7:
         case 8:
+            /* broken: the pieces fly to one side */
             switch (a[6]) {
             case 0:
                 a[0xBE] = f_TestWrappedAngleSide(a[0x2B] << 4, S16_AT(a, 0x60), 0);
@@ -16453,7 +16622,7 @@ void func_8012BC40(u8 *a)
                 } else {
                     f_PlaySoundEffect(0x87, 0, 0);
                 }
-            case 1:
+            case 1: /* It gets smaller until it is gone. */
                 U16_AT(S32_AT(a, 0xC0), 0x3A) -= 0x100;
                 if (U16_AT(S32_AT(a, 0xC0), 0x3A) <= 0x100) {
                     a[4] = 3;
@@ -16918,12 +17087,15 @@ static inline void d424_next(Actor *actor)
     actor->step++;
     f_SetActorAnimationAndPart2Model(actor, 0xA, 8);
 }
+/* A flying creature goes from one side of its area to the other: a[6] 0 choose where, 1 turn, 2 fly, 3 rest,
+ * 4 turn at the end. */
 void func_8012D424(u8 *a)
 {
     s16 dx;
     s16 dz;
     s32 f;
 
+    /* Tomba comes to its plane: go there. */
     if (a[2] != 0x1C && func_8012F734() != 0) {
         a[0x2A] = 0x11;
         func_8012CF08(a);
@@ -16943,6 +17115,7 @@ void func_8012D424(u8 *a)
     S16_AT(a, 0x60) = g_GroundYaw;
     switch (a[6]) {
     case 0:
+        /* back to its place, */
         if (S16_AT(a, 0x6E) != 0) {
             s32 x0 = (u16)D_80141AE0[a[3]].f0;
             s32 z0 = (u16)D_80141AE0[a[3]].f4;
@@ -16955,6 +17128,7 @@ void func_8012D424(u8 *a)
             }
             S16_AT(a, 0x40) = SquareRoot0(dx * dx + dz * dz);
         } else {
+            /* or one way or the other at random */
             if (rand() & 1) {
                 S16_AT(a, 0x40) = 0x140;
             } else {
@@ -16986,7 +17160,7 @@ void func_8012D424(u8 *a)
         a[7] = 0;
         a[6]++;
         break;
-    case 2:
+    case 2: /* fly until it is there or touches something */
         if (a[0xBE] != 0) {
             f = (u16)g_GroundYaw + 0x800;
         } else {
@@ -17011,7 +17185,7 @@ void func_8012D424(u8 *a)
             }
         }
         break;
-    case 3:
+    case 3: /* Tomba near: attack (a[5] = 4) */
         if (--S16_AT(a, 0x40) != 0) {
             break;
         }
@@ -17098,6 +17272,8 @@ s32 func_8012EE00(Actor *a);
 void func_8012F56C(Actor *a);
 void f_SetActorBoundsScaledByVariant();
 s32 func_8012F634(Actor *a);
+/* A flying creature attacks Tomba: turn, climb, aim, dive; if it catches him (a[0x5E] = 2) it carries him up
+ * and drops him; then back to its height. */
 void func_8012DA04(u8 *a)
 {
     s32 f = 0;
@@ -17105,7 +17281,7 @@ void func_8012DA04(u8 *a)
     s32 d;
 
     switch (a[6]) {
-    case 0:
+    case 0: /* turn towards him */
         f = f_TurnActorAround(a);
         if ((s16)f == 0) {
             break;
@@ -17119,7 +17295,7 @@ void func_8012DA04(u8 *a)
         a[7] = 0;
         a[6]++;
         break;
-    case 1:
+    case 1: /* climb */
         f_BobActorVertically(a);
         f_ResolveActorAreaPlanePosition(a);
         if ((s16)func_8012EAF4(a, 0x2800) == 0) {
@@ -17132,7 +17308,7 @@ void func_8012DA04(u8 *a)
         a[7] = 0;
         a[6]++;
         break;
-    case 2:
+    case 2: /* look at him again: dive at once, or after 15 frames */
         f_BobActorVertically(a);
         f = f_TurnActorAround(a);
         if ((s16)f == 0) {
@@ -17158,7 +17334,7 @@ void func_8012DA04(u8 *a)
         a[7] = 0;
         a[6]++;
         break;
-    case 4:
+    case 4: /* the dive, faster and faster */
         if (g_Tomba_appearanceFlags & 0x8200) {
             a[0x5E] = 0;
         }
@@ -17167,6 +17343,7 @@ void func_8012DA04(u8 *a)
             S16_AT(a, 0x44) = 0x2800;
         }
         U16_AT(a, 0x58) += U16_AT(a, 0x52);
+        /* its angle reaches the one it aimed at */
         if (S16_AT(a, 0x52) > 0) {
             if (S16_AT(a, 0x58) >= S16_AT(a, 0x6A)) {
                 S16_AT(a, 0x58) = S16_AT(a, 0x6A);
@@ -17179,7 +17356,9 @@ void func_8012DA04(u8 *a)
         f_StepActorAlongVelocity(a, 0);
         f_ResolveActorAreaPlanePosition(a);
         U16_AT(a, 0x40) -= S16_AT(a, 0x44) >> 8;
+        /* far enough, or it touches something */
         if (S16_AT(a, 0x40) < 0 || a[0x5E] == 2 || a[0x5F] != 0 || f_ResolveActorFacingTerrainContact(a, S16_AT(a, 0x64), 0) != 0 || f_ProbeActorTerrainAlongFacing(a, 0, S16_AT(a, 0x66)) == 1) {
+            /* It has got Tomba. */
             if (a[0x5E] == 2) {
                 f_SetActorAnimationAndPart2Model(a, 8, 0);
                 a[6] = 7;
@@ -17198,7 +17377,7 @@ void func_8012DA04(u8 *a)
             }
         }
         break;
-    case 5:
+    case 5: /* slow down and pull up */
     case 7:
         S16_AT(a, 0x44) -= 0x200;
         if (S16_AT(a, 0x44) <= 0x800) {
@@ -17212,6 +17391,7 @@ void func_8012DA04(u8 *a)
                 f |= 2;
             }
         } else if (S16_AT(a, 0x52) < 0) {
+            /* up again, towards the horizontal */
             if (S16_AT(a, 0x6A) <= 0) {
                 S16_AT(a, 0x6A) = 0;
                 f |= 2;
@@ -17228,6 +17408,7 @@ void func_8012DA04(u8 *a)
         f_ResolveActorAreaPlanePosition(a);
         f_ResolveActorFacingTerrainContact(a, S16_AT(a, 0x64), 0);
         f_ProbeActorTerrainAlongFacing(a, 0, S16_AT(a, 0x66));
+        /* carrying him */
         if (a[0x5E] == 2) {
             if (a[6] == 5) {
                 a[6] = 7;
@@ -17246,6 +17427,7 @@ void func_8012DA04(u8 *a)
                 }
             }
         }
+        /* slow and horizontal: back to its height */
         if ((f & 3) != 3) {
             break;
         }
@@ -17265,7 +17447,7 @@ void func_8012DA04(u8 *a)
         a[7] = 0;
         a[6]++;
         break;
-    case 8:
+    case 8: /* Tomba gets free, or it drops him. */
         if (func_8012F634(a) != 0) {
             g_Tomba[5] = 0x18;
             g_Tomba[6] = 3;
@@ -17278,7 +17460,7 @@ void func_8012DA04(u8 *a)
         } else {
             func_8012F56C(a);
         }
-    case 6:
+    case 6: /* back to its height; then it wanders again */
         f_BobActorVertically(a);
         f_ResolveActorAreaPlanePosition(a);
         if ((s16)func_8012EAF4(a, 0x2800) == 0) {
@@ -17347,6 +17529,8 @@ static inline void e0a8_done(Actor *actor)
     actor->tintCode &= 0xBF;
     actor->timer = actor->y - U16_AT(actor, 0x70);
 }
+/* A flying creature that has been hit: it falls spinning, lies for up to 100 frames, and gets up. a[7]: 0
+ * falling, 1 on the ground, 2 time is up. */
 void func_8012E0A8(u8 *a)
 {
     s32 f = 0;
@@ -17369,6 +17553,7 @@ void func_8012E0A8(u8 *a)
             S16_AT(a, 0x58) = U16_AT(a, 0x58) & 0xFFF;
         }
         f_ResolveActorAreaPlanePosition(a);
+        /* near the ground it does not spin */
         if (a[0x29] != 0 || f_ProbeActorTerrainAlongFacing(a, 0, (s16)(U16_AT(a, 0x66) + 0x32)) == 1) {
             f_SetActorAnimationAndPart2Model(a, 5, 4);
             S16_AT(a, 0x52) = 0;
@@ -17380,6 +17565,7 @@ void func_8012E0A8(u8 *a)
             e0a8_hop(a);
         }
         S16_AT(a, 0x4A) = 0x10;
+        /* the tint by its kind */
         if (a[5] == 5) {
             if (a[2] == 0x1C) {
                 f_SetActorRenderTint(a, 0xFF, 0, 0x77);
@@ -17393,6 +17579,7 @@ void func_8012E0A8(u8 *a)
         f_ResolveActorAreaPlanePosition(a);
         U16_AT(a, 0x32) += U16_AT(a, 0x4A);
         f_ResolveActorRadialTerrainContact(a, S16_AT(a, 0x64), 0, S16_AT(a, 0x60));
+        /* falling */
         switch (a[7]) {
         case 0:
             if (S16_AT(a, 0x58) < -0x400) {
@@ -17416,7 +17603,7 @@ void func_8012E0A8(u8 *a)
                 U16_AT(a, 0x58) &= 0xFFF;
             }
             break;
-        case 1:
+        case 1: /* bit 0 = level again, bit 1 = turned the right way */
             if (S16_AT(a, 0x58) <= 0) {
                 S16_AT(a, 0x58) = 0;
                 f = 1;
@@ -17435,6 +17622,7 @@ void func_8012E0A8(u8 *a)
             } else {
                 S16_AT(a, 0x42)--;
             }
+            /* No ground any more: it falls again. */
             if (a[0x29] == 0 && f_ProbeActorTerrainAlongFacing(a, 0, (s16)(U16_AT(a, 0x86) - U16_AT(a, 0x84))) != 1) {
                 f_SetActorAnimationAndPart2Model(a, 6, 0);
                 e0a8_hop(a);
@@ -18335,7 +18523,7 @@ void f_UpdateFirstReadyOrNotKujaraFoundSequence(Actor *actor)
     Pos0344 pos;
 
     switch (actor->step) {
-    case 0:
+    case 0: /* found: it slides off down the slope */
         f_BeginScriptedInteractionAudio(1, 1);
         actor->mirrored = 1;
         if (actor->animation != 0x6A) {
@@ -18347,7 +18535,7 @@ void f_UpdateFirstReadyOrNotKujaraFoundSequence(Actor *actor)
         f_SettleActorOnTerrain(actor, 0, 0x80);
         f_ApplyActorOrientationToRotation(actor, 1);
         actor->step++;
-    case 1:
+    case 1: /* faster and faster */
         actor->speed -= actor->rotZ << 2;
         if (actor->speed < -0x4000) {
             actor->speed = -0x4000;
@@ -18364,7 +18552,7 @@ void f_UpdateFirstReadyOrNotKujaraFoundSequence(Actor *actor)
             }
         }
         break;
-    case 2:
+    case 2: /* on the flat part */
         f_AdvanceActorAlongVelocity(actor, 0);
         f_ResolveActorAreaPlanePositionAndDirection(actor);
         f_AdvanceActorAnimationAndStoreCompletion(actor);
@@ -18375,6 +18563,7 @@ void f_UpdateFirstReadyOrNotKujaraFoundSequence(Actor *actor)
         if (actor->speed >= -0x17FF) {
             actor->speed = -0x1800;
         }
+        /* It goes up at the end: it is thrown into the air. */
         if (actor->onGround != 0 && actor->unk62 > 0x280) {
             actor->speed = -0x2C00;
             actor->velY = -0x2800;
@@ -18385,7 +18574,7 @@ void f_UpdateFirstReadyOrNotKujaraFoundSequence(Actor *actor)
             actor->step++;
         }
         break;
-    case 3:
+    case 3: /* in the air */
         actor->speed += 0x70;
         if (actor->speed >= 0) {
             actor->speed = 0;
@@ -18398,6 +18587,7 @@ void f_UpdateFirstReadyOrNotKujaraFoundSequence(Actor *actor)
             actor->velY = 0x3E00;
         }
         POS_Y(actor) += actor->velY << 8;
+        /* It lands, with snow until the area is purified. */
         if (actor->velY > 0) {
             f_SettleActorOnTerrain(actor, 0, 0x80);
             if (actor->onGround != 0) {
@@ -18420,7 +18610,7 @@ void f_UpdateFirstReadyOrNotKujaraFoundSequence(Actor *actor)
             }
         }
         break;
-    case 4:
+    case 4: /* It gets up: found. */
         if (f_AdvanceActorSkeletalAnimation(actor) != 2) {
             if (actor->animation != 0xE2) {
                 f_SetActorModelResources(actor, -1, 0);
@@ -18842,6 +19032,7 @@ void f_UpdateSecondReadyOrNotKujaraActor(Actor *actor) {
             }
             actor->onGround = 0;
             actor->step = 0;
+            /* still hidden, or already found */
             if (!(g_EventReadyOrNotHereICome & 8)) {
                 actor->x = 0xFC0;
                 actor->y = -0x2784;
@@ -18867,6 +19058,7 @@ void f_UpdateSecondReadyOrNotKujaraActor(Actor *actor) {
         }
         break;
     case 1:
+        /* what it is doing */
         switch (actor->subState) {
         case 0:
             f_UpdateSecondReadyOrNotKujaraFoundSequence(actor);
@@ -18887,13 +19079,13 @@ void f_UpdateSecondReadyOrNotKujaraActor(Actor *actor) {
         actor->onGround = 0;
         actor->hitAngle = 0;
         break;
-    case 2:
+    case 2: /* what Tomba has done to it */
         if (f_TestKujaraRanchActorVisibleForApproxLocation(actor)) {
             f_AdvanceActorAnimationAndStoreCompletion(actor);
             f_UpdateActorScaledOffsetModelTransforms(actor);
         }
         switch (actor->subState) {
-        case 3:
+        case 3: /* found by Tomba, who stands next to it */
             f_BeginScriptedInteractionAudio(1, 1);
             tomba = g_Tomba;
             tomba->y = -0x25DA;
@@ -18916,7 +19108,7 @@ void f_UpdateSecondReadyOrNotKujaraActor(Actor *actor) {
             actor->step = 0;
             actor->renderKind &= 0x3F;
             break;
-        case 1:
+        case 1: /* hit */
             if (actor->step == 0) {
                 actor->height = 0x60;
                 actor->heightOffset = 0;
@@ -19161,6 +19353,7 @@ void f_UpdateBigSackPickupActor(Actor *actor)
 
 extern u8 D_8014163C[];
 s32 f_TestKujaraRanchActorVisibleForApproxLocation();
+/* Lifecycle of the flying creatures of the ranch: state 1 its own states, state 2 what Tomba has done to it. */
 void func_80131F6C(Actor *actor)
 {
     u8 *g;
@@ -19185,6 +19378,7 @@ void func_80131F6C(Actor *actor)
         break;
     case 1:
         ((void (*)())f_TestKujaraRanchActorVisibleForApproxLocation)(actor);
+        /* still for a few frames after a hit */
         if (actor->hitAngle != 0) {
             actor->hitAngle--;
         } else {
@@ -19193,9 +19387,11 @@ void func_80131F6C(Actor *actor)
             }
             actor->unk7C = f_AdvanceActorSkeletalAnimation(actor);
             actor->unk4E = (actor->unk4E + D_80141B0C[S16_AT(actor, 0x7A)]) & 0xFFF;
+            /* its wings go up and down with the animation */
             if (actor->unk7C == 1) {
                 actor->unk4E = 0;
             }
+            /* 0 wait, 1 watch, 2 wander, 3 turn, 4 attack */
             switch (actor->subState) {
             case 0:
                 func_801323A4(actor);
@@ -19215,6 +19411,7 @@ void func_80131F6C(Actor *actor)
             }
             actor->onGround = 0;
             actor->contactSide = 0;
+            /* the noise of its wings */
             if (actor->active != 0 && D_80141B00[S16_AT(actor, 0x7A)] != 0 && *(u16 *)(actor->sequence + 4) == 1) {
                 f_PlaySoundEffect(0x8F, 0, 0);
             }
@@ -19225,6 +19422,7 @@ void func_80131F6C(Actor *actor)
         break;
     case 2:
         f_TestAndQueueActorForRender(actor);
+        /* hit, grabbed, ice candy, thrown away */
         switch (actor->subState) {
         case 0:
         case 4:
@@ -19737,7 +19935,7 @@ void f_UpdateBigIcePigHitSequence(u8 *a) {
     s32 s, x2, t;
     Actor *b;
     switch (a[6]) {
-    case 0:
+    case 0: /* What it was going to throw flies off, or breaks. */
         if (a[0xBF] != 0 && (b = PTR_AT(a, 0x10)) != 0) {
             if (b->subState < 2 && AS_U16(b->scaleX) >= 0x800) {
                 b->velY = 0;
@@ -19754,6 +19952,7 @@ void f_UpdateBigIcePigHitSequence(u8 *a) {
         a[0x5E] = 1;
         a[0xBF] = 0;
         PTR_AT(a, 0x10) = 0;
+        /* turn to where the blow came from */
         if (S16_AT(a, 0x64) != -1) {
             S16_AT(a, 0x56) = U16_AT(a, 0x64);
             S16_AT(a, 0x64) = -1;
@@ -19762,18 +19961,20 @@ void f_UpdateBigIcePigHitSequence(u8 *a) {
         }
         f_PlaySoundEffect(0x95, 0xF, 0);
         f_SetActorAnimationIfChanged(a, 1, 8);
+        /* one hit makes it smaller, the next one breaks it */
         if (U16_AT(a, 0xB8) == 0x1200) {
             S16_AT(a, 0x66) = 0xE00;
         } else {
             S16_AT(a, 0x66) = 0xC00;
         }
+        /* the number of hits of this pig, in half a byte */
         if (a[3] < 2) {
             u8 *g1 = (u8 *)&g_GameState;
             g1[0x19A] += 1 << (a[3] * 4);
         }
         a[6]++;
         break;
-    case 1:
+    case 1: /* drops of water while it gets smaller */
         if (!(g_FrameCounter_u16 & 3)) {
             i = 0;
             n = (rand() & 1) + 2;
@@ -19788,6 +19989,7 @@ void f_UpdateBigIcePigHitSequence(u8 *a) {
                 f_SpawnTransientEffectAtFixedPosition(0x504, v, -0x32);
             }
         }
+        /* the size it has to reach; the box follows it */
         { u16 w = U16_AT(a, 0xB8) - 0x20;
         U16_AT(a, 0xB8) = w;
         if (S16_AT(a, 0x66) >= w) {
@@ -19811,7 +20013,7 @@ void f_UpdateBigIcePigHitSequence(u8 *a) {
         S16_AT(a, 0x84) = x2;
         S16_AT(a, 0x86) = x2 + s * 0x110 / 0x1000;
         break;
-    case 2:
+    case 2: /* back to its normal states */
         if (--S16_AT(a, 0x40) == 0) {
             a[0x5E] = 0;
             a[0x2B] = 0;
@@ -19822,12 +20024,13 @@ void f_UpdateBigIcePigHitSequence(u8 *a) {
             a[5] = 0;
         }
         break;
-    case 3:
+    case 3: /* The last hit: the first pig ends event 0x15. */
         if (a[3] == 0 && f_UpdateEvent(0x15) < 0) {
             u8 *g2 = (u8 *)&g_GameState;
             g2[0x19A]--;
         }
         b = (u8 *)f_AllocateActor(0, 3, 2, 0xD);
+        /* an ordinary pig comes out of it */
         if (b != 0) {
             f_SpawnTransientEffectAtFixedPosition(0x504, a + 0x2C, -0x32);
             *(void (**)())((u8 *)&b->callback) = func_80124394;
@@ -19843,6 +20046,7 @@ void f_UpdateBigIcePigHitSequence(u8 *a) {
         break;
     }
     S16_AT(a, 0x32) += 0x1E;
+    /* It stays on the ground all the time. */
     if (f_ResolveActorAreaPlanePosition(a) != 0) {
         if (a[0x29] == 0) {
             t = f_ProbeActorTerrainAlongFacing(a, 0, (s16)(U16_AT(a, 0x86) - U16_AT(a, 0x84)));
@@ -19969,6 +20173,8 @@ void func_80133FF4(u8 *a);
 void func_80134350(Actor *a);
 void func_80134998(Actor *a);
 void func_80134CB4(Actor *a);
+/* Lifecycle of the pigs that roll: subState 0 sleeps in the snow (only before the area is purified), 1 walks
+ * about, 2 attacks. */
 void func_80133A88(Actor *actor)
 {
     s8 **t;
@@ -19996,6 +20202,7 @@ void func_80133A88(Actor *actor)
         AS_S32(actor->resource) = (s32)t[0x68 / 4];
         S16_AT(actor, 0x6A) = -1;
         actor->renderKind = 0;
+        /* purified: they are awake from the start */
         if (g_PurifiedAreas & 0x10) {
             actor->flags = 0x11;
             f_SetActorAnimationAndPartModels(actor, 1);
@@ -20016,6 +20223,7 @@ void func_80133A88(Actor *actor)
         if (actor->subState != 0) {
             f_TestKujaraRanchActorVisibleForApproxLocation(actor);
         }
+        /* still for a few frames after a hit */
         if (actor->hitAngle != 0) {
             actor->hitAngle--;
         } else {
@@ -20026,6 +20234,7 @@ void func_80133A88(Actor *actor)
                 return;
             }
             actor->unk68 = f_AdvanceActorSkeletalAnimation(actor);
+            /* its own states */
             switch (actor->subState) {
             case 0:
                 func_80133E7C(actor);
@@ -20040,6 +20249,7 @@ void func_80133A88(Actor *actor)
         }
         actor->onGround = 0;
         actor->contactSide = 0;
+        /* It does not leave its part of the area. */
         if (actor->z < 0x19FD) {
             actor->z = 0x19FD;
         }
@@ -20047,10 +20257,10 @@ void func_80133A88(Actor *actor)
             f_UpdateActorScaledOffsetModelTransforms(actor);
         }
         break;
-    case 2:
+    case 2: /* what Tomba has done to it */
         f_TestAndQueueActorForRender(actor);
         switch (actor->subState) {
-        case 0:
+        case 0: /* hit */
         case 4:
         case 5:
         case 6:
@@ -20062,7 +20272,7 @@ void func_80133A88(Actor *actor)
                 }
             }
             break;
-        case 1:
+        case 1: /* grabbed */
             actor->unk68 = f_AdvanceActorSkeletalAnimation(actor);
             if (actor->step == 0) {
                 actor->tintCode &= 0xBF;
@@ -20074,13 +20284,13 @@ void func_80133A88(Actor *actor)
             actor->rotZ = 0x800;
             actor->rotY = (AS_U16(actor->rotY) + 0x800) & 0xFFF;
             break;
-        case 11:
+        case 11: /* It becomes an ice candy. */
             if (f_SpawnIceCandyPickup(actor, 0, 1) != 0) {
                 actor->state = 3;
                 return;
             }
             actor->subState = 2;
-        case 2:
+        case 2: /* thrown away */
         case 7:
         case 8:
             func_80134CB4(actor);
@@ -20154,6 +20364,7 @@ void func_80133E7C(u8 *a) {
     }
 }
 
+/* A rolling pig walking about: a[6] 0 looks for Tomba, 1 choose, 2 stand, 3 turn, 4 walk. */
 void func_80133FF4(u8 *a) {
     s32 r;
     s32 hi;
@@ -20165,9 +20376,11 @@ void func_80133FF4(u8 *a) {
     switch (a[6]) {
     case 0:
         func_80135570(a, 0);
+        /* t = 1 when he is near and in front, else further */
         if (S16_AT(a, 0x42) == 0) {
             t = (s16)func_80135250(a, 0);
             if (t != 0) {
+                /* by chance: turn and look, attack (a[5] = 2), or go on */
                 if (t == 1) {
                     r = 8;
                     hi = 0xE;
@@ -20194,7 +20407,7 @@ void func_80133FF4(u8 *a) {
                 }
             }
         }
-    case 1:
+    case 1: /* how long, and what */
         t = rand() & 0xF;
         if (t < 4) {
             S16_AT(a, 0x40) = 0x3C;
@@ -20230,7 +20443,7 @@ void func_80133FF4(u8 *a) {
             a[0xBE] ^= 1;
         }
         break;
-    case 4:
+    case 4: /* walk */
         switch (a[7]) {
         case 0:
             if (a[0xBE] == 0) {
@@ -20240,6 +20453,7 @@ void func_80133FF4(u8 *a) {
             }
             a[7]++;
         case 1:
+            /* something in its way: turn */
             if (a[0x5F] != 0 && !((a[0x5F] ^ a[0xBE]) & 1)) {
                 r = 0x10;
             } else {
@@ -20249,6 +20463,7 @@ void func_80133FF4(u8 *a) {
                 S16_AT(a, 0x6E) = 0;
                 a[6] = 3;
             } else if (!(r & 3)) {
+                /* or if the ground ends in front of it: turn */
                 a[6]++;
             } else if (!(r & 2) && f_ClassifyActorTerrainAlongFacing(a, S16_AT(a, 0x80), (s16)(U16_AT(a, 0x86) - U16_AT(a, 0x84))) == 0 &&
                        g_GroundHeight_s16 - S16_AT(a, 0x32) >= 0x259) {
@@ -20275,13 +20490,15 @@ void f_SetActorBoundsFromTable(Actor *a, s32 i);
 s32 f_IsTombaOnActorFacingSide(Actor *a);
 s32 f_TurnActorAroundAtSpeed(Actor *a, s32 sp);
 void func_80135570(Actor *a, s32 k);
+/* A pig attacks by rolling: it turns to Tomba, jumps into a ball, spins for half a second, rolls at him,
+ * stops, and stands up. */
 void func_80134350(Actor *actor)
 {
     s32 f = 0;
     s32 r;
 
     switch (actor->step) {
-    case 0:
+    case 0: /* Is he behind? then turn first */
         actor->unk52 = 0;
         if (f_IsTombaOnActorFacingSide(actor) == 0) {
             actor->step = 2;
@@ -20298,7 +20515,7 @@ void func_80134350(Actor *actor)
             actor->step++;
         }
         break;
-    case 2:
+    case 2: /* the ball: rotZ turns faster and faster */
         if (actor->unk6E < 0) {
             if (f_IsTombaOnActorFacingSide(actor) != 0) {
                 actor->unk6E = 0;
@@ -20314,6 +20531,7 @@ void func_80134350(Actor *actor)
         if (actor->unk52 > 0x100) {
             actor->unk52 = 0x100;
         }
+        /* subStep: 0 jump, 1 land, 2 spin on the spot, 3 go */
         switch (actor->subStep) {
         case 0:
             func_80135570(actor, 1);
@@ -20366,16 +20584,18 @@ void func_80134350(Actor *actor)
             break;
         }
         break;
-    case 3:
+    case 3: /* It rolls at 0x3200. */
         actor->rotZ = (actor->rotZ + actor->unk52) & 0xFFF;
         if (!(g_FrameCounter_u16 & 3)) {
             f_SpawnJitteredActorEffect(actor, 1);
         }
+        /* r & 0x10 = something in its way hit it */
         if (actor->contactSide == 0 || ((actor->contactSide ^ actor->mirrored) & 1)) {
             r = (s16)func_80134EBC(actor, 1);
         } else {
             r = 0x10;
         }
+        /* hit: it goes to state 2 */
         if (r & 0x10) {
             actor->state = 2;
             actor->flags = 1;
@@ -20388,6 +20608,7 @@ void func_80134350(Actor *actor)
             }
             break;
         }
+        /* It has hit Tomba: bounce back. */
         if (actor->behaviour != 0) {
             actor->step = 5;
             actor->subStep = 0;
@@ -20395,9 +20616,11 @@ void func_80134350(Actor *actor)
             break;
         }
         f = (s16)func_80135250(actor, 1);
+        /* the edge of the ground */
         if (f == 0 && f_ClassifyActorTerrainAlongFacing(actor, 0x12C, (s16)(actor->height - actor->heightOffset)) == 0 && g_GroundHeight_s16 - actor->y > 0x258) {
             actor->subStep = 1;
         }
+        /* no longer near him: brake */
         switch (actor->subStep) {
         case 0:
             if (f == 1) {
@@ -20414,7 +20637,7 @@ void func_80134350(Actor *actor)
             break;
         }
         break;
-    case 4:
+    case 4: /* braking */
         f_SpawnJitteredActorEffect(actor, 1);
         f_SpawnJitteredActorEffect(actor, 1);
         func_80134EBC(actor, 1);
@@ -20425,7 +20648,7 @@ void func_80134350(Actor *actor)
             actor->step++;
         }
         break;
-    case 5:
+    case 5: /* up again */
         switch (actor->subStep) {
         case 0:
             func_80135570(actor, 1);
@@ -20443,7 +20666,7 @@ void func_80134350(Actor *actor)
                 actor->subStep = 2;
                 f_SetActorAnimationAndPartModels(actor, 4);
             }
-        case 2:
+        case 2: /* It stops with its feet down. */
             actor->rotZ += actor->unk52;
             if (actor->rotZ >= 0) {
                 actor->rotZ = 0;
@@ -22849,6 +23072,7 @@ void func_801397C0(Actor *actor) {
 }
 
 extern u8 g_PigBallMinifiedPig;
+/* A ball of pig that bounces about waiting to be caught: after 90 frames off the screen it is lost. */
 void func_801398DC(u8 *a)
 {
     s32 r;
@@ -22890,6 +23114,7 @@ void func_801398DC(u8 *a)
             }
         }
         f_ResolveActorAreaPlanePosition(a);
+        /* a[5]: 0 rest, 1 wait for its animation, 2 in the air */
         switch (a[5]) {
         case 0:
             if (--S16_AT(a, 0x40) == 0) {
@@ -22905,7 +23130,7 @@ void func_801398DC(u8 *a)
                 S16_AT(a, 0x66) = U16_AT(a, 0xE) - 1;
             }
             break;
-        case 2:
+        case 2: /* a jump */
             U16_AT(a, 0x32) += (s32)(U16_AT(a, 0x4A) << 16) >> 24;
             U16_AT(a, 0x4A) += U16_AT(a, 0x50);
             if (S16_AT(a, 0x66) != 0) {
@@ -22923,6 +23148,7 @@ void func_801398DC(u8 *a)
                 } else {
                     r = f_ProbeActorTerrainAlongFacing(a, 0, 0x1E);
                 }
+                /* r = the ground; it is lost on ground of kind 7 */
                 if (r != 0) {
                     if (r == 2 && ((g_GroundFlags_u16 >> 8) & 0xF) == 7) {
                         g_PigBallMinifiedPig = 0;
@@ -22941,6 +23167,7 @@ void func_801398DC(u8 *a)
             break;
         }
         f_TestAndQueueActorForRender(a);
+        /* off the screen for too long: lost */
         switch (S16_AT(a, 0x60)) {
         case 0:
             if (a[1] == 0) {
@@ -22960,6 +23187,7 @@ void func_801398DC(u8 *a)
         a[0x29] = 0;
         break;
     case 2:
+        /* caught */
         switch (a[5]) {
         case 0:
         case 1:
@@ -23543,6 +23771,8 @@ extern s32 D_1F800014[];
 extern u8 D_1F800135;
 extern u8 D_800D3E68[];
 extern u8 g_ButtonsPressedThisFrame_u8Array[];
+/* Draw the falling snow: points at random places (always the same sequence) in a cube of 0x800 that moves
+ * with the camera, so that they seem to be still in the world. */
 void func_8013AD90(u8 *a)
 {
     s16 v[4];
@@ -23559,6 +23789,7 @@ void func_8013AD90(u8 *a)
 
     sz = &D_1F800080_s32;
     fl = sz;
+    /* only if there is room */
     if (D_1F800135 == 0) {
         lim = (u32)D_800D3E68;
     } else {
@@ -23576,6 +23807,7 @@ void func_8013AD90(u8 *a)
     dy <<= 11;
     dz <<= 11;
     dx >>= 12;
+    /* the corner of the cube, in front of the camera */
     dy >>= 12;
     dz >>= 12;
     v[0] = *(u16 *)(c + 2) - 0x400;
@@ -23594,6 +23826,7 @@ void func_8013AD90(u8 *a)
     m[5] += *(s32 *)(c + 0x3C);
     m[6] += *(s32 *)(c + 0x40);
     m[7] += *(s32 *)(c + 0x44);
+    /* the first point */
     SetTransMatrix(m);
     {
         T2SVec *sv0 = &g_ScratchVectorA_T2SVec;
@@ -23604,6 +23837,7 @@ void func_8013AD90(u8 *a)
         seed = seed * 0x7D2B89DD + 1;
         sv0->vz = ((seed >> 16) + dz) & 0x7FF;
         seed = seed * 0x7D2B89DD + 1;
+        /* as many as the wind has brought */
         for (i = *(s16 *)(q + 2); i >= 0; i--) {
             s32 x, y, z, zz;
             gte_ldv0(&g_ScratchVectorA_T2SVec);
@@ -23618,6 +23852,7 @@ void func_8013AD90(u8 *a)
                 seed = seed * 0x7D2B89DD + 1;
                 z = ((seed >> 16) + dz) & 0x7FF;
                 zz = v[2] + z;
+                /* none under the roof there */
                 if (zz > 10000) {
                     if (!(v[1] + y < -0x2327)) {
                         continue;
@@ -23635,6 +23870,7 @@ void func_8013AD90(u8 *a)
                 gte_stsxy(&p->x);
                 gte_stsz(sz);
                 if (p->x < 320) {
+                    /* two pixels when near, one when far */
                     if (*sz < 0x600) {
                         p->wh = 0x20002;
                     } else {
@@ -23674,6 +23910,8 @@ extern u8 D_800A1CCC[];
 extern u8 D_80143B4C[];
 extern u8 D_80143270[];
 extern u8 D_80143198[];
+/* Draw the effects of the area: lights in the last section (planes 0x2C and up); the snow and six moving
+ * sheets before it is purified; other moving ones after that; two flickering lights in planes 2 to 4. */
 void func_8013B118(u8 *arg)
 {
     u8 *a = arg;
@@ -23683,6 +23921,7 @@ void func_8013B118(u8 *arg)
     s32 *d = &D_1F800090;
 
     f_SetEffectProjectionTransform(6);
+    /* the last section */
     if (g_Tomba_zone >= 0x2C) {
         B118Ids4 ids = D_8010A3DC;
         B118Pts9 pts = D_8010A3EC;
@@ -23693,6 +23932,7 @@ void func_8013B118(u8 *arg)
 
         gte_ldfcdir(0, 0, 0);
         *d = 0;
+        /* nine fixed lights */
         for (i = 0; i < 9; i++) {
             gte_ldv0(&pts.v[i]);
             if (func_80032EB8(0) == 0) {
@@ -23707,6 +23947,7 @@ void func_8013B118(u8 *arg)
         s16 v[3];
 
         v[0] = 0x4E00;
+        /* 64 points round a ring, placed by a small random sequence */
         for (i = 0; i < 0x40; i++, ang += 0x40) {
             v[0] = (rcos(ang * 2) * 150 >> 12) + 0x4E00;
             v[1] = (rsin(ang) * 150 >> 12) - 0x17BE;
@@ -23724,6 +23965,7 @@ void func_8013B118(u8 *arg)
         }
         return;
     }
+    /* not purified: snow, and six sheets that fade in and out */
     if (!(g_PurifiedAreas & 0x10)) {
         func_8013AD90(a);
         if (a[5] == 0) {
@@ -23737,6 +23979,7 @@ void func_8013B118(u8 *arg)
             }
         }
         *(s16 *)(q + 6) += 4;
+        /* the texture moves */
         if (*(s16 *)(q + 6) >= 0x40) {
             *(s16 *)(q + 6) -= 0x40;
         }
@@ -23754,6 +23997,7 @@ void func_8013B118(u8 *arg)
             }
         }
     } else {
+        /* purified: two others, with a moving texture */
         if (g_FrameCounter_u16 & 1) {
             *(u16 *)(q + 6) = (*(u16 *)(q + 6) + 0x20) & 0xF8;
         }
@@ -23773,6 +24017,7 @@ void func_8013B118(u8 *arg)
         }
     }
 tail:
+    /* two lights that flicker */
     if ((u32)(g_TombaZone - 2) < 3) {
         B118B4 b4 = D_8010A490;
         B118Vec v8 = D_8010A494;
@@ -24637,6 +24882,8 @@ do {
     return f;
 }
 
+/* Draw a batch of textured quads with fog by depth. Mode bits 0-1: depth by the furthest (1) or the nearest
+ * (2) corner, else the average. */
 u32 *func_8013D568(u32 *f, u32 *ot, s32 n)
 {
     s32 sz[4];
@@ -24670,6 +24917,7 @@ u32 *func_8013D568(u32 *f, u32 *ot, s32 n)
                 T2_stflg(flg);
                 if (*flg >= 0) {
                     T2_stsxy(&p->x3);
+                    /* only if a corner is inside the screen */
                     if ((p->x0 < 320 || p->x1 < 320 || p->x2 < 320 || p->x3 < 320) &&
                         (p->y0 < 240 || p->y1 < 240 || p->y2 < 240 || p->y3 < 240)) {
                         p->uv1 = f[3];
@@ -24678,6 +24926,7 @@ u32 *func_8013D568(u32 *f, u32 *ot, s32 n)
                         T2_stsz2(&sz[2]);
                         T2_stsz3(&sz[3]);
                         mode = (c >> 24) & 3;
+                        /* the depth to sort by */
                         switch (mode) {
                         case 1:
                             do {
@@ -24723,6 +24972,7 @@ u32 *func_8013D568(u32 *f, u32 *ot, s32 n)
                         if ((u32)(*otz - 4) >= 0x7FC) {
                             *otz = -1;
                         }
+                        /* the fog of each corner */
                         if (*otz >= 0) {
                             FogVertex(&p->rgb0, sz[0]);
                             FogVertex(&p->rgb1, sz[1]);
