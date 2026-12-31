@@ -1764,8 +1764,9 @@ void func_8010CD70(u8 *a) {
     Tomba *p2;
 
     switch (a[6]) {
-    case 0:
+    case 0: /* what is it? */
         f_ResetTombaControlState(a);
+        /* a talk: only turn */
         if (S16_AT(a, 0x152) == 0x1200) {
             f_BeginScriptedInteractionAudio(1, 1);
             f_SetTombaAnimationIfChanged(a, 2, 6);
@@ -1783,6 +1784,7 @@ void func_8010CD70(u8 *a) {
         } else if (g_GameState.area == 7 && S16_AT(a, 0x152) == 0x1000) {
             a[6] = 2;
         } else {
+            /* to the door: 16 frames */
             if (S16_AT(a, 0x152) == 0x1500) {
                 g_ScriptedInteractionMode = 2;
             }
@@ -1813,7 +1815,7 @@ void func_8010CD70(u8 *a) {
             f_SetTombaAnimationIfChanged(p2, 4, 6);
         }
         break;
-    case 1:
+    case 1: /* walking, with steps each 7 frames */
         f_AdvanceActorSkeletalAnimation(a);
         S32_AT(a, 0x2C) += S16_AT(a, 0x4E) << 8;
         S32_AT(a, 0x34) += S16_AT(a, 0x52) << 8;
@@ -1824,7 +1826,7 @@ void func_8010CD70(u8 *a) {
             goto inc;
         }
         break;
-    case 2:
+    case 2: /* turn to the door */
         f_AdvanceActorSkeletalAnimation(a);
         if (S16_AT(a, 0x152) == 0x1100) {
             if (b[3] < 0x64 && S16_AT(a, 0x36) > S16_AT(b, 0x36)) {
@@ -1851,12 +1853,12 @@ void func_8010CD70(u8 *a) {
             }
         }
         break;
-    case 3:
+    case 3: /* open it */
         if (f_AdvanceActorSkeletalAnimation(a) == 1) {
             a[6]++;
         }
         break;
-    case 4:
+    case 4: /* go in */
         if (S16_AT(a, 0x152) == 0x1000) {
             a[5] = 2;
             a[6] = 0;
@@ -1872,7 +1874,7 @@ void func_8010CD70(u8 *a) {
         S16_AT(a, 0x2E) = U16_AT(b, 0x2E) + U16_AT(a, 0x7A);
         S16_AT(a, 0x36) = U16_AT(b, 0x36) - U16_AT(a, 0x7E);
         break;
-    case 5:
+    case 5: /* turn for the talk */
         f_AdvanceActorSkeletalAnimation(a);
         S16_AT(a, 0x56) = f_StepWrappedAngleToward(S16_AT(a, 0x7C), S16_AT(a, 0x56), 0x100);
         if (S16_AT(a, 0x56) == S16_AT(a, 0x7C)) {
@@ -1880,7 +1882,7 @@ void func_8010CD70(u8 *a) {
             a[6] = 0;
         }
         break;
-    case 6:
+    case 6: /* turn, then the player has control again if he has let go */
         f_SetTombaAnimationIfChanged(a, 2, 6);
         a[6]++;
         S16_AT(a, 0x7C) = bebc_yaw(a, S16_AT(b, 0x2E), S16_AT(b, 0x36)) & 0xFFF;
@@ -1895,7 +1897,7 @@ void func_8010CD70(u8 *a) {
             a[7] = 0;
         }
         break;
-    case 8:
+    case 8: /* turn: the actor changes its state */
         f_AdvanceActorSkeletalAnimation(a);
         S16_AT(a, 0x56) = f_StepWrappedAngleToward(S16_AT(a, 0x7C), S16_AT(a, 0x56), 0x100);
         if (S16_AT(a, 0x56) == S16_AT(a, 0x7C)) {
@@ -1907,7 +1909,7 @@ void func_8010CD70(u8 *a) {
             b[6] = 0;
         }
         break;
-    case 9:
+    case 9: /* wait a second */
         f_AdvanceActorSkeletalAnimation(a);
         if (--S16_AT(a, 0x40) == 0) {
             f_RestorePreviousCameraMode();
@@ -1917,7 +1919,7 @@ void func_8010CD70(u8 *a) {
             a[7] = 0;
         }
         break;
-    case 10:
+    case 10: /* turn: the action 0x1B */
         f_AdvanceActorSkeletalAnimation(a);
         S16_AT(a, 0x56) = f_StepWrappedAngleToward(S16_AT(a, 0x7C), S16_AT(a, 0x56), 0x100);
         if (S16_AT(a, 0x56) == S16_AT(a, 0x7C)) {
@@ -7094,6 +7096,7 @@ void f_PushPointAcrossTriangleEdge(u8 *a, s32 *b) {
     s32 *v;
     u8 *p;
 
+    /* which edges were crossed, one bit each; D_8013FF48 = by how much (negative) */
     switch (*(s32 *)(a + 4) & 0xF) {
     case 1:
         i = 0;
@@ -7107,7 +7110,7 @@ void f_PushPointAcrossTriangleEdge(u8 *a, s32 *b) {
     case 8:
         i = 3;
         break;
-    case 3:
+    case 3: /* two of them */
         i = D_8011FC18[1] > D_8011FC18[0];
         break;
     case 5:
@@ -7137,7 +7140,7 @@ void f_PushPointAcrossTriangleEdge(u8 *a, s32 *b) {
             i = 3;
         }
         break;
-    case 11:
+    case 11: /* three */
         if (D_8011FC18[3] > D_8011FC18[0]) {
             i = 1;
             if (D_8011FC18[3] > D_8011FC18[1]) {
@@ -7180,12 +7183,13 @@ void f_PushPointAcrossTriangleEdge(u8 *a, s32 *b) {
             i = D_8011FC18[1] > D_8011FC18[0];
         }
         break;
-    case 15:
+    case 15: /* all four */
     default:
         m = D_8011FC18[0];
         i = 0;
         for (j = 1; j < 4; j++) {
             v = &D_8011FC18[j];
+            /* Push it out by that much along the normal of the edge. */
             if (m < *v) {
                 i = j;
                 m = *v;
