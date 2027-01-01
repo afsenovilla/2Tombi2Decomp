@@ -157,13 +157,13 @@ public class LauncherActivity extends Activity {
         root.panel = sc;
         root.color = Look.TABS[page];
         LinearLayout cols = new LinearLayout(this);
-        boolean wide = getResources().getConfiguration().screenWidthDp >= 600 && page != 4;
+        boolean wide = getResources().getConfiguration().screenWidthDp >= 600 && page != 0 && page != 4;
         cols.setOrientation(wide ? LinearLayout.HORIZONTAL : LinearLayout.VERTICAL);
-        LinearLayout left = column(cols, wide, false), right = page == 4 ? left : column(cols, wide, true);
+        LinearLayout left = column(cols, wide, false), right = page == 0 || page == 4 ? left : column(cols, wide, true);
         sc.addView(cols);
         statusView = logView = null;
         switch (page) {
-            case 0: buildPlay(left, right); break;
+            case 0: buildPlay(left); break;
             case 1: buildGfx(left, right); break;
             case 2: buildControls(left, right); break;
             case 3: buildDebug(left, right); break;
@@ -258,8 +258,8 @@ public class LauncherActivity extends Activity {
     }
 
     // ---- the pages
-    private void buildPlay(LinearLayout left, LinearLayout right) {
-        if (newVersion != null && prefs.getBoolean("updates", true)) add(card(left, null), Look.row(this, 0, new Look.Btn(this, t("s.newver", newVersion), Look.Btn.NORMAL, new View.OnClickListener() { @Override public void onClick(View v) {
+    private void buildPlay(LinearLayout left) {
+        if (newVersion != null) add(card(left, null), Look.row(this, 0, new Look.Btn(this, t("s.newver", newVersion), Look.Btn.NORMAL, new View.OnClickListener() { @Override public void onClick(View v) {
             go(new Intent(Intent.ACTION_VIEW, Uri.parse(newPage)), 0);
         } })), 0);
         LinearLayout c = card(left, t("c.disc"));
@@ -284,17 +284,6 @@ public class LauncherActivity extends Activity {
         } });
         add(c, Look.row(this, 0, b), 10);
         if (!disc().exists() || copying) muted(c, t("l.disc"));
-
-        c = card(right, t("c.version"));
-        muted(c, t("l.version", version()));
-        final Look.Check up = new Look.Check(this, t("l.updates"), prefs.getBoolean("updates", true));
-        up.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) {
-            prefs.edit().putBoolean("updates", !up.on).apply();
-            lookForUpdate();
-            build();
-        } });
-        add(c, up, 4);
-
     }
     /** the game makes its memory cards by itself (port/shims/card.c): this is only for who wants to copy or edit them */
     private void buildSaves(LinearLayout col) {
@@ -345,7 +334,7 @@ public class LauncherActivity extends Activity {
     }
     /** asks GitHub once per start which versions are out; nothing about the player goes with it, and no answer is no notice */
     private void lookForUpdate() {
-        if (asked || !prefs.getBoolean("updates", true)) return;
+        if (asked) return;
         asked = true;
         final String mine = version();
         new Thread() { @Override public void run() {
@@ -627,6 +616,7 @@ public class LauncherActivity extends Activity {
             go(Intent.createChooser(LogProvider.share(LauncherActivity.this, all), null).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION), 0);
         } })), 6);
         muted(c, t("l.loghint"));
+        muted(c, t("l.version", version()));
         logView = Look.text(this, b.toString(), 11, Look.TEXT);
         logView.setTypeface(Typeface.MONOSPACE);
         add(c, logView, 8);

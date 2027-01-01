@@ -66,8 +66,8 @@ final class Text {
         t("s.badcard", "Not a memory card file (.mcd, .mcr, .mc, .srm or .gme of one 128 KB card).", "No es un archivo de tarjeta de memoria (.mcd, .mcr, .mc, .srm o .gme de una tarjeta de 128 KB).");
         t("q.replace", "Replace memory card {0}? The current one is kept as a copy.", "¿Sustituir la tarjeta de memoria {0}? La actual se guarda como copia.");
         t("s.imported", "Memory card {0} imported.", "Tarjeta de memoria {0} importada."); t("s.exported", "Memory card {0} exported.", "Tarjeta de memoria {0} exportada.");
-        t("c.version", "New versions", "Versiones nuevas"); t("l.version", "You have version {0}.", "Tienes la versión {0}.");
-        t("l.updates", "Tell me here when there is a new version", "Avisarme aquí cuando haya una versión nueva"); t("s.newver", "Version {0} is out: get it", "Ha salido la versión {0}: descargarla");
+        t("l.version", "You have version {0}.", "Tienes la versión {0}.");
+        t("s.newver", "Version {0} is out: get it", "Ha salido la versión {0}: descargarla");
         t("yes", "Yes", "Sí"); t("no", "No", "No"); t("ok", "OK", "Vale");
         t("c.shape", "Shape", "Forma"); t("shape.auto", "My screen's", "La de mi pantalla");
         t("l.shapehint", "A wider picture shows more of the scene on both sides; nothing is stretched. The menus and the videos stay 4:3.",

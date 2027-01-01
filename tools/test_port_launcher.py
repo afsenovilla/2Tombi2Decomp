@@ -147,9 +147,6 @@ def main():
     wait(app, lambda: w.disc_state == "ok")
     assert w.play_btn.isEnabled()
     wait(app, lambda: "8.0.0" in w.update_lbl.text())
-    w.set_updates(False)
-    w.refresh()
-    assert not w.update_lbl.text()
     for lang in P.LANGS:
         w.set_language(lang)
         for page in P.PAGES:

@@ -56,7 +56,7 @@ PAD_NAMES = {"leftshoulder": "LB", "rightshoulder": "RB", "lefttrigger+": "LT", 
              "rightstick": "R3", "start": "Start", "back": "Back", "guide": "Guide"}
 DEFAULTS = {"language": "en", "disc": "", "save_dir": "", "scale": 3, "fullscreen": False, "shape": "auto", "renderer": "",
             "res": 1, "filter": "sharp", "fps60": False, "rewind": False, "cheat_hp": False, "cheat_ap": False, "cheat_robe": False,
-            "cheat_jump": False, "debug_menu": False, "noclip": False, "options": "", "keys": DEFAULT_KEYS, "pad": DEFAULT_PAD, "updates": True,
+            "cheat_jump": False, "debug_menu": False, "noclip": False, "options": "", "keys": DEFAULT_KEYS, "pad": DEFAULT_PAD,
             "shader": "off", "shader_params": {}, "shader_favs": [], "textures": False, "texture_dir": "", "dump_textures": False}
 CHEATS = {"cheat_hp": "hp", "cheat_ap": "ap", "cheat_robe": "robe", "cheat_jump": "jump", "noclip": "noclip"}   # tomba2 --cheats
 FILTERS = ["sharp", "smooth", "scanlines", "aperture", "tv"]        # tomba2_view.c --filter
@@ -82,7 +82,7 @@ TEXT = {
         "s.nozip": "There is no disc image (.bin, .img, .iso or .chd) in that file.",
         "s.packed": "The launcher cannot open this kind of archive: unpack it first, or use .zip, .7z or .chd.",
         "s.space": "Not enough room to unpack the disc: {0} MB more are needed.",
-        "c.version": "New versions", "l.updates": "Tell me here when there is a new version", "l.version": "You have version {0}.", "s.newver": "Version {0} is out",
+        "l.version": "You have version {0}.", "s.newver": "Version {0} is out",
         "b.browse": "Browse…", "b.play": "Play", "b.stop": "Close the game", "b.copylog": "Copy log",
         "s.nodisc": "Pick your disc image.", "s.checking": "Checking the disc…",
         "s.ok": "Tomba! 2 USA (SCUS-94454), verified.",
@@ -176,7 +176,7 @@ TEXT = {
         "s.nozip": "En ese archivo no hay ninguna imagen de disco (.bin, .img, .iso o .chd).",
         "s.packed": "El launcher no abre este tipo de archivo comprimido: descomprímelo antes, o usa .zip, .7z o .chd.",
         "s.space": "No hay sitio para descomprimir el disco: faltan {0} MB.",
-        "c.version": "Versiones nuevas", "l.updates": "Avisarme aquí cuando haya una versión nueva", "l.version": "Tienes la versión {0}.", "s.newver": "Ha salido la versión {0}",
+        "l.version": "Tienes la versión {0}.", "s.newver": "Ha salido la versión {0}",
         "b.browse": "Elegir…", "b.play": "Jugar", "b.stop": "Cerrar el juego", "b.copylog": "Copiar registro",
         "s.nodisc": "Elige la imagen de tu disco.", "s.checking": "Comprobando el disco…",
         "s.ok": "Tomba! 2 USA (SCUS-94454), verificado.",
@@ -654,8 +654,7 @@ class App(QMainWindow):
         self.setStyleSheet(L.launcher_qss())
         self.build()
         self.check_disc()
-        if self.s["updates"]:
-            self.look_for_update()
+        self.look_for_update()
 
     def tr_(self, key, *args):
         t = TEXT[self.s["language"]].get(key) or TEXT["en"].get(key) or key
@@ -804,11 +803,6 @@ class App(QMainWindow):
             self.from_thread(lambda: done(r))
         threading.Thread(target=work, daemon=True).start()
 
-    def set_updates(self, on):
-        self.update = None
-        if on:
-            self.look_for_update()
-
     def set_language(self, code):
         if code != self.s["language"]:
             self.ask_pad(None)
@@ -834,12 +828,6 @@ class App(QMainWindow):
         w, lay = hbox(self.dot, self.status_lbl, spacing=10, margins=(0, 6, 0, 0))
         lay.setStretch(1, 1)
         c.addWidget(w)
-
-        c = self.card(f, self.tr_("c.version"))
-        c.addWidget(wrap_label(self.tr_("l.version", VERSION), "muted"))
-        cb = self.check("updates", self.tr_("l.updates"))
-        cb.toggled.connect(self.set_updates)
-        c.addWidget(cb)
         f.addStretch(1)
 
     def build_gfx(self, f):
@@ -991,6 +979,7 @@ class App(QMainWindow):
         self.log_text.setLineWrapMode(QPlainTextEdit.NoWrap)
         c.addWidget(self.log_text, 1)
         c.addWidget(wrap_label(self.tr_("c.logfile", self.log_path), "muted", sel=True))
+        c.addWidget(wrap_label(self.tr_("l.version", VERSION), "muted"))
         f.setStretch(f.count() - 1, 1)
         self.show_log()
 

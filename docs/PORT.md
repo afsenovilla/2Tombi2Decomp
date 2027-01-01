@@ -252,7 +252,7 @@ The same on the PC and Android:
   `PORT_TURBO` (3) times the speed, as far as the machine gets there; `shims/audio.c` squeezes each vblank's sound into the time it took.
   Without the button nothing changes; headless runs are not paced, so it does nothing there.
 - **New versions**: at start the launchers ask the GitHub API for the list of releases (pre-releases count), and show a link when one
-  is newer than `VERSION`. No answer, no notice; there is a box to turn it off. It never downloads by itself.
+  is newer than `VERSION`. No answer, no notice; always on since 2027-01-01 (no option, the user's choice; the version is on the Log page). It never downloads by itself.
 
 ### 0.2.3 Internal resolution, filters, rewind (2026-12-25)
 
