@@ -8,9 +8,10 @@ What you need
 -------------
 - Windows 10 or 11, 64-bit (the game is a 32-bit program that needs the 4 GB address space a 64-bit Windows
   gives it; a 32-bit Windows cannot map the PlayStation memory where the game expects it).
-- A disc image of Tomba! 2: The Evil Swine Return, USA version (SCUS-94454):
+- A disc image of Tomba! 2: The Evil Swine Return, USA version (SCUS-94454), or of the Spanish
+  Tombi! 2: Contra los cerdiablos (SCES-02687):
   a raw .bin (with or without its .cue), an .img, or an .iso. A raw .bin/.cue is best: an .iso has no
-  music or voices (the XA audio is not in a 2048-byte image). The European / Spanish "Tombi! 2" discs are
+  music or voices (the XA audio is not in a 2048-byte image). The other European "Tombi! 2" discs are
   not supported yet: the port says so if you pick one.
 - A .chd, or a .zip or .7z with the image inside, works too: the launcher unpacks it once (about 400 MB, in its
   "disc" folder; the file you picked is not needed after that). Unpack other archives (.rar...) first.
@@ -26,7 +27,7 @@ Starting the game
 
 The game window opens; closing it (or Escape) quits. Your memory cards are saved in the "saves" folder next
 to the launcher (tomba2_mc0.mcd, tomba2_mc1.mcd: the usual 128 KB card format of PlayStation emulators).
-You can import and export cards on the Play page.
+You can import and export cards on the Extras page.
 The launcher's settings are in tomba2-launcher.json and the game's log in tomba2.log, in the same folder
 (or in %APPDATA%\Tomba2-port if the folder is not writable). If something goes wrong, the launcher shows
 the error and tomba2.log has the details.

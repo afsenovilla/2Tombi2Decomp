@@ -3,18 +3,23 @@
 Update this file whenever something lands or a task is decided. Newest first.
 The step-by-step plan is docs/ROADMAP.md (tick its boxes as steps land).
 
+## 2027-01-02: version 0.2.2-beta
+
+- With the owner's yes: the Spanish disc, the widescreen ground and the launcher changes below (docs/releases/0.2.2-beta.md), published by
+  `.github/workflows/release.yml`. README and the packages' README files name the Spanish disc. Not tried: a real phone, a whole playthrough in Spanish.
+
 ## 2027-01-02: no holes in the ground with widescreen
 
 - Reported by the owner on Android: ground missing at the bottom after the fisherman catches Tomba. The game and the GPU drop faces too
-  close to the camera; the port now cuts them into pieces (docs/PORT.md 0.7). On master, for the next release; not seen on a phone yet.
+  close to the camera; the port now cuts them into pieces (docs/PORT.md 0.7). In 0.2.2-beta; not seen on a phone yet.
 
 ## 2027-01-01: the port plays the Spanish disc
 
 - The owner asked for the Spanish version as far as the first area, then a report. It boots, plays and saves; all 22 areas load. How it works, what was
   checked and what was not: docs/PORT.md 0.11. New: port/runtime/version.c, version_es.inc, tools/port_vermap.py; the PC launcher takes the disc.
-- Then, with the owner's yes, Android and the other areas: the app takes the disc (not released), the 22 areas played with a script on both discs behave the same,
+- Then, with the owner's yes, Android and the other areas: the app takes the disc, the 22 areas played with a script on both discs behave the same,
   speed measured. The save editors (PC, Android) read the item and event names at the Spanish addresses; before, the PC one listed wrong names for that disc.
-- Open: a whole playthrough, a real phone; the release waits for the owner's yes (README's "Play the port" names only the USA disc until then).
+- Open: a whole playthrough, a real phone.
 
 ## 2027-01-01: launchers, saved games off the Play page
 
