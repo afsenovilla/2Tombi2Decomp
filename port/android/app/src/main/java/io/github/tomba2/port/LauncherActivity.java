@@ -235,7 +235,7 @@ public class LauncherActivity extends Activity {
     /** a row of choices, the chosen one on parchment; it wraps when it does not fit */
     private void choices(LinearLayout card, String label, String[] names, int chosen, final Pick pick) {
         if (label != null) add(card, Look.text(this, label, 15, Look.TEXT), 8);
-        final Flow f = new Flow(this);
+        final Look.Row f = new Look.Row(this, 5);
         for (int i = 0; i < names.length; i++) {
             final int n = i;
             Look.Btn b = new Look.Btn(this, names[i], Look.Btn.SEG, new View.OnClickListener() { @Override public void onClick(View v) {
@@ -246,28 +246,6 @@ public class LauncherActivity extends Activity {
             f.addView(b);
         }
         add(card, f, 6);
-    }
-    /** children one after another, in as many lines as they need */
-    private static final class Flow extends ViewGroup {
-        private final int gap;
-        Flow(android.content.Context c) { super(c); gap = Look.px(c, 5); }
-        private int place(int w, boolean lay) {
-            int x = 0, y = 0, h = 0;
-            for (int i = 0; i < getChildCount(); i++) {
-                View v = getChildAt(i);
-                if (x > 0 && x + v.getMeasuredWidth() > w) { x = 0; y += h + gap; h = 0; }
-                if (lay) v.layout(x, y, x + v.getMeasuredWidth(), y + v.getMeasuredHeight());
-                x += v.getMeasuredWidth() + gap;
-                h = Math.max(h, v.getMeasuredHeight());
-            }
-            return y + h;
-        }
-        @Override protected void onMeasure(int ws, int hs) {
-            int w = MeasureSpec.getSize(ws);
-            for (int i = 0; i < getChildCount(); i++) getChildAt(i).measure(MeasureSpec.makeMeasureSpec(w, MeasureSpec.AT_MOST), MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED));
-            setMeasuredDimension(w, place(w, false));
-        }
-        @Override protected void onLayout(boolean ch, int l, int t, int r, int b) { place(r - l, true); }
     }
     private Look.Check check(final String key, String text) {
         final Look.Check c = new Look.Check(this, text, prefs.getBoolean(key, false));
@@ -307,7 +285,7 @@ public class LauncherActivity extends Activity {
         add(c, Look.row(this, 0, b), 10);
         if (!disc().exists() || copying) muted(c, t("l.disc"));
 
-        c = card(left, t("c.version"));
+        c = card(right, t("c.version"));
         muted(c, t("l.version", version()));
         final Look.Check up = new Look.Check(this, t("l.updates"), prefs.getBoolean("updates", true));
         up.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) {
@@ -317,14 +295,18 @@ public class LauncherActivity extends Activity {
         } });
         add(c, up, 4);
 
-        c = card(right, t("c.cards"));
+    }
+    /** the game makes its memory cards by itself (port/shims/card.c): this is only for who wants to copy or edit them */
+    private void buildSaves(LinearLayout col) {
+        LinearLayout c = card(col, t("c.cards"));
         muted(c, t("l.cards"));
         for (int i = 0; i < 2; i++) {
             final int n = i;
             File f = new File(saves(), CARDS[i]);
+            boolean used = hasSaves(f);
             TextView name = Look.text(this, t("l.card", i + 1), 15, Look.TEXT);
             name.setTypeface(Look.BOLD);
-            TextView when = Look.text(this, f.exists() ? t("card.has", DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT, new Locale(Text.LANGS[lang])).format(new Date(f.lastModified()))) : t("card.none"), 13.5f, Look.MUTED);
+            TextView when = Look.text(this, used ? t("card.has", DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT, new Locale(Text.LANGS[lang])).format(new Date(f.lastModified()))) : t("card.none"), 13.5f, Look.MUTED);
             add(c, Look.row(this, 10, name, when), 10);
             Look.Btn im = new Look.Btn(this, t("b.import"), Look.Btn.NORMAL, new View.OnClickListener() { @Override public void onClick(View v) { pick(IMPORT + n); } });
             Look.Btn ex = new Look.Btn(this, t("b.export"), Look.Btn.NORMAL, new View.OnClickListener() { @Override public void onClick(View v) {
@@ -334,9 +316,16 @@ public class LauncherActivity extends Activity {
             Look.Btn ed = new Look.Btn(this, t("b.edit"), Look.Btn.NORMAL, new View.OnClickListener() { @Override public void onClick(View v) {
                 startActivity(new Intent(LauncherActivity.this, SaveEditActivity.class).putExtra(SaveEditActivity.CARD, new File(saves(), CARDS[n]).getPath()).putExtra(SaveEditActivity.DISC, disc().getPath()));
             } });
-            ed.setEnabled(f.exists() && info != null && info.good() && !copying);
+            ed.setEnabled(used && info != null && info.good() && !copying);
             add(c, Look.row(this, 8, im, ex, ed), 5);
         }
+    }
+    /** a card the game has made but not saved on yet has none */
+    private static boolean hasSaves(File f) {
+        if (f.length() != CARD_SIZE) return false;
+        byte[] b = new byte[CARD_SIZE];
+        try (java.io.DataInputStream in = new java.io.DataInputStream(new FileInputStream(f))) { in.readFully(b); } catch (IOException e) { return false; }
+        return !SaveGame.of(b).isEmpty();
     }
 
     // ---- the notice of a new version
@@ -586,6 +575,7 @@ public class LauncherActivity extends Activity {
         LinearLayout c = card(left, t("c.cheats"));
         for (String[] k : CHEATS) add(c, check(k[0], t("l." + k[0])), 0);
         muted(c, t("l.cheathint"));
+        buildSaves(left);
         c = card(right, t("c.debug"));
         final Look.Check on = check("debug_menu", t("l.debug"));
         on.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) {

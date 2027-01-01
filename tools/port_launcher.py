@@ -69,12 +69,12 @@ TEXT = {
     "en": {
         "title": "Tomba! 2 (PC port)", "nav.play": "Play", "nav.gfx": "Graphics", "nav.controls": "Controls",
         "nav.debug": "Extras", "nav.log": "Log", "uilang": "Launcher language",
-        "help.play": "Pick your disc and press Play. Your saved games are here too.",
+        "help.play": "Pick your disc and press Play.",
         "l.shape": "Shape", "shape.auto": "My screen's",
         "l.shapehint": "A wider picture shows more of the scene on both sides; nothing is stretched. The menus and the videos stay 4:3.",
         "help.gfx": "How big the game window is and how the picture looks.",
         "help.controls": "Choose the keys and the buttons of your controller.",
-        "help.debug": "Cheats, the debug menu and options for tests.",
+        "help.debug": "Cheats, your saved games, the debug menu and options for tests.",
         "help.log": "What the game said the last time. Copy it if something goes wrong.",
         "c.disc": "Your game", "l.disc": "Your own disc image of Tomba! 2 USA (SCUS-94454): .cue, .bin, .img, .iso or .chd, or a .zip or .7z with it. "
         "You can also drop the file on this window. An .iso has no music or voices. A compressed one is unpacked once (about 400 MB).",
@@ -97,8 +97,8 @@ TEXT = {
         "s.cantrun": "The game could not be started: {0}", "s.copied": "Log copied ({0} lines).",
         "s.badopts": "The additional options have an unclosed quote.",
         "l.starting": "Starting the game…",
-        "c.cards": "Memory cards", "l.cards": "The game saves on two PlayStation memory cards (128 KB files, the format of the usual emulators). "
-        "Folder:", "l.card": "Card {0}", "card.none": "empty: the game creates it", "card.has": "last saved {0}",
+        "c.cards": "Saved games", "l.cards": "To save, just save inside the game: there is nothing to set up. This is only for bringing saves in, taking a copy out or changing them "
+        "(two memory cards, 128 KB files as the usual emulators use). Folder:", "l.card": "Card {0}", "card.none": "no saved games yet", "card.has": "last saved {0}",
         "b.import": "Import…", "b.export": "Export…", "b.open": "Open folder",
         "q.replace": "Replace memory card {0}? The current one is kept as {1}.",
         "s.badcard": "Not a memory card file (.mcd, .mcr, .mc, .srm or .gme of one 128 KB card).",
@@ -163,12 +163,12 @@ TEXT = {
     "es": {
         "title": "Tombi! 2 (port para PC)", "nav.play": "Jugar", "nav.gfx": "Gráficos", "nav.controls": "Controles",
         "nav.debug": "Extras", "nav.log": "Registro", "uilang": "Idioma del launcher",
-        "help.play": "Elige tu disco y pulsa Jugar. Aquí también están tus partidas guardadas.",
+        "help.play": "Elige tu disco y pulsa Jugar.",
         "l.shape": "Forma", "shape.auto": "La de mi pantalla",
         "l.shapehint": "Con una imagen más ancha se ve más escenario por los lados, sin estirar nada. Los menús y los vídeos siguen en 4:3.",
         "help.gfx": "El tamaño de la ventana del juego y cómo se ve la imagen.",
         "help.controls": "Elige las teclas y los botones de tu mando.",
-        "help.debug": "Trucos, el menú de depuración y opciones para pruebas.",
+        "help.debug": "Trucos, tus partidas guardadas, el menú de depuración y opciones para pruebas.",
         "help.log": "Lo que dijo el juego la última vez. Cópialo si algo falla.",
         "c.disc": "Tu juego", "l.disc": "La imagen de tu propio disco de Tomba! 2 USA (SCUS-94454): .cue, .bin, .img, .iso o .chd, o un .zip o .7z que la tenga. "
         "También puedes soltar el archivo en esta ventana. Un .iso no tiene música ni voces. Si está comprimida, se descomprime una vez (unos 400 MB).",
@@ -191,8 +191,8 @@ TEXT = {
         "s.cantrun": "No se pudo arrancar el juego: {0}", "s.copied": "Registro copiado ({0} líneas).",
         "s.badopts": "Las opciones adicionales tienen unas comillas sin cerrar.",
         "l.starting": "Arrancando el juego…",
-        "c.cards": "Tarjetas de memoria", "l.cards": "El juego guarda en dos tarjetas de memoria de PlayStation (archivos de 128 KB, el formato de los emuladores habituales). "
-        "Carpeta:", "l.card": "Tarjeta {0}", "card.none": "vacía: la crea el juego", "card.has": "guardada el {0}",
+        "c.cards": "Partidas guardadas", "l.cards": "Para guardar, guarda dentro del juego y ya está: no hay que preparar nada. Esto es solo para traer partidas, sacar una copia o cambiarlas "
+        "(dos tarjetas de memoria, archivos de 128 KB como los de los emuladores habituales). Carpeta:", "l.card": "Tarjeta {0}", "card.none": "aún sin partidas", "card.has": "guardada el {0}",
         "b.import": "Importar…", "b.export": "Exportar…", "b.open": "Abrir carpeta",
         "q.replace": "¿Sustituir la tarjeta de memoria {0}? La actual se guarda como {1}.",
         "s.badcard": "No es un archivo de tarjeta de memoria (.mcd, .mcr, .mc, .srm o .gme de una tarjeta de 128 KB).",
@@ -835,26 +835,6 @@ class App(QMainWindow):
         lay.setStretch(1, 1)
         c.addWidget(w)
 
-        c = self.card(f, self.tr_("c.cards"))
-        c.addWidget(wrap_label(self.tr_("l.cards"), "muted"))
-        self.saves_edit = QLineEdit(self.saves_dir())
-        self.saves_edit.setReadOnly(True)
-        w, lay = hbox(self.saves_edit, self.button(self.tr_("b.browse"), self.pick_saves),
-                      self.button(self.tr_("b.open"), self.open_saves))
-        lay.setStretch(0, 1)
-        c.addWidget(w)
-        self.card_ui = []
-        for n in range(2):
-            t = QLabel(self.tr_("l.card", n + 1))
-            t.setObjectName("cellTitle")
-            info = QLabel()
-            info.setObjectName("muted")
-            exp = self.button(self.tr_("b.export"), lambda n=n: self.export_card(n))
-            edit = self.button(self.tr_("b.edit"), lambda n=n: self.edit_card(n))
-            c.addWidget(hbox(t, info, None, self.button(self.tr_("b.import"), lambda n=n: self.import_card(n)), exp, edit)[0])
-            self.card_ui.append((info, exp, edit))
-        self.refresh_cards()
-
         c = self.card(f, self.tr_("c.version"))
         c.addWidget(wrap_label(self.tr_("l.version", VERSION), "muted"))
         cb = self.check("updates", self.tr_("l.updates"))
@@ -961,6 +941,25 @@ class App(QMainWindow):
         for k in CHEATS:
             c.addWidget(self.check(k, self.tr_("l." + k)))
         c.addWidget(wrap_label(self.tr_("l.cheathint"), "muted"))
+        c = self.card(f, self.tr_("c.cards"))
+        c.addWidget(wrap_label(self.tr_("l.cards"), "muted"))
+        self.saves_edit = QLineEdit(self.saves_dir())
+        self.saves_edit.setReadOnly(True)
+        w, lay = hbox(self.saves_edit, self.button(self.tr_("b.browse"), self.pick_saves),
+                      self.button(self.tr_("b.open"), self.open_saves))
+        lay.setStretch(0, 1)
+        c.addWidget(w)
+        self.card_ui = []
+        for n in range(2):
+            t = QLabel(self.tr_("l.card", n + 1))
+            t.setObjectName("cellTitle")
+            info = QLabel()
+            info.setObjectName("muted")
+            exp = self.button(self.tr_("b.export"), lambda n=n: self.export_card(n))
+            edit = self.button(self.tr_("b.edit"), lambda n=n: self.edit_card(n))
+            c.addWidget(hbox(t, info, None, self.button(self.tr_("b.import"), lambda n=n: self.import_card(n)), exp, edit)[0])
+            self.card_ui.append((info, exp, edit))
+        self.refresh_cards()
         c = self.card(f, self.tr_("c.debug"))
         c.addWidget(self.check("debug_menu", self.tr_("l.debug")))
         c.addWidget(wrap_label(self.tr_("l.debughint"), "muted"))

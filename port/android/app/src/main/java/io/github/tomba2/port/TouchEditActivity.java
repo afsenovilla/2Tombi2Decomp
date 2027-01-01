@@ -39,7 +39,7 @@ public class TouchEditActivity extends Activity {
         l.setOrientation(LinearLayout.VERTICAL);
         l.setGravity(Gravity.CENTER);
         l.addView(Look.text(this, Text.get(lang, "edit.hint"), 16, Look.TEXT));
-        LinearLayout r = Look.row(this, 12,
+        Look.Row r = Look.row(this, 12,
                 new Look.Btn(this, Text.get(lang, "edit.reset"), Look.Btn.NORMAL, new View.OnClickListener() { @Override public void onClick(View v) { pad.setLayout(""); } }),
                 new Look.Btn(this, Text.get(lang, "edit.done"), Look.Btn.NORMAL, new View.OnClickListener() { @Override public void onClick(View v) { finish(); } }));
         r.setPadding(0, Look.px(this, 10), 0, 0);

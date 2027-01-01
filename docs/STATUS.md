@@ -3,6 +3,13 @@
 Update this file whenever something lands or a task is decided. Newest first.
 The step-by-step plan is docs/ROADMAP.md (tick its boxes as steps land).
 
+## 2027-01-01: launchers, saved games off the Play page
+
+The user's Retroid Pocket Nova (almost square) showed the "Edit…" button of the memory cards one letter wide, and the section
+read as if a card had to be created. `Look.Row` wraps rows of buttons; the saved games moved to Extras in the Android and PC
+launchers, worded as optional; a card without saves says so. Checked: every page drawn at 640x480, 600x450, 560x420 and 800x360 dp
+in both languages (Robolectric, outside the repo), `tools/test_port_launcher.py` OK. Not on the device yet.
+
 ## 2026-12-31 (10): Tomba2Edit's new names, checked one by one: 2817 functions named
 
 - Source: `scripts/ghidra/function_names.tsv` of Tomba2Edit (SiergiejW, MIT) at 3f57375. Every proposed name for a function that was
