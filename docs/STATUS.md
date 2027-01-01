@@ -3,6 +3,11 @@
 Update this file whenever something lands or a task is decided. Newest first.
 The step-by-step plan is docs/ROADMAP.md (tick its boxes as steps land).
 
+## 2027-01-02: no holes in the ground with widescreen
+
+- Reported by the owner on Android: ground missing at the bottom after the fisherman catches Tomba. The game and the GPU drop faces too
+  close to the camera; the port now cuts them into pieces (docs/PORT.md 0.7). On master, for the next release; not seen on a phone yet.
+
 ## 2027-01-01: the port plays the Spanish disc
 
 - The owner asked for the Spanish version as far as the first area, then a report. It boots, plays and saves; all 22 areas load. How it works, what was

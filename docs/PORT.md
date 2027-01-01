@@ -645,14 +645,23 @@ scene at the sides, at the same scale and height, nothing stretched. Without it 
 - **Packet buffers**: the two of the game (0x14000 bytes each, 0x800BFE68 / 0x800D3E68, no check; Tomba's actor
   follows them) overflow with the wider picture (83,240 bytes in the intro: a crash). With `--widescreen` they are
   2 x 0x80000 bytes at 0x80800000. The log says the fullest frame at the end; `--dump-packets FRAME` writes one.
+- **Faces next to the camera** (2027-01-02): the game's drawers leave out a whole face when the GTE cannot project one corner
+  (nearer than half the projection distance, or over 1024 pixels off), and the GPU one of more than 1023 x 511 pixels. In 4:3
+  the rest of it is off screen; wider, it was a hole in the ground (sea at the bottom right after the fisherman catches Tomba,
+  walls in A04 and A05). `port_ws_near` (widescreen.c) cuts those faces into smaller ones, which the drawer gets after its own
+  list: gen_t2.py `near_faces` in native C, `ws_near` in mips_interp.c (found by their code) for interpreted drawers, so other
+  versions' discs too. A03's track cuts its own. The drawers written in assembly test `x << 16 < 320 << 16`: `ws_cull_high`.
 - **Stays 4:3**, centred: title, pause menu, movies, illustrations; the HUD stays in the 4:3 area.
-- **Limits**: at the end of some levels the edge of the scenery shows (A04, A05, A07, A09, A0C; some of it also in 4:3).
+- **Limits**: at the end of some levels the edge of the scenery can show (seen before the cut faces in A04, A05, A07, A09, A0C; some of it also in 4:3).
 - **Bug fixed on the way, 4:3 too**: the interpreter compared a KSEG0 packet cursor with a masked end, so A03's
   trolley trail (`f_DrawTrolleyScreenTrail`) and A04's f_DrawFallingSnow were never drawn (`room_test`).
 
 Checked: 4:3 attract (6000 frames) and New Game (7000), every 100th frame identical to the build before; 16:9 attract,
 New Game intro and the 22 areas x arrivals 0 and 1; 21:9 attract, A04, A07; 32:9 attract; the window from the launcher
 on Linux. Not checked: the restored trail against the emulator, a real ultrawide monitor, a whole playthrough.
+
+Checked for the cut faces: 4:3 in A00, A04, A05, A0A identical to the build before; 16:9 New Game and the 22 areas at arrival 0
+against the build before (only filled holes); 21:9 New Game; the wasm build; the retail code interpreted. Not on a real phone.
 
 ### 0.8 64-bit and ARM builds (2026-12-23): wasm2c
 

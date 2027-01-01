@@ -158,6 +158,38 @@ static int ws_cull(u32 pc, u32 rs) {
     return !(p >> 26 == 0x0C && ((p >> 16) & 31) == rs);
 }
 
+/* ... and the drawers written in assembly test `x << 16 < 320 << 16` (and the same with 240 for y) */
+static inline u32 ws_cull_high(u32 x, u32 limit) { return limit == 320u << 16 && !(x & 0xFFFF) ? x + ((u32)port_ws_pad << 16) < (320u + 2 * port_ws_pad) << 16 : x < limit; }
+/* --widescreen: a drawer of model faces, `f(faces, ot, n [, depth])`, about to run here: 3 or 4 corners, else 0.  It loads the
+   first corner from +0x10 or +0x14 of a face, and has an RTPT and an NCLIP. */
+static int ws_drawer(u32 entry) {
+    static u32 seen[64][3];
+    const u32 *w = (const u32 *)entry, key = w[0] ^ w[1] * 3 ^ w[5] * 5 ^ w[9] * 7;
+    u32 *c = seen[(entry >> 2) & 63];
+    if (c[0] != entry || c[1] != key) {
+        u32 k = 0, rtpt = 0, nclip = 0;
+        for (int i = 0; i < 600 && w[i] != 0x03E00008u; i++) {
+            if (!k && (w[i] & 0xFC1FFFFFu) == 0xC8000010u) k = 3;
+            if (!k && (w[i] & 0xFC1FFFFFu) == 0xC8000014u) k = 4;
+            rtpt |= w[i] == 0x4A280030u; nclip |= w[i] == 0x4B400006u;
+        }
+        c[0] = entry; c[1] = key; c[2] = rtpt && nclip ? k : 0;
+    }
+    return (int)c[2];
+}
+u32 port_mips_call(u32 entry, const u32 *args);
+/* the pieces of its faces next to the camera (widescreen.c), in a call of their own before it */
+static void ws_near(u32 entry, const u32 *a) {
+    static int busy;
+    int k, n;
+    u32 *f;
+    if (busy || !(k = ws_drawer(entry))) return;
+    port_ws_near((const u32 *)MA(a[0]), (int)a[2], k);
+    if (!port_ws_pieces(&f, &n)) return;
+    u32 args[8] = { (u32)f, a[1], (u32)n, a[3], 0, 0, 0, 0 };
+    busy = 1; port_mips_call(entry, args); busy = 0;
+}
+
 int port_args_9[2];                    /* arguments 9 and 10 (RotTransPers4 has ten: the trolley race's track) */
 u32 port_mips_call(u32 entry, const u32 *args) {
     u32 saved_pc = port_mips_cur_pc, saved_entry = port_mips_cur_entry;
@@ -171,8 +203,10 @@ u32 port_mips_call(u32 entry, const u32 *args) {
     calls_interp++;
     if (port_interp_profile) prof_at(entry)->calls++;
     if (port_mips_trace) port_printf("[mips] enter %08x (%08x %08x %08x %08x)\n", entry, args[0], args[1], args[2], args[3]);
+    u32 fresh = port_ws_pad ? entry : 0;       /* a function starts there */
     for (;;) {
         if (pc == RA_SENTINEL) break;
+        if (pc == fresh && fresh) { fresh = 0; ws_near(pc, &r[4]); }
         u32 ins = *(u32 *)pc;
         u32 cur = pc;
         port_mips_cur_pc = cur; port_mips_cur_entry = entry;
@@ -221,7 +255,7 @@ u32 port_mips_call(u32 entry, const u32 *args) {
             case 0x26: r[rd] = r[rs] ^ r[rt]; break;
             case 0x27: r[rd] = ~(r[rs] | r[rt]); break;
             case 0x2A: r[rd] = (s32)r[rs] < (s32)r[rt]; break;
-            case 0x2B: r[rd] = room_test(r[rs], r[rt]); break;
+            case 0x2B: r[rd] = port_ws_pad && r[rt] == 320u << 16 ? ws_cull_high(r[rs], r[rt]) : room_test(r[rs], r[rt]); break;
             default: port_fatal("[mips] unknown SPECIAL %08x at %08x", ins, cur);
             }
             break;
@@ -372,6 +406,7 @@ u32 port_mips_call(u32 entry, const u32 *args) {
                 port_fatal("[mips] jump from %08x (in %08x) to %08x: not RAM code (ra %08x sp %08x a0 %08x v0 %08x)",
                            cur, entry, tgt, r[31], r[29], r[4], r[2]);
             pc = save_pc; npc = tgt;
+            if (link && port_ws_pad) fresh = tgt;
             if (link && port_interp_profile) prof_at(tgt)->calls++;   /* an interpreted call */
         }
     }
