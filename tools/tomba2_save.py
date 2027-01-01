@@ -16,7 +16,9 @@ OTHERS, WORN, STARTED, DONE = 0x31, 0x32, 0x38, 0x3A       # how many items of e
 EVENTS, COUNTS, ORDER = 0x44, 0x244, 0x344
 N_EVENTS, N_ITEMS = 0x8B, 0xA8
 MAX_AP, MAX_VITALITY = 9999999, 16
-ITEM_TABLE, EVENT_TABLE = 0x800A2BE8, 0x800A33C8           # 12 bytes each: kind .. name at +4 (event names at +4 too)
+ITEM_TABLE, EVENT_TABLE = 0x800A2BE8, 0x800A33C8           # USA; 12 bytes each: kind .. name at +4 (event names at +4 too)
+ITEM_TABLE_ES, EVENT_TABLE_ES = 0x800A3700, 0x800A3EE0     # the Spanish disc's (tools/port_vermap.py es --data)
+REF_TABLE = 0x800153C8                                     # starts {0, 0}, {-1, 0} in the USA program only
 BAGS = range(0x17, 0x1D)                                   # the pig bags are also in a list of their own: not edited
 
 
@@ -33,10 +35,12 @@ class Names:
         def entry(table, i):
             o = table + 12 * i - base
             return exe[o], text(struct.unpack_from("<I", exe, o + 4)[0])
-        items = [entry(ITEM_TABLE, i) for i in range(N_ITEMS)]
+        spanish = exe[REF_TABLE - base:][:16] != struct.pack("<4i", 0, 0, -1, 0)
+        item_table, event_table = (ITEM_TABLE_ES, EVENT_TABLE_ES) if spanish else (ITEM_TABLE, EVENT_TABLE)
+        items = [entry(item_table, i) for i in range(N_ITEMS)]
         self.kinds = [k for k, _ in items]
         self.items = {i: n for i, (k, n) in enumerate(items) if n and n[0] != "(" and k < 3 and i not in BAGS}
-        self.events = {i: n for i, (_, n) in ((i, entry(EVENT_TABLE, i)) for i in range(1, N_EVENTS)) if n}
+        self.events = {i: n for i, (_, n) in ((i, entry(event_table, i)) for i in range(1, N_EVENTS)) if n}
 
 
 def check(state):

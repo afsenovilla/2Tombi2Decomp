@@ -193,16 +193,19 @@ def main():
 
     # the saved-game editor: a made-up save and a made-up MAIN.EXE with four items and two events
     V, base = P.tomba2_save, 0x80010000 - 0x800
-    game = bytearray(0xA5000)
-    struct.pack_into("<I", game, 0x18, 0x80010000)
-    for table, i, kind, name in ((V.ITEM_TABLE, 0, 0, b"Ball"), (V.ITEM_TABLE, 1, 0, b"Hook"), (V.ITEM_TABLE, 88, 1, b"Powder"), (V.ITEM_TABLE, 0x17, 2, b"Bag"),
-                                 (V.EVENT_TABLE, 1, 0, b"Find\nit!"), (V.EVENT_TABLE, 2, 0, b"Run!")):
-        o, t = table + 12 * i - base, 0x1000 + 32 * i + (table == V.EVENT_TABLE) * 0x8000
-        game[o] = kind
-        struct.pack_into("<I", game, o + 4, base + t)
-        game[t:t + len(name)] = name
-    names = V.Names(bytes(game))
-    assert (names.items, names.events) == ({0: "Ball", 1: "Hook", 88: "Powder"}, {1: "Find it!", 2: "Run!"})
+    for items, events in ((V.ITEM_TABLE_ES, V.EVENT_TABLE_ES), (V.ITEM_TABLE, V.EVENT_TABLE)):     # the Spanish disc's addresses, then the USA's
+        game = bytearray(0xA5000)
+        struct.pack_into("<I", game, 0x18, 0x80010000)
+        if items == V.ITEM_TABLE:
+            struct.pack_into("<4i", game, V.REF_TABLE - base, 0, 0, -1, 0)
+        for table, i, kind, name in ((items, 0, 0, b"Ball"), (items, 1, 0, b"Hook"), (items, 88, 1, b"Powder"), (items, 0x17, 2, b"Bag"),
+                                     (events, 1, 0, b"Find\nit!"), (events, 2, 0, b"Run!")):
+            o, t = table + 12 * i - base, 0x1000 + 32 * i + (table == events) * 0x8000
+            game[o] = kind
+            struct.pack_into("<I", game, o + 4, base + t)
+            game[t:t + len(name)] = name
+        names = V.Names(bytes(game))
+        assert (names.items, names.events) == ({0: "Ball", 1: "Hook", 88: "Powder"}, {1: "Find it!", 2: "Run!"})
     mc = bytearray(P.CARD_SIZE)
     mc[0x80], mc[0x8A:0x98], mc[V.BLOCK + V.STATE + V.SIZE - 2] = 0x51, b"BASCUSP94454T2", 3
     one = V.Save(mc, 1)

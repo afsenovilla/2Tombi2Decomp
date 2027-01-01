@@ -692,7 +692,7 @@ public class LauncherActivity extends Activity {
     private interface Then { void run(LauncherActivity a); }
     private void later(final Then r) { onUi(this, new Runnable() { @Override public void run() { LauncherActivity a = shown != null ? shown : LauncherActivity.this; if (!a.isDestroyed()) r.run(a); } }); }
 
-    private void sayDisc() { say(t("s." + info.state, info.detail), info.good() ? Look.DOT_OK : Look.DOT_BAD); }
+    private void sayDisc() { say(t("s." + info.state, info.detail, Disc.name(info.detail)), info.good() ? Look.DOT_OK : Look.DOT_BAD); }
     private void checkDisc() { checkDisc(false); }
     /** quiet: the message about the last game stays */
     private void checkDisc(final boolean quiet) {
@@ -737,7 +737,7 @@ public class LauncherActivity extends Activity {
             final Disc.Info r = i;
             later(new Then() { @Override public void run(LauncherActivity a) {
                 if (x == null && r.good()) { a.found(r, false); return; }
-                String s = x != null ? a.t(x.getMessage(), x.args) : a.t("s." + r.state, r.detail);
+                String s = x != null ? a.t(x.getMessage(), x.args) : a.t("s." + r.state, r.detail, Disc.name(r.detail));
                 if (a.disc().exists() && info == null) a.checkDisc();
                 a.say(s, x != null && x.getMessage().equals("s.cancelled") ? Look.DOT_INFO : Look.DOT_BAD);
                 a.build();

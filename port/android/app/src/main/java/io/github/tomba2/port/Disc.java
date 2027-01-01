@@ -19,6 +19,10 @@ import java.util.regex.Pattern;
  *  game the port runs, and the sprites of Tomba! 2's pause menu, decoded in memory. */
 final class Disc {
     static final String MAIN_SHA1 = "f41c4065788e8c838cbd8b22f0fff6d4bc7de49a";    // MAIN.EXE of SCUS-94454
+    static final String MAIN_SHA1_ES = "410bd51f07893370bcf4aa7fdc2412afa38ca96a"; // MAIN.EXE of SCES-02687
+    static final String USA = "SCUS-94454", ES = "SCES-02687";                     // what the port runs
+    /** the game of a serial, for the messages */
+    static String name(String serial) { return serial.equals(ES) ? "Tombi! 2 España" : serial.equals(USA) ? "Tomba! 2 USA" : ""; }
     static final int OK = 0, ISO = 1, OTHER = 2, MODIFIED = 3, NOT_DISC = 4, PATCHED = 5;
 
     static final class Info {
@@ -104,6 +108,12 @@ final class Disc {
         throw new IOException(path);
     }
 
+    private static final int REF_TABLE = 0x800153C8;
+    /** whether this MAIN.EXE is the Spanish one: the packing's table of back references {0, 0}, {-1, 0} is elsewhere in it */
+    static boolean spanish(byte[] exe) {
+        int o = REF_TABLE - i32(exe, 0x18) + 0x800;
+        return i32(exe, o) != 0 || i32(exe, o + 4) != 0 || i32(exe, o + 8) != -1 || i32(exe, o + 12) != 0;
+    }
     static byte[] mainExe(FileChannel ch) throws IOException { return new Disc(ch).file("MAIN.EXE", 8 << 20); }
 
     /** what the image is; the sprites only when it is the port's game */
@@ -114,13 +124,14 @@ final class Disc {
             if (!d.root.containsKey("SYSTEM.CNF")) { r.detail = "no SYSTEM.CNF"; return r; }
             Matcher m = Pattern.compile("([A-Z]{4})[_-](\\d{3})\\.?(\\d{2})").matcher(new String(d.file("SYSTEM.CNF", 4096), StandardCharsets.US_ASCII).toUpperCase(Locale.ROOT));
             r.detail = m.find() ? m.group(1) + "-" + m.group(2) + m.group(3) : "?";
-            if (!r.detail.equals("SCUS-94454")) { r.state = OTHER; return r; }
+            boolean es = r.detail.equals(ES);
+            if (!es && !r.detail.equals(USA)) { r.state = OTHER; return r; }
             byte[] exe = d.root.containsKey("MAIN.EXE") ? d.file("MAIN.EXE", 8 << 20) : new byte[0];
             StringBuilder h = new StringBuilder();
             for (byte b : MessageDigest.getInstance("SHA-1").digest(exe)) h.append(String.format(Locale.ROOT, "%02x", b & 255));
-            boolean edited = !h.toString().equals(MAIN_SHA1);
+            boolean edited = !h.toString().equals(es ? MAIN_SHA1_ES : MAIN_SHA1);
             // edited with a tool such as Tomba2Edit: same size and load address; the port compares it routine by routine
-            if (edited && !(exe.length == 716800 && i32(exe, 0x18) == 0x80010000 && i32(exe, 0x1C) == 716800 - 0x800)) { r.state = MODIFIED; return r; }
+            if (edited && (es || !(exe.length == 716800 && i32(exe, 0x18) == 0x80010000 && i32(exe, 0x1C) == 716800 - 0x800))) { r.state = MODIFIED; return r; }
             r.state = edited ? PATCHED : d.ss == 2352 ? OK : ISO;
             try { new Art(d, exe).all(r.art); } catch (Exception e) { r.art.clear(); }    // only decoration
         } catch (Exception e) {
@@ -133,16 +144,19 @@ final class Disc {
     private static final class Art {
         private final byte[] exe, bank;
         private final byte[] vram = new byte[1024 * 512 * 2];
-        private final int base;
+        private final int base, sprites;
 
         Art(Disc d, byte[] exe) throws IOException {
             this.exe = exe;
             base = i32(exe, 0x18) - 0x800;
+            boolean es = spanish(exe);
+            int refs = (es ? 0x8001587C : REF_TABLE) - base;
+            sprites = es ? 0x800177E4 : 0x80017334;
             bank = d.file("CD/TOMBA2.DAT", 0x10000);
             int[] back = new int[8], rows = new int[8];
-            for (int i = 0; i < 8; i++) { back[i] = i32(exe, 0x800153C8 - base + 8 * i); rows[i] = i32(exe, 0x800153C8 - base + 8 * i + 4); }
+            for (int i = 0; i < 8; i++) { back[i] = i32(exe, refs + 8 * i); rows[i] = i32(exe, refs + 8 * i + 4); }
             byte[] img = d.file("CD/TOMBA2.IMG", 0x40000);
-            for (int a : new int[]{0, 0x6000}) {
+            for (int a : new int[]{0, es ? 0x6800 : 0x6000}) {
                 int pos = a + 0x800, n = i32(img, a);
                 for (int i = 0; i < n; i++) {
                     int e = a + 4 + 12 * i, x = u16(img, e), y = u16(img, e + 2), w = u16(img, e + 4), h = u16(img, e + 6), len = i32(img, e + 8);
@@ -179,7 +193,7 @@ final class Disc {
         private int word(int x, int y) { return u16(vram, (y * 1024 + x) * 2); }
 
         private Bitmap sprite(int idx, boolean quad) {
-            int frame = u16(exe, i32(exe, 0x80017334 - base + 4 * idx) - base), n = u16(bank, frame * 4), off = u16(bank, frame * 4 + 2);
+            int frame = u16(exe, i32(exe, sprites - base + 4 * idx) - base), n = u16(bank, frame * 4), off = u16(bank, frame * 4 + 2);
             int x0 = 999, y0 = 999, x1 = -999, y1 = -999;
             for (int i = 0; i < n; i++) {
                 int q = off + 16 * i, dx = bank[q + 14], dy = bank[q + 15];

@@ -4,11 +4,11 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 
-/** One saved game of Tomba! 2 USA on a memory card image: tools/tomba2_save.py in Java (the format is described there). */
+/** One saved game of Tomba! 2 (USA, Spain) on a memory card image: tools/tomba2_save.py in Java (the format is described there). */
 final class SaveGame {
     static final int CARD = 0x20000, BLOCK = 0x2000, STATE = 0x380, SIZE = 0x600, MAX_AP = 9999999, MAX_VITALITY = 16;
     private static final int AP = 0x04, FRAMES = 0x08, VITALITY = 0x0D, OTHERS = 0x31, WORN = 0x32, STARTED = 0x38, DONE = 0x3A,
-            EVENTS = 0x44, COUNTS = 0x244, ORDER = 0x344, N_EVENTS = 0x8B, N_ITEMS = 0xA8, ITEM_TABLE = 0x800A2BE8, EVENT_TABLE = 0x800A33C8;
+            EVENTS = 0x44, COUNTS = 0x244, ORDER = 0x344, N_EVENTS = 0x8B, N_ITEMS = 0xA8;
 
     /** the names of the items and events that can be changed, from the disc's MAIN.EXE; null: not one of them */
     static final class Names {
@@ -19,6 +19,8 @@ final class SaveGame {
         Names(byte[] exe) {
             this.exe = exe;
             base = Disc.i32(exe, 0x18) - 0x800;
+            boolean es = Disc.spanish(exe);
+            final int ITEM_TABLE = es ? 0x800A3700 : 0x800A2BE8, EVENT_TABLE = es ? 0x800A3EE0 : 0x800A33C8;
             for (int i = 0; i < N_ITEMS; i++) {
                 kinds[i] = exe[ITEM_TABLE + 12 * i - base] & 255;
                 String s = text(ITEM_TABLE + 12 * i);
@@ -46,7 +48,8 @@ final class SaveGame {
         List<SaveGame> l = new ArrayList<>();
         for (int b = 1; b < 16 && c.length == CARD; b++) {
             int s = b * BLOCK + STATE;
-            if (c[0x80 * b] == 0x51 && new String(c, 0x80 * b + 10, 14, StandardCharsets.ISO_8859_1).equals("BASCUSP94454T2") && c[s + SIZE - 2] == 3
+            String name = new String(c, 0x80 * b + 10, 14, StandardCharsets.ISO_8859_1);
+            if (c[0x80 * b] == 0x51 && (name.equals("BASCUSP94454T2") || name.equals("BESCES-02687T2")) && c[s + SIZE - 2] == 3
                     && (c[s + SIZE - 1] & 255) == check(c, s)) l.add(new SaveGame(c, b));
         }
         return l;

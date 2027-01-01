@@ -746,7 +746,7 @@ either: the icon is the painted 2 (the sprites still come from the player's disc
 
 ### 0.11 The Spanish disc (2027-01-01)
 
-`--disc` also takes Tombi! 2 - Contra los cerdiablos (SCES-02687); the PC launcher accepts it in every format it opens (.bin / .cue, .img,
+`--disc` also takes Tombi! 2 - Contra los cerdiablos (SCES-02687); the launchers (PC, Android) accept it in every format they open (.bin / .cue, .img,
 .iso, .chd, .zip, .7z). One program plays both discs: main_port.c recognises MAIN.EXE by its SHA-1.
 
 - **How**: the Spanish game is another build with everything at other addresses, and the native C holds USA addresses. So on this
@@ -763,8 +763,15 @@ either: the icon is the painted 2 (the sprites still come from the player's disc
 - **Checked**: attract 20000 frames (A00, A01, A03 demos); New Game, the opening and free play in A00; a warp into each of the 22 areas;
   save, load; the three movies' player with LOGO and OP; 16:9, 2x, 60 pictures; a .chd unpacked to the same image; the window at 50.0
   vblank/s. The USA disc: same frames as before (attract 4000, New Game and A00 9900, every 50th).
-- **Not checked**: a playthrough past A00, sound by ear, Windows, the wasm / Android build. The Android launcher still refuses the disc
-  (Disc.java), and its phones would interpret everything through wasm: measure first.
+- **Every area, against the USA disc** (2027-01-01): `--debug-warp` into A00..A0L at arrivals 0, 1, 2 and 7000 vblanks of scripted play in each, both
+  discs from the same save (66 runs each): no stop but one, A04 arrival 0, which has no place for Tomba: he walks off the map and the game's own
+  effects table is overrun, at the same vblank on both discs. Tomba's positions are the same, or out of phase (a file loads 2 vblanks sooner or later, a
+  text in Spanish is longer).
+- **Android** (§0.8, 0.9): the app takes the disc (Disc.java, Text.java; SaveGame.java reads its saves and its Spanish item names). The wasm2c build plays it
+  as the i386 one (same positions, the x87 rounding apart); the arm64 build under qemu gives the same 24 frames as x86-64. Work per vblank on the cloud machine,
+  one core: 1.8 ms at 1x and 3.8 ms at 2x with 16:9 (of 20), against 1.3 and 3.1 (of 16.7) for the USA disc with its native C.
+- **Not checked**: a whole playthrough, sound by ear, Windows, a real phone, the APK itself with these changes (only its Java was compiled, and
+  Disc / SaveGame run on a PC with both discs).
 - The European English disc (SCES-02147) would be the same work: `port_vermap.py eu --write` and a SHA-1 (not tried).
 
 ## 1. Status: stage 1, milestone P0 (2026-11-27)
