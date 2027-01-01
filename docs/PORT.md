@@ -252,7 +252,7 @@ The same on the PC and Android:
   `PORT_TURBO` (3) times the speed, as far as the machine gets there; `shims/audio.c` squeezes each vblank's sound into the time it took.
   Without the button nothing changes; headless runs are not paced, so it does nothing there.
 - **New versions**: at start the launchers ask the GitHub API for the list of releases (pre-releases count), and show a link when one
-  is newer than `VERSION`. No answer, no notice; there is a box to turn it off. It never downloads by itself.
+  is newer than `VERSION`. No answer, no notice; always on since 2027-01-01 (no option, the user's choice; the version is on the Log page). It never downloads by itself.
 
 ### 0.2.3 Internal resolution, filters, rewind (2026-12-25)
 
@@ -706,6 +706,9 @@ APK (it holds the game's code), the key, or the icon (`tools/android_icon.py` ma
 - **Files**: the app's own folder on the shared storage (`Android/data/io.github.tomba2.port/files`): `disc/`,
   `saves/` (the PC port's two `.mcd` cards, import / export in the launcher). The log is on the Log page.
 - **Against Tombi-Decomp's app, not there yet**: second screen, picture filters.
+- **Narrow screens** (2027-01-01, a Retroid Pocket Nova, almost square): rows of buttons are `Look.Row`, which goes on in another line
+  instead of squeezing the last one. The saved games (import, export, edit) are on the Extras page of both launchers, not on
+  Play: the game makes its cards by itself (`shims/card.c`, at the first access) and the player has nothing to set up.
 - **Emulator without KVM**: `ANDROID_I_WANT_MY_TCG=yes` lets it start with a software CPU; x86_64 APK, 5-15 frames/s.
 - Checked there (Android 10): disc import and verification, attract demo in the screen's shape, touch buttons, controller
   buttons and remapping, pause in the background, Back to the launcher, moving the touch buttons, every page in both

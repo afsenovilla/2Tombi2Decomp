@@ -8,6 +8,13 @@ The step-by-step plan is docs/ROADMAP.md (tick its boxes as steps land).
 - The owner asked for the Spanish version as far as the first area, then a report. It boots, plays and saves; all 22 areas load. How it works, what was
   checked and what was not: docs/PORT.md 0.11. New: port/runtime/version.c, version_es.inc, tools/port_vermap.py; the PC launcher takes the disc.
 - Open, waiting for the owner's decision: a whole playthrough, Android.
+## 2027-01-01: launchers, saved games off the Play page
+
+The user's Retroid Pocket Nova (almost square) showed the "Edit…" button of the memory cards one letter wide, and the section
+read as if a card had to be created. `Look.Row` wraps rows of buttons; the saved games moved to Extras in the Android and PC
+launchers, worded as optional; a card without saves says so. The notice of a new version has no section or option any more: it is
+always on. Checked: every page drawn at 640x480, 600x450, 560x420 and 800x360 dp
+in both languages (Robolectric, outside the repo), `tools/test_port_launcher.py` OK. Not on the device yet.
 
 ## 2026-12-31 (10): Tomba2Edit's new names, checked one by one: 2817 functions named
 

@@ -13,6 +13,7 @@ import android.graphics.Shader;
 import android.graphics.Typeface;
 import android.view.Gravity;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -165,18 +166,59 @@ final class Look {
         t.setLineSpacing(0, 1.08f);
         return t;
     }
-    static LinearLayout row(Context c, float gap, View... vs) {
-        LinearLayout l = new LinearLayout(c);
-        l.setGravity(Gravity.CENTER_VERTICAL);
-        for (int i = 0; i < vs.length; i++) {
-            LinearLayout.LayoutParams p = vs[i] instanceof Space ? new LinearLayout.LayoutParams(0, 1, 1) : new LinearLayout.LayoutParams(-2, -2);
-            if (i > 0) p.leftMargin = px(c, gap);
-            l.addView(vs[i], p);
-        }
-        return l;
+    static Row row(Context c, float gap, View... vs) {
+        Row r = new Row(c, gap);
+        for (View v : vs) r.addView(v);
+        return r;
     }
     /** takes the room left in a row */
     static final class Space extends View { Space(Context c) { super(c); } }
+    /** children one after another, each as wide as it wants, in as many lines as they need: never squeezed on a narrow screen */
+    static final class Row extends ViewGroup {
+        private final int gap, lines;
+        Row(Context c, float gap) { super(c); this.gap = px(c, gap); lines = px(c, 5); }
+        /** the children in w; returns the height, and the widest line in `widest` */
+        private int widest;
+        private int place(int w, boolean lay) {
+            int y = 0, n = getChildCount();
+            widest = 0;
+            for (int i = 0, j; i < n; i = j) {
+                int x = 0, h = 0, spaces = 0;
+                for (j = i; j < n; j++) {
+                    View v = getChildAt(j);
+                    int add = (j > i ? gap : 0) + v.getMeasuredWidth();
+                    if (j > i && x + add > w) break;
+                    x += add;
+                    h = Math.max(h, v.getMeasuredHeight());
+                    if (v instanceof Space) spaces++;
+                }
+                widest = Math.max(widest, x);
+                if (lay) {
+                    int left = Math.max(0, w - x), at = getPaddingLeft();
+                    for (int k = i; k < j; k++) {
+                        View v = getChildAt(k);
+                        int vw = v.getMeasuredWidth(), vh = v.getMeasuredHeight(), top = getPaddingTop() + y + (h - vh) / 2;
+                        v.layout(at, top, at + vw, top + vh);
+                        at += vw + gap + (v instanceof Space ? left / spaces : 0);
+                    }
+                }
+                y += h + (j < n ? lines : 0);
+            }
+            return y;
+        }
+        @Override protected void onMeasure(int ws, int hs) {
+            int px = getPaddingLeft() + getPaddingRight(), mode = MeasureSpec.getMode(ws);
+            int w = mode == MeasureSpec.UNSPECIFIED ? Integer.MAX_VALUE / 2 : Math.max(0, MeasureSpec.getSize(ws) - px);
+            for (int i = 0; i < getChildCount(); i++) {
+                View v = getChildAt(i);
+                if (v instanceof Space) v.measure(MeasureSpec.makeMeasureSpec(0, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(0, MeasureSpec.EXACTLY));
+                else v.measure(MeasureSpec.makeMeasureSpec(w, mode == MeasureSpec.UNSPECIFIED ? mode : MeasureSpec.AT_MOST), MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED));
+            }
+            int h = place(w, false) + getPaddingTop() + getPaddingBottom();
+            setMeasuredDimension(mode == MeasureSpec.EXACTLY ? MeasureSpec.getSize(ws) : widest + px, h);
+        }
+        @Override protected void onLayout(boolean ch, int l, int t, int r, int b) { place(r - l - getPaddingLeft() - getPaddingRight(), true); }
+    }
 
     /** a button: parchment, one of a row of choices (dark, parchment when chosen), a dark key, or the big lettered one */
     static class Btn extends TextView {

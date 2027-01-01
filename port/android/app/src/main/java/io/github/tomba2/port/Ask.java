@@ -37,7 +37,7 @@ final class Ask {
         Look.Btn b1 = new Look.Btn(a, yes, Look.Btn.NORMAL, new View.OnClickListener() { @Override public void onClick(View v) { dlg.dismiss(); if (onYes != null) onYes.run(); } });
         Look.Btn b2 = no == null ? null : new Look.Btn(a, no, Look.Btn.NORMAL, new View.OnClickListener() { @Override public void onClick(View v) { dlg.cancel(); } });
         b1.setMinWidth(Look.px(a, 110));
-        LinearLayout r = b2 == null ? Look.row(a, 0, b1) : Look.row(a, 18, b1, b2);
+        Look.Row r = b2 == null ? Look.row(a, 0, b1) : Look.row(a, 18, b1, b2);
         if (b2 != null) b2.setMinWidth(Look.px(a, 110));
         r.setPadding(0, Look.px(a, 14), 0, 0);
         l.addView(r, new LinearLayout.LayoutParams(-2, -2));

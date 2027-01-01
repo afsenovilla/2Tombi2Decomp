@@ -57,7 +57,7 @@ PAD_NAMES = {"leftshoulder": "LB", "rightshoulder": "RB", "lefttrigger+": "LT", 
              "rightstick": "R3", "start": "Start", "back": "Back", "guide": "Guide"}
 DEFAULTS = {"language": "en", "disc": "", "save_dir": "", "scale": 3, "fullscreen": False, "shape": "auto", "renderer": "",
             "res": 1, "filter": "sharp", "fps60": False, "rewind": False, "cheat_hp": False, "cheat_ap": False, "cheat_robe": False,
-            "cheat_jump": False, "debug_menu": False, "noclip": False, "options": "", "keys": DEFAULT_KEYS, "pad": DEFAULT_PAD, "updates": True,
+            "cheat_jump": False, "debug_menu": False, "noclip": False, "options": "", "keys": DEFAULT_KEYS, "pad": DEFAULT_PAD,
             "shader": "off", "shader_params": {}, "shader_favs": [], "textures": False, "texture_dir": "", "dump_textures": False}
 CHEATS = {"cheat_hp": "hp", "cheat_ap": "ap", "cheat_robe": "robe", "cheat_jump": "jump", "noclip": "noclip"}   # tomba2 --cheats
 FILTERS = ["sharp", "smooth", "scanlines", "aperture", "tv"]        # tomba2_view.c --filter
@@ -70,12 +70,12 @@ TEXT = {
     "en": {
         "title": "Tomba! 2 (PC port)", "nav.play": "Play", "nav.gfx": "Graphics", "nav.controls": "Controls",
         "nav.debug": "Extras", "nav.log": "Log", "uilang": "Launcher language",
-        "help.play": "Pick your disc and press Play. Your saved games are here too.",
+        "help.play": "Pick your disc and press Play.",
         "l.shape": "Shape", "shape.auto": "My screen's",
         "l.shapehint": "A wider picture shows more of the scene on both sides; nothing is stretched. The menus and the videos stay 4:3.",
         "help.gfx": "How big the game window is and how the picture looks.",
         "help.controls": "Choose the keys and the buttons of your controller.",
-        "help.debug": "Cheats, the debug menu and options for tests.",
+        "help.debug": "Cheats, your saved games, the debug menu and options for tests.",
         "help.log": "What the game said the last time. Copy it if something goes wrong.",
         "c.disc": "Your game", "l.disc": "Your own disc image of Tomba! 2, USA (SCUS-94454) or Spanish (SCES-02687): .cue, .bin, .img, .iso or .chd, or a .zip or .7z with it. "
         "You can also drop the file on this window. An .iso has no music or voices. A compressed one is unpacked once (about 400 MB).",
@@ -83,7 +83,7 @@ TEXT = {
         "s.nozip": "There is no disc image (.bin, .img, .iso or .chd) in that file.",
         "s.packed": "The launcher cannot open this kind of archive: unpack it first, or use .zip, .7z or .chd.",
         "s.space": "Not enough room to unpack the disc: {0} MB more are needed.",
-        "c.version": "New versions", "l.updates": "Tell me here when there is a new version", "l.version": "You have version {0}.", "s.newver": "Version {0} is out",
+        "l.version": "You have version {0}.", "s.newver": "Version {0} is out",
         "b.browse": "Browse…", "b.play": "Play", "b.stop": "Close the game", "b.copylog": "Copy log",
         "s.nodisc": "Pick your disc image.", "s.checking": "Checking the disc…",
         "s.ok": "{1} ({0}), verified.",
@@ -98,8 +98,8 @@ TEXT = {
         "s.cantrun": "The game could not be started: {0}", "s.copied": "Log copied ({0} lines).",
         "s.badopts": "The additional options have an unclosed quote.",
         "l.starting": "Starting the game…",
-        "c.cards": "Memory cards", "l.cards": "The game saves on two PlayStation memory cards (128 KB files, the format of the usual emulators). "
-        "Folder:", "l.card": "Card {0}", "card.none": "empty: the game creates it", "card.has": "last saved {0}",
+        "c.cards": "Saved games", "l.cards": "To save, just save inside the game: there is nothing to set up. This is only for bringing saves in, taking a copy out or changing them "
+        "(two memory cards, 128 KB files as the usual emulators use). Folder:", "l.card": "Card {0}", "card.none": "no saved games yet", "card.has": "last saved {0}",
         "b.import": "Import…", "b.export": "Export…", "b.open": "Open folder",
         "q.replace": "Replace memory card {0}? The current one is kept as {1}.",
         "s.badcard": "Not a memory card file (.mcd, .mcr, .mc, .srm or .gme of one 128 KB card).",
@@ -164,12 +164,12 @@ TEXT = {
     "es": {
         "title": "Tombi! 2 (port para PC)", "nav.play": "Jugar", "nav.gfx": "Gráficos", "nav.controls": "Controles",
         "nav.debug": "Extras", "nav.log": "Registro", "uilang": "Idioma del launcher",
-        "help.play": "Elige tu disco y pulsa Jugar. Aquí también están tus partidas guardadas.",
+        "help.play": "Elige tu disco y pulsa Jugar.",
         "l.shape": "Forma", "shape.auto": "La de mi pantalla",
         "l.shapehint": "Con una imagen más ancha se ve más escenario por los lados, sin estirar nada. Los menús y los vídeos siguen en 4:3.",
         "help.gfx": "El tamaño de la ventana del juego y cómo se ve la imagen.",
         "help.controls": "Elige las teclas y los botones de tu mando.",
-        "help.debug": "Trucos, el menú de depuración y opciones para pruebas.",
+        "help.debug": "Trucos, tus partidas guardadas, el menú de depuración y opciones para pruebas.",
         "help.log": "Lo que dijo el juego la última vez. Cópialo si algo falla.",
         "c.disc": "Tu juego", "l.disc": "La imagen de tu propio disco de Tombi! 2, español (SCES-02687) o USA (SCUS-94454): .cue, .bin, .img, .iso o .chd, o un .zip o .7z que la tenga. "
         "También puedes soltar el archivo en esta ventana. Un .iso no tiene música ni voces. Si está comprimida, se descomprime una vez (unos 400 MB).",
@@ -177,7 +177,7 @@ TEXT = {
         "s.nozip": "En ese archivo no hay ninguna imagen de disco (.bin, .img, .iso o .chd).",
         "s.packed": "El launcher no abre este tipo de archivo comprimido: descomprímelo antes, o usa .zip, .7z o .chd.",
         "s.space": "No hay sitio para descomprimir el disco: faltan {0} MB.",
-        "c.version": "Versiones nuevas", "l.updates": "Avisarme aquí cuando haya una versión nueva", "l.version": "Tienes la versión {0}.", "s.newver": "Ha salido la versión {0}",
+        "l.version": "Tienes la versión {0}.", "s.newver": "Ha salido la versión {0}",
         "b.browse": "Elegir…", "b.play": "Jugar", "b.stop": "Cerrar el juego", "b.copylog": "Copiar registro",
         "s.nodisc": "Elige la imagen de tu disco.", "s.checking": "Comprobando el disco…",
         "s.ok": "{1} ({0}), verificado.",
@@ -192,8 +192,8 @@ TEXT = {
         "s.cantrun": "No se pudo arrancar el juego: {0}", "s.copied": "Registro copiado ({0} líneas).",
         "s.badopts": "Las opciones adicionales tienen unas comillas sin cerrar.",
         "l.starting": "Arrancando el juego…",
-        "c.cards": "Tarjetas de memoria", "l.cards": "El juego guarda en dos tarjetas de memoria de PlayStation (archivos de 128 KB, el formato de los emuladores habituales). "
-        "Carpeta:", "l.card": "Tarjeta {0}", "card.none": "vacía: la crea el juego", "card.has": "guardada el {0}",
+        "c.cards": "Partidas guardadas", "l.cards": "Para guardar, guarda dentro del juego y ya está: no hay que preparar nada. Esto es solo para traer partidas, sacar una copia o cambiarlas "
+        "(dos tarjetas de memoria, archivos de 128 KB como los de los emuladores habituales). Carpeta:", "l.card": "Tarjeta {0}", "card.none": "aún sin partidas", "card.has": "guardada el {0}",
         "b.import": "Importar…", "b.export": "Exportar…", "b.open": "Abrir carpeta",
         "q.replace": "¿Sustituir la tarjeta de memoria {0}? La actual se guarda como {1}.",
         "s.badcard": "No es un archivo de tarjeta de memoria (.mcd, .mcr, .mc, .srm o .gme de una tarjeta de 128 KB).",
@@ -655,8 +655,7 @@ class App(QMainWindow):
         self.setStyleSheet(L.launcher_qss())
         self.build()
         self.check_disc()
-        if self.s["updates"]:
-            self.look_for_update()
+        self.look_for_update()
 
     def tr_(self, key, *args):
         t = TEXT[self.s["language"]].get(key) or TEXT["en"].get(key) or key
@@ -805,11 +804,6 @@ class App(QMainWindow):
             self.from_thread(lambda: done(r))
         threading.Thread(target=work, daemon=True).start()
 
-    def set_updates(self, on):
-        self.update = None
-        if on:
-            self.look_for_update()
-
     def set_language(self, code):
         if code != self.s["language"]:
             self.ask_pad(None)
@@ -835,32 +829,6 @@ class App(QMainWindow):
         w, lay = hbox(self.dot, self.status_lbl, spacing=10, margins=(0, 6, 0, 0))
         lay.setStretch(1, 1)
         c.addWidget(w)
-
-        c = self.card(f, self.tr_("c.cards"))
-        c.addWidget(wrap_label(self.tr_("l.cards"), "muted"))
-        self.saves_edit = QLineEdit(self.saves_dir())
-        self.saves_edit.setReadOnly(True)
-        w, lay = hbox(self.saves_edit, self.button(self.tr_("b.browse"), self.pick_saves),
-                      self.button(self.tr_("b.open"), self.open_saves))
-        lay.setStretch(0, 1)
-        c.addWidget(w)
-        self.card_ui = []
-        for n in range(2):
-            t = QLabel(self.tr_("l.card", n + 1))
-            t.setObjectName("cellTitle")
-            info = QLabel()
-            info.setObjectName("muted")
-            exp = self.button(self.tr_("b.export"), lambda n=n: self.export_card(n))
-            edit = self.button(self.tr_("b.edit"), lambda n=n: self.edit_card(n))
-            c.addWidget(hbox(t, info, None, self.button(self.tr_("b.import"), lambda n=n: self.import_card(n)), exp, edit)[0])
-            self.card_ui.append((info, exp, edit))
-        self.refresh_cards()
-
-        c = self.card(f, self.tr_("c.version"))
-        c.addWidget(wrap_label(self.tr_("l.version", VERSION), "muted"))
-        cb = self.check("updates", self.tr_("l.updates"))
-        cb.toggled.connect(self.set_updates)
-        c.addWidget(cb)
         f.addStretch(1)
 
     def build_gfx(self, f):
@@ -962,6 +930,25 @@ class App(QMainWindow):
         for k in CHEATS:
             c.addWidget(self.check(k, self.tr_("l." + k)))
         c.addWidget(wrap_label(self.tr_("l.cheathint"), "muted"))
+        c = self.card(f, self.tr_("c.cards"))
+        c.addWidget(wrap_label(self.tr_("l.cards"), "muted"))
+        self.saves_edit = QLineEdit(self.saves_dir())
+        self.saves_edit.setReadOnly(True)
+        w, lay = hbox(self.saves_edit, self.button(self.tr_("b.browse"), self.pick_saves),
+                      self.button(self.tr_("b.open"), self.open_saves))
+        lay.setStretch(0, 1)
+        c.addWidget(w)
+        self.card_ui = []
+        for n in range(2):
+            t = QLabel(self.tr_("l.card", n + 1))
+            t.setObjectName("cellTitle")
+            info = QLabel()
+            info.setObjectName("muted")
+            exp = self.button(self.tr_("b.export"), lambda n=n: self.export_card(n))
+            edit = self.button(self.tr_("b.edit"), lambda n=n: self.edit_card(n))
+            c.addWidget(hbox(t, info, None, self.button(self.tr_("b.import"), lambda n=n: self.import_card(n)), exp, edit)[0])
+            self.card_ui.append((info, exp, edit))
+        self.refresh_cards()
         c = self.card(f, self.tr_("c.debug"))
         c.addWidget(self.check("debug_menu", self.tr_("l.debug")))
         c.addWidget(wrap_label(self.tr_("l.debughint"), "muted"))
@@ -993,6 +980,7 @@ class App(QMainWindow):
         self.log_text.setLineWrapMode(QPlainTextEdit.NoWrap)
         c.addWidget(self.log_text, 1)
         c.addWidget(wrap_label(self.tr_("c.logfile", self.log_path), "muted", sel=True))
+        c.addWidget(wrap_label(self.tr_("l.version", VERSION), "muted"))
         f.setStretch(f.count() - 1, 1)
         self.show_log()
 

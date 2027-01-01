@@ -26,10 +26,10 @@ final class Text {
     static {
         t("nav.play", "Play", "Jugar"); t("nav.gfx", "Graphics", "Gráficos"); t("nav.controls", "Controls", "Controles");
         t("nav.debug", "Extras", "Extras"); t("nav.log", "Log", "Registro");
-        t("help.play", "Pick your disc and press Play. Your saved games are here too.", "Elige tu disco y pulsa Jugar. Aquí también están tus partidas guardadas.");
+        t("help.play", "Pick your disc and press Play.", "Elige tu disco y pulsa Jugar.");
         t("help.gfx", "The shape of the picture and how it looks.", "La forma de la imagen y cómo se ve.");
         t("help.controls", "Touch controls, or the buttons of your controller.", "Controles táctiles, o los botones de tu mando.");
-        t("help.debug", "Cheats, the debug menu and options for tests.", "Trucos, el menú de depuración y opciones para pruebas.");
+        t("help.debug", "Cheats, your saved games, the debug menu and options for tests.", "Trucos, tus partidas guardadas, el menú de depuración y opciones para pruebas.");
         t("help.log", "What the game said the last time. Send it if something goes wrong.", "Lo que dijo el juego la última vez. Envíalo si algo falla.");
         t("c.disc", "Your game", "Tu juego");
         t("l.disc", "Your own disc image of Tomba! 2 USA (SCUS-94454): .bin, .img, .iso or .chd, or a .zip or .7z with it. It is copied into the app (about 400 MB). With a .bin / .cue, pick the .bin; an .iso has no music or voices.",
@@ -58,16 +58,16 @@ final class Text {
         t("s.copyerr", "The file could not be copied: {0}", "No se pudo copiar el archivo: {0}");
         t("s.ended", "The game was closed.", "El juego se ha cerrado."); t("s.running", "The game is still open.", "El juego sigue abierto.");
         t("s.stopped", "The game stopped with an error: {0}", "El juego se paró con un error: {0}"); t("s.nolog", "no message in the log", "sin mensaje en el registro");
-        t("c.cards", "Memory cards", "Tarjetas de memoria");
-        t("l.cards", "The game saves on two PlayStation memory cards (128 KB files, the format of the usual emulators and of the PC port).",
-                "El juego guarda en dos tarjetas de memoria de PlayStation (archivos de 128 KB, el formato de los emuladores habituales y del port de PC).");
-        t("l.card", "Card {0}", "Tarjeta {0}"); t("card.none", "empty: the game creates it", "vacía: la crea el juego"); t("card.has", "last saved {0}", "guardada el {0}");
+        t("c.cards", "Saved games", "Partidas guardadas");
+        t("l.cards", "To save, just save inside the game: there is nothing to set up. This is only for bringing saves from an emulator or the PC port, taking a copy out, or changing them (two memory cards, 128 KB files).",
+                "Para guardar, guarda dentro del juego y ya está: no hay que preparar nada. Esto es solo para traer partidas de un emulador o del port de PC, sacar una copia o cambiarlas (dos tarjetas de memoria, archivos de 128 KB).");
+        t("l.card", "Card {0}", "Tarjeta {0}"); t("card.none", "no saved games yet", "aún sin partidas"); t("card.has", "last saved {0}", "guardada el {0}");
         t("b.import", "Import…", "Importar…"); t("b.export", "Export…", "Exportar…");
         t("s.badcard", "Not a memory card file (.mcd, .mcr, .mc, .srm or .gme of one 128 KB card).", "No es un archivo de tarjeta de memoria (.mcd, .mcr, .mc, .srm o .gme de una tarjeta de 128 KB).");
         t("q.replace", "Replace memory card {0}? The current one is kept as a copy.", "¿Sustituir la tarjeta de memoria {0}? La actual se guarda como copia.");
         t("s.imported", "Memory card {0} imported.", "Tarjeta de memoria {0} importada."); t("s.exported", "Memory card {0} exported.", "Tarjeta de memoria {0} exportada.");
-        t("c.version", "New versions", "Versiones nuevas"); t("l.version", "You have version {0}.", "Tienes la versión {0}.");
-        t("l.updates", "Tell me here when there is a new version", "Avisarme aquí cuando haya una versión nueva"); t("s.newver", "Version {0} is out: get it", "Ha salido la versión {0}: descargarla");
+        t("l.version", "You have version {0}.", "Tienes la versión {0}.");
+        t("s.newver", "Version {0} is out: get it", "Ha salido la versión {0}: descargarla");
         t("yes", "Yes", "Sí"); t("no", "No", "No"); t("ok", "OK", "Vale");
         t("c.shape", "Shape", "Forma"); t("shape.auto", "My screen's", "La de mi pantalla");
         t("l.shapehint", "A wider picture shows more of the scene on both sides; nothing is stretched. The menus and the videos stay 4:3.",

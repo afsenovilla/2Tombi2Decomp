@@ -11,7 +11,9 @@ TOMBA2.IMG (f_UploadAreaImageArchiveToVram, f_DecompressPackedAreaImage)."""
 import os, re, struct, sys
 
 SPRITES = 0x80017334
+SPRITES_ES, REF_TABLE_ES = 0x800177E4, 0x8001587C       # the same two in the Spanish disc's (tools/port_vermap.py)
 REF_TABLE = 0x800153C8          # D_800153C8: the back references of the packing, {base, rows}
+ARCHIVES_ES = (0, 0x6800)
 ARCHIVES = (0, 0x6000)
 
 
@@ -81,11 +83,14 @@ class MenuArt:
 
     def __init__(self, disc, exe):
         self.exe = exe
+        self.sprites, ref_table, archives = SPRITES, REF_TABLE, ARCHIVES
+        if self._exe(REF_TABLE, 16) != struct.pack("<4i", 0, 0, -1, 0):
+            self.sprites, ref_table, archives = SPRITES_ES, REF_TABLE_ES, ARCHIVES_ES
         self.bank = disc.file("CD/TOMBA2.DAT", 0x10000)
         self.vram = bytearray(1024 * 512 * 2)
-        refs = [struct.unpack("<ii", self._exe(REF_TABLE + 8 * i, 8)) for i in range(8)]
+        refs = [struct.unpack("<ii", self._exe(ref_table + 8 * i, 8)) for i in range(8)]
         img = disc.file("CD/TOMBA2.IMG", 0x40000)
-        for a in ARCHIVES:
+        for a in archives:
             pos = a + 0x800
             for i in range(struct.unpack_from("<I", img, a)[0]):
                 x, y, w, h, n = struct.unpack_from("<4hI", img, a + 4 + 12 * i)
@@ -122,7 +127,7 @@ class MenuArt:
 
     def sprite(self, idx, quad=False):
         """quad: the sprite is drawn by f_DrawPackedUiQuadFrame (parts with four corner UVs, mirrored ones too)."""
-        ptr = struct.unpack("<I", self._exe(SPRITES + 4 * idx, 4))[0]
+        ptr = struct.unpack("<I", self._exe(self.sprites + 4 * idx, 4))[0]
         frame = struct.unpack("<h", self._exe(ptr, 2))[0]
         n, off = struct.unpack_from("<hh", self.bank, frame * 4)
         if not 0 < n < 64 or frame < 0 or off < 0:
