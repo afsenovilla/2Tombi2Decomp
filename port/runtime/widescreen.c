@@ -37,22 +37,25 @@ int port_ws_cone(int c) {
 #define IMM(w) ((w) & 0xFFFF)
 #define SET_IMM(a, v) (INS(a) = (INS(a) & 0xFFFF0000u) | ((v) & 0xFFFF))
 static int pending;
+/* ten instructions as one number: the port carries none of the disc's code, not even to look for it (tools/scan_game_data.py) */
+static u32p ins_hash(u32p a) {
+    u32p h = 0x811C9DC5u;
+    for (int i = 0; i < 10; i++) h = (h ^ INS(a + 4 * i)) * 0x01000193u;
+    return h;
+}
 /* f_TestActorVisibilityAndQueueForRender: `slti rt, rs, 8xx`; f_TestEffectVisibility: a distance x 856 made of shifts,
    here a multiplication */
 void port_ws_patch_main(void) {
-    static const u32p by856[10] = { 0x00051880, 0x00001012, 0x00822021, 0x00051140, 0x00431023, 0x00021080, 0x00431023, 0x00021080, 0x00431023, 0x000210C0 };
     int n = 0;
     if (!port_version || !port_ws_pad) return;
     u32p f = port_version_here(0x8007712Cu), a;
     for (a = f; a < f + 0x580; a += 4) if (SLTI(INS(a)) && IMM(INS(a)) >= 800 && IMM(INS(a)) < 900) { SET_IMM(a, (u32p)port_ws_cone((int)IMM(INS(a)))); n++; }
     f = port_version_here(0x8002B278u);
     for (a = f; a < f + 0x12C; a += 4) {
-        int k = 0;
-        while (k < 10 && INS(a + 4 * k) == by856[k]) k++;
-        if (k < 10) continue;
+        if (ins_hash(a) != 0x5DDCD6A5u) continue;             /* a distance x 856 */
         INS(a) = 0x24030000u | (u32p)port_ws_cone(856);      /* addiu $v1, $zero, N */
         INS(a + 12) = 0x00A30018u;                           /* mult $a1, $v1 */
-        for (k = 4; k < 9; k++) INS(a + 4 * k) = 0;
+        for (int k = 4; k < 9; k++) INS(a + 4 * k) = 0;
         INS(a + 36) = 0x00001012u;                           /* mflo $v0 */
         n++;
     }

@@ -996,6 +996,8 @@ struct-member form of a cast access, regswap `member` toggles every one)
   Large static arrays in port/: the Windows image starts at 0x10000000 and must end below 0x1F800000 (142 MB used); ask `port_pages` instead.
 - Launcher fonts (PC and Android): `port/fonts` (Chewy, Grandstander; free, with their licences). New text on a launcher uses
   them (`Look.text` / `Look.fonts` in Java, the app font in Qt); they have no □ △ ○ ✕, those fall back to the system's.
+- Port source must hold no run of the disc's instructions, search patterns included: compare a hash (widescreen.c `ins_hash`). Before a release, build the port and run
+  `tools/scan_game_data.py` on the packages: it stopped 0.2.2-beta in the workflow.
 - PC launcher (2026-12-23, docs/PORT.md §0.2.1): `tools/port_launcher.py` + `tools/launcher_look.py` (Qt, adapted from
   Tombi-Decomp's); tests `QT_QPA_PLATFORM=offscreen python3 tools/test_port_launcher.py`; the exe comes from
   `.github/workflows/launcher-exe.yml` and goes into the zip with `LAUNCHER_EXE=FILE bash tools/port_win_package.sh
