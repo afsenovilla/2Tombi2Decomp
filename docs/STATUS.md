@@ -3,6 +3,11 @@
 Update this file whenever something lands or a task is decided. Newest first.
 The step-by-step plan is docs/ROADMAP.md (tick its boxes as steps land).
 
+## 2027-01-01: the Japanese demo (branch `claude/project-thread-k3dihf`)
+
+- The owner's disc is PAPX-90096 of August 1999. What differs from the final game: docs/DEMO_JP.md. It runs in the port: docs/PORT.md 0.11.1.
+- Kept on the branch until 0.2.2-beta is out. Open, for the owner to decide: the launchers taking the disc, decompiling it.
+
 ## 2027-01-01: the port plays the Spanish disc
 
 - The owner asked for the Spanish version as far as the first area, then a report. It boots, plays and saves; all 22 areas load. How it works, what was

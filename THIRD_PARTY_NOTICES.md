@@ -28,6 +28,7 @@
   libraries (each with its `VENDORED.txt`): the [LZMA SDK](https://www.7-zip.org/sdk.html) (`port/third_party/lzma-7z`,
   public domain, Igor Pavlov) and [libchdr](https://github.com/rtissera/libchdr) (`port/third_party/libchdr`,
   BSD-3-Clause, with its copies of miniz (MIT), zstd (BSD-3-Clause), dr_flac and the LZMA SDK (public domain)).
+- The Japanese characters of the demo disc (`port/runtime/kanji_font.inc`) are X.Org's `jiskan16` (font-jis-misc: "from JIS X 9051-1984, by permission to use").
 - The launchers' fonts (`port/fonts`, from [Google Fonts](https://github.com/google/fonts)): Chewy (Sideshow, Apache-2.0,
   unchanged) and Grandstander (The Grandstander Project Authors, SIL OFL 1.1; two static weights with a taller line). The
   licences are beside them and go into the APK and the launcher executable.

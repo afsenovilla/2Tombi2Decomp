@@ -93,6 +93,7 @@ void *port_lookup(u32p a) {
     extern int port_debug_hooks;                /* --debug-menu noclip / fly (runtime/debugmenu.c); 0 otherwise */
     extern void *port_debug_hook(u32p a, void *f);
     void *f;
+    if (port_version && (f = port_version_own(a))) return f;
     if (port_version && !(a = port_version_usa(a))) return 0;
     f = port_lookup_1(a);
     return port_debug_hooks ? port_debug_hook(a, f) : f;

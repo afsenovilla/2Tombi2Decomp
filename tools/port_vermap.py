@@ -49,13 +49,18 @@ def match_functions(uw, ow, addrs, end):
             k = [i for i in range(len(om) - len(fm)) if om[i:i + len(fm)] == fm] if fm else []
         else:
             k = [i for i in idx.get(tuple(fm[:4]), []) if om[i:i + len(fm)] == fm]
+        u = uw[(s - BASE) // 4:]
+        if u[0] in (0x240A00A0, 0x240A00B0, 0x240A00C0):      # a BIOS call: which one is in the numbers the mask hides
+            k = [i for i in k if ow[i] == u[0] and ow[i + 2] == u[2]]
+        elif u[1] == 0xC:                                     # Enter / ExitCriticalSection: a syscall number
+            k = [i for i in k if ow[i] == u[0]]
         hits[s] = [BASE + 4 * i for i in k]
     fmap = {s: h[0] for s, h in hits.items() if len(h) == 1 and ends[addrs.index(s)] - s >= 0x20}
     # drop matches out of order (the two links keep the objects' order)
     for _ in range(3):
         ks = sorted(fmap)
         for a, b, c in zip(ks, ks[1:], ks[2:]):
-            if not fmap[a] < fmap[b] < fmap[c] and fmap[a] < fmap[c]:
+            if a in fmap and b in fmap and not fmap[a] < fmap[b] < fmap[c] and fmap[a] < fmap[c]:
                 fmap.pop(b, None)
     ks = sorted(fmap)
     for s in addrs:
@@ -160,6 +165,11 @@ def main():
         data = []
         for x in DATA:
             y = votes[x].most_common(1)
+            if not y:       # never used by name in a matched function: as far from it as the nearest one that is
+                n = min((k for k in votes if votes[k] and abs(k - x) < 0x20), key=lambda k: abs(k - x), default=None)
+                if n is not None:
+                    y = [(votes[n].most_common(1)[0][0] + x - n, 1)]
+                    print("%08X -> %08X (from %08X)" % (x, y[0][0], n))
             if not y or len(votes[x]) > 1 and votes[x].most_common(2)[1][1] * 4 > y[0][1]:
                 sys.exit("%08X: no clear address (%s)" % (x, votes[x]))
             data.append((y[0][0], x))

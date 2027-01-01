@@ -35,10 +35,12 @@ int port_is_lib_addr(u32p addr);
    the shims and the port's few game variables are found through a table of USA -> here addresses */
 #define PORT_VERSION_USA 0
 #define PORT_VERSION_ES 1
+#define PORT_VERSION_JPDEMO 2          /* the Japanese demo, PAPX-90096 */
 extern int port_version;
 void port_version_set(int v);
 u32p port_version_here(u32p usa);           /* the address here of a USA address the table knows, else fatal */
 u32p port_version_usa(u32p here);           /* the USA address of a library function or hooked routine, 0: none */
+void *port_version_own(u32p here);          /* a routine only that version has, replaced by the port; 0: none */
 #define PORT_VA(usa) (port_version ? port_version_here(usa) : (usa))
 extern u32p port_va_packet_cell, port_va_packets;     /* 0x800BF544 (where the next packet goes), 0x800BFE68 (the two buffers) */
 /* MIPS interpreter (runtime/mips_interp.c) for code without C */

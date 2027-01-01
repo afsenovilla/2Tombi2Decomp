@@ -17,6 +17,8 @@ Survey of the three retail discs (2026-11-13). Measured with `tools/disc_unpack.
 Note: the USA serial is SCUS-94454 (the task notes said 94464). The volume dates are mastering dates, not build dates;
 no build date string was found in the executables (no `__DATE__`).
 
+The Japanese demo (PAPX-90096, August 1999): docs/DEMO_JP.md.
+
 ## File layout
 
 Same 43 files on every disc, at the root (the USA demo had them under `TOMBA2/`):

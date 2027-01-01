@@ -765,6 +765,21 @@ either: the icon is the painted 2 (the sprites still come from the player's disc
   Disc / SaveGame run on a PC with both discs).
 - The European English disc (SCES-02147) would be the same work: `port_vermap.py eu --write` and a SHA-1 (not tried).
 
+#### 0.11.1 The Japanese demo (2027-01-01, branch only)
+
+`--disc` also takes "Tomba! The Wild Adventures (Demo)", PAPX-90096 (docs/DEMO_JP.md), the same way as the Spanish disc: recognised by the SHA-1 of MAIN.EXE,
+all its game code interpreted, the library found through runtime/version_jpdemo.inc (`python3 -I tools/port_vermap.py jpdemo --write`, with the disc's
+files in game/jpdemo/).
+
+- **The tool**: the BIOS call stubs (`li t2, 0xB0; jr t2; li t1, N`) and Enter / ExitCriticalSection differ only in numbers the mask hides; they are now
+  compared whole (OpenTh had become ChangeTh and nothing was loaded). version_es.inc comes out the same. What the demo lacks (most of the memory card library, a few others) is listed as not found.
+- **The stack**: the demo was linked for a development kit's 8 MB, so its crt0 puts the stack at 0x807FFFF8, a mirror of RAM on the console; main_port.c sets `_ramsize` to 2 MB.
+- **The letters**: text is Shift-JIS drawn with the font of the console's BIOS (Krom2RawAdd2). `port_version_own` replaces that routine;
+  the glyphs are X.Org's jiskan16 (runtime/kanji_font.inc, `tools/port_kanji.py`), so they look a little different from a console's.
+- **Checked** (Linux, headless): LOGO.STR and TAIKEN.STR to the end, title, the attract demos, a new game through the opening into free play, the
+  ten-minute limit and back to the title (46000 frames in all); the sound output is not silent (not listened to). The USA and Spanish discs still start and run 2000 frames.
+- **Not done**: widescreen (4:3 is forced), the launchers and the Android app (they refuse the disc), Windows, the area played to its end.
+
 ## 1. Status: stage 1, milestone P0 (2026-11-27)
 
 ```

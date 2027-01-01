@@ -64,6 +64,7 @@ static int streq(const char *a, const char *b);
 /* the USA disc (SCUS-94454) is the one the port is built from; the other versions' MAIN.EXE differ */
 #define MAIN_SHA1_USA "f41c4065788e8c838cbd8b22f0fff6d4bc7de49a"
 #define MAIN_SHA1_ES "410bd51f07893370bcf4aa7fdc2412afa38ca96a"       /* runtime/version.c */
+#define MAIN_SHA1_JPDEMO "3bf5521e1aaaee93811ba19a7ccfeed1d7b04e6d"   /* PAPX-90096, August 1999 */
 static int port_hz_set;     /* --hz given */
 static const char *known_version(const char *h) {
     if (streq(h, "6bcee82bde552b9c044330bcc8e1889e2b80b107")) return "Tombi! 2 (Europe, SCES-02147)";
@@ -99,6 +100,10 @@ static u32 load_exe(const char *path, u32 *sp_out) {
             port_version_set(PORT_VERSION_ES);
             if (!port_hz_set) port_hz = 50;
             port_printf("[port] %s: SHA-1 %s (Tombi! 2 Spain, SCES-02687): the disc's own code runs, %d Hz\n", what, h, port_hz);
+        } else if (streq(h, MAIN_SHA1_JPDEMO)) {
+            port_version_set(PORT_VERSION_JPDEMO);
+            port_printf("[port] %s: SHA-1 %s (Tomba! The Wild Adventures, Japanese demo, PAPX-90096): the disc's own code runs\n", what, h);
+            if (port_ws_pad) { port_ws_pad = 0; port_printf("[port] widescreen: not done for the demo, 4:3\n"); }
         } else if (!streq(h, MAIN_SHA1_USA)) {
             const char *v = known_version(h);
             if (!v && port_modcheck_main(exe_buf, n)) ;            /* an edited USA disc */
@@ -114,6 +119,7 @@ static u32 load_exe(const char *path, u32 *sp_out) {
     if (taddr < PSX_RAM_BASE || taddr + tsize > PSX_RAM_BASE + PSX_RAM_SIZE) port_fatal("%s: load address %08x out of RAM", what, taddr);
     if ((u32)n < 0x800 + tsize) port_fatal("%s: short file (%d of %u bytes)", what, n, 0x800 + tsize);
     for (u32 i = 0; i < tsize; i++) ((u8 *)(unsigned long)taddr)[i] = hd[0x800 + i];
+    if (port_version == PORT_VERSION_JPDEMO) *(u32 *)0x800A5D0Cu = PSX_RAM_SIZE;      /* crt0's _ramsize: linked for a development kit's 8 MB, the stack would lie in the mirrors of RAM */
     port_printf("[port] loaded %s: %u bytes at %08x, entry %08x\n", what, tsize, taddr, pc);
     if (sp_out) *sp_out = *(u32 *)(hd + 0x30);
     return pc;

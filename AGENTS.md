@@ -2387,4 +2387,5 @@ Two Fable agents: 1 function (a00 f_ResolveActorPairType3Contact), 99.1 -> 99.2 
 
 - The port runs another version's disc by interpreting its code with the same shims, not by rebuilding the C: only an address table is needed
   (`tools/port_vermap.py VER --write`, docs/PORT.md 0.11). Functions are found by masked words in link order, data by the lui / lo pairs of matched functions.
+  The mask hides numbers: BIOS call stubs and syscalls are compared whole (the Japanese demo's OpenTh came out as ChangeTh). A demo can be linked for 8 MB (`_ramsize`): docs/PORT.md 0.11.1.
 - Changes that gen_t2.py makes to the C (widescreen) do not reach that code: change the instructions in RAM (port/runtime/widescreen.c).
