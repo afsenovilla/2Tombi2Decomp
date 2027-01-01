@@ -534,7 +534,7 @@ static void tx_dump(u64 key, int sub, int w, int h, int u0, int v0, int u1, int 
     TxShot *q = tx_shot[i];
     if (!q) {
         if (tx_nshot > TX_SHOTS * 3 / 4 || !(q = tx_alloc(sizeof *q))) return;
-        q->key = key; q->w = w; q->h = h; q->asked = sub; q->area = *(u8 *)0x800BF870u; q->path = tx_file(&tx_old, key);
+        q->key = key; q->w = w; q->h = h; q->asked = sub; q->area = *(u8 *)PORT_VA(0x800BF870u); q->path = tx_file(&tx_old, key);
         tx_shot[i] = q; tx_nshot++;
     }
     for (int ty = v0 >> 3; ty <= v1 >> 3; ty++) for (int tx = u0 >> 3; tx <= u1 >> 3; tx++) {

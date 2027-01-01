@@ -27,7 +27,7 @@ void port_ovl_loaded(const char *file) {
     for (int i = 1; i < port_ovls_count; i++) {
         const char *a = port_ovls[i].file, *b = file;
         while (*a && *a == *b) { a++; b++; }
-        if (!*a && !*b) { ovl_resident[ovl_slot(port_ovls[i].vram)] = i; port_modcheck_ovl(i); return; }
+        if (!*a && !*b) { ovl_resident[ovl_slot(port_ovls[i].vram)] = i; { extern void port_ws_ovl_loaded(void); port_ws_ovl_loaded(); } if (!port_version) port_modcheck_ovl(i); return; }
     }
 }
 /* other data was read to an overlay's load address: its native code is out until the overlay is read again */
@@ -84,6 +84,7 @@ static const PortFunc *lookup_func(u32p a) {
     return 0;
 }
 const PortFunc *port_lookup_func(u32p a) {
+    if (port_version) return 0;                   /* the native C holds USA addresses */
     const PortFunc *f = lookup_func(a);
     return f && port_func_edited && port_func_edited[f - port_funcmap] ? 0 : f;     /* modcheck.c */
 }
@@ -91,7 +92,9 @@ static void *port_lookup_1(u32p a);
 void *port_lookup(u32p a) {
     extern int port_debug_hooks;                /* --debug-menu noclip / fly (runtime/debugmenu.c); 0 otherwise */
     extern void *port_debug_hook(u32p a, void *f);
-    void *f = port_lookup_1(a);
+    void *f;
+    if (port_version && !(a = port_version_usa(a))) return 0;
+    f = port_lookup_1(a);
     return port_debug_hooks ? port_debug_hook(a, f) : f;
 }
 static void *port_lookup_1(u32p a) {
@@ -108,6 +111,7 @@ static void *port_lookup_1(u32p a) {
 }
 int port_lookup_ret(u32p a) { const PortFunc *f = port_lookup_func(a); return f ? f->ret : 0; }
 const PortLibAddr *port_lib_info(u32p a) {
+    if (port_version && !(a = port_version_usa(a))) return 0;
     int lo = 0, hi = port_libaddrs_count - 1;
     while (lo <= hi) {
         int m = (lo + hi) / 2;

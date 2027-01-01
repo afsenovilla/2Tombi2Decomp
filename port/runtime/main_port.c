@@ -63,9 +63,10 @@ static void hex20(const u8 *d, char *o) { for (int i = 0; i < 20; i++) { o[2 * i
 static int streq(const char *a, const char *b);
 /* the USA disc (SCUS-94454) is the one the port is built from; the other versions' MAIN.EXE differ */
 #define MAIN_SHA1_USA "f41c4065788e8c838cbd8b22f0fff6d4bc7de49a"
+#define MAIN_SHA1_ES "410bd51f07893370bcf4aa7fdc2412afa38ca96a"       /* runtime/version.c */
+static int port_hz_set;     /* --hz given */
 static const char *known_version(const char *h) {
     if (streq(h, "6bcee82bde552b9c044330bcc8e1889e2b80b107")) return "Tombi! 2 (Europe, SCES-02147)";
-    if (streq(h, "410bd51f07893370bcf4aa7fdc2412afa38ca96a")) return "Tombi! 2 (Spain, SCES-02687)";
     return 0;
 }
 int port_no_verify;      /* --no-verify: run another MAIN.EXE anyway */
@@ -81,7 +82,7 @@ static u32 load_exe(const char *path, u32 *sp_out) {
         if (n < 0) {
             static char cnf[512]; int m = port_disc_read_file("SYSTEM.CNF", cnf, sizeof cnf - 1);
             if (m > 0) { cnf[m] = 0; for (int i = 0; i < m; i++) if (cnf[i] == '\r' || cnf[i] == '\n') cnf[i] = ' '; }
-            port_fatal("%s has no MAIN.EXE: this is not the Tomba! 2 disc (USA, SCUS-94454)%s%s", port_disc_path(),
+            port_fatal("%s has no MAIN.EXE: this is not a Tomba! 2 disc%s%s", port_disc_path(),
                        m > 0 ? "; its SYSTEM.CNF says: " : "", m > 0 ? cnf : "");
         }
         what = "MAIN.EXE on the disc image";
@@ -94,11 +95,15 @@ static u32 load_exe(const char *path, u32 *sp_out) {
     {
         u8 d[20]; char h[41];
         sha1(exe_buf, (u32)n, d); hex20(d, h);
-        if (!streq(h, MAIN_SHA1_USA)) {
+        if (streq(h, MAIN_SHA1_ES)) {
+            port_version_set(PORT_VERSION_ES);
+            if (!port_hz_set) port_hz = 50;
+            port_printf("[port] %s: SHA-1 %s (Tombi! 2 Spain, SCES-02687): the disc's own code runs, %d Hz\n", what, h, port_hz);
+        } else if (!streq(h, MAIN_SHA1_USA)) {
             const char *v = known_version(h);
             if (!v && port_modcheck_main(exe_buf, n)) ;            /* an edited USA disc */
             else if (!port_no_verify)
-                port_fatal("%s is not the USA Tomba! 2 (SCUS-94454) MAIN.EXE (SHA-1 %s%s%s): the port runs the USA disc only "
+                port_fatal("%s is not the USA Tomba! 2 (SCUS-94454) MAIN.EXE (SHA-1 %s%s%s): the port runs the USA and the Spanish disc "
                            "(--no-verify to try anyway)", what, h, v ? ": " : "", v ? v : ", an unknown version");
             else port_printf("[port] warning: %s has SHA-1 %s, not the USA one (--no-verify)\n", what, h);
         } else port_printf("[port] %s: SHA-1 %s (Tomba! 2 USA, SCUS-94454)\n", what, h);
@@ -134,7 +139,7 @@ int port_main(int argc, char **argv) {
         else if (streq(argv[i], "--dump-vram")) port_dump_vram = 1;
         else if (streq(argv[i], "--dump-packets") && i + 1 < argc) { extern int port_dump_packets; port_dump_packets = atoi_(argv[++i]); }
         else if (streq(argv[i], "--realtime")) port_realtime = 1;
-        else if (streq(argv[i], "--hz") && i + 1 < argc) port_hz = atoi_(argv[++i]);
+        else if (streq(argv[i], "--hz") && i + 1 < argc) { port_hz = atoi_(argv[++i]); port_hz_set = 1; }
         else if (streq(argv[i], "--trace-cd")) port_trace_cd = 1;
         else if (streq(argv[i], "--ovl-interp") && i + 1 < argc) {
             extern const char *port_ovl_interp[8];
@@ -236,6 +241,7 @@ int port_main(int argc, char **argv) {
         }
     }
     u32 entry = load_exe(exe, &sp);
+    { extern void port_ws_patch_main(void); port_ws_patch_main(); }
     if (entry_override) entry = entry_override;
     init_io();
     port_printf("[port] %d native game functions, %d shimmed Psy-Q functions; starting %08x in the MIPS interpreter\n",

@@ -63,7 +63,7 @@ void port_add_poke(const char *spec) {
 }
 void port_card_vblank(void) {
     if (port_trace_pos && port_frame % port_trace_pos == 0) {
-        s32 *q = (s32 *)(0x800E7E80u + 0x2C);
+        s32 *q = (s32 *)(PORT_VA(0x800E7E80u) + 0x2C);
         port_printf("[port] frame %d: player at %d %d %d\n", port_frame, q[0], q[1], q[2]);
     }
     for (int i = 0; i < n_pokes; i++)

@@ -163,12 +163,12 @@ static void go_back(void) { restore(); }
 
 static int setup(void) {
     extern void port_threads_rw(void), port_psyq_rw(void), port_gpu_rw(void), port_sound_rw(void), port_audio_rw(void),
-        port_card_rw(void), port_gte_rw(void), port_libc_rw(void), port_pad_rw(void), port_lookup_rw(void);
+        port_card_rw(void), port_gte_rw(void), port_libc_rw(void), port_pad_rw(void), port_lookup_rw(void), port_ws_rw(void);
     port_threads_rw();
     port_rw_add((void *)PSX_RAM_BASE, PSX_RAM_SIZE, 0, 0);
     port_rw_add((void *)PSX_SPAD_BASE, PSX_SPAD_SIZE, 0, 0);
     if (port_ws_pad) port_rw_add((void *)PORT_WS_PACKETS, 2 * PORT_WS_PACKETS_HALF, 0, 0);
-    port_psyq_rw(); port_gpu_rw(); port_card_rw(); port_gte_rw(); port_libc_rw(); port_pad_rw(); port_lookup_rw();
+    port_psyq_rw(); port_gpu_rw(); port_card_rw(); port_gte_rw(); port_libc_rw(); port_pad_rw(); port_lookup_rw(); port_ws_rw();
     port_audio_rw(); port_sound_rw();
     ring_cap = (u32)port_rewind_mb << 20;
     if (ring_cap > RING_MAX) ring_cap = RING_MAX;

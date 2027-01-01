@@ -120,12 +120,12 @@ class Save:
 
 
 def saves(card):
-    """The good saves of Tomba! 2 USA on a card (a bytearray of 128 KB)."""
+    """The good saves of Tomba! 2 (USA, Spain) on a card (a bytearray of 128 KB)."""
     out = []
     if len(card) == CARD:
         for b in range(1, 16):
             s = card[b * BLOCK + STATE:][:SIZE]
-            if card[0x80 * b] == 0x51 and card[0x80 * b + 10:][:14] == b"BASCUSP94454T2" and s[SIZE - 2] == 3 and s[SIZE - 1] == check(s):
+            if card[0x80 * b] == 0x51 and card[0x80 * b + 10:][:14] in (b"BASCUSP94454T2", b"BESCES-02687T2") and s[SIZE - 2] == 3 and s[SIZE - 1] == check(s):
                 out.append(Save(card, b))
     return out
 

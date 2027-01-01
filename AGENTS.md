@@ -2382,3 +2382,9 @@ Two Fable agents: 1 function (a00 f_ResolveActorPairType3Contact), 99.1 -> 99.2 
 - Tools: prio.py names can be shifted (trust the lreg dump's "Register N used" lines); a cc1-only register-signature
   script scans 1000+ statement orders a minute (faster than ccheck per variant).
 
+
+## Other versions of the game in the port (2027-01-01)
+
+- The port runs another version's disc by interpreting its code with the same shims, not by rebuilding the C: only an address table is needed
+  (`tools/port_vermap.py VER --write`, docs/PORT.md 0.11). Functions are found by masked words in link order, data by the lui / lo pairs of matched functions.
+- Changes that gen_t2.py makes to the C (widescreen) do not reach that code: change the instructions in RAM (port/runtime/widescreen.c).

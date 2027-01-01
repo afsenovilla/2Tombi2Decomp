@@ -45,6 +45,9 @@ def main():
     P.MAIN_SHA1 = hashlib.sha1(exe).hexdigest()
     good = image(j("a b.bin"), b"SCUS_944.54", exe)
     assert P.read_disc(good) == ("ok", "SCUS-94454", {})
+    P.MAIN_SHA1_ES = hashlib.sha1(exe + b"es").hexdigest()
+    assert P.read_disc(image(j("es.bin"), b"SCES_026.87", exe + b"es")) == ("ok", "SCES-02687", {})
+    assert P.read_disc(image(j("es2.bin"), b"SCES_026.87", exe))[0] == "modified"
     with open(j("a.cue"), "w") as f:
         f.write('FILE "a b.bin" BINARY\n  TRACK 01 MODE2/2352\n')
     assert P.read_disc(j("a.cue"))[0] == "ok"

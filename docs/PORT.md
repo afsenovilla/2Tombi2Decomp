@@ -732,6 +732,29 @@ either: the icon is the painted 2 (the sprites still come from the player's disc
    none, stops it before anything is built; a published version is never replaced).
    By hand instead: `python3 -I tools/release_link.py` prints a link to GitHub's new-release page filled in.
 
+### 0.11 The Spanish disc (2027-01-01)
+
+`--disc` also takes Tombi! 2 - Contra los cerdiablos (SCES-02687); the PC launcher accepts it in every format it opens (.bin / .cue, .img,
+.iso, .chd, .zip, .7z). One program plays both discs: main_port.c recognises MAIN.EXE by its SHA-1.
+
+- **How**: the Spanish game is another build with everything at other addresses, and the native C holds USA addresses. So on this
+  disc no game C is native: the disc's own code runs in the MIPS interpreter (`port_version`, runtime/version.c), which is the reference
+  run of the USA version (`--interp-range all`). The Psy-Q shims are found through a table of {address here, USA address}.
+- **The table**: runtime/version_es.inc, written by `python3 -I tools/port_vermap.py es --write` from the two discs (580 of 581
+  library functions of MAIN, found by their code; strcat is not there and is not needed) plus the few variables the port itself uses, wrapped in
+  `PORT_VA(USA address)`. A new fixed address in port/ goes into DATA or HOOKS of that tool. `--func` / `--data ADDR,...` look one up.
+  `KEEP_IMG=1 bash tools/disc_fetch.sh ES` keeps the image the port needs (game/es.img).
+- **PAL**: 50 vblanks a second unless `--hz`; 320x256, screen 0,16 is the whole television picture (gpu.c `tv_frame`).
+- **Widescreen**: gen_t2.py changes the C, which does not run here: runtime/widescreen.c changes the same limits (view cones, tiled
+  backdrops) in the instructions in RAM after the program / an overlay is loaded. Not done: A0K's `f_IsBerryNutsFieldEntryInViewCone`.
+- **Speed**: about 3.4 ms of work per vblank at 1x, headless (of 20), 12 ms in the window at 2x and 16:9, on the cloud machine.
+- **Checked**: attract 20000 frames (A00, A01, A03 demos); New Game, the opening and free play in A00; a warp into each of the 22 areas;
+  save, load; the three movies' player with LOGO and OP; 16:9, 2x, 60 pictures; a .chd unpacked to the same image; the window at 50.0
+  vblank/s. The USA disc: same frames as before (attract 4000, New Game and A00 9900, every 50th).
+- **Not checked**: a playthrough past A00, sound by ear, Windows, the wasm / Android build. The Android launcher still refuses the disc
+  (Disc.java), and its phones would interpret everything through wasm: measure first.
+- The European English disc (SCES-02147) would be the same work: `port_vermap.py eu --write` and a SHA-1 (not tried).
+
 ## 1. Status: stage 1, milestone P0 (2026-11-27)
 
 ```

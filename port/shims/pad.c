@@ -103,8 +103,8 @@ void port_pad_vblank(void) {
         /* --demo-takeover F: from vblank F on the attract demo's input replay (f_UpdateDemoInputPlayback: u16 pairs
            buttons, game frames at D_800BED88, count D_800BED8C) plays the pad script instead: the demo's own
            place and state (e.g. A00's net wall at frame 2550) with scripted input; the real pad reads idle */
-        u16 *p = *(u16 **)0x800BED88u;
-        if (((unsigned)p & 0xFFE00000u) == 0x80000000u) { p[0] = port_pad_buttons[0]; p[1] = 1; *(u16 *)0x800BED8Cu = 1; }
+        u16 *p = *(u16 **)PORT_VA(0x800BED88u);
+        if (((unsigned)p & 0xFFE00000u) == 0x80000000u) { p[0] = port_pad_buttons[0]; p[1] = 1; *(u16 *)PORT_VA(0x800BED8Cu) = 1; }
         port_pad_buttons[0] = 0;
     }
     {   /* --debug-menu (runtime/debugmenu.c): input, live cheats; inert without the option */

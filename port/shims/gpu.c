@@ -513,7 +513,7 @@ void DrawOTag(u32 *ot) {
     u32 *p = KSEG0(ot); int n = 0;
     gpu_lists++;
     {   /* what the frame used of its half of the game's packet buffer (2 x 0x14000 at 0x800BFE68; no code checks it) */
-        u32 c = *(u32 *)0x800BF544u & 0xFFFFFF, n = c < 0xBFE68 ? 0 : c < 0xD3E68 ? c - 0xBFE68 : c - 0xD3E68;
+        u32 c = *(u32 *)port_va_packet_cell & 0xFFFFFF, b = port_va_packets & 0xFFFFFF, n = c < b ? 0 : (c - b) % 0x14000;
         if (port_ws_pad) n = c < 0x800000 ? 0 : (c - 0x800000) % PORT_WS_PACKETS_HALF;
         if (n > port_packet_peak && n < PORT_WS_PACKETS_HALF) port_packet_peak = n;
     }
@@ -707,6 +707,7 @@ static u8 tv_rgb[FRAME_BYTES];
 static const u8 *tv_frame(const u8 *rgb, int w, int h, int n) {     /* n: the frame's --internal-res */
     s16 *d = (s16 *)cur_dispenv;
     int sy = d[5], sh = d[7] ? d[7] : 240;
+    if (port_version == PORT_VERSION_ES) sy -= 16;       /* PAL: a television starts 16 lines further down, screen 0,16 256x256 fills it */
     if (sy < 0) sy = 0;
     sy *= n; sh *= n;
     if (sy == 0 && sh >= h) return rgb;

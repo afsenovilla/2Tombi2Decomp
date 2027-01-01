@@ -41,9 +41,9 @@ static int msg_t;
 static int warp_frame = -1, warp_area, warp_spawn;   /* --debug-warp FRAME:AREA:SPAWN (retried until in gameplay) */
 static int warp_pending = -1;                         /* the menu's WARP NOW (area << 8 | spawn) */
 
-#define PLAYER       ((u8 *)0x800E7E80u)
+#define PLAYER       ((u8 *)PORT_VA(0x800E7E80u))
 #define P_(o, T)     (*(T *)(PLAYER + (o)))
-#define G_(o, T)     (*(T *)(0x800BF870u + (o)))
+#define G_(o, T)     (*(T *)(PORT_VA(0x800BF870u) + (o)))
 #define G_AREA       G_(0x000, u8)
 #define G_ARRIVAL    G_(0x001, u8)
 #define G_AP         G_(0x004, s32)
@@ -51,8 +51,8 @@ static int warp_pending = -1;                         /* the menu's WARP NOW (ar
 #define G_ROBE       G_(0x00E, u8)    /* Evil Pig Robe power (f_AddEvilPigRobePower) and its maximum */
 #define G_MAXROBE    G_(0x00F, u8)
 #define JUMP_BUTTON  (*(u16 *)0x1F800172u)   /* the game's own controller setting */
-#define T_REQUEST    (*(u8 *)0x800BF839u)
-#define T_DEST       (*(u16 *)0x800BF83Au)
+#define T_REQUEST    (*(u8 *)PORT_VA(0x800BF839u))
+#define T_DEST       (*(u16 *)PORT_VA(0x800BF83Au))
 #define T_MODE       (*(u8 *)0x1F800236u)
 #define DEMO_MODE    (*(u8 *)0x1F80019Au)
 
@@ -84,7 +84,7 @@ typedef u32 (*fn8)(u32, u32, u32, u32, u32, u32, u32, u32);
 static void *orig_radial, *orig_dir;
 static u32 call_orig(void *f, u32 addr, u32 a0, u32 a1, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6, u32 a7) {
     if (f) return ((fn8)f)(a0, a1, a2, a3, a4, a5, a6, a7);
-    port_mips_pending = addr;
+    port_mips_pending = PORT_VA(addr);
     return port_mips_entry(a0, a1, a2, a3, a4, a5, a6, a7);
 }
 /* f_ResolveActorRadialTerrainContact 0x80045CAC / f_ResolveActorDirectionalTerrainContact 0x80046E2C: the horizontal
@@ -99,7 +99,7 @@ static u32 noclip_dir(u32 a0, u32 a1, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6, u3
 }
 /* fly: the player's update is skipped as the game itself does while 0x800BF841 is set (f_DispatchTombaAreaUpdate: no call of
    func_8005950C / the area's own player update); the d-pad moves the position from the vblank (fly_move) */
-#define FREEZE (*(u8 *)0x800BF841u)
+#define FREEZE (*(u8 *)PORT_VA(0x800BF841u))
 static int frozen;
 static void fly_move(u16 b) {
     int v = (b & 0x4000) ? 16 : 4;   /* Cross held: fast */

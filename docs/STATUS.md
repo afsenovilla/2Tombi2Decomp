@@ -3,6 +3,12 @@
 Update this file whenever something lands or a task is decided. Newest first.
 The step-by-step plan is docs/ROADMAP.md (tick its boxes as steps land).
 
+## 2027-01-01: the port plays the Spanish disc
+
+- The owner asked for the Spanish version as far as the first area, then a report. It boots, plays and saves; all 22 areas load. How it works, what was
+  checked and what was not: docs/PORT.md 0.11. New: port/runtime/version.c, version_es.inc, tools/port_vermap.py; the PC launcher takes the disc.
+- Open, waiting for the owner's decision: a whole playthrough, Android.
+
 ## 2026-12-31 (10): Tomba2Edit's new names, checked one by one: 2817 functions named
 
 - Source: `scripts/ghidra/function_names.tsv` of Tomba2Edit (SiergiejW, MIT) at 3f57375. Every proposed name for a function that was

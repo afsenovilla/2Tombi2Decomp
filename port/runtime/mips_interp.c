@@ -36,17 +36,17 @@ static inline u32 ma(u32 a) {
    Windows the host has its own memory there); the 24-bit OT links the native C stores are masked by gen_t2.py
    (kuseg_link_stores) and DrawOTag ignores the 0x80 an interpreted link store can leave in a tag's length byte. */
 static inline u32 kcell(u32 a, u32 v) {
-    if (a != 0x800BF544u) return v;
+    if (a != port_va_packet_cell) return v;
     if (port_ws_pad) {      /* the start of a buffer: ours, with room for the wider frame (port_runtime.h) */
-        if ((v & 0x1FFFFFFFu) == 0xBFE68) return PORT_WS_PACKETS;
-        if ((v & 0x1FFFFFFFu) == 0xD3E68) return PORT_WS_PACKETS + PORT_WS_PACKETS_HALF;
+        if ((v & 0x1FFFFFFFu) == (port_va_packets & 0x1FFFFFFFu)) return PORT_WS_PACKETS;
+        if ((v & 0x1FFFFFFFu) == (port_va_packets & 0x1FFFFFFFu) + 0x14000) return PORT_WS_PACKETS + PORT_WS_PACKETS_HALF;
     }
     return v - 0x10000u < 0x1F0000u ? v | 0x80000000u : v;
 }
 /* `cursor < end - N` with the end of the buffer masked with 0xFFFFFF: A03's trolley trail and A04's f_DrawFallingSnow draw
    only while there is room.  The cursor is a KSEG0 address here, so as it stands the test always failed */
 static inline u32 room_test(u32 a, u32 b) {
-    if (b - 0xC0000u < 0x28000u && a >= 0x80000000u && a == *(u32 *)0x800BF544u) return port_ws_pad || (a & 0xFFFFFFu) < b;
+    if (b - 0xC0000u < 0x28000u && a >= 0x80000000u && a == *(u32 *)port_va_packet_cell) return port_ws_pad || (a & 0xFFFFFFu) < b;
     return a < b;
 }
 

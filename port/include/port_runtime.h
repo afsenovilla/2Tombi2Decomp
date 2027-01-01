@@ -30,6 +30,17 @@ extern const int port_libmap_count;
 extern const PortLibAddr port_libaddrs[];
 extern const int port_libaddrs_count;
 int port_is_lib_addr(u32p addr);
+/* runtime/version.c: discs of another version of the game (docs/PORT.md 0.11).  Its program is a separate build with
+   other addresses, so the native C (which holds USA addresses) is off and the disc's own code runs in the interpreter;
+   the shims and the port's few game variables are found through a table of USA -> here addresses */
+#define PORT_VERSION_USA 0
+#define PORT_VERSION_ES 1
+extern int port_version;
+void port_version_set(int v);
+u32p port_version_here(u32p usa);           /* the address here of a USA address the table knows, else fatal */
+u32p port_version_usa(u32p here);           /* the USA address of a library function or hooked routine, 0: none */
+#define PORT_VA(usa) (port_version ? port_version_here(usa) : (usa))
+extern u32p port_va_packet_cell, port_va_packets;     /* 0x800BF544 (where the next packet goes), 0x800BFE68 (the two buffers) */
 /* MIPS interpreter (runtime/mips_interp.c) for code without C */
 extern u32p port_mips_pending;
 extern int port_interp;          /* 0: --no-interp (stub instead) */

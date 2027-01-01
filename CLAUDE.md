@@ -320,6 +320,8 @@ Discs: docs/DISCS.md. Plan and numbers: docs/PLAN.md. **Step-by-step roadmap: do
   writes to VRAM inside a drawing list calls `hd_flush()` first (docs/PORT.md §0.2.10).
 - Internal resolution (`--internal-res 1-4`), picture filters (`--filter`), rewind (`--rewind-mb 64`, `--pad-script F:rewind:LEN`): docs/PORT.md §0.2.3. New port state goes
   into its file's `port_*_rw`; no large static arrays (the Windows image must end below 0x1F800000).
+- Spanish disc (SCES-02687) in the port: docs/PORT.md §0.11. Its own code is interpreted; `port/runtime/version_es.inc` maps addresses
+  (`python3 -I tools/port_vermap.py es --write`). A game address written in port/ must be `PORT_VA(0x...)` and listed in that tool (DATA / HOOKS).
 - Launcher fonts (PC and Android): `port/fonts`, docs/PORT.md §0.2.1.
 - Widescreen (docs/PORT.md §0.7): `--widescreen 16:9` (launcher: Graphics > Shape); gen_t2.py widens the screen-X culls,
   view cones and sky tiles of native C, mips_interp.c those of retail code; packet buffers move to 0x80800000.
