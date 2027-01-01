@@ -20,7 +20,7 @@ decompilation comes first and stays byte for byte.
 ## Play the port (beta)
 
 For Windows, Linux and Android: [releases](https://github.com/afsenovilla/2Tombi2Decomp/releases). It needs your own disc image
-of the USA version (SCUS-94454). Every option: [docs/PORT.md](docs/PORT.md).
+of the USA version (SCUS-94454) or the Spanish one (SCES-02687). Every option: [docs/PORT.md](docs/PORT.md).
 
 ## Progress
 
