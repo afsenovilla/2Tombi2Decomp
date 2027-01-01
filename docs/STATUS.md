@@ -8,6 +8,7 @@ The step-by-step plan is docs/ROADMAP.md (tick its boxes as steps land).
 - The owner's disc is PAPX-90096 of August 1999. What differs from the final game: docs/DEMO_JP.md. It runs in the port: docs/PORT.md 0.11.1.
 - With the owner's yes, the PC launcher and the Android app take the disc (by MAIN.EXE's SHA-1: its SYSTEM.CNF names no serial). For a release after 0.2.2-beta, not
   before the owner's yes. Then also README's "Play the port", which names two discs. Decompiling it: not asked for.
+
 ## 2027-01-02: version 0.2.2-beta
 
 - With the owner's yes: the Spanish disc, the widescreen ground and the launcher changes below (docs/releases/0.2.2-beta.md), published by
