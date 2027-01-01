@@ -737,6 +737,7 @@ either: the icon is the painted 2 (the sprites still come from the player's disc
 3. `bash tools/port_linux_package.sh tomba2-port-X.Y.Z-linux-x64.tar.gz DIR` (DIR = the unpacked `tomba2-linux`)
 4. `PUBLIC=1 KEYSTORE=... bash tools/port_android_package.sh tomba2-port-X.Y.Z-android.apk`
 5. `python3 -I tools/scan_game_data.py FILES`: no 32-byte block of the disc's programs or data may be in them.
+   Code the port looks for in RAM is compared by a hash, never kept as words (widescreen.c `ins_hash`; it stopped 0.2.2-beta once).
 6. Publishing: `.github/workflows/release.yml` does all of the above from master and makes the release `v<VERSION>`
    (`X.Y.Z-word`: a pre-release). It starts by itself when a commit that changes `VERSION` reaches master (with its notes in
    the same push), so **that commit waits for the owner's yes to that version**; Actions > `release` > Run workflow starts it

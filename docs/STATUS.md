@@ -7,6 +7,7 @@ The step-by-step plan is docs/ROADMAP.md (tick its boxes as steps land).
 
 - With the owner's yes: the Spanish disc, the widescreen ground and the launcher changes below (docs/releases/0.2.2-beta.md), published by
   `.github/workflows/release.yml`. README and the packages' README files name the Spanish disc. Not tried: a real phone, a whole playthrough in Spanish.
+- The first run stopped at the game data check: widescreen.c kept ten instructions of the disc as a search pattern; it compares a hash now.
 
 ## 2027-01-02: no holes in the ground with widescreen
 
