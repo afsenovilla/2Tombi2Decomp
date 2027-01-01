@@ -108,7 +108,7 @@ static u32 load_exe(const char *path, u32 *sp_out) {
             const char *v = known_version(h);
             if (!v && port_modcheck_main(exe_buf, n)) ;            /* an edited USA disc */
             else if (!port_no_verify)
-                port_fatal("%s is not the USA Tomba! 2 (SCUS-94454) MAIN.EXE (SHA-1 %s%s%s): the port runs the USA and the Spanish disc "
+                port_fatal("%s is not the USA Tomba! 2 (SCUS-94454) MAIN.EXE (SHA-1 %s%s%s): the port runs the USA and the Spanish disc and the Japanese demo "
                            "(--no-verify to try anyway)", what, h, v ? ": " : "", v ? v : ", an unknown version");
             else port_printf("[port] warning: %s has SHA-1 %s, not the USA one (--no-verify)\n", what, h);
         } else port_printf("[port] %s: SHA-1 %s (Tomba! 2 USA, SCUS-94454)\n", what, h);

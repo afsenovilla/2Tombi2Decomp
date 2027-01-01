@@ -48,12 +48,13 @@ public class SaveEditActivity extends Activity {
         file = new File(String.valueOf(getIntent().getStringExtra(CARD)));
         String problem = null;
         try (FileInputStream in = new FileInputStream(String.valueOf(getIntent().getStringExtra(DISC)))) {
-            names = new SaveGame.Names(Disc.mainExe(in.getChannel()));
+            byte[] exe = Disc.mainExe(in.getChannel());
+            if (Disc.demo(exe)) problem = t("s.editdemo"); else names = new SaveGame.Names(exe);
             card = new byte[SaveGame.CARD];
             int n = 0, k;
             try (FileInputStream c = new FileInputStream(file)) { while (n < card.length && (k = c.read(card, n, card.length - n)) > 0) n += k; }
             saves = SaveGame.of(card);
-            if (saves.isEmpty()) problem = t("s.nosaves");
+            if (problem == null && saves.isEmpty()) problem = t("s.nosaves");
         } catch (IOException | RuntimeException e) { problem = t("s.copyerr", e.getMessage()); }
         LinearLayout l = new LinearLayout(this);
         l.setOrientation(LinearLayout.VERTICAL);

@@ -31,7 +31,9 @@ from launcher_look import hbox, wrap_label
 
 MAIN_SHA1 = "f41c4065788e8c838cbd8b22f0fff6d4bc7de49a"     # MAIN.EXE of SCUS-94454 (config/main.yaml, port/runtime/main_port.c)
 MAIN_SHA1_ES = "410bd51f07893370bcf4aa7fdc2412afa38ca96a"  # MAIN.EXE of SCES-02687 (port/runtime/version.c)
-SERIALS = {"SCUS-94454": "Tomba! 2 USA", "SCES-02687": "Tombi! 2 España"}     # what the port runs
+MAIN_SHA1_DEMO = "3bf5521e1aaaee93811ba19a7ccfeed1d7b04e6d"   # MAIN.EXE of the Japanese demo, whose SYSTEM.CNF names no serial
+DEMO = "PAPX-90096"
+SERIALS = {"SCUS-94454": "Tomba! 2 USA", "SCES-02687": "Tombi! 2 España", DEMO: "Tomba! The Wild Adventures, demo"}     # what the port runs
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FROZEN = bool(getattr(sys, "frozen", False))
 if FROZEN and sys.platform.startswith("linux"):         # what the launcher starts must not load the exe's own libraries
@@ -77,7 +79,7 @@ TEXT = {
         "help.controls": "Choose the keys and the buttons of your controller.",
         "help.debug": "Cheats, your saved games, the debug menu and options for tests.",
         "help.log": "What the game said the last time. Copy it if something goes wrong.",
-        "c.disc": "Your game", "l.disc": "Your own disc image of Tomba! 2, USA (SCUS-94454) or Spanish (SCES-02687): .cue, .bin, .img, .iso or .chd, or a .zip or .7z with it. "
+        "c.disc": "Your game", "l.disc": "Your own disc image of Tomba! 2, USA (SCUS-94454) or Spanish (SCES-02687), or of its Japanese demo (PAPX-90096): .cue, .bin, .img, .iso or .chd, or a .zip or .7z with it. "
         "You can also drop the file on this window. An .iso has no music or voices. A compressed one is unpacked once (about 400 MB).",
         "b.cancel": "Cancel", "s.unpacking": "Unpacking the disc… {0} %", "s.cancelled": "Cancelled.", "s.unpackerr": "The disc could not be unpacked: {0}",
         "s.nozip": "There is no disc image (.bin, .img, .iso or .chd) in that file.",
@@ -89,7 +91,7 @@ TEXT = {
         "s.ok": "{1} ({0}), verified.",
         "s.iso": "{1} ({0}), verified. This image has no music or voices (2048-byte sectors): use a .bin / .cue to hear them.",
         "s.missing": "The disc image is not there any more: {0}", "s.notdisc": "Not a PlayStation disc image: {0}",
-        "s.other": "This disc is {0}. The port runs Tomba! 2 USA (SCUS-94454) and the Spanish Tombi! 2 (SCES-02687).",
+        "s.other": "This disc is {0}. The port runs Tomba! 2 USA (SCUS-94454), the Spanish Tombi! 2 (SCES-02687) and the Japanese demo (PAPX-90096).",
         "s.patched": "Tomba! 2 USA (SCUS-94454), edited: the changes made to the disc are used.",
         "s.modified": "{0}, but its MAIN.EXE is damaged or from another game: the port cannot run it.",
         "s.running": "Playing… (closing the game window ends it)", "s.ended": "The game was closed.",
@@ -118,6 +120,7 @@ TEXT = {
         "e.save": "Save {0:02d} · {1} played · {2} AP", "e.tomba": "Tomba", "e.items": "Items", "e.events": "Events", "e.search": "Search…",
         "e.write": "Save changes", "e.ap": "AP", "e.vitality": "Maximum vitality", "e.state0": "Not started", "e.state1": "Started", "e.state2": "Done",
         "s.nosaves": "There are no saved games of Tomba! 2 on this card.", "s.edited": "Memory card {0} changed. The one before is {1}.",
+        "s.editdemo": "The Japanese demo saves no games. To edit a saved game, pick the disc of the whole game first.",
         "s.editdisc": "Pick your disc first: the names of the items and events are read from it.",
         "c.rewind": "Rewind", "l.rewind": "Go back in time while I hold a button",
         "l.rewindhint": "About a minute at most. What you have saved on the memory card stays saved. Choose the key and the button below.",
@@ -171,7 +174,7 @@ TEXT = {
         "help.controls": "Elige las teclas y los botones de tu mando.",
         "help.debug": "Trucos, tus partidas guardadas, el menú de depuración y opciones para pruebas.",
         "help.log": "Lo que dijo el juego la última vez. Cópialo si algo falla.",
-        "c.disc": "Tu juego", "l.disc": "La imagen de tu propio disco de Tombi! 2, español (SCES-02687) o USA (SCUS-94454): .cue, .bin, .img, .iso o .chd, o un .zip o .7z que la tenga. "
+        "c.disc": "Tu juego", "l.disc": "La imagen de tu propio disco de Tombi! 2, español (SCES-02687) o USA (SCUS-94454), o de su demo japonesa (PAPX-90096): .cue, .bin, .img, .iso o .chd, o un .zip o .7z que la tenga. "
         "También puedes soltar el archivo en esta ventana. Un .iso no tiene música ni voces. Si está comprimida, se descomprime una vez (unos 400 MB).",
         "b.cancel": "Cancelar", "s.unpacking": "Descomprimiendo el disco… {0} %", "s.cancelled": "Cancelado.", "s.unpackerr": "No se pudo descomprimir el disco: {0}",
         "s.nozip": "En ese archivo no hay ninguna imagen de disco (.bin, .img, .iso o .chd).",
@@ -183,7 +186,7 @@ TEXT = {
         "s.ok": "{1} ({0}), verificado.",
         "s.iso": "{1} ({0}), verificado. Esta imagen no tiene música ni voces (sectores de 2048 bytes): usa un .bin / .cue para oírlas.",
         "s.missing": "La imagen del disco ya no está: {0}", "s.notdisc": "No es una imagen de disco de PlayStation: {0}",
-        "s.other": "Este disco es {0}. El port funciona con el Tombi! 2 español (SCES-02687) y con Tomba! 2 USA (SCUS-94454).",
+        "s.other": "Este disco es {0}. El port funciona con el Tombi! 2 español (SCES-02687), con Tomba! 2 USA (SCUS-94454) y con la demo japonesa (PAPX-90096).",
         "s.patched": "Tomba! 2 USA (SCUS-94454), modificado: se usan los cambios hechos en el disco.",
         "s.modified": "Es {0}, pero su MAIN.EXE está dañado o es de otro juego: el port no puede usarlo.",
         "s.running": "Jugando… (cerrar la ventana del juego lo termina)", "s.ended": "El juego se ha cerrado.",
@@ -212,6 +215,7 @@ TEXT = {
         "e.save": "Partida {0:02d} · {1} jugadas · {2} AP", "e.tomba": "Tomba", "e.items": "Objetos", "e.events": "Eventos", "e.search": "Buscar…",
         "e.write": "Guardar cambios", "e.ap": "AP", "e.vitality": "Vitalidad máxima", "e.state0": "Sin empezar", "e.state1": "Empezado", "e.state2": "Completado",
         "s.nosaves": "No hay partidas de Tomba! 2 en esta tarjeta.", "s.edited": "Tarjeta de memoria {0} cambiada. La anterior es {1}.",
+        "s.editdemo": "La demo japonesa no guarda partidas. Para editar una partida guardada, elige antes el disco del juego completo.",
         "s.editdisc": "Elige antes tu disco: los nombres de los objetos y los eventos se leen de él.",
         "c.rewind": "Rebobinar", "l.rewind": "Volver atrás en el tiempo mientras mantengo un botón",
         "l.rewindhint": "Un minuto como mucho. Lo que hayas guardado en la tarjeta de memoria sigue guardado. Elige la tecla y el botón aquí debajo.",
@@ -475,10 +479,13 @@ def read_disc(path):
                 return "notdisc", "no SYSTEM.CNF", {}
             m = re.search(r"([A-Z]{4})[_-](\d{3})\.?(\d{2})", d.file("SYSTEM.CNF", 4096).decode("ascii", "replace").upper())
             serial = "%s-%s%s" % m.groups() if m else "?"
+            exe = d.file("MAIN.EXE", 8 << 20) if "MAIN.EXE" in d.root else b""
+            sha1 = hashlib.sha1(exe).hexdigest()
+            if sha1 == MAIN_SHA1_DEMO:
+                serial = DEMO
             if serial not in SERIALS:
                 return "other", serial, {}
-            exe = d.file("MAIN.EXE", 8 << 20) if "MAIN.EXE" in d.root else b""
-            edited = hashlib.sha1(exe).hexdigest() != (MAIN_SHA1_ES if serial == "SCES-02687" else MAIN_SHA1)
+            edited = sha1 != {"SCES-02687": MAIN_SHA1_ES, DEMO: MAIN_SHA1_DEMO}.get(serial, MAIN_SHA1)
             if edited and (serial != "SCUS-94454" or not edited_exe(exe)):
                 return "modified", serial, {}
             try:
@@ -1314,7 +1321,10 @@ class App(QMainWindow):
             return self.box(self.tr_("s.cardbusy"))
         try:
             with A.Disc(self.s["disc"]) as d:
-                names = tomba2_save.Names(d.file("MAIN.EXE"))
+                exe = d.file("MAIN.EXE")
+            if hashlib.sha1(exe).hexdigest() == MAIN_SHA1_DEMO:
+                return self.box(self.tr_("s.editdemo"))
+            names = tomba2_save.Names(exe)
         except (OSError, ValueError, KeyError, struct.error):
             return self.box(self.tr_("s.editdisc"))
         dst = os.path.join(self.saves_dir(), CARDS[n])

@@ -32,8 +32,8 @@ final class Text {
         t("help.debug", "Cheats, your saved games, the debug menu and options for tests.", "Trucos, tus partidas guardadas, el menú de depuración y opciones para pruebas.");
         t("help.log", "What the game said the last time. Send it if something goes wrong.", "Lo que dijo el juego la última vez. Envíalo si algo falla.");
         t("c.disc", "Your game", "Tu juego");
-        t("l.disc", "Your own disc image of Tomba! 2, USA (SCUS-94454) or Spanish (SCES-02687): .bin, .img, .iso or .chd, or a .zip or .7z with it. It is copied into the app (about 400 MB). With a .bin / .cue, pick the .bin; an .iso has no music or voices.",
-                "La imagen de tu propio disco de Tombi! 2, español (SCES-02687) o USA (SCUS-94454): .bin, .img, .iso o .chd, o un .zip o .7z que la tenga. Se copia dentro de la app (unos 400 MB). Con .bin / .cue, elige el .bin; un .iso no tiene música ni voces.");
+        t("l.disc", "Your own disc image of Tomba! 2, USA (SCUS-94454) or Spanish (SCES-02687), or of its Japanese demo (PAPX-90096): .bin, .img, .iso or .chd, or a .zip or .7z with it. It is copied into the app (about 400 MB). With a .bin / .cue, pick the .bin; an .iso has no music or voices.",
+                "La imagen de tu propio disco de Tombi! 2, español (SCES-02687) o USA (SCUS-94454), o de su demo japonesa (PAPX-90096): .bin, .img, .iso o .chd, o un .zip o .7z que la tenga. Se copia dentro de la app (unos 400 MB). Con .bin / .cue, elige el .bin; un .iso no tiene música ni voces.");
         t("b.disc", "Pick the disc…", "Elegir el disco…"); t("b.disc2", "Another disc…", "Otro disco…"); t("b.cancel", "Cancel", "Cancelar");
         t("b.play", "Play", "Jugar");
         t("s.nodisc", "Pick your disc image.", "Elige la imagen de tu disco."); t("s.checking", "Checking the disc…", "Comprobando el disco…");
@@ -42,7 +42,9 @@ final class Text {
         t("s.0", "{1} ({0}), verified.", "{1} ({0}), verificado.");
         t("s.1", "{1} ({0}), verified. This image has no music or voices: use a .bin to hear them.",
                 "{1} ({0}), verificado. Esta imagen no tiene música ni voces: usa un .bin para oírlas.");
-        t("s.2", "This disc is {0}. The port runs Tomba! 2 USA (SCUS-94454) and the Spanish Tombi! 2 (SCES-02687).", "Este disco es {0}. El port funciona con el Tombi! 2 español (SCES-02687) y con Tomba! 2 USA (SCUS-94454).");
+        t("s.2", "This disc is {0}. The port runs Tomba! 2 USA (SCUS-94454), the Spanish Tombi! 2 (SCES-02687) and the Japanese demo (PAPX-90096).", "Este disco es {0}. El port funciona con el Tombi! 2 español (SCES-02687), con Tomba! 2 USA (SCUS-94454) y con la demo japonesa (PAPX-90096).");
+        t("s.editdemo", "The Japanese demo saves no games. To edit a saved game, pick the disc of the whole game first.",
+                "La demo japonesa no guarda partidas. Para editar una partida guardada, elige antes el disco del juego completo.");
         t("s.3", "{0}, but its MAIN.EXE is damaged or from another game: the port cannot run it.",
                 "Es {0}, pero su MAIN.EXE está dañado o es de otro juego: el port no puede usarlo.");
         t("s.5", "Tomba! 2 USA (SCUS-94454), edited: the changes made to the disc are used.",

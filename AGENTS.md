@@ -981,6 +981,8 @@ struct-member form of a cast access, regswap `member` toggles every one)
   view cone; its packet buffers (0x14000 bytes) have no overflow check and Tomba's actor sits right behind them. Packet
   pointers may be KSEG0 or masked: the interpreter must compare them in one form
   (`room_test`; a03 f_DrawTrolleyScreenTrail and a04 func_8013AD90 run there: if one ever runs as native C it needs the same).
+- Port widescreen, holes at the sides (2027-01-02): a face is dropped whole by the drawer (GTE FLAG: corner nearer than H / 2 or over 1024 px off)
+  or by the GPU (over 1023 x 511 px), not only by the culls. To find which: `--dump-packets FRAME` and the faces under one pixel. Fix: `port_ws_near`.
 - Releases: docs/PORT.md §0.10 (VERSION, packages, `tools/scan_game_data.py`, `.github/workflows/release.yml`); published files never
   hold a picture of the game; a new `VERSION` on master publishes, so it waits for the owner's yes. PyInstaller launchers need the hidden imports of the workflow (HID).
 - Launcher features go into both launchers (PC `tools/port_launcher.py`, Android `LauncherActivity`) in English and Spanish

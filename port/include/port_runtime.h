@@ -138,6 +138,8 @@ int port_last_error(void);       /* errno / GetLastError of the last port_pread 
 #define PORT_WS_MAX 270
 extern int port_ws_pad;
 int port_ws_parse(const char *shape);
+void port_ws_near(const u32p *faces, int n, int corners);
+int port_ws_pieces(u32p **faces, int *n);
 /* a wider frame draws more than the game's two packet buffers of 0x14000 bytes hold (nothing checks them: the next
    thing in RAM is Tomba's actor), so with --widescreen they are here, outside the console's 2 MB */
 #define PORT_WS_PACKETS      0x80800000u

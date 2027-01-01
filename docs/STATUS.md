@@ -6,7 +6,13 @@ The step-by-step plan is docs/ROADMAP.md (tick its boxes as steps land).
 ## 2027-01-01: the Japanese demo (branch `claude/project-thread-k3dihf`)
 
 - The owner's disc is PAPX-90096 of August 1999. What differs from the final game: docs/DEMO_JP.md. It runs in the port: docs/PORT.md 0.11.1.
-- Kept on the branch until 0.2.2-beta is out. Open, for the owner to decide: the launchers taking the disc, decompiling it.
+- With the owner's yes, the PC launcher and the Android app take the disc (by MAIN.EXE's SHA-1: its SYSTEM.CNF names no serial). For a release after 0.2.2-beta, not
+  before the owner's yes. Decompiling it: not asked for.
+
+## 2027-01-02: no holes in the ground with widescreen
+
+- Reported by the owner on Android: ground missing at the bottom after the fisherman catches Tomba. The game and the GPU drop faces too
+  close to the camera; the port now cuts them into pieces (docs/PORT.md 0.7). On master, for the next release; not seen on a phone yet.
 
 ## 2027-01-01: the port plays the Spanish disc
 

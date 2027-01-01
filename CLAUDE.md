@@ -324,7 +324,7 @@ Discs: docs/DISCS.md. Plan and numbers: docs/PLAN.md. **Step-by-step roadmap: do
   (`python3 -I tools/port_vermap.py es --write`). A game address written in port/ must be `PORT_VA(0x...)` and listed in that tool (DATA / HOOKS).
 - Japanese demo (PAPX-90096): docs/DEMO_JP.md; in the port docs/PORT.md §0.11.1 (`tools/port_vermap.py jpdemo --write`, `tools/port_kanji.py`; the BIOS font's letters).
 - Launcher fonts (PC and Android): `port/fonts`, docs/PORT.md §0.2.1.
-- Widescreen (docs/PORT.md §0.7): `--widescreen 16:9` (launcher: Graphics > Shape); gen_t2.py widens the screen-X culls,
+- Widescreen (docs/PORT.md §0.7): `--widescreen 16:9` (launcher: Graphics > Shape); faces too close to the camera are cut into pieces (`port_ws_near`); gen_t2.py widens the screen-X culls,
   view cones and sky tiles of native C, mips_interp.c those of retail code; packet buffers move to 0x80800000.
 - 64-bit / ARM port (docs/PORT.md §0.8): `python3 port/wasm/build.py [--from STEP] [--until STEP]` -> `build/wasm/tomba2w`
   (gen_t2.py `PORT_ARCH=wasm`, clang wasm32, link_ir.py, wasm2c 1.0.36, patch_w2c.py, host.c). Compare its frames with an

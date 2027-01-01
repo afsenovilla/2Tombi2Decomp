@@ -645,14 +645,23 @@ scene at the sides, at the same scale and height, nothing stretched. Without it 
 - **Packet buffers**: the two of the game (0x14000 bytes each, 0x800BFE68 / 0x800D3E68, no check; Tomba's actor
   follows them) overflow with the wider picture (83,240 bytes in the intro: a crash). With `--widescreen` they are
   2 x 0x80000 bytes at 0x80800000. The log says the fullest frame at the end; `--dump-packets FRAME` writes one.
+- **Faces next to the camera** (2027-01-02): the game's drawers leave out a whole face when the GTE cannot project one corner
+  (nearer than half the projection distance, or over 1024 pixels off), and the GPU one of more than 1023 x 511 pixels. In 4:3
+  the rest of it is off screen; wider, it was a hole in the ground (sea at the bottom right after the fisherman catches Tomba,
+  walls in A04 and A05). `port_ws_near` (widescreen.c) cuts those faces into smaller ones, which the drawer gets after its own
+  list: gen_t2.py `near_faces` in native C, `ws_near` in mips_interp.c (found by their code) for interpreted drawers, so other
+  versions' discs too. A03's track cuts its own. The drawers written in assembly test `x << 16 < 320 << 16`: `ws_cull_high`.
 - **Stays 4:3**, centred: title, pause menu, movies, illustrations; the HUD stays in the 4:3 area.
-- **Limits**: at the end of some levels the edge of the scenery shows (A04, A05, A07, A09, A0C; some of it also in 4:3).
+- **Limits**: at the end of some levels the edge of the scenery can show (seen before the cut faces in A04, A05, A07, A09, A0C; some of it also in 4:3).
 - **Bug fixed on the way, 4:3 too**: the interpreter compared a KSEG0 packet cursor with a masked end, so A03's
   trolley trail (`f_DrawTrolleyScreenTrail`) and A04's f_DrawFallingSnow were never drawn (`room_test`).
 
 Checked: 4:3 attract (6000 frames) and New Game (7000), every 100th frame identical to the build before; 16:9 attract,
 New Game intro and the 22 areas x arrivals 0 and 1; 21:9 attract, A04, A07; 32:9 attract; the window from the launcher
 on Linux. Not checked: the restored trail against the emulator, a real ultrawide monitor, a whole playthrough.
+
+Checked for the cut faces: 4:3 in A00, A04, A05, A0A identical to the build before; 16:9 New Game and the 22 areas at arrival 0
+against the build before (only filled holes); 21:9 New Game; the wasm build; the retail code interpreted. Not on a real phone.
 
 ### 0.8 64-bit and ARM builds (2026-12-23): wasm2c
 
@@ -765,7 +774,7 @@ either: the icon is the painted 2 (the sprites still come from the player's disc
   Disc / SaveGame run on a PC with both discs).
 - The European English disc (SCES-02147) would be the same work: `port_vermap.py eu --write` and a SHA-1 (not tried).
 
-#### 0.11.1 The Japanese demo (2027-01-01, branch only)
+#### 0.11.1 The Japanese demo (2027-01-01)
 
 `--disc` also takes "Tomba! The Wild Adventures (Demo)", PAPX-90096 (docs/DEMO_JP.md), the same way as the Spanish disc: recognised by the SHA-1 of MAIN.EXE,
 all its game code interpreted, the library found through runtime/version_jpdemo.inc (`python3 -I tools/port_vermap.py jpdemo --write`, with the disc's
@@ -778,7 +787,10 @@ files in game/jpdemo/).
   the glyphs are X.Org's jiskan16 (runtime/kanji_font.inc, `tools/port_kanji.py`), so they look a little different from a console's.
 - **Checked** (Linux, headless): LOGO.STR and TAIKEN.STR to the end, title, the attract demos, a new game through the opening into free play, the
   ten-minute limit and back to the title (46000 frames in all); the sound output is not silent (not listened to). The USA and Spanish discs still start and run 2000 frames.
-- **Not done**: widescreen (4:3 is forced), the launchers and the Android app (they refuse the disc), Windows, the area played to its end.
+- **Launchers**: PC (port_launcher.py, launcher_art.py) and Android (Disc.java) accept it by the SHA-1 of MAIN.EXE (SYSTEM.CNF boots LOGO.EXE and names no serial) and
+  show its own menu pictures. It saves nothing, so the editor of saved games asks for the whole game's disc. Checked: tools/test_port_launcher.py, both readers
+  on the three real discs (the Java one on a PC), the wasm build for 8000 frames against the i386 one (at most 192 pixels differ in a frame, the x87 rounding).
+- **Not done**: widescreen (4:3 is forced), whether each cheat works, warps (there is one area). Not run: Windows, the APK, a phone, the area played to its end.
 
 ## 1. Status: stage 1, milestone P0 (2026-11-27)
 

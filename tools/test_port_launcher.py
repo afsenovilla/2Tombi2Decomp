@@ -48,6 +48,9 @@ def main():
     P.MAIN_SHA1_ES = hashlib.sha1(exe + b"es").hexdigest()
     assert P.read_disc(image(j("es.bin"), b"SCES_026.87", exe + b"es")) == ("ok", "SCES-02687", {})
     assert P.read_disc(image(j("es2.bin"), b"SCES_026.87", exe))[0] == "modified"
+    P.MAIN_SHA1_DEMO = hashlib.sha1(exe + b"demo").hexdigest()          # the Japanese demo: SYSTEM.CNF boots LOGO.EXE
+    assert P.read_disc(image(j("demo.bin"), b"LOGO.EXE", exe + b"demo")) == ("ok", "PAPX-90096", {})
+    assert P.read_disc(image(j("demo2.bin"), b"LOGO.EXE", exe)) == ("other", "?", {})
     with open(j("a.cue"), "w") as f:
         f.write('FILE "a b.bin" BINARY\n  TRACK 01 MODE2/2352\n')
     assert P.read_disc(j("a.cue"))[0] == "ok"

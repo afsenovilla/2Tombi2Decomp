@@ -392,7 +392,20 @@ WS_CONES = [("f_TestActorVisibilityAndQueueForRender", re.compile(r"(\br < )(8\d
 # the scrolling backdrop of 16-pixel tiles (one copy per area): first map column and the loop over the columns
 WS_TILES = [(re.compile(r"\bcol = x0 >> 4;"), "col = (x0 >> 4) - PORT_WS_TILES;"),
             (re.compile(r"for \(x = x0; x < x0 \+ 0x160;\)"), "for (x = x0 - 16 * PORT_WS_TILES; x < x0 + 0x160 + 16 * PORT_WS_TILES;)")]
-WS_COUNT = {"culls": 0, "cones": 0, "tiles": 0}
+# the drawers of model faces, `T f(u32 *f, u32 *ot, s32 n)`: pieces of the faces next to the camera (port_ws_near)
+WS_FACES_HEAD = re.compile(r"\(\s*u32\s*\*\s*f\s*,\s*u32\s*\*\s*ot\s*,\s*s32\s+n\b")
+WS_FACES = re.compile(r"_Draw\w*(?:Gt([34])Batch|Mesh(Triangles))")
+WS_FACES_LOOP = re.compile(r"\bn-- != 0\b")
+WS_COUNT = {"culls": 0, "cones": 0, "tiles": 0, "faces": 0}
+
+
+def near_faces(name, head, body):
+    m = WS_FACES.search(name or "")
+    if not m or not WS_FACES_HEAD.search(head) or len(WS_FACES_LOOP.findall(body)) != 1:
+        return body
+    WS_COUNT["faces"] += 1
+    body = WS_FACES_LOOP.sub("(n-- != 0 || port_ws_more((unsigned int **)&f, (int *)&n))", body)
+    return body.replace("{", "{ port_ws_near((unsigned int *)f, n, %s);" % (m.group(1) or 3), 1)
 
 
 def widescreen(name, body):
@@ -438,7 +451,7 @@ def emit(items, syms, funcs, rename, drop, native, arity=None, forwarded=None, f
                 body = kuseg_field38(body)
                 body = kuseg_params(name, body)
                 body = kept_locals(name, body)
-                body = widescreen(name, body)
+                body = near_faces(name, head, widescreen(name, body))
                 rk = ret_kind(head, name) if not re.search(r"\bstatic\b", head) else 0
                 if WASM:
                     h, body = incoming_args(head, body)
@@ -1021,7 +1034,7 @@ def sources(outdir, progs):
                     drop.add(k)
             n_static_dead = len(drop)
             for attempt in range(12):
-                WS_COUNT.update(culls=0, cones=0, tiles=0)
+                WS_COUNT.update(culls=0, cones=0, tiles=0, faces=0)
                 n_renames = len(RENAMES) if attempt == 0 else n_renames
                 del RENAMES[n_renames:]
                 forwarded = []
@@ -1067,7 +1080,7 @@ def sources(outdir, progs):
                           "errors), %d data definitions made extern, %d definitions renamed (conflicting earlier "
                           "declarations): %s" % (prog, cf, n_func, n_asm, len(drop), n_ext, len(rename),
                                                  " ".join(sorted(rename))))
-            report.append("%s/%s: widescreen: %d screen-X culls, %d view cones, %d tiled backdrops" % (prog, cf, WS_COUNT["culls"], WS_COUNT["cones"], WS_COUNT["tiles"]))
+            report.append("%s/%s: widescreen: %d screen-X culls, %d view cones, %d tiled backdrops, %d face drawers" % (prog, cf, WS_COUNT["culls"], WS_COUNT["cones"], WS_COUNT["tiles"], WS_COUNT["faces"]))
             report.append("%s/%s: %d void definitions left to the interpreter (a caller reads their $v0): %s"
                           % (prog, cf, len(void_used), " ".join(sorted(void_used))))
             open(os.path.join(outdir, "dropped_%s.txt" % prog), "w").write(

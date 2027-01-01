@@ -23,4 +23,7 @@ extern int port_ws_pad;
 #define PORT_WSX(x) ((unsigned short)((x) + port_ws_pad) < 320 + 2 * port_ws_pad)
 #define PORT_WS_TILES ((port_ws_pad + 15) / 16)      /* 16-pixel tiles to add on each side */
 int port_ws_cone(int cosine);
+/* the faces next to the camera, cut into pieces that can be drawn (gen_t2.py near_faces) */
+void port_ws_near(const unsigned int *faces, int n, int corners);
+int port_ws_more(unsigned int **faces, int *n);
 #endif

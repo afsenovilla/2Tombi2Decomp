@@ -20,9 +20,10 @@ import java.util.regex.Pattern;
 final class Disc {
     static final String MAIN_SHA1 = "f41c4065788e8c838cbd8b22f0fff6d4bc7de49a";    // MAIN.EXE of SCUS-94454
     static final String MAIN_SHA1_ES = "410bd51f07893370bcf4aa7fdc2412afa38ca96a"; // MAIN.EXE of SCES-02687
-    static final String USA = "SCUS-94454", ES = "SCES-02687";                     // what the port runs
+    static final String MAIN_SHA1_DEMO = "3bf5521e1aaaee93811ba19a7ccfeed1d7b04e6d"; // MAIN.EXE of the Japanese demo, whose SYSTEM.CNF names no serial
+    static final String USA = "SCUS-94454", ES = "SCES-02687", DEMO = "PAPX-90096"; // what the port runs
     /** the game of a serial, for the messages */
-    static String name(String serial) { return serial.equals(ES) ? "Tombi! 2 España" : serial.equals(USA) ? "Tomba! 2 USA" : ""; }
+    static String name(String serial) { return serial.equals(ES) ? "Tombi! 2 España" : serial.equals(DEMO) ? "Tomba! The Wild Adventures, demo" : serial.equals(USA) ? "Tomba! 2 USA" : ""; }
     static final int OK = 0, ISO = 1, OTHER = 2, MODIFIED = 3, NOT_DISC = 4, PATCHED = 5;
 
     static final class Info {
@@ -108,12 +109,15 @@ final class Disc {
         throw new IOException(path);
     }
 
-    private static final int REF_TABLE = 0x800153C8;
-    /** whether this MAIN.EXE is the Spanish one: the packing's table of back references {0, 0}, {-1, 0} is elsewhere in it */
-    static boolean spanish(byte[] exe) {
-        int o = REF_TABLE - i32(exe, 0x18) + 0x800;
-        return i32(exe, o) != 0 || i32(exe, o + 4) != 0 || i32(exe, o + 8) != -1 || i32(exe, o + 12) != 0;
+    private static final int REF_TABLE = 0x800153C8, REF_TABLE_DEMO = 0x8009DFA8;
+    private static boolean refs(byte[] exe, int addr) {
+        int o = addr - i32(exe, 0x18) + 0x800;
+        return i32(exe, o) == 0 && i32(exe, o + 4) == 0 && i32(exe, o + 8) == -1 && i32(exe, o + 12) == 0;
     }
+    /** whether this MAIN.EXE is the Japanese demo's (the same table, elsewhere) */
+    static boolean demo(byte[] exe) { return refs(exe, REF_TABLE_DEMO); }
+    /** whether this MAIN.EXE is the Spanish one: the packing's table of back references {0, 0}, {-1, 0} is elsewhere in it */
+    static boolean spanish(byte[] exe) { return !demo(exe) && !refs(exe, REF_TABLE); }
     static byte[] mainExe(FileChannel ch) throws IOException { return new Disc(ch).file("MAIN.EXE", 8 << 20); }
 
     /** what the image is; the sprites only when it is the port's game */
@@ -124,14 +128,15 @@ final class Disc {
             if (!d.root.containsKey("SYSTEM.CNF")) { r.detail = "no SYSTEM.CNF"; return r; }
             Matcher m = Pattern.compile("([A-Z]{4})[_-](\\d{3})\\.?(\\d{2})").matcher(new String(d.file("SYSTEM.CNF", 4096), StandardCharsets.US_ASCII).toUpperCase(Locale.ROOT));
             r.detail = m.find() ? m.group(1) + "-" + m.group(2) + m.group(3) : "?";
-            boolean es = r.detail.equals(ES);
-            if (!es && !r.detail.equals(USA)) { r.state = OTHER; return r; }
             byte[] exe = d.root.containsKey("MAIN.EXE") ? d.file("MAIN.EXE", 8 << 20) : new byte[0];
             StringBuilder h = new StringBuilder();
             for (byte b : MessageDigest.getInstance("SHA-1").digest(exe)) h.append(String.format(Locale.ROOT, "%02x", b & 255));
-            boolean edited = !h.toString().equals(es ? MAIN_SHA1_ES : MAIN_SHA1);
+            if (h.toString().equals(MAIN_SHA1_DEMO)) r.detail = DEMO;
+            boolean es = r.detail.equals(ES), demo = r.detail.equals(DEMO);
+            if (!es && !demo && !r.detail.equals(USA)) { r.state = OTHER; return r; }
+            boolean edited = !h.toString().equals(demo ? MAIN_SHA1_DEMO : es ? MAIN_SHA1_ES : MAIN_SHA1);
             // edited with a tool such as Tomba2Edit: same size and load address; the port compares it routine by routine
-            if (edited && (es || !(exe.length == 716800 && i32(exe, 0x18) == 0x80010000 && i32(exe, 0x1C) == 716800 - 0x800))) { r.state = MODIFIED; return r; }
+            if (edited && (es || demo || !(exe.length == 716800 && i32(exe, 0x18) == 0x80010000 && i32(exe, 0x1C) == 716800 - 0x800))) { r.state = MODIFIED; return r; }
             r.state = edited ? PATCHED : d.ss == 2352 ? OK : ISO;
             try { new Art(d, exe).all(r.art); } catch (Exception e) { r.art.clear(); }    // only decoration
         } catch (Exception e) {
@@ -149,9 +154,9 @@ final class Disc {
         Art(Disc d, byte[] exe) throws IOException {
             this.exe = exe;
             base = i32(exe, 0x18) - 0x800;
-            boolean es = spanish(exe);
-            int refs = (es ? 0x8001587C : REF_TABLE) - base;
-            sprites = es ? 0x800177E4 : 0x80017334;
+            boolean es = spanish(exe), demo = demo(exe);
+            int refs = (demo ? REF_TABLE_DEMO : es ? 0x8001587C : REF_TABLE) - base;
+            sprites = demo ? 0x80016564 : es ? 0x800177E4 : 0x80017334;
             bank = d.file("CD/TOMBA2.DAT", 0x10000);
             int[] back = new int[8], rows = new int[8];
             for (int i = 0; i < 8; i++) { back[i] = i32(exe, refs + 8 * i); rows[i] = i32(exe, refs + 8 * i + 4); }

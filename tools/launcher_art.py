@@ -14,6 +14,7 @@ SPRITES = 0x80017334
 SPRITES_ES, REF_TABLE_ES = 0x800177E4, 0x8001587C       # the same two in the Spanish disc's (tools/port_vermap.py)
 REF_TABLE = 0x800153C8          # D_800153C8: the back references of the packing, {base, rows}
 ARCHIVES_ES = (0, 0x6800)
+SPRITES_DEMO, REF_TABLE_DEMO = 0x80016564, 0x8009DFA8   # the Japanese demo's (docs/DEMO_JP.md); the archives as in the USA one
 ARCHIVES = (0, 0x6000)
 
 
@@ -84,7 +85,10 @@ class MenuArt:
     def __init__(self, disc, exe):
         self.exe = exe
         self.sprites, ref_table, archives = SPRITES, REF_TABLE, ARCHIVES
-        if self._exe(REF_TABLE, 16) != struct.pack("<4i", 0, 0, -1, 0):
+        refs0 = struct.pack("<4i", 0, 0, -1, 0)
+        if self._exe(REF_TABLE_DEMO, 16) == refs0:
+            self.sprites, ref_table = SPRITES_DEMO, REF_TABLE_DEMO
+        elif self._exe(REF_TABLE, 16) != refs0:
             self.sprites, ref_table, archives = SPRITES_ES, REF_TABLE_ES, ARCHIVES_ES
         self.bank = disc.file("CD/TOMBA2.DAT", 0x10000)
         self.vram = bytearray(1024 * 512 * 2)
